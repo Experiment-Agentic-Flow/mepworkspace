@@ -1,20 +1,91 @@
 import { Injectable } from '@angular/core';
-import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { Actions, ROOT_EFFECTS_INIT, createEffect, ofType } from '@ngrx/effects';
 import {
+  GetSession,
+  MepAuthenticateFacade,
   MepAuthenticateActionTypes,
   SetToken,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { tap } from 'rxjs/operators';
+import { filter, map, tap, withLatestFrom } from 'rxjs/operators';
 import { FabuiDesignSessionRestoreService } from '../module-services/fabui-design-session-restore.service';
 
 /**
- * FabUI Design-specific authentication effects.
+ * FabUI Design-specific authentication effects
  *
- * Extends the shared MepAuthenticateEffects to provide local persistence
- * of session tokens to sessionStorage for secure session restoration on page refresh.
+ * Provides local persistence of session tokens to sessionStorage for secure
+ * session restoration on page refresh, and validates restored sessions on startup.
  */
 @Injectable({ providedIn: 'root' })
 export class FabuiDesignSessionPersistenceEffects {
+  private isDetachedPopupWindow(): boolean {
+    return window.location.pathname.includes('/bom-detached') && Boolean(window.opener);
+  }
+
+  /**
+   * Validate restored session after effects are fully initialized.
+   * This avoids dispatching GetSession too early during bootstrap.
+   */
+  validateRestoredSessionOnStartup$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ROOT_EFFECTS_INIT),
+      withLatestFrom(
+        this.mepAuthenticateFacade.sessionToken$,
+        this.sessionRestore.restoredSessionValidationStatus$
+      ),
+      filter(
+        ([_, sessionToken, sessionValidationStatus]) =>
+          Boolean(sessionToken?.accessToken) &&
+          sessionValidationStatus === 'pending' &&
+          !this.isDetachedPopupWindow()
+      ),
+      map(() => new GetSession())
+    )
+  );
+
+  /**
+   * Detached popup windows can restore auth from the opener context, so avoid
+   * startup GetSession validation that may race and trigger a login redirect.
+   */
+  skipDetachedPopupValidation$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(ROOT_EFFECTS_INIT),
+        withLatestFrom(
+          this.mepAuthenticateFacade.sessionToken$,
+          this.sessionRestore.restoredSessionValidationStatus$
+        ),
+        filter(
+          ([_, sessionToken, sessionValidationStatus]) =>
+            Boolean(sessionToken?.accessToken) &&
+            sessionValidationStatus === 'pending' &&
+            this.isDetachedPopupWindow()
+        ),
+        tap(() => {
+          this.sessionRestore.markRestoredSessionValidationValid();
+        })
+      ),
+    { dispatch: false }
+  );
+
+  completeRestoredSessionValidation$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(
+          MepAuthenticateActionTypes.SessionAcquired,
+          MepAuthenticateActionTypes.GetSessionError
+        ),
+        tap((action: { type: string }) => {
+          if (action.type === MepAuthenticateActionTypes.SessionAcquired) {
+            this.sessionRestore.markRestoredSessionValidationValid();
+            return;
+          }
+
+          this.sessionRestore.markRestoredSessionValidationInvalid();
+        })
+      ),
+    { dispatch: false }
+  );
+
   /**
    * Persist session token to sessionStorage when SetToken action is dispatched.
    * This allows the token to survive page refresh while remaining secure.
@@ -46,6 +117,7 @@ export class FabuiDesignSessionPersistenceEffects {
 
   constructor(
     private actions$: Actions,
+    private mepAuthenticateFacade: MepAuthenticateFacade,
     private sessionRestore: FabuiDesignSessionRestoreService
   ) {}
 }

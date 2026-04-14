@@ -11,6 +11,7 @@ const getMaterialOptionPicklist = createSelector(getDataAccessState, (state) => 
 const getMaterialTypePicklist = createSelector(getDataAccessState, (state) => state.materialTypePicklist);
 const getCountryPicklist = createSelector(getDataAccessState, (state) => state.countryPicklist);
 const getContractTypePicklist = createSelector(getDataAccessState, (state) => state.contractTypePicklist);
+const getPriorityPicklist = createSelector(getDataAccessState, (state) => state.priorityPicklist);
 
 export const fabQuery = {
   getLocationRegionPicklist,
@@ -21,4 +22,5 @@ export const fabQuery = {
   getMaterialTypePicklist,
   getCountryPicklist,
   getContractTypePicklist,
+  getPriorityPicklist,
 };

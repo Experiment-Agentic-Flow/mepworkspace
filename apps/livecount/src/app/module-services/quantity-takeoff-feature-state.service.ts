@@ -6,8 +6,8 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 import { AnnotationGroupSaveObject } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { MepGridViewsFacade } from '@hcworkspace/livecount/mep-grid-views/data-access';
-import { View } from '@hcworkspace/livecount/mep-grid-views/model';
+import { GridViewsFacade } from '@hcworkspace/shared/estimating/grid-views/data-access';
+import { View } from '@hcworkspace/shared/estimating/grid-views/model';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 
@@ -19,21 +19,21 @@ export class QuantityTakeoffFeatureStateService extends StateService {
   isAnnotationGroupDeleted$: Observable<boolean> = this.annotationsFacade.isAnnotationGroupDeleted$;
   isAnnotationGroupDeletionFailed$: Observable<boolean> = this.annotationsFacade.isAnnotationGroupError$;
   annotationsSaved$ = this.annotationsFacade.annotationsSaved$;
-  views$: Observable<View[]> = this.mepGridViewsFacade.views$;
-  isApplicationSettingsGroupExists$: Observable<boolean> = this.mepGridViewsFacade.isApplicationSettingsGroupExists$;
+  views$: Observable<View[]> = this.gridViewsFacade.views$;
+  isApplicationSettingsGroupExists$: Observable<boolean> = this.gridViewsFacade.isApplicationSettingsGroupExists$;
   allDocumentNames: { id: string; name: string }[] = [];
   activeDrawing$: Observable<Drawing> = this.drawingsFacade.selectedDrawing$;
   loadAnnotationsForDrawing = (drawingId: string) => this.annotationsFacade.loadAnnotationsForDrawing(drawingId);
 
-  showCreateViewDialog = (show: boolean) => this.mepGridViewsFacade.showCreateViewDialog(show);
-  loadSelectedViewGridConfig = this.mepGridViewsFacade.loadSelectedViewGridConfig;
+  showCreateViewDialog = (show: boolean) => this.gridViewsFacade.showCreateViewDialog(show);
+  loadSelectedViewGridConfig = this.gridViewsFacade.loadSelectedViewGridConfig;
 
   constructor(
     private annotationsFacade: AnnotationsFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private estimatesFacade: EstimatesFacade,
     private drawingsFacade: DrawingsFacade,
-    private mepGridViewsFacade: MepGridViewsFacade,
+    private gridViewsFacade: GridViewsFacade,
     private modelsFacade: ModelsFacade
   ) {
     super();

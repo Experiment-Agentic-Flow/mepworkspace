@@ -43,6 +43,11 @@ describe('FabUI Data Access Selectors', () => {
     { key: 'time', value: 'Time and Materials' },
   ];
 
+  const mockPriorityPicklist: KeyValue<string, string>[] = [
+    { key: 'high', value: 'High' },
+    { key: 'low', value: 'Low' },
+  ];
+
   const mockState: DataAccessState = {
     locationRegionPicklist: mockLocationRegionPicklist,
     projectTypePicklist: mockProjectTypePicklist,
@@ -52,6 +57,7 @@ describe('FabUI Data Access Selectors', () => {
     materialTypePicklist: mockMaterialTypePicklist,
     countryPicklist: mockCountryPicklist,
     contractTypePicklist: mockContractTypePicklist,
+    priorityPicklist: mockPriorityPicklist,
     loading: false,
     error: null,
   };
@@ -176,6 +182,21 @@ describe('FabUI Data Access Selectors', () => {
         [FABUI_FEATURE_KEY]: { ...mockState, contractTypePicklist: [] },
       };
       const result = fabQuery.getContractTypePicklist(emptyState);
+      expect(result).toEqual([]);
+    });
+  });
+
+  describe('getPriorityPicklist', () => {
+    it('should select the priority picklist', () => {
+      const result = fabQuery.getPriorityPicklist(mockRootState);
+      expect(result).toEqual(mockPriorityPicklist);
+    });
+
+    it('should return empty array when priority picklist is empty', () => {
+      const emptyState = {
+        [FABUI_FEATURE_KEY]: { ...mockState, priorityPicklist: [] },
+      };
+      const result = fabQuery.getPriorityPicklist(emptyState);
       expect(result).toEqual([]);
     });
   });
