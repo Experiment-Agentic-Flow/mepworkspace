@@ -1,15 +1,14 @@
 import {
   Component,
   ContentChildren,
-  EventEmitter,
   Input,
   OnDestroy,
   OnInit,
-  Output,
   QueryList,
   ViewChild,
   model,
   signal,
+  output,
 } from '@angular/core';
 import { FormBuilder, FormGroup, FormGroupDirective } from '@angular/forms';
 import { Observable, Subject } from 'rxjs';
@@ -21,6 +20,7 @@ import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-
 import { TranslocoService } from '@jsverse/transloco';
 import { MEPFormTemplateDirective } from '../../directives/mep-form-template.directive';
 import { featureScopeName } from '../../transloco.scope';
+import { toObservable } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'mep-takeoff-panel',
@@ -37,7 +37,8 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
   @Input() showCloseBtn = true;
   @Input() confirmCancelEnabled = false;
 
-  @Output() committed = new EventEmitter<void>();
+  committed = output();
+  linkedMeasureCommitted = output();
   visible = model<boolean>(true);
 
   private unsubscribe$ = new Subject<void>();
@@ -64,6 +65,25 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
   ) {
     this.isPanelBusy$ = this.takeoffPanelFacade.isTakeoffPanelBusy$;
     this.setupTakeoffForm();
+
+    this.handleLinkedMeasureCommitted();
+  }
+
+  private handleLinkedMeasureCommitted() {
+    toObservable(this.takeoffPanelFacade.isLinkedMeasureCommitted)
+      .pipe(
+        filter((isMeasureCommitted) => !!isMeasureCommitted),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(() => {
+        // In two stage commit scenario we don't want to commit when the linked measure is confirmed committed,
+        // instead we want to emit the linkedMeasureCommitted event and defer commit back to the panel itself via the button
+        if (this.takeoffPanelFacade.isTwoStageCommit()) {
+          this.linkedMeasureCommitted.emit();
+          return;
+        }
+        this.validateAndCommit();
+      });
   }
 
   ngOnInit(): void {
@@ -82,16 +102,6 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
 
     this.toggleVisibilityOnOpenChange();
 
-    this.takeoffPanelFacade.commitTakeoff$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-      if (this.takeoffPanelForm.valid) {
-        this.takeoffPanelFacade.takeoffPanelBusy();
-
-        this.committed.emit();
-      } else {
-        this.validateAllFormFields(this.takeoffPanelForm);
-      }
-    });
-
     this.takeoffPanelFacade.cancelTakeoff$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.handlePanelCancelled();
     });
@@ -108,7 +118,7 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
       });
 
     this.coreTakeoffFacade.takeoffError$.pipe(takeUntil(this.unsubscribe$)).subscribe((error) => {
-      this.validateAllFormFields(this.takeoffPanelForm);
+      this.forceValidateAllFormFields(this.takeoffPanelForm);
     });
 
     this.coreTakeoffFacade.takeoffFinished$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
@@ -130,7 +140,11 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
   }
 
   onCommitButtonClicked() {
-    this.commitTakeoff();
+    if (this.takeoffPanelFacade.isMeasureLinked() && !this.takeoffPanelFacade.isLinkedMeasureCommitted()) {
+      this.takeoffPanelFacade.requestMeasureCommit();
+    } else {
+      this.validateAndCommit();
+    }
   }
 
   ngOnDestroy() {
@@ -138,15 +152,12 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
     this.unsubscribe$.next();
   }
 
-  private commitTakeoff() {
+  private validateAndCommit() {
     if (this.takeoffPanelForm.valid) {
-      this.takeoffPanelFacade.takeoffPanelCommitted();
-
-      if (!this.coreTakeoffFacade.graphicalTakeoff()) {
-        this.committed.emit();
-      }
+      this.takeoffPanelFacade.takeoffPanelCommit();
+      this.committed.emit();
     } else {
-      this.validateAllFormFields(this.takeoffPanelForm);
+      this.forceValidateAllFormFields(this.takeoffPanelForm);
     }
   }
 
@@ -177,10 +188,10 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
       });
   }
 
-  private validateAllFormFields(formGroup: FormGroup): void {
+  private forceValidateAllFormFields(formGroup: FormGroup): void {
     Object.values(formGroup.controls).forEach((control) => {
       if (control instanceof FormGroup) {
-        this.validateAllFormFields(control);
+        this.forceValidateAllFormFields(control);
       } else {
         control.markAsDirty();
         control.markAsTouched();
