@@ -6,7 +6,7 @@
 }
 
 .ai-symbols-search {
-  padding: 10px $spacing-04 11px;
+  padding: 8px 24px;
   border-bottom: 1px solid $col_neutral_gray_2;
 
   .ai-symbols-search-field {
@@ -160,7 +160,7 @@
     .ai-symbol-icon {
       width: 48px;
       height: 48px;
-      object-fit: contain;
+      object-fit: scale-down;
     }
   }
 
@@ -226,10 +226,10 @@
 
 .editing-panel-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: $spacing-02;
-  min-height: 48px;
   padding: 8px 20px 8px 32px;
   border-bottom: 1px solid $col_neutral_gray_2;
   background-color: $col_neutral_white;
@@ -346,4 +346,5 @@
 .editing-panel-symbol-icon {
   width: 96px;
   height: 96px;
+  object-fit: scale-down;
 }
