@@ -35,6 +35,7 @@
       "@hcworkspace/building-materials-publications/file-generation/model": [
         "libs/building-materials-publications/file-generation/model/src/index.ts"
       ],
+      "@hcworkspace/building-materials-publications/file-generation/tokens": ["libs/building-materials-publications/file-generation/tokens.ts"],
       "@hcworkspace/construction-content-portal/content-enhancement-request/feature": [
         "libs/construction-content-portal/content-enhancement-request/feature/src/index.ts"
       ],

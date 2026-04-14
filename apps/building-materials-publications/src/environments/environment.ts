@@ -17,7 +17,7 @@ export const environment: IEnvironment = {
   region: 'NA',
   termsCommonTag: 'MEP-COMMON',
   tpaasUrl:
-    'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20agents%20mep_buildingmaterialspublications_local&response_type=code&redirect_uri=',
+    'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20agents%20mep_buildingmaterialspublications_local%20Building-Materials-Publications-development&response_type=code&redirect_uri=',
   type: 'dev',
   features: {
     showBreadcrumbs: false,
