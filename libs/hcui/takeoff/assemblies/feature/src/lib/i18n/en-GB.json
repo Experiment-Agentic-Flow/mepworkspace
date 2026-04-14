@@ -52,12 +52,11 @@
   },
   "specializedTakeoffPanel": {
     "accessoriesTitle": "Accessories",
-    "includedItems": "Included Items",
     "add": "Add",
     "footerLabor": "Labour (Hrs)",
     "footerMaterial": "Material",
+    "includedItems": "Included Items",
     "panelTitle": "Takeoff Specialized Assembly",
-    "wbsSelectLabel": "WBS",
     "workBreakdownTitle": "Work Breakdowns"
   }
 }
