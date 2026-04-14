@@ -5,10 +5,10 @@ import { createAction } from '@ngrx/store';
 
 export const panelCancelled = createAction('[Core Takeoff Panel] Panel Cancelled');
 
-export const panelCommitted = createAction('[Core Takeoff Panel] Panel Committed');
+export const requestLinkedMeasureCommit = createAction('[Core Takeoff Panel] Panel Linked Measure Commit Requested');
 
 export const panelClosed = createAction('[Core Takeoff Panel] Panel Closed');
 
 export const panelDestroyed = createAction('[Core Takeoff Panel] Panel Destroyed');
 
-export const takeoffPanelBusy = createAction('[Core Takeoff Panel] Takeoff Panel Busy');
+export const takeoffPanelCommitted = createAction('[Core Takeoff Panel] Takeoff Panel Committed');
