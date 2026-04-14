@@ -10,7 +10,7 @@ import {
   SavedEvent,
   SelectionChangedEvent,
 } from 'devextreme/ui/data_grid';
-import { ViewCable, CableOptions, ReducedNeutral } from '@hcworkspace/electricaldomain/cable/data-access';
+import { ViewCable, CableOptions, ReducedNeutral, CableEuroClassification } from '@hcworkspace/electricaldomain/cable/data-access';
 import { MaxDisconnectionTimeMode } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 export interface BulkEditEntity {
@@ -66,6 +66,7 @@ export interface BulkEditColumnOptions {
   calculateFilterExpression?: (filterValue: any, selectedFilterOperation: string | null, target: string) => any;
   setCellValue?: (newData: any, value: any, currentRowData: any) => void;
   alignment?: 'left' | 'center' | 'right'; // Optional: align column content width numbers to be centralized
+  cellId?: string;
 }
 
 export interface BulkEditGridOptions {
@@ -260,6 +261,7 @@ export interface ViewCablePatch {
   cableNeutralSetting?: { reducedNeutral?: ReducedNeutral | null; reducedNeutralSizeId?: number | null } | null;
   thermalInsulation?: { distance?: number | null; shouldOverrideCi?: boolean | null; overrideCi?: number | null } | null;
   earthFaultDisconnectionTime?: { maxDisconnectionTimeMode?: MaxDisconnectionTimeMode | null; disconnectionTime?: number | null } | null;
+  euroClassification?: CableEuroClassification | null;
 }
 
 // Request body for PATCH batchupdate/{projectId}
