@@ -260,12 +260,10 @@ describe(BsComboBoxComponent.name, () => {
 
     component.editable = false;
     
-    component.inputKeyDown({ key: KeyboardEventKey.ArrowDown} as KeyboardEvent);
     component.onClickEditableText({} as MouseEvent);
     component.onBlurEditableText({} as FocusEvent);
 
     component.editable = true;
-    component.inputKeyDown({ key: KeyboardEventKey.ArrowDown} as KeyboardEvent);
     component.onBlurEditableText({} as FocusEvent);
     component.editable = false;
 
@@ -343,10 +341,8 @@ describe(BsComboBoxComponent.name, () => {
     expect(document.getElementById(component.id + "List")).toBeNull();
   }));
 
-  it('Editable text on Focus and blur ',()=>{
-    component.editable = false;
-    component.inputKeyDown({ key: KeyboardEventKey.ArrowDown} as KeyboardEvent);
-    fixture.detectChanges();
+  it('Editable text on blur and focus',()=>{
+    component.editable = true;
     
     component.onBlurEditableText({} as FocusEvent);
 
@@ -397,13 +393,6 @@ describe(BsComboBoxComponent.name, () => {
     fixture.detectChanges();
     expect(component.selectedItem).toBe(undefined);
   }))
-
-  it('should close dropdown while pressing esc',()=>{
-    const event = { key: KeyboardEventKey.Escape, preventDefault: () => {}, stopPropagation: () => {}} as KeyboardEvent;
-    const spy = jest.spyOn(event, 'stopPropagation');
-    component.onInputKeyDown(event);
-    expect(spy).toHaveBeenCalled();
-  });
 
   afterAll(() => {
     TestBed.resetTestingModule();

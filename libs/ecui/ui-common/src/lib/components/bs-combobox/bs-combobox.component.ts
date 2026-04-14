@@ -83,7 +83,7 @@ export class BsComboBoxComponent extends BaseDropdown implements OnInit, OnChang
     return this._childSelectedItem;
   }
   get selectedText() {
-    const selected = this._selectedItem?.text + (this._childSelectedItem ? ' (' + this._childSelectedItem?.text + ')' : '');
+    const selected = (this._selectedItem ? this._selectedItem.text : '') + (this._childSelectedItem ? ' (' + this._childSelectedItem.text + ')' : '');
     return selected;
   }
 
@@ -208,9 +208,6 @@ export class BsComboBoxComponent extends BaseDropdown implements OnInit, OnChang
         }
         break;
     }
-  }
-
-  inputKeyDown(event: KeyboardEvent) {
   }
 
   inputKeyUp(event: KeyboardEvent) {
@@ -340,7 +337,6 @@ export class BsComboBoxComponent extends BaseDropdown implements OnInit, OnChang
   }
 
   onClickRightIcon(event: MouseEvent) {
-    console.log("onClickRightIcon");
     if (this.disabled) {
       return;
     }
@@ -545,7 +541,7 @@ export class BsComboBoxComponent extends BaseDropdown implements OnInit, OnChang
       const selectedItem = this.items.find(i => i.key === key);
 
       if (selectedItem) {
-        this._selectedItem = { selectedItem };
+        this._selectedItem = selectedItem;
       }
     }
   }
