@@ -14,12 +14,13 @@ import {
   RowUpdatingEvent,
   RowClickEvent,
   SavedEvent,
-  SelectionChangedEvent,
+  SelectionChangedEvent  
 } from 'devextreme/ui/data_grid';
+import { CustomEuroClassEditorComponent } from '../custom-editors/euro-class/euro-class.component';
 
 @Component({
   selector: 'bulkedit-grid',
-  imports: [CommonModule, DxDataGridModule, BulkEditFilterHeaderBtnDirective],
+  imports: [CommonModule, DxDataGridModule, BulkEditFilterHeaderBtnDirective, CustomEuroClassEditorComponent],
   templateUrl: './bulkedit-grid.component.html',
   styleUrl: './bulkedit-grid.component.scss',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -91,6 +92,7 @@ export class BulkEditGridComponent implements OnDestroy {
   onContentReady = output<ContentReadyEvent>();
   onOptionChanged = output<OptionChangedEvent>();
   onFocusedCellChanged = output<FocusedCellChangedEvent>();
+  onCustomEditorValueChange = output<any>();
 
   @ViewChild(DxDataGridComponent, { static: false }) dataGrid: DxDataGridComponent;
   @ViewChild(BulkEditFilterHeaderBtnDirective, { static: false }) private filterBtnDir?: BulkEditFilterHeaderBtnDirective;
@@ -130,6 +132,14 @@ export class BulkEditGridComponent implements OnDestroy {
   handleEditingStart(event: EditingStartEvent): void {
     this.gridOptions()?.onEditingStart?.(event);
     this.onEditingStart.emit(event);
+  }
+
+  handleCustomEditorValueChange(event: any): void {
+    console.log('Custom editor value changed:', event);
+    this.gridOptions()?.onRowUpdating?.(event);
+    this.onCustomEditorValueChange.emit(event);
+    // this.gridOptions()?.onRowUpdated?.(event);
+    this.onRowUpdating.emit(event);
   }
 
   handleEditorPreparing(event: EditorPreparingEvent): void {

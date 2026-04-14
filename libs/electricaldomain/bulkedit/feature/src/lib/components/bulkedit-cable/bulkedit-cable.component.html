@@ -8,8 +8,9 @@
     } @else {
       <bulkedit-grid
         [dataSource]="gridDataSource()"
-        [gridOptions]="gridOptions()"
+        [gridOptions]="gridOptions"
         [loading]="gridLoadingMessage()"
+        (onCustomEditorValueChange)="handleCableCustomEditorValueChange($event)"
         >
       </bulkedit-grid>
     }

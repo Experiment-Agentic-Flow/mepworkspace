@@ -4,8 +4,8 @@ import { ActivatedRoute } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
 import { BulkEditGridComponent } from '../bulkedit-grid/bulkedit-grid.component';
-import { BulkEditFacade, BulkEditGridOptions, ViewCablePatch, BulkEditApplyService, DisplayableViewCable, BulkEditFilterProviderService } from '@hcworkspace/electricaldomain/bulkedit/data-access'
-import { ViewCable, ReducedNeutral, NeutralSizeConductorOptions, CableSizeOptions, euroClassification } from '@hcworkspace/electricaldomain/cable/data-access';
+import { BulkEditFacade, BulkEditGridOptions, ViewCablePatch, BulkEditApplyService, DisplayableViewCable, BulkEditFilterProviderService, BulkEditColumnOptions } from '@hcworkspace/electricaldomain/bulkedit/data-access'
+import { ViewCable, ReducedNeutral, NeutralSizeConductorOptions, CableSizeOptions, euroClassification, CableEuroClassificationOptions, CableEuroClassification } from '@hcworkspace/electricaldomain/cable/data-access';
 import { EditorPreparingEvent } from 'devextreme/ui/data_grid';
 import CustomStore from 'devextreme/data/custom_store';
 import { firstValueFrom } from 'rxjs';
@@ -61,6 +61,8 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
    * Signals can't be awaited, so we convert once here.
    */
   private rowOptions$ = toObservable(this.bulkEditFacade.rowOptionsSignal);
+
+  private euroClassOptions : CableEuroClassificationOptions | undefined;
 
   private get projectId(): string {
     return this.route.parent?.snapshot.paramMap.get('projectId') ?? '';
@@ -234,7 +236,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
     }))
   );
 
-  gridOptions = computed<BulkEditGridOptions>(() => ({
+  gridOptions : BulkEditGridOptions = {
     keyExpr: 'id',
     columns: [
       // TODO
@@ -288,12 +290,13 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         calculateDisplayValue: (rowData: any) => this.resolveInstallationMethodDisplayText(rowData)
       },
       {
-        dataField: 'euroClassificationDisplay',
+        dataField: 'euroClassification',
         caption: 'Euro Classification',
-        allowEditing: false,
+        allowEditing: true,
         width: 200,
         minWidth: 150,
-        calculateDisplayValue: (rowData: any) => rowData.euroClassificationDisplay ?? '',
+        calculateDisplayValue: (rowData: any) => this.resolveEuroClassificationDisplayText(rowData),
+        editCellTemplate: 'euroClassCellTemplate',
       },
       {
         dataField: 'sizeValue',
@@ -465,7 +468,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
     onEditingStart: (event) => this.onEditingStart(event),
     onEditorPreparing: (event) => this.onEditorPreparing(event),
     onSelectionChanged: (event) => this.onSelectionChanged(event),
-  }));
+  };
 
   ngOnInit(): void {
     const projectId = this.projectId;
@@ -636,6 +639,11 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         displayExpr: 'description',
         searchEnabled: true,
       };
+    }
+
+    if (event.dataField === 'euroClassificationDisplay' && !event.row?.data?.euroClassification) {
+      event.cancel = true;
+      return;
     }
 
     if (event.dataField === 'cableNeutralSettingValue') {
@@ -833,6 +841,11 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       };
     }
 
+    if('euroClassification' in newData) {
+      patch.euroClassification = newData.euroClassification as CableEuroClassification | null;
+      //patch.euroClassificationDisplayName = newData.euroClassificationDisplayName;
+    }
+
     // Step 2. Determine which multi-edit column was changed
     const changedMultiEditColumn = this.multiEditColumns.find((col) => col in newData);
     const selectedKeys = this.selectedRowKeys();
@@ -941,6 +954,12 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
     return this.formatCableTypeDisplay(desc, mat, codes);
   }
 
+  private resolveEuroClassificationDisplayText(rowData: any): string | null {
+    if (!rowData) return null;
+    const desc = rowData.euroClassificationDisplay || '';
+    return desc ? desc : null;
+  }
+
   /**
    * Creates a simple hash string from the relevant fields of a bulk-edit cable row.
    * Used to detect whether the row state has changed since we last fetched options.
@@ -967,6 +986,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
     setTimeout(() => {
       this.bulkEditFacade.getRowCableOptionsWithCurrentState(this.projectId, cableId, stateHash, currentState);
     });
+    
   }
 
   //
@@ -1288,6 +1308,41 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
    */
   private formatCableSizeDisplay(size: number, rating: number): string {
     return `${size}\u00A0mm²\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0${rating}\u00A0A`;
+  }
+
+  handleCableCustomEditorValueChange(event: any): void {
+
+    // let col = event?.cellInfo?.column as BulkEditColumnOptions;
+    // if(col?.dataField === null){
+    //   return;
+    // }
+    // console.log('Value changed for column:', col.dataField, 'New value:', event.newValue);
+    // switch(col.dataField as string){
+    //   case 'euroClassificationDisplay':{
+    //     const cableId = event?.cellInfo?.data?.id as string;
+    //     const euroClassification = event.newValue as CableEuroClassification | null;
+    //     this.onRowUpdating({
+    //       key: cableId,
+    //       newData: {
+    //          euroClassification: euroClassification,
+    //       }
+    //     });
+    //      break;
+    //   }
+    //   default:{
+    //     return;
+    //   }
+    // }    
+  }
+
+  private getEuroClassDisplayName(euroClass: CableEuroClassification | null, cableId: string): string {
+    
+    const opts = this.bulkEditFacade.rowOptionsSignal()[cableId]?.options?.euroClassification;
+    return `${opts.euroClass.availableOptions.find((o: any) => o.value === euroClass.euroClass)?.displayValue ?? ''},  
+      ${opts.smokeProduction.availableOptions.find((o: any) => o.value === euroClass.smokeProduction)?.displayValue ?? ''}, 
+      ${opts.flamingDroplets.availableOptions.find((o: any) => o.value === euroClass.flamingDroplets)?.displayValue ?? ''},
+      ${opts.acidity.availableOptions.find((o: any) => o.value === euroClass.acidity)?.displayValue ?? ''}`;
+    
   }
 
   //
