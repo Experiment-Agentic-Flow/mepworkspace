@@ -32,6 +32,7 @@ import {
   loadDoneAIDetectionsForEstimateSuccess,
   loadSearches,
   loadSearchesSuccess,
+  patchAISymbolsSuccess,
   patchSearchSuccess,
   patchSubSearchSuccess,
   pendingMissedSymbolsChanged,
@@ -593,6 +594,14 @@ const reducer = createReducer(
     state = {
       ...state,
       AISymbols: state.AISymbols.filter((symbol) => !symbolIdsToDelete.has(symbol.id)),
+    };
+    return state;
+  }),
+  on(patchAISymbolsSuccess, (state, action) => {
+    const updatedSymbolsMap = new Map(action.updatedAISymbols.map((symbol) => [symbol.id, symbol]));
+    state = {
+      ...state,
+      AISymbols: state.AISymbols.map((symbol) => updatedSymbolsMap.get(symbol.id) || symbol),
     };
     return state;
   })
