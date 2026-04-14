@@ -1,25 +1,29 @@
 <form autocomplete="off" [formGroup]="takeoffForm" *transloco="let t; read: 'assembliesTakeoffFeature.takeoffPanel'">
-  <div class="theme-form-group">
+  <div id="descriptionSection" class="theme-form-group">
     @if (showDescription) {
-      @if (assemblyCategory === 'Designation') {
-        <label class="theme-input-label" data-test-label="key">{{
-          'key' | transloco
-        }}</label>
-        <div class="theme-input-value">
-          {{ assemblyKey$ | async }}
+      @if (assemblyCategory === 'Designation' && !isEditMode) {
+        <div class="key-section">
+          <label class="theme-input-label" data-test-label="key">
+            {{ 'assembliesTakeoffFeature.takeoffPanel.key' | transloco }}
+          </label>
+          <div class="theme-input-value">
+            {{ assemblyKey$ | async }}
+          </div>
         </div>
       }
-      <mep-item-description
-        formControlName="description"
-        [isEditable]="assemblyCategory !== 'Designation'"
-        [isMultiLine]="true"
-        [isRequired]="true"
-      ></mep-item-description>
-      @if (takeoffForm.controls.description.errors?.notUniqueDescription) {
-        <div class="theme-input-error-message" data-test-error="notUniqueDescription">
-          {{ t('assemblyDescriptionNotUnique') }}
-        </div>
-      }
+      <div class="description-section">
+        <mep-item-description
+          formControlName="description"
+          [isEditable]="assemblyCategory !== 'Designation'"
+          [isMultiLine]="true"
+          [isRequired]="true"
+        ></mep-item-description>
+        @if (takeoffForm.controls.description.errors?.notUniqueDescription) {
+          <div class="theme-input-error-message" data-test-error="notUniqueDescription">
+            {{ t('assemblyDescriptionNotUnique') }}
+          </div>
+        }
+      </div>
     }
 
     <input type="hidden" id="allAbsoluteInput" formControlName="allAbsolute" />

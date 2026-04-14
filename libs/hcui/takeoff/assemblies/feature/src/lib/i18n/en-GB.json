@@ -11,7 +11,8 @@
     "accessoriesTitle": "Accessories",
     "workBreakdownTitle": "Work Breakdowns",
     "parallelRuns": "Parallel Runs",
-    "assemblyDescriptionNotUnique": "Assembly Description must be unique"
+    "assemblyDescriptionNotUnique": "Assembly Description must be unique",
+    "key": "Key"
   },
   "editAssemblyPanel": {
     "editAssembly": "Edit Takeoff Assembly",
