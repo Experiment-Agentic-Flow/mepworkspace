@@ -75,10 +75,11 @@ export class ModelsService {
    */
   updateModelActiveVersion(request: UpdateModelActiveVersionRequest): Observable<boolean> {
     return this.httpClient.patch<boolean>(
-      `${this.model3DQuantityTakeoffBaseURI}/Connect3DModel/3DModel/${request.modelId}/ActiveVersion`,
-      { versionId: request.versionId }
+      `${this.model3DQuantityTakeoffBaseURI}/Connect3DModel/3DModel/ActiveVersion/${request.modelId}`,
+      { updatedField: request.updatedField }
     );
   }
+  
 
   /**
    * Bulk update for multiple model fields (typically activeProperties).
