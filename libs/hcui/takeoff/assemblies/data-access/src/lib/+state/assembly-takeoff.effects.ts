@@ -42,7 +42,13 @@ export class AssemblyTakeoffEffects {
   takeoffLoading$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssemblyAction.assemblySelected, SharedAssemblyTakeoffAction.takeoffAssembly),
-      map((action) => CoreTakeoffAction.contentLoading({ catalog: action.catalog, itemId: action.itemId }))
+      map((action) =>
+        CoreTakeoffAction.contentLoading({
+          catalog: action.catalog,
+          itemId: action.itemId,
+          isTwoStageCommit: 'assemblyCategory' in action && action.assemblyCategory === AssemblyCategory.Specialized,
+        })
+      )
     )
   );
 
