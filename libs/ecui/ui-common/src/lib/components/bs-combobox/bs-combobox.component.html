@@ -43,7 +43,6 @@
                 [style.fontSize]="fontSize"
                 style="width: 100%; outline: none; border: none;"
                 [placeholder]="placeholder"
-                (keydown)="inputKeyDown($event)"
                 (keyup)="inputKeyUp($event)"
                 [value]="selectedItem ? selectedItem.text : editText"
                 [title]="selectedItem ? selectedItem.text : editText"
