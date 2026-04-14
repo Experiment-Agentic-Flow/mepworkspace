@@ -521,6 +521,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, AfterViewInit, OnD
   }
 
   closeRightCanvasPanel() {
+    this.canvasManager.removeOverlayImage();
     this.sharedGraphicalTakeoffApi.closeRightCanvasPanel();
   }
 
