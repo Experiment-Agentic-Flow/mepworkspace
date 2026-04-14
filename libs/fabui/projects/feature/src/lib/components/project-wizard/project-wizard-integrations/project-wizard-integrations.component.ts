@@ -3,7 +3,7 @@ import { Component, effect, inject, input, InputSignal, output } from '@angular/
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
-import { TCProjectListMember } from '@hcworkspace/fabui/projects/model';
+import { TCProject } from '@hcworkspace/fabui/projects/model';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import {
   ModusWcCheckbox,
@@ -51,7 +51,7 @@ type IntegrationsFormGroup = FormGroup<{
   ],
 })
 export class ProjectWizardIntegrationsComponent {
-  tcProjects: TCProjectListMember[] = [];
+  tcProjects: TCProject[] = [];
   readonly project: InputSignal<Partial<ProjectWizardDraft>> = input.required<Partial<ProjectWizardDraft>>();
 
   readonly valueChange = output<Partial<ProjectWizardDraft>>();
@@ -89,7 +89,6 @@ export class ProjectWizardIntegrationsComponent {
   });
 
   constructor() {
-    this.projectsFacade.getTCProjects('project-getTCProjects');
     this.projectsFacade.tcProjects$.pipe(takeUntilDestroyed()).subscribe((tcProjects) => {
       this.tcProjects = tcProjects;
     });
@@ -166,14 +165,10 @@ export class ProjectWizardIntegrationsComponent {
   }
 
   onTrimbleConnectLinkedProjectChange(event: CustomEvent<InputEvent>): void {
-    const value = this.extractSelectValue(event, this.form.controls.trimbleConnectLinkedProjectId.value);
-    this.form.controls.trimbleConnectLinkedProjectId.setValue(value);
+    const tcProjectId = this.extractSelectValue(event, this.form.controls.trimbleConnectLinkedProjectId.value);
+    this.form.controls.trimbleConnectLinkedProjectId.setValue(tcProjectId);
     this.form.controls.trimbleConnectLinkedProjectId.markAsDirty();
     this.form.controls.trimbleConnectLinkedProjectId.markAsTouched();
-
-    //!MW! TODO: Get TC Project & set relevant Corsa Project info from it...
-    // Make a call to https://app.connect.trimble.com/tc/api/2.0/projects/{projectId} ?
-    // (see https://app.swaggerhub.com/apis/Trimble-Connect/tcps/2.0#/Projects/GetProjectDetails)
   }
 
   onProjectSightLinkedProjectChange(event: CustomEvent<InputEvent>): void {
