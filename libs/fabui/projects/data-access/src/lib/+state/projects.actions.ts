@@ -3,7 +3,7 @@ import {
   PaginationMetadata,
   Project,
   SearchProjectsRequest,
-  TCProjectListMember,
+  TCProject,
   UpdateProjectRequest,
 } from '@hcworkspace/fabui/projects/model';
 import { createAction, props } from '@ngrx/store';
@@ -12,7 +12,7 @@ import { createAction, props } from '@ngrx/store';
 export const getTCProjects = createAction('[FabProjects] Get TC Projects', props<{ apiMessagesContext?: string }>());
 export const getTCProjectsSuccess = createAction(
   '[Projects] Get TC Projects Success',
-  props<{ tcProjects: TCProjectListMember[] }>()
+  props<{ tcProjects: TCProject[] }>()
 );
 export const getTCProjectsFailure = createAction('[FabProjects] Get TC Projects Failure', props<{ error: any }>());
 

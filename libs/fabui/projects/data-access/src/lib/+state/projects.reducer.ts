@@ -1,11 +1,11 @@
-import { PaginationMetadata, Project, TCProjectListMember } from '@hcworkspace/fabui/projects/model';
+import { PaginationMetadata, Project, TCProject } from '@hcworkspace/fabui/projects/model';
 import { createReducer, on } from '@ngrx/store';
 import * as ProjectsActions from './projects.actions';
 
 export const PROJECTS_FEATURE_KEY = 'fabProjects';
 
 export interface ProjectsState {
-  tcProjects: TCProjectListMember[];
+  tcProjects: TCProject[];
   projects: Project[];
   selectedProject: Project | null;
   selectedProjectLoading: boolean;

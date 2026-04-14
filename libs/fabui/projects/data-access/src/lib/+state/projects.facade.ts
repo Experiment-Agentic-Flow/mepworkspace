@@ -4,7 +4,7 @@ import {
   PaginationMetadata,
   Project,
   SearchProjectsRequest,
-  TCProjectListMember,
+  TCProject,
   UpdateProjectRequest,
 } from '@hcworkspace/fabui/projects/model';
 import { Actions, ofType } from '@ngrx/effects';
@@ -18,7 +18,7 @@ export class ProjectsFacade {
   private readonly store = inject(Store);
   private readonly actions$ = inject(Actions);
 
-  public readonly tcProjects$: Observable<TCProjectListMember[]>;
+  public readonly tcProjects$: Observable<TCProject[]>;
 
   public readonly projects$: Observable<Project[]>;
   public readonly selectedProject$: Observable<Project | null>;
