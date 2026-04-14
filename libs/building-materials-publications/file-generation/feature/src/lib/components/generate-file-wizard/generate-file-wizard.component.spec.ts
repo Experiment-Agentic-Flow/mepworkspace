@@ -84,10 +84,22 @@ describe('GenerateFileWizardComponent', () => {
     expect(generateFileWizardService.goToPreviousStep).toHaveBeenCalled();
   });
 
-  it('should delegate cancelWizard to the service', () => {
-    component.cancelWizard();
+  it('should show cancel confirmation modal', () => {
+    component.showCancelConfirmation();
+
+    expect(component.isShowCancelConfirmationModal).toBe(true);
+  });
+
+  it('should delegate cancelWizard to the service when isCanceled is true', () => {
+    component.cancelWizard(true);
 
     expect(generateFileWizardService.cancelWizard).toHaveBeenCalled();
+  });
+
+  it('should not delegate cancelWizard to the service when isCanceled is false', () => {
+    component.cancelWizard(false);
+
+    expect(generateFileWizardService.cancelWizard).not.toHaveBeenCalled();
   });
 
   it('should delegate selected publication type to the service', () => {

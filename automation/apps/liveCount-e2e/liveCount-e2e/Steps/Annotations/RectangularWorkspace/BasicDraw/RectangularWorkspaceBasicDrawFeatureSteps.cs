@@ -239,10 +239,10 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.BasicDraw
 
       ValidateUnlinkedLengthAnnotationForRectangularWorkspace("8.00 ft");
       ValidateDimensionAnnotationForRectangularWorkspace("5.33 ft");
-      ValidateCircleAnnotationForRectangularWorkspace("22.34 ft", "16.76 ft");
-      ValidateRectangleAnnotationForRectangularWorkspace("142.22 ft", "64.00 ft");
-      ValidatePolygonAnnotationForRectangularWorkspace("106.67 ft", "44.28 ft");
-      ValidateAreaAnnotationForRectangularWorkspace("199.11 ft", "59.93 ft");
+      ValidateCircleAnnotationForRectangularWorkspace("22.34 ft²", "16.76 ft");
+      ValidateRectangleAnnotationForRectangularWorkspace("142.22 ft²", "64.00 ft");
+      ValidatePolygonAnnotationForRectangularWorkspace("106.67 ft²", "44.28 ft");
+      ValidateAreaAnnotationForRectangularWorkspace("199.11 ft²", "59.93 ft");
     }
 
     [Then(@"the estimator draws annotations within the custom scaled rectangular workspace")]
@@ -252,10 +252,10 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.BasicDraw
 
       ValidateUnlinkedLengthAnnotationForRectangularWorkspace("32.00 ft");
       ValidateDimensionAnnotationForRectangularWorkspace("21.33 ft");
-      ValidateCircleAnnotationForRectangularWorkspace("357.44 ft", "67.02 ft");
-      ValidateRectangleAnnotationForRectangularWorkspace("2,275.56 ft", "256.00 ft");
-      ValidatePolygonAnnotationForRectangularWorkspace("1,706.67 ft", "177.13 ft");
-      ValidateAreaAnnotationForRectangularWorkspace("3,185.78 ft", "239.70 ft");
+      ValidateCircleAnnotationForRectangularWorkspace("357.44 ft²", "67.02 ft");
+      ValidateRectangleAnnotationForRectangularWorkspace("2,275.56 ft²", "256.00 ft");
+      ValidatePolygonAnnotationForRectangularWorkspace("1,706.67 ft²", "177.13 ft");
+      ValidateAreaAnnotationForRectangularWorkspace("3,185.78 ft²", "239.70 ft");
     }
 
     [When(@"the estimator draws a rectangular workspace with default name and custom scale on default layer with default style")]
@@ -279,10 +279,10 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.BasicDraw
       _rectangularWorkspaceHelper.CalibrateExistingRectangularWorkspace(selectWSCoords, calibrationCoords, "25");
       ValidateUnlinkedLengthAnnotationForRectangularWorkspace("10.08 m");
       ValidateDimensionAnnotationForRectangularWorkspace("6.72 m");
-      ValidateCircleAnnotationForRectangularWorkspace("35.49 m", "21.12 m");
-      ValidateRectangleAnnotationForRectangularWorkspace("225.96 m", "80.67 m");
-      ValidatePolygonAnnotationForRectangularWorkspace("169.47 m", "55.82 m");
-      ValidateAreaAnnotationForRectangularWorkspace("316.35 m", "75.53 m");
+      ValidateCircleAnnotationForRectangularWorkspace("35.49 m²", "21.12 m");
+      ValidateRectangleAnnotationForRectangularWorkspace("225.96 m²", "80.67 m");
+      ValidatePolygonAnnotationForRectangularWorkspace("169.47 m²", "55.82 m");
+      ValidateAreaAnnotationForRectangularWorkspace("316.35 m²", "75.53 m");
     }
 
     [Then(@"the estimator updates the workspace scale and checks updated quantities for all annotations within the workspace")]
@@ -296,10 +296,10 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.BasicDraw
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectWSCoords);
       ValidateUnlinkedLengthAnnotationForRectangularWorkspace("1.27 m");
       ValidateDimensionAnnotationForRectangularWorkspace("0.85 m");
-      ValidateCircleAnnotationForRectangularWorkspace("0.56 m", "2.66 m");
-      ValidateRectangleAnnotationForRectangularWorkspace("3.58 m", "10.16 m");
-      ValidatePolygonAnnotationForRectangularWorkspace("2.69 m", "7.03 m");
-      ValidateAreaAnnotationForRectangularWorkspace("5.02 m", "9.51 m");
+      ValidateCircleAnnotationForRectangularWorkspace("0.56 m²", "2.66 m");
+      ValidateRectangleAnnotationForRectangularWorkspace("3.58 m²", "10.16 m");
+      ValidatePolygonAnnotationForRectangularWorkspace("2.69 m²", "7.03 m");
+      ValidateAreaAnnotationForRectangularWorkspace("5.02 m²", "9.51 m");
     }
 
     [When(@"the estimator draws a rectangular workspace on default scale and annotations within workspace")]
@@ -337,10 +337,10 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.BasicDraw
 
       ValidateUnlinkedLengthAnnotationForRectangularWorkspace("32.00 ft");
       ValidateDimensionAnnotationForRectangularWorkspace("21.33 ft");
-      ValidateCircleAnnotationForRectangularWorkspace("357.44 ft", "67.02 ft");
-      ValidateRectangleAnnotationForRectangularWorkspace("2,275.56 ft", "256.00 ft");
-      ValidatePolygonAnnotationForRectangularWorkspace("1,706.67 ft", "177.13 ft");
-      ValidateAreaAnnotationForRectangularWorkspace("3,185.78 ft", "239.70 ft");
+      ValidateCircleAnnotationForRectangularWorkspace("357.44 ft²", "67.02 ft");
+      ValidateRectangleAnnotationForRectangularWorkspace("2,275.56 ft²", "256.00 ft");
+      ValidatePolygonAnnotationForRectangularWorkspace("1,706.67 ft²", "177.13 ft");
+      ValidateAreaAnnotationForRectangularWorkspace("3,185.78 ft²", "239.70 ft");
     }
 
     [When(@"the estimator draws a rectangular workspace with custom scale containing no annotatoins")]
