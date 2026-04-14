@@ -79,13 +79,14 @@ export class RepriceCostLibraryItem {
       return;
     }
 
+    this.costLibraryFacade.loadAll();
+
     forkJoin({
       items: this.itemService.getItemsByIds(itemIds),
-      costTypeDtos: this.costTypeService.getAllCostTypes()
-    }).subscribe(({ items, costTypeDtos }) => {
-      this.costLibraryFacade.allCostlibraries$.pipe(take(1)).subscribe((costLibraries) => {
-        this.costLibraries = costLibraries;
-      });
+      costTypeDtos: this.costTypeService.getAllCostTypes(),
+      costLibraries: this.costLibraryFacade.allCostlibraries$.pipe(take(1))
+    }).subscribe(({ items, costTypeDtos, costLibraries }) => {
+      this.costLibraries = costLibraries;
       this.items= items;
       this.costTypes = costTypeDtos.map((ctDto) => CostTypeVM.fromDto(ctDto));
       this.costCenterSelectionInfoList = [];
@@ -151,25 +152,26 @@ export class RepriceCostLibraryItem {
         this.itemRepriced = false;
         const estimateItem = this.estimateItems[ei];
         const item = this.items.find((x: { id: string }) => x.id === estimateItem.costLibraryItemId);
-        if(item){
-        if (wbsItemFieldNames.length > 0) {
-          wbsItemFieldNames.forEach(fieldName => {
-            this.wbsUpdate(item, estimateItem, fieldName);
-            this.repricedCLItems(this.itemRepriced, estimateItem);
-          })
+        if (item) {
+          if (wbsItemFieldNames.length > 0) {
+            wbsItemFieldNames.forEach(fieldName => {
+              this.wbsUpdate(item, estimateItem, fieldName);
+              this.repricedCLItems(this.itemRepriced, estimateItem);
+            });
+          }
+          if (otherFieldNames.length > 0) {
+            otherFieldNames.forEach(fieldName => {
+              fieldName = fieldName === "formulaName" ? "formulaId" : fieldName;
+              const newValue = estimateItem.getFieldValue(fieldName);
+              const oldValue = item[fieldName];
+              if (oldValue !== newValue) {
+                this.itemRepriced = true;
+                this.itemPatches.replace(fieldName, newValue);
+              }
+              this.repricedCLItems(this.itemRepriced, estimateItem);
+            });
+          }
         }
-        if (otherFieldNames.length > 0) {
-          otherFieldNames.forEach(fieldName => {
-            fieldName = fieldName === "formulaName" ? "formulaId" : fieldName;
-            const newValue = estimateItem.getFieldValue(fieldName);
-            const oldValue = item[fieldName];
-            if (oldValue !== newValue) {
-              this.itemRepriced = true;
-              this.itemPatches.replace(fieldName, newValue);
-            }
-            this.repricedCLItems(this.itemRepriced, estimateItem);
-          });
-        }}
         if (ei === this.estimateItems.length - 1) {
           this.wbsOrOtherItemsRepriced = true;
           this.repriceComplete();
@@ -363,14 +365,22 @@ export class RepriceCostLibraryItem {
   }
 
   wbsUpdate(item: ItemDto, estimateItem: EstimateItem, fieldName: string) {
-    let estimateWbsItem = estimateItem.getLowestWbsAssignmentFromFieldName(fieldName);
-    if (estimateWbsItem?.code === '') {
-      estimateWbsItem = undefined;
-    }
+    const estimateWbsItem = estimateItem.getLowestWbsAssignmentFromFieldName(fieldName);
     const clWbsItem = this.getCLItemWbsDetail(item, estimateItem, fieldName);
-    if (estimateWbsItem && clWbsItem?.code !== estimateWbsItem?.code) {
+    const estUnassigned = (!estimateWbsItem || estimateWbsItem.isUnassignedWbsItem);
+    const clUnassigned = (!clWbsItem || clWbsItem.isUnassignedWbsItem);
+
+    let updateAssignment = false;
+    if (clUnassigned || estUnassigned)
+      updateAssignment = clUnassigned !== estUnassigned;
+    else if (clWbsItem.code || estimateWbsItem.code)
+      updateAssignment = clWbsItem.code !== estimateWbsItem.code;
+    else if (clWbsItem.name || estimateWbsItem.name)
+      updateAssignment = clWbsItem.name !== estimateWbsItem.name;
+
+    if (updateAssignment) {
       const costLibrary = this.costLibraries.find(cl => cl.id === item.libraryId);
-      const isWbsLinkedToCL = costLibrary.workBreakdownTypeIds.find(id => id === estimateWbsItem.wbsType.wbsHierarchyId)?.length > 0;
+      const isWbsLinkedToCL = costLibrary.workBreakdownTypeIds.find(id => id === estimateWbsItem.wbsType.wbsHierarchy.id)?.length > 0;
       if (isWbsLinkedToCL) {
         const patchPath = FieldPath.nameof<ItemDto>("workBreakDownIds") + "/" + estimateWbsItem.wbsType.code;
         this.itemRepriced = true;
