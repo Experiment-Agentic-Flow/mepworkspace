@@ -85,7 +85,7 @@ export class MappingStepComponent implements OnInit {
       const newTargetFields = rows[rowIndex].targetFields.filter((f) => f !== tagValue);
       return this.updateRowAt(rows, rowIndex, {
         targetFields: newTargetFields,
-        origin: this.getMappedByOrigin(newTargetFields),
+        origin: this.getMappedByOrigin(rowIndex, newTargetFields),
       });
     });
   }
@@ -95,7 +95,7 @@ export class MappingStepComponent implements OnInit {
       const newTargetFields = this.resolveTargetFields(rows[rowIndex].targetFields, value);
       return this.updateRowAt(rows, rowIndex, {
         targetFields: newTargetFields,
-        origin: this.getMappedByOrigin(newTargetFields),
+        origin: this.getMappedByOrigin(rowIndex, newTargetFields),
       });
     });
   }
@@ -119,7 +119,7 @@ export class MappingStepComponent implements OnInit {
     return [...newValue];
   }
 
-  private getMappedByOrigin(newTargetFields: string[]): MappingOrigin | null {
+  private getMappedByOrigin(rowIndex: number, newTargetFields: string[]): MappingOrigin | null {
     if (newTargetFields.length === 0) {
       return null;
     }
@@ -128,13 +128,18 @@ export class MappingStepComponent implements OnInit {
       return MappingOrigin.Manual;
     }
 
-    const allAi = newTargetFields.every((field) => this.suggestedTargetFields().some((a) => a.name === field));
-    if (allAi) {
+    const originalRow = this.fileMapping()?.mappings[rowIndex];
+    const originalFields = originalRow?.targetFields ?? [];
+    const originalOrigin = originalRow?.origin;
+
+    const isSameAsOriginal =
+      newTargetFields.length === originalFields.length && newTargetFields.every((f) => originalFields.includes(f));
+
+    if (isSameAsOriginal && originalOrigin === MappingOrigin.Ai) {
       return MappingOrigin.Ai;
     }
 
-    const allDefault = newTargetFields.every((field) => this.defaultTargetFields().some((d) => d.name === field));
-    if (allDefault) {
+    if (isSameAsOriginal && originalOrigin === MappingOrigin.Dictionary) {
       return MappingOrigin.Dictionary;
     }
 
