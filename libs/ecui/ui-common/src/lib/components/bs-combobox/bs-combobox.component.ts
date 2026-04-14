@@ -19,6 +19,7 @@ import { TextInputErrorComponent } from '../textinput/text-input-error/textinput
 // Declarative combo box based on Bootstrap 4 and supporting built-in types and objects with text/key properties
 // Note: Callers must set icon since BaseDropdown no longer does it
 // See comment in filter-combobox-component.html for limitation. Would be great if we can solve it!
+// 
 @Component({
   selector: 'bs-combo-box',
   templateUrl: './bs-combobox.component.html',
