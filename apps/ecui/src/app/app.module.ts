@@ -144,6 +144,7 @@ import { logrocketDataAccessConfig } from './module-configs/logrocket-data-acces
 import { mepEmailConfig } from './module-configs/mep-email.config'; // Verify this file exists
 import { mepLicenseConfig } from './module-configs/mep-license.config';
 import { mepAuthConfig } from './module-configs/mepAuthConfig';
+import { navigationConfig } from './module-configs/navigation.config';
 import { mepFeatureConfig } from './module-configs/mepFeatureConfig';
 import { projectConfig } from './module-configs/project.config';
 import { scalesConfig } from './module-configs/scales.config';
@@ -349,7 +350,7 @@ const env = browserWindow['__environment'] || {};
     SharedLabEqDbFeatureModule,
     SharedUnitsDataAccessModule,
     SharedFormulasDataAccessModule,
-    SharedApplicationNavigationDataAccessModule,
+    SharedApplicationNavigationDataAccessModule.forRoot(navigationConfig),
     SharedApplicationNavigationFeatureModule,
     SharedPlatformProjectsDataAccessModule,
     SharedLegacyUiModule,
