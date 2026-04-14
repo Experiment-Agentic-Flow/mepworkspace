@@ -5,7 +5,9 @@ import { Store, StoreModule } from '@ngrx/store';
 import { firstValueFrom } from 'rxjs';
 
 import {
+  FieldSet,
   FileGenerationEntity,
+  Format,
   Manufacturer,
   PublicationType,
 } from '@hcworkspace/building-materials-publications/file-generation/model';
@@ -42,9 +44,11 @@ describe('FileGenerationFacade', () => {
       id: '0',
       publicationType: 'ED',
       formatName: 'Format A',
+      formatId: 1,
       fieldSetName: 'Field Set A',
+      fieldSetId: 1,
       section: 'Section A',
-      page: 1,
+      page: '1',
       manufacturerName: 'Manufacturer A',
       subtitle: 'Subtitle A',
       manufacturerUCC: 'UCC-A',
@@ -56,9 +60,11 @@ describe('FileGenerationFacade', () => {
       id: '1',
       publicationType: 'ES',
       formatName: 'Format B',
+      formatId: 2,
       fieldSetName: 'Field Set B',
+      fieldSetId: 2,
       section: 'Section B',
-      page: 2,
+      page: '2',
       manufacturerName: 'Manufacturer B',
       manufacturerUCC: 'UCC-B',
       tscZone: 'TSC-B',
@@ -172,6 +178,22 @@ describe('FileGenerationFacade', () => {
       expect(dispatchSpy).toHaveBeenCalledWith(FileGenerationActions.loadManufacturers());
     });
 
+    it('should dispatch loadFormats action when getFormats() is called', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      facade.getFormats();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(FileGenerationActions.loadFormats());
+    });
+
+    it('should dispatch loadFieldSets action when getFieldSets() is called', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      facade.getFieldSets();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(FileGenerationActions.loadFieldSets());
+    });
+
     it('should handle loadFileGenerationFailure action', async () => {
       store.dispatch(FileGenerationActions.loadFileGenerationFailure({ error: 'Test error' }));
 
@@ -266,6 +288,64 @@ describe('FileGenerationFacade', () => {
       store.dispatch(FileGenerationActions.loadManufacturersFailure({ error: 'Manufacturers error' }));
 
       result = await firstValueFrom(facade.manufacturers$);
+      expect(result).toEqual([]);
+    });
+
+    it('formats$ should return null before formats are loaded and then emit the loaded list', async () => {
+      const formats: Format[] = [
+        { key: 1, name: 'ED General' },
+        { key: 2, name: 'ES General' },
+      ];
+
+      let result = await firstValueFrom(facade.formats$);
+      expect(result).toBeNull();
+
+      store.dispatch(FileGenerationActions.loadFormatsSuccess({ formats }));
+
+      result = await firstValueFrom(facade.formats$);
+      expect(result).toEqual(formats);
+    });
+
+    it('formats$ should return empty list after loadFormatsFailure', async () => {
+      const formats: Format[] = [{ key: 1, name: 'ED General' }];
+
+      store.dispatch(FileGenerationActions.loadFormatsSuccess({ formats }));
+
+      let result = await firstValueFrom(facade.formats$);
+      expect(result).toEqual(formats);
+
+      store.dispatch(FileGenerationActions.loadFormatsFailure({ error: 'Formats error' }));
+
+      result = await firstValueFrom(facade.formats$);
+      expect(result).toEqual([]);
+    });
+
+    it('fieldSets$ should return null before field sets are loaded and then emit the loaded list', async () => {
+      const fieldSets: FieldSet[] = [
+        { key: 1, name: 'ED General' },
+        { key: 2, name: 'ES General' },
+      ];
+
+      let result = await firstValueFrom(facade.fieldSets$);
+      expect(result).toBeNull();
+
+      store.dispatch(FileGenerationActions.loadFieldSetsSuccess({ fieldSets }));
+
+      result = await firstValueFrom(facade.fieldSets$);
+      expect(result).toEqual(fieldSets);
+    });
+
+    it('fieldSets$ should return empty list after loadFieldSetsFailure', async () => {
+      const fieldSets: FieldSet[] = [{ key: 1, name: 'ED General' }];
+
+      store.dispatch(FileGenerationActions.loadFieldSetsSuccess({ fieldSets }));
+
+      let result = await firstValueFrom(facade.fieldSets$);
+      expect(result).toEqual(fieldSets);
+
+      store.dispatch(FileGenerationActions.loadFieldSetsFailure({ error: 'FieldSets error' }));
+
+      result = await firstValueFrom(facade.fieldSets$);
       expect(result).toEqual([]);
     });
   });

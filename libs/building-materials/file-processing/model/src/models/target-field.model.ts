@@ -1,5 +1,5 @@
 export interface TargetField {
   name: string;
-  dataType: string;
+  dataType?: string;
   required: boolean;
 }

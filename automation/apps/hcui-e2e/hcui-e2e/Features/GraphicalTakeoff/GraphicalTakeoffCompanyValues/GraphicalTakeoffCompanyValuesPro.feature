@@ -4,7 +4,7 @@ As an estimator
   I want to takeoff a Trade Service item with company values in graphical takeoff
   So that I can verify the company values are used for net price, discount multiplier and labor
 
-@p1
+@p1 @beethoven
 Scenario: Takeoff Assembly Library item with company discount multiplier in graphical
   Given the estimator for <regionIndustry> has logged in
   And selects the menu from <MyContent>
@@ -17,7 +17,7 @@ Scenario: Takeoff Assembly Library item with company discount multiplier in grap
   | regionIndustry | MyContent                  |
   | USPro          | Item Library-Trade Service |
 
-@p1
+@p1 @beethoven
 Scenario: Takeoff Assembly Library item with company labor in graphical with Trimble Labor
   Given the estimator for <regionIndustry> has logged in
   And selects the menu from <MyContent>

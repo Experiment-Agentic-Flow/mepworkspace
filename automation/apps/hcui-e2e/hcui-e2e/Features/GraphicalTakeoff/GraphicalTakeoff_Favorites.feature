@@ -67,7 +67,7 @@ Examples:
   | regionIndustry |
   | USElec         |
 
-@p1
+@p1 @willow
 Scenario: Graphical Takeoff a Trimble Recommended list
   Given the estimator for <regionIndustry> has logged in
   When the estimator takeoff a Trimble Recommended list in Graphical Takeoff

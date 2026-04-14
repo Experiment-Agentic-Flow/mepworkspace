@@ -11,20 +11,38 @@ import {
   SelectionChangedEvent,
 } from 'devextreme/ui/data_grid';
 import { ViewCable, CableOptions, ReducedNeutral } from '@hcworkspace/electricaldomain/cable/data-access';
+import { MaxDisconnectionTimeMode } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 export interface BulkEditEntity {
   id: string | number; // Primary ID
   name: string;
 }
 
+export type BulkEditFilterOperation =
+  | '='
+  | '<>'
+  | '<'
+  | '<='
+  | '>'
+  | '>='
+  | 'between'
+  | 'contains'
+  | 'notcontains'
+  | 'startswith'
+  | 'endswith'
+  | 'anyof'
+  | 'noneof';
+
 export interface BulkEditColumnOptions {
-  dataField: string;
+  dataField?: string; // Optional because group headers don't have dataFields
   caption?: string;
   dataType?: 'string' | 'number' | 'boolean' | 'date' | 'datetime';
   width?: number | string;
   minWidth?: number;
   allowEditing?: boolean;
   allowFiltering?: boolean;
+  allowHeaderFiltering?: boolean;
+  filterOperations?: BulkEditFilterOperation[];
   allowSorting?: boolean;
   sortOrder?: 'asc' | 'desc';
   sortIndex?: number;
@@ -32,14 +50,22 @@ export interface BulkEditColumnOptions {
   cellTemplate?: string;
   editCellTemplate?: string;
   lookup?: {
-    dataSource: any[];
+    dataSource: any[] | (() => any[]);
     valueExpr: string;
     displayExpr: string;
   };
+  headerFilter?: {
+    dataSource?: any;
+    search?: { enabled?: boolean };
+  };
   validationRules?: any[];
+  columns?: BulkEditColumnOptions[]; // Added to allow nesting/grouping
+  cssClass?: string;
   calculateCellValue?: (rowData: any) => any;
   calculateDisplayValue?: (rowData: any) => string;
+  calculateFilterExpression?: (filterValue: any, selectedFilterOperation: string | null, target: string) => any;
   setCellValue?: (newData: any, value: any, currentRowData: any) => void;
+  alignment?: 'left' | 'center' | 'right'; // Optional: align column content width numbers to be centralized
 }
 
 export interface BulkEditGridOptions {
@@ -154,6 +180,7 @@ export interface DisplayableViewCable extends ViewCable {
   cpcDisplayName?: DisplayableCpc | null;
   lastVerifiedDateTimeUtcDisplayName?: string | null;
   isCableThermalInsulationAvailable?: boolean | null;
+  cableThermalSettingsDisplayName?: DisplayableCableThermalSettings | null;
 }
 
 export interface DisplayableCableType {
@@ -175,6 +202,7 @@ export interface DisplayableCableEuroClassification {
 
 export interface DisplayableEarthFaultDisconnectionTime {
   maxDisconnectionTimeModeDisplayName?: string | null;
+  disconnectionTimeDisplayNameValue?: string | null;
 }
 
 export interface DisplayableCableNeutral {
@@ -189,6 +217,11 @@ export interface DisplayableGroupedCablesSettings {
 
 export interface DisplayableCpc {
   separateConductorSizeDisplayName?: string | null;
+}
+
+export interface DisplayableCableThermalSettings {
+  available?: boolean | null;
+  isInGround?: boolean | null;
 }
 
 /**
@@ -225,7 +258,8 @@ export interface ViewCablePatch {
   cableLength?: { length?: number | null } | null;
   cableThermalSettings?: { temperature?: number | null } | null;
   cableNeutralSetting?: { reducedNeutral?: ReducedNeutral | null; reducedNeutralSizeId?: number | null } | null;
-  thermalInsulation?: { shouldOverrideCi?: boolean | null; overrideCi?: number | null } | null;
+  thermalInsulation?: { distance?: number | null; shouldOverrideCi?: boolean | null; overrideCi?: number | null } | null;
+  earthFaultDisconnectionTime?: { maxDisconnectionTimeMode?: MaxDisconnectionTimeMode | null; disconnectionTime?: number | null } | null;
 }
 
 // Request body for PATCH batchupdate/{projectId}

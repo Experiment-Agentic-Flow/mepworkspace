@@ -62,6 +62,11 @@ const getUserCompanySettings = createSelector(
         isKeepCaching: userSettings.performanceSettings?.isKeepCaching ?? defaultData.performanceSettings.isKeepCaching,
         cacheDuration: userSettings.performanceSettings?.cacheDuration ?? defaultData.performanceSettings.cacheDuration,
       },
+      overlaySettings: {
+        ...userSettings.overlaySettings,
+        initialDrawingColor: userSettings.overlaySettings?.initialDrawingColor ?? defaultData.overlaySettings.initialDrawingColor,
+        revisedDrawingColor: userSettings.overlaySettings?.revisedDrawingColor ?? defaultData.overlaySettings.revisedDrawingColor,
+      },
     };
 
     return settings;
