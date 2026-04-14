@@ -1,0 +1,95 @@
+@use '../filter-section-common' as filterSectionCommon;
+
+@include filterSectionCommon.filter-section-host;
+
+// NOTE: modus-wc-collapse base styling (width, display, margin) is set globally in styles.scss
+
+// Filter section header styling - matches filter-section.component.scss
+@include filterSectionCommon.filter-section-header;
+
+// Dark mode support for header
+:host-context([data-theme='modus-modern-dark']) {
+  @include filterSectionCommon.filter-section-dark-header;
+}
+
+.filter-section-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0 0 0.5rem 0;
+  background-color: transparent;
+}
+
+// Search input
+.section-search {
+  margin-bottom: 0.25rem;
+  
+  modus-wc-text-input {
+    width: 100%;
+  }
+}
+
+// Select controls
+.select-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding: 0.25rem 0 0 0;
+  margin-bottom: 0;
+  font-size: 0.75rem;
+  
+  modus-wc-button {
+    min-width: auto;
+  }
+}
+
+// Chips grid layout
+.chips-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.25rem 0;
+  
+  // Style chips for consistent interaction
+  modus-wc-chip {
+    cursor: pointer;
+    transition: all 0.15s ease;
+    
+    &:hover:not([disabled]) {
+      transform: translateY(-1px);
+    }
+  }
+}
+
+// No results message
+.no-results {
+  padding: 0.75rem 0;
+  text-align: center;
+  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+  font-size: 0.8125rem;
+  
+  p {
+    margin: 0;
+  }
+}
+
+// Selection summary
+.selection-summary {
+  margin-top: 0.25rem;
+}
+
+@include filterSectionCommon.filter-section-badge('.summary-badge');
+
+// Dark mode support for content
+:host-context([data-theme='modus-modern-dark']) {
+  .filter-section-content {
+    background-color: var(--modus-wc-color-base-page, #1e1e1e);
+  }
+  
+  .no-results {
+    color: var(--modus-wc-color-base-content-secondary, #9ca3af);
+  }
+  
+  @include filterSectionCommon.filter-section-dark-badge('.summary-badge');
+}

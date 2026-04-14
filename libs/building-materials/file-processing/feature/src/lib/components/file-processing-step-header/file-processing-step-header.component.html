@@ -37,14 +37,14 @@
             <modus-wc-tooltip content="Mapped Source Fields" position="bottom">
               <button class="status-btn status-success">
                 <modus-wc-icon name="check_circle" size="xs"></modus-wc-icon>
-                <span>12</span>
+                <span>{{ mappingStatusCounts()?.mapped }}</span>
               </button>
             </modus-wc-tooltip>
 
             <modus-wc-tooltip content="Unmapped Source Fields" position="bottom">
               <button class="status-btn status-danger">
                 <modus-wc-icon name="cancel_circle_outline" size="xs"></modus-wc-icon>
-                <span>2</span>
+                <span>{{ mappingStatusCounts()?.unmapped }}</span>
               </button>
             </modus-wc-tooltip>
 
@@ -60,7 +60,7 @@
                   alt="Ignored"
                   class="custom-icon ignored-icon-hover"
                 />
-                <span>2</span>
+                <span>{{ mappingStatusCounts()?.ignored }}</span>
               </button>
             </modus-wc-tooltip>
 
@@ -98,13 +98,7 @@
           </modus-wc-button>
 
           @if (showBackButton()) {
-            <modus-wc-button
-              color="tertiary"
-              custom-class="back-btn"
-              size="sm"
-              variant="outlined"
-              (click)="onBack()"
-            >
+            <modus-wc-button color="tertiary" custom-class="back-btn" size="sm" variant="outlined" (click)="onBack()">
               <modus-wc-icon name="arrow_back" size="xs"></modus-wc-icon>
               Back
             </modus-wc-button>
