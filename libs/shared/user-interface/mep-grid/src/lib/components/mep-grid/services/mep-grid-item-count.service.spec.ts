@@ -163,4 +163,42 @@ describe('MepGridItemCountService', () => {
 
     expect(storeMock.on).toHaveBeenCalledTimes(1);
   });
+
+  describe('update()', () => {
+    it('should emit the provided count', () => {
+      let latestCount = -1;
+      const subscription = service.totalCount$.subscribe((count) => {
+        latestCount = count;
+      });
+
+      service.update(7);
+
+      expect(latestCount).toBe(7);
+      subscription.unsubscribe();
+    });
+
+    it('should emit 0', () => {
+      let latestCount = -1;
+      const subscription = service.totalCount$.subscribe((count) => {
+        latestCount = count;
+      });
+
+      service.update(0);
+
+      expect(latestCount).toBe(0);
+      subscription.unsubscribe();
+    });
+
+    it('should not emit for negative values', () => {
+      let latestCount = -99;
+      const subscription = service.totalCount$.subscribe((count) => {
+        latestCount = count;
+      });
+
+      service.update(-1);
+
+      expect(latestCount).toBe(0); // default initial value, not -1
+      subscription.unsubscribe();
+    });
+  });
 });

@@ -9,6 +9,7 @@ import { TranslocoModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { DxMultiViewModule } from 'devextreme-angular';
 import { GenerateFileWizardService } from '../../services';
+import { CancelConfirmationModalComponent } from './cancel-confirmation-modal/cancel-confirmation-modal.component';
 import { ExportParametersComponent } from './export-parameters/export-parameters.component';
 import { SelectManufacturerComponent } from './select-manufacturer/select-manufacturer.component';
 import { SelectPublicationTypeComponent } from './select-publication-type/select-publication-type.component';
@@ -23,6 +24,7 @@ import { SelectPublicationTypeComponent } from './select-publication-type/select
     SelectPublicationTypeComponent,
     SelectManufacturerComponent,
     ExportParametersComponent,
+    CancelConfirmationModalComponent,
   ],
   templateUrl: './generate-file-wizard.component.html',
   styleUrls: ['./generate-file-wizard.component.scss'],
@@ -32,6 +34,8 @@ export class GenerateFileWizardComponent {
   private generateFileWizardService = inject(GenerateFileWizardService);
 
   protected wizardModel = this.generateFileWizardService.wizardModel;
+
+  isShowCancelConfirmationModal = false;
 
   get currentStepIndex() {
     return this.generateFileWizardService.currentStepIndex;
@@ -49,8 +53,12 @@ export class GenerateFileWizardComponent {
     this.generateFileWizardService.goToPreviousStep();
   }
 
-  cancelWizard(): void {
-    this.generateFileWizardService.cancelWizard();
+  showCancelConfirmation(): void {
+    this.isShowCancelConfirmationModal = true;
+  }
+
+  cancelWizard(isCanceled: boolean): void {
+    isCanceled && this.generateFileWizardService.cancelWizard();
   }
 
   generateFile(): void {

@@ -59,7 +59,7 @@
                           class="theme-button-primary btn-primary"
                           type="button"
                           (click)="onAddBaseAssemblyClicked()"
-                          [disabled]="form.controls.takeoffMeasure?.errors?.invalid"
+                          [disabled]="!form.controls.takeoffMeasure?.valid"
                         >
                           {{ 'assembliesTakeoffFeature.assemblyItemSearch.add' | transloco }}
                         </button>

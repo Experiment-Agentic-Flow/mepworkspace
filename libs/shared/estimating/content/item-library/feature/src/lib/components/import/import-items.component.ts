@@ -4,6 +4,7 @@ import {
   EventEmitter,
   Inject,
   Input,
+  input,
   OnChanges,
   Output,
   Signal,
@@ -17,6 +18,7 @@ import {
 import { IMPORT_ITEMS_EXPORT_TOOL_LINK } from '@hcworkspace/shared/estimating/content/item-library/tokens';
 import { TranslocoService } from '@jsverse/transloco';
 import { featureScopeName } from '../../transloco.scope';
+import { ImportOption } from '@hcworkspace/shared/content/list-management/model';
 
 @Component({
   selector: 'mep-import-items',
@@ -26,6 +28,7 @@ import { featureScopeName } from '../../transloco.scope';
 })
 export class ImportItemsComponent implements OnChanges {
   @Input() isPopupVisible: boolean;
+  importOptionSelected = input.required<ImportOption>();
   @Output() cancelClicked: EventEmitter<void> = new EventEmitter();
   @Output() importClicked: EventEmitter<void> = new EventEmitter();
 
@@ -39,6 +42,7 @@ export class ImportItemsComponent implements OnChanges {
   isImportEnabled: Signal<boolean>;
   ImportStatus = ImportItemsStatus;
   importStatusMessage: Signal<string>;
+  ImportOptions = ImportOption;
   private allowedFileTypes = ['application/x-zip-compressed', 'application/zip'];
 
   constructor(
@@ -138,5 +142,9 @@ export class ImportItemsComponent implements OnChanges {
 
   onExportToolDownloadClicked() {
     window.open(this.exportToolLink, '_blank');
+  }
+
+  onDownloadCsvTemplateClicked() {
+   //TODO: Replace with actual CSV template download link when available
   }
 }

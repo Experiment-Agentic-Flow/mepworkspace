@@ -1,0 +1,62 @@
+<modus-wc-collapse
+  *transloco="let t; read: 'sharedFilterPanelUI'"
+  [expanded]="actualExpanded()"
+  [bordered]="true"
+  (expandedChange)="onExpandedChange($event)">
+  <div slot="header" class="filter-section-header">
+    <span class="filter-section-title">{{ title() }}</span>
+    @if (hasActiveFilter()) {
+      <span class="filter-section-indicator">●</span>
+    }
+  </div>
+  <div slot="content" class="filter-section-content">
+    <!-- Clear Button -->
+    <div class="clear-button-row">
+      <modus-wc-button
+        variant="outlined"
+        color="primary"
+        size="xs"
+        [disabled]="!canClear()"
+        title=""
+        (buttonClick)="onClearDate()">
+        {{ t('clear') }}
+      </modus-wc-button>
+    </div>
+
+    <!-- Date Inputs -->
+    <div class="date-inputs" [formGroup]="dateRangeForm">
+      <!-- From Date -->
+      <div class="date-field">
+        @for (pickerKey of pickerInstanceKeys(); track pickerKey) {
+          <fab-date-picker
+            [label]="dateFromLabel() || t('from')"
+            [format]="pickerDateFormat()"
+            formControlName="dateFrom"
+            (valueChange)="onDateFromChange($event)"
+          ></fab-date-picker>
+        }
+      </div>
+
+      <!-- To Date -->
+      <div class="date-field">
+        @for (pickerKey of pickerInstanceKeys(); track pickerKey) {
+          <fab-date-picker
+            [label]="dateToLabel() || t('to')"
+            [format]="pickerDateFormat()"
+            formControlName="dateTo"
+            [minDate]="minDateTo()"
+            (valueChange)="onDateToChange($event)"
+          ></fab-date-picker>
+        }
+      </div>
+    </div>
+
+    <!-- Validation Error -->
+    @if (isInvalid()) {
+      <div class="validation-error">
+        {{ validationError() }}
+      </div>
+    }
+
+  </div>
+</modus-wc-collapse>
