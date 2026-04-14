@@ -1,7 +1,7 @@
 import { Inject, Injectable, Optional } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
 import { combineLatest, EMPTY, Observable, of } from 'rxjs';
-import { switchMap, catchError, filter, withLatestFrom, map, mergeMap, take, tap } from 'rxjs/operators';
+import { switchMap, catchError, filter, withLatestFrom, map, mergeMap, shareReplay, take, tap } from 'rxjs/operators';
 import { GRID_VIEWS_CONFIG, GRID_VIEWS_SAVE_SCOPE, GridViewsConfig } from '../config/grid-views.config';
 import * as GridViewsActions from './grid-views.actions';
 import * as GridViewsSelectors from './grid-views.selectors';
@@ -9,37 +9,41 @@ import {
   ApplicationSettingsGroup,
   ApplicationSettingsGroupService,
 } from '@hcworkspace/shared/platform/application-settings-group/data-access';
-import { USER_SELECTED_VIEW, View } from '@hcworkspace/shared/estimating/grid-views/model';
+import {
+  selectedViewKeyForEstimate,
+  selectedViewKeyForUser,
+  View,
+} from '@hcworkspace/shared/estimating/grid-views/model';
 import { Store } from '@ngrx/store';
 import { ENVIRONMENT_APPLICATION_ID } from '@hcworkspace/shared/platform/tokens';
 import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { SessionStorageService } from '@hcworkspace/shared/utilities/web-storage';
+import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 
 @Injectable()
 export class GridViewsEffects {
   // Must match LC existing DB GroupKey records to retrieve existing views
   private readonly GRID_VIEWS_SETTINGS_GROUP_SUFFIX = 'mepGridViews';
   private readonly viewSettingsGroupKey$: Observable<string>;
+  private readonly selectedViewStorageKey$: Observable<string>;
 
   constructor(
-    private actions$: Actions,
-    private applicationSettingsGroupService: ApplicationSettingsGroupService,
-    @Inject(ENVIRONMENT_APPLICATION_ID) private applicationId: string,
+    private readonly actions$: Actions,
+    private readonly applicationSettingsGroupService: ApplicationSettingsGroupService,
+    @Inject(ENVIRONMENT_APPLICATION_ID) private readonly applicationId: string,
     private readonly licenseApi: LicenseApi,
     private readonly authenticateApi: AuthenticateApi,
     @Optional() private readonly estimateApi: EstimatesApi,
-    private sessionStorage: SessionStorageService,
+    private readonly localStorage: LocalStorageService,
     private readonly store: Store,
     @Inject(GRID_VIEWS_CONFIG) private readonly config: GridViewsConfig
   ) {
     if (config.saveScope !== GRID_VIEWS_SAVE_SCOPE.USER && !estimateApi) {
-      throw new Error(
-        `GridViewsEffects: 'EstimatesApi' must be provided when saveScope is '${config.saveScope}'.` 
-      );
+      throw new Error(`GridViewsEffects: 'EstimatesApi' must be provided when saveScope is '${config.saveScope}'.`);
     }
     this.viewSettingsGroupKey$ = this.buildViewSettingsGroupKey();
+    this.selectedViewStorageKey$ = this.buildSelectedViewStorageKey();
   }
 
   getAllGridViews$ = createEffect(() =>
@@ -64,12 +68,12 @@ export class GridViewsEffects {
     this.actions$.pipe(
       ofType(GridViewsActions.getAllGridViewsSuccess),
       switchMap((action) =>
-        this.store.select(GridViewsSelectors.getDefaultView).pipe(
+        combineLatest([this.store.select(GridViewsSelectors.getDefaultView), this.selectedViewStorageKey$]).pipe(
           take(1),
-          mergeMap((defaultView) => {
-            const viewNameFromSession = this.sessionStorage.get(USER_SELECTED_VIEW);
-            const viewFromSession = action.views.find((view) => view.name === viewNameFromSession);
-            const selectedView = viewFromSession ?? defaultView ?? action.views[0];
+          mergeMap(([defaultView, storageKey]) => {
+            const viewNameFromStorage = this.localStorage.get<string>(storageKey);
+            const viewFromStorage = action.views.find((view) => view.name === viewNameFromStorage);
+            const selectedView = viewFromStorage ?? defaultView ?? action.views[0];
             return selectedView ? of(GridViewsActions.setSelectedView({ view: selectedView })) : EMPTY;
           })
         )
@@ -81,7 +85,14 @@ export class GridViewsEffects {
     () =>
       this.actions$.pipe(
         ofType(GridViewsActions.setSelectedView),
-        tap((action) => this.sessionStorage.set(USER_SELECTED_VIEW, action.view.name))
+        mergeMap((action) =>
+          this.selectedViewStorageKey$.pipe(
+            take(1),
+            tap((storageKey) => {
+              this.localStorage.set(storageKey, action.view.name);
+            })
+          )
+        )
       ),
     { dispatch: false }
   );
@@ -182,6 +193,27 @@ export class GridViewsEffects {
       )
     )
   );
+
+  /**
+   * Builds the scoped localStorage key for persisting the selected view name.
+   *  - ESTIMATE scope: keyed by estimate ID (LC3D - same estimate restores view)
+   *  - USER scope:     keyed by user ID    (HCUI - user's choice survives across estimates)
+   */
+  private buildSelectedViewStorageKey(): Observable<string> {
+    if (this.config.saveScope === GRID_VIEWS_SAVE_SCOPE.USER) {
+      return this.authenticateApi.userId$.pipe(
+        filter(Boolean),
+        map((userId) => selectedViewKeyForUser(userId)),
+        shareReplay(1)
+      );
+    }
+
+    return this.estimateApi.selectedEstimateId$.pipe(
+      filter(Boolean),
+      map((estimateId) => selectedViewKeyForEstimate(estimateId)),
+      shareReplay(1)
+    );
+  }
 
   private buildViewSettingsGroupKey(): Observable<string> {
     if (this.config.saveScope === GRID_VIEWS_SAVE_SCOPE.USER) {
