@@ -13,7 +13,7 @@
     "uploadAreaDragFileHereMessage": "Drag a file here or ",
     "uploadAreaBrowseMessage": "browse",
     "uploadAreaUploadMessage": " to upload",
-    "uploadAreaErrorMessage": "Only .zip files are supported",
+    "uploadAreaErrorMessage": "Only {{fileType}} files are supported",
     "cancel": "Cancel",
     "import": "Import",
     "retryImport": "Retry import",
