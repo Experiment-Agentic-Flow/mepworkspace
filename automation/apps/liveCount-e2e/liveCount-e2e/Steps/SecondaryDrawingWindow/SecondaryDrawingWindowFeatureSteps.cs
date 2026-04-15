@@ -277,7 +277,7 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
       PointCoords[] deselectCoords = { new(600, 600) };
       var areaAnnotationData = new AreaAnnotationData
       {
-        area = "165.26 ft",
+        area = "165.26 ft²",
         perimeter = "68.08 ft"
       };
       SwitchToPrimaryDrawingWindow();
@@ -426,7 +426,7 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
       PointCoords[] deselectCoords = { new(600, 600) };
       var polygonData = new PolygonData
       {
-        area = "165.26 ft",
+        area = "165.26 ft²",
         perimeter = "68.08 ft"
       };
       SwitchToPrimaryDrawingWindow();
@@ -475,7 +475,7 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
       PointCoords[] deselectCoords = { new(600, 600) };
       var rectangleData = new RectangleData
       {
-        area = "127.39 ft",
+        area = "127.39 ft²",
         perimeter = "45.15 ft"
       };
       SwitchToPrimaryDrawingWindow();
@@ -524,7 +524,7 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
       PointCoords[] deSelectCircleCoords = { new(500, 500) };
       var circleData = new CircleData
       {
-        area = "236.52 ft",
+        area = "236.52 ft²",
         perimeter = "54.52 ft"
       };
       SwitchToPrimaryDrawingWindow();

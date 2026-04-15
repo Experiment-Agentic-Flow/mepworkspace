@@ -1,4 +1,4 @@
-import { Component, computed, DestroyRef, effect, inject, model } from '@angular/core';
+import { Component, computed, inject, model } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { HcuiTakeoffCoreFeatureModule } from '@hcworkspace/hcui/takeoff/core/feature';
@@ -15,8 +15,8 @@ import { AssemblyTakeoffDetailComponent } from '../assembly-takeoff-detail/assem
 import { ItemPreviewGridComponent } from '../item-preview-grid/item-preview-grid.component';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { WbsSelectComponent } from '@hcworkspace/hcui/wbs/feature';
-import { distinctUntilChanged, filter, map } from 'rxjs';
-import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { distinctUntilChanged, map } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 import { featureScopeName } from '../../transloco.scope';
 
@@ -50,8 +50,8 @@ export class SpecializedTakeoffPanelComponent {
   currency = this.estimatesApi.currency;
   currencySymbol = computed(() => {
     const currency = this.currency();
-    if(!currency) return;
-    
+    if (!currency) return;
+
     var symbol = Intl.NumberFormat('en', { style: 'currency', currency })
       .formatToParts()
       .find((part) => part.type === 'currency').value;

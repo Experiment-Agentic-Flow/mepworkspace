@@ -7,11 +7,26 @@
   "createNewProject": "Create New Project",
   "createNewProjectSubtitle": "Add a new fabrication project to your workspace",
   "createProject": "Create Project",
+  "from": "From",
+  "to": "To",
   "filter": {
     "dueDate": "Due Date",
     "projectName": "Project Name",
     "projectNumber": "Project Number",
-    "projectType": "Project Type"
+    "projectType": "Project Type",
+    "buildingType": "Building Type",
+    "assignedShop": "Assigned Shop",
+    "company": "Company",
+    "generalContractor": "General Contractor",
+    "projectManager": "Project Manager",
+    "shopForeman": "Shop Foreman",
+    "siteSuperintendent": "Site Superintendent",
+    "searchFiltersPlaceholder": "Search filters..."
+  },
+  "toolbar": {
+    "filters": "Filters",
+    "filtersActive": "filter(s) active",
+    "closePanel": "Close panel"
   },
   "hideCompleted": "Hide Completed",
   "launchWizard": "Launch Wizard",
@@ -44,14 +59,24 @@
       "industrial": "Industrial",
       "infrastructure": "Infrastructure",
       "ductwork": "Ductwork"
-
-
     },
     "buildingType": {
       "commercial": "Commercial",
       "industrial": "Industrial",
       "residential": "Residential",
       "infrastructure": "Infrastructure"
+    },
+    "status": {
+      "planning": "Pending",
+      "active": "In Progress",
+      "onHold": "On Hold",
+      "completed": "Completed"
+    },
+    "priority": {
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High",
+      "critical": "Critical"
     },
     "sortOptions": {
       "actualcompletion": "Actual Completion",
@@ -129,6 +154,7 @@
     "location": "Location",
     "metadata": "Metadata",
     "models": "Models",
+    "priority": "Priority",
     "progress": "Progress",
     "projectDetails": "Project Details",
     "projectManager": "Project Manager",
@@ -136,7 +162,7 @@
     "tags": "Tags",
     "teamMembers": "Team Members",
     "workPackages": "Work Packages"
-   },
+  },
   "sortBy": "Sort by",
   "subtitle": "Manage your fabrication projects and track progress",
   "tableTitle": "Project",
@@ -319,5 +345,5 @@
     "title": "Create New Project",
     "unexpectedError": "An unexpected error occurred. Please try again later.",
     "wizardStepsAriaLabel": "Wizard steps"
-    }
+  }
 }

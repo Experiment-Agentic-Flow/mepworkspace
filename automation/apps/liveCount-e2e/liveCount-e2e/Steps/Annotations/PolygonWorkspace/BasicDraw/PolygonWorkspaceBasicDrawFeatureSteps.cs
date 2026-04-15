@@ -251,10 +251,10 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.BasicDraw
       Assert.Equal(deleteAnnotation.toasterMessage, _canvasToasterPage.ReturnTextToasterMessageBox());
       ValidateUnlinkedLengthAnnotationForPolygonWorkspace("8.00 ft");
       ValidateDimensionAnnotationForPolygonWorkspace("5.33 ft");
-      ValidateCircleAnnotationForPolygonWorkspace("22.34 ft", "16.76 ft");
-      ValidateRectangleAnnotationForPolygonWorkspace("142.22 ft", "64.00 ft");
-      ValidatePolygonAnnotationForPolygonWorkspace("85.33 ft", "37.33 ft");
-      ValidateAreaAnnotationForPolygonWorkspace("142.22 ft", "49.26 ft");
+      ValidateCircleAnnotationForPolygonWorkspace("22.34 ft²", "16.76 ft");
+      ValidateRectangleAnnotationForPolygonWorkspace("142.22 ft²", "64.00 ft");
+      ValidatePolygonAnnotationForPolygonWorkspace("85.33 ft²", "37.33 ft");
+      ValidateAreaAnnotationForPolygonWorkspace("142.22 ft²", "49.26 ft");
     }
 
     [Then(@"the estimator draws annotations within the custom scaled polygon workspace")]
@@ -264,10 +264,10 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.BasicDraw
 
       ValidateUnlinkedLengthAnnotationForPolygonWorkspace("32.00 ft");
       ValidateDimensionAnnotationForPolygonWorkspace("21.33 ft");
-      ValidateCircleAnnotationForPolygonWorkspace("357.44 ft", "67.02 ft");
-      ValidateRectangleAnnotationForPolygonWorkspace("2,275.56 ft", "256.00 ft");
-      ValidatePolygonAnnotationForPolygonWorkspace("1,365.33 ft", "149.33 ft");
-      ValidateAreaAnnotationForPolygonWorkspace("2,275.56 ft", "197.04 ft");
+      ValidateCircleAnnotationForPolygonWorkspace("357.44 ft²", "67.02 ft");
+      ValidateRectangleAnnotationForPolygonWorkspace("2,275.56 ft²", "256.00 ft");
+      ValidatePolygonAnnotationForPolygonWorkspace("1,365.33 ft²", "149.33 ft");
+      ValidateAreaAnnotationForPolygonWorkspace("2,275.56 ft²", "197.04 ft");
     }
 
     [When(@"the estimator draws a polygon workspace with default name and custom scale on default layer with default style")]
@@ -297,10 +297,10 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.BasicDraw
       _polygonWorkspaceHelper.CalibrateExistingPolygonWorkspace(selectWSCoords, calibrationCoords, "25");
       ValidateUnlinkedLengthAnnotationForPolygonWorkspace("10.08 m");
       ValidateDimensionAnnotationForPolygonWorkspace("6.72 m");
-      ValidateCircleAnnotationForPolygonWorkspace("35.49 m", "21.12 m");
-      ValidateRectangleAnnotationForPolygonWorkspace("225.96 m", "80.67 m");
-      ValidatePolygonAnnotationForPolygonWorkspace("135.58 m", "47.06 m");
-      ValidateAreaAnnotationForPolygonWorkspace("225.96 m", "62.09 m");
+      ValidateCircleAnnotationForPolygonWorkspace("35.49 m²", "21.12 m");
+      ValidateRectangleAnnotationForPolygonWorkspace("225.96 m²", "80.67 m");
+      ValidatePolygonAnnotationForPolygonWorkspace("135.58 m²", "47.06 m");
+      ValidateAreaAnnotationForPolygonWorkspace("225.96 m²", "62.09 m");
     }
 
     [Then(@"the estimator updates the polygon workspace scale and checks updated quantities for all annotations within the workspace")]
@@ -315,10 +315,10 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.BasicDraw
 
       ValidateUnlinkedLengthAnnotationForPolygonWorkspace("1.27 m");
       ValidateDimensionAnnotationForPolygonWorkspace("0.85 m");
-      ValidateCircleAnnotationForPolygonWorkspace("0.56 m", "2.66 m");
-      ValidateRectangleAnnotationForPolygonWorkspace("3.58 m", "10.16 m");
-      ValidatePolygonAnnotationForPolygonWorkspace("2.15 m", "5.93 m");
-      ValidateAreaAnnotationForPolygonWorkspace("3.58 m", "7.82 m");
+      ValidateCircleAnnotationForPolygonWorkspace("0.56 m²", "2.66 m");
+      ValidateRectangleAnnotationForPolygonWorkspace("3.58 m²", "10.16 m");
+      ValidatePolygonAnnotationForPolygonWorkspace("2.15 m²", "5.93 m");
+      ValidateAreaAnnotationForPolygonWorkspace("3.58 m²", "7.82 m");
     }
 
     [When(@"the estimator draws a polygon workspace on default scale and annotations within workspace")]
@@ -458,10 +458,10 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.BasicDraw
 
       ValidateUnlinkedLengthAnnotationForPolygonWorkspace("32.00 ft");
       ValidateDimensionAnnotationForPolygonWorkspace("21.33 ft");
-      ValidateCircleAnnotationForPolygonWorkspace("357.44 ft", "67.02 ft");
-      ValidateRectangleAnnotationForPolygonWorkspace("2,275.56 ft", "256.00 ft");
-      ValidatePolygonAnnotationForPolygonWorkspace("1,365.33 ft", "149.33 ft");
-      ValidateAreaAnnotationForPolygonWorkspace("2,275.56 ft", "197.04 ft");
+      ValidateCircleAnnotationForPolygonWorkspace("357.44 ft²", "67.02 ft");
+      ValidateRectangleAnnotationForPolygonWorkspace("2,275.56 ft²", "256.00 ft");
+      ValidatePolygonAnnotationForPolygonWorkspace("1,365.33 ft²", "149.33 ft");
+      ValidateAreaAnnotationForPolygonWorkspace("2,275.56 ft²", "197.04 ft");
     }
 
     #endregion Scenario: Resize an existing polygon workspace with custom scale and verify quantity update for all annotations now contained within workspace
