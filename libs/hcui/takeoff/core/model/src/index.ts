@@ -5,3 +5,4 @@ export * from './lib/takeoff-pricing.model';
 export * from './lib/takeoff-labor.model';
 export * from './lib/content-catalog';
 export * from './lib/takeoff-mode.enum';
+export * from './lib/takeoff-context.model';

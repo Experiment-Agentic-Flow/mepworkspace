@@ -6,10 +6,7 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { BehaviorSubject, of } from 'rxjs';
 import { ProjectListPageComponent } from './project-list-page.component';
 import { Router } from '@angular/router';
-import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
-import { ProjectListStatsComponent } from './project-list-stats/project-list-stats.component';
-import { ProjectListControlsComponent } from './project-list-controls/project-list-controls.component';
-
+import { ProjectsFacade, ProjectsService } from '@hcworkspace/fabui/projects/data-access';
 describe('ProjectListPageComponent', () => {
 	let component: ProjectListPageComponent;
 	let fixture: ComponentFixture<ProjectListPageComponent>;
@@ -19,9 +16,17 @@ describe('ProjectListPageComponent', () => {
 	beforeEach(async () => {
 		queryParamMap$ = new BehaviorSubject(convertToParamMap({}));
 
+		TestBed.overrideComponent(ProjectListPageComponent, {
+			set: {
+				providers: [],
+				schemas: [NO_ERRORS_SCHEMA],
+				imports: [],
+				template: '',
+			},
+		});
+
 		await TestBed.configureTestingModule({
 			imports: [
-				ProjectListPageComponent,
 				RouterTestingModule,
 				TranslocoTestingModule.forRoot({
 					langs: { en: {} },
@@ -48,18 +53,14 @@ describe('ProjectListPageComponent', () => {
 						totalAvgCompletion$: of(0),
 					},
 				},
+				{
+					provide: ProjectsService,
+					useValue: {
+						searchProjects: jest.fn(() => of({ data: [], pagination: { totalItems: 0 } })),
+					},
+				},
 			],
 			schemas: [NO_ERRORS_SCHEMA],
-		});
-
-		TestBed.overrideComponent(ProjectListPageComponent, {
-			set: { providers: [], schemas: [NO_ERRORS_SCHEMA] },
-		});
-		TestBed.overrideComponent(ProjectListStatsComponent, {
-			set: { schemas: [NO_ERRORS_SCHEMA] },
-		});
-		TestBed.overrideComponent(ProjectListControlsComponent, {
-			set: { schemas: [NO_ERRORS_SCHEMA] },
 		});
 
 		await TestBed.compileComponents();
