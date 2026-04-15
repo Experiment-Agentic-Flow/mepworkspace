@@ -1,4 +1,4 @@
-import { Component, DestroyRef, OnDestroy, OnInit, computed, inject } from '@angular/core';
+import { Component, DestroyRef, OnDestroy, OnInit, computed, effect, inject } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
@@ -10,7 +10,7 @@ import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
 import { TakeoffContainerType } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
 import { Guid } from 'guid-typescript';
-import { BehaviorSubject, Subject, combineLatest, filter, map, take, takeUntil, withLatestFrom } from 'rxjs';
+import { BehaviorSubject, Subject, combineLatest, distinctUntilChanged, filter, map, take, takeUntil, withLatestFrom } from 'rxjs';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
 
 @Component({
@@ -39,6 +39,16 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
   private transactionId: string = Guid.create().toString();
   isTakeoffToolbarDisabled$ = new BehaviorSubject(false);
   isTakeoffBottomPanelDisabled$ = new BehaviorSubject(false);
+
+  constructor() {
+    this.coreTakeoffFacade.takeoffContext$
+      .pipe(takeUntilDestroyed(this.destroy))
+      .subscribe((ctx) => {
+        if (ctx.isTwoStageCommit) {
+          this.splitWindowDrawingFacade.setIsWindowDrawingDisabled(ctx.isLinkedMeasureCommitted);
+        }
+      });
+  }
 
   private isWindowDrawingLoaded = toSignal(
     this.splitWindowDrawingFacade.broadcastedSetIsWindowDrawingLoaded$.pipe(
@@ -79,14 +89,14 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
       let isPrimaryDrawingDisabled = takeoff.mode === TakeoffMode.Edit || takeoff.isLinked;
       this.splitWindowDrawingFacade.setIsWindowDrawingDisabled(isPrimaryDrawingDisabled);
       this.isTakeoffToolbarDisabled$.next(isPrimaryDrawingDisabled);
-      this.coreTakeoffFacade.setGraphicalTakeoff(true);
     });
 
-    this.coreTakeoffFacade.takeoffFinished$.pipe(takeUntilDestroyed(this.destroy)).subscribe((takeoff) => {
-      //On takeoff finished reenable primary drawing and toolbar
-      this.splitWindowDrawingFacade.setIsWindowDrawingDisabled(false);
-      this.isTakeoffToolbarDisabled$.next(false);
-    });
+    this.coreTakeoffFacade.takeoffFinished$
+      .pipe(takeUntilDestroyed(this.destroy))
+      .subscribe(() => {
+        this.splitWindowDrawingFacade.setIsWindowDrawingDisabled(false);
+        this.isTakeoffToolbarDisabled$.next(false);
+      });
 
     this.coreTakeoffFacade.takeoffError$.pipe(takeUntilDestroyed(this.destroy)).subscribe((takeoff) => {
       //On takeoff error reenable primary drawing nad toolbar
@@ -98,13 +108,11 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
       this.isPrimaryDrawingLoaded = action.isWindowDrawingLoaded;
     });
 
-    this.coreTakeoffFacade.panelCommitted$
+    this.coreTakeoffFacade.linkedMeasureCommitRequested$
       .pipe(takeUntilDestroyed(this.destroy), withLatestFrom(this.coreTakeoffFacade.activeTakeoff$))
       .subscribe(([_, activeTakeoff]) => {
-        if (activeTakeoff.isLinked && activeTakeoff.mode === TakeoffMode.Add) {
+        if (activeTakeoff.mode === TakeoffMode.Add) {
           this.splitWindowDrawingFacade.commitGraphicalTakeoff();
-        } else {
-          this.coreTakeoffFacade.commitTakeoff();
         }
       });
   }
