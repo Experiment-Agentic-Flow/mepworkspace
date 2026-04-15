@@ -138,8 +138,7 @@ export class BulkEditGridComponent implements OnDestroy {
     console.log('Custom editor value changed:', event);
     this.gridOptions()?.onRowUpdating?.(event);
     this.onCustomEditorValueChange.emit(event);
-    // this.gridOptions()?.onRowUpdated?.(event);
-    this.onRowUpdating.emit(event);
+   this.onRowUpdating.emit(event);
   }
 
   handleEditorPreparing(event: EditorPreparingEvent): void {
