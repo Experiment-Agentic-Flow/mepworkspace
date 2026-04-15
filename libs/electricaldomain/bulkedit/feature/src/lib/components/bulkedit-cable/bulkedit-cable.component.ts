@@ -843,7 +843,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
 
     if('euroClassification' in newData) {
       patch.euroClassification = newData.euroClassification as CableEuroClassification | null;
-      //patch.euroClassificationDisplayName = newData.euroClassificationDisplayName;
     }
 
     // Step 2. Determine which multi-edit column was changed
@@ -1308,41 +1307,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
    */
   private formatCableSizeDisplay(size: number, rating: number): string {
     return `${size}\u00A0mm²\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0${rating}\u00A0A`;
-  }
-
-  handleCableCustomEditorValueChange(event: any): void {
-
-    // let col = event?.cellInfo?.column as BulkEditColumnOptions;
-    // if(col?.dataField === null){
-    //   return;
-    // }
-    // console.log('Value changed for column:', col.dataField, 'New value:', event.newValue);
-    // switch(col.dataField as string){
-    //   case 'euroClassificationDisplay':{
-    //     const cableId = event?.cellInfo?.data?.id as string;
-    //     const euroClassification = event.newValue as CableEuroClassification | null;
-    //     this.onRowUpdating({
-    //       key: cableId,
-    //       newData: {
-    //          euroClassification: euroClassification,
-    //       }
-    //     });
-    //      break;
-    //   }
-    //   default:{
-    //     return;
-    //   }
-    // }    
-  }
-
-  private getEuroClassDisplayName(euroClass: CableEuroClassification | null, cableId: string): string {
-    
-    const opts = this.bulkEditFacade.rowOptionsSignal()[cableId]?.options?.euroClassification;
-    return `${opts.euroClass.availableOptions.find((o: any) => o.value === euroClass.euroClass)?.displayValue ?? ''},  
-      ${opts.smokeProduction.availableOptions.find((o: any) => o.value === euroClass.smokeProduction)?.displayValue ?? ''}, 
-      ${opts.flamingDroplets.availableOptions.find((o: any) => o.value === euroClass.flamingDroplets)?.displayValue ?? ''},
-      ${opts.acidity.availableOptions.find((o: any) => o.value === euroClass.acidity)?.displayValue ?? ''}`;
-    
   }
 
   //
