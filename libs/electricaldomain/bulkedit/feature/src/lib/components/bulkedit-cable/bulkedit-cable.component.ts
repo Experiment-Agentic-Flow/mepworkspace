@@ -687,8 +687,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       event.editorOptions = {
         ...event.editorOptions,
         dataSource: this.createCableTypeCustomStore(cableId, currentCableTypeId, currentDisplayText),
-        valueExpr: 'value',
-        displayExpr: 'description',
         searchEnabled: true,
         itemTemplate: (itemData: any, _itemIndex: number, itemElement: any) => {
           const line1 = document.createElement('div');
@@ -716,8 +714,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       event.editorOptions = {
         ...event.editorOptions,
         dataSource: this.createInstallationMethodCustomStore(cableId, currentInstMethodId, currentDisplayText),
-        valueExpr: 'value',
-        displayExpr: 'description',
         searchEnabled: true,
         itemTemplate: (itemData: any, _itemIndex: number, itemElement: any) => {
           const line1 = document.createElement('div');
@@ -735,8 +731,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       event.editorOptions = {
         ...event.editorOptions,
         dataSource: this.createConnectionTypeCustomStore(cableId, currentValue, currentDisplayText),
-        valueExpr: 'value',
-        displayExpr: 'description',
         searchEnabled: true,
       };
     }
@@ -753,8 +747,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       event.editorOptions = {
         ...event.editorOptions,
         dataSource: this.createCableNeutralCustomStore(cableId, currentCompositeValue, currentDisplayText),
-        valueExpr: 'value',
-        displayExpr: 'description',
         searchEnabled: true,
       };
     }
@@ -771,8 +763,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       event.editorOptions = {
         ...event.editorOptions,
         dataSource: this.createSoilThermalResistivityCustomStore(cableId, currentSoilValue, currentSoilDisplayText),
-        valueExpr: 'value',
-        displayExpr: 'description',
         searchEnabled: true,
       };
     }
@@ -802,8 +792,17 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       // For example, id "9" could display as "16 mm² 216 A" or "16 mm² 167 A". Using 'dxSelectBox' ensures the dropdown renders the correct options for each row,
       // whereas a static lookup would not handle these context-dependent display values correctly.
       event.editorName = 'dxSelectBox';
+
+      // Copy all properties from event.editorOptions into safeEditorOptions while deliberately leaving the deprecated "valueChangeEvent" property out
+      // -> valueChangeEvent is an optional property that DevExtreme uses to decide which DOM event triggers the widget's value change
+      //    (e.g., 'change', 'keyup', 'input'). It's not required for dxSelectBox to function.
+      // -> For a dxSelectBox (dropdown), the value changes when the user selects an item from the list — 
+      //    that's handled by DevExtreme's own internal click handler, completely independent of valueChangeEvent.
+      //    The valueChangeEvent option only matters for text-input widgets where you want to react on every keystroke ('keyup') vs on blur ('change').
+      // -> That's exactly why DevExtreme deprecated "valueChangeEvent" on dxSelectBox in 22.2 — it doesn't make semantic sense for a select box in the first place.
+      const { valueChangeEvent: _discarded, ...safeEditorOptions } = event.editorOptions ?? {};
       event.editorOptions = {
-        ...event.editorOptions,
+        ...safeEditorOptions,
         dataSource: this.createCableSizeCustomStore(cableId, currentCompositeValue, currentDisplayText),
         valueExpr: 'value',
         displayExpr: 'description',
@@ -818,8 +817,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       event.editorOptions = {
         ...event.editorOptions,
         dataSource: this.createEarthFaultCustomStore(cableId, currentCompositeValue, currentDisplayText),
-        valueExpr: 'value',
-        displayExpr: 'description',
         searchEnabled: true,
       };
     }
