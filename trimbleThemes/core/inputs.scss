@@ -4,8 +4,8 @@
 
 @mixin themeInputWrapper {
   background-color: colors.$col_neutral_white;
-  border: 1px solid colors.$col_neutral_gray_6;
-  border-radius: theme-variables.$spacing-01;
+  border: 1px solid colors.$col_neutral_gray_1;
+  border-radius: 0px;
   height: theme-variables.$spacing-05;
   outline: none;
   width: 100%;
