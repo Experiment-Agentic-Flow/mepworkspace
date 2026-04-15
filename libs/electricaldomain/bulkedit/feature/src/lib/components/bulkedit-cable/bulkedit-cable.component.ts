@@ -441,19 +441,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         calculateDisplayValue: (rowData: any) => this.resolveConnectionTypeDisplayText(rowData),
       },
 
-      { dataField: 'length', 
-        caption: 'Length (m)', 
-        allowEditing: true,
-        width: 100,
-        minWidth: 50,
-      },
-      { dataField: 'configuration', 
-        caption: 'Configuration', 
-        allowEditing: false,
-        width: 150,
-        minWidth: 100,
-      },
-
       {
         dataField: 'compliesTo5226201Or5226204',
         headerCellTemplate: (container) => {
@@ -527,6 +514,19 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         width: 130,
         minWidth: 50,
         calculateDisplayValue: (rowData: any) => rowData.complianceRulesResult ?? '',
+      },
+
+      { dataField: 'length', 
+        caption: 'Length (m)', 
+        allowEditing: true,
+        width: 100,
+        minWidth: 50,
+      },
+      { dataField: 'configuration', 
+        caption: 'Configuration', 
+        allowEditing: false,
+        width: 150,
+        minWidth: 100,
       },
     ],
     paging: {
