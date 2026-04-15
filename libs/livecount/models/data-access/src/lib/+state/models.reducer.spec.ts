@@ -481,6 +481,7 @@ describe('Models Reducer', () => {
         ...initialState,
         modelsList: [existingModel, { id: 'other-model' }],
         modelConversionInProgress: 0,
+        versioningModelId: 'existing-model-id',
       };
       const action = ModelsActions.addModelVersionSuccess({ model: updatedModel });
       const result: ModelsState = modelsReducer(<any>state, action);
@@ -489,6 +490,7 @@ describe('Models Reducer', () => {
       expect(result.modelsList[0]).toEqual(updatedModel);
       expect(result.modelsList[1].id).toBe('other-model');
       expect(result.model3DTakeoffItemsAdded).toBeUndefined();
+      expect(result.versioningModelId).toBe('existing-model-id');
     });
 
     it('should set model3DTakeoffItemsAdded to true when version is already converted', () => {
@@ -512,12 +514,14 @@ describe('Models Reducer', () => {
       const state = {
         ...initialState,
         modelsList: [{ id: 'existing-model-id' }],
+        versioningModelId: 'existing-model-id',
       };
       const action = ModelsActions.addModelVersionSuccess({ model: updatedModel });
       const result: ModelsState = modelsReducer(<any>state, action);
 
       expect(result.model3DTakeoffItemsAdded).toBe(true);
       expect(result.modelConversionInProgress).toBe(100);
+      expect(result.versioningModelId).toBeUndefined();
     });
 
     it('should reset versioningModelId and set failure state on addModelVersionError', () => {
