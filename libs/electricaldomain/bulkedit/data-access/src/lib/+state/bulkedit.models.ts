@@ -61,6 +61,7 @@ export interface BulkEditColumnOptions {
   validationRules?: any[];
   columns?: BulkEditColumnOptions[]; // Added to allow nesting/grouping
   cssClass?: string;
+  headerCellTemplate?: any;
   calculateCellValue?: (rowData: any) => any;
   calculateDisplayValue?: (rowData: any) => string;
   calculateFilterExpression?: (filterValue: any, selectedFilterOperation: string | null, target: string) => any;
@@ -181,6 +182,7 @@ export interface DisplayableViewCable extends ViewCable {
   lastVerifiedDateTimeUtcDisplayName?: string | null;
   isCableThermalInsulationAvailable?: boolean | null;
   cableThermalSettingsDisplayName?: DisplayableCableThermalSettings | null;
+  displayableComplianceRules?: DisplayableComplianceRules | null;
 }
 
 export interface DisplayableCableType {
@@ -224,6 +226,11 @@ export interface DisplayableCableThermalSettings {
   isInGround?: boolean | null;
 }
 
+export interface DisplayableComplianceRules {
+  availableInCeilingsOrFloors?: boolean | null;
+  availableInWallsOrPartitions?: boolean | null;
+}
+
 /**
  * Cached cable options for a bulk-edit row.
  * The stateHash is a fingerprint of the ViewCable currentState
@@ -260,6 +267,15 @@ export interface ViewCablePatch {
   cableNeutralSetting?: { reducedNeutral?: ReducedNeutral | null; reducedNeutralSizeId?: number | null } | null;
   thermalInsulation?: { distance?: number | null; shouldOverrideCi?: boolean | null; overrideCi?: number | null } | null;
   earthFaultDisconnectionTime?: { maxDisconnectionTimeMode?: MaxDisconnectionTimeMode | null; disconnectionTime?: number | null } | null;
+  complianceRules?: {
+    concealedInCeilingsOrFloorsComplianceRule?: {
+      compliesTo5226201Or5226204?: boolean | null;
+    } | null;
+    concealedInWallsOrPartitionsComplianceRule?: {
+      compliesTo5226202Or5226203?: boolean | null;
+      compliesTo5226204?: boolean | null;
+    } | null;
+  } | null;
   euroClassification?: CableEuroClassification | null;
 }
 

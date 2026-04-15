@@ -211,4 +211,18 @@ describe('AssemblyFacade', () => {
       expect(subject.previewTotalLabor()).toEqual(5.5);
     });
   });
+
+  describe('assemblyKey$', () => {
+    it('should provide the current assembly key from state', () => {
+      const expectedAssemblyKey = 'assembly-key-1';
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyKey, expectedAssemblyKey);
+
+      const subject = TestBed.inject(AssemblyFacade);
+      let actualAssemblyKey;
+      subject.assemblyKey$.subscribe((assemblyKey) => (actualAssemblyKey = assemblyKey));
+
+      expect(actualAssemblyKey).toEqual(expectedAssemblyKey);
+    });
+  });
 });
