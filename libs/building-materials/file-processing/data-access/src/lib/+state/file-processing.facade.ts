@@ -43,13 +43,15 @@ export class FileProcessingFacade {
     });
   }
 
-  getManufacturers(searchText = ''): void {
-    this.store.dispatch(FileProcessingActions.loadManufacturers({ searchText }));
+  getManufacturers(): void {
+    this.store.dispatch(FileProcessingActions.loadManufacturers());
   }
 
   saveFileMetadata(metadata: FileMetadata): void {
     this.uploadedFileId$.pipe(take(1)).subscribe((fileId) => {
-      this.store.dispatch(FileProcessingActions.saveFileMetadata({ fileId, metadata }));
+      if (fileId) {
+        this.store.dispatch(FileProcessingActions.saveFileMetadata({ fileId, metadata }));
+      }
     });
   }
 
