@@ -30,7 +30,7 @@ function makeRow(overrides?: Partial<MappingField>): MappingField {
 describe('MappingStepComponent', () => {
   let component: MappingStepComponent;
   let fixture: ComponentFixture<MappingStepComponent>;
-  let fileMapping$: BehaviorSubject<any>;
+  let originalFileMapping$: BehaviorSubject<any>;
   let targetFields$: BehaviorSubject<TargetField[]>;
   let suggestedTargetFields$: BehaviorSubject<SuggestedTargetField[]>;
   let mockFacade: Partial<FileProcessingFacade>;
@@ -44,18 +44,19 @@ describe('MappingStepComponent', () => {
   };
 
   beforeEach(async () => {
-    fileMapping$ = new BehaviorSubject<any>(null);
+    originalFileMapping$ = new BehaviorSubject<any>(null);
     targetFields$ = new BehaviorSubject<TargetField[]>([]);
     suggestedTargetFields$ = new BehaviorSubject<SuggestedTargetField[]>([]);
 
     mockFacade = {
-      fileMapping$: fileMapping$.asObservable(),
+      originalFileMapping$: originalFileMapping$.asObservable(),
+      fileMapping$: originalFileMapping$.asObservable(),
       targetFields$: targetFields$.asObservable(),
       suggestedTargetFields$: suggestedTargetFields$.asObservable(),
       getTargetFields: jest.fn(),
       getSuggestedTargetFields: jest.fn(),
       getFileMapping: jest.fn(),
-      updateMappingStatusCounts: jest.fn(),
+      updateMappingRow: jest.fn(),
     };
 
     await TestBed.configureTestingModule({
@@ -94,13 +95,14 @@ describe('MappingStepComponent', () => {
 
     beforeEach(async () => {
       noParentFacade = {
+        originalFileMapping$: new BehaviorSubject<any>(null).asObservable(),
         fileMapping$: new BehaviorSubject<any>(null).asObservable(),
         targetFields$: new BehaviorSubject<TargetField[]>([]).asObservable(),
         suggestedTargetFields$: new BehaviorSubject<SuggestedTargetField[]>([]).asObservable(),
         getTargetFields: jest.fn(),
         getSuggestedTargetFields: jest.fn(),
         getFileMapping: jest.fn(),
-        updateMappingStatusCounts: jest.fn(),
+        updateMappingRow: jest.fn(),
       };
 
       TestBed.resetTestingModule();
@@ -121,21 +123,15 @@ describe('MappingStepComponent', () => {
     });
   });
 
-  describe('constructor effect', () => {
-    it('should call updateMappingStatusCounts with initial zero counts on creation', () => {
-      expect(mockFacade.updateMappingStatusCounts).toHaveBeenCalledWith({ mapped: 0, unmapped: 0, ignored: 0 });
-    });
-  });
-
   describe('mappingRows', () => {
-    it('should default to empty array when fileMapping$ emits null', () => {
+    it('should default to empty array when originalFileMapping$ emits null', () => {
       expect(component.mappingRows()).toEqual([]);
     });
 
-    it('should reflect mappings when fileMapping$ emits a value', () => {
+    it('should reflect mappings when originalFileMapping$ emits a value', () => {
       const mappings = [makeRow({ sourceField: 'Field1' })];
 
-      fileMapping$.next({ fieldId: 'f1', mappings });
+      originalFileMapping$.next({ fieldId: 'f1', mappings });
       fixture.detectChanges();
 
       expect(component.mappingRows()).toEqual(mappings);
@@ -163,23 +159,6 @@ describe('MappingStepComponent', () => {
       expect(groups).toHaveLength(3);
       expect(groups[1].key).toBe('Suggested');
       expect(groups[1].items).toEqual([{ name: AI_FIELD, confidence: 0.9 }]);
-    });
-  });
-
-  describe('statusCounts computed', () => {
-    it('should return zero counts when mappingRows is empty', () => {
-      expect(component.statusCounts()).toEqual({ mapped: 0, unmapped: 0, ignored: 0 });
-    });
-
-    it('should count mapped, unmapped, and ignored rows correctly', () => {
-      component.mappingRows.set([
-        makeRow({ targetFields: ['F1'] }),
-        makeRow({ targetFields: [] }),
-        makeRow({ ignored: true }),
-        makeRow({ targetFields: [IGNORE_TARGET_FIELD.name] }),
-      ]);
-
-      expect(component.statusCounts()).toEqual({ mapped: 1, unmapped: 1, ignored: 2 });
     });
   });
 
@@ -263,7 +242,7 @@ describe('MappingStepComponent', () => {
     });
 
     it('should set origin to Manual when remaining fields after removal differ from original BE fields', () => {
-      fileMapping$.next({
+      originalFileMapping$.next({
         fieldId: 'f1',
         mappings: [makeRow({ targetFields: ['TagA', 'TagC'], origin: MappingOrigin.Ai })],
       });
@@ -278,7 +257,10 @@ describe('MappingStepComponent', () => {
     });
 
     it('should restore original origin when remaining fields match original BE fields after removing an extra tag', () => {
-      fileMapping$.next({ fieldId: 'f1', mappings: [makeRow({ targetFields: ['TagA'], origin: MappingOrigin.Ai })] });
+      originalFileMapping$.next({
+        fieldId: 'f1',
+        mappings: [makeRow({ targetFields: ['TagA'], origin: MappingOrigin.Ai })],
+      });
       fixture.detectChanges();
       component.mappingRows.set([makeRow({ targetFields: ['TagA', 'ExtraTag'] })]);
       const event = { stopPropagation: jest.fn() } as unknown as MouseEvent;
@@ -334,7 +316,7 @@ describe('MappingStepComponent', () => {
 
     describe('origin detection', () => {
       it('should set origin to Ai when new fields match original BE fields and original origin is Ai', () => {
-        fileMapping$.next({
+        originalFileMapping$.next({
           fieldId: 'f1',
           mappings: [makeRow({ targetFields: [AI_FIELD], origin: MappingOrigin.Ai })],
         });
@@ -347,7 +329,7 @@ describe('MappingStepComponent', () => {
       });
 
       it('should set origin to Dictionary when new fields match original BE fields and original origin is Dictionary', () => {
-        fileMapping$.next({
+        originalFileMapping$.next({
           fieldId: 'f1',
           mappings: [makeRow({ targetFields: [DEFAULT_FIELD], origin: MappingOrigin.Dictionary })],
         });
@@ -360,7 +342,7 @@ describe('MappingStepComponent', () => {
       });
 
       it('should set origin to Manual when new fields differ from original BE fields even if they exist in suggestions', () => {
-        fileMapping$.next({
+        originalFileMapping$.next({
           fieldId: 'f1',
           mappings: [makeRow({ targetFields: [AI_FIELD], origin: MappingOrigin.Ai })],
         });
@@ -373,7 +355,7 @@ describe('MappingStepComponent', () => {
       });
 
       it('should set origin to Manual when new fields are a subset of original BE fields', () => {
-        fileMapping$.next({
+        originalFileMapping$.next({
           fieldId: 'f1',
           mappings: [makeRow({ targetFields: [AI_FIELD, DEFAULT_FIELD], origin: MappingOrigin.Ai })],
         });
@@ -386,7 +368,7 @@ describe('MappingStepComponent', () => {
       });
 
       it('should set origin to Manual when IGNORE field is selected', () => {
-        fileMapping$.next({ fieldId: 'f1', mappings: [makeRow()] });
+        originalFileMapping$.next({ fieldId: 'f1', mappings: [makeRow()] });
         fixture.detectChanges();
         component.mappingRows.set([makeRow()]);
 
@@ -396,7 +378,7 @@ describe('MappingStepComponent', () => {
       });
 
       it('should set origin to null when new target fields are empty', () => {
-        fileMapping$.next({
+        originalFileMapping$.next({
           fieldId: 'f1',
           mappings: [makeRow({ targetFields: [AI_FIELD], origin: MappingOrigin.Ai })],
         });
@@ -408,8 +390,8 @@ describe('MappingStepComponent', () => {
         expect(component.mappingRows()[0].origin).toBeNull();
       });
 
-      it('should set origin to Manual when fileMapping has no row for the given index', () => {
-        fileMapping$.next(null);
+      it('should set origin to Manual when originalFileMapping has no row for the given index', () => {
+        originalFileMapping$.next(null);
         fixture.detectChanges();
         component.mappingRows.set([makeRow()]);
 

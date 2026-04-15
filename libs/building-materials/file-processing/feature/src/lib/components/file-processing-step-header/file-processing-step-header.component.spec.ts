@@ -25,6 +25,7 @@ describe('FileProcessingStepHeaderComponent', () => {
     const routerStub = { navigate: jest.fn() };
     const facadeStub = {
       mappingStatusCounts$: of({ mapped: 0, unmapped: 0, ignored: 0 }),
+      unmappedRequiredFields$: of([]),
     };
 
     await TestBed.configureTestingModule({
@@ -207,6 +208,18 @@ describe('FileProcessingStepHeaderComponent', () => {
     component.hideRequiredFieldsPopup();
 
     expect(component.isRequiredFieldsPopupOpen()).toBe(false);
+  });
+
+  describe('isContinueDisabled', () => {
+    it('should be false when there are no unmapped rows and no unmapped required fields', () => {
+      expect(component.isContinueDisabled()).toBe(false);
+    });
+  });
+
+  describe('unmappedRequiredCount', () => {
+    it('should be 0 when unmappedRequiredFields is empty', () => {
+      expect(component.unmappedRequiredCount()).toBe(0);
+    });
   });
 
   describe('Workflow constants', () => {
