@@ -243,4 +243,29 @@ describe('BaseAssemblyComponent', () => {
       expect(mockForm.contains('parallelRuns')).toBe(false);
     });
   });
+
+  describe('measure inputs change handlers', () => {
+     const resolveMeasureComponent = () =>
+      fixture.debugElement.query(By.directive(TakeoffMeasureComponent)).injector.get(TakeoffMeasureComponent);
+
+    it('should call lengthChanged on the facade when length changes', () => {
+      const facadeSpy = jest.spyOn(assemblyFacadeMock, 'lengthChanged');
+      createComponent();
+
+      const measureComponent = resolveMeasureComponent();
+      measureComponent.lengthChanged.emit(10);
+
+      expect(facadeSpy).toHaveBeenCalledWith(10);
+    });
+
+    it('should call countChanged on the facade when count changes', () => {
+      const facadeSpy = jest.spyOn(assemblyFacadeMock, 'countChanged');
+      createComponent();
+
+      const measureComponent = resolveMeasureComponent();
+      measureComponent.countChanged.emit(5);
+
+      expect(facadeSpy).toHaveBeenCalledWith(5);
+    });
+  });
 });
