@@ -134,13 +134,6 @@ export class BulkEditGridComponent implements OnDestroy {
     this.onEditingStart.emit(event);
   }
 
-  handleCustomEditorValueChange(event: any): void {
-    console.log('Custom editor value changed:', event);
-    this.gridOptions()?.onRowUpdating?.(event);
-    this.onCustomEditorValueChange.emit(event);
-   this.onRowUpdating.emit(event);
-  }
-
   handleEditorPreparing(event: EditorPreparingEvent): void {
     // Keep filter-row UX consistent across columns: lookup cells use search text input too.
     const preparingEvent = event as any;

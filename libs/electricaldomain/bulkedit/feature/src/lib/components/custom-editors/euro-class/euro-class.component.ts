@@ -59,18 +59,13 @@ export class CustomEuroClassEditorComponent implements OnInit, OnDestroy {
 
   cellInfo = input.required<any>();
   value: any;
-  //@Input() value: any;
   @Input() ec: CableEuroClassification;
   @Input() ecdisplayvalue: string; // This is the pre-formatted display value for the Euro Classification, passed from the grid for display in the editor
-  //@Input() opts: CableEuroClassificationOptions; // Add any additional inputs needed for the editor
-  @Output() valueChange = new EventEmitter<any>();
-
-  cellInfoLocal: any = {};
+  
   // value = input<any>();
   // ec = input<CableEuroClassification>();
   // opts = input<CableEuroClassificationOptions>();
 
-  //valueChange = output<CableEuroClassification>();
 
   opts: CableEuroClassificationOptions;
 
@@ -123,10 +118,7 @@ export class CustomEuroClassEditorComponent implements OnInit, OnDestroy {
     console.log('On Save triggered with value:', this.outputValue());
     this.showPopup = false;
     let displayValue = getEuroClassificationDisplayValue(this.outputValue(), this.opts);
-    
-    this.cellInfo().data.euroClassification = this.outputValue(); // Update the underlying data with the new Euro Classification object
     this.cellInfo().setValue(this.outputValue());
-    this.valueChange.emit({ newData: { euroClassification: this.outputValue() }, cellInfo: this.cellInfo() });
     this.value = displayValue; // Update the component's value property for immediate display
   }
 
