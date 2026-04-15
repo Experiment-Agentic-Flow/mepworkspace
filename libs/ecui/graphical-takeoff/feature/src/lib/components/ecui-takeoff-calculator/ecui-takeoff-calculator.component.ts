@@ -22,6 +22,7 @@ import { takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { PassModel } from '@hcworkspace/ecui/shared/estimates/model';
 import { MultiWindowManager, MultiWindowMessage } from '@hcworkspace/ecui/utils-common';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 //Note: This component used as template child of existing annotation properties
 @Component({
@@ -31,6 +32,8 @@ import { MultiWindowManager, MultiWindowMessage } from '@hcworkspace/ecui/utils-
   standalone: false
 })
 export class EcuiTakeoffCalculatorComponent implements OnInit, OnDestroy {
+  private readonly featureFlagsApi = inject(FeatureFlagsApi);
+  protected readonly featureTakeoffCalculatorRefactoring = this.featureFlagsApi.getFlagStatus('Twine_TakeoffCalculatorRefactoring');
   @ViewChild('estimateAddItemPopup') estimateAddItemPopup: BsComponentModalComponent;
 
   @Input() autoLinkEnabled = false;

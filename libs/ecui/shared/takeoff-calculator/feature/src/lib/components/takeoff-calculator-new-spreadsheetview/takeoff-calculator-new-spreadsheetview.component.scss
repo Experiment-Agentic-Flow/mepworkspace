@@ -1,0 +1,20 @@
+.takeoff-calculator-placeholder {
+  display: flex;
+  flex-direction: column;
+  padding: 15px;
+  box-sizing: border-box;
+  overflow: hidden;
+
+  .placeholder-content {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    .placeholder-description {
+      font-size: 14px;
+      font-weight: 500;
+      color: #363545;
+      overflow-wrap: break-word;
+    }
+  }
+}

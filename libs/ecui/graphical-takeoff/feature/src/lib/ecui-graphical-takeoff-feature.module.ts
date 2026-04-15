@@ -13,6 +13,7 @@ import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/use
 import { TranslocoModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { EcuiTakeoffCalculatorComponent } from './components/ecui-takeoff-calculator/ecui-takeoff-calculator.component';
+import { TakeoffCalculatorNewGraphicalviewComponent } from './components/takeoff-calculator-new-graphicalview/takeoff-calculator-new-graphicalview.component';
 import { EcuiGraphicalTakeoffComponent } from './containers/graphical-takeoff/ecui-graphical-takeoff.component';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { SharedEstimatingGraphicalTakeoffMainFeatureModule } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
@@ -38,7 +39,8 @@ export const graphicalTakeoffRoutes: Route[] = [
     TranslocoLocaleModule,
     UiCommonModule,
     TwineSharedComponentsModule,
-    SharedEstimatingGraphicalTakeoffMainFeatureModule
+    SharedEstimatingGraphicalTakeoffMainFeatureModule,
+    TakeoffCalculatorNewGraphicalviewComponent
   ],
   declarations: [EcuiGraphicalTakeoffComponent, EcuiTakeoffCalculatorComponent],
   exports: [RouterModule],
