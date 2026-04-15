@@ -51,7 +51,7 @@
 			flex-shrink: 0;
 			box-sizing: border-box;
 			width: 100%;
-			pointer-events: none;
+			pointer-events: auto;
 		}
 
 		.dx-header-row > td:not(.dx-command-select):not(.dx-datagrid-group-space) .dx-datagrid-action {
@@ -225,6 +225,21 @@
       }
       
       padding: 12px 20px !important; 
+    }
+
+    .dx-header-row > td.narrow-column-header {
+      font-size: 0.67em;
+      font-weight: bold;
+      line-height: 1.2em; // overrides the parent's fixed line-height which would be too tall for the smaller font
+      vertical-align: middle; // vertical centering
+    }
+    
+    .dx-header-row > td.narrow-column-header .dx-datagrid-text-content {
+      white-space: normal; // allow wrapping
+      display: -webkit-box; // required for -webkit-line-clamp to work
+      -webkit-box-orient: vertical; // required for -webkit-line-clamp to work
+      -webkit-line-clamp: 2; // 2-line limit + ellipsis
+      max-height: 2.4em; // 2 lines at 1.2em line-height
     }
 	}
 }
