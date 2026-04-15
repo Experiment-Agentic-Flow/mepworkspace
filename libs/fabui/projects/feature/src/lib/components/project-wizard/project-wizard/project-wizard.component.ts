@@ -102,6 +102,7 @@ export class ProjectWizardComponent {
   readonly projectCreated = signal(false);
   readonly pendingRedirectAfterUpdate = signal(false);
   readonly pendingStepAdvanceIndex = signal<number | null>(null);
+  readonly pendingNextWhenNotLoading = signal(false);
   readonly cancelConfirmOpen = signal(false);
   readonly returnUrl = signal<string | null>(null);
 
@@ -131,7 +132,13 @@ export class ProjectWizardComponent {
       this.updateStepQueryParam(stepId);
     });
 
-    this.projectsFacade.loading$.pipe(takeUntilDestroyed()).subscribe((isLoading) => this.loading.set(isLoading));
+    this.projectsFacade.loading$.pipe(takeUntilDestroyed()).subscribe((isLoading) => {
+      this.loading.set(isLoading);
+      if (!isLoading && this.pendingNextWhenNotLoading()) {
+        this.pendingNextWhenNotLoading.set(false);
+        this.next();
+      }
+    });
     this.projectsFacade.error$.pipe(takeUntilDestroyed()).subscribe((res) => {
       this.error.set(res instanceof HttpErrorResponse ? res : null);
       if (res) {
@@ -195,6 +202,7 @@ export class ProjectWizardComponent {
       return;
     }
     if (this.loading()) {
+      this.pendingNextWhenNotLoading.set(true);
       return;
     }
 
@@ -469,13 +477,13 @@ export class ProjectWizardComponent {
   private buildCreatePayload(): CreateProjectRequest {
     const currentDraft = this.draft();
     return {
-      description: currentDraft.description ?? null,
-      materialType: currentDraft.materialType ?? null,
-      name: currentDraft.name ?? null,
-      priority: currentDraft.priority ?? null,
-      projectType: currentDraft.projectType ?? null,
-      startDate: currentDraft.startDate ?? null,
-      status: currentDraft.status ?? null,
+      description: currentDraft.description as string,
+      materialType: currentDraft.materialType as string,
+      name: currentDraft.name as string,
+      priority: currentDraft.priority as string,
+      projectType: currentDraft.projectType as string,
+      startDate: currentDraft.startDate as string,
+      status: currentDraft.status as string,
       assignedShop: currentDraft.assignedShop ?? null,
       color: currentDraft.color ?? null,
       company: currentDraft.company ?? null,
@@ -498,13 +506,14 @@ export class ProjectWizardComponent {
   private buildUpdatePayload(): UpdateProjectRequest {
     const currentDraft = this.draft();
     return {
-      description: currentDraft.description ?? null,
-      materialType: currentDraft.materialType ?? null,
-      name: currentDraft.name ?? null,
-      priority: currentDraft.priority ?? null,
-      startDate: currentDraft.startDate ?? null,
-      status: currentDraft.status ?? null,
-      assignedShop: currentDraft.assignedShop ?? null,
+      description: currentDraft.description as string,
+      materialType: currentDraft.materialType as string,
+      name: currentDraft.name as string,
+      priority: currentDraft.priority as string,
+      projectType: currentDraft.projectType as string,
+      startDate: currentDraft.startDate as string,
+      status: currentDraft.status as string,
+      assignedShop: currentDraft.assignedShop as string,
       color: currentDraft.color ?? null,
       company: currentDraft.company ?? null,
       jobsiteAddress: currentDraft.jobsiteAddress ?? null,
@@ -513,7 +522,6 @@ export class ProjectWizardComponent {
       prefix: currentDraft.prefix ?? null,
       primaryMaterial: currentDraft.primaryMaterial ?? null,
       projectPhoto: currentDraft.projectPhoto ?? null,
-      projectType: currentDraft.projectType ?? null,
       sequence: currentDraft.sequence ?? null,
       estimatedCompletion: currentDraft.estimatedCompletion ?? null,
       actualCompletion: currentDraft.actualCompletion ?? null,
