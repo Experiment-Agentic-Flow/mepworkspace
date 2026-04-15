@@ -132,7 +132,6 @@ describe('AssemblyFacade', () => {
     });
 
     it('should dispatch the takeoff save changes action without drawingId', () => {
-      const t = 0;
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = jest.spyOn(storeMock, 'dispatch').mockImplementation();
 
