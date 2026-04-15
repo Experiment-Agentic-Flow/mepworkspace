@@ -30,7 +30,6 @@ import { BehaviorSubject, EMPTY, firstValueFrom, Observable, of, ReplaySubject, 
 import { take, toArray } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { AnnotationsService } from '../services/annotations.service';
-import { DrawingCompareService } from '../services/drawing-compare.service';
 import * as AnnotationsActions from './annotations.actions';
 import { updateAnnotationBaseFilters, updateAnnotationFilterCategories } from './annotations.actions';
 import { AnnotationsEffects } from './annotations.effects';
@@ -43,7 +42,6 @@ describe('AnnotationsEffects', () => {
 
   let annotationsFacade: AnnotationsFacade;
   let annotationsService: AnnotationsService;
-  let drawingCompareService: DrawingCompareService;
   let drawingFacade: DrawingsFacade;
   let estimatesApi: EstimatesApi;
   let stateService: StateService;
@@ -65,9 +63,6 @@ describe('AnnotationsEffects', () => {
     drawingFacade = MockService(DrawingsFacade, {
       selectedDrawing$: EMPTY,
     });
-
-    drawingCompareService = MockService(DrawingCompareService);
-    spyOnAllFunctions(drawingCompareService);
 
     estimatesApi = MockService(EstimatesApi, {
       get selectedEstimateId$() {
@@ -119,7 +114,6 @@ describe('AnnotationsEffects', () => {
         AnnotationsEffects,
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: AnnotationsService, useValue: annotationsService },
-        { provide: DrawingCompareService, useValue: drawingCompareService },
         { provide: DrawingsFacade, useValue: drawingFacade },
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: MepToastService, useValue: toastService },
@@ -1908,74 +1902,6 @@ describe('AnnotationsEffects', () => {
       expect(result.type).toEqual(AnnotationsActions.setAnnotationsVisibilityByGroupIdsError.type);
       expect(annotationsService.setAnnotationsVisibilityByGroupIds).toHaveBeenCalledTimes(1);
       expect(toastService.error).toHaveBeenCalledWith('sharedAnnotationsDataAccess.failedSoftDeleteAnnotations');
-    });
-  });
-
-  describe('manualAlignDrawings$', () => {
-    it('should dispatch manuallyAlignDrawingsSuccess action on manuallyAlignDrawings success', async () => {
-      const drawingCompareService = TestBed.inject(DrawingCompareService);
-      jest.spyOn(drawingCompareService, 'manuallyAlignDrawings').mockReturnValue(of(<any>[1, 2, 3, 4, 5, 6]));
-
-      actions$ = of(AnnotationsActions.manuallyAlignDrawings(<any>[5, 6, 7, 8]));
-      const annotationsEffects = TestBed.inject(AnnotationsEffects);
-
-      const result = await firstValueFrom(annotationsEffects.manualAlignDrawings$);
-      expect(result.type).toEqual(AnnotationsActions.manuallyAlignDrawingsSuccess.type);
-      expect((result as any).matrix).toEqual([1, 2, 3, 4, 5, 6]);
-      expect(drawingCompareService.manuallyAlignDrawings).toHaveBeenCalledExactlyOnceWith(<any>[5, 6, 7, 8]);
-    });
-
-    it('should show an error toast and dispatch manuallyAlignDrawingsError action on manuallyAlignDrawings failure', async () => {
-      const drawingCompareService = TestBed.inject(DrawingCompareService);
-      jest
-        .spyOn(drawingCompareService, 'manuallyAlignDrawings')
-        .mockReturnValue(throwError(() => 'Manual align error'));
-
-      actions$ = of(AnnotationsActions.manuallyAlignDrawings(<any>[5, 6, 7, 8]));
-      const annotationsEffects = TestBed.inject(AnnotationsEffects);
-
-      const result = await firstValueFrom(annotationsEffects.manualAlignDrawings$);
-      expect(result.type).toEqual(AnnotationsActions.manuallyAlignDrawingsError.type);
-      expect(drawingCompareService.manuallyAlignDrawings).toHaveBeenCalledExactlyOnceWith(<any>[5, 6, 7, 8]);
-      expect(toastService.error).toHaveBeenCalledWith(
-        'sharedAnnotationsDataAccess.drawingCompare.drawingCompareFailed'
-      );
-    });
-  });
-
-  describe('automaticAlignDrawings$', () => {
-    it('should dispatch automaticallyAlignDrawingsSuccess action on automaticallyAlignDrawings success', async () => {
-      const drawingCompareService = TestBed.inject(DrawingCompareService);
-      const serviceSpy = jest
-        .spyOn(drawingCompareService, 'automaticallyAlignDrawings')
-        .mockReturnValue(of(<any>[1, 2, 3, 4, 5, 6]));
-
-      actions$ = of(AnnotationsActions.automaticallyAlignDrawings('a', 'b', 1, 2, '[1,2,3,4,5]', 90));
-      const annotationsEffects = TestBed.inject(AnnotationsEffects);
-
-      const result = await firstValueFrom(annotationsEffects.automaticAlignDrawings$);
-      expect(result.type).toEqual(AnnotationsActions.automaticallyAlignDrawingsSuccess.type);
-      expect((result as any).matrix).toEqual([1, 2, 3, 4, 5, 6]);
-
-      expect(serviceSpy).toHaveBeenCalledTimes(1);
-      expect(serviceSpy).toHaveBeenCalledWith('a', 'b', 1, 2, '[1,2,3,4,5]', 90);
-    });
-
-    it('should show an error toast and dispatch an automaticallyAlignDrawingsError action on automaticallyAlignDrawings failure', async () => {
-      const drawingCompareService = TestBed.inject(DrawingCompareService);
-      const serviceSpy = jest
-        .spyOn(drawingCompareService, 'automaticallyAlignDrawings')
-        .mockReturnValue(throwError(() => 'Automatic align error'));
-
-      actions$ = of(AnnotationsActions.automaticallyAlignDrawings('a', 'b', 1, 2));
-      const annotationsEffects = TestBed.inject(AnnotationsEffects);
-
-      const result = await firstValueFrom(annotationsEffects.automaticAlignDrawings$);
-      expect(result.type).toEqual(AnnotationsActions.automaticallyAlignDrawingsError.type);
-      expect(serviceSpy).toHaveBeenCalledExactlyOnceWith('a', 'b', 1, 2, null, 0);
-      expect(toastService.error).toHaveBeenCalledWith(
-        'sharedAnnotationsDataAccess.drawingCompare.drawingCompareFailed'
-      );
     });
   });
 

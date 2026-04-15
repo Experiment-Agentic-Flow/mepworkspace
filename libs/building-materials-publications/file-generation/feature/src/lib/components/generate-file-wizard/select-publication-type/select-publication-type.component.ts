@@ -1,66 +1,45 @@
-import { CommonModule } from '@angular/common';
-import { Component, CUSTOM_ELEMENTS_SCHEMA, DestroyRef, inject, OnInit, output, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, input, OnInit, output } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { FileGenerationFacade } from '@hcworkspace/building-materials-publications/file-generation/data-access';
 import {
-  FILE_GENERATION_WIZARD_STEPS,
-  PUBLICATION_TYPE_SHORT_NAME,
+  WIZARD_STEPS_TITLE,
   PublicationType,
 } from '@hcworkspace/building-materials-publications/file-generation/model';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { TranslocoModule } from '@jsverse/transloco';
-import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 
 @Component({
   selector: 'mep-select-publication-type',
-  imports: [CommonModule, TranslocoModule, TranslocoLocaleModule, SharedUserInterfaceMepSpinnerModule],
+  imports: [SharedUserInterfaceMepSpinnerModule],
   templateUrl: './select-publication-type.component.html',
   styleUrls: ['./select-publication-type.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class SelectPublicationTypeComponent implements OnInit {
-  private readonly destroyRef = inject(DestroyRef);
   private readonly fileGenerationFacade = inject(FileGenerationFacade);
 
-  private readonly customPublicationType: PublicationType = {
-    publicationKey: null,
-    shortName: `${PUBLICATION_TYPE_SHORT_NAME.electricalDistributor}${PUBLICATION_TYPE_SHORT_NAME.electricalSupplies}`,
-    name: `${PUBLICATION_TYPE_SHORT_NAME.electricalDistributor} + ${PUBLICATION_TYPE_SHORT_NAME.electricalSupplies}`,
-  };
+  protected readonly title = WIZARD_STEPS_TITLE.publicationType;
 
-  protected title = FILE_GENERATION_WIZARD_STEPS.selectPublicationType;
-  readonly publicationTypes = signal<PublicationType[]>([]);
-  readonly publicationTypeSelected = output<PublicationType[]>();
+  readonly selectedValue = input<PublicationType>();
+  readonly publicationTypeSelected = output<PublicationType>();
+
+  readonly publicationTypes = toSignal<PublicationType[]>(this.fileGenerationFacade.publicationTypes$, {
+    initialValue: null,
+  });
+  readonly loading = computed(() => !this.publicationTypes());
 
   ngOnInit(): void {
     this.fileGenerationFacade.getPublicationTypes();
-
-    this.fileGenerationFacade.publicationTypes$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((types) => {
-      if (types.length) {
-        this.publicationTypes.set([this.customPublicationType, ...types]);
-      }
-    });
   }
 
-  buildRadioButtonLabel(publicationType: PublicationType): string {
-    if (publicationType.publicationKey === this.customPublicationType.publicationKey) {
-      return publicationType.name;
+  isSelected(publicationType: PublicationType): boolean {
+    if (!this.selectedValue()) {
+      return false;
     }
 
-    return `${publicationType.shortName} (${publicationType.name})`;
+    return publicationType.publicationKey === this.selectedValue()?.publicationKey;
   }
 
   publicationTypeChanged(event: PublicationType): void {
-    if (event.publicationKey === this.customPublicationType.publicationKey) {
-      this.publicationTypeSelected.emit(
-        this.publicationTypes().filter(
-          (type) =>
-            type.shortName === PUBLICATION_TYPE_SHORT_NAME.electricalDistributor ||
-            type.shortName === PUBLICATION_TYPE_SHORT_NAME.electricalSupplies
-        )
-      );
-    } else {
-      this.publicationTypeSelected.emit([event]);
-    }
+    this.publicationTypeSelected.emit(event);
   }
 }

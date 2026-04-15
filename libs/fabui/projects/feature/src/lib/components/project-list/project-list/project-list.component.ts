@@ -1,7 +1,6 @@
 import { Component, InputSignal, computed, inject, input, output, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { DxDataGridModule, DxListModule } from 'devextreme-angular';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { featureScopeFactory } from '../../../transloco.scope';
@@ -10,6 +9,8 @@ import { LoadOptions } from 'devextreme/data/load_options';
 import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
 import { FormatDateTimePipe } from '@hcworkspace/fabui/shared/common/util';
 import {
+  FilterElement,
+  FilterGroup,
   KeywordSearchField,
   SearchCriteria,
   SearchProjectsRequest,
@@ -19,15 +20,24 @@ import {
   isKeywordSearchField,
   isSortFieldKey,
 } from '@hcworkspace/fabui/projects/model';
+import { ProjectsFilterState, ProjectsFilterValue } from '../project-list-filter/project-list-filter.component';
 import { filter, firstValueFrom, map, skipWhile, withLatestFrom } from 'rxjs';
 import {
   ModusWcIcon,
   ModusWcBadge,
-  ModusWcButton,
   ModusWcProgress,
   ModusWcChip,
   ModusWcSkeleton
 } from "@trimble-oss/moduswebcomponents-angular";
+
+type ApiFilterField =
+  | 'status'
+  | 'priority'
+  | 'projecttype'
+  | 'assignedshop'
+  | 'company'
+  | 'estimatedcompletion'
+  | 'tags';
 
 @Component({
   selector: 'fabui-project-list',
@@ -35,15 +45,14 @@ import {
   imports: [
     CommonModule,
     TranslocoModule,
-    FormatDateTimePipe,
     DxDataGridModule,
     DxListModule,
     RouterModule,
-    ModusWcIcon,
+    FormatDateTimePipe,
     ModusWcBadge,
-    //ModusWcButton,
-    ModusWcProgress,
     ModusWcChip,
+    ModusWcIcon,
+    ModusWcProgress,
     ModusWcSkeleton,
   ],
   providers: [
@@ -58,14 +67,17 @@ import {
 })
 export class ProjectListComponent {
   private readonly projectsFacade = inject(ProjectsFacade);
+  public readonly router = inject(Router);
+  private inFlightRequestKey: string | null = null;
+  private inFlightPromise: Promise<{ data: unknown[]; totalCount: number }> | null = null;
   public readonly viewMode: InputSignal<'grid' | 'list' | 'table'> = input<'grid' | 'list' | 'table'>('grid');
   public readonly searchTerm: InputSignal<string> = input('');
   public readonly searchFields: InputSignal<KeywordSearchField[]> = input<KeywordSearchField[]>([
     'name',
     'number',
   ]);
-  public readonly sortField: InputSignal<SortFieldKey> = input('name');
-  public readonly sortOrder: InputSignal<SortOrder> = input('asc');
+  public readonly sortField: InputSignal<SortFieldKey> = input<SortFieldKey>('name');
+  public readonly sortOrder: InputSignal<SortOrder> = input<SortOrder>('asc');
   public readonly loading = signal(false);
   public readonly loadingPageIndex = signal(0);
   public readonly error = signal<unknown | null>(null);
@@ -76,6 +88,7 @@ export class ProjectListComponent {
 
   public readonly searchTags: InputSignal<string[]> = input<string[]>([]);
   public readonly searchTagsChange = output<string[]>();
+  public readonly filterState: InputSignal<ProjectsFilterState | null> = input<ProjectsFilterState | null>(null);
 
   public readonly paginationLoadedChange = output<number>();
   public readonly paginationTotalChange = output<number>();
@@ -92,63 +105,84 @@ export class ProjectListComponent {
     const searchTags = this.searchTags();
     const sortField = this.sortField();
     const sortOrder = this.sortOrder();
+    const filterState = this.filterState();
 
     return new CustomStore({
       key: 'id',
       load: async (loadOptions: LoadOptions) => {
-        this.loading.set(true);
-        this.error.set(null);
+        const request = this.buildSearchRequest(loadOptions, {
+          searchTerm,
+          searchFields,
+          searchTags,
+          sortField,
+          sortOrder,
+          filterState,
+        });
+        const requestKey = this.buildRequestKey(request);
 
-        try {
-          const request = this.buildSearchRequest(loadOptions, {
-            searchTerm,
-            searchFields,
-            searchTags,
-            sortField,
-            sortOrder,
-          });
-          this.projectsFacade.getProjects(request, 'projects.project-list');
+        if (this.inFlightPromise && this.inFlightRequestKey === requestKey) {
+          return this.inFlightPromise;
+        }
 
-          const { projects, pagination, error } = await firstValueFrom(
-            this.projectsFacade.loading$.pipe(
-              skipWhile((loading) => !loading),
-              filter((loading) => !loading),
-              withLatestFrom(
-                this.projectsFacade.projects$,
-                this.projectsFacade.pagination$,
-                this.projectsFacade.error$
-              ),
-              map(([, projects, pagination, error]) => ({ projects, pagination, error }))
-            )
-          );
+        const loadPromise = (async () => {
+          this.loading.set(true);
+          this.error.set(null);
 
-          if (error) {
+          try {
+            this.projectsFacade.getProjects(request, 'projects.project-list');
+
+            const { projects, pagination, error } = await firstValueFrom(
+              this.projectsFacade.loading$.pipe(
+                skipWhile((loading) => !loading),
+                filter((loading) => !loading),
+                withLatestFrom(
+                  this.projectsFacade.projects$,
+                  this.projectsFacade.pagination$,
+                  this.projectsFacade.error$
+                ),
+                map(([, projects, pagination, error]) => ({ projects, pagination, error }))
+              )
+            );
+
+            if (error) {
+              this.error.set(error);
+              throw error;
+            }
+
+            const skip = typeof loadOptions.skip === 'number' ? loadOptions.skip : 0;
+            const take = typeof loadOptions.take === 'number' ? loadOptions.take : this.projectListPageSize();
+            //--- projects contains the full list of projects loaded so far in the facade,
+            //--- slice it according to the skip/take for the current page
+            const pageData = (projects ?? []).slice(skip, skip + take);
+
+            this.paginationLoadedChange.emit(skip + pageData.length);
+            this.paginationTotalChange.emit(pagination?.totalItems ?? 0);
+
+            return {
+              data: pageData,
+              totalCount: pagination?.totalItems ?? 0,
+            };
+          } catch (error) {
             this.error.set(error);
             throw error;
+          } finally {
+            this.loading.set(false);
+            this.inFlightRequestKey = null;
+            this.inFlightPromise = null;
           }
+        })();
 
-          const skip = typeof loadOptions.skip === 'number' ? loadOptions.skip : 0;
-          const take = typeof loadOptions.take === 'number' ? loadOptions.take : this.projectListPageSize();
-          //--- projects contains the full list of projects loaded so far in the facade,
-          //--- slice it according to the skip/take for the current page
-          const pageData = (projects ?? []).slice(skip, skip + take);
+        this.inFlightRequestKey = requestKey;
+        this.inFlightPromise = loadPromise;
 
-          this.paginationLoadedChange.emit(skip + pageData.length);
-          this.paginationTotalChange.emit(pagination?.totalItems ?? 0);
-
-          return {
-            data: pageData,
-            totalCount: pagination?.totalItems ?? 0,
-          };
-        } catch (error) {
-          this.error.set(error);
-          throw error;
-        } finally {
-          this.loading.set(false);
-        }
+        return loadPromise;
       },
     });
   });
+
+  private buildRequestKey(request: SearchProjectsRequest): string {
+    return JSON.stringify(request);
+  }
 
   private buildSearchRequest(
     loadOptions: LoadOptions,
@@ -158,6 +192,7 @@ export class ProjectListComponent {
       searchTags: string[];
       sortField: SortFieldKey;
       sortOrder: SortOrder;
+      filterState: ProjectsFilterState | null;
     }
   ): SearchProjectsRequest {
     const pageSize = this.getPageSize(loadOptions);
@@ -171,7 +206,8 @@ export class ProjectListComponent {
       //--- but still parse and normalize them to be ready for when we can enable it
       //--- replace inputState.searchTags with an empty array in the getSearchCriteria call to disable tag-based filtering for now
       //--- replace empty array with inputState.searchTags to enable tag-based filtering when backend supports it
-      [] //inputState.searchTags
+      [], //inputState.searchTags
+      inputState.filterState
     );
 
     return {
@@ -252,7 +288,8 @@ export class ProjectListComponent {
     loadOptions: LoadOptions,
     searchTerm: string,
     searchFields: KeywordSearchField[],
-    searchTags: string[]
+    searchTags: string[],
+    filterState: ProjectsFilterState | null
   ): SearchCriteria | undefined {
     let keyword: SearchCriteria['keyword'];
     const normalizedTags = this.normalizeSearchTags(searchTags);
@@ -287,17 +324,18 @@ export class ProjectListComponent {
 
     //--- for now, we won't send the tags to the backend until we have a clear use case and the backend supports it,
     //--- but we will still normalize them here to keep the logic consistent and be ready for when we can enable it
-    
+
     //--- we will have filters as signal input - from shared filter component output
     //--- we can combine those with the keyword search criteria and send to backend the complete search criteria (keyword + filters)
 
-    const filters =
-      normalizedTags.length > 0
-        ? {
-            group: 'AND',
-            conditions: [{ field: 'tags', operator: 'eq', values: normalizedTags }],
-          }
-        : undefined;
+    // const filters =
+    //   normalizedTags.length > 0
+    //     ? {
+    //         group: 'AND',
+    //         conditions: [{ field: 'tags', operator: 'eq', values: normalizedTags }],
+    //       }
+    //     : undefined;
+    const filters = this.buildFilters(filterState, normalizedTags);
 
     if (!keyword && !filters) {
       return undefined;
@@ -307,6 +345,62 @@ export class ProjectListComponent {
       keyword,
       filters,
     };
+  }
+
+  private buildFilters(
+    filterState: ProjectsFilterState | null,
+    searchTags: string[]
+  ): FilterGroup | undefined {
+    if (!filterState) {
+      return undefined;
+    }
+
+    const conditions: FilterElement[] = [];
+
+    this.appendFilterCondition(conditions, 'status', filterState.selectedStatus);
+    this.appendFilterCondition(conditions, 'priority', filterState.selectedPriority);
+    this.appendFilterCondition(conditions, 'projecttype', filterState.selectedProjectType);
+    this.appendFilterCondition(conditions, 'assignedshop', filterState.selectedAssignedShop);
+    this.appendFilterCondition(conditions, 'company', filterState.selectedCompany);
+
+    const dueDate = filterState.selectedDueDate;
+    if (Array.isArray(dueDate)) {
+      const from = dueDate[0] || '';
+      const to = dueDate[1] || '';
+      if (from && to) {
+        conditions.push({ field: 'estimatedcompletion', operator: 'between', values: [from, to] });
+      } else if (from) {
+        conditions.push({ field: 'estimatedcompletion', operator: 'gte', values: [from] });
+      } else if (to) {
+        conditions.push({ field: 'estimatedcompletion', operator: 'lte', values: [to] });
+      }
+    } else if (typeof dueDate === 'string' && dueDate && dueDate !== 'all') {
+      conditions.push({ field: 'estimatedcompletion', operator: 'eq', values: [dueDate] });
+    }
+
+    void searchTags;
+
+    return conditions.length > 0 ? { group: 'AND', conditions } : undefined;
+  }
+
+  private appendFilterCondition(
+    conditions: FilterElement[],
+    field: ApiFilterField,
+    value: ProjectsFilterValue | undefined
+  ): void {
+    if (!value || value === 'all') {
+      return;
+    }
+
+    const values = (Array.isArray(value) ? value : [value]).filter(
+      (entry) => entry && entry !== 'all'
+    );
+    if (values.length === 0) {
+      return;
+    }
+
+    // Backend only supports single-value equality for string filters.
+    conditions.push({ field, operator: 'eq', values: [values[0]] });
   }
 
   private normalizeSearchFields(
@@ -392,13 +486,11 @@ export class ProjectListComponent {
   }
 
 
-
-
-
   //---
   //--- ""'primary''secondary''tertiary''high-contrast''success''warning''danger'
   getStatusColor(status: string): string {
-    switch (status.toLowerCase()) {
+    const normalized = (status ?? '').toLowerCase();
+    switch (normalized) {
       case 'pending':
         return 'secondary';
       case 'not-started':
@@ -415,7 +507,8 @@ export class ProjectListComponent {
   }
 
   getPriorityColor(priority: string): string {
-    switch (priority.toLowerCase()) {
+    const normalized = (priority ?? '').toLowerCase();
+    switch (normalized) {
       case 'low':
         return 'tertiary';
       case 'medium':

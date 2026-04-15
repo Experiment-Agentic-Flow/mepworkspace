@@ -27,6 +27,7 @@ describe('TakeoffMeasureComponent', () => {
       countUpdated: (x) => {},
       lengthUpdated: (x) => {},
       isMeasureLinked$: of(false),
+      isLinkedMeasureCommitted$: of(false),
       measureTypeSelected: (x) => {},
       updateTakeoffCount$: updateTakeoffCountSubject$.asObservable(),
       updateTakeoffLength$: updateTakeoffLengthSubject$.asObservable(),
@@ -46,8 +47,9 @@ describe('TakeoffMeasureComponent', () => {
         NgSelectModule,
       ],
       declarations: [TakeoffMeasureComponent, MockComponent(DxNumberBoxComponent), MockDirective(ClearButtonDirective)],
-      providers: [{ provide: TakeoffMeasureFacade, useFactory: () => mockTakeoffMeasureFacade },
-        provideZoneChangeDetection()
+      providers: [
+        { provide: TakeoffMeasureFacade, useFactory: () => mockTakeoffMeasureFacade },
+        provideZoneChangeDetection(),
       ],
     })
       .overrideComponent(TakeoffMeasureComponent, {
@@ -518,6 +520,28 @@ describe('TakeoffMeasureComponent', () => {
         takeoffMeasureSubject.next({ measureType: ItemMeasureType.Count } as any);
 
         expect(enableSpy).toHaveBeenCalledWith({ emitEvent: false });
+      });
+
+      it('should update the measure controls to disabled state as the isLinkedMeasureCommitted flag is updated ', () => {
+        const isMeasureCommittedSubject = new Subject<boolean>();
+        const mockTakeoffMeasureFacade = TestBed.inject(TakeoffMeasureFacade);
+        mockTakeoffMeasureFacade.isLinkedMeasureCommitted$ = isMeasureCommittedSubject.asObservable();
+
+        const fixture = setupFixture().fixture;
+        component.isMeasureTypeVisible = false;
+        component.measureForm.controls.length.enable();
+        component.measureForm.controls.measureType.setValue(ItemMeasureType.Length);
+        fixture.detectChanges();
+
+        // Act
+        isMeasureCommittedSubject.next(true);
+        fixture.detectChanges();
+
+        // Assert
+         const lengthInput = fixture.debugElement
+          .query(By.css(`[data-test-input='length']`))
+          .injector.get(DxNumberBoxComponent);
+        expect(lengthInput.disabled).toBe(true);
       });
     });
 

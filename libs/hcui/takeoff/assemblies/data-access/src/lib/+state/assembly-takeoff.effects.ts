@@ -42,7 +42,13 @@ export class AssemblyTakeoffEffects {
   takeoffLoading$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssemblyAction.assemblySelected, SharedAssemblyTakeoffAction.takeoffAssembly),
-      map((action) => CoreTakeoffAction.contentLoading({ catalog: action.catalog, itemId: action.itemId }))
+      map((action) =>
+        CoreTakeoffAction.contentLoading({
+          catalog: action.catalog,
+          itemId: action.itemId,
+          isTwoStageCommit: 'assemblyCategory' in action && action.assemblyCategory === AssemblyCategory.Specialized,
+        })
+      )
     )
   );
 
@@ -143,6 +149,7 @@ export class AssemblyTakeoffEffects {
       map(([action, assemblyTakeoff, coreTakeoff]) => {
         // HON-23650 - Update generate to handle an array of partial lines and move assembly mapping below to own mapper function
         const line: Partial<EstimateLineItem> = {
+          itemDescription: assemblyTakeoff.key ? `${assemblyTakeoff.key} - ${coreTakeoff.description}` : coreTakeoff.description,
           assemblyCount: coreTakeoff.count || undefined,
           assemblyLength: coreTakeoff.length || undefined,
           assemblyType: assemblyTakeoff.assemblyType,
@@ -180,7 +187,10 @@ export class AssemblyTakeoffEffects {
             );
           }),
           map((response: { id: string }) => {
-            return CoreTakeoffAction.takeoffEditSuccess({ id: response.id });
+            return CoreTakeoffAction.takeoffEditSuccess({
+              id: response.id,
+              description: coreTakeoff.description,
+            });
           }),
           catchError((error) => {
             if (error.status !== 409) {

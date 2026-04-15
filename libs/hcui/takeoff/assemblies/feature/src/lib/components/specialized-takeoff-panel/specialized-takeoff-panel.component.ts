@@ -1,20 +1,20 @@
-import { Component, computed, inject, model, Signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Component, computed, inject, model, Signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
+import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { HcuiTakeoffCoreFeatureModule } from '@hcworkspace/hcui/takeoff/core/feature';
+import { WbsSelectComponent } from '@hcworkspace/hcui/wbs/feature';
+import { NavigationApi } from '@hcworkspace/shared/application/navigation/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { ItemDescriptionComponent } from '@hcworkspace/shared/estimating/user-interface/content';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
-import { ReactiveFormsModule, FormGroup, FormControl, Validators } from '@angular/forms';
 import { AngularSplitModule } from 'angular-split';
 import { DxAccordionModule } from 'devextreme-angular';
-import { ItemPreviewGridComponent } from '../item-preview-grid/item-preview-grid.component';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
-import { WbsSelectComponent } from '@hcworkspace/hcui/wbs/feature';
-import { distinctUntilChanged, filter, map } from 'rxjs';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { distinctUntilChanged, filter } from 'rxjs';
 import { featureScopeName } from '../../transloco.scope';
-import { NavigationApi } from '@hcworkspace/shared/application/navigation/api';
+import { ItemPreviewGridComponent } from '../item-preview-grid/item-preview-grid.component';
 import { BaseAssemblyComponent } from '../specialized-takeoff-stages/base-assembly/base-assembly.component';
 
 export enum TakeoffStage {

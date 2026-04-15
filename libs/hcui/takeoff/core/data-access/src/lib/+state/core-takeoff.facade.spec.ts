@@ -156,7 +156,7 @@ describe('CoreTakeoffFacade', () => {
 
         subject.takeoffFinished$.subscribe((emit) => emits.push(emit));
 
-        actions$.next(CoreTakeoffAction.takeoffEditSuccess());
+        actions$.next(CoreTakeoffAction.takeoffEditSuccess({ id: 'takeoff-123', description: 'desc' }));
 
         expect(emits.length).toEqual(1);
       });
@@ -218,7 +218,7 @@ describe('CoreTakeoffFacade', () => {
 
       subject.takeoffSaved$.subscribe((emit) => emits.push(emit));
 
-      actions$.next(CoreTakeoffAction.takeoffEditSuccess());
+      actions$.next(CoreTakeoffAction.takeoffEditSuccess({ id: 'takeoff-123', description: 'desc' }));
 
       expect(emits.length).toEqual(1);
     });
@@ -362,22 +362,16 @@ describe('CoreTakeoffFacade', () => {
     });
   });
 
-  describe('setGraphicalTakeoff', () => {
-    it('should set the graphicalTakeoff signal to true when true is passed', () => {
+  describe('linkedMeasureCommitRequested$', () => {
+    it('should emit when requestLinkedMeasureCommit action is dispatched', () => {
       const subject = TestBed.inject(CoreTakeoffFacade);
+      const emits = [];
 
-      subject.setGraphicalTakeoff(true);
+      subject.linkedMeasureCommitRequested$.subscribe((emit) => emits.push(emit));
 
-      expect(subject.graphicalTakeoff()).toBe(true);
-    });
+      actions$.next(TakeoffPanelAction.requestLinkedMeasureCommit());
 
-    it('should set the graphicalTakeoff signal to false when false is passed', () => {
-      const subject = TestBed.inject(CoreTakeoffFacade);
-      subject.graphicalTakeoff.set(true);
-
-      subject.setGraphicalTakeoff(false);
-
-      expect(subject.graphicalTakeoff()).toBe(false);
+      expect(emits.length).toEqual(1);
     });
   });
 });

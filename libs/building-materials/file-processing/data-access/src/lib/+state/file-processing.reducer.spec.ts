@@ -1,7 +1,11 @@
 import { Action } from '@ngrx/store';
 
 import * as FileProcessingActions from './file-processing.actions';
-import { FileProcessingEntity, UploadFileStatus } from '@hcworkspace/building-materials/file-processing/model';
+import {
+  FileProcessingEntity,
+  TargetField,
+  UploadFileStatus,
+} from '@hcworkspace/building-materials/file-processing/model';
 import {
   FileProcessingState,
   initialFileProcessingState,
@@ -98,10 +102,12 @@ describe('FileProcessing Reducer', () => {
         loaded: true,
         selectedId: 'PRODUCT-AAA',
         uploadFileStatus: null,
+        uploadFileError: null,
         uploadedFileId: null,
         manufacturers: [],
         fileProcessingJobs: null,
         fileProcessingJob: null,
+        mappingTargetFields: [],
       };
       const action = FileProcessingActions.updateFileProcessingState({ restoredState });
 
@@ -379,6 +385,137 @@ describe('FileProcessing Reducer', () => {
       const result = fileProcessingReducer(initialFileProcessingState, action);
 
       expect(result.error).toBe('Load failed');
+    });
+  });
+
+  describe('getTargetFields', () => {
+    it('should not change any state values', () => {
+      const action = FileProcessingActions.getTargetFields();
+
+      const result = fileProcessingReducer(initialFileProcessingState, action);
+
+      expect(result).toEqual(initialFileProcessingState);
+    });
+  });
+
+  describe('getTargetFieldsSuccess', () => {
+    it('should set targetFields in state', () => {
+      const targetFields: TargetField[] = [
+        { name: 'ProductName', dataType: 'string', required: true },
+        { name: 'Price', dataType: 'number', required: false },
+      ];
+      const action = FileProcessingActions.getTargetFieldsSuccess({ targetFields });
+
+      const result = fileProcessingReducer(initialFileProcessingState, action);
+
+      expect(result.targetFields).toEqual(targetFields);
+    });
+
+    it('should replace existing targetFields with new ones', () => {
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        targetFields: [{ name: 'OldField', dataType: 'string', required: false }],
+      };
+      const targetFields: TargetField[] = [{ name: 'NewField', dataType: 'number', required: true }];
+      const action = FileProcessingActions.getTargetFieldsSuccess({ targetFields });
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result.targetFields).toEqual(targetFields);
+      expect(result.targetFields).toHaveLength(1);
+    });
+  });
+
+  describe('getTargetFieldsFailure', () => {
+    it('should set error in state', () => {
+      const action = FileProcessingActions.getTargetFieldsFailure({ error: 'Failed to get target fields' });
+
+      const result = fileProcessingReducer(initialFileProcessingState, action);
+
+      expect(result.error).toBe('Failed to get target fields');
+    });
+
+    it('should not modify targetFields on failure', () => {
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        targetFields: [{ name: 'ProductName', dataType: 'string', required: true }],
+      };
+      const action = FileProcessingActions.getTargetFieldsFailure({ error: 'Network error' });
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result.targetFields).toEqual(previousState.targetFields);
+    });
+  });
+
+  describe('getSuggestedTargetFields', () => {
+    it('should not change any state values', () => {
+      const action = FileProcessingActions.getSuggestedTargetFields();
+
+      const result = fileProcessingReducer(initialFileProcessingState, action);
+
+      expect(result).toEqual(initialFileProcessingState);
+    });
+  });
+
+  describe('getSuggestedTargetFieldsSuccess', () => {
+    it('should set suggestedTargetFields in state', () => {
+      const suggestedTargetFields = [
+        { name: 'ProductName', confidence: 0.95 },
+        { name: 'Price', confidence: 0.88 },
+      ];
+      const action = FileProcessingActions.getSuggestedTargetFieldsSuccess({ suggestedTargetFields });
+
+      const result = fileProcessingReducer(initialFileProcessingState, action);
+
+      expect(result.suggestedTargetFields).toEqual(suggestedTargetFields);
+    });
+  });
+
+  describe('getSuggestedTargetFieldsFailure', () => {
+    it('should set error in state', () => {
+      const action = FileProcessingActions.getSuggestedTargetFieldsFailure({ error: 'Failed to get suggestions' });
+
+      const result = fileProcessingReducer(initialFileProcessingState, action);
+
+      expect(result.error).toBe('Failed to get suggestions');
+    });
+  });
+
+  describe('getFileMappingSuccess', () => {
+    it('should set fileMapping in state', () => {
+      const fileMapping = { fieldId: 'f1', fieldMappings: [] } as any;
+      const action = FileProcessingActions.getFileMappingSuccess({ fileMapping });
+
+      const result = fileProcessingReducer(initialFileProcessingState, action);
+
+      expect(result.fileMapping).toEqual(fileMapping);
+    });
+  });
+
+  describe('getFileMappingFailure', () => {
+    it('should set error and reset fileMapping to null', () => {
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        fileMapping: { fieldId: 'f1', fieldMappings: [] } as any,
+      };
+      const action = FileProcessingActions.getFileMappingFailure({ error: 'Mapping load failed' });
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result.fileMapping).toBeNull();
+      expect(result.error).toBe('Mapping load failed');
+    });
+  });
+
+  describe('updateMappingStatusCounts', () => {
+    it('should update mappingStatusCounts in state', () => {
+      const counts = { mapped: 5, unmapped: 3, ignored: 1 };
+      const action = FileProcessingActions.updateMappingStatusCounts({ counts });
+
+      const result = fileProcessingReducer(initialFileProcessingState, action);
+
+      expect(result.mappingStatusCounts).toEqual(counts);
     });
   });
 });

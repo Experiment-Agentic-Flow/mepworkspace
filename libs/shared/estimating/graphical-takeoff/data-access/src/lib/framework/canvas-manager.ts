@@ -44,7 +44,7 @@ import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-
 import { Logger } from '@hcworkspace/shared/utilities/logger';
 import { TranslocoService } from '@jsverse/transloco';
 import { fabric } from 'fabric';
-import { BehaviorSubject, Subject, combineLatest } from 'rxjs';
+import { Subject, combineLatest } from 'rxjs';
 import { distinctUntilChanged, map } from 'rxjs/operators';
 import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
 import { ColorUtilities } from '../utils/color-utilities';
@@ -79,6 +79,7 @@ import { FabricExtensionsService } from './extensions/fabric.extensions.service'
 import { CanvasToolHandlersProvider } from './tools/canvas-tool-handlers.provider';
 import { CanvasToolsHandler } from './tools/tools.handler';
 import { RequestUtils } from './utils/request-utils';
+import { DrawingCompareManager } from './drawing-compare/drawing-compare.manager';
 
 export const LOAD_DRAWING_REQUEST_TAG = 'CanvasManager.loadDrawing';
 @Injectable({
@@ -116,28 +117,9 @@ export class CanvasManager {
   private readonly translocoService = inject(TranslocoService);
   private readonly utilities = inject(Utilities);
   private readonly workspaceUtil = inject(WorkspaceUtil);
-
-  private readonly activeOverlayColorSubject$ = new BehaviorSubject<string>(null);
-
-  private readonly backgroundFilterFunc$ = this.activeOverlayColorSubject$.pipe(
-    distinctUntilChanged(),
-    map((overlayColor) => {
-      return overlayColor
-        ? (image: fabric.Image) => {
-            ActiveCanvas.removeImageColorFilters(image);
-            ActiveCanvas.applyColorToImage(image, overlayColor);
-          }
-        : (image: fabric.Image) => {
-            ActiveCanvas.removeImageColorFilters(image);
-          };
-    })
-  );
+  private readonly drawingCompareManager = inject(DrawingCompareManager);
 
   private nextViewport: Viewport;
-  private ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR = '#A10000';
-  private OVERLAY_IMAGE_DEFAULT_OVERLAY_COLOR = '#012394';
-  private ACTIVE_DRAWING_DEFAULT_OVERLAY_OPACITY = 1.0;
-  private OVERLAY_IMAGE_DEFAULT_OVERLAY_OPACITY = 1.0;
   private unsubscribe$ = new Subject<void>();
 
   constructor() {
@@ -321,7 +303,7 @@ export class CanvasManager {
 
     this.canvasBackgroundManager.preferredRenderingMode$ = combineLatest([
       ActiveCanvas.zoom$,
-      this.activeOverlayColorSubject$,
+      this.drawingCompareManager.activeOverlayColor$,
       this.drawingsApi.isReviewingPages$,
     ]).pipe(
       map(([zoom, overlay, reviewingPages]) => {
@@ -343,7 +325,7 @@ export class CanvasManager {
         yOrientation: 'bottom-to-top',
       }))
     );
-    this.canvasBackgroundManager.afterDefaultImageLoadedCallback$ = this.backgroundFilterFunc$;
+    this.canvasBackgroundManager.afterDefaultImageLoadedCallback$ = this.drawingCompareManager.backgroundFilterFunc$;
 
     this.sharedGraphicalTakeoffFacade.toggleIsInitializedCanvasManager(true);
 
@@ -368,11 +350,13 @@ export class CanvasManager {
 
     this.sharedGraphicalTakeoffFacade.setLoadedDrawing(null);
 
+    this.drawingCompareManager.removeManualAlignImage();
+
     this.cancelRun(false);
     ActiveCanvas.canvas?.discardActiveObject();
 
     this.canvasBackgroundManager.reset();
-    this.activeOverlayColorSubject$.next(null);
+    this.drawingCompareManager.setActiveOverlayColor(null);
 
     ActiveCanvas.dispose();
 
@@ -489,10 +473,6 @@ export class CanvasManager {
     this.drawingCompareProcessor.addImageToCanvas(revisedImage);
   }
 
-  setBackgroundImageColor(color: string) {
-    this.activeOverlayColorSubject$.next(color);
-  }
-
   resetDrawingCompare() {
     this.drawingCompareProcessor.removeAllAnnotations();
     this.drawingCompareProcessor.removeAllImages();
@@ -502,16 +482,6 @@ export class CanvasManager {
   setCanvasTextureSize() {
     const activeImage = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
     ActiveCanvas.setCanvasTextureSize([activeImage]);
-  }
- 
-
-  removeManualAlignImage() {
-   //more code to add, but at the moment just need to trigger renderAll
-    ActiveCanvas.canvas.requestRenderAll();
-  }
-
-  async setCanvasBackgroundColor(color: string) {
-    await ActiveCanvas.setCanvasBackgroundColor(color);
   }
 
   async loadDrawingsForCompare(drawingCompareConfig: DrawingCompareConfig, transformMatrix: TransformMatrix) {
@@ -940,52 +910,6 @@ export class CanvasManager {
   setCalibrateKnownLength(knownLength: CalibrationKnownLength) {
     ActiveCanvas.knownLength = knownLength;
     ActiveCanvas.canvas.fire(Constants.EVENTS.calculateCalibration);
-  }
-
-  async setOverlayImage(options: {
-    overlayDrawingPath: string;
-    overlayMatrix?: TransformMatrix;
-    invertOverlayMatrix: boolean;
-    overlayColor?: string;
-    activeColor?: string;
-    overlayOpacity?: number;
-    activeOpacity?: number;
-    overlayRotation?: number;
-  }) {
-    const overlayMatrix = options.invertOverlayMatrix
-      ? ActiveCanvas.invertTransformMatrix(options.overlayMatrix)
-      : options.overlayMatrix;
-
-    ActiveCanvas.backgroundCanvas.overlayImage?.dispose();
-    // if setOverlayImageAsync rejects, then setOverlayImage rejects, and is the
-    // responsibility of the caller to catch the error
-    await ActiveCanvas.setOverlayImageAsync(options.overlayDrawingPath, {
-      crossOrigin: 'anonymous',
-      globalCompositeOperation: 'multiply',
-    });
-
-    const activeImage = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
-    activeImage.opacity = options.activeOpacity ?? this.ACTIVE_DRAWING_DEFAULT_OVERLAY_OPACITY;
-    const overlayImage = ActiveCanvas.backgroundCanvas.overlayImage as fabric.Image;
-    ActiveCanvas.setCanvasTextureSize([activeImage, overlayImage]);
-
-    ActiveCanvas.applyOverlayImageOptions(
-      overlayMatrix,
-      options.overlayRotation || 0,
-      options.overlayColor || this.OVERLAY_IMAGE_DEFAULT_OVERLAY_COLOR,
-      options.overlayOpacity ?? this.OVERLAY_IMAGE_DEFAULT_OVERLAY_OPACITY
-    );
-
-    this.activeOverlayColorSubject$.next(options.activeColor || this.ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR);
-    ActiveCanvas.requestRenderAll();
-  }
-
-  removeOverlayImage() {
-    if (ActiveCanvas.backgroundCanvas?.overlayImage) {
-      ActiveCanvas.backgroundCanvas.overlayImage.dispose();
-      ActiveCanvas.backgroundCanvas.overlayImage = null;
-    }
-    this.activeOverlayColorSubject$.next(null);
   }
 
   drawSearchResults(results: ResultsToDraw) {

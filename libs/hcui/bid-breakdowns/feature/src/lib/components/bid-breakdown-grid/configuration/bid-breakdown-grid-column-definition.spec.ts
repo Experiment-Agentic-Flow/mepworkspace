@@ -95,13 +95,12 @@ describe('BidBreakdownGridColumnDefinition', () => {
       expect(descriptionColumn?.sortingMethod).toBeDefined();
       expect(descriptionColumn?.allowReordering).toBe(false);
       expect(descriptionColumn?.allowHiding).toBe(false);
-      
     });
 
     it('should sort null/empty values before non-empty values', () => {
       const columns = service.getColumns();
       const descriptionColumn = columns.find((col) => col.dataField === 'description');
-      const sorter = descriptionColumn.sortingMethod as (a: unknown, b: unknown) => number;
+      const sorter = descriptionColumn?.sortingMethod as (a: unknown, b: unknown) => number;
 
       expect(sorter(null, 'A100')).toBe(-1);
       expect(sorter('', 'A100')).toBe(-1);
@@ -113,7 +112,7 @@ describe('BidBreakdownGridColumnDefinition', () => {
       const columns = service.getColumns();
       const descriptionColumn = columns.find((col) => col.dataField === 'description');
 
-      const sorter = descriptionColumn.sortingMethod as (a: unknown, b: unknown) => number;
+      const sorter = descriptionColumn?.sortingMethod as (a: unknown, b: unknown) => number;
 
       expect(sorter('item2', 'item10')).toBeLessThan(0);
       expect(sorter('item10', 'item2')).toBeGreaterThan(0);
@@ -126,11 +125,11 @@ describe('BidBreakdownGridColumnDefinition', () => {
       'total',
       'totalPerQty',
       'totalMaterialAndLabor',
-      'material',
-      'totalLabor',
-      'labor',
-      'laborFact',
-      'indLabor',
+      'materialCost',
+      'totalLaborCost',
+      'laborCost',
+      'laborFactCost',
+      'indLaborCost',
       'equipment',
       'genExp',
       'subcontractors',
@@ -210,14 +209,14 @@ describe('BidBreakdownGridColumnDefinition', () => {
         'totalPerQty',
         'quantity',
         'totalMaterialAndLabor',
-        'material',
+        'materialCost',
         'totalLaborHrs',
-        'totalLabor',
-        'labor',
+        'totalLaborCost',
+        'laborCost',
         'laborHrs',
-        'laborFact',
+        'laborFactCost',
         'laborFactHrs',
-        'indLabor',
+        'indLaborCost',
         'indLaborHrs',
         'equipment',
         'genExp',

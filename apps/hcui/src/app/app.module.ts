@@ -67,6 +67,7 @@ import {
   StateService as SharedAnnonationsDataAccessStateServiceInterface,
   SharedAnnotationsDataAccessModule,
 } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { SharedEstimatingDrawingCompareDataAccessModule } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
 import { StateService as SharedAnnotationsStateServiceInterface } from '@hcworkspace/shared/estimating/annotations/feature';
 import { SharedEstimatingAttachmentsFeatureModule } from '@hcworkspace/shared/estimating/attachments/feature';
 import { SharedAutocountDataAccessModule } from '@hcworkspace/shared/estimating/autocount/data-access';
@@ -101,6 +102,8 @@ import { SharedDrawingsDataAccessModule } from '@hcworkspace/shared/estimating/d
 import { provideIndustriesConfig } from '@hcworkspace/shared/estimating/industries/api';
 import { SharedSchedulesDataAccessModule } from '@hcworkspace/shared/estimating/schedules/data-access';
 import { SharedUserCompanySettingsDataAccessModule } from '@hcworkspace/shared/estimating/user-company-settings/data-access';
+import { SharedEstimatingGridViewsDataAccessModule, GRID_VIEWS_CONFIG, GridViewsConfig } from '@hcworkspace/shared/estimating/grid-views/data-access';
+import { ENVIRONMENT_APPLICATION_ID } from '@hcworkspace/shared/platform/tokens';
 
 import {
   StateService as FavoriteListsFeatureStateServiceInterface,
@@ -180,7 +183,7 @@ import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { McaaUserSettingComponent } from './mcaa-user-setting/mcaa-user-setting.component';
 import { MenuConfigFactory } from './menu/menu-config-factory';
-import { annotationsConfig } from './module-configs/annotations.config';
+import { drawingCompareServiceConfig } from './module-configs/drawing-compare-service.config';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
 import { attachmentsConfig } from './module-configs/attachments.config';
 import { estimatesConfig } from './module-configs/estimates.config';
@@ -448,6 +451,8 @@ const providers: EnvironmentProviders | Provider = [
     };
   }),
   provideAssembliesListDeletionHandler(),
+  { provide: GRID_VIEWS_CONFIG, useValue: { saveScope: 'user' } as GridViewsConfig },
+  { provide: ENVIRONMENT_APPLICATION_ID, useFactory: () => env.environment.applicationId },
 ];
 if (env.environment.type === 'dev') {
   providers.push(
@@ -492,6 +497,7 @@ if (env.environment.type === 'dev') {
     SharedEstimatingContentTopazDataAccessModule,
     SharedUserCompanySettingsDataAccessModule,
     HcuiBidBreakdownDataAccessModule,
+    SharedEstimatingGridViewsDataAccessModule,
     HcuiCloseoutDataAccessModule,
     HcuiCloseoutFeatureModule,
     HcuiEstimatesDataAccessModule,
@@ -534,7 +540,8 @@ if (env.environment.type === 'dev') {
     HcuiTakeoffSummaryDataAccessModule,
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
     SharedAutocountDataAccessModule,
-    SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),
+    SharedAnnotationsDataAccessModule,
+    SharedEstimatingDrawingCompareDataAccessModule.forRoot(drawingCompareServiceConfig),
     SharedScalesDataAccessModule.forRoot(scalesConfig),
     StoreModule.forFeature(fromOrchestration.ORCHESTRATION_FEATURE_KEY, fromOrchestration.reducer),
     SharedUserSettingsDataAccessModule.forRoot(userSettingsConfig),

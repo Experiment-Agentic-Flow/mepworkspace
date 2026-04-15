@@ -3,6 +3,7 @@ import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import {
   AiDrawing,
   AiScheduleItem,
+  AISymbolsPatch,
   MatchSelection,
   PatternSearchArea,
 } from '@hcworkspace/shared/estimating/autocount/model';
@@ -80,5 +81,13 @@ export class AutocountApiService implements AutocountApi {
 
   loadAISymbols(): void {
     this.autocountFacade.loadAISymbols();
+  }
+
+  deleteAISymbols(symbolIds: string[]): void {
+    this.autocountFacade.deleteAISymbols(symbolIds);
+  }
+
+  patchAISymbols(aiSymbolsPatch: AISymbolsPatch): void {
+    this.autocountFacade.patchAISymbols(aiSymbolsPatch);
   }
 }

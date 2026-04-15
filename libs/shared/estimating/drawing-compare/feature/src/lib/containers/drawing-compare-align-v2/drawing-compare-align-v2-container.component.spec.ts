@@ -1,6 +1,7 @@
 import { provideZoneChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { AnnotationsConfig, AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { DrawingCompareServiceConfig } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
 import { DrawingCompareConfig, DrawingCompareMode } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingCompareFacade } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
 import { DrawingCompareContextType } from '@hcworkspace/shared/estimating/drawing-compare/model';
@@ -15,6 +16,7 @@ import {
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { EstimatesApiService } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { DrawingCompareManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
   CanvasComponent,
   CanvasLayoutComponent,
@@ -44,9 +46,10 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
   let component: DrawingCompareAlignV2ContainerComponent;
   let fixture: ComponentFixture<DrawingCompareAlignV2ContainerComponent>;
 
-  let annotationsConfig: AnnotationsConfig;
+  let drawingCompareServiceConfig: DrawingCompareServiceConfig;
   let annotationsFacade: AnnotationsFacade;
   let canvasManager: CanvasManager;
+  let drawingCompareManager: DrawingCompareManager;
   let dialogService: MepDialogService;
   let drawingsApi: DrawingsApi;
   let drawingCompareFacade: DrawingCompareFacade;
@@ -54,24 +57,37 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
   let estimatesApi: EstimatesApiService;
   let keyboardShortcutConfig: GraphicalTakeoffKeyboardShortcutConfig;
   let versionDrawingsApi: VersionDrawingsApi;
+  let manualAlignTransform$: Subject<any>;
 
   beforeEach(async () => {
+    manualAlignTransform$ = new Subject<any>();
+
     canvasManager = {
-      removeOverlayImage: jest.fn(),
-      removeManualAlignImage: jest.fn(),
-      setCanvasBackgroundColor: jest.fn().mockResolvedValue(undefined),
-      setOverlayImage: jest.fn().mockResolvedValue(undefined),
-      setBackgroundImageColor: jest.fn(),
       setCanvasTextureSize: jest.fn(),
     } as any;
 
+    drawingCompareManager = {
+      removeManualAlignImage: jest.fn(),
+      removeOverlayImage: jest.fn(),
+      addManualAlignImageToCanvas: jest.fn().mockResolvedValue(undefined),
+      computeManualAlignTransformMatrix: jest.fn().mockReturnValue({}),
+      setManualAlignImageDimensions: jest.fn(),
+      setManualAlignImageRotation: jest.fn(),
+      setOverlayImage: jest.fn().mockResolvedValue(undefined),
+      setCanvasBackgroundColor: jest.fn().mockResolvedValue(undefined),
+      setBackgroundImageColor: jest.fn(),
+      adjustViewportForPanel: jest.fn(),
+      fitAndCenterImage: jest.fn(),
+      manualAlignTransform$: manualAlignTransform$.asObservable(),
+    } as any;
+
     annotationsFacade = MockService(AnnotationsFacade);
-    annotationsConfig = {
+    drawingCompareServiceConfig = {
       drawingCompareSettings: {
         drawingCompareFeatureCount: 1,
         drawingCompareFeaturePercent: 2,
       },
-    } as AnnotationsConfig;
+    } as DrawingCompareServiceConfig;
 
     estimatesApi = MockService(EstimatesApiService, {
       selectedEstimateId$: of('selectedEstimate'),
@@ -113,6 +129,8 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
       realignDrawingDeactivated: jest.fn(),
       startManualAlignment: jest.fn(),
       cancelManualAlignment: jest.fn(),
+      automaticallyAlignDrawings: jest.fn(),
+      resetDrawingCompareMatrix: jest.fn(),
     });
 
     await TestBed.configureTestingModule({
@@ -137,8 +155,9 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
       providers: [
         DrawingCompareSnackbarService,
         { provide: AnnotationsFacade, useValue: annotationsFacade },
-        { provide: AnnotationsConfig, useValue: annotationsConfig },
+        { provide: DrawingCompareServiceConfig, useValue: drawingCompareServiceConfig },
         { provide: CanvasManager, useValue: canvasManager },
+        { provide: DrawingCompareManager, useValue: drawingCompareManager },
         { provide: DrawingCompareSnackbarService, useValue: drawingCompareSnackbarService },
         { provide: MepDialogService, useValue: dialogService },
         { provide: DrawingsApi, useValue: drawingsApi },
@@ -152,8 +171,8 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
   });
 
   beforeEach(() => {
-    annotationsFacade.drawingCompareMatrix$ = of();
-    annotationsFacade.isDrawingAlignError$ = of(false);
+    drawingCompareFacade.drawingCompareMatrix$ = of();
+    drawingCompareFacade.isDrawingAlignError$ = of(false);
 
     fixture = undefined;
     component = undefined;
@@ -173,7 +192,7 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
 
   describe('constructor', () => {
     it('should reset the drawing compare matrix in state', () => {
-      const resetSpy = jest.spyOn(annotationsFacade, 'resetDrawingCompareMatrix');
+      const resetSpy = jest.spyOn(drawingCompareFacade, 'resetDrawingCompareMatrix');
       createComponent();
       expect(resetSpy).toHaveBeenCalled();
     });
@@ -226,8 +245,8 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
     describe('drawingCompareMatrix$ subscription', () => {
       it('should set currentMatrix from the emitted matrix value (skipping the first)', () => {
         const drawingCompareMatrix = { a: 2, b: 0, c: 0, d: 2, tx: 10, ty: 20 };
-        annotationsFacade.drawingCompareMatrix$ = of({}, drawingCompareMatrix);
-        annotationsFacade.isDrawingAlignError$ = of(false);
+        drawingCompareFacade.drawingCompareMatrix$ = of({}, drawingCompareMatrix);
+        drawingCompareFacade.isDrawingAlignError$ = of(false);
         createComponent();
         component.drawingCompareMode = DrawingCompareMode.auto;
         component.ngOnInit();
@@ -235,28 +254,28 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
       });
 
       it('should default to identity matrix if emitted matrix is an empty object', () => {
-        annotationsFacade.drawingCompareMatrix$ = of({}, {});
-        annotationsFacade.isDrawingAlignError$ = of(false);
+        drawingCompareFacade.drawingCompareMatrix$ = of({}, {});
+        drawingCompareFacade.isDrawingAlignError$ = of(false);
         createComponent();
         component.drawingCompareMode = DrawingCompareMode.auto;
         component.ngOnInit();
         expect(component.currentMatrix).toEqual({ a: 1, b: 0, c: 0, d: 1, tx: 0, ty: 0 });
       });
 
-      it('should invert b and c when drawing compare mode is manual', () => {
+      it('should set currentMatrix to the emitted matrix when drawing compare mode is manual', () => {
         const emittedMatrix = { a: 1, b: -2, c: 3, d: 1, tx: 0, ty: 0 };
-        annotationsFacade.drawingCompareMatrix$ = of({}, emittedMatrix);
-        annotationsFacade.isDrawingAlignError$ = of(false);
+        drawingCompareFacade.drawingCompareMatrix$ = of({}, emittedMatrix);
+        drawingCompareFacade.isDrawingAlignError$ = of(false);
         createComponent();
         component.drawingCompareMode = DrawingCompareMode.manual;
         component.ngOnInit();
-        expect(component.currentMatrix).toEqual({ a: 1, b: 2, c: -3, d: 1, tx: 0, ty: 0 });
+        expect(component.currentMatrix).toEqual(emittedMatrix);
       });
 
       it('should not invert b and c when drawing compare mode is auto', () => {
         const emittedMatrix = { a: 1, b: -2, c: 3, d: 1, tx: 0, ty: 0 };
-        annotationsFacade.drawingCompareMatrix$ = of({}, emittedMatrix);
-        annotationsFacade.isDrawingAlignError$ = of(false);
+        drawingCompareFacade.drawingCompareMatrix$ = of({}, emittedMatrix);
+        drawingCompareFacade.isDrawingAlignError$ = of(false);
         createComponent();
         component.drawingCompareMode = DrawingCompareMode.auto;
         component.ngOnInit();
@@ -264,8 +283,8 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
       });
 
       it('should show auto align success snackbar when mode is auto and no error', () => {
-        annotationsFacade.drawingCompareMatrix$ = of({}, {});
-        annotationsFacade.isDrawingAlignError$ = of(false);
+        drawingCompareFacade.drawingCompareMatrix$ = of({}, {});
+        drawingCompareFacade.isDrawingAlignError$ = of(false);
         createComponent();
         component.drawingCompareMode = DrawingCompareMode.auto;
         component.ngOnInit();
@@ -273,10 +292,10 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
       });
 
       it('should show manual align success snackbar when mode is manual and not realignMode', () => {
-        annotationsFacade.drawingCompareMatrix$ = of({}, {});
-        annotationsFacade.isDrawingAlignError$ = of(false);
-        const drawingCompareFacade = TestBed.inject(DrawingCompareFacade);
-        drawingCompareFacade.drawingCompareConfig = signal({
+        drawingCompareFacade.drawingCompareMatrix$ = of({}, {});
+        drawingCompareFacade.isDrawingAlignError$ = of(false);
+        const facade = TestBed.inject(DrawingCompareFacade);
+        facade.drawingCompareConfig = signal({
           originalDrawing: { name: 'abc' },
           revisedDrawing: { name: 'def' },
           realignMode: false,
@@ -289,10 +308,10 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
       });
 
       it('should show realign success snackbar when mode is manual and realignMode is true', () => {
-        annotationsFacade.drawingCompareMatrix$ = of({}, {});
-        annotationsFacade.isDrawingAlignError$ = of(false);
-        const drawingCompareFacade = TestBed.inject(DrawingCompareFacade);
-        drawingCompareFacade.drawingCompareConfig = signal({
+        drawingCompareFacade.drawingCompareMatrix$ = of({}, {});
+        drawingCompareFacade.isDrawingAlignError$ = of(false);
+        const facade = TestBed.inject(DrawingCompareFacade);
+        facade.drawingCompareConfig = signal({
           originalDrawing: { name: 'abc' },
           revisedDrawing: { name: 'def' },
           realignMode: true,
@@ -305,8 +324,8 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
       });
 
       it('should not show any snackbar when isDrawingAlignError is true', () => {
-        annotationsFacade.drawingCompareMatrix$ = of({}, {});
-        annotationsFacade.isDrawingAlignError$ = of(true);
+        drawingCompareFacade.drawingCompareMatrix$ = of({}, {});
+        drawingCompareFacade.isDrawingAlignError$ = of(true);
         createComponent();
         component.drawingCompareMode = DrawingCompareMode.auto;
         component.ngOnInit();
@@ -316,18 +335,18 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
       });
 
       it('should call setCanvasBackgroundColor on the canvas manager', fakeAsync(() => {
-        annotationsFacade.drawingCompareMatrix$ = of({}, {});
-        annotationsFacade.isDrawingAlignError$ = of(false);
+        drawingCompareFacade.drawingCompareMatrix$ = of({}, {});
+        drawingCompareFacade.isDrawingAlignError$ = of(false);
         createComponent();
         component.drawingCompareMode = DrawingCompareMode.auto;
         component.ngOnInit();
         tick();
-        expect(canvasManager.setCanvasBackgroundColor).toHaveBeenCalledWith('white');
+        expect(drawingCompareManager.setCanvasBackgroundColor).toHaveBeenCalledWith('white');
       }));
 
       it('should emit toggleSpinner false after background color is set', fakeAsync(() => {
-        annotationsFacade.drawingCompareMatrix$ = of({}, {});
-        annotationsFacade.isDrawingAlignError$ = of(false);
+        drawingCompareFacade.drawingCompareMatrix$ = of({}, {});
+        drawingCompareFacade.isDrawingAlignError$ = of(false);
         createComponent();
         jest.spyOn(component.toggleSpinner, 'emit');
         component.drawingCompareMode = DrawingCompareMode.auto;
@@ -336,16 +355,59 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
         expect(component.toggleSpinner.emit).toHaveBeenCalledWith(false);
       }));
 
+      it('should not emit toggleSpinner false when realignMode is true', fakeAsync(() => {
+        drawingCompareFacade.drawingCompareMatrix$ = of({}, {});
+        drawingCompareFacade.isDrawingAlignError$ = of(false);
+        const facade = TestBed.inject(DrawingCompareFacade);
+        facade.drawingCompareConfig = signal({
+          originalDrawing: { name: 'abc' },
+          revisedDrawing: { name: 'def' },
+          realignMode: true,
+        } as DrawingCompareConfig);
+        createComponent();
+        jest.spyOn(component.toggleSpinner, 'emit');
+        component.drawingCompareMode = DrawingCompareMode.auto;
+        component.ngOnInit();
+        tick();
+        expect(component.toggleSpinner.emit).not.toHaveBeenCalledWith(false);
+      }));
+
       it('should catch and suppress errors thrown by setOverlayImage', fakeAsync(() => {
-        annotationsFacade.drawingCompareMatrix$ = of({}, {});
-        annotationsFacade.isDrawingAlignError$ = of(false);
-        (canvasManager.setOverlayImage as jest.Mock).mockRejectedValue(new Error('canvas error'));
+        drawingCompareFacade.drawingCompareMatrix$ = of({}, {});
+        drawingCompareFacade.isDrawingAlignError$ = of(false);
+        (drawingCompareManager.setOverlayImage as jest.Mock).mockRejectedValue(new Error('canvas error'));
         createComponent();
         component.drawingCompareMode = DrawingCompareMode.auto;
         component.ngOnInit();
         tick();
         // error is caught internally — component should not throw
         expect(true).toBe(true);
+      }));
+
+      it('should fit and center image after setting overlay image when not in manual align mode', fakeAsync(() => {
+        drawingCompareFacade.drawingCompareMatrix$ = of({}, {});
+        drawingCompareFacade.isDrawingAlignError$ = of(false);
+        createComponent();
+        component.isInManualAlignMode = false;
+
+        component.ngOnInit();
+        tick();
+
+        expect(drawingCompareManager.fitAndCenterImage).toHaveBeenCalled();
+        expect(drawingCompareManager.adjustViewportForPanel).not.toHaveBeenCalled();
+      }));
+
+      it('should adjust viewport for panel after setting overlay image when in manual align mode', fakeAsync(() => {
+        drawingCompareFacade.drawingCompareMatrix$ = of({}, {});
+        drawingCompareFacade.isDrawingAlignError$ = of(false);
+        createComponent();
+        component.isInManualAlignMode = true;
+
+        component.ngOnInit();
+        tick();
+
+        expect(drawingCompareManager.adjustViewportForPanel).toHaveBeenCalledWith(208);
+        expect(drawingCompareManager.fitAndCenterImage).not.toHaveBeenCalled();
       }));
     });
 
@@ -478,9 +540,9 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
         revisedDrawing: { name: 'def', pngPath: 'rev.png' },
         realignMode: false,
       } as DrawingCompareConfig);
-      jest.spyOn(annotationsFacade, 'automaticallyAlignDrawings');
+      jest.spyOn(drawingCompareFacade, 'automaticallyAlignDrawings');
       createComponent();
-      expect(annotationsFacade.automaticallyAlignDrawings).toHaveBeenCalled();
+      expect(drawingCompareFacade.automaticallyAlignDrawings).toHaveBeenCalled();
     });
   });
 
@@ -498,64 +560,22 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
   });
 
   describe('automaticallyAlignDrawings()', () => {
-    it('should call automaticallyAlignDrawings on annotationsFacade with the correct arguments', () => {
+    it('should call automaticallyAlignDrawings on drawingCompareFacade with the correct arguments', () => {
       const drawingCompareFacade = TestBed.inject(DrawingCompareFacade);
       drawingCompareFacade.drawingCompareConfig = signal({
         originalDrawing: { pngPath: 'orig.png', rotation: -90 },
         revisedDrawing: { pngPath: 'rev.png' },
         realignMode: false,
       } as DrawingCompareConfig);
-      annotationsConfig.drawingCompareSettings = {
+      drawingCompareServiceConfig.drawingCompareSettings = {
         drawingCompareFeatureCount: 5,
         drawingCompareFeaturePercent: 10,
       } as any;
-      const alignSpy = jest.spyOn(annotationsFacade, 'automaticallyAlignDrawings');
+      const alignSpy = jest.spyOn(drawingCompareFacade, 'automaticallyAlignDrawings');
       createComponent();
       component.automaticallyAlignDrawings();
       expect(alignSpy).toHaveBeenCalledWith('orig.png', 'rev.png', 5, 10, null, 90);
     });
-  });
-
-  describe('configureManualAlignView()', () => {
-    it('should remove the overlay image and set mode to manual', fakeAsync(() => {
-      createComponent();
-      component.configureManualAlignView();
-      tick(0);
-      expect(canvasManager.removeOverlayImage).toHaveBeenCalled();
-      expect(component.drawingCompareMode).toBe(DrawingCompareMode.manual);
-      tick(1000);
-    }));
-
-    it('should set isInManualAlignMode to true after a tick', fakeAsync(() => {
-      createComponent();
-      component.isInManualAlignMode = false;
-      component.configureManualAlignView();
-      expect(component.isInManualAlignMode).toBe(false);
-      tick(0);
-      expect(component.isInManualAlignMode).toBe(true);
-      tick(1000);
-    }));
-
-    it('should hide all snackbars', fakeAsync(() => {
-      createComponent();
-      const calls = (drawingCompareSnackbarService.hideAllSnackbars as jest.Mock).mock.calls.length;
-      component.configureManualAlignView();
-      tick(0);
-      expect(drawingCompareSnackbarService.hideAllSnackbars).toHaveBeenCalledTimes(calls + 1);
-      tick(1000);
-    }));
-
-    it('should set canvas background color and background image color after 1 second', fakeAsync(async () => {
-      createComponent();
-      component.configureManualAlignView();
-      tick(0);
-      expect(canvasManager.setCanvasBackgroundColor).not.toHaveBeenCalledWith('#E0E1E9');
-      tick(1000);
-      await fixture.whenStable();
-      expect(canvasManager.setCanvasBackgroundColor).toHaveBeenCalledWith('#E0E1E9');
-      expect(canvasManager.setBackgroundImageColor).toHaveBeenCalledWith('#A10000');
-      expect(canvasManager.setCanvasTextureSize).toHaveBeenCalled();
-    }));
   });
 
   describe('onCancelDrawingCompareMode()', () => {
@@ -625,7 +645,7 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
       component.onManualAlignCancel();
       expect(component.toggleSpinner.emit).toHaveBeenCalledWith(true);
       expect(drawingCompareSnackbarService.hideAllSnackbars).toHaveBeenCalled();
-      expect(canvasManager.removeManualAlignImage).toHaveBeenCalled();
+      expect(drawingCompareManager.removeManualAlignImage).toHaveBeenCalled();
       expect(component.isInManualAlignMode).toBe(false);
     });
 
@@ -720,7 +740,7 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
     });
   });
 
-  describe('onRealignDrawingOverlay()', () => {
+  describe('onDrawingsRealigned()', () => {
     it('should call realignDrawingOverlay and updateDrawingMatrix when an existing overlay is found', () => {
       const drawingCompareFacade = TestBed.inject(DrawingCompareFacade);
       drawingCompareFacade.drawingCompareConfig = signal({
@@ -739,7 +759,7 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
       createComponent();
       const matrix = { a: 2, b: 0, c: 0, d: 2, tx: 5, ty: 5 };
       component.currentMatrix = matrix;
-      component.onRealignDrawingOverlay();
+      component.onDrawingsRealigned();
       expect(drawingsApi.realignDrawingOverlay).toHaveBeenCalledWith(
         expect.objectContaining({ id: 'overlay-id' })
       );
@@ -763,9 +783,30 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
       createComponent();
       jest.spyOn(component, 'deactivateDrawingCompareMode').mockReturnValue();
       component.currentMatrix = { a: 1, b: 0, c: 0, d: 1, tx: 0, ty: 0 };
-      component.onRealignDrawingOverlay();
+      component.onDrawingsRealigned();
       expect(component.deactivateDrawingCompareMode).toHaveBeenCalledWith(null);
       expect(drawingCompareFacade.realignDrawingDeactivated).toHaveBeenCalled();
+    });
+
+    it('should emit toggleSpinner false when drawingsRealigned$ emits true', () => {
+      const drawingCompareFacade = TestBed.inject(DrawingCompareFacade);
+      drawingCompareFacade.drawingCompareConfig = signal({
+        originalDrawing: { id: 'orig-id', transformMatrix: { a: 1, b: 0, c: 0, d: 1, tx: 0, ty: 0 } },
+        revisedDrawing: { id: 'rev-id' },
+      } as DrawingCompareConfig);
+      const existingOverlay: Partial<DrawingOverlay> = {
+        id: 'overlay-id',
+        initialDrawingId: 'orig-id',
+        revisedDrawingId: 'rev-id',
+      };
+      (drawingsApi as any).drawingOverlays$ = of([existingOverlay as DrawingOverlay]);
+      (drawingsApi as any).drawingsRealigned$ = of(true, true);
+      createComponent();
+      jest.spyOn(component.toggleSpinner, 'emit');
+      jest.spyOn(component, 'deactivateDrawingCompareMode').mockReturnValue();
+      component.currentMatrix = { a: 1, b: 0, c: 0, d: 1, tx: 0, ty: 0 };
+      component.onDrawingsRealigned();
+      expect(component.toggleSpinner.emit).toHaveBeenCalledWith(false);
     });
 
     it('should not call realignDrawingOverlay when no matching overlay exists', () => {
@@ -782,7 +823,7 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
       (drawingsApi as any).drawingOverlays$ = of([unrelatedOverlay as DrawingOverlay]);
       jest.spyOn(drawingsApi, 'realignDrawingOverlay');
       createComponent();
-      component.onRealignDrawingOverlay();
+      component.onDrawingsRealigned();
       expect(drawingsApi.realignDrawingOverlay).not.toHaveBeenCalled();
     });
   });
@@ -900,9 +941,237 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
   });
 
   describe('onManualAlignComplete()', () => {
-    it('should exist and be callable', () => {
+    const matrix = { a: 2, b: 0, c: 0, d: 2, tx: 10, ty: 20 };
+
+    beforeEach(() => {
+      (drawingCompareManager.computeManualAlignTransformMatrix as jest.Mock).mockReturnValue(matrix);
+    });
+
+    it('should emit toggleSpinner with true', () => {
       createComponent();
-      expect(() => component.onManualAlignComplete()).not.toThrow();
+      jest.spyOn(component.toggleSpinner, 'emit');
+      jest.spyOn(component, 'onDrawingsRealigned').mockReturnValue();
+      component.onManualAlignComplete();
+      expect(component.toggleSpinner.emit).toHaveBeenCalledWith(true);
+    });
+
+    it('should call computeManualAlignTransformMatrix', () => {
+      createComponent();
+      jest.spyOn(component, 'onDrawingsRealigned').mockReturnValue();
+      component.onManualAlignComplete();
+      expect(drawingCompareManager.computeManualAlignTransformMatrix).toHaveBeenCalled();
+    });
+
+    describe('when realignMode is true', () => {
+      beforeEach(() => {
+        drawingCompareFacade.drawingCompareConfig = signal({
+          originalDrawing: { id: 'orig-id' },
+          revisedDrawing: { id: 'rev-id' },
+          realignMode: true,
+        } as DrawingCompareConfig);
+      });
+
+      it('should call completeManualAlignment with the computed matrix', () => {
+        createComponent();
+        jest.spyOn(drawingCompareFacade, 'completeManualAlignment');
+        jest.spyOn(component, 'onDrawingsRealigned').mockReturnValue();
+        component.onManualAlignComplete();
+        expect(drawingCompareFacade.completeManualAlignment).toHaveBeenCalledWith(matrix);
+      });
+
+      it('should call onDrawingsRealigned', () => {
+        createComponent();
+        jest.spyOn(component, 'onDrawingsRealigned').mockReturnValue();
+        component.onManualAlignComplete();
+        expect(component.onDrawingsRealigned).toHaveBeenCalled();
+      });
+
+      it('should NOT call removeManualAlignImage', () => {
+        createComponent();
+        jest.spyOn(component, 'onDrawingsRealigned').mockReturnValue();
+        component.onManualAlignComplete();
+        expect(drawingCompareManager.removeManualAlignImage).not.toHaveBeenCalled();
+      });
+
+      it('should NOT set isInManualAlignMode to false', () => {
+        createComponent();
+        component.isInManualAlignMode = true;
+        jest.spyOn(component, 'onDrawingsRealigned').mockReturnValue();
+        component.onManualAlignComplete();
+        expect(component.isInManualAlignMode).toBe(true);
+      });
+    });
+
+    describe('when realignMode is false', () => {
+      beforeEach(() => {
+        drawingCompareFacade.drawingCompareConfig = signal({
+          originalDrawing: { id: 'orig-id' },
+          revisedDrawing: { id: 'rev-id' },
+          realignMode: false,
+        } as DrawingCompareConfig);
+      });
+
+      it('should call removeManualAlignImage', () => {
+        createComponent();
+        component.onManualAlignComplete();
+        expect(drawingCompareManager.removeManualAlignImage).toHaveBeenCalled();
+      });
+
+      it('should set isInManualAlignMode to false', () => {
+        createComponent();
+        component.isInManualAlignMode = true;
+        component.onManualAlignComplete();
+        expect(component.isInManualAlignMode).toBe(false);
+      });
+
+      it('should call completeManualAlignment with the computed matrix', () => {
+        createComponent();
+        jest.spyOn(drawingCompareFacade, 'completeManualAlignment');
+        component.onManualAlignComplete();
+        expect(drawingCompareFacade.completeManualAlignment).toHaveBeenCalledWith(matrix);
+      });
+
+      it('should NOT call onDrawingsRealigned', () => {
+        createComponent();
+        jest.spyOn(component, 'onDrawingsRealigned').mockReturnValue();
+        component.onManualAlignComplete();
+        expect(component.onDrawingsRealigned).not.toHaveBeenCalled();
+      });
+    });
+  });
+
+  describe('configureManualAlignView()', () => {
+    it('should call removeOverlayImage on the canvas manager', () => {
+      createComponent();
+      component.configureManualAlignView();
+      expect(drawingCompareManager.removeOverlayImage).toHaveBeenCalled();
+    });
+
+    it('should hide all snackbars', () => {
+      createComponent();
+      const callCount = (drawingCompareSnackbarService.hideAllSnackbars as jest.Mock).mock.calls.length;
+      component.configureManualAlignView();
+      expect(drawingCompareSnackbarService.hideAllSnackbars).toHaveBeenCalledTimes(callCount + 1);
+    });
+
+    it('should set drawingCompareMode to manual', () => {
+      createComponent();
+      component.drawingCompareMode = DrawingCompareMode.auto;
+      component.configureManualAlignView();
+      expect(component.drawingCompareMode).toBe(DrawingCompareMode.manual);
+    });
+
+    it('should set isInManualAlignMode to true after a tick', fakeAsync(() => {
+      createComponent();
+      component.isInManualAlignMode = false;
+      component.configureManualAlignView();
+      expect(component.isInManualAlignMode).toBe(false);
+      tick(0);
+      expect(component.isInManualAlignMode).toBe(true);
+      tick(1000);
+    }));
+
+    it('should call setCanvasBackgroundColor with the manual align background color', async () => {
+      createComponent();
+      (drawingCompareManager.setCanvasBackgroundColor as jest.Mock).mockClear();
+      await component.configureManualAlignView();
+     
+      expect(drawingCompareManager.setCanvasBackgroundColor).toHaveBeenCalledWith('#E0E1E9');
+    });
+
+    it('should call setBackgroundImageColor with the active drawing color after background color is set', async () => {
+      createComponent();
+      await component.configureManualAlignView();
+      
+      expect(drawingCompareManager.setBackgroundImageColor).toHaveBeenCalledWith('#A10000');
+    });
+
+    it('should call addManualAlignImageToCanvas with revised drawing pngPath when imagePath is not set', async () => {
+      const facade = TestBed.inject(DrawingCompareFacade);
+      facade.drawingCompareConfig = signal({
+        originalDrawing: { name: 'abc' },
+        revisedDrawing: { pngPath: 'revised.png' },
+      } as DrawingCompareConfig);
+      createComponent();
+      await component.configureManualAlignView();
+     
+      expect(drawingCompareManager.addManualAlignImageToCanvas).toHaveBeenCalledWith('revised.png', '#012394', '#A10000');
+    });
+
+    it('should call addManualAlignImageToCanvas with imagePath when it is available', async () => {
+      const facade = TestBed.inject(DrawingCompareFacade);
+      facade.drawingCompareConfig = signal({
+        originalDrawing: { name: 'abc' },
+        revisedDrawing: { imagePath: 'revised-image.png', pngPath: 'revised.png' },
+      } as DrawingCompareConfig);
+      createComponent();
+      await component.configureManualAlignView();
+     
+      expect(drawingCompareManager.addManualAlignImageToCanvas).toHaveBeenCalledWith('revised-image.png', '#012394', '#A10000');
+    });
+
+    it('should emit toggleSpinner false after addManualAlignImageToCanvas resolves', async () => {
+      createComponent();
+      jest.spyOn(component.toggleSpinner, 'emit');
+      await component.configureManualAlignView();
+
+      expect(component.toggleSpinner.emit).toHaveBeenCalledWith(false);
+    });
+
+    it('should adjust viewport for panel after setting manual align background color', async () => {
+      createComponent();
+
+      await component.configureManualAlignView();
+
+      expect(drawingCompareManager.adjustViewportForPanel).toHaveBeenCalledWith(208);
+    });
+  });
+
+  describe('overlay canvas controls handlers', () => {
+    it('should update manual align image width preserving current height', () => {
+      createComponent();
+      component.ngOnInit();
+
+      manualAlignTransform$.next({ width: 50, height: 100, rotation: 0, offsetX: 0, offsetY: 0 });
+      component.onOverlayWidthChange(120);
+
+      expect(drawingCompareManager.setManualAlignImageDimensions).toHaveBeenCalledWith(120, 100);
+    });
+
+    it('should update manual align image width using zero height when no transform exists', () => {
+      createComponent();
+      component.ngOnInit();
+
+      component.onOverlayWidthChange(120);
+
+      expect(drawingCompareManager.setManualAlignImageDimensions).toHaveBeenCalledWith(120, 0);
+    });
+
+    it('should update manual align image height preserving current width', () => {
+      createComponent();
+      component.ngOnInit();
+
+      manualAlignTransform$.next({ width: 70, height: 40, rotation: 0, offsetX: 0, offsetY: 0 });
+      component.onOverlayHeightChange(200);
+
+      expect(drawingCompareManager.setManualAlignImageDimensions).toHaveBeenCalledWith(70, 200);
+    });
+
+    it('should update manual align image height using zero width when no transform exists', () => {
+      createComponent();
+      component.ngOnInit();
+
+      component.onOverlayHeightChange(200);
+
+      expect(drawingCompareManager.setManualAlignImageDimensions).toHaveBeenCalledWith(0, 200);
+    });
+
+    it('should update manual align image rotation', () => {
+      createComponent();
+
+      component.onOverlayRotationChange(33);
+
+      expect(drawingCompareManager.setManualAlignImageRotation).toHaveBeenCalledWith(33);
     });
   });
 

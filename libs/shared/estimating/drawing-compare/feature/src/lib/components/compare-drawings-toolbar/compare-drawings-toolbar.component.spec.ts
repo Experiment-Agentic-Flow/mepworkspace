@@ -1,6 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { DrawingCompareContextType } from '@hcworkspace/shared/estimating/drawing-compare/model';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
@@ -20,10 +19,6 @@ describe('CompareDrawingsToolbarComponent', () => {
   let drawingCompareFacade: DrawingCompareFacade;
   let featureFlagsApi: FeatureFlagsApi;
 
-  let annotationsFacade = MockService(AnnotationsFacade, {
-    isAutoAlignComplete$: of(false),
-  });
-
   drawingCompareFacade = MockService(DrawingCompareFacade, {
     activeContext: signal({ type: DrawingCompareContextType.None }),
     drawingCompareConfig: signal<DrawingCompareConfig>({
@@ -35,6 +30,7 @@ describe('CompareDrawingsToolbarComponent', () => {
     manualAlignStep1: jest.fn(),
     manualAlignStep2: jest.fn(),
     startManualAlignment: jest.fn(),
+    isAutoAlignComplete$: of(false),
   });
 
   featureFlagsApi = MockService(FeatureFlagsApi, { getFlagStatus: () => signal(false) });
@@ -61,12 +57,15 @@ describe('CompareDrawingsToolbarComponent', () => {
       ],
       declarations: [CompareDrawingsToolbarComponent],
       providers: [
-        { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: DrawingCompareFacade, useValue: drawingCompareFacade },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         provideZoneChangeDetection()
       ],
     }).compileComponents();
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
   });
 
   beforeEach(() => {
@@ -565,6 +564,36 @@ describe('CompareDrawingsToolbarComponent', () => {
         const element = fixture.debugElement.query(By.css('#realignDrawingsButton'));
         expect(!!element).toBe(testCase.result);
       });
+    });
+
+    it('should not show realignDrawingsButton when newManualDrawingAlignmentEnabled is true, even when conditions otherwise met', () => {
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
+      const drawingCompareFacade = TestBed.inject(DrawingCompareFacade);
+      drawingCompareFacade.drawingCompareConfig = signal(<any>{
+        originalDrawing: { id: '123456', name: 'Test Text' },
+        revisedDrawing: { id: '5779877', name: 'Test Text' },
+        realignMode: true,
+      });
+      const localFixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
+      localFixture.componentInstance.isInManualAlignMode = false;
+      localFixture.detectChanges();
+
+      expect(localFixture.debugElement.query(By.css('#realignDrawingsButton'))).toBeNull();
+    });
+
+    it('should show realignDrawingsButton when newManualDrawingAlignmentEnabled is false and conditions are met', () => {
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(false));
+      const drawingCompareFacade = TestBed.inject(DrawingCompareFacade);
+      drawingCompareFacade.drawingCompareConfig = signal(<any>{
+        originalDrawing: { id: '123456', name: 'Test Text' },
+        revisedDrawing: { id: '5779877', name: 'Test Text' },
+        realignMode: true,
+      });
+      const localFixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
+      localFixture.componentInstance.isInManualAlignMode = false;
+      localFixture.detectChanges();
+
+      expect(localFixture.debugElement.query(By.css('#realignDrawingsButton'))).not.toBeNull();
     });
   });
 

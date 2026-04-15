@@ -81,6 +81,8 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
       .subscribe((takeoff) => {
         this.initialItemId = takeoff?.itemId;
       });
+
+      
   }
 
   private handleAllAbsoluteChange() {

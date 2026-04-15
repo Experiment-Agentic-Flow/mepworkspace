@@ -8,8 +8,9 @@
             [isListManagementDisabled]="isEditingItem || isSanitizedContentShown()"
             [isSelectionChangeDisabled]="isEditingItem"
             [categories]="options.categories"
-            [isImportEnabled]="options.isImportEnabled"
-            (importItemsClicked)="onImportItemsClicked()"
+            [isImportAccubidClassicEnabled]="options.isImportAccubidClassicEnabled"
+            [isImportCsvFileEnabled]="options.isImportCsvFileEnabled"
+            (importItemsClicked)="onImportItemsClicked($event)"
             [scope]="options.scope"
           >
           </mep-content-list-tree>

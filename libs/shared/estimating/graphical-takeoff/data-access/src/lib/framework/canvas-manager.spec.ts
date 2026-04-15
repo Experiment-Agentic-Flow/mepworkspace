@@ -77,6 +77,7 @@ import { PolarUtils } from './core/utilities.polar';
 import WorkspaceUtil from './core/utilities.workspace';
 import CursorEventsHandler from './events/cursor-events.handler';
 import { KeyboardEventsHandler } from './events/keyboard-events.handler';
+import { ManualAlignKeyboardEventsHandler } from './events/manual-align-keyboard-events.handler';
 import ObjectEventsHandler from './events/object-events.handler';
 import PanZoomEventsHandler from './events/pan-zoom-events.handler';
 import { TouchEventsHandler } from './events/touch-events.handler';
@@ -106,6 +107,7 @@ describe('CanvasManager', () => {
   let fabricAnnotationConverter: FabricAnnotationConverter;
   let fabricExtensionsService: FabricExtensionsService;
   let keyboardEventsHandler: KeyboardEventsHandler;
+  let manualAlignKeyboardEventsHandler: ManualAlignKeyboardEventsHandler;
   let objectEventsHandler: ObjectEventsHandler;
   let objectFactory: ObjectFactory;
   let panZoomEventsHandler: PanZoomEventsHandler;
@@ -182,6 +184,9 @@ describe('CanvasManager', () => {
     keyboardEventsHandler = MockService(KeyboardEventsHandler);
     spyOnAllFunctions(keyboardEventsHandler);
 
+    manualAlignKeyboardEventsHandler = MockService(ManualAlignKeyboardEventsHandler);
+    spyOnAllFunctions(manualAlignKeyboardEventsHandler);
+
     objectEventsHandler = MockService(ObjectEventsHandler);
     spyOnAllFunctions(objectEventsHandler);
 
@@ -205,6 +210,7 @@ describe('CanvasManager', () => {
       get loadedDrawingId() {
         return signal('drawing-id-1');
       },
+      loadedDrawingId$: of('drawing-id-1'),
       get loadedDrawingScale() {
         return signal({ scaleType: ScaleType.Imperial } as Scale);
       },
@@ -287,7 +293,7 @@ describe('CanvasManager', () => {
     jest.spyOn(ActiveCanvas, 'setOverlayImageAsync').mockReturnValue(Promise.resolve());
     jest.spyOn(ActiveCanvas, 'setCanvasTextureSize');
     jest.spyOn(ActiveCanvas, 'removeImageColorFilters');
-    jest.spyOn(ActiveCanvas, 'applyColorToImage');
+    jest.spyOn(ActiveCanvas, 'applyColorToImage').mockImplementation(jest.fn());
     jest.spyOn(ActiveCanvas, 'applyOverlayImageOptions').mockReturnValue(undefined);
     jest.spyOn(ActiveCanvas, 'resetTransform');
     jest.spyOn(ActiveCanvas, 'invertTransformMatrix');
@@ -355,6 +361,7 @@ describe('CanvasManager', () => {
         { provide: FabricAnnotationConverter, useValue: fabricAnnotationConverter },
         { provide: FabricExtensionsService, useValue: fabricExtensionsService },
         { provide: KeyboardEventsHandler, useValue: keyboardEventsHandler },
+        { provide: ManualAlignKeyboardEventsHandler, useValue: manualAlignKeyboardEventsHandler },
         { provide: ObjectEventsHandler, useValue: objectEventsHandler },
         { provide: ObjectFactory, useValue: objectFactory },
         { provide: PanZoomEventsHandler, useValue: panZoomEventsHandler },
@@ -896,276 +903,6 @@ describe('CanvasManager', () => {
           height: viewport.height,
         });
       });
-    });
-  });
-
-  describe('setOverlayImage', () => {
-    beforeEach(() => {
-      jest.clearAllMocks();
-      jest.spyOn(ActiveCanvas, 'removeImageColorFilters').mockImplementation();
-      jest.spyOn(ActiveCanvas, 'applyColorToImage').mockImplementation();
-      jest.spyOn(ActiveCanvas, 'requestRenderAll').mockImplementation();
-    });
-
-    it('should load the overlay image', async () => {
-      const backgroundImage = {
-        left: 150,
-        top: 75,
-        width: 4032,
-        height: 2880,
-        originX: 'center',
-        originY: 'center',
-      } as fabric.Image;
-
-      const overlayImage = {
-        left: 200,
-        top: 150,
-        width: 2048,
-        height: 4096,
-        originX: 'center',
-        originY: 'center',
-        dispose: jest.fn().mockName('overlayImage.dispose') as any,
-      } as fabric.Image;
-
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.init(initOptions);
-      ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
-      ActiveCanvas.backgroundCanvas.overlayImage = overlayImage;
-
-      await canvasManager.setOverlayImage({
-        invertOverlayMatrix: false,
-        overlayDrawingPath: 'revised.image.url',
-        overlayMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
-        activeColor: '#id8946',
-        overlayColor: '#rd1234',
-        overlayRotation: -90,
-      });
-
-      expect(ActiveCanvas.setOverlayImageAsync).toHaveBeenCalledWith('revised.image.url', {
-        crossOrigin: 'anonymous',
-        globalCompositeOperation: 'multiply',
-      });
-      expect(ActiveCanvas.setCanvasTextureSize).toHaveBeenCalledWith([backgroundImage, overlayImage]);
-      expect(ActiveCanvas.applyOverlayImageOptions).toHaveBeenCalledWith(
-        { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
-        -90,
-        '#rd1234',
-        1
-      );
-
-      const afterImageLoadedCallback = await canvasBackgroundManager.afterDefaultImageLoadedCallback$
-        .pipe(take(1))
-        .toPromise();
-      afterImageLoadedCallback(backgroundImage);
-      expect(ActiveCanvas.removeImageColorFilters).toHaveBeenCalledWith(backgroundImage);
-      expect(ActiveCanvas.applyColorToImage).toHaveBeenCalledWith(backgroundImage, '#id8946');
-    });
-
-    it('should load the overlay image but set the rotation to 0 if overlayRotation is falsy', async () => {
-      const backgroundImage = {
-        left: 150,
-        top: 75,
-        width: 4032,
-        height: 2880,
-        originX: 'center',
-        originY: 'center',
-      } as fabric.Image;
-
-      const overlayImage = {
-        left: 200,
-        top: 150,
-        width: 2048,
-        height: 4096,
-        originX: 'center',
-        originY: 'center',
-        dispose: jest.fn().mockName('overlayImage.dispose') as any,
-      } as fabric.Image;
-
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.init(initOptions);
-      ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
-      ActiveCanvas.backgroundCanvas.overlayImage = overlayImage;
-
-      await canvasManager.setOverlayImage({
-        invertOverlayMatrix: false,
-        overlayDrawingPath: 'revised.image.url',
-        overlayMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
-        activeColor: '#id8946',
-        overlayColor: '#rd1234',
-        overlayRotation: null,
-      });
-
-      expect(ActiveCanvas.setOverlayImageAsync).toHaveBeenCalledWith('revised.image.url', {
-        crossOrigin: 'anonymous',
-        globalCompositeOperation: 'multiply',
-      });
-      expect(ActiveCanvas.setCanvasTextureSize).toHaveBeenCalledWith([backgroundImage, overlayImage]);
-      expect(ActiveCanvas.applyOverlayImageOptions).toHaveBeenCalledWith(
-        { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
-        0,
-        '#rd1234',
-        1
-      );
-
-      const afterImageLoadedCallback = await canvasBackgroundManager.afterDefaultImageLoadedCallback$
-        .pipe(take(1))
-        .toPromise();
-      afterImageLoadedCallback(backgroundImage);
-      expect(ActiveCanvas.removeImageColorFilters).toHaveBeenCalledWith(backgroundImage);
-      expect(ActiveCanvas.applyColorToImage).toHaveBeenCalledWith(backgroundImage, '#id8946');
-      expect(ActiveCanvas.requestRenderAll).toHaveBeenCalled();
-    });
-
-    it('should load overlay with inverted matrix if requested', async () => {
-      const backgroundImage = {
-        left: 150,
-        top: 75,
-        width: 4032,
-        height: 2880,
-        originX: 'center',
-        originY: 'center',
-      } as fabric.Image;
-
-      const overlayImage = {
-        left: 200,
-        top: 150,
-        width: 2048,
-        height: 4096,
-        originX: 'center',
-        originY: 'center',
-        dispose: jest.fn().mockName('overlayImage.dispose') as any,
-      } as fabric.Image;
-
-      (ActiveCanvas.invertTransformMatrix as jest.Mock).mockImplementation((m: TransformMatrix) => ({
-        a: m.d,
-        b: m.c,
-        c: m.b,
-        d: m.a,
-        tx: m.ty,
-        ty: m.tx,
-      }));
-
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.init(initOptions);
-      ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
-      ActiveCanvas.backgroundCanvas.overlayImage = overlayImage;
-
-      await canvasManager.setOverlayImage({
-        invertOverlayMatrix: true,
-        overlayDrawingPath: 'revised.image.url',
-        overlayMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
-        activeColor: '#id8946',
-        overlayColor: '#rd1234',
-        activeOpacity: 0.88,
-        overlayOpacity: 0.77,
-      });
-
-      expect(overlayImage.dispose).toHaveBeenCalledBefore(jest.spyOn(ActiveCanvas, 'setOverlayImageAsync'));
-      expect(ActiveCanvas.setOverlayImageAsync).toHaveBeenCalledWith('revised.image.url', {
-        crossOrigin: 'anonymous',
-        globalCompositeOperation: 'multiply',
-      });
-      expect(ActiveCanvas.setCanvasTextureSize).toHaveBeenCalledWith([backgroundImage, overlayImage]);
-      expect(ActiveCanvas.applyOverlayImageOptions).toHaveBeenCalledWith(
-        { a: 4, b: 3, c: 2, d: 1, tx: 6, ty: 5 },
-        0,
-        '#rd1234',
-        0.77
-      );
-
-      const afterImageLoadedCallback = await canvasBackgroundManager.afterDefaultImageLoadedCallback$
-        .pipe(take(1))
-        .toPromise();
-      afterImageLoadedCallback(backgroundImage);
-      expect(ActiveCanvas.removeImageColorFilters).toHaveBeenCalledWith(backgroundImage);
-      expect(ActiveCanvas.applyColorToImage).toHaveBeenCalledWith(backgroundImage, '#id8946');
-    });
-
-    it('should load the overlay image but use the default colors if colors arent set', async () => {
-      const backgroundImage = {
-        left: 150,
-        top: 75,
-        width: 4032,
-        height: 2880,
-        originX: 'center',
-        originY: 'center',
-      } as fabric.Image;
-
-      const overlayImage = {
-        left: 200,
-        top: 150,
-        width: 2048,
-        height: 4096,
-        originX: 'center',
-        originY: 'center',
-        dispose: jest.fn().mockName('overlayImage.dispose') as any,
-      } as fabric.Image;
-
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.init(initOptions);
-      ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
-      ActiveCanvas.backgroundCanvas.overlayImage = overlayImage;
-
-      await canvasManager.setOverlayImage({
-        invertOverlayMatrix: false,
-        overlayDrawingPath: 'overlay.image.url',
-        overlayMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
-      });
-
-      expect(ActiveCanvas.applyOverlayImageOptions).toHaveBeenCalledWith(
-        { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
-        0,
-        '#012394',
-        1
-      );
-
-      const afterImageLoadedCallback = await canvasBackgroundManager.afterDefaultImageLoadedCallback$
-        .pipe(take(1))
-        .toPromise();
-      afterImageLoadedCallback(backgroundImage);
-      expect(ActiveCanvas.applyColorToImage).toHaveBeenCalledWith(backgroundImage, '#A10000');
-    });
-  });
-
-  describe('removeOverlayImage', () => {
-    it('should remove the overlay image from the background canvas and reset background manager observables', async () => {
-      jest.spyOn(ActiveCanvas, 'removeImageColorFilters').mockImplementation();
-      jest.spyOn(ActiveCanvas, 'applyColorToImage').mockClear();
-      const overlayImage = {
-        left: 150,
-        top: 75,
-        width: 4032,
-        height: 2880,
-        originX: 'center',
-        originY: 'center',
-        dispose: jest.fn().mockName('overlayImage.dispose') as any,
-      } as fabric.Image;
-
-      const canvasManager = TestBed.inject(CanvasManager);
-      jest.spyOn(canvasManager, 'loadDrawing').mockImplementation(() => {
-        return new Promise((resolve) => {
-          resolve();
-        });
-      });
-
-      ActiveCanvas.zoom$ = of(5); // zoom > 1, should prefer pdf if overlay is off
-      canvasManager.init(initOptions);
-
-      ActiveCanvas.backgroundCanvas.overlayImage = overlayImage;
-      await canvasManager.removeOverlayImage();
-
-      expect(overlayImage.dispose).toHaveBeenCalled();
-      expect(ActiveCanvas.backgroundCanvas.overlayImage).toBeNull();
-
-      const preferredRenderingMode = await canvasBackgroundManager.preferredRenderingMode$.pipe(take(1)).toPromise();
-      expect(preferredRenderingMode).toBe('pdf');
-
-      const afterImageLoadedCallback = await canvasBackgroundManager.afterDefaultImageLoadedCallback$
-        .pipe(take(1))
-        .toPromise();
-      afterImageLoadedCallback({} as fabric.Image);
-      expect(ActiveCanvas.removeImageColorFilters).toHaveBeenCalled();
-      expect(ActiveCanvas.applyColorToImage).not.toHaveBeenCalled();
     });
   });
 
@@ -3063,16 +2800,6 @@ describe('CanvasManager', () => {
     });
   });
 
-  describe('setBackgroundImageColor()', () => {
-    it('should emit the given color to the active overlay color subject', () => {
-      const canvasManager = TestBed.inject(CanvasManager);
-
-      canvasManager.setBackgroundImageColor('#ff0000');
-
-      expect((canvasManager as any).activeOverlayColorSubject$.getValue()).toBe('#ff0000');
-    });
-  });
-
   describe('setCanvasTextureSize()', () => {
     it('should call ActiveCanvas.setCanvasTextureSize with the background image', () => {
       const backgroundImage = { width: 4032, height: 2880 } as fabric.Image;
@@ -3083,27 +2810,9 @@ describe('CanvasManager', () => {
 
       expect(ActiveCanvas.setCanvasTextureSize).toHaveBeenCalledWith([backgroundImage]);
     });
-  });
+  }); 
 
-  describe('removeManualAlignImage()', () => {
-    it('should request a render on the canvas', () => {
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.removeManualAlignImage();
-
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
-    });
-  });
-
-  describe('setCanvasBackgroundColor()', () => {
-    it('should delegate to ActiveCanvas.setCanvasBackgroundColor with the given color', async () => {
-      jest.spyOn(ActiveCanvas, 'setCanvasBackgroundColor').mockResolvedValue(true);
-      const canvasManager = TestBed.inject(CanvasManager);
-
-      await canvasManager.setCanvasBackgroundColor('#123456');
-
-      expect(ActiveCanvas.setCanvasBackgroundColor).toHaveBeenCalledWith('#123456');
-    });
-  });
+  
 
   it('getViewportTransform should return ActiveCanvas.canvas.viewportTransform', () => {
     ActiveCanvas.canvas.viewportTransform = [1, 2, 4, 5];
