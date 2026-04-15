@@ -85,6 +85,15 @@
   #mepGrid {
     max-width: fit-content !important;
   }
+
+  modus-wc-dropdown-menu .menu-wrapper {
+    position: fixed !important;
+  }
+
+  .dx-data-row:has(modus-wc-button[aria-expanded="true"]) {
+    z-index: 1001 !important;
+    position: relative;
+  }
   
   modus-wc-dropdown-menu.modus-wc-dropdown-menu:hover {
     background-color: transparent;
@@ -92,5 +101,17 @@
 
   .modus-wc-btn-outline.modus-wc-btn-primary {
     border-radius: 15px;
+  }
+
+  .dx-datagrid-headers td[aria-label*="Actions"],
+  .dx-datagrid-rowsview td:last-child {
+    position: sticky;
+    right: 0;
+    background-color: #fff;
+    z-index: 2;
+  }
+
+  .dx-datagrid-headers td[aria-label*="Actions"] {
+    background-color: inherit;
   }
 }

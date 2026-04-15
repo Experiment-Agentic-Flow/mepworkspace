@@ -226,7 +226,6 @@ export class BranchSearchGridColumnDefinition {
       allowGrouping: false,
       showInColumnChooser: false,
       allowHiding: false,
-      fixed: true,
       fixedPosition: 'right',
       customCellTemplate: {
         templateName: 'actionsTemplate',
