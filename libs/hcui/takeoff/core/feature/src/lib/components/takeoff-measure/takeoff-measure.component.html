@@ -40,8 +40,8 @@
             #lengthInput
             id="lengthInput"
             class="length-input"
-            [class.disabledInput]="isMeasureLinkedOnLoad()"
-            [disabled]="isMeasureLinkedOnLoad()"
+            [class.disabledInput]="isMeasureDisabled()"
+            [disabled]="isMeasureDisabled()"
             [placeholder]="measureForm.controls.length.disabled ? '' : t('lengthPlaceholder')"
             [alwaysShowClearButton]="showClearButton()"
             (clearButtonClicked)="onLengthCleared()"
@@ -70,8 +70,8 @@
             #countInput
             id="countInput"
             class="count-input"
-            [class.disabledInput]="isMeasureLinkedOnLoad()"
-            [disabled]="isMeasureLinkedOnLoad()"
+            [class.disabledInput]="isMeasureDisabled()"
+            [disabled]="isMeasureDisabled()"
             [placeholder]="measureForm.controls.count.disabled ? '' : t('countPlaceholder')"
             [alwaysShowClearButton]="showClearButton()"
             (clearButtonClicked)="onCountCleared()"
@@ -89,7 +89,7 @@
       }
     </div>
   </div>
-  @if (isMeasureLinkedOnLoad()) {
+  @if (isMeasureDisabled()) {
     <label class="theme-input-label">{{ t('theseValuesAreLinked') }}</label>
   }
 </form>
