@@ -4,7 +4,8 @@
     "takeoffDesignation": "Takeoff Designation",
     "priceColumnCaption": "Price per Unit",
     "laborColumnCaption": "Labour per Unit",
-    "assemblyDescriptionNotUnique": "Assembly Description must be unique"
+    "assemblyDescriptionNotUnique": "Assembly Description must be unique",
+    "key": "Key"
   },
   "editAssemblyPanel": {
     "editAssembly": "Edit Takeoff Assembly",

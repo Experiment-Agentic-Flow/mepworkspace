@@ -4,7 +4,8 @@
     "takeoffDesignation": "Désignation de décollage",
     "priceColumnCaption": "Prix par unité",
     "laborColumnCaption": "Main d'œuvre par unité",
-    "assemblyDescriptionNotUnique": "La description de l'assemblage doit être unique"
+    "assemblyDescriptionNotUnique": "La description de l'assemblage doit être unique",
+    "key": "Identifiant"
   },
   "editAssemblyPanel": {
     "editAssembly": "Modifier un assemblage de métré",

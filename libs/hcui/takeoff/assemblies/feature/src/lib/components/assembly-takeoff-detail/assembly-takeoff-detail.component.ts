@@ -34,6 +34,7 @@ import { DxNumberBoxModule } from 'devextreme-angular';
 export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
   @Input() takeoffForm: FormGroup;
   @Input() assemblyCategory: AssemblyCategory;
+  @Input() isEditMode = false;
   @Input() showDescription = true;
   private isDestroyed$ = new Subject<void>();
   private initialItemId: string;
@@ -47,6 +48,10 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
   isLengthDisabled$ = this.assemblyFacade.assemblyType$.pipe(
     map((assemblyType) => assemblyType === AssemblyType.Count)
   );
+
+  assemblyKey$ = this.assemblyFacade.assemblyKey$;
+
+  private readonly assemblyParallelRuns$ = toObservable(this.assemblyFacade.assemblyParallelRuns);
 
   constructor(
     private assemblyFacade: AssemblyFacade,
