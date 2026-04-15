@@ -582,4 +582,20 @@ export class AutocountEffects {
       })
     )
   );
+
+  patchAISymbols$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutocountActions.patchAISymbols),
+      concatMap((action) => {
+        return this.AISymbolService.patchAISymbols(action.aiSymbolsPatch).pipe(
+          map((result) => {
+            return AutocountActions.patchAISymbolsSuccess({ updatedAISymbols: result });
+          }),
+          catchError((error) => {
+            return of(AutocountActions.patchAISymbolsFailure({ error }));
+          })
+        );
+      })
+    )
+  );
 }

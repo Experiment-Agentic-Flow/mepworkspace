@@ -11,7 +11,8 @@
     "accessoriesTitle": "Accessoires",
     "workBreakdownTitle": "Subdivisions",
     "parallelRuns": "Runs parallèles",
-    "assemblyDescriptionNotUnique": "La description de l'assemblage doit être unique"
+    "assemblyDescriptionNotUnique": "La description de l'assemblage doit être unique",
+    "key": "Identifiant"
   },
   "editAssemblyPanel": {
     "editAssembly": "Modifier un assemblage de métré",
