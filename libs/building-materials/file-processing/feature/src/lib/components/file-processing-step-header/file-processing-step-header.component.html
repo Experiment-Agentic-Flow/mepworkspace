@@ -96,13 +96,19 @@
             custom-class="cancel-btn"
             size="sm"
             variant="borderless"
-            (click)="onCancel()"
+            (buttonClick)="onCancel()"
           >
             Cancel
           </modus-wc-button>
 
           @if (showBackButton()) {
-            <modus-wc-button color="tertiary" custom-class="back-btn" size="sm" variant="outlined" (click)="onBack()">
+            <modus-wc-button
+              color="tertiary"
+              custom-class="back-btn"
+              size="sm"
+              variant="outlined"
+              (buttonClick)="onBack()"
+            >
               <modus-wc-icon name="arrow_back" size="xs"></modus-wc-icon>
               Back
             </modus-wc-button>
@@ -113,7 +119,7 @@
             custom-class="continue-btn"
             size="sm"
             [disabled]="isContinueDisabled()"
-            (click)="onContinue()"
+            (buttonClick)="onContinue()"
           >
             Continue
             <modus-wc-icon name="arrow_next" size="xs"></modus-wc-icon>
