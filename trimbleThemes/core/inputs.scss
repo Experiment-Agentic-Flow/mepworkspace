@@ -75,7 +75,8 @@ input {
 }
 
 label.theme-input-label {
-  @include font.h6text;
+  font-size: font.$font-size-10;
+  font-weight: 600;
   color: colors.$col_neutral_gray_8;
   margin-bottom: 2px;
 }
