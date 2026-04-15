@@ -21,16 +21,26 @@ import { ExportDrawingsComponent } from '../export-drawings/export-drawings.comp
       [target]="target()"
       [position]="{ my: 'right top', at: 'right bottom', offset: '0 2' }"
       showEvent="click"
+      [visible]="menuOpen()"
+      (onShown)="menuOpen.set(true)"
     >
-      <dxi-context-menu-item [onClick]="syncDrawingsNameToTrimbleConnect" [disabled]="inProgress()">
-        <div class="menu-item" data-test-id="syncDrawingsNameToTrimbleConnect">
+      <dxi-context-menu-item [disabled]="inProgress()">
+        <div
+          class="menu-item"
+          data-test-id="syncDrawingsNameToTrimbleConnect"
+          (click)="syncDrawingsNameToTrimbleConnect()"
+        >
           <div class="icon drawings"></div>
           <span>{{ t('syncDrawingsNameToTrimbleConnect') }}</span>
         </div>
       </dxi-context-menu-item>
 
-      <dxi-context-menu-item [onClick]="uploadIndividualDrawingsToTrimbleConnect" [disabled]="inProgress()">
-        <div class="menu-item" data-test-id="uploadIndividualDrawingsToConnect">
+      <dxi-context-menu-item [disabled]="inProgress()">
+        <div
+          class="menu-item"
+          data-test-id="uploadIndividualDrawingsToConnect"
+          (click)="uploadIndividualDrawingsToTrimbleConnect()"
+        >
           <div class="icon multiple-drawing-upload"></div>
 
           <span>{{ t('uploadIndividualDrawingsToConnect') }}</span>
@@ -44,8 +54,12 @@ import { ExportDrawingsComponent } from '../export-drawings/export-drawings.comp
         </dx-tooltip>
       </dxi-context-menu-item>
 
-      <dxi-context-menu-item [onClick]="publishWithAnnotationsToTrimbleConnect" [disabled]="!hasSelectedDrawings()">
-        <div class="menu-item" data-test-id="publishWithAnnotationsToConnect">
+      <dxi-context-menu-item [disabled]="!hasSelectedDrawings()">
+        <div
+          class="menu-item"
+          data-test-id="publishWithAnnotationsToConnect"
+          (click)="publishWithAnnotationsToTrimbleConnect()"
+        >
           <div class="icon annotation"></div>
           <span>{{ t('publishWithAnnotationsToTrimbleConnect') }}</span>
         </div>
@@ -69,11 +83,14 @@ export class ConnectDrawingsSyncMenuComponent {
   /** The target element that the menu is attached to. */
   readonly target = input.required<string | Element>();
 
+  readonly menuOpen = signal(false);
+
   readonly selectedDrawings = input.required<Drawing[]>();
   readonly hasSelectedDrawings = computed(() => this.selectedDrawings().length > 0);
   readonly showPublishDialog = signal(false);
 
   publishWithAnnotationsToTrimbleConnect = async () => {
+    this.menuOpen.set(false);
     this.showPublishDialog.set(true);
   };
 
@@ -84,6 +101,7 @@ export class ConnectDrawingsSyncMenuComponent {
   readonly inProgress = signal(false);
 
   syncDrawingsNameToTrimbleConnect = async () => {
+    this.menuOpen.set(false);
     this.inProgress.set(true);
     const existingFilesAndFolders = this.projectsApi.filesAndFolders();
     const existingFiles = existingFilesAndFolders
@@ -160,6 +178,7 @@ export class ConnectDrawingsSyncMenuComponent {
   };
 
   uploadIndividualDrawingsToTrimbleConnect = async () => {
+    this.menuOpen.set(false);
     this.inProgress.set(true);
     // arrow function to preserve 'this' context
     const existingFilesAndFolders = this.projectsApi.filesAndFolders();
@@ -190,6 +209,7 @@ export class ConnectDrawingsSyncMenuComponent {
 
     if (drawingsToSync.length === 0) {
       this.mepToastService.success(this.translate('allDrawingsAreAlreadyIndividuallyInConnect'));
+      this.inProgress.set(false);
       return;
     }
 
