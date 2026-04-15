@@ -11,7 +11,8 @@
     "accessoriesTitle": "Zubehör",
     "workBreakdownTitle": "Arbeitsstrukturen",
     "parallelRuns": "Parallelläufe",
-    "assemblyDescriptionNotUnique": "Baugruppenbezeichnung muss eindeutig sein"
+    "assemblyDescriptionNotUnique": "Baugruppenbezeichnung muss eindeutig sein",
+    "key": "Key"
   },
   "assemblyItems": {
     "header": "Details",
