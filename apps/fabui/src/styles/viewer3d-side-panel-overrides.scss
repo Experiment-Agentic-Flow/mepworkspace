@@ -12,16 +12,6 @@
     background: var(--fab-color-surface-primary);
   }
 
-  .dx-resizable-handle-left {
-    transition: background-color 0.2s;
-    background: transparent;
-
-    &:hover,
-    &:active {
-      background: var(--modus-wc-color-primary, #0063a3);
-    }
-  }
-
   .dx-popup-wrapper {
     .dx-popup-title {
       border-bottom: 2px solid var(--fab-color-border-default, #e0e1e9);
@@ -48,6 +38,15 @@
     $selection-col-width: 50px;
     $selection-cell-padding: 4px;
     $selection-cell-padding-header: 6px;
+
+    // Remove the left rail border on BOM grid while preserving inner row separators.
+    .dx-datagrid-headers,
+    .dx-datagrid-rowsview,
+    .dx-datagrid-content,
+    .dx-datagrid-content .dx-datagrid-table {
+      border-left: none !important;
+    }
+
     tr.dx-row.dx-header-row td {
       background-color: var(--fab-color-surface-primary, #ffffff);
       border-left: none;

@@ -101,6 +101,7 @@ describe('SplitWindowDrawingComponent', () => {
       broadcastedSetIsWindowDrawingDisabled$: new Subject<{ isWindowDrawingDisabled: boolean }>(),
       broadcastedSetIsWindowDrawingLoaded$: new Subject<{ isWindowDrawingLoaded: boolean }>(),
       takeoffQuantityCleared$: new Subject<void>(),
+      isTwoStageCommit$: new BehaviorSubject<boolean>(false),
       broadcastCommitGraphicalTakeoff$: new Subject<Action<any>>(),
       cancelLinkAnnotation: jest.fn(),
       cancelTakeoff: jest.fn(),
@@ -797,7 +798,6 @@ describe('SplitWindowDrawingComponent', () => {
         expect(sharedGraphicalTakeoffApi.startTakeoff).not.toHaveBeenCalled();
         expect(takeoffAutomaticFittingService.clearSolutions).toHaveBeenCalled();
       });
-    });
 
     describe('handleCancelRunSuccess', () => {
       it('should cancel takeoff when cancel from context menu', () => {
@@ -1460,6 +1460,24 @@ describe('SplitWindowDrawingComponent', () => {
         annotationGroupToDelete.estimateId
       );
       expect(component.isSpinnerVisible).toEqual(true);
+    });
+
+    it('should not delete when dialog is dismissed', () => {
+      const annotationGroupToDelete = {
+        id: 'annotationGroupId',
+        estimateId: 'estimateId',
+        estimateLineItemId: 'estimateLineItemId',
+      } as ManualCountTakeoffAnnotationGroup;
+
+      const linkedAnnotationGroupsDeletionRequiresHandling$ =
+        annotationsApi.linkedAnnotationGroupsDeletionRequiresHandling$ as Subject<AnnotationGroup>;
+      jest.spyOn(mepDialogService, 'deleteConfirmation').mockReturnValue({ afterClosed$: of(false) });
+
+      initComponent();
+
+      linkedAnnotationGroupsDeletionRequiresHandling$.next(annotationGroupToDelete as AnnotationGroup);
+
+      expect(splitWindowDrawingFacade.startDeleteTakeoff).not.toHaveBeenCalled();
     });
   });
 

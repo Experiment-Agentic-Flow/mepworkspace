@@ -24,6 +24,15 @@
       </div>
     </div>
   </ng-template>
+  <ng-template #viewSelectorTemplate>
+    <mep-view-selector></mep-view-selector>
+  </ng-template>
+  <ng-template #viewOptionsTemplate>
+    <mep-view-options
+      (saveViewChanges)="onSaveViewChanges()"
+      (discardViewChanges)="onDiscardViewChanges()"
+    ></mep-view-options>
+  </ng-template>
   <ng-template #downloadBidBreakdownTemplate>
     <div class="dropdown" *transloco="let t; read: 'bidBreakdownFeature'">
       <button
@@ -60,3 +69,5 @@
     </div>
   </ng-template>
 </mep-grid>
+
+<mep-manage-view [gridState]="currentGridState()" [inactiveColumnsInfo]="[]"></mep-manage-view>

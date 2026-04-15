@@ -102,6 +102,18 @@ describe('BidBreakdownGridConfig', () => {
     expect(service).toBeTruthy();
   });
 
+  it('should return the default bid breakdown view', () => {
+    jest.spyOn(mockTranslocoService, 'translate').mockReturnValue('All active properties');
+
+    expect(service.getDefaultView()).toEqual({
+      id: 'bid-breakdown-default',
+      name: 'All active properties',
+      gridConfig: null,
+      isDefaultView: true,
+    });
+    expect(mockTranslocoService.translate).toHaveBeenCalledWith('bidBreakdownFeature.views.allActiveProperties');
+  });
+
   describe('getGridOptions', () => {
     it('should return properly configured grid options', () => {
       const gridOptions = service.getGridOptions();
@@ -111,7 +123,20 @@ describe('BidBreakdownGridConfig', () => {
       expect(gridOptions.sorting.mode).toBe('multiple');
       expect(gridOptions.scrolling.mode).toBe('virtual');
       expect(gridOptions.stateStoring.enabled).toBe(true);
-      expect(gridOptions.stateStoring.type).toBe('localStorage');
+      expect(gridOptions.stateStoring.type).toBe('custom');
+    });
+
+    it('should wire custom load and save callbacks when provided', async () => {
+      const customLoad = jest.fn().mockResolvedValue({ columns: [] });
+      const customSave = jest.fn();
+
+      const gridOptions = service.getGridOptions(undefined, null, null, null, customLoad, customSave);
+      await gridOptions.stateStoring.customLoad?.();
+      gridOptions.stateStoring.customSave?.({ id: 'grid-state' });
+
+      expect(gridOptions.stateStoring.type).toBe('custom');
+      expect(customLoad).toHaveBeenCalled();
+      expect(customSave).toHaveBeenCalledWith({ id: 'grid-state' });
     });
   });
 
@@ -133,7 +158,7 @@ describe('BidBreakdownGridConfig', () => {
       const gridOptions = service.getGridOptions();
 
       expect(gridOptions.toolbarOptions.items).toBeDefined();
-      expect(gridOptions.toolbarOptions.items).toHaveLength(2);
+      expect(gridOptions.toolbarOptions.items).toHaveLength(4);
 
       const exportButton = gridOptions.toolbarOptions.items?.find((item) => item.id === 'downloadBidBreakdown')!;
       expect(exportButton.id).toBe('downloadBidBreakdown');
@@ -288,15 +313,17 @@ describe('BidBreakdownGridConfig', () => {
       const gridOptions = service.getGridOptions();
 
       expect(gridOptions.toolbarOptions.items).toBeDefined();
-      expect(gridOptions.toolbarOptions.items.length).toEqual(2);
+      expect(gridOptions.toolbarOptions.items.length).toEqual(4);
       expect(Array.isArray(gridOptions.toolbarOptions.items)).toBe(true);
     });
 
-    it('should order items as downloadBidBreakdown first and allocateCost second', () => {
+    it('should order items as downloadBidBreakdown, selectView, viewMenus, allocateCost', () => {
       const gridOptions = service.getGridOptions();
 
       expect(gridOptions.toolbarOptions.items[0].id).toBe('downloadBidBreakdown');
-      expect(gridOptions.toolbarOptions.items[1].id).toBe('allocateCost');
+      expect(gridOptions.toolbarOptions.items[1].id).toBe('selectView');
+      expect(gridOptions.toolbarOptions.items[2].id).toBe('viewMenus');
+      expect(gridOptions.toolbarOptions.items[3].id).toBe('allocateCost');
     });
 
     it('should have allocate cost button configured with translations and navigation', () => {
@@ -314,7 +341,8 @@ describe('BidBreakdownGridConfig', () => {
       );
 
       const navigateSpy = jest.spyOn(mockRouter, 'navigate');
-      allocateCostButton?.itemClicked!({});
+      expect(allocateCostButton?.itemClicked).toBeDefined();
+      allocateCostButton!.itemClicked({});
 
       expect(navigateSpy).toHaveBeenCalledWith(['/estimate-closeout/cost-allocation']);
     });
