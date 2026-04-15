@@ -143,6 +143,7 @@ export const partialModelsReducer = createReducer<ModelsState>(
     ),
     model3DTakeoffItemsAdded: action.model.activeVersion?.isModelConverted === true ? true : undefined,
     modelConversionInProgress: action.model.activeVersion?.isModelConverted ? 100 : state.modelConversionInProgress,
+    versioningModelId: action.model.activeVersion?.isModelConverted === true ? undefined : state.versioningModelId,
   })),
   on(ModelsActions.addModelVersionError, (state) => ({
     ...state,

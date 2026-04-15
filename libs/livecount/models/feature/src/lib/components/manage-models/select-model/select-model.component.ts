@@ -155,7 +155,7 @@ export class SelectModelComponent {
           map((modelsFilesOrFolders) => modelsFilesOrFolders.find((file) => file.id === selectedFile.id)),
           filter((file): file is ConnectFileOrFolderItem => !!file)
         )
-        .subscribe(async (file) => {
+        .subscribe((file) => {
           const filePromise = this.modelsService.loadConnectFileThumbnail(file.id).then((blob) => ({
             blob,
             fileName: file.name,
