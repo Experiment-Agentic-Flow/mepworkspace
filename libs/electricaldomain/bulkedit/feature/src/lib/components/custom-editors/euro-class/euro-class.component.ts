@@ -6,15 +6,11 @@ import {
   Output,
   inject,
   input,
-  output,
   signal,
-  computed,
-  effect,
   EventEmitter,
   OnDestroy,
 } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { of, Subscription, switchMap } from 'rxjs';
+import { Subscription } from 'rxjs';
 import { DxPopupModule, DxButtonModule } from 'devextreme-angular';
 import {
   CableEuroClassificationOptions,
@@ -32,6 +28,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatSelectChange, MatSelectModule } from '@angular/material/select';
 import { SelectionOption } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { CableService } from 'libs/electricaldomain/cable/data-access/src/lib/services/cable.services';
+import { getEuroClassificationDisplayValue } from '@hcworkspace/electricaldomain/bulkedit/data-access';
 
 @Component({
   selector: 'custom-euro-class-editor',
@@ -64,6 +61,7 @@ export class CustomEuroClassEditorComponent implements OnInit, OnDestroy {
   value: any;
   //@Input() value: any;
   @Input() ec: CableEuroClassification;
+  @Input() ecdisplayvalue: string; // This is the pre-formatted display value for the Euro Classification, passed from the grid for display in the editor
   //@Input() opts: CableEuroClassificationOptions; // Add any additional inputs needed for the editor
   @Output() valueChange = new EventEmitter<any>();
 
@@ -94,17 +92,11 @@ export class CustomEuroClassEditorComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     console.log('CustomEuroClassEditorComponent initialized with EC:', this.ec);
     this.isLoaded.set(true);
+    this.value = this.ecdisplayvalue;
     this.outputValue.set(this.ec);
-    this.value = this.cellInfo().value;
-    this.updateEuroClassOptions();
     this.showPopup = true;
+    this.updateEuroClassOptions();
   }
-
-  // selectValue(newValue: any) {
-  //   console.log('On Select Value triggered with:', newValue);
-  //   this.valueChange.emit({newValue, cellInfo: this.cellInfo});
-  //   this.showPopup = true;
-  // }
 
   onUpdateSmokeProduction(event: MatSelectChange, euroClass: CableEuroClassification): void {
     console.log(event);
@@ -128,13 +120,19 @@ export class CustomEuroClassEditorComponent implements OnInit, OnDestroy {
   }
 
   onSave(): void {
-    this.showPopup = false;
     console.log('On Save triggered with value:', this.outputValue());
-    this.cellInfo.setValue(this.outputValue());
+    this.showPopup = false;
+    let displayValue = getEuroClassificationDisplayValue(this.outputValue(), this.opts);
+    
+    this.cellInfo().data.euroClassification = this.outputValue(); // Update the underlying data with the new Euro Classification object
+    this.cellInfo().setValue(this.outputValue());
+    this.valueChange.emit({ newData: { euroClassification: this.outputValue() }, cellInfo: this.cellInfo() });
+    this.value = displayValue; // Update the component's value property for immediate display
   }
 
   onCancel(): void {
     console.log('On Cancel triggered with value:', this.outputValue());
+    console.log('Resetting to initial EC value:', this.ec);
     this.outputValue.set(this.ec); // Reset to initial value on cancel
     //this.cellInfo().cancelEdit();
     this.showPopup = false;
@@ -177,7 +175,7 @@ export class CustomEuroClassEditorComponent implements OnInit, OnDestroy {
   }
 
   updateEuroClassOptions(): void {
-   this.sub = this.cableService.getCableEuroClassificationOptions(this.outputValue().euroClass).subscribe({
+    this.sub = this.cableService.getCableEuroClassificationOptions(this.outputValue().euroClass).subscribe({
       next: (options) => {
         console.log('Fetched Euro Classification Options:', options);
         this.opts = options;
@@ -187,13 +185,5 @@ export class CustomEuroClassEditorComponent implements OnInit, OnDestroy {
         console.error('Error fetching Euro Classification Options:', error);
       },
     });
-  }
-
-  private getEuroClassDisplayName(): string {
-    
-    return `${this.opts.euroClass.availableOptions.find((o: any) => o.value === this.outputValue().euroClass)?.displayValue ?? 'Undefined'},  
-      ${this.opts.smokeProduction.availableOptions.find((o: any) => o.value === this.outputValue().smokeProduction)?.displayValue ?? 'Undefined'}, 
-      ${this.opts.flamingDroplets.availableOptions.find((o: any) => o.value === this.outputValue().flamingDroplets)?.displayValue ?? 'Undefined'},
-      ${this.opts.acidity.availableOptions.find((o: any) => o.value === this.outputValue().acidity)?.displayValue ?? 'Undefined'}`;
   }
 }
