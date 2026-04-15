@@ -2,15 +2,8 @@
   "takeoffPanel": {
     "takeoffAssembly": " Start-Baugruppe",
     "takeoffDesignation": "[Takeoff Designation]",
-    "takeoffSpecialized": "Takeoff Specialized Assembly",
-    "includedItems": "Enthaltene Artikel",
-    "footerLabor": "Arbeitsleistung (Std)",
-    "footerMaterial": "Material",
     "priceColumnCaption": "Preis pro Einheit",
     "laborColumnCaption": "Arbeitsleistung pro Einheit",
-    "accessoriesTitle": "Zubehör",
-    "workBreakdownTitle": "Arbeitsstrukturen",
-    "parallelRuns": "Parallelläufe",
     "assemblyDescriptionNotUnique": "Baugruppenbezeichnung muss eindeutig sein",
     "key": "Key"
   },
@@ -49,5 +42,17 @@
     "title": "Element zur Baugruppe hinzufügen",
     "add": "Hinzufügen",
     "assemblyAddItemSuccess": "Element erfolgreich zur Baugruppe hinzugefügt"
+  },
+  "baseAssemblyStage": {
+    "parallelRuns": "Parallelläufe"
+  },
+  "specializedTakeoffPanel": {
+    "accessoriesTitle": "Zubehör",
+    "add": "Hinzufügen",
+    "footerLabor": "Arbeitsleistung (Std)",
+    "footerMaterial": "Material",
+    "includedItems": "Enthaltene Artikel",
+    "panelTitle": "[Takeoff Specialized Assembly]",
+    "workBreakdownTitle": "Arbeitsstrukturen"
   }
 }
