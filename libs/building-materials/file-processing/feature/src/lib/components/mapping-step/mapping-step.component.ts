@@ -1,5 +1,5 @@
 import { DecimalPipe } from '@angular/common';
-import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, linkedSignal, OnInit } from '@angular/core';
+import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { DxDataGridModule, DxTagBoxModule, DxTooltipModule } from 'devextreme-angular';
 import {
@@ -24,7 +24,8 @@ export class MappingStepComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
 
   private readonly originalFileMapping = toSignal(this.fileProcessingFacade.originalFileMapping$);
-  readonly mappingRows = linkedSignal(() => this.originalFileMapping()?.mappings ?? []);
+  private readonly fileMapping = toSignal(this.fileProcessingFacade.fileMapping$);
+  readonly mappingRows = computed(() => this.fileMapping()?.mappings ?? []);
   readonly defaultTargetFields = toSignal(this.fileProcessingFacade.targetFields$, { initialValue: [] });
   readonly suggestedTargetFields = toSignal(this.fileProcessingFacade.suggestedTargetFields$, { initialValue: [] });
 
@@ -83,7 +84,6 @@ export class MappingStepComponent implements OnInit {
       origin: this.getMappedByOrigin(rowIndex, newTargetFields),
     };
     this.fileProcessingFacade.updateMappingRow(rowIndex, changes);
-    this.mappingRows.update((rows) => rows.map((row, i) => (i === rowIndex ? { ...row, ...changes } : row)));
   }
 
   private resolveTargetFields(currentFields: string[], newValue: string[]): string[] {
