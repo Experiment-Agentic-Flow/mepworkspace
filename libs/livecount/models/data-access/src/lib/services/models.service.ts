@@ -73,13 +73,17 @@ export class ModelsService {
    * Updates the active version for a single model.
    * Used when switching model versions in the UI.
    */
-  updateModelActiveVersion(request: UpdateModelActiveVersionRequest): Observable<boolean> {
+  updateModelActiveVersion(updateModelActiveVersionRequest: UpdateModelActiveVersionRequest): Observable<boolean> {
+    const updateRequest = {
+      fieldName: updateModelActiveVersionRequest.fieldName,
+      updatedValue: updateModelActiveVersionRequest.updatedValue
+    };
+
     return this.httpClient.patch<boolean>(
-      `${this.model3DQuantityTakeoffBaseURI}/Connect3DModel/3DModel/ActiveVersion/${request.modelId}`,
-      { updatedField: request.updatedField }
+      `${this.model3DQuantityTakeoffBaseURI}/Connect3DModel/3DModel/ActiveVersion/${updateModelActiveVersionRequest.modelId}`,
+      updateRequest
     );
   }
-  
 
   /**
    * Bulk update for multiple model fields (typically activeProperties).
