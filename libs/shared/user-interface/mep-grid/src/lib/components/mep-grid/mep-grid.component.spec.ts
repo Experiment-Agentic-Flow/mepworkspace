@@ -3514,6 +3514,53 @@ describe('MEPGridComponent', () => {
         expect(updateFiltersCountSpy).toHaveBeenCalled();
         expect(component.filtersCount()).toBe(2);
       });
+
+      it('should update item count via itemCountService.update when totalCount() returns a valid number', () => {
+        const itemCountService = (component as any).itemCountService;
+        const updateSpy = jest.spyOn(itemCountService, 'update');
+        fixture.detectChanges();
+
+        component.onGridContentReady({
+          component: { ...component.dxGrid.instance, totalCount: () => 3, updateDimensions: jest.fn() },
+          element: {},
+        });
+
+        expect(updateSpy).toHaveBeenCalledWith(3);
+      });
+
+      it('should not call itemCountService.update when totalCount() returns a negative value', () => {
+        const itemCountService = (component as any).itemCountService;
+        const updateSpy = jest.spyOn(itemCountService, 'update');
+        fixture.detectChanges();
+
+        component.onGridContentReady({
+          component: { ...component.dxGrid.instance, totalCount: () => -1, updateDimensions: jest.fn() },
+          element: {},
+        });
+
+        expect(updateSpy).not.toHaveBeenCalled();
+      });
+
+      it('should not call itemCountService.update when showFiltersCount is false', () => {
+        const { component: localComponent } = initComponent({
+          columns: [{ dataField: 'itemId', name: 'itemId', caption: 'Item ID' }],
+          toolbarOptions: {
+            visible: true,
+            items: [],
+            reorderItems: { isVisible: signal(false), isDisabled: signal(false) },
+          },
+          showFiltersCount: false,
+        });
+        const itemCountService = (localComponent as any).itemCountService;
+        const updateSpy = jest.spyOn(itemCountService, 'update');
+
+        localComponent.onGridContentReady({
+          component: { totalCount: () => 5, updateDimensions: jest.fn() },
+          element: {},
+        });
+
+        expect(updateSpy).not.toHaveBeenCalled();
+      });
     });
 
     describe('Clear filters functionality', () => {

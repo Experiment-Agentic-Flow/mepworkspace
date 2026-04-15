@@ -10,11 +10,14 @@ import {
   StateService as JobsFeatureStateServiceInterface,
   LivecountJobsFeatureModule,
 } from '@hcworkspace/livecount/jobs/feature';
-import { LivecountMepGridViewsDataAccessModule } from '@hcworkspace/livecount/mep-grid-views/data-access';
 import {
-  LivecountMepGridViewsFeatureModule,
-  StateService as LivecountMepGridViewsFeatureStateServiceInterface,
-} from '@hcworkspace/livecount/mep-grid-views/feature';
+  SharedEstimatingGridViewsDataAccessModule,
+  GRID_VIEWS_CONFIG,
+} from '@hcworkspace/shared/estimating/grid-views/data-access';
+import {
+  SharedEstimatingGridViewsFeatureModule,
+  
+} from '@hcworkspace/shared/estimating/grid-views/feature';
 import { LiveCountMessageDataAccessModule, LiveCountMessageFacade } from '@hcworkspace/livecount/message/data-access';
 import { LivecountModelsDataAccessModule } from '@hcworkspace/livecount/models/data-access';
 import {
@@ -58,6 +61,7 @@ import {
   SharedAnnotationsDataAccessModule,
   StateService as SharedAnnotationsDataAccessStateServiceInterface,
 } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { SharedEstimatingDrawingCompareDataAccessModule } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
 import { StateService as SharedAnnotationsStateServiceInterface } from '@hcworkspace/shared/estimating/annotations/feature';
 import { SharedEstimatingAttachmentsFeatureModule } from '@hcworkspace/shared/estimating/attachments/feature';
 import { SharedAutocountDataAccessModule } from '@hcworkspace/shared/estimating/autocount/data-access';
@@ -121,7 +125,7 @@ import { OrchestrationEffects } from './+state/orchestration.effects';
 import { AppEndpointModule } from './app-endpoint.module';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
-import { annotationsConfig } from './module-configs/annotations.config';
+import { drawingCompareServiceConfig } from './module-configs/drawing-compare-service.config';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
 import { attachmentsConfig } from './module-configs/attachments.config';
 import { connectViewerConfig } from './module-configs/connect-viewer.config';
@@ -145,7 +149,6 @@ import { ConnectViewerFeatureStateService } from './module-services/connect-view
 import { LivecountConnectLicenseService } from './module-services/livecount-connect-license.service';
 import { LivecountJobsFeatureStateService } from './module-services/livecount-jobs-feature-state.service';
 import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
-import { MepGridViewsFeatureStateService } from './module-services/mep-grid-views-feature-state.service';
 import { ModelsFeatureStateService } from './module-services/models-feature-state.service';
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { QuantityTakeoffDataAccessStateService } from './module-services/quantity-takeoff-data-access-state.service';
@@ -194,7 +197,8 @@ import { TranslocoHttpLoader } from './transloco.loader';
     SharedMepLicenseFeatureModule,
     SharedDrawingsDataAccessModule,
     SharedUserCompanySettingsDataAccessModule,
-    SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),
+    SharedAnnotationsDataAccessModule,
+    SharedEstimatingDrawingCompareDataAccessModule.forRoot(drawingCompareServiceConfig),
     SharedAutocountDataAccessModule,
     LivecountJobsDataAccessModule,
     HotkeyModule.forRoot(),
@@ -236,8 +240,8 @@ import { TranslocoHttpLoader } from './transloco.loader';
     QuantityTakeoffFeatureModule,
     ConnectViewerFeatureModule.forRoot(connectViewerConfig),
     SharedPlatformApplicationSettingsGroupDataAccessModule,
-    LivecountMepGridViewsDataAccessModule,
-    LivecountMepGridViewsFeatureModule,
+    SharedEstimatingGridViewsDataAccessModule,
+    SharedEstimatingGridViewsFeatureModule,
     ConnectionInterruptedComponent,
     SharedSchedulesDataAccessModule,
     SharedMepChatBotDataAccessModule.forRoot(mepChatBotDataAccessConfig),
@@ -426,7 +430,7 @@ import { TranslocoHttpLoader } from './transloco.loader';
     { provide: QuantityTakeoffDataAccessStateServiceInterface, useExisting: QuantityTakeoffDataAccessStateService },
     { provide: QuantityTakeoffFeatureStateServiceInterface, useExisting: QuantityTakeoffFeatureStateService },
     { provide: ConnectViewerFeatureStateServiceInterface, useExisting: ConnectViewerFeatureStateService },
-    { provide: LivecountMepGridViewsFeatureStateServiceInterface, useExisting: MepGridViewsFeatureStateService },
+    { provide: GRID_VIEWS_CONFIG, useValue: { saveScope: 'estimate' } },
   ],
   bootstrap: [AppComponent],
 })

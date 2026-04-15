@@ -5,6 +5,7 @@ import { provideTranslocoLocale, TranslocoLocaleModule } from '@jsverse/transloc
 import { DxDataGridModule, DxTemplateHost, DxTemplateModule } from 'devextreme-angular';
 import { validateDevExtremeLicense } from 'devextreme-validator';
 import { LaborHoursCellTemplateComponent } from './labor-hours-cell-template.component';
+import { LaborOrigin } from '@hcworkspace/takeoff/estimate/model';
 validateDevExtremeLicense();
 
 
@@ -74,6 +75,55 @@ describe('LaborHoursCellTemplateComponent', () => {
     ].forEach((test) => {
       it(`should return mapped path for known dataField: ${test.dataField}`, () => {
         expect(component.computeLaborUnitPath(test.dataField)).toBe(test.expected);
+      });
+    });
+  });
+
+  describe('isCellManuallyChanged', () => {
+    it('should return true when labor origin is user defined', () => {
+      const cell = {
+        column: { dataField: 'laborHours' },
+        data: { laborOrigin: LaborOrigin.UserDefined },
+      };
+
+      expect(component.isCellManuallyChanged(cell)).toBe(true);
+    });
+
+    it('should return false when labor origin is not user defined', () => {
+      const cell = {
+        column: { dataField: 'laborHours' },
+        data: {},
+      };
+
+      expect(component.isCellManuallyChanged(cell)).toBe(false);
+    });
+  });
+
+  describe('getRowDataForGridCell', () => {
+    it('should return original row data when data field is missing', () => {
+      const rowData = { laborOrigin: LaborOrigin.UserDefined };
+      const cell = {
+        column: {},
+        data: rowData,
+      };
+
+      const result = component.getRowDataForGridCell(cell);
+
+      expect(result).toBe(rowData);
+    });
+
+    it('should append manually changed flag based on current column', () => {
+      const cell = {
+        column: { dataField: 'laborHours' },
+        data: { laborOrigin: LaborOrigin.UserDefined, laborHours: 1.25 },
+      };
+
+      const result = component.getRowDataForGridCell(cell);
+
+      expect(result).toEqual({
+        laborOrigin: LaborOrigin.UserDefined,
+        laborHours: 1.25,
+        laborHoursManuallyChanged: true,
       });
     });
   });

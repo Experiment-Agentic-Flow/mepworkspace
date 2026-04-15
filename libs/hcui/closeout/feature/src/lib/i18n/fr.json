@@ -68,7 +68,6 @@
       "subContractors": "Sous-traitants"
     },
     "filters": {
-      "all": "Tout",
       "allocated": "Alloué",
       "partlyAllocated": "Partiellement alloué",
       "notAllocated": "Non alloué"
@@ -102,6 +101,9 @@
     "clearValuesTooltipDisabled": "Pour effacer les valeurs, sélectionnez une ou plusieurs ventilations",
     "multipleValues": "< Valeurs multiples >",
     "costAllocationHeader": "Allocation des coûts",
-    "amountDistributed": "Montant distribué"
+    "amountDistributed": "Montant distribué",
+    "fillBalance": "Solde de remplissage",
+    "fillBalanceTooltipEnabled": "Répartir le coût restant de manière égale entre les éléments sélectionnés",
+    "fillBalanceTooltipDisabled": "Sélectionnez les lignes pour répartir le coût restant de manière égale"
   }
 }

@@ -1,11 +1,12 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy, OnInit, signal, HostListener, computed } from '@angular/core';
-import { Router, RouterModule } from '@angular/router';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Component, inject, OnDestroy, OnInit, signal, HostListener, computed } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, NavigationEnd, Router, RouterModule } from '@angular/router';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { filter, map, Subject } from 'rxjs';
+import { LayoutMenuFacade } from '../+state/layout-menu.facade';
 import { NavigationStateService } from '../module-services/navigation-state.service';
-import { Subject } from 'rxjs';
 
 // Modus 2.0 Components
 import {
@@ -63,6 +64,8 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
   flattenedTopMenuItems = computed(() => this.flattenMenuItems(this.topMenuItems()));
   flattenedBottomMenuItems = computed(() => this.flattenMenuItems(this.bottomMenuItems()));
 
+  readonly layoutMenuFacade = inject(LayoutMenuFacade);
+
   // Profile dropdown state (kept for compatibility)
   showProfileDropdown = signal(false);
 
@@ -88,8 +91,21 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
     private navigationFacade: NavigationFacade,
     private authFacade: MepAuthenticateFacade,
     private navStateService: NavigationStateService,
-    private router: Router
+    private router: Router,
+    private activatedRoute: ActivatedRoute
   ) {
+    toSignal(
+      this.router.events.pipe(
+        filter((event: any) => event instanceof NavigationEnd),
+        map(() => {
+          setTimeout(() => {
+            const child = this.activatedRoute.firstChild;
+            const isSidebarShown = child?.snapshot.data['isSidebarShown'];
+            this.layoutMenuFacade.setLayoutMenuVisibility(isSidebarShown);
+          });
+        })
+      )
+    );
     // Subscribe to user name
     this.authFacade.userName$.pipe(takeUntilDestroyed()).subscribe((name) => {
       this.userName.set(name || 'User');

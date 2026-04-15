@@ -28,7 +28,7 @@
 
   // Elevation/shadow
   &.elevated {
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    box-shadow: var(--fab-shadow-lg);
   }
 
   // Compact mode
@@ -80,7 +80,7 @@
   // Dragging state
   &.dragging {
     opacity: 0.9;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    box-shadow: var(--fab-shadow-xl);
   }
 
   // Background variants
@@ -137,7 +137,7 @@
   }
 
   &.variant-blue {
-    background: var(--fab-color-text-inverse); // White in light mode
+    background: var(--fab-color-surface-primary);
     border-color: var(--fab-color-border-default, #e0e1e9);
 
     .toolbar-item {
@@ -406,26 +406,6 @@
     &:focus-visible {
       box-shadow: 0 0 0 3px var(--fab-color-interactive-primary);
     }
-  }
-
-  // FAB positioned at bottom-right corner
-  &.fab-bottom-right {
-    // Styles applied via inline styles for safe-area support
-  }
-
-  // FAB positioned at bottom-left corner
-  &.fab-bottom-left {
-    // Styles applied via inline styles for safe-area support
-  }
-
-  // FAB positioned at top-right corner
-  &.fab-top-right {
-    // Styles applied via inline styles for safe-area support
-  }
-
-  // FAB positioned at top-left corner
-  &.fab-top-left {
-    // Styles applied via inline styles for safe-area support
   }
 
   // Collapsed FAB - shows only primary item

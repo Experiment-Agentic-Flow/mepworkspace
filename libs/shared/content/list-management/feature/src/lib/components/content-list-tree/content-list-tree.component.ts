@@ -21,7 +21,7 @@ import {
   ContextFacade,
   ScopeService,
 } from '@hcworkspace/shared/content/list-management/data-access';
-import { ContentList, listAddedEvent, listEditedEvent } from '@hcworkspace/shared/content/list-management/model';
+import { ContentList, ImportOption, listAddedEvent, listEditedEvent } from '@hcworkspace/shared/content/list-management/model';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import {
@@ -30,6 +30,7 @@ import {
   defaultAddDropDownButtonItem,
   getAddToolbarItem,
   getDefaultCustomButtonToolbarItem,
+  getDefaultCustomHtmlToolbarItem,
   getDeleteToolbarItem,
   getEditToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
@@ -56,13 +57,15 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
   // This input was added to avoid duplicated data field attributes for multiple components in E2E tests.
   // For example, the content list tree and the mep grid have the same data field 'description', which causes issues in E2E tests.
   @Input() customDataTestField: string = undefined;
-  isImportEnabled = input(false);
+  isImportAccubidClassicEnabled = input(false);
+  isImportCsvFileEnabled = input(false);
   entityId = input<string | undefined>(undefined);
   categories = input<string[]>([]);
 
-  @Output() importItemsClicked: EventEmitter<void> = new EventEmitter();
+  @Output() importItemsClicked: EventEmitter<ImportOption> = new EventEmitter();
   @Output() dropElementToList: EventEmitter<any> = new EventEmitter();
   @Output() customAddActionClicked: EventEmitter<MEPToolbarItem> = new EventEmitter();
+  @ViewChild('importDropdownTemplate', { static: true }) importDropdownTemplate: TemplateRef<any>;
   @ViewChild('notificationsTemplate', { static: true }) notificationsTemplate: TemplateRef<any>;
 
   isListManagementDisabledSignal = signal(false); // Can be removed once input signals are available
@@ -81,6 +84,8 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
   isPopupVisible: WritableSignal<boolean> = signal(false);
   isSanitizedContentShown: Signal<boolean> = signal(false);
   isOrderingEnabled: Signal<boolean> = signal(false);
+  importDropdownButtonText: string;
+  importDropdownItems: Signal<DropDownButtonItem[]>;
 
   private readonly trimbleRecommendationsListDescription = 'Trimble Recommendations';
 
@@ -97,6 +102,9 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
     this.onAdd = this.onAdd.bind(this);
 
     this.noDataText = this.translocoService.translate(`${featureScopeName}.contentListsTree.noData`);
+    this.importDropdownButtonText = this.translocoService.translate(
+      `${featureScopeName}.contentListsTree.toolbar.import`
+    );
     this.selectedList = this.contentListFacade.selectedList;
     this.isListSelected = computed(() => !!this.contentListFacade.selectedList()) as any;
     this.isListReadOnly = computed(() => this.contentListFacade.selectedList()?.isSeeded) as any;
@@ -104,6 +112,23 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
     this.contentListTreeDataSource = computed(
       () => new DataSource({ store: new ArrayStore({ key: 'id', data: this.contentListFacade.lists() }) })
     ) as any;
+    this.importDropdownItems = computed(() => {
+      const items: DropDownButtonItem[] = [
+        {
+          id: ImportOption.csvImport,
+          text: this.translocoService.translate(`${featureScopeName}.contentListsTree.toolbar.csv`),
+        },
+      ];
+
+      if (this.isImportAccubidClassicEnabled()) {
+        items.unshift({
+          id: ImportOption.accubidClassicImport,
+          text: this.translocoService.translate(`${featureScopeName}.contentListsTree.toolbar.accubidClassic`),
+        });
+      }
+
+      return items;
+    });
 
     effect(() => {
       const categories = this.categories();
@@ -363,25 +388,21 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
     });
   }
 
+  onImportOptionClicked(importOptionSelected: DropDownButtonItem) {
+    this.importItemsClicked.emit(importOptionSelected.id as ImportOption);
+  }
+
   private setupToolbarItems() {
     this.toolbarItems = [
-      getDefaultCustomButtonToolbarItem({
-        id: 'importItems',
-        location: 'before',
-        iconOnly: true,
-        tooltip: signal(this.translocoService.translate(`${featureScopeName}.contentListsTree.toolbar.importItems`)),
-        isDisabled: this.isListManagementDisabledSignal,
-        isVisible: this.isImportEnabled,
-        templateCssClass: 'ticons ticons-content_export',
-        itemClicked: () => this.importItemsClicked.emit(),
-      }),
-
       getDefaultCustomButtonToolbarItem({
         id: 'sanitizedItemsButton',
         location: 'before',
         iconOnly: true,
         tooltip: signal(this.translocoService.translate(`${featureScopeName}.contentListsTree.toolbar.sanitizedItems`)),
-        isVisible: computed(() => this.isImportEnabled() && this.sanitizedItemsCount() >= 1),
+        isVisible: computed(
+          () =>
+            (this.isImportAccubidClassicEnabled() || this.isImportCsvFileEnabled()) && this.sanitizedItemsCount() >= 1
+        ),
         templateCssClass: 'ticons ticons-warning',
         templateClass: computed(() => (this.contextFacade.isSanitizedContentShown() ? 'santitized-items-active' : '')),
         popupTemplateRef: this.notificationsTemplate,
@@ -412,6 +433,28 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
         },
       }),
     ] as MEPToolbarItem[];
+
+    this.toolbarItems.unshift(
+      this.isImportCsvFileEnabled()
+        ? getDefaultCustomHtmlToolbarItem({
+            id: 'importDropdown',
+            location: 'before',
+            isVisible: signal(true),
+            htmlTemplateRef: this.importDropdownTemplate,
+          })
+        : getDefaultCustomButtonToolbarItem({
+            id: 'importItems',
+            location: 'before',
+            iconOnly: true,
+            tooltip: signal(
+              this.translocoService.translate(`${featureScopeName}.contentListsTree.toolbar.importItems`)
+            ),
+            isDisabled: this.isListManagementDisabledSignal,
+            isVisible: this.isImportAccubidClassicEnabled,
+            templateCssClass: 'ticons ticons-content_export',
+            itemClicked: () => this.importItemsClicked.emit(ImportOption.accubidClassicImport),
+          })
+    );
 
     if (this.customAddActions?.length > 0) {
       this.toolbarItems.push({

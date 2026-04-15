@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { Component, ElementRef, HostListener, ViewChild, computed, effect, inject, signal } from '@angular/core';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import {
   AISymbol,
@@ -9,20 +9,112 @@ import {
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { ScheduleCategory } from '@hcworkspace/shared/estimating/schedules/model';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { DxTooltipModule } from 'devextreme-angular';
+import { HighlightPipe } from './highlight.pipe';
 
 @Component({
   selector: 'mep-ai-symbols-library',
-  imports: [CommonModule, TranslocoModule],
+  imports: [CommonModule, TranslocoModule, HighlightPipe, DxTooltipModule],
   templateUrl: './ai-symbols-library.component.html',
   styleUrl: './ai-symbols-library.component.scss',
 })
 export class AISymbolsLibraryComponent {
   readonly autocountApi = inject(AutocountApi);
   readonly translocoService = inject(TranslocoService);
-  aiSymbolsByCategory: AISymbolsByCategory[] = [];
-  selectedSymbolByName: AISymbolByName | null = null;
-  changedSymbolIds = signal(new Set<string>());
-  hasSymbolsChanges = computed(() => this.changedSymbolIds().size > 0);
+  @ViewChild('moveMenuContainer') moveMenuContainer?: ElementRef<HTMLElement>;
+  selectedSymbolsByName: AISymbolByName | null = null;
+  deletedAISymbolIds = signal(new Set<string>());
+  hasSymbolsChanges = computed(() => this.deletedAISymbolIds().size > 0);
+  isMoveMenuOpen = false;
+
+  readonly categoryOptions: { label: string; value: AutocountAICategory | ScheduleCategory }[] = [
+    { label: this.getCategoryLabel(ScheduleCategory.ConduitsAndRaceways), value: ScheduleCategory.ConduitsAndRaceways },
+    { label: this.getCategoryLabel(AutocountAICategory.LightingFixtures), value: AutocountAICategory.LightingFixtures },
+    {
+      label: this.getCategoryLabel(AutocountAICategory.OutletsAndReceptacles),
+      value: AutocountAICategory.OutletsAndReceptacles,
+    },
+    {
+      label: this.getCategoryLabel(AutocountAICategory.SwitchesAndSensors),
+      value: AutocountAICategory.SwitchesAndSensors,
+    },
+    {
+      label: this.getCategoryLabel(AutocountAICategory.MotorsAndControls),
+      value: AutocountAICategory.MotorsAndControls,
+    },
+    {
+      label: this.getCategoryLabel(AutocountAICategory.MotorizedAndHVACEquipment),
+      value: AutocountAICategory.MotorizedAndHVACEquipment,
+    },
+    { label: this.getCategoryLabel(ScheduleCategory.Security), value: ScheduleCategory.Security },
+    { label: this.getCategoryLabel(AutocountAICategory.FireAlarm), value: AutocountAICategory.FireAlarm },
+    {
+      label: this.getCategoryLabel(AutocountAICategory.PowerDistributionEquipment),
+      value: AutocountAICategory.PowerDistributionEquipment,
+    },
+    { label: this.getCategoryLabel(AutocountAICategory.Communications), value: AutocountAICategory.Communications },
+    { label: this.getCategoryLabel(ScheduleCategory.Pipes), value: ScheduleCategory.Pipes },
+    { label: this.getCategoryLabel(ScheduleCategory.PipeFittings), value: ScheduleCategory.PipeFittings },
+    { label: this.getCategoryLabel(ScheduleCategory.Ducts), value: ScheduleCategory.Ducts },
+    { label: this.getCategoryLabel(ScheduleCategory.DuctFittings), value: ScheduleCategory.DuctFittings },
+    { label: this.getCategoryLabel(ScheduleCategory.Valves), value: ScheduleCategory.Valves },
+    { label: this.getCategoryLabel(ScheduleCategory.Dampers), value: ScheduleCategory.Dampers },
+    { label: this.getCategoryLabel(ScheduleCategory.TrapsAndDrains), value: ScheduleCategory.TrapsAndDrains },
+    { label: this.getCategoryLabel(ScheduleCategory.ControlsAndSensors), value: ScheduleCategory.ControlsAndSensors },
+    { label: this.getCategoryLabel(ScheduleCategory.PlumbingFixtures), value: ScheduleCategory.PlumbingFixtures },
+    { label: this.getCategoryLabel(ScheduleCategory.TerminalUnits), value: ScheduleCategory.TerminalUnits },
+    {
+      label: this.getCategoryLabel(ScheduleCategory.FireProtectionSystems),
+      value: ScheduleCategory.FireProtectionSystems,
+    },
+    { label: this.getCategoryLabel(ScheduleCategory.MechanicalEquipment), value: ScheduleCategory.MechanicalEquipment },
+    { label: this.getCategoryLabel(ScheduleCategory.TanksAndStorage), value: ScheduleCategory.TanksAndStorage },
+    { label: this.getCategoryLabel(ScheduleCategory.Insulation), value: ScheduleCategory.Insulation },
+  ].sort((left, right) => left.label.localeCompare(right.label));
+
+  readonly searchText = signal('');
+  private readonly _aiSymbolsByCategorySignal = signal<AISymbolsByCategory[]>([]);
+
+  readonly filteredAiSymbolsByCategory = computed(() => {
+    const search = this.searchText().toLowerCase().trim();
+    if (!search) return this._aiSymbolsByCategorySignal();
+
+    return this._aiSymbolsByCategorySignal()
+      .map((category) => {
+        const categoryMatches = category.categoryLabel.toLowerCase().includes(search);
+        const filteredSymbols = category.symbolsByName.filter(
+          (s) => categoryMatches || s.name.toLowerCase().includes(search)
+        );
+        return filteredSymbols.length > 0 ? { ...category, symbolsByName: filteredSymbols } : null;
+      })
+      .filter((c): c is AISymbolsByCategory => c !== null);
+  });
+
+  readonly getCheckedSymbolClasses = computed(() => {
+    return this.filteredAiSymbolsByCategory()
+      .flatMap((category) => category.symbolsByName)
+      .filter((symbolClass) => !!symbolClass.checked);
+  });
+
+  readonly moveCategoryOptions = computed(() => {
+    const selectedClasses = this.getCheckedSymbolClasses();
+    const selectedCategories = new Set(
+      selectedClasses.map((symbolClass) => symbolClass.symbols[0].category) // all symbols in a class share the same category, so we can just check the first one
+    );
+
+    return this.categoryOptions.map((option) => {
+      const newOption: { label: string; value: AutocountAICategory | ScheduleCategory; disabled: boolean } = {
+        ...option,
+        disabled: selectedCategories.has(option.value),
+      };
+
+      return newOption;
+    });
+  });
+
+  readonly hasCheckedClasses = computed(() => {
+    return this.getCheckedSymbolClasses().length > 0;
+  });
 
   constructor() {
     this.autocountApi.loadAISymbols();
@@ -55,41 +147,41 @@ export class AISymbolsLibraryComponent {
   }
 
   startEditing(symbolClass: AISymbolByName): void {
-    this.selectedSymbolByName = symbolClass;
-    this.changedSymbolIds.set(new Set<string>());
+    this.selectedSymbolsByName = symbolClass;
+    this.deletedAISymbolIds.set(new Set<string>());
   }
 
   cancelEditing(): void {
-    this.selectedSymbolByName = null;
-    this.changedSymbolIds.set(new Set<string>());
+    this.selectedSymbolsByName = null;
+    this.deletedAISymbolIds.set(new Set<string>());
   }
 
   saveChanges(): void {
-    if (!this.selectedSymbolByName) {
+    if (!this.selectedSymbolsByName) {
+      return;
+    }
+
+    if (!this.hasSymbolsChanges()) {
       return;
     }
 
     // save changes
+    this.autocountApi.deleteAISymbols(Array.from(this.deletedAISymbolIds()));
 
-    this.changedSymbolIds.set(new Set<string>());
-    this.selectedSymbolByName = null;
+    this.deletedAISymbolIds.set(new Set<string>());
+    this.selectedSymbolsByName = null;
   }
 
-  toggleSymbolChange(symbolId: string): void {
-    this.changedSymbolIds.update((ids) => {
+  deleteAISymbol(symbolId: string): void {
+    this.deletedAISymbolIds.update((ids) => {
       const newSet = new Set(ids);
-
-      if (newSet.has(symbolId)) {
-        newSet.delete(symbolId);
-        return newSet;
-      }
 
       newSet.add(symbolId);
       return newSet;
     });
   }
 
-  groupAISymbols(aiSymbols: (AISymbol & { categoryLabel: string })[]) {
+  private groupAISymbols(aiSymbols: (AISymbol & { categoryLabel: string })[]) {
     const sortCollator = new Intl.Collator(this.translocoService.getActiveLang(), {
       usage: 'sort',
       ignorePunctuation: true,
@@ -107,7 +199,7 @@ export class AISymbolsLibraryComponent {
       return sortCollator.compare(left.name, right.name);
     });
 
-    this.aiSymbolsByCategory = sortedSymbols.reduce((acc, symbol) => {
+    const aiSymbolsByCategory = sortedSymbols.reduce((acc, symbol) => {
       const category = acc.find((c) => c.category === symbol.category);
 
       if (category) {
@@ -126,6 +218,72 @@ export class AISymbolsLibraryComponent {
       }
       return acc;
     }, [] as AISymbolsByCategory[]);
+
+    this._aiSymbolsByCategorySignal.set(aiSymbolsByCategory);
+  }
+
+  clearSearch() {
+    this.searchText.set('');
+  }
+
+  checkSymbolByName(symbolClass: AISymbolByName): void {
+    const checked = !symbolClass.checked;
+
+    this._aiSymbolsByCategorySignal.update((categories) => {
+      return categories.map((category) => ({
+        ...category,
+        symbolsByName: category.symbolsByName.map((sc) => {
+          if (sc.name === symbolClass.name) {
+            return { ...sc, checked };
+          }
+          return sc;
+        }),
+      }));
+    });
+  }
+
+  toggleMoveMenu(): void {
+    if (!this.hasCheckedClasses()) {
+      this.isMoveMenuOpen = false;
+      return;
+    }
+
+    this.isMoveMenuOpen = !this.isMoveMenuOpen;
+  }
+
+  moveSelectedClassesToCategory(category: AutocountAICategory | ScheduleCategory): void {
+    const selectedClasses = this.getCheckedSymbolClasses();
+    const selectedSymbolIds = selectedClasses.flatMap((symbolClass) => symbolClass.symbols.map((symbol) => symbol.id));
+
+    if (selectedSymbolIds.length === 0) {
+      this.closeMoveMenu();
+      return;
+    }
+
+    this.autocountApi.patchAISymbols({
+      symbolsIds: selectedSymbolIds,
+      category,
+    });
+
+    this.closeMoveMenu();
+  }
+
+  private closeMoveMenu(): void {
+    this.isMoveMenuOpen = false;
+  }
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    if (!this.isMoveMenuOpen) {
+      return;
+    }
+
+    const clickTarget = event.target as Node | null;
+    const moveMenuElement = this.moveMenuContainer?.nativeElement;
+
+    if (!moveMenuElement || !clickTarget || !moveMenuElement.contains(clickTarget)) {
+      this.closeMoveMenu();
+    }
   }
 
   private getCategoryLabel(category: AutocountAICategory | ScheduleCategory): string {

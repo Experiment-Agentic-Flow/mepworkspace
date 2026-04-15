@@ -1,0 +1,164 @@
+@use '../filter-section-common' as filterSectionCommon;
+
+@include filterSectionCommon.filter-section-host;
+
+// NOTE: modus-wc-collapse base styling (width, display, margin) is set globally in styles.scss
+
+// Filter section header styling - matches filter-section.component.scss
+@include filterSectionCommon.filter-section-header;
+
+// Dark mode support for header
+:host-context([data-theme='modus-modern-dark']) {
+  @include filterSectionCommon.filter-section-dark-header;
+}
+
+.filter-section-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0 0 0.5rem 0;
+  background-color: transparent;
+}
+
+// Simple mode layout
+.range-inputs {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+
+.range-input-group {
+  flex: 1;
+  min-width: 0;
+}
+
+.range-separator {
+  color: var(--modus-wc-color-base-600, #6a6e79);
+  font-size: 0.875rem;
+  flex-shrink: 0;
+  padding-bottom: 0.5rem;
+}
+
+// Feet-inches mode layout
+.feet-inches-inputs {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  
+  /* TODO(modus-upstream): Need a hide-buttons or button-visibility attribute on modus-wc-number-input */
+  ::ng-deep modus-wc-number-input {
+    .modus-number-input-button,
+    .modus-number-input-button--increment,
+    .modus-number-input-button--decrement {
+      display: none !important;
+    }
+    
+    // Adjust input container to use full width without buttons
+    .modus-number-input-container {
+      input {
+        text-align: center;
+      }
+    }
+  }
+}
+
+.feet-inches-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+
+.row-label {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--modus-wc-color-base-700, #252a2e);
+  min-width: 32px;
+  padding-bottom: 0.5rem;
+}
+
+.feet-inches-group {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.25rem;
+  flex: 1;
+  
+  modus-wc-number-input {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.unit-label {
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--modus-wc-color-base-700, #252a2e);
+  padding-bottom: 0.5rem;
+  flex-shrink: 0;
+}
+
+// Select controls - matches filter-section.component.scss
+.select-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding: 0.25rem 0 0 0;
+  margin-bottom: 0;
+  font-size: 0.75rem;
+  
+  modus-wc-button {
+    min-width: auto;
+  }
+}
+
+@include filterSectionCommon.filter-section-badge('.range-hint-badge');
+
+// Validation error styling
+.validation-error {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin-top: 0.25rem;
+  color: var(--modus-wc-color-error);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+.validation-error-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1rem;
+  height: 1rem;
+  background-color: var(--modus-wc-color-error);
+  color: var(--modus-wc-color-white);
+  border-radius: 50%;
+  font-size: 0.625rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.validation-error-text {
+  flex: 1;
+}
+
+// Dark mode support for content
+:host-context([data-theme='modus-modern-dark']) {
+  .filter-section-content {
+    background-color: var(--modus-wc-color-base-page, #1e1e1e);
+  }
+  
+  .range-separator {
+    color: var(--modus-wc-color-base-600, #9ca3af);
+  }
+  
+  @include filterSectionCommon.filter-section-dark-badge('.range-hint-badge');
+  
+  .row-label {
+    color: var(--modus-wc-color-base-700, #e5e7eb);
+  }
+  
+  .unit-label {
+    color: var(--modus-wc-color-base-700, #e5e7eb);
+  }
+}
