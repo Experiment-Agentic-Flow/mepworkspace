@@ -26,6 +26,10 @@ import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/
 import { EcuiTakeoffCalculatorComponent } from './ecui-takeoff-calculator.component';
 import { EstimateItemModel } from '@hcworkspace/ecui/shared/estimates/model';
 import { MultiWindowManager, MultiWindowMessage } from '@hcworkspace/ecui/utils-common';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { signal } from '@angular/core';
+import { TakeoffCalculatorNewGraphicalviewComponent } from '../takeoff-calculator-new-graphicalview/takeoff-calculator-new-graphicalview.component';
+import { By } from '@angular/platform-browser';
 
 describe('EcuiTakeoffCalculatorComponent', () => {
   let component: EcuiTakeoffCalculatorComponent;
@@ -37,6 +41,7 @@ describe('EcuiTakeoffCalculatorComponent', () => {
   let sharedTakeoffCalulatorFeatureStateService: SharedTakeoffCalulatorFeatureStateService;
   let messageSubject : Subject<MultiWindowMessage>;
   let snackbarService: jasmine.SpyObj<SnackbarService>;
+  let featureFlagsApiStub: Partial<FeatureFlagsApi>;
 
   const unitTypeDto1 = new UnitTypeDto('1', 'Length', 1);
   const unitTypeDto2 = new UnitTypeDto('2', 'Area', 2);
@@ -110,6 +115,10 @@ describe('EcuiTakeoffCalculatorComponent', () => {
 
     snackbarService = jasmine.createSpyObj('SnackbarService', ['show']);
 
+    featureFlagsApiStub = {
+      getFlagStatus: jasmine.createSpy('getFlagStatus').and.returnValue(signal(false)),
+    };
+
     const formulaRepositoryStub = <any>{
       getById() {
         return of([]);
@@ -135,8 +144,10 @@ describe('EcuiTakeoffCalculatorComponent', () => {
         MockComponent(TakeoffCalculatorComponent),
         MockComponent(BsComponentModalComponent),
         MockComponent(SpinnerComponent),
+        MockComponent(TakeoffCalculatorNewGraphicalviewComponent),
       ],
       providers: [
+        { provide: FeatureFlagsApi, useValue: featureFlagsApiStub },
         { provide: StateService, useValue: stateService },
         { provide: SharedTakeoffCalulatorFeatureStateService, useValue: sharedTakeoffCalulatorFeatureStateService },
         { provide: TakeoffCalculatorService, useFactory: () => takeoffCalculatorService },
@@ -156,6 +167,36 @@ describe('EcuiTakeoffCalculatorComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  describe('featureTakeoffCalculatorRefactoring', () => {
+    it('should render twineworkspace-takeoff-calculator when flag is false', () => {
+      featureFlagsApiStub.getFlagStatus = jasmine.createSpy('getFlagStatus').and.returnValue(signal(false));
+      fixture = TestBed.createComponent(EcuiTakeoffCalculatorComponent);
+      component = fixture.componentInstance;
+      component.set_selectedEstimateItem = { id: '1', estimateId: 'e1', description: 'Test Item', takeoffId: 't1', childItems: [], passesByNumber: {} };
+
+      fixture.detectChanges();
+
+      const legacyEl = fixture.debugElement.query(By.css('twineworkspace-takeoff-calculator'));
+      const newEl = fixture.debugElement.query(By.css('twineworkspace-takeoff-calculator-new-graphicalview'));
+      expect(legacyEl).toBeTruthy();
+      expect(newEl).toBeNull();
+    });
+
+    it('should render twineworkspace-takeoff-calculator-new-graphicalview when flag is true', () => {
+      featureFlagsApiStub.getFlagStatus = jasmine.createSpy('getFlagStatus').and.returnValue(signal(true));
+      fixture = TestBed.createComponent(EcuiTakeoffCalculatorComponent);
+      component = fixture.componentInstance;
+      component.set_selectedEstimateItem = { id: '1', estimateId: 'e1', description: 'Test Item', takeoffId: 't1', childItems: [], passesByNumber: {} };
+
+      fixture.detectChanges();
+
+      const legacyEl = fixture.debugElement.query(By.css('twineworkspace-takeoff-calculator'));
+      const newEl = fixture.debugElement.query(By.css('twineworkspace-takeoff-calculator-new-graphicalview'));
+      expect(legacyEl).toBeNull();
+      expect(newEl).toBeTruthy();
+    });
   });
 
   describe('ngOnInit', () => {
