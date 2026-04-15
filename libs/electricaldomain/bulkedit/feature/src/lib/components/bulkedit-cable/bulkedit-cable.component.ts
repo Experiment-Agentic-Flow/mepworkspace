@@ -304,82 +304,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         },
         calculateDisplayValue: (rowData: any) => this.resolveInstallationMethodDisplayText(rowData)
       },
-
-      {
-        dataField: 'compliesTo5226201Or5226204',
-        headerCellTemplate: (container) => {
-          // Title of the column header 
-          container.textContent = this.headerTextCompliesTo5226201Or5226204;
-          // Tooltip text associated with the column header
-          container.title = this.headerTextCompliesTo5226201Or5226204;
-        },
-        cssClass: 'narrow-column-header',
-        dataType: 'string',
-        lookup: {
-          dataSource: [
-            { value: 'Yes', text: 'Yes' },
-            { value: 'No', text: 'No' }
-          ],
-          valueExpr: 'value',
-          displayExpr: 'text'
-        },
-        allowEditing: true,
-        width: 90,
-        minWidth: 50,
-      },
-      {
-        dataField: 'compliesTo5226202Or5226203',
-        headerCellTemplate: (container) => {
-          // Title of the column header 
-          container.textContent = this.headerTextCompliesTo5226202Or5226203;
-          // Tooltip text associated with the column header
-          container.title = this.headerTextCompliesTo5226202Or5226203;
-        },
-        cssClass: 'narrow-column-header',
-        dataType: 'string',
-        lookup: {
-          dataSource: [
-            { value: 'Yes', text: 'Yes' },
-            { value: 'No', text: 'No' }
-          ],
-          valueExpr: 'value',
-          displayExpr: 'text'
-        },
-        allowEditing: true,
-        width: 90,
-        minWidth: 50,
-      },
-      {
-        dataField: 'compliesTo5226204',
-        headerCellTemplate: (container) => {
-          // Title of the column header 
-          container.textContent = this.headerTextCompliesTo5226204;
-          // Tooltip text associated with the column header
-          container.title = this.headerTextCompliesTo5226204;
-        },
-        cssClass: 'narrow-column-header',
-        dataType: 'string',
-        lookup: {
-          dataSource: [
-            { value: 'Yes', text: 'Yes' },
-            { value: 'No', text: 'No' }
-          ],
-          valueExpr: 'value',
-          displayExpr: 'text'
-        },
-        allowEditing: true,
-        width: 90,
-        minWidth: 50,
-      },
-      {
-        dataField: 'complianceRulesResult',
-        caption: 'Concealed Cables Compliance',
-        allowEditing: false,
-        width: 130,
-        minWidth: 50,
-        calculateDisplayValue: (rowData: any) => rowData.complianceRulesResult ?? '',
-      },
-      
       {
         dataField: 'sizeValue',
         caption: 'Size',
@@ -528,6 +452,81 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         allowEditing: false,
         width: 150,
         minWidth: 100,
+      },
+
+      {
+        dataField: 'compliesTo5226201Or5226204',
+        headerCellTemplate: (container) => {
+          // Title of the column header 
+          container.textContent = this.headerTextCompliesTo5226201Or5226204;
+          // Tooltip text associated with the column header
+          container.title = this.headerTextCompliesTo5226201Or5226204;
+        },
+        cssClass: 'narrow-column-header',
+        dataType: 'string',
+        lookup: {
+          dataSource: [
+            { value: 'Yes', text: 'Yes' },
+            { value: 'No', text: 'No' }
+          ],
+          valueExpr: 'value',
+          displayExpr: 'text'
+        },
+        allowEditing: true,
+        width: 90,
+        minWidth: 50,
+      },
+      {
+        dataField: 'compliesTo5226202Or5226203',
+        headerCellTemplate: (container) => {
+          // Title of the column header 
+          container.textContent = this.headerTextCompliesTo5226202Or5226203;
+          // Tooltip text associated with the column header
+          container.title = this.headerTextCompliesTo5226202Or5226203;
+        },
+        cssClass: 'narrow-column-header',
+        dataType: 'string',
+        lookup: {
+          dataSource: [
+            { value: 'Yes', text: 'Yes' },
+            { value: 'No', text: 'No' }
+          ],
+          valueExpr: 'value',
+          displayExpr: 'text'
+        },
+        allowEditing: true,
+        width: 90,
+        minWidth: 50,
+      },
+      {
+        dataField: 'compliesTo5226204',
+        headerCellTemplate: (container) => {
+          // Title of the column header 
+          container.textContent = this.headerTextCompliesTo5226204;
+          // Tooltip text associated with the column header
+          container.title = this.headerTextCompliesTo5226204;
+        },
+        cssClass: 'narrow-column-header',
+        dataType: 'string',
+        lookup: {
+          dataSource: [
+            { value: 'Yes', text: 'Yes' },
+            { value: 'No', text: 'No' }
+          ],
+          valueExpr: 'value',
+          displayExpr: 'text'
+        },
+        allowEditing: true,
+        width: 90,
+        minWidth: 50,
+      },
+      {
+        dataField: 'complianceRulesResult',
+        caption: 'Concealed Cables Compliance',
+        allowEditing: false,
+        width: 130,
+        minWidth: 50,
+        calculateDisplayValue: (rowData: any) => rowData.complianceRulesResult ?? '',
       },
     ],
     paging: {
