@@ -40,6 +40,7 @@ export class SplitWindowDrawingFacade {
   }>;
   isWindowDrawingDetached$ = this.store.select(windowDrawingQuery.getIsWindowDrawingDetached);
   activeTakeoff$ = this.store.select(windowDrawingQuery.getActiveTakeoff);
+  isTwoStageCommit$ = this.store.select(windowDrawingQuery.getIsTwoStageCommit);
   broadcastedSetIsWindowDrawingDisabled$: Observable<{
     isWindowDrawingDisabled: boolean;
   }>;

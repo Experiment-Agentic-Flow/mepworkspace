@@ -1961,4 +1961,64 @@ describe('AutocountEffects', () => {
       });
     });
   });
+
+  describe('patchAISymbols$', () => {
+    it('should dispatch patchAISymbolsSuccess on success', () => {
+      const aiSymbolsPatch = {
+        symbolsIds: ['symbol1'],
+        category: AutocountAICategory.FireAlarm,
+      };
+      const updatedAISymbols: AISymbol[] = [
+        {
+          id: 'symbol1',
+          category: AutocountAICategory.FireAlarm,
+          iconUrl: 'iconUrl1',
+          name: 'updatedSymbolName1',
+        },
+      ];
+
+      actions$ = hot('-a-|', {
+        a: AutocountActions.patchAISymbols({ aiSymbolsPatch }),
+      });
+
+      (aiSymbolService.patchAISymbols as jest.Mock).mockReturnValue(of(updatedAISymbols));
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+
+      expect(autocountEffects.patchAISymbols$).toBeObservable(
+        hot('-a-|', {
+          a: AutocountActions.patchAISymbolsSuccess({ updatedAISymbols }),
+        })
+      );
+
+      expect(autocountEffects.patchAISymbols$).toSatisfyOnFlush(() => {
+        expect(aiSymbolService.patchAISymbols).toHaveBeenCalledWith(aiSymbolsPatch);
+      });
+    });
+
+    it('should dispatch patchAISymbolsFailure on error', () => {
+      const aiSymbolsPatch = {
+        symbolsIds: ['symbol1'],
+        category: AutocountAICategory.FireAlarm,
+      };
+
+      (aiSymbolService.patchAISymbols as jest.Mock).mockReturnValue(cold('#', {}, { error: 'error' }));
+
+      actions$ = hot('-a-|', {
+        a: AutocountActions.patchAISymbols({ aiSymbolsPatch }),
+      });
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+
+      expect(autocountEffects.patchAISymbols$).toBeObservable(
+        hot('-a-|', {
+          a: AutocountActions.patchAISymbolsFailure({ error: { error: 'error' } }),
+        })
+      );
+
+      expect(autocountEffects.patchAISymbols$).toSatisfyOnFlush(() => {
+        expect(aiSymbolService.patchAISymbols).toHaveBeenCalledWith(aiSymbolsPatch);
+      });
+    });
+  });
 });
