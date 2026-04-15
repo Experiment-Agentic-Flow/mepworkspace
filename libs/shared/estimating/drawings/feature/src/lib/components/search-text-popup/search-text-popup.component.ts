@@ -1,10 +1,20 @@
-import { Component, ElementRef, Injector, afterNextRender, computed, effect, inject, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  Injector,
+  afterNextRender,
+  computed,
+  effect,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { TranslocoModule } from '@jsverse/transloco';
 import { AngularSvgIconModule } from 'angular-svg-icon';
-
-const MOCK_RESULTS_COUNT = 12;
+import { SearchResultMatch } from '../../models/drawing-ocr-result';
+import { MOCK_DRAWING_OCR_RESULTS } from './mock-drawing-ocr-results';
 
 @Component({
   selector: 'mep-search-text-popup',
@@ -19,6 +29,7 @@ export class SearchTextPopupComponent {
   readonly searchText = signal('');
   readonly searchResultsTotal = signal<number | null>(null);
   readonly currentResultIndex = signal(1);
+  readonly searchResultMatches = signal<SearchResultMatch[]>([]);
 
   readonly hasSearchBeenPerformed = computed(() => this.searchResultsTotal() !== null);
   readonly hasSearchResults = computed(() => (this.searchResultsTotal() ?? 0) > 0);
@@ -36,6 +47,7 @@ export class SearchTextPopupComponent {
   closeSearchTextContainer(): void {
     if (this.isSearchTextVisible()) {
       this.sharedGraphicalTakeoffApi.toggleSearchText();
+      this.clearSearch();
     }
   }
 
@@ -43,6 +55,7 @@ export class SearchTextPopupComponent {
     this.searchText.set('');
     this.searchResultsTotal.set(null);
     this.currentResultIndex.set(1);
+    this.searchResultMatches.set([]);
     this.focusInput();
   }
 
@@ -50,8 +63,21 @@ export class SearchTextPopupComponent {
     if (!this.searchText()) {
       return;
     }
-    this.searchResultsTotal.set(MOCK_RESULTS_COUNT);
-    this.currentResultIndex.set(MOCK_RESULTS_COUNT > 0 ? 1 : 0);
+
+    const query = this.searchText().toLowerCase();
+    const matches: SearchResultMatch[] = [];
+
+    for (const drawing of MOCK_DRAWING_OCR_RESULTS) {
+      for (const element of drawing.ocrElements ?? []) {
+        if (element.text.toLowerCase().includes(query)) {
+          matches.push({ drawingId: drawing.drawingId, element });
+        }
+      }
+    }
+
+    this.searchResultMatches.set(matches);
+    this.searchResultsTotal.set(matches.length);
+    this.currentResultIndex.set(matches.length > 0 ? 1 : 0);
   }
 
   navigatePrevious(): void {
