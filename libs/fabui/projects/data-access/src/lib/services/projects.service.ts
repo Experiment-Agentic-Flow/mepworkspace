@@ -8,7 +8,7 @@ import {
   UpdateProjectRequest,
 } from '@hcworkspace/fabui/projects/model';
 import { withApiMessagesContext } from '@hcworkspace/fabui/shared/api-messages/data-access';
-import { map, Observable } from 'rxjs';
+import { EMPTY, map, Observable, of } from 'rxjs';
 import { ProjectsDataAccessConfig } from '../config/projects.config';
 
 @Injectable({ providedIn: 'root' })

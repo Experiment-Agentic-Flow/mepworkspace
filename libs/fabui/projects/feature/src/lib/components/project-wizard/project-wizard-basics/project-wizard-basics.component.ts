@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, effect, inject, input, InputSignal, OnInit, output, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, InputSignal, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import {
@@ -64,6 +64,7 @@ type BasicsFormGroup = FormGroup<{
 })
 export class ProjectWizardBasicsComponent {
   tcProjects: TCProject[] = [];
+  private firstTime = true;
   readonly project: InputSignal<Partial<ProjectWizardDraft>> = input.required<Partial<ProjectWizardDraft>>();
 
   readonly valueChange = output<Partial<ProjectWizardDraft>>();
@@ -144,10 +145,15 @@ export class ProjectWizardBasicsComponent {
       const draft = this.project();
 
       // Set relevant Corsa Project info from the selected TC Project
-      const tcProjectId = this.project()?.trimbleConnectLinkedProjectId;
-      const tcProject = this.tcProjects.find((p) => p.id === tcProjectId);
-      if (tcProject) {
-        this.updateCorsaProjectFromTCProject(tcProject);
+      if (this.firstTime) {
+        this.firstTime = false;
+        const tcProjectId = this.project()?.trimbleConnectLinkedProjectId;
+        const tcProject = this.tcProjects.find((p) => p.id === tcProjectId);
+        if (tcProject) {
+          this.updateCorsaProjectFromTCProject(tcProject);
+        } else {
+          draft.trimbleConnect = null;
+        }
       }
 
       // Default start date to today if not set
@@ -212,6 +218,10 @@ export class ProjectWizardBasicsComponent {
     draft.projectPhoto = tcProject.thumbnailUrl;
     draft.startDate = draft.startDate ? draft.startDate : tcProject.startDate;
     draft.estimatedCompletion = draft.estimatedCompletion ? draft.estimatedCompletion : tcProject.endDate;
+    draft.trimbleConnect = {
+      projectId: tcProject.id,
+      region: tcProject.region as string,
+    };
   }
 
   //--- get yyyy-mm-dd from (local) Date object for date input

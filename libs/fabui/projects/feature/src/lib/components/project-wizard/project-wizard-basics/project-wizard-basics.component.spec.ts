@@ -200,8 +200,9 @@ describe('ProjectWizardBasicsComponent', () => {
       estimatedCompletion: '2025-02-20T00:00:00.000Z',
     };
 
-    fixture.componentRef.setInput('project', draft);
-    fixture.detectChanges();
+    const syncFixture = TestBed.createComponent(ProjectWizardBasicsComponent);
+    syncFixture.componentRef.setInput('project', draft);
+    syncFixture.detectChanges();
 
     expect(draft.name).toBe('TC Name');
     expect(draft.description).toBe('TC Desc');
