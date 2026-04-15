@@ -7,7 +7,8 @@ export interface Update3DModelRequest<T = string | string[] | PsetDefinition[]> 
 }
 export interface UpdateModelActiveVersionRequest {
   modelId: string;
-  updatedField: string;
+  fieldName: string;
+  updatedValue: string;
 }
 
 export interface Update3DModelRequestCollection {
