@@ -61,4 +61,12 @@ export class BaseAssemblyComponent {
         this.parallelRunsControl.setValue(parallelRuns, { emitEvent: false });
       });
   }
+
+  onLengthChange(length: number) {
+    this.assemblyFacade.lengthChanged(length);
+  }
+
+  onCountChange(count: number) {
+    this.assemblyFacade.countChanged(count);
+  }
 }

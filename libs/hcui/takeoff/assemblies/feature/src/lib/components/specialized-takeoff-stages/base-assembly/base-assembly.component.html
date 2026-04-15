@@ -8,6 +8,8 @@
           [isCountDisabled]="isCountDisabled()"
           [isLengthDisabled]="isLengthDisabled()"
           [isFocused]="true"
+          (lengthChanged)="onLengthChange($event)"
+          (countChanged)="onCountChange($event)"
         ></mep-takeoff-measure>
       </div>
 
