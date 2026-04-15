@@ -5,7 +5,8 @@
     "priceColumnCaption": "Price per Unit",
     "laborColumnCaption": "Labor per Unit",
     "accessoriesTitle": "Accessories",
-    "assemblyDescriptionNotUnique": "Assembly Description must be unique"
+    "assemblyDescriptionNotUnique": "Assembly Description must be unique",
+    "key": "Key"
   },
   "editAssemblyPanel": {
     "editAssembly": "Edit Takeoff Assembly",
