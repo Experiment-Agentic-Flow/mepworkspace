@@ -17,6 +17,7 @@ export class AssemblyFacade {
   previewTotalLabor: Signal<number>;
   assemblyType$: Observable<AssemblyType>;
   assemblyCatalog: Signal<string>;
+  assemblyKey$: Observable<string>;
   isAllAbsoluteAssembly$: Observable<boolean>;
   specializedAssemblyDescription: Signal<string>;
 
@@ -36,6 +37,7 @@ export class AssemblyFacade {
     this.assemblyParallelRuns = this.store.selectSignal(AssemblyTakeoffQuery.getAssemblyParallelRuns);
     this.assemblyType$ = this.store.select(AssemblyTakeoffQuery.getAssemblyType);
     this.assemblyCatalog = this.store.selectSignal(AssemblyTakeoffQuery.getAssemblyCatalog);
+    this.assemblyKey$ = this.store.select(AssemblyTakeoffQuery.getAssemblyKey);
     this.isAllAbsoluteAssembly$ = this.store.select(AssemblyTakeoffQuery.getIsAllAbsoluteAssembly);
     this.hasUnsavedChanges$ = this.store.select(AssemblyTakeoffQuery.getHasUnsavedChanges);
     this.isAssemblyDefinitionChanged$ = this.store.select(AssemblyTakeoffQuery.getIsAssemblyDefinitionChanged);
