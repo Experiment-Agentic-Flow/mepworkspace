@@ -70,6 +70,7 @@ export class UploadFileModalComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.fileProcessingFacade.getManufacturers();
     this.fileProcessingFacade.uploadFileSuccess$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((res) => {
       this.showSuccessMessage(`${res.response.fileName ?? 'File'} ${this.toastMessages.saveSuccess}`);
       this.uploadedFileMetadataComponent()?.uploadFileMetadataForm.reset();
@@ -123,10 +124,6 @@ export class UploadFileModalComponent implements OnInit {
   onFileDelete(): void {
     this.fileProcessingFacade.deleteFile();
     this.onCancelUpload();
-  }
-
-  onManufacturerSearch(searchText: string): void {
-    this.fileProcessingFacade.getManufacturers(searchText);
   }
 
   closeDiscardModal(): void {

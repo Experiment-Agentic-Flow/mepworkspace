@@ -42,10 +42,7 @@ export const deleteFile = createAction('[FileProcessing Page] Delete File', prop
 export const deleteFileSuccess = createAction('[FileProcessing Page] Delete File Success');
 export const deleteFileFailure = createAction('[FileProcessing Page] Delete File Failure', props<{ error: string }>());
 
-export const loadManufacturers = createAction(
-  '[FileProcessing Page] Load Manufacturers',
-  props<{ searchText: string }>()
-);
+export const loadManufacturers = createAction('[FileProcessing Page] Load Manufacturers');
 export const loadManufacturersSuccess = createAction(
   '[FileProcessing Page] Load Manufacturers Success',
   props<{ manufacturers: Manufacturer[] }>()
