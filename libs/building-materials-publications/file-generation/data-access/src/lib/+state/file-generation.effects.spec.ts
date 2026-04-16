@@ -8,6 +8,7 @@ import * as FileGenerationActions from './file-generation.actions';
 import { FileGenerationEffects } from './file-generation.effects';
 import { FileGenerationService } from '../services/file-generation/file-generation.service';
 import {
+  Export,
   FieldSet,
   Format,
   Manufacturer,
@@ -18,11 +19,14 @@ describe('FileGenerationEffects', () => {
   let actions$: Observable<Action>;
   let effects: FileGenerationEffects;
   let fileGenerationService: {
+    getExports: jest.Mock;
     getPublicationTypes: jest.Mock;
     getManufacturers: jest.Mock;
     getFormats: jest.Mock;
     getFieldSets: jest.Mock;
   };
+
+  const exports: Export[] = [{ id: '1', publicationType: 'ED', fileName: 'ED_Export_File.pdf' } as Export];
 
   const publicationTypes: PublicationType[] = [
     {
@@ -58,6 +62,7 @@ describe('FileGenerationEffects', () => {
 
   beforeEach(() => {
     fileGenerationService = {
+      getExports: jest.fn(),
       getPublicationTypes: jest.fn(),
       getManufacturers: jest.fn(),
       getFormats: jest.fn(),
@@ -153,6 +158,44 @@ describe('FileGenerationEffects', () => {
         expect(action).toEqual(
           FileGenerationActions.loadPublicationTypesFailure({ error: 'Failed to load publication types' })
         );
+        done();
+      });
+    });
+  });
+
+  describe('loadExports$', () => {
+    it('should dispatch loadExportsSuccess when service call succeeds', (done) => {
+      fileGenerationService.getExports.mockReturnValue(of(exports));
+
+      actions$ = of(FileGenerationActions.loadExports());
+
+      effects.loadExports$.subscribe((action) => {
+        expect(fileGenerationService.getExports).toHaveBeenCalledTimes(1);
+        expect(action).toEqual(FileGenerationActions.loadExportsSuccess({ exports: exports }));
+        done();
+      });
+    });
+
+    it('should dispatch loadExportsFailure with service error message', (done) => {
+      fileGenerationService.getExports.mockReturnValue(
+        throwError(() => ({ message: 'Service failed to load exports' }))
+      );
+
+      actions$ = of(FileGenerationActions.loadExports());
+
+      effects.loadExports$.subscribe((action) => {
+        expect(action).toEqual(FileGenerationActions.loadExportsFailure({ error: 'Service failed to load exports' }));
+        done();
+      });
+    });
+
+    it('should dispatch loadExportsFailure with fallback message when error message is missing', (done) => {
+      fileGenerationService.getExports.mockReturnValue(throwError(() => ({ status: 500 })));
+
+      actions$ = of(FileGenerationActions.loadExports());
+
+      effects.loadExports$.subscribe((action) => {
+        expect(action).toEqual(FileGenerationActions.loadExportsFailure({ error: 'Failed to load exports' }));
         done();
       });
     });

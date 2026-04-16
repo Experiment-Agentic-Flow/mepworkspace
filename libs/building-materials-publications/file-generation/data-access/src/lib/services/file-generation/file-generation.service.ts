@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { delay, Observable, of } from 'rxjs';
 import {
+  Export,
   FieldSet,
   Format,
   Manufacturer,
@@ -16,20 +17,12 @@ export class FileGenerationService {
   private readonly httpClient = inject(HttpClient);
   private readonly baseUri = inject(CONTENT_BASE_URI);
 
-  getPublicationTypes(mockResponse: boolean = true): Observable<PublicationType[]> {
-    // TODO: Remove mock data when BE will be ready
-    if (mockResponse) {
-      const mockPublicationTypes: PublicationType[] = [
-        { publicationKey: 1, shortName: 'ED', name: 'Electrical Distributor Price Directory' },
-        { publicationKey: 2, shortName: 'ES', name: 'Electrical Supplies Price Directory' },
-        { publicationKey: 5, shortName: 'ETB', name: 'Electrical Trade Book' },
-        { publicationKey: 6, shortName: 'NPI', name: 'National Price Index' },
-      ];
+  getExports(): Observable<Export[]> {
+    return this.httpClient.get<Export[]>(`${this.baseUri}/Exports`);
+  }
 
-      return of<PublicationType[]>(mockPublicationTypes).pipe(delay(500));
-    }
-
-    return this.httpClient.get<PublicationType[]>(`${this.baseUri}/publicationTypes`);
+  getPublicationTypes(): Observable<PublicationType[]> {
+    return this.httpClient.get<PublicationType[]>(`${this.baseUri}/Types`);
   }
 
   getManufacturers(mockResponse: boolean = true): Observable<Manufacturer[]> {
@@ -124,37 +117,11 @@ export class FileGenerationService {
     return this.httpClient.get<Manufacturer[]>(`${this.baseUri}/manufacturers`);
   }
 
-  getFormats(mockResponse: boolean = true): Observable<Format[]> {
-    // TODO: Remove mock data when BE will be ready
-    if (mockResponse) {
-      const mockFormats: Format[] = [
-        { key: 1, name: 'ED General' },
-        { key: 2, name: 'ES General' },
-        { key: 3, name: 'ES Multiven' },
-        { key: 4, name: 'ETB General' },
-        { key: 5, name: 'NPI General' },
-      ];
-
-      return of<Format[]>(mockFormats).pipe(delay(500));
-    }
-
-    return this.httpClient.get<Format[]>(`${this.baseUri}/formats`);
+  getFormats(): Observable<Format[]> {
+    return this.httpClient.get<Format[]>(`${this.baseUri}/Formats`);
   }
 
-  getFieldSets(mockResponse: boolean = true): Observable<FieldSet[]> {
-    // TODO: Remove mock data when BE will be ready
-    if (mockResponse) {
-      const mockFieldSets: FieldSet[] = [
-        { key: 1, name: 'ED General' },
-        { key: 2, name: 'ES General' },
-        { key: 3, name: 'ES Multiven' },
-        { key: 4, name: 'ETB General' },
-        { key: 5, name: 'NPI General' },
-      ];
-
-      return of<FieldSet[]>(mockFieldSets).pipe(delay(500));
-    }
-
-    return this.httpClient.get<FieldSet[]>(`${this.baseUri}/fieldSets`);
+  getFieldSets(): Observable<FieldSet[]> {
+    return this.httpClient.get<FieldSet[]>(`${this.baseUri}/FieldSets`);
   }
 }

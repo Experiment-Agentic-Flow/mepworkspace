@@ -21,6 +21,24 @@ export class FileGenerationEffects {
     )
   );
 
+  loadExports$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileGenerationActions.loadExports),
+      switchMap(() =>
+        this.fileGenerationService.getExports().pipe(
+          map((exports) => FileGenerationActions.loadExportsSuccess({ exports })),
+          catchError((error) =>
+            of(
+              FileGenerationActions.loadExportsFailure({
+                error: error?.message ?? 'Failed to load exports',
+              })
+            )
+          )
+        )
+      )
+    )
+  );
+
   loadPublicationTypes$ = createEffect(() =>
     this.actions$.pipe(
       ofType(FileGenerationActions.loadPublicationTypes),
