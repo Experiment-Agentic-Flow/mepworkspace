@@ -227,6 +227,15 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
       this.coreTakeoffFacade.updateTakeoffCount(qty?.countedCount || null);
       this.coreTakeoffFacade.updateTakeoffLength(qty?.countedLength || null);
     });
+
+    const returnedIsSearchTextVisible = (window['returnStateOptions'] as { isSearchTextVisible?: boolean })?.isSearchTextVisible;
+    if (
+      typeof returnedIsSearchTextVisible === 'boolean' &&
+      this.sharedGraphicalTakeoffApi.isSearchTextVisible() !== returnedIsSearchTextVisible
+    ) {
+      this.sharedGraphicalTakeoffApi.toggleSearchText();
+    }
+    delete window['returnStateOptions'];
   }
 
   ngAfterViewInit(): void {
