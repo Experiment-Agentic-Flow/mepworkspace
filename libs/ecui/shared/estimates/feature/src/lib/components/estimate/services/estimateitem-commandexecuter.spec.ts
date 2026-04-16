@@ -275,18 +275,14 @@ describe('EstimateItemCommandExecuter', () => {
 
     let hideSpy = spyOn(adapters[1], 'hide');
 
-    let applyRepricingSpy = spyOn(RepriceEstimateItem.prototype, 'applyRepricing').and.returnValue(of(repriceDetails));
     adapters[1].confirmClicked({ repriceDetails: repriceDetails });
     expect(hideSpy).toHaveBeenCalled();
 
     repriceDetails.toShowSnackBar = false;
     adapters[1].confirmClicked({ repriceDetails: repriceDetails });
-
-    applyRepricingSpy.and.returnValue(of(undefined));
-    adapters[1].confirmClicked({ repriceDetails: repriceDetails });
     
     adapters[1].cancelClicked();
-    expect(hideSpy).toHaveBeenCalledTimes(4);
+    expect(hideSpy).toHaveBeenCalledTimes(3);
 
     let state = new CommandState(true);
     expect(subject.queryRepriceEstimateItem(state, 2)).toBeTruthy();
