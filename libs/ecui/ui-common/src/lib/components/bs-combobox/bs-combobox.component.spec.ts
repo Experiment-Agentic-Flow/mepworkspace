@@ -260,10 +260,19 @@ describe(BsComboBoxComponent.name, () => {
 
     component.editable = false;
     
+    component.buttonKeyDown({ key: KeyboardEventKey.Enter, preventDefault:()=>{}, stopPropagation:()=>{}} as KeyboardEvent);
+    expect(component.focused).toBeTruthy();
+    expect(document.getElementById(component.id + "List").classList.contains('show')).toBeTruthy();
+
     component.onClickEditableText({} as MouseEvent);
     component.onBlurEditableText({} as FocusEvent);
 
-    component.editable = true;
+    component.collapse();
+    expect(document.getElementById(component.id + "List").classList.contains('show')).toBeFalsy();
+
+    component.buttonKeyDown({ key: KeyboardEventKey.ArrowDown, preventDefault:()=>{}, stopPropagation:()=>{}} as KeyboardEvent);
+    expect(document.getElementById(component.id + "List").classList.contains('show')).toBeTruthy();
+    
     component.onBlurEditableText({} as FocusEvent);
     component.editable = false;
 
