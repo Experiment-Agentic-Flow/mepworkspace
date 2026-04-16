@@ -14,13 +14,13 @@ import { canCaptureReturnUrl } from './guards/return-url.guard';
 import { menuType } from './menu/menu-type';
 import { MepCustomerComponent } from './mep-customer/mep-customer.component';
 
-//---
 import {
   ProjectDetailsPageComponent,
   ProjectEditorPageComponent,
   ProjectListPageComponent,
   ProjectWizardPageComponent,
 } from '@hcworkspace/fabui/projects/feature';
+import { SettingsPageComponent } from '@hcworkspace/fabui/settings/feature';
 import {
   DetachedBOMPanelComponent,
   //Viewer3DPageComponent,
@@ -233,6 +233,22 @@ export const appRoutes: Route[] = [
       isNavigationHidden: true,
       isMenuHidden: true,
       layout: 'minimal',
+    },
+  },
+  {
+    path: 'settings',
+    loadComponent: () => SettingsPageComponent,
+    canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
+    title: 'Settings',
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: false,
+        isApplicationIconInteractive: true,
+        isGainsightHidden: true,
+        isUserSettingsHidden: false,
+      },
+      isSidebarShown: true,
+      menuType: menuType.home,
     },
   },
   {

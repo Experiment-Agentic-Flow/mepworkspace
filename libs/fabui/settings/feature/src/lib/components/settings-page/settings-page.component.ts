@@ -16,4 +16,4 @@ import { featureScopeFactory } from '../../transloco.scope';
   styleUrl: './settings-page.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class SettingsPage {}
+export class SettingsPageComponent {}
