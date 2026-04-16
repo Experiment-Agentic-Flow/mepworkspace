@@ -173,6 +173,7 @@ import { ViewsDataAccessStateService } from './module-services/views-data-access
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
 import { COMPANY_SETUP_FEATURE_KEY, companySetupReducer, initialCompanySetupState } from './+state/company-setup/company-setup.reducer';
 import { provideUserCompanySettingsConfig } from '@hcworkspace/shared/estimating/user-company-settings/api';
+import { provideUserProfileConfig, UserProfileConfig } from '@hcworkspace/shared/user-profile/api';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {};
@@ -282,6 +283,11 @@ const env = browserWindow['__environment'] || {};
     provideUserCompanySettingsConfig(() => {
       return {
         feature_companyDetails: signal(environment.featureCompanyDetails)
+      };
+    }),
+    provideUserProfileConfig((): UserProfileConfig => {
+      return {
+        isNewUserProfileEnabled: signal(true),
       };
     }),
   ],
