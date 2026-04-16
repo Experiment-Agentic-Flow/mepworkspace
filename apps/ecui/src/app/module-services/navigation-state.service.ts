@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { TitleBarService } from '@hcworkspace/ecui/ui-common';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
@@ -22,12 +23,15 @@ export class NavigationStateService implements StateService {
     private customerFacade: CustomerFacade,
     private menuConfigFactory: MenuConfigFactory,
     private navigationFacade: NavigationFacade,
+    private titleBarService: TitleBarService,
   ) {
     this.isAuthenticated$ = this.mepAuthenticationFacade.isAuthenticated$;
     this.canSignOut$ = of(true);
     this.userName$ = this.mepAuthenticationFacade.userName$;
     this.companyName$ = this.customerFacade.customer$.pipe(map((customer) => customer?.accountName));
-    this.headerText$ = of('');
+    this.headerText$ = this.titleBarService.titleBarItem$.pipe(
+      map((item) => item?.name ?? '')
+    );
 
     this.menuOptions$ = combineLatest([this.navigationFacade.menuType$, this.navigationFacade.isMenuTypeLoaded$]).pipe(
       filter(([menuType, isLoaded]) => menuType && isLoaded),
