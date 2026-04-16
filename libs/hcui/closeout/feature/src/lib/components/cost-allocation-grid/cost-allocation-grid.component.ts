@@ -48,10 +48,13 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
   private messageElement: Element | null = null;
   private lastSelectedRowKeys: string[] = [];
   private isApplyingNavigationFilter = false;
+  private isRestoringColumnWidths = false;
+  private savedColumnWidths: { index: number; width: number | string }[] = [];
+  private savedGridWidth: number | null = null;
   // Tolerance for floating-point comparison (0.005 allows for rounding errors in 3 decimal places)
   private readonly floatingPointTolerance = 0.005;
 
-  gridOptions: MEPGridOptions;
+  gridOptions!: MEPGridOptions;
 
   constructor() {
     // Reactively update grid data when cost allocations change (e.g., after WBS allocation updates)
@@ -82,15 +85,20 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
 
       // Emit the full selected CostAllocation objects
       const selectedIds = e.selectedRowKeys || [];
-      const selectedAllocations = this.costAllocations().filter(allocation =>
-        selectedIds.includes(allocation.id)
-      );
+      const selectedAllocations = this.costAllocations().filter((allocation) => selectedIds.includes(allocation.id));
       this.selectedItemsChanged.emit(selectedAllocations);
     };
     this.gridOptions.onOptionChanged = (e: any) => {
       // Matches changes to column filter properties so selection is cleared when a filter is applied
       const filterChangePattern = /columns\[\d+\]\.(filterValue|filterValues|selectedFilterOperation)/;
+      const widthChangePattern = /columns\[\d+\]\.(width|visibleWidth)/;
+
+      if (widthChangePattern.test(e.fullName)) {
+        this.saveColumnWidths(e.component);
+      }
+
       if (filterChangePattern.test(e.fullName)) {
+        this.saveColumnWidths(e.component);
         e.component.clearSelection();
         if (!this.isApplyingNavigationFilter && history.state?.filterByCostCategory) {
           const { filterByCostCategory: _, selectedCostItemIds: __, ...remainingState } = history.state;
@@ -98,7 +106,25 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
         }
       }
     };
-    this.gridOptions.onCellClick = (e: DxDataGridTypes.CellClickEvent<CostAllocationSource, string>) => this.handleReadOnlyCellClick(e);
+    this.gridOptions.onContentReady = (e: any) => {
+      if (this.isRestoringColumnWidths) {
+        this.toggleNoDataInfographic();
+        return;
+      }
+
+      const visibleRowCount = e.component.totalCount();
+      if (visibleRowCount > 0) {
+        this.savedGridWidth = e.component.element()?.offsetWidth ?? null;
+        this.saveColumnWidths(e.component);
+        this.clearGridMinWidth(e.component);
+      } else if (this.savedColumnWidths.length > 0) {
+        this.restoreColumnWidths(e.component);
+      }
+
+      this.toggleNoDataInfographic();
+    };
+    this.gridOptions.onCellClick = (e: DxDataGridTypes.CellClickEvent<CostAllocationSource, string>) =>
+      this.handleReadOnlyCellClick(e);
     this.itemCountChanged.emit(costAllocationsSource.length);
   }
 
@@ -108,8 +134,12 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
     this.observer = new MutationObserver(() => {
       const infographic = this.elementRef.nativeElement.querySelector('#noDataInfographic');
       if (infographic) {
-        this.observer.disconnect();
-        setTimeout(() => this.addNoDataText(), 100);
+        if (this.costAllocations().length === 0) {
+          this.observer?.disconnect();
+          setTimeout(() => this.addNoDataText(), 100);
+        } else {
+          infographic.style.display = 'none';
+        }
       }
     });
 
@@ -120,8 +150,12 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
 
     setTimeout(() => {
       if (document.getElementById('noDataInfographic')) {
-        this.observer.disconnect();
-        this.addNoDataText();
+        if (this.costAllocations().length === 0) {
+          this.observer?.disconnect();
+          this.addNoDataText();
+        } else {
+          this.toggleNoDataInfographic();
+        }
       }
     }, 200);
   }
@@ -167,6 +201,64 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
     this.messageElement.addEventListener('navigate', this.handleNavigate);
   }
 
+  private toggleNoDataInfographic(): void {
+    const infographic = this.elementRef.nativeElement.querySelector('#noDataInfographic');
+    if (!infographic) {
+      return;
+    }
+
+    infographic.style.display = this.costAllocations().length > 0 ? 'none' : '';
+  }
+
+  private saveColumnWidths(gridInstance: any): void {
+    const columnCount = gridInstance.columnCount();
+    const widths: { index: number; width: number | string }[] = [];
+
+    for (let index = 0; index < columnCount; index++) {
+      const column = gridInstance.columnOption(index);
+      // Prefer the rendered width so we preserve "fit content" results exactly.
+      const width = column?.visibleWidth ?? column?.width;
+      if (width !== undefined && width !== null) {
+        widths.push({ index, width });
+      }
+    }
+
+    if (widths.length > 0) {
+      this.savedColumnWidths = widths;
+    }
+  }
+
+  private restoreColumnWidths(gridInstance: any): void {
+    this.isRestoringColumnWidths = true;
+
+    // Lock the grid element to its last non-empty width so DevExtreme cannot
+    // shrink the overall widget via an inline max-width recalculation.
+    if (this.savedGridWidth !== null) {
+      const el = gridInstance.element();
+      if (el) {
+        el.style.minWidth = `${this.savedGridWidth}px`;
+      }
+    }
+
+    gridInstance.beginUpdate();
+    try {
+      this.savedColumnWidths.forEach(({ index, width }) => {
+        gridInstance.columnOption(index, 'width', width);
+      });
+    } finally {
+      gridInstance.endUpdate();
+      gridInstance.updateDimensions();
+      this.isRestoringColumnWidths = false;
+    }
+  }
+
+  private clearGridMinWidth(gridInstance: any): void {
+    const el = gridInstance.element();
+    if (el) {
+      el.style.minWidth = '';
+    }
+  }
+
   private applyNavigationFilter(): void {
     const navigationState = this.router.currentNavigation()?.extras?.state || history.state;
     const filterByCostCategory = navigationState?.['filterByCostCategory'];
@@ -193,8 +285,8 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
 
   private autoSelectCostItems(costGroupName: string, costItemIds: string[]): void {
     const matchingIds = this.costAllocations()
-      .filter(ca => ca.costGroupName === costGroupName && costItemIds.includes(ca.costItemId))
-      .map(ca => ca.id);
+      .filter((ca) => ca.costGroupName === costGroupName && costItemIds.includes(ca.costItemId))
+      .map((ca) => ca.id);
 
     if (matchingIds.length > 0) {
       // Defer selection to allow the grid to re-render after the filter is applied
@@ -256,14 +348,14 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
    */
   private mapToCostAllocationSources(
     allocations: CostAllocation[],
-    trees = this.hcuiEstimatesApi.estimateWbsTreeList(),
+    trees = this.hcuiEstimatesApi.estimateWbsTreeList()
   ): CostAllocationSource[] {
-    const treeFieldMap = (trees || []).map(tree => ({
+    const treeFieldMap = (trees || []).map((tree) => ({
       id: tree.id,
       fieldName: this.getWbsDataFieldName(tree.name),
     }));
 
-    return allocations.map(allocation => {
+    return allocations.map((allocation) => {
       const source: Record<string, any> = {
         id: allocation.id,
         description: allocation.description,
@@ -272,7 +364,7 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
       };
 
       const percentageByCategory = new Map<string, number>();
-      (allocation.wbsCostAllocations || []).forEach(wbs => {
+      (allocation.wbsCostAllocations || []).forEach((wbs) => {
         const current = percentageByCategory.get(wbs.categoryId) || 0;
         percentageByCategory.set(wbs.categoryId, current + (wbs.allocatedPercentage || 0));
       });
@@ -288,14 +380,13 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
   }
 
   private getWbsDataFieldName(treeName: string): string {
-    return treeName === 'Work Breakdown'
-      ? 'workBreakdown1'
-      : treeName.charAt(0).toLowerCase() + treeName.slice(1);
+    return treeName === 'Work Breakdown' ? 'workBreakdown1' : treeName.charAt(0).toLowerCase() + treeName.slice(1);
   }
 
   private getAllocationStatusFromPercentage(percentage: number): AllocationStatus {
     if (Math.abs(percentage - 100) <= this.floatingPointTolerance) return AllocationStatus.Allocated;
-    if (percentage > this.floatingPointTolerance && percentage < 100 - this.floatingPointTolerance) return AllocationStatus.PartlyAllocated;
+    if (percentage > this.floatingPointTolerance && percentage < 100 - this.floatingPointTolerance)
+      return AllocationStatus.PartlyAllocated;
     return AllocationStatus.NotAllocated;
   }
 
