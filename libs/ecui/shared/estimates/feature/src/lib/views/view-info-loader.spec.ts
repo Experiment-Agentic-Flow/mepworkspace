@@ -5,9 +5,9 @@ import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { ViewInfoLoader } from './view-info-loader';
 import { ProjectViewService, ProjectViewDto } from "@hcworkspace/ecui/shared/projects/data-access";
 import { ViewInfoKeys, ViewInfo, ViewInfoType } from '@hcworkspace/ecui/ui-common';
-import { DefaultTwineViews, StateService } from "@hcworkspace/ecui/shared/estimates/feature";
+import { DefaultTwineViews } from "@hcworkspace/ecui/shared/estimates/feature";
 import { UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
-import { UserAppDataViewModel, UserAppSettingsViews, UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
+import { UserAppSettingsViews } from '@hcworkspace/ecui/ui-common-model';
 
 describe('ViewInfoLoader', () => {
     let subject: ViewInfoLoader;
@@ -21,7 +21,7 @@ describe('ViewInfoLoader', () => {
 
         const userAppSettingManagerStub = <any>{
             getSettingByKeys(key) {
-              return of();
+              return of({});
             },
       
             setSettingByKeys(value, key) {},
@@ -77,6 +77,30 @@ describe('ViewInfoLoader', () => {
         subject.setDefaultViewId(ViewInfoKeys.Takeoff);
     });
 
+    describe('getPinnedViews', () => {
+      it('should getPinnedViews', () => {
+        let result:  {id: string, name: string, type: string}[] = [{id: '1', name: 'name', type: 'type'}];
+        const userAppSettingManager = TestBed.inject(UserAppSettingManager);
+        spyOn(userAppSettingManager, 'getSettingByKeys').and.returnValue(of(result));
+
+        subject.getPinnedViews().subscribe((views) => {
+          expect(Array.isArray(views)).toBe(true);
+          expect(views.length).toBe(1);
+        });
+      }); 
+
+      it('should getPinnedViews when setting is undefined', () => {
+        let result:  {id: string, name: string, type: string}[]; // undefined
+        const userAppSettingManager = TestBed.inject(UserAppSettingManager);
+        spyOn(userAppSettingManager, 'getSettingByKeys').and.returnValue(of(result));
+
+        subject.getPinnedViews().subscribe((views) => {
+          // expect the undefined to be returned as an empty array
+          expect(Array.isArray(views)).toBe(true); 
+          expect(views.length).toBe(0);
+        });
+      }); 
+    }); 
 
     it('can restore TV', () => {
         const views = subject.getViewInfoList(undefined);

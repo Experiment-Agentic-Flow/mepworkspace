@@ -518,9 +518,9 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
       .pipe(take(1))
       .subscribe((dontAskClipboardFireFox: boolean) => {
 
-    this.bannerSub = this.bannerService.messageRead.subscribe(() => this.showClipboardModal());
+      this.bannerSub = this.bannerService.messageRead.subscribe(() => this.showClipboardModal());
     
-      if (dontAskClipboardFireFox)
+      if (!dontAskClipboardFireFox)
         this.bannerService.showMessage('spreadsheet', this.translation.translate('spreadsheet.banner.message'), this.translation.translate('spreadsheet.banner.buttonText'));
     });
   }

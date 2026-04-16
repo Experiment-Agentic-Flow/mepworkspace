@@ -2687,7 +2687,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     .pipe(take(1))
     .subscribe((gridOptions: GridOptions) => {
       this.gridOptionsPopup.gridOptions = gridOptions ? {...gridOptions} : new GridOptions();
-    this.gridOptionsModal.show();
+      this.gridOptionsModal.show();
     });
   }
 
@@ -3686,9 +3686,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   gridCellClicked(event: { event: MouseEvent; rowIndex: number; columnIndex: number }) { }
 
-  gridCellDblClicked(event: { event: MouseEvent; rowIndex: number; columnIndex: number }) {
+  gridCellDblClicked(event: { event: MouseEvent; rowIndex: number; columnIndex: number }): boolean  {
     const row = this.viewState.getRowAtIndex(event.rowIndex);
     const columnInfo = this.viewState.getColumnAtIndex(event.columnIndex);
+    let handled = false;
 
     if (ViewRow.isDataItemRow(row) && columnInfo && row.dataItem instanceof EstimateItem) {
       const estItem = row.dataItem as EstimateItem;
@@ -3701,22 +3702,17 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         FieldPath.nameof<CostItem>("nameFromCode")
       );
 
-      if (!(isCostCodeField || isCostCodeByNameField)) {
-        if (this.isChoosable && this.isChoosable(row.dataItem, columnInfo.fieldName).canOpenChooser) {
-          //this.openChooseBoxDialog();
+      if (this.isChoosable && this.isChoosable(row.dataItem, columnInfo.fieldName).canOpenChooser) {
+        handled = true;
+        if (isCostCodeField || isCostCodeByNameField) {
+          this.openChooseCrewDialog();
+        } else if (estItem.getWbsItemAndFieldName(columnInfo.fieldName)) {
           this.showChooseWbsItemDialog();          
-        }
-      } else {
-        const cit = estItem.getCostItemAndTypeFromFieldName(columnInfo.fieldName);        
-        if (cit) {
-          const isLaborCrewField = cit.costType.costCategory === CostCategory.Labor;
-
-          if (isLaborCrewField) {
-            this.openChooseCrewDialog();
-          }
         }
       }
     }
+
+    return handled;
   }
 
   gridRowHeaderDblClicked(event: { event: MouseEvent; rowIndex: number }) {

@@ -8,7 +8,7 @@ import { CellRange, SelectionMode, CellRangeEventArgs, CellEditEndingEventArgs, 
 import { WjMenu, WjContextMenu } from '@mescius/wijmo.angular2.input';
 import { WjFlexGrid, WjFlexGridColumn, WjFlexGridCellTemplate } from '@mescius/wijmo.angular2.grid';
 import { of } from 'rxjs';
-import { FindCommandNames, SelectionCellRange, UserAppSettingManager, ViewSelection } from '@hcworkspace/ecui/ui-common';
+import { BannerService, FindCommandNames, SelectionCellRange, UserAppSettingManager, ViewSelection } from '@hcworkspace/ecui/ui-common';
 import { SpreadsheetComponent } from './spreadsheet.component';
 import { InsertColumnComponent } from './insert-column/insert-column.component';
 import { UnitCustomEditor, UnitEditorComponent } from './unit-editor/unit-editor.component';
@@ -1087,10 +1087,13 @@ describe(SpreadsheetComponent.name, () => {
 
   describe('handleClipboard', () => {
     it('should work w/ banner', () => {
-      const service: UserAppSettingManager = TestBed.inject(UserAppSettingManager);
-      const serviceSpyOn = jest.spyOn(service, 'getSettingByKeys');  
-      serviceSpyOn.mockReturnValue(of(true));
+      let dontAskClipboardFireFox = false
+      const userAppSettingManager = TestBed.inject(UserAppSettingManager);
+      const service = TestBed.inject(BannerService);
+      const settingsSpyOn = jest.spyOn(userAppSettingManager, 'getSettingByKeys').mockReturnValue(of(dontAskClipboardFireFox));  
+      const serviceSpyOn = jest.spyOn(service, 'showMessage');  
       component.handleClipboard();
+      expect(settingsSpyOn).toHaveBeenCalled();
       expect(serviceSpyOn).toHaveBeenCalled();
     });
   });
