@@ -336,8 +336,11 @@
         "noAvailableTags": "No available tags",
         "loadingTags": "Loading tags...",
         "addTagPlaceholder": "Example: healthcare, prefabrication, east-region",
+        "maxTagsPlaceholder": "Maximum of {{max}} tags reached. Remove a tag to add another.",
         "description": "Categorize the project for search and filtering.",
         "label": "Tags",
+        "of": "of",
+        "tags": "tags",
         "noTagsYet": "No tags yet. Add tags to improve searchability and filtering.",
         "removeTagAriaLabel": "Remove tag {{tag}}"
       }
