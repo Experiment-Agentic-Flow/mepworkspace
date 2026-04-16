@@ -1,7 +1,48 @@
 @use '../../core/colors.scss' as colors;
 @use '../../core/theme-variables.scss' as theme-variables;
 @use '../../core/font.scss' as font;
+@use '../../core/inputs.scss' as inputs;
 
+:host ::ng-deep dx-number-box.theme-input.dx-texteditor {
+  padding: unset;
+  @include inputs.themeInputWrapper;
+
+  &.dx-state-disabled {
+    @include inputs.themeInputDisabled;
+  }
+
+  &.dx-state-focused {
+    @include inputs.themeInputFocused;
+  }
+
+  &.dx-state-hover:not(.dx-state-focused) {
+    @include inputs.themeInputHover;
+    box-shadow: none;
+  }
+
+  &.invalid {
+    @include inputs.themeInputInvalid;
+  }
+
+  .dx-placeholder {
+    @include inputs.themeInputPlaceholder;
+  }
+
+  // input field wrapper
+  .dx-texteditor-container {
+    height: theme-variables.$spacing-05;
+  }
+
+  // input field
+  .dx-texteditor-input {
+    @include inputs.themeInputText;
+    height: theme-variables.$spacing-05;
+    min-height: unset;
+  }
+}
+
+//class .dx-number-input appears to be no longer present in the latest devextreme version.
+// Keeping styling here until confirmed at which point we can remove
 :host ::ng-deep .dx-number-input {
   border-radius: 0;
   outline: none;
