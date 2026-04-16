@@ -161,7 +161,7 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
           this.observer?.disconnect();
           setTimeout(() => this.addNoDataText(), 100);
         } else {
-          infographic.style.display = 'none';
+          this.toggleNoDataInfographic();
         }
       }
     });
