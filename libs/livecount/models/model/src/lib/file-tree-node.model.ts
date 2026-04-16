@@ -1,33 +1,22 @@
-import { ConnectFileOrFolderItem } from '@hcworkspace/shared/estimating/drawings/model';
-import { ConnectFileVersion } from '@hcworkspace/shared/platform/projects/model';
-import { Observable } from 'rxjs';
-
-/** Extends a file/folder item with an optional versions array populated after version API calls.
- *  ConnectFileVersion[] is used directly — no intermediate mapping type needed. */
-export type FileWithVersions = ConnectFileOrFolderItem & {
-  /** Present when the file has more than one version in TC */
-  versions?: ConnectFileVersion[];
-  /** Lazy, cached observable (shareReplay(1)) that resolves the file with versions populated.
-   *  Fires the getFileVersions API call only on first subscription; subsequent subscribers
-   *  (e.g. re-selecting the same folder) receive the cached result with no new network request. */
-  versionsLoaded$?: Observable<FileWithVersions>;
-};
-
-/** Discriminates the three kinds of nodes rendered in the DX tree. */
-export type NodeType = 'file-parent' | 'file-leaf' | 'version';
-
-/**
- * Represents one node in the DevExtreme tree view.
- * - file-parent: a file with multiple versions (has child items[])
- * - file-leaf:   a file with only one version (directly selectable)
- * - version:     a child version node under a file-parent
- */
+/** Parent node representing a model file in the tree view. */
 export interface FileTreeNode {
   id: string;
-  text: string;
-  nodeType: NodeType;
-  parentFileId?: string;        // version nodes only — id of the parent file
-  version?: ConnectFileVersion; // version nodes only
-  items?: FileTreeNode[];       // file-parent nodes only
+  /** Display text shown in the tree view. */
+  description: string;
+  items: VersionTreeNode[];
+}
+
+/** Child node representing a specific version of a model file. */
+export interface VersionTreeNode extends Omit<FileTreeNode, 'items'> {
+  fileId: string;
+  /**
+   * Raw version name used for model versioning logic.
+   * Differs from `description` which may include a formatted suffix (e.g. "v{revision}")
+   * when rendered as a child node, or match the file name when rendered flat for single-version files.
+   */
+  versionName: string;
+  isDisabled: boolean;
+  /** Tooltip text explaining why this version is disabled. */
+  disableInfo?: string;
 }
 

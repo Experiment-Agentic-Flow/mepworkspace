@@ -1,10 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { ModelGridColumnDefinition } from './model-grid-column-definition';
 import { ModelGridConfig } from './model-grid.config';
-import { StateService } from '../../../application-services/state.service';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 
 describe('ModelGridConfig', () => {
@@ -36,7 +36,7 @@ describe('ModelGridConfig', () => {
     getFlagStatus: jest.fn(() => () => hasModelVersionsFeatureFlag),
   };
 
-  const stateServiceStub = MockService(StateService, {
+  const authenticateApiStub = MockService(AuthenticateApi, {
     userId$: EMPTY,
   });
 
@@ -46,7 +46,7 @@ describe('ModelGridConfig', () => {
 
     TestBed.configureTestingModule({
       providers: [ModelGridConfig, { provide: ModelGridColumnDefinition, useValue: ModelGridColumnDefinitionMock },
-        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: AuthenticateApi, useFactory: () => authenticateApiStub },
         { provide: FeatureFlagsApi, useValue: featureFlagsApiStub }],
     });
   });
@@ -93,8 +93,8 @@ describe('ModelGridConfig', () => {
   });
 
   it('should set grid state key with user id', () => {
-    const stateServiceStub = TestBed.inject(StateService);
-    stateServiceStub.userId$ = of('1');
+    const authenticateApiStub = TestBed.inject(AuthenticateApi);
+    authenticateApiStub.userId$ = of('1');
 
     const config = TestBed.inject(ModelGridConfig);
     expect(config.options).toBeDefined();

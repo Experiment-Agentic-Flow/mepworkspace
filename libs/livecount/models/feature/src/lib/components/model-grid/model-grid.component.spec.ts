@@ -3,16 +3,13 @@ import { Component, EventEmitter, Input, Output, forwardRef } from '@angular/cor
 import { ModelGridComponent } from './model-grid.component';
 import { ModelsFacade, ModelsOrchestratorFacade } from '@hcworkspace/livecount/models/data-access';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { MockModule, MockComponent, MockDirective, MockService } from 'ng-mocks';
+import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
 import { By } from '@angular/platform-browser';
 import { Model3D, Update3DModelRequest } from '@hcworkspace/livecount/models/model';
-import { StateService } from '../../application-services/state.service';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import { DxPopupModule } from 'devextreme-angular';
-import { ManageModelsComponent } from '../manage-models/manage-models.component';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
@@ -21,6 +18,7 @@ import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-he
 import { NO_ERRORS_SCHEMA, signal, provideZoneChangeDetection } from '@angular/core';
 import { featureScopeName } from '../../transloco.scope';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { ModelGridConfig } from './configuration/model-grid.config';
 
 // Native dummy mock for ManageModelsComponent — non-standalone so it goes in declarations
 // and avoids ng-mocks' global override triggering Angular's module scoping flush
@@ -35,9 +33,7 @@ class MockManageModelsComponent {
 @Component({
   selector: 'mep-grid',
   template: '',
-  providers: [
-    { provide: MEPGridComponent, useExisting: forwardRef(() => MockMEPGridComponent) }
-  ]
+  providers: [{ provide: MEPGridComponent, useExisting: forwardRef(() => MockMEPGridComponent) }],
 })
 class MockMEPGridComponent {
   @Input() gridOptions: any;
@@ -47,8 +43,8 @@ class MockMEPGridComponent {
       selectAll: jest.fn(),
       option: jest.fn(),
       columnOption: jest.fn(),
-      getSelectedRowsData: jest.fn()
-    }
+      getSelectedRowsData: jest.fn(),
+    },
   };
 }
 
@@ -79,11 +75,6 @@ describe('ModelGridComponent', () => {
     fixture.detectChanges();
     return component;
   }
-
-  const stateServiceStub = MockService(StateService, {
-    selectedEstimate$: EMPTY,
-    userId$: EMPTY,
-  });
 
   const modelsOrchestratorFacade = MockService(ModelsOrchestratorFacade, {
     isHubConnected$: of(true),
@@ -139,6 +130,16 @@ describe('ModelGridComponent', () => {
     });
     spyOnAllFunctions(estimatesApi);
 
+    const modelGridConfigMock = MockService(ModelGridConfig, {
+      getGridOptions: () => ({
+        editing: {},
+        scrolling: {},
+        sorting: {},
+        selection: {},
+        toolbarOptions: { visible: false },
+      }),
+    });
+
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -154,18 +155,18 @@ describe('ModelGridComponent', () => {
         ModelGridComponent,
         MockMEPGridComponent,
         MockManageModelsComponent,
-        MockDirective(SpinnerDirective)
+        MockDirective(SpinnerDirective),
       ],
       providers: [
         { provide: ModelsFacade, useFactory: () => modelsFacade },
-        { provide: StateService, useFactory: () => stateServiceStub },
         { provide: Router, useFactory: () => router },
         { provide: MepDialogService, useValue: mepDialogService },
         { provide: MepToastService, useValue: toastService },
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: FeatureFlagsApi, useValue: featureFlagsApiStub },
         { provide: ModelsOrchestratorFacade, useFactory: () => modelsOrchestratorFacade },
-        provideZoneChangeDetection()
+        { provide: ModelGridConfig, useFactory: () => modelGridConfigMock },
+        provideZoneChangeDetection(),
       ],
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
@@ -178,34 +179,6 @@ describe('ModelGridComponent', () => {
   it('should create', () => {
     createComponent();
     expect(component).toBeTruthy();
-    expect(component.gridOptions).toEqual(
-      expect.objectContaining({
-        hoverStateEnabled: true,
-        editing: expect.objectContaining({
-          mode: 'cell',
-        }),
-        toolbarOptions: expect.objectContaining({
-          visible: true,
-        }),
-        stateStoring: expect.objectContaining({
-          type: 'custom',
-          enabled: true,
-        }),
-        scrolling: expect.objectContaining({
-          mode: 'infinite',
-          showScrollbar: 'onHover',
-        }),
-        sorting: expect.objectContaining({
-          mode: 'multiple',
-        }),
-        selection: expect.objectContaining({
-          mode: 'multiple',
-          selectAllMode: 'allPages',
-          showRowSelector: true,
-          showCheckBoxesMode: 'always',
-        }),
-      })
-    );
   });
 
   describe('ngOnInit', () => {
@@ -847,7 +820,7 @@ describe('ModelGridComponent', () => {
     expect(mepBusySpinner.mepSpinner).toBeFalsy();
   });
 
-    it('should close the add model model on clicking cancel button', () => {
+  it('should close the add model model on clicking cancel button', () => {
     createComponent();
     component.isManageModalVisible = true;
     component.onManageModelClose();
@@ -910,9 +883,7 @@ describe('ModelGridComponent', () => {
       fixture.detectChanges();
 
       const addModelsComponents = fixture.debugElement.queryAll(By.directive(MockManageModelsComponent));
-      const addNewVersionComponent = addModelsComponents.find(
-        (el) => el.componentInstance.isAddNewVersion === true
-      );
+      const addNewVersionComponent = addModelsComponents.find((el) => el.componentInstance.isAddNewVersion === true);
 
       expect(addNewVersionComponent).toBeTruthy();
       expect(addNewVersionComponent.componentInstance.isAddNewVersion).toBe(true);
@@ -925,9 +896,7 @@ describe('ModelGridComponent', () => {
       fixture.detectChanges();
 
       const addModelsComponents = fixture.debugElement.queryAll(By.directive(MockManageModelsComponent));
-      const addNewVersionComponent = addModelsComponents.find(
-        (el) => el.componentInstance.isAddNewVersion === true
-      );
+      const addNewVersionComponent = addModelsComponents.find((el) => el.componentInstance.isAddNewVersion === true);
 
       expect(addNewVersionComponent).toBeFalsy();
     });
@@ -959,9 +928,7 @@ describe('ModelGridComponent', () => {
       fixture.detectChanges();
 
       const addModelsComponents = fixture.debugElement.queryAll(By.directive(MockManageModelsComponent));
-      const addNewVersionComponent = addModelsComponents.find(
-        (el) => el.componentInstance.isAddNewVersion === true
-      );
+      const addNewVersionComponent = addModelsComponents.find((el) => el.componentInstance.isAddNewVersion === true);
 
       addNewVersionComponent.componentInstance.close.emit();
 

@@ -3,8 +3,9 @@ import { provideZoneChangeDetection, signal } from '@angular/core';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { ModelsContainerComponent } from './models-container.component';
 import { ModelGridComponent } from '../../components/model-grid/model-grid.component';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 describe('ModelComponent', () => {
   let component: ModelsContainerComponent;
@@ -13,6 +14,8 @@ describe('ModelComponent', () => {
 
   beforeEach(async () => {
     modelConversionInProgressSignal = signal<number | undefined>(undefined);
+
+    const spinnerDirective = MockDirective(SpinnerDirective);
 
     const modelsFacade = MockService(ModelsFacade, {
       createDeleteModelsSignalRConnection: jest.fn(),
@@ -29,7 +32,7 @@ describe('ModelComponent', () => {
           },
         }),
       ],
-      declarations: [ModelsContainerComponent, MockComponent(ModelGridComponent)],
+      declarations: [ModelsContainerComponent, MockComponent(ModelGridComponent), spinnerDirective],
       providers: [provideZoneChangeDetection(), { provide: ModelsFacade, useValue: modelsFacade }],
     }).compileComponents();
 
@@ -93,8 +96,6 @@ describe('ModelComponent', () => {
 
       expect(component.modelConversionProgressText()).toContain('80%');
     });
-
-    
 
     it('should return formatted progress text with separator when modelConversionInProgress is 100', () => {
       modelConversionInProgressSignal.set(100);

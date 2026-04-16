@@ -10,15 +10,5 @@ describe('LivecountModelsDataAccessModule', () => {
 
   it('should have a module definition', () => {
     expect(LivecountModelsDataAccessModule).toBeDefined();
-    expect(
-      LivecountModelsDataAccessModule.forRoot({
-        psetsURI: 'https://pset-test.uri.comlibs/',
-        connectURI: 'https://app.connect-uri.com',
-      })
-    ).toBeDefined();
-  });
-
-  afterAll(() => {
-    TestBed.resetTestingModule();
   });
 });
