@@ -1,5 +1,5 @@
 import { DecimalPipe } from '@angular/common';
-import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, effect, inject, linkedSignal, OnInit } from '@angular/core';
+import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { DxDataGridModule, DxTagBoxModule, DxTooltipModule } from 'devextreme-angular';
 import {
@@ -23,8 +23,9 @@ export class MappingStepComponent implements OnInit {
   private readonly fileProcessingFacade = inject(FileProcessingFacade);
   private readonly route = inject(ActivatedRoute);
 
+  private readonly originalFileMapping = toSignal(this.fileProcessingFacade.originalFileMapping$);
   private readonly fileMapping = toSignal(this.fileProcessingFacade.fileMapping$);
-  readonly mappingRows = linkedSignal(() => this.fileMapping()?.mappings ?? []);
+  readonly mappingRows = computed(() => this.fileMapping()?.mappings ?? []);
   readonly defaultTargetFields = toSignal(this.fileProcessingFacade.targetFields$, { initialValue: [] });
   readonly suggestedTargetFields = toSignal(this.fileProcessingFacade.suggestedTargetFields$, { initialValue: [] });
 
@@ -38,19 +39,6 @@ export class MappingStepComponent implements OnInit {
     ...(this.suggestedTargetFields().length > 0 ? [{ key: 'Suggested', items: this.suggestedTargetFields() }] : []),
     { key: '', items: this.defaultTargetFields() },
   ]);
-
-  readonly statusCounts = computed(() => {
-    const rows = this.mappingRows();
-    return {
-      mapped: rows.filter((r) => this.getStatus(r) === MappingStepStatus.Mapped).length,
-      unmapped: rows.filter((r) => this.getStatus(r) === MappingStepStatus.Unmapped).length,
-      ignored: rows.filter((r) => this.getStatus(r) === MappingStepStatus.Ignored).length,
-    };
-  });
-
-  constructor() {
-    effect(() => this.fileProcessingFacade.updateMappingStatusCounts(this.statusCounts()));
-  }
 
   ngOnInit(): void {
     const fileId = this.route.parent?.snapshot.paramMap.get('fileId') ?? '';
@@ -81,27 +69,21 @@ export class MappingStepComponent implements OnInit {
 
   removeTag(rowIndex: number, tagValue: string, event: MouseEvent): void {
     event.stopPropagation();
-    this.mappingRows.update((rows) => {
-      const newTargetFields = rows[rowIndex].targetFields.filter((f) => f !== tagValue);
-      return this.updateRowAt(rows, rowIndex, {
-        targetFields: newTargetFields,
-        origin: this.getMappedByOrigin(rowIndex, newTargetFields),
-      });
-    });
+    const newTargetFields = this.mappingRows()[rowIndex].targetFields.filter((f) => f !== tagValue);
+    this.applyRowChanges(rowIndex, newTargetFields);
   }
 
   onTargetFieldsChanged(rowIndex: number, value: string[]): void {
-    this.mappingRows.update((rows) => {
-      const newTargetFields = this.resolveTargetFields(rows[rowIndex].targetFields, value);
-      return this.updateRowAt(rows, rowIndex, {
-        targetFields: newTargetFields,
-        origin: this.getMappedByOrigin(rowIndex, newTargetFields),
-      });
-    });
+    const newTargetFields = this.resolveTargetFields(this.mappingRows()[rowIndex].targetFields, value);
+    this.applyRowChanges(rowIndex, newTargetFields);
   }
 
-  private updateRowAt<T>(rows: T[], index: number, changes: Partial<T>): T[] {
-    return rows.map((row, i) => (i === index ? { ...row, ...changes } : row));
+  private applyRowChanges(rowIndex: number, newTargetFields: string[]): void {
+    const changes = {
+      targetFields: newTargetFields,
+      origin: this.getMappedByOrigin(rowIndex, newTargetFields),
+    };
+    this.fileProcessingFacade.updateMappingRow(rowIndex, changes);
   }
 
   private resolveTargetFields(currentFields: string[], newValue: string[]): string[] {
@@ -128,7 +110,7 @@ export class MappingStepComponent implements OnInit {
       return MappingOrigin.Manual;
     }
 
-    const originalRow = this.fileMapping()?.mappings[rowIndex];
+    const originalRow = this.originalFileMapping()?.mappings[rowIndex];
     const originalFields = originalRow?.targetFields ?? [];
     const originalOrigin = originalRow?.origin;
 
