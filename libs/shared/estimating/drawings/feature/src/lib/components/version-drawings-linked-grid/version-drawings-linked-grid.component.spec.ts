@@ -235,4 +235,36 @@ describe('VersionDrawingsLinkedGridComponent', () => {
       expect(component.unlinkDrawingsClicked.emit).toHaveBeenCalled();
     });
   });
+
+  describe('onRowPrepared', () => {
+    it('should set data-auto-linked attribute on the row element when isAutoLinked is true', () => {
+      createComponent();
+      const rowElement = document.createElement('tr');
+      const event = { rowType: 'data', data: { isAutoLinked: true } as LinkedDrawingItem, rowElement };
+
+      component.gridOptions.onRowPrepared(event as any);
+
+      expect(rowElement.getAttribute('data-auto-linked')).toBe('true');
+    });
+
+    it('should not set data-auto-linked attribute when isAutoLinked is false', () => {
+      createComponent();
+      const rowElement = document.createElement('tr');
+      const event = { rowType: 'data', data: { isAutoLinked: false } as LinkedDrawingItem, rowElement };
+
+      component.gridOptions.onRowPrepared(event as any);
+
+      expect(rowElement.getAttribute('data-auto-linked')).toBeNull();
+    });
+
+    it('should not set data-auto-linked attribute for non-data rows', () => {
+      createComponent();
+      const rowElement = document.createElement('tr');
+      const event = { rowType: 'header', data: { isAutoLinked: true } as LinkedDrawingItem, rowElement };
+
+      component.gridOptions.onRowPrepared(event as any);
+
+      expect(rowElement.getAttribute('data-auto-linked')).toBeNull();
+    });
+  });
 });

@@ -107,4 +107,63 @@ describe('LinkedDrawingsCellTemplateComponent', () => {
     expect(drawingTextLineTwo).toBeTruthy();
     expect(drawingTextLineTwo.textContent).toEqual('456 - Name456');
   }));
+
+  it('should show the auto-linked arrow and apply auto-linked class when isAutoLinked is true', fakeAsync(() => {
+    const fixture = TestBed.createComponent(WrapperComponent);
+    const component = fixture.componentInstance;
+    const dataSourceRow = {
+      currentDrawing: { name: 'Name123', numberText: '123' },
+      newDrawing: { name: 'Name456', numberText: '456' },
+      isAutoLinked: true,
+    };
+    component.dataSource = [dataSourceRow];
+    component.columns = [
+      {
+        dataField: 'drawingNamesTooltip',
+        name: 'linkedNames',
+        cellTemplate: 'linkedDrawingsCellTemplate',
+      },
+    ];
+
+    fixture.detectChanges();
+    tick(100);
+
+    const arrow = fixture.debugElement.nativeElement.querySelector('.auto-linked-arrow') as HTMLImageElement;
+    expect(arrow).toBeTruthy();
+    expect(arrow.src).toContain('Arrow_suggested.svg');
+
+    const cell = fixture.debugElement.nativeElement.querySelector('.auto-linked') as HTMLElement;
+    expect(cell).toBeTruthy();
+  }));
+
+  it('should show the standard arrow and not apply auto-linked class when isAutoLinked is false', fakeAsync(() => {
+    const fixture = TestBed.createComponent(WrapperComponent);
+    const component = fixture.componentInstance;
+    const dataSourceRow = {
+      currentDrawing: { name: 'Name123', numberText: '123' },
+      newDrawing: { name: 'Name456', numberText: '456' },
+      isAutoLinked: false,
+    };
+    component.dataSource = [dataSourceRow];
+    component.columns = [
+      {
+        dataField: 'drawingNamesTooltip',
+        name: 'linkedNames',
+        cellTemplate: 'linkedDrawingsCellTemplate',
+      },
+    ];
+
+    fixture.detectChanges();
+    tick(100);
+
+    const autoLinkedArrow = fixture.debugElement.nativeElement.querySelector('.auto-linked-arrow') as HTMLImageElement;
+    expect(autoLinkedArrow).toBeNull();
+
+    const standardArrow = fixture.debugElement.nativeElement.querySelector('.image-container img') as HTMLImageElement;
+    expect(standardArrow).toBeTruthy();
+    expect(standardArrow.src).toContain('vector_png.png');
+
+    const cell = fixture.debugElement.nativeElement.querySelector('.auto-linked') as HTMLElement;
+    expect(cell).toBeNull();
+  }));
 });
