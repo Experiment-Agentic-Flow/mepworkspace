@@ -1,4 +1,5 @@
 import {
+  Export,
   FieldSet,
   FileGenerationEntity,
   Format,
@@ -22,6 +23,16 @@ export const loadFileGenerationSuccess = createAction(
 );
 export const loadFileGenerationFailure = createAction(
   '[FileGeneration Page] Load FileGeneration Failure',
+  props<{ error: string }>()
+);
+
+export const loadExports = createAction('[FileGeneration Page] Load Exports');
+export const loadExportsSuccess = createAction(
+  '[FileGeneration Page] Load Exports Success',
+  props<{ exports: Export[] }>()
+);
+export const loadExportsFailure = createAction(
+  '[FileGeneration Page] Load Exports Failure',
   props<{ error: string }>()
 );
 

@@ -2,6 +2,7 @@ import { Action } from '@ngrx/store';
 
 import * as FileGenerationActions from './file-generation.actions';
 import {
+  Export,
   FieldSet,
   FileGenerationEntity,
   Format,
@@ -66,6 +67,11 @@ describe('FileGeneration Reducer', () => {
     { key: 2, name: 'ES General' },
   ];
 
+  const exports: Export[] = [
+    { id: '1', publicationType: 'ED', fileName: 'ED_Export_File.pdf' },
+    { id: '2', publicationType: 'ES', fileName: 'ES_Export_File.pdf' },
+  ] as Export[];
+
   const fieldSets: FieldSet[] = [
     { key: 1, name: 'ED General' },
     { key: 2, name: 'ES General' },
@@ -119,6 +125,7 @@ describe('FileGeneration Reducer', () => {
         },
         loaded: true,
         selectedId: 'PRODUCT-AAA',
+        exports,
         publicationTypes,
         manufacturers,
         formats,
@@ -142,6 +149,7 @@ describe('FileGeneration Reducer', () => {
         loaded: true,
         selectedId: 'PRODUCT-AAA',
         error: 'Some error',
+        exports,
         publicationTypes,
         manufacturers,
         formats,
@@ -165,6 +173,28 @@ describe('FileGeneration Reducer', () => {
 
       expect(result.publicationTypes).toEqual(publicationTypes);
       expect(result.error).toBeUndefined();
+    });
+
+    it('loadExportsSuccess should set exports', () => {
+      const action = FileGenerationActions.loadExportsSuccess({ exports: exports });
+
+      const result: FileGenerationState = fileGenerationReducer(initialFileGenerationState, action);
+
+      expect(result.exports).toEqual(exports);
+      expect(result.error).toBeUndefined();
+    });
+
+    it('loadExportsFailure should clear exports and set error', () => {
+      const previousState: FileGenerationState = {
+        ...initialFileGenerationState,
+        exports,
+      };
+      const action = FileGenerationActions.loadExportsFailure({ error: 'Unable to load exports' });
+
+      const result: FileGenerationState = fileGenerationReducer(previousState, action);
+
+      expect(result.exports).toEqual([]);
+      expect(result.error).toBe('Unable to load exports');
     });
 
     it('loadPublicationTypesFailure should clear publication types and set error', () => {

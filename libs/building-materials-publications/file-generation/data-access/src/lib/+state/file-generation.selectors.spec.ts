@@ -1,4 +1,5 @@
 import {
+  Export,
   FieldSet,
   FileGenerationEntity,
   Format,
@@ -67,6 +68,7 @@ describe('FileGeneration Selectors', () => {
     { key: 1, name: 'ED General' },
     { key: 2, name: 'ES General' },
   ];
+  const exports: Export[] = [{ id: '1', publicationType: 'ED', fileName: 'ED_Export_File.pdf' } as Export];
   const getFileGenerationId = (it: FileGenerationEntity) => it.id;
   const createFileGenerationEntity = (id: string, name = '') =>
     ({
@@ -89,6 +91,7 @@ describe('FileGeneration Selectors', () => {
           selectedId: 'PRODUCT-BBB',
           error: ERROR_MSG,
           loaded: true,
+          exports: exports,
           publicationTypes: publicationTypes,
           manufacturers: manufacturers,
           formats: formats,
@@ -184,6 +187,25 @@ describe('FileGeneration Selectors', () => {
       const result = FileGenerationSelectors.selectPublicationTypes(state);
 
       expect(result).toEqual(publicationTypes);
+    });
+
+    it('selectExports() should return the exports list', () => {
+      const result = FileGenerationSelectors.selectExports(state);
+
+      expect(result).toEqual(exports);
+    });
+
+    it('selectExports() should return an empty list when none exist', () => {
+      const stateWithoutExports: FileGenerationPartialState = {
+        fileGeneration: {
+          ...state.fileGeneration,
+          exports: [],
+        },
+      };
+
+      const result = FileGenerationSelectors.selectExports(stateWithoutExports);
+
+      expect(result).toEqual([]);
     });
 
     it('selectPublicationTypes() should return an empty list when none exist', () => {

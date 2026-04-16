@@ -32,6 +32,8 @@ export const selectEntity = createSelector(selectFileGenerationEntities, selectS
   selectedId ? entities[selectedId] : undefined
 );
 
+export const selectExports = createSelector(selectFileGenerationState, (state: FileGenerationState) => state.exports);
+
 export const selectPublicationTypes = createSelector(
   selectFileGenerationState,
   (state: FileGenerationState) => state.publicationTypes

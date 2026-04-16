@@ -3,21 +3,29 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 
 import {
+  Export,
   FieldSet,
   Format,
   Manufacturer,
   PublicationType,
 } from '@hcworkspace/building-materials-publications/file-generation/model';
+import { CONTENT_BASE_URI } from '@hcworkspace/building-materials-publications/file-generation/tokens';
 
 import { FileGenerationService } from './file-generation.service';
 
 describe('FileGenerationService', () => {
   let service: FileGenerationService;
   let httpTestingController: HttpTestingController;
+  const baseUri = 'url';
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting(), FileGenerationService],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        FileGenerationService,
+        { provide: CONTENT_BASE_URI, useValue: baseUri },
+      ],
     });
 
     service = TestBed.inject(FileGenerationService);
@@ -28,35 +36,40 @@ describe('FileGenerationService', () => {
     httpTestingController.verify();
   });
 
+  describe('getExports', () => {
+    it('should call exports http endpoint', () => {
+      const expectedResponse: Export[] = [
+        {
+          id: '3fa85f64-5717-4562-b3fc-2c963f66afa6',
+          publicationType: 'ED',
+          fileName: 'ED_880-011-000_WIREMOLD_786776.pdf',
+        } as Export,
+      ];
+      let result: Export[] | undefined;
+
+      service.getExports().subscribe((response) => {
+        result = response;
+      });
+
+      const request = httpTestingController.expectOne(`${baseUri}/Exports`);
+      expect(request.request.method).toBe('GET');
+
+      request.flush(expectedResponse);
+
+      expect(result).toEqual(expectedResponse);
+    });
+  });
+
   describe('getPublicationTypes', () => {
-    it('should return delayed mock publication types by default', fakeAsync(() => {
+    it('should call publication types http endpoint', () => {
+      const expectedResponse: PublicationType[] = [{ publicationKey: 10, shortName: 'TEST', name: 'Test Publication' }];
       let result: PublicationType[] | undefined;
 
       service.getPublicationTypes().subscribe((response) => {
         result = response;
       });
 
-      expect(result).toBeUndefined();
-
-      tick(500);
-
-      expect(result).toEqual([
-        { publicationKey: 1, shortName: 'ED', name: 'Electrical Distributor Price Directory' },
-        { publicationKey: 2, shortName: 'ES', name: 'Electrical Supplies Price Directory' },
-        { publicationKey: 5, shortName: 'ETB', name: 'Electrical Trade Book' },
-        { publicationKey: 6, shortName: 'NPI', name: 'National Price Index' },
-      ]);
-    }));
-
-    it('should call http endpoint when mockResponse is false', () => {
-      const expectedResponse: PublicationType[] = [{ publicationKey: 10, shortName: 'TEST', name: 'Test Publication' }];
-      let result: PublicationType[] | undefined;
-
-      service.getPublicationTypes(false).subscribe((response) => {
-        result = response;
-      });
-
-      const request = httpTestingController.expectOne('url/publicationTypes');
+      const request = httpTestingController.expectOne(`${baseUri}/Types`);
       expect(request.request.method).toBe('GET');
 
       request.flush(expectedResponse);
@@ -186,7 +199,7 @@ describe('FileGenerationService', () => {
         result = response;
       });
 
-      const request = httpTestingController.expectOne('url/manufacturers');
+      const request = httpTestingController.expectOne(`${baseUri}/manufacturers`);
       expect(request.request.method).toBe('GET');
 
       request.flush(expectedResponse);
@@ -196,35 +209,15 @@ describe('FileGenerationService', () => {
   });
 
   describe('getFormats', () => {
-    it('should return delayed mock formats by default', fakeAsync(() => {
+    it('should call formats http endpoint', () => {
+      const expectedResponse: Format[] = [{ key: 10, name: 'Test Format' }];
       let result: Format[] | undefined;
 
       service.getFormats().subscribe((response) => {
         result = response;
       });
 
-      expect(result).toBeUndefined();
-
-      tick(500);
-
-      expect(result).toEqual([
-        { key: 1, name: 'ED General' },
-        { key: 2, name: 'ES General' },
-        { key: 3, name: 'ES Multiven' },
-        { key: 4, name: 'ETB General' },
-        { key: 5, name: 'NPI General' },
-      ]);
-    }));
-
-    it('should call formats http endpoint when mockResponse is false', () => {
-      const expectedResponse: Format[] = [{ key: 10, name: 'Test Format' }];
-      let result: Format[] | undefined;
-
-      service.getFormats(false).subscribe((response) => {
-        result = response;
-      });
-
-      const request = httpTestingController.expectOne('url/formats');
+      const request = httpTestingController.expectOne(`${baseUri}/Formats`);
       expect(request.request.method).toBe('GET');
 
       request.flush(expectedResponse);
@@ -234,35 +227,15 @@ describe('FileGenerationService', () => {
   });
 
   describe('getFieldSets', () => {
-    it('should return delayed mock field sets by default', fakeAsync(() => {
+    it('should call fieldSets http endpoint', () => {
+      const expectedResponse: FieldSet[] = [{ key: 10, name: 'Test FieldSet' }];
       let result: FieldSet[] | undefined;
 
       service.getFieldSets().subscribe((response) => {
         result = response;
       });
 
-      expect(result).toBeUndefined();
-
-      tick(500);
-
-      expect(result).toEqual([
-        { key: 1, name: 'ED General' },
-        { key: 2, name: 'ES General' },
-        { key: 3, name: 'ES Multiven' },
-        { key: 4, name: 'ETB General' },
-        { key: 5, name: 'NPI General' },
-      ]);
-    }));
-
-    it('should call fieldSets http endpoint when mockResponse is false', () => {
-      const expectedResponse: FieldSet[] = [{ key: 10, name: 'Test FieldSet' }];
-      let result: FieldSet[] | undefined;
-
-      service.getFieldSets(false).subscribe((response) => {
-        result = response;
-      });
-
-      const request = httpTestingController.expectOne('url/fieldSets');
+      const request = httpTestingController.expectOne(`${baseUri}/FieldSets`);
       expect(request.request.method).toBe('GET');
 
       request.flush(expectedResponse);

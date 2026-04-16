@@ -35,7 +35,7 @@ describe('GenerateFileButtonComponent', () => {
     const openWizardSpy = jest.spyOn(component, 'openGenerateNewFileWizard').mockImplementation(() => {});
     const button = fixture.nativeElement.querySelector('.generate-file-button') as HTMLElement;
 
-    button.click();
+    button.dispatchEvent(new CustomEvent('buttonClick'));
 
     expect(openWizardSpy).toHaveBeenCalled();
   });

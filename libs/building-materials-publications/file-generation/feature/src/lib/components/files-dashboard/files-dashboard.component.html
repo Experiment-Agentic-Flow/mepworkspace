@@ -2,29 +2,29 @@
   <div class="dashboard-header">
     <div class="dashboard-titles">
       <h1 class="title">List of Files</h1>
-      @if (!isEmptyFilesList) {
-        <p class="subtitle">{{ mockFiles.totalItems }} files</p>
+      @if (!loading() && totalFileItems() > 0) {
+        <p class="subtitle">{{ totalFileItems() | i18nPlural: totalItemsMessageMapping }}</p>
       }
     </div>
-    @if (!isEmptyFilesList) {
+    @if (!loading() && totalFileItems() > 0) {
       <div class="dashboard-actions">
         <mep-generate-file-button></mep-generate-file-button>
       </div>
     }
   </div>
 
-  @if (isEmptyFilesList) {
-    <div class="no-files-message">
-      <img class="no-files-message-image" src="assets/images/files.svg" alt="No Files" />
-      <div class="no-files-message-titles">
-        <p class="title">No files yet</p>
-        <p class="subtitle">Please generate new file</p>
+  <div class="dashboard-content" [mepSpinner]="loading()" mepSpinnerSize="large">
+    @if (!loading() && totalFileItems() === 0) {
+      <div class="no-files-message">
+        <img class="no-files-message-image" src="assets/images/files.svg" alt="No Files" />
+        <div class="no-files-message-titles">
+          <p class="title">No files yet</p>
+          <p class="subtitle">Please generate new file</p>
+        </div>
+        <mep-generate-file-button></mep-generate-file-button>
       </div>
-      <mep-generate-file-button></mep-generate-file-button>
-    </div>
-  } @else {
-    <div class="dashboard-content">
-      <mep-files-grid [files]="mockFiles.items"></mep-files-grid>
-    </div>
-  }
+    } @else if (!loading()) {
+      <mep-files-grid [files]="exportFiles()"></mep-files-grid>
+    }
+  </div>
 </div>

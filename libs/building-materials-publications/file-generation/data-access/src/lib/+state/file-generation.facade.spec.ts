@@ -11,6 +11,7 @@ import {
   Manufacturer,
   PublicationType,
 } from '@hcworkspace/building-materials-publications/file-generation/model';
+import { CONTENT_BASE_URI } from '@hcworkspace/building-materials-publications/file-generation/tokens';
 import * as FileGenerationActions from './file-generation.actions';
 import { FileGenerationEffects } from './file-generation.effects';
 import { FileGenerationFacade } from './file-generation.facade';
@@ -88,7 +89,10 @@ describe('FileGenerationFacade', () => {
         imports: [StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule],
       })
       class RootModule {}
-      TestBed.configureTestingModule({ imports: [RootModule] });
+      TestBed.configureTestingModule({
+        imports: [RootModule],
+        providers: [{ provide: CONTENT_BASE_URI, useValue: 'url' }],
+      });
 
       store = TestBed.inject(Store);
       facade = TestBed.inject(FileGenerationFacade);
@@ -168,6 +172,14 @@ describe('FileGenerationFacade', () => {
       facade.getPublicationTypes();
 
       expect(dispatchSpy).toHaveBeenCalledWith(FileGenerationActions.loadPublicationTypes());
+    });
+
+    it('should dispatch loadExports action when getExports() is called', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      facade.getExports();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(FileGenerationActions.loadExports());
     });
 
     it('should dispatch loadManufacturers action when getManufacturers() is called', () => {
