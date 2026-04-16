@@ -73,7 +73,9 @@ describe("ChooseWbsItemComponent", () => {
 
 
   it("should check ngOnInit - ", () => {
+    const spy = spyOn(component, "loadAppDataSettings").and.callThrough();  
     component.ngOnInit();
+    expect(spy).toHaveBeenCalled();
     expect(component.searchState.recentTexts.length).toBeTruthy();
   });
 
