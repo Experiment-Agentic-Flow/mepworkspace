@@ -23,6 +23,7 @@ import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff
 import { ExportService } from '../services/export.service';
 import { SelectionRectangleService } from '../services/selection-rectangle.service';
 import { SharedGraphicalTakeoffApiService } from './shared-graphical-takeoff.api-service';
+import { DrawingCompareManager } from '../framework/drawing-compare/drawing-compare.manager';
 
 describe('SharedGraphicalTakeoffApiService', () => {
   let annotationsApi: AnnotationsApi;
@@ -30,6 +31,7 @@ describe('SharedGraphicalTakeoffApiService', () => {
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let exportService: ExportService;
   let selectionRectangleService: SelectionRectangleService;
+  let drawingCompareManager: DrawingCompareManager;
 
   beforeEach(() => {
     annotationsApi = MockService(AnnotationsApi, {
@@ -85,6 +87,10 @@ describe('SharedGraphicalTakeoffApiService', () => {
       cancelAllSelectionRectangles: jest.fn().mockName('cancelAllSelectionRectangles'),
     });
 
+    drawingCompareManager = MockService(DrawingCompareManager, {
+      removeOverlayImage: jest.fn().mockName('removeOverlayImage'),
+    }
+
     exportService = MockService(ExportService, {
       exportDrawings() {
         return Promise.resolve();
@@ -104,6 +110,7 @@ describe('SharedGraphicalTakeoffApiService', () => {
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: ExportService, useValue: exportService },
         { provide: SelectionRectangleService, useValue: selectionRectangleService },
+        { provide: DrawingCompareManager, useValue: drawingCompareManager },
       ],
     });
   });
@@ -765,6 +772,15 @@ describe('SharedGraphicalTakeoffApiService', () => {
       api.cancelCreateEndpointOnDrawing();
 
       expect(sharedGraphicalTakeoffFacade.cancelCreateEndpointOnDrawing).toHaveBeenCalled();
+    });
+  });
+
+  describe('removeOverlayImage()', () => {
+    it('should call removeOverlayImage from the drawing compare manager', () => {
+      const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+      api.removeOverlayImage();
+
+      expect(drawingCompareManager.removeOverlayImage).toHaveBeenCalled();
     });
   });
 });
