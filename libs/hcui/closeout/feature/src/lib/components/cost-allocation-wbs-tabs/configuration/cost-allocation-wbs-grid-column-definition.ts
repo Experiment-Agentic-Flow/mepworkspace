@@ -136,10 +136,11 @@ export class CostAllocationWbsGridColumnDefinition {
         validationMessageMode: 'auto',
       },
       customizeText: (cellInfo: any) => {
-        if (cellInfo.value === null || cellInfo.value === undefined) {
-          return '';
-        }
-        if (Math.abs(cellInfo.value) < this.FLOATING_POINT_TOLERANCE) {
+        if (
+          cellInfo.value === null ||
+          cellInfo.value === undefined ||
+          Math.abs(cellInfo.value) < this.FLOATING_POINT_TOLERANCE
+        ) {
           return '';
         }
         return cellInfo.valueText;
