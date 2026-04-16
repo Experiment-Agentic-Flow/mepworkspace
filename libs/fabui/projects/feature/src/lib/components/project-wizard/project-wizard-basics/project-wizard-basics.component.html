@@ -149,19 +149,11 @@
         <div class="wizard-step-form__field-group">
           <label class="wizard-step-form__field">
             <span class="wizard-step-form__label">{{ t('startDate') }} <span class="input-required">*</span></span>
-            <input
-              type="date"
-              formControlName="startDate"
-              class="modus-wc-input modus-wc-text-input modus-wc-input-bordered modus-wc-input-md"
-            />
+            <fab-date-picker formControlName="startDate"></fab-date-picker>
           </label>
           <label class="wizard-step-form__field">
             <span class="wizard-step-form__label">{{ t('estimatedCompletion') }}</span>
-            <input
-              type="date"
-              formControlName="estimatedCompletion"
-              class="modus-wc-input modus-wc-text-input modus-wc-input-bordered modus-wc-input-md"
-            />
+            <fab-date-picker formControlName="estimatedCompletion"></fab-date-picker>
           </label>
         </div>
         <div class="wizard-step-form__field-group">

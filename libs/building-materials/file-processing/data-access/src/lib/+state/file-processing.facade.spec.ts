@@ -413,13 +413,112 @@ describe('FileProcessingFacade', () => {
     });
   });
 
-  describe('getMappingTargetFields()', () => {
-    it('should dispatch getMappingTargetFields action', () => {
+  describe('getTargetFields()', () => {
+    it('should dispatch getTargetFields action', () => {
       const dispatchSpy = jest.spyOn(store, 'dispatch');
 
-      facade.getMappingTargetFields();
+      facade.getTargetFields();
 
-      expect(dispatchSpy).toHaveBeenCalledWith(FileProcessingActions.getMappingTargetFields());
+      expect(dispatchSpy).toHaveBeenCalledWith(FileProcessingActions.getTargetFields());
+    });
+  });
+
+  describe('getSuggestedTargetFields()', () => {
+    it('should dispatch getSuggestedTargetFields action', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      facade.getSuggestedTargetFields();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(FileProcessingActions.getSuggestedTargetFields());
+    });
+  });
+
+  describe('getFileMapping()', () => {
+    it('should dispatch getFileMapping action with the provided fileId', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      facade.getFileMapping('file-456');
+
+      expect(dispatchSpy).toHaveBeenCalledWith(FileProcessingActions.getFileMapping({ fileId: 'file-456' }));
+    });
+  });
+
+  describe('updateMappingStatusCounts()', () => {
+    it('should dispatch updateMappingStatusCounts action with the provided counts', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const counts = { mapped: 10, unmapped: 2, ignored: 1 };
+
+      facade.updateMappingStatusCounts(counts);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(FileProcessingActions.updateMappingStatusCounts({ counts }));
+    });
+  });
+
+  describe('targetFields$', () => {
+    it('should emit empty array initially', async () => {
+      const fields = await firstValueFrom(facade.targetFields$);
+
+      expect(fields).toEqual([]);
+    });
+
+    it('should emit targetFields after getTargetFieldsSuccess', async () => {
+      const targetFields = [{ name: 'ProductName', dataType: 'string', required: true }];
+      store.dispatch(FileProcessingActions.getTargetFieldsSuccess({ targetFields }));
+
+      const fields = await firstValueFrom(facade.targetFields$);
+
+      expect(fields).toEqual(targetFields);
+    });
+  });
+
+  describe('suggestedTargetFields$', () => {
+    it('should emit empty array initially', async () => {
+      const fields = await firstValueFrom(facade.suggestedTargetFields$);
+
+      expect(fields).toEqual([]);
+    });
+
+    it('should emit suggestedTargetFields after getSuggestedTargetFieldsSuccess', async () => {
+      const suggestedTargetFields = [{ name: 'ProductName', confidence: 0.95 }];
+      store.dispatch(FileProcessingActions.getSuggestedTargetFieldsSuccess({ suggestedTargetFields }));
+
+      const fields = await firstValueFrom(facade.suggestedTargetFields$);
+
+      expect(fields).toEqual(suggestedTargetFields);
+    });
+  });
+
+  describe('fileMapping$', () => {
+    it('should emit null initially', async () => {
+      const mapping = await firstValueFrom(facade.fileMapping$);
+
+      expect(mapping).toBeNull();
+    });
+
+    it('should emit fileMapping after getFileMappingSuccess', async () => {
+      const fileMapping = { fieldId: 'f1', fieldMappings: [] } as any;
+      store.dispatch(FileProcessingActions.getFileMappingSuccess({ fileMapping }));
+
+      const mapping = await firstValueFrom(facade.fileMapping$);
+
+      expect(mapping).toEqual(fileMapping);
+    });
+  });
+
+  describe('mappingStatusCounts$', () => {
+    it('should emit initial zero counts', async () => {
+      const counts = await firstValueFrom(facade.mappingStatusCounts$);
+
+      expect(counts).toEqual({ mapped: 0, unmapped: 0, ignored: 0 });
+    });
+
+    it('should emit updated counts after updateMappingStatusCounts', async () => {
+      const counts = { mapped: 5, unmapped: 3, ignored: 1 };
+      store.dispatch(FileProcessingActions.updateMappingStatusCounts({ counts }));
+
+      const result = await firstValueFrom(facade.mappingStatusCounts$);
+
+      expect(result).toEqual(counts);
     });
   });
 });

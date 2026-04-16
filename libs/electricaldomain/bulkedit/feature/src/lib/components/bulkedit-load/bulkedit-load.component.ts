@@ -43,7 +43,7 @@ export class BulkEditLoadComponent {
     rowAlternationEnabled: true,
     columnAutoWidth: true,
     height: '100%',
-    width: '90%',
+    width: '100%',
     editing: { mode: 'batch', allowUpdating: true, allowAdding: false, allowDeleting: false },
     selection: { mode: 'multiple', showCheckBoxesMode: 'always', allowSelectAll: true },
     filterRow: { visible: true },
