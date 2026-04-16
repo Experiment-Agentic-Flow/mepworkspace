@@ -64,8 +64,34 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
         });
 
       this.availableNewDrawings = [...updatedDrawingsList];
+      this.autoLinkDrawings();
     });
   }
+
+  autoLinkDrawings() {
+    this.allCurrentDrawings.forEach((currentDrawing) => {
+      if (!currentDrawing.numberText?.trim()) {
+        return;
+      }
+
+      const candidateNewDrawings = this.availableNewDrawings.filter(
+        (newDrawing) =>
+          newDrawing.numberText?.trim() === currentDrawing.numberText?.trim() &&
+          new Date(newDrawing.createdDate) > new Date(currentDrawing.createdDate)
+      );
+
+      if (candidateNewDrawings.length === 0) {
+        return;
+      }
+
+      const mostRecentNewDrawing = candidateNewDrawings.reduce((latest, current) =>
+        new Date(current.createdDate) > new Date(latest.createdDate) ? current : latest
+      );
+
+      this.addLinkedDrawingItem(currentDrawing, mostRecentNewDrawing, true);
+    });
+  }
+
 
   cancelClicked() {
     this.close.emit();
@@ -103,7 +129,7 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
     this.drawingsSelectedQuantity = this.selectedLinkedDrawings.length.toString();
   }
 
-  addLinkedDrawingItem(currentDrawing: Drawing, newDrawing: ExtendedDrawing) {
+  addLinkedDrawingItem(currentDrawing: Drawing, newDrawing: ExtendedDrawing, isAutoLinked = false) {
     const arrowRight = '\u2B9E';
 
     this.selectedLinkedDrawings.push({
@@ -111,6 +137,7 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
       newDrawing: newDrawing,
       drawingNamesTooltip: currentDrawing.name + '  ' + arrowRight + '  ' + newDrawing.name,
       showUnlinkButton: false,
+      isAutoLinked,
     });
 
     let indexCurrent = this.availableCurrentDrawings.indexOf(currentDrawing);

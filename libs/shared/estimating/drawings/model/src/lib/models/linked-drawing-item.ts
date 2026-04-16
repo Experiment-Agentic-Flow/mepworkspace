@@ -5,4 +5,5 @@ export interface LinkedDrawingItem {
   newDrawing: Drawing;
   drawingNamesTooltip: string;
   showUnlinkButton: boolean;
+  isAutoLinked?: boolean;
 }
