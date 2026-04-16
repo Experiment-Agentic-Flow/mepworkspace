@@ -38,8 +38,6 @@ export class VersionDrawingsLinkedGridComponent implements OnInit, OnChanges {
   hoveredRow: LinkedDrawingItem;
   focusedRow: LinkedDrawingItem;
 
-  AUTO_LINKED_ROW_COLOR = '#EDEAFF';
-
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
 
   constructor(
