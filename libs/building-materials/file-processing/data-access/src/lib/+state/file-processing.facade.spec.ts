@@ -9,6 +9,9 @@ import {
   FileProcessingEntity,
   FileJob,
   FileMetadata,
+  MappingField,
+  MappingOrigin,
+  TargetField,
   UploadFileStatus,
 } from '@hcworkspace/building-materials/file-processing/model';
 import { FILE_PROCESSING_FEATURE_KEY, FileProcessingState, fileProcessingReducer } from './file-processing.reducer';
@@ -443,14 +446,14 @@ describe('FileProcessingFacade', () => {
     });
   });
 
-  describe('updateMappingStatusCounts()', () => {
-    it('should dispatch updateMappingStatusCounts action with the provided counts', () => {
+  describe('updateMappingRow()', () => {
+    it('should dispatch updateMappingRow action with the provided index and changes', () => {
       const dispatchSpy = jest.spyOn(store, 'dispatch');
-      const counts = { mapped: 10, unmapped: 2, ignored: 1 };
+      const changes: Partial<MappingField> = { targetFields: ['FieldA'], origin: MappingOrigin.Manual };
 
-      facade.updateMappingStatusCounts(counts);
+      facade.updateMappingRow(0, changes);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(FileProcessingActions.updateMappingStatusCounts({ counts }));
+      expect(dispatchSpy).toHaveBeenCalledWith(FileProcessingActions.updateMappingRow({ index: 0, changes }));
     });
   });
 
@@ -496,12 +499,51 @@ describe('FileProcessingFacade', () => {
     });
 
     it('should emit fileMapping after getFileMappingSuccess', async () => {
-      const fileMapping = { fieldId: 'f1', fieldMappings: [] } as any;
+      const fileMapping = { fieldId: 'f1', mappings: [] } as any;
       store.dispatch(FileProcessingActions.getFileMappingSuccess({ fileMapping }));
 
       const mapping = await firstValueFrom(facade.fileMapping$);
 
       expect(mapping).toEqual(fileMapping);
+    });
+  });
+
+  describe('originalFileMapping$', () => {
+    it('should emit null initially', async () => {
+      const mapping = await firstValueFrom(facade.originalFileMapping$);
+
+      expect(mapping).toBeNull();
+    });
+
+    it('should emit originalFileMapping after getFileMappingSuccess', async () => {
+      const fileMapping = { fieldId: 'f1', mappings: [] } as any;
+      store.dispatch(FileProcessingActions.getFileMappingSuccess({ fileMapping }));
+
+      const mapping = await firstValueFrom(facade.originalFileMapping$);
+
+      expect(mapping).toEqual(fileMapping);
+    });
+
+    it('should not change when updateMappingRow is dispatched', async () => {
+      const fileMapping = {
+        fieldId: 'f1',
+        mappings: [
+          {
+            sourceField: 'S',
+            sampleValues: [],
+            targetFields: [],
+            ignored: false,
+            origin: null,
+            suggestedTargetFields: [],
+          },
+        ],
+      } as any;
+      store.dispatch(FileProcessingActions.getFileMappingSuccess({ fileMapping }));
+      store.dispatch(FileProcessingActions.updateMappingRow({ index: 0, changes: { targetFields: ['Changed'] } }));
+
+      const mapping = await firstValueFrom(facade.originalFileMapping$);
+
+      expect(mapping!.mappings[0].targetFields).toEqual([]);
     });
   });
 
@@ -512,13 +554,126 @@ describe('FileProcessingFacade', () => {
       expect(counts).toEqual({ mapped: 0, unmapped: 0, ignored: 0 });
     });
 
-    it('should emit updated counts after updateMappingStatusCounts', async () => {
-      const counts = { mapped: 5, unmapped: 3, ignored: 1 };
-      store.dispatch(FileProcessingActions.updateMappingStatusCounts({ counts }));
+    it('should reflect counts derived from fileMapping after getFileMappingSuccess', async () => {
+      const fileMapping = {
+        fieldId: 'f1',
+        mappings: [
+          {
+            sourceField: 'S1',
+            sampleValues: [],
+            targetFields: ['FieldA'],
+            ignored: false,
+            origin: null,
+            suggestedTargetFields: [],
+          },
+          {
+            sourceField: 'S2',
+            sampleValues: [],
+            targetFields: [],
+            ignored: false,
+            origin: null,
+            suggestedTargetFields: [],
+          },
+          {
+            sourceField: 'S3',
+            sampleValues: [],
+            targetFields: [],
+            ignored: true,
+            origin: null,
+            suggestedTargetFields: [],
+          },
+        ],
+      };
+      store.dispatch(FileProcessingActions.getFileMappingSuccess({ fileMapping }));
 
       const result = await firstValueFrom(facade.mappingStatusCounts$);
 
-      expect(result).toEqual(counts);
+      expect(result).toEqual({ mapped: 1, unmapped: 1, ignored: 1 });
+    });
+
+    it('should update counts after updateMappingRow', async () => {
+      const fileMapping = {
+        fieldId: 'f1',
+        mappings: [
+          {
+            sourceField: 'S1',
+            sampleValues: [],
+            targetFields: [],
+            ignored: false,
+            origin: null,
+            suggestedTargetFields: [],
+          },
+        ],
+      };
+      store.dispatch(FileProcessingActions.getFileMappingSuccess({ fileMapping }));
+      store.dispatch(FileProcessingActions.updateMappingRow({ index: 0, changes: { targetFields: ['FieldA'] } }));
+
+      const result = await firstValueFrom(facade.mappingStatusCounts$);
+
+      expect(result).toEqual({ mapped: 1, unmapped: 0, ignored: 0 });
+    });
+  });
+
+  describe('unmappedRequiredFields$', () => {
+    it('should emit empty array initially', async () => {
+      const fields = await firstValueFrom(facade.unmappedRequiredFields$);
+
+      expect(fields).toEqual([]);
+    });
+
+    it('should emit required fields not yet mapped', async () => {
+      const targetFields: TargetField[] = [
+        { name: 'ProductName', required: true },
+        { name: 'Price', required: false },
+      ];
+      store.dispatch(FileProcessingActions.getTargetFieldsSuccess({ targetFields }));
+      store.dispatch(
+        FileProcessingActions.getFileMappingSuccess({
+          fileMapping: {
+            fieldId: 'f1',
+            mappings: [
+              {
+                sourceField: 'S1',
+                sampleValues: [],
+                targetFields: [],
+                ignored: false,
+                origin: null,
+                suggestedTargetFields: [],
+              },
+            ],
+          },
+        })
+      );
+
+      const fields = await firstValueFrom(facade.unmappedRequiredFields$);
+
+      expect(fields).toEqual([{ name: 'ProductName', required: true }]);
+    });
+
+    it('should emit empty array when all required fields are mapped', async () => {
+      const targetFields: TargetField[] = [{ name: 'ProductName', required: true }];
+      store.dispatch(FileProcessingActions.getTargetFieldsSuccess({ targetFields }));
+      store.dispatch(
+        FileProcessingActions.getFileMappingSuccess({
+          fileMapping: {
+            fieldId: 'f1',
+            mappings: [
+              {
+                sourceField: 'S1',
+                sampleValues: [],
+                targetFields: ['ProductName'],
+                ignored: false,
+                origin: null,
+                suggestedTargetFields: [],
+              },
+            ],
+          },
+        })
+      );
+
+      const fields = await firstValueFrom(facade.unmappedRequiredFields$);
+
+      expect(fields).toEqual([]);
     });
   });
 });
