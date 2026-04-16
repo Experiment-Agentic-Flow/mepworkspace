@@ -1,16 +1,32 @@
 import { AsyncPipe } from '@angular/common';
-import { Component, EventEmitter, inject, input, Output } from '@angular/core';
-import { toObservable } from '@angular/core/rxjs-interop';
-import { RouterModule } from '@angular/router';
-import { FILE_TYPE } from '@hcworkspace/shared/estimating/drawings/model';
-import { FileTreeNode, FileWithVersions, NodeType } from '@hcworkspace/livecount/models/model';
+import { Component, EventEmitter, inject, OnInit, Output } from '@angular/core';
+import { ConnectFileOrFolderItem, FILE_TYPE, FOLDER_TYPE } from '@hcworkspace/shared/estimating/drawings/model';
+import {
+  ConnectFileVersion,
+  SelectableFileVersion,
+  FileTreeNode,
+  MODEL_3D_ACCEPTED_FILE_EXTENSIONS,
+  ProcessedStatusCode,
+  VersionTreeNode,
+} from '@hcworkspace/livecount/models/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { SharedPlatformProjectFilesFeatureModule } from '@hcworkspace/shared/platform/project-files/feature';
 import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/user-interface/mep-infographic';
-import { TranslocoDirective } from '@jsverse/transloco';
+import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { DxTemplateModule, DxTooltipModule, DxTreeViewModule } from 'devextreme-angular';
-import { BehaviorSubject, combineLatest, forkJoin, Observable, of } from 'rxjs';
-import { map, switchMap } from 'rxjs/operators';
+import { Subject, combineLatest, forkJoin, merge, Observable, of } from 'rxjs';
+import { map, scan, shareReplay, startWith, switchMap, withLatestFrom } from 'rxjs/operators';
+import { ROUTE_PATHS } from '@hcworkspace/livecount/utilities/routing';
+import {
+  excludeFilesAndEmptyFoldersAndSortByName,
+  mapToConnectFileOrFolderItems,
+} from '@hcworkspace/shared/platform/project-files/util';
+import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
+import { ModelsService } from '@hcworkspace/livecount/models/data-access';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { featureScopeName } from '../../../transloco.scope';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
 
 @Component({
   selector: 'mep-model-file-version-selector',
@@ -24,101 +40,226 @@ import { map, switchMap } from 'rxjs/operators';
     DxTreeViewModule,
     DxTemplateModule,
     DxTooltipModule,
-    TranslocoDirective,
-    RouterModule,
+    SharedUserInterfaceMepSpinnerModule,
+    TranslocoDirective
   ],
 })
-export class ModelFileVersionSelectorComponent {
-  readonly filesOrFolders = input<FileWithVersions[]>([]); // all files + folders for the project
-  readonly rootFolderId = input(''); // root folder id to seed folder navigation
-  readonly documentManagerRouteLink = input(''); // route link for "Document Manager" in empty state
-  // Emits when user selects a file (latest versionId) or a specific version (selected versionId)
-  @Output() fileVersionSelected = new EventEmitter<{ file: FileWithVersions; versionId: string }>();
+export class ModelFileVersionSelectorComponent implements OnInit {
+  @Output() modelFileVersionSelected = new EventEmitter<{
+    allFilesPromises: Promise<{
+      blob: Blob;
+      fileName: string;
+      connectFileId: string;
+      versionId: string;
+    }>[];
+    selectedEstimateId: string;
+    selectedProjectId: string;
+    selectedCustomerId: string;
+  }>();
 
-  /** Reactive wrapper around the filesOrFolders input — updated in ngOnChanges. */
   private readonly featureFlagsApi = inject(FeatureFlagsApi);
-  readonly isVersioningEnabled = this.featureFlagsApi.getFlagStatus('LC_3DQTO_ModelVersions');
-  readonly filesOrFolders$ = toObservable(this.filesOrFolders);
-  /** Tracks which folder the user clicked in the left folder tree (empty string = root). */
-  readonly activeFolderId$ = new BehaviorSubject<string>('');
-  /** Empty — checkboxes are hidden via CSS; kept to satisfy the folder tree input contract. */
-  readonly selectedFileIds: string[] = [];
+  private readonly projectsApi = inject(ProjectsApi);
+  private readonly estimatesApi = inject(EstimatesApi);
+  private readonly customerApi = inject(CustomerApi)
+  private readonly modelsService = inject(ModelsService);
+  private readonly translocoService = inject(TranslocoService);
 
-  /** True when there are no files at all — drives the empty-state infographic. */
-  readonly projectIsEmpty$: Observable<boolean> = this.filesOrFolders$.pipe(
-    map((filesOrFolders) => !filesOrFolders.some((item) => item.type === FILE_TYPE))
+  private readonly isVersioningEnabled = this.featureFlagsApi.getFlagStatus('LC_3DQTO_ModelVersions');
+
+  private readonly modelSelectionDisabledFileTooltip = this.translocoService.translate(
+    `${featureScopeName}.modelSelectionDisabledFileTooltip`
   );
 
-  /**
-   * Files (not folders) whose parentId matches the currently active folder.
-   * Re-emits whenever the user navigates to a different folder or the file list updates.
-   */
-  readonly activeFiles$: Observable<FileWithVersions[]> = combineLatest([
-    this.filesOrFolders$,
-    this.activeFolderId$,
+  /** Tracks which folder the user clicked in the left folder tree. */
+  readonly activeFolderId$ = new Subject<string>();
+
+  readonly documentManagerRouteLink = `/${ROUTE_PATHS.ATTACHMENTS}`;
+
+  readonly rootFolderId$ = this.projectsApi.selectedProject$.pipe(map((project) => project.rootId));
+
+  ngOnInit() {
+    this.projectsApi.getFilesAndFolders();
+  }
+
+  /** Filters project files/folders to 3D model extensions, adds root folder, and sorts. Shared by modelFiles$ and modelFolders$. */
+  private readonly modelsFilesOrFolders$ = combineLatest([
+    this.projectsApi.filesAndFolders$,
+    this.projectsApi.selectedProject$,
   ]).pipe(
-    map(([filesOrFolders, activeFolderId]) =>
-      filesOrFolders.filter((item) => item.parentId === activeFolderId && item.type === FILE_TYPE)
-    )
+    map(([filesAndFolders, selectedProject]) => {
+      let fileOrFolderItems: ConnectFileOrFolderItem[] = mapToConnectFileOrFolderItems(filesAndFolders, undefined, []);
+
+      const rootFolder: ConnectFileOrFolderItem = {
+        id: selectedProject.rootId,
+        name: selectedProject.name,
+        parentId: undefined,
+        type: FOLDER_TYPE,
+        selected: false,
+        isAdded: false,
+        icon: './assets/shared/images/folder-project.svg',
+        expanded: true,
+      };
+      fileOrFolderItems.push(rootFolder);
+
+      fileOrFolderItems = fileOrFolderItems.filter((item) => {
+        if (item.type === FOLDER_TYPE) {
+          return true; // Keep all folders for now, even if they are empty, as users might want to select a model from a subfolder. We will handle disabling selection of empty folders in the UI.
+        }
+
+        const extensionOfFile = item.name.split('.').pop().toLowerCase();
+        return MODEL_3D_ACCEPTED_FILE_EXTENSIONS.includes(extensionOfFile);
+      });
+
+      return excludeFilesAndEmptyFoldersAndSortByName(fileOrFolderItems);
+    }),
+    shareReplay(1)
   );
 
-  /**
-   * DX tree node array for the current folder.
-   * Triggers versionsLoaded$ only for files in the currently active folder.
-   * shareReplay(1) on each file's versionsLoaded$ ensures the API call fires once per file;
-   * re-selecting the same folder replays the cached result with no new network requests.
-   * Emits immediately with unversioned nodes via startWith(), then updates once all resolve.
-   */
-  readonly treeItems$: Observable<FileTreeNode[]> = this.activeFiles$.pipe(
-    switchMap((files) => {
-      if (!files.length || !this.isVersioningEnabled()) return of(this.buildTreeNodes(files));
-      return forkJoin(files.map((file) => file.versionsLoaded$ ?? of(file))).pipe(
-        map((versionedFiles) => this.buildTreeNodes(versionedFiles))
-      );
-    })
+  readonly modelFiles$ = this.modelsFilesOrFolders$.pipe(
+    map((items) => items.filter((item) => item.type === FILE_TYPE))
   );
+
+  readonly modelFolders$ = this.modelsFilesOrFolders$.pipe(
+    map((items) => items.filter((item) => item.type === FOLDER_TYPE))
+  );
+
+  /** Cache of folder tree nodes keyed by folder ID — prevents re-fetching when revisiting a folder. */
+  private readonly folderTreeNodesCache = new Map<
+    string,
+    Observable<{ nodes: (FileTreeNode | VersionTreeNode)[]; loading: boolean }>
+  >();
+
+  /**
+   * Emits { nodes, loading } for the active folder.
+   *
+   * - On folder click: fires parallel HTTP calls per file (versions + processing status).
+   * - `merge` + `scan` accumulates results progressively — UI updates as each file resolves.
+   * - `fileOrder` preserves the original sorted order regardless of HTTP response timing.
+   * - Per-folder results are cached in `folderTreeNodesCache` to avoid re-fetching.
+   */
+  private readonly filesVersionsTreeState$ = this.activeFolderId$.pipe(
+    withLatestFrom(this.modelFiles$),
+    switchMap(([activeFolderId, modelFiles]) => {
+      const cached = this.folderTreeNodesCache.get(activeFolderId);
+      if (cached) {
+        return cached;
+      }
+
+      const filesInActiveFolder = modelFiles.filter((file) => file.parentId === activeFolderId);
+      const fileOrder = filesInActiveFolder.map((file) => file.id);
+
+      const state$ = merge(...filesInActiveFolder.map((file) => this.buildFileTreeNodes(file))).pipe(
+        scan((acc, { fileId, nodes }) => {
+          acc.set(fileId, nodes);
+          return new Map(acc);
+        }, new Map<string, (FileTreeNode | VersionTreeNode)[]>()),
+        map((nodeMap) => {
+          const nodes = fileOrder.flatMap((id) => nodeMap.get(id) ?? []);
+          return { nodes, loading: nodes.length === 0 };
+        }),
+        startWith({ nodes: [] as (FileTreeNode | VersionTreeNode)[], loading: true }),
+        shareReplay(1)
+      );
+
+      this.folderTreeNodesCache.set(activeFolderId, state$);
+      return state$;
+    }),
+    shareReplay(1)
+  );
+
+  /** Fetches versions and processing status for a single file, then maps to tree nodes. */
+  private buildFileTreeNodes(
+    file: ConnectFileOrFolderItem
+  ): Observable<{ fileId: string; nodes: (FileTreeNode | VersionTreeNode)[] }> {
+    const versions$: Observable<ConnectFileVersion[]> = this.isVersioningEnabled()
+      ? this.modelsService.getFileVersions(file.id)
+      : of([{ id: file.id, versionId: file.versionId ?? file.id, name: file.name, revision: file.revision }]);
+
+    return versions$.pipe(
+      switchMap((versions) =>
+        forkJoin(
+          versions.map((version) =>
+            this.modelsService.getFileProcessingStatus(file.id, version.versionId, 'trb').pipe(
+              map((status) => {
+                const shouldDisable = status.status !== ProcessedStatusCode;
+                return {
+                  ...version,
+                  disabled: shouldDisable,
+                  disableInfo: shouldDisable ? this.modelSelectionDisabledFileTooltip : '',
+                } as SelectableFileVersion;
+              })
+            )
+          )
+        )
+      ),
+      map((versions) => ({
+        fileId: file.id,
+        nodes: this.mapToTreeNodes(file, versions),
+      }))
+    );
+  }
+
+  /** Maps resolved versions to DevExtreme-compatible tree nodes (parent+children or single leaf). */
+  private mapToTreeNodes(
+    file: ConnectFileOrFolderItem,
+    versions: SelectableFileVersion[]
+  ): (FileTreeNode | VersionTreeNode)[] {
+    if (versions.length > 1) {
+      return [
+        {
+          id: `${file.id}-parent`,
+          description: file.name,
+          items: versions.map((version) => ({
+            id: version.versionId,
+            description: `${version.name} v${version.revision}`,
+            // Raw version name for model versioning; description has the "v{revision}" suffix for display
+            versionName: version.name,
+            fileId: file.id,
+            isDisabled: version.disabled,
+            disableInfo: version.disableInfo,
+          })),
+        } as FileTreeNode,
+      ];
+    }
+
+    const version = versions[0];
+    return [
+      {
+        id: version.versionId,
+        description: version.name,
+        // Same as description for single-version files (no revision suffix needed)
+        versionName: version.name,
+        fileId: file.id,
+        isDisabled: version.disabled,
+        disableInfo: version.disableInfo,
+      } as VersionTreeNode,
+    ];
+  }
+
+  /** Tree nodes for the active folder — drives the dx-tree-view [items] binding. */
+  readonly filesVersionsTreeNodes$ = this.filesVersionsTreeState$.pipe(map((state) => state.nodes));
+
+  /** True until at least one file's tree nodes have resolved for the active folder. */
+  readonly isLoadingTreeNodes$ = this.filesVersionsTreeState$.pipe(map((state) => state.loading));
 
   /** Called by the left folder tree when the user clicks a folder — updates the active folder. */
   activateFolder(folderId: string): void {
     this.activeFolderId$.next(folderId);
   }
 
-  /** Called from the HTML template when user selects a file or version radio button. */
-  onFileSelected(node: FileTreeNode): void {
-    const fileId = node.nodeType === 'version' ? node.parentFileId! : node.id;
-    const file = this.filesOrFolders().find((f) => f.id === fileId)!;
-    const versionId = node.nodeType === 'version' ? node.version!.versionId : (file.versionId ?? '');
-    this.fileVersionSelected.emit({ file, versionId });
-  }
-
-  /** Returns the selectionDisabled$ observable for file nodes; undefined for version nodes. */
-  getSelectionDisabled$(node: FileTreeNode) {
-    if (node.nodeType === 'version') return undefined;
-    return this.filesOrFolders().find((f) => f.id === node.id)?.selectionDisabled$;
-  }
-
-  /**
-   * Converts a flat ModelFileItem array into FileTreeNode objects for the DX tree.
-   * - Files with versions → nodeType 'file-parent', with child version nodes in items[]
-   * - Files without versions → nodeType 'file-leaf', no children
-   * - Version ids are prefixed with fileId to prevent DX E1040 duplicate-id errors
-   *   (Trimble Connect versionId can equal the file id in some cases)
-   */
-  private buildTreeNodes(files: FileWithVersions[]): FileTreeNode[] {
-    const versioningEnabled = this.isVersioningEnabled();
-    return files.map((file) => ({
-      id: file.id,
-      text: file.name,
-      nodeType: (versioningEnabled && file.versions?.length ? 'file-parent' : 'file-leaf') as NodeType,
-      items: versioningEnabled
-        ? file.versions?.map((v) => ({
-            id: `${file.id}_${v.versionId}`,
-            text: v.name,
-            nodeType: 'version' as NodeType,
-            parentFileId: file.id,
-            version: v,
-          }))
-        : undefined,
+  onFileVersionSelected(node: VersionTreeNode): void {
+    const filePromise = this.modelsService.loadConnectFileThumbnail(node.fileId, node.id).then((blob) => ({
+      blob,
+      fileName: node.versionName,
+      connectFileId: node.fileId,
+      versionId: node.id,
     }));
+
+    this.modelFileVersionSelected.emit({
+      allFilesPromises: [filePromise],
+      selectedEstimateId: this.estimatesApi.selectedEstimateId(),
+      selectedProjectId: this.projectsApi.selectedProject().id,
+      selectedCustomerId: this.customerApi.selectedCustomerId(),
+    });
   }
 }

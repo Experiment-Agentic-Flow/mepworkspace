@@ -1,7 +1,7 @@
 import { Signal } from '@angular/core';
 import { Observable } from 'rxjs';
 import { FSObject } from 'trimble-connect-sdk';
-import { ConnectFileVersion, FileProcessingStatus, Project, ValidFileProcessingFormats } from '../../model/src';
+import { Project } from '@hcworkspace/shared/platform/projects/model';
 
 /**
  * `ProjectsApi` - Defines state and operations that are exposed as part of the libraries public interface
@@ -51,16 +51,5 @@ export abstract class ProjectsApi {
 
   abstract selectProject(projectId): void;
 
-  abstract getFileProcessingStatus(
-    fieldId: string,
-    format: ValidFileProcessingFormats
-  ): Observable<FileProcessingStatus>;
-
   abstract getFilesAndFolders(): void;
-
-  /**
-   * Returns all versions of a file from Trimble Connect.
-   * Calls GET /files/{fileId}/versions
-   */
-  abstract getFileVersions(fileId: string): Observable<ConnectFileVersion[]>;
 }

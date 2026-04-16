@@ -172,21 +172,6 @@ describe('ProjectsApiService', () => {
     });
   });
 
-  describe('getFileProcessingStatus', () => {
-    it('should return the file processing status', async () => {
-      const fileId = 'fileId';
-      const expectedStatus = 100;
-      (projectsServiceMock.getFileProcessingStatus as unknown as jest.SpyInstance).mockReturnValueOnce(
-        of({ fileId, status: expectedStatus } as FileProcessingStatus)
-      );
-
-      const result = await firstValueFrom(projectsApiService.getFileProcessingStatus(fileId, 'trb'));
-
-      expect(projectsServiceMock.getFileProcessingStatus).toHaveBeenCalledWith(fileId, 'trb');
-      expect(result).toEqual({ fileId, status: expectedStatus });
-    });
-  });
-
   describe('allUserProjects$', () => {
     it('should provide allUserProjects', (done) => {
       projectsApiService.allUserProjects$.subscribe((result) => {
@@ -196,24 +181,6 @@ describe('ProjectsApiService', () => {
         ] as Project[]);
         done();
       });
-    });
-  });
-
-  describe('getFileVersions', () => {
-    it('should return the file versions from the projects service', async () => {
-      const fileId = 'fileId123';
-      const expectedVersions = [
-        { id: fileId, versionId: 'v1', name: 'file.ifc', revision: 1 },
-        { id: fileId, versionId: 'v2', name: 'file.ifc', revision: 2 },
-      ];
-      (projectsServiceMock.getFileVersions as unknown as jest.SpyInstance).mockReturnValueOnce(
-        of(expectedVersions)
-      );
-
-      const result = await firstValueFrom(projectsApiService.getFileVersions(fileId));
-
-      expect(projectsServiceMock.getFileVersions).toHaveBeenCalledWith(fileId);
-      expect(result).toEqual(expectedVersions);
     });
   });
 });
