@@ -1,13 +1,10 @@
 import { CommonModule } from '@angular/common';
 import {
   Component,
-  Input,
   OnInit,
-  Output,
   inject,
   input,
   signal,
-  EventEmitter,
   OnDestroy,
 } from '@angular/core';
 import { Subscription } from 'rxjs';
@@ -15,10 +12,7 @@ import { DxPopupModule, DxButtonModule } from 'devextreme-angular';
 import {
   CableEuroClassificationOptions,
   CableEuroClassification,
-  EuroClass,
-  SmokeProduction,
-  Acidity,
-  FlamingDroplets,
+  EuroClass, 
 } from '@hcworkspace/electricaldomain/cable/data-access';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { MatToolbar } from '@angular/material/toolbar';
@@ -28,7 +22,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatSelectChange, MatSelectModule } from '@angular/material/select';
 import { SelectionOption } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { CableService } from 'libs/electricaldomain/cable/data-access/src/lib/services/cable.services';
-import { getEuroClassificationDisplayValue } from '@hcworkspace/electricaldomain/bulkedit/data-access';
+import { getEuroClassificationDisplayValue, getNormalizedEuroClassification } from '@hcworkspace/electricaldomain/bulkedit/data-access';
 
 @Component({
   selector: 'custom-euro-class-editor',
@@ -51,33 +45,23 @@ export class CustomEuroClassEditorComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     if (this.sub) {
       this.sub.unsubscribe();
+      this.sub = undefined;
     }
   }
   private cableService = inject(CableService);
   private sub: Subscription;
   showPopup = false;
 
-  cellInfo = input.required<any>();
-  value: any;
-  @Input() ec: CableEuroClassification;
-  @Input() ecdisplayvalue: string; // This is the pre-formatted display value for the Euro Classification, passed from the grid for display in the editor
-  
-  // value = input<any>();
-  // ec = input<CableEuroClassification>();
-  // opts = input<CableEuroClassificationOptions>();
+  //Input properties from parent component
+  cellInfoIp = input.required<any>();
+  ecIp = input.required<CableEuroClassification>();
+  optsIp = input<CableEuroClassificationOptions>();
+  ecInitDisplayValueIp = input<string>();
 
-
+  //Local variables
   opts: CableEuroClassificationOptions;
-
-  outputValue = signal<CableEuroClassification>({
-    euroClass: EuroClass.Undefined,
-    smokeProduction: SmokeProduction.Undefined,
-    acidity: Acidity.Undefined,
-    flamingDroplets: FlamingDroplets.Undefined,
-  });
-
-  outputDisplayValue = signal<string>('');
-
+  ec: CableEuroClassification;
+  value: string;
   isLoaded = signal(false);
   isInputEnabledSignal = signal(true);
 
@@ -85,51 +69,31 @@ export class CustomEuroClassEditorComponent implements OnInit, OnDestroy {
   currentStateEuroClassSignal = signal<number | undefined>(undefined);
 
   ngOnInit(): void {
-    console.log('CustomEuroClassEditorComponent initialized with EC:', this.ec);
     this.isLoaded.set(true);
-    this.value = this.ecdisplayvalue;
-    this.outputValue.set(this.ec);
+    this.value = this.ecInitDisplayValueIp();
+    this.ec = { ...this.ecIp() };
     this.showPopup = true;
-    this.updateEuroClassOptions();
-  }
-
-  onUpdateSmokeProduction(event: MatSelectChange, euroClass: CableEuroClassification): void {
-    console.log(event);
-    let varEuroClass = euroClass;
-    varEuroClass.smokeProduction = event.value;
-    this.outputValue.set(varEuroClass);
-  }
-
-  onUpdateFlamingDroplets(event: MatSelectChange, euroClass: CableEuroClassification): void {
-    console.log(event);
-    let varEuroClass = euroClass;
-    varEuroClass.flamingDroplets = event.value;
-    this.outputValue.set(varEuroClass);
-  }
-
-  onUpdateAcidity(event: MatSelectChange, euroClass: CableEuroClassification): void {
-    console.log(event);
-    let varEuroClass = euroClass;
-    varEuroClass.acidity = event.value;
-    this.outputValue.set(varEuroClass);
+    if(!this.optsIp()) {
+      this.updateEuroClassOptions();
+    } else {
+      this.opts = this.optsIp();
+    }
+    
   }
 
   onSave(): void {
-    console.log('On Save triggered with value:', this.outputValue());
     this.showPopup = false;
-    let displayValue = getEuroClassificationDisplayValue(this.outputValue(), this.opts);
-    this.cellInfo().setValue(this.outputValue());
+    let displayValue = getEuroClassificationDisplayValue(this.ec, this.opts);
+    this.ec = getNormalizedEuroClassification(this.ec, this.opts);
+    this.cellInfoIp().setValue(this.ec); // This causes the RowUpdating event to fire in the grid.
     this.value = displayValue; // Update the component's value property for immediate display
   }
 
   onCancel(): void {
-    console.log('On Cancel triggered with value:', this.outputValue());
-    console.log('Resetting to initial EC value:', this.ec);
-    this.outputValue.set(this.ec); // Reset to initial value on cancel
-    //this.cellInfo().cancelEdit();
     this.showPopup = false;
   }
 
+  // This method is similar to `onUpdateEuroClass` in `CableEuroClassUi`, but simplified for the bulk edit.
   onUpdateEuroClass(
     event: MatSelectChange<EuroClass>,
     euroClass: CableEuroClassification,
@@ -149,11 +113,9 @@ export class CustomEuroClassEditorComponent implements OnInit, OnDestroy {
 
     const currentStateEuroClassId = this.currentStateEuroClassSignal();
     const userSelectedOption = this.euroClassOptionMap.get(event.value);
-    const currentStateOption =
-      currentStateEuroClassId !== undefined ? this.euroClassOptionMap.get(currentStateEuroClassId) : undefined;
+    const currentStateOption = currentStateEuroClassId !== undefined ? this.euroClassOptionMap.get(currentStateEuroClassId) : undefined;
 
     if (userSelectedOption && currentStateOption && event.value !== this.currentStateEuroClassSignal()) {
-      this.outputValue.set(varEuroClass);
       this.currentStateEuroClassSignal.set(event.value);
     }
   }
@@ -167,7 +129,7 @@ export class CustomEuroClassEditorComponent implements OnInit, OnDestroy {
   }
 
   updateEuroClassOptions(): void {
-    this.sub = this.cableService.getCableEuroClassificationOptions(this.outputValue().euroClass).subscribe({
+    this.sub = this.cableService.getCableEuroClassificationOptions(this.ec.euroClass).subscribe({
       next: (options) => {
         console.log('Fetched Euro Classification Options:', options);
         this.opts = options;

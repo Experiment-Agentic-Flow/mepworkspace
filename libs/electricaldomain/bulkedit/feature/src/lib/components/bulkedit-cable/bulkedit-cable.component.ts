@@ -5,7 +5,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
 import { BulkEditGridComponent } from '../bulkedit-grid/bulkedit-grid.component';
 import { BulkEditFacade, BulkEditGridOptions, ViewCablePatch, BulkEditApplyService, DisplayableViewCable, BulkEditFilterProviderService, DisplayableComplianceRules } from '@hcworkspace/electricaldomain/bulkedit/data-access'
-import { ViewCable, ReducedNeutral, NeutralSizeConductorOptions, CableSizeOptions, ComplianceRule } from '@hcworkspace/electricaldomain/cable/data-access';
+import { ViewCable, ReducedNeutral, NeutralSizeConductorOptions, CableSizeOptions, ComplianceRule, CableEuroClassification, CableEuroClassificationOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { EditorPreparingEvent } from 'devextreme/ui/data_grid';
 import CustomStore from 'devextreme/data/custom_store';
 import { firstValueFrom } from 'rxjs';
