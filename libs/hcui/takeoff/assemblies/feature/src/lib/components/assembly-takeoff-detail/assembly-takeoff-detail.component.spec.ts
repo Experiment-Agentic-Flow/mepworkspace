@@ -18,15 +18,11 @@ import { signal, provideZoneChangeDetection } from '@angular/core';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { validateDevExtremeLicense } from 'devextreme-validator';
 
-validateDevExtremeLicense();
 
 describe('AssemblyTakeoffDetailComponent', () => {
   const assemblyTypeSubject = new Subject<AssemblyType>();
-  let assemblyParallelRunsSignal;
 
   beforeEach(async () => {
-    assemblyParallelRunsSignal = signal<number>(null);
-
     const coreTakeoffFacade = MockService(CoreTakeoffFacade, {
       activeTakeoff$: of({ description: 'assembly', catalog: Catalog.Assemblies } as ActiveTakeoff),
     });
@@ -39,8 +35,6 @@ describe('AssemblyTakeoffDetailComponent', () => {
       isAssemblyDefinitionChanged$: of(false),
       assemblyCount$: of(null),
       assemblyLength$: of(null),
-      assemblyParallelRuns: assemblyParallelRunsSignal,
-      parallelRunsChanged: jest.fn(),
     });
 
     const estimatesApi = MockService(EstimatesApi, {
@@ -433,59 +427,6 @@ describe('AssemblyTakeoffDetailComponent', () => {
         expect(setValueSpy).toHaveBeenCalledTimes(1);
         expect(setValueSpy.mock.calls[0]).toEqual([testCase.isAllAbsoluteAssembly, { emitEvent: true }]);
       });
-    });
-  });
-
-  describe('parallelRuns', () => {
-    const setupParallelRunsFixture = (showParallelRuns: boolean) => {
-      const fixture = TestBed.createComponent(AssemblyTakeoffDetailComponent);
-      const component = fixture.componentInstance;
-      component.takeoffForm = new FormGroup([]);
-      component.assemblyCategory = AssemblyCategory.Specialized;
-      component.showParallelRuns = showParallelRuns;
-      fixture.detectChanges();
-
-      return fixture;
-    };
-
-    it('should render the parallelRuns input when showParallelRuns is true', () => {
-      const fixture = setupParallelRunsFixture(true);
-
-      expect(fixture.debugElement.query(By.css("[data-test-input='parallelRuns']"))).toBeTruthy();
-    });
-
-    it('should not render the parallelRuns input when showParallelRuns is false', () => {
-      const fixture = setupParallelRunsFixture(false);
-
-      expect(fixture.debugElement.query(By.css("[data-test-input='parallelRuns']"))).toBeNull();
-    });
-
-    it('should sync parallelRuns from signal to form control', fakeAsync(() => {
-      const fixture = setupParallelRunsFixture(true);
-
-      assemblyParallelRunsSignal.set(5);
-      fixture.detectChanges();
-      tick();
-
-      expect(fixture.componentInstance.takeoffForm.controls.parallelRuns.value).toBe(5);
-    }));
-
-    it('should emit parallelRunsChanged when parallelRuns control changes to a valid value', () => {
-      const fixture = setupParallelRunsFixture(true);
-      const assemblyFacade = TestBed.inject(AssemblyFacade);
-
-      fixture.componentInstance.takeoffForm.controls.parallelRuns.setValue(3);
-
-      expect(assemblyFacade.parallelRunsChanged).toHaveBeenCalledWith(3);
-    });
-
-    it('should remove parallelRuns control on destroy when present', () => {
-      const fixture = setupParallelRunsFixture(true);
-      jest.spyOn(fixture.componentInstance.takeoffForm, 'removeControl').mockImplementation();
-
-      fixture.destroy();
-
-      expect(fixture.componentInstance.takeoffForm.removeControl).toHaveBeenCalledWith('parallelRuns');
     });
   });
 
