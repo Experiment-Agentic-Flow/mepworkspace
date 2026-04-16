@@ -49,9 +49,7 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
   private lastSelectedRowKeys: string[] = [];
   private isApplyingNavigationFilter = false;
   private isRestoringColumnWidths = false;
-  private savedColumnWidths: { index: number; width: number | string }[] = [];
-  private savedGridWidth: number | null = null;
-  // Tolerance for floating-point comparison (0.005 allows for rounding errors in 3 decimal places)
+  private cachedColumnWidths = new Map<number, number>();
   private readonly floatingPointTolerance = 0.005;
 
   gridOptions!: MEPGridOptions;
@@ -91,14 +89,7 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
     this.gridOptions.onOptionChanged = (e: any) => {
       // Matches changes to column filter properties so selection is cleared when a filter is applied
       const filterChangePattern = /columns\[\d+\]\.(filterValue|filterValues|selectedFilterOperation)/;
-      const widthChangePattern = /columns\[\d+\]\.(width|visibleWidth)/;
-
-      if (widthChangePattern.test(e.fullName)) {
-        this.saveColumnWidths(e.component);
-      }
-
       if (filterChangePattern.test(e.fullName)) {
-        this.saveColumnWidths(e.component);
         e.component.clearSelection();
         if (!this.isApplyingNavigationFilter && history.state?.filterByCostCategory) {
           const { filterByCostCategory: _, selectedCostItemIds: __, ...remainingState } = history.state;
@@ -112,13 +103,44 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
         return;
       }
 
-      const visibleRowCount = e.component.totalCount();
-      if (visibleRowCount > 0) {
-        this.savedGridWidth = e.component.element()?.offsetWidth ?? null;
-        this.saveColumnWidths(e.component);
-        this.clearGridMinWidth(e.component);
-      } else if (this.savedColumnWidths.length > 0) {
-        this.restoreColumnWidths(e.component);
+      const gridInstance = e.component;
+      const visibleRows = gridInstance.getVisibleRows();
+      const dataRows = visibleRows.filter((row: any) => row.rowType === 'data');
+
+      // STATE 1: We have data rows in the grid
+      if (dataRows.length > 0) {
+        // Find the index of the first actual data row (skipping filter rows, headers, etc.)
+        const firstDataRowIndex = visibleRows.findIndex((row: any) => row.rowType === 'data');
+        const firstRowElements = gridInstance.getRowElement(firstDataRowIndex);
+
+        if (firstRowElements && firstRowElements.length > 0) {
+          // Grab all the physical <td> elements from that row
+          const firstRowCells = firstRowElements[0].querySelectorAll('td');
+
+          // Read the exact sub-pixel width as rendered by the browser
+          gridInstance.getVisibleColumns().forEach((col: any, index: number) => {
+            if (firstRowCells[index]) {
+              const exactDomWidth = firstRowCells[index].getBoundingClientRect().width;
+              this.cachedColumnWidths.set(index, exactDomWidth);
+            }
+          });
+        }
+      }
+      // STATE 2: The grid is empty, apply the exact DOM widths
+      else if (this.cachedColumnWidths.size > 0) {
+        this.isRestoringColumnWidths = true;
+        gridInstance.beginUpdate();
+
+        gridInstance.getVisibleColumns().forEach((col: any, index: number) => {
+          const cachedWidth = this.cachedColumnWidths.get(index);
+          if (cachedWidth) {
+            // Apply the exact sub-pixel width to the column
+            gridInstance.columnOption(index, 'width', cachedWidth);
+          }
+        });
+
+        gridInstance.endUpdate();
+        this.isRestoringColumnWidths = false;
       }
 
       this.toggleNoDataInfographic();
@@ -208,55 +230,6 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
     }
 
     infographic.style.display = this.costAllocations().length > 0 ? 'none' : '';
-  }
-
-  private saveColumnWidths(gridInstance: any): void {
-    const columnCount = gridInstance.columnCount();
-    const widths: { index: number; width: number | string }[] = [];
-
-    for (let index = 0; index < columnCount; index++) {
-      const column = gridInstance.columnOption(index);
-      // Prefer the rendered width so we preserve "fit content" results exactly.
-      const width = column?.visibleWidth ?? column?.width;
-      if (width !== undefined && width !== null) {
-        widths.push({ index, width });
-      }
-    }
-
-    if (widths.length > 0) {
-      this.savedColumnWidths = widths;
-    }
-  }
-
-  private restoreColumnWidths(gridInstance: any): void {
-    this.isRestoringColumnWidths = true;
-
-    // Lock the grid element to its last non-empty width so DevExtreme cannot
-    // shrink the overall widget via an inline max-width recalculation.
-    if (this.savedGridWidth !== null) {
-      const el = gridInstance.element();
-      if (el) {
-        el.style.minWidth = `${this.savedGridWidth}px`;
-      }
-    }
-
-    gridInstance.beginUpdate();
-    try {
-      this.savedColumnWidths.forEach(({ index, width }) => {
-        gridInstance.columnOption(index, 'width', width);
-      });
-    } finally {
-      gridInstance.endUpdate();
-      gridInstance.updateDimensions();
-      this.isRestoringColumnWidths = false;
-    }
-  }
-
-  private clearGridMinWidth(gridInstance: any): void {
-    const el = gridInstance.element();
-    if (el) {
-      el.style.minWidth = '';
-    }
   }
 
   private applyNavigationFilter(): void {
