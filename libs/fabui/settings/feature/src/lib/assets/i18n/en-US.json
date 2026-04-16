@@ -1,0 +1,30 @@
+{
+  "page": {
+    "title": "Settings"
+  },
+  "shopSetup": {
+    "groupTitle": "Shop Setup"
+  },
+  "shopStructure": {
+    "title": "Shop Structure",
+    "addWorkshop": "Add Workshop",
+    "workshopNamePlaceholder": "Workshop name",
+    "toast": {
+      "created": "Workshop created",
+      "updated": "Workshop updated",
+      "deleted": "Workshop deleted",
+      "createFailed": "Failed to create workshop",
+      "updateFailed": "Failed to update workshop",
+      "deleteFailed": "Failed to delete workshop"
+    },
+    "validation": {
+      "nameRequired": "Workshop name is required",
+      "nameDuplicate": "A workshop with this name already exists"
+    },
+    "dialog": {
+      "deleteMessage": "Are you sure you want to delete \"{{name}}\"?",
+      "deleteConfirm": "Yes",
+      "deleteCancel": "No"
+    }
+  }
+}
