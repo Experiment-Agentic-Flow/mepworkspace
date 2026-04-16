@@ -22,7 +22,6 @@ export class FileProcessingFacade {
   uploadFileSuccess$ = this.actions$.pipe(ofType(FileProcessingActions.uploadFileSuccess));
   uploadFileError$ = this.store.pipe(select(FileProcessingSelectors.selectUploadFileError));
   targetFields$ = this.store.pipe(select(FileProcessingSelectors.selectTargetFields));
-  suggestedTargetFields$ = this.store.pipe(select(FileProcessingSelectors.selectSuggestedTargetFields));
   fileMapping$ = this.store.pipe(select(FileProcessingSelectors.selectFileMapping));
   originalFileMapping$ = this.store.pipe(select(FileProcessingSelectors.selectOriginalFileMapping));
   mappingStatusCounts$ = this.store.pipe(select(FileProcessingSelectors.selectMappingStatusCounts));
@@ -68,12 +67,12 @@ export class FileProcessingFacade {
     this.store.dispatch(FileProcessingActions.getTargetFields());
   }
 
-  getSuggestedTargetFields(): void {
-    this.store.dispatch(FileProcessingActions.getSuggestedTargetFields());
-  }
-
   getFileMapping(fileId: string): void {
     this.store.dispatch(FileProcessingActions.getFileMapping({ fileId }));
+  }
+
+  clearFileMapping(): void {
+    this.store.dispatch(FileProcessingActions.clearFileMapping());
   }
 
   updateMappingRow(index: number, changes: Partial<MappingField>): void {

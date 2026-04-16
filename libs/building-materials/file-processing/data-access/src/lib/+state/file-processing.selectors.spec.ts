@@ -284,27 +284,6 @@ describe('FileProcessing Selectors', () => {
       expect(result).toEqual(targetFields);
     });
 
-    it('selectSuggestedTargetFields() should return empty array initially', () => {
-      const stateWithNoFields: FileProcessingPartialState = {
-        fileProcessing: { ...state.fileProcessing, suggestedTargetFields: [] },
-      };
-
-      const result = FileProcessingSelectors.selectSuggestedTargetFields(stateWithNoFields);
-
-      expect(result).toEqual([]);
-    });
-
-    it('selectSuggestedTargetFields() should return the suggested target fields', () => {
-      const suggestedTargetFields = [{ name: 'ProductName', confidence: 0.95 }];
-      const stateWithFields: FileProcessingPartialState = {
-        fileProcessing: { ...state.fileProcessing, suggestedTargetFields },
-      };
-
-      const result = FileProcessingSelectors.selectSuggestedTargetFields(stateWithFields);
-
-      expect(result).toEqual(suggestedTargetFields);
-    });
-
     it('selectFileMapping() should return null initially', () => {
       const stateWithNullMapping: FileProcessingPartialState = {
         fileProcessing: { ...state.fileProcessing, fileMapping: null },

@@ -141,26 +141,6 @@ export class FileProcessingEffects {
     )
   );
 
-  getSuggestedTargetFields$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(FileProcessingActions.getSuggestedTargetFields),
-      switchMap(() =>
-        this.targetFieldsService.getSuggestedTargetFields().pipe(
-          map((suggestedTargetFields) =>
-            FileProcessingActions.getSuggestedTargetFieldsSuccess({ suggestedTargetFields })
-          ),
-          catchError((error) =>
-            of(
-              FileProcessingActions.getSuggestedTargetFieldsFailure({
-                error: error?.message ?? 'Failed to get suggested target fields',
-              })
-            )
-          )
-        )
-      )
-    )
-  );
-
   getMappingFiles$ = createEffect(() =>
     this.actions$.pipe(
       ofType(FileProcessingActions.getFileMapping),

@@ -475,40 +475,6 @@ describe('FileProcessing Reducer', () => {
     });
   });
 
-  describe('getSuggestedTargetFields', () => {
-    it('should not change any state values', () => {
-      const action = FileProcessingActions.getSuggestedTargetFields();
-
-      const result = fileProcessingReducer(initialFileProcessingState, action);
-
-      expect(result).toEqual(initialFileProcessingState);
-    });
-  });
-
-  describe('getSuggestedTargetFieldsSuccess', () => {
-    it('should set suggestedTargetFields in state', () => {
-      const suggestedTargetFields = [
-        { name: 'ProductName', confidence: 0.95 },
-        { name: 'Price', confidence: 0.88 },
-      ];
-      const action = FileProcessingActions.getSuggestedTargetFieldsSuccess({ suggestedTargetFields });
-
-      const result = fileProcessingReducer(initialFileProcessingState, action);
-
-      expect(result.suggestedTargetFields).toEqual(suggestedTargetFields);
-    });
-  });
-
-  describe('getSuggestedTargetFieldsFailure', () => {
-    it('should set error in state', () => {
-      const action = FileProcessingActions.getSuggestedTargetFieldsFailure({ error: 'Failed to get suggestions' });
-
-      const result = fileProcessingReducer(initialFileProcessingState, action);
-
-      expect(result.error).toBe('Failed to get suggestions');
-    });
-  });
-
   describe('getFileMappingSuccess', () => {
     it('should set fileMapping in state', () => {
       const fileMapping = { fieldId: 'f1', mappings: [] } as any;
@@ -543,6 +509,22 @@ describe('FileProcessing Reducer', () => {
       expect(result.fileMapping).toBeNull();
       expect(result.originalFileMapping).toBeNull();
       expect(result.error).toBe('Mapping load failed');
+    });
+  });
+
+  describe('clearFileMapping', () => {
+    it('should reset fileMapping and originalFileMapping to null', () => {
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        fileMapping: { fieldId: 'f1', mappings: [] } as any,
+        originalFileMapping: { fieldId: 'f1', mappings: [] } as any,
+      };
+      const action = FileProcessingActions.clearFileMapping();
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result.fileMapping).toBeNull();
+      expect(result.originalFileMapping).toBeNull();
     });
   });
 
