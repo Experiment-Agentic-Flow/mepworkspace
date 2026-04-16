@@ -210,6 +210,7 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
+      isSearchTextVisible: signal(false),
       get takeoffInProgress() {
         return signal(undefined);
       },
@@ -236,6 +237,7 @@ describe('GraphicalTakeoffComponent', () => {
       get mergeMode() {
         return signal(false);
       },
+      toggleSearchText: jest.fn(),
     });
 
     takeoffOrchestratorApi = MockService(TakeoffOrchestratorApi, {
@@ -2237,6 +2239,7 @@ describe('GraphicalTakeoffComponent', () => {
         expect(spy).toHaveBeenCalledTimes(1);
         expect(spy).toHaveBeenCalledWith(['split-window-takeoff']);
         expect(mockWindow.stateOptions).toHaveProperty('selectedDrawingId', testDrawingId);
+        expect(mockWindow.stateOptions).toHaveProperty('isSearchTextVisible', false);
       });
     });
 

@@ -84,6 +84,14 @@ export class SplitWindowDrawingComponent implements AfterViewInit, OnDestroy, On
       this.drawingsApi.selectDrawing(window['stateOptions'].selectedDrawingId);
     }
 
+    const isSearchTextVisible = window['stateOptions']?.isSearchTextVisible;
+    if (
+      typeof isSearchTextVisible === 'boolean' &&
+      this.sharedGraphicalTakeoffApi.isSearchTextVisible() !== isSearchTextVisible
+    ) {
+      this.sharedGraphicalTakeoffApi.toggleSearchText();
+    }
+
     this.prepareAnnotationLink();
     this.setRunOnTakeoffStarted();
     this.resetRunOnTakeoffFinished();
