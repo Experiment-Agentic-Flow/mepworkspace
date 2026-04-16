@@ -132,11 +132,11 @@ export class RepriceEstimateItem {
                   modalAdapter.init(data1);
                   modalAdapter.show();
                   modalAdapter.confirmClicked = () => {
-                     (result.estimateItems = this.estimateItems),
-                     (result.repricedItemIds = this.repricedItemIds),
-                     (result.selectedItemIds = this.selectedItemIds),
-                      this.getRepricedEstItemsSubject.next(result);
                       this.repriceComplete = true;
+                      result.estimateItems = this.estimateItems;
+                      result.repricedItemIds = this.repricedItemIds;
+                      result.selectedItemIds = this.selectedItemIds;
+                      this.getRepricedEstItemsSubject.next(result);
               };
             }
             }
@@ -163,10 +163,10 @@ export class RepriceEstimateItem {
       }
     }
     if (this.repriceComplete) {
-       (result.estimateItems = this.estimateItems),
-       (result.repricedItemIds = this.repricedItemIds),
-       (result.selectedItemIds = this.selectedItemIds),
-       this.getRepricedEstItemsSubject.next(result);
+      result.estimateItems = this.estimateItems;
+      result.repricedItemIds = this.repricedItemIds;
+      result.selectedItemIds = this.selectedItemIds;
+      this.getRepricedEstItemsSubject.next(result);
      }
   }
 
