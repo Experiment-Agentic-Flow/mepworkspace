@@ -217,6 +217,24 @@ const appRoutes: Routes = [
     },
   },
   {
+    path: 'companysettings',
+    canActivate: [canActivateWithValidAuthentication],
+    loadChildren: () =>
+      import('@hcworkspace/shared/application-settings/feature').then(
+        (m) => m.SharedApplicationSettingsFeatureModule
+      ),
+    data: {
+      breadcrumb: { skip: true },
+      topBarElements: {
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: true,
+        isGainsightHidden: false,
+        isUserSettingsHidden: false,
+      } as TopBarElements,
+      isSidebarShown: false,
+    },
+  },
+  {
     path: ROUTE_PATHS.CUSTOMERS,
     canActivate: [canActivateWithValidAuthentication],
     component: MepCustomerComponent,
