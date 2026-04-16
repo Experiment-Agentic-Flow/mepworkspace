@@ -503,7 +503,7 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
       allocatedPercentage,
       allocatedCost,
       containsTakeoffs: false,
-    } as WbsCostAllocation;
+    };
   }
 
   /**
@@ -559,7 +559,7 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
           allocatedPercentage,
           allocatedCost,
           containsTakeoffs: false,
-        } as WbsCostAllocation);
+        });
       }
     }
 
@@ -637,7 +637,7 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
     this.selectedItemKeys.set([]);
     this.lastSelectedRowKeys = [];
     this.lastClickedRowIndex = null;
-    if (this.mepGrid?.dxGrid?.instance) {
+    if (typeof this.mepGrid?.dxGrid?.instance?.clearSelection === 'function') {
       this.mepGrid.dxGrid.instance.clearSelection();
     }
   }
@@ -647,7 +647,8 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
       return true;
     }
 
-    return selectedCostIds.some((id, index) => id !== this.previousSelectedCostIds[index]);
+    const previousIdSet = new Set(this.previousSelectedCostIds);
+    return selectedCostIds.some((id) => !previousIdSet.has(id));
   }
 
   private refreshGrid(items: WbsCostAllocation[]): void {

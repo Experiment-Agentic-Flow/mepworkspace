@@ -240,6 +240,109 @@ describe('CostAllocationGridComponent', () => {
         done();
       }, 250);
     });
+
+    it('should hide infographic and not call addNoDataText when allocations exist', (done) => {
+      fixture.componentRef.setInput('costAllocations', mockCostAllocations);
+      const addNoDataTextSpy = jest.spyOn(component as any, 'addNoDataText');
+
+      const infographic = document.createElement('div');
+      infographic.id = 'noDataInfographic';
+      fixture.nativeElement.appendChild(infographic);
+
+      component.ngAfterViewInit();
+
+      setTimeout(() => {
+        expect(addNoDataTextSpy).not.toHaveBeenCalled();
+        expect(infographic.style.display).toBe('none');
+        fixture.nativeElement.removeChild(infographic);
+        done();
+      }, 250);
+    });
+  });
+
+  describe('onContentReady', () => {
+    beforeEach(() => {
+      component.ngOnInit();
+      jest.spyOn(component as any, 'toggleNoDataInfographic').mockImplementation(() => {});
+    });
+
+    it('should cache rendered column widths when data rows exist', () => {
+      const firstRowCells = [
+        { getBoundingClientRect: () => ({ width: 111.25 }) },
+        { getBoundingClientRect: () => ({ width: 222.5 }) },
+      ];
+
+      const gridInstance = {
+        getVisibleRows: jest.fn().mockReturnValue([{ rowType: 'data' }]),
+        getRowElement: jest.fn().mockReturnValue([
+          {
+            querySelectorAll: jest.fn().mockReturnValue(firstRowCells),
+          },
+        ]),
+        getVisibleColumns: jest.fn().mockReturnValue([{ dataField: 'a' }, { dataField: 'b' }]),
+      };
+
+      component.gridOptions.onContentReady?.({ component: gridInstance } as any);
+
+      const cachedWidths = (component as any).cachedColumnWidths as Map<number, number>;
+      expect(cachedWidths.get(0)).toBe(111.25);
+      expect(cachedWidths.get(1)).toBe(222.5);
+    });
+
+    it('should restore cached widths when no data rows exist', () => {
+      const cachedWidths = (component as any).cachedColumnWidths as Map<number, number>;
+      cachedWidths.set(0, 125.5);
+      cachedWidths.set(1, 220.75);
+
+      const gridInstance = {
+        getVisibleRows: jest.fn().mockReturnValue([]),
+        beginUpdate: jest.fn(),
+        endUpdate: jest.fn(),
+        getVisibleColumns: jest.fn().mockReturnValue([{ dataField: 'a' }, { dataField: 'b' }]),
+        columnOption: jest.fn(),
+      };
+
+      component.gridOptions.onContentReady?.({ component: gridInstance } as any);
+
+      expect(gridInstance.beginUpdate).toHaveBeenCalled();
+      expect(gridInstance.columnOption).toHaveBeenCalledWith(0, 'width', 125.5);
+      expect(gridInstance.columnOption).toHaveBeenCalledWith(1, 'width', 220.75);
+      expect(gridInstance.endUpdate).toHaveBeenCalled();
+      expect((component as any).isRestoringColumnWidths).toBe(false);
+    });
+  });
+
+  describe('toggleNoDataInfographic', () => {
+    it('should hide infographic when allocations exist', () => {
+      fixture.componentRef.setInput('costAllocations', mockCostAllocations);
+
+      const infographic = document.createElement('div');
+      infographic.id = 'noDataInfographic';
+      fixture.nativeElement.appendChild(infographic);
+
+      (component as any).toggleNoDataInfographic();
+
+      expect(infographic.style.display).toBe('none');
+      fixture.nativeElement.removeChild(infographic);
+    });
+
+    it('should show infographic when allocations are empty', () => {
+      fixture.componentRef.setInput('costAllocations', []);
+
+      const infographic = document.createElement('div');
+      infographic.id = 'noDataInfographic';
+      infographic.style.display = 'none';
+      fixture.nativeElement.appendChild(infographic);
+
+      (component as any).toggleNoDataInfographic();
+
+      expect(infographic.style.display).toBe('');
+      fixture.nativeElement.removeChild(infographic);
+    });
+
+    it('should not throw when infographic element does not exist', () => {
+      expect(() => (component as any).toggleNoDataInfographic()).not.toThrow();
+    });
   });
 
   describe('selectedItemsChanged output', () => {
@@ -525,9 +628,30 @@ describe('CostAllocationGridComponent', () => {
 
     it('should auto-select matching cost items when selectedCostItemIds are present', (done) => {
       const costAllocationsWithQuotes: CostAllocation[] = [
-        { id: 'alloc-q1', description: 'Quote 1', costGroupName: 'Quotes', costItemId: 'quote-1', cost: 100, wbsCostAllocations: [] } as any,
-        { id: 'alloc-q2', description: 'Quote 2', costGroupName: 'Quotes', costItemId: 'quote-2', cost: 200, wbsCostAllocations: [] } as any,
-        { id: 'alloc-l1', description: 'Labor 1', costGroupName: 'IndirectLabor', costItemId: 'labor-1', cost: 300, wbsCostAllocations: [] } as any,
+        {
+          id: 'alloc-q1',
+          description: 'Quote 1',
+          costGroupName: 'Quotes',
+          costItemId: 'quote-1',
+          cost: 100,
+          wbsCostAllocations: [],
+        } as any,
+        {
+          id: 'alloc-q2',
+          description: 'Quote 2',
+          costGroupName: 'Quotes',
+          costItemId: 'quote-2',
+          cost: 200,
+          wbsCostAllocations: [],
+        } as any,
+        {
+          id: 'alloc-l1',
+          description: 'Labor 1',
+          costGroupName: 'IndirectLabor',
+          costItemId: 'labor-1',
+          cost: 300,
+          wbsCostAllocations: [],
+        } as any,
       ];
       fixture.componentRef.setInput('costAllocations', costAllocationsWithQuotes);
       mockMepGrid.dxGrid.instance.selectRows = jest.fn();
@@ -974,9 +1098,7 @@ describe('CostAllocationGridComponent', () => {
       it('should show Allocated when categoryId matches the current tree (backend remaps categoryId on duplication)', () => {
         // After duplication, the backend remaps categoryId using WBSCategoryMap
         // so categoryId in the copied estimate already points to the new tree IDs.
-        mockEstimatesApi.estimateWbsTreeList.set([
-          { id: 'new-tree-1', name: 'Work Breakdown' },
-        ] as any);
+        mockEstimatesApi.estimateWbsTreeList.set([{ id: 'new-tree-1', name: 'Work Breakdown' }] as any);
 
         const allocations: CostAllocation[] = [
           {
@@ -985,7 +1107,13 @@ describe('CostAllocationGridComponent', () => {
             costGroupName: 'IndirectLabor',
             cost: 1000,
             wbsCostAllocations: [
-              { tagId: 'tag-1', tagName: 'Tag 1', categoryId: 'new-tree-1', allocatedPercentage: 100, allocatedCost: 1000 },
+              {
+                tagId: 'tag-1',
+                tagName: 'Tag 1',
+                categoryId: 'new-tree-1',
+                allocatedPercentage: 100,
+                allocatedCost: 1000,
+              },
             ],
           } as any,
         ];
@@ -995,9 +1123,7 @@ describe('CostAllocationGridComponent', () => {
       });
 
       it('should show PartlyAllocated after duplication when allocation is partial', () => {
-        mockEstimatesApi.estimateWbsTreeList.set([
-          { id: 'new-tree-1', name: 'Work Breakdown' },
-        ] as any);
+        mockEstimatesApi.estimateWbsTreeList.set([{ id: 'new-tree-1', name: 'Work Breakdown' }] as any);
 
         const allocations: CostAllocation[] = [
           {
@@ -1006,7 +1132,13 @@ describe('CostAllocationGridComponent', () => {
             costGroupName: 'IndirectLabor',
             cost: 1000,
             wbsCostAllocations: [
-              { tagId: 'tag-1', tagName: 'Tag 1', categoryId: 'new-tree-1', allocatedPercentage: 60, allocatedCost: 600 },
+              {
+                tagId: 'tag-1',
+                tagName: 'Tag 1',
+                categoryId: 'new-tree-1',
+                allocatedPercentage: 60,
+                allocatedCost: 600,
+              },
             ],
           } as any,
         ];
@@ -1015,7 +1147,6 @@ describe('CostAllocationGridComponent', () => {
         expect(result[0].workBreakdown1).toBe(AllocationStatus.PartlyAllocated);
       });
     });
-
   });
 
   describe('getWbsDataFieldName', () => {
@@ -1073,9 +1204,7 @@ describe('CostAllocationGridComponent', () => {
 
     beforeEach(() => {
       mockEstimatesApi = TestBed.inject(HcuiEstimatesApi) as unknown as MockHcuiEstimatesApi;
-      mockEstimatesApi.estimateWbsTreeList.set([
-        { id: 'tree-1', name: 'Work Breakdown' },
-      ] as any);
+      mockEstimatesApi.estimateWbsTreeList.set([{ id: 'tree-1', name: 'Work Breakdown' }] as any);
 
       mockGridInstance = {
         option: jest.fn(),
@@ -1115,9 +1244,7 @@ describe('CostAllocationGridComponent', () => {
 
       expect(mockGridInstance.option).toHaveBeenCalledWith(
         'dataSource',
-        expect.arrayContaining([
-          expect.objectContaining({ id: 'alloc-1', workBreakdown1: AllocationStatus.Allocated }),
-        ])
+        expect.arrayContaining([expect.objectContaining({ id: 'alloc-1', workBreakdown1: AllocationStatus.Allocated })])
       );
     });
 
@@ -1236,10 +1363,7 @@ describe('CostAllocationGridComponent', () => {
         expect.not.objectContaining({ filterByCostCategory: expect.anything() }),
         ''
       );
-      expect(replaceStateSpy).toHaveBeenCalledWith(
-        expect.objectContaining({ someOtherKey: 'keepMe' }),
-        ''
-      );
+      expect(replaceStateSpy).toHaveBeenCalledWith(expect.objectContaining({ someOtherKey: 'keepMe' }), '');
 
       replaceStateSpy.mockRestore();
     });

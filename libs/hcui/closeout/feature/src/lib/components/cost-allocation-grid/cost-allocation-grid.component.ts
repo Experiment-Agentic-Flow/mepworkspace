@@ -49,7 +49,8 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
   private lastSelectedRowKeys: string[] = [];
   private isApplyingNavigationFilter = false;
   private isRestoringColumnWidths = false;
-  private cachedColumnWidths = new Map<number, number>();
+  private readonly cachedColumnWidths = new Map<number, number>();
+  // Tolerance for floating-point comparison (0.005 allows for rounding errors in 3 decimal places)
   private readonly floatingPointTolerance = 0.005;
 
   gridOptions!: MEPGridOptions;
