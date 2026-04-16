@@ -53,7 +53,6 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   CanvasManager,
-  DrawingCompareManager,
   LinkedViewService,
   SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
@@ -133,7 +132,6 @@ describe('MainGraphicalTakeoffComponent', () => {
   let stylesFacade: StylesFacade;
   let symbolPointsApi: SymbolPointsApi;
   let toastService: MepToastService;
-  let drawingCompareManager: DrawingCompareManager;
 
   beforeEach(() => {
     sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
@@ -193,8 +191,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       selectedEstimateId$: EMPTY,
       selectedSubJob$: of(undefined),
     });
-
-    drawingCompareManager = MockService(DrawingCompareManager);
 
     annotationLayersApi = MockService(AnnotationLayersApi, {
       layers$: of([]),
@@ -488,7 +484,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         { provide: LinkedViewService, useValue: linkedViewService },
         { provide: MeasurementsApi, useValue: measurementApi },
         { provide: MepToastService, useValue: toastService },
-        { provide: DrawingCompareManager, useValue: drawingCompareManager },
         { provide: MultiWindowService, useValue: multiWindowService },
         { provide: ScalesService, useValue: scalesService },
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
@@ -1202,15 +1197,13 @@ describe('MainGraphicalTakeoffComponent', () => {
   });
 
   describe('closeRightCanvasPanel', () => {
-    it(`should close right canvas panel and remove any overlay image`, () => {
+    it(`should close right canvas panel`, () => {
       createComponent();
-      jest.spyOn(drawingCompareManager, 'removeOverlayImage').mockImplementation();
       (sharedGraphicalTakeoffApi.closeRightCanvasPanel as jest.Mock).mockClear();
 
       component.closeRightCanvasPanel();
 
       expect(sharedGraphicalTakeoffApi.closeRightCanvasPanel).toHaveBeenCalledWith();
-      expect(drawingCompareManager.removeOverlayImage).toHaveBeenCalled();
     });
   });
 

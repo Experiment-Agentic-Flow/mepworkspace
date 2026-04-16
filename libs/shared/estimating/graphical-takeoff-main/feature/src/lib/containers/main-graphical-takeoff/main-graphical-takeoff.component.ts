@@ -41,7 +41,6 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   CanvasManager,
-  DrawingCompareManager,
   LinkedViewService,
   SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
@@ -290,8 +289,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, AfterViewInit, OnD
     private sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures,
     private stylesFacade: StylesFacade,
     private symbolPointsApi: SymbolPointsApi,
-    private translocoService: TranslocoService,
-    private drawingCompareManager: DrawingCompareManager,
+    private translocoService: TranslocoService
   ) {
     effect(() => {
       const context = this.symbolPointsApi.activeContext();
@@ -523,7 +521,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, AfterViewInit, OnD
   }
 
   closeRightCanvasPanel() {
-    this.drawingCompareManager.removeOverlayImage();
     this.sharedGraphicalTakeoffApi.closeRightCanvasPanel();
   }
 
