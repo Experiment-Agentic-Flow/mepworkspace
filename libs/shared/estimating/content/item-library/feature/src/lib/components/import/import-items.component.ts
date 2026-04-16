@@ -43,7 +43,8 @@ export class ImportItemsComponent implements OnChanges {
   ImportStatus = ImportItemsStatus;
   importStatusMessage: Signal<string>;
   ImportOptions = ImportOption;
-  private allowedFileTypes = ['application/x-zip-compressed', 'application/zip'];
+  private allowedAccubidClassicImportFileTypes = ['application/x-zip-compressed', 'application/zip'];
+  private allowedCsvImportFileTypes = ['text/csv'];
 
   constructor(
     private importItemFacade: ImportItemsFacade,
@@ -111,7 +112,11 @@ export class ImportItemsComponent implements OnChanges {
   onFileUploadValueChanged(event) {
     if (event.value.length === 0) return;
 
-    this.invalidFileFormat = !this.allowedFileTypes.some((allowedType) => allowedType === event.value[0].type);
+    const allowedFileTypes =
+      this.importOptionSelected() === ImportOption.accubidClassicImport
+        ? this.allowedAccubidClassicImportFileTypes
+        : this.allowedCsvImportFileTypes;
+    this.invalidFileFormat = !allowedFileTypes.some((allowedType) => allowedType === event.value[0].type);
     if (this.invalidFileFormat) return;
 
     this.importItemFacade.startImport(event.value[0]);
