@@ -93,12 +93,10 @@ export class MappingStepComponent implements OnInit, OnDestroy {
 
   private buildRowDropdownGroups(row: MappingField, defaults: TargetField[], defaultsByName: Map<string, TargetField>) {
     const aiNames = new Set<string>();
-    const aiSuggested = (row.suggestedTargetFields ?? [])
-      .filter((suggested) => defaultsByName.has(suggested.name))
-      .map((suggested) => {
-        aiNames.add(suggested.name);
-        return { ...suggested, required: defaultsByName.get(suggested.name)!.required };
-      });
+    const aiSuggested = (row.suggestedTargetFields ?? []).map((suggested) => {
+      aiNames.add(suggested.name);
+      return { ...suggested, required: defaultsByName.get(suggested.name)?.required ?? false };
+    });
     const nonSuggested = defaults.filter((field) => !aiNames.has(field.name));
     return [
       { key: '', items: [IGNORE_TARGET_FIELD] },
