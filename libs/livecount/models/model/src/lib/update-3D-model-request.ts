@@ -9,6 +9,7 @@ export interface UpdateModelActiveVersionRequest {
   modelId: string;
   fieldName: string;
   updatedValue: string;
+  versionNumber: Number;
 }
 
 export interface Update3DModelRequestCollection {
