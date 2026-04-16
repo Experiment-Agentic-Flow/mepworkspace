@@ -1,14 +1,14 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TRANSLOCO_SCOPE, TranslocoTestingModule } from '@jsverse/transloco';
 
-import { SettingsPage } from './settings-page.component';
+import { SettingsPageComponent } from './settings-page.component';
 
-describe('SettingsPage', () => {
-  let fixture: ComponentFixture<SettingsPage>;
-  let component: SettingsPage;
+describe('SettingsPageComponent', () => {
+  let fixture: ComponentFixture<SettingsPageComponent>;
+  let component: SettingsPageComponent;
 
   beforeEach(async () => {
-    TestBed.overrideComponent(SettingsPage, {
+    TestBed.overrideComponent(SettingsPageComponent, {
       set: {
         providers: [
           {
@@ -27,7 +27,7 @@ describe('SettingsPage', () => {
 
     await TestBed.configureTestingModule({
       imports: [
-        SettingsPage,
+        SettingsPageComponent,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: { availableLangs: ['en'], defaultLang: 'en' },
@@ -35,7 +35,7 @@ describe('SettingsPage', () => {
       ],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(SettingsPage);
+    fixture = TestBed.createComponent(SettingsPageComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
