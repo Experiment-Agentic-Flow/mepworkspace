@@ -6,6 +6,7 @@ import {
 } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import { CustomerResolverService } from '@hcworkspace/shared/platform/mep-license/feature';
 import { RedirectComponent } from '@hcworkspace/shared/utilities/routing';
+import { canActivateApiErrorForAuthCallback } from './guards/auth-callback-error.guard';
 import { canActivateDetachedBom } from './guards/detached-bom-auth.guard';
 import { canDeactivateDetachedBomStay } from './guards/detached-bom-stay.guard';
 import { canActivateDetachedLoginRedirect } from './guards/detached-login-redirect.guard';
@@ -109,6 +110,7 @@ export const appRoutes: Route[] = [
   },
   {
     path: 'apiError',
+    canActivate: [canActivateApiErrorForAuthCallback],
     loadChildren: () =>
       import('@hcworkspace/shared/application/error/feature').then((m) => m.SharedApplicationErrorFeatureModule),
     data: {
