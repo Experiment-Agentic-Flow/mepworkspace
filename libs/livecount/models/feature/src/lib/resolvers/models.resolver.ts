@@ -23,12 +23,8 @@ export class ModelsResolver {
     let includeFileDownloadURL = route.data.includeFileDownloadURL;
     this.modelsFacade.loadModels(estimate.id, includeFileDownloadURL);
 
-    const navigation = this.router.currentNavigation();
-    const waitForResolver = navigation?.extras?.state?.waitForResolver ?? false;
-    if (!waitForResolver) return of(true);
-
     const success$ = this.actions$.pipe(
-      ofType(ModelsActions.modelsLoaded),
+      ofType(ModelsActions.checkVersionAvailability),
       switchMapTo(this.modelsFacade.modelsLoaded$),
       filter((loaded) => loaded === true),
       mapTo(true)
