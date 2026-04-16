@@ -76,7 +76,7 @@
     "versionDrawings": "Version Drawings",
     "selectInstructions": "Select the <strong>current drawing versions</strong> that will be replaced.",
     "reviewAutoLinkedInstructions": "Review auto-linked versions ",
-    "linkInstructions": "Review auto-linked versions and then link remaining current versions with the new versions. All drawings left unlinked will not be versioned.",
+    "linkInstructions": "and then link remaining current versions with the new versions. All drawings left unlinked will not be versioned.",
     "drawingName": "Drawing Name",
     "versionText": "Version",
     "uploaded": "Uploaded",

@@ -75,7 +75,8 @@
   "batchDrawingVersioning": {
     "versionDrawings": "Pour versionner des dessins",
     "selectInstructions": "Sélectionnez les <strong>versions de dessin actuelles</strong> qui seront remplacées.",
-    "linkInstructions": "Vérifiez les versions liées automatiquement, puis liez les versions actuelles restantes aux nouvelles versions. Les dessins non liés ne seront pas versionnés.",
+    "reviewAutoLinkedInstructions": "Vérifiez les versions liées automatiquement ",
+    "linkInstructions": "puis liez les versions actuelles restantes aux nouvelles versions. Les dessins non liés ne seront pas versionnés.",
     "drawingName": "Nom de dessin",
     "versionText": "Version",
     "uploaded": "Téléchargé",

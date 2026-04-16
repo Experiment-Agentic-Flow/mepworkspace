@@ -75,7 +75,8 @@
   "batchDrawingVersioning": {
     "versionDrawings": "Versie tekeningen",
     "selectInstructions": "Selecteer de <strong>huidige tekeningversies</strong> die zullen worden vervangen.",
-    "linkInstructions": "Controleer de automatisch gelinkte versies en link vervolgens de resterende huidige versies aan de nieuwe versies. Alle tekeningen die niet gelinkt zijn, worden niet vervangen.",
+    "reviewAutoLinkedInstructions": "Controleer de automatisch gelinkte versies ",
+    "linkInstructions": "en link vervolgens de resterende huidige versies aan de nieuwe versies. Alle tekeningen die niet gelinkt zijn, worden niet vervangen.",
     "drawingName": "Tekeningnaam",
     "versionText": "Versie",
     "uploaded": "Geüpload",

@@ -69,26 +69,24 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
   }
 
   autoLinkDrawings() {
+    const mostRecentByNumberText = new Map<string, ExtendedDrawing>();
+    this.availableNewDrawings.forEach((newDrawing) => {
+      const key = newDrawing.numberText?.trim();
+      if (!key) return;
+      const existing = mostRecentByNumberText.get(key);
+      if (!existing || new Date(newDrawing.createdDate) > new Date(existing.createdDate)) {
+        mostRecentByNumberText.set(key, newDrawing);
+      }
+    });
+
     this.allCurrentDrawings.forEach((currentDrawing) => {
-      if (!currentDrawing.numberText?.trim()) {
-        return;
+      const key = currentDrawing.numberText?.trim();
+      if (!key) return;
+
+      const candidate = mostRecentByNumberText.get(key);
+      if (candidate && new Date(candidate.createdDate) > new Date(currentDrawing.createdDate)) {
+        this.addLinkedDrawingItem(currentDrawing, candidate, true);
       }
-
-      const candidateNewDrawings = this.availableNewDrawings.filter(
-        (newDrawing) =>
-          newDrawing.numberText?.trim() === currentDrawing.numberText?.trim() &&
-          new Date(newDrawing.createdDate) > new Date(currentDrawing.createdDate)
-      );
-
-      if (candidateNewDrawings.length === 0) {
-        return;
-      }
-
-      const mostRecentNewDrawing = candidateNewDrawings.reduce((latest, current) =>
-        new Date(current.createdDate) > new Date(latest.createdDate) ? current : latest
-      );
-
-      this.addLinkedDrawingItem(currentDrawing, mostRecentNewDrawing, true);
     });
   }
 
