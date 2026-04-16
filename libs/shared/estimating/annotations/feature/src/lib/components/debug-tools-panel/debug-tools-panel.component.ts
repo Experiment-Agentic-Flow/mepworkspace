@@ -2,6 +2,7 @@ import { Component, OnDestroy } from '@angular/core';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { TakeOffIdsByDrawingId } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { DrawingClassification } from '@hcworkspace/shared/estimating/drawings/model';
 import { fromEvent, Subject } from 'rxjs';
 import { take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
@@ -17,6 +18,7 @@ export class DebugToolsPanelComponent implements OnDestroy {
 
   drawingId = 'debug-drawingId';
   takeoffId = 'debug-takeoffId';
+  classification: DrawingClassification | null = null;
   estimateId = 'debug-estimateId';
   groupId = '';
   multiPageId = '';
@@ -41,6 +43,7 @@ export class DebugToolsPanelComponent implements OnDestroy {
   ) {
     stateService.selectedDrawing$.pipe(takeUntil(this.unsubscribe)).subscribe((drawing) => {
       this.drawingId = drawing?.id;
+      this.classification = drawing?.classification ?? null;
     });
     stateService.selectedEstimateId$.pipe(take(1)).subscribe((estimateId) => {
       this.estimateId = estimateId;

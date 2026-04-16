@@ -53,6 +53,7 @@ export interface Drawing {
   versionText?: string;
   activeVersionId?: string;
   numberText?: string;
+  classification?: DrawingClassification;
 }
 
 /**
@@ -95,3 +96,11 @@ export type DrawingPatch = Partial<
     | 'versionText'
   >
 >;
+
+export interface DrawingClassification {
+  documentType: string;
+  discipline: string;
+  subcategory: string;
+  region: string;
+  reasoning: string;
+}
