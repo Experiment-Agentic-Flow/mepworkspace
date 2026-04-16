@@ -194,6 +194,7 @@ export class ModelGridComponent implements OnInit, AfterViewInit, OnDestroy {
         modelId,
         fieldName: key,
         updatedValue: String(updatedValue[key]),
+        versionNumber: event.oldData.activeVersion.versionNumber
       };
       this.modelsFacade.updateModelActiveVersion(request);
     } else {
