@@ -9,10 +9,17 @@
       <div class="drawing-text-line-one">{{ cell.data.currentDrawing.numberText | drawingFullName : cell.data.currentDrawing.name }}</div>
       <div class="drawing-text-line-two">
         @if(cell.data.isAutoLinked) {
-           <span class="image-container"><img class="auto-linked-arrow" src="/assets/estimation/images/Arrow_suggested.svg" /></span>
+           <span class="image-container">
+            <img 
+              class="auto-linked-arrow" src="/assets/estimation/images/Arrow_suggested.svg" 
+              [title]="t('batchDrawingVersioning.autoLinkIconTooltip')"
+            />
+          </span>
         }
         @else {
-           <span class="image-container"><img src="/assets/estimation/images/vector_png.png" /></span>
+           <span class="image-container">
+            <img src="/assets/estimation/images/vector_png.png" />
+          </span>
         }
         
         <span>{{ cell.data.newDrawing.numberText | drawingFullName : cell.data.newDrawing.name }}</span>
