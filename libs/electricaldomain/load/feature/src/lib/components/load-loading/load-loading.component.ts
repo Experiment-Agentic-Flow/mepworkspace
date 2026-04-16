@@ -109,11 +109,10 @@ export class LoadLoadingComponent implements OnInit {
 
       //console.log("%ctruePowerOptions %o", "background: black; color: LightGreen", this.truePowerOptions);
 
-      this.isValidTruePower = this.truePowerOptions ? this.hasVoltage() && isNumberValid(this.calculatedTruePower, this.truePowerOptions) 
-                                                    : this.hasVoltage();
+      this.isValidTruePower = this.hasVoltage() ? isNumberValid(this.calculatedTruePower, this.truePowerOptions) : true;
 
       this.truePowerPlaceholder = 
-        this.isValidTruePower 
+        this.hasVoltage()
         ? this.translocoService.translate("load.loading.truePower")
         : this.translocoService.translate("load.general.notApplicable");
 
