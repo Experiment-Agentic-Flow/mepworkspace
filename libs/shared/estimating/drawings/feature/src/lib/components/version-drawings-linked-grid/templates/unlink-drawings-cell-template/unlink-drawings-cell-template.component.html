@@ -4,6 +4,7 @@
     [attr.data-test-row]="cell.rowIndex"
     [attr.data-test-field]="cell.column.dataField"
     [title]="cell.text"
+    [class.auto-linked]="cell.data.isAutoLinked"
   >
     @if (cell.data.showUnlinkButton) {
       <button

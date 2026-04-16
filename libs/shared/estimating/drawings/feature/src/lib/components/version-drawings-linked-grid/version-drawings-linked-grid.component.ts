@@ -38,6 +38,8 @@ export class VersionDrawingsLinkedGridComponent implements OnInit, OnChanges {
   hoveredRow: LinkedDrawingItem;
   focusedRow: LinkedDrawingItem;
 
+  AUTO_LINKED_ROW_COLOR = '#EDEAFF';
+
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
 
   constructor(
@@ -92,6 +94,11 @@ export class VersionDrawingsLinkedGridComponent implements OnInit, OnChanges {
     this.gridOptions.height = '100%';
     this.gridOptions.onCellHoverChanged = this.onCellHoverChanged.bind(this);
     this.gridOptions.onSelectionChanged = this.onSelectionChanged.bind(this);
+    this.gridOptions.onRowPrepared = (e) => {
+      if (e.rowType === 'data' && (e.data as LinkedDrawingItem)?.isAutoLinked) {
+        e.rowElement.setAttribute('data-auto-linked', 'true');
+      }
+    };
 
     this.gridOptions.extensionMethods = createExtensionMethods(<VersionDrawingsLinkedGridExtensionMethods>{
       unlinkDrawingsClicked: (event: { data: LinkedDrawingItem }) => this.onUnlinkDrawingsClicked(event.data),
