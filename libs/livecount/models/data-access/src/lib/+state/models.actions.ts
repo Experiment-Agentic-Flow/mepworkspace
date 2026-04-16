@@ -1,5 +1,6 @@
 import {
   AddModelDetails,
+  ConnectFileVersion,
   Model3D,
   Update3DModelRequest,
 } from '@hcworkspace/livecount/models/model';
@@ -9,6 +10,7 @@ export enum ModelsActionTypes {
   LoadModels = '[Models] Load Models',
   ModelsLoaded = '[Models] Models Loaded',
   ModelsLoadError = '[Models] Models Load Error',
+  VersionAvailabilityChecked = '[Models] Version Availability Checked',
   addModel = '[Models] Add Model',
   addModelSuccess = '[Models] Add Model Success',
   addModelError = '[Models] Add Model Error',
@@ -32,6 +34,10 @@ export const loadModels = createAction(
 );
 export const modelsLoaded = createAction(ModelsActionTypes.ModelsLoaded, props<{ models: Model3D[] }>());
 export const modelsLoadError = createAction(ModelsActionTypes.ModelsLoadError, props<{ error: any }>());
+export const checkVersionAvailability = createAction(
+  ModelsActionTypes.VersionAvailabilityChecked,
+  props<{ fileVersions: { modelId: string; tcVersions: ConnectFileVersion[] }[] }>()
+);
 export const addModel = createAction(ModelsActionTypes.addModel, props<{ model: AddModelDetails }>());
 export const addModelSuccess = createAction(
   ModelsActionTypes.addModelSuccess,
