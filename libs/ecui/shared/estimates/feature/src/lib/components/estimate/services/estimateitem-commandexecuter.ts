@@ -278,7 +278,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
             this.setUserAppData(event.repriceDetails.fieldNames);
 
             const repriceEstimateItem = new RepriceEstimateItem(this._itemService,this._costLibraryFacade, this._modalAdapters, this.translation);
-            repriceEstimateItem.applyRepricing(event.repriceDetails).subscribe((result) => {
+            repriceEstimateItem.getRepricedEstItemsObservable$.subscribe((result) => {
               if (result) {
                 result.repricedItemIds.forEach((repricedItemId) => {
                   let estimateItem = result.estimateItems.find((x) => x.id === repricedItemId);
@@ -305,6 +305,8 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
 
                 this.showSnackBar(event.repriceDetails.toShowSnackBar, message);
               }
+
+              repriceEstimateItem.applyRepricing(event.repriceDetails);
             });
           } finally {
             this.undoRedoStack.endBlock();

@@ -22,6 +22,8 @@ export class RepriceEstimateItem {
   originalCLId: string;
   repriceComplete = false;
   private readonly _modalAdapters: ModalAdapter[];
+  public getRepricedEstItemsSubject = new Subject<any>();
+  public getRepricedEstItemsObservable$ = this.getRepricedEstItemsSubject.asObservable();  
   deletedItemColumnInfos: ColumnInfo[] = [];
   deletedItemColumnHeadersLogic: SortingColumnHeadersLogic<DeletedRepricingItem>;
   costLibraries: CostLibraryDto[] = [];
@@ -31,10 +33,8 @@ export class RepriceEstimateItem {
     this._modalAdapters = modalAdapters;
     this.deletedItemColumnHeadersLogic = new SortingColumnHeadersLogic<DeletedRepricingItem>();}
 
-  applyRepricing(data: RepriceDetails): Observable<RepriceDetails> {
+  applyRepricing(data: RepriceDetails) {
     this.getToRepriceEstimateItemDetails(data);
-    const getRepricedEstItemsSubject = new Subject<RepriceDetails>();
-    const getRepricedEstItemsObservable$ = getRepricedEstItemsSubject.asObservable();
 
     this.selectedItemIds = this.estimateItems.map((x) => {
       return x.id;
@@ -85,7 +85,7 @@ export class RepriceEstimateItem {
          modalAdapter.show();
          modalAdapter.confirmClicked = ()=>{
            modalAdapter.hide();
-           this.updateItems(data,getRepricedEstItemsSubject,getRepricedEstItemsObservable$);
+           this.updateItems(data);
          }
          modalAdapter.cancelClicked=()=>{
            modalAdapter.hide();
@@ -93,13 +93,12 @@ export class RepriceEstimateItem {
          }
        }
        else{
-         this.updateItems(data,getRepricedEstItemsSubject,getRepricedEstItemsObservable$);
+         this.updateItems(data);
        }
     });
-    return getRepricedEstItemsObservable$;
   }
 
-  updateItems(data: RepriceDetails, getRepricedEstItemsSubject:any , getRepricedEstItemsObservable$:any){
+  updateItems(data: RepriceDetails){
     let result = {} as RepriceDetails;
     for (let ei = 0; ei < this.estimateItems.length; ei++) {
       this.itemRepriced = false;
@@ -136,7 +135,7 @@ export class RepriceEstimateItem {
                      (result.estimateItems = this.estimateItems),
                      (result.repricedItemIds = this.repricedItemIds),
                      (result.selectedItemIds = this.selectedItemIds),
-                      getRepricedEstItemsSubject.next(result);
+                      this.getRepricedEstItemsSubject.next(result);
                       this.repriceComplete = true;
               };
             }
@@ -167,8 +166,7 @@ export class RepriceEstimateItem {
        (result.estimateItems = this.estimateItems),
        (result.repricedItemIds = this.repricedItemIds),
        (result.selectedItemIds = this.selectedItemIds),
-       getRepricedEstItemsSubject.next(result);
-       return getRepricedEstItemsObservable$;
+       this.getRepricedEstItemsSubject.next(result);
      }
   }
 
@@ -195,8 +193,7 @@ export class RepriceEstimateItem {
   wbsRepricing(estimateItem: EstimateItem, fieldName: string, item: any) {
     const wbsFieldNameParts = EstimateItem.getAndSplitWbsItemFieldName(fieldName);
     if (wbsFieldNameParts) {
-      const wbsTypes = estimateItem.estimate.wbsTypes.getAll();
-      const wbsType = wbsTypes.find((wt) => wt.code === wbsFieldNameParts[1]);
+      const wbsType = estimateItem.estimate.wbsTypes.find((wt) => wt.code === wbsFieldNameParts[1]);
       if (wbsType) {
         const bottomWbsType = wbsType.wbsHierarchy.wbsTypes.last();
         if (bottomWbsType) {
@@ -207,12 +204,11 @@ export class RepriceEstimateItem {
           const newUnassigned = (!wbsItem || wbsItem.isUnassignedWbsItem);
       
           let updateAssignment = false;
-          if (oldUnassigned || newUnassigned)
+          if (oldUnassigned || newUnassigned) {
             updateAssignment = oldUnassigned !== newUnassigned;
-          else if (oldWbsItem.code || wbsItem.code)
-            updateAssignment = oldWbsItem.code !== wbsItem.code;
-          else if (oldWbsItem.name || wbsItem.name)
-            updateAssignment = oldWbsItem.name !== wbsItem.name;
+          } else {
+            updateAssignment = oldWbsItem.id !== wbsItem.id;
+          }
 
           if (updateAssignment) {
             this.itemRepriced = true;

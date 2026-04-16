@@ -22,7 +22,7 @@ export class RepriceCostLibraryItem {
   itemRepriced: boolean = false;
   costCenterId: string;
   originalCLId: string;
-  itemsToUpdate: { [itemId: string]: object[] };
+  itemsToUpdate: { [itemId: string]: { op: string, path: string, value?: any, from?: string}[] };
   itemPatches = new JsonPatch();
   costTypesPatches = new JsonPatch();
   costTypesToAdd: { [itemId: string]: object[] };
@@ -316,7 +316,7 @@ export class RepriceCostLibraryItem {
     }
   }
 
-  repricedCLItems(itemRepriced, estimateItem) {
+  repricedCLItems(itemRepriced: boolean, estimateItem: EstimateItem) {
     if (itemRepriced) {
       this.itemRepriced = false;
       if (!this.itemsToUpdate) {
@@ -371,16 +371,15 @@ export class RepriceCostLibraryItem {
     const clUnassigned = (!clWbsItem || clWbsItem.isUnassignedWbsItem);
 
     let updateAssignment = false;
-    if (clUnassigned || estUnassigned)
+    if (clUnassigned || estUnassigned) {
       updateAssignment = clUnassigned !== estUnassigned;
-    else if (clWbsItem.code || estimateWbsItem.code)
-      updateAssignment = clWbsItem.code !== estimateWbsItem.code;
-    else if (clWbsItem.name || estimateWbsItem.name)
-      updateAssignment = clWbsItem.name !== estimateWbsItem.name;
+    } else {
+      updateAssignment = estimateWbsItem.id !== clWbsItem.id;
+    }
 
     if (updateAssignment) {
       const costLibrary = this.costLibraries.find(cl => cl.id === item.libraryId);
-      const isWbsLinkedToCL = costLibrary.workBreakdownTypeIds.find(id => id === estimateWbsItem.wbsType.wbsHierarchy.id)?.length > 0;
+      const isWbsLinkedToCL = costLibrary && costLibrary.workBreakdownTypeIds.find(id => id === estimateWbsItem.wbsType.wbsHierarchy.id)?.length > 0;
       if (isWbsLinkedToCL) {
         const patchPath = FieldPath.nameof<ItemDto>("workBreakDownIds") + "/" + estimateWbsItem.wbsType.code;
         this.itemRepriced = true;
@@ -396,8 +395,7 @@ export class RepriceCostLibraryItem {
     const wbsFieldNameParts = EstimateItem.getAndSplitWbsItemFieldName(fieldName);
     let wbsItem: WbsItem;
     if (wbsFieldNameParts) {
-      const wbsTypes = estimateItem.estimate.wbsTypes.getAll();
-      const wbsType = wbsTypes.find((wt) => wt.code === wbsFieldNameParts[1]);
+      const wbsType = estimateItem.estimate.wbsTypes.find((wt) => wt.code === wbsFieldNameParts[1]);
       if (wbsType) {
         const bottomWbsType = wbsType.wbsHierarchy.wbsTypes.last();
         const wbsItemId = item.workBreakDownIds[bottomWbsType.code];
@@ -442,7 +440,7 @@ export class RepriceCostLibraryItem {
     const costCenterId: string = estimateItemCostCenterId !== null ? estimateItemCostCenterId : Object.values(estimateItem.costItemsByCode).find(costDetails => costDetails?.costCenterId !== null)?.costCenterId;
     let costCenterAvailable: CostCenterDto;
     if (costCenterId) 
-      costCenterAvailable = costLibrary?.costCenters.find(cc => cc.id === costCenterId);
+      costCenterAvailable = costLibrary?.costCenters?.find(cc => cc.id === costCenterId);
 
     if (costCenterId && !costCenterAvailable) {
       this.isItemCostCenterDeleted = true;
