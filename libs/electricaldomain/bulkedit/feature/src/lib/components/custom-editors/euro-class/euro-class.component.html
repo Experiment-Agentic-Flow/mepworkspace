@@ -57,7 +57,7 @@
               <mat-select
                 id="euroClass"
                 class="dropdown-input-text dropdown-icon-16"
-                [ngModel]="ec.euroClass"
+                [(ngModel)]="ec.euroClass"
                 [ngStyle]="{'color': ec.euroClass === 0 ? '#B7B9C3' : '#464B52'}"
                 (selectionChange)="onUpdateEuroClass($event,ec, opts)"
                 [disabled]="!isInputEnabledSignal()"
@@ -87,7 +87,6 @@
                 id="smokeProduction"
                 class="dropdown-input-text dropdown-icon-16"
                 [(ngModel)]="ec.smokeProduction"
-                (selectionChange)="onUpdateSmokeProduction($event,ec)"
                 [ngStyle]="{'color': ec.smokeProduction === 0 ? '#B7B9C3' : '#464B52'}"
                 [disabled]="!isInputEnabledSignal()"
               >
@@ -115,10 +114,9 @@
               <mat-select
                 id="flamingDroplets"
                 class="dropdown-input-text dropdown-icon-16"
-                [ngModel]="ec.flamingDroplets"
+                [(ngModel)]="ec.flamingDroplets"
                 [ngStyle]="{'color': ec.flamingDroplets === 0 ? '#B7B9C3' : '#464B52'}"
                 [disabled]="!isInputEnabledSignal()"
-                (selectionChange)="onUpdateFlamingDroplets($event,ec)"
               >
                 @for (item of opts.flamingDroplets.availableOptions; track item) {
                 <mat-option
@@ -146,7 +144,6 @@
                 [(ngModel)]="ec.acidity"
                 [ngStyle]="{'color': ec.acidity === 0 ? '#B7B9C3' : '#464B52'}"
                 [disabled]="!isInputEnabledSignal()"
-                (selectionChange)="onUpdateAcidity($event,ec)"
               >
                 @for (item of opts.acidity.availableOptions; track item) {
                 <mat-option
