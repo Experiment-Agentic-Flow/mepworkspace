@@ -34,7 +34,7 @@ export type BulkEditFilterOperation =
   | 'noneof';
 
 export interface BulkEditColumnOptions {
-  dataField: string;
+  dataField?: string; // Optional because group headers don't have dataFields
   caption?: string;
   dataType?: 'string' | 'number' | 'boolean' | 'date' | 'datetime';
   width?: number | string;
@@ -59,10 +59,14 @@ export interface BulkEditColumnOptions {
     search?: { enabled?: boolean };
   };
   validationRules?: any[];
+  columns?: BulkEditColumnOptions[]; // Added to allow nesting/grouping
+  cssClass?: string;
+  headerCellTemplate?: any;
   calculateCellValue?: (rowData: any) => any;
   calculateDisplayValue?: (rowData: any) => string;
   calculateFilterExpression?: (filterValue: any, selectedFilterOperation: string | null, target: string) => any;
   setCellValue?: (newData: any, value: any, currentRowData: any) => void;
+  alignment?: 'left' | 'center' | 'right'; // Optional: align column content width numbers to be centralized
 }
 
 export interface BulkEditGridOptions {
@@ -177,6 +181,8 @@ export interface DisplayableViewCable extends ViewCable {
   cpcDisplayName?: DisplayableCpc | null;
   lastVerifiedDateTimeUtcDisplayName?: string | null;
   isCableThermalInsulationAvailable?: boolean | null;
+  cableThermalSettingsDisplayName?: DisplayableCableThermalSettings | null;
+  displayableComplianceRules?: DisplayableComplianceRules | null;
 }
 
 export interface DisplayableCableType {
@@ -215,6 +221,16 @@ export interface DisplayableCpc {
   separateConductorSizeDisplayName?: string | null;
 }
 
+export interface DisplayableCableThermalSettings {
+  available?: boolean | null;
+  isInGround?: boolean | null;
+}
+
+export interface DisplayableComplianceRules {
+  availableInCeilingsOrFloors?: boolean | null;
+  availableInWallsOrPartitions?: boolean | null;
+}
+
 /**
  * Cached cable options for a bulk-edit row.
  * The stateHash is a fingerprint of the ViewCable currentState
@@ -251,6 +267,15 @@ export interface ViewCablePatch {
   cableNeutralSetting?: { reducedNeutral?: ReducedNeutral | null; reducedNeutralSizeId?: number | null } | null;
   thermalInsulation?: { distance?: number | null; shouldOverrideCi?: boolean | null; overrideCi?: number | null } | null;
   earthFaultDisconnectionTime?: { maxDisconnectionTimeMode?: MaxDisconnectionTimeMode | null; disconnectionTime?: number | null } | null;
+  complianceRules?: {
+    concealedInCeilingsOrFloorsComplianceRule?: {
+      compliesTo5226201Or5226204?: boolean | null;
+    } | null;
+    concealedInWallsOrPartitionsComplianceRule?: {
+      compliesTo5226202Or5226203?: boolean | null;
+      compliesTo5226204?: boolean | null;
+    } | null;
+  } | null;
 }
 
 // Request body for PATCH batchupdate/{projectId}

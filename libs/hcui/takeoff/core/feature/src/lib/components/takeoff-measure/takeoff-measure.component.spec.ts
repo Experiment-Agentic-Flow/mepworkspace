@@ -27,6 +27,7 @@ describe('TakeoffMeasureComponent', () => {
       countUpdated: (x) => {},
       lengthUpdated: (x) => {},
       isMeasureLinked$: of(false),
+      isLinkedMeasureCommitted$: of(false),
       measureTypeSelected: (x) => {},
       updateTakeoffCount$: updateTakeoffCountSubject$.asObservable(),
       updateTakeoffLength$: updateTakeoffLengthSubject$.asObservable(),
@@ -46,8 +47,9 @@ describe('TakeoffMeasureComponent', () => {
         NgSelectModule,
       ],
       declarations: [TakeoffMeasureComponent, MockComponent(DxNumberBoxComponent), MockDirective(ClearButtonDirective)],
-      providers: [{ provide: TakeoffMeasureFacade, useFactory: () => mockTakeoffMeasureFacade },
-        provideZoneChangeDetection()
+      providers: [
+        { provide: TakeoffMeasureFacade, useFactory: () => mockTakeoffMeasureFacade },
+        provideZoneChangeDetection(),
       ],
     })
       .overrideComponent(TakeoffMeasureComponent, {
@@ -131,9 +133,10 @@ describe('TakeoffMeasureComponent', () => {
         component.isMeasureTypeVisible = true;
         fixture.detectChanges();
 
-        const measureTypeDiv = fixture.debugElement.query(By.css('.measure-type-div'));
+        const measureTypeSelect = fixture.debugElement
+            .query(By.css(`[data-test-select='measureType']`));
 
-        expect(measureTypeDiv).not.toBeNull();
+        expect(measureTypeSelect).not.toBeNull();
       });
 
       it('should hide the Measure Type selector when isMeasureTypeVisible is false', () => {
@@ -143,9 +146,10 @@ describe('TakeoffMeasureComponent', () => {
         component.isMeasureTypeVisible = false;
         fixture.detectChanges();
 
-        const measureTypeDiv = fixture.debugElement.query(By.css('.measure-type-div'));
+        const measureTypeSelect = fixture.debugElement
+            .query(By.css(`[data-test-select='measureType']`));
 
-        expect(measureTypeDiv).toBeNull();
+        expect(measureTypeSelect).toBeNull();
       });
     });
 
@@ -434,10 +438,11 @@ describe('TakeoffMeasureComponent', () => {
         component.isMeasureTypeVisible = false;
         component.measureForm.controls.measureType.setValue(ItemMeasureType.Length);
         fixture.detectChanges();
+        
+        const countInput = fixture.debugElement
+          .query(By.css(`[data-test-input='count']`))
 
-        const measureTypeDiv = fixture.debugElement.query(By.css('.count-div'));
-
-        expect(measureTypeDiv).not.toBeNull();
+        expect(countInput).not.toBeNull();
       });
     });
 
@@ -515,6 +520,28 @@ describe('TakeoffMeasureComponent', () => {
         takeoffMeasureSubject.next({ measureType: ItemMeasureType.Count } as any);
 
         expect(enableSpy).toHaveBeenCalledWith({ emitEvent: false });
+      });
+
+      it('should update the measure controls to disabled state as the isLinkedMeasureCommitted flag is updated ', () => {
+        const isMeasureCommittedSubject = new Subject<boolean>();
+        const mockTakeoffMeasureFacade = TestBed.inject(TakeoffMeasureFacade);
+        mockTakeoffMeasureFacade.isLinkedMeasureCommitted$ = isMeasureCommittedSubject.asObservable();
+
+        const fixture = setupFixture().fixture;
+        component.isMeasureTypeVisible = false;
+        component.measureForm.controls.length.enable();
+        component.measureForm.controls.measureType.setValue(ItemMeasureType.Length);
+        fixture.detectChanges();
+
+        // Act
+        isMeasureCommittedSubject.next(true);
+        fixture.detectChanges();
+
+        // Assert
+         const lengthInput = fixture.debugElement
+          .query(By.css(`[data-test-input='length']`))
+          .injector.get(DxNumberBoxComponent);
+        expect(lengthInput.disabled).toBe(true);
       });
     });
 
@@ -757,9 +784,10 @@ describe('TakeoffMeasureComponent', () => {
         component.measureForm.controls.measureType.setValue(ItemMeasureType.Count);
         fixture.detectChanges();
 
-        const measureTypeDiv = fixture.debugElement.query(By.css('.length-div'));
+        const lengthInput = fixture.debugElement
+          .query(By.css(`[data-test-input='length']`))
 
-        expect(measureTypeDiv).not.toBeNull();
+        expect(lengthInput).not.toBeNull();
       });
     });
 

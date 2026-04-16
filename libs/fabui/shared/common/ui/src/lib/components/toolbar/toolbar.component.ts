@@ -9,6 +9,8 @@ export type ToolbarButtonSize = 'sm' | 'md' | 'lg';
 export type ToolbarButtonColor = 'primary' | 'secondary' | 'tertiary' | 'success' | 'warning' | 'danger';
 
 export type ToolbarToolId =
+  | 'filter'
+  | 'settings'
   | 'zoom-in'
   | 'zoom-out'
   | 'pan'
@@ -28,6 +30,8 @@ interface ToolbarToolConfig {
 }
 
 const TOOL_REGISTRY: Record<ToolbarToolId, ToolbarToolConfig> = {
+  filter: { id: 'filter', icon: 'filter', label: 'Filter' },
+  settings: { id: 'settings', icon: 'tune', label: 'Settings' },
   'zoom-in': { id: 'zoom-in', icon: 'zoom_in', label: 'Zoom In' },
   'zoom-out': { id: 'zoom-out', icon: 'zoom_out', label: 'Zoom Out' },
   pan: { id: 'pan', icon: 'open_with', label: 'Pan' },

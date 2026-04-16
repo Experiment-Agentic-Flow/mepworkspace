@@ -153,7 +153,7 @@ export const TRIMBLE_CLOUD_API_URI_FACTORY_STAGE_DEFAULT = new InjectionToken<En
  **/
 export const TRIMBLE_CLOUD_IAM_API_URI_FACTORY = new InjectionToken<EnvironmentRegionUriFactory>('TRIMBLE_CLOUD_IAM_API_URI_FACTORY', {
   providedIn: 'root',
-  factory: () => (env: string, region: 'EU' | 'NA' = 'NA') => {
+  factory: () => (env: string, region: 'EU' | 'NA' = 'NA') => {   
     switch (env) {
       case 'dev':
       case 'stg':
