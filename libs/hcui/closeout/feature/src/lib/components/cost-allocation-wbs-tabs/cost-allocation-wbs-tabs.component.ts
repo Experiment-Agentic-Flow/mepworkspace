@@ -632,9 +632,11 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
    * Refresh the grid with new data source
    */
   private applyColumnVisibility(): void {
+    // Read the signal BEFORE the grid-instance guard so Angular always
+    // tracks it as a dependency and re-runs the effect when selection changes.
+    const shouldShowAmountColumn = this.selectedCostAllocations().length <= 1;
     const instance = this.mepGrid?.dxGrid?.instance;
     if (!instance || typeof instance.columnOption !== 'function') return;
-    const shouldShowAmountColumn = this.selectedCostAllocations().length <= 1;
     instance.columnOption('allocatedPercentage', 'visible', true);
     instance.columnOption('allocatedCost', 'visible', shouldShowAmountColumn);
   }
