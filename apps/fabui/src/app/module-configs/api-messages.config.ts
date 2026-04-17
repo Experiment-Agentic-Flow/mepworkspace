@@ -126,24 +126,27 @@ export const apiMessagesConfig: ApiMessagesDataAccessConfig = {
 
     const contextMessages: Record<string, Partial<Record<number, { title: string; message: string }>>> = {
       'projects.project-list': {
-        404: { title: 'Projects not found', message: 'We could not find any projects.' },
-        500: { title: 'Project list failed', message: 'We could not load the projects list.' },
+        404: { title: 'Projects not found', message: 'Could not find any projects.' },
+        500: { title: 'Project list failed', message: 'Could not load the projects list.' },
       },
       'projects.project-create': {
         400: { title: 'Project create failed', message: 'Please review the form and try again.' },
         409: { title: 'Duplicate project', message: 'A project with that name already exists.' },
-        500: { title: 'Project create failed', message: 'We could not create the project.' },
+        500: { title: 'Project create failed', message: 'Could not create the project.' },
       },
       'projects.project-update': {
         400: { title: 'Project update failed', message: 'Please review the form and try again.' },
         404: { title: 'Project not found', message: 'This project no longer exists.' },
         409: { title: 'Update conflict', message: 'The project was updated elsewhere. Please refresh.' },
-        500: { title: 'Project update failed', message: 'We could not update the project.' },
+        500: { title: 'Project update failed', message: 'Could not update the project.' },
       },
       'projects.project-delete': {
         404: { title: 'Project not found', message: 'This project no longer exists.' },
         409: { title: 'Delete blocked', message: 'This project cannot be deleted right now.' },
-        500: { title: 'Project delete failed', message: 'We could not delete the project.' },
+        500: { title: 'Project delete failed', message: 'Could not delete the project.' },
+      },
+      'projects.get-tc-projects': {
+        500: { title: 'Trimble Connect projects list failed', message: 'Could not load TC projects.' },
       },
     };
 

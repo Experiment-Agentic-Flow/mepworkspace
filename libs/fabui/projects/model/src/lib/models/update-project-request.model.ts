@@ -7,23 +7,23 @@ export interface UpdateProjectRequest {
   materialType: string;
   name: string;
   priority: string;
+  projectType: string;
   startDate: string;
   status: string;
   assignedShop?: string | null;
   color?: string | null;
   company?: string | null;
-  jobsiteAddress?: Location;
+  jobsiteAddress?: Location | null;
   notes?: string | null;
   number?: string | null;
   prefix?: string | null;
   primaryMaterial?: string | null;
   projectPhoto?: string | null;
-  projectType?: string | null;
   sequence?: string | null;
   estimatedCompletion?: string | null;
   actualCompletion?: string | null;
   suffix?: string | null;
   tags?: string[] | null;
-  trimbleConnect?: TrimbleConnectInfo;
-  projectManagement?: ProjectManagementInfo;
+  trimbleConnect?: TrimbleConnectInfo | null;
+  projectManagement?: ProjectManagementInfo | null;
 }
