@@ -514,7 +514,7 @@ export class CanvasManager {
 
     if (!originalImage || !revisedImage) {
       const dialogOptions = createDialogOptions({
-        message: this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.drawingCompareLoadError'),
+        message: this.translocoService.translate('sharedDrawingCompareDataAccess.drawingCompareFailed'),
         primaryButtonText: this.translocoService.translate('ok'),
         isCloseDisabled: true,
       });
