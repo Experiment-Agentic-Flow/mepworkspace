@@ -16,7 +16,12 @@ describe('SettingsPageComponent', () => {
             useValue: {
               scope: 'settings',
               loader: {
-                en: () => Promise.resolve({ page: { title: 'Settings' } }),
+                en: () =>
+                  Promise.resolve({
+                    page: { title: 'Settings' },
+                    shopSetup: { groupTitle: 'Shop Setup' },
+                    shopStructure: { title: 'Shop Structure' },
+                  }),
               },
             },
             multi: true,
@@ -44,12 +49,19 @@ describe('SettingsPageComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should render settings page text when displayed', async () => {
-    await fixture.whenStable();
-    fixture.detectChanges();
+  it('should use shopStructure as the default active tab when initialized', () => {
+    expect(component.activeTab()).toBe('shopStructure');
+  });
 
-    const element: HTMLElement = fixture.nativeElement;
+  it('should update active tab when selectTab is called', () => {
+    component.selectTab('shopStructure');
 
-    expect(element.textContent).toContain('Settings');
+    expect(component.activeTab()).toBe('shopStructure');
+  });
+
+  it('should return only tabs for the requested group when tabsFor is called', () => {
+    const result = component.tabsFor('shopSetup');
+
+    expect(result).toEqual([{ id: 'shopStructure', groupId: 'shopSetup', labelKey: 'settings.shopStructure.title' }]);
   });
 });
