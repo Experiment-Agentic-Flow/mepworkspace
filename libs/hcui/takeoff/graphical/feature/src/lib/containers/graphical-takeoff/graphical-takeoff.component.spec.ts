@@ -211,6 +211,7 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
+      isSearchTextVisible: signal(false),
       get takeoffInProgress() {
         return signal(undefined);
       },
@@ -237,6 +238,7 @@ describe('GraphicalTakeoffComponent', () => {
       get mergeMode() {
         return signal(false);
       },
+      toggleSearchText: jest.fn(),
     });
 
     takeoffOrchestratorApi = MockService(TakeoffOrchestratorApi, {
@@ -2222,6 +2224,45 @@ describe('GraphicalTakeoffComponent', () => {
         expect(spy).toHaveBeenCalledTimes(1);
         expect(spy).toHaveBeenCalledWith(['split-window-takeoff']);
         expect(mockWindow.stateOptions).toHaveProperty('selectedDrawingId', testDrawingId);
+        expect(mockWindow.stateOptions).toHaveProperty('isSearchTextVisible', false);
+      });
+    });
+
+    describe('returnStateOptions', () => {
+      it('should call toggleSearchText when returnStateOptions.isSearchTextVisible differs from current state', () => {
+        window['returnStateOptions'] = { isSearchTextVisible: true };
+
+        createComponent();
+
+        expect(sharedGraphicalTakeoffApi.toggleSearchText).toHaveBeenCalledTimes(1);
+
+        delete window['returnStateOptions'];
+      });
+
+      it('should not call toggleSearchText when returnStateOptions.isSearchTextVisible matches current state', () => {
+        window['returnStateOptions'] = { isSearchTextVisible: false };
+
+        createComponent();
+
+        expect(sharedGraphicalTakeoffApi.toggleSearchText).not.toHaveBeenCalled();
+
+        delete window['returnStateOptions'];
+      });
+
+      it('should delete returnStateOptions from window after construction', () => {
+        window['returnStateOptions'] = { isSearchTextVisible: true };
+
+        createComponent();
+
+        expect(window['returnStateOptions']).toBeUndefined();
+      });
+
+      it('should not call toggleSearchText when returnStateOptions is not set', () => {
+        delete window['returnStateOptions'];
+
+        createComponent();
+
+        expect(sharedGraphicalTakeoffApi.toggleSearchText).not.toHaveBeenCalled();
       });
     });
 
