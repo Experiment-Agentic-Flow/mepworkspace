@@ -242,8 +242,7 @@ export class SummaryComponent implements CanComponentDeactivate {
     if(this.featureCalculationsStateMachine()) {
       this.manufacturerPriceUpdateFacade.applyManufacturerPriceUpdates(
                 this.manufacturerPriceUpdateId,
-                this.estimateId,
-                Guid.create().toString()
+                this.estimateId
               );
     }
 

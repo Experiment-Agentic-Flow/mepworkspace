@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, SecurityContext } from '@angular/core';
+import { DomSanitizer } from '@angular/platform-browser';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { getBrowserCultureLang } from '@jsverse/transloco';
 
@@ -7,9 +8,11 @@ import { getBrowserCultureLang } from '@jsverse/transloco';
   templateUrl: './toolbar-templates.component.html',
   styleUrls: ['./toolbar-templates.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false
+  standalone: false,
 })
 export class ToolbarTemplatesComponent {
+  constructor(private sanitizer: DomSanitizer) {}
+
   @Input() itemSelected = false;
   @Output() toolbarItemClicked: EventEmitter<any> = new EventEmitter();
   activeItemId;
@@ -56,5 +59,9 @@ export class ToolbarTemplatesComponent {
     }
 
     return document.querySelector(action.tooltipTargetSelector) ?? fallbackTarget;
+  }
+
+  getSanitizedTooltipHtml(tooltipText?: string): string {
+    return this.sanitizer.sanitize(SecurityContext.HTML, tooltipText ?? '');
   }
 }

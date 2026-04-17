@@ -23,17 +23,18 @@ describe('ManufacturerPriceUpdateService', () => {
   });
 
   describe('applyManufacturerPriceUpdates', () => {
-    it('should call httpClient get with correct URL', () => {
+    it('should post to correct URL with groupId and estimateId', () => {
       const httpTestingController = TestBed.inject(HttpTestingController);
       const subject = TestBed.inject(ManufacturerPriceUpdateService);
-      const manufacturerPrices = { groupId: 'groupId', estimateId: 'estimateId', requestId: 'requestId' };
+      const groupId = 'test-group';
+      const estimateId = 'test-estimate';
 
-      subject.applyManufacturerPriceUpdates('groupId', 'estimateId', 'requestId').subscribe();
+      subject.applyManufacturerPriceUpdates(groupId, estimateId).subscribe();
       const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
-      const expectedUrl = estimateLineItemURI + '/price/applymanufacturerpriceupdates';
+      const expectedUrl = `${estimateLineItemURI}/v1/${estimateId}/components/sync-prices?groupId=${groupId}`;
       const request = httpTestingController.expectOne(expectedUrl);
       expect(request.request.method).toEqual('POST');
-      expect(request.request.body).toEqual(manufacturerPrices);
+      expect(request.request.body).toEqual({});
     });
   });
 });

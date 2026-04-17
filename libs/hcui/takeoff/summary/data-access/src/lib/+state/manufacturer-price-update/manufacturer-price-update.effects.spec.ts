@@ -179,8 +179,8 @@ describe('ManufacturerPriceUpdateEffects', () => {
       const manufacturerPriceUpdateService = TestBed.inject(ManufacturerPriceUpdateService);
       jest
         .spyOn(manufacturerPriceUpdateService, 'applyManufacturerPriceUpdates')
-        .mockImplementation((groupId: string, estimateId: string, requestId: string) => {
-          if (groupId === 'groupId' && estimateId === 'estimateId' && requestId === 'requestId') {
+        .mockImplementation((groupId: string, estimateId: string) => {
+          if (groupId === 'groupId' && estimateId === 'estimateId') {
             return of(EMPTY);
           }
         });
@@ -195,7 +195,6 @@ describe('ManufacturerPriceUpdateEffects', () => {
         ManufacturerPriceUpdateActions.applyManufacturerPriceUpdates({
           groupId: 'groupId',
           estimateId: 'estimateId',
-          requestId: 'requestId',
         })
       );
 
