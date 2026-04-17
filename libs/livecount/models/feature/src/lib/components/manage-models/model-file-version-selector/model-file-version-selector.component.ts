@@ -27,6 +27,7 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
 import { featureScopeName } from '../../../transloco.scope';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
+import { RouterModule } from '@angular/router';
 
 @Component({
   selector: 'mep-model-file-version-selector',
@@ -41,7 +42,8 @@ import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
     DxTemplateModule,
     DxTooltipModule,
     SharedUserInterfaceMepSpinnerModule,
-    TranslocoDirective
+    TranslocoDirective,
+    RouterModule
   ],
 })
 export class ModelFileVersionSelectorComponent implements OnInit {

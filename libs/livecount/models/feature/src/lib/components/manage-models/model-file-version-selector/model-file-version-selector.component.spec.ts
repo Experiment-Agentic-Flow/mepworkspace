@@ -24,6 +24,7 @@ import {
   excludeFilesAndEmptyFoldersAndSortByName,
   mapToConnectFileOrFolderItems,
 } from '@hcworkspace/shared/platform/project-files/util';
+import { RouterTestingModule } from '@angular/router/testing';
 
 jest.mock('@hcworkspace/shared/platform/project-files/util', () => ({
   ...jest.requireActual('@hcworkspace/shared/platform/project-files/util'),
@@ -108,6 +109,7 @@ describe('ModelFileVersionSelectorComponent', () => {
           langs: { en: {} },
           translocoConfig: { defaultLang: 'en', availableLangs: ['en'] },
         }),
+        RouterTestingModule,
       ],
       providers: [
         { provide: ModelsService, useValue: modelsServiceMock },
