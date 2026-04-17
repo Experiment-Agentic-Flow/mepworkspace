@@ -1,4 +1,5 @@
 export * from './lib/model3d';
+export * from './lib/connect-file-version';
 export * from './lib/add-model-details';
 export * from './lib/update-3D-model-request';
 export * from './lib/model-conversion-response';

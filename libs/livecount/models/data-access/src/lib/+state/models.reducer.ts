@@ -146,16 +146,15 @@ export const partialModelsReducer = createReducer<ModelsState>(
         const tcVersions = tcVersionsByModelId.get(model.id);
         if (!tcVersions?.length) return { ...model, newestAvailableVersion: null };
 
-        const latestTcVersion = tcVersions.reduce((latest, curr) =>
-          curr.revision > latest.revision ? curr : latest
+        const latestTcVersion = tcVersions.reduce((latest, curr) => (curr.revision > latest.revision ? curr : latest));
+        const versionExistsInList = [model.activeVersion, ...(model.versions ?? [])].some(
+          (v) => v.connectVersionId === latestTcVersion.versionId
         );
-        const versionExistsInList = [model.activeVersion, ...(model.versions ?? [])]
-          .some((v) => v.connectVersionId === latestTcVersion.versionId);
 
         return { ...model, newestAvailableVersion: versionExistsInList ? null : latestTcVersion };
       }),
     };
-  }),
+  })
 );
 
 // // If you want to combine reducers, export a root reducer function instead:
