@@ -1,14 +1,15 @@
 import { Inject, Injectable, inject } from "@angular/core";
 import { HttpClient } from '@angular/common/http';
 import { BulkEditDataAccessConfig } from "../config/bulkedit.config";
-import { DisplayableDeviceCombination } from "../+state/bulkedit.models";
+import { DeviceOwnershipFilter, DisplayableDeviceCombination } from "../+state/bulkedit.models";
 import { TranslocoService } from "@jsverse/transloco";
 import { Observable } from 'rxjs';
 import { DisplayableViewCable, BatchUpdateCablesRequest, BatchUpdateCablesResponse, ApplyResponseForMultipleCables } from "../+state/bulkedit.models";
 import { CableEntity, ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
+import { DeviceCombinationEntity } from "libs/electricaldomain/common/data-access/src/lib/common.models";
 
 const CABLE_ENDPOINT = 'cable';
-const PROTECTIVE_DEVICE_ENDPOINT = 'devicecombination';
+const DEVICECOMBINATION_ENDPOINT = 'DeviceCombination';
 
 @Injectable({
     providedIn: 'root'
@@ -71,9 +72,16 @@ export class BulkEditService{
    * @param deviceIds Optional list of specific device IDs to filter by. If not provided, returns all devices for the project.
    * @returns An observable of displayable device combinations.
    */
-  getBulkProtectiveDevices(projectId: string, deviceIds?: string[]): Observable<DisplayableDeviceCombination[]> {
+  getBulkProtectiveDevices(projectId: string, filter: DeviceOwnershipFilter[] | null): Observable<DisplayableDeviceCombination[]> {
     const lang = this.translocoService.getActiveLang() ?? this.translocoService.getDefaultLang();
-    const url = `${this.env.protectiveDeviceLogic_URI}/${PROTECTIVE_DEVICE_ENDPOINT}/getProtectiveDevices/${projectId}`;
-    return this.httpClient.post<DisplayableDeviceCombination[]>(url, deviceIds ?? [], { headers: { 'Accept-Language': lang } });
+    const url = `${this.env.protectiveDeviceLogic_URI}/${DEVICECOMBINATION_ENDPOINT}/getProtectiveDevices/${projectId}`;
+    return this.httpClient.post<DisplayableDeviceCombination[]>(url, filter ?? [], { headers: { 'Accept-Language': lang } });
+  }
+
+  getCombinationOptionsWithCurrentState(projectId: string, ownerId: string, locationId: string, currentState: DisplayableDeviceCombination) : Observable<DeviceCombinationEntity> {
+    const url = `https://localhost:59756/${DEVICECOMBINATION_ENDPOINT}/${projectId}/${ownerId}/${locationId}`;
+    console.log('%cGetCombinationOptionsWithCurrentState URL:', 'background: black; color: Orange');
+    console.log(url);
+    return this.httpClient.post<DeviceCombinationEntity>(url, currentState);
   }
 }

@@ -5,16 +5,15 @@ import { BulkEditColumnOptions, BulkEditGridOptions, BulkEditChangeEvent } from 
 import { BulkEditFilterHeaderBtnDirective } from '../directives/bulkedit-filter-header-btn.directive';
 import {
   ContentReadyEvent,
-  EditCanceledEvent,
   EditingStartEvent,
   EditorPreparingEvent,
   FocusedCellChangedEvent,
   OptionChangedEvent,
-  RowUpdatedEvent,
   RowUpdatingEvent,
   RowClickEvent,
   SavedEvent,
-  SelectionChangedEvent  
+  SelectionChangedEvent,
+  CellClickEvent,
 } from 'devextreme/ui/data_grid';
 import { CustomEuroClassEditorComponent } from '../custom-editors/euro-class/euro-class.component';
 
@@ -89,6 +88,7 @@ export class BulkEditGridComponent implements OnDestroy {
   onEditorPreparing = output<EditorPreparingEvent>();
   onRowUpdating = output<RowUpdatingEvent>();
   onRowClick = output<RowClickEvent>();
+  onCellClick = output<CellClickEvent>();
   onContentReady = output<ContentReadyEvent>();
   onOptionChanged = output<OptionChangedEvent>();
   onFocusedCellChanged = output<FocusedCellChangedEvent>();
@@ -162,6 +162,12 @@ export class BulkEditGridComponent implements OnDestroy {
   handleRowClick(event: RowClickEvent): void {
     this.gridOptions()?.onRowClick?.(event);
     this.onRowClick.emit(event);
+  }
+
+  handleCellClick(event: CellClickEvent): void {
+    console.log('Cell clicked:', event);
+    this.gridOptions()?.onCellClick?.(event);
+    this.onCellClick.emit(event);
   }
 
   handleSelectionChanged(event: SelectionChangedEvent): void {

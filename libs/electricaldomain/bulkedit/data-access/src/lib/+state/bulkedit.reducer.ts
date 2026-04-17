@@ -46,6 +46,7 @@ export interface BulkEditState extends EntityState<BulkEditEntity> {
   bulkProtectiveDevicesLoaded: boolean;
   bulkProtectiveDevicesError?: string | null;
   protectiveDeviceRowOptions: { [ownerId: string]: BulkEditProtectiveDeviceRowOptions };
+  bulkChangingDevices: boolean;
 }
 
 export interface BulkEditPartialState {
@@ -69,6 +70,7 @@ export const initialBulkEditState: BulkEditState = bulkEditAdapter.getInitialSta
   bulkProtectiveDevicesLoaded: false,
   bulkProtectiveDevicesError: null,
   protectiveDeviceRowOptions: {},
+  bulkChangingDevices: false,
 });
 
 const reducer = createReducer(
@@ -248,17 +250,47 @@ const reducer = createReducer(
     bulkProtectiveDevicesError: error
   })),
 
-  on(BulkEditActions.updateBulkProtectiveDeviceRow, (state, { ownerIds, changes }) => ({
+  on(BulkEditActions.updateBulkProtectiveDeviceRow, (state, { targetRows, changes }) => ({
     ...state,
     // Using a Set keeps lookup O(1) during the map pass.
     bulkProtectiveDevices: (() => {
-      const ownerIdSet = new Set(ownerIds);
+      const targetSet = new Set(targetRows.map(row => `${row.ownerId}|${row.locationId}`));
       return state.bulkProtectiveDevices.map((device) => {
-        const id = device.ownerId?.toString();
-        return id && ownerIdSet.has(id) ? { ...device, ...changes } : device;
+        const key = `${device.ownerId}|${device.locationId}`;
+        return targetSet.has(key) ? { ...device, ...changes } : device;
       });
     })(),
-  }))
+  })),
+
+  on(BulkEditActions.bulkChangeDevice, (state, { targetRows }) => ({
+    ...state,
+    bulkChangingDevices: true,
+  })),
+
+on(BulkEditActions.bulkChangeDeviceRowSuccess, (state, { ownerId, locationId, deviceCombinationEntity }) => {
+  const updatedDevices = state.bulkProtectiveDevices.map((device) =>
+    device.ownerId?.toString() === ownerId && device.locationId === locationId
+      ? 
+        { 
+          ...device, ...deviceCombinationEntity.currentState, 
+          hasRcd: deviceCombinationEntity.options?.ocpd?.hasRcd,
+          hasAfdd: deviceCombinationEntity.options?.ocpd?.hasAfdd, 
+        } // update with new state from server
+      : device
+  );
+  
+  console.log('bulkChangeDeviceRowSuccess:', { ownerId, locationId, deviceCombinationEntity, updatedDevices });
+  
+  return {
+    ...state,
+    bulkProtectiveDevices: updatedDevices,
+  };
+}),
+
+  on(BulkEditActions.bulkChangeDeviceRowFailure, (state, { ownerId, locationId, error }) => ({
+    ...state,
+    bulkChangingDevices: false,
+  })),
 
   //#endregion
 );
