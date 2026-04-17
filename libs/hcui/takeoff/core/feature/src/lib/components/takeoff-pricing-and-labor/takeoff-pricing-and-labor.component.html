@@ -1,18 +1,21 @@
-<div id="priceLaborSection" class="template-container" *transloco="let t; read: 'coreTakeoffFeature.takeoffPricingAndLabor'">
-  <div class="section-header">{{ t('pricingAndLabor') }}</div>
-  <div class="form-group theme-form-grid-group">
-    <mep-takeoff-pricing 
-      [currency]="currency" 
-      [takeoffForm]="takeoffForm"
-      [isEditable]="pricingIsEditable"
-      [showPriceQuantity]="showPriceQuantity"
-      [priceColumnCaption]="priceColumnCaption"
-    ></mep-takeoff-pricing>
-    <mep-takeoff-labor 
-      [takeoffForm]="takeoffForm" 
-      [isEditable]="laborIsEditable"
-      [showLaborQuantity]="showLaborQuantity"
-      [laborColumnCaption]="laborColumnCaption"
-    ></mep-takeoff-labor>
+<div id="priceLaborSection" *transloco="let t; read: 'coreTakeoffFeature.takeoffPricingAndLabor'">
+  <div class="price-labor-container">
+    <div>
+      <mep-takeoff-pricing
+        [currency]="currency"
+        [takeoffForm]="takeoffForm"
+        [isEditable]="pricingIsEditable"
+        [showPriceQuantity]="showPriceQuantity"
+        [priceColumnCaption]="priceColumnCaption"
+      ></mep-takeoff-pricing>
+    </div>
+    <div>
+      <mep-takeoff-labor
+        [takeoffForm]="takeoffForm"
+        [isEditable]="laborIsEditable"
+        [showLaborQuantity]="showLaborQuantity"
+        [laborColumnCaption]="laborColumnCaption"
+      ></mep-takeoff-labor>
+    </div>
   </div>
 </div>

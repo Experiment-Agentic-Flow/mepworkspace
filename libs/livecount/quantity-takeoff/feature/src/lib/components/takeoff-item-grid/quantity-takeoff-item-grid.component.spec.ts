@@ -12,7 +12,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import { TakeoffItemGridConfig, ValidEditOperations } from './configuration/takeoff-item-grid-config';
 import { TakeoffItemGridComponent } from './quantity-takeoff-item-grid.component';
 import { signal, provideZoneChangeDetection } from '@angular/core';
-import { BehaviorSubject, EMPTY, of, Subject, take } from 'rxjs';
+import { BehaviorSubject, EMPTY, of, Subject, take, combineLatest} from 'rxjs';
 import {
   ConnectFilePsetDefinition,
   OriginType,
@@ -1009,6 +1009,45 @@ describe(TakeoffItemGridComponent.name, () => {
           });
         });
 
+          it('should have deleteDisabled tooltip if no rows are selected', (done) => {
+            // Arrange
+            translocoService.translate.mockImplementation((key: string) => key);
+            const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'deleteItemButton');
+
+            // Act: Subscribe to listen for the emission
+            item.tooltipText$.pipe(take(1)).subscribe((tooltip) => {
+              // Assert
+              expect(translocoService.translate).toHaveBeenCalledWith(
+                'quantityTakeoffFeature.deleteTakeoff.deleteDisabled'
+              );
+              expect(tooltip).toBe('quantityTakeoffFeature.deleteTakeoff.deleteDisabled');
+              done();
+            });
+
+            // Act: Trigger state change
+            (quantityTakeoffManagerFacade.selectedRows$ as Subject<QuantityTakeoffItem[]>).next([]);
+          });
+
+          it('should have deleteEnabled tooltip if grid row selected', (done) => {
+            // Arrange
+            translocoService.translate.mockImplementation((key: string) => key);
+            const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'deleteItemButton');
+            const mockSelectedRows = [{ id: '1' } as QuantityTakeoffItem];
+
+            // Act: Subscribe to listen for the emission
+            item.tooltipText$.pipe(take(1)).subscribe((tooltip) => {
+              // Assert
+              expect(translocoService.translate).toHaveBeenCalledWith(
+                'quantityTakeoffFeature.deleteTakeoff.deleteEnabled'
+              );
+              expect(tooltip).toBe('quantityTakeoffFeature.deleteTakeoff.deleteEnabled');
+              done();
+            });
+
+            // Act: Trigger state change
+            (quantityTakeoffManagerFacade.selectedRows$ as Subject<QuantityTakeoffItem[]>).next(mockSelectedRows);
+          });
+
         it('should show success toast when item deleted successfully and should reset selected row data and disable delete icon', (done) => {
           const successMessage = 'Success';
           translocoService.translate.mockReturnValueOnce(successMessage);
@@ -1037,7 +1076,7 @@ describe(TakeoffItemGridComponent.name, () => {
             expect(quantityTakeoffManagerFacade.clearRowsSelection).toHaveBeenCalled();
             done();
           }, 0);
-        });
+        });    
 
         describe('manual items delete', () => {
           let endCustomLoadingSpy: jest.Mock;

@@ -39,7 +39,7 @@ describe('TakeoffAuditTrailAssemblyDetailGridComponent ', () => {
       providers: [
         { provide: EstimateTakeoffFacade, useValue: estimateTakeoffFacade },
         { provide: TakeoffAuditTrailAssemblyDetailGridConfig, useValue: takeoffAuditTrailAssemblyDetailGridConfig },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });

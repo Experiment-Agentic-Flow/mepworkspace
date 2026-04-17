@@ -8,6 +8,7 @@ import {
   ProjectColor,
   ProjectPriority,
   ProjectStatus,
+  TCProject,
 } from '@hcworkspace/fabui/projects/model';
 import { FabDatePickerComponent } from '@hcworkspace/fabui/shared/common/ui';
 import { PickListFacade } from '@hcworkspace/fabui/shared/picklist/data-access';
@@ -18,6 +19,7 @@ import { ProjectWizardDraft } from '../project-wizard/project-wizard.models';
 
 import { TDateISODateTime } from '@hcworkspace/fabui/shared/common/model';
 
+import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
 import { ModusWcFileDropzone } from '@trimble-oss/moduswebcomponents-angular';
 import { ColorPickerModule } from 'ngx-color-picker';
 
@@ -61,6 +63,8 @@ type BasicsFormGroup = FormGroup<{
   styleUrls: ['./project-wizard-basics.component.scss'],
 })
 export class ProjectWizardBasicsComponent {
+  tcProjects: TCProject[] = [];
+  private firstTime = true;
   readonly project: InputSignal<Partial<ProjectWizardDraft>> = input.required<Partial<ProjectWizardDraft>>();
 
   readonly valueChange = output<Partial<ProjectWizardDraft>>();
@@ -68,6 +72,7 @@ export class ProjectWizardBasicsComponent {
 
   private readonly formBuilder = inject(FormBuilder);
   private readonly pickListFacade = inject(PickListFacade);
+  private readonly projectsFacade = inject(ProjectsFacade);
 
   readonly statuses = Object.values(ProjectStatus);
   readonly priorities = Object.values(ProjectPriority);
@@ -114,6 +119,10 @@ export class ProjectWizardBasicsComponent {
   readonly isLightColor = isLightColor;
 
   constructor() {
+    this.projectsFacade.tcProjects$.pipe(takeUntilDestroyed()).subscribe((tcProjects) => {
+      this.tcProjects = [...tcProjects];
+    });
+
     this.pickListFacade.getPickList(['status', 'priority', 'projectType', 'materialType', 'shopOption']);
     this.pickListFacade.picklist$.pipe(takeUntilDestroyed()).subscribe((picklists) => {
       const mapped: Record<string, PickListItem[]> = {};
@@ -134,6 +143,24 @@ export class ProjectWizardBasicsComponent {
 
     effect(() => {
       const draft = this.project();
+
+      // Set relevant Corsa Project info from the selected TC Project
+      if (this.firstTime) {
+        this.firstTime = false;
+        const tcProjectId = this.project()?.trimbleConnectLinkedProjectId;
+        const tcProject = this.tcProjects.find((p) => p.id === tcProjectId);
+        if (tcProject) {
+          this.updateCorsaProjectFromTCProject(tcProject);
+        } else {
+          draft.trimbleConnect = null;
+        }
+      }
+
+      // Default start date to today if not set
+      if (!draft.startDate) {
+        draft.startDate = new Date().toISOString().split('T')[0];
+      }
+
       //--- convert ISO UTC date string to local Date for date picker
       let localStartDate: Date | null = null;
       if (draft.startDate) {
@@ -182,6 +209,19 @@ export class ProjectWizardBasicsComponent {
       this.form.updateValueAndValidity({ emitEvent: false });
       this.validityChange.emit(this.form.valid);
     });
+  }
+
+  private updateCorsaProjectFromTCProject(tcProject: TCProject) {
+    const draft = this.project();
+    draft.name = tcProject.name;
+    draft.description = tcProject.description;
+    draft.projectPhoto = tcProject.thumbnailUrl;
+    draft.startDate = draft.startDate ? draft.startDate : tcProject.startDate;
+    draft.estimatedCompletion = draft.estimatedCompletion ? draft.estimatedCompletion : tcProject.endDate;
+    draft.trimbleConnect = {
+      projectId: tcProject.id,
+      region: tcProject.region as string,
+    };
   }
 
   //--- get yyyy-mm-dd from (local) Date object for date input

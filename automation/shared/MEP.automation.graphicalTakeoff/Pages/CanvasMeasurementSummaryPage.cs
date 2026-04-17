@@ -1,6 +1,7 @@
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using OpenQA.Selenium;
+using System;
 
 namespace MEP.automation.graphicalTakeoff.Pages
 {
@@ -75,7 +76,18 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void IsInAppMeasurementSummaryVisible() => ActionsHelper.IsElementVisible(_byFirstRow);
 
-    public bool IsRowSelected(int rowIndex) => ActionsHelper.IsElementVisible(_bySelectedRowByRowIndex(rowIndex));
+    public bool IsRowSelected(int rowIndex)
+    {
+      try
+      {
+        WaitHelper.WaitUntilElementExists(_bySelectedRowByRowIndex(rowIndex));
+        return true;
+      }
+      catch (Exception)
+      {
+        return false;
+      }
+    }
 
     public void MoveToRowByIndex(int rowIndex) => ActionsHelper.MoveToElement(_byRow(rowIndex));
 
