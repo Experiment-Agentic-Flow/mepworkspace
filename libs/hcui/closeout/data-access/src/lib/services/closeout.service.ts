@@ -19,6 +19,7 @@ import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
 import { CLOSEOUT_CONFIG_BASE_URI } from '@hcworkspace/hcui/closeout/tokens';
 import {
   CostAllocation,
+  CostAllocationResponse,
   DeleteWbsCostAllocationRequest,
   UpdateWbsCostAllocation,
 } from '@hcworkspace/hcui/closeout/model';
@@ -254,8 +255,8 @@ export class CloseoutService {
   }
   //END CLOSEOUT USING LINE ITEM DATA
 
-  getCostAllocation(estimateId: string): Observable<CostAllocation[]> {
-    return this.httpClient.get<CostAllocation[]>(`${this.closeoutBaseUri}/costallocation/${estimateId}`);
+  getCostAllocation(estimateId: string): Observable<CostAllocationResponse> {
+    return this.httpClient.get<CostAllocationResponse>(`${this.closeoutBaseUri}/costallocation/${estimateId}`);
   }
 
   updateCostAllocation(update: UpdateWbsCostAllocation[]): Observable<CostAllocation[]> {
