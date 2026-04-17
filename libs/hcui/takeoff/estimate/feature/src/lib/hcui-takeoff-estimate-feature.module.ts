@@ -49,7 +49,7 @@ import { TakeoffAssemblyToReplaceGridComponent } from './components/takeoff-asse
 import { TakeoffSelectedReplacementItemGridComponent } from './components/takeoff-selected-replacement-item-grid/takeoff-selected-replacement-item-grid.component';
 import { ReplaceSizeCellTemplateComponent } from './components/templates/replace-size-cell-template/replace-size-cell-template.component';
 import { ReplaceSizeEditCellTemplateComponent } from './components/templates/replace-size-edit-cell-template/replace-size-edit-cell-template.component';
-import { SourceCellTemplateComponent } from './components/templates/source-cell-template/source-cell-template.component';
+import { SourceCellTemplateComponent } from '@hcworkspace/hcui/takeoff/shared/ui';
 import { UnableToEditAssemblyPopup } from './components/unable-to-edit-assembly-pop-up/unable-to-edit-assembly-pop-up.component';
 import { EstimateTakeoffComponent } from './containers/estimate-takeoff/estimate-takeoff.component';
 import { featureScopeFactory } from './transloco.scope';
@@ -118,7 +118,8 @@ import { TakeoffSelectedReplacementAssemblyGridComponent } from './components/ta
     CountLengthCellTemplateComponent,
     TakeoffReplaceAssemblyComponent,
     TakeoffAssemblyToReplaceGridComponent,
-    TakeoffSelectedReplacementAssemblyGridComponent  
+    TakeoffSelectedReplacementAssemblyGridComponent,
+    SourceCellTemplateComponent,
 ],
   declarations: [
     EstimateTakeoffComponent,
@@ -129,7 +130,6 @@ import { TakeoffSelectedReplacementAssemblyGridComponent } from './components/ta
     TakeoffSelectedReplacementItemGridComponent,
     ReplaceSizeEditCellTemplateComponent,
     ReplaceSizeCellTemplateComponent,
-    SourceCellTemplateComponent,
     TakeoffContainerComponent,
     AdaptiveLayoutTakeoffContainerComponent,
     UnableToEditAssemblyPopup,
