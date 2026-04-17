@@ -139,6 +139,7 @@ describe('SplitWindowDrawingComponent', () => {
     });
 
     sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
+      isSearchTextVisible: signal(false),
       get cancelRunSuccess$() {
         return EMPTY;
       },
@@ -151,6 +152,7 @@ describe('SplitWindowDrawingComponent', () => {
       clearTakeoffInProgress: jest.fn(),
       cancelRun: jest.fn(),
       commitTakeoff: jest.fn(),
+      toggleSearchText: jest.fn(),
     });
 
     takeoffAutomaticFittingService = MockService(TakeoffAutomaticFittingService);
@@ -274,6 +276,26 @@ describe('SplitWindowDrawingComponent', () => {
       delete window['stateOptions'];
     });
 
+    it('should call toggleSearchText when window.stateOptions contains a different isSearchTextVisible value', () => {
+      window['stateOptions'] = { isSearchTextVisible: true };
+
+      initComponent();
+
+      expect(sharedGraphicalTakeoffApi.toggleSearchText).toHaveBeenCalledTimes(1);
+
+      delete window['stateOptions'];
+    });
+
+    it('should not call toggleSearchText when window.stateOptions has the same isSearchTextVisible value', () => {
+      window['stateOptions'] = { isSearchTextVisible: false };
+
+      initComponent();
+
+      expect(sharedGraphicalTakeoffApi.toggleSearchText).not.toHaveBeenCalled();
+
+      delete window['stateOptions'];
+    });
+
     it('should call window.self.close when isWindowDrawingDetached$ emits false and focus window opened with PRIMARY_APPLICATION_WINDOW_NAME', () => {
       splitWindowDrawingFacade.isWindowDrawingDetached$ = of(false);
       const windowCloseSpy = jest.spyOn(window.self, 'close').mockReturnValue(null);
@@ -284,6 +306,30 @@ describe('SplitWindowDrawingComponent', () => {
 
       expect(windowCloseSpy).toHaveBeenCalled();
       expect(window.open).toHaveBeenCalledWith('', PRIMARY_APPLICATION_WINDOW_NAME);
+    });
+
+    it('should write isSearchTextVisible to returnStateOptions on main window when isWindowDrawingDetached$ emits false', () => {
+      splitWindowDrawingFacade.isWindowDrawingDetached$ = of(false);
+      jest.spyOn(window.self, 'close').mockReturnValue(null);
+      const mainWindow: any = { focus: jest.fn(), returnStateOptions: undefined };
+      jest.spyOn(window, 'open').mockReturnValue(mainWindow as unknown as Window);
+      jest.spyOn(sharedGraphicalTakeoffApi, 'isSearchTextVisible').mockReturnValue(true);
+
+      initComponent();
+
+      expect(mainWindow.returnStateOptions).toEqual({ isSearchTextVisible: true });
+    });
+
+    it('should write isSearchTextVisible false to returnStateOptions on main window when search text is not visible', () => {
+      splitWindowDrawingFacade.isWindowDrawingDetached$ = of(false);
+      jest.spyOn(window.self, 'close').mockReturnValue(null);
+      const mainWindow: any = { focus: jest.fn(), returnStateOptions: undefined };
+      jest.spyOn(window, 'open').mockReturnValue(mainWindow as unknown as Window);
+      jest.spyOn(sharedGraphicalTakeoffApi, 'isSearchTextVisible').mockReturnValue(false);
+
+      initComponent();
+
+      expect(mainWindow.returnStateOptions).toEqual({ isSearchTextVisible: false });
     });
 
     it(`should not call window.self.close when isWindowDrawingDetached$ emits true and don't call focus window opened with PRIMARY_APPLICATION_WINDOW_NAME`, () => {
@@ -1551,6 +1597,28 @@ describe('SplitWindowDrawingComponent', () => {
       component.beforeUnloadHandler();
 
       expect(splitWindowDrawingFacade.combineWindowDrawing).toHaveBeenCalled();
+    });
+
+    it('should write isSearchTextVisible to returnStateOptions on main window', () => {
+      initComponent();
+      const mainWindow: any = { focus: jest.fn(), returnStateOptions: undefined };
+      jest.spyOn(window, 'open').mockReturnValue(mainWindow as unknown as Window);
+      jest.spyOn(sharedGraphicalTakeoffApi, 'isSearchTextVisible').mockReturnValue(true);
+
+      component.beforeUnloadHandler();
+
+      expect(mainWindow.returnStateOptions).toEqual({ isSearchTextVisible: true });
+    });
+
+    it('should write isSearchTextVisible false to returnStateOptions on main window when search text is not visible', () => {
+      initComponent();
+      const mainWindow: any = { focus: jest.fn(), returnStateOptions: undefined };
+      jest.spyOn(window, 'open').mockReturnValue(mainWindow as unknown as Window);
+      jest.spyOn(sharedGraphicalTakeoffApi, 'isSearchTextVisible').mockReturnValue(false);
+
+      component.beforeUnloadHandler();
+
+      expect(mainWindow.returnStateOptions).toEqual({ isSearchTextVisible: false });
     });
   });
 

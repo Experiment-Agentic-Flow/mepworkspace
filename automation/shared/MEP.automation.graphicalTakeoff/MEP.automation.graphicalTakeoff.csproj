@@ -4,7 +4,7 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="ClosedXML" Version="0.104.2" />
-    <PackageReference Include="Selenium.WebDriver.ChromeDriver" Version="145.0.7632.11700" />
+    <PackageReference Include="Selenium.WebDriver.ChromeDriver" Version="147.0.7727.5700" />
   </ItemGroup>
 
   <ItemGroup>
