@@ -172,23 +172,23 @@ export class ModelsEffects {
     )
   );
 
-  updateModelActiveVersion$ = createEffect(() =>
+  updateModelActiveVersionField$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ModelsActions.updateModelActiveVersion),
+      ofType(ModelsActions.updateModelActiveVersionField),
       concatMap((_action) => {
         return this.modelsService.updateModelActiveVersion(_action.request).pipe(
           map((isSuccess) => {
             if (isSuccess) {
-              return ModelsActions.updateModelActiveVersionSuccess({
+              return ModelsActions.updateModelActiveVersionFieldSuccess({
                 request: _action.request,
               });
             }
-            return ModelsActions.updateModelActiveVersionError({
+            return ModelsActions.updateModelActiveVersionFieldError({
               error: 'Update model active version request returned false',
             });
           }),
           catchError((error) => {
-            return of(ModelsActions.updateModelActiveVersionError({ error }));
+            return of(ModelsActions.updateModelActiveVersionFieldError({ error }));
           })
         );
       })

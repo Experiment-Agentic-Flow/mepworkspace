@@ -401,6 +401,27 @@ describe(ModelsEffects.name, () => {
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
 
+    it('should dispatch updateModelsError when updateModel endPoint returns false', () => {
+      const serviceStub = TestBed.inject(ModelsService);
+      const serviceSpy = jest.spyOn(serviceStub, 'updateModels').mockReturnValue(of(false));
+      actions$.next(
+        ModelsActions.updateModels({
+          update3DModelsRequest: [{ id: '1', fieldName: 'name', updatedValue: 'updatedName' }],
+        })
+      );
+      const expected = ModelsActions.updateModelsError({
+        error: 'Update models request returned false',
+      });
+
+      const emits: any[] = [];
+      const effects = TestBed.inject(ModelsEffects);
+      effects.updateModels$.subscribe((result) => {
+        emits.push(result);
+      });
+      expect(emits[0]).toEqual(expected);
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
     it('should emit an error action when there has been error updating model', () => {
       actions$.next(
         ModelsActions.updateModels({
@@ -414,6 +435,78 @@ describe(ModelsEffects.name, () => {
 
       effects.updateModels$.subscribe((result) => {
         expect(result.type).toEqual(ModelsActions.updateModelsError.type);
+      });
+    });
+  });
+
+  describe('updateModelActiveVersionField$', () => {
+    it('should dispatch updateModelActiveVersionFieldSuccess when service returns true', () => {
+      const serviceStub = TestBed.inject(ModelsService);
+      const request = {
+        modelId: '1',
+        fieldName: 'name',
+        updatedValue: 'Updated Model Name',
+        versionNumber: 1,
+      };
+      const serviceSpy = jest.spyOn(serviceStub, 'updateModelActiveVersion').mockReturnValue(of(true));
+
+      actions$.next(ModelsActions.updateModelActiveVersionField({ request }));
+
+      const expected = ModelsActions.updateModelActiveVersionFieldSuccess({ request });
+
+      const emits: any[] = [];
+      const effects = TestBed.inject(ModelsEffects);
+      effects.updateModelActiveVersionField$.subscribe((result) => {
+        emits.push(result);
+      });
+
+      expect(emits[0]).toEqual(expected);
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+      expect(serviceSpy).toHaveBeenCalledWith(request);
+    });
+
+    it('should dispatch updateModelActiveVersionFieldError when service returns false', () => {
+      const serviceStub = TestBed.inject(ModelsService);
+      const request = {
+        modelId: '1',
+        fieldName: 'versionText',
+        updatedValue: 'v2',
+        versionNumber: 1,
+      };
+      jest.spyOn(serviceStub, 'updateModelActiveVersion').mockReturnValue(of(false));
+
+      actions$.next(ModelsActions.updateModelActiveVersionField({ request }));
+
+      const expected = ModelsActions.updateModelActiveVersionFieldError({
+        error: 'Update model active version request returned false',
+      });
+
+      const emits: any[] = [];
+      const effects = TestBed.inject(ModelsEffects);
+      effects.updateModelActiveVersionField$.subscribe((result) => {
+        emits.push(result);
+      });
+
+      expect(emits[0]).toEqual(expected);
+    });
+
+    it('should emit an error action when there has been error updating model active version field', () => {
+      const request = {
+        modelId: '1',
+        fieldName: 'name',
+        updatedValue: 'Updated Name',
+        versionNumber: 1,
+      };
+
+      actions$.next(ModelsActions.updateModelActiveVersionField({ request }));
+
+      const serviceStub = TestBed.inject(ModelsService);
+      jest.spyOn(serviceStub, 'updateModelActiveVersion').mockReturnValue(throwError('test-error'));
+
+      const effects = TestBed.inject(ModelsEffects);
+
+      effects.updateModelActiveVersionField$.subscribe((result) => {
+        expect(result.type).toEqual(ModelsActions.updateModelActiveVersionFieldError.type);
       });
     });
   });

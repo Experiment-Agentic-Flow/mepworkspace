@@ -200,6 +200,56 @@ describe('ModelsService', () => {
       });
     });
   });
+
+  describe('updateModelActiveVersion', () => {
+    it('should call the update active version PATCH API with correct request body and URL', () => {
+      const subject: ModelsService = TestBed.inject(ModelsService);
+      const updateRequest = {
+        modelId: 'model123',
+        fieldName: 'name',
+        updatedValue: 'Updated Model Name',
+        versionNumber: 1,
+      };
+
+      subject.updateModelActiveVersion(updateRequest).subscribe();
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const model3DQuantityTakeoffURI = TestBed.inject(MODEL3D_QUANTITY_TAKEOFF_BASE_URI);
+      const request = httpTestingController.expectOne(
+        `${model3DQuantityTakeoffURI}/Connect3DModel/3DModel/ActiveVersion/${updateRequest.modelId}`
+      );
+
+      expect(request.request.method).toEqual('PATCH');
+      expect(request.request.body).toEqual({
+        fieldName: updateRequest.fieldName,
+        updatedValue: updateRequest.updatedValue,
+      });
+    });
+
+    it('should call the update active version PATCH API with versionText field', () => {
+      const subject: ModelsService = TestBed.inject(ModelsService);
+      const updateRequest = {
+        modelId: 'model456',
+        fieldName: 'versionText',
+        updatedValue: 'v2',
+        versionNumber: 2,
+      };
+
+      subject.updateModelActiveVersion(updateRequest).subscribe();
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const model3DQuantityTakeoffURI = TestBed.inject(MODEL3D_QUANTITY_TAKEOFF_BASE_URI);
+      const request = httpTestingController.expectOne(
+        `${model3DQuantityTakeoffURI}/Connect3DModel/3DModel/ActiveVersion/${updateRequest.modelId}`
+      );
+
+      expect(request.request.method).toEqual('PATCH');
+      expect(request.request.body).toEqual({
+        fieldName: 'versionText',
+        updatedValue: 'v2',
+      });
+    });
+  });
 });
 
 describe(getPropertiesForAdditionalPSet.name, () => {
