@@ -140,7 +140,6 @@
     "polygonWorkspaceLabel": "Polygon Workspace",
     "stickyNoteText": "Enter your note",
     "drawingCompare": "Drawing Compare",
-    "drawingCompareLoadError": "Der Zeichnungsvergleich war nicht erfolgreich. Bitte versuchen Sie es erneut.",
     "renameDrawing": "Rename Drawing",
     "measurementSummary": "Measurement Summary",
     "addImage": "Add Image",
