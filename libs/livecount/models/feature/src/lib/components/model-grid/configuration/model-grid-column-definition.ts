@@ -66,7 +66,7 @@ export class ModelGridColumnDefinition implements OnDestroy {
   return createColumnOptions({
     dataField: 'activeVersion.versionText',
     caption: this.translocoService.translate('modelsFeature.newModelList.version'),
-    cssClass: 'read-only-cell',
+    cssClass: 'editable-cell',
     width: '5%',
     customCellTemplate: {
       templateName: 'versionTemplate',

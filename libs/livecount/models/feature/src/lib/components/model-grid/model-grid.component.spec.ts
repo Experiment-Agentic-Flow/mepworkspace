@@ -401,13 +401,15 @@ describe('ModelGridComponent', () => {
   });
 
   describe('onRowUpdating', () => {
-    it('should update name on editing', () => {
+    let mepGrid: MEPGridComponent;
+    let baseModel: Model3D;
+
+    beforeEach(() => {
       createComponent();
 
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      expect(mepGrid).toBeTruthy();
+      mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
 
-      let model: Model3D = {
+      baseModel = {
         id: '1',
         estimateId: '1',
         customerId: '1',
@@ -418,18 +420,22 @@ describe('ModelGridComponent', () => {
         activeVersion: {
           connectVersionId: '1',
           connectFileId: 'connectFileId',
-          name: 'old Name',
+          name: 'Model Name',
           versionNumber: 1,
           isModelConverted: false,
           uploadedAt: '',
           thumbnailPath: '',
+          versionText: 'v1',
         },
         versions: [],
       };
-      const mockEvent = <any>{ key: '1', newData: { name: 'Edited Name' }, oldData: model };
-      mepGrid.gridOptions.onRowUpdating(mockEvent);
+    });
 
-      let updateRequests: Update3DModelRequest[] = [
+    it('should update name on editing', () => {
+      const mockEvent = <any>{ key: '1', newData: { name: 'Edited Name' }, oldData: baseModel };
+      mepGrid.gridOptions.onRowUpdating!(mockEvent);
+
+      const updateRequests: Update3DModelRequest[] = [
         {
           id: '1',
           fieldName: 'name',
@@ -440,34 +446,10 @@ describe('ModelGridComponent', () => {
     });
 
     it('should update status on editing', () => {
-      createComponent();
+      const mockEvent = <any>{ key: '1', newData: { status: '2' }, oldData: baseModel };
+      mepGrid.gridOptions.onRowUpdating!(mockEvent);
 
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      expect(mepGrid).toBeTruthy();
-
-      let model: Model3D = {
-        id: '1',
-        estimateId: '1',
-        customerId: '1',
-        status: '1',
-        groupingDefinition: [],
-        selectedItemTypes: [],
-        activeProperties: [],
-        activeVersion: {
-          connectVersionId: '1',
-          connectFileId: 'connectFileId',
-          name: 'Name',
-          versionNumber: 1,
-          isModelConverted: false,
-          uploadedAt: '',
-          thumbnailPath: '',
-        },
-        versions: [],
-      };
-      const mockEvent = <any>{ key: '1', newData: { status: '2' }, oldData: model };
-      mepGrid.gridOptions.onRowUpdating(mockEvent);
-
-      let updateRequests: Update3DModelRequest[] = [
+      const updateRequests: Update3DModelRequest[] = [
         {
           id: '1',
           fieldName: 'status',
@@ -475,6 +457,75 @@ describe('ModelGridComponent', () => {
         },
       ];
       expect(modelsFacade.updateModels).toHaveBeenCalledWith(updateRequests);
+    });
+
+    it('should update activeVersion field (name) using dedicated method', () => {
+      const mockEvent = <any>{
+        key: '1',
+        newData: { activeVersion: { name: 'New Model Name' } },
+        oldData: baseModel,
+      };
+
+      mepGrid.gridOptions.onRowUpdating!(mockEvent);
+
+      expect(modelsFacade.updateModelActiveVersionField).toHaveBeenCalledWith({
+        modelId: '1',
+        fieldName: 'name',
+        updatedValue: 'New Model Name',
+        versionNumber: 1,
+      });
+    });
+
+    it('should update activeVersion field (versionText)', () => {
+      const mockEvent = <any>{
+        key: '1',
+        newData: { activeVersion: { versionText: 'v2' } },
+        oldData: baseModel,
+      };
+
+      mepGrid.gridOptions.onRowUpdating!(mockEvent);
+
+      expect(modelsFacade.updateModelActiveVersionField).toHaveBeenCalledWith({
+        modelId: '1',
+        fieldName: 'versionText',
+        updatedValue: 'v2',
+        versionNumber: 1,
+      });
+    });
+
+    it('should cancel edit when activeVersion field value is empty string', () => {
+      const mockEvent = <any>{
+        key: '1',
+        newData: { activeVersion: { name: '   ' } },
+        oldData: baseModel,
+        cancel: false,
+      };
+
+      component.mepGrid.dxGrid = <any>{
+        instance: {
+          cancelEditData: jest.fn(),
+        },
+      };
+
+      mepGrid.gridOptions.onRowUpdating!(mockEvent);
+
+      expect(mockEvent.cancel).toBe(true);
+      expect(component.mepGrid.dxGrid.instance.cancelEditData).toHaveBeenCalled();
+      expect(modelsFacade.updateModelActiveVersionField).not.toHaveBeenCalled();
+    });
+
+    it('should not cancel edit when activeVersion field has valid value', () => {
+      const mockEvent = <any>{
+        key: '1',
+        newData: { activeVersion: { name: 'Valid Name' } },
+        oldData: baseModel,
+        cancel: false,
+      };
+
+      mepGrid.gridOptions.onRowUpdating!(mockEvent);
+
+      expect(mockEvent.cancel).toBeFalsy();
+      expect(modelsFacade.updateModelActiveVersionField).toHaveBeenCalled();
     });
   });
 

@@ -4,7 +4,7 @@ import { ModelGridConfig } from './configuration/model-grid.config';
 import { TranslocoService } from '@jsverse/transloco';
 import { featureScopeName } from '../../transloco.scope';
 import { ModelsFacade, ModelsOrchestratorFacade } from '@hcworkspace/livecount/models/data-access';
-import { Model3D, Update3DModelRequest, UpdateModelActiveVersionRequest } from '@hcworkspace/livecount/models/model';
+import { Model3D, Update3DModelRequest, UpdateModelActiveVersionFieldRequest } from '@hcworkspace/livecount/models/model';
 import { Router } from '@angular/router';
 import { defaultCreateToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { BehaviorSubject, Subject } from 'rxjs';
@@ -64,11 +64,9 @@ export class ModelGridComponent implements OnInit, AfterViewInit, OnDestroy {
     this.isModelsOperationInProgress = this.modelsFacade.isModelsOperationInProgress;
 
     // Subscribe to add version button clicks from version cell template
-    this.modelActionsService.addVersionClicked$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((model) => {
-        this.onAddNewVersion(model);
-      });
+    this.modelActionsService.addVersionClicked$.pipe(takeUntil(this.unsubscribe$)).subscribe((model) => {
+      this.onAddNewVersion(model);
+    });
 
     // Get the selected estimate ID
     this.estimatesApi.selectedEstimateId$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedEstimateId) => {
@@ -78,7 +76,11 @@ export class ModelGridComponent implements OnInit, AfterViewInit, OnDestroy {
     // Handle models data with proper memory management
     this.modelsFacade.models$.pipe(takeUntil(this.unsubscribe$)).subscribe((models) => {
       // Create a new array reference with immutable copies of each model
-      this.models = models?.map((model) => ({ ...model })) ?? [];
+      this.models =
+        models?.map((model) => ({
+          ...model,
+          activeVersion: { ...model.activeVersion }, // Deep copy activeVersion
+        })) ?? [];
 
       // Update grid data source
       this.gridOptions.dataSource = this.models;
@@ -182,33 +184,53 @@ export class ModelGridComponent implements OnInit, AfterViewInit, OnDestroy {
     this.selectedModelForVersioning = null;
   }
 
-  onRowUpdating = (event) => {
-    const updatePropertyName = Object.keys(event.newData)[0];
+  onRowUpdating = (event: any): void => {
+    const [propertyName, updatedValue] = this.getUpdatedProperty(event.newData);
     const modelId = event.key;
-    const updatedValue = event.newData[updatePropertyName];
 
-    // Check if updating activeVersion - use dedicated method
-    if (updatePropertyName === 'activeVersion') {
-      const key = Object.keys(updatedValue)[0];
-      const request: UpdateModelActiveVersionRequest = {
-        modelId,
-        fieldName: key,
-        updatedValue: String(updatedValue[key]),
-        versionNumber: event.oldData.activeVersion.versionNumber
-      };
-      this.modelsFacade.updateModelActiveVersion(request);
+    if (propertyName === 'activeVersion') {
+      this.handleActiveVersionFieldChange(event, modelId, updatedValue);
     } else {
-      // For all other fields, use bulk update method
-      const updateModelRequest: Update3DModelRequest[] = [
-        {
-          id: modelId,
-          fieldName: updatePropertyName,
-          updatedValue: updatedValue,
-        },
-      ];
-      this.modelsFacade.updateModels(updateModelRequest);
+      this.handleDirectModelFieldUpdate(modelId, propertyName, updatedValue);
     }
   };
+
+  private getUpdatedProperty(newData: any): [string, any] {
+    const propertyName = Object.keys(newData)[0];
+    return [propertyName, newData[propertyName]];
+  }
+
+  private handleActiveVersionFieldChange(event: any, modelId: string, updatedValue: any): void {
+    const [fieldName, fieldValue] = this.getUpdatedProperty(updatedValue);
+
+    // Validate the updated value
+    if (typeof fieldValue === 'string' && fieldValue.trim() === '') {
+      event.cancel = true;
+      this.mepGrid.dxGrid.instance.cancelEditData();
+      return;
+    }
+
+    const request: UpdateModelActiveVersionFieldRequest = {
+      modelId,
+      fieldName,
+      updatedValue: String(fieldValue),
+      versionNumber: event.oldData.activeVersion.versionNumber,
+    };
+
+    this.modelsFacade.updateModelActiveVersionField(request);
+  }
+
+  private handleDirectModelFieldUpdate(modelId: string, fieldName: string, updatedValue: any): void {
+    const updateRequest: Update3DModelRequest[] = [
+      {
+        id: modelId,
+        fieldName,
+        updatedValue,
+      },
+    ];
+
+    this.modelsFacade.updateModels(updateRequest);
+  }
 
   //Emits when the header checkbox's value is changed.
   onHeaderCheckboxSelectionValueChanged({ value: selectAllChecked }: any) {
