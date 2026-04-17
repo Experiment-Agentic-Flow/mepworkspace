@@ -674,7 +674,7 @@ describe('CostAllocationWbsTabsComponent', () => {
     });
   });
 
-  describe('selection reset helpers', () => {
+  describe('selection reset helpers & effects', () => {
     it('should clear WBS selection state and grid selection when clearWbsSelection is called', () => {
       const clearSelection = jest.fn();
       component.mepGrid = {
@@ -695,28 +695,20 @@ describe('CostAllocationWbsTabsComponent', () => {
       expect(clearSelection).toHaveBeenCalled();
     });
 
-    it('should return false when selected IDs are the same set in different order', () => {
-      (component as any).previousSelectedCostIds = ['ca-1', 'ca-2'];
+    it('should clear selection when selected cost IDs change', () => {
+      const clearSelectionSpy = jest.fn();
+      component.mepGrid = {
+        dxGrid: { instance: { clearSelection: clearSelectionSpy, columnOption: jest.fn() } },
+      } as any;
 
-      const hasChanged = (component as any).haveSelectedCostIdsChanged(['ca-2', 'ca-1']);
+      fixture.componentRef.setInput('selectedCostAllocations', [{ id: 'ca-1' } as CostAllocation]);
+      fixture.detectChanges();
+      clearSelectionSpy.mockClear();
 
-      expect(hasChanged).toBe(false);
-    });
+      fixture.componentRef.setInput('selectedCostAllocations', [{ id: 'ca-2' } as CostAllocation]);
+      fixture.detectChanges();
 
-    it('should return true when selected IDs length changes', () => {
-      (component as any).previousSelectedCostIds = ['ca-1'];
-
-      const hasChanged = (component as any).haveSelectedCostIdsChanged(['ca-1', 'ca-2']);
-
-      expect(hasChanged).toBe(true);
-    });
-
-    it('should return true when selected IDs contain different values', () => {
-      (component as any).previousSelectedCostIds = ['ca-1', 'ca-2'];
-
-      const hasChanged = (component as any).haveSelectedCostIdsChanged(['ca-1', 'ca-3']);
-
-      expect(hasChanged).toBe(true);
+      expect(clearSelectionSpy).toHaveBeenCalled();
     });
   });
 

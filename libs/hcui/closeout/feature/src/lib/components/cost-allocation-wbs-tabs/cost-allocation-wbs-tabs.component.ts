@@ -11,6 +11,7 @@ import {
   computed,
   AfterViewInit,
   OnInit,
+  untracked,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
@@ -70,7 +71,6 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
   private readonly FLOATING_POINT_TOLERANCE = 0.005;
   private lastSelectedRowKeys: string[] = [];
   private lastClickedRowIndex: number | null = null;
-  private previousSelectedCostIds: string[] = [];
 
   tabs = signal<WbsCategoryTab[]>([]);
   activeTabId = signal<string | null>(null);
@@ -78,6 +78,11 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
   currencySymbol = signal<string>('$');
   gridOptions!: MEPGridOptions;
   isCreateWbsPopupVisible = signal(false);
+
+  // Derived signal to cleanly track and diff selected Cost IDs
+  private readonly selectedCostIds = computed(() => this.selectedCostAllocations().map((allocation) => allocation.id), {
+    equal: (prev, curr) => prev.length === curr.length && prev.every((id) => curr.includes(id)),
+  });
 
   isFillBalanceDisabled = computed(() => {
     const selectedKeys = this.selectedItemKeys();
@@ -190,13 +195,14 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
     });
 
     effect(() => {
-      const selectedCostIds = this.selectedCostAllocations().map((allocation) => allocation.id);
       this.applyColumnVisibility();
+    });
 
-      if (this.haveSelectedCostIdsChanged(selectedCostIds)) {
+    effect(() => {
+      this.selectedCostIds();
+      untracked(() => {
         this.clearWbsSelection();
-        this.previousSelectedCostIds = [...selectedCostIds];
-      }
+      });
     });
 
     effect(() => {
@@ -517,7 +523,7 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
    * @param treeId - The WBS tree ID to filter soft-deleted allocations by (only return tags for this tree)
    * @param activeTagIds - Set of non-deleted WBS tag IDs; any tag NOT in this set is considered deleted
    * @returns Array of WbsCostAllocation entries for deleted tags with non-zero allocations on selected costs.
-   *          Tags with zero % and zero $ are excluded (automatically cleaned up).
+   * Tags with zero % and zero $ are excluded (automatically cleaned up).
    */
   private getSoftDeleteWbsAllocation(
     resolvedAllocations: CostAllocation[],
@@ -640,15 +646,6 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
     if (typeof this.mepGrid?.dxGrid?.instance?.clearSelection === 'function') {
       this.mepGrid.dxGrid.instance.clearSelection();
     }
-  }
-
-  private haveSelectedCostIdsChanged(selectedCostIds: string[]): boolean {
-    if (selectedCostIds.length !== this.previousSelectedCostIds.length) {
-      return true;
-    }
-
-    const previousIdSet = new Set(this.previousSelectedCostIds);
-    return selectedCostIds.some((id) => !previousIdSet.has(id));
   }
 
   private refreshGrid(items: WbsCostAllocation[]): void {
