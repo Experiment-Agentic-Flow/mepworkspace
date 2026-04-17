@@ -73,6 +73,10 @@ const reducer = createReducer(
     error,
   })),
 
+  on(FileGenerationActions.loadManufacturers, (state) => ({
+    ...state,
+    manufacturers: null,
+  })),
   on(FileGenerationActions.loadManufacturersSuccess, (state, { manufacturers }) => ({
     ...state,
     manufacturers,

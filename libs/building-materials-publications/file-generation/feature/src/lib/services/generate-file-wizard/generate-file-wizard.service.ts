@@ -50,6 +50,7 @@ export class GenerateFileWizardService {
       manufacturer,
       exportParameters: {
         ...model.exportParameters,
+        selectionId: manufacturer?.docSelectKey,
         manufacturerName: manufacturer?.manufacturerName,
         subtitle: manufacturer?.subtitle,
         formatName: manufacturer?.formatName,

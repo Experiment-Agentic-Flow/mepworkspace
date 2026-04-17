@@ -42,7 +42,8 @@ describe('FileGenerationFacade', () => {
   ];
   const manufacturers: Manufacturer[] = [
     {
-      id: '0',
+      docSelectKey: 1,
+      publicationKey: 1,
       publicationType: 'ED',
       formatName: 'Format A',
       formatId: 1,
@@ -55,21 +56,6 @@ describe('FileGenerationFacade', () => {
       manufacturerUCC: 'UCC-A',
       tscZone: 'TSC-A',
       manufacturerZone: 'MFG-A',
-      issueDate: '2026-03-24',
-    },
-    {
-      id: '1',
-      publicationType: 'ES',
-      formatName: 'Format B',
-      formatId: 2,
-      fieldSetName: 'Field Set B',
-      fieldSetId: 2,
-      section: 'Section B',
-      page: '2',
-      manufacturerName: 'Manufacturer B',
-      manufacturerUCC: 'UCC-B',
-      tscZone: 'TSC-B',
-      manufacturerZone: 'MFG-B',
       issueDate: '2026-03-24',
     },
   ];
@@ -184,10 +170,11 @@ describe('FileGenerationFacade', () => {
 
     it('should dispatch loadManufacturers action when getManufacturers() is called', () => {
       const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const publicationKey = 1;
 
-      facade.getManufacturers();
+      facade.getManufacturers(publicationKey);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(FileGenerationActions.loadManufacturers());
+      expect(dispatchSpy).toHaveBeenCalledWith(FileGenerationActions.loadManufacturers({ publicationKey }));
     });
 
     it('should dispatch loadFormats action when getFormats() is called', () => {

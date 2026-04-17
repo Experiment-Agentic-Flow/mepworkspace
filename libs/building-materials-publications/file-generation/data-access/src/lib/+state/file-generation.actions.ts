@@ -46,7 +46,10 @@ export const loadPublicationTypesFailure = createAction(
   props<{ error: string }>()
 );
 
-export const loadManufacturers = createAction('[FileGeneration Page] Load Manufacturers');
+export const loadManufacturers = createAction(
+  '[FileGeneration Page] Load Manufacturers',
+  props<{ publicationKey: number }>()
+);
 export const loadManufacturersSuccess = createAction(
   '[FileGeneration Page] Load Manufacturers Success',
   props<{ manufacturers: Manufacturer[] }>()
