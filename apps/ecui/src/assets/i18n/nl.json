@@ -80,6 +80,11 @@
     "Unauthorized": "nl - License - Something Went Wrong! Try Again",
     "default": "nl - License Not Found!"
   },
+  "invalidLicense": {
+    "title": "Er is geen licentie gevonden.",
+    "message": "Er is geen Estimation Construct-licentie gevonden voor dit e-mailadres. Neem contact op met uw systeembeheerder om een licentie toe te wijzen of te verlengen.",
+    "logOut": "Afmelden"
+  },
   "listManager": {
     "assign": "nl - Assign",
     "remove": "nl - Remove",
@@ -2028,7 +2033,7 @@
       "wbsItemsSkippedOnPaste": "nl - WBS Items from one or more Estimate-specific WBS Hierarchies could not be merged on paste because the source Estimate and destination Estimate WBS hierarchies have different numbers of levels:",
       "pasteFailedCreatingWbsHierarchies": "nl - Paste failed, because creating estimate-specific WBS Hierarchy failed",
       "pasteFailedCreatingWbsItems": "nl - Paste failed, because creating estimate-specific WBS Item failed"
-    },    
+    },
     "clipboardInstruction": {
       "title": "nl - Instructions",
       "line1": "nl - 1) Open a new Tab or new Window in FireFox",

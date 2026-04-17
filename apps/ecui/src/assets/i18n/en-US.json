@@ -80,6 +80,11 @@
     "Unauthorized": "License - Something Went Wrong! Try Again",
     "default": "License Not Found!"
   },
+  "invalidLicense": {
+    "title": "No license was found.",
+    "message": "No Estimation Construct license associated with this email was found. Contact your system administrator to assign or renew your license.",
+    "logOut": "Log Out"
+  },
   "listManager": {
     "assign": "Assign",
     "remove": "Remove",
@@ -1579,7 +1584,7 @@
       "assemblyMemberId": "Assembly Member Id",
       "isActive": "Active",
       "takeoffIndex": "Takeoff View Item Index",
-      "order": "Takeoff Order",      
+      "order": "Takeoff Order",
       "createdOn": "Created",
       "createdBy": "Created By",
       "lastModifiedOn": "Last Modified",

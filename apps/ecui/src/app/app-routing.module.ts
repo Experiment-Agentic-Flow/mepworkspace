@@ -28,7 +28,11 @@ import {
 } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
 import { drawingRoutes, drawingsResolver } from '@hcworkspace/shared/estimating/drawings/feature';
-import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/platform/mep-license/feature';
+import {
+  CustomerResolverService,
+  InvalidLicenseComponent,
+  MepCustomerComponent,
+} from '@hcworkspace/shared/platform/mep-license/feature';
 import { RedirectComponent } from '@hcworkspace/shared/utilities/routing';
 import { ROUTE_PATHS } from './app.constants';
 import { AccessForbiddenComponent } from './components/access-forbidden/access-forbidden.component';
@@ -158,6 +162,20 @@ const appRoutes: Routes = [
         isApplicationIconInteractive: true,
         isGainsightHidden: true,
         isUserSettingsHidden: false,
+      } as TopBarElements,
+      isSidebarShown: false,
+    },
+  },
+  {
+    path: ROUTE_PATHS.INVALID_LICENSE,
+    component: InvalidLicenseComponent,
+    data: {
+      breadcrumb: { skip: true },
+      topBarElements: {
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: false,
+        isGainsightHidden: true,
+        isUserSettingsHidden: true,
       } as TopBarElements,
       isSidebarShown: false,
     },

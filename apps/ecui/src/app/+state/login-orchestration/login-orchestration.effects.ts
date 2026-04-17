@@ -39,6 +39,15 @@ export class LoginOrchestrationEffects {
     private tokenParserService: TokenParserService
   ) {}
 
+  userAccessError$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(LicenseActions.loadLicenseFailure, CustomerActions.LoadCustomersToSelectFailure),
+        tap(() => this.router.navigate([ROUTE_PATHS.API_ERROR]))
+      ),
+    { dispatch: false }
+  );
+
   sameCustomerSelection$ = createEffect(
     () =>
       this.actions$.pipe(
@@ -53,6 +62,15 @@ export class LoginOrchestrationEffects {
       ofType(LicenseActions.newCustomerSelection),
       map((action) => CustomerActions.CustomerSelected({ customer: action.customer }))
     )
+  );
+
+  invalidLicense$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(CustomerActions.NoCustomerAvailable),
+        tap(() => this.router.navigate([ROUTE_PATHS.INVALID_LICENSE]))
+      ),
+    { dispatch: false }
   );
 
   getAcceptanceTermsStatus$ = createEffect(() =>
