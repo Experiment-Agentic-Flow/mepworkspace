@@ -81,9 +81,9 @@
     "default": "License Not Found!"
   },
   "invalidLicense": {
-    "title": "No license was found.",
-    "message": "No Estimation Construct license associated with this email was found. Contact your system administrator to assign or renew your license.",
-    "logOut": "Log Out"
+    "title": "Uh-oh. No license was found.",
+    "message": "No Estimation Construct license associated with this email was found. Don’t let your time with Estimation Construct end! Contact your system administrator today to renew your license.",
+    "logOut": "Log out"
   },
   "listManager": {
     "assign": "Assign",

@@ -96,35 +96,7 @@ describe('LoginOrchestrationEffects', () => {
     expect(effects).toBeTruthy();
   });
 
-  describe('redirects', () => {
-    it('should navigate to api error page on load license failure', () => {
-      const router = TestBed.inject(Router);
-      const routerSpy = spyOn(router, 'navigate');
-      const subject = TestBed.inject(LoginOrchestrationEffects);
-
-      actions$ = hot('a', { a: LicenseActions.loadLicenseFailure({ error: '' }) });
-
-      expect(subject.userAccessError$).toBeObservable(
-        hot('a', { a: LicenseActions.loadLicenseFailure({ error: '' }) })
-      );
-      subject.userAccessError$.subscribe(() => {});
-      expect(routerSpy).toHaveBeenCalledWith([ROUTE_PATHS.API_ERROR]);
-    });
-
-    it('should navigate to api error page on load customers to select failure', () => {
-      const router = TestBed.inject(Router);
-      const routerSpy = spyOn(router, 'navigate');
-      const subject = TestBed.inject(LoginOrchestrationEffects);
-
-      actions$ = hot('a', { a: CustomerActions.LoadCustomersToSelectFailure({ error: '' }) });
-
-      expect(subject.userAccessError$).toBeObservable(
-        hot('a', { a: CustomerActions.LoadCustomersToSelectFailure({ error: '' }) })
-      );
-      subject.userAccessError$.subscribe(() => {});
-      expect(routerSpy).toHaveBeenCalledWith([ROUTE_PATHS.API_ERROR]);
-    });
-
+  describe('redirect for invalid license', () => {
     it('should navigate to invalid license page on no customer available action', () => {
       const router = TestBed.inject(Router);
       const routerSpy = spyOn(router, 'navigate');

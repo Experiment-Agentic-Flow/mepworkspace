@@ -39,15 +39,6 @@ export class LoginOrchestrationEffects {
     private tokenParserService: TokenParserService
   ) {}
 
-  userAccessError$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(LicenseActions.loadLicenseFailure, CustomerActions.LoadCustomersToSelectFailure),
-        tap(() => this.router.navigate([ROUTE_PATHS.API_ERROR]))
-      ),
-    { dispatch: false }
-  );
-
   sameCustomerSelection$ = createEffect(
     () =>
       this.actions$.pipe(
