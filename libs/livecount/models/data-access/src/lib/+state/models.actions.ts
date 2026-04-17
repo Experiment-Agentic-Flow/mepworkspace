@@ -30,7 +30,7 @@ export enum ModelsActionTypes {
 }
 export const loadModels = createAction(
   ModelsActionTypes.LoadModels,
-  props<{ estimateId: string; includeFileDownloadURL: boolean }>()
+  props<{ estimateId: string; includeFileDownloadURL: boolean; checkNewVersionAvailability: boolean }>()
 );
 export const modelsLoaded = createAction(ModelsActionTypes.ModelsLoaded, props<{ models: Model3D[] }>());
 export const modelsLoadError = createAction(ModelsActionTypes.ModelsLoadError, props<{ error: any }>());
