@@ -2,13 +2,13 @@ import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, OnDestroy, OnInit, Output, input } from '@angular/core';
 import { HcuiTakeoffCustomItemsFeatureModule } from '@hcworkspace/hcui/takeoff/custom-items/feature';
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
-import { ContentSearchOptions } from '@hcworkspace/shared/content/unified-search/feature';
+import { ContentSearchOptions, ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { TranslocoService } from '@jsverse/transloco';
 import { TranslocoModule } from '@jsverse/transloco';
-import { BehaviorSubject, Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { BehaviorSubject, Observable, Subject } from 'rxjs';
+import { take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { AssemblyItemsFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -17,6 +17,8 @@ import { LibraryTakeoffSearchConfigFactoryService } from '../../services/library
 import { FavoriteListsSearchConfigFactoryService } from '../../services/favorite-lists-search-config-factory.service';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { HcuiTakeoffEstimateUiModule } from '@hcworkspace/takeoff/estimate/ui';
+import { AssembliesFacade } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
+import { AssembliesContentSearchConfigFactoryService } from '../../services/assemblies-content-search-config-factory.service';
 
 @Component({
   selector: 'mep-assembly-item-search',
@@ -38,6 +40,7 @@ export class AssemblyItemSearchComponent implements OnInit, OnDestroy {
   isAlive = true;
   isSpinnerVisible = false;
   unsubscribe$ = new Subject<void>();
+  private readonly Items_Limit = 100;
 
   @Output() closeAssemblyItemSearch = new EventEmitter();
 
@@ -46,6 +49,8 @@ export class AssemblyItemSearchComponent implements OnInit, OnDestroy {
   shouldDeselectRow = new BehaviorSubject(false);
   libraryContentSearchOptions = new ContentSearchOptions();
   favoritesContentSearchOptions = new ContentSearchOptions();
+  assembliesContentSearchOptions = new ContentSearchOptions();
+  assembliesProviderConfig$: Observable<ContentSearchProviderConfig[]>;
 
   get toolbarOptions() {
     return ToolbarOptions;
@@ -55,10 +60,12 @@ export class AssemblyItemSearchComponent implements OnInit, OnDestroy {
     private assemblyItemsFacade: AssemblyItemsFacade,
     private libraryTakeoffSearchConfigFactoryService: LibraryTakeoffSearchConfigFactoryService,
     private favoriteListsSearchConfigFactoryService: FavoriteListsSearchConfigFactoryService,
+    private assembliesContentSearchConfigFactoryService: AssembliesContentSearchConfigFactoryService,
     private translocoService: TranslocoService,
     private toastService: MepToastService,
     private assemblyMapper: AssemblyMapperService,
-    private authenticateApi: AuthenticateApi
+    private authenticateApi: AuthenticateApi,
+    private assembliesFacade: AssembliesFacade
   ) {}
 
   ngOnInit() {
@@ -67,6 +74,13 @@ export class AssemblyItemSearchComponent implements OnInit, OnDestroy {
     );
     this.libraryContentSearchOptions.search.rememberLastUsedProvider = true;
     this.libraryContentSearchOptions.search.lastUsedProviderLocalStorageKey = `last-used-provider-assemblyitems-library-${this.authenticateApi.userId()}`;
+
+    this.assembliesContentSearchOptions.actions.addSearchItem.text = this.translocoService.translateObject(
+      'assembliesTakeoffFeature.assemblyItemSearch.add'
+    );
+    this.assembliesContentSearchOptions.search.rememberLastUsedProvider = true;
+    this.assembliesContentSearchOptions.search.lastUsedProviderLocalStorageKey = `last-used-provider-assembly-assemblies-${this.authenticateApi.userId()}`;
+    this.assembliesContentSearchOptions.searchResults.pageSize = 50;
 
     this.libraryTakeoffSearchConfigFactoryService.librarySearchProviderConfigs$
       .pipe(takeUntil(this.unsubscribe$))
@@ -79,6 +93,12 @@ export class AssemblyItemSearchComponent implements OnInit, OnDestroy {
       .subscribe((providers) => {
         this.favoritesContentSearchOptions.providers = providers;
       });
+
+    this.assembliesProviderConfig$ =
+      this.assembliesContentSearchConfigFactoryService.assemblyLibrarySearchProviderConfigs$.pipe(take(1));
+    this.assembliesProviderConfig$.pipe(take(1)).subscribe((providers) => {
+      this.assembliesContentSearchOptions.providers.push(...providers);
+    });
   }
 
   onCloseAssemblyItemSearch() {
@@ -140,6 +160,30 @@ export class AssemblyItemSearchComponent implements OnInit, OnDestroy {
 
   onCustomItemSelectionChanged(selectedItems: EstimateLineItem[]) {
     this.selectedCustomItems = selectedItems;
+  }
+
+  onAssembliesContentSearchReady(options: ContentSearchOptions) {
+    options.api.events.searchItemsAdded$
+      .pipe(withLatestFrom(this.assembliesFacade.assemblyItems$))
+      .subscribe(([item, assemblyItems]) => {
+        if (assemblyItems.length >= this.Items_Limit) {
+          this.toastService.error(
+            this.translocoService.translate('assemblies.assembliesContentSearch.addItemFailMessage', {
+              limit: this.Items_Limit,
+            })
+          );
+        } else {
+          this.isSpinnerVisible = true;
+          const catalog = item.providerKey;
+          this.assemblyItemsFacade.libraryItemAdded(item.data[0].id, catalog);
+
+          this.toastService.success(
+            this.translocoService.translate('assembliesTakeoffFeature.assemblyItemSearch.assemblyAddItemSuccess')
+          );
+        }
+        options.api.clearSelectedResults();
+        this.isSpinnerVisible = false;
+      });
   }
 
   ngOnDestroy(): void {
