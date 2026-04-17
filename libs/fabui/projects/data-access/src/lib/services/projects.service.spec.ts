@@ -7,6 +7,7 @@ import {
   UpdateProjectRequest,
 } from '@hcworkspace/fabui/projects/model';
 import { API_MESSAGES_CONTEXT } from '@hcworkspace/fabui/shared/api-messages/data-access';
+import { beforeEach, describe, expect, it } from '@jest/globals';
 import { ProjectsDataAccessConfig } from '../config/projects.config';
 import { ProjectsService } from './projects.service';
 
@@ -118,6 +119,35 @@ describe('ProjectsService', () => {
 
       const req = httpMock.expectOne(`${corsaApiUrl}/project/search`);
       req.flush(mockResponse);
+    });
+  });
+
+  describe('getTCProjects', () => {
+    it('should return Trimble Connect projects', () => {
+      const tcProjects = [
+        { id: 'tc-1', name: 'TC Project 1' },
+        { id: 'tc-2', name: 'TC Project 2' },
+      ];
+
+      service.getTCProjects().subscribe((result) => {
+        expect(result).toEqual(tcProjects);
+      });
+
+      const req = httpMock.expectOne(`${corsaApiUrl}/project/connectProjects`);
+      expect(req.request.method).toBe('GET');
+      req.flush(tcProjects);
+    });
+
+    it('should handle HTTP errors in getTCProjects', () => {
+      service.getTCProjects().subscribe({
+        next: () => fail('Expected error'),
+        error: (error) => {
+          expect(error.status).toBe(503);
+        },
+      });
+
+      const req = httpMock.expectOne(`${corsaApiUrl}/project/connectProjects`);
+      req.flush('Service Unavailable', { status: 503, statusText: 'Service Unavailable' });
     });
   });
 

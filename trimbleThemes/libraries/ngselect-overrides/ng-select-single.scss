@@ -1,4 +1,5 @@
 @use '../../core/colors.scss' as colors;
+@use '../../core/theme-variables.scss' as theme-variables;
 
 .ng-select.ng-select-single:not(.ignore-overrides) {
   & .ng-option {

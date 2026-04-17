@@ -23,7 +23,7 @@ import { DxNumberBoxComponent } from 'devextreme-angular';
   templateUrl: './takeoff-measure.component.html',
   styleUrls: ['./takeoff-measure.component.scss'],
   providers: [TakeoffMeasureFacade],
-  standalone: false
+  standalone: false,
 })
 export class TakeoffMeasureComponent implements OnInit, OnDestroy, AfterViewInit {
   @Input() takeoffForm: FormGroup;
@@ -35,8 +35,8 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy, AfterViewInit
   @Input() isMeasureTypeReadOnly = false;
   @Input() isFocused = false;
 
-  @Output() lengthChanged = new EventEmitter();
-  @Output() countChanged = new EventEmitter();
+  @Output() lengthChanged = new EventEmitter<number>();
+  @Output() countChanged = new EventEmitter<number>();
 
   @ViewChild('countInput') countInput: DxNumberBoxComponent;
   @ViewChild('lengthInput') lengthInput: DxNumberBoxComponent;
@@ -62,9 +62,12 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy, AfterViewInit
   };
   isMeasureLinked$: Observable<boolean>;
   showClearButton = signal(null);
-  isMeasureLinkedOnLoad = signal(false);
+  isMeasureDisabled = signal(false);
 
-  constructor(private takeoffMeasureFacade: TakeoffMeasureFacade, private formBuilder: FormBuilder) {
+  constructor(
+    private takeoffMeasureFacade: TakeoffMeasureFacade,
+    private formBuilder: FormBuilder
+  ) {
     this.measureTypes = Object.entries(ItemMeasureType).map(([key, value]) => ({ displayName: key, value }));
   }
 
@@ -77,7 +80,7 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy, AfterViewInit
 
     this.isMeasureLinked$ = this.takeoffMeasureFacade.isMeasureLinked$.pipe(distinctUntilChanged());
 
-    this.handleMeasureLinkedOnLoad();
+    this.setupMeasureDisabledState();
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -119,20 +122,29 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy, AfterViewInit
     }
   }
 
-  private handleMeasureLinkedOnLoad() {
+  private setupMeasureDisabledState() {
+    //disable measure fields when linked measure is committed or when measure is linked on load
     this.takeoffMeasureFacade.isMeasureLinked$
       .pipe(
         filter((isLinked) => isLinked !== null),
         take(1)
       )
       .subscribe((isLinkedFromLoad) => {
-        this.showClearButton.set(!isLinkedFromLoad);
-        this.isMeasureLinkedOnLoad.set(isLinkedFromLoad);
-        if (isLinkedFromLoad) {
-          this.measureForm.controls.count.disable();
-          this.measureForm.controls.length.disable();
-        }
+        this.toggleMeasureFields(isLinkedFromLoad);
       });
+
+    this.takeoffMeasureFacade.isLinkedMeasureCommitted$.pipe(filter((isCommitted) => isCommitted)).subscribe(() => {
+      this.toggleMeasureFields(true);
+    });
+  }
+
+  private toggleMeasureFields(isDisabled: boolean) {
+    this.showClearButton.set(!isDisabled);
+    this.isMeasureDisabled.set(isDisabled);
+    if (isDisabled) {
+      this.measureForm.controls.count.disable();
+      this.measureForm.controls.length.disable();
+    }
   }
 
   private focusQuantityInput() {

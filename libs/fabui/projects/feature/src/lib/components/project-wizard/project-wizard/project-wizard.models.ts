@@ -8,6 +8,6 @@ export interface ProjectWizardDraft extends Project {
   projectSightPortfolio?: string | null;
   trimbleConnectMode?: TrimbleConnectMode;
   autoSyncAccess?: boolean;
-  trimbleConnectLinkedWorkspaceId?: string | null;
+  trimbleConnectLinkedProjectId?: string | null;
   projectSightLinkedProjectId?: string | null;
 }
