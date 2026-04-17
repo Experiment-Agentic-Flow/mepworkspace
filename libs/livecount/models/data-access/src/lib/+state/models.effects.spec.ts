@@ -509,4 +509,21 @@ describe(ModelsEffects.name, () => {
       expect(emits[0]).toBeUndefined();
     });
   });
+
+  describe('reloadModelsOnConversionFailure$', () => {
+    it('should dispatch loadModels on handleModelConversionFailure', () => {
+      actions$.next(ModelsActions.handleModelConversionFailure({ jobModelId: 'model-123' }));
+
+      const effects = TestBed.inject(ModelsEffects);
+      const emits = [];
+      effects.reloadModelsOnConversionFailure$.subscribe((result) => {
+        emits.push(result);
+      });
+
+      expect(emits.length).toBe(1);
+      expect(emits[0].type).toEqual(ModelsActions.loadModels.type);
+      expect(emits[0].estimateId).toBe('estimateId');
+      expect(emits[0].includeFileDownloadURL).toBe(false);
+    });
+  });
 });

@@ -68,9 +68,8 @@ export class ModelsOrchestratorEffects {
           .on<ModelConversionResponse>('ModelConversionCompleted')
           .pipe(
             map((message) => {
-              return ModelsActions.updateJobModelFileDownloadUrl({
+              return ModelsActions.handleModelConversionSuccess({
                 jobModelId: message.jobModelId,
-                downloadUrl: message.modelFileDownloadUrl
               });
             })
           );
