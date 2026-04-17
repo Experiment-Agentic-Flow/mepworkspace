@@ -679,7 +679,7 @@ describe('CostAllocationWbsTabsComponent', () => {
       const clearSelection = jest.fn();
       component.mepGrid = {
         dxGrid: {
-          instance: { clearSelection },
+          instance: { clearSelection, option: jest.fn(), refresh: jest.fn() },
         },
       } as any;
 
@@ -696,19 +696,22 @@ describe('CostAllocationWbsTabsComponent', () => {
     });
 
     it('should clear selection when selected cost IDs change', () => {
-      const clearSelectionSpy = jest.fn();
-      component.mepGrid = {
-        dxGrid: { instance: { clearSelection: clearSelectionSpy, columnOption: jest.fn() } },
-      } as any;
+      const clearWbsSelectionSpy = jest.spyOn<any, any>(component as any, 'clearWbsSelection');
+      component.selectedItemKeys.set(['node-1']);
+      (component as any).lastSelectedRowKeys = ['node-1'];
+      (component as any).lastClickedRowIndex = 5;
 
       fixture.componentRef.setInput('selectedCostAllocations', [{ id: 'ca-1' } as CostAllocation]);
       fixture.detectChanges();
-      clearSelectionSpy.mockClear();
+      clearWbsSelectionSpy.mockClear();
 
       fixture.componentRef.setInput('selectedCostAllocations', [{ id: 'ca-2' } as CostAllocation]);
       fixture.detectChanges();
 
-      expect(clearSelectionSpy).toHaveBeenCalled();
+      expect(clearWbsSelectionSpy).toHaveBeenCalled();
+      expect(component.selectedItemKeys()).toEqual([]);
+      expect((component as any).lastSelectedRowKeys).toEqual([]);
+      expect((component as any).lastClickedRowIndex).toBeNull();
     });
   });
 

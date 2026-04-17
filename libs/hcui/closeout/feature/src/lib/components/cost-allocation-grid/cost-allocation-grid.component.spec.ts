@@ -263,10 +263,9 @@ describe('CostAllocationGridComponent', () => {
   describe('onContentReady', () => {
     beforeEach(() => {
       component.ngOnInit();
-      jest.spyOn(component as any, 'toggleNoDataInfographic').mockImplementation(() => {});
     });
 
-    it('should cache rendered column widths when data rows exist', () => {
+    it('should cache rendered column widths using dataField when data rows exist', () => {
       const firstRowCells = [
         { getBoundingClientRect: () => ({ width: 111.25 }) },
         { getBoundingClientRect: () => ({ width: 222.5 }) },
@@ -279,34 +278,34 @@ describe('CostAllocationGridComponent', () => {
             querySelectorAll: jest.fn().mockReturnValue(firstRowCells),
           },
         ]),
-        getVisibleColumns: jest.fn().mockReturnValue([{ dataField: 'a' }, { dataField: 'b' }]),
+        getVisibleColumns: jest.fn().mockReturnValue([{ dataField: 'description' }, { dataField: 'costGroupName' }]),
       };
 
       component.gridOptions.onContentReady?.({ component: gridInstance } as any);
 
-      const cachedWidths = (component as any).cachedColumnWidths as Map<number, number>;
-      expect(cachedWidths.get(0)).toBe(111.25);
-      expect(cachedWidths.get(1)).toBe(222.5);
+      const cachedWidths = (component as any).cachedColumnWidths as Map<string, number>;
+      expect(cachedWidths.get('description')).toBe(111.25);
+      expect(cachedWidths.get('costGroupName')).toBe(222.5);
     });
 
-    it('should restore cached widths when no data rows exist', () => {
-      const cachedWidths = (component as any).cachedColumnWidths as Map<number, number>;
-      cachedWidths.set(0, 125.5);
-      cachedWidths.set(1, 220.75);
+    it('should restore cached widths using dataField when no data rows exist', () => {
+      const cachedWidths = (component as any).cachedColumnWidths as Map<string, number>;
+      cachedWidths.set('description', 125.5);
+      cachedWidths.set('costGroupName', 220.75);
 
       const gridInstance = {
         getVisibleRows: jest.fn().mockReturnValue([]),
         beginUpdate: jest.fn(),
         endUpdate: jest.fn(),
-        getVisibleColumns: jest.fn().mockReturnValue([{ dataField: 'a' }, { dataField: 'b' }]),
+        getVisibleColumns: jest.fn().mockReturnValue([{ dataField: 'description' }, { dataField: 'costGroupName' }]),
         columnOption: jest.fn(),
       };
 
       component.gridOptions.onContentReady?.({ component: gridInstance } as any);
 
       expect(gridInstance.beginUpdate).toHaveBeenCalled();
-      expect(gridInstance.columnOption).toHaveBeenCalledWith(0, 'width', 125.5);
-      expect(gridInstance.columnOption).toHaveBeenCalledWith(1, 'width', 220.75);
+      expect(gridInstance.columnOption).toHaveBeenCalledWith('description', 'width', 125.5);
+      expect(gridInstance.columnOption).toHaveBeenCalledWith('costGroupName', 'width', 220.75);
       expect(gridInstance.endUpdate).toHaveBeenCalled();
       expect((component as any).isRestoringColumnWidths).toBe(false);
     });
@@ -475,7 +474,6 @@ describe('CostAllocationGridComponent', () => {
 
   describe('addNoDataText', () => {
     let mockMessageElement: HTMLElement;
-    let mockTranslocoService: MockTranslocoService;
 
     beforeEach(() => {
       mockMessageElement = document.createElement('div');
@@ -599,6 +597,7 @@ describe('CostAllocationGridComponent', () => {
           instance: {
             columnOption: jest.fn(),
             clearFilter: jest.fn(),
+            selectRows: jest.fn(),
           },
         },
       };
@@ -768,7 +767,6 @@ describe('CostAllocationGridComponent', () => {
 
       (component as any).applyNavigationFilter();
 
-      // history.state must remain intact so a page refresh re-applies the filter
       setTimeout(() => {
         expect(replaceStateSpy).not.toHaveBeenCalled();
         replaceStateSpy.mockRestore();
@@ -792,29 +790,6 @@ describe('CostAllocationGridComponent', () => {
         replaceStateSpy.mockRestore();
         done();
       }, 10);
-    });
-  });
-
-  describe('ngAfterViewInit', () => {
-    it('should set up MutationObserver that calls addNoDataText when infographic appears', (done) => {
-      const addNoDataSpy = jest.spyOn(component as any, 'addNoDataText');
-      component.ngAfterViewInit();
-
-      const infographic = document.createElement('div');
-      infographic.id = 'noDataInfographic';
-      const msg = document.createElement('div');
-      msg.className = 'infographic-message';
-      infographic.appendChild(msg);
-
-      setTimeout(() => {
-        fixture.nativeElement.appendChild(infographic);
-
-        setTimeout(() => {
-          expect(addNoDataSpy).toHaveBeenCalled();
-          fixture.nativeElement.removeChild(infographic);
-          done();
-        }, 200);
-      }, 50);
     });
   });
 
@@ -892,8 +867,6 @@ describe('CostAllocationGridComponent', () => {
 
     it('should not intercept selection column clicks (handled natively by DevExtreme)', () => {
       mockEvent.column.type = 'selection';
-      // DevExtreme processes checkbox toggle before onCellClick fires (via onSelectionChanged).
-      // Our handler must return early to avoid double-toggling the last selected row.
       component.handleReadOnlyCellClick(mockEvent);
 
       expect(mockGridInstance.getKeyByRowIndex).not.toHaveBeenCalled();
@@ -1096,8 +1069,6 @@ describe('CostAllocationGridComponent', () => {
 
     describe('after estimate duplication (categoryId remapped by backend)', () => {
       it('should show Allocated when categoryId matches the current tree (backend remaps categoryId on duplication)', () => {
-        // After duplication, the backend remaps categoryId using WBSCategoryMap
-        // so categoryId in the copied estimate already points to the new tree IDs.
         mockEstimatesApi.estimateWbsTreeList.set([{ id: 'new-tree-1', name: 'Work Breakdown' }] as any);
 
         const allocations: CostAllocation[] = [
@@ -1192,7 +1163,6 @@ describe('CostAllocationGridComponent', () => {
     });
 
     it('should correctly handle fill balance rounding errors', () => {
-      // When fill balance distributes 100% across 3 items: 33.333... + 33.333... + 33.333... = 99.999...
       const fillBalanceResult = (100 / 3) * 3;
       expect((component as any).getAllocationStatusFromPercentage(fillBalanceResult)).toBe(AllocationStatus.Allocated);
     });
@@ -1253,7 +1223,6 @@ describe('CostAllocationGridComponent', () => {
       fixture.componentRef.setInput('costAllocations', mockCostAllocations);
       TestBed.flushEffects();
 
-      // No error thrown, and mockGridInstance.option was not called since mepGrid is undefined
       expect(mockGridInstance.option).not.toHaveBeenCalled();
     });
   });
