@@ -189,9 +189,13 @@ describe('NavigationStateService', () => {
       });
     });
 
-    it('should have empty menuBottom array', (done) => {
+    it('should include settings menu item in menuBottom', (done) => {
       service.menuOptions$.subscribe((menuOptions) => {
-        expect(menuOptions.menuBottom).toEqual([]);
+        const settingsItem = menuOptions.menuBottom.find((item: Menu) => item.id === 'settings');
+        expect(settingsItem).toBeDefined();
+        expect(settingsItem?.text).toBe('menu.settings');
+        expect(settingsItem?.link).toBe('/settings');
+        expect(settingsItem?.icon).toBe('settings');
         done();
       });
     });
@@ -224,6 +228,8 @@ describe('NavigationStateService', () => {
       service.menuOptions$.subscribe((menuOptions) => {
         const mikeTest1 = menuOptions.menuBottom.find((item: Menu) => item.id === 'sandbox');
         expect(mikeTest1?.text).toBe('menu.sandbox');
+        const settingsItem = menuOptions.menuBottom.find((item: Menu) => item.id === 'settings');
+        expect(settingsItem).toBeDefined();
         done();
       });
     });
@@ -234,6 +240,8 @@ describe('NavigationStateService', () => {
       service.menuOptions$.subscribe((menuOptions) => {
         const mikeTest1 = menuOptions.menuBottom.find((item: Menu) => item.id === 'sandbox');
         expect(mikeTest1).toBeUndefined();
+        const settingsItem = menuOptions.menuBottom.find((item: Menu) => item.id === 'settings');
+        expect(settingsItem).toBeDefined();
         done();
       });
     });
@@ -427,7 +435,7 @@ describe('NavigationStateService', () => {
       // This test ensures defaultMenu is called
       service.menuOptions$.subscribe((menuOptions) => {
         expect(menuOptions.menuTop.length).toBe(3);
-        expect(menuOptions.menuBottom.length).toBe(0);
+        expect(menuOptions.menuBottom.length).toBe(1);
         done();
       });
     });

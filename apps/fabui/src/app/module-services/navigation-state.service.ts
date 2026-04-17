@@ -53,6 +53,19 @@ export class NavigationStateService implements StateService {
   }
 
   private defaultMenu(menuTranslations: Record<string, string>): MenuOptions {
+    const menuBottom: Menu[] = [this.settings(menuTranslations)];
+
+    if (this.getFeatureFlagStatus('Corsa_Sandbox')) {
+      menuBottom.push({
+        id: 'sandbox',
+        text: this.getMenuLabel(menuTranslations, 'sandbox'),
+        link: '/sandbox',
+        icon: 'labs.svg',
+        items: [this.viewer3d()],
+        dataProductId: 'sandbox',
+      });
+    }
+
     return {
       menuTop: [
         {
@@ -71,7 +84,7 @@ export class NavigationStateService implements StateService {
           items: [],
           dataProductId: 'projects',
         },
-         {
+        {
           id: '3dViewer',
           text: this.getMenuLabel(menuTranslations, '3Dviewer'),
           link: '/3Dviewer',
@@ -80,29 +93,7 @@ export class NavigationStateService implements StateService {
           dataProductId: '3dViewer',
         },
       ],
-      menuBottom: this.getFeatureFlagStatus('Corsa_Sandbox')
-        ? [
-            {
-              id: 'sandbox',
-              text: this.getMenuLabel(menuTranslations, 'sandbox'),
-              link: '/sandbox',
-              icon: 'labs.svg',
-              items: [
-                // {
-                //   id: 'projectsDemo',
-                //   text: this.getMenuLabel(menuTranslations, 'projectsDemo'),
-                //   link: '/sandbox/projects',
-                //   icon: 'icon-project.svg',
-                //   items: [],
-                //   dataProductId: 'projectsDemo',
-                // },
-                this.viewer3d(),
-                // this.settings(menuTranslations),
-              ],
-              dataProductId: 'sandbox',
-            },
-          ]
-        : [],
+      menuBottom,
     };
   }
 
@@ -121,7 +112,7 @@ export class NavigationStateService implements StateService {
     return {
       id: 'settings',
       text: this.getMenuLabel(menuTranslations, 'settings'),
-      link: '/sandbox/settings',
+      link: '/settings',
       icon: 'settings',
       items: [],
       dataProductId: 'settings',
