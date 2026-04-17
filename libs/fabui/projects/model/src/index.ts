@@ -1,3 +1,4 @@
+export { TCProject } from './lib/models/tc-project.model';
 export { Project } from './lib/models/project.model';
 export { ProjectStatus } from './lib/models/project-status.model';
 export { ProjectPriority } from './lib/models/project-priority.model';
@@ -21,3 +22,10 @@ export { SearchProjectsRequest } from './lib/models/search-projects-request.mode
 export { SearchProjectsResponse } from './lib/models/search-projects-response.model';
 export { CreateProjectRequest } from './lib/models/create-project-request.model';
 export { UpdateProjectRequest } from './lib/models/update-project-request.model';
+export {
+	ProjectColor,
+	getProjectColorById,
+	getProjectColorByHex,
+	getProjectColors,
+	isLightColor,
+} from './lib/models/project-colors.model';

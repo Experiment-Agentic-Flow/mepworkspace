@@ -187,10 +187,10 @@ describe('CostAllocationWbsGridColumnDefinition', () => {
         expect(col.allowReordering).toBe(false);
       });
 
-      it('should have width 140', () => {
+      it('should have width 175', () => {
         const col = getColumns().find((c) => c.dataField === 'allocatedPercentage')!;
 
-        expect(col.width).toBe(140);
+        expect(col.width).toBe(175);
       });
 
       it('should have editorOptions with format #0.000, step 0, and validationMessageMode auto', () => {
@@ -317,10 +317,10 @@ describe('CostAllocationWbsGridColumnDefinition', () => {
         expect(col.visible).toBe(true);
       });
 
-      it('should have width 140', () => {
+      it('should have width 150', () => {
         const col = getColumns().find((c) => c.dataField === 'allocatedCost')!;
 
-        expect(col.width).toBe(140);
+        expect(col.width).toBe(150);
       });
 
       it('should not allow filtering', () => {
@@ -489,10 +489,10 @@ describe('CostAllocationWbsGridColumnDefinition', () => {
         expect(col.allowReordering).toBe(false);
       });
 
-      it('should have width 140', () => {
+      it('should have width 150', () => {
         const col = getColumns().find((c) => c.dataField === 'containsTakeoffs')!;
 
-        expect(col.width).toBe(140);
+        expect(col.width).toBe(150);
       });
 
       it('should have cssClass contains-takeoffs-column', () => {

@@ -1,5 +1,12 @@
-import { Injectable, inject } from '@angular/core';
-import { CreateProjectRequest, PaginationMetadata, Project, SearchProjectsRequest, UpdateProjectRequest } from '@hcworkspace/fabui/projects/model';
+import { inject, Injectable } from '@angular/core';
+import {
+  CreateProjectRequest,
+  PaginationMetadata,
+  Project,
+  SearchProjectsRequest,
+  TCProject,
+  UpdateProjectRequest,
+} from '@hcworkspace/fabui/projects/model';
 import { Actions, ofType } from '@ngrx/effects';
 import { select, Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
@@ -10,6 +17,8 @@ import { projectsQuery } from './projects.selectors';
 export class ProjectsFacade {
   private readonly store = inject(Store);
   private readonly actions$ = inject(Actions);
+
+  public readonly tcProjects$: Observable<TCProject[]>;
 
   public readonly projects$: Observable<Project[]>;
   public readonly selectedProject$: Observable<Project | null>;
@@ -27,8 +36,12 @@ export class ProjectsFacade {
 
   public readonly updateProjectSuccess$: Observable<{ project: Project }>;
   public readonly updateProjectFailure$: Observable<void>;
+  public readonly deleteProjectSuccess$: Observable<{ id: string }>;
+  public readonly deleteProjectFailure$: Observable<void>;
 
   constructor() {
+    this.tcProjects$ = this.store.pipe(select(projectsQuery.getTCProjects));
+
     this.projects$ = this.store.pipe(select(projectsQuery.getProjects));
     this.selectedProject$ = this.store.pipe(select(projectsQuery.getSelectedProject));
     this.selectedProjectLoading$ = this.store.pipe(select(projectsQuery.getSelectedProjectLoading));
@@ -45,40 +58,38 @@ export class ProjectsFacade {
 
     this.updateProjectSuccess$ = this.actions$.pipe(ofType(ProjectsActions.updateProjectSuccess));
     this.updateProjectFailure$ = this.actions$.pipe(ofType(ProjectsActions.updateProjectFailure));
+
+    this.deleteProjectSuccess$ = this.actions$.pipe(ofType(ProjectsActions.deleteProjectSuccess));
+    this.deleteProjectFailure$ = this.actions$.pipe(ofType(ProjectsActions.deleteProjectFailure));
+  }
+
+  public getTCProjects(apiMessagesContext?: string): void {
+    const payload = apiMessagesContext ? { apiMessagesContext } : {};
+    this.store.dispatch(ProjectsActions.getTCProjects(payload));
   }
 
   public getProjects(request: Partial<SearchProjectsRequest>, apiMessagesContext?: string): void {
-    const payload = apiMessagesContext
-      ? { request, apiMessagesContext }
-      : { request };
+    const payload = apiMessagesContext ? { request, apiMessagesContext } : { request };
     this.store.dispatch(ProjectsActions.getProjects(payload));
   }
 
   public getProjectById(id: string, apiMessagesContext?: string): void {
-    const payload = apiMessagesContext
-      ? { id, apiMessagesContext }
-      : { id };
+    const payload = apiMessagesContext ? { id, apiMessagesContext } : { id };
     this.store.dispatch(ProjectsActions.getProjectById(payload));
   }
 
   public createProject(project: CreateProjectRequest, apiMessagesContext?: string): void {
-    const payload = apiMessagesContext
-      ? { project, apiMessagesContext }
-      : { project };
+    const payload = apiMessagesContext ? { project, apiMessagesContext } : { project };
     this.store.dispatch(ProjectsActions.createProject(payload));
   }
 
   public updateProject(id: string, project: UpdateProjectRequest, apiMessagesContext?: string): void {
-    const payload = apiMessagesContext
-      ? { id, project, apiMessagesContext }
-      : { id, project };
+    const payload = apiMessagesContext ? { id, project, apiMessagesContext } : { id, project };
     this.store.dispatch(ProjectsActions.updateProject(payload));
   }
 
   public deleteProject(id: string, apiMessagesContext?: string): void {
-    const payload = apiMessagesContext
-      ? { id, apiMessagesContext }
-      : { id };
+    const payload = apiMessagesContext ? { id, apiMessagesContext } : { id };
     this.store.dispatch(ProjectsActions.deleteProject(payload));
   }
 }

@@ -1,11 +1,14 @@
-<div class="project-wizard__layout">
+<div class="project-wizard__layout" *transloco="let t; prefix: 'projects.wizard'">
   <div class="project-wizard__layout--header">
 		<div class="wizard__headline">
-			<h1 class="wizard__title">{{ wizardTitle }}</h1>
-			<p class="wizard__subtitle">{{ wizardDescription }}</p>
+			<h1 class="wizard__title">{{ t('title') }}</h1>
+			<p class="wizard__subtitle">{{ t('description') }}</p>
 		</div>
-    <div class="wizard__progress-nav">
-      <div class="wizard__progress" aria-live="polite">
+    <!-- keep steps and form controls hidden on the home step (fabui-design style) -->
+    @let isHomeStep = currentStep().id === 'home';
+    <div class="wizard__progress-nav" [style.display]="isHomeStep ? 'none' : ''">
+      <!-- keep progress bar hidden (fabui-design style) -->
+      <div class="wizard__progress" aria-live="polite" [style.display]="'none'">
         <div class="wizard__progress-bar" role="presentation">
           <span class="wizard__progress-bar-fill" [style.width.%]="progress() * 100"></span>
         </div>
@@ -14,7 +17,7 @@
       <nav class="wizard__nav" aria-label="Wizard steps">
         <ol class="wizard__step-list">
           @for (step of steps; track step.id; let index = $index) {
-            <li class="wizard__step-item" [class.wizard__step-item--active]="isStepActive(step.id)">
+            <li class="wizard__step-item" [class.wizard__step-item--active]="isStepActive(step.id)" [style.display]="step.id === 'home' ? 'none' : ''">
               <button
                 type="button"
                 class="wizard__step-button"
@@ -24,13 +27,31 @@
                 (click)="goToStep(step.id)"
                 [attr.aria-current]="isStepActive(step.id) ? 'step' : null"
               >
-                <span class="wizard__step-index">{{ index + 1 }}</span>
+                <!-- home is the first step (index 0) but we don't want to show "Step 1", so using index instead of index + 1 for display -->
+                <!-- <span class="wizard__step-index">{{ index + 1 }}</span> -->
+                <span class="wizard__step-index">
+                @if (isStepCompleted(step.id)) {
+                  <span class="wizard__step-index-icon">
+                    <modus-wc-icon [name]="'check'" [size]="'sm'"></modus-wc-icon>
+                  </span>
+                } @else {
+                  <span class="wizard__step-index-number">{{ index }}</span>
+                }
+                </span>
                 <span class="wizard__step-text">
                   <span class="wizard__step-label">{{ step.label }}</span>
                   <span class="wizard__step-description">{{ step.description }}</span>
                 </span>
               </button>
             </li>
+            @if (index >= 1 && index < steps.length - 1) {
+              <li class="wizard__step-item-connector"
+                [class.wizard__step-item-connector--active]="isStepActive(step.id)"
+                [class.wizard__step-item-connector--complete]="isStepCompleted(step.id)"
+              >
+                <span class="wizard__step-item-connector-line"></span>
+              </li>
+            }
           }
         </ol>
       </nav>
@@ -42,8 +63,10 @@
         @case ('home') {
           <fabui-project-wizard-home
             [skipIntegrations]="skipIntegrations()"
+            [isActive]="isStepActive('home')"
             (skipIntegrationsChange)="onSkipIntegrationsChange($event)"
             (validityChange)="onStepValidityChange('home', $event)"
+            (advance)="next()"
           />
         }
         @case ('integrations') {
@@ -77,16 +100,25 @@
       }
     </section>
   </div>
-  <div class="project-wizard__layout--footer">
+  <div class="project-wizard__layout--footer" [style.display]="currentStep().id === 'home' ? 'none' : ''">
     <footer class="wizard__footer">
       <div class="wizard__footer-left">
+        <modus-wc-button
+          [type]="'button'"
+          [color]="'tertiary'"
+          [variant]="'outlined'"
+          [size]="'md'"
+          (click)="cancelWizard()"
+          [disabled]="loading()"
+        >{{ t('cancel') }}</modus-wc-button>
         <modus-wc-button
           [type]="'button'"
           [color]="'secondary'"
           [variant]="'outlined'"
           [size]="'md'"
           (click)="resetWizard()"
-        >Reset</modus-wc-button>
+          [disabled]="loading()"
+        >{{ t('reset') }}</modus-wc-button>
       </div>
       <div class="wizard__footer-right">
         <modus-wc-button
@@ -95,17 +127,27 @@
           [variant]="'filled'"
           [size]="'md'"
           (click)="previous()"
-          [disabled]="isFirstStep()"
-        >Back</modus-wc-button>
-        @if (!isLastStep()) {
+          [disabled]="isFirstStep() || loading()"
+        >{{ t('back') }}</modus-wc-button>
+        @if (!isLastStep() && currentStep().id !== 'basics') {
           <modus-wc-button
             [type]="'button'"
             [color]="'primary'"
             [variant]="'filled'"
             [size]="'md'"
             (click)="next()"
-            [disabled]="!canAdvance()"
-          >Next</modus-wc-button>
+            [disabled]="!canAdvance() || loading()"
+          >{{ loading() ? t('saving') : t('next') }}</modus-wc-button>
+        }
+        @if (!isLastStep() && currentStep().id === 'basics') {
+          <modus-wc-button
+            [type]="'button'"
+            [color]="'primary'"
+            [variant]="'filled'"
+            [size]="'md'"
+            (click)="next()"
+            [disabled]="!canAdvance() || loading()"
+          >{{ loading() ? t('saving') : (draft().id ? t('next') : t('saveAndContinue')) }}</modus-wc-button>
         }
         @if (isLastStep()) {
           <modus-wc-button
@@ -115,12 +157,50 @@
             [size]="'md'"
             (click)="submit()"
             [disabled]="!canSubmit() || loading()"
-          >{{ loading() ? 'Saving...' : 'Save' }}</modus-wc-button>
+          >{{ loading() ? t('saving') : t('finish') }}</modus-wc-button>
         }
       </div>
     </footer>
   </div>
+  <fabui-modal
+    [horizontalPosition]="'center'"
+    [verticalPosition]="'center'"
+    [fullscreen]="false"
+    [open]="cancelConfirmOpen()"
+    (openChange)="cancelConfirmOpen.set($event)"
+    [closeOnBackdrop]="false"
+    (canceled)="cancelCancel()"
+    (closed)="cancelCancel()"
+  >
+
+    <div fabui-modal-title>
+      <h2 class="wizard__cancel-confirm modal-title">{{ (isStepActive('integrations') || isStepActive('basics')) ? t('cancelCreateConfirm.title') : t('cancelUpdateConfirm.title') }}</h2>
+      <h3 class="wizard__cancel-confirm modal-subtitle">{{ (isStepActive('integrations') || isStepActive('basics')) ? t('cancelCreateConfirm.subtitle') : t('cancelUpdateConfirm.subtitle') }}</h3>
+    </div>
+
+    <div class="wizard__cancel-confirm modal-body">
+      {{ (isStepActive('integrations') || isStepActive('basics')) ? t('cancelCreateConfirm.message') : t('cancelUpdateConfirm.message') }}
+    </div>
+
+    <div fabui-modal-actions>
+      <div class="wizard__cancel-confirm modal-actions">
+        <modus-wc-button
+          [size]="'md'"
+          [variant]="'outlined'"
+          [color]="'secondary'"
+          (click)="cancelCancel()"
+        >
+          <span>{{ (isStepActive('integrations') || isStepActive('basics')) ? t('cancelCreateConfirm.cancel') : t('cancelUpdateConfirm.cancel') }}</span>
+        </modus-wc-button>
+        <modus-wc-button
+          [size]="'md'"
+          [variant]="'filled'"
+          [color]="'danger'"
+          (click)="confirmCancel()"
+        >
+          <span>{{ (isStepActive('integrations') || isStepActive('basics')) ? t('cancelCreateConfirm.confirm') : t('cancelUpdateConfirm.confirm') }}</span>
+        </modus-wc-button>
+      </div>
+    </div>
+  </fabui-modal>
 </div>
-
-
-

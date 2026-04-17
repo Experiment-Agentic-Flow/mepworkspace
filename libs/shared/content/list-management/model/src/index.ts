@@ -11,3 +11,4 @@ export * from './lib/content-list-tree-state.model';
 export * from './lib/list-added-event.model';
 export * from './lib/list-edited-event.model';
 export * from './lib/list-deletion-handler';
+export * from './lib/options/import-options';

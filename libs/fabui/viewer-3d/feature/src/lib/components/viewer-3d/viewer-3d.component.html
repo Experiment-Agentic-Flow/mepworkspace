@@ -3,6 +3,7 @@
   <div
     class="viewer-3d-container"
     [style.width]="contentWidth()"
+    [style.right.px]="contentRightOffset()"
   >
     <!-- 3D Viewer content goes here -->
   </div>
@@ -17,24 +18,25 @@
     [size]="panelReservedSize()"
     [minSize]="panelMinSize()"
     [maxSize]="panelMaxSize()"
-    [style.right.px]="panelInsetRight()"
+    [style.right.px]="toolbarRailWidth"
     (isOpen)="onPanelOpenChanged($event)"
     (panelResized)="onPanelResized($event)"
     (retry)="onRetryOrRefresh()"
   ></fabui-side-panel>
 
-  <!-- This part will be removed when the toolbar component is implemented. For now, it serves as a placeholder for the toolbar button and the model panel -->
-  <div class="bom-button-rail">
-    <button
-      type="button"
-      class="bom-rail-btn"
-      [class.active]="panelOpen()"
-      [attr.aria-label]="'viewer3D.title' | transloco"
-      [attr.aria-pressed]="panelOpen()"
-      [title]="'viewer3D.title' | transloco"
-      (click)="togglePanel()"
-    >
-      <i class="modus-icons">clipboard_planning</i>
-    </button>
+  <div class="bom-toolbar-rail">
+    <fabui-toolbar
+      [orientation]="'vertical'"
+      [dock]="'host'"
+      [positionX]="'center'"
+      [positionY]="'top'"
+      [fullHeight]="true"
+      [buttonSize]="'sm'"
+      [showActiveState]="true"
+      [tools]="panelTools"
+      [buttonColor]="'tertiary'"
+      [activeTool]="activeToolId()"
+      (toolSelected)="onToolbarToolSelected($event)"
+    ></fabui-toolbar>
   </div>
 </div>
