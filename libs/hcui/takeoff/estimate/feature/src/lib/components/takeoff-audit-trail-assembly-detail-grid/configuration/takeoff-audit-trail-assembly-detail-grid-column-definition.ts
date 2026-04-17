@@ -1,9 +1,9 @@
 import { Injectable } from '@angular/core';
 import { createColumnOptions, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@jsverse/transloco';
-import { SourceCellTemplateComponent } from '../../templates/source-cell-template/source-cell-template.component';
 import { PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 import { MeasureType } from '@hcworkspace/shared/estimating/content/assembly-library/model';
+import { SourceCellTemplateComponent } from '@hcworkspace/hcui/takeoff/shared/ui';
 
 @Injectable()
 export class TakeoffAuditTrailAssemblyDetailGridColumnDefinition {
@@ -104,13 +104,13 @@ export class TakeoffAuditTrailAssemblyDetailGridColumnDefinition {
   source = createColumnOptions({
     dataField: 'catalog',
     caption: this.translocoService.translate('estimateTakeoffFeature.grid.source'),
+    allowSorting: false,
+    allowFiltering: false,
+    width: 150,
     customCellTemplate: {
       templateName: 'sourceTemplate',
       component: SourceCellTemplateComponent,
     },
-    allowSorting: false,
-    allowFiltering: false,
-    width: 150,
   });
 
   quotedItem = createColumnOptions({
