@@ -121,4 +121,27 @@ describe('ModelsResolver', () => {
     subject.resolve(route, <any>{});
     expect(router.navigate).not.toHaveBeenCalled();
   });
+
+  it('resolves true when a modelsLoaded action is dispatched and modelsLoaded$ becomes true', () => {
+    jest
+      .spyOn(router, 'currentNavigation')
+      .mockImplementation(signal({ extras: { state: { waitForResolver: true } } } as any));
+
+    const modelsLoadedAction = modelsLoaded({ models: [] });
+    actions$ = hot('a', { a: modelsLoadedAction });
+
+    const facade = TestBed.inject(ModelsFacade);
+    jest.spyOn(facade, 'loadModels').mockImplementation(() => {});
+    (estimatesApiMock.selectedEstimate as unknown as jest.Mock).mockReturnValue({ id: 'estimateId' } as Estimate);
+
+    // modelsLoaded$ will emit `true` shortly after the action
+    (facade as any).modelsLoaded$ = hot('-a', { a: true });
+
+    const route: ActivatedRouteSnapshot = <any>{
+      data: { includeFileDownloadURL: false },
+    };
+    const expected$ = hot('-(a|)', { a: true });
+
+    expect(subject.resolve(route, <any>{})).toBeObservable(expected$);
+  });
 });

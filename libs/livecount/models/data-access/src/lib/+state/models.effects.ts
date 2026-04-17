@@ -78,7 +78,9 @@ export class ModelsEffects {
             return concat(
               of(ModelsActions.modelsLoaded({ models })),
               forkJoin(checks$).pipe(
-                map((results) => results.filter((r): r is NonNullable<typeof r> => r !== null)),
+                map((results) =>
+                  results.filter((r) => r != null && r.tcVersions.length > 1)
+                ),
                 map((fileVersions) => ModelsActions.checkVersionAvailability({ fileVersions }))
               )
             );

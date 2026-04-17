@@ -2,12 +2,14 @@
   <div *transloco="let t; read: 'modelsFeature.newModelList'" class="version-cell-inner">
     <span class="version-number-label">{{ cell.text }}</span>
     @if (cell.data.newestAvailableVersion != null) {
-      <img
+      <button
         #newVersionIcon
-        class="new-version-available-icon"
-        src="assets/images/new-version-available.svg"
+        class="new-version-available-button"
+        type="button"
         [attr.aria-label]="t('newVersionAvailableTooltip')"
-      />
+      >
+        <img class="new-version-available-icon" src="assets/images/new-version-available.svg" />
+      </button>
       <dx-tooltip
         [target]="newVersionIcon"
         position="top"

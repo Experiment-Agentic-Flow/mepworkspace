@@ -38,7 +38,6 @@ export interface Model3D {
   selectedItemTypes: string[];
   activeVersion: ActiveModelVersion;
   versions: ModelVersionConfig[];
-  /** Non-null = TC has a newer version not yet added to this model. */
   newestAvailableVersion: ConnectFileVersion | null;
 }
 
