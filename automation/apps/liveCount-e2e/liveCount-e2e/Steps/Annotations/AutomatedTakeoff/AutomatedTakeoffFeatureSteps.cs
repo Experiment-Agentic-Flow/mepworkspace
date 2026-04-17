@@ -1,5 +1,5 @@
 using liveCount_e2e.Helper;
-using liveCount_e2e.Pages.AutomaticTakeoff;
+using liveCount_e2e.Pages.AutomatedTakeoff;
 using MEP.automation.core.Pages;
 using MEP.automation.drawingUpload.Pages;
 using MEP.automation.graphicalTakeoff.Helper;
@@ -17,7 +17,7 @@ namespace liveCount_e2e.Steps.Annotations.AutomatedTakeoff
 
     private LC_AssertHelper _assertHelper;
     private AutomatedTakeoffHelper _automatedTakeoffHelper;
-    private AutomaticTakeoffPage _automaticTakeoffPage;
+    private AutomatedTakeoffPage _automatedTakeoffPage;
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasSetupHelper _canvasSetupHelper;
@@ -35,7 +35,7 @@ namespace liveCount_e2e.Steps.Annotations.AutomatedTakeoff
     public AutomatedTakeoffFeatureSteps
       (
       AutomatedTakeoffHelper automatedTakeoffHelper,
-      AutomaticTakeoffPage automaticTakeoffPage,
+      AutomatedTakeoffPage automatedTakeoffPage,
       CanvasAnnotationHelper canvasAnnotationHelper,
       CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
       CanvasSetupHelper canvasSetupHelper,
@@ -50,7 +50,7 @@ namespace liveCount_e2e.Steps.Annotations.AutomatedTakeoff
     {
       _assertHelper = assertHelper;
       _automatedTakeoffHelper = automatedTakeoffHelper;
-      _automaticTakeoffPage = automaticTakeoffPage;
+      _automatedTakeoffPage = automatedTakeoffPage;
       _canvasAnnotationHelper = canvasAnnotationHelper;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _canvasSetupHelper = canvasSetupHelper;
@@ -120,17 +120,20 @@ namespace liveCount_e2e.Steps.Annotations.AutomatedTakeoff
     [When(@"the estimator runs an automated takeoff scan schedules and verifies the results on the side panel")]
     public void WhenTheEstimatorRunsAnAutomatedTakeoffScanSchedulesAndVerifiesTheResultsOnTheSidePanel()
     {
-      RectangleCoords scanScheadulesSearchxyCoords = new(785, 300, 1050, 505);
+      RectangleCoords scanScheadulesSearchxyCoords = new(145, 60, 1160, 490);
 
       _canvasSetupHelper.CreateJobUploadDrawing("AutomatedTakeoffScanSchedules");
       _leftHandNavigationPanelPage.ClickDrawingsLink();
       _drawingsPage.ClickSelectAllDrawingsCheckBox();
       _automatedTakeoffHelper.PreparationAutomatedTakeoffFromScanSchedules(scanScheadulesSearchxyCoords);
-      //Assert.Equal(toasterMessaging.deleteExistingAutoCountToaster, _canvasToasterPage.ReturnTextToasterMessageBox());
-      //Assert.Equal("47 uncounted search results", _graphicalTakeoffAutoCountPage.ReturnTextReviewOnDrawingUncountedResults());
-      _automaticTakeoffPage.ClickDoneProcessSchedulesButton();
+      _automatedTakeoffPage.WaitForVisibilityOfToasterMessageBox();
+      Assert.Equal("Schedule entries successfully recognized.",
+      _automatedTakeoffPage.ReturnTextToasterMessageBox());
+      _automatedTakeoffPage.WaitForVisibilityOfListPreviewTitle();
+      Assert.Equal("EXTERIOR LUMINAIRE SCHEDULE", _automatedTakeoffPage.ReturnTextListPreviewTitle());
+      _automatedTakeoffPage.ClickDoneProcessSchedulesButton();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
-      // o medota sa deselectezi toate check box-urile de la Generic symbol recognition
+      _automatedTakeoffPage.DeselectAllGenericSymbolRecognitionCheckboxes();
       _automatedTakeoffHelper.RunAutomatedTakeoffProcessFromDrawingsPage();
       _leftHandNavigationPanelPage.ClickTakeoffLink();
       _canvasLeftHandNavigationToolbarPage.ClickFitToWindowButton();
