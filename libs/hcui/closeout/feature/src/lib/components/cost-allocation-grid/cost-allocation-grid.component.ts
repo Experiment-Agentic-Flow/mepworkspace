@@ -48,10 +48,10 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
   private messageElement: Element | null = null;
   private lastSelectedRowKeys: string[] = [];
   private isApplyingNavigationFilter = false;
-  private isRestoringColumnWidths = false;
-  private readonly cachedColumnWidths = new Map<number, number>();
   // Tolerance for floating-point comparison (0.005 allows for rounding errors in 3 decimal places)
   private readonly floatingPointTolerance = 0.005;
+  private isRestoringColumnWidths = false;
+  private readonly cachedColumnWidths = new Map<string, number>();
 
   gridOptions!: MEPGridOptions;
 
@@ -99,52 +99,45 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
       }
     };
     this.gridOptions.onContentReady = (e: any) => {
-      if (this.isRestoringColumnWidths) {
-        this.toggleNoDataInfographic();
-        return;
-      }
+      if (this.isRestoringColumnWidths) return;
 
       const gridInstance = e.component;
       const visibleRows = gridInstance.getVisibleRows();
       const dataRows = visibleRows.filter((row: any) => row.rowType === 'data');
+      const visibleColumns = gridInstance.getVisibleColumns();
 
-      // STATE 1: We have data rows in the grid
       if (dataRows.length > 0) {
-        // Find the index of the first actual data row (skipping filter rows, headers, etc.)
+        // Cache exact DOM widths using the column's dataField as a stable key
         const firstDataRowIndex = visibleRows.findIndex((row: any) => row.rowType === 'data');
         const firstRowElements = gridInstance.getRowElement(firstDataRowIndex);
 
         if (firstRowElements && firstRowElements.length > 0) {
-          // Grab all the physical <td> elements from that row
           const firstRowCells = firstRowElements[0].querySelectorAll('td');
 
-          // Read the exact sub-pixel width as rendered by the browser
-          gridInstance.getVisibleColumns().forEach((col: any, index: number) => {
-            if (firstRowCells[index]) {
+          visibleColumns.forEach((col: any, index: number) => {
+            if (col.dataField && firstRowCells[index]) {
               const exactDomWidth = firstRowCells[index].getBoundingClientRect().width;
-              this.cachedColumnWidths.set(index, exactDomWidth);
+              this.cachedColumnWidths.set(col.dataField, exactDomWidth);
             }
           });
         }
-      }
-      // STATE 2: The grid is empty, apply the exact DOM widths
-      else if (this.cachedColumnWidths.size > 0) {
+      } else if (this.cachedColumnWidths.size > 0) {
+        // Restore column widths when the grid is empty to prevent layout collapse
         this.isRestoringColumnWidths = true;
         gridInstance.beginUpdate();
 
-        gridInstance.getVisibleColumns().forEach((col: any, index: number) => {
-          const cachedWidth = this.cachedColumnWidths.get(index);
-          if (cachedWidth) {
-            // Apply the exact sub-pixel width to the column
-            gridInstance.columnOption(index, 'width', cachedWidth);
+        visibleColumns.forEach((col: any) => {
+          if (col.dataField) {
+            const cachedWidth = this.cachedColumnWidths.get(col.dataField);
+            if (cachedWidth) {
+              gridInstance.columnOption(col.dataField, 'width', cachedWidth);
+            }
           }
         });
 
         gridInstance.endUpdate();
         this.isRestoringColumnWidths = false;
       }
-
-      this.toggleNoDataInfographic();
     };
     this.gridOptions.onCellClick = (e: DxDataGridTypes.CellClickEvent<CostAllocationSource, string>) =>
       this.handleReadOnlyCellClick(e);
