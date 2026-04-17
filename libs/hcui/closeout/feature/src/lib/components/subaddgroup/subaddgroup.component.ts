@@ -20,7 +20,7 @@ export class SubaddgroupComponent implements OnInit, OnDestroy {
   savingSub$ = this.closeoutFacade.savingSub$;
   savingSub = false;
   contractPayLoadModel$ = this.closeoutFacade.sub$;
-  readonly costAllocationFilter = { filterByCostCategory: 'SubContractor' };
+  readonly costAllocationFilter = { filterByCostCategory: 'Subcontractor' };
 
   contractPayloadModel: NewContractPayloadModel = new NewContractPayloadModel({
     id: null,

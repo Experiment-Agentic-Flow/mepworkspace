@@ -8,6 +8,7 @@
           class="search-text-input"
           [ngModel]="searchText()"
           (ngModelChange)="searchText.set($event)"
+          (keyup.enter)="performSearch()"
           autofocus
         />
         <svg-icon
@@ -17,7 +18,7 @@
         ></svg-icon>
         @if (searchText()) {
           <button
-            id="btnClear" 
+            id="btnClear"
             class="theme-input-icon clear ticons ticons-clear"
             (click)="clearSearch(); $event.stopPropagation()"
           >
@@ -27,11 +28,15 @@
     </div>
 
     <div class="search-text-section search-text-navigation-section">
+      @if (hasSearchBeenPerformed()) {
+        <span class="search-result-count">{{ currentResultIndex() }} {{ 'sharedGraphicalTakeoffFeature.canvas.of' | transloco }} {{ searchResultsTotal() }}</span>
+      }
       <button
         type="button"
         class="search-text-nav-btn"
         [title]="'sharedGraphicalTakeoffFeature.canvas.previousResult' | transloco"
-        [disabled]="true"
+        [disabled]="!hasSearchResults()"
+        (click)="navigatePrevious()"
       >
         <svg-icon
           src="/assets/estimation/images/chevron-left.svg"
@@ -44,7 +49,8 @@
         type="button"
         class="search-text-nav-btn"
         [title]="'sharedGraphicalTakeoffFeature.canvas.nextResult' | transloco"
-        [disabled]="true"
+        [disabled]="!hasSearchResults()"
+        (click)="navigateNext()"
       >
         <svg-icon
           src="/assets/estimation/images/chevron-right.svg"
@@ -61,7 +67,7 @@
         type="button"
         class="search-text-nav-btn search-all-drawings-btn"
         [title]="'sharedGraphicalTakeoffFeature.canvas.searchAllDrawings' | transloco"
-        [disabled]="true"
+        [disabled]="!hasSearchBeenPerformed()"
       >
         <svg-icon
           src="/assets/estimation/images/all-drawings-search.svg"
