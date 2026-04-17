@@ -1516,6 +1516,91 @@ describe(TakeoffItemGridComponent.name, () => {
               { id: 'parent-1' } as QuantityTakeoffItem,
             ]);
           });
+
+          it('should have disabled tooltip if no rows are selected', (done) => {
+            // Arrange
+            translocoService.translate.mockImplementation((key: string) => key);
+            const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'addTakeoffElementButton');
+
+            // Act: Subscribe to listen for the emission
+            item.tooltipText$.pipe(take(1)).subscribe((tooltip) => {
+              // Assert
+              expect(translocoService.translate).toHaveBeenCalledWith(
+                'quantityTakeoffFeature.addTakeoff.addTakeoffElement.addTakeoffElementToolTipTextDisabled'
+              );
+              expect(tooltip).toBe('quantityTakeoffFeature.addTakeoff.addTakeoffElement.addTakeoffElementToolTipTextDisabled');
+              done();
+            });
+
+            // Act: Trigger state change
+            (quantityTakeoffManagerFacade.selectedRows$ as Subject<QuantityTakeoffItem[]>).next([]);
+          });
+
+          it('should have disabled tooltip when only element rows are selected (all have parentId)', (done) => {
+            // Arrange
+            translocoService.translate.mockImplementation((key: string) => key);
+            const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'addTakeoffElementButton');
+            const mockSelectedRows = [
+              { id: 'elem-1', parentId: 'parent-1' } as QuantityTakeoffItem,
+              { id: 'elem-2', parentId: 'parent-1' } as QuantityTakeoffItem,
+            ];
+
+            // Act: Subscribe to listen for the emission
+            item.tooltipText$.pipe(take(1)).subscribe((tooltip) => {
+              // Assert
+              expect(translocoService.translate).toHaveBeenCalledWith(
+                'quantityTakeoffFeature.addTakeoff.addTakeoffElement.addTakeoffElementToolTipTextDisabled'
+              );
+              expect(tooltip).toBe('quantityTakeoffFeature.addTakeoff.addTakeoffElement.addTakeoffElementToolTipTextDisabled');
+              done();
+            });
+
+            // Act: Trigger state change (All rows have a parentId — no parent row selected)
+            (quantityTakeoffManagerFacade.selectedRows$ as Subject<QuantityTakeoffItem[]>).next(mockSelectedRows);
+          });
+
+          it('should have disabled tooltip when rows from multiple different parents are selected', (done) => {
+            // Arrange
+            translocoService.translate.mockImplementation((key: string) => key);
+            const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'addTakeoffElementButton');
+            const mockSelectedRows = [
+              { id: 'parent-1' } as QuantityTakeoffItem,
+              { id: 'parent-2' } as QuantityTakeoffItem,
+            ];
+
+            // Act: Subscribe to listen for the emission
+            item.tooltipText$.pipe(take(1)).subscribe((tooltip) => {
+              // Assert
+              expect(translocoService.translate).toHaveBeenCalledWith(
+                'quantityTakeoffFeature.addTakeoff.addTakeoffElement.addTakeoffElementToolTipTextDisabled'
+              );
+              expect(tooltip).toBe('quantityTakeoffFeature.addTakeoff.addTakeoffElement.addTakeoffElementToolTipTextDisabled');
+              done();
+            });
+
+            // Act: Trigger state change (Two parent rows selected — parentIds.length > 1)
+            (quantityTakeoffManagerFacade.selectedRows$ as Subject<QuantityTakeoffItem[]>).next(mockSelectedRows);
+          });
+
+          it('should have enabled tooltip when exactly one parent row is selected', (done) => {
+            // Arrange
+            translocoService.translate.mockImplementation((key: string) => key);
+            const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'addTakeoffElementButton');
+            const mockSelectedRows = [{ id: 'parent-1' } as QuantityTakeoffItem];
+
+            // Act: Subscribe to listen for the emission
+            item.tooltipText$.pipe(take(1)).subscribe((tooltip) => {
+              // Assert
+              expect(translocoService.translate).toHaveBeenCalledWith(
+                'quantityTakeoffFeature.addTakeoff.addTakeoffElement.addTakeoffElementToolTipTextEnabled'
+              );
+              expect(tooltip).toBe('quantityTakeoffFeature.addTakeoff.addTakeoffElement.addTakeoffElementToolTipTextEnabled');
+              done();
+            });
+
+            // Act: Trigger state change (One parent row (no parentId))
+            (quantityTakeoffManagerFacade.selectedRows$ as Subject<QuantityTakeoffItem[]>).next(mockSelectedRows);
+          });
         });
 
         describe('on grid horizontal Scroll', () => {
