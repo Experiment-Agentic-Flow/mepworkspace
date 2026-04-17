@@ -22,6 +22,8 @@ export class ProtectivedeviceSelectorNavigationService {
   locationId: string | null | undefined;
   isConnectedUpstream: boolean | undefined;
 
+  bulkEditTargetRows: { ownerId: string, locationId: string }[];
+
   constructor() {
     this.deviceCallerPath = "";
     this.deviceType = CircuitProtectionDeviceType.Ocpd;
@@ -34,6 +36,7 @@ export class ProtectivedeviceSelectorNavigationService {
     this.getBulkCombinationOptionsHasBeenCalled = false;
 
     this.deviceUseCase = null;
+    this.bulkEditTargetRows = [];
   }
 
   showPdc(deviceCombinationEntity: DeviceCombinationEntity | undefined): boolean {

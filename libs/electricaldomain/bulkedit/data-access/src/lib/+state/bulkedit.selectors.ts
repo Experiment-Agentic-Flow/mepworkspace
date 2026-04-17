@@ -47,4 +47,9 @@ export const selectProtectiveDeviceRowOptions = createSelector(selectBulkEditSta
 export const selectRowOptionsForProtectiveDevice = (ownerId: string) =>
   createSelector(selectProtectiveDeviceRowOptions, (protectiveDeviceRowOptions) => protectiveDeviceRowOptions[ownerId] ?? null);
 
+export const selectBulkProtectiveDeviceByKey = (ownerId: string, locationId: string) =>
+  createSelector(selectBulkProtectiveDevices, (devices) =>
+    devices.find(d => d.ownerId?.toString() === ownerId && d.locationId === locationId) ?? null
+  );
+
 //#endregion
