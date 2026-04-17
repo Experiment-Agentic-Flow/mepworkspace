@@ -61,6 +61,8 @@ import {
   SharedApplicationLoginOrchestrationDataAccessModule,
   StateService as SharedLoginOrchestrationStateServiceInterface,
 } from '@hcworkspace/shared/application/login-orchestration/data-access';
+import { SettingsDataAccessConfig } from 'libs/fabui/shared/settings/data-access/src/lib/config/settings.config';
+import { FabuiSettingsDataAccessModule } from 'libs/fabui/shared/settings/data-access/src/lib/fabui-settings-data-access.module';
 import { SharedApplicationSettingsDataAccessModule } from 'libs/shared/application-settings/data-access/src/lib/shared-application-settings-data-access.module';
 import { AuthCallbackErrorInterceptor } from './interceptors/auth-callback-error.interceptor';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
@@ -105,6 +107,7 @@ import { API_SERVICE_BASE_URI } from './tokens';
     FabuiApiMessagesDataAccessModule.forRoot(apiMessagesConfig),
     FabuiProjectsDataAccessModule,
     FabuiPickListDataAccessModule,
+    FabuiSettingsDataAccessModule,
     FabuiTagsDataAccessModule,
     FabuiViewer3DDataAccessModule,
   ],
@@ -140,6 +143,11 @@ import { API_SERVICE_BASE_URI } from './tokens';
     {
       provide: TagsDataAccessConfig,
       useFactory: (corsaApiUrl: string): TagsDataAccessConfig => ({ corsaApiUrl }),
+      deps: [API_SERVICE_BASE_URI],
+    },
+    {
+      provide: SettingsDataAccessConfig,
+      useFactory: (corsaApiUrl: string): SettingsDataAccessConfig => ({ corsaApiUrl }),
       deps: [API_SERVICE_BASE_URI],
     },
     {

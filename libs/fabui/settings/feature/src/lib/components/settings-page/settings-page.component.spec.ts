@@ -1,5 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { SettingsFacade } from '@hcworkspace/fabui/shared/settings/data-access';
 import { TRANSLOCO_SCOPE, TranslocoTestingModule } from '@jsverse/transloco';
+import { of } from 'rxjs';
 
 import { SettingsPageComponent } from './settings-page.component';
 
@@ -37,6 +39,15 @@ describe('SettingsPageComponent', () => {
           langs: { en: {} },
           translocoConfig: { availableLangs: ['en'], defaultLang: 'en' },
         }),
+      ],
+      providers: [
+        {
+          provide: SettingsFacade,
+          useValue: {
+            workshops$: of(['Fabrication Bay A', 'Fabrication Bay B', 'Assembly Floor']),
+            getSettings: jest.fn(),
+          },
+        },
       ],
     }).compileComponents();
 

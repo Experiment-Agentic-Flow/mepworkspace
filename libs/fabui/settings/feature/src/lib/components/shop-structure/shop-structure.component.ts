@@ -2,11 +2,16 @@ import {
   CUSTOM_ELEMENTS_SCHEMA,
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   ElementRef,
+  OnInit,
   QueryList,
   ViewChildren,
+  inject,
   signal,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { SettingsFacade } from '@hcworkspace/fabui/shared/settings/data-access';
 import { TranslocoModule } from '@jsverse/transloco';
 
 interface ShopStructureWorkshopItem {
@@ -26,18 +31,35 @@ interface ShopStructureWorkshopItem {
   styleUrl: './shop-structure.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ShopStructureComponent {
+export class ShopStructureComponent implements OnInit {
   @ViewChildren('workshopEditorInput') private readonly editorInputs?: QueryList<ElementRef<HTMLInputElement>>;
 
   readonly maxNameLength = 50;
 
-  readonly workshops = signal<ShopStructureWorkshopItem[]>([
-    { id: 1, name: 'Fabrication Bay A', draftName: 'Fabrication Bay A', isEditing: false, isNew: false },
-    { id: 2, name: 'Fabrication Bay B', draftName: 'Fabrication Bay B', isEditing: false, isNew: false },
-    { id: 3, name: 'Assembly Floor', draftName: 'Assembly Floor', isEditing: false, isNew: false },
-  ]);
+  private readonly settingsFacade = inject(SettingsFacade);
+  private readonly destroyRef = inject(DestroyRef);
 
+  readonly workshops = signal<ShopStructureWorkshopItem[]>([]);
   private readonly nextWorkshopId = signal(4);
+
+  constructor() {
+    this.settingsFacade.workshops$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((workshops) => {
+      const mappedWorkshops = workshops.map((name, index) => ({
+        id: index + 1,
+        name,
+        draftName: name,
+        isEditing: false,
+        isNew: false,
+      }));
+
+      this.workshops.set(mappedWorkshops);
+      this.nextWorkshopId.set(mappedWorkshops.length + 1);
+    });
+  }
+
+  ngOnInit(): void {
+    this.settingsFacade.getSettings();
+  }
 
   addWorkshop(): void {
     const id = this.nextWorkshopId();
