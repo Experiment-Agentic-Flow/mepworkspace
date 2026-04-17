@@ -121,7 +121,7 @@ export class AssembliesContentProvider implements ContentProvider<Assembly> {
           unitPrice: this.setUnitPrice(component),
           laborHours: this.setLaborHours(component),
           laborValues: component.labor?.laborValues,
-          catalog: Catalog.Assemblies,
+          catalog: Catalog.TopazComponent,
           assemblyItemFrequency: component.frequency,
           assemblyItemCalculationBase: component.calculationType,
           itemProps: {

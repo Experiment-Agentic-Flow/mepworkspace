@@ -30,9 +30,9 @@ export class ManufacturerPriceUpdateFacade {
     );
   }
 
-  applyManufacturerPriceUpdates(groupId: string, estimateId: string, requestId: string) {
+  applyManufacturerPriceUpdates(groupId: string, estimateId: string) {
     this.store.dispatch(
-      ManufacturerPriceUpdateActions.applyManufacturerPriceUpdates({ groupId, estimateId, requestId })
+      ManufacturerPriceUpdateActions.applyManufacturerPriceUpdates({ groupId, estimateId })
     );
   }
 }
