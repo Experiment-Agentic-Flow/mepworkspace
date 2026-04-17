@@ -1,13 +1,14 @@
 import { inject, Injectable, OnDestroy } from '@angular/core';
+import { AssemblyCategory, Catalog } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { createColumnOptions, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@jsverse/transloco';
 import { Subject, takeUntil } from 'rxjs';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { Origin } from '@hcworkspace/takeoff/estimate/model';
+import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
 import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { SourceCellTemplateComponent } from '@hcworkspace/takeoff/estimate/feature';
+import { SourceCellTemplateComponent } from '@hcworkspace/hcui/takeoff/shared/ui';
 import { WbsColumnFactory } from '@hcworkspace/hcui/wbs/feature';
 import { QuantityColumnFactory } from '@hcworkspace/hcui/takeoff/shared/util';
 import {
@@ -25,7 +26,6 @@ export class TypicalItemsGridColumnDefinition implements OnDestroy {
   physicalDrawings: PhysicalDrawing[];
   private readonly unsubscribe$ = new Subject<void>();
   private readonly quantityColumnFactory = inject(QuantityColumnFactory);
-
   constructor(
     private translocoService: TranslocoService,
     private hcuiEstimatesApi: HcuiEstimatesApi,
