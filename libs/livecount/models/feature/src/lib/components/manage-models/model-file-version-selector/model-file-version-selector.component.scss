@@ -91,10 +91,7 @@
     display: none;
   }
 
-  .dx-treeview-item.dx-state-active,
-  .dx-treeview-item.dx-state-focused,
-  .dx-treeview-node.dx-state-active > .dx-treeview-item,
-  .dx-treeview-node.dx-state-focused > .dx-treeview-item {
+  .dx-treeview-item-without-checkbox.dx-state-selected > .dx-treeview-item {
     background-color: transparent !important;
   }
 }
