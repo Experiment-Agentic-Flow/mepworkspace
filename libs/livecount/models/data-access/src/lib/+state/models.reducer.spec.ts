@@ -8,7 +8,7 @@ describe('Models Reducer', () => {
   describe('valid models Actions', () => {
     it('should set modelsLoaded as true', () => {
       const state = { modelsLoaded: true, modelsLoadError: 'error', modelsList: models };
-      const action = ModelsActions.loadModels({ estimateId: 'estimateId', includeFileDownloadURL: true });
+      const action = ModelsActions.loadModels({ estimateId: 'estimateId', includeFileDownloadURL: true, checkNewVersionAvailability: true });
       const result: ModelsState = modelsReducer(<any>state, action);
 
       expect(result.modelsLoaded).toBe(false);
@@ -18,7 +18,7 @@ describe('Models Reducer', () => {
 
     it('should set selectedConnectFileId as undefined if current estimate is different from previous estimate', () => {
       const state = { modelsLoaded: true, modelsLoadError: 'error', modelsList: [] };
-      const action = ModelsActions.loadModels({ estimateId: 'estimateId', includeFileDownloadURL: false });
+      const action = ModelsActions.loadModels({ estimateId: 'estimateId', includeFileDownloadURL: false, checkNewVersionAvailability: false });
       const result: ModelsState = modelsReducer(<any>state, action);
 
       expect(result.selectedConnectFileId).toBeUndefined();

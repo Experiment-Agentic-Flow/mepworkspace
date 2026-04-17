@@ -131,7 +131,7 @@ describe(ModelsEffects.name, () => {
       const getFileVersionsSpy = jest.spyOn(serviceStub, 'getFileVersions').mockReturnValue(of(tcVersions));
       const includeFileDownloadURL = true;
       actions$.next(
-        ModelsActions.loadModels({ estimateId: 'estimateId', includeFileDownloadURL: includeFileDownloadURL })
+        ModelsActions.loadModels({ estimateId: 'estimateId', includeFileDownloadURL: includeFileDownloadURL, checkNewVersionAvailability: true })
       );
 
       const emits = [];
@@ -154,7 +154,7 @@ describe(ModelsEffects.name, () => {
       const serviceStub = TestBed.inject(ModelsService);
       jest.spyOn(serviceStub, 'loadModels').mockReturnValue(of([]));
 
-      actions$.next(ModelsActions.loadModels({ estimateId: 'estimateId', includeFileDownloadURL: true }));
+      actions$.next(ModelsActions.loadModels({ estimateId: 'estimateId', includeFileDownloadURL: true, checkNewVersionAvailability: true }));
 
       const emits = [];
       const effects = TestBed.inject(ModelsEffects);
@@ -218,7 +218,7 @@ describe(ModelsEffects.name, () => {
       jest.spyOn(serviceStub, 'loadModels').mockReturnValue(of(modelList));
       const getFileVersionsSpy = jest.spyOn(serviceStub, 'getFileVersions').mockReturnValue(of(tcVersions));
 
-      actions$.next(ModelsActions.loadModels({ estimateId: 'estimateId', includeFileDownloadURL: true }));
+      actions$.next(ModelsActions.loadModels({ estimateId: 'estimateId', includeFileDownloadURL: true, checkNewVersionAvailability: true }));
 
       const emits = [];
       const effects = TestBed.inject(ModelsEffects);
@@ -281,7 +281,7 @@ describe(ModelsEffects.name, () => {
         return throwError('version-check-error');
       });
 
-      actions$.next(ModelsActions.loadModels({ estimateId: 'estimateId', includeFileDownloadURL: true }));
+      actions$.next(ModelsActions.loadModels({ estimateId: 'estimateId', includeFileDownloadURL: true, checkNewVersionAvailability: true }));
 
       const emits = [];
       const effects = TestBed.inject(ModelsEffects);
@@ -295,6 +295,47 @@ describe(ModelsEffects.name, () => {
           fileVersions: [{ modelId: 'model1', tcVersions }],
         })
       );
+    });
+
+    it('should dispatch only modelsLoaded when checkNewVersionAvailability is false', () => {
+      const serviceStub = TestBed.inject(ModelsService);
+      const modelList: Model3D[] = [
+        {
+          id: 'modelID',
+          estimateId: '',
+          customerId: 'CustomerId',
+          status: '',
+          groupingDefinition: [],
+          selectedItemTypes: [],
+          activeProperties: [],
+          activeVersion: {
+            connectVersionId: '1',
+            connectFileId: 'connectFileId1',
+            name: '3D Model File Name',
+            versionNumber: 1,
+            isModelConverted: false,
+            uploadedAt: '',
+            thumbnailPath: '',
+          },
+          versions: [],
+        },
+      ];
+      jest.spyOn(serviceStub, 'loadModels').mockReturnValue(of(modelList));
+      const getFileVersionsSpy = jest.spyOn(serviceStub, 'getFileVersions');
+
+      actions$.next(
+        ModelsActions.loadModels({ estimateId: 'estimateId', includeFileDownloadURL: true, checkNewVersionAvailability: false })
+      );
+
+      const emits = [];
+      const effects = TestBed.inject(ModelsEffects);
+      effects.loadModels$.subscribe((result) => {
+        emits.push(result);
+      });
+
+      expect(emits[0]).toEqual(ModelsActions.modelsLoaded({ models: modelList }));
+      expect(emits.length).toBe(1);
+      expect(getFileVersionsSpy).not.toHaveBeenCalled();
     });
 
     it('should filter out models with only one TC version', () => {
@@ -324,7 +365,7 @@ describe(ModelsEffects.name, () => {
       jest.spyOn(serviceStub, 'loadModels').mockReturnValue(of(modelList));
       jest.spyOn(serviceStub, 'getFileVersions').mockReturnValue(of(singleVersion));
 
-      actions$.next(ModelsActions.loadModels({ estimateId: 'estimateId', includeFileDownloadURL: true }));
+      actions$.next(ModelsActions.loadModels({ estimateId: 'estimateId', includeFileDownloadURL: true, checkNewVersionAvailability: true }));
 
       const emits = [];
       const effects = TestBed.inject(ModelsEffects);
@@ -341,7 +382,7 @@ describe(ModelsEffects.name, () => {
     it('should emit an error action when there has been error retrieving models', () => {
       const includeFileDownloadURL = true;
       actions$.next(
-        ModelsActions.loadModels({ estimateId: 'estimateId', includeFileDownloadURL: includeFileDownloadURL })
+        ModelsActions.loadModels({ estimateId: 'estimateId', includeFileDownloadURL: includeFileDownloadURL, checkNewVersionAvailability: true })
       );
 
       const serviceStub = TestBed.inject(ModelsService);

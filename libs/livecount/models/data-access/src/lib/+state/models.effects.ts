@@ -55,9 +55,15 @@ export class ModelsEffects {
       switchMap((_action) => {
         return this.modelsService.loadModels(_action.estimateId, _action.includeFileDownloadURL).pipe(
           switchMap((models) => {
+            const modelsLoadedAction = of(ModelsActions.modelsLoaded({ models }));
+
+            if (!_action.checkNewVersionAvailability) {
+              return modelsLoadedAction;
+            }
+
             if (!models.length) {
               return concat(
-                of(ModelsActions.modelsLoaded({ models })),
+                modelsLoadedAction,
                 of(ModelsActions.checkVersionAvailability({ fileVersions: [] }))
               );
             }
@@ -76,7 +82,7 @@ export class ModelsEffects {
             });
 
             return concat(
-              of(ModelsActions.modelsLoaded({ models })),
+              modelsLoadedAction,
               forkJoin(checks$).pipe(
                 map((results) =>
                   results.filter((r) => r != null && r.tcVersions.length > 1)
