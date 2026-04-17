@@ -76,7 +76,8 @@
       "addTakeoff": "Hoeveelheid toevoegen"
     },
     "addTakeoffElement": {
-      "addTakeoffElementToolTipText": "Nieuw element aan geselecteerde item toevoegen",
+      "addTakeoffElementToolTipTextEnabled": "Element toevoegen aan calculatie-item",
+      "addTakeoffElementToolTipTextDisabled": "Selecteer een item om een nieuw element aan toe te voegen",
       "addTakeoffElement": "Element toevoegen"
     }
   },
@@ -89,7 +90,8 @@
     "warningMessage": "At least one property must be selected"
   },
   "deleteTakeoff": {
-    "deleteItem": "Item verwijderen",
+    "deleteEnabled": "Item(s) of element(en) verwijderen",
+    "deleteDisabled": "Selecteer item(s) of element(en) om te verwijderen",
     "deleteSuccessful": "Succesvol verwijderd",
     "deleteFailed": "Kon niet worden verwijderd",
     "deleteTakeoffHeader": "Item permanent verwijderen?",

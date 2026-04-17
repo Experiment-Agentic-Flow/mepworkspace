@@ -1,7 +1,13 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
-import { ModusWcButton, ModusWcCheckbox, ModusWcCollapse, ModusWcTextInput } from '@trimble-oss/moduswebcomponents-angular';
-import { TranslocoModule } from '@jsverse/transloco';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
+import {
+  ModusWcButton,
+  ModusWcCheckbox,
+  ModusWcCollapse,
+  ModusWcTextInput,
+} from '@trimble-oss/moduswebcomponents-angular';
+import { featureScopeFactory } from '../../transloco.scope';
 import { FilterOption } from '../filter-panel.models';
 
 /**
@@ -11,13 +17,13 @@ import { FilterOption } from '../filter-panel.models';
 @Component({
   selector: 'fabui-filter-section',
   standalone: true,
-  imports: [
-    CommonModule,
-    TranslocoModule,
-    ModusWcCheckbox,
-    ModusWcTextInput,
-    ModusWcButton,
-    ModusWcCollapse,
+  imports: [CommonModule, TranslocoModule, ModusWcCheckbox, ModusWcTextInput, ModusWcButton, ModusWcCollapse],
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    },
   ],
   templateUrl: './filter-section.component.html',
   styleUrls: ['./filter-section.component.scss'],
@@ -88,7 +94,6 @@ export class FilterSectionComponent {
     const isSelected = this.isOptionSelected(value);
     this.selectionChanged.emit({ value, selected: !isSelected });
   }
-
 
   onSelectAll(): void {
     this.selectAll.emit();

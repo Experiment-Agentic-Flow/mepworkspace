@@ -64,25 +64,29 @@
               </button>
             </modus-wc-tooltip>
 
-            <div
-              class="required-fields-wrapper"
-              (mouseenter)="showRequiredFieldsPopup()"
-              (mouseleave)="hideRequiredFieldsPopup()"
-            >
-              <button class="status-btn status-warning">
-                <modus-wc-icon name="alert" size="xs"></modus-wc-icon>
-                <span>1 required field unmapped</span>
-              </button>
+            @if (unmappedRequiredCount() > 0) {
+              <div
+                class="required-fields-wrapper"
+                (mouseenter)="showRequiredFieldsPopup()"
+                (mouseleave)="hideRequiredFieldsPopup()"
+              >
+                <button class="status-btn status-warning">
+                  <modus-wc-icon name="alert" size="xs"></modus-wc-icon>
+                  <span>{{ unmappedRequiredCount() }} required field(s) unmapped</span>
+                </button>
 
-              @if (isRequiredFieldsPopupOpen()) {
-                <div class="popup-content">
-                  <div class="popup-body">
-                    <div class="popup-title">Required EDMS Field Unmapped:</div>
-                    <div class="popup-subtitle">COL3<span class="required-asterisk">*</span></div>
+                @if (isRequiredFieldsPopupOpen()) {
+                  <div class="popup-content">
+                    <div class="popup-body">
+                      <div class="popup-title">Required EDMS Fields Unmapped:</div>
+                      @for (field of unmappedRequiredFields(); track field.name) {
+                        <div class="popup-subtitle">{{ field.name }}<span class="required-asterisk">*</span></div>
+                      }
+                    </div>
                   </div>
-                </div>
-              }
-            </div>
+                }
+              </div>
+            }
           </div>
         }
 
@@ -92,19 +96,31 @@
             custom-class="cancel-btn"
             size="sm"
             variant="borderless"
-            (click)="onCancel()"
+            (buttonClick)="onCancel()"
           >
             Cancel
           </modus-wc-button>
 
           @if (showBackButton()) {
-            <modus-wc-button color="tertiary" custom-class="back-btn" size="sm" variant="outlined" (click)="onBack()">
+            <modus-wc-button
+              color="tertiary"
+              custom-class="back-btn"
+              size="sm"
+              variant="outlined"
+              (buttonClick)="onBack()"
+            >
               <modus-wc-icon name="arrow_back" size="xs"></modus-wc-icon>
               Back
             </modus-wc-button>
           }
 
-          <modus-wc-button color="primary" custom-class="continue-btn" size="sm" (click)="onContinue()">
+          <modus-wc-button
+            color="primary"
+            custom-class="continue-btn"
+            size="sm"
+            [disabled]="isContinueDisabled()"
+            (buttonClick)="onContinue()"
+          >
             Continue
             <modus-wc-icon name="arrow_next" size="xs"></modus-wc-icon>
           </modus-wc-button>
