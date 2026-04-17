@@ -506,32 +506,6 @@ describe('Models Reducer', () => {
     });
   });
 
-  describe('handleModelConversionFailure', () => {
-    it('should reset spinner and flag states without modifying modelsList', () => {
-      const state = {
-        ...initialState,
-        modelsList: [
-          { id: '123', activeVersion: { name: 'failed-model' } },
-          { id: '456', activeVersion: { name: 'good-model' } },
-        ],
-        modelConversionInProgress: 50,
-        isModelsOperationInProgress: true,
-      };
-      const action = ModelsActions.handleModelConversionFailure({ jobModelId: '123' });
-      const result: ModelsState = modelsReducer(<any>state, action);
-
-      // modelsList should NOT be modified — the reload effect handles server reconciliation
-      expect(result.modelsList.length).toBe(2);
-      expect(result.modelsList[0].id).toBe('123');
-      expect(result.modelsList[1].id).toBe('456');
-
-      // Should reset all flags
-      expect(result.isModelsOperationInProgress).toBe(false);
-      expect(result.model3DTakeoffItemsAdded).toBe(false);
-      expect(result.modelConversionInProgress).toBeUndefined();
-    });
-  });
-
   describe('updateModelConversionInProgress', () => {
     it('should update modelConversionInProgress to the specified percentage', () => {
       const state = {

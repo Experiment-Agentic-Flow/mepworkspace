@@ -132,12 +132,6 @@ export const partialModelsReducer = createReducer<ModelsState>(
     model3DTakeoffItemsAdded: false,
     modelConversionInProgress: undefined,
   })),
-  on(ModelsActions.handleModelConversionFailure, (state, action) => ({
-    ...state,
-    isModelsOperationInProgress: false,
-    model3DTakeoffItemsAdded: false,
-    modelConversionInProgress: undefined,
-  })),
   on(ModelsActions.updateModelConversionInProgress, (state, action) => ({
     ...state,
     modelConversionInProgress: action.percentage,
