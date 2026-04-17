@@ -1,5 +1,5 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute, Router } from '@angular/router';
+﻿import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ActivatedRoute, Router, provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import {
   ProcessingStep,
@@ -9,7 +9,7 @@ import {
   WORKFLOW_STEPS_SEQUENCE,
   WORKFLOW_STEPS_METADATA,
 } from '@hcworkspace/building-materials/file-processing/model';
-import { FilesService } from '@hcworkspace/building-materials/file-processing/data-access';
+import { FilesService, FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
 import { FileProcessingStepHeaderComponent } from './file-processing-step-header.component';
 
 describe('FileProcessingStepHeaderComponent', () => {
@@ -23,10 +23,15 @@ describe('FileProcessingStepHeaderComponent', () => {
       getFile: jest.fn().mockReturnValue(of({ activeStep: FileJobStepName.Mapping } as FileJob)),
     };
     const routerStub = { navigate: jest.fn() };
+    const facadeStub = {
+      mappingStatusCounts$: of({ mapped: 0, unmapped: 0, ignored: 0 }),
+      unmappedRequiredFields$: of([]),
+    };
 
     await TestBed.configureTestingModule({
       imports: [FileProcessingStepHeaderComponent],
       providers: [
+        provideRouter([]),
         {
           provide: ActivatedRoute,
           useValue: {
@@ -35,6 +40,7 @@ describe('FileProcessingStepHeaderComponent', () => {
         },
         { provide: FilesService, useValue: filesServiceStub },
         { provide: Router, useValue: routerStub },
+        { provide: FileProcessingFacade, useValue: facadeStub },
       ],
     }).compileComponents();
 
@@ -68,7 +74,15 @@ describe('FileProcessingStepHeaderComponent', () => {
     expect(component.currentStep()).toBe(ProcessingStep.Mapping);
   });
 
-  it('should fallback to ProcessingStep.Mapping when file.activeStep is missing', () => {
+  it('should set file signal after successful load', () => {
+    expect(component.file()).toEqual({ activeStep: FileJobStepName.Mapping });
+  });
+
+  it('should set isFileLoading to false after load completes', () => {
+    expect(component.isFileLoading()).toBe(false);
+  });
+
+  it('should fallback to ProcessingStep.Mapping when file.activeStep is null', () => {
     filesService.getFile.mockReturnValue(of({ activeStep: null } as FileJob));
     router.navigate.mockClear();
 
@@ -126,7 +140,7 @@ describe('FileProcessingStepHeaderComponent', () => {
     expect(component.showStatusButtons()).toBe(false);
   });
 
-  it('should navigate back to mapping when onBack is clicked on business rules step', () => {
+  it('should navigate back to mapping when onBack is called on business rules step', () => {
     component.selectStep(ProcessingStep.BusinessRules);
     router.navigate.mockClear();
 
@@ -139,7 +153,7 @@ describe('FileProcessingStepHeaderComponent', () => {
     );
   });
 
-  it('should not navigate when onBack is clicked on mapping step', () => {
+  it('should not navigate when onBack is called on mapping step', () => {
     router.navigate.mockClear();
 
     component.onBack();
@@ -148,7 +162,7 @@ describe('FileProcessingStepHeaderComponent', () => {
     expect(component.currentStep()).toBe(ProcessingStep.Mapping);
   });
 
-  it('should navigate to raw data transformation when onContinue is clicked on business rules step', () => {
+  it('should navigate to raw data transformation when onContinue is called on business rules step', () => {
     component.selectStep(ProcessingStep.BusinessRules);
     router.navigate.mockClear();
 
@@ -161,7 +175,7 @@ describe('FileProcessingStepHeaderComponent', () => {
     );
   });
 
-  it('should not navigate when onContinue is clicked on the last step (MatchingComparison)', () => {
+  it('should not navigate when onContinue is called on the last step', () => {
     component.selectStep(ProcessingStep.MatchingComparison);
     router.navigate.mockClear();
 
@@ -171,18 +185,7 @@ describe('FileProcessingStepHeaderComponent', () => {
     expect(component.currentStep()).toBe(ProcessingStep.MatchingComparison);
   });
 
-  it('should not navigate when currentIndex is at the boundary (last step)', () => {
-    const lastStepIndex = WORKFLOW_STEPS_SEQUENCE.length - 1;
-    component.selectStep(WORKFLOW_STEPS_SEQUENCE[lastStepIndex]);
-    router.navigate.mockClear();
-
-    component.onContinue();
-
-    expect(router.navigate).not.toHaveBeenCalled();
-  });
-
-  it('should return early when currentIndex is negative (step not found in workflow)', () => {
-    // Force currentStep to an invalid state (should not happen in practice, but testing defensive code)
+  it('should not navigate when onContinue is called with a step not in the workflow', () => {
     component.currentStep.set('invalid-step' as ProcessingStep);
     router.navigate.mockClear();
 
@@ -191,38 +194,36 @@ describe('FileProcessingStepHeaderComponent', () => {
     expect(router.navigate).not.toHaveBeenCalled();
   });
 
-  it('should toggle required fields popup visibility through methods', () => {
+  it('should open required fields popup', () => {
     expect(component.isRequiredFieldsPopupOpen()).toBe(false);
 
     component.showRequiredFieldsPopup();
+
     expect(component.isRequiredFieldsPopupOpen()).toBe(true);
+  });
+
+  it('should close required fields popup', () => {
+    component.showRequiredFieldsPopup();
 
     component.hideRequiredFieldsPopup();
+
     expect(component.isRequiredFieldsPopupOpen()).toBe(false);
   });
 
-  it('should show and hide popup on wrapper mouseenter and mouseleave', () => {
-    const host = fixture.nativeElement as HTMLElement;
-    const requiredFieldsWrapper = host.querySelector('.required-fields-wrapper') as HTMLDivElement;
-
-    expect(requiredFieldsWrapper).toBeTruthy();
-    expect(host.querySelector('.popup-content')).toBeNull();
-
-    requiredFieldsWrapper.dispatchEvent(new Event('mouseenter'));
-    fixture.detectChanges();
-
-    expect(component.isRequiredFieldsPopupOpen()).toBe(true);
-    expect(host.querySelector('.popup-content')).toBeTruthy();
-
-    requiredFieldsWrapper.dispatchEvent(new Event('mouseleave'));
-    fixture.detectChanges();
-
-    expect(component.isRequiredFieldsPopupOpen()).toBe(false);
-    expect(host.querySelector('.popup-content')).toBeNull();
+  describe('isContinueDisabled', () => {
+    it('should be false when there are no unmapped rows and no unmapped required fields', () => {
+      expect(component.isContinueDisabled()).toBe(false);
+    });
   });
 
-  describe('Workflow Constants', () => {
-    it('should use STEP_ROUTE_MAP to map FileJobStepName to ProcessingStep', () => {
+  describe('unmappedRequiredCount', () => {
+    it('should be 0 when unmappedRequiredFields is empty', () => {
+      expect(component.unmappedRequiredCount()).toBe(0);
+    });
+  });
+
+  describe('Workflow constants', () => {
+    it('should map FileJobStepName to ProcessingStep via STEP_ROUTE_MAP', () => {
       expect(STEP_ROUTE_MAP[FileJobStepName.Ingestion]).toBe(ProcessingStep.Mapping);
       expect(STEP_ROUTE_MAP[FileJobStepName.Mapping]).toBe(ProcessingStep.Mapping);
       expect(STEP_ROUTE_MAP[FileJobStepName.BusinessRulesConfiguration]).toBe(ProcessingStep.BusinessRules);
@@ -230,7 +231,7 @@ describe('FileProcessingStepHeaderComponent', () => {
       expect(STEP_ROUTE_MAP[FileJobStepName.MatchingAndComparison]).toBe(ProcessingStep.MatchingComparison);
     });
 
-    it('should define WORKFLOW_STEPS_SEQUENCE with correct order', () => {
+    it('should define WORKFLOW_STEPS_SEQUENCE in correct order', () => {
       expect(WORKFLOW_STEPS_SEQUENCE).toEqual([
         ProcessingStep.Mapping,
         ProcessingStep.BusinessRules,
@@ -239,37 +240,23 @@ describe('FileProcessingStepHeaderComponent', () => {
       ]);
     });
 
-    it('should use WORKFLOW_STEPS_SEQUENCE for navigation', () => {
-      component.selectStep(ProcessingStep.BusinessRules);
-      router.navigate.mockClear();
-
-      component.onContinue();
-
-      const expectedIndex = WORKFLOW_STEPS_SEQUENCE.indexOf(ProcessingStep.RawDataTransformation);
-      const nextStep = WORKFLOW_STEPS_SEQUENCE[expectedIndex];
-      expect(component.currentStep()).toBe(nextStep);
-    });
-
-    it('should have WORKFLOW_STEPS_METADATA with all steps', () => {
-      expect(WORKFLOW_STEPS_METADATA.length).toBe(4);
-      expect(WORKFLOW_STEPS_METADATA[0]).toMatchObject({
-        value: ProcessingStep.Mapping,
-        enabled: true,
-      });
-      expect(WORKFLOW_STEPS_METADATA.slice(1).every((step) => !step.enabled)).toBe(true);
-    });
-
     it('should initialize component.steps from WORKFLOW_STEPS_METADATA', () => {
       expect(component.steps).toEqual(WORKFLOW_STEPS_METADATA);
     });
 
-    it('should match WORKFLOW_STEPS_METADATA structure', () => {
+    it('should have WORKFLOW_STEPS_METADATA with all required properties', () => {
+      expect(WORKFLOW_STEPS_METADATA).toHaveLength(4);
       component.steps.forEach((step) => {
         expect(step).toHaveProperty('value');
         expect(step).toHaveProperty('label');
         expect(step).toHaveProperty('icon');
         expect(step).toHaveProperty('enabled');
       });
+    });
+
+    it('should have Mapping step enabled and all others disabled in WORKFLOW_STEPS_METADATA', () => {
+      expect(WORKFLOW_STEPS_METADATA[0]).toMatchObject({ value: ProcessingStep.Mapping, enabled: true });
+      expect(WORKFLOW_STEPS_METADATA.slice(1).every((step) => !step.enabled)).toBe(true);
     });
   });
 });

@@ -24,15 +24,16 @@ export class CostAllocationGridConfig {
       height: '100%',
       columns: this.columnDefinitions.getColumns(),
       editing: {
-        allowUpdating: false
+        allowUpdating: false,
       },
       selection: createSelectionOptions({
         mode: 'multiple',
-        showCheckBoxesMode: 'onClick'
+        showCheckBoxesMode: 'onClick',
       }),
       sorting: {
         mode: 'multiple',
       },
+      syncLookupFilterValues: false,
       filterRow: {
         visible: true,
       },

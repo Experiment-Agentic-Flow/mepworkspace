@@ -46,6 +46,7 @@ export class WorkbenchAssemblyContentItemMapper {
       itemProps: {
         itemType: 'Assembly',
       },
+      designationKey: assembly.designationKey,
     };
 
     if (item.children.length > 0) {

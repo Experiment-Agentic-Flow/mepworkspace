@@ -266,7 +266,10 @@ export class SplitWindowDrawingComponent implements AfterViewInit, OnDestroy, On
 
   private resetRunOnTakeoffQuantityCleared() {
     this.splitWindowDrawingFacade.takeoffQuantityCleared$
-      .pipe(takeUntilDestroyed(), withLatestFrom(this.splitWindowDrawingFacade.activeTakeoff$))
+      .pipe(
+        takeUntilDestroyed(),
+        withLatestFrom(this.splitWindowDrawingFacade.activeTakeoff$)
+      )
       .subscribe(([_, takeoff]) => {
         this.setTakeoffTool(takeoff.measureType, takeoff.itemDescription);
         this.takeoffAutomaticFittingService.clearSolutions();

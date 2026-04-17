@@ -1,17 +1,29 @@
 <form autocomplete="off" [formGroup]="takeoffForm" *transloco="let t; read: 'assembliesTakeoffFeature.takeoffPanel'">
-  <div class="theme-form-group">
+  <div id="descriptionSection" class="theme-form-group">
     @if (showDescription) {
-      <mep-item-description
-        formControlName="description"
-        [isEditable]="assemblyCategory !== 'Designation'"
-        [isMultiLine]="true"
-        [isRequired]="true"
-      ></mep-item-description>
-      @if (takeoffForm.controls.description.errors?.notUniqueDescription) {
-        <div class="theme-input-error-message" data-test-error="notUniqueDescription">
-          {{ t('assemblyDescriptionNotUnique') }}
+      @if (assemblyCategory === 'Designation' && !isEditMode) {
+        <div class="key-section">
+          <label class="theme-input-label" data-test-label="key">
+            {{ 'assembliesTakeoffFeature.takeoffPanel.key' | transloco }}
+          </label>
+          <div class="theme-input-value">
+            {{ assemblyKey$ | async }}
+          </div>
         </div>
       }
+      <div class="description-section">
+        <mep-item-description
+          formControlName="description"
+          [isEditable]="assemblyCategory !== 'Designation'"
+          [isMultiLine]="true"
+          [isRequired]="true"
+        ></mep-item-description>
+        @if (takeoffForm.controls.description.errors?.notUniqueDescription) {
+          <div class="theme-input-error-message" data-test-error="notUniqueDescription">
+            {{ t('assemblyDescriptionNotUnique') }}
+          </div>
+        }
+      </div>
     }
 
     <input type="hidden" id="allAbsoluteInput" formControlName="allAbsolute" />
@@ -25,22 +37,5 @@
       [isLengthDisabled]="isLengthDisabled$ | async"
       [isFocused]="true"
     ></mep-takeoff-measure>
-
-    @if (showParallelRuns) {
-      <div class="parallel-runs-div">
-        <label class="theme-input-label" data-test-label="parallelRuns">{{ t('parallelRuns') }}</label>
-        <dx-number-box
-          id="parallelRunsInput"
-          class="parallel-runs-input"
-          valueChangeEvent="keyup"
-          formControlName="parallelRuns"
-          data-test-input="parallelRuns"
-          [format]="'#,##0'"
-          [min]="1"
-          [max]="100"
-        >
-        </dx-number-box>
-      </div>
-    }
   </div>
 </form>

@@ -39,7 +39,7 @@ export class UploadFileModalComponent implements OnInit {
   readonly showMetadata = signal(false);
   readonly showFileToast = signal(false);
   readonly toastInfo = signal<{ message: string; type: 'error' | 'success' } | null>(null);
-  fileInfoStatus = linkedSignal<UploadFileStatus | undefined, UploadFileStatus | undefined>({
+  fileInfoStatus = linkedSignal<UploadFileStatus | undefined | null, UploadFileStatus | undefined>({
     source: () => this.uploadFileStatus(),
     computation: (status, previous) =>
       status === UploadFileStatus.Done || status === UploadFileStatus.Failed ? status : previous?.value,
@@ -70,6 +70,7 @@ export class UploadFileModalComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.fileProcessingFacade.getManufacturers();
     this.fileProcessingFacade.uploadFileSuccess$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((res) => {
       this.showSuccessMessage(`${res.response.fileName ?? 'File'} ${this.toastMessages.saveSuccess}`);
       this.uploadedFileMetadataComponent()?.uploadFileMetadataForm.reset();
@@ -91,7 +92,7 @@ export class UploadFileModalComponent implements OnInit {
     }
 
     const ext = file.name.split('.').pop()?.toLowerCase();
-    if (!this.validFileTypes.includes(ext)) {
+    if (!ext || !this.validFileTypes.includes(ext)) {
       this.showValidationError(this.toastMessages.invalidFormat);
       return;
     }
@@ -125,10 +126,6 @@ export class UploadFileModalComponent implements OnInit {
     this.onCancelUpload();
   }
 
-  onManufacturerSearch(searchText: string): void {
-    this.fileProcessingFacade.getManufacturers(searchText);
-  }
-
   closeDiscardModal(): void {
     document.querySelector<HTMLDialogElement>('#discard-upload-modal')?.close();
   }
@@ -142,8 +139,11 @@ export class UploadFileModalComponent implements OnInit {
 
   onSave(): void {
     const form = this.uploadedFileMetadataComponent()?.uploadFileMetadataForm;
+    const file = this.selectedFile();
 
-    if (!form) return;
+    if (!form || !file) {
+      return;
+    }
     form.markAllAsTouched();
     if (form.valid) {
       const rawValue = form.getRawValue() as FileMetadata;
@@ -151,7 +151,7 @@ export class UploadFileModalComponent implements OnInit {
         ? moment.utc(rawValue.priceEffectiveAt, 'MM/DD/YYYY').format('YYYY-MM-DD HH:mm:ss[Z]')
         : rawValue.priceEffectiveAt;
       const metadata: FileMetadata = { ...rawValue, priceEffectiveAt: isoDate };
-      this.fileProcessingFacade.uploadFile(this.selectedFile(), metadata);
+      this.fileProcessingFacade.uploadFile(file, metadata);
     }
   }
 

@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { MepGridViewsFacade } from '@hcworkspace/livecount/mep-grid-views/data-access';
+import { GridViewsFacade } from '@hcworkspace/shared/estimating/grid-views/data-access';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { Model3D, StatusType } from '@hcworkspace/livecount/models/model';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -19,7 +19,7 @@ describe('QuantityTakeoffFeatureStateService', () => {
   let mepAuthenticateFacadeStub: MepAuthenticateFacade;
   let estimatesFacadeStub: EstimatesFacade;
   let drawingsFacadeStub: DrawingsFacade;
-  let mepGridViewsFacadeStub: MepGridViewsFacade;
+  let mepGridViewsFacadeStub: GridViewsFacade;
   let customerFacade: CustomerFacade;
   let modelsFacade: ModelsFacade;
 
@@ -45,7 +45,7 @@ describe('QuantityTakeoffFeatureStateService', () => {
       allActiveDrawings$: EMPTY,
     });
 
-    mepGridViewsFacadeStub = MockService(MepGridViewsFacade, {
+    mepGridViewsFacadeStub = MockService(GridViewsFacade, {
       views$: EMPTY,
       isApplicationSettingsGroupExists$: EMPTY,
     });
@@ -76,7 +76,7 @@ describe('QuantityTakeoffFeatureStateService', () => {
           useFactory: () => drawingsFacadeStub,
         },
         {
-          provide: MepGridViewsFacade,
+          provide: GridViewsFacade,
           useValue: mepGridViewsFacadeStub,
         },
         {
