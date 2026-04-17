@@ -77,10 +77,22 @@
             <span class="rotation-suffix">°</span>
           </div>
           <div class="rotation-stepper" (click)="$event.stopPropagation()">
-            <button type="button" class="rotation-stepper-button" aria-label="Increase rotation" (click)="stepRotation(1, rotationInput)">
+            <button type="button" class="rotation-stepper-button" aria-label="Increase rotation"
+              (mousedown)="startContinuousStep(1, rotationInput)"
+              (mouseup)="stopContinuousStep()"
+              (mouseleave)="stopContinuousStep()"
+              (touchstart)="startContinuousStep(1, rotationInput); $event.preventDefault()"
+              (touchend)="stopContinuousStep()"
+              (touchcancel)="stopContinuousStep()">
               <span class="rotation-stepper-icon rotation-stepper-icon--up" aria-hidden="true"></span>
             </button>
-            <button type="button" class="rotation-stepper-button" aria-label="Decrease rotation" (click)="stepRotation(-1, rotationInput)">
+            <button type="button" class="rotation-stepper-button" aria-label="Decrease rotation"
+              (mousedown)="startContinuousStep(-1, rotationInput)"
+              (mouseup)="stopContinuousStep()"
+              (mouseleave)="stopContinuousStep()"
+              (touchstart)="startContinuousStep(-1, rotationInput); $event.preventDefault()"
+              (touchend)="stopContinuousStep()"
+              (touchcancel)="stopContinuousStep()">
               <span class="rotation-stepper-icon rotation-stepper-icon--down" aria-hidden="true"></span>
             </button>
           </div>
