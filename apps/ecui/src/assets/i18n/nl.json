@@ -81,9 +81,9 @@
     "default": "nl - License Not Found!"
   },
   "invalidLicense": {
-    "title": "Er is geen licentie gevonden.",
-    "message": "Er is geen Estimation Construct-licentie gevonden voor dit e-mailadres. Neem contact op met uw systeembeheerder om een licentie toe te wijzen of te verlengen.",
-    "logOut": "Afmelden"
+    "title": "nl - Uh-oh. No license was found.",
+    "message": "nl - No Estimation Construct license associated with this email was found. Don’t let your time with Estimation Construct end! Contact your system administrator today to renew your license.",
+    "logOut": "nl - Log out"
   },
   "listManager": {
     "assign": "nl - Assign",
