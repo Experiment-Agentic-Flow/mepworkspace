@@ -7,7 +7,6 @@ import {
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { SessionStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { TranslocoService } from '@jsverse/transloco';
 import { TakeoffItemGridConfig, ValidEditOperations } from './configuration/takeoff-item-grid-config';
 import { TakeoffItemGridComponent } from './quantity-takeoff-item-grid.component';
@@ -61,7 +60,6 @@ let translocoService: jest.Mocked<Partial<TranslocoService>>;
 let quantityTakeoffManagerFacade: jest.Mocked<Partial<QuantityTakeoffManagerFacade>>;
 let toastService: jest.Mocked<Partial<MepToastService>>;
 let dialogService: jest.Mocked<Partial<MepDialogService>>;
-let sessionStorage: jest.Mocked<Partial<SessionStorageService>>;
 let mepGridViewsApiService: Partial<GridViewsApi>;
 let isGridEditedSignal = signal(false);
 let estimatesApi: jest.Mocked<Partial<EstimatesApi>>;
@@ -192,9 +190,6 @@ describe(TakeoffItemGridComponent.name, () => {
     dialogService = {
       customDialog: jest.fn(),
     };
-    sessionStorage = {
-      set: jest.fn(),
-    };
     isGridEditedSignal = signal(false);
     mepGridViewsApiService = {
       setDefaultView: jest.fn(),
@@ -229,7 +224,6 @@ describe(TakeoffItemGridComponent.name, () => {
         { provide: MepToastService, useFactory: () => MockService(MepToastService) },
         { provide: EstimatesApi, useFactory: () => estimatesApi },
         { provide: MepDialogService, useValue: dialogService },
-        { provide: SessionStorageService, useValue: sessionStorage },
         { provide: TranslocoService, useValue: translocoService },
         { provide: GridViewsApi, useValue: mepGridViewsApiService },
         { provide: MepToastService, useValue: toastService },
