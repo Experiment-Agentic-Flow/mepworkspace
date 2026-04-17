@@ -75,6 +75,7 @@ export class SplitWindowDrawingComponent implements AfterViewInit, OnDestroy, On
       .pipe(takeUntilDestroyed())
       .subscribe((isPrimaryDrawingDetached) => {
         if (!isPrimaryDrawingDetached) {
+          this.syncSearchTextStateToMainWindow();
           window.self.close();
           this.focusMainApplicationWindow();
         }
@@ -82,6 +83,14 @@ export class SplitWindowDrawingComponent implements AfterViewInit, OnDestroy, On
 
     if (window['stateOptions'] && window['stateOptions'].selectedDrawingId) {
       this.drawingsApi.selectDrawing(window['stateOptions'].selectedDrawingId);
+    }
+
+    const isSearchTextVisible = window['stateOptions']?.isSearchTextVisible;
+    if (
+      typeof isSearchTextVisible === 'boolean' &&
+      this.sharedGraphicalTakeoffApi.isSearchTextVisible() !== isSearchTextVisible
+    ) {
+      this.sharedGraphicalTakeoffApi.toggleSearchText();
     }
 
     this.prepareAnnotationLink();
@@ -266,7 +275,10 @@ export class SplitWindowDrawingComponent implements AfterViewInit, OnDestroy, On
 
   private resetRunOnTakeoffQuantityCleared() {
     this.splitWindowDrawingFacade.takeoffQuantityCleared$
-      .pipe(takeUntilDestroyed(), withLatestFrom(this.splitWindowDrawingFacade.activeTakeoff$))
+      .pipe(
+        takeUntilDestroyed(),
+        withLatestFrom(this.splitWindowDrawingFacade.activeTakeoff$)
+      )
       .subscribe(([_, takeoff]) => {
         this.setTakeoffTool(takeoff.measureType, takeoff.itemDescription);
         this.takeoffAutomaticFittingService.clearSolutions();
@@ -275,8 +287,16 @@ export class SplitWindowDrawingComponent implements AfterViewInit, OnDestroy, On
 
   @HostListener('window:beforeunload')
   beforeUnloadHandler() {
+    this.syncSearchTextStateToMainWindow();
     this.splitWindowDrawingFacade.combineWindowDrawing();
     this.focusMainApplicationWindow();
+  }
+
+  private syncSearchTextStateToMainWindow(): void {
+    const mainWindow = window.open('', PRIMARY_APPLICATION_WINDOW_NAME);
+    if (mainWindow) {
+      mainWindow['returnStateOptions'] = { isSearchTextVisible: this.sharedGraphicalTakeoffApi.isSearchTextVisible() };
+    }
   }
 
   private focusMainApplicationWindow() {

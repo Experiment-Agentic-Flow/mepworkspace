@@ -1,0 +1,43 @@
+@use '../../core/colors.scss' as colors;
+@use '../../core/font.scss' as font;
+@use '../../core/theme-variables.scss' as theme-variables;
+
+:host ::ng-deep {
+  dx-accordion.mep-collapsible {
+    .dx-accordion-item {
+      border: none;
+    }
+
+    // Delay overflow: visible until accordion expansion should of completed to prevent visual glitches.
+    // Dropdowns inside accordion bodies remain clipped during the 0.5s animation, then can overflow once fully expanded.
+    .dx-accordion-item-opened {
+      animation: delayOverflow 0.5s forwards;
+      .dx-accordion-item-body {
+        animation: delayOverflow 0.5s forwards;
+      }
+    }
+    @keyframes delayOverflow {
+      0%,
+      99% {
+        overflow: hidden;
+      }
+      100% {
+        overflow: visible;
+      }
+    }
+
+    .dx-accordion-item-title {
+      @include font.h5text;
+      height: theme-variables.$spacing-06;
+      border-color: colors.$col_neutral_white;
+      background-color: colors.$col_neutral_gray_light;
+      padding: 10px 4px 10px 8px !important;
+    }
+    .dx-accordion-item-body {
+      padding: var(--mep-collapsible-padding, 12px 16px 12px 16px) !important;
+    }
+    .dx-state-focused.dx-accordion-item {
+      border-color: colors.$col_neutral_white;
+    }
+  }
+}

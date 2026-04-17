@@ -6,7 +6,7 @@ const baseConfig = jestConfigBuilder('fabui', {
     global: {
       statements: 90,
       branches: 90,
-      functions: 80,
+      functions: 90,
       lines: 90,
     },
   },
