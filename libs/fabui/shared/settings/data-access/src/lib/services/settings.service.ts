@@ -15,9 +15,6 @@ export class SettingsService {
   private readonly dataAccessConfig = inject(SettingsDataAccessConfig);
 
   getSettings(): Observable<SettingsResponse> {
-    //TODO: Test intentionally forcing an error to exercise failure handling
-    // return throwError(() => new Error('Forced settings service error for toast msg testing'));
-
     // TODO: Replace with real API call once backend is ready. Mocked response for now.
     return of({
       workshops: ['Fabrication Bay A', 'Fabrication Bay B', 'Assembly Floor'],
