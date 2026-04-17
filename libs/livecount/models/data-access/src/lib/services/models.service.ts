@@ -81,7 +81,7 @@ export class ModelsService {
     };
 
     return this.httpClient.patch<boolean>(
-      `${this.model3DQuantityTakeoffBaseURI}/Connect3DModel/3DModel/ActiveVersion/${updateModelActiveVersionRequest.modelId}`,
+      `${this.model3DQuantityTakeoffBaseURI}/Connect3DModel/${updateModelActiveVersionRequest.modelId}/version`,
       updateRequest
     );
   }
