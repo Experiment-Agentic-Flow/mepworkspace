@@ -27,6 +27,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { getTestScheduler, hot } from 'jasmine-marbles';
 import { EMPTY, Observable, of } from 'rxjs';
+import { ROUTE_PATHS } from '../../app.constants';
 import * as OrchestrationActions from '../orchestration.actions';
 import { LoginOrchestrationEffects } from './login-orchestration.effects';
 
@@ -93,6 +94,48 @@ describe('LoginOrchestrationEffects', () => {
   it('should be created', () => {
     const effects = TestBed.inject(LoginOrchestrationEffects);
     expect(effects).toBeTruthy();
+  });
+
+  describe('redirects', () => {
+    it('should navigate to api error page on load license failure', () => {
+      const router = TestBed.inject(Router);
+      const routerSpy = spyOn(router, 'navigate');
+      const subject = TestBed.inject(LoginOrchestrationEffects);
+
+      actions$ = hot('a', { a: LicenseActions.loadLicenseFailure({ error: '' }) });
+
+      expect(subject.userAccessError$).toBeObservable(
+        hot('a', { a: LicenseActions.loadLicenseFailure({ error: '' }) })
+      );
+      subject.userAccessError$.subscribe(() => {});
+      expect(routerSpy).toHaveBeenCalledWith([ROUTE_PATHS.API_ERROR]);
+    });
+
+    it('should navigate to api error page on load customers to select failure', () => {
+      const router = TestBed.inject(Router);
+      const routerSpy = spyOn(router, 'navigate');
+      const subject = TestBed.inject(LoginOrchestrationEffects);
+
+      actions$ = hot('a', { a: CustomerActions.LoadCustomersToSelectFailure({ error: '' }) });
+
+      expect(subject.userAccessError$).toBeObservable(
+        hot('a', { a: CustomerActions.LoadCustomersToSelectFailure({ error: '' }) })
+      );
+      subject.userAccessError$.subscribe(() => {});
+      expect(routerSpy).toHaveBeenCalledWith([ROUTE_PATHS.API_ERROR]);
+    });
+
+    it('should navigate to invalid license page on no customer available action', () => {
+      const router = TestBed.inject(Router);
+      const routerSpy = spyOn(router, 'navigate');
+      const subject = TestBed.inject(LoginOrchestrationEffects);
+
+      actions$ = hot('a', { a: CustomerActions.NoCustomerAvailable() });
+
+      expect(subject.invalidLicense$).toBeObservable(hot('a', { a: CustomerActions.NoCustomerAvailable() }));
+      subject.invalidLicense$.subscribe(() => {});
+      expect(routerSpy).toHaveBeenCalledWith([ROUTE_PATHS.INVALID_LICENSE]);
+    });
   });
 
   describe('sameCustomerSelection$', () => {
