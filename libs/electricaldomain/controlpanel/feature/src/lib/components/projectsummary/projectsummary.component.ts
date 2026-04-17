@@ -103,7 +103,7 @@ export class ProjectSummaryComponent implements OnInit, OnDestroy {
 
   navigateToBulkEdit(entityDiscriminator: string): void {
   this.router.navigate(['/bulkedit', this.projectId, entityDiscriminator]);
-}
+  }
 }
 
 export class NetworkSummary{
