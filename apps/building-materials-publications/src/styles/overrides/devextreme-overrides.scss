@@ -17,6 +17,11 @@
     border: none !important;
   }
 
+  &.dx-gridbase-container div.dx-datagrid-headers {
+    border-left: 1px solid $col_neutral_gray_0 !important;
+    border-right: 1px solid $col_neutral_gray_0 !important;
+  }
+
   .dx-datagrid-headers .dx-header-row {
     height: 48px;
   }
@@ -28,8 +33,6 @@
   .dx-datagrid-headers .dx-datagrid-content .dx-datagrid-table .dx-header-row {
     background: $col_neutral_gray_light;
     border-top: 1px solid $col_neutral_gray_0;
-    border-left: 1px solid $col_neutral_gray_0;
-    border-right: 1px solid $col_neutral_gray_0;
   }
 
   .dx-datagrid-headers .dx-datagrid-content .dx-datagrid-table .dx-header-row td[role='gridcell'] {

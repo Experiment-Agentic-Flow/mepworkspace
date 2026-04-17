@@ -78,6 +78,7 @@
         <div *dxTemplate>
           <mep-select-manufacturer
             [selectedValue]="wizardModel().manufacturer"
+            [publicationKey]="wizardModel().publicationType?.publicationKey"
             (manufacturerSelected)="handleManufacturerSelected($event)"
           ></mep-select-manufacturer>
         </div>

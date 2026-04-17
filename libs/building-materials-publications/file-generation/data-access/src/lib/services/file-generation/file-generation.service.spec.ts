@@ -1,6 +1,6 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 
 import {
   Export,
@@ -79,20 +79,14 @@ describe('FileGenerationService', () => {
   });
 
   describe('getManufacturers', () => {
-    it('should return mock manufacturers', fakeAsync(() => {
+    it('should call manufacturers http endpoint with publication key', () => {
       let result: Manufacturer[] | undefined;
+      const publicationKey = 1;
 
-      service.getManufacturers().subscribe((response) => {
-        result = response;
-      });
-
-      expect(result).toBeUndefined();
-
-      tick(500);
-
-      expect(result).toEqual([
+      const expectedResponse: Manufacturer[] = [
         {
-          id: '0',
+          docSelectKey: 1,
+          publicationKey: publicationKey,
           publicationType: 'ES',
           formatName: 'ES General',
           formatId: 2,
@@ -107,99 +101,13 @@ describe('FileGenerationService', () => {
           manufacturerZone: '800',
           issueDate: '03/23/2026',
         },
-        {
-          id: '1',
-          publicationType: 'ES',
-          formatName: 'ES General',
-          formatId: 2,
-          fieldSetName: 'ES General',
-          fieldSetId: 2,
-          section: '580',
-          page: '12',
-          manufacturerName: 'BXand Flex Fittings',
-          subtitle: '',
-          manufacturerUCC: '900070',
-          tscZone: '0',
-          manufacturerZone: '801',
-          issueDate: '03/03/2026',
-        },
-        {
-          id: '2',
-          publicationType: 'ED',
-          formatName: 'ED General',
-          formatId: 1,
-          fieldSetName: 'ED General',
-          fieldSetId: 1,
-          section: '360',
-          page: '20',
-          manufacturerName: 'Sea Gulloln',
-          subtitle: '',
-          manufacturerUCC: '785652',
-          tscZone: '0',
-          manufacturerZone: '802',
-          issueDate: '03/07/2026',
-        },
-        {
-          id: '3',
-          publicationType: 'ES',
-          formatName: 'ES General',
-          formatId: 2,
-          fieldSetName: 'ES Multiven',
-          fieldSetId: 3,
-          section: '40',
-          page: '20',
-          manufacturerName: 'Panasonic Ventilation Fans',
-          subtitle: '',
-          manufacturerUCC: '37988',
-          tscZone: '0',
-          manufacturerZone: '803',
-          issueDate: '03/10/2026',
-        },
-        {
-          id: '4',
-          publicationType: 'ES',
-          formatName: 'ES General',
-          formatId: 2,
-          fieldSetName: 'ES General',
-          fieldSetId: 2,
-          section: '40',
-          page: '20',
-          manufacturerName: 'Siltron',
-          subtitle: 'Removed 12:15',
-          manufacturerUCC: '37988',
-          tscZone: '0',
-          manufacturerZone: '803',
-          issueDate: '03/12/2026',
-        },
-      ]);
-    }));
-
-    it('should call manufacturers http endpoint when mockResponse is false', () => {
-      const expectedResponse: Manufacturer[] = [
-        {
-          id: '0',
-          publicationType: 'ES',
-          formatName: 'ES General',
-          formatId: 2,
-          fieldSetName: 'ES General',
-          fieldSetId: 2,
-          section: '290',
-          page: '12',
-          manufacturerName: 'Test Manufacturer',
-          subtitle: '',
-          manufacturerUCC: '051712',
-          tscZone: '0',
-          manufacturerZone: '800',
-          issueDate: '03/23/2026',
-        },
       ];
-      let result: Manufacturer[] | undefined;
 
-      service.getManufacturers(false).subscribe((response) => {
+      service.getManufacturers(publicationKey).subscribe((response) => {
         result = response;
       });
 
-      const request = httpTestingController.expectOne(`${baseUri}/manufacturers`);
+      const request = httpTestingController.expectOne(`${baseUri}/Selections/${publicationKey}`);
       expect(request.request.method).toBe('GET');
 
       request.flush(expectedResponse);

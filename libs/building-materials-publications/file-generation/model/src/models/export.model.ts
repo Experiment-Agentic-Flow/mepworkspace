@@ -37,6 +37,7 @@ export interface ExportChangesDetails {
 }
 
 export interface ExportParameters {
+  selectionId: number;
   manufacturerName: string;
   publicationType: string;
   formatId: number;

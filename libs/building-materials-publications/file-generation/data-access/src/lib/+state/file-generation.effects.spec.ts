@@ -43,7 +43,8 @@ describe('FileGenerationEffects', () => {
 
   const manufacturers: Manufacturer[] = [
     {
-      id: '0',
+      docSelectKey: 1,
+      publicationKey: 1,
       publicationType: 'ED',
       formatName: 'ED General',
       formatId: 1,
@@ -202,12 +203,15 @@ describe('FileGenerationEffects', () => {
   });
 
   describe('loadManufacturers$', () => {
+    const publicationKey = 1;
+
     it('should dispatch loadManufacturersSuccess when service call succeeds', (done) => {
       fileGenerationService.getManufacturers.mockReturnValue(of(manufacturers));
 
-      actions$ = of(FileGenerationActions.loadManufacturers());
+      actions$ = of(FileGenerationActions.loadManufacturers({ publicationKey }));
 
       effects.loadManufacturers$.subscribe((action) => {
+        expect(fileGenerationService.getManufacturers).toHaveBeenCalledWith(publicationKey);
         expect(fileGenerationService.getManufacturers).toHaveBeenCalledTimes(1);
         expect(action).toEqual(FileGenerationActions.loadManufacturersSuccess({ manufacturers }));
         done();
@@ -219,7 +223,7 @@ describe('FileGenerationEffects', () => {
         throwError(() => ({ message: 'Service failed to load manufacturers' }))
       );
 
-      actions$ = of(FileGenerationActions.loadManufacturers());
+      actions$ = of(FileGenerationActions.loadManufacturers({ publicationKey }));
 
       effects.loadManufacturers$.subscribe((action) => {
         expect(action).toEqual(
@@ -232,7 +236,7 @@ describe('FileGenerationEffects', () => {
     it('should dispatch loadManufacturersFailure with fallback message when error message is missing', (done) => {
       fileGenerationService.getManufacturers.mockReturnValue(throwError(() => ({ status: 500 })));
 
-      actions$ = of(FileGenerationActions.loadManufacturers());
+      actions$ = of(FileGenerationActions.loadManufacturers({ publicationKey }));
 
       effects.loadManufacturers$.subscribe((action) => {
         expect(action).toEqual(

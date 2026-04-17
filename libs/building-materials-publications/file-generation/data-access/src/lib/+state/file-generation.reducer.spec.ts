@@ -30,7 +30,8 @@ describe('FileGeneration Reducer', () => {
   ];
   const manufacturers: Manufacturer[] = [
     {
-      id: '0',
+      docSelectKey: 1,
+      publicationKey: 1,
       publicationType: 'ED',
       formatName: 'Format A',
       formatId: 1,
@@ -43,21 +44,6 @@ describe('FileGeneration Reducer', () => {
       manufacturerUCC: 'UCC-A',
       tscZone: 'TSC-A',
       manufacturerZone: 'MFG-A',
-      issueDate: '2026-03-24',
-    },
-    {
-      id: '1',
-      publicationType: 'ES',
-      formatName: 'Format B',
-      formatId: 2,
-      fieldSetName: 'Field Set B',
-      fieldSetId: 2,
-      section: 'Section B',
-      page: '2',
-      manufacturerName: 'Manufacturer B',
-      manufacturerUCC: 'UCC-B',
-      tscZone: 'TSC-B',
-      manufacturerZone: 'MFG-B',
       issueDate: '2026-03-24',
     },
   ];
@@ -217,6 +203,18 @@ describe('FileGeneration Reducer', () => {
 
       expect(result.manufacturers).toEqual(manufacturers);
       expect(result.error).toBeUndefined();
+    });
+
+    it('loadManufacturers should clear manufacturers while loading', () => {
+      const previousState: FileGenerationState = {
+        ...initialFileGenerationState,
+        manufacturers,
+      };
+      const action = FileGenerationActions.loadManufacturers({ publicationKey: 1 });
+
+      const result: FileGenerationState = fileGenerationReducer(previousState, action);
+
+      expect(result.manufacturers).toBeNull();
     });
 
     it('loadManufacturersFailure should clear manufacturers and set error', () => {

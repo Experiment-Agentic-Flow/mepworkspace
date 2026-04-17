@@ -29,8 +29,8 @@ export class FileGenerationFacade {
     this.store.dispatch(FileGenerationActions.loadPublicationTypes());
   }
 
-  getManufacturers(): void {
-    this.store.dispatch(FileGenerationActions.loadManufacturers());
+  getManufacturers(publicationKey: number): void {
+    this.store.dispatch(FileGenerationActions.loadManufacturers({ publicationKey }));
   }
 
   getFormats(): void {
