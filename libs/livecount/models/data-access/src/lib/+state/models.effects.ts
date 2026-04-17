@@ -196,4 +196,21 @@ export class ModelsEffects {
       })
     )
   );
+
+  /**
+   * On any model conversion failure, reload models from the server to get
+   * the authoritative state. For versioned models the backend reverts the
+   * failed version; for new models the backend never persisted it.
+   */
+  reloadModelsOnConversionFailure$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ModelsActions.handleModelConversionFailure),
+      map(() =>
+        ModelsActions.loadModels({
+          estimateId: this.estimatesApi.selectedEstimateId(),
+          includeFileDownloadURL: false,
+        })
+      )
+    )
+  );
 }

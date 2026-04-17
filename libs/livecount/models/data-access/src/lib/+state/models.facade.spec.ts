@@ -306,17 +306,16 @@ describe('ModelsFacade', () => {
     });
   });
 
-  describe('updateJobModelFileDownloadUrl', () => {
-    it('should dispatch a updateJobModelFileDownloadUrl action', () => {
+  describe('handleModelConversionSuccess', () => {
+    it('should dispatch a handleModelConversionSuccess action', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
       const subject = TestBed.inject(ModelsFacade);
       const jobModelId = 'jobModelId';
-      const downloadUrl = 'https://download.url.com/file';
 
-      subject.updateJobModelFileDownloadUrl(jobModelId, downloadUrl);
+      subject.handleModelConversionSuccess(jobModelId);
       const action = dispatchSpy.mock.calls[0][0];
-      expect(action).toEqual(ModelsAction.updateJobModelFileDownloadUrl({ jobModelId, downloadUrl }));
+      expect(action).toEqual(ModelsAction.handleModelConversionSuccess({ jobModelId }));
     });
   });
 

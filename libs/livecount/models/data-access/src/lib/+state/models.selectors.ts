@@ -19,10 +19,6 @@ const getModelConversionInProgress = createSelector(
   getModelsState,
   (state: ModelsState) => state.modelConversionInProgress
 );
-const getVersioningModelId = createSelector(
-  getModelsState,
-  (state: ModelsState) => state.versioningModelId
-);
 export const getModelOrchestratorState = createSelector(
   getModelsState,
   (state) => state.modelsOrchestratorState
@@ -37,5 +33,4 @@ export const ModelsQuery = {
   getIsModelsOperationInProgress,
   getModelOrchestratorState,
   getModelConversionInProgress,
-  getVersioningModelId,
 };

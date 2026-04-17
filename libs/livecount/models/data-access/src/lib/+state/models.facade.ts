@@ -64,8 +64,8 @@ export class ModelsFacade {
     this.store.dispatch(ModelsActions.deleteModels({ modelIds }));
   }
 
-  updateJobModelFileDownloadUrl(jobModelId: string, downloadUrl: string) {
-    this.store.dispatch(ModelsActions.updateJobModelFileDownloadUrl({ jobModelId, downloadUrl }));
+  handleModelConversionSuccess(jobModelId: string) {
+    this.store.dispatch(ModelsActions.handleModelConversionSuccess({ jobModelId }));
   }
 
   handleModelConversionFailure(jobModelId: string) {

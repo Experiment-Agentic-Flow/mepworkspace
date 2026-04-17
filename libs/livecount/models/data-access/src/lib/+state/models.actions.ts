@@ -24,7 +24,7 @@ export enum ModelsActionTypes {
   deleteModelsFailure = '[Models] Delete Models Failure',
   createDeleteModelsSignalRConnection = '[Models] Create Delete Models SignalR Connection',
   disconnectDeleteModelsSignalR = '[Models] Disconnect Delete Models SignalR',
-  updateJobModelFileDownloadUrl = '[Models] Update Job Model File Download URL',
+  handleModelConversionSuccess = '[Models] Handle Model Conversion Success',
   updateModelConversionInProgress = '[Models] Update Model Conversion In Progress',
   addModelVersion = '[Models] Add Model Version',
   addModelVersionSuccess = '[Models] Add Model Version Success',
@@ -50,9 +50,9 @@ export const updateModelsSuccess = createAction(
   ModelsActionTypes.updateModelsSuccess,
   props<{ update3DModelsRequest: Update3DModelRequest[] }>()
 );
-export const updateJobModelFileDownloadUrl = createAction(
-  ModelsActionTypes.updateJobModelFileDownloadUrl,
-  props<{ jobModelId: string; downloadUrl: string }>()
+export const handleModelConversionSuccess = createAction(
+  ModelsActionTypes.handleModelConversionSuccess,
+  props<{ jobModelId: string }>()
 );
 export const updateModelsError = createAction(ModelsActionTypes.updateModelsError, props<{ error: any }>());
 export const selectedModel = createAction(ModelsActionTypes.selectedModel, props<{ connectFileId: string }>());
