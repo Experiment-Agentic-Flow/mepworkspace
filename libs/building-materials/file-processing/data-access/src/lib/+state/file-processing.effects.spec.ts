@@ -14,7 +14,7 @@ import {
   FileJob,
   FileMappingResponse,
   FileMetadata,
-  ManufacturerResponse,
+  Manufacturer,
   MappingOrigin,
   SuggestedTargetField,
   TargetField,
@@ -226,18 +226,11 @@ describe('FileProcessingEffects', () => {
   describe('loadManufacturers$', () => {
     it('should dispatch loadManufacturersSuccess with the returned manufacturers', async () => {
       const manufacturers = [{ id: '1', name: 'Acme' }];
-      const response: ManufacturerResponse = {
-        items: manufacturers,
-        itemCount: 1,
-        pageNumber: 1,
-        pageSize: 100,
-        totalItems: 1,
-        totalPages: 1,
-      };
+      const response: Manufacturer[] = manufacturers;
       manufacturersService.getManufacturers.mockReturnValue(of(response));
 
       const resultPromise = firstValueFrom(effects.loadManufacturers$);
-      actions$.next(FileProcessingActions.loadManufacturers({ searchText: '' }));
+      actions$.next(FileProcessingActions.loadManufacturers());
       const result = await resultPromise;
 
       expect(result).toEqual(FileProcessingActions.loadManufacturersSuccess({ manufacturers }));
@@ -247,7 +240,7 @@ describe('FileProcessingEffects', () => {
       manufacturersService.getManufacturers.mockReturnValue(throwError(() => new Error('Load failed')));
 
       const resultPromise = firstValueFrom(effects.loadManufacturers$);
-      actions$.next(FileProcessingActions.loadManufacturers({ searchText: '' }));
+      actions$.next(FileProcessingActions.loadManufacturers());
       const result = await resultPromise;
 
       expect(result).toEqual(FileProcessingActions.loadManufacturersFailure({ error: 'Load failed' }));
@@ -257,7 +250,7 @@ describe('FileProcessingEffects', () => {
       manufacturersService.getManufacturers.mockReturnValue(throwError(() => null));
 
       const resultPromise = firstValueFrom(effects.loadManufacturers$);
-      actions$.next(FileProcessingActions.loadManufacturers({ searchText: '' }));
+      actions$.next(FileProcessingActions.loadManufacturers());
       const result = await resultPromise;
 
       expect(result).toEqual(FileProcessingActions.loadManufacturersFailure({ error: 'Failed to load manufacturers' }));

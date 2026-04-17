@@ -338,10 +338,8 @@ describe('UploadFileModalComponent', () => {
   });
 
   describe('onManufacturerSearch()', () => {
-    it('should call getManufacturers with the provided search text', () => {
-      component.onManufacturerSearch('acme');
-
-      expect(facade.getManufacturers).toHaveBeenCalledWith('acme');
+    it('should call getManufacturers on init', () => {
+      expect(facade.getManufacturers).toHaveBeenCalledTimes(1);
     });
   });
 
