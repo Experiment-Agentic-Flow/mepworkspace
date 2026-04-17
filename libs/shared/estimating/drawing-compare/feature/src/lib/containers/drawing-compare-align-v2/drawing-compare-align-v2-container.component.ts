@@ -457,7 +457,12 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, OnDestro
 
   onRevisedDrawingColorChange(color: string): void {
     this.currentRevisedDrawingColor = color;
-    this.drawingCompareManager.setManualAlignImageColor(color);
+
+    if (this.isInManualAlignMode) {
+      this.drawingCompareManager.setManualAlignImageColor(color);
+    } else {
+      this.drawingCompareManager.setOverlayImageColor(color);
+    }
   }
 
   setCurrentOverlayColors(): void {

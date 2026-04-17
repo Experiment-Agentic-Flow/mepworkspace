@@ -7,6 +7,7 @@ import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { ColorPickerDirective } from 'ngx-color-picker';
 import { OverlaySettingsService } from '../../services/overlay-settings.service';
 import { OverlaySettingsComponent } from './overlay-settings.component';
+import { ColorPickerInputComponent } from '../color-picker-input/color-picker-input.component';
 
 describe('OverlaySettingsComponent', () => {
   let component: OverlaySettingsComponent;
@@ -30,6 +31,7 @@ describe('OverlaySettingsComponent', () => {
       declarations: [
         OverlaySettingsComponent,
         MockComponent(ToggleButtonComponent),
+        MockComponent(ColorPickerInputComponent),
         MockDirective(ColorPickerDirective),
       ],
       providers: [{ provide: OverlaySettingsService, useFactory: () => overlaySettingsService },

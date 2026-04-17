@@ -739,6 +739,60 @@ describe('DrawingCompareManager', () => {
   });
 
   // ---------------------------------------------------------------------------
+  // setManualAlignImageColor
+  // ---------------------------------------------------------------------------
+
+  describe('setManualAlignImageColor()', () => {
+    it('should apply color and request canvas render when manualAlignImage is set', () => {
+      const img = {} as fabric.Image;
+      manager.manualAlignImage = img;
+
+      manager.setManualAlignImageColor('#ff0000');
+
+      expect(ActiveCanvas.applyColorToImage).toHaveBeenCalledWith(img, '#ff0000');
+      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+    });
+
+    it('should do nothing when manualAlignImage is null', () => {
+      manager.manualAlignImage = null;
+
+      expect(() => manager.setManualAlignImageColor('#ff0000')).not.toThrow();
+      expect(ActiveCanvas.applyColorToImage).not.toHaveBeenCalled();
+      expect(ActiveCanvas.canvas.requestRenderAll).not.toHaveBeenCalled();
+    });
+  });
+
+  // ---------------------------------------------------------------------------
+  // setOverlayImageColor
+  // ---------------------------------------------------------------------------
+
+  describe('setOverlayImageColor()', () => {
+    it('should apply color and request render when an overlay image exists', () => {
+      const overlayImg = {} as fabric.Image;
+      ActiveCanvas.backgroundCanvas.overlayImage = overlayImg;
+
+      manager.setOverlayImageColor('#00ff00');
+
+      expect(ActiveCanvas.applyColorToImage).toHaveBeenCalledWith(overlayImg, '#00ff00');
+      expect(ActiveCanvas.requestRenderAll).toHaveBeenCalled();
+    });
+
+    it('should do nothing when there is no overlay image', () => {
+      ActiveCanvas.backgroundCanvas.overlayImage = null;
+
+      expect(() => manager.setOverlayImageColor('#00ff00')).not.toThrow();
+      expect(ActiveCanvas.applyColorToImage).not.toHaveBeenCalled();
+    });
+
+    it('should do nothing when backgroundCanvas is null', () => {
+      (ActiveCanvas as any).backgroundCanvas = null;
+
+      expect(() => manager.setOverlayImageColor('#00ff00')).not.toThrow();
+      expect(ActiveCanvas.applyColorToImage).not.toHaveBeenCalled();
+    });
+  });
+
+  // ---------------------------------------------------------------------------
   // addManualAlignImageToCanvas
   // ---------------------------------------------------------------------------
 
