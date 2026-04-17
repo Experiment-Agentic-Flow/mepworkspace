@@ -24,7 +24,7 @@ export class ModelsResolver {
     this.modelsFacade.loadModels(estimate.id, includeFileDownloadURL);
 
     const success$ = this.actions$.pipe(
-      ofType(ModelsActions.checkVersionAvailability),
+      ofType(ModelsActions.modelsLoaded),
       switchMapTo(this.modelsFacade.modelsLoaded$),
       filter((loaded) => loaded === true),
       mapTo(true)
