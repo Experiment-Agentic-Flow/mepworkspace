@@ -40,7 +40,14 @@
       <as-split-area id="activePanelSplit" class="inactive-active-sections" [size]="50" style="overflow: hidden">
         <div class="active-container">
           <h4 id="activeSectionHeader">{{ t('activeSectionHeader') }}</h4>
-          <label class="activeSectionDescription">{{ t('activeSectionDescription') }}</label>
+          <div class="description-action-container">
+            <label class="activeSectionDescription">{{ t('activeSectionDescription') }}</label>
+            @if (isCustomPropertiesEnabled()) {
+            <button id="addCustomPropertyButton" type="button" class="theme-button-outline add-custom-property-btn">
+              {{ t('addCustomPropertyButton') }}
+            </button>
+            }
+          </div>
           <div class="fixed-active-columns-list">
             <mep-manage-property-row
               class="fixed-active-column"
