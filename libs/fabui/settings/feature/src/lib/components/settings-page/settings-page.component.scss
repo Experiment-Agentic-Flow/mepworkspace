@@ -1,0 +1,94 @@
+.settings-page {
+  margin: 16px;
+	display: flex;
+	flex-direction: column;
+	gap: 1rem;
+}
+
+.settings-page__layout {
+	display: grid;
+	gap: 1rem;
+	grid-template-columns: minmax(14rem, 18rem) minmax(0, 1fr);
+}
+
+.settings-page__nav {
+	min-width: 0;
+}
+
+.settings-page__content {
+	min-width: 0;
+}
+
+@media (max-width: 768px) {
+	.settings-page__layout {
+		grid-template-columns: 1fr;
+	}
+}
+
+:host ::ng-deep .side-nav-accordion {
+	modus-wc-collapse .modus-wc-collapse {
+		border-radius: 0;
+		margin-bottom: 0.5rem;
+	}
+
+	modus-wc-collapse:last-child .modus-wc-collapse {
+		margin-bottom: 0;
+	}
+
+	modus-wc-collapse .modus-wc-collapse .modus-wc-collapse-title {
+		background-color: var(--fab-color-surface-secondary);
+		color: var(--fab-color-text-primary);
+		cursor: pointer;
+		padding: 0.5rem 1rem;
+
+		& .modus-wc-text-base {
+			font-size: var(--fab-font-size-md);
+			font-weight: 600;
+		}
+	}
+
+	modus-wc-collapse .modus-wc-collapse.modus-wc-collapse-arrow .modus-wc-collapse-content {
+		padding: 0;
+
+		modus-wc-menu-item {
+			& .modus-wc-menu-item {
+				background-color: var(--fab-color-surface-primary);
+				border-bottom: 1px solid var(--fab-color-surface-secondary);
+				color: var(--fab-color-text-primary);
+
+				& button {
+					background-color: transparent;
+					color: var(--fab-color-text-primary);
+				}
+
+				&.modus-wc-menu-item-selected {
+					background-color: var(--fab-color-interactive-pale);
+					box-shadow: 3px 0 0 var(--fab-color-interactive-primary) inset;
+
+					& .modus-wc-menu-item-content {
+						color: var(--fab-color-interactive-primary);
+						font-weight: 600;
+					}
+				}
+			}
+
+			& .modus-wc-menu-item:hover {
+				background-color: var(--fab-color-surface-secondary);
+
+				&.modus-wc-menu-item-selected {
+					background-color: var(--fab-color-interactive-pale);
+				}
+			}
+
+			& .modus-wc-menu-item-content {
+				font-size: var(--fab-font-size-sm);
+			}
+		}
+
+		modus-wc-menu-item:last-child {
+			& .modus-wc-menu-item {
+				border-bottom: none;
+			}
+		}
+	}
+}
