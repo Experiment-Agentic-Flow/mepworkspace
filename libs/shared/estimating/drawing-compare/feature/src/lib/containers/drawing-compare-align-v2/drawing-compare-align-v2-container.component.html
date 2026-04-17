@@ -6,7 +6,6 @@
     (copyAllAnnotations)="onCopyAllAnnotations()"
     (manualAlignCancel)="onManualAlignCancel()"
     (saveOverlay)="onSaveOverlay()"
-    (realignDrawingOverlay)="onRealignDrawingOverlay()"
     (manualAlignComplete)="onManualAlignComplete()"
   >
   </mep-compare-drawings-toolbar>
@@ -16,7 +15,18 @@
     </mep-canvas>
 
     <mep-canvas-navigation-toolbar [isInDrawingCompareMode]="true"></mep-canvas-navigation-toolbar>
-  </mep-canvas-layout>
+
+    @if (this.isInManualAlignMode) {
+      <mep-overlay-canvas-controls
+        [overlayWidth]="(manualAlignTransform$ | async)?.width ?? 0"
+        [overlayHeight]="(manualAlignTransform$ | async)?.height ?? 0"
+        [overlayRotation]="(manualAlignTransform$ | async)?.rotation ?? 0"
+        (widthChange)="onOverlayWidthChange($event)"
+        (heightChange)="onOverlayHeightChange($event)"
+      (rotationChange)="onOverlayRotationChange($event)"
+      ></mep-overlay-canvas-controls>
+    }
+    </mep-canvas-layout>
 </div>
 
 <!--
@@ -28,10 +38,6 @@
 
   @if (snackbarService.autoAlignSuccessConfig) {
     <mep-snackbar [config]="snackbarService.autoAlignSuccessConfig"></mep-snackbar>
-  }
-
-  @if (snackbarService.realignSuccessConfig) {
-    <mep-snackbar [config]="snackbarService.realignSuccessConfig"></mep-snackbar>
   }
 
   @if (snackbarService.manualAlignSuccessConfig) {

@@ -3,6 +3,7 @@ import {
   AiDrawing,
   AiScheduleItem,
   AISymbol,
+  AISymbolsPatch,
   Count,
   CreateAISymbolsRequest,
   MatchSelection,
@@ -290,5 +291,18 @@ export const deleteAISymbolsSuccess = createAction(
 );
 export const deleteAISymbolsFailure = createAction(
   '[AutoCount] Delete AI Symbols Failure',
+  (payload: { error: any }) => payload
+);
+
+export const patchAISymbols = createAction(
+  '[AutoCount] Patch AI Symbols',
+  (payload: { aiSymbolsPatch: AISymbolsPatch }) => payload
+);
+export const patchAISymbolsSuccess = createAction(
+  '[AutoCount] Patch AI Symbols Success',
+  (payload: { updatedAISymbols: AISymbol[] }) => payload
+);
+export const patchAISymbolsFailure = createAction(
+  '[AutoCount] Patch AI Symbols Failure',
   (payload: { error: any }) => payload
 );

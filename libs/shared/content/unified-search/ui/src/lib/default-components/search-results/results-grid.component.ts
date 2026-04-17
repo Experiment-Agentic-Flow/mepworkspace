@@ -197,6 +197,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
     this.gridOptions.errorRowEnabled = false;
 
     this.gridOptions.noDataText = '';
+    this.gridOptions.showContextMenu = true;
 
     this.gridOptions.showColumnLines = false;
     this.gridOptions.wordWrapEnabled = false;

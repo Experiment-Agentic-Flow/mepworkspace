@@ -39,6 +39,10 @@ import {
 } from './bom-panel.utils';
 
 // Cross-window communication message types
+const FABUI_DESIGN_SESSION_TOKEN_KEY = 'fabui_design_session_token';
+const FABUI_DESIGN_SESSION_TOKEN_HANDOFF_KEY = 'fabui_design_session_token_handoff';
+const SESSION_TOKEN_HANDOFF_TTL_MS = 30000;
+
 type MessageType =
   | 'BOM_SELECT'
   | 'BOM_HIGHLIGHT'
@@ -529,6 +533,7 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
     const { detachedUrl, features } = buildDetachedWindowConfig(window.location.origin, window.screen);
 
     // Open window synchronously (must be called directly from user interaction)
+    this.seedDetachedWindowSessionToken();
     this.detachedWindow = window.open(detachedUrl, 'BOM_Panel', features);
 
     if (!this.detachedWindow || this.detachedWindow.closed || typeof this.detachedWindow.closed === 'undefined') {
@@ -768,6 +773,36 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
           elementIds,
         });
       }
+    }
+  }
+
+  private seedDetachedWindowSessionToken(): void {
+    try {
+      const token = sessionStorage.getItem(FABUI_DESIGN_SESSION_TOKEN_KEY);
+      if (!token) return;
+
+      const handoffPayload = JSON.stringify({
+        token,
+        createdAt: Date.now(),
+      });
+
+      localStorage.setItem(FABUI_DESIGN_SESSION_TOKEN_HANDOFF_KEY, handoffPayload);
+
+      window.setTimeout(() => {
+        const current = localStorage.getItem(FABUI_DESIGN_SESSION_TOKEN_HANDOFF_KEY);
+        if (!current) return;
+
+        try {
+          const parsed = JSON.parse(current) as { token?: string; createdAt?: number };
+          if (parsed?.token === token) {
+            localStorage.removeItem(FABUI_DESIGN_SESSION_TOKEN_HANDOFF_KEY);
+          }
+        } catch {
+          localStorage.removeItem(FABUI_DESIGN_SESSION_TOKEN_HANDOFF_KEY);
+        }
+      }, SESSION_TOKEN_HANDOFF_TTL_MS);
+    } catch (error) {
+      console.warn('Failed to seed detached window auth token:', error);
     }
   }
 }

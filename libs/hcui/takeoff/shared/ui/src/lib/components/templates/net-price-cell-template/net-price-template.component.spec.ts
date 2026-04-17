@@ -196,48 +196,26 @@ describe('NetPriceCellTemplateComponent', () => {
   });
 
   describe('isCellManuallyChanged', () => {
-    it('should return undefined when extensionMethods is not provided', () => {
+    it('should return true when price origin is user defined', () => {
       const cell = {
         column: { dataField: 'netPrice' },
-        data: {},
-      };
-
-      const result = component.isCellManuallyChanged(cell);
-
-      expect(result).toBeUndefined();
-    });
-
-    it('should call extensionMethods.isCellManuallyChanged when conditions are met', () => {
-      const mockIsCellManuallyChanged = jest.fn(() => true);
-      component.extensionMethods = {
-        isCellManuallyChanged: mockIsCellManuallyChanged,
-      };
-      component.isGroupingApplied = false;
-
-      const cell = {
-        column: { dataField: 'netPrice' },
-        data: {},
-      };
-
-      const result = component.isCellManuallyChanged(cell);
-
-      expect(mockIsCellManuallyChanged).toHaveBeenCalledWith(cell);
-      expect(result).toBe(true);
-    });
-
-    it('should return the value from extensionMethods.isCellManuallyChanged', () => {
-      component.extensionMethods = {
-        isCellManuallyChanged: jest.fn(() => true),
-      };
-
-      const cell = {
-        column: { dataField: 'discountMultiplier' },
-        data: {},
+        data: { priceOrigin: PriceOrigin.UserDefined },
       };
 
       const result = component.isCellManuallyChanged(cell);
 
       expect(result).toBe(true);
+    });
+
+    it('should return false when price origin is not user defined', () => {
+      const cell = {
+        column: { dataField: 'netPrice' },
+        data: { priceOrigin: PriceOrigin.UserDiscounted },
+      };
+
+      const result = component.isCellManuallyChanged(cell);
+
+      expect(result).toBe(false);
     });
   });
 
