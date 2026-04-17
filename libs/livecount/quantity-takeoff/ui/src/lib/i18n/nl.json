@@ -3,6 +3,7 @@
     "managePropertiesHeader": "Eigenschappen en kolommen beheren",
     "description": "Activeer en deactiveer eigenschappen, of herschik en verberg kolommen. Actieve eigenschappen worden weergegeven als kolommen in de tabel.",
     "activeSectionHeader": "Actief",
+    "addCustomPropertyButton": "Aangepaste eigenschap toevoegen",
     "inactiveSectionHeader": "Inactief",
     "activeSectionDescription": "Herschik eigenschapskolommen en verberg kolommen.",
     "cancel": "Annuleren",
