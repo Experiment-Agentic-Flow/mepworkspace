@@ -46,7 +46,8 @@
       "processingModel": "Processing 3D model"
     },
     "addModelSuccessMessage": "Model successfully added",
-    "addModelFailureMessage": "Failed to add model"
+    "addModelFailureMessage": "Failed to add model",
+    "addedLabel": "Added"
   },
   "validations": {
     "modelNameRequiredMessage": "Model name is required"

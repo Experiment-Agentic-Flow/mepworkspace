@@ -1,5 +1,5 @@
 import { AsyncPipe } from '@angular/common';
-import { Component, EventEmitter, inject, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, inject, OnInit, Output, Signal } from '@angular/core';
 import { ConnectFileOrFolderItem, FILE_TYPE, FOLDER_TYPE } from '@hcworkspace/shared/estimating/drawings/model';
 import {
   ConnectFileVersion,
@@ -8,6 +8,7 @@ import {
   MODEL_3D_ACCEPTED_FILE_EXTENSIONS,
   ProcessedStatusCode,
   VersionTreeNode,
+  Model3D,
 } from '@hcworkspace/livecount/models/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { SharedPlatformProjectFilesFeatureModule } from '@hcworkspace/shared/platform/project-files/feature';
@@ -22,12 +23,13 @@ import {
   mapToConnectFileOrFolderItems,
 } from '@hcworkspace/shared/platform/project-files/util';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
-import { ModelsService } from '@hcworkspace/livecount/models/data-access';
+import { ModelsFacade, ModelsService } from '@hcworkspace/livecount/models/data-access';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { featureScopeName } from '../../../transloco.scope';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { RouterModule } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'mep-model-file-version-selector',
@@ -43,7 +45,7 @@ import { RouterModule } from '@angular/router';
     DxTooltipModule,
     SharedUserInterfaceMepSpinnerModule,
     TranslocoDirective,
-    RouterModule
+    RouterModule,
   ],
 })
 export class ModelFileVersionSelectorComponent implements OnInit {
@@ -62,15 +64,18 @@ export class ModelFileVersionSelectorComponent implements OnInit {
   private readonly featureFlagsApi = inject(FeatureFlagsApi);
   private readonly projectsApi = inject(ProjectsApi);
   private readonly estimatesApi = inject(EstimatesApi);
-  private readonly customerApi = inject(CustomerApi)
+  private readonly customerApi = inject(CustomerApi);
   private readonly modelsService = inject(ModelsService);
   private readonly translocoService = inject(TranslocoService);
+  private readonly modelsFacade = inject(ModelsFacade);
 
   private readonly isVersioningEnabled = this.featureFlagsApi.getFlagStatus('LC_3DQTO_ModelVersions');
 
   private readonly modelSelectionDisabledFileTooltip = this.translocoService.translate(
     `${featureScopeName}.modelSelectionDisabledFileTooltip`
   );
+
+  private readonly loadedModels = toSignal(this.modelsFacade.models$);
 
   /** Tracks which folder the user clicked in the left folder tree. */
   readonly activeFolderId$ = new Subject<string>();
@@ -206,6 +211,9 @@ export class ModelFileVersionSelectorComponent implements OnInit {
     file: ConnectFileOrFolderItem,
     versions: SelectableFileVersion[]
   ): (FileTreeNode | VersionTreeNode)[] {
+
+    const addedFiles = (this.loadedModels() || []).filter((model) => model.activeVersion.connectFileId === file.id);
+
     if (versions.length > 1) {
       return [
         {
@@ -217,6 +225,7 @@ export class ModelFileVersionSelectorComponent implements OnInit {
             // Raw version name for model versioning; description has the "v{revision}" suffix for display
             versionName: version.name,
             fileId: file.id,
+            isAdded: addedFiles.some((model) => model.activeVersion.connectVersionId === version.versionId),
             isDisabled: version.disabled,
             disableInfo: version.disableInfo,
           })),
@@ -232,6 +241,7 @@ export class ModelFileVersionSelectorComponent implements OnInit {
         // Same as description for single-version files (no revision suffix needed)
         versionName: version.name,
         fileId: file.id,
+        isAdded: addedFiles?.length > 0,
         isDisabled: version.disabled,
         disableInfo: version.disableInfo,
       } as VersionTreeNode,

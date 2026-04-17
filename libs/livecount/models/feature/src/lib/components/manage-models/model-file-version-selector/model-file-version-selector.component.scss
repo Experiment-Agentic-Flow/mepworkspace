@@ -115,6 +115,14 @@
       min-width: 16px;
     }
   }
+
+  .added-label {
+    font-size: $font-size-12;
+    border-radius: $spacing-01;
+    background: $col_green;
+    color: $col_neutral_white;
+    padding: 2px 8px;
+  }
 }
 
 .tooltip-wrapper {
