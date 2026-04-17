@@ -136,16 +136,16 @@ describe('OverlayCanvasControlsComponent', () => {
       expect(selectSpy).toHaveBeenCalled();
     });
 
-    it('should use zero as base rotation when local rotation is falsy', () => {
+    it('should wrap negative result to positive when stepping below zero', () => {
       const input = document.createElement('input');
       const rotationEmitSpy = jest.spyOn(component.rotationChange, 'emit');
       component.localRotation = 0;
 
       component.stepRotation(-1, input);
 
-      expect(component.localRotation).toBe(-1);
-      expect(component.localRotationInput).toBe('-1');
-      expect(rotationEmitSpy).toHaveBeenCalledWith(-1);
+      expect(component.localRotation).toBe(359);
+      expect(component.localRotationInput).toBe('359');
+      expect(rotationEmitSpy).toHaveBeenCalledWith(359);
     });
   });
 
@@ -311,6 +311,133 @@ describe('OverlayCanvasControlsComponent', () => {
       expect(component.localRotation).toBe(0);
       expect(Object.is(component.localRotation, -0)).toBe(false);
       expect(rotationEmitSpy).toHaveBeenCalledWith(0);
+    });
+
+    it('should wrap negative rotation to its positive equivalent', () => {
+      const rotationEmitSpy = jest.spyOn(component.rotationChange, 'emit');
+
+      component.onRotationChange(-10);
+
+      expect(component.localRotation).toBe(350);
+      expect(rotationEmitSpy).toHaveBeenCalledWith(350);
+    });
+
+    it('should wrap -360 to 0', () => {
+      const rotationEmitSpy = jest.spyOn(component.rotationChange, 'emit');
+
+      component.onRotationChange(-360);
+
+      expect(component.localRotation).toBe(0);
+      expect(rotationEmitSpy).toHaveBeenCalledWith(0);
+    });
+
+    it('should wrap large negative rotation to positive equivalent', () => {
+      const rotationEmitSpy = jest.spyOn(component.rotationChange, 'emit');
+
+      component.onRotationChange(-370);
+
+      expect(component.localRotation).toBe(350);
+      expect(rotationEmitSpy).toHaveBeenCalledWith(350);
+    });
+  });
+
+  describe('startContinuousStep', () => {
+    beforeEach(() => {
+      jest.useFakeTimers();
+    });
+
+    afterEach(() => {
+      component.stopContinuousStep();
+      jest.useRealTimers();
+    });
+
+    it('should fire one step immediately when called', () => {
+      const input = document.createElement('input');
+      const stepSpy = jest.spyOn(component, 'stepRotation');
+      component.localRotation = 10;
+
+      component.startContinuousStep(1, input);
+
+      expect(stepSpy).toHaveBeenCalledTimes(1);
+      expect(stepSpy).toHaveBeenCalledWith(1, input);
+    });
+
+    it('should not begin repeating before the 400ms delay elapses', () => {
+      const input = document.createElement('input');
+      const stepSpy = jest.spyOn(component, 'stepRotation');
+      component.localRotation = 10;
+
+      component.startContinuousStep(1, input);
+      jest.advanceTimersByTime(399);
+
+      expect(stepSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should begin repeating at 60ms intervals after the 400ms delay', () => {
+      const input = document.createElement('input');
+      const stepSpy = jest.spyOn(component, 'stepRotation');
+      component.localRotation = 10;
+
+      component.startContinuousStep(1, input);
+      jest.advanceTimersByTime(400);
+      jest.advanceTimersByTime(60);
+
+      expect(stepSpy).toHaveBeenCalledTimes(2);
+
+      jest.advanceTimersByTime(60);
+
+      expect(stepSpy).toHaveBeenCalledTimes(3);
+    });
+  });
+
+  describe('stopContinuousStep', () => {
+    beforeEach(() => {
+      jest.useFakeTimers();
+    });
+
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    it('should not throw when called with no timers running', () => {
+      expect(() => component.stopContinuousStep()).not.toThrow();
+    });
+
+    it('should cancel the delay timer before it fires', () => {
+      const input = document.createElement('input');
+      const stepSpy = jest.spyOn(component, 'stepRotation');
+      component.localRotation = 10;
+
+      component.startContinuousStep(1, input);
+      component.stopContinuousStep();
+      jest.runAllTimers();
+
+      expect(stepSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should stop the repeat interval when already running', () => {
+      const input = document.createElement('input');
+      const stepSpy = jest.spyOn(component, 'stepRotation');
+      component.localRotation = 10;
+
+      component.startContinuousStep(1, input);
+      jest.advanceTimersByTime(400 + 60 * 3);
+      const callCountBeforeStop = stepSpy.mock.calls.length;
+
+      component.stopContinuousStep();
+      jest.advanceTimersByTime(60 * 5);
+
+      expect(stepSpy).toHaveBeenCalledTimes(callCountBeforeStop);
+    });
+  });
+
+  describe('ngOnDestroy', () => {
+    it('should call stopContinuousStep when the component is destroyed', () => {
+      const stopSpy = jest.spyOn(component, 'stopContinuousStep');
+
+      component.ngOnDestroy();
+
+      expect(stopSpy).toHaveBeenCalled();
     });
   });
 });
