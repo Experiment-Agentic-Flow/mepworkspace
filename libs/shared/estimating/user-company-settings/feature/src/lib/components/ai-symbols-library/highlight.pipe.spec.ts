@@ -19,6 +19,10 @@ describe('HighlightPipe', () => {
       expect(pipe.transform('hello world', '')).toBe('hello world');
     });
 
+    it('should return the original text when search is undefined', () => {
+      expect(pipe.transform('hello world', undefined as unknown as string)).toBe('hello world');
+    });
+
     it('should return the original text when search is whitespace only', () => {
       expect(pipe.transform('hello world', '   ')).toBe('hello world');
     });

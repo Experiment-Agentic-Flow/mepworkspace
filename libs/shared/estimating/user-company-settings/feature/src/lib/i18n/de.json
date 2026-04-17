@@ -127,6 +127,7 @@
     "deleteTooltip": "[Delete]",
     "moveTo": "[Move to...]",
     "moveToCategoryEnabledTooltip": "[Move classes to a different category]",
-    "moveToCategoryDisabledTooltip": "[Select one or more classes to move to a different category]"
+    "moveToCategoryDisabledTooltip": "[Select one or more classes to move to a different category]",
+    "enterDescription": "[Enter description]"
   }
 }

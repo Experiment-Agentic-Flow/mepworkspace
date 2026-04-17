@@ -1,20 +1,22 @@
 import { CommonModule } from '@angular/common';
 import { Component, ElementRef, HostListener, ViewChild, computed, effect, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import {
   AISymbol,
-  AISymbolByName,
-  AISymbolsByCategory,
+  AISymbolCategory,
+  AISymbolClass,
   AutocountAICategory,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { ScheduleCategory } from '@hcworkspace/shared/estimating/schedules/model';
+import { MepEditableFieldComponent } from '@hcworkspace/shared/user-interface/mep-editable-field';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { DxTooltipModule } from 'devextreme-angular';
 import { HighlightPipe } from './highlight.pipe';
 
 @Component({
   selector: 'mep-ai-symbols-library',
-  imports: [CommonModule, TranslocoModule, HighlightPipe, DxTooltipModule],
+  imports: [CommonModule,  TranslocoModule, HighlightPipe, DxTooltipModule, MepEditableFieldComponent],
   templateUrl: './ai-symbols-library.component.html',
   styleUrl: './ai-symbols-library.component.scss',
 })
@@ -22,9 +24,8 @@ export class AISymbolsLibraryComponent {
   readonly autocountApi = inject(AutocountApi);
   readonly translocoService = inject(TranslocoService);
   @ViewChild('moveMenuContainer') moveMenuContainer?: ElementRef<HTMLElement>;
-  selectedSymbolsByName: AISymbolByName | null = null;
-  deletedAISymbolIds = signal(new Set<string>());
-  hasSymbolsChanges = computed(() => this.deletedAISymbolIds().size > 0);
+  readonly deletedAISymbolIds = signal(new Set<string>());
+  readonly hasSymbolsChanges = computed(() => this.deletedAISymbolIds().size > 0);
   isMoveMenuOpen = false;
 
   readonly categoryOptions: { label: string; value: AutocountAICategory | ScheduleCategory }[] = [
@@ -73,31 +74,31 @@ export class AISymbolsLibraryComponent {
   ].sort((left, right) => left.label.localeCompare(right.label));
 
   readonly searchText = signal('');
-  private readonly _aiSymbolsByCategorySignal = signal<AISymbolsByCategory[]>([]);
+  private readonly _aiSymbolsByCategorySignal = signal<AISymbolCategory[]>([]);
 
-  readonly filteredAiSymbolsByCategory = computed(() => {
+  readonly filteredAiSymbolCategories = computed(() => {
     const search = this.searchText().toLowerCase().trim();
     if (!search) return this._aiSymbolsByCategorySignal();
 
     return this._aiSymbolsByCategorySignal()
       .map((category) => {
         const categoryMatches = category.categoryLabel.toLowerCase().includes(search);
-        const filteredSymbols = category.symbolsByName.filter(
+        const filteredSymbols = category.classes.filter(
           (s) => categoryMatches || s.name.toLowerCase().includes(search)
         );
-        return filteredSymbols.length > 0 ? { ...category, symbolsByName: filteredSymbols } : null;
+        return filteredSymbols.length > 0 ? { ...category, classes: filteredSymbols } : null;
       })
-      .filter((c): c is AISymbolsByCategory => c !== null);
+      .filter((c): c is AISymbolCategory => c !== null);
   });
 
-  readonly getCheckedSymbolClasses = computed(() => {
-    return this.filteredAiSymbolsByCategory()
-      .flatMap((category) => category.symbolsByName)
+  readonly getCheckedClasses = computed(() => {
+    return this.filteredAiSymbolCategories()
+      .flatMap((category) => category.classes)
       .filter((symbolClass) => !!symbolClass.checked);
   });
 
   readonly moveCategoryOptions = computed(() => {
-    const selectedClasses = this.getCheckedSymbolClasses();
+    const selectedClasses = this.getCheckedClasses();
     const selectedCategories = new Set(
       selectedClasses.map((symbolClass) => symbolClass.symbols[0].category) // all symbols in a class share the same category, so we can just check the first one
     );
@@ -113,8 +114,10 @@ export class AISymbolsLibraryComponent {
   });
 
   readonly hasCheckedClasses = computed(() => {
-    return this.getCheckedSymbolClasses().length > 0;
+    return this.getCheckedClasses().length > 0;
   });
+
+  editingClass: AISymbolClass | null = null;
 
   constructor() {
     this.autocountApi.loadAISymbols();
@@ -146,18 +149,18 @@ export class AISymbolsLibraryComponent {
     });
   }
 
-  startEditing(symbolClass: AISymbolByName): void {
-    this.selectedSymbolsByName = symbolClass;
+  startEditClass(symbolClass: AISymbolClass): void {
+    this.editingClass = symbolClass;
     this.deletedAISymbolIds.set(new Set<string>());
   }
 
-  cancelEditing(): void {
-    this.selectedSymbolsByName = null;
+  cancelEditClass(): void {
+    this.editingClass = null;
     this.deletedAISymbolIds.set(new Set<string>());
   }
 
   saveChanges(): void {
-    if (!this.selectedSymbolsByName) {
+    if (!this.editingClass) {
       return;
     }
 
@@ -169,7 +172,7 @@ export class AISymbolsLibraryComponent {
     this.autocountApi.deleteAISymbols(Array.from(this.deletedAISymbolIds()));
 
     this.deletedAISymbolIds.set(new Set<string>());
-    this.selectedSymbolsByName = null;
+    this.editingClass = null;
   }
 
   deleteAISymbol(symbolId: string): void {
@@ -199,41 +202,51 @@ export class AISymbolsLibraryComponent {
       return sortCollator.compare(left.name, right.name);
     });
 
-    const aiSymbolsByCategory = sortedSymbols.reduce((acc, symbol) => {
+    const aiSymbolCategories = sortedSymbols.reduce((acc, symbol) => {
       const category = acc.find((c) => c.category === symbol.category);
 
       if (category) {
-        const symbolByName = category.symbolsByName.find((s) => s.name === symbol.name);
+        const symbolByName = category.classes.find((s) => s.name === symbol.name);
         if (symbolByName) {
           symbolByName.symbols.push(symbol);
         } else {
-          category.symbolsByName.push({ name: symbol.name, symbols: [symbol] });
+          category.classes.push({ category: symbol.category, name: symbol.name, symbols: [symbol] });
         }
       } else {
         acc.push({
           category: symbol.category,
           categoryLabel: symbol.categoryLabel,
-          symbolsByName: [{ name: symbol.name, symbols: [symbol] }],
+          classes: [{ category: symbol.category, name: symbol.name, symbols: [symbol] }],
         });
       }
       return acc;
-    }, [] as AISymbolsByCategory[]);
+    }, [] as AISymbolCategory[]);
 
-    this._aiSymbolsByCategorySignal.set(aiSymbolsByCategory);
+    if (this.editingClass) {
+      const foundClass = aiSymbolCategories
+        .flatMap((c) => c.classes)
+        .find((sc) => sc.name === this.editingClass?.name && sc.category === this.editingClass?.category);
+
+      if (foundClass) {
+        this.editingClass = foundClass;
+      }
+    }
+
+    this._aiSymbolsByCategorySignal.set(aiSymbolCategories);
   }
 
   clearSearch() {
     this.searchText.set('');
   }
 
-  checkSymbolByName(symbolClass: AISymbolByName): void {
+  checkClass(symbolClass: AISymbolClass): void {
     const checked = !symbolClass.checked;
 
     this._aiSymbolsByCategorySignal.update((categories) => {
       return categories.map((category) => ({
         ...category,
-        symbolsByName: category.symbolsByName.map((sc) => {
-          if (sc.name === symbolClass.name) {
+        classes: category.classes.map((sc) => {
+          if (sc.name === symbolClass.name && sc.category === symbolClass.category) {
             return { ...sc, checked };
           }
           return sc;
@@ -252,7 +265,7 @@ export class AISymbolsLibraryComponent {
   }
 
   moveSelectedClassesToCategory(category: AutocountAICategory | ScheduleCategory): void {
-    const selectedClasses = this.getCheckedSymbolClasses();
+    const selectedClasses = this.getCheckedClasses();
     const selectedSymbolIds = selectedClasses.flatMap((symbolClass) => symbolClass.symbols.map((symbol) => symbol.id));
 
     if (selectedSymbolIds.length === 0) {
@@ -298,5 +311,23 @@ export class AISymbolsLibraryComponent {
 
     const translatedCategory = this.translocoService.translate(translationKey);
     return translatedCategory;
+  }
+
+  onSaveClassName(newName: string) {
+    if (!this.editingClass) {
+      return;
+    }
+
+    const trimmedName = newName.trim();
+
+    if (trimmedName !== this.editingClass.name) {
+      const symbolIds = this.editingClass.symbols.map((s) => s.id);
+      this.autocountApi.patchAISymbols({
+        symbolsIds: symbolIds,
+        name: trimmedName,
+      });
+
+      this.editingClass.name = trimmedName;
+    }
   }
 }
