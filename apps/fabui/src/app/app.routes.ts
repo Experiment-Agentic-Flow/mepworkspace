@@ -239,7 +239,6 @@ export const appRoutes: Route[] = [
     path: 'settings',
     loadComponent: () => SettingsPageComponent,
     canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
-    title: 'Settings',
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
