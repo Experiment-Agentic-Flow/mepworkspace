@@ -29,7 +29,7 @@ export class BidBreakdownGridComponent implements OnInit {
 
   @ViewChild(MEPGridComponent) mepGrid!: MEPGridComponent;
   @ViewChild('noDataMessageTemplate', { static: true }) noDataMessageTemplate?: TemplateRef<any>;
-  @ViewChild('downloadBidBreakdownTemplate', { static: true }) downloadBidBreakdownTemplate: TemplateRef<void>;
+  @ViewChild('downloadBidBreakdownTemplate', { static: true }) downloadBidBreakdownTemplate!: TemplateRef<void>;
 
   private readonly gridConfig = inject(BidBreakdownGridConfig);
   private readonly authenticateApi = inject(AuthenticateApi);
@@ -48,7 +48,9 @@ export class BidBreakdownGridComponent implements OnInit {
 
   ngOnInit(): void {
     this.gridOptions = this.gridConfig.getGridOptions(this.noDataMessageTemplate, this.downloadBidBreakdownTemplate);
-    this.gridOptions.stateStoring.storageKey = `bid-breakdown-grid-user-state-${this.authenticateApi.userId()}`;
+    if (this.gridOptions?.stateStoring) {
+      this.gridOptions.stateStoring.storageKey = `bid-breakdown-grid-user-state-${this.authenticateApi.userId()}`;
+    }
     this.gridOptions.dataSource = this.bidBreakdowns().map((bidBreakdown) => this.toDefinitionView(bidBreakdown));
   }
 
@@ -62,6 +64,7 @@ export class BidBreakdownGridComponent implements OnInit {
       estimateName: this.selectedEstimateName(),
       bidBreakdownName: this.bidBreakdownName(),
       currencySymbol: this.gridOptions.currencySymbol,
+      columns: this.gridOptions.columns,
     });
   }
 
