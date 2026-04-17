@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { AddModelDetails, Model3D } from '@hcworkspace/livecount/models/model';
+import { AddModelDetails, ConnectFileVersion, Model3D } from '@hcworkspace/livecount/models/model';
 import {
   ApplicationSettingsGroup,
   ApplicationSettingsGroupService,
@@ -100,8 +100,9 @@ describe(ModelsEffects.name, () => {
   });
 
   describe('loadModels$', () => {
-    it('should dispatch modelsLoaded', () => {
+    it('should dispatch modelsLoaded and checkVersionAvailability when models are returned', () => {
       const serviceStub = TestBed.inject(ModelsService);
+      const tcVersions: ConnectFileVersion[] = [{ id: 'fv1', versionId: 'v1', revision: 1 }];
       const modelList: Model3D[] = [
         {
           id: 'modelID',
@@ -113,7 +114,7 @@ describe(ModelsEffects.name, () => {
           activeProperties: [],
           activeVersion: {
             connectVersionId: '1',
-            connectFileId: '',
+            connectFileId: 'connectFileId1',
             name: '3D Model File Name',
             versionNumber: 1,
             isModelConverted: false,
@@ -124,11 +125,11 @@ describe(ModelsEffects.name, () => {
         },
       ];
       const serviceSpy = jest.spyOn(serviceStub, 'loadModels').mockReturnValue(of(modelList));
+      const getFileVersionsSpy = jest.spyOn(serviceStub, 'getFileVersions').mockReturnValue(of(tcVersions));
       const includeFileDownloadURL = true;
       actions$.next(
         ModelsActions.loadModels({ estimateId: 'estimateId', includeFileDownloadURL: includeFileDownloadURL })
       );
-      const expected = ModelsActions.modelsLoaded({ models: modelList });
 
       const emits = [];
       const effects = TestBed.inject(ModelsEffects);
@@ -136,8 +137,158 @@ describe(ModelsEffects.name, () => {
         emits.push(result);
       });
 
-      expect(emits[0]).toEqual(expected);
+      expect(emits[0]).toEqual(ModelsActions.modelsLoaded({ models: modelList }));
+      expect(emits[1]).toEqual(
+        ModelsActions.checkVersionAvailability({
+          fileVersions: [{ modelId: 'modelID', tcVersions }],
+        })
+      );
       expect(serviceSpy).toHaveBeenCalledTimes(1);
+      expect(getFileVersionsSpy).toHaveBeenCalledWith('connectFileId1');
+    });
+
+    it('should dispatch modelsLoaded and checkVersionAvailability with empty fileVersions when no models', () => {
+      const serviceStub = TestBed.inject(ModelsService);
+      jest.spyOn(serviceStub, 'loadModels').mockReturnValue(of([]));
+
+      actions$.next(ModelsActions.loadModels({ estimateId: 'estimateId', includeFileDownloadURL: true }));
+
+      const emits = [];
+      const effects = TestBed.inject(ModelsEffects);
+      effects.loadModels$.subscribe((result) => {
+        emits.push(result);
+      });
+
+      expect(emits[0]).toEqual(ModelsActions.modelsLoaded({ models: [] }));
+      expect(emits[1]).toEqual(ModelsActions.checkVersionAvailability({ fileVersions: [] }));
+    });
+
+    it('should use lowest version connectFileId when model has versions array', () => {
+      const serviceStub = TestBed.inject(ModelsService);
+      const tcVersions: ConnectFileVersion[] = [{ id: 'fv1', versionId: 'v1', revision: 1 }];
+      const modelList: Model3D[] = [
+        {
+          id: 'modelID',
+          estimateId: '',
+          customerId: 'CustomerId',
+          status: '',
+          groupingDefinition: [],
+          selectedItemTypes: [],
+          activeProperties: [],
+          activeVersion: {
+            connectVersionId: '3',
+            connectFileId: 'activeConnectFileId',
+            name: 'Active Version',
+            versionNumber: 3,
+            isModelConverted: true,
+            uploadedAt: '',
+            thumbnailPath: '',
+          },
+          versions: [
+            {
+              connectVersionId: '3',
+              connectFileId: 'highConnectFileId',
+              name: 'Version 3',
+              versionNumber: 3,
+              isModelConverted: true,
+              uploadedAt: '',
+            },
+            {
+              connectVersionId: '1',
+              connectFileId: 'lowestConnectFileId',
+              name: 'Version 1',
+              versionNumber: 1,
+              isModelConverted: true,
+              uploadedAt: '',
+            },
+            {
+              connectVersionId: '2',
+              connectFileId: 'midConnectFileId',
+              name: 'Version 2',
+              versionNumber: 2,
+              isModelConverted: true,
+              uploadedAt: '',
+            },
+          ],
+        },
+      ];
+      jest.spyOn(serviceStub, 'loadModels').mockReturnValue(of(modelList));
+      const getFileVersionsSpy = jest.spyOn(serviceStub, 'getFileVersions').mockReturnValue(of(tcVersions));
+
+      actions$.next(ModelsActions.loadModels({ estimateId: 'estimateId', includeFileDownloadURL: true }));
+
+      const emits = [];
+      const effects = TestBed.inject(ModelsEffects);
+      effects.loadModels$.subscribe((result) => {
+        emits.push(result);
+      });
+
+      expect(getFileVersionsSpy).toHaveBeenCalledWith('lowestConnectFileId');
+    });
+
+    it('should filter out null results when getFileVersions fails for some models', () => {
+      const serviceStub = TestBed.inject(ModelsService);
+      const tcVersions: ConnectFileVersion[] = [{ id: 'fv1', versionId: 'v1', revision: 1 }];
+      const modelList: Model3D[] = [
+        {
+          id: 'model1',
+          estimateId: '',
+          customerId: 'CustomerId',
+          status: '',
+          groupingDefinition: [],
+          selectedItemTypes: [],
+          activeProperties: [],
+          activeVersion: {
+            connectVersionId: '1',
+            connectFileId: 'cf1',
+            name: 'Model 1',
+            versionNumber: 1,
+            isModelConverted: false,
+            uploadedAt: '',
+            thumbnailPath: '',
+          },
+          versions: [],
+        },
+        {
+          id: 'model2',
+          estimateId: '',
+          customerId: 'CustomerId',
+          status: '',
+          groupingDefinition: [],
+          selectedItemTypes: [],
+          activeProperties: [],
+          activeVersion: {
+            connectVersionId: '2',
+            connectFileId: 'cf2',
+            name: 'Model 2',
+            versionNumber: 1,
+            isModelConverted: false,
+            uploadedAt: '',
+            thumbnailPath: '',
+          },
+          versions: [],
+        },
+      ];
+      jest.spyOn(serviceStub, 'loadModels').mockReturnValue(of(modelList));
+      jest.spyOn(serviceStub, 'getFileVersions').mockImplementation((fileId: string) => {
+        if (fileId === 'cf1') return of(tcVersions);
+        return throwError('version-check-error');
+      });
+
+      actions$.next(ModelsActions.loadModels({ estimateId: 'estimateId', includeFileDownloadURL: true }));
+
+      const emits = [];
+      const effects = TestBed.inject(ModelsEffects);
+      effects.loadModels$.subscribe((result) => {
+        emits.push(result);
+      });
+
+      expect(emits[0]).toEqual(ModelsActions.modelsLoaded({ models: modelList }));
+      expect(emits[1]).toEqual(
+        ModelsActions.checkVersionAvailability({
+          fileVersions: [{ modelId: 'model1', tcVersions }],
+        })
+      );
     });
 
     it('should emit an error action when there has been error retrieving models', () => {

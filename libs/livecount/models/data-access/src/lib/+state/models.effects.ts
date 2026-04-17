@@ -63,9 +63,11 @@ export class ModelsEffects {
             }
 
             const checks$ = models.map((model) => {
-              const resolvedConnectFileId = (model.versions?.length
-                ? model.versions.reduce((lowest, v) => v.versionNumber < lowest.versionNumber ? v : lowest)
-                : model.activeVersion).connectFileId;
+              const resolvedConnectFileId = (
+                model.versions?.length
+                  ? model.versions.reduce((lowest, v) => (v.versionNumber < lowest.versionNumber ? v : lowest))
+                  : model.activeVersion
+              ).connectFileId;
 
               return this.modelsService.getFileVersions(resolvedConnectFileId).pipe(
                 map((tcVersions) => ({ modelId: model.id, tcVersions })),

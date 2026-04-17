@@ -13,9 +13,9 @@ import {
   Update3DModelRequest,
   Update3DModelRequestCollection,
 } from '@hcworkspace/livecount/models/model';
-import { ProjectsConfig } from '@hcworkspace/shared/platform/projects/data-access';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Models3DConfig } from '../config/models.config';
+import { ProjectsConfig } from '@hcworkspace/shared/platform/projects/data-access';
 import { switchMap } from 'rxjs/operators';
 import { MODEL3D_QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/models/tokens';
 import { ModelsOrchestratorApi } from '@hcworkspace/livecount/models/api';
@@ -25,11 +25,11 @@ import { ModelsOrchestratorApi } from '@hcworkspace/livecount/models/api';
 })
 export class ModelsService {
   constructor(
+    @Inject(ProjectsConfig) private projectsConfig: ProjectsConfig,
     @Inject(Models3DConfig) private models3DConfig: Models3DConfig,
     private httpClient: HttpClient,
     @Inject(MODEL3D_QUANTITY_TAKEOFF_BASE_URI) private model3DQuantityTakeoffBaseURI: string,
-    private modelsOrchestratorApi: ModelsOrchestratorApi,
-    @Inject(ProjectsConfig) private projectsConfig: ProjectsConfig
+    private modelsOrchestratorApi: ModelsOrchestratorApi
   ) {}
 
   loadModels(estimateId: string, includeFileDownloadURL: boolean): Observable<Model3D[]> {
@@ -68,10 +68,7 @@ export class ModelsService {
       transactionId: this.modelsOrchestratorApi.transactionIdSignal(),
     };
 
-    return this.httpClient.post<Model3D>(
-      `${this.model3DQuantityTakeoffBaseURI}/Connect3DModel`,
-      request
-    );
+    return this.httpClient.post<Model3D>(`${this.model3DQuantityTakeoffBaseURI}/Connect3DModel`, request);
   }
 
   updateModels(updateModelsRequest: Update3DModelRequest[]): Observable<boolean> {
@@ -82,10 +79,6 @@ export class ModelsService {
       `${this.model3DQuantityTakeoffBaseURI}/Connect3DModel/3DModel`,
       updateModelsRequestCollection
     );
-  }
-
-  getFileVersions(fileId: string): Observable<ConnectFileVersion[]> {
-    return this.httpClient.get<ConnectFileVersion[]>(`${this.projectsConfig.connectURI}/files/${fileId}/versions`);
   }
 
   loadConnectFileThumbnail(fileId: string): Promise<Blob> {
@@ -100,7 +93,9 @@ export class ModelsService {
       )
       .toPromise();
   }
-
+  getFileVersions(fileId: string): Observable<ConnectFileVersion[]> {
+    return this.httpClient.get<ConnectFileVersion[]>(`${this.projectsConfig.connectURI}/files/${fileId}/versions`);
+  }
 }
 
 export function getPropertiesForAdditionalPSet(setName: AdditionalPsets): PropertyInfo[] {
