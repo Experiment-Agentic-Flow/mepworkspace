@@ -1,7 +1,7 @@
 <form autocomplete="off" [formGroup]="measureForm" *transloco="let t; read: 'coreTakeoffFeature.takeoffMeasure'">
-  <div class="measure-form-container">
+  <div class="measure-container">
     @if (isMeasureTypeVisible) {
-      <div class="measure-type-div">
+      <div>
         <label class="theme-input-label">{{ t('itemIs') }}</label>
         <ng-select
           id="measureType"
@@ -21,75 +21,67 @@
       </div>
     }
 
-    <div
-      class="count-length-div"
-      [ngClass]="isMeasureTypeVisible ? 'with-type-selector-parent' : 'no-type-selector-parent'"
-    >
-      @if (!isMeasureTypeVisible || measureForm.controls.measureType.value === 'length') {
-        <div
-          class="length-div"
-          [ngClass]="isMeasureTypeVisible ? 'with-type-selector-child' : 'no-type-selector-child'"
+    @if (!isMeasureTypeVisible || measureForm.controls.measureType.value === 'length') {
+      <div>
+        <label
+          class="theme-input-label"
+          [class.theme-input-required-asterisk]="!isLengthDisabled"
+          data-test-label="length"
+          >{{ t('length') }}</label
         >
-          <label
-            class="theme-input-label"
-            [class.theme-input-required-asterisk]="!isLengthDisabled"
-            data-test-label="length"
-            >{{ t('length') }}</label
-          >
-          <dx-number-box
-            #lengthInput
-            id="lengthInput"
-            class="length-input"
-            [class.disabledInput]="isMeasureLinkedOnLoad()"
-            [disabled]="isMeasureLinkedOnLoad()"
-            [placeholder]="measureForm.controls.length.disabled ? '' : t('lengthPlaceholder')"
-            [alwaysShowClearButton]="showClearButton()"
-            (clearButtonClicked)="onLengthCleared()"
-            valueChangeEvent="keyup"
-            formControlName="length"
-            data-test-field="quantity"
-            data-test-input="length"
-            [format]="measureForm.controls.length.disabled ? disabledFormatter : '#,##0.##'"
-            mepClearButton
-            [readOnly]="measureForm.controls.length.disabled || (isMeasureLinked$ | async)"
-            [min]="minLengthValue"
-          >
-          </dx-number-box>
-        </div>
-      }
+        <dx-number-box
+          #lengthInput
+          id="lengthInput"
+          class="theme-input"
+          [class.disabledInput]="isMeasureDisabled()"
+          [disabled]="isMeasureDisabled()"
+          [placeholder]="measureForm.controls.length.disabled ? '' : t('lengthPlaceholder')"
+          [alwaysShowClearButton]="showClearButton()"
+          (clearButtonClicked)="onLengthCleared()"
+          valueChangeEvent="keyup"
+          formControlName="length"
+          data-test-field="quantity"
+          data-test-input="length"
+          [format]="measureForm.controls.length.disabled ? disabledFormatter : '#,##0.##'"
+          mepClearButton
+          [readOnly]="measureForm.controls.length.disabled || (isMeasureLinked$ | async)"
+          [min]="minLengthValue"
+        >
+        </dx-number-box>
+      </div>
+    }
 
-      @if (!isMeasureTypeVisible || measureForm.controls.measureType.value === 'count') {
-        <div class="count-div" [ngClass]="isMeasureTypeVisible ? 'with-type-selector-child' : 'no-type-selector-child'">
-          <label
-            class="theme-input-label"
-            [class.theme-input-required-asterisk]="!isCountDisabled"
-            data-test-label="count"
-            >{{ t('count') }}</label
-          >
-          <dx-number-box
-            #countInput
-            id="countInput"
-            class="count-input"
-            [class.disabledInput]="isMeasureLinkedOnLoad()"
-            [disabled]="isMeasureLinkedOnLoad()"
-            [placeholder]="measureForm.controls.count.disabled ? '' : t('countPlaceholder')"
-            [alwaysShowClearButton]="showClearButton()"
-            (clearButtonClicked)="onCountCleared()"
-            valueChangeEvent="keyup"
-            formControlName="count"
-            data-test-field="quantity"
-            data-test-input="count"
-            [format]="measureForm.controls.count.disabled ? disabledFormatter : '#,##0.##'"
-            mepClearButton
-            [readOnly]="measureForm.controls.count.disabled || (isMeasureLinked$ | async)"
-            [min]="minCountValue"
-          >
-          </dx-number-box>
-        </div>
-      }
-    </div>
+    @if (!isMeasureTypeVisible || measureForm.controls.measureType.value === 'count') {
+      <div class="count-div" [ngClass]="isMeasureTypeVisible ? 'with-type-selector-child' : 'no-type-selector-child'">
+        <label
+          class="theme-input-label"
+          [class.theme-input-required-asterisk]="!isCountDisabled"
+          data-test-label="count"
+          >{{ t('count') }}</label
+        >
+        <dx-number-box
+          #countInput
+          id="countInput"
+          class="theme-input"
+          [class.disabledInput]="isMeasureDisabled()"
+          [disabled]="isMeasureDisabled()"
+          [placeholder]="measureForm.controls.count.disabled ? '' : t('countPlaceholder')"
+          [alwaysShowClearButton]="showClearButton()"
+          (clearButtonClicked)="onCountCleared()"
+          valueChangeEvent="keyup"
+          formControlName="count"
+          data-test-field="quantity"
+          data-test-input="count"
+          [format]="measureForm.controls.count.disabled ? disabledFormatter : '#,##0.##'"
+          mepClearButton
+          [readOnly]="measureForm.controls.count.disabled || (isMeasureLinked$ | async)"
+          [min]="minCountValue"
+        >
+        </dx-number-box>
+      </div>
+    }
   </div>
-  @if (isMeasureLinkedOnLoad()) {
+  @if (isMeasureDisabled()) {
     <label class="theme-input-label">{{ t('theseValuesAreLinked') }}</label>
   }
 </form>

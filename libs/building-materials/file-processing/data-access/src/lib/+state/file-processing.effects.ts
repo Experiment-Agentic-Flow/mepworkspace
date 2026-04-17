@@ -4,14 +4,16 @@ import { switchMap, catchError, of, map, takeUntil } from 'rxjs';
 import * as FileProcessingActions from './file-processing.actions';
 import { FilesService } from '../services/files/files.service';
 import { ManufacturersService } from '../services/manufacturers/manufacturers.service';
-import { MappingService } from '../services/mapping/mapping.service';
+import { TargetFieldsService } from '../services/target-fields/target-fields.service';
+import { MapingsService } from '../services/mappings/mapings.service';
 
 @Injectable()
 export class FileProcessingEffects {
   private actions$ = inject(Actions);
   private filesService = inject(FilesService);
   private manufacturersService = inject(ManufacturersService);
-  private mappingService = inject(MappingService);
+  private targetFieldsService = inject(TargetFieldsService);
+  private mapingsService = inject(MapingsService);
 
   uploadFile$ = createEffect(() =>
     this.actions$.pipe(
@@ -62,9 +64,9 @@ export class FileProcessingEffects {
   loadManufacturers$ = createEffect(() =>
     this.actions$.pipe(
       ofType(FileProcessingActions.loadManufacturers),
-      switchMap(({ searchText }) =>
-        this.manufacturersService.getManufacturers(searchText).pipe(
-          map((response) => FileProcessingActions.loadManufacturersSuccess({ manufacturers: response.items })),
+      switchMap(() =>
+        this.manufacturersService.getManufacturers().pipe(
+          map((response) => FileProcessingActions.loadManufacturersSuccess({ manufacturers: response })),
           catchError((error) =>
             of(
               FileProcessingActions.loadManufacturersFailure({
@@ -121,16 +123,54 @@ export class FileProcessingEffects {
     )
   );
 
-  getMappingTargetFields$ = createEffect(() =>
+  getTargetFields$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(FileProcessingActions.getMappingTargetFields),
+      ofType(FileProcessingActions.getTargetFields),
       switchMap(() =>
-        this.mappingService.getMappingTargetFields().pipe(
-          map((targetFields) => FileProcessingActions.getMappingTargetFieldsSuccess({ targetFields })),
+        this.targetFieldsService.getTargetFields().pipe(
+          map((targetFields) => FileProcessingActions.getTargetFieldsSuccess({ targetFields })),
           catchError((error) =>
             of(
-              FileProcessingActions.getMappingTargetFieldsFailure({
-                error: error?.message ?? 'Failed to get mapping target fields',
+              FileProcessingActions.getTargetFieldsFailure({
+                error: error?.message ?? 'Failed to get target fields',
+              })
+            )
+          )
+        )
+      )
+    )
+  );
+
+  getSuggestedTargetFields$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileProcessingActions.getSuggestedTargetFields),
+      switchMap(() =>
+        this.targetFieldsService.getSuggestedTargetFields().pipe(
+          map((suggestedTargetFields) =>
+            FileProcessingActions.getSuggestedTargetFieldsSuccess({ suggestedTargetFields })
+          ),
+          catchError((error) =>
+            of(
+              FileProcessingActions.getSuggestedTargetFieldsFailure({
+                error: error?.message ?? 'Failed to get suggested target fields',
+              })
+            )
+          )
+        )
+      )
+    )
+  );
+
+  getMappingFiles$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileProcessingActions.getFileMapping),
+      switchMap(({ fileId }) =>
+        this.mapingsService.getFileMapping(fileId).pipe(
+          map((fileMapping) => FileProcessingActions.getFileMappingSuccess({ fileMapping })),
+          catchError((error) =>
+            of(
+              FileProcessingActions.getFileMappingFailure({
+                error: error?.message ?? 'Failed to get file mapping',
               })
             )
           )

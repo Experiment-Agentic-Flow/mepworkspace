@@ -37,7 +37,7 @@ describe('AssemblyItemsGridDefinition', () => {
           allowSorting: false,
           allowReordering: false,
           dataField: 'itemDescription',
-          width: '34%',
+          width: '36%',
         },
       },
       {
@@ -49,7 +49,7 @@ describe('AssemblyItemsGridDefinition', () => {
           allowSorting: false,
           allowReordering: false,
           dataField: 'size',
-          width: '12%',
+          width: '14%',
         },
       },
       {
@@ -61,7 +61,7 @@ describe('AssemblyItemsGridDefinition', () => {
           allowSorting: false,
           allowReordering: false,
           dataField: 'calculationBase',
-          width: '12%',
+          width: '14%',
         },
       },
       {
@@ -73,7 +73,7 @@ describe('AssemblyItemsGridDefinition', () => {
           allowSorting: false,
           allowReordering: false,
           dataField: 'quantity',
-          width: '15%',
+          width: '12%',
           editorOptions: { format: '#0.00', step: 0 },
           validationRules: [
             {
@@ -94,7 +94,7 @@ describe('AssemblyItemsGridDefinition', () => {
           allowReordering: false,
           dataField: 'frequency',
           calculateDisplayValue: '',
-          width: '15%',
+          width: '12%',
           editorOptions: { format: '#0.00', step: 0 },
           validationRules: [
             {

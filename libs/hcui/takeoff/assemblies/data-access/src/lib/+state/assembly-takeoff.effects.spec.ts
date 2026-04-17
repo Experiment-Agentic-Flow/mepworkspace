@@ -145,7 +145,7 @@ describe('AssemblyTakeoffEffects', () => {
           assemblyName: 'assembly-name',
           assemblyCategory: AssemblyCategory.Assembly,
         };
-        const loadingContent = { catalog: 'test-catalog', itemId: 'item-id-1' };
+        const loadingContent = { catalog: 'test-catalog', itemId: 'item-id-1', isTwoStageCommit: false };
         const effect = TestBed.inject(AssemblyTakeoffEffects);
         const emits = [];
         effect.takeoffLoading$.subscribe((action) => emits.push(action));
@@ -155,6 +155,28 @@ describe('AssemblyTakeoffEffects', () => {
 
         expect(emits[0]).toEqual(CoreTakeoffAction.contentLoading(loadingContent));
       });
+    });
+
+    it('should set isTwoStageCommit to true when assemblyCategory is Specialized', () => {
+      const selectedContent = {
+        catalog: 'test-catalog',
+        itemId: 'item-id-1',
+        assemblyName: 'assembly-name',
+        assemblyCategory: AssemblyCategory.Specialized,
+      };
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      const emits = [];
+      effect.takeoffLoading$.subscribe((action) => emits.push(action));
+
+      actions$.next(AssemblyAction.assemblySelected(selectedContent));
+
+      expect(emits[0]).toEqual(
+        CoreTakeoffAction.contentLoading({
+          catalog: 'test-catalog',
+          itemId: 'item-id-1',
+          isTwoStageCommit: true,
+        })
+      );
     });
   });
 
@@ -499,14 +521,17 @@ describe('AssemblyTakeoffEffects', () => {
   describe('generateLineItem$', () => {
     it('should dispatch the takeoff orchestrator generateLineItem action', () => {
       const storeMock = TestBed.inject(Store) as MockStore;
+      const designationKey = 'designation-key';
+      const coreTakeoffDescription = 'core-takeoff-description';
       storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, {
         assemblyItems: [],
         assemblyType: AssemblyType.Count,
         assemblyCategory: 'Category',
+        key: designationKey
       } as any);
       storeMock.overrideSelector(CoreTakeoffQuery.getTakeoff, {
         catalog: 'test-catalog',
-        description: 'description',
+        description: coreTakeoffDescription,
         mode: TakeoffMode.Add,
         pricing: null,
         labor: null,
@@ -528,6 +553,7 @@ describe('AssemblyTakeoffEffects', () => {
             catalog: 'test-catalog',
             children: [],
             isAssembly: true,
+            itemDescription: designationKey + ' - ' + coreTakeoffDescription,
           }),
         })
       );
@@ -558,6 +584,37 @@ describe('AssemblyTakeoffEffects', () => {
             catalog: 'test-catalog',
             children: [],
             isAssembly: true,
+          }),
+        })
+      );
+    });
+
+    it('should dispatch the takeoff orchestrator generateLineItem action with only description if no designation key provided', () => {
+      const storeMock = TestBed.inject(Store) as MockStore;
+      const coreTakeoffDescription = 'core-takeoff-description';
+      storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, {
+        assemblyItems: [],
+        assemblyType: AssemblyType.Count,
+        assemblyCategory: 'Category'
+      } as any);
+      storeMock.overrideSelector(CoreTakeoffQuery.getTakeoff, { catalog: 'test-catalog', description: coreTakeoffDescription } as any);
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      const emits = [];
+      effect.generateLineItem$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(AssemblyAction.takeoffCommitted());
+
+      // Assert
+      expect(emits[0]).toEqual(
+        TakeoffOrchestratorAction.generateLineItem({
+          estimateLineItem: expect.objectContaining({
+            assemblyType: AssemblyType.Count,
+            assemblyCategory: 'Category',
+            catalog: 'test-catalog',
+            children: [],
+            isAssembly: true,
+            itemDescription: coreTakeoffDescription,
           }),
         })
       );

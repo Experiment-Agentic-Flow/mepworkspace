@@ -46,12 +46,12 @@ describe('TakeoffPanelFacade', () => {
     expect(isTakeoffPanelOpenStatus).toEqual(true);
   });
 
-  describe('commitTakeoff$', () => {
+  describe('externalCommitConfirmed$', () => {
     it('should emit when a commit takeoff action is received', () => {
       const subject = TestBed.inject(TakeoffPanelFacade);
       const emits = [];
 
-      subject.commitTakeoff$.subscribe((action) => emits.push(action));
+      subject.externalCommitConfirmed$.subscribe((action) => emits.push(action));
 
       actions$.next(CoreTakeoffAction.commitTakeoff());
 
@@ -92,24 +92,24 @@ describe('TakeoffPanelFacade', () => {
     expect(dispatchSpy).toHaveBeenCalledWith(TakeoffPanelAction.panelClosed());
   });
 
-  it('panelCommitted() should dispatch takeoff panel committed action', () => {
+  it('requestMeasureCommit() should dispatch request linked measure commit action', () => {
     const store = TestBed.inject(Store);
     const subject = TestBed.inject(TakeoffPanelFacade);
     const dispatchSpy = jest.spyOn(store, 'dispatch');
 
-    subject.takeoffPanelCommitted();
+    subject.requestMeasureCommit();
 
-    expect(dispatchSpy).toHaveBeenCalledWith(TakeoffPanelAction.panelCommitted());
+    expect(dispatchSpy).toHaveBeenCalledWith(TakeoffPanelAction.requestLinkedMeasureCommit());
   });
 
-  it('takeoffPanelBusy() should dispatch takeoff panel busy action', () => {
+  it('takeoffPanelCommit() should dispatch takeoff panel committed action', () => {
     const store = TestBed.inject(Store);
     const subject = TestBed.inject(TakeoffPanelFacade);
     const dispatchSpy = jest.spyOn(store, 'dispatch');
 
-    subject.takeoffPanelBusy();
+    subject.takeoffPanelCommit();
 
-    expect(dispatchSpy).toHaveBeenCalledWith(TakeoffPanelAction.takeoffPanelBusy());
+    expect(dispatchSpy).toHaveBeenCalledWith(TakeoffPanelAction.takeoffPanelCommitted());
   });
 
   it('panelDestroyed() should dispatch takeoff panel destroyed action', () => {

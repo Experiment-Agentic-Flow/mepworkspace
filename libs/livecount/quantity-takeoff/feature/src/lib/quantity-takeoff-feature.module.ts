@@ -4,7 +4,7 @@ import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Route, RouterModule } from '@angular/router';
 import { ConnectViewerFeatureModule } from '@hcworkspace/livecount/connect-viewer/feature';
-import { LivecountMepGridViewsFeatureModule } from '@hcworkspace/livecount/mep-grid-views/feature';
+import { SharedEstimatingGridViewsFeatureModule } from '@hcworkspace/shared/estimating/grid-views/feature';
 import { QuantityTakeoffDataAccessModule } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { QuantityTakeoffUiModule } from '@hcworkspace/livecount/quantity-takeoff/ui';
 import { SharedAnnotationsFeatureModule } from '@hcworkspace/shared/estimating/annotations/feature';
@@ -89,7 +89,7 @@ export const takeoffRoutes: Route[] = [
     ConnectViewerFeatureModule,
     SharedUserInterfaceToggleButtonModule,
     SharedUserInterfaceMepSpinnerModule,
-    LivecountMepGridViewsFeatureModule,
+    SharedEstimatingGridViewsFeatureModule,
     SharedUserInterfaceMepDynamicFormModule,
     QuantityTakeoffUiModule,
     QuantityTakeoffDataAccessModule,

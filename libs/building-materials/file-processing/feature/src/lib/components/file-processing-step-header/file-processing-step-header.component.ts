@@ -10,19 +10,14 @@ import {
   WORKFLOW_STEPS_SEQUENCE,
   WORKFLOW_STEPS_METADATA,
 } from '@hcworkspace/building-materials/file-processing/model';
-import { FilesService } from '@hcworkspace/building-materials/file-processing/data-access';
+import { FilesService, FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
 import { catchError, EMPTY, finalize, switchMap } from 'rxjs';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { FileStatusPopupContentComponent } from '../file-status-popup-content/file-status-popup-content.component';
 
 @Component({
   selector: 'mep-file-processing-step-header',
-  imports: [
-    DatePipe,
-    RouterOutlet,
-    SharedUserInterfaceMepSpinnerModule,
-    FileStatusPopupContentComponent,
-  ],
+  imports: [DatePipe, RouterOutlet, SharedUserInterfaceMepSpinnerModule, FileStatusPopupContentComponent],
   templateUrl: './file-processing-step-header.component.html',
   styleUrls: ['./file-processing-step-header.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -32,6 +27,16 @@ export class FileProcessingStepHeaderComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly filesService = inject(FilesService);
+  private readonly fileProcessingFacade = inject(FileProcessingFacade);
+
+  readonly mappingStatusCounts = toSignal(this.fileProcessingFacade.mappingStatusCounts$, {
+    initialValue: { mapped: 0, unmapped: 0, ignored: 0 },
+  });
+  readonly unmappedRequiredFields = toSignal(this.fileProcessingFacade.unmappedRequiredFields$, { initialValue: [] });
+  readonly unmappedRequiredCount = computed(() => this.unmappedRequiredFields().length);
+  readonly isContinueDisabled = computed(
+    () => this.mappingStatusCounts().unmapped > 0 || this.unmappedRequiredCount() > 0
+  );
 
   readonly fileId = toSignal(this.route.params);
   readonly file = signal<FileJob | null>(null);
