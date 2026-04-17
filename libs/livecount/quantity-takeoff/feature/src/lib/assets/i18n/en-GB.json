@@ -76,7 +76,8 @@
       "addTakeoff": "Add Takeoff"
     },
     "addTakeoffElement": {
-      "addTakeoffElementToolTipText": "Add New Takeoff Element to Selected Takeoff Item",
+      "addTakeoffElementToolTipTextEnabled": "Add element to takeoff item",
+      "addTakeoffElementToolTipTextDisabled": "Select an item to add a new element",
       "addTakeoffElement": "Add Takeoff Element"
     }
   },

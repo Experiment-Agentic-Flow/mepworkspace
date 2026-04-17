@@ -137,9 +137,9 @@ describe('CoreTakeoffReducer', () => {
   });
 
   describe('Metareducer preserveMeasureOnExternalCommit', () => {
-    it('should block updateTakeoffCount when isTwoStageCommit and isLinkedMeasureCommitted', () => {
+    it('should block updateTakeoffCount when isLinkedMeasureCommitted', () => {
       const populatedState = generatePopulateState(state);
-      populatedState.context = { isTwoStageCommit: true, isLinkedMeasureCommitted: true };
+      populatedState.context = { isLinkedMeasureCommitted: true };
 
       const reducer = preserveMeasureOnExternalCommit(coreTakeoffReducer);
       const reducedState = reducer(populatedState, CoreTakeoffAction.updateTakeoffCount({ quantity: 99 }));
@@ -147,9 +147,9 @@ describe('CoreTakeoffReducer', () => {
       expect(reducedState).toEqual(populatedState);
     });
 
-    it('should block updateTakeoffLength when isTwoStageCommit and isLinkedMeasureCommitted', () => {
+    it('should block updateTakeoffLength when isLinkedMeasureCommitted', () => {
       const populatedState = generatePopulateState(state);
-      populatedState.context = { isTwoStageCommit: true, isLinkedMeasureCommitted: true };
+      populatedState.context = { isLinkedMeasureCommitted: true };
 
       const reducer = preserveMeasureOnExternalCommit(coreTakeoffReducer);
       const reducedState = reducer(populatedState, CoreTakeoffAction.updateTakeoffLength({ quantity: 99 }));
@@ -157,9 +157,9 @@ describe('CoreTakeoffReducer', () => {
       expect(reducedState).toEqual(populatedState);
     });
 
-    it('should allow updateTakeoffCount when isTwoStageCommit is false', () => {
+    it('should allow updateTakeoffCount when isLinkedMeasureCommitted is false', () => {
       const populatedState = generatePopulateState(state);
-      populatedState.context = { isTwoStageCommit: false, isLinkedMeasureCommitted: true };
+      populatedState.context = { isLinkedMeasureCommitted: false };
 
       const reducer = preserveMeasureOnExternalCommit(coreTakeoffReducer);
       const reducedState = reducer(populatedState, CoreTakeoffAction.updateTakeoffCount({ quantity: 99 }));
@@ -167,14 +167,14 @@ describe('CoreTakeoffReducer', () => {
       expect(reducedState.measure.count).toEqual(99);
     });
 
-    it('should allow updateTakeoffCount when isLinkedMeasureCommitted is false', () => {
+    it('should allow updateTakeoffLength when isLinkedMeasureCommitted is false', () => {
       const populatedState = generatePopulateState(state);
-      populatedState.context = { isTwoStageCommit: true, isLinkedMeasureCommitted: false };
+      populatedState.context = { isLinkedMeasureCommitted: false };
 
       const reducer = preserveMeasureOnExternalCommit(coreTakeoffReducer);
-      const reducedState = reducer(populatedState, CoreTakeoffAction.updateTakeoffCount({ quantity: 99 }));
+      const reducedState = reducer(populatedState, CoreTakeoffAction.updateTakeoffLength({ quantity: 99 }));
 
-      expect(reducedState.measure.count).toEqual(99);
+      expect(reducedState.measure.length).toEqual(99);
     });
 
     it('should pass through non-measure-update actions even when isTwoStageCommit and isLinkedMeasureCommitted', () => {
