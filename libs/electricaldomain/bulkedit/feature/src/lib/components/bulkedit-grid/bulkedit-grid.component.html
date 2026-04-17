@@ -24,7 +24,7 @@
   (onContentReady)="handleContentReady($event)"
   (onOptionChanged)="handleOptionChanged($event)"
   (onSaved)="handleSaved($event)"
->
+ >
   <dxo-editing
     [mode]="gridOptions().editing?.mode ?? 'cell'"
     [allowUpdating]="gridOptions().editing?.allowUpdating ?? true"
@@ -84,6 +84,14 @@
     [enabled]="true"
     [text]="'Loading…'"
   ></dxo-load-panel>
+
+  <div #customCellTemplate *dxTemplate="let cellInfo of 'euroClassCellTemplate'">
+    <custom-euro-class-editor
+      [cellInfoIp]="cellInfo"
+      [ecIp]="cellInfo.data.euroClassification"
+      [ecInitDisplayValueIp]="cellInfo.data.euroClassificationDisplay">
+    </custom-euro-class-editor>
+  </div>
 
   <ng-content></ng-content>
   </dx-data-grid>
