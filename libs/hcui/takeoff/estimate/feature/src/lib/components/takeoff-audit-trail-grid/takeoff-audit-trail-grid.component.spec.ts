@@ -1308,6 +1308,30 @@ describe('TakeoffAuditTrailGridComponent', () => {
           expect(cellElement.classList.contains('read-only-cell')).toBe(true);
         });
       });
+
+      it('should add read-only-cell class for typical count and length cells', () => {
+        const quantityFields = ['count', 'length'];
+
+        quantityFields.forEach((dataField) => {
+          const cellElement = document.createElement('div');
+          const event = <any>{
+            rowType: 'data',
+            column: {
+              allowEditing: true,
+              dataField,
+            },
+            data: {
+              isAssembly: false,
+              catalog: Catalog.Typical,
+            },
+            cellElement,
+          };
+
+          mepGrid.gridOptions.onCellPrepared(event);
+
+          expect(cellElement.classList.contains('read-only-cell')).toBe(true);
+        });
+      });
     });
 
     describe('when cell should NOT be marked as read-only', () => {
@@ -1387,24 +1411,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
         expect(cellElement.classList.contains('read-only-cell')).toBe(false);
       });
 
-      it('should NOT add read-only-cell class for typical on non-restricted column (count)', () => {
-        const event = <any>{
-          rowType: 'data',
-          column: {
-            allowEditing: true,
-            dataField: 'count',
-          },
-          data: {
-            isAssembly: false,
-            catalog: Catalog.Typical,
-          },
-          cellElement,
-        };
-
-        mepGrid.gridOptions.onCellPrepared(event);
-
-        expect(cellElement.classList.contains('read-only-cell')).toBe(false);
-      });
 
       it('should NOT add read-only-cell class for regular item on restricted columns', () => {
         const restrictedFields = ['discountMultiplier', 'netPrice', 'labor'];

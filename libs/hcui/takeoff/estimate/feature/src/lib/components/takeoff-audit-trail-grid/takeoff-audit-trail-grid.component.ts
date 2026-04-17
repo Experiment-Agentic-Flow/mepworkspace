@@ -770,10 +770,13 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     if (
       rowType === 'data' &&
       column.allowEditing &&
-      (data.isAssembly || data.catalog === Catalog.Typical) &&
-      (dataField == this.columnDefinitions.discountMultiplier.dataField ||
-        dataField === this.columnDefinitions.netPrice.dataField ||
-        dataField === this.columnDefinitions.labor.dataField)
+      (((data.isAssembly || data.catalog === Catalog.Typical) &&
+        (dataField === this.columnDefinitions.discountMultiplier.dataField ||
+          dataField === this.columnDefinitions.netPrice.dataField ||
+          dataField === this.columnDefinitions.labor.dataField)) ||
+        (data.catalog === Catalog.Typical &&
+          (dataField === this.columnDefinitions.count.dataField ||
+            dataField === this.columnDefinitions.length.dataField)))
     ) {
       cellElement.classList.add('read-only-cell');
     }
