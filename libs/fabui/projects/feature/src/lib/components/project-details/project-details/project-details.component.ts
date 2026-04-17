@@ -5,9 +5,9 @@ import { ActivatedRoute, Router, RouterModule, UrlTree } from '@angular/router';
 import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
 import { Project } from '@hcworkspace/fabui/projects/model';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
-import { featureScopeFactory } from '../../../transloco.scope';
-import { ModusWcIcon, ModusWcButton } from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcButton, ModusWcIcon } from '@trimble-oss/moduswebcomponents-angular';
 import { buildReturnUrlLink, getReturnUrlParam } from '../../../return-url.helper';
+import { featureScopeFactory } from '../../../transloco.scope';
 
 @Component({
   selector: 'fabui-project-details',
@@ -60,19 +60,16 @@ export class ProjectDetailsComponent {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((error) => this.error.set(error ?? null));
 
-    this.projectsFacade.selectedProject$
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((project) => {
-        const currentId = this.projectId();
-        if (!project || !currentId || project.id !== currentId) {
-          return;
-        }
-        this.project.set(project);
-      });
+    this.projectsFacade.selectedProject$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((project) => {
+      const currentId = this.projectId();
+      if (!project || !currentId || project.id !== currentId) {
+        return;
+      }
+      this.project.set(project);
+    });
   }
 
   backLink(): UrlTree | string[] {
     return buildReturnUrlLink(this.router, this.returnUrl());
   }
-
 }
