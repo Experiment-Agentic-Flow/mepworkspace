@@ -597,7 +597,7 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
       component.deactivateDrawingCompareMode(true);
       expect(component.deactivateDrawingCompare.emit).toHaveBeenCalledWith({
         success: true,
-        message: 'sharedAnnotations.drawingCompare.completeMsg',
+        message: 'sharedDrawingCompareFeature.alignment.completeMsg',
       });
     });
 
@@ -607,7 +607,7 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
       component.deactivateDrawingCompareMode(false);
       expect(component.deactivateDrawingCompare.emit).toHaveBeenCalledWith({
         success: false,
-        message: 'sharedAnnotations.drawingCompare.failedMsg',
+        message: 'sharedDrawingCompareFeature.alignment.failedMsg',
       });
     });
 

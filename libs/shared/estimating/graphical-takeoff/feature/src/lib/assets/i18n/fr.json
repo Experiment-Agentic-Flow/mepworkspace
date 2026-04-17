@@ -146,6 +146,7 @@
     "polygonWorkspaceLabel": "Espace de travail polygone",
     "stickyNoteText": "Entrez votre note",
     "drawingCompare": "Dessin Comparez",
+    "drawingCompareLoadError": "Le processus de comparaison du dessin a échoué. Veuillez réessayer.",
     "renameDrawing": "Renommer le dessin",
     "measurementSummary": "Aperçu des mesures",
     "addImage": "Ajouter une image",

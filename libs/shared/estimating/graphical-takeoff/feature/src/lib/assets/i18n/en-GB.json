@@ -146,6 +146,7 @@
     "polygonWorkspaceLabel": "Polygon Workspace",
     "stickyNoteText": "Enter your note",
     "drawingCompare": "Drawing Compare",
+    "drawingCompareLoadError": "The drawing compare process was not successful. Please try again.",
     "renameDrawing": "Rename Drawing",
     "measurementSummary": "Measurement Summary",
     "addImage": "Add Image",
