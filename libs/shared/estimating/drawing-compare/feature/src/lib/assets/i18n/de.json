@@ -57,6 +57,29 @@
   },
   "overlayCanvasControls": {
     "dimensionsAndRotation": "Dimensions & rotation"
+  },
+  "setup": {
+    "title": "Zeichnung vergleichen",
+    "compareButton": "Vergleichen",
+    "scale": "Massstab",
+    "uploaded": "Hochgeladen",
+    "noDrawings": "Keine Zeichnungen",
+    "drawing": "Zeichnung",
+    "deletedDrawing": "Gelöschte Zeichnung"
+  },
+  "alignment": {
+    "deleteExistingOverlayMessage": "[This overlay already exists and it will be deleted when this new overlay is saved.]",
+    "autoAlignSuccessToastMsg": "Ergebnisse der automatischen Ausrichtung werden oben angezeigt, Anmerkungen können nun in die neue Zeichnung kopiert werden.\nManuelles Ausrichten kann verwendet werden, um die Zeichnungsausrichtung anzupassen.",
+    "manualAlignSuccessToastMsg": "Die Zeichnungen werden anhand der gewählten Ausrichtungspunkte ausgerichtet. Kopieren Sie Ihre Anmerkungen in die neue Zeichnung oder klicken Sie auf Erneut manuell ausrichten, um die Ausrichtung der Zeichnung zu verfeinern.",
+    "firstManualAlignToastMsg": "Zeichnung 1: Setzen Sie zwei Ausrichtungspunkte auf die erste Zeichnung. Es ist wichtig, auf jeder Zeichnung die gleichen zwei Punkte zu wählen.",
+    "secondManualAlignToastMsg": "Zeichnung 2: Wählen Sie auf der zweiten Zeichnung die gleichen zwei Punkte in der gleichen Reihenfolge. Es ist wichtig, die gleichen zwei Punkte zu wählen, die in der ersten Zeichnung verwendet wurden.",
+    "completeMsg": "Zeichnungsvergleich erfolgreich, Anmerkungen wurden auf der überarbeiteten Zeichnung platziert",
+    "failedMsg": "Der Zeichnungsvergleich war nicht vollständig erfolgreich, die Anmerkungen wurden in die überarbeitete Zeichnung kopiert, aber von der ursprünglichen Zeichnung entfernt.",
+    "scaleChangeNotification": {
+      "popUpContent": "Der Massstab der neuen Zeichnung unterscheidet sich vom Massstab der ursprünglichen Zeichnung und wurde aktualisiert, damit er dem Massstab der ursprünglichen Zeichnung entspricht. Überprüfen und aktualisieren Sie den Massstab in der neuen Zeichnung, nachdem die Anmerkungen in die Zeichnung kopiert wurden.",
+      "okButton": "OK",
+      "cancelButton": "Abbrechen"
+    }
   }
 }
 
