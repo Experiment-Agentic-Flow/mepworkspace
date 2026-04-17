@@ -607,6 +607,17 @@ describe('BidBreakdownGridComponent', () => {
       component.ngOnInit();
       expect(component.gridOptions.stateStoring.storageKey).toBe('bid-breakdown-grid-user-state-');
     });
+    it('should not set storageKey when stateStoring is undefined', () => {
+      mockGridConfig.getGridOptions.mockReturnValue({
+        ...mockGridConfig.getGridOptions(),
+        stateStoring: undefined,
+      } as MEPGridOptions);
+
+      fixture.componentRef.setInput('bidBreakdowns', mockBidBreakdownData);
+
+      expect(() => component.ngOnInit()).not.toThrow();
+      expect(component.gridOptions.stateStoring).toBeUndefined();
+    });
   });
 
   describe('export functionality', () => {
@@ -630,6 +641,7 @@ describe('BidBreakdownGridComponent', () => {
         estimateName: 'Test Estimate',
         bidBreakdownName: 'Test Breakdown',
         currencySymbol: undefined,
+        columns: component.gridOptions.columns,
       });
     });
 
