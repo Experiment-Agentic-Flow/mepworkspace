@@ -1,0 +1,24 @@
+{
+  "name": "mep-editable-field",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/shared/user-interface/mep-editable-field/src",
+  "prefix": "mep",
+  "tags": ["scope:shared", "type:ui"],
+  "projectType": "library",
+  "targets": {
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "libs/shared/user-interface/mep-editable-field/jest.config.ts",
+        "tsConfig": "libs/shared/user-interface/mep-editable-field/tsconfig.spec.json"
+      },
+      "outputs": ["{workspaceRoot}/testreports/shared-user-interface-mep-editable-field"],
+      "configurations": {
+        "ci": {
+          "ci": true,
+          "codeCoverage": true
+        }
+      }
+    }
+  }
+}

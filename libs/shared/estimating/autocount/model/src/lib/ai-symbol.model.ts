@@ -8,14 +8,15 @@ export interface AISymbol {
   iconUrl: string;
 }
 
-export interface AISymbolsByCategory {
-  category: string;
-  categoryLabel: string;
-  symbolsByName: AISymbolByName[];
-}
-
-export interface AISymbolByName {
+export interface AISymbolClass {
   name: string;
+  category: AutocountAICategory | ScheduleCategory;
   checked?: boolean;
   symbols: AISymbol[];
+}
+
+export interface AISymbolCategory {
+  category: AutocountAICategory | ScheduleCategory;
+  categoryLabel: string;
+  classes: AISymbolClass[];
 }
