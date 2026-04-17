@@ -11,7 +11,7 @@ export default jestConfigBuilder('fabui/projects/feature', {
     ],
   },
   testPathIgnorePatterns: ['/node_modules/', '<rootDir>/src/test.ts'],
-  transformIgnorePatterns: ['node_modules/(?!.*\\.mjs$)'],
+  transformIgnorePatterns: ['node_modules/(?!.*\\.mjs$|@preact)'],
   snapshotSerializers: [
     'jest-preset-angular/build/serializers/no-ng-attributes',
     'jest-preset-angular/build/serializers/ng-snapshot',
@@ -20,7 +20,7 @@ export default jestConfigBuilder('fabui/projects/feature', {
   coverageThreshold: {
     global: {
       statements: 80,
-      branches: 70,
+      branches: 75,
       functions: 80,
       lines: 80,
     },

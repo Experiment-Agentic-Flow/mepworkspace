@@ -23,9 +23,13 @@ export class SplitWindowTakeOffOrchestratorEffects {
     () =>
       this.actions$.pipe(
         ofType(TakeoffActions.CoreTakeoffAction.detailsLoaded),
-        withLatestFrom(this.splitWindowDrawingFacade.isWindowDrawingDetached$, this.coreTakeoffFacade.takeoffStarted$),
+        withLatestFrom(
+          this.splitWindowDrawingFacade.isWindowDrawingDetached$,
+          this.coreTakeoffFacade.takeoffStarted$,
+          this.coreTakeoffFacade.takeoffContext$
+        ),
         filter(([_, isWindowDrawingDetached]) => isWindowDrawingDetached),
-        map(([action, _, takeoffStarted]) => {
+        map(([action, _, takeoffStarted, takeoffContext]) => {
           this.broadcastService.publish(
             SplitWindowBroadcastActions.broadcastSetActiveTakeoff({
               itemDescription: action.details.description,
@@ -33,6 +37,7 @@ export class SplitWindowTakeOffOrchestratorEffects {
               measureType: action.details.measureType,
               isAssembly: action.details.isAssembly,
               mode: takeoffStarted.mode,
+              isTwoStageCommit: takeoffContext.isTwoStageCommit ?? false,
             })
           );
         })

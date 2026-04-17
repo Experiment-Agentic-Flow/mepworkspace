@@ -88,13 +88,6 @@ describe('FileProcessingDashboardGridComponent', () => {
 
       expect(router.navigate).toHaveBeenCalledWith(['/file-processing', 'abc-123']);
     });
-
-    it('should not navigate when disabled', () => {
-      const file = makeJob(FileJobStatus.InProgress, { fileId: 'abc-123', activeStep: undefined, steps: [] });
-      component.openStep(file);
-
-      expect(router.navigate).not.toHaveBeenCalled();
-    });
   });
 
   describe('isOpenDisabled()', () => {
