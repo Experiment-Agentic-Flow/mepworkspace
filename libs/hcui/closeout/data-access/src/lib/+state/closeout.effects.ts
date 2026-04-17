@@ -1194,11 +1194,15 @@ export class CloseoutEffects {
       switchMap((action) => {
         return this.closeoutService.getCostAllocation(action.estimateId).pipe(
           map((data) => {
-            return CloseoutActions.costAllocationLoaded({ payload: data });
+            this.closeoutFacade.takeoffTagIds.set(data.takeoffTagIds);
+            return CloseoutActions.costAllocationLoaded({
+              payload: data.costAllocations
+            });
           }),
           catchError((error) => {
             console.error('Error loading cost allocation', error);
             this.apiErrorRaise(error, 'LoadCostAllocation');
+            this.closeoutFacade.takeoffTagIds.set([]);
             return of(CloseoutActions.costAllocationLoadError({ error }));
           })
         );
