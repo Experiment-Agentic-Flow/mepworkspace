@@ -187,6 +187,7 @@
     "previousResult": "Vorige resultaat",
     "nextResult": "Volgende resultaat",
     "searchAllDrawings": "Zoek alle tekeningen",
+    "of": "van",
     "toast": {
       "warning": {
         "mustBeSameType": "Het samenvoegen kan niet worden voltooid. Selecteer hetzelfde annotatietype om het samenvoegen te voltooien.",

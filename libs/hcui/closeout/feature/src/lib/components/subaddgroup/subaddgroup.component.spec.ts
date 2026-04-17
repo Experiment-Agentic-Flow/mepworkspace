@@ -84,6 +84,10 @@ describe('SubaddgroupComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should have costAllocationFilter set to Subcontractor', () => {
+    expect(component.costAllocationFilter).toEqual({ filterByCostCategory: 'Subcontractor' });
+  });
+
   describe('ngOnInit()', () => {
     it('contractPayLoadModel$.subscribe should set a value on contractPayloadModel', () => {
       // Arrange
