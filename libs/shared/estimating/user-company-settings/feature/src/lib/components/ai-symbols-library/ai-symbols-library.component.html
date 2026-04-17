@@ -82,11 +82,9 @@
                   <div class="ai-symbol-name-row">
                     <div class="ai-symbol-name" [innerHTML]="aiSymbolsByName.name | highlight: searchText()"></div>
                     @if (selectedSymbolsByName !== aiSymbolsByName) {
-                      @if (!selectedSymbolsByName) {
-                        <span class="edit-symbols-btn" (click)="startEditing(aiSymbolsByName)">
-                          {{ t('editSymbols') }}
-                        </span>
-                      }
+                      <span class="edit-symbols-btn" (click)="startEditing(aiSymbolsByName)">
+                        {{ t('editSymbols') }}
+                      </span>
                     } @else {
                       <span class="editing-state-label">{{ t('editing') }}</span>
                     }
@@ -120,7 +118,7 @@
       <div class="editing-panel-symbols-grid">
         @for (symbol of selectedSymbolsByName.symbols; track symbol.id) {
           <div class="editing-panel-symbol-card" [class.is-deleted]="deletedAISymbolIds().has(symbol.id)">
-            <img [src]="symbol.iconUrl" alt="" class="editing-panel-symbol-icon" />
+            <img loading="lazy" [src]="symbol.iconUrl" class="editing-panel-symbol-icon" />
             <button
               [id]="'delete-ai-symbol-' + symbol.id"
               [disabled]="deletedAISymbolIds().has(symbol.id)"
