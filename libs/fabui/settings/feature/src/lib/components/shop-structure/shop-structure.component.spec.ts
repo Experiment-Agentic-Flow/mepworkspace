@@ -1,13 +1,22 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { SettingsFacade } from '@hcworkspace/fabui/shared/settings/data-access';
+
 import { TranslocoTestingModule } from '@jsverse/transloco';
+import { Observable, of } from 'rxjs';
 
 import { ShopStructureComponent } from './shop-structure.component';
 
 describe('ShopStructureComponent', () => {
   let fixture: ComponentFixture<ShopStructureComponent>;
   let component: ShopStructureComponent;
+  let settingsFacade: { workshops$: Observable<string[]>; getSettings: jest.Mock };
 
   beforeEach(async () => {
+    settingsFacade = {
+      workshops$: of(['Fabrication Bay A', 'Fabrication Bay B', 'Assembly Floor']),
+      getSettings: jest.fn(),
+    };
+
     await TestBed.configureTestingModule({
       imports: [
         ShopStructureComponent,
@@ -16,6 +25,7 @@ describe('ShopStructureComponent', () => {
           translocoConfig: { availableLangs: ['en'], defaultLang: 'en' },
         }),
       ],
+      providers: [{ provide: SettingsFacade, useValue: settingsFacade }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ShopStructureComponent);
@@ -36,6 +46,10 @@ describe('ShopStructureComponent', () => {
 
     expect(workshops).toHaveLength(3);
     expect(workshops.every((item) => !item.isEditing && !item.isNew)).toBe(true);
+  });
+
+  it('should request settings when initialized', () => {
+    expect(settingsFacade.getSettings).toHaveBeenCalled();
   });
 
   it('should add a new editable workshop row when addWorkshop is called', () => {
