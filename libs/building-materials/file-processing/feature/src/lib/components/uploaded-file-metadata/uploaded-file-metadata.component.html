@@ -10,10 +10,8 @@
       placeholder="Search for manufacturer"
       required="true"
       size="sm"
-      [showSpinner]="manufacturersLoading()"
       [items]="manufacturerItems()"
       (clearClick)="onManufacturerClear()"
-      (inputChange)="onManufacturerSearch($event)"
       (itemSelect)="onManufacturerSelect($event)"
     ></modus-wc-autocomplete>
 

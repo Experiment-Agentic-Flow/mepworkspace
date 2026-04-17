@@ -1,12 +1,11 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TakeoffAuditTrailAssemblyDetailGridColumnDefinition } from './takeoff-audit-trail-assembly-detail-grid-column-definition';
-import { CalculationBaseType } from '@hcworkspace/data-models/estimate-models';
-import { SourceCellTemplateComponent } from '../../templates/source-cell-template/source-cell-template.component';
+import { CalculationBaseType, Catalog } from '@hcworkspace/data-models/estimate-models';
 
 describe('TakeoffAuditTrailAssemblyDetailGridColumnDefinition', () => {
   beforeEach(() => {
-
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -17,9 +16,7 @@ describe('TakeoffAuditTrailAssemblyDetailGridColumnDefinition', () => {
           },
         }),
       ],
-      providers: [
-        TakeoffAuditTrailAssemblyDetailGridColumnDefinition,
-      ],
+      providers: [TakeoffAuditTrailAssemblyDetailGridColumnDefinition],
     });
   });
 
@@ -145,23 +142,6 @@ describe('TakeoffAuditTrailAssemblyDetailGridColumnDefinition', () => {
         propertyName: 'source',
         expected: {
           dataField: 'catalog',
-          customCellTemplate: {
-            templateName: 'sourceTemplate',
-            component: SourceCellTemplateComponent,
-          },
-          allowSorting: false,
-          allowFiltering: false,
-          width: 150,
-        },
-      },
-      {
-        propertyName: 'source',
-        expected: {
-          dataField: 'catalog',
-          customCellTemplate: {
-            templateName: 'sourceTemplate',
-            component: SourceCellTemplateComponent,
-          },
           allowSorting: false,
           allowFiltering: false,
           width: 150,

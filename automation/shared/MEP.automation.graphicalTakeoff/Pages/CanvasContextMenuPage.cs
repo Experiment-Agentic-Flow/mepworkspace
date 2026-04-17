@@ -88,6 +88,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
       var locator = GetEndPointNameByText(menuItemName);
       ActionsHelper.Click(locator);
     }
+    public void WaitForInvisibilityOfCanvasContextMenu() => WaitHelper.WaitUntilElementIsInvisible(_byCanvasContextMenu);
 
     #endregion Methods
   }
