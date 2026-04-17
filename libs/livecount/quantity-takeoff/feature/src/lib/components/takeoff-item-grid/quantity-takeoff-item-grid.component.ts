@@ -1221,8 +1221,14 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         imageSrc: 'assets/images/add_Takeoff_element_button.svg',
         // Disable when no selection OR when the selected row is an element (has a parentId)
         disableItem$: this.isAddElementDisabled$(),
-        tooltipText: this.translocoService.translate(
-          featureScopeName + '.addTakeoff.addTakeoffElement.addTakeoffElementToolTipText'
+        tooltipText$: this.isAddElementDisabled$().pipe(
+          map((isDisabled) => {
+            return this.translocoService.translate(
+              `${featureScopeName}.addTakeoff.addTakeoffElement.${
+                isDisabled ? 'addTakeoffElementToolTipTextDisabled' : 'addTakeoffElementToolTipTextEnabled'
+              }`
+            );
+          })
         ),
         itemClicked: () => this.onAddTakeoffElementClick(),
         hideItem$: this.quantityTakeoffGridsCoordinatorService.activeAddTakeoffWorkflow$.pipe(
