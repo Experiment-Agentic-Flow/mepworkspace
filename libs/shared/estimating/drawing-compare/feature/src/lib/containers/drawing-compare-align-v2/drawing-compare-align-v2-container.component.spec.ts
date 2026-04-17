@@ -35,6 +35,7 @@ import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/use
 import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { DrawingCompareSnackbarService } from '../../services/drawing-compare-snackbar-service';
 import { DrawingCompareAlignV2ContainerComponent } from './drawing-compare-align-v2-container.component';
+import { OverlayCanvasControlsComponent } from '../../components/overlay-canvas-controls/overlay-canvas-controls.component';
 
 function spyOnAllFunctions(obj: any) {
   for (const key in obj) {
@@ -81,6 +82,7 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
       setCanvasBackgroundColor: jest.fn().mockResolvedValue(undefined),
       setBackgroundImageColor: jest.fn(),
       setManualAlignImageColor: jest.fn(),
+      setOverlayImageColor: jest.fn(),
       adjustViewportForPanel: jest.fn(),
       fitAndCenterImage: jest.fn(),
       manualAlignTransform$: manualAlignTransform$.asObservable(),
@@ -169,6 +171,7 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
         MockComponent(CanvasLayoutComponent),
         MockComponent(CanvasNavigationToolbarComponent),
         MockComponent(KeyboardShortcutsComponent),
+        MockComponent(OverlayCanvasControlsComponent),
       ],
       providers: [
         DrawingCompareSnackbarService,
@@ -1250,11 +1253,22 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
   });
 
   describe('onRevisedDrawingColorChange()', () => {
-    it('should update currentRevisedDrawingColor and call setManualAlignImageColor', () => {
+    it('should update currentRevisedDrawingColor and call setOverlayImageColor when not in manual align mode', () => {
       createComponent();
+      component.isInManualAlignMode = false;
+      component.onRevisedDrawingColorChange('#00FF00');
+      expect(component.currentRevisedDrawingColor).toBe('#00FF00');
+      expect(drawingCompareManager.setOverlayImageColor).toHaveBeenCalledWith('#00FF00');
+      expect(drawingCompareManager.setManualAlignImageColor).not.toHaveBeenCalled();
+    });
+
+    it('should update currentRevisedDrawingColor and call setManualAlignImageColor when in manual align mode', () => {
+      createComponent();
+      component.isInManualAlignMode = true;
       component.onRevisedDrawingColorChange('#00FF00');
       expect(component.currentRevisedDrawingColor).toBe('#00FF00');
       expect(drawingCompareManager.setManualAlignImageColor).toHaveBeenCalledWith('#00FF00');
+      expect(drawingCompareManager.setOverlayImageColor).not.toHaveBeenCalled();
     });
   });
 
