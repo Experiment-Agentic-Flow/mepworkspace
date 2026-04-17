@@ -3,10 +3,20 @@ import {
   PaginationMetadata,
   Project,
   SearchProjectsRequest,
+  TCProject,
   UpdateProjectRequest,
 } from '@hcworkspace/fabui/projects/model';
 import { createAction, props } from '@ngrx/store';
 
+// Trimble Connect Projects
+export const getTCProjects = createAction('[FabProjects] Get TC Projects', props<{ apiMessagesContext?: string }>());
+export const getTCProjectsSuccess = createAction(
+  '[Projects] Get TC Projects Success',
+  props<{ tcProjects: TCProject[] }>()
+);
+export const getTCProjectsFailure = createAction('[FabProjects] Get TC Projects Failure', props<{ error: any }>());
+
+// Corsa Projects
 export const getProjects = createAction(
   '[FabProjects] Get Projects',
   props<{ page?: number; pageSize?: number; request?: Partial<SearchProjectsRequest>; apiMessagesContext?: string }>()

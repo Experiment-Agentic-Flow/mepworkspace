@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
 import {
+  FileMappingResponse,
   IGNORE_TARGET_FIELD,
   MappingField,
   MappingOrigin,
@@ -30,7 +31,8 @@ function makeRow(overrides?: Partial<MappingField>): MappingField {
 describe('MappingStepComponent', () => {
   let component: MappingStepComponent;
   let fixture: ComponentFixture<MappingStepComponent>;
-  let fileMapping$: BehaviorSubject<any>;
+  let originalFileMapping$: BehaviorSubject<FileMappingResponse | null>;
+  let fileMapping$: BehaviorSubject<FileMappingResponse | null>;
   let targetFields$: BehaviorSubject<TargetField[]>;
   let suggestedTargetFields$: BehaviorSubject<SuggestedTargetField[]>;
   let mockFacade: Partial<FileProcessingFacade>;
@@ -44,18 +46,20 @@ describe('MappingStepComponent', () => {
   };
 
   beforeEach(async () => {
-    fileMapping$ = new BehaviorSubject<any>(null);
+    originalFileMapping$ = new BehaviorSubject<FileMappingResponse | null>(null);
+    fileMapping$ = new BehaviorSubject<FileMappingResponse | null>(null);
     targetFields$ = new BehaviorSubject<TargetField[]>([]);
     suggestedTargetFields$ = new BehaviorSubject<SuggestedTargetField[]>([]);
 
     mockFacade = {
+      originalFileMapping$: originalFileMapping$.asObservable(),
       fileMapping$: fileMapping$.asObservable(),
       targetFields$: targetFields$.asObservable(),
       suggestedTargetFields$: suggestedTargetFields$.asObservable(),
       getTargetFields: jest.fn(),
       getSuggestedTargetFields: jest.fn(),
       getFileMapping: jest.fn(),
-      updateMappingStatusCounts: jest.fn(),
+      updateMappingRow: jest.fn(),
     };
 
     await TestBed.configureTestingModule({
@@ -94,13 +98,14 @@ describe('MappingStepComponent', () => {
 
     beforeEach(async () => {
       noParentFacade = {
-        fileMapping$: new BehaviorSubject<any>(null).asObservable(),
+        originalFileMapping$: new BehaviorSubject<FileMappingResponse | null>(null).asObservable(),
+        fileMapping$: new BehaviorSubject<FileMappingResponse | null>(null).asObservable(),
         targetFields$: new BehaviorSubject<TargetField[]>([]).asObservable(),
         suggestedTargetFields$: new BehaviorSubject<SuggestedTargetField[]>([]).asObservable(),
         getTargetFields: jest.fn(),
         getSuggestedTargetFields: jest.fn(),
         getFileMapping: jest.fn(),
-        updateMappingStatusCounts: jest.fn(),
+        updateMappingRow: jest.fn(),
       };
 
       TestBed.resetTestingModule();
@@ -118,12 +123,6 @@ describe('MappingStepComponent', () => {
 
     it('should call getFileMapping with empty string when parent route has no fileId', () => {
       expect(noParentFacade.getFileMapping).toHaveBeenCalledWith('');
-    });
-  });
-
-  describe('constructor effect', () => {
-    it('should call updateMappingStatusCounts with initial zero counts on creation', () => {
-      expect(mockFacade.updateMappingStatusCounts).toHaveBeenCalledWith({ mapped: 0, unmapped: 0, ignored: 0 });
     });
   });
 
@@ -163,23 +162,6 @@ describe('MappingStepComponent', () => {
       expect(groups).toHaveLength(3);
       expect(groups[1].key).toBe('Suggested');
       expect(groups[1].items).toEqual([{ name: AI_FIELD, confidence: 0.9 }]);
-    });
-  });
-
-  describe('statusCounts computed', () => {
-    it('should return zero counts when mappingRows is empty', () => {
-      expect(component.statusCounts()).toEqual({ mapped: 0, unmapped: 0, ignored: 0 });
-    });
-
-    it('should count mapped, unmapped, and ignored rows correctly', () => {
-      component.mappingRows.set([
-        makeRow({ targetFields: ['F1'] }),
-        makeRow({ targetFields: [] }),
-        makeRow({ ignored: true }),
-        makeRow({ targetFields: [IGNORE_TARGET_FIELD.name] }),
-      ]);
-
-      expect(component.statusCounts()).toEqual({ mapped: 1, unmapped: 1, ignored: 2 });
     });
   });
 
@@ -225,17 +207,22 @@ describe('MappingStepComponent', () => {
   });
 
   describe('removeTag()', () => {
-    it('should remove the specified tag from the row', () => {
-      component.mappingRows.set([makeRow({ targetFields: ['TagA', 'TagB', 'TagC'] })]);
+    it('should dispatch updateMappingRow with the specified tag removed', () => {
+      fileMapping$.next({ fieldId: 'f1', mappings: [makeRow({ targetFields: ['TagA', 'TagB', 'TagC'] })] });
+      fixture.detectChanges();
       const event = { stopPropagation: jest.fn() } as unknown as MouseEvent;
 
       component.removeTag(0, 'TagB', event);
 
-      expect(component.mappingRows()[0].targetFields).toEqual(['TagA', 'TagC']);
+      expect(mockFacade.updateMappingRow).toHaveBeenCalledWith(
+        0,
+        expect.objectContaining({ targetFields: ['TagA', 'TagC'] })
+      );
     });
 
     it('should call stopPropagation on the event', () => {
-      component.mappingRows.set([makeRow({ targetFields: ['TagA'] })]);
+      fileMapping$.next({ fieldId: 'f1', mappings: [makeRow({ targetFields: ['TagA'] })] });
+      fixture.detectChanges();
       const event = { stopPropagation: jest.fn() } as unknown as MouseEvent;
 
       component.removeTag(0, 'TagA', event);
@@ -243,179 +230,228 @@ describe('MappingStepComponent', () => {
       expect(event.stopPropagation).toHaveBeenCalled();
     });
 
-    it('should leave targetFields unchanged when the tag does not exist', () => {
-      component.mappingRows.set([makeRow({ targetFields: ['TagA', 'TagB'] })]);
+    it('should dispatch updateMappingRow with unchanged targetFields when the tag does not exist', () => {
+      fileMapping$.next({ fieldId: 'f1', mappings: [makeRow({ targetFields: ['TagA', 'TagB'] })] });
+      fixture.detectChanges();
       const event = { stopPropagation: jest.fn() } as unknown as MouseEvent;
 
       component.removeTag(0, 'TagC', event);
 
-      expect(component.mappingRows()[0].targetFields).toEqual(['TagA', 'TagB']);
+      expect(mockFacade.updateMappingRow).toHaveBeenCalledWith(
+        0,
+        expect.objectContaining({ targetFields: ['TagA', 'TagB'] })
+      );
     });
 
-    it('should set origin to null when the last tag is removed', () => {
-      component.mappingRows.set([makeRow({ targetFields: ['TagA'], origin: MappingOrigin.Dictionary })]);
+    it('should dispatch updateMappingRow with empty targetFields and null origin when the last tag is removed', () => {
+      fileMapping$.next({
+        fieldId: 'f1',
+        mappings: [makeRow({ targetFields: ['TagA'], origin: MappingOrigin.Dictionary })],
+      });
+      fixture.detectChanges();
       const event = { stopPropagation: jest.fn() } as unknown as MouseEvent;
 
       component.removeTag(0, 'TagA', event);
 
-      expect(component.mappingRows()[0].targetFields).toEqual([]);
-      expect(component.mappingRows()[0].origin).toBeNull();
+      expect(mockFacade.updateMappingRow).toHaveBeenCalledWith(0, { targetFields: [], origin: null });
     });
 
-    it('should set origin to Manual when remaining fields after removal differ from original BE fields', () => {
-      fileMapping$.next({
+    it('should dispatch updateMappingRow with Manual origin when remaining fields differ from original BE fields', () => {
+      originalFileMapping$.next({
         fieldId: 'f1',
         mappings: [makeRow({ targetFields: ['TagA', 'TagC'], origin: MappingOrigin.Ai })],
       });
+      fileMapping$.next({ fieldId: 'f1', mappings: [makeRow({ targetFields: ['TagA', 'TagB', 'TagC'] })] });
       fixture.detectChanges();
-      component.mappingRows.set([makeRow({ targetFields: ['TagA', 'TagB', 'TagC'] })]);
       const event = { stopPropagation: jest.fn() } as unknown as MouseEvent;
 
       component.removeTag(0, 'TagC', event);
 
-      expect(component.mappingRows()[0].targetFields).toEqual(['TagA', 'TagB']);
-      expect(component.mappingRows()[0].origin).toBe(MappingOrigin.Manual);
+      expect(mockFacade.updateMappingRow).toHaveBeenCalledWith(0, {
+        targetFields: ['TagA', 'TagB'],
+        origin: MappingOrigin.Manual,
+      });
     });
 
-    it('should restore original origin when remaining fields match original BE fields after removing an extra tag', () => {
-      fileMapping$.next({ fieldId: 'f1', mappings: [makeRow({ targetFields: ['TagA'], origin: MappingOrigin.Ai })] });
+    it('should dispatch updateMappingRow restoring original origin when remaining fields match original BE fields', () => {
+      originalFileMapping$.next({
+        fieldId: 'f1',
+        mappings: [makeRow({ targetFields: ['TagA'], origin: MappingOrigin.Ai })],
+      });
+      fileMapping$.next({ fieldId: 'f1', mappings: [makeRow({ targetFields: ['TagA', 'ExtraTag'] })] });
       fixture.detectChanges();
-      component.mappingRows.set([makeRow({ targetFields: ['TagA', 'ExtraTag'] })]);
       const event = { stopPropagation: jest.fn() } as unknown as MouseEvent;
 
       component.removeTag(0, 'ExtraTag', event);
 
-      expect(component.mappingRows()[0].targetFields).toEqual(['TagA']);
-      expect(component.mappingRows()[0].origin).toBe(MappingOrigin.Ai);
+      expect(mockFacade.updateMappingRow).toHaveBeenCalledWith(0, { targetFields: ['TagA'], origin: MappingOrigin.Ai });
     });
   });
 
   describe('onTargetFieldsChanged()', () => {
-    it('should update targetFields of the row at the given index', () => {
-      component.mappingRows.set([makeRow(), makeRow()]);
+    it('should dispatch updateMappingRow with updated targetFields for the given row index', () => {
+      fileMapping$.next({ fieldId: 'f1', mappings: [makeRow(), makeRow()] });
+      fixture.detectChanges();
 
       component.onTargetFieldsChanged(0, ['FieldX', 'FieldY']);
 
-      expect(component.mappingRows()[0].targetFields).toEqual(['FieldX', 'FieldY']);
+      expect(mockFacade.updateMappingRow).toHaveBeenCalledWith(
+        0,
+        expect.objectContaining({ targetFields: ['FieldX', 'FieldY'] })
+      );
     });
 
-    it('should not affect other rows when updating one row', () => {
-      component.mappingRows.set([makeRow(), makeRow({ targetFields: ['Row1Field'] })]);
+    it('should dispatch updateMappingRow only for the specified row index', () => {
+      fileMapping$.next({ fieldId: 'f1', mappings: [makeRow(), makeRow({ targetFields: ['Row1Field'] })] });
+      fixture.detectChanges();
 
       component.onTargetFieldsChanged(0, ['OnlyForRow0']);
 
-      expect(component.mappingRows()[1].targetFields).toEqual(['Row1Field']);
+      expect(mockFacade.updateMappingRow).toHaveBeenCalledWith(
+        0,
+        expect.objectContaining({ targetFields: ['OnlyForRow0'] })
+      );
+      expect(mockFacade.updateMappingRow).not.toHaveBeenCalledWith(1, expect.anything());
     });
 
-    it('should replace targetFields with an empty array and set origin to null', () => {
-      component.mappingRows.set([makeRow({ targetFields: ['ExistingField'], origin: MappingOrigin.Dictionary })]);
+    it('should dispatch updateMappingRow with empty targetFields and null origin', () => {
+      fileMapping$.next({
+        fieldId: 'f1',
+        mappings: [makeRow({ targetFields: ['ExistingField'], origin: MappingOrigin.Dictionary })],
+      });
+      fixture.detectChanges();
 
       component.onTargetFieldsChanged(0, []);
 
-      expect(component.mappingRows()[0].targetFields).toEqual([]);
-      expect(component.mappingRows()[0].origin).toBeNull();
+      expect(mockFacade.updateMappingRow).toHaveBeenCalledWith(0, { targetFields: [], origin: null });
     });
 
-    it('should set only IGNORE when IGNORE is selected from a non-ignored state', () => {
-      component.mappingRows.set([makeRow({ targetFields: ['SomeField'] })]);
+    it('should dispatch updateMappingRow with only IGNORE when IGNORE is selected from a non-ignored state', () => {
+      fileMapping$.next({ fieldId: 'f1', mappings: [makeRow({ targetFields: ['SomeField'] })] });
+      fixture.detectChanges();
 
       component.onTargetFieldsChanged(0, [IGNORE_TARGET_FIELD.name]);
 
-      expect(component.mappingRows()[0].targetFields).toEqual([IGNORE_TARGET_FIELD.name]);
+      expect(mockFacade.updateMappingRow).toHaveBeenCalledWith(
+        0,
+        expect.objectContaining({ targetFields: [IGNORE_TARGET_FIELD.name] })
+      );
     });
 
-    it('should strip IGNORE and keep other fields when adding more targets to an ignored row', () => {
-      component.mappingRows.set([makeRow({ targetFields: [IGNORE_TARGET_FIELD.name] })]);
+    it('should dispatch updateMappingRow stripping IGNORE when adding more targets to an ignored row', () => {
+      fileMapping$.next({ fieldId: 'f1', mappings: [makeRow({ targetFields: [IGNORE_TARGET_FIELD.name] })] });
+      fixture.detectChanges();
 
       component.onTargetFieldsChanged(0, [IGNORE_TARGET_FIELD.name, 'NewField']);
 
-      expect(component.mappingRows()[0].targetFields).toEqual(['NewField']);
+      expect(mockFacade.updateMappingRow).toHaveBeenCalledWith(
+        0,
+        expect.objectContaining({ targetFields: ['NewField'] })
+      );
     });
 
     describe('origin detection', () => {
-      it('should set origin to Ai when new fields match original BE fields and original origin is Ai', () => {
-        fileMapping$.next({
+      it('should dispatch updateMappingRow with Ai origin when new fields match original BE fields and original origin is Ai', () => {
+        originalFileMapping$.next({
           fieldId: 'f1',
           mappings: [makeRow({ targetFields: [AI_FIELD], origin: MappingOrigin.Ai })],
         });
+        fileMapping$.next({ fieldId: 'f1', mappings: [makeRow()] });
         fixture.detectChanges();
-        component.mappingRows.set([makeRow()]);
 
         component.onTargetFieldsChanged(0, [AI_FIELD]);
 
-        expect(component.mappingRows()[0].origin).toBe(MappingOrigin.Ai);
+        expect(mockFacade.updateMappingRow).toHaveBeenCalledWith(
+          0,
+          expect.objectContaining({ origin: MappingOrigin.Ai })
+        );
       });
 
-      it('should set origin to Dictionary when new fields match original BE fields and original origin is Dictionary', () => {
-        fileMapping$.next({
+      it('should dispatch updateMappingRow with Dictionary origin when new fields match original BE fields and original origin is Dictionary', () => {
+        originalFileMapping$.next({
           fieldId: 'f1',
           mappings: [makeRow({ targetFields: [DEFAULT_FIELD], origin: MappingOrigin.Dictionary })],
         });
+        fileMapping$.next({ fieldId: 'f1', mappings: [makeRow()] });
         fixture.detectChanges();
-        component.mappingRows.set([makeRow()]);
 
         component.onTargetFieldsChanged(0, [DEFAULT_FIELD]);
 
-        expect(component.mappingRows()[0].origin).toBe(MappingOrigin.Dictionary);
+        expect(mockFacade.updateMappingRow).toHaveBeenCalledWith(
+          0,
+          expect.objectContaining({ origin: MappingOrigin.Dictionary })
+        );
       });
 
-      it('should set origin to Manual when new fields differ from original BE fields even if they exist in suggestions', () => {
-        fileMapping$.next({
+      it('should dispatch updateMappingRow with Manual origin when new fields differ from original BE fields', () => {
+        originalFileMapping$.next({
           fieldId: 'f1',
           mappings: [makeRow({ targetFields: [AI_FIELD], origin: MappingOrigin.Ai })],
         });
+        fileMapping$.next({ fieldId: 'f1', mappings: [makeRow()] });
         fixture.detectChanges();
-        component.mappingRows.set([makeRow()]);
 
         component.onTargetFieldsChanged(0, [DEFAULT_FIELD]);
 
-        expect(component.mappingRows()[0].origin).toBe(MappingOrigin.Manual);
+        expect(mockFacade.updateMappingRow).toHaveBeenCalledWith(
+          0,
+          expect.objectContaining({ origin: MappingOrigin.Manual })
+        );
       });
 
-      it('should set origin to Manual when new fields are a subset of original BE fields', () => {
-        fileMapping$.next({
+      it('should dispatch updateMappingRow with Manual origin when new fields are a subset of original BE fields', () => {
+        originalFileMapping$.next({
           fieldId: 'f1',
           mappings: [makeRow({ targetFields: [AI_FIELD, DEFAULT_FIELD], origin: MappingOrigin.Ai })],
         });
+        fileMapping$.next({ fieldId: 'f1', mappings: [makeRow()] });
         fixture.detectChanges();
-        component.mappingRows.set([makeRow()]);
 
         component.onTargetFieldsChanged(0, [AI_FIELD]);
 
-        expect(component.mappingRows()[0].origin).toBe(MappingOrigin.Manual);
+        expect(mockFacade.updateMappingRow).toHaveBeenCalledWith(
+          0,
+          expect.objectContaining({ origin: MappingOrigin.Manual })
+        );
       });
 
-      it('should set origin to Manual when IGNORE field is selected', () => {
+      it('should dispatch updateMappingRow with Manual origin when IGNORE field is selected', () => {
+        originalFileMapping$.next({ fieldId: 'f1', mappings: [makeRow()] });
         fileMapping$.next({ fieldId: 'f1', mappings: [makeRow()] });
         fixture.detectChanges();
-        component.mappingRows.set([makeRow()]);
 
         component.onTargetFieldsChanged(0, [IGNORE_TARGET_FIELD.name]);
 
-        expect(component.mappingRows()[0].origin).toBe(MappingOrigin.Manual);
+        expect(mockFacade.updateMappingRow).toHaveBeenCalledWith(
+          0,
+          expect.objectContaining({ origin: MappingOrigin.Manual })
+        );
       });
 
-      it('should set origin to null when new target fields are empty', () => {
-        fileMapping$.next({
+      it('should dispatch updateMappingRow with null origin when new target fields are empty', () => {
+        originalFileMapping$.next({
           fieldId: 'f1',
           mappings: [makeRow({ targetFields: [AI_FIELD], origin: MappingOrigin.Ai })],
         });
+        fileMapping$.next({ fieldId: 'f1', mappings: [makeRow({ targetFields: [AI_FIELD] })] });
         fixture.detectChanges();
-        component.mappingRows.set([makeRow({ targetFields: [AI_FIELD] })]);
 
         component.onTargetFieldsChanged(0, []);
 
-        expect(component.mappingRows()[0].origin).toBeNull();
+        expect(mockFacade.updateMappingRow).toHaveBeenCalledWith(0, expect.objectContaining({ origin: null }));
       });
 
-      it('should set origin to Manual when fileMapping has no row for the given index', () => {
-        fileMapping$.next(null);
+      it('should dispatch updateMappingRow with Manual origin when originalFileMapping has no row for the given index', () => {
+        originalFileMapping$.next(null);
+        fileMapping$.next({ fieldId: 'f1', mappings: [makeRow()] });
         fixture.detectChanges();
-        component.mappingRows.set([makeRow()]);
 
         component.onTargetFieldsChanged(0, [AI_FIELD]);
 
-        expect(component.mappingRows()[0].origin).toBe(MappingOrigin.Manual);
+        expect(mockFacade.updateMappingRow).toHaveBeenCalledWith(
+          0,
+          expect.objectContaining({ origin: MappingOrigin.Manual })
+        );
       });
     });
   });

@@ -1,0 +1,103 @@
+<div class="overlay-canvas-controls" *transloco="let t; read: 'sharedDrawingCompareFeature.overlayCanvasControls'">
+  <div class="panel-card overlay-colors-card">
+    <div
+      class="overlay-colors-header"
+      [class.overlay-colors-header-collapsed]="!isOverlayColorsExpanded"
+      (click)="toggleOverlayColors()"
+    >
+      <span class="header-title">Overlay colors</span>
+      <button class="toggle-btn" type="button" aria-label="Toggle overlay colors">
+        <i class="modus-icons">{{ isOverlayColorsExpanded ? 'expand_less' : 'expand_more' }}</i>
+      </button>
+    </div>
+
+    @if (isOverlayColorsExpanded) {
+      <div class="overlay-colors-content">
+        <ng-content></ng-content>
+      </div>
+    }
+  </div>
+
+  <div class="panel-card dimensions-card">
+    <div class="dimensions-section">
+        <span class="dimensions-title">{{ t('dimensionsAndRotation') }}</span>
+      <div class="dimension-inputs">
+        <div class="input-field editable-field">
+          <span class="input-prefix">
+              <img class="input-image"src="assets/estimation/images/width.svg" title="Width" />
+          </span>
+          <input
+            type="number"
+            class="input-box"
+            [value]="localWidth"
+            (focus)="onInputFocus($event)"
+            (change)="onWidthChange($any($event.target).valueAsNumber)"
+            (ngModelChange)="localWidth = $event"
+            [ngModel]="localWidth"
+            min="1"
+          />
+        </div>
+        <div class="input-field editable-field">
+          <span class="input-prefix">
+             <img class="input-image" src="assets/estimation/images/height.svg" title="Height" />
+          </span>
+          <input
+            type="number"
+            class="input-box"
+            [value]="localHeight"
+            (focus)="onInputFocus($event)"
+            (change)="onHeightChange($any($event.target).valueAsNumber)"
+            (ngModelChange)="localHeight = $event"
+            [ngModel]="localHeight"
+            min="1"
+          />
+        </div>
+      </div>
+      <div class="dimension-inputs dimension-inputs--single">
+        <div class="input-field editable-field rotation-field" (click)="focusAndSelect(rotationInput)">
+          <span class="input-prefix">
+            <img class="input-image" src="assets/estimation/images/angle.svg" />
+          </span>
+          <div class="rotation-value-group">
+            <input
+              #rotationInput
+              type="text"
+              class="input-box"
+              [value]="localRotationInput"
+              (focus)="onInputFocus($event)"
+              (input)="onRotationInput($any($event.target).value)"
+              (blur)="commitRotationInput()"
+              (keydown.enter)="commitRotationInput()"
+              (keydown.arrowup)="onRotationArrowKey(1, rotationInput, $event)"
+              (keydown.arrowdown)="onRotationArrowKey(-1, rotationInput, $event)"
+              inputmode="decimal"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <span class="rotation-suffix">°</span>
+          </div>
+          <div class="rotation-stepper" (click)="$event.stopPropagation()">
+            <button type="button" class="rotation-stepper-button" aria-label="Increase rotation"
+              (mousedown)="startContinuousStep(1, rotationInput)"
+              (mouseup)="stopContinuousStep()"
+              (mouseleave)="stopContinuousStep()"
+              (touchstart)="startContinuousStep(1, rotationInput); $event.preventDefault()"
+              (touchend)="stopContinuousStep()"
+              (touchcancel)="stopContinuousStep()">
+              <span class="rotation-stepper-icon rotation-stepper-icon--up" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="rotation-stepper-button" aria-label="Decrease rotation"
+              (mousedown)="startContinuousStep(-1, rotationInput)"
+              (mouseup)="stopContinuousStep()"
+              (mouseleave)="stopContinuousStep()"
+              (touchstart)="startContinuousStep(-1, rotationInput); $event.preventDefault()"
+              (touchend)="stopContinuousStep()"
+              (touchcancel)="stopContinuousStep()">
+              <span class="rotation-stepper-icon rotation-stepper-icon--down" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

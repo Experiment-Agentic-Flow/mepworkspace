@@ -1,13 +1,14 @@
 import { cloneDeep } from 'lodash';
 import * as CoreTakeoffAction from './core-takeoff.actions';
 import * as TakeoffPanelAction from './takeoff-panel/takeoff-panel.actions';
-import { clearFeatureState, coreTakeoffReducer, CoreTakeoffState } from './core-takeoff.reducer';
+import { clearFeatureState, coreTakeoffReducer, CoreTakeoffState, preserveMeasureOnExternalCommit } from './core-takeoff.reducer';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { initialDetailState } from './takeoff-detail/takeoff-detail.reducer';
 import { initialLaborState } from './takeoff-labor/takeoff-labor.reducer';
 import { initialPricingState } from './takeoff-pricing/takeoff-pricing.reducer';
 import { initialPanelState } from './takeoff-panel/takeoff-panel.reducer';
 import { initialMeasureState } from './takeoff-measure/takeoff-measure.reducer';
+import { initialStatusState } from './takeoff-context/takeoff-context.reducer';
 import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 
 describe('CoreTakeoffReducer', () => {
@@ -16,7 +17,8 @@ describe('CoreTakeoffReducer', () => {
   beforeEach(() => {
     state = cloneDeep({
       id: { value: undefined },
-      mode: { value: undefined },
+      mode: { value: undefined, isTwoStage: false },
+      context: { ...initialStatusState },
       detail: { ...initialDetailState },
       labor: { ...initialLaborState },
       measure: { ...initialMeasureState },
@@ -28,7 +30,7 @@ describe('CoreTakeoffReducer', () => {
   const generatePopulateState = (state) => {
     const populatedState = cloneDeep(state);
     populatedState.id = { value: 'id' } as any;
-    populatedState.mode = { value: TakeoffMode.Add };
+    populatedState.mode = { value: TakeoffMode.Add, isTwoStage: false };
     populatedState.takeoffPanel.isTakeoffPanelBusy = true;
     populatedState.detail = { catalog: 'catalog', description: 'description', itemId: 'itemId' };
     populatedState.labor = { labor: 1, laborQuantity: 100, laborTotal: 100 };
@@ -80,6 +82,31 @@ describe('CoreTakeoffReducer', () => {
 
       expect(result.mode.value).toEqual(TakeoffMode.Edit);
     });
+
+    it('should set isTwoStage to true when isTwoStageCommit is true on contentLoading', () => {
+      const result = coreTakeoffReducer(
+        state,
+        CoreTakeoffAction.contentLoading({ catalog: 'test', itemId: 'item-1', isTwoStageCommit: true })
+      );
+
+      expect(result.mode.isTwoStage).toBe(true);
+    });
+
+    it('should set isTwoStage to false when isTwoStageCommit is not provided', () => {
+      const result = coreTakeoffReducer(
+        state,
+        CoreTakeoffAction.contentLoading({ catalog: 'test', itemId: 'item-1' })
+      );
+
+      expect(result.mode.isTwoStage).toBe(false);
+    });
+
+    it('should set isTwoStage to false on contentLoadingForEdit', () => {
+      state.mode.isTwoStage = true;
+      const result = coreTakeoffReducer(state, CoreTakeoffAction.contentLoadingForEdit({ id: 'test-id' } as any));
+
+      expect(result.mode.isTwoStage).toBe(false);
+    });
   });
 
   describe('Metareducer clearFeatureState', () => {
@@ -106,6 +133,58 @@ describe('CoreTakeoffReducer', () => {
       const reducedState = reducer(populatedState, { type: 'action' });
 
       expect(reducedState).toEqual(populatedState);
+    });
+  });
+
+  describe('Metareducer preserveMeasureOnExternalCommit', () => {
+    it('should block updateTakeoffCount when isLinkedMeasureCommitted', () => {
+      const populatedState = generatePopulateState(state);
+      populatedState.context = { isLinkedMeasureCommitted: true };
+
+      const reducer = preserveMeasureOnExternalCommit(coreTakeoffReducer);
+      const reducedState = reducer(populatedState, CoreTakeoffAction.updateTakeoffCount({ quantity: 99 }));
+
+      expect(reducedState).toEqual(populatedState);
+    });
+
+    it('should block updateTakeoffLength when isLinkedMeasureCommitted', () => {
+      const populatedState = generatePopulateState(state);
+      populatedState.context = { isLinkedMeasureCommitted: true };
+
+      const reducer = preserveMeasureOnExternalCommit(coreTakeoffReducer);
+      const reducedState = reducer(populatedState, CoreTakeoffAction.updateTakeoffLength({ quantity: 99 }));
+
+      expect(reducedState).toEqual(populatedState);
+    });
+
+    it('should allow updateTakeoffCount when isLinkedMeasureCommitted is false', () => {
+      const populatedState = generatePopulateState(state);
+      populatedState.context = { isLinkedMeasureCommitted: false };
+
+      const reducer = preserveMeasureOnExternalCommit(coreTakeoffReducer);
+      const reducedState = reducer(populatedState, CoreTakeoffAction.updateTakeoffCount({ quantity: 99 }));
+
+      expect(reducedState.measure.count).toEqual(99);
+    });
+
+    it('should allow updateTakeoffLength when isLinkedMeasureCommitted is false', () => {
+      const populatedState = generatePopulateState(state);
+      populatedState.context = { isLinkedMeasureCommitted: false };
+
+      const reducer = preserveMeasureOnExternalCommit(coreTakeoffReducer);
+      const reducedState = reducer(populatedState, CoreTakeoffAction.updateTakeoffLength({ quantity: 99 }));
+
+      expect(reducedState.measure.length).toEqual(99);
+    });
+
+    it('should pass through non-measure-update actions even when isTwoStageCommit and isLinkedMeasureCommitted', () => {
+      const populatedState = generatePopulateState(state);
+      populatedState.context = { isTwoStageCommit: true, isLinkedMeasureCommitted: true };
+
+      const reducer = preserveMeasureOnExternalCommit(coreTakeoffReducer);
+      const reducedState = reducer(populatedState, CoreTakeoffAction.cancelTakeoff());
+
+      expect(reducedState).toEqual(coreTakeoffReducer(populatedState, CoreTakeoffAction.cancelTakeoff()));
     });
   });
 });

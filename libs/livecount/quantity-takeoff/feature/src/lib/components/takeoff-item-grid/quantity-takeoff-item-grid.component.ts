@@ -1220,9 +1220,15 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         id: 'addTakeoffElementButton',
         imageSrc: 'assets/images/add_Takeoff_element_button.svg',
         // Disable when no selection OR when the selected row is an element (has a parentId)
-        disableItem$:this.isAddElementDisabled$(),
-        tooltipText: this.translocoService.translate(
-          featureScopeName + '.addTakeoff.addTakeoffElement.addTakeoffElementToolTipText'
+        disableItem$: this.isAddElementDisabled$(),
+        tooltipText$: this.isAddElementDisabled$().pipe(
+          map((isDisabled) => {
+            return this.translocoService.translate(
+              `${featureScopeName}.addTakeoff.addTakeoffElement.${
+                isDisabled ? 'addTakeoffElementToolTipTextDisabled' : 'addTakeoffElementToolTipTextEnabled'
+              }`
+            );
+          })
         ),
         itemClicked: () => this.onAddTakeoffElementClick(),
         hideItem$: this.quantityTakeoffGridsCoordinatorService.activeAddTakeoffWorkflow$.pipe(
@@ -1233,7 +1239,13 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         ...defaultDeleteToolbarItem,
         id: 'deleteItemButton',
         disableItem$: this.quantityTakeoffManagerFacade.selectedRows$.pipe(map((rows) => rows.length === 0)),
-        tooltipText: this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteItem'),
+        tooltipText$: this.quantityTakeoffManagerFacade.selectedRows$.pipe(
+          map((rows) => {
+            return this.translocoService.translate(
+              `${featureScopeName}.deleteTakeoff.${rows.length > 0 ? 'deleteEnabled' : 'deleteDisabled'}`
+            );
+          })
+        ),
         itemClicked: () => {
           this.deleteTakeoffItem();
         },

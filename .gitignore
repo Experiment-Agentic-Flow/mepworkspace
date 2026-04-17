@@ -81,9 +81,8 @@ automation/apps/*/LivingDoc.html
 
 .favorites.json
 
-**/testreport
-
 .vscode/settings.json
+
 /.vs
 **/testreports/**/*
 

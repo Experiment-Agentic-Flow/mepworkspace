@@ -76,7 +76,8 @@
       "addTakeoff": "Add Takeoff"
     },
     "addTakeoffElement": {
-      "addTakeoffElementToolTipText": "Add New Takeoff Element to Selected Takeoff Item",
+      "addTakeoffElementToolTipTextEnabled": "Add element to takeoff item",
+      "addTakeoffElementToolTipTextDisabled": "Select an item to add a new element",
       "addTakeoffElement": "Add Takeoff Element"
     }
   },
@@ -89,7 +90,8 @@
     "warningMessage": "At least one property must be selected"
   },
   "deleteTakeoff": {
-    "deleteItem": "Delete Item",
+    "deleteEnabled": "Delete item(s) or element(s)",
+    "deleteDisabled": "Select item(s) or element(s) to delete",
     "deleteSuccessful": "Successfully deleted",
     "deleteFailed": "Failed to delete",
     "deleteTakeoffHeader": "Permanently Delete Item?",
