@@ -14,12 +14,13 @@ import {
   RowUpdatingEvent,
   RowClickEvent,
   SavedEvent,
-  SelectionChangedEvent,
+  SelectionChangedEvent  
 } from 'devextreme/ui/data_grid';
+import { CustomEuroClassEditorComponent } from '../custom-editors/euro-class/euro-class.component';
 
 @Component({
   selector: 'bulkedit-grid',
-  imports: [CommonModule, DxDataGridModule, BulkEditFilterHeaderBtnDirective],
+  imports: [CommonModule, DxDataGridModule, BulkEditFilterHeaderBtnDirective, CustomEuroClassEditorComponent],
   templateUrl: './bulkedit-grid.component.html',
   styleUrl: './bulkedit-grid.component.scss',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
