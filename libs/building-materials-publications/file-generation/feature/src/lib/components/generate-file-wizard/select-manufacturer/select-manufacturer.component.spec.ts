@@ -1,9 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FileGenerationFacade } from '@hcworkspace/building-materials-publications/file-generation/data-access';
-import {
-  FILE_GENERATION_WIZARD_STEPS,
-  Manufacturer,
-} from '@hcworkspace/building-materials-publications/file-generation/model';
+import { WIZARD_STEPS_TITLE, Manufacturer } from '@hcworkspace/building-materials-publications/file-generation/model';
 import { Subject } from 'rxjs';
 import { SelectManufacturerComponent } from './select-manufacturer.component';
 
@@ -17,12 +14,15 @@ describe('SelectManufacturerComponent', () => {
   };
 
   const manufacturer: Manufacturer = {
-    id: '0',
+    docSelectKey: 1,
+    publicationKey: 1,
     publicationType: 'ED',
     formatName: 'Format A',
+    formatId: 1,
     fieldSetName: 'Field Set A',
+    fieldSetId: 1,
     section: 'A',
-    page: 1,
+    page: '1',
     manufacturerName: 'Test Manufacturer',
     manufacturerUCC: '12345',
     tscZone: 'T1',
@@ -52,17 +52,24 @@ describe('SelectManufacturerComponent', () => {
   });
 
   it('should initialize title from wizard step metadata', () => {
-    expect((component as any).title).toBe(FILE_GENERATION_WIZARD_STEPS.manufacturer);
+    expect((component as any).title).toBe(WIZARD_STEPS_TITLE.manufacturer);
   });
 
   it('should render title in heading', () => {
     const titleElement = fixture.nativeElement.querySelector('.select-manufacturer-title');
 
-    expect(titleElement?.textContent?.trim()).toBe(FILE_GENERATION_WIZARD_STEPS.manufacturer);
+    expect(titleElement?.textContent?.trim()).toBe(WIZARD_STEPS_TITLE.manufacturer);
   });
 
-  it('should request manufacturers on init', () => {
-    expect(fileGenerationFacadeMock.getManufacturers).toHaveBeenCalled();
+  it('should request manufacturers when publicationKey input is set', () => {
+    fixture.componentRef.setInput('publicationKey', manufacturer.publicationKey);
+    fixture.detectChanges();
+
+    expect(fileGenerationFacadeMock.getManufacturers).toHaveBeenCalledWith(manufacturer.publicationKey);
+  });
+
+  it('should not request manufacturers when publicationKey input is not set', () => {
+    expect(fileGenerationFacadeMock.getManufacturers).not.toHaveBeenCalled();
   });
 
   it('should expose manufacturers from facade stream', () => {

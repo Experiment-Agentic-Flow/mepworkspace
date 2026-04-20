@@ -54,6 +54,9 @@
   "drawingNewVersion": {
     "toastContent": "[This drawing was recently versioned. Would you like to compare it to the previous version and adjust your takeoff?]",
     "compareButton": "[Compare]"
+  },
+  "overlayCanvasControls": {
+    "dimensionsAndRotation": "Dimensions & rotation"
   }
 }
 

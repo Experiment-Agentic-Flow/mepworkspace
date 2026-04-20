@@ -10,7 +10,7 @@ import {
   SavedEvent,
   SelectionChangedEvent,
 } from 'devextreme/ui/data_grid';
-import { ViewCable, CableOptions, ReducedNeutral } from '@hcworkspace/electricaldomain/cable/data-access';
+import { ViewCable, CableOptions, ReducedNeutral, CableEuroClassification } from '@hcworkspace/electricaldomain/cable/data-access';
 import { MaxDisconnectionTimeMode } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 export interface BulkEditEntity {
@@ -34,7 +34,7 @@ export type BulkEditFilterOperation =
   | 'noneof';
 
 export interface BulkEditColumnOptions {
-  dataField: string;
+  dataField?: string; // Optional because group headers don't have dataFields
   caption?: string;
   dataType?: 'string' | 'number' | 'boolean' | 'date' | 'datetime';
   width?: number | string;
@@ -59,10 +59,14 @@ export interface BulkEditColumnOptions {
     search?: { enabled?: boolean };
   };
   validationRules?: any[];
+  columns?: BulkEditColumnOptions[]; // Added to allow nesting/grouping
+  cssClass?: string;
+  headerCellTemplate?: any;
   calculateCellValue?: (rowData: any) => any;
   calculateDisplayValue?: (rowData: any) => string;
   calculateFilterExpression?: (filterValue: any, selectedFilterOperation: string | null, target: string) => any;
   setCellValue?: (newData: any, value: any, currentRowData: any) => void;
+  alignment?: 'left' | 'center' | 'right'; // Optional: align column content width numbers to be centralized
 }
 
 export interface BulkEditGridOptions {
@@ -166,9 +170,7 @@ export interface DisplayableViewCable extends ViewCable {
   cableTypeDisplayName?: DisplayableCableType | null;
   sizeDisplayName?: string | null;
   installationMethodDisplayName?: string | null;
-  configurationDisplayName?: string | null;
   cableMaterialDisplayName?: string | null;
-  conduitTrunkingMaterialDisplayName?: string | null;
   cableLengthDisplayName?: DisplayableCableLength | null;
   euroClassificationDisplayName?: DisplayableCableEuroClassification | null;
   earthFaultDisconnectionTimeDisplayName?: DisplayableEarthFaultDisconnectionTime | null;
@@ -177,6 +179,11 @@ export interface DisplayableViewCable extends ViewCable {
   cpcDisplayName?: DisplayableCpc | null;
   lastVerifiedDateTimeUtcDisplayName?: string | null;
   isCableThermalInsulationAvailable?: boolean | null;
+  cableThermalSettingsDisplayName?: DisplayableCableThermalSettings | null;
+  displayableComplianceRules?: DisplayableComplianceRules | null;
+  displayableInGroundProperties?: DisplayableInGroundProperties | null;
+  displayableConfiguration?: DisplayableConfiguration | null;
+  displayableConduitTrunkingMaterial?: DisplayableConduitTrunkingMaterial | null;
 }
 
 export interface DisplayableCableType {
@@ -215,6 +222,30 @@ export interface DisplayableCpc {
   separateConductorSizeDisplayName?: string | null;
 }
 
+export interface DisplayableCableThermalSettings {
+  available?: boolean | null;
+  isInGround?: boolean | null;
+}
+
+export interface DisplayableComplianceRules {
+  availableInCeilingsOrFloors?: boolean | null;
+  availableInWallsOrPartitions?: boolean | null;
+}
+
+export interface DisplayableInGroundProperties {
+  soilThermalResistivitySelOptionsAvailable?: boolean | null;
+}
+
+export interface DisplayableConfiguration {
+  available?: boolean | null;
+  configurationDisplayName?: string | null;
+}
+
+export interface DisplayableConduitTrunkingMaterial {
+  available?: boolean | null;
+  conduitTrunkingMaterialDisplayName?: string | null;
+}
+
 /**
  * Cached cable options for a bulk-edit row.
  * The stateHash is a fingerprint of the ViewCable currentState
@@ -251,6 +282,17 @@ export interface ViewCablePatch {
   cableNeutralSetting?: { reducedNeutral?: ReducedNeutral | null; reducedNeutralSizeId?: number | null } | null;
   thermalInsulation?: { distance?: number | null; shouldOverrideCi?: boolean | null; overrideCi?: number | null } | null;
   earthFaultDisconnectionTime?: { maxDisconnectionTimeMode?: MaxDisconnectionTimeMode | null; disconnectionTime?: number | null } | null;
+  complianceRules?: {
+    concealedInCeilingsOrFloorsComplianceRule?: {
+      compliesTo5226201Or5226204?: boolean | null;
+    } | null;
+    concealedInWallsOrPartitionsComplianceRule?: {
+      compliesTo5226202Or5226203?: boolean | null;
+      compliesTo5226204?: boolean | null;
+    } | null;
+  } | null;
+  euroClassification?: CableEuroClassification | null;
+  inGroundProperties?: { soilThermalResistivity?: number | null } | null;
 }
 
 // Request body for PATCH batchupdate/{projectId}

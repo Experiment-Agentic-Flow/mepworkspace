@@ -298,6 +298,8 @@ describe('SummaryGridComponent', () => {
         sorting: true,
         summary: true,
       });
+      expect(mepGrid.gridOptions.showContextMenu).toBeTruthy();
+      expect(mepGrid.gridOptions.showSortMenuItems).toBeTruthy();
     });
 
     it('should use selectedEstimateId to create the custom store for the summary datagrid', () => {

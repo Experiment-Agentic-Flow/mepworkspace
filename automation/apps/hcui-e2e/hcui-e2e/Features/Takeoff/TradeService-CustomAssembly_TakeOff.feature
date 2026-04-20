@@ -51,7 +51,7 @@ Scenario: Estimator Creates a Count only assembly to Custom Count only assembly 
   | USElec         |
 
 
-@p1
+@p1 @willow
   Scenario: Estimator Creates a LnC assembly to Custom LnC assembly by adding a Length based Trade Service item into it
 	Given the estimator for <regionIndustry> has logged in
 	And the estimator has created a project, estimate and take off without drawing

@@ -342,6 +342,7 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
       _graphicalTakeoffAutoCountPage.ClickAutoCountLayerDropdown();
       _graphicalTakeoffAutoCountPage.ClickSpecificRecordAutoCountLayerComboBox("LCN Auto Layer");
       _graphicalTakeoffAutoCountPage.ClickDrawAndContinueButton();
+      _graphicalTakeoffAutoCountPage.WaitForTextReviewOnDrawingUncountedResults();
       Assert.Equal(_reviewOnDrawingUncounted.primaryAutoCountSearchCount, _graphicalTakeoffAutoCountPage.ReturnTextReviewOnDrawingUncountedResults());
     }
 

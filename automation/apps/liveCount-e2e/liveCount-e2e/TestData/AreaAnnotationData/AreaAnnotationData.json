@@ -1,40 +1,40 @@
 [
   {
     // 0 - Basic Draw Imperial
-    "area": "53.97 ft",
+    "area": "53.97 ft²",
     "perimeter": "29.87 ft"
   },
 
   {
     // 1 - Basic Draw Metric
-    "area": "136.02 m",
+    "area": "136.02 m²",
     "perimeter": "47.41 m"
   },
 
   {
     // 2 - Resize Annotation
-    "area": "215.77 m",
+    "area": "215.77 m²",
     "perimeter": "62.47 m"
   },
 
   {
     // 3 - Scale Update Canvas
-    "area": "215.89 ft",
+    "area": "215.89 ft²",
     "perimeter": "59.73 ft"
   },
   {
     // 4 - Scale Update Canvas Calibrated
-    "area": "1,203.71 ft",
+    "area": "1,203.71 ft²",
     "perimeter": "141.05 ft"
   },
   {
     // 5 - Scale Update Drawings page
-    "area": "23.99 ft",
+    "area": "23.99 ft²",
     "perimeter": "19.91 ft"
   },
   {
     // 6 - POlar
-    "area": "53.97 ft",
+    "area": "53.97 ft²",
     "perimeter": "29.87 ft"
   }
 

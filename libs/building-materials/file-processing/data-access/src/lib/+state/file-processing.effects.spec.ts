@@ -7,12 +7,16 @@ import { firstValueFrom, of, Subject, take, throwError, toArray } from 'rxjs';
 import { FileProcessingEffects } from './file-processing.effects';
 import { FilesService } from '../services/files/files.service';
 import { ManufacturersService } from '../services/manufacturers/manufacturers.service';
-import { MappingService } from '../services/mapping/mapping.service';
+import { TargetFieldsService } from '../services/target-fields/target-fields.service';
+import { MapingsService } from '../services/mappings/mapings.service';
 import * as FileProcessingActions from './file-processing.actions';
 import {
   FileJob,
+  FileMappingResponse,
   FileMetadata,
-  ManufacturerResponse,
+  Manufacturer,
+  MappingOrigin,
+  SuggestedTargetField,
   TargetField,
 } from '@hcworkspace/building-materials/file-processing/model';
 
@@ -21,7 +25,8 @@ describe('FileProcessingEffects', () => {
   let effects: FileProcessingEffects;
   let filesService: jest.Mocked<FilesService>;
   let manufacturersService: jest.Mocked<ManufacturersService>;
-  let mappingService: jest.Mocked<MappingService>;
+  let targetFieldsService: jest.Mocked<TargetFieldsService>;
+  let mapingsService: jest.Mocked<MapingsService>;
 
   beforeEach(() => {
     actions$ = new Subject<Action>();
@@ -34,12 +39,17 @@ describe('FileProcessingEffects', () => {
       getFile: jest.fn(),
     };
 
+    const mapingsServiceStub = {
+      getFileMapping: jest.fn(),
+    };
+
     const manufacturersServiceStub = {
       getManufacturers: jest.fn(),
     };
 
-    const mappingServiceStub = {
-      getMappingTargetFields: jest.fn(),
+    const targetFieldsServiceStub = {
+      getTargetFields: jest.fn(),
+      getSuggestedTargetFields: jest.fn(),
     };
 
     TestBed.configureTestingModule({
@@ -47,7 +57,8 @@ describe('FileProcessingEffects', () => {
         FileProcessingEffects,
         { provide: FilesService, useValue: filesServiceStub },
         { provide: ManufacturersService, useValue: manufacturersServiceStub },
-        { provide: MappingService, useValue: mappingServiceStub },
+        { provide: TargetFieldsService, useValue: targetFieldsServiceStub },
+        { provide: MapingsService, useValue: mapingsServiceStub },
         provideMockActions(() => actions$),
         provideMockStore(),
       ],
@@ -56,7 +67,8 @@ describe('FileProcessingEffects', () => {
     effects = TestBed.inject(FileProcessingEffects);
     filesService = TestBed.inject(FilesService) as jest.Mocked<FilesService>;
     manufacturersService = TestBed.inject(ManufacturersService) as jest.Mocked<ManufacturersService>;
-    mappingService = TestBed.inject(MappingService) as jest.Mocked<MappingService>;
+    targetFieldsService = TestBed.inject(TargetFieldsService) as jest.Mocked<TargetFieldsService>;
+    mapingsService = TestBed.inject(MapingsService) as jest.Mocked<MapingsService>;
   });
 
   afterEach(() => {
@@ -214,18 +226,11 @@ describe('FileProcessingEffects', () => {
   describe('loadManufacturers$', () => {
     it('should dispatch loadManufacturersSuccess with the returned manufacturers', async () => {
       const manufacturers = [{ id: '1', name: 'Acme' }];
-      const response: ManufacturerResponse = {
-        items: manufacturers,
-        itemCount: 1,
-        pageNumber: 1,
-        pageSize: 100,
-        totalItems: 1,
-        totalPages: 1,
-      };
+      const response: Manufacturer[] = manufacturers;
       manufacturersService.getManufacturers.mockReturnValue(of(response));
 
       const resultPromise = firstValueFrom(effects.loadManufacturers$);
-      actions$.next(FileProcessingActions.loadManufacturers({ searchText: '' }));
+      actions$.next(FileProcessingActions.loadManufacturers());
       const result = await resultPromise;
 
       expect(result).toEqual(FileProcessingActions.loadManufacturersSuccess({ manufacturers }));
@@ -235,7 +240,7 @@ describe('FileProcessingEffects', () => {
       manufacturersService.getManufacturers.mockReturnValue(throwError(() => new Error('Load failed')));
 
       const resultPromise = firstValueFrom(effects.loadManufacturers$);
-      actions$.next(FileProcessingActions.loadManufacturers({ searchText: '' }));
+      actions$.next(FileProcessingActions.loadManufacturers());
       const result = await resultPromise;
 
       expect(result).toEqual(FileProcessingActions.loadManufacturersFailure({ error: 'Load failed' }));
@@ -245,7 +250,7 @@ describe('FileProcessingEffects', () => {
       manufacturersService.getManufacturers.mockReturnValue(throwError(() => null));
 
       const resultPromise = firstValueFrom(effects.loadManufacturers$);
-      actions$.next(FileProcessingActions.loadManufacturers({ searchText: '' }));
+      actions$.next(FileProcessingActions.loadManufacturers());
       const result = await resultPromise;
 
       expect(result).toEqual(FileProcessingActions.loadManufacturersFailure({ error: 'Failed to load manufacturers' }));
@@ -394,54 +399,134 @@ describe('FileProcessingEffects', () => {
     });
   });
 
-  describe('getMappingTargetFields$', () => {
-    it('should dispatch getMappingTargetFieldsSuccess with the returned target fields', async () => {
+  describe('getTargetFields$', () => {
+    it('should dispatch getTargetFieldsSuccess with the returned target fields', async () => {
       const targetFields: TargetField[] = [
         { name: 'ProductName', dataType: 'string', required: true },
         { name: 'Price', dataType: 'number', required: false },
       ];
-      mappingService.getMappingTargetFields.mockReturnValue(of(targetFields));
+      targetFieldsService.getTargetFields.mockReturnValue(of(targetFields));
 
-      const resultPromise = firstValueFrom(effects.getMappingTargetFields$);
-      actions$.next(FileProcessingActions.getMappingTargetFields());
+      const resultPromise = firstValueFrom(effects.getTargetFields$);
+      actions$.next(FileProcessingActions.getTargetFields());
       const result = await resultPromise;
 
-      expect(result).toEqual(FileProcessingActions.getMappingTargetFieldsSuccess({ targetFields }));
-      expect(mappingService.getMappingTargetFields).toHaveBeenCalled();
+      expect(result).toEqual(FileProcessingActions.getTargetFieldsSuccess({ targetFields }));
+      expect(targetFieldsService.getTargetFields).toHaveBeenCalled();
     });
 
-    it('should dispatch getMappingTargetFieldsFailure with the error message when an Error is thrown', async () => {
-      mappingService.getMappingTargetFields.mockReturnValue(throwError(() => new Error('Network error')));
+    it('should dispatch getTargetFieldsFailure with the error message when an Error is thrown', async () => {
+      targetFieldsService.getTargetFields.mockReturnValue(throwError(() => new Error('Network error')));
 
-      const resultPromise = firstValueFrom(effects.getMappingTargetFields$);
-      actions$.next(FileProcessingActions.getMappingTargetFields());
+      const resultPromise = firstValueFrom(effects.getTargetFields$);
+      actions$.next(FileProcessingActions.getTargetFields());
       const result = await resultPromise;
 
-      expect(result).toEqual(FileProcessingActions.getMappingTargetFieldsFailure({ error: 'Network error' }));
+      expect(result).toEqual(FileProcessingActions.getTargetFieldsFailure({ error: 'Network error' }));
     });
 
-    it('should dispatch getMappingTargetFieldsFailure with the fallback message when the error has no message', async () => {
-      mappingService.getMappingTargetFields.mockReturnValue(throwError(() => ({ code: 500 })));
+    it('should dispatch getTargetFieldsFailure with the fallback message when the error has no message', async () => {
+      targetFieldsService.getTargetFields.mockReturnValue(throwError(() => ({ code: 500 })));
 
-      const resultPromise = firstValueFrom(effects.getMappingTargetFields$);
-      actions$.next(FileProcessingActions.getMappingTargetFields());
+      const resultPromise = firstValueFrom(effects.getTargetFields$);
+      actions$.next(FileProcessingActions.getTargetFields());
+      const result = await resultPromise;
+
+      expect(result).toEqual(FileProcessingActions.getTargetFieldsFailure({ error: 'Failed to get target fields' }));
+    });
+
+    it('should dispatch getTargetFieldsFailure with the fallback message when null is thrown', async () => {
+      targetFieldsService.getTargetFields.mockReturnValue(throwError(() => null));
+
+      const resultPromise = firstValueFrom(effects.getTargetFields$);
+      actions$.next(FileProcessingActions.getTargetFields());
+      const result = await resultPromise;
+
+      expect(result).toEqual(FileProcessingActions.getTargetFieldsFailure({ error: 'Failed to get target fields' }));
+    });
+  });
+
+  describe('getSuggestedTargetFields$', () => {
+    it('should dispatch getSuggestedTargetFieldsSuccess with the returned suggested fields', async () => {
+      const suggestedTargetFields: SuggestedTargetField[] = [{ name: 'ProductName', confidence: 0.95 }];
+      targetFieldsService.getSuggestedTargetFields.mockReturnValue(of(suggestedTargetFields));
+
+      const resultPromise = firstValueFrom(effects.getSuggestedTargetFields$);
+      actions$.next(FileProcessingActions.getSuggestedTargetFields());
+      const result = await resultPromise;
+
+      expect(result).toEqual(FileProcessingActions.getSuggestedTargetFieldsSuccess({ suggestedTargetFields }));
+      expect(targetFieldsService.getSuggestedTargetFields).toHaveBeenCalled();
+    });
+
+    it('should dispatch getSuggestedTargetFieldsFailure with the error message when an Error is thrown', async () => {
+      targetFieldsService.getSuggestedTargetFields.mockReturnValue(throwError(() => new Error('Network error')));
+
+      const resultPromise = firstValueFrom(effects.getSuggestedTargetFields$);
+      actions$.next(FileProcessingActions.getSuggestedTargetFields());
+      const result = await resultPromise;
+
+      expect(result).toEqual(FileProcessingActions.getSuggestedTargetFieldsFailure({ error: 'Network error' }));
+    });
+
+    it('should dispatch getSuggestedTargetFieldsFailure with the fallback message when null is thrown', async () => {
+      targetFieldsService.getSuggestedTargetFields.mockReturnValue(throwError(() => null));
+
+      const resultPromise = firstValueFrom(effects.getSuggestedTargetFields$);
+      actions$.next(FileProcessingActions.getSuggestedTargetFields());
       const result = await resultPromise;
 
       expect(result).toEqual(
-        FileProcessingActions.getMappingTargetFieldsFailure({ error: 'Failed to get mapping target fields' })
+        FileProcessingActions.getSuggestedTargetFieldsFailure({ error: 'Failed to get suggested target fields' })
       );
     });
+  });
 
-    it('should dispatch getMappingTargetFieldsFailure with the fallback message when null is thrown', async () => {
-      mappingService.getMappingTargetFields.mockReturnValue(throwError(() => null));
+  describe('getMappingFiles$', () => {
+    const fileId = 'file-abc';
+    const fileMapping: FileMappingResponse = {
+      fieldId: 'f1',
+      mappings: [
+        {
+          sourceField: 'Field1',
+          sampleValues: ['v1'],
+          targetFields: [],
+          ignored: false,
+          origin: MappingOrigin.Manual,
+          suggestedTargetFields: [],
+        },
+      ],
+    };
 
-      const resultPromise = firstValueFrom(effects.getMappingTargetFields$);
-      actions$.next(FileProcessingActions.getMappingTargetFields());
+    it('should dispatch getFileMappingSuccess with the returned file mapping', async () => {
+      mapingsService.getFileMapping.mockReturnValue(of(fileMapping));
+
+      const resultPromise = firstValueFrom(effects.getMappingFiles$);
+      actions$.next(FileProcessingActions.getFileMapping({ fileId }));
       const result = await resultPromise;
 
-      expect(result).toEqual(
-        FileProcessingActions.getMappingTargetFieldsFailure({ error: 'Failed to get mapping target fields' })
-      );
+      expect(result).toEqual(FileProcessingActions.getFileMappingSuccess({ fileMapping }));
+      expect(mapingsService.getFileMapping).toHaveBeenCalledWith(fileId);
+    });
+
+    it('should dispatch getFileMappingFailure with the error message when an Error is thrown', async () => {
+      mapingsService.getFileMapping.mockReturnValue(throwError(() => new Error('Mapping error')));
+
+      const resultPromise = firstValueFrom(effects.getMappingFiles$);
+      actions$.next(FileProcessingActions.getFileMapping({ fileId }));
+      const result = await resultPromise;
+
+      expect(result).toEqual(FileProcessingActions.getFileMappingFailure({ error: 'Mapping error' }));
+    });
+
+    it('should dispatch getFileMappingFailure with the fallback message when null is thrown', async () => {
+      mapingsService.getFileMapping.mockReturnValue(throwError(() => null));
+
+      const resultPromise = firstValueFrom(effects.getMappingFiles$);
+      actions$.next(FileProcessingActions.getFileMapping({ fileId }));
+      const result = await resultPromise;
+
+      expect(result).toEqual(FileProcessingActions.getFileMappingFailure({ error: 'Failed to get file mapping' }));
     });
   });
 });

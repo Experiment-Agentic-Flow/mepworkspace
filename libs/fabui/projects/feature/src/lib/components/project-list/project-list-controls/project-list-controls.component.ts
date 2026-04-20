@@ -35,8 +35,8 @@ export class ProjectListControlsComponent {
     ...this.defaultSearchFields,
   ]);
   readonly searchTags: InputSignal<string[]> = input<string[]>([]);
-  readonly sortField: InputSignal<SortFieldKey> = input('name');
-  readonly sortOrder: InputSignal<SortOrder> = input('asc');
+  readonly sortField: InputSignal<SortFieldKey> = input<SortFieldKey>('name');
+  readonly sortOrder: InputSignal<SortOrder> = input<SortOrder>('asc');
 
   readonly paginationLoaded: InputSignal<number> = input(0);
   readonly paginationTotal: InputSignal<number> = input(0);

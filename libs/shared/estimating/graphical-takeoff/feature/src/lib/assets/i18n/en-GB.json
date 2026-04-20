@@ -184,6 +184,10 @@
     "hidePointText": "Hide Point Text",
     "searchText": "Text search",
     "close": "Close",
+    "previousResult": "Previous result",
+    "nextResult": "Next result",
+    "searchAllDrawings": "Search all drawings",
+    "of": "of",
     "toast": {
       "warning": {
         "mustBeSameType": "Merge cannot be completed. Select same annotation type to complete the merge.",

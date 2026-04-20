@@ -1,11 +1,13 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import {
-  FILE_GENERATION_WIZARD_STEPS,
+  ExportParameters,
   GenerateFileWizardModel,
   INITIAL_STEPPER_CONFIG,
   Manufacturer,
   PublicationType,
+  WIZARD_STEP_KEYS,
+  WIZARDS_STEPS,
 } from '@hcworkspace/building-materials-publications/file-generation/model';
 import { IStepperItem } from '@trimble-oss/moduswebcomponents';
 
@@ -13,12 +15,11 @@ import { IStepperItem } from '@trimble-oss/moduswebcomponents';
   providedIn: 'root',
 })
 export class GenerateFileWizardService {
-  private router = inject(Router);
+  private readonly router = inject(Router);
 
   private _currentStepIndex: number = 0;
   private _stepperConfig: IStepperItem[] = this.createInitialStepperConfig();
   private _wizardModel = signal<GenerateFileWizardModel>(this.createInitialWizardModel());
-  private wizardStepsKeys = Object.keys(FILE_GENERATION_WIZARD_STEPS);
 
   get stepperConfig(): IStepperItem[] {
     return this._stepperConfig.map((step) => ({ ...step }));
@@ -32,12 +33,49 @@ export class GenerateFileWizardService {
     return this._wizardModel.asReadonly();
   }
 
-  updatePublicationTypes(publicationTypes: PublicationType[]): void {
-    this._wizardModel.update((model) => ({ ...model, publicationTypes }));
+  updatePublicationType(publicationType: PublicationType): void {
+    this._wizardModel.update((model) => ({
+      ...model,
+      publicationType,
+      exportParameters: {
+        ...model.exportParameters,
+        publicationType: publicationType.shortName,
+      },
+    }));
   }
 
   updateManufacturer(manufacturer: Manufacturer): void {
-    this._wizardModel.update((model) => ({ ...model, manufacturer }));
+    this._wizardModel.update((model) => ({
+      ...model,
+      manufacturer,
+      exportParameters: {
+        ...model.exportParameters,
+        selectionId: manufacturer?.docSelectKey,
+        manufacturerName: manufacturer?.manufacturerName,
+        subtitle: manufacturer?.subtitle,
+        formatName: manufacturer?.formatName,
+        formatId: manufacturer?.formatId,
+        fieldSetName: manufacturer?.fieldSetName,
+        fieldSetId: manufacturer?.fieldSetId,
+        section: manufacturer?.section,
+        page: manufacturer?.page,
+        issueDate: '',
+        cancelDate: manufacturer?.issueDate,
+        tscZone: manufacturer?.tscZone,
+        manufacturerZone: manufacturer?.manufacturerZone,
+        manufacturerUCC: manufacturer?.manufacturerUCC,
+      },
+    }));
+  }
+
+  updateExportParameters(exportParameter: Partial<ExportParameters>): void {
+    this._wizardModel.update((model) => ({
+      ...model,
+      exportParameters: {
+        ...model.exportParameters,
+        ...exportParameter,
+      },
+    }));
   }
 
   goToNextStep(): void {
@@ -45,10 +83,6 @@ export class GenerateFileWizardService {
       this.markStepAsCompleted(this._currentStepIndex, true);
       this._currentStepIndex++;
       this.markStepAsActive(this._currentStepIndex, true);
-    } else {
-      this.markStepAsCompleted(this._currentStepIndex, true);
-      this.resetWizardState();
-      this.router.navigate(['/file-generation/dashboard']);
     }
   }
 
@@ -69,8 +103,25 @@ export class GenerateFileWizardService {
     this.router.navigate(['/file-generation/dashboard']);
   }
 
+  completeWizard(): void {
+    this.markStepAsCompleted(this._currentStepIndex, true);
+    this.resetWizardState();
+    this.router.navigate(['/file-generation/dashboard']);
+  }
+
+  isGenerateButtonDisabled(): boolean {
+    const requiredFields = ['publicationType', 'formatId', 'fieldSetId', 'cancelDate'];
+    const exportParameters = this._wizardModel().exportParameters;
+
+    return !exportParameters || requiredFields.some((field) => !exportParameters[field]);
+  }
+
   isNextButtonDisabled(): boolean {
-    return !this._wizardModel()[this.wizardStepsKeys[this._currentStepIndex]];
+    return !this._wizardModel()[WIZARD_STEP_KEYS[this._currentStepIndex]];
+  }
+
+  isShowGenerateButton(): boolean {
+    return this._currentStepIndex === this._stepperConfig.length - 1;
   }
 
   private markStepAsCompleted(stepIndex: number, completed: boolean): void {
@@ -90,7 +141,11 @@ export class GenerateFileWizardService {
   }
 
   private resetStepModel(stepIndex: number): void {
-    this._wizardModel.update((model) => ({ ...model, [this.wizardStepsKeys[stepIndex]]: null }));
+    if (WIZARD_STEP_KEYS[stepIndex] === WIZARDS_STEPS.exportParameters) {
+      return;
+    }
+
+    this._wizardModel.update((model) => ({ ...model, [WIZARD_STEP_KEYS[stepIndex]]: null }));
   }
 
   private resetWizardState(): void {
@@ -105,8 +160,9 @@ export class GenerateFileWizardService {
 
   private createInitialWizardModel(): GenerateFileWizardModel {
     return {
-      publicationTypes: null,
+      publicationType: null,
       manufacturer: null,
+      exportParameters: null,
     };
   }
 }

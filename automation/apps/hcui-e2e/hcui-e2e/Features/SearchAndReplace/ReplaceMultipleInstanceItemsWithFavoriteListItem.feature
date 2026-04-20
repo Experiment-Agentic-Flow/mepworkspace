@@ -2,7 +2,7 @@ Feature: ReplaceMultipleInstanceItemsWithFavoriteListItem
 
 Search and Replace with Favorite list item
 
-@p1
+@p1 @willow
 Scenario: Search and Replace multiple instances of Length based Trade Service items with a Count based Favorite Trade service item
   Given the estimator for <regionIndustry> has logged in
   And the estimator add a count based Trade service item to favorite

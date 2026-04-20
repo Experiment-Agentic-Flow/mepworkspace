@@ -21,6 +21,38 @@ export class FileGenerationEffects {
     )
   );
 
+  loadExports$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileGenerationActions.loadExports),
+      switchMap(() =>
+        this.fileGenerationService.getExports().pipe(
+          map((exports) => FileGenerationActions.loadExportsSuccess({ exports })),
+          catchError((error) =>
+            of(
+              FileGenerationActions.loadExportsFailure({
+                error: error?.message ?? 'Failed to load exports',
+              })
+            )
+          )
+        )
+      )
+    )
+  );
+
+  createExport$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileGenerationActions.createExport),
+      switchMap(({ exportData }) =>
+        this.fileGenerationService.createExport(exportData).pipe(
+          map((response) => FileGenerationActions.createExportSuccess({ response })),
+          catchError((error) =>
+            of(FileGenerationActions.createExportFailure({ error: error?.message ?? 'Create export failed' }))
+          )
+        )
+      )
+    )
+  );
+
   loadPublicationTypes$ = createEffect(() =>
     this.actions$.pipe(
       ofType(FileGenerationActions.loadPublicationTypes),
@@ -42,13 +74,49 @@ export class FileGenerationEffects {
   loadManufacturers$ = createEffect(() =>
     this.actions$.pipe(
       ofType(FileGenerationActions.loadManufacturers),
-      switchMap(() =>
-        this.fileGenerationService.getManufacturers().pipe(
+      switchMap(({ publicationKey }) =>
+        this.fileGenerationService.getManufacturers(publicationKey).pipe(
           map((manufacturers) => FileGenerationActions.loadManufacturersSuccess({ manufacturers })),
           catchError((error) =>
             of(
               FileGenerationActions.loadManufacturersFailure({
                 error: error?.message ?? 'Failed to load manufacturers',
+              })
+            )
+          )
+        )
+      )
+    )
+  );
+
+  loadFormats$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileGenerationActions.loadFormats),
+      switchMap(() =>
+        this.fileGenerationService.getFormats().pipe(
+          map((formats) => FileGenerationActions.loadFormatsSuccess({ formats })),
+          catchError((error) =>
+            of(
+              FileGenerationActions.loadFormatsFailure({
+                error: error?.message ?? 'Failed to load formats',
+              })
+            )
+          )
+        )
+      )
+    )
+  );
+
+  loadFieldSets$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileGenerationActions.loadFieldSets),
+      switchMap(() =>
+        this.fileGenerationService.getFieldSets().pipe(
+          map((fieldSets) => FileGenerationActions.loadFieldSetsSuccess({ fieldSets })),
+          catchError((error) =>
+            of(
+              FileGenerationActions.loadFieldSetsFailure({
+                error: error?.message ?? 'Failed to load field sets',
               })
             )
           )

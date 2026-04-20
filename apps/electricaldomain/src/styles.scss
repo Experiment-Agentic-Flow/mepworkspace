@@ -6,7 +6,9 @@
 
 @use './generic-styles/dropdown.scss' as *;
 
-@import "devextreme/dist/css/dx.light.css";
+@use "devextreme/dist/css/dx.light.css" as *;
+
+@use "./generic-styles/bulk-edit.scss" as *;
 
 :root {
   --modus-input-disabled-color: rgb(80, 80, 80);

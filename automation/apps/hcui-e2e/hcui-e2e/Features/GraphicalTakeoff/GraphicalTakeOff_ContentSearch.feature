@@ -62,7 +62,7 @@ Examples:
   | regionIndustry |
   | USElec         |
 
-@p1
+@p1 @willow
 Scenario: Graphical TakeOff a length based Trade Service
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a project, estimate and uploads a drawing
@@ -83,7 +83,7 @@ Examples:
   | regionIndustry |
   | USElec         |
 
-@p1
+@p1 @willow
 Scenario: Graphical TakeOff a length and count based Assembly
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a project, estimate and uploads a drawing
