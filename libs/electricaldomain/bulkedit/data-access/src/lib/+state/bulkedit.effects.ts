@@ -1,5 +1,4 @@
-import { DestroyRef, Injectable, inject } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Injectable, inject } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
 import { switchMap, mergeMap, exhaustMap, map, catchError, withLatestFrom } from 'rxjs/operators';
@@ -14,7 +13,6 @@ export class BulkEditEffects {
   private actions$ = inject(Actions);
   private bulkEditService = inject(BulkEditService);
   private store = inject(Store);
-  private destroyRef = inject(DestroyRef);
 
   init$ = createEffect(() =>
     this.actions$.pipe(
@@ -133,7 +131,6 @@ export class BulkEditEffects {
 
   getBulkProtectiveDevices$ = createEffect(() =>
     this.actions$.pipe(
-      takeUntilDestroyed(this.destroyRef),
       ofType(BulkEditActions.getBulkProtectiveDevices),
       switchMap((action) =>
         this.bulkEditService.getBulkProtectiveDevices(action.projectId).pipe(

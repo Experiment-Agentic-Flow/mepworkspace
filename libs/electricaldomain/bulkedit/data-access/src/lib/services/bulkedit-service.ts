@@ -68,11 +68,12 @@ export class BulkEditService{
   /**
    * Gets all protective devices for the given project, with display info.
    * @param projectId The project ID to get protective devices for
+   * @param deviceIds Optional list of specific device IDs to filter by. If not provided, returns all devices for the project.
    * @returns An observable of displayable device combinations.
    */
-  getBulkProtectiveDevices(projectId: string): Observable<DisplayableDeviceCombination[]> {
+  getBulkProtectiveDevices(projectId: string, deviceIds?: string[]): Observable<DisplayableDeviceCombination[]> {
     const lang = this.translocoService.getActiveLang() ?? this.translocoService.getDefaultLang();
     const url = `${this.env.protectiveDeviceLogic_URI}/${PROTECTIVE_DEVICE_ENDPOINT}/getProtectiveDevices/${projectId}`;
-    return this.httpClient.post<DisplayableDeviceCombination[]>(url, { headers: { 'Accept-Language': lang } });
+    return this.httpClient.post<DisplayableDeviceCombination[]>(url, deviceIds ?? [], { headers: { 'Accept-Language': lang } });
   }
 }
