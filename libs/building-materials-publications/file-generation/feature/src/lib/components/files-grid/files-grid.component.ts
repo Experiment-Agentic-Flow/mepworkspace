@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, CUSTOM_ELEMENTS_SCHEMA, input } from '@angular/core';
+import { Export } from '@hcworkspace/building-materials-publications/file-generation/model';
 import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
 
 @Component({
@@ -10,9 +11,9 @@ import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class FilesGridComponent {
-  files = input<any[]>();
+  readonly files = input<Export[]>();
 
-  constructor() {}
+  protected readonly gridPageSize = 10;
 
   showFileActions() {}
 }

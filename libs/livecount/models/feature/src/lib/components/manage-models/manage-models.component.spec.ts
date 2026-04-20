@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { ManageModelsComponent } from './manage-models.component';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
-import { MockService } from 'ng-mocks';
+import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { DxPopupModule } from 'devextreme-angular';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
@@ -11,17 +11,9 @@ import { of } from 'rxjs';
 import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { ItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
-import { AddModelVersionDetails } from '@hcworkspace/livecount/models/model';
-import { SelectModelComponent } from './select-model/select-model.component';
 import { SelectModelItemTypesComponent } from './select-item-types/select-model-item-types.component';
-
-// Native dummy standalone mocks for child components to avoid ng-mocks decorator issues
-@Component({ selector: 'mep-select-model', standalone: true, template: '' })
-class MockSelectModelComponent {
-  @Input() isAddNewVersion: any;
-  @Input() modelName: any;
-  @Output() modelSelected = new EventEmitter<any>();
-}
+import { ModelFileVersionSelectorComponent } from './model-file-version-selector/model-file-version-selector.component';
+import { AddModelVersionDetails } from '@hcworkspace/livecount/models/model';
 
 @Component({ selector: 'mep-select-model-item-types', standalone: true, template: '' })
 class MockSelectModelItemTypesComponent {
@@ -32,7 +24,7 @@ class MockSelectModelItemTypesComponent {
 @Component({
   selector: 'dx-popup',
   standalone: true,
-  template: '<ng-content></ng-content>'
+  template: '<ng-content></ng-content>',
 })
 class MockDxPopupComponent {
   @Input() visible: any;
@@ -61,6 +53,8 @@ describe(ManageModelsComponent.name, () => {
     modelsFacade = MockService(ModelsFacade) as jest.Mocked<ModelsFacade>;
     spyOnAllFunctions(modelsFacade);
 
+    const modelFileVersionSelectorComponentMock = MockComponent(ModelFileVersionSelectorComponent);
+
     await TestBed.configureTestingModule({
       declarations: [],
       imports: [
@@ -75,20 +69,16 @@ describe(ManageModelsComponent.name, () => {
       providers: [
         { provide: ModelsFacade, useValue: modelsFacade },
         { provide: EstimatesApi, useFactory: () => estimatesApiStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     })
       .overrideComponent(ManageModelsComponent, {
         remove: {
-          imports: [DxPopupModule, SelectModelComponent, SelectModelItemTypesComponent],
+          imports: [DxPopupModule, SelectModelItemTypesComponent, ModelFileVersionSelectorComponent],
         },
         add: {
-          imports: [
-            MockDxPopupComponent,
-            MockSelectModelComponent,
-            MockSelectModelItemTypesComponent,
-          ],
+          imports: [MockDxPopupComponent, MockSelectModelItemTypesComponent, modelFileVersionSelectorComponentMock],
         },
       })
       .compileComponents();
@@ -536,15 +526,6 @@ describe(ManageModelsComponent.name, () => {
 
       const container = fixture.nativeElement.querySelector('.model-selection-container');
       expect(container.classList.contains('model-selected')).toBeFalse();
-    });
-
-    it('should apply model-selected class when isAddNewVersion is false and model is selected', () => {
-      component.isAddNewVersion = false;
-      component.isModelSelected = true;
-      fixture.detectChanges();
-
-      const container = fixture.nativeElement.querySelector('.model-selection-container');
-      expect(container.classList.contains('model-selected')).toBeTrue();
     });
 
     it('should not render item types panel when isAddNewVersion is true', () => {

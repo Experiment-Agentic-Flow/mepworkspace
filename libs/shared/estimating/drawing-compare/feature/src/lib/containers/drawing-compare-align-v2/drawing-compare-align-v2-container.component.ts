@@ -19,6 +19,8 @@ import { Guid } from 'guid-typescript';
 import { Subject } from 'rxjs';
 import { skip, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { DrawingCompareSnackbarService } from '../../services/drawing-compare-snackbar-service';
+import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
+import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 
 @Component({
   selector: 'mep-drawing-compare-align-v2-container',
@@ -32,8 +34,8 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, OnDestro
   @Output() deactivateDrawingCompare = new EventEmitter<{ success?: boolean; message: string }>();
   @Output() toggleSpinner = new EventEmitter<boolean>();
 
-  private ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR = '#A10000';
-  private OVERLAY_IMAGE_DEFAULT_OVERLAY_COLOR = '#012394';
+  currentInitialDrawingColor: string | undefined = undefined;
+  currentRevisedDrawingColor: string | undefined = undefined;
   private MANUAL_ALIGN_CANVAS_BACKGROUND_COLOR = '#E0E1E9';
   private DEFAULT_CANVAS_BACKGROUND_COLOR = 'white';
   private readonly MANUAL_ALIGN_PANEL_OFFSET = 208; // Panel width (192px) + left margin (16px) 
@@ -55,6 +57,7 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, OnDestro
   refreshDrawingsInProgress = false;
   readonly manualAlignTransform$ = this.drawingCompareManager.manualAlignTransform$;
   private currentManualAlignTransform: { offsetX: number; offsetY: number; rotation: number; width: number; height: number } | null = null;
+  userCompanySettings = this.sharedUserCompanySettingsApi.userCompanySettings;
 
   userId: string;
 
@@ -68,7 +71,9 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, OnDestro
     private keyboardShortcutConfig: GraphicalTakeoffKeyboardShortcutConfig,
     private translocoService: TranslocoService,
     private versionDrawingsApi: VersionDrawingsApi,
-    public snackbarService: DrawingCompareSnackbarService
+    public snackbarService: DrawingCompareSnackbarService,    
+    private sharedUserCompanySettingsApi: SharedUserCompanySettingsApi,
+    private userSettingsApi: UserSettingsApi
   ) {
     this.drawingCompareFacade.resetDrawingCompareMatrix();
     this.drawingCompareMode = DrawingCompareMode.auto;
@@ -97,14 +102,16 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, OnDestro
         if (!returnedMatrix || Object.keys(returnedMatrix).length === 0) {
           returnedMatrix = { a: 1, b: 0, c: 0, d: 1, tx: 0, ty: 0 };
         }
-       
+
+       this.setCurrentOverlayColors();
+
         this.drawingCompareManager.setCanvasBackgroundColor(this.DEFAULT_CANVAS_BACKGROUND_COLOR).then(() => {
           this.drawingCompareManager.setOverlayImage({
             overlayDrawingPath: this.drawingCompareConfig().revisedDrawing.imagePath || this.drawingCompareConfig().revisedDrawing.pngPath,
             overlayMatrix: returnedMatrix,
             invertOverlayMatrix: false,       
-            overlayColor: this.OVERLAY_IMAGE_DEFAULT_OVERLAY_COLOR,
-            activeColor: this.ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR,
+            overlayColor: this.currentRevisedDrawingColor,
+            activeColor: this.currentInitialDrawingColor,
             overlayOpacity: 1,
             activeOpacity: 1,
             overlayRotation: this.drawingCompareConfig().originalDrawing.rotation || 0,
@@ -186,12 +193,12 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, OnDestro
     
     this.snackbarService.hideAllSnackbars();
     this.drawingCompareMode = DrawingCompareMode.manual;
-
-    this.drawingCompareManager.setBackgroundImageColor(this.ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR);
+    this.setCurrentOverlayColors();
+    this.drawingCompareManager.setBackgroundImageColor(this.currentInitialDrawingColor);
     await this.drawingCompareManager.addManualAlignImageToCanvas(
       this.drawingCompareConfig().revisedDrawing.imagePath || this.drawingCompareConfig().revisedDrawing.pngPath,
-      this.OVERLAY_IMAGE_DEFAULT_OVERLAY_COLOR,
-      this.ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR
+      this.currentRevisedDrawingColor,
+      this.currentInitialDrawingColor
     );
     // Set background color last so it is not overridden by background re-renders
     // triggered by the overlay color changes above (via afterDefaultImageLoadedCallback$).
@@ -243,6 +250,7 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, OnDestro
   onCopyAllAnnotations() {
     const { originalDrawing, revisedDrawing } = this.drawingCompareConfig();
     if (originalDrawing.id && revisedDrawing.id && originalDrawing.name && this.currentMatrix) {
+      this.saveOverlayColorsToUserSettings();
       this.toggleSpinner.emit(true);
       this.versionDrawingsApi.orchestrateCopyAnnotations([
         {
@@ -282,6 +290,7 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, OnDestro
   }
 
   onDrawingsRealigned() {
+    this.saveOverlayColorsToUserSettings();
     this.drawingsApi.drawingOverlays$.pipe(take(1)).subscribe(async (drawingOverlays) => {
       const existingOverlay = drawingOverlays.find((overlay) => {
         return (
@@ -344,10 +353,12 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, OnDestro
 
         confirmDialog.afterClosed$.subscribe((confirmed) => {
           if (confirmed) {
+            this.saveOverlayColorsToUserSettings();
             this.drawingsApi.replaceDrawingOverlay(newOverlay);
           }
         });
       } else {
+        this.saveOverlayColorsToUserSettings();
         this.drawingsApi.saveDrawingOverlay(newOverlay, false);
         this.modal.instance.hide();
       }
@@ -355,6 +366,7 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, OnDestro
   }
 
   private getOverlay(name: string) {
+    this.setCurrentOverlayColors();
     const overlay: DrawingOverlay = {
       id: null,
       name: name,
@@ -363,13 +375,13 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, OnDestro
       initialDrawingPath:
         this.drawingCompareConfig().originalDrawing.imagePath || this.drawingCompareConfig().originalDrawing.pngPath,
       initialDrawingMatrix: this.drawingCompareConfig().originalDrawing.transformMatrix,
-      initialDrawingColor: '#A10000',
+      initialDrawingColor: this.currentInitialDrawingColor,
       initialDrawingTransparency: 0, // this is 1.0 opacity
       revisedDrawingId: this.drawingCompareConfig().revisedDrawing.id,
       revisedDrawingPath:
         this.drawingCompareConfig().revisedDrawing.imagePath || this.drawingCompareConfig().revisedDrawing.pngPath,
       revisedDrawingMatrix: this.currentMatrix,
-      revisedDrawingColor: '#012394',
+      revisedDrawingColor: this.currentRevisedDrawingColor,
       revisedDrawingTransparency: 0, // this is 1.0 opacity
     };
 
@@ -436,6 +448,33 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, OnDestro
 
   onOverlayRotationChange(newRotation: number): void {
     this.drawingCompareManager.setManualAlignImageRotation(newRotation);
+  }
+
+  onInitialDrawingColorChange(color: string): void {
+    this.currentInitialDrawingColor = color;
+    this.drawingCompareManager.setBackgroundImageColor(color);
+  }
+
+  onRevisedDrawingColorChange(color: string): void {
+    this.currentRevisedDrawingColor = color;
+
+    if (this.isInManualAlignMode) {
+      this.drawingCompareManager.setManualAlignImageColor(color);
+    } else {
+      this.drawingCompareManager.setOverlayImageColor(color);
+    }
+  }
+
+  setCurrentOverlayColors(): void {
+    this.currentInitialDrawingColor = this.currentInitialDrawingColor || this.userCompanySettings().overlaySettings?.initialDrawingColor;
+    this.currentRevisedDrawingColor = this.currentRevisedDrawingColor || this.userCompanySettings().overlaySettings?.revisedDrawingColor;
+  }
+
+  saveOverlayColorsToUserSettings(): void {
+    this.userSettingsApi.updateUserSettings('overlaySettings', {
+      revisedDrawingColor: this.currentRevisedDrawingColor,
+      initialDrawingColor: this.currentInitialDrawingColor
+    });
   }
 
   ngOnDestroy() {

@@ -8,8 +8,9 @@ import { filter, Subject, take } from 'rxjs';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { DxPopupModule } from 'devextreme-angular';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { SelectModelComponent } from './select-model/select-model.component';
 import { SelectModelItemTypesComponent } from './select-item-types/select-model-item-types.component';
+import { ModelFileVersionSelectorComponent } from './model-file-version-selector/model-file-version-selector.component';
+import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'mep-manage-models',
@@ -17,10 +18,11 @@ import { SelectModelItemTypesComponent } from './select-item-types/select-model-
   templateUrl: './manage-models.component.html',
   styleUrls: ['./manage-models.component.scss'],
   imports: [
+    CommonModule,
     DxPopupModule,
     TranslocoDirective,
-    SelectModelComponent,
     SelectModelItemTypesComponent,
+    ModelFileVersionSelectorComponent,
   ],
 })
 export class ManageModelsComponent implements OnDestroy {
@@ -30,6 +32,7 @@ export class ManageModelsComponent implements OnDestroy {
   @Output() close = new EventEmitter();
   selectedItemTypes: ItemType[] = [];
   isMetricJob: boolean = false;
+  selectedEstimateName = '';
   selectedModelDetails: {
     allFilesPromises: Promise<{
       blob: Blob;
@@ -46,7 +49,7 @@ export class ManageModelsComponent implements OnDestroy {
 
   constructor(
     private modelsFacade: ModelsFacade,
-    private estimatesApi: EstimatesApi,
+    private estimatesApi: EstimatesApi
   ) {
     this.estimatesApi.selectedEstimate$
       .pipe(
@@ -55,6 +58,7 @@ export class ManageModelsComponent implements OnDestroy {
       )
       .subscribe((selectedEstimate) => {
         this.isMetricJob = selectedEstimate.measurementSystem === MeasurementSystem.MetricScale;
+        this.selectedEstimateName = selectedEstimate.name;
       });
   }
 
