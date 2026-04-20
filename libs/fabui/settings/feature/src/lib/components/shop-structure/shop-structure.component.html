@@ -1,6 +1,13 @@
 <section class="shop-structure">
   <div class="shop-structure__header">
-    <h2 class="shop-structure__title">{{ 'settings.shopStructure.title' | transloco }}</h2>
+    <h2 class="shop-structure__title">
+      {{ 'settings.shopStructure.title' | transloco }}
+      @if (loading()) {
+        <span class="shop-structure__title-spinner" aria-hidden="true">
+          <modus-wc-icon name="sync" size="12"></modus-wc-icon>
+        </span>
+      }
+    </h2>
 
     <div class="shop-structure__actions">
       <modus-wc-button size="md" color="primary" variant="filled" (click)="addWorkshop()">

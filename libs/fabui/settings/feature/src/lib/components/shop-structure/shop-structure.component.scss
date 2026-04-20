@@ -6,9 +6,29 @@
 }
 
 .shop-structure__title {
+  align-items: center;
   color: var(--fab-color-text-primary);
+  display: inline-flex;
   font-size: var(--fab-font-size-lg);
+  gap: 0.5rem;
   margin: 0;
+}
+
+.shop-structure__title-spinner {
+  animation: shop-structure-spin 0.9s linear infinite;
+  color: var(--fab-color-text-secondary);
+  display: inline-flex;
+  line-height: 1;
+}
+
+@keyframes shop-structure-spin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .shop-structure__header {
