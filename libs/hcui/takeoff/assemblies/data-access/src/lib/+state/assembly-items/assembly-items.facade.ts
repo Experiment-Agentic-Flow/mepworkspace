@@ -26,8 +26,8 @@ export class AssemblyItemsFacade {
     this.store.dispatch(AssemblyItemsAction.assemblyCustomItemAdded({ item: item }));
   }
 
-  assemblyItemsAdded(itemId: string, catalog: string) {
-    this.store.dispatch(AssemblyItemsAction.assemblyItemsAdded({ itemId: itemId, catalog: catalog }));
+  assemblyAdded(itemId: string, catalog: string) {
+    this.store.dispatch(AssemblyItemsAction.assemblyAdded({ itemId: itemId, catalog: catalog }));
   }
 
   itemFrequencyChanged(assemblyItemId: string, howOften: number) {

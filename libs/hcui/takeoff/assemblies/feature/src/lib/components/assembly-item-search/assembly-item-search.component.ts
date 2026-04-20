@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, OnDestroy, OnInit, Output, input } from '@angular/core';
+import { Component, EventEmitter, OnDestroy, OnInit, Output, computed, inject, input } from '@angular/core';
 import { HcuiTakeoffCustomItemsFeatureModule } from '@hcworkspace/hcui/takeoff/custom-items/feature';
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { ContentSearchOptions, ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
@@ -18,6 +18,7 @@ import { FavoriteListsSearchConfigFactoryService } from '../../services/favorite
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { HcuiTakeoffEstimateUiModule } from '@hcworkspace/takeoff/estimate/ui';
 import { AssembliesContentSearchConfigFactoryService } from '../../services/assemblies-content-search-config-factory.service';
+import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 
 @Component({
   selector: 'mep-assembly-item-search',
@@ -39,7 +40,7 @@ export class AssemblyItemSearchComponent implements OnInit, OnDestroy {
   isAlive = true;
   isSpinnerVisible = false;
   unsubscribe$ = new Subject<void>();
-  private readonly Items_Limit = 100;
+  private coreTakeoffFacade = inject(CoreTakeoffFacade);
 
   @Output() closeAssemblyItemSearch = new EventEmitter();
 
@@ -50,6 +51,7 @@ export class AssemblyItemSearchComponent implements OnInit, OnDestroy {
   favoritesContentSearchOptions = new ContentSearchOptions();
   assembliesContentSearchOptions = new ContentSearchOptions();
   assembliesProviderConfig$: Observable<ContentSearchProviderConfig[]>;
+  isSpecializedTakeoff = computed(() => this.coreTakeoffFacade.takeoffContext().isTwoStageCommit || false);
 
   get toolbarOptions() {
     return ToolbarOptions;
@@ -164,7 +166,7 @@ export class AssemblyItemSearchComponent implements OnInit, OnDestroy {
     options.api.events.searchItemsAdded$.subscribe((item) => {
       this.isSpinnerVisible = true;
       const catalog = item.providerKey;
-      this.assemblyItemsFacade.assemblyItemsAdded(item.data[0].id, catalog);
+      this.assemblyItemsFacade.assemblyAdded(item.data[0].id, catalog);
       this.toastService.success(
         this.translocoService.translate('assembliesTakeoffFeature.assemblyItemSearch.assemblyAddItemSuccess')
       );

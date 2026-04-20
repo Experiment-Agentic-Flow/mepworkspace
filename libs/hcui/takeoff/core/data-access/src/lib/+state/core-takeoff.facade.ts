@@ -27,6 +27,7 @@ export class CoreTakeoffFacade {
   activeTakeoff: Signal<ActiveTakeoff> = this.store.selectSignal(TakeoffQuery.getTakeoff);
   isMeasureLinked$: Observable<boolean>;
   takeoffContext$: Observable<TakeoffContext> = this.store.select(TakeoffContextQuery.getTakeoffContext);
+  takeoffContext: Signal<TakeoffContext> = this.store.selectSignal(TakeoffContextQuery.getTakeoffContext);
 
   /**
    * Emits when the takeoff requests a commit of the actively linked measure.

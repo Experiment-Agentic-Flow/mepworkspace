@@ -57,6 +57,18 @@ describe('AssemblyFacade', () => {
     });
   });
 
+  describe('Assembly Added', () => {
+    it('should dispatch the assemblyItemsAdded action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch').mockImplementation();
+
+      const subject = TestBed.inject(AssemblyItemsFacade);
+      subject.assemblyAdded('abc', 'cat');
+
+      expect(dispatchSpy).toHaveBeenCalledWith(AssemblyItemsAction.assemblyAdded({itemId: 'abc', catalog: 'cat'}));
+    });
+  });
+
   describe('Item deleted', () => {
     it('should dispatch the size selected action containing the selected size', () => {
       const storeMock = TestBed.inject(MockStore);

@@ -21,7 +21,7 @@
         <div class="aseembly-item-search-toolbar">
           <mep-takeoff-toolbar
             [showAuditTrail]="false"
-            [showAssembliesTakeoff]="true"
+            [showAssembliesTakeoff]="isSpecializedTakeoff()"
             [activeToolbarItem]="activeToolbarItem$ | async"
             (activeToolbarItemChange)="onTakeoffToolbarItemClick($event)"
           >
