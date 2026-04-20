@@ -170,9 +170,7 @@ export interface DisplayableViewCable extends ViewCable {
   cableTypeDisplayName?: DisplayableCableType | null;
   sizeDisplayName?: string | null;
   installationMethodDisplayName?: string | null;
-  configurationDisplayName?: string | null;
   cableMaterialDisplayName?: string | null;
-  conduitTrunkingMaterialDisplayName?: string | null;
   cableLengthDisplayName?: DisplayableCableLength | null;
   euroClassificationDisplayName?: DisplayableCableEuroClassification | null;
   earthFaultDisconnectionTimeDisplayName?: DisplayableEarthFaultDisconnectionTime | null;
@@ -184,6 +182,8 @@ export interface DisplayableViewCable extends ViewCable {
   cableThermalSettingsDisplayName?: DisplayableCableThermalSettings | null;
   displayableComplianceRules?: DisplayableComplianceRules | null;
   displayableInGroundProperties?: DisplayableInGroundProperties | null;
+  displayableConfiguration?: DisplayableConfiguration | null;
+  displayableConduitTrunkingMaterial?: DisplayableConduitTrunkingMaterial | null;
 }
 
 export interface DisplayableCableType {
@@ -234,6 +234,16 @@ export interface DisplayableComplianceRules {
 
 export interface DisplayableInGroundProperties {
   soilThermalResistivitySelOptionsAvailable?: boolean | null;
+}
+
+export interface DisplayableConfiguration {
+  available?: boolean | null;
+  configurationDisplayName?: string | null;
+}
+
+export interface DisplayableConduitTrunkingMaterial {
+  available?: boolean | null;
+  conduitTrunkingMaterialDisplayName?: string | null;
 }
 
 /**
