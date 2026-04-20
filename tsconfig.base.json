@@ -163,9 +163,7 @@
       "@hcworkspace/electricaldomain/common/components/selector-filter": [
         "libs/electricaldomain/common/components/selector-filter/src/index.ts"
       ],
-      "@hcworkspace/electricaldomain/common/data-access": [
-        "libs/electricaldomain/common/data-access/src/index.ts"
-      ],
+      "@hcworkspace/electricaldomain/common/data-access": ["libs/electricaldomain/common/data-access/src/index.ts"],
       "@hcworkspace/electricaldomain/controlpanel/data-access": [
         "libs/electricaldomain/controlpanel/data-access/src/index.ts"
       ],
@@ -678,7 +676,9 @@
         "libs/shared/estimating/graphical-takeoff/wasm/pkg/sgto"
       ],
       "@hcworkspace/shared/estimating/grid-views/api": ["libs/shared/estimating/grid-views/api/src/index.ts"],
-      "@hcworkspace/shared/estimating/grid-views/data-access": ["libs/shared/estimating/grid-views/data-access/src/index.ts"],
+      "@hcworkspace/shared/estimating/grid-views/data-access": [
+        "libs/shared/estimating/grid-views/data-access/src/index.ts"
+      ],
       "@hcworkspace/shared/estimating/grid-views/feature": ["libs/shared/estimating/grid-views/feature/src/index.ts"],
       "@hcworkspace/shared/estimating/grid-views/model": ["libs/shared/estimating/grid-views/model/src/index.ts"],
       "@hcworkspace/shared/estimating/industries/api": ["libs/shared/estimating/industries/api/src/index.ts"],
@@ -806,6 +806,9 @@
       "@hcworkspace/shared/user-interface/mep-dialog": ["libs/shared/user-interface/mep-dialog/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-dynamic-form": [
         "libs/shared/user-interface/mep-dynamic-form/src/index.ts"
+      ],
+      "@hcworkspace/shared/user-interface/mep-editable-field": [
+        "libs/shared/user-interface/mep-editable-field/src/index.ts"
       ],
       "@hcworkspace/shared/user-interface/mep-grid": ["libs/shared/user-interface/mep-grid/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-infographic": ["libs/shared/user-interface/mep-infographic/src/index.ts"],
