@@ -10,7 +10,7 @@ import {
   PropertyType,
   ReferenceObjectPsetProperties,
   Update3DModelRequest,
-  UpdateModelActiveVersionFieldRequest,
+  UpdateModelVersionFieldRequest,
   Update3DModelRequestCollection,
 } from '@hcworkspace/livecount/models/model';
 import { HttpClient, HttpParams } from '@angular/common/http';
@@ -73,15 +73,15 @@ export class ModelsService {
    * Updates the active version for a single model.
    * Used when switching model versions in the UI.
    */
-  updateModelActiveVersion(updateModelActiveVersionRequest: UpdateModelActiveVersionFieldRequest): Observable<boolean> {
+  updateModelVersion(updateModelVersionRequest: UpdateModelVersionFieldRequest): Observable<boolean> {
     const updateRequest = {
-      fieldName: updateModelActiveVersionRequest.fieldName,
-      updatedValue: updateModelActiveVersionRequest.updatedValue,
-      versionNumber: updateModelActiveVersionRequest.versionNumber
+      fieldName: updateModelVersionRequest.fieldName,
+      updatedValue: updateModelVersionRequest.updatedValue,
+      versionNumber: updateModelVersionRequest.versionNumber
     };
 
     return this.httpClient.patch<boolean>(
-      `${this.model3DQuantityTakeoffBaseURI}/Connect3DModel/${updateModelActiveVersionRequest.modelId}/version`,
+      `${this.model3DQuantityTakeoffBaseURI}/Connect3DModel/${updateModelVersionRequest.modelId}/version`,
       updateRequest
     );
   }
