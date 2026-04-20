@@ -14,7 +14,7 @@ import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { of, Subject, throwError } from 'rxjs';
 import { EstimateItem, EstimateItemGroupRow } from '../../../data/EstimateItem';
 import { RepriceMode } from '../../reprice/helpers/reprice-mode';
-import { RepriceDetails, RepriceEstimateItem } from '../../reprice/helpers/RepriceEstimateItem';
+import { RepriceDetails } from '../../reprice/helpers/RepriceEstimateItem';
 import { Estimate } from '../../../data/Estimate';
 import { EstimateViewRecManager } from '../../../data/EstimateViewRecManager';
 import { EstimateChangeNotifier, EstimateDataAccess } from '../../../services/EstimateDataAccess';
