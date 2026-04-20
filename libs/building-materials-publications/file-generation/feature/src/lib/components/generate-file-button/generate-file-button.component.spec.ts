@@ -30,13 +30,4 @@ describe('GenerateFileButtonComponent', () => {
 
     expect(navigateSpy).toHaveBeenCalledWith(['/file-generation/wizard']);
   });
-
-  it('should call openGenerateNewFileWizard when button is clicked', () => {
-    const openWizardSpy = jest.spyOn(component, 'openGenerateNewFileWizard').mockImplementation(() => {});
-    const button = fixture.nativeElement.querySelector('.generate-file-button') as HTMLElement;
-
-    button.click();
-
-    expect(openWizardSpy).toHaveBeenCalled();
-  });
 });

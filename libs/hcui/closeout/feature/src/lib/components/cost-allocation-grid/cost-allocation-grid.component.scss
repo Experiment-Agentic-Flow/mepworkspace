@@ -12,11 +12,21 @@ mep-grid {
 
 :host ::ng-deep #costAllocationGrid {
   .dx-datagrid-header-panel {
-     border-left: none;
+    border-left: none;
     border-right: none;
+
+    .dx-toolbar .dx-toolbar-items-container {
+      border-top: 1px solid $col_neutral_gray_2 !important;
+      border-right: 1px solid $col_neutral_gray_2;
+      border-left: 1px solid $col_neutral_gray_2;
+      height: 48px;
+      box-sizing: border-box;
+      padding-left: $spacing-03;
+    }
   }
 
-  .dx-texteditor-input, .dx-menu-item-content {
+  .dx-texteditor-input,
+  .dx-menu-item-content {
     padding: 6px 10px 7px;
   }
 
@@ -27,11 +37,7 @@ mep-grid {
     }
   }
 
-  .dx-datagrid-headers .dx-header-row {
-    height: 40px;
-  }
-
- .dx-datagrid-content .dx-data-row td {
+  .dx-datagrid-content .dx-data-row td {
     height: 32px;
     padding: 0 $spacing-03;
 
@@ -65,7 +71,7 @@ mep-grid {
     font-size: $font-size-12;
     font-weight: $font-weight-bold;
     white-space: nowrap;
-    line-height: 24px;
+    line-height: 20px;
 
     &.status-allocated {
       background-color: $col_green_pale;
@@ -80,7 +86,7 @@ mep-grid {
     }
 
     &.status-not-allocated {
-      background-color: $col_neutral_gray_1;
+      background-color: $col_neutral_gray_0;
       color: $col_trimble_brand_neutral_gray;
       border-color: $col_neutral_gray_10;
     }
