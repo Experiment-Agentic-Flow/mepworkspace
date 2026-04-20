@@ -17,7 +17,6 @@ import { LibraryTakeoffSearchConfigFactoryService } from '../../services/library
 import { FavoriteListsSearchConfigFactoryService } from '../../services/favorite-lists-search-config-factory.service';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { HcuiTakeoffEstimateUiModule } from '@hcworkspace/takeoff/estimate/ui';
-import { AssembliesFacade } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
 import { AssembliesContentSearchConfigFactoryService } from '../../services/assemblies-content-search-config-factory.service';
 
 @Component({
@@ -64,8 +63,7 @@ export class AssemblyItemSearchComponent implements OnInit, OnDestroy {
     private translocoService: TranslocoService,
     private toastService: MepToastService,
     private assemblyMapper: AssemblyMapperService,
-    private authenticateApi: AuthenticateApi,
-    private assembliesFacade: AssembliesFacade
+    private authenticateApi: AuthenticateApi
   ) {}
 
   ngOnInit() {
@@ -163,27 +161,16 @@ export class AssemblyItemSearchComponent implements OnInit, OnDestroy {
   }
 
   onAssembliesContentSearchReady(options: ContentSearchOptions) {
-    options.api.events.searchItemsAdded$
-      .pipe(withLatestFrom(this.assembliesFacade.assemblyItems$))
-      .subscribe(([item, assemblyItems]) => {
-        if (assemblyItems.length >= this.Items_Limit) {
-          this.toastService.error(
-            this.translocoService.translate('assemblies.assembliesContentSearch.addItemFailMessage', {
-              limit: this.Items_Limit,
-            })
-          );
-        } else {
-          this.isSpinnerVisible = true;
-          const catalog = item.providerKey;
-          this.assemblyItemsFacade.libraryItemAdded(item.data[0].id, catalog);
-
-          this.toastService.success(
-            this.translocoService.translate('assembliesTakeoffFeature.assemblyItemSearch.assemblyAddItemSuccess')
-          );
-        }
-        options.api.clearSelectedResults();
-        this.isSpinnerVisible = false;
-      });
+    options.api.events.searchItemsAdded$.subscribe((item) => {
+      this.isSpinnerVisible = true;
+      const catalog = item.providerKey;
+      this.assemblyItemsFacade.assemblyItemsAdded(item.data[0].id, catalog);
+      this.toastService.success(
+        this.translocoService.translate('assembliesTakeoffFeature.assemblyItemSearch.assemblyAddItemSuccess')
+      );
+      options.api.clearSelectedResults();
+      this.isSpinnerVisible = false;
+    });
   }
 
   ngOnDestroy(): void {

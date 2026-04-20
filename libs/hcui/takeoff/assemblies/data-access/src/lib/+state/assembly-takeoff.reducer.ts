@@ -255,28 +255,30 @@ export const assemblyTakeoffReducer = createReducer(
   }),
   on(AssemblyItemsAction.addedAssemblyItemDetailsLoaded, (state, action) => {
     const items: AssemblyItem[] = cloneDeep(state.assemblyItems);
-    action.item.calculationBase = getCalculationBase(action.item);
-    alignCalculationBase(action.item, state.assemblyType, state.annotationGroupId, state.isExistingAssembly);
+    var assemblyChanges: AssemblyChangeTracking;
+    action.item.forEach((item) => {
+      item.calculationBase = getCalculationBase(item);
+      alignCalculationBase(item, state.assemblyType, state.annotationGroupId, state.isExistingAssembly);
 
-    const assemblyItem: AssemblyItem = {
-      ...action.item,
-      totalQuantity: 0,
-      priceQuantity: action.item.priceQuantity ?? 1,
-      laborQuantity: action.item.laborQuantity ?? 1,
-      frequency: 1,
-      quantity: action.item.quantity ?? 1,
-    };
-    assemblyItem.totalQuantity = calculateAssemblyItemTotalQuantity(
-      assemblyItem,
-      state.assemblyCount,
-      state.assemblyLength,
-      state.assemblyParallelRuns
-    );
+      const assemblyItem: AssemblyItem = {
+        ...item,
+        totalQuantity: 0,
+        priceQuantity: item.priceQuantity ?? 1,
+        laborQuantity: item.laborQuantity ?? 1,
+        frequency: 1,
+        quantity: item.quantity ?? 1,
+      };
+      assemblyItem.totalQuantity = calculateAssemblyItemTotalQuantity(
+        assemblyItem,
+        state.assemblyCount,
+        state.assemblyLength,
+        state.assemblyParallelRuns
+      );
 
-    items.unshift(assemblyItem);
+      items.unshift(assemblyItem);
 
-    var assemblyChanges = trackComponentAdded(state.assemblyChanges, assemblyItem);
-
+      assemblyChanges = trackComponentAdded(state.assemblyChanges, assemblyItem);
+    });
     return {
       ...state,
       assemblyChanges,

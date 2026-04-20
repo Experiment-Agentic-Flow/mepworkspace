@@ -81,14 +81,34 @@ export class AssemblyTakeoffEffects {
           .find((p) => p.providerKey === action.catalog)
           .getContentDetails(action.itemId)
           .pipe(
-            map((itemContent) => {
-              return AssemblyItemAction.addedAssemblyItemDetailsLoaded({
-                item: this.assemblyMapperService.mapContentItemToAssemblyItem(itemContent),
-              });
-            }),
-            catchError((error) => {
-              return of(CoreTakeoffAction.contentLoadingFailure({ error }));
-            })
+            map((itemContent) =>
+              AssemblyItemAction.addedAssemblyItemDetailsLoaded({
+                item: [this.assemblyMapperService.mapContentItemToAssemblyItem(itemContent)],
+              })
+            ),
+            catchError((error) => of(CoreTakeoffAction.contentLoadingFailure({ error })))
+          )
+      )
+    )
+  );
+
+  loadAssemblyItemsAdded$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssemblyItemAction.assemblyItemsAdded),
+      withLatestFrom(this.assemblyContentProviderFactory.assembliesContentProviders$),
+      switchMap(([action, providers]) =>
+        providers
+          .find((p) => p.providerKey === action.catalog)
+          .getContentDetails(action.itemId)
+          .pipe(
+            map((itemContent) =>
+              AssemblyItemAction.addedAssemblyItemDetailsLoaded({
+                item: itemContent.children.map((child) =>
+                  this.assemblyMapperService.mapContentItemToAssemblyItem(child)
+                ),
+              })
+            ),
+            catchError((error) => of(CoreTakeoffAction.contentLoadingFailure({ error })))
           )
       )
     )
