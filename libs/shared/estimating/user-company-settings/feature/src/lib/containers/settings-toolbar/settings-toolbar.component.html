@@ -1,12 +1,7 @@
 <div class="navigation-bar" *transloco="let t; read: 'settings'">
   @for (section of sections; track section) {
     <div>
-      <p #sectionName class="nav-submenu text-truncate">{{ t(section.name) }}</p>
-      <dx-tooltip [target]="sectionName" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
-        <div *dxTemplate="let data of 'content'">
-          <p>{{ t(section.name) }}</p>
-        </div>
-      </dx-tooltip>
+      <p class="nav-submenu">{{ t(section.name) }}</p>
 
       <ul class="nav-list">
         @for (link of section.links; track link) {
