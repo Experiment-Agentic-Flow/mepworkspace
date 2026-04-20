@@ -51,7 +51,10 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
     } else if (this.isMultiPageRunInProgress()) {
       const { multiPageId } = this.multiPageRunInfo();
       const pendingGroups = Object.values(this.pendingGroups());
-      group = pendingGroups.find((g) => 'multiPageId' in g && g.multiPageId === multiPageId);
+      const matchingGroups = pendingGroups.filter((g) => 'multiPageId' in g && g.multiPageId === multiPageId);
+      // Use the last matching group — it is the most recently added page and contains
+      // the up-to-date allCounts with accumulated quantities from all prior pages.
+      group = matchingGroups[matchingGroups.length - 1];
     }
 
     if (!group?.annotations) {
