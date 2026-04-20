@@ -18,7 +18,7 @@
 
   <div class="shop-structure__template-flow">
     <ul class="shop-structure__workshop-list" aria-label="Workshops">
-      @for (workshop of workshops(); track workshop.id) {
+      @for (workshop of workshops(); track workshop.index) {
         <li class="shop-structure__workshop-item">
           @if (workshop.isEditing) {
             <div class="shop-structure__editor">
@@ -26,12 +26,12 @@
                 #workshopEditorInput
                 class="shop-structure__name-input"
                 [value]="workshop.draftName"
-                [attr.data-workshop-id]="workshop.id"
+                [attr.data-workshop-id]="workshop.index"
                 [attr.maxlength]="maxNameLength"
                 [placeholder]="'settings.shopStructure.workshopNamePlaceholder' | transloco"
-                (input)="updateDraftName(workshop.id, $any($event.target).value)"
-                (keydown.enter)="isDraftValid(workshop) && confirmWorkshop(workshop.id)"
-                (keydown.escape)="cancelWorkshopEdit(workshop.id)"
+                (input)="updateDraftName(workshop.index, $any($event.target).value)"
+                (keydown.enter)="isDraftValid(workshop) && confirmWorkshop(workshop.index)"
+                (keydown.escape)="cancelWorkshopEdit(workshop.index)"
                 type="text"
               />
               <div class="shop-structure__counter">{{ workshop.draftName.length }} / {{ maxNameLength }}</div>
@@ -43,7 +43,7 @@
                 class="shop-structure__icon-button"
                 [disabled]="!isDraftValid(workshop)"
                 aria-label="Accept workshop"
-                (click)="confirmWorkshop(workshop.id)"
+                (click)="confirmWorkshop(workshop.index)"
               >
                 <modus-wc-icon name="check" size="16"></modus-wc-icon>
               </button>
@@ -52,7 +52,7 @@
                 type="button"
                 class="shop-structure__icon-button"
                 aria-label="Cancel workshop edit"
-                (click)="cancelWorkshopEdit(workshop.id)"
+                (click)="cancelWorkshopEdit(workshop.index)"
               >
                 <modus-wc-icon name="close" size="16"></modus-wc-icon>
               </button>
@@ -62,7 +62,7 @@
               type="button"
               class="shop-structure__workshop-name-button"
               aria-label="Edit workshop"
-              (click)="editWorkshop(workshop.id)"
+              (click)="editWorkshop(workshop.index)"
             >
               <span class="shop-structure__workshop-name">{{ workshop.name }}</span>
             </button>
@@ -72,7 +72,7 @@
                 type="button"
                 class="shop-structure__icon-button shop-structure__delete-button"
                 [attr.aria-label]="'settings.shopStructure.dialog.deleteMessage' | transloco: { name: workshop.name }"
-                (click)="deleteWorkshop(workshop.id)"
+                (click)="deleteWorkshop(workshop.index)"
               >
                 <modus-wc-icon name="delete" size="16"></modus-wc-icon>
               </button>

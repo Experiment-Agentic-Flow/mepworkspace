@@ -15,7 +15,7 @@ import { SettingsFacade } from '@hcworkspace/fabui/shared/settings/data-access';
 import { TranslocoModule } from '@jsverse/transloco';
 
 interface ShopStructureWorkshopItem {
-  id: number;
+  index: number;
   workshopId?: string;
   name: string;
   draftName: string;
@@ -47,8 +47,8 @@ export class ShopStructureComponent implements OnInit {
 
   constructor() {
     this.settingsFacade.workshops$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((workshops) => {
-      const mappedWorkshops = workshops.map((workshop, index) => ({
-        id: index + 1,
+      const mappedWorkshops = workshops.map((workshop, itemIndex) => ({
+        index: itemIndex + 1,
         workshopId: workshop.id,
         name: workshop.name,
         draftName: workshop.name,
@@ -67,17 +67,17 @@ export class ShopStructureComponent implements OnInit {
   }
 
   addWorkshop(): void {
-    const id = this.nextWorkshopId();
+    const index = this.nextWorkshopId();
 
-    this.workshops.update((items) => [...items, { id, name: '', workshopId: undefined, draftName: '', isEditing: true, isNew: true }]);
-    this.nextWorkshopId.set(id + 1);
-    this.focusEditorForWorkshop(id);
+    this.workshops.update((items) => [...items, { index, name: '', workshopId: undefined, draftName: '', isEditing: true, isNew: true }]);
+    this.nextWorkshopId.set(index + 1);
+    this.focusEditorForWorkshop(index);
   }
 
   editWorkshop(id: number): void {
     this.workshops.update((items) =>
       items.map((item) => {
-        if (item.id !== id) {
+        if (item.index !== id) {
           return item;
         }
 
@@ -93,7 +93,7 @@ export class ShopStructureComponent implements OnInit {
 
     this.workshops.update((items) =>
       items.map((item) => {
-        if (item.id !== id) {
+        if (item.index !== id) {
           return item;
         }
 
@@ -105,7 +105,7 @@ export class ShopStructureComponent implements OnInit {
   confirmWorkshop(id: number): void {
     this.workshops.update((items) =>
       items.map((item) => {
-        if (item.id !== id) {
+        if (item.index !== id) {
           return item;
         }
 
@@ -118,7 +118,7 @@ export class ShopStructureComponent implements OnInit {
   cancelWorkshopEdit(id: number): void {
     this.workshops.update((items) =>
       items.flatMap((item) => {
-        if (item.id !== id) {
+        if (item.index !== id) {
           return [item];
         }
 
@@ -136,7 +136,7 @@ export class ShopStructureComponent implements OnInit {
   }
 
   deleteWorkshop(id: number): void {
-    this.workshops.update((items) => items.filter((item) => item.id !== id));
+    this.workshops.update((items) => items.filter((item) => item.index !== id));
   }
 
   private focusEditorForWorkshop(id: number): void {
