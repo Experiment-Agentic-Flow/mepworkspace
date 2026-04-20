@@ -16,14 +16,14 @@ export class ProtectivedeviceService {
 
     getFiltered(getFilteredRequest: GetFilteredRequest): Observable<GetFilteredResponse> {
         console.log('%cGetFiltered URL:', 'background: black; color: Orange');
-        let url = `https://localhost:59756/${DEVICES_ENDPOINT}/filtered`;
+        let url = `${this.env.protectivedeviceLogic_URI}/${DEVICES_ENDPOINT}/filtered`;
         console.log(url);
         return this.httpClient.post<GetFilteredResponse>(url, getFilteredRequest);
     }
 
     getCombinationOptions(projectId: string, ownerId: string, locationId: string): Observable<DeviceCombinationEntity> {
         console.log('%cGetCombinationOptions URL:', 'background: black; color: Orange');
-        let url = `https://localhost:59756/${DEVICECOMBINATION_ENDPOINT}/${projectId}/${ownerId}/${locationId}`;
+        let url = `${this.env.protectivedeviceLogic_URI}/${DEVICECOMBINATION_ENDPOINT}/${projectId}/${ownerId}/${locationId}`;
         console.log(url);
         return this.httpClient.get<DeviceCombinationEntity>(url);
     }
@@ -31,7 +31,7 @@ export class ProtectivedeviceService {
     getCombinationOptionsWithCurrentState(projectId: string, ownerId: string, locationId: string, currentState: DeviceCombination)
         : Observable<DeviceCombinationEntity> {
         console.log('%cGetCombinationOptionsWithCurrentState URL:', 'background: black; color: Orange');
-        let url = `https://localhost:59756/${DEVICECOMBINATION_ENDPOINT}/${projectId}/${ownerId}/${locationId}`;
+        let url = `${this.env.protectivedeviceLogic_URI}/${DEVICECOMBINATION_ENDPOINT}/${projectId}/${ownerId}/${locationId}`;
         console.log(url);
         return this.httpClient.post<DeviceCombinationEntity>(url, currentState);
     }
@@ -46,21 +46,21 @@ export class ProtectivedeviceService {
 
     getDevice(getDeviceRequest: GetDeviceRequest): Observable<DeviceData> {
         console.log('%cGetDevice URL:', 'background: black; color: Orange');
-        let url = `https://localhost:59756/${DEVICES_ENDPOINT}/device`;
+        let url = `${this.env.protectivedeviceLogic_URI}/${DEVICES_ENDPOINT}/device`;
         console.log(url);
         return this.httpClient.post<DeviceData>(url, getDeviceRequest);
     }
 
     getCombinationOptionsForConductor(projectId: string, conductorId: string): Observable<DeviceCombinationEntity> {
         console.log('%cGetCombinationOptionsForConductor URL:', 'background: black; color: Orange');
-        let url = `https://localhost:59756/${DEVICECOMBINATION_ENDPOINT}/${projectId}/${conductorId}`;
+        let url = `${this.env.protectivedeviceLogic_URI}/${DEVICECOMBINATION_ENDPOINT}/${projectId}/${conductorId}`;
         console.log(url);
         return this.httpClient.get<DeviceCombinationEntity>(url);
     }
 
     getBulkCombinationOptions(projectId: string, ownerId: string): Observable<DeviceCombinationEntityByLocationId> {
         console.log('%cGetBulkCombinationOptions URL:', 'background: black; color: Orange');
-        let url = `https://localhost:59756/${DEVICECOMBINATION_ENDPOINT}/get-bulk-options/${projectId}/${ownerId}`;
+        let url = `${this.env.protectivedeviceLogic_URI}/${DEVICECOMBINATION_ENDPOINT}/get-bulk-options/${projectId}/${ownerId}`;
         console.log(url);
         return this.httpClient.get<DeviceCombinationEntityByLocationId>(url);
     }
