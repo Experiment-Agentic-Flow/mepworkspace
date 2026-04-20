@@ -4,4 +4,10 @@ export interface BidBreakdown {
   materialCost: number;
   laborCost: number;
   laborHrs: number;
+  totalLaborCost: number;
+  totalLaborHrs: number;
+  laborFactCost: number;
+  laborFactHrs: number;
+  indLaborCost: number;
+  indLaborHrs: number;
 }

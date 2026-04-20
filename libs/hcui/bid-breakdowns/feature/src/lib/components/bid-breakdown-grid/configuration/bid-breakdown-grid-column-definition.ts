@@ -15,12 +15,12 @@ export class BidBreakdownGridColumnDefinition {
       this.getTotalMaterialAndLaborColumn(),
       this.getMaterialColumn(),
       this.getTotalLaborHrsColumn(),
-      this.getTotalLaborColumn(),
+      this.getTotalLaborCostColumn(),
       this.getLaborColumn(),
       this.getLaborHrsColumn(),
-      this.getLaborFactColumn(),
+      this.getLaborFactCostColumn(),
       this.getLaborFactHrsColumn(),
-      this.getIndLaborColumn(),
+      this.getIndLaborCostColumn(),
       this.getIndLaborHrsColumn(),
       this.getEquipmentColumn(),
       this.getGenExpColumn(),
@@ -52,12 +52,11 @@ export class BidBreakdownGridColumnDefinition {
       alignment: 'left',
       allowReordering: false,
       allowHiding: false,
-      sortingMethod: (value1, value2) => this.descriptionSorter(value1, value2)
-
+      sortingMethod: (value1, value2) => this.descriptionSorter(value1, value2),
     });
   }
 
-  private descriptionSorter(value1, value2) {
+  private descriptionSorter(value1: string, value2: string): number {
     // Handling null values
     if (!value1 && value2) {
       return -1;
@@ -143,9 +142,9 @@ export class BidBreakdownGridColumnDefinition {
     });
   }
 
-  private getTotalLaborColumn(): MEPColumnOptions {
+  private getTotalLaborCostColumn(): MEPColumnOptions {
     return createColumnOptions({
-      dataField: 'totalLabor',
+      dataField: 'totalLaborCost',
       caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownGrid.columns.totalLabor'),
       dataType: 'number',
       allowSorting: true,
@@ -178,9 +177,9 @@ export class BidBreakdownGridColumnDefinition {
     });
   }
 
-  private getLaborFactColumn(): MEPColumnOptions {
+  private getLaborFactCostColumn(): MEPColumnOptions {
     return createColumnOptions({
-      dataField: 'laborFact',
+      dataField: 'laborFactCost',
       caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownGrid.columns.laborFact'),
       dataType: 'number',
       allowSorting: true,
@@ -201,9 +200,9 @@ export class BidBreakdownGridColumnDefinition {
     });
   }
 
-  private getIndLaborColumn(): MEPColumnOptions {
+  private getIndLaborCostColumn(): MEPColumnOptions {
     return createColumnOptions({
-      dataField: 'indLabor',
+      dataField: 'indLaborCost',
       caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownGrid.columns.indLabor'),
       dataType: 'number',
       allowSorting: true,
@@ -335,9 +334,7 @@ export class BidBreakdownGridColumnDefinition {
   private getTotalMaterialAndLaborPerQtyColumn(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'totalMaterialAndLaborPerQty',
-      caption: this.translocoService.translate(
-        'bidBreakdownFeature.bidBreakdownGrid.columns.totalMaterialLaborQty'
-      ),
+      caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownGrid.columns.totalMaterialLaborQty'),
       dataType: 'number',
       allowSorting: true,
       headerCellTemplate: 'currencyHeaderCell',

@@ -1,0 +1,19 @@
+<modus-wc-modal
+  #modalElement
+  aria-label="Discard changes modal"
+  custom-class="cancel-confirmation-modal"
+  modal-id="cancel-confirmation-modal"
+  backdrop="static"
+  position="center"
+  show-close="false"
+  show-fullscreen-toggle="false"
+>
+  <div slot="header" class="p-0">
+    <h4 class="m-0 title">Discard changes</h4>
+  </div>
+  <span slot="content" class="p-0">
+    <p>Are you sure you want to cancel? All entered data will be discarded.</p>
+  </span>
+  <modus-wc-button slot="footer" color="tertiary" (click)="cancel(false)">Keep editing</modus-wc-button>
+  <modus-wc-button slot="footer" color="danger" (click)="cancel(true)">Discard</modus-wc-button>
+</modus-wc-modal>

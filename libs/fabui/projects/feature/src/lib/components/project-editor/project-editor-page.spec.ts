@@ -47,6 +47,7 @@ describe('ProjectEditorPageComponent', () => {
 						error$: of(null),
 						selectedProject$: of({ id: 'proj-1' }),
 						updateProjectSuccess$: of(null),
+						deleteProjectSuccess$: of(null),
 					},
 				},
 				{

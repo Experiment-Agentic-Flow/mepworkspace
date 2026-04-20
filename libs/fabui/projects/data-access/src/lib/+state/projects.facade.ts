@@ -27,6 +27,8 @@ export class ProjectsFacade {
 
   public readonly updateProjectSuccess$: Observable<{ project: Project }>;
   public readonly updateProjectFailure$: Observable<void>;
+  public readonly deleteProjectSuccess$: Observable<{ id: string }>;
+  public readonly deleteProjectFailure$: Observable<void>;
 
   constructor() {
     this.projects$ = this.store.pipe(select(projectsQuery.getProjects));
@@ -45,6 +47,9 @@ export class ProjectsFacade {
 
     this.updateProjectSuccess$ = this.actions$.pipe(ofType(ProjectsActions.updateProjectSuccess));
     this.updateProjectFailure$ = this.actions$.pipe(ofType(ProjectsActions.updateProjectFailure));
+
+    this.deleteProjectSuccess$ = this.actions$.pipe(ofType(ProjectsActions.deleteProjectSuccess));
+    this.deleteProjectFailure$ = this.actions$.pipe(ofType(ProjectsActions.deleteProjectFailure));
   }
 
   public getProjects(request: Partial<SearchProjectsRequest>, apiMessagesContext?: string): void {

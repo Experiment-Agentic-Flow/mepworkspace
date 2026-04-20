@@ -9,11 +9,11 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 import { TranslocoService } from '@jsverse/transloco';
-import { Column } from 'devextreme/ui/data_grid';
 import { DxTemplateModule } from 'devextreme-angular';
 import { featureScopeName } from '../../../transloco.scope';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
+import dxDataGrid, { Column } from 'devextreme/ui/data_grid';
 
 @Component({
   selector: 'mep-net-price-cell-template',
@@ -47,6 +47,10 @@ export class NetPriceCellTemplateComponent extends BaseCellTemplateComponent {
 
   constructor(private translocoService: TranslocoService) {
     super();
+  }
+
+  override isCellManuallyChanged(cell: { data?: any; component?: dxDataGrid; column?: Column }) {
+    return cell.data.priceOrigin === PriceOrigin.UserDefined;
   }
 
   getCellTooltip = (cell: { data?: any; column?: Column; text?: string }) => {

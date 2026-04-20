@@ -19,6 +19,7 @@ export class AssemblyMapperService {
       itemId: assemblyContent.itemId,
       items: assemblyContent.children?.map(this.mapContentItemToAssemblyItem) || [],
       measureType: assemblyContent.measureType,
+      key: assemblyContent.designationKey,
     };
 
     return assembly;

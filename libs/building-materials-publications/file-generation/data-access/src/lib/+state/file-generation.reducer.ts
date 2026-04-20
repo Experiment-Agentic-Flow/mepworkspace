@@ -1,12 +1,14 @@
-import { EntityState, EntityAdapter, createEntityAdapter } from '@ngrx/entity';
-import { createReducer, on, Action } from '@ngrx/store';
+import { EntityAdapter, EntityState, createEntityAdapter } from '@ngrx/entity';
+import { Action, createReducer, on } from '@ngrx/store';
 
-import * as FileGenerationActions from './file-generation.actions';
 import {
+  FieldSet,
   FileGenerationEntity,
+  Format,
   Manufacturer,
   PublicationType,
 } from '@hcworkspace/building-materials-publications/file-generation/model';
+import * as FileGenerationActions from './file-generation.actions';
 
 export const FILE_GENERATION_FEATURE_KEY = 'fileGeneration';
 
@@ -16,6 +18,8 @@ export interface FileGenerationState extends EntityState<FileGenerationEntity> {
   error?: string | null;
   publicationTypes: PublicationType[];
   manufacturers: Manufacturer[];
+  formats: Format[];
+  fieldSets: FieldSet[];
 }
 
 export interface FileGenerationPartialState {
@@ -28,6 +32,8 @@ export const initialFileGenerationState: FileGenerationState = fileGenerationAda
   loaded: false,
   publicationTypes: null,
   manufacturers: null,
+  formats: null,
+  fieldSets: null,
 });
 
 const reducer = createReducer(
@@ -61,6 +67,26 @@ const reducer = createReducer(
   on(FileGenerationActions.loadManufacturersFailure, (state, { error }) => ({
     ...state,
     manufacturers: [],
+    error,
+  })),
+
+  on(FileGenerationActions.loadFormatsSuccess, (state, { formats }) => ({
+    ...state,
+    formats,
+  })),
+  on(FileGenerationActions.loadFormatsFailure, (state, { error }) => ({
+    ...state,
+    formats: [],
+    error,
+  })),
+
+  on(FileGenerationActions.loadFieldSetsSuccess, (state, { fieldSets }) => ({
+    ...state,
+    fieldSets,
+  })),
+  on(FileGenerationActions.loadFieldSetsFailure, (state, { error }) => ({
+    ...state,
+    fieldSets: [],
     error,
   }))
 );

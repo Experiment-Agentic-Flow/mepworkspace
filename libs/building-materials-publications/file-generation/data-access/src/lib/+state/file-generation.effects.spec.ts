@@ -7,7 +7,12 @@ import { Observable, of, throwError } from 'rxjs';
 import * as FileGenerationActions from './file-generation.actions';
 import { FileGenerationEffects } from './file-generation.effects';
 import { FileGenerationService } from '../services/file-generation/file-generation.service';
-import { Manufacturer, PublicationType } from '@hcworkspace/building-materials-publications/file-generation/model';
+import {
+  FieldSet,
+  Format,
+  Manufacturer,
+  PublicationType,
+} from '@hcworkspace/building-materials-publications/file-generation/model';
 
 describe('FileGenerationEffects', () => {
   let actions$: Observable<Action>;
@@ -15,6 +20,8 @@ describe('FileGenerationEffects', () => {
   let fileGenerationService: {
     getPublicationTypes: jest.Mock;
     getManufacturers: jest.Mock;
+    getFormats: jest.Mock;
+    getFieldSets: jest.Mock;
   };
 
   const publicationTypes: PublicationType[] = [
@@ -35,9 +42,11 @@ describe('FileGenerationEffects', () => {
       id: '0',
       publicationType: 'ED',
       formatName: 'ED General',
+      formatId: 1,
       fieldSetName: 'ED General',
+      fieldSetId: 1,
       section: '360',
-      page: 20,
+      page: '20',
       manufacturerName: 'Sea Gulloln',
       subtitle: '',
       manufacturerUCC: '785652',
@@ -51,6 +60,8 @@ describe('FileGenerationEffects', () => {
     fileGenerationService = {
       getPublicationTypes: jest.fn(),
       getManufacturers: jest.fn(),
+      getFormats: jest.fn(),
+      getFieldSets: jest.fn(),
     };
 
     TestBed.configureTestingModule({
@@ -184,6 +195,94 @@ describe('FileGenerationEffects', () => {
         expect(action).toEqual(
           FileGenerationActions.loadManufacturersFailure({ error: 'Failed to load manufacturers' })
         );
+        done();
+      });
+    });
+  });
+
+  describe('loadFormats$', () => {
+    const formats: Format[] = [
+      { key: 1, name: 'ED General' },
+      { key: 2, name: 'ES General' },
+    ];
+
+    it('should dispatch loadFormatsSuccess when service call succeeds', (done) => {
+      fileGenerationService.getFormats.mockReturnValue(of(formats));
+
+      actions$ = of(FileGenerationActions.loadFormats());
+
+      effects.loadFormats$.subscribe((action) => {
+        expect(fileGenerationService.getFormats).toHaveBeenCalledTimes(1);
+        expect(action).toEqual(FileGenerationActions.loadFormatsSuccess({ formats }));
+        done();
+      });
+    });
+
+    it('should dispatch loadFormatsFailure with service error message', (done) => {
+      fileGenerationService.getFormats.mockReturnValue(
+        throwError(() => ({ message: 'Service failed to load formats' }))
+      );
+
+      actions$ = of(FileGenerationActions.loadFormats());
+
+      effects.loadFormats$.subscribe((action) => {
+        expect(action).toEqual(FileGenerationActions.loadFormatsFailure({ error: 'Service failed to load formats' }));
+        done();
+      });
+    });
+
+    it('should dispatch loadFormatsFailure with fallback message when error message is missing', (done) => {
+      fileGenerationService.getFormats.mockReturnValue(throwError(() => ({ status: 500 })));
+
+      actions$ = of(FileGenerationActions.loadFormats());
+
+      effects.loadFormats$.subscribe((action) => {
+        expect(action).toEqual(FileGenerationActions.loadFormatsFailure({ error: 'Failed to load formats' }));
+        done();
+      });
+    });
+  });
+
+  describe('loadFieldSets$', () => {
+    const fieldSets: FieldSet[] = [
+      { key: 1, name: 'ED General' },
+      { key: 2, name: 'ES General' },
+    ];
+
+    it('should dispatch loadFieldSetsSuccess when service call succeeds', (done) => {
+      fileGenerationService.getFieldSets.mockReturnValue(of(fieldSets));
+
+      actions$ = of(FileGenerationActions.loadFieldSets());
+
+      effects.loadFieldSets$.subscribe((action) => {
+        expect(fileGenerationService.getFieldSets).toHaveBeenCalledTimes(1);
+        expect(action).toEqual(FileGenerationActions.loadFieldSetsSuccess({ fieldSets }));
+        done();
+      });
+    });
+
+    it('should dispatch loadFieldSetsFailure with service error message', (done) => {
+      fileGenerationService.getFieldSets.mockReturnValue(
+        throwError(() => ({ message: 'Service failed to load field sets' }))
+      );
+
+      actions$ = of(FileGenerationActions.loadFieldSets());
+
+      effects.loadFieldSets$.subscribe((action) => {
+        expect(action).toEqual(
+          FileGenerationActions.loadFieldSetsFailure({ error: 'Service failed to load field sets' })
+        );
+        done();
+      });
+    });
+
+    it('should dispatch loadFieldSetsFailure with fallback message when error message is missing', (done) => {
+      fileGenerationService.getFieldSets.mockReturnValue(throwError(() => ({ status: 500 })));
+
+      actions$ = of(FileGenerationActions.loadFieldSets());
+
+      effects.loadFieldSets$.subscribe((action) => {
+        expect(action).toEqual(FileGenerationActions.loadFieldSetsFailure({ error: 'Failed to load field sets' }));
         done();
       });
     });

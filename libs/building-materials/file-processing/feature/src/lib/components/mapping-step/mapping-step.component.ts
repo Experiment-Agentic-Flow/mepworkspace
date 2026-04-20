@@ -1,85 +1,148 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { DecimalPipe } from '@angular/common';
+import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, effect, inject, linkedSignal, OnInit } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { DxDataGridModule, DxTagBoxModule, DxTooltipModule } from 'devextreme-angular';
 import {
-  MAPPING_STEP_SOURCE_ICON,
-  MappingSource,
+  IGNORE_TARGET_FIELD,
+  MAPPING_STEP_ORIGIN_ICON,
+  MappingOrigin,
   MappingStepStatus,
 } from '@hcworkspace/building-materials/file-processing/model';
+import { FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 @Component({
   selector: 'mep-mapping-step',
-  imports: [DxDataGridModule, DxTagBoxModule, DxTooltipModule],
+  imports: [DecimalPipe, DxDataGridModule, DxTagBoxModule, DxTooltipModule, SharedUserInterfaceMepSpinnerModule],
   templateUrl: './mapping-step.component.html',
   styleUrls: ['./mapping-step.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class MappingStepComponent {
-  readonly mappingSource = MappingSource;
-  readonly MAPPING_STEP_SOURCE_ICON = MAPPING_STEP_SOURCE_ICON;
+export class MappingStepComponent implements OnInit {
+  private readonly fileProcessingFacade = inject(FileProcessingFacade);
+  private readonly route = inject(ActivatedRoute);
+
+  private readonly fileMapping = toSignal(this.fileProcessingFacade.fileMapping$);
+  readonly mappingRows = linkedSignal(() => this.fileMapping()?.mappings ?? []);
+  readonly defaultTargetFields = toSignal(this.fileProcessingFacade.targetFields$, { initialValue: [] });
+  readonly suggestedTargetFields = toSignal(this.fileProcessingFacade.suggestedTargetFields$, { initialValue: [] });
+
+  readonly mappingOrigin = MappingOrigin;
+  readonly MAPPING_STEP_ORIGIN_ICON = MAPPING_STEP_ORIGIN_ICON;
   readonly mappingStepStatus = MappingStepStatus;
-  readonly IGNORE_FIELD = 'Ignore field';
+  readonly IGNORE_TARGET_FIELD = IGNORE_TARGET_FIELD;
 
-  mockedTargetFields = [
-    { key: '', items: ['Ignore field'] },
-    { key: 'Suggested', items: ['SuggestedField1', 'SuggestedField2'] },
-    { key: '', items: ['TargetField1', 'TargetField2', 'TargetField3'] },
-  ];
+  readonly targetFields = computed(() => [
+    { key: '', items: [IGNORE_TARGET_FIELD] },
+    ...(this.suggestedTargetFields().length > 0 ? [{ key: 'Suggested', items: this.suggestedTargetFields() }] : []),
+    { key: '', items: this.defaultTargetFields() },
+  ]);
 
-  gridStore = [
-    {
-      sourceField: 'Field1',
-      sampleValues: ['Value1', 'Value2', 'Value3'],
-      targetFields: [],
-      ignored: false,
-      source: MappingSource.Manual,
-      suggestedTargetFields: [
-        {
-          name: 'SuggestedTargetField1',
-          confidence: 0.9,
-        },
-      ],
-    },
-    {
-      sourceField: 'Field2',
-      sampleValues: ['Value1', 'Value2', 'Value3'],
-      targetFields: ['TargetField1', 'TargetField2', 'TargetField3'],
-      ignored: true,
-      source: MappingSource.Ai,
-      suggestedTargetFields: [
-        {
-          name: 'SuggestedTargetField2',
-          confidence: 0.9,
-        },
-      ],
-    },
-    {
-      sourceField: 'Field3',
-      sampleValues: ['Value1', 'Value2', 'Value3'],
-      targetFields: ['TargetField1', 'TargetField2', 'TargetField3'],
-      ignored: false,
-      source: MappingSource.Dictionary,
-      suggestedTargetFields: [
-        {
-          name: 'SuggestedTargetField3',
-          confidence: 0.9,
-        },
-      ],
-    },
-  ];
+  readonly statusCounts = computed(() => {
+    const rows = this.mappingRows();
+    return {
+      mapped: rows.filter((r) => this.getStatus(r) === MappingStepStatus.Mapped).length,
+      unmapped: rows.filter((r) => this.getStatus(r) === MappingStepStatus.Unmapped).length,
+      ignored: rows.filter((r) => this.getStatus(r) === MappingStepStatus.Ignored).length,
+    };
+  });
+
+  constructor() {
+    effect(() => this.fileProcessingFacade.updateMappingStatusCounts(this.statusCounts()));
+  }
+
+  ngOnInit(): void {
+    const fileId = this.route.parent?.snapshot.paramMap.get('fileId') ?? '';
+    this.fileProcessingFacade.getTargetFields();
+    this.fileProcessingFacade.getSuggestedTargetFields();
+    this.fileProcessingFacade.getFileMapping(fileId);
+  }
 
   getStatus = (rowData: { ignored: boolean; targetFields: string[] }): string => {
-    if (rowData.ignored || rowData.targetFields?.includes(this.IGNORE_FIELD)) {
+    if (rowData.ignored || rowData.targetFields?.includes(IGNORE_TARGET_FIELD.name)) {
       return MappingStepStatus.Ignored;
     }
+
     return rowData.targetFields?.length > 0 ? MappingStepStatus.Mapped : MappingStepStatus.Unmapped;
   };
 
-  removeTag(rowData: { targetFields: string[] }, tagValue: string, event: MouseEvent): void {
+  getConfidenceClass(confidence: number): string {
+    if (confidence >= 0.75) {
+      return 'high';
+    }
+
+    if (confidence >= 0.2) {
+      return 'medium';
+    }
+
+    return 'low';
+  }
+
+  removeTag(rowIndex: number, tagValue: string, event: MouseEvent): void {
     event.stopPropagation();
-    rowData.targetFields = rowData.targetFields.filter((f) => f !== tagValue);
+    this.mappingRows.update((rows) => {
+      const newTargetFields = rows[rowIndex].targetFields.filter((f) => f !== tagValue);
+      return this.updateRowAt(rows, rowIndex, {
+        targetFields: newTargetFields,
+        origin: this.getMappedByOrigin(rowIndex, newTargetFields),
+      });
+    });
   }
 
   onTargetFieldsChanged(rowIndex: number, value: string[]): void {
-    this.gridStore[rowIndex].targetFields = value;
+    this.mappingRows.update((rows) => {
+      const newTargetFields = this.resolveTargetFields(rows[rowIndex].targetFields, value);
+      return this.updateRowAt(rows, rowIndex, {
+        targetFields: newTargetFields,
+        origin: this.getMappedByOrigin(rowIndex, newTargetFields),
+      });
+    });
+  }
+
+  private updateRowAt<T>(rows: T[], index: number, changes: Partial<T>): T[] {
+    return rows.map((row, i) => (i === index ? { ...row, ...changes } : row));
+  }
+
+  private resolveTargetFields(currentFields: string[], newValue: string[]): string[] {
+    const wasIgnored = currentFields.includes(IGNORE_TARGET_FIELD.name);
+    const hasIgnore = newValue.includes(IGNORE_TARGET_FIELD.name);
+
+    if (!wasIgnored && hasIgnore) {
+      return [IGNORE_TARGET_FIELD.name];
+    }
+
+    if (wasIgnored && newValue.length > 1) {
+      return newValue.filter((value) => value !== IGNORE_TARGET_FIELD.name);
+    }
+
+    return [...newValue];
+  }
+
+  private getMappedByOrigin(rowIndex: number, newTargetFields: string[]): MappingOrigin | null {
+    if (newTargetFields.length === 0) {
+      return null;
+    }
+
+    if (newTargetFields.includes(IGNORE_TARGET_FIELD.name)) {
+      return MappingOrigin.Manual;
+    }
+
+    const originalRow = this.fileMapping()?.mappings[rowIndex];
+    const originalFields = originalRow?.targetFields ?? [];
+    const originalOrigin = originalRow?.origin;
+
+    const isSameAsOriginal =
+      newTargetFields.length === originalFields.length && newTargetFields.every((f) => originalFields.includes(f));
+
+    if (isSameAsOriginal && originalOrigin === MappingOrigin.Ai) {
+      return MappingOrigin.Ai;
+    }
+
+    if (isSameAsOriginal && originalOrigin === MappingOrigin.Dictionary) {
+      return MappingOrigin.Dictionary;
+    }
+
+    return MappingOrigin.Manual;
   }
 }

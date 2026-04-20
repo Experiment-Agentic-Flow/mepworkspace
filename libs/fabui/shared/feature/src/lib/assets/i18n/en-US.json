@@ -1,21 +1,51 @@
 {
+  "activeFilters": "Active Filters",
+  "allSelected": "All selected",
+  "clear": "Clear",
+  "clearAll": "Clear All",
   "closeModal": "Close modal",
+  "collapsePanel": "Collapse panel",
   "deliveredOn": "{{ title }} delivered on {{ date }}",
+  "deselectAll": "Deselect All",
+  "dragToResize": "Drag to resize",
   "dueDate": "Due Date",
+  "expandPanel": "Expand panel",
+  "from": "From",
   "generalContractor": "General Contractor",
+  "max": "Max",
+  "min": "Min",
   "name": "Name",
+  "no": "No",
+  "noneSelected": "None selected",
   "number": "Number",
+  "openInNewWindow": "Open in new window",
   "progress": "Progress",
+  "resizePanel": "Resize panel",
+  "returnToPage": "Return to page",
+  "search": "Search",
+  "selectAll": "Select All",
   "status": "Status",
   "tags": "Tags",
   "thumbnail": "thumbnail",
+  "to": "To",
   "type": "Type",
   "common": {
     "noLocationSpecified": "No location specified",
     "na": "N/A"
   },
+  "uiWarnings": {
+    "fromDateAfterTo": "\"From\" date cannot be after \"To\" date",
+    "minValGreaterThanMaxVal": "Minimum value cannot be greater than maximum value",
+    "noFilterApplied": "No filter applied"
+  },
   "apiErrors": {
     "title": "{{ title }}",
     "message": "{{ errors }}"
+  },
+  "lowerCase": {
+    "foundMatching": "found matching",
+    "of": "of",
+    "selected": "selected",
+    "to": "to"
   }
 }

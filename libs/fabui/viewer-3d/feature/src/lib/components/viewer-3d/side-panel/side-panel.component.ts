@@ -19,7 +19,7 @@ import { TranslocoModule } from '@jsverse/transloco';
 import { ModusWcButton, ModusWcProgress } from '@trimble-oss/moduswebcomponents-angular';
 import { DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
 import { BomGridComponent } from './bom-grid/bom-grid.component';
-import { FabuiPanelComponent, FabuiPanelPosition } from '@hcworkspace/fabui/shared/common/ui';
+import { FabuiPanelComponent, FabuiPanelPosition, FabuiToolbarComponent, ToolbarToolId } from '@hcworkspace/fabui/shared/common/ui';
 
 // Storage keys for detached functionality
 const STORAGE_KEYS = {
@@ -39,7 +39,7 @@ type BOMSyncMessage =
 @Component({
   selector: 'fabui-side-panel',
   standalone: true,
-  imports: [FabuiPanelComponent, ModusWcButton, ModusWcProgress, TranslocoModule, BomGridComponent],
+  imports: [FabuiPanelComponent, FabuiToolbarComponent, ModusWcButton, ModusWcProgress, TranslocoModule, BomGridComponent],
   templateUrl: './side-panel.component.html',
   styleUrls: ['./side-panel.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -80,6 +80,9 @@ export class SidePanelComponent implements OnInit, OnChanges {
   readonly panelOpen = computed(() => !this.panelCollapsed());
   readonly panelMinSize = computed(() => this.minSize ?? 600);
   readonly panelMaxSize = computed(() => this.maxSize ??  1200);
+  readonly headerTools = computed<readonly ToolbarToolId[]>(() => {
+    return this.detachedWindowOpen() ? ['refresh', 'close'] : ['detach', 'refresh', 'close'];
+  });
 
   ngOnInit(): void {
     this.panelWidth.set(this.getInitialPanelWidth());
@@ -131,6 +134,22 @@ export class SidePanelComponent implements OnInit, OnChanges {
 
   onPanelResizing(event: { size: number }): void {
     this.applyPanelSize(event.size);
+  }
+
+  onHeaderToolSelected(event: { id: ToolbarToolId }): void {
+    switch (event.id) {
+      case 'detach':
+        this.detach();
+        break;
+      case 'refresh':
+        this.refreshData();
+        break;
+      case 'close':
+        this.close();
+        break;
+      default:
+        break;
+    }
   }
 
   private clampPanelSize(size: number): number {
