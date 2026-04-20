@@ -33,22 +33,7 @@ export class FabuiSessionRestoreService {
   readonly restoredSessionValidationStatus$: Observable<RestoredSessionValidationStatus> =
     this.restoredSessionValidationStatusSubject.asObservable();
 
-  constructor() {
-    this.initializeSessionCleanup();
-  }
-
-  /**
-   * Initialize session cleanup on app startup.
-   * Clears tokens that survived browser session-restore (Ctrl+Shift+T).
-   * Allows tokens to survive on normal refresh (F5).
-   */
-  private initializeSessionCleanup(): void {
-    const nav = performance.getEntriesByType?.('navigation')?.[0] as PerformanceNavigationTiming | undefined;
-    // Clear token only on new session (not on refresh)
-    if (!nav || nav.type !== 'reload') {
-      this.clearSessionToken();
-    }
-  }
+  constructor() {}
 
   /**
    * Save session token to sessionStorage (SPA page refresh survival)

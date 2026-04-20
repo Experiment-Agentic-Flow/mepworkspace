@@ -144,6 +144,11 @@
     "symbols": "symboles",
     "cancel": "Annuler",
     "saveChanges": "Enregistrer les modifications",
-    "searchPlaceholder": "Rechercher"
+    "searchPlaceholder": "Rechercher",
+    "deleteTooltip": "Supprimer",
+    "moveTo": "Passer à...",
+    "moveToCategoryEnabledTooltip": "Déplacer les classes dans une autre catégorie",
+    "moveToCategoryDisabledTooltip": "Sélectionnez une ou plusieurs classes à déplacer dans une autre catégorie",
+    "enterDescription": "Entrer une description"
   }
 }

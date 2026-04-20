@@ -616,6 +616,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(mepGrid.gridOptions.filterRow).toBeDefined();
       expect(mepGrid.gridOptions.filterRow.visible).toBeTruthy();
       expect(mepGrid.gridOptions.filterRow.showOperationChooser).toEqual(true);
+      expect(mepGrid.gridOptions.showContextMenu).toBeTruthy();
       expect(mepGrid.gridOptions.allowColumnReordering).toBeTruthy();
       expect(mepGrid.gridOptions.selection.showRowSelector).toEqual(true);
       expect(mepGrid.gridOptions.showSelectedItemsCount).toEqual(true);

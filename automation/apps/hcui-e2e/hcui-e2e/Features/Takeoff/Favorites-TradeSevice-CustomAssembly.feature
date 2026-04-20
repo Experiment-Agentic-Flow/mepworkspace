@@ -1,6 +1,6 @@
 Feature: Favorites-TradeSevice-CustomAssembly
 
-@p1
+@p1 @willow
 Scenario: Estimator creates a Count only assembly to Custom Count only assembly by adding a Count based Favorites item into it
 	Given the estimator for <regionIndustry> has logged in
   And the estimator adds the item to the favourites list from a count based Trade service item

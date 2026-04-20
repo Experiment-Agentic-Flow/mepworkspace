@@ -64,6 +64,10 @@ describe('CompareDrawingsToolbarComponent', () => {
     }).compileComponents();
   });
 
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
   beforeEach(() => {
     fixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
     component = fixture.componentInstance;
@@ -560,6 +564,36 @@ describe('CompareDrawingsToolbarComponent', () => {
         const element = fixture.debugElement.query(By.css('#realignDrawingsButton'));
         expect(!!element).toBe(testCase.result);
       });
+    });
+
+    it('should not show realignDrawingsButton when newManualDrawingAlignmentEnabled is true, even when conditions otherwise met', () => {
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
+      const drawingCompareFacade = TestBed.inject(DrawingCompareFacade);
+      drawingCompareFacade.drawingCompareConfig = signal(<any>{
+        originalDrawing: { id: '123456', name: 'Test Text' },
+        revisedDrawing: { id: '5779877', name: 'Test Text' },
+        realignMode: true,
+      });
+      const localFixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
+      localFixture.componentInstance.isInManualAlignMode = false;
+      localFixture.detectChanges();
+
+      expect(localFixture.debugElement.query(By.css('#realignDrawingsButton'))).toBeNull();
+    });
+
+    it('should show realignDrawingsButton when newManualDrawingAlignmentEnabled is false and conditions are met', () => {
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(false));
+      const drawingCompareFacade = TestBed.inject(DrawingCompareFacade);
+      drawingCompareFacade.drawingCompareConfig = signal(<any>{
+        originalDrawing: { id: '123456', name: 'Test Text' },
+        revisedDrawing: { id: '5779877', name: 'Test Text' },
+        realignMode: true,
+      });
+      const localFixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
+      localFixture.componentInstance.isInManualAlignMode = false;
+      localFixture.detectChanges();
+
+      expect(localFixture.debugElement.query(By.css('#realignDrawingsButton'))).not.toBeNull();
     });
   });
 

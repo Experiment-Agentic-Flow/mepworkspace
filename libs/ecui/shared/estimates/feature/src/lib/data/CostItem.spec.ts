@@ -15,6 +15,10 @@ describe('CostItem', () => {
     const mock = CostTypeTemplates.getMockCostTypes();
     const costTypeMaterial = new CostType("", "", "", "");
     Object.assign(costTypeMaterial, mock.find(ct => ct.costCategory === CostCategory.Material));
+    const costTypeLabor = new CostType("", "", "", "");
+    Object.assign(costTypeLabor, mock.find(ct => ct.costCategory === CostCategory.Labor));
+    const costTypeOther = new CostType("", "", "", "");
+    Object.assign(costTypeOther, mock.find(ct => ct.costCategory === CostCategory.Other));
 
 
     const unitTypeDto = new UnitTypeDto('1', 'unitTypeName');
@@ -205,6 +209,71 @@ describe('CostItem', () => {
 
         result = CostItem.calculateBaseFromAdjusted(100, 5, AdjustmentMethod.MarginPercent);
         expect(result).toBe(95);
+    });
+
+    describe ('recalcCostItemChanges', () => {
+      let ei: EstimateItem;
+      
+      beforeEach(() => {
+        subject = new CostItem('est-id', 'costitem-id');
+        ei = new EstimateItem('est-id', 'item-id');
+        subject = new CostItem('est-id', 'item-id');
+        subject.rate = 0;
+        subject.rateAdjusted = 0;
+        subject.costAdjustmentMethod = AdjustmentMethod.MarkupAmount;
+        subject.costAdjustment = 0;
+        });
+  
+      it ('should update rateAdjusted on costAdjustment change when costItem has rate or price', () => {
+        subject.costType = costTypeLabor;
+        ei.costItemsByCode[subject.costType.code] = subject;
+        subject.costAdjustment = 4;
+        subject.recalcCostItemValueChange(ei, CostItem.nameof('costAdjustment'), ChangeMethod.CellEdit);  
+        expect(subject.rateAdjusted).toBe(4);
+      });
+
+      it ('should update rateAdjusted on costAdjustment change when costItem has rate or price', () => {
+        subject.costType = costTypeMaterial;
+        ei.costItemsByCode[subject.costType.code] = subject;
+        subject.costAdjustment = 4;
+        subject.recalcCostItemValueChange(ei, CostItem.nameof('costAdjustment'), ChangeMethod.CellEdit);  
+        expect(subject.rateAdjusted).toBe(4);
+      });
+
+      it ('should not update rateAdjusted on costAdjustment change when costItem does not have rate or price', () => {
+        subject.costType = costTypeOther;
+        ei.costItemsByCode[subject.costType.code] = subject;
+        subject.costAdjustment = 4;
+        subject.recalcCostItemValueChange(ei, CostItem.nameof('costAdjustment'), ChangeMethod.CellEdit);  
+        expect(subject.rateAdjusted).toBe(0);
+      });      
+
+      it ('should update rateAdjusted on costAdjustmentMethod change when costItem has rate or price', () => {
+        subject.costType = costTypeLabor;
+        ei.costItemsByCode[subject.costType.code] = subject;
+        subject.costAdjustment = 2;
+        subject.costAdjustmentMethod = AdjustmentMethod.DiscountAmount;
+        subject.recalcCostItemValueChange(ei, CostItem.nameof('costAdjustmentMethod'), ChangeMethod.CellEdit);  
+        expect(subject.rateAdjusted).toBe(-2);
+      });
+
+      it ('should update rateAdjusted on costAdjustmentMethod change when costItem has rate or price', () => {
+        subject.costType = costTypeMaterial;
+        ei.costItemsByCode[subject.costType.code] = subject;
+        subject.costAdjustment = 2;
+        subject.costAdjustmentMethod = AdjustmentMethod.DiscountAmount;
+        subject.recalcCostItemValueChange(ei, CostItem.nameof('costAdjustmentMethod'), ChangeMethod.CellEdit);  
+        expect(subject.rateAdjusted).toBe(-2);
+      });
+
+      it ('should not update rateAdjusted on costAdjustmentMethod change when costItem does not have rate or price', () => {
+        subject.costType = costTypeOther;
+        ei.costItemsByCode[subject.costType.code] = subject;
+        subject.costAdjustment = 2;
+        subject.costAdjustmentMethod = AdjustmentMethod.DiscountAmount
+        subject.recalcCostItemValueChange(ei, CostItem.nameof('costAdjustmentMethod'), ChangeMethod.CellEdit);  
+        expect(subject.rateAdjusted).toBe(0);
+      });      
     });
 
     // It has MANY switch cases

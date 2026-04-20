@@ -74,6 +74,26 @@ describe('ApiMessagesPresenterService', () => {
     expect(service.activeModal()).toBe(message);
   });
 
+  it('stores alert messages as active', () => {
+    const message: ApiMessage = {
+      id: 'alert-1',
+      kind: 'info',
+      message: 'Alert message',
+      createdAt: 1,
+      source: 'app',
+      options: {
+        delivery: 'alert',
+      },
+    };
+
+    facade.publish(message);
+
+    TestBed.flushEffects();
+
+    expect(service.activeAlert()).toBe(message);
+    expect(toastService.info).not.toHaveBeenCalled();
+  });
+
   it('confirmActive invokes callback and closes modal', () => {
     const onConfirm = jest.fn();
     const dismissSpy = jest.spyOn(facade, 'dismiss');
@@ -173,6 +193,40 @@ describe('ApiMessagesPresenterService', () => {
     service.closeActive();
 
     expect(service.activeModal()?.id).toBe('modal-5');
+  });
+
+  it('opens the next alert after closing the active one', () => {
+    const dismissSpy = jest.spyOn(facade, 'dismiss');
+
+    facade.publish({
+      id: 'alert-2',
+      kind: 'warning',
+      message: 'First',
+      createdAt: 1,
+      source: 'app',
+      options: {
+        delivery: 'alert',
+      },
+    });
+    facade.publish({
+      id: 'alert-3',
+      kind: 'warning',
+      message: 'Second',
+      createdAt: 2,
+      source: 'app',
+      options: {
+        delivery: 'alert',
+      },
+    });
+
+    TestBed.flushEffects();
+
+    expect(service.activeAlert()?.id).toBe('alert-2');
+
+    service.closeAlert();
+
+    expect(dismissSpy).toHaveBeenCalledWith('alert-2');
+    expect(service.activeAlert()?.id).toBe('alert-3');
   });
 
   it('uses title when showing toast', () => {

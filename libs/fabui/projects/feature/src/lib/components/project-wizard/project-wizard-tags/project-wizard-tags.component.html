@@ -2,12 +2,85 @@
   <fieldset class="wizard-step-form__fieldset">
     <legend class="wizard-step-form__legend">{{ t('wizard.steps.tags.addTag') }}</legend>
     <div class="wizard-step-form__grid">
-      
+      <div class="wizard-step-form__field wizard-step-form__form-group">
+        <div [style.width.%]="100">
+          <div class="wizard-step-form__input-stack">
+            <input
+              type="text"
+              class="modus-wc-input modus-wc-text-input modus-wc-input-bordered modus-wc-input-md"
+              [formControlName]="'tag'"
+              [placeholder]="
+                isTagLimitReached()
+                  ? t('wizard.steps.tags.maxTagsPlaceholder', { max: maxTags })
+                  : t('wizard.steps.tags.addTagPlaceholder')
+              "
+              [attr.maxlength]="maxTagLength"
+              (focus)="onTagInputFocusChange(true)"
+              (blur)="onTagInputFocusChange(false)"
+              (keydown)="onTagInputKeydown($event)"
+            />
+            @if (!isTagLimitReached() && (suggestions().length > 0 || tagQuery())) {
+              <div class="wizard-step-form__suggestions-container">
+                <ul class="wizard-step-form__suggestions suggestions-title">
+                  <li class="wizard-step-form__suggestion" role="presentation">
+                    @if (tagsLoading()) {
+                      <i>{{ t('wizard.steps.tags.loadingTags').toUpperCase() }}</i>
+                    } @else {
+                      {{
+                        suggestions().length > 0
+                          ? t('wizard.steps.tags.availableTags').toUpperCase()
+                          : t('wizard.steps.tags.noAvailableTags').toUpperCase()
+                      }}
+                    }
+                  </li>
+                </ul>
+                <ul class="wizard-step-form__suggestions suggestions-list" role="listbox">
+                  @for (suggestion of suggestions(); track suggestion) {
+                    <li class="wizard-step-form__suggestion" role="option">
+                      <button
+                        type="button"
+                        class="wizard-step-form__suggestion-button"
+                        (click)="selectSuggestion(suggestion)"
+                      >
+                        <span class="wizard-step-form__suggestion-icon modus-icons">tag</span>
+                        <span class="wizard-step-form__suggestion-text">{{ suggestion }}</span>
+                      </button>
+                    </li>
+                  }
+                </ul>
+                @if (tagQuery() && !tags().includes(tagQuery()) && !suggestions().includes(tagQuery())) {
+                  <ul class="wizard-step-form__suggestions suggestions-controls" role="listbox">
+                    <li class="wizard-step-form__suggestion" role="option">
+                      <button type="button" class="wizard-step-form__suggestion-button add-new" (click)="addTag()">
+                        <span class="wizard-step-form__suggestion-icon add modus-icons">add</span>
+                        <span class="wizard-step-form__suggestion-text add">{{ t('wizard.steps.tags.create') }}</span>
+                        <span class="wizard-step-form__tag-query">&quot;{{ tagQuery() }}&quot;</span>
+                      </button>
+                    </li>
+                  </ul>
+                }
+              </div>
+            }
+            @if (isTagInputFocused() && !isTagLimitReached()) {
+              <div class="wizard-step-form__input-counter">{{ tagInputLength() }}/{{ maxTagLength }}</div>
+            }
+          </div>
+          <button
+            [style.display]="'none'"
+            type="button"
+            class="modus-wc-btn modus-wc-btn-tertiary modus-wc-btn-md modus-wc-btn-borderless"
+            (click)="addTag()"
+          >
+            {{ t('wizard.steps.tags.add') }}
+          </button>
+        </div>
+      </div>
+
       <div class="wizard-step-form__field wizard-step-form__option-group">
         @if (tags().length === 0) {
           <span class="wizard-step-form__no-tags">{{ t('wizard.steps.tags.noTagsYet') }}</span>
         }
-      
+
         @if (tags().length > 0) {
           <ul class="wizard-step-form__chip-list">
             @for (tag of tags(); track tag) {
@@ -17,27 +90,16 @@
                   type="button"
                   class="modus-wc-btn modus-wc-btn-primary modus-wc-btn-circle modus-wc-btn-xs modus-wc-btn-filled"
                   [attr.aria-label]="t('wizard.steps.tags.removeTagAriaLabel', { tag: tag })"
-                  (click)="removeTag(tag)"><i class="modus-icons">close</i></button>
+                  (click)="removeTag(tag)"
+                >
+                  <i class="modus-icons">close</i>
+                </button>
               </li>
             }
           </ul>
         }
+        <div class="wizard-step-form__tags-counter">{{ tags().length }} {{ t('wizard.steps.tags.of') }} {{ maxTags }} {{ t('wizard.steps.tags.tags') }}</div>
       </div>
-
-      <div class="wizard-step-form__field wizard-step-form__form-group">
-        <input
-          type="text"
-          class="modus-wc-input modus-wc-text-input modus-wc-input-bordered modus-wc-input-md"
-          [formControlName]="'tag'"
-          [placeholder]="t('wizard.steps.tags.addTagPlaceholder')"
-          (keydown)="onTagInputKeydown($event)"
-        />
-        <button
-          type="button"
-          class="modus-wc-btn modus-wc-btn-tertiary modus-wc-btn-md modus-wc-btn-borderless"
-          (click)="addTag()">{{ t('wizard.steps.tags.add') }}</button>
-      </div>
-
     </div>
   </fieldset>
 </form>

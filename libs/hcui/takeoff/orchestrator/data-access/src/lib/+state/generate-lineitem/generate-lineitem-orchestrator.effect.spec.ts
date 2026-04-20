@@ -652,6 +652,43 @@ describe('GenerateLineItemOrchestratorEffects', () => {
         })
       );
     });
+
+    it('should override mapped itemDescription with the action itemDescription', () => {
+      annotationGroupsSignal.set(annotationGroups);
+
+      const overriddenDescription = 'Action provided description';
+      const lineItem = createPartialLineItem({ itemDescription: overriddenDescription });
+      const mappedLineItem = {
+        ...createMockMappedLineItem(activeTakeoff, createMockDrawing(), estimateId, lineItem),
+        itemDescription: 'Mapped description',
+      };
+      (estimateLineItemMapperService.mapToEstimateLineItem as jest.Mock).mockReturnValue(mappedLineItem);
+
+      const emits = [];
+      effect.generateEstimateLineItem$.subscribe((action) => emits.push(action));
+      actions$.next(TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: lineItem }));
+
+      expect(emits[0]).toEqual(
+        TakeoffOrchestratorAction.createComponentLineItemsAnnotations({
+          lineItems: [
+            expect.objectContaining({
+              ...mappedLineItem,
+              itemDescription: overriddenDescription,
+              annotationGroupId:
+                'multiPageId' in annotationGroups[0] && annotationGroups[0].multiPageId
+                  ? annotationGroups[0].multiPageId
+                  : annotationGroups[0].id,
+            }),
+          ],
+          annotationGroups: [
+            expect.objectContaining({
+              ...annotationGroups[0],
+              description: overriddenDescription,
+            }),
+          ],
+        })
+      );
+    });
   });
 
   describe('takeoffSuccess$', () => {

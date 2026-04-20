@@ -651,6 +651,8 @@ export class SummaryGridComponent implements OnInit {
       sorting: true,
       summary: true,
     };
+    this.gridOptions.showContextMenu = true;
+    this.gridOptions.showSortMenuItems = true;
 
     // Add state storing configuration to persist column settings
 

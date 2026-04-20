@@ -1,4 +1,4 @@
-import { HttpErrorResponse, HttpRequest } from '@angular/common/http';
+import { HttpErrorResponse, HttpRequest, HttpResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { ApiMessage } from '@hcworkspace/fabui/shared/api-messages/model';
 import { ApiMessagesFacade } from '../+state/api-messages.facade';
@@ -171,6 +171,30 @@ describe('ApiMessagesService', () => {
     expect(result?.statusCode).toBe(400);
   });
 
+  it('uses the custom success mapper when provided', () => {
+    const mapped: ApiMessage = {
+      id: 'mapped-success',
+      kind: 'success',
+      message: 'Mapped success',
+      createdAt: 1,
+      source: 'http',
+    };
+
+    config.mapHttpSuccess = jest.fn().mockReturnValue(mapped);
+
+    const request = new HttpRequest('GET', '/api/test');
+    const response = new HttpResponse({ status: 200 });
+
+    expect(service.fromHttpSuccess(response, request)).toBe(mapped);
+  });
+
+  it('returns null when no success mapper is configured', () => {
+    const request = new HttpRequest('GET', '/api/test');
+    const response = new HttpResponse({ status: 200 });
+
+    expect(service.fromHttpSuccess(response, request)).toBeNull();
+  });
+
   it('uses string payload and default context when no request context is set', () => {
     const request = new HttpRequest('GET', '/api/test');
     const error = new HttpErrorResponse({
@@ -184,6 +208,21 @@ describe('ApiMessagesService', () => {
     expect(result?.context).toBe('default');
     expect(result?.title).toBe('Service Unavailable');
     expect(result?.message).toBe('Service down');
+  });
+
+  it('falls back to error message when payload is not an object', () => {
+    const request = new HttpRequest('GET', '/api/test');
+    const error = new HttpErrorResponse({
+      status: 502,
+      statusText: 'Bad Gateway',
+      error: 'gateway-error',
+      url: '/api/test',
+    });
+
+    const result = service.fromHttpError(error, request);
+
+    expect(result?.title).toBe('Bad Gateway');
+    expect(result?.message).toBe('gateway-error');
   });
 
   it('filters non-array validation entries', () => {
@@ -205,6 +244,55 @@ describe('ApiMessagesService', () => {
     const result = service.fromHttpError(error, request);
 
     expect(result?.details).toEqual({ name: ['Name is required'] });
+  });
+
+  it('returns null details when no validation entries are arrays', () => {
+    const request = new HttpRequest('POST', '/api/test');
+    const error = new HttpErrorResponse({
+      status: 400,
+      statusText: 'Bad Request',
+      error: {
+        title: 'Validation failed',
+        errors: {
+          extra: 'Not an array',
+        },
+      },
+    });
+
+    const result = service.fromHttpError(error, request);
+
+    expect(result?.details).toBeUndefined();
+  });
+
+  it('uses default handler when no handler matches and preserves options', () => {
+    const publishSpy = jest.spyOn(facade, 'publish');
+    config.handlers = [
+      {
+        match: () => false,
+        delivery: 'modal',
+      },
+    ];
+    config.defaultHandler = {
+      match: () => true,
+      delivery: 'toast',
+    };
+
+    service.publish({
+      id: '1',
+      kind: 'info',
+      message: 'Hello',
+      createdAt: 1,
+      source: 'app',
+      options: {
+        requireConfirmation: true,
+        confirmText: 'Continue',
+      },
+    });
+
+    const published = publishSpy.mock.calls[0][0] as ApiMessage;
+    expect(published.options?.delivery).toBe('toast');
+    expect(published.options?.requireConfirmation).toBe(true);
+    expect(published.options?.confirmText).toBe('Continue');
   });
 
   it('falls back to status text when payload is not shaped', () => {

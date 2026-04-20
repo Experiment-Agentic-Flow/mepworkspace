@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { jest } from '@jest/globals';
 import { setupZoneTestEnv } from 'jest-preset-angular/setup-env/zone';
 
 setupZoneTestEnv();
@@ -42,6 +43,7 @@ jest.mock('@trimble-oss/moduswebcomponents-angular', () => ({
 	ModusWcCheckbox: createModusStub('modus-wc-checkbox'),
 	ModusWcChip: createModusStub('modus-wc-chip'),
 	ModusWcCollapse: createModusStub('modus-wc-collapse'),
+	ModusWcDate: createModusStub('modus-wc-date'),
 	ModusWcFileDropzone: createModusStub('modus-wc-file-dropzone'),
 	ModusWcIcon: createModusStub('modus-wc-icon'),
 	ModusWcMenu: createModusStub('modus-wc-menu'),

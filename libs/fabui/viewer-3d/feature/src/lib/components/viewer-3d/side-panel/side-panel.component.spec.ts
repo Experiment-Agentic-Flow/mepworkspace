@@ -104,7 +104,22 @@ describe('SidePanelComponent', () => {
     const newFixture = TestBed.createComponent(SidePanelComponent);
     const newComponent = newFixture.componentInstance;
 
+    newComponent.ngOnInit();
+
     expect(newComponent.detachedWindowOpen()).toBe(true);
+  });
+
+  it('should skip broadcast channel setup when BroadcastChannel is unavailable', () => {
+    const original = globalThis.BroadcastChannel;
+    (globalThis as unknown as { BroadcastChannel?: typeof BroadcastChannel }).BroadcastChannel = undefined;
+
+    const newFixture = TestBed.createComponent(SidePanelComponent);
+    const newComponent = newFixture.componentInstance;
+
+    expect(() => newFixture.detectChanges()).not.toThrow();
+    expect((newComponent as unknown as { broadcastChannel?: BroadcastChannel }).broadcastChannel).toBeUndefined();
+
+    (globalThis as unknown as { BroadcastChannel?: typeof BroadcastChannel }).BroadcastChannel = original;
   });
 
   it('should clamp width to max value in ngOnInit', () => {
@@ -129,13 +144,22 @@ describe('SidePanelComponent', () => {
   it('should update width only for positive numeric values', () => {
     const initialWidth = component.panelWidth();
 
-    component.onPanelResize({});
-    component.onPanelResize({ width: 0 });
-    component.onPanelResize({ width: -50 });
+    component.onPanelResized({ size: Number.NaN });
+    component.onPanelResized({ size: 0 });
+    component.onPanelResized({ size: -50 });
     expect(component.panelWidth()).toBe(initialWidth);
 
-    component.onPanelResize({ width: 700 });
+    component.onPanelResized({ size: 700 });
     expect(component.panelWidth()).toBe(700);
+  });
+
+  it('should not emit panelResized while resizing', () => {
+    const emitSpy = jest.spyOn(component.panelResized, 'emit');
+
+    component.onPanelResizing({ size: 700 });
+
+    expect(component.panelWidth()).toBe(700);
+    expect(emitSpy).not.toHaveBeenCalled();
   });
 
   it('should respond to DATA_UPDATE request from broadcast channel', () => {
@@ -344,23 +368,24 @@ describe('SidePanelComponent', () => {
     const channel = BroadcastChannelMock.instances[0];
     const isOpenSpy = jest.spyOn(component.isOpen, 'emit');
     component.detachedWindowOpen.set(true);
-    component.toolbarCollapsed.set(true);
+    component.panelCollapsed.set(true);
 
     channel.emitMessage({ type: 'PANEL_CLOSED', timestamp: Date.now() });
     expect(component.detachedWindowOpen()).toBe(false);
     expect(localStorage.getItem('bom-panel-is-detached')).toBe('false');
 
     channel.emitMessage({ type: 'PANEL_ATTACHED', timestamp: Date.now() });
-    expect(component.toolbarCollapsed()).toBe(false);
+    expect(component.panelCollapsed()).toBe(false);
     expect(localStorage.getItem('bom-panel-is-detached')).toBe('false');
-    expect(localStorage.getItem('bom-panel-collapsed')).toBe('false');
     expect(isOpenSpy).toHaveBeenCalledWith(true);
   });
 
   it('should detach, persist grid state, and emit detached event', fakeAsync(() => {
+    sessionStorage.setItem('fabui_session_token', 'token-123');
+
     const closeSpy = jest.spyOn(component, 'close').mockImplementation(() => undefined);
     const detachedSpy = jest.spyOn(component.detached, 'emit');
-    const detachedWindowMock = { closed: false, close: jest.fn() } as unknown as Window;
+    const detachedWindowMock = { closed: false, close: jest.fn(), postMessage: jest.fn() } as unknown as Window;
     const openSpy = jest.spyOn(window, 'open').mockReturnValue(detachedWindowMock);
     const channel = BroadcastChannelMock.instances[0];
     const gridState = { columns: [{ dataField: 'partNumber', visible: true }] };
@@ -375,6 +400,10 @@ describe('SidePanelComponent', () => {
     expect(openSpy).toHaveBeenCalled();
     expect(localStorage.getItem('dataGridStorage')).toBe(JSON.stringify(gridState));
     expect(localStorage.getItem('bom-panel-is-detached')).toBe('true');
+    expect((detachedWindowMock as unknown as { postMessage: jest.Mock }).postMessage).toHaveBeenCalledWith(
+      expect.objectContaining({ type: 'FABUI_SESSION_TOKEN' }),
+      window.location.origin
+    );
     expect(closeSpy).toHaveBeenCalled();
     expect(detachedSpy).toHaveBeenCalled();
     expect(channel.postMessage).toHaveBeenCalledWith(
@@ -386,7 +415,7 @@ describe('SidePanelComponent', () => {
   }));
 
   it('should not force-close detached window when component is destroyed', () => {
-    const detachedWindowMock = { closed: false, close: jest.fn() } as unknown as Window;
+    const detachedWindowMock = { closed: false, close: jest.fn(), postMessage: jest.fn() } as unknown as Window;
     (component as unknown as { detachedWindow: Window | null }).detachedWindow = detachedWindowMock;
 
     fixture.destroy();
@@ -407,7 +436,7 @@ describe('SidePanelComponent', () => {
 
   it('should clear detached state when popup closes before broadcast initialization', fakeAsync(() => {
     const closeSpy = jest.spyOn(component, 'close').mockImplementation(() => undefined);
-    const detachedWindowMock = { closed: false, close: jest.fn() } as unknown as Window;
+    const detachedWindowMock = { closed: false, close: jest.fn(), postMessage: jest.fn() } as unknown as Window;
     jest.spyOn(window, 'open').mockReturnValue(detachedWindowMock);
     (component as unknown as { bomGrid: unknown }).bomGrid = {
       getGridState: jest.fn().mockReturnValue({ columns: [] }),
@@ -427,14 +456,14 @@ describe('SidePanelComponent', () => {
     expect(closeSpy).toHaveBeenCalled();
   }));
 
-  it('should hide column chooser when toggleToolbar collapses panel', () => {
+  it('should hide column chooser when close collapses panel', () => {
     const hideColumnChooser = jest.fn();
     (component as unknown as { bomGrid: unknown }).bomGrid = { hideColumnChooser };
 
-    component.toolbarCollapsed.set(false);
-    component.toggleToolbar();
+    component.panelCollapsed.set(false);
+    component.close();
 
-    expect(component.toolbarCollapsed()).toBe(true);
+    expect(component.panelCollapsed()).toBe(true);
     expect(hideColumnChooser).toHaveBeenCalled();
   });
 

@@ -8,7 +8,11 @@ import { FileProcessingFacade } from './file-processing.facade';
 import {
   FileProcessingEntity,
   FileJob,
+  FileJobStatus,
   FileMetadata,
+  MappingField,
+  MappingOrigin,
+  TargetField,
   UploadFileStatus,
 } from '@hcworkspace/building-materials/file-processing/model';
 import { FILE_PROCESSING_FEATURE_KEY, FileProcessingState, fileProcessingReducer } from './file-processing.reducer';
@@ -120,10 +124,15 @@ describe('FileProcessingFacade', () => {
             loaded: true,
             selectedId: 'AAA',
             uploadFileStatus: null,
+            uploadFileError: null,
             uploadedFileId: null,
             manufacturers: [],
             fileProcessingJobs: [],
             fileProcessingJob: null,
+            targetFields: [],
+            suggestedTargetFields: [],
+            fileMapping: null,
+            mappingStatusCounts: { mapped: 0, unmapped: 0, ignored: 0 },
           },
         })
       );
@@ -176,14 +185,19 @@ describe('FileProcessingFacade', () => {
     });
 
     it('should emit Uploading after uploadFile action', async () => {
-      store.dispatch(FileProcessingActions.uploadFile({ file: new File([''], 'test.csv') }));
+      const metadata: FileMetadata = { manufacturerId: '1', countries: [] };
+      store.dispatch(FileProcessingActions.uploadFile({ file: new File([''], 'test.csv'), metadata }));
 
       const status = await firstValueFrom(facade.uploadFileStatus$);
       expect(status).toBe(UploadFileStatus.Uploading);
     });
 
     it('should emit Done after uploadFileSuccess action', async () => {
-      store.dispatch(FileProcessingActions.uploadFileSuccess({ response: { fileId: '1', status: 'Done' } }));
+      store.dispatch(
+        FileProcessingActions.uploadFileSuccess({
+          response: { fileId: '1', status: FileJobStatus.Completed } as unknown as FileJob,
+        })
+      );
 
       const status = await firstValueFrom(facade.uploadFileStatus$);
       expect(status).toBe(UploadFileStatus.Done);
@@ -197,7 +211,8 @@ describe('FileProcessingFacade', () => {
     });
 
     it('should emit null after resetState', async () => {
-      store.dispatch(FileProcessingActions.uploadFile({ file: new File([''], 'test.csv') }));
+      const metadata: FileMetadata = { manufacturerId: '1', countries: [] };
+      store.dispatch(FileProcessingActions.uploadFile({ file: new File([''], 'test.csv'), metadata }));
       store.dispatch(FileProcessingActions.resetState());
 
       const status = await firstValueFrom(facade.uploadFileStatus$);
@@ -212,14 +227,22 @@ describe('FileProcessingFacade', () => {
     });
 
     it('should emit the fileId after uploadFileSuccess', async () => {
-      store.dispatch(FileProcessingActions.uploadFileSuccess({ response: { fileId: 'abc-123', status: 'Done' } }));
+      store.dispatch(
+        FileProcessingActions.uploadFileSuccess({
+          response: { fileId: 'abc-123', status: FileJobStatus.Completed } as unknown as FileJob,
+        })
+      );
 
       const fileId = await firstValueFrom(facade.uploadedFileId$);
       expect(fileId).toBe('abc-123');
     });
 
     it('should emit null after cancelUpload', async () => {
-      store.dispatch(FileProcessingActions.uploadFileSuccess({ response: { fileId: 'abc-123', status: 'Done' } }));
+      store.dispatch(
+        FileProcessingActions.uploadFileSuccess({
+          response: { fileId: 'abc-123', status: FileJobStatus.Completed } as unknown as FileJob,
+        })
+      );
       store.dispatch(FileProcessingActions.cancelUpload());
 
       const fileId = await firstValueFrom(facade.uploadedFileId$);
@@ -256,7 +279,11 @@ describe('FileProcessingFacade', () => {
 
   describe('deleteFile()', () => {
     it('should dispatch deleteFile action with the id from the store', () => {
-      store.dispatch(FileProcessingActions.uploadFileSuccess({ response: { fileId: 'abc-123', status: 'Done' } }));
+      store.dispatch(
+        FileProcessingActions.uploadFileSuccess({
+          response: { fileId: 'abc-123', status: FileJobStatus.Completed } as unknown as FileJob,
+        })
+      );
       const dispatchSpy = jest.spyOn(store, 'dispatch');
 
       facade.deleteFile();
@@ -276,26 +303,22 @@ describe('FileProcessingFacade', () => {
   });
 
   describe('getManufacturers()', () => {
-    it('should dispatch loadManufacturers action with empty searchText by default', () => {
+    it('should dispatch loadManufacturers action', () => {
       const dispatchSpy = jest.spyOn(store, 'dispatch');
 
       facade.getManufacturers();
 
-      expect(dispatchSpy).toHaveBeenCalledWith(FileProcessingActions.loadManufacturers({ searchText: '' }));
-    });
-
-    it('should dispatch loadManufacturers action with the provided searchText', () => {
-      const dispatchSpy = jest.spyOn(store, 'dispatch');
-
-      facade.getManufacturers('acme');
-
-      expect(dispatchSpy).toHaveBeenCalledWith(FileProcessingActions.loadManufacturers({ searchText: 'acme' }));
+      expect(dispatchSpy).toHaveBeenCalledWith(FileProcessingActions.loadManufacturers());
     });
   });
 
   describe('saveFileMetadata()', () => {
     it('should dispatch saveFileMetadata action with fileId from store and provided metadata', () => {
-      store.dispatch(FileProcessingActions.uploadFileSuccess({ response: { fileId: 'file-123', status: 'Done' } }));
+      store.dispatch(
+        FileProcessingActions.uploadFileSuccess({
+          response: { fileId: 'file-123', status: FileJobStatus.Completed } as unknown as FileJob,
+        })
+      );
       const dispatchSpy = jest.spyOn(store, 'dispatch');
       const metadata: FileMetadata = {
         manufacturerId: '1',
@@ -308,6 +331,22 @@ describe('FileProcessingFacade', () => {
 
       expect(dispatchSpy).toHaveBeenCalledWith(
         FileProcessingActions.saveFileMetadata({ fileId: 'file-123', metadata })
+      );
+    });
+
+    it('should not dispatch saveFileMetadata when uploadedFileId is null', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const metadata: FileMetadata = {
+        manufacturerId: '1',
+        priceEffectiveAt: '2026-01-01',
+        countries: ['US'],
+        currency: 'USD',
+      };
+
+      facade.saveFileMetadata(metadata);
+
+      expect(dispatchSpy).not.toHaveBeenCalledWith(
+        expect.objectContaining({ type: FileProcessingActions.saveFileMetadata.type })
       );
     });
   });
@@ -413,13 +452,264 @@ describe('FileProcessingFacade', () => {
     });
   });
 
-  describe('getMappingTargetFields()', () => {
-    it('should dispatch getMappingTargetFields action', () => {
+  describe('getTargetFields()', () => {
+    it('should dispatch getTargetFields action', () => {
       const dispatchSpy = jest.spyOn(store, 'dispatch');
 
-      facade.getMappingTargetFields();
+      facade.getTargetFields();
 
-      expect(dispatchSpy).toHaveBeenCalledWith(FileProcessingActions.getMappingTargetFields());
+      expect(dispatchSpy).toHaveBeenCalledWith(FileProcessingActions.getTargetFields());
+    });
+  });
+
+  describe('getSuggestedTargetFields()', () => {
+    it('should dispatch getSuggestedTargetFields action', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      facade.getSuggestedTargetFields();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(FileProcessingActions.getSuggestedTargetFields());
+    });
+  });
+
+  describe('getFileMapping()', () => {
+    it('should dispatch getFileMapping action with the provided fileId', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      facade.getFileMapping('file-456');
+
+      expect(dispatchSpy).toHaveBeenCalledWith(FileProcessingActions.getFileMapping({ fileId: 'file-456' }));
+    });
+  });
+
+  describe('updateMappingRow()', () => {
+    it('should dispatch updateMappingRow action with the provided index and changes', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const changes: Partial<MappingField> = { targetFields: ['FieldA'], origin: MappingOrigin.Manual };
+
+      facade.updateMappingRow(0, changes);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(FileProcessingActions.updateMappingRow({ index: 0, changes }));
+    });
+  });
+
+  describe('targetFields$', () => {
+    it('should emit empty array initially', async () => {
+      const fields = await firstValueFrom(facade.targetFields$);
+
+      expect(fields).toEqual([]);
+    });
+
+    it('should emit targetFields after getTargetFieldsSuccess', async () => {
+      const targetFields = [{ name: 'ProductName', dataType: 'string', required: true }];
+      store.dispatch(FileProcessingActions.getTargetFieldsSuccess({ targetFields }));
+
+      const fields = await firstValueFrom(facade.targetFields$);
+
+      expect(fields).toEqual(targetFields);
+    });
+  });
+
+  describe('suggestedTargetFields$', () => {
+    it('should emit empty array initially', async () => {
+      const fields = await firstValueFrom(facade.suggestedTargetFields$);
+
+      expect(fields).toEqual([]);
+    });
+
+    it('should emit suggestedTargetFields after getSuggestedTargetFieldsSuccess', async () => {
+      const suggestedTargetFields = [{ name: 'ProductName', confidence: 0.95 }];
+      store.dispatch(FileProcessingActions.getSuggestedTargetFieldsSuccess({ suggestedTargetFields }));
+
+      const fields = await firstValueFrom(facade.suggestedTargetFields$);
+
+      expect(fields).toEqual(suggestedTargetFields);
+    });
+  });
+
+  describe('fileMapping$', () => {
+    it('should emit null initially', async () => {
+      const mapping = await firstValueFrom(facade.fileMapping$);
+
+      expect(mapping).toBeNull();
+    });
+
+    it('should emit fileMapping after getFileMappingSuccess', async () => {
+      const fileMapping = { fieldId: 'f1', mappings: [] } as any;
+      store.dispatch(FileProcessingActions.getFileMappingSuccess({ fileMapping }));
+
+      const mapping = await firstValueFrom(facade.fileMapping$);
+
+      expect(mapping).toEqual(fileMapping);
+    });
+  });
+
+  describe('originalFileMapping$', () => {
+    it('should emit null initially', async () => {
+      const mapping = await firstValueFrom(facade.originalFileMapping$);
+
+      expect(mapping).toBeNull();
+    });
+
+    it('should emit originalFileMapping after getFileMappingSuccess', async () => {
+      const fileMapping = { fieldId: 'f1', mappings: [] } as any;
+      store.dispatch(FileProcessingActions.getFileMappingSuccess({ fileMapping }));
+
+      const mapping = await firstValueFrom(facade.originalFileMapping$);
+
+      expect(mapping).toEqual(fileMapping);
+    });
+
+    it('should not change when updateMappingRow is dispatched', async () => {
+      const fileMapping = {
+        fieldId: 'f1',
+        mappings: [
+          {
+            sourceField: 'S',
+            sampleValues: [],
+            targetFields: [],
+            ignored: false,
+            origin: null,
+            suggestedTargetFields: [],
+          },
+        ],
+      } as any;
+      store.dispatch(FileProcessingActions.getFileMappingSuccess({ fileMapping }));
+      store.dispatch(FileProcessingActions.updateMappingRow({ index: 0, changes: { targetFields: ['Changed'] } }));
+
+      const mapping = await firstValueFrom(facade.originalFileMapping$);
+
+      expect(mapping!.mappings[0].targetFields).toEqual([]);
+    });
+  });
+
+  describe('mappingStatusCounts$', () => {
+    it('should emit initial zero counts', async () => {
+      const counts = await firstValueFrom(facade.mappingStatusCounts$);
+
+      expect(counts).toEqual({ mapped: 0, unmapped: 0, ignored: 0 });
+    });
+
+    it('should reflect counts derived from fileMapping after getFileMappingSuccess', async () => {
+      const fileMapping = {
+        fieldId: 'f1',
+        mappings: [
+          {
+            sourceField: 'S1',
+            sampleValues: [],
+            targetFields: ['FieldA'],
+            ignored: false,
+            origin: null,
+            suggestedTargetFields: [],
+          },
+          {
+            sourceField: 'S2',
+            sampleValues: [],
+            targetFields: [],
+            ignored: false,
+            origin: null,
+            suggestedTargetFields: [],
+          },
+          {
+            sourceField: 'S3',
+            sampleValues: [],
+            targetFields: [],
+            ignored: true,
+            origin: null,
+            suggestedTargetFields: [],
+          },
+        ],
+      };
+      store.dispatch(FileProcessingActions.getFileMappingSuccess({ fileMapping }));
+
+      const result = await firstValueFrom(facade.mappingStatusCounts$);
+
+      expect(result).toEqual({ mapped: 1, unmapped: 1, ignored: 1 });
+    });
+
+    it('should update counts after updateMappingRow', async () => {
+      const fileMapping = {
+        fieldId: 'f1',
+        mappings: [
+          {
+            sourceField: 'S1',
+            sampleValues: [],
+            targetFields: [],
+            ignored: false,
+            origin: null,
+            suggestedTargetFields: [],
+          },
+        ],
+      };
+      store.dispatch(FileProcessingActions.getFileMappingSuccess({ fileMapping }));
+      store.dispatch(FileProcessingActions.updateMappingRow({ index: 0, changes: { targetFields: ['FieldA'] } }));
+
+      const result = await firstValueFrom(facade.mappingStatusCounts$);
+
+      expect(result).toEqual({ mapped: 1, unmapped: 0, ignored: 0 });
+    });
+  });
+
+  describe('unmappedRequiredFields$', () => {
+    it('should emit empty array initially', async () => {
+      const fields = await firstValueFrom(facade.unmappedRequiredFields$);
+
+      expect(fields).toEqual([]);
+    });
+
+    it('should emit required fields not yet mapped', async () => {
+      const targetFields: TargetField[] = [
+        { name: 'ProductName', required: true },
+        { name: 'Price', required: false },
+      ];
+      store.dispatch(FileProcessingActions.getTargetFieldsSuccess({ targetFields }));
+      store.dispatch(
+        FileProcessingActions.getFileMappingSuccess({
+          fileMapping: {
+            fieldId: 'f1',
+            mappings: [
+              {
+                sourceField: 'S1',
+                sampleValues: [],
+                targetFields: [],
+                ignored: false,
+                origin: null,
+                suggestedTargetFields: [],
+              },
+            ],
+          },
+        })
+      );
+
+      const fields = await firstValueFrom(facade.unmappedRequiredFields$);
+
+      expect(fields).toEqual([{ name: 'ProductName', required: true }]);
+    });
+
+    it('should emit empty array when all required fields are mapped', async () => {
+      const targetFields: TargetField[] = [{ name: 'ProductName', required: true }];
+      store.dispatch(FileProcessingActions.getTargetFieldsSuccess({ targetFields }));
+      store.dispatch(
+        FileProcessingActions.getFileMappingSuccess({
+          fileMapping: {
+            fieldId: 'f1',
+            mappings: [
+              {
+                sourceField: 'S1',
+                sampleValues: [],
+                targetFields: ['ProductName'],
+                ignored: false,
+                origin: null,
+                suggestedTargetFields: [],
+              },
+            ],
+          },
+        })
+      );
+
+      const fields = await firstValueFrom(facade.unmappedRequiredFields$);
+
+      expect(fields).toEqual([]);
     });
   });
 });

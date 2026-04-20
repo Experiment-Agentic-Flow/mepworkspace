@@ -1,23 +1,19 @@
 <form [formGroup]="form" class="wizard-step-form" novalidate *transloco="let t; prefix: 'projects.wizard.steps.basics'">
-  
   <div class="wizard-step-form__col1">
     <fieldset class="wizard-step-form__fieldset">
       <legend class="wizard-step-form__legend">Project Photo</legend>
-      <div class="wizard-step-form__grid">
+      <div class="wizard-step-form__grid photo-grid">
         <div class="wizard-step-form__field-group">
           <label class="wizard-step-form__field">
-            <div class="wizard-step-form__photo-preview" (click)="onPhotoPreviewClick()">
+            <span class="wizard-step-form__label">{{ t('projectPhoto') }}</span>
+            <div class="wizard-step-form__photo-preview" (click)="onPhotoPreviewClick($event)">
               @if (form.get('projectPhoto')?.value; as photoUrl) {
-                <img
-                  [src]="photoUrl"
-                  alt="Project photo preview"
-                  class="wizard-step-form__photo-preview-image"
-                />
+                <img [src]="photoUrl" alt="Project photo preview" class="wizard-step-form__photo-preview-image" />
               } @else {
                 <span class="wizard-step-form__photo-preview-placeholder">No photo selected</span>
               }
             </div>
-            <div style="display:none;">
+            <div style="display: none">
               <modus-wc-file-dropzone
                 accept-file-types=".jpg,.png"
                 max-file-count="1"
@@ -30,6 +26,19 @@
             </div>
           </label>
         </div>
+        @if (form.get('projectPhoto')?.value) {
+        <div class="wizard-step-form__field-group photo-action-group">
+          <div class="wizard-step-form__field">
+            <button
+              type="button"
+              class="modus-wc-btn modus-wc-btn-xs modus-wc-btn-filled"
+              (click)="onPhotoDeleteClick($event)"
+            >
+              <span class="">Remove</span>
+            </button>
+          </div>
+        </div>
+        }
       </div>
     </fieldset>
     <fieldset class="wizard-step-form__fieldset">
@@ -37,22 +46,45 @@
       <div class="wizard-step-form__grid">
         <div class="wizard-step-form__field-group">
           <label class="wizard-step-form__field">
-            <span class="wizard-step-form__label">Primary Color</span>
+            <span class="wizard-step-form__label">Project Color</span>
             <input
               class="modus-wc-input modus-wc-text-input modus-wc-input-bordered modus-wc-input-md"
               type="text"
               formControlName="color"
-              [colorPicker]="form.get('color')?.value ?? '#2266ff'"
+              [colorPicker]="form.get('color')?.value ?? '#FFFFFF'"
+              [style.background-color]="form.get('color')?.value"
+              [style.color]="isLightColor(form.get('color')?.value ?? '#FFFFFF') ? '#000' : '#fff'"
               cpOutputFormat="hex"
               (colorPickerChange)="onColorChange($event)"
               (input)="onColorInput($event)"
             />
           </label>
         </div>
+        <div class="wizard-step-form__field-group">
+          <div class="wizard-step-form__field">
+            <span class="wizard-step-form__label" [style.display]="'none'">Quick Picks</span>
+            <div class="wizard-step-form__color-palette">
+              @for (color of projectColors; track color.id) {
+                <button
+                  type="button"
+                  class="wizard-step-form__color-swatch"
+                  [class.is-selected]="(form.get('color')?.value ?? '').toUpperCase() === color.hex"
+                  [style.background-color]="color.hex"
+                  [attr.data-tone]="isLightColor(color.hex) ? 'light' : 'dark'"
+                  [attr.aria-label]="color.name"
+                  [attr.title]="color.name"
+                  (click)="onPaletteColorSelect(color.hex)"
+                ></button>
+              }
+            </div>
+          </div>
+        </div>
       </div>
     </fieldset>
   </div>
-  
+
+  <div class="wizard-step-form__col-divider"></div>
+
   <div class="wizard-step-form__col2">
     <fieldset class="wizard-step-form__fieldset">
       <legend class="wizard-step-form__legend">{{ t('projectIdentification') }}</legend>
@@ -60,39 +92,54 @@
         <div class="wizard-step-form__field-group">
           <label class="wizard-step-form__field">
             <span class="wizard-step-form__label">{{ t('projectName') }} <span class="input-required">*</span></span>
-            <input type="text" formControlName="name" 
-            class="modus-wc-input modus-wc-text-input modus-wc-input-bordered modus-wc-input-md"
-            [placeholder]="t('projectNamePlaceholder')" />
+            <input
+              type="text"
+              formControlName="name"
+              class="modus-wc-input modus-wc-text-input modus-wc-input-bordered modus-wc-input-md"
+              [placeholder]="t('projectNamePlaceholder')"
+            />
           </label>
         </div>
         <div class="wizard-step-form__field-group">
           <label class="wizard-step-form__field">
             <span class="wizard-step-form__label">{{ t('prefix') }}</span>
-            <input type="text" formControlName="prefix" 
-            class="modus-wc-input modus-wc-text-input modus-wc-input-bordered modus-wc-input-md"
-            [placeholder]="t('prefixPlaceholder')" />
+            <input
+              type="text"
+              formControlName="prefix"
+              class="modus-wc-input modus-wc-text-input modus-wc-input-bordered modus-wc-input-md"
+              [placeholder]="t('prefixPlaceholder')"
+            />
           </label>
           <label class="wizard-step-form__field">
             <span class="wizard-step-form__label">{{ t('sequence') }}</span>
-            <input type="text" formControlName="sequence" 
-            class="modus-wc-input modus-wc-text-input modus-wc-input-bordered modus-wc-input-md"
-            [placeholder]="t('sequencePlaceholder')" />
+            <input
+              type="text"
+              formControlName="sequence"
+              class="modus-wc-input modus-wc-text-input modus-wc-input-bordered modus-wc-input-md"
+              [placeholder]="t('sequencePlaceholder')"
+            />
           </label>
           <label class="wizard-step-form__field">
             <span class="wizard-step-form__label">{{ t('suffix') }}</span>
-            <input type="text" formControlName="suffix" 
-            class="modus-wc-input modus-wc-text-input modus-wc-input-bordered modus-wc-input-md"
-            [placeholder]="t('suffixPlaceholder')" />
+            <input
+              type="text"
+              formControlName="suffix"
+              class="modus-wc-input modus-wc-text-input modus-wc-input-bordered modus-wc-input-md"
+              [placeholder]="t('suffixPlaceholder')"
+            />
           </label>
         </div>
         <div class="wizard-step-form__field-group">
-          <span class="wizard-step-form__labell">{{ t('generatedNumber') }}</span>
-          @if (projectNumber(); as generatedNumber) {
-            <span class="wizard-step-form__valuee">{{ generatedNumber }}</span>
-          }
-          @if (!projectNumber()) {
-            <span class="wizard-step-form__placeholderr">{{ t('generatedNumberPlaceholder') }}</span>
-          }
+          <label class="wizard-step-form__field">
+            <span class="wizard-step-form__label">{{ t('projectNumber') }}</span>
+            <input
+              type="text"
+              formControlName="number"
+              readonly
+              class="modus-wc-input modus-wc-text-input modus-wc-input-bordered modus-wc-input-md"
+              [placeholder]="t('projectNumberPlaceholder')"
+            />
+          </label>
         </div>
       </div>
     </fieldset>
@@ -102,20 +149,20 @@
         <div class="wizard-step-form__field-group">
           <label class="wizard-step-form__field">
             <span class="wizard-step-form__label">{{ t('startDate') }} <span class="input-required">*</span></span>
-            <input type="date" formControlName="startDate"
-            class="modus-wc-input modus-wc-text-input modus-wc-input-bordered modus-wc-input-md" />
+            <fab-date-picker formControlName="startDate"></fab-date-picker>
           </label>
           <label class="wizard-step-form__field">
             <span class="wizard-step-form__label">{{ t('estimatedCompletion') }}</span>
-            <input type="date" formControlName="estimatedCompletion"
-            class="modus-wc-input modus-wc-text-input modus-wc-input-bordered modus-wc-input-md" />
+            <fab-date-picker formControlName="estimatedCompletion"></fab-date-picker>
           </label>
         </div>
         <div class="wizard-step-form__field-group">
           <label class="wizard-step-form__field">
             <span class="wizard-step-form__label">{{ t('status') }} <span class="input-required">*</span></span>
-            <select formControlName="status"
-            class="modus-wc-select modus-wc-w-full modus-wc-select-bordered modus-wc-select-md">
+            <select
+              formControlName="status"
+              class="modus-wc-select modus-wc-w-full modus-wc-select-bordered modus-wc-select-md"
+            >
               <option value="">{{ t('selectPlaceholder') }}</option>
               @for (status of statusOptions(); track status.value) {
                 <option [value]="status.value">{{ status.label ?? t('projects.status.' + status.value) }}</option>
@@ -124,11 +171,15 @@
           </label>
           <label class="wizard-step-form__field">
             <span class="wizard-step-form__label">{{ t('priority') }} <span class="input-required">*</span></span>
-            <select formControlName="priority"
-            class="modus-wc-select modus-wc-w-full modus-wc-select-bordered modus-wc-select-md">
+            <select
+              formControlName="priority"
+              class="modus-wc-select modus-wc-w-full modus-wc-select-bordered modus-wc-select-md"
+            >
               <option value="">{{ t('selectPlaceholder') }}</option>
               @for (priority of priorityOptions(); track priority.value) {
-                <option [value]="priority.value">{{ priority.label ?? t('projects.priority.' + priority.value) }}</option>
+                <option [value]="priority.value">
+                  {{ priority.label ?? t('projects.priority.' + priority.value) }}
+                </option>
               }
             </select>
           </label>
@@ -141,8 +192,10 @@
         <div class="wizard-step-form__field-group">
           <label class="wizard-step-form__field">
             <span class="wizard-step-form__label">{{ t('projectType') }} <span class="input-required">*</span></span>
-            <select formControlName="projectType"
-            class="modus-wc-select modus-wc-w-full modus-wc-select-bordered modus-wc-select-md">
+            <select
+              formControlName="projectType"
+              class="modus-wc-select modus-wc-w-full modus-wc-select-bordered modus-wc-select-md"
+            >
               <option value="">{{ t('selectPlaceholder') }}</option>
               @for (projectType of projectTypeOptions(); track projectType.value) {
                 <option [value]="projectType.value">{{ projectType.label ?? projectType.value }}</option>
@@ -150,19 +203,26 @@
             </select>
           </label>
           <label class="wizard-step-form__field">
-            <span class="wizard-step-form__label">{{ t('primaryMaterial') }} <span class="input-required">*</span></span>
-            <select formControlName="materialType"
-            class="modus-wc-select modus-wc-w-full modus-wc-select-bordered modus-wc-select-md">
+            <span class="wizard-step-form__label"
+              >{{ t('primaryMaterial') }} <span class="input-required">*</span></span
+            >
+            <select
+              formControlName="materialType"
+              class="modus-wc-select modus-wc-w-full modus-wc-select-bordered modus-wc-select-md"
+            >
               <option value="">{{ t('selectPlaceholder') }}</option>
               @for (materialType of materialTypeOptions(); track materialType.value) {
                 <option [value]="materialType.value">{{ materialType.label ?? materialType.value }}</option>
               }
             </select>
           </label>
-          <label class="wizard-step-form__field">
+          <!-- keep hidden for now as per requirements in FAB-234, remove when ready -->
+          <label class="wizard-step-form__field" [style.display]="'none'">
             <span class="wizard-step-form__label">{{ t('assignedShop') }}</span>
-            <select formControlName="assignedShop"
-            class="modus-wc-select modus-wc-w-full modus-wc-select-bordered modus-wc-select-md">
+            <select
+              formControlName="assignedShop"
+              class="modus-wc-select modus-wc-w-full modus-wc-select-bordered modus-wc-select-md"
+            >
               <option value="">{{ t('selectPlaceholder') }}</option>
               @for (shop of shopOptions(); track shop.value) {
                 <option [value]="shop.value">{{ shop.label ?? shop.value }}</option>
@@ -177,14 +237,16 @@
       <div class="wizard-step-form__grid">
         <div class="wizard-step-form__field-group">
           <label class="wizard-step-form__field">
-            <span class="wizard-step-form__label">{{ t('overview') }} <span class="input-required">*</span></span>
-            <textarea formControlName="description" rows="4"
-            [placeholder]="t('overviewPlaceholder')"
-            class="modus-wc-textarea modus-wc-w-full modus-wc-textarea-bordered modus-wc-textarea-md"></textarea>
+            <span class="wizard-step-form__label">{{ t('description') }} <span class="input-required">*</span></span>
+            <textarea
+              formControlName="description"
+              rows="4"
+              [placeholder]="t('descriptionPlaceholder')"
+              class="modus-wc-textarea modus-wc-w-full modus-wc-textarea-bordered modus-wc-textarea-md"
+            ></textarea>
           </label>
         </div>
       </div>
     </fieldset>
   </div>
-
 </form>

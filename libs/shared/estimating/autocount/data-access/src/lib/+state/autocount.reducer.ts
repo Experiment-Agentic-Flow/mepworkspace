@@ -18,6 +18,7 @@ import {
   definePrimarySearch,
   defineRepeatSearch,
   defineSecondarySearch,
+  deleteAISymbolsSuccess,
   deletePatternSearch,
   deletePatternSearchFailure,
   deletePatternSearchMatches,
@@ -31,6 +32,7 @@ import {
   loadDoneAIDetectionsForEstimateSuccess,
   loadSearches,
   loadSearchesSuccess,
+  patchAISymbolsSuccess,
   patchSearchSuccess,
   patchSubSearchSuccess,
   pendingMissedSymbolsChanged,
@@ -584,6 +586,22 @@ const reducer = createReducer(
     state = {
       ...state,
       AISymbols: action.aiSymbols,
+    };
+    return state;
+  }),
+  on(deleteAISymbolsSuccess, (state, action) => {
+    const symbolIdsToDelete = new Set(action.symbolIds);
+    state = {
+      ...state,
+      AISymbols: state.AISymbols.filter((symbol) => !symbolIdsToDelete.has(symbol.id)),
+    };
+    return state;
+  }),
+  on(patchAISymbolsSuccess, (state, action) => {
+    const updatedSymbolsMap = new Map(action.updatedAISymbols.map((symbol) => [symbol.id, symbol]));
+    state = {
+      ...state,
+      AISymbols: state.AISymbols.map((symbol) => updatedSymbolsMap.get(symbol.id) || symbol),
     };
     return state;
   })

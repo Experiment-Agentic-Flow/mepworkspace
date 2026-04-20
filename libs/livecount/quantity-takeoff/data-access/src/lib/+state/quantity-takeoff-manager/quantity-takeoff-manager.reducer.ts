@@ -6,7 +6,6 @@ import { Objects3DIdentifier } from '../../models/objects-3D-Identifier';
 
 export interface QuantityTakeoffManagerState {
   currentGridState: any;
-  isGridEdited: boolean;
   objects3DIdentifiers: Array<Objects3DIdentifier>;
   propertyCellDataToReset: PropertyResetRequest;
   isPropertyChangesetRemoved: boolean;
@@ -22,7 +21,6 @@ export interface QuantityTakeoffManagerState {
 
 export const initialTakeoffManagerState: QuantityTakeoffManagerState = {
   currentGridState: undefined,
-  isGridEdited: false,
   objects3DIdentifiers: [],
   propertyCellDataToReset: undefined,
   isPropertyChangesetRemoved: undefined,
@@ -59,10 +57,6 @@ export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManage
   on(quantityTakeoffManagerAction.setCurrentGridState, (state, action) => ({
     ...state,
     currentGridState: action.gridState,
-  })),
-  on(quantityTakeoffManagerAction.setGridEdited, (state, action) => ({
-    ...state,
-    isGridEdited: action.edited,
   })),
   on(quantityTakeoffManagerAction.setObjects3DIdentifiers, (state, action) => ({
     ...state,
