@@ -331,6 +331,11 @@ export abstract class SharedGraphicalTakeoffApi {
    * Toggles the visibility of the search text popup.
    */
   abstract toggleSearchText(): void;
+
+  /**
+   * Removes the overlay image from the canvas, if it exists.
+   */
+  abstract removeOverlayImage(): void;
 }
 
 /**
