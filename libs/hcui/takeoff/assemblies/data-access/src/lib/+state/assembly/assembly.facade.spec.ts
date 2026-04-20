@@ -22,8 +22,8 @@ describe('AssemblyFacade', () => {
     expect(subject).toBeTruthy();
   });
 
-  describe('assemblyType$', () => {
-    it('should provide the current assembly type from state', () => {
+  describe('assemblyType', () => {
+    it('should provide the current assembly type from state as observable and signal', () => {
       const expectedAssemblyType = AssemblyType.LengthAndCount;
       const storeMock = TestBed.inject(MockStore);
       storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyType, expectedAssemblyType);
@@ -31,8 +31,10 @@ describe('AssemblyFacade', () => {
       const subject = TestBed.inject(AssemblyFacade);
       let actualAssemblyType;
       subject.assemblyType$.subscribe((assemblyType) => (actualAssemblyType = assemblyType));
+      const actualAssemblyTypeFromSignal = subject.assemblyType()
 
       expect(actualAssemblyType).toEqual(expectedAssemblyType);
+      expect(actualAssemblyTypeFromSignal).toEqual(expectedAssemblyType);
     });
   });
 
@@ -136,7 +138,7 @@ describe('AssemblyFacade', () => {
       const subject = TestBed.inject(AssemblyFacade);
       subject.takeoffEdited(undefined);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(AssemblyAction.takeoffEdited({ drawingId: undefined }));
+      expect(dispatchSpy).toHaveBeenCalledWith(AssemblyAction.takeoffEdited({ drawingId: undefined as any }));
     });
   });
 

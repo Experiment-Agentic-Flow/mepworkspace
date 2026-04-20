@@ -2,7 +2,7 @@
   id="specializedTakeoffPanel"
   data-test="specializedTakeoffPanel"
   data-product-id="specializedTakeoffPanel"
-  [title]="'assembliesTakeoffFeature.takeoffPanel.takeoffSpecialized' | transloco"
+  [title]="`${featureScope}.specializedTakeoffPanel.panelTitle` | transloco"
   [showCloseBtn]="false"
   [confirmCancelEnabled]="true"
   (committed)="onTakeoffCommitted()"
@@ -12,59 +12,40 @@
   <div *mepFormTemplate="let form of 'details'">
     <div class="specialized-takeoff-container">
       <as-split direction="horizontal" class="horizontal-splitter-container">
-        <as-split-area [size]="30" [minSize]="30">
+        <as-split-area [size]="40" [minSize]="30">
           <as-split direction="vertical">
             <as-split-area>
               <div class="left-panel">
                 <dx-accordion
-                  id="wizardStagesAccordion"
+                  class="mep-collapsible"
+                  [keyExpr]="'key'"
                   [collapsible]="true"
-                  [dataSource]="accordionItems"
-                  [selectedItems]="accordionSelectedItems"
+                  [dataSource]="takeoffStages()"
+                  [selectedIndex]="selectedStageIndex"
                 >
-                  <div id="assemblyItemsHeading" *dxTemplate="let item of 'title'">{{ item.title | transloco }}</div>
+                  <div *dxTemplate="let item of 'title'">
+                    {{ item.title }}
+                  </div>
                   <div *dxTemplate="let item of 'item'">
-                    @if (item === accordionItems[0]) {
-                      <mep-assembly-takeoff-detail
-                        class="assembly-takeoff-detail"
-                        [takeoffForm]="form"
-                        [assemblyCategory]="specializedAssemblyCategory"
-                        [showDescription]="false"
-                        [showParallelRuns]="true"
-                      ></mep-assembly-takeoff-detail>
-                      <div class="panel-bottom-spacing"></div>
-                      <div class="details-section-title">
-                        {{ 'assembliesTakeoffFeature.assemblyItems.header' | transloco }}
-                      </div>
-                      <div class="panel-bottom-spacing"></div>
-                      <div class="assembly-items-container">
-                        <mep-assembly-items
-                          (addItemClicked)="onAddAssemblyItemClicked()"
-                          [assemblyCategory]="specializedAssemblyCategory"
-                        ></mep-assembly-items>
-                      </div>
-                      <div class="panel-bottom-spacing"></div>
-                      <mep-takeoff-pricing-and-labor
-                        class="takeoff-pricing-and-labor"
-                        [currency]="currency()"
-                        [showPriceQuantity]="false"
-                        [showLaborQuantity]="false"
-                        [priceColumnCaption]="'assembliesTakeoffFeature.takeoffPanel.priceColumnCaption' | transloco"
-                        [laborColumnCaption]="'assembliesTakeoffFeature.takeoffPanel.laborColumnCaption' | transloco"
-                      ></mep-takeoff-pricing-and-labor>
-                      <div class="panel-bottom-spacing"></div>
-                      <div class="add-assembly-button-container">
+                    <!-- Base Assembly Stage-->
+                    @if (item.key === TakeoffStage.BaseAssembly) {
+                      <mep-base-assembly [takeoffForm]="form"> </mep-base-assembly>
+
+                      <div class="add-button-container">
                         <button
                           id="addAssemblyButton"
-                          class="theme-button-primary btn-primary"
+                          class="theme-button-primary-outline"
                           type="button"
                           (click)="onAddBaseAssemblyClicked()"
                           [disabled]="!form.controls.takeoffMeasure?.valid"
                         >
-                          {{ 'assembliesTakeoffFeature.assemblyItemSearch.add' | transloco }}
+                          {{ `${featureScope}.specializedTakeoffPanel.add` | transloco }}
                         </button>
                       </div>
-                      <div class="panel-bottom-spacing"></div>
+                    }
+                    <!-- Accessories Stage -->
+                    @else if (item.key === TakeoffStage.Accessories) {
+                      Accessory assembly content goes here
                     }
                   </div>
                 </dx-accordion>
@@ -73,38 +54,39 @@
           </as-split>
         </as-split-area>
 
-        <as-split-area [size]="70" [minSize]="30">
+        <as-split-area [size]="60" [minSize]="30">
           <as-split direction="vertical">
             <as-split-area>
               <div class="right-panel">
                 <mep-item-description
-                  [formControl]="getSpecializedAssemblyDescriptionControl(form)"
+                  [formControl]="getAssemblyDescriptionControl(form)"
                   [isEditable]="true"
                   [isMultiLine]="false"
                   [isRequired]="true"
                 ></mep-item-description>
-                <div class="panel-bottom-spacing"></div>
 
                 <dx-accordion
                   id="wbsAccordion"
+                  class="mep-collapsible"
                   [collapsible]="true"
                   [dataSource]="wbsAccordionItems"
-                  [selectedItems]="wbsAccordionSelectedItems"
+                  [(selectedIndex)]="selectedWbsAccordianIndex"
                 >
-                  <div id="wbsAccordionHeading" *dxTemplate="let item of 'title'">{{ item.title | transloco }}</div>
+                  <div *dxTemplate="let item of 'title'">
+                    {{ item.title }}
+                  </div>
                   <div *dxTemplate="let item of 'item'">
                     <mep-wbs-select [form]="form" [isTitleVisible]="false" [useSuggestedTags]="true"></mep-wbs-select>
                   </div>
                 </dx-accordion>
-                <div class="panel-bottom-spacing"></div>
 
-                <div class="details-section-title">
-                  {{ 'assembliesTakeoffFeature.takeoffPanel.includedItems' | transloco }}
+                <!-- Pull content back up because the wbs dropdown component is too tall when expanded (due to size ng-select wrapper) -->
+                <div id="itemPreview" [style.margin-top.px]="selectedWbsAccordianIndex == 0 ? -25 : 0">
+                  <label class="theme-input-label" data-test-label="includedItems">
+                    {{ `${featureScope}.specializedTakeoffPanel.includedItems` | transloco }}
+                  </label>
+                  <mep-item-preview-grid></mep-item-preview-grid>
                 </div>
-                <div class="panel-bottom-spacing"></div>
-
-                <mep-item-preview-grid></mep-item-preview-grid>
-                <div class="panel-bottom-spacing"></div>
               </div>
             </as-split-area>
           </as-split>
@@ -117,20 +99,16 @@
     <div class="footer-summary">
       <div class="footer-summary-item">
         <span class="footer-summary-label">
-          {{ 'assembliesTakeoffFeature.takeoffPanel.footerLabor' | transloco }}
+          {{ `${featureScope}.specializedTakeoffPanel.footerLabor` | transloco }}
         </span>
         <span class="footer-summary-value">{{ footerLaborValue() | number: '1.3-3' }}</span>
       </div>
       <div class="footer-summary-item">
         <span class="footer-summary-label">
-          {{ 'assembliesTakeoffFeature.takeoffPanel.footerMaterial' | transloco }}({{ currencySymbol() }})
+          {{ `${featureScope}.specializedTakeoffPanel.footerMaterial` | transloco }}({{ currencySymbol() }})
         </span>
         <span class="footer-summary-value">{{ footerMaterialValue() | number: '1.2-2' }}</span>
       </div>
     </div>
   </ng-template>
 </mep-takeoff-panel>
-
-@if (isAssemblyItemSearchVisible) {
-  <mep-assembly-item-search (closeAssemblyItemSearch)="onAssemblyItemSearchClosed()"></mep-assembly-item-search>
-}

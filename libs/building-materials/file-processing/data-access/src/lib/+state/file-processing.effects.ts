@@ -64,9 +64,9 @@ export class FileProcessingEffects {
   loadManufacturers$ = createEffect(() =>
     this.actions$.pipe(
       ofType(FileProcessingActions.loadManufacturers),
-      switchMap(({ searchText }) =>
-        this.manufacturersService.getManufacturers(searchText).pipe(
-          map((response) => FileProcessingActions.loadManufacturersSuccess({ manufacturers: response.items })),
+      switchMap(() =>
+        this.manufacturersService.getManufacturers().pipe(
+          map((response) => FileProcessingActions.loadManufacturersSuccess({ manufacturers: response })),
           catchError((error) =>
             of(
               FileProcessingActions.loadManufacturersFailure({

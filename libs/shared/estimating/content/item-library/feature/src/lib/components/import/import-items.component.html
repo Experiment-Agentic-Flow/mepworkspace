@@ -18,7 +18,7 @@
         @if (invalidFileFormat) {
           <div class="dropZone-upload-area-error">
             <img class="uploadIcon" src="/assets/estimation/images/cloud-upload-error.svg" />
-            <span class="upload-area-message-error">{{ t('uploadAreaErrorMessage') }}</span>
+            <span class="upload-area-message-error">{{ t('uploadAreaErrorMessage', { fileType: importOptionSelected() === ImportOptions.accubidClassicImport ? '.zip' : '.csv' }) }}</span>
             <div id="dropZoneErrorMessageArea">
               <span>{{ t('uploadAreaDragFileHereMessage') }}</span>
               <span class="upload-area-browse-message-error">{{ t('uploadAreaBrowseMessage') }}</span>
@@ -32,7 +32,7 @@
         [dialogTrigger]="dropZoneContainer"
         [dropZone]="dropZoneContainer"
         [multiple]="false"
-        accept=".zip"
+        [accept]="importOptionSelected() === ImportOptions.accubidClassicImport ? '.zip' : '.csv'"
         [visible]="false"
         uploadMode="useButtons"
         (onValueChanged)="onFileUploadValueChanged($event)"

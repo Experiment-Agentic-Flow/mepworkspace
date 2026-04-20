@@ -10,6 +10,18 @@ export class ProjectsEffects {
   private readonly actions$ = inject(Actions);
   private readonly projectsService = inject(ProjectsService);
 
+  getTCProjects$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProjectsActions.getTCProjects),
+      mergeMap(() =>
+        this.projectsService.getTCProjects().pipe(
+          map((tcProjects) => ProjectsActions.getTCProjectsSuccess({ tcProjects })),
+          catchError((error) => of(ProjectsActions.getTCProjectsFailure({ error })))
+        )
+      )
+    )
+  );
+
   getProjects$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ProjectsActions.getProjects),

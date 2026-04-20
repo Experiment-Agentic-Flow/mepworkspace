@@ -9,10 +9,17 @@
               type="text"
               class="modus-wc-input modus-wc-text-input modus-wc-input-bordered modus-wc-input-md"
               [formControlName]="'tag'"
-              [placeholder]="t('wizard.steps.tags.addTagPlaceholder')"
+              [placeholder]="
+                isTagLimitReached()
+                  ? t('wizard.steps.tags.maxTagsPlaceholder', { max: maxTags })
+                  : t('wizard.steps.tags.addTagPlaceholder')
+              "
+              [attr.maxlength]="maxTagLength"
+              (focus)="onTagInputFocusChange(true)"
+              (blur)="onTagInputFocusChange(false)"
               (keydown)="onTagInputKeydown($event)"
             />
-            @if (suggestions().length > 0 || tagQuery()) {
+            @if (!isTagLimitReached() && (suggestions().length > 0 || tagQuery())) {
               <div class="wizard-step-form__suggestions-container">
                 <ul class="wizard-step-form__suggestions suggestions-title">
                   <li class="wizard-step-form__suggestion" role="presentation">
@@ -54,6 +61,9 @@
                 }
               </div>
             }
+            @if (isTagInputFocused() && !isTagLimitReached()) {
+              <div class="wizard-step-form__input-counter">{{ tagInputLength() }}/{{ maxTagLength }}</div>
+            }
           </div>
           <button
             [style.display]="'none'"
@@ -88,6 +98,7 @@
             }
           </ul>
         }
+        <div class="wizard-step-form__tags-counter">{{ tags().length }} {{ t('wizard.steps.tags.of') }} {{ maxTags }} {{ t('wizard.steps.tags.tags') }}</div>
       </div>
     </div>
   </fieldset>

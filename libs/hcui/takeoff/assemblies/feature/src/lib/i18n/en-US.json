@@ -2,15 +2,9 @@
   "takeoffPanel": {
     "takeoffAssembly": "Takeoff Assembly",
     "takeoffDesignation": "Takeoff Designation",
-    "takeoffSpecialized": "Takeoff Specialized Assembly",
-    "includedItems": "Included Items",
-    "footerLabor": "Labor (Hrs)",
-    "footerMaterial": "Material",
     "priceColumnCaption": "Price per Unit",
     "laborColumnCaption": "Labor per Unit",
     "accessoriesTitle": "Accessories",
-    "workBreakdownTitle": "Work Breakdowns",
-    "parallelRuns": "Parallel Runs",
     "assemblyDescriptionNotUnique": "Assembly Description must be unique",
     "key": "Key"
   },
@@ -53,5 +47,17 @@
     "title": "Add Item to Assembly",
     "add": "Add",
     "assemblyAddItemSuccess": "Successfully added item to the assembly"
+  },
+  "baseAssemblyStage": {
+    "parallelRuns": "Parallel Runs"
+  },
+  "specializedTakeoffPanel": {
+    "accessoriesTitle": "Accessories",
+    "add": "Add",
+    "footerLabor": "Labour (Hrs)",
+    "footerMaterial": "Material",
+    "includedItems": "Included Items",
+    "panelTitle": "Takeoff Specialized Assembly",
+    "workBreakdownTitle": "Work Breakdowns"
   }
 }

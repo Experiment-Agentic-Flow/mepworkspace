@@ -2,15 +2,8 @@
   "takeoffPanel": {
     "takeoffAssembly": "Bibliothèque d'assemblages",
     "takeoffDesignation": "Désignation de décollage",
-    "takeoffSpecialized": "Takeoff Specialized Assembly",
-    "includedItems": "Articles inclus",
-    "footerLabor": "Main d'œuvre (h)",
-    "footerMaterial": "Matériel",
     "priceColumnCaption": "Prix par unité",
     "laborColumnCaption": "Main d'œuvre par unité",
-    "accessoriesTitle": "Accessoires",
-    "workBreakdownTitle": "Subdivisions",
-    "parallelRuns": "Runs parallèles",
     "assemblyDescriptionNotUnique": "La description de l'assemblage doit être unique",
     "key": "Identifiant"
   },
@@ -53,5 +46,17 @@
     "title": "Ajouter l'article dans l'assemblage",
     "add": "Ajouter",
     "assemblyAddItemSuccess": "Article ajouté avec succès dans l'assemblage"
-  }
+  },
+  "baseAssemblyStage": {
+    "parallelRuns": "Runs parallèles"
+  },
+   "specializedTakeoffPanel": {
+    "accessoriesTitle": "Accessoires",
+    "add": "Ajouter",
+    "footerLabor": "Main d'œuvre (h)",
+    "footerMaterial": "Matériel",
+    "includedItems": "Articles inclus",
+    "panelTitle": "Takeoff Specialized Assembly",
+    "workBreakdownTitle": "Subdivisions"
+   }
 }

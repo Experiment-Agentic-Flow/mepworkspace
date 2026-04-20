@@ -5,7 +5,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
 import { BulkEditGridComponent } from '../bulkedit-grid/bulkedit-grid.component';
 import { BulkEditFacade, BulkEditGridOptions, ViewCablePatch, BulkEditApplyService, DisplayableViewCable, BulkEditFilterProviderService, DisplayableComplianceRules } from '@hcworkspace/electricaldomain/bulkedit/data-access'
-import { ViewCable, ReducedNeutral, NeutralSizeConductorOptions, CableSizeOptions, ComplianceRule } from '@hcworkspace/electricaldomain/cable/data-access';
+import { ViewCable, ReducedNeutral, NeutralSizeConductorOptions, CableSizeOptions, ComplianceRule, CableEuroClassification, CableEuroClassificationOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { EditorPreparingEvent } from 'devextreme/ui/data_grid';
 import CustomStore from 'devextreme/data/custom_store';
 import { firstValueFrom } from 'rxjs';
@@ -54,7 +54,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
   /**
    * Columns that support multi-edit propagation to other selected rows.
    */
-  private readonly multiEditColumns = ['name', 'description', 'cableTypeId', 'installationMethodId', 'connectionType',
+    private readonly multiEditColumns = ['name', 'description', 'cableTypeId', 'installationMethodId', 'euroClassification', 'connectionType',
     'cableNeutralSettingValue', 'length', 'temperature', 'distance', 'ciMode', 'ciOverride', 'sizeValue', 'earthFaultValue',
     'compliesTo5226201Or5226204', 'compliesTo5226202Or5226203', 'compliesTo5226204', 'soilThermalResistivityValue'] as const;
 
@@ -63,6 +63,8 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
    * Signals can't be awaited, so we convert once here.
    */
   private rowOptions$ = toObservable(this.bulkEditFacade.rowOptionsSignal);
+
+  private euroClassOptions : CableEuroClassificationOptions | undefined;
 
   private get projectId(): string {
     return this.route.parent?.snapshot.paramMap.get('projectId') ?? '';
@@ -189,6 +191,10 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       // Keep the display-only description for initial render
       connectionTypeDisplay: cable.connectionTypeDisplayName ?? '',
 
+      //Euro Classification
+      euroClassification: cable.euroClassification ?? null,
+      euroClassificationDisplay: `${cable.euroClassificationDisplayName?.euroClassDisplayName ?? ''} , ${cable.euroClassificationDisplayName?.smokeProductionDisplayName ?? ''} , ${cable.euroClassificationDisplayName?.flamingDropletsDisplayName ?? ''} , ${cable.euroClassificationDisplayName?.acidityDisplayName ?? ''}`,
+
       length: cable.cableLength?.length ?? null,
       
       isThermalSettingsAvailable: cable.cableThermalSettingsDisplayName?.available ?? false,
@@ -308,6 +314,15 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
           displayExpr: 'description',
         },
         calculateDisplayValue: (rowData: any) => this.resolveInstallationMethodDisplayText(rowData)
+      },
+      {
+        dataField: 'euroClassification',
+        caption: 'Euro Classification',
+        allowEditing: true,
+        width: 200,
+        minWidth: 150,
+        calculateDisplayValue: (rowData: any) => this.resolveEuroClassificationDisplayText(rowData),
+        editCellTemplate: 'euroClassCellTemplate',
       },
       {
         dataField: 'sizeValue',
@@ -735,6 +750,11 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       };
     }
 
+    if (event.dataField === 'euroClassificationDisplay' && !event.row?.data?.euroClassification) {
+      event.cancel = true;
+      return;
+    }
+
     if (event.dataField === 'cableNeutralSettingValue') {
       if (!event.row?.data?.cableNeutralSettingAvailable) {
         event.cancel = true;
@@ -999,6 +1019,10 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       };
     }
 
+    if('euroClassification' in newData) {
+      patch.euroClassification = newData.euroClassification as CableEuroClassification | null;
+    }
+
     // Step 2. Determine which multi-edit column was changed
     const changedMultiEditColumn = this.multiEditColumns.find((col) => col in newData);
     const selectedKeys = this.selectedRowKeys();
@@ -1116,6 +1140,12 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
     return this.formatCableTypeDisplay(desc, mat, codes);
   }
 
+  private resolveEuroClassificationDisplayText(rowData: any): string | null {
+    if (!rowData) return null;
+    const desc = rowData.euroClassificationDisplay || '';
+    return desc ? desc : null;
+  }
+
   /**
    * Creates a simple hash string from the relevant fields of a bulk-edit cable row.
    * Used to detect whether the row state has changed since we last fetched options.
@@ -1142,6 +1172,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
     setTimeout(() => {
       this.bulkEditFacade.getRowCableOptionsWithCurrentState(this.projectId, cableId, stateHash, currentState);
     });
+    
   }
 
   //

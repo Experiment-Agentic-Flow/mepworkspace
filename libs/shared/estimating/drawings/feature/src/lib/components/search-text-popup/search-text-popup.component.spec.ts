@@ -31,6 +31,7 @@ describe('SearchTextPopupComponent', () => {
                 canvas: {
                   close: 'Close',
                   nextResult: 'Next result',
+                  of: 'of',
                   previousResult: 'Previous result',
                   searchAllDrawings: 'Search all drawings',
                   searchText: 'Text search',
@@ -147,20 +148,48 @@ describe('SearchTextPopupComponent', () => {
     expect(dividerElements).toHaveLength(2);
   });
 
-  it('should close search text container when visible', () => {
-    isSearchTextVisibleSignal.set(true);
+  describe('closeSearchTextContainer', () => {
+    it('should toggle search text visibility when visible', () => {
+      isSearchTextVisibleSignal.set(true);
 
-    component.closeSearchTextContainer();
+      component.closeSearchTextContainer();
 
-    expect(sharedGraphicalTakeoffApi.toggleSearchText).toHaveBeenCalledTimes(1);
-  });
+      expect(sharedGraphicalTakeoffApi.toggleSearchText).toHaveBeenCalledTimes(1);
+    });
 
-  it('should not close search text container when hidden', () => {
-    isSearchTextVisibleSignal.set(false);
+    it('should clear search state when closing', () => {
+      showPopup();
+      TestBed.inject(ApplicationRef).tick();
+      component.searchText.set('panel');
+      component.performSearch();
 
-    component.closeSearchTextContainer();
+      component.closeSearchTextContainer();
 
-    expect(sharedGraphicalTakeoffApi.toggleSearchText).not.toHaveBeenCalled();
+      expect(component.searchText()).toBe('');
+      expect(component.searchResultsTotal()).toBeNull();
+      expect(component.currentResultIndex()).toBe(1);
+      expect(component.searchResultMatches().length).toBe(0);
+    });
+
+    it('should not toggle search text when hidden', () => {
+      isSearchTextVisibleSignal.set(false);
+
+      component.closeSearchTextContainer();
+
+      expect(sharedGraphicalTakeoffApi.toggleSearchText).not.toHaveBeenCalled();
+    });
+
+    it('should not clear search state when hidden', () => {
+      component.searchText.set('panel');
+      component.performSearch();
+      const matchesBefore = component.searchResultMatches().length;
+      isSearchTextVisibleSignal.set(false);
+
+      component.closeSearchTextContainer();
+
+      expect(component.searchText()).toBe('panel');
+      expect(component.searchResultMatches().length).toBe(matchesBefore);
+    });
   });
 
   it('should focus the input only when the input is available', () => {
@@ -199,5 +228,243 @@ describe('SearchTextPopupComponent', () => {
 
     expect(closeButton).toBeTruthy();
     expect(closeButton.getAttribute('title')).toBe('Close');
+  });
+
+  describe('performSearch', () => {
+    it('should not perform search when search text is empty', () => {
+      showPopup();
+      component.searchText.set('');
+
+      component.performSearch();
+      fixture.detectChanges();
+
+      expect(component.searchResultsTotal()).toBeNull();
+      expect(component.hasSearchBeenPerformed()).toBe(false);
+    });
+
+    it('should set search results and current index when search text is non-empty', () => {
+      showPopup();
+      component.searchText.set('panel');
+
+      component.performSearch();
+
+      expect(component.searchResultsTotal()).toBeGreaterThan(0);
+      expect(component.currentResultIndex()).toBe(1);
+      expect(component.hasSearchBeenPerformed()).toBe(true);
+      expect(component.hasSearchResults()).toBe(true);
+    });
+
+    it('should display the result count after a search', () => {
+      showPopup();
+      component.searchText.set('panel');
+
+      component.performSearch();
+      fixture.detectChanges();
+
+      const resultCount = fixture.nativeElement.querySelector('.search-result-count');
+
+      expect(resultCount).toBeTruthy();
+      expect(resultCount.textContent.trim()).toContain('of');
+    });
+
+    it('should not display the result count before a search is performed', () => {
+      showPopup();
+
+      const resultCount = fixture.nativeElement.querySelector('.search-result-count');
+
+      expect(resultCount).toBeNull();
+    });
+
+    it('should enable navigation buttons after a successful search', () => {
+      showPopup();
+      component.searchText.set('panel');
+
+      component.performSearch();
+      fixture.detectChanges();
+
+      const buttonElements = fixture.nativeElement.querySelectorAll('.search-text-nav-btn');
+
+      expect(buttonElements[0].disabled).toBe(false);
+      expect(buttonElements[1].disabled).toBe(false);
+    });
+
+    it('should enable the search all drawings button after a search', () => {
+      showPopup();
+      component.searchText.set('panel');
+
+      component.performSearch();
+      fixture.detectChanges();
+
+      const buttonElements = fixture.nativeElement.querySelectorAll('.search-text-nav-btn');
+
+      expect(buttonElements[2].disabled).toBe(false);
+    });
+
+    it('should disable navigation buttons and show "0 of 0" when there are no results', () => {
+      showPopup();
+      component.searchResultsTotal.set(0);
+      component.currentResultIndex.set(0);
+      fixture.detectChanges();
+
+      const resultCount = fixture.nativeElement.querySelector('.search-result-count');
+      const buttonElements = fixture.nativeElement.querySelectorAll('.search-text-nav-btn');
+
+      expect(resultCount.textContent.trim()).toBe('0 of 0');
+      expect(buttonElements[0].disabled).toBe(true);
+      expect(buttonElements[1].disabled).toBe(true);
+    });
+
+    it('should enable search all drawings when there are no results', () => {
+      showPopup();
+      component.searchResultsTotal.set(0);
+      component.currentResultIndex.set(0);
+      fixture.detectChanges();
+
+      const buttonElements = fixture.nativeElement.querySelectorAll('.search-text-nav-btn');
+
+      expect(buttonElements[2].disabled).toBe(false);
+    });
+  });
+
+  describe('navigatePrevious', () => {
+    it('should decrement current result index when index is greater than 1', () => {
+      component.searchResultsTotal.set(12);
+      component.currentResultIndex.set(5);
+
+      component.navigatePrevious();
+
+      expect(component.currentResultIndex()).toBe(4);
+    });
+
+    it('should not decrement current result index when index is 1', () => {
+      component.searchResultsTotal.set(12);
+      component.currentResultIndex.set(1);
+
+      component.navigatePrevious();
+
+      expect(component.currentResultIndex()).toBe(1);
+    });
+  });
+
+  describe('navigateNext', () => {
+    it('should increment current result index when index is less than total', () => {
+      component.searchResultsTotal.set(12);
+      component.currentResultIndex.set(5);
+
+      component.navigateNext();
+
+      expect(component.currentResultIndex()).toBe(6);
+    });
+
+    it('should not increment current result index when index equals total', () => {
+      component.searchResultsTotal.set(12);
+      component.currentResultIndex.set(12);
+
+      component.navigateNext();
+
+      expect(component.currentResultIndex()).toBe(12);
+    });
+  });
+
+  describe('clearSearch', () => {
+    it('should reset all search state signals when clearing', () => {
+      component.searchText.set('panel');
+      component.performSearch();
+
+      component.clearSearch();
+
+      expect(component.searchText()).toBe('');
+      expect(component.searchResultsTotal()).toBeNull();
+      expect(component.currentResultIndex()).toBe(1);
+      expect(component.searchResultMatches().length).toBe(0);
+      expect(component.hasSearchBeenPerformed()).toBe(false);
+    });
+
+    it('should focus the input after clearing', () => {
+      showPopup();
+      TestBed.inject(ApplicationRef).tick();
+      component.searchText.set('panel');
+      component.performSearch();
+
+      const inputElement = fixture.nativeElement.querySelector('.search-text-input') as HTMLInputElement;
+      const focusSpy = jest.spyOn(inputElement, 'focus');
+
+      component.clearSearch();
+
+      expect(focusSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should hide result count and disable all buttons after clearing', () => {
+      showPopup();
+      component.searchText.set('panel');
+      component.performSearch();
+      fixture.detectChanges();
+
+      component.clearSearch();
+      fixture.detectChanges();
+
+      const resultCount = fixture.nativeElement.querySelector('.search-result-count');
+      const buttonElements = fixture.nativeElement.querySelectorAll('.search-text-nav-btn');
+
+      expect(resultCount).toBeNull();
+      expect(buttonElements[0].disabled).toBe(true);
+      expect(buttonElements[1].disabled).toBe(true);
+      expect(buttonElements[2].disabled).toBe(true);
+    });
+  });
+
+  describe('searchResultMatches', () => {
+    it('should populate search result matches from mock OCR data when searching', () => {
+      component.searchText.set('panel');
+
+      component.performSearch();
+
+      expect(component.searchResultMatches().length).toBeGreaterThan(0);
+      expect(component.searchResultMatches().length).toBe(component.searchResultsTotal());
+    });
+
+    it('should match elements across multiple drawings', () => {
+      component.searchText.set('panel');
+
+      component.performSearch();
+
+      const uniqueDrawingIds = new Set(component.searchResultMatches().map((m) => m.drawingId));
+      expect(uniqueDrawingIds.size).toBeGreaterThan(1);
+    });
+
+    it('should perform case-insensitive search', () => {
+      component.searchText.set('PANEL');
+      component.performSearch();
+      const upperResults = component.searchResultMatches().length;
+
+      component.searchText.set('panel');
+      component.performSearch();
+      const lowerResults = component.searchResultMatches().length;
+
+      expect(upperResults).toBe(lowerResults);
+    });
+
+    it('should return no matches for text not present in mock data', () => {
+      component.searchText.set('xyznonexistent');
+
+      component.performSearch();
+
+      expect(component.searchResultMatches().length).toBe(0);
+      expect(component.searchResultsTotal()).toBe(0);
+      expect(component.currentResultIndex()).toBe(0);
+    });
+
+    it('should include drawingId and element in each match', () => {
+      component.searchText.set('panel');
+
+      component.performSearch();
+
+      const match = component.searchResultMatches()[0];
+      expect(match.drawingId).toBeTruthy();
+      expect(match.element).toBeTruthy();
+      expect(match.element.text).toBeTruthy();
+      expect(match.element.boundingBox).toBeDefined();
+    });
+
   });
 });
