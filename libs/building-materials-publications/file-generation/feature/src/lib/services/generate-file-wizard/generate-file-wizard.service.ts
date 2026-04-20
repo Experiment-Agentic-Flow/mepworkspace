@@ -15,7 +15,7 @@ import { IStepperItem } from '@trimble-oss/moduswebcomponents';
   providedIn: 'root',
 })
 export class GenerateFileWizardService {
-  private router = inject(Router);
+  private readonly router = inject(Router);
 
   private _currentStepIndex: number = 0;
   private _stepperConfig: IStepperItem[] = this.createInitialStepperConfig();
@@ -103,7 +103,7 @@ export class GenerateFileWizardService {
     this.router.navigate(['/file-generation/dashboard']);
   }
 
-  generateFile(): void {
+  completeWizard(): void {
     this.markStepAsCompleted(this._currentStepIndex, true);
     this.resetWizardState();
     this.router.navigate(['/file-generation/dashboard']);

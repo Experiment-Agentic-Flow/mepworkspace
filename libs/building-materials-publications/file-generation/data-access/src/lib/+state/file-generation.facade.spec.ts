@@ -5,6 +5,7 @@ import { Store, StoreModule } from '@ngrx/store';
 import { firstValueFrom } from 'rxjs';
 
 import {
+  ExportParameters,
   FieldSet,
   FileGenerationEntity,
   Format,
@@ -191,6 +192,23 @@ describe('FileGenerationFacade', () => {
       facade.getFieldSets();
 
       expect(dispatchSpy).toHaveBeenCalledWith(FileGenerationActions.loadFieldSets());
+    });
+
+    it('should dispatch createExport action when createExport() is called', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const exportData = {
+        selectionId: 1,
+        manufacturerName: 'Test Manufacturer',
+        publicationType: 'ED',
+        formatId: 1,
+        fieldSetId: 1,
+        manufacturerUCC: '12345',
+        cancelDate: '03/30/2026',
+      } as ExportParameters;
+
+      facade.createExport(exportData);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(FileGenerationActions.createExport({ exportData }));
     });
 
     it('should handle loadFileGenerationFailure action', async () => {
