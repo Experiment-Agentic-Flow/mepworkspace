@@ -26,7 +26,7 @@
                 #workshopEditorInput
                 class="shop-structure__name-input"
                 [value]="workshop.draftName"
-                [attr.data-workshop-id]="workshop.index"
+                [attr.data-index]="workshop.index"
                 [attr.maxlength]="maxNameLength"
                 [placeholder]="'settings.shopStructure.workshopNamePlaceholder' | transloco"
                 (input)="updateDraftName(workshop.index, $any($event.target).value)"
