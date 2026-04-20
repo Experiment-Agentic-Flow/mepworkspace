@@ -3,7 +3,7 @@ import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, OnDestroy, OnInit,
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { BulkEditApplyService, BulkEditFacade, BulkEditFilterProviderService, BulkEditGridOptions, DisplayableComplianceRules, DisplayableViewCable, ViewCablePatch } from '@hcworkspace/electricaldomain/bulkedit/data-access';
-import { CableEuroClassification, CableEuroClassificationOptions, CableSizeOptions, ComplianceRule, NeutralSizeConductorOptions, ReducedNeutral, ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
+import { CableEuroClassification, CableSizeOptions, ComplianceRule, NeutralSizeConductorOptions, ReducedNeutral, ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
 import CustomStore from 'devextreme/data/custom_store';
@@ -64,8 +64,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
    * Signals can't be awaited, so we convert once here.
    */
   private rowOptions$ = toObservable(this.bulkEditFacade.rowOptionsSignal);
-
-  private euroClassOptions : CableEuroClassificationOptions | undefined;
 
   private get projectId(): string {
     return this.route.parent?.snapshot.paramMap.get('projectId') ?? '';
@@ -253,7 +251,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       configurationValue: (cable.displayableConfiguration?.available ?? false)
         ? (cable.configuration ?? null)
         : null,
-      configurationDisplay: cable.displayableConfiguration.configurationDisplayName ?? '',
+      configurationDisplay: cable.displayableConfiguration?.configurationDisplayName ?? '',
       configurationAvailable: cable.displayableConfiguration?.available ?? false,
 
       conduitTrunkingMaterialValue: (cable.displayableConduitTrunkingMaterial?.available ?? false)
@@ -539,9 +537,9 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         },
         cssClass: 'narrow-column-header',
         dataType: 'string',
+        allowEditing: true,
         width: 90,
         minWidth: 70,
-        allowEditing: true,
         lookup: {
           dataSource: [
             { value: 'Yes', text: 'Yes' },
@@ -561,9 +559,9 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         },
         cssClass: 'narrow-column-header',
         dataType: 'string',
+        allowEditing: true,
         width: 90,
         minWidth: 70,
-        allowEditing: true,
         lookup: {
           dataSource: [
             { value: 'Yes', text: 'Yes' },
@@ -1113,7 +1111,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
           if ('soilThermalResistivityValue' in newData && !otherCable.displayableInGroundProperties?.soilThermalResistivitySelOptionsAvailable) continue;
 
           // Skip rows where Thermal Settings is not available
-          if ('temperature' in newData && !otherCable.cableThermalSettingsDisplayName.available) continue;
+          if ('temperature' in newData && !otherCable.cableThermalSettingsDisplayName?.available) continue;
 
           // Skip rows where Thermal Insulation is not available
           if (('distance' in newData || 'ciMode' in newData || 'ciOverride' in newData) && !otherCable.isCableThermalInsulationAvailable) continue;
@@ -1306,9 +1304,9 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
     const display = cable.cableNeutralSettingDisplayName;
 
     if (setting.reducedNeutral === ReducedNeutral.Auto || setting.reducedNeutral === ReducedNeutral.Double) {
-      return display.reducedNeutralDisplayName ?? '';
+      return display?.reducedNeutralDisplayName ?? '';
     }
-    return display.reducedNeutralSizeIdDisplayName ?? '';
+    return display?.reducedNeutralSizeIdDisplayName ?? '';
   }
 
   /**
@@ -2215,7 +2213,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       loadMode: 'raw',
       load: () => {
         const cached = this.bulkEditFacade.rowOptionsSignal()[cableId];
-        if (cached?.options?.conduitTrunkingMaterial?.conduitTrunkingMaterial.availableOptions) {
+        if (cached?.options?.conduitTrunkingMaterial?.conduitTrunkingMaterial?.availableOptions) {
           return Promise.resolve(this.mapOptions(cached.options.conduitTrunkingMaterial.conduitTrunkingMaterial.availableOptions));
         }
         const stubItem = currentValue != null && currentDisplayText
@@ -2224,8 +2222,8 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         return firstValueFrom(
           this.rowOptions$.pipe(
             map((opts) => opts[cableId]),
-            filter((rowOpt) => !!rowOpt?.options?.conduitTrunkingMaterial?.conduitTrunkingMaterial.availableOptions && !rowOpt.loading),
-            map((rowOpt) => this.mapOptions(rowOpt!.options!.conduitTrunkingMaterial!.conduitTrunkingMaterial.availableOptions))
+            filter((rowOpt) => !!rowOpt?.options?.conduitTrunkingMaterial?.conduitTrunkingMaterial?.availableOptions && !rowOpt.loading),
+            map((rowOpt) => this.mapOptions(rowOpt!.options!.conduitTrunkingMaterial!.conduitTrunkingMaterial!.availableOptions))
           )
         ).catch(() => stubItem);
       },
