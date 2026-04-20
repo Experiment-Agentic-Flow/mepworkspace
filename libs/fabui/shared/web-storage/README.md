@@ -35,10 +35,19 @@ interface WebStorageContext<T> {
 | `Local` | `localStorage` only | `localStorage` |
 | `Hybrid` | `sessionStorage` first, falls back to `localStorage` | both storages |
 
-### Key prefixing
+### Key format and tenant/user scoping
 
-Every key is stored as `{keyPrefix}{context.key}`. The default prefix is `fabui.`  
-(e.g. `fabui.projects.project-list.filter`).
+Every key is stored as `{compoundPrefix}--c:{context.key}`.  
+The compound prefix is built from `keyPrefix`, `tenantId`, and `userId` according to the following rules:
+
+| `tenantId` | `userId` | Compound prefix | Full key example |
+|---|---|---|---|
+| `null` | `null` | `keyPrefix` | `fabui--c:projects.project-list.filter` |
+| set | `null` | `keyPrefix--t:{tenantId}` | `fabui--t:myshop--c:projects.project-list.filter` |
+| `null` | set | `keyPrefix--u:{userId}` | `fabui--u:mike--c:projects.project-list.filter` |
+| set | set | `keyPrefix--t:{tenantId}--u:{userId}` | `fabui--t:myshop--u:mike--c:projects.project-list.filter` |
+
+`tenantId` and `userId` are read dynamically on every operation — they can be mutated on the config object after the service is created (e.g. after login) without recreating the service.
 
 ---
 
@@ -49,7 +58,9 @@ Every key is stored as `{keyPrefix}{context.key}`. The default prefix is `fabui.
 ```ts
 // apps/fabui/src/app/module-configs/web-storage.config.ts
 export const webStorageConfig: WebStorageDataAccessConfig = {
-  keyPrefix: 'fabui.',
+  keyPrefix: 'fabui',
+  tenantId: null,   // updated after login
+  userId: null,     // updated after login
 };
 
 // apps/fabui/src/app/app.module.ts
@@ -59,6 +70,14 @@ export const webStorageConfig: WebStorageDataAccessConfig = {
   ],
 })
 export class AppModule {}
+```
+
+After the user authenticates, mutate the config object directly — the service picks up the new values on the next operation without any restart:
+
+```ts
+// e.g. inside an auth effect / login handler
+webStorageConfig.tenantId = loggedInUser.tenantId;
+webStorageConfig.userId   = loggedInUser.id;
 ```
 
 ### 2 — Declare storage contexts and register `WEB_STORAGE_SCOPE` providers
@@ -224,3 +243,7 @@ Key test scenarios:
 - `watch()` signal reactivity (set, remove, cross-tab `StorageEvent`)
 - Graceful handling of unavailable storage APIs
 - Listener cleanup on service destruction
+- Compound prefix: key format for all `tenantId`/`userId` combinations
+- Data isolation between tenants and between users within the same tenant
+- Dynamic `tenantId`/`userId` update after service creation
+- `StorageEvent` routing with compound prefix (valid match and prefix mismatch)
