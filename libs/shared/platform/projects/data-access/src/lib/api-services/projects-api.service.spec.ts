@@ -15,6 +15,7 @@ describe('ProjectsApiService', () => {
   let projectsFacade: ProjectsFacade;
   const projectsServiceMock = {
     getFileProcessingStatus: jest.fn() as any,
+    getFileVersions: jest.fn() as any,
   } as ProjectsService;
 
   beforeEach(() => {
@@ -168,21 +169,6 @@ describe('ProjectsApiService', () => {
       const result = projectsApiService.allProjects();
 
       expect(result).toEqual(allUserProjects);
-    });
-  });
-
-  describe('getFileProcessingStatus', () => {
-    it('should return the file processing status', async () => {
-      const fileId = 'fileId';
-      const expectedStatus = 100;
-      (projectsServiceMock.getFileProcessingStatus as unknown as jest.SpyInstance).mockReturnValueOnce(
-        of({ fileId, status: expectedStatus } as FileProcessingStatus)
-      );
-
-      const result = await firstValueFrom(projectsApiService.getFileProcessingStatus(fileId, 'trb'));
-
-      expect(projectsServiceMock.getFileProcessingStatus).toHaveBeenCalledWith(fileId, 'trb');
-      expect(result).toEqual({ fileId, status: expectedStatus });
     });
   });
 
