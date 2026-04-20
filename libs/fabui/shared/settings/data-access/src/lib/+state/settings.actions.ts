@@ -1,11 +1,9 @@
+import { Workshop } from '@hcworkspace/fabui/shared/settings';
 import { createAction, props } from '@ngrx/store';
-import { SettingsResponse } from '../services/settings.service';
 
-export const getSettings = createAction('[FabSettings] Get Settings');
-
-export const getSettingsSuccess = createAction(
-  '[FabSettings] Get Settings Success',
-  props<{ workshops: string[]; response: SettingsResponse }>()
+export const getWorkshops = createAction('[FabSettings] Get Workshops', props<{ apiMessagesContext?: string }>());
+export const getWorkshopsSuccess = createAction(
+  '[FabSettings] Get Workshops Success',
+  props<{ workshops: Workshop[] }>()
 );
-
-export const getSettingsFailure = createAction('[FabSettings] Get Settings Failure', props<{ error: unknown }>());
+export const getWorkshopsFailure = createAction('[FabSettings] Get Workshops Failure', props<{ error: unknown }>());

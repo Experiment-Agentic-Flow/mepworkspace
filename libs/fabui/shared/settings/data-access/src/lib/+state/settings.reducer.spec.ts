@@ -1,9 +1,10 @@
+import { Workshop } from '@hcworkspace/fabui/shared/settings';
 import * as SettingsActions from './settings.actions';
 import { initialState, settingsReducer } from './settings.reducer';
 
 describe('settingsReducer', () => {
-  it('should set loading on getSettings', () => {
-    const action = SettingsActions.getSettings();
+  it('should set loading on getWorkshops', () => {
+    const action = SettingsActions.getWorkshops({});
     const result = settingsReducer(initialState, action);
 
     expect(result.loading).toBe(true);
@@ -11,10 +12,9 @@ describe('settingsReducer', () => {
   });
 
   it('should set workshops on success', () => {
-    const workshops = ['Fabrication Bay A'];
-    const action = SettingsActions.getSettingsSuccess({
+    const workshops: Workshop[] = [{ id: '1', name: 'Fabrication Bay A' }];
+    const action = SettingsActions.getWorkshopsSuccess({
       workshops,
-      response: { workshops },
     });
     const result = settingsReducer(initialState, action);
 
@@ -24,7 +24,7 @@ describe('settingsReducer', () => {
 
   it('should set error on failure', () => {
     const error = { status: 500 };
-    const action = SettingsActions.getSettingsFailure({ error });
+    const action = SettingsActions.getWorkshopsFailure({ error });
     const result = settingsReducer(initialState, action);
 
     expect(result.error).toEqual(error);

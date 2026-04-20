@@ -1,10 +1,11 @@
+import { Workshop } from '@hcworkspace/fabui/shared/settings';
 import { createReducer, on } from '@ngrx/store';
 import * as SettingsActions from './settings.actions';
 
 export const SETTINGS_FEATURE_KEY = 'fabSettings';
 
 export interface SettingsState {
-  workshops: string[];
+  workshops: Workshop[];
   loading: boolean;
   error: unknown;
 }
@@ -17,18 +18,18 @@ export const initialState: SettingsState = {
 
 export const settingsReducer = createReducer(
   initialState,
-  on(SettingsActions.getSettings, (state) => ({
+  on(SettingsActions.getWorkshops, (state) => ({
     ...state,
     loading: true,
     error: null,
   })),
-  on(SettingsActions.getSettingsSuccess, (state, { workshops }) => ({
+  on(SettingsActions.getWorkshopsSuccess, (state, { workshops }) => ({
     ...state,
     workshops,
     loading: false,
     error: null,
   })),
-  on(SettingsActions.getSettingsFailure, (state, { error }) => ({
+  on(SettingsActions.getWorkshopsFailure, (state, { error }) => ({
     ...state,
     loading: false,
     error,

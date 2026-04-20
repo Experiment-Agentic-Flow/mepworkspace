@@ -9,18 +9,17 @@ export class SettingsEffects {
   private readonly actions$ = inject(Actions);
   private readonly settingsService = inject(SettingsService);
 
-  getSettings$ = createEffect(() =>
+  getWorkshops$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(SettingsActions.getSettings),
-      mergeMap(() =>
-        this.settingsService.getSettings().pipe(
+      ofType(SettingsActions.getWorkshops),
+      mergeMap((action) =>
+        this.settingsService.getWorkshops(action.apiMessagesContext).pipe(
           map((response) =>
-            SettingsActions.getSettingsSuccess({
-              workshops: response.workshops ?? [],
-              response,
+            SettingsActions.getWorkshopsSuccess({
+              workshops: response ?? [],
             })
           ),
-          catchError((error) => of(SettingsActions.getSettingsFailure({ error })))
+          catchError((error) => of(SettingsActions.getWorkshopsFailure({ error })))
         )
       )
     )

@@ -1,9 +1,11 @@
+import { Workshop } from '@hcworkspace/fabui/shared/settings';
 import { SettingsState } from './settings.reducer';
 import { settingsQuery } from './settings.selectors';
 
 describe('settingsQuery', () => {
+  const workshops: Workshop[] = [{ id: '1', name: 'Fabrication Bay A' }];
   const state: SettingsState = {
-    workshops: ['Fabrication Bay A'],
+    workshops,
     loading: true,
     error: { status: 500 },
   };
