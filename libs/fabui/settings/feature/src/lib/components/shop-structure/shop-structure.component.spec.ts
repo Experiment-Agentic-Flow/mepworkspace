@@ -65,7 +65,7 @@ describe('ShopStructureComponent', () => {
     const newWorkshop = workshops[workshops.length - 1];
 
     expect(workshops).toHaveLength(4);
-    expect(newWorkshop).toEqual({ id: 4, name: '', draftName: '', isEditing: true, isNew: true });
+    expect(newWorkshop).toEqual({ index: 4, name: '', draftName: '', isEditing: true, isNew: true });
     expect(focusSpy).toHaveBeenCalledWith(4);
   });
 
@@ -74,9 +74,9 @@ describe('ShopStructureComponent', () => {
 
     component.editWorkshop(2);
 
-    const edited = component.workshops().find((item) => item.id === 2);
+    const edited = component.workshops().find((item) => item.index === 2);
 
-    expect(edited).toMatchObject({ id: 2, isEditing: true, draftName: 'Fabrication Bay B' });
+    expect(edited).toMatchObject({ index: 2, isEditing: true, draftName: 'Fabrication Bay B' });
     expect(focusSpy).toHaveBeenCalledWith(2);
   });
 
@@ -85,56 +85,56 @@ describe('ShopStructureComponent', () => {
 
     component.updateDraftName(1, longName);
 
-    const workshop = component.workshops().find((item) => item.id === 1);
+    const workshop = component.workshops().find((item) => item.index === 1);
 
     expect(workshop?.draftName).toBe('A'.repeat(component.maxNameLength));
   });
 
   it('should accept and trim draft name when confirmWorkshop is called', () => {
     component.workshops.set([
-      { id: 1, name: 'Fabrication Bay A', draftName: '  New Name  ', isEditing: true, isNew: false },
+      { index: 1, name: 'Fabrication Bay A', draftName: '  New Name  ', isEditing: true, isNew: false },
     ]);
 
     component.confirmWorkshop(1);
 
     expect(component.workshops()).toEqual([
-      { id: 1, name: 'New Name', draftName: 'New Name', isEditing: false, isNew: false },
+      { index: 1, name: 'New Name', draftName: 'New Name', isEditing: false, isNew: false },
     ]);
   });
 
   it('should remove row when cancelWorkshopEdit is called for a new workshop', () => {
     component.workshops.set([
-      { id: 1, name: 'Fabrication Bay A', draftName: 'Fabrication Bay A', isEditing: false, isNew: false },
-      { id: 4, name: '', draftName: 'Draft', isEditing: true, isNew: true },
+      { index: 1, name: 'Fabrication Bay A', draftName: 'Fabrication Bay A', isEditing: false, isNew: false },
+      { index: 4, name: '', draftName: 'Draft', isEditing: true, isNew: true },
     ]);
 
     component.cancelWorkshopEdit(4);
 
     expect(component.workshops()).toEqual([
-      { id: 1, name: 'Fabrication Bay A', draftName: 'Fabrication Bay A', isEditing: false, isNew: false },
+      { index: 1, name: 'Fabrication Bay A', draftName: 'Fabrication Bay A', isEditing: false, isNew: false },
     ]);
   });
 
   it('should restore original value when cancelWorkshopEdit is called for an existing workshop', () => {
     component.workshops.set([
-      { id: 2, name: 'Fabrication Bay B', draftName: 'Temporary', isEditing: true, isNew: false },
+      { index: 2, name: 'Fabrication Bay B', draftName: 'Temporary', isEditing: true, isNew: false },
     ]);
 
     component.cancelWorkshopEdit(2);
 
     expect(component.workshops()).toEqual([
-      { id: 2, name: 'Fabrication Bay B', draftName: 'Fabrication Bay B', isEditing: false, isNew: false },
+      { index: 2, name: 'Fabrication Bay B', draftName: 'Fabrication Bay B', isEditing: false, isNew: false },
     ]);
   });
 
   it('should return true when draft has non-whitespace characters', () => {
-    const valid = component.isDraftValid({ id: 1, name: 'A', draftName: 'Valid', isEditing: true, isNew: false });
+    const valid = component.isDraftValid({ index: 1, name: 'A', draftName: 'Valid', isEditing: true, isNew: false });
 
     expect(valid).toBe(true);
   });
 
   it('should return false when draft is only whitespace', () => {
-    const valid = component.isDraftValid({ id: 1, name: 'A', draftName: '   ', isEditing: true, isNew: false });
+    const valid = component.isDraftValid({ index: 1, name: 'A', draftName: '   ', isEditing: true, isNew: false });
 
     expect(valid).toBe(false);
   });
@@ -142,7 +142,7 @@ describe('ShopStructureComponent', () => {
   it('should remove workshop when deleteWorkshop is called', () => {
     component.deleteWorkshop(2);
 
-    expect(component.workshops().map((item) => item.id)).toEqual([1, 3]);
+    expect(component.workshops().map((item) => item.index)).toEqual([1, 3]);
   });
 
   it('should not throw when focusEditorForWorkshop runs without matching input', () => {
@@ -175,7 +175,7 @@ describe('ShopStructureComponent', () => {
   });
 
   it('should confirm workshop when Enter is pressed and draft is valid', () => {
-    component.workshops.set([{ id: 1, name: 'A', draftName: 'Valid Name', isEditing: true, isNew: false }]);
+    component.workshops.set([{ index: 1, name: 'A', draftName: 'Valid Name', isEditing: true, isNew: false }]);
     fixture.detectChanges();
 
     const confirmSpy = jest.spyOn(component, 'confirmWorkshop');
@@ -187,7 +187,7 @@ describe('ShopStructureComponent', () => {
   });
 
   it('should not confirm workshop when Enter is pressed and draft is invalid', () => {
-    component.workshops.set([{ id: 1, name: 'A', draftName: '   ', isEditing: true, isNew: false }]);
+    component.workshops.set([{ index: 1, name: 'A', draftName: '   ', isEditing: true, isNew: false }]);
     fixture.detectChanges();
 
     const confirmSpy = jest.spyOn(component, 'confirmWorkshop');
@@ -199,7 +199,7 @@ describe('ShopStructureComponent', () => {
   });
 
   it('should cancel workshop edit when Escape is pressed', () => {
-    component.workshops.set([{ id: 1, name: 'A', draftName: 'Updated', isEditing: true, isNew: false }]);
+    component.workshops.set([{ index: 1, name: 'A', draftName: 'Updated', isEditing: true, isNew: false }]);
     fixture.detectChanges();
 
     const cancelSpy = jest.spyOn(component, 'cancelWorkshopEdit');
