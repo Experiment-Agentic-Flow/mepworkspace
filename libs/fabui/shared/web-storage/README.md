@@ -1,57 +1,224 @@
-# fabui-shared-web-storage
+# fabui/shared/web-storage
 
-Reusable, typed web storage contexts for FabUI.
+Typed, signal-aware browser storage abstraction for the **FabUI** application.  
+Wraps `sessionStorage` and `localStorage` behind a unified service with optional cross-tab synchronisation.
 
-## Usage
+---
 
-```typescript
-import { WebStorageBehavior, WebStorageContext } from '@hcworkspace/fabui/shared/web-storage/model';
-import { WebStorageService } from '@hcworkspace/fabui/shared/web-storage/data-access';
+## Packages
 
-interface UserFilterState {
-  search: string;
-  page: number;
-}
+| Nx project | Import path | Purpose |
+|---|---|---|
+| `fabui-shared-web-storage-model` | `@hcworkspace/fabui/shared/web-storage/model` | Shared types and DI tokens |
+| `fabui-shared-web-storage-data-access` | `@hcworkspace/fabui/shared/web-storage/data-access` | `WebStorageService` + NgModule bootstrap |
 
-const USER_FILTER_CONTEXT: WebStorageContext<UserFilterState> = {
-  key: 'projects.project-list.filter',
-  behavior: WebStorageBehavior.Hybrid,
-};
+---
 
-// Inject in a component or service
-constructor(private readonly storage: WebStorageService) {}
+## Concepts
 
-saveFilter(state: UserFilterState) {
-  this.storage.set(USER_FILTER_CONTEXT, state);
-}
+### `WebStorageContext<T>`
 
-loadFilter() {
-  return this.storage.get(USER_FILTER_CONTEXT);
+A descriptor object that tells the service **where** and **how** to persist a value.
+
+```ts
+interface WebStorageContext<T> {
+  key: string;              // storage key suffix (prefix is added by config)
+  behavior: WebStorageBehavior;
 }
 ```
 
-## Configuration
+### `WebStorageBehavior`
 
-Register contexts and optional key prefix in the app module:
+| Value | Reads from | Writes to |
+|---|---|---|
+| `Session` | `sessionStorage` only | `sessionStorage` |
+| `Local` | `localStorage` only | `localStorage` |
+| `Hybrid` | `sessionStorage` first, falls back to `localStorage` | both storages |
 
-```typescript
-import { FabuiWebStorageDataAccessModule } from '@hcworkspace/fabui/shared/web-storage/data-access';
-import { WebStorageBehavior, WebStorageContext } from '@hcworkspace/fabui/shared/web-storage/model';
+### Key prefixing
 
-const CONTEXTS: WebStorageContext<unknown>[] = [
-  {
-    key: 'projects.project-list.filter',
-    behavior: WebStorageBehavior.Hybrid,
-  },
-];
+Every key is stored as `{keyPrefix}{context.key}`. The default prefix is `fabui.`  
+(e.g. `fabui.projects.project-list.filter`).
 
+---
+
+## Setup
+
+### 1 — Register the module in `AppModule`
+
+```ts
+// apps/fabui/src/app/module-configs/web-storage.config.ts
+export const webStorageConfig: WebStorageDataAccessConfig = {
+  keyPrefix: 'fabui.',
+};
+
+// apps/fabui/src/app/app.module.ts
 @NgModule({
   imports: [
-    FabuiWebStorageDataAccessModule.forRoot({
-      contexts: CONTEXTS,
-      keyPrefix: 'fabui.'
-    })
-  ]
+    FabuiWebStorageDataAccessModule.forRoot(webStorageConfig),
+  ],
 })
 export class AppModule {}
 ```
+
+### 2 — Declare storage contexts and register `WEB_STORAGE_SCOPE` providers
+
+Define contexts in a `web-storage.scope.ts` file inside the relevant `data-access` library.  
+Register them with the `WEB_STORAGE_SCOPE` multi-token so `clear()` (without arguments) knows which keys belong to this feature.
+
+```ts
+// libs/fabui/projects/data-access/src/lib/web-storage.scope.ts
+import { Provider } from '@angular/core';
+import { WEB_STORAGE_SCOPE, WebStorageBehavior, WebStorageContext } from '@hcworkspace/fabui/shared/web-storage/model';
+
+export const PROJECT_WIZARD_FORM_DATA_CONTEXT: WebStorageContext<ProjectWizardFormData> = {
+  key: 'projects.project-wizard.form-data',
+  behavior: WebStorageBehavior.Session,      // cleared when the tab closes
+};
+
+export const PROJECT_LIST_FILTER_CONTEXT: WebStorageContext<ProjectListFilterState> = {
+  key: 'projects.project-list.filter',
+  behavior: WebStorageBehavior.Hybrid,       // persists across tabs via localStorage, overridden per-session
+};
+
+export const projectsWebStorageScopeProviders: Provider[] = [
+  { provide: WEB_STORAGE_SCOPE, useValue: PROJECT_WIZARD_FORM_DATA_CONTEXT, multi: true },
+  { provide: WEB_STORAGE_SCOPE, useValue: PROJECT_LIST_FILTER_CONTEXT, multi: true },
+];
+```
+
+---
+
+## API — `WebStorageService`
+
+Inject `WebStorageService` (provided in root) directly into any standalone component or service.
+
+### `get<T>(context): T | undefined`
+
+Reads a value from the appropriate storage tier.  
+Returns `undefined` if the key is absent or the stored JSON is corrupted.
+
+```ts
+const stored = this.webStorage.get(PROJECT_LIST_FILTER_CONTEXT);
+```
+
+### `set<T>(context, value): void`
+
+Serialises `value` as JSON and writes it according to the context behavior.  
+Also updates any active `watch()` signal for the same context.
+
+```ts
+this.webStorage.set(PROJECT_WIZARD_FORM_DATA_CONTEXT, draft);
+```
+
+### `remove<T>(context): void`
+
+Deletes the key from the relevant storage tier(s) and resets the signal to `undefined`.
+
+```ts
+this.webStorage.remove(PROJECT_WIZARD_FORM_DATA_CONTEXT);
+```
+
+### `clear(context?): void`
+
+- Called **with** a context → equivalent to `remove(context)`.
+- Called **without** a context → removes every context registered via `WEB_STORAGE_SCOPE`.
+
+```ts
+this.webStorage.clear();                           // remove all registered contexts
+this.webStorage.clear(PROJECT_LIST_FILTER_CONTEXT); // remove one context
+```
+
+### `watch<T>(context): Signal<T | undefined>`
+
+Returns an Angular `Signal` that stays in sync with storage writes made through the service **and** with native `StorageEvent` updates fired by other browser tabs (local storage only).  
+Multiple calls with the same context return the same signal instance.
+
+```ts
+readonly filterState = this.webStorage.watch(PROJECT_LIST_FILTER_CONTEXT);
+// use in template: {{ filterState()?.viewMode }}
+```
+
+---
+
+## Usage in FabUI projects
+
+### Project Wizard — session draft persistence
+
+`ProjectWizardComponent` restores a draft on construction and auto-saves it on every change via an Angular `effect`:
+
+```ts
+// libs/fabui/projects/feature – project-wizard.component.ts
+constructor() {
+  const storedDraft = this.webStorage.get(PROJECT_WIZARD_FORM_DATA_CONTEXT);
+  if (storedDraft) {
+    this.draft.set({ ...INITIAL_PROJECT_DRAFT, ...storedDraft });
+  }
+
+  effect(() => {
+    this.webStorage.set(PROJECT_WIZARD_FORM_DATA_CONTEXT, this.draft() as ProjectWizardFormData);
+  });
+}
+```
+
+The draft is scoped to `Session` storage, so it is cleared automatically when the browser tab closes.
+
+### Project List — filter state persistence
+
+`ProjectListPageComponent` reads the stored filter state during URL query-param synchronisation and falls back to defaults when params are absent:
+
+```ts
+// libs/fabui/projects/feature – project-list-page.component.ts
+constructor() {
+  const storedState = this.webStorage.get(PROJECT_LIST_FILTER_CONTEXT);
+
+  this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
+    const nextViewMode = this.isViewMode(params.get('view'))
+      ? params.get('view')!
+      : (storedState?.viewMode ?? 'grid');
+    this.viewMode.set(nextViewMode);
+    // … similar for searchTerm, sortField, sortOrder, etc.
+  });
+}
+```
+
+`Hybrid` behavior keeps the filter alive across reloads (localStorage) while still allowing per-session overrides (sessionStorage takes precedence).
+
+---
+
+## Cross-tab synchronisation
+
+The service attaches a native `storage` event listener during construction.  
+When another browser tab writes to `localStorage` and fires a `StorageEvent`, the corresponding `watch()` signal is updated automatically — no polling required.  
+The listener is unregistered via `DestroyRef.onDestroy` to prevent memory leaks.
+
+---
+
+## Error handling
+
+All storage operations are wrapped in `try/catch` blocks:
+
+- `set` / `remove` silently no-ops if the storage API throws (e.g. quota exceeded, security error).
+- `get` / `watch` return `undefined` for missing or malformed JSON.
+- The service is SSR-safe: it guards every access to `window` with a `typeof window !== 'undefined'` check.
+
+---
+
+## Testing
+
+Unit tests live at:
+`libs/fabui/shared/web-storage/data-access/src/lib/services/web-storage.services.spec.ts`
+
+Run with:
+
+```bash
+npx nx test fabui-shared-web-storage-data-access
+```
+
+Key test scenarios:
+
+- `Session` / `Local` / `Hybrid` read–write isolation
+- JSON corruption → `undefined` returned
+- `watch()` signal reactivity (set, remove, cross-tab `StorageEvent`)
+- Graceful handling of unavailable storage APIs
+- Listener cleanup on service destruction
