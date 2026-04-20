@@ -30,13 +30,11 @@
 }
 
 .import-item-types-panel {
-  width: 164px;
   border: 1px solid $col_neutral_gray_2;
   background: white;
-  height: 435px;
   display: flex;
   flex-direction: column;
-  margin-top: 54px;
+  height: 100%;
 
   .import-item-types-header {
     font-family: 'Open Sans', sans-serif;

@@ -170,9 +170,7 @@ export interface DisplayableViewCable extends ViewCable {
   cableTypeDisplayName?: DisplayableCableType | null;
   sizeDisplayName?: string | null;
   installationMethodDisplayName?: string | null;
-  configurationDisplayName?: string | null;
   cableMaterialDisplayName?: string | null;
-  conduitTrunkingMaterialDisplayName?: string | null;
   cableLengthDisplayName?: DisplayableCableLength | null;
   euroClassificationDisplayName?: DisplayableCableEuroClassification | null;
   earthFaultDisconnectionTimeDisplayName?: DisplayableEarthFaultDisconnectionTime | null;
@@ -183,6 +181,9 @@ export interface DisplayableViewCable extends ViewCable {
   isCableThermalInsulationAvailable?: boolean | null;
   cableThermalSettingsDisplayName?: DisplayableCableThermalSettings | null;
   displayableComplianceRules?: DisplayableComplianceRules | null;
+  displayableInGroundProperties?: DisplayableInGroundProperties | null;
+  displayableConfiguration?: DisplayableConfiguration | null;
+  displayableConduitTrunkingMaterial?: DisplayableConduitTrunkingMaterial | null;
 }
 
 export interface DisplayableCableType {
@@ -231,6 +232,20 @@ export interface DisplayableComplianceRules {
   availableInWallsOrPartitions?: boolean | null;
 }
 
+export interface DisplayableInGroundProperties {
+  soilThermalResistivitySelOptionsAvailable?: boolean | null;
+}
+
+export interface DisplayableConfiguration {
+  available?: boolean | null;
+  configurationDisplayName?: string | null;
+}
+
+export interface DisplayableConduitTrunkingMaterial {
+  available?: boolean | null;
+  conduitTrunkingMaterialDisplayName?: string | null;
+}
+
 /**
  * Cached cable options for a bulk-edit row.
  * The stateHash is a fingerprint of the ViewCable currentState
@@ -277,6 +292,7 @@ export interface ViewCablePatch {
     } | null;
   } | null;
   euroClassification?: CableEuroClassification | null;
+  inGroundProperties?: { soilThermalResistivity?: number | null } | null;
 }
 
 // Request body for PATCH batchupdate/{projectId}

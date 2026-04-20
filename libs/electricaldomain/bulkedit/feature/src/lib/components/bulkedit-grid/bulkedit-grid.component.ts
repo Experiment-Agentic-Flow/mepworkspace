@@ -171,21 +171,21 @@ export class BulkEditGridComponent implements OnDestroy {
     // console.log('Selected rows:', event.selectedRowsData);
   }
 
-  handleContentReady(event: ContentReadyEvent): void {
-    const gridElement = this.dataGrid?.instance?.element?.() as HTMLElement | undefined;
-    if (gridElement) this.filterBtnDir?.sync(gridElement);
-    this.gridOptions()?.onContentReady?.(event);
-    this.onContentReady.emit(event);
-  }
+ handleContentReady(event: ContentReadyEvent): void {
+  const gridElement = this.dataGrid?.instance?.element?.() as HTMLElement | undefined;
+  if (gridElement) this.filterBtnDir?.sync(gridElement, this.dataGrid?.instance);
+  this.gridOptions()?.onContentReady?.(event);
+  this.onContentReady.emit(event);
+}
 
-  handleOptionChanged(event: OptionChangedEvent): void {
-    if (event.fullName?.startsWith('columns') || event.fullName?.includes('filter')) {
-      const gridElement = this.dataGrid?.instance?.element?.() as HTMLElement | undefined;
-      if (gridElement) this.filterBtnDir?.sync(gridElement);
-    }
-    this.gridOptions()?.onOptionChanged?.(event);
-    this.onOptionChanged.emit(event);
+handleOptionChanged(event: OptionChangedEvent): void {
+  if (event.fullName?.startsWith('columns') || event.fullName?.includes('filter')) {
+    const gridElement = this.dataGrid?.instance?.element?.() as HTMLElement | undefined;
+    if (gridElement) this.filterBtnDir?.sync(gridElement, this.dataGrid?.instance);
   }
+  this.gridOptions()?.onOptionChanged?.(event);
+  this.onOptionChanged.emit(event);
+}
 
   handleSaved(event: SavedEvent): void {
     this.gridOptions()?.onSaved?.(event);
