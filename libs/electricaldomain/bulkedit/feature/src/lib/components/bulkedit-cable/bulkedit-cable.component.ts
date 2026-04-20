@@ -1,17 +1,17 @@
-import { Component, inject, OnInit, OnDestroy, computed, CUSTOM_ELEMENTS_SCHEMA, viewChild, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, OnDestroy, OnInit, signal, viewChild } from '@angular/core';
+import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
+import { BulkEditApplyService, BulkEditFacade, BulkEditFilterProviderService, BulkEditGridOptions, DisplayableComplianceRules, DisplayableViewCable, ViewCablePatch } from '@hcworkspace/electricaldomain/bulkedit/data-access';
+import { CableEuroClassification, CableEuroClassificationOptions, CableSizeOptions, ComplianceRule, NeutralSizeConductorOptions, ReducedNeutral, ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
-import { BulkEditGridComponent } from '../bulkedit-grid/bulkedit-grid.component';
-import { BulkEditFacade, BulkEditGridOptions, ViewCablePatch, BulkEditApplyService, DisplayableViewCable, BulkEditFilterProviderService, DisplayableComplianceRules } from '@hcworkspace/electricaldomain/bulkedit/data-access'
-import { ViewCable, ReducedNeutral, NeutralSizeConductorOptions, CableSizeOptions, ComplianceRule, CableEuroClassification, CableEuroClassificationOptions } from '@hcworkspace/electricaldomain/cable/data-access';
-import { EditorPreparingEvent } from 'devextreme/ui/data_grid';
 import CustomStore from 'devextreme/data/custom_store';
+import { EditorPreparingEvent } from 'devextreme/ui/data_grid';
+import { EarthFaultDisconnectionTimeOptions, MaxDisconnectionTimeMode } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { firstValueFrom } from 'rxjs';
 import { filter, map } from 'rxjs/operators';
-import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
-import { EarthFaultDisconnectionTimeOptions, MaxDisconnectionTimeMode } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { BulkEditGridComponent } from '../bulkedit-grid/bulkedit-grid.component';
 
 @Component({
   selector: 'ed-bulkedit-cable',
@@ -56,7 +56,8 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
    */
     private readonly multiEditColumns = ['name', 'description', 'cableTypeId', 'installationMethodId', 'euroClassification', 'connectionType',
     'cableNeutralSettingValue', 'length', 'temperature', 'distance', 'ciMode', 'ciOverride', 'sizeValue', 'earthFaultValue',
-    'compliesTo5226201Or5226204', 'compliesTo5226202Or5226203', 'compliesTo5226204'] as const;
+    'compliesTo5226201Or5226204', 'compliesTo5226202Or5226203', 'compliesTo5226204', 'soilThermalResistivityValue',
+    'configurationValue', 'conduitTrunkingMaterialValue'] as const;
 
   /**
    * Observable of rowOptions — only needed for the CustomStore's async load().
@@ -176,19 +177,16 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
 
       // Store the numeric cable type ID for lookup-based editing
       cableTypeId: cable.cableType?.id ?? null,
-      // Keep the display-only description for the initial render (before options are fetched)
       cableTypeDescription: cable.cableTypeDisplayName?.descriptionDisplayName ?? '',
       cableTypeMaterial: cable.cableTypeDisplayName?.materialDisplayName ?? '',
       cableTypeCodes: cable.cableTypeDisplayName?.codesDisplayName ?? '',
 
       // Store the numeric installation method ID for lookup-based editing
       installationMethodId: cable.installationMethod?.id ?? null,
-      // Keep the display-only description for initial render
       installationMethodDescription: cable.installationMethodDisplayName ?? '',
 
       // Store the connectionType for lookup-based editing
       connectionType: cable.connectionType ?? null,
-      // Keep the display-only description for initial render
       connectionTypeDisplay: cable.connectionTypeDisplayName ?? '',
 
       //Euro Classification
@@ -205,19 +203,20 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         ? cable.cableThermalSettings?.temperature ?? null 
         : null,
 
-      configuration: cable.configurationDisplayName ?? '',
-
       // Composite size value for the dropdown: "auto" or "id:{sizeId}"
       sizeValue: this.encodeCableSizeValue(cable),
-      // Display-only fallback for initial render (before options loaded)
       sizeDisplay: cable.sizeDisplayName ?? '',
 
       // Composite neutral setting value for the dropdown
       cableNeutralSettingValue: this.encodeCableNeutralValue(cable),
-      // Display-only fields for initial render (before options loaded)
-      cableNeutralSettingDisplay: this.getCableNeutralInitialDisplay(cable),
+      cableNeutralSettingDisplay: this.getCableNeutralDisplay(cable),
       // Whether the neutral setting is available for this cable
       cableNeutralSettingAvailable: cable.cableNeutralSettingDisplayName?.available ?? false,
+
+      soilThermalResistivityValue: (cable.displayableInGroundProperties?.soilThermalResistivitySelOptionsAvailable ?? false)
+        ? (cable.inGroundProperties?.soilThermalResistivity ?? null)
+        : null,
+      soilThermalResistivityAvailable: cable.displayableInGroundProperties?.soilThermalResistivitySelOptionsAvailable ?? false,
 
       isThermalInsulationAvailable: cable.isCableThermalInsulationAvailable ?? false,
       distance: cable.thermalInsulation?.distance ?? null,
@@ -231,7 +230,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
 
       // Composite earth fault disconnection time value for the dropdown: "auto" or "fixed:{time}"
       earthFaultValue: this.encodeEarthFaultValue(cable),
-      // Display-only fallback for initial render (before options loaded)
       earthFaultDisplay: cable.earthFaultDisconnectionTime?.maxDisconnectionTimeMode === MaxDisconnectionTimeMode.Auto
         ? (cable.earthFaultDisconnectionTimeDisplayName?.maxDisconnectionTimeModeDisplayName ?? '')
         : (cable.earthFaultDisconnectionTimeDisplayName?.disconnectionTimeDisplayNameValue ?? ''),
@@ -251,6 +249,18 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         cable.displayableComplianceRules,
         cable.complianceRules
       ),
+
+      configurationValue: (cable.displayableConfiguration?.available ?? false)
+        ? (cable.configuration ?? null)
+        : null,
+      configurationDisplay: cable.displayableConfiguration.configurationDisplayName ?? '',
+      configurationAvailable: cable.displayableConfiguration?.available ?? false,
+
+      conduitTrunkingMaterialValue: (cable.displayableConduitTrunkingMaterial?.available ?? false)
+        ? (cable.conduitTrunkingMaterial ?? null)
+        : null,
+      conduitTrunkingMaterialDisplay: cable.displayableConduitTrunkingMaterial?.conduitTrunkingMaterialDisplayName ?? '',
+      conduitTrunkingMaterialAvailable: cable.displayableConduitTrunkingMaterial?.available ?? false,
     }))
   );
 
@@ -276,7 +286,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         caption: 'Description',
         allowEditing: true,
         width: 130,
-        minWidth: 100
+        minWidth: 120
       },
       {
         dataField: 'cableTypeId',
@@ -330,6 +340,47 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         calculateDisplayValue: (rowData: any) => this.resolveCableSizeDisplayText(rowData),
       },
 
+      {
+        dataField: 'configurationValue',
+        caption: 'Configuration',
+        allowEditing: true,
+        width: 150,
+        minWidth: 140,
+        lookup: {
+          dataSource: [],
+          valueExpr: 'value',
+          displayExpr: 'description',
+        },
+        calculateDisplayValue: (rowData: any) => this.resolveConfigurationDisplayText(rowData)
+      },
+      {
+        dataField: 'conduitTrunkingMaterialValue',
+        caption: 'Conduit / Trunking',
+        allowEditing: true,
+        width: 120,
+        minWidth: 120,
+        lookup: {
+          dataSource: [],
+          valueExpr: 'value',
+          displayExpr: 'description',
+        },
+        calculateDisplayValue: (rowData: any) => this.resolveConduitTrunkingMaterialDisplayText(rowData)
+      },
+
+      {
+        dataField: 'soilThermalResistivityValue',
+        caption: 'Soil Thermal Resistivity (K.m/W)',
+        allowEditing: true,
+        width: 120,
+        minWidth: 110,
+        lookup: {
+          dataSource: [],
+          valueExpr: 'value',
+          displayExpr: 'description',
+        },
+        calculateDisplayValue: (rowData: any) => this.resolveSoilThermalResistivityDisplayText(rowData)
+      },
+
       // {
       //   caption: 'Ambient Temperature',
       //   cssClass: 'group-column-header',
@@ -339,7 +390,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
             caption: 'Temp Mode',
             allowEditing: false,
             width: 90,
-            minWidth: 50,
+            minWidth: 80,
             calculateDisplayValue: (rowData: any) => {
               if (!rowData?.isThermalSettingsAvailable) return '';
               return rowData.isInGroundDisplay != null ? rowData.isInGroundDisplay : '';
@@ -350,7 +401,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
             caption: 'Temp (°C)',
             allowEditing: true,
             width: 110,
-            minWidth: 50,
+            minWidth: 80,
             calculateDisplayValue: (rowData: any) => {
               if (!rowData?.isThermalSettingsAvailable) return '';
               return rowData.temperature != null ? rowData.temperature : '';
@@ -366,7 +417,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         allowFiltering: true,
         allowHeaderFiltering: true,
         width: 180,
-        minWidth: 120,
+        minWidth: 130,
         lookup: {
           dataSource: [],
           valueExpr: 'value',
@@ -384,7 +435,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
             caption: 'Distance (mm)',
             allowEditing: true,
             width: 110,
-            minWidth: 80,
+            minWidth: 100,
             calculateDisplayValue: (rowData: any) => {
               if (!rowData?.isThermalInsulationAvailable) return '';
               return rowData.distance != null ? rowData.distance : '';
@@ -432,7 +483,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         allowFiltering: true,
         allowHeaderFiltering: true,
         width: 120,
-        minWidth: 100,
+        minWidth: 110,
         lookup: {
           dataSource: this.cableNeutralFilterDataSource(),
           valueExpr: 'value',
@@ -466,6 +517,9 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         },
         cssClass: 'narrow-column-header',
         dataType: 'string',
+        allowEditing: true,
+        width: 90,
+        minWidth: 70,
         lookup: {
           dataSource: [
             { value: 'Yes', text: 'Yes' },
@@ -474,9 +528,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
           valueExpr: 'value',
           displayExpr: 'text'
         },
-        allowEditing: true,
-        width: 90,
-        minWidth: 50,
       },
       {
         dataField: 'compliesTo5226202Or5226203',
@@ -488,6 +539,9 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         },
         cssClass: 'narrow-column-header',
         dataType: 'string',
+        width: 90,
+        minWidth: 70,
+        allowEditing: true,
         lookup: {
           dataSource: [
             { value: 'Yes', text: 'Yes' },
@@ -496,9 +550,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
           valueExpr: 'value',
           displayExpr: 'text'
         },
-        allowEditing: true,
-        width: 90,
-        minWidth: 50,
       },
       {
         dataField: 'compliesTo5226204',
@@ -510,6 +561,9 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         },
         cssClass: 'narrow-column-header',
         dataType: 'string',
+        width: 90,
+        minWidth: 70,
+        allowEditing: true,
         lookup: {
           dataSource: [
             { value: 'Yes', text: 'Yes' },
@@ -518,16 +572,13 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
           valueExpr: 'value',
           displayExpr: 'text'
         },
-        allowEditing: true,
-        width: 90,
-        minWidth: 50,
       },
       {
         dataField: 'complianceRulesResult',
         caption: 'Concealed Cables Compliance',
         allowEditing: false,
         width: 130,
-        minWidth: 50,
+        minWidth: 120,
         calculateDisplayValue: (rowData: any) => rowData.complianceRulesResult ?? '',
       },
 
@@ -535,13 +586,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         caption: 'Length (m)', 
         allowEditing: true,
         width: 100,
-        minWidth: 50,
-      },
-      { dataField: 'configuration', 
-        caption: 'Configuration', 
-        allowEditing: false,
-        width: 150,
-        minWidth: 100,
+        minWidth: 70,
       },
     ],
     paging: {
@@ -683,8 +728,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       event.editorOptions = {
         ...event.editorOptions,
         dataSource: this.createCableTypeCustomStore(cableId, currentCableTypeId, currentDisplayText),
-        valueExpr: 'value',
-        displayExpr: 'description',
         searchEnabled: true,
         itemTemplate: (itemData: any, _itemIndex: number, itemElement: any) => {
           const line1 = document.createElement('div');
@@ -712,8 +755,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       event.editorOptions = {
         ...event.editorOptions,
         dataSource: this.createInstallationMethodCustomStore(cableId, currentInstMethodId, currentDisplayText),
-        valueExpr: 'value',
-        displayExpr: 'description',
         searchEnabled: true,
         itemTemplate: (itemData: any, _itemIndex: number, itemElement: any) => {
           const line1 = document.createElement('div');
@@ -731,8 +772,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       event.editorOptions = {
         ...event.editorOptions,
         dataSource: this.createConnectionTypeCustomStore(cableId, currentValue, currentDisplayText),
-        valueExpr: 'value',
-        displayExpr: 'description',
         searchEnabled: true,
       };
     }
@@ -754,8 +793,22 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       event.editorOptions = {
         ...event.editorOptions,
         dataSource: this.createCableNeutralCustomStore(cableId, currentCompositeValue, currentDisplayText),
-        valueExpr: 'value',
-        displayExpr: 'description',
+        searchEnabled: true,
+      };
+    }
+
+    if (event.dataField === 'soilThermalResistivityValue') {
+      if (!event.row?.data?.soilThermalResistivityAvailable) {
+        event.cancel = true;
+        return;
+      }
+
+      const currentSoilValue = event.row?.data?.soilThermalResistivityValue as number | null;
+      const currentSoilDisplayText = this.resolveSoilThermalResistivityDisplayText(event.row?.data);
+
+      event.editorOptions = {
+        ...event.editorOptions,
+        dataSource: this.createSoilThermalResistivityCustomStore(cableId, currentSoilValue, currentSoilDisplayText),
         searchEnabled: true,
       };
     }
@@ -785,8 +838,17 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       // For example, id "9" could display as "16 mm² 216 A" or "16 mm² 167 A". Using 'dxSelectBox' ensures the dropdown renders the correct options for each row,
       // whereas a static lookup would not handle these context-dependent display values correctly.
       event.editorName = 'dxSelectBox';
+
+      // Copy all properties from event.editorOptions into safeEditorOptions while deliberately leaving the deprecated "valueChangeEvent" property out
+      // -> valueChangeEvent is an optional property that DevExtreme uses to decide which DOM event triggers the widget's value change
+      //    (e.g., 'change', 'keyup', 'input'). It's not required for dxSelectBox to function.
+      // -> For a dxSelectBox (dropdown), the value changes when the user selects an item from the list — 
+      //    that's handled by DevExtreme's own internal click handler, completely independent of valueChangeEvent.
+      //    The valueChangeEvent option only matters for text-input widgets where you want to react on every keystroke ('keyup') vs on blur ('change').
+      // -> That's exactly why DevExtreme deprecated "valueChangeEvent" on dxSelectBox in 22.2 — it doesn't make semantic sense for a select box in the first place.
+      const { valueChangeEvent: _discarded, ...safeEditorOptions } = event.editorOptions ?? {};
       event.editorOptions = {
-        ...event.editorOptions,
+        ...safeEditorOptions,
         dataSource: this.createCableSizeCustomStore(cableId, currentCompositeValue, currentDisplayText),
         valueExpr: 'value',
         displayExpr: 'description',
@@ -801,8 +863,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       event.editorOptions = {
         ...event.editorOptions,
         dataSource: this.createEarthFaultCustomStore(cableId, currentCompositeValue, currentDisplayText),
-        valueExpr: 'value',
-        displayExpr: 'description',
         searchEnabled: true,
       };
     }
@@ -816,6 +876,34 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       && !event.row?.data?.availableInWallsOrPartitions) {
       event.cancel = true;
       return;
+    }
+
+    if (event.dataField === 'configurationValue') {
+      if (!event.row?.data?.configurationAvailable) {
+        event.cancel = true;
+        return;
+      }
+      const currentConfigValue = event.row?.data?.configurationValue as number | null;
+      const currentConfigDisplayText = this.resolveConfigurationDisplayText(event.row?.data);
+      event.editorOptions = {
+        ...event.editorOptions,
+        dataSource: this.createConfigurationCustomStore(cableId, currentConfigValue, currentConfigDisplayText),
+        searchEnabled: true,
+      };
+    }
+
+    if (event.dataField === 'conduitTrunkingMaterialValue') {
+      if (!event.row?.data?.conduitTrunkingMaterialAvailable) {
+        event.cancel = true;
+        return;
+      }
+      const currentValue = event.row?.data?.conduitTrunkingMaterialValue as number | null;
+      const currentDisplayText = this.resolveConduitTrunkingMaterialDisplayText(event.row?.data);
+      event.editorOptions = {
+        ...event.editorOptions,
+        dataSource: this.createConduitTrunkingMaterialCustomStore(cableId, currentValue, currentDisplayText),
+        searchEnabled: true,
+      };
     }
   }
 
@@ -892,6 +980,11 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         reducedNeutral: decoded.reducedNeutral,
         reducedNeutralSizeId: decoded.reducedNeutralSizeId,
       };
+    }
+
+    // Soil Thermal Resistivity
+    if ('soilThermalResistivityValue' in newData) {
+      patch.inGroundProperties = { soilThermalResistivity: newData.soilThermalResistivityValue };
     }
 
     // Temperature
@@ -984,6 +1077,16 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       patch.euroClassification = newData.euroClassification as CableEuroClassification | null;
     }
 
+    // Configuration
+    if ('configurationValue' in newData) {
+      patch.configuration = newData.configurationValue;
+    }
+
+    // Conduit / Trunking
+    if ('conduitTrunkingMaterialValue' in newData) {
+      patch.conduitTrunkingMaterial = newData.conduitTrunkingMaterialValue;
+    }
+
     // Step 2. Determine which multi-edit column was changed
     const changedMultiEditColumn = this.multiEditColumns.find((col) => col in newData);
     const selectedKeys = this.selectedRowKeys();
@@ -1006,6 +1109,9 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
           // Skip rows where Neutral Setting is not available
           if ('cableNeutralSettingValue' in newData && !otherCable.cableNeutralSettingDisplayName?.available) continue;
 
+          // Skip rows where Soil Thermal Resistivity is not available
+          if ('soilThermalResistivityValue' in newData && !otherCable.displayableInGroundProperties?.soilThermalResistivitySelOptionsAvailable) continue;
+
           // Skip rows where Thermal Settings is not available
           if ('temperature' in newData && !otherCable.cableThermalSettingsDisplayName.available) continue;
 
@@ -1017,6 +1123,12 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
 
           // Skip rows where Walls or Partitions Compliance Rules are not available
           if (('compliesTo5226202Or5226203' in newData || 'compliesTo5226204' in newData) && !otherCable.displayableComplianceRules?.availableInWallsOrPartitions) continue;
+
+          // Skip rows where Configuration is not available
+          if ('configurationValue' in newData && !otherCable.displayableConfiguration?.available) continue;
+
+          // Skip rows where Conduit / Trunking is not available
+          if ('conduitTrunkingMaterialValue' in newData && !otherCable.displayableConduitTrunkingMaterial?.available) continue;
 
           // Capture pre-edit state before optimistic update
           const otherPreEdit = this.stripDisplayProperties(otherCable);
@@ -1117,6 +1229,10 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       cableTypeId: rowData['cableTypeId'] ?? null,
       installationMethodId: rowData['installationMethodId'] ?? null,
       connectionType: rowData['connectionType'] ?? null,
+      sizeValue: rowData['sizeValue'] ?? null,
+      cableNeutralSettingValue: rowData['cableNeutralSettingValue'] ?? null,
+      configurationValue: rowData['configurationValue'] ?? null,
+      conduitTrunkingMaterial: rowData['conduitTrunkingMaterial'] ?? null,
     };
     return JSON.stringify(relevantFields);
   }
@@ -1183,12 +1299,11 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
   /**
    * Returns the display text for the neutral setting.
    */
-  private getCableNeutralInitialDisplay(cable: DisplayableViewCable): string {
-    const display = cable.cableNeutralSettingDisplayName;
-    if (!display?.available) return '';
-
+  private getCableNeutralDisplay(cable: DisplayableViewCable): string {
     const setting = cable.cableNeutralSetting;
     if (!setting) return '';
+
+    const display = cable.cableNeutralSettingDisplayName;
 
     if (setting.reducedNeutral === ReducedNeutral.Auto || setting.reducedNeutral === ReducedNeutral.Double) {
       return display.reducedNeutralDisplayName ?? '';
@@ -1262,9 +1377,13 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       cableThermalSettings: rowData['temperature'] != null
         ? { ...originalCable?.cableThermalSettings, temperature: rowData['temperature'] }
         : originalCable?.cableThermalSettings,
-      configuration: originalCable?.configuration,
+      configuration: rowData['configurationValue'] != null
+        ? rowData['configurationValue']
+        : originalCable?.configuration,
       cableMaterial: originalCable?.cableMaterial,
-      conduitTrunkingMaterial: originalCable?.conduitTrunkingMaterial,
+      conduitTrunkingMaterial: rowData['conduitTrunkingMaterialValue'] != null
+        ? rowData['conduitTrunkingMaterialValue']
+        : originalCable?.conduitTrunkingMaterial,
       grouping: originalCable?.grouping,
       euroClassification: originalCable?.euroClassification,
       complianceRules: (() => {
@@ -1291,7 +1410,9 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         return rules;
       })(),
       deratingOverrides: originalCable?.deratingOverrides,
-      inGroundProperties: originalCable?.inGroundProperties,
+      inGroundProperties: rowData['soilThermalResistivityValue'] != null
+        ? { ...originalCable?.inGroundProperties, soilThermalResistivity: rowData['soilThermalResistivityValue'] }
+        : originalCable?.inGroundProperties,
       thermalInsulation: (rowData['ciMode'] != null || rowData['ciOverride'] != null || rowData['distance'] != null)
         ? {
             ...originalCable?.thermalInsulation,
@@ -1349,9 +1470,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       cableTypeDisplayName,
       sizeDisplayName,
       installationMethodDisplayName,
-      configurationDisplayName,
       cableMaterialDisplayName,
-      conduitTrunkingMaterialDisplayName,
       cableLengthDisplayName,
       euroClassificationDisplayName,
       earthFaultDisconnectionTimeDisplayName,
@@ -1362,6 +1481,9 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       isCableThermalInsulationAvailable,
       cableThermalSettingsDisplayName,
       displayableComplianceRules,
+      displayableInGroundProperties,
+      displayableConfiguration,
+      displayableConduitTrunkingMaterial,
       ...viewCable
     } = cable;
 
@@ -1544,6 +1666,45 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
   }
 
   //
+  // Soil Thermal Resistivity helpers
+  //
+
+  /**
+   * Resolves the display text for the soil thermal resistivity value.
+   */
+  private resolveSoilThermalResistivityDisplayText(rowData: any): string {
+    if (!rowData?.soilThermalResistivityAvailable) return '';
+
+    return rowData.soilThermalResistivityValue ?? '';
+  }
+
+  //
+  // Configuration helpers
+  //
+
+  /**
+   * Resolves the display text for the configuration value.
+   */
+  private resolveConfigurationDisplayText(rowData: any): string {
+    if (!rowData?.configurationAvailable) return '';
+
+    return rowData.configurationDisplay ?? '';
+  }
+
+  //
+  // Conduit Trunking Material helpers
+  //
+  
+  /**
+   * Resolves the display text for the conduit trunking material value.
+   */
+  private resolveConduitTrunkingMaterialDisplayText(rowData: any): string {
+    if (!rowData?.conduitTrunkingMaterialAvailable) return '';
+
+    return rowData.conduitTrunkingMaterialDisplay ?? '';
+  }
+
+  //
   // Cable Type CustomStore
   //
 
@@ -1564,8 +1725,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
    *   - .catch(() => stubItem) ensures that if the observable errors, the stub item is returned.
    * - byKey(): Returns a Promise for a single item (by value).
    *   - Used by DevExtreme to resolve the display text for the current value.
-   *   - If the full list is available, finds the item in the options.
-   *   - If not, returns the stub item for the current value.
+   *   - Returns the stub item for the current value.
    *   - Ensures the editor always shows the correct text, even before the full list loads.
    */
   private createCableTypeCustomStore(
@@ -1610,7 +1770,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       // byKey: Used by DevExtreme to resolve the display text for the current value
       // Ensures the editor always shows the correct text, even before the full list loads
       byKey: (key: number) => {
-        // 1. Fallback: Return the stub item for the current value
+        // 1. Return the stub item for the current value
         if (key === currentValue && currentDisplayText) {
           return Promise.resolve({ value: currentValue, description: currentDisplayText });
         }
@@ -1699,7 +1859,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       load: () => {
         const cached = this.bulkEditFacade.rowOptionsSignal()[cableId];
         if (cached?.options?.connectionType?.availableOptions) {
-          return Promise.resolve(this.mapConnectionTypeOptions(cached.options.connectionType.availableOptions));
+          return Promise.resolve(this.mapOptions(cached.options.connectionType.availableOptions));
         }
         const stubItem = currentValue != null && currentDisplayText
           ? [{ value: currentValue, description: currentDisplayText }]
@@ -1708,7 +1868,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
           this.rowOptions$.pipe(
             map((opts) => opts[cableId]),
             filter((rowOpt) => !!rowOpt?.options?.connectionType?.availableOptions && !rowOpt.loading),
-            map((rowOpt) => this.mapConnectionTypeOptions(rowOpt!.options!.connectionType!.availableOptions))
+            map((rowOpt) => this.mapOptions(rowOpt!.options!.connectionType!.availableOptions))
           )
         ).catch(() => stubItem);
       },
@@ -1721,7 +1881,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
     });
   }
   
-  private mapConnectionTypeOptions(availableOptions: any[]): { value: number; description: string; disabled: boolean }[] {
+  private mapOptions(availableOptions: any[]): { value: number; description: string; disabled: boolean }[] {
     return availableOptions.map((opt: any) => ({
       value: opt.value,
       description: opt.displayValue ?? '',
@@ -1947,4 +2107,135 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
 
     return items;
   }
+
+  //
+  // Soil Thermal Resistivity CustomStore
+  //
+
+  private createSoilThermalResistivityCustomStore(
+    cableId: string,
+    currentValue: number | null,
+    currentDisplayText: string
+  ): CustomStore {
+    return new CustomStore({
+      key: 'value',
+      loadMode: 'raw',
+      load: () => {
+        const cached = this.bulkEditFacade.rowOptionsSignal()[cableId];
+        const selOpts = cached?.options?.inGroundProperties?.soilThermalResistivitySelOptions;
+        if (selOpts) {
+          return Promise.resolve(this.mapSoilThermalResistivityOptions(selOpts.availableOptions));
+        }
+
+        const stubItem = currentValue != null && currentDisplayText
+          ? [{ value: currentValue, description: currentDisplayText }]
+          : [];
+
+        return firstValueFrom(
+          this.rowOptions$.pipe(
+            map((opts) => opts[cableId]),
+            filter((rowOpt) => !!rowOpt?.options?.inGroundProperties?.soilThermalResistivitySelOptions && !rowOpt.loading),
+            map((rowOpt) => this.mapSoilThermalResistivityOptions(
+              rowOpt!.options!.inGroundProperties!.soilThermalResistivitySelOptions.availableOptions
+            ))
+          )
+        ).catch(() => stubItem);
+      },
+      byKey: (key: number) => {
+        if (key === currentValue && currentDisplayText) {
+          return Promise.resolve({ value: currentValue, description: currentDisplayText });
+        }
+        return Promise.resolve(null);
+      },
+    });
+  }
+
+  private mapSoilThermalResistivityOptions(
+    availableOptions: Array<{ value: number | null; displayValue: string | null; available: boolean }>
+  ): { value: number; description: string; disabled: boolean }[] {
+    return availableOptions
+      .filter((opt) => opt.value != null)
+      .map((opt) => ({
+        value: opt.value!,
+        // Intentionally not showing displayValue for soil thermal resistivity
+        // i.e. description: opt.displayValue ?? String(opt.value!),
+        description: String(opt.value!),
+        disabled: !opt.available,
+      }));
+  }
+
+  //
+  // Configuration CustomStore
+  //
+
+  private createConfigurationCustomStore(
+    cableId: string,
+    currentValue: number | null,
+    currentDisplayText: string
+  ): CustomStore {
+    return new CustomStore({
+      key: 'value',
+      loadMode: 'raw',
+      load: () => {
+        const cached = this.bulkEditFacade.rowOptionsSignal()[cableId];
+        if (cached?.options?.configuration?.availableOptions) {
+          return Promise.resolve(this.mapOptions(cached.options.configuration.availableOptions));
+        }
+        const stubItem = currentValue != null && currentDisplayText
+          ? [{ value: currentValue, description: currentDisplayText }]
+          : [];
+        return firstValueFrom(
+          this.rowOptions$.pipe(
+            map((opts) => opts[cableId]),
+            filter((rowOpt) => !!rowOpt?.options?.configuration?.availableOptions && !rowOpt.loading),
+            map((rowOpt) => this.mapOptions(rowOpt!.options!.configuration!.availableOptions))
+          )
+        ).catch(() => stubItem);
+      },
+      byKey: (key: number) => {
+        if (key === currentValue && currentDisplayText) {
+          return Promise.resolve({ value: currentValue, description: currentDisplayText });
+        }
+        return Promise.resolve(null);
+      },
+    });
+  }
+
+  //
+  // Conduit Trunking Material CustomStore
+  //
+
+  private createConduitTrunkingMaterialCustomStore(
+    cableId: string,
+    currentValue: number | null,
+    currentDisplayText: string
+  ): CustomStore {
+    return new CustomStore({
+      key: 'value',
+      loadMode: 'raw',
+      load: () => {
+        const cached = this.bulkEditFacade.rowOptionsSignal()[cableId];
+        if (cached?.options?.conduitTrunkingMaterial?.conduitTrunkingMaterial.availableOptions) {
+          return Promise.resolve(this.mapOptions(cached.options.conduitTrunkingMaterial.conduitTrunkingMaterial.availableOptions));
+        }
+        const stubItem = currentValue != null && currentDisplayText
+          ? [{ value: currentValue, description: currentDisplayText }]
+          : [];
+        return firstValueFrom(
+          this.rowOptions$.pipe(
+            map((opts) => opts[cableId]),
+            filter((rowOpt) => !!rowOpt?.options?.conduitTrunkingMaterial?.conduitTrunkingMaterial.availableOptions && !rowOpt.loading),
+            map((rowOpt) => this.mapOptions(rowOpt!.options!.conduitTrunkingMaterial!.conduitTrunkingMaterial.availableOptions))
+          )
+        ).catch(() => stubItem);
+      },
+      byKey: (key: number) => {
+        if (key === currentValue && currentDisplayText) {
+          return Promise.resolve({ value: currentValue, description: currentDisplayText });
+        }
+        return Promise.resolve(null);
+      },
+    });
+  }
+  
 }

@@ -20,8 +20,8 @@ export class BulkEditFilterHeaderBtnDirective implements OnDestroy {
    * Syncs header-filter trigger buttons with the current filter-row DOM state.
    * Call after each DevExtreme contentReady / relevant optionChanged cycle.
    */
-  sync(gridElement: HTMLElement): void {
-    this.ngZone.runOutsideAngular(() => this.doSync(gridElement));
+  sync(gridElement: HTMLElement, gridInstance?: any): void {
+    this.ngZone.runOutsideAngular(() => this.doSync(gridElement, gridInstance));
   }
 
   /** Explicitly removes all buttons and detaches their listeners. */
@@ -37,9 +37,10 @@ export class BulkEditFilterHeaderBtnDirective implements OnDestroy {
   /**
    * Core logic to add/remove header filter trigger buttons based on the current filter-row cells in the grid.
    * @param gridElement The root element of the DevExtreme grid component
+   * @param gridInstance Optional DevExtreme grid instance to check filter values
    */
-  private doSync(gridElement: HTMLElement): void {
-    // Select all filter-row cells that are not command-select or group-space (which don't have header filters).
+  private doSync(gridElement: HTMLElement, gridInstance?: any): void {
+        // Select all filter-row cells that are not command-select or group-space (which don't have header filters).
     const filterCells = gridElement.querySelectorAll<HTMLElement>(
       '.dx-datagrid-filter-row > td:not(.dx-command-select):not(.dx-datagrid-group-space)'
     );
@@ -82,6 +83,20 @@ export class BulkEditFilterHeaderBtnDirective implements OnDestroy {
         // Attach the click listener to the button and store the reference for later cleanup.
         trigger.addEventListener('click', openHeaderFilter);
         this.buttons.set(trigger, { open: openHeaderFilter });
+      }
+
+      // Update active state based on filter value
+      if (gridInstance) {
+
+        // aria-colindex is 1-based and includes the checkbox selection column (index 1) and DevExtreme's columnOption() is 0-based and counts only data columns, 
+        // So aria-colindex 2 = first data column = DevExtreme index 0, hence offset of 2.
+        const ARIA_TO_DXCOLUMN_OFFSET = 2;
+        const colIndex = parseInt(ariaColIndex, 10) - ARIA_TO_DXCOLUMN_OFFSET;
+        const filterValue = gridInstance.columnOption(colIndex, 'filterValue');
+        const filterValues = gridInstance.columnOption(colIndex, 'filterValues');
+        const hasFilter = (filterValue != null && filterValue !== '') ||
+                          (Array.isArray(filterValues) && filterValues.length > 0);
+        trigger.classList.toggle('filter-active', hasFilter);
       }
 
       seenButtons.add(trigger);
