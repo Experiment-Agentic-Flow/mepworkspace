@@ -1,4 +1,4 @@
-import { Inject, Injectable, inject } from "@angular/core";
+import { Inject, Injectable } from "@angular/core";
 import { HttpClient } from '@angular/common/http';
 import { BulkEditDataAccessConfig } from "../config/bulkedit.config";
 import { DeviceOwnershipFilter, DisplayableDeviceCombination } from "../+state/bulkedit.models";
@@ -74,12 +74,14 @@ export class BulkEditService{
    */
   getBulkProtectiveDevices(projectId: string, filter: DeviceOwnershipFilter[] | null): Observable<DisplayableDeviceCombination[]> {
     const lang = this.translocoService.getActiveLang() ?? this.translocoService.getDefaultLang();
+    console.log('%cGetBulkProtectiveDevices URL:', 'background: black; color: Orange');
     const url = `${this.env.protectiveDeviceLogic_URI}/${DEVICECOMBINATION_ENDPOINT}/getProtectiveDevices/${projectId}`;
+    console.log(url);
     return this.httpClient.post<DisplayableDeviceCombination[]>(url, filter ?? [], { headers: { 'Accept-Language': lang } });
   }
 
   getCombinationOptionsWithCurrentState(projectId: string, ownerId: string, locationId: string, currentState: DisplayableDeviceCombination) : Observable<DeviceCombinationEntity> {
-    const url = `https://localhost:59756/${DEVICECOMBINATION_ENDPOINT}/${projectId}/${ownerId}/${locationId}`;
+    const url = `${this.env.protectiveDeviceLogic_URI}/${DEVICECOMBINATION_ENDPOINT}/${projectId}/${ownerId}/${locationId}`;
     console.log('%cGetCombinationOptionsWithCurrentState URL:', 'background: black; color: Orange');
     console.log(url);
     return this.httpClient.post<DeviceCombinationEntity>(url, currentState);
