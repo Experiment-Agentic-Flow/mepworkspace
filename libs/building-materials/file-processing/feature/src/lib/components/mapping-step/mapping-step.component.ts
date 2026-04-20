@@ -4,10 +4,12 @@ import { DxDataGridModule, DxTagBoxModule, DxTooltipModule } from 'devextreme-an
 import {
   IGNORE_TARGET_FIELD,
   MAPPING_STEP_ORIGIN_ICON,
+  CONFIDENCE_THRESHOLDS,
   MappingField,
   MappingOrigin,
   MappingStepStatus,
   TargetField,
+  ConfidenceLevel,
 } from '@hcworkspace/building-materials/file-processing/model';
 import { FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -60,16 +62,16 @@ export class MappingStepComponent implements OnInit, OnDestroy {
     return rowData.targetFields?.length > 0 ? MappingStepStatus.Mapped : MappingStepStatus.Unmapped;
   };
 
-  getConfidenceClass(confidence: number): string {
-    if (confidence >= 75) {
-      return 'high';
+  getConfidenceClass(confidence: number): ConfidenceLevel {
+    if (confidence >= CONFIDENCE_THRESHOLDS.HIGH) {
+      return ConfidenceLevel.High;
     }
 
-    if (confidence >= 20) {
-      return 'medium';
+    if (confidence >= CONFIDENCE_THRESHOLDS.MEDIUM) {
+      return ConfidenceLevel.Medium;
     }
 
-    return 'low';
+    return ConfidenceLevel.Low;
   }
 
   removeTag(rowIndex: number, tagValue: string, event: MouseEvent): void {

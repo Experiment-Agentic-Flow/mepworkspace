@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
 import {
+  ConfidenceLevel,
   FileMappingResponse,
   IGNORE_TARGET_FIELD,
   MappingField,
@@ -260,19 +261,19 @@ describe('MappingStepComponent', () => {
   });
 
   describe('getConfidenceClass()', () => {
-    it('should return "high" when confidence >= 75', () => {
-      expect(component.getConfidenceClass(75)).toBe('high');
-      expect(component.getConfidenceClass(100)).toBe('high');
+    it('should return ConfidenceLevel.High when confidence >= 75', () => {
+      expect(component.getConfidenceClass(75)).toBe(ConfidenceLevel.High);
+      expect(component.getConfidenceClass(100)).toBe(ConfidenceLevel.High);
     });
 
-    it('should return "medium" when confidence >= 20 and < 75', () => {
-      expect(component.getConfidenceClass(20)).toBe('medium');
-      expect(component.getConfidenceClass(50)).toBe('medium');
+    it('should return ConfidenceLevel.Medium when confidence >= 20 and < 75', () => {
+      expect(component.getConfidenceClass(20)).toBe(ConfidenceLevel.Medium);
+      expect(component.getConfidenceClass(50)).toBe(ConfidenceLevel.Medium);
     });
 
-    it('should return "low" when confidence < 20', () => {
-      expect(component.getConfidenceClass(19)).toBe('low');
-      expect(component.getConfidenceClass(0)).toBe('low');
+    it('should return ConfidenceLevel.Low when confidence < 20', () => {
+      expect(component.getConfidenceClass(19)).toBe(ConfidenceLevel.Low);
+      expect(component.getConfidenceClass(0)).toBe(ConfidenceLevel.Low);
     });
   });
 
