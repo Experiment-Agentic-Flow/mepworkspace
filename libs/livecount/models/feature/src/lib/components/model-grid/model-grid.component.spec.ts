@@ -468,7 +468,7 @@ describe('ModelGridComponent', () => {
 
       mepGrid.gridOptions.onRowUpdating!(mockEvent);
 
-      expect(modelsFacade.updateModelActiveVersionField).toHaveBeenCalledWith({
+      expect(modelsFacade.updateModelVersionField).toHaveBeenCalledWith({
         modelId: '1',
         fieldName: 'name',
         updatedValue: 'New Model Name',
@@ -485,7 +485,7 @@ describe('ModelGridComponent', () => {
 
       mepGrid.gridOptions.onRowUpdating!(mockEvent);
 
-      expect(modelsFacade.updateModelActiveVersionField).toHaveBeenCalledWith({
+      expect(modelsFacade.updateModelVersionField).toHaveBeenCalledWith({
         modelId: '1',
         fieldName: 'versionText',
         updatedValue: 'v2',
@@ -493,25 +493,86 @@ describe('ModelGridComponent', () => {
       });
     });
 
-    it('should cancel edit when activeVersion field value is empty string', () => {
+    it('should update UI with default value and send empty string to backend when activeVersion field value is empty', () => {
       const mockEvent = <any>{
         key: '1',
-        newData: { activeVersion: { name: '   ' } },
+        newData: { activeVersion: { versionText: '', versionNumber: 1 } },
         oldData: baseModel,
         cancel: false,
       };
 
+      component.models = [{ ...baseModel, id: '1' }];
+
       component.mepGrid.dxGrid = <any>{
         instance: {
-          cancelEditData: jest.fn(),
+          refresh: jest.fn(),
         },
       };
 
       mepGrid.gridOptions.onRowUpdating!(mockEvent);
 
-      expect(mockEvent.cancel).toBe(true);
-      expect(component.mepGrid.dxGrid.instance.cancelEditData).toHaveBeenCalled();
-      expect(modelsFacade.updateModelActiveVersionField).not.toHaveBeenCalled();
+      // Should update local model with default value
+      expect(component.models[0].activeVersion.versionText).toBe('v1');
+
+      // Should refresh grid to display default value
+      expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
+
+      // Should send empty string to backend
+      expect(modelsFacade.updateModelVersionField).toHaveBeenCalledWith({
+        modelId: '1',
+        fieldName: 'versionText',
+        updatedValue: '',
+        versionNumber: 1,
+      });
+    });
+
+    it('should handle empty string with different version numbers and field names', () => {
+      const testCases = [
+        { field: 'versionText', versionNumber: 5, expected: 'v5' },
+        { field: 'name', versionNumber: 3, expected: 'v3' },
+      ];
+
+      testCases.forEach(({ field, versionNumber, expected }) => {
+        const mockEvent = <any>{
+          key: '1',
+          newData: { activeVersion: { [field]: '' } },
+          oldData: { ...baseModel, activeVersion: { ...baseModel.activeVersion, versionNumber } },
+          cancel: false,
+        };
+
+        component.models = [
+          {
+            ...baseModel,
+            id: '1',
+            activeVersion: { ...baseModel.activeVersion, versionNumber, [field]: expected },
+          },
+        ];
+
+        component.mepGrid.dxGrid = <any>{
+          instance: { refresh: jest.fn() },
+        };
+
+        mepGrid.gridOptions.onRowUpdating!(mockEvent);
+
+        expect((component.models[0].activeVersion as any)[field]).toBe(expected);
+        expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
+        expect(modelsFacade.updateModelVersionField).toHaveBeenCalled();
+      });
+    });
+
+    it('should handle null values and missing models gracefully', () => {
+      const mockEvent = <any>{
+        key: 'non-existent',
+        newData: { activeVersion: { versionText: null } },
+        oldData: baseModel,
+      };
+
+      component.models = [{ ...baseModel, id: '1' }];
+      component.mepGrid.dxGrid = <any>{ instance: { refresh: jest.fn() } };
+
+      // Should not throw even if model not found
+      expect(() => mepGrid.gridOptions.onRowUpdating!(mockEvent)).not.toThrow();
+      expect(modelsFacade.updateModelVersionField).toHaveBeenCalled();
     });
 
     it('should not cancel edit when activeVersion field has valid value', () => {
@@ -525,7 +586,7 @@ describe('ModelGridComponent', () => {
       mepGrid.gridOptions.onRowUpdating!(mockEvent);
 
       expect(mockEvent.cancel).toBeFalsy();
-      expect(modelsFacade.updateModelActiveVersionField).toHaveBeenCalled();
+      expect(modelsFacade.updateModelVersionField).toHaveBeenCalled();
     });
   });
 

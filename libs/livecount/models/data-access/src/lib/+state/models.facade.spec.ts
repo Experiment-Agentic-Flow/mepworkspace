@@ -280,8 +280,8 @@ describe('ModelsFacade', () => {
     });
   });
 
-  describe('updateActiveVersionField', () => {
-    it('should dispatch a updateModelActiveVersionField action', () => {
+  describe('updateVersionField', () => {
+    it('should dispatch a updateModelVersionField action', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
       const subject = TestBed.inject(ModelsFacade);
@@ -293,10 +293,10 @@ describe('ModelsFacade', () => {
         versionNumber: 1,
       };
 
-      subject.updateModelActiveVersionField(request);
+      subject.updateModelVersionField(request);
 
       const action = dispatchSpy.mock.calls[0][0];
-      expect(action).toEqual(ModelsAction.updateModelActiveVersionField({ request }));
+      expect(action).toEqual(ModelsAction.updateModelVersionField({ request }));
     });
   });
 

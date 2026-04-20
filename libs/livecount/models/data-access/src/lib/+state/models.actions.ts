@@ -2,7 +2,7 @@ import {
   AddModelDetails,
   Model3D,
   Update3DModelRequest,
-  UpdateModelActiveVersionFieldRequest,
+  UpdateModelVersionFieldRequest,
 } from '@hcworkspace/livecount/models/model';
 import { createAction, props } from '@ngrx/store';
 
@@ -16,9 +16,9 @@ export enum ModelsActionTypes {
   updateModels = '[Models] Update Models',
   updateModelsSuccess = '[Models] Update Models Success',
   updateModelsError = '[Models] Update Models Error',
-  updateModelActiveVersionField = '[Models] Update Model Active Version Field',
-  updateModelActiveVersionFieldSuccess = '[Models] Update Model Active Version Field Success',
-  updateModelActiveVersionFieldError = '[Models] Update Model Active Version Field Error',
+  updateModelVersionField = '[Models] Update Model Version Field',
+  updateModelVersionFieldSuccess = '[Models] Update Model Version Field Success',
+  updateModelVersionFieldError = '[Models] Update Model Version Field Error',
   selectedModel = '[Models] Selected Model',
   resetModel3DTakeoffItemsAdded = '[Models] Reset Model 3D Takeoff Items Added',
   handleModelConversionFailure = '[Models] Handle Model Conversion Failure',
@@ -55,16 +55,16 @@ export const updateJobModelFileDownloadUrl = createAction(
   props<{ jobModelId: string; downloadUrl: string }>()
 );
 export const updateModelsError = createAction(ModelsActionTypes.updateModelsError, props<{ error: any }>());
-export const updateModelActiveVersionField = createAction(
-  ModelsActionTypes.updateModelActiveVersionField,
-  props<{ request: UpdateModelActiveVersionFieldRequest }>()
+export const updateModelVersionField = createAction(
+  ModelsActionTypes.updateModelVersionField,
+  props<{ request: UpdateModelVersionFieldRequest }>()
 );
-export const updateModelActiveVersionFieldSuccess = createAction(
-  ModelsActionTypes.updateModelActiveVersionFieldSuccess,
-  props<{ request: UpdateModelActiveVersionFieldRequest }>()
+export const updateModelFieldSuccess = createAction(
+  ModelsActionTypes.updateModelVersionFieldSuccess,
+  props<{ request: UpdateModelVersionFieldRequest }>()
 );
-export const updateModelActiveVersionFieldError = createAction(
-  ModelsActionTypes.updateModelActiveVersionFieldError,
+export const updateModelFieldError = createAction(
+  ModelsActionTypes.updateModelVersionFieldError,
   props<{ error: any }>()
 );
 export const selectedModel = createAction(ModelsActionTypes.selectedModel, props<{ connectFileId: string }>());

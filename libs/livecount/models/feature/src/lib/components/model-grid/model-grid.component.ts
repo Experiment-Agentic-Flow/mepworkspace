@@ -4,7 +4,7 @@ import { ModelGridConfig } from './configuration/model-grid.config';
 import { TranslocoService } from '@jsverse/transloco';
 import { featureScopeName } from '../../transloco.scope';
 import { ModelsFacade, ModelsOrchestratorFacade } from '@hcworkspace/livecount/models/data-access';
-import { Model3D, Update3DModelRequest, UpdateModelActiveVersionFieldRequest } from '@hcworkspace/livecount/models/model';
+import { Model3D, Update3DModelRequest, UpdateModelVersionFieldRequest } from '@hcworkspace/livecount/models/model';
 import { Router } from '@angular/router';
 import { defaultCreateToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { BehaviorSubject, Subject } from 'rxjs';
@@ -203,21 +203,29 @@ export class ModelGridComponent implements OnInit, AfterViewInit, OnDestroy {
   private handleActiveVersionFieldChange(event: any, modelId: string, updatedValue: any): void {
     const [fieldName, fieldValue] = this.getUpdatedProperty(updatedValue);
 
-    // Validate the updated value
-    if (typeof fieldValue === 'string' && fieldValue.trim() === '') {
-      event.cancel = true;
-      this.mepGrid.dxGrid.instance.cancelEditData();
-      return;
+    // Validate the updated value - reject null, undefined, or empty strings
+    if (fieldValue == null || (typeof fieldValue === 'string' && fieldValue.trim() === '')) {
+      // Restore to default value: v{versionNumber}
+      const defaultValue = `v${event.oldData.activeVersion.versionNumber}`;
+      
+      // Update the model in the data source
+      const model = this.models.find(m => m.id === modelId);
+      if (model && model.activeVersion) {
+        (model.activeVersion as any)[fieldName] = defaultValue;
+      }
+      
+      // Refresh the grid to display the updated value
+      this.mepGrid.dxGrid.instance.refresh();
     }
 
-    const request: UpdateModelActiveVersionFieldRequest = {
+    const request: UpdateModelVersionFieldRequest = {
       modelId,
       fieldName,
       updatedValue: String(fieldValue),
       versionNumber: event.oldData.activeVersion.versionNumber,
     };
 
-    this.modelsFacade.updateModelActiveVersionField(request);
+    this.modelsFacade.updateModelVersionField(request);
   }
 
   private handleDirectModelFieldUpdate(modelId: string, fieldName: string, updatedValue: any): void {
