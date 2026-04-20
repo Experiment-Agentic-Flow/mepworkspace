@@ -28,6 +28,7 @@ export class ModelGridComponent implements OnInit, AfterViewInit, OnDestroy {
   models: Model3D[];
   private readonly addModelsButtonId = 'add-models-button';
   private readonly deleteModelsButtonId = 'delete-models-button';
+  private readonly activeVersionPropertyName = 'activeVersion';
   isAddNewVersion = false;
   selectedModelForVersioning: Model3D;
   disableDeleteModelsButton$ = new BehaviorSubject(true);
@@ -188,7 +189,7 @@ export class ModelGridComponent implements OnInit, AfterViewInit, OnDestroy {
     const [propertyName, updatedValue] = this.getUpdatedProperty(event.newData);
     const modelId = event.key;
 
-    if (propertyName === 'activeVersion') {
+    if (propertyName === this.activeVersionPropertyName) {
       this.handleActiveVersionFieldChange(event, modelId, updatedValue);
     } else {
       this.handleDirectModelFieldUpdate(modelId, propertyName, updatedValue);
@@ -205,6 +206,8 @@ export class ModelGridComponent implements OnInit, AfterViewInit, OnDestroy {
 
     // Validate the updated value - reject null, undefined, or empty strings
     if (fieldValue == null || (typeof fieldValue === 'string' && fieldValue.trim() === '')) {
+      event.cancel = true;
+      this.mepGrid.dxGrid.instance.cancelEditData();
       // Restore to default value: v{versionNumber}
       const defaultValue = `v${event.oldData.activeVersion.versionNumber}`;
       
