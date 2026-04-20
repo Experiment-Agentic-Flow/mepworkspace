@@ -7,3 +7,30 @@ export const getWorkshopsSuccess = createAction(
   props<{ workshops: Workshop[] }>()
 );
 export const getWorkshopsFailure = createAction('[FabSettings] Get Workshops Failure', props<{ error: unknown }>());
+
+export const createWorkshop = createAction(
+  '[FabSettings] Create Workshop',
+  props<{ workshop: { name: string }; apiMessagesContext?: string }>()
+);
+export const createWorkshopSuccess = createAction(
+  '[FabSettings] Create Workshop Success',
+  props<{ workshop: Workshop }>()
+);
+export const createWorkshopFailure = createAction('[FabSettings] Create Workshop Failure', props<{ error: unknown }>());
+
+export const updateWorkshop = createAction(
+  '[FabSettings] Update Workshop',
+  props<{ id: string; workshop: { name: string }; apiMessagesContext?: string }>()
+);
+export const updateWorkshopSuccess = createAction(
+  '[FabSettings] Update Workshop Success',
+  props<{ workshop: Workshop }>()
+);
+export const updateWorkshopFailure = createAction('[FabSettings] Update Workshop Failure', props<{ error: unknown }>());
+
+export const deleteWorkshop = createAction(
+  '[FabSettings] Delete Workshop',
+  props<{ id: string; apiMessagesContext?: string }>()
+);
+export const deleteWorkshopSuccess = createAction('[FabSettings] Delete Workshop Success', props<{ id: string }>());
+export const deleteWorkshopFailure = createAction('[FabSettings] Delete Workshop Failure', props<{ error: unknown }>());

@@ -36,6 +36,21 @@ export class SettingsService {
       .pipe(map((result) => result.items ?? []));
   }
 
+  createWorkshop(request: { name: string }, apiMessagesContext?: string): Observable<Workshop> {
+    const options = this.buildContextOptions(apiMessagesContext);
+    return this.httpClient.post<Workshop>(`${this.dataAccessConfig.corsaApiUrl}/workshop`, request, options);
+  }
+
+  updateWorkshop(id: string, request: { name: string }, apiMessagesContext?: string): Observable<Workshop> {
+    const options = this.buildContextOptions(apiMessagesContext);
+    return this.httpClient.put<Workshop>(`${this.dataAccessConfig.corsaApiUrl}/workshop/${id}`, request, options);
+  }
+
+  deleteWorkshop(id: string, apiMessagesContext?: string): Observable<void> {
+    const options = this.buildContextOptions(apiMessagesContext);
+    return this.httpClient.delete<void>(`${this.dataAccessConfig.corsaApiUrl}/workshop/${id}`, options);
+  }
+
   private buildContextOptions(apiMessagesContext?: string): { context?: ReturnType<typeof withApiMessagesContext> } {
     return !!apiMessagesContext ? { context: withApiMessagesContext(apiMessagesContext) } : {};
   }

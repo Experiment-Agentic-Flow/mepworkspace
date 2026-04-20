@@ -11,12 +11,20 @@ import { SettingsEffects } from './settings.effects';
 describe('SettingsEffects', () => {
   let actions$: ReplaySubject<Action>;
   let effects: SettingsEffects;
-  let settingsService: { getWorkshops: jest.Mock };
+  let settingsService: {
+    getWorkshops: jest.Mock;
+    createWorkshop: jest.Mock;
+    updateWorkshop: jest.Mock;
+    deleteWorkshop: jest.Mock;
+  };
 
   beforeEach(() => {
     actions$ = new ReplaySubject<Action>(1);
     settingsService = {
       getWorkshops: jest.fn(),
+      createWorkshop: jest.fn(),
+      updateWorkshop: jest.fn(),
+      deleteWorkshop: jest.fn(),
     };
 
     TestBed.configureTestingModule({
@@ -71,5 +79,76 @@ describe('SettingsEffects', () => {
     });
 
     actions$.next(SettingsActions.getWorkshops({}));
+  });
+
+  it('should dispatch createWorkshopSuccess', (done) => {
+    const workshop: Workshop = { id: '1', name: 'Fabrication Bay A' };
+    settingsService.createWorkshop.mockReturnValue(of(workshop));
+
+    effects.createWorkshop$.pipe(take(1)).subscribe((action) => {
+      expect(action).toEqual(SettingsActions.createWorkshopSuccess({ workshop }));
+      done();
+    });
+
+    actions$.next(SettingsActions.createWorkshop({ workshop: { name: 'Fabrication Bay A' } }));
+  });
+
+  it('should dispatch createWorkshopFailure on error', (done) => {
+    const error = { status: 500 };
+    settingsService.createWorkshop.mockReturnValue(throwError(() => error));
+
+    effects.createWorkshop$.pipe(take(1)).subscribe((action) => {
+      expect(action).toEqual(SettingsActions.createWorkshopFailure({ error }));
+      done();
+    });
+
+    actions$.next(SettingsActions.createWorkshop({ workshop: { name: 'Fabrication Bay A' } }));
+  });
+
+  it('should dispatch updateWorkshopSuccess', (done) => {
+    const workshop: Workshop = { id: '1', name: 'Fabrication Bay B' };
+    settingsService.updateWorkshop.mockReturnValue(of(workshop));
+
+    effects.updateWorkshop$.pipe(take(1)).subscribe((action) => {
+      expect(action).toEqual(SettingsActions.updateWorkshopSuccess({ workshop }));
+      done();
+    });
+
+    actions$.next(SettingsActions.updateWorkshop({ id: '1', workshop: { name: 'Fabrication Bay B' } }));
+  });
+
+  it('should dispatch updateWorkshopFailure on error', (done) => {
+    const error = { status: 500 };
+    settingsService.updateWorkshop.mockReturnValue(throwError(() => error));
+
+    effects.updateWorkshop$.pipe(take(1)).subscribe((action) => {
+      expect(action).toEqual(SettingsActions.updateWorkshopFailure({ error }));
+      done();
+    });
+
+    actions$.next(SettingsActions.updateWorkshop({ id: '1', workshop: { name: 'Fabrication Bay B' } }));
+  });
+
+  it('should dispatch deleteWorkshopSuccess', (done) => {
+    settingsService.deleteWorkshop.mockReturnValue(of(void 0));
+
+    effects.deleteWorkshop$.pipe(take(1)).subscribe((action) => {
+      expect(action).toEqual(SettingsActions.deleteWorkshopSuccess({ id: '1' }));
+      done();
+    });
+
+    actions$.next(SettingsActions.deleteWorkshop({ id: '1' }));
+  });
+
+  it('should dispatch deleteWorkshopFailure on error', (done) => {
+    const error = { status: 500 };
+    settingsService.deleteWorkshop.mockReturnValue(throwError(() => error));
+
+    effects.deleteWorkshop$.pipe(take(1)).subscribe((action) => {
+      expect(action).toEqual(SettingsActions.deleteWorkshopFailure({ error }));
+      done();
+    });
+
+    actions$.next(SettingsActions.deleteWorkshop({ id: '1' }));
   });
 });

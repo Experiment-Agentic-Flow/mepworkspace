@@ -24,4 +24,40 @@ export class SettingsEffects {
       )
     )
   );
+
+  createWorkshop$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SettingsActions.createWorkshop),
+      mergeMap((action) =>
+        this.settingsService.createWorkshop(action.workshop, action.apiMessagesContext).pipe(
+          map((workshop) => SettingsActions.createWorkshopSuccess({ workshop })),
+          catchError((error) => of(SettingsActions.createWorkshopFailure({ error })))
+        )
+      )
+    )
+  );
+
+  updateWorkshop$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SettingsActions.updateWorkshop),
+      mergeMap((action) =>
+        this.settingsService.updateWorkshop(action.id, action.workshop, action.apiMessagesContext).pipe(
+          map((workshop) => SettingsActions.updateWorkshopSuccess({ workshop })),
+          catchError((error) => of(SettingsActions.updateWorkshopFailure({ error })))
+        )
+      )
+    )
+  );
+
+  deleteWorkshop$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SettingsActions.deleteWorkshop),
+      mergeMap((action) =>
+        this.settingsService.deleteWorkshop(action.id, action.apiMessagesContext).pipe(
+          map(() => SettingsActions.deleteWorkshopSuccess({ id: action.id })),
+          catchError((error) => of(SettingsActions.deleteWorkshopFailure({ error })))
+        )
+      )
+    )
+  );
 }
