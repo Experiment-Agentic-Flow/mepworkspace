@@ -101,7 +101,6 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
     setupTransloco(translocoService, lang);
 
     this.regulation = DefaultRegulation;
-    console.log("Query params on init: ", route.snapshot.queryParams);
     this.initializeRegulation(Number.parseInt(route.snapshot.queryParamMap.get(qpRegulation) ?? "-1"));
 
     this.returnPathQueryParams = { ...route.snapshot.queryParams, [qpRegulation]: undefined };
@@ -116,14 +115,12 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
     }
 
     this.deviceUseCase = this.navigationService.deviceUseCase;
-    console.log("%cDevice Use Case from navigation service: ", "color: blue; font-weight: bold;", this.deviceUseCase);
     this.navigationService.deviceUseCase = null;
 
     this.isInputEnabledSignal = protectivedeviceFacade.inputEnabledSignal;
   }
 
   initializeRegulation(regInt: number) {
-    console.log("Regulation int from query param: " + regInt);
     let regConverted = regInt as Regulation;
     if (regConverted !== undefined) {
       this.regulation = regConverted;
