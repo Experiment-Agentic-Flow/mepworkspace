@@ -14,12 +14,6 @@
 }
 
 :host ::ng-deep .wbs-select-wrapper {
-  .theme-input-label {
-    font-size: $font-size-12 !important;
-    font-weight: $font-weight-semi-bold !important;
-    color: $col_neutral_gray_8 !important;
-  }
-
   .ng-select-container {
     padding: $spacing-01 $spacing-02;
     border-radius: 4px;

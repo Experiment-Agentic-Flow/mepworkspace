@@ -15,6 +15,7 @@ export class AssemblyFacade {
   previewAssemblyItems: Signal<AssemblyItem[]>;
   previewTotalPrice: Signal<number>;
   previewTotalLabor: Signal<number>;
+  assemblyType: Signal<AssemblyType>;
   assemblyType$: Observable<AssemblyType>;
   assemblyCatalog: Signal<string>;
   assemblyKey$: Observable<string>;
@@ -35,6 +36,7 @@ export class AssemblyFacade {
     this.assemblyCount$ = this.store.select(AssemblyTakeoffQuery.getAssemblyCount);
     this.assemblyLength$ = this.store.select(AssemblyTakeoffQuery.getAssemblyLength);
     this.assemblyParallelRuns = this.store.selectSignal(AssemblyTakeoffQuery.getAssemblyParallelRuns);
+    this.assemblyType = this.store.selectSignal(AssemblyTakeoffQuery.getAssemblyType);
     this.assemblyType$ = this.store.select(AssemblyTakeoffQuery.getAssemblyType);
     this.assemblyCatalog = this.store.selectSignal(AssemblyTakeoffQuery.getAssemblyCatalog);
     this.assemblyKey$ = this.store.select(AssemblyTakeoffQuery.getAssemblyKey);

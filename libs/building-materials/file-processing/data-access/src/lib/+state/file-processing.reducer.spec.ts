@@ -3,6 +3,8 @@ import { Action } from '@ngrx/store';
 import * as FileProcessingActions from './file-processing.actions';
 import {
   FileProcessingEntity,
+  MappingField,
+  MappingOrigin,
   TargetField,
   UploadFileStatus,
 } from '@hcworkspace/building-materials/file-processing/model';
@@ -411,6 +413,31 @@ describe('FileProcessing Reducer', () => {
       expect(result.targetFields).toEqual(targetFields);
     });
 
+    it('should populate requiredTargetFields with only the required fields', () => {
+      const targetFields: TargetField[] = [
+        { name: 'ProductName', dataType: 'string', required: true },
+        { name: 'Price', dataType: 'number', required: false },
+        { name: 'Category', dataType: 'string', required: true },
+      ];
+      const action = FileProcessingActions.getTargetFieldsSuccess({ targetFields });
+
+      const result = fileProcessingReducer(initialFileProcessingState, action);
+
+      expect(result.requiredTargetFields).toEqual([
+        { name: 'ProductName', dataType: 'string', required: true },
+        { name: 'Category', dataType: 'string', required: true },
+      ]);
+    });
+
+    it('should set requiredTargetFields to empty array when no fields are required', () => {
+      const targetFields: TargetField[] = [{ name: 'Price', dataType: 'number', required: false }];
+      const action = FileProcessingActions.getTargetFieldsSuccess({ targetFields });
+
+      const result = fileProcessingReducer(initialFileProcessingState, action);
+
+      expect(result.requiredTargetFields).toEqual([]);
+    });
+
     it('should replace existing targetFields with new ones', () => {
       const previousState: FileProcessingState = {
         ...initialFileProcessingState,
@@ -484,38 +511,100 @@ describe('FileProcessing Reducer', () => {
 
   describe('getFileMappingSuccess', () => {
     it('should set fileMapping in state', () => {
-      const fileMapping = { fieldId: 'f1', fieldMappings: [] } as any;
+      const fileMapping = { fieldId: 'f1', mappings: [] } as any;
       const action = FileProcessingActions.getFileMappingSuccess({ fileMapping });
 
       const result = fileProcessingReducer(initialFileProcessingState, action);
 
       expect(result.fileMapping).toEqual(fileMapping);
     });
+
+    it('should also set originalFileMapping as an immutable snapshot', () => {
+      const fileMapping = { fieldId: 'f1', mappings: [] } as any;
+      const action = FileProcessingActions.getFileMappingSuccess({ fileMapping });
+
+      const result = fileProcessingReducer(initialFileProcessingState, action);
+
+      expect(result.originalFileMapping).toEqual(fileMapping);
+    });
   });
 
   describe('getFileMappingFailure', () => {
-    it('should set error and reset fileMapping to null', () => {
+    it('should set error and reset fileMapping and originalFileMapping to null', () => {
       const previousState: FileProcessingState = {
         ...initialFileProcessingState,
-        fileMapping: { fieldId: 'f1', fieldMappings: [] } as any,
+        fileMapping: { fieldId: 'f1', mappings: [] } as any,
+        originalFileMapping: { fieldId: 'f1', mappings: [] } as any,
       };
       const action = FileProcessingActions.getFileMappingFailure({ error: 'Mapping load failed' });
 
       const result = fileProcessingReducer(previousState, action);
 
       expect(result.fileMapping).toBeNull();
+      expect(result.originalFileMapping).toBeNull();
       expect(result.error).toBe('Mapping load failed');
     });
   });
 
-  describe('updateMappingStatusCounts', () => {
-    it('should update mappingStatusCounts in state', () => {
-      const counts = { mapped: 5, unmapped: 3, ignored: 1 };
-      const action = FileProcessingActions.updateMappingStatusCounts({ counts });
+  describe('updateMappingRow', () => {
+    const makeRow = (overrides?: Partial<MappingField>): MappingField => ({
+      sourceField: 'Source',
+      sampleValues: [],
+      targetFields: [],
+      ignored: false,
+      origin: MappingOrigin.Manual,
+      suggestedTargetFields: [],
+      ...overrides,
+    });
+
+    it('should update targetFields and origin for the row at the given index', () => {
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        fileMapping: { fieldId: 'f1', mappings: [makeRow(), makeRow()] },
+      };
+      const changes = { targetFields: ['FieldA'], origin: MappingOrigin.Manual };
+      const action = FileProcessingActions.updateMappingRow({ index: 0, changes });
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result.fileMapping!.mappings[0].targetFields).toEqual(['FieldA']);
+      expect(result.fileMapping!.mappings[0].origin).toBe(MappingOrigin.Manual);
+    });
+
+    it('should not mutate other rows', () => {
+      const row1 = makeRow({ sourceField: 'Row1', targetFields: ['Existing'] });
+      const row2 = makeRow({ sourceField: 'Row2', targetFields: ['Other'] });
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        fileMapping: { fieldId: 'f1', mappings: [row1, row2] },
+      };
+      const action = FileProcessingActions.updateMappingRow({ index: 0, changes: { targetFields: ['Changed'] } });
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result.fileMapping!.mappings[1].targetFields).toEqual(['Other']);
+    });
+
+    it('should not mutate originalFileMapping', () => {
+      const originalMapping = { fieldId: 'f1', mappings: [makeRow()] };
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        fileMapping: { ...originalMapping },
+        originalFileMapping: originalMapping,
+      };
+      const action = FileProcessingActions.updateMappingRow({ index: 0, changes: { targetFields: ['NewField'] } });
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result.originalFileMapping!.mappings[0].targetFields).toEqual([]);
+    });
+
+    it('should return null fileMapping unchanged when fileMapping is null', () => {
+      const action = FileProcessingActions.updateMappingRow({ index: 0, changes: { targetFields: ['FieldA'] } });
 
       const result = fileProcessingReducer(initialFileProcessingState, action);
 
-      expect(result.mappingStatusCounts).toEqual(counts);
+      expect(result.fileMapping).toBeNull();
     });
   });
 });

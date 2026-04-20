@@ -5,8 +5,7 @@ import { take } from 'rxjs';
 
 import * as FileProcessingActions from './file-processing.actions';
 import * as FileProcessingSelectors from './file-processing.selectors';
-import { FileMetadata } from '@hcworkspace/building-materials/file-processing/model';
-import { MappingStatusCounts } from '@hcworkspace/building-materials/file-processing/model';
+import { FileMetadata, MappingField } from '@hcworkspace/building-materials/file-processing/model';
 
 @Injectable()
 export class FileProcessingFacade {
@@ -25,7 +24,9 @@ export class FileProcessingFacade {
   targetFields$ = this.store.pipe(select(FileProcessingSelectors.selectTargetFields));
   suggestedTargetFields$ = this.store.pipe(select(FileProcessingSelectors.selectSuggestedTargetFields));
   fileMapping$ = this.store.pipe(select(FileProcessingSelectors.selectFileMapping));
+  originalFileMapping$ = this.store.pipe(select(FileProcessingSelectors.selectOriginalFileMapping));
   mappingStatusCounts$ = this.store.pipe(select(FileProcessingSelectors.selectMappingStatusCounts));
+  unmappedRequiredFields$ = this.store.pipe(select(FileProcessingSelectors.selectUnmappedRequiredFields));
 
   uploadFile(file: File, metadata: FileMetadata): void {
     this.store.dispatch(FileProcessingActions.uploadFile({ file, metadata }));
@@ -43,13 +44,15 @@ export class FileProcessingFacade {
     });
   }
 
-  getManufacturers(searchText = ''): void {
-    this.store.dispatch(FileProcessingActions.loadManufacturers({ searchText }));
+  getManufacturers(): void {
+    this.store.dispatch(FileProcessingActions.loadManufacturers());
   }
 
   saveFileMetadata(metadata: FileMetadata): void {
     this.uploadedFileId$.pipe(take(1)).subscribe((fileId) => {
-      this.store.dispatch(FileProcessingActions.saveFileMetadata({ fileId, metadata }));
+      if (fileId) {
+        this.store.dispatch(FileProcessingActions.saveFileMetadata({ fileId, metadata }));
+      }
     });
   }
 
@@ -73,7 +76,7 @@ export class FileProcessingFacade {
     this.store.dispatch(FileProcessingActions.getFileMapping({ fileId }));
   }
 
-  updateMappingStatusCounts(counts: MappingStatusCounts): void {
-    this.store.dispatch(FileProcessingActions.updateMappingStatusCounts({ counts }));
+  updateMappingRow(index: number, changes: Partial<MappingField>): void {
+    this.store.dispatch(FileProcessingActions.updateMappingRow({ index, changes }));
   }
 }

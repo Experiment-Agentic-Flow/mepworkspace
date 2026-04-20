@@ -35,8 +35,8 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy, AfterViewInit
   @Input() isMeasureTypeReadOnly = false;
   @Input() isFocused = false;
 
-  @Output() lengthChanged = new EventEmitter();
-  @Output() countChanged = new EventEmitter();
+  @Output() lengthChanged = new EventEmitter<number>();
+  @Output() countChanged = new EventEmitter<number>();
 
   @ViewChild('countInput') countInput: DxNumberBoxComponent;
   @ViewChild('lengthInput') lengthInput: DxNumberBoxComponent;

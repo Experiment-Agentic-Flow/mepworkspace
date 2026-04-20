@@ -71,7 +71,7 @@
       color: $col_trimble_brand_neutral_gray;
       display: inline-flex;
       align-items: center;
-      padding: $spacing-02;
+      padding: 5px;
       cursor: pointer;
       border-radius: $spacing-01;
       border: 2px solid transparent;
@@ -262,7 +262,7 @@
     .ai-symbol-icon {
       width: 48px;
       height: 48px;
-      object-fit: contain;
+      object-fit: scale-down;
     }
   }
 
@@ -314,7 +314,7 @@
 
 .divider {
   width: 1px;
-  height: 24px;
+  height: 16px;
   border: 1px solid $col_neutral_gray_2;
   flex-shrink: 0;
 }
@@ -335,10 +335,10 @@
 
 .editing-panel-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: $spacing-02;
-  min-height: 48px;
   padding: 8px 20px 8px 32px;
   border-bottom: 1px solid $col_neutral_gray_2;
   background-color: $col_neutral_white;
@@ -448,4 +448,5 @@
 .editing-panel-symbol-icon {
   width: 96px;
   height: 96px;
+  object-fit: scale-down;
 }

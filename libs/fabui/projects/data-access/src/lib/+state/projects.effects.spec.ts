@@ -1,17 +1,19 @@
 import '@angular/compiler';
 import { TestBed } from '@angular/core/testing';
+import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { ReplaySubject, firstValueFrom, of, throwError } from 'rxjs';
 import { Action } from '@ngrx/store';
+import { ReplaySubject, firstValueFrom, of, throwError } from 'rxjs';
 
+import { ProjectsService } from '../services/projects.service';
 import * as ProjectsActions from './projects.actions';
 import { ProjectsEffects } from './projects.effects';
-import { ProjectsService } from '../services/projects.service';
 
 describe('ProjectsEffects', () => {
   let actions$: ReplaySubject<Action>;
   let effects: ProjectsEffects;
   let projectsService: {
+    getTCProjects: jest.Mock;
     searchProjects: jest.Mock;
     createProject: jest.Mock;
     updateProject: jest.Mock;
@@ -22,6 +24,7 @@ describe('ProjectsEffects', () => {
     actions$ = new ReplaySubject<Action>(1);
 
     projectsService = {
+      getTCProjects: jest.fn(),
       searchProjects: jest.fn(),
       createProject: jest.fn(),
       updateProject: jest.fn(),
@@ -62,6 +65,29 @@ describe('ProjectsEffects', () => {
       })
     );
     expect(projectsService.searchProjects).toHaveBeenCalled();
+  });
+
+  it('should dispatch getTCProjectsSuccess when getTCProjects succeeds', async () => {
+    const tcProjects = [{ id: 'tc-1', name: 'TC Project 1' }] as any;
+    projectsService.getTCProjects.mockReturnValue(of(tcProjects));
+
+    const resultPromise = firstValueFrom(effects.getTCProjects$);
+    actions$.next(ProjectsActions.getTCProjects({}));
+    const result = await resultPromise;
+
+    expect(result).toEqual(ProjectsActions.getTCProjectsSuccess({ tcProjects }));
+    expect(projectsService.getTCProjects).toHaveBeenCalled();
+  });
+
+  it('should dispatch getTCProjectsFailure when getTCProjects fails', async () => {
+    const error = { error: { title: 'TC failed' } };
+    projectsService.getTCProjects.mockReturnValue(throwError(() => error));
+
+    const resultPromise = firstValueFrom(effects.getTCProjects$);
+    actions$.next(ProjectsActions.getTCProjects({}));
+    const result = await resultPromise;
+
+    expect(result).toEqual(ProjectsActions.getTCProjectsFailure({ error }));
   });
 
   it('should dispatch getProjectsFailure and show toast on getProjects error', async () => {
@@ -326,10 +352,7 @@ describe('ProjectsEffects', () => {
     );
     await resultPromise;
 
-    expect(projectsService.searchProjects).toHaveBeenCalledWith(
-      expect.objectContaining({ sort }),
-      undefined
-    );
+    expect(projectsService.searchProjects).toHaveBeenCalledWith(expect.objectContaining({ sort }), undefined);
   });
 
   it('should clamp pagination pageSize when zero or negative', async () => {
