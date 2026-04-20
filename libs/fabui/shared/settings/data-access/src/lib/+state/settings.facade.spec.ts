@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { Workshop } from '@hcworkspace/fabui/shared/settings';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { firstValueFrom } from 'rxjs';
 import * as SettingsActions from './settings.actions';
@@ -18,20 +19,31 @@ describe('SettingsFacade', () => {
     facade = TestBed.inject(SettingsFacade);
   });
 
-  it('should dispatch getSettings', () => {
+  it('should dispatch getWorkshops', () => {
     const dispatchSpy = jest.spyOn(store, 'dispatch');
 
-    facade.getSettings();
+    facade.getWorkshops('settings.workshop-list');
 
-    expect(dispatchSpy).toHaveBeenCalledWith(SettingsActions.getSettings());
+    expect(dispatchSpy).toHaveBeenCalledWith(
+      SettingsActions.getWorkshops({ apiMessagesContext: 'settings.workshop-list' })
+    );
+  });
+
+  it('should dispatch getWorkshops without context when not provided', () => {
+    const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+    facade.getWorkshops();
+
+    expect(dispatchSpy).toHaveBeenCalledWith(SettingsActions.getWorkshops({}));
   });
 
   it('should expose selectors', async () => {
-    store.overrideSelector(settingsQuery.getWorkshops, ['Fabrication Bay A']);
+    const workshops: Workshop[] = [{ id: '1', name: 'Fabrication Bay A' }];
+    store.overrideSelector(settingsQuery.getWorkshops, workshops);
     store.overrideSelector(settingsQuery.getLoading, true);
     store.overrideSelector(settingsQuery.getError, null);
 
-    await expect(firstValueFrom(facade.workshops$)).resolves.toEqual(['Fabrication Bay A']);
+    await expect(firstValueFrom(facade.workshops$)).resolves.toEqual(workshops);
     await expect(firstValueFrom(facade.loading$)).resolves.toBe(true);
     await expect(firstValueFrom(facade.error$)).resolves.toBeNull();
   });

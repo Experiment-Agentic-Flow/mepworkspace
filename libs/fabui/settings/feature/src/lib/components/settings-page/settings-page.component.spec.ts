@@ -44,8 +44,12 @@ describe('SettingsPageComponent', () => {
         {
           provide: SettingsFacade,
           useValue: {
-            workshops$: of(['Fabrication Bay A', 'Fabrication Bay B', 'Assembly Floor']),
-            getSettings: jest.fn(),
+            workshops$: of([
+              { id: '1', name: 'Fabrication Bay A' },
+              { id: '2', name: 'Fabrication Bay B' },
+              { id: '3', name: 'Assembly Floor' },
+            ]),
+            getWorkshops: jest.fn(),
           },
         },
       ],

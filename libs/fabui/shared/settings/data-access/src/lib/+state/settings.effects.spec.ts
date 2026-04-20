@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { Workshop } from '@hcworkspace/fabui/shared/settings';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
 import { ReplaySubject, of, throwError } from 'rxjs';
@@ -10,12 +11,12 @@ import { SettingsEffects } from './settings.effects';
 describe('SettingsEffects', () => {
   let actions$: ReplaySubject<Action>;
   let effects: SettingsEffects;
-  let settingsService: { getSettings: jest.Mock };
+  let settingsService: { getWorkshops: jest.Mock };
 
   beforeEach(() => {
     actions$ = new ReplaySubject<Action>(1);
     settingsService = {
-      getSettings: jest.fn(),
+      getWorkshops: jest.fn(),
     };
 
     TestBed.configureTestingModule({
@@ -29,49 +30,46 @@ describe('SettingsEffects', () => {
     effects = TestBed.inject(SettingsEffects);
   });
 
-  it('should dispatch getSettingsSuccess', (done) => {
-    const response = { workshops: ['Fabrication Bay A'] };
-    settingsService.getSettings.mockReturnValue(of(response));
+  it('should dispatch getWorkshopsSuccess', (done) => {
+    const workshops: Workshop[] = [{ id: '1', name: 'Fabrication Bay A' }];
+    settingsService.getWorkshops.mockReturnValue(of(workshops));
 
-    effects.getSettings$.pipe(take(1)).subscribe((action) => {
+    effects.getWorkshops$.pipe(take(1)).subscribe((action) => {
       expect(action).toEqual(
-        SettingsActions.getSettingsSuccess({
-          workshops: response.workshops ?? [],
-          response,
+        SettingsActions.getWorkshopsSuccess({
+          workshops,
         })
       );
       done();
     });
 
-    actions$.next(SettingsActions.getSettings());
+    actions$.next(SettingsActions.getWorkshops({}));
   });
 
   it('should default workshops to empty array when response has no workshops', (done) => {
-    const response = {} as any;
-    settingsService.getSettings.mockReturnValue(of(response));
+    settingsService.getWorkshops.mockReturnValue(of(undefined));
 
-    effects.getSettings$.pipe(take(1)).subscribe((action) => {
+    effects.getWorkshops$.pipe(take(1)).subscribe((action) => {
       expect(action).toEqual(
-        SettingsActions.getSettingsSuccess({
+        SettingsActions.getWorkshopsSuccess({
           workshops: [],
-          response,
         })
       );
       done();
     });
 
-    actions$.next(SettingsActions.getSettings());
+    actions$.next(SettingsActions.getWorkshops({}));
   });
 
-  it('should dispatch getSettingsFailure on error', (done) => {
+  it('should dispatch getWorkshopsFailure on error', (done) => {
     const error = { status: 500 };
-    settingsService.getSettings.mockReturnValue(throwError(() => error));
+    settingsService.getWorkshops.mockReturnValue(throwError(() => error));
 
-    effects.getSettings$.pipe(take(1)).subscribe((action) => {
-      expect(action).toEqual(SettingsActions.getSettingsFailure({ error }));
+    effects.getWorkshops$.pipe(take(1)).subscribe((action) => {
+      expect(action).toEqual(SettingsActions.getWorkshopsFailure({ error }));
       done();
     });
 
-    actions$.next(SettingsActions.getSettings());
+    actions$.next(SettingsActions.getWorkshops({}));
   });
 });

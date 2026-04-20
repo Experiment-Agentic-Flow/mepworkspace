@@ -1,4 +1,5 @@
-import { Injectable, inject } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
+import { Workshop } from '@hcworkspace/fabui/shared/settings';
 import { select, Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
 import * as SettingsActions from './settings.actions';
@@ -6,7 +7,7 @@ import { settingsQuery } from './settings.selectors';
 
 @Injectable({ providedIn: 'root' })
 export class SettingsFacade {
-  readonly workshops$: Observable<string[]>;
+  readonly workshops$: Observable<Workshop[]>;
   readonly loading$: Observable<boolean>;
   readonly error$: Observable<unknown>;
 
@@ -18,7 +19,8 @@ export class SettingsFacade {
     this.error$ = this.store.pipe(select(settingsQuery.getError));
   }
 
-  getSettings(): void {
-    this.store.dispatch(SettingsActions.getSettings());
+  getWorkshops(apiMessagesContext?: string): void {
+    const payload = apiMessagesContext ? { apiMessagesContext } : {};
+    this.store.dispatch(SettingsActions.getWorkshops(payload));
   }
 }

@@ -9,12 +9,16 @@ import { ShopStructureComponent } from './shop-structure.component';
 describe('ShopStructureComponent', () => {
   let fixture: ComponentFixture<ShopStructureComponent>;
   let component: ShopStructureComponent;
-  let settingsFacade: { workshops$: Observable<string[]>; getSettings: jest.Mock };
+  let settingsFacade: { workshops$: Observable<{ id: string; name: string }[]>; getWorkshops: jest.Mock };
 
   beforeEach(async () => {
     settingsFacade = {
-      workshops$: of(['Fabrication Bay A', 'Fabrication Bay B', 'Assembly Floor']),
-      getSettings: jest.fn(),
+      workshops$: of([
+        { id: '1', name: 'Fabrication Bay A' },
+        { id: '2', name: 'Fabrication Bay B' },
+        { id: '3', name: 'Assembly Floor' },
+      ]),
+      getWorkshops: jest.fn(),
     };
 
     await TestBed.configureTestingModule({
@@ -49,7 +53,7 @@ describe('ShopStructureComponent', () => {
   });
 
   it('should request settings when initialized', () => {
-    expect(settingsFacade.getSettings).toHaveBeenCalled();
+    expect(settingsFacade.getWorkshops).toHaveBeenCalledWith('settings.workshop-list');
   });
 
   it('should add a new editable workshop row when addWorkshop is called', () => {

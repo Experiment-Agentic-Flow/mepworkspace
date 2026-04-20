@@ -44,10 +44,10 @@ export class ShopStructureComponent implements OnInit {
 
   constructor() {
     this.settingsFacade.workshops$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((workshops) => {
-      const mappedWorkshops = workshops.map((name, index) => ({
+      const mappedWorkshops = workshops.map((workshop, index) => ({
         id: index + 1,
-        name,
-        draftName: name,
+        name: workshop.name,
+        draftName: workshop.name,
         isEditing: false,
         isNew: false,
       }));
@@ -58,7 +58,7 @@ export class ShopStructureComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.settingsFacade.getSettings();
+    this.settingsFacade.getWorkshops('settings.workshop-list');
   }
 
   addWorkshop(): void {

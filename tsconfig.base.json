@@ -236,6 +236,7 @@
       "@hcworkspace/fabui/viewer3D/data-access": ["libs/fabui/viewer-3d/data-access/src/index.ts"],
       "@hcworkspace/fabui/viewer3D/feature": ["libs/fabui/viewer-3d/feature/src/index.ts"],
       "@hcworkspace/fabui/viewer3D/model": ["libs/fabui/viewer-3d/model/src/index.ts"],
+      "@hcworkspace/fabui/shared/settings": ["libs/fabui/shared/settings/index.ts"],
       "@hcworkspace/fabui/shared/settings/data-access": ["libs/fabui/shared/settings/data-access/src/index.ts"],
       "@hcworkspace/fabui/settings/feature": ["libs/fabui/settings/feature/src/index.ts"],
 
