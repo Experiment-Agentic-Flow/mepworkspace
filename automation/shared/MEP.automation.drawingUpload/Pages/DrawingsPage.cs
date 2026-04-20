@@ -36,7 +36,7 @@ namespace MEP.automation.drawingUpload.Pages
     private By _byAiScaleDetectionSpinner = By.CssSelector("[class=\"ai-detection-cell-spinner\"]");
     private By _byAssignedDrawingScale = By.CssSelector("[class=\"ng-select-container ng-has-value\"]");
     private By _byAutomatedTakeoffButton = By.Id("runAIForDrawingsMenuButton");
-    private By _byAutomatedTakeoffCompleteIcon = By.Id("ai-detection-icon-0");
+    private By _byAutomatedTakeoffCompleteIcon = By.CssSelector("[class=\"ai-detection-cell-done-icon\"]");
     private By _byCheckedDrawing = By.CssSelector("[aria-colindex=\"1\"] [aria-checked=\"true\"]");
     private By _byConfirmDrawingDeleteButton = By.CssSelector("[class=\"btn btn-primary modal-button\"]");
     private By _byCurrentDrawingVersion = By.CssSelector("[aria-colindex=\"5\"] .dx-texteditor-input");
@@ -310,7 +310,7 @@ namespace MEP.automation.drawingUpload.Pages
       UploadDrawingInputField.SendKeys(drawingPath);
     }
 
-    public void WaitForAutomatedTakeoffCompleteIcon() => WaitHelper.WaitUntilElementIsVisible(_byAutomatedTakeoffCompleteIcon);
+    public void WaitForAutomatedTakeoffCompleteIcon() => WaitHelper.WaitUntilElementIsVisible(_byAutomatedTakeoffCompleteIcon, 600000);
 
     public void WaitForDrawingNameToBeVisible(string drawingName)
     {

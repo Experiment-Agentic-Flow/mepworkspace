@@ -6,13 +6,13 @@
       "downloadCsvTemplate": "Télécharger le modèle CSV"
     },
     "accubidClassicImport": {
-      "title": "Importer des articles",
-      "description": "Importer des éléments externes dans la bibliothèque d'éléments. Un seul fichier est autorisé.",
-      "exportTool": "Obtenir l'outil d'exportation de fichiers"
+      "title": "Fichier d'importation",
+      "description": "Importer des éléments externes dans la bibliothèque d'éléments. Télécharger un fichier .zip",
+      "exportTool": "Outil d'exportation de fichiers Accubid Classic"
     },
     "uploadAreaDragFileHereMessage": "Faites glisser un fichier ici ou ",
     "uploadAreaBrowseMessage": "parcourez-le",
-    "uploadAreaUploadMessage": " pour le télécharger",
+    "uploadAreaUploadMessage": " pour le télécharger .",
     "uploadAreaErrorMessage": "Seuls les fichiers {{fileType}} sont pris en charge",
     "cancel": "Annuler",
     "import": "Importation",
