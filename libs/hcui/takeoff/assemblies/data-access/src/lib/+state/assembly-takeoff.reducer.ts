@@ -39,6 +39,7 @@ export interface AssemblyTakeoffState {
   isAllAbsoluteAssembly: boolean; // Prevents saving all absolute assemblies in the db until proper support is added
   assemblyChanges: AssemblyChangeTracking;
   originalAssembly: EstimateLineItem | undefined;
+  key: string;
 }
 
 export const initialState: AssemblyTakeoffState = {
@@ -58,6 +59,7 @@ export const initialState: AssemblyTakeoffState = {
   isAllAbsoluteAssembly: false,
   assemblyChanges: undefined,
   originalAssembly: undefined,
+  key: undefined,
 };
 
 export interface AssemblyTakeoffPartialState {
@@ -92,6 +94,7 @@ export const assemblyTakeoffReducer = createReducer(
     assemblyType: action.assembly.assemblyType,
     assemblyCategory: action.assembly.assemblyCategory,
     annotationGroupId: action.assembly.annotationGroupId,
+    key: action.assembly.key,
     assemblyItems: action.assembly.items.map((item) => ({
       ...item,
       totalQuantity: calculateAssemblyItemTotalQuantity(

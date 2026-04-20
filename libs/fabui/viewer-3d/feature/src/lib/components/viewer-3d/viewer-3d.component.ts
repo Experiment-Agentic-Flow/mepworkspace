@@ -2,6 +2,7 @@ import { Component, OnInit, inject, computed, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Viewer3DFacade } from '@hcworkspace/fabui/viewer3D/data-access';
 import { BOMItem } from '@hcworkspace/fabui/viewer3D/model';
+import { FabuiToolbarComponent, ToolbarToolId } from '@hcworkspace/fabui/shared/common/ui';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { featureScopeFactory } from '../../transloco.scope';
 import { SidePanelComponent } from './side-panel/side-panel.component';
@@ -26,7 +27,7 @@ const SIDE_PANEL_BOUNDS = {
 @Component({
   selector: 'fabui-viewer-3d',
   standalone: true,
-  imports: [TranslocoModule, SidePanelComponent],
+  imports: [TranslocoModule, SidePanelComponent, FabuiToolbarComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
@@ -38,9 +39,6 @@ const SIDE_PANEL_BOUNDS = {
   styleUrls: ['./viewer-3d.component.scss'],
 })
 export class Viewer3DComponent implements OnInit {
-  private readonly buttonRailMargin = 4;
-  private readonly buttonRailSize = 24;
-
   // Facade for state management
   public readonly viewer3DFacade = inject(Viewer3DFacade);
 
@@ -61,12 +59,18 @@ export class Viewer3DComponent implements OnInit {
   readonly panelReservedSize = computed(() => {
     return Math.max(SIDE_PANEL_BOUNDS.min, Math.min(SIDE_PANEL_BOUNDS.max, this.panelSize()));
   });
-  readonly panelStartInset = computed(() => this.buttonRailMargin + this.buttonRailSize);
-  readonly contentWidth = computed(() => {
-    return this.panelOpen() ? `calc(100% - ${this.panelReservedSize() + this.panelStartInset()}px)` : '100%';
+  readonly toolbarRailWidth = 40;
+  readonly contentRightOffset = computed(() => {
+    return this.toolbarRailWidth + (this.panelOpen() ? this.panelReservedSize() : 0);
   });
-  readonly panelInsetRight = computed(() => {
-    return this.panelOpen() ? this.panelStartInset() : 0;
+  readonly contentWidth = computed(() => {
+    return this.panelOpen()
+      ? `calc(100% - ${this.panelReservedSize() + this.toolbarRailWidth}px)`
+      : `calc(100% - ${this.toolbarRailWidth}px)`;
+  });
+  readonly panelTools: readonly ToolbarToolId[] = ['bill-of-materials'];
+  readonly activeToolId = computed<ToolbarToolId | null>(() => {
+    return this.panelOpen() ? 'bill-of-materials' : null;
   });
 
   ngOnInit(): void {
@@ -96,6 +100,12 @@ export class Viewer3DComponent implements OnInit {
     const clampedSize = Math.max(SIDE_PANEL_BOUNDS.min, Math.min(SIDE_PANEL_BOUNDS.max, event.size));
     this.panelSize.set(clampedSize);
     this.setStoredPanelSize(clampedSize);
+  }
+
+  onToolbarToolSelected(event: { id: ToolbarToolId }): void {
+    if (event.id === 'bill-of-materials') {
+      this.togglePanel();
+    }
   }
 
   private getStoredPanelSize(): number {

@@ -4,7 +4,7 @@
   display: block;
   height: 100%;
   width: 100%;
-  max-width: 800px;
+  max-width: 850px;
 }
 
 .wbs-tabs-container {
@@ -83,9 +83,10 @@
     padding-bottom: 0;
   }
 
-  .dx-datagrid .dx-datagrid-content tr.dx-data-row td {
+  .dx-datagrid .dx-datagrid-content tr.dx-data-row td:not(:first-child) {
     height: 32px;
     line-height: 32px;
+    padding: 0 $spacing-03;
     vertical-align: middle;
 
     .dx-template-wrapper,
@@ -101,12 +102,24 @@
   }
 
   .dx-datagrid-headers .dx-header-row td,
-  .dx-datagrid-content .dx-data-row td.read-only-cell:not(:first-child),
   .dx-datagrid-content .dx-data-row td.dx-editor-cell:not(:first-child) {
     height: 32px;
     line-height: 32px;
-    padding-top: 0;
-    padding-bottom: 0;
+    padding: 0;
+    vertical-align: middle;
+
+    *:not(.dx-checkbox):not(.dx-checkbox-icon):not(.dx-checkbox-container):not(.dx-template-wrapper):not(
+        .text-truncate
+      ) {
+      height: 32px;
+      line-height: 32px;
+    }
+  }
+
+  .dx-datagrid-content .dx-data-row td.read-only-cell:not(:first-child) {
+    height: 32px;
+    line-height: 32px;
+    padding: 0 $spacing-03;
     vertical-align: middle;
 
     *:not(.dx-checkbox):not(.dx-checkbox-icon):not(.dx-checkbox-container):not(.dx-template-wrapper):not(
@@ -159,6 +172,7 @@
     .dx-datagrid-text-content {
       line-height: 32px;
       height: 32px;
+      padding: 0 $spacing-03 !important;
     }
   }
 
@@ -228,7 +242,7 @@
       max-height: 32px;
       min-height: 32px;
       line-height: 32px;
-      padding: 0 !important;
+      padding: 0 $spacing-03 !important;
       vertical-align: middle;
 
       * {

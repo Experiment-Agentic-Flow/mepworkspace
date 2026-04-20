@@ -234,6 +234,9 @@
       "@hcworkspace/fabui/shared/api-messages/model": ["libs/fabui/shared/api-messages/model/src/index.ts"],
       "@hcworkspace/fabui/shared/picklist/data-access": ["libs/fabui/shared/picklist/data-access/src/index.ts"],
       "@hcworkspace/fabui/shared/picklist/model": ["libs/fabui/shared/picklist/model/src/index.ts"],
+      "@hcworkspace/fabui/shared/filter-panel": ["libs/fabui/shared/filter-panel/ui/src/index.ts"],
+      "@hcworkspace/fabui/shared/tags/data-access": ["libs/fabui/shared/tags/data-access/src/index.ts"],
+      "@hcworkspace/fabui/shared/tags/model": ["libs/fabui/shared/tags/model/src/index.ts"],
       "@hcworkspace/fabui/projects/data-access": ["libs/fabui/projects/data-access/src/index.ts"],
       "@hcworkspace/fabui/projects/feature": ["libs/fabui/projects/feature/src/index.ts"],
       "@hcworkspace/fabui/projects/model": ["libs/fabui/projects/model/src/index.ts"],
@@ -262,7 +265,7 @@
       "@hcworkspace/hcui/mcaa/models": ["libs/hcui/mcaa/models/src/index.ts"],
       "@hcworkspace/hcui/mcaa/tokens": ["libs/hcui/mcaa/tokens.ts"],
       "@hcworkspace/hcui/projects/feature": ["libs/hcui/projects/feature/src/index.ts"],
-      "@hcworkspace/hcui/projects/model": ["libs/hcui/projects/model/src/index.ts"],      
+      "@hcworkspace/hcui/projects/model": ["libs/hcui/projects/model/src/index.ts"],
       "@hcworkspace/hcui/shared/reports/data-access": ["libs/hcui/shared/reports/data-access/src/index.ts"],
       "@hcworkspace/hcui/shared/reports/feature": ["libs/hcui/shared/reports/feature/src/index.ts"],
       "@hcworkspace/hcui/shared/reports/model": ["libs/hcui/shared/reports/model/src/index.ts"],
@@ -674,6 +677,10 @@
       "@hcworkspace/shared/estimating/graphical-takeoff/wasm": [
         "libs/shared/estimating/graphical-takeoff/wasm/pkg/sgto"
       ],
+      "@hcworkspace/shared/estimating/grid-views/api": ["libs/shared/estimating/grid-views/api/src/index.ts"],
+      "@hcworkspace/shared/estimating/grid-views/data-access": ["libs/shared/estimating/grid-views/data-access/src/index.ts"],
+      "@hcworkspace/shared/estimating/grid-views/feature": ["libs/shared/estimating/grid-views/feature/src/index.ts"],
+      "@hcworkspace/shared/estimating/grid-views/model": ["libs/shared/estimating/grid-views/model/src/index.ts"],
       "@hcworkspace/shared/estimating/industries/api": ["libs/shared/estimating/industries/api/src/index.ts"],
       "@hcworkspace/shared/estimating/industries/data-access": [
         "libs/shared/estimating/industries/data-access/src/index.ts"

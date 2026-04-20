@@ -32,6 +32,7 @@
                 "onlyDependOnLibsWithTags": [
                   "scope:fabui-projects",
                   "scope:fabui-shared-picklist",
+                  "scope:fabui-shared-tags",
                   "scope:fabui-shared-common",
                   "scope:shared"
                 ]

@@ -1,0 +1,9 @@
+.filter-panel-content {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 0;
+  overflow: hidden;
+  background: var(--fab-color-surface-primary);
+  color: var(--fab-color-text-primary);
+}

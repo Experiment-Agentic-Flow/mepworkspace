@@ -36,7 +36,18 @@
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  height: 32px;
+  min-width: 72px;
+  position: relative;
+
+  --fabui-toolbar-padding: 0;
+  --fabui-toolbar-gap: 8px;
+
+  fabui-toolbar {
+    display: block;
+    height: 100%;
+    width: 100%;
+  }
 }
 
 .loading-container {

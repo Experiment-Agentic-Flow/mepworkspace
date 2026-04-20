@@ -298,7 +298,7 @@ describe('Utilities', () => {
       } as Scale);
       Config.area = 'Area';
       Config.perimeter = 'Perimeter';
-      jest.spyOn(localizationUtilities, 'localizeNumber').mockReturnValueOnce('15.48m').mockReturnValueOnce('26.89m');
+      jest.spyOn(localizationUtilities, 'localizeNumber').mockReturnValueOnce('15.48m²').mockReturnValueOnce('26.89m');
 
       const utilities = TestBed.inject(Utilities);
       utilities.displayAreaAndPerimeter(circle);
@@ -306,7 +306,7 @@ describe('Utilities', () => {
       expect(ActiveCanvas.circleAreaText.set).toHaveBeenCalledWith({
         left: circle.left,
         top: circle.top,
-        text: 'Area: 15.48m',
+        text: 'Area: 15.48m²',
       });
       expect(ActiveCanvas.circleLengthText.set).toHaveBeenCalledWith({
         left: circle.left,
@@ -336,7 +336,7 @@ describe('Utilities', () => {
       } as Scale);
       Config.area = 'Area';
       Config.perimeter = 'Perimeter';
-      jest.spyOn(localizationUtilities, 'localizeNumber').mockReturnValueOnce('15.48m').mockReturnValueOnce('26.89m');
+      jest.spyOn(localizationUtilities, 'localizeNumber').mockReturnValueOnce('15.48m²').mockReturnValueOnce('26.89m');
 
       const utilities = TestBed.inject(Utilities);
       utilities.displayAreaAndPerimeter(rectangle);
@@ -344,7 +344,7 @@ describe('Utilities', () => {
       expect(ActiveCanvas.rectangleAreaText.set).toHaveBeenCalledWith({
         left: rectangle.left,
         top: rectangle.top,
-        text: 'Area: 15.48m',
+        text: 'Area: 15.48m²',
       });
       expect(ActiveCanvas.rectangleLengthText.set).toHaveBeenCalledWith({
         left: rectangle.left,

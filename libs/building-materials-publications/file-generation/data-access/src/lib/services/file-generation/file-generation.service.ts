@@ -1,7 +1,12 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { delay, Observable, of } from 'rxjs';
-import { Manufacturer, PublicationType } from '@hcworkspace/building-materials-publications/file-generation/model';
+import {
+  FieldSet,
+  Format,
+  Manufacturer,
+  PublicationType,
+} from '@hcworkspace/building-materials-publications/file-generation/model';
 
 @Injectable({
   providedIn: 'root',
@@ -35,9 +40,11 @@ export class FileGenerationService {
           id: '0',
           publicationType: 'ES',
           formatName: 'ES General',
+          formatId: 2,
           fieldSetName: 'ES General',
+          fieldSetId: 2,
           section: '290',
-          page: 12,
+          page: '12',
           manufacturerName: 'Easton Bussman',
           subtitle: '',
           manufacturerUCC: '051712',
@@ -49,9 +56,11 @@ export class FileGenerationService {
           id: '1',
           publicationType: 'ES',
           formatName: 'ES General',
+          formatId: 2,
           fieldSetName: 'ES General',
+          fieldSetId: 2,
           section: '580',
-          page: 12,
+          page: '12',
           manufacturerName: 'BXand Flex Fittings',
           subtitle: '',
           manufacturerUCC: '900070',
@@ -63,9 +72,11 @@ export class FileGenerationService {
           id: '2',
           publicationType: 'ED',
           formatName: 'ED General',
+          formatId: 1,
           fieldSetName: 'ED General',
+          fieldSetId: 1,
           section: '360',
-          page: 20,
+          page: '20',
           manufacturerName: 'Sea Gulloln',
           subtitle: '',
           manufacturerUCC: '785652',
@@ -77,9 +88,11 @@ export class FileGenerationService {
           id: '3',
           publicationType: 'ES',
           formatName: 'ES General',
+          formatId: 2,
           fieldSetName: 'ES Multiven',
+          fieldSetId: 3,
           section: '40',
-          page: 20,
+          page: '20',
           manufacturerName: 'Panasonic Ventilation Fans',
           subtitle: '',
           manufacturerUCC: '37988',
@@ -91,9 +104,11 @@ export class FileGenerationService {
           id: '4',
           publicationType: 'ES',
           formatName: 'ES General',
+          formatId: 2,
           fieldSetName: 'ES General',
+          fieldSetId: 2,
           section: '40',
-          page: 20,
+          page: '20',
           manufacturerName: 'Siltron',
           subtitle: 'Removed 12:15',
           manufacturerUCC: '37988',
@@ -107,5 +122,39 @@ export class FileGenerationService {
     }
 
     return this.httpClient.get<Manufacturer[]>(`${this.baseUri}/manufacturers`);
+  }
+
+  getFormats(mockResponse: boolean = true): Observable<Format[]> {
+    // TODO: Remove mock data when BE will be ready
+    if (mockResponse) {
+      const mockFormats: Format[] = [
+        { key: 1, name: 'ED General' },
+        { key: 2, name: 'ES General' },
+        { key: 3, name: 'ES Multiven' },
+        { key: 4, name: 'ETB General' },
+        { key: 5, name: 'NPI General' },
+      ];
+
+      return of<Format[]>(mockFormats).pipe(delay(500));
+    }
+
+    return this.httpClient.get<Format[]>(`${this.baseUri}/formats`);
+  }
+
+  getFieldSets(mockResponse: boolean = true): Observable<FieldSet[]> {
+    // TODO: Remove mock data when BE will be ready
+    if (mockResponse) {
+      const mockFieldSets: FieldSet[] = [
+        { key: 1, name: 'ED General' },
+        { key: 2, name: 'ES General' },
+        { key: 3, name: 'ES Multiven' },
+        { key: 4, name: 'ETB General' },
+        { key: 5, name: 'NPI General' },
+      ];
+
+      return of<FieldSet[]>(mockFieldSets).pipe(delay(500));
+    }
+
+    return this.httpClient.get<FieldSet[]>(`${this.baseUri}/fieldSets`);
   }
 }

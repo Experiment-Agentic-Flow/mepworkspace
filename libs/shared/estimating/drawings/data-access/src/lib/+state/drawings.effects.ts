@@ -586,7 +586,7 @@ export class DrawingsEffects implements OnInitEffects {
       switchMap((action) => {
         return this.drawingsService.patchDrawingOverlay(action.overlay, action.overlay.id).pipe(
           map((data) => {
-            this.mepToastService.success(this.translocoService.translate('drawings.saveDrawingOverlaySuccess'));
+            this.mepToastService.success(this.translocoService.translate('drawingsDataAccess.effects.realignDrawingOverlaySuccess'));
             return realignDrawingOverlaySuccess({ overlay: data });
           }),
           catchError((error) => {

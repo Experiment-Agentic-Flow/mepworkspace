@@ -1,0 +1,39 @@
+// ============================================================================
+// Shared Components Overrides
+// ============================================================================
+// Custom styling overrides for shared UI components used across the fabui app
+
+// ─── Panel Resize Handle ───────────────────────────────────────────────────
+// Custom styling for the resize handle using ::ng-deep to pierce DevExtreme
+// styling. Matches the fabui-design pattern with hover state showing primary color.
+
+.fabui-panel-resizable {
+  .dx-resizable-handle-left,
+  .dx-resizable-handle-right,
+  .dx-resizable-handle-top,
+  .dx-resizable-handle-bottom {
+    background: transparent !important;
+    transition: background-color 0.2s ease;
+  }
+
+  .dx-resizable-handle-left,
+  .dx-resizable-handle-right {
+    min-width: 6px;
+  }
+
+  .dx-resizable-handle-top,
+  .dx-resizable-handle-bottom {
+    min-height: 6px;
+  }
+
+  .dx-resizable-handle-left:hover,
+  .dx-resizable-handle-right:hover,
+  .dx-resizable-handle-top:hover,
+  .dx-resizable-handle-bottom:hover,
+  .dx-resizable-handle-left:active,
+  .dx-resizable-handle-right:active,
+  .dx-resizable-handle-top:active,
+  .dx-resizable-handle-bottom:active {
+    background: var(--fab-color-interactive-pale) !important;
+  }
+}

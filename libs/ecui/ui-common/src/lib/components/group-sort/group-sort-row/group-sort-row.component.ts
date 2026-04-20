@@ -154,6 +154,14 @@ export class GroupSortRowComponent {
     }
   }
 
+  protected constrainInputToAllowedRange(): void {
+    if (this.editingViewSortInfo.separatorCount > 9) {
+      this.editingViewSortInfo.separatorCount = 9;
+    } else if (this.editingViewSortInfo.separatorCount < 0) {
+      this.editingViewSortInfo.separatorCount = 0;
+    }
+  }
+
   toggleSortDirection(element: HTMLElement) {
     if (
       (element.id === 'sortAscending-' + this.editingViewSortInfo.name && this.editingViewSortInfo.descending) ||

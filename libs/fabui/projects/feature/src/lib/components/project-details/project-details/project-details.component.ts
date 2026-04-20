@@ -1,12 +1,13 @@
 import { CommonModule } from '@angular/common';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, RouterModule } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule, UrlTree } from '@angular/router';
 import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
 import { Project } from '@hcworkspace/fabui/projects/model';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { featureScopeFactory } from '../../../transloco.scope';
 import { ModusWcIcon, ModusWcButton } from '@trimble-oss/moduswebcomponents-angular';
+import { buildReturnUrlLink, getReturnUrlParam } from '../../../return-url.helper';
 
 @Component({
   selector: 'fabui-project-details',
@@ -25,12 +26,14 @@ import { ModusWcIcon, ModusWcButton } from '@trimble-oss/moduswebcomponents-angu
 export class ProjectDetailsComponent {
   private readonly projectsFacade = inject(ProjectsFacade);
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly projectId = signal<string | null>(null);
   readonly project = signal<Project | null>(null);
   readonly loading = signal(false);
   readonly error = signal<unknown | null>(null);
+  readonly returnUrl = signal<string | null>(null);
 
   constructor() {
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
@@ -40,6 +43,13 @@ export class ProjectDetailsComponent {
       }
       this.projectId.set(id);
       this.projectsFacade.getProjectById(id, 'project-details');
+    });
+
+    this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
+      const returnUrl = getReturnUrlParam(params);
+      if (returnUrl !== this.returnUrl()) {
+        this.returnUrl.set(returnUrl);
+      }
     });
 
     this.projectsFacade.selectedProjectLoading$
@@ -59,6 +69,10 @@ export class ProjectDetailsComponent {
         }
         this.project.set(project);
       });
+  }
+
+  backLink(): UrlTree | string[] {
+    return buildReturnUrlLink(this.router, this.returnUrl());
   }
 
 }

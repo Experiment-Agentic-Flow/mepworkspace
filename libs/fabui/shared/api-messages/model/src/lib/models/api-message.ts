@@ -1,5 +1,5 @@
 export type ApiMessageKind = 'error' | 'warning' | 'info' | 'success';
-export type ApiMessageDelivery = 'toast' | 'modal' | 'none';
+export type ApiMessageDelivery = 'toast' | 'modal' | 'alert' | 'none';
 
 export interface ApiMessageOptions {
   delivery?: ApiMessageDelivery;

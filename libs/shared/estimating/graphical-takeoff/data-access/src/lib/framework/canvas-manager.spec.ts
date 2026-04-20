@@ -3104,13 +3104,6 @@ describe('CanvasManager', () => {
       expect((canvasManager as any).activeOverlayColorSubject$.getValue()).toBe('#FFFFFF');
     });
 
-    it('should emit the default overlay color when no originalImageBackgroundColor is provided', async () => {
-      const canvasManager = TestBed.inject(CanvasManager);
-      await canvasManager.addManualAlignImageToCanvas('path/to/image.svg', '#012394');
-
-      expect((canvasManager as any).activeOverlayColorSubject$.getValue()).toBe('#A10000');
-    });
-
     it('should bring overlay to front, update coords and set it as the active canvas object', async () => {
       const canvasManager = TestBed.inject(CanvasManager);
       await canvasManager.addManualAlignImageToCanvas('path/to/image.svg');

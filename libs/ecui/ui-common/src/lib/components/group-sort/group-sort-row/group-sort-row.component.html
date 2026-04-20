@@ -68,7 +68,11 @@
             @if (showingSeparatorControls) {
               <div class="col-5">
                 <label for="separator-count" class="separator-label" title="{{ tl('separatorsTooltip') }}">{{tl('separators') + ': '}}</label>
-                <input id="separator-count" [disabled]="!editingViewSortInfo.grouping" class="separator-input" type="number" min="0" max="9" step="1" [(ngModel)]="editingViewSortInfo.separatorCount" (change)="onChangeSeparatorCount()"/>
+                <input id="separator-count" [disabled]="!editingViewSortInfo.grouping" class="separator-input" type="number" min="0" max="9" step="1" 
+                  [(ngModel)]="editingViewSortInfo.separatorCount"
+                  (input)="constrainInputToAllowedRange()"
+                  (change)="onChangeSeparatorCount()"
+                  />
               </div>
             }
           </div>

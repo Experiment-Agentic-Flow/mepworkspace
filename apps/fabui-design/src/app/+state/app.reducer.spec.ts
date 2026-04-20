@@ -1,4 +1,5 @@
-import { reducers, metaReducers, State, Storage, AppState } from './app.reducer';
+import { MEP_AUTHENTICATE_FEATURE_KEY } from '../../../../../libs/shared/platform/mep-authenticate/data-access/src/lib/+state/mep-authenticate.reducer';
+import { AppState, localStorageSyncReducer, metaReducers, reducers, State, Storage } from './app.reducer';
 
 describe('AppState', () => {
   describe('State Interface', () => {
@@ -79,10 +80,10 @@ describe('AppState', () => {
   });
 
   describe('MetaReducers', () => {
-    it('should define an empty metaReducers array', () => {
+    it('should define a non-empty metaReducers array', () => {
       expect(metaReducers).toBeDefined();
       expect(Array.isArray(metaReducers)).toBe(true);
-      expect(metaReducers.length).toBe(0);
+      expect(metaReducers.length).toBeGreaterThan(0);
     });
 
     it('should be an array of MetaReducer functions', () => {
@@ -94,7 +95,59 @@ describe('AppState', () => {
 
     it('should have correct type for State', () => {
       // Type check - metaReducers should accept State type
-      expect(metaReducers).toEqual([]);
+      expect(Array.isArray(metaReducers)).toBe(true);
+    });
+
+    it('should seed auth token from sessionStorage when auth state has no token', () => {
+      const token = {
+        accessToken: 'session-access-token',
+        expires: '2099-01-01T00:00:00.000Z',
+      };
+      sessionStorage.setItem('fabui_design_session_token', JSON.stringify(token));
+
+      const reducer = localStorageSyncReducer(() => ({
+        [MEP_AUTHENTICATE_FEATURE_KEY]: {},
+      }));
+
+      const result = reducer({}, { type: 'TEST' });
+
+      expect(result[MEP_AUTHENTICATE_FEATURE_KEY].token).toEqual(token);
+      expect(result[MEP_AUTHENTICATE_FEATURE_KEY].authenticated).toBe(true);
+    });
+
+    it('should keep existing auth token without overriding from sessionStorage', () => {
+      sessionStorage.setItem(
+        'fabui_design_session_token',
+        JSON.stringify({ accessToken: 'session-token', expires: '2099-01-01T00:00:00.000Z' })
+      );
+
+      const existingToken = { accessToken: 'existing-token' };
+      const reducer = localStorageSyncReducer(() => ({
+        [MEP_AUTHENTICATE_FEATURE_KEY]: {
+          token: existingToken,
+          authenticated: true,
+        },
+      }));
+
+      const result = reducer({}, { type: 'TEST' });
+
+      expect(result[MEP_AUTHENTICATE_FEATURE_KEY].token).toEqual(existingToken);
+    });
+
+    it('should ignore and remove expired sessionStorage token', () => {
+      sessionStorage.setItem(
+        'fabui_design_session_token',
+        JSON.stringify({ accessToken: 'expired-token', expires: '2000-01-01T00:00:00.000Z' })
+      );
+
+      const reducer = localStorageSyncReducer(() => ({
+        [MEP_AUTHENTICATE_FEATURE_KEY]: {},
+      }));
+
+      const result = reducer({}, { type: 'TEST' });
+
+      expect(result[MEP_AUTHENTICATE_FEATURE_KEY].token).toBeUndefined();
+      expect(sessionStorage.getItem('fabui_design_session_token')).toBeNull();
     });
   });
 
@@ -127,8 +180,8 @@ describe('AppState', () => {
       const mockMetaReducer = (reducer: any) => reducer;
       const extendedMetaReducers = [...metaReducers, mockMetaReducer];
 
-      expect(extendedMetaReducers.length).toBe(1);
-      expect(typeof extendedMetaReducers[0]).toBe('function');
+      expect(extendedMetaReducers.length).toBe(metaReducers.length + 1);
+      expect(typeof extendedMetaReducers[extendedMetaReducers.length - 1]).toBe('function');
     });
 
     it('should support extending State interface', () => {

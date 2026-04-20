@@ -21,7 +21,7 @@ export interface Project {
   projectPhoto?: string | null;
   projectType?: string | null;
   sequence?: string | null;
-  startDate?: string;
+  startDate?: string | null;
   estimatedCompletion?: string | null;
   actualCompletion?: string | null;
   status?: string | null;

@@ -1,0 +1,77 @@
+.fabui-toolbar-host {
+  --fabui-toolbar-gap: var(--fab-spacing-xxs, 4px);
+  --fabui-toolbar-padding: var(--fab-spacing-xs, 8px);
+  --fabui-toolbar-bg: transparent;
+  --fabui-toolbar-border: transparent;
+
+  display: flex;
+  inset: 0;
+  pointer-events: none;
+
+  &.fabui-toolbar--dock-viewport {
+    position: fixed;
+  }
+
+  &.fabui-toolbar--dock-host {
+    position: absolute;
+  }
+
+  &.fabui-toolbar--x-start {
+    justify-content: flex-start;
+  }
+
+  &.fabui-toolbar--x-center {
+    justify-content: center;
+  }
+
+  &.fabui-toolbar--x-end {
+    justify-content: flex-end;
+  }
+
+  &.fabui-toolbar--y-top {
+    align-items: flex-start;
+  }
+
+  &.fabui-toolbar--y-center {
+    align-items: center;
+  }
+
+  &.fabui-toolbar--y-bottom {
+    align-items: flex-end;
+  }
+
+  &.fabui-toolbar--full-width {
+    width: 100%;
+  }
+
+  &.fabui-toolbar--full-height {
+    height: 100%;
+  }
+}
+
+.fabui-toolbar-track {
+  align-items: center;
+  background: var(--fabui-toolbar-bg);
+  border: 1px solid var(--fabui-toolbar-border);
+  border-radius: var(--fab-border-radius-sm, 6px);
+  display: inline-flex;
+  gap: var(--fabui-toolbar-gap);
+  padding: var(--fabui-toolbar-padding);
+  pointer-events: auto;
+
+  .fabui-toolbar--vertical & {
+    flex-direction: column;
+  }
+
+  .fabui-toolbar--horizontal & {
+    flex-direction: row;
+  }
+}
+
+.fabui-toolbar-button {
+  flex: 0 0 auto;
+
+  &.fabui-toolbar-button--active {
+   color: var(--fab-color-interactive-primary, #0063a3);
+  }
+}

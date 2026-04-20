@@ -2983,7 +2983,7 @@ describe('ToolbarButtonsConfig', () => {
       config.measurementSummary.isActive$.subscribe((isActive) => {
         expect(isActive).toBeFalse();
         done();
-      });
+    });
     });
 
     it('should have the correct tooltip', async () => {

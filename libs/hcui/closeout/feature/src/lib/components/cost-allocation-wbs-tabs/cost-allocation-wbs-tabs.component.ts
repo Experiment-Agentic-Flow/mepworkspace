@@ -36,6 +36,7 @@ import { WbsNode } from '@hcworkspace/hcui/wbs/model';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { featureScopeName } from '../../transloco.scope';
+import { DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
 
 interface WbsCategoryTab {
   id: string;
@@ -67,6 +68,8 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
   private readonly estimatesApi = inject(EstimatesApi);
   // Tolerance for floating-point comparison (0.005 allows for rounding errors in 3 decimal places)
   private readonly FLOATING_POINT_TOLERANCE = 0.005;
+  private lastSelectedRowKeys: string[] = [];
+  private lastClickedRowIndex: number | null = null;
 
   tabs = signal<WbsCategoryTab[]>([]);
   activeTabId = signal<string | null>(null);
@@ -235,6 +238,7 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
       },
       (e) => this.onRowUpdating(e)
     );
+    this.gridOptions.onCellClick = (e: DxDataGridTypes.CellClickEvent<WbsCostAllocation, string>) => this.handleReadOnlyCellClick(e);
   }
 
   ngOnInit(): void {
@@ -254,6 +258,7 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
       },
       (e) => this.onRowUpdating(e)
     );
+    this.gridOptions.onCellClick = (e: DxDataGridTypes.CellClickEvent<WbsCostAllocation, string>) => this.handleReadOnlyCellClick(e);
   }
 
   /**
@@ -271,16 +276,36 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
       ...e.newData,
     };
 
-    // When $ amount is edited, calculate and store the % (as per AC: "the % value is stored")
+    const resolvedAllocations = this.resolveSelectedAllocations(selectedAllocations);
+
+    // When $ amount is edited, calculate and store the %
     if ('allocatedCost' in e.newData) {
-      const resolvedAllocation = this.resolveSelectedAllocations(selectedAllocations)[0];
-      const costAmount = resolvedAllocation.cost ?? 0;
+      const costAmount = resolvedAllocations[0].cost ?? 0;
       const allocatedCost = e.newData.allocatedCost ?? 0;
       updatedWbsAllocation.allocatedPercentage = costAmount > 0 ? (allocatedCost / costAmount) * 100 : 0;
     }
 
-    // Create a list of UpdateWbsCostAllocation with the selected cost allocation IDs
-    const updates: UpdateWbsCostAllocation[] = selectedAllocations.map((costAllocation) => ({
+    // For soft-deleted WBS tags in partial-assignment multi-select, only save against
+    // costs that already carry a non-zero allocation to the deleted tag.
+    const tagId = updatedWbsAllocation.tagId;
+    const activeWbsNodeIds = new Set(this.wbsApi.wbsNodesList().map((n) => n.id));
+    const isDeletedTag = tagId != null && !activeWbsNodeIds.has(tagId);
+
+    let targetAllocations = selectedAllocations;
+    if (isDeletedTag && selectedAllocations.length > 1) {
+      const costsWithExistingAllocation = selectedAllocations.filter((ca, i) =>
+        resolvedAllocations[i]?.wbsCostAllocations?.some(
+          (w) => w.tagId === tagId && (w.allocatedPercentage !== 0 || w.allocatedCost !== 0)
+        )
+      );
+      // Only restrict to subset when partial assignment (some have it, some don't).
+      // When all have the tag (different values), update ALL.
+      if (costsWithExistingAllocation.length < selectedAllocations.length) {
+        targetAllocations = costsWithExistingAllocation;
+      }
+    }
+
+    const updates: UpdateWbsCostAllocation[] = targetAllocations.map((costAllocation) => ({
       costAllocationId: costAllocation.id,
       wbsCostAllocations: [updatedWbsAllocation],
     }));
@@ -298,6 +323,7 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
 
   ngAfterViewInit(): void {
     this.refreshGrid(this.wbsCostItems());
+    this.applyColumnVisibility();
   }
 
   onTabClick(tabId: string): void {
@@ -306,7 +332,141 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
   }
 
   onSelectionChanged(event: any): void {
+    this.lastSelectedRowKeys = [...(event.selectedRowKeys || [])];
     this.selectedItemKeys.set(event.selectedRowKeys || []);
+  }
+
+  /**
+   * Handles cell clicks on read-only cells to select/deselect rows
+   * Implements behavior matching the Audit Trail grid:
+   * - Normal Click: if 0-1 row selected, replace selection; if 2+ rows selected, add clicked row
+   * - CTRL+Click: toggle clicked row (add/remove) while keeping other selections
+   * - SHIFT+Click: Select range from last selected to current
+   */
+  handleReadOnlyCellClick(e: DxDataGridTypes.CellClickEvent<WbsCostAllocation, string>): void {
+    if (e.rowIndex === undefined || e.rowType !== 'data') {
+      return;
+    }
+    if (e.column?.type === 'selection') {
+      e.event?.stopPropagation?.();
+      e.event?.stopImmediatePropagation?.();
+      return;
+    }
+
+    // Only apply custom selection behavior on read-only cells.
+    if (e.column?.allowEditing !== false) {
+      return;
+    }
+
+    const isCtrlOrMeta = !!(e.event?.ctrlKey || e.event?.metaKey);
+    const isShift = !!e.event?.shiftKey;
+
+    if (isShift) {
+      this.handleShiftCellClick(e.rowIndex, e.component, e.event);
+      return;
+    }
+
+    if (isCtrlOrMeta) {
+      this.handleCtrlCellClick(e.rowIndex, e.component, e.event);
+      return;
+    }
+
+    this.handleNormalCellClick(e.rowIndex, e.component, e.event);
+  }
+
+  private handleCtrlCellClick(rowIndex: number, gridInstance: any, event: any): void {
+    const clickContext = this.resolveClickContext(rowIndex, gridInstance, event);
+    if (!clickContext) {
+      return;
+    }
+    const { clickedRowKey, selectedRowKeys } = clickContext;
+    const isRowSelected = selectedRowKeys.includes(clickedRowKey);
+
+    if (isRowSelected) {
+      gridInstance.deselectRows([clickedRowKey]);
+    } else {
+      gridInstance.selectRows([clickedRowKey], true);
+    }
+
+    this.lastClickedRowIndex = rowIndex;
+  }
+
+  private handleShiftCellClick(rowIndex: number, gridInstance: any, event: any): void {
+    const clickContext = this.resolveClickContext(rowIndex, gridInstance, event);
+    if (!clickContext) {
+      return;
+    }
+    const { clickedRowKey, selectedRowKeys } = clickContext;
+
+    let anchorRowIndex: number | null = this.lastClickedRowIndex;
+    if (selectedRowKeys.length === 1) {
+      const indexFromSelectedKey = gridInstance.getRowIndexByKey(selectedRowKeys[0]);
+      anchorRowIndex = indexFromSelectedKey >= 0 ? indexFromSelectedKey : anchorRowIndex;
+    }
+
+    if (anchorRowIndex === null || anchorRowIndex < 0) {
+      gridInstance.selectRows([clickedRowKey], true);
+      this.lastClickedRowIndex = rowIndex;
+      return;
+    }
+
+    const start = Math.min(anchorRowIndex, rowIndex);
+    const end = Math.max(anchorRowIndex, rowIndex);
+    const rangeKeys: string[] = [];
+
+    for (let index = start; index <= end; index++) {
+      const key = gridInstance.getKeyByRowIndex(index);
+      if (key) {
+        rangeKeys.push(key);
+      }
+    }
+
+    const isClickedRowSelected = selectedRowKeys.includes(clickedRowKey);
+    if (isClickedRowSelected) {
+      gridInstance.deselectRows(rangeKeys);
+    } else {
+      gridInstance.selectRows(rangeKeys, true);
+    }
+
+    this.lastClickedRowIndex = rowIndex;
+  }
+
+  private handleNormalCellClick(rowIndex: number, gridInstance: any, event: any): void {
+    const clickContext = this.resolveClickContext(rowIndex, gridInstance, event);
+    if (!clickContext) {
+      return;
+    }
+    const { clickedRowKey, selectedRowKeys } = clickContext;
+    const isRowSelected = selectedRowKeys.includes(clickedRowKey);
+
+    if (isRowSelected) {
+      gridInstance.deselectRows([clickedRowKey]);
+    } else if (selectedRowKeys.length <= 1) {
+      gridInstance.selectRows([clickedRowKey], false);
+    } else {
+      gridInstance.selectRows([clickedRowKey], true);
+    }
+
+    this.lastClickedRowIndex = rowIndex;
+  }
+
+  private resolveClickContext(
+    rowIndex: number,
+    gridInstance: any,
+    event: any
+  ): { clickedRowKey: string; selectedRowKeys: string[] } | null {
+    const clickedRowKey = gridInstance.getKeyByRowIndex(rowIndex);
+    if (!clickedRowKey) return null;
+
+    event?.preventDefault?.();
+    event?.stopPropagation?.();
+    event?.stopImmediatePropagation?.();
+
+    const selectedRowKeys = this.lastSelectedRowKeys.length
+      ? this.lastSelectedRowKeys
+      : gridInstance.getSelectedRowKeys() || [];
+
+    return { clickedRowKey, selectedRowKeys };
   }
 
   /**
@@ -482,6 +642,7 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
         },
         (e) => this.onRowUpdating(e)
       );
+      this.gridOptions.onCellClick = (e: DxDataGridTypes.CellClickEvent<WbsCostAllocation, string>) => this.handleReadOnlyCellClick(e);
     }
   }
 

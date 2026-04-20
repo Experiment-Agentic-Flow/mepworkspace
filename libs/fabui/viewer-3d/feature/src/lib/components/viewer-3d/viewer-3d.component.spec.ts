@@ -412,17 +412,25 @@ describe('Viewer3DComponent', () => {
       expect(mockViewer3DFacade.getBillOfMaterials).not.toHaveBeenCalled();
     });
 
-    it('should expose rail button pressed state for accessibility', () => {
+    it('should render toolbar and toggle panel when toolbar tool is selected', () => {
       component.onPanelOpenChanged(true);
       fixture.detectChanges();
 
-      const button = fixture.nativeElement.querySelector('.bom-rail-btn') as HTMLButtonElement;
+      const toolbar = fixture.nativeElement.querySelector('fabui-toolbar');
+      expect(toolbar).toBeTruthy();
+
+      const button = fixture.nativeElement.querySelector('.bom-toolbar-rail modus-wc-button') as HTMLElement;
       expect(button.getAttribute('aria-pressed')).toBe('true');
 
-      component.onPanelOpenChanged(false);
+      component.onToolbarToolSelected({ id: 'bill-of-materials' });
+      expect(component.panelOpen()).toBe(false);
       fixture.detectChanges();
-
       expect(button.getAttribute('aria-pressed')).toBe('false');
+
+      component.onToolbarToolSelected({ id: 'bill-of-materials' });
+      expect(component.panelOpen()).toBe(true);
+      fixture.detectChanges();
+      expect(button.getAttribute('aria-pressed')).toBe('true');
     });
 
     it('should ignore invalid panel resize values', () => {

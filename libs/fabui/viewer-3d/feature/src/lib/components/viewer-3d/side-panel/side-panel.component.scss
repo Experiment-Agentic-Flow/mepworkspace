@@ -27,11 +27,23 @@
   .header-actions {
     display: flex;
     flex-shrink: 0;
-    gap: 8px;
+    height: 32px;
+    min-width: 96px;
+    position: relative;
+
+    --fabui-toolbar-padding: 0;
+    --fabui-toolbar-gap: 8px;
+
+    fabui-toolbar {
+      display: block;
+      height: 100%;
+      width: 100%;
+    }
   }
 }
 
 .panel-body-host {
+  background: var(--fab-color-surface-primary);
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
@@ -39,6 +51,7 @@
 }
 
 .bom-panel-content {
+  background: var(--fab-color-surface-primary);
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -95,3 +108,4 @@
     overflow: hidden;
   }
 }
+
