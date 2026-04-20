@@ -186,11 +186,13 @@ constructor() {
 
 ---
 
-## Cross-tab synchronisation
+## Cross-context synchronisation
 
 The service attaches a native `storage` event listener during construction.  
-When another browser tab writes to `localStorage` and fires a `StorageEvent`, the corresponding `watch()` signal is updated automatically — no polling required.  
+It monitors **both** `localStorage` and `sessionStorage` storage areas. When an external browsing context (another tab, an iframe, or a popup opened from the same origin) modifies a key that matches the configured prefix, the corresponding `watch()` signal is updated automatically — no polling required.  
 The listener is unregistered via `DestroyRef.onDestroy` to prevent memory leaks.
+
+> **Browser limitation:** The native `StorageEvent` is only dispatched to *other* documents — it does not fire for writes made by scripts running in the **same document**. Inline third-party scripts that directly call `sessionStorage.setItem()` on the same page will therefore not trigger signal updates.
 
 ---
 

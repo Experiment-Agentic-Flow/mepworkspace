@@ -250,10 +250,37 @@ describe('WebStorageService', () => {
     expect(sig()).toBeUndefined();
   });
 
-  it('should ignore StorageEvent when storageArea does not match localStorage', () => {
+  it('should ignore StorageEvent when storageArea is neither localStorage nor sessionStorage', () => {
     const sig = service.watch(localContext);
+    const otherStorage = createStorageMock();
 
-    fireStorageEvent({ key: 'fabui.local-key', newValue: JSON.stringify({ page: 7 }), storageArea: sessionStorageMock });
+    fireStorageEvent({ key: 'fabui.local-key', newValue: JSON.stringify({ page: 7 }), storageArea: otherStorage });
+
+    expect(sig()).toBeUndefined();
+  });
+
+  it('should update watch signal when a cross-context StorageEvent fires from sessionStorage', () => {
+    const sig = service.watch(sessionContext);
+
+    storageHandler!({ storageArea: sessionStorageMock, key: 'fabui.session-key', newValue: JSON.stringify({ search: 'external' }) } as unknown as StorageEvent);
+
+    expect(sig()).toEqual({ search: 'external' });
+  });
+
+  it('should set watch signal to undefined when a cross-context sessionStorage StorageEvent fires with a null new value', () => {
+    service.set(sessionContext, { search: 'alpha' });
+    const sig = service.watch(sessionContext);
+
+    storageHandler!({ storageArea: sessionStorageMock, key: 'fabui.session-key', newValue: null } as unknown as StorageEvent);
+
+    expect(sig()).toBeUndefined();
+  });
+
+  it('should set watch signal to undefined when a cross-context sessionStorage StorageEvent fires with corrupted JSON', () => {
+    service.set(sessionContext, { search: 'alpha' });
+    const sig = service.watch(sessionContext);
+
+    storageHandler!({ storageArea: sessionStorageMock, key: 'fabui.session-key', newValue: 'not-json' } as unknown as StorageEvent);
 
     expect(sig()).toBeUndefined();
   });
@@ -278,9 +305,30 @@ describe('WebStorageService', () => {
     expect(() => fireStorageEvent({ key: 'fabui.hybrid-key', newValue: JSON.stringify({ name: 'cross-tab' }) })).not.toThrow();
   });
 
-  it('should not register storage listener when localStorage is unavailable', () => {
+  it('should not throw when localStorage is unavailable (sessionStorage listener still registers)', () => {
     Object.defineProperty(window, 'localStorage', {
       get: () => { throw new Error('localStorage unavailable'); },
+      configurable: true,
+    });
+
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        WebStorageService,
+        { provide: WebStorageDataAccessConfig, useValue: { keyPrefix: 'fabui.' } as WebStorageDataAccessConfig },
+      ],
+    });
+
+    expect(() => TestBed.inject(WebStorageService)).not.toThrow();
+  });
+
+  it('should not throw when both localStorage and sessionStorage are unavailable', () => {
+    Object.defineProperty(window, 'localStorage', {
+      get: () => { throw new Error('localStorage unavailable'); },
+      configurable: true,
+    });
+    Object.defineProperty(window, 'sessionStorage', {
+      get: () => { throw new Error('sessionStorage unavailable'); },
       configurable: true,
     });
 

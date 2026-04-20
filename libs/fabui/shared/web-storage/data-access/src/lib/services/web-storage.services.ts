@@ -87,12 +87,18 @@ export class WebStorageService {
     }
 
     const localStorage = this.getLocalStorage();
-    if (!localStorage) {
+    const sessionStorage = this.getSessionStorage();
+
+    if (!localStorage && !sessionStorage) {
       return;
     }
 
     const handler = (event: StorageEvent): void => {
-      if (event.storageArea !== localStorage) {
+      const isTrackedStorage =
+        (localStorage !== null && event.storageArea === localStorage) ||
+        (sessionStorage !== null && event.storageArea === sessionStorage);
+
+      if (!isTrackedStorage) {
         return;
       }
 
