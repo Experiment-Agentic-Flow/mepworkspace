@@ -56,7 +56,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
    */
     private readonly multiEditColumns = ['name', 'description', 'cableTypeId', 'installationMethodId', 'euroClassification', 'connectionType',
     'cableNeutralSettingValue', 'length', 'temperature', 'distance', 'ciMode', 'ciOverride', 'sizeValue', 'earthFaultValue',
-    'compliesTo5226201Or5226204', 'compliesTo5226202Or5226203', 'compliesTo5226204'] as const;
+    'compliesTo5226201Or5226204', 'compliesTo5226202Or5226203', 'compliesTo5226204', 'soilThermalResistivityValue'] as const;
 
   /**
    * Observable of rowOptions — only needed for the CustomStore's async load().
@@ -219,6 +219,11 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       // Whether the neutral setting is available for this cable
       cableNeutralSettingAvailable: cable.cableNeutralSettingDisplayName?.available ?? false,
 
+      soilThermalResistivityValue: (cable.displayableInGroundProperties?.soilThermalResistivitySelOptionsAvailable ?? false)
+        ? (cable.inGroundProperties?.soilThermalResistivity ?? null)
+        : null,
+      soilThermalResistivityAvailable: cable.displayableInGroundProperties?.soilThermalResistivitySelOptionsAvailable ?? false,
+
       isThermalInsulationAvailable: cable.isCableThermalInsulationAvailable ?? false,
       distance: cable.thermalInsulation?.distance ?? null,
       // Ci (thermal insulation correction factor)
@@ -328,6 +333,20 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         width: 160,
         minWidth: 100,
         calculateDisplayValue: (rowData: any) => this.resolveCableSizeDisplayText(rowData),
+      },
+
+      {
+        dataField: 'soilThermalResistivityValue',
+        caption: 'Soil Thermal Resistivity (K.m/W)',
+        allowEditing: true,
+        width: 120,
+        minWidth: 100,
+        lookup: {
+          dataSource: [],
+          valueExpr: 'value',
+          displayExpr: 'description',
+        },
+        calculateDisplayValue: (rowData: any) => this.resolveSoilThermalResistivityDisplayText(rowData)
       },
 
       // {
@@ -683,8 +702,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       event.editorOptions = {
         ...event.editorOptions,
         dataSource: this.createCableTypeCustomStore(cableId, currentCableTypeId, currentDisplayText),
-        valueExpr: 'value',
-        displayExpr: 'description',
         searchEnabled: true,
         itemTemplate: (itemData: any, _itemIndex: number, itemElement: any) => {
           const line1 = document.createElement('div');
@@ -712,8 +729,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       event.editorOptions = {
         ...event.editorOptions,
         dataSource: this.createInstallationMethodCustomStore(cableId, currentInstMethodId, currentDisplayText),
-        valueExpr: 'value',
-        displayExpr: 'description',
         searchEnabled: true,
         itemTemplate: (itemData: any, _itemIndex: number, itemElement: any) => {
           const line1 = document.createElement('div');
@@ -731,8 +746,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       event.editorOptions = {
         ...event.editorOptions,
         dataSource: this.createConnectionTypeCustomStore(cableId, currentValue, currentDisplayText),
-        valueExpr: 'value',
-        displayExpr: 'description',
         searchEnabled: true,
       };
     }
@@ -754,8 +767,22 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       event.editorOptions = {
         ...event.editorOptions,
         dataSource: this.createCableNeutralCustomStore(cableId, currentCompositeValue, currentDisplayText),
-        valueExpr: 'value',
-        displayExpr: 'description',
+        searchEnabled: true,
+      };
+    }
+
+    if (event.dataField === 'soilThermalResistivityValue') {
+      if (!event.row?.data?.soilThermalResistivityAvailable) {
+        event.cancel = true;
+        return;
+      }
+
+      const currentSoilValue = event.row?.data?.soilThermalResistivityValue as number | null;
+      const currentSoilDisplayText = this.resolveSoilThermalResistivityDisplayText(event.row?.data);
+
+      event.editorOptions = {
+        ...event.editorOptions,
+        dataSource: this.createSoilThermalResistivityCustomStore(cableId, currentSoilValue, currentSoilDisplayText),
         searchEnabled: true,
       };
     }
@@ -785,8 +812,17 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       // For example, id "9" could display as "16 mm² 216 A" or "16 mm² 167 A". Using 'dxSelectBox' ensures the dropdown renders the correct options for each row,
       // whereas a static lookup would not handle these context-dependent display values correctly.
       event.editorName = 'dxSelectBox';
+
+      // Copy all properties from event.editorOptions into safeEditorOptions while deliberately leaving the deprecated "valueChangeEvent" property out
+      // -> valueChangeEvent is an optional property that DevExtreme uses to decide which DOM event triggers the widget's value change
+      //    (e.g., 'change', 'keyup', 'input'). It's not required for dxSelectBox to function.
+      // -> For a dxSelectBox (dropdown), the value changes when the user selects an item from the list — 
+      //    that's handled by DevExtreme's own internal click handler, completely independent of valueChangeEvent.
+      //    The valueChangeEvent option only matters for text-input widgets where you want to react on every keystroke ('keyup') vs on blur ('change').
+      // -> That's exactly why DevExtreme deprecated "valueChangeEvent" on dxSelectBox in 22.2 — it doesn't make semantic sense for a select box in the first place.
+      const { valueChangeEvent: _discarded, ...safeEditorOptions } = event.editorOptions ?? {};
       event.editorOptions = {
-        ...event.editorOptions,
+        ...safeEditorOptions,
         dataSource: this.createCableSizeCustomStore(cableId, currentCompositeValue, currentDisplayText),
         valueExpr: 'value',
         displayExpr: 'description',
@@ -801,8 +837,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       event.editorOptions = {
         ...event.editorOptions,
         dataSource: this.createEarthFaultCustomStore(cableId, currentCompositeValue, currentDisplayText),
-        valueExpr: 'value',
-        displayExpr: 'description',
         searchEnabled: true,
       };
     }
@@ -892,6 +926,11 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         reducedNeutral: decoded.reducedNeutral,
         reducedNeutralSizeId: decoded.reducedNeutralSizeId,
       };
+    }
+
+    // Soil Thermal Resistivity
+    if ('soilThermalResistivityValue' in newData) {
+      patch.inGroundProperties = { soilThermalResistivity: newData.soilThermalResistivityValue };
     }
 
     // Temperature
@@ -1005,6 +1044,9 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
 
           // Skip rows where Neutral Setting is not available
           if ('cableNeutralSettingValue' in newData && !otherCable.cableNeutralSettingDisplayName?.available) continue;
+
+          // Skip rows where Soil Thermal Resistivity is not available
+          if ('soilThermalResistivityValue' in newData && !otherCable.displayableInGroundProperties?.soilThermalResistivitySelOptionsAvailable) continue;
 
           // Skip rows where Thermal Settings is not available
           if ('temperature' in newData && !otherCable.cableThermalSettingsDisplayName.available) continue;
@@ -1291,7 +1333,9 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         return rules;
       })(),
       deratingOverrides: originalCable?.deratingOverrides,
-      inGroundProperties: originalCable?.inGroundProperties,
+      inGroundProperties: rowData['soilThermalResistivityValue'] != null
+        ? { ...originalCable?.inGroundProperties, soilThermalResistivity: rowData['soilThermalResistivityValue'] }
+        : originalCable?.inGroundProperties,
       thermalInsulation: (rowData['ciMode'] != null || rowData['ciOverride'] != null || rowData['distance'] != null)
         ? {
             ...originalCable?.thermalInsulation,
@@ -1362,6 +1406,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       isCableThermalInsulationAvailable,
       cableThermalSettingsDisplayName,
       displayableComplianceRules,
+      displayableInGroundProperties,
       ...viewCable
     } = cable;
 
@@ -1544,6 +1589,19 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
   }
 
   //
+  // Soil Thermal Resistivity helpers
+  //
+
+  /**
+   * Resolves the display text for the soil thermal resistivity value.
+   */
+  private resolveSoilThermalResistivityDisplayText(rowData: any): string {
+    if (!rowData?.soilThermalResistivityAvailable) return '';
+
+    return rowData.soilThermalResistivityValue ?? '';
+  }
+
+  //
   // Cable Type CustomStore
   //
 
@@ -1564,8 +1622,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
    *   - .catch(() => stubItem) ensures that if the observable errors, the stub item is returned.
    * - byKey(): Returns a Promise for a single item (by value).
    *   - Used by DevExtreme to resolve the display text for the current value.
-   *   - If the full list is available, finds the item in the options.
-   *   - If not, returns the stub item for the current value.
+   *   - Returns the stub item for the current value.
    *   - Ensures the editor always shows the correct text, even before the full list loads.
    */
   private createCableTypeCustomStore(
@@ -1610,7 +1667,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       // byKey: Used by DevExtreme to resolve the display text for the current value
       // Ensures the editor always shows the correct text, even before the full list loads
       byKey: (key: number) => {
-        // 1. Fallback: Return the stub item for the current value
+        // 1. Return the stub item for the current value
         if (key === currentValue && currentDisplayText) {
           return Promise.resolve({ value: currentValue, description: currentDisplayText });
         }
@@ -1946,5 +2003,61 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
     }
 
     return items;
+  }
+
+  //
+  // Soil Thermal Resistivity CustomStore
+  //
+
+  private createSoilThermalResistivityCustomStore(
+    cableId: string,
+    currentValue: number | null,
+    currentDisplayText: string
+  ): CustomStore {
+    return new CustomStore({
+      key: 'value',
+      loadMode: 'raw',
+      load: () => {
+        const cached = this.bulkEditFacade.rowOptionsSignal()[cableId];
+        const selOpts = cached?.options?.inGroundProperties?.soilThermalResistivitySelOptions;
+        if (selOpts) {
+          return Promise.resolve(this.mapSoilThermalResistivityOptions(selOpts.availableOptions));
+        }
+
+        const stubItem = currentValue != null && currentDisplayText
+          ? [{ value: currentValue, description: currentDisplayText }]
+          : [];
+
+        return firstValueFrom(
+          this.rowOptions$.pipe(
+            map((opts) => opts[cableId]),
+            filter((rowOpt) => !!rowOpt?.options?.inGroundProperties?.soilThermalResistivitySelOptions && !rowOpt.loading),
+            map((rowOpt) => this.mapSoilThermalResistivityOptions(
+              rowOpt!.options!.inGroundProperties!.soilThermalResistivitySelOptions.availableOptions
+            ))
+          )
+        ).catch(() => stubItem);
+      },
+      byKey: (key: number) => {
+        if (key === currentValue && currentDisplayText) {
+          return Promise.resolve({ value: currentValue, description: currentDisplayText });
+        }
+        return Promise.resolve(null);
+      },
+    });
+  }
+
+  private mapSoilThermalResistivityOptions(
+    availableOptions: Array<{ value: number | null; displayValue: string | null; available: boolean }>
+  ): { value: number; description: string; disabled: boolean }[] {
+    return availableOptions
+      .filter((opt) => opt.value != null)
+      .map((opt) => ({
+        value: opt.value!,
+        // Intentionally not showing displayValue for soil thermal resistivity
+        // i.e. description: opt.displayValue ?? String(opt.value!),
+        description: String(opt.value!),
+        disabled: !opt.available,
+      }));
   }
 }

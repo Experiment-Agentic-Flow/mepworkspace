@@ -183,6 +183,7 @@ export interface DisplayableViewCable extends ViewCable {
   isCableThermalInsulationAvailable?: boolean | null;
   cableThermalSettingsDisplayName?: DisplayableCableThermalSettings | null;
   displayableComplianceRules?: DisplayableComplianceRules | null;
+  displayableInGroundProperties?: DisplayableInGroundProperties | null;
 }
 
 export interface DisplayableCableType {
@@ -231,6 +232,10 @@ export interface DisplayableComplianceRules {
   availableInWallsOrPartitions?: boolean | null;
 }
 
+export interface DisplayableInGroundProperties {
+  soilThermalResistivitySelOptionsAvailable?: boolean | null;
+}
+
 /**
  * Cached cable options for a bulk-edit row.
  * The stateHash is a fingerprint of the ViewCable currentState
@@ -277,6 +282,7 @@ export interface ViewCablePatch {
     } | null;
   } | null;
   euroClassification?: CableEuroClassification | null;
+  inGroundProperties?: { soilThermalResistivity?: number | null } | null;
 }
 
 // Request body for PATCH batchupdate/{projectId}
