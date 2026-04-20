@@ -45,7 +45,7 @@
         id="add-model-confirm"
         class="theme-button-primary btn-primary"
         [disabled]="!isModelSelected || (!isAddNewVersion && !selectedItemTypes.length)"
-        (click)="onAddModel()"
+        (click)="onConfirm()"
       >
         {{ isAddNewVersion ? t('newModelList.selectNewVersion.addVersionBtn') : t('newModelList.addModelBtn') }}
       </button>
