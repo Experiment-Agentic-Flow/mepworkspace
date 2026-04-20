@@ -1,27 +1,35 @@
 import { Component, Input, Output, EventEmitter, OnChanges, OnDestroy, SimpleChanges } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslocoModule } from '@jsverse/transloco';
+import { ColorPickerInputComponent } from '../color-picker-input/color-picker-input.component';
 
 @Component({
   selector: 'mep-overlay-canvas-controls',
   templateUrl: './overlay-canvas-controls.component.html',
   styleUrls: ['./overlay-canvas-controls.component.scss'],
   standalone: true,
-  imports: [FormsModule, TranslocoModule],
+  imports: [FormsModule, TranslocoModule, ColorPickerInputComponent],
 })
 export class OverlayCanvasControlsComponent implements OnChanges, OnDestroy {
   @Input() overlayWidth: number = 0;
   @Input() overlayHeight: number = 0;
   @Input() overlayRotation: number = 0;
+  @Input() initialDrawingName: string = '';
+  @Input() initialDrawingColor: string = '#A10000';
+  @Input() revisedDrawingName: string = '';
+  @Input() revisedDrawingColor: string = '#012394';
+  @Input() inManualAlignMode: boolean = false;
 
   @Output() readonly widthChange = new EventEmitter<number>();
   @Output() readonly heightChange = new EventEmitter<number>();
   @Output() readonly rotationChange = new EventEmitter<number>();
+  @Output() readonly initialDrawingColorChange = new EventEmitter<string>();
+  @Output() readonly revisedDrawingColorChange = new EventEmitter<string>();
 
   localWidth: number = 0;
   localHeight: number = 0;
   localRotation: number = 0;
-  localRotationInput: string = '0';
+  localRotationInput: string = '0'; 
   isOverlayColorsExpanded = false;
 
   private _stepDelayTimer: ReturnType<typeof setTimeout> | null = null;
@@ -37,11 +45,21 @@ export class OverlayCanvasControlsComponent implements OnChanges, OnDestroy {
     if (changes['overlayRotation'] && !changes['overlayRotation'].firstChange) {
       this.localRotation = this.normalizeRotation(this.overlayRotation);
       this.localRotationInput = this.localRotation.toString();
-    }
+    }    
   }
 
   toggleOverlayColors(): void {
     this.isOverlayColorsExpanded = !this.isOverlayColorsExpanded;
+  }
+
+  onInitialDrawingColorChange(color: string): void {
+    this.initialDrawingColor = color;
+    this.initialDrawingColorChange.emit(color);
+  }
+
+  onRevisedDrawingColorChange(color: string): void {
+    this.revisedDrawingColor = color;
+    this.revisedDrawingColorChange.emit(color);
   }
 
   onInputFocus(event: FocusEvent): void {

@@ -60,7 +60,8 @@
     "compareButton": "Comparer"
   },
   "overlayCanvasControls": {
-    "dimensionsAndRotation": "Dimensions et rotation"
+    "dimensionsAndRotation": "Dimensions et rotation",
+    "overlayColors": "Couleurs de superposition"
   }
 }
 

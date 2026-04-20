@@ -252,3 +252,23 @@
   color: $col_neutral_gray_6;
   flex-shrink: 0;
 }
+
+.color-picker-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  & + .color-picker-item {
+    margin-top: 8px;
+  }
+}
+
+.color-picker-label {
+  font-size: $font-size-12;
+  font-weight: $font-weight-bold;
+  color: $col_trimble_brand_neutral_gray;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
