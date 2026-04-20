@@ -16,6 +16,7 @@ import { TranslocoModule } from '@jsverse/transloco';
 
 interface ShopStructureWorkshopItem {
   id: number;
+  workshopId?: string;
   name: string;
   draftName: string;
   isEditing: boolean;
@@ -42,10 +43,13 @@ export class ShopStructureComponent implements OnInit {
   readonly workshops = signal<ShopStructureWorkshopItem[]>([]);
   private readonly nextWorkshopId = signal(4);
 
+  public readonly loading = signal(true);
+
   constructor() {
     this.settingsFacade.workshops$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((workshops) => {
       const mappedWorkshops = workshops.map((workshop, index) => ({
         id: index + 1,
+        workshopId: workshop.id,
         name: workshop.name,
         draftName: workshop.name,
         isEditing: false,
@@ -54,6 +58,7 @@ export class ShopStructureComponent implements OnInit {
 
       this.workshops.set(mappedWorkshops);
       this.nextWorkshopId.set(mappedWorkshops.length + 1);
+      this.loading.set(false);
     });
   }
 
@@ -64,7 +69,7 @@ export class ShopStructureComponent implements OnInit {
   addWorkshop(): void {
     const id = this.nextWorkshopId();
 
-    this.workshops.update((items) => [...items, { id, name: '', draftName: '', isEditing: true, isNew: true }]);
+    this.workshops.update((items) => [...items, { id, name: '', workshopId: undefined, draftName: '', isEditing: true, isNew: true }]);
     this.nextWorkshopId.set(id + 1);
     this.focusEditorForWorkshop(id);
   }
