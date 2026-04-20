@@ -130,9 +130,9 @@ describe('FileProcessingFacade', () => {
             fileProcessingJobs: [],
             fileProcessingJob: null,
             targetFields: [],
-            suggestedTargetFields: [],
+            requiredTargetFields: [],
             fileMapping: null,
-            mappingStatusCounts: { mapped: 0, unmapped: 0, ignored: 0 },
+            originalFileMapping: null,
           },
         })
       );
@@ -462,16 +462,6 @@ describe('FileProcessingFacade', () => {
     });
   });
 
-  describe('getSuggestedTargetFields()', () => {
-    it('should dispatch getSuggestedTargetFields action', () => {
-      const dispatchSpy = jest.spyOn(store, 'dispatch');
-
-      facade.getSuggestedTargetFields();
-
-      expect(dispatchSpy).toHaveBeenCalledWith(FileProcessingActions.getSuggestedTargetFields());
-    });
-  });
-
   describe('getFileMapping()', () => {
     it('should dispatch getFileMapping action with the provided fileId', () => {
       const dispatchSpy = jest.spyOn(store, 'dispatch');
@@ -479,6 +469,16 @@ describe('FileProcessingFacade', () => {
       facade.getFileMapping('file-456');
 
       expect(dispatchSpy).toHaveBeenCalledWith(FileProcessingActions.getFileMapping({ fileId: 'file-456' }));
+    });
+  });
+
+  describe('clearFileMapping()', () => {
+    it('should dispatch clearFileMapping action', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      facade.clearFileMapping();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(FileProcessingActions.clearFileMapping());
     });
   });
 
@@ -507,23 +507,6 @@ describe('FileProcessingFacade', () => {
       const fields = await firstValueFrom(facade.targetFields$);
 
       expect(fields).toEqual(targetFields);
-    });
-  });
-
-  describe('suggestedTargetFields$', () => {
-    it('should emit empty array initially', async () => {
-      const fields = await firstValueFrom(facade.suggestedTargetFields$);
-
-      expect(fields).toEqual([]);
-    });
-
-    it('should emit suggestedTargetFields after getSuggestedTargetFieldsSuccess', async () => {
-      const suggestedTargetFields = [{ name: 'ProductName', confidence: 0.95 }];
-      store.dispatch(FileProcessingActions.getSuggestedTargetFieldsSuccess({ suggestedTargetFields }));
-
-      const fields = await firstValueFrom(facade.suggestedTargetFields$);
-
-      expect(fields).toEqual(suggestedTargetFields);
     });
   });
 
