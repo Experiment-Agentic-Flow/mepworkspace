@@ -1,5 +1,5 @@
 import { Component, Input, Output, EventEmitter, ViewChild, OnInit, AfterViewInit, OnDestroy } from '@angular/core';
-import { AutoCompleteComponent, BsComboBoxComponent, StateService } from "@hcworkspace/ecui/ui-common";
+import { AutoCompleteComponent, BsComboBoxComponent } from "@hcworkspace/ecui/ui-common";
 import {
   FlexGrid, Row, SelectionMode, KeyAction, CellType, FormatItemEventArgs, CellRangeEventArgs
 } from '@mescius/wijmo.grid';
@@ -138,8 +138,6 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
   topAndBottomRowHeaderPadding = this.calctopAndBottomRowHeaderPadding();
   topAndBottomCellPadding = this.calctopAndBottomCellPadding();
 
-  gridSettings:UserAppSettingsGridSettings;
-
   calctopAndBottomRowHeaderPadding() {
     var padding = Math.floor((this.rowHeight - 18) / 2) + "px";
     return padding;
@@ -165,23 +163,6 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
   
     this.viewState.setRowHeight(ViewRow.rowHeight);
 
-    //this.viewState.invalidateGrid();
-
-    // Create a new object to avoid mutating read-only properties
-    this.gridSettings = {
-      ...this.gridSettings,
-      gridOptions
-    };
-
-    this.gridSettings.gridOptions = gridOptions;
-
-    const userDataModelValue = {} as UserDataModelValue;
-    userDataModelValue.gridSettings = this.gridSettings;
-    this.userAppSettingManager.setSettingByKeys(userDataModelValue.gridSettings.gridOptions, FieldPath.nameof<UserDataModelValue>("gridSettings")+'.'+FieldPath.nameof<UserAppSettingsGridSettings>("gridOptions"));
-  }
-  
-  getGridOptions(): GridOptions {
-    return this.gridSettings?.gridOptions;
   }
 
   //isClipboardDeleteEnabled: boolean = true;
@@ -193,25 +174,15 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
   helper: SpreadsheetHelper;
   commandState: CommandState;
   private bannerSub: Subscription;
-  private userAppData: UserAppDataViewModel = new UserAppDataViewModel();
 
   constructor(
     private translation: TranslocoService,
     private commandRouter: CommandRouter,
     private commandInfo: CommandInfo,
     private clipboard: SpreadsheetClipboard,
-    //private modalAdapters: ModalAdapter[],
     private bannerService: BannerService,
-    private stateService: StateService,
     private userAppSettingManager: UserAppSettingManager,
   ) {
-
-    if (this.stateService) {
-      this.stateService.userSettings$.subscribe(userAppDataDto => {
-        this.userAppData.loadFromDto(userAppDataDto);
-      });
-    }
-
     this.menu = new TwineContextMenu(this.commandRouter, this.commandInfo);
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
     this.helper = new SpreadsheetHelper(this);
@@ -527,29 +498,31 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
 
   ngAfterViewInit() {
     this.userAppSettingManager
-    .getSettings()
-    .pipe(take(1))
-    .subscribe((userDataModelValue) => {
-      this.gridSettings = userDataModelValue?.gridSettings;
-      if (this.gridSettings && this.gridSettings?.gridOptions) {
-        this.initializeGrid();
+      .getSettingByKeys(FieldPath.nameof<UserDataModelValue>("gridSettings"), FieldPath.nameof<UserAppSettingsGridSettings>("gridOptions"))
+      .pipe(take(1))
+      .subscribe((gridOptions: GridOptions) => {
+      this.initializeGrid();
 
-        if (this.gridWrapper)
-          this.gridWrapper.grid = this.flexGrid;
+      if (this.gridWrapper)
+        this.gridWrapper.grid = this.flexGrid;
 
-        this.setGridOptions(this.gridSettings.gridOptions);
-        if (this.flexGrid?.rows)
-          this.flexGrid.rows.defaultSize = 23;
-      }
+        this.setGridOptions(gridOptions ?? new GridOptions());
+      if (this.flexGrid?.rows)
+        this.flexGrid.rows.defaultSize = 23;
     });
   }
 
   handleClipboard() {
-    let appDataValue = (this.userAppData.value ?? {}) as UserDataModelValue;    
-    this.bannerSub = this.bannerService.messageRead.subscribe(() => this.showClipboardModal());
+    this.userAppSettingManager
+      .getSettingByKeys(FieldPath.nameof<UserDataModelValue>("application"), FieldPath.nameof<UserAppSettingsApplication>("dontAskClipboardFireFox"))
+      .pipe(take(1))
+      .subscribe((dontAskClipboardFireFox: boolean) => {
+
+      this.bannerSub = this.bannerService.messageRead.subscribe(() => this.showClipboardModal());
     
-    if (!appDataValue.application?.dontAskClipboardFireFox)
-      this.bannerService.showMessage('spreadsheet', this.translation.translate('spreadsheet.banner.message'), this.translation.translate('spreadsheet.banner.buttonText'));
+      if (!dontAskClipboardFireFox)
+        this.bannerService.showMessage('spreadsheet', this.translation.translate('spreadsheet.banner.message'), this.translation.translate('spreadsheet.banner.buttonText'));
+    });
   }
 
   ngOnDestroy() {
@@ -1695,16 +1668,10 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
   onClipboardClose(value: boolean) {
     this.clipboardModal.hide();
     if (!value) {
-      if ( ! this.userAppData.value)
-        this.userAppData.value = {};
-      
-      let appDataValue = this.userAppData.value as UserDataModelValue;    
-      if ( ! appDataValue.application)
-        appDataValue.application = {} as UserAppSettingsApplication;
-
-      appDataValue.application.dontAskClipboardFireFox = true;
-      if (this.stateService)
-        this.stateService.saveUserSettings(this.userAppData.toDto());
+      this.userAppSettingManager.setSettingByKeys(
+        true,
+        FieldPath.nameof<UserDataModelValue>("application"),
+        FieldPath.nameof<UserAppSettingsApplication>("dontAskClipboardFireFox"));      
     }
   }
 }
