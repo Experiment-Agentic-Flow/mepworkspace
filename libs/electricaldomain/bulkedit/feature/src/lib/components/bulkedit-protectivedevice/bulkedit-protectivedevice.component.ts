@@ -1,24 +1,30 @@
 import { CommonModule } from '@angular/common';
 import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, OnInit, signal, viewChild } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
-import { BulkEditFacade, BulkEditGridOptions, DisplayableDeviceCombination } from '@hcworkspace/electricaldomain/bulkedit/data-access';
-import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router } from '@angular/router';
+import { BulkEditFacade, BulkEditGridOptions } from '@hcworkspace/electricaldomain/bulkedit/data-access';
+import { ProjectFacade } from '@hcworkspace/electricaldomain/controlpanel/data-access';
+import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
 import { CellClickEvent, EditorPreparingEvent, RowUpdatingEvent } from 'devextreme/ui/data_grid';
 import { CircuitProtectionDeviceType, DefaultRegulation, DeviceCombinationOptions, DeviceType, DeviceUseCase, NavigationServiceAction, Regulation, VoltageLevel } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { setupTransloco } from 'libs/electricaldomain/common/data-access/src/lib/transloco.helper';
 import { getDeviceName } from '../../../../../../common/data-access/src/lib/common.functions';
-import { BulkEditGridComponent } from '../bulkedit-grid/bulkedit-grid.component';
 import { ProtectivedeviceSelectorNavigationService } from '../../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
-import { Router } from '@angular/router';import { ProjectFacade } from '@hcworkspace/electricaldomain/controlpanel/data-access';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { loader } from '../../transloco.scope';
+import { BulkEditGridComponent } from '../bulkedit-grid/bulkedit-grid.component';
 
 @Component({
   selector: 'ed-bulkedit-protectivedevice',
   imports: [CommonModule, TranslocoDirective, DxDataGridModule, BulkEditGridComponent],
   templateUrl: './bulkedit-protectivedevice.component.html',
   styleUrls: ['./bulkedit-protectivedevice.component.scss'],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],  providers: [
+    provideTranslocoScope({
+      scope: 'bulkedit',
+      loader: loader,
+    }),
+  ],
 })
 export class BulkEditProtectiveDeviceComponent implements OnInit {
 
@@ -77,7 +83,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit {
         allowFiltering: true,
         width: 350,
         minWidth: 300,
-        calculateDisplayValue: (rowData) => getDeviceName(rowData?.ocpd, this.translocoService.translate("device.auto") , this.navigationService.rating),
+        calculateDisplayValue: (rowData) => getDeviceName(rowData?.ocpd, this.translocoService.translate("bulkedit.auto") , this.navigationService.rating),
       },
       {
         dataField: 'rcd',
@@ -86,7 +92,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit {
         allowFiltering: true,
         width: 350,
         minWidth: 300,
-        calculateDisplayValue: (rowData) => getDeviceName(rowData?.rcd, this.translocoService.translate("device.auto") , this.navigationService.rating),
+        calculateDisplayValue: (rowData) => getDeviceName(rowData?.rcd, this.translocoService.translate("bulkedit.auto") , this.navigationService.rating),
       },
       {
         dataField: 'afdd',
@@ -95,7 +101,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit {
         allowFiltering: true,
         width: 350,
         minWidth: 300,
-        calculateDisplayValue: (rowData) => getDeviceName(rowData?.afdd, this.translocoService.translate("device.auto") , this.navigationService.rating),
+        calculateDisplayValue: (rowData) => getDeviceName(rowData?.afdd, this.translocoService.translate("bulkedit.auto") , this.navigationService.rating),
       },
     ],
     paging: {
@@ -121,6 +127,10 @@ export class BulkEditProtectiveDeviceComponent implements OnInit {
   constructor() {
     let lang = this.route.snapshot.queryParamMap.get('lang') ?? "";
     setupTransloco(this.translocoService, lang);
+
+    //this.protectivedeviceFacade.handleNavigationAction(this.projectId, this.ownerId, this.locationId);
+
+    // Find alternative for getting the regulation
     this.projectFacade.fetchedProject$.pipe(takeUntilDestroyed()).subscribe(project => {this.regulation = project?.regulation ?? DefaultRegulation});
     this.navigationService.deviceCallerPath = `/bulkedit/${this.projectId}/pd`;
     
@@ -183,8 +193,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit {
         return { ownerId: selOwnerId, locationId: selLocationId };
       })
       : [{ ownerId, locationId }];
-
-    this.bulkEditFacade.updateBulkProtectiveDeviceRow(targetRows, localChanges);
+    //this.bulkEditFacade.updateBulkProtectiveDeviceRow(targetRows, localChanges);
   }
 
   /**
@@ -275,47 +284,51 @@ export class BulkEditProtectiveDeviceComponent implements OnInit {
 
   private onCellClick(event: CellClickEvent): void {
 
-    if([`ocpd`, `rcd`, `afdd`].includes(event.column?.dataField)) {
+    const dataField = event.column?.dataField;
+    const allData = this.gridDataSource();
 
-      const device = event.data?.[event.column.dataField];
+    if([`ocpd`, `rcd`, `afdd`].includes(dataField)) {
+
+      const device = event.data?.[dataField];
       if (!device) {
         return;
       }
 
-      const clickedOwnerId = event.data?.ownerId?.toString() ?? null;
-      const clickedLocationId = event.data?.locationId?.toString() ?? null;
-      const clickedCompositeKey = event.data?.compositeKey ?? null;
       const selectedKeys = this.selectedRowKeys();
 
-      if(selectedKeys.includes(clickedCompositeKey) && selectedKeys.length > 1) {
-        
-        this.navigationService.bulkEditTargetRows = selectedKeys.map(key => {
+      // Filter the selected keys to only those that have a non-null value for the clicked column, and set those as the target rows for bulk edit. 
+      // If the clicked row is not included in the selection or if it's the only selected row, just set that single row as the target for edit.
+      // E.g: It avoids the scenario where the user selects 2 rows, clicks the RCD cell for one of those rows, selects an RCD in the selector and then both rows get updated with that RCD, 
+      // even though only 1 of those rows actually had an RCD value - the correct behavior in that scenario is to only update the row that has an RCD value
+      if (selectedKeys.includes(event.data?.compositeKey ?? null) && selectedKeys.length > 1) {
+        this.navigationService.bulkEditTargetRows = selectedKeys.filter(key => {
+          const rowData = allData.find(d => d.compositeKey === key);
+          return rowData?.[dataField] != null;
+        })
+        .map(key => {
           const [ownerId, locationId] = key.split('|');
           return { ownerId, locationId };
         });
-
       }
       else {
         this.navigationService.bulkEditTargetRows = [{
-          ownerId: clickedOwnerId,
-          locationId: clickedLocationId,
+          ownerId: event.data?.ownerId?.toString() ?? null,
+          locationId: event.data?.locationId?.toString() ?? null,
         }];
       }
 
-      // this.navigationService.ownerId = clickedOwnerId;
-      // this.navigationService.locationId = clickedLocationId;
-      this.navigationService.deviceType = this.mapColumnToDeviceType(event.column.dataField);
+      this.navigationService.deviceType = this.mapColumnToDeviceType(dataField);
       this.navigationService.selectedDevice = device;
       console.log("%cSelected device from cell click: ", "color: green; font-weight: bold;", device);
       this.navigationService.rating = this.navigationService.selectedDevice?.rating;
 
-      if(event.column.dataField === 'ocpd') {
+      if(dataField === 'ocpd') {
         this.navigationService.deviceUseCase = this.lvOcpdUseCase;
       }
-      else if(event.column.dataField === 'rcd') {
+      else if(dataField === 'rcd') {
         this.navigationService.deviceUseCase = this.lvRcdUseCase;
       }
-      else if(event.column.dataField === 'afdd') {
+      else if(dataField === 'afdd') {
         this.navigationService.deviceUseCase = this.lvAfddUseCase;
       }
       
