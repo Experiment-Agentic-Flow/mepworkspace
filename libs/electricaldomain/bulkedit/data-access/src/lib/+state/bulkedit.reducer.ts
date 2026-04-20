@@ -3,7 +3,6 @@ import { createReducer, on, Action } from '@ngrx/store';
 
 import * as BulkEditActions from './bulkedit.actions';
 import { BulkEditEntity, DisplayableViewCable, BulkEditCableRowOptions, ApplyResponseForMultipleCables, DisplayableDeviceCombination, BulkEditProtectiveDeviceRowOptions } from './bulkedit.models';
-import { Guid } from 'guid-typescript';
 
 export const BULKEDIT_FEATURE_KEY = 'bulkEdit';
 
