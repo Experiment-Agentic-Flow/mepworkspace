@@ -94,4 +94,40 @@ describe('SettingsService', () => {
     expect(request.request.context).toBeTruthy();
     request.flush(response);
   });
+
+  it('should create workshop', () => {
+    const workshop = { id: '1', name: 'Fabrication Bay A' };
+
+    service.createWorkshop({ name: 'Fabrication Bay A' }).subscribe((result) => {
+      expect(result).toEqual(workshop);
+    });
+
+    const request = httpTestingController.expectOne('http://api.test/workshop');
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({ name: 'Fabrication Bay A' });
+    request.flush(workshop);
+  });
+
+  it('should update workshop', () => {
+    const workshop = { id: '1', name: 'Fabrication Bay Updated' };
+
+    service.updateWorkshop('1', { name: 'Fabrication Bay Updated' }).subscribe((result) => {
+      expect(result).toEqual(workshop);
+    });
+
+    const request = httpTestingController.expectOne('http://api.test/workshop/1');
+    expect(request.request.method).toBe('PUT');
+    expect(request.request.body).toEqual({ name: 'Fabrication Bay Updated' });
+    request.flush(workshop);
+  });
+
+  it('should delete workshop', () => {
+    service.deleteWorkshop('1').subscribe((result) => {
+      expect(result).toBeNull();
+    });
+
+    const request = httpTestingController.expectOne('http://api.test/workshop/1');
+    expect(request.request.method).toBe('DELETE');
+    request.flush(null);
+  });
 });
