@@ -21,6 +21,7 @@ import { map } from 'rxjs';
 import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
 import { ExportService } from '../services/export.service';
 import { SelectionRectangleService } from '../services/selection-rectangle.service';
+import { DrawingCompareManager } from '../framework/drawing-compare/drawing-compare.manager';
 
 /**
  * Implements the `SharedGraphicalTakeoffApi` interface that provides access to shared graphical takeoff related state
@@ -124,7 +125,8 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private exportService: ExportService,
-    private selectionRectangleService: SelectionRectangleService
+    private selectionRectangleService: SelectionRectangleService,
+    private drawingCompareManager: DrawingCompareManager
   ) {}
 
   setCanvasTool(tool: CanvasTool, isExternal: boolean): void {
@@ -251,4 +253,9 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
   toggleSearchText(): void {
     this.sharedGraphicalTakeoffFacade.toggleSearchText();
   }
+
+  removeOverlayImage(): void {
+    this.drawingCompareManager.removeOverlayImage();
+  }
+
 }

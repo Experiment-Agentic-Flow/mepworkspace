@@ -8,7 +8,7 @@ import {
   WbsItemDto,
   WbsLoadSaveService,
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import { UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
+import { UserAppChooseWbsItem, UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
 import { KeyboardEventKey, SearchState, UiCommonModule } from "@hcworkspace/ecui/ui-common";
 import { WbsLoadSaveServiceStub } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { WbsHierarchy, WbsItem, BrowserListWbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
@@ -27,14 +27,10 @@ describe("ChooseWbsItemComponent", () => {
   beforeEach(async() => {
     const userAppSettingManagerStub = <any>{
       getSettingByKeys(key) {
-        return of({});
+        return of({ search: { recentTexts: ["concrete"], matchCase: false, matchWholeWord: false }});
       },
 
       setSettingByKeys(value, key) {},
-
-      getSettings() {
-        return of({ chooseWbsItem: { search: { recentTexts: ["concrete"], matchCase: false, matchWholeWord: false }}});
-      },
     };
 
     await TestBed.configureTestingModule({
@@ -77,7 +73,9 @@ describe("ChooseWbsItemComponent", () => {
 
 
   it("should check ngOnInit - ", () => {
+    const spy = spyOn(component, "loadAppDataSettings").and.callThrough();  
     component.ngOnInit();
+    expect(spy).toHaveBeenCalled();
     expect(component.searchState.recentTexts.length).toBeTruthy();
   });
 
@@ -164,7 +162,7 @@ describe("ChooseWbsItemComponent", () => {
   });  
 
   it("should loadAppDataSettings", () => {
-    const value = {} as UserDataModelValue;
+    const value = {} as UserAppChooseWbsItem;
     component.searchState.matchCase = true;
     component.loadAppDataSettings(value);
     expect(component.searchState.matchCase).toBeFalsy();
@@ -269,7 +267,7 @@ describe("ChooseWbsItemComponent", () => {
 
 
   it("should write AppData Settings", () => {
-    component.loadAppDataSettings({} as UserDataModelValue);
+    component.loadAppDataSettings({} as UserAppChooseWbsItem);
     component.writeAppDataSettings();
   });
 

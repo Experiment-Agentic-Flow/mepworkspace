@@ -5,19 +5,14 @@ import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { ViewInfoLoader } from './view-info-loader';
 import { ProjectViewService, ProjectViewDto } from "@hcworkspace/ecui/shared/projects/data-access";
 import { ViewInfoKeys, ViewInfo, ViewInfoType } from '@hcworkspace/ecui/ui-common';
-import { DefaultTwineViews, StateService } from "@hcworkspace/ecui/shared/estimates/feature";
+import { DefaultTwineViews } from "@hcworkspace/ecui/shared/estimates/feature";
 import { UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
-import { UserAppDataViewModel, UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
+import { UserAppSettingsViews } from '@hcworkspace/ecui/ui-common-model';
 
 describe('ViewInfoLoader', () => {
     let subject: ViewInfoLoader;
 
     beforeEach(async() => {
-        const stateServiceFacade = <any>{
-            get userSettings$() { return of({}); },
-            saveUserSettings: () => { },
-        }
-
         const projectViewServiceStub = <any>{
             add(item: any) { return of(item); },
             delete(id: any) { return of(); },
@@ -26,7 +21,7 @@ describe('ViewInfoLoader', () => {
 
         const userAppSettingManagerStub = <any>{
             getSettingByKeys(key) {
-              return of();
+              return of({});
             },
       
             setSettingByKeys(value, key) {},
@@ -47,7 +42,6 @@ describe('ViewInfoLoader', () => {
               }),
             ],
             providers: [
-                { provide: StateService, useFactory: () => stateServiceFacade },
                 { provide: ProjectViewService, useFactory: () => projectViewServiceStub },
                 { provide: UserAppSettingManager, useFactory: () => userAppSettingManagerStub },
             ]
@@ -55,35 +49,24 @@ describe('ViewInfoLoader', () => {
     });
 
     beforeEach(() => {
-        subject = new ViewInfoLoader(TestBed.inject(TranslocoService), TestBed.inject(UserAppSettingManager), TestBed.inject(StateService));
+        subject = new ViewInfoLoader(TestBed.inject(TranslocoService), TestBed.inject(UserAppSettingManager));
         subject.projectViewService = TestBed.inject(ProjectViewService);
     });
 
     it('should load settings', () => {
         expect(subject).toBeDefined();
 
-        const data = new UserAppDataViewModel();
-        // No value
-        subject.userAppDataLoaded(data);
-        let appDataValue = data.value as UserDataModelValue;        
-        expect(appDataValue.views).toBeDefined();
-
-        appDataValue.views = undefined;
-        // No settings
-        subject.userAppDataLoaded(data);
-        expect(appDataValue.views).toBeDefined();
-
-        appDataValue.views.defaultViewId = undefined;
+        const data = {} as UserAppSettingsViews;
         // No DefaultView
         subject.userAppDataLoaded(data);
-        expect(appDataValue.views.defaultViewId).toBeDefined();
+        expect(data.defaultViewId).toBeDefined();
 
-        appDataValue.views.userViews = 
+        data.userViews = 
             [{id: "1", name: "UV1", type: "User"}, {id: "2", name: "PV1", type: "Project"}, {id: "3", name: "UV1", type: "User"}];
         subject.userAppDataLoaded(data);
 
-        expect(appDataValue.views.userViews).toBeDefined();
-        expect(appDataValue.views.defaultViewId).toBe(ViewInfoKeys.Takeoff);
+        expect(data.userViews).toBeDefined();
+        expect(data.defaultViewId).toBe(ViewInfoKeys.Takeoff);
         expect(subject.getDefaultViewId()).toBe(ViewInfoKeys.Takeoff);
         //expect(subject.getViewInfoList(undefined).length).toBe(11);
 
@@ -94,6 +77,30 @@ describe('ViewInfoLoader', () => {
         subject.setDefaultViewId(ViewInfoKeys.Takeoff);
     });
 
+    describe('getPinnedViews', () => {
+      it('should getPinnedViews', () => {
+        let result:  {id: string, name: string, type: string}[] = [{id: '1', name: 'name', type: 'type'}];
+        const userAppSettingManager = TestBed.inject(UserAppSettingManager);
+        spyOn(userAppSettingManager, 'getSettingByKeys').and.returnValue(of(result));
+
+        subject.getPinnedViews().subscribe((views) => {
+          expect(Array.isArray(views)).toBe(true);
+          expect(views.length).toBe(1);
+        });
+      }); 
+
+      it('should getPinnedViews when setting is undefined', () => {
+        let result:  {id: string, name: string, type: string}[]; // undefined
+        const userAppSettingManager = TestBed.inject(UserAppSettingManager);
+        spyOn(userAppSettingManager, 'getSettingByKeys').and.returnValue(of(result));
+
+        subject.getPinnedViews().subscribe((views) => {
+          // expect the undefined to be returned as an empty array
+          expect(Array.isArray(views)).toBe(true); 
+          expect(views.length).toBe(0);
+        });
+      }); 
+    }); 
 
     it('can restore TV', () => {
         const views = subject.getViewInfoList(undefined);
