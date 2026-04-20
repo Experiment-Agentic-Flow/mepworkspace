@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
 import {
-  FileMappingResponse,
+  FileMapping,
   IGNORE_TARGET_FIELD,
   MappingField,
   MappingOrigin,
@@ -31,8 +31,8 @@ function makeRow(overrides?: Partial<MappingField>): MappingField {
 describe('MappingStepComponent', () => {
   let component: MappingStepComponent;
   let fixture: ComponentFixture<MappingStepComponent>;
-  let originalFileMapping$: BehaviorSubject<FileMappingResponse | null>;
-  let fileMapping$: BehaviorSubject<FileMappingResponse | null>;
+  let originalFileMapping$: BehaviorSubject<FileMapping | null>;
+  let fileMapping$: BehaviorSubject<FileMapping | null>;
   let targetFields$: BehaviorSubject<TargetField[]>;
   let suggestedTargetFields$: BehaviorSubject<SuggestedTargetField[]>;
   let mockFacade: Partial<FileProcessingFacade>;
@@ -46,8 +46,8 @@ describe('MappingStepComponent', () => {
   };
 
   beforeEach(async () => {
-    originalFileMapping$ = new BehaviorSubject<FileMappingResponse | null>(null);
-    fileMapping$ = new BehaviorSubject<FileMappingResponse | null>(null);
+    originalFileMapping$ = new BehaviorSubject<FileMapping | null>(null);
+    fileMapping$ = new BehaviorSubject<FileMapping | null>(null);
     targetFields$ = new BehaviorSubject<TargetField[]>([]);
     suggestedTargetFields$ = new BehaviorSubject<SuggestedTargetField[]>([]);
 
@@ -98,8 +98,8 @@ describe('MappingStepComponent', () => {
 
     beforeEach(async () => {
       noParentFacade = {
-        originalFileMapping$: new BehaviorSubject<FileMappingResponse | null>(null).asObservable(),
-        fileMapping$: new BehaviorSubject<FileMappingResponse | null>(null).asObservable(),
+        originalFileMapping$: new BehaviorSubject<FileMapping | null>(null).asObservable(),
+        fileMapping$: new BehaviorSubject<FileMapping | null>(null).asObservable(),
         targetFields$: new BehaviorSubject<TargetField[]>([]).asObservable(),
         suggestedTargetFields$: new BehaviorSubject<SuggestedTargetField[]>([]).asObservable(),
         getTargetFields: jest.fn(),

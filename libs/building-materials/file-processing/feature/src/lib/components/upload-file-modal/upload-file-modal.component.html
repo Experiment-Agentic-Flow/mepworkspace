@@ -46,9 +46,7 @@
     }
 
     @if (showMetadata()) {
-      <mep-uploaded-file-metadata
-        [manufacturers]="manufacturers()"
-      ></mep-uploaded-file-metadata>
+      <mep-uploaded-file-metadata [manufacturers]="manufacturers()"></mep-uploaded-file-metadata>
     }
   </span>
   <modus-wc-button slot="footer" color="tertiary" id="close-modal-btn" (buttonClick)="closeModal()"
@@ -91,15 +89,3 @@
   <modus-wc-button slot="footer" color="tertiary" (buttonClick)="closeDiscardModal()">Keep Editing</modus-wc-button>
   <modus-wc-button slot="footer" color="danger" (buttonClick)="discardChanges()">Discard</modus-wc-button>
 </modus-wc-modal>
-
-@if (showFileToast()) {
-  <modus-wc-toast position="bottom-center" custom-class="upload-file-toast" [delay]="toastDismissDelay">
-    <modus-wc-alert
-      [alertTitle]="toastInfo()?.message"
-      custom-class="upload-file-alert"
-      [variant]="toastInfo()?.type"
-      dismissible="true"
-      (dismissClick)="showFileToast.set(false)"
-    ></modus-wc-alert>
-  </modus-wc-toast>
-}

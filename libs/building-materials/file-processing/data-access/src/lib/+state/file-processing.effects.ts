@@ -178,4 +178,22 @@ export class FileProcessingEffects {
       )
     )
   );
+
+  saveFileMapping$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileProcessingActions.saveFileMapping),
+      switchMap(({ fileMapping }) =>
+        this.mapingsService.saveMapping(fileMapping).pipe(
+          map((savedFileMapping) => FileProcessingActions.saveFileMappingSuccess({ fileMapping: savedFileMapping })),
+          catchError((error) =>
+            of(
+              FileProcessingActions.saveFileMappingFailure({
+                error: error?.error?.title ?? 'Save mapping failed',
+              })
+            )
+          )
+        )
+      )
+    )
+  );
 }

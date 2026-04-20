@@ -8,7 +8,7 @@ import {
   Manufacturer,
   UploadFileStatus,
   TargetField,
-  FileMappingResponse,
+  FileMapping,
   SuggestedTargetField,
 } from '@hcworkspace/building-materials/file-processing/model';
 
@@ -27,8 +27,8 @@ export interface FileProcessingState extends EntityState<FileProcessingEntity> {
   targetFields: TargetField[];
   requiredTargetFields: TargetField[];
   suggestedTargetFields: SuggestedTargetField[];
-  fileMapping: FileMappingResponse | null;
-  originalFileMapping: FileMappingResponse | null;
+  fileMapping: FileMapping | null;
+  originalFileMapping: FileMapping | null;
 }
 
 export interface FileProcessingPartialState {
@@ -155,6 +155,12 @@ const reducer = createReducer(
     originalFileMapping: null,
     error,
   })),
+  on(FileProcessingActions.saveFileMappingSuccess, (state, { fileMapping }) => ({
+    ...state,
+    fileMapping,
+    originalFileMapping: fileMapping,
+  })),
+  on(FileProcessingActions.saveFileMappingFailure, (state, { error }) => ({ ...state, error })),
   on(FileProcessingActions.updateMappingRow, (state, { index, changes }) => ({
     ...state,
     fileMapping: state.fileMapping

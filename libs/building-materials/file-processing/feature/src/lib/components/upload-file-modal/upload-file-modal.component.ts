@@ -1,6 +1,5 @@
 import {
   Component,
-  computed,
   CUSTOM_ELEMENTS_SCHEMA,
   DestroyRef,
   effect,
@@ -13,9 +12,14 @@ import {
 import { UploadedFileInfoComponent } from '../uploaded-file-info/uploaded-file-info.component';
 import { FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { FileMetadata, UploadFileStatus } from '@hcworkspace/building-materials/file-processing/model';
+import {
+  FileMetadata,
+  ToastNotificationType,
+  UploadFileStatus,
+} from '@hcworkspace/building-materials/file-processing/model';
 import * as moment from 'moment';
 import { UploadedFileMetadataComponent } from '../uploaded-file-metadata/uploaded-file-metadata.component';
+import { FileProcessingToastService } from '../../services/file-processing-toast.service';
 
 @Component({
   selector: 'mep-upload-file-modal',
@@ -27,6 +31,7 @@ import { UploadedFileMetadataComponent } from '../uploaded-file-metadata/uploade
 export class UploadFileModalComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly fileProcessingFacade = inject(FileProcessingFacade);
+  private readonly toastService = inject(FileProcessingToastService);
 
   readonly uploadedFileMetadataComponent = viewChild(UploadedFileMetadataComponent);
 
@@ -37,8 +42,6 @@ export class UploadFileModalComponent implements OnInit {
   readonly manufacturers = toSignal(this.fileProcessingFacade.manufacturers$, { initialValue: [] });
   readonly selectedFile = signal<File | null>(null);
   readonly showMetadata = signal(false);
-  readonly showFileToast = signal(false);
-  readonly toastInfo = signal<{ message: string; type: 'error' | 'success' } | null>(null);
   fileInfoStatus = linkedSignal<UploadFileStatus | undefined | null, UploadFileStatus | undefined>({
     source: () => this.uploadFileStatus(),
     computation: (status, previous) =>
@@ -52,7 +55,6 @@ export class UploadFileModalComponent implements OnInit {
     fileTooLarge: 'File size exceeds the 100MB limit. Please upload a smaller file.',
     saveSuccess: ' was uploaded.',
   } as const;
-  readonly toastDismissDelay = 5000;
 
   constructor() {
     effect(() => {
@@ -64,7 +66,7 @@ export class UploadFileModalComponent implements OnInit {
     effect(() => {
       const error = this.uploadFileError();
       if (error) {
-        this.showToast(error, 'error');
+        this.showToast(error, ToastNotificationType.Error);
       }
     });
   }
@@ -157,17 +159,15 @@ export class UploadFileModalComponent implements OnInit {
 
   private showValidationError(message: string): void {
     this.clearFileDropzone();
-    this.showToast(message, 'error');
+    this.showToast(message, ToastNotificationType.Error);
   }
 
   private showSuccessMessage(message: string): void {
-    this.showToast(message, 'success');
+    this.showToast(message, ToastNotificationType.Success);
   }
 
-  private showToast(message: string, toastType: 'error' | 'success'): void {
-    this.toastInfo.set({ message, type: toastType });
-    this.showFileToast.set(true);
-    setTimeout(() => this.showFileToast.set(false), this.toastDismissDelay);
+  private showToast(message: string, toastType: ToastNotificationType): void {
+    this.toastService.show({ message, type: toastType });
   }
 
   private clearFileDropzone(): void {
