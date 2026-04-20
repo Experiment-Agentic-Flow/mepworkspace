@@ -13,5 +13,7 @@ import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
 export class FilesGridComponent {
   readonly files = input<Export[]>();
 
+  protected readonly gridPageSize = 10;
+
   showFileActions() {}
 }
