@@ -181,6 +181,32 @@ describe('FileGeneration Selectors', () => {
       expect(result).toEqual(exports);
     });
 
+    it('selectCreatedExportId() should return the created export id', () => {
+      const stateWithCreatedExportId: FileGenerationPartialState = {
+        fileGeneration: {
+          ...state.fileGeneration,
+          createdExportId: 'export-123',
+        },
+      };
+
+      const result = FileGenerationSelectors.selectCreatedExportId(stateWithCreatedExportId);
+
+      expect(result).toBe('export-123');
+    });
+
+    it('selectCreatedExportId() should return null when no export id exists', () => {
+      const stateWithoutCreatedExportId: FileGenerationPartialState = {
+        fileGeneration: {
+          ...state.fileGeneration,
+          createdExportId: null,
+        },
+      };
+
+      const result = FileGenerationSelectors.selectCreatedExportId(stateWithoutCreatedExportId);
+
+      expect(result).toBeNull();
+    });
+
     it('selectExports() should return an empty list when none exist', () => {
       const stateWithoutExports: FileGenerationPartialState = {
         fileGeneration: {

@@ -1,8 +1,10 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { delay, Observable, of } from 'rxjs';
+import { Observable } from 'rxjs';
 import {
+  CreateExportResponse,
   Export,
+  ExportParameters,
   FieldSet,
   Format,
   Manufacturer,
@@ -19,6 +21,10 @@ export class FileGenerationService {
 
   getExports(): Observable<Export[]> {
     return this.httpClient.get<Export[]>(`${this.baseUri}/Exports`);
+  }
+
+  createExport(data: ExportParameters): Observable<CreateExportResponse> {
+    return this.httpClient.post<CreateExportResponse>(`${this.baseUri}/Exports`, data);
   }
 
   getPublicationTypes(): Observable<PublicationType[]> {

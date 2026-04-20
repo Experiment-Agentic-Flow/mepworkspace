@@ -1,5 +1,7 @@
 import {
+  CreateExportResponse,
   Export,
+  ExportParameters,
   FieldSet,
   FileGenerationEntity,
   Format,
@@ -33,6 +35,19 @@ export const loadExportsSuccess = createAction(
 );
 export const loadExportsFailure = createAction(
   '[FileGeneration Page] Load Exports Failure',
+  props<{ error: string }>()
+);
+
+export const createExport = createAction(
+  '[FileGeneration Page] Create Export',
+  props<{ exportData: ExportParameters }>()
+);
+export const createExportSuccess = createAction(
+  '[FileGeneration Page] Create Export Success',
+  props<{ response: CreateExportResponse }>()
+);
+export const createExportFailure = createAction(
+  '[FileGeneration Page] Create Export Failure',
   props<{ error: string }>()
 );
 

@@ -38,18 +38,22 @@ export interface ExportChangesDetails {
 
 export interface ExportParameters {
   selectionId: number;
-  manufacturerName: string;
-  publicationType: string;
   formatId: number;
   fieldSetId: number;
+  publicationType?: string;
+  manufacturerName: string;
+  subtitle?: string;
   section?: string;
   page?: string;
+  issueDate?: string;
+  cancelDate: string;
   tscZone?: string;
   manufacturerZone?: string;
   manufacturerUCC: string;
-  issueDate?: string;
-  cancelDate: string;
-  subtitle?: string;
   endDocumentNote?: string;
   endPageNote?: string;
+}
+
+export interface CreateExportResponse {
+  exportId: string;
 }

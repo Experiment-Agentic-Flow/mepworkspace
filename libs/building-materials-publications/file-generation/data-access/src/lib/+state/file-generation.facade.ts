@@ -3,6 +3,7 @@ import { select, Store, Action } from '@ngrx/store';
 
 import * as FileGenerationActions from './file-generation.actions';
 import * as FileGenerationSelectors from './file-generation.selectors';
+import { ExportParameters } from '@hcworkspace/building-materials-publications/file-generation/model';
 
 @Injectable()
 export class FileGenerationFacade {
@@ -12,10 +13,12 @@ export class FileGenerationFacade {
   allFileGeneration$ = this.store.pipe(select(FileGenerationSelectors.selectAllFileGeneration));
   selectedFileGeneration$ = this.store.pipe(select(FileGenerationSelectors.selectEntity));
   getExports$ = this.store.pipe(select(FileGenerationSelectors.selectExports));
+  exportError$ = this.store.pipe(select(FileGenerationSelectors.selectFileGenerationError));
   publicationTypes$ = this.store.pipe(select(FileGenerationSelectors.selectPublicationTypes));
   manufacturers$ = this.store.pipe(select(FileGenerationSelectors.selectManufacturers));
   formats$ = this.store.pipe(select(FileGenerationSelectors.selectFormats));
   fieldSets$ = this.store.pipe(select(FileGenerationSelectors.selectFieldSets));
+  createdExportId$ = this.store.pipe(select(FileGenerationSelectors.selectCreatedExportId));
 
   init() {
     this.store.dispatch(FileGenerationActions.fileGenerationInit());
@@ -23,6 +26,10 @@ export class FileGenerationFacade {
 
   getExports(): void {
     this.store.dispatch(FileGenerationActions.loadExports());
+  }
+
+  createExport(exportData: ExportParameters): void {
+    this.store.dispatch(FileGenerationActions.createExport({ exportData }));
   }
 
   getPublicationTypes(): void {

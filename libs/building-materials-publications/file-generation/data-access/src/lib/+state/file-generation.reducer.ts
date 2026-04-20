@@ -22,6 +22,7 @@ export interface FileGenerationState extends EntityState<FileGenerationEntity> {
   manufacturers: Manufacturer[] | null;
   formats: Format[] | null;
   fieldSets: FieldSet[] | null;
+  createdExportId: string | null;
 }
 
 export interface FileGenerationPartialState {
@@ -37,6 +38,7 @@ export const initialFileGenerationState: FileGenerationState = fileGenerationAda
   manufacturers: null,
   formats: null,
   fieldSets: null,
+  createdExportId: null,
 });
 
 const reducer = createReducer(
@@ -53,6 +55,10 @@ const reducer = createReducer(
   })),
   on(FileGenerationActions.resetState, (state) => ({ ...initialFileGenerationState })),
 
+  on(FileGenerationActions.loadExports, (state) => ({
+    ...state,
+    exports: null,
+  })),
   on(FileGenerationActions.loadExportsSuccess, (state, { exports }) => ({
     ...state,
     exports,
@@ -60,6 +66,20 @@ const reducer = createReducer(
   on(FileGenerationActions.loadExportsFailure, (state, { error }) => ({
     ...state,
     exports: [],
+    error,
+  })),
+
+  on(FileGenerationActions.createExport, (state) => ({
+    ...state,
+    createdExportId: null,
+  })),
+  on(FileGenerationActions.createExportSuccess, (state, { response }) => ({
+    ...state,
+    createdExportId: response.exportId,
+  })),
+  on(FileGenerationActions.createExportFailure, (state, { error }) => ({
+    ...state,
+    createdExportId: null,
     error,
   })),
 

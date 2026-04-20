@@ -8,7 +8,9 @@ import * as FileGenerationActions from './file-generation.actions';
 import { FileGenerationEffects } from './file-generation.effects';
 import { FileGenerationService } from '../services/file-generation/file-generation.service';
 import {
+  CreateExportResponse,
   Export,
+  ExportParameters,
   FieldSet,
   Format,
   Manufacturer,
@@ -20,6 +22,7 @@ describe('FileGenerationEffects', () => {
   let effects: FileGenerationEffects;
   let fileGenerationService: {
     getExports: jest.Mock;
+    createExport: jest.Mock;
     getPublicationTypes: jest.Mock;
     getManufacturers: jest.Mock;
     getFormats: jest.Mock;
@@ -64,6 +67,7 @@ describe('FileGenerationEffects', () => {
   beforeEach(() => {
     fileGenerationService = {
       getExports: jest.fn(),
+      createExport: jest.fn(),
       getPublicationTypes: jest.fn(),
       getManufacturers: jest.fn(),
       getFormats: jest.fn(),
@@ -242,6 +246,55 @@ describe('FileGenerationEffects', () => {
         expect(action).toEqual(
           FileGenerationActions.loadManufacturersFailure({ error: 'Failed to load manufacturers' })
         );
+        done();
+      });
+    });
+  });
+
+  describe('createExport$', () => {
+    const exportData = {
+      selectionId: 1,
+      manufacturerName: 'Test Manufacturer',
+      publicationType: 'ED',
+      formatId: 1,
+      fieldSetId: 1,
+      manufacturerUCC: '12345',
+      cancelDate: '03/30/2026',
+    } as ExportParameters;
+
+    it('should dispatch createExportSuccess when service call succeeds', (done) => {
+      const response = { exportId: 'export-123' } as CreateExportResponse;
+      fileGenerationService.createExport.mockReturnValue(of(response));
+
+      actions$ = of(FileGenerationActions.createExport({ exportData }));
+
+      effects.createExport$.subscribe((action) => {
+        expect(fileGenerationService.createExport).toHaveBeenCalledWith(exportData);
+        expect(action).toEqual(FileGenerationActions.createExportSuccess({ response }));
+        done();
+      });
+    });
+
+    it('should dispatch createExportFailure with service error message', (done) => {
+      fileGenerationService.createExport.mockReturnValue(
+        throwError(() => ({ message: 'Service failed to create export' }))
+      );
+
+      actions$ = of(FileGenerationActions.createExport({ exportData }));
+
+      effects.createExport$.subscribe((action) => {
+        expect(action).toEqual(FileGenerationActions.createExportFailure({ error: 'Service failed to create export' }));
+        done();
+      });
+    });
+
+    it('should dispatch createExportFailure with fallback message when error message is missing', (done) => {
+      fileGenerationService.createExport.mockReturnValue(throwError(() => ({ status: 500 })));
+
+      actions$ = of(FileGenerationActions.createExport({ exportData }));
+
+      effects.createExport$.subscribe((action) => {
+        expect(action).toEqual(FileGenerationActions.createExportFailure({ error: 'Create export failed' }));
         done();
       });
     });

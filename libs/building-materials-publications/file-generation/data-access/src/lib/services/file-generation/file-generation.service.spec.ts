@@ -3,7 +3,9 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 
 import {
+  CreateExportResponse,
   Export,
+  ExportParameters,
   FieldSet,
   Format,
   Manufacturer,
@@ -71,6 +73,34 @@ describe('FileGenerationService', () => {
 
       const request = httpTestingController.expectOne(`${baseUri}/Types`);
       expect(request.request.method).toBe('GET');
+
+      request.flush(expectedResponse);
+
+      expect(result).toEqual(expectedResponse);
+    });
+  });
+
+  describe('createExport', () => {
+    it('should call create export http endpoint', () => {
+      const requestBody = {
+        selectionId: 1,
+        manufacturerName: 'Test Manufacturer',
+        publicationType: 'ED',
+        formatId: 1,
+        fieldSetId: 1,
+        manufacturerUCC: '12345',
+        cancelDate: '03/30/2026',
+      } as ExportParameters;
+      const expectedResponse = { exportId: 'export-123' } as CreateExportResponse;
+      let result: CreateExportResponse | undefined;
+
+      service.createExport(requestBody).subscribe((response) => {
+        result = response;
+      });
+
+      const request = httpTestingController.expectOne(`${baseUri}/Exports`);
+      expect(request.request.method).toBe('POST');
+      expect(request.request.body).toEqual(requestBody);
 
       request.flush(expectedResponse);
 
