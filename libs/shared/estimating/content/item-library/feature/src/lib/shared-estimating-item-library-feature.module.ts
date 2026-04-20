@@ -19,6 +19,7 @@ import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-in
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { WithoutFileExtensionPipe } from '@hcworkspace/shared/utilities/file';
 import { LaborHoursCellTemplateComponent } from '@hcworkspace/shared/estimating/user-interface/content';
+import { NgSelectModule } from '@ng-select/ng-select';
 
 export const itemLibraryRoutes: Route[] = [
   {
@@ -41,6 +42,7 @@ export const itemLibraryRoutes: Route[] = [
     DxFileUploaderModule,
     DxProgressBarModule,
     DxTooltipModule,
+    NgSelectModule,
     ItemLibraryToolbarComponent,
     SharedEstimatingItemLibraryDataAccessModule,
     TrimbleContentExplorerContainerComponent,
