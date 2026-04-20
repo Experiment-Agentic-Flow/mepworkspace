@@ -68,26 +68,6 @@
       background-color: $col_neutral_white;
     }
   }
-
-  .upload-file-toast {
-    z-index: 1000;
-
-    .upload-file-alert {
-      .title {
-        font-size: 16px;
-        font-weight: 400;
-      }
-
-      .modus-wc-btn {
-        &:hover {
-          background-color: transparent;
-        }
-        .modus-wc-icon {
-          font-size: 18px;
-        }
-      }
-    }
-  }
 }
 
 .file-upload-title {

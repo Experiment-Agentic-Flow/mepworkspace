@@ -12,7 +12,7 @@ import { MapingsService } from '../services/mappings/mapings.service';
 import * as FileProcessingActions from './file-processing.actions';
 import {
   FileJob,
-  FileMappingResponse,
+  FileMapping,
   FileMetadata,
   Manufacturer,
   MappingOrigin,
@@ -484,7 +484,7 @@ describe('FileProcessingEffects', () => {
 
   describe('getMappingFiles$', () => {
     const fileId = 'file-abc';
-    const fileMapping: FileMappingResponse = {
+    const fileMapping: FileMapping = {
       fieldId: 'f1',
       mappings: [
         {

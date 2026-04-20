@@ -124,6 +124,23 @@
             Continue
             <modus-wc-icon name="arrow_next" size="xs"></modus-wc-icon>
           </modus-wc-button>
+
+          <modus-wc-dropdown-menu
+            button-color="tertiary"
+            button-size="xs"
+            button-variant="borderless"
+            menu-placement="bottom-start"
+            menu-size="md"
+          >
+            <div slot="button">
+              <modus-wc-icon name="more_vertical" size="sm"></modus-wc-icon>
+            </div>
+            <div slot="menu">
+              <modus-wc-menu-item label="Save draft" (click)="onSaveDraft()">
+                <modus-wc-icon slot="start-icon" name="save_disk" size="xs" variant="otlined"></modus-wc-icon>
+              </modus-wc-menu-item>
+            </div>
+          </modus-wc-dropdown-menu>
         </div>
       </div>
 
@@ -139,3 +156,15 @@
     <router-outlet></router-outlet>
   }
 </div>
+
+@if (toastService.isVisible()) {
+  <modus-wc-toast position="bottom-center" custom-class="upload-file-toast" [delay]="toastService.DISMISS_DELAY">
+    <modus-wc-alert
+      [alertTitle]="toastService.toast()?.message"
+      custom-class="bm-alert"
+      [variant]="toastService.toast()?.type"
+      dismissible="true"
+      (dismissClick)="toastService.dismiss()"
+    ></modus-wc-alert>
+  </modus-wc-toast>
+}

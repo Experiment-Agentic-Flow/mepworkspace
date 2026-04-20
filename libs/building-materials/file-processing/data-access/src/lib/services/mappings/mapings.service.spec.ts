@@ -1,7 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { FileMappingResponse } from '@hcworkspace/building-materials/file-processing/model';
+import { FileMapping } from '@hcworkspace/building-materials/file-processing/model';
 import { CONTENT_BASE_URI } from '@hcworkspace/building-materials/file-processing/tokens';
 
 import { MapingsService } from './mapings.service';
@@ -29,8 +29,8 @@ describe('MapingsService', () => {
   describe('getFileMapping()', () => {
     it('should GET /Mappings with fileId as a query parameter and return the response', () => {
       const fileId = 'file-123';
-      const mockResponse: FileMappingResponse = { fieldId: fileId, mappings: [] };
-      let result: FileMappingResponse | undefined;
+      const mockResponse: FileMapping = { fieldId: fileId, mappings: [] };
+      let result: FileMapping | undefined;
 
       service.getFileMapping(fileId).subscribe((res) => (result = res));
 

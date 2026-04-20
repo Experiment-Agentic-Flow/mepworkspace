@@ -9,11 +9,13 @@ import {
   STEP_ROUTE_MAP,
   WORKFLOW_STEPS_SEQUENCE,
   WORKFLOW_STEPS_METADATA,
+  ToastNotificationType,
 } from '@hcworkspace/building-materials/file-processing/model';
 import { FilesService, FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
 import { catchError, EMPTY, finalize, switchMap } from 'rxjs';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { FileStatusPopupContentComponent } from '../file-status-popup-content/file-status-popup-content.component';
+import { FileProcessingToastService } from '../../services/file-processing-toast.service';
 
 @Component({
   selector: 'mep-file-processing-step-header',
@@ -28,6 +30,7 @@ export class FileProcessingStepHeaderComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly filesService = inject(FilesService);
   private readonly fileProcessingFacade = inject(FileProcessingFacade);
+  readonly toastService = inject(FileProcessingToastService);
 
   readonly mappingStatusCounts = toSignal(this.fileProcessingFacade.mappingStatusCounts$, {
     initialValue: { mapped: 0, unmapped: 0, ignored: 0 },
@@ -72,6 +75,16 @@ export class FileProcessingStepHeaderComponent implements OnInit {
         const step = file.activeStep ? STEP_ROUTE_MAP[file.activeStep] : ProcessingStep.Mapping;
         this.navigateToStep(step);
       });
+
+    this.fileProcessingFacade.saveFileMappingSuccess$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.showToast(`Job ${this.file()?.fileName ?? 'file'} was saved.`, ToastNotificationType.Success);
+    });
+
+    this.fileProcessingFacade.saveFileMappingFailure$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(({ error }) => {
+        this.showToast(error, ToastNotificationType.Error);
+      });
   }
 
   selectStep(step: ProcessingStep): void {
@@ -108,8 +121,22 @@ export class FileProcessingStepHeaderComponent implements OnInit {
     this.router.navigate(['/file-processing/dashboard']);
   }
 
+  onSaveDraft(): void {
+    if (this.currentStep() === ProcessingStep.Mapping) {
+      this.saveMapping();
+    }
+  }
+
   private navigateToStep(step: ProcessingStep): void {
     this.currentStep.set(step);
     this.router.navigate([step], { relativeTo: this.route });
+  }
+
+  private saveMapping(): void {
+    this.fileProcessingFacade.saveFileMapping();
+  }
+
+  private showToast(message: string, toastType: ToastNotificationType): void {
+    this.toastService.show({ message, type: toastType });
   }
 }
