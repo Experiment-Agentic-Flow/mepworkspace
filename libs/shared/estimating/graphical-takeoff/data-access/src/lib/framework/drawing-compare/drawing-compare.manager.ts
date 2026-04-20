@@ -194,6 +194,21 @@ export class DrawingCompareManager {
     this.setActiveOverlayColor(color);
   }
 
+  setManualAlignImageColor(color: string): void {
+    if (this.manualAlignImage) {
+      ActiveCanvas.applyColorToImage(this.manualAlignImage, color);
+      ActiveCanvas.canvas.requestRenderAll();
+    }
+  }
+
+  setOverlayImageColor(color: string): void { 
+    const overlayImage = ActiveCanvas.backgroundCanvas?.overlayImage as fabric.Image; 
+    if (overlayImage) { 
+      ActiveCanvas.applyColorToImage(overlayImage, color); 
+      ActiveCanvas.requestRenderAll(); 
+    } 
+  }
+
   async addManualAlignImageToCanvas(imagePath: string, revisedImageBackgroundColor?: string, originalImageBackgroundColor?: string) {
     const [overlayImage, activeImage] = await Promise.all([
       this.drawingCompareProcessor.getManualAlignImage(imagePath),

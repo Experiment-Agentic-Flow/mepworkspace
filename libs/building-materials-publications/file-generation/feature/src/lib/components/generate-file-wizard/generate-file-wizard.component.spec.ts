@@ -1,5 +1,6 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { FileGenerationFacade } from '@hcworkspace/building-materials-publications/file-generation/data-access';
 import {
   ExportParameters,
   GenerateFileWizardModel,
@@ -7,6 +8,7 @@ import {
   PublicationType,
 } from '@hcworkspace/building-materials-publications/file-generation/model';
 import { IStepperItem } from '@trimble-oss/moduswebcomponents';
+import { BehaviorSubject } from 'rxjs';
 import { GenerateFileWizardService } from '../../services';
 import { GenerateFileWizardComponent } from './generate-file-wizard.component';
 
@@ -19,7 +21,7 @@ describe('GenerateFileWizardComponent', () => {
     goToNextStep: jest.Mock;
     goToPreviousStep: jest.Mock;
     cancelWizard: jest.Mock;
-    generateFile: jest.Mock;
+    completeWizard: jest.Mock;
     isNextButtonDisabled: jest.Mock<boolean>;
     isGenerateButtonDisabled: jest.Mock<boolean>;
     isShowGenerateButton: jest.Mock<boolean>;
@@ -27,20 +29,38 @@ describe('GenerateFileWizardComponent', () => {
     updateManufacturer: jest.Mock;
     updateExportParameters: jest.Mock;
   };
+  let createdExportId$: BehaviorSubject<string | null>;
+  let exportError$: BehaviorSubject<string | null>;
+  let fileGenerationFacade: {
+    createdExportId$: BehaviorSubject<string | null>;
+    exportError$: BehaviorSubject<string | null>;
+    createExport: jest.Mock;
+  };
 
   beforeEach(() => {
+    createdExportId$ = new BehaviorSubject<string | null>(null);
+    exportError$ = new BehaviorSubject<string | null>(null);
+
     generateFileWizardService = {
       currentStepIndex: 0,
       stepperConfig: [{ label: 'Step 0', customClass: 'active' }] as IStepperItem[],
       wizardModel: signal<GenerateFileWizardModel>({
-        publicationType: null as unknown as PublicationType,
-        manufacturer: null as unknown as Manufacturer,
-        exportParameters: null as unknown as ExportParameters,
+        publicationType: null,
+        manufacturer: null,
+        exportParameters: {
+          selectionId: 1,
+          manufacturerName: 'Test Manufacturer',
+          publicationType: 'ED',
+          formatId: 1,
+          fieldSetId: 1,
+          manufacturerUCC: '12345',
+          cancelDate: '03/30/2026',
+        } as ExportParameters,
       }),
       goToNextStep: jest.fn(),
       goToPreviousStep: jest.fn(),
       cancelWizard: jest.fn(),
-      generateFile: jest.fn(),
+      completeWizard: jest.fn(),
       isNextButtonDisabled: jest.fn().mockReturnValue(true),
       isGenerateButtonDisabled: jest.fn().mockReturnValue(false),
       isShowGenerateButton: jest.fn().mockReturnValue(false),
@@ -49,8 +69,17 @@ describe('GenerateFileWizardComponent', () => {
       updateExportParameters: jest.fn(),
     };
 
+    fileGenerationFacade = {
+      createdExportId$,
+      exportError$,
+      createExport: jest.fn(),
+    };
+
     TestBed.configureTestingModule({
-      providers: [{ provide: GenerateFileWizardService, useValue: generateFileWizardService }],
+      providers: [
+        { provide: GenerateFileWizardService, useValue: generateFileWizardService },
+        { provide: FileGenerationFacade, useValue: fileGenerationFacade },
+      ],
     });
 
     component = TestBed.runInInjectionContext(() => new GenerateFileWizardComponent());
@@ -116,7 +145,8 @@ describe('GenerateFileWizardComponent', () => {
 
   it('should delegate selected manufacturer to the service', () => {
     const manufacturer: Manufacturer = {
-      id: '0',
+      docSelectKey: 1,
+      publicationKey: 1,
       publicationType: 'ED',
       formatName: 'Format A',
       formatId: 1,
@@ -144,10 +174,46 @@ describe('GenerateFileWizardComponent', () => {
     expect(generateFileWizardService.updateExportParameters).toHaveBeenCalledWith(exportParameters);
   });
 
-  it('should delegate generateFile to the service', () => {
+  it('should create export and set loading to true when generateFile is called', () => {
+    const exportParameters = generateFileWizardService.wizardModel().exportParameters;
+
     component.generateFile();
 
-    expect(generateFileWizardService.generateFile).toHaveBeenCalled();
+    expect(component.loading()).toBe(true);
+    expect(fileGenerationFacade.createExport).toHaveBeenCalledWith(exportParameters);
+  });
+
+  it('should complete wizard and stop loading when created export id is emitted', () => {
+    component.generateFile();
+    createdExportId$.next('export-123');
+
+    expect(component.loading()).toBe(false);
+    expect(generateFileWizardService.completeWizard).toHaveBeenCalled();
+  });
+
+  it('should keep loading and not complete wizard when created export id is not emitted', () => {
+    component.generateFile();
+    createdExportId$.next(null);
+
+    expect(component.loading()).toBe(true);
+    expect(generateFileWizardService.completeWizard).not.toHaveBeenCalled();
+  });
+
+  it('should complete wizard and stop loading when export error is emitted', () => {
+    component.loading.set(true);
+
+    exportError$.next('Create export failed');
+    TestBed.tick();
+
+    expect(component.loading()).toBe(false);
+    expect(generateFileWizardService.completeWizard).toHaveBeenCalled();
+  });
+
+  it('should not complete wizard when export error is not present', () => {
+    exportError$.next(null);
+    TestBed.tick();
+
+    expect(generateFileWizardService.completeWizard).not.toHaveBeenCalled();
   });
 
   it('should delegate isNextButtonDisabled to the service', () => {
