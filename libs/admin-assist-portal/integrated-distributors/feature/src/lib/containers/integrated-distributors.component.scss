@@ -51,6 +51,42 @@
   width: 350px;
 }
 
+.info-card {
+  @extend .flex-column;
+  flex: 1 1 auto;
+  min-width: 200px;
+  max-width: 100%;
+
+  &-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 25px;
+  }
+
+  &-title {
+    @extend .normal-text;
+    font-weight: 600;
+  }
+
+  &-current-number {
+    @extend .normal-text;
+    font-weight: 800;
+    font-size: 36px;
+    line-height: 44px;
+  }
+
+  &-total-number {
+    @extend .normal-text;
+    font-size: 24px;
+    line-height: 36px;
+    align-self: flex-end;
+  }
+
+  &-icon {
+    align-self: flex-start;
+  }
+}
+
 :host ::ng-deep {
   input:focus {
     outline: none;
@@ -85,5 +121,20 @@
     &:focus-within {
       outline-color: #217cbb;
     }
+  }
+
+  .modus-wc-card {
+    height: 100%;
+  }
+
+  .outlined-icon {
+    display: flex;
+    align-items: center;
+    width: 32px;
+    height: 32px;
+    background-color: #DCEDF9;
+    padding: 8px;
+    border-radius: 8px;
+    color: #0063A3;
   }
 }

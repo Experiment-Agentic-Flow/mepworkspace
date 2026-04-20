@@ -18,6 +18,12 @@ export class IntegratedDistributorsComponent implements OnInit, OnDestroy {
   searchFormGroup: FormGroup;
   integratedDistributors: IntegratedDistributor[] = [];
   readonly translationBaseSelector = 'integratedDistributors';
+  integratedDistributorsStats = { 
+    directConnectEnabled: 0, 
+    isIntegratedForPricing: 0, 
+    isIntegratedForProcurement: 0, 
+    transactionalBillingEnabled: 0 
+  };
 
   get companyControl() {
     return this.searchFormGroup?.get("company");
@@ -43,6 +49,13 @@ export class IntegratedDistributorsComponent implements OnInit, OnDestroy {
     .subscribe((data: IntegratedDistributor[]) => {
       if (data && data.length > 0) {
         this.integratedDistributors = data;
+        this.integratedDistributorsStats = this.integratedDistributors.reduce((acc, dist) => {
+          if (dist.directConnectEnabled) acc.directConnectEnabled++;
+          if (dist.isIntegratedForPricing) acc.isIntegratedForPricing++;
+          if (dist.isIntegratedForProcurement) acc.isIntegratedForProcurement++;
+          if (dist.transactionalBillingEnabled) acc.transactionalBillingEnabled++;
+          return acc;
+        }, { directConnectEnabled: 0, isIntegratedForPricing: 0, isIntegratedForProcurement: 0, transactionalBillingEnabled: 0 });
         this.isLoading = false;
         this.stateService.hideSpinner();
       }
