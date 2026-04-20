@@ -1448,9 +1448,14 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
 
   addBaseRateColumn() {
     this.isAddedOrDeleted = true;
-    if (!this.labEqRateTable.baseRateColumns) this.labEqRateTable.baseRateColumns = [];
+    if (!this.labEqRateTable.baseRateColumns) {
+      this.labEqRateTable.baseRateColumns = [];
+    }
 
-    if (!this.labEqRateTable.userRateColumns) this.labEqRateTable.userRateColumns = [];
+    if (!this.labEqRateTable.userRateColumns) {
+      this.labEqRateTable.userRateColumns = [];
+    }
+
     const baseRate = new BaseRateColumn();
     const index = this.labEqRateTable.baseRateColumns.length;
     baseRate.id = FieldUtils.createGuidString();
@@ -1551,7 +1556,8 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     const row = this.viewState.getRowAtIndex(event.rowIndex);
     const columnInfo = this.viewState.getColumnAtIndex(event.columnIndex);
     let memberItem: LabEqRateTableMemberRow;
-    if (row?.dataItem) {
+    
+    if (ViewRow.isDataItemRow(row)) {
       memberItem = row.dataItem as LabEqRateTableMemberRow;
     }
     this.selectedMemberRow = row;
@@ -2034,7 +2040,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     }
     const row = this.viewState.getRowAtIndex(sel.rowIndex);
     let memberItem: LabEqRateTableMemberRow;
-    if (row?.dataItem) {
+    if (ViewRow.isDataItemRow(row)) {
       memberItem = row.dataItem as LabEqRateTableMemberRow;
     }
     if (memberItem)

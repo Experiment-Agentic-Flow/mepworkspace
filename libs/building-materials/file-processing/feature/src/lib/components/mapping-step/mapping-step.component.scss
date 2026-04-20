@@ -203,6 +203,10 @@
       gap: 6px;
       height: 40px;
 
+      .item-name {
+        margin-right: -6px;
+      }
+
       .ignore-field-icon {
         background-color: $col_neutral_gray_10;
         display: inline-block;
