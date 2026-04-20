@@ -61,7 +61,8 @@
     "compareButton": "Compare"
   },
   "overlayCanvasControls": {
-    "dimensionsAndRotation": "Dimensions & rotation"
+    "dimensionsAndRotation": "Dimensions & rotation",
+    "overlayColors": "Overlay colours"
   },
   "setup": {
     "title": "Drawing Compare",

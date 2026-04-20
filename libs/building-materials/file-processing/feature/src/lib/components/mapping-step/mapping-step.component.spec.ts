@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
 import {
+  ConfidenceLevel,
   FileMappingResponse,
   IGNORE_TARGET_FIELD,
   MappingField,
@@ -34,7 +35,6 @@ describe('MappingStepComponent', () => {
   let originalFileMapping$: BehaviorSubject<FileMappingResponse | null>;
   let fileMapping$: BehaviorSubject<FileMappingResponse | null>;
   let targetFields$: BehaviorSubject<TargetField[]>;
-  let suggestedTargetFields$: BehaviorSubject<SuggestedTargetField[]>;
   let mockFacade: Partial<FileProcessingFacade>;
 
   const mockActivatedRoute = {
@@ -49,16 +49,14 @@ describe('MappingStepComponent', () => {
     originalFileMapping$ = new BehaviorSubject<FileMappingResponse | null>(null);
     fileMapping$ = new BehaviorSubject<FileMappingResponse | null>(null);
     targetFields$ = new BehaviorSubject<TargetField[]>([]);
-    suggestedTargetFields$ = new BehaviorSubject<SuggestedTargetField[]>([]);
 
     mockFacade = {
       originalFileMapping$: originalFileMapping$.asObservable(),
       fileMapping$: fileMapping$.asObservable(),
       targetFields$: targetFields$.asObservable(),
-      suggestedTargetFields$: suggestedTargetFields$.asObservable(),
       getTargetFields: jest.fn(),
-      getSuggestedTargetFields: jest.fn(),
       getFileMapping: jest.fn(),
+      clearFileMapping: jest.fn(),
       updateMappingRow: jest.fn(),
     };
 
@@ -84,12 +82,16 @@ describe('MappingStepComponent', () => {
       expect(mockFacade.getTargetFields).toHaveBeenCalled();
     });
 
-    it('should call getSuggestedTargetFields', () => {
-      expect(mockFacade.getSuggestedTargetFields).toHaveBeenCalled();
-    });
-
     it('should call getFileMapping with fileId from route', () => {
       expect(mockFacade.getFileMapping).toHaveBeenCalledWith('sampleFileId');
+    });
+  });
+
+  describe('ngOnDestroy()', () => {
+    it('should call clearFileMapping on destroy', () => {
+      fixture.destroy();
+
+      expect(mockFacade.clearFileMapping).toHaveBeenCalled();
     });
   });
 
@@ -101,10 +103,9 @@ describe('MappingStepComponent', () => {
         originalFileMapping$: new BehaviorSubject<FileMappingResponse | null>(null).asObservable(),
         fileMapping$: new BehaviorSubject<FileMappingResponse | null>(null).asObservable(),
         targetFields$: new BehaviorSubject<TargetField[]>([]).asObservable(),
-        suggestedTargetFields$: new BehaviorSubject<SuggestedTargetField[]>([]).asObservable(),
         getTargetFields: jest.fn(),
-        getSuggestedTargetFields: jest.fn(),
         getFileMapping: jest.fn(),
+        clearFileMapping: jest.fn(),
         updateMappingRow: jest.fn(),
       };
 
@@ -141,27 +142,97 @@ describe('MappingStepComponent', () => {
     });
   });
 
-  describe('targetFields computed', () => {
-    it('should include only the ignore group and default group when there are no suggested fields', () => {
-      targetFields$.next([{ name: DEFAULT_FIELD, required: false }]);
+  describe('rowDropdownItems', () => {
+    const defaultField: TargetField = { name: DEFAULT_FIELD, required: false };
+    const requiredField: TargetField = { name: 'RequiredField', required: true };
+    const aiSuggested: SuggestedTargetField = { name: AI_FIELD, confidence: 90 };
+
+    beforeEach(() => {
+      targetFields$.next([defaultField, requiredField, { name: AI_FIELD, required: false }]);
+    });
+
+    it('should return empty array when originalFileMapping is null', () => {
+      expect(component.rowDropdownItems()).toEqual([]);
+    });
+
+    it('should include only ignore group and default group when row has no suggested fields', () => {
+      originalFileMapping$.next({ fieldId: 'f1', mappings: [makeRow()] });
       fixture.detectChanges();
 
-      const groups = component.targetFields();
+      const groups = component.rowDropdownItems()[0];
 
       expect(groups).toHaveLength(2);
       expect(groups[0].items).toContain(IGNORE_TARGET_FIELD);
-      expect(groups[1].items).toEqual([{ name: DEFAULT_FIELD, required: false }]);
+      expect(groups[1].items).toEqual([defaultField, requiredField, { name: AI_FIELD, required: false }]);
     });
 
-    it('should include a Suggested group when there are suggested fields', () => {
-      suggestedTargetFields$.next([{ name: AI_FIELD, confidence: 0.9 }]);
+    it('should include Suggested group when row has suggested fields', () => {
+      originalFileMapping$.next({ fieldId: 'f1', mappings: [makeRow({ suggestedTargetFields: [aiSuggested] })] });
       fixture.detectChanges();
 
-      const groups = component.targetFields();
+      const groups = component.rowDropdownItems()[0];
 
       expect(groups).toHaveLength(3);
       expect(groups[1].key).toBe('Suggested');
-      expect(groups[1].items).toEqual([{ name: AI_FIELD, confidence: 0.9 }]);
+      expect(groups[1].items).toEqual([{ ...aiSuggested, required: false }]);
+    });
+
+    it('should remove ai suggested fields from the default group', () => {
+      originalFileMapping$.next({ fieldId: 'f1', mappings: [makeRow({ suggestedTargetFields: [aiSuggested] })] });
+      fixture.detectChanges();
+
+      const remainingNames = component.rowDropdownItems()[0][2].items.map((i: TargetField) => i.name);
+
+      expect(remainingNames).not.toContain(AI_FIELD);
+      expect(remainingNames).toContain(DEFAULT_FIELD);
+    });
+
+    it('should enrich ai suggested field with required true from defaults', () => {
+      const requiredSuggested: SuggestedTargetField = { name: 'RequiredField', confidence: 80 };
+      originalFileMapping$.next({ fieldId: 'f1', mappings: [makeRow({ suggestedTargetFields: [requiredSuggested] })] });
+      fixture.detectChanges();
+
+      expect(component.rowDropdownItems()[0][1].items[0].required).toBe(true);
+    });
+
+    it('should include ai suggested field even if not present in defaults', () => {
+      const unknownSuggested: SuggestedTargetField = { name: 'UnknownField', confidence: 95 };
+      originalFileMapping$.next({ fieldId: 'f1', mappings: [makeRow({ suggestedTargetFields: [unknownSuggested] })] });
+      fixture.detectChanges();
+
+      expect(component.rowDropdownItems()[0]).toHaveLength(3);
+      const suggestedGroup = component.rowDropdownItems()[0][1];
+      expect(suggestedGroup.items[0].name).toBe('UnknownField');
+      expect(suggestedGroup.items[0].required).toBe(false);
+    });
+
+    it('should treat null suggestedTargetFields as empty and return 2 groups', () => {
+      originalFileMapping$.next({ fieldId: 'f1', mappings: [makeRow({ suggestedTargetFields: null as any })] });
+      fixture.detectChanges();
+
+      expect(component.rowDropdownItems()[0]).toHaveLength(2);
+    });
+
+    it('should compute independent groups per row', () => {
+      const row0 = makeRow({ suggestedTargetFields: [aiSuggested] });
+      const row1 = makeRow({ suggestedTargetFields: [] });
+      originalFileMapping$.next({ fieldId: 'f1', mappings: [row0, row1] });
+      fixture.detectChanges();
+
+      expect(component.rowDropdownItems()[0]).toHaveLength(3);
+      expect(component.rowDropdownItems()[1]).toHaveLength(2);
+    });
+
+    it('should not recompute when fileMapping changes', () => {
+      originalFileMapping$.next({ fieldId: 'f1', mappings: [makeRow({ suggestedTargetFields: [aiSuggested] })] });
+      fileMapping$.next({ fieldId: 'f1', mappings: [makeRow({ suggestedTargetFields: [aiSuggested] })] });
+      fixture.detectChanges();
+
+      const itemsBefore = component.rowDropdownItems();
+      fileMapping$.next({ fieldId: 'f1', mappings: [makeRow({ targetFields: ['SomeChange'] })] });
+      fixture.detectChanges();
+
+      expect(component.rowDropdownItems()).toBe(itemsBefore);
     });
   });
 
@@ -190,19 +261,19 @@ describe('MappingStepComponent', () => {
   });
 
   describe('getConfidenceClass()', () => {
-    it('should return "high" when confidence >= 0.75', () => {
-      expect(component.getConfidenceClass(0.75)).toBe('high');
-      expect(component.getConfidenceClass(1.0)).toBe('high');
+    it('should return ConfidenceLevel.High when confidence >= 75', () => {
+      expect(component.getConfidenceClass(75)).toBe(ConfidenceLevel.High);
+      expect(component.getConfidenceClass(100)).toBe(ConfidenceLevel.High);
     });
 
-    it('should return "medium" when confidence >= 0.2 and < 0.75', () => {
-      expect(component.getConfidenceClass(0.2)).toBe('medium');
-      expect(component.getConfidenceClass(0.5)).toBe('medium');
+    it('should return ConfidenceLevel.Medium when confidence >= 20 and < 75', () => {
+      expect(component.getConfidenceClass(20)).toBe(ConfidenceLevel.Medium);
+      expect(component.getConfidenceClass(50)).toBe(ConfidenceLevel.Medium);
     });
 
-    it('should return "low" when confidence < 0.2', () => {
-      expect(component.getConfidenceClass(0.19)).toBe('low');
-      expect(component.getConfidenceClass(0)).toBe('low');
+    it('should return ConfidenceLevel.Low when confidence < 20', () => {
+      expect(component.getConfidenceClass(19)).toBe(ConfidenceLevel.Low);
+      expect(component.getConfidenceClass(0)).toBe(ConfidenceLevel.Low);
     });
   });
 

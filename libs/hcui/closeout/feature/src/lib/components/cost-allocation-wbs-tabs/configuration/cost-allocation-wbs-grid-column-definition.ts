@@ -105,6 +105,9 @@ export class CostAllocationWbsGridColumnDefinition {
         if (cellInfo.value === null || cellInfo.value === undefined) {
           return this.translocoService.translate(`${featureScopeName}.wbsCostAllocation.multipleValues`);
         }
+        if (Math.abs(cellInfo.value) < this.FLOATING_POINT_TOLERANCE) {
+          return '';
+        }
         return cellInfo.valueText;
       },
     });
@@ -131,6 +134,16 @@ export class CostAllocationWbsGridColumnDefinition {
         format: '#0.00',
         step: 0,
         validationMessageMode: 'auto',
+      },
+      customizeText: (cellInfo: any) => {
+        if (
+          cellInfo.value === null ||
+          cellInfo.value === undefined ||
+          Math.abs(cellInfo.value) < this.FLOATING_POINT_TOLERANCE
+        ) {
+          return '';
+        }
+        return cellInfo.valueText;
       },
       validationRules: [
         createCustomRule({
