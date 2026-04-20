@@ -102,12 +102,12 @@ export class WebStorageService {
         return;
       }
 
-      const prefix = this.dataAccessConfig.keyPrefix ?? '';
-      if (event.key === null || !event.key.startsWith(prefix)) {
+      const prefixWithContext = `${this.buildCompoundPrefix()}--c:`;
+      if (event.key === null || !event.key.startsWith(prefixWithContext)) {
         return;
       }
 
-      const contextKey = event.key.slice(prefix.length);
+      const contextKey = event.key.slice(prefixWithContext.length);
       const sig = this.contextSignals.get(contextKey);
       if (!sig) {
         return;
@@ -197,8 +197,24 @@ export class WebStorageService {
     }
   }
 
+  private buildCompoundPrefix(): string {
+    const base = this.dataAccessConfig.keyPrefix ?? '';
+    const { tenantId, userId } = this.dataAccessConfig;
+
+    if (tenantId && userId) {
+      return `${base}--t:${tenantId}--u:${userId}`;
+    }
+    if (tenantId) {
+      return `${base}--t:${tenantId}`;
+    }
+    if (userId) {
+      return `${base}--u:${userId}`;
+    }
+    return base;
+  }
+
   private buildKey(key: string): string {
-    return `${this.dataAccessConfig.keyPrefix ?? ''}${key}`;
+    return `${this.buildCompoundPrefix()}--c:${key}`;
   }
 
 }
