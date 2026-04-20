@@ -505,6 +505,7 @@ describe('ModelGridComponent', () => {
 
       component.mepGrid.dxGrid = <any>{
         instance: {
+          cancelEditData: jest.fn(), // Add this
           refresh: jest.fn(),
         },
       };
@@ -549,8 +550,11 @@ describe('ModelGridComponent', () => {
         ];
 
         component.mepGrid.dxGrid = <any>{
-          instance: { refresh: jest.fn() },
-        };
+        instance: {
+          cancelEditData: jest.fn(), // Add this
+          refresh: jest.fn(),
+        },
+      };
 
         mepGrid.gridOptions.onRowUpdating!(mockEvent);
 
@@ -568,7 +572,12 @@ describe('ModelGridComponent', () => {
       };
 
       component.models = [{ ...baseModel, id: '1' }];
-      component.mepGrid.dxGrid = <any>{ instance: { refresh: jest.fn() } };
+      component.mepGrid.dxGrid = <any>{
+        instance: {
+          cancelEditData: jest.fn(), // Add this
+          refresh: jest.fn(),
+        },
+      };
 
       // Should not throw even if model not found
       expect(() => mepGrid.gridOptions.onRowUpdating!(mockEvent)).not.toThrow();
