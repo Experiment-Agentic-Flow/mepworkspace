@@ -1721,7 +1721,7 @@ describe('AssemblyTakeoffReducer ', () => {
       const result = assemblyTakeoffReducer(
         testState,
         AssemblyItemsAction.addedAssemblyItemDetailsLoaded({
-          item: <any>{
+          item: <any>[{
             frequency: 1,
             catalog: '',
             catalogNumber: '',
@@ -1734,7 +1734,7 @@ describe('AssemblyTakeoffReducer ', () => {
             calculationBase: CalculationBaseType.Count,
             quantity: 1,
             itemId: '161718',
-          },
+          }],
         })
       );
       expect(result.assemblyItems).toEqual([
@@ -1778,7 +1778,7 @@ describe('AssemblyTakeoffReducer ', () => {
       const result = assemblyTakeoffReducer(
         testState,
         AssemblyItemsAction.addedAssemblyItemDetailsLoaded({
-          item: <any>{
+          item: <any>[{
             catalog: '',
             catalogNumber: '',
             laborHours: 0,
@@ -1789,7 +1789,7 @@ describe('AssemblyTakeoffReducer ', () => {
             measureType: ItemMeasureType.Length,
             quantity: 8,
             itemId: '161718',
-          },
+          }],
         })
       );
       expect(result.assemblyItems).toEqual([
@@ -1873,7 +1873,7 @@ describe('AssemblyTakeoffReducer ', () => {
         const result = assemblyTakeoffReducer(
           testState,
           AssemblyItemsAction.addedAssemblyItemDetailsLoaded({
-            item: <any>{
+            item: <any>[{
               frequency: 1,
               catalog: '',
               catalogNumber: '',
@@ -1885,7 +1885,7 @@ describe('AssemblyTakeoffReducer ', () => {
               calculationBase: test.calculationBase,
               quantity: 1,
               itemId: '161718',
-            },
+            }],
           })
         );
         expect(result.assemblyItems).toEqual([
@@ -1946,7 +1946,7 @@ describe('AssemblyTakeoffReducer ', () => {
         const result = assemblyTakeoffReducer(
           testState,
           AssemblyItemsAction.addedAssemblyItemDetailsLoaded({
-            item: <any>{
+            item: <any>[{
               frequency: 1,
               catalog: '',
               catalogNumber: '',
@@ -1958,7 +1958,7 @@ describe('AssemblyTakeoffReducer ', () => {
               calculationBase: test.calculationBase,
               quantity: 1,
               itemId: '161718',
-            },
+            }],
           })
         );
         expect(result.assemblyItems).toEqual([
@@ -2016,7 +2016,7 @@ describe('AssemblyTakeoffReducer ', () => {
         const result = assemblyTakeoffReducer(
           testState,
           AssemblyItemsAction.addedAssemblyItemDetailsLoaded({
-            item: <any>{
+            item: <any>[{
               frequency: 1,
               catalog: '',
               catalogNumber: '',
@@ -2028,7 +2028,7 @@ describe('AssemblyTakeoffReducer ', () => {
               calculationBase: test.calculationBase,
               quantity: 1,
               itemId: '161718',
-            },
+            }],
           })
         );
         expect(result.assemblyItems).toEqual([
@@ -2071,7 +2071,7 @@ describe('AssemblyTakeoffReducer ', () => {
       const result = assemblyTakeoffReducer(
         testState,
         AssemblyItemsAction.addedAssemblyItemDetailsLoaded({
-          item: <any>{
+          item: <any>[{
             frequency: 1,
             catalog: '',
             catalogNumber: '',
@@ -2083,7 +2083,7 @@ describe('AssemblyTakeoffReducer ', () => {
             calculationBase: CalculationBaseType.Count,
             quantity: null,
             itemId: '161718',
-          },
+          }],
         })
       );
       expect(result.assemblyItems).toEqual([
@@ -2354,7 +2354,7 @@ describe('AssemblyTakeoffReducer ', () => {
           totalQuantity: 0,
         } as any;
 
-        const action = AssemblyItemsAction.addedAssemblyItemDetailsLoaded({ item: newItem });
+        const action = AssemblyItemsAction.addedAssemblyItemDetailsLoaded({ item: [newItem] });
         const result = assemblyTakeoffReducer(state, action);
 
         expect(result.assemblyChanges.newComponents['loaded-item-1']).toBeDefined();

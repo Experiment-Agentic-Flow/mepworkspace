@@ -393,7 +393,7 @@ describe('AssemblyTakeoffEffects', () => {
         actions$.next(testCase.action);
 
         // Assert
-        expect(emits[0]).toEqual(AssemblyItemsAction.addedAssemblyItemDetailsLoaded({ item: assemblyItem }));
+        expect(emits[0]).toEqual(AssemblyItemsAction.addedAssemblyItemDetailsLoaded({ item: [assemblyItem] }));
       });
     });
 
@@ -416,6 +416,61 @@ describe('AssemblyTakeoffEffects', () => {
       // Act
       const selectedContent = { catalog: 'test-catalog', itemId: 'item-id' };
       actions$.next(AssemblyItemsAction.assemblyLibraryItemAdded(selectedContent));
+
+      // Assert
+      expect(emits[0]).toEqual(CoreTakeoffAction.contentLoadingFailure({ error: mockError }));
+    });
+  });
+
+  describe('loadAssemblyItemsAdded$', () => {
+    it('should load additional content details from the correct provider and emit an assemblyItemDetailsLoaded action when a assembly has been added', () => {
+      const assemblyItem = mockAssemblyItem();
+      const expectedProvider = {
+        providerKey: 'test-catalog',
+        getContentDetails: jest
+          .fn()
+          .mockName('getContentDetails')
+          .mockReturnValue(
+            of({
+              children: [assemblyItem] as any,
+            })
+          ),
+      };
+      const mockAssembliesContentProviderFactory = TestBed.inject(AssembliesContentProviderFactory);
+      mockAssembliesContentProviderFactory.assembliesContentProviders$ = of(<any>[expectedProvider]);
+      const mockMapper = TestBed.inject(AssemblyMapperService);
+      jest.spyOn(mockMapper, 'mapContentItemToAssemblyItem').mockReturnValue(assemblyItem);
+
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      const emits = <any>[];
+      effect.loadAssemblyItemsAdded$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(AssemblyItemsAction.assemblyAdded({ catalog: 'test-catalog', itemId: 'item-id-1' }));
+
+      // Assert
+      expect(emits[0]).toEqual(AssemblyItemsAction.addedAssemblyItemDetailsLoaded({ item: [assemblyItem] }));
+    });
+
+    it('should dispatch a takeoff content loading failure action when failing to load content', () => {
+      const mockError = {
+        status: 0,
+        message: 'A error happened',
+      };
+      const expectedProvider = {
+        providerKey: 'test-catalog',
+        getContentDetails: () => throwError(mockError),
+      };
+
+      const mockAssembliesContentProviderFactory = TestBed.inject(AssembliesContentProviderFactory);
+      mockAssembliesContentProviderFactory.assembliesContentProviders$ = of(<any>[expectedProvider]);
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      const emits = <any>[];
+      effect.loadAssemblyItemsAdded$.subscribe((action) => emits.push(action));
+
+      // Act
+      const selectedContent = { catalog: 'test-catalog', itemId: 'item-id' };
+      actions$.next(AssemblyItemsAction.assemblyAdded(selectedContent));
 
       // Assert
       expect(emits[0]).toEqual(CoreTakeoffAction.contentLoadingFailure({ error: mockError }));
@@ -527,7 +582,7 @@ describe('AssemblyTakeoffEffects', () => {
         assemblyItems: [],
         assemblyType: AssemblyType.Count,
         assemblyCategory: 'Category',
-        key: designationKey
+        key: designationKey,
       } as any);
       storeMock.overrideSelector(CoreTakeoffQuery.getTakeoff, {
         catalog: 'test-catalog',
@@ -595,9 +650,12 @@ describe('AssemblyTakeoffEffects', () => {
       storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, {
         assemblyItems: [],
         assemblyType: AssemblyType.Count,
-        assemblyCategory: 'Category'
+        assemblyCategory: 'Category',
       } as any);
-      storeMock.overrideSelector(CoreTakeoffQuery.getTakeoff, { catalog: 'test-catalog', description: coreTakeoffDescription } as any);
+      storeMock.overrideSelector(CoreTakeoffQuery.getTakeoff, {
+        catalog: 'test-catalog',
+        description: coreTakeoffDescription,
+      } as any);
       const effect = TestBed.inject(AssemblyTakeoffEffects);
       const emits = [];
       effect.generateLineItem$.subscribe((action) => emits.push(action));

@@ -1,6 +1,4 @@
 import { TestBed } from '@angular/core/testing';
-import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
-import { ApplicationSettings, Discriminator } from '@hcworkspace/shared/application-settings/model';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { TopazAssembliesApi } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/api';
 import {
@@ -9,9 +7,6 @@ import {
 } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/model';
 import { WorkbenchAssembliesApi } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/api';
 import { WORKBENCH_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TRANSLOCO_SCOPE, TranslocoTestingModule } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
@@ -25,14 +20,6 @@ describe('AssembliesContentSearchConfigFactoryService ', () => {
       isUkLicenseFlag$: new BehaviorSubject(false),
     });
     const featureScopeName = 'topazAssembliesContentProvider';
-    const estimatesApi = {
-      selectedEstimate$: of(<any>{}),
-    };
-    const appSettingsApiStub = {
-      get applicationSettings$() {
-        return of({ region: Discriminator.US } as ApplicationSettings);
-      },
-    };
 
     const workbenchAssembliesApi = {
       getSearchConfig: () => of(<any>{}),
@@ -55,8 +42,6 @@ describe('AssembliesContentSearchConfigFactoryService ', () => {
       providers: [
         AssembliesContentSearchConfigFactoryService,
         { provide: TopazAssembliesApi, useFactory: () => topazAssembliesApi },
-        { provide: EstimatesApi, useFactory: () => estimatesApi },
-        { provide: ApplicationSettingsApi, useFactory: () => appSettingsApiStub },
         { provide: WorkbenchAssembliesApi, useFactory: () => workbenchAssembliesApi },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         {

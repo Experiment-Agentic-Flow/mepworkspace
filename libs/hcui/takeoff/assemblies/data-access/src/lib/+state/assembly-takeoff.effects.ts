@@ -94,7 +94,7 @@ export class AssemblyTakeoffEffects {
 
   loadAssemblyItemsAdded$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(AssemblyItemAction.assemblyItemsAdded),
+      ofType(AssemblyItemAction.assemblyAdded),
       withLatestFrom(this.assemblyContentProviderFactory.assembliesContentProviders$),
       switchMap(([action, providers]) =>
         providers

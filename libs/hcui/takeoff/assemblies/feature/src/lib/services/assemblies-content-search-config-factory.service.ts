@@ -1,15 +1,11 @@
 import { Injectable } from '@angular/core';
-import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
-import { Discriminator } from '@hcworkspace/shared/application-settings/model';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { TopazAssembliesApi } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/api';
 import { TopazAssembliesProvider } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/model';
 import { WorkbenchAssembliesApi } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/api';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { combineLatest, forkJoin, Observable, Subject } from 'rxjs';
-import { filter, map, switchMap, takeUntil } from 'rxjs/operators';
+import { forkJoin, Observable, Subject } from 'rxjs';
+import { switchMap } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root',
@@ -20,8 +16,6 @@ export class AssembliesContentSearchConfigFactoryService {
 
   constructor(
     private topazAssembliesApi: TopazAssembliesApi,
-    private estimatesApi: EstimatesApi,
-    private appSettingsApi: ApplicationSettingsApi,
     private workbenchAssembliesApi: WorkbenchAssembliesApi,
     private featureFlagsApi: FeatureFlagsApi
   ) {
