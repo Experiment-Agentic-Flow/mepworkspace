@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { SettingsFacade } from '@hcworkspace/fabui/shared/settings/data-access';
-import { TranslocoModule } from '@jsverse/transloco';
+import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 
 interface ShopStructureWorkshopItem {
   index: number;
@@ -38,10 +38,11 @@ export class ShopStructureComponent implements OnInit {
   readonly maxNameLength = 50;
 
   private readonly settingsFacade = inject(SettingsFacade);
+  private readonly translocoService = inject(TranslocoService);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly workshops = signal<ShopStructureWorkshopItem[]>([]);
-  private readonly nextWorkshopId = signal(4);
+  private readonly nextWorkshopId = signal(0);
 
   public readonly loading = signal(true);
 
@@ -69,15 +70,18 @@ export class ShopStructureComponent implements OnInit {
   addWorkshop(): void {
     const index = this.nextWorkshopId();
 
-    this.workshops.update((items) => [...items, { index, name: '', workshopId: undefined, draftName: '', isEditing: true, isNew: true }]);
+    this.workshops.update((items) => [
+      ...items,
+      { index, name: '', workshopId: undefined, draftName: '', isEditing: true, isNew: true },
+    ]);
     this.nextWorkshopId.set(index + 1);
     this.focusEditorForWorkshop(index);
   }
 
-  editWorkshop(id: number): void {
+  editWorkshop(index: number): void {
     this.workshops.update((items) =>
       items.map((item) => {
-        if (item.index !== id) {
+        if (item.index !== index) {
           return item;
         }
 
@@ -85,15 +89,15 @@ export class ShopStructureComponent implements OnInit {
       })
     );
 
-    this.focusEditorForWorkshop(id);
+    this.focusEditorForWorkshop(index);
   }
 
-  updateDraftName(id: number, value: string): void {
+  updateDraftName(index: number, value: string): void {
     const truncated = value.slice(0, this.maxNameLength);
 
     this.workshops.update((items) =>
       items.map((item) => {
-        if (item.index !== id) {
+        if (item.index !== index) {
           return item;
         }
 
@@ -102,10 +106,10 @@ export class ShopStructureComponent implements OnInit {
     );
   }
 
-  confirmWorkshop(id: number): void {
+  confirmWorkshop(index: number): void {
     this.workshops.update((items) =>
       items.map((item) => {
-        if (item.index !== id) {
+        if (item.index !== index) {
           return item;
         }
 
@@ -115,10 +119,10 @@ export class ShopStructureComponent implements OnInit {
     );
   }
 
-  cancelWorkshopEdit(id: number): void {
+  cancelWorkshopEdit(index: number): void {
     this.workshops.update((items) =>
       items.flatMap((item) => {
-        if (item.index !== id) {
+        if (item.index !== index) {
           return [item];
         }
 
@@ -135,15 +139,26 @@ export class ShopStructureComponent implements OnInit {
     return item.draftName.trim().length > 0;
   }
 
-  deleteWorkshop(id: number): void {
-    this.workshops.update((items) => items.filter((item) => item.index !== id));
+  deleteWorkshop(index: number): void {
+    const workshop = this.workshops().find((item) => item.index === index);
+    if (!workshop) {
+      return;
+    }
+
+    const deleteMessage = this.translocoService.translate('settings.shopStructure.dialog.deleteMessage', {
+      name: workshop.name,
+    });
+
+    if (confirm(deleteMessage)) {
+      this.workshops.update((items) => items.filter((item) => item.index !== index));
+    }
   }
 
-  private focusEditorForWorkshop(id: number): void {
+  private focusEditorForWorkshop(index: number): void {
     setTimeout(() => {
       const input = this.editorInputs
         ?.toArray()
-        .find((editorRef) => Number(editorRef.nativeElement.dataset['workshopId']) === id)?.nativeElement;
+        .find((editorRef) => Number(editorRef.nativeElement.dataset['index']) === index)?.nativeElement;
 
       if (!input) {
         return;

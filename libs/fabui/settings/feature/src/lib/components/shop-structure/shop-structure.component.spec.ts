@@ -38,6 +38,7 @@ describe('ShopStructureComponent', () => {
   });
 
   afterEach(() => {
+    jest.restoreAllMocks();
     jest.useRealTimers();
   });
 
@@ -140,9 +141,28 @@ describe('ShopStructureComponent', () => {
   });
 
   it('should remove workshop when deleteWorkshop is called', () => {
+    jest.spyOn(window, 'confirm').mockReturnValue(true);
+
     component.deleteWorkshop(2);
 
     expect(component.workshops().map((item) => item.index)).toEqual([1, 3]);
+  });
+
+  it('should not remove workshop when confirm returns false', () => {
+    jest.spyOn(window, 'confirm').mockReturnValue(false);
+
+    component.deleteWorkshop(2);
+
+    expect(component.workshops().map((item) => item.index)).toEqual([1, 2, 3]);
+  });
+
+  it('should not call confirm when workshop does not exist', () => {
+    const confirmSpy = jest.spyOn(window, 'confirm').mockReturnValue(true);
+
+    component.deleteWorkshop(999);
+
+    expect(confirmSpy).not.toHaveBeenCalled();
+    expect(component.workshops().map((item) => item.index)).toEqual([1, 2, 3]);
   });
 
   it('should not throw when focusEditorForWorkshop runs without matching input', () => {
@@ -162,8 +182,8 @@ describe('ShopStructureComponent', () => {
 
     (component as any).editorInputs = {
       toArray: () => [
-        { nativeElement: { dataset: { workshopId: '2' }, focus, select } },
-        { nativeElement: { dataset: { workshopId: '3' }, focus: jest.fn(), select: jest.fn() } },
+        { nativeElement: { dataset: { index: '2' }, focus, select } },
+        { nativeElement: { dataset: { index: '3' }, focus: jest.fn(), select: jest.fn() } },
       ],
     };
 
