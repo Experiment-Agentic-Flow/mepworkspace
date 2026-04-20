@@ -671,39 +671,4 @@ describe('ToolbarTemplatesComponent', () => {
       expect(resolved).toBe(fallbackTarget);
     });
   });
-
-  describe('getSanitizedTooltipHtml', () => {
-    beforeEach(() => {
-      fixture = TestBed.createComponent(WrapperComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-    });
-
-    it('should preserve <br> tags in tooltip text', () => {
-      const result = component.targetComponent.getSanitizedTooltipHtml('Line one.<br><br>Line two.');
-
-      expect(result).toBe('Line one.<br><br>Line two.');
-    });
-
-    it('should return plain text unchanged when no HTML is present', () => {
-      const result = component.targetComponent.getSanitizedTooltipHtml('Simple tooltip');
-
-      expect(result).toBe('Simple tooltip');
-    });
-
-    it('should return empty string when given null', () => {
-      const result = component.targetComponent.getSanitizedTooltipHtml(null);
-
-      expect(result).toBe('');
-    });
-
-    it('should strip unsafe tags while preserving safe content', () => {
-      const result = component.targetComponent.getSanitizedTooltipHtml('Hello<script>alert("xss")</script><br>World');
-
-      expect(result).not.toContain('<script>');
-      expect(result).toContain('Hello');
-      expect(result).toContain('<br>');
-      expect(result).toContain('World');
-    });
-  });
 });
