@@ -16,7 +16,7 @@
           [selectedRowKeys]="[selectedValue()?.docSelectKey]"
           (onSelectionChanged)="manufacturerChanged($event)"
         >
-          <dxo-paging [pageSize]="10" />
+          <dxo-paging [pageSize]="gridPageSize" />
           <dxo-scrolling mode="virtual"></dxo-scrolling>
           <dxo-selection mode="single"></dxo-selection>
           <dxi-column

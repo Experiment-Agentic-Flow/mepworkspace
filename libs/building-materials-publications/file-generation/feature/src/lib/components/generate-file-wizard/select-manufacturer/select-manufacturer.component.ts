@@ -16,6 +16,7 @@ export class SelectManufacturerComponent {
   private readonly fileGenerationFacade = inject(FileGenerationFacade);
 
   protected readonly title = WIZARD_STEPS_TITLE.manufacturer;
+  protected readonly gridPageSize = 10;
 
   readonly selectedValue = input<Manufacturer>(null);
   readonly publicationKey = input<number>();
