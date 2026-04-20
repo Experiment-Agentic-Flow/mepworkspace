@@ -171,3 +171,34 @@
   margin: 0px 0px 0 -2px;
   vertical-align: -1px;
 }
+
+.columns-mapping-area {
+  .mapping-rows {
+    max-height: 270px;
+    overflow-y: auto;
+    padding-right: 8px;
+  }
+
+  .mapping-row {
+    display: grid;
+    grid-template-columns: 160px 1fr;
+    gap: 12px;
+  }
+
+  .mapping-default-option {
+    font-style: italic;
+    color: $col_neutral_gray_5;
+  }
+
+  .theme-input-label {
+    background-color: $col_neutral_gray_light;
+    align-content: center;
+    height: 32px;
+    padding-left: 10px;
+    font-size: 12px;
+  }
+}
+
+::ng-deep .mapping.ng-dropdown-panel {
+  z-index: 10100;
+}
