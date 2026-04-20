@@ -4,7 +4,7 @@ export class IntegratedDistributor {
   companyId: number;
   parentCompanyId: number;
   isIntegratedForPricing: boolean;
-  isIntegratedForProcuement: boolean;
+  isIntegratedForProcurement: boolean;
   directConnectCheckDistributorItems: boolean;
   directConnectEnabled: boolean;
   directConnectUseBoomi: boolean;
@@ -24,7 +24,7 @@ export class IntegratedDistributor {
     this.companyId = row[map['CompanyId']];
     this.parentCompanyId = row[map['ParentCompanyId']];
     this.isIntegratedForPricing = row[map['IsIntegratedForPricing']];
-    this.isIntegratedForProcuement = row[map['IsIntegratedForProcuement']];
+    this.isIntegratedForProcurement = row[map['IsIntegratedForProcuement']];
     this.directConnectCheckDistributorItems = row[map['DirectConnectCheckDistributorItems']];
     this.directConnectEnabled = row[map['DirectConnectEnabled']];
     this.directConnectUseBoomi = row[map['DirectConnectUseBoomi']];

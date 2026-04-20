@@ -5,5 +5,10 @@
   "filterBtn": "Filters",
   "companyLabel": "Company or Parent Company",
   "companyPlaceholder": "Search by Name or ID",
-  "failToastMessage": "Fail to return integrated distributors data"
+  "failToastMessage": "Fail to return integrated distributors data",
+  "totalDistributors": "Total Integrated Distributors",
+  "directConnect": "TSL Direct Connect",
+  "pricingIntegration": "DIS Pricing Integration",
+  "procurementIntegration": "DIS Procurement Integration",
+  "transactionBilling": "Transaction Billing Enabled"
 }
