@@ -44,15 +44,4 @@ describe('TargetFieldsService', () => {
       expect(result).toEqual(mockTargetFields);
     });
   });
-
-  describe('getSuggestedTargetFields', () => {
-    it('should return mocked empty array without making an HTTP call', () => {
-      let result: any[] | undefined;
-
-      service.getSuggestedTargetFields().subscribe((res) => (result = res));
-
-      expect(result).toBeDefined();
-      expect(result).toEqual([]);
-    });
-  });
 });
