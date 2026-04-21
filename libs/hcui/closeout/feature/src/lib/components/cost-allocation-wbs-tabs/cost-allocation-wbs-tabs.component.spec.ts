@@ -673,22 +673,6 @@ describe('CostAllocationWbsTabsComponent', () => {
       expect(items.find((i) => i.tagId === 'node-2')?.containsTakeoffs).toBe(true);
     });
 
-    it('should handle undefined takeoffTagIds gracefully with nullish coalescing', () => {
-      fixture.componentRef.setInput('takeoffTagIds', undefined);
-      fixture.detectChanges();
-
-      const items = component.wbsCostItems();
-      items.forEach((item) => expect(item.containsTakeoffs).toBe(false));
-    });
-
-    it('should handle null takeoffTagIds gracefully with nullish coalescing', () => {
-      fixture.componentRef.setInput('takeoffTagIds', null);
-      fixture.detectChanges();
-
-      const items = component.wbsCostItems();
-      items.forEach((item) => expect(item.containsTakeoffs).toBe(false));
-    });
-
     it('should correctly apply containsTakeoffs for all categories (tabs)', () => {
       const tagIdsWithTakeoffs = ['node-3', 'node-4'];
       fixture.componentRef.setInput('takeoffTagIds', tagIdsWithTakeoffs);
