@@ -487,7 +487,7 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
     }
 
     // Check if this tag ID is in the list of tags with takeoffs
-    const containsTakeoffs = this.takeoffTagIds()?.includes(node.id) ?? false;
+    const containsTakeoffs = this.takeoffTagIds().includes(node.id) ?? false;
 
     return {
       tagId: node.id,
@@ -546,7 +546,7 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
         }
 
         // Check if this soft-deleted tag ID is in the list of tags with takeoffs
-        const containsTakeoffs = this.takeoffTagIds()?.includes(wbs.tagId) ?? false;
+        const containsTakeoffs = this.takeoffTagIds().includes(wbs.tagId) ?? false;
 
         softDeleteTagMap.set(wbs.tagId, {
           tagId: wbs.tagId,
