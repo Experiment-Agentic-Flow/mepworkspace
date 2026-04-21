@@ -469,5 +469,107 @@ describe('WebStorageService', () => {
 
       expect(sig()).toBeUndefined();
     });
+
+    describe('context-level isolation flags', () => {
+      const crossTenantContext: WebStorageContext<{ page: number }> = {
+        key: 'cross-tenant-key',
+        behavior: WebStorageBehavior.Local,
+        includeTenant: false,
+        includeUser: false,
+      };
+
+      const tenantOnlyContext: WebStorageContext<{ page: number }> = {
+        key: 'tenant-only-key',
+        behavior: WebStorageBehavior.Local,
+        includeTenant: true,
+        includeUser: false,
+      };
+
+      const userOnlyContext: WebStorageContext<{ page: number }> = {
+        key: 'user-only-key',
+        behavior: WebStorageBehavior.Local,
+        includeTenant: false,
+        includeUser: true,
+      };
+
+      it('should omit both tenant and user from key when includeTenant and includeUser are false', () => {
+        const { svc } = setupWithConfig({ tenantId: 'tenant-abc', userId: 'user-xyz' });
+        svc.set(crossTenantContext, { page: 1 });
+        expect(localStorageMock.setItem).toHaveBeenCalledWith('fabui--c:cross-tenant-key', JSON.stringify({ page: 1 }));
+      });
+
+      it('should include tenant but omit user when includeUser is false', () => {
+        const { svc } = setupWithConfig({ tenantId: 'tenant-abc', userId: 'user-xyz' });
+        svc.set(tenantOnlyContext, { page: 1 });
+        expect(localStorageMock.setItem).toHaveBeenCalledWith('fabui--t:tenant-abc--c:tenant-only-key', JSON.stringify({ page: 1 }));
+      });
+
+      it('should include user but omit tenant when includeTenant is false', () => {
+        const { svc } = setupWithConfig({ tenantId: 'tenant-abc', userId: 'user-xyz' });
+        svc.set(userOnlyContext, { page: 1 });
+        expect(localStorageMock.setItem).toHaveBeenCalledWith('fabui--u:user-xyz--c:user-only-key', JSON.stringify({ page: 1 }));
+      });
+
+      it('should share data across different tenants when includeTenant is false', () => {
+        const { svc: svcA } = setupWithConfig({ tenantId: 'tenant-a' });
+        svcA.set(crossTenantContext, { page: 42 });
+
+        const { svc: svcB } = setupWithConfig({ tenantId: 'tenant-b' });
+        expect(svcB.get(crossTenantContext)).toEqual({ page: 42 });
+      });
+
+      it('should share data across different users when includeUser is false', () => {
+        const { svc: svcA } = setupWithConfig({ tenantId: 'tenant-a', userId: 'user-1' });
+        svcA.set(tenantOnlyContext, { page: 99 });
+
+        const { svc: svcB } = setupWithConfig({ tenantId: 'tenant-a', userId: 'user-2' });
+        expect(svcB.get(tenantOnlyContext)).toEqual({ page: 99 });
+      });
+
+      it('should default to including tenant and user when flags are undefined', () => {
+        const { svc } = setupWithConfig({ tenantId: 'tenant-abc', userId: 'user-xyz' });
+        svc.set(localContext, { page: 1 });
+        expect(localStorageMock.setItem).toHaveBeenCalledWith('fabui--t:tenant-abc--u:user-xyz--c:local-key', JSON.stringify({ page: 1 }));
+      });
+
+      it('should update watch signal on cross-tab StorageEvent when includeTenant and includeUser are false', () => {
+        const { svc, handler } = setupWithConfig({ tenantId: 'tenant-abc', userId: 'user-xyz' });
+        const sig = svc.watch(crossTenantContext);
+
+        handler({
+          storageArea: localStorageMock,
+          key: 'fabui--c:cross-tenant-key',
+          newValue: JSON.stringify({ page: 5 }),
+        } as unknown as StorageEvent);
+
+        expect(sig()).toEqual({ page: 5 });
+      });
+
+      it('should update watch signal on cross-tab StorageEvent when only includeTenant is false', () => {
+        const { svc, handler } = setupWithConfig({ tenantId: 'tenant-abc', userId: 'user-xyz' });
+        const sig = svc.watch(tenantOnlyContext);
+
+        handler({
+          storageArea: localStorageMock,
+          key: 'fabui--t:tenant-abc--c:tenant-only-key',
+          newValue: JSON.stringify({ page: 7 }),
+        } as unknown as StorageEvent);
+
+        expect(sig()).toEqual({ page: 7 });
+      });
+
+      it('should not update watch signal when cross-tab event key uses app-level prefix but context expects shorter prefix', () => {
+        const { svc, handler } = setupWithConfig({ tenantId: 'tenant-abc', userId: 'user-xyz' });
+        const sig = svc.watch(crossTenantContext);
+
+        handler({
+          storageArea: localStorageMock,
+          key: 'fabui--t:tenant-abc--u:user-xyz--c:cross-tenant-key',
+          newValue: JSON.stringify({ page: 99 }),
+        } as unknown as StorageEvent);
+
+        expect(sig()).toBeUndefined();
+      });
+    });
   });
 });
