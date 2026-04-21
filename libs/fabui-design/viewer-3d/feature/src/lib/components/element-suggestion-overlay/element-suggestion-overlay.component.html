@@ -6,13 +6,15 @@
     [class.mobile]="isMobileViewport()"
   >
     <!-- Header with selection count -->
-    <div class="overlay-header" (click)="toggleCollapsed()">
+    <div class="overlay-header" (click)="!isCompact() && toggleCollapsed()">
       <div class="header-left">
         <modus-wc-icon name="cursor" decorative size="sm"></modus-wc-icon>
-        <span class="header-title">Auto Select</span>
+        <span class="header-title">Selection</span>
       </div>
       <div class="header-right">
-        @if (pathSelectionMode()) {
+        @if (statusMessage() && isCompact()) {
+          <span class="header-status" [class.status-info]="statusType() === 'info'" [class.status-success]="statusType() === 'success'" [class.status-error]="statusType() === 'error'">{{ statusMessage() }}</span>
+        } @else if (pathSelectionMode()) {
           @if (isMobileViewport()) {
             <span class="header-path-hint">Tap end element… <kbd>Esc</kbd></span>
           } @else {
@@ -21,15 +23,16 @@
         } @else {
           <span class="header-count">{{ selectionLabel() }}</span>
         }
-        <modus-wc-icon [name]="collapsed() ? 'chevron_up' : 'chevron_down'" decorative size="sm" class="collapse-icon">
-        </modus-wc-icon>
+        @if (!isCompact()) {
+          <modus-wc-icon [name]="collapsed() ? 'chevron_up' : 'chevron_down'" decorative size="sm" class="collapse-icon">
+          </modus-wc-icon>
+        }
       </div>
     </div>
 
-    @if (!collapsed()) {
+    @if ((!collapsed() || isCompact()) && (statusMessage() || showShortcuts())) {
       <div class="overlay-body">
-        <!-- Transient status message -->
-        @if (statusMessage()) {
+        @if (statusMessage() && !isCompact()) {
           <div class="status-section">
             <div
               class="status-message"
@@ -42,74 +45,69 @@
           </div>
         }
 
-        @if (isMobileViewport()) {
-          <!-- Touch action buttons (mobile) -->
-          <div class="touch-actions">
-            <button
-              class="touch-action-btn"
-              (click)="growBackward.emit(); $event.stopPropagation()"
-              aria-label="Grow selection backward"
-            >
-              <modus-wc-icon name="arrow_left" decorative size="sm"></modus-wc-icon>
-              <span class="touch-action-label">Grow</span>
-            </button>
-            <button
-              class="touch-action-btn"
-              (click)="growForward.emit(); $event.stopPropagation()"
-              aria-label="Grow selection forward"
-            >
-              <modus-wc-icon name="arrow_right" decorative size="sm"></modus-wc-icon>
-              <span class="touch-action-label">Grow</span>
-            </button>
-            @if (pathSelectionMode()) {
-              <button
-                class="touch-action-btn touch-action-cancel"
-                (click)="cancelPath.emit(); $event.stopPropagation()"
-                aria-label="Cancel path selection"
-              >
-                <modus-wc-icon name="close" decorative size="sm"></modus-wc-icon>
-                <span class="touch-action-label">Cancel</span>
-              </button>
-            } @else {
+        @if (showShortcuts()) {
+          @if (isCompact()) {
+            <div class="touch-actions">
               <button
                 class="touch-action-btn"
-                [class.touch-action-active]="pathSelectionMode()"
-                (click)="pathToggle.emit(); $event.stopPropagation()"
-                aria-label="Select path to element"
+                (click)="growBackward.emit(); $event.stopPropagation()"
+                aria-label="Grow selection backward"
               >
-                <modus-wc-icon name="polygon_line_tool" decorative size="sm"></modus-wc-icon>
-                <span class="touch-action-label">Path</span>
+                <modus-wc-icon name="arrow_left" decorative size="sm"></modus-wc-icon>
               </button>
-            }
-          </div>
-        } @else {
-          <!-- Keyboard shortcuts (desktop) -->
-          <div class="shortcuts-section">
-            <div class="shortcut-item">
-              <span class="kbd-group">
-                <kbd>Tab</kbd>
-              </span>
-              <span class="shortcut-label">Grow selection forward</span>
-              <modus-wc-icon name="arrow_right" decorative size="sm" class="direction-forward"></modus-wc-icon>
+              <button
+                class="touch-action-btn"
+                (click)="growForward.emit(); $event.stopPropagation()"
+                aria-label="Grow selection forward"
+              >
+                <modus-wc-icon name="arrow_right" decorative size="sm"></modus-wc-icon>
+              </button>
+              @if (pathSelectionMode()) {
+                <button
+                  class="touch-action-btn touch-action-cancel"
+                  (click)="cancelPath.emit(); $event.stopPropagation()"
+                  aria-label="Cancel path selection"
+                >
+                  <modus-wc-icon name="close" decorative size="sm"></modus-wc-icon>
+                </button>
+              } @else {
+                <button
+                  class="touch-action-btn"
+                  (click)="pathToggle.emit(); $event.stopPropagation()"
+                  aria-label="Select path to element"
+                >
+                  <modus-wc-icon name="polygon_line_tool" decorative size="sm"></modus-wc-icon>
+                </button>
+              }
             </div>
-            <div class="shortcut-item">
-              <span class="kbd-group">
-                <kbd>Shift</kbd>
-                <kbd>Tab</kbd>
-              </span>
-              <span class="shortcut-label">Grow selection backward</span>
-              <modus-wc-icon name="arrow_left" decorative size="sm" class="direction-backward"></modus-wc-icon>
+          } @else {
+            <div class="shortcuts-section">
+              <div class="shortcut-item">
+                <span class="kbd-group">
+                  <kbd>Tab</kbd>
+                </span>
+                <span class="shortcut-label">Grow selection forward</span>
+                <modus-wc-icon name="arrow_right" decorative size="sm" class="direction-forward"></modus-wc-icon>
+              </div>
+              <div class="shortcut-item">
+                <span class="kbd-group">
+                  <kbd>Shift</kbd>
+                  <kbd>Tab</kbd>
+                </span>
+                <span class="shortcut-label">Grow selection backward</span>
+                <modus-wc-icon name="arrow_left" decorative size="sm" class="direction-backward"></modus-wc-icon>
+              </div>
+              <div class="shortcut-item" [class.active]="shiftHeld()">
+                <span class="kbd-group">
+                  <kbd>Shift</kbd>
+                  <span class="kbd-separator">+</span>
+                  <kbd>Click</kbd>
+                </span>
+                <span class="shortcut-label">Select path to element</span>
+                <modus-wc-icon name="polygon_line_tool" decorative size="sm" class="direction-pin"></modus-wc-icon>
+              </div>
             </div>
-            <div class="shortcut-item" [class.active]="shiftHeld()">
-              <span class="kbd-group">
-                <kbd>Shift</kbd>
-                <span class="kbd-separator">+</span>
-                <kbd>Click</kbd>
-              </span>
-              <span class="shortcut-label">Select path to element</span>
-              <modus-wc-icon name="polygon_line_tool" decorative size="sm" class="direction-pin"></modus-wc-icon>
-            </div>
-          </div>
+          }
         }
       </div>
     }

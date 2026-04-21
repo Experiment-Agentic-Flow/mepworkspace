@@ -55,38 +55,32 @@
     </dx-tooltip>
 
     <div class="ai-symbols-library">
-      @for (category of filteredAiSymbolsByCategory(); track category.category) {
+      @for (categoryItem of filteredAiSymbolCategories(); track categoryItem.category) {
         <div class="ai-symbol-category">
-          <h3 class="ai-symbol-category-header" [innerHTML]="category.categoryLabel | highlight: searchText()"></h3>
+          <h3 class="ai-symbol-category-header" [innerHTML]="categoryItem.categoryLabel | highlight: searchText()"></h3>
 
           <div class="ai-symbols-list">
-            @for (aiSymbolsByName of category.symbolsByName; track $index) {
+            @for (classItem of categoryItem.classes; track $index) {
               <div
                 class="ai-symbol-row"
-                [class.is-checked]="aiSymbolsByName.checked"
-                [class.is-editing-row]="selectedSymbolsByName === aiSymbolsByName"
+                [class.is-checked]="classItem.checked"
+                [class.is-editing-row]="editingClass === classItem"
               >
                 <div class="ai-symbol-cell ai-symbol-cell-check">
-                  <input
-                    type="checkbox"
-                    [checked]="aiSymbolsByName.checked"
-                    (change)="checkSymbolByName(aiSymbolsByName)"
-                  />
+                  <input type="checkbox" [checked]="classItem.checked" (change)="checkClass(classItem)" />
                 </div>
 
                 <div class="ai-symbol-cell ai-symbol-cell-icon">
-                  <img [src]="aiSymbolsByName.symbols[0]?.iconUrl" alt="" class="ai-symbol-icon" />
+                  <img [src]="classItem.symbols[0]?.iconUrl" alt="" class="ai-symbol-icon" />
                 </div>
 
                 <div class="ai-symbol-cell ai-symbol-cell-name">
                   <div class="ai-symbol-name-row">
-                    <div class="ai-symbol-name" [innerHTML]="aiSymbolsByName.name | highlight: searchText()"></div>
-                    @if (selectedSymbolsByName !== aiSymbolsByName) {
-                      @if (!selectedSymbolsByName) {
-                        <span class="edit-symbols-btn" (click)="startEditing(aiSymbolsByName)">
+                    <div class="ai-symbol-name" [innerHTML]="classItem.name | highlight: searchText()"></div>
+                    @if (editingClass !== classItem) {
+                        <span class="edit-symbols-btn" (click)="startEditClass(classItem)">
                           {{ t('editSymbols') }}
                         </span>
-                      }
                     } @else {
                       <span class="editing-state-label">{{ t('editing') }}</span>
                     }
@@ -101,16 +95,21 @@
   </div>
 
   <div class="ai-symbols-library-right-panel">
-    @if (selectedSymbolsByName) {
+    @if (editingClass) {
       <div class="editing-panel-header">
         <div class="editing-panel-heading">
-          <h5 class="editing-panel-title">{{ selectedSymbolsByName.name }}</h5>
+          <mep-editable-field
+            [fieldValue]="editingClass.name"
+            [placeholder]="t('enterDescription')"
+            [textStyle]="'h5text'"
+            (onSave)="onSaveClassName($event)"
+          ></mep-editable-field>
           <div class="divider"></div>
-          <h6 class="editing-panel-count">{{ selectedSymbolsByName.symbols.length }} {{ t('symbols') }}</h6>
+          <h6 class="editing-panel-count">{{ editingClass.symbols.length }} {{ t('symbols') }}</h6>
         </div>
 
         <div class="editing-panel-actions">
-          <button class="theme-button-outline" (click)="cancelEditing()">{{ t('cancel') }}</button>
+          <button class="theme-button-outline" (click)="cancelEditClass()">{{ t('cancel') }}</button>
           <button class="theme-button-primary" [disabled]="!hasSymbolsChanges()" (click)="saveChanges()">
             {{ t('saveChanges') }}
           </button>
@@ -118,9 +117,9 @@
       </div>
 
       <div class="editing-panel-symbols-grid">
-        @for (symbol of selectedSymbolsByName.symbols; track symbol.id) {
+        @for (symbol of editingClass.symbols; track symbol.id) {
           <div class="editing-panel-symbol-card" [class.is-deleted]="deletedAISymbolIds().has(symbol.id)">
-            <img [src]="symbol.iconUrl" alt="" class="editing-panel-symbol-icon" />
+            <img loading="lazy" [src]="symbol.iconUrl" class="editing-panel-symbol-icon" />
             <button
               [id]="'delete-ai-symbol-' + symbol.id"
               [disabled]="deletedAISymbolIds().has(symbol.id)"

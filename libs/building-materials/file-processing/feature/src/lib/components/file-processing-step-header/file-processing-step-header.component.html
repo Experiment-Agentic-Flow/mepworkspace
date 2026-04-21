@@ -5,7 +5,7 @@
     <div class="header">
       <div class="header-top">
         <modus-wc-tooltip [content]="file()?.fileName ?? ''" position="bottom">
-          <div class="file-name">Raw file {{ file()?.fileName }}</div>
+          <div class="file-name">{{ file()?.fileName }}</div>
         </modus-wc-tooltip>
 
         <modus-wc-dropdown-menu
@@ -161,8 +161,10 @@
         <span>{{ file()?.fileNo }}</span>
         <span>•</span>
         <span>{{ file()?.manufacturerName }}</span>
-        <span>•</span>
-        <span>Effective date: {{ file()?.priceEffectiveAt | date: 'dd/MM/yy' }}</span>
+        @if (file()?.priceEffectiveAt) {
+          <span>•</span>
+          <span>Effective date: {{ file()?.priceEffectiveAt | date: 'dd/MM/yy' }}</span>
+        }
       </div>
     </div>
 
