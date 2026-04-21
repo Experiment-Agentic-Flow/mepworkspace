@@ -2,6 +2,7 @@ import { Action } from '@ngrx/store';
 
 import * as FileGenerationActions from './file-generation.actions';
 import {
+  Export,
   FieldSet,
   FileGenerationEntity,
   Format,
@@ -29,7 +30,8 @@ describe('FileGeneration Reducer', () => {
   ];
   const manufacturers: Manufacturer[] = [
     {
-      id: '0',
+      docSelectKey: 1,
+      publicationKey: 1,
       publicationType: 'ED',
       formatName: 'Format A',
       formatId: 1,
@@ -44,27 +46,17 @@ describe('FileGeneration Reducer', () => {
       manufacturerZone: 'MFG-A',
       issueDate: '2026-03-24',
     },
-    {
-      id: '1',
-      publicationType: 'ES',
-      formatName: 'Format B',
-      formatId: 2,
-      fieldSetName: 'Field Set B',
-      fieldSetId: 2,
-      section: 'Section B',
-      page: '2',
-      manufacturerName: 'Manufacturer B',
-      manufacturerUCC: 'UCC-B',
-      tscZone: 'TSC-B',
-      manufacturerZone: 'MFG-B',
-      issueDate: '2026-03-24',
-    },
   ];
 
   const formats: Format[] = [
     { key: 1, name: 'ED General' },
     { key: 2, name: 'ES General' },
   ];
+
+  const exports: Export[] = [
+    { id: '1', publicationType: 'ED', fileName: 'ED_Export_File.pdf' },
+    { id: '2', publicationType: 'ES', fileName: 'ES_Export_File.pdf' },
+  ] as Export[];
 
   const fieldSets: FieldSet[] = [
     { key: 1, name: 'ED General' },
@@ -119,10 +111,12 @@ describe('FileGeneration Reducer', () => {
         },
         loaded: true,
         selectedId: 'PRODUCT-AAA',
+        exports,
         publicationTypes,
         manufacturers,
         formats,
         fieldSets,
+        createdExportId: 'export-123',
       };
       const action = FileGenerationActions.updateFileGenerationState({ restoredState });
 
@@ -142,10 +136,12 @@ describe('FileGeneration Reducer', () => {
         loaded: true,
         selectedId: 'PRODUCT-AAA',
         error: 'Some error',
+        exports,
         publicationTypes,
         manufacturers,
         formats,
         fieldSets,
+        createdExportId: 'export-123',
       };
       const action = FileGenerationActions.resetState();
 
@@ -165,6 +161,76 @@ describe('FileGeneration Reducer', () => {
 
       expect(result.publicationTypes).toEqual(publicationTypes);
       expect(result.error).toBeUndefined();
+    });
+
+    it('loadExportsSuccess should set exports', () => {
+      const action = FileGenerationActions.loadExportsSuccess({ exports: exports });
+
+      const result: FileGenerationState = fileGenerationReducer(initialFileGenerationState, action);
+
+      expect(result.exports).toEqual(exports);
+      expect(result.error).toBeUndefined();
+    });
+
+    it('loadExports should clear exports while loading', () => {
+      const previousState: FileGenerationState = {
+        ...initialFileGenerationState,
+        exports,
+      };
+      const action = FileGenerationActions.loadExports();
+
+      const result: FileGenerationState = fileGenerationReducer(previousState, action);
+
+      expect(result.exports).toBeNull();
+    });
+
+    it('loadExportsFailure should clear exports and set error', () => {
+      const previousState: FileGenerationState = {
+        ...initialFileGenerationState,
+        exports,
+      };
+      const action = FileGenerationActions.loadExportsFailure({ error: 'Unable to load exports' });
+
+      const result: FileGenerationState = fileGenerationReducer(previousState, action);
+
+      expect(result.exports).toEqual([]);
+      expect(result.error).toBe('Unable to load exports');
+    });
+
+    it('createExport should clear previously created export id', () => {
+      const previousState: FileGenerationState = {
+        ...initialFileGenerationState,
+        createdExportId: 'export-previous',
+      };
+      const action = FileGenerationActions.createExport({ exportData: {} as any });
+
+      const result: FileGenerationState = fileGenerationReducer(previousState, action);
+
+      expect(result.createdExportId).toBeNull();
+    });
+
+    it('createExportSuccess should set created export id from response', () => {
+      const action = FileGenerationActions.createExportSuccess({
+        response: { exportId: 'export-123' } as any,
+      });
+
+      const result: FileGenerationState = fileGenerationReducer(initialFileGenerationState, action);
+
+      expect(result.createdExportId).toBe('export-123');
+      expect(result.error).toBeUndefined();
+    });
+
+    it('createExportFailure should clear created export id and set error', () => {
+      const previousState: FileGenerationState = {
+        ...initialFileGenerationState,
+        createdExportId: 'export-previous',
+      };
+      const action = FileGenerationActions.createExportFailure({ error: 'Unable to create export' });
+
+      const result: FileGenerationState = fileGenerationReducer(previousState, action);
+
+      expect(result.createdExportId).toBeNull();
+      expect(result.error).toBe('Unable to create export');
     });
 
     it('loadPublicationTypesFailure should clear publication types and set error', () => {
@@ -187,6 +253,18 @@ describe('FileGeneration Reducer', () => {
 
       expect(result.manufacturers).toEqual(manufacturers);
       expect(result.error).toBeUndefined();
+    });
+
+    it('loadManufacturers should clear manufacturers while loading', () => {
+      const previousState: FileGenerationState = {
+        ...initialFileGenerationState,
+        manufacturers,
+      };
+      const action = FileGenerationActions.loadManufacturers({ publicationKey: 1 });
+
+      const result: FileGenerationState = fileGenerationReducer(previousState, action);
+
+      expect(result.manufacturers).toBeNull();
     });
 
     it('loadManufacturersFailure should clear manufacturers and set error', () => {

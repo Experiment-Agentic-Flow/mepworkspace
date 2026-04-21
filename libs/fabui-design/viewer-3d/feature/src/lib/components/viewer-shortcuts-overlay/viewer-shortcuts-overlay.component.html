@@ -1,0 +1,94 @@
+<div class="shortcuts-trigger" [class.compact]="isCompact()">
+  <button
+    class="trigger-btn"
+    [class.active]="isOpen()"
+    (click)="toggle(); $event.stopPropagation()"
+    aria-label="Keyboard shortcuts"
+  >
+    <modus-wc-icon name="keyboard" decorative size="sm"></modus-wc-icon>
+  </button>
+  @if (bboxDimensionLabel()) {
+    <span class="bbox-dim-chip">{{ bboxDimensionLabel() }}</span>
+  }
+</div>
+
+@if (isOpen()) {
+  <div class="shortcuts-panel" [class.compact]="isCompact()">
+    <div class="panel-header">
+      <modus-wc-icon name="keyboard" decorative size="sm"></modus-wc-icon>
+      <span class="panel-title">Keyboard Shortcuts</span>
+    </div>
+
+    <div class="panel-body">
+      <div class="section">
+        <span class="section-title">Navigation</span>
+        <div class="shortcut-row">
+          <span class="kbd-group">
+            <kbd>Left Drag</kbd>
+          </span>
+          <span class="shortcut-label">Orbit / Rotate</span>
+        </div>
+        <div class="shortcut-row">
+          <span class="kbd-group">
+            <kbd>{{ modifierKey() }}</kbd>
+            <span class="kbd-separator">+</span>
+            <kbd>Drag</kbd>
+          </span>
+          <span class="shortcut-label">Pan</span>
+        </div>
+        <div class="shortcut-row">
+          <span class="kbd-group">
+            <kbd>Scroll</kbd>
+          </span>
+          <span class="shortcut-label">Zoom</span>
+        </div>
+      </div>
+
+      <div class="section">
+        <span class="section-title">Selection</span>
+        <div class="shortcut-row">
+          <span class="kbd-group">
+            <kbd>Click</kbd>
+          </span>
+          <span class="shortcut-label">Select element</span>
+        </div>
+        <div class="shortcut-row">
+          <span class="kbd-group">
+            <kbd>{{ modifierKey() }}</kbd>
+            <span class="kbd-separator">+</span>
+            <kbd>Click</kbd>
+          </span>
+          <span class="shortcut-label">Multi-select</span>
+        </div>
+        <div class="shortcut-row">
+          <span class="kbd-group">
+            <kbd>Tab</kbd>
+          </span>
+          <span class="shortcut-label">Grow selection</span>
+        </div>
+        <div class="shortcut-row">
+          <span class="kbd-group">
+            <kbd>Shift</kbd>
+            <span class="kbd-separator">+</span>
+            <kbd>Tab</kbd>
+          </span>
+          <span class="shortcut-label">Grow backward</span>
+        </div>
+        <div class="shortcut-row">
+          <span class="kbd-group">
+            <kbd>Shift</kbd>
+            <span class="kbd-separator">+</span>
+            <kbd>Click</kbd>
+          </span>
+          <span class="shortcut-label">Select path</span>
+        </div>
+        <div class="shortcut-row">
+          <span class="kbd-group">
+            <kbd>Esc</kbd>
+          </span>
+          <span class="shortcut-label">Cancel path mode</span>
+        </div>
+      </div>
+    </div>
+  </div>
+}

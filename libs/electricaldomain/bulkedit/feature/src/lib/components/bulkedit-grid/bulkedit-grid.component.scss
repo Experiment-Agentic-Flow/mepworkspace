@@ -175,15 +175,48 @@
 			background: #F1F5F9;
 		}
 
-		.dx-datagrid-filter-row .bulkedit-filter-header-btn {
-			position: absolute;
-			right: 8px;
-			top: 50%;
-			transform: translateY(-50%);
-			cursor: pointer;
-			z-index: 3;
-		}
+    .dx-datagrid-filter-row .bulkedit-filter-header-btn {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      cursor: pointer;
+      z-index: 3;
+      color: #B7B9C3;
+      transition: color 0.2s ease;
+      font-size: 0;
 
+      &::before {
+        content: none !important;
+      }
+
+      &::after {
+        content: '';
+        display: inline-block;
+        width: 16px;
+        height: 16px;
+        background-color: currentColor;
+        //mask-image is used instead of background-image to allow colour changes with currentColor, enabling hover and active effect with only one file
+        -webkit-mask-image: url('../../assets/images/filter-list.svg');
+        mask-image: url('../../assets/images/filter-list.svg');
+        -webkit-mask-repeat: no-repeat;
+        mask-repeat: no-repeat;
+        -webkit-mask-position: center;
+        mask-position: center;
+        -webkit-mask-size: contain;
+        mask-size: contain;
+        vertical-align: middle;
+      }
+
+      &:hover {
+        color: #464B52;
+      }
+
+      &.filter-active {
+        color: #464B52;
+      }
+    }
+    
 		.dx-datagrid-filter-row .dx-editor-cell .dx-texteditor {
 			padding-right: 24px;
 		}

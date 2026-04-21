@@ -44,6 +44,21 @@
       }
     </span>
 
+    <!-- Column Chooser Button -->
+    @if (viewMode() === 'table') {
+      <modus-wc-button
+        variant="borderless"
+        color="primary"
+        size="sm"
+        shape="square"
+        ariaLabel="Show/Hide Columns"
+        title="Show/Hide Columns"
+        (buttonClick)="onShowColumnChooser()"
+      >
+        <modus-wc-icon name="columns" decorative size="sm"></modus-wc-icon>
+      </modus-wc-button>
+    }
+
     <!-- Bulk Actions (when items selected) -->
     @if (selectedCount() > 0) {
       <div class="selection-actions">
