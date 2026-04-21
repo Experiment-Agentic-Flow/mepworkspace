@@ -71,7 +71,7 @@
               tagTemplate="customTagTemplate"
               valueExpr="name"
               [grouped]="true"
-              [items]="targetFields()"
+              [items]="rowDropdownItems()[cellData.rowIndex]"
               [multiline]="true"
               [showDropDownButton]="true"
               [showSelectionControls]="false"
@@ -88,14 +88,14 @@
                 @if (item.name === IGNORE_TARGET_FIELD.name) {
                   <span class="ignore-field-icon"></span>
                 }
-                <span>{{ item.name }}</span>
+                <span class="item-name">{{ item.name }}</span>
                 @if (item.required) {
                   <span class="required-asterisk">*</span>
                 }
                 @if (item.confidence) {
                   <span [class]="'confidence-chip ' + getConfidenceClass(item.confidence)">
                     <modus-wc-icon name="ai_stars" size="xs"></modus-wc-icon>
-                    <span>{{ item.confidence * 100 | number: '1.0-0' }}%</span>
+                    <span>{{ item.confidence }}%</span>
                   </span>
                 }
               </div>
@@ -108,7 +108,7 @@
                 @if (tag.confidence) {
                   <span [class]="'confidence-chip ' + getConfidenceClass(tag.confidence)">
                     <modus-wc-icon name="ai_stars" size="xs"></modus-wc-icon>
-                    <span>{{ tag.confidence * 100 | number: '1.0-0' }}%</span>
+                    <span>{{ tag.confidence }}%</span>
                   </span>
                 }
                 <modus-wc-icon
