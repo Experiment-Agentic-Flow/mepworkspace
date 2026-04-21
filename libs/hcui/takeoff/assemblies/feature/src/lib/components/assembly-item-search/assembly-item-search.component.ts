@@ -2,13 +2,12 @@ import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, OnDestroy, OnInit, Output, computed} from '@angular/core';
 import { HcuiTakeoffCustomItemsFeatureModule } from '@hcworkspace/hcui/takeoff/custom-items/feature';
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
-import { ContentSearchOptions, ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
-import { SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
+import { ContentSearchOptions, ContentSearchProviderConfig, SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { TranslocoService } from '@jsverse/transloco';
 import { TranslocoModule } from '@jsverse/transloco';
 import { BehaviorSubject, Observable, Subject } from 'rxjs';
-import { take, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { take, takeUntil } from 'rxjs/operators';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { AssemblyItemsFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -96,7 +95,7 @@ export class AssemblyItemSearchComponent implements OnInit, OnDestroy {
 
     this.assembliesProviderConfig$ =
       this.assembliesTakeoffSearchConfigFactoryService.assembliesContentSearchProvidersConfigs$.pipe(take(1));
-    this.assembliesProviderConfig$.subscribe((providers) => {
+    this.assembliesProviderConfig$.pipe(takeUntil(this.unsubscribe$)).subscribe((providers) => {
       this.assembliesContentSearchOptions.providers.push(...providers);
     });
   }
@@ -165,8 +164,9 @@ export class AssemblyItemSearchComponent implements OnInit, OnDestroy {
   onAssembliesContentSearchReady(options: ContentSearchOptions) {
     options.api.events.searchItemsAdded$.pipe(takeUntil(this.unsubscribe$)).subscribe((item) => {
       this.isSpinnerVisible = true;
+      const content = item.data[0] as any;
       const catalog = item.providerKey;
-      this.assemblyItemsFacade.assemblyAdded(item.data[0].id, catalog);
+      this.assemblyItemsFacade.assemblyAdded(content.id, catalog);
       this.toastService.success(
         this.translocoService.translate('assembliesTakeoffFeature.assemblyItemSearch.assemblyAddItemSuccess')
       );

@@ -58,6 +58,13 @@ export class AssemblyTakeoffEffects {
       withLatestFrom(this.assemblyContentProviderFactory.assembliesContentProviders$),
       switchMap(([action, providers]) => {
         const provider = providers.find((p) => p.providerKey === action.catalog);
+        if (!provider) {
+          return of(
+            CoreTakeoffAction.contentLoadingFailure({
+              error: new Error(`No provider found for catalog: ${action.catalog}`),
+            })
+          );
+        }
         return provider.getContentDetails(action.itemId).pipe(
           map((assemblyContent) => {
             let assembly = this.assemblyMapperService.mapContentItemToAssembly(assemblyContent);
@@ -78,6 +85,13 @@ export class AssemblyTakeoffEffects {
       withLatestFrom(this.assemblyContentProviderFactory.libraryContentProviders$),
       switchMap(([action, providers]) => {
         const provider = providers.find((p) => p.providerKey === action.catalog);
+        if (!provider) {
+          return of(
+            CoreTakeoffAction.contentLoadingFailure({
+              error: new Error(`No provider found for catalog: ${action.catalog}`),
+            })
+          );
+        }
         return provider.getContentDetails(action.itemId).pipe(
           map((itemContent) =>
             AssemblyItemAction.addedAssemblyItemDetailsLoaded({
@@ -96,10 +110,17 @@ export class AssemblyTakeoffEffects {
       withLatestFrom(this.assemblyContentProviderFactory.assembliesContentProviders$),
       switchMap(([action, providers]) => {
         const provider = providers.find((p) => p.providerKey === action.catalog);
+        if (!provider) {
+          return of(
+            CoreTakeoffAction.contentLoadingFailure({
+              error: new Error(`No provider found for catalog: ${action.catalog}`),
+            })
+          );
+        }
         return provider.getContentDetails(action.itemId).pipe(
           map((itemContent) =>
             AssemblyItemAction.addedAssemblyItemDetailsLoaded({
-              item: itemContent.children.map((child) => this.assemblyMapperService.mapContentItemToAssemblyItem(child)),
+              item: itemContent.children!.map((child) => this.assemblyMapperService.mapContentItemToAssemblyItem(child)),
             })
           ),
           catchError((error) => of(CoreTakeoffAction.contentLoadingFailure({ error })))
