@@ -27,6 +27,7 @@ export class FileProcessingFacade {
   originalFileMapping$ = this.store.pipe(select(FileProcessingSelectors.selectOriginalFileMapping));
   mappingStatusCounts$ = this.store.pipe(select(FileProcessingSelectors.selectMappingStatusCounts));
   unmappedRequiredFields$ = this.store.pipe(select(FileProcessingSelectors.selectUnmappedRequiredFields));
+  hasMappingChanged$ = this.store.pipe(select(FileProcessingSelectors.selectHasMappingChanged));
   saveFileMappingSuccess$ = this.actions$.pipe(ofType(FileProcessingActions.saveFileMappingSuccess));
   saveFileMappingFailure$ = this.actions$.pipe(ofType(FileProcessingActions.saveFileMappingFailure));
 
