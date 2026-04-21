@@ -2,7 +2,7 @@ import { Store } from '@ngrx/store';
 import { PricingUpdatePartialState as PricingUpdatePartialState } from './pricing-update.reducer';
 import { Observable } from 'rxjs';
 import { pricingUpdateQuery } from './pricing-update.selectors';
-import * as ManufacturerPriceUpdateActions from './pricing-update.actions';
+import * as PricingUpdateActions from './pricing-update.actions';
 import { Injectable, Signal } from '@angular/core';
 
 @Injectable({
@@ -18,21 +18,21 @@ export class PricingUpdateFacade {
     this.signalRConnected = this.store.selectSignal(pricingUpdateQuery.getSignalRConnected);
   }
 
-  createPricingUpdateConnection(manufacturerPriceUpdateId: string) {
+  createPricingUpdateConnection(pricingUpdateId: string) {
     this.store.dispatch(
-      ManufacturerPriceUpdateActions.createPricingUpdateConnection({ pricingUpdateId: manufacturerPriceUpdateId })
+      PricingUpdateActions.createPricingUpdateConnection({ pricingUpdateId: pricingUpdateId })
     );
   }
 
-  disconnectPricingUpdate(manufacturerPriceUpdateId: string) {
+  disconnectPricingUpdate(pricingUpdateId: string) {
     this.store.dispatch(
-      ManufacturerPriceUpdateActions.disconnectPricingUpdate({ pricingUpdateId: manufacturerPriceUpdateId })
+      PricingUpdateActions.disconnectPricingUpdate({ pricingUpdateId: pricingUpdateId })
     );
   }
 
   applyPricingUpdates(pricingUpdateId: string, estimateId: string) {
     this.store.dispatch(
-      ManufacturerPriceUpdateActions.applyPricingUpdates({ pricingUpdateId, estimateId })
+      PricingUpdateActions.applyPricingUpdates({ pricingUpdateId, estimateId })
     );
   }
 }
