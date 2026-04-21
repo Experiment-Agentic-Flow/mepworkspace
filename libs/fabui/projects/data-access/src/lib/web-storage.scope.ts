@@ -31,7 +31,7 @@ export const PROJECT_WIZARD_FORM_DATA_CONTEXT: WebStorageContext<ProjectWizardFo
 export const PROJECT_LIST_FILTER_CONTEXT: WebStorageContext<ProjectListFilterState> = {
   key: 'projects.project-list.filter',
   includeTenant: true,
-  includeUser: false,
+  includeUser: true,
   behavior: WebStorageBehavior.Hybrid,
 };
 
