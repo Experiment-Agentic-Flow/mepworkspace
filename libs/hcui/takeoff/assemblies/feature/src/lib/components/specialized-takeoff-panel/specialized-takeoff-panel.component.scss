@@ -11,24 +11,19 @@
   width: 100% !important;
 }
 
-@mixin heading-text {
-  font-family: $primary-font;
-  font-weight: 600;
-  font-size: 14px;
-  color: $col_neutral_gray_10;
-}
-
 // Container layout
 .specialized-takeoff-container {
   height: 100%;
 
   .left-panel {
-    padding: 0;
+    @include contentStack;
+    padding-bottom: 16px !important;
   }
 
   .right-panel {
-    padding: 0 12px;
-    margin-top: 10px;
+    @include contentStack;
+    padding: 8px 16px;
+    flex: 1;
   }
 }
 
@@ -72,59 +67,8 @@
   }
 }
 
-// Form group resets
-:host ::ng-deep .assembly-takeoff-detail .theme-form-group,
-:host ::ng-deep .takeoff-pricing-and-labor .form-group {
-  margin: 0;
-}
-
-// Accordion styling
-:host ::ng-deep #wizardStagesAccordion,
-:host ::ng-deep #wbsAccordion {
-  position: relative;
-
-  .dx-accordion-item {
-    overflow: visible;
-
-    &:last-child {
-      border-bottom: none;
-    }
-  }
-
-  .dx-accordion-item-body {
-    margin-top: 10px;
-    overflow: visible;
-  }
-
-  .dx-state-focused.dx-accordion-item,
-  .dx-accordion-item-opened {
-    border-color: $col_neutral_white;
-  }
-}
-
-// Keep WBS above the content that follows the accordion in the right panel
-:host ::ng-deep #wbsAccordion {
-  z-index: 1050;
-}
-
-// Left panel accordion body padding
-:host ::ng-deep #wizardStagesAccordion .dx-accordion-item-body {
-  padding: 0 12px;
-}
-
-// Headings and titles
-#assemblyItemsHeading,
-#wbsAccordionHeading,
-.details-section-title {
-  @include heading-text;
-}
-
-#wbsAccordionHeading {
-  background-color: $col_neutral_gray_light;
-}
-
-// Button container
-.add-assembly-button-container {
+.add-button-container {
+  margin-top: 10px;
   @include flex-centered;
   justify-content: flex-end;
   width: 100%;

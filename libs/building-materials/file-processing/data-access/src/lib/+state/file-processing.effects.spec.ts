@@ -14,9 +14,8 @@ import {
   FileJob,
   FileMappingResponse,
   FileMetadata,
-  ManufacturerResponse,
+  Manufacturer,
   MappingOrigin,
-  SuggestedTargetField,
   TargetField,
 } from '@hcworkspace/building-materials/file-processing/model';
 
@@ -49,7 +48,6 @@ describe('FileProcessingEffects', () => {
 
     const targetFieldsServiceStub = {
       getTargetFields: jest.fn(),
-      getSuggestedTargetFields: jest.fn(),
     };
 
     TestBed.configureTestingModule({
@@ -226,18 +224,11 @@ describe('FileProcessingEffects', () => {
   describe('loadManufacturers$', () => {
     it('should dispatch loadManufacturersSuccess with the returned manufacturers', async () => {
       const manufacturers = [{ id: '1', name: 'Acme' }];
-      const response: ManufacturerResponse = {
-        items: manufacturers,
-        itemCount: 1,
-        pageNumber: 1,
-        pageSize: 100,
-        totalItems: 1,
-        totalPages: 1,
-      };
+      const response: Manufacturer[] = manufacturers;
       manufacturersService.getManufacturers.mockReturnValue(of(response));
 
       const resultPromise = firstValueFrom(effects.loadManufacturers$);
-      actions$.next(FileProcessingActions.loadManufacturers({ searchText: '' }));
+      actions$.next(FileProcessingActions.loadManufacturers());
       const result = await resultPromise;
 
       expect(result).toEqual(FileProcessingActions.loadManufacturersSuccess({ manufacturers }));
@@ -247,7 +238,7 @@ describe('FileProcessingEffects', () => {
       manufacturersService.getManufacturers.mockReturnValue(throwError(() => new Error('Load failed')));
 
       const resultPromise = firstValueFrom(effects.loadManufacturers$);
-      actions$.next(FileProcessingActions.loadManufacturers({ searchText: '' }));
+      actions$.next(FileProcessingActions.loadManufacturers());
       const result = await resultPromise;
 
       expect(result).toEqual(FileProcessingActions.loadManufacturersFailure({ error: 'Load failed' }));
@@ -257,7 +248,7 @@ describe('FileProcessingEffects', () => {
       manufacturersService.getManufacturers.mockReturnValue(throwError(() => null));
 
       const resultPromise = firstValueFrom(effects.loadManufacturers$);
-      actions$.next(FileProcessingActions.loadManufacturers({ searchText: '' }));
+      actions$.next(FileProcessingActions.loadManufacturers());
       const result = await resultPromise;
 
       expect(result).toEqual(FileProcessingActions.loadManufacturersFailure({ error: 'Failed to load manufacturers' }));
@@ -450,42 +441,6 @@ describe('FileProcessingEffects', () => {
       const result = await resultPromise;
 
       expect(result).toEqual(FileProcessingActions.getTargetFieldsFailure({ error: 'Failed to get target fields' }));
-    });
-  });
-
-  describe('getSuggestedTargetFields$', () => {
-    it('should dispatch getSuggestedTargetFieldsSuccess with the returned suggested fields', async () => {
-      const suggestedTargetFields: SuggestedTargetField[] = [{ name: 'ProductName', confidence: 0.95 }];
-      targetFieldsService.getSuggestedTargetFields.mockReturnValue(of(suggestedTargetFields));
-
-      const resultPromise = firstValueFrom(effects.getSuggestedTargetFields$);
-      actions$.next(FileProcessingActions.getSuggestedTargetFields());
-      const result = await resultPromise;
-
-      expect(result).toEqual(FileProcessingActions.getSuggestedTargetFieldsSuccess({ suggestedTargetFields }));
-      expect(targetFieldsService.getSuggestedTargetFields).toHaveBeenCalled();
-    });
-
-    it('should dispatch getSuggestedTargetFieldsFailure with the error message when an Error is thrown', async () => {
-      targetFieldsService.getSuggestedTargetFields.mockReturnValue(throwError(() => new Error('Network error')));
-
-      const resultPromise = firstValueFrom(effects.getSuggestedTargetFields$);
-      actions$.next(FileProcessingActions.getSuggestedTargetFields());
-      const result = await resultPromise;
-
-      expect(result).toEqual(FileProcessingActions.getSuggestedTargetFieldsFailure({ error: 'Network error' }));
-    });
-
-    it('should dispatch getSuggestedTargetFieldsFailure with the fallback message when null is thrown', async () => {
-      targetFieldsService.getSuggestedTargetFields.mockReturnValue(throwError(() => null));
-
-      const resultPromise = firstValueFrom(effects.getSuggestedTargetFields$);
-      actions$.next(FileProcessingActions.getSuggestedTargetFields());
-      const result = await resultPromise;
-
-      expect(result).toEqual(
-        FileProcessingActions.getSuggestedTargetFieldsFailure({ error: 'Failed to get suggested target fields' })
-      );
     });
   });
 

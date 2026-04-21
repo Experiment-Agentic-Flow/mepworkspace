@@ -47,7 +47,7 @@ export class DrawingCompareSetupContainerComponent {
     private drawingsApi: DrawingsApi,
     private estimatesApi: EstimatesApi,
     private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
   ) {
     this.estimatesApi.selectedEstimateId$.pipe(takeUntilDestroyed()).subscribe((estimateId) => {
       this.drawingsApi.getDrawingOverlays(estimateId);
@@ -82,6 +82,7 @@ export class DrawingCompareSetupContainerComponent {
               if (this.showDrawingCompareSidePanel()) {
                 this.drawingCompareFacade.setDrawingCompareMode(false);
               }
+              this.sharedGraphicalTakeoffApi.removeOverlayImage();
             },
           });
         } else {

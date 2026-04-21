@@ -64,9 +64,9 @@ export class FileProcessingEffects {
   loadManufacturers$ = createEffect(() =>
     this.actions$.pipe(
       ofType(FileProcessingActions.loadManufacturers),
-      switchMap(({ searchText }) =>
-        this.manufacturersService.getManufacturers(searchText).pipe(
-          map((response) => FileProcessingActions.loadManufacturersSuccess({ manufacturers: response.items })),
+      switchMap(() =>
+        this.manufacturersService.getManufacturers().pipe(
+          map((response) => FileProcessingActions.loadManufacturersSuccess({ manufacturers: response })),
           catchError((error) =>
             of(
               FileProcessingActions.loadManufacturersFailure({
@@ -133,26 +133,6 @@ export class FileProcessingEffects {
             of(
               FileProcessingActions.getTargetFieldsFailure({
                 error: error?.message ?? 'Failed to get target fields',
-              })
-            )
-          )
-        )
-      )
-    )
-  );
-
-  getSuggestedTargetFields$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(FileProcessingActions.getSuggestedTargetFields),
-      switchMap(() =>
-        this.targetFieldsService.getSuggestedTargetFields().pipe(
-          map((suggestedTargetFields) =>
-            FileProcessingActions.getSuggestedTargetFieldsSuccess({ suggestedTargetFields })
-          ),
-          catchError((error) =>
-            of(
-              FileProcessingActions.getSuggestedTargetFieldsFailure({
-                error: error?.message ?? 'Failed to get suggested target fields',
               })
             )
           )
