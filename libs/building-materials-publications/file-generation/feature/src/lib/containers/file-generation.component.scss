@@ -1,3 +1,9 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
 .file-generation-container {
   height: 100%;
   padding: 24px;
