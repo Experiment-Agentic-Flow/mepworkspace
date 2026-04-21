@@ -462,8 +462,7 @@ describe('EstimateComponent', () => {
     const estimateItem = new EstimateItem(estimate, '1');
     estimate.units = repositoryByKeyForUnits;
     estimate.estimateItems.add(estimateItem);
-    const costType = new CostType(estimate, 'ctLaborId', 'Labor', 'Labor');
-    costType.costCategory = CostCategory.Labor;
+    const costType = new CostType(estimate, 'ctLaborId', 'Labor', 'Labor', CostCategory.Labor);
     estimate.costTypes.add(costType);
     estimateItem.createCostItem(costType);
 
@@ -1458,8 +1457,7 @@ describe('EstimateComponent', () => {
 
     it('should return false for item with equipment cost ', () => {
       const estimate = new Estimate('equip-estimate');
-      const costType = new CostType(estimate, 'equip-type', 'Equipment Type', 'EQUIP');
-      costType.costCategory = CostCategory.Equipment;
+      const costType = new CostType(estimate, 'equip-type', 'Equipment Type', 'EQUIP', CostCategory.Equipment);
       estimate.costTypes.add(costType);
 
       const estimateItem = new EstimateItem(estimate, 'equip-item');
@@ -1510,8 +1508,7 @@ describe('EstimateComponent', () => {
     it('should return false for labor cost when rate tables disabled', () => {
       component.featureEnableRateTables = false;
       const estimate = new Estimate('labor-disabled-estimate');
-      const costType = new CostType(estimate, 'labor-type-disabled', 'Labor Type', 'LAB');
-      costType.costCategory = CostCategory.Labor;
+      const costType = new CostType(estimate, 'labor-type-disabled', 'Labor Type', 'LAB', CostCategory.Labor);
       estimate.costTypes.add(costType);
 
       const estimateItem = new EstimateItem(estimate, 'labor-disabled-item');
@@ -2023,7 +2020,6 @@ describe('EstimateComponent', () => {
     //   const estimateItem = new EstimateItem(estimate, 'est-1');
     //   estimateItem.takeoffId = 'Item 1';
     //   const canvasLinkKey = CanvasLink.composeKey(canvasLink.passNumber, canvasLink.variableName);      
-    //   estimateItem.canvasLinks = { [canvasLinkKey]: canvasLink };
     //   createComponent();
       
     //   component.estimate = estimate;

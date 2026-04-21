@@ -215,10 +215,11 @@ export class EstimateDataSource {
         }
     
 
-    static copyAttachCostItem(estimate: Estimate, estimateItem: EstimateItem, costItemBase: CostItemBase, costTypeCode: string): CostItem {
+    static copyAttachCostItem(estimate: Estimate, estimateItem: EstimateItem, costItemBase: CostItemBase, costType: CostType): CostItem {
         const costItem = new CostItem(estimate.id, estimate.getNewRecordId(true));
         costItem.fromDto(costItemBase);
-        estimateItem.costItemsByCode[costTypeCode] = costItem;
+        costItem.costType = costType;
+        estimateItem.costItemsByCode[costType.code] = costItem;
         costItem.estimateItem = estimateItem;
 
         const isGroupRow = estimateItem instanceof EstimateItemGroupRow  || estimateItem instanceof EstimateItemParentHeader;
@@ -293,7 +294,7 @@ export class EstimateDataSource {
 
                         if (costType) {
                             const cost = item.costs[costTypeCode];
-                            const costItem = EstimateDataSource.copyAttachCostItem(estimate, item, cost, costTypeCode);
+                            const costItem = EstimateDataSource.copyAttachCostItem(estimate, item, cost, costType);
                             if (item.isNormalItem)
                               costType.costItems.add(costItem);
                             else
@@ -661,7 +662,7 @@ export class EstimateDataSource {
                     const costType = EstimateDataSource.getCostTypeByCode(estimate, costTypeCode);
                     if (costType) {
                         const cost = item.costs[costTypeCode];
-                        const costItem = EstimateDataSource.copyAttachCostItem(estimate, item, cost, costTypeCode);
+                        const costItem = EstimateDataSource.copyAttachCostItem(estimate, item, cost, costType);
                         costType.costItems.add(costItem);
                     }
                 });

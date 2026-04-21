@@ -51,6 +51,10 @@
                   <span> {{ node.description }} </span>
               </label>
 
+               @if (node.isAdded) {
+                <div class="added-label">{{ t('newModelList.addedLabel') }}</div>
+              }
+
               @if (node.isDisabled && node.disableInfo) {
                 <div #warningIconNode>
                   <i  id="warning-icon-{{ node.id }}" class="modus-icons">alert_outlined</i>
