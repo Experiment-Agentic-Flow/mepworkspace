@@ -5,7 +5,7 @@ import { CostItem, EstimateItem, WbsItem } from '@hcworkspace/ecui/shared/estima
 import { FieldPath, nameof } from '@hcworkspace/ecui/utils-common';
 import { ColumnInfo, DataType, SimpleColumnInfo } from '@hcworkspace/ecui/utils-common-model';
 import { RecalcOnChanges } from '@hcworkspace/ecui/shared/components';
-import { Subject, take } from 'rxjs';
+import { Subject, take, takeUntil } from 'rxjs';
 import { ModalAdapter } from '@hcworkspace/ecui/ui-common';
 import { selectionInfo, SourceInfo } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { RepriceDetails } from './RepriceEstimateItem';
@@ -41,11 +41,17 @@ export class RepriceCostLibraryItem {
   isItemCostCenterDeleted = false;
   deletedItemColumnInfos: ColumnInfo[] = [];
   deletedItemColumnHeadersLogic: SortingColumnHeadersLogic<DeletedRepricingItem>;
-  
+  private unsubscribe = new Subject<void>();
+
   constructor(public itemService: CostLibraryItemService,
     modalAdapters: ModalAdapter[], public translation: TranslocoService) {
     this._modalAdapters = modalAdapters;
     this.deletedItemColumnHeadersLogic = new SortingColumnHeadersLogic<DeletedRepricingItem>();
+  }
+
+  clearSubscriptions() {
+    this.unsubscribe.next();
+    this.unsubscribe.complete();
   }
 
   repriceCostLibraryItem(data: RepriceDetails, costLibraries: CostLibrary[], costTypeDtos: CostTypeDto[]) {
@@ -169,7 +175,7 @@ export class RepriceCostLibraryItem {
       
       }
     }
-    this.estimateItemIndexObservable$.pipe(take(1)).subscribe((index) => {
+    this.estimateItemIndexObservable$.pipe(takeUntil(this.unsubscribe)).subscribe((index) => {
       if (this.estimateItems && this.estimateItems[index]) {
         this.itemPatches = new JsonPatch();
         const estimateItem = this.estimateItems[index];

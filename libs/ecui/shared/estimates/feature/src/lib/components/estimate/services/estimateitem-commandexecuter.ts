@@ -283,7 +283,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
           this.saveUserSettingsRepriceFields(event.repriceDetails.fieldNames);
 
           const repriceEstimateItem = new RepriceEstimateItem(this._itemService, this._modalAdapters, this.translation);
-          repriceEstimateItem.getRepricedEstItemsObservable$.pipe(take(1)).subscribe((result) => {
+          repriceEstimateItem.getRepricedEstItemsObservable$.pipe(takeUntil(this.unsubscribe)).subscribe((result) => {
             if (result) {
               let calculateTotalsPage = false;
               try {
@@ -411,6 +411,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
               event.repriceDetails.toShowSnackBar
             );
 
+            repriceCostLibraryItem.clearSubscriptions();
           });
           
           repriceCostLibraryItem.repriceCostLibraryItem(event.repriceDetails, this.costLibraries, this.costTypeDtos);
