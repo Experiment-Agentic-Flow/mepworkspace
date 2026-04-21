@@ -287,11 +287,11 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
                   }
                 });
               } finally {
-                this.undoRedoStack.endBlock();
-                vrm.estimateDataAccess.batchUpdateEnd();
-
                 if (calculateTotalsPage)
                   vrm.calculateTotalsPage();                
+
+                this.undoRedoStack.endBlock();
+                vrm.estimateDataAccess.batchUpdateEnd();
               }
 
               const message = this.translation.translate<string>('estimates.snackbar.estimateItemsUpdated', {

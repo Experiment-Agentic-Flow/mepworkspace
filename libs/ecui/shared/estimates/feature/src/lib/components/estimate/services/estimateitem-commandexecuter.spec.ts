@@ -82,6 +82,10 @@ describe('EstimateItemCommandExecuter', () => {
 
   const costLibraryFacadeStub = <any>{
     loadAll() { return of([]) },
+    
+    get allCostlibraries$() {
+      return of([]);
+    },
   };
 
   const stateServiceMockStub = <any>{
