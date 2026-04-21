@@ -18,12 +18,15 @@ Wraps `sessionStorage` and `localStorage` behind a unified service with optional
 
 ### `WebStorageContext<T>`
 
-A descriptor object that tells the service **where** and **how** to persist a value.
+A descriptor object that tells the service **where** and **how** to persist a value,
+and whether the key should be scoped to the active tenant and/or user.
 
 ```ts
 interface WebStorageContext<T> {
-  key: string;              // storage key suffix (prefix is added by config)
+  key: string;                 // storage key suffix (prefix is added by config)
   behavior: WebStorageBehavior;
+  includeTenant?: boolean;     // opt-in — include tenantId in the key (default: false)
+  includeUser?: boolean;       // opt-in — include userId in the key (default: false)
 }
 ```
 
@@ -37,19 +40,24 @@ interface WebStorageContext<T> {
 
 ### Key format and tenant/user scoping
 
-Every key is stored as `{compoundPrefix}--c:{context.key}`.  
-The compound prefix is built from `keyPrefix`, `tenantId`, and `userId` according to the following rules:
+Every key is stored as `{contextPrefix}--c:{context.key}`.
+The context prefix is built **per context** from `keyPrefix`, `tenantId`, and `userId`
+according to the `includeTenant` / `includeUser` flags on the context:
 
-| `tenantId` | `userId` | Compound prefix | Full key example |
+| `includeTenant` | `includeUser` | Context prefix | Full key example |
 |---|---|---|---|
-| `null` | `null` | `keyPrefix` | `fabui--c:projects.project-list.filter` |
-| set | `null` | `keyPrefix--t:{tenantId}` | `fabui--t:myshop--c:projects.project-list.filter` |
-| `null` | set | `keyPrefix--u:{userId}` | `fabui--u:mike--c:projects.project-list.filter` |
-| set | set | `keyPrefix--t:{tenantId}--u:{userId}` | `fabui--t:myshop--u:mike--c:projects.project-list.filter` |
+| `false` / omitted | `false` / omitted | `keyPrefix` | `fabui--c:projects.project-list.filter` |
+| `true` | `false` / omitted | `keyPrefix--t:{tenantId}` | `fabui--t:myshop--c:projects.project-list.filter` |
+| `false` / omitted | `true` | `keyPrefix--u:{userId}` | `fabui--u:mike--c:projects.project-list.filter` |
+| `true` | `true` | `keyPrefix--t:{tenantId}--u:{userId}` | `fabui--t:myshop--u:mike--c:projects.project-list.filter` |
 
-`tenantId` and `userId` are read dynamically on every operation — they can be mutated on the config object after the service is created (e.g. after login) without recreating the service.
+By default (flags omitted or `false`) the key contains **no** tenant or user segment,
+making the value accessible across all tenants and users — useful for shared UI preferences
+or cross-tenant contexts. Set `includeTenant: true` and/or `includeUser: true` only on
+contexts that must be isolated per tenant or user.
 
----
+`tenantId` and `userId` are read dynamically on every operation — they can be mutated on
+the config object after the service is created (e.g. after login) without recreating the service.
 
 ## Setup
 
@@ -93,11 +101,15 @@ import { WEB_STORAGE_SCOPE, WebStorageBehavior, WebStorageContext } from '@hcwor
 export const PROJECT_WIZARD_FORM_DATA_CONTEXT: WebStorageContext<ProjectWizardFormData> = {
   key: 'projects.project-wizard.form-data',
   behavior: WebStorageBehavior.Session,      // cleared when the tab closes
+  includeTenant: true,                        // draft is per-tenant
+  includeUser: true,                          // draft is per-user
 };
 
 export const PROJECT_LIST_FILTER_CONTEXT: WebStorageContext<ProjectListFilterState> = {
   key: 'projects.project-list.filter',
   behavior: WebStorageBehavior.Hybrid,       // persists across tabs via localStorage, overridden per-session
+  includeTenant: true,                        // filter is per-tenant
+  includeUser: true,                          // filter is per-user
 };
 
 export const projectsWebStorageScopeProviders: Provider[] = [
@@ -208,10 +220,15 @@ constructor() {
 ## Cross-context synchronisation
 
 The service attaches a native `storage` event listener during construction.  
-It monitors **both** `localStorage` and `sessionStorage` storage areas. When an external browsing context (another tab, an iframe, or a popup opened from the same origin) modifies a key that matches the configured prefix, the corresponding `watch()` signal is updated automatically — no polling required.  
-The listener is unregistered via `DestroyRef.onDestroy` to prevent memory leaks.
+It monitors **both** `localStorage` and `sessionStorage` storage areas. When an external browsing context
+(another tab, an iframe, or a popup opened from the same origin) modifies a key that matches a watched
+context, the corresponding `watch()` signal is updated automatically — no polling required.
 
-> **Browser limitation:** The native `StorageEvent` is only dispatched to *other* documents — it does not fire for writes made by scripts running in the **same document**. Inline third-party scripts that directly call `sessionStorage.setItem()` on the same page will therefore not trigger signal updates.
+Key matching is **context-aware**: the expected storage key is rebuilt from the context's own
+`includeTenant` / `includeUser` flags on every event, so a context with `includeTenant: false`
+correctly matches `fabui--c:some-key` even when a `tenantId` is configured at the app level,
+while a context with `includeTenant: true` only matches keys that include the current tenant segment.
+
 
 ---
 
@@ -247,3 +264,6 @@ Key test scenarios:
 - Data isolation between tenants and between users within the same tenant
 - Dynamic `tenantId`/`userId` update after service creation
 - `StorageEvent` routing with compound prefix (valid match and prefix mismatch)
+- Context-level `includeTenant` / `includeUser` flags: key format for all flag combinations
+- Cross-tenant/cross-user data sharing when flags are omitted or `false`
+- Cross-tab `StorageEvent` routing respects context-level flags (not app-level prefix)
