@@ -376,6 +376,30 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
     });
   });
 
+  describe('toggleSearchText', () => {
+    it('should toggle search text', async () => {
+      stateService.keyboardShortcuts$ = of({
+        textSearch: { key: 'ctrl+f' },
+      });
+
+      const { toggleSearchText } = TestBed.inject(GraphicalTakeoffKeyboardShortcutConfig);
+
+      toggleSearchText.callback();
+      expect(sharedGraphicalTakeoffFacade.toggleSearchText).toHaveBeenCalled();
+
+      expect(await firstValueFrom(toggleSearchText.combo$)).toBe('ctrl+f');
+      expect(toggleSearchText.description).toBe('sharedGraphicalTakeoffFeature.canvas.searchText');
+    });
+
+    it('should emit undefined for combo$ when textSearch key is not in keyboard shortcuts state', async () => {
+      stateService.keyboardShortcuts$ = of({});
+
+      const { toggleSearchText } = TestBed.inject(GraphicalTakeoffKeyboardShortcutConfig);
+
+      expect(await firstValueFrom(toggleSearchText.combo$)).toBeUndefined();
+    });
+  });
+
   describe('combineKeyboardShortcuts', () => {
     it('should combine keyboard shortcuts', async () => {
       const keyboardShortcutConfig = TestBed.inject(GraphicalTakeoffKeyboardShortcutConfig);
