@@ -5,6 +5,7 @@ import {
   MepAuthenticateFacade,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
+import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@jsverse/transloco';
 import { Actions, ofType } from '@ngrx/effects';
@@ -70,6 +71,8 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    this.store.dispatch(FeatureFlagsActions.loadInitialFeatureFlags({ applicationSpecificFeatureFlags: [] }));
+
     this.renderer.listen('window', 'storage', (event) => {
       this.store.dispatch(new Storage(event.key));
     });
