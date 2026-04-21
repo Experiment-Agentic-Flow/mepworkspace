@@ -1,4 +1,4 @@
-@import 'trimbleThemes/theme.scss';
+@use 'trimbleThemes/theme.scss' as *;
 
 .files-grid-container {
   .file-status-label {
@@ -27,6 +27,22 @@
 
       &::before {
         content: 'cancel_circle';
+      }
+    }
+
+    &.merged {
+      color: $col_blue;
+
+      &::before {
+        content: 'file_merge';
+      }
+    }
+
+    &.inprogress {
+      color: $col_trimble_brand_blue_dark;
+
+      &::before {
+        content: 'arrow_right_circle';
       }
     }
   }

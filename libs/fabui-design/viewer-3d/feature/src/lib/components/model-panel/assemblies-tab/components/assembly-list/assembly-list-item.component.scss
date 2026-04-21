@@ -2,7 +2,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 10px 12px;
+  padding: 10px 14px;
   background: var(--fab-color-surface-primary);
   border-radius: var(--fab-radius-lg);
   cursor: pointer;
@@ -19,8 +19,16 @@
   }
 
   &.active {
+    background: rgba(0, 99, 163, 0.06);
+    border-color: var(--modus-primary, #0063a3);
+    box-shadow: 0 0 0 1px rgba(0, 99, 163, 0.12);
+
     .assembly-name {
       color: var(--modus-primary, #0063a3);
+    }
+
+    .assembly-actions {
+      opacity: 1;
     }
   }
 
@@ -66,8 +74,8 @@
 }
 
 .color-indicator {
-  width: 8px;
-  height: 36px;
+  width: 6px;
+  align-self: stretch;
   border-radius: var(--fab-radius-sm);
   flex-shrink: 0;
   transition: box-shadow 0.2s ease;
@@ -79,7 +87,7 @@
 
   .assembly-name {
     font-weight: 600;
-    font-size: 13px;
+    font-size: 14px;
     color: var(--fab-color-text-primary);
     white-space: nowrap;
     overflow: hidden;
@@ -90,7 +98,7 @@
   .assembly-meta {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 4px;
 
     .part-count {
       display: flex;
@@ -102,6 +110,26 @@
       .modus-icons {
         font-size: 14px;
       }
+    }
+  }
+
+  .assembly-materials {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 6px;
+
+    .material-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 0 5px;
+      border-radius: 2px;
+      border: 1px solid;
+      font-size: 10px;
+      font-weight: 500;
+      background: transparent;
+      white-space: nowrap;
     }
   }
 }

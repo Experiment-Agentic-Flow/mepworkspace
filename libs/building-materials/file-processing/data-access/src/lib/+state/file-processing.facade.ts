@@ -19,10 +19,12 @@ export class FileProcessingFacade {
   uploadedFileId$ = this.store.pipe(select(FileProcessingSelectors.selectUploadedFileId));
   manufacturers$ = this.store.pipe(select(FileProcessingSelectors.selectManufacturers));
   fileProcessingJobs$ = this.store.pipe(select(FileProcessingSelectors.selectFileProcessingJobs));
+  fileProcessingJob$ = this.store.pipe(select(FileProcessingSelectors.selectFileProcessingJob));
+  calculations$ = this.store.pipe(select(FileProcessingSelectors.selectCalculations));
+
   uploadFileSuccess$ = this.actions$.pipe(ofType(FileProcessingActions.uploadFileSuccess));
   uploadFileError$ = this.store.pipe(select(FileProcessingSelectors.selectUploadFileError));
   targetFields$ = this.store.pipe(select(FileProcessingSelectors.selectTargetFields));
-  suggestedTargetFields$ = this.store.pipe(select(FileProcessingSelectors.selectSuggestedTargetFields));
   fileMapping$ = this.store.pipe(select(FileProcessingSelectors.selectFileMapping));
   originalFileMapping$ = this.store.pipe(select(FileProcessingSelectors.selectOriginalFileMapping));
   mappingStatusCounts$ = this.store.pipe(select(FileProcessingSelectors.selectMappingStatusCounts));
@@ -68,15 +70,19 @@ export class FileProcessingFacade {
     this.store.dispatch(FileProcessingActions.getTargetFields());
   }
 
-  getSuggestedTargetFields(): void {
-    this.store.dispatch(FileProcessingActions.getSuggestedTargetFields());
-  }
-
   getFileMapping(fileId: string): void {
     this.store.dispatch(FileProcessingActions.getFileMapping({ fileId }));
   }
 
+  clearFileMapping(): void {
+    this.store.dispatch(FileProcessingActions.clearFileMapping());
+  }
+
   updateMappingRow(index: number, changes: Partial<MappingField>): void {
     this.store.dispatch(FileProcessingActions.updateMappingRow({ index, changes }));
+  }
+
+  getCalculations(fileId: string): void {
+    this.store.dispatch(FileProcessingActions.getCalculations({ fileId }));
   }
 }

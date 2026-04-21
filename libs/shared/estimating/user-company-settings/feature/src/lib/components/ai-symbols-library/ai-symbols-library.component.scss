@@ -71,7 +71,7 @@
       color: $col_trimble_brand_neutral_gray;
       display: inline-flex;
       align-items: center;
-      padding: $spacing-02;
+      padding: 5px;
       cursor: pointer;
       border-radius: $spacing-01;
       border: 2px solid transparent;
@@ -262,7 +262,7 @@
     .ai-symbol-icon {
       width: 48px;
       height: 48px;
-      object-fit: contain;
+      object-fit: scale-down;
     }
   }
 
@@ -314,7 +314,7 @@
 
 .divider {
   width: 1px;
-  height: 24px;
+  height: 16px;
   border: 1px solid $col_neutral_gray_2;
   flex-shrink: 0;
 }
@@ -335,10 +335,10 @@
 
 .editing-panel-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: $spacing-02;
-  min-height: 48px;
+  gap: $spacing-04;
   padding: 8px 20px 8px 32px;
   border-bottom: 1px solid $col_neutral_gray_2;
   background-color: $col_neutral_white;
@@ -347,18 +347,12 @@
     display: flex;
     align-items: center;
     gap: $spacing-02;
-    min-width: 0;
+    flex: 1;
+    min-width: 280px;
   }
 
-  .editing-panel-title {
-    margin: 0;
-    font-family: $primary-font;
-    color: $col_trimble_brand_neutral_gray;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    padding-right: $spacing-04;
-    @include h5text;
+  mep-editable-field {
+    min-width: 0;
   }
 
   .editing-panel-count {
@@ -374,6 +368,10 @@
 .editing-panel-actions {
   display: flex;
   gap: $spacing-04;
+
+  button {
+    white-space: nowrap;
+  }
 }
 
 .editing-panel-symbols-grid {
@@ -448,4 +446,5 @@
 .editing-panel-symbol-icon {
   width: 96px;
   height: 96px;
+  object-fit: scale-down;
 }

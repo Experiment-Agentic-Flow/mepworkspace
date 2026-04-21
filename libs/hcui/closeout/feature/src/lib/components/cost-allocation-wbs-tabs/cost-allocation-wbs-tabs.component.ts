@@ -11,6 +11,7 @@ import {
   computed,
   AfterViewInit,
   OnInit,
+  untracked,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
@@ -79,6 +80,11 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
   gridOptions!: MEPGridOptions;
   isCreateWbsPopupVisible = signal(false);
 
+  // Derived signal to cleanly track and diff selected Cost IDs
+  private readonly selectedCostIds = computed(() => this.selectedCostAllocations().map((allocation) => allocation.id), {
+    equal: (prev, curr) => prev.length === curr.length && prev.every((id) => curr.includes(id)),
+  });
+
   isFillBalanceDisabled = computed(() => {
     const selectedKeys = this.selectedItemKeys();
     if (!selectedKeys || selectedKeys.length === 0) return true;
@@ -94,7 +100,10 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
     const hasNonZeroSelectedRow = selectedKeys.some((tagId) =>
       resolvedAllocations.some((resolved) =>
         (resolved.wbsCostAllocations ?? []).some(
-          (wbs) => wbs.tagId === tagId && wbs.categoryId === activeCategoryId && Math.abs(wbs.allocatedPercentage ?? 0) > this.FLOATING_POINT_TOLERANCE
+          (wbs) =>
+            wbs.tagId === tagId &&
+            wbs.categoryId === activeCategoryId &&
+            Math.abs(wbs.allocatedPercentage ?? 0) > this.FLOATING_POINT_TOLERANCE
         )
       )
     );
@@ -187,8 +196,14 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
     });
 
     effect(() => {
-      this.selectedCostAllocations();
       this.applyColumnVisibility();
+    });
+
+    effect(() => {
+      this.selectedCostIds();
+      untracked(() => {
+        this.clearWbsSelection();
+      });
     });
 
     effect(() => {
@@ -239,7 +254,8 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
       },
       (e) => this.onRowUpdating(e)
     );
-    this.gridOptions.onCellClick = (e: DxDataGridTypes.CellClickEvent<WbsCostAllocation, string>) => this.handleReadOnlyCellClick(e);
+    this.gridOptions.onCellClick = (e: DxDataGridTypes.CellClickEvent<WbsCostAllocation, string>) =>
+      this.handleReadOnlyCellClick(e);
   }
 
   ngOnInit(): void {
@@ -259,7 +275,8 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
       },
       (e) => this.onRowUpdating(e)
     );
-    this.gridOptions.onCellClick = (e: DxDataGridTypes.CellClickEvent<WbsCostAllocation, string>) => this.handleReadOnlyCellClick(e);
+    this.gridOptions.onCellClick = (e: DxDataGridTypes.CellClickEvent<WbsCostAllocation, string>) =>
+      this.handleReadOnlyCellClick(e);
   }
 
   /**
@@ -475,7 +492,7 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
    * If exactly one cost allocation is selected, use its allocatedPercentage and allocatedCost by tagId if exists.
    */
   private mapNodeToCostAllocation(node: WbsNode, selectedAllocations: CostAllocation[]): WbsCostAllocation {
-    let allocatedPercentage = 0;
+    let allocatedPercentage: number | null = 0;
     let allocatedCost = 0;
 
     if (selectedAllocations.length === 1) {
@@ -510,7 +527,7 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
    * @param treeId - The WBS tree ID to filter soft-deleted allocations by (only return tags for this tree)
    * @param activeTagIds - Set of non-deleted WBS tag IDs; any tag NOT in this set is considered deleted
    * @returns Array of WbsCostAllocation entries for deleted tags with non-zero allocations on selected costs.
-   *          Tags with zero % and zero $ are excluded (automatically cleaned up).
+   * Tags with zero % and zero $ are excluded (automatically cleaned up).
    */
   private getSoftDeleteWbsAllocation(
     resolvedAllocations: CostAllocation[],
@@ -568,7 +585,9 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
     );
 
     // Use tolerance for floating-point comparison
-    const allEqual = percentages.every((percentage) => Math.abs(percentage - percentages[0]) < this.FLOATING_POINT_TOLERANCE);
+    const allEqual = percentages.every(
+      (percentage) => Math.abs(percentage - percentages[0]) < this.FLOATING_POINT_TOLERANCE
+    );
     return allEqual ? percentages[0] : null;
   }
 
@@ -620,11 +639,22 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
    * Refresh the grid with new data source
    */
   private applyColumnVisibility(): void {
+    // Read the signal BEFORE the grid-instance guard so Angular always
+    // tracks it as a dependency and re-runs the effect when selection changes.
+    const shouldShowAmountColumn = this.selectedCostAllocations().length <= 1;
     const instance = this.mepGrid?.dxGrid?.instance;
     if (!instance || typeof instance.columnOption !== 'function') return;
-    const shouldShowAmountColumn = this.selectedCostAllocations().length <= 1;
     instance.columnOption('allocatedPercentage', 'visible', true);
     instance.columnOption('allocatedCost', 'visible', shouldShowAmountColumn);
+  }
+
+  private clearWbsSelection(): void {
+    this.selectedItemKeys.set([]);
+    this.lastSelectedRowKeys = [];
+    this.lastClickedRowIndex = null;
+    if (typeof this.mepGrid?.dxGrid?.instance?.clearSelection === 'function') {
+      this.mepGrid.dxGrid.instance.clearSelection();
+    }
   }
 
   private refreshGrid(items: WbsCostAllocation[]): void {
@@ -649,7 +679,8 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
         },
         (e) => this.onRowUpdating(e)
       );
-      this.gridOptions.onCellClick = (e: DxDataGridTypes.CellClickEvent<WbsCostAllocation, string>) => this.handleReadOnlyCellClick(e);
+      this.gridOptions.onCellClick = (e: DxDataGridTypes.CellClickEvent<WbsCostAllocation, string>) =>
+        this.handleReadOnlyCellClick(e);
     }
   }
 
@@ -678,7 +709,7 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
     this.closeoutFacade.deleteWbsCostAllocation(request);
   }
 
-   onFillBalanceClick(): void {
+  onFillBalanceClick(): void {
     const tagIds = this.selectedItemKeys();
     if (!tagIds || tagIds.length === 0) return;
 

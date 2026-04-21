@@ -3,16 +3,13 @@ import { Component, EventEmitter, Input, Output, forwardRef } from '@angular/cor
 import { ModelGridComponent } from './model-grid.component';
 import { ModelsFacade, ModelsOrchestratorFacade } from '@hcworkspace/livecount/models/data-access';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { MockModule, MockComponent, MockDirective, MockService } from 'ng-mocks';
+import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
 import { By } from '@angular/platform-browser';
 import { Model3D, Update3DModelRequest } from '@hcworkspace/livecount/models/model';
-import { StateService } from '../../application-services/state.service';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import { DxPopupModule } from 'devextreme-angular';
-import { ManageModelsComponent } from '../manage-models/manage-models.component';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
@@ -21,6 +18,7 @@ import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-he
 import { NO_ERRORS_SCHEMA, signal, provideZoneChangeDetection } from '@angular/core';
 import { featureScopeName } from '../../transloco.scope';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { ModelGridConfig } from './configuration/model-grid.config';
 
 // Native dummy mock for ManageModelsComponent — non-standalone so it goes in declarations
 // and avoids ng-mocks' global override triggering Angular's module scoping flush
@@ -35,9 +33,7 @@ class MockManageModelsComponent {
 @Component({
   selector: 'mep-grid',
   template: '',
-  providers: [
-    { provide: MEPGridComponent, useExisting: forwardRef(() => MockMEPGridComponent) }
-  ]
+  providers: [{ provide: MEPGridComponent, useExisting: forwardRef(() => MockMEPGridComponent) }],
 })
 class MockMEPGridComponent {
   @Input() gridOptions: any;
@@ -47,8 +43,8 @@ class MockMEPGridComponent {
       selectAll: jest.fn(),
       option: jest.fn(),
       columnOption: jest.fn(),
-      getSelectedRowsData: jest.fn()
-    }
+      getSelectedRowsData: jest.fn(),
+    },
   };
 }
 
@@ -79,11 +75,6 @@ describe('ModelGridComponent', () => {
     fixture.detectChanges();
     return component;
   }
-
-  const stateServiceStub = MockService(StateService, {
-    selectedEstimate$: EMPTY,
-    userId$: EMPTY,
-  });
 
   const modelsOrchestratorFacade = MockService(ModelsOrchestratorFacade, {
     isHubConnected$: of(true),
@@ -139,6 +130,16 @@ describe('ModelGridComponent', () => {
     });
     spyOnAllFunctions(estimatesApi);
 
+    const modelGridConfigMock = MockService(ModelGridConfig, {
+      getGridOptions: () => ({
+        editing: {},
+        scrolling: {},
+        sorting: {},
+        selection: {},
+        toolbarOptions: { visible: false },
+      }),
+    });
+
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -154,18 +155,18 @@ describe('ModelGridComponent', () => {
         ModelGridComponent,
         MockMEPGridComponent,
         MockManageModelsComponent,
-        MockDirective(SpinnerDirective)
+        MockDirective(SpinnerDirective),
       ],
       providers: [
         { provide: ModelsFacade, useFactory: () => modelsFacade },
-        { provide: StateService, useFactory: () => stateServiceStub },
         { provide: Router, useFactory: () => router },
         { provide: MepDialogService, useValue: mepDialogService },
         { provide: MepToastService, useValue: toastService },
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: FeatureFlagsApi, useValue: featureFlagsApiStub },
         { provide: ModelsOrchestratorFacade, useFactory: () => modelsOrchestratorFacade },
-        provideZoneChangeDetection()
+        { provide: ModelGridConfig, useFactory: () => modelGridConfigMock },
+        provideZoneChangeDetection(),
       ],
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
@@ -178,34 +179,6 @@ describe('ModelGridComponent', () => {
   it('should create', () => {
     createComponent();
     expect(component).toBeTruthy();
-    expect(component.gridOptions).toEqual(
-      expect.objectContaining({
-        hoverStateEnabled: true,
-        editing: expect.objectContaining({
-          mode: 'cell',
-        }),
-        toolbarOptions: expect.objectContaining({
-          visible: true,
-        }),
-        stateStoring: expect.objectContaining({
-          type: 'custom',
-          enabled: true,
-        }),
-        scrolling: expect.objectContaining({
-          mode: 'infinite',
-          showScrollbar: 'onHover',
-        }),
-        sorting: expect.objectContaining({
-          mode: 'multiple',
-        }),
-        selection: expect.objectContaining({
-          mode: 'multiple',
-          selectAllMode: 'allPages',
-          showRowSelector: true,
-          showCheckBoxesMode: 'always',
-        }),
-      })
-    );
   });
 
   describe('ngOnInit', () => {
@@ -401,13 +374,15 @@ describe('ModelGridComponent', () => {
   });
 
   describe('onRowUpdating', () => {
-    it('should update name on editing', () => {
+    let mepGrid: MEPGridComponent;
+    let baseModel: Model3D;
+
+    beforeEach(() => {
       createComponent();
 
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      expect(mepGrid).toBeTruthy();
+      mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
 
-      let model: Model3D = {
+      baseModel = {
         id: '1',
         estimateId: '1',
         customerId: '1',
@@ -418,18 +393,22 @@ describe('ModelGridComponent', () => {
         activeVersion: {
           connectVersionId: '1',
           connectFileId: 'connectFileId',
-          name: 'old Name',
+          name: 'Model Name',
           versionNumber: 1,
           isModelConverted: false,
           uploadedAt: '',
           thumbnailPath: '',
+          versionText: 'v1',
         },
         versions: [],
       };
-      const mockEvent = <any>{ key: '1', newData: { name: 'Edited Name' }, oldData: model };
-      mepGrid.gridOptions.onRowUpdating(mockEvent);
+    });
 
-      let updateRequests: Update3DModelRequest[] = [
+    it('should update name on editing', () => {
+      const mockEvent = <any>{ key: '1', newData: { name: 'Edited Name' }, oldData: baseModel };
+      mepGrid.gridOptions.onRowUpdating!(mockEvent);
+
+      const updateRequests: Update3DModelRequest[] = [
         {
           id: '1',
           fieldName: 'name',
@@ -440,34 +419,10 @@ describe('ModelGridComponent', () => {
     });
 
     it('should update status on editing', () => {
-      createComponent();
+      const mockEvent = <any>{ key: '1', newData: { status: '2' }, oldData: baseModel };
+      mepGrid.gridOptions.onRowUpdating!(mockEvent);
 
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      expect(mepGrid).toBeTruthy();
-
-      let model: Model3D = {
-        id: '1',
-        estimateId: '1',
-        customerId: '1',
-        status: '1',
-        groupingDefinition: [],
-        selectedItemTypes: [],
-        activeProperties: [],
-        activeVersion: {
-          connectVersionId: '1',
-          connectFileId: 'connectFileId',
-          name: 'Name',
-          versionNumber: 1,
-          isModelConverted: false,
-          uploadedAt: '',
-          thumbnailPath: '',
-        },
-        versions: [],
-      };
-      const mockEvent = <any>{ key: '1', newData: { status: '2' }, oldData: model };
-      mepGrid.gridOptions.onRowUpdating(mockEvent);
-
-      let updateRequests: Update3DModelRequest[] = [
+      const updateRequests: Update3DModelRequest[] = [
         {
           id: '1',
           fieldName: 'status',
@@ -475,6 +430,145 @@ describe('ModelGridComponent', () => {
         },
       ];
       expect(modelsFacade.updateModels).toHaveBeenCalledWith(updateRequests);
+    });
+
+    it('should update activeVersion field (name) using dedicated method', () => {
+      const mockEvent = <any>{
+        key: '1',
+        newData: { activeVersion: { name: 'New Model Name' } },
+        oldData: baseModel,
+      };
+
+      mepGrid.gridOptions.onRowUpdating!(mockEvent);
+
+      expect(modelsFacade.updateModelVersionField).toHaveBeenCalledWith({
+        modelId: '1',
+        fieldName: 'name',
+        updatedValue: 'New Model Name',
+        versionNumber: 1,
+      });
+    });
+
+    it('should update activeVersion field (versionText)', () => {
+      const mockEvent = <any>{
+        key: '1',
+        newData: { activeVersion: { versionText: 'v2' } },
+        oldData: baseModel,
+      };
+
+      mepGrid.gridOptions.onRowUpdating!(mockEvent);
+
+      expect(modelsFacade.updateModelVersionField).toHaveBeenCalledWith({
+        modelId: '1',
+        fieldName: 'versionText',
+        updatedValue: 'v2',
+        versionNumber: 1,
+      });
+    });
+
+    it('should update UI with default value and send empty string to backend when activeVersion field value is empty', () => {
+      const mockEvent = <any>{
+        key: '1',
+        newData: { activeVersion: { versionText: '', versionNumber: 1 } },
+        oldData: baseModel,
+        cancel: false,
+      };
+
+      component.models = [{ ...baseModel, id: '1' }];
+
+      component.mepGrid.dxGrid = <any>{
+        instance: {
+          cancelEditData: jest.fn(), // Add this
+          refresh: jest.fn(),
+        },
+      };
+
+      mepGrid.gridOptions.onRowUpdating!(mockEvent);
+
+      // Should update local model with default value
+      expect(component.models[0].activeVersion.versionText).toBe('v1');
+
+      // Should refresh grid to display default value
+      expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
+
+      // Should send empty string to backend
+      expect(modelsFacade.updateModelVersionField).toHaveBeenCalledWith({
+        modelId: '1',
+        fieldName: 'versionText',
+        updatedValue: '',
+        versionNumber: 1,
+      });
+    });
+
+    it('should handle empty string with different version numbers and field names', () => {
+      const testCases = [
+        { field: 'versionText', versionNumber: 5, expected: 'v5' },
+        { field: 'name', versionNumber: 3, expected: 'v3' },
+      ];
+
+      testCases.forEach(({ field, versionNumber, expected }) => {
+        const mockEvent = <any>{
+          key: '1',
+          newData: { activeVersion: { [field]: '' } },
+          oldData: { ...baseModel, activeVersion: { ...baseModel.activeVersion, versionNumber } },
+          cancel: false,
+        };
+
+        component.models = [
+          {
+            ...baseModel,
+            id: '1',
+            activeVersion: { ...baseModel.activeVersion, versionNumber, [field]: expected },
+          },
+        ];
+
+        component.mepGrid.dxGrid = <any>{
+        instance: {
+          cancelEditData: jest.fn(), // Add this
+          refresh: jest.fn(),
+        },
+      };
+
+        mepGrid.gridOptions.onRowUpdating!(mockEvent);
+
+        expect((component.models[0].activeVersion as any)[field]).toBe(expected);
+        expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
+        expect(modelsFacade.updateModelVersionField).toHaveBeenCalled();
+      });
+    });
+
+    it('should handle null values and missing models gracefully', () => {
+      const mockEvent = <any>{
+        key: 'non-existent',
+        newData: { activeVersion: { versionText: null } },
+        oldData: baseModel,
+      };
+
+      component.models = [{ ...baseModel, id: '1' }];
+      component.mepGrid.dxGrid = <any>{
+        instance: {
+          cancelEditData: jest.fn(), // Add this
+          refresh: jest.fn(),
+        },
+      };
+
+      // Should not throw even if model not found
+      expect(() => mepGrid.gridOptions.onRowUpdating!(mockEvent)).not.toThrow();
+      expect(modelsFacade.updateModelVersionField).toHaveBeenCalled();
+    });
+
+    it('should not cancel edit when activeVersion field has valid value', () => {
+      const mockEvent = <any>{
+        key: '1',
+        newData: { activeVersion: { name: 'Valid Name' } },
+        oldData: baseModel,
+        cancel: false,
+      };
+
+      mepGrid.gridOptions.onRowUpdating!(mockEvent);
+
+      expect(mockEvent.cancel).toBeFalsy();
+      expect(modelsFacade.updateModelVersionField).toHaveBeenCalled();
     });
   });
 
@@ -847,7 +941,7 @@ describe('ModelGridComponent', () => {
     expect(mepBusySpinner.mepSpinner).toBeFalsy();
   });
 
-    it('should close the add model model on clicking cancel button', () => {
+  it('should close the add model model on clicking cancel button', () => {
     createComponent();
     component.isManageModalVisible = true;
     component.onManageModelClose();
@@ -910,9 +1004,7 @@ describe('ModelGridComponent', () => {
       fixture.detectChanges();
 
       const addModelsComponents = fixture.debugElement.queryAll(By.directive(MockManageModelsComponent));
-      const addNewVersionComponent = addModelsComponents.find(
-        (el) => el.componentInstance.isAddNewVersion === true
-      );
+      const addNewVersionComponent = addModelsComponents.find((el) => el.componentInstance.isAddNewVersion === true);
 
       expect(addNewVersionComponent).toBeTruthy();
       expect(addNewVersionComponent.componentInstance.isAddNewVersion).toBe(true);
@@ -925,9 +1017,7 @@ describe('ModelGridComponent', () => {
       fixture.detectChanges();
 
       const addModelsComponents = fixture.debugElement.queryAll(By.directive(MockManageModelsComponent));
-      const addNewVersionComponent = addModelsComponents.find(
-        (el) => el.componentInstance.isAddNewVersion === true
-      );
+      const addNewVersionComponent = addModelsComponents.find((el) => el.componentInstance.isAddNewVersion === true);
 
       expect(addNewVersionComponent).toBeFalsy();
     });
@@ -959,9 +1049,7 @@ describe('ModelGridComponent', () => {
       fixture.detectChanges();
 
       const addModelsComponents = fixture.debugElement.queryAll(By.directive(MockManageModelsComponent));
-      const addNewVersionComponent = addModelsComponents.find(
-        (el) => el.componentInstance.isAddNewVersion === true
-      );
+      const addNewVersionComponent = addModelsComponents.find((el) => el.componentInstance.isAddNewVersion === true);
 
       addNewVersionComponent.componentInstance.close.emit();
 

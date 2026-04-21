@@ -4,16 +4,3 @@
   flex-direction: column;
   min-height: 0;
 }
-
-.feature-disabled-message {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 100vh;
-  padding: 2rem;
-
-  p {
-    font-size: 1.125rem;
-    color: var(--modus-gray-7, #6a6e79);
-  }
-}
