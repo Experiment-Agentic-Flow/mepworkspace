@@ -25,9 +25,9 @@ export class SettingsService {
   getWorkshops(apiMessagesContext?: string): Observable<Workshop[]> {
     // TODO: Replace with real API call once backend is ready. Mocked response for now.
     return of([
-      { id: '1', name: 'Fabrication Bay A' },
-      { id: '2', name: 'Fabrication Bay B' },
-      { id: '3', name: 'Assembly Floor' },
+      { id: '111', name: 'Fabrication Bay A' },
+      { id: '222', name: 'Fabrication Bay B' },
+      { id: '333', name: 'Assembly Floor' },
     ]);
 
     const options = this.buildContextOptions(apiMessagesContext);
@@ -37,16 +37,23 @@ export class SettingsService {
   }
 
   createWorkshop(request: { name: string }, apiMessagesContext?: string): Observable<Workshop> {
+    const newId = Math.random().toString(); // Generate a random ID for the new workshop
+    console.log(`Creating workshop with name: ${request.name} and id: ${newId}`); //!MW!
+    return of({ id: newId, name: request.name }); // Mocked response for now
     const options = this.buildContextOptions(apiMessagesContext);
     return this.httpClient.post<Workshop>(`${this.dataAccessConfig.corsaApiUrl}/workshop`, request, options);
   }
 
   updateWorkshop(id: string, request: { name: string }, apiMessagesContext?: string): Observable<Workshop> {
+    console.log(`Updating workshop with id ${id} to have name:`, request.name); //!MW!
+    return of({ id, name: request.name }); // Mocked response for now
     const options = this.buildContextOptions(apiMessagesContext);
     return this.httpClient.put<Workshop>(`${this.dataAccessConfig.corsaApiUrl}/workshop/${id}`, request, options);
   }
 
   deleteWorkshop(id: string, apiMessagesContext?: string): Observable<void> {
+    console.log(`Deleting workshop with id ${id}`); //!MW!
+    return of(void 0); // Mocked response for now
     const options = this.buildContextOptions(apiMessagesContext);
     return this.httpClient.delete<void>(`${this.dataAccessConfig.corsaApiUrl}/workshop/${id}`, options);
   }
