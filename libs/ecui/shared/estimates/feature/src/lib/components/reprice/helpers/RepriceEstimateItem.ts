@@ -20,7 +20,7 @@ export class RepriceEstimateItem {
   originalCLId: string;
   repriceComplete = false;
   private readonly _modalAdapters: ModalAdapter[];
-  public getRepricedEstItemsSubject = new Subject<any>();
+  private getRepricedEstItemsSubject = new Subject<any>();
   public getRepricedEstItemsObservable$ = this.getRepricedEstItemsSubject.asObservable();  
   deletedItemColumnInfos: ColumnInfo[] = [];
   deletedItemColumnHeadersLogic: SortingColumnHeadersLogic<DeletedRepricingItem>;
@@ -59,7 +59,9 @@ export class RepriceEstimateItem {
             let deletedItem = new DeletedRepricingItem();
             deletedItem.code = deletedClItem.code;
             deletedItem.description= deletedClItem.description;
-            deletedItem.costLibrary = this.costLibraries.find((lib)=>lib.id === deletedClItem.costLibraryId).name;
+            deletedItem.costLibrary = this.costLibraries?.find((lib) => lib.id === deletedClItem.costLibraryId)?.name ??
+              this.translation.translate<string>("estimates.estimate.deletedItemPopup.deletedLibraryMessage");
+
             deletedItems.push( deletedItem);
          });
          const modalAdapter = this._modalAdapters?.find((ma) => ma.id === 'tableModal');

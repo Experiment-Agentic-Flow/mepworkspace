@@ -92,11 +92,11 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
       this._itemService = itemService;
 
       costLibraryFacade.loadAll();
-      costLibraryFacade.allCostlibraries$.subscribe((costLibraries) => {
+      costLibraryFacade.allCostlibraries$.pipe(take(1)).subscribe((costLibraries) => {
         this.costLibraries = costLibraries;
       });
       
-      costTypeService.getAllCostTypes().subscribe((costTypeDtos) => {
+      costTypeService.getAllCostTypes().pipe(take(1)).subscribe((costTypeDtos) => {
         this.costTypeDtos = costTypeDtos;
       });
     }
@@ -260,7 +260,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
       let estimateItemsBeingRepriced: EstimateItem[] = [];
       let data: { repriceMode: RepriceMode, selectedFields: string[] } = { repriceMode: RepriceMode.RepriceEstimateItemsFromCLItems, selectedFields: [] };
 
-      if (this.queryRepriceEstimateItem(undefined, arg)) {
+      if (this.costLibraries && this.queryRepriceEstimateItem(undefined, arg)) {
         const modalAdapter = this._modalAdapters?.find((mw) => mw.id === 'repriceModal');
         const selectetdRows = this.viewState.getSelectedRows();
         for (let ix = 0; ix < selectetdRows.length; ix++) {
@@ -298,12 +298,12 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
                   }
                 });
               } finally {
-                if (calculateTotalsPage)
-                  vrm.calculateTotalsPage();                
-
                 this.undoRedoStack.endBlock();
                 vrm.estimateDataAccess.batchUpdateEnd();
               }
+
+              if (calculateTotalsPage)
+                vrm.calculateTotalsPage();                
 
               const message = this.translation.translate<string>('estimates.snackbar.estimateItemsUpdated', {
                 changedCount: result.repricedItemIds.length,
@@ -377,7 +377,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
       let estimateItemsBeingRepriced: EstimateItem[] = [];
       let data: { repriceMode: RepriceMode, selectedFields: string[] } = { repriceMode: RepriceMode.RepriceCLItemsFromEstimateItems, selectedFields: [] };
 
-      if (this.queryRepriceCostLibraryItem(undefined, arg)) {
+      if (this.costLibraries && this.costTypeDtos && this.queryRepriceCostLibraryItem(undefined, arg)) {
         const modalAdapter = this._modalAdapters?.find((mw) => mw.id === 'repriceModal');
         const selectetdRows = this.viewState.getSelectedRows();
         // let calculateTotalsPage = false;

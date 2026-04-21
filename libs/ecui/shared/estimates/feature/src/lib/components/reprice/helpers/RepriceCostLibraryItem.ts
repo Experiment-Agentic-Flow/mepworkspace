@@ -30,11 +30,11 @@ export class RepriceCostLibraryItem {
   items:ItemDto[];
   costCenterSelectionInfoList: selectionInfo[];
   private readonly _modalAdapters: ModalAdapter[];
-  public getRepricedCLItemsSubject = new Subject<any>();
+  private getRepricedCLItemsSubject = new Subject<any>();
   public getRepricedCLItemsObservable$ = this.getRepricedCLItemsSubject.asObservable();
 
-  public estimateItemIndexSubject = new Subject<number>();
-  public estimateItemIndexObservable$ = this.estimateItemIndexSubject.asObservable();
+  private estimateItemIndexSubject = new Subject<number>();
+  private estimateItemIndexObservable$ = this.estimateItemIndexSubject.asObservable();
   estimateItemIndex = 0;
   wbsOrOtherItemsRepriced = false;
   costItemsRepriced = false;
@@ -90,10 +90,9 @@ export class RepriceCostLibraryItem {
            let deletedItem = new DeletedRepricingItem();
            deletedItem.code = deletedClItem.code;
            deletedItem.description= deletedClItem.description;
-           deletedItem.costLibrary = this.costLibraries.find((lib)=>lib.id === deletedClItem?.costLibraryId)?.name;
-           if(!deletedItem.costLibrary) {
-            deletedItem.costLibrary = this.translation.translate<string>("estimates.estimate.deletedItemPopup.deletedLibraryMessage");
-           }
+           deletedItem.costLibrary = this.costLibraries?.find((lib)=>lib.id === deletedClItem?.costLibraryId)?.name ??
+            this.translation.translate<string>("estimates.estimate.deletedItemPopup.deletedLibraryMessage");
+
            deletedItems.push( deletedItem);
         });
         const modalAdapter = this._modalAdapters?.find((ma) => ma.id === 'tableModal');
