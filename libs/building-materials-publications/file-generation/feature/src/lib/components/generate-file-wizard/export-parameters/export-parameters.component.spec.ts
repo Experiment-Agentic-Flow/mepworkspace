@@ -106,10 +106,10 @@ describe('ExportParametersComponent', () => {
 
   it('should emit changed field on inputChanged', () => {
     const emitSpy = jest.spyOn(component.exportParametersChanged, 'emit');
-    const mockEvent = { target: { name: 'section', value: 'A' } } as unknown as CustomEvent;
+    const mockEvent = { target: { name: 'section', value: '100' } } as unknown as CustomEvent;
 
     component.inputChanged(mockEvent);
 
-    expect(emitSpy).toHaveBeenCalledWith({ section: 'A' });
+    expect(emitSpy).toHaveBeenCalledWith({ section: '100' });
   });
 });

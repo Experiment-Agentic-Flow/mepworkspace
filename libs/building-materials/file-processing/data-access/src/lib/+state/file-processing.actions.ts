@@ -8,8 +8,7 @@ import {
   FileMetadata,
   TargetField,
   FileMappingResponse,
-  SuggestedTargetField,
-  MappingStatusCounts,
+  MappingField,
 } from '@hcworkspace/building-materials/file-processing/model';
 
 export const updateFileProcessingState = createAction(
@@ -42,10 +41,7 @@ export const deleteFile = createAction('[FileProcessing Page] Delete File', prop
 export const deleteFileSuccess = createAction('[FileProcessing Page] Delete File Success');
 export const deleteFileFailure = createAction('[FileProcessing Page] Delete File Failure', props<{ error: string }>());
 
-export const loadManufacturers = createAction(
-  '[FileProcessing Page] Load Manufacturers',
-  props<{ searchText: string }>()
-);
+export const loadManufacturers = createAction('[FileProcessing Page] Load Manufacturers');
 export const loadManufacturersSuccess = createAction(
   '[FileProcessing Page] Load Manufacturers Success',
   props<{ manufacturers: Manufacturer[] }>()
@@ -86,16 +82,6 @@ export const getTargetFieldsFailure = createAction(
   props<{ error: string }>()
 );
 
-export const getSuggestedTargetFields = createAction('[FileProcessing Mapping Step Page] Get Suggested Target Fields');
-export const getSuggestedTargetFieldsSuccess = createAction(
-  '[FileProcessing Mapping Step Page] Get Suggested Target Fields Success',
-  props<{ suggestedTargetFields: SuggestedTargetField[] }>()
-);
-export const getSuggestedTargetFieldsFailure = createAction(
-  '[FileProcessing Mapping Step Page] Get Suggested Target Fields Failure',
-  props<{ error: string }>()
-);
-
 export const getFileMapping = createAction(
   '[FileProcessing Mapping Step Page] Get File Mapping',
   props<{ fileId: string }>()
@@ -109,7 +95,9 @@ export const getFileMappingFailure = createAction(
   props<{ error: string }>()
 );
 
-export const updateMappingStatusCounts = createAction(
-  '[FileProcessing Mapping Step Page] Update Mapping Status Counts',
-  props<{ counts: MappingStatusCounts }>()
+export const clearFileMapping = createAction('[FileProcessing Mapping Step Page] Clear File Mapping');
+
+export const updateMappingRow = createAction(
+  '[FileProcessing Mapping Step Page] Update Mapping Row',
+  props<{ index: number; changes: Partial<MappingField> }>()
 );

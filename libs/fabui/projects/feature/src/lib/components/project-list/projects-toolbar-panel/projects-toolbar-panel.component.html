@@ -1,0 +1,63 @@
+<div class="projects-toolbar-panel">
+  <!-- Side panel (opens to the left of toolbar) -->
+  <fabui-panel
+    [position]="position()"
+    [open]="isOpen()"
+    [dock]="'parent'"
+    [size]="panelSize()"
+    [minSize]="280"
+    [maxSize]="600"
+    [style.width.px]="panelLayoutWidth()"
+    (opened)="opened.emit()"
+    (closed)="closed.emit()"
+    (resizing)="onPanelResizing($event)"
+    (resized)="onPanelResized($event)"
+  >
+    <!-- Panel header -->
+    <div panel-header class="projects-toolbar-panel__header">
+      <h2>{{ panelTitle() }}</h2>
+      <button class="projects-toolbar-panel__close-btn" (click)="close()" type="button">
+        <i class="modus-icons">close</i>
+      </button>
+    </div>
+
+    <!-- Panel body -->
+    <div panel-body class="projects-toolbar-panel__body">
+      @if (loading() && projects().length === 0) {
+        <div class="projects-toolbar-panel__loading">Loading filters...</div>
+      } @else if (errorMessage() && projects().length === 0) {
+        <div class="projects-toolbar-panel__error">
+          <p>{{ errorMessage() }}</p>
+          <button class="projects-toolbar-panel__retry" type="button" (click)="retryRequested.emit()">
+            Retry
+          </button>
+        </div>
+      } @else {
+        <fabui-projects-filter-panel-content
+          [projects]="projects()"
+          [currentFilterState]="currentFilterState()"
+          (filterChange)="filterChange.emit($event)"
+          (closeRequested)="onCloseRequested()"
+        />
+      }
+    </div>
+  </fabui-panel>
+
+  <!-- Vertical toolbar rail on the far right -->
+  <div class="projects-toolbar-panel__rail">
+    <fabui-toolbar
+      [orientation]="'vertical'"
+      [dock]="'host'"
+      [fullHeight]="true"
+      [positionX]="'center'"
+      [positionY]="'top'"
+      [tools]="toolbarTools()"
+      [buttonSize]="'sm'"
+      [buttonHasBackground]="false"
+      [showActiveState]="true"
+      [buttonColor]="'tertiary'"
+      [activeTool]="isOpen() ? 'filter' : null"
+      (toolSelected)="onToolbarButtonClick($event)"
+    ></fabui-toolbar>
+  </div>
+</div>

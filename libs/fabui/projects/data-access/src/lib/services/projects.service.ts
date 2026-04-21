@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import {
   CreateProjectRequest,
   Project,
@@ -8,33 +8,37 @@ import {
   UpdateProjectRequest,
 } from '@hcworkspace/fabui/projects/model';
 import { withApiMessagesContext } from '@hcworkspace/fabui/shared/api-messages/data-access';
-import { map, Observable } from 'rxjs';
+import { EMPTY, map, Observable, of } from 'rxjs';
 import { ProjectsDataAccessConfig } from '../config/projects.config';
 
 @Injectable({ providedIn: 'root' })
 export class ProjectsService {
-
   private readonly httpClient = inject(HttpClient);
   private dataAccessConfig: ProjectsDataAccessConfig = inject(ProjectsDataAccessConfig);
 
-  constructor() {}
+  // Get Trimble Connect projects
+  getTCProjects(): Observable<{ id: string; name: string }[]> {
+    return this.httpClient.get<{ id: string; name: string }[]>(
+      `${this.dataAccessConfig.corsaApiUrl}/project/connectProjects`
+    );
+  }
 
-  //--- get projects
+  // Get Corsa projects
   searchProjects(request: SearchProjectsRequest, apiMessagesContext?: string): Observable<SearchProjectsResponse> {
     const options = this.buildContextOptions(apiMessagesContext);
 
     return this.httpClient
       .post<SearchProjectsResponse>(`${this.dataAccessConfig.corsaApiUrl}/project/search`, request, options)
       .pipe(
-      map((result) => ({
-        ...result,
-        data: result.data ?? [],
-        pagination: result.pagination ?? {},
-        totalProjectCount: result.pagination?.totalItems ?? 0, //available in pagination metadata
-        totalAssembliesCount: result.totalAssembliesCount ?? 0,
-        totalActiveProjects: result.totalActiveProjects ?? 0,
-        totalAvgCompletion: result.totalAvgCompletion ?? 0,
-      }))
+        map((result) => ({
+          ...result,
+          data: result.data ?? [],
+          pagination: result.pagination ?? {},
+          totalProjectCount: result.pagination?.totalItems ?? 0, //available in pagination metadata
+          totalAssembliesCount: result.totalAssembliesCount ?? 0,
+          totalActiveProjects: result.totalActiveProjects ?? 0,
+          totalAvgCompletion: result.totalAvgCompletion ?? 0,
+        }))
       );
   }
 

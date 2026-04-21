@@ -2,7 +2,7 @@ import { Component, ViewChild, OnInit, OnDestroy, AfterViewChecked } from '@angu
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoService } from '@jsverse/transloco';
 import { cloneDeep } from 'lodash';
-import { BehaviorSubject, forkJoin, Observable, of, Subject } from 'rxjs';
+import { BehaviorSubject, forkJoin, Observable, of, Subject, take } from 'rxjs';
 import { map, first, filter, withLatestFrom, combineLatestWith } from 'rxjs/operators';
 import { takeUntil } from 'rxjs/operators';
 import { FocusHelper, JsonPatch } from '@hcworkspace/ecui/utils-common';
@@ -985,7 +985,7 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
       FieldPath.nameof<UserDataModelValue>("estimates"), 
       FieldPath.nameof<UserAppSettingsEstimates>("estimatesList"), 
       FieldPath.nameof<UserAppSettingsEstimatesList>("search"))
-      .subscribe((search: UserAppSettingsSearch) => {
+      .pipe(take(1)).subscribe((search: UserAppSettingsSearch) => {
         if (search) {
           this.searchSettings.showSearch = search.showSearch ?? false;
           this.searchSettings.matchCase = search.matchCase ?? false;

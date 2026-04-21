@@ -1,26 +1,26 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AssemblyCategory, Catalog } from '@hcworkspace/data-models/estimate-models';
+
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
-import { Origin } from '@hcworkspace/takeoff/estimate/model';
-import {
-  DiscountMultiplierCellTemplateComponent,
-  NetPriceCellTemplateComponent,
-} from '@hcworkspace/takeoff/shared/ui';
+import { Origin, EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { DiscountMultiplierCellTemplateComponent, NetPriceCellTemplateComponent } from '@hcworkspace/takeoff/shared/ui';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
-import { SourceCellTemplateComponent } from '../../templates/source-cell-template/source-cell-template.component';
+import { SourceCellTemplateComponent } from '@hcworkspace/hcui/takeoff/shared/ui';
 import { TakeoffAuditTrailGridColumnDefinition } from './takeoff-audit-trail-grid-column-definition';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { WbsColumnFactory } from '@hcworkspace/hcui/wbs/feature';
 import { QuantityColumnFactory } from '@hcworkspace/hcui/takeoff/shared/util';
 import { CountLengthCellTemplateComponent } from '@hcworkspace/hcui/takeoff/shared/ui';
-import { MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoLocaleService } from '@jsverse/transloco-locale';
-import { TotalLaborHoursCellTemplateComponent, LaborHoursCellTemplateComponent } from '@hcworkspace/shared/estimating/user-interface/content';
+import {
+  TotalLaborHoursCellTemplateComponent,
+  LaborHoursCellTemplateComponent,
+} from '@hcworkspace/shared/estimating/user-interface/content';
 
 describe('TakeoffAuditTrailGridColumnDefinition', () => {
   let translocoService: TranslocoService;
@@ -50,7 +50,6 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
     drawingsApi = MockService(DrawingsApi, {
       allActiveDrawings: signal([]),
     });
-
     const wbsColumnFactory = MockService(WbsColumnFactory, {
       createColumns: () => [],
     });
@@ -376,8 +375,10 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       it(`should provide the ${testData.propertyName} column`, () => {
         const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
 
+        const definitionsRecord = definitions as unknown as Record<string, Record<string, unknown>>;
+        const expectedRecord = testData.expected as Record<string, unknown>;
         Object.keys(testData.expected).forEach((key) => {
-          expect(definitions[testData.propertyName][key]).toEqual(testData.expected[key]);
+          expect(definitionsRecord[testData.propertyName][key]).toEqual(expectedRecord[key]);
         });
       });
     });
@@ -393,12 +394,13 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
       const columnOptions = definitions.drawing;
 
-      expect(columnOptions.lookup.dataSource).toEqual(mockDrawings);
-      expect(columnOptions.lookup.valueExpr).toEqual('id');
-      expect(typeof columnOptions.lookup.displayExpr).toBe('function');
+      expect(columnOptions.lookup!.dataSource).toEqual(mockDrawings);
+      expect(columnOptions.lookup!.valueExpr).toEqual('id');
+      expect(typeof columnOptions.lookup!.displayExpr).toBe('function');
 
       const sampleItem = { id: 'test', name: 'Test Drawing' };
-      expect((columnOptions.lookup as any).displayExpr(sampleItem)).toBe('Test Drawing');
+      const displayExprFn = columnOptions.lookup!.displayExpr as (data: object) => string;
+      expect(displayExprFn(sampleItem)).toBe('Test Drawing');
 
       expect(columnOptions.caption).toBe('drawing');
       expect(columnOptions.allowFiltering).toBe(true);
@@ -411,7 +413,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
   });
 
   describe('wbsColumns', () => {
-    let wbsColumnFactory;
+    let wbsColumnFactory: WbsColumnFactory;
     const mockWbsColumns = [
       { dataField: 'wbs1', caption: 'WBS 1' },
       { dataField: 'wbs2', caption: 'WBS 2' },
@@ -700,25 +702,25 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
 
     it('should return "numberText - name" if numberText exists', () => {
       const item = { id: '1', name: 'Test Drawing', numberText: 'A-101' };
-      const displayExprFunc = definitions.drawing.lookup.displayExpr as (data: any) => string;
+      const displayExprFunc = definitions.drawing.lookup!.displayExpr as (data: any) => string;
       expect(displayExprFunc(item)).toBe('A-101 - Test Drawing');
     });
 
     it('should return just name if numberText is empty string', () => {
       const item = { id: '2', name: 'Drawing No Number', numberText: '' };
-      const displayExprFunc = definitions.drawing.lookup.displayExpr as (data: any) => string;
+      const displayExprFunc = definitions.drawing.lookup!.displayExpr as (data: any) => string;
       expect(displayExprFunc(item)).toBe('Drawing No Number');
     });
 
     it('should return just name if numberText is null', () => {
       const item = { id: '3', name: 'Drawing Null', numberText: null };
-      const displayExprFunc = definitions.drawing.lookup.displayExpr as (data: any) => string;
+      const displayExprFunc = definitions.drawing.lookup!.displayExpr as (data: any) => string;
       expect(displayExprFunc(item)).toBe('Drawing Null');
     });
 
     it('should return just name if numberText is undefined', () => {
       const item = { id: '4', name: 'Drawing Undefined' };
-      const displayExprFunc = definitions.drawing.lookup.displayExpr as (data: any) => string;
+      const displayExprFunc = definitions.drawing.lookup!.displayExpr as (data: any) => string;
       expect(displayExprFunc(item)).toBe('Drawing Undefined');
     });
   });

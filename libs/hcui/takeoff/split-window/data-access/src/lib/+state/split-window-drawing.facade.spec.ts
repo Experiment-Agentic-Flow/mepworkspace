@@ -78,6 +78,23 @@ describe('WindowDrawingFacade', () => {
     expect(emits[0]).toEqual(activeTakeoff);
   });
 
+  it('should select isTwoStageCommit$', () => {
+    jest.spyOn(store, 'select').mockImplementation((selector) => {
+      if (selector === windowDrawingQuery.getIsTwoStageCommit) {
+        return of(true);
+      }
+      return EMPTY;
+    });
+    facade = TestBed.inject(SplitWindowDrawingFacade);
+
+    const emits = [];
+    facade.isTwoStageCommit$.subscribe((value) => {
+      emits.push(value);
+    });
+
+    expect(emits[0]).toEqual(true);
+  });
+
   it('should subscribe to SplitWindowDrawingActions.linkLineItemAnnotationCompleted and linkLineItemAnnotationCompleted$ should return the action', () => {
     facade = TestBed.inject(SplitWindowDrawingFacade);
     const emits = [];

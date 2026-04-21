@@ -1,12 +1,15 @@
-import { DecimalPipe } from '@angular/common';
-import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, effect, inject, linkedSignal, OnInit } from '@angular/core';
+import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { DxDataGridModule, DxTagBoxModule, DxTooltipModule } from 'devextreme-angular';
 import {
   IGNORE_TARGET_FIELD,
   MAPPING_STEP_ORIGIN_ICON,
+  CONFIDENCE_THRESHOLDS,
+  MappingField,
   MappingOrigin,
   MappingStepStatus,
+  TargetField,
+  ConfidenceLevel,
 } from '@hcworkspace/building-materials/file-processing/model';
 import { FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -14,49 +17,41 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
 
 @Component({
   selector: 'mep-mapping-step',
-  imports: [DecimalPipe, DxDataGridModule, DxTagBoxModule, DxTooltipModule, SharedUserInterfaceMepSpinnerModule],
+  imports: [DxDataGridModule, DxTagBoxModule, DxTooltipModule, SharedUserInterfaceMepSpinnerModule],
   templateUrl: './mapping-step.component.html',
   styleUrls: ['./mapping-step.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class MappingStepComponent implements OnInit {
+export class MappingStepComponent implements OnInit, OnDestroy {
   private readonly fileProcessingFacade = inject(FileProcessingFacade);
   private readonly route = inject(ActivatedRoute);
 
+  private readonly originalFileMapping = toSignal(this.fileProcessingFacade.originalFileMapping$);
   private readonly fileMapping = toSignal(this.fileProcessingFacade.fileMapping$);
-  readonly mappingRows = linkedSignal(() => this.fileMapping()?.mappings ?? []);
+  readonly mappingRows = computed(() => this.fileMapping()?.mappings ?? []);
   readonly defaultTargetFields = toSignal(this.fileProcessingFacade.targetFields$, { initialValue: [] });
-  readonly suggestedTargetFields = toSignal(this.fileProcessingFacade.suggestedTargetFields$, { initialValue: [] });
 
   readonly mappingOrigin = MappingOrigin;
   readonly MAPPING_STEP_ORIGIN_ICON = MAPPING_STEP_ORIGIN_ICON;
   readonly mappingStepStatus = MappingStepStatus;
   readonly IGNORE_TARGET_FIELD = IGNORE_TARGET_FIELD;
 
-  readonly targetFields = computed(() => [
-    { key: '', items: [IGNORE_TARGET_FIELD] },
-    ...(this.suggestedTargetFields().length > 0 ? [{ key: 'Suggested', items: this.suggestedTargetFields() }] : []),
-    { key: '', items: this.defaultTargetFields() },
-  ]);
-
-  readonly statusCounts = computed(() => {
-    const rows = this.mappingRows();
-    return {
-      mapped: rows.filter((r) => this.getStatus(r) === MappingStepStatus.Mapped).length,
-      unmapped: rows.filter((r) => this.getStatus(r) === MappingStepStatus.Unmapped).length,
-      ignored: rows.filter((r) => this.getStatus(r) === MappingStepStatus.Ignored).length,
-    };
+  readonly rowDropdownItems = computed(() => {
+    const defaults = this.defaultTargetFields();
+    const defaultsByName = new Map(defaults.map((field) => [field.name, field]));
+    return (this.originalFileMapping()?.mappings ?? []).map((row) =>
+      this.buildRowDropdownGroups(row, defaults, defaultsByName)
+    );
   });
-
-  constructor() {
-    effect(() => this.fileProcessingFacade.updateMappingStatusCounts(this.statusCounts()));
-  }
 
   ngOnInit(): void {
     const fileId = this.route.parent?.snapshot.paramMap.get('fileId') ?? '';
     this.fileProcessingFacade.getTargetFields();
-    this.fileProcessingFacade.getSuggestedTargetFields();
     this.fileProcessingFacade.getFileMapping(fileId);
+  }
+
+  ngOnDestroy(): void {
+    this.fileProcessingFacade.clearFileMapping();
   }
 
   getStatus = (rowData: { ignored: boolean; targetFields: string[] }): string => {
@@ -67,41 +62,49 @@ export class MappingStepComponent implements OnInit {
     return rowData.targetFields?.length > 0 ? MappingStepStatus.Mapped : MappingStepStatus.Unmapped;
   };
 
-  getConfidenceClass(confidence: number): string {
-    if (confidence >= 0.75) {
-      return 'high';
+  getConfidenceClass(confidence: number): ConfidenceLevel {
+    if (confidence >= CONFIDENCE_THRESHOLDS.HIGH) {
+      return ConfidenceLevel.High;
     }
 
-    if (confidence >= 0.2) {
-      return 'medium';
+    if (confidence >= CONFIDENCE_THRESHOLDS.MEDIUM) {
+      return ConfidenceLevel.Medium;
     }
 
-    return 'low';
+    return ConfidenceLevel.Low;
   }
 
   removeTag(rowIndex: number, tagValue: string, event: MouseEvent): void {
     event.stopPropagation();
-    this.mappingRows.update((rows) => {
-      const newTargetFields = rows[rowIndex].targetFields.filter((f) => f !== tagValue);
-      return this.updateRowAt(rows, rowIndex, {
-        targetFields: newTargetFields,
-        origin: this.getMappedByOrigin(newTargetFields),
-      });
-    });
+    const newTargetFields = this.mappingRows()[rowIndex].targetFields.filter((f) => f !== tagValue);
+    this.applyRowChanges(rowIndex, newTargetFields);
   }
 
   onTargetFieldsChanged(rowIndex: number, value: string[]): void {
-    this.mappingRows.update((rows) => {
-      const newTargetFields = this.resolveTargetFields(rows[rowIndex].targetFields, value);
-      return this.updateRowAt(rows, rowIndex, {
-        targetFields: newTargetFields,
-        origin: this.getMappedByOrigin(newTargetFields),
-      });
-    });
+    const newTargetFields = this.resolveTargetFields(this.mappingRows()[rowIndex].targetFields, value);
+    this.applyRowChanges(rowIndex, newTargetFields);
   }
 
-  private updateRowAt<T>(rows: T[], index: number, changes: Partial<T>): T[] {
-    return rows.map((row, i) => (i === index ? { ...row, ...changes } : row));
+  private applyRowChanges(rowIndex: number, newTargetFields: string[]): void {
+    const changes = {
+      targetFields: newTargetFields,
+      origin: this.getMappedByOrigin(rowIndex, newTargetFields),
+    };
+    this.fileProcessingFacade.updateMappingRow(rowIndex, changes);
+  }
+
+  private buildRowDropdownGroups(row: MappingField, defaults: TargetField[], defaultsByName: Map<string, TargetField>) {
+    const aiNames = new Set<string>();
+    const aiSuggested = (row.suggestedTargetFields ?? []).map((suggested) => {
+      aiNames.add(suggested.name);
+      return { ...suggested, required: defaultsByName.get(suggested.name)?.required ?? false };
+    });
+    const nonSuggested = defaults.filter((field) => !aiNames.has(field.name));
+    return [
+      { key: '', items: [IGNORE_TARGET_FIELD] },
+      ...(aiSuggested.length > 0 ? [{ key: 'Suggested', items: aiSuggested }] : []),
+      { key: '', items: nonSuggested },
+    ];
   }
 
   private resolveTargetFields(currentFields: string[], newValue: string[]): string[] {
@@ -119,7 +122,7 @@ export class MappingStepComponent implements OnInit {
     return [...newValue];
   }
 
-  private getMappedByOrigin(newTargetFields: string[]): MappingOrigin | null {
+  private getMappedByOrigin(rowIndex: number, newTargetFields: string[]): MappingOrigin | null {
     if (newTargetFields.length === 0) {
       return null;
     }
@@ -128,13 +131,18 @@ export class MappingStepComponent implements OnInit {
       return MappingOrigin.Manual;
     }
 
-    const allAi = newTargetFields.every((field) => this.suggestedTargetFields().some((a) => a.name === field));
-    if (allAi) {
+    const originalRow = this.originalFileMapping()?.mappings[rowIndex];
+    const originalFields = originalRow?.targetFields ?? [];
+    const originalOrigin = originalRow?.origin;
+
+    const isSameAsOriginal =
+      newTargetFields.length === originalFields.length && newTargetFields.every((f) => originalFields.includes(f));
+
+    if (isSameAsOriginal && originalOrigin === MappingOrigin.Ai) {
       return MappingOrigin.Ai;
     }
 
-    const allDefault = newTargetFields.every((field) => this.defaultTargetFields().some((d) => d.name === field));
-    if (allDefault) {
+    if (isSameAsOriginal && originalOrigin === MappingOrigin.Dictionary) {
       return MappingOrigin.Dictionary;
     }
 
