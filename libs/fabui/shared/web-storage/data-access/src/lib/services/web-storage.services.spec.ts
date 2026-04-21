@@ -382,6 +382,13 @@ describe('WebStorageService', () => {
       return { svc, handler };
     }
 
+    const tenantUserContext: WebStorageContext<{ page: number }> = {
+      key: 'tenant-user-key',
+      behavior: WebStorageBehavior.Local,
+      includeTenant: true,
+      includeUser: true,
+    };
+
     it('should use keyPrefix alone when tenantId and userId are null', () => {
       const { svc } = setupWithConfig({ tenantId: null, userId: null });
       svc.set(localContext, { page: 1 });
@@ -390,36 +397,36 @@ describe('WebStorageService', () => {
 
     it('should scope key with tenantId when only tenantId is set', () => {
       const { svc } = setupWithConfig({ tenantId: 'tenant-abc' });
-      svc.set(localContext, { page: 1 });
-      expect(localStorageMock.setItem).toHaveBeenCalledWith('fabui--t:tenant-abc--c:local-key', JSON.stringify({ page: 1 }));
+      svc.set(tenantUserContext, { page: 1 });
+      expect(localStorageMock.setItem).toHaveBeenCalledWith('fabui--t:tenant-abc--c:tenant-user-key', JSON.stringify({ page: 1 }));
     });
 
     it('should scope key with userId when only userId is set', () => {
       const { svc } = setupWithConfig({ userId: 'user-xyz' });
-      svc.set(localContext, { page: 1 });
-      expect(localStorageMock.setItem).toHaveBeenCalledWith('fabui--u:user-xyz--c:local-key', JSON.stringify({ page: 1 }));
+      svc.set(tenantUserContext, { page: 1 });
+      expect(localStorageMock.setItem).toHaveBeenCalledWith('fabui--u:user-xyz--c:tenant-user-key', JSON.stringify({ page: 1 }));
     });
 
     it('should scope key with both tenantId and userId when both are set', () => {
       const { svc } = setupWithConfig({ tenantId: 'tenant-abc', userId: 'user-xyz' });
-      svc.set(localContext, { page: 1 });
-      expect(localStorageMock.setItem).toHaveBeenCalledWith('fabui--t:tenant-abc--u:user-xyz--c:local-key', JSON.stringify({ page: 1 }));
+      svc.set(tenantUserContext, { page: 1 });
+      expect(localStorageMock.setItem).toHaveBeenCalledWith('fabui--t:tenant-abc--u:user-xyz--c:tenant-user-key', JSON.stringify({ page: 1 }));
     });
 
     it('should isolate data between different tenants', () => {
       const { svc: svcA } = setupWithConfig({ tenantId: 'tenant-a' });
-      svcA.set(localContext, { page: 1 });
+      svcA.set(tenantUserContext, { page: 1 });
 
       const { svc: svcB } = setupWithConfig({ tenantId: 'tenant-b' });
-      expect(svcB.get(localContext)).toBeUndefined();
+      expect(svcB.get(tenantUserContext)).toBeUndefined();
     });
 
     it('should isolate data between users within the same tenant', () => {
       const { svc: svcA } = setupWithConfig({ tenantId: 'tenant-a', userId: 'user-1' });
-      svcA.set(localContext, { page: 1 });
+      svcA.set(tenantUserContext, { page: 1 });
 
       const { svc: svcB } = setupWithConfig({ tenantId: 'tenant-a', userId: 'user-2' });
-      expect(svcB.get(localContext)).toBeUndefined();
+      expect(svcB.get(tenantUserContext)).toBeUndefined();
     });
 
     it('should pick up dynamically updated tenantId and userId without recreating the service', () => {
@@ -433,24 +440,24 @@ describe('WebStorageService', () => {
       });
       const svc = TestBed.inject(WebStorageService);
 
-      svc.set(localContext, { page: 1 });
-      expect(localStorageMock.setItem).toHaveBeenCalledWith('fabui--c:local-key', JSON.stringify({ page: 1 }));
+      svc.set(tenantUserContext, { page: 1 });
+      expect(localStorageMock.setItem).toHaveBeenCalledWith('fabui--c:tenant-user-key', JSON.stringify({ page: 1 }));
 
       jest.clearAllMocks();
       config.tenantId = 'tenant-abc';
       config.userId = 'user-xyz';
 
-      svc.set(localContext, { page: 2 });
-      expect(localStorageMock.setItem).toHaveBeenCalledWith('fabui--t:tenant-abc--u:user-xyz--c:local-key', JSON.stringify({ page: 2 }));
+      svc.set(tenantUserContext, { page: 2 });
+      expect(localStorageMock.setItem).toHaveBeenCalledWith('fabui--t:tenant-abc--u:user-xyz--c:tenant-user-key', JSON.stringify({ page: 2 }));
     });
 
     it('should update watch signal on StorageEvent using compound prefix', () => {
       const { svc, handler } = setupWithConfig({ tenantId: 'tenant-abc', userId: 'user-xyz' });
-      const sig = svc.watch(localContext);
+      const sig = svc.watch(tenantUserContext);
 
       handler({
         storageArea: localStorageMock,
-        key: 'fabui--t:tenant-abc--u:user-xyz--c:local-key',
+        key: 'fabui--t:tenant-abc--u:user-xyz--c:tenant-user-key',
         newValue: JSON.stringify({ page: 9 }),
       } as unknown as StorageEvent);
 
@@ -459,11 +466,11 @@ describe('WebStorageService', () => {
 
     it('should ignore StorageEvent with a different tenant prefix', () => {
       const { svc, handler } = setupWithConfig({ tenantId: 'tenant-abc' });
-      const sig = svc.watch(localContext);
+      const sig = svc.watch(tenantUserContext);
 
       handler({
         storageArea: localStorageMock,
-        key: 'fabui--t:tenant-OTHER--u:user-xyz--c:local-key',
+        key: 'fabui--t:tenant-OTHER--u:user-xyz--c:tenant-user-key',
         newValue: JSON.stringify({ page: 9 }),
       } as unknown as StorageEvent);
 
@@ -526,10 +533,10 @@ describe('WebStorageService', () => {
         expect(svcB.get(tenantOnlyContext)).toEqual({ page: 99 });
       });
 
-      it('should default to including tenant and user when flags are undefined', () => {
+      it('should omit tenant and user from key by default when flags are undefined', () => {
         const { svc } = setupWithConfig({ tenantId: 'tenant-abc', userId: 'user-xyz' });
         svc.set(localContext, { page: 1 });
-        expect(localStorageMock.setItem).toHaveBeenCalledWith('fabui--t:tenant-abc--u:user-xyz--c:local-key', JSON.stringify({ page: 1 }));
+        expect(localStorageMock.setItem).toHaveBeenCalledWith('fabui--c:local-key', JSON.stringify({ page: 1 }));
       });
 
       it('should update watch signal on cross-tab StorageEvent when includeTenant and includeUser are false', () => {

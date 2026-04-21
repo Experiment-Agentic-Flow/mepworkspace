@@ -215,8 +215,8 @@ export class WebStorageService {
 
   private buildContextPrefix(context: WebStorageContext<unknown>): string {
     const base = this.dataAccessConfig.keyPrefix ?? '';
-    const tenantId = context.includeTenant !== false ? this.dataAccessConfig.tenantId : null;
-    const userId = context.includeUser !== false ? this.dataAccessConfig.userId : null;
+    const tenantId = context.includeTenant === true ? this.dataAccessConfig.tenantId : null;
+    const userId = context.includeUser === true ? this.dataAccessConfig.userId : null;
 
     if (tenantId && userId) {
       return `${base}--t:${tenantId}--u:${userId}`;
