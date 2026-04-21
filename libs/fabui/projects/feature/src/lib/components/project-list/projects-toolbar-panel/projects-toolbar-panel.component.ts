@@ -1,8 +1,8 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, effect, inject, input, output, signal } from '@angular/core';
-import { FabuiToolbarComponent, FabuiPanelComponent, type ToolbarToolId } from '@hcworkspace/fabui/shared/common/ui';
-import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { Component, computed, effect, Inject, inject, input, output, signal } from '@angular/core';
 import { Project } from '@hcworkspace/fabui/projects/model';
+import { FabuiPanelComponent, FabuiToolbarComponent, type ToolbarToolId } from '@hcworkspace/fabui/shared/common/ui';
+import { ProviderScope, TRANSLOCO_SCOPE, TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { featureScopeFactory, featureScopeName } from '../../../transloco.scope';
@@ -48,17 +48,16 @@ export class ProjectsToolbarPanelComponent {
   private readonly filtersTranslation = signal('');
   private readonly filtersActiveTranslation = signal('');
 
-  constructor() {
-    // Load translations
+  constructor(@Inject(TRANSLOCO_SCOPE) readonly translationScopes: ProviderScope[]) {
+    const translationScope = translationScopes.find((x) => x.scope === featureScopeName);
     this.translocoService
-      .selectTranslate('toolbar.filters', {}, featureScopeName)
+      .selectTranslate('toolbar.filters', {}, translationScope)
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((value) => {
         this.filtersTranslation.set(value || 'Filters');
       });
-
     this.translocoService
-      .selectTranslate('toolbar.filtersActive', {}, featureScopeName)
+      .selectTranslate('toolbar.filtersActive', {}, translationScope)
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((value) => {
         this.filtersActiveTranslation.set(value || 'active');
@@ -102,8 +101,6 @@ export class ProjectsToolbarPanelComponent {
   filterChange = output<ProjectsFilterState>();
   resizeChanged = output<{ size: number }>();
   retryRequested = output<void>();
-
-
 
   // Panel title
   panelTitle = computed(() => {

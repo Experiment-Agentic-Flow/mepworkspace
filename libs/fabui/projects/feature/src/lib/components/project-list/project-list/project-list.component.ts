@@ -48,7 +48,6 @@ type ApiFilterField =
     DxDataGridModule,
     DxListModule,
     RouterModule,
-    TranslocoModule,
     FormatDateTimePipe,
     ModusWcBadge,
     ModusWcChip,

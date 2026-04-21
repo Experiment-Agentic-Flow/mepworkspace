@@ -44,6 +44,7 @@ describe('DrawingCompareSetupContainerComponent ', () => {
     sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
       setRightCanvasPanel: jest.fn(),
       closeRightCanvasPanel: jest.fn(),
+      removeOverlayImage: jest.fn(),
     });
 
     drawingsApi = MockService(DrawingsApi, {
@@ -148,7 +149,7 @@ describe('DrawingCompareSetupContainerComponent ', () => {
       expect(drawingsApi.getDrawingOverlays).toHaveBeenCalledWith('selected-estimate-id');
     });
 
-    it('should set the right canvas panel with drawing compare side panel', () => {
+    it('should set the right canvas panel with drawing compare side panel and remove the overlay image if on the canvas', () => {
       const drawingCompareMode = signal(false);
       jest.spyOn(drawingCompareFacade, 'drawingCompareMode').mockImplementation(drawingCompareMode);
 
@@ -169,6 +170,7 @@ describe('DrawingCompareSetupContainerComponent ', () => {
       const onClose = (sharedGraphicalTakeoffApi.setRightCanvasPanel as jest.Mock).mock.calls[0][0].onClose;
       onClose();
       expect(drawingCompareFacade.setDrawingCompareMode).toHaveBeenCalled();
+      expect(sharedGraphicalTakeoffApi.removeOverlayImage).toHaveBeenCalled();
     });
 
     it('should close the right canvas panel', () => {

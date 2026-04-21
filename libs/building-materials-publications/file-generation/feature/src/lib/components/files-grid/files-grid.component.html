@@ -11,6 +11,7 @@
       [scrolling]="{ useNative: false, showScrollbar: 'onHover' }"
     >
       >
+      <dxo-paging [pageSize]="gridPageSize" />
       <dxo-scrolling mode="virtual"></dxo-scrolling>
       <dxi-column dataField="fileName" caption="File Name" alignment="left" [allowSorting]="false"></dxi-column>
       <dxi-column
@@ -42,22 +43,17 @@
         minWidth="180"
         [allowSorting]="false"
       ></dxi-column>
-      <dxi-column dataField="uccNumber" caption="UCC Number" alignment="left" [allowSorting]="false"></dxi-column>
-      <dxi-column dataField="tscZone" caption="TSC Zone" alignment="left" [allowSorting]="false"></dxi-column>
+      <dxi-column dataField="manufacturerUCC" caption="UCC Number" alignment="left" [allowSorting]="false"></dxi-column>
+      <dxi-column dataField="manufacturerZone" caption="TSC Zone" alignment="left" [allowSorting]="false"></dxi-column>
       <dxi-column dataField="issueDate" caption="Issue Date" alignment="left" [allowSorting]="false"></dxi-column>
-      <dxi-column dataField="creationDate" caption="Creation Date" alignment="left" [allowSorting]="false"></dxi-column>
-      <dxi-column
-        dataField="creationCount"
-        caption="Creation Count"
-        alignment="left"
-        [allowSorting]="false"
-      ></dxi-column>
-      <dxi-column dataField="createdBy" caption="Created By" alignment="left" [allowSorting]="false"></dxi-column>
+      <dxi-column dataField="cancelDate" caption="Cancel Date" alignment="left" [allowSorting]="false"></dxi-column>
+      <dxi-column dataField="createCount" caption="Creation Count" alignment="left" [allowSorting]="false"></dxi-column>
+      <dxi-column dataField="createdByName" caption="Created By" alignment="left" [allowSorting]="false"></dxi-column>
       <dxi-column dataField="mergeDate" caption="Merge Date" alignment="left" [allowSorting]="false"></dxi-column>
       <dxi-column dataField="mergeCount" caption="Merge Count" alignment="left" [allowSorting]="false"></dxi-column>
-      <dxi-column dataField="mergedBy" caption="Merged By" alignment="left" [allowSorting]="false"></dxi-column>
-      <dxi-column dataField="format" caption="Format" alignment="left" [allowSorting]="false"></dxi-column>
-      <dxi-column dataField="fieldSet" caption="Field Set" alignment="left" [allowSorting]="false"></dxi-column>
+      <dxi-column dataField="mergedByName" caption="Merged By" alignment="left" [allowSorting]="false"></dxi-column>
+      <dxi-column dataField="formatName" caption="Format" alignment="left" [allowSorting]="false"></dxi-column>
+      <dxi-column dataField="fieldSetName" caption="Field Set" alignment="left" [allowSorting]="false"></dxi-column>
       <dxi-column
         type="buttons"
         caption="Actions"
@@ -74,25 +70,18 @@
       </div>
 
       <div *dxTemplate="let cell of 'statusTemplate'">
-        <span
-          class="file-status-label"
-          [class]="{
-            ready: cell.value === 'Ready',
-            failed: cell.value === 'Failed',
-          }"
-          >{{ cell.value }}</span
-        >
+        <span [class]="`file-status-label ${cell.value.toLowerCase()}`">{{ cell.value }}</span>
       </div>
 
       <div *dxTemplate="let cell of 'changesTemplate'">
         <span
           class="file-changes-label"
           [class]="{
-            'has-changes': cell.value > 0,
-            'no-changes': cell.value === 0,
+            'has-changes': cell.value,
+            'no-changes': !cell.value,
           }"
-          >{{ cell.value > 0 ? cell.value : 'No' }} changes
-          @if (cell.value > 0) {
+          >{{ cell.value ? cell.data.changesDetails.changed : 'No' }} changes
+          @if (cell.value) {
             <modus-wc-icon name="info_outlined" decorative size="xs"></modus-wc-icon>
           }
         </span>

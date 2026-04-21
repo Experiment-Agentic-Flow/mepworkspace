@@ -16,7 +16,7 @@ export const cancelTakeoff = createAction('[Core Takeoff] Cancel Takeoff');
 // To be dispatched by any of the takeoff library that needs to update the Core Takeoff state
 export const contentLoading = createAction(
   '[Core Takeoff] Content Loading',
-  props<{ catalog: string; itemId: string; isLinked?: boolean }>()
+  props<{ catalog: string; itemId: string; isLinked?: boolean; isTwoStageCommit?: boolean }>()
 );
 
 export const contentLoadingFailure = createAction('[Core Takeoff] Content Loading Failure', props<{ error: any }>());
