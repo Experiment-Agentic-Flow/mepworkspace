@@ -7,7 +7,7 @@ import { FormulaEngineService } from '@hcworkspace/ecui/shared/formula-engine/da
 import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { Formula, FormulaResult, FormulaTools, Variable, VariableValue } from '@hcworkspace/ecui/shared/formulas/model';
 import { UnitDto, UnitRepository, UnitTypeDto, UnitTypeTypeName, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
-import { SnackbarService, SuggestionSelection, TextInputComponent, TextInputLogic, UiCommonModule, ViewRecGroupType } from '@hcworkspace/ecui/ui-common';
+import { SnackbarEntryMessageType, SnackbarService, SuggestionSelection, TextInputComponent, TextInputLogic, UiCommonModule, ViewRecGroupType } from '@hcworkspace/ecui/ui-common';
 import { RepositoryById, RepositoryByKey } from '@hcworkspace/ecui/utils-common';
 import { AnnotationGroup, AnnotationGroupType, AreaTakeoffAnnotationGroup, LengthTakeoffAnnotationGroup, ManualCountTakeoffAnnotationGroup, TakeoffAnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -361,6 +361,30 @@ describe('TakeoffCalculatorComponent', () => {
     //component.disableButtons;
 
     expect(spy).toHaveBeenCalled();
+  });
+
+  describe ('validateValue', () => {
+    const variable = new Variable();
+    const takeoffVariable = new TakeoffVariable(variable);
+    variable.minimum = 5;
+    variable.maximum = 10;
+
+    it('should check for value too small', () => {
+      takeoffVariable.textInputLogic.setValueDirect(1);
+      takeoffVariable.validateValue();
+      expect(takeoffVariable.textInputLogic.errorCode).toBe(TakeoffVariable.valueBelowMinWarnCode);
+    });
+
+    it('should check for value too big', () => {
+      takeoffVariable.textInputLogic.setValueDirect(15);
+      takeoffVariable.validateValue();
+      expect(takeoffVariable.textInputLogic.errorCode).toBe(TakeoffVariable.valueAboveMaxWarnCode); 
+    });
+    it('should check for value n0t a number', () => {
+      takeoffVariable.textInputLogic.setValueDirect(NaN);
+      takeoffVariable.validateValue();
+      expect(takeoffVariable.textInputLogic.errorCode).toBe(TakeoffVariable.valueNotANumberCode); 
+    });
   });
 
   it('To cover TakeoffVariable and more', () => {
@@ -2055,33 +2079,67 @@ describe('TakeoffCalculatorComponent', () => {
     });
   });
 
-  it('should manage changes to variable state when onFocusVariable when autoLinkEnabled is true', () => {
+  describe('onFocusVariable', () => {
     const tvArea2 = new TakeoffVariable(new Variable("idarea2", "Wall Area", "sqft"));
-    component.variablesList = [takeoffVariableTime, takeoffVariableArea, tvArea2];
-    component.autoLinkEnabled = true;
-    component.selectedAnnotationGroup = undefined;
 
-    takeoffVariableArea.isCurrentAutoLink = true;
-    component.onFocusVariable(tvArea2);
-    expect(takeoffVariableArea.isCurrentAutoLink).toBeFalse();
-    expect(tvArea2.isCurrentAutoLink).toBeTrue();
+    beforeEach(() => {
+      component.variablesList = [takeoffVariableTime, takeoffVariableArea, tvArea2, takeoffVariableLength];
+      component.autoLinkEnabled = true;
+    });
 
-    takeoffVariableArea.isCurrentAutoLink = true;
-    component.currentCanvasTool = { name: AnnotationGroupType.lengthTakeoff };
-    component.onFocusVariable(takeoffVariableTime);
-    expect(takeoffVariableTime.isCurrentAutoLink).toBeFalse();
-    expect(takeoffVariableArea.isCurrentAutoLink).toBeFalse();
-    expect(tvArea2.isCurrentAutoLink).toBeFalse();
+    it('should manage changes to variable state when onFocusVariable when autoLinkEnabled is true', () => {
+      component.selectedAnnotationGroup = undefined;
 
-    // check the case where the user switches variables in middle of creating an annotation 
-    component.currentAnnotationGroupInProgress = { id: 'group-id-123' } as AnnotationGroup;
-    takeoffVariableArea.isCurrentAutoLink = true;
-    takeoffVariableArea.autoLinkInProgressAnnotationId = 'group-id-123';
-    component.onFocusVariable(tvArea2);
-    expect(takeoffVariableArea.isCurrentAutoLink).toBeFalse();
-    expect(takeoffVariableArea.autoLinkInProgressAnnotationId).toBeFalsy(); 
-    expect(tvArea2.isCurrentAutoLink).toBeTrue(); 
-    expect(tvArea2.autoLinkInProgressAnnotationId).toBe('group-id-123'); 
+      takeoffVariableArea.isCurrentAutoLink = true;
+      component.onFocusVariable(tvArea2);
+      expect(takeoffVariableArea.isCurrentAutoLink).toBeFalse();
+      expect(tvArea2.isCurrentAutoLink).toBeTrue();
+
+      takeoffVariableArea.isCurrentAutoLink = true;
+      component.currentCanvasTool = { name: AnnotationGroupType.lengthTakeoff };
+      component.onFocusVariable(takeoffVariableTime);
+      expect(takeoffVariableTime.isCurrentAutoLink).toBeFalse();
+      expect(takeoffVariableArea.isCurrentAutoLink).toBeFalse();
+      expect(tvArea2.isCurrentAutoLink).toBeFalse();
+    });
+
+    it('should manage the case where the user switches variables in middle of creating an annotation', () => {
+      const spySnack = spyOn(component, "showSnackBar");
+      component.currentAnnotationGroupInProgress = { id: 'group-id-123' } as AnnotationGroup;
+      takeoffVariableArea.isCurrentAutoLink = true;
+      takeoffVariableArea.autoLinkInProgressAnnotationId = 'group-id-123';
+      component.onFocusVariable(tvArea2);
+      expect(takeoffVariableArea.isCurrentAutoLink).toBeFalse();
+      expect(takeoffVariableArea.autoLinkInProgressAnnotationId).toBeFalsy(); 
+      expect(tvArea2.isCurrentAutoLink).toBeTrue(); 
+      expect(tvArea2.autoLinkInProgressAnnotationId).toBe('group-id-123'); 
+      expect(spySnack).toHaveBeenCalledWith('takeoffCalculator.autoLinkAnnotationInProgressSwitched', 'Area', SnackbarEntryMessageType.Warning);
+    });
+
+    it('should manage the case where the user switches variables to a different typed variable in middle of creating an annotation', () => {
+      const spySnack = spyOn(component, "showSnackBar");
+      component.currentAnnotationGroupInProgress = { id: 'group-id-123' } as AnnotationGroup;
+      takeoffVariableArea.isCurrentAutoLink = true;
+      takeoffVariableArea.autoLinkInProgressAnnotationId = 'group-id-123';
+      component.onFocusVariable(takeoffVariableLength);
+      expect(takeoffVariableArea.isCurrentAutoLink).toBeFalse();
+      expect(takeoffVariableArea.autoLinkInProgressAnnotationId).toBeFalsy(); 
+      expect(takeoffVariableLength.isCurrentAutoLink).toBeTrue(); 
+      expect(takeoffVariableLength.autoLinkInProgressAnnotationId).toBeFalsy(); 
+      expect(spySnack).toHaveBeenCalledWith('takeoffCalculator.autoLinkAnnotationInProgressCancelled', 'Area', SnackbarEntryMessageType.Warning);
+    });
+
+    it('should manage the case where the user sets focus to the same variable they are working on', () => {
+      const spySnack = spyOn(component, "showSnackBar");
+
+      component.currentAnnotationGroupInProgress = { id: 'group-id-123' } as AnnotationGroup;
+      takeoffVariableArea.isCurrentAutoLink = true;
+      takeoffVariableArea.autoLinkInProgressAnnotationId = 'group-id-123';
+      takeoffVariableLength.isCurrentAutoLink = false;
+      takeoffVariableLength.autoLinkInProgressAnnotationId = undefined;    
+      component.onFocusVariable(takeoffVariableArea);
+      expect(spySnack).toHaveBeenCalledTimes(0);
+    });
   });
 
 
