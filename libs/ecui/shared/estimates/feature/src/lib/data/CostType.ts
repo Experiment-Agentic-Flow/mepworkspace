@@ -52,12 +52,24 @@ export class CostType extends CostTypeBase implements FieldValueRec, ViewRecPare
     public costItems: RepositoryById<CostItem>;
 
 
-    constructor(estimateOrEstimateId: string | Estimate, id: string, name: string, code: string, costTypeFlags?: CostTypeFlags) {
+    constructor(estimateOrEstimateId: string | Estimate, id: string, name: string, code: string, costCategory = CostCategory.Labor) {
         super(estimateOrEstimateId, CostType.typeId, id)
 
         this.name = name || "";
         this.code = code ? code : this.name.toIdentifier();
-        this.costTypeFlags = costTypeFlags;
+        this.costCategory = costCategory;
+        this.costTypeFlags = CostTypeFlags.None;
+        switch (this.costCategory) {
+          case CostCategory.Labor:
+            this.costTypeFlags = CostTypeFlags.HasRate;
+            break;
+          case CostCategory.Equipment:
+            this.costTypeFlags = CostTypeFlags.HasRate;
+            break;
+          case CostCategory.Material:
+            this.costTypeFlags = CostTypeFlags.ConversionZeroIsOne | CostTypeFlags.ConversionDoNotRecalc |  CostTypeFlags.QuantityIsNotTotalizable | CostTypeFlags.HasUnit;
+            break;
+        }
 
         this.initialize();
     }

@@ -9,9 +9,6 @@
   },
   "failedSoftDeleteAnnotations": "Kan de annotatie(s) niet verwijderen",
   "failedToSaveAnnotations": "Kan de annotaties niet opslaan",
-  "drawingCompare": {
-    "drawingCompareFailed": "Het vergelijkingsproces was niet succesvol. Probeer het opnieuw."
-  },
   "linkItemToAnnotation": {
     "successLink": "[Successfully linked item to annotation]"
   },

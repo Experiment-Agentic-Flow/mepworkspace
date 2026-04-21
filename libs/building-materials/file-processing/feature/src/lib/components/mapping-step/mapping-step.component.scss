@@ -1,10 +1,11 @@
-@import 'trimbleThemes/core/colors.scss';
-@import 'trimbleThemes/core/font.scss';
+@use 'trimbleThemes/core/colors.scss' as *;
+@use 'trimbleThemes/core/font.scss' as *;
 
 .source-field-cell {
   display: flex;
   flex-direction: column;
   justify-content: center;
+  min-height: 72px;
 
   .source-field-name {
     font-size: $font-size-14;
@@ -13,15 +14,23 @@
   }
 
   .sample-values {
-    align-items: center;
     color: $col_neutral_gray_6;
-    display: flex;
-    flex-wrap: nowrap;
     font-size: $font-size-12;
     font-weight: $font-weight-regular;
-    gap: 2px;
     line-height: 20px;
-    overflow: hidden;
+
+    > div {
+      align-items: center;
+      display: flex;
+      overflow: hidden;
+      gap: 2px;
+      white-space: nowrap;
+    }
+
+    .sample-values-more {
+      color: $col_neutral_gray_6;
+      cursor: pointer;
+    }
   }
 }
 
@@ -202,6 +211,10 @@
       flex-direction: row;
       gap: 6px;
       height: 40px;
+
+      .item-name {
+        margin-right: -6px;
+      }
 
       .ignore-field-icon {
         background-color: $col_neutral_gray_10;
