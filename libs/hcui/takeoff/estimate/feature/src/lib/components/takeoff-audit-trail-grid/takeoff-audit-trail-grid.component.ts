@@ -767,18 +767,23 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     const { data, column, rowType, cellElement } = event;
     const { dataField } = column;
 
-    if (
-      rowType === 'data' &&
-      column.allowEditing &&
-      (((data.isAssembly || data.catalog === Catalog.Typical) &&
-        (dataField === this.columnDefinitions.discountMultiplier.dataField ||
-          dataField === this.columnDefinitions.netPrice.dataField ||
-          dataField === this.columnDefinitions.labor.dataField)) ||
-        (data.catalog === Catalog.Typical &&
-          (dataField === this.columnDefinitions.count.dataField ||
-            dataField === this.columnDefinitions.length.dataField)))
-    ) {
-      cellElement.classList.add('read-only-cell');
+    const isPricingField = [
+      this.columnDefinitions.discountMultiplier.dataField,
+      this.columnDefinitions.netPrice.dataField,
+      this.columnDefinitions.labor.dataField,
+    ].includes(dataField);
+
+    const isQuantityField = [
+      this.columnDefinitions.count.dataField,
+      this.columnDefinitions.length.dataField,
+    ].includes(dataField);
+
+    if (rowType === 'data' && column.allowEditing) {
+      const isTypical = data.catalog === Catalog.Typical;
+
+      if (((data.isAssembly || isTypical) && isPricingField) || (isTypical && isQuantityField)) {
+        cellElement.classList.add('read-only-cell');
+      }
     }
   };
 
