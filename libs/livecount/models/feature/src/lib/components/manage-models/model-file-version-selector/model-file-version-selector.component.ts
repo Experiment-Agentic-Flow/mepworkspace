@@ -148,6 +148,13 @@ export class ModelFileVersionSelectorComponent implements OnInit {
       }
 
       const filesInActiveFolder = modelFiles.filter((file) => file.parentId === activeFolderId);
+
+      if (filesInActiveFolder.length === 0) {
+        const empty$ = of({ nodes: [] as (FileTreeNode | VersionTreeNode)[], loading: false });
+        this.folderTreeNodesCache.set(activeFolderId, empty$);
+        return empty$;
+      }
+
       const fileOrder = filesInActiveFolder.map((file) => file.id);
 
       const state$ = merge(...filesInActiveFolder.map((file) => this.buildFileTreeNodes(file))).pipe(

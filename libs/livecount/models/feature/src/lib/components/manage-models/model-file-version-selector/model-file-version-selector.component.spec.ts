@@ -274,6 +274,30 @@ describe('ModelFileVersionSelectorComponent', () => {
     }));
   });
 
+  describe('empty folder handling', () => {
+    it('should emit empty nodes with loading false when folder has no files', fakeAsync(() => {
+      fixture.detectChanges();
+
+      let treeNodes = [] as any[];
+      let isLoading = true;
+
+      component.filesVersionsTreeNodes$.subscribe((nodes) => {
+        treeNodes = nodes;
+      });
+      component.isLoadingTreeNodes$.subscribe((loading) => {
+        isLoading = loading;
+      });
+
+      // Activate a folder that contains no files (no mockFileItem has this parentId)
+      component.activateFolder('empty-folder-id');
+      tick();
+
+      expect(treeNodes).toEqual([]);
+      expect(isLoading).toBe(false);
+      expect(modelsServiceMock.getFileProcessingStatus).not.toHaveBeenCalled();
+    }));
+  });
+
   describe('folder tree nodes cache', () => {
     it('should not refetch when revisiting the same folder', fakeAsync(() => {
       fixture.detectChanges();
