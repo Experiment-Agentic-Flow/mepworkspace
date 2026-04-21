@@ -351,6 +351,95 @@ describe('WebStorageService', () => {
     expect(removeListenerSpy).toHaveBeenCalledWith('storage', expect.any(Function));
   });
 
+  it('should return undefined from get when localStorage is unavailable', () => {
+    Object.defineProperty(window, 'localStorage', {
+      get: () => { throw new Error('localStorage unavailable'); },
+      configurable: true,
+    });
+
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        WebStorageService,
+        { provide: WebStorageDataAccessConfig, useValue: { keyPrefix: 'fabui' } as WebStorageDataAccessConfig },
+      ],
+    });
+
+    const svc = TestBed.inject(WebStorageService);
+
+    expect(svc.get(localContext)).toBeUndefined();
+  });
+
+  it('should not throw when set is called and localStorage is unavailable', () => {
+    Object.defineProperty(window, 'localStorage', {
+      get: () => { throw new Error('localStorage unavailable'); },
+      configurable: true,
+    });
+
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        WebStorageService,
+        { provide: WebStorageDataAccessConfig, useValue: { keyPrefix: 'fabui' } as WebStorageDataAccessConfig },
+      ],
+    });
+
+    const svc = TestBed.inject(WebStorageService);
+
+    expect(() => svc.set(localContext, { page: 1 })).not.toThrow();
+  });
+
+  it('should not throw when remove is called and localStorage is unavailable', () => {
+    Object.defineProperty(window, 'localStorage', {
+      get: () => { throw new Error('localStorage unavailable'); },
+      configurable: true,
+    });
+
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        WebStorageService,
+        { provide: WebStorageDataAccessConfig, useValue: { keyPrefix: 'fabui' } as WebStorageDataAccessConfig },
+      ],
+    });
+
+    const svc = TestBed.inject(WebStorageService);
+
+    expect(() => svc.remove(localContext)).not.toThrow();
+  });
+
+  it('should update watch signal from sessionStorage StorageEvent when localStorage is null', () => {
+    Object.defineProperty(window, 'localStorage', {
+      get: () => { throw new Error('localStorage unavailable'); },
+      configurable: true,
+    });
+
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        WebStorageService,
+        { provide: WebStorageDataAccessConfig, useValue: { keyPrefix: 'fabui' } as WebStorageDataAccessConfig },
+      ],
+    });
+
+    const addEventListenerSpy = window.addEventListener as jest.MockedFunction<typeof window.addEventListener>;
+    const callCountBefore = addEventListenerSpy.mock.calls.length;
+    const svc = TestBed.inject(WebStorageService);
+    const sig = svc.watch(sessionContext);
+
+    const newCalls = addEventListenerSpy.mock.calls.slice(callCountBefore) as unknown[][];
+    const storageCall = newCalls.find((args) => args[0] === 'storage');
+    const handler = storageCall ? (storageCall[1] as unknown as (event: StorageEvent) => void) : undefined;
+
+    handler!({
+      storageArea: sessionStorageMock,
+      key: 'fabui--c:session-key',
+      newValue: JSON.stringify({ search: 'cross-tab' }),
+    } as unknown as StorageEvent);
+
+    expect(sig()).toEqual({ search: 'cross-tab' });
+  });
+
   describe('compound prefix (tenancy)', () => {
     function setupWithConfig(configOverrides: Partial<WebStorageDataAccessConfig>): {
       svc: WebStorageService;
@@ -393,6 +482,12 @@ describe('WebStorageService', () => {
       const { svc } = setupWithConfig({ tenantId: null, userId: null });
       svc.set(localContext, { page: 1 });
       expect(localStorageMock.setItem).toHaveBeenCalledWith('fabui--c:local-key', JSON.stringify({ page: 1 }));
+    });
+
+    it('should fall back to empty string prefix when keyPrefix is null', () => {
+      const { svc } = setupWithConfig({ keyPrefix: null as unknown as string, tenantId: null, userId: null });
+      svc.set(localContext, { page: 1 });
+      expect(localStorageMock.setItem).toHaveBeenCalledWith('--c:local-key', JSON.stringify({ page: 1 }));
     });
 
     it('should scope key with tenantId when only tenantId is set', () => {
