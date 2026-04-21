@@ -28,6 +28,19 @@ export const updateWorkshopSuccess = createAction(
 );
 export const updateWorkshopFailure = createAction('[FabSettings] Update Workshop Failure', props<{ error: unknown }>());
 
+export const patchWorkshopName = createAction(
+  '[FabSettings] Patch Workshop Name',
+  props<{ id: string; name: string; apiMessagesContext?: string }>()
+);
+export const patchWorkshopNameSuccess = createAction(
+  '[FabSettings] Patch Workshop Name Success',
+  props<{ workshop: Workshop }>()
+);
+export const patchWorkshopNameFailure = createAction(
+  '[FabSettings] Patch Workshop Name Failure',
+  props<{ error: unknown }>()
+);
+
 export const deleteWorkshop = createAction(
   '[FabSettings] Delete Workshop',
   props<{ id: string; apiMessagesContext?: string }>()

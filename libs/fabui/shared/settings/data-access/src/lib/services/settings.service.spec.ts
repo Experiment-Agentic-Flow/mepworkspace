@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { SettingsDataAccessConfig } from '../config/settings.config';
+import { JSON_PATCH_CONTENT_TYPE } from '../utils/json-patch.util';
 import { SettingsService } from './settings.service';
 
 describe('SettingsService', () => {
@@ -32,7 +33,7 @@ describe('SettingsService', () => {
 
   it('should map workshop items from search response', () => {
     const response = {
-      items: [
+      data: [
         { id: '1', name: 'Fabrication Bay A' },
         { id: '2', name: 'Fabrication Bay B' },
       ],
@@ -45,18 +46,18 @@ describe('SettingsService', () => {
     };
 
     service.getWorkshops().subscribe((workshops) => {
-      expect(workshops).toEqual(response.items);
+      expect(workshops).toEqual(response.data);
     });
 
     const request = httpTestingController.expectOne('http://api.test/workshop/search');
     expect(request.request.method).toBe('POST');
-    expect(request.request.body).toBeNull();
+    expect(request.request.body).toEqual({});
     request.flush(response);
   });
 
   it('should fallback to empty array when response items is null', () => {
     const response = {
-      items: null,
+      data: null,
       totalCount: 0,
       pageNumber: 1,
       pageSize: 10,
@@ -76,7 +77,7 @@ describe('SettingsService', () => {
 
   it('should include request options when api messages context is provided', () => {
     const response = {
-      items: [],
+      data: [],
       totalCount: 0,
       pageNumber: 1,
       pageSize: 10,
@@ -129,5 +130,19 @@ describe('SettingsService', () => {
     const request = httpTestingController.expectOne('http://api.test/workshop/1');
     expect(request.request.method).toBe('DELETE');
     request.flush(null);
+  });
+
+  it('should patch workshop name with RFC6902 payload and content type', () => {
+    const workshop = { id: '1', name: 'Fabrication Bay Patched' };
+
+    service.patchWorkshopName('1', 'Fabrication Bay Patched').subscribe((result) => {
+      expect(result).toEqual(workshop);
+    });
+
+    const request = httpTestingController.expectOne('http://api.test/workshop/1');
+    expect(request.request.method).toBe('PATCH');
+    expect(request.request.body).toEqual([{ op: 'replace', path: '/name', value: 'Fabrication Bay Patched' }]);
+    expect(request.request.headers.get('Content-Type')).toBe(JSON_PATCH_CONTENT_TYPE);
+    request.flush(workshop);
   });
 });

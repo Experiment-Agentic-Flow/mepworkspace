@@ -125,6 +125,15 @@ describe('settingsReducer', () => {
     expect(result.error).toBeNull();
   });
 
+  it('should set loading and clear error on patchWorkshopName', () => {
+    const state = { ...initialState, error: { status: 500 } };
+    const action = SettingsActions.patchWorkshopName({ id: '1', name: 'Fabrication Bay A' });
+    const result = settingsReducer(state, action);
+
+    expect(result.loading).toBe(true);
+    expect(result.error).toBeNull();
+  });
+
   it('should set loading and clear error on deleteWorkshop', () => {
     const state = { ...initialState, error: { status: 500 } };
     const action = SettingsActions.deleteWorkshop({ id: '1' });
@@ -146,6 +155,32 @@ describe('settingsReducer', () => {
   it('should set error on updateWorkshopFailure', () => {
     const error = { status: 500 };
     const action = SettingsActions.updateWorkshopFailure({ error });
+    const result = settingsReducer({ ...initialState, loading: true }, action);
+
+    expect(result.loading).toBe(false);
+    expect(result.error).toEqual(error);
+  });
+
+  it('should update workshop on patchWorkshopNameSuccess', () => {
+    const state = {
+      ...initialState,
+      workshops: [{ id: '1', name: 'Fabrication Bay A' }],
+      loading: true,
+    };
+
+    const action = SettingsActions.patchWorkshopNameSuccess({
+      workshop: { id: '1', name: 'Fabrication Bay A Updated' },
+    });
+    const result = settingsReducer(state, action);
+
+    expect(result.workshops).toEqual([{ id: '1', name: 'Fabrication Bay A Updated' }]);
+    expect(result.loading).toBe(false);
+    expect(result.error).toBeNull();
+  });
+
+  it('should set error on patchWorkshopNameFailure', () => {
+    const error = { status: 500 };
+    const action = SettingsActions.patchWorkshopNameFailure({ error });
     const result = settingsReducer({ ...initialState, loading: true }, action);
 
     expect(result.loading).toBe(false);

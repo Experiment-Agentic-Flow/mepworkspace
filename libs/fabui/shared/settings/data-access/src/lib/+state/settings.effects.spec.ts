@@ -15,6 +15,7 @@ describe('SettingsEffects', () => {
     getWorkshops: jest.Mock;
     createWorkshop: jest.Mock;
     updateWorkshop: jest.Mock;
+    patchWorkshopName: jest.Mock;
     deleteWorkshop: jest.Mock;
   };
 
@@ -24,6 +25,7 @@ describe('SettingsEffects', () => {
       getWorkshops: jest.fn(),
       createWorkshop: jest.fn(),
       updateWorkshop: jest.fn(),
+      patchWorkshopName: jest.fn(),
       deleteWorkshop: jest.fn(),
     };
 
@@ -127,6 +129,30 @@ describe('SettingsEffects', () => {
     });
 
     actions$.next(SettingsActions.updateWorkshop({ id: '1', workshop: { name: 'Fabrication Bay B' } }));
+  });
+
+  it('should dispatch patchWorkshopNameSuccess', (done) => {
+    const workshop: Workshop = { id: '1', name: 'Fabrication Bay C' };
+    settingsService.patchWorkshopName.mockReturnValue(of(workshop));
+
+    effects.patchWorkshopName$.pipe(take(1)).subscribe((action) => {
+      expect(action).toEqual(SettingsActions.patchWorkshopNameSuccess({ workshop }));
+      done();
+    });
+
+    actions$.next(SettingsActions.patchWorkshopName({ id: '1', name: 'Fabrication Bay C' }));
+  });
+
+  it('should dispatch patchWorkshopNameFailure on error', (done) => {
+    const error = { status: 500 };
+    settingsService.patchWorkshopName.mockReturnValue(throwError(() => error));
+
+    effects.patchWorkshopName$.pipe(take(1)).subscribe((action) => {
+      expect(action).toEqual(SettingsActions.patchWorkshopNameFailure({ error }));
+      done();
+    });
+
+    actions$.next(SettingsActions.patchWorkshopName({ id: '1', name: 'Fabrication Bay C' }));
   });
 
   it('should dispatch deleteWorkshopSuccess', (done) => {

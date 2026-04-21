@@ -57,6 +57,11 @@ export const settingsReducer = createReducer(
     loading: true,
     error: null,
   })),
+  on(SettingsActions.patchWorkshopName, (state) => ({
+    ...state,
+    loading: true,
+    error: null,
+  })),
   on(SettingsActions.updateWorkshopSuccess, (state, { workshop }) => {
     const index = state.workshops.findIndex((item) => item.id === workshop.id);
     const updatedWorkshops =
@@ -71,7 +76,26 @@ export const settingsReducer = createReducer(
       error: null,
     };
   }),
+  on(SettingsActions.patchWorkshopNameSuccess, (state, { workshop }) => {
+    const index = state.workshops.findIndex((item) => item.id === workshop.id);
+    const updatedWorkshops =
+      index >= 0
+        ? state.workshops.map((item) => (item.id === workshop.id ? workshop : item))
+        : [...state.workshops, workshop];
+
+    return {
+      ...state,
+      workshops: updatedWorkshops,
+      loading: false,
+      error: null,
+    };
+  }),
   on(SettingsActions.updateWorkshopFailure, (state, { error }) => ({
+    ...state,
+    loading: false,
+    error,
+  })),
+  on(SettingsActions.patchWorkshopNameFailure, (state, { error }) => ({
     ...state,
     loading: false,
     error,
