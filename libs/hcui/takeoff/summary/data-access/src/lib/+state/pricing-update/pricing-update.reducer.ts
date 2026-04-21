@@ -1,5 +1,6 @@
 import { Action, createReducer, on } from '@ngrx/store';
 import * as PricingUpdateActions from './pricing-update.actions';
+import { PricingSource } from '../../models/pricing-source';
 
 export const PRICING_UPDATE_KEY = 'pricingUpdate';
 
@@ -38,14 +39,14 @@ const pricingUpdateReducer = createReducer(
   on(PricingUpdateActions.checkingPrices, (state, { pricingSource }) => ({
     ...state,
     pricingUpdateStatus: {
-      progress: pricingSource === 'Manufacturer' ? 15 : 50,
+      progress: pricingSource === PricingSource.Manufacturer ? 15 : 50,
       progressText: 'CheckingPrices',
     },
   })),
   on(PricingUpdateActions.applyingPrices, (state, { pricingSource }) => ({
     ...state,
     pricingUpdateStatus: {
-      progress: pricingSource === 'Manufacturer' ? 30 : 70,
+      progress: pricingSource === PricingSource.Manufacturer ? 30 : 70,
       progressText: 'ApplyingPrices',
     },
   })),

@@ -55,7 +55,7 @@ export class SummaryComponent implements CanComponentDeactivate {
   readonly featureCalculationsStateMachine: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
     FeatureFlags.TruEst_Calculations_State_Machine
   );
-  private manufacturerPriceUpdateId: string;
+  private pricingUpdateId: string;
 
   @ViewChild(DxFileUploaderComponent, { static: true }) fileUploader: DxFileUploaderComponent;
 
@@ -240,7 +240,7 @@ export class SummaryComponent implements CanComponentDeactivate {
   onUpdatePricesButtonClicked() {
     if(this.featureCalculationsStateMachine()) {
       this.pricingUpdateFacade.applyPricingUpdates(
-                this.manufacturerPriceUpdateId,
+                this.pricingUpdateId,
                 this.estimateId
               );
     }
@@ -256,10 +256,10 @@ export class SummaryComponent implements CanComponentDeactivate {
   }
 
   ngOnInit() {
-    this.manufacturerPriceUpdateId = Guid.create().toString();
+    this.pricingUpdateId = Guid.create().toString();
     this.setupToolbarItems();
     this.summaryFacade.loadSummaryNotifications();
-    this.pricingUpdateFacade.createPricingUpdateConnection(this.manufacturerPriceUpdateId);
+    this.pricingUpdateFacade.createPricingUpdateConnection(this.pricingUpdateId);
     this.pricingUpdateFacade.pricingUpdateStatus$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((pricingUpdateStatus: { progress: number; progressText: string }) => {
@@ -290,7 +290,7 @@ export class SummaryComponent implements CanComponentDeactivate {
   }
 
   ngOnDestroy(): void {
-    this.pricingUpdateFacade.disconnectPricingUpdate(this.manufacturerPriceUpdateId);
+    this.pricingUpdateFacade.disconnectPricingUpdate(this.pricingUpdateId);
     this.unsubscribe$.next();
   }
 }
