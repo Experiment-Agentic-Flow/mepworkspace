@@ -8,7 +8,7 @@ import { WebStorageDataAccessConfig } from '../config/web-storage.config';
 export class WebStorageService {
   private readonly dataAccessConfig: WebStorageDataAccessConfig = inject(WebStorageDataAccessConfig);
   private readonly scopeContexts: WebStorageContext<unknown>[] | null = inject(WEB_STORAGE_SCOPE, { optional: true });
-  private readonly contextSignals = new Map<string, WritableSignal<unknown>>();
+  private readonly contextSignals = new Map<string, { sig: WritableSignal<unknown>; context: WebStorageContext<unknown> }>();
   private readonly destroyRef: DestroyRef = inject(DestroyRef);
 
   constructor() {
@@ -16,7 +16,7 @@ export class WebStorageService {
   }
 
   get<T>(context: WebStorageContext<T>): T | undefined {
-    const key = this.buildKey(context.key);
+    const key = this.buildKey(context);
     const sessionValue = this.readFromStorage<T>(this.getSessionStorage(), key);
 
     if (context.behavior === WebStorageBehavior.Session) {
@@ -31,7 +31,7 @@ export class WebStorageService {
   }
 
   set<T>(context: WebStorageContext<T>, value: T): void {
-    const key = this.buildKey(context.key);
+    const key = this.buildKey(context);
 
     if (context.behavior === WebStorageBehavior.Session) {
       this.writeToStorage(this.getSessionStorage(), key, value);
@@ -42,11 +42,11 @@ export class WebStorageService {
       this.writeToStorage(this.getLocalStorage(), key, value);
     }
 
-    (this.contextSignals.get(context.key) as WritableSignal<T> | undefined)?.set(value);
+    (this.contextSignals.get(context.key)?.sig as WritableSignal<T> | undefined)?.set(value);
   }
 
   remove<T>(context: WebStorageContext<T>): void {
-    const key = this.buildKey(context.key);
+    const key = this.buildKey(context);
 
     if (context.behavior === WebStorageBehavior.Session) {
       this.removeFromStorage(this.getSessionStorage(), key);
@@ -57,7 +57,7 @@ export class WebStorageService {
       this.removeFromStorage(this.getLocalStorage(), key);
     }
 
-    this.contextSignals.get(context.key)?.set(undefined);
+    this.contextSignals.get(context.key)?.sig.set(undefined);
   }
 
   clear(context?: WebStorageContext<unknown>): void {
@@ -74,10 +74,10 @@ export class WebStorageService {
   watch<T>(context: WebStorageContext<T>): Signal<T | undefined> {
     const existing = this.contextSignals.get(context.key);
     if (existing) {
-      return existing as Signal<T | undefined>;
+      return existing.sig as Signal<T | undefined>;
     }
     const sig = signal<T | undefined>(this.get(context));
-    this.contextSignals.set(context.key, sig as WritableSignal<unknown>);
+    this.contextSignals.set(context.key, { sig: sig as WritableSignal<unknown>, context });
     return sig;
   }
 
@@ -102,25 +102,25 @@ export class WebStorageService {
         return;
       }
 
-      const prefixWithContext = `${this.buildCompoundPrefix()}--c:`;
-      if (event.key === null || !event.key.startsWith(prefixWithContext)) {
+      if (event.key === null) {
         return;
       }
 
-      const contextKey = event.key.slice(prefixWithContext.length);
-      const sig = this.contextSignals.get(contextKey);
-      if (!sig) {
-        return;
-      }
-
-      if (event.newValue === null) {
-        sig.set(undefined);
-      } else {
-        try {
-          sig.set(JSON.parse(event.newValue));
-        } catch {
-          sig.set(undefined);
+      for (const entry of this.contextSignals.values()) {
+        if (event.key !== this.buildKey(entry.context)) {
+          continue;
         }
+
+        if (event.newValue === null) {
+          entry.sig.set(undefined);
+        } else {
+          try {
+            entry.sig.set(JSON.parse(event.newValue));
+          } catch {
+            entry.sig.set(undefined);
+          }
+        }
+        return;
       }
     };
 
@@ -213,8 +213,25 @@ export class WebStorageService {
     return base;
   }
 
-  private buildKey(key: string): string {
-    return `${this.buildCompoundPrefix()}--c:${key}`;
+  private buildContextPrefix(context: WebStorageContext<unknown>): string {
+    const base = this.dataAccessConfig.keyPrefix ?? '';
+    const tenantId = context.includeTenant !== false ? this.dataAccessConfig.tenantId : null;
+    const userId = context.includeUser !== false ? this.dataAccessConfig.userId : null;
+
+    if (tenantId && userId) {
+      return `${base}--t:${tenantId}--u:${userId}`;
+    }
+    if (tenantId) {
+      return `${base}--t:${tenantId}`;
+    }
+    if (userId) {
+      return `${base}--u:${userId}`;
+    }
+    return base;
+  }
+
+  private buildKey<T>(context: WebStorageContext<T>): string {
+    return `${this.buildContextPrefix(context)}--c:${context.key}`;
   }
 
 }
