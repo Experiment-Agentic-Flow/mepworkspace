@@ -38,12 +38,12 @@ describe('FilesGridComponent', () => {
   });
 
   it('should render the files grid container', () => {
-    const gridElement = fixture.nativeElement.querySelector('#files-grid-container');
+    const gridElement = fixture.nativeElement.querySelector('.files-grid-container');
 
     expect(gridElement).toBeTruthy();
   });
 
-  it('should execute showFileActions without errors', () => {
-    expect(() => component.showFileActions()).not.toThrow();
+  it('should execute executeFileAction without errors', () => {
+    expect(() => component.executeFileAction('Merge' as any, mockFiles[0] as any)).not.toThrow();
   });
 });
