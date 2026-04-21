@@ -161,6 +161,14 @@ export class GraphicalTakeoffKeyboardShortcutConfig {
     description: this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.renameDrawing'),
   };
 
+  readonly toggleSearchText: KeyboardShortcutData = {
+    callback: () => {
+      this.sharedGraphicalTakeoffFacade.toggleSearchText();
+    },
+    combo$: this.combos$.pipe(map((combos) => combos.textSearch?.key)),
+    description: this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.searchText'),
+  };
+
   constructor(
     private autocountApi: AutocountApi,
     private drawingsApi: DrawingsApi,

@@ -118,6 +118,9 @@ describe('KeyboardShortcutsManagementComponent', () => {
         if (flag === 'TruEst_LC_AutoCount') {
           return signal(true);
         }
+        if (flag === 'TruEst_LC_2DCanvas_TextSearch') {
+          return signal(true);
+        }
       });
 
       const serverKeyboardShortcuts = {
@@ -169,8 +172,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
           addToRun: { key: '', triggerOption: '' },
           setActiveLayer: { key: '', triggerOption: '' },
           setActiveStyle: { key: '', triggerOption: '' },
-          crosshairs: { key: '', triggerOption: '' },
-        },
+          crosshairs: { key: '', triggerOption: '' },          textSearch: { key: '', triggerOption: '' },        },
       });
     });
 
@@ -178,6 +180,9 @@ describe('KeyboardShortcutsManagementComponent', () => {
       jest.spyOn(sharedGraphicalTakeoffFeatures, 'addersElevation').mockImplementation(signal(false));
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
         if (flag === 'TruEst_LC_AutoCount') {
+          return signal(false);
+        }
+        if (flag === 'TruEst_LC_2DCanvas_TextSearch') {
           return signal(false);
         }
       });
@@ -239,6 +244,9 @@ describe('KeyboardShortcutsManagementComponent', () => {
         if (flag === 'TruEst_LC_AutoCount') {
           return signal(true);
         }
+        if (flag === 'TruEst_LC_2DCanvas_TextSearch') {
+          return signal(false);
+        }
       });
       const serverKeyboardShortcuts = {
         ['length']: { key: 'l', triggerOption: KeyboardShortcutTriggerOption.press },
@@ -298,6 +306,9 @@ describe('KeyboardShortcutsManagementComponent', () => {
         if (flag === 'TruEst_LC_AutoCount') {
           return signal(false);
         }
+        if (flag === 'TruEst_LC_2DCanvas_TextSearch') {
+          return signal(false);
+        }
       });
       const serverKeyboardShortcuts = {
         ['length']: { key: 'l', triggerOption: KeyboardShortcutTriggerOption.press },
@@ -350,6 +361,30 @@ describe('KeyboardShortcutsManagementComponent', () => {
           crosshairs: { key: '', triggerOption: '' },
         },
       });
+    });
+
+    it('should include textSearch in tools when TruEst_LC_2DCanvas_TextSearch is enabled', () => {
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+        if (flag === 'TruEst_LC_AutoCount') return signal(true);
+        if (flag === 'TruEst_LC_2DCanvas_TextSearch') return signal(true);
+      });
+      sharedUserCompanySettingsFacade.userCompanySettings$ = of({ keyboardShortcuts: {} as KeyboardShortcuts });
+
+      createComponent();
+
+      expect(component.clientKeyboardShortcutsByCategory.tools).toHaveProperty('textSearch');
+    });
+
+    it('should not include textSearch in tools when TruEst_LC_2DCanvas_TextSearch is disabled', () => {
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+        if (flag === 'TruEst_LC_AutoCount') return signal(true);
+        if (flag === 'TruEst_LC_2DCanvas_TextSearch') return signal(false);
+      });
+      sharedUserCompanySettingsFacade.userCompanySettings$ = of({ keyboardShortcuts: {} as KeyboardShortcuts });
+
+      createComponent();
+
+      expect(component.clientKeyboardShortcutsByCategory.tools).not.toHaveProperty('textSearch');
     });
   });
   describe('onFormControlKeydown', () => {
@@ -485,6 +520,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
         [KEY_BINDING_ACTION.rectangle]: { key: 'alt+r', triggerOption: KeyboardShortcutTriggerOption.press },
         [KEY_BINDING_ACTION.circle]: { key: 'alt+c', triggerOption: KeyboardShortcutTriggerOption.press },
         [KEY_BINDING_ACTION.actualSize]: { key: 'ctrl+0', triggerOption: KeyboardShortcutTriggerOption.press },
+        [KEY_BINDING_ACTION.textSearch]: { key: '', triggerOption: '' },
       };
       sharedUserCompanySettingsFacade.userCompanySettings$ = of({
         keyboardShortcuts: serverKeyboardShortcuts,
@@ -497,6 +533,27 @@ describe('KeyboardShortcutsManagementComponent', () => {
       component.save();
 
       expect(component.saveKeyboardShortcuts.emit).toHaveBeenCalledWith({ keyboardShortcuts: serverKeyboardShortcuts });
+    });
+
+    it('should include textSearch shortcut in emitted keyboardShortcuts when TruEst_LC_2DCanvas_TextSearch is enabled', () => {
+      sharedUserCompanySettingsFacade.userCompanySettings$ = of({
+        keyboardShortcuts: {
+          [KEY_BINDING_ACTION.textSearch]: { key: 'ctrl+f', triggerOption: KeyboardShortcutTriggerOption.press },
+        } as KeyboardShortcuts,
+      });
+
+      createComponent();
+      jest.spyOn(component.saveKeyboardShortcuts, 'emit');
+
+      component.save();
+
+      expect(component.saveKeyboardShortcuts.emit).toHaveBeenCalledWith(
+        expect.objectContaining({
+          keyboardShortcuts: expect.objectContaining({
+            textSearch: { key: 'ctrl+f', triggerOption: KeyboardShortcutTriggerOption.press },
+          }),
+        })
+      );
     });
 
     it('should not emit server keyboardShortcuts when a key is not valid', () => {
