@@ -76,7 +76,8 @@
       "addTakeoff": "Hoeveelheid toevoegen"
     },
     "addTakeoffElement": {
-      "addTakeoffElementToolTipText": "Nieuw element aan geselecteerde item toevoegen",
+      "addTakeoffElementToolTipTextEnabled": "Element toevoegen aan calculatie-item",
+      "addTakeoffElementToolTipTextDisabled": "Selecteer een item om een nieuw element aan toe te voegen",
       "addTakeoffElement": "Element toevoegen"
     }
   },

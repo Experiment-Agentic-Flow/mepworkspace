@@ -144,7 +144,7 @@ export class WorkPackagesTabComponent {
   readonly nextAssemblyColor = computed(() => getNextAssemblyColor(this.usedAssemblyColors()));
 
   constructor() {
-    // Create success — apply pending assignments, show feedback, reset form for next WP
+    // Create success — apply pending assignments, then exit form to return to overview
     this.assemblyFacade.createWorkPackageSuccess$.pipe(takeUntilDestroyed()).subscribe(({ workPackage }) => {
       const formData = this.pendingFormData;
       if (formData) {
@@ -152,22 +152,7 @@ export class WorkPackagesTabComponent {
         this.pendingFormData = null;
       }
 
-      // Hide the newly-created WP's elements so they can't be re-selected
-      // (same pattern as assembly creation's addToCreationModeHiddenElements)
-      if (formData) {
-        const idsToHide = collectFormElementIds(formData, this.allAssemblies());
-        if (idsToHide.length > 0) {
-          this.viewerIntegration.addToCreationModeHiddenElements(idsToHide);
-        }
-      }
-
-      // Show success feedback
-      this.showCreateSuccess(workPackage.name, workPackage.id);
-
-      // Stay in creation mode — clear selection and reset form for next WP
-      this.assemblyFacade.clearSelectedElements();
-      this.viewerIntegration.clearViewerSelection();
-      this.wpForm?.resetForNextCreate(this.nextWpColor());
+      this.exitFormMode();
     });
 
     this.destroyRef.onDestroy(() => {
@@ -198,9 +183,12 @@ export class WorkPackagesTabComponent {
       // Auto-assign the new assembly to the focused WP
       this.assemblyFacade.assignAssemblyToWorkPackage(result.assembly.id, targetWpId);
 
-      // Hide newly created assembly's elements so they can't be re-selected
+      // Ghost newly created assembly's elements with its color so they can't be re-selected
       if (result.assembly.itemIds?.length) {
-        this.viewerIntegration.addToCreationModeHiddenElements(result.assembly.itemIds);
+        this.viewerIntegration.addToCreationModeHiddenElements(
+          result.assembly.itemIds,
+          result.assembly.assemblyColor
+        );
       }
 
       // Clear selection and stay in creation mode for next assembly
@@ -223,6 +211,37 @@ export class WorkPackagesTabComponent {
           this.assemblyCreationWpId.set(null);
           this.editingAssemblyInWp.set(null);
         }
+      },
+      { allowSignalWrites: true }
+    );
+
+    // Sync selectedWorkPackageId when 3D viewer selection maps to an assembly in a WP.
+    // Skip when a form is open (creation/edit mode should not be disrupted).
+    effect(
+      () => {
+        const elementIds = this.selectedElementIds();
+        if (this.showForm() || this.showAssemblyForm()) return;
+        if (elementIds.length === 0) {
+          this.selectedWorkPackageId.set(null);
+          return;
+        }
+
+        const selectedSet = new Set(elementIds);
+        let bestAssembly: IFabItem | null = null;
+        let bestOverlap = 0;
+        for (const assembly of this.allAssemblies()) {
+          if (!assembly.itemIds?.length) continue;
+          let overlap = 0;
+          for (const id of assembly.itemIds) {
+            if (selectedSet.has(id)) overlap++;
+          }
+          if (overlap > bestOverlap) {
+            bestOverlap = overlap;
+            bestAssembly = assembly;
+          }
+        }
+
+        this.selectedWorkPackageId.set(bestAssembly?.workPackageId ?? null);
       },
       { allowSignalWrites: true }
     );
@@ -348,10 +367,15 @@ export class WorkPackagesTabComponent {
     this.showForm.set(true);
     await this.enterWpFormMode();
 
-    // Restore selection if it was cleared by the mode transition
-    if (preExistingSelection.length > 0 && this.selectedElementIds().length === 0) {
-      this.assemblyFacade.setSelectedElements(preExistingSelection);
-      await this.viewerIntegration.selectElementsInViewer(preExistingSelection);
+    // Restore only unassigned parts; deselect any that belong to existing assemblies/WPs
+    const assignedIds = this.viewerStateMachine.getAssignedElementIds();
+    const unassignedPreSelection = preExistingSelection.filter((id) => !assignedIds.has(id));
+    if (unassignedPreSelection.length > 0) {
+      this.assemblyFacade.setSelectedElements(unassignedPreSelection);
+      await this.viewerIntegration.selectElementsInViewer(unassignedPreSelection);
+    } else if (preExistingSelection.length > 0) {
+      this.assemblyFacade.clearSelectedElements();
+      this.viewerIntegration.clearViewerSelection();
     }
 
     this.createRequested.emit();
@@ -493,10 +517,14 @@ export class WorkPackagesTabComponent {
   onFormCreated(formData: WorkPackageFormData): void {
     const request: WorkPackageCreateRequest = {
       name: formData.name,
-      startDate: formData.startDate ? new Date(formData.startDate) : undefined,
       endDate: formData.endDate ? new Date(formData.endDate) : undefined,
       color: formData.color,
       description: formData.description || undefined,
+      status: formData.status,
+      tags: formData.tags?.length ? formData.tags : undefined,
+      workshopSlug: formData.workshopSlug || undefined,
+      vdcDueDate: formData.vdcDueDate || undefined,
+      fabricationStartDate: formData.fabricationStartDate || undefined,
     };
     this.pendingFormData = formData;
     this.assemblyFacade.createWorkPackage(request);
@@ -512,7 +540,6 @@ export class WorkPackagesTabComponent {
     const request: WorkPackageUpdateRequest = {
       workPackageId: editing.id,
       name: data.name,
-      startDate: data.startDate ? new Date(data.startDate) : new Date(),
       endDate: data.endDate ? new Date(data.endDate) : new Date(),
       color: data.color,
       description: data.description || undefined,
@@ -558,6 +585,17 @@ export class WorkPackagesTabComponent {
 
   onCancelForm(): void {
     this.exitFormMode();
+  }
+
+  /** Trigger form submission from outside (e.g. header checkmark button). */
+  submitForm(): void {
+    if (this.wpForm && this.showForm()) {
+      if (this.wpForm.isCreateMode()) {
+        this.wpForm.onCreate();
+      } else {
+        this.wpForm.onSaveAll();
+      }
+    }
   }
   onClearSelection(): void {
     this.assemblyFacade.clearSelectedElements();

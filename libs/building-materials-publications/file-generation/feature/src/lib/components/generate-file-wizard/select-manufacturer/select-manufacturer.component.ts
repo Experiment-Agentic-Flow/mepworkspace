@@ -1,10 +1,7 @@
-import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, input, OnInit, output } from '@angular/core';
+import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, effect, inject, input, output } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FileGenerationFacade } from '@hcworkspace/building-materials-publications/file-generation/data-access';
-import {
-  WIZARD_STEPS_TITLE,
-  Manufacturer,
-} from '@hcworkspace/building-materials-publications/file-generation/model';
+import { Manufacturer, WIZARD_STEPS_TITLE } from '@hcworkspace/building-materials-publications/file-generation/model';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { DxDataGridModule, DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
 
@@ -15,19 +12,25 @@ import { DxDataGridModule, DxDataGridTypes } from 'devextreme-angular/ui/data-gr
   styleUrls: ['./select-manufacturer.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class SelectManufacturerComponent implements OnInit {
+export class SelectManufacturerComponent {
   private readonly fileGenerationFacade = inject(FileGenerationFacade);
 
   protected readonly title = WIZARD_STEPS_TITLE.manufacturer;
+  protected readonly gridPageSize = 10;
 
   readonly selectedValue = input<Manufacturer>(null);
+  readonly publicationKey = input<number>();
   readonly manufacturerSelected = output<Manufacturer>();
 
   readonly manufacturers = toSignal<Manufacturer[]>(this.fileGenerationFacade.manufacturers$, { initialValue: null });
   readonly loading = computed(() => !this.manufacturers());
 
-  ngOnInit(): void {
-    this.fileGenerationFacade.getManufacturers();
+  constructor() {
+    effect(() => {
+      if (this.publicationKey()) {
+        this.fileGenerationFacade.getManufacturers(this.publicationKey());
+      }
+    });
   }
 
   manufacturerChanged(event: DxDataGridTypes.SelectionChangedEvent): void {

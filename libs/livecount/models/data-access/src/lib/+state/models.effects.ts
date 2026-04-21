@@ -194,9 +194,33 @@ export class ModelsEffects {
             if (isSuccess) {
               return ModelsActions.updateModelsSuccess({ update3DModelsRequest: _action.update3DModelsRequest });
             }
+            return ModelsActions.updateModelsError({ error: 'Update models request returned false' });
           }),
           catchError((error) => {
-            return of(ModelsActions.updateModelsError(error));
+            return of(ModelsActions.updateModelsError({ error }));
+          })
+        );
+      })
+    )
+  );
+
+  updateModelVersionField$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ModelsActions.updateModelVersionField),
+      concatMap((_action) => {
+        return this.modelsService.updateModelVersion(_action.request).pipe(
+          map((isSuccess) => {
+            if (isSuccess) {
+              return ModelsActions.updateModelFieldSuccess({
+                request: _action.request,
+              });
+            }
+            return ModelsActions.updateModelFieldError({
+              error: 'Update model active version request returned false',
+            });
+          }),
+          catchError((error) => {
+            return of(ModelsActions.updateModelFieldError({ error }));
           })
         );
       })
