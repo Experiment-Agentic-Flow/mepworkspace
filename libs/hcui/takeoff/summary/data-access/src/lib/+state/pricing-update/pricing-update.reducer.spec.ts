@@ -1,56 +1,64 @@
-import * as ManufacturerPriceUpdateActions from './manufacturer-price-update.actions';
-import * as fromManufacurerPriceUpdateReducer from './manufacturer-price-update.reducer';
+import * as PricingUpdateActions from './pricing-update.actions';
+import * as fromManufacurerPriceUpdateReducer from './pricing-update.reducer';
 
-import { ManufacturerPriceUpdateStatus } from '../../models/manufacturer-price-update-status.model';
+import { PricingUpdateStatus } from '../../models/pricing-update-status.model';
 
-describe('Manufacturer Price Update Reducer', () => {
+describe('Pricing Update Reducer', () => {
   describe('pricing update actions', () => {
     [
       {
-        action: ManufacturerPriceUpdateActions.createManufacturerPriceUpdateConnection({
-          manufacturerPriceUpdateId: '1',
+        action: PricingUpdateActions.createPricingUpdateConnection({
+          pricingUpdateId: '1',
         }),
         currentPricingUpdateStatus: { progress: 20, progressText: 'test' },
         newPricingUpdateStatus: { progress: 0, progressText: '' },
       },
       {
-        action: ManufacturerPriceUpdateActions.checkingPrices(),
+        action: PricingUpdateActions.checkingPrices({ pricingSource: 'Manufacturer' }),
+        currentPricingUpdateStatus: { progress: 0, progressText: '' },
+        newPricingUpdateStatus: {
+          progress: 15,
+          progressText: PricingUpdateStatus.CheckingPrices,
+        },
+      },
+      {
+        action: PricingUpdateActions.applyingPrices({ pricingSource: 'Manufacturer' }),
         currentPricingUpdateStatus: { progress: 0, progressText: '' },
         newPricingUpdateStatus: {
           progress: 30,
-          progressText: ManufacturerPriceUpdateStatus.CheckingPrices,
+          progressText: PricingUpdateStatus.ApplyingPrices,
         },
       },
       {
-        action: ManufacturerPriceUpdateActions.retrievingEstimateLineItems(),
+        action: PricingUpdateActions.checkingPrices({ pricingSource: 'ItemLibrary' }),
         currentPricingUpdateStatus: { progress: 0, progressText: '' },
         newPricingUpdateStatus: {
           progress: 50,
-          progressText: ManufacturerPriceUpdateStatus.CheckingPrices,
+          progressText: PricingUpdateStatus.CheckingPrices,
         },
       },
       {
-        action: ManufacturerPriceUpdateActions.applyingPrices(),
+        action: PricingUpdateActions.applyingPrices({ pricingSource: 'ItemLibrary' }),
         currentPricingUpdateStatus: { progress: 0, progressText: '' },
         newPricingUpdateStatus: {
           progress: 70,
-          progressText: ManufacturerPriceUpdateStatus.ApplyingPrices,
+          progressText: PricingUpdateStatus.ApplyingPrices,
         },
       },
       {
-        action: ManufacturerPriceUpdateActions.pricingUpdateCompleted(),
+        action: PricingUpdateActions.pricingUpdateCompleted(),
         currentPricingUpdateStatus: { progress: 0, progressText: '' },
         newPricingUpdateStatus: {
           progress: 100,
-          progressText: ManufacturerPriceUpdateStatus.PricingUpdateCompleted,
+          progressText: PricingUpdateStatus.PricingUpdateCompleted,
         },
       },
       {
-        action: ManufacturerPriceUpdateActions.pricingUpdateFailed(),
+        action: PricingUpdateActions.pricingUpdateFailed(),
         currentPricingUpdateStatus: { progress: 70, progressText: '' },
         newPricingUpdateStatus: {
           progress: 70,
-          progressText: ManufacturerPriceUpdateStatus.PricingUpdateFailed,
+          progressText: PricingUpdateStatus.PricingUpdateFailed,
         },
       },
     ].forEach((input) => {
@@ -63,14 +71,14 @@ describe('Manufacturer Price Update Reducer', () => {
 
       it('should set the signalRConnected to true when signalR connection is made', () => {
         const state = <any>{ signalrConnected: false };
-        const result = fromManufacurerPriceUpdateReducer.reducer(state, ManufacturerPriceUpdateActions.manufacturerPricingUpdateConnected());
+        const result = fromManufacurerPriceUpdateReducer.reducer(state, PricingUpdateActions.pricingUpdateConnected());
 
         expect(result.signalRConnected).toBeTrue();
       });
 
       it('should set the signalRConnected to false when signalR connection is disconnected', () => {
         const state = <any>{ signalrConnected: true };
-        const result = fromManufacurerPriceUpdateReducer.reducer(state, ManufacturerPriceUpdateActions.manufacturerPricingUpdateDisconnected());
+        const result = fromManufacurerPriceUpdateReducer.reducer(state, PricingUpdateActions.pricingUpdateDisconnected());
 
         expect(result.signalRConnected).toBeFalse();
       });

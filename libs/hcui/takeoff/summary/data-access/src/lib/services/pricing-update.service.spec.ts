@@ -3,14 +3,14 @@ import { TestBed } from '@angular/core/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 
 import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
-import { ManufacturerPriceUpdateService } from './manufacturer-price-update.service';
+import { PricingUpdateService } from './pricing-update.service';
 
-describe('ManufacturerPriceUpdateService', () => {
+describe('PricingUpdateService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [
-        ManufacturerPriceUpdateService,
+        PricingUpdateService,
         { provide: ESTIMATE_LINE_ITEM_BASE_URI, useFactory: () => 'http://estimatelineitem.service' },
         provideMockStore(),
       ],
@@ -18,20 +18,20 @@ describe('ManufacturerPriceUpdateService', () => {
   });
 
   it('should be created', () => {
-    const subject = TestBed.inject(ManufacturerPriceUpdateService);
+    const subject = TestBed.inject(PricingUpdateService);
     expect(subject).toBeTruthy();
   });
 
-  describe('applyManufacturerPriceUpdates', () => {
+  describe('applyPricingUpdates', () => {
     it('should post to correct URL with groupId and estimateId', () => {
       const httpTestingController = TestBed.inject(HttpTestingController);
-      const subject = TestBed.inject(ManufacturerPriceUpdateService);
-      const groupId = 'test-group';
+      const subject = TestBed.inject(PricingUpdateService);
+      const pricingRequestId = 'test-group';
       const estimateId = 'test-estimate';
 
-      subject.applyManufacturerPriceUpdates(groupId, estimateId).subscribe();
+      subject.applyPricingUpdates(pricingRequestId, estimateId).subscribe();
       const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
-      const expectedUrl = `${estimateLineItemURI}/v1/${estimateId}/components/sync-prices?groupId=${groupId}`;
+      const expectedUrl = `${estimateLineItemURI}/v1/${estimateId}/components/sync-prices?groupId=${pricingRequestId}`;
       const request = httpTestingController.expectOne(expectedUrl);
       expect(request.request.method).toEqual('POST');
       expect(request.request.body).toEqual({});
