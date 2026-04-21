@@ -1,15 +1,13 @@
-import { CostLibraryItemService,CostLibraryDto,ItemDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostLibraryItemService,CostLibraryDto,ItemDto, CostLibrary } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { ConversionUnitKey, CostItemFlags } from '@hcworkspace/ecui/shared/cost-types/model';
 import { FieldPath } from '@hcworkspace/ecui/utils-common';
 import { ColumnInfo, DataType, SimpleColumnInfo } from '@hcworkspace/ecui/utils-common-model';
 import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
-import { forkJoin, Observable, of, Subject } from 'rxjs';
-import { CostLibrariesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { Subject } from 'rxjs';
 import { ModalAdapter } from '@hcworkspace/ecui/ui-common';
 import { DeletedRepricingItem } from './DeletedRepricingItem';
 import { SortingColumnHeadersLogic } from '@hcworkspace/ecui/ui-common';
 import { TranslocoService } from '@jsverse/transloco';
-import { take } from 'rxjs/operators';
 import { BaseModalData } from '@hcworkspace/ecui/ui-common';
 
 export class RepriceEstimateItem {
@@ -29,11 +27,12 @@ export class RepriceEstimateItem {
   costLibraries: CostLibraryDto[] = [];
   items:ItemDto[] =[];
   constructor(public itemService: CostLibraryItemService ,
-    public costLibraryFacade: CostLibrariesFacade, modalAdapters: ModalAdapter[], public translation: TranslocoService) {
+    modalAdapters: ModalAdapter[], public translation: TranslocoService) {
     this._modalAdapters = modalAdapters;
     this.deletedItemColumnHeadersLogic = new SortingColumnHeadersLogic<DeletedRepricingItem>();}
 
-  applyRepricing(data: RepriceDetails) {
+  applyRepricing(data: RepriceDetails, costLibraries: CostLibrary[]) {
+    this.costLibraries = costLibraries;
     this.getToRepriceEstimateItemDetails(data);
 
     this.selectedItemIds = this.estimateItems.map((x) => {
@@ -50,13 +49,7 @@ export class RepriceEstimateItem {
 
     this.repricedItemIds = [];
 
-    this.costLibraryFacade.loadAll();
-        
-    forkJoin ({
-      items: this.itemService.getItemsByIds(itemIds), 
-      costLibraries:  this.costLibraryFacade.allCostlibraries$.pipe(take(1)) 
-    }).subscribe(({ items, costLibraries}) => {
-      this.costLibraries = costLibraries;
+    this.itemService.getItemsByIds(itemIds).subscribe((items) => {
       this.items = items;
       const deletedClItems = items ? this.estimateItems.filter((estItemFields)=> 
       items.findIndex(fields=>fields.id === estItemFields.costLibraryItemId) === -1) : this.estimateItems;   

@@ -1,14 +1,11 @@
-import { Cost, CostDto, CostLibraryItemService, ItemDto, CostLibraryDto, CostCenterDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { ConversionUnitKey, CostItemFlags, CostType, CostType as CostTypeVM } from '@hcworkspace/ecui/shared/cost-types/model';
-import { CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access';
+import { Cost, CostDto, CostLibraryItemService, ItemDto, CostLibraryDto, CostCenterDto, CostLibrary } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { ConversionUnitKey, CostItemFlags, CostType, CostTypeDto, CostType as CostTypeVM } from '@hcworkspace/ecui/shared/cost-types/model';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
-import { CostLibrariesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostItem, EstimateItem, WbsItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { FieldPath, nameof } from '@hcworkspace/ecui/utils-common';
 import { ColumnInfo, DataType, SimpleColumnInfo } from '@hcworkspace/ecui/utils-common-model';
 import { RecalcOnChanges } from '@hcworkspace/ecui/shared/components';
-import { forkJoin, Subject } from 'rxjs';
-import { take } from 'rxjs/operators';
+import { Subject } from 'rxjs';
 import { ModalAdapter } from '@hcworkspace/ecui/ui-common';
 import { selectionInfo, SourceInfo } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { RepriceDetails } from './RepriceEstimateItem';
@@ -45,13 +42,14 @@ export class RepriceCostLibraryItem {
   deletedItemColumnInfos: ColumnInfo[] = [];
   deletedItemColumnHeadersLogic: SortingColumnHeadersLogic<DeletedRepricingItem>;
   
-  constructor(public itemService: CostLibraryItemService, public costTypeService: CosttypeService,
-    public costLibraryFacade: CostLibrariesFacade, modalAdapters: ModalAdapter[], public translation: TranslocoService) {
+  constructor(public itemService: CostLibraryItemService,
+    modalAdapters: ModalAdapter[], public translation: TranslocoService) {
     this._modalAdapters = modalAdapters;
     this.deletedItemColumnHeadersLogic = new SortingColumnHeadersLogic<DeletedRepricingItem>();
   }
 
-  repriceCostLibraryItem(data: RepriceDetails) {
+  repriceCostLibraryItem(data: RepriceDetails, costLibraries: CostLibrary[], costTypeDtos: CostTypeDto[]) {
+    this.costLibraries = costLibraries;
     this.estimateItemIndex = 0;
     this.getToRepriceCLItemDetails(data);
     this.estimateItems = this.estimateItems.filter((estimateItem) => !estimateItem.isAssemblyHeaderOrFooter);
@@ -79,14 +77,7 @@ export class RepriceCostLibraryItem {
       return;
     }
 
-    this.costLibraryFacade.loadAll();
-
-    forkJoin({
-      items: this.itemService.getItemsByIds(itemIds),
-      costTypeDtos: this.costTypeService.getAllCostTypes(),
-      costLibraries: this.costLibraryFacade.allCostlibraries$.pipe(take(1))
-    }).subscribe(({ items, costTypeDtos, costLibraries }) => {
-      this.costLibraries = costLibraries;
+    this.itemService.getItemsByIds(itemIds).subscribe((items) => {
       this.items= items;
       this.costTypes = costTypeDtos.map((ctDto) => CostTypeVM.fromDto(ctDto));
       this.costCenterSelectionInfoList = [];
