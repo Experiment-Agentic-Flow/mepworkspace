@@ -1,7 +1,7 @@
 import { PRICING_UPDATE_KEY, PricingUpdateState } from './pricing-update.reducer';
 import { pricingUpdateQuery } from './pricing-update.selectors';
 
-describe('Manufacturer Price Update Selectors', () => {
+describe('Pricing Update Selectors', () => {
   let storeState: { [PRICING_UPDATE_KEY]: PricingUpdateState };
 
   beforeEach(() => {

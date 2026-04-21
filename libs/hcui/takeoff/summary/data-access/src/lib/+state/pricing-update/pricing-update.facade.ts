@@ -13,7 +13,6 @@ export class PricingUpdateFacade {
   signalRConnected: Signal<boolean>;
 
   constructor(private store: Store<PricingUpdatePartialState>) {
-    this.store = store;
     this.pricingUpdateStatus$ = this.store.select(pricingUpdateQuery.getPricingUpdateStatus);
     this.signalRConnected = this.store.selectSignal(pricingUpdateQuery.getSignalRConnected);
   }

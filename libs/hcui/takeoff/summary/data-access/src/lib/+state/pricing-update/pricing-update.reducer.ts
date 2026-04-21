@@ -14,7 +14,7 @@ export interface PricingUpdatePartialState {
 }
 
 export const initialState: PricingUpdateState = {
-  pricingUpdateStatus: undefined,
+  pricingUpdateStatus: { progress: 0, progressText: '' },
   signalRConnected: false,
 };
 
