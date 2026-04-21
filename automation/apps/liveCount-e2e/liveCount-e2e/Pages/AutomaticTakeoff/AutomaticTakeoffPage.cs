@@ -1,5 +1,7 @@
+using DocumentFormat.OpenXml.Bibliography;
 using MEP.automation.core;
 using OpenQA.Selenium;
+using System;
 
 namespace liveCount_e2e.Pages.AutomatedTakeoff
 {
@@ -14,9 +16,16 @@ namespace liveCount_e2e.Pages.AutomatedTakeoff
     private By _byAutomatedTakeoffScanSchedulesIcon = By.CssSelector("#scan-schedules-icon");
     private By _byConfirmSelectionButton = By.CssSelector("#confirm-selection");
     private By _byDoneProcessSchedulesButton = By.CssSelector("#processSchedulesButton");
-    private By _byGenericSymbolRecognitionCheckedCheckboxes = By.CssSelector("mep-automatic-takeoff-modal .checkbox-wrapper input[type='checkbox']:checked");
-    private By _byListPreviewTitle = By.CssSelector("mep-schedule-list-preview-panel .schedule-name");
-    private By _bySelectDrawingScanSchedules = By.CssSelector("img.img-border.img-fill");
+    private By _byOutletsReceptaclesCheckboxes = By.CssSelector(".ai-receptacles-section > div:nth-of-type(2) .dx-checkbox-icon");
+    private By _bySwitchesSensorsCheckboxes = By.CssSelector(".ai-receptacles-section > div:nth-of-type(3) .dx-checkbox-icon");
+    private By _byEmergencyExitSignFixturesCheckboxes = By.CssSelector(".ai-receptacles-section > div:nth-of-type(4) .dx-checkbox-icon");
+    private By _byFireAlarmCheckboxes = By.CssSelector(".ai-receptacles-section > div:nth-of-type(5) .dx-checkbox-icon");
+    private By _byCommunicationsCheckboxes = By.CssSelector(".ai-receptacles-section > div:nth-of-type(6) .dx-checkbox-icon");
+    private By _byMotorsControlsCheckboxes = By.CssSelector(".ai-receptacles-section > div:nth-of-type(7) .dx-checkbox-icon");
+    private By _byMotorizedHvacEquipmentCheckboxes = By.CssSelector(".ai-receptacles-section > div:nth-of-type(8) .dx-checkbox-icon");
+    private By _byPowerDistributionEquipmentCheckboxes = By.CssSelector(".ai-receptacles-section > div:nth-of-type(9) .dx-checkbox-icon");
+    private By _byListPreviewTitle = By.CssSelector(".schedule-name");
+    private By _bySelectDrawingScanSchedules = By.CssSelector(".img-border");
     private By _byScanSchedulesZoomOutButton = By.CssSelector("#canvasLassoToolbar [data-test-id='canvasToolZoomOut']");
     private By _byToasterMessageBox = By.CssSelector(".dx-toast-message");
 
@@ -32,13 +41,38 @@ namespace liveCount_e2e.Pages.AutomatedTakeoff
 
     public void DeselectAllGenericSymbolRecognitionCheckboxes()
     {
-      var checkedCheckboxes = WebDriver.FindElements(_byGenericSymbolRecognitionCheckedCheckboxes);
-
-      foreach (var checkbox in checkedCheckboxes)
+      var checkboxSelectors = new[]
       {
-        if (checkbox.Selected)
+        _byOutletsReceptaclesCheckboxes,
+        _bySwitchesSensorsCheckboxes,
+        _byEmergencyExitSignFixturesCheckboxes,
+        _byFireAlarmCheckboxes,
+        _byCommunicationsCheckboxes,
+        _byMotorsControlsCheckboxes,
+        _byMotorizedHvacEquipmentCheckboxes,
+        _byPowerDistributionEquipmentCheckboxes
+      };
+
+      foreach (var checkboxSelector in checkboxSelectors)
+      {
+        try
         {
-          checkbox.Click();
+          ActionsHelper.Click(checkboxSelector);
+        }
+        catch (NoSuchElementException)
+        {
+          // Checkbox not found, continue to next
+          continue;
+        }
+        catch (StaleElementReferenceException)
+        {
+          // Element became stale, continue to next
+          continue;
+        }
+        catch (ElementNotInteractableException)
+        {
+          // Element not clickable, continue to next
+          continue;
         }
       }
     }

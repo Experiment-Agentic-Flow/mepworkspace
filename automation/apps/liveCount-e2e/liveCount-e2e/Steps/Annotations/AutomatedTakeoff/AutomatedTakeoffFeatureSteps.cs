@@ -120,7 +120,7 @@ namespace liveCount_e2e.Steps.Annotations.AutomatedTakeoff
     [When(@"the estimator runs an automated takeoff scan schedules and verifies the results on the side panel")]
     public void WhenTheEstimatorRunsAnAutomatedTakeoffScanSchedulesAndVerifiesTheResultsOnTheSidePanel()
     {
-      RectangleCoords scanScheadulesSearchxyCoords = new(145, 60, 1160, 490);
+      RectangleCoords scanScheadulesSearchxyCoords = new(150, 65, 1250, 495);
 
       _canvasSetupHelper.CreateJobUploadDrawing("AutomatedTakeoffScanSchedules");
       _leftHandNavigationPanelPage.ClickDrawingsLink();
@@ -133,7 +133,6 @@ namespace liveCount_e2e.Steps.Annotations.AutomatedTakeoff
       Assert.Equal("EXTERIOR LUMINAIRE SCHEDULE", _automatedTakeoffPage.ReturnTextListPreviewTitle());
       _automatedTakeoffPage.ClickDoneProcessSchedulesButton();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
-      _automatedTakeoffPage.DeselectAllGenericSymbolRecognitionCheckboxes();
       _automatedTakeoffHelper.RunAutomatedTakeoffProcessFromDrawingsPage();
       _leftHandNavigationPanelPage.ClickTakeoffLink();
       _canvasLeftHandNavigationToolbarPage.ClickFitToWindowButton();
@@ -148,19 +147,35 @@ namespace liveCount_e2e.Steps.Annotations.AutomatedTakeoff
     [When(@"the estimator adds missed symbols for the first result to the automated takeoff scan schedules")]
     public void WhenTheEstimatorAddsMissedSymbolsForTheFirstResultToTheAutomatedTakeoffScanSchedules()
     {
-      throw new PendingStepException();
+      PointCoords[] xyPointCoords = { new(620, 115), new(850, 120) };
+      _graphicalTakeoffAutoCountPage.ClickOnReturnedPrimarySearchResult(0);
+      Assert.Equal("1 uncounted search results", _graphicalTakeoffAutoCountPage.ReturnTextResultsModalUncountedSearchResults());
+      _automatedTakeoffHelper.AddMissingSymbolsHelper(xyPointCoords);
+      Assert.Equal("3 uncounted search results", _graphicalTakeoffAutoCountPage.ReturnTextReviewOnDrawingUncountedResults());
     }
 
     [Then(@"the estimator performs a secondary search of the automated takeoff scan schedules")]
     public void ThenTheEstimatorPerformsASecondarySearchOfTheAutomatedTakeoffScanSchedules()
     {
-      throw new PendingStepException();
+      RectangleCoords secondarySearchxyCoords = new(600, 200, 1300, 600);
+
+      _graphicalTakeoffAutoCountPage.ClickReviewInGridButton();
+      _automatedTakeoffHelper.RunSecondarySearchForAutomatedTakeoff(secondarySearchxyCoords, 2);
+      _spinner.WaitForAiDetectionSpinnerToBeInvisible();
+      _assertHelper.AutomatedTakeoffResultsAssertHelper("SecondaryScheduleAI", "1/1", 1);
     }
 
     [Then(@"the estimator draws the primary automated takeoff search scan schedules results then verifies count")]
     public void ThenTheEstimatorDrawsThePrimaryAutomatedTakeoffSearchScanSchedulesResultsThenVerifiesCount()
     {
-      throw new PendingStepException();
+      PointCoords[] xyPointCoords = { new(930, 400) };
+
+      _graphicalTakeoffAutoCountPage.ClickOnReturnedPrimarySearchResult(0);
+      _graphicalTakeoffAutoCountPage.ClickDrawAndCloseButton();
+      _graphicalTakeoffAutoCountPage.ClickCloseAutoCountSidePanelButton();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords);
+      _graphicalTakeoffAnnotationSidePanelPage.MoveAnnotationPropertiesSidePanelDown();
+      Assert.Equal("3 of 3", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalManualCount());
     }
 
   }

@@ -58,14 +58,15 @@ namespace liveCount_e2e.Helper
     public void PreparationAutomatedTakeoffFromScanSchedules(RectangleCoords scanScheadulesSearchxyCoords)
     {
       _drawingsPage.ClickAutomatedTakeoffButton();
+      _automatedTakeoffPage.DeselectAllGenericSymbolRecognitionCheckboxes();
       _automatedTakeoffPage.ClickAutomatedTakeoffScanSchedulesIcon();
+      // wait method Drawing Scan Schedules
       _automatedTakeoffPage.ClickSelectDrawingScanSchedules();
       _automatedTakeoffPage.ClickScanSchedulesZoomOutButton();
       _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(scanScheadulesSearchxyCoords);
       _automatedTakeoffPage.ClickConfirmSelectionButton();
       _spinners.WaitForMepMiniBlueSpinnerToBeInvisible();
     }
-
 
     public void RunSecondarySearchForAutomatedTakeoff(RectangleCoords secondarySearchxyCoords, int index)
     {
