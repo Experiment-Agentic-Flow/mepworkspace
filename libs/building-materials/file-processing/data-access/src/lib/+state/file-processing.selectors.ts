@@ -63,11 +63,6 @@ export const selectTargetFields = createSelector(
   (state: FileProcessingState) => state.targetFields
 );
 
-export const selectSuggestedTargetFields = createSelector(
-  selectFileProcessingState,
-  (state: FileProcessingState) => state.suggestedTargetFields
-);
-
 export const selectFileMapping = createSelector(
   selectFileProcessingState,
   (state: FileProcessingState) => state.fileMapping

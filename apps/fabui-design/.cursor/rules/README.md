@@ -4,28 +4,47 @@
 
 ---
 
-## 🎯 Quick Navigation
+## Quick Navigation
 
-| I Want To...                       | Go To...                                                                                  |
-| ---------------------------------- | ----------------------------------------------------------------------------------------- |
-| **Understand what we're building** | [Corsa Unified PRD](#tier-1-architecture--core-patterns-required-reading)                 |
-| **Learn code organization**        | [FAB UI Architecture](#tier-1-architecture--core-patterns-required-reading)               |
-| **See real examples**              | [Angular Patterns](#tier-2-development-guides)                                            |
-| **Understand Mike's expectations** | [Mike's Workflow Patterns](#tier-3-quality-standards--mikes-bar) ⭐                       |
-| **Check before committing**        | [Pre-Commit Checklist](./mikes-workflow-patterns.mdc#pre-commit-checklist-mikes-standard) |
-| **Fix console.log issues**         | [No Console.log](./no-console-log.mdc)                                                    |
-| **Write better commit messages**   | [Commit Conventions](./commit-conventions.mdc)                                            |
-| **Use Modus components**           | [Modus Components](./modus-components.mdc)                                                |
-| **Check for ::ng-deep**            | [No ::ng-deep](./no-ng-deep.mdc) ⚠️                                                       |
-| **Implement a new feature**        | [Creating a New Feature](#creating-a-new-feature)                                         |
+| I Want To...                       | Go To...                                                                                              |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| **Understand what we're building** | [Corsa Unified PRD](#tier-1-architecture--core-patterns-required-reading)                             |
+| **Learn code organization**        | [FAB UI Architecture](#tier-1-architecture--core-patterns-required-reading)                           |
+| **See real examples**              | [Angular Patterns](#tier-2-development-guides)                                                        |
+| **Understand Mike's expectations** | [Mike's Workflow Patterns](#tier-3-quality-standards--mikes-bar)                                      |
+| **Check before committing**        | [Pre-Commit Checklist](./processes/mikes-workflow-patterns.mdc#pre-commit-checklist-mikes-standard)   |
+| **Fix console.log issues**         | [No Console.log](./code-standards/no-console-log.mdc)                                                |
+| **Write better commit messages**   | [Commit Conventions](./code-standards/commit-conventions.mdc)                                        |
+| **Use Modus components**           | [Modus Components](./styling/modus-components.mdc)                                                   |
+| **Check for ::ng-deep**            | [No ::ng-deep](./code-standards/no-ng-deep.mdc)                                                     |
+| **Implement a new feature**        | [Creating a New Feature](#creating-a-new-feature)                                                     |
 
 ---
 
-## 📚 Core Rule Sets (Priority Order)
+## Directory Structure
 
-### 🎯 Tier 1: Architecture & Core Patterns (REQUIRED READING)
+Rules are organized into the following categories:
 
-1. **[Corsa Unified PRD](./corsa-unified-prd.mdc)** - Product Requirements & Complete Specification
+```
+.cursor/rules/
+  README.md                 ← You are here
+  agents/                   ← AI agent workflow definitions & coordinator
+  angular/                  ← Angular framework patterns & component conventions
+  architecture/             ← Workspace structure, Nx, file organization, API contracts
+  code-standards/           ← TypeScript, code quality, commit conventions, lint bans
+  processes/                ← Development processes, implementation guides, workflow extraction
+  product/                  ← PRD, design patterns, domain glossary, feature flags
+  styling/                  ← CSS, layout, dark mode, Modus design system
+  testing/                  ← Testing standards & DevTools testing
+```
+
+---
+
+## Core Rule Sets (Priority Order)
+
+### Tier 1: Architecture & Core Patterns (REQUIRED READING)
+
+1. **[Corsa Unified PRD](./product/corsa-unified-prd.mdc)** - Product Requirements & Complete Specification
 
    - System overview and executive summary
    - Project & ecosystem integration (Trimble Connect, Project Sight)
@@ -35,7 +54,7 @@
    - Success metrics
    - **READ THIS FIRST** to understand what you're building
 
-2. **[fabui-design Architecture](./fabui-architecture.mdc)** ⭐ **CRITICAL**
+2. **[fabui-design Architecture](./architecture/fabui-architecture.mdc)** - CRITICAL
 
    - Directory structure (apps vs libs)
    - Two-component pattern (page + feature)
@@ -46,7 +65,7 @@
    - Shared styles and page containers
    - **This defines HOW we organize fabui-design code**
 
-3. **[Angular Patterns](./angular-patterns.mdc)** ⭐ **REQUIRED** (includes Modern Patterns)
+3. **[Angular Patterns](./angular/angular-patterns.mdc)** - REQUIRED (includes Modern Patterns)
 
    - NgRx Facade pattern (practical examples)
    - Signal-based reactivity (computed, effect, toSignal)
@@ -56,7 +75,7 @@
    - Component architecture
    - **Real-world patterns from Mike Warden's refactoring**
 
-4. **[NgRx State Management](./ngrx-state-management.mdc)** ⭐ **REQUIRED**
+4. **[NgRx State Management](./code-standards/ngrx-state-management.mdc)** - REQUIRED
 
    - Facade pattern (NEVER inject Store directly)
    - Actions (triplet pattern: action, success, failure)
@@ -67,7 +86,7 @@
    - Testing NgRx components
    - **This is how we manage shared state**
 
-5. **[Modus Components](./modus-components.mdc)** ⭐ **fabui-design ONLY**
+5. **[Modus Components](./styling/modus-components.mdc)** - fabui-design ONLY
    - Component naming: **ModusWc prefix + Component suffix** (ModusWcButtonComponent, ModusWcBadgeComponent, etc.)
    - HTML tags: **modus-wc- prefix** (`<modus-wc-button>`, `<modus-wc-badge>`, etc.)
    - No CUSTOM_ELEMENTS_SCHEMA required
@@ -77,9 +96,9 @@
 
 ---
 
-### 🛠️ Tier 2: Development Guides
+### Tier 2: Development Guides
 
-7. **[Component File Structure](./component-file-structure.mdc)** ⭐ **MANDATORY**
+6. **[Component File Structure](./angular/component-file-structure.mdc)** - MANDATORY
 
    - All components MUST use separate `.html` and `.scss` files
    - NO inline `template` or `styles` in `@Component` decorator
@@ -88,7 +107,7 @@
    - Migration guide for converting existing components
    - **This ensures maintainable, tooling-friendly components**
 
-8. **[TypeScript Standards](./typescript-standards.mdc)**
+7. **[TypeScript Standards](./code-standards/typescript-standards.mdc)**
 
    - Strict mode (required)
    - No `any` types
@@ -98,14 +117,14 @@
    - Null safety
    - Documentation with TSDoc
 
-9. **[Feature Flag Workflow](./feature-flag-workflow.mdc)**
+8. **[Feature Flag Workflow](./product/feature-flag-workflow.mdc)**
 
    - UI prototyping workflow
    - Engineering implementation workflow
    - Feature flag removal process
    - Granular feature flags pattern
 
-10. **[Testing Standards](./testing-standards.mdc)**
+9. **[Testing Standards](./testing/testing-standards.mdc)**
 
     - Test pyramid and coverage goals (80%+)
     - Unit testing (components, services, pipes)
@@ -114,7 +133,7 @@
     - Test utilities and helpers
     - Best practices (AAA pattern, descriptive names)
 
-11. **[Implementation Guides](./implementation-guides.mdc)**
+10. **[Implementation Guides](./processes/implementation-guides.mdc)**
     - Feature development workflows
     - Integration patterns
     - Code quality standards for AI-generated components
@@ -124,9 +143,9 @@
 
 ---
 
-### ✅ Tier 3: Quality Standards & Mike's Bar
+### Tier 3: Quality Standards & Mike's Bar
 
-11. **[Mike's Workflow Patterns](./mikes-workflow-patterns.mdc)** ⭐ **NEW - QUALITY CHECKLIST**
+11. **[Mike's Workflow Patterns](./processes/mikes-workflow-patterns.mdc)** - QUALITY CHECKLIST
 
     - **Mike's Golden Rule:** Production safety first
     - Feature flags default to `false` (controlled by Statsig)
@@ -136,9 +155,9 @@
     - Small, focused commits with clear messages
     - Proactive code quality maintenance
     - **Pre-commit checklist for every commit**
-    - See also: [No Console.log](./no-console-log.mdc), [Commit Conventions](./commit-conventions.mdc)
+    - See also: [No Console.log](./code-standards/no-console-log.mdc), [Commit Conventions](./code-standards/commit-conventions.mdc)
 
-12. **[Code Quality](./code-quality.mdc)**
+12. **[Code Quality](./code-standards/code-quality.mdc)**
     - SOLID principles
     - DRY, YAGNI, KISS
     - Code organization
@@ -150,83 +169,67 @@
 
 ---
 
-### 📖 Tier 4: Detailed References & Patterns
+### Tier 4: Detailed References & Patterns
 
-13. **[Commit Conventions](./commit-conventions.mdc)**
+13. **[Commit Conventions](./code-standards/commit-conventions.mdc)**
 
     - Conventional commit format
     - Good vs bad examples
     - Feature flag commits
     - Breaking changes
 
-14. **[No Console.log](./no-console-log.mdc)**
+14. **[No Console.log](./code-standards/no-console-log.mdc)**
 
     - Console.log prohibition details
     - Logger utility usage
     - Pre-commit search commands
 
-15. **[Modus Icons](./modus-icons.mdc)**
+15. **[Modus Icons](./styling/modus-icons.mdc)**
 
     - Available icon names
     - Icon usage patterns
     - Size and color customization
 
-16. **[Component Styling Principles](./component-styling-principles.mdc)**
+16. **[Component Styling Principles](./styling/component-styling-principles.mdc)**
 
-- Variants first, CSS last
-- Color variables and tokens
-- Spacing standards (rem units)
-- Icon implementation rules
+    - Variants first, CSS last
+    - Color variables and tokens
+    - Spacing standards (rem units)
+    - Icon implementation rules
 
-17. **[Page Layout Standards](./page-layout-standards.mdc)**
+17. **[Page Layout Standards](./styling/page-layout-standards.mdc)**
 
     - Page container patterns
     - Page header standards
     - Responsive breakpoints
 
-18. **[Fixed Header Pattern](./fixed-header-pattern.mdc)**
+18. **[Fixed Header Pattern](./styling/fixed-header-pattern.mdc)**
 
     - Sticky header implementation
     - Z-index hierarchy
     - Scroll behavior
 
-19. **[Modal Form Alignment Pattern](./modal-form-alignment-pattern.mdc)**
+19. **[Modal Form Alignment Pattern](./styling/modal-form-alignment-pattern.mdc)**
 
     - Modal form layout
     - Field alignment rules
     - Grid patterns
 
-20. **[Card Design Standards](./card-design-standards.mdc)**
+20. **[Card Design Standards](./styling/card-design-standards.mdc)**
 
     - Card height standards
     - Card grid layouts
     - Full-width patterns
 
-21. **[File Organization](./file-organization.mdc)**
+21. **[File Organization](./architecture/file-organization.mdc)**
     - File structure rules
     - Naming conventions
 
 ---
 
-### 🚀 Tier 5: Implementation Examples
+### Testing Tools
 
-22. **[Planner Implementation Guide](./planner-implementation-guide.mdc)**
-
-    - Planner feature architecture
-    - Drag-and-drop implementation
-    - Work package splitting
-    - Timeline management
-
-23. **[Enhanced Split Modal Implementation](./enhanced-split-modal-implementation.mdc)**
-    - Modal component patterns
-    - Split view implementation
-    - Form handling in modals
-
----
-
-### 🧪 Testing Tools
-
-24. **[Chrome DevTools Testing](./chrome-devtools-testing.mdc)**
+22. **[Chrome DevTools Testing](./testing/chrome-devtools-testing.mdc)**
     - Browser automation for testing
     - Page interaction and navigation
     - Element inspection
@@ -234,7 +237,7 @@
 
 ---
 
-## 🚀 Quick Start Checklist
+## Quick Start Checklist
 
 ### For New fabui-design Developers
 
@@ -249,7 +252,7 @@
 
 **Phase 2: Quality Standards (Day 1)**
 
-- [ ] **Read Mike's Workflow Patterns** ⭐ - Understand quality expectations (15 min)
+- [ ] **Read Mike's Workflow Patterns** - Understand quality expectations (15 min)
 - [ ] **Print Pre-Commit Checklist** - Keep at your desk
 - [ ] **Bookmark for reference** - Keep rules open while coding
 
@@ -257,7 +260,7 @@
 
 ### Before Your First Commit
 
-- [ ] Review [Mike's Workflow Patterns](./mikes-workflow-patterns.mdc) pre-commit checklist
+- [ ] Review [Mike's Workflow Patterns](./processes/mikes-workflow-patterns.mdc) pre-commit checklist
 - [ ] Verify feature flags are set to `false`
 - [ ] Remove any console.log statements
 - [ ] Ensure tests pass
@@ -265,7 +268,7 @@
 
 ---
 
-## 📋 Creating a New Feature
+## Creating a New Feature
 
 ### Step-by-Step Process
 
@@ -330,39 +333,39 @@ npx nx serve fabui-design
 
 ---
 
-## 🎯 Key fabui-design Principles
+## Key fabui-design Principles
 
 ### ALWAYS
 
-✅ Use standalone components  
-✅ Use modern control flow (`@if`, `@for`)  
-✅ Use signals for local state  
-✅ Use Modus components (`ModusWc*Component` from `@hcworkspace/fabui-design/ui-components`)  
-✅ Use DevExtreme for grids  
-✅ Use NgRx Facade pattern (never inject Store)  
-✅ Use `takeUntilDestroyed()` for subscriptions  
-✅ Place code in `libs/fabui-design/<domain>/` (not `apps/fabui-design/src/app/`)  
-✅ Use two-component pattern (page + feature)  
-✅ Import via path aliases (`@hcworkspace/fabui-design/<domain>/*`)  
-✅ Write unit tests with 80%+ coverage  
-✅ Follow TypeScript strict mode (no `any`)
+- Use standalone components
+- Use modern control flow (`@if`, `@for`)
+- Use signals for local state
+- Use Modus components (`ModusWc*Component` from `@hcworkspace/fabui-design/ui-components`)
+- Use DevExtreme for grids
+- Use NgRx Facade pattern (never inject Store)
+- Use `takeUntilDestroyed()` for subscriptions
+- Place code in `libs/fabui-design/<domain>/` (not `apps/fabui-design/src/app/`)
+- Use two-component pattern (page + feature)
+- Import via path aliases (`@hcworkspace/fabui-design/<domain>/*`)
+- Write unit tests with 80%+ coverage
+- Follow TypeScript strict mode (no `any`)
 
 ### NEVER
 
-❌ Don't inject Store directly (use Facade)  
-❌ Don't use old control flow (`*ngIf`, `*ngFor`)  
-❌ Don't use `any` type  
-❌ Don't put feature code in `apps/fabui-design/src/app/`  
-❌ Don't use relative imports across libraries  
-❌ Don't use direct Modus imports (use Modus components from `@hcworkspace/fabui-design/ui-components`)  
-❌ Don't manually manage subscriptions (use `takeUntilDestroyed()`)  
-❌ Don't create single-component routes (use page + feature pattern)  
-❌ Don't skip barrel exports in `index.ts`  
-❌ Don't skip unit tests
+- Don't inject Store directly (use Facade)
+- Don't use old control flow (`*ngIf`, `*ngFor`)
+- Don't use `any` type
+- Don't put feature code in `apps/fabui-design/src/app/`
+- Don't use relative imports across libraries
+- Don't use direct Modus imports (use Modus components from `@hcworkspace/fabui-design/ui-components`)
+- Don't manually manage subscriptions (use `takeUntilDestroyed()`)
+- Don't create single-component routes (use page + feature pattern)
+- Don't skip barrel exports in `index.ts`
+- Don't skip unit tests
 
 ---
 
-## 🏛️ fabui-design Architecture Overview
+## fabui-design Architecture Overview
 
 ```
 apps/fabui-design/                          # Application shell ONLY
@@ -392,19 +395,15 @@ libs/fabui-design/                         # Feature code organized by domain
 │   └── util/                        # Shared utilities
 │
 └── ui-components/                   # Modus UI component wrappers
-
-libs/fabui-design/ui-components/     # Modus UI components
-libs/fabui-design/shared/feature/   # Shared feature components
 ```
 
 ---
 
-## 📊 State Management Pattern
+## State Management Pattern
 
-### Component → Facade → NgRx
+### Component -> Facade -> NgRx
 
 ```typescript
-// ✅ CORRECT: fabui-design pattern
 import { DataAccessFacade } from '@hcworkspace/fabui-design/shared/data-access';
 
 @Component({...})
@@ -413,7 +412,6 @@ export class MyComponent {
   loading = signal(false);
 
   constructor(private facade: DataAccessFacade) {
-    // Subscribe to facade observables
     this.facade.projects$
       .pipe(takeUntilDestroyed())
       .subscribe(projects => this.projects.set(projects));
@@ -424,98 +422,14 @@ export class MyComponent {
   }
 
   ngOnInit(): void {
-    // Dispatch via facade method
     this.facade.getProjects();
   }
 }
 ```
 
-```typescript
-// ❌ WRONG: Never inject Store
-import { Store } from '@ngrx/store';
-
-@Component({...})
-export class MyComponent {
-  constructor(private store: Store) {} // Don't do this!
-}
-```
-
 ---
 
-## 🎨 Modus Component Pattern
-
-```typescript
-// ✅ CORRECT: fabui-design uses Modus components
-import { ModusWcButtonComponent, ModusWcBadgeComponent } from '@hcworkspace/fabui-design/ui-components';
-
-@Component({
-  selector: 'fabui-my-component',
-  standalone: true,
-  imports: [CommonModule, ModusWcButtonComponent, ModusWcBadgeComponent],
-  // NO CUSTOM_ELEMENTS_SCHEMA needed
-  template: `
-    <div class="card">
-      <modus-wc-button>Click Me</modus-wc-button>
-      <modus-wc-badge color="primary">New</modus-wc-badge>
-    </div>
-  `,
-})
-export class MyComponent {}
-```
-
----
-
-## 🧪 Testing Pattern
-
-```typescript
-// ✅ CORRECT: Test with mocked Facade
-describe('MyComponent', () => {
-  let component: MyComponent;
-  let facade: jasmine.SpyObj<DataAccessFacade>;
-
-  beforeEach(() => {
-    const facadeSpy = jasmine.createSpyObj('DataAccessFacade', ['getProjects'], {
-      projects$: of([mockProject]),
-      loading$: of(false),
-      error$: of(null),
-    });
-
-    TestBed.configureTestingModule({
-      imports: [MyComponent],
-      providers: [{ provide: DataAccessFacade, useValue: facadeSpy }],
-    });
-
-    facade = TestBed.inject(DataAccessFacade) as jasmine.SpyObj<DataAccessFacade>;
-    component = TestBed.createComponent(MyComponent).componentInstance;
-  });
-
-  it('should load projects on init', () => {
-    component.ngOnInit();
-    expect(facade.getProjects).toHaveBeenCalled();
-  });
-});
-```
-
----
-
-## 🚫 Common Mistakes
-
-| ❌ Don't                                          | ✅ Do                                                                                     |
-| ------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| Put models in `apps/fabui-design/src/app/models/` | Put in `libs/fabui-design/<domain>/model/` or `<domain>/data-access/`                     |
-| Inject Store directly                             | Use DataAccessFacade                                                                      |
-| Use `*ngIf`, `*ngFor`                             | Use `@if`, `@for`                                                                         |
-| Use `any` type                                    | Use proper types                                                                          |
-| Use relative imports across libs                  | Use `@hcworkspace/fabui-design/<domain>/*`                                                |
-| Forget barrel exports                             | Always export in `index.ts`                                                               |
-| Single component for routes                       | Use page + feature components                                                             |
-| Manual subscription cleanup                       | Use `takeUntilDestroyed()`                                                                |
-| Use direct Modus imports                          | Use Modus components (`ModusWc*Component` from `@hcworkspace/fabui-design/ui-components`) |
-| Skip unit tests                                   | Write tests (80%+ coverage)                                                               |
-
----
-
-## 📖 Additional Resources
+## Additional Resources
 
 ### Official Documentation
 
@@ -536,25 +450,6 @@ describe('MyComponent', () => {
 
 ---
 
-## 💡 Pro Tips
-
-1. **Read Corsa Unified PRD first** - Understand what you're building
-2. **Follow fabui-design Architecture** - Code organization is critical
-3. **Use the Facade pattern** - Never inject Store directly
-4. **Use Modus components** - fabui-design uses `ModusWc*Component` from `@hcworkspace/fabui-design/ui-components`
-5. **Use DevExtreme for grids** - Advanced grid functionality
-6. **Use signals** - Modern reactive state management
-7. **Use `takeUntilDestroyed()`** - Automatic subscription cleanup
-8. **Write tests** - 80%+ coverage target
-9. **Keep it clean** - Follow SOLID principles
-10. **Ask questions** - Better to clarify than assume
-
----
-
-**Version:** 2.0  
-**Last Updated:** December 2025  
+**Version:** 3.0
+**Last Updated:** April 2026
 **Maintained by:** fabui-design Development Team
-
----
-
-💡 **Tip:** Use `@rules` in Cursor to reference these guidelines while coding!

@@ -1,58 +1,56 @@
-<div id="selectModelContainer" *transloco="let t; read: 'quantityTakeoffFeature'">
-  <div class="import-item-types-panel">
-    <div class="import-item-types-header">{{ t('itemTypes.importItemTypesHeader') }}</div>
-    <label id="select-all-item-types-label">
-      <input type="checkbox" [checked]="allItemTypesSelected" (change)="toggleSelectAll($event)" />
-      <span>{{ t('itemTypes.selectAllCheckbox') }}</span>
-    </label>
+<div class="import-item-types-panel" *transloco="let t; read: 'quantityTakeoffFeature'">
+  <div class="import-item-types-header">{{ t('itemTypes.importItemTypesHeader') }}</div>
+  <label id="select-all-item-types-label">
+    <input type="checkbox" [checked]="allItemTypesSelected" (change)="toggleSelectAll($event)" />
+    <span>{{ t('itemTypes.selectAllCheckbox') }}</span>
+  </label>
 
-    <div class="item-types-grouped-list">
-      @for (group of allItemTypeGroups; track group.id) {
-        @if (group.items?.length > 0) {
-          <div class="item-type-group">
-            <!-- Group Header -->
-            <div class="item-type-group-header">
-              <div class="group-left">
-                <input
-                  type="checkbox"
-                  class="group-checkbox"
-                  [checked]="isItemTypeGroupSelected(group)"
-                  (change)="toggleItemTypeGroupSelection(group, $event)"
-                />
-                <span class="group-label">{{ t('categories.' + group.category) }}</span>
-              </div>
-              <span class="expand-icon" [class.expanded]="group.expanded" (click)="toggleGroupExpansion(group)"></span>
+  <div class="item-types-grouped-list">
+    @for (group of allItemTypeGroups; track group.id) {
+      @if (group.items?.length > 0) {
+        <div class="item-type-group">
+          <!-- Group Header -->
+          <div class="item-type-group-header">
+            <div class="group-left">
+              <input
+                type="checkbox"
+                class="group-checkbox"
+                [checked]="isItemTypeGroupSelected(group)"
+                (change)="toggleItemTypeGroupSelection(group, $event)"
+              />
+              <span class="group-label">{{ t('categories.' + group.category) }}</span>
             </div>
-
-            <!-- Group Items (collapsible) -->
-            @if (group.expanded) {
-              <div class="group-items">
-                @for (itemType of group.items; track itemType.id) {
-                  <label class="item-type-option">
-                    <input
-                      type="checkbox"
-                      class="item-type-checkbox"
-                      [checked]="isItemTypeSelected(itemType)"
-                      (change)="toggleItemTypeSelection(itemType, $event)"
-                    />
-                    <span>{{ t('itemTypes.' + itemType.id) }}</span>
-                  </label>
-                }
-              </div>
-            }
+            <span class="expand-icon" [class.expanded]="group.expanded" (click)="toggleGroupExpansion(group)"></span>
           </div>
-        } @else {
-          <label class="item-type-option">
-            <input
-              type="checkbox"
-              class="item-type-checkbox"
-              [checked]="isItemTypeSelected(group)"
-              (change)="toggleItemTypeSelection(group, $event)"
-            />
-            <span>{{ t('itemTypes.' + group.id) }}</span>
-          </label>
-        }
+
+          <!-- Group Items (collapsible) -->
+          @if (group.expanded) {
+            <div class="group-items">
+              @for (itemType of group.items; track itemType.id) {
+                <label class="item-type-option">
+                  <input
+                    type="checkbox"
+                    class="item-type-checkbox"
+                    [checked]="isItemTypeSelected(itemType)"
+                    (change)="toggleItemTypeSelection(itemType, $event)"
+                  />
+                  <span>{{ t('itemTypes.' + itemType.id) }}</span>
+                </label>
+              }
+            </div>
+          }
+        </div>
+      } @else {
+        <label class="item-type-option">
+          <input
+            type="checkbox"
+            class="item-type-checkbox"
+            [checked]="isItemTypeSelected(group)"
+            (change)="toggleItemTypeSelection(group, $event)"
+          />
+          <span>{{ t('itemTypes.' + group.id) }}</span>
+        </label>
       }
-    </div>
+    }
   </div>
 </div>

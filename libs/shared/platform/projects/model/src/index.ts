@@ -3,7 +3,6 @@ export * from './lib/models/address/address-request';
 export * from './lib/models/address/address-response';
 export * from './lib/models/connect-license';
 export * from './lib/models/connect-project-account';
-export * from './lib/models/file-processing-status';
 export * from './lib/models/file-upload-response';
 export * from './lib/models/folder-response';
 export * from './lib/models/license';

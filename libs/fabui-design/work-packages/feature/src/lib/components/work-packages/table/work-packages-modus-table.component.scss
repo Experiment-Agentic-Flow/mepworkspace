@@ -631,4 +631,65 @@
   }
 }
 
+// Actions column
+.col-actions {
+  width: 80px;
+  min-width: 80px;
+  max-width: 80px;
+  text-align: center;
+}
+
+.row-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.action-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: var(--fab-radius-sm);
+  background: none;
+  color: var(--fab-color-text-secondary);
+  cursor: pointer;
+  opacity: 0;
+  transition:
+    opacity 150ms ease-out,
+    background-color 150ms ease-out,
+    color 150ms ease-out;
+
+  .wp-row:hover & {
+    opacity: 1;
+  }
+
+  &:hover {
+    background-color: var(--fab-color-surface-secondary);
+  }
+
+  &.edit:hover {
+    color: var(--modus-wc-color-primary);
+  }
+
+  &.delete:hover {
+    color: var(--modus-wc-color-error);
+  }
+}
+
+.skeleton-actions {
+  display: inline-flex;
+  gap: 0.375rem;
+}
+
+.skeleton-icon {
+  width: 20px;
+  height: 20px;
+  border-radius: var(--fab-radius-sm);
+  background-color: var(--fab-color-surface-tertiary);
+}
+
 // Dark mode handled automatically via --fab-* global variables
