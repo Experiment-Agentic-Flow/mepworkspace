@@ -1,0 +1,69 @@
+---
+description: "API data contract patterns for search, pagination, and filtering. Use when building search endpoints, data services, or paginated list features."
+globs: ""
+alwaysApply: false
+---
+
+# API Data Patterns
+
+Standard data contract for all search/list endpoints in fabui-design, aligned with the architect's ADR documents in `apps/fabui-design/docs/adr/`.
+
+## Response Contract
+
+All paginated search endpoints must return `SearchResponse<T, M>`:
+
+```typescript
+import { SearchResponse } from '@hcworkspace/fabui-design/shared/util';
+
+// Basic usage
+SearchResponse<WorkPackage>
+
+// With domain-specific metadata
+SearchResponse<Project, ProjectAggregateStats>
+```
+
+**Shape:**
+- `data: T[]` -- items for the current page
+- `pagination: PaginationMetadata` -- pageIndex, pageSize, totalItems, totalPages, hasPrevious, hasNext
+- `search?: SearchCriteria` -- echo of search criteria (optional)
+- `sort?: SortField[]` -- echo of sort options (optional)
+- `meta?: M` -- domain-specific metadata like aggregate stats (optional)
+
+## Request Contract (ADR reference)
+
+The ADR defines `SearchRequest` with `search` (keyword + filters), `pagination`, and `sort`. Currently, service method **parameters** stay domain-specific for ease of prototyping (e.g., `WorkPackageFilter`, `page/pageSize`). The response shape is the aligned part.
+
+## Mock Data Toggle
+
+`DataAccessFacade.mockDataMode` (persisted in localStorage) switches between mock and real API. Both paths must return the same `SearchResponse<T>` shape. Use `mockSearchResponse()` helper for the mock path:
+
+```typescript
+import { mockSearchResponse } from '@hcworkspace/fabui-design/shared/util';
+
+const response = mockSearchResponse(MOCK_ITEMS, pageIndex, pageSize, {
+  keywordFilter: (item) => item.name.includes(keyword),
+  sortCompare: (a, b) => a.name.localeCompare(b.name),
+  meta: { aggregateStat: 42 },
+});
+```
+
+## Filter Operators (from ADR-002)
+
+| Field Type | Valid Operators |
+|------------|----------------|
+| String     | `eq`, `ne` |
+| Boolean    | `beq`, `bne` |
+| DateTime   | `between`, `gte`, `lte`, `gt`, `lt` |
+| Number     | `eq`, `ne`, `between`, `gte`, `lte`, `gt`, `lt` |
+
+## Non-Paginated Endpoints
+
+Methods returning all items (e.g., `getWorkPackages()`, `getWorkPackageById()`) stay as `Observable<T[]>` or `Observable<T>`. Only paginated search endpoints use `SearchResponse<T>`.
+
+## Shared Models Location
+
+All search/pagination interfaces live in `@hcworkspace/fabui-design/shared/util`:
+- `SearchRequest`, `SearchCriteria`, `KeywordSearch`, `FilterGroup`, `FilterCondition`
+- `SearchResponse`, `PaginationMetadata`
+- `SortField`, `PaginationCriteria`, `FilterOperator`, `FilterValue`
+- `mockSearchResponse` helper

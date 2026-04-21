@@ -163,6 +163,7 @@ export interface IFabItem {
   isTagged?: true | false | 'some';
   tagHangers?: boolean;
   fabDataAssembly?: FabDataAssembly;
+  materials?: string[];
 
   // Work package-specific data
   workPackageColor?: string; // Display color for work package colorization
@@ -259,6 +260,12 @@ export interface WorkPackageCreateRequest {
   endDate?: Date;
   color?: string;
   description?: string;
+  status?: string;
+  tags?: string[];
+  workshopSlug?: string;
+  workAreaSlug?: string;
+  vdcDueDate?: Date | string;
+  fabricationStartDate?: Date | string;
 }
 
 /**

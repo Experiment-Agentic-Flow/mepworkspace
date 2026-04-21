@@ -71,6 +71,12 @@ export class ViewerStateMachineService {
    */
   readonly modeOverrides = signal<Map<ViewerState, ModeSettingsOverride>>(new Map());
 
+  private static readonly MODE_OVERRIDES_STORAGE_KEY = 'fabui-viewer-mode-overrides-v1';
+
+  constructor() {
+    this.hydrateModeOverridesFromStorage();
+  }
+
   /** Effective colorByMode: respects per-state override when present. */
   readonly effectiveColorByMode = computed<ColorByMode>(() => {
     const override = this.modeOverrides().get(this.currentState());
@@ -113,8 +119,49 @@ export class ViewerStateMachineService {
     this.modeOverrides.update((map) => {
       const next = new Map(map);
       next.set(state, override);
+      this.persistModeOverridesToStorage(next);
       return next;
     });
+  }
+
+  private hydrateModeOverridesFromStorage(): void {
+    if (typeof localStorage === 'undefined') {
+      return;
+    }
+    try {
+      const raw = localStorage.getItem(ViewerStateMachineService.MODE_OVERRIDES_STORAGE_KEY);
+      if (!raw) {
+        return;
+      }
+      const parsed = JSON.parse(raw) as Record<string, ModeSettingsOverride>;
+      const next = new Map<ViewerState, ModeSettingsOverride>();
+      const validStates = new Set<string>(Object.values(ViewerState));
+      for (const key of Object.keys(parsed)) {
+        if (validStates.has(key) && parsed[key]) {
+          next.set(key as ViewerState, parsed[key]);
+        }
+      }
+      if (next.size > 0) {
+        this.modeOverrides.set(next);
+      }
+    } catch {
+      /* ignore corrupt storage */
+    }
+  }
+
+  private persistModeOverridesToStorage(map: Map<ViewerState, ModeSettingsOverride>): void {
+    if (typeof localStorage === 'undefined') {
+      return;
+    }
+    try {
+      const obj: Record<string, ModeSettingsOverride> = {};
+      map.forEach((v, k) => {
+        obj[k] = v;
+      });
+      localStorage.setItem(ViewerStateMachineService.MODE_OVERRIDES_STORAGE_KEY, JSON.stringify(obj));
+    } catch {
+      /* ignore quota / private mode */
+    }
   }
 
   readonly bomGroupingMode = computed<BomGroupingMode>(() => {
@@ -706,18 +753,25 @@ export class ViewerStateMachineService {
       : allElementIds;
 
     const effectiveColor = subFocusActive ? config.colorByMode : this.effectiveColorByMode();
-    switch (effectiveColor) {
-      case 'assemblies':
-        await viewer.colorizeByAssemblies(assemblies, colorableIds);
-        break;
-      case 'workPackages':
-        await viewer.colorizeByWorkPackages(workPackages, assemblies, colorableIds);
-        break;
-      case 'status':
-        await viewer.colorizeByStatus(assemblies, colorableIds);
-        break;
-      default:
-        break;
+
+    // Skip standard colorization when the transparency rule will apply colored ghosts,
+    // because colorizeByAssemblies ghosts unassigned parts (which must stay full brightness
+    // in creation mode).
+    const colorHandledByTransparencyRule = config.transparencyRule && effectiveColor !== 'default';
+    if (!colorHandledByTransparencyRule) {
+      switch (effectiveColor) {
+        case 'assemblies':
+          await viewer.colorizeByAssemblies(assemblies, colorableIds);
+          break;
+        case 'workPackages':
+          await viewer.colorizeByWorkPackages(workPackages, assemblies, colorableIds);
+          break;
+        case 'status':
+          await viewer.colorizeByStatus(assemblies, colorableIds);
+          break;
+        default:
+          break;
+      }
     }
 
     // --- Silent Filter (after colorization so opacity-0 overrides colors) ---
@@ -732,7 +786,28 @@ export class ViewerStateMachineService {
     if (config.transparencyRule && this.assignedElementIds.size > 0) {
       const ghostIds = Array.from(this.assignedElementIds).filter((id) => allElementIds.includes(id));
       if (ghostIds.length > 0) {
-        await viewer.setElementsGhosted(ghostIds);
+        if (effectiveColor !== 'default') {
+          // Colored ghost: apply each assembly's color at reduced opacity
+          const GHOST_OPACITY = 0.25;
+          const coloredIds = new Set<string>();
+          for (const assembly of assemblies) {
+            if (assembly.assemblyColor && assembly.itemIds?.length) {
+              const ids = assembly.itemIds.filter(
+                (id) => this.assignedElementIds.has(id) && allElementIds.includes(id)
+              );
+              if (ids.length > 0) {
+                await viewer.colorizeElements(ids, assembly.assemblyColor, GHOST_OPACITY);
+                ids.forEach((id) => coloredIds.add(id));
+              }
+            }
+          }
+          const remaining = ghostIds.filter((id) => !coloredIds.has(id));
+          if (remaining.length > 0) {
+            await viewer.setElementsGhosted(remaining);
+          }
+        } else {
+          await viewer.setElementsGhosted(ghostIds);
+        }
       }
     }
 

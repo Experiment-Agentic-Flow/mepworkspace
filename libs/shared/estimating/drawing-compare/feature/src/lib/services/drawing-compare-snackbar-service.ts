@@ -18,7 +18,7 @@ export class DrawingCompareSnackbarService {
     if (isShown) {
       this.manualAlignStepOneConfig = {
         id: 'manualAlignStepOne',
-        content: this.translocoService.translate('sharedAnnotations.drawingCompare.firstManualAlignToastMsg'),
+        content: this.translocoService.translate('sharedDrawingCompareFeature.alignment.firstManualAlignToastMsg'),
         type: 'snack-info',
         icon: 'fa fa-check-circle',
       };
@@ -31,7 +31,7 @@ export class DrawingCompareSnackbarService {
     if (isShown) {
       this.manualAlignStepTwoConfig = {
         id: 'manualAlignStepTwo',
-        content: this.translocoService.translate('sharedAnnotations.drawingCompare.secondManualAlignToastMsg'),
+        content: this.translocoService.translate('sharedDrawingCompareFeature.alignment.secondManualAlignToastMsg'),
         type: 'snack-info',
         icon: 'fa fa-check-circle',
       };
@@ -44,7 +44,7 @@ export class DrawingCompareSnackbarService {
     if (isShown) {
       this.autoAlignSuccessConfig = {
         id: 'autoAlignSuccess',
-        content: this.translocoService.translate('sharedAnnotations.drawingCompare.autoAlignSuccessToastMsg'),
+        content: this.translocoService.translate('sharedDrawingCompareFeature.alignment.autoAlignSuccessToastMsg'),
         type: 'snack-success',
         icon: 'fa fa-check-circle',
       };
@@ -57,7 +57,7 @@ export class DrawingCompareSnackbarService {
     if (isShown) {
       this.manualAlignSuccessConfig = {
         id: 'manualAlignmentSuccess',
-        content: this.translocoService.translate('sharedAnnotations.drawingCompare.manualAlignSuccessToastMsg'),
+        content: this.translocoService.translate('sharedDrawingCompareFeature.alignment.manualAlignSuccessToastMsg'),
         type: 'snack-success',
         icon: 'fa fa-check-circle',
       };
@@ -70,7 +70,7 @@ export class DrawingCompareSnackbarService {
     if (isShown) {
       this.realignSuccessConfig = {
         id: 'realignSuccess',
-        content: this.translocoService.translate('sharedAnnotations.drawingCompare.realignSuccessToastMsg'),
+        content: this.translocoService.translate('sharedDrawingCompareFeature.alignment.realignSuccessToastMsg'),
         type: 'snack-success',
         icon: 'fa fa-check-circle',
       };

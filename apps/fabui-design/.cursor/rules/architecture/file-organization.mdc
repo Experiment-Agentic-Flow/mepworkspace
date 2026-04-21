@@ -1,0 +1,208 @@
+---
+description: "File organization rules. Ensures new files are placed in the correct location within the fabui-design app."
+globs: ""
+alwaysApply: true
+---
+
+# File Organization Rules
+
+## CRITICAL: File Location Rules
+
+### NEVER Create These Folders/Files
+
+**NEVER create files in these locations:**
+
+1. `analysis/` folder - Do NOT create analysis reports, summaries, or documentation here
+2. `.cursor/rules/` (workspace root) - Do NOT create rules at workspace level
+3. `docs/` at workspace root - Do NOT create documentation at workspace root
+
+### ALWAYS Use These Locations
+
+**For FAB UI Rules:**
+
+All rules live under `apps/fabui-design/.cursor/rules/` in categorized subdirectories:
+
+```
+apps/fabui-design/.cursor/rules/
+  README.md               ← Master index
+  agents/                 ← AI agent workflow definitions & coordinator
+  angular/                ← Angular framework patterns & component conventions
+  architecture/           ← Workspace structure, Nx, file organization, API contracts
+  code-standards/         ← TypeScript, code quality, commit conventions, lint bans
+  processes/              ← Development processes, implementation guides, workflow extraction
+  product/                ← PRD, design patterns, domain glossary, feature flags
+  styling/                ← CSS, layout, dark mode, Modus design system
+  testing/                ← Testing standards & DevTools testing
+```
+
+**For FAB UI Documentation:**
+
+All docs live under `apps/fabui-design/docs/` in categorized subdirectories:
+
+```
+apps/fabui-design/docs/
+  README.md               ← Master index
+  INDEX.md                ← Categorized quick-reference index
+  adr/                    ← Architecture Decision Records
+  architecture/           ← Integration, refactoring, Modus overrides
+  features/               ← Feature-specific implementation guides
+  frds/                   ← Feature Requirements Documents
+  guides/                 ← Process guides (Gherkin, workflow extraction)
+  reference/              ← Domain glossary, Jira epic map
+  responsive/             ← Responsive design system documentation
+  templates/              ← Prompt & document templates for agent workflows
+  testing/                ← Unit testing and Angular 18 testing guides
+  troubleshooting/        ← Fix guides and investigations
+  workflow-extractions/   ← Gherkin extractions and user stories per feature
+```
+
+### When Creating New Rules
+
+**Before creating ANY new rule, ask:**
+
+1. **Is this a FAB UI rule?** -> Pick the right subdirectory under `apps/fabui-design/.cursor/rules/`
+2. **Is this HCUI rule?** -> `apps/hcui/.cursor/rules/`
+3. **Is this ECUI rule?** -> `apps/ecui/.cursor/rules/`
+4. **Is this workspace-wide?** -> Check if it already exists, don't create duplicates
+
+**Rule subdirectory guide:**
+
+| Rule is about... | Place in... |
+|---|---|
+| AI agent workflow (design, stories, Jira, review) | `agents/` |
+| Angular patterns, components, templates, snippets | `angular/` |
+| Workspace structure, Nx, file organization, API | `architecture/` |
+| TypeScript, code quality, commits, lint bans, NgRx | `code-standards/` |
+| Dev processes, implementation, workflow extraction | `processes/` |
+| PRD, design patterns, glossary, feature flags | `product/` |
+| CSS, layout, dark mode, Modus, icons | `styling/` |
+| Testing standards, DevTools testing | `testing/` |
+
+### When Creating New Documentation
+
+**Doc subdirectory guide:**
+
+| Doc is about... | Place in... |
+|---|---|
+| Architecture decision | `adr/` |
+| Integration, refactoring, system architecture | `architecture/` |
+| Feature implementation guide or checklist | `features/` |
+| Feature requirements document | `frds/` |
+| Process guide (Gherkin, workflow) | `guides/` |
+| Domain terms, Jira mappings | `reference/` |
+| Responsive design | `responsive/` |
+| Prompt or document templates | `templates/` |
+| Testing guides | `testing/` |
+| Troubleshooting, fix guides, investigations | `troubleshooting/` |
+| Gherkin extraction + user stories | `workflow-extractions/` |
+
+### Common Mistakes to Avoid
+
+**Mistake 1: Creating analysis folder**
+```
+WRONG: analysis/modus-compliance-report.md
+CORRECT: Don't create this at all - just discuss findings
+```
+
+**Mistake 2: Creating rules at workspace root**
+```
+WRONG: .cursor/rules/component-styling-principles.mdc
+CORRECT: apps/fabui-design/.cursor/rules/styling/component-styling-principles.mdc
+```
+
+**Mistake 3: Creating docs at workspace root**
+```
+WRONG: docs/implementation-guide.md
+CORRECT: apps/fabui-design/docs/features/implementation-guide.md
+```
+
+**Mistake 4: Placing rules in the wrong subdirectory**
+```
+WRONG: apps/fabui-design/.cursor/rules/agents/typescript-standards.mdc
+CORRECT: apps/fabui-design/.cursor/rules/code-standards/typescript-standards.mdc
+```
+
+### Correct File Structure
+
+```
+mepworkspace/
+├── apps/
+│   ├── fabui-design/
+│   │   ├── .cursor/
+│   │   │   └── rules/               <- FAB UI rules (organized by category)
+│   │   │       ├── README.md
+│   │   │       ├── agents/
+│   │   │       ├── angular/
+│   │   │       ├── architecture/
+│   │   │       ├── code-standards/
+│   │   │       ├── processes/
+│   │   │       ├── product/
+│   │   │       ├── styling/
+│   │   │       └── testing/
+│   │   └── docs/                    <- FAB UI docs (organized by category)
+│   │       ├── README.md
+│   │       ├── INDEX.md
+│   │       ├── adr/
+│   │       ├── architecture/
+│   │       ├── features/
+│   │       ├── frds/
+│   │       ├── guides/
+│   │       ├── reference/
+│   │       ├── responsive/
+│   │       ├── templates/
+│   │       ├── testing/
+│   │       ├── troubleshooting/
+│   │       └── workflow-extractions/
+│   ├── hcui/
+│   │   └── .cursor/
+│   │       └── rules/              <- HCUI rules HERE
+│   └── ecui/
+│       └── .cursor/
+│           └── rules/              <- ECUI rules HERE
+└── .github/
+    └── instructions/               <- Workspace-wide instructions HERE
+```
+
+### Decision Tree
+
+```
+Need to create a file?
+|
+|- Is it a Cursor rule for FAB UI?
+|  |- YES -> Pick subdirectory under apps/fabui-design/.cursor/rules/
+|
+|- Is it a Cursor rule for HCUI?
+|  |- YES -> apps/hcui/.cursor/rules/filename.mdc
+|
+|- Is it workspace-wide instruction?
+|  |- YES -> .github/instructions/filename.md (check if exists first!)
+|
+|- Is it FAB UI documentation?
+|  |- YES -> Pick subdirectory under apps/fabui-design/docs/
+|
+|- Is it analysis/report/summary?
+   |- YES -> DON'T CREATE IT - Just discuss findings in chat
+```
+
+### Checklist Before Creating Files
+
+- [ ] NOT creating `analysis/` folder
+- [ ] NOT creating files in `.cursor/rules/` (workspace root)
+- [ ] NOT creating files in `docs/` (workspace root)
+- [ ] Creating in the correct subdirectory under `apps/fabui-design/.cursor/rules/` or `apps/fabui-design/docs/`
+- [ ] Verified no duplicate rule already exists
+- [ ] Using `.mdc` extension for Cursor rules
+- [ ] Using descriptive kebab-case filename
+- [ ] Updated README.md / INDEX.md after adding new files
+
+---
+
+## Summary
+
+1. NEVER create `analysis/` folder
+2. NEVER create rules in `.cursor/rules/` (workspace root)
+3. ALWAYS place FAB UI rules in the appropriate subdirectory under `apps/fabui-design/.cursor/rules/`
+4. ALWAYS place FAB UI docs in the appropriate subdirectory under `apps/fabui-design/docs/`
+5. ALWAYS check if a rule already exists before creating a new one
+
+**When in doubt:** Check the README.md index files and follow the established structure!

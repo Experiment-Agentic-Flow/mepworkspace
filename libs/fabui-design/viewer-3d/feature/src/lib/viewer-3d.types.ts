@@ -13,9 +13,21 @@ export interface ViewerSettingsLike {
   darkModeMaterials?: boolean;
 }
 
+/** Minimal camera surface for 3D→screen projection (matches web3d viewer). */
 export interface ViewerCameraLike {
   fitToView?: (modelId?: string) => Promise<unknown> | unknown;
+  /** Column-major 4×4 projection matrix */
+  projectionMatrix?: { elements: Float32Array | number[] };
+  /** World matrix of the camera */
+  matrixWorld?: { elements: Float32Array | number[] };
+  /** Inverse world matrix (view matrix) */
+  matrixWorldInverse?: { elements: Float32Array | number[] };
 }
+
+/** Untyped plugin bag on the web3d viewer (ThreejsPlugin, etc.). */
+export type ViewerPluginsLike = Record<string, unknown> & {
+  get?: (ctor: unknown) => unknown;
+};
 
 export interface ViewerInstanceLike {
   getModels?: () => ViewerModelLike[];
@@ -28,11 +40,14 @@ export interface ViewerInstanceLike {
   getObjectProperties?: (id: string) => Promise<unknown>;
   getProperties?: (id: string) => Promise<unknown>;
   getObjectBounds?: (id: string) => Promise<unknown>;
+  /** Plugin registry (ThreejsPlugin under name `threejs`). */
+  plugins?: ViewerPluginsLike;
 }
 
 export interface TcFabViewerElement extends HTMLElement {
   state?: string;
   showToolbar?: boolean;
+  showContextualToolbar?: boolean;
   formattingSettings?: Record<string, unknown>;
   modelData?: ArrayBuffer;
   modelId?: string;
