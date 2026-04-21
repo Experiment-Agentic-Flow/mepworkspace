@@ -20,6 +20,14 @@
 
 ## 1. CATEGORY NAME 1
 
+### Flow Diagram
+
+```mermaid
+flowchart LR
+    StateA["State A"] -->|"User action"| StateB["State B"]
+    StateB -->|"Another action"| StateC["State C"]
+```
+
 ### 1.1 First Scenario Title
 
 ```gherkin
@@ -43,6 +51,13 @@ THEN [expected outcome]
 
 ## 2. CATEGORY NAME 2
 
+### Flow Diagram
+
+```mermaid
+flowchart LR
+    StateA["State A"] -->|"User action"| StateB["State B"]
+```
+
 ### 2.1 First Scenario Title
 
 ```gherkin
@@ -65,6 +80,13 @@ THEN [expected outcome]
 
 ## 3. CATEGORY NAME 3
 
+### Flow Diagram
+
+```mermaid
+flowchart LR
+    StateA["State A"] -->|"User action"| StateB["State B"]
+```
+
 ### 3.1 First Scenario Title
 
 ```gherkin
@@ -85,6 +107,41 @@ THEN [expected outcome]
 | 2         | Category Name 2 | [count]                     |
 | 3         | Category Name 3 | [count]                     |
 | **Total** |                 | **[total count] scenarios** |
+
+---
+
+## Workflow Overview
+
+```mermaid
+flowchart TD
+    subgraph cat1 ["Category Name 1"]
+        A1["Key State A"] -->|"action"| A2["Key State B"]
+    end
+    subgraph cat2 ["Category Name 2"]
+        B1["Key State C"] -->|"action"| B2["Key State D"]
+    end
+    cat1 --> cat2
+```
+
+---
+
+## Scenario Coverage
+
+| State Category | Covered | Missing | Notes |
+|---|---|---|---|
+| Happy path | Yes/No/Partial | - | |
+| Loading states | | | |
+| Empty states | | | |
+| Error states | | | |
+| Validation | | | |
+| Permissions/auth | | | |
+| Offline/degraded | | | |
+| Mobile behavior | | | |
+| Dark mode | N/A | - | Handled by design system |
+| Accessibility | | | |
+| Edge cases | | | e.g., large datasets, concurrent users |
+
+**Coverage Score:** X/11 categories covered
 
 ---
 

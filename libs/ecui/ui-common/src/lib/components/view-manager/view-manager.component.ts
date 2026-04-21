@@ -23,9 +23,9 @@ import {
 import { SearchComponent } from '../../components/search/search.component';
 import { MoreKeys } from '../../components/more-menu/more-menu.component';
 import { KeyboardEventKey } from '../../components/common/keyboard';
-import { FieldUtils } from '@hcworkspace/ecui/utils-common';
-import { StateService } from '../../application-services/state.service';
-import { UserAppDataViewModel, UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
+import { FieldPath, FieldUtils } from '@hcworkspace/ecui/utils-common';
+import { UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
+import { UserAppSettingsViews, UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
 import { NgClass } from '@angular/common';
 import { ClickOnEnterOrSpaceDirective } from '@hcworkspace/ecui/utils-common';
 import { SearchComponent as SearchComponent_1 } from '../search/search.component';
@@ -119,7 +119,7 @@ export class ViewManagerComponent extends BaseDropdown implements OnInit, OnDest
   };
 
   isSearching = false;
-  userAppData: UserAppDataViewModel = new UserAppDataViewModel();
+  userAppSettingsViews = {} as UserAppSettingsViews;
 
   private _selectedSourceItem: any;
   private _selectedItem: ViewItem;
@@ -142,7 +142,7 @@ export class ViewManagerComponent extends BaseDropdown implements OnInit, OnDest
 
   constructor(
     private translation: TranslocoService,
-    private stateService: StateService 
+    private userAppSettingManager: UserAppSettingManager 
   ) {
     super();
 
@@ -159,8 +159,8 @@ export class ViewManagerComponent extends BaseDropdown implements OnInit, OnDest
   }
 
   ngOnInit() {
-    this.stateService.userSettings$.subscribe((userAppDataDto) => {
-      this.userAppData.loadFromDto(userAppDataDto);
+    this.userAppSettingManager.getSettingByKeys(FieldPath.nameof<UserDataModelValue>("views")).pipe(takeUntil(this.unsubscribe)).subscribe((views) => {
+      this.userAppSettingsViews = views ?? {} as UserAppSettingsViews;
       this.updateVisibleSubItems();
       this.loadPinnedViewItems();
     });
@@ -172,9 +172,9 @@ export class ViewManagerComponent extends BaseDropdown implements OnInit, OnDest
       { id: ViewInfoKeys.Takeoff, name: ViewInfoKeys.Takeoff, type: ViewInfoType.TrimbleSupplied},
       { id: ViewInfoKeys.TotalsPage, name: ViewInfoKeys.TotalsPage, type: ViewInfoType.TrimbleSupplied},
     ];
-    let appDataValue = this.userAppData.value as UserDataModelValue;        
+    
     this.pinnedItems = [];
-    let pinnedViews = appDataValue?.views?.pinnedViews ?? defaultPinnedViews;
+    let pinnedViews = this.userAppSettingsViews?.pinnedViews ?? defaultPinnedViews;
     if (pinnedViews) {
       this.pinnedViews = pinnedViews;
       if (this.items && this.items.length > 0 && this.pinnedViews.length > 0) {
@@ -462,11 +462,9 @@ export class ViewManagerComponent extends BaseDropdown implements OnInit, OnDest
         this._selectedItem && this._selectedItem.viewInfoType !== ViewInfoType.TrimbleSupplied;
       this.findsubMenu(MoreKeys.Duplicate).visible = !this.edited;
 
-      let appDataValue = (this.userAppData.value  ?? {}) as UserDataModelValue;    
-
-      let pinnedViews = (appDataValue.views?.pinnedViews ?? []);
+      let pinnedViews = this.userAppSettingsViews?.pinnedViews ?? [];
       let isPinnedView;
-      if (pinnedViews) {
+      if (pinnedViews && this._selectedItem) {
         isPinnedView = pinnedViews.find((p) => p.id === this._selectedItem.key);
       }
       if (isPinnedView) {
