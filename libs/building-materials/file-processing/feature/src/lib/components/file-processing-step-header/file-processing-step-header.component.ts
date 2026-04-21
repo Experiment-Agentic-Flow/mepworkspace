@@ -10,8 +10,8 @@ import {
   WORKFLOW_STEPS_SEQUENCE,
   WORKFLOW_STEPS_METADATA,
 } from '@hcworkspace/building-materials/file-processing/model';
-import { FilesService, FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
-import { catchError, EMPTY, finalize, switchMap } from 'rxjs';
+import { FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
+import { filter, switchMap } from 'rxjs';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { FileStatusPopupContentComponent } from '../file-status-popup-content/file-status-popup-content.component';
 
@@ -26,7 +26,6 @@ export class FileProcessingStepHeaderComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
-  private readonly filesService = inject(FilesService);
   private readonly fileProcessingFacade = inject(FileProcessingFacade);
 
   readonly mappingStatusCounts = toSignal(this.fileProcessingFacade.mappingStatusCounts$, {
@@ -56,18 +55,16 @@ export class FileProcessingStepHeaderComponent implements OnInit {
         switchMap(({ fileId }) => {
           this.isFileLoading.set(true);
           this.file.set(null);
+          this.fileProcessingFacade.getFile(fileId);
 
-          return this.filesService.getFile(fileId).pipe(
-            catchError(() => {
-              this.router.navigate(['/file-processing/dashboard']);
-              return EMPTY;
-            }),
-            finalize(() => this.isFileLoading.set(false))
+          return this.fileProcessingFacade.fileProcessingJob$.pipe(
+            filter((file): file is FileJob => file !== null)
           );
         }),
         takeUntilDestroyed(this.destroyRef)
       )
       .subscribe((file) => {
+        this.isFileLoading.set(false);
         this.file.set(file);
         const step = file.activeStep ? STEP_ROUTE_MAP[file.activeStep] : ProcessingStep.Mapping;
         this.navigateToStep(step);
