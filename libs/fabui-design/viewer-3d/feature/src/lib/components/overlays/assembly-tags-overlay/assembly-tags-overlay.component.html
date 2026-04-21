@@ -1,0 +1,15 @@
+@if (tagsVisible()) {
+  <div class="tags-layer" [class.tags-faded]="tagsFaded()">
+    @for (tag of layouts(); track tag.id) {
+      <div
+        class="assembly-tag"
+        [style.left.px]="tag.left"
+        [style.top.px]="tag.top"
+        [style.border-color]="tag.color"
+      >
+        <span class="tag-dot" [style.background]="tag.color"></span>
+        <span class="tag-name">{{ tag.name }}</span>
+      </div>
+    }
+  </div>
+}

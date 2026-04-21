@@ -931,7 +931,7 @@ describe('DrawingCompareAlignContainerComponent ', () => {
 
       expect(component.deactivateDrawingCompare.emit).toHaveBeenCalledWith({
         success: true,
-        message: 'sharedAnnotations.drawingCompare.completeMsg',
+        message: 'sharedDrawingCompareFeature.alignment.completeMsg',
       });
     });
 
@@ -943,7 +943,7 @@ describe('DrawingCompareAlignContainerComponent ', () => {
 
       expect(component.deactivateDrawingCompare.emit).toHaveBeenCalledWith({
         success: false,
-        message: 'sharedAnnotations.drawingCompare.failedMsg',
+        message: 'sharedDrawingCompareFeature.alignment.failedMsg',
       });
     });
   });
@@ -1400,7 +1400,7 @@ describe('DrawingCompareAlignContainerComponent ', () => {
       beforeEach(() => {
         const translocoService = TestBed.inject(TranslocoService);
         jest.spyOn(translocoService, 'translate').mockImplementation((key: string) => {
-          if (key === 'sharedAnnotations.drawingCompare.versusAbbreviation') {
+          if (key === 'sharedDrawingCompareFeature.alignment.versusAbbreviation') {
             return 'vs';
           }
           return key;
@@ -1666,9 +1666,9 @@ describe('DrawingCompareAlignContainerComponent ', () => {
             dialogHeight: 'auto',
             dialogMinHeight: '120px',
             dialogWidth: 'auto',
-            message: 'sharedAnnotations.drawingCompare.deleteExistingOverlayMessage',
-            primaryButtonText: 'sharedAnnotations.drawingCompare.scaleChangeNotificationMsg.okButton',
-            secondaryButtonText: 'sharedAnnotations.drawingCompare.scaleChangeNotificationMsg.cancelButton',
+            message: 'sharedDrawingCompareFeature.alignment.deleteExistingOverlayMessage',
+            primaryButtonText: 'sharedDrawingCompareFeature.alignment.scaleChangeNotification.okButton',
+            secondaryButtonText: 'sharedDrawingCompareFeature.alignment.scaleChangeNotification.cancelButton',
           });
           expect(drawingsApi.replaceDrawingOverlay).toHaveBeenCalledWith(overlayResult);
           expect(component.modal.instance.hide).toHaveBeenCalled();
@@ -1731,9 +1731,9 @@ describe('DrawingCompareAlignContainerComponent ', () => {
             dialogHeight: 'auto',
             dialogMinHeight: '120px',
             dialogWidth: 'auto',
-            message: 'sharedAnnotations.drawingCompare.deleteExistingOverlayMessage',
-            primaryButtonText: 'sharedAnnotations.drawingCompare.scaleChangeNotificationMsg.okButton',
-            secondaryButtonText: 'sharedAnnotations.drawingCompare.scaleChangeNotificationMsg.cancelButton',
+            message: 'sharedDrawingCompareFeature.alignment.deleteExistingOverlayMessage',
+            primaryButtonText: 'sharedDrawingCompareFeature.alignment.scaleChangeNotification.okButton',
+            secondaryButtonText: 'sharedDrawingCompareFeature.alignment.scaleChangeNotification.cancelButton',
           });
           expect(drawingsApi.replaceDrawingOverlay).not.toHaveBeenCalledWith(overlayResult);
           expect(component.modal.instance.hide).toHaveBeenCalled();

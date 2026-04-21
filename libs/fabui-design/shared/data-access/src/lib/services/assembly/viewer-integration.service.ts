@@ -14,7 +14,9 @@ import {
   STATUS_COLORS,
   getStatusColor,
   getNextWorkPackageColor,
+  PartType,
 } from '../../models/assembly.model';
+import type { ElementInfo } from './assembly-creation.service';
 import { ColorByMode } from '../../models/viewer-state.model';
 import { ViewerStateMachineService } from '../viewer/viewer-state-machine.service';
 
@@ -85,6 +87,15 @@ export class ViewerIntegrationService {
 
   // Model IDs whose entities should be excluded from selection events
   private nonSelectableModelIds = new Set<string>();
+
+  /** Cached snapshot of all assemblies for element-to-assembly lookup. */
+  private cachedAssemblies: IFabItem[] = [];
+
+  constructor() {
+    this.assemblyFacade.allAssemblies$.subscribe((assemblies) => {
+      this.cachedAssemblies = assemblies;
+    });
+  }
 
   // ============================================
   // VIEWER SETUP
@@ -307,6 +318,7 @@ export class ViewerIntegrationService {
 
       // Update facade with selected IDs
       this.assemblyFacade.setSelectedElements(interceptedIds);
+      this.syncActiveAssemblyFromSelection(interceptedIds);
     } catch (error) {}
   }
 
@@ -338,7 +350,37 @@ export class ViewerIntegrationService {
 
       // Update the assembly facade with selected element IDs
       this.assemblyFacade.setSelectedElements(interceptedIds);
+      this.syncActiveAssemblyFromSelection(interceptedIds);
     } catch (error) {}
+  }
+
+  /**
+   * Find the assembly that contains any of the selected element IDs and set it
+   * as the active assembly in the store. Clears active assembly when nothing matches.
+   */
+  private syncActiveAssemblyFromSelection(elementIds: string[]): void {
+    if (elementIds.length === 0) {
+      this.assemblyFacade.setActiveAssembly(null);
+      return;
+    }
+
+    const selectedSet = new Set(elementIds);
+    let bestMatch: IFabItem | null = null;
+    let bestOverlap = 0;
+
+    for (const assembly of this.cachedAssemblies) {
+      if (!assembly.itemIds?.length) continue;
+      let overlap = 0;
+      for (const id of assembly.itemIds) {
+        if (selectedSet.has(id)) overlap++;
+      }
+      if (overlap > bestOverlap) {
+        bestOverlap = overlap;
+        bestMatch = assembly;
+      }
+    }
+
+    this.assemblyFacade.setActiveAssembly(bestMatch?.id ?? null);
   }
 
   /**
@@ -750,6 +792,68 @@ export class ViewerIntegrationService {
   async getElementsInfo(elementIds: string[]): Promise<ViewerElementInfo[]> {
     const results = await Promise.all(elementIds.map((id) => this.getElementInfo(id)));
     return results.filter((r): r is ViewerElementInfo => r !== null);
+  }
+
+  /**
+   * Resolves {@link ElementInfo} for assembly preview (US-15): one entry per selected id,
+   * using live viewer properties when available, otherwise the same fallback shape as the
+   * legacy mock (so counts/weights still approximate).
+   */
+  async getElementInfosForAssemblyPreview(elementIds: string[], fallbackDomain: DomainType): Promise<ElementInfo[]> {
+    return Promise.all(
+      elementIds.map((id, index) => this.resolveOneAssemblyPreviewElement(id, index, fallbackDomain))
+    );
+  }
+
+  private async resolveOneAssemblyPreviewElement(
+    elementId: string,
+    index: number,
+    fallbackDomain: DomainType
+  ): Promise<ElementInfo> {
+    const v = await this.getElementInfo(elementId);
+    // Only use live viewer data when it actually returned properties.
+    // getElementInfo returns a non-null shell even when the viewer API
+    // doesn't support property queries, so checking v alone is not enough.
+    if (v?.properties) {
+      return this.viewerElementToAssemblyElementInfo(v, fallbackDomain, index);
+    }
+    return this.fallbackAssemblyPreviewElement(elementId, index, fallbackDomain);
+  }
+
+  private viewerElementToAssemblyElementInfo(
+    v: ViewerElementInfo,
+    fallbackDomain: DomainType,
+    index: number
+  ): ElementInfo {
+    const props = v.properties;
+    const domain =
+      v.domain !== undefined && v.domain !== DomainType.None ? v.domain : this.inferDomain(props ?? null);
+    const effectiveDomain = domain !== DomainType.None ? domain : fallbackDomain;
+
+    return {
+      id: v.id,
+      externalId: v.externalId,
+      domain: effectiveDomain,
+      partType: inferPartTypeFromViewerProperties(props),
+      boundingBox: v.boundingBox ?? fallbackBoundingBox(index),
+      weight: readNumericWeightFromProperties(props),
+      connections: [],
+      properties: props,
+    };
+  }
+
+  private fallbackAssemblyPreviewElement(elementId: string, index: number, fallbackDomain: DomainType): ElementInfo {
+    const mockProps = generateMockPropertiesForPreview(index, fallbackDomain);
+    return {
+      id: elementId,
+      externalId: elementId,
+      domain: fallbackDomain,
+      partType: inferPartTypeFromViewerProperties(mockProps),
+      boundingBox: fallbackBoundingBox(index),
+      weight: mockProps['Weight'] as number | undefined,
+      connections: [],
+      properties: mockProps,
+    };
   }
 
   // ============================================
@@ -1822,24 +1926,60 @@ export class ViewerIntegrationService {
   }
 
   /**
-   * Get element bounding box from viewer
+   * Get element bounding box from viewer.
+   *
+   * Priority order (highest confidence first):
+   * 1. tc-fab-viewer-3d.getObjectBounds(modelId, entityId) — separate args, typed API
+   * 2. viewer.getObjectBounds(fullId) — legacy/fallback
+   * 3. null → caller uses fallbackBoundingBox
    */
   private async getElementBoundingBox(
     viewer: any,
     elementId: string
   ): Promise<ViewerElementInfo['boundingBox'] | undefined> {
-    try {
-      if (viewer.getObjectBounds) {
-        const bounds = await viewer.getObjectBounds(elementId);
-        return {
-          min: bounds.min,
-          max: bounds.max,
-        };
+    const parsed = this.parseElementId(elementId);
+
+    // Method 1: tc-fab-viewer-3d custom element (separate modelId + entityId args)
+    if (parsed) {
+      const tcFabViewer = document.querySelector('tc-fab-viewer-3d') as any;
+      if (tcFabViewer?.getObjectBounds) {
+        try {
+          const bounds = await tcFabViewer.getObjectBounds(parsed.modelId, parsed.entityId);
+          if (bounds?.min && bounds?.max) {
+            return { min: bounds.min, max: bounds.max };
+          }
+        } catch (_) {
+          // fall through
+        }
       }
-      return undefined;
-    } catch (error) {
-      return undefined;
+
+      // Method 1b: inner Web3DViewer exposed on the element
+      const innerViewer = tcFabViewer?.viewer ?? tcFabViewer?._viewer;
+      if (innerViewer?.getObjectBounds) {
+        try {
+          const bounds = await innerViewer.getObjectBounds(parsed.modelId, parsed.entityId);
+          if (bounds?.min && bounds?.max) {
+            return { min: bounds.min, max: bounds.max };
+          }
+        } catch (_) {
+          // fall through
+        }
+      }
     }
+
+    // Method 2: viewer.getObjectBounds(fullId) — older single-string signature
+    if (viewer?.getObjectBounds) {
+      try {
+        const bounds = await viewer.getObjectBounds(elementId);
+        if (bounds?.min && bounds?.max) {
+          return { min: bounds.min, max: bounds.max };
+        }
+      } catch (_) {
+        // fall through
+      }
+    }
+
+    return undefined;
   }
 
   /**
@@ -2195,16 +2335,22 @@ export class ViewerIntegrationService {
   }
 
   /**
-   * Add newly created assembly elements to the hidden set during creation mode.
-   * ("Create & Continue" flow). Hides the new elements so they can't be re-selected.
+   * Add newly created assembly elements to the assigned (ghosted) set during creation mode.
+   * ("Create & Continue" flow). Elements become transparent and non-selectable,
+   * but remain visible with their assembly color at reduced opacity.
    */
-  async addToCreationModeHiddenElements(elementIds: string[]): Promise<void> {
+  async addToCreationModeHiddenElements(elementIds: string[], assemblyColor?: string): Promise<void> {
     if (!this.stateMachine.isCreationMode()) return;
 
     this.stateMachine.addAssignedElementIds(elementIds);
 
     if (elementIds.length > 0) {
-      await this.colorizeElements(elementIds, '#000000', 0);
+      const GHOST_OPACITY = 0.25;
+      if (assemblyColor) {
+        await this.colorizeElements(elementIds, assemblyColor, GHOST_OPACITY);
+      } else {
+        await this.setElementsGhosted(elementIds);
+      }
     }
   }
 
@@ -2929,6 +3075,11 @@ export class ViewerIntegrationService {
 
         const createdDate = properties.createdDate || properties.createdAt || properties.dateCreated || undefined;
 
+        const MOCK_MATERIALS = ['Carbon', 'Stainless', 'Copper', 'Malleable', 'Aluminum', 'PVC', 'Alloy'];
+        const matCount = 1 + Math.floor(Math.random() * 2);
+        const shuffled = [...MOCK_MATERIALS].sort(() => Math.random() - 0.5);
+        const materials = shuffled.slice(0, matCount);
+
         const assembly: IFabItem = {
           fabItemType: 'assembly',
           id: `${modelId}::${String(assemblyId)}`,
@@ -2940,6 +3091,7 @@ export class ViewerIntegrationService {
             ready: ready,
             assemblyStatus: status as any,
           },
+          materials,
           workPackageId: workPackageId ? String(workPackageId) : undefined,
           createdBy: createdBy ? String(createdBy) : undefined,
           createdDate: createdDate ? new Date(createdDate) : undefined,
@@ -3166,4 +3318,129 @@ export class ViewerIntegrationService {
 
     return workPackages;
   }
+}
+
+function fallbackBoundingBox(index: number): NonNullable<ViewerElementInfo['boundingBox']> {
+  const lengthMm = MOCK_LENGTHS_MM[index % MOCK_LENGTHS_MM.length];
+  return {
+    min: { x: index * 0.5, y: 0, z: 0 },
+    max: { x: index * 0.5 + lengthMm / 1000, y: 0.15, z: 0.15 },
+  };
+}
+
+/**
+ * Generates realistic-looking placeholder properties for the assembly preview
+ * mockup when the viewer API cannot return live IFC property data.
+ *
+ * Keys intentionally match what readStringProp / formatPartLength look for in
+ * the selection-section component so description, material and length all appear.
+ */
+function generateMockPropertiesForPreview(
+  index: number,
+  domain: DomainType
+): Record<string, unknown> {
+  const partType = MOCK_PART_TYPES[index % MOCK_PART_TYPES.length];
+  const lengthMm = MOCK_LENGTHS_MM[index % MOCK_LENGTHS_MM.length];
+
+  const isDuct = domain === DomainType.Duct;
+  const materials = isDuct ? MOCK_DUCT_MATERIALS : MOCK_PIPE_MATERIALS;
+  const material = materials[index % materials.length];
+
+  const descriptions = isDuct ? MOCK_DUCT_DESCRIPTIONS : MOCK_PIPE_DESCRIPTIONS;
+  const description = descriptions[index % descriptions.length];
+
+  const category = isDuct ? 'Ducts' : 'Pipes';
+  const familyType = `${material} ${partType.charAt(0).toUpperCase()}${partType.slice(1)}`;
+
+  return {
+    Description: description,
+    Material: material,
+    Length: `${lengthMm} mm`,
+    category,
+    Category: category,
+    family: familyType,
+    Family: familyType,
+    type: partType,
+    Weight: Math.round((lengthMm / 1000) * 2.5 * 10) / 10,
+  };
+}
+
+const MOCK_PART_TYPES = ['straight', 'elbow', 'straight', 'tee', 'straight', 'elbow', 'straight', 'hanger'];
+
+const MOCK_LENGTHS_MM = [3000, 1500, 600, 2400, 900, 1200, 4800, 450, 3600, 750];
+
+const MOCK_DUCT_MATERIALS = ['Galvanized Steel', 'Stainless Steel', 'Aluminum', 'Black Iron'];
+
+const MOCK_PIPE_MATERIALS = ['Copper', 'Carbon Steel', 'PVC / CPVC', 'Stainless Steel (Pipe)', 'Cast Iron'];
+
+const MOCK_DUCT_DESCRIPTIONS = [
+  'Rectangular Supply Duct',
+  'Elbow 90° Rectangular',
+  'Rectangular Return Duct',
+  'Tee Branch Supply',
+  'Round Spiral Duct',
+  'Flexible Duct Connector',
+  'Transition Rectangular to Round',
+  'Duct Hanger Assembly',
+];
+
+const MOCK_PIPE_DESCRIPTIONS = [
+  'Pipe Straight Section',
+  'Elbow 90° Threaded',
+  'Pipe Straight Long',
+  'Tee Equal Threaded',
+  'Coupling Socket Weld',
+  'Reducer Concentric',
+  'Pipe Short Nipple',
+  'Pipe Hanger Rod Assembly',
+];
+
+function readNumericWeightFromProperties(props: Record<string, unknown> | undefined): number | undefined {
+  if (!props) return undefined;
+  const keys = ['Weight', 'weight', 'Mass', 'mass', 'Estimated weight'];
+  for (const k of keys) {
+    const v = props[k];
+    if (typeof v === 'number' && !Number.isNaN(v)) {
+      return v;
+    }
+    if (typeof v === 'string') {
+      const n = parseFloat(v.replace(/[^0-9.-]/g, ''));
+      if (!Number.isNaN(n)) {
+        return n;
+      }
+    }
+  }
+  return undefined;
+}
+
+/** Best-effort part typing from Revit/IFC-style property bags for preview UI. */
+function inferPartTypeFromViewerProperties(props: Record<string, unknown> | undefined): PartType {
+  if (!props) {
+    return 'other';
+  }
+  const parts: string[] = [];
+  for (const key of ['category', 'Category', 'family', 'Family', 'type', 'Type', 'name', 'Name', 'ifcType']) {
+    const v = props[key];
+    if (typeof v === 'string' && v.trim()) {
+      parts.push(v.toLowerCase());
+    }
+  }
+  const blob = parts.join(' ');
+  if (blob.includes('hanger')) return 'hanger';
+  if (blob.includes('elbow')) return 'elbow';
+  if (blob.includes('wye')) return 'wye';
+  if (blob.includes('tee') || blob.includes('sanitary tee')) return 'tee';
+  if (blob.includes('cross')) return 'cross';
+  if (blob.includes('transition')) return 'transition';
+  if (blob.includes('union')) return 'union';
+  if (blob.includes('flange')) return 'flange';
+  if (blob.includes('valve')) return 'valve';
+  if (blob.includes('cap')) return 'cap';
+  if (blob.includes('cable tray') || blob.includes('cabletray')) {
+    if (blob.includes('elbow')) return 'channelcabletrayelbow';
+    if (blob.includes('tee')) return 'channelcabletraytee';
+    return 'cabletray';
+  }
+  if (blob.includes('straight') || blob.includes('pipe') || blob.includes('duct')) return 'straight';
+  return 'other';
 }

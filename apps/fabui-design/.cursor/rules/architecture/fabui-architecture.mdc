@@ -1,0 +1,655 @@
+---
+alwaysApply: true
+---
+# fabui-design Architecture Guide
+
+> **Last Updated:** February 2026  
+> **Based on:** Mike Warden's refactoring (commit ed2a4cb) + Feature flag improvements (commit 9eaee345d5b)  
+> **SCSS Pattern:** Adrian's approach from FAB-3 (components import `trimbleThemes/theme.scss` directly)
+
+## 📋 Overview
+
+fabui-design follows **Nx library architecture** with strict separation of concerns. All feature code lives in the `libs/fabui-design/` directory, organized by **domain** and **type**.
+
+---
+
+## 🏗️ Directory Structure
+
+```
+mepworkspace/
+├── apps/fabui-design/                          # Application shell ONLY
+│   └── src/
+│       ├── app/
+│       │   ├── app.component.ts         # Root component
+│       │   ├── app.routes.ts            # Route definitions
+│       │   ├── app.config.ts            # App configuration
+│       │   ├── +state/                  # App-level state (if needed)
+│       │   ├── menu/                    # Menu configuration
+│       │   └── module-configs/          # Module configurations
+│       └── environments/                # Environment configs
+│
+└── libs/fabui-design/
+    ├── projects/                        # Domain: "projects"
+    │   ├── data-access/                 # 📊 DATA LAYER
+    │   │   └── src/lib/
+    │   │       ├── +state/              # NgRx state
+    │   │       ├── config/              # Configuration
+    │   │       ├── helpers/             # Helper functions
+    │   │       └── services/            # API services
+    │   ├── feature/                     # 🎨 PRESENTATION LAYER
+    │   │   └── src/lib/components/      # Feature components
+    │   └── model/                       # 📋 MODELS
+    │       └── src/lib/                 # TypeScript models & enums
+    │
+    ├── settings/                        # Domain: "settings"
+    │   └── feature/                     # Settings page components
+    │
+    ├── viewer-3d/                       # Domain: "viewer-3d"
+    │   └── feature/                     # 3D Viewer components
+    │
+    ├── shared/                          # Domain: "shared" (cross-domain)
+    │   ├── data-access/                 # Shared services & state
+    │   │   └── src/lib/+state/          # Shared NgRx state
+    │   ├── feature/                     # Shared feature components
+    │   └── util/                        # Shared utilities
+    │
+    ├── employees/                       # Domain: "employees"
+    │   └── data-access/                 # Employee services & state
+    │
+    ├── users/                           # Domain: "users"
+    │   └── data-access/                 # User services & state
+    │
+    ├── work-packages/                   # Domain: "work-packages"
+    │   ├── data-access/                 # Work package models
+    │   └── feature/                     # Work package components
+    │
+    └── ui-components/                   # 🎨 Modus UI Components
+        └── src/                         # ModusWc*Component wrappers
+```
+
+---
+
+## 🎯 Where Things Go
+
+### ❌ NEVER Put in `apps/fabui-design/src/app/`
+- ❌ Models (`.model.ts`)
+- ❌ Services (`.service.ts`)
+- ❌ Feature components (routable pages)
+- ❌ Business logic
+- ❌ Shared styles
+
+### ✅ ALWAYS Put in `libs/fabui-design/<domain>/`
+
+| What | Where | Example |
+|------|-------|---------|
+| **Models** | `<domain>/model/src/lib/` or `<domain>/data-access/src/lib/models/` | `projects/model/src/lib/project.model.ts` |
+| **Services** | `<domain>/data-access/src/lib/services/` | `projects/data-access/src/lib/services/projects.service.ts` |
+| **NgRx State** | `<domain>/data-access/src/lib/+state/` or `shared/data-access/src/lib/+state/` | `facade.ts`, `actions.ts`, `effects.ts` |
+| **Pages** | `<domain>/feature/src/lib/components/` | `projects/feature/src/lib/components/projects/` |
+| **Shared State** | `shared/data-access/src/lib/+state/` | Cross-domain state |
+
+**⭐ NgRx State Management:** See `.cursor/rules/code-standards/ngrx-state-management.mdc` for the complete pattern
+
+**⭐ API Data Patterns:** See `.cursor/rules/architecture/api-data-patterns.mdc` for the standard `SearchResponse<T>` contract, mock data toggle, and filter operators. ADR reference docs live in `apps/fabui-design/docs/adr/`. Shared search/pagination models are in `@hcworkspace/fabui-design/shared/util` (`SearchRequest`, `SearchResponse`, `PaginationMetadata`, `mockSearchResponse`).
+
+---
+
+## 📦 Component Pattern
+
+### Two-Component Pattern (Page + Container)
+
+Each routable feature has **TWO components**:
+
+#### 1. **Page Component** (Route Wrapper)
+Simple wrapper that loads the actual component lazily.
+
+```typescript
+// libs/fabui-design/projects/feature/src/lib/components/projects/projects-page.component.ts
+import { Component } from '@angular/core';
+import { ProjectsComponent } from './projects.component';
+
+@Component({
+  selector: 'fabui-projects-page',
+  standalone: true,
+  imports: [ProjectsComponent],
+  template: `<fabui-projects></fabui-projects>`,
+})
+export class ProjectsPageComponent {}
+```
+
+#### 2. **Feature Component** (Smart Component)
+Contains all logic, state, and presentation.
+
+```typescript
+// libs/fabui-design/projects/feature/src/lib/components/projects/projects.component.ts
+import { CommonModule } from '@angular/common';
+import { Component, OnInit, signal } from '@angular/core';
+import { 
+  ModusWcButtonComponent, 
+  ModusWcBadgeComponent
+} from '@hcworkspace/fabui-design/ui-components';
+import { Project, ProjectsService } from '@hcworkspace/fabui-design/projects/data-access';
+
+@Component({
+  selector: 'fabui-projects',
+  standalone: true,
+  imports: [
+    CommonModule,
+    ModusWcButtonComponent,
+    ModusWcBadgeComponent
+  ],
+  templateUrl: './projects.component.html',
+  styleUrls: ['./projects.component.scss'],
+})
+export class ProjectsComponent implements OnInit {
+  projects = signal<Project[]>([]);
+  loading = signal(false);
+  
+  constructor(private projectsService: ProjectsService) {}
+  
+  ngOnInit(): void {
+    this.loadProjects();
+  }
+  
+  private loadProjects(): void {
+    // Implementation
+  }
+}
+```
+
+**Component Files:**
+```
+components/projects/
+├── projects-page.component.ts       # Route wrapper (no .html/.scss)
+├── projects.component.ts            # Smart component
+├── projects.component.html          # Template
+├── projects.component.scss          # Styles
+└── projects.component.spec.ts       # Tests
+```
+
+---
+
+## 🔗 Import Pattern
+
+### ✅ Use Path Aliases (from `tsconfig.base.json`)
+
+```typescript
+// ✅ CORRECT - Use workspace alias with domain
+import { Project } from '@hcworkspace/fabui-design/projects/model';
+import { ProjectsService } from '@hcworkspace/fabui-design/projects/data-access';
+import { DataAccessFacade } from '@hcworkspace/fabui-design/shared/data-access';
+import { ModusWcButtonComponent } from '@hcworkspace/fabui-design/ui-components';
+
+// ❌ WRONG - Never use relative paths across libraries
+import { Project } from '../../../data-access/src/lib/models/project.model';
+```
+
+### 📤 Barrel Exports (index.ts)
+
+**Always export through `index.ts`** files:
+
+```typescript
+// libs/fabui-design/projects/data-access/src/index.ts
+// State
+export * from './lib/+state/projects.actions';
+export * from './lib/+state/projects.effects';
+export * from './lib/+state/projects.facade';
+export * from './lib/+state/projects.selectors';
+export * from './lib/+state/projects.reducer';
+
+// Services
+export * from './lib/services/projects.service';
+
+// Helpers
+export * from './lib/helpers/projects.helpers';
+```
+
+```typescript
+// libs/fabui-design/projects/feature/src/index.ts
+// Projects components
+export * from './lib/components/projects/projects.component';
+export * from './lib/components/projects/projects-page.component';
+export * from './lib/components/project-details/project-details.component';
+```
+
+---
+
+## 🛣️ Routing Pattern
+
+Routes use **lazy loading** with path aliases:
+
+```typescript
+// apps/fabui-design/src/app/app.routes.ts
+export const appRoutes: Route[] = [
+  {
+    path: 'projects',
+    loadComponent: () => 
+      import('@hcworkspace/fabui-design/projects/feature').then(m => m.ProjectsPageComponent),
+    canActivate: [canActivateWithValidAuthentication],
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: false,
+        isApplicationIconInteractive: true,
+        isGainsightHidden: true,
+        isUserSettingsHidden: false,
+      },
+      isSidebarShown: true,
+      menuType: 'home',
+    },
+  },
+];
+```
+
+---
+
+## 📝 Model Pattern
+
+Models live in `<domain>/model/src/lib/` or `<domain>/data-access/src/lib/models/`:
+
+```typescript
+// libs/fabui-design/projects/model/src/lib/project.model.ts
+export enum ProjectStatus {
+  Active = 'in-progress',
+  OnHold = 'on-hold',
+  Completed = 'completed',
+  Planning = 'pending',
+}
+
+export enum ProjectPriority {
+  Low = 'low',
+  Medium = 'medium',
+  High = 'high',
+  Critical = 'critical',
+}
+
+export interface Project {
+  id: string;
+  name: string;
+  status: ProjectStatus;
+  priority: ProjectPriority;
+  completion: number;
+  budget: number;
+  spent: number;
+  // ... other fields
+}
+```
+
+---
+
+## 🔧 Service Pattern
+
+Services live in `<domain>/data-access/src/lib/services/`:
+
+```typescript
+// libs/fabui-design/projects/data-access/src/lib/services/projects.service.ts
+import { Injectable } from '@angular/core';
+import { Observable, of, delay } from 'rxjs';
+import { Project } from '@hcworkspace/fabui-design/projects/model';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class ProjectsService {
+  private mockProjects: Project[] = [
+    // Mock data
+  ];
+
+  getProjects(): Observable<Project[]> {
+    return of(this.mockProjects).pipe(delay(500));
+  }
+
+  getProjectById(id: string): Observable<Project | undefined> {
+    return of(this.mockProjects.find(p => p.id === id)).pipe(delay(300));
+  }
+}
+```
+
+---
+
+## 🎨 Style Pattern
+
+### Component SCSS Import Pattern (Adrian's Approach)
+
+**Following Adrian's pattern from FAB-3**, all component SCSS files should import the Trimble theme directly, matching HCUI's approach:
+
+```scss
+// my-component.component.scss
+
+// ✅ REQUIRED: Import Trimble theme first (as per Adrian's approach in FAB-3)
+@import 'trimbleThemes/theme.scss';
+
+// ✅ Import FAB UI-specific shared styles as needed
+@import '../../styles/variables';
+
+// Your component styles below
+.my-component {
+  // Use Trimble theme variables/mixins
+  color: $col_blue;
+  font-weight: $font-weight-semi-bold;
+}
+```
+
+**Why This Pattern:**
+- ✅ Matches HCUI's approach (consistency across apps)
+- ✅ Components have direct access to Trimble theme variables (`$col_blue`, `$font-weight-semi-bold`, etc.)
+- ✅ All Trimble theme utilities (colors, mixins, icons) are available
+- ✅ Works because workspace root (`.`) is in `stylePreprocessorOptions.includePaths`
+
+**Configuration Required:**
+The `apps/fabui-design/project.json` must include the workspace root in `stylePreprocessorOptions`:
+
+```json
+{
+  "targets": {
+    "build": {
+      "options": {
+        "stylePreprocessorOptions": {
+          "includePaths": ["apps/fabui-design/src/styles", "."]
+        }
+      }
+    },
+    "test": {
+      "options": {
+        "stylePreprocessorOptions": {
+          "includePaths": ["apps/fabui-design/src/styles", "."]
+        }
+      }
+    }
+  }
+}
+```
+
+### Component-Specific Styles
+Each component has its own `.scss` file alongside the component.
+
+### Shared Styles
+Live in `apps/fabui-design/src/styles/`:
+
+#### Available Shared Partials:
+- `variables.scss` - FAB UI-specific variables (input heights, border radius, etc.)
+- `_modal-form-alignment.scss` - Modal form alignment mixins
+- `devextreme-overrides.scss` - DevExtreme component style overrides
+- `ngselect-overrides.scss` - ng-select component style overrides
+
+**Note:** File names with underscores (e.g., `_modal-form-alignment.scss`) are Sass partials - imports omit the underscore (`@import '../../styles/modal-form-alignment'`).
+
+### Standard Page Background Color
+**All pages use:** `#f9fafb` (Very light gray - rgb(249, 250, 251))
+
+### Creating a New Page
+When creating a new page, always import Trimble theme first, then shared styles:
+
+```scss
+// my-new-page.component.scss
+
+// 1. Import Trimble theme (REQUIRED - Adrian's approach)
+@import 'trimbleThemes/theme.scss';
+
+// 2. Import FAB UI shared styles as needed
+@import '../../styles/variables';
+
+// 3. Your component styles
+.my-page-container {
+  background-color: var(--modus-wc-color-base-page, #f9fafb); // Standard page background color
+  padding: 1.5rem;
+}
+
+// 4. Your custom component styles
+.content-section {
+  margin-bottom: 1.5rem;
+}
+```
+
+**HTML Template:**
+```html
+<div class="my-page-container">
+  <div class="page-header">
+    <div class="header-content">
+      <div>
+        <h1>Page Title</h1>
+        <p class="subtitle">Page description</p>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Page content -->
+</div>
+```
+
+**📚 Full Documentation:** See `apps/fabui-design/src/styles/` for available shared partials
+
+---
+
+## ✅ Checklist: Adding a New Feature
+
+- [ ] Determine which domain the feature belongs to (or create new domain)
+- [ ] Create model in `libs/fabui-design/<domain>/model/src/lib/` or `<domain>/data-access/src/lib/models/`
+- [ ] Create service in `libs/fabui-design/<domain>/data-access/src/lib/services/`
+- [ ] Export model & service in `libs/fabui-design/<domain>/data-access/src/index.ts`
+- [ ] Create component folder in `libs/fabui-design/<domain>/feature/src/lib/components/[name]/`
+- [ ] Create page component (`[name]-page.component.ts`)
+- [ ] Create feature component with `.ts`, `.html`, `.scss`, `.spec.ts`
+- [ ] **Import Trimble theme** (`@import 'trimbleThemes/theme.scss'`) - REQUIRED (Adrian's approach)
+- [ ] **Import standard page container styles** (`@import '../../styles/page-container'`)
+- [ ] **Use standard background color** (`@include page-container-full` or `$page-background-color`)
+- [ ] Use standardized page header pattern
+- [ ] Export components in `libs/fabui-design/<domain>/feature/src/index.ts`
+- [ ] Add route in `apps/fabui-design/src/app/app.routes.ts`
+- [ ] Add menu item in `apps/fabui-design/src/app/module-services/navigation-state.service.ts`
+
+---
+
+## 🚫 Common Mistakes
+
+| ❌ Don't | ✅ Do |
+|---------|------|
+| Put models in `apps/fabui-design/src/app/models/` | Put in `libs/fabui-design/<domain>/model/` or `<domain>/data-access/` |
+| Put services in `apps/fabui-design/src/app/services/` | Put in `libs/fabui-design/<domain>/data-access/src/lib/services/` |
+| Put components in `apps/fabui-design/src/app/` | Put in `libs/fabui-design/<domain>/feature/src/lib/components/` |
+| Use relative imports across libs | Use `@hcworkspace/fabui-design/<domain>/*` aliases |
+| Forget to export in `index.ts` | Always add barrel exports |
+| Create single component for routes | Use two-component pattern (page + feature) |
+| Hardcode background colors | Import and use `$page-background-color` or `@include page-container-full` |
+| Forget to import Trimble theme | Always import `trimbleThemes/theme.scss` first in component SCSS files |
+| Use relative paths for trimbleThemes | Use `@import 'trimbleThemes/theme.scss'` (workspace root in includePaths) |
+
+---
+
+## 📚 References
+
+- **Nx Documentation**: https://nx.dev
+- **Angular Standalone Components**: https://angular.dev/guide/components
+- **Project Rules**: `.cursor/rules/README.md`
+- **Nx Workspace Guide**: `.github/instructions/nx.instructions.md`
+
+---
+
+## 🎓 Quick Example: Adding "Materials" Feature
+
+```bash
+# 1. Create a new domain library (or add to existing domain)
+npx nx g @nx/angular:library --name=materials --directory=libs/fabui-design/materials/data-access --tags=domain:fabui-design,type:data-access
+npx nx g @nx/angular:library --name=materials --directory=libs/fabui-design/materials/feature --tags=domain:fabui-design,type:feature
+
+# 2. Create model
+touch libs/fabui-design/materials/data-access/src/lib/models/material.model.ts
+
+# 3. Create service
+touch libs/fabui-design/materials/data-access/src/lib/services/materials.service.ts
+
+# 4. Create component folder
+mkdir -p libs/fabui-design/materials/feature/src/lib/components/materials
+
+# 5. Create component files
+touch libs/fabui-design/materials/feature/src/lib/components/materials/materials-page.component.ts
+touch libs/fabui-design/materials/feature/src/lib/components/materials/materials.component.ts
+touch libs/fabui-design/materials/feature/src/lib/components/materials/materials.component.html
+touch libs/fabui-design/materials/feature/src/lib/components/materials/materials.component.scss
+touch libs/fabui-design/materials/feature/src/lib/components/materials/materials.component.spec.ts
+```
+
+Then:
+1. Implement model with TypeScript interfaces/enums
+2. Implement service with mock data
+3. Export in `data-access/src/index.ts`
+4. Implement page component (wrapper)
+5. Implement feature component (smart component)
+6. Export in `feature/src/index.ts`
+7. Add route in `app.routes.ts`
+8. Build and test!
+
+---
+
+## 🆕 Recent Improvements (November 2025)
+
+### Feature Flag Best Practices
+
+Based on Mike Warden's code review and improvements:
+
+**✅ DO: Use `FeatureFlagsApi.getFlagStatus()` with Signals**
+
+```typescript
+import { inject } from '@angular/core';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+
+export class MyComponent {
+  private featureFlagsApi = inject(FeatureFlagsApi);
+  
+  // ✅ CORRECT: Get Signal, auto-updates reactively
+  showFeature = this.featureFlagsApi.getFlagStatus('Corsa_Projects_StatsCards');
+  
+  // Use in template
+  // @if (showFeature()) { ... }
+}
+```
+
+**❌ DON'T: Cache flags or use MepFeatureService**
+
+```typescript
+// ❌ WRONG: Don't cache flags in constructor
+private featureFlags: string[] = [];
+
+constructor(private mepFeatureService: MepFeatureService) {
+  mepFeatureService.requestFeatureFlags()
+    .subscribe(flags => this.featureFlags = flags);
+}
+```
+
+**See:** `.github/instructions/feature-flags.instructions.md` for complete guide
+
+---
+
+### Standalone Components (No NgModules)
+
+fabui-design uses **standalone components** exclusively:
+
+**✅ DO: Use standalone components with direct imports**
+
+```typescript
+import { Component } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { ModusWcButtonComponent } from '@hcworkspace/fabui-design/ui-components';
+
+@Component({
+  selector: 'fabui-my-component',
+  standalone: true,  // ✅ Required
+  imports: [CommonModule, ModusWcButtonComponent],  // ✅ Direct imports
+  // NO schemas needed for Modusy components
+  template: `<modus-wc-button>Click</modus-wc-button>`
+})
+export class MyComponent {}
+```
+
+**✅ DO: Use `loadComponent()` in routes**
+
+```typescript
+// app.routes.ts
+{
+  path: 'projects',
+  loadComponent: () => 
+    import('@hcworkspace/fabui-design/projects/feature')
+      .then(m => m.ProjectsPageComponent)
+}
+```
+
+**❌ DON'T: Create feature modules**
+
+```typescript
+// ❌ WRONG: No NgModules in fabui-design
+@NgModule({
+  declarations: [MyComponent],
+  imports: [CommonModule]
+})
+export class MyFeatureModule {}
+```
+
+**See:** `.github/instructions/angular-standalone-components.instructions.md` for complete guide
+
+---
+
+### NgRx Testing Patterns
+
+Mike Warden added comprehensive NgRx testing patterns:
+
+**✅ DO: Test Actions, Reducers, Effects, Selectors, Facades**
+
+```typescript
+// Example: Testing a Facade
+describe('DataAccessFacade', () => {
+  let facade: DataAccessFacade;
+  let store: MockStore;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [
+        DataAccessFacade,
+        provideMockStore({
+          selectors: [
+            { selector: ProjectsSelectors.selectProjects, value: [] }
+          ]
+        })
+      ]
+    });
+
+    facade = TestBed.inject(DataAccessFacade);
+    store = TestBed.inject(MockStore);
+    spyOn(store, 'dispatch');
+  });
+
+  it('should dispatch getProjects action', () => {
+    facade.getProjects();
+    expect(store.dispatch).toHaveBeenCalledWith(ProjectsActions.getProjects());
+  });
+});
+```
+
+**See:** `.github/instructions/ngrx-testing.instructions.md` for complete patterns
+
+---
+
+## 📚 New Documentation Resources
+
+### Comprehensive Guides Added
+
+1. **Feature Flags** → `.github/instructions/feature-flags.instructions.md`
+   - ✅ Correct pattern: `getFlagStatus()` with Signals
+   - ❌ Anti-pattern: Caching flags in constructor
+   - Three-level naming convention
+   - UI prototyping vs production defaults
+
+2. **Standalone Components** → `.github/instructions/angular-standalone-components.instructions.md`
+   - ✅ Standalone component setup
+   - ✅ Direct `loadComponent()` routing
+   - ❌ No NgModules required
+   - Migration patterns from modules
+
+3. **NgRx Testing** → `.github/instructions/ngrx-testing.instructions.md`
+   - Actions test patterns
+   - Reducers test patterns
+   - Effects test patterns (marble testing)
+   - Selectors test patterns
+   - Facades test patterns
+
+---
+
+**Remember:** The `apps/fabui-design/` directory is just the **application shell**. All feature code lives in `libs/fabui-design/<domain>/` (e.g., `projects/`, `settings/`, `viewer-3d/`, `shared/`)!
