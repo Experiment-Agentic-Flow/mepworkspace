@@ -413,14 +413,14 @@ describe('estimateViewRecManager', () => {
     let dataItemCombinedTotalItem = new EstimateItemGroupRow("1", "2");
     dataItemCombinedTotalItem.groupType = ViewRecGroupType.CombinedTotal;
     let costItem = new CostItem(estimate, "1");
-    let costType = new CostType(estimate, "3", "Labor", "Labor", CostTypeFlags.HasRate);
-    costType.costCategory = CostCategory.Labor;
+    let costType = new CostType(estimate, "3", "Labor", "Labor", CostCategory.Labor);
+    
     costItem.costType = costType;
     costItem.conversion = 1;
     costItem.costCategory = CostCategory.Labor;
     let costItemMaterial = new CostItem(estimate, "2");
-    let costTypeMaterial = new CostType(estimate, "3", "Material", "Material", CostTypeFlags.HasRate);
-    costTypeMaterial.costCategory = CostCategory.Material;
+    let costTypeMaterial = new CostType(estimate, "3", "Material", "Material", CostCategory.Material);
+    
     costItemMaterial.costType = costTypeMaterial;
     costItemMaterial.unit = "ft";
     costItemMaterial.costCategory = CostCategory.Material;

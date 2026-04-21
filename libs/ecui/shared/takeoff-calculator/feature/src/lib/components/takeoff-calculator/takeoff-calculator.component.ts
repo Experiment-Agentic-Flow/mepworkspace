@@ -1073,16 +1073,38 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   onFocusVariable(variable: TakeoffVariable) {
     if (this.autoLinkEnabled) {
       const currentAutoLinkVariable = this.getCurrentAutoLinkVariable();
+      let snackBarMessageKey = "";
+      let snackBarMessageArgValue = "";
 
       let transferAnnotationToNewVariable = false;
       if (this.currentAnnotationGroupInProgress) {
-        if (currentAutoLinkVariable && currentAutoLinkVariable != variable && currentAutoLinkVariable.autoLinkInProgressAnnotationId === this.currentAnnotationGroupInProgress.id) {
+        const switchedVariables = currentAutoLinkVariable && variable !== currentAutoLinkVariable;
+        
+        // if user set focus on a variable which was the one we are currently creating an annotation for, do nothing
+        if (currentAutoLinkVariable && !switchedVariables)
+          return;
+  
+        if (switchedVariables && currentAutoLinkVariable.autoLinkInProgressAnnotationId === this.currentAnnotationGroupInProgress.id) {
+          const focusVariableTypeName = this.getVariableUnitTypeName(variable.variable);
+          const currentVariableTypeName = this.getVariableUnitTypeName(currentAutoLinkVariable.variable);
+          
           // if the user is in the middle of building an annotation and they switch the current variable focus,
           // then if the new variable is the same unit type, move the annotation in progress to the new variable
-          transferAnnotationToNewVariable = this.getVariableUnitTypeName(currentAutoLinkVariable.variable) === this.getVariableUnitTypeName(variable.variable);
+          transferAnnotationToNewVariable = currentVariableTypeName === focusVariableTypeName;
+
           // clear out the variable that was using the in-progress annotation
           currentAutoLinkVariable.resetAutoLinkProgress();
           currentAutoLinkVariable.textInputLogic.setValueDirect(0);
+
+          if (transferAnnotationToNewVariable) {
+            // if we are switching to a variable with a same unit type, we will move the current value.  We should inform the user.
+            snackBarMessageKey = "takeoffCalculator.autoLinkAnnotationInProgressSwitched";
+          } else {
+            // if we are switching to a variable with a different unit type, we will cancel.  We should inform the user.
+            snackBarMessageKey = "takeoffCalculator.autoLinkAnnotationInProgressCancelled";
+          }
+
+          snackBarMessageArgValue = currentVariableTypeName;
         }
       }
 
@@ -1095,6 +1117,10 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
         }
       } else if (this.currentCanvasTool) {
         this.clearCanvasTool();
+      }
+
+      if (snackBarMessageKey) {
+        this.showSnackBar(snackBarMessageKey, snackBarMessageArgValue, SnackbarEntryMessageType.Warning);
       }
     }
 
