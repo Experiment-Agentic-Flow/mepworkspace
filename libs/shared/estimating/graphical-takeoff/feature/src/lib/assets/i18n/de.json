@@ -176,6 +176,7 @@
     "hidePointText": "Punkttext ausblenden",
     "searchText": "[Text search]",
     "close": "[Close]",
+    "of": "[of]",
     "toast": {
       "warning": {
         "mustBeSameType": "Die Zusammenführung kann nicht abgeschlossen werden. Wählen Sie denselben Anmerkungstyp, um die Zusammenführung abzuschliessen.",
