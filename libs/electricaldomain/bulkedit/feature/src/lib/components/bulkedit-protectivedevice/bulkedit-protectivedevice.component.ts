@@ -7,7 +7,6 @@ import { BulkEditGridComponent } from '../bulkedit-grid/bulkedit-grid.component'
 import { BulkEditFacade, BulkEditGridOptions } from '@hcworkspace/electricaldomain/bulkedit/data-access';
 import { EditorPreparingEvent, RowUpdatingEvent } from 'devextreme/ui/data_grid';
 import { DeviceCombinationOptions, ProtectiveDevice } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import { Guid } from 'guid-typescript';
 
 @Component({
   selector: 'ed-bulkedit-protectivedevice',
@@ -27,7 +26,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit {
 
   selectedRowKeys = signal<string[]>([]);
 
-  private readonly multiEditColumns: readonly string[] = ['displayableOwnerName', 'protectedComponentName', 'locationId', 'ocpd', 'rcd', 'afdd'];
+  private readonly multiEditColumns: readonly string[] = ['displayableOwnerName', 'protectedComponentName', 'ocpd', 'rcd', 'afdd'];
 
   private get projectId(): string {
     return this.route.parent?.snapshot.paramMap.get('projectId') ?? '';
@@ -53,14 +52,6 @@ export class BulkEditProtectiveDeviceComponent implements OnInit {
         allowFiltering: true,
         width: 200,
         minWidth: 150,
-      },
-      {
-        dataField: 'locationId',
-        caption: 'Location',
-        allowEditing: false,
-        allowFiltering: true,
-        width: 150,
-        minWidth: 100,
       },
       {
         dataField: 'ocpd',

@@ -13,7 +13,6 @@ import {
 import { ViewCable, CableOptions, ReducedNeutral } from '@hcworkspace/electricaldomain/cable/data-access';
 import { MaxDisconnectionTimeMode } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { DeviceCombination, DeviceCombinationOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import { Guid } from 'guid-typescript';
 
 export interface BulkEditEntity {
   id: string | number; // Primary ID
@@ -316,10 +315,10 @@ export interface BulkEditFilter {
 //#region Bulk protective devices types
 
 export interface DisplayableDeviceCombination extends DeviceCombination {
-  ownerId? : Guid;
+  ownerId? : string;
   displayableOwnerName ? : string;
   locationId? : string;
-  protectedComponentId? : Guid;
+  protectedComponentId? : string;
   protectedComponentName? : string;
   hasRcd? : boolean;
   hasAfdd? : boolean;
