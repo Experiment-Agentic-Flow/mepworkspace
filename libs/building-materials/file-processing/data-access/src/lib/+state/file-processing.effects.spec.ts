@@ -17,7 +17,6 @@ import {
   FileMetadata,
   Manufacturer,
   MappingOrigin,
-  SuggestedTargetField,
   TargetField,
   FileCalculation,
   FileCalculationResponse,
@@ -53,7 +52,6 @@ describe('FileProcessingEffects', () => {
 
     const targetFieldsServiceStub = {
       getTargetFields: jest.fn(),
-      getSuggestedTargetFields: jest.fn(),
     };
 
     const calculationsServiceStub = {
@@ -453,42 +451,6 @@ describe('FileProcessingEffects', () => {
       const result = await resultPromise;
 
       expect(result).toEqual(FileProcessingActions.getTargetFieldsFailure({ error: 'Failed to get target fields' }));
-    });
-  });
-
-  describe('getSuggestedTargetFields$', () => {
-    it('should dispatch getSuggestedTargetFieldsSuccess with the returned suggested fields', async () => {
-      const suggestedTargetFields: SuggestedTargetField[] = [{ name: 'ProductName', confidence: 0.95 }];
-      targetFieldsService.getSuggestedTargetFields.mockReturnValue(of(suggestedTargetFields));
-
-      const resultPromise = firstValueFrom(effects.getSuggestedTargetFields$);
-      actions$.next(FileProcessingActions.getSuggestedTargetFields());
-      const result = await resultPromise;
-
-      expect(result).toEqual(FileProcessingActions.getSuggestedTargetFieldsSuccess({ suggestedTargetFields }));
-      expect(targetFieldsService.getSuggestedTargetFields).toHaveBeenCalled();
-    });
-
-    it('should dispatch getSuggestedTargetFieldsFailure with the error message when an Error is thrown', async () => {
-      targetFieldsService.getSuggestedTargetFields.mockReturnValue(throwError(() => new Error('Network error')));
-
-      const resultPromise = firstValueFrom(effects.getSuggestedTargetFields$);
-      actions$.next(FileProcessingActions.getSuggestedTargetFields());
-      const result = await resultPromise;
-
-      expect(result).toEqual(FileProcessingActions.getSuggestedTargetFieldsFailure({ error: 'Network error' }));
-    });
-
-    it('should dispatch getSuggestedTargetFieldsFailure with the fallback message when null is thrown', async () => {
-      targetFieldsService.getSuggestedTargetFields.mockReturnValue(throwError(() => null));
-
-      const resultPromise = firstValueFrom(effects.getSuggestedTargetFields$);
-      actions$.next(FileProcessingActions.getSuggestedTargetFields());
-      const result = await resultPromise;
-
-      expect(result).toEqual(
-        FileProcessingActions.getSuggestedTargetFieldsFailure({ error: 'Failed to get suggested target fields' })
-      );
     });
   });
 

@@ -296,7 +296,7 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
         ? `${drawing.numberText} - ${drawing.name}` 
         : drawing.name || '';
     } else {
-      return this.translocoService.translate('sharedAnnotations.drawingCompare.deletedDrawing');
+      return this.translocoService.translate('sharedDrawingCompareFeature.setup.deletedDrawing');
     }
   }
 }

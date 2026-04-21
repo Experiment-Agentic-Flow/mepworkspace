@@ -440,4 +440,26 @@ describe('OverlayCanvasControlsComponent', () => {
       expect(stopSpy).toHaveBeenCalled();
     });
   });
+
+  describe('onInitialDrawingColorChange', () => {
+    it('should update initialDrawingColor and emit the new color', () => {
+      const emitSpy = jest.spyOn(component.initialDrawingColorChange, 'emit');
+
+      component.onInitialDrawingColorChange('#FF0000');
+
+      expect(component.initialDrawingColor).toBe('#FF0000');
+      expect(emitSpy).toHaveBeenCalledWith('#FF0000');
+    });
+  });
+
+  describe('onRevisedDrawingColorChange', () => {
+    it('should update revisedDrawingColor and emit the new color', () => {
+      const emitSpy = jest.spyOn(component.revisedDrawingColorChange, 'emit');
+
+      component.onRevisedDrawingColorChange('#00FF00');
+
+      expect(component.revisedDrawingColor).toBe('#00FF00');
+      expect(emitSpy).toHaveBeenCalledWith('#00FF00');
+    });
+  });
 });

@@ -9,7 +9,6 @@ import {
   UploadFileStatus,
   TargetField,
   FileMappingResponse,
-  SuggestedTargetField,
   FileCalculation,
 } from '@hcworkspace/building-materials/file-processing/model';
 
@@ -27,7 +26,6 @@ export interface FileProcessingState extends EntityState<FileProcessingEntity> {
   fileProcessingJob: FileJob | null;
   targetFields: TargetField[];
   requiredTargetFields: TargetField[];
-  suggestedTargetFields: SuggestedTargetField[];
   fileMapping: FileMappingResponse | null;
   originalFileMapping: FileMappingResponse | null;
   calculations: FileCalculation[] | null;
@@ -49,7 +47,6 @@ export const initialFileProcessingState: FileProcessingState = fileProcessingAda
   fileProcessingJob: null,
   targetFields: [],
   requiredTargetFields: [],
-  suggestedTargetFields: [],
   fileMapping: null,
   originalFileMapping: null,
   calculations: null,
@@ -138,15 +135,6 @@ const reducer = createReducer(
     error,
   })),
 
-  on(FileProcessingActions.getSuggestedTargetFieldsSuccess, (state, { suggestedTargetFields }) => ({
-    ...state,
-    suggestedTargetFields,
-  })),
-  on(FileProcessingActions.getSuggestedTargetFieldsFailure, (state, { error }) => ({
-    ...state,
-    error,
-  })),
-
   on(FileProcessingActions.getFileMappingSuccess, (state, { fileMapping }) => ({
     ...state,
     fileMapping,
@@ -157,6 +145,11 @@ const reducer = createReducer(
     fileMapping: null,
     originalFileMapping: null,
     error,
+  })),
+  on(FileProcessingActions.clearFileMapping, (state) => ({
+    ...state,
+    fileMapping: null,
+    originalFileMapping: null,
   })),
   on(FileProcessingActions.updateMappingRow, (state, { index, changes }) => ({
     ...state,
