@@ -3,9 +3,8 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   BomTransferService,
   CreateBomRequest,
-  ManufacturerPriceUpdateFacade,
-  ManufacturerPriceUpdateService,
-  ManufacturerPriceUpdateStatus,
+  PricingUpdateFacade,
+  PricingUpdateStatus,
   ProcurementService,
   StateService,
   SummaryFacade,
@@ -69,7 +68,7 @@ export class SummaryComponent implements CanComponentDeactivate {
     private procurementService: ProcurementService,
     private bomTransferService: BomTransferService,
     private toastService: MepToastService,
-    private manufacturerPriceUpdateFacade: ManufacturerPriceUpdateFacade,
+    private pricingUpdateFacade: PricingUpdateFacade,
     private featureFlagsApi: FeatureFlagsApi,
     private projectsFacade: ProjectsFacade
   ) {
@@ -176,7 +175,7 @@ export class SummaryComponent implements CanComponentDeactivate {
         text: this.translocoService.translate('summaryFeature.updatePricesText'),
         templateClass: signal('theme-button-secondary btn-sm ticons ticons-autorenew'),
         isVisible: computed(() => !this.updatePricesHidden()),
-        isDisabled: computed(() => !this.manufacturerPriceUpdateFacade.signalRConnected() || this.isGridEmpty()),
+        isDisabled: computed(() => !this.pricingUpdateFacade.signalRConnected() || this.isGridEmpty()),
         tooltip: computed(() => {
           if (this.isGridEmpty()) {
             return this.translocoService.translate('summaryFeature.updatePricesEmptyListTooltip');
@@ -240,7 +239,7 @@ export class SummaryComponent implements CanComponentDeactivate {
 
   onUpdatePricesButtonClicked() {
     if(this.featureCalculationsStateMachine()) {
-      this.manufacturerPriceUpdateFacade.applyManufacturerPriceUpdates(
+      this.pricingUpdateFacade.applyPricingUpdates(
                 this.manufacturerPriceUpdateId,
                 this.estimateId
               );
@@ -260,8 +259,8 @@ export class SummaryComponent implements CanComponentDeactivate {
     this.manufacturerPriceUpdateId = Guid.create().toString();
     this.setupToolbarItems();
     this.summaryFacade.loadSummaryNotifications();
-    this.manufacturerPriceUpdateFacade.createManufacturerPriceUpdateConnection(this.manufacturerPriceUpdateId);
-    this.manufacturerPriceUpdateFacade.pricingUpdateStatus$
+    this.pricingUpdateFacade.createPricingUpdateConnection(this.manufacturerPriceUpdateId);
+    this.pricingUpdateFacade.pricingUpdateStatus$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((pricingUpdateStatus: { progress: number; progressText: string }) => {
         this.managePricingUpdateStatus(pricingUpdateStatus);
@@ -279,19 +278,19 @@ export class SummaryComponent implements CanComponentDeactivate {
     if (pricingUpdateStatus?.progress === 100) {
       this.progressDialogRef?.close();
       this.toastService.success(
-        this.translocoService.translate(`summaryFeature.${ManufacturerPriceUpdateStatus.PricingUpdateCompleted}`)
+        this.translocoService.translate(`summaryFeature.${PricingUpdateStatus.PricingUpdateCompleted}`)
       );
     }
-    if (pricingUpdateStatus?.progressText === ManufacturerPriceUpdateStatus.PricingUpdateFailed) {
+    if (pricingUpdateStatus?.progressText === PricingUpdateStatus.PricingUpdateFailed) {
       this.progressDialogRef?.close();
       this.toastService.error(
-        this.translocoService.translate(`summaryFeature.${ManufacturerPriceUpdateStatus.PricingUpdateFailed}`)
+        this.translocoService.translate(`summaryFeature.${PricingUpdateStatus.PricingUpdateFailed}`)
       );
     }
   }
 
   ngOnDestroy(): void {
-    this.manufacturerPriceUpdateFacade.disconnectManufacturerPriceUpdate(this.manufacturerPriceUpdateId);
+    this.pricingUpdateFacade.disconnectPricingUpdate(this.manufacturerPriceUpdateId);
     this.unsubscribe$.next();
   }
 }

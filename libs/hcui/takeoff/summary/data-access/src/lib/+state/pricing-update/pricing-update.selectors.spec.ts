@@ -1,12 +1,12 @@
-import { MANUFACTURER_PRICE_UPDATE_KEY, ManufacturerPriceUpdateState } from './manufacturer-price-update.reducer';
-import { manufacturerPriceUpdateQuery } from './manufacturer-price-update.selectors';
+import { PRICING_UPDATE_KEY, PricingUpdateState } from './pricing-update.reducer';
+import { pricingUpdateQuery } from './pricing-update.selectors';
 
 describe('Manufacturer Price Update Selectors', () => {
-  let storeState: { [MANUFACTURER_PRICE_UPDATE_KEY]: ManufacturerPriceUpdateState };
+  let storeState: { [PRICING_UPDATE_KEY]: PricingUpdateState };
 
   beforeEach(() => {
     storeState = {
-      manufacturerPriceUpdate: {
+      pricingUpdate: {
         pricingUpdateStatus: { progress: 0, progressText: '' },
         signalRConnected: false,
       },
@@ -15,7 +15,7 @@ describe('Manufacturer Price Update Selectors', () => {
 
   describe('getPricingUpdateStatus ', () => {
     it('should return pricing update status ', () => {
-      const result = manufacturerPriceUpdateQuery.getPricingUpdateStatus(storeState);
+      const result = pricingUpdateQuery.getPricingUpdateStatus(storeState);
 
       expect(result).toEqual({ progress: 0, progressText: '' });
     });
@@ -23,7 +23,7 @@ describe('Manufacturer Price Update Selectors', () => {
 
   describe('getSignalRConnected ', () => {
     it('should return signalRConnected value', () => {
-      const result = manufacturerPriceUpdateQuery.getSignalRConnected(storeState);
+      const result = pricingUpdateQuery.getSignalRConnected(storeState);
 
       expect(result).toBeFalse();
     });
