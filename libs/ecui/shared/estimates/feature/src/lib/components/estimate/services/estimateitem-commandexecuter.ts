@@ -53,8 +53,8 @@ import { EnvironmentInjector, inject } from '@angular/core';
 import { EstimateItemPassModifier } from '../estimate-item-pass-modifier';
 import { ModalAdapterIds } from '../modal-adapter-ids';
 import { TakeoffCalculatorService } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
-import { map, take } from 'rxjs/operators';
-import { Observable } from 'rxjs';
+import { map, take, takeUntil } from 'rxjs/operators';
+import { Observable, Subject } from 'rxjs';
 
 interface ItemsBatchUpdateRequestCounts {
   costLibraryItemsTotalCount : number;
@@ -70,6 +70,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
     private costLibraries: CostLibrary[];
     private costTypeDtos: CostTypeDto[];
     private environmentInjector = inject(EnvironmentInjector); // Helps with the injection of services in commands.
+    private unsubscribe = new Subject<void>();
 
     constructor(
       public commandRouter: CommandRouter,      
@@ -88,17 +89,24 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
         'estimateItem',
         EstimateItemCommandNames,
       );
+
+
       this._modalAdapters = modalAdapters;
       this._itemService = itemService;
 
       costLibraryFacade.loadAll();
-      costLibraryFacade.allCostlibraries$.pipe(take(1)).subscribe((costLibraries) => {
+      costLibraryFacade.allCostlibraries$.pipe(takeUntil(this.unsubscribe)).subscribe((costLibraries) => {
         this.costLibraries = costLibraries;
       });
       
-      costTypeService.getAllCostTypes().pipe(take(1)).subscribe((costTypeDtos) => {
+      costTypeService.getAllCostTypes().pipe(takeUntil(this.unsubscribe)).subscribe((costTypeDtos) => {
         this.costTypeDtos = costTypeDtos;
       });
+    }
+
+    clearSubscriptions() {
+      this.unsubscribe.next();
+      this.unsubscribe.complete();
     }
 
     public queryEstimateItemExplorer(state: CommandState, arg?: any): boolean {
