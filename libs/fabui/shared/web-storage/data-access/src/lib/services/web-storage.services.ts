@@ -197,22 +197,6 @@ export class WebStorageService {
     }
   }
 
-  private buildCompoundPrefix(): string {
-    const base = this.dataAccessConfig.keyPrefix ?? '';
-    const { tenantId, userId } = this.dataAccessConfig;
-
-    if (tenantId && userId) {
-      return `${base}--t:${tenantId}--u:${userId}`;
-    }
-    if (tenantId) {
-      return `${base}--t:${tenantId}`;
-    }
-    if (userId) {
-      return `${base}--u:${userId}`;
-    }
-    return base;
-  }
-
   private buildContextPrefix(context: WebStorageContext<unknown>): string {
     const base = this.dataAccessConfig.keyPrefix ?? '';
     const tenantId = context.includeTenant === true ? this.dataAccessConfig.tenantId : null;
