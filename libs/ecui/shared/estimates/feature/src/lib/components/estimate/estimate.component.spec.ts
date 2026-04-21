@@ -462,8 +462,7 @@ describe('EstimateComponent', () => {
     const estimateItem = new EstimateItem(estimate, '1');
     estimate.units = repositoryByKeyForUnits;
     estimate.estimateItems.add(estimateItem);
-    const costType = new CostType(estimate, 'ctLaborId', 'Labor', 'Labor');
-    costType.costCategory = CostCategory.Labor;
+    const costType = new CostType(estimate, 'ctLaborId', 'Labor', 'Labor', CostCategory.Labor);
     estimate.costTypes.add(costType);
     estimateItem.createCostItem(costType);
 
