@@ -1464,6 +1464,8 @@ describe('MainGraphicalTakeoffComponent', () => {
 
   describe('keyboardShortcutsDataSource', () => {
     it('should include keyboard shortcuts in order when enableAddersElevation$ is true', () => {
+      // NOTE: relies on beforeEach default: featureFlagsApi.getFlagStatus returns signal(true) for all flags,
+      // including TruEst_LC_2DCanvas_TextSearch, which causes toggleSearchText to be included.
       jest.spyOn(sharedGraphicalTakeoffFeatures, 'addersElevation').mockImplementation(signal(true));
 
       createComponent();
