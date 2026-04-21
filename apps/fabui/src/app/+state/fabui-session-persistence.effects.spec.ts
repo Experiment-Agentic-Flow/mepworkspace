@@ -14,6 +14,9 @@ import {
   FabuiSessionRestoreService,
   RestoredSessionValidationStatus,
 } from '../module-services/fabui-session-restore.service';
+import { WebStorageDataAccessConfig } from '@hcworkspace/fabui/shared/web-storage/data-access';
+import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 
 describe('FabuiSessionPersistenceEffects', () => {
   let actions$: Observable<unknown>;
@@ -21,6 +24,8 @@ describe('FabuiSessionPersistenceEffects', () => {
   let sessionRestore: jest.Mocked<FabuiSessionRestoreService>;
   let sessionToken$: BehaviorSubject<SessionToken | null>;
   let sessionValidationStatus$: BehaviorSubject<RestoredSessionValidationStatus>;
+  let customer$: BehaviorSubject<Customer | null>;
+  let webStorageConfig: WebStorageDataAccessConfig;
 
   const token = {
     uuid: 'token-1',
@@ -35,6 +40,8 @@ describe('FabuiSessionPersistenceEffects', () => {
   beforeEach(() => {
     sessionToken$ = new BehaviorSubject<SessionToken | null>(null);
     sessionValidationStatus$ = new BehaviorSubject<RestoredSessionValidationStatus>('not-required');
+    customer$ = new BehaviorSubject<Customer | null>(null);
+    webStorageConfig = new WebStorageDataAccessConfig();
 
     const sessionRestoreMock: Partial<jest.Mocked<FabuiSessionRestoreService>> = {
       saveSessionToken: jest.fn(),
@@ -48,12 +55,18 @@ describe('FabuiSessionPersistenceEffects', () => {
       sessionToken$: sessionToken$.asObservable(),
     };
 
+    const customerFacadeMock: Partial<CustomerFacade> = {
+      customer$: customer$.asObservable(),
+    };
+
     TestBed.configureTestingModule({
       providers: [
         FabuiSessionPersistenceEffects,
         provideMockActions(() => actions$),
         { provide: FabuiSessionRestoreService, useValue: sessionRestoreMock },
         { provide: MepAuthenticateFacade, useValue: authFacadeMock },
+        { provide: WebStorageDataAccessConfig, useValue: webStorageConfig },
+        { provide: CustomerFacade, useValue: customerFacadeMock },
       ],
     });
 
@@ -197,5 +210,47 @@ describe('FabuiSessionPersistenceEffects', () => {
         done();
       },
     });
+  });
+
+  it('should set userId on webStorageConfig when sessionToken emits', (done) => {
+    effects.syncUserIdToWebStorageConfig$.subscribe(() => {
+      expect(webStorageConfig.userId).toBe('token-1');
+      done();
+    });
+    sessionToken$.next(token);
+  });
+
+  it('should clear userId on webStorageConfig when sessionToken emits null', (done) => {
+    sessionToken$.next(token);
+
+    effects.syncUserIdToWebStorageConfig$.subscribe(() => {
+      if (webStorageConfig.userId === null) {
+        expect(webStorageConfig.userId).toBeNull();
+        done();
+      }
+    });
+    sessionToken$.next(null);
+  });
+
+  it('should set tenantId on webStorageConfig when customer emits', (done) => {
+    const customer = { accountId: 'tenant-abc' } as Customer;
+
+    effects.syncTenantIdToWebStorageConfig$.subscribe(() => {
+      expect(webStorageConfig.tenantId).toBe('tenant-abc');
+      done();
+    });
+    customer$.next(customer);
+  });
+
+  it('should clear tenantId on webStorageConfig when customer emits null', (done) => {
+    customer$.next({ accountId: 'tenant-abc' } as Customer);
+
+    effects.syncTenantIdToWebStorageConfig$.subscribe(() => {
+      if (webStorageConfig.tenantId === null) {
+        expect(webStorageConfig.tenantId).toBeNull();
+        done();
+      }
+    });
+    customer$.next(null);
   });
 });

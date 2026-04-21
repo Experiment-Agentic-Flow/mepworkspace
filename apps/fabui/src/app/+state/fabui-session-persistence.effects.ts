@@ -8,6 +8,8 @@ import {
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { filter, map, tap, withLatestFrom } from 'rxjs/operators';
 import { FabuiSessionRestoreService } from '../module-services/fabui-session-restore.service';
+import { WebStorageDataAccessConfig } from '@hcworkspace/fabui/shared/web-storage/data-access';
+import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 /**
  * FabUI-specific authentication effects
@@ -101,6 +103,34 @@ export class FabuiSessionPersistenceEffects {
   );
 
   /**
+   * Sync tenantId from customer.accountId into the WebStorageDataAccessConfig
+   * so that per-tenant storage keys are correctly namespaced after login.
+   */
+  syncTenantIdToWebStorageConfig$ = createEffect(
+    () =>
+      this.customerFacade.customer$.pipe(
+        tap((customer) => {
+          this.webStorageConfig.tenantId = customer?.accountId ?? null;
+        })
+      ),
+    { dispatch: false }
+  );
+
+  /**
+   * Sync userId from sessionToken$.uuid into the WebStorageDataAccessConfig
+   * so that per-user storage keys are correctly namespaced after login.
+   */
+  syncUserIdToWebStorageConfig$ = createEffect(
+    () =>
+      this.mepAuthenticateFacade.sessionToken$.pipe(
+        tap((sessionToken) => {
+          this.webStorageConfig.userId = sessionToken?.uuid ?? null;
+        })
+      ),
+    { dispatch: false }
+  );
+
+  /**
    * Clear session token from sessionStorage when user logs out
    */
   clearSessionToken$ = createEffect(() =>
@@ -116,6 +146,8 @@ export class FabuiSessionPersistenceEffects {
   constructor(
     private actions$: Actions,
     private mepAuthenticateFacade: MepAuthenticateFacade,
-    private sessionRestore: FabuiSessionRestoreService
+    private sessionRestore: FabuiSessionRestoreService,
+    private webStorageConfig: WebStorageDataAccessConfig,
+    private customerFacade: CustomerFacade
   ) {}
 }
