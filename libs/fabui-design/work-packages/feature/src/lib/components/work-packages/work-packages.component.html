@@ -40,7 +40,10 @@
               <fabui-wp-create-dropdown
                 [projectId]="projectId()"
                 [trimbleConnectProjectId]="trimbleConnectProjectId()"
+                [mode]="editingWorkPackage() ? 'edit' : 'create'"
+                [workPackage]="editingWorkPackage()"
                 (created)="onWorkPackageCreated($event)"
+                (updated)="onWorkPackageUpdated($event)"
                 (createdFor3D)="onWorkPackageCreatedFor3D($event)"
                 (cancelled)="onCreateDropdownCancelled()"
               />
@@ -65,7 +68,10 @@
           <fabui-wp-create-dropdown
             [projectId]="projectId()"
             [trimbleConnectProjectId]="trimbleConnectProjectId()"
+            [mode]="editingWorkPackage() ? 'edit' : 'create'"
+            [workPackage]="editingWorkPackage()"
             (created)="onWorkPackageCreated($event)"
+            (updated)="onWorkPackageUpdated($event)"
             (createdFor3D)="onWorkPackageCreatedFor3D($event)"
             (cancelled)="onCreateDropdownCancelled()"
           />
@@ -90,28 +96,19 @@
       (unreleaseFromShop)="onUnreleaseFromShop()"
       (putOnHold)="onPutOnHold()"
       (clearSelection)="clearSelection()"
+      (showColumnChooser)="onShowColumnChooser()"
     />
   </div>
   <!-- End Fixed Header Container -->
 
   <!-- Scrollable Content Area -->
   <div class="scrollable-content">
-    <!-- Main Content Area -->
-    <div class="main-content">
-      <!-- Empty State (only when not loading and no data) -->
-      @if (!isLoading() && workPackages().length === 0) {
-        <div class="empty-state">
-          <modus-wc-icon name="inbox" decorative size="md" class="notranslate"></modus-wc-icon>
-          <h3>No work packages found</h3>
-          <p>Try adjusting your filters or create a new work package.</p>
-          @if (filter() | json) {
-            <modus-wc-button variant="borderless" (buttonClick)="clearFilters()"> Clear Filters </modus-wc-button>
-          }
-        </div>
-      } @else {
-        <!-- Table View (with built-in skeleton loading) -->
+    <div class="main-content-wrapper">
+      <!-- Main Content Area -->
+      <div class="main-content">
+        <!-- Table View (DevExtreme DataGrid) -->
         @if (viewMode() === 'table') {
-          <fabui-work-packages-modus-table
+          <fabui-work-packages-table
             [workPackages]="workPackages()"
             [projects]="projects()"
             [workshops]="workshops()"
@@ -124,7 +121,9 @@
             (statusChange)="onStatusChange($event)"
             (priorityChange)="onPriorityChange($event)"
             (workshopChange)="onWorkshopChange($event)"
-            (loadMore)="onLoadMore()"
+            (editClick)="onEditWorkPackage($event)"
+            (deleteClick)="onDeleteWorkPackage($event)"
+            (createClick)="onCreateWorkPackage()"
           />
         }
 
@@ -134,6 +133,7 @@
             [workPackages]="boardWorkPackages()"
             [projects]="projects()"
             [selectedIds]="selectedIds()"
+            [hideScrollButtons]="true"
             (selectionChange)="onSelectionChange($event)"
             (statusChange)="onStatusChange($event)"
             (priorityChange)="onPriorityChange($event)"
@@ -143,6 +143,26 @@
             (mergePackages)="onMergePackages($event)"
           />
         }
+      </div>
+
+      <!-- Board scroll buttons — outside main-content so they aren't clipped by its overflow -->
+      @if (viewMode() === 'board') {
+        <button
+          class="board-edge-btn board-edge-left"
+          [class.hidden]="!canScrollBoardLeft()"
+          (click)="scrollBoard('left')"
+          aria-label="Scroll left"
+        >
+          <modus-wc-icon name="chevron_left" decorative size="sm"></modus-wc-icon>
+        </button>
+        <button
+          class="board-edge-btn board-edge-right"
+          [class.hidden]="!canScrollBoardRight()"
+          (click)="scrollBoard('right')"
+          aria-label="Scroll right"
+        >
+          <modus-wc-icon name="chevron_right" decorative size="sm"></modus-wc-icon>
+        </button>
       }
     </div>
   </div>
@@ -150,10 +170,36 @@
 </div>
 
 <!-- Release to Shop Modal -->
-@if (showReleaseModal()) {
-  <fabui-release-to-shop-modal
-    [workPackages]="releaseModalPackages()"
-    (confirm)="onConfirmRelease($event)"
-    (cancel)="onCancelRelease()"
-  />
-}
+<fabui-release-to-shop-modal
+  [visible]="showReleaseModal()"
+  [workPackages]="releaseModalPackages()"
+  (confirm)="onConfirmRelease($event)"
+  (cancel)="onCancelRelease()"
+/>
+
+<!-- Delete Confirmation Modal -->
+<fabui-modal
+  [visible]="showDeleteModal()"
+  title="Delete Work Package?"
+  subtitle="This action cannot be undone."
+  width="440px"
+  (closed)="onCancelDelete()"
+>
+  <div class="delete-modal-content">
+    <modus-wc-icon name="warning" decorative size="md" class="delete-warning-icon notranslate"></modus-wc-icon>
+    <p>
+      Are you sure you want to delete
+      <strong>{{ deleteTarget()?.name }}</strong
+      >? All data associated with this work package will be permanently removed.
+    </p>
+    @if (deleteHasRestrictions()) {
+      <div class="delete-restriction-warning">
+        <modus-wc-icon name="error" decorative size="sm"></modus-wc-icon>
+        <span>{{ deleteRestrictionMessage() }}</span>
+      </div>
+    }
+  </div>
+
+  <modus-wc-button footer variant="outlined" (buttonClick)="onCancelDelete()">Cancel</modus-wc-button>
+  <modus-wc-button footer variant="fill" color="danger" (buttonClick)="onConfirmDelete()">Delete</modus-wc-button>
+</fabui-modal>

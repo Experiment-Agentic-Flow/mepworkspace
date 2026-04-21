@@ -1,18 +1,11 @@
-<modus-wc-modal
-  [modalId]="modalId"
-  backdrop="default"
-  customClass="release-to-shop-modal"
-  [showClose]="false"
-  (close)="onModalClose()"
+<fabui-modal
+  [visible]="visible()"
+  title="Release to Shop"
+  width="480px"
+  maxHeight="80vh"
+  (closed)="onCancel()"
 >
-  <div slot="header" class="modal-header">
-    <h2>Release to Shop</h2>
-    <modus-wc-button variant="borderless" size="sm" shape="square" aria-label="Close modal" (buttonClick)="onCancel()">
-      <modus-wc-icon name="close" decorative size="sm" class="notranslate" slot="icon-only"></modus-wc-icon>
-    </modus-wc-button>
-  </div>
-
-  <div slot="content" class="modal-content">
+  <div class="modal-content">
     <div class="summary-section">
       <div class="summary-item success">
         <modus-wc-icon name="check_circle" decorative size="md"></modus-wc-icon>
@@ -27,7 +20,7 @@
           <modus-wc-icon name="info" decorative size="md"></modus-wc-icon>
           <div class="summary-text">
             <span class="count">{{ skippedCount() }}</span>
-            <span class="label">packages will be skipped (not in Draft status)</span>
+            <span class="label">packages will be skipped (already released or missing due date)</span>
           </div>
         </div>
       }
@@ -59,10 +52,8 @@
     }
   </div>
 
-  <div slot="footer" class="modal-footer">
-    <modus-wc-button variant="outlined" (buttonClick)="onCancel()"> Cancel </modus-wc-button>
-    <modus-wc-button variant="filled" color="primary" [disabled]="eligibleCount() === 0" (buttonClick)="onConfirm()">
-      Release {{ eligibleCount() }} Packages
-    </modus-wc-button>
-  </div>
-</modus-wc-modal>
+  <modus-wc-button footer variant="outlined" (buttonClick)="onCancel()"> Cancel </modus-wc-button>
+  <modus-wc-button footer variant="fill" color="primary" [disabled]="eligibleCount() === 0" (buttonClick)="onConfirm()">
+    Release {{ eligibleCount() }} Packages
+  </modus-wc-button>
+</fabui-modal>
