@@ -34,78 +34,84 @@
       border: 1px solid $col_neutral_gray_6;
       border-radius: 4px;
       color: $col_neutral_gray_10;
-      height: 48px;
+      min-height: 48px;
+      margin: 12px 0;
 
       .dx-texteditor-container {
-        .dx-tag {
-          align-self: center;
-          height: 32px;
+        min-height: 48px;
+        .dx-tag-container {
+          padding-bottom: 8px;
 
-          .dx-tag-content {
-            align-items: center;
-            background-color: $col_neutral_gray_light;
-            border-radius: 8px;
-            display: flex;
-            font-size: $font-size-14;
-            font-weight: $font-weight-semi-bold;
+          .dx-tag {
+            align-self: center;
             height: 32px;
-            line-height: 14px;
-            margin: 2px 0 8px 4px;
-            padding: 8px 12px;
+            margin: 8px 0 0 4px;
 
-            .dx-tag-remove-button {
-              display: none;
-            }
-
-            .ignore-field-icon {
-              flex-shrink: 0;
-              margin-right: 4px;
-            }
-
-            .tag-close-icon {
-              cursor: pointer;
-              display: inline-flex;
-              flex-shrink: 0;
-              margin-left: 6px;
-            }
-
-            .required-asterisk {
-              color: $col_red_dark;
-              font-weight: $font-weight-bold;
-            }
-
-            .confidence-chip {
+            .dx-tag-content.dx-template-wrapper {
               align-items: center;
-              border-radius: 4px;
+              background-color: $col_neutral_gray_light;
+              border-radius: 8px;
               display: flex;
-              font-size: $font-size-12;
-              gap: 2px;
-              height: 24px;
-              margin-left: 4px;
-              padding: 0 8px;
+              font-size: $font-size-14;
+              font-weight: $font-weight-semi-bold;
+              height: 32px;
+              line-height: 14px;
+              margin: 0;
+              padding: 8px 12px;
 
-              &.high {
-                background-color: #{$col_green_pale}cc;
-                color: $col_green_dark;
+              .dx-tag-remove-button {
+                display: none;
               }
 
-              &.medium {
-                background-color: #{$col_yellow_pale}99;
-                color: $col_yellow_dark;
+              .ignore-field-icon {
+                flex-shrink: 0;
+                margin-right: 4px;
               }
 
-              &.low {
-                background-color: $col_neutral_gray_light;
-                color: $col_neutral_gray_6;
+              .tag-close-icon {
+                cursor: pointer;
+                display: inline-flex;
+                flex-shrink: 0;
+                margin-left: 6px;
               }
 
-              modus-wc-icon .modus-wc-icon--xs {
+              .required-asterisk {
+                color: $col_red_dark;
+                font-weight: $font-weight-bold;
+              }
+
+              .confidence-chip {
+                align-items: center;
+                border-radius: 4px;
+                display: flex;
                 font-size: $font-size-12;
+                gap: 2px;
+                height: 24px;
+                margin-left: 4px;
+                padding: 0 8px;
+
+                &.high {
+                  background-color: #{$col_green_pale}cc;
+                  color: $col_green_dark;
+                }
+
+                &.medium {
+                  background-color: #{$col_yellow_pale}99;
+                  color: $col_yellow_dark;
+                }
+
+                &.low {
+                  background-color: $col_neutral_gray_light;
+                  color: $col_neutral_gray_6;
+                }
+
+                modus-wc-icon .modus-wc-icon--xs {
+                  font-size: $font-size-12;
+                }
               }
             }
           }
         }
-
         .dx-placeholder::before {
           color: $col_neutral_gray_2;
           font-size: $font-size-14;
@@ -115,20 +121,23 @@
         .dx-tag-more-button {
           display: none;
         }
+        .dx-texteditor-buttons-container {
+          height: 48px;
 
-        .dx-dropdowneditor-button {
-          align-self: center;
-          width: 32px;
+          .dx-dropdowneditor-button {
+            align-self: center;
+            width: 32px;
 
-          .dx-dropdowneditor-icon {
-            &::before {
-              align-items: center;
-              color: $col_neutral_gray_8;
-              content: 'caret_down';
-              display: flex;
-              font-family: 'modus-icons';
-              font-size: $font-size-16;
-              justify-content: center;
+            .dx-dropdowneditor-icon {
+              &::before {
+                align-items: center;
+                color: $col_neutral_gray_8;
+                content: 'caret_down';
+                display: flex;
+                font-family: 'modus-icons';
+                font-size: $font-size-16;
+                justify-content: center;
+              }
             }
           }
         }
@@ -194,6 +203,10 @@
       gap: 6px;
       height: 40px;
 
+      .item-name {
+        margin-right: -6px;
+      }
+
       .ignore-field-icon {
         background-color: $col_neutral_gray_10;
         display: inline-block;
@@ -239,6 +252,29 @@
 
         modus-wc-icon .modus-wc-icon--xs {
           font-size: $font-size-12;
+        }
+      }
+    }
+  }
+
+  .mapping-step-grid {
+    .bm-grid.file-processing-step-grid {
+      .dx-datagrid.dx-gridbase-container {
+        .dx-datagrid-content tr.dx-data-row {
+          td {
+            vertical-align: top;
+            div.dx-template-wrapper:not(.dx-tag-content) {
+              height: auto;
+
+              &:has(.source-field-cell),
+              &:has(.status-chip),
+              &:has(.origin-cell) {
+                align-items: center;
+                display: flex;
+                height: 72px;
+              }
+            }
+          }
         }
       }
     }

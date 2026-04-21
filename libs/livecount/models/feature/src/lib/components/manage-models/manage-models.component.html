@@ -2,8 +2,8 @@
   *transloco="let t; read: 'modelsFeature'"
   id="manageModelsModalId"
   [visible]="true"
-  [width]="'1020px'"
-  [height]="'auto'"
+  [width]="'85%'"
+  [height]="'85%'"
   [dragEnabled]="false"
   [showCloseButton]="true"
   [hideOnOutsideClick]="false"
@@ -12,44 +12,43 @@
   [wrapperAttr]="{ class: 'add-model-dialog' }"
   (visibleChange)="close.emit()"
 >
-  <!-- 
-    Add Model Mode: Shows model dialog + item types panel when model selected
-    Add New Version Mode: Shows only model dialog container (no item types needed)
-  -->
-  <div class="model-selection-container" [class.model-selected]="isModelSelected && !isAddNewVersion">
-    <!-- Model Dialog: Always visible in add model and add new version modes -->
-    <div class="model-browser-container">
-      <mep-select-model
-        [isAddNewVersion]="isAddNewVersion"
-        [modelName]="modelName"
-        (modelSelected)="onModelSelected($event)"
-      >
-      </mep-select-model>
+  <div class="add-model-dialog-content" *transloco="let t; read: 'modelsFeature'">
+    <div class="add-model-description">
+      <ng-container *ngIf="!isAddNewVersion">
+        {{ t('newModelList.addModelTo') }} <b>{{ selectedEstimateName }}</b
+        >{{ t('newModelList.canSelectMoreFiles') }}
+      </ng-container>
+      <ng-container *ngIf="isAddNewVersion">
+        {{ t('newModelList.selectNewVersion.description') }} <b>{{ modelName }}</b
+        >.
+      </ng-container>
     </div>
+    <div class="model-selection-container">
+      <div class="model-browser-container">
+        <mep-model-file-version-selector
+          (modelFileVersionSelected)="onModelSelected($event)"
+        ></mep-model-file-version-selector>
+      </div>
 
-    <!-- 
-      Item Types Panel: Only shown in "Add Model" mode
-    -->
-    @if (!isAddNewVersion) {
-      <div class="item-types-selection-container">
-        @if (isModelSelected) {
+      @if (!isAddNewVersion && isModelSelected) {
+        <div class="item-types-selection-container">
           <mep-select-model-item-types (itemTypeSelectionChanged)="onItemTypesSelected($event)">
           </mep-select-model-item-types>
-        }
-      </div>
-    }
-  </div>
-  <div class="continue-buttons">
-    <button id="cancel-add-model" class="theme-button-outline" (click)="cancelAddModel()">
-      {{ t('newModelList.cancel') }}
-    </button>
-    <button
-      id="add-model-confirm"
-      class="theme-button-primary btn-primary"
-      [disabled]="!isModelSelected || (!isAddNewVersion && !selectedItemTypes.length)"
-      (click)="onAddModel()"
-    >
-      {{ isAddNewVersion ? t('newModelList.selectNewVersion.addVersionBtn') : t('newModelList.addModelBtn') }}
-    </button>
+        </div>
+      }
+    </div>
+    <div class="continue-buttons">
+      <button id="cancel-add-model" class="theme-button-outline" (click)="cancelAddModel()">
+        {{ t('newModelList.cancel') }}
+      </button>
+      <button
+        id="add-model-confirm"
+        class="theme-button-primary btn-primary"
+        [disabled]="!isModelSelected || (!isAddNewVersion && !selectedItemTypes.length)"
+        (click)="onAddModel()"
+      >
+        {{ isAddNewVersion ? t('newModelList.selectNewVersion.addVersionBtn') : t('newModelList.addModelBtn') }}
+      </button>
+    </div>
   </div>
 </dx-popup>
