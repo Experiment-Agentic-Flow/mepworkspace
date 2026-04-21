@@ -33,13 +33,12 @@ export class SampleValuesOverflowDirective implements AfterViewInit {
       return;
     }
 
-    let visibleCount = chips.length - 1;
-
     const overflowAmount = container.scrollWidth - container.clientWidth;
     const avgChipWidth = container.scrollWidth / chips.length;
-    const itemsToHide = Math.ceil(overflowAmount / avgChipWidth);
+    const moreButtonWidth = 40;
+    const itemsToHide = Math.ceil((overflowAmount + moreButtonWidth) / avgChipWidth);
 
-    visibleCount = Math.max(1, chips.length - itemsToHide);
+    const visibleCount = Math.max(1, chips.length - itemsToHide);
 
     this.collapsedSampleValues.update((prev) => ({ ...prev, [rowId]: true }));
     this.visibleValuesCount.update((prev) => ({ ...prev, [rowId]: visibleCount }));
