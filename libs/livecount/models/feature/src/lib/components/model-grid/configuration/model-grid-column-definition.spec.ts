@@ -39,7 +39,7 @@ describe('ModelGridColumnDefinition', () => {
           alignment: 'left',
           allowSorting: true,
           cssClass: 'read-only-cell',
-          width: '25%',
+          width: '24%',
           validationRules: [{ type: 'required', message: 'caption' }],
         },
       },
@@ -49,9 +49,9 @@ describe('ModelGridColumnDefinition', () => {
           dataField: 'activeVersion.versionText',
           alignment: 'left',
           allowSorting: true,
-          allowEditing: false,
-          width: '5%',
-          cssClass: 'read-only-cell',
+          allowEditing: true,
+          width: '7%',
+          cssClass: 'editable-cell',
         },
       }
         ,{
@@ -61,7 +61,7 @@ describe('ModelGridColumnDefinition', () => {
           alignment: 'left',
           showEditorAlways: false,
           cssClass: 'editable-dropdown-cell',
-          width: '15%',
+          width: '14%',
         },
       },
       {

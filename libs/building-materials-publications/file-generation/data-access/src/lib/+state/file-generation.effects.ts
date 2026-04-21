@@ -21,6 +21,38 @@ export class FileGenerationEffects {
     )
   );
 
+  loadExports$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileGenerationActions.loadExports),
+      switchMap(() =>
+        this.fileGenerationService.getExports().pipe(
+          map((exports) => FileGenerationActions.loadExportsSuccess({ exports })),
+          catchError((error) =>
+            of(
+              FileGenerationActions.loadExportsFailure({
+                error: error?.message ?? 'Failed to load exports',
+              })
+            )
+          )
+        )
+      )
+    )
+  );
+
+  createExport$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileGenerationActions.createExport),
+      switchMap(({ exportData }) =>
+        this.fileGenerationService.createExport(exportData).pipe(
+          map((response) => FileGenerationActions.createExportSuccess({ response })),
+          catchError((error) =>
+            of(FileGenerationActions.createExportFailure({ error: error?.message ?? 'Create export failed' }))
+          )
+        )
+      )
+    )
+  );
+
   loadPublicationTypes$ = createEffect(() =>
     this.actions$.pipe(
       ofType(FileGenerationActions.loadPublicationTypes),
@@ -42,8 +74,8 @@ export class FileGenerationEffects {
   loadManufacturers$ = createEffect(() =>
     this.actions$.pipe(
       ofType(FileGenerationActions.loadManufacturers),
-      switchMap(() =>
-        this.fileGenerationService.getManufacturers().pipe(
+      switchMap(({ publicationKey }) =>
+        this.fileGenerationService.getManufacturers(publicationKey).pipe(
           map((manufacturers) => FileGenerationActions.loadManufacturersSuccess({ manufacturers })),
           catchError((error) =>
             of(

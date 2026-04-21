@@ -80,7 +80,7 @@ describe('ImportItemsComponent', () => {
     expect(component.invalidFileFormat).toBeFalsy();
   });
 
-  it('should show file uploader to choose or drop zip file', () => {
+  it('should show file uploader to choose or drop import file', () => {
     initComponent();
 
     const descriptionArea = fixture.nativeElement.querySelector('.description-area');
@@ -134,12 +134,22 @@ describe('ImportItemsComponent', () => {
       expect(fileUploader.multiple).toBeFalsy();
     });
 
-    it('should support zip file format only', () => {
+    it('should support zip file format only for accubid classic import', () => {
       const fileUploader = fixture.debugElement
         .query(By.directive(DxFileUploaderComponent))
         .injector.get(DxFileUploaderComponent);
 
       expect(fileUploader.accept).toEqual('.zip');
+    });
+
+    it('should support csv file format only for csv import', () => {
+      fixture.componentRef.setInput('importOptionSelected', ImportOption.csvImport);
+      fixture.detectChanges();
+      const fileUploader = fixture.debugElement
+        .query(By.directive(DxFileUploaderComponent))
+        .injector.get(DxFileUploaderComponent);
+
+      expect(fileUploader.accept).toEqual('.csv');
     });
 
     it('should not show default file uploader', () => {
@@ -166,6 +176,23 @@ describe('ImportItemsComponent', () => {
         expect(importItemsFacade.startImport).toHaveBeenCalledWith(file);
       });
     });
+
+    it(`should emit start file import event when choose file of type 'text/csv' from file uploader`, () => {
+        fixture.componentRef.setInput('importOptionSelected', ImportOption.csvImport);
+        fixture.detectChanges();
+        const importItemsFacade = TestBed.inject(ImportItemsFacade);
+        jest.spyOn(importItemsFacade, 'startImport');
+        const fileUploader = fixture.debugElement
+          .query(By.directive(DxFileUploaderComponent))
+          .injector.get(DxFileUploaderComponent);
+
+        const file = new File([''], 'test.csv', {
+          type: 'text/csv',
+        });
+        fileUploader.onValueChanged.emit({ value: [file] } as any);
+
+        expect(importItemsFacade.startImport).toHaveBeenCalledWith(file);
+      });
 
     it('should not emit start import event when file uploader value changed without choosing file', () => {
       const importItemsFacade = TestBed.inject(ImportItemsFacade);
@@ -930,7 +957,7 @@ describe('ImportItemsComponent', () => {
       const importItemsFacade = TestBed.inject(ImportItemsFacade);
       importItemsFacade.selectedFile = signal(undefined);
       initComponent();
-      
+
       fixture.componentRef.setInput('importOptionSelected', ImportOption.csvImport);
       fixture.detectChanges();
 

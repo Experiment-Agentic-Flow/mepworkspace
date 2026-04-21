@@ -30,18 +30,11 @@
 
         <div class="col-md-3 pick-color">
           <span>{{ t('color') }}</span>
-          <input
-            type="text"
-            class="colorPicker color-picker-box"
-            readonly
+          <mep-color-picker-input
+            [color]="entry.color"
             [disabled]="entry.isDisabled"
-            [cpPosition]="'bottom-left'"
-            [cpPresetColors]="presetColors"
-            [colorPicker]="entry.isDisabled ? disabledColor : entry.color"
-            [value]="entry.isDisabled ? disabledColor : entry.color"
-            [style.background]="entry.isDisabled ? disabledColor : entry.color"
-            (colorPickerChange)="onColorPickerChanged($event, ix)"
-          />
+            (colorChange)="onColorPickerChanged($event, ix)"
+          ></mep-color-picker-input>
         </div>
       </div>
     </div>

@@ -14,10 +14,16 @@ import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { TestHelper } from '../../test-helper';
 import { of } from 'rxjs';
 import { ViewItem, ViewManagerComponent, ViewSection } from './view-manager.component';
+import { UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
 
 describe(ViewManagerComponent.name, () => {
   let component: ViewManagerComponent;
   let fixture: ComponentFixture<ViewManagerComponent>;
+
+  const userAppSettingManagerStub = <any>{
+    getSettingByKeys: () => { return of({}); },
+    setSettingByKeys: () => {},
+  };
 
   const stateServiceStub = <any>{
     get userSettings$() {
@@ -44,6 +50,7 @@ describe(ViewManagerComponent.name, () => {
       ],
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: UserAppSettingManager, useFactory: () => userAppSettingManagerStub },
         provideZoneChangeDetection()
       ],
     }).compileComponents();
@@ -62,15 +69,9 @@ describe(ViewManagerComponent.name, () => {
 
   it('ngOnInit', () => {
     const pinnedViews = [{ type: ViewInfoType.TrimbleSupplied, name: 'All Details' }];
-    const userAppData = new UserAppDataViewModel();
-    userAppData.value = {
-      addItemsToEstimateBrowser: { selectedCostLibraryId: '1', selectedCostCenterId: '1', selectedWbsHierarchyId: '1' },
-      views: { pinnedViews: pinnedViews, userViews: [] },
-      itemsOrAssembliesSelections: [],
-    };
-    component.userAppData = userAppData;
-    const stateService = TestBed.inject(StateService);
-    const spy = jest.spyOn(stateService, 'userSettings$', 'get').mockReturnValue(of(userAppData) as any);
+
+    const userAppSettingManager = TestBed.inject(UserAppSettingManager);
+    const spy = jest.spyOn(userAppSettingManager, 'getSettingByKeys').mockReturnValue(of({ pinnedViews: pinnedViews}) as any);
 
     component.ngOnInit();
     testNgOnChange();
@@ -422,13 +423,6 @@ describe(ViewManagerComponent.name, () => {
 
   function testNgOnChange(extraItems?: any[]) {
     const pinnedViews = [{ type: ViewInfoType.TrimbleSupplied, name: 'All Details', id: 'All Details' }];
-    const userAppData = new UserAppDataViewModel();
-    userAppData.value = {
-      addItemsToEstimateBrowser: { selectedCostLibraryId: '1', selectedCostCenterId: '1', selectedWbsHierarchyId: '1' },
-      views: { pinnedViews: pinnedViews, userViews: [] },
-      itemsOrAssembliesSelections: [],
-    };
-    component.userAppData = userAppData;
 
     component.itemsSource = [
       ViewInfo.create(ViewInfoType.TrimbleSupplied, ViewInfoKeys.Takeoff, ViewInfoKeys.Takeoff, ViewInfoKeys.Takeoff),
