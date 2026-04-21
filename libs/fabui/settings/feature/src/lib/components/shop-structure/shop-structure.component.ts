@@ -107,16 +107,26 @@ export class ShopStructureComponent implements OnInit {
   }
 
   confirmWorkshop(index: number): void {
-    this.workshops.update((items) =>
-      items.map((item) => {
-        if (item.index !== index) {
-          return item;
-        }
+    const workshop = this.workshops().find((item) => item.index === index);
+    if (!workshop) {
+      return;
+    }
 
-        const nextName = item.draftName.trim();
-        return { ...item, name: nextName, draftName: nextName, isEditing: false, isNew: false };
-      })
-    );
+    const nextName = workshop.draftName.trim();
+    if (nextName.length === 0) {
+      return;
+    }
+
+    if (workshop.isNew) {
+      this.settingsFacade.createWorkshop({ name: nextName }, 'settings.workshop-create');
+      return;
+    }
+
+    if (!workshop.isEditing || !workshop.workshopId) {
+      return;
+    }
+
+    this.settingsFacade.updateWorkshop(workshop.workshopId, { name: nextName }, 'settings.workshop-update');
   }
 
   cancelWorkshopEdit(index: number): void {
@@ -149,8 +159,8 @@ export class ShopStructureComponent implements OnInit {
       name: workshop.name,
     });
 
-    if (confirm(deleteMessage)) {
-      this.workshops.update((items) => items.filter((item) => item.index !== index));
+    if (confirm(deleteMessage) && workshop.workshopId) {
+      this.settingsFacade.deleteWorkshop(workshop.workshopId, 'settings.workshop-delete');
     }
   }
 

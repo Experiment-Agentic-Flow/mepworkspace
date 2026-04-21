@@ -2,23 +2,37 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SettingsFacade } from '@hcworkspace/fabui/shared/settings/data-access';
 
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { Observable, of } from 'rxjs';
+import { Observable, Subject } from 'rxjs';
 
 import { ShopStructureComponent } from './shop-structure.component';
 
 describe('ShopStructureComponent', () => {
   let fixture: ComponentFixture<ShopStructureComponent>;
   let component: ShopStructureComponent;
-  let settingsFacade: { workshops$: Observable<{ id: string; name: string }[]>; getWorkshops: jest.Mock };
+  let workshopsSubject: Subject<{ id: string; name: string }[]>;
+  let settingsFacade: {
+    workshops$: Observable<{ id: string; name: string }[]>;
+    getWorkshops: jest.Mock;
+    createWorkshop: jest.Mock;
+    updateWorkshop: jest.Mock;
+    deleteWorkshop: jest.Mock;
+  };
+
+  const initialWorkshops = [
+    { id: '1', name: 'Fabrication Bay A' },
+    { id: '2', name: 'Fabrication Bay B' },
+    { id: '3', name: 'Assembly Floor' },
+  ];
 
   beforeEach(async () => {
+    workshopsSubject = new Subject<{ id: string; name: string }[]>();
+
     settingsFacade = {
-      workshops$: of([
-        { id: '1', name: 'Fabrication Bay A' },
-        { id: '2', name: 'Fabrication Bay B' },
-        { id: '3', name: 'Assembly Floor' },
-      ]),
+      workshops$: workshopsSubject.asObservable(),
       getWorkshops: jest.fn(),
+      createWorkshop: jest.fn(),
+      updateWorkshop: jest.fn(),
+      deleteWorkshop: jest.fn(),
     };
 
     await TestBed.configureTestingModule({
@@ -34,6 +48,7 @@ describe('ShopStructureComponent', () => {
 
     fixture = TestBed.createComponent(ShopStructureComponent);
     component = fixture.componentInstance;
+    workshopsSubject.next(initialWorkshops);
     fixture.detectChanges();
   });
 
@@ -91,15 +106,67 @@ describe('ShopStructureComponent', () => {
     expect(workshop?.draftName).toBe('A'.repeat(component.maxNameLength));
   });
 
-  it('should accept and trim draft name when confirmWorkshop is called', () => {
+  it('should call createWorkshop with trimmed name when confirming a new workshop', () => {
+    component.workshops.set([{ index: 4, name: '', draftName: '  New Name  ', isEditing: true, isNew: true }]);
+
+    component.confirmWorkshop(4);
+
+    expect(settingsFacade.createWorkshop).toHaveBeenCalledWith({ name: 'New Name' }, 'settings.workshop-create');
+    expect(component.workshops()).toEqual([
+      { index: 4, name: '', draftName: '  New Name  ', isEditing: true, isNew: true },
+    ]);
+  });
+
+  it('should call updateWorkshop with trimmed name when confirming an existing workshop', () => {
     component.workshops.set([
-      { index: 1, name: 'Fabrication Bay A', draftName: '  New Name  ', isEditing: true, isNew: false },
+      {
+        index: 1,
+        workshopId: '1',
+        name: 'Fabrication Bay A',
+        draftName: '  Renamed Workshop  ',
+        isEditing: true,
+        isNew: false,
+      },
     ]);
 
     component.confirmWorkshop(1);
 
+    expect(settingsFacade.updateWorkshop).toHaveBeenCalledWith(
+      '1',
+      { name: 'Renamed Workshop' },
+      'settings.workshop-update'
+    );
     expect(component.workshops()).toEqual([
-      { index: 1, name: 'New Name', draftName: 'New Name', isEditing: false, isNew: false },
+      {
+        index: 1,
+        workshopId: '1',
+        name: 'Fabrication Bay A',
+        draftName: '  Renamed Workshop  ',
+        isEditing: true,
+        isNew: false,
+      },
+    ]);
+  });
+
+  it('should reflect created workshop only after workshops stream emits', () => {
+    component.workshops.set([{ index: 4, name: '', draftName: 'Draft Name', isEditing: true, isNew: true }]);
+
+    component.confirmWorkshop(4);
+    expect(component.workshops()).toEqual([
+      { index: 4, name: '', draftName: 'Draft Name', isEditing: true, isNew: true },
+    ]);
+
+    workshopsSubject.next([{ id: '10', name: 'Draft Name' }]);
+
+    expect(component.workshops()).toEqual([
+      {
+        index: 1,
+        workshopId: '10',
+        name: 'Draft Name',
+        draftName: 'Draft Name',
+        isEditing: false,
+        isNew: false,
+      },
     ]);
   });
 
@@ -140,20 +207,37 @@ describe('ShopStructureComponent', () => {
     expect(valid).toBe(false);
   });
 
-  it('should remove workshop when deleteWorkshop is called', () => {
+  it('should call deleteWorkshop when deleteWorkshop is called and confirmed', () => {
     jest.spyOn(window, 'confirm').mockReturnValue(true);
 
     component.deleteWorkshop(2);
 
-    expect(component.workshops().map((item) => item.index)).toEqual([1, 3]);
+    expect(settingsFacade.deleteWorkshop).toHaveBeenCalledWith('2', 'settings.workshop-delete');
+    expect(component.workshops().map((item) => item.index)).toEqual([1, 2, 3]);
   });
 
-  it('should not remove workshop when confirm returns false', () => {
+  it('should not call deleteWorkshop when confirm returns false', () => {
     jest.spyOn(window, 'confirm').mockReturnValue(false);
 
     component.deleteWorkshop(2);
 
+    expect(settingsFacade.deleteWorkshop).not.toHaveBeenCalled();
     expect(component.workshops().map((item) => item.index)).toEqual([1, 2, 3]);
+  });
+
+  it('should reflect deleted workshop only after workshops stream emits', () => {
+    jest.spyOn(window, 'confirm').mockReturnValue(true);
+
+    component.deleteWorkshop(2);
+    expect(component.workshops().map((item) => item.index)).toEqual([1, 2, 3]);
+
+    workshopsSubject.next([
+      { id: '1', name: 'Fabrication Bay A' },
+      { id: '3', name: 'Assembly Floor' },
+    ]);
+
+    expect(component.workshops().map((item) => item.index)).toEqual([1, 2]);
+    expect(component.workshops().map((item) => item.workshopId)).toEqual(['1', '3']);
   });
 
   it('should not call confirm when workshop does not exist', () => {
