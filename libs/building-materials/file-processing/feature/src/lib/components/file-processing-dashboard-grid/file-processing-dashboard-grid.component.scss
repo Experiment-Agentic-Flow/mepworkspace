@@ -1,9 +1,9 @@
-@import 'trimbleThemes/core/colors.scss';
+@use 'trimbleThemes/theme.scss' as *;
 
 .file-processing-dashboard-grid-container {
   .file-number {
-    font-weight: 600;
-    font-size: 12px;
+    font-weight: $font-weight-semi-bold;
+    font-size: $font-size-12;
     color: $col_neutral_gray_6;
     margin-bottom: 6px;
   }
@@ -24,7 +24,7 @@
                 td[aria-colindex='5'],
                 td[aria-colindex='10'] {
                   .dx-datagrid-summary-item {
-                    font-weight: 400;
+                    font-weight: $font-weight-regular;
                     padding-left: 16px;
                   }
                 }
@@ -55,11 +55,13 @@
       align-items: center;
 
       .status-label {
-        font-weight: 600;
+        font-weight: $font-weight-semi-bold;
       }
 
       &.inprogress .status-label,
-      &.inprogress .status-icon {
+      &.inprogress .status-icon,
+      &.processing .status-label,
+      &.processing .status-icon {
         color: $col_trimble_brand_blue_dark;
       }
 
@@ -76,6 +78,11 @@
       &.terminated .status-label,
       &.terminated .status-icon {
         color: $col_neutral_gray_6;
+      }
+
+      &.warning .status-label,
+      &.warning .status-icon {
+        color: $col_yellow_dark;
       }
     }
 
@@ -120,9 +127,9 @@
 
     .dx-popup-content {
       .step-row {
-        font-weight: 600;
+        font-weight: $font-weight-semi-bold;
         line-height: 24px;
-        font-size: 14px;
+        font-size: $font-size-14;
 
         &.notstarted {
           color: $col_neutral_gray_6;

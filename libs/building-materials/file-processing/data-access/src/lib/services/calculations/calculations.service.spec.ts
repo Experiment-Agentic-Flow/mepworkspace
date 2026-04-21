@@ -1,0 +1,94 @@
+import { TestBed } from '@angular/core/testing';
+import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { CalculationsService } from './calculations.service';
+import { CONTENT_BASE_URI } from '@hcworkspace/building-materials/file-processing/tokens';
+import { FileCalculation, FileCalculationResponse } from '@hcworkspace/building-materials/file-processing/model';
+
+describe('CalculationsService', () => {
+  let service: CalculationsService;
+  let httpMock: HttpTestingController;
+  const baseUri = 'http://test-api.com';
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [HttpClientTestingModule],
+      providers: [
+        CalculationsService,
+        { provide: CONTENT_BASE_URI, useValue: baseUri }
+      ]
+    });
+
+    service = TestBed.inject(CalculationsService);
+    httpMock = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => {
+    httpMock.verify();
+  });
+
+  it('should be created', () => {
+    expect(service).toBeTruthy();
+  });
+
+  describe('getCalculations', () => {
+    it('should return calculations for a given fileId', () => {
+      const fileId = 'test-file-123';
+      const mockCalculations: FileCalculation[] = [
+        {
+          targetField: 'UPC',
+          dataType: 'String',
+          formula: null,
+          sourceFields: [
+            {
+              name: 'UPC',
+              sampleValues: ['69029108774', '69029108763']
+            }
+          ]
+        },
+        {
+          targetField: 'Price',
+          dataType: 'Number',
+          formula: 'MULTIPLY(Quantity, UnitPrice)',
+          sourceFields: [
+            {
+              name: 'Quantity',
+              sampleValues: ['10', '20']
+            },
+            {
+              name: 'UnitPrice',
+              sampleValues: ['5.99', '12.50']
+            }
+          ]
+        }
+      ];
+      const mockResponse: FileCalculationResponse = { fileId, calculations: mockCalculations };
+
+      service.getCalculations(fileId).subscribe((response) => {
+        expect(response).toEqual(mockResponse);
+        expect(response.fileId).toBe(fileId);
+        expect(response.calculations.length).toBe(2);
+      });
+
+      const req = httpMock.expectOne(`${baseUri}/Calculations?fileId=${fileId}`);
+      expect(req.request.method).toBe('GET');
+
+      req.flush(mockResponse);
+    });
+
+    it('should handle HTTP errors', () => {
+      const fileId = 'error-file';
+      const errorMessage = 'Server error';
+
+      service.getCalculations(fileId).subscribe({
+        next: () => fail('should have failed with 500 error'),
+        error: (error) => {
+          expect(error.status).toBe(500);
+        }
+      });
+
+      const req = httpMock.expectOne(`${baseUri}/Calculations?fileId=${fileId}`);
+      
+      req.flush(errorMessage, { status: 500, statusText: 'Internal Server Error' });
+    });
+  });
+});
