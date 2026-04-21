@@ -1,10 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
-import { CostDto, CostLibraryItemService, ItemDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostDto, CostLibrary, CostLibraryDto, CostLibraryItemService, ItemDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { Estimate, EstimateItem, WbsHierarchy, WbsItem, WbsItemFlags, WbsType } from '@hcworkspace/ecui/shared/estimates/feature';
 import { of } from 'rxjs';
 import { RepriceDetails, RepriceEstimateItem } from './RepriceEstimateItem';
-import { CostLibrariesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { BsComponentModalComponent } from '@hcworkspace/ecui/ui-common'
 import { ModalAdapter } from '@hcworkspace/ecui/ui-common';
 import { TablePopupComponent } from '@hcworkspace/ecui/shared/spreadsheet/feature';
@@ -23,23 +22,22 @@ describe('RepriceEstimateItem', () => {
   item.costs['Labor@East'].conversion = 8;
   results.push(item);
 
+  const costLibraries = [
+    {
+      id: 'LibraryID1@3',
+      isOnline: true,
+      name: 'CL 2',
+      isDefault: true,
+      workBreakdownTypeIds: ['1', '2']
+    } as CostLibrary,
+    { id: '2@4', isOnline: true, name: 'CL 1', workBreakdownTypeIds: [] } as CostLibrary
+  ];
+    
   beforeEach(async() => {
     const costLibraryItemServiceStub = <any>{
       getItemsByIds() {
         return of(results);
       },
-    };
-    const costLibrariesFacadeStub = <any>{
-      get allCostlibraries$() {
-        return of([]);
-      },
-      get loadError$() {
-        return of("")
-      },
-      updateCostLibrary: () => {},
-      deleteCostLibrary: () => {},
-      loadAll() {},
-      costLibrariesWithCostCenters: () => {}
     };
 
     await TestBed.configureTestingModule({
@@ -55,7 +53,6 @@ describe('RepriceEstimateItem', () => {
 
       providers: [
         { provide: CostLibraryItemService, useFactory: () => costLibraryItemServiceStub },
-        { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub },
         provideZoneChangeDetection()
       ],
     }).compileComponents();
@@ -69,17 +66,15 @@ describe('RepriceEstimateItem', () => {
   it('should create', () => {
     const clItemSvc = TestBed.inject(CostLibraryItemService);
     const adapter = new ModalAdapter('tablePopupModal', new BsComponentModalComponent(), new TablePopupComponent());
-    const costLibraryFacade = TestBed.inject(CostLibrariesFacade);
-    subject = new RepriceEstimateItem(clItemSvc, costLibraryFacade, [adapter], translation);
+    subject = new RepriceEstimateItem(clItemSvc, [adapter], translation);
     expect(subject).toBeTruthy();
   });
 
   it('should apply repricing for CostTypes Fields', () => {
     const clItemSvc = TestBed.inject(CostLibraryItemService);
     const adapter = new ModalAdapter('tablePopupModal', new BsComponentModalComponent(), new TablePopupComponent());
-    const costLibraryFacade = TestBed.inject(CostLibrariesFacade);
 
-    subject = new RepriceEstimateItem(clItemSvc, costLibraryFacade, [adapter], translation);
+    subject = new RepriceEstimateItem(clItemSvc, [adapter], translation);
     let estimateItem = new EstimateItem(new Estimate('', ''), '1');
     estimateItem.costLibraryItemId = 'CLItemId';
     estimateItem.costLibraryId = 'LibraryID';
@@ -92,7 +87,7 @@ describe('RepriceEstimateItem', () => {
     input.estimateItems = estimateItems;
     input.libraryId = subject.originalCLId;
     input.fieldNames = fieldNames;
-    subject.applyRepricing(input);
+    subject.applyRepricing(input, costLibraries);
     const results: any[] = [];
     let item = new ItemDto();
     item.id = 'CLItemId';
@@ -106,8 +101,8 @@ describe('RepriceEstimateItem', () => {
   it('should apply repricing for CostTypes Fields with cost centers', () => {
     const clItemSvc = TestBed.inject(CostLibraryItemService);
     const adapter = new ModalAdapter('tablePopupModal', new BsComponentModalComponent(), new TablePopupComponent());
-    const costLibraryFacade = TestBed.inject(CostLibrariesFacade);
-    subject = new RepriceEstimateItem(clItemSvc, costLibraryFacade, [adapter], translation);
+
+    subject = new RepriceEstimateItem(clItemSvc, [adapter], translation);
     let estimateItem = new EstimateItem(new Estimate('', ''), '1');
     estimateItem.costLibraryItemId = 'CLItemId';
     estimateItem.costLibraryId = 'LibraryID';
@@ -120,7 +115,7 @@ describe('RepriceEstimateItem', () => {
     input.libraryId = 'LibraryID';
     input.estimateItems = estimateItems;
     input.fieldNames = fieldNames;
-    subject.applyRepricing(input);
+    subject.applyRepricing(input, costLibraries);
     const results: any[] = [];
     let item = new ItemDto();
     item.id = 'CLItemId';
@@ -133,7 +128,7 @@ describe('RepriceEstimateItem', () => {
   it('should show popup for deleted cost centers', () => {
     const clItemSvc = TestBed.inject(CostLibraryItemService);
     const adapter = new ModalAdapter('simpleModal', new BsSimpleModalComponent());
-    const costLibraryFacade = TestBed.inject(CostLibrariesFacade);
+
     let estimateItem = new EstimateItem(new Estimate('', ''), '1');
     estimateItem.costLibraryItemId = 'CLItemId';
     estimateItem.costLibraryId = 'LibraryID';
@@ -147,16 +142,16 @@ describe('RepriceEstimateItem', () => {
     input.estimateItems = estimateItems;
     input.fieldNames = fieldNames;
     const spy = spyOn(adapter, 'show');
-    subject = new RepriceEstimateItem(clItemSvc, costLibraryFacade, [adapter], translation);
+    subject = new RepriceEstimateItem(clItemSvc, [adapter], translation);
     adapter.confirmClicked(estimateItem);
-    subject.applyRepricing(input);
+    subject.applyRepricing(input, costLibraries);
     expect(spy).toHaveBeenCalled();
   });
 
   describe('WBS updates', () => {  
     const adapter = new ModalAdapter('tablePopupModal', new BsComponentModalComponent(), new TablePopupComponent());
     let clItemSvc: CostLibraryItemService;
-    let costLibraryFacade: CostLibrariesFacade;
+    
     let estimate = new Estimate('', '');
     let estimateItem = new EstimateItem(estimate, '1');
     let estimateItems: EstimateItem[] = [estimateItem];
@@ -184,8 +179,7 @@ describe('RepriceEstimateItem', () => {
 
     beforeEach(() => {
       clItemSvc = TestBed.inject(CostLibraryItemService);
-      costLibraryFacade = TestBed.inject(CostLibrariesFacade);
-      subject = new RepriceEstimateItem(clItemSvc, costLibraryFacade, [adapter], translation);
+      subject = new RepriceEstimateItem(clItemSvc, [adapter], translation);
     });
 
     it('should change WBS assignment from one WbsItem to another WbsItem', () => {
@@ -210,7 +204,7 @@ describe('RepriceEstimateItem', () => {
         expect(estimateItem.wbsItemsByCode[wbsType.code]).toBe(wbsItem2);
       });
 
-      subject.applyRepricing(input);
+      subject.applyRepricing(input, costLibraries);
     });
 
     it('should change WBS assignment from unassigned to another WbsItem', () => {
@@ -234,7 +228,7 @@ describe('RepriceEstimateItem', () => {
         expect(estimateItem.wbsItemsByCode[wbsType.code]).toBe(wbsItem);
       });
 
-      subject.applyRepricing(input);
+      subject.applyRepricing(input, costLibraries);
     });
 
     it('should change WBS assignment from a WbsItem to unassigned', () => {
@@ -258,15 +252,14 @@ describe('RepriceEstimateItem', () => {
         expect(estimateItem.wbsItemsByCode[wbsType.code]).toBe(unassignedWbsItem);
       });
 
-      subject.applyRepricing(input);
+      subject.applyRepricing(input, costLibraries);
     });      
   });
 
   it('should apply repricing for other fields', () => {
     const clItemSvc = TestBed.inject(CostLibraryItemService);
     const adapter = new ModalAdapter('tablePopupModal', new BsComponentModalComponent(), new TablePopupComponent());
-    const costLibraryFacade = TestBed.inject(CostLibrariesFacade);
-    subject = new RepriceEstimateItem(clItemSvc, costLibraryFacade, [adapter], translation);
+    subject = new RepriceEstimateItem(clItemSvc, [adapter], translation);
     let estimateItem = new EstimateItem(new Estimate('', ''), '1');
     estimateItem.costLibraryItemId = 'CLItemId';
     let estimateItems: EstimateItem[] = [];
@@ -276,7 +269,7 @@ describe('RepriceEstimateItem', () => {
     let input = new RepriceDetails();
     input.estimateItems = estimateItems;
     input.fieldNames = fieldNames;
-    subject.applyRepricing(input);
+    subject.applyRepricing(input, costLibraries);
     const results: ItemDto[] = [];
     let item = new ItemDto();
     item.id = 'CLItemId';
@@ -289,8 +282,8 @@ describe('RepriceEstimateItem', () => {
   it('should call costsRepricing function', () => {
     const clItemSvc = TestBed.inject(CostLibraryItemService);
     const adapter = new ModalAdapter('tablePopupModal', new BsComponentModalComponent(), new TablePopupComponent());
-    const costLibraryFacade = TestBed.inject(CostLibrariesFacade);
-    subject = new RepriceEstimateItem(clItemSvc, costLibraryFacade, [adapter], translation);
+    
+    subject = new RepriceEstimateItem(clItemSvc, [adapter], translation);
     let estimate = new Estimate('', '');
     let estimateItem = new EstimateItem(estimate, '1');
     estimateItem.costLibraryItemId = 'CLItemId';

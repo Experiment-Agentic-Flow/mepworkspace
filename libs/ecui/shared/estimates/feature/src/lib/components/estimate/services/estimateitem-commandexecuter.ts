@@ -28,8 +28,8 @@ EstimateItemParentFooter,
 } from '../../../data/EstimateItem';
 import { EstimateViewRecManager } from '../../../data/EstimateViewRecManager';
 import { TranslocoService } from '@jsverse/transloco';
-import { CostLibraryItemService, ItemsPatchChunk } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { CostCategory } from "@hcworkspace/ecui/shared/cost-types/model";
+import { CostLibrary, CostLibraryDto, CostLibraryItemService, ItemsPatchChunk } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostCategory, CostTypeDto } from "@hcworkspace/ecui/shared/cost-types/model";
 import {
 RepriceDetails,
 RepriceEstimateItem,
@@ -67,8 +67,8 @@ interface ItemsBatchUpdateRequestCounts {
 export class EstimateItemCommandExecuter extends CommandExecuter {
     private readonly _modalAdapters: ModalAdapter[];
     private _itemService: CostLibraryItemService;
-    private _costTypeService: CosttypeService;
-    private _costLibraryFacade: CostLibrariesFacade;
+    private costLibraries: CostLibrary[];
+    private costTypeDtos: CostTypeDto[];
     private environmentInjector = inject(EnvironmentInjector); // Helps with the injection of services in commands.
 
     constructor(
@@ -90,8 +90,15 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
       );
       this._modalAdapters = modalAdapters;
       this._itemService = itemService;
-      this._costTypeService = costTypeService;
-      this._costLibraryFacade = costLibraryFacade;
+
+      costLibraryFacade.loadAll();
+      costLibraryFacade.allCostlibraries$.subscribe((costLibraries) => {
+        this.costLibraries = costLibraries;
+      });
+      
+      costTypeService.getAllCostTypes().subscribe((costTypeDtos) => {
+        this.costTypeDtos = costTypeDtos;
+      });
     }
 
     public queryEstimateItemExplorer(state: CommandState, arg?: any): boolean {
@@ -211,22 +218,26 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
 
     public queryRepriceEstimateItem(state: CommandState, arg?: any): boolean {
       let canReprice = false;
-      const selection = this.viewState.getSelection();
-      if (selection.isRowSelection) {
-        const rows = this.viewState.getSelectedRows().filter((row) => ViewRow.isDataItemRow(row));
-        if (selection.isSingleRowSelection) {
-          canReprice =
-            rows.filter(
-              (row) =>
-                !(row.dataItem instanceof EstimateItemParentFooter) && !(row.dataItem instanceof EstimateItemGroupRow)
-            ).length > 0;
-        } else {
-          let selectedGroupRow = rows.filter((row) => row.dataItem instanceof EstimateItemGroupRow).length > 0;
 
-          if (selectedGroupRow) {
-            canReprice = false;
+      // feature unavalable until costLibraries has loaded
+      if (this.costLibraries) {
+        const selection = this.viewState.getSelection();
+        if (selection.isRowSelection) {
+          const rows = this.viewState.getSelectedRows().filter((row) => ViewRow.isDataItemRow(row));
+          if (selection.isSingleRowSelection) {
+            canReprice =
+              rows.filter(
+                (row) =>
+                  !(row.dataItem instanceof EstimateItemParentFooter) && !(row.dataItem instanceof EstimateItemGroupRow)
+              ).length > 0;
           } else {
-            canReprice = true;
+            let selectedGroupRow = rows.filter((row) => row.dataItem instanceof EstimateItemGroupRow).length > 0;
+
+            if (selectedGroupRow) {
+              canReprice = false;
+            } else {
+              canReprice = true;
+            }
           }
         }
       }
@@ -263,7 +274,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
           event.repriceDetails.estimateItems = estimateItemsForRepricing;
           this.saveUserSettingsRepriceFields(event.repriceDetails.fieldNames);
 
-          const repriceEstimateItem = new RepriceEstimateItem(this._itemService,this._costLibraryFacade, this._modalAdapters, this.translation);
+          const repriceEstimateItem = new RepriceEstimateItem(this._itemService, this._modalAdapters, this.translation);
           repriceEstimateItem.getRepricedEstItemsObservable$.pipe(take(1)).subscribe((result) => {
             if (result) {
               let calculateTotalsPage = false;
@@ -303,7 +314,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
             }
           });
 
-          repriceEstimateItem.applyRepricing(event.repriceDetails);
+          repriceEstimateItem.applyRepricing(event.repriceDetails, this.costLibraries);
 
           modalAdapter.hide();
         };
@@ -325,22 +336,26 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
 
     public queryRepriceCostLibraryItem(state: CommandState, arg?: any): boolean {
       let canReprice = false;
-      const selection = this.viewState.getSelection();
-      if (selection.isRowSelection) {
-        const rows = this.viewState.getSelectedRows().filter((row) => ViewRow.isDataItemRow(row));
-        if (selection.isSingleRowSelection) {
-          canReprice =
-            rows.filter(
-              (row) =>
-                !(row.dataItem instanceof EstimateItemParentFooter) && !(row.dataItem instanceof EstimateItemGroupRow)
-            ).length > 0;
-        } else {
-          let selectedGroupRow = rows.filter((row) => row.dataItem instanceof EstimateItemGroupRow).length > 0;
-
-          if (selectedGroupRow) {
-            canReprice = false;
+      
+      // feature unavalable until these have loaded
+      if (this.costLibraries && this.costTypeDtos) {      
+        const selection = this.viewState.getSelection();
+        if (selection.isRowSelection) {
+          const rows = this.viewState.getSelectedRows().filter((row) => ViewRow.isDataItemRow(row));
+          if (selection.isSingleRowSelection) {
+            canReprice =
+              rows.filter(
+                (row) =>
+                  !(row.dataItem instanceof EstimateItemParentFooter) && !(row.dataItem instanceof EstimateItemGroupRow)
+              ).length > 0;
           } else {
-            canReprice = true;
+            let selectedGroupRow = rows.filter((row) => row.dataItem instanceof EstimateItemGroupRow).length > 0;
+
+            if (selectedGroupRow) {
+              canReprice = false;
+            } else {
+              canReprice = true;
+            }
           }
         }
       }
@@ -377,7 +392,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
           event.repriceDetails.estimateItems = estimateItemsForRepricing;
           this.saveUserSettingsRepriceFields(event.repriceDetails.fieldNames);
 
-          const repriceCostLibraryItem = new RepriceCostLibraryItem(this._itemService, this._costTypeService,this._costLibraryFacade, this._modalAdapters, this.translation);
+          const repriceCostLibraryItem = new RepriceCostLibraryItem(this._itemService, this._modalAdapters, this.translation);
           
           repriceCostLibraryItem.getRepricedCLItemsObservable$.pipe(take(1)).subscribe((result) => {
             this.costLibraryItemsBatchUpdate(
@@ -390,7 +405,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
 
           });
           
-          repriceCostLibraryItem.repriceCostLibraryItem(event.repriceDetails);
+          repriceCostLibraryItem.repriceCostLibraryItem(event.repriceDetails, this.costLibraries, this.costTypeDtos);
 
           modalAdapter.hide();
         };
