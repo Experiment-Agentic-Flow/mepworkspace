@@ -14,6 +14,14 @@ describe('Pricing Update Reducer', () => {
         newPricingUpdateStatus: { progress: 0, progressText: '' },
       },
       {
+        action: PricingUpdateActions.applyPricingUpdates({ pricingUpdateId: '1', estimateId: 'estimate-id' }),
+        currentPricingUpdateStatus: { progress: 50, progressText: 'Failed' },
+        newPricingUpdateStatus: {
+          progress: 0,
+          progressText: '',
+        },
+      },
+      {
         action: PricingUpdateActions.checkingPrices({ pricingSource: 'Manufacturer' }),
         currentPricingUpdateStatus: { progress: 0, progressText: '' },
         newPricingUpdateStatus: {

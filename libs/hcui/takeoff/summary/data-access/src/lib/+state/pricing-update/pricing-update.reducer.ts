@@ -31,6 +31,10 @@ const pricingUpdateReducer = createReducer(
     ...state,
     pricingUpdateStatus: { progress: 0, progressText: '' },
   })),
+  on(PricingUpdateActions.applyPricingUpdates, (state) => ({
+    ...state,
+    pricingUpdateStatus: { progress: 0, progressText: '' },
+  })),
   on(PricingUpdateActions.checkingPrices, (state, { pricingSource }) => ({
     ...state,
     pricingUpdateStatus: {
