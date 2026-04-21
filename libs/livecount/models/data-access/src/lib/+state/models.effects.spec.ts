@@ -1,9 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { AddModelDetails, AddModelVersionDetails, Model3D } from '@hcworkspace/livecount/models/model';
-import {
-  ApplicationSettingsGroup,
-  ApplicationSettingsGroupService,
-} from '@hcworkspace/shared/platform/application-settings-group/data-access';
+import { ApplicationSettingsGroupService } from '@hcworkspace/shared/platform/application-settings-group/data-access';
 import { CustomerApi, LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { ENVIRONMENT_APPLICATION_ID } from '@hcworkspace/shared/platform/tokens';
 import { EffectsModule } from '@ngrx/effects';
@@ -197,7 +194,7 @@ describe(ModelsEffects.name, () => {
       const effects = TestBed.inject(ModelsEffects);
       effects.add3DModelAndTakeoffItems$.subscribe((result) => {
         emits.push(result);
-        
+
         // After receiving both actions, verify
         if (emits.length === 2) {
           expect(emits[0]).toEqual(ModelsActions.addModelSuccess({ isSuccess: true, model: addModelResponse }));
@@ -255,7 +252,7 @@ describe(ModelsEffects.name, () => {
       expect(emits[0]).toEqual({ type: 'NO_ACTION' });
     });
 
-     it('should emit deleteModelsFailure when deleteModels fails', () => {
+    it('should emit deleteModelsFailure when deleteModels fails', () => {
       const serviceStub = TestBed.inject(ModelsService);
       const modelIds = ['model1', 'model2'];
       jest.spyOn(serviceStub, 'deleteModels').mockReturnValue(throwError('delete-error'));
@@ -527,7 +524,11 @@ describe(ModelsEffects.name, () => {
         emits.push(result);
       });
 
-      expect(emits[0]).toBeUndefined();
+      expect(emits[0]).toEqual(
+        ModelsActions.updateModelsError({
+          error: 'Update models request returned false',
+        })
+      );
     });
   });
 
