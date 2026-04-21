@@ -28,7 +28,7 @@
   border-radius: var(--fab-radius-lg);
   box-shadow: var(--fab-shadow-xl, 0 8px 32px rgba(0, 0, 0, 0.24));
   animation: slideDown 200ms ease-out;
-  overflow: hidden;
+  overflow: clip;
 }
 
 // ============================================
@@ -57,6 +57,7 @@
 
 .dropdown-body {
   flex: 1;
+  overflow-x: clip;
   overflow-y: auto;
   padding: 8px 12px;
   display: flex;
@@ -363,6 +364,69 @@
 }
 
 // ============================================
+// VALIDATION MESSAGES
+// ============================================
+
+.validation-messages {
+  padding: 0.5rem 0;
+
+  .validation-error {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.75rem;
+    color: var(--modus-wc-color-error, #da212c);
+    padding: 0.125rem 0;
+  }
+}
+
+// ============================================
+// SEARCHABLE PROJECT DROPDOWN
+// ============================================
+
+.searchable-select {
+  position: relative;
+}
+
+.searchable-select-dropdown {
+  position: absolute;
+  z-index: 10;
+  top: 100%;
+  left: 0;
+  right: 0;
+  max-height: 200px;
+  overflow-y: auto;
+  background: var(--modus-wc-color-base-100, #fff);
+  border: 1px solid var(--fab-color-border-default, #e0e1e9);
+  border-radius: 4px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  margin-top: 2px;
+}
+
+.searchable-select-item {
+  padding: 0.5rem 0.75rem;
+  font-size: 0.8125rem;
+  cursor: pointer;
+  color: var(--fab-color-text-primary, #252a2e);
+
+  &:hover {
+    background: var(--modus-wc-color-primary-pale, #dcedf9);
+  }
+
+  &.selected {
+    background: var(--fab-color-interactive-pale, rgba(0, 99, 163, 0.06));
+    font-weight: 500;
+  }
+}
+
+.searchable-select-empty {
+  padding: 0.75rem;
+  font-size: 0.8125rem;
+  color: var(--fab-color-text-secondary, #6a6e79);
+  text-align: center;
+}
+
+// ============================================
 // ANIMATIONS
 // ============================================
 
@@ -385,6 +449,5 @@
   .dropdown-panel {
     width: 100vw;
     max-width: 420px;
-    right: -1rem;
   }
 }

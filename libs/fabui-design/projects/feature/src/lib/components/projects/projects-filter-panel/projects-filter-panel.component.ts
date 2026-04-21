@@ -55,13 +55,7 @@ export class ProjectsFilterPanelComponent implements AfterViewInit {
 
   // Header actions for SidePanel
   headerActions = computed<SidePanelHeaderAction[]>(() => {
-    return [
-      {
-        icon: 'close',
-        title: 'Close panel',
-        action: () => this.onPanelClosed(),
-      },
-    ];
+    return [];
   });
 
   ngAfterViewInit(): void {

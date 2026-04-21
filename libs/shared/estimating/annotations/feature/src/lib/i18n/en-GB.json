@@ -137,35 +137,6 @@
     "cancelButton": "Cancel",
     "deleteMessage": "Are you sure you want to delete all of the annotations associated with this takeoff?"
   },
-  "drawingCompare": {
-    "title": "Drawing Compare",
-    "compareButton": "Compare",
-    "deleteExistingOverlayMessage": "This overlay already exists and it will be deleted when this new overlay is saved",
-    "deleteAllOverlaysForDrawingMessagePart1": "The previous version of this overlay will be overwritten by this new version. Other existing overlays derived from",
-    "deleteAllOverlaysForDrawingMessagePart2": "will be deleted.",
-    "scale": "Scale",
-    "uploaded": "Uploaded",
-    "noDrawings": "No Drawings",
-    "autoAlignSuccessToastMsg": "Results of auto-alignment shown above, annotations may now be copied to the new drawing.\nManual-align may be used to customize drawing alignment.",
-    "manualAlignSuccessToastMsg": "Drawings have been manually aligned. Copy your annotations to the new drawing or click Manual align to refine the drawing alignment.",
-    "realignSuccessToastMsg": "Drawings aligned using the chosen alignment points. Realign the drawings and return to the Takeoff page, or click Manual Align to refine the drawing alignment.",
-    "firstManualAlignToastMsg": "Drawing 1: Place two alignment points on the first drawing. It is important to choose the same two points on each drawing.",
-    "secondManualAlignToastMsg": "Drawing 2: Select the same two points in the same order on the second drawing. It is important to choose the same two points used in the first drawing.",
-    "completeMsg": "Drawing compare successful, annotations have been placed on the revised drawing",
-    "failedMsg": "Drawing compare was not completely successful, annotations have been copied to the revised drawing but these have been removed from the original drawing.",
-    "scaleChangeNotificationMsg": {
-      "scaleDetectedMsg": "Different scale detected",
-      "popUpContent": "The new drawing's scale is different than the original drawing's scale and it has been updated to match the scale of the original drawing. Review and update the scale on the new drawing after the annotations have been copied to it.",
-      "okButton": "OK",
-      "cancelButton": "Cancel"
-    },
-    "errorNotification": {
-      "unsuccessful": "The drawing compare process was not successful. Please try again."
-    },
-    "drawing": "Drawing",
-    "deletedDrawing": "Deleted Drawing",
-    "versusAbbreviation": "vs"
-  },
   "quantityPopup": {
     "lengthMeasurement": "Length Measurement",
     "enterTotalLength": "Please enter the total length",
