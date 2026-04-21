@@ -422,7 +422,7 @@ describe('AssemblyTakeoffEffects', () => {
     });
   });
 
-  describe('loadAssemblyItemsAdded$', () => {
+  describe('loadAddedAssemblyComponents$', () => {
     it('should load additional content details from the correct provider and emit an assemblyItemDetailsLoaded action when a assembly has been added', () => {
       const assemblyItem = mockAssemblyItem();
       const expectedProvider = {
@@ -443,7 +443,7 @@ describe('AssemblyTakeoffEffects', () => {
 
       const effect = TestBed.inject(AssemblyTakeoffEffects);
       const emits = <any>[];
-      effect.loadAssemblyItemsAdded$.subscribe((action) => emits.push(action));
+      effect.loadAddedAssemblyComponents$.subscribe((action) => emits.push(action));
 
       // Act
       actions$.next(AssemblyItemsAction.assemblyAdded({ catalog: 'test-catalog', itemId: 'item-id-1' }));
@@ -466,7 +466,7 @@ describe('AssemblyTakeoffEffects', () => {
       mockAssembliesContentProviderFactory.assembliesContentProviders$ = of(<any>[expectedProvider]);
       const effect = TestBed.inject(AssemblyTakeoffEffects);
       const emits = <any>[];
-      effect.loadAssemblyItemsAdded$.subscribe((action) => emits.push(action));
+      effect.loadAddedAssemblyComponents$.subscribe((action) => emits.push(action));
 
       // Act
       const selectedContent = { catalog: 'test-catalog', itemId: 'item-id' };

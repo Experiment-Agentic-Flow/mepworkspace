@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, OnDestroy, OnInit, Output, computed, inject, input } from '@angular/core';
+import { Component, EventEmitter, OnDestroy, OnInit, Output, computed} from '@angular/core';
 import { HcuiTakeoffCustomItemsFeatureModule } from '@hcworkspace/hcui/takeoff/custom-items/feature';
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { ContentSearchOptions, ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
@@ -17,8 +17,8 @@ import { LibraryTakeoffSearchConfigFactoryService } from '../../services/library
 import { FavoriteListsSearchConfigFactoryService } from '../../services/favorite-lists-search-config-factory.service';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { HcuiTakeoffEstimateUiModule } from '@hcworkspace/takeoff/estimate/ui';
-import { AssembliesContentSearchConfigFactoryService } from '../../services/assemblies-content-search-config-factory.service';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { AssembliesTakeoffSearchConfigFactoryService } from '../../services/assemblies-takeoff-search-config-factory.service';
 
 @Component({
   selector: 'mep-assembly-item-search',
@@ -60,7 +60,7 @@ export class AssemblyItemSearchComponent implements OnInit, OnDestroy {
     private assemblyItemsFacade: AssemblyItemsFacade,
     private libraryTakeoffSearchConfigFactoryService: LibraryTakeoffSearchConfigFactoryService,
     private favoriteListsSearchConfigFactoryService: FavoriteListsSearchConfigFactoryService,
-    private assembliesContentSearchConfigFactoryService: AssembliesContentSearchConfigFactoryService,
+    private assembliesTakeoffSearchConfigFactoryService: AssembliesTakeoffSearchConfigFactoryService,
     private translocoService: TranslocoService,
     private toastService: MepToastService,
     private assemblyMapper: AssemblyMapperService,
@@ -75,7 +75,7 @@ export class AssemblyItemSearchComponent implements OnInit, OnDestroy {
     this.libraryContentSearchOptions.search.rememberLastUsedProvider = true;
     this.libraryContentSearchOptions.search.lastUsedProviderLocalStorageKey = `last-used-provider-assemblyitems-library-${this.authenticateApi.userId()}`;
 
-    this.assembliesContentSearchOptions.actions.addSearchItem.text = this.translocoService.translateObject(
+    this.assembliesContentSearchOptions.actions.addSearchItem.text = this.translocoService.translate(
       'assembliesTakeoffFeature.assemblyItemSearch.add'
     );
     this.assembliesContentSearchOptions.search.rememberLastUsedProvider = true;
@@ -95,8 +95,8 @@ export class AssemblyItemSearchComponent implements OnInit, OnDestroy {
       });
 
     this.assembliesProviderConfig$ =
-      this.assembliesContentSearchConfigFactoryService.assemblyLibrarySearchProviderConfigs$.pipe(take(1));
-    this.assembliesProviderConfig$.pipe(take(1)).subscribe((providers) => {
+      this.assembliesTakeoffSearchConfigFactoryService.assembliesContentSearchProvidersConfigs$.pipe(take(1));
+    this.assembliesProviderConfig$.subscribe((providers) => {
       this.assembliesContentSearchOptions.providers.push(...providers);
     });
   }
@@ -163,7 +163,7 @@ export class AssemblyItemSearchComponent implements OnInit, OnDestroy {
   }
 
   onAssembliesContentSearchReady(options: ContentSearchOptions) {
-    options.api.events.searchItemsAdded$.subscribe((item) => {
+    options.api.events.searchItemsAdded$.pipe(takeUntil(this.unsubscribe$)).subscribe((item) => {
       this.isSpinnerVisible = true;
       const catalog = item.providerKey;
       this.assemblyItemsFacade.assemblyAdded(item.data[0].id, catalog);
