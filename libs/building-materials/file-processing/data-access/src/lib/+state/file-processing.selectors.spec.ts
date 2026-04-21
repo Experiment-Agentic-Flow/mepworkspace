@@ -284,33 +284,56 @@ describe('FileProcessing Selectors', () => {
       expect(result).toEqual(targetFields);
     });
 
-    it('selectSuggestedTargetFields() should return empty array initially', () => {
-      const stateWithNoFields: FileProcessingPartialState = {
-        fileProcessing: { ...state.fileProcessing, suggestedTargetFields: [] },
-      };
-
-      const result = FileProcessingSelectors.selectSuggestedTargetFields(stateWithNoFields);
-
-      expect(result).toEqual([]);
-    });
-
-    it('selectSuggestedTargetFields() should return the suggested target fields', () => {
-      const suggestedTargetFields = [{ name: 'ProductName', confidence: 0.95 }];
-      const stateWithFields: FileProcessingPartialState = {
-        fileProcessing: { ...state.fileProcessing, suggestedTargetFields },
-      };
-
-      const result = FileProcessingSelectors.selectSuggestedTargetFields(stateWithFields);
-
-      expect(result).toEqual(suggestedTargetFields);
-    });
-
     it('selectFileMapping() should return null initially', () => {
       const stateWithNullMapping: FileProcessingPartialState = {
         fileProcessing: { ...state.fileProcessing, fileMapping: null },
       };
 
       const result = FileProcessingSelectors.selectFileMapping(stateWithNullMapping);
+    });
+    it('selectCalculations() should return the calculations', () => {
+      const calculations = [
+        {
+          targetField: 'UPC',
+          dataType: 'String',
+          formula: null,
+          sourceFields: [{ name: 'UPC', sampleValues: ['123', '456'] }],
+        },
+        {
+          targetField: 'Price',
+          dataType: 'Number',
+          formula: 'MULTIPLY(Quantity, UnitPrice)',
+          sourceFields: [
+            { name: 'Quantity', sampleValues: ['10'] },
+            { name: 'UnitPrice', sampleValues: ['5.99'] },
+          ],
+        },
+      ];
+      const stateWithCalculations: FileProcessingPartialState = {
+        fileProcessing: { ...state.fileProcessing, calculations },
+      };
+
+      const result = FileProcessingSelectors.selectCalculations(stateWithCalculations);
+
+      expect(result).toEqual(calculations);
+    });
+
+    it('selectCalculations() should return empty array when calculations is null', () => {
+      const stateWithNullCalculations: FileProcessingPartialState = {
+        fileProcessing: { ...state.fileProcessing, calculations: null },
+      };
+
+      const result = FileProcessingSelectors.selectCalculations(stateWithNullCalculations);
+
+      expect(result).toEqual([]);
+    });
+
+    it('selectFileProcessingJob() should return null initially', () => {
+      const stateWithNoJob: FileProcessingPartialState = {
+        fileProcessing: { ...state.fileProcessing, fileProcessingJob: null },
+      };
+
+      const result = FileProcessingSelectors.selectFileProcessingJob(stateWithNoJob);
 
       expect(result).toBeNull();
     });
@@ -510,6 +533,31 @@ describe('FileProcessing Selectors', () => {
       const result = FileProcessingSelectors.selectUnmappedRequiredFields(stateWithData);
 
       expect(result).toEqual([{ name: 'ProductName', required: true }]);
+    });
+  
+    it('selectFileProcessingJob() should return the file processing job', () => {
+      const fileJob = {
+        fileId: 'file-123',
+        fileNo: 1,
+        fileName: 'test.csv',
+        manufacturerName: 'Test Manufacturer',
+        status: 'InProgress' as any,
+        steps: [],
+        priority: 'Medium' as any,
+        updatedAt: '2026-01-01',
+        uploadedBy: 'testuser',
+        countries: [],
+        manufacturerUccNumber: '12345',
+        assignedTo: 'testuser',
+        uploadedAt: '2026-01-01',
+      };
+      const stateWithJob: FileProcessingPartialState = {
+        fileProcessing: { ...state.fileProcessing, fileProcessingJob: fileJob },
+      };
+
+      const result = FileProcessingSelectors.selectFileProcessingJob(stateWithJob);
+
+      expect(result).toEqual(fileJob);
     });
   });
 });

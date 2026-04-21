@@ -56,6 +56,8 @@ export const deleteServiceRootUrls = isProdEnv()
       'https://dev-services.trimbleplatform.ninja/annotations',
       'http://localhost:47162/conversion',
       'https://dev-services.trimbleplatform.ninja/conversion',
+      'http://localhost:29791/drawings',
+      'https://dev-services.trimbleplatform.ninja/drawings',
     ] as const);
 
 export const deleteServiceRootUrl = storedSignalOption('deleteServiceRootUrl', deleteServiceRootUrls);

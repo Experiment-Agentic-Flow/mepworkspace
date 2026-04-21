@@ -48,19 +48,29 @@ describe('CostAllocationWbsTabsComponent', () => {
   ];
 
   const mockGridConfig = {
- getGridOptions: jest.fn().mockImplementation((_dataSource: any, onCreateNewTag: () => void, onClearClick: () => void, onFillBalanceClick: () => void, onRowUpdating: () => void) => ({
-      dataSource: _dataSource,
-      keyExpr: 'tagId',
-      columns: [],
-      noDataInfoGraphic: {
-        imageSrc: '',
-        title: 'No breakdowns',
-        message: 'No breakdowns message',
-        showOnlyOnInitialLoad: false,
-        buttonText: 'New Breakdown Tag',
-        buttonAction: onCreateNewTag,
-      },
-    })),
+    getGridOptions: jest
+      .fn()
+      .mockImplementation(
+        (
+          _dataSource: any,
+          onCreateNewTag: () => void,
+          onClearClick: () => void,
+          onFillBalanceClick: () => void,
+          onRowUpdating: () => void
+        ) => ({
+          dataSource: _dataSource,
+          keyExpr: 'tagId',
+          columns: [],
+          noDataInfoGraphic: {
+            imageSrc: '',
+            title: 'No breakdowns',
+            message: 'No breakdowns message',
+            showOnlyOnInitialLoad: false,
+            buttonText: 'New Breakdown Tag',
+            buttonAction: onCreateNewTag,
+          },
+        })
+      ),
   };
 
   const mockColumnDef = {
@@ -745,6 +755,47 @@ describe('CostAllocationWbsTabsComponent', () => {
       fixture.detectChanges();
 
       expect(mockColumnOption).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('selection reset helpers & effects', () => {
+    it('should clear WBS selection state and grid selection when clearWbsSelection is called', () => {
+      const clearSelection = jest.fn();
+      component.mepGrid = {
+        dxGrid: {
+          instance: { clearSelection, option: jest.fn(), refresh: jest.fn() },
+        },
+      } as any;
+
+      component.selectedItemKeys.set(['node-1']);
+      (component as any).lastSelectedRowKeys = ['node-1'];
+      (component as any).lastClickedRowIndex = 5;
+
+      (component as any).clearWbsSelection();
+
+      expect(component.selectedItemKeys()).toEqual([]);
+      expect((component as any).lastSelectedRowKeys).toEqual([]);
+      expect((component as any).lastClickedRowIndex).toBeNull();
+      expect(clearSelection).toHaveBeenCalled();
+    });
+
+    it('should clear selection when selected cost IDs change', () => {
+      const clearWbsSelectionSpy = jest.spyOn<any, any>(component as any, 'clearWbsSelection');
+      component.selectedItemKeys.set(['node-1']);
+      (component as any).lastSelectedRowKeys = ['node-1'];
+      (component as any).lastClickedRowIndex = 5;
+
+      fixture.componentRef.setInput('selectedCostAllocations', [{ id: 'ca-1' } as CostAllocation]);
+      fixture.detectChanges();
+      clearWbsSelectionSpy.mockClear();
+
+      fixture.componentRef.setInput('selectedCostAllocations', [{ id: 'ca-2' } as CostAllocation]);
+      fixture.detectChanges();
+
+      expect(clearWbsSelectionSpy).toHaveBeenCalled();
+      expect(component.selectedItemKeys()).toEqual([]);
+      expect((component as any).lastSelectedRowKeys).toEqual([]);
+      expect((component as any).lastClickedRowIndex).toBeNull();
     });
   });
 
@@ -1507,7 +1558,14 @@ describe('CostAllocationWbsTabsComponent', () => {
         id: 'ca-1',
         cost: 900,
         wbsCostAllocations: [
-          { tagId: 'node-3', categoryId: '1', allocatedPercentage: 40, allocatedCost: 360, tagName: 'Phase 1', containsTakeoffs: false },
+          {
+            tagId: 'node-3',
+            categoryId: '1',
+            allocatedPercentage: 40,
+            allocatedCost: 360,
+            tagName: 'Phase 1',
+            containsTakeoffs: false,
+          },
         ],
       } as any;
       fixture.componentRef.setInput('selectedCostAllocations', [allocation]);
@@ -1653,7 +1711,14 @@ describe('CostAllocationWbsTabsComponent', () => {
         id: 'ca-1',
         cost: 1000,
         wbsCostAllocations: [
-          { tagId: 'node-1', allocatedPercentage: 50, allocatedCost: 500, tagName: 'First Floor', categoryId: '1', containsTakeoffs: false },
+          {
+            tagId: 'node-1',
+            allocatedPercentage: 50,
+            allocatedCost: 500,
+            tagName: 'First Floor',
+            categoryId: '1',
+            containsTakeoffs: false,
+          },
         ],
       } as any;
       fixture.componentRef.setInput('selectedCostAllocations', [allocation]);
@@ -1670,7 +1735,14 @@ describe('CostAllocationWbsTabsComponent', () => {
         id: 'ca-1',
         cost: 1000,
         wbsCostAllocations: [
-          { tagId: 'node-1', allocatedPercentage: 0.004, allocatedCost: 0.04, tagName: 'First Floor', categoryId: '1', containsTakeoffs: false },
+          {
+            tagId: 'node-1',
+            allocatedPercentage: 0.004,
+            allocatedCost: 0.04,
+            tagName: 'First Floor',
+            categoryId: '1',
+            containsTakeoffs: false,
+          },
         ],
       } as any;
       fixture.componentRef.setInput('selectedCostAllocations', [allocation]);
@@ -1702,7 +1774,14 @@ describe('CostAllocationWbsTabsComponent', () => {
         id: 'ca-1',
         cost: 1000,
         wbsCostAllocations: [
-          { tagId: 'node-2', allocatedPercentage: 100, allocatedCost: 1000, tagName: 'Second Floor', categoryId: '1', containsTakeoffs: false },
+          {
+            tagId: 'node-2',
+            allocatedPercentage: 100,
+            allocatedCost: 1000,
+            tagName: 'Second Floor',
+            categoryId: '1',
+            containsTakeoffs: false,
+          },
         ],
       } as any;
       fixture.componentRef.setInput('selectedCostAllocations', [allocation]);
@@ -1719,7 +1798,14 @@ describe('CostAllocationWbsTabsComponent', () => {
         id: 'ca-1',
         cost: 1000,
         wbsCostAllocations: [
-          { tagId: 'node-2', allocatedPercentage: 99.996, allocatedCost: 999.96, tagName: 'Second Floor', categoryId: '1', containsTakeoffs: false },
+          {
+            tagId: 'node-2',
+            allocatedPercentage: 99.996,
+            allocatedCost: 999.96,
+            tagName: 'Second Floor',
+            categoryId: '1',
+            containsTakeoffs: false,
+          },
         ],
       } as any;
       fixture.componentRef.setInput('selectedCostAllocations', [allocation]);
@@ -1770,7 +1856,14 @@ describe('CostAllocationWbsTabsComponent', () => {
           id: 'ca-1',
           cost: 1000,
           wbsCostAllocations: [
-            { tagId: 'node-1', allocatedPercentage: 30, allocatedCost: 300, tagName: 'First Floor', categoryId: '1', containsTakeoffs: false },
+            {
+              tagId: 'node-1',
+              allocatedPercentage: 30,
+              allocatedCost: 300,
+              tagName: 'First Floor',
+              categoryId: '1',
+              containsTakeoffs: false,
+            },
           ],
         } as any;
         const alloc2: CostAllocation = {
@@ -1792,14 +1885,28 @@ describe('CostAllocationWbsTabsComponent', () => {
           id: 'ca-1',
           cost: 1000,
           wbsCostAllocations: [
-            { tagId: 'node-1', allocatedPercentage: 30, allocatedCost: 300, tagName: 'First Floor', categoryId: '1', containsTakeoffs: false },
+            {
+              tagId: 'node-1',
+              allocatedPercentage: 30,
+              allocatedCost: 300,
+              tagName: 'First Floor',
+              categoryId: '1',
+              containsTakeoffs: false,
+            },
           ],
         } as any;
         const alloc2: CostAllocation = {
           id: 'ca-2',
           cost: 800,
           wbsCostAllocations: [
-            { tagId: 'node-1', allocatedPercentage: 50, allocatedCost: 400, tagName: 'First Floor', categoryId: '1', containsTakeoffs: false },
+            {
+              tagId: 'node-1',
+              allocatedPercentage: 50,
+              allocatedCost: 400,
+              tagName: 'First Floor',
+              categoryId: '1',
+              containsTakeoffs: false,
+            },
           ],
         } as any;
         fixture.componentRef.setInput('selectedCostAllocations', [alloc1, alloc2]);
@@ -1828,7 +1935,14 @@ describe('CostAllocationWbsTabsComponent', () => {
           id: 'ca-1',
           cost: 1000,
           wbsCostAllocations: [
-            { tagId: 'node-2', allocatedPercentage: 100, allocatedCost: 1000, tagName: 'Second Floor', categoryId: '1', containsTakeoffs: false },
+            {
+              tagId: 'node-2',
+              allocatedPercentage: 100,
+              allocatedCost: 1000,
+              tagName: 'Second Floor',
+              categoryId: '1',
+              containsTakeoffs: false,
+            },
           ],
         } as any;
         const alloc2: CostAllocation = { id: 'ca-2', cost: 800, wbsCostAllocations: [] } as any;
@@ -1846,14 +1960,28 @@ describe('CostAllocationWbsTabsComponent', () => {
           id: 'ca-1',
           cost: 1000,
           wbsCostAllocations: [
-            { tagId: 'node-2', allocatedPercentage: 100, allocatedCost: 1000, tagName: 'Second Floor', categoryId: '1', containsTakeoffs: false },
+            {
+              tagId: 'node-2',
+              allocatedPercentage: 100,
+              allocatedCost: 1000,
+              tagName: 'Second Floor',
+              categoryId: '1',
+              containsTakeoffs: false,
+            },
           ],
         } as any;
         const alloc2: CostAllocation = {
           id: 'ca-2',
           cost: 800,
           wbsCostAllocations: [
-            { tagId: 'node-2', allocatedPercentage: 100, allocatedCost: 800, tagName: 'Second Floor', categoryId: '1', containsTakeoffs: false },
+            {
+              tagId: 'node-2',
+              allocatedPercentage: 100,
+              allocatedCost: 800,
+              tagName: 'Second Floor',
+              categoryId: '1',
+              containsTakeoffs: false,
+            },
           ],
         } as any;
         fixture.componentRef.setInput('selectedCostAllocations', [alloc1, alloc2]);
@@ -2272,7 +2400,10 @@ describe('CostAllocationWbsTabsComponent', () => {
       expect(onSelectionSpy).toHaveBeenCalledWith({ selectedRowKeys: ['node-2'] });
       expect(displayTextCallbacks.percentageText()).toContain('%');
       expect(displayTextCallbacks.costText()).toBe('');
-      expect(onRowUpdateSpy).toHaveBeenCalledWith({ oldData: { tagId: 'tag-1' }, newData: { allocatedPercentage: 44 } });
+      expect(onRowUpdateSpy).toHaveBeenCalledWith({
+        oldData: { tagId: 'tag-1' },
+        newData: { allocatedPercentage: 44 },
+      });
     });
   });
 
@@ -2689,9 +2820,7 @@ describe('CostAllocationWbsTabsComponent', () => {
 
     it('should ensure resolveSelectedAllocations handles empty store', () => {
       mockCloseoutFacade.costAllocations.mockReturnValue([]);
-      const input: CostAllocation[] = [
-        { id: 'ca-999', cost: 1500, wbsCostAllocations: [] } as any,
-      ];
+      const input: CostAllocation[] = [{ id: 'ca-999', cost: 1500, wbsCostAllocations: [] } as any];
       const result = (component as any).resolveSelectedAllocations(input);
       expect(result[0].id).toBe('ca-999');
       expect(result[0].cost).toBe(1500);
@@ -2714,17 +2843,38 @@ describe('CostAllocationWbsTabsComponent', () => {
       const cost1: CostAllocation = {
         id: 'cost-1',
         cost: 1000,
-        wbsCostAllocations: [{ tagId: 'deletedTagId', allocatedPercentage: 30, allocatedCost: 300, tagName: 'Deleted', categoryId: '1', containsTakeoffs: false }],
+        wbsCostAllocations: [
+          {
+            tagId: 'deletedTagId',
+            allocatedPercentage: 30,
+            allocatedCost: 300,
+            tagName: 'Deleted',
+            categoryId: '1',
+            containsTakeoffs: false,
+          },
+        ],
       } as any;
       const cost2: CostAllocation = {
         id: 'cost-2',
         cost: 1000,
-        wbsCostAllocations: [{ tagId: 'deletedTagId', allocatedPercentage: 20, allocatedCost: 200, tagName: 'Deleted', categoryId: '1', containsTakeoffs: false }],
+        wbsCostAllocations: [
+          {
+            tagId: 'deletedTagId',
+            allocatedPercentage: 20,
+            allocatedCost: 200,
+            tagName: 'Deleted',
+            categoryId: '1',
+            containsTakeoffs: false,
+          },
+        ],
       } as any;
       fixture.componentRef.setInput('selectedCostAllocations', [cost1, cost2]);
       mockCloseoutFacade.costAllocations.mockReturnValue([cost1, cost2]);
 
-      component['onRowUpdating']({ oldData: { tagId: 'deletedTagId', allocatedPercentage: 25 }, newData: { allocatedPercentage: 50 } });
+      component['onRowUpdating']({
+        oldData: { tagId: 'deletedTagId', allocatedPercentage: 25 },
+        newData: { allocatedPercentage: 50 },
+      });
 
       const [[updates]] = mockCloseoutFacade.updateCostAllocation.mock.calls;
       expect(updates.length).toBe(2);
@@ -2736,17 +2886,38 @@ describe('CostAllocationWbsTabsComponent', () => {
       const cost1: CostAllocation = {
         id: 'cost-1',
         cost: 1000,
-        wbsCostAllocations: [{ tagId: 'deletedTagId', allocatedPercentage: 30, allocatedCost: 300, tagName: 'Deleted', categoryId: '1', containsTakeoffs: false }],
+        wbsCostAllocations: [
+          {
+            tagId: 'deletedTagId',
+            allocatedPercentage: 30,
+            allocatedCost: 300,
+            tagName: 'Deleted',
+            categoryId: '1',
+            containsTakeoffs: false,
+          },
+        ],
       } as any;
       const cost2: CostAllocation = {
         id: 'cost-2',
         cost: 1000,
-        wbsCostAllocations: [{ tagId: 'node-1', allocatedPercentage: 50, allocatedCost: 500, tagName: 'Floor 1', categoryId: '1', containsTakeoffs: false }],
+        wbsCostAllocations: [
+          {
+            tagId: 'node-1',
+            allocatedPercentage: 50,
+            allocatedCost: 500,
+            tagName: 'Floor 1',
+            categoryId: '1',
+            containsTakeoffs: false,
+          },
+        ],
       } as any;
       fixture.componentRef.setInput('selectedCostAllocations', [cost1, cost2]);
       mockCloseoutFacade.costAllocations.mockReturnValue([cost1, cost2]);
 
-      component['onRowUpdating']({ oldData: { tagId: 'deletedTagId', allocatedPercentage: 30 }, newData: { allocatedPercentage: 50 } });
+      component['onRowUpdating']({
+        oldData: { tagId: 'deletedTagId', allocatedPercentage: 30 },
+        newData: { allocatedPercentage: 50 },
+      });
 
       const [[updates]] = mockCloseoutFacade.updateCostAllocation.mock.calls;
       expect(updates.length).toBe(1);
@@ -2757,7 +2928,16 @@ describe('CostAllocationWbsTabsComponent', () => {
       const cost1: CostAllocation = {
         id: 'cost-1',
         cost: 1000,
-        wbsCostAllocations: [{ tagId: 'node-1', allocatedPercentage: 30, allocatedCost: 300, tagName: 'Floor 1', categoryId: '1', containsTakeoffs: false }],
+        wbsCostAllocations: [
+          {
+            tagId: 'node-1',
+            allocatedPercentage: 30,
+            allocatedCost: 300,
+            tagName: 'Floor 1',
+            categoryId: '1',
+            containsTakeoffs: false,
+          },
+        ],
       } as any;
       const cost2: CostAllocation = {
         id: 'cost-2',
@@ -2767,7 +2947,10 @@ describe('CostAllocationWbsTabsComponent', () => {
       fixture.componentRef.setInput('selectedCostAllocations', [cost1, cost2]);
       mockCloseoutFacade.costAllocations.mockReturnValue([cost1, cost2]);
 
-      component['onRowUpdating']({ oldData: { tagId: 'node-1', allocatedPercentage: 30 }, newData: { allocatedPercentage: 50 } });
+      component['onRowUpdating']({
+        oldData: { tagId: 'node-1', allocatedPercentage: 30 },
+        newData: { allocatedPercentage: 50 },
+      });
 
       const [[updates]] = mockCloseoutFacade.updateCostAllocation.mock.calls;
       expect(updates.length).toBe(2);
@@ -2777,12 +2960,24 @@ describe('CostAllocationWbsTabsComponent', () => {
       const cost1: CostAllocation = {
         id: 'cost-1',
         cost: 1000,
-        wbsCostAllocations: [{ tagId: 'deletedTagId', allocatedPercentage: 30, allocatedCost: 300, tagName: 'Deleted', categoryId: '1', containsTakeoffs: false }],
+        wbsCostAllocations: [
+          {
+            tagId: 'deletedTagId',
+            allocatedPercentage: 30,
+            allocatedCost: 300,
+            tagName: 'Deleted',
+            categoryId: '1',
+            containsTakeoffs: false,
+          },
+        ],
       } as any;
       fixture.componentRef.setInput('selectedCostAllocations', [cost1]);
       mockCloseoutFacade.costAllocations.mockReturnValue([cost1]);
 
-      component['onRowUpdating']({ oldData: { tagId: 'deletedTagId', allocatedPercentage: 30 }, newData: { allocatedPercentage: 50 } });
+      component['onRowUpdating']({
+        oldData: { tagId: 'deletedTagId', allocatedPercentage: 30 },
+        newData: { allocatedPercentage: 50 },
+      });
 
       const [[updates]] = mockCloseoutFacade.updateCostAllocation.mock.calls;
       expect(updates.length).toBe(1);

@@ -18,6 +18,7 @@ import {
   ModusWcRadioComponent,
   ModusWcInputLabelComponent,
   ModusWcSelectComponent,
+  ModusWcIconComponent,
 } from '@hcworkspace/fabui-design/ui-components';
 import { extractModusBooleanValue, extractModusValue } from '@hcworkspace/fabui-design/shared/util';
 
@@ -58,6 +59,7 @@ export interface IntegrationsFormData {
     ModusWcRadioComponent,
     ModusWcInputLabelComponent,
     ModusWcSelectComponent,
+    ModusWcIconComponent,
   ],
   templateUrl: './step1-integrations.component.html',
   styleUrl: '../create-project-wizard.component.scss',
@@ -72,6 +74,7 @@ export class Step1IntegrationsComponent implements OnInit {
   readonly initialData = input<Partial<IntegrationsFormData> | null>(null);
   readonly projectSightActive = input<boolean>(false);
   readonly isProjectSightDisabled = input<boolean>(false);
+  readonly disabled = input<boolean>(false);
 
   // Outputs
   readonly valueChange = output<IntegrationsFormData>();
@@ -105,6 +108,11 @@ export class Step1IntegrationsComponent implements OnInit {
 
     // Sync projectSightActive input with form
     this.form.patchValue({ projectSightActive: this.projectSightActive() });
+
+    // Disable entire form when disabled input is true (post-creation)
+    if (this.disabled()) {
+      this.form.disable();
+    }
 
     // Emit value changes to parent
     this.form.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((values) => {

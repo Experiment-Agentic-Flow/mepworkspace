@@ -9,9 +9,6 @@
   },
   "failedSoftDeleteAnnotations": "[Failed to delete the annotation(s)]",
   "failedToSaveAnnotations": "[Failed to save the annotations]",
-  "drawingCompare": {
-    "drawingCompareFailed": "[The drawing compare process was not successful. Please try again.]"
-  },
   "linkItemToAnnotation": {
     "successLink": "[Successfully linked item to annotation]"
   },

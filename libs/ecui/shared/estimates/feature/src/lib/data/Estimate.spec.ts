@@ -6,7 +6,7 @@ import { CostType } from './CostType';
 import { MEPEstimateCustomPayload, MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { CostCenter } from './CostCenter';
 import { TypeId } from './TypeId';
-import { CostTypeFlags } from '@hcworkspace/ecui/shared/cost-types/model';
+import { CostCategory } from '@hcworkspace/ecui/shared/cost-types/model';
 import { RepositoryById } from  "@hcworkspace/ecui/utils-common";
 import { CostItemBase } from './CostItem';
 import { MockEstimate } from './mockestimate';
@@ -303,9 +303,9 @@ describe('Estimate', () => {
     const item = recs[0];
     estimate.costTypes = new RepositoryById<CostType>(undefined, undefined);
     estimate.costTypes.add(
-      new CostType(estimate, '1', 'cost type1', 'costTypeCode', CostTypeFlags.ConversionDoNotRecalc)
+      new CostType(estimate, '1', 'cost type1', 'costTypeCode', CostCategory.Material)
     );
-    estimate.costTypes.add(new CostType(estimate, '2', 'cost type2', '102', CostTypeFlags.ConversionDoNotRecalc));
+    estimate.costTypes.add(new CostType(estimate, '2', 'cost type2', '102', CostCategory.Material));
     const costTypes = estimate.costTypes.getAll();
 
     let costType = item.costItemsByCode;

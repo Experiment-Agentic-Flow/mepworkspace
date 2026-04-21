@@ -5,11 +5,13 @@ import {
   Manufacturer,
   PublicationType,
 } from '@hcworkspace/building-materials-publications/file-generation/model';
+import { FileGenerationFacade } from '@hcworkspace/building-materials-publications/file-generation/data-access';
 import { GenerateFileWizardService } from './generate-file-wizard.service';
 
 describe('GenerateFileWizardService', () => {
   let service: GenerateFileWizardService;
   let router: { navigate: jest.Mock };
+  let fileGenerationFacadeMock: { completeWizard: jest.Mock };
 
   const mockPublicationType: PublicationType = {
     publicationKey: 1,
@@ -18,7 +20,8 @@ describe('GenerateFileWizardService', () => {
   };
 
   const mockManufacturer: Manufacturer = {
-    id: '0',
+    docSelectKey: 1,
+    publicationKey: 1,
     publicationType: 'ED',
     formatName: 'ED General',
     formatId: 1,
@@ -37,6 +40,9 @@ describe('GenerateFileWizardService', () => {
     router = {
       navigate: jest.fn().mockResolvedValue(true),
     };
+    fileGenerationFacadeMock = {
+      completeWizard: jest.fn(),
+    };
 
     TestBed.configureTestingModule({
       providers: [
@@ -44,6 +50,10 @@ describe('GenerateFileWizardService', () => {
         {
           provide: Router,
           useValue: router,
+        },
+        {
+          provide: FileGenerationFacade,
+          useValue: fileGenerationFacadeMock,
         },
       ],
     });
@@ -197,7 +207,7 @@ describe('GenerateFileWizardService', () => {
     service.updateManufacturer(mockManufacturer);
     service.goToNextStep();
     service.goToNextStep();
-    service.generateFile();
+    service.completeWizard();
 
     expect(router.navigate).toHaveBeenCalledWith(['/file-generation/dashboard']);
     expect(service.currentStepIndex).toBe(0);

@@ -11,6 +11,7 @@ import {
   input,
   output,
   signal,
+  ViewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
@@ -103,6 +104,8 @@ import { wireModelPanelEffects, wireModelPanelSubscriptions } from './model-pane
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ModelPanelContentComponent {
+  @ViewChild(WorkPackagesTabComponent) private wpTab?: WorkPackagesTabComponent;
+
   // Current active view (from parent component)
   activeView = input<'models' | 'assemblies' | 'workPackages' | 'filters' | 'bom' | 'appearance'>('models');
 
@@ -171,6 +174,12 @@ export class ModelPanelContentComponent {
       const ext = this.getFileExtension(file.nm || '');
       return ['trb', 'ifc', 'rvt'].includes(ext);
     });
+  });
+
+  /** True when at least one model is loaded and visible in the viewer */
+  hasVisibleModels = computed(() => {
+    const visibility = this.modelVisibility();
+    return Array.from(visibility.values()).some((v) => v === true);
   });
 
   // Output events
@@ -343,6 +352,14 @@ export class ModelPanelContentComponent {
   openWorkPackageEdit(wpId: string): void {
     this.editWorkPackageId.set(wpId);
     this.switchTab('workPackages');
+  }
+
+  submitWpForm(): void {
+    this.wpTab?.submitForm();
+  }
+
+  submitAssemblyForm(): void {
+    // Assembly form submission is handled inline by the form component's own button
   }
 
   onModelVisibilityToggled(event: { modelId: string; fileName?: string }): void {

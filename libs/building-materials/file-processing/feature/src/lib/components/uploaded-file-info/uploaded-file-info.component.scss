@@ -1,4 +1,4 @@
-@import 'trimbleThemes/theme.scss';
+@use 'trimbleThemes/theme.scss' as *;
 
 .uploaded-file-info-wrapper {
   display: flex;
@@ -49,10 +49,6 @@
 ::ng-deep {
   .cancel-upload-file {
     cursor: pointer;
-  }
-
-  .modus-wc-tooltip-content {
-    white-space: pre-line;
   }
 
   .done-upload-file {
