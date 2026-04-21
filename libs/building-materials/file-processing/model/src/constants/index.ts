@@ -5,3 +5,4 @@ export * from './file-job-step.constant';
 export * from './mapping-step.constant';
 export * from './mapping-step-target-field.constant';
 export * from './workflow.constant';
+export * from './data-type-labels.constant';

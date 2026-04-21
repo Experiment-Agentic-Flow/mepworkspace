@@ -13,15 +13,22 @@
     }
 
     .sample-values {
-      align-items: center;
       color: $col_neutral_gray_6;
       display: flex;
-      flex-wrap: nowrap;
       font-size: $font-size-12;
       font-weight: $font-weight-regular;
-      gap: 2px;
       line-height: 20px;
-      overflow: hidden;
+      gap: 2px;
+
+      > div {
+        overflow: hidden;
+        white-space: nowrap;
+      }
+
+      .sample-values-more {
+        color: $col_neutral_gray_6;
+        cursor: pointer;
+      }
     }
   }
 
@@ -32,7 +39,7 @@
     padding: 16px 8px;
     min-height: 48px;
     min-width: 0;
-    background: #F1F1F6;
+    background: #f1f1f6;
     border-radius: 4px;
     max-width: 885px;
 

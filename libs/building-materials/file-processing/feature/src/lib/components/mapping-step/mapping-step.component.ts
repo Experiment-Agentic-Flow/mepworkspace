@@ -1,7 +1,7 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { DxDataGridModule, DxTagBoxModule, DxTooltipModule } from 'devextreme-angular';
+import { DxDataGridModule, DxTagBoxModule } from 'devextreme-angular';
 import {
   IGNORE_TARGET_FIELD,
   MAPPING_STEP_ORIGIN_ICON,
@@ -11,10 +11,11 @@ import {
 import { FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { SampleValuesOverflowDirective } from '../../directives/sample-values-overflow.directive';
 
 @Component({
   selector: 'mep-mapping-step',
-  imports: [DecimalPipe, DxDataGridModule, DxTagBoxModule, DxTooltipModule, SharedUserInterfaceMepSpinnerModule],
+  imports: [DecimalPipe, DxDataGridModule, DxTagBoxModule, SharedUserInterfaceMepSpinnerModule, SampleValuesOverflowDirective],
   templateUrl: './mapping-step.component.html',
   styleUrls: ['./mapping-step.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],

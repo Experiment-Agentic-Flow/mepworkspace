@@ -132,7 +132,9 @@ describe('FileProcessingFacade', () => {
             targetFields: [],
             suggestedTargetFields: [],
             fileMapping: null,
-            mappingStatusCounts: { mapped: 0, unmapped: 0, ignored: 0 },
+            originalFileMapping: null,
+            requiredTargetFields: [],
+            calculations: [],
           },
         })
       );
@@ -710,6 +712,39 @@ describe('FileProcessingFacade', () => {
       const fields = await firstValueFrom(facade.unmappedRequiredFields$);
 
       expect(fields).toEqual([]);
+    });
+  });
+
+  describe('getCalculations()', () => {
+    it('should dispatch getCalculations action with the provided fileId', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const fileId = 'test-file-123';
+
+      facade.getCalculations(fileId);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(FileProcessingActions.getCalculations({ fileId }));
+    });
+  });
+
+  describe('calculations$', () => {
+    it('should emit empty array initially', async () => {
+      const calculations = await firstValueFrom(facade.calculations$);
+      expect(calculations).toEqual([]);
+    });
+
+    it('should emit calculations after getCalculationsSuccess', async () => {
+      const mockCalculations = [
+        {
+          targetField: 'UPC',
+          dataType: 'String',
+          formula: null,
+          sourceFields: [{ name: 'UPC', sampleValues: ['123', '456'] }],
+        },
+      ];
+      store.dispatch(FileProcessingActions.getCalculationsSuccess({ calculations: mockCalculations }));
+
+      const calculations = await firstValueFrom(facade.calculations$);
+      expect(calculations).toEqual(mockCalculations);
     });
   });
 });
