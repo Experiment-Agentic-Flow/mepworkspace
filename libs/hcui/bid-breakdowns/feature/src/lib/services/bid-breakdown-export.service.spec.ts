@@ -7,6 +7,7 @@ import { Workbook } from 'exceljs';
 import { exportDataGrid } from 'devextreme/excel_exporter';
 import saveAs from 'file-saver';
 import dxDataGrid from 'devextreme/ui/data_grid';
+import { MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import * as ExcelJS from 'exceljs';
 
 // Mock external dependencies
@@ -28,9 +29,17 @@ describe('BidBreakdownExportService', () => {
   let mockWorksheet: jest.Mocked<ExcelJS.Worksheet>;
   let mockGridInstance: jest.Mocked<dxDataGrid>;
 
+  const mockColumns: MEPColumnOptions[] = [
+    { dataField: 'description', dataType: 'string', cellTemplate: 'defaultCell' },
+    { dataField: 'total', dataType: 'number', cellTemplate: 'precisionTwoCell' },
+    { dataField: 'totalLaborHrs', dataType: 'number', cellTemplate: 'precisionThreeCell' },
+    { dataField: 'materialCost', dataType: 'number', cellTemplate: 'precisionTwoCell', headerCellTemplate: 'currencyHeaderCell' },
+  ] as MEPColumnOptions[];
+
   beforeEach(() => {
     mockWorksheet = {
       name: 'Bid Breakdown Sheet',
+      spliceRows: jest.fn(),
     } as jest.Mocked<ExcelJS.Worksheet>;
 
     mockWorkbook = {
@@ -92,6 +101,7 @@ describe('BidBreakdownExportService', () => {
         gridInstance: mockGridInstance,
         estimateName,
         bidBreakdownName,
+        columns: mockColumns,
       });
 
       // Verify workbook and worksheet creation
@@ -130,6 +140,7 @@ describe('BidBreakdownExportService', () => {
         gridInstance: mockGridInstance,
         estimateName,
         bidBreakdownName,
+        columns: mockColumns,
       });
 
       const filenameArg = (saveAs as jest.Mock).mock.calls[0][1];
@@ -146,6 +157,7 @@ describe('BidBreakdownExportService', () => {
         gridInstance: mockGridInstance,
         estimateName,
         bidBreakdownName,
+        columns: mockColumns,
       });
 
       const filenameArg = (saveAs as jest.Mock).mock.calls[0][1];
@@ -159,6 +171,7 @@ describe('BidBreakdownExportService', () => {
         gridInstance: mockGridInstance,
         estimateName: '',
         bidBreakdownName: '',
+        columns: mockColumns,
       });
 
       const filenameArg = (saveAs as jest.Mock).mock.calls[0][1];
@@ -174,6 +187,7 @@ describe('BidBreakdownExportService', () => {
         gridInstance: mockGridInstance,
         estimateName: 'Test Estimate',
         bidBreakdownName: 'Test Breakdown',
+        columns: mockColumns,
       });
 
       expect(mockToastService.error).toHaveBeenCalledWith('Failed to download the bid breakdown');
@@ -187,6 +201,7 @@ describe('BidBreakdownExportService', () => {
         gridInstance: mockGridInstance,
         estimateName: 'Test Estimate',
         bidBreakdownName: 'Test Breakdown',
+        columns: mockColumns,
       });
 
       expect(mockToastService.error).toHaveBeenCalledWith('Failed to download the bid breakdown');
@@ -202,6 +217,7 @@ describe('BidBreakdownExportService', () => {
         gridInstance: mockGridInstance,
         estimateName: 'Test Estimate',
         bidBreakdownName: 'Test Breakdown',
+        columns: mockColumns,
       });
 
       expect(mockToastService.error).toHaveBeenCalledWith('Failed to download the bid breakdown');
@@ -214,6 +230,7 @@ describe('BidBreakdownExportService', () => {
         gridInstance: mockGridInstance,
         estimateName: 'Test',
         bidBreakdownName: 'Test',
+        columns: mockColumns,
       });
 
       expect(saveAs).not.toHaveBeenCalled();
@@ -227,6 +244,7 @@ describe('BidBreakdownExportService', () => {
         gridInstance: mockGridInstance,
         estimateName: 'Test',
         bidBreakdownName: 'Test',
+        columns: mockColumns,
       });
 
       expect(translateSpy).toHaveBeenCalledWith(expect.stringContaining('export.failed'));
@@ -237,12 +255,14 @@ describe('BidBreakdownExportService', () => {
         gridInstance: mockGridInstance,
         estimateName: 'Estimate 1',
         bidBreakdownName: 'Breakdown 1',
+        columns: mockColumns,
       });
 
       const promise2 = service.exportGrid({
         gridInstance: mockGridInstance,
         estimateName: 'Estimate 2',
         bidBreakdownName: 'Breakdown 2',
+        columns: mockColumns,
       });
 
       await Promise.all([promise1, promise2]);
@@ -256,12 +276,151 @@ describe('BidBreakdownExportService', () => {
         (Workbook as jest.Mock).mockImplementation(() => mockWorkbook);
       });
 
+      it('should translate total footer summary label items', async () => {
+        jest
+          .spyOn(mockTranslocoService, 'translate')
+          .mockImplementation((key) => (key === 'bidBreakdownFeature.bidBreakdownGrid.totals.revisedTotals' ? 'Revised Totals' : key));
+
+        await service.exportGrid({
+          gridInstance: mockGridInstance,
+          estimateName: 'Test',
+          bidBreakdownName: 'Test',
+          columns: mockColumns,
+        });
+
+        const { customizeCell } = (exportDataGrid as jest.Mock).mock.calls[0][0];
+        const excelCell = { value: '' };
+        customizeCell({
+          gridCell: { rowType: 'totalFooter', totalSummaryItemName: 'revisedTotalsLabel' },
+          excelCell,
+        });
+
+        expect(excelCell.value).toBe('Revised Totals');
+      });
+
+      it('should export total footer values using valueText', async () => {
+        await service.exportGrid({
+          gridInstance: mockGridInstance,
+          estimateName: 'Test',
+          bidBreakdownName: 'Test',
+          columns: mockColumns,
+        });
+
+        const { customizeCell } = (exportDataGrid as jest.Mock).mock.calls[0][0];
+        const excelCell = { value: '' };
+        customizeCell({
+          gridCell: { rowType: 'totalFooter', valueText: '123.45' },
+          excelCell,
+        });
+
+        expect(excelCell.value).toBe('123.45');
+      });
+
+      it('should format total footer money columns with 0.00', async () => {
+        await service.exportGrid({
+          gridInstance: mockGridInstance,
+          estimateName: 'Test',
+          bidBreakdownName: 'Test',
+          columns: mockColumns,
+        });
+
+        const { customizeCell } = (exportDataGrid as jest.Mock).mock.calls[0][0];
+        const excelCell = { value: '', numFmt: '' } as { value: string | number; numFmt: string };
+        customizeCell({
+          gridCell: { rowType: 'totalFooter', value: 1234.56, column: { dataField: 'total' } },
+          excelCell,
+        });
+
+        expect(excelCell.value).toBe(1234.56);
+        expect(excelCell.numFmt).toBe('0.00');
+      });
+
+      it('should format total footer hours columns with 0.000', async () => {
+        await service.exportGrid({
+          gridInstance: mockGridInstance,
+          estimateName: 'Test',
+          bidBreakdownName: 'Test',
+          columns: mockColumns,
+        });
+
+        const { customizeCell } = (exportDataGrid as jest.Mock).mock.calls[0][0];
+        const excelCell = { value: '', numFmt: '' } as { value: string | number; numFmt: string };
+        customizeCell({
+          gridCell: { rowType: 'totalFooter', value: 42.5, column: { dataField: 'totalLaborHrs' } },
+          excelCell,
+        });
+
+        expect(excelCell.value).toBe(42.5);
+        expect(excelCell.numFmt).toBe('0.000');
+      });
+
+      it('should resolve summary label from totalSummaryItem.name when totalSummaryItemName is absent', async () => {
+        jest
+          .spyOn(mockTranslocoService, 'translate')
+          .mockImplementation((key) => (key === 'bidBreakdownFeature.bidBreakdownGrid.totals.remainder' ? 'Remainder' : key));
+
+        await service.exportGrid({
+          gridInstance: mockGridInstance,
+          estimateName: 'Test',
+          bidBreakdownName: 'Test',
+          columns: mockColumns,
+        });
+
+        const { customizeCell } = (exportDataGrid as jest.Mock).mock.calls[0][0];
+        const excelCell = { value: '' };
+        customizeCell({
+          gridCell: { rowType: 'totalFooter', totalSummaryItem: { name: 'remainderLabel' } },
+          excelCell,
+        });
+
+        expect(excelCell.value).toBe('Remainder');
+      });
+
+      it('should not set numFmt when total footer value is a string', async () => {
+        await service.exportGrid({
+          gridInstance: mockGridInstance,
+          estimateName: 'Test',
+          bidBreakdownName: 'Test',
+          columns: mockColumns,
+        });
+
+        const { customizeCell } = (exportDataGrid as jest.Mock).mock.calls[0][0];
+        const excelCell = { value: '' } as { value: string | number; numFmt?: string };
+        customizeCell({
+          gridCell: { rowType: 'totalFooter', valueText: 'N/A' },
+          excelCell,
+        });
+
+        expect(excelCell.value).toBe('N/A');
+        expect(excelCell.numFmt).toBeUndefined();
+      });
+
+      it('should default to empty string when totalFooter has no valueText and no value', async () => {
+        await service.exportGrid({
+          gridInstance: mockGridInstance,
+          estimateName: 'Test',
+          bidBreakdownName: 'Test',
+          columns: mockColumns,
+        });
+
+        const { customizeCell } = (exportDataGrid as jest.Mock).mock.calls[0][0];
+        const excelCell = { value: 'original' } as { value: string | number; numFmt?: string };
+        customizeCell({
+          gridCell: { rowType: 'totalFooter' },
+          excelCell,
+        });
+
+        expect(excelCell.value).toBe('');
+        expect(excelCell.numFmt).toBeUndefined();
+      });
+
       it('should pass customizeCell function to exportDataGrid', async () => {
         await service.exportGrid({
           gridInstance: mockGridInstance,
           estimateName: 'Test',
           bidBreakdownName: 'Test',
           currencySymbol: '$',
+          columns: mockColumns,
         });
 
         const callArgs = (exportDataGrid as jest.Mock).mock.calls[0][0];
@@ -274,6 +433,7 @@ describe('BidBreakdownExportService', () => {
           estimateName: 'Test',
           bidBreakdownName: 'Test',
           currencySymbol: '$',
+          columns: mockColumns,
         });
 
         const { customizeCell } = (exportDataGrid as jest.Mock).mock.calls[0][0];
@@ -291,6 +451,7 @@ describe('BidBreakdownExportService', () => {
           gridInstance: mockGridInstance,
           estimateName: 'Test',
           bidBreakdownName: 'Test',
+          columns: mockColumns,
         });
 
         const { customizeCell } = (exportDataGrid as jest.Mock).mock.calls[0][0];
@@ -309,6 +470,7 @@ describe('BidBreakdownExportService', () => {
           estimateName: 'Test',
           bidBreakdownName: 'Test',
           currencySymbol: '$',
+          columns: mockColumns,
         });
 
         const { customizeCell } = (exportDataGrid as jest.Mock).mock.calls[0][0];
@@ -327,6 +489,7 @@ describe('BidBreakdownExportService', () => {
           estimateName: 'Test',
           bidBreakdownName: 'Test',
           currencySymbol: '$',
+          columns: mockColumns,
         });
 
         const { customizeCell } = (exportDataGrid as jest.Mock).mock.calls[0][0];
@@ -345,6 +508,7 @@ describe('BidBreakdownExportService', () => {
           estimateName: 'Test',
           bidBreakdownName: 'Test',
           currencySymbol: '$',
+          columns: mockColumns,
         });
 
         const { customizeCell } = (exportDataGrid as jest.Mock).mock.calls[0][0];
@@ -355,6 +519,123 @@ describe('BidBreakdownExportService', () => {
         });
 
         expect(excelCell.value).toBe('original');
+      });
+
+      it('should skip customization when gridCell is null', async () => {
+        (exportDataGrid as jest.Mock).mockImplementation(async ({ customizeCell }) => {
+          customizeCell({ gridCell: null, excelCell: { value: 'unchanged' } });
+        });
+
+        await service.exportGrid({
+          gridInstance: mockGridInstance,
+          estimateName: 'Test',
+          bidBreakdownName: 'Test',
+          columns: mockColumns,
+        });
+
+        expect(mockWorkbook.xlsx.writeBuffer).toHaveBeenCalled();
+      });
+
+      it('should skip customization when excelCell is null', async () => {
+        (exportDataGrid as jest.Mock).mockImplementation(async ({ customizeCell }) => {
+          customizeCell({ gridCell: { rowType: 'data' }, excelCell: null });
+        });
+
+        await service.exportGrid({
+          gridInstance: mockGridInstance,
+          estimateName: 'Test',
+          bidBreakdownName: 'Test',
+          columns: mockColumns,
+        });
+
+        expect(mockWorkbook.xlsx.writeBuffer).toHaveBeenCalled();
+      });
+
+      it('should not apply numFmt for data row when dataField is undefined', async () => {
+        await service.exportGrid({
+          gridInstance: mockGridInstance,
+          estimateName: 'Test',
+          bidBreakdownName: 'Test',
+          columns: mockColumns,
+        });
+
+        const { customizeCell } = (exportDataGrid as jest.Mock).mock.calls[0][0];
+        const excelCell = { value: 100 } as { value: number; numFmt?: string };
+        customizeCell({
+          gridCell: { rowType: 'data', column: { dataField: undefined } },
+          excelCell,
+        });
+
+        expect(excelCell.numFmt).toBeUndefined();
+      });
+
+      it('should skip columns without dataField when building numFmt map', async () => {
+        const columnsWithMissing = [
+          { dataType: 'number', cellTemplate: 'precisionTwoCell' },
+          { dataField: 'total', dataType: 'number' },
+          { dataField: 'laborHrs', dataType: 'number', cellTemplate: 'precisionThreeCell' },
+        ] as MEPColumnOptions[];
+
+        await service.exportGrid({
+          gridInstance: mockGridInstance,
+          estimateName: 'Test',
+          bidBreakdownName: 'Test',
+          columns: columnsWithMissing,
+        });
+
+        const { customizeCell } = (exportDataGrid as jest.Mock).mock.calls[0][0];
+
+        const excelCellTotal = { value: 100 } as { value: number; numFmt?: string };
+        customizeCell({
+          gridCell: { rowType: 'totalFooter', value: 100, column: { dataField: 'total' } },
+          excelCell: excelCellTotal,
+        });
+        expect(excelCellTotal.numFmt).toBeUndefined();
+
+        const excelCellHrs = { value: 42.5 } as { value: number; numFmt?: string };
+        customizeCell({
+          gridCell: { rowType: 'totalFooter', value: 42.5, column: { dataField: 'laborHrs' } },
+          excelCell: excelCellHrs,
+        });
+        expect(excelCellHrs.numFmt).toBe('0.000');
+      });
+    });
+
+    describe('summary footer spacing', () => {
+      beforeEach(() => {
+        (Workbook as jest.Mock).mockImplementation(() => mockWorkbook);
+      });
+
+      it('should insert one empty row before the first totalFooter row', async () => {
+        (exportDataGrid as jest.Mock).mockImplementation(async ({ customizeCell }) => {
+          customizeCell({ gridCell: { rowType: 'data' }, excelCell: { row: 2 } });
+          customizeCell({ gridCell: { rowType: 'totalFooter' }, excelCell: { row: 5 } });
+          customizeCell({ gridCell: { rowType: 'totalFooter' }, excelCell: { row: 6 } });
+        });
+
+        await service.exportGrid({
+          gridInstance: mockGridInstance,
+          estimateName: 'Test',
+          bidBreakdownName: 'Test',
+          columns: mockColumns,
+        });
+
+        expect(mockWorksheet.spliceRows).toHaveBeenCalledWith(5, 0, []);
+      });
+
+      it('should not insert empty rows when there are no totalFooter rows', async () => {
+        (exportDataGrid as jest.Mock).mockImplementation(async ({ customizeCell }) => {
+          customizeCell({ gridCell: { rowType: 'data' }, excelCell: { row: 2 } });
+        });
+
+        await service.exportGrid({
+          gridInstance: mockGridInstance,
+          estimateName: 'Test',
+          bidBreakdownName: 'Test',
+          columns: mockColumns,
+        });
+
+        expect(mockWorksheet.spliceRows).not.toHaveBeenCalled();
       });
     });
   });

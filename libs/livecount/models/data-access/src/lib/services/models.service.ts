@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@angular/core';
 import { firstValueFrom, Observable, of } from 'rxjs';
 import {
   AddModelDetails,
+  AddModelVersionDetails,
   AdditionalPsets,
   ConnectFileVersion,
   FileProcessingStatus,
@@ -72,6 +73,22 @@ export class ModelsService {
     return this.httpClient.post<Model3D>(`${this.model3DQuantityTakeoffBaseURI}/Connect3DModel`, request);
   }
 
+  addModelVersion(details: AddModelVersionDetails): Observable<Model3D> {
+    const request = {
+      connectFileId: details.connectFileId,
+      versionId: details.versionId,
+      name: details.name,
+      thumbnailPath: details.thumbnailPath,
+      notificationGroupId: this.modelsOrchestratorApi.notificationGroupIdSignal(),
+      transactionId: this.modelsOrchestratorApi.transactionIdSignal(),
+    };
+
+    return this.httpClient.post<Model3D>(
+      `${this.model3DQuantityTakeoffBaseURI}/Connect3DModel/${details.modelId}/version`,
+      request
+    );
+  }
+
   /**
    * Updates the active version for a single model.
    * Used when switching model versions in the UI.
@@ -80,7 +97,7 @@ export class ModelsService {
     const updateRequest = {
       fieldName: updateModelVersionRequest.fieldName,
       updatedValue: updateModelVersionRequest.updatedValue,
-      versionNumber: updateModelVersionRequest.versionNumber
+      versionNumber: updateModelVersionRequest.versionNumber,
     };
 
     return this.httpClient.patch<boolean>(
