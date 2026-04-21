@@ -281,7 +281,7 @@
   <!-- Loading More Indicator -->
   @if (loadingMore()) {
     <div class="loading-more">
-      <modus-wc-loader size="sm"></modus-wc-loader>
+      <modus-wc-loader variant="ring" color="primary" size="sm" ariaLabel="Loading more"></modus-wc-loader>
       <span>Loading more...</span>
     </div>
   } @else if (!loading() && sortedWorkPackages().length < totalCount()) {
