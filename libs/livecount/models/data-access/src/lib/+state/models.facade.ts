@@ -5,6 +5,7 @@ import * as ModelsOrchestratorActions from './models-orchestrator/models-orchest
 import { ModelsQuery } from './models.selectors';
 import {
   AddModelDetails,
+  AddModelVersionDetails,
   Update3DModelRequest,
   UpdateModelVersionFieldRequest,
 } from '@hcworkspace/livecount/models/model';
@@ -36,12 +37,16 @@ export class ModelsFacade {
     this.store.dispatch(ModelsOrchestratorActions.createHubConnection());
   }
 
-  CancelAddModel() {
+  cancelAddModel() {
     this.store.dispatch(ModelsOrchestratorActions.disconnectHubConnection());
   }
 
   addModel(model: AddModelDetails) {
     this.store.dispatch(ModelsActions.addModel({ model }));
+  }
+
+  addModelVersion(details: AddModelVersionDetails) {
+    this.store.dispatch(ModelsActions.addModelVersion({ details }));
   }
 
   updateModels(update3DModelsRequest: Update3DModelRequest[]) {
@@ -64,8 +69,8 @@ export class ModelsFacade {
     this.store.dispatch(ModelsActions.deleteModels({ modelIds }));
   }
 
-  updateJobModelFileDownloadUrl(jobModelId: string, downloadUrl: string) {
-    this.store.dispatch(ModelsActions.updateJobModelFileDownloadUrl({ jobModelId, downloadUrl }));
+  handleModelConversionSuccess(jobModelId: string) {
+    this.store.dispatch(ModelsActions.handleModelConversionSuccess({ jobModelId }));
   }
 
   handleModelConversionFailure(jobModelId: string) {
