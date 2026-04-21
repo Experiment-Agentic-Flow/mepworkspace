@@ -26,7 +26,7 @@ import { LibraryTakeoffSearchConfigFactoryService } from '../../services/library
 import { FavoriteListsSearchConfigFactoryService } from '../../services/favorite-lists-search-config-factory.service';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { NgModule, signal, provideZoneChangeDetection } from '@angular/core';
-import { AssembliesContentSearchConfigFactoryService } from '../../services/assemblies-content-search-config-factory.service';
+import { AssembliesTakeoffSearchConfigFactoryService } from '../../services/assemblies-takeoff-search-config-factory.service';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 
 @NgModule({
@@ -39,7 +39,7 @@ class SliderPanelTestDoubleModule {}
 describe('AssemblyTakeoffItemSearchComponent', () => {
   let libraryTakeoffSearchConfigFactoryServiceStub = MockService(LibraryTakeoffSearchConfigFactoryService);
   let favoriteListsSearchConfigFactoryServiceStub = MockService(FavoriteListsSearchConfigFactoryService);
-  let assembliesContentSearchConfigFactoryServiceStub = MockService(AssembliesContentSearchConfigFactoryService);
+  let assembliesTakeoffSearchConfigFactoryServiceStub = MockService(AssembliesTakeoffSearchConfigFactoryService);
   const coreTakeoffFacadeMock = MockService(CoreTakeoffFacade);
   let authenticateApi: AuthenticateApi;
 
@@ -53,7 +53,7 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
       { provideName: 'library' },
       { provideName: 'topaz' },
     ]);
-    assembliesContentSearchConfigFactoryServiceStub.assemblyLibrarySearchProviderConfigs$ = of(<any>[{ provideName: 'assemblies' }]);
+    assembliesTakeoffSearchConfigFactoryServiceStub.assembliesContentSearchProvidersConfigs$ = of(<any>[{ provideName: 'assemblies' }]);
     authenticateApi = MockService(AuthenticateApi, {
       get userId() {
         return signal('test-user-id');
@@ -81,8 +81,8 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
           useFactory: () => favoriteListsSearchConfigFactoryServiceStub,
         },
         {
-          provide: AssembliesContentSearchConfigFactoryService,
-          useFactory: () => assembliesContentSearchConfigFactoryServiceStub,
+          provide: AssembliesTakeoffSearchConfigFactoryService,
+          useFactory: () => assembliesTakeoffSearchConfigFactoryServiceStub,
         },
         { provide: CoreTakeoffFacade, useValue: coreTakeoffFacadeMock },
         { provide: MepToastService, useFactory: () => toastServiceStub },

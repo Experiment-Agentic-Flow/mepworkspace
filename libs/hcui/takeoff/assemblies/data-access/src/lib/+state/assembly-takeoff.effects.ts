@@ -76,41 +76,35 @@ export class AssemblyTakeoffEffects {
     this.actions$.pipe(
       ofType(AssemblyItemAction.assemblyLibraryItemAdded, AssemblyItemAction.assemblyFavoriteItemAdded),
       withLatestFrom(this.assemblyContentProviderFactory.libraryContentProviders$),
-      switchMap(([action, providers]) =>
-        providers
-          .find((p) => p.providerKey === action.catalog)
-          .getContentDetails(action.itemId)
-          .pipe(
-            map((itemContent) =>
-              AssemblyItemAction.addedAssemblyItemDetailsLoaded({
-                item: [this.assemblyMapperService.mapContentItemToAssemblyItem(itemContent)],
-              })
-            ),
-            catchError((error) => of(CoreTakeoffAction.contentLoadingFailure({ error })))
-          )
-      )
+      switchMap(([action, providers]) => {
+        const provider = providers.find((p) => p.providerKey === action.catalog);
+        return provider.getContentDetails(action.itemId).pipe(
+          map((itemContent) =>
+            AssemblyItemAction.addedAssemblyItemDetailsLoaded({
+              item: [this.assemblyMapperService.mapContentItemToAssemblyItem(itemContent)],
+            })
+          ),
+          catchError((error) => of(CoreTakeoffAction.contentLoadingFailure({ error })))
+        );
+      })
     )
   );
 
-  loadAssemblyItemsAdded$ = createEffect(() =>
+  loadAddedAssemblyComponents$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssemblyItemAction.assemblyAdded),
       withLatestFrom(this.assemblyContentProviderFactory.assembliesContentProviders$),
-      switchMap(([action, providers]) =>
-        providers
-          .find((p) => p.providerKey === action.catalog)
-          .getContentDetails(action.itemId)
-          .pipe(
-            map((itemContent) =>
-              AssemblyItemAction.addedAssemblyItemDetailsLoaded({
-                item: itemContent.children.map((child) =>
-                  this.assemblyMapperService.mapContentItemToAssemblyItem(child)
-                ),
-              })
-            ),
-            catchError((error) => of(CoreTakeoffAction.contentLoadingFailure({ error })))
-          )
-      )
+      switchMap(([action, providers]) => {
+        const provider = providers.find((p) => p.providerKey === action.catalog);
+        return provider.getContentDetails(action.itemId).pipe(
+          map((itemContent) =>
+            AssemblyItemAction.addedAssemblyItemDetailsLoaded({
+              item: itemContent.children.map((child) => this.assemblyMapperService.mapContentItemToAssemblyItem(child)),
+            })
+          ),
+          catchError((error) => of(CoreTakeoffAction.contentLoadingFailure({ error })))
+        );
+      })
     )
   );
 
@@ -169,7 +163,9 @@ export class AssemblyTakeoffEffects {
       map(([action, assemblyTakeoff, coreTakeoff]) => {
         // HON-23650 - Update generate to handle an array of partial lines and move assembly mapping below to own mapper function
         const line: Partial<EstimateLineItem> = {
-          itemDescription: assemblyTakeoff.key ? `${assemblyTakeoff.key} - ${coreTakeoff.description}` : coreTakeoff.description,
+          itemDescription: assemblyTakeoff.key
+            ? `${assemblyTakeoff.key} - ${coreTakeoff.description}`
+            : coreTakeoff.description,
           assemblyCount: coreTakeoff.count || undefined,
           assemblyLength: coreTakeoff.length || undefined,
           assemblyType: assemblyTakeoff.assemblyType,
