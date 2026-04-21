@@ -20,7 +20,7 @@ export class CompareDrawingsListGridConfig {
       hoverStateEnabled: true,
       selection: { mode: 'single' },
       editing: { allowUpdating: false },
-      noDataText: this.translocoService.translate('sharedAnnotations.drawingCompare.noDrawings'),
+      noDataText: this.translocoService.translate('sharedDrawingCompareFeature.setup.noDrawings'),
       toolbarOptions: createToolbarOptions()
     });
 
