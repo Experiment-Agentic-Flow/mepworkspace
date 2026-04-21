@@ -39,7 +39,7 @@
           >
           <div *dxTemplate="let node of 'fileVersionTemplate'" class="tree-item-wrapper">
             @if (!node.items || node.items.length === 0) {
-              <div class="version-selector">
+              <label class="version-selector">
                 <input
                   class="version-selector-radio"
                   type="radio"
@@ -49,7 +49,7 @@
                   [disabled]="node.isDisabled"
                 />
                   <span> {{ node.description }} </span>
-              </div>
+              </label>
 
               @if (node.isDisabled && node.disableInfo) {
                 <div #warningIconNode>
