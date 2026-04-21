@@ -1,6 +1,5 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { BULKEDIT_FEATURE_KEY, BulkEditState, bulkEditAdapter } from './bulkedit.reducer';
-import { Guid } from 'guid-typescript';
 
 // Lookup the 'BulkEdit' feature state managed by NgRx
 export const selectBulkEditState = createFeatureSelector<BulkEditState>(BULKEDIT_FEATURE_KEY);
@@ -45,7 +44,7 @@ export const selectBulkProtectiveDevices = createSelector(selectBulkEditState, (
 export const selectBulkProtectiveDevicesLoaded = createSelector(selectBulkEditState, (state: BulkEditState) => state.bulkProtectiveDevicesLoaded);
 export const selectBulkProtectiveDevicesError = createSelector(selectBulkEditState, (state: BulkEditState) => state.bulkProtectiveDevicesError);
 export const selectProtectiveDeviceRowOptions = createSelector(selectBulkEditState, (state: BulkEditState) => state.protectiveDeviceRowOptions);
-export const selectRowOptionsForProtectiveDevice = (ownerId: Guid) =>
-  createSelector(selectProtectiveDeviceRowOptions, (protectiveDeviceRowOptions) => protectiveDeviceRowOptions[ownerId.toString()] ?? null);
+export const selectRowOptionsForProtectiveDevice = (ownerId: string) =>
+  createSelector(selectProtectiveDeviceRowOptions, (protectiveDeviceRowOptions) => protectiveDeviceRowOptions[ownerId] ?? null);
 
 //#endregion

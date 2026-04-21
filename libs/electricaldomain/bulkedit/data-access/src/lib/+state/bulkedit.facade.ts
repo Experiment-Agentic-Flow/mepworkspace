@@ -5,7 +5,6 @@ import * as BulkEditActions from './bulkedit.actions';
 import * as BulkEditSelectors from './bulkedit.selectors';
 import { DisplayableDeviceCombination, DisplayableViewCable, ViewCablePatch } from './bulkedit.models';
 import { ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
-import { Guid } from 'guid-typescript';
 
 @Injectable()
 export class BulkEditFacade {
@@ -98,7 +97,7 @@ export class BulkEditFacade {
     this.store.dispatch(BulkEditActions.getBulkProtectiveDevices({ projectId }));
   }
 
-  getRowOptionsForProtectiveDevice(ownerId: Guid) {
+  getRowOptionsForProtectiveDevice(ownerId: string) {
     return this.store.selectSignal(BulkEditSelectors.selectRowOptionsForProtectiveDevice(ownerId));
   }
 

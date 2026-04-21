@@ -1,7 +1,6 @@
 import { createAction, props } from '@ngrx/store';
 import { BulkEditEntity, DisplayableViewCable, ViewCablePatch, BatchUpdateCablesResponse, ApplyResponseForMultipleCables, DisplayableDeviceCombination } from './bulkedit.models';
 import { ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
-import { Guid } from 'guid-typescript';
 
 export const initBulkEdit = createAction('[BulkEdit Page] Init');
 
