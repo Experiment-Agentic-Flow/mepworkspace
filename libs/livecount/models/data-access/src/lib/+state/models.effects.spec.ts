@@ -1,9 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { AddModelDetails, Model3D } from '@hcworkspace/livecount/models/model';
-import {
-  ApplicationSettingsGroup,
-  ApplicationSettingsGroupService,
-} from '@hcworkspace/shared/platform/application-settings-group/data-access';
+import { AddModelDetails, AddModelVersionDetails, Model3D } from '@hcworkspace/livecount/models/model';
+import { ApplicationSettingsGroupService } from '@hcworkspace/shared/platform/application-settings-group/data-access';
 import { CustomerApi, LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { ENVIRONMENT_APPLICATION_ID } from '@hcworkspace/shared/platform/tokens';
 import { EffectsModule } from '@ngrx/effects';
@@ -197,7 +194,7 @@ describe(ModelsEffects.name, () => {
       const effects = TestBed.inject(ModelsEffects);
       effects.add3DModelAndTakeoffItems$.subscribe((result) => {
         emits.push(result);
-        
+
         // After receiving both actions, verify
         if (emits.length === 2) {
           expect(emits[0]).toEqual(ModelsActions.addModelSuccess({ isSuccess: true, model: addModelResponse }));
@@ -255,7 +252,7 @@ describe(ModelsEffects.name, () => {
       expect(emits[0]).toEqual({ type: 'NO_ACTION' });
     });
 
-     it('should emit deleteModelsFailure when deleteModels fails', () => {
+    it('should emit deleteModelsFailure when deleteModels fails', () => {
       const serviceStub = TestBed.inject(ModelsService);
       const modelIds = ['model1', 'model2'];
       jest.spyOn(serviceStub, 'deleteModels').mockReturnValue(throwError('delete-error'));
@@ -284,8 +281,8 @@ describe(ModelsEffects.name, () => {
 
       // Assert
       effects.createDeleteModelsConnection$.subscribe((result) => {
-        expect(result.type).toContain('createSignalRHub');
-        expect(result.hubUrl).toBe(expectedHubUrl);
+        expect(result.type).toContain('createHub');
+        expect(result.url).toBe(expectedHubUrl);
         expect(result.hubName).toBe('DeleteModelsHub');
         expect(result.automaticReconnect).toBe(true);
       });
@@ -379,6 +376,80 @@ describe(ModelsEffects.name, () => {
     });
   });
 
+  describe('addModelVersion$', () => {
+    const versionDetails: AddModelVersionDetails = {
+      modelId: 'existing-model-id',
+      connectFileId: 'new-connect-file-id',
+      versionId: 'new-version-id',
+      name: 'updated_model.rvt',
+      thumbnailPath: 'data:image/png;base64,abc123',
+    };
+
+    it('should dispatch addModelVersionSuccess when service returns a response', () => {
+      const serviceStub = TestBed.inject(ModelsService);
+      const addModelVersionResponse: Model3D = {
+        ...model,
+        activeVersion: {
+          ...model.activeVersion,
+          versionNumber: 2,
+          isModelConverted: false,
+        },
+      };
+      const serviceSpy = jest.spyOn(serviceStub, 'addModelVersion').mockReturnValue(of(addModelVersionResponse));
+      actions$.next(ModelsActions.addModelVersion({ details: versionDetails }));
+      const expected = ModelsActions.addModelVersionSuccess({ model: addModelVersionResponse });
+
+      const emits = [];
+      const effects = TestBed.inject(ModelsEffects);
+      effects.addModelVersion$.subscribe((result) => {
+        emits.push(result);
+      });
+
+      expect(emits[0]).toEqual(expected);
+      expect(emits.length).toBe(1);
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should dispatch addModelVersionSuccess and updateModelConversionInProgress when model is already converted', (done) => {
+      const serviceStub = TestBed.inject(ModelsService);
+      const addModelVersionResponse: Model3D = {
+        ...model,
+        activeVersion: {
+          ...model.activeVersion,
+          versionNumber: 2,
+          isModelConverted: true,
+        },
+      };
+      jest.spyOn(serviceStub, 'addModelVersion').mockReturnValue(of(addModelVersionResponse));
+      actions$.next(ModelsActions.addModelVersion({ details: versionDetails }));
+
+      const emits = [];
+      const effects = TestBed.inject(ModelsEffects);
+      effects.addModelVersion$.subscribe((result) => {
+        emits.push(result);
+
+        if (emits.length === 2) {
+          expect(emits[0]).toEqual(ModelsActions.addModelVersionSuccess({ model: addModelVersionResponse }));
+          expect(emits[1]).toEqual(ModelsActions.updateModelConversionInProgress({ percentage: undefined }));
+          done();
+        }
+      });
+    });
+
+    it('should dispatch addModelVersionError when service throws an error', () => {
+      actions$.next(ModelsActions.addModelVersion({ details: versionDetails }));
+
+      const serviceStub = TestBed.inject(ModelsService);
+      jest.spyOn(serviceStub, 'addModelVersion').mockReturnValue(throwError('version-error'));
+
+      const effects = TestBed.inject(ModelsEffects);
+
+      effects.addModelVersion$.subscribe((result) =>
+        expect(result.type).toEqual(ModelsActions.addModelVersionError.type)
+      );
+    });
+  });
+
   describe('updateModel$', () => {
     it('should dispatch updateModelSuccess when updateModel endPoint returns true ', () => {
       const serviceStub = TestBed.inject(ModelsService);
@@ -436,6 +507,45 @@ describe(ModelsEffects.name, () => {
       effects.updateModels$.subscribe((result) => {
         expect(result.type).toEqual(ModelsActions.updateModelsError.type);
       });
+    });
+
+    it('should return undefined when updateModel endPoint returns false', () => {
+      const serviceStub = TestBed.inject(ModelsService);
+      jest.spyOn(serviceStub, 'updateModels').mockReturnValue(of(false));
+      actions$.next(
+        ModelsActions.updateModels({
+          update3DModelsRequest: [{ id: '1', fieldName: 'name', updatedValue: 'updatedName' }],
+        })
+      );
+
+      const emits = [];
+      const effects = TestBed.inject(ModelsEffects);
+      effects.updateModels$.subscribe((result) => {
+        emits.push(result);
+      });
+
+      expect(emits[0]).toEqual(
+        ModelsActions.updateModelsError({
+          error: 'Update models request returned false',
+        })
+      );
+    });
+  });
+
+  describe('reloadModelsOnConversionFailure$', () => {
+    it('should dispatch loadModels on handleModelConversionFailure', () => {
+      actions$.next(ModelsActions.handleModelConversionFailure({ jobModelId: 'model-123' }));
+
+      const effects = TestBed.inject(ModelsEffects);
+      const emits = [];
+      effects.reloadModelsOnConversionFailure$.subscribe((result) => {
+        emits.push(result);
+      });
+
+      expect(emits.length).toBe(1);
+      expect(emits[0].type).toEqual(ModelsActions.loadModels.type);
+      expect(emits[0].estimateId).toBe('estimateId');
+      expect(emits[0].includeFileDownloadURL).toBe(false);
     });
   });
 

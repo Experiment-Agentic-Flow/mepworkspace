@@ -2,8 +2,8 @@
   *transloco="let t; read: 'modelsFeature'"
   id="manageModelsModalId"
   [visible]="true"
-  [width]="'85%'"
-  [height]="'85%'"
+  [width]="'1020px'"
+  [height]="'638px'"
   [dragEnabled]="false"
   [showCloseButton]="true"
   [hideOnOutsideClick]="false"
@@ -45,7 +45,7 @@
         id="add-model-confirm"
         class="theme-button-primary btn-primary"
         [disabled]="!isModelSelected || (!isAddNewVersion && !selectedItemTypes.length)"
-        (click)="onAddModel()"
+        (click)="onConfirm()"
       >
         {{ isAddNewVersion ? t('newModelList.selectNewVersion.addVersionBtn') : t('newModelList.addModelBtn') }}
       </button>

@@ -89,7 +89,7 @@
     "repeatSearchesToaster": "Le comptage automatique est lancé. Les résultats se trouvent dans le panneau latéral lorsque la recherche est terminée"
   },
   "aiSymbol": {
-    "LightingFixtures": "Panneaux d'urgence et de sortie",
+    "LightingFixtures": "Luminaires",
     "OutletsAndReceptacles": "Prises et prises",
     "ReceptacleRecognition": "Prises et prises",
     "SwitchesAndSensors": "Commutateurs et capteurs",
