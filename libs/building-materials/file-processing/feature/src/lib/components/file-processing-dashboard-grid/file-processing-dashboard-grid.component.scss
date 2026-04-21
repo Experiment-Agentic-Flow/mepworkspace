@@ -1,4 +1,4 @@
-@import 'trimbleThemes/core/colors.scss';
+@use 'trimbleThemes/core/colors.scss' as *;
 
 .file-processing-dashboard-grid-container {
   .file-number {
