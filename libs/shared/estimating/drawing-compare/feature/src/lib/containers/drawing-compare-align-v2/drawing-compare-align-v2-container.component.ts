@@ -53,7 +53,7 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, OnDestro
   readonly keyboardShortcutsDataSource = [this.keyboardShortcutConfig.undo];
   readonly drawingCompareConfig = this.drawingCompareFacade.drawingCompareConfig;
   readonly drawingCompareActiveContext = this.drawingCompareFacade.activeContext;
-  versus: string = this.translocoService.translate(`sharedAnnotations.drawingCompare.versusAbbreviation`);
+  versus: string = this.translocoService.translate(`sharedDrawingCompareFeature.alignment.versusAbbreviation`);
   refreshDrawingsInProgress = false;
   readonly manualAlignTransform$ = this.drawingCompareManager.manualAlignTransform$;
   private currentManualAlignTransform: { offsetX: number; offsetY: number; rotation: number; width: number; height: number } | null = null;
@@ -237,9 +237,9 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, OnDestro
     let message = null;
 
     if (success) {
-      message = this.translocoService.translate(`sharedAnnotations.drawingCompare.completeMsg`);
+      message = this.translocoService.translate(`sharedDrawingCompareFeature.alignment.completeMsg`);
     } else if (success === false) {
-      message = this.translocoService.translate(`sharedAnnotations.drawingCompare.failedMsg`);
+      message = this.translocoService.translate(`sharedDrawingCompareFeature.alignment.failedMsg`);
     }
 
     this.drawingCompareFacade.drawingCompareDeactivated();
@@ -271,7 +271,7 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, OnDestro
 
   onSaveOverlay() {
     this.modalParameters = {
-      title: this.translocoService.translate(`sharedGraphicalTakeoffFeature.saveOverlayModal.title`),
+      title: this.translocoService.translate(`sharedDrawingCompareFeature.saveOverlayModal.title`),
       submitButtonIsEnabled: this.saveOverlaySubmitButtonIsEnabled,
       primaryCallback: this.modalCallback.bind(this),
       secondaryCallback: this.modalHide.bind(this),
@@ -342,12 +342,12 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, OnDestro
         this.modal.instance.hide();
         const confirmDialog = this.dialogService.customDialog({
           ...defaultDialogOptions,
-          message: this.translocoService.translate(`sharedAnnotations.drawingCompare.deleteExistingOverlayMessage`),
+          message: this.translocoService.translate(`sharedDrawingCompareFeature.alignment.deleteExistingOverlayMessage`),
           primaryButtonText: this.translocoService.translate(
-            `sharedAnnotations.drawingCompare.scaleChangeNotificationMsg.okButton`
+            `sharedDrawingCompareFeature.alignment.scaleChangeNotification.okButton`
           ),
           secondaryButtonText: this.translocoService.translate(
-            `sharedAnnotations.drawingCompare.scaleChangeNotificationMsg.cancelButton`
+            `sharedDrawingCompareFeature.alignment.scaleChangeNotification.cancelButton`
           ),
         });
 

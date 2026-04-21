@@ -208,6 +208,59 @@ describe('ModelsService', () => {
     });
   });
 
+  describe('updateModelVersion', () => {
+    it('should call the update active version PATCH API with correct request body and URL', () => {
+      const subject: ModelsService = TestBed.inject(ModelsService);
+      const updateRequest = {
+        modelId: 'model123',
+        fieldName: 'name',
+        updatedValue: 'Updated Model Name',
+        versionNumber: 1,
+      };
+
+      subject.updateModelVersion(updateRequest).subscribe();
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const model3DQuantityTakeoffURI = TestBed.inject(MODEL3D_QUANTITY_TAKEOFF_BASE_URI);
+      const request = httpTestingController.expectOne(
+        `${model3DQuantityTakeoffURI}/Connect3DModel/${updateRequest.modelId}/version`
+      );
+
+      expect(request.request.method).toEqual('PATCH');
+      expect(request.request.body).toEqual({
+        fieldName: updateRequest.fieldName,
+        updatedValue: updateRequest.updatedValue,
+        versionNumber: updateRequest.versionNumber,
+      });
+    });
+
+    it('should propagate HTTP error when server returns 400 for invalid request', (done) => {
+      const subject: ModelsService = TestBed.inject(ModelsService);
+      const updateRequest = {
+        modelId: 'model123',
+        fieldName: 'invalidField',
+        updatedValue: 'value',
+        versionNumber: 1,
+      };
+
+      subject.updateModelVersion(updateRequest).subscribe({
+        next: () => fail('Should have failed with 400 error'),
+        error: (error) => {
+          expect(error.status).toBe(400);
+          done();
+        },
+      });
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const model3DQuantityTakeoffURI = TestBed.inject(MODEL3D_QUANTITY_TAKEOFF_BASE_URI);
+      const request = httpTestingController.expectOne(
+        `${model3DQuantityTakeoffURI}/Connect3DModel/${updateRequest.modelId}/version`
+      );
+
+      request.flush('Invalid field name', { status: 400, statusText: 'Bad Request' });
+    });
+  });
+
   describe('loadConnectFileThumbnail', () => {
     it('should fetch the thumbnail blob when given a fileId and versionId', async () => {
       const subject: ModelsService = TestBed.inject(ModelsService);

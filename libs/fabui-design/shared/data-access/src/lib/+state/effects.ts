@@ -44,11 +44,8 @@ export class DataAccessEffects {
         this.dataAccessService.getProjects(action.page, action.pageSize).pipe(
           map((response) => {
             return DataAccessActions.getProjectsSuccess({
-              projects: response.projects,
-              totalCount: response.totalCount,
-              totalActiveProjects: response.stats.totalActiveProjects,
-              totalAvgCompletion: response.stats.totalAvgCompletion,
-              append: (action.page || 1) > 1, // Append if not first page
+              response,
+              append: (action.page || 1) > 1,
             });
           }),
           catchError((error) => {
@@ -98,6 +95,25 @@ export class DataAccessEffects {
             const userMsg = 'Error creating project - ' + error.error?.title;
             this.mepToastService.error(userMsg, 'toastError-createProject', 5000);
             return of(DataAccessActions.createProjectFailure({ error }));
+          })
+        )
+      )
+    )
+  );
+
+  updateProject$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(DataAccessActions.updateProject),
+      mergeMap((action) =>
+        this.dataAccessService.updateProject(action.id, action.project).pipe(
+          map((project) => {
+            this.mepToastService.success('Project updated successfully');
+            return DataAccessActions.updateProjectSuccess({ project });
+          }),
+          catchError((error) => {
+            const userMsg = 'Error updating project - ' + error.error?.title;
+            this.mepToastService.error(userMsg, 'toastError-updateProject', 5000);
+            return of(DataAccessActions.updateProjectFailure({ error }));
           })
         )
       )

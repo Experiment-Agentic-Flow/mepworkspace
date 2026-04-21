@@ -17,6 +17,10 @@
     border: none;
   }
 
+  ::ng-deep tr.dx-row.dx-header-row td div.dx-datagrid-text-content {
+    padding-left: 10px;
+  }
+
   ::ng-deep .dx-widget input,
   .dx-widget textarea {
     color: $col_trimble_brand_neutral_gray;
@@ -36,9 +40,6 @@
     div.dx-template-wrapper {
       height: 36px;
       line-height: 36px;
-    }
-    .text-truncate {
-      padding: 0 16px;
     }
     &.editable-dropdown-cell .text-truncate {
       padding: 0 7px;

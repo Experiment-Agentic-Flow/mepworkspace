@@ -9,7 +9,7 @@
     <div class="section-actions">
       <modus-wc-button
         variant="borderless"
-        color="secondary"
+        color="primary"
         size="sm"
         icon-only
         title="New Project"
@@ -18,7 +18,7 @@
         <modus-wc-icon name="add" decorative size="sm"></modus-wc-icon>
       </modus-wc-button>
       <modus-wc-button variant="outlined" color="primary" size="sm" (buttonClick)="navigateToProjects()">
-        All Projects
+        View All
       </modus-wc-button>
     </div>
   </div>
@@ -31,7 +31,7 @@
         <div class="card-body">
           <div class="card-header">
             @if (project.number) {
-              <span class="card-number" [style.background-color]="project.color">{{ project.number }}</span>
+              <span class="card-number" [style.background-color]="project.color" [style.color]="getTextColor(project.color)">{{ project.number }}</span>
             }
             <h3 class="card-name">{{ project.name }}</h3>
           </div>
