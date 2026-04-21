@@ -84,7 +84,7 @@ export class CostAllocationWbsGridColumnDefinition {
       allowSorting: false,
       allowResizing: false,
       allowReordering: false,
-      width: 140,
+      width: 175,
       editorOptions: {
         format: '#0.000',
         step: 0,
@@ -104,6 +104,9 @@ export class CostAllocationWbsGridColumnDefinition {
       customizeText: (cellInfo: any) => {
         if (cellInfo.value === null || cellInfo.value === undefined) {
           return this.translocoService.translate(`${featureScopeName}.wbsCostAllocation.multipleValues`);
+        }
+        if (Math.abs(cellInfo.value) < this.FLOATING_POINT_TOLERANCE) {
+          return '';
         }
         return cellInfo.valueText;
       },
@@ -126,11 +129,21 @@ export class CostAllocationWbsGridColumnDefinition {
       allowResizing: false,
       allowReordering: false,
       visible: true,
-      width: 140,
+      width: 150,
       editorOptions: {
         format: '#0.00',
         step: 0,
         validationMessageMode: 'auto',
+      },
+      customizeText: (cellInfo: any) => {
+        if (
+          cellInfo.value === null ||
+          cellInfo.value === undefined ||
+          Math.abs(cellInfo.value) < this.FLOATING_POINT_TOLERANCE
+        ) {
+          return '';
+        }
+        return cellInfo.valueText;
       },
       validationRules: [
         createCustomRule({
@@ -166,7 +179,7 @@ export class CostAllocationWbsGridColumnDefinition {
       allowSorting: false,
       allowResizing: false,
       allowReordering: false,
-      width: 140,
+      width: 150,
       calculateCellValue: (rowData: any) => {
         return rowData.containsTakeoffs === true ? '✓' : '';
       },

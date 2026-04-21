@@ -115,7 +115,7 @@ export class CanvasComponent implements OnInit, AfterViewInit, OnDestroy {
       });
     });
 
-    this.sharedGraphicalTakeoffFacade.reloadAnnotationsOnCanvas$.subscribe(() => {
+    this.sharedGraphicalTakeoffFacade.reloadAnnotationsOnCanvas$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.canvasManager.loadAnnotations(this.annotationGroups());
     });
   }

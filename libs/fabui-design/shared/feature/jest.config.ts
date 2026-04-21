@@ -12,7 +12,7 @@ export default jestConfigBuilder('fabui-design/shared/feature', {
     '^apps/fabui-design/src/environments/environment$':
       '<rootDir>/../../../../apps/fabui-design/src/environments/environment.ts',
   },
-  transformIgnorePatterns: ['node_modules/(?!.*\\.mjs$|@trimble-oss|@jsverse)'],
+  transformIgnorePatterns: ['node_modules/(?!.*\\.mjs$|@trimble-oss|@jsverse|@preact)'],
   coverageThreshold: {
     global: {
       statements: 0,

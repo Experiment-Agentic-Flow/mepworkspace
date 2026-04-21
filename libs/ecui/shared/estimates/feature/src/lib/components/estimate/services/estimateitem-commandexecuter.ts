@@ -8,6 +8,7 @@ import {
   CommandExecuter,
   CommandState,
   ViewInfoKeys,
+  UserAppSettingManager,
 } from '@hcworkspace/ecui/ui-common';
 import {
   FieldPath,
@@ -40,7 +41,6 @@ import { UserAppDataViewModel, UserDataModelValue } from '@hcworkspace/ecui/ui-c
 import { EstimateChangeHelper } from '../helpers/EstimateChangeHelper';
 import { CostLibrariesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { EstimateItemCommandNames } from '@hcworkspace/ecui/shared/spreadsheet/feature';
-import { StateService } from '../../../application-services/state.service';
 import { Pass } from '../../../data/pass';
 import { WbsChooser } from '../helpers/WbsChooser';
 import { CostItem } from '../../../data/CostItem';
@@ -53,6 +53,8 @@ import { EnvironmentInjector, inject } from '@angular/core';
 import { EstimateItemPassModifier } from '../estimate-item-pass-modifier';
 import { ModalAdapterIds } from '../modal-adapter-ids';
 import { TakeoffCalculatorService } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
+import { map, take } from 'rxjs/operators';
+import { Observable } from 'rxjs';
 
 interface ItemsBatchUpdateRequestCounts {
   costLibraryItemsTotalCount : number;
@@ -67,7 +69,6 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
     private _itemService: CostLibraryItemService;
     private _costTypeService: CosttypeService;
     private _costLibraryFacade: CostLibrariesFacade;
-    private userAppData: UserAppDataViewModel = new UserAppDataViewModel();
     private environmentInjector = inject(EnvironmentInjector); // Helps with the injection of services in commands.
 
     constructor(
@@ -78,10 +79,10 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
       public takeoffCalculatorService: TakeoffCalculatorService,     
       public translation: TranslocoService,
       modalAdapters: ModalAdapter[],
+      public userAppSettingManager: UserAppSettingManager,
       itemService: CostLibraryItemService,
       costTypeService: CosttypeService,
       costLibraryFacade: CostLibrariesFacade,
-      private stateService: StateService
     ) {
       super(
         'estimateItem',
@@ -91,19 +92,6 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
       this._itemService = itemService;
       this._costTypeService = costTypeService;
       this._costLibraryFacade = costLibraryFacade;
-
-
-      this.stateService.userSettings$.subscribe(userAppDataDto => {
-        this.userAppData.loadFromDto(userAppDataDto);
-        this.userAppDataLoaded(this.userAppData);
-      });      
-    }
-
-    userAppDataLoaded(userAppData: UserAppDataViewModel) {
-      let  appDataValue = userAppData.value as UserDataModelValue;
-      if (!appDataValue) {
-          userAppData.value = { };
-      }
     }
 
     public queryEstimateItemExplorer(state: CommandState, arg?: any): boolean {
@@ -275,7 +263,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
           try {
             data.selectedFields = event.repriceDetails.fieldNames;
             event.repriceDetails.estimateItems = estimateItemsForRepricing;
-            this.setUserAppData(event.repriceDetails.fieldNames);
+            this.saveUserSettingsRepriceFields(event.repriceDetails.fieldNames);
 
             const repriceEstimateItem = new RepriceEstimateItem(this._itemService,this._costLibraryFacade, this._modalAdapters, this.translation);
             repriceEstimateItem.applyRepricing(event.repriceDetails).subscribe((result) => {
@@ -321,8 +309,12 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
           modalAdapter.hide();
         };
 
-        modalAdapter.init(this.getUserAppData(data));
-        modalAdapter.show();
+        this.getUserSettingsRepriceFields().subscribe((fields: string[]) => {
+          data.selectedFields = fields;
+          modalAdapter.init(data);
+          modalAdapter.show();
+        });
+
         return true;
       }
       return false;
@@ -380,7 +372,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
         modalAdapter.confirmClicked = (event: { repriceDetails: RepriceDetails }) => {
           data.selectedFields = event.repriceDetails.fieldNames;
           event.repriceDetails.estimateItems = estimateItemsForRepricing;
-          this.setUserAppData(event.repriceDetails.fieldNames);
+          this.saveUserSettingsRepriceFields(event.repriceDetails.fieldNames);
 
           const repriceCostLibraryItem = new RepriceCostLibraryItem(this._itemService, this._costTypeService,this._costLibraryFacade, this._modalAdapters, this.translation);
           
@@ -403,8 +395,12 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
           modalAdapter.hide();
         };
 
-        modalAdapter.init(this.getUserAppData(data));
-        modalAdapter.show();
+        this.getUserSettingsRepriceFields().subscribe((fields: string[]) => {
+          data.selectedFields = fields;
+          modalAdapter.init(data);
+          modalAdapter.show();
+        });
+
         return true;
       }
       return false;
@@ -588,33 +584,17 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
       }
     }
 
-    setUserAppData(fieldNames: string[]) {
-      const appDataValue = (this.userAppData.value ?? {}) as UserDataModelValue;
-      const repriceSettings = {
-        ...(appDataValue.reprice ?? {} as UserAppSettingsReprice),
-        selectedEstimateItemFieldNames: [...(fieldNames ?? [])],
-      } as UserAppSettingsReprice;
-
-      this.userAppData.value = {
-        ...appDataValue,
-        reprice: repriceSettings,
-      } as UserDataModelValue;
-
-      this.stateService.saveUserSettings(this.userAppData);
+    saveUserSettingsRepriceFields(fieldNames: string[]) {
+      this.userAppSettingManager.setSettingByKeys(fieldNames, FieldPath.nameof<UserDataModelValue>("reprice"), FieldPath.nameof<UserAppSettingsReprice>("selectedEstimateItemFieldNames"));
     }
 
-    getUserAppData(data: { repriceMode: RepriceMode, selectedFields: string[] }) {
-      this.stateService.userSettings$.subscribe((userAppDataDto) => {
-        if (userAppDataDto) {
-          this.userAppData.loadFromDto(userAppDataDto);
-          let appDataValue = (this.userAppData.value ?? {}) as UserDataModelValue;
-          data.selectedFields = appDataValue.reprice?.selectedEstimateItemFieldNames ?? [];
-        }
-      });
-
-      return data;
+    getUserSettingsRepriceFields(): Observable<string[]> {
+      return this.userAppSettingManager
+      .getSettingByKeys(FieldPath.nameof<UserDataModelValue>("reprice"), FieldPath.nameof<UserAppSettingsReprice>("selectedEstimateItemFieldNames"))
+      .pipe(take(1), map((fields: string[]) => {
+        return Array.isArray(fields) ? [...fields] : [];
+      }));
     }
-
 
   //callbacks from choose box
   private isChoosable(item: object, fieldName: string): { isChoosableColumn: boolean; canOpenChooser: boolean; isReadOnly: boolean } {

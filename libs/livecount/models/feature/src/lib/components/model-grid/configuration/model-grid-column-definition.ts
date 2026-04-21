@@ -52,7 +52,7 @@ export class ModelGridColumnDefinition implements OnDestroy {
       allowSorting: true,
       allowEditing: true,
       allowSearch: true,
-      width: '25%',
+      width: '24%',
       validationRules: [
         createRequiredRule({
           type: 'required',
@@ -66,14 +66,14 @@ export class ModelGridColumnDefinition implements OnDestroy {
   return createColumnOptions({
     dataField: 'activeVersion.versionText',
     caption: this.translocoService.translate('modelsFeature.newModelList.version'),
-    cssClass: 'read-only-cell',
-    width: '5%',
+    cssClass: 'editable-cell',
+    width: '7%',
     customCellTemplate: {
       templateName: 'versionTemplate',
       component: VersionCellTemplateComponent,
     },
     allowSorting: true,
-    allowEditing: false,
+    allowEditing: true,
   });
 }
 
@@ -84,7 +84,7 @@ export class ModelGridColumnDefinition implements OnDestroy {
       allowEditing: true,
       showEditorAlways: false,
       cssClass: 'editable-dropdown-cell',
-      width: '15%',
+      width: '14%',
       lookup: { dataSource: this.statusItems, displayExpr: 'value', valueExpr: 'id' },
       allowSorting: true,
     });
