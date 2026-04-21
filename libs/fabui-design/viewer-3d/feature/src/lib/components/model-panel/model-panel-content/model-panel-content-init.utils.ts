@@ -89,10 +89,13 @@ interface EffectContext {
   activeFilterCount: () => number;
   emitActiveFilterCount: (count: number) => void;
   colorByMode: () => ColorByMode;
+  setColorByMode: (mode: ColorByMode) => void;
   emitColorByMode: (mode: ColorByMode) => void;
   activeView: () => 'models' | 'assemblies' | 'workPackages' | 'filters' | 'bom' | 'appearance';
   viewerStateMachine: ViewerStateMachineService;
   applyCurrentVisualRules: () => void;
+  allAssemblies: () => IFabItem[];
+  allWorkPackages: () => IFabItem[];
   bomParts: () => ModelPanelBomPart[];
   bomLoading: () => boolean;
   loadBOM: () => Promise<void>;
@@ -136,23 +139,34 @@ export function wireModelPanelEffects(context: EffectContext): void {
     const current = sm.currentState();
 
     if (!sm.isCreationMode()) {
-      if (view === 'assemblies' && current !== ViewerState.AssemblyMode) {
+      const isWpSubState =
+        current === ViewerState.WorkPackageMode ||
+        current === ViewerState.WorkPackageFocus ||
+        current === ViewerState.WorkPackageCreation;
+      const isAsmSubState =
+        current === ViewerState.AssemblyMode ||
+        current === ViewerState.AssemblyFocus ||
+        current === ViewerState.AssemblyCreation;
+
+      if (view === 'assemblies' && !isAsmSubState) {
         sm.enterAssemblyMode();
         context.applyCurrentVisualRules();
-      } else if (view === 'workPackages' && current !== ViewerState.WorkPackageMode) {
+      } else if (view === 'workPackages' && !isWpSubState) {
         sm.enterWorkPackageMode();
         context.applyCurrentVisualRules();
       } else if (
         view !== 'assemblies' &&
         view !== 'workPackages' &&
-        (current === ViewerState.AssemblyMode || current === ViewerState.WorkPackageMode)
+        (isAsmSubState || isWpSubState)
       ) {
-        if (current === ViewerState.AssemblyMode) sm.exitAssemblyMode();
+        if (isAsmSubState) sm.exitAssemblyMode();
         else sm.exitWorkPackageMode();
+        context.setColorByMode('default');
         context.applyCurrentVisualRules();
       }
     }
 
+    // Load filter BOM when opening Filters tab (see also model-panel-content auto-load when a model is ready).
     if (view === 'filters' && context.bomParts().length === 0 && !context.bomLoading()) {
       setTimeout(() => {
         if (context.activeView() === 'filters' && context.bomParts().length === 0) {
@@ -163,6 +177,25 @@ export function wireModelPanelEffects(context: EffectContext): void {
 
     if (view === 'assemblies' && context.selectedElementCount() > 0) {
       context.generatePreview();
+    }
+  });
+
+  // Re-apply colorization when assembly/WP data arrives while already in the corresponding mode.
+  // This handles the case where the user opens the assemblies/WP tab before data has loaded.
+  effect(() => {
+    const assemblies = context.allAssemblies();
+    const workPackages = context.allWorkPackages();
+    const sm = context.viewerStateMachine;
+    const current = sm.currentState();
+
+    if (sm.isCreationMode()) return;
+
+    const dataRelevant =
+      (current === ViewerState.AssemblyMode && assemblies.length > 0) ||
+      (current === ViewerState.WorkPackageMode && workPackages.length > 0);
+
+    if (dataRelevant) {
+      context.applyCurrentVisualRules();
     }
   });
 }
