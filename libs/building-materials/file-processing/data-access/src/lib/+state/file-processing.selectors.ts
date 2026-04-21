@@ -106,3 +106,9 @@ export const selectUnmappedRequiredFields = createSelector(
       (f) => !mappings.some((mapping) => !mapping.ignored && mapping.targetFields?.includes(f.name))
     )
 );
+
+export const selectHasMappingChanged = createSelector(
+  selectFileMapping,
+  selectOriginalFileMapping,
+  (fileMapping, originalFileMapping) => fileMapping !== originalFileMapping
+);

@@ -91,15 +91,28 @@
         }
 
         <div class="header-actions">
-          <modus-wc-button
-            color="tertiary"
-            custom-class="cancel-btn"
-            size="sm"
-            variant="borderless"
-            (buttonClick)="onCancel()"
+          <modus-wc-dropdown-menu
+            #discardDropdown
+            button-color="tertiary"
+            button-size="sm"
+            button-variant="borderless"
+            menu-placement="bottom-start"
+            (menuVisibilityChange)="onMenuVisibilityChange($event)"
           >
-            Cancel
-          </modus-wc-button>
+            <div slot="button">Cancel</div>
+            <div slot="menu" class="discard-confirmation">
+              <div class="discard-confirmation-title">Discard changes</div>
+              <div class="discard-confirmation-body">
+                Are you sure you want to cancel? All entered data will be discarded.
+              </div>
+              <div class="discard-confirmation-actions">
+                <modus-wc-button color="tertiary" size="sm" (buttonClick)="onKeepEditing()">
+                  Keep editing
+                </modus-wc-button>
+                <modus-wc-button color="danger" size="sm" (buttonClick)="onDiscard()">Discard</modus-wc-button>
+              </div>
+            </div>
+          </modus-wc-dropdown-menu>
 
           @if (showBackButton()) {
             <modus-wc-button

@@ -1,4 +1,14 @@
-import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, DestroyRef, inject, signal, OnInit } from '@angular/core';
+import {
+  Component,
+  computed,
+  CUSTOM_ELEMENTS_SCHEMA,
+  DestroyRef,
+  ElementRef,
+  inject,
+  signal,
+  OnInit,
+  viewChild,
+} from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterOutlet } from '@angular/router';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
@@ -46,6 +56,8 @@ export class FileProcessingStepHeaderComponent implements OnInit {
   readonly isFileLoading = signal(false);
   readonly currentStep = signal<ProcessingStep>(ProcessingStep.Mapping);
   readonly isRequiredFieldsPopupOpen = signal(false);
+  readonly hasMappingChanged = toSignal(this.fileProcessingFacade.hasMappingChanged$, { initialValue: false });
+  private readonly discardDropdown = viewChild<ElementRef>('discardDropdown');
   readonly showBackButton = computed(() => this.currentStep() !== ProcessingStep.Mapping);
   readonly showStatusButtons = computed(() => this.currentStep() === ProcessingStep.Mapping);
   readonly processingStepLabels = PROCESSING_STEP_LABELS;
@@ -117,8 +129,28 @@ export class FileProcessingStepHeaderComponent implements OnInit {
     this.isRequiredFieldsPopupOpen.set(false);
   }
 
-  onCancel(): void {
+  onMenuVisibilityChange(event: Event): void {
+    const isVisible = (event as CustomEvent<{ isVisible: boolean }>).detail.isVisible;
+    if (isVisible && !this.hasMappingChanged()) {
+      this.closeDiscardDropdown();
+      this.router.navigate(['/file-processing/dashboard']);
+    }
+  }
+
+  onKeepEditing(): void {
+    this.closeDiscardDropdown();
+  }
+
+  onDiscard(): void {
+    this.closeDiscardDropdown();
     this.router.navigate(['/file-processing/dashboard']);
+  }
+
+  private closeDiscardDropdown(): void {
+    const element = this.discardDropdown()?.nativeElement;
+    if (element) {
+      element.menuVisible = false;
+    }
   }
 
   onSaveDraft(): void {
