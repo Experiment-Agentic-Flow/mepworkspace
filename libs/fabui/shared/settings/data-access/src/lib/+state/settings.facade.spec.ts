@@ -107,6 +107,33 @@ describe('SettingsFacade', () => {
     );
   });
 
+  it('should dispatch patchWorkshopName', () => {
+    const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+    facade.patchWorkshopName('1', 'Fabrication Bay C', 'settings.workshop-patch-name');
+
+    expect(dispatchSpy).toHaveBeenCalledWith(
+      SettingsActions.patchWorkshopName({
+        id: '1',
+        name: 'Fabrication Bay C',
+        apiMessagesContext: 'settings.workshop-patch-name',
+      })
+    );
+  });
+
+  it('should dispatch patchWorkshopName without context when not provided', () => {
+    const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+    facade.patchWorkshopName('1', 'Fabrication Bay C');
+
+    expect(dispatchSpy).toHaveBeenCalledWith(
+      SettingsActions.patchWorkshopName({
+        id: '1',
+        name: 'Fabrication Bay C',
+      })
+    );
+  });
+
   it('should dispatch deleteWorkshop without context when not provided', () => {
     const dispatchSpy = jest.spyOn(store, 'dispatch');
 
@@ -168,6 +195,23 @@ describe('SettingsFacade', () => {
     const resultPromise = firstValueFrom(facade.updateWorkshopFailure$);
 
     actions$.next(SettingsActions.updateWorkshopFailure({ error: { status: 500 } }));
+
+    await expect(resultPromise).resolves.toBeDefined();
+  });
+
+  it('should expose patchWorkshopNameSuccess$', async () => {
+    const workshop: Workshop = { id: '1', name: 'Fabrication Bay A Updated' };
+    const resultPromise = firstValueFrom(facade.patchWorkshopNameSuccess$);
+
+    actions$.next(SettingsActions.patchWorkshopNameSuccess({ workshop }));
+
+    await expect(resultPromise).resolves.toMatchObject({ workshop });
+  });
+
+  it('should expose patchWorkshopNameFailure$', async () => {
+    const resultPromise = firstValueFrom(facade.patchWorkshopNameFailure$);
+
+    actions$.next(SettingsActions.patchWorkshopNameFailure({ error: { status: 500 } }));
 
     await expect(resultPromise).resolves.toBeDefined();
   });

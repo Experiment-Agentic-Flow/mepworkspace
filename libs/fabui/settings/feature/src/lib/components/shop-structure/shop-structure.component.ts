@@ -44,7 +44,7 @@ export class ShopStructureComponent implements OnInit {
   readonly workshops = signal<ShopStructureWorkshopItem[]>([]);
   private readonly nextWorkshopId = signal(0);
 
-  public readonly loading = signal(true);
+  public readonly working = signal(false);
 
   constructor() {
     this.settingsFacade.workshops$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((workshops) => {
@@ -59,11 +59,12 @@ export class ShopStructureComponent implements OnInit {
 
       this.workshops.set(mappedWorkshops);
       this.nextWorkshopId.set(mappedWorkshops.length + 1);
-      this.loading.set(false);
+      this.working.set(false);
     });
   }
 
   ngOnInit(): void {
+    this.working.set(true);
     this.settingsFacade.getWorkshops('settings.workshop-list');
   }
 
@@ -118,6 +119,7 @@ export class ShopStructureComponent implements OnInit {
     }
 
     if (workshop.isNew) {
+      this.working.set(true);
       this.settingsFacade.createWorkshop({ name: nextName }, 'settings.workshop-create');
       return;
     }
@@ -126,6 +128,7 @@ export class ShopStructureComponent implements OnInit {
       return;
     }
 
+    this.working.set(true);
     this.settingsFacade.updateWorkshop(workshop.workshopId, { name: nextName }, 'settings.workshop-update');
   }
 
@@ -160,6 +163,7 @@ export class ShopStructureComponent implements OnInit {
     });
 
     if (confirm(deleteMessage) && workshop.workshopId) {
+      this.working.set(true);
       this.settingsFacade.deleteWorkshop(workshop.workshopId, 'settings.workshop-delete');
     }
   }

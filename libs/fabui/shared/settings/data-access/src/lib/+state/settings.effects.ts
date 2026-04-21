@@ -49,6 +49,18 @@ export class SettingsEffects {
     )
   );
 
+  patchWorkshopName$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SettingsActions.patchWorkshopName),
+      mergeMap((action) =>
+        this.settingsService.patchWorkshopName(action.id, action.name, action.apiMessagesContext).pipe(
+          map((workshop) => SettingsActions.patchWorkshopNameSuccess({ workshop })),
+          catchError((error) => of(SettingsActions.patchWorkshopNameFailure({ error })))
+        )
+      )
+    )
+  );
+
   deleteWorkshop$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SettingsActions.deleteWorkshop),
