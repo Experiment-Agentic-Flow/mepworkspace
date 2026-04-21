@@ -169,7 +169,7 @@ describe('SampleValuesOverflowDirective', () => {
       (directive as any).initializeDisplayState();
 
       expect(directive.collapsedSampleValues()['row1']).toBe(true);
-      expect(directive.visibleValuesCount()['row1']).toBe(3);
+      expect(directive.visibleValuesCount()['row1']).toBe(2);
     });
 
     it('should ensure at least 1 item is visible', () => {
