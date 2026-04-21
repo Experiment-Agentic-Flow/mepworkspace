@@ -3,6 +3,7 @@
 :host #models-container {
   height: calc(100vh - 52px);
   width: calc(100% - 1px);
+  
   ::ng-deep #noDataInfographic .infographic-content .infographic-img {
     display: flex;
     justify-content: center;
@@ -14,6 +15,10 @@
   }
   ::ng-deep .dx-datagrid-focus-overlay {
     border: none;
+  }
+
+  ::ng-deep tr.dx-row.dx-header-row td div.dx-datagrid-text-content {
+    padding-left: 10px;
   }
 
   ::ng-deep .dx-widget input,
@@ -36,9 +41,6 @@
       height: 36px;
       line-height: 36px;
     }
-    .text-truncate {
-      padding: 0 16px;
-    }
     &.editable-dropdown-cell .text-truncate {
       padding: 0 7px;
       border: 1px solid #e2e2e7;
@@ -56,27 +58,5 @@
 
   button#modalSubmit.btn.btn-primary.modal-button {
     background-color: #da212c !important;
-  }
-}
-
-::ng-deep .add-model-dialog {
-  .dx-popup-content {
-    padding: 0px 0px 10px 0px;
-
-    &.dx-popup-content-scrollable {
-      overflow: hidden;
-    }
-  }
-
-  .dx-popup-title.dx-toolbar .dx-closebutton {
-    left: 0px !important;
-  }
-
-  .dx-popup-title.dx-toolbar .dx-toolbar-before {
-    width: 50%;
-  }
-
-  .dx-popup-normal .dx-toolbar-center {
-    width: 0%;
   }
 }

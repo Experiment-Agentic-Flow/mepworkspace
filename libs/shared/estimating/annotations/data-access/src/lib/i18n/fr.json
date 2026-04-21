@@ -9,9 +9,6 @@
   },
   "failedSoftDeleteAnnotations": "Échec de la suppression de l'annotation",
   "failedToSaveAnnotations": "Échec de la sauvegarde des annotations",
-  "drawingCompare": {
-    "drawingCompareFailed": "Le processus de comparaison du dessin a échoué. Veuillez réessayer."
-  },
   "linkItemToAnnotation": {
     "successLink": "L'article a bien été associé à l'annotation"
   },

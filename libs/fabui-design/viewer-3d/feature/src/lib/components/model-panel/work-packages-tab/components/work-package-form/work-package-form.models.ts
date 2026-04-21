@@ -12,7 +12,6 @@ export interface EditableWorkPackage extends IFabItem {
 export interface WorkPackageFormData {
   name: string;
   status: WorkPackageStatus;
-  startDate: string;
   endDate?: string;
   vdcDueDate: string;
   fabricationStartDate: string;
@@ -28,7 +27,6 @@ export interface WorkPackageFormData {
 export interface WorkPackageDetailsData {
   name: string;
   status: WorkPackageStatus;
-  startDate: string;
   endDate: string;
   vdcDueDate: string;
   fabricationStartDate: string;

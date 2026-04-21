@@ -10,7 +10,6 @@ import {
   OnInit,
   OnDestroy,
   inject,
-  Signal,
   DestroyRef,
   input,
   HostListener,
@@ -19,14 +18,16 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { firstValueFrom } from 'rxjs';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ModelPanelComponent } from './components/model-panel/model-panel.component';
 import { ModusWcButtonComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
 import { FabViewerIframeComponent } from './components/fab-viewer-iframe/fab-viewer-iframe.component';
 import { ElementSuggestionOverlayComponent } from './components/element-suggestion-overlay/element-suggestion-overlay.component';
+import { ViewerShortcutsOverlayComponent } from './components/viewer-shortcuts-overlay/viewer-shortcuts-overlay.component';
+import { AssemblyTagsOverlayComponent } from './components/overlays/assembly-tags-overlay/assembly-tags-overlay.component';
+import { AssemblyBoundingBoxOverlayComponent } from './components/overlays/assembly-bounding-box-overlay/assembly-bounding-box-overlay.component';
 import { ColorByMode } from './components/model-panel/appearance-tab/appearance.models';
 import { PanelPosition, MOBILE_BREAKPOINT } from '@hcworkspace/fabui-design/shared/feature';
-import { FEATURE_FLAGS, STORAGE_KEYS } from '@hcworkspace/fabui-design/shared/util';
+import { STORAGE_KEYS } from '@hcworkspace/fabui-design/shared/util';
 import {
   FabUi3DViewerService,
   AssemblyFacade,
@@ -47,6 +48,7 @@ import {
   ViewerModelLoadingService,
   ViewerFocusNavigationService,
 } from './services';
+import { AssemblyBboxSceneService } from './services/assembly-bbox-scene.service';
 import {
   ErrorLike,
   TcFabViewerElement,
@@ -70,6 +72,9 @@ import { FSObject } from 'trimble-connect-sdk';
     ModusWcButtonComponent,
     ModusWcIconComponent,
     ElementSuggestionOverlayComponent,
+    ViewerShortcutsOverlayComponent,
+    AssemblyTagsOverlayComponent,
+    AssemblyBoundingBoxOverlayComponent,
   ],
   // CUSTOM_ELEMENTS_SCHEMA required: <tc-fab-viewer-3d> is a native web component with no Angular wrapper
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -78,7 +83,6 @@ import { FSObject } from 'trimble-connect-sdk';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
-  private featureFlagsApi = inject(FeatureFlagsApi);
   private fabUi3DViewerService = inject(FabUi3DViewerService);
   private modelCache = inject(ModelCacheService);
   private assemblyFacade = inject(AssemblyFacade);
@@ -98,12 +102,12 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   private viewerKeyboard = inject(ViewerKeyboardService);
   private modelLoading = inject(ViewerModelLoadingService);
   private focusNav = inject(ViewerFocusNavigationService);
+  // Instantiating this service here ensures its effect() runs while the viewer is alive
+  private _assemblyBboxScene = inject(AssemblyBboxSceneService);
 
   /** When true, renders only the 3D canvas without model panel, breadcrumb, or empty state chrome. */
   embedded = input<boolean>(false);
 
-  // Feature flag for 3D viewer
-  show3DViewer!: Signal<boolean>;
   @ViewChild('viewer', { read: ElementRef }) viewerElement?: ElementRef;
   @ViewChild('viewerMainArea', { read: ElementRef }) viewerMainAreaRef?: ElementRef<HTMLElement>;
   @ViewChild(ModelPanelComponent) modelPanel?: ModelPanelComponent;
@@ -169,6 +173,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   // Track selection chain order for grow selection feature
   // This preserves the order in which elements were added via Tab/Shift+Tab keys
   private selectionChain: string[] = [];
+  private growthStack: Array<{ direction: 'forward' | 'backward'; elements: string[] }> = [];
 
   // Stable reference to the last non-empty selection.
   private lastNonEmptySelection: string[] = [];
@@ -203,14 +208,12 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   // Whether the overlay should use compact/mobile positioning
   isOverlayCompact = computed(() => {
     if (this.isMobileViewport()) return true;
-    return this.viewerAreaWidth() < 750;
+    return this.viewerAreaWidth() < 500;
   });
 
   readonly currentTheme = this.viewerTheme.currentTheme;
 
   constructor() {
-    this.show3DViewer = this.featureFlagsApi.getFlagStatus(FEATURE_FLAGS.corsaProjectDetails3DViewer);
-
     this.viewerReadyPromise = new Promise<void>((resolve) => {
       this.resolveViewerReady = resolve;
     });
@@ -231,8 +234,6 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
 
   ngOnInit(): void {
     this.initMobileDetection();
-
-    if (!this.show3DViewer()) return;
 
     this.viewerKeyboard.setContext({
       selectedElements: () => this.selectedElements(),
@@ -398,7 +399,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
       name: ctx.wpName,
       workPackageColor: ctx.color || getNextWorkPackageColor([]),
       description: ctx.description || '',
-      startDate: ctx.startDate ? new Date(ctx.startDate) : new Date(),
+      startDate: new Date(),
       deliveryDate: ctx.dueDate ? new Date(ctx.dueDate) : new Date(),
       fabDataWorkPackage: { status: ctx.status || 'Draft' },
       children: [],
@@ -464,11 +465,6 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngAfterViewInit(): void {
-    // Check feature flag before initializing viewer
-    if (!this.show3DViewer()) {
-      return;
-    }
-
     // Enable animations after initial render to prevent animation on page load
     requestAnimationFrame(() => {
       this.viewerAnimationsEnabled.set(true);
@@ -509,6 +505,8 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
       const buttonId = (event as CustomEvent<ToolbarButtonClickDetail>).detail?.buttonId;
       if (buttonId === 'assembly') {
         this.onAssembliesButtonClick();
+      } else if (buttonId === 'properties') {
+        this.onPropertiesButtonClick();
       }
     });
 
@@ -669,7 +667,11 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   /**
-   * Grow the current selection by adding the next connected element
+   * Grow the current selection by adding the next connected element, with
+   * undo-before-reverse behaviour: when the user presses the opposite direction
+   * key, previously grown elements are removed one step at a time before the
+   * selection starts expanding in the new direction.
+   *
    * @param direction 'forward' expands from the end of the chain, 'backward' from the start
    */
   async growSelection(direction: 'forward' | 'backward'): Promise<void> {
@@ -678,19 +680,40 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
       return;
     }
 
-    // Initialize or sync the selection chain
-    // Reset if chain is empty, out of sync, or selection was changed externally
     const selectedSet = new Set(selected);
     const chainsMatch =
       this.selectionChain.length === selected.length && this.selectionChain.every((id) => selectedSet.has(id));
 
     if (!chainsMatch) {
-      // Reset chain - user made a new selection or selection changed externally
       this.selectionChain = [...selected];
+      this.growthStack = [];
     }
 
     try {
-      // Find the next connected element using the ordered chain
+      const lastGrowth = this.growthStack.at(-1);
+
+      if (lastGrowth && lastGrowth.direction !== direction) {
+        // Undo: remove the most recent growth step in the opposite direction
+        this.growthStack.pop();
+        const toRemove = new Set(lastGrowth.elements);
+
+        if (lastGrowth.direction === 'forward') {
+          this.selectionChain = this.selectionChain.filter(
+            (id, i) => !(toRemove.has(id) && i >= this.selectionChain.length - lastGrowth.elements.length)
+          );
+        } else {
+          this.selectionChain = this.selectionChain.filter(
+            (id, i) => !(toRemove.has(id) && i < lastGrowth.elements.length)
+          );
+        }
+
+        this.assemblyFacade.setSelectedElements([...this.selectionChain]);
+        await this.viewerIntegration.selectElementsInViewer(this.selectionChain);
+
+        this.setOverlayStatus(`-${lastGrowth.elements.length} element (${this.selectionChain.length} total)`, 'info', 2000);
+        return;
+      }
+
       const nextElements = await this.viewerIntegration.getNextConnectedElements(this.selectionChain, direction);
 
       if (nextElements.length === 0) {
@@ -698,14 +721,14 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
         return;
       }
 
-      // Add new elements to the appropriate end of the chain
       if (direction === 'forward') {
         this.selectionChain.push(...nextElements);
       } else {
         this.selectionChain.unshift(...nextElements);
       }
 
-      // Update facade and viewer with the new chain
+      this.growthStack.push({ direction, elements: [...nextElements] });
+
       this.assemblyFacade.setSelectedElements([...this.selectionChain]);
       await this.viewerIntegration.selectElementsInViewer(this.selectionChain);
 
@@ -995,8 +1018,12 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   onAssembliesButtonClick(): void {
-    // Open model panel and switch to assemblies tab
     this.modelPanel?.openAssembliesTab();
+  }
+
+  onPropertiesButtonClick(): void {
+    // The fab-3d-viewer handles showing the floating properties panel internally.
+    // No additional action needed on the Angular side for now.
   }
 
   /**

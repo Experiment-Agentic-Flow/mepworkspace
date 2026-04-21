@@ -2,7 +2,6 @@ import { createSelector } from '@ngrx/store';
 import { CoreTakeoffState, getCoreTakeoffState } from '../core-takeoff.reducer';
 import { TakeoffMeasureState } from './takeoff-measure.reducer';
 import { TakeoffMeasure } from '@hcworkspace/hcui/takeoff/core/model';
-import { get } from 'jquery';
 
 export const getTakeoffMeasureState = createSelector(
   getCoreTakeoffState,

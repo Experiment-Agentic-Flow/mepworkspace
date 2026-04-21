@@ -1,9 +1,11 @@
-import { Injectable, signal, computed } from '@angular/core';
+import { Injectable, signal, computed, inject } from '@angular/core';
 import { Observable, of, delay, map } from 'rxjs';
+import { SearchResponse } from '@hcworkspace/fabui-design/shared/util';
 import { WorkPackage, WorkPackageStatus, Material, WorkshopAssignment } from '../models/work-package.model';
 import { Project } from '../models/project.model';
-import { Workshop, DEFAULT_WORKSHOPS } from '../models/workshop.model';
+import { Workshop } from '../models/workshop.model';
 import { MOCK_WORK_PACKAGES, MOCK_PROJECTS, getProjectById } from '../mock-data/work-packages.mock';
+import { ShopStructureService } from './shop-structure.service';
 
 /**
  * Filter criteria for work packages
@@ -36,10 +38,22 @@ export interface WorkPackageFilter {
   needByDateFrom?: string | null;
   /** Custom date range - "to" date (ISO string) for Due Date filtering */
   needByDateTo?: string | null;
+  /** Custom date range for VDC Due Date filtering */
+  vdcDueDateFrom?: string | null;
+  vdcDueDateTo?: string | null;
+  /** Custom date range for Fabrication Start Date filtering */
+  fabricationStartDateFrom?: string | null;
+  fabricationStartDateTo?: string | null;
   /** Filter by released to shop status: true = released only, false = not released only, undefined = all */
   isReleasedToShop?: boolean;
   /** Filter by assignment status: true = assigned to workshop, false = unassigned, undefined = all */
   isAssigned?: boolean;
+  /** Project metadata filters (master list only) */
+  projectTypes?: string[];
+  generalContractors?: string[];
+  projectManagers?: string[];
+  foremen?: string[];
+  superintendents?: string[];
 }
 
 /**
@@ -51,15 +65,9 @@ export interface PaginationOptions {
 }
 
 /**
- * Paginated response
+ * @deprecated Use SearchResponse from @hcworkspace/fabui-design/shared/util instead
  */
-export interface PaginatedResponse<T> {
-  items: T[];
-  totalCount: number;
-  page: number;
-  pageSize: number;
-  totalPages: number;
-}
+export type PaginatedResponse<T> = SearchResponse<T>;
 
 /**
  * Bulk action result
@@ -79,7 +87,6 @@ export interface CreateWorkPackagePayload {
   name: string;
   status: WorkPackageStatus;
   dueDate?: string;
-  startDate?: string;
   vdcDueDate?: string;
   fabricationStartDate?: string;
   description?: string;
@@ -91,15 +98,17 @@ export interface CreateWorkPackagePayload {
   providedIn: 'root',
 })
 export class WorkPackagesService {
+  private shopStructure = inject(ShopStructureService);
+
   // Internal state using signals for reactivity
   private workPackagesSignal = signal<WorkPackage[]>([...MOCK_WORK_PACKAGES]);
   private projectsSignal = signal<Project[]>([...MOCK_PROJECTS]);
-  private workshopsSignal = signal<Workshop[]>([...DEFAULT_WORKSHOPS]);
 
   // Public readonly signals
   readonly workPackages = this.workPackagesSignal.asReadonly();
   readonly projects = this.projectsSignal.asReadonly();
-  readonly workshops = this.workshopsSignal.asReadonly();
+  /** Workshops from the centralized shop structure */
+  readonly workshops = this.shopStructure.workshops;
 
   // Computed signals for quick access
   readonly workPackageCount = computed(() => this.workPackagesSignal().length);
@@ -108,12 +117,13 @@ export class WorkPackagesService {
    * Scan existing packageIds for a given prefix and return the next number + padding.
    * e.g. if WP-1220 is the highest, returns { next: 1221, padding: 4 }
    */
-  getNextPackageNumber(prefix: string): { next: number; padding: number } {
+  getNextPackageNumber(prefix: string, projectId?: string): { next: number; padding: number } {
     const lowerPrefix = prefix.toLowerCase();
     let maxNumber = 0;
     let detectedPadding = 3;
 
     for (const wp of this.workPackagesSignal()) {
+      if (projectId && wp.projectId !== projectId) continue;
       const pid = wp.packageId?.toLowerCase() ?? '';
       if (pid.startsWith(lowerPrefix + '-')) {
         const suffix = wp.packageId.substring(prefix.length + 1);
@@ -126,6 +136,22 @@ export class WorkPackagesService {
     }
 
     return { next: maxNumber + 1, padding: detectedPadding };
+  }
+
+  /**
+   * Find the prefix used by the most recently created WP for a given project.
+   * Returns 'WP' as a fallback if no WPs exist for the project.
+   */
+  getLastPrefixForProject(projectId: string): string {
+    const projectWps = this.workPackagesSignal()
+      .filter((wp) => wp.projectId === projectId)
+      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+
+    if (projectWps.length === 0) return '';
+
+    const latestId = projectWps[0].packageId;
+    const dashIndex = latestId.lastIndexOf('-');
+    return dashIndex > 0 ? latestId.substring(0, dashIndex) : '';
   }
 
   /**
@@ -161,30 +187,34 @@ export class WorkPackagesService {
   getWorkPackagesPaginated(
     filter?: WorkPackageFilter,
     pagination?: PaginationOptions
-  ): Observable<PaginatedResponse<WorkPackage>> {
+  ): Observable<SearchResponse<WorkPackage>> {
     let packages = [...this.workPackagesSignal()];
 
     if (filter) {
       packages = this.applyFilters(packages, filter);
     }
 
-    // Sort by priority
     packages.sort((a, b) => a.priority - b.priority);
 
     const page = pagination?.page ?? 1;
     const pageSize = pagination?.pageSize ?? 25;
     const totalCount = packages.length;
     const totalPages = Math.ceil(totalCount / pageSize);
+    const pageIndex = Math.max(0, page - 1);
 
-    const startIndex = (page - 1) * pageSize;
-    const items = packages.slice(startIndex, startIndex + pageSize);
+    const startIndex = pageIndex * pageSize;
+    const data = packages.slice(startIndex, startIndex + pageSize);
 
-    return this.simulateDelay({
-      items,
-      totalCount,
-      page,
-      pageSize,
-      totalPages,
+    return this.simulateDelay<SearchResponse<WorkPackage>>({
+      data,
+      pagination: {
+        pageIndex,
+        pageSize,
+        totalItems: totalCount,
+        totalPages,
+        hasPrevious: pageIndex > 0,
+        hasNext: pageIndex < totalPages - 1,
+      },
     });
   }
 
@@ -211,10 +241,10 @@ export class WorkPackagesService {
   }
 
   /**
-   * Get all workshops
+   * Get all workshops from the shop structure service
    */
   getWorkshops(): Observable<Workshop[]> {
-    return this.simulateDelay([...this.workshopsSignal()]);
+    return this.simulateDelay([...this.shopStructure.workshops()]);
   }
 
   /**
@@ -225,8 +255,8 @@ export class WorkPackagesService {
       map((packages) => {
         const grouped = new Map<string, WorkPackage[]>();
 
-        // Initialize all workshops
-        this.workshopsSignal().forEach((ws) => {
+        // Initialize all workshops from the shop structure
+        this.shopStructure.workshops().forEach((ws) => {
           grouped.set(ws.slug, []);
         });
 
@@ -268,6 +298,8 @@ export class WorkPackagesService {
     const maxPriority = packages.reduce((max, p) => Math.max(max, p.priority), 0);
 
     const parsedDueDate = payload.dueDate ? new Date(payload.dueDate) : undefined;
+    const parsedVdcDueDate = payload.vdcDueDate ? new Date(payload.vdcDueDate) : undefined;
+    const parsedFabStartDate = payload.fabricationStartDate ? new Date(payload.fabricationStartDate) : undefined;
 
     const newWp: WorkPackage = {
       id: nextId,
@@ -282,6 +314,9 @@ export class WorkPackagesService {
         : [],
       needByDate: parsedDueDate,
       dueDate: parsedDueDate,
+      vdcDueDate: parsedVdcDueDate,
+      fabricationStartDate: parsedFabStartDate,
+      assemblyCount: 0,
       progress: 0,
       completedItems: 0,
       totalItems: 0,
@@ -379,7 +414,9 @@ export class WorkPackagesService {
   }
 
   /**
-   * Assign work package to workshop(s)
+   * Assign work package to work area(s).
+   * Since work areas are strictly nested under workshops, this also
+   * derives and sets the corresponding workshop assignments automatically.
    */
   assignToWorkArea(id: string, workAreaSlugs: string[]): Observable<WorkPackage | undefined> {
     const packages = this.workPackagesSignal();
@@ -389,10 +426,28 @@ export class WorkPackagesService {
       return this.simulateDelay(undefined);
     }
 
+    const now = new Date();
+
+    // Derive workshop assignments from the work area slugs
+    const workshopSlugsSet = new Set<string>();
+    for (const waSlug of workAreaSlugs) {
+      const parentWs = this.shopStructure.getWorkshopForWorkArea(waSlug);
+      if (parentWs) {
+        workshopSlugsSet.add(parentWs.slug);
+      }
+    }
+
+    const existingAssignments = packages[index].workshopAssignments;
+    const workshopAssignments: WorkshopAssignment[] = Array.from(workshopSlugsSet).map((slug) => {
+      const existing = existingAssignments.find((a) => a.workshopSlug === slug);
+      return existing ?? { workshopSlug: slug, assignedAt: now };
+    });
+
     const updated = {
       ...packages[index],
       workAreaSlugs,
-      updatedAt: new Date(),
+      workshopAssignments,
+      updatedAt: now,
     };
 
     const newPackages = [...packages];
@@ -488,6 +543,66 @@ export class WorkPackagesService {
     this.workPackagesSignal.set(newPackages);
 
     return this.simulateDelay(updated);
+  }
+
+  /**
+   * Generic update for a work package from the edit form.
+   */
+  updateWorkPackage(id: string, payload: Partial<CreateWorkPackagePayload>): Observable<WorkPackage | undefined> {
+    const packages = this.workPackagesSignal();
+    const index = packages.findIndex((p) => p.id === id);
+
+    if (index === -1) {
+      return this.simulateDelay(undefined);
+    }
+
+    const existing = packages[index];
+    const now = new Date();
+    const parsedDueDate = payload.dueDate ? new Date(payload.dueDate) : existing.dueDate;
+    const parsedVdcDueDate = payload.vdcDueDate !== undefined
+      ? (payload.vdcDueDate ? new Date(payload.vdcDueDate) : undefined)
+      : existing.vdcDueDate;
+    const parsedFabStartDate = payload.fabricationStartDate !== undefined
+      ? (payload.fabricationStartDate ? new Date(payload.fabricationStartDate) : undefined)
+      : existing.fabricationStartDate;
+
+    const updated: WorkPackage = {
+      ...existing,
+      name: payload.name ?? existing.name,
+      packageId: payload.name ?? existing.packageId,
+      description: payload.description ?? existing.description,
+      status: payload.status ?? existing.status,
+      tags: payload.tags ?? existing.tags,
+      dueDate: parsedDueDate,
+      needByDate: parsedDueDate,
+      vdcDueDate: parsedVdcDueDate,
+      fabricationStartDate: parsedFabStartDate,
+      workshopAssignments: payload.workshopSlug
+        ? [{ workshopSlug: payload.workshopSlug, assignedAt: now, isPrimary: true }]
+        : existing.workshopAssignments,
+      updatedAt: now,
+    };
+
+    const newPackages = [...packages];
+    newPackages[index] = updated;
+    this.workPackagesSignal.set(newPackages);
+
+    return this.simulateDelay(updated, 300);
+  }
+
+  /**
+   * Delete a work package by ID.
+   */
+  deleteWorkPackage(id: string): Observable<boolean> {
+    const packages = this.workPackagesSignal();
+    const index = packages.findIndex((p) => p.id === id);
+
+    if (index === -1) {
+      return this.simulateDelay(false);
+    }
+
+    this.workPackagesSignal.set(packages.filter((p) => p.id !== id));
+    return this.simulateDelay(true, 300);
   }
 
   // ============================================
@@ -669,15 +784,18 @@ export class WorkPackagesService {
       return this.simulateDelay([wp]);
     }
 
-    // Create split copies
     const now = new Date();
+    const originalId = wp.isSplit ? wp.splitFromId! : wp.id;
     const splits: WorkPackage[] = [];
 
     for (let i = 0; i < count; i++) {
       splits.push({
         ...wp,
+        id: `${originalId}-S${i + 1}`,
+        packageId: wp.packageId,
+        workAreaSlugs: [],
         isSplit: true,
-        splitFromId: wp.isSplit ? wp.splitFromId : wp.id, // Keep original ID reference
+        splitFromId: originalId,
         updatedAt: now,
       });
     }
@@ -711,13 +829,16 @@ export class WorkPackagesService {
       return this.simulateDelay(undefined);
     }
 
-    // Create merged WP (use first one as base)
+    // Create merged WP — restore the original ID
     const now = new Date();
     const merged: WorkPackage = {
       ...toMerge[0],
+      id: originalId,
+      packageId: toMerge[0].packageId,
       isSplit: false,
       splitFromId: undefined,
-      workshopAssignments: [], // Back to unassigned
+      workAreaSlugs: [],
+      workshopAssignments: [],
       updatedAt: now,
     };
 
@@ -749,16 +870,17 @@ export class WorkPackagesService {
   // ============================================
 
   /**
-   * Auto-assign a work package to workshop(s) based on materials and tags
+   * Auto-assign a work package to work area(s) based on materials and tags.
+   * The workshop assignment is derived automatically from the work area.
    *
-   * Rules (priority order):
-   * 1. Hanger/Support tags → Hangers workshop
-   * 2. Copper material → Copper workshop
-   * 3. PVC material → PVC workshop
-   * 4. Threading tags → Threaded workshop
-   * 5. Welding tags → Welded workshop
-   * 6. Duct/HVAC with Aluminum → Duct workshop
-   * 7. Default (Carbon/Stainless/Malleable/Alloy) → Threaded workshop
+   * Rules:
+   * 1. Hanger/Support tags → hangers work area
+   * 2. Copper material → copper work area
+   * 3. PVC material → pvc work area
+   * 4. Threading tags → threaded work area
+   * 5. Welding tags → welded work area
+   * 6. Duct/HVAC with Aluminum → duct work area
+   * 7. Default (Carbon/Stainless/Malleable/Alloy) → threaded work area
    */
   autoAssign(id: string): Observable<WorkPackage | undefined> {
     const packages = this.workPackagesSignal();
@@ -769,21 +891,20 @@ export class WorkPackagesService {
     }
 
     const wp = packages[index];
-    const workshops = this.calculateAutoAssignments(wp);
+    const workAreaSlugs = this.calculateAutoWorkAreaAssignments(wp);
 
-    if (workshops.length === 0) {
+    if (workAreaSlugs.length === 0) {
       return this.simulateDelay(wp);
     }
 
-    const assignments: WorkshopAssignment[] = workshops.map((slug) => ({
-      workshopSlug: slug,
-      assignedAt: new Date(),
-    }));
+    const now = new Date();
+    const workshopAssignments = this.deriveWorkshopAssignments(workAreaSlugs, wp.workshopAssignments, now);
 
     const updated = {
       ...wp,
-      workshopAssignments: assignments,
-      updatedAt: new Date(),
+      workAreaSlugs,
+      workshopAssignments,
+      updatedAt: now,
     };
 
     const newPackages = [...packages];
@@ -794,28 +915,26 @@ export class WorkPackagesService {
   }
 
   /**
-   * Auto-assign all unassigned released packages based on their workshop tags
-   * Only processes WPs that are released to shop but have no workshop assignments
+   * Auto-assign all unassigned released packages based on their tags/materials.
+   * Only processes WPs that are released to shop but have no work area assignments.
    */
   autoAssignAll(): Observable<BulkActionResult> {
     const packages = this.workPackagesSignal();
     const successIds: string[] = [];
     const skippedIds: string[] = [];
+    const now = new Date();
 
     const newPackages = packages.map((wp) => {
-      // Only auto-assign if released to shop and currently unassigned
-      if (wp.isReleasedToShop && wp.workshopAssignments.length === 0) {
-        const workshops = this.calculateAutoAssignments(wp);
+      if (wp.isReleasedToShop && (!wp.workAreaSlugs || wp.workAreaSlugs.length === 0)) {
+        const workAreaSlugs = this.calculateAutoWorkAreaAssignments(wp);
 
-        if (workshops.length > 0 && !workshops.includes('unassigned')) {
+        if (workAreaSlugs.length > 0) {
           successIds.push(wp.id);
           return {
             ...wp,
-            workshopAssignments: workshops.map((slug) => ({
-              workshopSlug: slug,
-              assignedAt: new Date(),
-            })),
-            updatedAt: new Date(),
+            workAreaSlugs,
+            workshopAssignments: this.deriveWorkshopAssignments(workAreaSlugs, wp.workshopAssignments, now),
+            updatedAt: now,
           };
         }
       }
@@ -841,25 +960,23 @@ export class WorkPackagesService {
     const packages = this.workPackagesSignal();
     const successIds: string[] = [];
     const skippedIds: string[] = [];
+    const now = new Date();
 
     const newPackages = packages.map((wp) => {
       if (!ids.includes(wp.id)) {
         return wp;
       }
 
-      // Only auto-assign if currently unassigned
-      if (wp.workshopAssignments.length === 0) {
-        const workshops = this.calculateAutoAssignments(wp);
+      if (!wp.workAreaSlugs || wp.workAreaSlugs.length === 0) {
+        const workAreaSlugs = this.calculateAutoWorkAreaAssignments(wp);
 
-        if (workshops.length > 0 && !workshops.includes('unassigned')) {
+        if (workAreaSlugs.length > 0) {
           successIds.push(wp.id);
           return {
             ...wp,
-            workshopAssignments: workshops.map((slug) => ({
-              workshopSlug: slug,
-              assignedAt: new Date(),
-            })),
-            updatedAt: new Date(),
+            workAreaSlugs,
+            workshopAssignments: this.deriveWorkshopAssignments(workAreaSlugs, wp.workshopAssignments, now),
+            updatedAt: now,
           };
         }
       }
@@ -879,36 +996,59 @@ export class WorkPackagesService {
   }
 
   /**
-   * Calculate workshop assignments based on materials and tags
+   * Calculate work area assignments based on configurable routing rules.
+   * Falls back to a default "threaded" assignment for common metals if no rules match.
    */
-  private calculateAutoAssignments(wp: WorkPackage): string[] {
-    const workshops = new Set<string>();
+  private calculateAutoWorkAreaAssignments(wp: WorkPackage): string[] {
+    const workAreas = new Set<string>();
     const tags = wp.tags.map((t) => t.toLowerCase());
     const materials = wp.materials;
+    const rules = this.shopStructure.enabledRoutingRules();
 
-    const sheetMaterials: Material[] = ['Aluminum'];
-    const pipeMaterials: Material[] = ['Carbon', 'Stainless', 'Copper', 'Malleable', 'Alloy', 'PVC'];
-
-    if (
-      tags.some((t) => t.includes('duct') || t.includes('hvac') || t.includes('sheet')) ||
-      materials.some((m) => sheetMaterials.includes(m))
-    ) {
-      workshops.add('sheet-shop');
+    for (const rule of rules) {
+      if (rule.conditionType === 'material') {
+        if (materials.includes(rule.conditionValue as Material)) {
+          workAreas.add(rule.targetWorkAreaSlug);
+        }
+      } else if (rule.conditionType === 'tag') {
+        if (tags.some((t) => t.includes(rule.conditionValue.toLowerCase()))) {
+          workAreas.add(rule.targetWorkAreaSlug);
+        }
+      }
     }
 
-    if (
-      tags.some((t) => t.includes('pipe') || t.includes('threaded') || t.includes('welded') || t.includes('hanger')) ||
-      materials.some((m) => pipeMaterials.includes(m))
-    ) {
-      workshops.add('pipe-shop');
+    if (workAreas.size === 0) {
+      const defaultMetals: Material[] = ['Carbon', 'Stainless', 'Malleable', 'Alloy'];
+      if (materials.some((m) => defaultMetals.includes(m))) {
+        workAreas.add('threaded');
+      }
     }
 
-    // If still no assignments, keep unassigned
-    if (workshops.size === 0) {
-      return ['unassigned'];
+    return Array.from(workAreas);
+  }
+
+  /**
+   * Derive workshop assignments from work area slugs.
+   * Since work areas are strictly nested under workshops, we look up the
+   * parent workshop for each assigned work area.
+   */
+  private deriveWorkshopAssignments(
+    workAreaSlugs: string[],
+    existingAssignments: WorkshopAssignment[],
+    now: Date
+  ): WorkshopAssignment[] {
+    const workshopSlugsSet = new Set<string>();
+    for (const waSlug of workAreaSlugs) {
+      const parentWs = this.shopStructure.getWorkshopForWorkArea(waSlug);
+      if (parentWs) {
+        workshopSlugsSet.add(parentWs.slug);
+      }
     }
 
-    return Array.from(workshops);
+    return Array.from(workshopSlugsSet).map((slug) => {
+      const existing = existingAssignments.find((a) => a.workshopSlug === slug);
+      return existing ?? { workshopSlug: slug, assignedAt: now };
+    });
   }
 
   // ============================================
@@ -926,6 +1066,38 @@ export class WorkPackagesService {
       result = result.filter((wp) => wp.projectId === filter.projectId);
     } else if (filter.projectIds && filter.projectIds.length > 0) {
       result = result.filter((wp) => filter.projectIds!.includes(wp.projectId));
+    }
+
+    // Project metadata filters (resolve via projectId → Project)
+    if (filter.projectTypes?.length) {
+      result = result.filter((wp) => {
+        const proj = this.getProjectById(wp.projectId);
+        return proj?.projectType && filter.projectTypes!.includes(proj.projectType);
+      });
+    }
+    if (filter.generalContractors?.length) {
+      result = result.filter((wp) => {
+        const proj = this.getProjectById(wp.projectId);
+        return proj?.generalContractor && filter.generalContractors!.includes(proj.generalContractor);
+      });
+    }
+    if (filter.projectManagers?.length) {
+      result = result.filter((wp) => {
+        const proj = this.getProjectById(wp.projectId);
+        return proj?.projectManager && filter.projectManagers!.includes(proj.projectManager);
+      });
+    }
+    if (filter.foremen?.length) {
+      result = result.filter((wp) => {
+        const proj = this.getProjectById(wp.projectId);
+        return proj?.foreman && filter.foremen!.includes(proj.foreman);
+      });
+    }
+    if (filter.superintendents?.length) {
+      result = result.filter((wp) => {
+        const proj = this.getProjectById(wp.projectId);
+        return proj?.superintendent && filter.superintendents!.includes(proj.superintendent);
+      });
     }
 
     // Workshop filter (single or array)
@@ -961,7 +1133,16 @@ export class WorkPackagesService {
           wp.name.toLowerCase().includes(term) ||
           wp.packageId.toLowerCase().includes(term) ||
           this.getProjectById(wp.projectId)?.name.toLowerCase().includes(term) ||
-          wp.tags.some((t) => t.toLowerCase().includes(term))
+          wp.tags.some((t) => t.toLowerCase().includes(term)) ||
+          wp.description?.toLowerCase().includes(term) ||
+          wp.status.toLowerCase().includes(term) ||
+          wp.workshopAssignments.some((a) =>
+            this.shopStructure.getWorkshopName(a.workshopSlug).toLowerCase().includes(term)
+          ) ||
+          wp.workAreaSlugs?.some((slug) =>
+            this.shopStructure.getWorkAreaName(slug).toLowerCase().includes(term)
+          ) ||
+          wp.materials.some((m) => m.toLowerCase().includes(term))
       );
     }
 
@@ -1048,19 +1229,53 @@ export class WorkPackagesService {
       }
     }
 
+    // VDC Due Date range filter
+    if (filter.vdcDueDateFrom) {
+      const fromDate = new Date(filter.vdcDueDateFrom);
+      if (!isNaN(fromDate.getTime())) {
+        fromDate.setHours(0, 0, 0, 0);
+        result = result.filter((wp) => wp.vdcDueDate && wp.vdcDueDate >= fromDate);
+      }
+    }
+    if (filter.vdcDueDateTo) {
+      const toDate = new Date(filter.vdcDueDateTo);
+      if (!isNaN(toDate.getTime())) {
+        toDate.setHours(23, 59, 59, 999);
+        result = result.filter((wp) => wp.vdcDueDate && wp.vdcDueDate <= toDate);
+      }
+    }
+
+    // Fabrication Start Date range filter
+    if (filter.fabricationStartDateFrom) {
+      const fromDate = new Date(filter.fabricationStartDateFrom);
+      if (!isNaN(fromDate.getTime())) {
+        fromDate.setHours(0, 0, 0, 0);
+        result = result.filter((wp) => wp.fabricationStartDate && wp.fabricationStartDate >= fromDate);
+      }
+    }
+    if (filter.fabricationStartDateTo) {
+      const toDate = new Date(filter.fabricationStartDateTo);
+      if (!isNaN(toDate.getTime())) {
+        toDate.setHours(23, 59, 59, 999);
+        result = result.filter((wp) => wp.fabricationStartDate && wp.fabricationStartDate <= toDate);
+      }
+    }
+
     // Filter by released to shop status
     if (filter.isReleasedToShop !== undefined) {
       result = result.filter((wp) => wp.isReleasedToShop === filter.isReleasedToShop);
     }
 
-    // Filter by assignment status (has workshop assignments or not)
+    // Filter by assignment status (has work area or workshop assignments)
     if (filter.isAssigned !== undefined) {
       if (filter.isAssigned) {
-        // Has workshop assignments
-        result = result.filter((wp) => wp.workshopAssignments.length > 0);
+        result = result.filter(
+          (wp) => (wp.workAreaSlugs && wp.workAreaSlugs.length > 0) || wp.workshopAssignments.length > 0
+        );
       } else {
-        // No workshop assignments (unassigned)
-        result = result.filter((wp) => wp.workshopAssignments.length === 0);
+        result = result.filter(
+          (wp) => (!wp.workAreaSlugs || wp.workAreaSlugs.length === 0) && wp.workshopAssignments.length === 0
+        );
       }
     }
 

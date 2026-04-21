@@ -224,34 +224,21 @@ export class AssemblyEffects {
   generateAssemblyPreview$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssemblyActions.generateAssemblyPreview),
-      switchMap((action) => {
-        try {
-          // TODO: Get actual element info from viewer
-          // For now, create mock element info
-          const mockElements = action.elementIds.map((id, index) => ({
-            id: `element-${index}`,
-            externalId: id,
-            domain: action.domain,
-            partType: 'straight' as const,
-            boundingBox: {
-              min: { x: index * 100, y: 0, z: 0 },
-              max: { x: index * 100 + 100, y: 100, z: 100 },
-            },
-            weight: 10,
-            connections: [],
-          }));
-
-          const preview = this.assemblyCreationService.generatePreview(mockElements, action.domain);
-
-          return of(AssemblyActions.generateAssemblyPreviewSuccess({ preview }));
-        } catch (error: any) {
-          return of(
-            AssemblyActions.generateAssemblyPreviewFailure({
-              error: error.message || 'Failed to generate preview',
-            })
-          );
-        }
-      })
+      switchMap((action) =>
+        from(this.viewerIntegration.getElementInfosForAssemblyPreview(action.elementIds, action.domain)).pipe(
+          map((elements) => {
+            const preview = this.assemblyCreationService.generatePreview(elements, action.domain);
+            return AssemblyActions.generateAssemblyPreviewSuccess({ preview });
+          }),
+          catchError((error: unknown) =>
+            of(
+              AssemblyActions.generateAssemblyPreviewFailure({
+                error: error instanceof Error ? error.message : 'Failed to generate preview',
+              })
+            )
+          )
+        )
+      )
     )
   );
 
