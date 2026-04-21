@@ -189,7 +189,7 @@ describe('DataAccessService', () => {
       const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
 
       service.getProjects().subscribe((result) => {
-        expect(result.projects.length).toEqual(100);
+        expect(result.data.length).toEqual(100);
         expect(httpClient.post).not.toHaveBeenCalled();
         consoleSpy.mockRestore();
         done();
@@ -217,7 +217,7 @@ describe('DataAccessService', () => {
         },
       };
       service.getProjects().subscribe((result) => {
-        expect(result.projects).toEqual(mockApiResponse.projects);
+        expect(result.data).toEqual(mockApiResponse.projects);
         expect(httpClient.post).toHaveBeenCalledWith(`${corsaApiUri}/project/search`, searchParams);
         consoleSpy.mockRestore();
         done();

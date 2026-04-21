@@ -325,4 +325,14 @@ describe('Assembly Takeoff Selectors', () => {
       expect(result).toBeUndefined();
     });
   });
+
+  describe('getAssemblyKey', () => {
+    it('should return the assembly key', () => {
+      featureState.key = 'My assembly key';
+
+      const result = AssemblyTakeoffSelectors.getAssemblyKey(storeState);
+
+      expect(result).toEqual('My assembly key');
+    });
+  });
 });

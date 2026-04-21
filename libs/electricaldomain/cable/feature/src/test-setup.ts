@@ -38,3 +38,16 @@ export const designAllowanceMeterNumberOptions : NumberOptions = {
     selectAlternativeStep: 1, 
     preferredAlternativeValue: 0
 }
+
+export const soilThermalResistivityNumberOptions : NumberOptions = {
+    minValue: 0.8, 
+    minValueInclusive: true,
+    maxValue: 2.5, 
+    maxValueInclusive: true,
+    available: true, 
+    notAvailableReason: '',
+    decimalPlaces: 1, 
+    selectAlternativeStep: 0.1,
+    preferredAlternativeValue: 1, 
+    additionalInfo: ''
+}

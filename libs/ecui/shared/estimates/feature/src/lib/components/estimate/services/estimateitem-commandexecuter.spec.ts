@@ -14,7 +14,7 @@ import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { of, Subject, throwError } from 'rxjs';
 import { EstimateItem, EstimateItemGroupRow } from '../../../data/EstimateItem';
 import { RepriceMode } from '../../reprice/helpers/reprice-mode';
-import { RepriceDetails } from '../../reprice/helpers/RepriceEstimateItem';
+import { RepriceDetails, RepriceEstimateItem } from '../../reprice/helpers/RepriceEstimateItem';
 import { Estimate } from '../../../data/Estimate';
 import { EstimateViewRecManager } from '../../../data/EstimateViewRecManager';
 import { EstimateChangeNotifier, EstimateDataAccess } from '../../../services/EstimateDataAccess';
@@ -37,7 +37,6 @@ describe('EstimateItemCommandExecuter', () => {
   let viewState: ViewState;
   let adapters: ModalAdapter[];
   let undoRedoStack: UndoRedoStack;
-  let stateServiceStub : StateService;
   let viewStateSpy;
   let translation: TranslocoService;
   let itemService: CostLibraryItemService;
@@ -155,7 +154,6 @@ describe('EstimateItemCommandExecuter', () => {
     itemService = TestBed.inject(CostLibraryItemService);
     ctSvc = TestBed.inject(CosttypeService);
     costLibrariesFacadestub = TestBed.inject(CostLibrariesFacade);
-    stateServiceStub = TestBed.inject(StateService);
 
     TestBed.runInInjectionContext(() => {
       subject = new EstimateItemCommandExecuter(
@@ -166,10 +164,10 @@ describe('EstimateItemCommandExecuter', () => {
         takeoffCalculatorService,
         translation,
         adapters,
+        userAppSettingManagerStub,
         itemService,
         ctSvc,
         costLibrariesFacadestub,
-        stateServiceStub
       );
     });
   });
@@ -238,10 +236,10 @@ describe('EstimateItemCommandExecuter', () => {
         takeoffCalculatorService,
         translation,
         adapters,
+        userAppSettingManagerStub,
         itemService,
         ctSvc,
         costLibrariesFacadestub,
-        stateServiceStub
       );
     });
     expect(newSubject.executeEstimateItemExplorer(2)).toBeFalsy();
@@ -397,42 +395,42 @@ describe('EstimateItemCommandExecuter', () => {
     expect(viewStateSpy).toHaveBeenCalled();
   });
 
-  it('should get User AppData', () => {
-    const spy = spyOnProperty(stateServiceStub, 'userSettings$').and.returnValue(
-      of({
-          addItemsToEstimateBrowser: { selectedCostLibraryId: '1', selectedCostCenterId: '1', selectedWbsHierarchyId: '1' },
-          reprice: { selectedEstimateItemFieldNames: [] },
-          application: { dontAskClipboardFireFox: false },          
-          views: { pinnedViews: [], userViews: [], defaultViewId: "" },
-          itemsOrAssembliesSelections: [{ selectedCostLibraryId: '1', itemsSelected: true }],
-      })
+  describe('getUserSettingsRepriceFields', () => {
+    it('should get User AppData reprice fields', () => {
+      let selectedFields: string[] = ['hello'];
+      const spy = spyOn(userAppSettingManagerStub, 'getSettingByKeys').and.returnValue(
+        of(selectedFields)
     );
-    const data = { repriceMode: RepriceMode.RepriceCLItemsFromEstimateItems, selectedFields: ["test"] }
-    subject.getUserAppData(data);
 
-    spy.and.returnValue(of(undefined));
-    subject.getUserAppData(data);
-
-    expect(spy).toHaveBeenCalled();
-  })
-
-  it('should save repricing fields without mutating readonly settings', () => {
-    const existingReprice = Object.freeze({ selectedEstimateItemFieldNames: ['existing'] });
-    const existingSettings = Object.freeze({
-      addItemsToEstimateBrowser: { selectedCostLibraryId: '1', selectedCostCenterId: '1', selectedWbsHierarchyId: '1' },
-      application: { dontAskClipboardFireFox: false },
-      views: { pinnedViews: [], userViews: [], defaultViewId: '' },
-      itemsOrAssembliesSelections: [{ selectedCostLibraryId: '1', itemsSelected: true }],
-      reprice: existingReprice,
+      subject.getUserSettingsRepriceFields().subscribe((fields) => {
+        expect(spy).toHaveBeenCalled();
+        expect(fields.length).toBe(selectedFields.length);
+        expect(fields[0]).toBe('hello');
+      });
     });
-    const saveSpy = spyOn(stateServiceStub, 'saveUserSettings');
 
-    (subject as any).userAppData.value = existingSettings;
+    it('should get User AppData reprice fields as empty array when undefined', () => {
+      let selectedFields: string[] = undefined;
+      const spy = spyOn(userAppSettingManagerStub, 'getSettingByKeys').and.returnValue(
+        of(selectedFields)
+      );
+      
+      subject.getUserSettingsRepriceFields().subscribe((fields) => {
+        expect(spy).toHaveBeenCalled();
+        expect(fields.length).toBe(0);
+      });
+    });
+  });
 
-    expect(() => subject.setUserAppData(['description', 'quantity'])).not.toThrow();
-    expect(saveSpy).toHaveBeenCalled();
-    expect((subject as any).userAppData.value.reprice.selectedEstimateItemFieldNames).toEqual(['description', 'quantity']);
-    expect(existingReprice.selectedEstimateItemFieldNames).toEqual(['existing']);
+  describe('saveUserSettingsRepriceFields', () => {
+    it('should save repricing fields ', () => {
+      let selectedFields: string[] = ['hello'];
+      const spy = spyOn(userAppSettingManagerStub, 'setSettingByKeys').and.callThrough();
+
+      subject.saveUserSettingsRepriceFields(selectedFields);
+
+      expect(spy).toHaveBeenCalled();
+    });
   });
 
   it('should hide EstimateItemExplorer in totals view', () => {
