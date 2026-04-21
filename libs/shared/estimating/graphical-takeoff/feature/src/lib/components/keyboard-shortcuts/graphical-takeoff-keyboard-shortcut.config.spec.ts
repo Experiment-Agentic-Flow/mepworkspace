@@ -391,12 +391,12 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
       expect(toggleSearchText.description).toBe('sharedGraphicalTakeoffFeature.canvas.searchText');
     });
 
-    it('should emit undefined for combo$ when textSearch key is not in keyboard shortcuts state', async () => {
+    it('should emit empty string for combo$ when textSearch key is not in keyboard shortcuts state', async () => {
       stateService.keyboardShortcuts$ = of({});
 
       const { toggleSearchText } = TestBed.inject(GraphicalTakeoffKeyboardShortcutConfig);
 
-      expect(await firstValueFrom(toggleSearchText.combo$)).toBeUndefined();
+      expect(await firstValueFrom(toggleSearchText.combo$)).toBe('');
     });
   });
 

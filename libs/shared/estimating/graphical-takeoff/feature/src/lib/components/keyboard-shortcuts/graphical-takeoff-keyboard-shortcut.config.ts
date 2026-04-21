@@ -165,7 +165,7 @@ export class GraphicalTakeoffKeyboardShortcutConfig {
     callback: () => {
       this.sharedGraphicalTakeoffFacade.toggleSearchText();
     },
-    combo$: this.combos$.pipe(map((combos) => combos.textSearch?.key)),
+    combo$: this.combos$.pipe(map((combos) => combos.textSearch?.key ?? '')),
     description: this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.searchText'),
   };
 

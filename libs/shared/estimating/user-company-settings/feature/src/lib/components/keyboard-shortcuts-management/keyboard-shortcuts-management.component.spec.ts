@@ -115,12 +115,9 @@ describe('KeyboardShortcutsManagementComponent', () => {
     it('should initialize clientKeyboardShortcutsByCategory', () => {
       jest.spyOn(sharedGraphicalTakeoffFeatures, 'addersElevation').mockImplementation(signal(true));
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-        if (flag === 'TruEst_LC_AutoCount') {
-          return signal(true);
-        }
-        if (flag === 'TruEst_LC_2DCanvas_TextSearch') {
-          return signal(true);
-        }
+        if (flag === 'TruEst_LC_AutoCount') return signal(true);
+        if (flag === 'TruEst_LC_2DCanvas_TextSearch') return signal(true);
+        return signal(false);
       });
 
       const serverKeyboardShortcuts = {
@@ -172,19 +169,18 @@ describe('KeyboardShortcutsManagementComponent', () => {
           addToRun: { key: '', triggerOption: '' },
           setActiveLayer: { key: '', triggerOption: '' },
           setActiveStyle: { key: '', triggerOption: '' },
-          crosshairs: { key: '', triggerOption: '' },          textSearch: { key: '', triggerOption: '' },        },
+          crosshairs: { key: '', triggerOption: '' },
+          textSearch: { key: '', triggerOption: '' },
+        },
       });
     });
 
     it('should not include toggleAddersAndElevations and search from clientKeyboardShortcutsByCategory if TruEst_LC_AddersElevation and TruEst_LC_AutoCount feature flags are false', () => {
       jest.spyOn(sharedGraphicalTakeoffFeatures, 'addersElevation').mockImplementation(signal(false));
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-        if (flag === 'TruEst_LC_AutoCount') {
-          return signal(false);
-        }
-        if (flag === 'TruEst_LC_2DCanvas_TextSearch') {
-          return signal(false);
-        }
+        if (flag === 'TruEst_LC_AutoCount') return signal(false);
+        if (flag === 'TruEst_LC_2DCanvas_TextSearch') return signal(false);
+        return signal(false);
       });
       const serverKeyboardShortcuts = {
         ['length']: { key: 'l', triggerOption: KeyboardShortcutTriggerOption.press },
@@ -241,12 +237,9 @@ describe('KeyboardShortcutsManagementComponent', () => {
     it('should not include toggleAddersAndElevations from clientKeyboardShortcutsByCategory if TruEst_LC_AddersElevation feature flags is false', () => {
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
         jest.spyOn(sharedGraphicalTakeoffFeatures, 'addersElevation').mockImplementation(signal(false));
-        if (flag === 'TruEst_LC_AutoCount') {
-          return signal(true);
-        }
-        if (flag === 'TruEst_LC_2DCanvas_TextSearch') {
-          return signal(false);
-        }
+        if (flag === 'TruEst_LC_AutoCount') return signal(true);
+        if (flag === 'TruEst_LC_2DCanvas_TextSearch') return signal(false);
+        return signal(false);
       });
       const serverKeyboardShortcuts = {
         ['length']: { key: 'l', triggerOption: KeyboardShortcutTriggerOption.press },
@@ -303,12 +296,9 @@ describe('KeyboardShortcutsManagementComponent', () => {
     it('should not include search from clientKeyboardShortcutsByCategory if TruEst_LC_AutoCount feature flags is false', () => {
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
         jest.spyOn(sharedGraphicalTakeoffFeatures, 'addersElevation').mockImplementation(signal(true));
-        if (flag === 'TruEst_LC_AutoCount') {
-          return signal(false);
-        }
-        if (flag === 'TruEst_LC_2DCanvas_TextSearch') {
-          return signal(false);
-        }
+        if (flag === 'TruEst_LC_AutoCount') return signal(false);
+        if (flag === 'TruEst_LC_2DCanvas_TextSearch') return signal(false);
+        return signal(false);
       });
       const serverKeyboardShortcuts = {
         ['length']: { key: 'l', triggerOption: KeyboardShortcutTriggerOption.press },
@@ -367,6 +357,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
         if (flag === 'TruEst_LC_AutoCount') return signal(true);
         if (flag === 'TruEst_LC_2DCanvas_TextSearch') return signal(true);
+        return signal(false);
       });
       sharedUserCompanySettingsFacade.userCompanySettings$ = of({ keyboardShortcuts: {} as KeyboardShortcuts });
 
@@ -379,6 +370,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
         if (flag === 'TruEst_LC_AutoCount') return signal(true);
         if (flag === 'TruEst_LC_2DCanvas_TextSearch') return signal(false);
+        return signal(false);
       });
       sharedUserCompanySettingsFacade.userCompanySettings$ = of({ keyboardShortcuts: {} as KeyboardShortcuts });
 
