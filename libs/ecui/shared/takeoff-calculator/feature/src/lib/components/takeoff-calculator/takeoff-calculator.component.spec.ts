@@ -233,7 +233,6 @@ describe('TakeoffCalculatorComponent', () => {
     const estimateItem = new EstimateItem('12', '1');
     (estimateItem.code = '1001'),
       (estimateItem.description = 'Sample Estimate Item'),
-      //estimateItem.canvasLinks = {},
       (component.set_estimateItem = estimateItem);
     fixture.detectChanges();
   });
