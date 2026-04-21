@@ -100,6 +100,20 @@ describe('ProjectsService', () => {
       req.flush(mockResponse);
     });
 
+    it('should return totalPages of 0 when pageSize is 0', () => {
+      const mockResponse = {
+        projects: [],
+        pagination: { totalCount: 10 },
+      };
+
+      service.getProjects(1, 0).subscribe((result) => {
+        expect(result.pagination.totalPages).toBe(0);
+      });
+
+      const req = httpMock.expectOne(`${corsaApiUri}/project/search`);
+      req.flush(mockResponse);
+    });
+
     it('should handle missing stats in response', () => {
       const mockResponse = {
         projects: [mockProject],
@@ -213,6 +227,45 @@ describe('ProjectsService', () => {
     });
   });
 
+  describe('updateProject', () => {
+    it('should update project by id with PATCH', () => {
+      const updateData: Partial<Project> = {
+        name: 'Updated Project',
+        description: 'Updated Description',
+        city: 'New City',
+        addressLine1: '456 New St',
+        state: 'NC',
+        postalCode: '67890',
+        locationRegion: 'South Region',
+      };
+
+      service.updateProject('test-id-1', updateData).subscribe((result) => {
+        expect(result).toEqual(mockProject);
+      });
+
+      const req = httpMock.expectOne(`${corsaApiUri}/project/test-id-1`);
+      expect(req.request.method).toBe('PATCH');
+      expect(req.request.body.name).toBe('Updated Project');
+      expect(req.request.body.shippingCity).toBe('New City');
+      expect(req.request.body.location).toBe('South Region');
+      expect(req.request.body.locationRegion).toBeUndefined();
+      req.flush(mockProject);
+    });
+
+    it('should apply default values for missing fields in update', () => {
+      const updateData: Partial<Project> = { name: 'Minimal Update' };
+
+      service.updateProject('test-id-1', updateData).subscribe();
+
+      const req = httpMock.expectOne(`${corsaApiUri}/project/test-id-1`);
+      expect(req.request.body.description).toBe('No description');
+      expect(req.request.body.status).toBe(ProjectStatus.Planning);
+      expect(req.request.body.priority).toBe(ProjectPriority.Medium);
+      expect(req.request.body.materialType).toBe('mixed');
+      req.flush(mockProject);
+    });
+  });
+
   describe('deleteProject', () => {
     it('should delete project by id', () => {
       service.deleteProject(mockProject).subscribe((result) => {
@@ -259,6 +312,20 @@ describe('ProjectsService', () => {
       });
 
       const req = httpMock.expectOne(`${corsaApiUri}/project`);
+      req.flush('Bad Request', { status: 400, statusText: 'Bad Request' });
+    });
+
+    it('should handle HTTP errors in updateProject', () => {
+      const updateData: Partial<Project> = { name: 'Test' };
+
+      service.updateProject('test-id-1', updateData).subscribe({
+        next: () => fail('Expected error'),
+        error: (error) => {
+          expect(error.status).toBe(400);
+        },
+      });
+
+      const req = httpMock.expectOne(`${corsaApiUri}/project/test-id-1`);
       req.flush('Bad Request', { status: 400, statusText: 'Bad Request' });
     });
 

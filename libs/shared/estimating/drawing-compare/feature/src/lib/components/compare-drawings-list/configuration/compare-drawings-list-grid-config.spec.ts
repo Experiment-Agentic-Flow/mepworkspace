@@ -83,7 +83,7 @@ describe('CompareDrawingsListGridConfig', () => {
         hoverStateEnabled: true,
         selection: { mode: 'single' },
         editing: { allowUpdating: false },
-        noDataText: 'sharedAnnotations.drawingCompare.noDrawings',
+        noDataText: 'sharedDrawingCompareFeature.setup.noDrawings',
       }));
     });
   });

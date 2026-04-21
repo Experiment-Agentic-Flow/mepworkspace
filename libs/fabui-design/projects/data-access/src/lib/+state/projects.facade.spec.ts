@@ -44,9 +44,11 @@ describe('ProjectsFacade', () => {
         provideMockStore({
           selectors: [
             { selector: projectsQuery.getProjects, value: selectorProjects },
-            { selector: projectsQuery.getTotalProjectCount, value: 10 },
-            { selector: projectsQuery.getTotalActiveProjects, value: 4 },
-            { selector: projectsQuery.getTotalAvgCompletion, value: 55 },
+            {
+              selector: projectsQuery.getPagination,
+              value: { pageIndex: 0, pageSize: 100, totalItems: 10, totalPages: 1, hasPrevious: false, hasNext: false },
+            },
+            { selector: projectsQuery.getStats, value: { totalActiveProjects: 4, totalAvgCompletion: 55 } },
             { selector: projectsQuery.getLoading, value: false },
             { selector: projectsQuery.getError, value: null },
           ],
@@ -62,9 +64,11 @@ describe('ProjectsFacade', () => {
 
   it('should expose selector driven observables', async () => {
     await expect(firstValueFrom(facade.projects$)).resolves.toEqual(selectorProjects);
-    await expect(firstValueFrom(facade.totalProjectCount$)).resolves.toBe(10);
-    await expect(firstValueFrom(facade.totalActiveProjects$)).resolves.toBe(4);
-    await expect(firstValueFrom(facade.totalAvgCompletion$)).resolves.toBe(55);
+    const pagination = await firstValueFrom(facade.pagination$);
+    expect(pagination?.totalItems).toBe(10);
+    const stats = await firstValueFrom(facade.stats$);
+    expect(stats?.totalActiveProjects).toBe(4);
+    expect(stats?.totalAvgCompletion).toBe(55);
     await expect(firstValueFrom(facade.loading$)).resolves.toBe(false);
     await expect(firstValueFrom(facade.error$)).resolves.toBeNull();
   });
@@ -85,6 +89,12 @@ describe('ProjectsFacade', () => {
     expect(store.dispatch).toHaveBeenCalledWith(ProjectsActions.createProject({ project }));
   });
 
+  it('should dispatch updateProject action', () => {
+    const partial = { name: 'Updated' };
+    facade.updateProject('up1', partial);
+    expect(store.dispatch).toHaveBeenCalledWith(ProjectsActions.updateProject({ id: 'up1', project: partial }));
+  });
+
   it('should dispatch deleteProject action', () => {
     const project = createProject({ id: 'delete' });
     facade.deleteProject(project);
@@ -101,6 +111,20 @@ describe('ProjectsFacade', () => {
   it('should emit createProjectFailure$ when action is observed', async () => {
     const action = ProjectsActions.createProjectFailure({ error: { message: 'fail' } });
     const emission = firstValueFrom(facade.createProjectFailure$);
+    actionsSubject.next(action);
+    await expect(emission).resolves.toEqual(action);
+  });
+
+  it('should emit updateProjectSuccess$ when action is observed', async () => {
+    const action = ProjectsActions.updateProjectSuccess({ project: createProject({ id: 'updated' }) });
+    const emission = firstValueFrom(facade.updateProjectSuccess$);
+    actionsSubject.next(action);
+    await expect(emission).resolves.toEqual(action);
+  });
+
+  it('should emit updateProjectFailure$ when action is observed', async () => {
+    const action = ProjectsActions.updateProjectFailure({ error: { message: 'update fail' } });
+    const emission = firstValueFrom(facade.updateProjectFailure$);
     actionsSubject.next(action);
     await expect(emission).resolves.toEqual(action);
   });
