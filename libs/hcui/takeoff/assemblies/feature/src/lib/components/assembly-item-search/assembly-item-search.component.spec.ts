@@ -255,7 +255,7 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
   });
 
   describe('addCustomItemToAssembly', () => {
-    it('should add custom item, show a succesful toast message and clear the current selected result', () => {
+    it('should add custom item, show a successful toast message and clear the current selected result', () => {
       const toastService = TestBed.inject(MepToastService);
       const successSpy = jest.spyOn(toastService, 'success').mockImplementation();
       const translocoService = TestBed.inject(TranslocoService);
@@ -503,6 +503,24 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
   });
 
   describe('onAssembliesContentSearchReady', () => {
+    it('should show the assemblies content search and set the providers for assembliesContentSearchOptions', () => {
+      const fixture = TestBed.createComponent(AssemblyItemSearchComponent);
+      const component = fixture.componentInstance;
+      const contentSearchOptions = <any>{
+        api: <any>{
+          events: <any>{
+            searchItemsAdded$: EMPTY,
+          },
+        },
+      };
+      coreTakeoffFacadeMock.takeoffContext = signal({ isTwoStageCommit: true } as any);
+      
+      component.onAssembliesContentSearchReady(contentSearchOptions);
+
+      expect(component.isSpecializedTakeoff()).toBeTruthy();
+      expect(component.assembliesContentSearchOptions.providers).toBeDefined();
+    });
+
     it('should add assembly child items to the assembly, show a succesful toast message and clear the current selected result', () => {
       const toastService = TestBed.inject(MepToastService);
       const successSpy = jest.spyOn(toastService, 'success');
