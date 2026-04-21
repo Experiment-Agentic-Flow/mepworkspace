@@ -187,6 +187,7 @@
     "previousResult": "Résultat précédent",
     "nextResult": "Résultat suivant",
     "searchAllDrawings": "Rechercher tous les dessins",
+    "of": "sur",
     "toast": {
       "warning": {
         "mustBeSameType": "Impossible de terminer la fusion. Sélectionnez le même type d'annotation pour terminer la fusion.",

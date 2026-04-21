@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { ComponentFixture, fakeAsync, TestBed, tick } from "@angular/core/testing";
 import { RouterTestingModule } from "@angular/router/testing";
 import { TestHelper } from '../../test-helper';
 
@@ -197,14 +197,8 @@ describe(BsComboBoxComponent.name, () => {
 
   it('on item KeyUp', () => {
     component.items = [{ name: "item1", id: "1", text: "item1", key: "1", url: "item1" }, { name: "item2", id: "2", text: "item2", key: "2", url: "item1" }, { text: "item3", key: "3" }] as unknown as BsBaseItem[];
-    const event = { key: KeyboardEventKey.Space } as KeyboardEvent;
-    component.onKeyUpChoice(event, component.items[1]);
-    expect(component.items.length).toBe(3);
-
     const eve = {stopPropagation: () => {}} as MouseEvent;
     const event1 = { key: KeyboardEventKey.End } as KeyboardEvent;
-    component.onKeyUpChoice(event1, component.items[1]);
-    expect(component.items.length).toBe(3);
     component.itemClicked(component.items[1], eve);
     expect(component.items[1].childList).toBeUndefined();
 
@@ -266,12 +260,19 @@ describe(BsComboBoxComponent.name, () => {
 
     component.editable = false;
     
-    component.inputKeyDown({ key: KeyboardEventKey.ArrowDown} as KeyboardEvent);
+    component.buttonKeyDown({ key: KeyboardEventKey.Enter, preventDefault:()=>{}, stopPropagation:()=>{}} as KeyboardEvent);
+    expect(component.focused).toBeTruthy();
+    expect(document.getElementById(component.id + "List").classList.contains('show')).toBeTruthy();
+
     component.onClickEditableText({} as MouseEvent);
     component.onBlurEditableText({} as FocusEvent);
 
-    component.editable = true;
-    component.inputKeyDown({ key: KeyboardEventKey.ArrowDown} as KeyboardEvent);
+    component.collapse();
+    expect(document.getElementById(component.id + "List").classList.contains('show')).toBeFalsy();
+
+    component.buttonKeyDown({ key: KeyboardEventKey.ArrowDown, preventDefault:()=>{}, stopPropagation:()=>{}} as KeyboardEvent);
+    expect(document.getElementById(component.id + "List").classList.contains('show')).toBeTruthy();
+    
     component.onBlurEditableText({} as FocusEvent);
     component.editable = false;
 
@@ -289,13 +290,8 @@ describe(BsComboBoxComponent.name, () => {
     component.editable = true;
     component.inputKeyUp({ target: elm, key: KeyboardEventKey.ArrowUp, preventDefault:()=>{}, stopPropagation:()=>{} } as KeyboardEvent);
     component.inputKeyUp({ target: elm, key: KeyboardEventKey.ArrowDown, preventDefault:()=>{}, stopPropagation:()=>{} } as KeyboardEvent);
-    component.editable = false;
-    component.itemBlur();
-
-    component.editable = true;
-    component.itemBlur();
-    expect(document.getElementById(component.id + "List").classList.contains('show')).toBeFalsy();
-
+    expect(document.getElementById(component.id + "List").classList.contains('show')).toBeTruthy();
+    expect(component.focused).toBeTruthy();
   });
 
   it('on Click Editable Text',()=>{
@@ -308,13 +304,13 @@ describe(BsComboBoxComponent.name, () => {
 
   it('should expand and focus when onClickRightIcon',()=>{
     document.getElementById(component.id + "TextInput");
-    const spy = jest.spyOn(component,'expand');
-    component.onClickRightIcon({} as MouseEvent);
+    const spy = jest.spyOn(component,'toggleExpandCollapse');
+    component.onClickRightIcon({stopPropagation: ()=>{}, preventDefault: ()=>{}} as MouseEvent);
     expect(spy).toHaveBeenCalled();
     expect(component.focused).toBeTruthy();
   });
 
-  it("toggle dropdown",()=>{
+  it("toggle dropdown", fakeAsync(()=>{
     
     component.items = new Array<BsBaseItem>();
     const item = new BsBaseItem('Item1');
@@ -323,33 +319,39 @@ describe(BsComboBoxComponent.name, () => {
 
     document.getElementById(component.id + "List").classList.add('show');
     component.toggleExpandCollapse();
+    tick(20);
     component.collapse();
+    tick(20);
     expect(document.getElementById(component.id + "List").classList.contains('show')).toBeFalsy();
+
     component.toggleExpandCollapse();
+    tick(20);
     expect(document.getElementById(component.id + "List").classList.contains('show')).toBeTruthy();
+
     document.getElementById(component.id + "List").classList.add('show');
     document.createElement('div').focus();
     fixture.detectChanges();
-
     component.collapse();
-    expect(document.getElementById(component.id + "List").classList.contains('show')).toBeTruthy();
+    tick(20);
+    expect(document.getElementById(component.id + "List").classList.contains('show')).toBeFalsy();
     
-  });
+  }));
 
-  it('toggle dropdown, collapse and expand else case',()=>{
+  it('toggle dropdown, collapse and expand else case', fakeAsync(()=>{
     document.getElementById(component.id + "List").id = "List";
     fixture.detectChanges();
     component.toggleExpandCollapse();
+    tick(20);
+
     component.collapse();
+    tick(20);
     component.expand();
+    tick(20);
     expect(document.getElementById(component.id + "List")).toBeNull();
+  }));
 
-  })
-
-  it('Editable text on Focus and blur ',()=>{
-    component.editable = false;
-    component.inputKeyDown({ key: KeyboardEventKey.ArrowDown} as KeyboardEvent);
-    fixture.detectChanges();
+  it('Editable text on blur and focus',()=>{
+    component.editable = true;
     
     component.onBlurEditableText({} as FocusEvent);
 
@@ -375,12 +377,31 @@ describe(BsComboBoxComponent.name, () => {
     expect(component.visibleItems.length).toBe(2);
   })
 
-  it('should close dropdown while pressing esc',()=>{
-    const event = { key: KeyboardEventKey.Escape, preventDefault: () => {}, stopPropagation: () => {}} as KeyboardEvent;
-    const spy = jest.spyOn(event, 'stopPropagation');
-    component.onInputKeyDown(event);
-    expect(spy).toHaveBeenCalled();
-  });
+  it('should select choice when arrow up and down and revert when cancel', fakeAsync(() => {
+    const item1 = {disabled: false, key: "A Substructure", text: "A Substructure", visible: true } as BsBaseItem;
+    const item2 = {disabled: false, key: "B Shell", text: "B Shell", visible: true } as BsBaseItem;
+    component.items = [item1, item2];
+    component.id = "123";
+    component.editable = false;
+    component.focused = true;
+    fixture.detectChanges();
+
+    component.expand();
+    tick(20);
+    fixture.detectChanges();
+
+    component.onKeyDownItem({ key: KeyboardEventKey.ArrowDown } as KeyboardEvent, item1);
+    fixture.detectChanges();
+    expect(component.selectedItem.text).toBe(item2.text);
+
+    component.onKeyDownItem({ key: KeyboardEventKey.ArrowUp } as KeyboardEvent, item2);
+    fixture.detectChanges();
+    expect(component.selectedItem.text).toBe(item1.text);
+
+    component.onKeyDownItem({ key: KeyboardEventKey.Escape } as KeyboardEvent, item1);
+    fixture.detectChanges();
+    expect(component.selectedItem).toBe(undefined);
+  }))
 
   afterAll(() => {
     TestBed.resetTestingModule();

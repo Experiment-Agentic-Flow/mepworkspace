@@ -29,7 +29,14 @@ export class FileProcessingStepHeaderComponent implements OnInit {
   private readonly filesService = inject(FilesService);
   private readonly fileProcessingFacade = inject(FileProcessingFacade);
 
-  readonly mappingStatusCounts = toSignal(this.fileProcessingFacade.mappingStatusCounts$);
+  readonly mappingStatusCounts = toSignal(this.fileProcessingFacade.mappingStatusCounts$, {
+    initialValue: { mapped: 0, unmapped: 0, ignored: 0 },
+  });
+  readonly unmappedRequiredFields = toSignal(this.fileProcessingFacade.unmappedRequiredFields$, { initialValue: [] });
+  readonly unmappedRequiredCount = computed(() => this.unmappedRequiredFields().length);
+  readonly isContinueDisabled = computed(
+    () => this.mappingStatusCounts().unmapped > 0 || this.unmappedRequiredCount() > 0
+  );
 
   readonly fileId = toSignal(this.route.params);
   readonly file = signal<FileJob | null>(null);

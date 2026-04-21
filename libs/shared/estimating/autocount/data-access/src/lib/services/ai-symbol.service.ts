@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
-import { AISymbol, CreateAISymbolsRequest } from '@hcworkspace/shared/estimating/autocount/model';
+import { AISymbol, AISymbolsPatch, CreateAISymbolsRequest } from '@hcworkspace/shared/estimating/autocount/model';
 import { PATTERN_BASE_URI } from '@hcworkspace/shared/estimating/autocount/tokens';
 import { Observable } from 'rxjs';
 
@@ -25,5 +25,9 @@ export class AISymbolService {
     return this.httpClient.delete<boolean>(`${this.patternBaseUri}/symbolLibrary`, {
       body: { symbolIds },
     });
+  }
+
+  patchAISymbols(aiSymbolsPatch: AISymbolsPatch): Observable<AISymbol[]> {
+    return this.httpClient.patch<AISymbol[]>(`${this.patternBaseUri}/symbolLibrary`, aiSymbolsPatch);
   }
 }

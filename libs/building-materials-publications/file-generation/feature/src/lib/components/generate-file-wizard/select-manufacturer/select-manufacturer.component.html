@@ -8,14 +8,15 @@
           id="manufacturers-grid-container"
           class="manufacturers-grid"
           noDataText="No results found"
-          keyExpr="id"
+          keyExpr="docSelectKey"
           [dataSource]="manufacturers()"
           [columnAutoWidth]="true"
           [showBorders]="true"
           [scrolling]="{ useNative: false, showScrollbar: 'onHover' }"
-          [selectedRowKeys]="[selectedValue()?.id]"
+          [selectedRowKeys]="[selectedValue()?.docSelectKey]"
           (onSelectionChanged)="manufacturerChanged($event)"
         >
+          <dxo-paging [pageSize]="gridPageSize" />
           <dxo-scrolling mode="virtual"></dxo-scrolling>
           <dxo-selection mode="single"></dxo-selection>
           <dxi-column
