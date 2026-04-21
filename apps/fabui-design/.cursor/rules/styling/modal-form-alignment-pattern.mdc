@@ -1,0 +1,690 @@
+# Modal Form Alignment Pattern
+
+> **Apply this pattern every time you create a modal with form inputs**
+
+## 🎯 When to Use
+
+Use this pattern when:
+- ✅ Creating modals with Modus Web Components (text inputs, selects, dates, etc.)
+- ✅ Mixing full-width and grid layout form fields
+- ✅ Ensuring consistent visual alignment across components
+
+## 📦 Required Files
+
+### 1. SCSS Partial
+**Location:** `/apps/fabui-design/src/styles/_modal-form-alignment.scss`
+
+Contains two reusable mixins:
+- `@mixin modal-form-alignment` - For content containers
+- `@mixin modal-form-grid-alignment` - For grid rows
+
+### 2. Documentation
+**Location:** `/apps/fabui-design/docs/modal-form-alignment-guide.md`
+
+Complete usage guide with examples and best practices.
+
+---
+
+## 🚀 Quick Implementation
+
+### Step 1: Import in Component SCSS
+
+```scss
+// your-modal.component.scss
+@import 'trimbleThemes/theme.scss';
+@import 'modal-form-alignment';  // ← Add this
+
+// Your component styles
+```
+
+### Step 2: Apply to Modal Content
+
+```scss
+.modal-content {
+  @include modal-form-alignment;  // ← Add this
+  padding: 1.5rem;
+}
+```
+
+### Step 3: Apply to Grid Rows
+
+```scss
+.form-row,
+.form-row-two,
+.form-row-three {
+  @include modal-form-grid-alignment;  // ← Add this
+  display: grid;
+  gap: 1rem;
+}
+
+.form-row-two {
+  grid-template-columns: 1fr 1fr;
+}
+
+.form-row-three {
+  grid-template-columns: 1fr 1fr 1fr;
+}
+```
+
+---
+
+## 📐 Standard HTML Structure
+
+### Full-Width Field
+
+```html
+<div class="form-field">
+  <modus-wc-text-input
+    label="Field Name"
+    placeholder="Enter value"
+    [value]="value()"
+    (valueChange)="onChange($event)">
+  </modus-wc-text-input>
+</div>
+```
+
+### Two-Column Grid
+
+```html
+<div class="form-row form-row-two">
+  <div class="form-field">
+    <modus-wc-text-input label="First"></modus-wc-text-input>
+  </div>
+  <div class="form-field">
+    <modus-wc-text-input label="Second"></modus-wc-text-input>
+  </div>
+</div>
+```
+
+### Three-Column Grid
+
+```html
+<div class="form-row form-row-three">
+  <div class="form-field">
+    <modus-wc-text-input label="First"></modus-wc-text-input>
+  </div>
+  <div class="form-field">
+    <modus-wc-text-input label="Second"></modus-wc-text-input>
+  </div>
+  <div class="form-field">
+    <modus-wc-text-input label="Third"></modus-wc-text-input>
+  </div>
+</div>
+```
+
+---
+
+## ✅ What the Mixins Do
+
+### `@include modal-form-alignment`
+
+**Purpose:** Ensures consistent alignment for all form components
+
+**Applied to:** Modal content containers (`.modal-content`, `.quick-create-content`, etc.)
+
+**Effects:**
+1. Forces `width: 100%` on all Modus components
+2. Removes inherited padding from containers
+3. Ensures left/right alignment (`margin-left: 0`, `margin-right: 0`)
+4. Applies consistent box model (`box-sizing: border-box`)
+
+---
+
+### `@include modal-form-grid-alignment`
+
+**Purpose:** Ensures grid rows align with full-width fields
+
+**Applied to:** Grid containers (`.form-row`, `.form-row-two`, `.form-row-three`)
+
+**Effects:**
+1. Aligns grid items to start (`align-items: start`)
+2. Makes Modus components in grids full-width
+3. Ensures flex column layout in grid cells
+
+---
+
+## 🎨 Complete Modal Example
+
+```html
+<!-- Template -->
+<fabui-modal
+  [visible]="showModal()"
+  title="Create Item"
+  (closed)="closeModal()">
+  
+  <div class="modal-content">
+    <!-- Full-width field -->
+    <div class="form-field">
+      <modus-wc-text-input
+        label="Name"
+        [value]="name()"
+        (valueChange)="onNameChange($event)">
+      </modus-wc-text-input>
+    </div>
+
+    <!-- 3-column grid -->
+    <div class="form-row form-row-three">
+      <div class="form-field">
+        <modus-wc-text-input label="A"></modus-wc-text-input>
+      </div>
+      <div class="form-field">
+        <modus-wc-text-input label="B"></modus-wc-text-input>
+      </div>
+      <div class="form-field">
+        <modus-wc-text-input label="C"></modus-wc-text-input>
+      </div>
+    </div>
+
+    <!-- Full-width field after grid -->
+    <div class="form-field">
+      <modus-wc-select
+        label="Status"
+        [options]="statusOptions">
+      </modus-wc-select>
+    </div>
+  </div>
+
+  <div footer>
+    <modus-wc-button color="secondary" (buttonClick)="closeModal()">
+      Cancel
+    </modus-wc-button>
+    <modus-wc-button color="primary" (buttonClick)="submit()">
+      Submit
+    </modus-wc-button>
+  </div>
+</fabui-modal>
+```
+
+```scss
+// Component SCSS
+@import 'trimbleThemes/theme.scss';
+@import 'modal-form-alignment';
+
+.modal-content {
+  @include modal-form-alignment;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.form-row,
+.form-row-two,
+.form-row-three {
+  @include modal-form-grid-alignment;
+  display: grid;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.form-row-two {
+  grid-template-columns: 1fr 1fr;
+}
+
+.form-row-three {
+  grid-template-columns: 1fr 1fr 1fr;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 1.25rem;
+  width: 100%;
+}
+```
+
+---
+
+## 🚫 Common Mistakes
+
+### ❌ Don't Use Inline Styles for Sizing
+
+```html
+<!-- WRONG -->
+<modus-wc-text-input style="width: 100%"></modus-wc-text-input>
+```
+
+The mixin handles sizing automatically.
+
+### ❌ Don't Add Manual Padding to Components
+
+```scss
+// WRONG
+modus-wc-text-input {
+  padding: 10px;  // Don't do this
+}
+```
+
+The mixin ensures consistent padding.
+
+### ❌ Don't Skip the Grid Mixin
+
+```scss
+// WRONG - Missing mixin
+.form-row-three {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  // Missing: @include modal-form-grid-alignment;
+}
+```
+
+Always apply `@include modal-form-grid-alignment` to grid rows.
+
+### ⚠️ Checkboxes and Radios Are Different
+
+```html
+<!-- Checkbox with inline label -->
+<div class="form-field">
+  <modus-wc-checkbox
+    label="Automatically sync user access"
+    [checked]="enabled()"
+    (checkboxClick)="onToggle($event)">
+  </modus-wc-checkbox>
+</div>
+```
+
+**Key difference:** Checkboxes and radios have **inline labels** (label next to the control), unlike text inputs which have labels **above** the field.
+
+The mixin handles this by:
+- ✅ NOT forcing `width: 100%` on checkboxes/radios
+- ✅ Using `::part(label)` to style the label text (font-size: `0.875rem`, color)
+- ✅ Using `::ng-deep` to pierce Shadow DOM for layout control
+- ✅ Applying `display: flex` with `flex-direction: row !important` for horizontal layout
+- ✅ Using CSS `order` property (checkbox=1, label=2) to ensure correct positioning
+- ✅ Setting proper gap (`0.5rem`) between checkbox and label
+- ✅ Matching visual styling with standard form labels (radio-label style)
+
+---
+
+## ✅ Form Validation Pattern (REQUIRED)
+
+All modals with forms MUST implement the validation pattern for consistent user experience.
+
+### 1. TypeScript Validation Setup
+
+**Create validation signal and method:**
+
+```typescript
+import { Component, signal } from '@angular/core';
+
+export class MyModalComponent {
+  // Form data signal
+  formData = signal({
+    name: '',
+    email: '',
+    startDate: '',
+    category: CategoryEnum.Default,
+  });
+
+  // Validation errors signal
+  validationErrors = signal<Record<string, string>>({});
+
+  // Validate form method
+  validateForm(): boolean {
+    const data = this.formData();
+    const errors: Record<string, string> = {};
+
+    // Required: Name
+    if (!data.name || data.name.trim().length === 0) {
+      errors['name'] = 'Name is required';
+    }
+
+    // Required: Email with format validation
+    if (!data.email || data.email.trim().length === 0) {
+      errors['email'] = 'Email is required';
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) {
+      errors['email'] = 'Invalid email format';
+    }
+
+    // Required: Start Date
+    if (!data.startDate) {
+      errors['startDate'] = 'Start date is required';
+    }
+
+    // Conditional validation example
+    if (data.category === CategoryEnum.Special && !data.specialField) {
+      errors['specialField'] = 'This field is required for special category';
+    }
+
+    this.validationErrors.set(errors);
+    return Object.keys(errors).length === 0;
+  }
+
+  // Save method with validation
+  onSave(): void {
+    // Validate before saving
+    if (!this.validateForm()) {
+      return; // Stop if validation fails
+    }
+
+    const data = this.formData();
+    
+    // Perform save operation
+    this.facade.saveData(data);
+
+    // Clear validation errors on success
+    this.validationErrors.set({});
+
+    // Reset form
+    this.formData.set({
+      name: '',
+      email: '',
+      startDate: '',
+      category: CategoryEnum.Default,
+    });
+
+    // Close modal
+    this.onClose();
+  }
+
+  // Field change handler with dynamic re-validation
+  onFieldChange(field: string, value: any): void {
+    // Update form field
+    this.formData.update(data => ({
+      ...data,
+      [field]: value
+    }));
+
+    // Re-validate if there are existing errors (clears errors as user types)
+    if (Object.keys(this.validationErrors()).length > 0) {
+      this.validateForm();
+    }
+  }
+
+  // Close modal and clear errors
+  onClose(): void {
+    this.showModal.set(false);
+    this.validationErrors.set({});
+  }
+}
+```
+
+### 2. HTML Template with Validation Feedback
+
+**For Modus Text Inputs (uses `[feedback]` prop):**
+
+```html
+<div class="form-field">
+  <modus-wc-text-input
+    label="Name"
+    [value]="formData().name"
+    (valueChange)="onFieldChange('name', $event.detail)"
+    placeholder="Enter name"
+    [required]="true"
+    [feedback]="validationErrors().name ? { level: 'error', message: validationErrors().name } : undefined">
+  </modus-wc-text-input>
+</div>
+
+<div class="form-field">
+  <modus-wc-text-input
+    label="Email"
+    [value]="formData().email"
+    (valueChange)="onFieldChange('email', $event.detail)"
+    placeholder="Enter email"
+    [required]="true"
+    [feedback]="validationErrors().email ? { level: 'error', message: validationErrors().email } : undefined">
+  </modus-wc-text-input>
+</div>
+
+<div class="form-field">
+  <modus-wc-date
+    label="Start Date"
+    [value]="formData().startDate"
+    (valueChange)="onFieldChange('startDate', $event.detail)"
+    [required]="true"
+    [feedback]="validationErrors().startDate ? { level: 'error', message: validationErrors().startDate } : undefined">
+  </modus-wc-date>
+</div>
+```
+
+**For Native Select/Dropdown (uses `.error` class + error span):**
+
+```html
+<div class="form-field">
+  <label class="field-label">Category</label>
+  <select 
+    class="field-select"
+    [class.error]="validationErrors().category"
+    [value]="formData().category"
+    (change)="onFieldChange('category', $event.target.value)">
+    <option value="">Select category...</option>
+    <option value="option1">Option 1</option>
+    <option value="option2">Option 2</option>
+  </select>
+  @if (validationErrors().category) {
+    <span class="field-error">{{ validationErrors().category }}</span>
+  }
+</div>
+```
+
+**For Checkbox Groups (error message above):**
+
+```html
+<div class="form-field">
+  <label class="field-label">Options</label>
+  <p class="field-helper-text">Select at least one option</p>
+  @if (validationErrors().options) {
+    <span class="field-error">{{ validationErrors().options }}</span>
+  }
+  <div class="checkbox-grid">
+    <!-- Checkboxes here -->
+  </div>
+</div>
+```
+
+### 3. SCSS Error Styling
+
+**Required styles for validation feedback:**
+
+```scss
+// Error state for select dropdowns
+.field-select {
+  // ... base styles ...
+
+  &.error {
+    border-color: var(--modus-wc-color-error, #da212c);
+    
+    &:focus {
+      outline-color: var(--modus-wc-color-error, #da212c);
+    }
+  }
+}
+
+// Error message text
+.field-error {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.75rem;
+  color: var(--modus-wc-color-error, #da212c);
+  font-weight: 500;
+}
+```
+
+### 4. Validation Best Practices
+
+**✅ DO:**
+- Validate on save/submit button click
+- Re-validate dynamically as user corrects errors
+- Clear errors when modal closes
+- Clear errors on successful save
+- Show specific, helpful error messages
+- Use enum values for dropdown validation (not string literals)
+
+**❌ DON'T:**
+- Validate on every keystroke (too aggressive)
+- Use `alert()` for validation errors
+- Leave errors showing after successful save
+- Use vague error messages like "Invalid input"
+
+### 5. Common Validation Patterns
+
+**Required Field:**
+```typescript
+if (!data.fieldName || data.fieldName.trim().length === 0) {
+  errors['fieldName'] = 'Field name is required';
+}
+```
+
+**Email Format:**
+```typescript
+if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) {
+  errors['email'] = 'Invalid email format';
+}
+```
+
+**Minimum Length:**
+```typescript
+if (data.password.length < 8) {
+  errors['password'] = 'Password must be at least 8 characters';
+}
+```
+
+**Number Range:**
+```typescript
+if (data.age < 18 || data.age > 100) {
+  errors['age'] = 'Age must be between 18 and 100';
+}
+```
+
+**Conditional Required:**
+```typescript
+if (data.scope === 'workshop' && !data.workshopId) {
+  errors['workshopId'] = 'Workshop is required for workshop-scoped items';
+}
+```
+
+**Array Not Empty:**
+```typescript
+if (data.selectedItems.length === 0) {
+  errors['selectedItems'] = 'Please select at least one item';
+}
+```
+
+### 6. Reference Implementations
+
+**See these components for complete examples:**
+- `libs/fabui-design/projects/feature/src/lib/components/projects/projects.component.ts`
+  - Project creation modal with validation
+  - Handles Quick Create and Advanced tabs
+  - Tab switching when errors in other tab
+- `libs/fabui-design/settings/feature/src/lib/settings.component.ts`
+  - Tag creation modal with validation
+  - Conditional validation based on scope
+  - Checkbox group validation
+
+---
+
+## 🔘 Modal Footer Button Styling
+
+### Correct Footer Button Pattern
+
+Buttons in modal footers should follow the Modus design pattern:
+
+```html
+<!-- Footer Actions -->
+<modus-wc-button
+  footer
+  color="secondary"
+  size="sm"
+  (buttonClick)="onCancel()">
+  Cancel
+</modus-wc-button>
+<modus-wc-button
+  footer
+  color="primary"
+  size="sm"
+  (buttonClick)="onSave()">
+  Save
+</modus-wc-button>
+```
+
+### Footer Button Spacing (Component SCSS)
+
+Add explicit spacing for footer buttons:
+
+```scss
+// Ensure proper button spacing in footer
+div[footer] {
+  display: flex;
+  gap: 0.75rem; // 12px spacing between buttons
+  align-items: center;
+}
+
+// Fallback for projected content
+::ng-deep .modal-footer {
+  modus-wc-button {
+    &:not(:last-child) {
+      margin-right: 0.75rem; // 12px spacing between buttons
+    }
+  }
+}
+```
+
+**Key Points:**
+- Use `footer` attribute directly on each button (NOT wrapped in `<div footer>`)
+- Button `size="sm"` for consistent sizing
+- No `variant` prop needed (defaults work)
+- `color="secondary"` for Cancel, `color="primary"` for primary actions
+- Modal component's `justify-content: flex-end` handles right-alignment
+
+---
+
+## 📋 Checklist for New Modals
+
+When creating a modal with forms:
+
+### Form Layout & Styling
+- [ ] Import `_modal-form-alignment.scss` in component SCSS file
+- [ ] Apply `@include modal-form-alignment` to content container
+- [ ] Apply `@include modal-form-grid-alignment` to grid rows (`.form-row`, `.form-row-two`, `.form-row-three`)
+- [ ] Use standard class names (`.form-field`, `.form-row`)
+- [ ] Define grid column layouts (`.form-row-two`, `.form-row-three`)
+- [ ] **Add footer button spacing styles** (`div[footer] { display: flex; gap: 0.75rem; }`)
+- [ ] **Use `footer` attribute directly on buttons** (not wrapped in `<div footer>`)
+- [ ] **Set button `size="sm"`** for consistent sizing
+
+### Form Validation (REQUIRED)
+- [ ] **Create `validationErrors` signal:** `signal<Record<string, string>>({})`
+- [ ] **Create `validateForm()` method** that returns `boolean`
+- [ ] **Add validation logic** for all required fields
+- [ ] **Call `validateForm()` in save/submit handler** (return early if invalid)
+- [ ] **Add dynamic re-validation** in field change handlers
+- [ ] **Clear errors on modal close** (`validationErrors.set({})`)
+- [ ] **Clear errors on successful save**
+- [ ] **Add `[feedback]` prop** to all `modus-wc-*` inputs
+- [ ] **Add `.error` class + error span** for native `<select>` elements
+- [ ] **Add `.field-error` SCSS style** for error messages
+- [ ] **Add `.error` SCSS style** for select dropdowns
+
+### Testing & Verification
+- [ ] Verify alignment in browser DevTools
+- [ ] Test with multiple Modus component types
+- [ ] **Test validation on submit** (errors should appear)
+- [ ] **Test dynamic re-validation** (errors should clear as user types)
+- [ ] **Test modal close** (errors should be cleared)
+- [ ] **Test all conditional validations** (if applicable)
+
+---
+
+## 📚 Reference Implementation
+
+**See:** `libs/fabui-design/projects/feature/src/lib/components/projects/projects.component.scss`
+
+The Create Project modal demonstrates the pattern with:
+- ✅ Full-width fields (Project Name, Location)
+- ✅ Three-column grid (Prefix, Sequence, Suffix)
+- ✅ Mixed component types (text inputs, selects, dates)
+
+---
+
+## 🔗 Related Documentation
+
+- **Complete Guide:** `apps/fabui-design/docs/modal-form-alignment-guide.md`
+- **Modus Components:** `.cursor/rules/styling/modus-components.mdc`
+- **FAB UI Architecture:** `.cursor/rules/architecture/fabui-architecture.mdc`
+
+---
+
+**Remember:** This pattern should be applied to **every modal with form inputs** to ensure consistent alignment and validation across the application.
+
+**Last Updated:** November 29, 2025

@@ -29,14 +29,8 @@ const createProject = (overrides: Partial<Project> = {}): Project => ({
   ...overrides,
 });
 
-interface ProjectsResponse {
-  projects: Project[];
-  totalCount: number;
-  stats: {
-    totalActiveProjects: number;
-    totalAvgCompletion: number;
-  };
-}
+import { SearchResponse } from '@hcworkspace/fabui-design/shared/util';
+import { ProjectAggregateStats } from '@hcworkspace/fabui-design/projects/models';
 
 describe('ProjectsEffects', () => {
   let actions$: ReplaySubject<Action>;
@@ -44,6 +38,7 @@ describe('ProjectsEffects', () => {
   let projectsService: {
     getProjects: jest.Mock;
     createProject: jest.Mock;
+    updateProject: jest.Mock;
     deleteProject: jest.Mock;
   };
   let toastService: { success: jest.Mock; error: jest.Mock };
@@ -54,6 +49,7 @@ describe('ProjectsEffects', () => {
     projectsService = {
       getProjects: jest.fn(),
       createProject: jest.fn(),
+      updateProject: jest.fn(),
       deleteProject: jest.fn(),
     };
 
@@ -75,10 +71,17 @@ describe('ProjectsEffects', () => {
   });
 
   it('should dispatch getProjectsSuccess when getProjects succeeds', async () => {
-    const response: ProjectsResponse = {
-      projects: [createProject({ id: '1' })],
-      totalCount: 1,
-      stats: {
+    const response: SearchResponse<Project, ProjectAggregateStats> = {
+      data: [createProject({ id: '1' })],
+      pagination: {
+        pageIndex: 1,
+        pageSize: 25,
+        totalItems: 1,
+        totalPages: 1,
+        hasPrevious: true,
+        hasNext: false,
+      },
+      meta: {
         totalActiveProjects: 1,
         totalAvgCompletion: 80,
       },
@@ -91,10 +94,7 @@ describe('ProjectsEffects', () => {
 
     expect(result).toEqual(
       ProjectsActions.getProjectsSuccess({
-        projects: response.projects,
-        totalCount: 1,
-        totalActiveProjects: 1,
-        totalAvgCompletion: 80,
+        response,
         append: true,
       })
     );
@@ -115,10 +115,17 @@ describe('ProjectsEffects', () => {
   });
 
   it('should flag append as false when requesting the first page', async () => {
-    const response: ProjectsResponse = {
-      projects: [createProject({ id: '42' })],
-      totalCount: 1,
-      stats: {
+    const response: SearchResponse<Project, ProjectAggregateStats> = {
+      data: [createProject({ id: '42' })],
+      pagination: {
+        pageIndex: 0,
+        pageSize: 10,
+        totalItems: 1,
+        totalPages: 1,
+        hasPrevious: false,
+        hasNext: false,
+      },
+      meta: {
         totalActiveProjects: 1,
         totalAvgCompletion: 50,
       },
@@ -131,10 +138,7 @@ describe('ProjectsEffects', () => {
 
     expect(result).toEqual(
       ProjectsActions.getProjectsSuccess({
-        projects: response.projects,
-        totalCount: 1,
-        totalActiveProjects: 1,
-        totalAvgCompletion: 50,
+        response,
         append: false,
       })
     );
@@ -163,6 +167,34 @@ describe('ProjectsEffects', () => {
 
     expect(result).toEqual(ProjectsActions.createProjectFailure({ error }));
     expect(toastService.error).toHaveBeenCalledWith('Error creating project - Fail', 'toastError-createProject', 5000);
+  });
+
+  it('should dispatch updateProjectSuccess and toast success', async () => {
+    const project = createProject({ id: '1', name: 'Updated' });
+    projectsService.updateProject.mockReturnValue(of(project));
+
+    const resultPromise = firstValueFrom(effects.updateProject$);
+    actions$.next(ProjectsActions.updateProject({ id: '1', project: { name: 'Updated' } }));
+    const result = await resultPromise;
+
+    expect(result).toEqual(ProjectsActions.updateProjectSuccess({ project }));
+    expect(toastService.success).toHaveBeenCalledWith('Project updated successfully');
+  });
+
+  it('should dispatch updateProjectFailure and toast error', async () => {
+    const error = { error: { title: 'UpdateFail' } };
+    projectsService.updateProject.mockReturnValue(throwError(() => error));
+
+    const resultPromise = firstValueFrom(effects.updateProject$);
+    actions$.next(ProjectsActions.updateProject({ id: '1', project: { name: 'test' } }));
+    const result = await resultPromise;
+
+    expect(result).toEqual(ProjectsActions.updateProjectFailure({ error }));
+    expect(toastService.error).toHaveBeenCalledWith(
+      'Error updating project - UpdateFail',
+      'toastError-updateProject',
+      5000
+    );
   });
 
   it('should dispatch deleteProjectSuccess and toast success', async () => {

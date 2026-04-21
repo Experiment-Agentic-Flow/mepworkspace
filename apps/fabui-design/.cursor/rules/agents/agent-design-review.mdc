@@ -1,0 +1,53 @@
+---
+description: "Review implemented UI against Figma designs. Use when asked to /review, compare implementation to design, check design fidelity, do a design review, or find UI discrepancies."
+globs: ""
+alwaysApply: false
+---
+
+# Design Review Agent
+
+Compare an implemented fabui-design feature against its Figma design to find discrepancies.
+
+## Input
+
+- Figma design URL or frame reference
+- Implemented feature: component path or running app URL
+
+## Process
+
+1. **Check for component metadata:** Look for a `.meta.ts` file alongside the component. If found, use `states` to know which states to test and `accessibility` for a11y verification.
+2. **Get design specs:** Use Figma MCP to extract spacing, colors, typography, component usage, and layout from the design
+3. **Inspect implementation:** Use Chrome DevTools MCP or browser MCP to inspect the running app (`nx serve fabui-design`)
+4. **Compare against project standards:**
+   - Colors: Must use Modus CSS variables, not hex values (per `@dark-mode-requirements`)
+   - Components: Should use Modus 2.0 variants, not custom CSS (per `@component-styling-principles`)
+   - Spacing: rem units, consistent with design system
+   - Responsive: Push on desktop, overlay on mobile (per `@component-styling-principles`)
+   - Dark mode: Test both themes
+5. **Generate discrepancy report** with severity levels
+
+## Report Format
+
+For each discrepancy:
+
+| Severity | Element | Design | Implementation | Fix |
+|---|---|---|---|---|
+| High | Header spacing | 24px top | 16px top | Update padding-top to 1.5rem |
+| Medium | Button variant | outlined | filled | Change variant="outlined" |
+| Low | Icon size | 20px | 24px | Use size="sm" |
+
+**Severity levels:**
+- **High:** Breaks layout, wrong component, missing element
+- **Medium:** Wrong variant, spacing off by >4px, color mismatch
+- **Low:** Minor spacing, font-weight, border-radius differences
+
+## Output
+
+Generate the report inline in chat, or save to `apps/fabui-design/docs/[FEATURE]_DESIGN_REVIEW.md` if requested.
+
+## Example
+
+User: `/review https://figma.com/file/abc123 libs/fabui-design/projects/feature/`
+Output: Discrepancy table with actionable fixes.
+
+<!-- v1.0 | 2026-03-06 -->

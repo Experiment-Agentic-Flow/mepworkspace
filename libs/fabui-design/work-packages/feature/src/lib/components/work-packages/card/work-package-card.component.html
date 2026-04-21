@@ -21,7 +21,7 @@
         ></modus-wc-checkbox>
       }
       <div class="card-title">
-        <span class="wp-id">{{ workPackage().id }}</span>
+        <span class="wp-id">{{ workPackage().packageId }}</span>
         @if (project()) {
           <span class="project-name">{{ project().name }}</span>
         }
@@ -139,27 +139,26 @@
       }
     </div>
 
-    <!-- Split indicator badge -->
-    @if (isSplitWP) {
-      <modus-wc-tooltip [content]="'This is a split portion of ' + workPackage().splitFromId">
-        <div class="split-indicator">
-          <modus-wc-icon name="content_copy" decorative size="sm" class="notranslate"></modus-wc-icon>
-          <span>Split</span>
-        </div>
-      </modus-wc-tooltip>
-    }
   </div>
 
-  <!-- Multi-work-area badge (bottom right) -->
-  @if (isMultiWorkshop) {
-    <modus-wc-button
-      variant="borderless"
-      size="sm"
-      custom-class="multi-workshop-badge"
-      [title]="'This package appears in ' + totalInstances() + ' workshops. Click to highlight all.'"
-      (buttonClick)="onMultiWorkshopBadgeClick($event)"
-    >
-      {{ multiWorkshopBadge }}
-    </modus-wc-button>
+  <!-- Bottom-right badges -->
+  @if (isSplitWP && totalSplitSiblings() > 0) {
+    <modus-wc-tooltip [content]="'Split portion of ' + workPackage().splitFromId + '. Click to highlight siblings.'">
+      <button
+        class="split-badge"
+        (click)="onSplitBadgeClick($event)"
+      >
+        {{ splitBadgeText }}
+      </button>
+    </modus-wc-tooltip>
+  } @else if (isMultiWorkshop) {
+    <modus-wc-tooltip [content]="'Appears in ' + totalInstances() + ' workshops. Click to highlight all.'">
+      <button
+        class="multi-workshop-badge"
+        (click)="onMultiWorkshopBadgeClick($event)"
+      >
+        {{ multiWorkshopBadge }}
+      </button>
+    </modus-wc-tooltip>
   }
 </div>
