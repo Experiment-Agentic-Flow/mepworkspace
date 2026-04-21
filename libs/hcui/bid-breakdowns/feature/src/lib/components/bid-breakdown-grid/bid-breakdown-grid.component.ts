@@ -72,7 +72,7 @@ export class BidBreakdownGridComponent implements OnInit {
   private readonly authenticateApi = inject(AuthenticateApi);
   private readonly gridViewsApi = inject(GridViewsApi);
   private readonly router = inject(Router);
-  
+
   private readonly selectedEstimateName = computed(() => this.estimatesApi.selectedEstimate()?.name ?? '');
   private readonly bidBreakdownName = computed(
     () => this.bidBreakdownFacade.selectedBidBreakdownDefinition()?.name ?? ''
@@ -150,6 +150,7 @@ export class BidBreakdownGridComponent implements OnInit {
       estimateName: this.selectedEstimateName(),
       bidBreakdownName: this.bidBreakdownName(),
       currencySymbol: this.gridOptions.currencySymbol,
+      columns: this.gridOptions.columns,
     });
   }
 
