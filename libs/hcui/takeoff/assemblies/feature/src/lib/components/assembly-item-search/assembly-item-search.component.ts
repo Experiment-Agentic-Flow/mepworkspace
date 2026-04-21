@@ -40,7 +40,6 @@ export class AssemblyItemSearchComponent implements OnInit, OnDestroy {
   isAlive = true;
   isSpinnerVisible = false;
   unsubscribe$ = new Subject<void>();
-  private coreTakeoffFacade = inject(CoreTakeoffFacade);
 
   @Output() closeAssemblyItemSearch = new EventEmitter();
 
@@ -65,7 +64,8 @@ export class AssemblyItemSearchComponent implements OnInit, OnDestroy {
     private translocoService: TranslocoService,
     private toastService: MepToastService,
     private assemblyMapper: AssemblyMapperService,
-    private authenticateApi: AuthenticateApi
+    private authenticateApi: AuthenticateApi,
+    private coreTakeoffFacade: CoreTakeoffFacade
   ) {}
 
   ngOnInit() {
