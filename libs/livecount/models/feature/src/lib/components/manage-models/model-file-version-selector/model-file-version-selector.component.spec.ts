@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { ModelFileVersionSelectorComponent } from './model-file-version-selector.component';
 import { ModelsService } from '@hcworkspace/livecount/models/data-access';
+import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
@@ -10,6 +11,7 @@ import { FILE_TYPE, FOLDER_TYPE, ConnectFileOrFolderItem } from '@hcworkspace/sh
 import {
   ConnectFileVersion,
   FileProcessingStatus,
+  Model3D,
   ProcessedStatusCode,
   VersionTreeNode,
 } from '@hcworkspace/livecount/models/model';
@@ -40,6 +42,8 @@ describe('ModelFileVersionSelectorComponent', () => {
   let featureFlagsApiMock: FeatureFlagsApi;
   let estimatesApiMock: EstimatesApi;
   let customerApiMock: CustomerApi;
+  let modelsFacadeMock: ModelsFacade;
+  let models$: BehaviorSubject<Model3D[]>;
   let filesAndFolders$: BehaviorSubject<any[]>;
   let selectedProject$: BehaviorSubject<any>;
 
@@ -68,6 +72,7 @@ describe('ModelFileVersionSelectorComponent', () => {
   beforeEach(() => {
     filesAndFolders$ = new BehaviorSubject<any[]>([]);
     selectedProject$ = new BehaviorSubject(mockProject);
+    models$ = new BehaviorSubject<Model3D[]>([]);
 
     modelsServiceMock = MockService(ModelsService, {
       getFileVersions: jest.fn().mockReturnValue(of(mockSingleVersion)),
@@ -94,6 +99,10 @@ describe('ModelFileVersionSelectorComponent', () => {
       selectedCustomerId: signal('customer-1'),
     });
 
+    modelsFacadeMock = MockService(ModelsFacade, {
+      models$,
+    });
+
     (mapToConnectFileOrFolderItems as jest.Mock).mockReturnValue([mockFileItem]);
 
     TestBed.configureTestingModule({
@@ -117,6 +126,7 @@ describe('ModelFileVersionSelectorComponent', () => {
         { provide: FeatureFlagsApi, useValue: featureFlagsApiMock },
         { provide: EstimatesApi, useValue: estimatesApiMock },
         { provide: CustomerApi, useValue: customerApiMock },
+        { provide: ModelsFacade, useValue: modelsFacadeMock },
       ],
     });
 
@@ -307,6 +317,7 @@ describe('ModelFileVersionSelectorComponent', () => {
         description: 'model.ifc',
         versionName: 'model.ifc',
         fileId: 'file-1',
+        isAdded: false,
         isDisabled: false,
       };
 
@@ -333,6 +344,7 @@ describe('ModelFileVersionSelectorComponent', () => {
         description: 'model.ifc',
         versionName: 'model.ifc',
         fileId: 'file-1',
+        isAdded: false,
         isDisabled: false,
       };
 
@@ -355,5 +367,125 @@ describe('ModelFileVersionSelectorComponent', () => {
     it('should point to the attachments route', () => {
       expect(component.documentManagerRouteLink).toEqual('/attachments');
     });
+  });
+
+  describe('mapToTreeNodes isAdded handling', () => {
+    const mockModel = {
+      id: 'model-1',
+      estimateId: 'estimate-1',
+      status: 'complete',
+      activeProperties: [],
+      groupingDefinition: [],
+      selectedItemTypes: [],
+      activeVersion: {
+        connectFileId: 'file-1',
+        connectVersionId: 'v1',
+        name: 'model.ifc',
+        versionNumber: 1,
+        isModelConverted: true,
+        uploadedAt: '2026-01-01',
+      },
+      versions: [],
+    } as Model3D;
+
+    it('should set isAdded to true on single-version node when model is already loaded', fakeAsync(() => {
+      models$.next([mockModel]);
+      fixture.detectChanges();
+
+      (modelsServiceMock.getFileProcessingStatus as jest.Mock).mockReturnValue(
+        of({ fileId: 'file-1', status: ProcessedStatusCode } as FileProcessingStatus)
+      );
+
+      let treeNodes = [] as any[];
+      component.filesVersionsTreeNodes$.subscribe((nodes) => {
+        treeNodes = nodes;
+      });
+
+      component.activateFolder('root-folder-1');
+      tick();
+
+      expect(treeNodes.length).toBe(1);
+      expect(treeNodes[0].isAdded).toBe(true);
+    }));
+
+    it('should set isAdded to false on single-version node when no matching model is loaded', fakeAsync(() => {
+      models$.next([]);
+      fixture.detectChanges();
+
+      (modelsServiceMock.getFileProcessingStatus as jest.Mock).mockReturnValue(
+        of({ fileId: 'file-1', status: ProcessedStatusCode } as FileProcessingStatus)
+      );
+
+      let treeNodes = [] as any[];
+      component.filesVersionsTreeNodes$.subscribe((nodes) => {
+        treeNodes = nodes;
+      });
+
+      component.activateFolder('root-folder-1');
+      tick();
+
+      expect(treeNodes.length).toBe(1);
+      expect(treeNodes[0].isAdded).toBe(false);
+    }));
+
+    it('should set isAdded per version in multi-version nodes based on matching connectVersionId', fakeAsync(() => {
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      (featureFlagsApi.getFlagStatus as jest.Mock).mockReturnValue(signal(true));
+
+      // Model loaded with version v1 active
+      models$.next([mockModel]);
+
+      fixture = TestBed.createComponent(ModelFileVersionSelectorComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      (modelsServiceMock.getFileVersions as jest.Mock).mockReturnValue(of(mockVersions));
+      (modelsServiceMock.getFileProcessingStatus as jest.Mock).mockReturnValue(
+        of({ fileId: 'file-1', status: ProcessedStatusCode } as FileProcessingStatus)
+      );
+
+      let treeNodes = [] as any[];
+      component.filesVersionsTreeNodes$.subscribe((nodes) => {
+        treeNodes = nodes;
+      });
+
+      component.activateFolder('root-folder-1');
+      tick();
+
+      expect(treeNodes.length).toBe(1);
+      const parentNode = treeNodes[0];
+      // v1 matches mockModel.activeVersion.connectVersionId
+      expect(parentNode.items[0].isAdded).toBe(true);
+      // v2 does not match
+      expect(parentNode.items[1].isAdded).toBe(false);
+    }));
+
+    it('should set isAdded to false for all multi-version items when no models are loaded', fakeAsync(() => {
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      (featureFlagsApi.getFlagStatus as jest.Mock).mockReturnValue(signal(true));
+
+      models$.next([]);
+
+      fixture = TestBed.createComponent(ModelFileVersionSelectorComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      (modelsServiceMock.getFileVersions as jest.Mock).mockReturnValue(of(mockVersions));
+      (modelsServiceMock.getFileProcessingStatus as jest.Mock).mockReturnValue(
+        of({ fileId: 'file-1', status: ProcessedStatusCode } as FileProcessingStatus)
+      );
+
+      let treeNodes = [] as any[];
+      component.filesVersionsTreeNodes$.subscribe((nodes) => {
+        treeNodes = nodes;
+      });
+
+      component.activateFolder('root-folder-1');
+      tick();
+
+      const parentNode = treeNodes[0];
+      expect(parentNode.items[0].isAdded).toBe(false);
+      expect(parentNode.items[1].isAdded).toBe(false);
+    }));
   });
 });
