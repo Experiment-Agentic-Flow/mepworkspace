@@ -31,35 +31,27 @@
 
         <dxi-column caption="Mapped by" cellTemplate="originCellTemplate" dataField="origin"></dxi-column>
 
-        <div *dxTemplate="let cellData of 'sourceFieldCellTemplate'" class="source-field-cell" mepSampleValuesOverflow #overflow="sampleValuesOverflow">
+        <div *dxTemplate="let cellData of 'sourceFieldCellTemplate'"  class="source-field-cell" mepSampleValuesOverflow #overflow="sampleValuesOverflow">
           <div class="source-field-name">{{ cellData.data.sourceField }}</div>
           <div class="sample-values">
-            @if (overflow.collapsedSampleValues()[cellData.data.sourceField]) {
-              @let visibleCount = overflow.visibleValuesCount()[cellData.data.sourceField] || 1;
-              @for (val of cellData.data.sampleValues.slice(0, visibleCount); track $index; let isLast = $last) {
+            <div [attr.data-row-id]="cellData.data.sourceField">
+              @let visibleCount = overflow.visibleValuesCount()[cellData.data.sourceField];
+              @let isCollapsed = overflow.collapsedSampleValues()[cellData.data.sourceField];
+              @let displayCount = isCollapsed ? (visibleCount || 1) : cellData.data.sampleValues.length;
+              @for (val of cellData.data.sampleValues.slice(0, displayCount); track $index; let isLast = $last) {
                 <span class="sample-chip">{{ val }}</span>
                 @if (!isLast) {
                   <span>, </span>
                 }
               }
-              @if (cellData.data.sampleValues.length > visibleCount) {
-                <modus-wc-tooltip [content]="cellData.data.sampleValues.slice(visibleCount).join(', ')" position="bottom">
-                  <div class="sample-values-more">+{{ cellData.data.sampleValues.length - visibleCount }}</div>
+              @if (isCollapsed && cellData.data.sampleValues.length > displayCount) {
+                <modus-wc-tooltip [content]="cellData.data.sampleValues.slice(displayCount).join(', ')" position="bottom">
+                  <div class="sample-values-more">+{{ cellData.data.sampleValues.length - displayCount }}</div>
                 </modus-wc-tooltip>
               }
-            } @else {
-              <div [attr.data-row-id]="cellData.data.sourceField">
-                @for (val of cellData.data.sampleValues; track $index; let isLast = $last) {
-                  <span class="sample-chip">{{ val }}</span>
-                  @if (!isLast) {
-                    <span>, </span>
-                  }
-                }
-              </div>
-            }
+            </div>
           </div>
         </div>
-
         <div *dxTemplate="let cellData of 'targetFieldsCellTemplate'">
           <div class="target-field-cell">
             <dx-tag-box

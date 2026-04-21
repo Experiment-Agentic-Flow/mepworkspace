@@ -5,6 +5,7 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
+  min-height: 72px;
 
   .source-field-name {
     font-size: $font-size-14;
@@ -14,14 +15,15 @@
 
   .sample-values {
     color: $col_neutral_gray_6;
-    display: flex;
     font-size: $font-size-12;
     font-weight: $font-weight-regular;
-    gap: 2px;
     line-height: 20px;
 
     > div {
+      align-items: center;
+      display: flex;
       overflow: hidden;
+      gap: 2px;
       white-space: nowrap;
     }
 
@@ -269,7 +271,7 @@
       .dx-datagrid.dx-gridbase-container {
         .dx-datagrid-content tr.dx-data-row {
           td {
-            vertical-align: middle;
+            vertical-align: top;
             div.dx-template-wrapper:not(.dx-tag-content) {
               height: auto;
 
