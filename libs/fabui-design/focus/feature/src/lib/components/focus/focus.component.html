@@ -22,7 +22,7 @@
           @if (focusType() === 'workPackage' && focusLevel() === 'assembly') {
             <modus-wc-button
               variant="borderless"
-              color="secondary"
+              color="primary"
               size="xs"
               icon-only
               aria-label="Back to Work Package"
@@ -33,13 +33,13 @@
           } @else {
             <modus-wc-button
               variant="borderless"
-              color="secondary"
+              color="primary"
               size="xs"
               icon-only
               aria-label="Back to 3D Viewer"
               (buttonClick)="navigateBack()"
             >
-              <modus-wc-icon name="arrow_back" decorative size="sm"></modus-wc-icon>
+              <modus-wc-icon name="collapse" decorative size="sm"></modus-wc-icon>
             </modus-wc-button>
           }
         }
@@ -49,6 +49,28 @@
         } @else {
           <span class="panel-title">Assembly Focus</span>
         }
+
+        <div class="header-settings-anchor" (click)="$event.stopPropagation()">
+          <modus-wc-button
+            variant="borderless"
+            color="primary"
+            size="xs"
+            icon-only
+            aria-label="View Settings"
+            (buttonClick)="toggleModeSettings()"
+          >
+            <modus-wc-icon name="settings" decorative size="sm"></modus-wc-icon>
+          </modus-wc-button>
+
+          <fabui-mode-settings-dropdown
+            style="top: 100%; left: auto; right: 0"
+            [isOpen]="showModeSettings()"
+            [currentOverride]="currentModeOverride()"
+            [stateDefaults]="currentStateDefaults()"
+            (overrideChanged)="onModeSettingsChanged($event)"
+            (closed)="onModeSettingsClosed()"
+          />
+        </div>
       </div>
 
       <!-- Panel Body -->
@@ -80,7 +102,7 @@
                   [showActions]="false"
                   [assemblyCount]="wpAssemblyCount()"
                   [allAssemblies]="storeAssemblies()"
-                  [assemblySubFocusId]="null"
+                  [assemblySubFocusId]="viewerSelectedAssemblyId()"
                   (assemblyClicked)="onAssemblySelected($event)"
                   (assemblySelected)="onAssemblySelected($event)"
                   (assemblyOpenInFocusRequested)="onAssemblyDrillDown($event)"
@@ -111,6 +133,7 @@
                     [isActive]="true"
                     [isFocused]="false"
                     [showFocusAction]="false"
+                    [showOpenInFocusAction]="false"
                     [showDeleteAction]="false"
                     [allowModelSourcedActions]="false"
                   >
@@ -128,6 +151,7 @@
                   [isActive]="true"
                   [isFocused]="false"
                   [showFocusAction]="false"
+                  [showOpenInFocusAction]="false"
                   [showDeleteAction]="false"
                   [allowModelSourcedActions]="false"
                 >
