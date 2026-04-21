@@ -369,7 +369,7 @@ export class RepriceCostLibraryItem {
     const clWbsItem = this.getCLItemWbsDetail(item, estimateItem, fieldName);
     const estUnassigned = (!estimateWbsItem || estimateWbsItem.isUnassignedWbsItem);
     const clUnassigned = (!clWbsItem || clWbsItem.isUnassignedWbsItem);
-
+    
     let updateAssignment = false;
     if (clUnassigned || estUnassigned) {
       updateAssignment = clUnassigned !== estUnassigned;
@@ -377,7 +377,7 @@ export class RepriceCostLibraryItem {
       updateAssignment = estimateWbsItem.id !== clWbsItem.id;
     }
 
-    if (updateAssignment) {
+    if (updateAssignment && estimateWbsItem) {  // really should always have a estimateWbsItem, even if it is just the unassigned item
       const costLibrary = this.costLibraries.find(cl => cl.id === item.libraryId);
       const isWbsLinkedToCL = costLibrary && costLibrary.workBreakdownTypeIds.find(id => id === estimateWbsItem.wbsType.wbsHierarchy.id)?.length > 0;
       if (isWbsLinkedToCL) {

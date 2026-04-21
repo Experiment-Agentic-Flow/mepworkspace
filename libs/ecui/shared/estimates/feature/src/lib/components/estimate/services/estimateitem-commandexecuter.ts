@@ -252,7 +252,6 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
       if (this.queryRepriceEstimateItem(undefined, arg)) {
         const modalAdapter = this._modalAdapters?.find((mw) => mw.id === 'repriceModal');
         const selectetdRows = this.viewState.getSelectedRows();
-        let calculateTotalsPage = false;
         for (let ix = 0; ix < selectetdRows.length; ix++) {
           let rowData = selectetdRows[ix].dataItem as EstimateItem;
           estimateItemsForRepricing.push(rowData);
@@ -260,14 +259,18 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
         }
 
         modalAdapter.confirmClicked = (event: { repriceDetails: RepriceDetails }) => {
-          try {
-            data.selectedFields = event.repriceDetails.fieldNames;
-            event.repriceDetails.estimateItems = estimateItemsForRepricing;
-            this.saveUserSettingsRepriceFields(event.repriceDetails.fieldNames);
+          data.selectedFields = event.repriceDetails.fieldNames;
+          event.repriceDetails.estimateItems = estimateItemsForRepricing;
+          this.saveUserSettingsRepriceFields(event.repriceDetails.fieldNames);
 
-            const repriceEstimateItem = new RepriceEstimateItem(this._itemService,this._costLibraryFacade, this._modalAdapters, this.translation);
-            repriceEstimateItem.getRepricedEstItemsObservable$.subscribe((result) => {
-              if (result) {
+          const repriceEstimateItem = new RepriceEstimateItem(this._itemService,this._costLibraryFacade, this._modalAdapters, this.translation);
+          repriceEstimateItem.getRepricedEstItemsObservable$.pipe(take(1)).subscribe((result) => {
+            if (result) {
+              let calculateTotalsPage = false;
+              try {
+                vrm.estimateDataAccess.batchUpdateBegin();
+                this.undoRedoStack.startBlock(vrm.uiContext, ChangeType.Update, ChangeMethod.Reprice);
+
                 result.repricedItemIds.forEach((repricedItemId) => {
                   let estimateItem = result.estimateItems.find((x) => x.id === repricedItemId);
                   if (estimateItem) {
@@ -283,28 +286,26 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
                       calculateTotalsPage = true;
                   }
                 });
+              } finally {
+                this.undoRedoStack.endBlock();
+                vrm.estimateDataAccess.batchUpdateEnd();
 
-                vrm.estimateDataAccess.batchUpdateBegin();
-                this.undoRedoStack.startBlock(vrm.uiContext, ChangeType.Update, ChangeMethod.Reprice);
-                const message = this.translation.translate<string>('estimates.snackbar.estimateItemsUpdated', {
-                  changedCount: result.repricedItemIds.length,
-                  selectedCount: result.selectedItemIds.length,
-                });
-
-                this.showSnackBar(event.repriceDetails.toShowSnackBar, message);
+                if (calculateTotalsPage)
+                  vrm.calculateTotalsPage();                
               }
 
-              repriceEstimateItem.applyRepricing(event.repriceDetails);
-            });
-          } finally {
-            this.undoRedoStack.endBlock();
-            vrm.estimateDataAccess.batchUpdateEnd();
-          }
+              const message = this.translation.translate<string>('estimates.snackbar.estimateItemsUpdated', {
+                changedCount: result.repricedItemIds.length,
+                selectedCount: result.selectedItemIds.length,
+              });
+
+              this.showSnackBar(event.repriceDetails.toShowSnackBar, message);
+            }
+          });
+
+          repriceEstimateItem.applyRepricing(event.repriceDetails);
 
           modalAdapter.hide();
-
-          if (calculateTotalsPage)
-            vrm.calculateTotalsPage();
         };
 
         modalAdapter.cancelClicked = (estimateItemsForRepricing) => {
@@ -378,14 +379,15 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
 
           const repriceCostLibraryItem = new RepriceCostLibraryItem(this._itemService, this._costTypeService,this._costLibraryFacade, this._modalAdapters, this.translation);
           
-          repriceCostLibraryItem.getRepricedCLItemsObservable$.subscribe((result) => {
+          repriceCostLibraryItem.getRepricedCLItemsObservable$.pipe(take(1)).subscribe((result) => {
             this.costLibraryItemsBatchUpdate(
               result.costTypesToAdd,
               result.itemsToUpdate,
               result.repricedItemIds.length,
               result.selectedItemIds.length,
               event.repriceDetails.toShowSnackBar
-            )
+            );
+
           });
           
           repriceCostLibraryItem.repriceCostLibraryItem(event.repriceDetails);
