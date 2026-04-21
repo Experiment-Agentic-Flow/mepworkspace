@@ -5,7 +5,7 @@ import { CostItem, EstimateItem, WbsItem } from '@hcworkspace/ecui/shared/estima
 import { FieldPath, nameof } from '@hcworkspace/ecui/utils-common';
 import { ColumnInfo, DataType, SimpleColumnInfo } from '@hcworkspace/ecui/utils-common-model';
 import { RecalcOnChanges } from '@hcworkspace/ecui/shared/components';
-import { Subject } from 'rxjs';
+import { Subject, take } from 'rxjs';
 import { ModalAdapter } from '@hcworkspace/ecui/ui-common';
 import { selectionInfo, SourceInfo } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { RepriceDetails } from './RepriceEstimateItem';
@@ -30,11 +30,11 @@ export class RepriceCostLibraryItem {
   items:ItemDto[];
   costCenterSelectionInfoList: selectionInfo[];
   private readonly _modalAdapters: ModalAdapter[];
-  private getRepricedCLItemsSubject = new Subject<any>();
+  public getRepricedCLItemsSubject = new Subject<any>();
   public getRepricedCLItemsObservable$ = this.getRepricedCLItemsSubject.asObservable();
 
-  private estimateItemIndexSubject = new Subject<number>();
-  private estimateItemIndexObservable$ = this.estimateItemIndexSubject.asObservable();
+  estimateItemIndexSubject = new Subject<number>();
+  estimateItemIndexObservable$ = this.estimateItemIndexSubject.asObservable();
   estimateItemIndex = 0;
   wbsOrOtherItemsRepriced = false;
   costItemsRepriced = false;
@@ -169,19 +169,17 @@ export class RepriceCostLibraryItem {
       
       }
     }
-    this.estimateItemIndexObservable$.subscribe((index) => {
+    this.estimateItemIndexObservable$.pipe(take(1)).subscribe((index) => {
       if (this.estimateItems && this.estimateItems[index]) {
         this.itemPatches = new JsonPatch();
         const estimateItem = this.estimateItems[index];
         const item = this.items.find((x: { id: string }) => x.id === estimateItem.costLibraryItemId);
         if(item) {
-        this.checkClItemCostTypeForUpdate(item, estimateItem, costItemFieldNames);
+          this.checkClItemCostTypeForUpdate(item, estimateItem, costItemFieldNames);
+        } else{        
+          this.repricedCLItems(this.itemRepriced, estimateItem);        
+          this.getNextEstimateItem();
         }
-        else{        
-        this.repricedCLItems(this.itemRepriced, estimateItem);        
-        this.getNextEstimateItem();
-        }
-
       }
     });
     if (costItemFieldNames.length > 0) {

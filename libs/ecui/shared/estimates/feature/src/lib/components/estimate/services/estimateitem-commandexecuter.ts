@@ -219,7 +219,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
     public queryRepriceEstimateItem(state: CommandState, arg?: any): boolean {
       let canReprice = false;
 
-      // feature unavalable until costLibraries has loaded
+      // feature unavailable until costLibraries has loaded
       if (this.costLibraries) {
         const selection = this.viewState.getSelection();
         if (selection.isRowSelection) {
@@ -337,7 +337,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
     public queryRepriceCostLibraryItem(state: CommandState, arg?: any): boolean {
       let canReprice = false;
       
-      // feature unavalable until these have loaded
+      // feature unavailable until these have loaded
       if (this.costLibraries && this.costTypeDtos) {      
         const selection = this.viewState.getSelection();
         if (selection.isRowSelection) {
