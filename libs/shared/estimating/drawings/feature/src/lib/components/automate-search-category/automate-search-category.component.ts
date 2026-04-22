@@ -112,9 +112,10 @@ export class AutomateSearchCategoryComponent {
       name: this.translateCategoryName(catName),
       checked: true,
     }));
+    const industry = this.estimatesApi.selectedEstimateIndustry();
 
     const orderedCategories =
-      this.industry === Industry.Electrical
+      industry === Industry.Electrical
         ? orderedElectricalAutocountAiCategories
         : orderedMechanicalSheetMetalAutocountAiCategories;
 
@@ -131,8 +132,6 @@ export class AutomateSearchCategoryComponent {
   selectedScheduleItems: AiScheduleItem[] = [];
   showInProgressSpinner: boolean = false;
   areCheckedCategories = false;
-
-  readonly industry = this.estimatesApi.selectedEstimateIndustry();
 
   constructor(
     private drawingsFacade: DrawingsFacade,
@@ -245,19 +244,15 @@ export class AutomateSearchCategoryComponent {
     });
 
     const selectedDrawingsUrls: AiDrawing[] = selectedDrawings
-      .map((x) => {
-        return { pngDrawingUrl: x.pngPath, pdfDrawingUrl: x.pdfPath };
-      })
-      .filter((x) => !!x.pngDrawingUrl);
-
-    const selectedDrawingsUrl: string[] = selectedDrawings.map((x) => x.pngPath).filter((x) => !!x);
+      .filter((x) => !!x.pngPath)
+      .map((x) => ({ pngDrawingUrl: x.pngPath, pdfDrawingUrl: x.pdfPath }));
 
     const selectedCategories = this.categories()
       .filter((x) => x.checked)
       .map((x) => x.id);
 
     if (
-      selectedDrawingsUrl.length === 0 ||
+      selectedDrawingsUrls.length === 0 ||
       (selectedCategories.length === 0 && this.selectedScheduleItems.length === 0)
     ) {
       this.onClose.emit();
