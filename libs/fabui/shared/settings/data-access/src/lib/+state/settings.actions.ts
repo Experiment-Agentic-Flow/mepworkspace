@@ -16,7 +16,10 @@ export const createWorkshopSuccess = createAction(
   '[FabSettings] Create Workshop Success',
   props<{ workshop: Workshop }>()
 );
-export const createWorkshopFailure = createAction('[FabSettings] Create Workshop Failure', props<{ error: unknown }>());
+export const createWorkshopFailure = createAction(
+  '[FabSettings] Create Workshop Failure',
+  props<{ error: unknown; isConflict: boolean }>()
+);
 
 export const updateWorkshop = createAction(
   '[FabSettings] Update Workshop',
@@ -26,7 +29,10 @@ export const updateWorkshopSuccess = createAction(
   '[FabSettings] Update Workshop Success',
   props<{ workshop: Workshop }>()
 );
-export const updateWorkshopFailure = createAction('[FabSettings] Update Workshop Failure', props<{ error: unknown }>());
+export const updateWorkshopFailure = createAction(
+  '[FabSettings] Update Workshop Failure',
+  props<{ error: unknown; isConflict: boolean }>()
+);
 
 export const patchWorkshopName = createAction(
   '[FabSettings] Patch Workshop Name',
@@ -38,7 +44,7 @@ export const patchWorkshopNameSuccess = createAction(
 );
 export const patchWorkshopNameFailure = createAction(
   '[FabSettings] Patch Workshop Name Failure',
-  props<{ error: unknown }>()
+  props<{ error: unknown; isConflict: boolean }>()
 );
 
 export const deleteWorkshop = createAction(

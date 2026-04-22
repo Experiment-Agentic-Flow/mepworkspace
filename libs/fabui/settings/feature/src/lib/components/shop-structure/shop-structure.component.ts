@@ -43,6 +43,8 @@ export class ShopStructureComponent implements OnInit {
 
   readonly workshops = signal<ShopStructureWorkshopItem[]>([]);
   private readonly nextWorkshopId = signal(0);
+  private readonly pendingWorkshopIndex = signal<number | null>(null);
+  readonly conflictWorkshopIndex = signal<number | null>(null);
 
   public readonly working = signal(false);
 
@@ -60,7 +62,23 @@ export class ShopStructureComponent implements OnInit {
       this.workshops.set(mappedWorkshops);
       this.nextWorkshopId.set(Math.max(0, ...mappedWorkshops.map((w) => w.index)) + 1);
       this.working.set(false);
+      this.pendingWorkshopIndex.set(null);
+      this.conflictWorkshopIndex.set(null);
     });
+
+    this.settingsFacade.createWorkshopFailure$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(({ isConflict }) => {
+      this.handleWorkshopMutationFailure(isConflict);
+    });
+
+    this.settingsFacade.updateWorkshopFailure$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(({ isConflict }) => {
+      this.handleWorkshopMutationFailure(isConflict);
+    });
+
+    this.settingsFacade.patchWorkshopNameFailure$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(({ isConflict }) => {
+        this.handleWorkshopMutationFailure(isConflict);
+      });
   }
 
   ngOnInit(): void {
@@ -76,6 +94,7 @@ export class ShopStructureComponent implements OnInit {
       { index, name: '', workshopId: undefined, draftName: '', isEditing: true, isNew: true },
     ]);
     this.nextWorkshopId.set(index + 1);
+    this.conflictWorkshopIndex.set(null);
     this.focusEditorForWorkshop(index);
   }
 
@@ -90,6 +109,7 @@ export class ShopStructureComponent implements OnInit {
       })
     );
 
+    this.conflictWorkshopIndex.set(null);
     this.focusEditorForWorkshop(index);
   }
 
@@ -105,6 +125,10 @@ export class ShopStructureComponent implements OnInit {
         return { ...item, draftName: truncated };
       })
     );
+
+    if (this.conflictWorkshopIndex() === index) {
+      this.conflictWorkshopIndex.set(null);
+    }
   }
 
   confirmWorkshop(index: number): void {
@@ -120,6 +144,8 @@ export class ShopStructureComponent implements OnInit {
 
     if (workshop.isNew) {
       this.working.set(true);
+      this.pendingWorkshopIndex.set(index);
+      this.conflictWorkshopIndex.set(null);
       this.settingsFacade.createWorkshop({ name: nextName }, 'settings.workshop-create');
       return;
     }
@@ -129,7 +155,8 @@ export class ShopStructureComponent implements OnInit {
     }
 
     this.working.set(true);
-    setTimeout(() => this.working.set(false), 2000); // Drop this timeout once the PATCH endpoint is implemented
+    this.pendingWorkshopIndex.set(index);
+    this.conflictWorkshopIndex.set(null);
     this.settingsFacade.updateWorkshop(workshop.workshopId, { name: nextName }, 'settings.workshop-update');
   }
 
@@ -147,6 +174,14 @@ export class ShopStructureComponent implements OnInit {
         return [{ ...item, draftName: item.name, isEditing: false }];
       })
     );
+
+    if (this.conflictWorkshopIndex() === index) {
+      this.conflictWorkshopIndex.set(null);
+    }
+
+    if (this.pendingWorkshopIndex() === index) {
+      this.pendingWorkshopIndex.set(null);
+    }
   }
 
   isDraftValid(item: ShopStructureWorkshopItem): boolean {
@@ -167,6 +202,24 @@ export class ShopStructureComponent implements OnInit {
       this.working.set(true);
       this.settingsFacade.deleteWorkshop(workshop.workshopId, 'settings.workshop-delete');
     }
+  }
+
+  hasConflictError(index: number): boolean {
+    return this.conflictWorkshopIndex() === index;
+  }
+
+  private handleWorkshopMutationFailure(isConflict: boolean): void {
+    this.working.set(false);
+
+    const pendingIndex = this.pendingWorkshopIndex();
+    if (!isConflict || pendingIndex === null) {
+      this.pendingWorkshopIndex.set(null);
+      return;
+    }
+
+    this.conflictWorkshopIndex.set(pendingIndex);
+    this.pendingWorkshopIndex.set(null);
+    this.focusEditorForWorkshop(pendingIndex);
   }
 
   private focusEditorForWorkshop(index: number): void {

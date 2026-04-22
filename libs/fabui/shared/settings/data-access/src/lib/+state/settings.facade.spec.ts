@@ -186,17 +186,17 @@ describe('SettingsFacade', () => {
   it('should expose createWorkshopFailure$', async () => {
     const resultPromise = firstValueFrom(facade.createWorkshopFailure$);
 
-    actions$.next(SettingsActions.createWorkshopFailure({ error: { status: 500 } }));
+    actions$.next(SettingsActions.createWorkshopFailure({ error: { status: 500 }, isConflict: false }));
 
-    await expect(resultPromise).resolves.toBeDefined();
+    await expect(resultPromise).resolves.toMatchObject({ isConflict: false });
   });
 
   it('should expose updateWorkshopFailure$', async () => {
     const resultPromise = firstValueFrom(facade.updateWorkshopFailure$);
 
-    actions$.next(SettingsActions.updateWorkshopFailure({ error: { status: 500 } }));
+    actions$.next(SettingsActions.updateWorkshopFailure({ error: { status: 500 }, isConflict: false }));
 
-    await expect(resultPromise).resolves.toBeDefined();
+    await expect(resultPromise).resolves.toMatchObject({ isConflict: false });
   });
 
   it('should expose patchWorkshopNameSuccess$', async () => {
@@ -211,9 +211,9 @@ describe('SettingsFacade', () => {
   it('should expose patchWorkshopNameFailure$', async () => {
     const resultPromise = firstValueFrom(facade.patchWorkshopNameFailure$);
 
-    actions$.next(SettingsActions.patchWorkshopNameFailure({ error: { status: 500 } }));
+    actions$.next(SettingsActions.patchWorkshopNameFailure({ error: { status: 500 }, isConflict: false }));
 
-    await expect(resultPromise).resolves.toBeDefined();
+    await expect(resultPromise).resolves.toMatchObject({ isConflict: false });
   });
 
   it('should expose deleteWorkshopFailure$', async () => {

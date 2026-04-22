@@ -13,11 +13,11 @@ export class SettingsFacade {
   readonly error$: Observable<unknown>;
 
   readonly createWorkshopSuccess$: Observable<{ workshop: Workshop }>;
-  readonly createWorkshopFailure$: Observable<void>;
+  readonly createWorkshopFailure$: Observable<{ error: unknown; isConflict: boolean }>;
   readonly updateWorkshopSuccess$: Observable<{ workshop: Workshop }>;
-  readonly updateWorkshopFailure$: Observable<void>;
+  readonly updateWorkshopFailure$: Observable<{ error: unknown; isConflict: boolean }>;
   readonly patchWorkshopNameSuccess$: Observable<{ workshop: Workshop }>;
-  readonly patchWorkshopNameFailure$: Observable<void>;
+  readonly patchWorkshopNameFailure$: Observable<{ error: unknown; isConflict: boolean }>;
   readonly deleteWorkshopSuccess$: Observable<{ id: string }>;
   readonly deleteWorkshopFailure$: Observable<void>;
 

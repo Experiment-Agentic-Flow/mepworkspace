@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SettingsFacade } from '@hcworkspace/fabui/shared/settings/data-access';
 import { TRANSLOCO_SCOPE, TranslocoTestingModule } from '@jsverse/transloco';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 
 import { SettingsPageComponent } from './settings-page.component';
 
@@ -49,6 +49,9 @@ describe('SettingsPageComponent', () => {
               { id: '2', name: 'Fabrication Bay B' },
               { id: '3', name: 'Assembly Floor' },
             ]),
+            createWorkshopFailure$: EMPTY,
+            updateWorkshopFailure$: EMPTY,
+            patchWorkshopNameFailure$: EMPTY,
             getWorkshops: jest.fn(),
           },
         },

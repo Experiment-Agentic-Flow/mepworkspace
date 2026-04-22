@@ -25,6 +25,7 @@
               <input
                 #workshopEditorInput
                 class="shop-structure__name-input"
+                [class.shop-structure__name-input--error]="hasConflictError(workshop.index)"
                 [value]="workshop.draftName"
                 [attr.data-index]="workshop.index"
                 [attr.maxlength]="maxNameLength"
@@ -34,7 +35,14 @@
                 (keydown.escape)="cancelWorkshopEdit(workshop.index)"
                 type="text"
               />
-              <div class="shop-structure__counter">{{ workshop.draftName.length }} / {{ maxNameLength }}</div>
+              <div class="shop-structure__meta-row">
+                @if (hasConflictError(workshop.index)) {
+                  <div class="shop-structure__error" role="alert">
+                    {{ 'settings.shopStructure.validation.nameDuplicate' | transloco }}
+                  </div>
+                }
+                <div class="shop-structure__counter">{{ workshop.draftName.length }} / {{ maxNameLength }}</div>
+              </div>
             </div>
 
             <div class="shop-structure__row-actions">
