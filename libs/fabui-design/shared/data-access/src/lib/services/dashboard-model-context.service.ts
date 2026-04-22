@@ -4,6 +4,8 @@ export interface DashboardModelContext {
   trimbleConnectProjectId: string;
   modelId: string;
   modelName: string;
+  /** When true, skip post-load full-model `fitToView` (see viewer `skipPostLoadFit` query / Focus pipeline). */
+  skipPostLoadFit?: boolean;
 }
 
 /**

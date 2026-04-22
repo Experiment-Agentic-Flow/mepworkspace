@@ -167,11 +167,30 @@ export function filterModelPanelBomParts(
   });
 }
 
+/** Collects Revit UniqueIds from filtered BOM rows for ConnectivityIndexService → viewer entity IDs. */
 export function getVisibleElementIdsForFilters(parts: ModelPanelBomPart[], filterState: ModelFilterState): string[] {
   const filteredParts = filterModelPanelBomParts(parts, filterState);
-  return filteredParts
-    .map((part) => part.id || part.globalId || part.elementId || '')
-    .filter((id): id is string => Boolean(id));
+  const out: string[] = [];
+  const seen = new Set<string>();
+
+  for (const part of filteredParts) {
+    const revitIds = part.revitElementIds;
+    if (revitIds?.length) {
+      for (const id of revitIds) {
+        if (id?.trim() && !seen.has(id)) {
+          seen.add(id);
+          out.push(id);
+        }
+      }
+      continue;
+    }
+    const fallback = part.id || part.globalId || part.elementId || '';
+    if (fallback.trim() && !seen.has(fallback)) {
+      seen.add(fallback);
+      out.push(fallback);
+    }
+  }
+  return out;
 }
 
 export function shouldApplyViewerFilter(filterState: ModelFilterState): boolean {

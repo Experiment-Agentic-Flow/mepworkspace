@@ -107,7 +107,7 @@ export const updateAssembly = createAction('[Assembly] Update Assembly', props<{
 
 export const updateAssemblySuccess = createAction(
   '[Assembly] Update Assembly Success',
-  props<{ assembly: IFabItem }>()
+  props<{ assembly: IFabItem; previousId?: string }>()
 );
 
 export const updateAssemblyFailure = createAction('[Assembly] Update Assembly Failure', props<{ error: string }>());

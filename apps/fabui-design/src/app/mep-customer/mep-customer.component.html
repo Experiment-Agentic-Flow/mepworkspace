@@ -7,11 +7,11 @@
   @if ((customers$ | async)?.length > 1) {
     <div class="row py-2">
       <div class="card text-center">
-        <div class="card-body company-form" *transloco="let t; read: 'customer'">
-          <h1 id="company-title">{{ t('chooseYourCompany') }}</h1>
+        <div class="card-body company-form">
+          <h1 id="company-title">Choose Your Company</h1>
           <form id="company-form" (submit)="onCompanySelectionFormSubmit($event)">
             <label id="company-select-label" class="selectLabel companyLabel" for="company-select-input">
-              {{ t('company') }}
+              Company
             </label>
 
             @if (customers) {
@@ -38,14 +38,14 @@
 
             <div class="license-container">
               <label id="company-license" class="selectLabel">
-                {{ t('license') }}
+                License
               </label>
               <div id="customerSku"> {{ selectedCustomer.sku }}</div>
             </div>
 
             <div class="button-container">
               <button id="company-submit" type="submit" class="btn btn-primary submitButton">
-                {{ t('continue') }}
+                Continue
               </button>
             </div>
           </form>
