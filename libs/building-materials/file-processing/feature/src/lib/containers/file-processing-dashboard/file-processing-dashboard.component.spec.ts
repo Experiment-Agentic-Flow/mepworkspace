@@ -139,6 +139,39 @@ describe('FileProcessingDashboardComponent', () => {
     });
   });
 
+  describe('collapseAll()', () => {
+    it('should call collapseAll on the dashboard grid child', () => {
+      const mockGrid = { collapseAll: jest.fn() };
+      jest.spyOn(component, 'dashboardGrid').mockReturnValue(mockGrid as any);
+
+      component.collapseAll();
+
+      expect(mockGrid.collapseAll).toHaveBeenCalled();
+    });
+
+    it('should not throw when dashboardGrid is undefined', () => {
+      jest.spyOn(component, 'dashboardGrid').mockReturnValue(undefined);
+
+      expect(() => component.collapseAll()).not.toThrow();
+    });
+  });
+
+  describe('allExpanded', () => {
+    it('should return false when dashboardGrid is undefined', () => {
+      jest.spyOn(component, 'dashboardGrid').mockReturnValue(undefined);
+
+      expect(component.allExpanded()).toBe(false);
+    });
+
+    it('should return the allExpanded signal value from the grid', () => {
+      const { signal } = jest.requireActual<typeof import('@angular/core')>('@angular/core');
+      const mockGrid = { allExpanded: signal(true) };
+      jest.spyOn(component, 'dashboardGrid').mockReturnValue(mockGrid as any);
+
+      expect(component.allExpanded()).toBe(true);
+    });
+  });
+
   describe('ngOnDestroy()', () => {
     it('should stop polling service when component is destroyed', () => {
       fixture.destroy();

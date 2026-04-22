@@ -8,20 +8,22 @@
     [columnMinWidth]="120"
     [dataSource]="files()"
     [height]="'calc(100vh - 160px)'"
+    keyExpr="fileNo"
     [scrolling]="{ useNative: false, showScrollbar: 'onHover' }"
     [showRowLines]="true"
     [showColumnLines]="false"
     (onCellPrepared)="onGroupCellPrepared($event)"
+    (onRowExpanded)="onRowExpanded($event)"
+    (onRowCollapsed)="onRowCollapsed($event)"
   >
     <dxo-paging [pageSize]="20" />
     <dxo-pager [showNavigationButtons]="true" [visible]="true" />
-    <dxo-grouping expandMode="rowClick" [allowCollapsing]="true" [autoExpandAll]="false"></dxo-grouping>
+    <dxo-grouping expandMode="rowClick" [allowCollapsing]="true"></dxo-grouping>
 
     <dxi-column
       dataField="manufacturerName"
       groupCellTemplate="manufacturerGroupTemplate"
       name="manufacturerGroup"
-      [autoExpandGroup]="true"
       [groupIndex]="0"
     />
     <div *dxTemplate="let data of 'manufacturerGroupTemplate'" class="manufacturer-group-template ml-3">

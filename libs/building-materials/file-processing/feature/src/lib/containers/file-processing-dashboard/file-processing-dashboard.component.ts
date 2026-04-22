@@ -1,5 +1,6 @@
 import {
   Component,
+  computed,
   CUSTOM_ELEMENTS_SCHEMA,
   effect,
   inject,
@@ -47,6 +48,7 @@ export class FileProcessingDashboardComponent implements OnInit, OnDestroy {
   readonly dashboardGrid = viewChild(FileProcessingDashboardGridComponent);
 
   readonly files = toSignal(this.fileProcessingFacade.fileProcessingJobs$, { initialValue: [] as FileJob[] });
+  readonly allExpanded = computed(() => this.dashboardGrid()?.allExpanded() ?? false);
 
   ngOnInit(): void {
     effect(
@@ -69,5 +71,9 @@ export class FileProcessingDashboardComponent implements OnInit, OnDestroy {
 
   expandAll(): void {
     this.dashboardGrid()?.expandAll();
+  }
+
+  collapseAll(): void {
+    this.dashboardGrid()?.collapseAll();
   }
 }

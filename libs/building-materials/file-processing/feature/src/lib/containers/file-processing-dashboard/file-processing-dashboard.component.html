@@ -8,9 +8,10 @@
           id="expand-all-btn"
           custom-class="mr-4"
           variant="outlined"
-          (click)="expandAll()"
+          (click)="allExpanded() ? collapseAll() : expandAll()"
         >
-          <modus-wc-icon name="expand" size="xs"></modus-wc-icon>Expand all</modus-wc-button
+          <modus-wc-icon [name]="allExpanded() ? 'collapse' : 'expand'" size="xs"></modus-wc-icon>
+          {{ allExpanded() ? 'Collapse all' : 'Expand all' }}</modus-wc-button
         >
         <modus-wc-button id="open-modal-btn" (click)="openModal()">
           <modus-wc-icon name="upload" size="xs"></modus-wc-icon>Upload file</modus-wc-button
