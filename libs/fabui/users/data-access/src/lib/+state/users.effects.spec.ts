@@ -4,7 +4,7 @@ import { ReplaySubject, of, throwError } from 'rxjs';
 
 import * as UsersActions from './users.actions';
 import { UsersEffects } from './users.effects';
-import { UsersService } from '../services/users.services';
+import { UsersService } from '../services/users.service';
 
 describe('UsersEffects', () => {
   let actions$: ReplaySubject<any>;

@@ -245,7 +245,7 @@ All storage operations are wrapped in `try/catch` blocks:
 ## Testing
 
 Unit tests live at:
-`libs/fabui/shared/web-storage/data-access/src/lib/services/web-storage.services.spec.ts`
+`libs/fabui/shared/web-storage/data-access/src/lib/services/web-storage.service.spec.ts`
 
 Run with:
 
