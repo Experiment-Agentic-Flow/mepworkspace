@@ -3,7 +3,6 @@ import { ExportChangesDetails } from '@hcworkspace/building-materials-publicatio
 
 @Pipe({
   name: 'fileChangesTotal',
-  standalone: true,
 })
 export class FileChangesTotalPipe implements PipeTransform {
   transform(changesDetails: ExportChangesDetails): string {
