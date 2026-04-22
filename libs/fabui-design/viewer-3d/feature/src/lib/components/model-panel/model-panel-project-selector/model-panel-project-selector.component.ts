@@ -1,13 +1,13 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { extractModusValue } from '@hcworkspace/fabui-design/shared/util';
-import { ModusWcSelectComponent } from '@hcworkspace/fabui-design/ui-components';
+import { ModusWcLoaderComponent, ModusWcSelectComponent } from '@hcworkspace/fabui-design/ui-components';
 import { Project } from '@hcworkspace/shared/platform/projects/model';
 
 @Component({
   selector: 'fabui-model-panel-project-selector',
   standalone: true,
-  imports: [CommonModule, ModusWcSelectComponent],
+  imports: [CommonModule, ModusWcLoaderComponent, ModusWcSelectComponent],
   templateUrl: './model-panel-project-selector.component.html',
   styleUrl: './model-panel-project-selector.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

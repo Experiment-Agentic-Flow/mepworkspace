@@ -1,24 +1,46 @@
 <fabui-modal
   [visible]="visible()"
   title="Release to Shop"
-  width="480px"
+  width="560px"
   maxHeight="80vh"
   (closed)="onCancel()"
 >
   <div class="modal-content">
+    <p class="intro-text">
+      Work packages will be released to the shop and routed to work areas using your routing rules. Packages with no matching tag or
+      material will appear in <strong>Unassigned</strong>.
+    </p>
+
     <div class="summary-section">
       <div class="summary-item success">
-        <modus-wc-icon name="check_circle" decorative size="md"></modus-wc-icon>
-        <div class="summary-text">
+        <modus-wc-icon name="check_circle" decorative size="sm"></modus-wc-icon>
+        <div class="summary-text summary-text--inline">
           <span class="count">{{ eligibleCount() }}</span>
           <span class="label">packages will be released</span>
         </div>
       </div>
 
+      @if (eligibleCount() > 0) {
+        <div class="routing-summary">
+          @if (autoAssignPreviewCount() > 0) {
+            <div class="routing-pill assigned">
+              <modus-wc-icon name="location_on" decorative size="sm"></modus-wc-icon>
+              <span>{{ autoAssignPreviewCount() }} auto-assigned to work area(s)</span>
+            </div>
+          }
+          @if (unassignedPreviewCount() > 0) {
+            <div class="routing-pill unassigned">
+              <modus-wc-icon name="help" decorative size="sm"></modus-wc-icon>
+              <span>{{ unassignedPreviewCount() }} to Unassigned</span>
+            </div>
+          }
+        </div>
+      }
+
       @if (skippedCount() > 0) {
         <div class="summary-item warning">
-          <modus-wc-icon name="info" decorative size="md"></modus-wc-icon>
-          <div class="summary-text">
+          <modus-wc-icon name="info" decorative size="sm"></modus-wc-icon>
+          <div class="summary-text summary-text--inline">
             <span class="count">{{ skippedCount() }}</span>
             <span class="label">packages will be skipped (already released or missing due date)</span>
           </div>
@@ -26,25 +48,84 @@
       }
     </div>
 
-    @if (eligiblePackages().length > 0) {
-      <div class="packages-list">
-        <h4>Packages to be released:</h4>
-        <ul>
-          @for (pkg of eligiblePackages(); track pkg.id) {
-            <li>{{ pkg.name }}</li>
+    @if (assignedPreviewRows().length > 0) {
+      <div class="packages-section">
+        <h4>Auto-assigned work areas</h4>
+        <ul class="assignment-list">
+          @for (row of assignedPreviewRows(); track row.id) {
+            <li class="assignment-row">
+              <div class="wp-line">
+                <span class="wp-name">{{ row.name }}</span>
+                <span class="wp-id">{{ row.packageId }}</span>
+              </div>
+              <div class="badges">
+                @for (area of row.areas; track $index) {
+                  <span
+                    class="work-area-badge"
+                    [style.--badge-accent]="area.waColor ?? 'var(--modus-wc-color-primary, #0063a3)'"
+                    [attr.title]="area.workshopName ? area.workAreaName + ' · ' + area.workshopName : area.workAreaName"
+                  >
+                    {{ area.workAreaName }}
+                    @if (area.workshopName) {
+                      <span class="workshop-hint">({{ area.workshopName }})</span>
+                    }
+                  </span>
+                }
+              </div>
+            </li>
+          }
+        </ul>
+      </div>
+    }
+
+    @if (unassignedPreviewRows().length > 0) {
+      <div class="packages-section unassigned-section">
+        <div class="unassigned-callout" role="note">
+          <modus-wc-icon name="info" decorative size="sm"></modus-wc-icon>
+          <p>
+            These packages have no matching routing rule (and no default metal fallback). They will appear in the
+            <strong>Unassigned</strong> column until you assign them manually.
+          </p>
+        </div>
+        <h4>Unassigned after release</h4>
+        <ul class="assignment-list plain">
+          @for (row of unassignedPreviewRows(); track row.id) {
+            <li class="assignment-row">
+              <div class="wp-line">
+                <span class="wp-name">{{ row.name }}</span>
+                <span class="wp-id">{{ row.packageId }}</span>
+              </div>
+            </li>
           }
         </ul>
       </div>
     }
 
     @if (skippedPackages().length > 0) {
-      <div class="packages-list skipped">
-        <h4>Packages to be skipped:</h4>
-        <ul>
+      <div class="skipped-packages-section">
+        <h4 class="skipped-packages-section__title">Packages to be skipped</h4>
+        <ul class="skipped-packages-list" role="list">
           @for (pkg of skippedPackages(); track pkg.id) {
-            <li>
-              <span>{{ pkg.name }}</span>
-              <span class="status-label">({{ pkg.status }})</span>
+            <li class="skipped-packages-list__row">
+              @if (pkg.isReleasedToShop) {
+                <modus-wc-icon name="warehouse" decorative size="sm" class="skipped-packages-list__icon"></modus-wc-icon>
+              } @else {
+                <modus-wc-icon name="schedule" decorative size="sm" class="skipped-packages-list__icon"></modus-wc-icon>
+              }
+              <div class="skipped-packages-list__body">
+                <div class="skipped-packages-list__line">
+                  <span class="skipped-packages-list__name">{{ pkg.name }}</span>
+                  <span class="skipped-packages-list__id">{{ pkg.packageId }}</span>
+                </div>
+                <div class="skipped-packages-list__meta">
+                  <span class="skipped-packages-list__status">{{ pkg.status }}</span>
+                  @if (pkg.isReleasedToShop) {
+                    <span class="skipped-packages-list__reason">Already released to shop</span>
+                  } @else {
+                    <span class="skipped-packages-list__reason">Due date required before release</span>
+                  }
+                </div>
+              </div>
             </li>
           }
         </ul>

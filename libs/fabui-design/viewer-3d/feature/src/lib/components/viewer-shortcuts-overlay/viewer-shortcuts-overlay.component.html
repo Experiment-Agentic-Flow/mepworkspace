@@ -52,42 +52,44 @@
           </span>
           <span class="shortcut-label">Select element</span>
         </div>
-        <div class="shortcut-row">
-          <span class="kbd-group">
-            <kbd>{{ modifierKey() }}</kbd>
-            <span class="kbd-separator">+</span>
-            <kbd>Click</kbd>
-          </span>
-          <span class="shortcut-label">Multi-select</span>
-        </div>
-        <div class="shortcut-row">
-          <span class="kbd-group">
-            <kbd>Tab</kbd>
-          </span>
-          <span class="shortcut-label">Grow selection</span>
-        </div>
-        <div class="shortcut-row">
-          <span class="kbd-group">
-            <kbd>Shift</kbd>
-            <span class="kbd-separator">+</span>
-            <kbd>Tab</kbd>
-          </span>
-          <span class="shortcut-label">Grow backward</span>
-        </div>
-        <div class="shortcut-row">
-          <span class="kbd-group">
-            <kbd>Shift</kbd>
-            <span class="kbd-separator">+</span>
-            <kbd>Click</kbd>
-          </span>
-          <span class="shortcut-label">Select path</span>
-        </div>
-        <div class="shortcut-row">
-          <span class="kbd-group">
-            <kbd>Esc</kbd>
-          </span>
-          <span class="shortcut-label">Cancel path mode</span>
-        </div>
+        @if (showAutoSelectionShortcuts()) {
+          <div class="shortcut-row">
+            <span class="kbd-group">
+              <kbd>{{ modifierKey() }}</kbd>
+              <span class="kbd-separator">+</span>
+              <kbd>Click</kbd>
+            </span>
+            <span class="shortcut-label">Multi-select</span>
+          </div>
+          <div class="shortcut-row">
+            <span class="kbd-group">
+              <kbd>Tab</kbd>
+            </span>
+            <span class="shortcut-label">Grow selection</span>
+          </div>
+          <div class="shortcut-row">
+            <span class="kbd-group">
+              <kbd>Shift</kbd>
+              <span class="kbd-separator">+</span>
+              <kbd>Tab</kbd>
+            </span>
+            <span class="shortcut-label">Grow backward</span>
+          </div>
+          <div class="shortcut-row">
+            <span class="kbd-group">
+              <kbd>Shift</kbd>
+              <span class="kbd-separator">+</span>
+              <kbd>Click</kbd>
+            </span>
+            <span class="shortcut-label">Select path</span>
+          </div>
+          <div class="shortcut-row">
+            <span class="kbd-group">
+              <kbd>Esc</kbd>
+            </span>
+            <span class="shortcut-label">Cancel path mode</span>
+          </div>
+        }
       </div>
     </div>
   </div>

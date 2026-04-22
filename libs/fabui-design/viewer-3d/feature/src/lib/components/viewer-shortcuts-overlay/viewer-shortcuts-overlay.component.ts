@@ -24,6 +24,7 @@ export class ViewerShortcutsOverlayComponent {
   private readonly overlayState = inject(AssemblyViewerOverlayStateService);
 
   readonly isCompact = input<boolean>(false);
+  readonly showAutoSelectionShortcuts = input<boolean>(true);
 
   readonly isOpen = signal(false);
   readonly modifierKey = computed(() =>

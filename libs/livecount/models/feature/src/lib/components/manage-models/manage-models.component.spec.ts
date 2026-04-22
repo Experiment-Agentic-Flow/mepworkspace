@@ -9,10 +9,11 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { of } from 'rxjs';
 import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
-import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { ItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { SelectModelItemTypesComponent } from './select-item-types/select-model-item-types.component';
 import { ModelFileVersionSelectorComponent } from './model-file-version-selector/model-file-version-selector.component';
+import { AddModelVersionDetails } from '@hcworkspace/livecount/models/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 @Component({ selector: 'mep-select-model-item-types', standalone: true, template: '' })
 class MockSelectModelItemTypesComponent {
@@ -127,8 +128,9 @@ describe(ManageModelsComponent.name, () => {
     });
   });
 
-  describe('onAddModel()', () => {
+  describe('onConfirm()', () => {
     let processModelSpy: jest.SpyInstance;
+    let processModelVersionSpy: jest.SpyInstance;
     let emitCloseSpy: jest.SpyInstance;
     const mockModelDetails = {
       allFilesPromises: [
@@ -136,36 +138,37 @@ describe(ManageModelsComponent.name, () => {
           blob: new Blob(['test content'], { type: 'text/plain' }),
           fileName: 'test_file.rvt',
           connectFileId: 'test_connect_id',
+          versionId: 'test_version_id',
         }),
       ],
       selectedEstimateId: 'test_estimate_id',
       selectedProjectId: 'test_project_id',
       selectedCustomerId: 'test_customer_id',
-      selectedItemTypes: [],
     };
     beforeEach(() => {
       createComponent();
       processModelSpy = jest.spyOn(component, 'processModel').mockImplementation();
+      processModelVersionSpy = jest.spyOn(component, 'processModelVersion').mockImplementation();
       emitCloseSpy = jest.spyOn(component.close, 'emit');
       // Initialize the component's selectedModelDetails
       component.selectedModelDetails = { ...mockModelDetails };
     });
 
     it('should process model with correct model details', async () => {
-      await component.onAddModel();
+      await component.onConfirm();
 
       expect(processModelSpy).toHaveBeenCalled();
       expect(component.selectedModelDetails).toEqual(mockModelDetails);
     });
 
     it('should emit close event', async () => {
-      await component.onAddModel();
+      await component.onConfirm();
 
       expect(emitCloseSpy).toHaveBeenCalledTimes(1);
     });
 
     it('should call processModel', async () => {
-      await component.onAddModel();
+      await component.onConfirm();
 
       expect(processModelSpy).toHaveBeenCalledTimes(1);
     });
@@ -176,21 +179,27 @@ describe(ManageModelsComponent.name, () => {
       });
 
       it('should emit close event', async () => {
-        await component.onAddModel();
+        await component.onConfirm();
 
         expect(emitCloseSpy).toHaveBeenCalledTimes(1);
       });
 
       it('should not call processModel', async () => {
-        await component.onAddModel();
+        await component.onConfirm();
 
         expect(processModelSpy).not.toHaveBeenCalled();
+      });
+
+      it('should call processModelVersion', async () => {
+        await component.onConfirm();
+
+        expect(processModelVersionSpy).toHaveBeenCalledTimes(1);
       });
 
       it('should return early without processing model details', async () => {
         const initialModelDetails = component.selectedModelDetails;
 
-        await component.onAddModel();
+        await component.onConfirm();
 
         expect(component.selectedModelDetails).toBe(initialModelDetails);
         expect(processModelSpy).not.toHaveBeenCalled();
@@ -203,13 +212,19 @@ describe(ManageModelsComponent.name, () => {
       });
 
       it('should call processModel', async () => {
-        await component.onAddModel();
+        await component.onConfirm();
 
         expect(processModelSpy).toHaveBeenCalledTimes(1);
       });
 
+      it('should not call processModelVersion', async () => {
+        await component.onConfirm();
+
+        expect(processModelVersionSpy).not.toHaveBeenCalled();
+      });
+
       it('should emit close event after processing', async () => {
-        await component.onAddModel();
+        await component.onConfirm();
 
         expect(processModelSpy).toHaveBeenCalled();
         expect(emitCloseSpy).toHaveBeenCalledTimes(1);
@@ -228,7 +243,83 @@ describe(ManageModelsComponent.name, () => {
       await component.cancelAddModel();
 
       expect(emitCloseSpy).toHaveBeenCalledTimes(1);
-      expect(modelsFacade.CancelAddModel).toHaveBeenCalledTimes(1);
+      expect(modelsFacade.cancelAddModel).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('processModelVersion()', () => {
+    beforeEach(() => {
+      createComponent();
+    });
+
+    it('should read the first file and call modelsFacade.addModelVersion with correct data', async () => {
+      let capturedFileReader: any;
+      jest.spyOn(global, 'FileReader' as any).mockImplementation(() => {
+        capturedFileReader = {
+          readAsDataURL: jest.fn(),
+          result: 'data:image/png;base64,abc123',
+          onloadend: null,
+        };
+        return capturedFileReader;
+      });
+
+      component.modelId = 'existing-model-id';
+      component.selectedModelDetails = {
+        allFilesPromises: [
+          Promise.resolve({
+            blob: new Blob(['model data'], { type: 'application/octet-stream' }),
+            fileName: 'updated_model.rvt',
+            connectFileId: 'new-connect-file-id',
+            versionId: 'new-version-id',
+          }),
+        ],
+        selectedEstimateId: 'estimate_id',
+        selectedProjectId: 'project_id',
+        selectedCustomerId: 'customer_id',
+      };
+
+      component.processModelVersion();
+
+      // Allow Promise.all and .then() microtasks to drain
+      await new Promise((resolve) => setTimeout(resolve, 0));
+
+      // Manually trigger FileReader.onloadend as JSDOM does not implement it
+      capturedFileReader.onloadend();
+
+      const expectedDetails: AddModelVersionDetails = {
+        modelId: 'existing-model-id',
+        connectFileId: 'new-connect-file-id',
+        versionId: 'new-version-id',
+        name: 'updated_model.rvt',
+        thumbnailPath: 'data:image/png;base64,abc123',
+      };
+      expect(modelsFacade.addModelVersion).toHaveBeenCalledWith(expectedDetails);
+    });
+
+    it('should not call addModelVersion if allFilesPromises resolves to empty array', async () => {
+      component.selectedModelDetails = {
+        allFilesPromises: [],
+        selectedEstimateId: 'estimate_id',
+        selectedProjectId: 'project_id',
+        selectedCustomerId: 'customer_id',
+      };
+
+      await component.processModelVersion();
+
+      expect(modelsFacade.addModelVersion).not.toHaveBeenCalled();
+    });
+
+    it('should not call addModelVersion when a file promise rejects', async () => {
+      component.selectedModelDetails = {
+        allFilesPromises: [Promise.reject('load error')],
+        selectedEstimateId: 'estimate_id',
+        selectedProjectId: 'project_id',
+        selectedCustomerId: 'customer_id',
+      };
+
+      await component.processModelVersion();
+
+      expect(modelsFacade.addModelVersion).not.toHaveBeenCalled();
     });
   });
 
@@ -284,6 +375,7 @@ describe(ManageModelsComponent.name, () => {
           blob: new Blob(['test content'], { type: 'text/plain' }),
           fileName: 'test_file.rvt',
           connectFileId: 'test_connect_id',
+          versionId: 'test_version_id',
         }),
       ],
       selectedEstimateId: 'test_estimate_id',

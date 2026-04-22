@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, OnDestroy, Output } from '@angular/core';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { Guid } from 'guid-typescript';
-import { AddModelDetails } from '@hcworkspace/livecount/models/model';
+import { AddModelDetails, AddModelVersionDetails } from '@hcworkspace/livecount/models/model';
 import { ItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { filter, Subject, take } from 'rxjs';
@@ -27,7 +27,8 @@ import { CommonModule } from '@angular/common';
 })
 export class ManageModelsComponent implements OnDestroy {
   @Input() isAddNewVersion = false;
-  @Input() modelName = '';
+  @Input() modelName: string;
+  @Input() modelId: string;
   @Output() close = new EventEmitter();
   selectedItemTypes: ItemType[] = [];
   isMetricJob: boolean = false;
@@ -85,27 +86,49 @@ export class ManageModelsComponent implements OnDestroy {
   }
 
   /**
-   * Handles the confirmation action for adding a model or new version.
+   * Handles the confirmation action for adding a model or a new version of an existing model.
    *
-   * - **Add Model Mode**: Processes and adds the selected model with item types
-   * - **Add New Version Mode**: Currently closes the dialog (functionality is work-in-progress)
-   *
-   * @note The "Add New Version" feature is intentionally incomplete and will be implemented in a future sprint.
-   * @todo Implement version creation logic (validation, file upload, version history update)
+   * - **Add Model Mode**: Processes and adds the selected model with item types.
+   * - **Add New Version Mode**: Resolves the selected file, converts its thumbnail to base64,
+   *   and dispatches an `addModelVersion` action through the facade.
    */
-  async onAddModel(): Promise<void> {
-    // For Add New Version mode: just close the dialog (actual functionality will be implemented later)
-
-    // For Add Model mode: process the model as usual
-    if (!this.isAddNewVersion) {
+  async onConfirm(): Promise<void> {
+    if (this.isAddNewVersion) {
+      this.processModelVersion();
+    } else {
       this.processModel();
     }
     this.emitClose();
   }
 
   public cancelAddModel(): void {
-    this.modelsFacade.CancelAddModel();
+    this.modelsFacade.cancelAddModel();
     this.emitClose();
+  }
+
+  async processModelVersion(): Promise<void> {
+    Promise.all(this.selectedModelDetails.allFilesPromises)
+      .then((files) => {
+        if (files.length > 0) {
+          const file = files[0];
+          const fileReader = new FileReader();
+          fileReader.readAsDataURL(file.blob);
+          fileReader.onloadend = () => {
+            const base64data = fileReader.result as string;
+            const details: AddModelVersionDetails = {
+              modelId: this.modelId,
+              connectFileId: file.connectFileId,
+              versionId: file.versionId,
+              name: file.fileName,
+              thumbnailPath: base64data,
+            };
+            this.modelsFacade.addModelVersion(details);
+          };
+        }
+      })
+      .catch((error) => {
+        console.log(error);
+      });
   }
 
   async processModel(): Promise<void> {

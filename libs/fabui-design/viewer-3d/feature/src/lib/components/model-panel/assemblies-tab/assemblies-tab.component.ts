@@ -12,12 +12,15 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { firstValueFrom, merge } from 'rxjs';
+import { map, take } from 'rxjs/operators';
 import {
   ModusWcButtonComponent,
   ModusWcIconComponent,
   ModusWcAlertComponent,
   ModusWcSwitchComponent,
   ModusWcInputLabelComponent,
+  ModusWcLoaderComponent,
 } from '@hcworkspace/fabui-design/ui-components';
 import {
   IFabItem,
@@ -54,6 +57,7 @@ import { AssemblyListComponent } from './components/assembly-list/assembly-list.
     ModusWcAlertComponent,
     ModusWcSwitchComponent,
     ModusWcInputLabelComponent,
+    ModusWcLoaderComponent,
     SelectionSectionComponent,
     MaterialsSectionComponent,
     AssemblyFormComponent,
@@ -82,6 +86,8 @@ export class AssembliesTabComponent implements OnInit {
   readonly allWorkPackages = input<IFabItem[]>([]);
   readonly colorByMode = input<string>('default');
   readonly hasLoadedModels = input<boolean>(false);
+  /** When false, hide create flows (e.g. non–Corsa–only loads). Viewing/editing existing assemblies stays enabled. */
+  readonly allowFabricationCreate = input<boolean>(true);
 
   // UI state inputs (for persistence across panel close/reopen)
   readonly showCreateFormInput = input<boolean>(false);
@@ -143,6 +149,16 @@ export class AssembliesTabComponent implements OnInit {
         this.batchModeEnabled.set(batchMode);
       }
     });
+
+    effect(
+      () => {
+        if (this.allowFabricationCreate()) return;
+        if (this.showCreateForm()) {
+          void this.onCancelCreate();
+        }
+      },
+      { allowSignalWrites: true },
+    );
 
     // React to external creation-mode exits (e.g. breadcrumb Close button).
     // The state machine may exit creation mode without going through onCancelCreate(),
@@ -267,6 +283,9 @@ export class AssembliesTabComponent implements OnInit {
   // ============================================
 
   async onShowCreateForm(): Promise<void> {
+    if (!this.allowFabricationCreate()) {
+      return;
+    }
     this.editingAssembly.set(null);
     this.selectionBeforeEdit = null;
 
@@ -334,7 +353,7 @@ export class AssembliesTabComponent implements OnInit {
     }
   }
 
-  onFormSubmitted(formData: AssemblyFormData): void {
+  async onFormSubmitted(formData: AssemblyFormData): Promise<void> {
     const elementIds = this.selectedElementIds();
     if (elementIds.length === 0 || !formData.name) {
       return;
@@ -361,7 +380,16 @@ export class AssembliesTabComponent implements OnInit {
       this.viewerStateMachine.exitAssemblyCreation();
       this.viewerStateMachine.setAssignedElementIds(new Set());
 
-      this.viewerStateMachine.applyVisualRules(this.viewerIntegration, this.allAssemblies(), this.allWorkPackages());
+      // Wait for the store to include new element IDs before colorizing; otherwise added parts stay ghosted.
+      await firstValueFrom(
+        merge(
+          this.assemblyFacade.updateAssemblySuccess$.pipe(map(() => void 0)),
+          this.assemblyFacade.updateAssemblyFailure$.pipe(map(() => void 0))
+        ).pipe(take(1))
+      );
+      const assemblies = await firstValueFrom(this.assemblyFacade.allAssemblies$.pipe(take(1)));
+      const workPackages = await firstValueFrom(this.assemblyFacade.allWorkPackages$.pipe(take(1)));
+      await this.viewerStateMachine.applyVisualRules(this.viewerIntegration, assemblies, workPackages);
     } else {
       // ---- Create mode: create a new assembly ----
       const request: AssemblyCreateRequest = {

@@ -58,9 +58,11 @@ span {
 
   &.h5text {
     @include h5text;
+    line-height: 27px;
 
     input {
       @include h5text;
+      line-height: 21px;
     }
 
     button {

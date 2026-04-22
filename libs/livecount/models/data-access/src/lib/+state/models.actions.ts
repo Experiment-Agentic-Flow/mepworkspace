@@ -1,5 +1,7 @@
 import {
   AddModelDetails,
+  AddModelVersionDetails,
+  ConnectFileVersion,
   Model3D,
   Update3DModelRequest,
   UpdateModelVersionFieldRequest,
@@ -10,6 +12,7 @@ export enum ModelsActionTypes {
   LoadModels = '[Models] Load Models',
   ModelsLoaded = '[Models] Models Loaded',
   ModelsLoadError = '[Models] Models Load Error',
+  VersionAvailabilityChecked = '[Models] Version Availability Checked',
   addModel = '[Models] Add Model',
   addModelSuccess = '[Models] Add Model Success',
   addModelError = '[Models] Add Model Error',
@@ -27,15 +30,22 @@ export enum ModelsActionTypes {
   deleteModelsFailure = '[Models] Delete Models Failure',
   createDeleteModelsSignalRConnection = '[Models] Create Delete Models SignalR Connection',
   disconnectDeleteModelsSignalR = '[Models] Disconnect Delete Models SignalR',
-  updateJobModelFileDownloadUrl = '[Models] Update Job Model File Download URL',
+  handleModelConversionSuccess = '[Models] Handle Model Conversion Success',
   updateModelConversionInProgress = '[Models] Update Model Conversion In Progress',
+  addModelVersion = '[Models] Add Model Version',
+  addModelVersionSuccess = '[Models] Add Model Version Success',
+  addModelVersionError = '[Models] Add Model Version Error',
 }
 export const loadModels = createAction(
   ModelsActionTypes.LoadModels,
-  props<{ estimateId: string; includeFileDownloadURL: boolean }>()
+  props<{ estimateId: string; includeFileDownloadURL: boolean; checkNewVersionAvailability: boolean }>()
 );
 export const modelsLoaded = createAction(ModelsActionTypes.ModelsLoaded, props<{ models: Model3D[] }>());
 export const modelsLoadError = createAction(ModelsActionTypes.ModelsLoadError, props<{ error: any }>());
+export const checkVersionAvailability = createAction(
+  ModelsActionTypes.VersionAvailabilityChecked,
+  props<{ fileVersions: { modelId: string; tcVersions: ConnectFileVersion[] }[] }>()
+);
 export const addModel = createAction(ModelsActionTypes.addModel, props<{ model: AddModelDetails }>());
 export const addModelSuccess = createAction(
   ModelsActionTypes.addModelSuccess,
@@ -50,9 +60,9 @@ export const updateModelsSuccess = createAction(
   ModelsActionTypes.updateModelsSuccess,
   props<{ update3DModelsRequest: Update3DModelRequest[] }>()
 );
-export const updateJobModelFileDownloadUrl = createAction(
-  ModelsActionTypes.updateJobModelFileDownloadUrl,
-  props<{ jobModelId: string; downloadUrl: string }>()
+export const handleModelConversionSuccess = createAction(
+  ModelsActionTypes.handleModelConversionSuccess,
+  props<{ jobModelId: string }>()
 );
 export const updateModelsError = createAction(ModelsActionTypes.updateModelsError, props<{ error: any }>());
 export const updateModelVersionField = createAction(
@@ -83,6 +93,18 @@ export const updateModelConversionInProgress = createAction(
   props<{ percentage: number }>()
 );
 
+export const addModelVersion = createAction(
+  ModelsActionTypes.addModelVersion,
+  props<{ details: AddModelVersionDetails }>()
+);
+export const addModelVersionSuccess = createAction(
+  ModelsActionTypes.addModelVersionSuccess,
+  props<{ model: Model3D }>()
+);
+export const addModelVersionError = createAction(
+  ModelsActionTypes.addModelVersionError,
+  props<{ error: any }>()
+);
 
 export const createDeleteModelsSignalRConnection = createAction(ModelsActionTypes.createDeleteModelsSignalRConnection);
 
