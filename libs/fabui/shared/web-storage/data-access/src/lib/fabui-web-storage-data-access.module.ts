@@ -1,12 +1,7 @@
-import { CommonModule } from '@angular/common';
 import { ModuleWithProviders, NgModule } from '@angular/core';
 import { WebStorageDataAccessConfig } from './config/web-storage.config';
 
-@NgModule({
-  imports: [
-    CommonModule,
-  ],
-})
+@NgModule({})
 export class FabuiWebStorageDataAccessModule {
   static forRoot(config: WebStorageDataAccessConfig): ModuleWithProviders<FabuiWebStorageDataAccessModule> {
     return {
