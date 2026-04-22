@@ -9,7 +9,6 @@ import * as TakeoffSelectors from './core-takeoff.selectors';
 import * as TakeoffMeasureAction from './takeoff-measure/takeoff-measure.actions';
 import * as TakeoffPanelAction from './takeoff-panel/takeoff-panel.actions';
 import * as TakeoffPanelQuery from './takeoff-panel/takeoff-panel.selectors';
-import * as TakeoffContextQuery from './takeoff-context/takeoff-context.selectors';
 
 describe('CoreTakeoffFacade', () => {
   let actions$: ReplaySubject<any>;
@@ -54,33 +53,6 @@ describe('CoreTakeoffFacade', () => {
       subject.activeTakeoff$.subscribe((takeoff) => emits.push(takeoff));
 
       expect(emits[0]).toEqual(null);
-    });
-  });
-
-  describe('takeoffContext$', () => {
-    it('should emit the currently takeoff context', () => {
-      const takeoffContext = <any>{
-        isTwoStageCommit: true,
-        isLinkedMeasureCommitted: false,
-      };
-
-      const storeMock = TestBed.inject(MockStore);
-      storeMock.overrideSelector(TakeoffContextQuery.getTakeoffContext, takeoffContext);
-
-      const subject = TestBed.inject(CoreTakeoffFacade);
-      const emits = [];
-      subject.takeoffContext$.subscribe((takeoff) => emits.push(takeoff));
-
-      expect(emits[0]).toEqual(takeoffContext);
-    });
-
-    it('should be able to get the current takeoff context from signal variable', () => {
-      const storeMock = TestBed.inject(MockStore);
-      storeMock.overrideSelector(TakeoffContextQuery.getTakeoffContext, null);
-
-      const subject = TestBed.inject(CoreTakeoffFacade);
-
-      expect(subject.takeoffContext()).toEqual(null);
     });
   });
 

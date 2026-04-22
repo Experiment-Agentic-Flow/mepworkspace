@@ -3,14 +3,8 @@ import { CommonModule } from '@angular/common';
 import { By } from '@angular/platform-browser';
 import { AssemblyItemsFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { AssemblyMapperService } from '@hcworkspace/hcui/takeoff/assemblies/util';
-import {
-  CustomItemGridComponent,
-  HcuiTakeoffCustomItemsFeatureModule,
-} from '@hcworkspace/hcui/takeoff/custom-items/feature';
-import {
-  ContentSearchComponent,
-  SharedContentUnifiedSearchFeatureModule,
-} from '@hcworkspace/shared/content/unified-search/feature';
+import { HcuiTakeoffCustomItemsFeatureModule } from '@hcworkspace/hcui/takeoff/custom-items/feature';
+import { SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
 import {
   SliderPanelComponent,
   SliderPanelTestDoubleComponent,
@@ -27,7 +21,7 @@ import { FavoriteListsSearchConfigFactoryService } from '../../services/favorite
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { NgModule, signal, provideZoneChangeDetection } from '@angular/core';
 import { AssembliesTakeoffSearchConfigFactoryService } from '../../services/assemblies-takeoff-search-config-factory.service';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 
 @NgModule({
   imports: [CommonModule],
@@ -40,20 +34,21 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
   let libraryTakeoffSearchConfigFactoryServiceStub = MockService(LibraryTakeoffSearchConfigFactoryService);
   let favoriteListsSearchConfigFactoryServiceStub = MockService(FavoriteListsSearchConfigFactoryService);
   let assembliesTakeoffSearchConfigFactoryServiceStub = MockService(AssembliesTakeoffSearchConfigFactoryService);
-  const coreTakeoffFacadeMock = MockService(CoreTakeoffFacade);
   let authenticateApi: AuthenticateApi;
+  const itemsFacadeStub = MockService(AssemblyItemsFacade);
 
   beforeEach(async () => {
     const toastServiceStub = MockService(MepToastService);
-    const itemsFacadeStub = MockService(AssemblyItemsFacade);
+    itemsFacadeStub.assemblyCategory = signal(AssemblyCategory.Assembly);
 
-    coreTakeoffFacadeMock.takeoffContext = signal({} as any);
     libraryTakeoffSearchConfigFactoryServiceStub.librarySearchProviderConfigs$ = of(<any>[{ provideName: 'library' }]);
     favoriteListsSearchConfigFactoryServiceStub.favoritesSearchProviderConfigs$ = of(<any>[
       { provideName: 'library' },
       { provideName: 'topaz' },
     ]);
-    assembliesTakeoffSearchConfigFactoryServiceStub.assembliesContentSearchProvidersConfigs$ = of(<any>[{ provideName: 'assemblies' }]);
+    assembliesTakeoffSearchConfigFactoryServiceStub.assembliesContentSearchProvidersConfigs$ = of(<any>[
+      { provideName: 'assemblies' },
+    ]);
     authenticateApi = MockService(AuthenticateApi, {
       get userId() {
         return signal('test-user-id');
@@ -84,7 +79,6 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
           provide: AssembliesTakeoffSearchConfigFactoryService,
           useFactory: () => assembliesTakeoffSearchConfigFactoryServiceStub,
         },
-        { provide: CoreTakeoffFacade, useValue: coreTakeoffFacadeMock },
         { provide: MepToastService, useFactory: () => toastServiceStub },
         { provide: AssemblyItemsFacade, useFactory: () => itemsFacadeStub },
         { provide: AuthenticateApi, useValue: authenticateApi },
@@ -513,8 +507,8 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
           },
         },
       };
-      coreTakeoffFacadeMock.takeoffContext = signal({ isTwoStageCommit: true } as any);
-      
+      itemsFacadeStub.assemblyCategory = signal(AssemblyCategory.Specialized);
+
       component.onAssembliesContentSearchReady(contentSearchOptions);
 
       expect(component.isSpecializedTakeoff()).toBeTruthy();
@@ -553,5 +547,4 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
       expect(itemsFacade.assemblyAdded).toHaveBeenCalledWith('abc456', 'key');
     });
   });
-
 });
