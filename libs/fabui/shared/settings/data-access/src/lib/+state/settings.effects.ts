@@ -9,6 +9,12 @@ export class SettingsEffects {
   private readonly actions$ = inject(Actions);
   private readonly settingsService = inject(SettingsService);
 
+  private isConflictError(error: unknown): boolean {
+    return (
+      typeof error === 'object' && error !== null && 'status' in error && (error as { status?: number }).status === 409
+    );
+  }
+
   getWorkshops$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SettingsActions.getWorkshops),
@@ -31,7 +37,14 @@ export class SettingsEffects {
       mergeMap((action) =>
         this.settingsService.createWorkshop(action.workshop, action.apiMessagesContext).pipe(
           map((workshop) => SettingsActions.createWorkshopSuccess({ workshop })),
-          catchError((error) => of(SettingsActions.createWorkshopFailure({ error })))
+          catchError((error) =>
+            of(
+              SettingsActions.createWorkshopFailure({
+                error,
+                isConflict: this.isConflictError(error),
+              })
+            )
+          )
         )
       )
     )
@@ -43,7 +56,14 @@ export class SettingsEffects {
       mergeMap((action) =>
         this.settingsService.updateWorkshop(action.id, action.workshop, action.apiMessagesContext).pipe(
           map((workshop) => SettingsActions.updateWorkshopSuccess({ workshop })),
-          catchError((error) => of(SettingsActions.updateWorkshopFailure({ error })))
+          catchError((error) =>
+            of(
+              SettingsActions.updateWorkshopFailure({
+                error,
+                isConflict: this.isConflictError(error),
+              })
+            )
+          )
         )
       )
     )
@@ -55,7 +75,14 @@ export class SettingsEffects {
       mergeMap((action) =>
         this.settingsService.patchWorkshopName(action.id, action.name, action.apiMessagesContext).pipe(
           map((workshop) => SettingsActions.patchWorkshopNameSuccess({ workshop })),
-          catchError((error) => of(SettingsActions.patchWorkshopNameFailure({ error })))
+          catchError((error) =>
+            of(
+              SettingsActions.patchWorkshopNameFailure({
+                error,
+                isConflict: this.isConflictError(error),
+              })
+            )
+          )
         )
       )
     )

@@ -100,7 +100,19 @@ describe('SettingsEffects', () => {
     settingsService.createWorkshop.mockReturnValue(throwError(() => error));
 
     effects.createWorkshop$.pipe(take(1)).subscribe((action) => {
-      expect(action).toEqual(SettingsActions.createWorkshopFailure({ error }));
+      expect(action).toEqual(SettingsActions.createWorkshopFailure({ error, isConflict: false }));
+      done();
+    });
+
+    actions$.next(SettingsActions.createWorkshop({ workshop: { name: 'Fabrication Bay A' } }));
+  });
+
+  it('should dispatch createWorkshopFailure with conflict when error status is 409', (done) => {
+    const error = { status: 409 };
+    settingsService.createWorkshop.mockReturnValue(throwError(() => error));
+
+    effects.createWorkshop$.pipe(take(1)).subscribe((action) => {
+      expect(action).toEqual(SettingsActions.createWorkshopFailure({ error, isConflict: true }));
       done();
     });
 
@@ -124,7 +136,19 @@ describe('SettingsEffects', () => {
     settingsService.updateWorkshop.mockReturnValue(throwError(() => error));
 
     effects.updateWorkshop$.pipe(take(1)).subscribe((action) => {
-      expect(action).toEqual(SettingsActions.updateWorkshopFailure({ error }));
+      expect(action).toEqual(SettingsActions.updateWorkshopFailure({ error, isConflict: false }));
+      done();
+    });
+
+    actions$.next(SettingsActions.updateWorkshop({ id: '1', workshop: { name: 'Fabrication Bay B' } }));
+  });
+
+  it('should dispatch updateWorkshopFailure with conflict when error status is 409', (done) => {
+    const error = { status: 409 };
+    settingsService.updateWorkshop.mockReturnValue(throwError(() => error));
+
+    effects.updateWorkshop$.pipe(take(1)).subscribe((action) => {
+      expect(action).toEqual(SettingsActions.updateWorkshopFailure({ error, isConflict: true }));
       done();
     });
 
@@ -148,7 +172,19 @@ describe('SettingsEffects', () => {
     settingsService.patchWorkshopName.mockReturnValue(throwError(() => error));
 
     effects.patchWorkshopName$.pipe(take(1)).subscribe((action) => {
-      expect(action).toEqual(SettingsActions.patchWorkshopNameFailure({ error }));
+      expect(action).toEqual(SettingsActions.patchWorkshopNameFailure({ error, isConflict: false }));
+      done();
+    });
+
+    actions$.next(SettingsActions.patchWorkshopName({ id: '1', name: 'Fabrication Bay C' }));
+  });
+
+  it('should dispatch patchWorkshopNameFailure with conflict when error status is 409', (done) => {
+    const error = { status: 409 };
+    settingsService.patchWorkshopName.mockReturnValue(throwError(() => error));
+
+    effects.patchWorkshopName$.pipe(take(1)).subscribe((action) => {
+      expect(action).toEqual(SettingsActions.patchWorkshopNameFailure({ error, isConflict: true }));
       done();
     });
 

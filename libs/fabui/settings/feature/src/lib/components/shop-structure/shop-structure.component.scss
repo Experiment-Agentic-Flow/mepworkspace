@@ -59,6 +59,11 @@
   padding: 0.5rem 0.75rem;
 }
 
+.shop-structure__name-input--error {
+  border-color: var(--fab-color-danger, #b42318);
+  box-shadow: 0 0 0 1px var(--fab-color-danger, #b42318);
+}
+
 .shop-structure__workshop-list {
   border: 1px solid var(--fab-color-surface-secondary);
   border-radius: 0.25rem;
@@ -103,10 +108,22 @@
   gap: 0.25rem;
 }
 
+.shop-structure__meta-row {
+  align-items: center;
+  display: flex;
+  gap: 0.5rem;
+}
+
 .shop-structure__counter {
   color: var(--fab-color-text-secondary);
   font-size: var(--fab-font-size-xs, 0.75rem);
+  margin-left: auto;
   text-align: right;
+}
+
+.shop-structure__error {
+  color: var(--fab-color-danger, #b42318);
+  font-size: var(--fab-font-size-xs, 0.75rem);
 }
 
 .shop-structure__row-actions {

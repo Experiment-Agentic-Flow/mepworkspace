@@ -145,7 +145,7 @@ describe('settingsReducer', () => {
 
   it('should set error on createWorkshopFailure', () => {
     const error = { status: 500 };
-    const action = SettingsActions.createWorkshopFailure({ error });
+    const action = SettingsActions.createWorkshopFailure({ error, isConflict: false });
     const result = settingsReducer({ ...initialState, loading: true }, action);
 
     expect(result.loading).toBe(false);
@@ -154,7 +154,7 @@ describe('settingsReducer', () => {
 
   it('should set error on updateWorkshopFailure', () => {
     const error = { status: 500 };
-    const action = SettingsActions.updateWorkshopFailure({ error });
+    const action = SettingsActions.updateWorkshopFailure({ error, isConflict: false });
     const result = settingsReducer({ ...initialState, loading: true }, action);
 
     expect(result.loading).toBe(false);
@@ -180,7 +180,7 @@ describe('settingsReducer', () => {
 
   it('should set error on patchWorkshopNameFailure', () => {
     const error = { status: 500 };
-    const action = SettingsActions.patchWorkshopNameFailure({ error });
+    const action = SettingsActions.patchWorkshopNameFailure({ error, isConflict: false });
     const result = settingsReducer({ ...initialState, loading: true }, action);
 
     expect(result.loading).toBe(false);

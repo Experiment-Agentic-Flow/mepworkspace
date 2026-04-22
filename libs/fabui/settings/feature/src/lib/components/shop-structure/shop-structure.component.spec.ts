@@ -10,8 +10,14 @@ describe('ShopStructureComponent', () => {
   let fixture: ComponentFixture<ShopStructureComponent>;
   let component: ShopStructureComponent;
   let workshopsSubject: Subject<{ id: string; name: string }[]>;
+  let createWorkshopFailureSubject: Subject<{ error: unknown; isConflict: boolean }>;
+  let updateWorkshopFailureSubject: Subject<{ error: unknown; isConflict: boolean }>;
+  let patchWorkshopNameFailureSubject: Subject<{ error: unknown; isConflict: boolean }>;
   let settingsFacade: {
     workshops$: Observable<{ id: string; name: string }[]>;
+    createWorkshopFailure$: Observable<{ error: unknown; isConflict: boolean }>;
+    updateWorkshopFailure$: Observable<{ error: unknown; isConflict: boolean }>;
+    patchWorkshopNameFailure$: Observable<{ error: unknown; isConflict: boolean }>;
     getWorkshops: jest.Mock;
     createWorkshop: jest.Mock;
     updateWorkshop: jest.Mock;
@@ -26,9 +32,15 @@ describe('ShopStructureComponent', () => {
 
   beforeEach(async () => {
     workshopsSubject = new Subject<{ id: string; name: string }[]>();
+    createWorkshopFailureSubject = new Subject<{ error: unknown; isConflict: boolean }>();
+    updateWorkshopFailureSubject = new Subject<{ error: unknown; isConflict: boolean }>();
+    patchWorkshopNameFailureSubject = new Subject<{ error: unknown; isConflict: boolean }>();
 
     settingsFacade = {
       workshops$: workshopsSubject.asObservable(),
+      createWorkshopFailure$: createWorkshopFailureSubject.asObservable(),
+      updateWorkshopFailure$: updateWorkshopFailureSubject.asObservable(),
+      patchWorkshopNameFailure$: patchWorkshopNameFailureSubject.asObservable(),
       getWorkshops: jest.fn(),
       createWorkshop: jest.fn(),
       updateWorkshop: jest.fn(),
@@ -146,6 +158,86 @@ describe('ShopStructureComponent', () => {
         isNew: false,
       },
     ]);
+  });
+
+  it('should show conflict error and refocus editor when createWorkshopFailure emits 409 conflict', () => {
+    const focusSpy = jest.spyOn(component as any, 'focusEditorForWorkshop');
+
+    component.workshops.set([{ index: 4, name: '', draftName: 'New Name', isEditing: true, isNew: true }]);
+    component.confirmWorkshop(4);
+
+    createWorkshopFailureSubject.next({ error: { status: 409 }, isConflict: true });
+
+    expect(component.working()).toBe(false);
+    expect(component.conflictWorkshopIndex()).toBe(4);
+    expect(component.hasConflictError(4)).toBe(true);
+    expect(focusSpy).toHaveBeenCalledWith(4);
+  });
+
+  it('should clear pending workshop without conflict error when updateWorkshopFailure is non-conflict', () => {
+    component.workshops.set([
+      {
+        index: 1,
+        workshopId: '1',
+        name: 'Fabrication Bay A',
+        draftName: 'Renamed Workshop',
+        isEditing: true,
+        isNew: false,
+      },
+    ]);
+
+    component.confirmWorkshop(1);
+    updateWorkshopFailureSubject.next({ error: { status: 500 }, isConflict: false });
+
+    expect(component.working()).toBe(false);
+    expect(component.conflictWorkshopIndex()).toBeNull();
+    expect(component.hasConflictError(1)).toBe(false);
+  });
+
+  it('should clear existing conflict error when draft value changes', () => {
+    component.workshops.set([{ index: 2, name: 'A', draftName: 'A', isEditing: true, isNew: false }]);
+    component.conflictWorkshopIndex.set(2);
+
+    component.updateDraftName(2, 'Updated Name');
+
+    expect(component.conflictWorkshopIndex()).toBeNull();
+  });
+
+  it('should ignore conflict failure when there is no pending workshop', () => {
+    const focusSpy = jest.spyOn(component as any, 'focusEditorForWorkshop');
+
+    patchWorkshopNameFailureSubject.next({ error: { status: 409 }, isConflict: true });
+
+    expect(component.conflictWorkshopIndex()).toBeNull();
+    expect(component.working()).toBe(false);
+    expect(focusSpy).not.toHaveBeenCalled();
+  });
+
+  it('should not call create or update when workshop name is whitespace', () => {
+    component.workshops.set([{ index: 1, name: '', draftName: '   ', isEditing: true, isNew: true }]);
+
+    component.confirmWorkshop(1);
+
+    expect(settingsFacade.createWorkshop).not.toHaveBeenCalled();
+    expect(settingsFacade.updateWorkshop).not.toHaveBeenCalled();
+  });
+
+  it('should not call updateWorkshop when editing workshop has no workshopId', () => {
+    component.workshops.set([{ index: 1, name: 'A', draftName: 'A Updated', isEditing: true, isNew: false }]);
+
+    component.confirmWorkshop(1);
+
+    expect(settingsFacade.updateWorkshop).not.toHaveBeenCalled();
+  });
+
+  it('should not call updateWorkshop when workshop is not in editing mode', () => {
+    component.workshops.set([
+      { index: 1, workshopId: '1', name: 'A', draftName: 'A Updated', isEditing: false, isNew: false },
+    ]);
+
+    component.confirmWorkshop(1);
+
+    expect(settingsFacade.updateWorkshop).not.toHaveBeenCalled();
   });
 
   it('should reflect created workshop only after workshops stream emits', () => {
@@ -321,5 +413,22 @@ describe('ShopStructureComponent', () => {
     addButton.dispatchEvent(new Event('click'));
 
     expect(addSpy).toHaveBeenCalled();
+  });
+
+  it('should render conflict error label and error input class when workshop has conflict', () => {
+    component.workshops.set([{ index: 1, name: 'A', draftName: 'A', isEditing: true, isNew: false }]);
+    component.conflictWorkshopIndex.set(1);
+    fixture.detectChanges();
+
+    const input = fixture.nativeElement.querySelector('.shop-structure__name-input') as HTMLInputElement;
+    const error = fixture.nativeElement.querySelector('.shop-structure__error') as HTMLElement;
+    const metaRow = fixture.nativeElement.querySelector('.shop-structure__meta-row') as HTMLElement;
+    const counter = fixture.nativeElement.querySelector('.shop-structure__counter') as HTMLElement;
+
+    expect(input.classList.contains('shop-structure__name-input--error')).toBe(true);
+    expect(error).toBeTruthy();
+    expect(error.getAttribute('role')).toBe('alert');
+    expect(metaRow.contains(error)).toBe(true);
+    expect(metaRow.contains(counter)).toBe(true);
   });
 });
