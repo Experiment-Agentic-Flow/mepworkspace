@@ -265,6 +265,7 @@ export class ModelsEffects {
         ModelsActions.loadModels({
           estimateId: this.estimatesApi.selectedEstimateId(),
           includeFileDownloadURL: false,
+          checkNewVersionAvailability: false,
         })
       )
     )
