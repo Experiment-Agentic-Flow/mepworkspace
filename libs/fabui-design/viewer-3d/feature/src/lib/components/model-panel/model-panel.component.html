@@ -58,12 +58,16 @@
             (assemblyBatchModeEnabledChanged)="assemblyBatchModeEnabled.set($event)"
             (colorByModeOutput)="onColorByModeChanged($event)"
             (openInFocusRequested)="openInFocusRequested.emit($event)"
+            (looseComponentsClicked)="looseComponentsClicked.emit($event)"
+            (modelIngestionChanged)="modelIngestionChanged.emit($event)"
           />
         } @else {
           <fabui-bom-panel
             #bomPanel
             [panelLayout]="'side'"
             [showHeader]="false"
+            [modelVisibility]="modelVisibilityState()"
+            [externalFilterState]="filterState()"
             (panelDetached)="onBomDetached()"
             (closeRequested)="onCloseRequested()"
           />
@@ -146,12 +150,16 @@
                   (assemblyBatchModeEnabledChanged)="assemblyBatchModeEnabled.set($event)"
                   (colorByModeOutput)="onColorByModeChanged($event)"
                   (openInFocusRequested)="openInFocusRequested.emit($event)"
+                  (looseComponentsClicked)="looseComponentsClicked.emit($event)"
+                  (modelIngestionChanged)="modelIngestionChanged.emit($event)"
                 />
               } @else {
                 <fabui-bom-panel
                   #bomPanel
                   [panelLayout]="'side'"
                   [showHeader]="false"
+                  [modelVisibility]="modelVisibilityState()"
+                  [externalFilterState]="filterState()"
                   (panelDetached)="onBomDetached()"
                   (closeRequested)="onCloseRequested()"
                 />

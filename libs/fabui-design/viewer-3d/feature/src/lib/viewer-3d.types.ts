@@ -6,6 +6,13 @@ export interface ViewerModelLike {
   getProperties?: (id: number | string) => Promise<unknown>;
   getEntity?: (id: number) => Promise<unknown>;
   getObjectBounds?: (id: string | number) => Promise<unknown>;
+  /** `entityIds` may be `null` for whole-model opacity (fab-3d-viewer / web3d). */
+  setCustomMaterial?: (
+    entityIds: number[] | null,
+    material: { opacity?: number; color?: unknown }
+  ) => Promise<void> | void;
+  setTransparency?: (opacity: number) => void;
+  resetCustomMaterials?: (entityIds?: number[] | null) => Promise<void> | void;
 }
 
 export interface ViewerSettingsLike {

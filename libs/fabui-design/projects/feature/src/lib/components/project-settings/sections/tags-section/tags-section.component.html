@@ -9,10 +9,12 @@
       <div class="tag-autocomplete">
         <div class="tag-input-row">
           <modus-wc-text-input
-            placeholder="Type a tag and press Enter..."
+            [placeholder]="tagInputPlaceholder()"
             [value]="newTagInput()"
             [includeSearch]="true"
-            [includeClear]="!!newTagInput()"
+            [includeClear]="!!newTagInput() && !isAtMaxTags()"
+            [maxLength]="MAX_TAG_LENGTH"
+            [disabled]="isAtMaxTags()"
             size="md"
             (inputChange)="onTagInputChange($event)"
             (inputFocus)="onTagInputFocus()"
@@ -24,9 +26,14 @@
           >
           </modus-wc-text-input>
         </div>
+        @if (showCharCounter()) {
+          <p class="char-counter" aria-live="polite">
+            {{ newTagInput().length }} / {{ MAX_TAG_LENGTH }}
+          </p>
+        }
 
         <!-- Suggestions Dropdown -->
-        @if (showDropdown() && newTagInput().trim()) {
+        @if (!isAtMaxTags() && showDropdown() && newTagInput().trim()) {
           <div class="tag-suggestions-dropdown">
             @if (filteredAvailableTags().length > 0) {
               <div class="suggestions-section">
@@ -83,6 +90,9 @@
           </p>
         }
       </div>
+      <p class="tag-counter" [class.at-limit]="isAtMaxTags()" aria-live="polite">
+        {{ tagCount() }} of {{ MAX_TAGS }} tags
+      </p>
     </div>
   </div>
 </div>

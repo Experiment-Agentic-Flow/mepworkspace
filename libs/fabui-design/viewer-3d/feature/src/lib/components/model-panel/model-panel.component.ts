@@ -6,6 +6,7 @@ import {
   input,
   ViewChild,
   computed,
+  effect,
   AfterViewInit,
   OnDestroy,
   inject,
@@ -111,6 +112,19 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
       };
       window.addEventListener('resize', this.resizeListener);
     }
+
+    let previousView: string | undefined;
+    effect(() => {
+      const view = this.activeView();
+      const wasAssemblyOrWP = previousView === 'assemblies' || previousView === 'workPackages';
+      const isAssemblyOrWP = view === 'assemblies' || view === 'workPackages';
+
+      if (wasAssemblyOrWP && !isAssemblyOrWP) {
+        this.colorByMode.set('default');
+        this.colorByModeChanged.emit('default');
+      }
+      previousView = view;
+    });
   }
 
   ngAfterViewInit(): void {
@@ -254,6 +268,9 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
   bomDetached = output<void>(); // Emitted when BOM panel is detached
   colorByModeChanged = output<ColorByMode>(); // Emitted when color-by mode changes from within the panel
   openInFocusRequested = output<IFabItem>();
+  looseComponentsClicked = output<{ workPackageId: string; elementIds: string[] }>();
+  /** Forwarded from {@link ModelPanelContentComponent.modelIngestionChanged}. */
+  modelIngestionChanged = output<ReadonlySet<string>>();
 
   // Panel title based on active view, with item counts for assemblies/WPs
   panelTitle = computed(() => {
@@ -682,5 +699,15 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
 
   get tcFiles() {
     return this.contentComponent?.tcFiles ?? signal([]);
+  }
+
+  /** File ids currently in the simulated Fab ingestion window. */
+  get modelIngestionInProgress() {
+    return this.contentComponent?.modelIngestionInProgress ?? signal<ReadonlySet<string>>(new Set());
+  }
+
+  /** Duration (ms) of the simulated Fab ingestion — drives overlay progress timing. */
+  get ingestionSimulationMs(): number {
+    return this.contentComponent?.ingestionSimulationMs ?? 20000;
   }
 }

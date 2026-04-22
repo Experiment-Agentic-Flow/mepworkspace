@@ -37,3 +37,14 @@ export const selectModifiedCableIds = createSelector(
   selectBulkEditState,
   (state: BulkEditState) => state.modifiedCableIds
 );
+
+//#region Bulk protective devices selectors
+
+export const selectBulkProtectiveDevices = createSelector(selectBulkEditState, (state: BulkEditState) => state.bulkProtectiveDevices);
+export const selectBulkProtectiveDevicesLoaded = createSelector(selectBulkEditState, (state: BulkEditState) => state.bulkProtectiveDevicesLoaded);
+export const selectBulkProtectiveDevicesError = createSelector(selectBulkEditState, (state: BulkEditState) => state.bulkProtectiveDevicesError);
+export const selectProtectiveDeviceRowOptions = createSelector(selectBulkEditState, (state: BulkEditState) => state.protectiveDeviceRowOptions);
+export const selectRowOptionsForProtectiveDevice = (ownerId: string) =>
+  createSelector(selectProtectiveDeviceRowOptions, (protectiveDeviceRowOptions) => protectiveDeviceRowOptions[ownerId] ?? null);
+
+//#endregion

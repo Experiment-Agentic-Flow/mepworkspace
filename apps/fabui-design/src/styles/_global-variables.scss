@@ -32,6 +32,13 @@
   --modus-wc-color-base-200: #f1f1f6;
   --modus-wc-color-base-300: #e0e1e9;
 
+  // ── Modus WC primary tint overrides ──
+  // Used by toolbar active-state backgrounds, hover highlights, focused badges.
+  // Modus does not ship theme-aware fallbacks for these, so we define them here.
+  --modus-wc-color-primary-light: #e8f4fc;
+  --modus-wc-color-primary-light-hover: #d1e9f7;
+  --modus-wc-color-primary-dark: #004d7a;
+
   // ── Surface variables ──
   // Use for backgrounds of containers, cards, panels, pages
   --fab-color-surface-page: #f9fafb; // Main page background
@@ -117,6 +124,14 @@
   --modus-wc-color-base-300: #464b52;
   --modus-wc-color-base-content: #f1f1f6;
   --modus-wc-color-base-content-secondary: #b7b9c3;
+
+  // ── Modus WC primary tint overrides (dark mode) ──
+  // Light-blue highlights from light mode are unusable on dark surfaces, so
+  // re-map them to a tinted translucent primary. The "dark" variant becomes
+  // lighter in dark mode so it remains visible on dark toolbars/badges.
+  --modus-wc-color-primary-light: rgba(77, 166, 255, 0.18);
+  --modus-wc-color-primary-light-hover: rgba(77, 166, 255, 0.28);
+  --modus-wc-color-primary-dark: #7abfff;
 
   // ── Surface variables ──
   --fab-color-surface-page: #171c1e;

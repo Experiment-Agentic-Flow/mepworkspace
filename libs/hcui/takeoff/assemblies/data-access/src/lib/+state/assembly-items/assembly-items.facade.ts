@@ -1,17 +1,19 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Signal } from '@angular/core';
 import { AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
 import * as AssemblyTakeoffQuery from '../assembly-takeoff.selectors';
 import * as AssemblyItemsAction from './assembly-items.actions';
-import { CalculationBaseType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyCategory, CalculationBaseType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable()
 export class AssemblyItemsFacade {
   assemblyItems$: Observable<AssemblyItem[]>;
+  assemblyCategory: Signal<AssemblyCategory | undefined>;
 
   constructor(private store: Store<any>) {
     this.assemblyItems$ = this.store.select(AssemblyTakeoffQuery.getAssemblyItems);
+    this.assemblyCategory = this.store.selectSignal(AssemblyTakeoffQuery.getAssemblyCategory);
   }
 
   favoriteItemAdded(itemId: string, catalog: string) {
@@ -24,6 +26,10 @@ export class AssemblyItemsFacade {
 
   customItemAdded(item: AssemblyItem) {
     this.store.dispatch(AssemblyItemsAction.assemblyCustomItemAdded({ item: item }));
+  }
+
+  assemblyAdded(itemId: string, catalog: string) {
+    this.store.dispatch(AssemblyItemsAction.assemblyAdded({ itemId: itemId, catalog: catalog }));
   }
 
   itemFrequencyChanged(assemblyItemId: string, howOften: number) {

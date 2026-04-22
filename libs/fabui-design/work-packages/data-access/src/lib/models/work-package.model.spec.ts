@@ -1,0 +1,38 @@
+import { isWorkPackagePendingModelDefinition, WorkPackage } from './work-package.model';
+
+function baseWp(overrides: Partial<WorkPackage>): WorkPackage {
+  return {
+    id: 'wp-1',
+    name: 'Test',
+    priority: 1,
+    packageId: 'WP-1',
+    projectId: 'p1',
+    status: 'Draft',
+    workshopAssignments: [],
+    assemblyCount: 0,
+    progress: 0,
+    completedItems: 0,
+    totalItems: 0,
+    tags: [],
+    workAreaSlugs: [],
+    materials: [],
+    createdAt: new Date(),
+    updatedAt: new Date(),
+    isReleasedToShop: false,
+    ...overrides,
+  };
+}
+
+describe('isWorkPackagePendingModelDefinition', () => {
+  it('is true when there are no assemblies and no items', () => {
+    expect(isWorkPackagePendingModelDefinition(baseWp({ assemblyCount: 0, totalItems: 0 }))).toBe(true);
+  });
+
+  it('is false when assembly count is non-zero', () => {
+    expect(isWorkPackagePendingModelDefinition(baseWp({ assemblyCount: 1, totalItems: 0 }))).toBe(false);
+  });
+
+  it('is false when total items is non-zero', () => {
+    expect(isWorkPackagePendingModelDefinition(baseWp({ assemblyCount: 0, totalItems: 5 }))).toBe(false);
+  });
+});

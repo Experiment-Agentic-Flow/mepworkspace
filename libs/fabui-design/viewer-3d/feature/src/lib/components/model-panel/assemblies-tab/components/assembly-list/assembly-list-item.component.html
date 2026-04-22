@@ -51,38 +51,36 @@
           <modus-wc-icon name="expand" decorative size="sm"></modus-wc-icon>
         </modus-wc-button>
       }
-      @if (!isModelSourced() || allowModelSourcedActions()) {
+      <modus-wc-button
+        variant="borderless"
+        color="tertiary"
+        size="xs"
+        icon-only
+        aria-label="Edit assembly"
+        title="Edit assembly"
+        (buttonClick)="onEdit($event)"
+      >
+        <modus-wc-icon name="pencil" decorative size="sm"></modus-wc-icon>
+      </modus-wc-button>
+      @if (showDeleteAction()) {
         <modus-wc-button
           variant="borderless"
-          color="tertiary"
+          color="danger"
           size="xs"
           icon-only
-          aria-label="Edit assembly"
-          title="Edit assembly"
-          (buttonClick)="onEdit($event)"
+          aria-label="Delete assembly"
+          title="Delete assembly"
+          (buttonClick)="onDeleteClick($event)"
         >
-          <modus-wc-icon name="pencil" decorative size="sm"></modus-wc-icon>
+          <modus-wc-icon name="delete" decorative size="sm"></modus-wc-icon>
         </modus-wc-button>
-        @if (showDeleteAction()) {
-          <modus-wc-button
-            variant="borderless"
-            color="danger"
-            size="xs"
-            icon-only
-            aria-label="Delete assembly"
-            title="Delete assembly"
-            (buttonClick)="onDeleteClick($event)"
-          >
-            <modus-wc-icon name="delete" decorative size="sm"></modus-wc-icon>
-          </modus-wc-button>
-        }
       }
     </div>
   }
 </div>
 
-<!-- Delete confirmation modal (only for non-model-sourced assemblies with delete enabled) -->
-@if (!isModelSourced() && showDeleteAction()) {
+<!-- Delete confirmation modal -->
+@if (showDeleteAction()) {
   <modus-wc-modal [attr.modal-id]="'delete-assembly-' + assembly().id" (close)="onDeleteModalClose()">
     <span slot="header">Delete Assembly</span>
     <div slot="content">
