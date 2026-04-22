@@ -100,31 +100,25 @@ export class ProjectListPageComponent {
   });
 
   constructor() {
-    const storedState = this.webStorage.get(PROJECT_LIST_FILTER_CONTEXT);
-
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       this.syncingFromUrl.set(true);
 
       const viewMode = params.get('view');
-      const searchTerm = params.get('q');
+      const searchTerm = params.get('q') ?? '';
       const searchFields = params.get('fields');
       const sortField = params.get('sort');
       const sortOrder = params.get('order');
 
-      const nextViewMode = this.isViewMode(viewMode)
-        ? viewMode
-        : (storedState?.viewMode ?? 'grid');
+      const nextViewMode = this.isViewMode(viewMode) ? viewMode : 'grid';
       if (this.viewMode() !== nextViewMode) {
         this.viewMode.set(nextViewMode);
       }
 
-      const nextSearchTerm = searchTerm !== null ? searchTerm : (storedState?.searchTerm ?? '');
-      if (this.searchTerm() !== nextSearchTerm) {
-        this.searchTerm.set(nextSearchTerm);
+      if (this.searchTerm() !== searchTerm) {
+        this.searchTerm.set(searchTerm);
       }
 
-      const tagsFromStorage = storedState?.searchTags?.join(',') ?? null;
-      const tags = this.parseSearchTags(params.get('tags') ?? tagsFromStorage);
+      const tags = this.parseSearchTags(params.get('tags'));
       if (!this.arraysEqual(this.searchTags(), tags)) {
         this.searchTags.set(tags);
       }
@@ -132,27 +126,21 @@ export class ProjectListPageComponent {
         this.debouncedSearchTags.set(tags);
       }
 
-      if (this.debouncedSearchTerm() !== nextSearchTerm) {
-        this.debouncedSearchTerm.set(nextSearchTerm);
+      if (this.debouncedSearchTerm() !== searchTerm) {
+        this.debouncedSearchTerm.set(searchTerm);
       }
 
-      const nextSearchFields = searchFields
-        ? this.parseSearchFields(searchFields)
-        : this.resolveStoredSearchFields(storedState);
+      const nextSearchFields = this.parseSearchFields(searchFields);
       if (!this.arraysEqual(this.searchFields(), nextSearchFields)) {
         this.searchFields.set(nextSearchFields);
       }
 
-      const nextSortField = this.isSortField(sortField)
-        ? sortField
-        : (storedState?.sortField ?? 'name');
+      const nextSortField = this.isSortField(sortField) ? sortField : 'name';
       if (this.sortField() !== nextSortField) {
         this.sortField.set(nextSortField);
       }
 
-      const nextSortOrder = this.isSortOrder(sortOrder)
-        ? sortOrder
-        : (storedState?.sortOrder ?? 'asc');
+      const nextSortOrder = this.isSortOrder(sortOrder) ? sortOrder : 'asc';
       if (this.sortOrder() !== nextSortOrder) {
         this.sortOrder.set(nextSortOrder);
       }
@@ -230,23 +218,6 @@ export class ProjectListPageComponent {
         queryParamsHandling: 'merge',
         replaceUrl: true,
       });
-    });
-
-    effect(() => {
-      if (this.syncingFromUrl()) {
-        return;
-      }
-
-      const state: ProjectListFilterState = {
-        viewMode: this.viewMode(),
-        searchTerm: this.searchTerm(),
-        searchTags: this.searchTags(),
-        searchFields: this.searchFields(),
-        sortField: this.sortField(),
-        sortOrder: this.sortOrder(),
-      };
-
-      this.webStorage.set(PROJECT_LIST_FILTER_CONTEXT, state);
     });
   }
 
@@ -386,16 +357,6 @@ export class ProjectListPageComponent {
       .filter(isKeywordSearchField);
 
     return fields.length > 0 ? fields : [...this.defaultSearchFields];
-  }
-
-  private resolveStoredSearchFields(
-    storedState: ProjectListFilterState | undefined
-  ): KeywordSearchField[] {
-    if (storedState?.searchFields && storedState.searchFields.length > 0) {
-      return storedState.searchFields;
-    }
-
-    return [...this.defaultSearchFields];
   }
 
   private parseSearchTags(value: string | null): string[] {
