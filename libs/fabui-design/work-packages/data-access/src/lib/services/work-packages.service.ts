@@ -80,6 +80,16 @@ export interface BulkActionResult {
 }
 
 /**
+ * Result of releasing work packages to shop with automatic work-area assignment.
+ */
+export interface ReleaseToShopAutoAssignResult extends BulkActionResult {
+  /** Released WPs that received at least one work area from routing rules */
+  autoAssignedCount: number;
+  /** Released WPs with no routing match (will appear in Unassigned on the board) */
+  unassignedCount: number;
+}
+
+/**
  * Payload for creating a new work package from the dropdown form
  */
 export interface CreateWorkPackagePayload {
@@ -659,6 +669,70 @@ export class WorkPackagesService {
   }
 
   /**
+   * Release packages to shop and apply auto-assignment (routing rules) in one update.
+   * WPs with no matching rules keep empty workAreaSlugs and appear in Unassigned.
+   */
+  releaseToShopAndAutoAssign(ids: string[]): Observable<ReleaseToShopAutoAssignResult> {
+    const packages = this.workPackagesSignal();
+    const successIds: string[] = [];
+    const skippedIds: string[] = [];
+    let autoAssignedCount = 0;
+    let unassignedCount = 0;
+    const now = new Date();
+
+    const newPackages = packages.map((wp) => {
+      if (!ids.includes(wp.id)) {
+        return wp;
+      }
+
+      if (wp.isReleasedToShop) {
+        skippedIds.push(wp.id);
+        return wp;
+      }
+
+      if (!wp.dueDate) {
+        skippedIds.push(wp.id);
+        return wp;
+      }
+
+      successIds.push(wp.id);
+      const workAreaSlugs = this.calculateAutoWorkAreaAssignments(wp);
+      const workshopAssignments =
+        workAreaSlugs.length > 0
+          ? this.deriveWorkshopAssignments(workAreaSlugs, wp.workshopAssignments, now)
+          : [];
+
+      if (workAreaSlugs.length > 0) {
+        autoAssignedCount += 1;
+      } else {
+        unassignedCount += 1;
+      }
+
+      return {
+        ...wp,
+        isReleasedToShop: true,
+        releasedAt: now,
+        releasedBy: 'Manager',
+        status: wp.status === 'Draft' ? ('Ready' as WorkPackageStatus) : wp.status,
+        workAreaSlugs,
+        workshopAssignments,
+        updatedAt: now,
+      };
+    });
+
+    this.workPackagesSignal.set(newPackages);
+
+    return this.simulateDelay<ReleaseToShopAutoAssignResult>({
+      successCount: successIds.length,
+      skippedCount: skippedIds.length,
+      successIds,
+      skippedIds,
+      autoAssignedCount,
+      unassignedCount,
+    });
+  }
+
+  /**
    * Unrelease packages from shop - clears isReleasedToShop flag
    */
   unreleaseFromShop(ids: string[]): Observable<BulkActionResult> {
@@ -877,10 +951,10 @@ export class WorkPackagesService {
    * 1. Hanger/Support tags → hangers work area
    * 2. Copper material → copper work area
    * 3. PVC material → pvc work area
-   * 4. Threading tags → threaded work area
-   * 5. Welding tags → welded work area
+   * 4. Threading tags → carbon steel work area
+   * 5. Welding tags → carbon steel work area
    * 6. Duct/HVAC with Aluminum → duct work area
-   * 7. Default (Carbon/Stainless/Malleable/Alloy) → threaded work area
+   * 7. Default (Carbon/Stainless/Malleable/Alloy) → carbon steel work area
    */
   autoAssign(id: string): Observable<WorkPackage | undefined> {
     const packages = this.workPackagesSignal();
@@ -997,9 +1071,9 @@ export class WorkPackagesService {
 
   /**
    * Calculate work area assignments based on configurable routing rules.
-   * Falls back to a default "threaded" assignment for common metals if no rules match.
+   * Falls back to a default "carbon-steel" assignment for common metals if no rules match.
    */
-  private calculateAutoWorkAreaAssignments(wp: WorkPackage): string[] {
+  calculateAutoWorkAreaAssignments(wp: WorkPackage): string[] {
     const workAreas = new Set<string>();
     const tags = wp.tags.map((t) => t.toLowerCase());
     const materials = wp.materials;
@@ -1020,7 +1094,7 @@ export class WorkPackagesService {
     if (workAreas.size === 0) {
       const defaultMetals: Material[] = ['Carbon', 'Stainless', 'Malleable', 'Alloy'];
       if (materials.some((m) => defaultMetals.includes(m))) {
-        workAreas.add('threaded');
+        workAreas.add('carbon-steel');
       }
     }
 

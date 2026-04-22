@@ -1,10 +1,19 @@
 // BOM Grid Component Styles
 // Using Modus Design System variables
 
+:host {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
 .bom-grid-container {
   display: flex;
   flex-direction: column;
-  height: 100%;
+  flex: 1;
+  min-height: 0;
   background: var(--fab-color-surface-primary);
   overflow: hidden;
 
@@ -423,9 +432,17 @@
   flex: 1;
   min-height: 0;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
 
   /* TODO: fragile - DevExtreme DataGrid has no ::part(); requires ::ng-deep for styling */
   ::ng-deep {
+    dx-data-grid {
+      display: block;
+      flex: 1;
+      min-height: 0;
+    }
+
     // Force compact row heights for all data rows
     .dx-datagrid-table .dx-row {
       height: 36px !important;
@@ -506,6 +523,12 @@
         sans-serif;
       background-color: var(--fab-color-surface-primary) !important;
       color: var(--fab-color-text-primary) !important;
+
+      // Force flex column layout so the data-rows area scrolls within
+      // its allotted space and the pager stays pinned at the bottom.
+      display: flex !important;
+      flex-direction: column !important;
+      height: 100% !important;
 
       // Hide DevExtreme's default toolbar buttons (we use custom Modus buttons)
       .dx-datagrid-export-button,
@@ -670,6 +693,7 @@
       }
 
       .dx-datagrid-headers {
+        flex-shrink: 0 !important;
         background: var(--fab-color-surface-secondary) !important;
         border-bottom: 1px solid var(--fab-color-border-default) !important;
         overflow-x: auto !important;
@@ -748,6 +772,9 @@
       }
 
       .dx-datagrid-rowsview {
+        flex: 1 1 0% !important;
+        min-height: 0 !important;
+        overflow-y: auto !important;
         background-color: var(--fab-color-surface-primary) !important;
 
         .dx-row {
@@ -1031,40 +1058,334 @@
         line-height: 1.2;
       }
 
-      // Pager - compact
+      // Pager — pinned at the bottom of the flex-column grid
+      .dx-datagrid-pager {
+        flex-shrink: 0 !important;
+      }
+
       .dx-pager {
-        padding: 4px 12px;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 12px;
+        padding: 6px 12px;
         border-top: 1px solid var(--fab-color-border-default) !important;
         background-color: var(--fab-color-surface-primary) !important;
         color: var(--fab-color-text-primary) !important;
-        min-height: 32px;
+        min-height: 36px;
+        font-size: 12px;
+        font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, sans-serif;
 
-        .dx-page-sizes {
-          .dx-page-size {
-            font-size: 11px;
-            padding: 2px 6px;
-            min-height: 24px;
-            line-height: 1.2;
+        // Shared text editor styling for all inputs inside the pager
+        // DevExtreme Material `dx-editor-outlined` uses inset box-shadow for the frame; our border
+        // stacks with it and reads as a thick bottom line — strip theme shadow + pseudo lines.
+        .dx-texteditor {
+          $pager-input-h: 28px;
+
+          height: $pager-input-h !important;
+          min-height: $pager-input-h !important;
+          border: 1px solid var(--fab-color-border-default) !important;
+          border-radius: var(--fab-radius-sm, 4px) !important;
+          background-color: var(--fab-color-surface-primary) !important;
+          transition: border-color 0.15s ease !important;
+          box-shadow: none !important;
+
+          &.dx-editor-outlined,
+          &.dx-editor-filled,
+          &.dx-editor-underlined {
+            box-shadow: none !important;
+          }
+
+          &.dx-state-hover.dx-editor-outlined,
+          &.dx-state-hover {
+            box-shadow: none !important;
+          }
+
+          &::before,
+          &::after {
+            display: none !important;
+            content: none !important;
+            border: none !important;
+            box-shadow: none !important;
+          }
+
+          .dx-dropdowneditor-input-wrapper {
+            border: none !important;
+            box-shadow: none !important;
+          }
+
+          .dx-texteditor-container::after,
+          .dx-texteditor-input-container::after {
+            display: none !important;
+            content: none !important;
+          }
+
+          &.dx-state-hover,
+          &:hover {
+            border-color: var(--modus-wc-color-base-300, #90939f) !important;
+          }
+
+          &.dx-state-focused {
+            border-color: var(--modus-wc-color-primary, #0063a3) !important;
+            box-shadow: none !important;
+
+            &.dx-editor-outlined,
+            &.dx-editor-filled {
+              box-shadow: none !important;
+            }
+          }
+
+          .dx-texteditor-container {
+            height: $pager-input-h !important;
+            min-height: $pager-input-h !important;
+          }
+
+          .dx-texteditor-input-container {
+            height: $pager-input-h !important;
+            min-height: $pager-input-h !important;
+          }
+
+          .dx-texteditor-input {
+            height: $pager-input-h !important;
+            min-height: $pager-input-h !important;
+            padding: 4px 8px !important;
+            font-size: 12px !important;
+            font-weight: 600 !important;
+            line-height: calc(#{$pager-input-h} - 2px) !important;
+            color: var(--fab-color-text-primary) !important;
           }
         }
 
-        .dx-pages {
-          .dx-page {
-            font-size: 11px;
-            padding: 2px 6px;
+        // Page size dropdown
+        .dx-page-sizes {
+          display: flex !important;
+          align-items: center !important;
+          gap: 6px;
+
+          .dx-page-size {
+            font-size: 12px;
+            padding: 4px 8px;
             min-height: 24px;
             line-height: 1.2;
+            border-radius: var(--fab-radius-sm, 4px);
+            cursor: pointer;
+            color: var(--fab-color-text-secondary) !important;
+            transition: background-color 0.15s ease, color 0.15s ease;
+
+            &:hover {
+              background-color: var(--modus-wc-color-base-200, #f1f1f6) !important;
+              color: var(--fab-color-text-primary) !important;
+            }
 
             &.dx-selection {
-              background: var(--modus-wc-color-primary);
-              color: var(--modus-wc-color-white);
+              background-color: var(--modus-wc-color-primary) !important;
+              color: var(--modus-wc-color-white) !important;
+              font-weight: 600;
+            }
+          }
+
+          .dx-selectbox {
+            height: 28px !important;
+            min-width: 60px !important;
+            max-width: 76px !important;
+
+            .dx-dropdowneditor-input-wrapper {
+              display: flex !important;
+              flex-direction: row !important;
+              align-items: stretch !important;
+              width: 100% !important;
+              height: 100% !important;
+            }
+
+            .dx-texteditor-buttons-container {
+              display: flex !important;
+              align-items: stretch !important;
+              height: 100% !important;
+              margin: 0 !important;
+
+              > .dx-dropdowneditor-button,
+              > .dx-button.dx-dropdowneditor-button {
+                margin: 0 !important;
+                margin-inline: 0 !important;
+                align-self: stretch !important;
+              }
+            }
+
+            /* Pager chevron: DevExtreme Material applies dx-button-onlyicon padding from $material-button-height,
+               which does not match our 28px-tall control — icon sits top-left. Zero padding + flex center. */
+            .dx-dropdowneditor-button {
+              flex: 0 0 24px !important;
+              width: 24px !important;
+              min-width: 24px !important;
+              max-width: 24px !important;
+              height: 28px !important;
+              min-height: 28px !important;
+              padding: 0 !important;
+              margin: 0 !important;
+              background: transparent !important;
+              border: none !important;
+              border-left: 1px solid var(--fab-color-border-default) !important;
+              display: inline-flex !important;
+              align-items: stretch !important;
+              justify-content: center !important;
+              float: none !important;
+              position: relative !important;
+              overflow: hidden !important;
+
+              .dx-button-content {
+                position: relative !important;
+                display: flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                padding: 0 !important;
+                padding-block: 0 !important;
+                padding-inline: 0 !important;
+                margin: 0 !important;
+                width: 100% !important;
+                height: 100% !important;
+                min-width: 0 !important;
+                min-height: 0 !important;
+                line-height: 1 !important;
+                box-sizing: border-box !important;
+              }
+
+              .dx-dropdowneditor-icon.dx-icon,
+              .dx-dropdowneditor-icon {
+                position: static !important;
+                inset: auto !important;
+                top: auto !important;
+                left: auto !important;
+                transform: none !important;
+                width: 16px !important;
+                height: 16px !important;
+                min-width: 16px !important;
+                min-height: 16px !important;
+                margin: 0 !important;
+                margin-inline: 0 !important;
+                padding: 0 !important;
+                font-size: 16px !important;
+                display: flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                flex: 0 0 auto !important;
+
+                &::before {
+                  content: 'expand_more' !important;
+                  font-family: 'modus-icons' !important;
+                  font-size: 16px !important;
+                  font-style: normal !important;
+                  font-weight: normal !important;
+                  color: var(--fab-color-text-secondary) !important;
+                  display: block !important;
+                  line-height: 1 !important;
+                  transition: color 0.15s ease !important;
+                  text-align: center !important;
+                  /* Modus glyph sits slightly high in the em-box; nudge for optical vertical center */
+                  transform: translateY(2px);
+                }
+              }
+            }
+
+            &:hover .dx-dropdowneditor-icon::before,
+            &.dx-state-hover .dx-dropdowneditor-icon::before {
+              color: var(--modus-wc-color-primary, #0063a3) !important;
+              transform: translateY(2px);
+            }
+          }
+        }
+
+        // Page navigation
+        .dx-pages {
+          display: flex !important;
+          align-items: center !important;
+          gap: 2px;
+
+          .dx-page {
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            font-size: 12px;
+            font-weight: 500;
+            padding: 0 6px;
+            min-width: 26px;
+            height: 26px;
+            min-height: 26px;
+            line-height: 1;
+            border-radius: var(--fab-radius-sm, 4px);
+            color: var(--fab-color-text-secondary) !important;
+            cursor: pointer;
+            transition: background-color 0.15s ease, color 0.15s ease;
+
+            &:hover:not(.dx-selection) {
+              background-color: var(--modus-wc-color-base-200, #f1f1f6) !important;
+              color: var(--fab-color-text-primary) !important;
+            }
+
+            &.dx-selection {
+              background-color: var(--modus-wc-color-primary) !important;
+              color: var(--modus-wc-color-white) !important;
+              font-weight: 600;
+            }
+          }
+
+          .dx-numberbox {
+            height: 28px !important;
+            max-width: 48px !important;
+            min-width: 40px !important;
+
+            .dx-texteditor-input {
+              text-align: center !important;
+              padding: 4px 4px !important;
             }
           }
         }
 
         .dx-info {
-          font-size: 11px;
-          line-height: 1.2;
+          font-size: 12px;
+          line-height: 1;
+          color: var(--fab-color-text-secondary) !important;
+          white-space: nowrap;
+        }
+
+        .dx-navigate-button {
+          display: inline-flex !important;
+          align-items: center !important;
+          justify-content: center !important;
+          width: 26px !important;
+          height: 26px !important;
+          cursor: pointer;
+          border-radius: var(--fab-radius-sm, 4px);
+          transition: background-color 0.15s ease;
+
+          &:hover:not(.dx-button-disable) {
+            background-color: var(--modus-wc-color-base-200, #f1f1f6) !important;
+          }
+
+          &::before {
+            font-family: 'modus-icons' !important;
+            font-size: 18px !important;
+            font-style: normal !important;
+            color: var(--fab-color-text-primary) !important;
+            display: inline-block !important;
+            line-height: 1 !important;
+          }
+
+          &.dx-prev-button::before {
+            content: 'chevron_left' !important;
+          }
+
+          &.dx-next-button::before {
+            content: 'chevron_right' !important;
+          }
+
+          &.dx-button-disable {
+            opacity: 0.3;
+            cursor: default;
+
+            &::before {
+              color: var(--fab-color-text-secondary) !important;
+            }
+          }
         }
       }
 
@@ -1221,6 +1542,7 @@
 
       // Group panel - reduce height with dotted drop area styling
       .dx-datagrid-header-panel {
+        flex-shrink: 0 !important;
         width: 100%;
         padding: 0 8px !important;
         background-color: var(--fab-color-surface-primary) !important;

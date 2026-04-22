@@ -57,10 +57,11 @@ export class WorkPackagesBoardComponent implements AfterViewInit {
   hideScrollButtons = input(false);
 
   selectionChange = output<Set<string>>();
+  /** Plain click (no modifier) on a card — row activate / open intent */
+  primaryActivate = output<WorkPackage>();
   statusChange = output<{ id: string; status: WorkPackageStatus }>();
   priorityChange = output<{ id: string; priority: number }>();
   workAreaChange = output<{ id: string; workAreaSlug: string }>();
-  autoAssignAll = output<void>();
   splitPackage = output<string>();
   mergePackages = output<string[]>();
 
@@ -270,6 +271,7 @@ export class WorkPackagesBoardComponent implements AfterViewInit {
       newSet.add(workPackage.id);
       this.selectionChange.emit(newSet);
       this.lastClickedId = workPackage.id;
+      this.primaryActivate.emit(workPackage);
     }
   }
 
@@ -309,10 +311,6 @@ export class WorkPackagesBoardComponent implements AfterViewInit {
 
   trackByPackage(index: number, wp: WorkPackage): string {
     return wp.id;
-  }
-
-  onAutoAssignAll(): void {
-    this.autoAssignAll.emit();
   }
 
   getTotalInstances(wpId: string): number {

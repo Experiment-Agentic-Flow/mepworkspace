@@ -1686,6 +1686,12 @@
       }
     }
   }
+
+  .char-counter {
+    margin: 0.25rem 0 0;
+    font-size: 0.75rem;
+    color: var(--fab-color-text-secondary);
+  }
 }
 
 .tag-dropdown {
@@ -1862,6 +1868,16 @@
   font-style: italic;
   background-color: var(--fab-color-surface-tertiary);
   border-radius: var(--fab-radius-md);
+}
+
+.tag-counter {
+  margin-top: 0.5rem;
+  font-size: 0.75rem;
+  color: var(--fab-color-text-secondary);
+
+  &.at-limit {
+    color: var(--modus-wc-color-warning, #e87722);
+  }
 }
 
 .section-title {

@@ -15,8 +15,9 @@
     height: 100%;
 
     .dx-datagrid {
-      background-color: var(--fab-color-surface-primary, #fff);
-      color: var(--fab-color-text-primary, #252a2e);
+      // !important beats DevExtreme Material td backgrounds in dark mode; keep color non-important for templates.
+      background-color: var(--fab-color-surface-primary) !important;
+      color: var(--fab-color-text-primary);
       border: none;
     }
 
@@ -37,7 +38,7 @@
       border-top: none !important;
       border-left: none !important;
       border-right: none !important;
-      background-color: var(--modus-wc-color-base-200, #e8eaed);
+      background-color: var(--fab-color-surface-secondary) !important;
       border-bottom: 1px solid var(--fab-color-border-default, #e0e1e9);
       position: -webkit-sticky !important;
       position: sticky !important;
@@ -51,15 +52,15 @@
       .dx-row {
         border-left: none !important;
         border-right: none !important;
-        background-color: var(--modus-wc-color-base-200, #e8eaed) !important;
+        background-color: var(--fab-color-surface-secondary) !important;
       }
 
       .dx-datagrid-table .dx-row > td {
         padding: 0.5rem 0.75rem;
         font-weight: 600;
         font-size: 0.875rem;
-        color: var(--modus-wc-color-base-content, #464b52);
-        background-color: var(--modus-wc-color-base-200, #e8eaed) !important;
+        color: var(--fab-color-text-secondary);
+        background-color: var(--fab-color-surface-secondary) !important;
         border-bottom: none !important;
         border-color: transparent !important;
         white-space: nowrap;
@@ -69,7 +70,7 @@
 
         .dx-datagrid-text-content {
           background-color: transparent !important;
-          color: var(--modus-wc-color-base-content, #464b52);
+          color: var(--fab-color-text-secondary);
           white-space: nowrap;
           overflow: visible;
           display: inline-flex;
@@ -99,49 +100,63 @@
 
     // Data row styling — matching projects table
     .dx-datagrid-rowsview {
-      background-color: var(--modus-wc-color-base-100, #fff);
+      background-color: var(--fab-color-surface-primary) !important;
 
       .dx-row {
         border-bottom: 1px solid var(--fab-color-border-default, #e0e1e9);
         cursor: pointer;
         transition: background-color 0.15s ease;
-        background-color: var(--modus-wc-color-base-100, #fff);
+        background-color: var(--fab-color-surface-primary) !important;
 
         &.dx-state-hover,
         &:hover {
-          background-color: var(--modus-wc-color-primary-pale, #dcedf9) !important;
+          background-color: var(--fab-color-selection-subtle) !important;
 
           td {
-            background-color: var(--modus-wc-color-primary-pale, #dcedf9) !important;
+            background-color: var(--fab-color-selection-subtle) !important;
           }
         }
 
         td {
           padding: 0.875rem 1rem;
           font-size: 0.875rem;
-          color: var(--modus-wc-color-base-content, #464b52);
+          color: var(--fab-color-text-primary);
           vertical-align: middle;
-          background-color: var(--modus-wc-color-base-100, #fff);
+          background-color: var(--fab-color-surface-primary) !important;
           border: none !important;
 
+          // DevExtreme Material CSS paints white on the cell template wrappers
+          // (.dx-template-wrapper and the div it wraps around each template output).
+          // Without this the row background shows a stack of white "pills" in dark mode.
           > .dx-template-wrapper {
             display: flex;
             align-items: center;
             min-height: 100%;
+            background-color: transparent !important;
+          }
+
+          > .dx-template-wrapper > div,
+          > .dx-template-wrapper > span,
+          > .dx-template-wrapper > a {
+            background-color: transparent !important;
           }
         }
       }
 
       .dx-row-alt {
-        background-color: var(--modus-wc-color-base-100, #fff);
+        background-color: var(--fab-color-row-alt) !important;
+
+        td {
+          background-color: inherit !important;
+        }
       }
     }
 
     .dx-data-row.dx-selection td {
-      background-color: var(--fab-color-interactive-pale, rgba(0, 99, 163, 0.06));
+      background-color: var(--fab-color-selection) !important;
 
       &:hover {
-        background-color: rgba(0, 99, 163, 0.1);
+        background-color: var(--fab-color-selection-strong) !important;
       }
     }
 
@@ -191,7 +206,7 @@
         height: 18px !important;
         border: 2px solid var(--fab-color-border-default, #b7b9c3) !important;
         border-radius: 4px !important;
-        background-color: #fff !important;
+        background-color: var(--fab-color-surface-primary) !important;
         background-image: none !important;
         background-repeat: no-repeat !important;
         background-position: center !important;
@@ -231,47 +246,49 @@
       animation: row-highlight 2.5s ease-out;
     }
 
-    // Sort icons — Modus icon replacements matching projects table
-    .dx-sort,
-    .dx-sort-up,
-    .dx-sort-down {
-      color: transparent !important;
-      opacity: 1 !important;
-      visibility: visible !important;
-      display: inline-flex !important;
-      align-items: center !important;
-      justify-content: center !important;
-      font-size: 0 !important;
-      margin-left: 0.25rem !important;
-      width: 1rem !important;
-      height: 1rem !important;
+    // Sort icons — header only (uses font-size: 0 on the native DX node)
+    .dx-datagrid-headers {
+      .dx-sort,
+      .dx-sort-up,
+      .dx-sort-down {
+        color: transparent !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        font-size: 0 !important;
+        margin-left: 0.25rem !important;
+        width: 1rem !important;
+        height: 1rem !important;
 
-      &::before {
-        display: none !important;
+        &::before {
+          display: none !important;
+        }
       }
-    }
 
-    .dx-sort-up::after {
-      content: 'arrow_upward';
-      font-family: 'modus-icons';
-      font-size: 1rem;
-      color: var(--modus-wc-color-primary, #0063a3);
-      display: inline-block;
-    }
+      .dx-sort-up::after {
+        content: 'arrow_upward';
+        font-family: 'modus-icons';
+        font-size: 1rem;
+        color: var(--modus-wc-color-primary, #0063a3);
+        display: inline-block;
+      }
 
-    .dx-sort-down::after {
-      content: 'arrow_downward';
-      font-family: 'modus-icons';
-      font-size: 1rem;
-      color: var(--modus-wc-color-primary, #0063a3);
-      display: inline-block;
-    }
+      .dx-sort-down::after {
+        content: 'arrow_downward';
+        font-family: 'modus-icons';
+        font-size: 1rem;
+        color: var(--modus-wc-color-primary, #0063a3);
+        display: inline-block;
+      }
 
-    .dx-sort-indicator {
-      color: var(--modus-wc-color-primary, #0063a3) !important;
-      opacity: 1 !important;
-      visibility: visible !important;
-      display: inline-flex !important;
+      .dx-sort-indicator {
+        color: var(--modus-wc-color-primary, #0063a3) !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        display: inline-flex !important;
+      }
     }
 
     // Hide header filter completely for clean look
@@ -384,7 +401,7 @@
         height: 18px !important;
         border: 2px solid var(--fab-color-border-default, #b7b9c3) !important;
         border-radius: 4px !important;
-        background-color: #fff !important;
+        background-color: var(--fab-color-surface-primary) !important;
         background-image: none !important;
         background-repeat: no-repeat !important;
         background-position: center !important;
