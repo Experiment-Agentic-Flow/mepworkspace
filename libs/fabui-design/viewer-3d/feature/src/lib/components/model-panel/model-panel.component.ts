@@ -656,6 +656,19 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
   }
 
   /**
+   * Open the panel on the models tab and ensure the accordion section for the
+   * given classification is expanded. Called when navigating in from contexts
+   * (e.g. the project dashboard) where a specific model row needs to be visible.
+   */
+  openModelsTabAndExpand(section: 'new' | 'corsa' | 'other'): void {
+    this.activeView.set('models');
+    this.open();
+    setTimeout(() => {
+      this.contentComponent?.expandModelSectionFor(section);
+    }, 0);
+  }
+
+  /**
    * Handle color-by mode change from content component
    */
   onColorByModeChanged(mode: ColorByMode): void {

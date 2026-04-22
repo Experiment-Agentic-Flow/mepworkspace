@@ -178,6 +178,8 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
     if (f.searchTerm) count += 1;
     if (f.isReleasedToShop !== undefined) count += 1;
     if (f.isAssigned !== undefined) count += 1;
+    if (f.groupNames?.length) count += f.groupNames.length;
+    if (f.hasGroups === true) count += 1;
     return count;
   });
 
@@ -565,6 +567,18 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
     this.showCreateDropdown.set(false);
     this.editingWorkPackage.set(wp);
     this.showCreateDropdown.set(true);
+  }
+
+  onAddGroupToWorkPackage(wp: WorkPackage): void {
+    const name = typeof window !== 'undefined' ? window.prompt('Group name', '') : null;
+    if (!name?.trim()) return;
+    this.workPackagesService
+      .createWorkPackageGroup(wp.id, { name: name.trim() })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        this.loadWorkPackages();
+        this.toastService.success(`Group "${name.trim()}" added to ${wp.packageId}`);
+      });
   }
 
   onWorkPackageUpdated(event: { id: string; data: CreateWorkPackageFormData }): void {

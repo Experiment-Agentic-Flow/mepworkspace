@@ -43,6 +43,8 @@ import {
   WorkPackageLooseData,
 } from './components/work-package-form/work-package-form.models';
 import { WorkPackageListComponent } from './components/work-package-list/work-package-list.component';
+import { WorkPackageGroupFormComponent } from './components/work-package-group-form/work-package-group-form.component';
+import { WorkPackageGroupFormData } from './components/work-package-group-form/work-package-group-form.models';
 import { AssemblyFormData } from '../assemblies-tab/components/assembly-form/assembly-form.component';
 import { collectWorkPackageElementIds } from './work-package-utils';
 
@@ -74,6 +76,7 @@ import { collectWorkPackageElementIds } from './work-package-utils';
     ModusWcLoaderComponent,
     WorkPackageFormComponent,
     WorkPackageListComponent,
+    WorkPackageGroupFormComponent,
   ],
   templateUrl: './work-packages-tab.component.html',
   styleUrl: './work-packages-tab.component.scss',
@@ -114,6 +117,8 @@ export class WorkPackagesTabComponent {
   readonly expandedWpId = signal<string | null>(null);
   /** Highlights Loose Components row vs assembly rows from viewer selection. */
   readonly looseComponentsPanelActive = signal(false);
+  /** When loose components are focused, highlights a group's loose row (WP-level uses null). */
+  readonly looseActiveGroupId = signal<string | null>(null);
   readonly loosePartToWpMap = signal<Record<string, string>>({});
   private handledEditId: string | undefined;
 
@@ -121,6 +126,9 @@ export class WorkPackagesTabComponent {
   readonly showAssemblyForm = signal(false);
   readonly assemblyCreationWpId = signal<string | null>(null);
   readonly editingAssemblyInWp = signal<IFabItem | null>(null);
+
+  /** Inline work package group creation (under expanded WP). */
+  readonly showGroupForm = signal(false);
 
   // Workshops loaded for the form dropdown
   readonly availableWorkshops = signal<Workshop[]>([]);
@@ -149,6 +157,13 @@ export class WorkPackagesTabComponent {
       .filter((c): c is string => !!c)
   );
   readonly nextAssemblyColor = computed(() => getNextAssemblyColor(this.usedAssemblyColors()));
+
+  /** Ungrouped loose element IDs for the expanded WP (group create form). */
+  readonly ungroupedLooseIdsForGroupForm = computed(() => {
+    const id = this.expandedWpId();
+    if (!id || !this.showGroupForm()) return [];
+    return this.getLoosePartElementIdsForWpId(id);
+  });
 
   /** Best assembly id under the expanded WP matching current viewer selection (for row highlight). */
   readonly viewerAssemblySubFocusId = computed(() => {
@@ -240,12 +255,15 @@ export class WorkPackagesTabComponent {
       () => {
         if (this.allowFabricationCreate()) return;
         untracked(() => {
-          if (this.showAssemblyForm()) {
-            void this.onCancelAssemblyForm();
-          }
-          if (this.showForm()) {
-            void this.exitFormMode();
-          }
+        if (this.showAssemblyForm()) {
+          void this.onCancelAssemblyForm();
+        }
+        if (this.showGroupForm()) {
+          void this.onCancelGroupForm();
+        }
+        if (this.showForm()) {
+          void this.exitFormMode();
+        }
         });
       },
       { allowSignalWrites: true },
@@ -266,16 +284,51 @@ export class WorkPackagesTabComponent {
           this.assemblyCreationWpId.set(null);
           this.editingAssemblyInWp.set(null);
         }
+        if (!inCreation && this.showGroupForm()) {
+          this.showGroupForm.set(false);
+        }
       },
       { allowSignalWrites: true }
     );
 
+    // Viewer selection → breadcrumb (WP › optional Group › Assembly) while a WP row is expanded.
     effect(
       () => {
         const asmId = this.viewerAssemblySubFocusId();
-        if (asmId) {
-          untracked(() => this.looseComponentsPanelActive.set(false));
+        const expandedId = this.expandedWpId();
+        const inWpFocus = this.viewerStateMachine.currentState() === ViewerState.WorkPackageFocus;
+
+        if (!inWpFocus || expandedId === null) {
+          return;
         }
+
+        if (asmId) {
+          untracked(() => {
+            this.looseComponentsPanelActive.set(false);
+            this.looseActiveGroupId.set(null);
+            const assembly = this.allAssemblies().find((a) => a.id === asmId);
+            if (!assembly || assembly.workPackageId !== expandedId) {
+              this.viewerStateMachine.clearAssemblySubFocus();
+              return;
+            }
+            const wp = this.workPackages().find((w) => w.id === expandedId);
+            let group: { id: string; name: string } | null = null;
+            if (assembly.workPackageGroupId && wp?.children) {
+              const g = wp.children.find(
+                (c) => c.fabItemType === 'group' && c.id === assembly.workPackageGroupId
+              );
+              if (g) group = { id: g.id, name: g.name };
+            }
+            this.viewerStateMachine.setAssemblySubFocus(assembly.id, assembly.name, group);
+          });
+          return;
+        }
+
+        untracked(() => {
+          if (!this.looseComponentsPanelActive()) {
+            this.viewerStateMachine.clearAssemblySubFocus();
+          }
+        });
       },
       { allowSignalWrites: true }
     );
@@ -470,6 +523,7 @@ export class WorkPackagesTabComponent {
     if (this.expandedWpId() === wp.id) {
       this.expandedWpId.set(null);
       this.looseComponentsPanelActive.set(false);
+      this.looseActiveGroupId.set(null);
       this.selectedWorkPackageId.set(null);
       this.viewerIntegration.clearViewerSelection();
       this.viewerStateMachine.exitWorkPackageFocus();
@@ -496,6 +550,7 @@ export class WorkPackagesTabComponent {
 
   async onLooseComponentsClicked(event: { workPackageId: string; elementIds: string[] }): Promise<void> {
     this.viewerStateMachine.clearAssemblySubFocus();
+    this.looseActiveGroupId.set(null);
     if (event.elementIds.length > 0) {
       await this.viewerIntegration.selectAndZoomToElements(event.elementIds);
       this.assemblyFacade.setSelectedElements(event.elementIds);
@@ -508,6 +563,7 @@ export class WorkPackagesTabComponent {
 
   async onAssemblySelectedInWp(assembly: IFabItem): Promise<void> {
     this.looseComponentsPanelActive.set(false);
+    this.looseActiveGroupId.set(null);
     if (assembly.itemIds?.length) {
       await this.viewerIntegration.selectAndZoomToElements(assembly.itemIds);
       this.assemblyFacade.setSelectedElements(assembly.itemIds);
@@ -778,6 +834,8 @@ export class WorkPackagesTabComponent {
     if (!this.expandedWpId()) return;
     this.expandedWpId.set(null);
     this.looseComponentsPanelActive.set(false);
+    this.looseActiveGroupId.set(null);
+    this.showGroupForm.set(false);
     if (this.viewerStateMachine.currentState() === ViewerState.WorkPackageFocus) {
       this.viewerStateMachine.exitWorkPackageFocus();
       await this.viewerStateMachine.applyVisualRules(
@@ -786,6 +844,39 @@ export class WorkPackagesTabComponent {
         this.workPackages()
       );
     }
+  }
+
+  /**
+   * WP-scoped GROUP creation visuals.
+   *
+   * Filters the viewer to the expanded WP's elements, then colors them by assembly so
+   * the user can visually distinguish the assemblies they can add to the new group.
+   * Elements already claimed by another group (or belonging to another WP) are ghosted
+   * via `colorizeByAssemblies`' built-in handling of unassigned ids.
+   */
+  private async applyWpScopedGroupCreationVisuals(wpId: string): Promise<void> {
+    const assemblies = this.allAssemblies();
+    const workPackages = this.workPackages();
+    const focusedIds = this.viewerStateMachine.getFocusedElementIds(assemblies, workPackages) ?? [];
+    this.viewerStateMachine.setAssemblyCreationAllowedElementIds(focusedIds);
+
+    await this.viewerIntegration.showAllElements();
+    if (focusedIds.length > 0) {
+      await this.viewerIntegration.applyFilter(focusedIds);
+    }
+
+    // Only ungrouped assemblies in this WP get their assembly color — grouped
+    // assemblies fall through to the ghost bucket inside `colorizeByAssemblies`.
+    const ungroupedWpAssemblies = assemblies.filter(
+      (a) => a.workPackageId === wpId && !a.workPackageGroupId
+    );
+    const ungroupedLooseIds = this.getLoosePartElementIdsForWpId(wpId);
+
+    await this.viewerIntegration.colorizeByAssemblies(
+      ungroupedWpAssemblies,
+      focusedIds,
+      ungroupedLooseIds
+    );
   }
 
   /**
@@ -840,9 +931,150 @@ export class WorkPackagesTabComponent {
     if (!looseContainer?.children) return [];
     const ids: string[] = [];
     for (const lc of looseContainer.children) {
+      if (lc.fabItemType !== 'lc') continue;
+      if (lc.workPackageGroupId) continue;
       if (lc.itemIds) ids.push(...lc.itemIds);
     }
     return ids;
+  }
+
+  async onStartCreateGroup(wp: IFabItem): Promise<void> {
+    if (!this.allowFabricationCreate()) return;
+    if (this.showAssemblyForm()) {
+      await this.onCancelAssemblyForm();
+    }
+    if (this.expandedWpId() !== wp.id) {
+      await this.onWorkPackageClick(wp);
+    }
+    this.showGroupForm.set(true);
+    this.assemblyFacade.clearSelectedElements();
+    this.viewerIntegration.clearViewerSelection();
+    this.viewerStateMachine.enterAssemblyCreation();
+
+    // For GROUP creation inside a WP, only elements that are truly unavailable
+    // should be flagged as "assigned" (ghosted/unselectable):
+    //   - Elements in OTHER work packages' assemblies
+    //   - Elements in assemblies that already belong to a group in THIS WP
+    //   - Loose parts already placed in a group in THIS WP
+    // Ungrouped assemblies and ungrouped loose parts in THIS WP remain selectable,
+    // so the user can pick them to form the new group.
+    const assignedIds = new Set<string>();
+    for (const a of this.allAssemblies()) {
+      if (!a.itemIds?.length) continue;
+      if (a.workPackageId && a.workPackageId !== wp.id) {
+        a.itemIds.forEach((id) => assignedIds.add(id));
+        continue;
+      }
+      if (a.workPackageId === wp.id && a.workPackageGroupId) {
+        a.itemIds.forEach((id) => assignedIds.add(id));
+      }
+    }
+    if (wp.children) {
+      const looseContainer = wp.children.find((c) => c.fabItemType === 'loose');
+      if (looseContainer?.children) {
+        for (const lc of looseContainer.children) {
+          if (lc.fabItemType !== 'lc') continue;
+          if (lc.workPackageGroupId && lc.itemIds) {
+            lc.itemIds.forEach((id) => assignedIds.add(id));
+          }
+        }
+      }
+    }
+    this.viewerStateMachine.setAssignedElementIds(assignedIds);
+    await this.applyWpScopedGroupCreationVisuals(wp.id);
+  }
+
+  async onCancelGroupForm(): Promise<void> {
+    this.showGroupForm.set(false);
+    await this.finishInlineGroupOrAssemblyCreationVisuals();
+  }
+
+  async onGroupFormSubmitted(data: WorkPackageGroupFormData): Promise<void> {
+    const wpId = this.expandedWpId();
+    if (!wpId) return;
+    this.assemblyFacade.createWorkPackageGroup(wpId, data.name, data.assemblyIds, data.elementIds);
+    this.showGroupForm.set(false);
+    await this.finishInlineGroupOrAssemblyCreationVisuals();
+  }
+
+  onClearViewerSelectionForGroupForm(): void {
+    this.assemblyFacade.clearSelectedElements();
+    this.viewerIntegration.clearViewerSelection();
+  }
+
+  /**
+   * Bidirectional checkbox ↔ viewer selection sync.
+   *
+   * Called when the user ticks / unticks an assembly or loose-component row in the
+   * group form. We compute the next full viewer selection by applying the requested
+   * add/remove deltas to the current selection, then push it through both the facade
+   * (NgRx store) and the viewer integration so the 3D highlight and the derived
+   * checkbox state stay in lock step.
+   */
+  async onGroupSelectionToggle(payload: { toAdd?: string[]; toRemove?: string[] }): Promise<void> {
+    const next = new Set(this.selectedElementIds());
+    if (payload.toAdd?.length) {
+      for (const id of payload.toAdd) next.add(id);
+    }
+    if (payload.toRemove?.length) {
+      for (const id of payload.toRemove) next.delete(id);
+    }
+    const ids = [...next];
+    this.assemblyFacade.setSelectedElements(ids);
+    if (ids.length === 0) {
+      this.viewerIntegration.clearViewerSelection();
+      return;
+    }
+    await this.viewerIntegration.selectElementsInViewer(ids);
+  }
+
+  onGroupRename(payload: { workPackageId: string; groupId: string; name: string }): void {
+    this.assemblyFacade.updateWorkPackageGroup({
+      workPackageId: payload.workPackageId,
+      groupId: payload.groupId,
+      name: payload.name,
+    });
+  }
+
+  async onGroupDelete(payload: { workPackageId: string; groupId: string }): Promise<void> {
+    this.assemblyFacade.deleteWorkPackageGroup(payload.workPackageId, payload.groupId);
+    await this.viewerStateMachine.applyVisualRules(
+      this.viewerIntegration,
+      this.allAssemblies(),
+      this.workPackages()
+    );
+  }
+
+  async onGroupLooseComponentsClicked(event: {
+    workPackageId: string;
+    groupId: string;
+    elementIds: string[];
+  }): Promise<void> {
+    this.viewerStateMachine.clearAssemblySubFocus();
+    this.looseActiveGroupId.set(event.groupId);
+    if (event.elementIds.length > 0) {
+      await this.viewerIntegration.selectAndZoomToElements(event.elementIds);
+      this.assemblyFacade.setSelectedElements(event.elementIds);
+    }
+    this.looseComponentsPanelActive.set(true);
+    this.looseComponentsClicked.emit({
+      workPackageId: event.workPackageId,
+      elementIds: event.elementIds,
+    });
+  }
+
+  private async finishInlineGroupOrAssemblyCreationVisuals(): Promise<void> {
+    this.viewerStateMachine.exitAssemblyCreation();
+    this.viewerStateMachine.setAssignedElementIds(new Set());
+    this.assemblyFacade.clearSelectedElements();
+    this.viewerIntegration.clearViewerSelection();
+    if (this.viewerStateMachine.currentState() === ViewerState.WorkPackageFocus) {
+      await this.viewerStateMachine.applyVisualRules(
+        this.viewerIntegration,
+        this.allAssemblies(),
+        this.workPackages()
+      );
+    }
   }
 
   private applyAssignments(wpId: string, formData: WorkPackageFormData): void {

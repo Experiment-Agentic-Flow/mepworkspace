@@ -531,9 +531,16 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
 
     this.toastService.info(`Loading "${ctx.modelName}"...`);
 
+    // Expand the accordion section that contains the clicked model so the row
+    // is visible when the panel opens — the "New model" section is collapsed by
+    // default, which otherwise hides freshly-added files.
+    const section = this.resolveDashboardModelSection(
+      ctx.trimbleConnectProjectId,
+      ctx.modelId,
+      ctx.modelName,
+    );
     if (this.modelPanel) {
-      this.modelPanel.activeView.set('models');
-      this.modelPanel.open();
+      this.modelPanel.openModelsTabAndExpand(section);
     }
 
     this.ngrxStore.dispatch(ProjectsActions.selectProject(ctx.trimbleConnectProjectId));
@@ -551,6 +558,27 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
     } finally {
       this.pendingDashboardSkipPostLoadFit = false;
     }
+  }
+
+  /**
+   * Map a clicked dashboard model to the matching models-tab accordion section.
+   * The Models tab groups rows as: `new` (awaiting triage), `corsa` (Fab and
+   * reference models), and `other` (everything else) — mirroring the groupings
+   * on the Project Dashboard.
+   */
+  private resolveDashboardModelSection(
+    projectId: string,
+    modelId: string,
+    modelName: string,
+  ): 'new' | 'corsa' | 'other' {
+    const classification = this.modelClassification.getEffectiveClassification(
+      projectId,
+      modelId,
+      modelName,
+    );
+    if (classification === 'new') return 'new';
+    if (classification === 'corsa' || classification === 'reference') return 'corsa';
+    return 'other';
   }
 
   /**

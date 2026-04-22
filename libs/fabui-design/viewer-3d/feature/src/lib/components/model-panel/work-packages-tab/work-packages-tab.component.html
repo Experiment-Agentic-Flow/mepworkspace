@@ -34,6 +34,22 @@
       (selectionSyncRequested)="onSelectionSync($event)"
     >
     </fabui-work-package-form>
+  } @else if (showGroupForm() && expandedWpId()) {
+    <div class="creation-mode-header">
+      <span class="creation-mode-title">Creating Group</span>
+    </div>
+    <fabui-work-package-group-form
+      [workPackageId]="expandedWpId()!"
+      [allAssemblies]="allAssemblies()"
+      [availableLooseElementIds]="ungroupedLooseIdsForGroupForm()"
+      [selectedElementIds]="selectedElementIds()"
+      [loading]="loading()"
+      (formSubmitted)="onGroupFormSubmitted($event)"
+      (cancelRequested)="onCancelGroupForm()"
+      (clearSelectionRequested)="onClearViewerSelectionForGroupForm()"
+      (selectionToggleRequested)="onGroupSelectionToggle($event)"
+    >
+    </fabui-work-package-group-form>
   } @else {
     <!-- Create button -->
     <div class="create-button-section">
@@ -81,8 +97,9 @@
     [assemblyFormWorkPackages]="workPackages()"
     [assemblyFormLoading]="loading()"
     [assemblyFormEditingAssembly]="editingAssemblyInWp()"
-    [disabled]="showForm()"
-    [assemblyFormLocksSiblingRows]="showAssemblyForm()"
+    [disabled]="showForm() || showGroupForm()"
+    [assemblyFormLocksSiblingRows]="showAssemblyForm() || showGroupForm()"
+    [looseActiveGroupId]="looseActiveGroupId()"
     [allowFabricationCreate]="allowFabricationCreate()"
     (workPackageClicked)="onWorkPackageClick($event)"
     (openInFocusRequested)="openInFocusRequested.emit($event)"
@@ -97,6 +114,10 @@
     (createAssemblyFromLooseRequested)="onCreateAssemblyFromLoose($event)"
     (assemblyFormSubmitted)="onAssemblyFormSubmitted($event)"
     (assemblyFormCancelRequested)="onCancelAssemblyForm()"
+    (startCreateGroupRequested)="onStartCreateGroup($event)"
+    (groupRenameRequested)="onGroupRename($event)"
+    (groupDeleteRequested)="onGroupDelete($event)"
+    (groupLooseComponentsClicked)="onGroupLooseComponentsClicked($event)"
   >
   </fabui-work-package-list>
 </div>

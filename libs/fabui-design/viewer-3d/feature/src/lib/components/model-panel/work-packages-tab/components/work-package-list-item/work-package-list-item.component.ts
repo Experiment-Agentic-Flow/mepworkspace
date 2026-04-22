@@ -12,6 +12,7 @@ import {
   AssemblyFormComponent,
   AssemblyFormData,
 } from '../../../assemblies-tab/components/assembly-form/assembly-form.component';
+import { WorkPackageGroupListItemComponent } from '../work-package-group-list-item/work-package-group-list-item.component';
 
 @Component({
   selector: 'fabui-work-package-list-item',
@@ -23,6 +24,7 @@ import {
     ModusWcModalComponent,
     AssemblyListItemComponent,
     AssemblyFormComponent,
+    WorkPackageGroupListItemComponent,
   ],
   templateUrl: './work-package-list-item.component.html',
   styleUrl: './work-package-list-item.component.scss',
@@ -40,6 +42,8 @@ export class WorkPackageListItemComponent {
   readonly allAssemblies = input<IFabItem[]>([]);
   readonly assemblySubFocusId = input<string | null>(null);
   readonly looseComponentsActive = input<boolean>(false);
+  /** When set, the matching group's loose-components row is highlighted instead of the WP-level loose row. */
+  readonly looseActiveGroupId = input<string | null>(null);
   readonly allowFabricationCreate = input<boolean>(true);
   readonly showInlineAssemblyForm = input<boolean>(false);
   readonly assemblyFormSelectedCount = input<number>(0);
@@ -67,8 +71,21 @@ export class WorkPackageListItemComponent {
   readonly createAssemblyFromLooseRequested = output<string>();
   readonly assemblyFormSubmitted = output<AssemblyFormData>();
   readonly assemblyFormCancelRequested = output<void>();
+  readonly startCreateGroupRequested = output<IFabItem>();
+  readonly groupRenameRequested = output<{ workPackageId: string; groupId: string; name: string }>();
+  readonly groupDeleteRequested = output<{ workPackageId: string; groupId: string }>();
+  readonly groupLooseComponentsClicked = output<{
+    workPackageId: string;
+    groupId: string;
+    elementIds: string[];
+  }>();
 
   // Computed
+  readonly groupsInWp = computed(() => {
+    const wp = this.workPackage();
+    return (wp.children || []).filter((c) => c.fabItemType === 'group');
+  });
+
   readonly loosePartIds = computed(() => {
     const wp = this.workPackage();
     const ids: string[] = [];
@@ -76,6 +93,8 @@ export class WorkPackageListItemComponent {
       const looseContainer = wp.children.find((c) => c.fabItemType === 'loose');
       if (looseContainer?.children) {
         for (const lc of looseContainer.children) {
+          if (lc.fabItemType !== 'lc') continue;
+          if (lc.workPackageGroupId) continue;
           if (lc.itemIds) ids.push(...lc.itemIds);
         }
       }
@@ -87,7 +106,7 @@ export class WorkPackageListItemComponent {
 
   readonly containedAssemblies = computed(() => {
     const wpId = this.workPackage().id;
-    return this.allAssemblies().filter((a) => a.workPackageId === wpId);
+    return this.allAssemblies().filter((a) => a.workPackageId === wpId && !a.workPackageGroupId);
   });
 
   readonly looseRowVisible = computed(() => this.loosePartCount() > 0);
@@ -183,5 +202,9 @@ export class WorkPackageListItemComponent {
 
   onCreateAssemblyFromLoose(): void {
     this.createAssemblyFromLooseRequested.emit(this.workPackage().id);
+  }
+
+  onCreateGroup(): void {
+    this.startCreateGroupRequested.emit(this.workPackage());
   }
 }

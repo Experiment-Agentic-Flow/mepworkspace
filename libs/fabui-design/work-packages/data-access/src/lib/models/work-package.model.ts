@@ -37,6 +37,20 @@ export const AVAILABLE_TAGS = [
 export type Tag = (typeof AVAILABLE_TAGS)[number];
 
 /**
+ * Summary of a group within a work package (table / board / filters).
+ * Distinct from viewer `IFabItem` group nodes but mirrors the same concept.
+ */
+export interface WorkPackageGroupSummary {
+  id: string;
+  workPackageId: string;
+  name: string;
+  assemblyCount: number;
+  loosePartCount: number;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+/**
  * Workshop assignment - tracks which workshop a package is assigned to.
  *
  * @deprecated Prefer using `workAreaSlugs` on WorkPackage instead.
@@ -137,6 +151,12 @@ export interface WorkPackage {
 
   /** Original WP ID if this is a split (for linking sibling cards) */
   splitFromId?: string;
+
+  /** Number of groups under this work package (for list/board chips). */
+  groupCount: number;
+
+  /** Optional detail rows for groups (mock / future API). */
+  groups?: WorkPackageGroupSummary[];
 }
 
 /**

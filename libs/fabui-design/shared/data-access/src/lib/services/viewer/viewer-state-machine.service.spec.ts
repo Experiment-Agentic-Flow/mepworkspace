@@ -469,19 +469,31 @@ describe('ViewerStateMachineService', () => {
     it('should start with null sub-focus', () => {
       expect(service.assemblySubFocusId()).toBeNull();
       expect(service.assemblySubFocusName()).toBeNull();
+      expect(service.assemblySubFocusGroupId()).toBeNull();
+      expect(service.assemblySubFocusGroupName()).toBeNull();
     });
 
     it('should set and read sub-focus', () => {
       service.setAssemblySubFocus('asm-1', 'Spool 1');
       expect(service.assemblySubFocusId()).toBe('asm-1');
       expect(service.assemblySubFocusName()).toBe('Spool 1');
+      expect(service.assemblySubFocusGroupId()).toBeNull();
+      expect(service.assemblySubFocusGroupName()).toBeNull();
+    });
+
+    it('should set optional group segment on sub-focus', () => {
+      service.setAssemblySubFocus('asm-1', 'Spool 1', { id: 'grp-1', name: 'Group A' });
+      expect(service.assemblySubFocusGroupId()).toBe('grp-1');
+      expect(service.assemblySubFocusGroupName()).toBe('Group A');
     });
 
     it('should clear sub-focus', () => {
-      service.setAssemblySubFocus('asm-1', 'Spool 1');
+      service.setAssemblySubFocus('asm-1', 'Spool 1', { id: 'grp-1', name: 'Group A' });
       service.clearAssemblySubFocus();
       expect(service.assemblySubFocusId()).toBeNull();
       expect(service.assemblySubFocusName()).toBeNull();
+      expect(service.assemblySubFocusGroupId()).toBeNull();
+      expect(service.assemblySubFocusGroupName()).toBeNull();
     });
 
     it('should clear sub-focus when exiting WP focus', () => {
@@ -504,10 +516,12 @@ describe('ViewerStateMachineService', () => {
     });
 
     it('should clear sub-focus on reset', () => {
-      service.setAssemblySubFocus('asm-1', 'Spool 1');
+      service.setAssemblySubFocus('asm-1', 'Spool 1', { id: 'g', name: 'G' });
       service.reset();
       expect(service.assemblySubFocusId()).toBeNull();
       expect(service.assemblySubFocusName()).toBeNull();
+      expect(service.assemblySubFocusGroupId()).toBeNull();
+      expect(service.assemblySubFocusGroupName()).toBeNull();
     });
 
     it('should preserve sub-focus when staying in WP focus', () => {
