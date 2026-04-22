@@ -71,9 +71,9 @@
       </div>
 
       <div *dxTemplate="let cell of 'statusTemplate'">
-        <span [id]="`file-status-label-${cell.data.id}`" [class]="`file-status-label ${cell.value.toLowerCase()}`">{{
-          cell.value
-        }}</span>
+        <span [id]="`file-status-label-${cell.data.id}`" [class]="`file-status-label ${cell.value.toLowerCase()}`">
+          {{ cell.value }}
+        </span>
 
         @if (cell.data?.statusDetails) {
           <dx-tooltip
@@ -97,12 +97,12 @@
 
       <div *dxTemplate="let cell of 'changesTemplate'">
         <span
+          [id]="`file-changes-label-${cell.data.id}`"
           class="file-changes-label"
           [class]="{
             'has-changes': cell.value,
             'no-changes': !cell.value,
           }"
-          [id]="`file-changes-label-${cell.data.id}`"
           >{{ cell.value ? (cell.data?.changesDetails | fileChangesTotal) : 'No' }} changes
           @if (cell.value) {
             <modus-wc-icon name="info_outlined" decorative size="xs"></modus-wc-icon>
