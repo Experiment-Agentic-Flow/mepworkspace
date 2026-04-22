@@ -1,7 +1,6 @@
-export enum ManufacturerPriceUpdateStatus {
+export enum PricingUpdateStatus {
   ApplyingPrices = 'ApplyingPrices',
   CheckingPrices = 'CheckingPrices',
-  RetrievingEstimateLineItems = 'RetrievingEstimateLineItems',
   PricingUpdateCompleted = 'PricingUpdateCompleted',
   PricingUpdateFailed = 'PricingUpdateFailed',
 }
