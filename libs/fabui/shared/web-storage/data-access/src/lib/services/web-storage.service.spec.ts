@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { WebStorageBehavior, WebStorageContext, WEB_STORAGE_SCOPE } from '@hcworkspace/fabui/shared/web-storage/model';
 import { WebStorageDataAccessConfig } from '../config/web-storage.config';
-import { WebStorageService } from './web-storage.services';
+import { WebStorageService } from './web-storage.service';
 
 type StorageMock = Storage & {
   __setStoreValue?: (key: string, value: string) => void;
