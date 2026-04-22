@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { CUSTOM_ELEMENTS_SCHEMA, ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { featureScopeFactory } from '../../transloco.scope';
@@ -15,7 +14,7 @@ interface SettingsTab {
 
 @Component({
   selector: 'fabui-settings-page',
-  imports: [CommonModule, TranslocoModule, ShopStructureComponent],
+  imports: [TranslocoModule, ShopStructureComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   providers: [
     {

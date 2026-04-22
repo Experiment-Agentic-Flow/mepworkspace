@@ -17,7 +17,6 @@ import { SettingsDataAccessConfig } from './config/settings.config';
     BrowserModule,
     HttpClientModule,
   ],
-  providers: [SettingsFacade],
 })
 export class FabuiSettingsDataAccessModule {
   static forRoot(config: SettingsDataAccessConfig): ModuleWithProviders<FabuiSettingsDataAccessModule> {

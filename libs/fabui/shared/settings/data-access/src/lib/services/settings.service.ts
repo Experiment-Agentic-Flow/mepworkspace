@@ -6,6 +6,10 @@ import { map, Observable } from 'rxjs';
 import { SettingsDataAccessConfig } from '../config/settings.config';
 import { createReplaceJsonPatchOperation, JSON_PATCH_CONTENT_TYPE } from '../utils/json-patch.util';
 
+interface GetWorkshopsResponse {
+  data: Workshop[];
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -16,7 +20,7 @@ export class SettingsService {
   getWorkshops(apiMessagesContext?: string): Observable<Workshop[]> {
     const options = this.buildContextOptions(apiMessagesContext);
     return this.httpClient
-      .post<any>(`${this.dataAccessConfig.corsaApiUrl}/workshop/search`, {}, options)
+      .post<GetWorkshopsResponse>(`${this.dataAccessConfig.corsaApiUrl}/workshop/search`, {}, options)
       .pipe(map((result) => result.data ?? []));
   }
 

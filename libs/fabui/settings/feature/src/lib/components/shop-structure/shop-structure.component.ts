@@ -58,7 +58,7 @@ export class ShopStructureComponent implements OnInit {
       }));
 
       this.workshops.set(mappedWorkshops);
-      this.nextWorkshopId.set(mappedWorkshops.length + 1);
+      this.nextWorkshopId.set(Math.max(0, ...mappedWorkshops.map((w) => w.index)) + 1);
       this.working.set(false);
     });
   }

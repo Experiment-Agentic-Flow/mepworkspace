@@ -20,7 +20,6 @@ import {
   ProjectListPageComponent,
   ProjectWizardPageComponent,
 } from '@hcworkspace/fabui/projects/feature';
-import { SettingsPageComponent } from '@hcworkspace/fabui/settings/feature';
 import {
   DetachedBOMPanelComponent,
   //Viewer3DPageComponent,
@@ -237,7 +236,7 @@ export const appRoutes: Route[] = [
   },
   {
     path: 'settings',
-    loadComponent: () => SettingsPageComponent,
+    loadComponent: () => import('@hcworkspace/fabui/settings/feature').then((m) => m.SettingsPageComponent),
     canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
     data: {
       topBarElements: {
