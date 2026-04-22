@@ -8,6 +8,8 @@ import { WebStorageDataAccessConfig } from '../config/web-storage.config';
 export class WebStorageService {
   private readonly dataAccessConfig: WebStorageDataAccessConfig = inject(WebStorageDataAccessConfig);
   private readonly scopeContexts: WebStorageContext<unknown>[] | null = inject(WEB_STORAGE_SCOPE, { optional: true });
+  private static readonly MAX_VALUE_LENGTH = 50_000;
+
   private readonly contextSignals = new Map<string, { sig: WritableSignal<unknown>; context: WebStorageContext<unknown> }>();
   private readonly destroyRef: DestroyRef = inject(DestroyRef);
 
@@ -42,7 +44,7 @@ export class WebStorageService {
       this.writeToStorage(this.getLocalStorage(), key, value);
     }
 
-    (this.contextSignals.get(context.key)?.sig as WritableSignal<T> | undefined)?.set(value);
+    (this.contextSignals.get(this.getContextSignalKey(context))?.sig as WritableSignal<T> | undefined)?.set(value);
   }
 
   remove<T>(context: WebStorageContext<T>): void {
@@ -57,7 +59,7 @@ export class WebStorageService {
       this.removeFromStorage(this.getLocalStorage(), key);
     }
 
-    this.contextSignals.get(context.key)?.sig.set(undefined);
+    this.contextSignals.get(this.getContextSignalKey(context))?.sig.set(undefined);
   }
 
   clear(context?: WebStorageContext<unknown>): void {
@@ -72,12 +74,13 @@ export class WebStorageService {
   }
 
   watch<T>(context: WebStorageContext<T>): Signal<T | undefined> {
-    const existing = this.contextSignals.get(context.key);
+    const signalKey = this.getContextSignalKey(context);
+    const existing = this.contextSignals.get(signalKey);
     if (existing) {
       return existing.sig as Signal<T | undefined>;
     }
     const sig = signal<T | undefined>(this.get(context));
-    this.contextSignals.set(context.key, { sig: sig as WritableSignal<unknown>, context });
+    this.contextSignals.set(signalKey, { sig: sig as WritableSignal<unknown>, context });
     return sig;
   }
 
@@ -178,10 +181,19 @@ export class WebStorageService {
       return;
     }
 
-    try {
-      storage.setItem(key, JSON.stringify(value));
-    } catch {
+    const serialized = JSON.stringify(value);
+    if (serialized.length > WebStorageService.MAX_VALUE_LENGTH) {
+      console.warn(
+        `[WebStorageService] Skipping write for key "${key}": ` +
+        `value size (${serialized.length} chars) exceeds limit of ${WebStorageService.MAX_VALUE_LENGTH}.`
+      );
       return;
+    }
+
+    try {
+      storage.setItem(key, serialized);
+    } catch (error) {
+      console.warn(`[WebStorageService] Failed to write key "${key}" to storage:`, error);
     }
   }
 
@@ -203,13 +215,13 @@ export class WebStorageService {
     const userId = context.includeUser === true ? this.dataAccessConfig.userId : null;
 
     if (tenantId && userId) {
-      return `${base}--t:${tenantId}--u:${userId}`;
+      return `${base}--t:${encodeURIComponent(tenantId)}--u:${encodeURIComponent(userId)}`;
     }
     if (tenantId) {
-      return `${base}--t:${tenantId}`;
+      return `${base}--t:${encodeURIComponent(tenantId)}`;
     }
     if (userId) {
-      return `${base}--u:${userId}`;
+      return `${base}--u:${encodeURIComponent(userId)}`;
     }
     return base;
   }
@@ -218,4 +230,7 @@ export class WebStorageService {
     return `${this.buildContextPrefix(context)}--c:${context.key}`;
   }
 
+  private getContextSignalKey<T>(context: WebStorageContext<T>): string {
+    return `${context.key}|${context.behavior}|${context.includeTenant ?? false}|${context.includeUser ?? false}`;
+  }
 }

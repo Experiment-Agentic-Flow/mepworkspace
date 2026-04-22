@@ -6,6 +6,7 @@ import {
   MepAuthenticateActionTypes,
   SetToken,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { combineLatest } from 'rxjs';
 import { filter, map, tap, withLatestFrom } from 'rxjs/operators';
 import { FabuiSessionRestoreService } from '../module-services/fabui-session-restore.service';
 import { WebStorageDataAccessConfig } from '@hcworkspace/fabui/shared/web-storage/data-access';
@@ -17,7 +18,7 @@ import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-ac
  * Extends the shared MepAuthenticateEffects to provide local persistence
  * of session tokens to sessionStorage for secure session restoration on page refresh.
  */
-@Injectable({ providedIn: 'root' })
+@Injectable()
 export class FabuiSessionPersistenceEffects {
   
   private actions$ = inject(Actions);
@@ -110,27 +111,19 @@ export class FabuiSessionPersistenceEffects {
   );
 
   /**
-   * Sync tenantId from customer.accountId into the WebStorageDataAccessConfig
-   * so that per-tenant storage keys are correctly namespaced after login.
+   * Atomically sync both tenantId and userId into WebStorageDataAccessConfig
+   * whenever either the customer or sessionToken streams emit.
+   * Using combineLatest ensures both fields are updated together, preventing
+   * a race condition where one field is stale while the other has already updated.
    */
-  syncTenantIdToWebStorageConfig$ = createEffect(
+  syncWebStorageConfig$ = createEffect(
     () =>
-      this.customerFacade.customer$.pipe(
-        tap((customer) => {
+      combineLatest([
+        this.customerFacade.customer$,
+        this.mepAuthenticateFacade.sessionToken$,
+      ]).pipe(
+        tap(([customer, sessionToken]) => {
           this.webStorageConfig.tenantId = customer?.accountId ?? null;
-        })
-      ),
-    { dispatch: false }
-  );
-
-  /**
-   * Sync userId from sessionToken$.uuid into the WebStorageDataAccessConfig
-   * so that per-user storage keys are correctly namespaced after login.
-   */
-  syncUserIdToWebStorageConfig$ = createEffect(
-    () =>
-      this.mepAuthenticateFacade.sessionToken$.pipe(
-        tap((sessionToken) => {
           this.webStorageConfig.userId = sessionToken?.uuid ?? null;
         })
       ),

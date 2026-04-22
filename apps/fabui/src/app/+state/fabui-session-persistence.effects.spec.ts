@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { ROOT_EFFECTS_INIT } from '@ngrx/effects';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { BehaviorSubject, Observable, of } from 'rxjs';
+import { skip } from 'rxjs/operators';
 import {
   GetSession,
   MepAuthenticateActionTypes,
@@ -213,7 +214,7 @@ describe('FabuiSessionPersistenceEffects', () => {
   });
 
   it('should set userId on webStorageConfig when sessionToken emits', (done) => {
-    effects.syncUserIdToWebStorageConfig$.subscribe(() => {
+    effects.syncWebStorageConfig$.pipe(skip(1)).subscribe(() => {
       expect(webStorageConfig.userId).toBe('token-1');
       done();
     });
@@ -221,21 +222,18 @@ describe('FabuiSessionPersistenceEffects', () => {
   });
 
   it('should clear userId on webStorageConfig when sessionToken emits null', (done) => {
-    sessionToken$.next(token);
-
-    effects.syncUserIdToWebStorageConfig$.subscribe(() => {
-      if (webStorageConfig.userId === null) {
-        expect(webStorageConfig.userId).toBeNull();
-        done();
-      }
+    effects.syncWebStorageConfig$.pipe(skip(2)).subscribe(() => {
+      expect(webStorageConfig.userId).toBeNull();
+      done();
     });
+    sessionToken$.next(token);
     sessionToken$.next(null);
   });
 
   it('should set tenantId on webStorageConfig when customer emits', (done) => {
     const customer = { accountId: 'tenant-abc' } as Customer;
 
-    effects.syncTenantIdToWebStorageConfig$.subscribe(() => {
+    effects.syncWebStorageConfig$.pipe(skip(1)).subscribe(() => {
       expect(webStorageConfig.tenantId).toBe('tenant-abc');
       done();
     });
@@ -243,14 +241,11 @@ describe('FabuiSessionPersistenceEffects', () => {
   });
 
   it('should clear tenantId on webStorageConfig when customer emits null', (done) => {
-    customer$.next({ accountId: 'tenant-abc' } as Customer);
-
-    effects.syncTenantIdToWebStorageConfig$.subscribe(() => {
-      if (webStorageConfig.tenantId === null) {
-        expect(webStorageConfig.tenantId).toBeNull();
-        done();
-      }
+    effects.syncWebStorageConfig$.pipe(skip(2)).subscribe(() => {
+      expect(webStorageConfig.tenantId).toBeNull();
+      done();
     });
+    customer$.next({ accountId: 'tenant-abc' } as Customer);
     customer$.next(null);
   });
 });
