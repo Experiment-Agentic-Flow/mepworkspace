@@ -41,11 +41,11 @@
               @for (val of cellData.data.sampleValues.slice(0, displayCount); track $index; let isLast = $last) {
                 <span class="sample-chip">{{ val }}</span>
                 @if (!isLast) {
-                  <span>, </span>
+                  <span>,&nbsp;</span>
                 }
               }
               @if (isCollapsed && cellData.data.sampleValues.length > displayCount) {
-                <modus-wc-tooltip [content]="cellData.data.sampleValues.slice(displayCount).join(', ')" position="bottom">
+                <modus-wc-tooltip [content]="cellData.data.sampleValues.slice(displayCount).join('\n')" position="bottom">
                   <div class="sample-values-more">+{{ cellData.data.sampleValues.length - displayCount }}</div>
                 </modus-wc-tooltip>
               }

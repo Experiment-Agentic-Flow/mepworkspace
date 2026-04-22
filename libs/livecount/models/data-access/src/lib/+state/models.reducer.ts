@@ -136,6 +136,24 @@ export const partialModelsReducer = createReducer<ModelsState>(
     ...state,
     modelConversionInProgress: action.percentage,
   })),
+  on(ModelsActions.checkVersionAvailability, (state, action) => {
+    const tcVersionsByModelId = new Map(action.fileVersions.map((fv) => [fv.modelId, fv.tcVersions]));
+
+    return {
+      ...state,
+      modelsList: state.modelsList.map((model) => {
+        const tcVersions = tcVersionsByModelId.get(model.id);
+        if (!tcVersions?.length) return { ...model, newestAvailableVersion: null };
+
+        const latestTcVersion = tcVersions.reduce((latest, curr) => (curr.revision > latest.revision ? curr : latest));
+        const versionExistsInList = [model.activeVersion, ...(model.versions ?? [])].some(
+          (v) => v.connectVersionId === latestTcVersion.versionId
+        );
+
+        return { ...model, newestAvailableVersion: versionExistsInList ? null : latestTcVersion };
+      }),
+    };
+  })
 );
 
 // // If you want to combine reducers, export a root reducer function instead:
