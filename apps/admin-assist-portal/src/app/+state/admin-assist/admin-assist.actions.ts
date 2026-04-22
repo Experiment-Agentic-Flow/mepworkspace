@@ -6,6 +6,7 @@ import { CompanySummary } from "../../models/admin-assist-service/responses/comp
 import { CompanyDetail } from "../../models/admin-assist-service/responses/company-detail.model";
 import { ReportResults } from "../../models/admin-assist-service/responses/report-results.model";
 import { ExtractReport as ExtractReportRequest } from "../../models/admin-assist-service/requests/extract-report.model";
+import { IntegratedDistributorsFilters } from "../../models/admin-assist-service/responses/integrated-distributors-filter.model";
 
 export enum AdminAssistActionTypes {
   ResetDistributorSummaryCache = '[Admin Assist] Reset Distributor Summary Cache',
@@ -19,6 +20,8 @@ export enum AdminAssistActionTypes {
   ExtractReport = '[Admin Assist] Extract Report',
   ExtractReportSuccess = '[Admin Assist] Extract Report Success',
   ExtractReportFailure = '[Admin Assist] Extract Report Failure',
+
+  FilterIntegratedDistributors = '[Admin Assist] Filter Integrated Distributors',
 
   LoadCompanyDetail = '[Admin Assist] Load Company Detail',
   LoadCompanyDetailSuccess = '[Admin Assist] Load Company Detail Success',
@@ -70,6 +73,11 @@ export class ExtractReportFailure implements Action {
   constructor(public error: any) {}
 }
 
+export class FilterIntegratedDistributors implements Action {
+  readonly type = AdminAssistActionTypes.FilterIntegratedDistributors;
+  constructor(public integratedDistributorsFilters: IntegratedDistributorsFilters | null) {}
+}
+
 export class LoadCompanyDetail implements Action {
   readonly type = AdminAssistActionTypes.LoadCompanyDetail;
   constructor(public companyId: string) {}
@@ -110,6 +118,7 @@ export type AdminAssistActionsUnion =
   | ExtractReport
   | ExtractReportSuccess
   | ExtractReportFailure
+  | FilterIntegratedDistributors
   | LoadCompanyDetail
   | LoadCompanyDetailSuccess
   | LoadCompanyDetailFailure

@@ -3,6 +3,7 @@ import { CompanyDetail } from "../../models/admin-assist-service/responses/compa
 import { CompanySearchResults } from "../../models/admin-assist-service/responses/company-search-results.model";
 import { CompanySummary } from "../../models/admin-assist-service/responses/company-summary.model";
 import { DistributorSummary } from "../../models/admin-assist-service/responses/distributor-summary.model";
+import { IntegratedDistributorsFilters } from "../../models/admin-assist-service/responses/integrated-distributors-filter.model";
 import { ReportResults } from "../../models/admin-assist-service/responses/report-results.model";
 import * as AdminAssistActions from "./admin-assist.actions";
 
@@ -12,6 +13,7 @@ export interface AdminAssistState {
   companySearchRequest: SearchDistributorBranches | null;
   companySearchResults: CompanySearchResults<CompanySummary> | null;
   reportResults: ReportResults | null;
+  integratedDistributorsFilters: IntegratedDistributorsFilters | null;
 }
 
 export const adminAssistInitialState: AdminAssistState = {
@@ -19,7 +21,8 @@ export const adminAssistInitialState: AdminAssistState = {
   distributorSummary: null,
   companySearchRequest: null,
   companySearchResults: null,
-  reportResults: null
+  reportResults: null,
+  integratedDistributorsFilters: null
 };
 
 export function adminAssistReducer(
@@ -68,6 +71,12 @@ export function adminAssistReducer(
       return {
         ...state,
         reportResults: null,
+      };
+
+    case AdminAssistActions.AdminAssistActionTypes.FilterIntegratedDistributors:
+      return {
+        ...state,
+        integratedDistributorsFilters: action.integratedDistributorsFilters,
       };
 
     case AdminAssistActions.AdminAssistActionTypes.LoadCompanyDetailSuccess:

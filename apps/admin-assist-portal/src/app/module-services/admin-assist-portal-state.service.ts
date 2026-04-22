@@ -17,8 +17,8 @@ import { ErpRegistrationFacade } from '../+state/erp-registration/erp-registrati
 import { DistributorErpRegistration } from '../models/erp-registration-service/responses/distributor-erp-registration.model';
 import { DistributorOnboardingFacade } from '../+state/distributor-onboarding/distributor-onboarding.facade';
 import { CreateIntegration } from '../models/distributor-onboarding-service/requests/create-integration.model';
-import { ReportResults } from '../models/admin-assist-service/responses/report-results.model';
 import { IntegratedDistributor } from '../models/admin-assist-service/responses/integrated-distributor.model';
+import { IntegratedDistributorsFilters } from '../models/admin-assist-service/responses/integrated-distributors-filter.model';
 
 @Injectable({ providedIn: 'root' })
 export class AdminAssistPortalStateService {
@@ -38,7 +38,6 @@ export class AdminAssistPortalStateService {
     distributorErpRegistration$: Observable<DistributorErpRegistration>;
     companySearchRequest$: Observable<SearchDistributorBranches>;
     companySearchResults$: Observable<CompanySearchResults<CompanySummary>>;
-    reportResults$: Observable<ReportResults>;
     integratedDistributorsResult$: Observable<IntegratedDistributor[]>;
     isExtractReportFailure$: Observable<void>;
 
@@ -60,8 +59,7 @@ export class AdminAssistPortalStateService {
         this.isLoadCompanyDetailFailure$ = this.adminAssistFacade.isLoadCompanyDetailFailure$;
         this.isLoadDistributorSummaryFailure$ = this.adminAssistFacade.isLoadDistributorSummaryFailure$;
         this.isSearchDistributorBranchesFailure$ = this.adminAssistFacade.isSearchDistributorBranchesFailure$;
-        this.reportResults$ = this.adminAssistFacade.reportResults$;
-        this.integratedDistributorsResult$ = this.adminAssistFacade.integratedDistributorsResult$;
+        this.integratedDistributorsResult$ = this.adminAssistFacade.filteredIntegratedDistributors$;
         this.isExtractReportFailure$ = this.adminAssistFacade.isExtractReportFailure$;
         this.isLoadDistributorErpRegistrationFailure$ = this.erpRegistrationFacade.isLoadDistributorErpRegistrationFailure$;
         this.isCreateIntegrationFailure$ = this.distributorOnboardingFacade.isCreateIntegrationFailure$;
@@ -110,6 +108,10 @@ export class AdminAssistPortalStateService {
 
     extractReport(request: ExtractReport) {
       this.adminAssistFacade.extractReport(request);
+    }
+
+    filterIntegratedDistributors(filters: IntegratedDistributorsFilters | null) {
+      this.adminAssistFacade.filterIntegratedDistributors(filters);
     }
 
     getDistributorErpRegistration(distributorId: string) {

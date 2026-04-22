@@ -1,4 +1,4 @@
-<div *transloco="let t; read: 'integratedDistributors'">
+<div *transloco="let t; read: 'integratedDistributors'" class="page-container-box">
   <div *ngIf="!isLoading" class="page-container">
     <div class="flex-row space-between">
       <div class="flex-column">
@@ -25,7 +25,7 @@
           type="text"
           class="company-input"
           [value]="companyControl?.value"
-          (inputChange)="companyControl?.setValue($event.target.value)">
+          (inputChange)="searchChanged($event)">
             <modus-wc-icon slot="custom-icon" name="search" size="sm"></modus-wc-icon>
         </modus-wc-text-input>
 
@@ -104,5 +104,7 @@
         </div>
       </modus-wc-card>
     </div>
+
+    <mep-integrated-distributors-grid #integratedDistributorshGrid class="mep-grid-container"></mep-integrated-distributors-grid>
   </div>
 </div>

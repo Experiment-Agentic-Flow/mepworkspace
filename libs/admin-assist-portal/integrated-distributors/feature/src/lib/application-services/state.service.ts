@@ -1,5 +1,5 @@
 import { Observable } from 'rxjs';
-import { ExtractReport, IntegratedDistributor } from '@hcworkspace/admin-assist-portal/app';
+import { ExtractReport, IntegratedDistributor, IntegratedDistributorsFilters } from '@hcworkspace/admin-assist-portal/app';
 
 export abstract class StateService {
   abstract integratedDistributorsResult$: Observable<IntegratedDistributor[]>;
@@ -9,4 +9,5 @@ export abstract class StateService {
   abstract hideSpinner();
   abstract showToastMessage(toastMessageConfig: any);
   abstract extractReport(request: ExtractReport);
+  abstract filterIntegratedDistributors(filters: IntegratedDistributorsFilters | null);
 }
