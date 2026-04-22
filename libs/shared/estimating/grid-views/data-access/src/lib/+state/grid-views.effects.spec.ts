@@ -11,21 +11,24 @@ import {
 } from '@hcworkspace/shared/platform/application-settings-group/data-access';
 import { View } from '@hcworkspace/shared/estimating/grid-views/model';
 import { MockService } from 'ng-mocks';
-import { SessionStorageService } from '@hcworkspace/shared/utilities/web-storage';
+import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { Store } from '@ngrx/store';
 import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { ENVIRONMENT_APPLICATION_ID } from '@hcworkspace/shared/platform/tokens';
 import { GRID_VIEWS_CONFIG, GRID_VIEWS_SAVE_SCOPE, GridViewsSaveScope } from '../config/grid-views.config';
-import { USER_SELECTED_VIEW } from '@hcworkspace/shared/estimating/grid-views/model';
+import {
+  selectedViewKeyForEstimate,
+  selectedViewKeyForUser,
+} from '@hcworkspace/shared/estimating/grid-views/model';
 
 describe('GridViewsEffects', () => {
   let actions$: Observable<any>;
   let actionsSubject: ReplaySubject<any>;
   let effects: GridViewsEffects;
   let applicationSettingsGroupService: ApplicationSettingsGroupService;
-  let sessionStorageService: jest.Mocked<SessionStorageService>;
+  let localStorageService: jest.Mocked<LocalStorageService>;
   let storeSelectSpy: jest.Mock;
   let mockEstimateApi: { selectedEstimateId$: ReplaySubject<string> };
   let mockAuthenticateApi: { userId$: ReplaySubject<string> };
@@ -51,7 +54,7 @@ describe('GridViewsEffects', () => {
     mockLicenseApi = { licenseAccountId$: new ReplaySubject<string>(1) };
     storeSelectSpy = jest.fn().mockReturnValue(of(undefined));
 
-    const sessionStorageSpy = {
+    const localStorageSpy = {
       get: jest.fn(),
       set: jest.fn(),
     };
@@ -64,7 +67,7 @@ describe('GridViewsEffects', () => {
         provideMockActions(() => actions$),
         { provide: ApplicationSettingsGroupService, useValue: applicationSettingsGroupService },
         { provide: ENVIRONMENT_APPLICATION_ID, useValue: mockApplicationId },
-        { provide: SessionStorageService, useValue: sessionStorageSpy },
+        { provide: LocalStorageService, useValue: localStorageSpy },
         { provide: LicenseApi, useValue: mockLicenseApi },
         { provide: AuthenticateApi, useValue: mockAuthenticateApi },
         { provide: EstimatesApi, useValue: mockEstimateApi },
@@ -74,7 +77,7 @@ describe('GridViewsEffects', () => {
     });
 
     effects = TestBed.inject(GridViewsEffects);
-    sessionStorageService = TestBed.inject(SessionStorageService) as jest.Mocked<SessionStorageService>;
+    localStorageService = TestBed.inject(LocalStorageService) as jest.Mocked<LocalStorageService>;
   };
 
   const emitEstimateContext = () => {
@@ -348,28 +351,41 @@ describe('GridViewsEffects', () => {
     const view1: View = { id: '1', name: 'View1', gridConfig: {}, isDefaultView: false };
     const defaultView = { id: '2', name: 'View2', gridConfig: {}, isDefaultView: true };
 
-    it('should set the session storage view if it is present', async () => {
+    it('should restore the view from scoped localStorage (estimate scope) when present', async () => {
       storeSelectSpy.mockReturnValue(of(defaultView));
-      sessionStorageService.get.mockReturnValue(view1.name);
+      localStorageService.get.mockReturnValue(view1.name);
+      emitEstimateContext();
       actionsSubject.next(GridViewsActions.getAllGridViewsSuccess({ views: [view1] }));
       const result = await firstValueFrom(effects.setSelectedView$);
 
-      expect(sessionStorageService.get).toHaveBeenCalledWith(USER_SELECTED_VIEW);
+      expect(localStorageService.get).toHaveBeenCalledWith(selectedViewKeyForEstimate(estimateId));
       expect(result).toEqual(GridViewsActions.setSelectedView({ view: view1 }));
     });
 
-    it('should set the default view if the session storage view is not present', async () => {
+    it('should fall back to the default view when localStorage has no entry', async () => {
       storeSelectSpy.mockReturnValue(of(defaultView));
-      sessionStorageService.get.mockReturnValue('NonExistentView');
+      localStorageService.get.mockReturnValue(null);
+      emitEstimateContext();
       actionsSubject.next(GridViewsActions.getAllGridViewsSuccess({ views: [view1] }));
       const result = await firstValueFrom(effects.setSelectedView$);
 
       expect(result).toEqual(GridViewsActions.setSelectedView({ view: defaultView }));
     });
 
-    it('should set the first view when session and default are not present', async () => {
+    it('should set the default view if localStorage has a non-existent view name', async () => {
+      storeSelectSpy.mockReturnValue(of(defaultView));
+      localStorageService.get.mockReturnValue('NonExistentView');
+      emitEstimateContext();
+      actionsSubject.next(GridViewsActions.getAllGridViewsSuccess({ views: [view1] }));
+      const result = await firstValueFrom(effects.setSelectedView$);
+
+      expect(result).toEqual(GridViewsActions.setSelectedView({ view: defaultView }));
+    });
+
+    it('should set the first view when no stored view and no default view', async () => {
       storeSelectSpy.mockReturnValue(of(undefined));
-      sessionStorageService.get.mockReturnValue('NonExistentView');
+      localStorageService.get.mockReturnValue(null);
+      emitEstimateContext();
       actionsSubject.next(GridViewsActions.getAllGridViewsSuccess({ views: [view1] }));
       const result = await firstValueFrom(effects.setSelectedView$);
 
@@ -378,7 +394,8 @@ describe('GridViewsEffects', () => {
 
     it('should emit nothing when there are no views and no default view', async () => {
       storeSelectSpy.mockReturnValue(of(undefined));
-      sessionStorageService.get.mockReturnValue(undefined);
+      localStorageService.get.mockReturnValue(null);
+      emitEstimateContext();
 
       let emitted = false;
       effects.setSelectedView$.subscribe(() => {
@@ -389,6 +406,78 @@ describe('GridViewsEffects', () => {
       await Promise.resolve();
 
       expect(emitted).toBe(false);
+    });
+
+    it('should use user-scoped localStorage key in USER save scope', async () => {
+      setup(GRID_VIEWS_SAVE_SCOPE.USER);
+      const view: View = { id: '3', name: 'UserView', gridConfig: {}, isDefaultView: false };
+      storeSelectSpy.mockReturnValue(of(undefined));
+      localStorageService.get.mockReturnValue(view.name);
+      emitUserContext();
+      actionsSubject.next(GridViewsActions.getAllGridViewsSuccess({ views: [view] }));
+      const result = await firstValueFrom(effects.setSelectedView$);
+
+      expect(localStorageService.get).toHaveBeenCalledWith(selectedViewKeyForUser(userId));
+      expect(result).toEqual(GridViewsActions.setSelectedView({ view }));
+    });
+  });
+
+  describe('persistSelectedView$', () => {
+    const view: View = { id: '1', name: 'MyView', gridConfig: {}, isDefaultView: false };
+
+    it('should persist the view name to scoped localStorage (estimate scope)', async () => {
+      emitEstimateContext();
+      actionsSubject.next(GridViewsActions.setSelectedView({ view }));
+
+      await firstValueFrom(effects.persistSelectedView$);
+
+      expect(localStorageService.set).toHaveBeenCalledWith(
+        selectedViewKeyForEstimate(estimateId),
+        view.name
+      );
+    });
+
+    it('should persist the view name to user-scoped localStorage in USER save scope', async () => {
+      setup(GRID_VIEWS_SAVE_SCOPE.USER);
+      localStorageService = TestBed.inject(LocalStorageService) as jest.Mocked<LocalStorageService>;
+      emitUserContext();
+      actionsSubject.next(GridViewsActions.setSelectedView({ view }));
+
+      await firstValueFrom(effects.persistSelectedView$);
+
+      expect(localStorageService.set).toHaveBeenCalledWith(
+        selectedViewKeyForUser(userId),
+        view.name
+      );
+    });
+    it('should write localStorage on every distinct setSelectedView dispatch', async () => {
+      const view2: View = { id: '2', name: 'All active properties', gridConfig: {}, isDefaultView: true };
+      emitEstimateContext();
+
+      actionsSubject.next(GridViewsActions.setSelectedView({ view }));
+      await firstValueFrom(effects.persistSelectedView$);
+
+      actionsSubject.next(GridViewsActions.setSelectedView({ view: view2 }));
+      await firstValueFrom(effects.persistSelectedView$);
+
+      expect(localStorageService.set).toHaveBeenCalledTimes(2);
+      expect(localStorageService.set).toHaveBeenNthCalledWith(1, selectedViewKeyForEstimate(estimateId), view.name);
+      expect(localStorageService.set).toHaveBeenNthCalledWith(2, selectedViewKeyForEstimate(estimateId), view2.name);
+    });
+
+    it('should not react to unrelated actions', async () => {
+      emitEstimateContext();
+      let emitted = false;
+      const sub = effects.persistSelectedView$.subscribe(() => {
+        emitted = true;
+      });
+
+      actionsSubject.next(GridViewsActions.getAllGridViews());
+      await Promise.resolve();
+
+      expect(emitted).toBe(false);
+      expect(localStorageService.set).not.toHaveBeenCalled();
+      sub.unsubscribe();
     });
   });
 
@@ -455,8 +544,6 @@ describe('GridViewsEffects', () => {
 
       actionsSubject.next(GridViewsActions.checkAppSettingsGroupExists());
 
-      // userId is undefined → withLatestFrom emits [estimateId, undefined, customerId]
-      // → map returns undefined (falsy branch) → filter(Boolean) drops it
       mockAuthenticateApi.userId$.next(undefined as unknown as string);
       mockLicenseApi.licenseAccountId$.next(customerId);
       mockEstimateApi.selectedEstimateId$.next(estimateId);
@@ -481,8 +568,8 @@ describe('GridViewsEffects', () => {
 
       actionsSubject.next(GridViewsActions.checkAppSettingsGroupExists());
 
-      // userId is undefined → combineLatest emits [undefined, customerId]
-      // → map returns undefined (falsy branch) → filter(Boolean) drops it
+      // userId is undefined â†’ combineLatest emits [undefined, customerId]
+      // â†’ map returns undefined (falsy branch) â†’ filter(Boolean) drops it
       mockAuthenticateApi.userId$.next(undefined as unknown as string);
       mockLicenseApi.licenseAccountId$.next(customerId);
 
@@ -490,59 +577,6 @@ describe('GridViewsEffects', () => {
       expect(existsSpy).not.toHaveBeenCalled();
       expect(emitted).toBe(false);
 
-      sub.unsubscribe();
-    });
-  });
-
-  describe('persistSelectedView$', () => {
-    const view: View = { id: '1', name: 'labor view', gridConfig: {}, isDefaultView: false };
-
-    it('should write the selected view name to sessionStorage', async () => {
-      actionsSubject.next(GridViewsActions.setSelectedView({ view }));
-      await firstValueFrom(effects.persistSelectedView$);
-
-      expect(sessionStorageService.set).toHaveBeenCalledWith(USER_SELECTED_VIEW, view.name);
-    });
-
-    it('should write sessionStorage on every distinct setSelectedView dispatch', async () => {
-      const view2: View = { id: '2', name: 'All active properties', gridConfig: {}, isDefaultView: true };
-
-      actionsSubject.next(GridViewsActions.setSelectedView({ view }));
-      await firstValueFrom(effects.persistSelectedView$);
-
-      actionsSubject.next(GridViewsActions.setSelectedView({ view: view2 }));
-      await firstValueFrom(effects.persistSelectedView$);
-
-      expect(sessionStorageService.set).toHaveBeenCalledTimes(2);
-      expect(sessionStorageService.set).toHaveBeenNthCalledWith(1, USER_SELECTED_VIEW, view.name);
-      expect(sessionStorageService.set).toHaveBeenNthCalledWith(2, USER_SELECTED_VIEW, view2.name);
-    });
-
-    it('should not dispatch a new action', () => {
-      let dispatched = false;
-      const sub = effects.persistSelectedView$.subscribe(() => {
-        dispatched = true;
-      });
-
-      actionsSubject.next(GridViewsActions.setSelectedView({ view }));
-      // effect is dispatch:false — the stream emits the original action, not a new NgRx action
-      sub.unsubscribe();
-      expect(dispatched).toBe(true);
-      // verify set was called (side effect), not a new action
-      expect(sessionStorageService.set).toHaveBeenCalledWith(USER_SELECTED_VIEW, view.name);
-    });
-
-    it('should not react to unrelated actions', async () => {
-      let emitted = false;
-      const sub = effects.persistSelectedView$.subscribe(() => {
-        emitted = true;
-      });
-
-      actionsSubject.next(GridViewsActions.getAllGridViews());
-      await Promise.resolve();
-
-      expect(emitted).toBe(false);
-      expect(sessionStorageService.set).not.toHaveBeenCalled();
       sub.unsubscribe();
     });
   });
@@ -556,7 +590,7 @@ describe('GridViewsEffects', () => {
           provideMockActions(() => new ReplaySubject<any>(1).asObservable()),
           { provide: ApplicationSettingsGroupService, useValue: MockService(ApplicationSettingsGroupService) },
           { provide: ENVIRONMENT_APPLICATION_ID, useValue: mockApplicationId },
-          { provide: SessionStorageService, useValue: { get: jest.fn(), set: jest.fn() } },
+          { provide: LocalStorageService, useValue: { get: jest.fn(), set: jest.fn() } },
           { provide: LicenseApi, useValue: { licenseAccountId$: new ReplaySubject<string>(1) } },
           { provide: AuthenticateApi, useValue: { userId$: new ReplaySubject<string>(1) } },
           { provide: Store, useValue: { select: jest.fn().mockReturnValue(of(undefined)) } },

@@ -176,8 +176,8 @@ export class ChooseWbsItemComponent implements OnInit, OnChanges, OnDestroy, Mod
   }  
 
   ngOnInit() {
-    this.userAppSettingManager.getSettings().pipe(take(1)).subscribe((userDataModelValue) => {
-      this.loadAppDataSettings(userDataModelValue);
+    this.userAppSettingManager.getSettingByKeys(FieldPath.nameof<UserDataModelValue>("chooseWbsItem")).pipe(take(1)).subscribe((chooseWbsItem: UserAppChooseWbsItem) => {
+      this.loadAppDataSettings(chooseWbsItem);
     });
   }
 
@@ -238,16 +238,15 @@ export class ChooseWbsItemComponent implements OnInit, OnChanges, OnDestroy, Mod
     this.browseByWbsHierarchy();
   }
 
-  loadAppDataSettings(userDataModelValue: UserDataModelValue) {
-    const appData = userDataModelValue?.chooseWbsItem ?? {} as UserAppChooseWbsItem;
+  loadAppDataSettings(chooseWbsItem: UserAppChooseWbsItem) {
+    const appData = chooseWbsItem ?? {} as UserAppChooseWbsItem;
     this.searchState.matchCase = appData?.search?.matchCase ?? false;
     this.searchState.matchWholeWord = appData?.search?.matchWholeWord ?? false;
     this.searchState.recentTexts = appData?.search?.recentTexts ?? [];
   }
 
   writeAppDataSettings() {
-    const userDataModelValue = {} as UserDataModelValue; // this variable is here for convenience, to access the properties. 
-    userDataModelValue.chooseWbsItem = {
+    let userAppChooseWbsItem: UserAppChooseWbsItem = {
       search: {
         matchCase: this.searchState.matchCase,
         matchWholeWord: this.searchState.matchWholeWord,
@@ -257,7 +256,7 @@ export class ChooseWbsItemComponent implements OnInit, OnChanges, OnDestroy, Mod
 
     // we are sending only the addItemsToEstimateBrowser part for updating.
     this.userAppSettingManager.setSettingByKeys(
-      userDataModelValue.chooseWbsItem,
+      userAppChooseWbsItem,
       FieldPath.nameof<UserDataModelValue>("chooseWbsItem")
     );
   }

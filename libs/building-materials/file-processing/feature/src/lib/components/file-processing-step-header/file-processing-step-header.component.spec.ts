@@ -1,6 +1,6 @@
 ﻿import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, provideRouter } from '@angular/router';
-import { of, throwError } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
 import {
   ProcessingStep,
   FileJobStepName,
@@ -9,22 +9,24 @@ import {
   WORKFLOW_STEPS_SEQUENCE,
   WORKFLOW_STEPS_METADATA,
 } from '@hcworkspace/building-materials/file-processing/model';
-import { FilesService, FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
+import { FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
 import { FileProcessingStepHeaderComponent } from './file-processing-step-header.component';
 
 describe('FileProcessingStepHeaderComponent', () => {
   let component: FileProcessingStepHeaderComponent;
   let fixture: ComponentFixture<FileProcessingStepHeaderComponent>;
-  let filesService: jest.Mocked<FilesService>;
+  let mockFacade: jest.Mocked<FileProcessingFacade>;
   let router: jest.Mocked<Router>;
+  let fileProcessingJobSubject: BehaviorSubject<FileJob | null>;
 
   beforeEach(async () => {
-    const filesServiceStub = {
-      getFile: jest.fn().mockReturnValue(of({ activeStep: FileJobStepName.Mapping } as FileJob)),
-    };
+    fileProcessingJobSubject = new BehaviorSubject<FileJob | null>({ activeStep: FileJobStepName.Mapping } as FileJob);
     const routerStub = { navigate: jest.fn() };
     const facadeStub = {
       mappingStatusCounts$: of({ mapped: 0, unmapped: 0, ignored: 0 }),
+      unmappedRequiredFields$: of([]),
+      fileProcessingJob$: fileProcessingJobSubject.asObservable(),
+      getFile: jest.fn(),
     };
 
     await TestBed.configureTestingModule({
@@ -37,7 +39,6 @@ describe('FileProcessingStepHeaderComponent', () => {
             params: of({ fileId: 'file-123' }),
           },
         },
-        { provide: FilesService, useValue: filesServiceStub },
         { provide: Router, useValue: routerStub },
         { provide: FileProcessingFacade, useValue: facadeStub },
       ],
@@ -45,7 +46,7 @@ describe('FileProcessingStepHeaderComponent', () => {
 
     fixture = TestBed.createComponent(FileProcessingStepHeaderComponent);
     component = fixture.componentInstance;
-    filesService = TestBed.inject(FilesService) as jest.Mocked<FilesService>;
+    mockFacade = TestBed.inject(FileProcessingFacade) as jest.Mocked<FileProcessingFacade>;
     router = TestBed.inject(Router) as jest.Mocked<Router>;
     fixture.detectChanges();
   });
@@ -59,7 +60,7 @@ describe('FileProcessingStepHeaderComponent', () => {
   });
 
   it('should call getFile with fileId from route params', () => {
-    expect(filesService.getFile).toHaveBeenCalledWith('file-123');
+    expect(mockFacade.getFile).toHaveBeenCalledWith('file-123');
   });
 
   it('should navigate to the mapped step on load', () => {
@@ -82,7 +83,7 @@ describe('FileProcessingStepHeaderComponent', () => {
   });
 
   it('should fallback to ProcessingStep.Mapping when file.activeStep is null', () => {
-    filesService.getFile.mockReturnValue(of({ activeStep: null } as FileJob));
+    fileProcessingJobSubject.next({ activeStep: null } as FileJob);
     router.navigate.mockClear();
 
     fixture = TestBed.createComponent(FileProcessingStepHeaderComponent);
@@ -96,15 +97,16 @@ describe('FileProcessingStepHeaderComponent', () => {
     );
   });
 
-  it('should navigate to dashboard on API error', () => {
-    filesService.getFile.mockReturnValue(throwError(() => new Error('Not found')));
+  it('should handle empty fileProcessingJob$ stream gracefully', () => {
+    const emptySubject = new BehaviorSubject<FileJob | null>(null);
+    mockFacade.fileProcessingJob$ = emptySubject.asObservable();
     router.navigate.mockClear();
 
     fixture = TestBed.createComponent(FileProcessingStepHeaderComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-    expect(router.navigate).toHaveBeenCalledWith(['/file-processing/dashboard']);
+    expect(component.file()).toBeNull();
   });
 
   it('should navigate to dashboard on cancel', () => {
@@ -207,6 +209,18 @@ describe('FileProcessingStepHeaderComponent', () => {
     component.hideRequiredFieldsPopup();
 
     expect(component.isRequiredFieldsPopupOpen()).toBe(false);
+  });
+
+  describe('isContinueDisabled', () => {
+    it('should be false when there are no unmapped rows and no unmapped required fields', () => {
+      expect(component.isContinueDisabled()).toBe(false);
+    });
+  });
+
+  describe('unmappedRequiredCount', () => {
+    it('should be 0 when unmappedRequiredFields is empty', () => {
+      expect(component.unmappedRequiredCount()).toBe(0);
+    });
   });
 
   describe('Workflow constants', () => {

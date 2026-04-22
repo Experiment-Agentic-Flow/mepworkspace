@@ -1,10 +1,10 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, Signal, signal } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, output, Signal, signal } from '@angular/core';
 import {
   ContentListFacade,
   ContentListManagementFacade,
   ContextFacade,
 } from '@hcworkspace/shared/content/list-management/data-access';
-import { ContentListOptions } from '@hcworkspace/shared/content/list-management/model';
+import { ContentListOptions, ImportOption } from '@hcworkspace/shared/content/list-management/model';
 import { Subject, takeUntil } from 'rxjs';
 
 @Component({
@@ -15,7 +15,7 @@ import { Subject, takeUntil } from 'rxjs';
 })
 export class ContentListContainerComponent implements OnInit, OnDestroy {
   @Input() options: ContentListOptions;
-  @Output() importItemsClicked: EventEmitter<void> = new EventEmitter();
+  importItemsClicked = output<ImportOption>();
   isAddListItemOpened = false;
   isEditingItem = false;
   isSanitizedContentShown: Signal<boolean> = signal(false);
@@ -53,8 +53,8 @@ export class ContentListContainerComponent implements OnInit, OnDestroy {
     this.isEditingItem = isEditingItem;
   }
 
-  onImportItemsClicked() {
-    this.importItemsClicked.emit();
+  onImportItemsClicked(importOptionSelected: ImportOption) {
+    this.importItemsClicked.emit(importOptionSelected);
   }
 
   ngOnDestroy(): void {

@@ -97,7 +97,7 @@ describe('DrawingCompareEffects', () => {
       effects.manualAlignDrawings$.subscribe();
 
       expect(translocoService.translate).toHaveBeenCalledWith(
-        'sharedAnnotationsDataAccess.drawingCompare.drawingCompareFailed'
+        'sharedDrawingCompareDataAccess.drawingCompareFailed'
       );
     });
   });
@@ -153,7 +153,7 @@ describe('DrawingCompareEffects', () => {
       effects.automaticAlignDrawings$.subscribe();
 
       expect(translocoService.translate).toHaveBeenCalledWith(
-        'sharedAnnotationsDataAccess.drawingCompare.drawingCompareFailed'
+        'sharedDrawingCompareDataAccess.drawingCompareFailed'
       );
     });
 

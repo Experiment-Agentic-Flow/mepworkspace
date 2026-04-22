@@ -177,6 +177,26 @@ describe('UploadFileModalComponent', () => {
       expect(component.fileInfoStatus()).toBe(UploadFileStatus.Done);
     });
 
+    it('should show invalid format error and not upload for a file with no extension', fakeAsync(() => {
+      const mockDropzone = { reset: jest.fn() };
+      jest.spyOn(document, 'querySelector').mockReturnValue(mockDropzone as any);
+      const event = createFileSelectEvent([createFile('noextension')]);
+
+      component.onFileSelect(event);
+
+      expect(facade.uploadFile).not.toHaveBeenCalled();
+      expect(component.showFileToast()).toBe(true);
+      expect(component.toastInfo()).toEqual({
+        message: 'Invalid file format. Please upload xlsx file format.',
+        type: 'error',
+      });
+      expect(component.selectedFile()).toBeNull();
+
+      tick(5000);
+
+      expect(component.showFileToast()).toBe(false);
+    }));
+
     it('should show invalid format error and not upload for a non-xlsx file', fakeAsync(() => {
       const mockDropzone = { reset: jest.fn() };
       jest.spyOn(document, 'querySelector').mockReturnValue(mockDropzone as any);
@@ -318,10 +338,8 @@ describe('UploadFileModalComponent', () => {
   });
 
   describe('onManufacturerSearch()', () => {
-    it('should call getManufacturers with the provided search text', () => {
-      component.onManufacturerSearch('acme');
-
-      expect(facade.getManufacturers).toHaveBeenCalledWith('acme');
+    it('should call getManufacturers on init', () => {
+      expect(facade.getManufacturers).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -364,6 +382,18 @@ describe('UploadFileModalComponent', () => {
       expect(facade.uploadFile).not.toHaveBeenCalled();
     });
 
+    it('should do nothing when no file is selected', () => {
+      const mockForm = { markAllAsTouched: jest.fn(), valid: true, getRawValue: jest.fn() };
+      jest.spyOn(component, 'uploadedFileMetadataComponent').mockReturnValue({
+        uploadFileMetadataForm: mockForm,
+      } as any);
+      component.selectedFile.set(null);
+
+      component.onSave();
+
+      expect(facade.uploadFile).not.toHaveBeenCalled();
+    });
+
     it('should mark form as touched and not save when form is invalid', () => {
       const mockForm = {
         markAllAsTouched: jest.fn(),
@@ -373,6 +403,7 @@ describe('UploadFileModalComponent', () => {
       jest.spyOn(component, 'uploadedFileMetadataComponent').mockReturnValue({
         uploadFileMetadataForm: mockForm,
       } as any);
+      component.selectedFile.set(createFile('report.xlsx'));
 
       component.onSave();
 

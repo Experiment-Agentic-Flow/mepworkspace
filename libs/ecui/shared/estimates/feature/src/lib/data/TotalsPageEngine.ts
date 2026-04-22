@@ -158,14 +158,14 @@ export class TotalsPageEngine {
         return basis;
     }
 
-    private markupAppliesToCostType(markup: TotalsPageItem, costtype: string) {
+    private markupAppliesToCostType(markup: TotalsPageItem, costTypeCode: string) {
         return ! markup.restrictToCostTypes ||
                ! markup.restrictToCostTypes.length ||
-               markup.restrictToCostTypes.find(ct => ct === costtype);
+               markup.restrictToCostTypes.find(ct => ct === costTypeCode);
     }
 
-    private itemHasCostType(item: EstimateItem, costtype: string) {
-        const costitem = item && item.costItemsByCode ? item.costItemsByCode[costtype] : null;
+    private itemHasCostType(item: EstimateItem, costTypeCode: string) {
+        const costitem = item && item.costItemsByCode ? item.costItemsByCode[costTypeCode] : null;
         return costitem ? costitem.unitCostAdjusted !== 0 : false;
     }
 

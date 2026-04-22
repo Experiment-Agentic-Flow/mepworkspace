@@ -1,0 +1,708 @@
+---
+description: Extract implementation workflows into Gherkin scenarios for user story generation via Gemini gem
+globs: ["**/docs/**", "**/feature/**", "**/components/**"]
+alwaysApply: false
+---
+
+# Workflow Extraction Rules
+
+## When to Apply
+
+Apply this rule when:
+- User requests "extract workflows" or "create workflow document"
+- User mentions "Gemini gem" or "user story generation"
+- User asks to document workflows from existing implementation
+- User wants to create scenarios for a feature
+
+## Purpose
+
+Extract granular, step-by-step workflows from existing code implementations and format them as Gherkin-style scenarios that can be fed to the Gemini gem for automated user story generation.
+
+**Important:** These are workflow extractions, NOT user stories themselves. They serve as input for the Gemini gem to generate user stories.
+
+---
+
+## Extraction Process
+
+### Step 1: Identify Feature Components
+
+1. **Locate the feature implementation**
+   - Find main component files (`.component.ts`, `.component.html`)
+   - Identify related services, models, and state management
+   - Review README files or documentation if available
+
+2. **Map component structure**
+   - List all components involved in the feature
+   - Identify parent-child component relationships
+   - Note any shared services or facades
+
+3. **Identify UI elements**
+   - Buttons, inputs, dropdowns, modals
+   - Data grids, tables, lists
+   - Navigation elements, panels, drawers
+
+### Step 2: Analyze Component Interactions
+
+1. **Inputs (`@Input()`)**
+   - What data flows into the component?
+   - What configuration options exist?
+
+2. **Outputs (`@Output()`)**
+   - What events does the component emit?
+   - What actions trigger these events?
+
+3. **User interactions**
+   - Click handlers (`(click)`, `(buttonClick)`)
+   - Form inputs (`(input)`, `(change)`)
+   - Keyboard events
+   - Drag and drop operations
+
+4. **State management**
+   - Signals, observables, or state services
+   - How state changes propagate
+   - Cross-component communication
+
+### Step 3: Map UI Interactions to Workflows
+
+1. **Group related interactions**
+   - Cluster similar actions into workflow categories
+   - Examples: "View Data", "Filter Items", "Select Items", "Export Data"
+
+2. **Identify workflow sequences**
+   - What happens before/after each action?
+   - Are there dependencies between actions?
+   - What are the error/edge cases?
+
+3. **Document state changes**
+   - How does the UI update after each action?
+   - What data is modified?
+   - Are there visual feedback indicators?
+
+### Step 4: Clean Up Code to Match Current UI
+
+**CRITICAL:** Before writing Gherkin scenarios, clean up the code to ensure it accurately reflects what's actually in the UI. This prevents documenting features that were removed or never implemented.
+
+1. **Compare code to actual UI**
+   - Review component template (`.component.html`) to see what UI elements actually exist
+   - Test the feature in browser to verify current behavior
+   - Identify discrepancies between code and UI
+
+2. **Identify unused code**
+   - Look for unused options arrays (e.g., `categoryOptions`, `statusOptions`) not referenced in templates
+   - Find unused event handlers without corresponding UI elements
+   - Check for commented-out code or dead code paths
+   - Look for signals/properties that are never used
+
+3. **Remove dead code**
+   - Delete unused options arrays
+   - Remove unused event handlers (unless part of planned feature)
+   - Clean up unused imports
+   - Remove commented-out code blocks
+
+4. **Verify functionality**
+   - Ensure all UI interactions still work after cleanup
+   - Test filter chips, buttons, and other interactive elements
+   - Verify state management still works
+
+5. **Document architectural decisions**
+   - Note if filtering happens via external components (e.g., Filter Panel)
+   - Document if features were intentionally removed vs. never implemented
+   - Record architectural patterns (e.g., dual-filter system, state services)
+
+**Example:** If UI uses external Filter Panel but component has unused `categoryOptions` and `statusOptions` arrays, remove those. If filter chips use handlers like `onCategoryFilterChange`, keep those since they're used by chips.
+
+### Step 5: Verify Implementation Completeness
+
+**CRITICAL:** Before documenting a feature, you MUST verify it in the **RUNNING APPLICATION**, not just by reading code. Code can exist but not be visible in the actual UI.
+
+1. **Run the application and verify UI elements exist**
+   - Start the dev server (`nx serve fabui-design`)
+   - Navigate to the feature being documented
+   - Visually confirm each UI element you plan to document actually appears
+   - **If a UI element exists in code but NOT in the running app, do NOT document it**
+
+2. **Check for placeholder implementations**
+   - Look for `// TODO:` comments in event handlers
+   - Check for `alert()` calls that are the only implementation
+   - Verify handlers don't just log to console (`console.log()` only)
+   - Ensure click handlers have actual business logic
+
+3. **Verify feature completeness**
+   - Click handlers should trigger real functionality (dialogs, API calls, state changes)
+   - Not just show alerts or log messages
+   - Features should be testable and observable
+
+4. **What to EXCLUDE**
+   - UI elements that exist in code but are NOT visible in the running app
+   - UI elements with only `alert()` implementations
+   - Handlers with `// TODO: Implement` comments
+   - Placeholder features that don't actually work
+   - Features hidden by CSS (`display: none`, `visibility: hidden`)
+
+5. **What to INCLUDE**
+   - Only features visible and functional in the running application
+   - UI elements that trigger real business logic
+   - Features that provide observable outcomes
+
+**Example:** If a "Summary Bar" exists in the component template but doesn't appear in the running application (hidden by CSS or conditional rendering), do NOT document it. Always verify in the browser first.
+
+### Step 6: Write Granular Gherkin Scenarios
+
+**Format Standards:**
+
+```gherkin
+GIVEN [precondition/current state]
+WHEN [specific user action - be granular]
+THEN [expected outcome]
+AND [additional outcomes]
+```
+
+**Terminology:** Use approved domain terms from `@domain-glossary`. Do not use synonyms (e.g., "Work Package" not "task" or "batch"). Use glossary persona names exactly.
+
+**Granularity Requirements:**
+
+- **Each scenario = ONE user action**
+- **GIVEN clause:** Describes the current state and preconditions
+- **WHEN clause:** Describes the specific UI interaction (click button X, type in field Y, select option Z)
+- **THEN clause:** Describes the immediate, observable outcome
+- **AND clauses:** Used for multiple preconditions or multiple outcomes
+
+**Naming Convention:**
+
+- Format: `X.Y Title` where X = category number, Y = scenario sequence
+- Example: `3.1 Filter by Category`, `6.4 Select All Items`
+
+**Code Block Format:**
+
+- Wrap each scenario in a gherkin code block:
+  ` ```gherkin ... ``` `
+
+### Step 6b: Generate Flow Diagrams
+
+For each workflow category, generate a Mermaid flowchart:
+- States (GIVEN clauses) become nodes
+- Actions (WHEN clauses) become edge labels
+- Outcomes (THEN clauses) become updated/terminal nodes
+- Use `flowchart LR` for linear flows, `flowchart TD` for branching flows
+- Node IDs: camelCase, no spaces (e.g., `bomPanelOpen`)
+- Wrap labels with special characters in quotes
+
+After all categories, generate a cross-category summary diagram showing how categories connect (use `flowchart TD` with subgraphs for each category).
+
+### Step 7: Document Data Models
+
+1. **Extract relevant interfaces/types**
+   - Identify data models used in the feature
+   - Document field names, types, and descriptions
+   - Note enum values and their meanings
+
+2. **Create data model reference table**
+   - Field name | Type | Description format
+   - Include all fields relevant to the workflows
+
+3. **Document enum values**
+   - List all possible values
+   - Explain what each value means in context
+
+### Step 7b: Generate Scenario Coverage Metrics
+
+Evaluate each standard state category against your documented scenarios:
+
+**Standard categories (11):**
+1. Happy path -- core CRUD and primary user flows
+2. Loading states -- skeleton, spinner, progress indicators
+3. Empty states -- no data, first-time use
+4. Error states -- API failure, network timeout, validation errors
+5. Validation -- form validation, input constraints
+6. Permissions/auth -- role-based access, unauthorized states
+7. Offline/degraded -- network interruption, slow connection
+8. Mobile behavior -- responsive layout, sheet vs overlay, FAB
+9. Dark mode -- mark N/A (handled by design system) unless feature-specific
+10. Accessibility -- keyboard navigation, screen reader, focus management
+11. Edge cases -- large datasets, concurrent operations, boundary values
+
+Score: count categories marked Yes or Partial.
+
+### Step 8: Generate Summary
+
+Create a summary table with:
+- Workflow category number and name
+- Number of scenarios per category
+- Total scenario count
+
+---
+
+## Document Structure
+
+The extraction document MUST follow this structure:
+
+### 1. Header Metadata
+
+```markdown
+**Purpose:** Source document for user story generation via Gemini gem  
+**Detail Level:** Granular (step-by-step UI interactions)  
+**Format:** Gherkin-style scenarios  
+**Source:** Derived from current implementation in [app/library path]
+```
+
+### 2. Table of Contents
+
+- Numbered list with anchor links to each workflow category
+- Format: `1. [Category Name](#anchor-link)`
+
+### 3. Workflow Categories
+
+Each category section should:
+- Have a numbered heading: `## X. CATEGORY NAME`
+- Include multiple scenarios (subsections): `### X.Y Scenario Title`
+- Each scenario contains a Gherkin code block
+
+### 4. Summary Table
+
+```markdown
+| # | Workflow | Scenarios |
+|---|----------|-----------|
+| 1 | Category Name | N |
+| ... | ... | ... |
+| **Total** | | **X scenarios** |
+```
+
+### 5. Data Model Reference
+
+- Table of fields with Type and Description
+
+---
+
+## Output Folder Structure
+
+**IMPORTANT:** All workflow extraction deliverables MUST be saved in the `workflow-extractions` folder:
+
+```
+apps/[app-name]/docs/
+└── workflow-extractions/
+    ├── README.md
+    ├── [FEATURE]_WORKFLOW_EXTRACTION.md
+    └── [FEATURE]_USER_STORIES.md
+```
+
+**File Naming:**
+
+| Document Type | Format | Example |
+|--------------|--------|---------|
+| Workflow Extraction | `[FEATURE]_WORKFLOW_EXTRACTION.md` | `BOM_WORKFLOW_EXTRACTION.md` |
+| User Stories | `[FEATURE]_USER_STORIES.md` | `BOM_USER_STORIES.md` |
+
+**Base Location:** `apps/[app-name]/docs/workflow-extractions/`
+- Enum value lists
+- Related type definitions
+
+---
+
+## Quality Checklists
+
+### Workflow Extraction Quality
+
+Before finalizing the extraction document, verify:
+
+- [ ] **Granularity:** Each scenario describes ONE specific user action
+- [ ] **Completeness:** All major user interactions are covered
+- [ ] **Clarity:** GIVEN/WHEN/THEN clauses are unambiguous
+- [ ] **Specificity:** UI elements are named specifically (button labels, field names)
+- [ ] **Observability:** THEN clauses describe visible outcomes
+- [ ] **Data Models:** All relevant types/interfaces are documented
+- [ ] **Summary:** Table accurately reflects scenario counts
+- [ ] **Formatting:** All scenarios use gherkin code blocks
+- [ ] **Naming:** Scenario titles follow X.Y format
+- [ ] **Links:** Table of contents links work correctly
+
+### User Stories Quality
+
+- [ ] **Format:** Priority & Effort at top, Functional Summary included
+- [ ] **Grouping:** Each story = ONE distinct, shippable feature
+- [ ] **No Combining:** Related but different features are separate stories
+- [ ] **Layered:** Stories organized by implementation layer
+- [ ] **Acceptance Criteria:** Bullet format with named scenarios (not code blocks)
+- [ ] **Constraints:** Technical limitations documented
+- [ ] **Dependencies:** Prerequisites clearly stated
+- [ ] **Out of Scope:** Explicit exclusions to prevent scope creep
+- [ ] **Scannability:** Key info (priority, effort) visible at a glance
+
+---
+
+## Example Scenario Patterns
+
+### Pattern 1: Simple Action
+
+```gherkin
+GIVEN the [feature] is open with [data] loaded
+WHEN I click the "[Button Label]" button
+THEN [specific outcome occurs]
+AND [additional observable change]
+```
+
+### Pattern 2: Form Input
+
+```gherkin
+GIVEN the [feature] is open
+WHEN I type "[value]" into the "[Field Name]" input field
+THEN the grid filters to show only items matching "[value]"
+AND the summary statistics update
+```
+
+### Pattern 3: Dropdown Selection
+
+```gherkin
+GIVEN the [feature] is open with items loaded
+WHEN I click the "[Dropdown Name]" dropdown
+THEN a dropdown menu displays with options: [list options]
+WHEN I select "[Option Value]"
+THEN the grid filters to show only items with [criteria]
+```
+
+### Pattern 4: Multi-Step Action
+
+```gherkin
+GIVEN [initial state]
+WHEN I [action 1]
+AND I [action 2]
+AND I [action 3]
+THEN [final outcome]
+```
+
+### Pattern 5: Conditional Behavior
+
+```gherkin
+GIVEN the [feature] is open
+AND [condition A] is enabled
+WHEN I [action]
+THEN [outcome A]
+AND [additional outcome]
+
+GIVEN the [feature] is open
+AND [condition A] is disabled
+WHEN I [action]
+THEN [outcome B] does NOT occur
+```
+
+---
+
+## Common Workflow Categories
+
+When extracting workflows, look for these common patterns:
+
+1. **View/Display** - Opening panels, viewing data, displaying information
+2. **Search** - Text search, filtering by criteria
+3. **Filter** - Dropdown filters, multi-select filters, clear filters
+4. **Group** - Grouping data, expand/collapse groups
+5. **Sort** - Column sorting, multi-column sorting
+6. **Select** - Single select, multi-select, select all, group selection
+7. **Column Configuration** - Show/hide columns, reorder, resize
+8. **Synchronization** - Cross-component sync, bidirectional updates
+9. **Panel Operations** - Resize, detach, close, minimize
+10. **Export** - Export data in various formats
+11. **Create** - Create new entities from selections
+12. **State Persistence** - Save/restore state, localStorage
+13. **Navigation** - Routing, page transitions
+14. **Validation** - Form validation, error handling
+
+---
+
+## Tips for Effective Extraction
+
+1. **Read the code, not just comments**
+   - Component templates show UI structure
+   - TypeScript files show logic and state
+   - Services show data operations
+
+2. **Follow the user's path**
+   - Start from entry point (button click, page load)
+   - Trace through each interaction
+   - Document what the user sees at each step
+
+3. **Be specific about UI elements**
+   - Use actual button labels, field names, dropdown options
+   - Reference specific icons or visual indicators
+   - Note tooltips, badges, or status indicators
+
+4. **Document edge cases**
+   - Empty states, loading states, error states
+   - Disabled states, conditional visibility
+   - Multi-window scenarios, cross-component sync
+
+5. **Include data model context**
+   - Reference field names from interfaces
+   - Show enum values that appear in UI
+   - Document relationships between data types
+
+---
+
+## Integration with Gemini Gem
+
+The extraction document serves as input to the Gemini gem. Ensure:
+
+- **No user stories** - Only workflows/scenarios (stories generated separately)
+- **No personas** - Personas are handled by the gem or in the stories document
+- **Granular detail** - Step-by-step interactions, not high-level flows
+- **Complete coverage** - All major user interactions documented
+- **Clear structure** - Easy for the gem to parse and process
+
+---
+
+## Step 8: Generate User Stories (Final Step)
+
+After completing the workflow extraction, generate user stories from the scenarios.
+
+### User Story Format
+
+Each user story should follow this structure for scannability and completeness:
+
+```markdown
+### US-X: [Story Title]
+
+**Priority:** High | Medium | Low
+
+**Estimated Effort:** [N] Story Points
+
+**User Goal**
+
+As a [Persona], I want to [Action/Goal]
+so that [Benefit/Outcome].
+
+**Functional Summary**
+
+[2-4 sentences explaining what this story delivers. Focus on the "what" 
+not the "how". Describe the user experience and key behavior.]
+
+**Acceptance Criteria**
+
+* **Scenario 1: [Scenario Name]**  
+  * Given [precondition]  
+  * When [action]  
+  * Then [outcome]  
+  * And [additional outcome].
+
+* **Scenario 2: [Scenario Name]**  
+  * Given [precondition]  
+  * When [action]  
+  * Then [outcome].
+
+**Related Scenarios:** X.Y, X.Z
+
+**Constraints**
+* [Limitation or technical requirement]
+* [Performance or accessibility constraint]
+
+**Dependencies**
+* [Prerequisite component, service, or story]
+* [External dependency]
+
+**Definition of Ready (Story-Specific)**
+* N/A – no story-specific DoR beyond global standards.
+
+**Definition of Done (Story-Specific)**
+* N/A – no story-specific DoD beyond global standards.
+
+**Out of Scope**
+* [What this story explicitly does NOT cover]
+* [Features deferred to other stories]
+```
+
+**Format Guidelines:**
+
+- **Priority & Effort at TOP** - Key info first for scannability
+- **Functional Summary** - Keep to 2-4 sentences; focus on WHAT, not HOW
+- **Acceptance Criteria** - Use bullet format with named scenarios (NOT Gherkin code blocks). Each AC must capture video-level detail: UI positioning, field formatting, toast feedback, state transitions, specific data fields displayed. See AC Detail Checklist in `docs/templates/USER_STORIES_TEMPLATE.md` Section 7.
+- **DoR/DoD** - Use "N/A – no story-specific..." unless there are story-specific requirements
+
+### User Story Generation Process
+
+1. **Group related scenarios** - Combine 1-7 related scenarios into a single user story
+2. **Identify the persona** - Who is performing these actions? Use exact names from `docs/reference/DOMAIN_GLOSSARY.md` (e.g., Site Superintendent, VDC Coordinator)
+3. **Define the goal** - What does the user want to accomplish?
+4. **State the benefit** - Why is this valuable to the user?
+5. **Write functional summary** - 2-4 sentences explaining what the story delivers
+6. **Extract acceptance criteria** - Convert GIVEN/WHEN/THEN to named scenarios with bullet format. For each AC, ensure video-level detail by checking:
+   - **UI positioning** — where elements appear (e.g. "bottom left of the 3D Model Viewer")
+   - **Field defaults and formatting** — padding, auto-population, default values
+   - **Validation and constraints** — what is disabled and when, uniqueness rules, manual overrides
+   - **Feedback mechanisms** — toast messages (color, position, content), error messages
+   - **State transitions** — what happens on enter/exit of a mode, what persists vs resets
+   - **Data displayed** — specific fields shown in lists, panels, cards
+   - **Viewer interactions** — zoom-to-fit, colorization changes, ghosting behaviour
+   - When a video reference exists, the AC must capture every user-visible interaction shown in the timestamp range. Do not assume the prototype will infer these details.
+7. **Identify constraints** - Technical limitations, performance requirements
+8. **Document dependencies** - What must exist before this story can be built
+9. **Define DoR/DoD** - Story-specific requirements or mark as N/A
+10. **List out of scope** - Explicit exclusions to prevent scope creep
+11. **Link to scenarios** - Reference the original scenario numbers
+
+### Story Grouping Guidelines
+
+**Principle:** Each user story should deliver ONE distinct, shippable feature.
+
+**Do:**
+- Group scenarios that describe the SAME feature
+- Keep stories independently deliverable
+- Make dependencies between stories explicit
+- Name stories by what they DELIVER, not what the user DOES
+
+**Don't:**
+- Combine unrelated features into one story (e.g., "Quick Filters AND Presets")
+- Create stories that are too abstract (e.g., "Filtering" as a single story)
+- Group by user action type alone (viewing, searching, filtering)
+
+**When to Split Stories:**
+- If a story has scenarios from 2+ unrelated features → SPLIT IT
+- If a story is >8 points → consider splitting
+- If a story can't be completed in 1 sprint → SPLIT IT
+
+### Epic Grouping Strategy
+
+Group stories under epics and order epics by implementation dependency — epics whose stories are prerequisites for other epics come first. Within each epic, order stories by dependency (stories with fewer dependencies first).
+
+**Epic header format:**
+- `### FAB-XXX: Epic name` — when a Jira epic already exists
+- `### Epic name *(proposed epic)*` — when proposing a new epic not yet in Jira
+
+**Propose new epics** when stories cover cross-cutting concerns, infrastructure, or areas the FRD didn't anticipate, or when an FRD epic is too broad and should be split for cleaner tracking.
+
+**Example — Assembly Creation:**
+```
+FAB-112: Defining assemblies (spooling)          → US-1 – US-6
+Assembly list and management UI (proposed epic)   → US-7 – US-12
+Advanced 3D selection mechanics (proposed epic)   → US-13 – US-14
+FAB-113: Assembly 3D viewer interaction           → US-15 – US-18
+FAB-115: Bidirectional Revit Sync                 → US-19 – US-21
+```
+
+### Personas
+
+Use the exact persona names from `docs/reference/DOMAIN_GLOSSARY.md`. Do not invent ad-hoc names.
+
+- **Site Superintendent (SS)** — Determines how assemblies are grouped and work packages are structured; plans fabrication delivery. May also perform 3D model spooling directly.
+- **VDC Coordinator (VDC)** — Translates 2D designs into 3D models, manages design changes. Executes assembly definition and spooling in the 3D viewer, often under Site Superintendent direction.
+- **Workshop Superintendent (WS)** — Organizes fabrication schedule across projects and shops. Reviews assembly composition and material groups; consumes work packages on the shop floor.
+- **Project Manager (PM)** — Oversees project timeline, budget, changes, and cross-system coordination.
+- **Quality Control Inspector (QC)** — Verifies fabrication quality and compliance.
+- **Shop Worker (SW)** — Records completed work and time, understands priorities on the shop floor.
+
+When a story's action can be performed by multiple personas (e.g. both Site Superintendent and VDC Coordinator define assemblies), use the persona who most commonly initiates the action.
+
+### Priority Assignment
+
+Assign priority to each user story:
+
+- **High** - Core functionality required for basic operation
+- **Medium** - Enhances productivity and efficiency
+- **Low** - Nice-to-have features that improve experience
+
+### Effort Estimation Guidelines
+
+Use story points based on complexity:
+
+- **1-2 points** - Simple, well-understood, minimal dependencies
+- **3-5 points** - Moderate complexity, some unknowns
+- **5-8 points** - Complex, multiple components involved
+- **>8 points** - Consider splitting into smaller stories
+
+### User Stories Document Structure
+
+```markdown
+# [Feature] User Stories
+
+**Generated From:** `[FEATURE]_WORKFLOW_EXTRACTION.md`  
+**Date:** [Date]  
+**Total Scenarios:** [Count]  
+**User Stories:** [Count]
+
+**Recording/Reference:** [Link to design recording, Figma, or spec if available]
+
+---
+
+## Table of Contents
+
+### FAB-XXX: Epic name
+[Numbered list of story links]
+
+### Another epic name *(proposed epic)*
+[Numbered list of story links]
+
+---
+
+## FAB-XXX: Epic name
+
+### US-1: [Story Title]
+[Story content following format above...]
+
+---
+
+## Another epic name *(proposed epic)*
+
+### US-2: [Story Title]
+[Story content...]
+
+---
+
+## Summary
+
+| # | User Story | Persona | Priority | Epic | Scenarios |
+|---|------------|---------|----------|------|-----------|
+| US-1 | Story Title | Persona | High | FAB-XXX | X.Y, X.Z |
+...
+
+---
+
+## Personas
+[Persona definitions with goals and context]
+
+---
+
+## Priority Guidelines
+[Explanation of priority levels]
+
+---
+
+## Notes
+- Story Grouping Rationale
+- Component Reusability
+- Integration Considerations
+- Next Steps
+```
+
+### Output File
+
+Save user stories to: `apps/[app-name]/docs/workflow-extractions/[FEATURE]_USER_STORIES.md`
+
+---
+
+## Complete Workflow Summary
+
+The full workflow extraction process:
+
+1. **Identify Feature Components** - Locate code, map structure
+2. **Analyze Component Interactions** - Inputs, outputs, events
+3. **Map UI Interactions to Workflows** - Group by category
+4. **Clean Up Code to Match Current UI** - Remove dead code, verify UI matches code
+5. **Verify Implementation Completeness** - Only document visible, functional features
+6. **Write Gherkin Scenarios** - GIVEN/WHEN/THEN format, use `@domain-glossary` terms
+6b. **Generate Flow Diagrams** - Mermaid flowcharts per category + cross-category summary
+7. **Document Data Models** - Interfaces, enums, types
+7b. **Generate Scenario Coverage Metrics** - Evaluate 11 standard state categories
+8. **Generate Summary** - Workflow/scenario counts
+9. **Generate User Stories** - Convert scenarios to stories with personas and acceptance criteria
+
+---
+
+## Integration with PRD Workflow
+
+```
+Prototype → Implementation → Code Cleanup → Workflow Extraction → Gemini Gem → User Stories → PRD
+```
+
+## References
+
+- Example extraction: `apps/fabui-design/docs/workflow-extractions/BOM_WORKFLOW_EXTRACTION.md`
+- Example user stories: `apps/fabui-design/docs/workflow-extractions/BOM_USER_STORIES.md`
+- Workflow template: `apps/fabui-design/docs/templates/WORKFLOW_EXTRACTION_TEMPLATE.md`
+- User stories template: `apps/fabui-design/docs/templates/USER_STORIES_TEMPLATE.md`
+- Gherkin syntax guide: `apps/fabui-design/docs/guides/GHERKIN_SYNTAX_GUIDE.md`

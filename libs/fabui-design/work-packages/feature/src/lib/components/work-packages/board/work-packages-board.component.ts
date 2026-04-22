@@ -1,4 +1,17 @@
-import { ChangeDetectionStrategy, Component, input, output, effect, signal } from '@angular/core';
+import {
+  AfterViewInit,
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  NgZone,
+  ViewChild,
+  effect,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   CdkDragDrop,
@@ -6,13 +19,13 @@ import {
   CdkDropList,
   CdkDropListGroup,
   moveItemInArray,
-  transferArrayItem,
 } from '@angular/cdk/drag-drop';
 import {
   WorkPackage,
   WorkPackageStatus,
   WorkArea,
-  DEFAULT_WORK_AREAS,
+  Workshop,
+  ShopStructureService,
 } from '@hcworkspace/fabui-design/work-packages/data-access';
 import { Project } from '@hcworkspace/fabui-design/work-packages/data-access';
 import { ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
@@ -31,60 +44,152 @@ interface BoardColumn {
   styleUrls: ['./work-packages-board.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class WorkPackagesBoardComponent {
+export class WorkPackagesBoardComponent implements AfterViewInit {
+  private shopStructure = inject(ShopStructureService);
+  private zone = inject(NgZone);
+  private destroyRef = inject(DestroyRef);
+
+  @ViewChild('boardContainer') boardContainerRef!: ElementRef<HTMLElement>;
+
   workPackages = input<WorkPackage[]>([]);
   projects = input<Project[]>([]);
   selectedIds = input<Set<string>>(new Set());
+  hideScrollButtons = input(false);
 
   selectionChange = output<Set<string>>();
+  /** Plain click (no modifier) on a card — row activate / open intent */
+  primaryActivate = output<WorkPackage>();
   statusChange = output<{ id: string; status: WorkPackageStatus }>();
   priorityChange = output<{ id: string; priority: number }>();
   workAreaChange = output<{ id: string; workAreaSlug: string }>();
-  autoAssignAll = output<void>();
-  splitPackage = output<string>(); // Emits WP ID to split
-  mergePackages = output<string[]>(); // Emits WP IDs to merge
+  splitPackage = output<string>();
+  mergePackages = output<string[]>();
+
+  /** Active workshops available for selection on the board */
+  readonly workshops = this.shopStructure.activeWorkshops;
+
+  /** Currently selected workshop */
+  readonly selectedWorkshop = this.shopStructure.selectedWorkshop;
+
+  /** Work areas for the selected workshop (drives the board columns) */
+  readonly activeWorkAreas = this.shopStructure.selectedWorkAreas;
 
   private _workPackages = signal<WorkPackage[]>([]);
-  readonly allWorkAreas = DEFAULT_WORK_AREAS;
 
   columns = signal<BoardColumn[]>([]);
-
-  // Unassigned column for packages without workshop assignment
   unassignedPackages = signal<WorkPackage[]>([]);
 
-  // Track last clicked card for shift+click range selection
   private lastClickedId: string | null = null;
-
-  // Track how many times each WP appears (for multi-workshop cards)
   private wpInstanceCounts = new Map<string, number>();
+  /** splitFromId → ordered list of sibling WP ids */
+  private splitSiblingMap = new Map<string, string[]>();
 
-  // Track currently highlighted WP ID (for sibling highlighting)
   highlightedWpId = signal<string | null>(null);
-
-  // Timeout for auto-clearing highlight
   private highlightTimeout: ReturnType<typeof setTimeout> | null = null;
+
+  canScrollLeft = signal(false);
+  canScrollRight = signal(false);
+  private resizeObserver: ResizeObserver | null = null;
+
+  readonly UNASSIGNED_KEY = '__unassigned__';
+  collapsedColumns = signal(new Set<string>());
 
   constructor() {
     effect(() => {
       this._workPackages.set(this.workPackages());
+      // Also react to changes in the selected workshop's work areas
+      const _areas = this.activeWorkAreas();
       this.buildColumns();
     });
   }
 
+  ngAfterViewInit(): void {
+    this.updateScrollButtons();
+
+    this.zone.runOutsideAngular(() => {
+      this.resizeObserver = new ResizeObserver(() => {
+        this.zone.run(() => this.updateScrollButtons());
+      });
+
+      if (this.boardContainerRef?.nativeElement) {
+        this.resizeObserver.observe(this.boardContainerRef.nativeElement);
+      }
+    });
+
+    this.destroyRef.onDestroy(() => {
+      this.resizeObserver?.disconnect();
+    });
+  }
+
+  scrollBoard(direction: 'left' | 'right'): void {
+    const el = this.boardContainerRef?.nativeElement;
+    if (!el) return;
+    const scrollAmount = 320;
+    el.scrollBy({ left: direction === 'left' ? -scrollAmount : scrollAmount, behavior: 'smooth' });
+  }
+
+  onBoardScroll(): void {
+    this.updateScrollButtons();
+  }
+
+  private updateScrollButtons(): void {
+    const el = this.boardContainerRef?.nativeElement;
+    if (!el) {
+      this.canScrollLeft.set(false);
+      this.canScrollRight.set(false);
+      return;
+    }
+    this.canScrollLeft.set(el.scrollLeft > 0);
+    this.canScrollRight.set(el.scrollLeft + el.clientWidth < el.scrollWidth - 1);
+  }
+
+  toggleColumnCollapse(slug: string): void {
+    const current = new Set(this.collapsedColumns());
+    if (current.has(slug)) {
+      current.delete(slug);
+    } else {
+      current.add(slug);
+    }
+    this.collapsedColumns.set(current);
+    setTimeout(() => this.updateScrollButtons(), 0);
+  }
+
+  isColumnCollapsed(slug: string): boolean {
+    return this.collapsedColumns().has(slug);
+  }
+
+  selectWorkshop(workshop: Workshop): void {
+    this.shopStructure.selectWorkshop(workshop.id);
+  }
+
+  isWorkshopSelected(workshop: Workshop): boolean {
+    return this.shopStructure.selectedWorkshopId() === workshop.id;
+  }
+
   private buildColumns(): void {
-    const workAreas = this.allWorkAreas;
+    const workAreas = this.activeWorkAreas();
     const columnMap = new Map<string, WorkPackage[]>();
     const unassigned: WorkPackage[] = [];
 
-    // Initialize columns for each work area
     workAreas.forEach((wa) => columnMap.set(wa.slug, []));
 
-    // Track how many work area assignments each WP has (for multi-column badge)
     this.wpInstanceCounts.clear();
+    this.splitSiblingMap.clear();
 
     const workPackages = this._workPackages();
+    const validSlugs = new Set(workAreas.map((wa) => wa.slug));
+
+    // Build split sibling groups
     workPackages.forEach((wp) => {
-      const areas = wp.workAreaSlugs?.filter((slug) => workAreas.some((wa) => wa.slug === slug)) ?? [];
+      if (wp.isSplit && wp.splitFromId) {
+        const siblings = this.splitSiblingMap.get(wp.splitFromId) ?? [];
+        siblings.push(wp.id);
+        this.splitSiblingMap.set(wp.splitFromId, siblings);
+      }
+    });
+
+    workPackages.forEach((wp) => {
+      const areas = wp.workAreaSlugs?.filter((slug) => validSlugs.has(slug)) ?? [];
 
       if (areas.length === 0) {
         unassigned.push(wp);
@@ -97,7 +202,6 @@ export class WorkPackagesBoardComponent {
       }
     });
 
-    // Sort each column by priority
     columnMap.forEach((packages) => packages.sort((a, b) => a.priority - b.priority));
 
     const builtColumns: BoardColumn[] = workAreas.map((wa) => ({
@@ -117,6 +221,17 @@ export class WorkPackagesBoardComponent {
     return this.selectedIds().has(id);
   }
 
+  getSplitIndex(wp: WorkPackage): number {
+    if (!wp.isSplit || !wp.splitFromId) return 0;
+    const siblings = this.splitSiblingMap.get(wp.splitFromId);
+    return siblings ? siblings.indexOf(wp.id) : 0;
+  }
+
+  getTotalSplitSiblings(wp: WorkPackage): number {
+    if (!wp.isSplit || !wp.splitFromId) return 0;
+    return this.splitSiblingMap.get(wp.splitFromId)?.length ?? 0;
+  }
+
   onCardSelect(workPackage: WorkPackage): void {
     const newSet = new Set(this.selectedIds());
     if (newSet.has(workPackage.id)) {
@@ -127,18 +242,11 @@ export class WorkPackagesBoardComponent {
     this.selectionChange.emit(newSet);
   }
 
-  /**
-   * Handle card click with modifier key support:
-   * - Single click: select only this card (clear others)
-   * - Ctrl/Cmd click: toggle selection (add/remove this card)
-   * - Shift click: select range from last clicked to this card
-   */
   onCardClick(workPackage: WorkPackage, event: { shiftKey: boolean; ctrlKey: boolean }): void {
     const allWps = this.getAllWorkPackagesInOrder();
     const wpIndex = allWps.findIndex((wp) => wp.id === workPackage.id);
 
     if (event.shiftKey && this.lastClickedId) {
-      // Shift+click: select range from last clicked to this one
       const lastIndex = allWps.findIndex((wp) => wp.id === this.lastClickedId);
       if (lastIndex !== -1 && wpIndex !== -1) {
         const startIndex = Math.min(lastIndex, wpIndex);
@@ -150,7 +258,6 @@ export class WorkPackagesBoardComponent {
         this.selectionChange.emit(newSet);
       }
     } else if (event.ctrlKey) {
-      // Ctrl/Cmd+click: toggle this card's selection
       const newSet = new Set(this.selectedIds());
       if (newSet.has(workPackage.id)) {
         newSet.delete(workPackage.id);
@@ -160,28 +267,20 @@ export class WorkPackagesBoardComponent {
       this.selectionChange.emit(newSet);
       this.lastClickedId = workPackage.id;
     } else {
-      // Single click: select only this card
       const newSet = new Set<string>();
       newSet.add(workPackage.id);
       this.selectionChange.emit(newSet);
       this.lastClickedId = workPackage.id;
+      this.primaryActivate.emit(workPackage);
     }
   }
 
-  /**
-   * Get all work packages in display order (unassigned first, then by column)
-   */
   private getAllWorkPackagesInOrder(): WorkPackage[] {
     const result: WorkPackage[] = [];
-
-    // Add unassigned packages first
     result.push(...this.unassignedPackages());
-
-    // Add packages from each column
     for (const column of this.columns()) {
       result.push(...column.workPackages);
     }
-
     return result;
   }
 
@@ -204,8 +303,6 @@ export class WorkPackagesBoardComponent {
     if (event.previousContainer === event.container) {
       moveItemInArray(event.container.data, event.previousIndex, event.currentIndex);
     }
-    // Moving to unassigned would require removing workshop assignments
-    // This is handled differently - for now just reorder
   }
 
   trackByWorkshop(index: number, column: BoardColumn): string {
@@ -216,67 +313,41 @@ export class WorkPackagesBoardComponent {
     return wp.id;
   }
 
-  /**
-   * Auto-assign all unassigned packages based on their workshop tags
-   */
-  onAutoAssignAll(): void {
-    this.autoAssignAll.emit();
-  }
-
-  /**
-   * Get the total number of workshop instances for a work package
-   */
   getTotalInstances(wpId: string): number {
     return this.wpInstanceCounts.get(wpId) || 1;
   }
 
-  /**
-   * Get the instance index for a work package in a specific workshop
-   * Returns a 0-based index within the sorted list of workshop assignments
-   */
   getInstanceIndex(wp: WorkPackage, workAreaSlug: string): number {
     const areas = wp.workAreaSlugs ?? [];
     if (areas.length <= 1) return 0;
     return [...areas].sort().indexOf(workAreaSlug);
   }
 
-  /**
-   * Check if a work package should be highlighted as a sibling
-   */
-  isSiblingHighlighted(wpId: string): boolean {
-    return this.highlightedWpId() === wpId;
+  isSiblingHighlighted(wp: WorkPackage): boolean {
+    const hid = this.highlightedWpId();
+    if (!hid) return false;
+    // Match by WP id (multi-workshop) or by splitFromId (split siblings)
+    return wp.id === hid || (!!wp.splitFromId && wp.splitFromId === hid);
   }
 
-  /**
-   * Handle sibling highlight request - highlights all cards with the same WP ID
-   */
   onHighlightSiblings(wpId: string): void {
-    // Clear any existing timeout
     if (this.highlightTimeout) {
       clearTimeout(this.highlightTimeout);
     }
 
-    // Toggle highlight - if already highlighted, turn off
     if (this.highlightedWpId() === wpId) {
       this.highlightedWpId.set(null);
     } else {
-      // Set highlight
       this.highlightedWpId.set(wpId);
-
-      // Auto-clear after 3 seconds
       this.highlightTimeout = setTimeout(() => {
         this.highlightedWpId.set(null);
       }, 3000);
     }
   }
 
-  /**
-   * Check if a work package can be merged (is a split WP with siblings)
-   */
   canMergeWP(wp: WorkPackage): boolean {
     if (!wp.isSplit || !wp.splitFromId) return false;
 
-    // Check if there are other split WPs from the same original
     const siblings = this.unassignedPackages().filter(
       (other) => other.id !== wp.id && other.splitFromId === wp.splitFromId
     );
@@ -284,21 +355,14 @@ export class WorkPackagesBoardComponent {
     return siblings.length > 0;
   }
 
-  /**
-   * Handle split request for a work package
-   */
   onSplitRequested(wpId: string): void {
     this.splitPackage.emit(wpId);
   }
 
-  /**
-   * Handle merge request - find all siblings and emit them for merging
-   */
   onMergeRequested(wpId: string): void {
     const wp = this.unassignedPackages().find((p) => p.id === wpId);
     if (!wp?.splitFromId) return;
 
-    // Find all WPs with the same splitFromId
     const idsToMerge = this.unassignedPackages()
       .filter((p) => p.splitFromId === wp.splitFromId)
       .map((p) => p.id);

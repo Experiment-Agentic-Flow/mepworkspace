@@ -9,8 +9,7 @@ import {
   UploadFileStatus,
   TargetField,
   FileMappingResponse,
-  SuggestedTargetField,
-  MappingStatusCounts,
+  FileCalculation,
 } from '@hcworkspace/building-materials/file-processing/model';
 
 export const FILE_PROCESSING_FEATURE_KEY = 'fileProcessing';
@@ -26,9 +25,10 @@ export interface FileProcessingState extends EntityState<FileProcessingEntity> {
   fileProcessingJobs: FileJob[] | null;
   fileProcessingJob: FileJob | null;
   targetFields: TargetField[];
-  suggestedTargetFields: SuggestedTargetField[];
+  requiredTargetFields: TargetField[];
   fileMapping: FileMappingResponse | null;
-  mappingStatusCounts: MappingStatusCounts;
+  originalFileMapping: FileMappingResponse | null;
+  calculations: FileCalculation[] | null;
 }
 
 export interface FileProcessingPartialState {
@@ -46,9 +46,10 @@ export const initialFileProcessingState: FileProcessingState = fileProcessingAda
   fileProcessingJobs: null,
   fileProcessingJob: null,
   targetFields: [],
-  suggestedTargetFields: [],
+  requiredTargetFields: [],
   fileMapping: null,
-  mappingStatusCounts: { mapped: 0, unmapped: 0, ignored: 0 },
+  originalFileMapping: null,
+  calculations: null,
 });
 
 const reducer = createReducer(
@@ -124,42 +125,52 @@ const reducer = createReducer(
     error,
   })),
 
-  on(FileProcessingActions.getTargetFields, (state) => ({
-    ...state,
-  })),
   on(FileProcessingActions.getTargetFieldsSuccess, (state, { targetFields }) => ({
     ...state,
-    targetFields: targetFields,
+    targetFields,
+    requiredTargetFields: targetFields.filter((f) => f.required),
   })),
   on(FileProcessingActions.getTargetFieldsFailure, (state, { error }) => ({
     ...state,
     error,
   })),
 
-  on(FileProcessingActions.getSuggestedTargetFields, (state) => ({
-    ...state,
-  })),
-  on(FileProcessingActions.getSuggestedTargetFieldsSuccess, (state, { suggestedTargetFields }) => ({
-    ...state,
-    suggestedTargetFields: suggestedTargetFields,
-  })),
-  on(FileProcessingActions.getSuggestedTargetFieldsFailure, (state, { error }) => ({
-    ...state,
-    error,
-  })),
-
   on(FileProcessingActions.getFileMappingSuccess, (state, { fileMapping }) => ({
     ...state,
-    fileMapping: fileMapping,
+    fileMapping,
+    originalFileMapping: fileMapping,
   })),
   on(FileProcessingActions.getFileMappingFailure, (state, { error }) => ({
     ...state,
     fileMapping: null,
+    originalFileMapping: null,
     error,
   })),
-  on(FileProcessingActions.updateMappingStatusCounts, (state, { counts }) => ({
+  on(FileProcessingActions.clearFileMapping, (state) => ({
     ...state,
-    mappingStatusCounts: counts,
+    fileMapping: null,
+    originalFileMapping: null,
+  })),
+  on(FileProcessingActions.updateMappingRow, (state, { index, changes }) => ({
+    ...state,
+    fileMapping: state.fileMapping
+      ? {
+          ...state.fileMapping,
+          mappings: state.fileMapping.mappings.map((row, i) => (i === index ? { ...row, ...changes } : row)),
+        }
+      : null,
+  })),
+  on(FileProcessingActions.getCalculations, (state) => ({
+    ...state,
+  })),
+  on(FileProcessingActions.getCalculationsSuccess, (state, { calculations }) => ({
+    ...state,
+    calculations,
+  })),
+  on(FileProcessingActions.getCalculationsFailure, (state, { error }) => ({
+    ...state,
+    calculations: null,
+    error,
   }))
 );
 

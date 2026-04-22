@@ -39,6 +39,7 @@ import { LocationSectionComponent } from './sections/location-section/location-s
 import { KeyContactsSectionComponent } from './sections/key-contacts-section/key-contacts-section.component';
 import { IntegrationsSectionComponent } from './sections/integrations-section/integrations-section.component';
 import { TagsSectionComponent } from './sections/tags-section/tags-section.component';
+import { PROJECT_MAX_TAGS } from '../../constants/project-tag-limits';
 import { NotificationsSectionComponent } from './sections/notifications-section/notifications-section.component';
 import { MoreDetailsSectionComponent } from './sections/more-details-section/more-details-section.component';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -1272,6 +1273,9 @@ export class ProjectSettingsComponent implements OnInit, OnDestroy {
 
   selectTag(tagName: string): void {
     const currentTags = this.project().tags || [];
+    if (currentTags.length >= PROJECT_MAX_TAGS) {
+      return;
+    }
     if (!currentTags.includes(tagName)) {
       this._projectState.update((p) => ({
         ...p,
@@ -1287,6 +1291,9 @@ export class ProjectSettingsComponent implements OnInit, OnDestroy {
     if (!tagName) return;
 
     const currentTags = this.project().tags || [];
+    if (currentTags.length >= PROJECT_MAX_TAGS) {
+      return;
+    }
     if (!currentTags.includes(tagName)) {
       // Add to project
       this._projectState.update((p) => ({

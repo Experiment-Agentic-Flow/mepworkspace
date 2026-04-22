@@ -375,7 +375,11 @@ export class CostItem extends CostItemBase {
 
         previousValue = costItem.conversionAdjusted;
 
-        costItem.conversionAdjusted = CostItem.calculateAdjustedFromBase(CostItem.conversionMultiplier(costItem.conversion, costTypeFlags), costItem.quantityAdjustment, costItem.quantityAdjustmentMethod);
+        if (costItem.conversion === 0 && FlagField.testFlag(costTypeFlags, CostTypeFlags.ConversionZeroIsOne)) {
+          costItem.conversionAdjusted = 0;
+        } else {
+          costItem.conversionAdjusted = CostItem.calculateAdjustedFromBase(CostItem.conversionMultiplier(costItem.conversion, costTypeFlags), costItem.quantityAdjustment, costItem.quantityAdjustmentMethod);
+        }
 
         if (previousValue !== costItem.conversionAdjusted)
             breakpoint = 1;
@@ -1679,7 +1683,12 @@ export class CostItem extends CostItemBase {
 
       costItem.costAdjustmentMethod = costAdjustmentMethod;
       costItem.quantityAdjustmentMethod = quantityAdjustmentMethod;
-      costItem.conversionAdjusted = CostItem.calculateAdjustedFromBase(CostItem.conversionMultiplier(costItem.conversion, costTypeFlags), costItem.quantityAdjustment, costItem.quantityAdjustmentMethod);
+      if (costItem.conversion === 0 && FlagField.testFlag(costTypeFlags, CostTypeFlags.ConversionZeroIsOne)) {
+        costItem.conversionAdjusted = 0;
+      } else {
+        costItem.conversionAdjusted = CostItem.calculateAdjustedFromBase(CostItem.conversionMultiplier(costItem.conversion, costTypeFlags), costItem.quantityAdjustment, costItem.quantityAdjustmentMethod);
+      }
+
       costItem.unitCostAdjusted = CostItem.calculateAdjustedFromBase(costItem.unitCost, costItem.costAdjustment, costItem.costAdjustmentMethod);
 
       if (!isGroupRow) {

@@ -48,7 +48,6 @@ type ApiFilterField =
     DxDataGridModule,
     DxListModule,
     RouterModule,
-    TranslocoModule,
     FormatDateTimePipe,
     ModusWcBadge,
     ModusWcChip,
@@ -400,8 +399,8 @@ export class ProjectListComponent {
       return;
     }
 
-    // Backend only supports single-value equality for string filters.
-    conditions.push({ field, operator: 'eq', values: [values[0]] });
+    // Pass all selected values; backend treats multiple values in 'eq' as an OR (any-of) match
+    conditions.push({ field, operator: 'eq', values });
   }
 
   private normalizeSearchFields(

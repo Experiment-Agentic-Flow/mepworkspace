@@ -23,6 +23,8 @@ export * from './lib/services/panel-coordination.service';
 export * from './lib/services/wp-creation-context.service';
 export * from './lib/services/dashboard-model-context.service';
 export * from './lib/services/focus-navigation-context.service';
+export * from './lib/services/navigation-origin.service';
+export * from './lib/services/model-classification';
 
 // Models
 export * from './lib/models/project.model';
