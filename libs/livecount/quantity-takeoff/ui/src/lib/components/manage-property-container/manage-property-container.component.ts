@@ -8,6 +8,7 @@ import {
   FilterCategoryType,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { TranslocoService } from '@jsverse/transloco';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Component({
   selector: 'mep-manage-property-container',
@@ -23,6 +24,7 @@ export class ManagePropertyContainerComponent implements OnInit, OnDestroy {
   @Output() columnConfigApplied = new EventEmitter<PropertyInfo[]>();
   private unsubscribe$ = new Subject<void>();
 
+  readonly isCustomPropertiesEnabled = this.featureFlagsApi.getFlagStatus('LC_3DQTO_CustomProperties');
   fixedActiveColumnsList: PropertyInfo[] = [];
   draggableActiveColumnsList: PropertyInfo[] = [];
   fixedColumns = ['itemType', 'itemDescription'];
@@ -47,7 +49,7 @@ export class ManagePropertyContainerComponent implements OnInit, OnDestroy {
   private currentPropertySetSelection: Set<string> = new Set();
   private currentPropertyTypeSelection: Set<string> = new Set();
 
-  constructor(private modelsFacade: ModelsFacade, private translocoService: TranslocoService) {}
+  constructor(private modelsFacade: ModelsFacade, private translocoService: TranslocoService, private featureFlagsApi: FeatureFlagsApi) {}
 
   ngOnInit() {
     this.originalInactiveColumnsList = this.inactiveColumnsList.map((col) => ({ ...col }));
@@ -66,7 +68,7 @@ export class ManagePropertyContainerComponent implements OnInit, OnDestroy {
       });
       this.modelIdNameList = modelsList.map((model) => ({
         id: model.id,
-        name: model.name,
+        name: model.activeVersion.name,
         selected: true,
       }));
     });

@@ -4,6 +4,7 @@ import {
   AiDrawing,
   AiScheduleItem,
   AISymbol,
+  AISymbolsPatch,
   AutocountContext,
   MatchSelection,
   PatternSearchArea,
@@ -79,4 +80,8 @@ export abstract class AutocountApi {
   abstract defineSecondarySearch(area: PatternSearchArea): void;
 
   abstract loadAISymbols(): void;
+
+  abstract deleteAISymbols(symbolIds: string[]): void;
+
+  abstract patchAISymbols(aiSymbolsPatch: AISymbolsPatch): void;
 }

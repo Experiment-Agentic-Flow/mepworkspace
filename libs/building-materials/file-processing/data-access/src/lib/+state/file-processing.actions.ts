@@ -7,6 +7,9 @@ import {
   Manufacturer,
   FileMetadata,
   TargetField,
+  FileMappingResponse,
+  MappingField,
+  FileCalculation,
 } from '@hcworkspace/building-materials/file-processing/model';
 
 export const updateFileProcessingState = createAction(
@@ -39,10 +42,7 @@ export const deleteFile = createAction('[FileProcessing Page] Delete File', prop
 export const deleteFileSuccess = createAction('[FileProcessing Page] Delete File Success');
 export const deleteFileFailure = createAction('[FileProcessing Page] Delete File Failure', props<{ error: string }>());
 
-export const loadManufacturers = createAction(
-  '[FileProcessing Page] Load Manufacturers',
-  props<{ searchText: string }>()
-);
+export const loadManufacturers = createAction('[FileProcessing Page] Load Manufacturers');
 export const loadManufacturersSuccess = createAction(
   '[FileProcessing Page] Load Manufacturers Success',
   props<{ manufacturers: Manufacturer[] }>()
@@ -73,12 +73,45 @@ export const getFile = createAction('[FileProcessing Page] Get File', props<{ fi
 export const getFileSuccess = createAction('[FileProcessing Page] Get File Success', props<{ file: FileJob }>());
 export const getFileFailure = createAction('[FileProcessing Page] Get File Failure', props<{ error: string }>());
 
-export const getMappingTargetFields = createAction('[FileProcessing Mapping Step Page] Get Mapping Target Fields');
-export const getMappingTargetFieldsSuccess = createAction(
-  '[FileProcessing Mapping Step Page] Get Mapping Target Fields Success',
+export const getTargetFields = createAction('[FileProcessing Mapping Step Page] Get Target Fields');
+export const getTargetFieldsSuccess = createAction(
+  '[FileProcessing Mapping Step Page] Get Target Fields Success',
   props<{ targetFields: TargetField[] }>()
 );
-export const getMappingTargetFieldsFailure = createAction(
-  '[FileProcessing Mapping Step Page] Get Mapping Target Fields Failure',
+export const getTargetFieldsFailure = createAction(
+  '[FileProcessing Mapping Step Page] Get Target Fields Failure',
+  props<{ error: string }>()
+);
+
+export const getFileMapping = createAction(
+  '[FileProcessing Mapping Step Page] Get File Mapping',
+  props<{ fileId: string }>()
+);
+export const getFileMappingSuccess = createAction(
+  '[FileProcessing Mapping Step Page] Get File Mapping Success',
+  props<{ fileMapping: FileMappingResponse }>()
+);
+export const getFileMappingFailure = createAction(
+  '[FileProcessing Mapping Step Page] Get File Mapping Failure',
+  props<{ error: string }>()
+);
+
+export const clearFileMapping = createAction('[FileProcessing Mapping Step Page] Clear File Mapping');
+
+export const updateMappingRow = createAction(
+  '[FileProcessing Mapping Step Page] Update Mapping Row',
+  props<{ index: number; changes: Partial<MappingField> }>()
+);
+
+export const getCalculations = createAction(
+  '[FileProcessing Calculations Step Page] Get Calculations',
+  props<{ fileId: string }>()
+);
+export const getCalculationsSuccess = createAction(
+  '[FileProcessing Calculations Step Page] Get Calculations Success',
+  props<{ calculations: FileCalculation[] }>()
+);
+export const getCalculationsFailure = createAction(
+  '[FileProcessing Calculations Step Page] Get Calculations Failure',
   props<{ error: string }>()
 );

@@ -1,14 +1,20 @@
 export interface Manufacturer {
-  id: string;
+  docSelectKey: number;
+  publicationKey: number;
   publicationType: string;
-  formatName: string;
-  fieldSetName: string;
-  section: string;
-  page: number;
   manufacturerName: string;
-  subtitle?: string;
   manufacturerUCC: string;
+  formatId: number;
+  formatName: string;
+  fieldSetId: number;
+  fieldSetName: string;
   tscZone: string;
   manufacturerZone: string;
+  section: string;
+  page: string;
+  subtitle?: string;
   issueDate?: string;
+  cancelDate?: string;
+  endDocumentNote?: string;
+  endPageNote?: string;
 }

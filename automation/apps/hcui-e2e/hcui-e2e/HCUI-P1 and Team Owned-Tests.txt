@@ -1,0 +1,378 @@
+# HCUI-E2E Tagged Tests Report
+Generated on: 2026-04-06
+
+## Summary
+Total P1 Tagged Tests: 88
+
+### Tag Distribution:
+- @quantum: 19 tests
+- @willow: 30 tests
+- @beethoven: 22 tests
+- @phoenix: 17 tests
+
+---
+
+## @quantum Tests (19)
+
+1. **File:** AutomaticFittings.feature
+   **Tags:** @p1 @quantum
+   **Scenario:** Scenario: Verify length item with bends in the audit trail
+
+2. **File:** CustomItemFeature.feature
+   **Tags:** @p1 @quantum
+   **Scenario:** Scenario: Estimator edits custom item values
+
+3. **File:** CustomItemFeature.feature
+   **Tags:** @p1 @quantum
+   **Scenario:** Scenario: Estimator deletes custom item
+
+4. **File:** CustomItemFeature.feature
+   **Tags:** @p1 @quantum
+   **Scenario:** Scenario: Estimator retakeoff custom item
+
+5. **File:** TemplateEstimate.feature
+   **Tags:** @p1 @quantum
+   **Scenario:** Scenario: Create estimate based on template estimate with same estimate details from projects page
+
+6. **File:** ReplaceEmptySizeItem.feature
+   **Tags:** @p1 @quantum
+   **Scenario:** Scenario: Replace Trade Service item with empty size Item Library item
+
+7. **File:** ReplaceEmptySizeItem.feature
+   **Tags:** @p1 @quantum
+   **Scenario:** Scenario: Replace Trade Service item with empty size Custom item
+
+8. **File:** ReplaceMultipleInstanceCustomItem.feature
+   **Tags:** @p1 @quantum
+   **Scenario:** Scenario: Replace Multiple Instance Count based and Length based Custom item with another Count based Custom item
+
+9. **File:** ReplaceMultipleInstanceItemLibrary.feature
+   **Tags:** @p1 @quantum
+   **Scenario:** Scenario: Replace Multiple Instance Length based Item Library item with Length based Custom item
+
+10. **File:** ReplaceMultipleInstanceTradeServiceItem.feature
+   **Tags:** @p1 @quantum
+   **Scenario:** Scenario: Replace Multiple Instance Length based Trade Service item with Count based Custom item
+
+11. **File:** EditItemDetails.feature
+   **Tags:** @p1 @quantum
+   **Scenario:** Scenario: Edit net price - DB content source
+
+12. **File:** EditItemDetails.feature
+   **Tags:** @p1 @quantum
+   **Scenario:** Scenario: Edit Discount Multiplier - DB content source
+
+13. **File:** EditItemDetails.feature
+   **Tags:** @p1 @quantum
+   **Scenario:** Scenario: Edit Labor value - DB content source
+
+14. **File:** DeleteMultipleItems.feature
+   **Tags:** @p1 @quantum
+   **Scenario:** Scenario: Verify delete multiple items from graphical takeoff audit trail
+
+15. **File:** Typicals_Graphical.feature
+   **Tags:** @p1 @quantum
+   **Scenario:** Scenario: Create Typicals
+
+16. **File:** Typicals_Graphical.feature
+   **Tags:** @p1 @quantum
+   **Scenario:** Scenario: Editing a typical in split window
+
+17. **File:** Typicals_Graphical.feature
+   **Tags:** @p1 @quantum
+   **Scenario:** Scenario: Verify typicals after deleting length annotation from canvas in split window
+
+18. **File:** Typicals_Graphical.feature
+   **Tags:** @p1 @quantum
+   **Scenario:** Scenario: Verify typicals after updating length annotation from canvas in split window
+
+19. **File:** Typicals_Graphical.feature
+   **Tags:** @p1 @quantum
+   **Scenario:** Scenario: Verify typicals after updating length annotation from canvas in combined window
+
+
+## @willow Tests (30)
+
+1. **File:** ContentSearch.feature
+   **Tags:** @p1 @willow
+   **Scenario:** Scenario: Search and Takeoff a count based NECA Normal Trade Service item in full screen
+
+2. **File:** ContentSearch.feature
+   **Tags:** @p1 @willow
+   **Scenario:** Scenario: Search and Takeoff a count based NECA Difficult Trade Service item in full screen
+
+3. **File:** ContentSearch.feature
+   **Tags:** @p1 @willow
+   **Scenario:** Scenario: Search and Takeoff a count based NECA Very Difficult Trade Service item in full screen
+
+4. **File:** ContentSearchNAMech.feature
+   **Tags:** @p1 @willow
+   **Scenario:** Scenario: Search and Takeoff NA Mech MCAA length based Trade Service item in full screen
+
+5. **File:** ChangeScaleInGraphicalTakeoff.feature
+   **Tags:** @p1 @willow
+   **Scenario:** Scenario: Estimator changes the scale for a Length and Count based Assembly item
+
+6. **File:** DeleteAnItemFromGraphicalTakeoff.feature
+   **Tags:** @p1 @willow
+   **Scenario:** Scenario: Estimator deletes a Length and Count based Assembly item
+
+7. **File:** GraphicalTakeOff_Assembly_Edit_After_Takeoff.feature
+   **Tags:** @p1 @willow
+   **Scenario:** Scenario: Edit quantity of a linked Length and Count Assembly in Graphical
+
+8. **File:** GraphicalTakeOff_ContentSearch.feature
+   **Tags:** @p1 @willow
+   **Scenario:** Scenario: Graphical TakeOff a length based Trade Service
+
+9. **File:** GraphicalTakeOff_ContentSearch.feature
+   **Tags:** @p1 @willow
+   **Scenario:** Scenario: Graphical TakeOff a length and count based Assembly
+
+10. **File:** GraphicalTakeOff_CustomItem.feature
+   **Tags:** @p1 @willow
+   **Scenario:** Scenario: Graphical TakeOff a count based Custom item
+
+11. **File:** GraphicalTakeOff_CustomItem.feature
+   **Tags:** @p1 @willow
+   **Scenario:** Scenario: Undo Graphical TakeOff for a length based Custom item
+
+12. **File:** GraphicalTakeoff_Favorites.feature
+   **Tags:** @p1 @willow
+   **Scenario:** Scenario: Graphical Takeoff a Trimble Recommended list
+
+13. **File:** LinkAnnotation.feature
+   **Tags:** @p1 @willow
+   **Scenario:** Scenario: Link a Length and Count Assembly Item with length Annotation
+
+14. **File:** LinkAnnotation.feature
+   **Tags:** @p1 @willow
+   **Scenario:** Scenario: Link a Length based Trade Service Item with length Annotation
+
+15. **File:** UnlinkAnnotation.feature
+   **Tags:** @p1 @willow
+   **Scenario:** Scenario: Unlink a length and count Assembly Item
+
+16. **File:** UnlinkAnnotation.feature
+   **Tags:** @p1 @willow
+   **Scenario:** Scenario: Unlink a length based Trade Service Item
+
+17. **File:** ReplaceMultipleInstanceItemsWithFavoriteListItem.feature
+   **Tags:** @p1 @willow
+   **Scenario:** Scenario: Search and Replace multiple instances of Length based Trade Service items with a Count based Favorite Trade service item
+
+18. **File:** SendQuotes.feature
+   **Tags:** @p1 @willow
+   **Scenario:** Scenario: Estimator takeoff a Count only Assembly Item and verify the Send Quotes in Summary
+
+19. **File:** SummaryGridContent.feature
+   **Tags:** @p1 @willow
+   **Scenario:** Scenario: Estimator takeoff a Length based Trade Service Item and verify the same in Summary
+
+20. **File:** SummaryGridContent.feature
+   **Tags:** @p1 @willow
+   **Scenario:** Scenario: Estimator takeoff a Length and Count Assembly Item and verify the same in Summary
+
+21. **File:** UKSupplierPricing.feature
+   **Tags:** @p1 @willow
+   **Scenario:** Scenario: Takeoff a Luckins Item, Get the Lowest Supplier Price, and Verify in the Summary
+
+22. **File:** USSupplierPricing.feature
+   **Tags:** @p1 @willow
+   **Scenario:** Scenario: Takeoff a Trade Service Item, Get the Lowest Supplier Price, and Verify in the Summary
+
+23. **File:** USSupplierPricing.feature
+   **Tags:** @p1 @willow
+   **Scenario:** Scenario: Takeoff a Trade Service Item, Choose the Alternate Item Price, and Verify in the Summary with Alternates ON
+
+24. **File:** EditAuditTrail.feature
+   **Tags:** @p1 @willow
+   **Scenario:** Scenario: Estimator edits Count and Length based Assembly item
+
+25. **File:** Favorites-ItemLibrary-CustomAssembly.feature
+   **Tags:** @p1 @willow
+   **Scenario:** Scenario: Create a Custom Count only assembly by adding a Count based Favorites item and a count only Assembly
+
+26. **File:** Favorites-TradeSevice-CustomAssembly.feature
+   **Tags:** @p1 @willow
+   **Scenario:** Scenario: Estimator creates a Count only assembly to Custom Count only assembly by adding a Count based Favorites item into it
+
+27. **File:** Favourites_TakeOff.feature
+   **Tags:** @p1 @willow
+   **Scenario:** Scenario: Full screen Takeoff an assembly by adding a favorite Trade service item
+
+28. **File:** ItemLibrary-CustomAssembly_TakeOff.feature
+   **Tags:** @p1 @willow
+   **Scenario:** Scenario: Create a Custom LnC assembly by adding a Length based item and a count based Assembly
+
+29. **File:** ItemLibrary_TakeOff.feature
+   **Tags:** @p1 @willow
+   **Scenario:** Scenario: Create an item, edit and then take off
+
+30. **File:** TradeService-CustomAssembly_TakeOff.feature
+   **Tags:** @p1 @willow
+   **Scenario:** Scenario: Estimator Creates a LnC assembly to Custom LnC assembly by adding a Length based Trade Service item into it
+
+
+## @beethoven Tests (22)
+
+1. **File:** DuplicateEstimate.feature
+   **Tags:** @p1 @beethoven
+   **Scenario:** Scenario: Duplicate Estimate with annotations and estimate line items in Graphical
+
+2. **File:** DuplicateEstimate.feature
+   **Tags:** @p1 @beethoven
+   **Scenario:** Scenario: Duplicate Estimate with estimate line items in Fullscreen
+
+3. **File:** GraphicalTakeoffCompanyValuesPro.feature
+   **Tags:** @p1 @beethoven
+   **Scenario:** Scenario: Takeoff Assembly Library item with company discount multiplier in graphical
+
+4. **File:** GraphicalTakeoffCompanyValuesPro.feature
+   **Tags:** @p1 @beethoven
+   **Scenario:** Scenario: Takeoff Assembly Library item with company labor in graphical with Trimble Labor
+
+5. **File:** LaborManualTakeoff.feature
+   **Tags:** @p1 @beethoven
+   **Scenario:** Scenario: Non Graphical Labor 2 Electrical
+
+6. **File:** LaborManualTakeoff.feature
+   **Tags:** @p1 @beethoven
+   **Scenario:** Scenario: Non Graphical NECAVeryDifficult Electrical
+
+7. **File:** LaborManualTakeoff.feature
+   **Tags:** @p1 @beethoven
+   **Scenario:** Scenario: Non Graphical Labor 3 Mechanical
+
+8. **File:** CreateAssembly.feature
+   **Tags:** @p1 @beethoven
+   **Scenario:** Scenario: Create New Assembly
+
+9. **File:** SummaryNotifications.feature
+   **Tags:** @p1 @beethoven
+   **Scenario:** Scenario: Empty price notification is filtered out
+
+10. **File:** SummaryNotifications.feature
+   **Tags:** @p1 @beethoven
+   **Scenario:** Scenario: Empty labor notification is filtered out
+
+11. **File:** SummaryNotifications.feature
+   **Tags:** @p1 @beethoven
+   **Scenario:** Scenario: Empty price notification is cleared out by clicking Show All Rows
+
+12. **File:** SummaryNotifications.feature
+   **Tags:** @p1 @beethoven
+   **Scenario:** Scenario: Empty labor notification is cleared out by clicking Show All Rows
+
+13. **File:** DuplicateMultipleItemsFullscreen.feature
+   **Tags:** @p1 @beethoven
+   **Scenario:** Scenario: Multi Duplicate a set of Item Library and Trimble Assembly (count and length) with existing values (WBS)
+
+14. **File:** DuplicateMultipleItemsFullscreen.feature
+   **Tags:** @p1 @beethoven
+   **Scenario:** Scenario:Multi Duplicate a set of Item Library and Trimble Assembly (length and count & length) with new values (WBS)
+
+15. **File:** DeleteAnnotationFromPrimaryDrawingWindow.feature
+   **Tags:** @p1 @beethoven
+   **Scenario:** Scenario: Estimator deletes using shift a Length and Count based Trimble Assembly in Primary Drawing Window
+
+16. **File:** DeleteAnnotationFromPrimaryDrawingWindow.feature
+   **Tags:** @p1 @beethoven
+   **Scenario:** Scenario: Estimator deletes from context menu a Length and Count based Trimble Assembly in Primary Drawing Window
+
+17. **File:** DeleteItemFromAuditTrailGridInPrimaryApplicationWindow.feature
+   **Tags:** @p1 @beethoven
+   **Scenario:** Scenario: Estimator deletes a Length based Trade Service in Primary Application Window
+
+18. **File:** DeleteItemFromAuditTrailGridInPrimaryApplicationWindow.feature
+   **Tags:** @p1 @beethoven
+   **Scenario:** Scenario: Estimator deletes a Length and Count based Trimble Assembly in Primary Application Window
+
+19. **File:** LinkAnnotationInPrimaryDrawingWindow.feature
+   **Tags:** @p1 @beethoven
+   **Scenario:** Scenario: Link a Length and Count Assembly Item with length Annotation in Primary Drawing Window
+
+20. **File:** TakeoffAndCommitInPrimaryDrawingWindow.feature
+   **Tags:** @p1 @beethoven
+   **Scenario:** Scenario: Estimator takeoff and commit a length and count Assembly Item from takeoff panel in Primary Application Window
+
+21. **File:** TakeoffAndCommitInPrimaryDrawingWindow.feature
+   **Tags:** @p1 @beethoven
+   **Scenario:** Scenario: Estimator takeoff item from context menu in Primary Drawing Window and check updated quantity and annotation after changing drawing scale
+
+22. **File:** UnlinkAnnotatonInPrimaryDrawingWindow.feature
+   **Tags:** @p1 @beethoven
+   **Scenario:** Scenario: Unlink a Length based Estimate Item from Primary Application Window
+
+
+## @phoenix Tests (17)
+
+1. **File:** ContentSearchUKElec.feature
+   **Tags:** @p1 @phoenix
+   **Scenario:** Scenario: Search and takeoff a UK assembly
+
+2. **File:** Assembly_Edit_After_Takeoff.feature
+   **Tags:** @p1 @phoenix
+   **Scenario:** Scenario: Edit quantity of a LnC Assembly in Fullscreen
+
+3. **File:** Assembly_Edit_After_Takeoff.feature
+   **Tags:** @p1 @phoenix
+   **Scenario:** Scenario: Edit How Many Count Only Assembly in Fullscreen
+
+4. **File:** UpdateQantityInAuditTrailAfterAnnotationChanges.feature
+   **Tags:** @p1 @phoenix
+   **Scenario:** Scenario: Estimator moves a point of a  Length based Trade Service in Primary Drawing Window
+
+5. **File:** UpdateQantityInAuditTrailAfterAnnotationChanges.feature
+   **Tags:** @p1 @phoenix
+   **Scenario:** Scenario: Estimator deletes a point of a Count based Trade Service in Primary Drawing Window
+
+6. **File:** UpdateQantityInAuditTrailAfterAnnotationChanges.feature
+   **Tags:** @p1 @phoenix
+   **Scenario:** Scenario: Estimator uses Add To Run to add a point of a Length based Trade Service in Primary Drawing Window
+
+7. **File:** UpdateQantityInAuditTrailAfterAnnotationChanges.feature
+   **Tags:** @p1 @phoenix
+   **Scenario:** Scenario: Estimator uses Add Point to insert a point in a Length based Trade Service in Primary Drawing Window
+
+8. **File:** UpdateQantityInAuditTrailAfterAnnotationChanges.feature
+   **Tags:** @p1 @phoenix
+   **Scenario:** Scenario: Estimator excludes a point of a Count based Trade Service in Primary Drawing Window
+
+9. **File:** UpdateQantityInAuditTrailAfterAnnotationChanges.feature
+   **Tags:** @p1 @phoenix
+   **Scenario:** Scenario: Estimator includes a point of a Count based Trade Service in Primary Drawing Window
+
+10. **File:** UpdateQantityInAuditTrailAfterAnnotationChanges.feature
+   **Tags:** @p1 @phoenix
+   **Scenario:** Scenario: Estimator excludes a segment of a Length based Trade Service in Primary Drawing Window
+
+11. **File:** UpdateQantityInAuditTrailAfterAnnotationChanges.feature
+   **Tags:** @p1 @phoenix
+   **Scenario:** Scenario: Estimator includes a segment of a Length based Trade Service in Primary Drawing Window
+
+12. **File:** UpdateQuantityInAuditTrailAfterChangingTheDrawingScaleAndTheAnnotationChanges.feature
+   **Tags:** @p1 @phoenix
+   **Scenario:** Scenario: Estimator changes the drawing scale and move a point of linked length annotation
+
+13. **File:** UpdateQuantityInAuditTrailAfterChangingTheDrawingScaleAndTheAnnotationChanges.feature
+   **Tags:** @p1 @phoenix
+   **Scenario:** Scenario: Estimator changes the drawing scale and deletes a point of linked length annotation
+
+14. **File:** UpdateQuantityInAuditTrailAfterChangingTheDrawingScaleAndTheAnnotationChanges.feature
+   **Tags:** @p1 @phoenix
+   **Scenario:** Scenario: Estimator changes the drawing scale and uses Add to Run to add a point to a Length based Trade Service
+
+15. **File:** UpdateQuantityInAuditTrailAfterChangingTheDrawingScaleAndTheAnnotationChanges.feature
+   **Tags:** @p1 @phoenix
+   **Scenario:** Scenario: Estimator changes the drawing scale and uses Add Point to insert a point in a Length based Trade Service
+
+16. **File:** UpdateQuantityInAuditTrailAfterChangingTheDrawingScaleAndTheAnnotationChanges.feature
+   **Tags:** @p1 @phoenix
+   **Scenario:** Scenario: Estimator changes the drawing scale and excludes a segment of a Length based Trade Service
+
+17. **File:** UpdateQuantityInAuditTrailAfterChangingTheDrawingScaleAndTheAnnotationChanges.feature
+   **Tags:** @p1 @phoenix
+   **Scenario:** Scenario: Estimator changes the drawing scale and includes a segment of a Length based Trade Service
+
+

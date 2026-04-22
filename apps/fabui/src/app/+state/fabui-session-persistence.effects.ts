@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Actions, ROOT_EFFECTS_INIT, createEffect, ofType } from '@ngrx/effects';
 import {
   GetSession,
@@ -19,6 +19,13 @@ import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-ac
  */
 @Injectable({ providedIn: 'root' })
 export class FabuiSessionPersistenceEffects {
+  
+  private actions$ = inject(Actions);
+  private sessionRestore = inject(FabuiSessionRestoreService);
+  private mepAuthenticateFacade = inject(MepAuthenticateFacade);
+  private webStorageConfig = inject(WebStorageDataAccessConfig);
+  private customerFacade = inject(CustomerFacade);
+  
   private isDetachedPopupWindow(): boolean {
     return window.location.pathname.includes('/detached-bom') && Boolean(window.opener);
   }
@@ -142,12 +149,4 @@ export class FabuiSessionPersistenceEffects {
     ),
     { dispatch: false }
   );
-
-  constructor(
-    private actions$: Actions,
-    private mepAuthenticateFacade: MepAuthenticateFacade,
-    private sessionRestore: FabuiSessionRestoreService,
-    private webStorageConfig: WebStorageDataAccessConfig,
-    private customerFacade: CustomerFacade
-  ) {}
 }

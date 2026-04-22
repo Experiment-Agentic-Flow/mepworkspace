@@ -1,0 +1,107 @@
+.active-filters-bar {
+  background-color: var(--fab-color-surface-primary);
+  border-bottom: 1px solid var(--fab-color-border-default);
+}
+
+// Accordion Header - Clickable header that shows count
+.accordion-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem;
+  min-height: 64px; // Consistent height regardless of content
+  box-sizing: border-box;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+
+  &:hover {
+    background-color: var(--fab-color-surface-secondary);
+  }
+
+  .filters-label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--fab-color-text-primary);
+    letter-spacing: 0.025em;
+
+    .modus-icons {
+      font-size: 0.875rem;
+      color: var(--fab-color-interactive-primary);
+    }
+
+    .filter-count {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--fab-color-text-secondary);
+    }
+
+    .filter-section-indicator {
+      color: var(--fab-color-status-success);
+      font-size: 0.75rem;
+      line-height: 1;
+      margin-left: 0.125rem;
+    }
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: fit-content;
+
+    // Reserve space for button and icon even when hidden
+    modus-wc-button {
+      min-width: fit-content;
+    }
+
+    .expand-icon {
+      font-size: 1.25rem;
+      color: var(--fab-color-text-secondary);
+      transition: transform 0.2s ease;
+      min-width: 1.25rem;
+    }
+
+    // When no actions, still reserve space
+    &:not(.has-actions) {
+      modus-wc-button,
+      .expand-icon {
+        pointer-events: none;
+      }
+    }
+  }
+}
+
+// Accordion Content - Expandable area with chips
+.accordion-content {
+  padding: 1rem;
+  animation: slideDown 0.2s ease-out;
+
+  @keyframes slideDown {
+    from {
+      opacity: 0;
+      max-height: 0;
+      padding-top: 0;
+      padding-bottom: 0;
+    }
+    to {
+      opacity: 1;
+      max-height: 500px;
+      padding-top: 1rem;
+      padding-bottom: 1rem;
+    }
+  }
+}
+
+.filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+
+  modus-wc-chip {
+    display: inline-block;
+  }
+}

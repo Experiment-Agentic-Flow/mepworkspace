@@ -1,4 +1,4 @@
-﻿{ 
+﻿{
   "title": "Branch Search",
   "subtitle": "Search and manage distributor branches",
   "distributorLabel": "Distributor",
@@ -44,5 +44,10 @@
     "errorMessage": "Please select an integration type",
     "cancel": "Cancel",
     "start": "Start Integration"
+  },
+  "accessDeniedModal": {
+    "title": "Access Denied",
+    "message": "Developer Branch Configuration Page can only be accessed by users with {{role}} role assigned.",
+    "closeBtn": "Ok"
   }
 }

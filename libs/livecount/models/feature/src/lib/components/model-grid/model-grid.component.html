@@ -7,7 +7,8 @@
   @if (isManageModalVisible) {
     <mep-manage-models 
       [isAddNewVersion]="isAddNewVersion" 
-      [modelName]="selectedModelForVersioning?.name"
+      [modelName]="selectedModelForVersioning?.activeVersion?.name"
+      [modelId]="selectedModelForVersioning?.id"
       (close)="onManageModelClose()">
     </mep-manage-models>
   }

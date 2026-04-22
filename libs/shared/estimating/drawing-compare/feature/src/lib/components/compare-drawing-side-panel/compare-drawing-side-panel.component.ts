@@ -2,13 +2,14 @@ import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } 
 import { DrawingCompareFacade } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing, DrawingOverlay, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { DrawingCompareManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { TranslocoService } from '@jsverse/transloco';
 import { Observable, Subject, combineLatest } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
 import { OverlaySettingsComponent } from '../overlay-settings/overlay-settings.component';
 import { SavedOverlaysComponent } from '../saved-overlays/saved-overlays.component';
+import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
+import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
 
 @Component({
   selector: 'mep-drawing-compare-side-panel',
@@ -42,14 +43,16 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
   overlayDrawingColor: string;
   activeDrawingTransparency: number;
   overlayDrawingTransparency: number;
-
   isExportOverlayPopupOpen = false;
+  userCompanySettings = this.sharedUserCompanySettingsApi.userCompanySettings;
 
   constructor(
-    private canvasManager: CanvasManager,
+    private drawingCompareManager: DrawingCompareManager,
     private drawingCompareFacade: DrawingCompareFacade,
     private drawingsApi: DrawingsApi,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private sharedUserCompanySettingsApi: SharedUserCompanySettingsApi,
+    private userSettingsApi: UserSettingsApi
   ) {
     this.drawingsApi.allActiveAndInactiveDrawings$
       .pipe(takeUntil(this.unsubscribe))
@@ -118,7 +121,7 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
 
   setCurrentOverlay(drawingOverlay: DrawingOverlay) {
     if (!drawingOverlay) {
-      this.canvasManager.removeOverlayImage();
+      this.drawingCompareManager.removeOverlayImage();
     } else {
       this.setOverlayImageOnCanvas(drawingOverlay);
       this.overlaySettingsComponent?.resetSettings();
@@ -174,6 +177,10 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
         }
       }
       this.drawingsApi.updateDrawingOverlay(this.currentOverlay);
+      this.userSettingsApi.updateUserSettings('overlaySettings', {
+        revisedDrawingColor: this.currentOverlay.revisedDrawingColor,
+        initialDrawingColor: this.currentOverlay.initialDrawingColor,
+      });
     }
   }
 
@@ -230,8 +237,8 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
       overlayDrawingPath = drawingOverlay.initialDrawingPath;
       this.overlayDrawingTransparency = drawingOverlay.initialDrawingTransparency;
       this.activeDrawingTransparency = drawingOverlay.revisedDrawingTransparency;
-      this.overlayDrawingColor = drawingOverlay.initialDrawingColor;
-      this.activeDrawingColor = drawingOverlay.revisedDrawingColor;
+      this.overlayDrawingColor = this.userCompanySettings().overlaySettings.initialDrawingColor;
+      this.activeDrawingColor = this.userCompanySettings().overlaySettings.revisedDrawingColor;
 
       this.overlayDrawingName = this.getDrawingName(drawingOverlay.initialDrawingId);
 
@@ -246,9 +253,9 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
     } else {
       // original is active => overlay is the revised
       overlayDrawingPath = drawingOverlay.revisedDrawingPath;
-      this.overlayDrawingColor = drawingOverlay.revisedDrawingColor;
+      this.overlayDrawingColor = this.userCompanySettings().overlaySettings.revisedDrawingColor;
       this.overlayDrawingTransparency = drawingOverlay.revisedDrawingTransparency;
-      this.activeDrawingColor = drawingOverlay.initialDrawingColor;
+      this.activeDrawingColor = this.userCompanySettings().overlaySettings.initialDrawingColor;
       this.activeDrawingTransparency = drawingOverlay.initialDrawingTransparency;
       overlayMatrix = drawingOverlay.revisedDrawingMatrix;
       this.overlayDrawingName = this.getDrawingName(drawingOverlay.revisedDrawingId);
@@ -261,7 +268,7 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
     if (typeof this.activeDrawingTransparency === 'number')
       activeOpacity = this.transparencyToOpacity(this.activeDrawingTransparency);
 
-    this.canvasManager
+    this.drawingCompareManager
       .setOverlayImage({
         overlayDrawingPath,
         overlayMatrix,
@@ -289,7 +296,7 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
         ? `${drawing.numberText} - ${drawing.name}` 
         : drawing.name || '';
     } else {
-      return this.translocoService.translate('sharedAnnotations.drawingCompare.deletedDrawing');
+      return this.translocoService.translate('sharedDrawingCompareFeature.setup.deletedDrawing');
     }
   }
 }

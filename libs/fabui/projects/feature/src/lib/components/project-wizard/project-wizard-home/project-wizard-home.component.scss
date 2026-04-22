@@ -51,6 +51,8 @@
   padding: 1rem;
   border-radius: var(--rounded-box);
   background-color: var(--fab-color-surface-primary);
+  border: 2px solid var(--fab-color-border-default);
+  transition: all 0.3s ease;
   cursor: pointer;
   width: 100%;
   height: 100%;
@@ -101,11 +103,12 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background-color: var(--fab-color-surface-primary);
+    background-color: var(--fab-color-surface-tertiary);
+    transition: all 0.3s ease;
     border-radius: 50%;
     i {
       font-size: 2.5rem;
-      color: var(--fab-color-text-secondary);
+      color: var(--fab-color-text-primary);
     }
   }
   & .wizard-home__card-features {
@@ -130,25 +133,20 @@
   /*--- hover, selected ---*/
 
   &:hover {
-    background-color: var(--fab-color-surface-primary);
+    border-color: var(--fab-color-interactive-primary);
+    box-shadow: var(--fab-shadow-card-hover);
     & .wizard-home__card-icon-large {
-      background-color: var(--fab-color-surface-secondary);
-    }
-    & .wizard-home__card-icon-large i {
-      color: var(--fab-color-text-primary);
+      background-color: var(--fab-color-interactive-pale);
     }
   }
 
   &.wizard-home__option--selected {
-    background-color: var(--fab-color-interactive-pale);
-    @media (prefers-color-scheme: dark) {
-      background-color: color-mix(in sRGB, var(--fab-color-interactive-primary) 30%, transparent);
-    }
+    border-color: var(--fab-color-interactive-primary);
     & .wizard-home__card-icon-large {
       background-color: var(--fab-color-interactive-primary);
     }
     & .wizard-home__card-icon-large i {
-      color: var(--fab-color-surface-page);
+      color: var(--fab-color-text-inverse);
     }
     & .wizard-home__option-title {
       color: var(--fab-color-interactive-primary);
@@ -156,7 +154,9 @@
   }
 
   /*--- focus - if we want to handle this state as well ---*/
+  /*
   &.wizard-home__option:focus-within {
     border: none;
   }
+  */
 }

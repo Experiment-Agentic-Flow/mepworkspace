@@ -1,32 +1,34 @@
 import { TestBed } from '@angular/core/testing';
-import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { of } from 'rxjs';
 import { QuantityTakeoffApiService } from './quantity-takeoff-api.service';
-import * as quantityTakeoffManagerQuery from '../+state/quantity-takeoff-manager/quantity-takeoff-manager.selectors';
+import { QuantityTakeoffManagerFacade } from '../+state/quantity-takeoff-manager/quantity-takeoff-manager.facade';
 
 describe('QuantityTakeoffApiService', () => {
+  let facadeMock: Partial<QuantityTakeoffManagerFacade>;
+
   beforeEach(() => {
+    facadeMock = {
+      objects3DIdentifiers$: of([]),
+    };
+
     TestBed.configureTestingModule({
-      providers: [QuantityTakeoffApiService, provideMockStore({}),],
+      providers: [
+        QuantityTakeoffApiService,
+        { provide: QuantityTakeoffManagerFacade, useValue: facadeMock },
+      ],
     });
   });
 
-  afterEach(() => {
-    TestBed.inject(MockStore).resetSelectors();
-  });
-
-  describe('objects3DToHighlight$', () => {
-    it('should provide the currently selected objects 3D to highlight', () => {
-      const storeMock = TestBed.inject(MockStore);
-      storeMock.overrideSelector(quantityTakeoffManagerQuery.getObjects3DToHighlight, {
-        referenceId: 'reference-id',
-        modelIndices: [1, 2, 3],
-      });
+  describe('objects3DIdentifiers$', () => {
+    it('should provide the currently selected 3D object identifiers', () => {
+      const identifiers = [{ referenceId: 'reference-id', modelIndices: [1, 2, 3] }];
+      facadeMock.objects3DIdentifiers$ = of(identifiers);
 
       const subject = TestBed.inject(QuantityTakeoffApiService);
-      let objects3DToHighlight;
-      subject.objects3DToHighlight$.subscribe((objects3D) => (objects3DToHighlight = objects3D));
+      let objects3DIdentifiers: typeof identifiers | undefined;
+      subject.objects3DIdentifiers$.subscribe((objects3D) => (objects3DIdentifiers = objects3D));
 
-      expect(objects3DToHighlight).toEqual({ referenceId: 'reference-id', modelIndices: [1, 2, 3] });
+      expect(objects3DIdentifiers).toEqual(identifiers);
     });
   });
 });

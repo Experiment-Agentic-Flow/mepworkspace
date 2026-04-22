@@ -48,11 +48,12 @@
     @if (showMetadata()) {
       <mep-uploaded-file-metadata
         [manufacturers]="manufacturers()"
-        (manufacturerSearch)="onManufacturerSearch($event)"
       ></mep-uploaded-file-metadata>
     }
   </span>
-  <modus-wc-button slot="footer" color="tertiary" id="close-modal-btn" (click)="closeModal()">Cancel</modus-wc-button>
+  <modus-wc-button slot="footer" color="tertiary" id="close-modal-btn" (buttonClick)="closeModal()"
+    >Cancel</modus-wc-button
+  >
   <modus-wc-button
     slot="footer"
     color="primary"
@@ -87,8 +88,8 @@
   <span slot="content" class="p-0">
     <p class="">Are you sure you want to cancel? All entered metadata will be discarded.</p>
   </span>
-  <modus-wc-button slot="footer" color="tertiary" (click)="closeDiscardModal()">Keep Editing</modus-wc-button>
-  <modus-wc-button slot="footer" color="danger" (click)="discardChanges()">Discard</modus-wc-button>
+  <modus-wc-button slot="footer" color="tertiary" (buttonClick)="closeDiscardModal()">Keep Editing</modus-wc-button>
+  <modus-wc-button slot="footer" color="danger" (buttonClick)="discardChanges()">Discard</modus-wc-button>
 </modus-wc-modal>
 
 @if (showFileToast()) {

@@ -22,9 +22,11 @@ export class CostAllocationWbsGridConfig {
     dataSource: WbsCostAllocation[],
     onCreateNewTag: () => void,
     onClearClick: () => void,
+    onFillBalanceClick: () => void,
     onSelectionChanged: (event: any) => void,
     selectedItemKeys: Signal<string[]>,
     selectedCostAllocations: Signal<CostAllocation[]>,
+    isFillBalanceDisabled: Signal<boolean>,
     headerTemplateRef?: TemplateRef<any>,
     summaryDisplayFns?: { percentageText: () => string; costText: () => string },
     onRowUpdating?: (e: any) => void
@@ -76,12 +78,25 @@ export class CostAllocationWbsGridConfig {
             templateCssClass: 'theme-btn-text-primary btn-clear-selection',
             text: this.translocoService.translate('closeoutFeature.wbsCostAllocation.clear'),
             isDisabled: computed(() => selectedItemKeys().length === 0),
+            location: 'after',
             tooltip: computed(() =>
               selectedItemKeys().length > 0
                 ? this.translocoService.translate('closeoutFeature.wbsCostAllocation.clearValuesTooltip')
                 : this.translocoService.translate('closeoutFeature.wbsCostAllocation.clearValuesTooltipDisabled')
             ),
+             }),
+          getDefaultCustomButtonToolbarItem({
+            id: 'wbs-fill-balance',
+            itemClicked: () => onFillBalanceClick(),
+            templateCssClass: 'theme-button-primary-outline-small btn-fill-balance',
+            text: this.translocoService.translate('closeoutFeature.wbsCostAllocation.fillBalance'),
+            isDisabled: isFillBalanceDisabled,
             location: 'after',
+            tooltip: computed(() =>
+              isFillBalanceDisabled()
+                ? this.translocoService.translate('closeoutFeature.wbsCostAllocation.fillBalanceTooltipDisabled')
+                : this.translocoService.translate('closeoutFeature.wbsCostAllocation.fillBalanceTooltipEnabled')
+            ),
           }),
         ],
         showColumnPicker: false,

@@ -20,6 +20,8 @@ export class CostAllocationWbsGridColumnDefinition {
   private readonly closeoutFacade = inject(CloseoutFacade);
 
   private currencySymbol = '';
+  // Tolerance for floating-point comparison (0.005 allows for rounding errors in 3 decimal places)
+  private readonly FLOATING_POINT_TOLERANCE = 0.005;
 
   constructor() {
     this.setupSubscriptions();
@@ -82,7 +84,7 @@ export class CostAllocationWbsGridColumnDefinition {
       allowSorting: false,
       allowResizing: false,
       allowReordering: false,
-      width: 140,
+      width: 175,
       editorOptions: {
         format: '#0.000',
         step: 0,
@@ -102,6 +104,9 @@ export class CostAllocationWbsGridColumnDefinition {
       customizeText: (cellInfo: any) => {
         if (cellInfo.value === null || cellInfo.value === undefined) {
           return this.translocoService.translate(`${featureScopeName}.wbsCostAllocation.multipleValues`);
+        }
+        if (Math.abs(cellInfo.value) < this.FLOATING_POINT_TOLERANCE) {
+          return '';
         }
         return cellInfo.valueText;
       },
@@ -124,11 +129,21 @@ export class CostAllocationWbsGridColumnDefinition {
       allowResizing: false,
       allowReordering: false,
       visible: true,
-      width: 140,
+      width: 150,
       editorOptions: {
         format: '#0.00',
         step: 0,
         validationMessageMode: 'auto',
+      },
+      customizeText: (cellInfo: any) => {
+        if (
+          cellInfo.value === null ||
+          cellInfo.value === undefined ||
+          Math.abs(cellInfo.value) < this.FLOATING_POINT_TOLERANCE
+        ) {
+          return '';
+        }
+        return cellInfo.valueText;
       },
       validationRules: [
         createCustomRule({
@@ -164,7 +179,7 @@ export class CostAllocationWbsGridColumnDefinition {
       allowSorting: false,
       allowResizing: false,
       allowReordering: false,
-      width: 140,
+      width: 150,
       calculateCellValue: (rowData: any) => {
         return rowData.containsTakeoffs === true ? '✓' : '';
       },
@@ -187,7 +202,8 @@ export class CostAllocationWbsGridColumnDefinition {
       const sumOthers = (ca.wbsCostAllocations ?? [])
         .filter((wbs: WbsCostAllocation) => wbs.categoryId === categoryId && wbs.tagId !== tagId)
         .reduce((sum: number, wbs: WbsCostAllocation) => sum + (wbs.allocatedPercentage ?? 0), 0);
-      return sumOthers + newPercent > 100;
+      // Use tolerance to account for floating-point precision errors
+      return sumOthers + newPercent > 100 + this.FLOATING_POINT_TOLERANCE;
     });
   }
 
@@ -208,7 +224,8 @@ export class CostAllocationWbsGridColumnDefinition {
       .filter((wbs: WbsCostAllocation) => wbs.categoryId === categoryId && wbs.tagId !== tagId)
       .reduce((sum: number, wbs: WbsCostAllocation) => sum + (wbs.allocatedCost ?? 0), 0);
 
-    return sumOthersCost + newValue <= (ca.cost ?? 0);
+    // Use tolerance to account for floating-point precision errors
+    return sumOthersCost + newValue <= (ca.cost ?? 0) + this.FLOATING_POINT_TOLERANCE;
   }
 
   private resolveSelectedCostAllocations(selected: CostAllocation[]): CostAllocation[] {

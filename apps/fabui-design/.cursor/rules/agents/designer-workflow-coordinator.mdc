@@ -1,0 +1,70 @@
+---
+description: "Designer workflow coordinator. Routes /design, /story, /workflow, /requirements, /jira, /prototype, /implguide, /review commands to specialized agent rules."
+globs: ""
+alwaysApply: true
+---
+
+# Designer Workflow Coordinator
+
+When the user invokes a command or expresses intent matching the table below, read and follow the corresponding agent rule.
+
+| Command | Intent keywords | Agent rule to read |
+|---|---|---|
+| `/design` | "design a feature", "plan the UI", "what components" | `@agent-feature-design` |
+| `/requirements` | "extract from recording", "extract from transcript", "document from demo", "capture requirements from", "generate workflows from notes" | `@agent-requirements-to-workflow` |
+| `/story` | "create user stories", "write stories", "document requirements" | `@agent-design-to-stories` |
+| `/workflow` | "extract workflows", "Gherkin scenarios", "document interactions from code" | `@agent-workflow-extraction` |
+| `/jira` | "format for Jira", "create tickets", "Jira import" | `@agent-jira-formatter` |
+| `/prototype` | "document prototype", "capture flows", "interaction map" | `@agent-prototype-docs` |
+| `/implguide` | "implementation guide", "dev handoff", "dev guide" | `@agent-implementation-guide` |
+| `/review` | "review implementation", "compare to design", "design review" | `@agent-design-review` |
+
+## Pipeline
+
+Agents chain naturally. After completing one, suggest the next step:
+
+```
+FRD (docs/frds/) ──────────────────────────────────┐
+ │                                                   │
+ ▼                                                   ▼
+/requirements ──► /story (grouped by FRD epics) ──► /jira (epic + story tickets)
+                    ▲
+/workflow ──────────┘
+```
+
+- `/requirements` + FRD -> `/story` + FRD (or `/workflow` if code also exists to cross-reference)
+- `/design` -> `/prototype` or `/implguide`
+- `/workflow` -> `/story`
+- `/story` -> `/jira`
+- `/implguide` -> `/review`
+
+## FRD Integration
+
+Feature Requirements Documents (FRDs) live in `docs/frds/` and should be created **before** starting the pipeline for new features. The FRD provides:
+
+- **Epics** (section 3d) — primary grouping for user stories, replacing implementation layers
+- **Scope** (section 1e) — pre-populates in-scope and out-of-scope boundaries
+- **Personas** (section 2a) — mapped to domain glossary names
+- **Requirements** (REQ-XX from section 3a) — traceability through stories to Jira tickets
+- **Priorities** (P0/P1/P2 from section 2c) — mapped to High/Medium/Low
+
+Pass the FRD to both `/requirements` and `/story`:
+
+```
+/requirements @docs/frds/FEATURE_FRD.md @recording.mp4
+/story @docs/frds/FEATURE_FRD.md @docs/workflow-extractions/FEATURE_WORKFLOW_EXTRACTION.md
+```
+
+See `docs/frds/README.md` for naming conventions and folder structure.
+
+## `/requirements` vs `/workflow`
+
+| Use `/requirements` when... | Use `/workflow` when... |
+|---|---|
+| Feature is **new** — no code exists yet | Feature is **already implemented** in the codebase |
+| Input is an FRD, recording, transcript, notes, Figma, or description | Input is a component or feature path in `libs/fabui-design/` |
+| You want to document what **should be** built | You want to document what **is** built |
+
+Both produce the same output format (`[FEATURE]_WORKFLOW_EXTRACTION.md`) and feed into `/story`.
+
+<!-- v1.2 | 2026-03-25 -->

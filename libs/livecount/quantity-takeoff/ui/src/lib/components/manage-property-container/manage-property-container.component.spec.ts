@@ -3,23 +3,37 @@ import { provideZoneChangeDetection } from '@angular/core';
 import { ManagePropertyContainerComponent } from './manage-property-container.component';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
-import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { DxScrollViewComponent, DxTooltipComponent } from 'devextreme-angular';
+import { MockComponent, MockDirective, MockService, MockModule } from 'ng-mocks';
+import { DxScrollViewComponent, DxTemplateModule, DxTooltipComponent } from 'devextreme-angular';
 import { ManagePropertyRowComponent } from '../manage-property-row/manage-property-row.component';
 import { Model3D, PropertyInfo } from '@hcworkspace/livecount/models/model';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { of } from 'rxjs';
 import { FilterableItemSelectionEvent, FilterCategoryType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { signal } from '@angular/core';
 
 describe('ManagePropertyContainerComponent', () => {
   let component: ManagePropertyContainerComponent;
   let fixture: ComponentFixture<ManagePropertyContainerComponent>;
   let modelsFacadeMock: Partial<ModelsFacade>;
+  let featureFlagsApiMock: Partial<FeatureFlagsApi>;
+  
+  let hasCustomPropertiesFeatureFlag: boolean;
 
   beforeEach(async () => {
+    hasCustomPropertiesFeatureFlag=true;
     modelsFacadeMock = {
-      models$: of([{ id: '1', name: 'Model 1' } as Model3D, { id: '2', name: 'Model 2' } as Model3D]),
+      models$: of([
+        { id: '1', activeVersion: { name: 'Model 1' } } as Model3D,
+        { id: '2', activeVersion: { name: 'Model 2' } } as Model3D,
+      ]),
     };
+
+     featureFlagsApiMock = {
+       getFlagStatus: () => signal(hasCustomPropertiesFeatureFlag),
+     };
+
     await TestBed.configureTestingModule({
       declarations: [
         ManagePropertyContainerComponent,
@@ -37,8 +51,10 @@ describe('ManagePropertyContainerComponent', () => {
             defaultLang: 'en',
           },
         }),
+        MockModule(DxTemplateModule),
       ],
       providers: [{ provide: ModelsFacade, useValue: modelsFacadeMock },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApiMock },
         provideZoneChangeDetection()
       ],
     }).compileComponents();
@@ -244,6 +260,27 @@ describe('ManagePropertyContainerComponent', () => {
     component.toggleColumnVisibility({ name: 'Column 1', isHidden: true } as PropertyInfo);
 
     expect(component.activeColumnsList[0].isHidden).toBe(true);
+  });
+
+  describe('LC_3DQTO_CustomProperties Feature Flag', () => {
+    
+    it('should show custom properties button when LC_3DQTO_CustomProperties feature flag is enabled', () => {
+      hasCustomPropertiesFeatureFlag = true;
+      fixture = TestBed.createComponent(ManagePropertyContainerComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.isCustomPropertiesEnabled()).toBe(true);
+    });
+
+    it('should hide custom properties button when LC_3DQTO_CustomProperties feature flag is disabled', () => {
+      hasCustomPropertiesFeatureFlag = false;
+      fixture = TestBed.createComponent(ManagePropertyContainerComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.isCustomPropertiesEnabled()).toBe(false);
+    });
   });
 
   describe('applyFilterSelection', () => {

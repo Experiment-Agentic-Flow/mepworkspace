@@ -8,13 +8,13 @@ import {
   LayerTreeToCreate,
 } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { MockService } from 'ng-mocks';
 import { from, of, take, throwError } from 'rxjs';
 import * as TC from 'trimble-connect-sdk';
 import { LayersConfig } from '../config/layersConfig';
 import { LayersOrganizerService } from './layers-organizer.service';
 import { OrganizerClient } from './organizer.client';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 describe('LayersOrganizerService', () => {
   let mepToastService: MepToastService;
@@ -853,6 +853,68 @@ describe('LayersOrganizerService', () => {
 
     expect(() => service.updateTree(layerTemplateTreeToUpdate)).toThrow(fakeError);
     expect(mepToastService.error).toHaveBeenCalledTimes(1);
+  });
+
+  describe('restoreTree', () => {
+    it('should send PATCH request with deleted false and return restored tree', () => {
+      const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
+      const config: LayersConfig = TestBed.inject(LayersConfig);
+
+      config.organizerURI = 'https://organizer.connect.test.com/';
+
+      const forestId = 'forest-id';
+      const treeId = 'tree-id';
+      const expectedTree: LayerTreeResponse = <any>{
+        id: treeId,
+        forestId,
+        name: 'restored-tree',
+      };
+
+      let result: LayerTreeResponse;
+      service.restoreTree(forestId, treeId).subscribe((response) => {
+        result = response;
+      });
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const request = httpTestingController.expectOne(`${config.organizerURI}forests/${forestId}/trees/${treeId}`);
+
+      expect(request.request.method).toEqual('PATCH');
+      expect(request.request.body).toEqual({ deleted: false });
+
+      request.flush(expectedTree);
+
+      expect(result).toEqual(expectedTree);
+    });
+
+    it('should propagate API errors', () => {
+      const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
+      const config: LayersConfig = TestBed.inject(LayersConfig);
+
+      config.organizerURI = 'https://organizer.connect.test.com/';
+
+      const forestId = 'forest-id';
+      const treeId = 'tree-id';
+      const expectedStatus = 500;
+      const expectedStatusText = 'Server Error';
+
+      let actualStatus: number;
+      service.restoreTree(forestId, treeId).subscribe({
+        next: () => fail('Expected restoreTree to fail'),
+        error: (error) => {
+          actualStatus = error.status;
+        },
+      });
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const request = httpTestingController.expectOne(`${config.organizerURI}forests/${forestId}/trees/${treeId}`);
+
+      expect(request.request.method).toEqual('PATCH');
+      expect(request.request.body).toEqual({ deleted: false });
+
+      request.flush({ message: 'failed to restore tree' }, { status: expectedStatus, statusText: expectedStatusText });
+
+      expect(actualStatus).toEqual(expectedStatus);
+    });
   });
 
   describe('deleteTree', () => {

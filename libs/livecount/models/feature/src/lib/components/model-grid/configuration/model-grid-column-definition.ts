@@ -23,7 +23,7 @@ export class ModelGridColumnDefinition implements OnDestroy {
   get selection(): MEPColumnOptions {
     return <Partial<MEPColumnOptions>>{
       type: 'selection',
-      width: '7%',
+      width: '5%',
       headerCellTemplate: 'multiSelection',
       cssClass: 'large-checkbox',
     };
@@ -31,9 +31,9 @@ export class ModelGridColumnDefinition implements OnDestroy {
 
   get thumbnailPath(): MEPColumnOptions {
     return createColumnOptions({
-      dataField: 'thumbnailPath',
+      dataField: 'activeVersion.thumbnailPath',
       cssClass: 'read-only-cell',
-      width: '13%',
+      width: '12%',
       customCellTemplate: {
         templateName: 'thumbnailTemplate',
         component: ThumbnailCellTemplateComponent,
@@ -44,7 +44,7 @@ export class ModelGridColumnDefinition implements OnDestroy {
 
   get name(): MEPColumnOptions {
     return createColumnOptions({
-      dataField: 'name',
+      dataField: 'activeVersion.name',
       caption: this.translocoService.translate('modelsFeature.newModelList.name'),
       cssClass: 'read-only-cell',
       sortOrder: 'asc',
@@ -52,7 +52,7 @@ export class ModelGridColumnDefinition implements OnDestroy {
       allowSorting: true,
       allowEditing: true,
       allowSearch: true,
-      width: '20%',
+      width: '24%',
       validationRules: [
         createRequiredRule({
           type: 'required',
@@ -64,16 +64,16 @@ export class ModelGridColumnDefinition implements OnDestroy {
 
   get version(): MEPColumnOptions {
   return createColumnOptions({
-    dataField: 'version',
+    dataField: 'activeVersion.versionText',
     caption: this.translocoService.translate('modelsFeature.newModelList.version'),
-    cssClass: 'read-only-cell',
+    cssClass: 'editable-cell',
     width: '7%',
     customCellTemplate: {
       templateName: 'versionTemplate',
       component: VersionCellTemplateComponent,
     },
     allowSorting: true,
-    allowEditing: false,
+    allowEditing: true,
   });
 }
 
@@ -84,7 +84,7 @@ export class ModelGridColumnDefinition implements OnDestroy {
       allowEditing: true,
       showEditorAlways: false,
       cssClass: 'editable-dropdown-cell',
-      width: '15%',
+      width: '14%',
       lookup: { dataSource: this.statusItems, displayExpr: 'value', valueExpr: 'id' },
       allowSorting: true,
     });
@@ -92,12 +92,12 @@ export class ModelGridColumnDefinition implements OnDestroy {
 
   get uploaded(): MEPColumnOptions {
     return createColumnOptions({
-      dataField: 'createdDate',
+      dataField: 'activeVersion.uploadedAt',
       dataType: 'date',
       format: this.translocoService.translate('modelsFeature.newModelList.dateFormat'),
       caption: this.translocoService.translate('modelsFeature.newModelList.uploaded'),
       cssClass: 'read-only-cell',
-      width: '10%',
+      width: '20%',
       allowSorting: true,
     });
   }

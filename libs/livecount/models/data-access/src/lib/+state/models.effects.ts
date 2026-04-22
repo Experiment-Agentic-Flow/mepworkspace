@@ -4,7 +4,7 @@ import * as ModelsActions from './models.actions';
 import { ModelsService } from '../services/models.service';
 import { catchError, concatMap, delay, filter, map, switchMap } from 'rxjs/operators';
 import { concat, merge, of } from 'rxjs';
-import { Model3D } from '@hcworkspace/livecount/models/model';
+import { AddModelVersionDetails, Model3D } from '@hcworkspace/livecount/models/model';
 import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
@@ -136,7 +136,7 @@ export class ModelsEffects {
             const addSuccessAction = ModelsActions.addModelSuccess({ isSuccess, model: addModelResponse });
 
             // If model already converted, clear progress after showing 100%
-            if (addModelResponse?.isModelConverted === true) {
+            if (addModelResponse?.activeVersion?.isModelConverted === true) {
               return concat(
                 of(addSuccessAction),
                 of(ModelsActions.updateModelConversionInProgress({ percentage: undefined })).pipe(delay(50))
@@ -153,6 +153,32 @@ export class ModelsEffects {
     )
   );
 
+  addModelVersion$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ModelsActions.addModelVersion),
+      concatMap((_action) => {
+        return this.modelsService.addModelVersion(_action.details).pipe(
+          concatMap((response) => {
+            const successAction = ModelsActions.addModelVersionSuccess({ model: response });
+
+            // If model already converted, clear progress after showing 100%
+            if (response?.activeVersion?.isModelConverted === true) {
+              return concat(
+                of(successAction),
+                of(ModelsActions.updateModelConversionInProgress({ percentage: undefined })).pipe(delay(50))
+              );
+            }
+
+            return of(successAction);
+          }),
+          catchError((error) => {
+            return of(ModelsActions.addModelVersionError(error));
+          })
+        );
+      })
+    )
+  );
+
   updateModels$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ModelsActions.updateModels),
@@ -162,12 +188,53 @@ export class ModelsEffects {
             if (isSuccess) {
               return ModelsActions.updateModelsSuccess({ update3DModelsRequest: _action.update3DModelsRequest });
             }
+            return ModelsActions.updateModelsError({ error: 'Update models request returned false' });
           }),
           catchError((error) => {
-            return of(ModelsActions.updateModelsError(error));
+            return of(ModelsActions.updateModelsError({ error }));
           })
         );
       })
+    )
+  );
+
+  updateModelVersionField$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ModelsActions.updateModelVersionField),
+      concatMap((_action) => {
+        return this.modelsService.updateModelVersion(_action.request).pipe(
+          map((isSuccess) => {
+            if (isSuccess) {
+              return ModelsActions.updateModelFieldSuccess({
+                request: _action.request,
+              });
+            }
+            return ModelsActions.updateModelFieldError({
+              error: 'Update model active version request returned false',
+            });
+          }),
+          catchError((error) => {
+            return of(ModelsActions.updateModelFieldError({ error }));
+          })
+        );
+      })
+    )
+  );
+
+  /**
+   * On any model conversion failure, reload models from the server to get
+   * the authoritative state. For versioned models the backend reverts the
+   * failed version; for new models the backend never persisted it.
+   */
+  reloadModelsOnConversionFailure$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ModelsActions.handleModelConversionFailure),
+      map(() =>
+        ModelsActions.loadModels({
+          estimateId: this.estimatesApi.selectedEstimateId(),
+          includeFileDownloadURL: false,
+        })
+      )
     )
   );
 }

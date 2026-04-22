@@ -1,4 +1,4 @@
-﻿import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection, signal } from '@angular/core';
 import { CostAllocationWbsTabsComponent } from './cost-allocation-wbs-tabs.component';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -48,19 +48,29 @@ describe('CostAllocationWbsTabsComponent', () => {
   ];
 
   const mockGridConfig = {
-    getGridOptions: jest.fn().mockImplementation((_dataSource: any, onCreateNewTag: () => void) => ({
-      dataSource: _dataSource,
-      keyExpr: 'tagId',
-      columns: [],
-      noDataInfoGraphic: {
-        imageSrc: '',
-        title: 'No breakdowns',
-        message: 'No breakdowns message',
-        showOnlyOnInitialLoad: false,
-        buttonText: 'New Breakdown Tag',
-        buttonAction: onCreateNewTag,
-      },
-    })),
+    getGridOptions: jest
+      .fn()
+      .mockImplementation(
+        (
+          _dataSource: any,
+          onCreateNewTag: () => void,
+          onClearClick: () => void,
+          onFillBalanceClick: () => void,
+          onRowUpdating: () => void
+        ) => ({
+          dataSource: _dataSource,
+          keyExpr: 'tagId',
+          columns: [],
+          noDataInfoGraphic: {
+            imageSrc: '',
+            title: 'No breakdowns',
+            message: 'No breakdowns message',
+            showOnlyOnInitialLoad: false,
+            buttonText: 'New Breakdown Tag',
+            buttonAction: onCreateNewTag,
+          },
+        })
+      ),
   };
 
   const mockColumnDef = {
@@ -310,6 +320,220 @@ describe('CostAllocationWbsTabsComponent', () => {
       component.onSelectionChanged({ selectedRowKeys: [1, 2, 3] });
       expect(component.selectedItemKeys()).toEqual([1, 2, 3]);
     });
+
+    it('should cache the last selected row keys for read-only cell clicks', () => {
+      const keys = ['node-1', 'node-2'];
+
+      component.onSelectionChanged({ selectedRowKeys: keys });
+
+      expect((component as any).lastSelectedRowKeys).toEqual(keys);
+    });
+  });
+
+  describe('handleReadOnlyCellClick', () => {
+    const createGridInstance = () => ({
+      getKeyByRowIndex: jest.fn((rowIndex: number) => `node-${rowIndex}`),
+      getSelectedRowKeys: jest.fn().mockReturnValue([]),
+      getRowIndexByKey: jest.fn().mockImplementation((key: string) => Number(key.split('-')[1])),
+      selectRows: jest.fn(),
+      deselectRows: jest.fn(),
+    });
+
+    const createMouseEvent = (overrides: Partial<Record<string, any>> = {}) => ({
+      preventDefault: jest.fn(),
+      stopPropagation: jest.fn(),
+      stopImmediatePropagation: jest.fn(),
+      ctrlKey: false,
+      metaKey: false,
+      shiftKey: false,
+      ...overrides,
+    });
+
+    const createCellClickEvent = (
+      gridInstance: ReturnType<typeof createGridInstance>,
+      overrides: Partial<Record<string, any>> = {}
+    ) => ({
+      rowIndex: 1,
+      rowType: 'data',
+      column: { allowEditing: false },
+      component: gridInstance,
+      event: createMouseEvent(),
+      ...overrides,
+    });
+
+    it('should do nothing when the click is not on a data row', () => {
+      const gridInstance = createGridInstance();
+      const event = createCellClickEvent(gridInstance, { rowType: 'group' });
+
+      component.handleReadOnlyCellClick(event as any);
+
+      expect(gridInstance.selectRows).not.toHaveBeenCalled();
+      expect(gridInstance.deselectRows).not.toHaveBeenCalled();
+    });
+
+    it('should stop propagation and skip custom handling when the selection column is clicked', () => {
+      const gridInstance = createGridInstance();
+      const mouseEvent = createMouseEvent();
+      const event = createCellClickEvent(gridInstance, {
+        column: { type: 'selection', allowEditing: false },
+        event: mouseEvent,
+      });
+
+      component.handleReadOnlyCellClick(event as any);
+
+      expect(mouseEvent.stopPropagation).toHaveBeenCalled();
+      expect(mouseEvent.stopImmediatePropagation).toHaveBeenCalled();
+      expect(gridInstance.selectRows).not.toHaveBeenCalled();
+      expect(gridInstance.deselectRows).not.toHaveBeenCalled();
+    });
+
+    it('should do nothing when the clicked cell is editable', () => {
+      const gridInstance = createGridInstance();
+      const event = createCellClickEvent(gridInstance, { column: { allowEditing: true } });
+
+      component.handleReadOnlyCellClick(event as any);
+
+      expect(gridInstance.selectRows).not.toHaveBeenCalled();
+      expect(gridInstance.deselectRows).not.toHaveBeenCalled();
+    });
+
+    it('should replace the selection on a normal click when zero or one rows are selected', () => {
+      const gridInstance = createGridInstance();
+      const mouseEvent = createMouseEvent();
+      const event = createCellClickEvent(gridInstance, {
+        rowIndex: 2,
+        event: mouseEvent,
+      });
+
+      component.handleReadOnlyCellClick(event as any);
+
+      expect(mouseEvent.preventDefault).toHaveBeenCalled();
+      expect(gridInstance.selectRows).toHaveBeenCalledWith(['node-2'], false);
+      expect((component as any).lastClickedRowIndex).toBe(2);
+    });
+
+    it('should add the row on a normal click when multiple rows are already selected', () => {
+      const gridInstance = createGridInstance();
+      (component as any).lastSelectedRowKeys = ['node-1', 'node-3'];
+      const event = createCellClickEvent(gridInstance, { rowIndex: 2 });
+
+      component.handleReadOnlyCellClick(event as any);
+
+      expect(gridInstance.selectRows).toHaveBeenCalledWith(['node-2'], true);
+    });
+
+    it('should deselect the row on a normal click when it is already selected', () => {
+      const gridInstance = createGridInstance();
+      (component as any).lastSelectedRowKeys = ['node-1'];
+      const event = createCellClickEvent(gridInstance, { rowIndex: 1 });
+
+      component.handleReadOnlyCellClick(event as any);
+
+      expect(gridInstance.deselectRows).toHaveBeenCalledWith(['node-1']);
+    });
+
+    it('should toggle the clicked row on ctrl click using cached selection state', () => {
+      const gridInstance = createGridInstance();
+      const event = createCellClickEvent(gridInstance, {
+        rowIndex: 4,
+        event: createMouseEvent({ ctrlKey: true }),
+      });
+
+      (component as any).lastSelectedRowKeys = ['node-1', 'node-4'];
+      component.handleReadOnlyCellClick(event as any);
+
+      expect(gridInstance.deselectRows).toHaveBeenCalledWith(['node-4']);
+
+      (component as any).lastSelectedRowKeys = [];
+      gridInstance.getSelectedRowKeys.mockReturnValue(['node-1']);
+      component.handleReadOnlyCellClick(event as any);
+
+      expect(gridInstance.selectRows).toHaveBeenCalledWith(['node-4'], true);
+    });
+
+    it('should support meta-click with the same toggle behavior as ctrl-click', () => {
+      const gridInstance = createGridInstance();
+      const event = createCellClickEvent(gridInstance, {
+        rowIndex: 5,
+        event: createMouseEvent({ metaKey: true }),
+      });
+
+      component.handleReadOnlyCellClick(event as any);
+
+      expect(gridInstance.selectRows).toHaveBeenCalledWith(['node-5'], true);
+    });
+
+    it('should select a range on shift click using the last clicked row as the anchor', () => {
+      const gridInstance = createGridInstance();
+      const event = createCellClickEvent(gridInstance, {
+        rowIndex: 3,
+        event: createMouseEvent({ shiftKey: true }),
+      });
+
+      (component as any).lastClickedRowIndex = 1;
+      component.handleReadOnlyCellClick(event as any);
+
+      expect(gridInstance.selectRows).toHaveBeenCalledWith(['node-1', 'node-2', 'node-3'], true);
+      expect((component as any).lastClickedRowIndex).toBe(3);
+    });
+
+    it('should use the single selected row as the shift-click anchor when available', () => {
+      const gridInstance = createGridInstance();
+      const event = createCellClickEvent(gridInstance, {
+        rowIndex: 4,
+        event: createMouseEvent({ shiftKey: true }),
+      });
+
+      (component as any).lastSelectedRowKeys = ['node-2'];
+      component.handleReadOnlyCellClick(event as any);
+
+      expect(gridInstance.getRowIndexByKey).toHaveBeenCalledWith('node-2');
+      expect(gridInstance.selectRows).toHaveBeenCalledWith(['node-2', 'node-3', 'node-4'], true);
+    });
+
+    it('should deselect a shift-click range when the clicked row is already selected', () => {
+      const gridInstance = createGridInstance();
+      const event = createCellClickEvent(gridInstance, {
+        rowIndex: 3,
+        event: createMouseEvent({ shiftKey: true }),
+      });
+
+      (component as any).lastSelectedRowKeys = ['node-1', 'node-2', 'node-3'];
+      (component as any).lastClickedRowIndex = 1;
+      component.handleReadOnlyCellClick(event as any);
+
+      expect(gridInstance.deselectRows).toHaveBeenCalledWith(['node-1', 'node-2', 'node-3']);
+    });
+
+    it('should select only the clicked row on shift click when there is no valid anchor', () => {
+      const gridInstance = createGridInstance();
+      const event = createCellClickEvent(gridInstance, {
+        rowIndex: 6,
+        event: createMouseEvent({ shiftKey: true }),
+      });
+
+      (component as any).lastClickedRowIndex = null;
+      component.handleReadOnlyCellClick(event as any);
+
+      expect(gridInstance.selectRows).toHaveBeenCalledWith(['node-6'], true);
+      expect((component as any).lastClickedRowIndex).toBe(6);
+    });
+
+    it('should skip selection work when the grid cannot resolve a row key', () => {
+      const gridInstance = createGridInstance();
+      gridInstance.getKeyByRowIndex.mockImplementation(() => undefined as any);
+
+      component.handleReadOnlyCellClick(createCellClickEvent(gridInstance) as any);
+      component.handleReadOnlyCellClick(
+        createCellClickEvent(gridInstance, { event: createMouseEvent({ ctrlKey: true }) }) as any
+      );
+      component.handleReadOnlyCellClick(
+        createCellClickEvent(gridInstance, { event: createMouseEvent({ shiftKey: true }) }) as any
+      );
+
+      expect(gridInstance.selectRows).not.toHaveBeenCalled();
+      expect(gridInstance.deselectRows).not.toHaveBeenCalled();
+    });
   });
 
   describe('wbsCostItems computed signal', () => {
@@ -450,10 +674,75 @@ describe('CostAllocationWbsTabsComponent', () => {
     });
   });
 
+  describe('selection reset helpers & effects', () => {
+    it('should clear WBS selection state and grid selection when clearWbsSelection is called', () => {
+      const clearSelection = jest.fn();
+      component.mepGrid = {
+        dxGrid: {
+          instance: { clearSelection, option: jest.fn(), refresh: jest.fn() },
+        },
+      } as any;
+
+      component.selectedItemKeys.set(['node-1']);
+      (component as any).lastSelectedRowKeys = ['node-1'];
+      (component as any).lastClickedRowIndex = 5;
+
+      (component as any).clearWbsSelection();
+
+      expect(component.selectedItemKeys()).toEqual([]);
+      expect((component as any).lastSelectedRowKeys).toEqual([]);
+      expect((component as any).lastClickedRowIndex).toBeNull();
+      expect(clearSelection).toHaveBeenCalled();
+    });
+
+    it('should clear selection when selected cost IDs change', () => {
+      const clearWbsSelectionSpy = jest.spyOn<any, any>(component as any, 'clearWbsSelection');
+      component.selectedItemKeys.set(['node-1']);
+      (component as any).lastSelectedRowKeys = ['node-1'];
+      (component as any).lastClickedRowIndex = 5;
+
+      fixture.componentRef.setInput('selectedCostAllocations', [{ id: 'ca-1' } as CostAllocation]);
+      fixture.detectChanges();
+      clearWbsSelectionSpy.mockClear();
+
+      fixture.componentRef.setInput('selectedCostAllocations', [{ id: 'ca-2' } as CostAllocation]);
+      fixture.detectChanges();
+
+      expect(clearWbsSelectionSpy).toHaveBeenCalled();
+      expect(component.selectedItemKeys()).toEqual([]);
+      expect((component as any).lastSelectedRowKeys).toEqual([]);
+      expect((component as any).lastClickedRowIndex).toBeNull();
+    });
+  });
+
   describe('ngAfterViewInit / refreshGrid', () => {
     it('should not throw when mepGrid is undefined', () => {
       component.mepGrid = undefined as any;
       expect(() => component.ngAfterViewInit()).not.toThrow();
+    });
+
+    it('should call applyColumnVisibility on init, hiding $ column when multiple cost allocations are selected', () => {
+      const mockColumnOption = jest.fn();
+      component.mepGrid = {
+        dxGrid: { instance: { columnOption: mockColumnOption, option: jest.fn(), refresh: jest.fn() } },
+      } as any;
+      fixture.componentRef.setInput('selectedCostAllocations', [{}, {}]);
+
+      component.ngAfterViewInit();
+
+      expect(mockColumnOption).toHaveBeenCalledWith('allocatedCost', 'visible', false);
+    });
+
+    it('should call applyColumnVisibility on init, showing $ column when one cost allocation is selected', () => {
+      const mockColumnOption = jest.fn();
+      component.mepGrid = {
+        dxGrid: { instance: { columnOption: mockColumnOption, option: jest.fn(), refresh: jest.fn() } },
+      } as any;
+      fixture.componentRef.setInput('selectedCostAllocations', [{}]);
+
+      component.ngAfterViewInit();
+
+      expect(mockColumnOption).toHaveBeenCalledWith('allocatedCost', 'visible', true);
     });
 
     it('should invoke grid option and refresh after wbsCostItems signal changes', () => {
@@ -481,8 +770,10 @@ describe('CostAllocationWbsTabsComponent', () => {
         expect.any(Function),
         expect.any(Function),
         expect.any(Function),
+        expect.any(Function),
         component.selectedItemKeys,
         component.selectedCostAllocations,
+        component.isFillBalanceDisabled,
         component.costAllocationHeaderText,
         expect.objectContaining({
           percentageText: expect.any(Function),
@@ -531,16 +822,46 @@ describe('CostAllocationWbsTabsComponent', () => {
     it('should pass selectedCostAllocations signal to gridConfig during creation', () => {
       const call = mockGridConfig.getGridOptions.mock.calls[0];
 
-      expect(typeof call[5]).toBe('function');
-      expect(call[5]()).toEqual(component.selectedCostAllocations());
-      expect(call[6]).toBeTruthy();
-      expect(call[7]).toEqual(
+      expect(typeof call[6]).toBe('function');
+      expect(call[6]()).toEqual(component.selectedCostAllocations());
+      expect(call[7]).toBeTruthy();
+      expect(call[9]).toEqual(
         expect.objectContaining({
           percentageText: expect.any(Function),
           costText: expect.any(Function),
         })
       );
-      expect(typeof call[8]).toBe('function');
+      expect(typeof call[10]).toBe('function');
+    });
+
+    it('should wire constructor callbacks when invoked from initial gridOptions call', () => {
+      mockGridConfig.getGridOptions.mockClear();
+      const constructorFixture = TestBed.createComponent(CostAllocationWbsTabsComponent);
+      const constructorComponent = constructorFixture.componentInstance;
+
+      const onClearSpy = jest.spyOn(constructorComponent, 'onClearClick');
+      const onFillSpy = jest.spyOn(constructorComponent, 'onFillBalanceClick');
+      const onSelectionSpy = jest.spyOn(constructorComponent, 'onSelectionChanged');
+      const onRowUpdateSpy = jest.spyOn<any, any>(constructorComponent, 'onRowUpdating');
+
+      const constructorCall = mockGridConfig.getGridOptions.mock.calls[0];
+      const [, , onClear, onFill, onSelection, , , , , displayTextCallbacks, onRowUpdate] = constructorCall;
+
+      onClear();
+      onFill();
+
+      const event = { selectedRowKeys: ['node-1'] };
+      onSelection(event);
+
+      const rowUpdateEvent = { oldData: { tagId: 'tag-1' }, newData: { allocatedPercentage: 10 } };
+      onRowUpdate(rowUpdateEvent);
+
+      expect(onClearSpy).toHaveBeenCalled();
+      expect(onFillSpy).toHaveBeenCalled();
+      expect(onSelectionSpy).toHaveBeenCalledWith(event);
+      expect(displayTextCallbacks.percentageText()).toContain('%');
+      expect(displayTextCallbacks.costText()).toBe('');
+      expect(onRowUpdateSpy).toHaveBeenCalledWith(rowUpdateEvent);
     });
   });
 
@@ -628,7 +949,7 @@ describe('CostAllocationWbsTabsComponent', () => {
 
   describe('onRowUpdating', () => {
     const mockEvent = {
-      oldData: { tagId: 'tag-1', tagName: 'Floor 1', allocatedPercentage: 10, allocatedCost: 100 },
+      oldData: { tagId: 'node-1', tagName: 'First Floor', allocatedPercentage: 10, allocatedCost: 100 },
       newData: { allocatedPercentage: 20 },
     };
 
@@ -964,6 +1285,41 @@ describe('CostAllocationWbsTabsComponent', () => {
         expect(result.allocatedPercentage).toBeNull();
       });
 
+      it('should return shared percentage when difference is within floating-point tolerance', () => {
+        const alloc1: CostAllocation = {
+          id: 'ca-1',
+          wbsCostAllocations: [
+            {
+              tagId: 'node-1',
+              allocatedPercentage: 25,
+              allocatedCost: 0,
+              tagName: '',
+              categoryId: '',
+              containsTakeoffs: false,
+            },
+          ],
+        } as any;
+        const alloc2: CostAllocation = {
+          id: 'ca-2',
+          wbsCostAllocations: [
+            {
+              tagId: 'node-1',
+              allocatedPercentage: 25.004,
+              allocatedCost: 0,
+              tagName: '',
+              categoryId: '',
+              containsTakeoffs: false,
+            },
+          ],
+        } as any;
+        fixture.componentRef.setInput('selectedCostAllocations', [alloc1, alloc2]);
+        mockCloseoutFacade.costAllocations.mockReturnValue([alloc1, alloc2]);
+
+        const result = mapNode();
+
+        expect(result.allocatedPercentage).toBe(25);
+      });
+
       it('should default missing percentage to 0 when an allocation has no matching wbs entry', () => {
         const alloc1: CostAllocation = {
           id: 'ca-1',
@@ -1067,6 +1423,491 @@ describe('CostAllocationWbsTabsComponent', () => {
       expect(mockCloseoutFacade.deleteWbsCostAllocation).toHaveBeenCalledWith(
         expect.objectContaining({ tagIds: ['tag-1', 'tag-2', 'tag-3'] })
       );
+    });
+  });
+
+  describe('onFillBalanceClick', () => {
+    it('should not call updateCostAllocation when selectedItemKeys is empty', () => {
+      component.selectedItemKeys.set([]);
+      fixture.componentRef.setInput('selectedCostAllocations', [{ id: 'ca-1' } as CostAllocation]);
+
+      component.onFillBalanceClick();
+
+      expect(mockCloseoutFacade.updateCostAllocation).not.toHaveBeenCalled();
+    });
+
+    it('should not call updateCostAllocation when selectedCostAllocations is empty', () => {
+      component.selectedItemKeys.set(['node-1']);
+      fixture.componentRef.setInput('selectedCostAllocations', []);
+
+      component.onFillBalanceClick();
+
+      expect(mockCloseoutFacade.updateCostAllocation).not.toHaveBeenCalled();
+    });
+
+    it('should dispatch updateCostAllocation with equal remainder split across selected rows', () => {
+      const allocation: CostAllocation = {
+        id: 'ca-1',
+        cost: 1000,
+        wbsCostAllocations: [],
+      } as any;
+      fixture.componentRef.setInput('selectedCostAllocations', [allocation]);
+      mockCloseoutFacade.costAllocations.mockReturnValue([allocation]);
+      component.activeTabId.set('area');
+      fixture.detectChanges();
+      component.selectedItemKeys.set(['node-1', 'node-2']);
+
+      component.onFillBalanceClick();
+
+      const [[updates]] = mockCloseoutFacade.updateCostAllocation.mock.calls;
+      expect(updates[0].costAllocationId).toBe('ca-1');
+      expect(updates[0].wbsCostAllocations.length).toBe(2);
+      // 100% / 2 rows = 50% each
+      updates[0].wbsCostAllocations.forEach((wbs: WbsCostAllocation) => {
+        expect(wbs.allocatedPercentage).toBe(50);
+        expect(wbs.allocatedCost).toBe(500);
+      });
+    });
+
+    it('should compute remainder correctly when some percentage is already allocated', () => {
+      const allocation: CostAllocation = {
+        id: 'ca-1',
+        cost: 900,
+        wbsCostAllocations: [
+          {
+            tagId: 'node-3',
+            categoryId: '1',
+            allocatedPercentage: 40,
+            allocatedCost: 360,
+            tagName: 'Phase 1',
+            containsTakeoffs: false,
+          },
+        ],
+      } as any;
+      fixture.componentRef.setInput('selectedCostAllocations', [allocation]);
+      mockCloseoutFacade.costAllocations.mockReturnValue([allocation]);
+      component.activeTabId.set('area');
+      fixture.detectChanges();
+      component.selectedItemKeys.set(['node-1', 'node-2']);
+
+      component.onFillBalanceClick();
+
+      const [[updates]] = mockCloseoutFacade.updateCostAllocation.mock.calls;
+      updates[0].wbsCostAllocations.forEach((wbs: WbsCostAllocation) => {
+        expect(wbs.allocatedPercentage).toBe(30);
+        expect(wbs.allocatedCost).toBe(270);
+      });
+    });
+
+    it('should dispatch one UpdateWbsCostAllocation per selected cost allocation', () => {
+      const alloc1: CostAllocation = { id: 'ca-1', cost: 400, wbsCostAllocations: [] } as any;
+      const alloc2: CostAllocation = { id: 'ca-2', cost: 800, wbsCostAllocations: [] } as any;
+      fixture.componentRef.setInput('selectedCostAllocations', [alloc1, alloc2]);
+      mockCloseoutFacade.costAllocations.mockReturnValue([alloc1, alloc2]);
+      component.activeTabId.set('area');
+      fixture.detectChanges();
+      component.selectedItemKeys.set(['node-1']);
+
+      component.onFillBalanceClick();
+
+      const [[updates]] = mockCloseoutFacade.updateCostAllocation.mock.calls;
+      expect(updates.length).toBe(2);
+      expect(updates[0].costAllocationId).toBe('ca-1');
+      expect(updates[1].costAllocationId).toBe('ca-2');
+    });
+
+    it('should not call updateCostAllocation when selected keys do not match any wbs items in the current tab', () => {
+      const allocation: CostAllocation = { id: 'ca-1', cost: 1000, wbsCostAllocations: [] } as any;
+      fixture.componentRef.setInput('selectedCostAllocations', [allocation]);
+      mockCloseoutFacade.costAllocations.mockReturnValue([allocation]);
+      component.activeTabId.set('area');
+      fixture.detectChanges();
+      component.selectedItemKeys.set(['non-existent-tag-id']);
+
+      component.onFillBalanceClick();
+
+      expect(mockCloseoutFacade.updateCostAllocation).not.toHaveBeenCalled();
+    });
+
+    it('should fall back to selectedCostAllocation cost when allocation is not found in store', () => {
+      const allocation: CostAllocation = { id: 'ca-1', cost: 400, wbsCostAllocations: [] } as any;
+      fixture.componentRef.setInput('selectedCostAllocations', [allocation]);
+      mockCloseoutFacade.costAllocations.mockReturnValue([]);
+      component.activeTabId.set('area');
+      fixture.detectChanges();
+      component.selectedItemKeys.set(['node-1']);
+
+      component.onFillBalanceClick();
+
+      const [[updates]] = mockCloseoutFacade.updateCostAllocation.mock.calls;
+      expect(updates[0].costAllocationId).toBe('ca-1');
+      expect(updates[0].wbsCostAllocations[0].allocatedPercentage).toBe(100);
+      expect(updates[0].wbsCostAllocations[0].allocatedCost).toBe(400);
+    });
+
+    it('should default to [] and 0 values when resolved allocation has nullish fields', () => {
+      const selectedAllocation: CostAllocation = { id: 'ca-1' } as any;
+      const storeAllocation: CostAllocation = {
+        id: 'ca-1',
+        cost: undefined,
+        wbsCostAllocations: null,
+      } as any;
+
+      fixture.componentRef.setInput('selectedCostAllocations', [selectedAllocation]);
+      mockCloseoutFacade.costAllocations.mockReturnValue([storeAllocation]);
+      component.activeTabId.set('area');
+      component.selectedItemKeys.set(['node-1']);
+      (component as any).wbsCostItems = jest.fn().mockReturnValue([
+        {
+          tagId: 'node-1',
+          tagName: 'First Floor',
+          categoryId: '1',
+          allocatedPercentage: 0,
+          allocatedCost: 0,
+          containsTakeoffs: undefined,
+        },
+      ]);
+
+      component.onFillBalanceClick();
+
+      const [[updates]] = mockCloseoutFacade.updateCostAllocation.mock.calls;
+      expect(updates[0].wbsCostAllocations[0].allocatedPercentage).toBe(100);
+      expect(updates[0].wbsCostAllocations[0].allocatedCost).toBe(0);
+      expect(updates[0].wbsCostAllocations[0].containsTakeoffs).toBe(false);
+    });
+
+    it('should treat undefined allocatedPercentage as 0 when computing remainder', () => {
+      const allocation: CostAllocation = { id: 'ca-1', cost: 500, wbsCostAllocations: [] } as any;
+      const storeAllocation: CostAllocation = {
+        id: 'ca-1',
+        cost: 500,
+        wbsCostAllocations: [
+          {
+            tagId: 'other-tag',
+            categoryId: '1',
+            allocatedPercentage: undefined,
+            allocatedCost: 100,
+            tagName: 'Other',
+            containsTakeoffs: false,
+          } as any,
+        ],
+      } as any;
+
+      fixture.componentRef.setInput('selectedCostAllocations', [allocation]);
+      mockCloseoutFacade.costAllocations.mockReturnValue([storeAllocation]);
+      component.activeTabId.set('area');
+      fixture.detectChanges();
+      component.selectedItemKeys.set(['node-1']);
+
+      component.onFillBalanceClick();
+
+      const [[updates]] = mockCloseoutFacade.updateCostAllocation.mock.calls;
+      expect(updates[0].wbsCostAllocations[0].allocatedPercentage).toBe(100);
+      expect(updates[0].wbsCostAllocations[0].allocatedCost).toBe(500);
+    });
+  });
+
+  describe('isFillBalanceDisabled', () => {
+    it('should return true when selectedItemKeys is empty', () => {
+      component.selectedItemKeys.set([]);
+      fixture.componentRef.setInput('selectedCostAllocations', [{ id: 'ca-1' } as CostAllocation]);
+
+      expect(component.isFillBalanceDisabled()).toBe(true);
+    });
+
+    it('should return true when selectedCostAllocations is empty', () => {
+      component.selectedItemKeys.set(['node-1']);
+      fixture.componentRef.setInput('selectedCostAllocations', []);
+
+      expect(component.isFillBalanceDisabled()).toBe(true);
+    });
+
+    it('should return true when a selected WBS row already has a non-zero allocatedPercentage', () => {
+      const allocation: CostAllocation = {
+        id: 'ca-1',
+        cost: 1000,
+        wbsCostAllocations: [
+          {
+            tagId: 'node-1',
+            allocatedPercentage: 50,
+            allocatedCost: 500,
+            tagName: 'First Floor',
+            categoryId: '1',
+            containsTakeoffs: false,
+          },
+        ],
+      } as any;
+      fixture.componentRef.setInput('selectedCostAllocations', [allocation]);
+      mockCloseoutFacade.costAllocations.mockReturnValue([allocation]);
+      component.activeTabId.set('area');
+      fixture.detectChanges();
+      component.selectedItemKeys.set(['node-1']);
+
+      expect(component.isFillBalanceDisabled()).toBe(true);
+    });
+
+    it('should return false when selected row allocation is within floating-point tolerance of zero', () => {
+      const allocation: CostAllocation = {
+        id: 'ca-1',
+        cost: 1000,
+        wbsCostAllocations: [
+          {
+            tagId: 'node-1',
+            allocatedPercentage: 0.004,
+            allocatedCost: 0.04,
+            tagName: 'First Floor',
+            categoryId: '1',
+            containsTakeoffs: false,
+          },
+        ],
+      } as any;
+      fixture.componentRef.setInput('selectedCostAllocations', [allocation]);
+      mockCloseoutFacade.costAllocations.mockReturnValue([allocation]);
+      component.activeTabId.set('area');
+      fixture.detectChanges();
+      component.selectedItemKeys.set(['node-1']);
+
+      expect(component.isFillBalanceDisabled()).toBe(false);
+    });
+
+    it('should return false when there is remainder and no selected row has non-zero allocation', () => {
+      const allocation: CostAllocation = {
+        id: 'ca-1',
+        cost: 1000,
+        wbsCostAllocations: [],
+      } as any;
+      fixture.componentRef.setInput('selectedCostAllocations', [allocation]);
+      mockCloseoutFacade.costAllocations.mockReturnValue([allocation]);
+      component.activeTabId.set('area');
+      fixture.detectChanges();
+      component.selectedItemKeys.set(['node-1']);
+
+      expect(component.isFillBalanceDisabled()).toBe(false);
+    });
+
+    it('should return true when total allocated percentage is already at 100% for the active category', () => {
+      const allocation: CostAllocation = {
+        id: 'ca-1',
+        cost: 1000,
+        wbsCostAllocations: [
+          {
+            tagId: 'node-2',
+            allocatedPercentage: 100,
+            allocatedCost: 1000,
+            tagName: 'Second Floor',
+            categoryId: '1',
+            containsTakeoffs: false,
+          },
+        ],
+      } as any;
+      fixture.componentRef.setInput('selectedCostAllocations', [allocation]);
+      mockCloseoutFacade.costAllocations.mockReturnValue([allocation]);
+      component.activeTabId.set('area');
+      fixture.detectChanges();
+      component.selectedItemKeys.set(['node-1']);
+
+      expect(component.isFillBalanceDisabled()).toBe(true);
+    });
+
+    it('should return true when total allocated percentage is within floating-point tolerance of 100%', () => {
+      const allocation: CostAllocation = {
+        id: 'ca-1',
+        cost: 1000,
+        wbsCostAllocations: [
+          {
+            tagId: 'node-2',
+            allocatedPercentage: 99.996,
+            allocatedCost: 999.96,
+            tagName: 'Second Floor',
+            categoryId: '1',
+            containsTakeoffs: false,
+          },
+        ],
+      } as any;
+      fixture.componentRef.setInput('selectedCostAllocations', [allocation]);
+      mockCloseoutFacade.costAllocations.mockReturnValue([allocation]);
+      component.activeTabId.set('area');
+      fixture.detectChanges();
+      component.selectedItemKeys.set(['node-1']);
+
+      expect(component.isFillBalanceDisabled()).toBe(true);
+    });
+
+    it('should return false when allocation is not found in store (falls back to sa)', () => {
+      const allocation: CostAllocation = { id: 'ca-1', cost: 1000, wbsCostAllocations: [] } as any;
+      fixture.componentRef.setInput('selectedCostAllocations', [allocation]);
+      mockCloseoutFacade.costAllocations.mockReturnValue([]);
+      component.activeTabId.set('area');
+      fixture.detectChanges();
+      component.selectedItemKeys.set(['node-1']);
+
+      expect(component.isFillBalanceDisabled()).toBe(false);
+    });
+
+    it('should return false when activeTabId does not match any tree (activeCategoryId is undefined)', () => {
+      const allocation: CostAllocation = { id: 'ca-1', cost: 1000, wbsCostAllocations: [] } as any;
+      fixture.componentRef.setInput('selectedCostAllocations', [allocation]);
+      mockCloseoutFacade.costAllocations.mockReturnValue([allocation]);
+      component.activeTabId.set('non-existent-tab');
+      fixture.detectChanges();
+      component.selectedItemKeys.set(['node-1']);
+
+      expect(component.isFillBalanceDisabled()).toBe(false);
+    });
+
+    it('should return false when wbsCostAllocations is null on the resolved allocation', () => {
+      const allocation: CostAllocation = { id: 'ca-1', cost: 1000, wbsCostAllocations: null } as any;
+      fixture.componentRef.setInput('selectedCostAllocations', [allocation]);
+      mockCloseoutFacade.costAllocations.mockReturnValue([allocation]);
+      component.activeTabId.set('area');
+      fixture.detectChanges();
+      component.selectedItemKeys.set(['node-1']);
+
+      expect(component.isFillBalanceDisabled()).toBe(false);
+    });
+
+    describe('multi-selection', () => {
+      it('should return true when a selected row has non-zero allocation in one of multiple cost allocations', () => {
+        const alloc1: CostAllocation = {
+          id: 'ca-1',
+          cost: 1000,
+          wbsCostAllocations: [
+            {
+              tagId: 'node-1',
+              allocatedPercentage: 30,
+              allocatedCost: 300,
+              tagName: 'First Floor',
+              categoryId: '1',
+              containsTakeoffs: false,
+            },
+          ],
+        } as any;
+        const alloc2: CostAllocation = {
+          id: 'ca-2',
+          cost: 800,
+          wbsCostAllocations: [],
+        } as any;
+        fixture.componentRef.setInput('selectedCostAllocations', [alloc1, alloc2]);
+        mockCloseoutFacade.costAllocations.mockReturnValue([alloc1, alloc2]);
+        component.activeTabId.set('area');
+        fixture.detectChanges();
+        component.selectedItemKeys.set(['node-1']);
+
+        expect(component.isFillBalanceDisabled()).toBe(true);
+      });
+
+      it('should return true when a selected row has differing non-zero allocations across multiple costs', () => {
+        const alloc1: CostAllocation = {
+          id: 'ca-1',
+          cost: 1000,
+          wbsCostAllocations: [
+            {
+              tagId: 'node-1',
+              allocatedPercentage: 30,
+              allocatedCost: 300,
+              tagName: 'First Floor',
+              categoryId: '1',
+              containsTakeoffs: false,
+            },
+          ],
+        } as any;
+        const alloc2: CostAllocation = {
+          id: 'ca-2',
+          cost: 800,
+          wbsCostAllocations: [
+            {
+              tagId: 'node-1',
+              allocatedPercentage: 50,
+              allocatedCost: 400,
+              tagName: 'First Floor',
+              categoryId: '1',
+              containsTakeoffs: false,
+            },
+          ],
+        } as any;
+        fixture.componentRef.setInput('selectedCostAllocations', [alloc1, alloc2]);
+        mockCloseoutFacade.costAllocations.mockReturnValue([alloc1, alloc2]);
+        component.activeTabId.set('area');
+        fixture.detectChanges();
+        component.selectedItemKeys.set(['node-1']);
+
+        expect(component.isFillBalanceDisabled()).toBe(true);
+      });
+
+      it('should return false when multiple costs are selected and no selected row has non-zero allocation', () => {
+        const alloc1: CostAllocation = { id: 'ca-1', cost: 1000, wbsCostAllocations: [] } as any;
+        const alloc2: CostAllocation = { id: 'ca-2', cost: 800, wbsCostAllocations: [] } as any;
+        fixture.componentRef.setInput('selectedCostAllocations', [alloc1, alloc2]);
+        mockCloseoutFacade.costAllocations.mockReturnValue([alloc1, alloc2]);
+        component.activeTabId.set('area');
+        fixture.detectChanges();
+        component.selectedItemKeys.set(['node-1']);
+
+        expect(component.isFillBalanceDisabled()).toBe(false);
+      });
+
+      it('should return false when only one of multiple costs has a remainder', () => {
+        const alloc1: CostAllocation = {
+          id: 'ca-1',
+          cost: 1000,
+          wbsCostAllocations: [
+            {
+              tagId: 'node-2',
+              allocatedPercentage: 100,
+              allocatedCost: 1000,
+              tagName: 'Second Floor',
+              categoryId: '1',
+              containsTakeoffs: false,
+            },
+          ],
+        } as any;
+        const alloc2: CostAllocation = { id: 'ca-2', cost: 800, wbsCostAllocations: [] } as any;
+        fixture.componentRef.setInput('selectedCostAllocations', [alloc1, alloc2]);
+        mockCloseoutFacade.costAllocations.mockReturnValue([alloc1, alloc2]);
+        component.activeTabId.set('area');
+        fixture.detectChanges();
+        component.selectedItemKeys.set(['node-1']);
+
+        expect(component.isFillBalanceDisabled()).toBe(false);
+      });
+
+      it('should return true when all multiple costs are fully allocated', () => {
+        const alloc1: CostAllocation = {
+          id: 'ca-1',
+          cost: 1000,
+          wbsCostAllocations: [
+            {
+              tagId: 'node-2',
+              allocatedPercentage: 100,
+              allocatedCost: 1000,
+              tagName: 'Second Floor',
+              categoryId: '1',
+              containsTakeoffs: false,
+            },
+          ],
+        } as any;
+        const alloc2: CostAllocation = {
+          id: 'ca-2',
+          cost: 800,
+          wbsCostAllocations: [
+            {
+              tagId: 'node-2',
+              allocatedPercentage: 100,
+              allocatedCost: 800,
+              tagName: 'Second Floor',
+              categoryId: '1',
+              containsTakeoffs: false,
+            },
+          ],
+        } as any;
+        fixture.componentRef.setInput('selectedCostAllocations', [alloc1, alloc2]);
+        mockCloseoutFacade.costAllocations.mockReturnValue([alloc1, alloc2]);
+        component.activeTabId.set('area');
+        fixture.detectChanges();
+        component.selectedItemKeys.set(['node-1']);
+
+        expect(component.isFillBalanceDisabled()).toBe(true);
+      });
     });
   });
 
@@ -1336,8 +2177,10 @@ describe('CostAllocationWbsTabsComponent', () => {
         expect.any(Function),
         expect.any(Function),
         expect.any(Function),
+        expect.any(Function),
         component.selectedItemKeys,
         component.selectedCostAllocations,
+        component.isFillBalanceDisabled,
         component.costAllocationHeaderText,
         expect.objectContaining({
           percentageText: expect.any(Function),
@@ -1345,6 +2188,45 @@ describe('CostAllocationWbsTabsComponent', () => {
         }),
         expect.any(Function)
       );
+    });
+
+    it('should invoke callback wrappers passed to getGridOptions in refreshGrid else branch', () => {
+      component.mepGrid = undefined as any;
+      const onClearSpy = jest.spyOn(component, 'onClearClick');
+      const onFillSpy = jest.spyOn(component, 'onFillBalanceClick');
+      const onSelectionSpy = jest.spyOn(component, 'onSelectionChanged');
+      const onRowUpdateSpy = jest.spyOn<any, any>(component, 'onRowUpdating');
+      mockGridConfig.getGridOptions.mockClear();
+
+      const testItems: WbsCostAllocation[] = [
+        {
+          tagId: 'tag-1',
+          tagName: 'Test 1',
+          categoryId: 'cat-1',
+          allocatedPercentage: 50,
+          allocatedCost: 100,
+          containsTakeoffs: false,
+        },
+      ];
+
+      component['refreshGrid'](testItems);
+
+      const call = mockGridConfig.getGridOptions.mock.calls[0];
+      const [, , onClear, onFill, onSelection, , , , , displayTextCallbacks, onRowUpdate] = call;
+      onClear();
+      onFill();
+      onSelection({ selectedRowKeys: ['node-2'] });
+      onRowUpdate({ oldData: { tagId: 'tag-1' }, newData: { allocatedPercentage: 44 } });
+
+      expect(onClearSpy).toHaveBeenCalled();
+      expect(onFillSpy).toHaveBeenCalled();
+      expect(onSelectionSpy).toHaveBeenCalledWith({ selectedRowKeys: ['node-2'] });
+      expect(displayTextCallbacks.percentageText()).toContain('%');
+      expect(displayTextCallbacks.costText()).toBe('');
+      expect(onRowUpdateSpy).toHaveBeenCalledWith({
+        oldData: { tagId: 'tag-1' },
+        newData: { allocatedPercentage: 44 },
+      });
     });
   });
 
@@ -1379,7 +2261,7 @@ describe('CostAllocationWbsTabsComponent', () => {
       mockGridConfig.getGridOptions.mockClear();
       component.ngOnInit();
 
-      const [, , , onSelection] = mockGridConfig.getGridOptions.mock.calls[0];
+      const [, , , , onSelection] = mockGridConfig.getGridOptions.mock.calls[0];
       const mockEvent = { selectedRowKeys: ['key1', 'key2'] };
       onSelection(mockEvent);
 
@@ -1392,11 +2274,25 @@ describe('CostAllocationWbsTabsComponent', () => {
       mockGridConfig.getGridOptions.mockClear();
       component.ngOnInit();
 
-      const [, , , , , , , , onRowUpdate] = mockGridConfig.getGridOptions.mock.calls[0];
+      const [, , , , , , , , , , onRowUpdate] = mockGridConfig.getGridOptions.mock.calls[0];
       const mockEvent = { oldData: {}, newData: { allocatedPercentage: 50 } };
       onRowUpdate(mockEvent);
 
       expect(onRowUpdateSpy).toHaveBeenCalledWith(mockEvent);
+    });
+
+    it('should wire fill-balance and display text callbacks in ngOnInit', () => {
+      const onFillSpy = jest.spyOn(component, 'onFillBalanceClick');
+      mockGridConfig.getGridOptions.mockClear();
+
+      component.ngOnInit();
+
+      const [, , , onFill, , , , , , displayTextCallbacks] = mockGridConfig.getGridOptions.mock.calls[0];
+      onFill();
+
+      expect(onFillSpy).toHaveBeenCalled();
+      expect(displayTextCallbacks.percentageText()).toContain('%');
+      expect(displayTextCallbacks.costText()).toBe('');
     });
   });
 
@@ -1693,6 +2589,222 @@ describe('CostAllocationWbsTabsComponent', () => {
 
       const display = component.costTotalDisplay();
       expect(display).toBe('$150.00');
+    });
+
+    it('should calculate total allocated cost for single selection from store allocation', () => {
+      const wbsAllocation = {
+        tagId: 'tag-1',
+        allocatedCost: 250.5,
+        categoryId: '1',
+      };
+      const costAllocation: CostAllocation = {
+        id: 'ca-4',
+        cost: 2000,
+        wbsCostAllocations: [wbsAllocation as any],
+      } as any;
+
+      mockCloseoutFacade.costAllocations.mockReturnValue([costAllocation]);
+      component.activeTabId.set('area');
+
+      fixture.componentRef.setInput('selectedCostAllocations', [costAllocation]);
+      fixture.detectChanges();
+
+      const display = component.costTotalDisplay();
+      expect(display).toContain('250.50');
+    });
+  });
+
+  describe('Uncovered code path testing', () => {
+    it('should test getSharedAllocatedPercentage return value formatting', () => {
+      const multiAllocs: CostAllocation[] = [
+        { id: 'ca-1', wbsCostAllocations: [{ tagId: 'tag-x', allocatedPercentage: 33.33 } as any] } as any,
+        { id: 'ca-2', wbsCostAllocations: [{ tagId: 'tag-x', allocatedPercentage: 33.33 } as any] } as any,
+      ];
+      component.activeTabId.set('area');
+      const result = (component as any).getSharedAllocatedPercentage(multiAllocs, 'tag-x');
+      expect(result).toBe(33.33);
+    });
+
+    it('should test getTabsFromEstimateWbs with single tree', () => {
+      mockHcuiEstimatesApi.estimateWbsTreeList = signal([mockWbsTrees[0]]) as any;
+      const newFixture = TestBed.createComponent(CostAllocationWbsTabsComponent);
+      const tabs = (newFixture.componentInstance as any).getTabsFromEstimateWbs();
+      expect(tabs.length).toBe(1);
+      expect(tabs[0].labelKey).toContain('treeNames');
+    });
+
+    it('should test getTranslationKey with special characters', () => {
+      const key1 = (component as any).getTranslationKey('Work Breakdown');
+      expect(key1).toBe('workBreakdownStructure.treeNames.Work Breakdown');
+
+      const key2 = (component as any).getTranslationKey('Custom Name');
+      expect(key2).toContain('Custom Name');
+    });
+
+    it('should ensure resolveSelectedAllocations handles empty store', () => {
+      mockCloseoutFacade.costAllocations.mockReturnValue([]);
+      const input: CostAllocation[] = [{ id: 'ca-999', cost: 1500, wbsCostAllocations: [] } as any];
+      const result = (component as any).resolveSelectedAllocations(input);
+      expect(result[0].id).toBe('ca-999');
+      expect(result[0].cost).toBe(1500);
+    });
+
+    it('should trigger applyColumnVisibility when selectedCostAllocations changes', () => {
+      const spy = jest.spyOn(component as any, 'applyColumnVisibility');
+      fixture.componentRef.setInput('selectedCostAllocations', [{ id: 'ca-new' } as any]);
+      fixture.detectChanges();
+      // Effect should trigger the method
+      expect(spy).toHaveBeenCalled();
+      spy.mockRestore();
+    });
+  });
+
+  // 'deletedTagId' is intentionally absent from mockWbsNodes, so wbsApi.wbsNodesList() treats it as soft-deleted.
+  // 'node-1' is in mockWbsNodes with treeId '1' (area tab), so it is always treated as active.
+  describe('onRowUpdating — soft-deleted WBS', () => {
+    it('should update ALL costs when all selected costs have pre-existing allocation to deleted tag', () => {
+      const cost1: CostAllocation = {
+        id: 'cost-1',
+        cost: 1000,
+        wbsCostAllocations: [
+          {
+            tagId: 'deletedTagId',
+            allocatedPercentage: 30,
+            allocatedCost: 300,
+            tagName: 'Deleted',
+            categoryId: '1',
+            containsTakeoffs: false,
+          },
+        ],
+      } as any;
+      const cost2: CostAllocation = {
+        id: 'cost-2',
+        cost: 1000,
+        wbsCostAllocations: [
+          {
+            tagId: 'deletedTagId',
+            allocatedPercentage: 20,
+            allocatedCost: 200,
+            tagName: 'Deleted',
+            categoryId: '1',
+            containsTakeoffs: false,
+          },
+        ],
+      } as any;
+      fixture.componentRef.setInput('selectedCostAllocations', [cost1, cost2]);
+      mockCloseoutFacade.costAllocations.mockReturnValue([cost1, cost2]);
+
+      component['onRowUpdating']({
+        oldData: { tagId: 'deletedTagId', allocatedPercentage: 25 },
+        newData: { allocatedPercentage: 50 },
+      });
+
+      const [[updates]] = mockCloseoutFacade.updateCostAllocation.mock.calls;
+      expect(updates.length).toBe(2);
+      expect(updates.some((u: any) => u.costAllocationId === 'cost-1')).toBe(true);
+      expect(updates.some((u: any) => u.costAllocationId === 'cost-2')).toBe(true);
+    });
+
+    it('should update ONLY costs with pre-existing allocation when partial assignment to deleted tag', () => {
+      const cost1: CostAllocation = {
+        id: 'cost-1',
+        cost: 1000,
+        wbsCostAllocations: [
+          {
+            tagId: 'deletedTagId',
+            allocatedPercentage: 30,
+            allocatedCost: 300,
+            tagName: 'Deleted',
+            categoryId: '1',
+            containsTakeoffs: false,
+          },
+        ],
+      } as any;
+      const cost2: CostAllocation = {
+        id: 'cost-2',
+        cost: 1000,
+        wbsCostAllocations: [
+          {
+            tagId: 'node-1',
+            allocatedPercentage: 50,
+            allocatedCost: 500,
+            tagName: 'Floor 1',
+            categoryId: '1',
+            containsTakeoffs: false,
+          },
+        ],
+      } as any;
+      fixture.componentRef.setInput('selectedCostAllocations', [cost1, cost2]);
+      mockCloseoutFacade.costAllocations.mockReturnValue([cost1, cost2]);
+
+      component['onRowUpdating']({
+        oldData: { tagId: 'deletedTagId', allocatedPercentage: 30 },
+        newData: { allocatedPercentage: 50 },
+      });
+
+      const [[updates]] = mockCloseoutFacade.updateCostAllocation.mock.calls;
+      expect(updates.length).toBe(1);
+      expect(updates[0].costAllocationId).toBe('cost-1');
+    });
+
+    it('should NOT apply partial filter for active (non-deleted) tags', () => {
+      const cost1: CostAllocation = {
+        id: 'cost-1',
+        cost: 1000,
+        wbsCostAllocations: [
+          {
+            tagId: 'node-1',
+            allocatedPercentage: 30,
+            allocatedCost: 300,
+            tagName: 'Floor 1',
+            categoryId: '1',
+            containsTakeoffs: false,
+          },
+        ],
+      } as any;
+      const cost2: CostAllocation = {
+        id: 'cost-2',
+        cost: 1000,
+        wbsCostAllocations: [],
+      } as any;
+      fixture.componentRef.setInput('selectedCostAllocations', [cost1, cost2]);
+      mockCloseoutFacade.costAllocations.mockReturnValue([cost1, cost2]);
+
+      component['onRowUpdating']({
+        oldData: { tagId: 'node-1', allocatedPercentage: 30 },
+        newData: { allocatedPercentage: 50 },
+      });
+
+      const [[updates]] = mockCloseoutFacade.updateCostAllocation.mock.calls;
+      expect(updates.length).toBe(2);
+    });
+
+    it('should update single-select cost with deleted WBS tag', () => {
+      const cost1: CostAllocation = {
+        id: 'cost-1',
+        cost: 1000,
+        wbsCostAllocations: [
+          {
+            tagId: 'deletedTagId',
+            allocatedPercentage: 30,
+            allocatedCost: 300,
+            tagName: 'Deleted',
+            categoryId: '1',
+            containsTakeoffs: false,
+          },
+        ],
+      } as any;
+      fixture.componentRef.setInput('selectedCostAllocations', [cost1]);
+      mockCloseoutFacade.costAllocations.mockReturnValue([cost1]);
+
+      component['onRowUpdating']({
+        oldData: { tagId: 'deletedTagId', allocatedPercentage: 30 },
+        newData: { allocatedPercentage: 50 },
+      });
+
+      const [[updates]] = mockCloseoutFacade.updateCostAllocation.mock.calls;
+      expect(updates.length).toBe(1);
+      expect(updates[0].costAllocationId).toBe('cost-1');
     });
   });
 });

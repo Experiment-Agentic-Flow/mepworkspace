@@ -1,4 +1,14 @@
-import { Component, EventEmitter, OnInit, Output, OnDestroy, AfterViewInit, Input, ViewChild } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  OnInit,
+  Output,
+  OnDestroy,
+  Input,
+  ViewChild,
+  AfterViewInit,
+  signal,
+} from '@angular/core';
 import {
   MEPColumnOptions,
   MEPGridComponent,
@@ -8,10 +18,9 @@ import {
   createSelectionOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TakeoffItemGridConfig } from '../configuration/takeoff-item-grid-config';
-import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { QuantityTakeoffManagerFacade } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { BehaviorSubject, Subject, takeUntil } from 'rxjs';
-import { filter, pairwise } from 'rxjs/operators';
+import { Subject } from 'rxjs';
+import { filter, map, pairwise } from 'rxjs/operators';
 import { OriginType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { QuantityTakeoffGridExtensionMethods } from '../configuration/quantity-takeoff-grid-extension-methods';
 import { CellClickEvent } from 'devextreme/ui/data_grid';
@@ -22,6 +31,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AddTakeoffWorkflow } from '../../../models/add-takeoff-workflow.enum';
 import { QuantityTakeoffGridsNewRowManagementService } from '../../../services/quantity-takeoff-grids-new-row-management.service';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { ItemSelection } from '../../../models/item-selection.model';
 
 @Component({
   selector: 'mep-quantity-takeoff-element-grid',
@@ -29,15 +39,13 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
   styleUrls: ['./quantity-takeoff-element-grid.component.scss'],
   standalone: false,
 })
-export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDestroy {
+export class TakeoffElementGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent, { static: true }) elementGrid: MEPGridComponent;
   gridOptions: MEPGridOptions;
-  selectedRow: QuantityTakeoffItem;
   parentGridScrollValue: number;
   private unsubscribe$ = new Subject<void>();
-  private selectedRows = new BehaviorSubject<QuantityTakeoffItem[]>([]);
 
-  @Input() id: any;
+  @Input() parentId: any;
   @Input() columns: MEPColumnOptions[];
   @Input() selectedEstimateId: string;
   @Input() gridState: any;
@@ -45,13 +53,16 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
     this.parentGridScrollValue = value;
     this.elementGrid.dxGrid?.instance.getScrollable()?.scrollTo({ left: value });
   }
+
   @Output() selectedTakeoffId: EventEmitter<string> = new EventEmitter();
   @Output() elementUpdated: EventEmitter<string> = new EventEmitter();
   @Output() elementGridUpdating: EventEmitter<string> = new EventEmitter();
   @Output() isOnlyRemainingElement: EventEmitter<boolean> = new EventEmitter();
-  isRowSelected: boolean;
-  isItemRowSelected: boolean;
-  doNotTriggerOnSelectionChanged = false;
+  @Output() parentSelected: EventEmitter<ItemSelection> = new EventEmitter();
+
+  private doNotTriggerSelectionChange = signal(false);
+  private isGridInitialized = signal(false);
+  private isMultiselectEnabled = this.featureFlagsApi.getFlagStatus('LC_3DQTO_Multiselect');
 
   constructor(
     private gridConfig: TakeoffItemGridConfig,
@@ -61,37 +72,55 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
     private featureFlagsApi: FeatureFlagsApi
   ) {
     this.setUpAddElementSubscription();
-  }
+
+    if (!this.isMultiselectEnabled()) {
+      this.quantityTakeoffManagerFacade.rowsSelected$
+        .pipe(
+          filter(({ parentId }) => this.isGridInitialized() && (!parentId || parentId !== this.parentId)),
+          takeUntilDestroyed()
+        )
+        .subscribe(() => {
+          this.doNotTriggerSelectionChange.set(true);
+          this.elementGrid.dxGrid.instance.deselectAll();
+          this.doNotTriggerSelectionChange.set(false);
+        });
+    }
+
+    this.quantityTakeoffManagerFacade.clearRowsSelection$
+      .pipe(
+        filter(() => this.isGridInitialized()),
+        takeUntilDestroyed()
+      )
+      .subscribe(() => {
+        this.doNotTriggerSelectionChange.set(true);
+        this.elementGrid.dxGrid.instance.deselectAll();
+        this.doNotTriggerSelectionChange.set(false);
+      });
+
+      this.quantityTakeoffGridsCoordinatorService.itemsSelected$
+        .pipe(
+          map((selectedParents) => selectedParents.find((parent) => parent.itemId === this.parentId)),
+          filter((currentParentSelection): currentParentSelection is ItemSelection => !!currentParentSelection),
+          takeUntilDestroyed()
+        )
+        .subscribe((currentParentSelection) => {
+          if (currentParentSelection.isSelected) {
+            this.elementGrid.dxGrid.instance.selectAll();
+          } else {
+            this.elementGrid.dxGrid.instance.deselectAll();
+          }
+        });
+    }
 
   ngOnInit(): void {
     this.setUpGridOptions();
-
-    this.quantityTakeoffManagerFacade.selectedRowItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((row) => {
-      this.isItemRowSelected = false;
-      if (row) {
-        if (!row.parentId) {
-          this.isItemRowSelected = true;
-          this.elementGrid.dxGrid?.instance?.deselectAll();
-        } else if (
-          row.parentId !== null &&
-          this.selectedRow &&
-          this.selectedRow?.parentId !== null &&
-          this.selectedRow?.parentId !== row.parentId
-        ) {
-          this.doNotTriggerOnSelectionChanged = true;
-          this.elementGrid.dxGrid?.instance?.deselectRows([this.selectedRow.id]);
-          this.doNotTriggerOnSelectionChanged = false;
-        }
-        this.selectedRow = row;
-      }
-    });
   }
 
   ngOnChanges(changes: any) {
     if (
+      this.isGridInitialized() &&
       changes.gridState &&
-      (changes.gridState.isFirstChange() ||
-        !this.isEqual(changes.gridState.currentValue, changes.gridState.previousValue))
+      !this.isEqual(changes.gridState.currentValue, changes.gridState.previousValue)
     ) {
       this.setGridState();
     }
@@ -102,17 +131,11 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
     return JSON.stringify(obj1) === JSON.stringify(obj2);
   }
 
-  ngAfterViewInit(): void {
-    this.setGridState();
-    this.elementGrid.dxGrid?.instance.on('cellClick', this.onCellClick);
-  }
-
   private setGridState() {
     this.elementGrid.dxGrid?.instance.state(this.gridState);
   }
 
   private setUpGridOptions() {
-    const isMultiselectEnabled = this.featureFlagsApi.getFlagStatus('LC_3DQTO_Multiselect')();
     let clonedColumns = cloneDeep(this.columns);
     clonedColumns = clonedColumns.map((col) => ({
       ...col,
@@ -140,46 +163,53 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
     this.gridOptions.sorting.mode = 'multiple';
     this.gridOptions.dataSource = this.buildStore();
     this.gridOptions.editing.trimValues = true;
-    this.gridOptions.selection.showRowSelector = true;
     this.gridOptions.extensionMethods = createExtensionMethods(<QuantityTakeoffGridExtensionMethods>{
       loadCellLookupData: this.gridConfig.loadItemTypeCellLookupData,
       getQuantityCellPropertyType: this.gridConfig.getQuantityCellPropertyType,
     });
-    this.gridOptions.onSelectionChanged = (e) => this.onSelectionChanged(e);
+    this.gridOptions.onSelectionChanged = (e) => {
+      if (this.isGridInitialized() && !this.doNotTriggerSelectionChange()) {
+        this.onSelectionChanged(e);
+      }
+    };
     this.gridOptions.onContentReady = (e) => this.onContentReady(e);
     this.gridOptions.onRowUpdating = (e) => this.onRowUpdating(e);
     this.gridOptions.onRowUpdated = (e) => this.onRowUpdated(e);
     this.gridOptions.onEditingStart = (e) => this.onEditingStart(e);
     this.gridOptions.onEditorPreparing = (e) => this.onEditorPreparing(e);
+    this.gridOptions.onCellClick = (e) => this.onCellClick(e);
     this.gridOptions.onCellPrepared = (e) => this.onCellPrepared(e);
     this.gridOptions.onInitNewRow = (e) => this.onInitNewRow(e);
     this.gridOptions.onToolbarPreparing = (e) => {
       e.toolbarOptions.visible = false;
     };
-    if (isMultiselectEnabled) {
+    if (this.isMultiselectEnabled()) {
       this.gridOptions.selection = createSelectionOptions({
         mode: 'multiple',
-        selectAllMode: 'page',
         allowSelectAll: true,
         showCheckBoxesMode: 'onClick',
+        selectAllMode: 'allPages',
       });
+    } else {
+      this.gridOptions.selection.showRowSelector = true;
     }
   }
 
   private onInitNewRow(e): void {
+    const parentRow = this.quantityTakeoffManagerFacade.selectedRows().filter((row) => row.id === this.parentId)[0];
     const dataSource = e.component.getDataSource();
     const currentElementCount = dataSource?.totalCount() || 0;
     const elementSequence = currentElementCount + 1;
-    const baseDescription = this.selectedRow?.itemDescription || '';
+    const baseDescription = parentRow?.itemDescription || '';
 
     e.data.itemDescription = `${baseDescription} (${elementSequence})`;
-    e.data.itemType = this.selectedRow?.itemType ?? '';
+    e.data.itemType = parentRow?.itemType ?? '';
     e.data.origin = OriginType.manual;
-    e.data.parentId = this.selectedRow?.id;
+    e.data.parentId = parentRow?.id;
 
     // Preserve jobModelId from parent if it originated from a 3D model or has mixed origins
-    if (this.selectedRow?.origin === OriginType.model3D || this.selectedRow?.origin === OriginType.varies) {
-      e.data.jobModelId = this.selectedRow.jobModelId;
+    if (parentRow?.origin === OriginType.model3D || parentRow?.origin === OriginType.varies) {
+      e.data.jobModelId = parentRow.jobModelId;
     }
 
     this.quantityTakeoffGridsNewRowManagementService.setNewRowGridInstance(this.elementGrid.dxGrid.instance);
@@ -207,42 +237,68 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
   }
 
   private buildStore() {
-    let dataSource = this.gridConfig.getDataSourceConfiguration(this.id);
+    let dataSource = this.gridConfig.getDataSourceConfiguration(this.parentId);
     return dataSource;
   }
 
   private onSelectionChanged(e) {
-    if (this.doNotTriggerOnSelectionChanged) {
-      return;
-    }
-    if (this.isRowSelected || this.isValidSelectionChangeEvent(e)) {
-      const selectedData = e.selectedRowsData[0];
-      this.quantityTakeoffManagerFacade.rowSelected(selectedData);
-      this.selectedRows.next(e.selectedRowsData || []);
-      this.selectedRow = selectedData;
-      this.isRowSelected = false;
-      this.isOnlyRemainingElement.emit(e.component.getDataSource().items().length === 1);
-    }
-  }
+    this.quantityTakeoffManagerFacade.rowsSelected(e.selectedRowsData, this.parentId, this.isMultiselectEnabled());
 
-  private isValidSelectionChangeEvent(e): boolean {
-    return (!this.isItemRowSelected && e.currentDeselectedRowKeys.length > 0) || e.selectedRowsData.length > 0;
+    const totalCount = this.elementGrid.dxGrid.instance.getDataSource().totalCount();
+    const isParentSelected = this.quantityTakeoffManagerFacade.selectedRows().some((row) => row.id === this.parentId);
+
+    if (this.isMultiselectEnabled()) {
+      const parentSelection = e.selectedRowKeys.length === totalCount;
+
+      if (parentSelection !== isParentSelected) {
+        this.parentSelected.emit({
+          itemId: this.parentId,
+          isSelected: parentSelection,
+        });
+      }
+    } else {
+      this.isOnlyRemainingElement.emit(totalCount === 1);
+    }
   }
 
   private onContentReady(e) {
     this.elementGrid.dxGrid?.instance.getScrollable()?.scrollTo({ left: this.parentGridScrollValue });
+
+    if (!this.isGridInitialized()) {
+      this.isGridInitialized.set(true);
+      this.elementGrid.dxGrid.instance.state(this.gridState);
+      const selectedRows = this.quantityTakeoffManagerFacade.selectedRows();
+
+      if (selectedRows.length > 0) {
+        const selectedElementRowKeys = selectedRows
+          .filter((row) => row.id && row.parentId === this.parentId)
+          .map((row) => row.id);
+
+        if (selectedElementRowKeys.length > 0) {
+          this.doNotTriggerSelectionChange.set(true);
+          this.elementGrid.dxGrid.instance.selectRows(selectedElementRowKeys, false);
+          this.doNotTriggerSelectionChange.set(false);
+        }
+
+        if (this.isMultiselectEnabled()) {
+          const isParentSelected = selectedRows.some((row) => row.id && row.id === this.parentId);
+          const elementsDataSource = this.elementGrid.dxGrid.instance.getDataSource();
+
+          if (isParentSelected && elementsDataSource.totalCount() !== selectedElementRowKeys.length) {
+            this.elementGrid.dxGrid.instance.selectRows(elementsDataSource.items().map((item) => item.id), false);
+          }
+        }
+      }
+    }
   }
 
   onCellClick = (event: CellClickEvent) => {
     if (event) {
       let data = event.data;
       let column = event.column?.name;
-      this.isRowSelected = column === this.gridConfig.rowSelector;
-      if (data) {
-        let cellData = data[column];
-        //emitted 'clearSelectedAnnotation' string in order to deselect the selected annotation on clicking away from the cell
-        this.selectedTakeoffId.emit(cellData?.quantityTakeoffId ?? clearSelectedAnnotation);
-      }
+      let cellData = data[column];
+      //emitted 'clearSelectedAnnotation' string in order to deselect the selected annotation on clicking away from the cell
+      this.selectedTakeoffId.emit(cellData?.quantityTakeoffId ?? clearSelectedAnnotation);
     }
   };
 
@@ -270,7 +326,7 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
   private setUpAddElementSubscription(): void {
     this.quantityTakeoffGridsCoordinatorService.addElementToGrid$
       .pipe(
-        filter((parentId) => parentId === this.id),
+        filter((parentId) => parentId === this.parentId),
         takeUntilDestroyed()
       )
       .subscribe(() => {

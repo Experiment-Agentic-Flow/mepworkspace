@@ -197,3 +197,12 @@ i.drawing-select-toggle {
 .italic-text {
   font-style: italic;
 }
+
+.drawing-name {
+  display: inline-block;
+  max-width: 350px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+

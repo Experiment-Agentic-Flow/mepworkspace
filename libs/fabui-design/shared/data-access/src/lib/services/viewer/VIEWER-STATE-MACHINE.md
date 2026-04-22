@@ -203,9 +203,9 @@ The `focusedElementIdSet` in the state machine stores which elements belong to t
 
 During Creation modes, context is needed but shouldn't get in the way. Elements already assigned to other assemblies or WPs become nearly transparent and **non-selectable** (raycasting/pointer events disabled for those specific meshes).
 
-**Implementation**: `ViewerIntegrationService.enterAssemblyCreationMode()` colorizes already-assigned elements with `opacity: 0` to make them transparent. The state machine's `assignedElementIds` set tracks which elements to exclude. `interceptSelection()` filters out these IDs during creation modes.
+**Implementation**: `ViewerStateMachineService.applyVisualRules()` handles the transparency rule — when `colorByMode` is not `'default'`, assigned elements are colorized at 25% opacity with their assembly color; otherwise they are ghosted. The state machine's `assignedElementIds` set tracks which elements to exclude. `interceptSelection()` filters out these IDs during creation modes.
 
-**Create & Continue**: When a new entity is created and the user continues in creation mode, the newly created entity's element IDs are added to the transparency set via `addToCreationModeHiddenElements()`.
+**Create & Continue**: When a new entity is created and the user continues in creation mode, the newly created entity's element IDs are added to the assigned set and rendered as transparent ghosts (25% opacity in their assembly color) via `addToCreationModeHiddenElements(elementIds, assemblyColor)`.
 
 ### Selection Interception
 

@@ -1,0 +1,1 @@
+export { Tag, TagQueryParams } from './lib/models/tag.model';

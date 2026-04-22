@@ -11,15 +11,17 @@ import {
   AfterViewInit,
   EventEmitter,
   Output,
+  OnChanges,
+  SimpleChanges,
 } from '@angular/core';
 import { NgControl } from '@angular/forms';
 
 @Directive({
   selector: '[mepClearButton]',
   exportAs: 'mepClearButton',
-  standalone: false
+  standalone: false,
 })
-export class ClearButtonDirective implements OnDestroy, AfterViewInit {
+export class ClearButtonDirective implements OnDestroy, AfterViewInit, OnChanges {
   $clearButton: HTMLElement;
   $hostField: HTMLElement;
   isAlive = true;
@@ -45,6 +47,18 @@ export class ClearButtonDirective implements OnDestroy, AfterViewInit {
     private renderer: Renderer2,
     @Optional() @Self() private ngControl: NgControl
   ) {}
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['alwaysShowClearButton'] && !changes['alwaysShowClearButton'].firstChange) {
+      if (changes['alwaysShowClearButton'].currentValue) {
+        if (this.ngControl && this.ngControl.value) {
+          this.showElement();
+        }
+      } else {
+        this.hideElement();
+      }
+    }
+  }
 
   ngAfterViewInit(): void {
     this.$hostField = this.elementRef.nativeElement;

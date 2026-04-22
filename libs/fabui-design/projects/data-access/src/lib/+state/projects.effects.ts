@@ -14,11 +14,8 @@ export class ProjectsEffects {
         this.projectsService.getProjects(action.page, action.pageSize).pipe(
           map((response) => {
             return ProjectsActions.getProjectsSuccess({
-              projects: response.projects,
-              totalCount: response.totalCount,
-              totalActiveProjects: response.stats.totalActiveProjects,
-              totalAvgCompletion: response.stats.totalAvgCompletion,
-              append: (action.page || 1) > 1, // Append if not first page
+              response,
+              append: (action.page || 1) > 1,
             });
           }),
           catchError((error) => {
@@ -44,6 +41,25 @@ export class ProjectsEffects {
             const userMsg = 'Error creating project - ' + error.error?.title;
             this.mepToastService.error(userMsg, 'toastError-createProject', 5000);
             return of(ProjectsActions.createProjectFailure({ error }));
+          })
+        )
+      )
+    )
+  );
+
+  updateProject$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProjectsActions.updateProject),
+      mergeMap((action) =>
+        this.projectsService.updateProject(action.id, action.project).pipe(
+          map((project) => {
+            this.mepToastService.success('Project updated successfully');
+            return ProjectsActions.updateProjectSuccess({ project });
+          }),
+          catchError((error) => {
+            const userMsg = 'Error updating project - ' + error.error?.title;
+            this.mepToastService.error(userMsg, 'toastError-updateProject', 5000);
+            return of(ProjectsActions.updateProjectFailure({ error }));
           })
         )
       )

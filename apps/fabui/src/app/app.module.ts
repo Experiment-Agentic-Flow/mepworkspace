@@ -1,11 +1,10 @@
 import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
-import { CUSTOM_ELEMENTS_SCHEMA, NgModule, inject, provideAppInitializer } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
 import {
   HttpInterceptService,
   MepAuthenticateEffects,
-  MepAuthenticateFacade,
   SharedMepAuthenticateDataAccessModule,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { SharedApplicationNavigationDataAccessModule } from '@hcworkspace/shared/application/navigation/data-access';
@@ -37,10 +36,9 @@ import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authentica
 import { mepFeatureConfig } from './module-configs/mep-feature.config';
 import { mepLicenseConfig } from './module-configs/mep-license.config';
 import { navigationConfig } from './module-configs/navigation.config';
-import { webStorageConfig } from './module-configs/web-storage.config';
-import { FabuiSessionRestoreService } from './module-services/fabui-session-restore.service';
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
+import { webStorageConfig } from './module-configs/web-storage.config';
 
 import { FabuiDataAccessModule } from '@hcworkspace/fabui/shared/data-access';
 import {
@@ -59,12 +57,14 @@ import {
   FabuiPickListDataAccessModule,
   PickListDataAccessConfig,
 } from '@hcworkspace/fabui/shared/picklist/data-access';
+import { FabuiTagsDataAccessModule, TagsDataAccessConfig } from '@hcworkspace/fabui/shared/tags/data-access';
 import { FabuiViewer3DDataAccessModule, Viewer3DDataAccessConfig } from '@hcworkspace/fabui/viewer3D/data-access';
 import {
   SharedApplicationLoginOrchestrationDataAccessModule,
   StateService as SharedLoginOrchestrationStateServiceInterface,
 } from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { SharedApplicationSettingsDataAccessModule } from 'libs/shared/application-settings/data-access/src/lib/shared-application-settings-data-access.module';
+import { AuthCallbackErrorInterceptor } from './interceptors/auth-callback-error.interceptor';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
 import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
 import { API_SERVICE_BASE_URI } from './tokens';
@@ -108,25 +108,18 @@ import { API_SERVICE_BASE_URI } from './tokens';
     FabuiWebStorageDataAccessModule.forRoot(webStorageConfig),
     FabuiProjectsDataAccessModule,
     FabuiPickListDataAccessModule,
+    FabuiTagsDataAccessModule,
     FabuiViewer3DDataAccessModule,
   ],
   providers: [
     { provide: ENVIRONMENT_TYPE, useFactory: () => environment.type },
     { provide: ENVIRONMENT_REGION, useFactory: () => environment.region },
     { provide: HTTP_INTERCEPTORS, useClass: HttpInterceptService, multi: true },
+    { provide: HTTP_INTERCEPTORS, useClass: AuthCallbackErrorInterceptor, multi: true },
     {
       provide: NAVIGATION_STATE_SERVICE,
       useExisting: NavigationStateService,
     },
-    provideAppInitializer(() => {
-      const authFacade = inject(MepAuthenticateFacade);
-      const sessionRestore = inject(FabuiSessionRestoreService);
-      const storedToken = sessionRestore.restoreSessionToken();
-      if (storedToken) {
-        authFacade.setToken(storedToken);
-      }
-    }),
-
     { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
 
     { provide: ProjectsConfig, useValue: projectsConfig },
@@ -145,6 +138,11 @@ import { API_SERVICE_BASE_URI } from './tokens';
     {
       provide: PickListDataAccessConfig,
       useFactory: (corsaApiUrl: string): PickListDataAccessConfig => ({ corsaApiUrl }),
+      deps: [API_SERVICE_BASE_URI],
+    },
+    {
+      provide: TagsDataAccessConfig,
+      useFactory: (corsaApiUrl: string): TagsDataAccessConfig => ({ corsaApiUrl }),
       deps: [API_SERVICE_BASE_URI],
     },
     {

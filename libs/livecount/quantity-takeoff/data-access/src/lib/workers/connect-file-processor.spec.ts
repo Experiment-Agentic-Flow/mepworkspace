@@ -27,7 +27,7 @@ describe('ConnectFileProcessor', () => {
     mockConnectFileItems = [
       {
         id: '1',
-        referenceId: 'ref1',
+        connectFileId: 'ref1',
         origin: OriginType.model3D,
         count: { value: 1 },
         'Product Name,Product_model-1': 'M_RPC Beetle',
@@ -35,7 +35,7 @@ describe('ConnectFileProcessor', () => {
       },
       {
         id: '2',
-        referenceId: 'ref2',
+        connectFileId: 'ref2',
         origin: OriginType.model3D,
         count: { value: 1 },
         'Product Name,Product_model-1': 'M_RPC Beetle',
@@ -43,7 +43,7 @@ describe('ConnectFileProcessor', () => {
       },
       {
         id: '3',
-        referenceId: 'ref3',
+        connectFileId: 'ref3',
         origin: OriginType.model3D,
         count: { value: 1 },
         'Product Name,Product_model-1': 'YinYin',
@@ -93,14 +93,14 @@ describe('ConnectFileProcessor', () => {
       const threeDItems: ConnectFileItem[] = [
         {
           id: '1',
-          referenceId: 'ref1',
+          connectFileId: 'ref1',
           origin: OriginType.model3D,
           count: { value: 1 },
           'Product Name,Product_model-1': 'Product A',
         },
         {
           id: '2',
-          referenceId: 'ref2',
+          connectFileId: 'ref2',
           origin: OriginType.model3D,
           count: { value: 2 },
           'Product Name,Product_model-1': 'Product B',
@@ -110,7 +110,7 @@ describe('ConnectFileProcessor', () => {
       const manualItems: ConnectFileItem[] = [
         {
           id: 'custom-manual-id-A',
-          referenceId: 'ref-manual-1',
+          connectFileId: 'ref-manual-1',
           origin: OriginType.manual,
           parentId: 'model-1_Product A',
           itemDescription: 'Custom Manual Description A',
@@ -122,7 +122,7 @@ describe('ConnectFileProcessor', () => {
         },
         {
           id: 'custom-manual-id-B',
-          referenceId: 'ref-manual-2',
+          connectFileId: 'ref-manual-2',
           origin: OriginType.manual,
           parentId: 'model-1_Product B',
           itemDescription: 'Custom Manual Description B',
@@ -293,7 +293,7 @@ describe('ConnectFileProcessor', () => {
     it('should group items by combination of property fields', () => {
       mockConnectFileItems.push({
         id: '4',
-        referenceId: 'ref4',
+        connectFileId: 'ref4',
         origin: OriginType.model3D,
         count: { value: 1 },
         'Product Name,Product_model-1': 'M_RPC Beetle',
@@ -352,14 +352,14 @@ describe('ConnectFileProcessor', () => {
       const itemsWithStringCounts: ConnectFileItem[] = [
         {
           id: '1',
-          referenceId: 'ref1',
+          connectFileId: 'ref1',
           origin: OriginType.model3D,
           count: { value: '10' as any }, // String value
           'Product Name,Product_model-1': 'M_RPC Beetle',
         },
         {
           id: '2',
-          referenceId: 'ref2',
+          connectFileId: 'ref2',
           origin: OriginType.model3D,
           count: { value: '20.5' as any }, // String value with decimal
           'Product Name,Product_model-1': 'M_RPC Beetle',
@@ -387,14 +387,14 @@ describe('ConnectFileProcessor', () => {
       const itemsWithMissingProps: ConnectFileItem[] = [
         {
           id: '1',
-          referenceId: 'ref1',
+          connectFileId: 'ref1',
           origin: OriginType.model3D,
           count: { value: 10 },
           // No Product Name property
         },
         {
           id: '2',
-          referenceId: 'ref2',
+          connectFileId: 'ref2',
           origin: OriginType.model3D,
           count: { value: 20 },
           'Product Name,Product_model-1': 'M_RPC Beetle',
@@ -431,21 +431,21 @@ describe('ConnectFileProcessor', () => {
       const mixedItems: ConnectFileItem[] = [
         {
           id: '1',
-          referenceId: 'ref1',
+          connectFileId: 'ref1',
           origin: OriginType.model3D,
           count: { value: 1 },
           // Product Name field is undefined (missing from BIM)
         },
         {
           id: '2',
-          referenceId: 'ref2',
+          connectFileId: 'ref2',
           origin: OriginType.model3D,
           count: { value: 2 },
           'Product Name,Product_model-1': '', // Product Name field is empty string
         },
         {
           id: '3',
-          referenceId: 'ref3',
+          connectFileId: 'ref3',
           origin: OriginType.model3D,
           count: { value: 3 },
           'Product Name,Product_model-1': 'EMT Conduit 3/4"', // Valid Product Name
@@ -495,14 +495,14 @@ describe('ConnectFileProcessor', () => {
       const itemsWithPartialData: ConnectFileItem[] = [
         {
           id: '1',
-          referenceId: 'ref1',
+          connectFileId: 'ref1',
           origin: OriginType.model3D,
           count: { value: 1 },
           'Product Name,Product_model-1': 'Steel Beam',
         },
         {
           id: '2',
-          referenceId: 'ref2',
+          connectFileId: 'ref2',
           origin: OriginType.model3D,
           count: { value: 2 },
           'Product Name,Product_model-1': 'Steel Beam',
@@ -544,14 +544,14 @@ describe('ConnectFileProcessor', () => {
       const items: ConnectFileItem[] = [
         {
           id: '1',
-          referenceId: 'ref1',
+          connectFileId: 'ref1',
           origin: OriginType.model3D,
           count: { value: 5 },
           'Product Name,Product': 'TestProduct', // No model ID when modelId is falsy
         },
         {
           id: '2',
-          referenceId: 'ref2',
+          connectFileId: 'ref2',
           origin: OriginType.model3D,
           count: { value: 10 },
           'Product Name,Product': 'TestProduct', // No model ID when modelId is falsy
@@ -576,7 +576,7 @@ describe('ConnectFileProcessor', () => {
       expect(children.length).toBe(2);
       expect(children[0]).toEqual({
         id: '1',
-        referenceId: 'ref1',
+        connectFileId: 'ref1',
         origin: 'Model3D',
         count: { value: 5 },
         estimateId: 'test-estimate-id',
@@ -595,7 +595,7 @@ describe('ConnectFileProcessor', () => {
       });
       expect(children[1]).toEqual({
         id: '2',
-        referenceId: 'ref2',
+        connectFileId: 'ref2',
         origin: 'Model3D',
         count: { value: 10 },
         estimateId: 'test-estimate-id',
@@ -618,14 +618,14 @@ describe('ConnectFileProcessor', () => {
       const items: ConnectFileItem[] = [
         {
           id: '1',
-          referenceId: 'ref1',
+          connectFileId: 'ref1',
           origin: OriginType.model3D,
           count: { value: 5 },
           'Product Name,Product_model-1': 'TestProduct', // With model ID since modelId is provided
         },
         {
           id: '2',
-          referenceId: 'ref2',
+          connectFileId: 'ref2',
           origin: OriginType.model3D,
           count: { value: 10 },
           'Product Name,Product_model-1': 'TestProduct', // With model ID since modelId is provided
@@ -679,7 +679,7 @@ describe('ConnectFileProcessor', () => {
         {
           id: 'element-1',
           parentId: 'parent-1',
-          referenceId: 'ref1',
+          connectFileId: 'ref1',
           origin: OriginType.model3D,
           jobModelId: 'model-1',
           count: {
@@ -715,7 +715,7 @@ describe('ConnectFileProcessor', () => {
         {
           id: 'element-2',
           parentId: 'parent-1',
-          referenceId: 'ref1',
+          connectFileId: 'ref1',
           origin: OriginType.manual,
           count: {
             value: 10,
@@ -838,28 +838,28 @@ describe('ConnectFileProcessor', () => {
         {
           id: '1',
           parentId: null,
-          referenceId: 'ref1',
+          connectFileId: 'ref1',
           origin: OriginType.model3D,
           count: { value: 10 },
         },
         {
           id: '2',
           parentId: '1',
-          referenceId: 'ref2',
+          connectFileId: 'ref2',
           origin: OriginType.model3D,
           count: { value: 5 },
         },
         {
           id: '3',
           parentId: null,
-          referenceId: 'ref3',
+          connectFileId: 'ref3',
           origin: OriginType.model3D,
           count: { value: 15 },
         },
         {
           id: '4',
           parentId: '3',
-          referenceId: 'ref4',
+          connectFileId: 'ref4',
           origin: OriginType.model3D,
           count: { value: 7 },
         },
@@ -884,14 +884,14 @@ describe('ConnectFileProcessor', () => {
         {
           id: '1',
           parentId: undefined, // Should be treated as a parent
-          referenceId: 'ref1',
+          connectFileId: 'ref1',
           origin: OriginType.model3D,
           count: { value: 10 },
         },
         {
           id: '2',
           parentId: '1',
-          referenceId: 'ref2',
+          connectFileId: 'ref2',
           origin: OriginType.model3D,
           count: { value: 5 },
         },
@@ -943,7 +943,7 @@ describe('ConnectFileProcessor', () => {
       ]);
       const item: ConnectFileItem = {
         id: '1',
-        referenceId: 'ref1',
+        connectFileId: 'ref1',
         origin: OriginType.model3D,
         count: { value: 1 },
         'Length,Product': 1000,
@@ -1018,7 +1018,7 @@ describe('ConnectFileProcessor', () => {
         const items = [
           {
             id: '1',
-            referenceId: 'ref1',
+            connectFileId: 'ref1',
             origin: 'origin1',
             count: {
               value: '5',
@@ -1051,7 +1051,7 @@ describe('ConnectFileProcessor', () => {
           },
           {
             id: '2',
-            referenceId: 'ref1',
+            connectFileId: 'ref1',
             origin: 'origin1',
             count: {
               value: 8,
@@ -1160,7 +1160,7 @@ describe('ConnectFileProcessor', () => {
       const items = [
         {
           id: '1',
-          referenceId: 'ref1',
+          connectFileId: 'ref1',
           origin: 'origin1',
           count: { value: 2 },
           estimateId: 'est1',
@@ -1172,7 +1172,7 @@ describe('ConnectFileProcessor', () => {
         },
         {
           id: '2',
-          referenceId: 'ref1',
+          connectFileId: 'ref1',
           origin: 'origin1',
           count: { value: 3 },
           estimateId: 'est1',
@@ -1200,7 +1200,7 @@ describe('ConnectFileProcessor', () => {
       const items = [
         {
           id: '1',
-          referenceId: 'ref1',
+          connectFileId: 'ref1',
           origin: 'origin1',
           count: { value: 1 },
           estimateId: 'est1',
@@ -1212,7 +1212,7 @@ describe('ConnectFileProcessor', () => {
         },
         {
           id: '2',
-          referenceId: 'ref1',
+          connectFileId: 'ref1',
           origin: 'origin1',
           count: { value: 1 },
           estimateId: 'est1',
@@ -1243,7 +1243,7 @@ describe('ConnectFileProcessor', () => {
       const items = [
         {
           id: '1',
-          referenceId: 'ref1',
+          connectFileId: 'ref1',
           origin: 'origin1',
           count: { value: 1 },
           estimateId: 'est1',
@@ -1251,7 +1251,7 @@ describe('ConnectFileProcessor', () => {
         },
         {
           id: '2',
-          referenceId: 'ref1',
+          connectFileId: 'ref1',
           origin: 'origin1',
           count: { value: 1 },
           estimateId: 'est1',
@@ -1285,7 +1285,7 @@ describe('ConnectFileProcessor', () => {
       const items = [
         {
           id: '1',
-          referenceId: 'ref1',
+          connectFileId: 'ref1',
           origin: 'origin1',
           count: { value: 1 },
           estimateId: 'est1',
@@ -1297,7 +1297,7 @@ describe('ConnectFileProcessor', () => {
         },
         {
           id: '2',
-          referenceId: 'ref1',
+          connectFileId: 'ref1',
           origin: 'origin1',
           count: { value: 1 },
           estimateId: 'est1',
@@ -1328,7 +1328,7 @@ describe('ConnectFileProcessor', () => {
       const items = [
         {
           id: '1',
-          referenceId: 'ref1',
+          connectFileId: 'ref1',
           origin: 'origin1',
           count: { value: 1 },
           estimateId: 'est1',
@@ -1337,7 +1337,7 @@ describe('ConnectFileProcessor', () => {
         },
         {
           id: '2',
-          referenceId: 'ref1',
+          connectFileId: 'ref1',
           origin: 'origin1',
           count: { value: 1 },
           estimateId: 'est1',
@@ -1379,7 +1379,7 @@ describe('ConnectFileProcessor', () => {
       const items: ConnectFileItem[] = [
         {
           id: '1',
-          referenceId: 'ref1',
+          connectFileId: 'ref1',
           origin: OriginType.model3D,
           count: { value: 5 },
           'Product Name,Product_model-1': 'TestProduct',
@@ -1409,7 +1409,7 @@ describe('ConnectFileProcessor', () => {
       const items: ConnectFileItem[] = [
         {
           id: '1',
-          referenceId: 'ref1',
+          connectFileId: 'ref1',
           origin: OriginType.model3D,
           count: { value: 5 },
           'Product Name,Product_model-1': 'TestProduct',
@@ -1447,7 +1447,7 @@ describe('ConnectFileProcessor', () => {
       const items: ConnectFileItem[] = [
         {
           id: '1',
-          referenceId: 'ref1',
+          connectFileId: 'ref1',
           origin: OriginType.model3D,
           count: { value: 5 },
           'Product Name,Product_model-1': 'TestProduct',
@@ -1484,7 +1484,7 @@ describe('ConnectFileProcessor', () => {
       const items: ConnectFileItem[] = [
         {
           id: '1',
-          referenceId: 'ref1',
+          connectFileId: 'ref1',
           origin: OriginType.model3D,
           count: { value: 5 },
           'Product Name,Product_model-1': 'TestProduct',
@@ -1530,7 +1530,7 @@ describe('ConnectFileProcessor', () => {
       const items: ConnectFileItem[] = [
         {
           id: '1',
-          referenceId: 'ref1',
+          connectFileId: 'ref1',
           origin: OriginType.model3D,
           count: { value: 5 },
           'Product Name,Product_model-1': 'TestProduct',
@@ -1569,7 +1569,7 @@ describe('ConnectFileProcessor', () => {
       const items: ConnectFileItem[] = [
         {
           id: '1',
-          referenceId: 'ref1',
+          connectFileId: 'ref1',
           origin: OriginType.model3D,
           count: { value: 5 },
           'Product Name,Product_model-1': 'TestProduct',
@@ -1615,7 +1615,7 @@ describe('ConnectFileProcessor', () => {
       const items: ConnectFileItem[] = [
         {
           id: '1',
-          referenceId: 'ref1',
+          connectFileId: 'ref1',
           origin: OriginType.model3D,
           count: { value: 5 },
           'Product Name,Product_model-1': 'TestProduct',
@@ -1653,7 +1653,7 @@ describe('ConnectFileProcessor', () => {
       const items: ConnectFileItem[] = [
         {
           id: '1',
-          referenceId: 'ref1',
+          connectFileId: 'ref1',
           origin: OriginType.model3D,
           count: { value: 5 },
           'Product Name,Product_model-1': 'TestProduct',
@@ -1691,7 +1691,7 @@ describe('ConnectFileProcessor', () => {
       const items: ConnectFileItem[] = [
         {
           id: '1',
-          referenceId: 'ref1',
+          connectFileId: 'ref1',
           origin: OriginType.model3D,
           count: { value: 5 },
           'Product Name,Product_model-1': 'TestProduct',
@@ -1730,7 +1730,7 @@ describe('ConnectFileProcessor', () => {
       const items: ConnectFileItem[] = [
         {
           id: '1',
-          referenceId: 'ref1',
+          connectFileId: 'ref1',
           origin: OriginType.model3D,
           count: { value: 5 },
           'Product Name,Product_model-1': 'TestProduct',
@@ -1768,7 +1768,7 @@ describe('ConnectFileProcessor', () => {
       const items: ConnectFileItem[] = [
         {
           id: '1',
-          referenceId: 'ref1',
+          connectFileId: 'ref1',
           origin: OriginType.model3D,
           count: { value: 5 },
           'Product Name,Product_model-1': 'TestProduct',
@@ -1807,7 +1807,7 @@ describe('ConnectFileProcessor', () => {
       const items: ConnectFileItem[] = [
         {
           id: '1',
-          referenceId: 'ref1',
+          connectFileId: 'ref1',
           origin: OriginType.model3D,
           count: { value: 5 },
           'Product Name,Product_model-1': 'TestProduct',
@@ -1857,21 +1857,21 @@ describe('ConnectFileProcessor', () => {
       const groupItems = [
         {
           id: 'item1',
-          referenceId: 'ref1',
+          connectFileId: 'ref1',
           origin: OriginType.model3D,
           count: { value: 1 },
           estimateId: 'est1',
         },
         {
           id: 'item2',
-          referenceId: 'ref1',
+          connectFileId: 'ref1',
           origin: OriginType.model3D,
           count: { value: 2 },
           estimateId: 'est1',
         },
         {
           id: 'item3',
-          referenceId: 'ref1',
+          connectFileId: 'ref1',
           origin: OriginType.model3D,
           count: { value: 3 },
           estimateId: 'est1',
@@ -1963,14 +1963,14 @@ describe('ConnectFileProcessor', () => {
       mockGroups.set('Group2', [
         {
           id: 'item3',
-          referenceId: 'ref2',
+          connectFileId: 'ref2',
           origin: OriginType.model3D,
           count: { value: 3 },
           estimateId: 'est1',
         },
         {
           id: 'item4',
-          referenceId: 'ref2',
+          connectFileId: 'ref2',
           origin: OriginType.model3D,
           count: { value: 3 },
           estimateId: 'est1',
@@ -2078,14 +2078,14 @@ describe('ConnectFileProcessor', () => {
       const items: ConnectFileItem[] = [
         {
           id: '1',
-          referenceId: 'ref1',
+          connectFileId: 'ref1',
           origin: OriginType.model3D,
           count: { value: 1 },
           ifcClassName: 'IfcPipeSegment',
         },
         {
           id: '2',
-          referenceId: 'ref2',
+          connectFileId: 'ref2',
           origin: OriginType.model3D,
           count: { value: 1 },
           ifcClassName: 'IfcDuctSegment',
@@ -2103,7 +2103,7 @@ describe('ConnectFileProcessor', () => {
       const items: ConnectFileItem[] = [
         {
           id: '1',
-          referenceId: 'ref1',
+          connectFileId: 'ref1',
           origin: OriginType.model3D,
           count: { value: 1 },
           ifcClassName: 'IfcUnknownClass',
@@ -2120,21 +2120,21 @@ describe('ConnectFileProcessor', () => {
       const items: ConnectFileItem[] = [
         {
           id: '1',
-          referenceId: 'ref1',
+          connectFileId: 'ref1',
           origin: OriginType.model3D,
           count: { value: 1 },
           ifcClassName: 'IfcPipeSegment',
         },
         {
           id: '2',
-          referenceId: 'ref2',
+          connectFileId: 'ref2',
           origin: OriginType.model3D,
           count: { value: 1 },
           ifcClassName: 'IfcDuctSegment',
         },
         {
           id: '3',
-          referenceId: 'ref3',
+          connectFileId: 'ref3',
           origin: OriginType.model3D,
           count: { value: 1 },
           ifcClassName: 'IfcValve',
@@ -2152,14 +2152,14 @@ describe('ConnectFileProcessor', () => {
       const items: ConnectFileItem[] = [
         {
           id: '1',
-          referenceId: 'ref1',
+          connectFileId: 'ref1',
           origin: OriginType.model3D,
           count: { value: 1 },
           ifcClassName: 'IfcPipeSegment',
         },
         {
           id: '2',
-          referenceId: 'ref2',
+          connectFileId: 'ref2',
           origin: OriginType.model3D,
           count: { value: 1 },
           ifcClassName: 'IfcDuctSegment',
@@ -2175,14 +2175,14 @@ describe('ConnectFileProcessor', () => {
       const items: ConnectFileItem[] = [
         {
           id: '1',
-          referenceId: 'ref1',
+          connectFileId: 'ref1',
           origin: OriginType.model3D,
           count: { value: 1 },
           ifcClassName: 'IFCPIPESEGMENT',
         },
         {
           id: '2',
-          referenceId: 'ref2',
+          connectFileId: 'ref2',
           origin: OriginType.model3D,
           count: { value: 1 },
           ifcClassName: 'ifcductsegment',
@@ -2200,14 +2200,14 @@ describe('ConnectFileProcessor', () => {
       const items: ConnectFileItem[] = [
         {
           id: '1',
-          referenceId: 'ref1',
+          connectFileId: 'ref1',
           origin: OriginType.model3D,
           count: { value: 1 },
           ifcClassName: 'IfcLightFixture',
         },
         {
           id: '2',
-          referenceId: 'ref2',
+          connectFileId: 'ref2',
           origin: OriginType.model3D,
           count: { value: 1 },
           ifcClassName: 'IfcOutlet',
@@ -2225,14 +2225,14 @@ describe('ConnectFileProcessor', () => {
       const items: ConnectFileItem[] = [
         {
           id: '1',
-          referenceId: 'ref1',
+          connectFileId: 'ref1',
           origin: OriginType.model3D,
           count: { value: 1 },
           ifcClassName: 'IfcWall',
         },
         {
           id: '2',
-          referenceId: 'ref2',
+          connectFileId: 'ref2',
           origin: OriginType.model3D,
           count: { value: 1 },
           ifcClassName: 'IfcDoor',
@@ -2250,7 +2250,7 @@ describe('ConnectFileProcessor', () => {
       const items: ConnectFileItem[] = [
         {
           id: 'test-id-1',
-          referenceId: 'ref1',
+          connectFileId: 'ref1',
           origin: OriginType.model3D,
           count: { value: 5 },
           ifcClassName: 'IfcPipeSegment',
@@ -2264,7 +2264,7 @@ describe('ConnectFileProcessor', () => {
 
       expect(result.length).toEqual(1);
       expect(result[0].id).toEqual('test-id-1');
-      expect(result[0].referenceId).toEqual('ref1');
+      expect(result[0].connectFileId).toEqual('ref1');
       expect(result[0].origin).toEqual(OriginType.model3D);
       expect(result[0].count.value).toEqual(5);
       expect(result[0].estimateId).toEqual('est-1');
@@ -2277,7 +2277,7 @@ describe('ConnectFileProcessor', () => {
       const items: ConnectFileItem[] = [
         {
           id: '1',
-          referenceId: 'ref1',
+          connectFileId: 'ref1',
           origin: OriginType.model3D,
           count: { value: 1 },
           ifcClassName: null,
@@ -2296,7 +2296,7 @@ describe('ConnectFileProcessor', () => {
       const items: ConnectFileItem[] = [
         {
           id: '1',
-          referenceId: 'ref1',
+          connectFileId: 'ref1',
           origin: OriginType.model3D,
           count: { value: 1 },
           ifcClassName: null,
@@ -2305,7 +2305,7 @@ describe('ConnectFileProcessor', () => {
         },
         {
           id: '2',
-          referenceId: 'ref2',
+          connectFileId: 'ref2',
           origin: OriginType.model3D,
           count: { value: 1 },
           ifcClassName: undefined,

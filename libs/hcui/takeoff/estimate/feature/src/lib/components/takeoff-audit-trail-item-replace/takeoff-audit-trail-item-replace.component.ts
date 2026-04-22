@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { ChangeDetectorRef, Component, effect, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { Catalog, ContentProvider } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
@@ -21,7 +21,7 @@ import { FavoriteListsSearchConfigFactory } from '@hcworkspace/shared/estimating
   selector: 'mep-takeoff-replace-item',
   templateUrl: './takeoff-audit-trail-item-replace.component.html',
   styleUrls: ['./takeoff-audit-trail-item-replace.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
   @Input() isOpen = false;
@@ -64,20 +64,31 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
     private authenticateApi: AuthenticateApi,
     private libraryTakeoffSearchConfigFactory: LibraryTakeoffSearchConfigFactory,
     private estimatesApi: EstimatesApi,
-    private favoriteListsSearchConfigFactory: FavoriteListsSearchConfigFactory,
-
+    private favoriteListsSearchConfigFactory: FavoriteListsSearchConfigFactory
   ) {
     this.contentSearchOptions.actions.addSearchItem.isVisible = false;
     this.contentSearchOptions.search.rememberLastUsedProvider = true;
     this.contentSearchOptions.search.lastUsedProviderLocalStorageKey = `last-used-provider-replace-item-${this.authenticateApi.userId()}`;
     this.configureSearchProviders();
 
+    effect(() => {
+      if (this.estimateTakeoffFacade.isLineItemReplaced()) {
+        this.closePanel();
+        this.replacementSuccess.emit();
+      }
+    });
+
+    effect(() => {
+      if (this.estimateTakeoffFacade.isLineItemError()) {
+        this.changeDetectorRef.markForCheck();
+      }
+    });
+
     this.estimatesApi.selectedEstimateId$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedEstimateId) => {
       this.estimateId = selectedEstimateId;
     });
-
   }
-  
+
   ngOnInit() {
     this.estimateTakeoffFacade.clearSelectedLineItem();
 
@@ -92,24 +103,23 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
           selectedLineItem.sizeString ||
             selectedLineItem.sizeString === '' ||
             (selectedLineItem.sizeString === null && selectedLineItem.sizes?.length === 0)
-          );
-        }
-        this.enableReplaceItemButton.next(canReplaceItem);
-      });
-      
-      this.numberOfLineItems$ = this.estimateItemService
+        );
+      }
+      this.enableReplaceItemButton.next(canReplaceItem);
+    });
+
+    this.numberOfLineItems$ = this.estimateItemService
       .getItemsCount(this.estimateId, this.itemToReplace?.itemId, this.itemToReplace?.sizeString)
       .pipe(
         map((numberOfLineItems) => numberOfLineItems - 1),
         filter((numberOfLineItems) => numberOfLineItems > 0)
       );
-      
-      this.customItemsTakeoffFacade.replaceItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((lineItem) => {
-        this.itemToReplace = lineItem;
-        this.isReplaceOnCustomItem = true;
-        this.isOpen = true;
-      });
-      
+
+    this.customItemsTakeoffFacade.replaceItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((lineItem) => {
+      this.itemToReplace = lineItem;
+      this.isReplaceOnCustomItem = true;
+      this.isOpen = true;
+    });
   }
 
   get toolbarOptions() {
@@ -182,8 +192,6 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
       this.selectedReplacementItem,
       isReplaceAllEnabled
     );
-    this.estimateLineItemReplaceSuccess();
-    this.estimateLineItemReplaceFailure();
   }
 
   setTooltipVisibility() {
@@ -198,16 +206,16 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
   private configureSearchProviders() {
     this.contentProviderConfigs$ = this.libraryTakeoffSearchConfigFactory.getSearchConfigs();
 
-      this.assemblyFavoritesContentProviderConfigs$ = this.estimatesApi.selectedEstimate$.pipe(
-        switchMap((selectedEstimate) => {
-          return this.favoriteListsSearchConfigFactory
-            .getSearchConfig(
-              selectedEstimate.region,
-              Object.values(Catalog).filter((value) => value !== Catalog.Assemblies && value !== Catalog.AssemblyLibrary)
-            )
-            .pipe(map((searchConfig) => [searchConfig]));
-        })
-      );
+    this.assemblyFavoritesContentProviderConfigs$ = this.estimatesApi.selectedEstimate$.pipe(
+      switchMap((selectedEstimate) => {
+        return this.favoriteListsSearchConfigFactory
+          .getSearchConfig(
+            selectedEstimate.region,
+            Object.values(Catalog).filter((value) => value !== Catalog.Assemblies && value !== Catalog.AssemblyLibrary)
+          )
+          .pipe(map((searchConfig) => [searchConfig]));
+      })
+    );
 
     this.activeToolbarItem$
       .pipe(
@@ -227,29 +235,6 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
       )
       .subscribe((contentSearchProviderConfigs) => {
         this.contentSearchOptions.providers = contentSearchProviderConfigs;
-      });
-  }
-
-  private estimateLineItemReplaceSuccess() {
-    this.estimateTakeoffFacade.isLineItemReplaced$
-      .pipe(
-        filter((success) => success),
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe(() => {
-        this.closePanel();
-        this.replacementSuccess.emit();
-      });
-  }
-
-  private estimateLineItemReplaceFailure() {
-    this.estimateTakeoffFacade.isLineItemError$
-      .pipe(
-        filter((error) => error),
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe(() => {
-        this.changeDetectorRef.markForCheck();
       });
   }
 

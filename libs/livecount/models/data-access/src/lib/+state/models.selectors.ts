@@ -15,7 +15,6 @@ const getIsModelsOperationInProgress = createSelector(
   getModelsState,
   (state: ModelsState) => state.isModelsOperationInProgress
 );
-const getModel3DProperties = createSelector(getModelsState, (state: ModelsState) => state.properties);
 const getModelConversionInProgress = createSelector(
   getModelsState,
   (state: ModelsState) => state.modelConversionInProgress
@@ -32,7 +31,6 @@ export const ModelsQuery = {
   getSelectedConnectFileId,
   getModel3DTakeoffItemsAdded,
   getIsModelsOperationInProgress,
-  getModel3DProperties,
   getModelOrchestratorState,
   getModelConversionInProgress,
 };
