@@ -57,7 +57,6 @@ import {
   patternSearchToolName,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MeasurementsApi } from '@hcworkspace/shared/estimating/measurements/api';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { SymbolPointsApi } from '@hcworkspace/shared/estimating/symbol-points/api';
 import { SymbolPointContext, SymbolPointContextType } from '@hcworkspace/shared/estimating/symbol-points/model';
 import { TranslocoService } from '@jsverse/transloco';
@@ -167,7 +166,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, AfterViewInit, OnD
   defaultUserSettings;
 
   readonly enableAddersElevation = this.sharedGraphicalTakeoffFeatures.addersElevation;
-  readonly enableTextSearchTool = this.featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_TextSearch');
   readonly selectedAddersElevation = this.annotationsFacade.selectedAnnotationsAdderElevation;
 
   adderElevationMode: '' | 'Elevation' | 'Adder' = '';
@@ -266,10 +264,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, AfterViewInit, OnD
       result.push(this.keyboardShortcutConfig.toggleAddersAndElevations);
     }
 
-    if (this.enableTextSearchTool()) {
-      result.push(this.keyboardShortcutConfig.toggleSearchText);
-    }
-
     return result;
   });
 
@@ -285,7 +279,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, AfterViewInit, OnD
     private drawingsApi: DrawingsApi,
     private drawingViewsApi: DrawingViewsApi,
     private estimatesApi: EstimatesApi,
-    private featureFlagsApi: FeatureFlagsApi,
     private keyboardShortcutConfig: GraphicalTakeoffKeyboardShortcutConfig,
     private linkedViewService: LinkedViewService,
     private measurementsApi: MeasurementsApi,
