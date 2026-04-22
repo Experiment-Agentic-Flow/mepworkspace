@@ -1,6 +1,6 @@
 import { Store } from '@ngrx/store';
 import { getPropertiesForAdditionalPSet, ModelsService } from './models.service';
-import { TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import {
   AdditionalPsets,
@@ -176,6 +176,36 @@ describe('ModelsService', () => {
     });
   });
 
+  describe('addModelVersion', () => {
+    it('should POST to Connect3DModel/{modelId}/version with correct body', () => {
+      const subject: ModelsService = TestBed.inject(ModelsService);
+      const details: AddModelVersionDetails = {
+        modelId: 'existing-model-id',
+        connectFileId: 'new-connect-file-id',
+        versionId: 'new-version-id',
+        name: 'updated_model.rvt',
+        thumbnailPath: 'data:image/png;base64,abc123',
+      };
+
+      subject.addModelVersion(details).subscribe();
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const model3DQuantityTakeoffURI = TestBed.inject(MODEL3D_QUANTITY_TAKEOFF_BASE_URI);
+      const request = httpTestingController.expectOne(
+        `${model3DQuantityTakeoffURI}/Connect3DModel/existing-model-id/version`
+      );
+      expect(request.request.method).toEqual('POST');
+      expect(request.request.body).toMatchObject({
+        connectFileId: 'new-connect-file-id',
+        versionId: 'new-version-id',
+        name: 'updated_model.rvt',
+        thumbnailPath: 'data:image/png;base64,abc123',
+        notificationGroupId: '',
+        transactionId: '',
+      });
+    });
+  });
+
   describe('updateModels', () => {
     it('should call the update Models PATCH API with an UpdateModelRequestCollection object and Base Url should be appended with "/Connect3DModel/3DModel"', () => {
       const subject: ModelsService = TestBed.inject(ModelsService);
@@ -336,9 +366,7 @@ describe('ModelsService', () => {
       });
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const req = httpTestingController.expectOne(
-        `${projectsConfig.connectURI}/files/${fileId}/versions`
-      );
+      const req = httpTestingController.expectOne(`${projectsConfig.connectURI}/files/${fileId}/versions`);
       expect(req.request.method).toEqual('GET');
       req.flush(mockVersions);
 

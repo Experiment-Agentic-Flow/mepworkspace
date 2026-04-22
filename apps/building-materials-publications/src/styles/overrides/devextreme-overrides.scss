@@ -97,6 +97,14 @@
   }
 }
 
+.files-generation-grid {
+  .dx-gridbase-container > .dx-datagrid-rowsview,
+  .dx-datagrid-rowsview .dx-datagrid-content {
+    overflow: visible;
+    z-index: 5;
+  }
+}
+
 .manufacturers-grid {
   .dx-datagrid {
     .dx-datagrid-rowsview .dx-datagrid-content .dx-datagrid-table tr.dx-data-row:hover > td {

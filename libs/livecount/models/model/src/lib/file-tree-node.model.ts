@@ -15,6 +15,7 @@ export interface VersionTreeNode extends Omit<FileTreeNode, 'items'> {
    * when rendered as a child node, or match the file name when rendered flat for single-version files.
    */
   versionName: string;
+  isAdded: boolean;
   isDisabled: boolean;
   /** Tooltip text explaining why this version is disabled. */
   disableInfo?: string;
