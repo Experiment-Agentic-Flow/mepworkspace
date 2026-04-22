@@ -560,5 +560,21 @@ describe('VersionDrawingsLinkComponent', () => {
 
       expect(component.addLinkedDrawingItem).not.toHaveBeenCalled();
     });
+
+    it('should not link the same new drawing to multiple current drawings sharing the same number text', () => {
+      setup();
+      const currentDrawing1 = <any>{ id: '1', numberText: 'E1.1', name: 'Floor Plan A', createdDate: '2024-01-01' };
+      const currentDrawing2 = <any>{ id: '2', numberText: 'E1.1', name: 'Floor Plan B', createdDate: '2024-01-01' };
+      const newDrawing = <any>{ id: '3', numberText: 'E1.1', name: 'Floor Plan v2', createdDate: '2024-06-01', showLinkButton: false };
+      component.allCurrentDrawings = [currentDrawing1, currentDrawing2];
+      component.availableCurrentDrawings = [currentDrawing1, currentDrawing2];
+      component.availableNewDrawings = [newDrawing];
+      component.selectedLinkedDrawings = [];
+
+      component.autoLinkDrawings();
+
+      expect(component.addLinkedDrawingItem).toHaveBeenCalledTimes(1);
+      expect(component.addLinkedDrawingItem).toHaveBeenCalledWith(currentDrawing1, newDrawing, true);
+    });
   });
 });
