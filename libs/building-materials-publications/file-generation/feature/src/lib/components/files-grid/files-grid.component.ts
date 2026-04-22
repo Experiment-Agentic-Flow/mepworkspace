@@ -1,19 +1,21 @@
-import { CommonModule } from '@angular/common';
 import { Component, CUSTOM_ELEMENTS_SCHEMA, input } from '@angular/core';
-import { Export } from '@hcworkspace/building-materials-publications/file-generation/model';
+import { Export, ExportFileActions } from '@hcworkspace/building-materials-publications/file-generation/model';
 import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
+import { FileActionsMenuComponent } from './file-actions-menu/file-actions-menu.component';
 
 @Component({
   selector: 'mep-files-grid',
-  imports: [CommonModule, DxDataGridModule],
+  imports: [DxDataGridModule, FileActionsMenuComponent],
   templateUrl: './files-grid.component.html',
   styleUrls: ['./files-grid.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class FilesGridComponent {
-  readonly files = input<Export[]>();
-
   protected readonly gridPageSize = 10;
 
-  showFileActions() {}
+  readonly files = input<Export[]>();
+
+  executeFileAction(action: ExportFileActions, file: Export) {
+    //TODO: implement file action handling
+  }
 }

@@ -36,8 +36,7 @@ describe('EstimateDataSource Coverage', () => {
 */
     it('should add correct estimateItem with addEstimateItemsToEstimate', () => {
         let estimate = new Estimate(eid);
-        let costType = new CostType(estimate, '1', 'Labor', 'Labor');
-        costType.costCategory = CostCategory.Labor;
+        let costType = new CostType(estimate, '1', 'Labor', 'Labor', CostCategory.Labor);
 
         estimate.costTypes.add(costType);
         let estimateItem = new EstimateItem(estimate, '1');
@@ -45,7 +44,7 @@ describe('EstimateDataSource Coverage', () => {
         costItemBase.conversion = 1;
         costItemBase.rate = 2;
         costItemBase.quantity = 3;
-        costItemBase.unitCost = 4;
+        costItemBase.unitCost = costItemBase.rate;
         costItemBase.costTypeId = costType.id;
 
         estimateItem.costs = {};
@@ -78,11 +77,12 @@ describe('EstimateDataSource Coverage', () => {
         costItemBase.conversion = 1;
         costItemBase.rate = 2;
         costItemBase.quantity = 3;
-        costItemBase.unitCost = 4;
+        costItemBase.unitCost = costItemBase.rate;
         costItemBase.costTypeId = costType.id;
 
-        let costItem = EstimateDataSource.copyAttachCostItem(estimate, estimateItem, costItemBase, costType.code);
+        let costItem = EstimateDataSource.copyAttachCostItem(estimate, estimateItem, costItemBase, costType);
 
+        expect(costItem.costType).toBe(costType);
         expect(costItem.estimateItem).toBe(estimateItem);
         Object.keys(CostItem.defaultRecord()).forEach((key) => {
             if (costItemBase[key] != undefined && key !== "id") {
