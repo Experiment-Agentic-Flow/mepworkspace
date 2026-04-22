@@ -1464,8 +1464,6 @@ describe('MainGraphicalTakeoffComponent', () => {
 
   describe('keyboardShortcutsDataSource', () => {
     it('should include keyboard shortcuts in order when enableAddersElevation$ is true', () => {
-      // NOTE: relies on beforeEach default: featureFlagsApi.getFlagStatus returns signal(true) for all flags,
-      // including TruEst_LC_2DCanvas_TextSearch, which causes toggleSearchText to be included.
       jest.spyOn(sharedGraphicalTakeoffFeatures, 'addersElevation').mockImplementation(signal(true));
 
       createComponent();
@@ -1492,7 +1490,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         keyboardShortcutConfig.openStyleSelector,
         keyboardShortcutConfig.manualRenameDrawing,
         keyboardShortcutConfig.toggleAddersAndElevations,
-        keyboardShortcutConfig.toggleSearchText,
       ]);
     });
 
@@ -1504,26 +1501,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       const keyboardShortcutsDataSource = component.keyboardShortcutsDataSource();
 
       expect(keyboardShortcutsDataSource).not.toContain(keyboardShortcutConfig.toggleAddersAndElevations);
-    });
-
-    it('should include toggleSearchText when TruEst_LC_2DCanvas_TextSearch is enabled', () => {
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
-
-      createComponent();
-
-      const keyboardShortcutsDataSource = component.keyboardShortcutsDataSource();
-
-      expect(keyboardShortcutsDataSource).toContain(keyboardShortcutConfig.toggleSearchText);
-    });
-
-    it('should not include toggleSearchText when TruEst_LC_2DCanvas_TextSearch is disabled', () => {
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(false));
-
-      createComponent();
-
-      const keyboardShortcutsDataSource = component.keyboardShortcutsDataSource();
-
-      expect(keyboardShortcutsDataSource).not.toContain(keyboardShortcutConfig.toggleSearchText);
     });
   });
 
