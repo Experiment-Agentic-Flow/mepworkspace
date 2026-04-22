@@ -12,6 +12,7 @@ import {
 } from 'devextreme/ui/data_grid';
 import { ViewCable, CableOptions, ReducedNeutral, CableEuroClassification } from '@hcworkspace/electricaldomain/cable/data-access';
 import { MaxDisconnectionTimeMode } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { DeviceCombination, DeviceCombinationOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 export interface BulkEditEntity {
   id: string | number; // Primary ID
@@ -343,3 +344,25 @@ export interface BulkEditFilter {
   include? : any;
   exclude? : any;
 }
+
+//#region Bulk protective devices types
+
+export interface DisplayableDeviceCombination extends DeviceCombination {
+  ownerId? : string;
+  displayableOwnerName ? : string;
+  locationId? : string;
+  protectedComponentId? : string;
+  protectedComponentName? : string;
+  hasRcd? : boolean;
+  hasAfdd? : boolean;
+}
+
+export interface BulkEditProtectiveDeviceRowOptions {
+  ownerId: string;
+  stateHash: string | null;
+  options: DeviceCombinationOptions | null;
+  loading: boolean;
+  error?: string | null;
+}
+
+//#endregion
