@@ -21,6 +21,8 @@ import {
 } from './+state/version-drawings-signalr/version-drawings-signalr.reducer';
 import { VersionDrawingsSignalREffects } from './+state/version-drawings-signalr/version-drawings-signalr.effects';
 import { ConsumeDrawingsCommandsEffect } from './+state/consumers/consume-drawings-commands.effect';
+import { TRANSLOCO_SCOPE } from '@jsverse/transloco';
+import { featureScopeFactory } from './transloco.scope';
 
 @NgModule({
   imports: [
@@ -43,6 +45,11 @@ import { ConsumeDrawingsCommandsEffect } from './+state/consumers/consume-drawin
   providers: [
     { provide: DrawingsApi, useExisting: DrawingsApiService },
     { provide: VersionDrawingsApi, useExisting: VersionDrawingsApiService },
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    },
   ],
 })
 export class SharedDrawingsDataAccessModule {}

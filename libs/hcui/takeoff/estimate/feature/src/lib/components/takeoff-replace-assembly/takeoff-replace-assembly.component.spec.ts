@@ -1,4 +1,4 @@
-import { provideZoneChangeDetection } from '@angular/core';
+import { provideZoneChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
 import { AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssembliesTakeoffSearchConfigApi } from '@hcworkspace/hcui/takeoff/assemblies/api';
@@ -67,7 +67,7 @@ describe('TakeoffReplaceAssemblyComponent', () => {
   const selectedEstimateSubject = new BehaviorSubject(mockEstimate);
   const selectedEstimateIdSubject = new BehaviorSubject('test-estimate-id');
   const selectedLineItemSubject = new BehaviorSubject<EstimateLineItem | null>(null);
-  const isAssemblyReplacedSubject = new BehaviorSubject<boolean>(false);
+  const isAssemblyReplacedSignal = signal(false);
 
   class MockEstimatesApi {
     selectedEstimate$ = selectedEstimateSubject;
@@ -104,7 +104,7 @@ describe('TakeoffReplaceAssemblyComponent', () => {
       clearSelectedLineItem: jest.fn(),
       replaceAssembly: jest.fn(),
       selectedLineItem$: selectedLineItemSubject.asObservable(),
-      isAssemblyReplaced$: isAssemblyReplacedSubject.asObservable(),
+      isAssemblyReplaced: isAssemblyReplacedSignal,
     };
 
     const contentServiceMock = {
@@ -157,6 +157,10 @@ describe('TakeoffReplaceAssemblyComponent', () => {
     assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService) as jest.Mocked<AssemblyTakeoffService>;
     estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade) as jest.Mocked<EstimateTakeoffFacade>;
     contentService = TestBed.inject(TakeoffContentService) as jest.Mocked<TakeoffContentService>;
+  });
+
+  afterEach(() => {
+    isAssemblyReplacedSignal.set(false);
   });
 
   describe('Component Initialization', () => {
@@ -268,10 +272,7 @@ describe('TakeoffReplaceAssemblyComponent', () => {
       expect(component.selectedReplacementAssembly()).toEqual(mockLineItem);
     }));
 
-    it('should subscribe to isAssemblyReplaced$ and emit replacementSuccess when true', fakeAsync(() => {
-      const isAssemblyReplacedSubject = new BehaviorSubject<boolean>(false);
-      estimateTakeoffFacade.isAssemblyReplaced$ = isAssemblyReplacedSubject.asObservable();
-
+    it('should emit replacementSuccess and close when isAssemblyReplaced signal becomes true', fakeAsync(() => {
       jest.spyOn(component.replacementSuccess, 'emit');
       jest.spyOn(component, 'onClose');
 
@@ -281,62 +282,22 @@ describe('TakeoffReplaceAssemblyComponent', () => {
       expect(component.replacementSuccess.emit).not.toHaveBeenCalled();
       expect(component.onClose).not.toHaveBeenCalled();
 
-      isAssemblyReplacedSubject.next(true);
-      flush();
+      isAssemblyReplacedSignal.set(true);
+      TestBed.flushEffects();
 
       expect(component.replacementSuccess.emit).toHaveBeenCalled();
       expect(component.onClose).toHaveBeenCalled();
     }));
 
-    it('should not emit replacementSuccess when isAssemblyReplaced$ is false', fakeAsync(() => {
-      const isAssemblyReplacedSubject = new BehaviorSubject<boolean>(false);
-      estimateTakeoffFacade.isAssemblyReplaced$ = isAssemblyReplacedSubject.asObservable();
-
+    it('should not emit replacementSuccess when isAssemblyReplaced signal remains false', fakeAsync(() => {
       jest.spyOn(component.replacementSuccess, 'emit');
       jest.spyOn(component, 'onClose');
 
       fixture.detectChanges();
       flush();
 
-      isAssemblyReplacedSubject.next(false);
-      flush();
-
-      expect(component.replacementSuccess.emit).not.toHaveBeenCalled();
-      expect(component.onClose).not.toHaveBeenCalled();
-    }));
-
-    it('should subscribe to isAssemblyReplaced$ and emit replacementSuccess when true', fakeAsync(() => {
-      const isAssemblyReplacedSubject = new BehaviorSubject<boolean>(false);
-      estimateTakeoffFacade.isAssemblyReplaced$ = isAssemblyReplacedSubject.asObservable();
-
-      jest.spyOn(component.replacementSuccess, 'emit');
-      jest.spyOn(component, 'onClose');
-
-      fixture.detectChanges();
-      flush();
-
-      expect(component.replacementSuccess.emit).not.toHaveBeenCalled();
-      expect(component.onClose).not.toHaveBeenCalled();
-
-      isAssemblyReplacedSubject.next(true);
-      flush();
-
-      expect(component.replacementSuccess.emit).toHaveBeenCalled();
-      expect(component.onClose).toHaveBeenCalled();
-    }));
-
-    it('should not emit replacementSuccess when isAssemblyReplaced$ is false', fakeAsync(() => {
-      const isAssemblyReplacedSubject = new BehaviorSubject<boolean>(false);
-      estimateTakeoffFacade.isAssemblyReplaced$ = isAssemblyReplacedSubject.asObservable();
-
-      jest.spyOn(component.replacementSuccess, 'emit');
-      jest.spyOn(component, 'onClose');
-
-      fixture.detectChanges();
-      flush();
-
-      isAssemblyReplacedSubject.next(false);
-      flush();
+      isAssemblyReplacedSignal.set(false);
+      TestBed.flushEffects();
 
       expect(component.replacementSuccess.emit).not.toHaveBeenCalled();
       expect(component.onClose).not.toHaveBeenCalled();
@@ -627,9 +588,9 @@ describe('TakeoffReplaceAssemblyComponent', () => {
 
       expect(replaceAssemblySpy).toHaveBeenCalled();
 
-      // Simulate successful replacement - component subscribes to isAssemblyReplaced$ and calls onClose when true
-      isAssemblyReplacedSubject.next(true);
-      flush();
+      // Simulate successful replacement - component effect reacts to isAssemblyReplaced signal
+      isAssemblyReplacedSignal.set(true);
+      TestBed.flushEffects();
 
       expect(onCloseSpy).toHaveBeenCalledTimes(1);
     }));

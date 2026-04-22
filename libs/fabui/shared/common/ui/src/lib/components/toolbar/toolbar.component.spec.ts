@@ -1,0 +1,171 @@
+import { Component } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { FabuiToolbarComponent, ToolbarToolId } from './toolbar.component';
+
+@Component({
+  standalone: true,
+  imports: [FabuiToolbarComponent],
+  template: `
+    <fabui-toolbar
+      [orientation]="'vertical'"
+      [dock]="'viewport'"
+      [positionX]="'end'"
+      [positionY]="'center'"
+      [fullHeight]="true"
+      [showActiveState]="true"
+      [tools]="['zoom-in', 'zoom-out', 'pan']"
+      (toolSelected)="onViewportTool($event)"
+    />
+
+    <div class="host-layout">
+      <fabui-toolbar
+        [orientation]="'horizontal'"
+        [dock]="'host'"
+        [positionX]="'start'"
+        [positionY]="'top'"
+        [fullWidth]="true"
+        [buttonColor]="'warning'"
+        [buttonHasBackground]="true"
+        [tools]="hostTools"
+        (toolSelected)="onHostTool($event)"
+      />
+    </div>
+
+    <fabui-toolbar
+      [orientation]="'vertical'"
+      [dock]="'host'"
+      [positionX]="'center'"
+      [positionY]="'top'"
+      [fullHeight]="true"
+      [showActiveState]="true"
+      [tools]="['bill-of-materials']"
+      [activeTool]="controlledActiveTool"
+    />
+  `,
+})
+class ToolbarHostComponent {
+  hostTools: ToolbarToolId[] = ['refresh', 'close'];
+  controlledActiveTool: ToolbarToolId | null = null;
+  viewportSelection: ToolbarToolId | null = null;
+  hostSelection: ToolbarToolId | null = null;
+
+  onViewportTool(event: { id: ToolbarToolId }): void {
+    this.viewportSelection = event.id;
+  }
+
+  onHostTool(event: { id: ToolbarToolId }): void {
+    this.hostSelection = event.id;
+  }
+}
+
+describe('FabuiToolbarComponent', () => {
+  let fixture: ComponentFixture<ToolbarHostComponent>;
+  let host: ToolbarHostComponent;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [ToolbarHostComponent],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(ToolbarHostComponent);
+    host = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should render tools from the input list when configured', () => {
+    const toolbars = fixture.debugElement.queryAll(By.directive(FabuiToolbarComponent));
+    const viewportToolbarButtons = toolbars[0].queryAll(By.css('modus-wc-button'));
+
+    expect(viewportToolbarButtons.length).toBe(3);
+  });
+
+  it('should ignore unknown tool ids safely when tool list contains invalid values', () => {
+    host.hostTools = ['refresh', 'close', 'unknown-tool' as ToolbarToolId];
+    fixture.detectChanges();
+
+    const toolbars = fixture.debugElement.queryAll(By.directive(FabuiToolbarComponent));
+    const hostToolbarButtons = toolbars[1].queryAll(By.css('modus-wc-button'));
+
+    expect(hostToolbarButtons.length).toBe(2);
+  });
+
+  it('should emit selected tool id when a toolbar button is clicked', () => {
+    const toolbars = fixture.debugElement.queryAll(By.directive(FabuiToolbarComponent));
+    const hostToolbarButtons = toolbars[1].queryAll(By.css('modus-wc-button'));
+
+    hostToolbarButtons[0].triggerEventHandler('click');
+    fixture.detectChanges();
+
+    expect(host.hostSelection).toBe('refresh');
+  });
+
+  it('should apply vertical viewport layout classes when orientation and docking are set', () => {
+    const toolbars = fixture.debugElement.queryAll(By.directive(FabuiToolbarComponent));
+    const viewportRoot = toolbars[0].query(By.css('.fabui-toolbar-host')).nativeElement as HTMLElement;
+
+    expect(viewportRoot.classList.contains('fabui-toolbar--vertical')).toBe(true);
+    expect(viewportRoot.classList.contains('fabui-toolbar--dock-viewport')).toBe(true);
+    expect(viewportRoot.classList.contains('fabui-toolbar--x-end')).toBe(true);
+    expect(viewportRoot.classList.contains('fabui-toolbar--y-center')).toBe(true);
+    expect(viewportRoot.classList.contains('fabui-toolbar--full-height')).toBe(true);
+  });
+
+  it('should apply horizontal host layout and full width classes when configured', () => {
+    const toolbars = fixture.debugElement.queryAll(By.directive(FabuiToolbarComponent));
+    const hostRoot = toolbars[1].query(By.css('.fabui-toolbar-host')).nativeElement as HTMLElement;
+
+    expect(hostRoot.classList.contains('fabui-toolbar--horizontal')).toBe(true);
+    expect(hostRoot.classList.contains('fabui-toolbar--dock-host')).toBe(true);
+    expect(hostRoot.classList.contains('fabui-toolbar--full-width')).toBe(true);
+    expect(hostRoot.classList.contains('fabui-toolbar--x-start')).toBe(true);
+    expect(hostRoot.classList.contains('fabui-toolbar--y-top')).toBe(true);
+  });
+
+  it('should mark the clicked tool as active when selection changes', () => {
+    const toolbar = fixture.debugElement.queryAll(By.directive(FabuiToolbarComponent))[0];
+    const buttons = toolbar.queryAll(By.css('modus-wc-button'));
+
+    buttons[1].triggerEventHandler('click');
+    fixture.detectChanges();
+
+    const activeButtons = toolbar.queryAll(By.css('.fabui-toolbar-button--active'));
+    expect(activeButtons.length).toBe(1);
+    expect((buttons[0].nativeElement as HTMLElement).getAttribute('aria-pressed')).toBe('false');
+    expect((buttons[1].nativeElement as HTMLElement).getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('should apply custom button color and filled variant when configured', () => {
+    const toolbars = fixture.debugElement.queryAll(By.directive(FabuiToolbarComponent));
+    const hostToolbarButtons = toolbars[1].queryAll(By.css('modus-wc-button'));
+    const firstHostButton = hostToolbarButtons[0].nativeElement as HTMLElement;
+
+    expect(firstHostButton.getAttribute('color')).toBe('warning');
+    expect(firstHostButton.getAttribute('variant')).toBe('filled');
+  });
+
+  it('should show tool as active when controlled by activeTool input', () => {
+    const toolbars = fixture.debugElement.queryAll(By.directive(FabuiToolbarComponent));
+    const controlledToolbar = toolbars[2];
+    const button = controlledToolbar.query(By.css('modus-wc-button')).nativeElement as HTMLElement;
+
+    host.controlledActiveTool = 'bill-of-materials';
+    fixture.detectChanges();
+
+    expect(button.getAttribute('color')).toBe('primary');
+  });
+
+  it('should clear active state when activeTool input is set to null', () => {
+    const toolbars = fixture.debugElement.queryAll(By.directive(FabuiToolbarComponent));
+    const controlledToolbar = toolbars[2];
+    const button = controlledToolbar.query(By.css('modus-wc-button')).nativeElement as HTMLElement;
+
+    host.controlledActiveTool = 'bill-of-materials';
+    fixture.detectChanges();
+    expect(button.getAttribute('color')).toBe('primary');
+
+    host.controlledActiveTool = null;
+    fixture.detectChanges();
+    expect(button.getAttribute('color')).toBe('tertiary');
+  });
+});

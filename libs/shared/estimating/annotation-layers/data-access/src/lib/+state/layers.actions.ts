@@ -62,6 +62,18 @@ export const createLayerTreeSuccess = createAction(
 
 export const createLayerTreeFailure = createAction('[Layers] Create Layer Tree Failure', props<{ error: any }>());
 
+export const restoreLayerTree = createAction(
+  '[Layers] Restore Layer Tree',
+  props<{ forestId: string; treeId: string }>()
+);
+
+export const restoreLayerTreeSuccess = createAction(
+  '[Layers] Restore Layer Tree Success',
+  props<{ treeDetail: LayerTreeResponse }>()
+);
+
+export const restoreLayerTreeFailure = createAction('[Layers] Restore Layer Tree Failure', props<{ error: any }>());
+
 export const loadLayerNodes = createAction('[Layers] Load Layer Nodes');
 
 export const loadLayerNodesSuccess = createAction(
@@ -265,6 +277,9 @@ const layersActions = union({
   createLayerTree,
   createLayerTreeSuccess,
   createLayerTreeFailure,
+  restoreLayerTree,
+  restoreLayerTreeSuccess,
+  restoreLayerTreeFailure,
   loadLayerNodes,
   loadLayerNodesSuccess,
   loadLayerNodesFailure,

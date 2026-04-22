@@ -26,32 +26,32 @@ describe('ModelGridColumnDefinition', () => {
     const cases = [
       {
         propertyName: 'selection',
-        expected: { type: 'selection', headerCellTemplate: 'multiSelection', cssClass: 'large-checkbox', width: '7%' },
+        expected: { type: 'selection', headerCellTemplate: 'multiSelection', cssClass: 'large-checkbox', width: '5%' },
       },
       {
         propertyName: 'thumbnailPath',
-        expected: { dataField: 'thumbnailPath', alignment: 'left', cssClass: 'read-only-cell', width: '13%' },
+        expected: { dataField: 'activeVersion.thumbnailPath', alignment: 'left', cssClass: 'read-only-cell', width: '12%' },
       },
       {
         propertyName: 'name',
         expected: {
-          dataField: 'name',
+          dataField: 'activeVersion.name',
           alignment: 'left',
           allowSorting: true,
           cssClass: 'read-only-cell',
-          width: '20%',
+          width: '24%',
           validationRules: [{ type: 'required', message: 'caption' }],
         },
       },
       {
         propertyName: 'version',
         expected: {
-          dataField: 'version',
+          dataField: 'activeVersion.versionText',
           alignment: 'left',
           allowSorting: true,
-          allowEditing: false,
+          allowEditing: true,
           width: '7%',
-          cssClass: 'read-only-cell',
+          cssClass: 'editable-cell',
         },
       }
         ,{
@@ -61,17 +61,17 @@ describe('ModelGridColumnDefinition', () => {
           alignment: 'left',
           showEditorAlways: false,
           cssClass: 'editable-dropdown-cell',
-          width: '15%',
+          width: '14%',
         },
       },
       {
         propertyName: 'uploaded',
         expected: {
-          dataField: 'createdDate',
+          dataField: 'activeVersion.uploadedAt',
           alignment: 'left',
           cssClass: 'read-only-cell',
           dataType: 'date',
-          width: '10%',
+          width: '20%',
         },
       },
     ];

@@ -19,13 +19,20 @@
         <modus-wc-icon name="layer" decorative size="sm"></modus-wc-icon>
         {{ assembly().itemIds?.length || 0 }} parts
       </span>
-      @if (isModelSourced()) {
-        <modus-wc-badge variant="text" color="tertiary" size="sm">Revit</modus-wc-badge>
-      }
       <modus-wc-badge [color]="getStatusBadgeColor()" size="sm">
         {{ getStatusLabel() }}
       </modus-wc-badge>
+      @if (isModelSourced()) {
+        <modus-wc-badge variant="outline" color="secondary" size="sm">Revit</modus-wc-badge>
+      }
     </div>
+    @if (assembly().materials?.length) {
+      <div class="assembly-materials">
+        @for (mat of assembly().materials || []; track mat) {
+          <span class="material-chip" [style.border-color]="getMaterialColor(mat)" [style.color]="getMaterialColor(mat)">{{ mat }}</span>
+        }
+      </div>
+    }
   </div>
 
   <!-- Quick actions -->
@@ -41,7 +48,7 @@
           title="Open in Focus page"
           (buttonClick)="onOpenInFocus($event)"
         >
-          <modus-wc-icon name="window_template" decorative size="sm"></modus-wc-icon>
+          <modus-wc-icon name="expand" decorative size="sm"></modus-wc-icon>
         </modus-wc-button>
       }
       @if (!isModelSourced() || allowModelSourcedActions()) {

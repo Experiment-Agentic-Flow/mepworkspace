@@ -15,7 +15,7 @@ namespace hcui_e2e.Pages.ItemLibrary
     #region By locators
 
     private By _byCancelButton = By.Id("cancelButton");
-    private By _byCatalogNumber = By.CssSelector("[data-test-field = 'itemProps.catalogNumber']");
+    private By _byCatalogNumber = By.CssSelector("[data-test-field='itemProps.catalogNumber'], [data-test-field='catalogNumber']");
     private By _byCountTxtBox = By.CssSelector("#countInput > div > div.dx-texteditor-input-container > input");
     private By _byCreateItemButton = By.Id("createContentListItem");
     private By _byDeleteButton = By.Id("deleteContentListItem");
@@ -56,7 +56,7 @@ namespace hcui_e2e.Pages.ItemLibrary
     private By _bySize = By.CssSelector("[role='gridcell'][aria-colindex='4']");
     private By _bySubmitButton = By.Id("submitButton");
     private By _byTakeoffButton = By.Id("buttonAddItem");
-    private By _byTextBox = By.CssSelector(".dx-texteditor-input");
+    private By _byTextBox = By.CssSelector(".dx-editor-cell input.dx-texteditor-input, .dx-editor-cell textarea.dx-texteditor-input, .dx-texteditor-input-container input.dx-texteditor-input, .dx-texteditor-input-container textarea.dx-texteditor-input");
     private By _byUniqueWarningMessage = By.CssSelector("div[class='dx-overlay-wrapper dx-invalid-message dx-invalid-message-always dx-datagrid-invalid-message'] div[class='dx-overlay-content']");
     private By _byYesRemoveButton = By.Id("modalSubmit");
 
@@ -70,12 +70,14 @@ namespace hcui_e2e.Pages.ItemLibrary
     {
       try
       {
-        // click the button
+        IsCreateItemButtonEnabled();
         ActionsHelper.Click(_byCreateItemButton);
       }
-      catch (StaleElementReferenceException)
+      catch (Exception)
       {
-        // Retry clicking
+        // Re-select first row and retry when the toolbar takes time to bind actions.
+        ClickFirstDataRow();
+        IsCreateItemButtonEnabled();
         ActionsHelper.Click(_byCreateItemButton);
       }
     }
@@ -139,9 +141,24 @@ namespace hcui_e2e.Pages.ItemLibrary
 
     public void EnterCatalogNumber(string catalogNumber)
     {
+      IsDeleteButtonEnabled();
+
+      // Retry once because DevExtreme editors can enter edit mode before accepting keystrokes.
+      for (int attempt = 0; attempt < 2; attempt++)
+      {
         ActionsHelper.Click(_byTextBox);
-        IsDeleteButtonEnabled();
-        ActionsHelper.SendKeys(_byTextBox, catalogNumber);
+
+        ActionsHelper.SendKeys(_byTextBox, Keys.Control + "a" + Keys.Delete);
+        ActionsHelper.SendKeys(_byTextBox, catalogNumber + Keys.Tab);
+
+        string enteredValue = ActionsHelper.ReturnAttributeValue(_byTextBox, "value");
+        string normalizedEntered = (enteredValue ?? string.Empty).Replace(" ", string.Empty);
+        string normalizedExpected = (catalogNumber ?? string.Empty).Replace(" ", string.Empty);
+        if (normalizedEntered.Contains(normalizedExpected, StringComparison.OrdinalIgnoreCase))
+        {
+          return;
+        }
+      }
     }
     public void EnterDataInCountTextbox(string data) => ActionsHelper.SendKeys(_byCountTxtBox, data);
 
@@ -292,12 +309,12 @@ namespace hcui_e2e.Pages.ItemLibrary
     {
       try
       {
-        _byCatalogNumber = By.CssSelector("[data-test-field = 'itemProps.catalogNumber']");
+        _byCatalogNumber = By.CssSelector("[data-test-field='itemProps.catalogNumber'], [data-test-field='catalogNumber']");
         return ActionsHelper.ReturnText(_byCatalogNumber, index: index);
       }
       catch (StaleElementReferenceException)
       {
-        _byCatalogNumber = By.CssSelector("[data-test-field = 'itemProps.catalogNumber']");
+        _byCatalogNumber = By.CssSelector("[data-test-field='itemProps.catalogNumber'], [data-test-field='catalogNumber']");
         return ActionsHelper.ReturnText(_byCatalogNumber, index: index);
       }
     }
@@ -539,3 +556,5 @@ namespace hcui_e2e.Pages.ItemLibrary
     #endregion Methods
   }
 }
+
+

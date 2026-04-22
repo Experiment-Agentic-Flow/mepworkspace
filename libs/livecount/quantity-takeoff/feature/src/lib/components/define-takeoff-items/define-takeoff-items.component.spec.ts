@@ -33,16 +33,24 @@ describe('DefineTakeoffItemsComponent', () => {
     mockModelsApi = {
       models$: of([
         {
-          name: 'Model1',
           id: '12345',
+          estimateId: '',
+          status: '',
           groupingDefinition: ['A', 'B'],
+          selectedItemTypes: [],
           activeProperties: [...mockActiveProperties],
+          activeVersion: { connectVersionId: '1', connectFileId: '', name: 'Model1', versionNumber: 1, isModelConverted: false, uploadedAt: '' },
+          versions: [],
         } as Model3D,
         {
-          name: 'Model2',
           id: '67890',
+          estimateId: '',
+          status: '',
           groupingDefinition: ['A'],
+          selectedItemTypes: [],
           activeProperties: [...mockActiveProperties],
+          activeVersion: { connectVersionId: '1', connectFileId: '', name: 'Model2', versionNumber: 1, isModelConverted: false, uploadedAt: '' },
+          versions: [],
         } as Model3D,
       ]),
       updateModels: jest.fn(),
@@ -116,10 +124,14 @@ describe('DefineTakeoffItemsComponent', () => {
       // Setup - Create a model with undefined groupingDefinition to test default behavior
       (mockModelsApi.models$ as any) = of([
         {
-          name: 'ModelWithoutDefinition',
           id: 'test123',
+          estimateId: '',
+          status: '',
           groupingDefinition: undefined,
+          selectedItemTypes: [],
           activeProperties: [...mockActiveProperties],
+          activeVersion: { connectVersionId: '1', connectFileId: '', name: 'ModelWithoutDefinition', versionNumber: 1, isModelConverted: false, uploadedAt: '' },
+          versions: [],
         } as Model3D,
       ]);
 

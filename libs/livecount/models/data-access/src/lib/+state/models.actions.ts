@@ -1,7 +1,9 @@
 import {
   AddModelDetails,
+  AddModelVersionDetails,
   Model3D,
   Update3DModelRequest,
+  UpdateModelVersionFieldRequest,
 } from '@hcworkspace/livecount/models/model';
 import { createAction, props } from '@ngrx/store';
 
@@ -15,6 +17,9 @@ export enum ModelsActionTypes {
   updateModels = '[Models] Update Models',
   updateModelsSuccess = '[Models] Update Models Success',
   updateModelsError = '[Models] Update Models Error',
+  updateModelVersionField = '[Models] Update Model Version Field',
+  updateModelVersionFieldSuccess = '[Models] Update Model Version Field Success',
+  updateModelVersionFieldError = '[Models] Update Model Version Field Error',
   selectedModel = '[Models] Selected Model',
   resetModel3DTakeoffItemsAdded = '[Models] Reset Model 3D Takeoff Items Added',
   handleModelConversionFailure = '[Models] Handle Model Conversion Failure',
@@ -23,8 +28,11 @@ export enum ModelsActionTypes {
   deleteModelsFailure = '[Models] Delete Models Failure',
   createDeleteModelsSignalRConnection = '[Models] Create Delete Models SignalR Connection',
   disconnectDeleteModelsSignalR = '[Models] Disconnect Delete Models SignalR',
-  updateJobModelFileDownloadUrl = '[Models] Update Job Model File Download URL',
+  handleModelConversionSuccess = '[Models] Handle Model Conversion Success',
   updateModelConversionInProgress = '[Models] Update Model Conversion In Progress',
+  addModelVersion = '[Models] Add Model Version',
+  addModelVersionSuccess = '[Models] Add Model Version Success',
+  addModelVersionError = '[Models] Add Model Version Error',
 }
 export const loadModels = createAction(
   ModelsActionTypes.LoadModels,
@@ -46,11 +54,23 @@ export const updateModelsSuccess = createAction(
   ModelsActionTypes.updateModelsSuccess,
   props<{ update3DModelsRequest: Update3DModelRequest[] }>()
 );
-export const updateJobModelFileDownloadUrl = createAction(
-  ModelsActionTypes.updateJobModelFileDownloadUrl,
-  props<{ jobModelId: string; downloadUrl: string }>()
+export const handleModelConversionSuccess = createAction(
+  ModelsActionTypes.handleModelConversionSuccess,
+  props<{ jobModelId: string }>()
 );
 export const updateModelsError = createAction(ModelsActionTypes.updateModelsError, props<{ error: any }>());
+export const updateModelVersionField = createAction(
+  ModelsActionTypes.updateModelVersionField,
+  props<{ request: UpdateModelVersionFieldRequest }>()
+);
+export const updateModelFieldSuccess = createAction(
+  ModelsActionTypes.updateModelVersionFieldSuccess,
+  props<{ request: UpdateModelVersionFieldRequest }>()
+);
+export const updateModelFieldError = createAction(
+  ModelsActionTypes.updateModelVersionFieldError,
+  props<{ error: any }>()
+);
 export const selectedModel = createAction(ModelsActionTypes.selectedModel, props<{ connectFileId: string }>());
 export const resetModel3DTakeoffItemsAdded = createAction(ModelsActionTypes.resetModel3DTakeoffItemsAdded);
 export const deleteModels = createAction(ModelsActionTypes.deleteModels, props<{ modelIds: string[] }>());
@@ -67,6 +87,18 @@ export const updateModelConversionInProgress = createAction(
   props<{ percentage: number }>()
 );
 
+export const addModelVersion = createAction(
+  ModelsActionTypes.addModelVersion,
+  props<{ details: AddModelVersionDetails }>()
+);
+export const addModelVersionSuccess = createAction(
+  ModelsActionTypes.addModelVersionSuccess,
+  props<{ model: Model3D }>()
+);
+export const addModelVersionError = createAction(
+  ModelsActionTypes.addModelVersionError,
+  props<{ error: any }>()
+);
 
 export const createDeleteModelsSignalRConnection = createAction(ModelsActionTypes.createDeleteModelsSignalRConnection);
 

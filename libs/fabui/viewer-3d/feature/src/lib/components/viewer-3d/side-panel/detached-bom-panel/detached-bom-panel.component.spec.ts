@@ -147,6 +147,86 @@ describe('DetachedBOMPanelComponent', () => {
 		expect(component.items()).toEqual(incomingItems);
 	}));
 
+	it('should store session token when opener sends a valid message', () => {
+		fixture.detectChanges();
+		sessionStorage.removeItem('fabui_session_token');
+
+		const openerRef = {} as Window;
+		const originalOpener = window.opener;
+		Object.defineProperty(window, 'opener', {
+			configurable: true,
+			value: openerRef,
+		});
+
+		window.dispatchEvent(
+			new MessageEvent('message', {
+				origin: window.location.origin,
+				data: { type: 'FABUI_SESSION_TOKEN', token: 'token-123' },
+				source: openerRef,
+			})
+		);
+
+		expect(sessionStorage.getItem('fabui_session_token')).toBe('token-123');
+
+		Object.defineProperty(window, 'opener', {
+			configurable: true,
+			value: originalOpener,
+		});
+	});
+
+	it('should ignore token message when opener is missing', () => {
+		fixture.detectChanges();
+		sessionStorage.removeItem('fabui_session_token');
+
+		const originalOpener = window.opener;
+		Object.defineProperty(window, 'opener', {
+			configurable: true,
+			value: null,
+		});
+
+		window.dispatchEvent(
+			new MessageEvent('message', {
+				origin: window.location.origin,
+				data: { type: 'FABUI_SESSION_TOKEN', token: 'token-ignored' },
+				source: window,
+			})
+		);
+
+		expect(sessionStorage.getItem('fabui_session_token')).toBeNull();
+
+		Object.defineProperty(window, 'opener', {
+			configurable: true,
+			value: originalOpener,
+		});
+	});
+
+	it('should ignore token message when source does not match opener', () => {
+		fixture.detectChanges();
+		sessionStorage.removeItem('fabui_session_token');
+
+		const openerRef = {} as Window;
+		const originalOpener = window.opener;
+		Object.defineProperty(window, 'opener', {
+			configurable: true,
+			value: openerRef,
+		});
+
+		window.dispatchEvent(
+			new MessageEvent('message', {
+				origin: window.location.origin,
+				data: { type: 'FABUI_SESSION_TOKEN', token: 'token-ignored' },
+				source: window,
+			})
+		);
+
+		expect(sessionStorage.getItem('fabui_session_token')).toBeNull();
+
+		Object.defineProperty(window, 'opener', {
+			configurable: true,
+			value: originalOpener,
+		});
+	});
+
 	it('should ignore DATA_UPDATE payload when it is not an array', fakeAsync(() => {
 		fixture.detectChanges();
 		const channel = BroadcastChannelMock.instances[0];
@@ -161,6 +241,18 @@ describe('DetachedBOMPanelComponent', () => {
 
 		expect(component.items()).toEqual(sampleItems);
 	}));
+
+	it('should skip broadcast channel setup when BroadcastChannel is unavailable', () => {
+		const original = globalThis.BroadcastChannel;
+		(globalThis as unknown as { BroadcastChannel?: typeof BroadcastChannel }).BroadcastChannel = undefined;
+
+		const newFixture = TestBed.createComponent(DetachedBOMPanelComponent);
+
+		expect(() => newFixture.detectChanges()).not.toThrow();
+		expect(BroadcastChannelMock.instances).toHaveLength(0);
+
+		(globalThis as unknown as { BroadcastChannel?: typeof BroadcastChannel }).BroadcastChannel = original;
+	});
 
 	it('should broadcast grid state change when relevant option changes', fakeAsync(() => {
 		fixture.detectChanges();
@@ -298,6 +390,20 @@ describe('DetachedBOMPanelComponent', () => {
 		expect(mockFacade.getBillOfMaterials).toHaveBeenCalledTimes(2);
 	});
 
+	it('should route header toolbar actions to attach and refresh handlers', () => {
+		fixture.detectChanges();
+		const attachSpy = jest.spyOn(component, 'attachPanel').mockImplementation(() => undefined);
+		const refreshSpy = jest.spyOn(component, 'refreshData').mockImplementation(() => undefined);
+
+		component.onHeaderToolSelected({ id: 'attach' });
+		component.onHeaderToolSelected({ id: 'refresh' });
+
+		expect(attachSpy).toHaveBeenCalledTimes(1);
+		expect(refreshSpy).toHaveBeenCalledTimes(1);
+
+		attachSpy.mockRestore();
+		refreshSpy.mockRestore();
+	});
 	it('should attach panel and close window', fakeAsync(() => {
 		fixture.detectChanges();
 		const channel = BroadcastChannelMock.instances[0];
@@ -361,3 +467,6 @@ describe('DetachedBOMPanelComponent', () => {
 		warnSpy.mockRestore();
 	}));
 });
+
+
+

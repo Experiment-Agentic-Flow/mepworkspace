@@ -235,7 +235,7 @@
   }
 }
 
-:host ::ng-deep .mep-grid-compact-selector {
+:host ::ng-deep .mep-grid-compact.mep-grid-compact-selector {
   .dx-datagrid-text-content {
     padding: 12px 16px !important;
     vertical-align: middle;
@@ -252,20 +252,20 @@
         td {
           &:first-child {
             padding: 0;
-            background-color: colors.$col_neutral_white !important;
+            background-color: colors.$col_neutral_white;
 
             > div.dx-template-wrapper {
-              background-color: colors.$col_neutral_white !important;
+              background-color: colors.$col_neutral_white;
             }
           }
         }
 
         &.dx-state-hover td:first-child,
         &.dx-selection td:first-child {
-          background-color: table.$tb_compact_selected_row_background_color !important;
+          background-color: table.$tb_compact_selected_row_background_color;
 
           > div.dx-template-wrapper {
-            background-color: table.$tb_compact_selected_row_background_color !important;
+            background-color: table.$tb_compact_selected_row_background_color;
           }
         }
       }

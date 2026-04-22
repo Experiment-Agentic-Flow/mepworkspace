@@ -68,7 +68,6 @@
       "subContractors": "Sub-contractors"
     },
     "filters": {
-      "all": "All",
       "allocated": "Allocated",
       "partlyAllocated": "Partly allocated",
       "notAllocated": "Not allocated"
@@ -102,6 +101,9 @@
     "clearValuesTooltipDisabled": "To clear values, select one or more breakdowns",
     "multipleValues": "< Multiple values >",
     "costAllocationHeader": "Cost allocation",
-    "amountDistributed": "Amount distributed"
+    "amountDistributed": "Amount distributed",
+    "fillBalance": "Fill Balance",
+    "fillBalanceTooltipEnabled": "Allocate remaining cost evenly to selected breakdowns",
+    "fillBalanceTooltipDisabled": "Select rows to allocate remaining cost evenly"
   }
 }

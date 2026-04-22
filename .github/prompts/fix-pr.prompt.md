@@ -1,6 +1,6 @@
 ---
 agent: 'Angular Reviewer'
-tools: ['read', 'edit', 'search', 'nx-mcp-server/*', 'agent', 'bitbucket/*']
+tools: ['read', 'edit', 'search', 'nx-mcp-server/*', 'agent', 'bitbucket/*', 'execute']
 description: 'Analyze and fix pull request feedback based on PR ID from Bitbucket'
 argument-hint: '<PR_ID> [--dry-run] [--skip-tests]'
 ---

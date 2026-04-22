@@ -40,7 +40,7 @@
               background: $col_neutral_gray_light;
               color: $col_neutral_gray_10;
               font-size: $font-size-14;
-              font-weight: 700;
+              font-weight: $font-weight-semi-bold;
               margin-top: 0;
               height: 100%;
             }
@@ -100,6 +100,10 @@
               }
             }
           }
+        }
+
+        .dx-datagrid-focus-overlay {
+          border: none;
         }
       }
     }

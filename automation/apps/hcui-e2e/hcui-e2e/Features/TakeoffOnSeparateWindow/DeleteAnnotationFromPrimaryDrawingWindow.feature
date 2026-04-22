@@ -28,7 +28,7 @@ Scenario: Estimator deletes a Length annotation using shift in Primary Drawing W
 		  | regionIndustry |
 		  | USElec         |
 
-@p1
+@p1 @beethoven
 Scenario: Estimator deletes using shift a Length and Count based Trimble Assembly in Primary Drawing Window
    Given the estimator for <regionIndustry> has logged in
    And the estimator takeoff a Length and Count Assembly item in Graphical Takeoff
@@ -66,7 +66,7 @@ Scenario: Estimator deletes a Length annotation from context menu in Primary Dra
 		  | regionIndustry |
 		  | USElec         |
 
-@p1
+@p1 @beethoven
 Scenario: Estimator deletes from context menu a Length and Count based Trimble Assembly in Primary Drawing Window
    Given the estimator for <regionIndustry> has logged in
    And the estimator takeoff a Length and Count Assembly item in Graphical Takeoff

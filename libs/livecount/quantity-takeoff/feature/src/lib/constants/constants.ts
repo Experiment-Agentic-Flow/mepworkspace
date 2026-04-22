@@ -13,7 +13,7 @@ export const clearSelectedAnnotation: string = 'clearSelectedAnnotation';
 export const CORE_CONNECT_FILE_ITEM_ATTRIBUTES: (keyof ConnectFileItem)[] = [
   'id',
   'parentId',
-  'referenceId',
+  'connectFileId',
   'jobModelId',
   'sourceFileId',
   'estimateId',

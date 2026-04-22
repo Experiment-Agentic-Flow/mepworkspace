@@ -1,0 +1,37 @@
+<dialog #dialog class="api-messages-alert" [ngClass]="activeAlertClass()">
+	@if (presenter.activeAlert(); as alert) {
+		<div class="api-messages-alert__content" role="alertdialog" aria-modal="true">
+			<header class="api-messages-alert__header">
+				<h2 class="api-messages-alert__title">{{ alert.title || 'Message' }}</h2>
+			</header>
+			<section class="api-messages-alert__body">
+				<p class="api-messages-alert__message">{{ getAlertMessage(alert) }}</p>
+				@if (alert.details) {
+					<ul class="api-messages-alert__details">
+						@for (entry of alert.details | keyvalue; track entry.key) {
+							<li class="api-messages-alert__detail-item">
+								<strong class="api-messages-alert__detail-key">{{ entry.key }}</strong>
+								<ul class="api-messages-alert__detail-list">
+									@for (detail of entry.value; track detail) {
+										<li class="api-messages-alert__detail-text">{{ detail }}</li>
+									}
+								</ul>
+							</li>
+						}
+					</ul>
+				}
+			</section>
+			<footer class="api-messages-alert__footer">
+				<modus-wc-button
+					color="primary"
+					size="md"
+					type="button"
+					variant="filled"
+					(buttonClick)="presenter.closeAlert()"
+				>
+					{{ alert.options?.confirmText || 'Close' }}
+				</modus-wc-button>
+			</footer>
+		</div>
+	}
+</dialog>

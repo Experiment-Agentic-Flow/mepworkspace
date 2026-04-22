@@ -1,75 +1,26 @@
 @use 'trimbleThemes/theme.scss' as *;
 
-:host ::ng-deep .measure-form-container {
+:host ::ng-deep .measure-container {
   display: flex;
+  gap: 8px;
+
+  > * {
+    flex: 1;
+  }
+
+  .clear-button {
+    position: sticky;
+    float: right;
+    margin-top: -24px;
+    margin-right: 4px;
+  }
 
   #measureType {
     min-width: 126px;
   }
 
-  .disabledInput {
-    background-color: #ddddee;
-  }
-
-  .measure-type-div {
-    margin-top: 4px;
-    margin-right: 4px;
-  }
-
-  .with-type-selector-parent {
-    width: 60%;
-    margin: 4px;
-  }
-  .no-type-selector-parent {
-    display: flex;
-    margin-right: -8px;
-    margin-left: -8px;
-  }
-  .no-type-selector-child {
-    width: 50%;
-    margin-right: 8px;
-    margin-left: 8px;
-  }
-
-  .count-length-div {
-    .clear-button {
-      position: sticky;
-      float: right;
-      margin-top: -24px;
-      margin-right: 4px;
-    }
-
-    .length-input,
-    .count-input {
-      border-radius: 0;
-      outline: none;
-      border: 1px solid $col_neutral_gray_1;
-      height: $spacing-05;
-
-      & div.dx-texteditor-container {
-        height: $spacing-05;
-      }
-
-      & div.dx-texteditor-input-container {
-        height: $spacing-05;
-        width: 100%;
-        & input {
-          height: $spacing-05;
-          min-height: $spacing-05;
-          width: 100%;
-          border-radius: 0;
-          font-weight: $font-weight-regular;
-          font-size: $font-size-14;
-          color: $col_trimble_brand_neutral_gray;
-        }
-      }
-
-      & div.dx-placeholder {
-        color: $col_neutral_gray_5;
-        font-size: $font-size-14;
-        font-style: $font-style-italic;
-        font-weight: $font-weight-regular;
-      }
-    }
+  .ng-select-container {
+    border-radius: 4px;
+    border-color: $col_neutral_gray_6;
   }
 }

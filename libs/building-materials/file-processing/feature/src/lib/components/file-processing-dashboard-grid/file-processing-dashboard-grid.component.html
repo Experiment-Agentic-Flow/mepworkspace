@@ -53,14 +53,14 @@
     <dxi-column caption="File Name" dataField="fileName" [minWidth]="300" />
     <dxi-column caption="Manufacturer" dataField="manufacturerName" [minWidth]="200" />
     <dxi-column alignment="left" caption="UCC" dataField="manufacturerUccNumber" />
-    <dxi-column caption="Status" cellTemplate="statusTemplate" dataField="status" [minWidth]="200" />
+    <dxi-column caption="Status" cellTemplate="statusTemplate" dataField="status" [minWidth]="250" />
     <div *dxTemplate="let cell of 'statusTemplate'">
-      <div [class]="'status-cell ' + (cell.value?.toLowerCase() || '')" [id]="'file-name-' + cell.data.fileId">
+      <div [class]="'status-cell ' + (cell.data | fileJobStatusClass)" [id]="'file-name-' + cell.data.fileId">
         <modus-wc-icon
           custom-class="status-icon mr-1"
           size="xs"
           [name]="cell.data | fileJobStatusIcon"
-          [variant]="cell.value === FileJobStatus.InProgress ? 'outlined' : 'solid'"
+          [variant]="cell.data | fileJobStatusVariant"
         ></modus-wc-icon>
         <span class="status-label">{{
           cell.value === FileJobStatus.InProgress
@@ -140,7 +140,7 @@
         custom-class="open-btn"
         size="sm"
         [disabled]="isOpenDisabled(cell.data)"
-        (click)="openStep(cell.data)"
+        (buttonClick)="openStep(cell.data)"
       >
         <modus-wc-icon name="arrow_next" size="xs"></modus-wc-icon>Open</modus-wc-button
       >

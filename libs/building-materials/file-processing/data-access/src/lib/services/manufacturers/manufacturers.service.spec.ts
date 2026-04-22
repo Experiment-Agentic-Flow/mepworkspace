@@ -1,7 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { ManufacturerResponse } from '@hcworkspace/building-materials/file-processing/model';
+import { Manufacturer } from '@hcworkspace/building-materials/file-processing/model';
 import { CONTENT_BASE_URI } from '@hcworkspace/building-materials/file-processing/tokens';
 
 import { ManufacturersService } from './manufacturers.service';
@@ -27,36 +27,19 @@ describe('ManufacturersService', () => {
   });
 
   describe('getManufacturers', () => {
-    const mockResponse: ManufacturerResponse = {
-      items: [{ id: '1', name: 'Acme' }],
-      itemCount: 1,
-      pageNumber: 1,
-      pageSize: 100,
-      totalItems: 1,
-      totalPages: 1,
-    };
+    const mockResponse: Manufacturer[] = [{ id: '1', name: 'Acme' }];
 
-    it('should GET from /Manufacturers with the provided searchText', () => {
-      let result: ManufacturerResponse | undefined;
+    it('should GET from /Manufacturers without query params', () => {
+      let result: Manufacturer[] | undefined;
 
-      service.getManufacturers('acme').subscribe((res) => (result = res));
+      service.getManufacturers().subscribe((res) => (result = res));
 
-      const req = httpController.expectOne((r) => r.url === `${baseUri}/Manufacturers`);
+      const req = httpController.expectOne(`${baseUri}/Manufacturers`);
       expect(req.request.method).toBe('GET');
-      expect(req.request.params.get('searchText')).toBe('acme');
-      expect(req.request.params.get('pageNumber')).toBe('1');
-      expect(req.request.params.get('pageSize')).toBe('100');
+      expect(req.request.params.keys()).toHaveLength(0);
       req.flush(mockResponse);
 
       expect(result).toEqual(mockResponse);
-    });
-
-    it('should use empty string as default searchText', () => {
-      service.getManufacturers().subscribe();
-
-      const req = httpController.expectOne((r) => r.url === `${baseUri}/Manufacturers`);
-      expect(req.request.params.get('searchText')).toBe('');
-      req.flush(mockResponse);
     });
   });
 });

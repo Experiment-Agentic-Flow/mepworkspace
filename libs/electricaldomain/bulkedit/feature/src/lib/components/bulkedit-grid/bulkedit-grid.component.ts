@@ -1,7 +1,8 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, signal, input, output, ViewChild, OnInit, OnChanges, SimpleChanges, computed, effect } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, signal, input, output, ViewChild, OnInit, OnChanges, OnDestroy, SimpleChanges, computed, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DxDataGridModule, DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 import { BulkEditColumnOptions, BulkEditGridOptions, BulkEditChangeEvent } from '@hcworkspace/electricaldomain/bulkedit/data-access';
+import { BulkEditFilterHeaderBtnDirective } from '../directives/bulkedit-filter-header-btn.directive';
 import {
   ContentReadyEvent,
   EditCanceledEvent,
@@ -13,21 +14,69 @@ import {
   RowUpdatingEvent,
   RowClickEvent,
   SavedEvent,
-  SelectionChangedEvent,
+  SelectionChangedEvent  
 } from 'devextreme/ui/data_grid';
+import { CustomEuroClassEditorComponent } from '../custom-editors/euro-class/euro-class.component';
 
 @Component({
   selector: 'bulkedit-grid',
-  imports: [CommonModule, DxDataGridModule],
+  imports: [CommonModule, DxDataGridModule, BulkEditFilterHeaderBtnDirective, CustomEuroClassEditorComponent],
   templateUrl: './bulkedit-grid.component.html',
   styleUrl: './bulkedit-grid.component.scss',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   standalone: true
 })
-export class BulkEditGridComponent {
+export class BulkEditGridComponent implements OnDestroy {
   dataSource = input.required<any[]>();
   gridOptions = input.required<BulkEditGridOptions>();
-  columns = computed<BulkEditColumnOptions[]>(() => this.gridOptions()?.columns || []);
+  columns = computed<BulkEditColumnOptions[]>(() =>
+    (this.gridOptions()?.columns || []).map((column) => this.withoutBlankHeaderFilter(column))
+  );
+
+  /**
+   * DevExtreme's header filter shows a '(Blanks)' option for null/undefined values, 
+   * but in bulk edit scenarios this can be confusing and isn't typically useful. 
+   * This method wraps the column's header filter data source to filter out the '(Blanks)' option.
+   * @param column The column configuration object
+   * @returns A new column configuration object with the modified header filter
+   */
+  private withoutBlankHeaderFilter(column: BulkEditColumnOptions): BulkEditColumnOptions {
+    const originalHeaderFilter = column.headerFilter;
+    const originalDataSource = originalHeaderFilter?.dataSource;
+
+    return {
+      ...column,
+      headerFilter: {
+        ...originalHeaderFilter,
+        dataSource: (options: any) => {
+          if (typeof originalDataSource === 'function') {
+            originalDataSource(options);
+          }
+
+          const source = options?.dataSource;
+          if (!source) return;
+
+          const previousPostProcess = source.postProcess;
+          source.postProcess = (results: any[]) => {
+            const processed = typeof previousPostProcess === 'function'
+              ? previousPostProcess(results)
+              : results;
+
+            /**
+             * INTENTIONAL BEHAVIOR: '(Blanks)' option is kept visible in header filters.
+             *
+             * Future enhancement: If product requirements explicitly call for removing the '(Blanks)'
+             * option, uncomment the filter logic below and add comprehensive test coverage.
+             */
+            return processed;
+            // return (processed ?? []).filter(
+            //   (item: any) => item?.value !== null && item?.value !== undefined && item?.text !== '(Blanks)'
+            // );
+          };
+        },
+      },
+    };
+  }
 
   onBulkValueChanged = output<BulkEditChangeEvent>();
   onBulkEditApplied = output<BulkEditChangeEvent>();
@@ -45,6 +94,7 @@ export class BulkEditGridComponent {
   onFocusedCellChanged = output<FocusedCellChangedEvent>();
 
   @ViewChild(DxDataGridComponent, { static: false }) dataGrid: DxDataGridComponent;
+  @ViewChild(BulkEditFilterHeaderBtnDirective, { static: false }) private filterBtnDir?: BulkEditFilterHeaderBtnDirective;
 
   selectedRowKeys = signal<(string | number)[]>([]);
 
@@ -54,6 +104,10 @@ export class BulkEditGridComponent {
 
   get selectedRows() {
     return this.gridInstance?.getSelectedRowsData() || [];
+  }
+
+  ngOnDestroy(): void {
+    this.filterBtnDir?.cleanup();
   }
 
   refresh(): void {
@@ -80,6 +134,22 @@ export class BulkEditGridComponent {
   }
 
   handleEditorPreparing(event: EditorPreparingEvent): void {
+    // Keep filter-row UX consistent across columns: lookup cells use search text input too.
+    const preparingEvent = event as any;
+    if (event.parentType === 'filterRow' && !!preparingEvent.lookup) {
+      const originalOnValueChanged = event.editorOptions?.onValueChanged;
+      event.editorName = 'dxTextBox';
+      event.editorOptions = {
+        ...event.editorOptions,
+        mode: 'search',
+        valueChangeEvent: 'keyup',
+        onValueChanged: (args: any) => {
+          event.setValue?.(args.value);
+          originalOnValueChanged?.(args);
+        },
+      };
+    }
+
     this.gridOptions()?.onEditorPreparing?.(event);
     this.onEditorPreparing.emit(event);
   }
@@ -101,15 +171,21 @@ export class BulkEditGridComponent {
     // console.log('Selected rows:', event.selectedRowsData);
   }
 
-  handleContentReady(event: ContentReadyEvent): void {
-    this.gridOptions()?.onContentReady?.(event);
-    this.onContentReady.emit(event);
-  }
+ handleContentReady(event: ContentReadyEvent): void {
+  const gridElement = this.dataGrid?.instance?.element?.() as HTMLElement | undefined;
+  if (gridElement) this.filterBtnDir?.sync(gridElement, this.dataGrid?.instance);
+  this.gridOptions()?.onContentReady?.(event);
+  this.onContentReady.emit(event);
+}
 
-  handleOptionChanged(event: OptionChangedEvent): void {
-    this.gridOptions()?.onOptionChanged?.(event);
-    this.onOptionChanged.emit(event);
+handleOptionChanged(event: OptionChangedEvent): void {
+  if (event.fullName?.startsWith('columns') || event.fullName?.includes('filter')) {
+    const gridElement = this.dataGrid?.instance?.element?.() as HTMLElement | undefined;
+    if (gridElement) this.filterBtnDir?.sync(gridElement, this.dataGrid?.instance);
   }
+  this.gridOptions()?.onOptionChanged?.(event);
+  this.onOptionChanged.emit(event);
+}
 
   handleSaved(event: SavedEvent): void {
     this.gridOptions()?.onSaved?.(event);

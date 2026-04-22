@@ -1,0 +1,6 @@
+@use 'trimbleThemes/core/mixins' as *;
+
+.header-details-container {
+  @include contentStack;
+  width: 50%;
+}

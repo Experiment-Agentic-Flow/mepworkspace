@@ -1,5 +1,4 @@
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
-import { QuantityTakeoffManagerFacade } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
@@ -15,7 +14,6 @@ describe('ConnectViewerFeatureStateService', () => {
   let projectsFacade: ProjectsFacade;
   let modelsFacade: ModelsFacade;
   let estimatesFacade: EstimatesFacade;
-  let quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade;
 
   beforeEach(() => {
     mepAuthenticateFacade = MockService(MepAuthenticateFacade, {
@@ -35,10 +33,6 @@ describe('ConnectViewerFeatureStateService', () => {
       selectedEstimateId$: of('estimate-id'),
     });
 
-    quantityTakeoffManagerFacade = MockService(QuantityTakeoffManagerFacade, {
-      selectedRowItem$: of(),
-    });
-
     TestBed.configureTestingModule({
       providers: [
         ConnectViewerFeatureStateService,
@@ -46,7 +40,6 @@ describe('ConnectViewerFeatureStateService', () => {
         { provide: ProjectsFacade, useValue: projectsFacade },
         { provide: ModelsFacade, useValue: modelsFacade },
         { provide: EstimatesFacade, useValue: estimatesFacade },
-        { provide: QuantityTakeoffManagerFacade, useValue: quantityTakeoffManagerFacade },
       ],
     });
   });
@@ -94,17 +87,20 @@ describe('ConnectViewerFeatureStateService', () => {
       {
         id: 'modelID',
         estimateId: '',
-        connectFileId: '',
-        name: '3D Model File Name',
-        thumbnailPath: '',
-        createdDate: '',
         status: '',
-        groupProperties: [],
-        itemTypes: [],
-        modelProperties: [],
-        customerId: 'CustomerId',
-        projectId: 'ProjectId',
-        versionId: '1',
+        groupingDefinition: [],
+        selectedItemTypes: [],
+        activeProperties: [],
+        activeVersion: {
+          connectVersionId: '1',
+          connectFileId: '',
+          name: '3D Model File Name',
+          versionNumber: 1,
+          isModelConverted: false,
+          uploadedAt: '',
+          thumbnailPath: '',
+        },
+        versions: [],
       },
     ];
     it(`should provide value in allModels$`, () => {
@@ -123,27 +119,5 @@ describe('ConnectViewerFeatureStateService', () => {
         subject.selectedEstimateId$.subscribe((selectedEstimateId) => expect(selectedEstimateId).toEqual(value));
       })
     );
-  });
-  describe('selectedRowItem$', () => {
-    let quantityTakeoffItem: QuantityTakeoffItem = {
-      id: 'id',
-      itemDescription: 'itemDescription',
-      itemType: 'itemTypeId',
-      estimateId: 'estimateId',
-      referenceId: 'connectFileId',
-      model3DItemIdIndex: {
-        id: 'id',
-        idx: 0,
-      },
-      origin: OriginType.model3D,
-    };
-    it(`should provide value in selectedRowItem$`, () => {
-      const quantityTakeoffManagerFacadeStub = TestBed.inject(
-        QuantityTakeoffManagerFacade
-      ) as QuantityTakeoffManagerFacade;
-      quantityTakeoffManagerFacadeStub.selectedRowItem$ = of(quantityTakeoffItem);
-      const subject = TestBed.inject(ConnectViewerFeatureStateService);
-      subject.selectedRowItem$.subscribe((selectedRowItem) => expect(selectedRowItem).toEqual(quantityTakeoffItem));
-    });
   });
 });

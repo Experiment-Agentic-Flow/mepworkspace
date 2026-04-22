@@ -5,10 +5,14 @@ import { Store, StoreModule } from '@ngrx/store';
 import { firstValueFrom } from 'rxjs';
 
 import {
+  ExportParameters,
+  FieldSet,
   FileGenerationEntity,
+  Format,
   Manufacturer,
   PublicationType,
 } from '@hcworkspace/building-materials-publications/file-generation/model';
+import { CONTENT_BASE_URI } from '@hcworkspace/building-materials-publications/file-generation/tokens';
 import * as FileGenerationActions from './file-generation.actions';
 import { FileGenerationEffects } from './file-generation.effects';
 import { FileGenerationFacade } from './file-generation.facade';
@@ -39,30 +43,20 @@ describe('FileGenerationFacade', () => {
   ];
   const manufacturers: Manufacturer[] = [
     {
-      id: '0',
+      docSelectKey: 1,
+      publicationKey: 1,
       publicationType: 'ED',
       formatName: 'Format A',
+      formatId: 1,
       fieldSetName: 'Field Set A',
+      fieldSetId: 1,
       section: 'Section A',
-      page: 1,
+      page: '1',
       manufacturerName: 'Manufacturer A',
       subtitle: 'Subtitle A',
       manufacturerUCC: 'UCC-A',
       tscZone: 'TSC-A',
       manufacturerZone: 'MFG-A',
-      issueDate: '2026-03-24',
-    },
-    {
-      id: '1',
-      publicationType: 'ES',
-      formatName: 'Format B',
-      fieldSetName: 'Field Set B',
-      section: 'Section B',
-      page: 2,
-      manufacturerName: 'Manufacturer B',
-      manufacturerUCC: 'UCC-B',
-      tscZone: 'TSC-B',
-      manufacturerZone: 'MFG-B',
       issueDate: '2026-03-24',
     },
   ];
@@ -82,7 +76,10 @@ describe('FileGenerationFacade', () => {
         imports: [StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule],
       })
       class RootModule {}
-      TestBed.configureTestingModule({ imports: [RootModule] });
+      TestBed.configureTestingModule({
+        imports: [RootModule],
+        providers: [{ provide: CONTENT_BASE_URI, useValue: 'url' }],
+      });
 
       store = TestBed.inject(Store);
       facade = TestBed.inject(FileGenerationFacade);
@@ -164,12 +161,54 @@ describe('FileGenerationFacade', () => {
       expect(dispatchSpy).toHaveBeenCalledWith(FileGenerationActions.loadPublicationTypes());
     });
 
-    it('should dispatch loadManufacturers action when getManufacturers() is called', () => {
+    it('should dispatch loadExports action when getExports() is called', () => {
       const dispatchSpy = jest.spyOn(store, 'dispatch');
 
-      facade.getManufacturers();
+      facade.getExports();
 
-      expect(dispatchSpy).toHaveBeenCalledWith(FileGenerationActions.loadManufacturers());
+      expect(dispatchSpy).toHaveBeenCalledWith(FileGenerationActions.loadExports());
+    });
+
+    it('should dispatch loadManufacturers action when getManufacturers() is called', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const publicationKey = 1;
+
+      facade.getManufacturers(publicationKey);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(FileGenerationActions.loadManufacturers({ publicationKey }));
+    });
+
+    it('should dispatch loadFormats action when getFormats() is called', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      facade.getFormats();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(FileGenerationActions.loadFormats());
+    });
+
+    it('should dispatch loadFieldSets action when getFieldSets() is called', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      facade.getFieldSets();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(FileGenerationActions.loadFieldSets());
+    });
+
+    it('should dispatch createExport action when createExport() is called', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const exportData = {
+        selectionId: 1,
+        manufacturerName: 'Test Manufacturer',
+        publicationType: 'ED',
+        formatId: 1,
+        fieldSetId: 1,
+        manufacturerUCC: '12345',
+        cancelDate: '03/30/2026',
+      } as ExportParameters;
+
+      facade.createExport(exportData);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(FileGenerationActions.createExport({ exportData }));
     });
 
     it('should handle loadFileGenerationFailure action', async () => {
@@ -266,6 +305,64 @@ describe('FileGenerationFacade', () => {
       store.dispatch(FileGenerationActions.loadManufacturersFailure({ error: 'Manufacturers error' }));
 
       result = await firstValueFrom(facade.manufacturers$);
+      expect(result).toEqual([]);
+    });
+
+    it('formats$ should return null before formats are loaded and then emit the loaded list', async () => {
+      const formats: Format[] = [
+        { key: 1, name: 'ED General' },
+        { key: 2, name: 'ES General' },
+      ];
+
+      let result = await firstValueFrom(facade.formats$);
+      expect(result).toBeNull();
+
+      store.dispatch(FileGenerationActions.loadFormatsSuccess({ formats }));
+
+      result = await firstValueFrom(facade.formats$);
+      expect(result).toEqual(formats);
+    });
+
+    it('formats$ should return empty list after loadFormatsFailure', async () => {
+      const formats: Format[] = [{ key: 1, name: 'ED General' }];
+
+      store.dispatch(FileGenerationActions.loadFormatsSuccess({ formats }));
+
+      let result = await firstValueFrom(facade.formats$);
+      expect(result).toEqual(formats);
+
+      store.dispatch(FileGenerationActions.loadFormatsFailure({ error: 'Formats error' }));
+
+      result = await firstValueFrom(facade.formats$);
+      expect(result).toEqual([]);
+    });
+
+    it('fieldSets$ should return null before field sets are loaded and then emit the loaded list', async () => {
+      const fieldSets: FieldSet[] = [
+        { key: 1, name: 'ED General' },
+        { key: 2, name: 'ES General' },
+      ];
+
+      let result = await firstValueFrom(facade.fieldSets$);
+      expect(result).toBeNull();
+
+      store.dispatch(FileGenerationActions.loadFieldSetsSuccess({ fieldSets }));
+
+      result = await firstValueFrom(facade.fieldSets$);
+      expect(result).toEqual(fieldSets);
+    });
+
+    it('fieldSets$ should return empty list after loadFieldSetsFailure', async () => {
+      const fieldSets: FieldSet[] = [{ key: 1, name: 'ED General' }];
+
+      store.dispatch(FileGenerationActions.loadFieldSetsSuccess({ fieldSets }));
+
+      let result = await firstValueFrom(facade.fieldSets$);
+      expect(result).toEqual(fieldSets);
+
+      store.dispatch(FileGenerationActions.loadFieldSetsFailure({ error: 'FieldSets error' }));
+
+      result = await firstValueFrom(facade.fieldSets$);
       expect(result).toEqual([]);
     });
   });

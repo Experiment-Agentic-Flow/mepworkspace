@@ -1,32 +1,39 @@
-# General Guidelines for working with Nx
+# Workspace Agent Policy
 
-- When running tasks (for example build, lint, test, e2e, etc.), always prefer running the task through `nx` (i.e. `nx run`, `nx run-many`, `nx affected`) instead of using the underlying tooling directly
-- You have access to the Nx MCP server and its tools, use them to help the user
-- When answering questions about the repository, use the Nx MCP workspace graph tooling first (commonly referenced as `nx_workspace`) to understand workspace architecture.
-- When working in individual projects, use Nx MCP project-detail tooling (commonly referenced as `nx_project_details`) to analyze structure and dependencies.
-- For Nx configuration and best-practices questions, use Nx MCP documentation tooling (commonly referenced as `nx_docs` in team docs) instead of assuming behavior.
-- If the user needs help with an Nx configuration or project graph error, use the Nx MCP workspace graph tooling (`nx_workspace` alias) to surface graph errors.
+## Purpose
 
-## Extended Nx MCP Tooling Guidelines
+This file defines workspace-wide rules for agents operating in this Nx monorepo.
 
-- **Generation:**
-  1. Use `nx_generators` to find schematics.
-  2. Check `nx_generator_schema` for arguments.
-  3. Open the UI using `nx_open_generate_ui`.
-  4. Read logs using `nx_read_generator_log` upon completion.
-- **Tasks (Build, Test, Lint):**
-  1. Use `nx_current_running_tasks_details` and `nx_current_running_task_output` to diagnose issues.
-  2. **Do not** offer to rerun "continuous" tasks.
-  3. To rerun a task, always execute `nx run <taskId>` in the terminal.
+## Nx-First Execution
 
-## Daily Workflow Snapshot
+- Prefer Nx-aware tooling and Nx commands over underlying tools when running build, lint, test, serve, e2e, graph, or generation tasks.
+- Prefer Nx MCP capabilities when available. If an MCP tool is unavailable, fall back to the equivalent Nx CLI command.
+- For repository architecture questions, inspect the workspace graph before inferring structure.
+- For project-specific work, inspect the owning project's targets and dependencies before running commands.
+- For Nx configuration or graph issues, use Nx graph or project inspection tools before suggesting fixes.
 
-- Pull latest changes, run `npm ci --legacy-peer-deps`, then execute `npx nx graph --focus <project>` when you need a dependency refresher.
-- Start feature work with `npx nx serve <app>`.
-- Keep Jest/Karma passing by running `npx nx test <project>`; use `npx nx affected --target=test` before pushing larger changes.
-- Format and lint prior to review: `npx nx format:write` and `npx nx lint <project>`.
+## Project Discovery
 
-## Code Generation & Snippets
+- Identify the owning app or library for each changed file before making code or task decisions.
+- Prefer targeted project runs for single-project changes.
+- Prefer affected-scope Nx commands for changes spanning multiple projects.
+- Before generation, inspect available generators and schema options rather than assuming defaults.
+- When creating new libraries, preserve repository tagging conventions such as `domain:*`, `type:*`, and `scope:lib`.
 
-- Reference `.github/prompts/snippet-ts.prompt.md` for curated Angular templates (`/snippet component`, `/snippet service`, `/snippet test`).
-- Ensure tags (`domain:*`, `type:*`, `scope:lib`) are set when generating new libraries.
+## Validation Defaults
+
+- After code changes, prefer targeted validation for the touched project: lint, test, and build when relevant.
+- Use the smallest verification scope that proves the change.
+- Do not default to workspace-wide commands unless the user asks or the change genuinely spans the workspace.
+- Use current task output and running-task inspection to diagnose failures before re-running commands.
+- Do not offer to rerun continuous tasks. If a rerun is needed, use `nx run <taskId>` explicitly.
+
+## Long-Running Tasks
+
+- Do not start serve, watch, or other continuous tasks unless the user asked for them or they are required to verify the requested change.
+- If a long-running task is already active, prefer inspecting its output over starting a duplicate process.
+
+## Specialized Agents
+
+- Use specialized agents for focused workflows such as review, specs generation, unit test generation, backend discovery, and git operations.
+- Do not duplicate those workflows in this file; keep only the routing principle here.

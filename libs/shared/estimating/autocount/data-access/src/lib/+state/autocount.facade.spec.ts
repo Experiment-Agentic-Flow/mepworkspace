@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import {
+  AISymbolsPatch,
   AutocountAICategory,
   Count,
   CreateAISymbolsRequest,
@@ -538,6 +539,29 @@ describe('AutocountFacade', () => {
       autocountFacade = TestBed.inject(AutocountFacade);
       autocountFacade.loadAISymbols();
       expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.loadAISymbols());
+    });
+  });
+
+  describe('deleteAISymbols', () => {
+    it('should dispatch deleteAISymbols action', () => {
+      autocountFacade = TestBed.inject(AutocountFacade);
+      const symbolIds = ['symbolId1', 'symbolId2'];
+      autocountFacade.deleteAISymbols(symbolIds);
+      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.deleteAISymbols({ symbolIds }));
+    });
+  });
+
+  describe('patchAISymbols', () => {
+    it('should dispatch patchAISymbols action', () => {
+      autocountFacade = TestBed.inject(AutocountFacade);
+      const aiSymbolsPatch: AISymbolsPatch = {
+        symbolsIds: ['symbolId1', 'symbolId2'],
+        category: AutocountAICategory.FireAlarm,
+      };
+
+      autocountFacade.patchAISymbols(aiSymbolsPatch);
+
+      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.patchAISymbols({ aiSymbolsPatch }));
     });
   });
 });

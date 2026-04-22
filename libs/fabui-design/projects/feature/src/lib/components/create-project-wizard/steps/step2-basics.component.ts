@@ -11,7 +11,7 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import {
   ModusWcBadgeComponent,
   ModusWcTextInputComponent,
@@ -107,11 +107,13 @@ export class Step2BasicsComponent implements OnInit {
     description: [''],
   });
 
-  // Computed
+  private readonly formValues = toSignal(this.form.valueChanges, { initialValue: this.form.value });
+
   readonly projectNumber = computed(() => {
-    const prefix = this.form.get('prefix')?.value || '';
-    const sequence = this.form.get('sequence')?.value || '';
-    const suffix = this.form.get('suffix')?.value || '';
+    const values = this.formValues();
+    const prefix = values?.prefix || '';
+    const sequence = values?.sequence || '';
+    const suffix = values?.suffix || '';
     const parts = [prefix, sequence, suffix].filter((part) => part.trim() !== '');
     return parts.length > 0 ? parts.join('-') : '';
   });

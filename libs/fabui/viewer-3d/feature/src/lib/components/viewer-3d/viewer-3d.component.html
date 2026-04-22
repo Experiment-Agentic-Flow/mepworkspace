@@ -1,16 +1,42 @@
-<div class="viewer-3d-page">
-  <div class="viewer-3d-container">
+<div class="viewer-page-container">
+   <!-- Main 3D viewer area -->
+  <div
+    class="viewer-3d-container"
+    [style.width]="contentWidth()"
+    [style.right.px]="contentRightOffset()"
+  >
     <!-- 3D Viewer content goes here -->
   </div>
 
-  <!-- Side Panel for Bill of Materials -->
-   <div class="side-panel-wrapper">
-    <fabui-side-panel
-      [items]="billOfMaterials()"
-      [loading]="loading()"
-      [error]="error()"
-      (retry)="onRetryOrRefresh()"
-    >
-    </fabui-side-panel>
+  <!-- BOM side panel -->
+  <fabui-side-panel
+    [items]="billOfMaterials()"
+    [loading]="loading()"
+    [error]="error()"
+    [open]="panelOpen()"
+    [position]="'right'"
+    [size]="panelReservedSize()"
+    [minSize]="panelMinSize()"
+    [maxSize]="panelMaxSize()"
+    [style.right.px]="toolbarRailWidth"
+    (isOpen)="onPanelOpenChanged($event)"
+    (panelResized)="onPanelResized($event)"
+    (retry)="onRetryOrRefresh()"
+  ></fabui-side-panel>
+
+  <div class="bom-toolbar-rail">
+    <fabui-toolbar
+      [orientation]="'vertical'"
+      [dock]="'host'"
+      [positionX]="'center'"
+      [positionY]="'top'"
+      [fullHeight]="true"
+      [buttonSize]="'sm'"
+      [showActiveState]="true"
+      [tools]="panelTools"
+      [buttonColor]="'tertiary'"
+      [activeTool]="activeToolId()"
+      (toolSelected)="onToolbarToolSelected($event)"
+    ></fabui-toolbar>
   </div>
 </div>

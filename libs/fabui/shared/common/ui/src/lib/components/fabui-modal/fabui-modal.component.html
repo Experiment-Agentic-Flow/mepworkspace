@@ -1,0 +1,35 @@
+<dialog
+	#dialog
+	class="fabui-modal"
+	[class.fabui-modal--fullscreen]="fullscreen()"
+	[attr.data-horizontal]="horizontalPosition()"
+	[attr.data-vertical]="verticalPosition()"
+	[attr.aria-label]="ariaLabel()"
+	(close)="onDialogClose($event)"
+	(cancel)="onDialogCancel($event)"
+	(click)="onBackdropClick($event)"
+>
+	<div class="fabui-modal__surface" role="document">
+		<header class="fabui-modal__header">
+			<ng-content select="[fabui-modal-title]"></ng-content>
+			@if (showClose()) {
+				<button
+					class="fabui-modal__close"
+					type="button"
+					aria-label="Close modal"
+					(click)="closeDialog()"
+				>
+					<span aria-hidden="true">&times;</span>
+				</button>
+			}
+		</header>
+
+		<section class="fabui-modal__body">
+			<ng-content></ng-content>
+		</section>
+
+		<footer class="fabui-modal__footer">
+			<ng-content select="[fabui-modal-actions]"></ng-content>
+		</footer>
+	</div>
+</dialog>

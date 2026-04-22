@@ -1,0 +1,520 @@
+# Commit Message Conventions
+
+*Based on Mike Warden's patterns and Conventional Commits standard*
+
+## Overview
+
+Well-structured commit messages make code review easier, enable better changelogs, and help future developers understand the evolution of the codebase.
+
+---
+
+## 📋 Commit Message Format
+
+### Structure
+```
+<type>(<scope>): <subject>
+
+<body>
+
+<footer>
+```
+
+### Components
+
+**Type** (required):
+- `feat`: New feature
+- `fix`: Bug fix
+- `refactor`: Code refactoring (no functional change)
+- `docs`: Documentation changes
+- `test`: Test additions or fixes
+- `chore`: Build/config changes
+- `style`: Code style changes (formatting, semicolons, etc.)
+- `perf`: Performance improvements
+
+**Scope** (optional but recommended):
+- `fabui`: FAB UI application
+- `hcui`: HC UI application
+- `ecui`: EC UI application
+- `feature-flags`: Feature flag system
+- `data-access`: Data access layer
+- `FAB-6`: Epic number
+- Component or module name
+
+**Subject** (required):
+- Imperative mood: "add" not "added" or "adds"
+- No period at end
+- Max 72 characters
+- Lowercase first letter
+
+**Body** (optional):
+- Detailed explanation of changes
+- Use bullet points for multiple changes
+- Explain what and why, not how
+- Reference flags being added/removed
+- Note breaking changes
+
+**Footer** (optional):
+- Breaking changes: `BREAKING CHANGE: description`
+- Issue references: `Closes #123`, `Relates to #456`
+- Flag removal notes
+
+---
+
+## ✅ Good Examples
+
+### Feature Addition with Flags
+```
+feat(fabui): add enhanced projects UI with granular feature flags
+
+Implement enhanced projects page with 5 granular feature flags
+for incremental engineering implementation.
+
+Feature Flags (all default to true for development):
+- FAB_6_STATS_CARDS: Project metrics dashboard (active projects, assemblies, completion)
+- FAB_6_FILTERS_TOOLBAR: Filter toolbar with status/priority/sort/search
+- FAB_6_VIEW_TOGGLE: Grid/list view mode toggle
+- FAB_6_ADVANCED_MODAL: Advanced project creation modal with tabs
+- FAB_6_ENHANCED_CARDS: Enhanced project cards with detailed info
+
+Implementation Details:
+- Each UI section wrapped in its own feature flag
+- All flags default to true for UI prototyping phase
+- Simple fallbacks provided when flags are disabled
+- Engineering can implement and remove flags incrementally
+
+This enables:
+- Independent feature implementation
+- Granular rollout control
+- Easy testing of individual features
+- Incremental flag removal as work completes
+```
+
+### Feature Implementation (Flag Removal)
+```
+feat(fabui): implement functional stats cards (FAB-6)
+
+- Connect stats to real project data from NgRx store
+- Add calculated signals for active projects, total assemblies, avg completion
+- Add loading states and error handling
+- Add unit tests for calculations
+- Remove FAB_6_STATS_CARDS feature flag (complete)
+
+This feature is now production-ready and always enabled.
+
+Tests:
+- Stats correctly count active projects  
+- Assembly totals aggregate from all projects
+- Average completion rounds to nearest percent
+- Loading state shows while fetching projects
+```
+
+### Bug Fix
+```
+fix(FAB-6): fix sticky header and horizontal alignment in projects page
+
+- Fixed missing closing div tag for .fixed-header-container that prevented position: sticky from working
+- The .scrollable-content was incorrectly nested inside .fixed-header-container instead of being a sibling
+- Implemented fixed header pattern correctly per fixed-header-pattern.mdc documentation:
+  * Set .page-container to height: 100% and overflow-y: auto (makes it the scroll container)
+  * Added position: sticky to .fixed-header-container with top: 0
+  * Moved padding from .page-container to .fixed-header-container and .scrollable-content
+- Fixed horizontal alignment by centralizing padding on .page-container: 1.5rem 2rem 3rem 2rem
+- Header (page title), stats cards, and filter toolbar now remain fixed at top while scrolling
+- All content sections (header, stats, filters, project cards) are now consistently aligned
+
+Related to FAB_6_STATS_CARDS, FAB_6_FILTERS_TOOLBAR feature flags
+```
+
+### Documentation
+```
+docs: add feature flag development workflow guide
+
+Comprehensive guide covering:
+- UI prototyping workflow with granular feature flags
+- Engineering implementation workflow
+- Commit message conventions
+- Testing and troubleshooting
+- Best practices and checklists
+
+This workflow enables systematic feature-by-feature development
+while maximizing UI prototype value and avoiding long-lived branches.
+```
+
+### Refactor
+```
+refactor(fabui): drop fabui feature NgModule
+
+- Remove unused fabui-feature.module.ts
+- Component is now standalone and imported directly
+- Reduces bundle size and simplifies dependency chain
+
+This cleanup was possible after migrating to standalone components.
+```
+
+### Data Layer Addition
+```
+feat(fabui): add projects data layer and shared components
+
+- Add Project model with status/priority enums
+- Implement NgRx actions, effects, reducers, selectors
+- Add ProjectsFacade following Mike Warden's DataAccessFacade pattern
+- Add mock project data service for development
+- Add shared modal component for project creation
+
+This data layer provides the foundation for the enhanced Projects UI
+and is always active (not feature-flagged).
+```
+
+---
+
+## ❌ Bad Examples
+
+### Vague Subject
+```
+fix: bug fixes
+```
+**Problem:** Doesn't say what was fixed
+**Better:**
+```
+fix(fabui): fix sticky header scrolling behavior in projects page
+```
+
+### Missing Context
+```
+feat: add feature flags
+```
+**Problem:** No details on what flags or why
+**Better:**
+```
+feat(feature-flags): add granular feature flags for FAB-6 enhanced projects UI
+
+- FAB_6_STATS_CARDS: Project metrics dashboard
+- FAB_6_FILTERS_TOOLBAR: Filter toolbar
+- FAB_6_VIEW_TOGGLE: Grid/list toggle
+...
+```
+
+### No Body for Complex Changes
+```
+refactor(fabui): update projects component
+```
+**Problem:** Large refactor with no explanation
+**Better:** Include body explaining what was changed and why
+
+### Past Tense
+```
+feat(fabui): added new UI components
+```
+**Problem:** Should be imperative mood
+**Better:**
+```
+feat(fabui): add new UI components for projects page
+```
+
+### Too Long Subject
+```
+feat(fabui): add enhanced projects UI with stats cards, filter toolbar, view toggle, advanced modal, and enhanced project cards with all the features
+```
+**Problem:** Subject exceeds 72 characters
+**Better:** Use body for details
+```
+feat(fabui): add enhanced projects UI with granular feature flags
+
+- Add stats cards showing project metrics
+- Add filter toolbar with status/priority/sort
+- Add grid/list view toggle
+- Add advanced modal for project creation
+- Add enhanced project cards with detailed info
+```
+
+---
+
+## 🎯 Commit Types Explained
+
+### `feat` - New Features
+**When to use:**
+- Adding new functionality
+- Adding UI components
+- Adding API endpoints
+- Adding new feature flags
+
+**Examples:**
+- `feat(fabui): add project creation modal`
+- `feat(data-access): add projects NgRx store`
+- `feat(feature-flags): add FAB_6_STATS_CARDS flag`
+
+### `fix` - Bug Fixes
+**When to use:**
+- Fixing broken functionality
+- Fixing layout issues
+- Fixing incorrect calculations
+- Fixing memory leaks
+
+**Examples:**
+- `fix(fabui): fix sticky header not sticking on scroll`
+- `fix(data-access): fix project deletion API call`
+- `fix(fabui): fix horizontal alignment in projects grid`
+
+### `refactor` - Code Restructuring
+**When to use:**
+- Improving code structure without changing behavior
+- Extracting methods/components
+- Renaming for clarity
+- Removing unused code
+
+**Examples:**
+- `refactor(fabui): extract project card to separate component`
+- `refactor(data-access): simplify projects facade methods`
+- `refactor(fabui): remove unused feature module`
+
+### `docs` - Documentation
+**When to use:**
+- Adding/updating README files
+- Adding code comments
+- Creating workflow guides
+- Updating architecture docs
+
+**Examples:**
+- `docs: add feature flag workflow guide`
+- `docs(fabui): update projects component documentation`
+- `docs: add fixed header pattern guide`
+
+### `test` - Tests
+**When to use:**
+- Adding unit tests
+- Adding integration tests
+- Fixing broken tests
+- Improving test coverage
+
+**Examples:**
+- `test(fabui): add unit tests for projects component`
+- `test(data-access): add tests for projects facade`
+- `test(fabui): fix broken modal tests`
+
+### `chore` - Build/Config
+**When to use:**
+- Updating dependencies
+- Changing build config
+- Updating CI/CD
+- Changing linter rules
+
+**Examples:**
+- `chore: update Angular to v17`
+- `chore(fabui): add project.json config`
+- `chore: update ESLint rules`
+
+---
+
+## 📦 Scope Guidelines
+
+### Application Scopes
+- `fabui` - FAB UI application
+- `hcui` - HC UI application  
+- `ecui` - EC UI application
+- `admin-assist-portal` - Admin portal
+- `ai-support-assistant` - AI assistant
+
+### Library Scopes
+- `feature-flags` - Feature flag system
+- `data-access` - Data access layers
+- `shared` - Shared libraries
+- `ui` - UI component libraries
+
+### Epic Scopes
+- `FAB-6` - Epic number
+- `HON-34993` - JIRA ticket
+- `CONHI-63444` - JIRA ticket
+
+### When to Omit Scope
+- Documentation that applies to entire repo: `docs: update README`
+- Build changes affecting everything: `chore: update npm dependencies`
+- Global refactors: `refactor: migrate to Nx 18`
+
+---
+
+## 🔀 Commit Strategy for Feature Flags
+
+### Pattern 1: Separate Flag Definition Commit
+```bash
+# Commit 1: Define flags
+git add libs/shared/feature-flags/
+git commit -m "feat(feature-flags): add flags for FAB-6 enhanced projects UI
+
+- FAB_6_STATS_CARDS: Project metrics dashboard
+- FAB_6_FILTERS_TOOLBAR: Filter toolbar
+- FAB_6_VIEW_TOGGLE: Grid/list toggle
+- FAB_6_ADVANCED_MODAL: Advanced modal
+- FAB_6_ENHANCED_CARDS: Enhanced cards
+
+All default to true for UI prototyping."
+
+# Commit 2: Implement UI
+git add libs/fabui-design/projects/feature/
+git commit -m "feat(fabui): implement projects UI with feature flags
+
+- Wrap each section in corresponding flag
+- Provide fallback UI for each flag
+- Maintain simple cards when enhanced flag is off
+..."
+```
+
+### Pattern 2: Combined Commit for Small Features
+```bash
+# Single commit for flag + implementation
+git add libs/shared/feature-flags/ libs/fabui-design/projects/feature/
+git commit -m "feat(fabui): add view toggle with feature flag (FAB-6)
+
+- Add FAB_6_VIEW_TOGGLE flag (default true)
+- Implement grid/list view toggle buttons
+- Add view mode state management
+- Grid view shows 2 columns, list shows single column
+
+This feature is behind a flag for incremental rollout."
+```
+
+### Pattern 3: Flag Removal Commit
+```bash
+# Remove flag after feature is complete
+git add libs/shared/feature-flags/ libs/fabui-design/projects/feature/
+git commit -m "feat(fabui): finalize stats cards implementation (FAB-6)
+
+- Connect to real NgRx store data
+- Add loading and error states
+- Add comprehensive unit tests (95% coverage)
+- Remove FAB_6_STATS_CARDS flag (feature complete)
+
+Stats cards are now production-ready and always enabled."
+```
+
+---
+
+## 🚦 Breaking Changes
+
+### Format
+```
+feat(fabui)!: remove legacy project list component
+
+BREAKING CHANGE: Removed ProjectListLegacyComponent. 
+Use ProjectsComponent instead.
+
+Migration:
+- Replace <fabui-project-list-legacy> with <fabui-projects>
+- Update imports from @mep-workspace/fabui/legacy to @hcworkspace/fabui-design/<domain>
+```
+
+**Note the `!` after scope to indicate breaking change**
+
+---
+
+## 📊 Multi-File Commits
+
+### When Multiple Files Change Together
+
+**Logical grouping matters:**
+
+```bash
+# Good - Related changes together
+git add libs/fabui-design/projects/feature/src/lib/components/projects/*.ts
+git add libs/fabui-design/projects/feature/src/lib/components/projects/*.html  
+git add libs/fabui-design/projects/feature/src/lib/components/projects/*.scss
+git commit -m "feat(fabui): add enhanced project cards (FAB-6)
+
+- Implement card component with thumbnail, badges, details
+- Add responsive grid layout
+- Style cards following Modus design system
+- Wrap in FAB_6_ENHANCED_CARDS flag"
+
+# Bad - Unrelated changes together
+git add libs/fabui-design/projects/feature/src/lib/components/projects/*
+git add libs/fabui-design/shared/feature/src/lib/components/reports/*
+git commit -m "feat: update components"
+# These should be separate commits!
+```
+
+---
+
+## 🔍 Reviewing Commits Before Push
+
+### Check Your Commits
+```bash
+# View recent commits
+git log --oneline -5
+
+# View a specific commit
+git show HEAD
+
+# View diff of staged changes before committing
+git diff --staged
+```
+
+### Amend Last Commit
+```bash
+# Fix commit message
+git commit --amend -m "feat(fabui): fix typo in commit message"
+
+# Add forgotten files to last commit
+git add forgotten-file.ts
+git commit --amend --no-edit
+```
+
+### Interactive Rebase (Before Push)
+```bash
+# Reword, squash, or reorder last 3 commits
+git rebase -i HEAD~3
+
+# Edit commit messages
+# Squash multiple commits into one
+# Reorder commits
+```
+
+**⚠️ Never rebase commits that have been pushed!**
+
+---
+
+## 📚 References
+
+- Conventional Commits: https://www.conventionalcommits.org/
+- Angular Commit Guidelines: https://github.com/angular/angular/blob/main/CONTRIBUTING.md#commit
+- Feature Flag Workflow: `apps/fabui-design/.cursor/rules/product/feature-flag-workflow.mdc`
+
+---
+
+## 📝 Commit Message Template
+
+Save this as `.gitmessage` in your home directory:
+
+```
+# <type>(<scope>): <subject>
+# 
+# <body>
+# 
+# <footer>
+
+# Type: feat, fix, refactor, docs, test, chore, style, perf
+# Scope: fabui, hcui, ecui, feature-flags, data-access, FAB-6, etc.
+# Subject: Imperative mood, lowercase, no period, max 72 chars
+# 
+# Body: Explain what and why (not how). Use bullet points.
+#       - List specific changes
+#       - Reference feature flags
+#       - Note breaking changes
+# 
+# Footer: BREAKING CHANGE: description
+#         Closes #123, Relates to #456
+# 
+# Examples:
+# feat(fabui): add project stats dashboard (FAB-6)
+# fix(FAB-6): fix sticky header scrolling behavior
+# refactor(data-access): simplify projects facade
+# docs: add feature flag workflow guide
+# test(fabui): add unit tests for projects component
+```
+
+Then configure git to use it:
+```bash
+git config --global commit.template ~/.gitmessage
+```
+
+---
+
+*Last updated: Based on FAB-6 patterns by Mike Warden and Conventional Commits standard*

@@ -5,7 +5,7 @@
     <div class="header">
       <div class="header-top">
         <modus-wc-tooltip [content]="file()?.fileName ?? ''" position="bottom">
-          <div class="file-name">Raw file {{ file()?.fileName }}</div>
+          <div class="file-name">{{ file()?.fileName }}</div>
         </modus-wc-tooltip>
 
         <modus-wc-dropdown-menu
@@ -21,7 +21,7 @@
         >
           <div slot="button" class="dropdown-button-content">
             <modus-wc-icon name="arrow_right_circle" size="xs"></modus-wc-icon>
-            {{ activeStep() }}
+            {{ processingStepLabels[currentStep()] }}
             <modus-wc-icon name="expand_more" size="xs"></modus-wc-icon>
           </div>
 
@@ -32,57 +32,63 @@
           </div>
         </modus-wc-dropdown-menu>
 
-        <div class="status-buttons">
-          <modus-wc-tooltip content="Mapped Source Fields" position="bottom">
-            <button class="status-btn status-success">
-              <modus-wc-icon name="check_circle" size="xs"></modus-wc-icon>
-              <span>12</span>
-            </button>
-          </modus-wc-tooltip>
+        @if (showStatusButtons()) {
+          <div class="status-buttons">
+            <modus-wc-tooltip content="Mapped Source Fields" position="bottom">
+              <button class="status-btn status-success">
+                <modus-wc-icon name="check_circle" size="xs"></modus-wc-icon>
+                <span>{{ mappingStatusCounts()?.mapped }}</span>
+              </button>
+            </modus-wc-tooltip>
 
-          <modus-wc-tooltip content="Unmapped Source Fields" position="bottom">
-            <button class="status-btn status-danger">
-              <modus-wc-icon name="cancel_circle_outline" size="xs"></modus-wc-icon>
-              <span>2</span>
-            </button>
-          </modus-wc-tooltip>
+            <modus-wc-tooltip content="Unmapped Source Fields" position="bottom">
+              <button class="status-btn status-danger">
+                <modus-wc-icon name="cancel_circle_outline" size="xs"></modus-wc-icon>
+                <span>{{ mappingStatusCounts()?.unmapped }}</span>
+              </button>
+            </modus-wc-tooltip>
 
-          <modus-wc-tooltip content="Ignored Source Fields" position="bottom">
-            <button class="status-btn status-ignored">
-              <img
-                src="/assets/images/icons/circle-ignore-outline-icon.svg"
-                alt="Ignored"
-                class="custom-icon ignored-icon-default"
-              />
-              <img
-                src="/assets/images/icons/circle-ignore-outline-white-icon.svg"
-                alt="Ignored"
-                class="custom-icon ignored-icon-hover"
-              />
-              <span>2</span>
-            </button>
-          </modus-wc-tooltip>
+            <modus-wc-tooltip content="Ignored Source Fields" position="bottom">
+              <button class="status-btn status-ignored">
+                <img
+                  src="/assets/images/icons/circle-ignore-outline-icon.svg"
+                  alt="Ignored"
+                  class="custom-icon ignored-icon-default"
+                />
+                <img
+                  src="/assets/images/icons/circle-ignore-outline-white-icon.svg"
+                  alt="Ignored"
+                  class="custom-icon ignored-icon-hover"
+                />
+                <span>{{ mappingStatusCounts()?.ignored }}</span>
+              </button>
+            </modus-wc-tooltip>
 
-          <div
-            class="required-fields-wrapper"
-            (mouseenter)="showRequiredFieldsPopup()"
-            (mouseleave)="hideRequiredFieldsPopup()"
-          >
-            <button class="status-btn status-warning">
-              <modus-wc-icon name="alert" size="xs"></modus-wc-icon>
-              <span>1 required field unmapped</span>
-            </button>
+            @if (unmappedRequiredCount() > 0) {
+              <div
+                class="required-fields-wrapper"
+                (mouseenter)="showRequiredFieldsPopup()"
+                (mouseleave)="hideRequiredFieldsPopup()"
+              >
+                <button class="status-btn status-warning">
+                  <modus-wc-icon name="alert" size="xs"></modus-wc-icon>
+                  <span>{{ unmappedRequiredCount() }} required field(s) unmapped</span>
+                </button>
 
-            @if (isRequiredFieldsPopupOpen()) {
-              <div class="popup-content">
-                <div class="popup-body">
-                  <div class="popup-title">Required EDMS Field Unmapped:</div>
-                  <div class="popup-subtitle">COL3<span class="required-asterisk">*</span></div>
-                </div>
+                @if (isRequiredFieldsPopupOpen()) {
+                  <div class="popup-content">
+                    <div class="popup-body">
+                      <div class="popup-title">Required EDMS Fields Unmapped:</div>
+                      @for (field of unmappedRequiredFields(); track field.name) {
+                        <div class="popup-subtitle">{{ field.name }}<span class="required-asterisk">*</span></div>
+                      }
+                    </div>
+                  </div>
+                }
               </div>
             }
           </div>
-        </div>
+        }
 
         <div class="header-actions">
           <modus-wc-button
@@ -90,12 +96,31 @@
             custom-class="cancel-btn"
             size="sm"
             variant="borderless"
-            (click)="onCancel()"
+            (buttonClick)="onCancel()"
           >
             Cancel
           </modus-wc-button>
 
-          <modus-wc-button color="primary" custom-class="continue-btn" size="sm" disabled>
+          @if (showBackButton()) {
+            <modus-wc-button
+              color="tertiary"
+              custom-class="back-btn"
+              size="sm"
+              variant="outlined"
+              (buttonClick)="onBack()"
+            >
+              <modus-wc-icon name="arrow_back" size="xs"></modus-wc-icon>
+              Back
+            </modus-wc-button>
+          }
+
+          <modus-wc-button
+            color="primary"
+            custom-class="continue-btn"
+            size="sm"
+            [disabled]="isContinueDisabled()"
+            (buttonClick)="onContinue()"
+          >
             Continue
             <modus-wc-icon name="arrow_next" size="xs"></modus-wc-icon>
           </modus-wc-button>
@@ -106,8 +131,10 @@
         <span>{{ file()?.fileNo }}</span>
         <span>•</span>
         <span>{{ file()?.manufacturerName }}</span>
-        <span>•</span>
-        <span>Effective date: {{ file()?.priceEffectiveAt | date: 'dd/MM/yy' }}</span>
+        @if (file()?.priceEffectiveAt) {
+          <span>•</span>
+          <span>Effective date: {{ file()?.priceEffectiveAt | date: 'dd/MM/yy' }}</span>
+        }
       </div>
     </div>
 

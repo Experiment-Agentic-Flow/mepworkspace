@@ -140,7 +140,7 @@ describe('CustomItemsTakeoffReducer', () => {
     });
   });
 
-    describe('takeoffCommitSuccess', () => {
+  describe('takeoffCommitSuccess', () => {
     it('should reset isDisplayTakeoffCustomItemPanel and isDisplayCreateCustomItemPanel to false', () => {
       const result = customItemsTakeoffReducer(state, TakeoffActions.CoreTakeoffAction.takeoffCommitSuccess());
 
@@ -151,8 +151,10 @@ describe('CustomItemsTakeoffReducer', () => {
 
   describe('takeoffEditSuccess', () => {
     it('should reset isDisplayTakeoffCustomItemPanel and isDisplayCreateCustomItemPanel to false', () => {
-      const result = customItemsTakeoffReducer(state, TakeoffActions.CoreTakeoffAction.takeoffEditSuccess());
-
+      const result = customItemsTakeoffReducer(
+        state,
+        TakeoffActions.CoreTakeoffAction.takeoffEditSuccess({ id: 'takeoff-123', description: 'desc' })
+      );
       expect(result.isDisplayTakeoffCustomItemPanel).toEqual(false);
       expect(result.isDisplayCreateCustomItemPanel).toEqual(false);
     });

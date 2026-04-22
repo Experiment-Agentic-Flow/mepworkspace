@@ -31,36 +31,44 @@ describe('QuantityTakeoffItemDetailReducer', () => {
     });
   });
 
-  describe('quantityTakeoffItemHeightUpdated', () => {
-    it('should update height', () => {
-      const row = { id: '1', itemDescription: 'item', itemType: ArchitecturalItemTypes.objectType } as QuantityTakeoffItem;
-      const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.rowSelected({ value: row }));
+  describe('rowsSelected', () => {
+    it('should replace selectedRows when multiselectEnabled is false', () => {
+      const existing = { id: '0', parentId: null } as QuantityTakeoffItem;
+      const newRow = { id: '1', itemDescription: 'item', itemType: ArchitecturalItemTypes.objectType, parentId: null } as QuantityTakeoffItem;
+      state.selectedRows = [existing];
 
-      expect(result.selectedRowTakeoffItem).toEqual(row);
-    });
-  });
-
-  describe('clearRowSelection', () => {
-    it('should clear the selected row takeoff item', () => {
-      const row = { id: '1', itemDescription: 'item', itemType: ArchitecturalItemTypes.objectType } as QuantityTakeoffItem;
-      state.selectedRowTakeoffItem = row;
-
-      const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.clearRowSelection());
-
-      expect(result.selectedRowTakeoffItem).toBeUndefined();
-    });
-  });
-
-  describe('takeoffManagerLoadedSuccess', () => {
-    it('should clear objects3DToBeHighlighted when takeoff manager is loaded', () => {
-      state.objects3DToBeHighlighted = {} as Objects3DIdentifier;
-      const parentId = 'parent-id-1';
       const result = quantityTakeoffManagerReducer(
         state,
-        quantityTakeoffManagerAction.takeoffManagerLoadedSuccess({ parentId })
+        quantityTakeoffManagerAction.rowsSelected({ items: [newRow], parentId: null, multiselectEnabled: false })
       );
 
-      expect(result.objects3DToBeHighlighted).toBeUndefined();
+      expect(result.selectedRows).toEqual([newRow]);
+    });
+
+    it('should merge selectedRows filtering by parentId when multiselectEnabled is true', () => {
+      const existingOtherParent = { id: '0', parentId: 'other-parent' } as QuantityTakeoffItem;
+      const newRow = { id: '1', parentId: null } as QuantityTakeoffItem;
+      state.selectedRows = [existingOtherParent];
+
+      const result = quantityTakeoffManagerReducer(
+        state,
+        quantityTakeoffManagerAction.rowsSelected({ items: [newRow], parentId: null, multiselectEnabled: true })
+      );
+
+      expect(result.selectedRows).toEqual([existingOtherParent, newRow]);
+    });
+  });
+
+  describe('clearRowsSelection', () => {
+    it('should clear selectedRows and objects3DIdentifiers', () => {
+      const row = { id: '1' } as QuantityTakeoffItem;
+      state.selectedRows = [row];
+      state.objects3DIdentifiers = [{ referenceId: 'ref-1', modelIndices: [1] }];
+
+      const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.clearRowsSelection());
+
+      expect(result.selectedRows).toEqual([]);
+      expect(result.objects3DIdentifiers).toEqual([]);
     });
   });
 
@@ -126,35 +134,26 @@ describe('QuantityTakeoffItemDetailReducer', () => {
     });
   });
 
-  describe('setGridEdited', () => {
-    it('should set grid edited', () => {
-      const edited = true;
-      const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.setGridEdited({ edited }));
-
-      expect(result.isGridEdited).toBe(edited);
-    });
-  });
-
   describe('set3DObjectsToHighlight', () => {
-    it('should set 3D objects to highlight', () => {
-      const value: Objects3DIdentifier = {
-        referenceId: 'test-reference-id',
-        modelIndices: [1, 2, 3],
-      };
+    it('should set 3D object identifiers', () => {
+      const identifiers: Objects3DIdentifier[] = [
+        { referenceId: 'test-reference-id', modelIndices: [1, 2, 3] },
+      ];
       const result = quantityTakeoffManagerReducer(
         state,
-        quantityTakeoffManagerAction.set3DObjectsToHighlight({ value })
+        quantityTakeoffManagerAction.setObjects3DIdentifiers({ identifiers })
       );
 
-      expect(result.objects3DToBeHighlighted).toEqual(value);
+      expect(result.objects3DIdentifiers).toEqual(identifiers);
     });
   });
 
   describe('clear3DObjectsToHighlight', () => {
-    it('should clear 3D objects to highlight', () => {
-      const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.clear3DObjectsToHighlight());
+    it('should clear 3D object identifiers', () => {
+      state.objects3DIdentifiers = [{ referenceId: 'ref-1', modelIndices: [1] }];
+      const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.clearObjects3DIdentifiers());
 
-      expect(result.objects3DToBeHighlighted).toBeUndefined();
+      expect(result.objects3DIdentifiers).toEqual([]);
     });
   });
 

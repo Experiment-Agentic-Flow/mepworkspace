@@ -1,6 +1,6 @@
 ---
 agent: 'Angular Reviewer'
-tools: ['read', 'search', 'nx-mcp-server/*', 'bitbucket/*']
+tools: ['read', 'search', 'nx-mcp-server/*', 'bitbucket/*', 'agent', 'execute']
 description: 'Comprehensive review of a pull request from Bitbucket using PR ID'
 argument-hint: '<PR_ID>'
 ---

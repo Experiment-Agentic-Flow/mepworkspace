@@ -16,4 +16,5 @@ export interface Assembly extends AssemblyHeaderDefinition {
   assemblyType: AssemblyType;
   description: string;
   itemId: string;
+  key?: string;
  }

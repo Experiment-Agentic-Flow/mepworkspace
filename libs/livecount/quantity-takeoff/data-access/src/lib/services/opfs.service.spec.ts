@@ -64,6 +64,7 @@ describe('OPFSService', () => {
   let psetDefinitionFile: jest.Mocked<File>;
   // Mock data
   const mockConnectFileId = 'test-connect-file-id';
+  const mockVersionId = 'test-version-id';
   const mockPsetDefinitions: PsetDefinition[] = [
     { propertyName: 'Property1', pSetName: 'PSet1', propertyType: PropertyType.StringValue, id: 'pset1' },
     { propertyName: 'Property2', pSetName: 'PSet2', propertyType: PropertyType.IntValue, id: 'pset2' },
@@ -252,7 +253,7 @@ describe('OPFSService', () => {
       it('should save PSet definition successfully', async () => {
         const writeJsonSpy = jest.spyOn(service as any, 'writeJsonToFile');
 
-        const result = await service.savePSetDefinition(mockConnectFileId, mockPsetDefinitions);
+        const result = await service.savePSetDefinition(mockConnectFileId, mockVersionId, mockPsetDefinitions);
 
         expect(result).toBe(true);
         expect(writeJsonSpy).toHaveBeenCalledWith(
@@ -269,7 +270,7 @@ describe('OPFSService', () => {
         });
         const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
 
-        const result = await service.savePSetDefinition(mockConnectFileId, mockPsetDefinitions);
+        const result = await service.savePSetDefinition(mockConnectFileId, mockVersionId, mockPsetDefinitions);
 
         expect(result).toBe(false);
         expect(consoleErrorSpy).toHaveBeenCalled();
@@ -288,7 +289,7 @@ describe('OPFSService', () => {
           return Promise.resolve(defaultValue || { data: 'Mock JSON data' });
         });
 
-        const result = await service.loadPSetDefinition(mockConnectFileId);
+        const result = await service.loadPSetDefinition(mockConnectFileId, mockVersionId);
 
         expect(result).toEqual(mockPsetDefinitions);
         expect(readJsonSpy).toHaveBeenCalledWith(expect.anything(), expect.stringContaining(mockConnectFileId), null);
@@ -300,7 +301,7 @@ describe('OPFSService', () => {
           .mockRejectedValueOnce(new Error('Test error'));
         const consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
 
-        const result = await service.loadPSetDefinition(mockConnectFileId);
+        const result = await service.loadPSetDefinition(mockConnectFileId, mockVersionId);
 
         expect(result).toBeNull();
         expect(consoleWarnSpy).toHaveBeenCalled();
@@ -315,15 +316,22 @@ describe('OPFSService', () => {
         {
           id: '1',
           itemType: ArchitecturalItemTypes.objectType,
-          referenceId: connectFileId,
+          connectFileId: connectFileId,
           origin: OriginType.model3D,
           'Product Name,Product': 'M_RPC Beetle',
         },
       ];
 
+      // Create a mock version directory handle
+      const mockVersionDirHandle = {
+        getFileHandle: jest.fn().mockResolvedValue(fileHandle),
+        name: mockVersionId,
+        kind: 'directory',
+      } as unknown as jest.Mocked<FileSystemDirectoryHandle>;
+
       // Create a mock directory for the specific connect file
       const mockSubDirHandle = {
-        getFileHandle: jest.fn().mockResolvedValue(fileHandle),
+        getDirectoryHandle: jest.fn().mockResolvedValue(mockVersionDirHandle),
         removeEntry: jest.fn(),
         entries: jest.fn(),
         name: connectFileId,
@@ -333,10 +341,10 @@ describe('OPFSService', () => {
       // Set up the connect files directory to return our mock subdirectory
       connectFilesDirectoryHandle.getDirectoryHandle.mockResolvedValue(mockSubDirHandle);
 
-      const result = await service.saveConnectFileData(connectFileId, data);
+      const result = await service.saveConnectFileData(connectFileId, mockVersionId, data);
 
       expect(connectFilesDirectoryHandle.getDirectoryHandle).toHaveBeenCalledWith(connectFileId, { create: true });
-      expect(mockSubDirHandle.getFileHandle).toHaveBeenCalledWith('data.json', { create: true });
+      expect(mockVersionDirHandle.getFileHandle).toHaveBeenCalledWith('data.json', { create: true });
       expect(fileHandle.createWritable).toHaveBeenCalled();
 
       // Updated assertions for compressed data format
@@ -355,7 +363,7 @@ describe('OPFSService', () => {
       const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
 
       // Updated expectation: should return false instead of throwing
-      const result = await service.saveConnectFileData(connectFileId, data);
+      const result = await service.saveConnectFileData(connectFileId, mockVersionId, data);
       expect(result).toBe(false);
       expect(spy).toHaveBeenCalled();
       expect(consoleErrorSpy).toHaveBeenCalled();
@@ -369,7 +377,7 @@ describe('OPFSService', () => {
         .mockRejectedValueOnce(new Error('Connect files directory not initialized'));
       const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
 
-      const result = await service.saveConnectFileData('id', []);
+      const result = await service.saveConnectFileData('id', mockVersionId, []);
 
       expect(result).toBe(false);
       expect(spy).toHaveBeenCalled();
@@ -383,7 +391,7 @@ describe('OPFSService', () => {
         {
           id: '1',
           itemType: ArchitecturalItemTypes.objectType,
-          referenceId: mockConnectFileId,
+          connectFileId: mockConnectFileId,
           origin: OriginType.model3D,
           'Product Name,Product': 'M_RPC Beetle',
         },
@@ -392,7 +400,7 @@ describe('OPFSService', () => {
       writableStream.write.mockRejectedValueOnce(new Error('Write error'));
 
       const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
-      const result = await service.saveConnectFileData(mockConnectFileId, data);
+      const result = await service.saveConnectFileData(mockConnectFileId, mockVersionId, data);
 
       expect(connectFilesDirectoryHandle.getDirectoryHandle).toHaveBeenCalled();
       expect(fileHandle.createWritable).toHaveBeenCalled();
@@ -400,7 +408,7 @@ describe('OPFSService', () => {
       expect(result).toBe(false);
       // Updated expectation to match the actual implementation's error message format
       expect(consoleErrorSpy).toHaveBeenCalledWith(
-        'Error saving connect file test-connect-file-id:',
+        `Error saving connect file test-connect-file-id/${mockVersionId}:`,
         expect.any(Error)
       );
       consoleErrorSpy.mockRestore();
@@ -414,7 +422,7 @@ describe('OPFSService', () => {
         {
           id: '1',
           itemType: ArchitecturalItemTypes.objectType,
-          referenceId: mockConnectFileId,
+          connectFileId: mockConnectFileId,
           origin: OriginType.model3D,
           'Product Name,Product': 'M_RPC Beetle',
         },
@@ -423,9 +431,9 @@ describe('OPFSService', () => {
       // Set up the file to return mock JSON data
       file.text.mockResolvedValueOnce(JSON.stringify(mockData));
 
-      const result = await service.loadConnectFileData(mockConnectFileId);
+      const result = await service.loadConnectFileData(mockConnectFileId, mockVersionId);
 
-      expect(connectFilesDirectoryHandle.getDirectoryHandle).toHaveBeenCalledWith(mockConnectFileId);
+      expect(connectFilesDirectoryHandle.getDirectoryHandle).toHaveBeenCalledWith(mockConnectFileId, { create: false });
       expect(fileHandle.getFile).toHaveBeenCalled();
       expect(file.text).toHaveBeenCalled();
       expect(result).toEqual(mockData);
@@ -439,8 +447,8 @@ describe('OPFSService', () => {
         new Error(`Directory ${connectFileId} not found`)
       );
 
-      await expect(service.loadConnectFileData(connectFileId)).rejects.toThrow(
-        `Connect file ${connectFileId} not found or corrupted: Directory ${connectFileId} not found`
+      await expect(service.loadConnectFileData(connectFileId, mockVersionId)).rejects.toThrow(
+        `Connect file ${connectFileId}/${mockVersionId} not found or corrupted: Directory ${connectFileId} not found`
       );
 
       expect(connectFilesDirectoryHandle.getDirectoryHandle).toHaveBeenCalled();
@@ -463,13 +471,13 @@ describe('OPFSService', () => {
         const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
 
         // The service should return the default empty array value from readJsonFromFile
-        const result = await service.loadConnectFileData(connectFileId);
+        const result = await service.loadConnectFileData(connectFileId, mockVersionId);
 
         // Expect the result to be an empty array
         expect(result).toEqual([]);
 
         // Verify error was logged properly
-        expect(consoleErrorSpy).toHaveBeenCalledWith(`Failed to read connect file ${connectFileId}:`, parseError);
+        expect(consoleErrorSpy).toHaveBeenCalledWith(`Failed to read connect file ${connectFileId}/${mockVersionId}:`, parseError);
 
         consoleErrorSpy.mockRestore();
       } finally {
@@ -482,8 +490,8 @@ describe('OPFSService', () => {
       const spy = jest.spyOn(service as any, 'getConnectFilesDirectory').mockResolvedValueOnce(null as any);
 
       // Updated expectation to match current implementation
-      await expect(service.loadConnectFileData('id')).rejects.toThrow(
-        "Connect file id not found or corrupted: Cannot read properties of null (reading 'getDirectoryHandle')"
+      await expect(service.loadConnectFileData('id', mockVersionId)).rejects.toThrow(
+        `Connect file id/${mockVersionId} not found or corrupted: Cannot read properties of null (reading 'getDirectoryHandle')`
       );
 
       expect(spy).toHaveBeenCalled();
@@ -493,33 +501,41 @@ describe('OPFSService', () => {
   describe('connectFileExists', () => {
     it('should return true when a file exists', async () => {
       const connectFileId = 'existing-file-id';
-      const mockConnectFileSubDirHandle = {
+      const mockVersionDirHandle = {
         getFileHandle: jest.fn().mockResolvedValue(fileHandle),
-        entries: jest.fn(), // Added entries for completeness if sub-directories are ever iterated
-        removeEntry: jest.fn(), // Added removeEntry for completeness
+        name: mockVersionId,
+        kind: 'directory',
+      } as unknown as jest.Mocked<FileSystemDirectoryHandle>;
+      const mockConnectFileSubDirHandle = {
+        getDirectoryHandle: jest.fn().mockResolvedValue(mockVersionDirHandle),
+        entries: jest.fn(),
+        removeEntry: jest.fn(),
       } as unknown as jest.Mocked<FileSystemDirectoryHandle>;
 
-      // Set up the estimates directory to return our mock estimate subfolder
       connectFilesDirectoryHandle.getDirectoryHandle.mockResolvedValue(mockConnectFileSubDirHandle);
-      const result = await service.connectFileExists(connectFileId);
+      const result = await service.connectFileExists(connectFileId, mockVersionId);
 
-      expect(connectFilesDirectoryHandle.getDirectoryHandle).toHaveBeenCalledWith(connectFileId);
+      expect(connectFilesDirectoryHandle.getDirectoryHandle).toHaveBeenCalledWith(connectFileId, { create: false });
       expect(result).toBe(true);
     });
 
     it('should return false when a file does not exist', async () => {
       const connectFileId = 'non-existent-file-id';
-      const mockConnectFileSubDirHandle = {
+      const mockVersionDirHandle = {
         getFileHandle: jest.fn().mockRejectedValueOnce('File does not exist'),
-        entries: jest.fn(), // Added entries for completeness if sub-directories are ever iterated
-        removeEntry: jest.fn(), // Added removeEntry for completeness
+        name: mockVersionId,
+        kind: 'directory',
+      } as unknown as jest.Mocked<FileSystemDirectoryHandle>;
+      const mockConnectFileSubDirHandle = {
+        getDirectoryHandle: jest.fn().mockResolvedValue(mockVersionDirHandle),
+        entries: jest.fn(),
+        removeEntry: jest.fn(),
       } as unknown as jest.Mocked<FileSystemDirectoryHandle>;
 
-      // Set up the estimates directory to return our mock estimate subfolder
       connectFilesDirectoryHandle.getDirectoryHandle.mockResolvedValue(mockConnectFileSubDirHandle);
-      const result = await service.connectFileExists(connectFileId);
+      const result = await service.connectFileExists(connectFileId, mockVersionId);
 
-      expect(connectFilesDirectoryHandle.getDirectoryHandle).toHaveBeenCalledWith(connectFileId);
+      expect(connectFilesDirectoryHandle.getDirectoryHandle).toHaveBeenCalledWith(connectFileId, { create: false });
       expect(result).toBe(false);
     });
   });
@@ -579,7 +595,7 @@ describe('OPFSService', () => {
           parentId: null,
           itemDescription: 'M_RPC Beetle',
           itemType: ArchitecturalItemTypes.objectType,
-          referenceId: 'test-reference-id',
+          connectFileId: 'test-reference-id',
           jobModelId: 'model-id',
           origin: OriginType.model3D,
           count: { value: 10 },
@@ -608,7 +624,7 @@ describe('OPFSService', () => {
           parentId: null,
           itemDescription: 'M_RPC Beetle',
           itemType: ArchitecturalItemTypes.objectType,
-          referenceId: 'test-reference-id',
+          connectFileId: 'test-reference-id',
           jobModelId: 'model-id',
           origin: OriginType.model3D,
           count: { value: 10 },
@@ -638,7 +654,7 @@ describe('OPFSService', () => {
           parentId: null,
           itemDescription: 'M_RPC Beetle',
           itemType: ArchitecturalItemTypes.objectType,
-          referenceId: 'test-reference-id',
+          connectFileId: 'test-reference-id',
           jobModelId: 'model-id',
           origin: OriginType.model3D,
           count: { value: 10 },
@@ -680,7 +696,7 @@ describe('OPFSService', () => {
           parentId: null,
           itemDescription: 'M_RPC Beetle',
           itemType: ArchitecturalItemTypes.objectType,
-          referenceId: 'test-reference-id',
+          connectFileId: 'test-reference-id',
           jobModelId: 'model-id',
           origin: OriginType.model3D,
           count: { value: 10 },
@@ -938,14 +954,14 @@ describe('OPFSService', () => {
         {
           id: 'item-1',
           itemType: ArchitecturalItemTypes.objectType,
-          referenceId: 'ref1',
+          connectFileId: 'ref1',
           origin: OriginType.model3D,
           count: { value: 1 },
         },
         {
           id: 'item-2',
           itemType: ArchitecturalItemTypes.objectType,
-          referenceId: 'ref1',
+          connectFileId: 'ref1',
           origin: OriginType.model3D,
           count: { value: 2 },
         },
@@ -1013,21 +1029,21 @@ describe('OPFSService', () => {
     const existingItem: ConnectFileItem = {
       id: 'item-1',
       itemType: ArchitecturalItemTypes.objectType,
-      referenceId: 'ref1',
+      connectFileId: 'ref1',
       origin: OriginType.model3D,
       count: { value: 5 },
     };
     const updatedItem: ConnectFileItem = {
       id: 'item-1',
       itemType: ArchitecturalItemTypes.objectType,
-      referenceId: 'ref1',
+      connectFileId: 'ref1',
       origin: OriginType.model3D,
       count: { value: 10 },
     };
     const newItem: ConnectFileItem = {
       id: 'item-2',
       itemType: ArchitecturalItemTypes.objectType,
-      referenceId: 'ref2',
+      connectFileId: 'ref2',
       origin: OriginType.model3D,
     };
 
@@ -1093,14 +1109,14 @@ describe('OPFSService', () => {
         {
           id: 'item-1',
           itemType: ArchitecturalItemTypes.objectType,
-          referenceId: 'ref1',
+          connectFileId: 'ref1',
           origin: OriginType.model3D,
           count: { value: 1 },
         },
         {
           id: 'item-2',
           itemType: ArchitecturalItemTypes.objectType,
-          referenceId: 'ref1',
+          connectFileId: 'ref1',
           origin: OriginType.model3D,
           count: { value: 2 },
         },
@@ -1194,6 +1210,8 @@ describe('OPFSService', () => {
     const mockPsetDefinitions = [{ id: 'pset1', name: 'PSet 1' } as any, { id: 'pset2', name: 'PSet 2' } as any];
     const mockConnectFileId = 'test-connect-file-id';
     const mockConnectFileId2 = 'test-connect-file-id-2';
+    const mockVersionId = 'test-version-id';
+    const mockVersionId2 = 'test-version-id-2';
     const mockPsetDefinitions2 = [{ id: 'pset3', name: 'PSet 3' } as any, { id: 'pset4', name: 'PSet 4' } as any];
 
     describe('savePSetDefinition', () => {
@@ -1201,14 +1219,16 @@ describe('OPFSService', () => {
         // Create a spy for writeJsonToFile to return success
         const writeJsonSpy = jest.spyOn(service as any, 'writeJsonToFile').mockResolvedValue(true);
 
-        // Create a directory handle spy
+        // Create a directory handle spy with version nesting
         const getDirSpy = jest.spyOn(service as any, 'getConnectFilesDirectory').mockResolvedValue({
           getDirectoryHandle: jest.fn().mockResolvedValue({
-            getFileHandle: jest.fn().mockResolvedValue(fileHandle),
+            getDirectoryHandle: jest.fn().mockResolvedValue({
+              getFileHandle: jest.fn().mockResolvedValue(fileHandle),
+            }),
           }),
         });
 
-        const result = await service.savePSetDefinition(mockConnectFileId, mockPsetDefinitions);
+        const result = await service.savePSetDefinition(mockConnectFileId, mockVersionId, mockPsetDefinitions);
 
         expect(result).toBe(true);
         expect(writeJsonSpy).toHaveBeenCalledWith(
@@ -1227,7 +1247,7 @@ describe('OPFSService', () => {
         // Make the getDirectoryHandle fail
         jest.spyOn(service as any, 'getConnectFilesDirectory').mockRejectedValueOnce(new Error('Failed to write'));
 
-        const result = await service.savePSetDefinition(mockConnectFileId, mockPsetDefinitions);
+        const result = await service.savePSetDefinition(mockConnectFileId, mockVersionId, mockPsetDefinitions);
 
         expect(result).toBe(false);
         expect(consoleErrorSpy).toHaveBeenCalled();
@@ -1243,11 +1263,13 @@ describe('OPFSService', () => {
 
         const getDirSpy = jest.spyOn(service as any, 'getConnectFilesDirectory').mockResolvedValue({
           getDirectoryHandle: jest.fn().mockResolvedValue({
-            getFileHandle: jest.fn().mockResolvedValue(fileHandle),
+            getDirectoryHandle: jest.fn().mockResolvedValue({
+              getFileHandle: jest.fn().mockResolvedValue(fileHandle),
+            }),
           }),
         });
 
-        const result = await service.loadPSetDefinition(mockConnectFileId);
+        const result = await service.loadPSetDefinition(mockConnectFileId, mockVersionId);
 
         expect(result).toEqual(mockPsetDefinitions);
 
@@ -1261,7 +1283,7 @@ describe('OPFSService', () => {
         // Make the directory handle throw an error
         jest.spyOn(service as any, 'getConnectFilesDirectory').mockRejectedValueOnce(new Error('Directory not found'));
 
-        const result = await service.loadPSetDefinition(mockConnectFileId);
+        const result = await service.loadPSetDefinition(mockConnectFileId, mockVersionId);
 
         expect(result).toBeNull();
         expect(consoleWarnSpy).toHaveBeenCalled();
@@ -1275,11 +1297,13 @@ describe('OPFSService', () => {
         const writeJsonSpy = jest.spyOn(service as any, 'writeJsonToFile').mockResolvedValue(true);
         const getDirSpy = jest.spyOn(service as any, 'getConnectFilesDirectory').mockResolvedValue({
           getDirectoryHandle: jest.fn().mockResolvedValue({
-            getFileHandle: jest.fn().mockResolvedValue(fileHandle),
+            getDirectoryHandle: jest.fn().mockResolvedValue({
+              getFileHandle: jest.fn().mockResolvedValue(fileHandle),
+            }),
           }),
         });
 
-        const result = await service.savePSetDefinition(mockConnectFileId, mockPsetDefinitions);
+        const result = await service.savePSetDefinition(mockConnectFileId, mockVersionId, mockPsetDefinitions);
 
         expect(result).toBe(true);
         expect(writeJsonSpy).toHaveBeenCalledWith(
@@ -1303,11 +1327,13 @@ describe('OPFSService', () => {
         // Set up the directory handling
         jest.spyOn(service as any, 'getConnectFilesDirectory').mockResolvedValue({
           getDirectoryHandle: jest.fn().mockResolvedValue({
-            getFileHandle: jest.fn().mockResolvedValue('fileHandle'),
+            getDirectoryHandle: jest.fn().mockResolvedValue({
+              getFileHandle: jest.fn().mockResolvedValue('fileHandle'),
+            }),
           }),
         });
 
-        const result = await service.savePSetDefinition(mockConnectFileId, mockPsetDefinitions);
+        const result = await service.savePSetDefinition(mockConnectFileId, mockVersionId, mockPsetDefinitions);
 
         expect(result).toBe(false);
         expect(consoleErrorSpy).toHaveBeenCalledWith(expect.stringContaining(mockConnectFileId), expect.any(Error));
@@ -1320,11 +1346,13 @@ describe('OPFSService', () => {
         const readJsonSpy = jest.spyOn(service as any, 'readJsonFromFile').mockResolvedValue(mockPsetDefinitions);
         const getDirSpy = jest.spyOn(service as any, 'getConnectFilesDirectory').mockResolvedValue({
           getDirectoryHandle: jest.fn().mockResolvedValue({
-            getFileHandle: jest.fn().mockResolvedValue('fileHandle'),
+            getDirectoryHandle: jest.fn().mockResolvedValue({
+              getFileHandle: jest.fn().mockResolvedValue('fileHandle'),
+            }),
           }),
         });
 
-        const result = await service.loadPSetDefinition(mockConnectFileId);
+        const result = await service.loadPSetDefinition(mockConnectFileId, mockVersionId);
 
         expect(result).toEqual(mockPsetDefinitions);
         expect(readJsonSpy).toHaveBeenCalledWith('fileHandle', expect.stringContaining(mockConnectFileId), null);
@@ -1337,7 +1365,7 @@ describe('OPFSService', () => {
         // Make the directory handle throw an error
         jest.spyOn(service as any, 'getConnectFilesDirectory').mockRejectedValueOnce(new Error('Directory not found'));
 
-        const result = await service.loadPSetDefinition(mockConnectFileId);
+        const result = await service.loadPSetDefinition(mockConnectFileId, mockVersionId);
 
         expect(result).toBeNull();
         expect(consoleWarnSpy).toHaveBeenCalled();
@@ -1349,36 +1377,43 @@ describe('OPFSService', () => {
     describe('loadPSetDefinitions', () => {
       it('should load multiple PSet definitions successfully', async () => {
         // Mock loadPSetDefinition to return appropriate mock data based on ID
-        const loadPSetDefSpy = jest.spyOn(service, 'loadPSetDefinition').mockImplementation((id) => {
+        const loadPSetDefSpy = jest.spyOn(service, 'loadPSetDefinition').mockImplementation((id, versionId) => {
           if (id === mockConnectFileId) return Promise.resolve(mockPsetDefinitions);
           if (id === mockConnectFileId2) return Promise.resolve(mockPsetDefinitions2);
           return Promise.resolve(null);
         });
 
-        const connectFileIds = [mockConnectFileId, mockConnectFileId2];
-        const result = await service.loadPSetDefinitions(connectFileIds);
+        const connectFileVersions: { connectFileId: string; versionId: string }[] = [
+          { connectFileId: mockConnectFileId, versionId: mockVersionId },
+          { connectFileId: mockConnectFileId2, versionId: mockVersionId2 },
+        ];
+        const result = await service.loadPSetDefinitions(connectFileVersions);
 
         expect(result).toHaveLength(2);
-        expect(result[0]).toEqual({ connectFileId: mockConnectFileId, pSetDefinitions: mockPsetDefinitions });
-        expect(result[1]).toEqual({ connectFileId: mockConnectFileId2, pSetDefinitions: mockPsetDefinitions2 });
+        expect(result[0]).toEqual({ connectFileId: mockConnectFileId, connectVersionId: mockVersionId, pSetDefinitions: mockPsetDefinitions });
+        expect(result[1]).toEqual({ connectFileId: mockConnectFileId2, connectVersionId: mockVersionId2, pSetDefinitions: mockPsetDefinitions2 });
 
         loadPSetDefSpy.mockRestore();
       });
 
       it('should handle errors for individual connect files', async () => {
         // Mock loadPSetDefinition to succeed for first ID and fail for second ID
-        const loadPSetDefSpy = jest.spyOn(service, 'loadPSetDefinition').mockImplementation((id) => {
+        const loadPSetDefSpy = jest.spyOn(service, 'loadPSetDefinition').mockImplementation((id, versionId) => {
           if (id === mockConnectFileId) return Promise.resolve(mockPsetDefinitions);
           if (id === mockConnectFileId2) return Promise.reject(new Error('Test Error')); // Simulate failure
           return Promise.resolve(null);
         });
         const consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
 
-        const result = await service.loadPSetDefinitions([mockConnectFileId, mockConnectFileId2]);
+        const connectFileVersions: { connectFileId: string; versionId: string }[] = [
+          { connectFileId: mockConnectFileId, versionId: mockVersionId },
+          { connectFileId: mockConnectFileId2, versionId: mockVersionId2 },
+        ];
+        const result = await service.loadPSetDefinitions(connectFileVersions);
 
         expect(result).toHaveLength(2);
-        expect(result[0]).toEqual({ connectFileId: mockConnectFileId, pSetDefinitions: mockPsetDefinitions });
-        expect(result[1]).toEqual({ connectFileId: mockConnectFileId2, pSetDefinitions: null });
+        expect(result[0]).toEqual({ connectFileId: mockConnectFileId, connectVersionId: mockVersionId, pSetDefinitions: mockPsetDefinitions });
+        expect(result[1]).toEqual({ connectFileId: mockConnectFileId2, connectVersionId: mockVersionId2, pSetDefinitions: null });
         expect(consoleWarnSpy).toHaveBeenCalled();
 
         loadPSetDefSpy.mockRestore();
@@ -1389,8 +1424,8 @@ describe('OPFSService', () => {
     describe('savePSetDefinitions', () => {
       it('should save multiple PSet definitions successfully', async () => {
         const psetDefsWithConnectFileIds = [
-          { connectFileId: mockConnectFileId, pSetDefinitions: mockPsetDefinitions },
-          { connectFileId: 'connect-file-2', pSetDefinitions: [] },
+          { connectFileId: mockConnectFileId, connectVersionId: mockVersionId, pSetDefinitions: mockPsetDefinitions },
+          { connectFileId: 'connect-file-2', connectVersionId: 'version-2', pSetDefinitions: [] },
         ];
 
         // Spy on the single savePSetDefinition method
@@ -1400,8 +1435,8 @@ describe('OPFSService', () => {
 
         expect(result).toBe(true);
         expect(saveSpy).toHaveBeenCalledTimes(2);
-        expect(saveSpy).toHaveBeenCalledWith(mockConnectFileId, mockPsetDefinitions);
-        expect(saveSpy).toHaveBeenCalledWith('connect-file-2', []);
+        expect(saveSpy).toHaveBeenCalledWith(mockConnectFileId, mockVersionId, mockPsetDefinitions);
+        expect(saveSpy).toHaveBeenCalledWith('connect-file-2', 'version-2', []);
       });
 
       it('should handle empty input gracefully', async () => {
@@ -1416,8 +1451,8 @@ describe('OPFSService', () => {
 
       it('should handle partial failures', async () => {
         const psetDefsWithConnectFileIds = [
-          { connectFileId: mockConnectFileId, pSetDefinitions: mockPsetDefinitions },
-          { connectFileId: 'connect-file-2', pSetDefinitions: [] },
+          { connectFileId: mockConnectFileId, connectVersionId: mockVersionId, pSetDefinitions: mockPsetDefinitions },
+          { connectFileId: 'connect-file-2', connectVersionId: 'version-2', pSetDefinitions: [] },
         ];
 
         // First save succeeds, second fails
@@ -1435,7 +1470,7 @@ describe('OPFSService', () => {
       });
 
       it('should handle exceptions during save', async () => {
-        const psetDefsWithConnectFileIds = [{ connectFileId: mockConnectFileId, pSetDefinitions: mockPsetDefinitions }];
+        const psetDefsWithConnectFileIds = [{ connectFileId: mockConnectFileId, connectVersionId: mockVersionId, pSetDefinitions: mockPsetDefinitions }];
 
         // Make the save throw an error
         jest.spyOn(service, 'savePSetDefinition').mockRejectedValue(new Error('Save failed'));
@@ -1767,7 +1802,7 @@ describe('OPFSService', () => {
         parentId: mockParentId,
         itemDescription: 'Test Element 1',
         itemType: ArchitecturalItemTypes.objectType,
-        referenceId: 'test-reference-id',
+        connectFileId: 'test-reference-id',
         origin: OriginType.model3D,
         count: { value: 5 },
       },
@@ -1776,7 +1811,7 @@ describe('OPFSService', () => {
         parentId: mockParentId,
         itemDescription: 'Test Element 2',
         itemType: ArchitecturalItemTypes.objectType,
-        referenceId: 'test-reference-id',
+        connectFileId: 'test-reference-id',
         origin: OriginType.model3D,
         count: { value: 3 },
       },
@@ -1901,7 +1936,7 @@ describe('OPFSService', () => {
         parentId: mockParentId,
         itemDescription: `Test Element ${i}`,
         itemType: ArchitecturalItemTypes.objectType,
-        referenceId: 'test-reference-id',
+        connectFileId: 'test-reference-id',
         origin: OriginType.model3D,
         count: { value: i },
       }));
@@ -1934,7 +1969,7 @@ describe('OPFSService', () => {
         parentId: mockParentId,
         itemDescription: 'Test Element 1',
         itemType: ArchitecturalItemTypes.objectType,
-        referenceId: 'test-reference-id',
+        connectFileId: 'test-reference-id',
         origin: OriginType.model3D,
         count: { value: 5 },
       },
@@ -1943,7 +1978,7 @@ describe('OPFSService', () => {
         parentId: mockParentId,
         itemDescription: 'Test Element 2',
         itemType: ArchitecturalItemTypes.objectType,
-        referenceId: 'test-reference-id',
+        connectFileId: 'test-reference-id',
         origin: OriginType.model3D,
         count: { value: 3 },
       },
@@ -2081,7 +2116,7 @@ describe('OPFSService', () => {
         parentId: mockParentId,
         itemDescription: `Test Element ${i}`,
         itemType: ArchitecturalItemTypes.objectType,
-        referenceId: 'test-reference-id',
+        connectFileId: 'test-reference-id',
         origin: OriginType.model3D,
         count: { value: i },
       }));
@@ -2124,7 +2159,7 @@ describe('OPFSService', () => {
       id: 'item-1',
       itemDescription: 'Test Item',
       itemType: ArchitecturalItemTypes.objectType,
-      referenceId: 'test-reference-id',
+      connectFileId: 'test-reference-id',
       origin: OriginType.manual,
       count: { value: 5 },
     };
@@ -2134,7 +2169,7 @@ describe('OPFSService', () => {
       parentId: mockParentId,
       itemDescription: 'Test Element',
       itemType: ArchitecturalItemTypes.objectType,
-      referenceId: 'test-reference-id',
+      connectFileId: 'test-reference-id',
       origin: OriginType.manual,
       count: { value: 3 },
     };
@@ -2144,7 +2179,7 @@ describe('OPFSService', () => {
         id: 'existing-item-1',
         itemDescription: 'Existing Item 1',
         itemType: ArchitecturalItemTypes.objectType,
-        referenceId: 'ref-1',
+        connectFileId: 'ref-1',
         origin: OriginType.model3D,
         count: { value: 2 },
       },
@@ -2152,7 +2187,7 @@ describe('OPFSService', () => {
         id: 'existing-item-2',
         itemDescription: 'Existing Item 2',
         itemType: ArchitecturalItemTypes.objectType,
-        referenceId: 'ref-2',
+        connectFileId: 'ref-2',
         origin: OriginType.model3D,
         count: { value: 4 },
       },
@@ -2164,7 +2199,7 @@ describe('OPFSService', () => {
         parentId: mockParentId,
         itemDescription: 'Existing Element 1',
         itemType: ArchitecturalItemTypes.objectType,
-        referenceId: 'ref-1',
+        connectFileId: 'ref-1',
         origin: OriginType.model3D,
         count: { value: 1 },
       },
@@ -2320,7 +2355,7 @@ describe('OPFSService', () => {
         const minimalItem: ConnectFileItem = {
           id: 'minimal-item',
           itemType: ArchitecturalItemTypes.objectType,
-          referenceId: 'ref-1',
+          connectFileId: 'ref-1',
           origin: OriginType.manual,
         };
 
@@ -2542,7 +2577,7 @@ describe('OPFSService', () => {
         parentId: mockParentId,
         itemDescription: 'Test Element 1',
         itemType: ArchitecturalItemTypes.objectType,
-        referenceId: 'test-reference-id',
+        connectFileId: 'test-reference-id',
         origin: OriginType.model3D,
         count: { value: 5 },
       },
@@ -2551,7 +2586,7 @@ describe('OPFSService', () => {
         parentId: mockParentId,
         itemDescription: 'Test Element 2',
         itemType: ArchitecturalItemTypes.objectType,
-        referenceId: 'test-reference-id',
+        connectFileId: 'test-reference-id',
         origin: OriginType.model3D,
         count: { value: 3 },
       },
@@ -2612,7 +2647,7 @@ describe('OPFSService', () => {
           parentId: mockParentId,
           itemDescription: 'First Element',
           itemType: ArchitecturalItemTypes.objectType,
-          referenceId: 'ref-1',
+          connectFileId: 'ref-1',
           origin: OriginType.model3D,
           count: { value: 5 },
         },
@@ -2621,7 +2656,7 @@ describe('OPFSService', () => {
           parentId: mockParentId,
           itemDescription: 'Second Element',
           itemType: ArchitecturalItemTypes.objectType,
-          referenceId: 'ref-2',
+          connectFileId: 'ref-2',
           origin: OriginType.model3D,
           count: { value: 10 },
         },

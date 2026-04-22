@@ -80,6 +80,11 @@
     "Unauthorized": "nl - License - Something Went Wrong! Try Again",
     "default": "nl - License Not Found!"
   },
+  "invalidLicense": {
+    "title": "nl - Uh-oh. No license was found.",
+    "message": "nl - No Estimation Construct license associated with this email was found. Don’t let your time with Estimation Construct end! Contact your system administrator today to renew your license.",
+    "logOut": "nl - Log out"
+  },
   "listManager": {
     "assign": "nl - Assign",
     "remove": "nl - Remove",
@@ -547,10 +552,11 @@
     "maximumBelowInitialValue": "nl - Maximum must not be less than Initial value.",
     "maximumBelowMinimum": "nl - Maximum is less than Minumum.",
     "formulaVariableNameInvalid": "nl - Must start with a letter and not contain the '.' character.",
-    "valueBelowMin": "nl - The value must not be less than the Minimum of {{minimum}}",
-    "valueAboveMax": "nl - The value must not be greater than the Maximum of {{maximum}}",
-    "valueBelowMinWarn": "nl - The value should not be less than the Minimum of {{minimum}}",
-    "valueAboveMaxWarn": "nl - The value should not be greater than the Maximum of {{maximum}}",
+    "valueNotANumber": "nl - This value must be a number",
+    "valueBelowMin": "nl - This value must not be less than the Minimum of {{minimum}}",
+    "valueAboveMax": "nl - This value must not be greater than the Maximum of {{maximum}}",
+    "valueBelowMinWarn": "nl - This value should not be less than the Minimum of {{minimum}}",
+    "valueAboveMaxWarn": "nl - This value should not be greater than the Maximum of {{maximum}}",
     "linkedValueDifferent": "nl - Linked value is different",
     "failedToLoadAutoComplete": "Data for this field failed to load",
     "viewAlreadyExists": "nl - Duplicate View names not permitted",
@@ -970,6 +976,8 @@
     "autoLinkVariableNoToolPlaceholder": "nl - Choose a Tool... ",
     "autoLinkCheckboxLabel": "Auto-Link",
     "linked": "nl - Linked",
+    "autoLinkAnnotationInProgressSwitched": "nl - Creation of an annotation ({{type}}) is in progress, so Auto-linking has switched to the newly selected variable",
+    "autoLinkAnnotationInProgressCancelled": "nl - Creation of an annotation ({{type}}) was in progress but has been cancelled.",
     "emptyStateNoItemTitle": "nl - No Estimate Item is selected",
     "emptyStateNoItemInnerText": "nl - The Takeoff Calculator has nothing to display",
     "emptyStateCombinedTotalItemTitle": "nl - A Combined Total Estimate Item is selected",
@@ -1912,7 +1920,7 @@
       "spreadsheetRowCell.Filldown": "nl - Fill Down",
       "spreadsheetRowCell.ModifyCells": "nl - Modify cells",
       "spreadsheetRowCell.CombineLikeItems": "nl - Combine like items",
-      "spreadsheetRowCell.Refresh": "nl - Refresh",
+      "spreadsheetRowCell.Refresh": "nl - Rebuild Current View",
       "spreadsheetRowCell.ExportView": "nl - Export view",
       "spreadsheetRowCell.PrintView": "nl - Print view",
       "spreadsheetRowCell.Undo": "nl - Undo",
@@ -2028,7 +2036,7 @@
       "wbsItemsSkippedOnPaste": "nl - WBS Items from one or more Estimate-specific WBS Hierarchies could not be merged on paste because the source Estimate and destination Estimate WBS hierarchies have different numbers of levels:",
       "pasteFailedCreatingWbsHierarchies": "nl - Paste failed, because creating estimate-specific WBS Hierarchy failed",
       "pasteFailedCreatingWbsItems": "nl - Paste failed, because creating estimate-specific WBS Item failed"
-    },    
+    },
     "clipboardInstruction": {
       "title": "nl - Instructions",
       "line1": "nl - 1) Open a new Tab or new Window in FireFox",
