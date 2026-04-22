@@ -1,10 +1,15 @@
 import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, ElementRef, input, output, ViewChild } from '@angular/core';
 import {
-  ExportActionMenuItem,
   ExportFileActions,
   ExportFileStatus,
   FileStatus,
 } from '@hcworkspace/building-materials-publications/file-generation/model';
+
+interface ExportActionMenuItem {
+  label: string;
+  icon: string;
+  value: ExportFileActions;
+}
 
 @Component({
   selector: 'mep-file-actions-menu',
