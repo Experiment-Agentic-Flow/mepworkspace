@@ -29,9 +29,10 @@
   >
     <dxo-tree-list-row-dragging
       [allowDropInsideItem]="true"
-      [allowReordering]="false"
+      [allowReordering]="true"
       [showDragIcons]="false"
       [onAdd]="onAdd"
+      [onReorder]="onReorder"
       [group]="'none'"
     ></dxo-tree-list-row-dragging>
     <dxo-tree-list-selection [mode]="'single'"></dxo-tree-list-selection>
