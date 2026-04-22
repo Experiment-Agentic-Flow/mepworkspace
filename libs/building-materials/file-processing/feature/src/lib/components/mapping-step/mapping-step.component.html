@@ -45,7 +45,7 @@
                 }
               }
               @if (isCollapsed && cellData.data.sampleValues.length > displayCount) {
-                <modus-wc-tooltip [content]="cellData.data.sampleValues.slice(displayCount).join(', ')" position="bottom">
+                <modus-wc-tooltip [content]="cellData.data.sampleValues.slice(displayCount).join('\n')" position="bottom">
                   <div class="sample-values-more">+{{ cellData.data.sampleValues.length - displayCount }}</div>
                 </modus-wc-tooltip>
               }
