@@ -3,8 +3,8 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import * as ModelsActions from './models.actions';
 import { ModelsService } from '../services/models.service';
 import { catchError, concatMap, delay, filter, map, switchMap } from 'rxjs/operators';
-import { concat, merge, of } from 'rxjs';
-import { AddModelVersionDetails, Model3D } from '@hcworkspace/livecount/models/model';
+import { concat, forkJoin, merge, of } from 'rxjs';
+import { AddModelVersionDetails, ConnectFileVersion, Model3D } from '@hcworkspace/livecount/models/model';
 import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
@@ -54,12 +54,44 @@ export class ModelsEffects {
       ofType(ModelsActions.loadModels),
       switchMap((_action) => {
         return this.modelsService.loadModels(_action.estimateId, _action.includeFileDownloadURL).pipe(
-          map((models) => {
-            return ModelsActions.modelsLoaded({ models });
+          switchMap((models) => {
+            const modelsLoadedAction = of(ModelsActions.modelsLoaded({ models }));
+
+            if (!_action.checkNewVersionAvailability) {
+              return modelsLoadedAction;
+            }
+
+            if (!models.length) {
+              return concat(
+                modelsLoadedAction,
+                of(ModelsActions.checkVersionAvailability({ fileVersions: [] }))
+              );
+            }
+
+            const checks$ = models.map((model) => {
+              const resolvedConnectFileId = (
+                model.versions?.length
+                  ? model.versions.reduce((lowest, v) => (v.versionNumber < lowest.versionNumber ? v : lowest))
+                  : model.activeVersion
+              ).connectFileId;
+
+              return this.modelsService.getFileVersions(resolvedConnectFileId).pipe(
+                map((tcVersions) => ({ modelId: model.id, tcVersions })),
+                catchError(() => of(null))
+              );
+            });
+
+            return concat(
+              modelsLoadedAction,
+              forkJoin(checks$).pipe(
+                map((results) =>
+                  results.filter((r) => r != null && r.tcVersions.length > 1)
+                ),
+                map((fileVersions) => ModelsActions.checkVersionAvailability({ fileVersions }))
+              )
+            );
           }),
-          catchError((error) => {
-            return of(ModelsActions.modelsLoadError(error));
-          })
+          catchError((error) => of(ModelsActions.modelsLoadError(error)))
         );
       })
     )

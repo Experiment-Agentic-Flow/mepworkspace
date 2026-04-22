@@ -141,6 +141,7 @@ describe('SampleValuesOverflowDirective', () => {
       Object.defineProperty(container, 'scrollWidth', { configurable: true, value: 300 });
       Object.defineProperty(container, 'clientWidth', { configurable: true, value: 200 });
 
+      jest.spyOn(container, 'querySelector').mockReturnValue(null);
       jest.spyOn(nativeElement, 'querySelector').mockReturnValue(container);
 
       (directive as any).initializeDisplayState();
