@@ -129,6 +129,7 @@ export class ShopStructureComponent implements OnInit {
     }
 
     this.working.set(true);
+    setTimeout(() => this.working.set(false), 2000); // Drop this timeout once the PATCH endpoint is implemented
     this.settingsFacade.updateWorkshop(workshop.workshopId, { name: nextName }, 'settings.workshop-update');
   }
 
