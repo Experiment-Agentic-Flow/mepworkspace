@@ -1,11 +1,13 @@
 <div class="mapping-step-container">
-  @if (mappingRows().length === 0) {
+  @if (!mappingRows().length) {
     <div [mepSpinner]="true" mepSpinnerSize="large"></div>
   } @else {
     <div class="mapping-step-grid">
       <dx-data-grid
         class="bm-grid file-processing-step-grid"
+        keyExpr="sourceField"
         [dataSource]="mappingRows()"
+        [repaintChangesOnly]="true"
         [showBorders]="false"
         [showColumnLines]="false"
         [showRowLines]="true"
@@ -29,17 +31,27 @@
 
         <dxi-column caption="Mapped by" cellTemplate="originCellTemplate" dataField="origin"></dxi-column>
 
-        <div *dxTemplate="let cellData of 'sourceFieldCellTemplate'">
-          <div class="source-field-cell">
-            <div class="source-field-name">{{ cellData.data.sourceField }}</div>
-            <div class="sample-values">
-              @for (val of cellData.data.sampleValues; track val) {
-                <span class="sample-chip">{{ val }},</span>
+        <div *dxTemplate="let cellData of 'sourceFieldCellTemplate'"  class="source-field-cell" mepSampleValuesOverflow #overflow="sampleValuesOverflow">
+          <div class="source-field-name">{{ cellData.data.sourceField }}</div>
+          <div class="sample-values">
+            <div [attr.data-row-id]="cellData.data.sourceField">
+              @let visibleCount = overflow.visibleValuesCount()[cellData.data.sourceField];
+              @let isCollapsed = overflow.collapsedSampleValues()[cellData.data.sourceField];
+              @let displayCount = isCollapsed ? (visibleCount || 1) : cellData.data.sampleValues.length;
+              @for (val of cellData.data.sampleValues.slice(0, displayCount); track $index; let isLast = $last) {
+                <span class="sample-chip">{{ val }}</span>
+                @if (!isLast) {
+                  <span>,&nbsp;</span>
+                }
+              }
+              @if (isCollapsed && cellData.data.sampleValues.length > displayCount) {
+                <modus-wc-tooltip [content]="cellData.data.sampleValues.slice(displayCount).join('\n')" position="bottom">
+                  <div class="sample-values-more">+{{ cellData.data.sampleValues.length - displayCount }}</div>
+                </modus-wc-tooltip>
               }
             </div>
           </div>
         </div>
-
         <div *dxTemplate="let cellData of 'targetFieldsCellTemplate'">
           <div class="target-field-cell">
             <dx-tag-box
@@ -51,8 +63,8 @@
               tagTemplate="customTagTemplate"
               valueExpr="name"
               [grouped]="true"
-              [items]="targetFields()"
-              [multiline]="false"
+              [items]="rowDropdownItems()[cellData.rowIndex]"
+              [multiline]="true"
               [showDropDownButton]="true"
               [showSelectionControls]="false"
               [value]="cellData.data.targetFields"
@@ -68,14 +80,14 @@
                 @if (item.name === IGNORE_TARGET_FIELD.name) {
                   <span class="ignore-field-icon"></span>
                 }
-                <span>{{ item.name }}</span>
+                <span class="item-name">{{ item.name }}</span>
                 @if (item.required) {
                   <span class="required-asterisk">*</span>
                 }
                 @if (item.confidence) {
                   <span [class]="'confidence-chip ' + getConfidenceClass(item.confidence)">
                     <modus-wc-icon name="ai_stars" size="xs"></modus-wc-icon>
-                    <span>{{ item.confidence * 100 | number: '1.0-0' }}%</span>
+                    <span>{{ item.confidence }}%</span>
                   </span>
                 }
               </div>
@@ -88,7 +100,7 @@
                 @if (tag.confidence) {
                   <span [class]="'confidence-chip ' + getConfidenceClass(tag.confidence)">
                     <modus-wc-icon name="ai_stars" size="xs"></modus-wc-icon>
-                    <span>{{ tag.confidence * 100 | number: '1.0-0' }}%</span>
+                    <span>{{ tag.confidence }}%</span>
                   </span>
                 }
                 <modus-wc-icon

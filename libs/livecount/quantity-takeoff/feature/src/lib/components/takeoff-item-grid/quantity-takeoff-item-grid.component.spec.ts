@@ -7,12 +7,11 @@ import {
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { SessionStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { TranslocoService } from '@jsverse/transloco';
 import { TakeoffItemGridConfig, ValidEditOperations } from './configuration/takeoff-item-grid-config';
 import { TakeoffItemGridComponent } from './quantity-takeoff-item-grid.component';
 import { signal, provideZoneChangeDetection } from '@angular/core';
-import { BehaviorSubject, EMPTY, of, Subject, take } from 'rxjs';
+import { BehaviorSubject, EMPTY, of, Subject, take, combineLatest} from 'rxjs';
 import {
   ConnectFilePsetDefinition,
   OriginType,
@@ -61,7 +60,6 @@ let translocoService: jest.Mocked<Partial<TranslocoService>>;
 let quantityTakeoffManagerFacade: jest.Mocked<Partial<QuantityTakeoffManagerFacade>>;
 let toastService: jest.Mocked<Partial<MepToastService>>;
 let dialogService: jest.Mocked<Partial<MepDialogService>>;
-let sessionStorage: jest.Mocked<Partial<SessionStorageService>>;
 let mepGridViewsApiService: Partial<GridViewsApi>;
 let isGridEditedSignal = signal(false);
 let estimatesApi: jest.Mocked<Partial<EstimatesApi>>;
@@ -192,9 +190,6 @@ describe(TakeoffItemGridComponent.name, () => {
     dialogService = {
       customDialog: jest.fn(),
     };
-    sessionStorage = {
-      set: jest.fn(),
-    };
     isGridEditedSignal = signal(false);
     mepGridViewsApiService = {
       setDefaultView: jest.fn(),
@@ -229,7 +224,6 @@ describe(TakeoffItemGridComponent.name, () => {
         { provide: MepToastService, useFactory: () => MockService(MepToastService) },
         { provide: EstimatesApi, useFactory: () => estimatesApi },
         { provide: MepDialogService, useValue: dialogService },
-        { provide: SessionStorageService, useValue: sessionStorage },
         { provide: TranslocoService, useValue: translocoService },
         { provide: GridViewsApi, useValue: mepGridViewsApiService },
         { provide: MepToastService, useValue: toastService },
@@ -1009,6 +1003,45 @@ describe(TakeoffItemGridComponent.name, () => {
           });
         });
 
+          it('should have deleteDisabled tooltip if no rows are selected', (done) => {
+            // Arrange
+            translocoService.translate.mockImplementation((key: string) => key);
+            const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'deleteItemButton');
+
+            // Act: Subscribe to listen for the emission
+            item.tooltipText$.pipe(take(1)).subscribe((tooltip) => {
+              // Assert
+              expect(translocoService.translate).toHaveBeenCalledWith(
+                'quantityTakeoffFeature.deleteTakeoff.deleteDisabled'
+              );
+              expect(tooltip).toBe('quantityTakeoffFeature.deleteTakeoff.deleteDisabled');
+              done();
+            });
+
+            // Act: Trigger state change
+            (quantityTakeoffManagerFacade.selectedRows$ as Subject<QuantityTakeoffItem[]>).next([]);
+          });
+
+          it('should have deleteEnabled tooltip if grid row selected', (done) => {
+            // Arrange
+            translocoService.translate.mockImplementation((key: string) => key);
+            const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'deleteItemButton');
+            const mockSelectedRows = [{ id: '1' } as QuantityTakeoffItem];
+
+            // Act: Subscribe to listen for the emission
+            item.tooltipText$.pipe(take(1)).subscribe((tooltip) => {
+              // Assert
+              expect(translocoService.translate).toHaveBeenCalledWith(
+                'quantityTakeoffFeature.deleteTakeoff.deleteEnabled'
+              );
+              expect(tooltip).toBe('quantityTakeoffFeature.deleteTakeoff.deleteEnabled');
+              done();
+            });
+
+            // Act: Trigger state change
+            (quantityTakeoffManagerFacade.selectedRows$ as Subject<QuantityTakeoffItem[]>).next(mockSelectedRows);
+          });
+
         it('should show success toast when item deleted successfully and should reset selected row data and disable delete icon', (done) => {
           const successMessage = 'Success';
           translocoService.translate.mockReturnValueOnce(successMessage);
@@ -1037,7 +1070,7 @@ describe(TakeoffItemGridComponent.name, () => {
             expect(quantityTakeoffManagerFacade.clearRowsSelection).toHaveBeenCalled();
             done();
           }, 0);
-        });
+        });    
 
         describe('manual items delete', () => {
           let endCustomLoadingSpy: jest.Mock;
@@ -1476,6 +1509,91 @@ describe(TakeoffItemGridComponent.name, () => {
             (quantityTakeoffManagerFacade.selectedRows$ as Subject<QuantityTakeoffItem[]>).next([
               { id: 'parent-1' } as QuantityTakeoffItem,
             ]);
+          });
+
+          it('should have disabled tooltip if no rows are selected', (done) => {
+            // Arrange
+            translocoService.translate.mockImplementation((key: string) => key);
+            const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'addTakeoffElementButton');
+
+            // Act: Subscribe to listen for the emission
+            item.tooltipText$.pipe(take(1)).subscribe((tooltip) => {
+              // Assert
+              expect(translocoService.translate).toHaveBeenCalledWith(
+                'quantityTakeoffFeature.addTakeoff.addTakeoffElement.addTakeoffElementToolTipTextDisabled'
+              );
+              expect(tooltip).toBe('quantityTakeoffFeature.addTakeoff.addTakeoffElement.addTakeoffElementToolTipTextDisabled');
+              done();
+            });
+
+            // Act: Trigger state change
+            (quantityTakeoffManagerFacade.selectedRows$ as Subject<QuantityTakeoffItem[]>).next([]);
+          });
+
+          it('should have disabled tooltip when only element rows are selected (all have parentId)', (done) => {
+            // Arrange
+            translocoService.translate.mockImplementation((key: string) => key);
+            const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'addTakeoffElementButton');
+            const mockSelectedRows = [
+              { id: 'elem-1', parentId: 'parent-1' } as QuantityTakeoffItem,
+              { id: 'elem-2', parentId: 'parent-1' } as QuantityTakeoffItem,
+            ];
+
+            // Act: Subscribe to listen for the emission
+            item.tooltipText$.pipe(take(1)).subscribe((tooltip) => {
+              // Assert
+              expect(translocoService.translate).toHaveBeenCalledWith(
+                'quantityTakeoffFeature.addTakeoff.addTakeoffElement.addTakeoffElementToolTipTextDisabled'
+              );
+              expect(tooltip).toBe('quantityTakeoffFeature.addTakeoff.addTakeoffElement.addTakeoffElementToolTipTextDisabled');
+              done();
+            });
+
+            // Act: Trigger state change (All rows have a parentId — no parent row selected)
+            (quantityTakeoffManagerFacade.selectedRows$ as Subject<QuantityTakeoffItem[]>).next(mockSelectedRows);
+          });
+
+          it('should have disabled tooltip when rows from multiple different parents are selected', (done) => {
+            // Arrange
+            translocoService.translate.mockImplementation((key: string) => key);
+            const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'addTakeoffElementButton');
+            const mockSelectedRows = [
+              { id: 'parent-1' } as QuantityTakeoffItem,
+              { id: 'parent-2' } as QuantityTakeoffItem,
+            ];
+
+            // Act: Subscribe to listen for the emission
+            item.tooltipText$.pipe(take(1)).subscribe((tooltip) => {
+              // Assert
+              expect(translocoService.translate).toHaveBeenCalledWith(
+                'quantityTakeoffFeature.addTakeoff.addTakeoffElement.addTakeoffElementToolTipTextDisabled'
+              );
+              expect(tooltip).toBe('quantityTakeoffFeature.addTakeoff.addTakeoffElement.addTakeoffElementToolTipTextDisabled');
+              done();
+            });
+
+            // Act: Trigger state change (Two parent rows selected — parentIds.length > 1)
+            (quantityTakeoffManagerFacade.selectedRows$ as Subject<QuantityTakeoffItem[]>).next(mockSelectedRows);
+          });
+
+          it('should have enabled tooltip when exactly one parent row is selected', (done) => {
+            // Arrange
+            translocoService.translate.mockImplementation((key: string) => key);
+            const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'addTakeoffElementButton');
+            const mockSelectedRows = [{ id: 'parent-1' } as QuantityTakeoffItem];
+
+            // Act: Subscribe to listen for the emission
+            item.tooltipText$.pipe(take(1)).subscribe((tooltip) => {
+              // Assert
+              expect(translocoService.translate).toHaveBeenCalledWith(
+                'quantityTakeoffFeature.addTakeoff.addTakeoffElement.addTakeoffElementToolTipTextEnabled'
+              );
+              expect(tooltip).toBe('quantityTakeoffFeature.addTakeoff.addTakeoffElement.addTakeoffElementToolTipTextEnabled');
+              done();
+            });
+
+            // Act: Trigger state change (One parent row (no parentId))
+            (quantityTakeoffManagerFacade.selectedRows$ as Subject<QuantityTakeoffItem[]>).next(mockSelectedRows);
           });
         });
 

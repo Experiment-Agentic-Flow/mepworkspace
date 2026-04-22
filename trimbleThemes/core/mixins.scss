@@ -6,3 +6,9 @@
 @mixin background-color-hex-opacity($color, $opacity) {
   background-color: rgba(red($color), green($color), blue($color), $opacity);
 }
+
+@mixin contentStack($gap: 12px) {
+  display: flex;
+  flex-direction: column;
+  gap: $gap;
+}

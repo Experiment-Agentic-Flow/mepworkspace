@@ -27,6 +27,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { getTestScheduler, hot } from 'jasmine-marbles';
 import { EMPTY, Observable, of } from 'rxjs';
+import { ROUTE_PATHS } from '../../app.constants';
 import * as OrchestrationActions from '../orchestration.actions';
 import { LoginOrchestrationEffects } from './login-orchestration.effects';
 
@@ -93,6 +94,20 @@ describe('LoginOrchestrationEffects', () => {
   it('should be created', () => {
     const effects = TestBed.inject(LoginOrchestrationEffects);
     expect(effects).toBeTruthy();
+  });
+
+  describe('redirect for invalid license', () => {
+    it('should navigate to invalid license page on no customer available action', () => {
+      const router = TestBed.inject(Router);
+      const routerSpy = spyOn(router, 'navigate');
+      const subject = TestBed.inject(LoginOrchestrationEffects);
+
+      actions$ = hot('a', { a: CustomerActions.NoCustomerAvailable() });
+
+      expect(subject.invalidLicense$).toBeObservable(hot('a', { a: CustomerActions.NoCustomerAvailable() }));
+      subject.invalidLicense$.subscribe(() => {});
+      expect(routerSpy).toHaveBeenCalledWith([ROUTE_PATHS.INVALID_LICENSE]);
+    });
   });
 
   describe('sameCustomerSelection$', () => {

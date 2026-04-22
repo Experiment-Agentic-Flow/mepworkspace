@@ -6,6 +6,7 @@ import { FilesService } from '../services/files/files.service';
 import { ManufacturersService } from '../services/manufacturers/manufacturers.service';
 import { TargetFieldsService } from '../services/target-fields/target-fields.service';
 import { MapingsService } from '../services/mappings/mapings.service';
+import { CalculationsService } from '../services/calculations/calculations.service';
 
 @Injectable()
 export class FileProcessingEffects {
@@ -14,6 +15,7 @@ export class FileProcessingEffects {
   private manufacturersService = inject(ManufacturersService);
   private targetFieldsService = inject(TargetFieldsService);
   private mapingsService = inject(MapingsService);
+  private calculationsService = inject(CalculationsService);
 
   uploadFile$ = createEffect(() =>
     this.actions$.pipe(
@@ -64,9 +66,9 @@ export class FileProcessingEffects {
   loadManufacturers$ = createEffect(() =>
     this.actions$.pipe(
       ofType(FileProcessingActions.loadManufacturers),
-      switchMap(({ searchText }) =>
-        this.manufacturersService.getManufacturers(searchText).pipe(
-          map((response) => FileProcessingActions.loadManufacturersSuccess({ manufacturers: response.items })),
+      switchMap(() =>
+        this.manufacturersService.getManufacturers().pipe(
+          map((response) => FileProcessingActions.loadManufacturersSuccess({ manufacturers: response })),
           catchError((error) =>
             of(
               FileProcessingActions.loadManufacturersFailure({
@@ -141,26 +143,6 @@ export class FileProcessingEffects {
     )
   );
 
-  getSuggestedTargetFields$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(FileProcessingActions.getSuggestedTargetFields),
-      switchMap(() =>
-        this.targetFieldsService.getSuggestedTargetFields().pipe(
-          map((suggestedTargetFields) =>
-            FileProcessingActions.getSuggestedTargetFieldsSuccess({ suggestedTargetFields })
-          ),
-          catchError((error) =>
-            of(
-              FileProcessingActions.getSuggestedTargetFieldsFailure({
-                error: error?.message ?? 'Failed to get suggested target fields',
-              })
-            )
-          )
-        )
-      )
-    )
-  );
-
   getMappingFiles$ = createEffect(() =>
     this.actions$.pipe(
       ofType(FileProcessingActions.getFileMapping),
@@ -171,6 +153,24 @@ export class FileProcessingEffects {
             of(
               FileProcessingActions.getFileMappingFailure({
                 error: error?.message ?? 'Failed to get file mapping',
+              })
+            )
+          )
+        )
+      )
+    )
+  );
+
+  getCalculations$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileProcessingActions.getCalculations),
+      switchMap(({ fileId }) =>
+        this.calculationsService.getCalculations(fileId).pipe(
+          map((response) => FileProcessingActions.getCalculationsSuccess({ calculations: response.calculations })),
+          catchError((error) =>
+            of(
+              FileProcessingActions.getCalculationsFailure({
+                error: error?.message ?? 'Failed to get calculations',
               })
             )
           )

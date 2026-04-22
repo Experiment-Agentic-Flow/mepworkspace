@@ -83,3 +83,7 @@ button:focus {
 modus-wc-menu-item .modus-wc-menu-item button .modus-wc-menu-item-content [slot='start-icon'] {
   padding-inline-end: 0;
 }
+
+.modus-wc-tooltip-content {
+  white-space: pre-line;
+}

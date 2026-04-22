@@ -43,7 +43,6 @@ export class AssemblyFormComponent implements OnInit {
   readonly loosePartToWpMap = input<Record<string, string>>({});
   readonly workPackages = input<IFabItem[]>([]);
   readonly allAssemblies = input<IFabItem[]>([]);
-  readonly nextColor = input<string>('#0063a3');
   readonly loading = input<boolean>(false);
   readonly suggestedName = input<string>('');
   readonly preview = input<AssemblyPreview | null>(null);
@@ -99,22 +98,37 @@ export class AssemblyFormComponent implements OnInit {
     return `${p}-${n}`;
   });
 
+  private readonly MAX_NAME_LENGTH = 100;
+
+  /** Validation error for the assembled name, or null if valid */
+  readonly nameValidationError = computed<string | null>(() => {
+    const name = this.assembledName();
+    if (!name) return null;
+
+    if (name.length > this.MAX_NAME_LENGTH) {
+      return `Assembly name is too long (max ${this.MAX_NAME_LENGTH} characters)`;
+    }
+
+    const lowerName = name.toLowerCase();
+    const editingId = this.editingAssembly()?.id;
+    const duplicate = this.allAssemblies().find(
+      (a) => a.name.toLowerCase() === lowerName && a.id !== editingId
+    );
+    if (duplicate) {
+      return `An assembly named "${duplicate.name}" already exists`;
+    }
+
+    return null;
+  });
+
   readonly isFormValid = computed(
     () =>
       this.prefix().trim().length > 0 &&
       this.numberSuffix().trim().length > 0 &&
       this.numberValue() >= 1 &&
-      this.canCreate()
+      this.canCreate() &&
+      this.nameValidationError() === null
   );
-
-  /** Resolved color for display: editing assembly's color in edit mode, nextColor in create mode */
-  readonly effectiveColor = computed(() => {
-    const editing = this.editingAssembly();
-    if (editing?.assemblyColor) {
-      return editing.assemblyColor;
-    }
-    return this.nextColor();
-  });
 
   /** Extract unique prefixes from existing assembly names (everything before the last dash) */
   readonly existingPrefixes = computed(() => {

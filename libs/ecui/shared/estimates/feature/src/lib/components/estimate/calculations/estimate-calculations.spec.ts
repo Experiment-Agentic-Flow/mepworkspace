@@ -67,11 +67,11 @@ describe('EstimateComponent.loadEstimateData', () => {
       'costs': {
           'Labor': {
               'code': 'CARP',
-              'conversion': 0.015684,
+              'conversion': 0.015695,
               'unit': '',
-              'rate': 92.45,
+              'rate': 94.30,
               'quantityAdjustment': 0.0,
-              'unitCost': 1.4499858,
+              'unitCost': 1.4800385,
               'flags': 0,
               'jobCostCategoryId': null,
               'costTypeId': '1d757a5f-c9d6-4625-a90d-a864b907f94a',
@@ -83,7 +83,7 @@ describe('EstimateComponent.loadEstimateData', () => {
               'unit': '',
               'rate': 0.0,
               'quantityAdjustment': 0.0,
-              'unitCost': 2.01,
+              'unitCost': 2.99,
               'flags': 0,
               'jobCostCategoryId': null,
               'costTypeId': '1be4fcc6-6e0d-4273-9380-e752d8389fdb',

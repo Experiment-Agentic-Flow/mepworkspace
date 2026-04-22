@@ -61,12 +61,6 @@
   }
 
   // ============================================
-  // RESIZE HANDLE OFFSET
-  // Applied to .panel-content only so the header remains symmetrically padded.
-  // The header's own padding (16px) already clears the 8px resize handle.
-  // ============================================
-
-  // ============================================
   // RESIZE HANDLE
   // ============================================
   .resize-handle {
@@ -202,12 +196,28 @@
     overflow-x: hidden;
     background: var(--fab-color-surface-primary);
     min-height: 0; // Allow flexbox to shrink below content size
+    box-sizing: border-box;
   }
 
-  // Note: No resize-handle offset padding needed.
-  // The resize handle (.handle-left etc.) is position:absolute and only 8px wide.
-  // Both the header (16px padding) and content sections (16px+ internal padding)
-  // already provide sufficient clearance.
+  // Inset scrollable content on the edge that has the resize handle (8px hit area + indicator)
+  // so full-bleed children (e.g. data grids) are not tucked under the handle.
+  &.resizable:not(.mode-sheet) {
+    &.position-right .panel-content {
+      padding-left: 12px;
+    }
+
+    &.position-left .panel-content {
+      padding-right: 12px;
+    }
+
+    &.position-bottom .panel-content {
+      padding-top: 12px;
+    }
+
+    &.position-top .panel-content {
+      padding-bottom: 12px;
+    }
+  }
 
   // ============================================
   // COLLAPSED STATE

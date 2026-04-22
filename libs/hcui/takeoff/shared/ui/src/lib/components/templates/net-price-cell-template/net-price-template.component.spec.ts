@@ -58,14 +58,14 @@ describe('NetPriceCellTemplateComponent', () => {
         column: { dataField: 'netPrice' },
         data: {
           netPrice: 100,
-          priceOrigin: PriceOrigin.UserDefined,
+          priceOrigin: PriceOrigin.EstimatePriced,
         },
       },
       {
         column: { dataField: 'netPrice' },
         data: {
           netPrice: 100,
-          priceOrigin: PriceOrigin.UserDiscounted,
+          priceOrigin: PriceOrigin.EstimateDiscounted,
         },
       },
     ].forEach((cellInfo) =>
@@ -125,7 +125,7 @@ describe('NetPriceCellTemplateComponent', () => {
         column: { dataField: 'netPrice' },
         data: {
           netPrice: 0,
-          priceOrigin: PriceOrigin.None,
+          priceOrigin: PriceOrigin.NotSet,
         },
       };
 
@@ -144,7 +144,7 @@ describe('NetPriceCellTemplateComponent', () => {
         column: { dataField: 'netPrice' },
         data: {
           netPrice: 50,
-          priceOrigin: PriceOrigin.None,
+          priceOrigin: PriceOrigin.NotSet,
         },
       };
 
@@ -158,7 +158,7 @@ describe('NetPriceCellTemplateComponent', () => {
         column: { dataField: 'otherField' },
         data: {
           otherField: 100,
-          priceOrigin: PriceOrigin.UserDefined,
+          priceOrigin: PriceOrigin.EstimatePriced,
         },
       };
 
@@ -184,7 +184,7 @@ describe('NetPriceCellTemplateComponent', () => {
         column: { dataField: 'netPrice' },
         data: {
           netPrice: -10,
-          priceOrigin: PriceOrigin.UserDefined,
+          priceOrigin: PriceOrigin.EstimatePriced,
         },
       };
 
@@ -196,48 +196,26 @@ describe('NetPriceCellTemplateComponent', () => {
   });
 
   describe('isCellManuallyChanged', () => {
-    it('should return undefined when extensionMethods is not provided', () => {
+    it('should return true when price origin is user defined', () => {
       const cell = {
         column: { dataField: 'netPrice' },
-        data: {},
-      };
-
-      const result = component.isCellManuallyChanged(cell);
-
-      expect(result).toBeUndefined();
-    });
-
-    it('should call extensionMethods.isCellManuallyChanged when conditions are met', () => {
-      const mockIsCellManuallyChanged = jest.fn(() => true);
-      component.extensionMethods = {
-        isCellManuallyChanged: mockIsCellManuallyChanged,
-      };
-      component.isGroupingApplied = false;
-
-      const cell = {
-        column: { dataField: 'netPrice' },
-        data: {},
-      };
-
-      const result = component.isCellManuallyChanged(cell);
-
-      expect(mockIsCellManuallyChanged).toHaveBeenCalledWith(cell);
-      expect(result).toBe(true);
-    });
-
-    it('should return the value from extensionMethods.isCellManuallyChanged', () => {
-      component.extensionMethods = {
-        isCellManuallyChanged: jest.fn(() => true),
-      };
-
-      const cell = {
-        column: { dataField: 'discountMultiplier' },
-        data: {},
+        data: { priceOrigin: PriceOrigin.EstimatePriced },
       };
 
       const result = component.isCellManuallyChanged(cell);
 
       expect(result).toBe(true);
+    });
+
+    it('should return false when price origin is not user defined', () => {
+      const cell = {
+        column: { dataField: 'netPrice' },
+        data: { priceOrigin: PriceOrigin.EstimateDiscounted },
+      };
+
+      const result = component.isCellManuallyChanged(cell);
+
+      expect(result).toBe(false);
     });
   });
 
@@ -247,7 +225,7 @@ describe('NetPriceCellTemplateComponent', () => {
         column: { dataField: 'otherField' },
         data: {
           otherField: 100,
-          priceOrigin: PriceOrigin.UserDefined,
+          priceOrigin: PriceOrigin.EstimatePriced,
         },
         text: '100',
       };
@@ -262,7 +240,7 @@ describe('NetPriceCellTemplateComponent', () => {
         column: { dataField: 'netPrice' },
         data: {
           netPrice: 100,
-          priceOrigin: PriceOrigin.None,
+          priceOrigin: PriceOrigin.NotSet,
           isDesignation: true,
           assemblyType: AssemblyType.Count,
         },
@@ -296,7 +274,7 @@ describe('NetPriceCellTemplateComponent', () => {
         column: { dataField: 'netPrice' },
         data: {
           netPrice: 100,
-          priceOrigin: PriceOrigin.None,
+          priceOrigin: PriceOrigin.NotSet,
           isDesignation: true,
           assemblyType: AssemblyType.Length,
         },

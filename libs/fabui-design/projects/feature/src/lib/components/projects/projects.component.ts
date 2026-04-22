@@ -459,42 +459,26 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
     // Use combineLatest to ensure all data is available together
     combineLatest({
       projects: this.dataAccessFacade.projects$,
-      totalCount: this.dataAccessFacade.totalProjectCount$,
-      totalActive: this.dataAccessFacade.totalActiveProjects$,
-      totalAvg: this.dataAccessFacade.totalAvgCompletion$,
+      pagination: this.dataAccessFacade.pagination$,
+      stats: this.dataAccessFacade.stats$,
     })
       .pipe(takeUntilDestroyed())
-      .subscribe(({ projects, totalCount, totalActive, totalAvg }) => {
-        // console.log('📦 Projects + Stats updated:', {
-        //   projectCount: projects.length,
-        //   totalCount: totalCount,
-        //   totalActive: totalActive,
-        //   totalAvg: totalAvg,
-        //   currentPage: this.currentPage(),
-        //   initialLoad: this.initialLoad(),
-        // });
-
-        // Update signals
-        this.projects.set(projects);
-        this.totalProjects.set(totalCount);
-        this.totalActiveProjects.set(totalActive);
-        this.totalAvgCompletion.set(totalAvg);
+      .subscribe(({ projects, pagination, stats }) => {
+        const safeProjects = Array.isArray(projects) ? projects : [];
+        this.projects.set(safeProjects);
+        this.totalProjects.set(pagination?.totalItems ?? 0);
+        this.totalActiveProjects.set(stats?.totalActiveProjects ?? 0);
+        this.totalAvgCompletion.set(stats?.totalAvgCompletion ?? 0);
         this.applyFilters();
 
-        // Update pagination state - only clear initialLoad when we have projects
-        if (this.initialLoad() && projects.length > 0) {
+        if (this.initialLoad() && safeProjects.length > 0) {
           this.initialLoad.set(false);
           this.loading.set(false);
         }
         this.loadingMore.set(false);
 
-        // Check if there are more pages to load
-        const hasMorePages = projects.length < totalCount;
-        // console.log('🔍 Checking hasMore:', {
-        //   loadedCount: projects.length,
-        //   totalCount,
-        //   hasMorePages,
-        // });
+        const totalCount = pagination?.totalItems ?? 0;
+        const hasMorePages = safeProjects.length < totalCount;
         this.hasMore.set(hasMorePages);
       });
 

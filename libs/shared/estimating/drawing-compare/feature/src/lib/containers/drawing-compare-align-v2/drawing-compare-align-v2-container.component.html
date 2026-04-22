@@ -15,6 +15,23 @@
     </mep-canvas>
 
     <mep-canvas-navigation-toolbar [isInDrawingCompareMode]="true"></mep-canvas-navigation-toolbar>
+   
+    <mep-overlay-canvas-controls
+      [inManualAlignMode]="isInManualAlignMode" 
+      [overlayWidth]="(manualAlignTransform$ | async)?.width ?? 0"
+      [overlayHeight]="(manualAlignTransform$ | async)?.height ?? 0"
+      [overlayRotation]="(manualAlignTransform$ | async)?.rotation ?? 0"
+      [initialDrawingName]="drawingCompareConfig().originalDrawing.name"
+      [initialDrawingColor]="currentInitialDrawingColor"
+      [revisedDrawingName]="drawingCompareConfig().revisedDrawing.name"
+      [revisedDrawingColor]="currentRevisedDrawingColor"
+      (widthChange)="onOverlayWidthChange($event)"
+      (heightChange)="onOverlayHeightChange($event)"
+      (rotationChange)="onOverlayRotationChange($event)"
+      (initialDrawingColorChange)="onInitialDrawingColorChange($event)"
+      (revisedDrawingColorChange)="onRevisedDrawingColorChange($event)"
+    ></mep-overlay-canvas-controls>
+   
   </mep-canvas-layout>
 </div>
 

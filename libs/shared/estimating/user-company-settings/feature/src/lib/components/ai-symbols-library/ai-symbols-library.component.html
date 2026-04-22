@@ -1,56 +1,86 @@
 <div class="ai-symbols-library-container" *transloco="let t; read: 'settings.symbolsLibrary'">
   <div class="ai-symbols-library-left-panel">
-    <div class="ai-symbols-search">
-      <div class="ai-symbols-search-field">
-        <div class="theme-input-icon ticons ticons-search"></div>
-        <input
-          #searchInput
-          type="text"
-          class="theme-input input-with-icon"
-          [placeholder]="translocoService.translate('settings.symbolsLibrary.searchPlaceholder')"
-          [value]="searchText()"
-          (input)="searchText.set(searchInput.value)"
-          autocomplete="off"
-        />
-        @if (searchText()) {
-          <i class="ai-symbols-search-clear modus-icons" (click)="clearSearch()">close</i>
+    <div class="ai-symbols-library-left-panel-header-container">
+      <div class="ai-symbols-search">
+        <div class="ai-symbols-search-field">
+          <span class="theme-input-icon ticons ticons-search"></span>
+          <input
+            #searchInput
+            type="text"
+            class="theme-input input-with-icon"
+            [placeholder]="translocoService.translate('settings.symbolsLibrary.searchPlaceholder')"
+            [value]="searchText()"
+            (input)="searchText.set(searchInput.value)"
+            autocomplete="off"
+          />
+          @if (searchText()) {
+            <i class="ai-symbols-search-clear modus-icons" (click)="clearSearch()">close</i>
+          }
+        </div>
+      </div>
+      <div #moveMenuContainer class="ai-symbols-left-panel-menu" (click)="$event.stopPropagation()">
+        <div class="divider"></div>
+        <div
+          id="ai-symbols-move-button"
+          class="ai-symbols-move-button"
+          [class.is-open]="isMoveMenuOpen"
+          [class.is-disabled]="!hasCheckedClasses()"
+          (click)="toggleMoveMenu()"
+        >
+          <span class="ai-symbols-move-button-icon"> </span>
+        </div>
+
+        <div class="divider"></div>
+
+        @if (isMoveMenuOpen) {
+          <div class="ai-symbols-move-dropdown" (click)="$event.stopPropagation()">
+            <h6 class="ai-symbols-move-dropdown-label">{{ t('moveTo') }}</h6>
+            <div class="ai-symbols-move-dropdown-list">
+              @for (option of moveCategoryOptions(); track option.value) {
+                <div
+                  class="ai-symbols-move-option"
+                  [class.is-disabled]="option.disabled"
+                  (click)="!option.disabled && moveSelectedClassesToCategory(option.value)"
+                >
+                  {{ option.label }}
+                </div>
+              }
+            </div>
+          </div>
         }
       </div>
     </div>
+    <dx-tooltip target="#ai-symbols-move-button" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+      <span>{{ hasCheckedClasses() ? t('moveToCategoryEnabledTooltip') : t('moveToCategoryDisabledTooltip') }}</span>
+    </dx-tooltip>
 
     <div class="ai-symbols-library">
-      @for (category of filteredAiSymbolsByCategory(); track category.category) {
+      @for (categoryItem of filteredAiSymbolCategories(); track categoryItem.category) {
         <div class="ai-symbol-category">
-          <h3 class="ai-symbol-category-header" [innerHTML]="category.categoryLabel | highlight: searchText()"></h3>
+          <h3 class="ai-symbol-category-header" [innerHTML]="categoryItem.categoryLabel | highlight: searchText()"></h3>
 
           <div class="ai-symbols-list">
-            @for (aiSymbolsByName of category.symbolsByName; track $index) {
+            @for (classItem of categoryItem.classes; track $index) {
               <div
                 class="ai-symbol-row"
-                [class.is-checked]="aiSymbolsByName.checked"
-                [class.is-editing-row]="selectedSymbolsByName === aiSymbolsByName"
+                [class.is-checked]="classItem.checked"
+                [class.is-editing-row]="editingClass === classItem"
               >
                 <div class="ai-symbol-cell ai-symbol-cell-check">
-                  <input
-                    type="checkbox"
-                    [checked]="aiSymbolsByName.checked"
-                    (change)="aiSymbolsByName.checked = !aiSymbolsByName.checked"
-                  />
+                  <input type="checkbox" [checked]="classItem.checked" (change)="checkClass(classItem)" />
                 </div>
 
                 <div class="ai-symbol-cell ai-symbol-cell-icon">
-                  <img [src]="aiSymbolsByName.symbols[0]?.iconUrl" alt="" class="ai-symbol-icon" />
+                  <img [src]="classItem.symbols[0]?.iconUrl" alt="" class="ai-symbol-icon" />
                 </div>
 
                 <div class="ai-symbol-cell ai-symbol-cell-name">
                   <div class="ai-symbol-name-row">
-                    <div class="ai-symbol-name" [innerHTML]="aiSymbolsByName.name | highlight: searchText()"></div>
-                    @if (selectedSymbolsByName !== aiSymbolsByName) {
-                      @if (!selectedSymbolsByName) {
-                        <span class="edit-symbols-btn" (click)="startEditing(aiSymbolsByName)">
+                    <div class="ai-symbol-name" [innerHTML]="classItem.name | highlight: searchText()"></div>
+                    @if (editingClass !== classItem) {
+                        <span class="edit-symbols-btn" (click)="startEditClass(classItem)">
                           {{ t('editSymbols') }}
                         </span>
-                      }
                     } @else {
                       <span class="editing-state-label">{{ t('editing') }}</span>
                     }
@@ -65,16 +95,21 @@
   </div>
 
   <div class="ai-symbols-library-right-panel">
-    @if (selectedSymbolsByName) {
+    @if (editingClass) {
       <div class="editing-panel-header">
         <div class="editing-panel-heading">
-          <h5 class="editing-panel-title">{{ selectedSymbolsByName.name }}</h5>
+          <mep-editable-field
+            [fieldValue]="editingClass.name"
+            [placeholder]="t('enterDescription')"
+            [textStyle]="'h5text'"
+            (onSave)="onSaveClassName($event)"
+          ></mep-editable-field>
           <div class="divider"></div>
-          <h6 class="editing-panel-count">{{ selectedSymbolsByName.symbols.length }} {{ t('symbols') }}</h6>
+          <h6 class="editing-panel-count">{{ editingClass.symbols.length }} {{ t('symbols') }}</h6>
         </div>
 
         <div class="editing-panel-actions">
-          <button class="theme-button-outline" (click)="cancelEditing()">{{ t('cancel') }}</button>
+          <button class="theme-button-outline" (click)="cancelEditClass()">{{ t('cancel') }}</button>
           <button class="theme-button-primary" [disabled]="!hasSymbolsChanges()" (click)="saveChanges()">
             {{ t('saveChanges') }}
           </button>
@@ -82,9 +117,9 @@
       </div>
 
       <div class="editing-panel-symbols-grid">
-        @for (symbol of selectedSymbolsByName.symbols; track symbol.id) {
+        @for (symbol of editingClass.symbols; track symbol.id) {
           <div class="editing-panel-symbol-card" [class.is-deleted]="deletedAISymbolIds().has(symbol.id)">
-            <img [src]="symbol.iconUrl" alt="" class="editing-panel-symbol-icon" />
+            <img loading="lazy" [src]="symbol.iconUrl" class="editing-panel-symbol-icon" />
             <button
               [id]="'delete-ai-symbol-' + symbol.id"
               [disabled]="deletedAISymbolIds().has(symbol.id)"
