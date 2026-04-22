@@ -680,7 +680,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.modalAdapters,
       this.userAppSettingManager,
       this.itemService,
-      this.costTypeService,
       this.costLibraryFacade,
     );
 

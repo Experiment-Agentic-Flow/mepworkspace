@@ -8,7 +8,7 @@ import {
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostTypeFlags } from '@hcworkspace/ecui/shared/cost-types/model';
 import { CostType as CostTypeVM, CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/model';
-import { CostItem,  Estimate, EstimateItem, WbsHierarchy, WbsItemFlags, WbsType } from '@hcworkspace/ecui/shared/estimates/feature';
+import { CostItem,  Estimate, EstimateItem, WbsHierarchy, WbsItemFlags, WbsType, CostType as EstCostType } from '@hcworkspace/ecui/shared/estimates/feature';
 import { WbsItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { of } from 'rxjs';
 import { BsComponentModalComponent } from '@hcworkspace/ecui/ui-common';
@@ -72,6 +72,14 @@ describe('RepriceCostLibraryItem', () => {
     translationSpy.and.returnValue("");
   });
 
+  function addCostTypesToEstimate(estimate: Estimate, costTypes: CostTypeDto[]) {
+    costTypes.forEach((ct) => {
+      const ect = new EstCostType(estimate, '1', 'ct', 'ct');
+      ect.fromDto(ct);
+      estimate.costTypes.add(ect);    
+    });
+  }
+
   it('repriceCostLibraryItem', () => {
     const costLibraries = [
       {
@@ -93,8 +101,10 @@ describe('RepriceCostLibraryItem', () => {
     costTypes.push(ctMat);
     const costItem = new CostItem('','');
     costItem.costCenterId = 'CostCenterId';
+    const estimate = new Estimate('estid', 'estname');
+    addCostTypesToEstimate(estimate, [ctMat]);
 
-    const estimateItem = new EstimateItem(new Estimate('', ''), '1');
+    const estimateItem = new EstimateItem(estimate, '1');
     estimateItem.costLibraryItemId = 'CLItemId1';
     estimateItem.costLibraryId = 'LibraryID1';
     estimateItem.costItemsByCode = {'labor': costItem}
@@ -120,7 +130,7 @@ describe('RepriceCostLibraryItem', () => {
 
     subject = new RepriceCostLibraryItem(clItemSvc, [adapter], translocoService);
     subject.costTypes = costTypes.map((ctDto) => CostTypeVM.fromDto(ctDto));
-    subject.repriceCostLibraryItem(data, costLibraries, costTypes);
+    subject.repriceCostLibraryItem(data, estimateItem.estimate, costLibraries);
     subject.getRepricedCLItemsObservable$.subscribe((result) => {
       subject.itemsToUpdate = result.itemsToUpdate;
       expect(getItemByIds).toHaveBeenCalled();
@@ -144,8 +154,9 @@ describe('RepriceCostLibraryItem', () => {
     costItem.conversion = 5;
     costItem.costCenterId = 'CostcenterID';
     costItem.quantityAdjustmentMethod = 1;
-
-    let estimateItem = new EstimateItem(new Estimate('', ''), '1');
+    const estimate = new Estimate('estid', 'estname');
+    addCostTypesToEstimate(estimate, [ctMat]);    
+    let estimateItem = new EstimateItem(estimate, '1');
     estimateItem.costLibraryItemId = 'CLItemId';
     estimateItem.costLibraryId = 'LibraryID';
     estimateItem.costItemsByCode['Labor'] = costItem;
@@ -179,7 +190,7 @@ describe('RepriceCostLibraryItem', () => {
     adapter.cancelClicked();
     subject.costCenterId = 'CostcenterID';
     subject.costTypes = costTypes.map((ctDto) => CostTypeVM.fromDto(ctDto));
-    subject.repriceCostLibraryItem(data, costLibraries, costTypes);
+    subject.repriceCostLibraryItem(data, estimateItem.estimate, costLibraries);
     subject.getRepricedCLItemsObservable$.subscribe((result) => {
       subject.itemsToUpdate = result;
       expect(getItemByIds).toHaveBeenCalled();
@@ -203,7 +214,8 @@ describe('RepriceCostLibraryItem', () => {
     costItem.conversion = 5;
     costItem.costCenterId = 'CostcenterID';
     costItem.quantityAdjustmentMethod = 1;
-    const estimate = new Estimate('', '');
+    const estimate = new Estimate('estid', 'estname');
+    addCostTypesToEstimate(estimate, [ctMat]);    
     const estimateItem = new EstimateItem(estimate, '1');
 
     estimateItem.costLibraryItemId = 'CLItemId';
@@ -270,7 +282,7 @@ describe('RepriceCostLibraryItem', () => {
         expect(subject.itemsToUpdate).toBeDefined();
       });
 
-      subject.repriceCostLibraryItem(data, costLibraries, costTypes);
+      subject.repriceCostLibraryItem(data, estimateItem.estimate, costLibraries);
     });
 
     it('should change WBS assignment from one WbsItem to another WbsItem', () => {
@@ -300,7 +312,7 @@ describe('RepriceCostLibraryItem', () => {
         expect(patchItem.value).toBe(wbsItem.id);        
       });
 
-      subject.repriceCostLibraryItem(data, costLibraries, costTypes);
+      subject.repriceCostLibraryItem(data, estimateItem.estimate, costLibraries);
     });
 
     it('should change WBS assignment from unassigned to another WbsItem', () => {
@@ -331,7 +343,7 @@ describe('RepriceCostLibraryItem', () => {
         expect(patchItem.value).toBe(wbsItem.id);
       });      
 
-      subject.repriceCostLibraryItem(data, costLibraries, costTypes);
+      subject.repriceCostLibraryItem(data, estimateItem.estimate, costLibraries);
     });
 
     it('should change WBS assignment from a WbsItem to unassigned', () => {
@@ -362,7 +374,7 @@ describe('RepriceCostLibraryItem', () => {
         expect(patchItem.path).toBe('/workBreakDownIds/BNi#1');
       });
 
-      subject.repriceCostLibraryItem(data, costLibraries, costTypes);
+      subject.repriceCostLibraryItem(data, estimateItem.estimate, costLibraries);
     });
   });
 
@@ -375,7 +387,10 @@ describe('RepriceCostLibraryItem', () => {
     ctMat.conversionFlags = 1;
     const costTypes: CostTypeDto[] = [];
     costTypes.push(ctMat);
-    const estimateItem = new EstimateItem(new Estimate('', ''), '1');
+    const estimate = new Estimate('estid', 'estname');
+    addCostTypesToEstimate(estimate, [ctMat]);
+
+    const estimateItem = new EstimateItem(estimate, '1');
     estimateItem.costLibraryItemId = 'CLItemId';
     estimateItem.costLibraryId = 'LibraryID';
     const estimateItems: EstimateItem[] = [];
@@ -403,7 +418,7 @@ describe('RepriceCostLibraryItem', () => {
 
     subject = new RepriceCostLibraryItem(clItemSvc, [], translation);
     subject.costTypes = costTypes.map((ctDto) => CostTypeVM.fromDto(ctDto));
-    subject.repriceCostLibraryItem(data, costLibraries, costTypes);
+    subject.repriceCostLibraryItem(data, estimateItem.estimate, costLibraries);
     subject.getRepricedCLItemsObservable$.subscribe((result) => {
       subject.itemsToUpdate = result.itemsToUpdate;
       expect(subject.itemsToUpdate).toBeDefined();
@@ -418,15 +433,16 @@ describe('RepriceCostLibraryItem', () => {
     ctMat.id = '1';
     ctMat.quantityAdjustmentMethod = 1;
     ctMat.conversionFlags = CostTypeFlags.ConversionZeroIsOne;
-    const localCostTypes: CostTypeDto[] = [ctMat];
-
-    const regularEstimateItem = new EstimateItem(new Estimate('', ''), '1');
+    const estimate = new Estimate('estid', 'estname');
+    addCostTypesToEstimate(estimate, [ctMat]);
+   
+    const regularEstimateItem = new EstimateItem(estimate, '1');
     regularEstimateItem.costLibraryItemId = 'CLItemId';
     regularEstimateItem.costLibraryId = 'LibraryID';
     regularEstimateItem.costItemsByCode['Labor'] = new CostItem('EstimateID', 'CostId');
     regularEstimateItem.costItemsByCode['Labor'].code = 'Labor';
 
-    const assemblyHeaderEstimateItem = new EstimateItem(new Estimate('', ''), '2');
+    const assemblyHeaderEstimateItem = new EstimateItem(estimate, '2');
     assemblyHeaderEstimateItem.costLibraryItemId = 'AssemblyHeaderClItemId';
     assemblyHeaderEstimateItem.costLibraryId = 'LibraryID';
     assemblyHeaderEstimateItem.isAssemblyHeader = true;
@@ -453,7 +469,7 @@ describe('RepriceCostLibraryItem', () => {
     const getItemByIds = spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of(results) as any);
 
     subject = new RepriceCostLibraryItem(clItemSvc, [], translation);
-    subject.repriceCostLibraryItem(data, costLibraries, localCostTypes);
+    subject.repriceCostLibraryItem(data, regularEstimateItem.estimate, costLibraries);
 
     expect(subject.estimateItems).toEqual([regularEstimateItem]);
     expect(subject.selectedItemIds).toEqual(['CLItemId']);
@@ -466,7 +482,8 @@ describe('RepriceCostLibraryItem', () => {
     subject = new RepriceCostLibraryItem(clItemSvc, [], translation);
     subject.estimateItemIndex = 0;
     const estimateItems: EstimateItem[] = [];
-    const estimateItem = new EstimateItem(new Estimate('', ''), '1');
+    const estimate = new Estimate('estid', 'estname');    
+    const estimateItem = new EstimateItem(estimate, '1');
     estimateItems.push(estimateItem);
     const data = new RepriceDetails();
     data.originalCLId = 'OriginalCLID';
@@ -484,7 +501,16 @@ describe('RepriceCostLibraryItem', () => {
   });
 
   it('should updated cost center in estimate item',()=>{
-    const estimateItem = new EstimateItem(new Estimate('', ''), '1');
+    const ctMat = new CostTypeDto();
+    ctMat.name = 'Labor';
+    ctMat.code = 'Labor';
+    ctMat.id = '1';
+    ctMat.quantityAdjustmentMethod = 1;
+    ctMat.conversionFlags = CostTypeFlags.ConversionZeroIsOne;
+        
+    const estimate = new Estimate('estid', 'estname');  
+    addCostTypesToEstimate(estimate, [ctMat]);      
+    const estimateItem = new EstimateItem(estimate, '1');
     estimateItem.costItemsByCode["Labor"] = new CostItem('1','1'); 
     const clItemSvc = TestBed.inject(CostLibraryItemService);
 
@@ -557,7 +583,10 @@ describe('RepriceCostLibraryItem', () => {
     costItem.conversion = 5;
     costItem.quantityAdjustmentMethod = 1;
 
-    let estimateItem = new EstimateItem(new Estimate('', ''), '1');
+    const estimate = new Estimate('estid', 'estname');   
+    addCostTypesToEstimate(estimate, [ctMat]);
+
+    let estimateItem = new EstimateItem(estimate, '1');
     estimateItem.costLibraryItemId = 'CLItemId';
     estimateItem.costLibraryId = 'LibraryID';
     estimateItem.costItemsByCode['Labor'] = costItem;

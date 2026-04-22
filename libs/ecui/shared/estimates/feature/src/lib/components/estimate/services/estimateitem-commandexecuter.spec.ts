@@ -41,7 +41,6 @@ describe('EstimateItemCommandExecuter', () => {
   let translation: TranslocoService;
   let itemService: CostLibraryItemService;
   let costLibrariesFacadestub : CostLibrariesFacade;
-  let ctSvc : CosttypeService;
 
   const esSvc = <any> {
     update: (value: MEPEstimateDto) => of(value)
@@ -156,7 +155,6 @@ describe('EstimateItemCommandExecuter', () => {
     const takeoffCalculatorService = TestBed.inject(TakeoffCalculatorService);
 
     itemService = TestBed.inject(CostLibraryItemService);
-    ctSvc = TestBed.inject(CosttypeService);
     costLibrariesFacadestub = TestBed.inject(CostLibrariesFacade);
 
     TestBed.runInInjectionContext(() => {
@@ -170,7 +168,6 @@ describe('EstimateItemCommandExecuter', () => {
         adapters,
         userAppSettingManagerStub,
         itemService,
-        ctSvc,
         costLibrariesFacadestub,
       );
     });
@@ -242,7 +239,6 @@ describe('EstimateItemCommandExecuter', () => {
         adapters,
         userAppSettingManagerStub,
         itemService,
-        ctSvc,
         costLibrariesFacadestub,
       );
     });
@@ -319,6 +315,7 @@ describe('EstimateItemCommandExecuter', () => {
     const estimate = new Estimate('eid');
     recs.push({ id: '1', name: 'hello5', quantity: 10, unitCost: 5 });
     const vrm = new EstimateViewRecManager(viewState, '1', translation, undefined, undoRedoStack);
+    vrm.estimate = estimate;
     vrm.getViewRecs = () => recs;
     vrm.estimateDataAccess = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
     vrm.calculateTotalsPage = () => { };

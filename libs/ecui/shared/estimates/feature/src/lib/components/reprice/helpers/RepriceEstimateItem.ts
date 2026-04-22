@@ -2,7 +2,7 @@ import { CostLibraryItemService,CostLibraryDto,ItemDto, CostLibrary } from '@hcw
 import { ConversionUnitKey, CostItemFlags } from '@hcworkspace/ecui/shared/cost-types/model';
 import { FieldPath } from '@hcworkspace/ecui/utils-common';
 import { ColumnInfo, DataType, SimpleColumnInfo } from '@hcworkspace/ecui/utils-common-model';
-import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
+import { Estimate, EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { Subject } from 'rxjs';
 import { ModalAdapter } from '@hcworkspace/ecui/ui-common';
 import { DeletedRepricingItem } from './DeletedRepricingItem';
@@ -11,6 +11,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import { BaseModalData } from '@hcworkspace/ecui/ui-common';
 
 export class RepriceEstimateItem {
+  estimate: Estimate;
   estimateItems: EstimateItem[] = [];
   repricedItemIds: string[] = [];
   selectedItemIds: string[] = [];
@@ -26,12 +27,21 @@ export class RepriceEstimateItem {
   deletedItemColumnHeadersLogic: SortingColumnHeadersLogic<DeletedRepricingItem>;
   costLibraries: CostLibraryDto[] = [];
   items:ItemDto[] =[];
+  private unsubscribe = new Subject<void>();
+
   constructor(public itemService: CostLibraryItemService ,
     modalAdapters: ModalAdapter[], public translation: TranslocoService) {
     this._modalAdapters = modalAdapters;
-    this.deletedItemColumnHeadersLogic = new SortingColumnHeadersLogic<DeletedRepricingItem>();}
+    this.deletedItemColumnHeadersLogic = new SortingColumnHeadersLogic<DeletedRepricingItem>();
+  }
 
-  applyRepricing(data: RepriceDetails, costLibraries: CostLibrary[]) {
+  clearSubscriptions() {
+    this.unsubscribe.next();
+    this.unsubscribe.complete();
+  }
+
+  applyRepricing(data: RepriceDetails, estimate: Estimate, costLibraries: CostLibrary[]) {
+    this.estimate = estimate;
     this.costLibraries = costLibraries;
     this.getToRepriceEstimateItemDetails(data);
 
