@@ -1,5 +1,6 @@
 import {
   AddModelDetails,
+  AddModelVersionDetails,
   Model3D,
   Update3DModelRequest,
   UpdateModelVersionFieldRequest,
@@ -27,8 +28,11 @@ export enum ModelsActionTypes {
   deleteModelsFailure = '[Models] Delete Models Failure',
   createDeleteModelsSignalRConnection = '[Models] Create Delete Models SignalR Connection',
   disconnectDeleteModelsSignalR = '[Models] Disconnect Delete Models SignalR',
-  updateJobModelFileDownloadUrl = '[Models] Update Job Model File Download URL',
+  handleModelConversionSuccess = '[Models] Handle Model Conversion Success',
   updateModelConversionInProgress = '[Models] Update Model Conversion In Progress',
+  addModelVersion = '[Models] Add Model Version',
+  addModelVersionSuccess = '[Models] Add Model Version Success',
+  addModelVersionError = '[Models] Add Model Version Error',
 }
 export const loadModels = createAction(
   ModelsActionTypes.LoadModels,
@@ -50,9 +54,9 @@ export const updateModelsSuccess = createAction(
   ModelsActionTypes.updateModelsSuccess,
   props<{ update3DModelsRequest: Update3DModelRequest[] }>()
 );
-export const updateJobModelFileDownloadUrl = createAction(
-  ModelsActionTypes.updateJobModelFileDownloadUrl,
-  props<{ jobModelId: string; downloadUrl: string }>()
+export const handleModelConversionSuccess = createAction(
+  ModelsActionTypes.handleModelConversionSuccess,
+  props<{ jobModelId: string }>()
 );
 export const updateModelsError = createAction(ModelsActionTypes.updateModelsError, props<{ error: any }>());
 export const updateModelVersionField = createAction(
@@ -83,6 +87,18 @@ export const updateModelConversionInProgress = createAction(
   props<{ percentage: number }>()
 );
 
+export const addModelVersion = createAction(
+  ModelsActionTypes.addModelVersion,
+  props<{ details: AddModelVersionDetails }>()
+);
+export const addModelVersionSuccess = createAction(
+  ModelsActionTypes.addModelVersionSuccess,
+  props<{ model: Model3D }>()
+);
+export const addModelVersionError = createAction(
+  ModelsActionTypes.addModelVersionError,
+  props<{ error: any }>()
+);
 
 export const createDeleteModelsSignalRConnection = createAction(ModelsActionTypes.createDeleteModelsSignalRConnection);
 
