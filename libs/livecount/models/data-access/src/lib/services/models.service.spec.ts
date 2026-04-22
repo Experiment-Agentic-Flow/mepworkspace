@@ -29,6 +29,13 @@ describe('ModelsService', () => {
     createHubConnection: jest.fn(),
     disconnectHub: jest.fn(),
   });
+  const models3DConfig: Models3DConfig = <any>{
+    psetsURI: 'https://pset-test.uri.comlibs/',
+  };
+
+  const projectsConfig: ProjectsConfig = <any>{
+    connectURI: 'https://connect-test.uri.com',
+  };
 
   beforeEach(() => {
     const store: Store<any> = <any>{
@@ -41,7 +48,7 @@ describe('ModelsService', () => {
         { provide: Store, useFactory: () => store },
         { provide: MODEL3D_QUANTITY_TAKEOFF_BASE_URI, useFactory: () => ({}) },
         { provide: ModelsOrchestratorApi, useValue: modelsOrchestratorApi },
-        { provide: ProjectsConfig, useValue: { connectURI: '', connectLicensesURI: '' } },
+        { provide: ProjectsConfig, useFactory: () => projectsConfig },
       ],
     });
   });
@@ -97,6 +104,27 @@ describe('ModelsService', () => {
         notificationGroupId: '',
         transactionId: '',
       });
+    });
+  });
+
+  describe('getFileVersions', () => {
+    it('should return file versions for a given fileId', () => {
+      const subject: ModelsService = TestBed.inject(ModelsService);
+      const fileId = 'test-file-id';
+      const mockVersions: ConnectFileVersion[] = [
+        { id: 'fv1', versionId: 'v1', revision: 1 },
+        { id: 'fv2', versionId: 'v2', revision: 2 },
+      ];
+
+      subject.getFileVersions(fileId).subscribe((versions: ConnectFileVersion[]) => {
+        expect(versions).toEqual(mockVersions);
+      });
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const request = httpTestingController.expectOne(`${projectsConfig.connectURI}/files/${fileId}/versions`);
+
+      expect(request.request.method).toEqual('GET');
+      request.flush(mockVersions);
     });
   });
 
