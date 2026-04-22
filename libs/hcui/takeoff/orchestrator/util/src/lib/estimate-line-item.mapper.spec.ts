@@ -421,7 +421,7 @@ describe('Estimate Line Item Mapper', () => {
           {
             id: 'Child_1234',
             unitPrice: 100,
-            priceOrigin: PriceOrigin.CompanyDefined,
+            priceOrigin: PriceOrigin.CompanyPriced,
           },
         ],
       } as Partial<EstimateLineItem>;
@@ -433,7 +433,7 @@ describe('Estimate Line Item Mapper', () => {
             expect.objectContaining({
               id: 'Child_1234',
               unitPrice: 100,
-              priceOrigin: PriceOrigin.CompanyDefined,
+              priceOrigin: PriceOrigin.CompanyPriced,
             }),
           ],
         })
@@ -805,7 +805,7 @@ describe('Estimate Line Item Mapper', () => {
   });
 
   [
-    { unitPrice: 0, priceOrigin: PriceOrigin.CompanyDefined },
+    { unitPrice: 0, priceOrigin: PriceOrigin.CompanyPriced },
     { unitPrice: 5.0, priceOrigin: PriceOrigin.CompanyDiscounted },
   ].forEach((args) => {
     it('should set the unitPrice to estimateLineItem unitPrice value if is a Company defined value', () => {
@@ -871,12 +871,12 @@ describe('Estimate Line Item Mapper', () => {
       catalog: Catalog.Custom,
       id: 'Line_1234',
       componentProperties: { installationType: 'installation-type' },
-      priceOrigin: PriceOrigin.CompanyDefined,
+      priceOrigin: PriceOrigin.CompanyPriced,
     } as Partial<EstimateLineItem>;
 
     expect(mapToEstimateLineItem(activeTakeoff, null, 'EST_1234', partialLineItem)).toEqual(
       expect.objectContaining({
-        priceOrigin: PriceOrigin.CompanyDefined,
+        priceOrigin: PriceOrigin.CompanyPriced,
         drawingId: null,
         estimateId: 'EST_1234',
       })

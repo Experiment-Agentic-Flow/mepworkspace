@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import * as ManufacturerPriceUpdateActions from './manufacturer-price-update.actions';
+import * as PricingUpdateActions from './pricing-update.actions';
 import { map, switchMap, filter } from 'rxjs/operators';
 import { merge, of } from 'rxjs';
 import { PRICING_UPDATE_SIGNALR_BASE_CONFIG } from '@hcworkspace/hcui/takeoff/summary/tokens';
@@ -14,8 +14,8 @@ import {
   createSignalRHub,
   stopSignalRHub,
 } from 'ngrx-signalr-core';
-import { ManufacturerPriceUpdateStatus } from '../../models/manufacturer-price-update-status.model';
-import { ManufacturerPriceUpdateService } from '../../services/manufacturer-price-update.service';
+import { PricingUpdateStatus } from '../../models/pricing-update-status.model';
+import { PricingUpdateService } from '../../services/pricing-update.service';
 
 export const ngrxSignalr = {
   switchMapHubToAction,
@@ -25,20 +25,20 @@ export const ngrxSignalr = {
 };
 
 @Injectable()
-export class ManufacturerPriceUpdateEffects {
+export class PricingUpdateEffects {
   constructor(
     private actions$: Actions,
     private actionsHub$: Actions<HubAction>,
-    private manufacturerPriceUpdateService: ManufacturerPriceUpdateService,
+    private pricingUpdateService: PricingUpdateService,
     @Inject(PRICING_UPDATE_SIGNALR_BASE_CONFIG) private pricingUpdateSignalrBaseConfig: any
   ) {}
 
-  createManufacturerPriceUpdateConnection$ = createEffect(() =>
+  createPricingUpdateConnection$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ManufacturerPriceUpdateActions.createManufacturerPriceUpdateConnection),
+      ofType(PricingUpdateActions.createPricingUpdateConnection),
       switchMap((action) => {
         const hub = {
-          url: `${this.pricingUpdateSignalrBaseConfig.url}?groupId=${action.manufacturerPriceUpdateId}`,
+          url: `${this.pricingUpdateSignalrBaseConfig.url}?groupId=${action.pricingUpdateId}`,
           hubName: this.pricingUpdateSignalrBaseConfig.hubName,
           automaticReconnect: true,
         };
@@ -47,12 +47,12 @@ export class ManufacturerPriceUpdateEffects {
     )
   );
 
-  disconnectManufacturerPriceUpdate$ = createEffect(() =>
+  disconnectPricingUpdateConnection$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ManufacturerPriceUpdateActions.disconnectManufacturerPriceUpdate),
+      ofType(PricingUpdateActions.disconnectPricingUpdate),
       switchMap((action) => {
         const hub = {
-          url: `${this.pricingUpdateSignalrBaseConfig.url}?groupId=${action.manufacturerPriceUpdateId}`,
+          url: `${this.pricingUpdateSignalrBaseConfig.url}?groupId=${action.pricingUpdateId}`,
           hubName: this.pricingUpdateSignalrBaseConfig.hubName,
         };
         return of(ngrxSignalr.stopSignalRHub(hub));
@@ -60,44 +60,36 @@ export class ManufacturerPriceUpdateEffects {
     )
   );
 
-  listenToPricingUpdateEvents$ = createEffect(() =>
+  listenForPricingUpdateEvents$ = createEffect(() =>
     this.actionsHub$.pipe(
       ofType(signalrHubUnstarted),
       filter((action) => action.hubName === this.pricingUpdateSignalrBaseConfig.hubName),
       ngrxSignalr.switchMapHubToAction(({ hub }) => {
-        const onCheckingPrices$ = hub.on(ManufacturerPriceUpdateStatus.CheckingPrices).pipe(
-          map(() => {
-            return ManufacturerPriceUpdateActions.checkingPrices();
+        const onCheckingPrices$ = hub.on(PricingUpdateStatus.CheckingPrices).pipe(
+          map((e: { pricingSource: string}) => {
+            return PricingUpdateActions.checkingPrices({ pricingSource: e.pricingSource});
+          })
+        );
+        const onApplyingPrices$ = hub.on(PricingUpdateStatus.ApplyingPrices).pipe(
+          map((e: { pricingSource: string}) => {
+            return PricingUpdateActions.applyingPrices({ pricingSource: e.pricingSource});
           })
         );
 
-        const onRetrievingEstimateLineItems$ = hub.on(ManufacturerPriceUpdateStatus.RetrievingEstimateLineItems).pipe(
+        const onPricingUpdateCompleted$ = hub.on(PricingUpdateStatus.PricingUpdateCompleted).pipe(
           map(() => {
-            return ManufacturerPriceUpdateActions.checkingPrices();
+            return PricingUpdateActions.pricingUpdateCompleted();
           })
         );
 
-        const onApplyingPrices$ = hub.on(ManufacturerPriceUpdateStatus.ApplyingPrices).pipe(
+        const onPricingUpdateFailed$ = hub.on(PricingUpdateStatus.PricingUpdateFailed).pipe(
           map(() => {
-            return ManufacturerPriceUpdateActions.applyingPrices();
-          })
-        );
-
-        const onPricingUpdateCompleted$ = hub.on(ManufacturerPriceUpdateStatus.PricingUpdateCompleted).pipe(
-          map(() => {
-            return ManufacturerPriceUpdateActions.pricingUpdateCompleted();
-          })
-        );
-
-        const onPricingUpdateFailed$ = hub.on(ManufacturerPriceUpdateStatus.PricingUpdateFailed).pipe(
-          map(() => {
-            return ManufacturerPriceUpdateActions.pricingUpdateFailed();
+            return PricingUpdateActions.pricingUpdateFailed();
           })
         );
 
         return merge(
           onCheckingPrices$,
-          onRetrievingEstimateLineItems$,
           onApplyingPrices$,
           onPricingUpdateCompleted$,
           onPricingUpdateFailed$,
@@ -112,7 +104,7 @@ export class ManufacturerPriceUpdateEffects {
       ofType(signalrConnected),
       filter((action) => action.hubName === this.pricingUpdateSignalrBaseConfig.hubName),
       map(() => {
-        return ManufacturerPriceUpdateActions.manufacturerPricingUpdateConnected();
+        return PricingUpdateActions.pricingUpdateConnected();
       })
     )
   );
@@ -122,17 +114,17 @@ export class ManufacturerPriceUpdateEffects {
       ofType(signalrDisconnected),
       filter((action) => action.hubName === this.pricingUpdateSignalrBaseConfig.hubName),
       map(() => {
-        return ManufacturerPriceUpdateActions.manufacturerPricingUpdateDisconnected();
+        return PricingUpdateActions.pricingUpdateDisconnected();
       })
     )
   );
 
-  applyManufacturerPriceUpdates$ = createEffect(() =>
+  applyPricingUpdates$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ManufacturerPriceUpdateActions.applyManufacturerPriceUpdates),
+      ofType(PricingUpdateActions.applyPricingUpdates),
       switchMap((action) => {
-        return this.manufacturerPriceUpdateService
-          .applyManufacturerPriceUpdates(action.groupId, action.estimateId)
+        return this.pricingUpdateService
+          .applyPricingUpdates(action.pricingUpdateId, action.estimateId)
           .pipe(map(() => ({ type: 'NO_ACTION' })));
       })
     )
