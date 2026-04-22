@@ -1053,5 +1053,36 @@ describe('ImportItemsComponent', () => {
         expect(component.searchColumns('price', item)).toBe(false);
       });
     });
+
+    describe('extractCsvFileHeaders', () => {
+      afterAll(() => {
+        jest.restoreAllMocks();
+      });
+
+      if (typeof Blob.prototype.text !== 'function') {
+        Blob.prototype.text = function () {
+          return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result as string);
+            reader.onerror = () => reject(reader.error);
+            reader.readAsText(this);
+          });
+        };
+      }
+
+      it('should return headers from a simple CSV', async () => {
+        const content = 'Description,Supplier,Total price\nType,30,Material';
+        const file = new File([content], 'test.csv', { type: 'text/csv' });
+        const headers = await (component as any).extractCsvFileHeaders(file);
+        expect(headers).toEqual(['Description', 'Supplier', 'Total price']);
+      });
+
+      it('should return empty array when parsing fails', async () => {
+        const file = new File([''], 'test.csv', { type: 'text/csv' });
+        jest.spyOn(file, 'text').mockRejectedValue(new Error('Simulated file read error'));
+        const headers = await (component as any).extractCsvFileHeaders(file);
+        expect(headers).toEqual([]);
+      });
+    });
   });
 });
