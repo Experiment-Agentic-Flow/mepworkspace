@@ -529,7 +529,7 @@ export class ToolbarButtonsConfig {
     isDisabled$: of(false),
     tooltipText$: of(this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.searchText')),
     keyboardShortcut: {
-      combo$: this.stateService.keyboardShortcuts$.pipe(map((combos) => combos.textSearch?.key ?? '')),
+      combo$: this.stateService.keyboardShortcuts$.pipe(map((combos) => combos.textSearch.key)),
       description: this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.searchText'),
     },
     icon$: of({ svgSrc: this.assetPath('search-text.svg') }),
