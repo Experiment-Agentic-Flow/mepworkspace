@@ -167,8 +167,21 @@
   padding: 8px 12px 12px;
   display: flex;
   flex-direction: column;
-  gap: 0;
+  gap: 8px;
 }
+
+.creation-mode-header {
+  padding: 4px 0 2px;
+
+  .creation-mode-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--fab-color-text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+}
+
 
 .wp-assemblies-list {
   display: flex;
@@ -192,10 +205,90 @@
   }
 }
 
+.loose-components-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  background: var(--fab-color-surface-primary);
+  border-radius: var(--fab-radius-lg);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  border: 1px solid var(--fab-color-border-default);
+
+  &:hover {
+    background: var(--fab-color-surface-page);
+    border-color: var(--fab-color-border-default);
+  }
+
+  &.active {
+    background: rgba(0, 99, 163, 0.06);
+    border-color: var(--modus-primary, #0063a3);
+    box-shadow: 0 0 0 1px rgba(0, 99, 163, 0.12);
+
+    .loose-name {
+      color: var(--modus-primary, #0063a3);
+    }
+  }
+
+  .color-indicator {
+    width: 6px;
+    align-self: stretch;
+    border-radius: var(--fab-radius-sm);
+    flex-shrink: 0;
+  }
+
+  .loose-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .create-from-loose-btn {
+    flex-shrink: 0;
+    align-self: center;
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border: none;
+    border-radius: var(--fab-radius-sm, 4px);
+    background: transparent;
+    color: var(--modus-primary, #0063a3);
+    cursor: pointer;
+    padding: 0;
+    transition: background 0.15s ease;
+
+    &:hover {
+      background: rgba(0, 99, 163, 0.08);
+    }
+
+    &:active {
+      background: rgba(0, 99, 163, 0.14);
+    }
+  }
+
+  .loose-name {
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--fab-color-text-primary);
+    margin-bottom: 4px;
+  }
+
+  .loose-meta {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    color: var(--fab-color-text-tertiary);
+  }
+}
+
 .wp-assemblies-footer {
   display: flex;
   justify-content: flex-end;
-  padding-top: 10px;
+  padding-top: 2px;
 }
 
 // Delete confirmation modal styles

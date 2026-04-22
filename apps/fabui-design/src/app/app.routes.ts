@@ -234,7 +234,7 @@ export const appRoutes: Route[] = [
       },
       isSidebarShown: true,
       menuType: menuType.home,
-      menuItemIds: ['viewer3d'],
+      menuItemIds: [],
     },
   },
   {
@@ -250,7 +250,7 @@ export const appRoutes: Route[] = [
       },
       isSidebarShown: true,
       menuType: menuType.home,
-      menuItemIds: ['focus'],
+      menuItemIds: [],
     },
   },
   {
@@ -266,7 +266,7 @@ export const appRoutes: Route[] = [
       },
       isSidebarShown: true,
       menuType: menuType.home,
-      menuItemIds: ['viewer3d'],
+      menuItemIds: [],
     },
   },
   {

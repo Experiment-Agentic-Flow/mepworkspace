@@ -350,15 +350,32 @@ export const assemblyReducer = createReducer(
     error: null,
   })),
 
-  on(AssemblyActions.updateAssemblySuccess, (state, { assembly }) => {
+  on(AssemblyActions.updateAssemblySuccess, (state, { assembly, previousId }) => {
     // Merge updated fields onto the existing assembly to preserve properties
     // (like assemblyColor, domain, fabDataAssembly) that weren't part of the update.
-    const existing = state.assemblyMap[assembly.id];
+    const lookupId = previousId ?? assembly.id;
+    const existing = state.assemblyMap[lookupId];
     const merged = existing ? { ...existing, ...assembly } : assembly;
+
+    let assemblyMap: Record<string, IFabItem> = { ...state.assemblyMap };
+    if (previousId && previousId !== assembly.id) {
+      const { [previousId]: _removed, ...rest } = assemblyMap;
+      assemblyMap = { ...rest, [assembly.id]: merged };
+    } else {
+      assemblyMap = { ...assemblyMap, [assembly.id]: merged };
+    }
+
+    const hierarchyKey = previousId && previousId !== assembly.id ? previousId : assembly.id;
+    const modelItems = updateAssemblyInHierarchy(state.modelItems, hierarchyKey, () => merged);
+
     return {
       ...state,
-      modelItems: updateAssemblyInHierarchy(state.modelItems, assembly.id, () => merged),
-      assemblyMap: { ...state.assemblyMap, [assembly.id]: merged },
+      modelItems,
+      assemblyMap,
+      activeAssemblyId: state.activeAssemblyId === previousId ? assembly.id : state.activeAssemblyId,
+      highlightedAssemblyId:
+        state.highlightedAssemblyId === previousId ? assembly.id : state.highlightedAssemblyId,
+      isolatedAssemblyId: state.isolatedAssemblyId === previousId ? assembly.id : state.isolatedAssemblyId,
       loading: false,
       error: null,
     };
