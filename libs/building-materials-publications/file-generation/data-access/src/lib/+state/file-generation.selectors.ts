@@ -39,6 +39,16 @@ export const selectCreatedExportId = createSelector(
   (state: FileGenerationState) => state.createdExportId
 );
 
+export const selectIsDownloading = createSelector(
+  selectFileGenerationState,
+  (state: FileGenerationState) => state.isDownloading
+);
+
+export const selectIsFailedToDownloadFile = createSelector(
+  selectFileGenerationState,
+  (state: FileGenerationState) => state.isFailedToDownloadFile
+);
+
 export const selectPublicationTypes = createSelector(
   selectFileGenerationState,
   (state: FileGenerationState) => state.publicationTypes

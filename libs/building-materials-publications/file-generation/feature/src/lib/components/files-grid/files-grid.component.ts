@@ -1,4 +1,5 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, input } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, inject, input } from '@angular/core';
+import { FileGenerationFacade } from '@hcworkspace/building-materials-publications/file-generation/data-access';
 import { Export, ExportFileActions } from '@hcworkspace/building-materials-publications/file-generation/model';
 import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
 import { DxTooltipModule } from 'devextreme-angular/ui/tooltip';
@@ -13,11 +14,26 @@ import { FileActionsMenuComponent } from './file-actions-menu/file-actions-menu.
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class FilesGridComponent {
+  private readonly fileGenerationFacade = inject(FileGenerationFacade);
   protected readonly gridPageSize = 10;
 
   readonly files = input<Export[]>();
 
   executeFileAction(action: ExportFileActions, file: Export) {
-    //TODO: implement file action handling
+    switch (action) {
+      case ExportFileActions.Export:
+        this.fileGenerationFacade.downloadFile(file.id, file.fileName);
+        break;
+      // TODO: implement when BE will be ready
+      // case ExportFileActions.Merge:
+      //   this.fileGenerationFacade.mergeFile(file.id);
+      //   break;
+      // case ExportFileActions.Delete:
+      //   this.fileGenerationFacade.deleteFile(file.id);
+      //   break;
+      // case ExportFileActions.ReRun:
+      //   this.fileGenerationFacade.reRunFile(file.id);
+      //   break;
+    }
   }
 }

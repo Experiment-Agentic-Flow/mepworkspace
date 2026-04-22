@@ -213,6 +213,11 @@ modus-wc-dropdown-menu {
     .modus-wc-btn-borderless.modus-wc-btn-neutral:hover {
       background-color: transparent;
     }
+
+    .modus-wc-btn:disabled {
+      background-color: transparent;
+      opacity: 0.3;
+    }
   }
 
   .menu-wrapper {
