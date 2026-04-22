@@ -183,17 +183,15 @@ export class WebStorageService {
 
     const serialized = JSON.stringify(value);
     if (serialized.length > WebStorageService.MAX_VALUE_LENGTH) {
-      console.warn(
-        `[WebStorageService] Skipping write for key "${key}": ` +
-        `value size (${serialized.length} chars) exceeds limit of ${WebStorageService.MAX_VALUE_LENGTH}.`
-      );
+      // Do not attempt to write to storage if the value is too large, as it would throw an error.
       return;
     }
 
     try {
       storage.setItem(key, serialized);
     } catch (error) {
-      console.warn(`[WebStorageService] Failed to write key "${key}" to storage:`, error);
+      // Ignore quota exceeded errors or any other errors that can occur during writing to storage.
+      return;
     }
   }
 
