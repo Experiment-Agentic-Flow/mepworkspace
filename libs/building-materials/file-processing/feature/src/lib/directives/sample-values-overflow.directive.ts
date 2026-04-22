@@ -35,7 +35,7 @@ export class SampleValuesOverflowDirective implements AfterViewInit {
 
     const overflowAmount = container.scrollWidth - container.clientWidth;
     const avgChipWidth = container.scrollWidth / chips.length;
-    const moreButtonWidth = 40;
+    const moreButtonWidth = 60;
     const itemsToHide = Math.ceil((overflowAmount + moreButtonWidth) / avgChipWidth);
 
     const visibleCount = Math.max(1, chips.length - itemsToHide);

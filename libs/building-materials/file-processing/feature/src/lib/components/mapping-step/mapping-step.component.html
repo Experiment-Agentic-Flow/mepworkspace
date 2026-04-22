@@ -41,7 +41,7 @@
               @for (val of cellData.data.sampleValues.slice(0, displayCount); track $index; let isLast = $last) {
                 <span class="sample-chip">{{ val }}</span>
                 @if (!isLast) {
-                  <span>, </span>
+                  <span>,&nbsp;</span>
                 }
               }
               @if (isCollapsed && cellData.data.sampleValues.length > displayCount) {
