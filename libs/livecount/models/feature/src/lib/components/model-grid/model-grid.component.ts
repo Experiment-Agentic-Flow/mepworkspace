@@ -177,6 +177,9 @@ export class ModelGridComponent implements OnInit, AfterViewInit, OnDestroy {
     this.isManageModalVisible = true;
     this.isAddNewVersion = true;
     this.selectedModelForVersioning = model;
+    if (!this.isHubConnected) {
+      this.modelsFacade.addModelsButtonClicked();
+    }
   }
 
   onManageModelClose(): void {
