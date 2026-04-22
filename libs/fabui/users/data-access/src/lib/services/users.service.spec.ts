@@ -3,7 +3,7 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 
 import { UsersDataAccessConfig } from '../config/users.config';
 import { User } from '../+state/users.models';
-import { UsersService } from './users.services';
+import { UsersService } from './users.service';
 
 describe('UsersService', () => {
   let service: UsersService;
