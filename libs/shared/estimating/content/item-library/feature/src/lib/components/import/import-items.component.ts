@@ -19,7 +19,7 @@ import { IMPORT_ITEMS_EXPORT_TOOL_LINK } from '@hcworkspace/shared/estimating/co
 import { TranslocoService } from '@jsverse/transloco';
 import { featureScopeName } from '../../transloco.scope';
 import { ImportOption } from '@hcworkspace/shared/content/list-management/model';
-import { extractCsvFileHeaders } from '@hcworkspace/shared/estimating/content/item-library/util';
+import * as Papa from 'papaparse';
 
 @Component({
   selector: 'mep-import-items',
@@ -159,11 +159,7 @@ export class ImportItemsComponent implements OnChanges {
   }
 
   private async initializeColumnsMapping(file: File) {
-    let csvFileHeaders = [];
-    try {
-      csvFileHeaders = await extractCsvFileHeaders(file);
-    } catch (error) {}
-
+    const csvFileHeaders = await this.extractCsvFileHeaders(file);
     this.pendingFile = file;
     this.csvFileHeaderOptions = [
       {
@@ -239,5 +235,15 @@ export class ImportItemsComponent implements OnChanges {
 
   onDownloadCsvTemplateClicked() {
     //TODO: Replace with actual CSV template download link when available
+  }
+
+  private async extractCsvFileHeaders(file: File): Promise<string[]> {
+    try {
+      const text = await file.text();
+      const results = Papa.parse(text, { header: true, preview: 1 });
+      return results.meta.fields;
+    } catch (error) {
+      return [];
+    }
   }
 }
