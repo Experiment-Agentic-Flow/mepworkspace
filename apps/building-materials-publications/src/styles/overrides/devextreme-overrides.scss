@@ -112,3 +112,53 @@
     }
   }
 }
+
+.dx-tooltip-wrapper {
+  .dx-popover-arrow {
+    display: none;
+  }
+
+  .dx-overlay-content {
+    .dx-popup-content .dx-template-wrapper {
+      font-size: $font-size-14;
+      font-weight: $font-weight-regular;
+    }
+
+    &[role='tooltip'] {
+      border-radius: 16px;
+      border: 1px solid $col_neutral_gray_0;
+      color: $col_neutral_gray_10;
+      background: $col_neutral_white;
+      box-shadow:
+        0 4px 6px -1px rgba(0, 0, 0, 0.1),
+        0 2px 4px -2px rgba(0, 0, 0, 0.1);
+    }
+  }
+
+  &.file-changes-tooltip {
+    .dx-overlay-content .dx-popup-content {
+      margin: 0 !important;
+      padding: 0 !important;
+      width: 100%;
+    }
+
+    .dx-template-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 8px 16px;
+    }
+
+    .tooltip-title {
+      display: flex;
+      align-items: flex-start;
+      justify-content: flex-start;
+      font-weight: $font-weight-bold;
+    }
+
+    .tooltip-row {
+      display: flex;
+      justify-content: space-between;
+    }
+  }
+}
