@@ -15,6 +15,8 @@ import {
   inject,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { EMPTY } from 'rxjs';
+import { switchMap } from 'rxjs/operators';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
   DataAccessFacade,
@@ -457,6 +459,7 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
   // Dashboard: Trimble Connect model files loaded from the project's TC project
   dashboardModels = signal<DashboardModel[]>([]);
   loadingModels = signal(false);
+  private dashboardThumbnailBlobUrls = new Set<string>();
 
   private tcProjectsService = inject(ProjectsService);
   private dashboardModelContext = inject(DashboardModelContextService);
@@ -560,6 +563,7 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
       this.mediaQuery = null;
       this.mediaQueryHandler = null;
     }
+    this.revokeDashboardThumbnailBlobUrls();
   }
 
   /**
@@ -1520,23 +1524,49 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
       });
   }
 
+  /**
+   * Loads a dashboard model thumbnail. The Trimble Connect `tokenThumburl=true` response
+   * contains a `/data/{id}/{token}` URL that still requires session auth; we fetch the
+   * binary through HttpClient (auth interceptor attaches the bearer token) and wrap it in
+   * an object URL so an `<img>` tag can render it without needing credentials of its own.
+   */
   private loadModelThumbnail(fileId: string): void {
     this.httpClient
       .get<{ id: string; versionId: string; thumbnailUrl: string[] }>(
         `${this.connectURI}/files/${fileId}?tokenThumburl=true`
       )
-      .pipe(takeUntilDestroyed(this.destroyRef))
+      .pipe(
+        switchMap((response) => {
+          const signedUrl = response?.thumbnailUrl?.[0];
+          if (!signedUrl) return EMPTY;
+          return this.httpClient.get(signedUrl, { responseType: 'blob' });
+        }),
+        takeUntilDestroyed(this.destroyRef)
+      )
       .subscribe({
-        next: (response) => {
-          const url = response?.thumbnailUrl?.[0];
-          if (url) {
-            this.dashboardModels.update((models) =>
-              models.map((m) => (m.id === fileId ? { ...m, thumbnailUrl: url } : m))
-            );
-          }
+        next: (blob) => {
+          if (!blob) return;
+          const blobUrl = URL.createObjectURL(blob);
+          this.dashboardModels.update((models) =>
+            models.map((m) => {
+              if (m.id !== fileId) return m;
+              if (m.thumbnailUrl?.startsWith('blob:')) {
+                URL.revokeObjectURL(m.thumbnailUrl);
+              }
+              return { ...m, thumbnailUrl: blobUrl };
+            })
+          );
+          this.dashboardThumbnailBlobUrls.add(blobUrl);
         },
         error: () => { /* thumbnail not available */ },
       });
+  }
+
+  private revokeDashboardThumbnailBlobUrls(): void {
+    for (const url of this.dashboardThumbnailBlobUrls) {
+      URL.revokeObjectURL(url);
+    }
+    this.dashboardThumbnailBlobUrls.clear();
   }
 
   // ============================================================

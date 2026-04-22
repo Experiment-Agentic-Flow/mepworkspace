@@ -166,11 +166,14 @@ export class ViewerIntegrationService {
    */
   private handleSelectionEvent(viewer: any, event: any): void {
     try {
-      const allSelectedIds: string[] = [];
+      // Collect the RAW viewer selection with no filtering — we need the full
+      // set so we can detect whether any reference-model (non-selectable)
+      // entities snuck into the viewer's internal state, and force a resync to
+      // strip them. Filtering inline here would hide that state from the
+      // resync-decision logic below and leave the viewer visually highlighting
+      // reference items the app itself is ignoring.
+      const rawSelectedIds: string[] = [];
 
-      // Log exploration: find where selectedModels is located
-
-      // Check various possible locations for selection data
       const possiblePaths = [
         { path: 'viewer.selection.selectedModels', value: viewer.selection?.selectedModels },
         { path: 'viewer.selectedModels', value: viewer.selectedModels },
@@ -181,57 +184,47 @@ export class ViewerIntegrationService {
 
       for (const { path, value } of possiblePaths) {
         if (value !== undefined) {
+          // Probe retained for downstream debugging — intentionally a no-op.
+          void path;
         }
       }
 
       // Method 1: Check if viewer.selection itself is a Map or has selectedModels
       const selectionObj = viewer.selection;
       if (selectionObj) {
-        // Check for selectedModels Map
         if (selectionObj.selectedModels instanceof Map && selectionObj.selectedModels.size > 0) {
           selectionObj.selectedModels.forEach((entityIds: number[], modelId: string) => {
-            if (this.nonSelectableModelIds.has(modelId)) return;
             if (Array.isArray(entityIds)) {
               for (const entityId of entityIds) {
-                allSelectedIds.push(`${modelId}-${entityId}`);
+                rawSelectedIds.push(`${modelId}-${entityId}`);
               }
             }
           });
-        }
-        // Check if selection itself is a Map
-        else if (selectionObj instanceof Map && selectionObj.size > 0) {
+        } else if (selectionObj instanceof Map && selectionObj.size > 0) {
           selectionObj.forEach((entityIds: number[], modelId: string) => {
-            if (this.nonSelectableModelIds.has(modelId)) return;
             if (Array.isArray(entityIds)) {
               for (const entityId of entityIds) {
-                allSelectedIds.push(`${modelId}-${entityId}`);
+                rawSelectedIds.push(`${modelId}-${entityId}`);
               }
             }
           });
-        }
-        // Check for getSelectedModels method
-        else if (typeof selectionObj.getSelectedModels === 'function') {
+        } else if (typeof selectionObj.getSelectedModels === 'function') {
           const selectedModels = selectionObj.getSelectedModels();
           if (selectedModels instanceof Map) {
             selectedModels.forEach((entityIds: number[], modelId: string) => {
-              if (this.nonSelectableModelIds.has(modelId)) return;
               if (Array.isArray(entityIds)) {
                 for (const entityId of entityIds) {
-                  allSelectedIds.push(`${modelId}-${entityId}`);
+                  rawSelectedIds.push(`${modelId}-${entityId}`);
                 }
               }
             });
           }
-        }
-        // Check for get() method on selection
-        else if (typeof selectionObj.get === 'function') {
-          // Try to iterate if it's iterable
+        } else if (typeof selectionObj.get === 'function') {
           if (typeof selectionObj[Symbol.iterator] === 'function') {
             for (const [modelId, entityIds] of selectionObj) {
-              if (this.nonSelectableModelIds.has(modelId)) continue;
               if (Array.isArray(entityIds)) {
                 for (const entityId of entityIds) {
-                  allSelectedIds.push(`${modelId}-${entityId}`);
+                  rawSelectedIds.push(`${modelId}-${entityId}`);
                 }
               }
             }
@@ -240,18 +233,15 @@ export class ViewerIntegrationService {
       }
 
       // Method 2: Iterate through models and check their selection state
-      if (allSelectedIds.length === 0) {
+      if (rawSelectedIds.length === 0) {
         const models = viewer.getModels?.() || [];
 
         for (const model of models) {
           const modelId = model.modelId || model.id;
           if (!modelId || modelId === 'markup') continue;
-          if (this.nonSelectableModelIds.has(modelId)) continue;
 
-          // Try to get selection from model in various ways
           let entityIds: number[] = [];
 
-          // Check if model has getSelection method
           if (typeof model.getSelection === 'function') {
             const selection = model.getSelection();
             if (Array.isArray(selection)) {
@@ -259,12 +249,10 @@ export class ViewerIntegrationService {
             }
           }
 
-          // Check if model has selectedEntities property
           if (entityIds.length === 0 && model.selectedEntities) {
             entityIds = Array.isArray(model.selectedEntities) ? model.selectedEntities : [];
           }
 
-          // Check if selection data is stored on viewer.selection[modelId]
           if (entityIds.length === 0 && selectionObj) {
             const modelSelection = selectionObj[modelId] || selectionObj.get?.(modelId);
             if (modelSelection) {
@@ -272,15 +260,14 @@ export class ViewerIntegrationService {
             }
           }
 
-          // Add found entities to result
           for (const entityId of entityIds) {
-            allSelectedIds.push(`${modelId}-${entityId}`);
+            rawSelectedIds.push(`${modelId}-${entityId}`);
           }
         }
       }
 
       // Method 3: Check viewer's internal _api or other internal properties
-      if (allSelectedIds.length === 0) {
+      if (rawSelectedIds.length === 0) {
         const internalPaths = [
           viewer._api?.selection?.selectedModels,
           viewer.api?.selection?.selectedModels,
@@ -293,7 +280,7 @@ export class ViewerIntegrationService {
             internal.forEach((entityIds: number[], modelId: string) => {
               if (Array.isArray(entityIds)) {
                 for (const entityId of entityIds) {
-                  allSelectedIds.push(`${modelId}-${entityId}`);
+                  rawSelectedIds.push(`${modelId}-${entityId}`);
                 }
               }
             });
@@ -302,25 +289,65 @@ export class ViewerIntegrationService {
         }
       }
 
-      // Delegate filtering and expansion to the state machine
-      const interceptedIds = this.stateMachine.interceptSelection(allSelectedIds);
-
-      // Sync viewer when interception changed the set (e.g. expanded to full assembly)
-      if (
-        interceptedIds.length !== allSelectedIds.length ||
-        !interceptedIds.every((id, i) => id === allSelectedIds[i])
-      ) {
-        if (interceptedIds.length === 0) {
-          this.clearViewerSelection();
-        } else {
-          this.selectElementsInViewer(interceptedIds);
-        }
-      }
-
-      // Update facade with selected IDs
-      this.assemblyFacade.setSelectedElements(interceptedIds);
-      this.syncActiveAssemblyFromSelection(interceptedIds);
+      this.applySelectionChange(rawSelectedIds);
     } catch (error) {}
+  }
+
+  /**
+   * Apply a raw viewer selection to the app state.
+   *
+   * Shared entrypoint for both the new-format `selection` event (which queries
+   * the viewer for IDs) and the legacy `selectionChanged` event (which passes
+   * IDs on the event detail). Both paths must:
+   *  1. Strip non-selectable model entities (e.g. reference models) from the
+   *     selection before anything else sees it.
+   *  2. Let the state machine apply its own intercept (expand to assembly,
+   *     reject clicks outside focus, etc.).
+   *  3. Resync the viewer whenever the final set differs from what the viewer
+   *     actually has selected, so the visual highlight never disagrees with
+   *     the app's selection state.
+   *
+   * Previously the resync compared the intercepted set against an
+   * already-filtered list, so reference-model entities that the viewer
+   * highlighted on click were silently accepted by the viewer (no resync was
+   * ever triggered to strip them). This method now compares against the raw
+   * viewer selection so any non-selectable entities present in the viewer's
+   * internal state are always cleared out.
+   */
+  private applySelectionChange(rawSelectedIds: string[]): void {
+    const selectableIds = rawSelectedIds.filter((id) => !this.isNonSelectableElement(id));
+    const hadNonSelectable = selectableIds.length !== rawSelectedIds.length;
+
+    const interceptedIds = this.stateMachine.interceptSelection(selectableIds);
+
+    const interceptChangedSet =
+      interceptedIds.length !== selectableIds.length ||
+      !interceptedIds.every((id, i) => id === selectableIds[i]);
+
+    // Resync the viewer whenever its internal selection disagrees with the
+    // final app-level selection. This covers both "state machine expanded /
+    // filtered the set" (e.g. click on a part gets promoted to its assembly)
+    // and "viewer attempted to select a reference-model entity" (we strip it).
+    if (hadNonSelectable || interceptChangedSet) {
+      if (interceptedIds.length === 0) {
+        this.clearViewerSelection();
+      } else {
+        void this.selectElementsInViewer(interceptedIds);
+      }
+    }
+
+    this.assemblyFacade.setSelectedElements(interceptedIds);
+    this.syncActiveAssemblyFromSelection(interceptedIds);
+  }
+
+  /**
+   * True when the composite element id belongs to a model that has been
+   * flagged as non-selectable (reference models, demo read-only overlays).
+   */
+  private isNonSelectableElement(elementId: string): boolean {
+    const parsed = this.parseElementId(elementId);
+    if (!parsed) return false;
+    return this.nonSelectableModelIds.has(parsed.modelId);
   }
 
   // ============================================
@@ -328,30 +355,14 @@ export class ViewerIntegrationService {
   // ============================================
 
   /**
-   * Handle selection change from viewer
+   * Handle selection change from viewer (legacy `selectionChanged` event).
+   * Delegates to {@link applySelectionChange} so the non-selectable filter and
+   * viewer-resync rules stay identical to the primary `selection` event path.
    */
   private handleSelectionChange(event: any): void {
     try {
-      const selectedIds = event.detail?.selectedIds || event.selectedIds || [];
-
-      // Delegate filtering and expansion to the state machine
-      const interceptedIds = this.stateMachine.interceptSelection(selectedIds);
-
-      // Sync viewer when interception changed the set
-      if (
-        interceptedIds.length !== selectedIds.length ||
-        !interceptedIds.every((id: string, i: number) => id === selectedIds[i])
-      ) {
-        if (interceptedIds.length === 0) {
-          this.clearViewerSelection();
-        } else {
-          this.selectElementsInViewer(interceptedIds);
-        }
-      }
-
-      // Update the assembly facade with selected element IDs
-      this.assemblyFacade.setSelectedElements(interceptedIds);
-      this.syncActiveAssemblyFromSelection(interceptedIds);
+      const selectedIds: string[] = event.detail?.selectedIds || event.selectedIds || [];
+      this.applySelectionChange(selectedIds);
     } catch (error) {}
   }
 

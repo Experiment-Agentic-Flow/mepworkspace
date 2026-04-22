@@ -4,17 +4,12 @@
 
 // NOTE: Modus icons font-family is set globally in styles.scss — no component-level override needed
 
-// Warning color CSS custom properties (fallback if not defined globally)
-// These will be overridden by global styles if they exist
-// Note: No Modus warning-pale token exists for background; border/icon use --modus-wc-color-warning
-:host {
-  --fab-warning-background: var(--modus-wc-color-warning-pale, #fff4e5);
-  --fab-warning-border: var(--modus-wc-color-warning, #e87722);
-  --fab-warning-text: var(--fab-color-text-primary);
-  --fab-warning-icon: var(--modus-wc-color-warning, #e87722);
-}
-
-// Dark mode handled automatically via --fab-* global variables (warning colors defined in _global-variables.scss)
+// Warning banner colors (light + dark) come from the --fab-warning-* custom
+// properties defined in apps/fabui-design/src/styles/_global-variables.scss.
+// Do NOT redeclare them on :host — a :host declaration wins over :root for
+// custom-property inheritance and would shadow the dark-mode overrides, which
+// is exactly what caused the integrations warning banner to render with
+// light-mode colors (unreadable white-on-cream text) in dark mode.
 
 // Error message styling
 .error-message {

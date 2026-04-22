@@ -174,6 +174,15 @@
     alignment="center"
   />
 
+  <!-- Groups -->
+  <dxi-column
+    caption="Groups"
+    [width]="100"
+    [minWidth]="80"
+    [allowSorting]="false"
+    cellTemplate="groupsTemplate"
+  />
+
   <!-- Tags -->
   <dxi-column
     dataField="tags"
@@ -195,8 +204,8 @@
   <!-- Actions -->
   <dxi-column
     caption=""
-    [width]="72"
-    [minWidth]="72"
+    [width]="108"
+    [minWidth]="108"
     [allowSorting]="false"
     [allowFiltering]="false"
     [allowGrouping]="false"
@@ -257,6 +266,11 @@
     <fabui-work-package-materials-cell [materials]="data.data.materials" />
   </div>
 
+  <!-- Groups -->
+  <div *dxTemplate="let data of 'groupsTemplate'">
+    <fabui-work-package-groups-cell [workPackage]="data.data" />
+  </div>
+
   <!-- Tags -->
   <div *dxTemplate="let data of 'tagsTemplate'">
     <fabui-work-package-tags-cell [tags]="data.data.tags" />
@@ -292,6 +306,13 @@
 
   <!-- Actions -->
   <div *dxTemplate="let cell of 'actionsTemplate'" class="actions-cell">
+    <button
+      class="action-icon-btn add-group"
+      (click)="onAddGroupClick(cell.data); $event.stopPropagation()"
+      title="Add group"
+    >
+      <modus-wc-icon name="folder_special" decorative size="sm"></modus-wc-icon>
+    </button>
     <button
       class="action-icon-btn edit"
       (click)="onEditClick(cell.data); $event.stopPropagation()"

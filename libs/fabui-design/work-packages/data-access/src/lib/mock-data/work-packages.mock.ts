@@ -394,6 +394,8 @@ function generateWorkPackage(index: number): WorkPackage {
     releasedBy: isReleasedToShop ? 'Manager' : undefined,
     isSplit: false,
     splitFromId: undefined,
+    groupCount: 0,
+    groups: [],
   };
 }
 
@@ -437,6 +439,18 @@ function generateMockWorkPackages(): WorkPackage[] {
       releasedBy: 'Manager',
       isSplit: true,
       splitFromId: 'WP-1089',
+      groupCount: 1,
+      groups: [
+        {
+          id: 'wpg-demo-bathroom',
+          workPackageId: 'WP-1089-S1',
+          name: 'Bathroom Group-001',
+          assemblyCount: 2,
+          loosePartCount: 1,
+          createdAt: daysAgo(4),
+          updatedAt: daysAgo(1),
+        },
+      ],
     },
     {
       id: 'WP-1089-S2',
@@ -465,6 +479,8 @@ function generateMockWorkPackages(): WorkPackage[] {
       releasedBy: 'Manager',
       isSplit: true,
       splitFromId: 'WP-1089',
+      groupCount: 0,
+      groups: [],
     },
     {
       id: 'WP-1088-S1',
@@ -493,6 +509,8 @@ function generateMockWorkPackages(): WorkPackage[] {
       releasedBy: 'Supervisor',
       isSplit: true,
       splitFromId: 'WP-1088',
+      groupCount: 0,
+      groups: [],
     },
     {
       id: 'WP-1088-S2',
@@ -521,6 +539,8 @@ function generateMockWorkPackages(): WorkPackage[] {
       releasedBy: 'Supervisor',
       isSplit: true,
       splitFromId: 'WP-1088',
+      groupCount: 0,
+      groups: [],
     },
   ];
 
@@ -553,6 +573,15 @@ export function getAllTags(): string[] {
   const tags = new Set<string>();
   MOCK_WORK_PACKAGES.forEach((wp) => wp.tags.forEach((tag) => tags.add(tag)));
   return Array.from(tags).sort();
+}
+
+/**
+ * Distinct group names from mock work packages (for filter UI).
+ */
+export function getAllWorkPackageGroupNames(): string[] {
+  const names = new Set<string>();
+  MOCK_WORK_PACKAGES.forEach((wp) => wp.groups?.forEach((g) => names.add(g.name)));
+  return Array.from(names).sort();
 }
 
 /**

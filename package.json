@@ -5,6 +5,8 @@
   "scripts": {
     "ng": "nx",
     "start": "nx serve",
+    "serve:fabui-design": "node --max-old-space-size=12288 ./node_modules/nx/bin/nx.js run fabui-design:serve:local",
+    "serve:fabui-design:fresh": "nx reset && node --max-old-space-size=12288 ./node_modules/nx/bin/nx.js run fabui-design:serve:local",
     "build": "nx build",
     "build:prod": "nx build -c prod",
     "build-livecount:dev-local": "npx nx build livecount --configuration=dev-local --build-optimizer=false",
@@ -76,7 +78,7 @@
     "@popperjs/core": "2.11.8",
     "@trimble-agentic-external-npm-local/agentic-platform-sdk-iframe-typescript": "1.0.1-rc.3",
 		"@trimble-agentic-external-npm-local/agentic-platform-sdk-ts": "1.0.0",
-    "@trimble-oss/modus-icons": "1.7.0",
+    "@trimble-oss/modus-icons": "^1.21.0",
     "@trimble-oss/modus-web-components": "0.20.0",
     "@trimble-oss/moduswebcomponents": "1.0.6",
     "@trimble-oss/moduswebcomponents-angular": "1.0.6-ng19",

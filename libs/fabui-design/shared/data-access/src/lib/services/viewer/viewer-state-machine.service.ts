@@ -253,20 +253,34 @@ export class ViewerStateMachineService {
    */
   private readonly _assemblySubFocusId = signal<string | null>(null);
   private readonly _assemblySubFocusName = signal<string | null>(null);
+  private readonly _assemblySubFocusGroupId = signal<string | null>(null);
+  private readonly _assemblySubFocusGroupName = signal<string | null>(null);
   readonly assemblySubFocusId = computed(() => this._assemblySubFocusId());
   readonly assemblySubFocusName = computed(() => this._assemblySubFocusName());
+  /** When the sub-focused assembly belongs to a WP group, breadcrumb shows WP › Group › Assembly. */
+  readonly assemblySubFocusGroupId = computed(() => this._assemblySubFocusGroupId());
+  readonly assemblySubFocusGroupName = computed(() => this._assemblySubFocusGroupName());
 
   /** True when assembly sub-focus is active — drives visual rule overrides. */
   readonly isAssemblySubFocusActive = computed(() => this._assemblySubFocusId() !== null);
 
-  setAssemblySubFocus(assemblyId: string, name: string): void {
+  setAssemblySubFocus(assemblyId: string, name: string, group?: { id: string; name: string } | null): void {
     this._assemblySubFocusId.set(assemblyId);
     this._assemblySubFocusName.set(name);
+    if (group) {
+      this._assemblySubFocusGroupId.set(group.id);
+      this._assemblySubFocusGroupName.set(group.name);
+    } else {
+      this._assemblySubFocusGroupId.set(null);
+      this._assemblySubFocusGroupName.set(null);
+    }
   }
 
   clearAssemblySubFocus(): void {
     this._assemblySubFocusId.set(null);
     this._assemblySubFocusName.set(null);
+    this._assemblySubFocusGroupId.set(null);
+    this._assemblySubFocusGroupName.set(null);
   }
 
   readonly breadcrumbs = computed<BreadcrumbItem[]>(() => {
@@ -493,10 +507,17 @@ export class ViewerStateMachineService {
       }
       const wp = workPackages.find((w) => w.id === ctx.focusedWorkPackageId);
       if (wp?.children) {
-        const looseContainer = wp.children.find((c) => c.fabItemType === 'loose');
-        if (looseContainer?.children) {
+        const pushLooseIds = (looseContainer: IFabItem | undefined) => {
+          if (!looseContainer?.children) return;
           for (const lc of looseContainer.children) {
             if (lc.itemIds) elementIds.push(...lc.itemIds);
+          }
+        };
+        for (const ch of wp.children) {
+          if (ch.fabItemType === 'loose') {
+            pushLooseIds(ch);
+          } else if (ch.fabItemType === 'group') {
+            pushLooseIds(ch.children?.find((c) => c.fabItemType === 'loose'));
           }
         }
       }
@@ -521,10 +542,17 @@ export class ViewerStateMachineService {
     const wp = workPackages.find((w) => w.id === wpId);
     const ids: string[] = [];
     if (wp?.children) {
-      const looseContainer = wp.children.find((c) => c.fabItemType === 'loose');
-      if (looseContainer?.children) {
+      const collect = (looseContainer: IFabItem | undefined) => {
+        if (!looseContainer?.children) return;
         for (const lc of looseContainer.children) {
           if (lc.itemIds) ids.push(...lc.itemIds);
+        }
+      };
+      for (const ch of wp.children) {
+        if (ch.fabItemType === 'loose') {
+          collect(ch);
+        } else if (ch.fabItemType === 'group') {
+          collect(ch.children?.find((c) => c.fabItemType === 'loose'));
         }
       }
     }

@@ -193,6 +193,32 @@ modus-wc-side-navigation
   color: var(--fab-color-text-primary) !important;
 }
 
+// Force primary (blue) icon/text color on SELECTED sidenav items.
+// Modus only sets `color` on the li element; it then adds `color: inherit`
+// on the inner button only for :hover / :focus. Once a selected item loses
+// focus (e.g. user clicks the hamburger or main content), the button falls
+// back to the user-agent button color and the icon renders dark on the
+// pale-blue tile. Mirror the non-selected override at every nested level
+// so the glyph stays the primary color regardless of focus state.
+modus-wc-side-navigation
+  .modus-wc-menu-item.modus-wc-menu-item-selected,
+modus-wc-side-navigation
+  .modus-wc-menu-item.modus-wc-menu-item-selected button,
+modus-wc-side-navigation
+  .modus-wc-menu-item.modus-wc-menu-item-selected
+  .modus-wc-menu-item-content,
+modus-wc-side-navigation
+  .modus-wc-menu-item.modus-wc-menu-item-selected
+  modus-wc-icon,
+modus-wc-side-navigation
+  .modus-wc-menu-item.modus-wc-menu-item-selected
+  i.modus-wc-icon,
+modus-wc-side-navigation
+  .modus-wc-menu-item.modus-wc-menu-item-selected
+  i.modus-wc-icon::before {
+  color: var(--modus-wc-color-primary) !important;
+}
+
 // Keep sidenav icon visual size consistent across expanded/collapsed states.
 modus-wc-side-navigation .modus-wc-menu-item-content modus-wc-icon {
   width: 20px !important;

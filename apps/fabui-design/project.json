@@ -157,6 +157,8 @@
     "serve": {
       "executor": "@angular-devkit/build-angular:dev-server",
       "options": {
+        "host": "0.0.0.0",
+        "port": 4201,
         "prebundle": {
           "exclude": ["@trimble-oss/moduswebcomponents", "@trimble-oss/moduswebcomponents-angular"]
         }
@@ -172,8 +174,7 @@
           "buildTarget": "fabui-design:build:dev"
         },
         "local": {
-          "buildTarget": "fabui-design:build:local",
-          "port": 4201
+          "buildTarget": "fabui-design:build:local"
         }
       },
       "defaultConfiguration": "local",
