@@ -5,10 +5,15 @@ import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { featureScopeFactory } from './transloco.scope';
 import { ReactiveFormsModule } from '@angular/forms';
+import { DxTemplateModule } from 'devextreme-angular';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { AdminAssistPortalSharedFeatureModule } from '@hcworkspace/admin-assist-portal/shared/feature';
 import { IntegratedDistributorsComponent } from './containers/integrated-distributors.component';
+import { IntegratedDistributorsGridComponent } from './components/integrated-distributors-grid/integrated-distributors-grid.component';
+import { UrlCellTemplateComponent } from './components/integrated-distributors-grid/templates/url-cell-templace.component';
+import { DateTimeCellTemplateComponent as DateTimeCellTemplateComponent } from "./components/integrated-distributors-grid/templates/date-time-cell-template.component";
+import { BadgeCellTemplateComponent } from './components/integrated-distributors-grid/templates/badge-cell-template.component';
 
 export const integratedDistributorsFeatureRoutes: Routes = [
   {
@@ -20,6 +25,7 @@ export const integratedDistributorsFeatureRoutes: Routes = [
 @NgModule({
   imports: [
     CommonModule,
+    DxTemplateModule,
     TranslocoModule,
     TranslocoLocaleModule,
     ReactiveFormsModule,
@@ -31,6 +37,11 @@ export const integratedDistributorsFeatureRoutes: Routes = [
   declarations: [
     //Components
     IntegratedDistributorsComponent,
+    IntegratedDistributorsGridComponent,
+    //Grid Cell Templates
+    BadgeCellTemplateComponent,
+    DateTimeCellTemplateComponent,
+    UrlCellTemplateComponent
   ],
   providers: [
     {

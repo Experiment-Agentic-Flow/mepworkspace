@@ -20,6 +20,7 @@ export * from './models/admin-assist-service/responses/report-extract-field.mode
 export * from './models/admin-assist-service/responses/report-results-set.model';
 export * from './models/admin-assist-service/responses/report-results.model';
 export * from './models/admin-assist-service/responses/integrated-distributor.model';
+export * from './models/admin-assist-service/responses/integrated-distributors-filter.model';
 export * from './models/shared/toast-message-config.model'
 export * from './models/erp-registration-service/responses/distributor-erp-registration.model';
 export * from './models/erp-registration-service/enums/communication-method.enum';

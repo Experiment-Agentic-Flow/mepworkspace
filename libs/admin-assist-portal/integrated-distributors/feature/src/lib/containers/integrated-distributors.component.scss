@@ -32,6 +32,10 @@
   @extend .gap-25;
   padding-left: 10px;
   padding-right: 10px;
+
+  &-box {
+    height: calc(100% - 30px);
+  }
 }
 
 .normal-text {
@@ -87,6 +91,12 @@
   }
 }
 
+.mep-grid-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
 :host ::ng-deep {
   input:focus {
     outline: none;
@@ -94,7 +104,7 @@
 
   .modus-wc-card-body {
     gap: 25px;
-    padding: 25px;
+    padding: 20px;
   }
 
   .modus-wc-card-title,
