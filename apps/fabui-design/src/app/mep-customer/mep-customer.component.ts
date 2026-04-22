@@ -4,7 +4,6 @@ import { FormsModule } from '@angular/forms';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Customer, TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { TranslocoModule } from '@jsverse/transloco';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { cloneDeep } from 'lodash';
 import { Subject } from 'rxjs';
@@ -15,7 +14,7 @@ import { filter, first, takeUntil } from 'rxjs/operators';
   templateUrl: './mep-customer.component.html',
   styleUrls: ['./mep-customer.component.scss'],
   standalone: true,
-  imports: [CommonModule, FormsModule, NgSelectModule, TranslocoModule, SharedUserInterfaceMepSpinnerModule],
+  imports: [CommonModule, FormsModule, NgSelectModule, SharedUserInterfaceMepSpinnerModule],
 })
 export class MepCustomerComponent implements OnDestroy {
   selectedCustomer: Customer;

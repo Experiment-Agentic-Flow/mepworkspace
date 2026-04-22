@@ -20,9 +20,14 @@ import {
   PaginationOptions,
   CreateWorkPackagePayload,
 } from '@hcworkspace/fabui-design/work-packages/data-access';
-import { WorkPackage, WorkPackageStatus, Material } from '@hcworkspace/fabui-design/work-packages/data-access';
+import {
+  WorkPackage,
+  WorkPackageStatus,
+  Material,
+  isWorkPackagePendingModelDefinition,
+} from '@hcworkspace/fabui-design/work-packages/data-access';
 import { Project, Workshop } from '@hcworkspace/fabui-design/work-packages/data-access';
-import { WpCreationContextService } from '@hcworkspace/fabui-design/shared/data-access';
+import { NavigationOriginService, WpCreationContextService } from '@hcworkspace/fabui-design/shared/data-access';
 import { ModusWcButtonComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
 import { MOBILE_BREAKPOINT, ModalComponent } from '@hcworkspace/fabui-design/shared/feature';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -73,6 +78,7 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
   private toastService = inject(MepToastService);
   private router = inject(Router);
   private wpCreationContext = inject(WpCreationContextService);
+  private navigationOrigin = inject(NavigationOriginService);
 
   /** When set, filters work packages to this project only */
   readonly projectId = input<string | undefined>();
@@ -436,7 +442,7 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
 
   onConfirmRelease(ids: string[]): void {
     this.workPackagesService
-      .releaseToShop(ids)
+      .releaseToShopAndAutoAssign(ids)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((result) => {
         this.showReleaseModal.set(false);
@@ -444,9 +450,17 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
         this.loadWorkPackages();
 
         if (result.successCount > 0) {
-          this.toastService.success(
-            `Released ${result.successCount} package(s) to shop${result.skippedCount > 0 ? `, ${result.skippedCount} skipped` : ''}`
-          );
+          const parts: string[] = [
+            `Released ${result.successCount} package(s) to shop`,
+            `${result.autoAssignedCount} auto-assigned`,
+          ];
+          if (result.unassignedCount > 0) {
+            parts.push(`${result.unassignedCount} to Unassigned`);
+          }
+          if (result.skippedCount > 0) {
+            parts.push(`${result.skippedCount} skipped`);
+          }
+          this.toastService.success(parts.join(' · '));
         } else if (result.skippedCount > 0) {
           this.toastService.warning(`No packages released. ${result.skippedCount} package(s) skipped.`);
         }
@@ -526,28 +540,6 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => {
         this.loadWorkPackages();
-      });
-  }
-
-  onAutoAssign(id: string): void {
-    this.workPackagesService
-      .autoAssign(id)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => {
-        this.loadWorkPackages();
-      });
-  }
-
-  onAutoAssignAll(): void {
-    this.workPackagesService
-      .autoAssignAll()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((result) => {
-        this.loadWorkPackages();
-
-        if (result.successCount > 0) {
-          this.toastService.success(`Auto-assigned ${result.successCount} package(s)`);
-        }
       });
   }
 
@@ -712,6 +704,8 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
           tags: event.formData.tags,
         });
 
+        this.navigationOrigin.setReturnTarget(['/work-packages']);
+
         this.router.navigate(['/viewer-3d'], {
           queryParams: { wpContext: 'true' },
         });
@@ -742,5 +736,18 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
           this.toastService.success(`Merged ${wpIds.length} work package(s) successfully`);
         }
       });
+  }
+
+  /**
+   * When the user focuses a work package that has no model-defined scope yet, explain that
+   * linking selections from the Work Packages page is not available until a later iteration.
+   */
+  onWorkPackagePrimaryActivate(wp: WorkPackage): void {
+    if (!isWorkPackagePendingModelDefinition(wp)) {
+      return;
+    }
+    this.toastService.info(
+      'No elements have been selected from a 3D model for this work package yet. Linking a model and defining the package from this page will be available in a future update.'
+    );
   }
 }

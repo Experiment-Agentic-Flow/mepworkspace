@@ -8,10 +8,13 @@
         (opened)="onModelPanelOpened()"
         (closing)="onModelPanelClosing()"
         (closed)="onModelPanelClosed()"
+        (bomDetached)="onBomDetached()"
         (modelVisibilityChanged)="onModelVisibilityChanged($event)"
         (resizeChanged)="onModelPanelResizeChanged($event)"
         (colorByModeChanged)="onColorByModeChanged($event)"
         (openInFocusRequested)="onOpenInFocusPage($event)"
+        (looseComponentsClicked)="onLooseComponentsInPanel($event)"
+        (modelIngestionChanged)="onModelIngestionChanged($event)"
       />
     }
 
@@ -30,6 +33,22 @@
       >
 
         <div class="focus-frame-canvas">
+          @if (!embedded()) {
+            <div class="custom-toolbar-left viewer-back-toolbar">
+              <modus-wc-button
+                type="button"
+                variant="outlined"
+                color="primary"
+                shape="square"
+                size="sm"
+                icon-only
+                aria-label="Back to previous page"
+                (buttonClick)="onNavigateBackToOrigin()"
+              >
+                <modus-wc-icon name="arrow_back" decorative size="sm"></modus-wc-icon>
+              </modus-wc-button>
+            </div>
+          }
           @if (useIframeMode()) {
             <fabui-fab-viewer-iframe
               [initialTheme]="currentTheme()"
@@ -46,12 +65,13 @@
               web3d-path="/assets/web3d/"
               [attr.project-unit]="currentProjectUnit()"
               [attr.theme]="currentTheme()"
+              background-color="#f9fafb"
               show-toolbar="true"
               show-contextual-toolbar="false"
               use-connect-toolbar="true"
               toolbar-preset="full"
               toolbar-position="floating"
-              fit-to-view="true"
+              [attr.fit-to-view]="nativeViewerFitToViewAttr()"
             >
             </tc-fab-viewer-3d>
           }
@@ -59,6 +79,50 @@
           @if (!embedded() && hasLoadedModel() && !useIframeMode()) {
             <fabui-assembly-tags-overlay [active]="true" />
             <fabui-assembly-bounding-box-overlay [active]="true" />
+          }
+
+          @if (!embedded() && ingestingLoadedModels().length > 0) {
+            <div class="viewer-ingesting-overlay" role="status" aria-live="polite">
+              @for (model of ingestingLoadedModels(); track model.modelId) {
+                <div class="viewer-ingesting-card">
+                  <div class="viewer-ingesting-card__header">
+                    <modus-wc-icon
+                      name="sync"
+                      decorative
+                      size="sm"
+                      class="viewer-ingesting-card__icon"
+                    ></modus-wc-icon>
+                    <div class="viewer-ingesting-card__text">
+                      <div class="viewer-ingesting-card__title">Ingesting as Fab</div>
+                      <div class="viewer-ingesting-card__subtitle" [attr.title]="model.fileName">
+                        {{ model.fileName }}
+                      </div>
+                    </div>
+                    <modus-wc-button
+                      class="viewer-ingesting-card__hide"
+                      variant="outlined"
+                      color="secondary"
+                      size="xs"
+                      attr.aria-label="Hide {{ model.fileName }} from view"
+                      attr.title="Hide from view (ingestion continues in the background)"
+                      (buttonClick)="onHideIngestingModel(model.modelId, model.fileName)"
+                    >
+                      <modus-wc-icon name="visibility_off" decorative size="xs"></modus-wc-icon>
+                      Hide from view
+                    </modus-wc-button>
+                  </div>
+                  <div
+                    class="viewer-ingesting-card__bar"
+                    [style.--ingest-duration]="ingestionOverlayDurationMs() + 'ms'"
+                  >
+                    <span class="viewer-ingesting-card__bar-fill"></span>
+                  </div>
+                  <div class="viewer-ingesting-card__hint">
+                    Analyzing geometry and extracting bill of materials…
+                  </div>
+                </div>
+              }
+            </div>
           }
 
           @if (isModelLoading()) {
@@ -98,7 +162,7 @@
               [pathSelectionMode]="pathSelectionMode()"
               [isMobileViewport]="isMobileViewport()"
               [shiftHeld]="shiftHeld()"
-              [showShortcuts]="viewerStateMachine.isCreationMode()"
+              [showShortcuts]="viewerStateMachine.isAutoSelectionAllowed() && viewerStateMachine.isCreationMode()"
               (growForward)="growSelection('forward')"
               (growBackward)="growSelection('backward')"
               (pathToggle)="togglePathSelectionMode()"
@@ -110,6 +174,7 @@
           @if (!embedded() && hasLoadedModel()) {
             <fabui-viewer-shortcuts-overlay
               [isCompact]="isOverlayCompact()"
+              [showAutoSelectionShortcuts]="viewerStateMachine.isAutoSelectionAllowed()"
             />
           }
 
