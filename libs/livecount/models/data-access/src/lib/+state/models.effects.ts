@@ -4,7 +4,7 @@ import * as ModelsActions from './models.actions';
 import { ModelsService } from '../services/models.service';
 import { catchError, concatMap, delay, filter, map, switchMap } from 'rxjs/operators';
 import { concat, forkJoin, merge, of } from 'rxjs';
-import { ConnectFileVersion, Model3D } from '@hcworkspace/livecount/models/model';
+import { AddModelVersionDetails, ConnectFileVersion, Model3D } from '@hcworkspace/livecount/models/model';
 import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
@@ -185,6 +185,32 @@ export class ModelsEffects {
     )
   );
 
+  addModelVersion$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ModelsActions.addModelVersion),
+      concatMap((_action) => {
+        return this.modelsService.addModelVersion(_action.details).pipe(
+          concatMap((response) => {
+            const successAction = ModelsActions.addModelVersionSuccess({ model: response });
+
+            // If model already converted, clear progress after showing 100%
+            if (response?.activeVersion?.isModelConverted === true) {
+              return concat(
+                of(successAction),
+                of(ModelsActions.updateModelConversionInProgress({ percentage: undefined })).pipe(delay(50))
+              );
+            }
+
+            return of(successAction);
+          }),
+          catchError((error) => {
+            return of(ModelsActions.addModelVersionError(error));
+          })
+        );
+      })
+    )
+  );
+
   updateModels$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ModelsActions.updateModels),
@@ -224,6 +250,23 @@ export class ModelsEffects {
           })
         );
       })
+    )
+  );
+
+  /**
+   * On any model conversion failure, reload models from the server to get
+   * the authoritative state. For versioned models the backend reverts the
+   * failed version; for new models the backend never persisted it.
+   */
+  reloadModelsOnConversionFailure$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ModelsActions.handleModelConversionFailure),
+      map(() =>
+        ModelsActions.loadModels({
+          estimateId: this.estimatesApi.selectedEstimateId(),
+          includeFileDownloadURL: false,
+        })
+      )
     )
   );
 }

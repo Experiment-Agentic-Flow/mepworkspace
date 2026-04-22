@@ -108,28 +108,27 @@ export const partialModelsReducer = createReducer<ModelsState>(
       modelsList: updatedModelsList,
     };
   }),
-  on(ModelsActions.updateJobModelFileDownloadUrl, (state, action) => ({
+  on(ModelsActions.handleModelConversionSuccess, (state, action) => ({
     ...state,
-    modelsList: state.modelsList.map((model) =>
-      model.id === action.jobModelId
-        ? {
-            ...model,
-            activeVersion: {
-              ...model.activeVersion,
-              fileDownloadUrl: action.downloadUrl,
-              isModelConverted: true,
-            },
-          }
-        : model
-    ),
     model3DTakeoffItemsAdded: true,
     isModelsOperationInProgress: false,
     modelConversionInProgress: undefined,
   })),
-  on(ModelsActions.handleModelConversionFailure, (state, action) => ({
+  on(ModelsActions.addModelVersion, (state, action) => ({
     ...state,
-    isModelsOperationInProgress: false,
-    modelsList: state.modelsList.filter((model) => model.id !== action.jobModelId),
+    model3DTakeoffItemsAdded: undefined,
+    modelConversionInProgress: 0,
+  })),
+  on(ModelsActions.addModelVersionSuccess, (state, action) => ({
+    ...state,
+    modelsList: state.modelsList.map((model) =>
+      model.id === action.model.id ? action.model : model
+    ),
+    model3DTakeoffItemsAdded: action.model.activeVersion?.isModelConverted === true ? true : undefined,
+    modelConversionInProgress: action.model.activeVersion?.isModelConverted ? 100 : state.modelConversionInProgress,
+  })),
+  on(ModelsActions.addModelVersionError, (state) => ({
+    ...state,
     model3DTakeoffItemsAdded: false,
     modelConversionInProgress: undefined,
   })),
