@@ -5,7 +5,7 @@ import {
   FileStatus,
 } from '@hcworkspace/building-materials-publications/file-generation/model';
 
-interface ActionMenuItem {
+interface ExportActionMenuItem {
   label: string;
   icon: string;
   value: ExportFileActions;
@@ -13,7 +13,6 @@ interface ActionMenuItem {
 
 @Component({
   selector: 'mep-file-actions-menu',
-  imports: [],
   templateUrl: './file-actions-menu.component.html',
   styleUrls: ['./file-actions-menu.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -21,13 +20,13 @@ interface ActionMenuItem {
 export class FileActionsMenuComponent {
   @ViewChild('dropdownElement') dropdownElement: ElementRef<HTMLModusWcDropdownMenuElement>;
 
-  private readonly actionsConfig: Record<ExportFileActions, ActionMenuItem> = {
+  private readonly actionsConfig: Record<ExportFileActions, ExportActionMenuItem> = {
     [ExportFileActions.Export]: { label: 'Export', icon: 'export', value: ExportFileActions.Export },
     [ExportFileActions.Merge]: { label: 'Merge', icon: 'file_merge', value: ExportFileActions.Merge },
     [ExportFileActions.Delete]: { label: 'Delete', icon: 'delete', value: ExportFileActions.Delete },
     [ExportFileActions.ReRun]: { label: 'Re-run', icon: 'export', value: ExportFileActions.ReRun },
   };
-  private readonly actionsByStatus: Record<FileStatus, ActionMenuItem[]> = {
+  private readonly actionsByStatus: Record<FileStatus, ExportActionMenuItem[]> = {
     [ExportFileStatus.Ready]: [
       this.actionsConfig[ExportFileActions.Export],
       this.actionsConfig[ExportFileActions.Merge],
@@ -48,7 +47,7 @@ export class FileActionsMenuComponent {
   readonly fileStatus = input<FileStatus>();
   readonly menuItemSelected = output<ExportFileActions>();
 
-  readonly actions = computed<ActionMenuItem[]>(() => this.actionsByStatus[this.fileStatus()] ?? []);
+  readonly actions = computed<ExportActionMenuItem[]>(() => this.actionsByStatus[this.fileStatus()] ?? []);
 
   itemSelected(action: ExportFileActions): void {
     this.menuItemSelected.emit(action);
