@@ -1,7 +1,7 @@
 import { Cost, CostDto, CostLibraryItemService, ItemDto, CostLibraryDto, CostCenterDto, CostLibrary } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { ConversionUnitKey, CostItemFlags, CostType, CostTypeDto, CostType as CostTypeVM } from '@hcworkspace/ecui/shared/cost-types/model';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
-import { CostItem, EstimateItem, WbsItem } from '@hcworkspace/ecui/shared/estimates/feature';
+import { CostItem, Estimate, EstimateItem, WbsItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { FieldPath, nameof } from '@hcworkspace/ecui/utils-common';
 import { ColumnInfo, DataType, SimpleColumnInfo } from '@hcworkspace/ecui/utils-common-model';
 import { RecalcOnChanges } from '@hcworkspace/ecui/shared/components';
@@ -27,6 +27,7 @@ export class RepriceCostLibraryItem {
   repricedItemIds: string[] = [];
   selectedItemIds: string[] = [];
   costLibraries: CostLibraryDto[] = [];
+  estimate: Estimate;
   items:ItemDto[];
   costCenterSelectionInfoList: selectionInfo[];
   private readonly _modalAdapters: ModalAdapter[];
@@ -54,8 +55,10 @@ export class RepriceCostLibraryItem {
     this.unsubscribe.complete();
   }
 
-  repriceCostLibraryItem(data: RepriceDetails, costLibraries: CostLibrary[], costTypeDtos: CostTypeDto[]) {
+  repriceCostLibraryItem(data: RepriceDetails, estimate: Estimate, costLibraries: CostLibrary[]) {
+    this.estimate = estimate
     this.costLibraries = costLibraries;
+    this.costTypes = this.estimate.costTypes.map((ct) => CostTypeVM.fromDto(ct.toDto() as CostTypeDto));
     this.estimateItemIndex = 0;
     this.getToRepriceCLItemDetails(data);
     this.estimateItems = this.estimateItems.filter((estimateItem) => !estimateItem.isAssemblyHeaderOrFooter);
@@ -85,7 +88,6 @@ export class RepriceCostLibraryItem {
 
     this.itemService.getItemsByIds(itemIds).subscribe((items) => {
       this.items= items;
-      this.costTypes = costTypeDtos.map((ctDto) => CostTypeVM.fromDto(ctDto));
       this.costCenterSelectionInfoList = [];
 
       const deletedClItems = items ? this.estimateItems.filter((estItemFields)=> 
@@ -175,12 +177,13 @@ export class RepriceCostLibraryItem {
       
       }
     }
+
     this.estimateItemIndexObservable$.pipe(takeUntil(this.unsubscribe)).subscribe((index) => {
       if (this.estimateItems && this.estimateItems[index]) {
         this.itemPatches = new JsonPatch();
         const estimateItem = this.estimateItems[index];
         const item = this.items.find((x: { id: string }) => x.id === estimateItem.costLibraryItemId);
-        if(item) {
+        if (item) {
           this.checkClItemCostTypeForUpdate(item, estimateItem, costItemFieldNames);
         } else{        
           this.repricedCLItems(this.itemRepriced, estimateItem);        
@@ -188,6 +191,7 @@ export class RepriceCostLibraryItem {
         }
       }
     });
+
     if (costItemFieldNames.length > 0) {
       if (this.items) {
         this.estimateItemIndexSubject.next(this.estimateItemIndex);
@@ -200,13 +204,14 @@ export class RepriceCostLibraryItem {
     this.costTypesPatches = new JsonPatch();
     this.isItemCostCenterDeleted = false;
     let clItemUpdateCostType: { costTypeCode: string; costItem: CostDto; };
-    if(clItemToUpdate){
+    if (clItemToUpdate) {
       clItemUpdateCostType = this.getCLItemCostsDetail(
-      clItemToUpdate,
-      fields[1],
-      estimateItem
-    );
+        clItemToUpdate,
+        fields[1],
+        estimateItem
+      );
     }
+
     if (!clItemUpdateCostType) {
       const costCenterSelectionInfo = this.costCenterSelectionInfoList.find(entry => entry.sourceId === clItemToUpdate.libraryId);
       if (costCenterSelectionInfo && costCenterSelectionInfo.selectedId && costCenterSelectionInfo.applyForAll) {
@@ -325,7 +330,9 @@ export class RepriceCostLibraryItem {
       else {
         this.itemsToUpdate[estimateItem.costLibraryItemId] = this.itemPatches.items;
       }
-      if (this.costTypesToAdd) this.costTypesToAdd[estimateItem.costLibraryItemId] = this.costTypesPatches.items;
+      if (this.costTypesToAdd) {
+        this.costTypesToAdd[estimateItem.costLibraryItemId] = this.costTypesPatches.items;
+      }
     }
   }
 

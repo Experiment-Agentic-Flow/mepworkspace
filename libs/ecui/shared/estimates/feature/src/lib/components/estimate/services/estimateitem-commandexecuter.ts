@@ -37,7 +37,7 @@ RepriceEstimateItem,
 import { RepriceCostLibraryItem } from '../../reprice/helpers/RepriceCostLibraryItem';
 import { CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { RepriceMode } from '../../reprice/helpers/reprice-mode';
-import { UserAppDataViewModel, UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
+import { UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
 import { EstimateChangeHelper } from '../helpers/EstimateChangeHelper';
 import { CostLibrariesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { EstimateItemCommandNames } from '@hcworkspace/ecui/shared/spreadsheet/feature';
@@ -68,7 +68,6 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
     private readonly _modalAdapters: ModalAdapter[];
     private _itemService: CostLibraryItemService;
     private costLibraries: CostLibrary[];
-    private costTypeDtos: CostTypeDto[];
     private environmentInjector = inject(EnvironmentInjector); // Helps with the injection of services in commands.
     private unsubscribe = new Subject<void>();
 
@@ -82,7 +81,6 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
       modalAdapters: ModalAdapter[],
       public userAppSettingManager: UserAppSettingManager,
       itemService: CostLibraryItemService,
-      costTypeService: CosttypeService,
       costLibraryFacade: CostLibrariesFacade,
     ) {
       super(
@@ -90,17 +88,17 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
         EstimateItemCommandNames,
       );
 
-
       this._modalAdapters = modalAdapters;
       this._itemService = itemService;
 
       costLibraryFacade.loadAll();
-      costLibraryFacade.allCostlibraries$.pipe(takeUntil(this.unsubscribe)).subscribe((costLibraries) => {
-        this.costLibraries = costLibraries;
-      });
-      
-      costTypeService.getAllCostTypes().pipe(takeUntil(this.unsubscribe)).subscribe((costTypeDtos) => {
-        this.costTypeDtos = costTypeDtos;
+      costLibraryFacade.allCostlibraries$.pipe(takeUntil(this.unsubscribe)).subscribe({ 
+        next: (costLibraries) => {
+          this.costLibraries = costLibraries;
+        },
+        error: (error) => {
+          this.showSnackBar(true, 'costTypes.loadFailed', SnackbarEntryMessageType.Error);
+        }
       });
     }
 
@@ -264,6 +262,8 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
 
     public executeRepriceEstimateItem(arg?: any): boolean {
       const vrm = this.viewState.viewRecManager as EstimateViewRecManager;
+      const estimate = vrm.estimate;
+
       let estimateItemsForRepricing: EstimateItem[] = [];
       let estimateItemsBeingRepriced: EstimateItem[] = [];
       let data: { repriceMode: RepriceMode, selectedFields: string[] } = { repriceMode: RepriceMode.RepriceEstimateItemsFromCLItems, selectedFields: [] };
@@ -283,7 +283,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
           this.saveUserSettingsRepriceFields(event.repriceDetails.fieldNames);
 
           const repriceEstimateItem = new RepriceEstimateItem(this._itemService, this._modalAdapters, this.translation);
-          repriceEstimateItem.getRepricedEstItemsObservable$.pipe(takeUntil(this.unsubscribe)).subscribe((result) => {
+          repriceEstimateItem.getRepricedEstItemsObservable$.pipe(take(1), takeUntil(this.unsubscribe)).subscribe((result) => {
             if (result) {
               let calculateTotalsPage = false;
               try {
@@ -320,9 +320,11 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
 
               this.showSnackBar(event.repriceDetails.toShowSnackBar, message);
             }
+
+            repriceEstimateItem.clearSubscriptions();
           });
 
-          repriceEstimateItem.applyRepricing(event.repriceDetails, this.costLibraries);
+          repriceEstimateItem.applyRepricing(event.repriceDetails, estimate, this.costLibraries);
 
           modalAdapter.hide();
         };
@@ -346,7 +348,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
       let canReprice = false;
       
       // feature unavailable until these have loaded
-      if (this.costLibraries && this.costTypeDtos) {      
+      if (this.costLibraries) {      
         const selection = this.viewState.getSelection();
         if (selection.isRowSelection) {
           const rows = this.viewState.getSelectedRows().filter((row) => ViewRow.isDataItemRow(row));
@@ -380,12 +382,13 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
     }
 
     public executeRepriceCostLibraryItem(arg?: any): boolean {
-      //const vrm = this.viewState.viewRecManager as EstimateViewRecManager;
+      const estimateViewRecManager = this.viewState.viewRecManager as EstimateViewRecManager;
+      const estimate = estimateViewRecManager.estimate;
       let estimateItemsForRepricing: EstimateItem[] = [];
       let estimateItemsBeingRepriced: EstimateItem[] = [];
       let data: { repriceMode: RepriceMode, selectedFields: string[] } = { repriceMode: RepriceMode.RepriceCLItemsFromEstimateItems, selectedFields: [] };
 
-      if (this.costLibraries && this.costTypeDtos && this.queryRepriceCostLibraryItem(undefined, arg)) {
+      if (this.costLibraries && this.queryRepriceCostLibraryItem(undefined, arg)) {
         const modalAdapter = this._modalAdapters?.find((mw) => mw.id === 'repriceModal');
         const selectetdRows = this.viewState.getSelectedRows();
         // let calculateTotalsPage = false;
@@ -402,7 +405,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
 
           const repriceCostLibraryItem = new RepriceCostLibraryItem(this._itemService, this._modalAdapters, this.translation);
           
-          repriceCostLibraryItem.getRepricedCLItemsObservable$.pipe(take(1)).subscribe((result) => {
+          repriceCostLibraryItem.getRepricedCLItemsObservable$.pipe(take(1), takeUntil(this.unsubscribe)).subscribe((result) => {
             this.costLibraryItemsBatchUpdate(
               result.costTypesToAdd,
               result.itemsToUpdate,
@@ -414,7 +417,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
             repriceCostLibraryItem.clearSubscriptions();
           });
           
-          repriceCostLibraryItem.repriceCostLibraryItem(event.repriceDetails, this.costLibraries, this.costTypeDtos);
+          repriceCostLibraryItem.repriceCostLibraryItem(event.repriceDetails, estimate, this.costLibraries);
 
           modalAdapter.hide();
         };
