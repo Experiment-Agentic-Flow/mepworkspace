@@ -47,8 +47,8 @@ describe('TotalsPageEngine', () => {
         let item = new EstimateItem(eid, 'i1');
         let cost = new CostItem(eid, '3');
         
-        let costType = new CostType(eid, '4', 'Labor', 'Labor', CostTypeFlags.HasRate);
-        costType.costCategory = CostCategory.Labor;
+        let costType = new CostType(eid, '4', 'Labor', 'Labor', CostCategory.Labor);
+
         cost.costType = costType;
 
         cost.rate = 20;
@@ -114,8 +114,8 @@ describe('TotalsPageEngine', () => {
 
     it('calculate with one of each markup, but switch out Labor to be Material', (done: DoneFn) => {
 
-      let costType = new CostType(eid, '4', 'Material', 'Material', 0);
-      costType.costCategory = CostCategory.Material;
+      let costType = new CostType(eid, '4', 'Material', 'Material', CostCategory.Material);
+      
       let item = engine.items[0];
       let cost = item.costItemsByCode['Labor'];
       cost.costType = costType;
