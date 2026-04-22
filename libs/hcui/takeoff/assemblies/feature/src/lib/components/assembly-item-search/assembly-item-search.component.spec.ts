@@ -312,7 +312,7 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
   });
 
   describe('onLibraryContentSearchReady', () => {
-    it('should add library item to the assembly, show a succesful toast message and clear the current selected result', () => {
+    it('should add library item to the assembly, show a successful toast message and clear the current selected result', () => {
       const toastService = TestBed.inject(MepToastService);
       const successSpy = jest.spyOn(toastService, 'success');
       const translocoService = TestBed.inject(TranslocoService);
@@ -376,7 +376,7 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
   });
 
   describe('onFavoritesContentSearchReady', () => {
-    it('should add favorite item to the assembly, show a succesful toast message and clear the current selected result', () => {
+    it('should add favorite item to the assembly, show a successful toast message and clear the current selected result', () => {
       const toastService = TestBed.inject(MepToastService);
       const successSpy = jest.spyOn(toastService, 'success');
       const translocoService = TestBed.inject(TranslocoService);
@@ -521,7 +521,7 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
       expect(component.assembliesContentSearchOptions.providers).toBeDefined();
     });
 
-    it('should add assembly child items to the assembly, show a succesful toast message and clear the current selected result', () => {
+    it('should add assembly child items to the assembly, show a successful toast message and clear the current selected result', () => {
       const toastService = TestBed.inject(MepToastService);
       const successSpy = jest.spyOn(toastService, 'success');
       const translocoService = TestBed.inject(TranslocoService);

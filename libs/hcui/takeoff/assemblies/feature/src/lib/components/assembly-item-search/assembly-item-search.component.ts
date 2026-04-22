@@ -48,7 +48,7 @@ export class AssemblyItemSearchComponent implements OnInit, OnDestroy {
   libraryContentSearchOptions = new ContentSearchOptions();
   favoritesContentSearchOptions = new ContentSearchOptions();
   assembliesContentSearchOptions = new ContentSearchOptions();
-  assembliesProviderConfig$: Observable<ContentSearchProviderConfig[]>;
+  private assembliesProviderConfig$: Observable<ContentSearchProviderConfig[]>;
   isSpecializedTakeoff = computed(() => this.coreTakeoffFacade.takeoffContext().isTwoStageCommit || false);
 
   get toolbarOptions() {
@@ -163,7 +163,7 @@ export class AssemblyItemSearchComponent implements OnInit, OnDestroy {
 
   onAssembliesContentSearchReady(options: ContentSearchOptions) {
     options.api.events.searchItemsAdded$.pipe(takeUntil(this.unsubscribe$)).subscribe((item) => {
-      this.isSpinnerVisible = true;
+      // Get the single item selected from the search result, as the API returns an array of items, but we have configured the search to only allow single selection.
       const content = item.data[0] as any;
       const catalog = item.providerKey;
       this.assemblyItemsFacade.assemblyAdded(content.id, catalog);
@@ -171,7 +171,6 @@ export class AssemblyItemSearchComponent implements OnInit, OnDestroy {
         this.translocoService.translate('assembliesTakeoffFeature.assemblyItemSearch.assemblyAddItemSuccess')
       );
       options.api.clearSelectedResults();
-      this.isSpinnerVisible = false;
     });
   }
 

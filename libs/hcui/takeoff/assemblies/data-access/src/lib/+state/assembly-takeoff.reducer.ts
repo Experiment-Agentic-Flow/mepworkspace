@@ -255,8 +255,9 @@ export const assemblyTakeoffReducer = createReducer(
   }),
   on(AssemblyItemsAction.addedAssemblyItemDetailsLoaded, (state, action) => {
     const items: AssemblyItem[] = cloneDeep(state.assemblyItems);
+    let addedItems: AssemblyItem[] = cloneDeep(action.item);
     let assemblyChanges: AssemblyChangeTracking = state.assemblyChanges;
-    action.item.forEach((item) => {
+    addedItems.forEach((item) => {
       item.calculationBase = getCalculationBase(item);
       alignCalculationBase(item, state.assemblyType, state.annotationGroupId, state.isExistingAssembly);
 
