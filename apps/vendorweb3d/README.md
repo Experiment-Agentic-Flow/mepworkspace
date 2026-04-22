@@ -195,7 +195,7 @@ Tag format explanation:
 
 - [[Buildable Content] Change Log](https://docs.google.com/document/d/1EG0mAqIVguw41YwAQ_1xfrv7mmOUKDi7CQXx_O39bEk/edit?tab=t.0#heading=h.xw8zl2sh9g3v)
 - [Deployment Log - VendorWeb3d](https://docs.google.com/document/d/1yjcKMd14eUUzFPCp4DpUEi1dzb5uq5H8hDSfoiO7GMw/edit?tab=t.0#heading=h.zict0ssxz9q)
-- [[Buildable Content] Regression testing](https://docs.google.com/document/d/1mHBJ6fBMSJU2V2EPPRmHCBpdLgmqk8SeDdK7Foe49B8/edit?tab=t.0) - Test scenarios and validation checklist
+- [[Buildable Content] Regression testing](https://docs.google.com/spreadsheets/d/1Gx6MALUA3tS1Jga_Xrt3yMWZEDn7B4kcTOglJZSBIoo/edit?usp=sharing)
 - [Workspace README](../../README.md) - Monorepo overview and common commands
 - [Nx Patterns](../../.github/skills/nx-patterns/SKILL.md) - Layering and dependency conventions
 - [Angular Patterns](../../.github/skills/angular-patterns/SKILL.md) - Angular implementation guidance

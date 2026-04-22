@@ -15,10 +15,12 @@ import {
   FILE_JOB_STEP_NAME_LABEL,
 } from '@hcworkspace/building-materials/file-processing/model';
 import { FileJobStatusIconPipe } from '../../pipes/file-job-status-icon.pipe';
+import { FileJobStatusClassPipe } from '../../pipes/file-job-status-class.pipe';
+import { FileJobStatusVariantPipe } from '../../pipes/file-job-status-variant.pipe';
 
 @Component({
   selector: 'mep-file-processing-dashboard-grid',
-  imports: [DxDataGridModule, DxTooltipModule, FileJobStatusIconPipe],
+  imports: [DxDataGridModule, DxTooltipModule, FileJobStatusIconPipe, FileJobStatusClassPipe, FileJobStatusVariantPipe],
   templateUrl: './file-processing-dashboard-grid.component.html',
   styleUrls: ['./file-processing-dashboard-grid.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -53,7 +55,7 @@ export class FileProcessingDashboardGridComponent {
     }
 
     const activeStepStatus = file.steps.find((step) => step.name === file.activeStep)?.status;
-    return !(file.activeStep === FileJobStepName.Mapping && activeStepStatus === FileJobStepStatus.InProgress);
+    return activeStepStatus === FileJobStepStatus.Processing || activeStepStatus === FileJobStepStatus.NotStarted  || activeStepStatus === FileJobStepStatus.Failed;
   }
 
   onGroupCellPrepared(event: CellPreparedEvent<FileJob>): void {
