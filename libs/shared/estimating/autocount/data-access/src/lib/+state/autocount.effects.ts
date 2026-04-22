@@ -9,7 +9,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@jsverse/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { EMPTY, of } from 'rxjs';
-import { catchError, concatMap, filter, map, switchMap, take, withLatestFrom } from 'rxjs/operators';
+import { catchError, concatMap, filter, map, take, withLatestFrom } from 'rxjs/operators';
 import { AISymbolService } from '../services/ai-symbol.service';
 import { AutocountService } from '../services/autocount.service';
 import * as AutocountActions from './autocount.actions';
@@ -570,7 +570,7 @@ export class AutocountEffects {
   loadAISymbolCategories$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AutocountActions.loadAISymbolCategories),
-      switchMap(() => {
+      concatMap(() => {
         return this.AISymbolService.loadAISymbolCategories().pipe(
           map((result) => {
             return AutocountActions.loadAISymbolCategoriesSuccess({
