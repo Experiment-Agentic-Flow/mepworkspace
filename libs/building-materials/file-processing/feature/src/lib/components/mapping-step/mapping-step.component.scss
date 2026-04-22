@@ -23,13 +23,13 @@
       align-items: center;
       display: flex;
       overflow: hidden;
-      gap: 2px;
       white-space: nowrap;
     }
 
     .sample-values-more {
       color: $col_neutral_gray_6;
       cursor: pointer;
+      margin-left: 2px;
     }
   }
 }
