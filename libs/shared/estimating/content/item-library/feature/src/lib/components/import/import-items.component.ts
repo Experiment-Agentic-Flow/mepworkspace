@@ -42,7 +42,6 @@ export class ImportItemsComponent implements OnChanges {
   errorMessageKey: Signal<string>;
   isImportEnabled: Signal<boolean>;
   ImportStatus = ImportItemsStatus;
-  importStatusMessage: Signal<string>;
   ImportOptions = ImportOption;
   private allowedAccubidClassicImportFileTypes = ['application/x-zip-compressed', 'application/zip'];
   private allowedCsvImportFileTypes = ['text/csv'];
@@ -144,7 +143,7 @@ export class ImportItemsComponent implements OnChanges {
     if (this.invalidFileFormat) return;
 
     if (this.importOptionSelected() === ImportOption.csvImport) {
-      await this.handleColumnsMapping(event.value[0]);
+      await this.initializeColumnsMapping(event.value[0]);
       return;
     }
 
@@ -159,8 +158,12 @@ export class ImportItemsComponent implements OnChanges {
     this.invalidFileFormat = !allowedFileTypes.some((allowedType) => allowedType === file.type);
   }
 
-  private async handleColumnsMapping(file: File) {
-    const csvFileHeaders = await extractCsvFileHeaders(file);
+  private async initializeColumnsMapping(file: File) {
+    let csvFileHeaders = [];
+    try {
+      csvFileHeaders = await extractCsvFileHeaders(file);
+    } catch (error) {}
+
     this.pendingFile = file;
     this.csvFileHeaderOptions = [
       {
@@ -172,6 +175,7 @@ export class ImportItemsComponent implements OnChanges {
       ...csvFileHeaders.map((h) => ({ label: h, value: h, isDefault: false, disabled: false })),
     ];
     this.showColumnsMapping = true;
+    this.columnMappings = {};
   }
 
   onMappingChanged(fieldKey: string, event: { value: string }) {
@@ -195,9 +199,8 @@ export class ImportItemsComponent implements OnChanges {
     return this.mepColumns.filter((f) => f.required).every((f) => !!this.columnMappings[f.key]);
   }
 
-  onColumnsMappingConfirmed(mappings: Record<string, string>) {
+  onColumnsMappingConfirmed() {
     this.showColumnsMapping = false;
-    this.columnMappings = mappings;
     this.importItemFacade.startImport(this.pendingFile);
   }
 
