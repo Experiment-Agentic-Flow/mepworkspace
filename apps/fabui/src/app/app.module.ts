@@ -55,14 +55,16 @@ import {
   FabuiPickListDataAccessModule,
   PickListDataAccessConfig,
 } from '@hcworkspace/fabui/shared/picklist/data-access';
+import {
+  FabuiSettingsDataAccessModule,
+  SettingsDataAccessConfig,
+} from '@hcworkspace/fabui/shared/settings/data-access';
 import { FabuiTagsDataAccessModule, TagsDataAccessConfig } from '@hcworkspace/fabui/shared/tags/data-access';
 import { FabuiViewer3DDataAccessModule, Viewer3DDataAccessConfig } from '@hcworkspace/fabui/viewer3D/data-access';
 import {
   SharedApplicationLoginOrchestrationDataAccessModule,
   StateService as SharedLoginOrchestrationStateServiceInterface,
 } from '@hcworkspace/shared/application/login-orchestration/data-access';
-import { SettingsDataAccessConfig } from 'libs/fabui/shared/settings/data-access/src/lib/config/settings.config';
-import { FabuiSettingsDataAccessModule } from 'libs/fabui/shared/settings/data-access/src/lib/fabui-settings-data-access.module';
 import { SharedApplicationSettingsDataAccessModule } from 'libs/shared/application-settings/data-access/src/lib/shared-application-settings-data-access.module';
 import { AuthCallbackErrorInterceptor } from './interceptors/auth-callback-error.interceptor';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
