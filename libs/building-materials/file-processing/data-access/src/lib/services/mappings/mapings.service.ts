@@ -22,7 +22,7 @@ export class MapingsService {
     return this.httpClient.put<FileMapping>(`${this.baseUri}/Mappings`, fileMapping);
   }
 
-  confirmSaveMapping(fileId: string): Observable<any> {
-    return this.httpClient.post<any>(`${this.baseUri}/Mappings/Confirm`, { fileId });
+  confirmSaveMapping(fileId: string): Observable<void> {
+    return this.httpClient.post<void>(`${this.baseUri}/Mappings/Confirm`, { fileId });
   }
 }

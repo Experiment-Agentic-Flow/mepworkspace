@@ -4,11 +4,11 @@
     #dataGrid
     class="bm-grid file-processing-dashboard-grid"
     id="product-grid-container"
+    keyExpr="fileNo"
     noDataText="No results found"
     [columnMinWidth]="120"
     [dataSource]="files()"
     [height]="'calc(100vh - 160px)'"
-    keyExpr="fileNo"
     [scrolling]="{ useNative: false, showScrollbar: 'onHover' }"
     [showRowLines]="true"
     [showColumnLines]="false"
