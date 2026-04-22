@@ -1,21 +1,6 @@
 @use 'trimbleThemes/theme.scss' as *;
 
 :host ::ng-deep {
-  #save-modal-btn {
-    .save-btn-spinner {
-      animation: spin 1s linear infinite;
-    }
-  }
-
-  @keyframes spin {
-    from {
-      transform: rotate(0deg);
-    }
-    to {
-      transform: rotate(360deg);
-    }
-  }
-
   .upload-file-modal {
     background-color: #0006;
 
@@ -71,7 +56,7 @@
 }
 
 .file-upload-title {
-  font-weight: 700;
+  font-weight: $font-weight-bold;
   color: $col_neutral_gray_10;
 }
 
@@ -80,11 +65,11 @@
 }
 
 .file-upload-dropzone {
-  font-size: 12px;
+  font-size: $font-size-12;
   padding: 22px 0;
 
   .dropzone-title {
-    font-weight: 600;
+    font-weight: $font-weight-semi-bold;
     .dropzone-title-highlight {
       color: $col_blue;
       &:hover {
@@ -94,7 +79,7 @@
   }
 
   .dropzone-subtitle {
-    font-weight: 400;
+    font-weight: $font-weight-regular;
     color: $col_neutral_gray_6;
   }
 }

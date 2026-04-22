@@ -1,6 +1,6 @@
 import { MappingField } from './mapping-field.model';
 
 export interface FileMapping {
-  fieldId: string;
+  fileId: string;
   mappings: MappingField[];
 }

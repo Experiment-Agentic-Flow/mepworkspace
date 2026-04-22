@@ -115,6 +115,18 @@ export const saveFileMappingFailure = createAction(
   props<{ error: string }>()
 );
 
+export const saveAndConfirmFileMapping = createAction(
+  '[FileProcessing Mapping Step Page] Save And Confirm File Mapping',
+  props<{ fileMapping: FileMapping }>()
+);
+export const confirmSaveFileMappingSuccess = createAction(
+  '[FileProcessing Mapping Step Page] Confirm Save File Mapping Success'
+);
+export const confirmSaveFileMappingFailure = createAction(
+  '[FileProcessing Mapping Step Page] Confirm Save File Mapping Failure',
+  props<{ error: string }>()
+);
+
 export const getCalculations = createAction(
   '[FileProcessing Calculations Step Page] Get Calculations',
   props<{ fileId: string }>()
