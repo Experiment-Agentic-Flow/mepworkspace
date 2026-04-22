@@ -38,7 +38,7 @@ describe('BusinessRulesConfigurationStepComponent', () => {
       sourceFields: [
         {
           name: 'Product Service Group',
-          sampleValues: ['006', '0048', '0068'],
+          sampleValues: ['006', '0048', '0067'],
         },
       ],
       formula: null,
