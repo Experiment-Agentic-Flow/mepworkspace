@@ -307,9 +307,18 @@
       hideEvent="dxhoverend"
       (onShowing)="onShowing($event)"
     >
-    <span [innerHTML]="action.useSignals ? action.tooltip() : action.tooltipText || (action.tooltipText$ | async)"></span>
+      @let tooltipText = action.useSignals ? action.tooltip() : action.tooltipText || (action.tooltipText$ | async);
+      <span class="tooltip-text">
+        @for (line of getTooltipLines(tooltipText); track $index) {
+          {{ line }}@if (!$last) {<br>}
+        }
+      </span>
       <div *dxTemplate="let data of 'content'">
-        <span [innerHTML]="action.useSignals ? action.tooltip() : action.tooltipText || (action.tooltipText$ | async)"></span>
+        <span class="tooltip-text">
+          @for (line of getTooltipLines(tooltipText); track $index) {
+            {{ line }}@if (!$last) {<br>}
+          }
+        </span>
       </div>
     </dx-tooltip>
   }
