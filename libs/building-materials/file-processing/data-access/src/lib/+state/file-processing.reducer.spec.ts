@@ -7,6 +7,9 @@ import {
   MappingOrigin,
   TargetField,
   UploadFileStatus,
+  FileJobStatus,
+  FileJobPriority,
+  Country,
 } from '@hcworkspace/building-materials/file-processing/model';
 import {
   FileProcessingState,
@@ -109,7 +112,12 @@ describe('FileProcessing Reducer', () => {
         manufacturers: [],
         fileProcessingJobs: null,
         fileProcessingJob: null,
-        mappingTargetFields: [],
+        targetFields: [],
+        requiredTargetFields: [],
+        suggestedTargetFields: [],
+        fileMapping: null,
+        originalFileMapping: null,
+        calculations: null,
       };
       const action = FileProcessingActions.updateFileProcessingState({ restoredState });
 
@@ -197,7 +205,23 @@ describe('FileProcessing Reducer', () => {
         ...initialFileProcessingState,
         uploadFileStatus: UploadFileStatus.Uploading,
       };
-      const action = FileProcessingActions.uploadFileSuccess({ response: { fileId: 'abc-123', status: 'Done' } });
+      const action = FileProcessingActions.uploadFileSuccess({ 
+        response: { 
+          fileId: 'abc-123', 
+          status: FileJobStatus.InProgress,
+          fileNo: 1,
+          fileName: 'test.csv',
+          manufacturerName: 'Test',
+          steps: [],
+          priority: FileJobPriority.Medium,
+          updatedAt: '2026-01-01',
+          uploadedBy: 'testuser',
+          countries: [Country.US],
+          manufacturerUccNumber: '12345',
+          assignedTo: 'testuser',
+          uploadedAt: '2026-01-01'
+        } 
+      });
 
       const result = fileProcessingReducer(previousState, action);
 
@@ -268,7 +292,21 @@ describe('FileProcessing Reducer', () => {
   });
 
   describe('saveFileMetadataSuccess', () => {
-    const response = { fileId: '99', fileName: 'report.xlsx', status: 'Done' } as any;
+    const response = { 
+      fileId: '99', 
+      fileName: 'report.xlsx', 
+      status: FileJobStatus.InProgress,
+      fileNo: 1,
+      manufacturerName: 'Test',
+      steps: [],
+      priority: FileJobPriority.Medium,
+      updatedAt: '2026-01-01',
+      uploadedBy: 'testuser',
+      countries: [Country.US],
+      manufacturerUccNumber: '12345',
+      assignedTo: 'testuser',
+      uploadedAt: '2026-01-01'
+    };
 
     it('should reset uploadFileStatus to null', () => {
       const previousState: FileProcessingState = {
@@ -587,6 +625,114 @@ describe('FileProcessing Reducer', () => {
       const result = fileProcessingReducer(initialFileProcessingState, action);
 
       expect(result.fileMapping).toBeNull();
+    });
+  });
+
+  describe('getCalculations', () => {
+    it('should not change any state values', () => {
+      const action = FileProcessingActions.getCalculations({ fileId: 'test-123' });
+
+      const result = fileProcessingReducer(initialFileProcessingState, action);
+
+      expect(result).toEqual(initialFileProcessingState);
+    });
+  });
+
+  describe('getCalculationsSuccess', () => {
+    it('should set calculations in state', () => {
+      const calculations = [
+        {
+          targetField: 'UPC',
+          dataType: 'String',
+          formula: null,
+          sourceFields: [
+            {
+              name: 'UPC',
+              sampleValues: ['69029108774', '69029108763'],
+            },
+          ],
+        },
+      ];
+      const action = FileProcessingActions.getCalculationsSuccess({ calculations });
+
+      const result = fileProcessingReducer(initialFileProcessingState, action);
+
+      expect(result.calculations).toEqual(calculations);
+    });
+
+    it('should replace existing calculations with new ones', () => {
+      const oldCalculations = [
+        {
+          targetField: 'OldField',
+          dataType: 'String',
+          formula: null,
+          sourceFields: [],
+        },
+      ];
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        calculations: oldCalculations,
+      };
+      const newCalculations = [
+        {
+          targetField: 'Price',
+          dataType: 'Number',
+          formula: 'MULTIPLY(Quantity, UnitPrice)',
+          sourceFields: [
+            {
+              name: 'Quantity',
+              sampleValues: ['10', '20'],
+            },
+            {
+              name: 'UnitPrice',
+              sampleValues: ['5.99', '12.50'],
+            },
+          ],
+        },
+      ];
+      const action = FileProcessingActions.getCalculationsSuccess({ calculations: newCalculations });
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result.calculations).toEqual(newCalculations);
+      expect(result.calculations).toHaveLength(1);
+    });
+  });
+
+  describe('getCalculationsFailure', () => {
+    it('should set error and reset calculations to null', () => {
+      const previousCalculations = [
+        {
+          targetField: 'UPC',
+          dataType: 'String',
+          formula: null,
+          sourceFields: [
+            {
+              name: 'UPC',
+              sampleValues: ['123'],
+            },
+          ],
+        },
+      ];
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        calculations: previousCalculations,
+      };
+      const action = FileProcessingActions.getCalculationsFailure({ error: 'Failed to load calculations' });
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result.calculations).toBeNull();
+      expect(result.error).toBe('Failed to load calculations');
+    });
+
+    it('should set error when calculations is already null', () => {
+      const action = FileProcessingActions.getCalculationsFailure({ error: 'Network error' });
+
+      const result = fileProcessingReducer(initialFileProcessingState, action);
+
+      expect(result.calculations).toBeNull();
+      expect(result.error).toBe('Network error');
     });
   });
 });
