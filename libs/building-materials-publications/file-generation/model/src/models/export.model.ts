@@ -1,4 +1,4 @@
-import { ExportFileStatus, ExportFileActions } from '../enums';
+import { ExportFileStatus } from '../enums';
 
 export type FileStatus = `${ExportFileStatus}`;
 
