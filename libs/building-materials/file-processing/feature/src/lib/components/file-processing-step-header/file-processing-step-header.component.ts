@@ -46,8 +46,9 @@ export class FileProcessingStepHeaderComponent implements OnInit {
   });
   readonly unmappedRequiredFields = toSignal(this.fileProcessingFacade.unmappedRequiredFields$, { initialValue: [] });
   readonly unmappedRequiredCount = computed(() => this.unmappedRequiredFields().length);
+  readonly isSaving = signal(false);
   readonly isContinueDisabled = computed(
-    () => this.mappingStatusCounts().unmapped > 0 || this.unmappedRequiredCount() > 0
+    () => this.isSaving() || this.mappingStatusCounts().unmapped > 0 || this.unmappedRequiredCount() > 0
   );
 
   readonly fileId = toSignal(this.route.params);
@@ -72,9 +73,7 @@ export class FileProcessingStepHeaderComponent implements OnInit {
           this.file.set(null);
           this.fileProcessingFacade.getFile(fileId);
 
-          return this.fileProcessingFacade.fileProcessingJob$.pipe(
-            filter((file): file is FileJob => file !== null)
-          );
+          return this.fileProcessingFacade.fileProcessingJob$.pipe(filter((file): file is FileJob => file !== null));
         }),
         takeUntilDestroyed(this.destroyRef)
       )
@@ -86,12 +85,27 @@ export class FileProcessingStepHeaderComponent implements OnInit {
       });
 
     this.fileProcessingFacade.saveFileMappingSuccess$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.router.navigate(['/file-processing/dashboard']);
       this.showToast(`Job ${this.file()?.fileName ?? 'file'} was saved.`, ToastNotificationType.Success);
     });
 
     this.fileProcessingFacade.saveFileMappingFailure$
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(({ error }) => {
+        this.isSaving.set(false);
+        this.showToast(error, ToastNotificationType.Error);
+      });
+
+    this.fileProcessingFacade.confirmSaveFileMappingSuccess$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.isSaving.set(false);
+      const currentIndex = this.workflowSteps.indexOf(this.currentStep());
+      this.navigateToStep(this.workflowSteps[currentIndex + 1]);
+    });
+
+    this.fileProcessingFacade.confirmSaveFileMappingFailure$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(({ error }) => {
+        this.isSaving.set(false);
         this.showToast(error, ToastNotificationType.Error);
       });
   }
@@ -115,7 +129,8 @@ export class FileProcessingStepHeaderComponent implements OnInit {
       return;
     }
 
-    this.navigateToStep(this.workflowSteps[currentIndex + 1]);
+    this.isSaving.set(true);
+    this.fileProcessingFacade.saveAndConfirmFileMapping();
   }
 
   showRequiredFieldsPopup(): void {

@@ -32,6 +32,8 @@ export class FileProcessingFacade {
   hasMappingChanged$ = this.store.pipe(select(FileProcessingSelectors.selectHasMappingChanged));
   saveFileMappingSuccess$ = this.actions$.pipe(ofType(FileProcessingActions.saveFileMappingSuccess));
   saveFileMappingFailure$ = this.actions$.pipe(ofType(FileProcessingActions.saveFileMappingFailure));
+  confirmSaveFileMappingSuccess$ = this.actions$.pipe(ofType(FileProcessingActions.confirmSaveFileMappingSuccess));
+  confirmSaveFileMappingFailure$ = this.actions$.pipe(ofType(FileProcessingActions.confirmSaveFileMappingFailure));
 
   uploadFile(file: File, metadata: FileMetadata): void {
     this.store.dispatch(FileProcessingActions.uploadFile({ file, metadata }));
@@ -89,6 +91,14 @@ export class FileProcessingFacade {
     this.fileMapping$.pipe(take(1)).subscribe((fileMapping) => {
       if (fileMapping) {
         this.store.dispatch(FileProcessingActions.saveFileMapping({ fileMapping }));
+      }
+    });
+  }
+
+  saveAndConfirmFileMapping(): void {
+    this.fileMapping$.pipe(take(1)).subscribe((fileMapping) => {
+      if (fileMapping) {
+        this.store.dispatch(FileProcessingActions.saveAndConfirmFileMapping({ fileMapping }));
       }
     });
   }

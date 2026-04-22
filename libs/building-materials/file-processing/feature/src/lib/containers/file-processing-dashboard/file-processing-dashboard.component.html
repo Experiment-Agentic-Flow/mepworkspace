@@ -31,7 +31,7 @@
 </div>
 
 @if (toastService.isVisible()) {
-  <modus-wc-toast position="bottom-center" custom-class="upload-file-toast" [delay]="toastService.DISMISS_DELAY">
+  <modus-wc-toast position="bottom-center" custom-class="bm-toast" [delay]="toastService.DISMISS_DELAY">
     <modus-wc-alert
       [alertTitle]="toastService.toast()?.message"
       custom-class="bm-alert"

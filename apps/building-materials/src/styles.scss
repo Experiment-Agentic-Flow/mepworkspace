@@ -85,13 +85,17 @@ modus-wc-menu-item .modus-wc-menu-item button .modus-wc-menu-item-content [slot=
 }
 
 // Alert styles
-.bm-alert {
+.bm-toast {
   z-index: 1000;
 
-  .upload-file-alert {
+  .bm-alert {
     .title {
       font-size: $font-size-16;
       font-weight: $font-weight-regular;
+    }
+
+    .modus-wc-icon {
+      font-family: 'modus-icons-solid';
     }
 
     .modus-wc-btn {
@@ -113,4 +117,18 @@ modus-wc-menu .modus-wc-menu {
 // Tooltip styles
 .modus-wc-tooltip-content {
   white-space: pre-line;
+}
+
+// Button spinner styles
+.bm-btn-spinner {
+  animation: spin 1s linear infinite;
+
+  @keyframes spin {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
+  }
 }

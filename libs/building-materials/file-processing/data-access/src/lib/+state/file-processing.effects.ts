@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
-import { switchMap, catchError, of, map, takeUntil } from 'rxjs';
+import { switchMap, catchError, of, map, takeUntil, exhaustMap, concatMap } from 'rxjs';
 import * as FileProcessingActions from './file-processing.actions';
 import { FilesService } from '../services/files/files.service';
 import { ManufacturersService } from '../services/manufacturers/manufacturers.service';
@@ -167,6 +167,35 @@ export class FileProcessingEffects {
       switchMap(({ fileMapping }) =>
         this.mapingsService.saveMapping(fileMapping).pipe(
           map((savedFileMapping) => FileProcessingActions.saveFileMappingSuccess({ fileMapping: savedFileMapping })),
+          catchError((error) =>
+            of(
+              FileProcessingActions.saveFileMappingFailure({
+                error: error?.error?.title ?? 'Save mapping failed',
+              })
+            )
+          )
+        )
+      )
+    )
+  );
+
+  saveAndConfirmFileMapping$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileProcessingActions.saveAndConfirmFileMapping),
+      exhaustMap(({ fileMapping }) =>
+        this.mapingsService.saveMapping(fileMapping).pipe(
+          concatMap((savedFileMapping) =>
+            this.mapingsService.confirmSaveMapping(savedFileMapping.fileId).pipe(
+              map(() => FileProcessingActions.confirmSaveFileMappingSuccess()),
+              catchError((error) =>
+                of(
+                  FileProcessingActions.confirmSaveFileMappingFailure({
+                    error: error?.error?.title ?? 'Confirm save failed',
+                  })
+                )
+              )
+            )
+          ),
           catchError((error) =>
             of(
               FileProcessingActions.saveFileMappingFailure({

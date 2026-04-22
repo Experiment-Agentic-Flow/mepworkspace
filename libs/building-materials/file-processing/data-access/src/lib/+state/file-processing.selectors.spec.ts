@@ -373,7 +373,7 @@ describe('FileProcessing Selectors', () => {
         fileProcessing: {
           ...state.fileProcessing,
           fileMapping: {
-            fieldId: 'f1',
+            fileId: 'f1',
             mappings: [
               makeRow({ targetFields: ['FieldA'] }),
               makeRow({ targetFields: [] }),
@@ -400,7 +400,7 @@ describe('FileProcessing Selectors', () => {
     });
 
     it('selectOriginalFileMapping() should return the original file mapping snapshot', () => {
-      const originalFileMapping = { fieldId: 'f1', mappings: [] } as any;
+      const originalFileMapping = { fileId: 'f1', mappings: [] } as any;
       const stateWithMapping: FileProcessingPartialState = {
         fileProcessing: { ...state.fileProcessing, originalFileMapping },
       };
@@ -423,7 +423,7 @@ describe('FileProcessing Selectors', () => {
     it('selectActiveMappings() should return fileMapping.mappings', () => {
       const mappings = [{ sourceField: 'S', targetFields: ['F'], ignored: false } as any];
       const stateWithMapping: FileProcessingPartialState = {
-        fileProcessing: { ...state.fileProcessing, fileMapping: { fieldId: 'f1', mappings } },
+        fileProcessing: { ...state.fileProcessing, fileMapping: { fileId: 'f1', mappings } },
       };
 
       const result = FileProcessingSelectors.selectActiveMappings(stateWithMapping);
@@ -476,7 +476,7 @@ describe('FileProcessing Selectors', () => {
         fileProcessing: {
           ...state.fileProcessing,
           targetFields,
-          fileMapping: { fieldId: 'f1', mappings },
+          fileMapping: { fileId: 'f1', mappings },
         },
       };
 
@@ -501,7 +501,7 @@ describe('FileProcessing Selectors', () => {
         fileProcessing: {
           ...state.fileProcessing,
           targetFields,
-          fileMapping: { fieldId: 'f1', mappings },
+          fileMapping: { fileId: 'f1', mappings },
         },
       };
 
@@ -526,7 +526,7 @@ describe('FileProcessing Selectors', () => {
         fileProcessing: {
           ...state.fileProcessing,
           targetFields,
-          fileMapping: { fieldId: 'f1', mappings },
+          fileMapping: { fileId: 'f1', mappings },
         },
       };
 
@@ -534,7 +534,7 @@ describe('FileProcessing Selectors', () => {
 
       expect(result).toEqual([{ name: 'ProductName', required: true }]);
     });
-  
+
     it('selectFileProcessingJob() should return the file processing job', () => {
       const fileJob = {
         fileId: 'file-123',
@@ -558,6 +558,39 @@ describe('FileProcessing Selectors', () => {
       const result = FileProcessingSelectors.selectFileProcessingJob(stateWithJob);
 
       expect(result).toEqual(fileJob);
+    });
+
+    it('selectHasMappingChanged() should return false when fileMapping and originalFileMapping are both null', () => {
+      const stateWithNull: FileProcessingPartialState = {
+        fileProcessing: { ...state.fileProcessing, fileMapping: null, originalFileMapping: null },
+      };
+
+      const result = FileProcessingSelectors.selectHasMappingChanged(stateWithNull);
+
+      expect(result).toBe(false);
+    });
+
+    it('selectHasMappingChanged() should return false when fileMapping and originalFileMapping are the same reference', () => {
+      const fileMapping = { fileId: 'f1', mappings: [] } as any;
+      const stateWithSame: FileProcessingPartialState = {
+        fileProcessing: { ...state.fileProcessing, fileMapping, originalFileMapping: fileMapping },
+      };
+
+      const result = FileProcessingSelectors.selectHasMappingChanged(stateWithSame);
+
+      expect(result).toBe(false);
+    });
+
+    it('selectHasMappingChanged() should return true when fileMapping and originalFileMapping are different references', () => {
+      const original = { fileId: 'f1', mappings: [] } as any;
+      const changed = { fileId: 'f1', mappings: [{ sourceField: 'S', targetFields: ['F'] }] } as any;
+      const stateWithChanged: FileProcessingPartialState = {
+        fileProcessing: { ...state.fileProcessing, fileMapping: changed, originalFileMapping: original },
+      };
+
+      const result = FileProcessingSelectors.selectHasMappingChanged(stateWithChanged);
+
+      expect(result).toBe(true);
     });
   });
 });

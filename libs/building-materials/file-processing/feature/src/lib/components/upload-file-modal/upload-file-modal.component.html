@@ -65,7 +65,7 @@
     (buttonClick)="onSave()"
   >
     @if (uploadFileStatus() === uploadFileStatusList.Uploading) {
-      <modus-wc-icon name="circle_notch" size="xs" custom-class="save-btn-spinner"></modus-wc-icon>
+      <modus-wc-icon name="circle_notch" size="xs" custom-class="bm-btn-spinner"></modus-wc-icon>
     }
     {{ uploadFileStatus() === uploadFileStatusList.Uploading ? 'Saving...' : 'Save' }}
   </modus-wc-button>

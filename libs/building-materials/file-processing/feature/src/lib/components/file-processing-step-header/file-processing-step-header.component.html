@@ -134,7 +134,11 @@
             [disabled]="isContinueDisabled()"
             (buttonClick)="onContinue()"
           >
+            @if (isSaving()) {
+              <modus-wc-icon name="circle_notch" size="xs" custom-class="bm-btn-spinner"></modus-wc-icon>
+            }
             Continue
+
             <modus-wc-icon name="arrow_next" size="xs"></modus-wc-icon>
           </modus-wc-button>
 
@@ -173,7 +177,7 @@
 </div>
 
 @if (toastService.isVisible()) {
-  <modus-wc-toast position="bottom-center" custom-class="upload-file-toast" [delay]="toastService.DISMISS_DELAY">
+  <modus-wc-toast position="bottom-center" custom-class="bm-toast" [delay]="toastService.DISMISS_DELAY">
     <modus-wc-alert
       [alertTitle]="toastService.toast()?.message"
       custom-class="bm-alert"
