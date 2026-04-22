@@ -1,6 +1,5 @@
 import { CommonModule } from '@angular/common';
 import { Component, ElementRef, HostListener, ViewChild, computed, effect, inject, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import {
   AISymbol,
@@ -16,7 +15,7 @@ import { HighlightPipe } from './highlight.pipe';
 
 @Component({
   selector: 'mep-ai-symbols-library',
-  imports: [CommonModule,  TranslocoModule, HighlightPipe, DxTooltipModule, MepEditableFieldComponent],
+  imports: [CommonModule, TranslocoModule, HighlightPipe, DxTooltipModule, MepEditableFieldComponent],
   templateUrl: './ai-symbols-library.component.html',
   styleUrl: './ai-symbols-library.component.scss',
 })
@@ -28,8 +27,11 @@ export class AISymbolsLibraryComponent {
   readonly hasSymbolsChanges = computed(() => this.deletedAISymbolIds().size > 0);
   isMoveMenuOpen = false;
 
-  readonly categoryOptions: { label: string; value: AutocountAICategory | ScheduleCategory }[] = [
-    { label: this.getCategoryLabel(ScheduleCategory.ConduitsAndRaceways), value: ScheduleCategory.ConduitsAndRaceways },
+  readonly categoryOptions: { label: string; value: AutocountAICategory }[] = [
+    {
+      label: this.getCategoryLabel(AutocountAICategory.ConduitsAndRaceways),
+      value: AutocountAICategory.ConduitsAndRaceways,
+    },
     { label: this.getCategoryLabel(AutocountAICategory.LightingFixtures), value: AutocountAICategory.LightingFixtures },
     {
       label: this.getCategoryLabel(AutocountAICategory.OutletsAndReceptacles),
@@ -47,30 +49,36 @@ export class AISymbolsLibraryComponent {
       label: this.getCategoryLabel(AutocountAICategory.MotorizedAndHVACEquipment),
       value: AutocountAICategory.MotorizedAndHVACEquipment,
     },
-    { label: this.getCategoryLabel(ScheduleCategory.Security), value: ScheduleCategory.Security },
+    { label: this.getCategoryLabel(AutocountAICategory.Security), value: AutocountAICategory.Security },
     { label: this.getCategoryLabel(AutocountAICategory.FireAlarm), value: AutocountAICategory.FireAlarm },
     {
       label: this.getCategoryLabel(AutocountAICategory.PowerDistributionEquipment),
       value: AutocountAICategory.PowerDistributionEquipment,
     },
     { label: this.getCategoryLabel(AutocountAICategory.Communications), value: AutocountAICategory.Communications },
-    { label: this.getCategoryLabel(ScheduleCategory.Pipes), value: ScheduleCategory.Pipes },
-    { label: this.getCategoryLabel(ScheduleCategory.PipeFittings), value: ScheduleCategory.PipeFittings },
-    { label: this.getCategoryLabel(ScheduleCategory.Ducts), value: ScheduleCategory.Ducts },
-    { label: this.getCategoryLabel(ScheduleCategory.DuctFittings), value: ScheduleCategory.DuctFittings },
-    { label: this.getCategoryLabel(ScheduleCategory.Valves), value: ScheduleCategory.Valves },
-    { label: this.getCategoryLabel(ScheduleCategory.Dampers), value: ScheduleCategory.Dampers },
-    { label: this.getCategoryLabel(ScheduleCategory.TrapsAndDrains), value: ScheduleCategory.TrapsAndDrains },
-    { label: this.getCategoryLabel(ScheduleCategory.ControlsAndSensors), value: ScheduleCategory.ControlsAndSensors },
-    { label: this.getCategoryLabel(ScheduleCategory.PlumbingFixtures), value: ScheduleCategory.PlumbingFixtures },
-    { label: this.getCategoryLabel(ScheduleCategory.TerminalUnits), value: ScheduleCategory.TerminalUnits },
+    { label: this.getCategoryLabel(AutocountAICategory.Pipes), value: AutocountAICategory.Pipes },
+    { label: this.getCategoryLabel(AutocountAICategory.PipeFittings), value: AutocountAICategory.PipeFittings },
+    { label: this.getCategoryLabel(AutocountAICategory.Ducts), value: AutocountAICategory.Ducts },
+    { label: this.getCategoryLabel(AutocountAICategory.DuctFittings), value: AutocountAICategory.DuctFittings },
+    { label: this.getCategoryLabel(AutocountAICategory.Valves), value: AutocountAICategory.Valves },
+    { label: this.getCategoryLabel(AutocountAICategory.Dampers), value: AutocountAICategory.Dampers },
+    { label: this.getCategoryLabel(AutocountAICategory.TrapsAndDrains), value: AutocountAICategory.TrapsAndDrains },
     {
-      label: this.getCategoryLabel(ScheduleCategory.FireProtectionSystems),
-      value: ScheduleCategory.FireProtectionSystems,
+      label: this.getCategoryLabel(AutocountAICategory.ControlsAndSensors),
+      value: AutocountAICategory.ControlsAndSensors,
     },
-    { label: this.getCategoryLabel(ScheduleCategory.MechanicalEquipment), value: ScheduleCategory.MechanicalEquipment },
-    { label: this.getCategoryLabel(ScheduleCategory.TanksAndStorage), value: ScheduleCategory.TanksAndStorage },
-    { label: this.getCategoryLabel(ScheduleCategory.Insulation), value: ScheduleCategory.Insulation },
+    { label: this.getCategoryLabel(AutocountAICategory.PlumbingFixtures), value: AutocountAICategory.PlumbingFixtures },
+    { label: this.getCategoryLabel(AutocountAICategory.TerminalUnits), value: AutocountAICategory.TerminalUnits },
+    {
+      label: this.getCategoryLabel(AutocountAICategory.FireProtectionSystems),
+      value: AutocountAICategory.FireProtectionSystems,
+    },
+    {
+      label: this.getCategoryLabel(AutocountAICategory.MechanicalEquipment),
+      value: AutocountAICategory.MechanicalEquipment,
+    },
+    { label: this.getCategoryLabel(AutocountAICategory.TanksAndStorage), value: AutocountAICategory.TanksAndStorage },
+    { label: this.getCategoryLabel(AutocountAICategory.Insulation), value: AutocountAICategory.Insulation },
   ].sort((left, right) => left.label.localeCompare(right.label));
 
   readonly searchText = signal('');
@@ -104,7 +112,7 @@ export class AISymbolsLibraryComponent {
     );
 
     return this.categoryOptions.map((option) => {
-      const newOption: { label: string; value: AutocountAICategory | ScheduleCategory; disabled: boolean } = {
+      const newOption: { label: string; value: AutocountAICategory; disabled: boolean } = {
         ...option,
         disabled: selectedCategories.has(option.value),
       };
@@ -126,7 +134,7 @@ export class AISymbolsLibraryComponent {
       const cloneAISymbols = this.autocountApi.AISymbols().map((sb) => ({ ...sb })); // create a clone for
 
       const aiSymbolsWithCategoryLabel: (AISymbol & { categoryLabel: string })[] = cloneAISymbols.map((sb) => {
-        sb.category = sb.category || ScheduleCategory.Uncategorized;
+        sb.category = sb.category || AutocountAICategory.Uncategorized;
         // SwitchesAndSensors and OutletsAndReceptacles have different enum values between ScheduleCategory and AutocountAICategory
         // Squash here for grouping purposes while maintaining compatibility with both enums
         if (sb.category === ScheduleCategory.SwitchesAndSensors) {
@@ -139,7 +147,7 @@ export class AISymbolsLibraryComponent {
 
         const symbolWithCategoryLabel: AISymbol & { categoryLabel: string } = {
           ...sb,
-          categoryLabel: this.getCategoryLabel(sb.category),
+          categoryLabel: this.getCategoryLabel(sb.category as AutocountAICategory),
         };
 
         return symbolWithCategoryLabel;
@@ -264,7 +272,7 @@ export class AISymbolsLibraryComponent {
     this.isMoveMenuOpen = !this.isMoveMenuOpen;
   }
 
-  moveSelectedClassesToCategory(category: AutocountAICategory | ScheduleCategory): void {
+  moveSelectedClassesToCategory(category: AutocountAICategory): void {
     const selectedClasses = this.getCheckedClasses();
     const selectedSymbolIds = selectedClasses.flatMap((symbolClass) => symbolClass.symbols.map((symbol) => symbol.id));
 
@@ -299,17 +307,8 @@ export class AISymbolsLibraryComponent {
     }
   }
 
-  private getCategoryLabel(category: AutocountAICategory | ScheduleCategory): string {
-    const isAutocountAICategory = Object.values(AutocountAICategory).includes(category as AutocountAICategory);
-    const isScheduleCategory = Object.values(ScheduleCategory).includes(category as ScheduleCategory);
-
-    let translationKey = `autoCount.aiSymbol.${category}`;
-
-    if (!isAutocountAICategory && isScheduleCategory) {
-      translationKey = `autoCount.scheduleCategories.${category}`;
-    }
-
-    const translatedCategory = this.translocoService.translate(translationKey);
+  private getCategoryLabel(category: AutocountAICategory): string {
+    const translatedCategory = this.translocoService.translate(`autoCount.aiSymbol.${category}`);
     return translatedCategory;
   }
 
