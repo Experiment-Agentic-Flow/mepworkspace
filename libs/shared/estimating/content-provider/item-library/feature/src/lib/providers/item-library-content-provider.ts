@@ -50,7 +50,7 @@ export class ItemLibraryContentProvider implements ContentProvider {
             necaVeryDifficult: itemLibraryItem.itemProps.necaVeryDifficult || 0,
           },
           unitPrice: itemLibraryItem.itemProps.unitPrice || 0,
-          priceOrigin: PriceOrigin.CompanyDefined,
+          priceOrigin: PriceOrigin.CompanyPriced,
           netPrice: itemLibraryItem.itemProps.netPrice,
           discountMultiplier: itemLibraryItem.itemProps.discountMultiplier,
           itemType: itemLibraryItem.itemProps.itemType,
