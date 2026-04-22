@@ -135,7 +135,8 @@
     }
   }
 
-  &.file-changes-tooltip {
+  &.file-changes-tooltip,
+  &.file-status-tooltip {
     .dx-overlay-content .dx-popup-content {
       margin: 0 !important;
       padding: 0 !important;
@@ -159,6 +160,18 @@
     .tooltip-row {
       display: flex;
       justify-content: space-between;
+    }
+  }
+
+  &.file-status-tooltip {
+    .dx-overlay-content .dx-popup-content {
+      white-space: normal !important;
+      word-break: break-word;
+      overflow-wrap: break-word;
+    }
+
+    .tooltip-row {
+      text-align: justify;
     }
   }
 }
