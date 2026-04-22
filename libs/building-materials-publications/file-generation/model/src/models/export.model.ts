@@ -1,4 +1,4 @@
-import { ExportFileStatus } from '../enums';
+import { ExportFileStatus, ExportFileActions } from '../enums';
 
 export type FileStatus = `${ExportFileStatus}`;
 
@@ -56,4 +56,10 @@ export interface ExportParameters {
 
 export interface CreateExportResponse {
   exportId: string;
+}
+
+export interface ExportActionMenuItem {
+  label: string;
+  icon: string;
+  value: ExportFileActions;
 }
