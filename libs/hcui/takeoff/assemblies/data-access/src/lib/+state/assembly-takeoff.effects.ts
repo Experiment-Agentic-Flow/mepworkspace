@@ -56,10 +56,10 @@ export class AssemblyTakeoffEffects {
     this.actions$.pipe(
       ofType(AssemblyAction.assemblySelected, SharedAssemblyTakeoffAction.takeoffAssembly),
       withLatestFrom(this.assemblyContentProviderFactory.assembliesContentProviders$),
-      switchMap(([action, providers]) => 
+      switchMap(([action, providers]) =>
         this.findProvider(providers, action.catalog).pipe(
-        switchMap((provider) => provider.getContentDetails(action.itemId)),
-        map((assemblyContent) => {
+          switchMap((provider) => provider.getContentDetails(action.itemId)),
+          map((assemblyContent) => {
             let assembly = this.assemblyMapperService.mapContentItemToAssembly(assemblyContent);
             if (action.assemblyName) assembly.description = action.assemblyName;
             return AssemblyAction.assemblyLoaded({ assembly: assembly });
@@ -76,10 +76,10 @@ export class AssemblyTakeoffEffects {
     this.actions$.pipe(
       ofType(AssemblyItemAction.assemblyLibraryItemAdded, AssemblyItemAction.assemblyFavoriteItemAdded),
       withLatestFrom(this.assemblyContentProviderFactory.libraryContentProviders$),
-      switchMap(([action, providers]) => 
+      switchMap(([action, providers]) =>
         this.findProvider(providers, action.catalog).pipe(
-        switchMap((provider) => provider.getContentDetails(action.itemId)),
-        map((itemContent) =>
+          switchMap((provider) => provider.getContentDetails(action.itemId)),
+          map((itemContent) =>
             AssemblyItemAction.addedAssemblyItemDetailsLoaded({
               item: [this.assemblyMapperService.mapContentItemToAssemblyItem(itemContent)],
             })
@@ -91,24 +91,26 @@ export class AssemblyTakeoffEffects {
   );
 
   loadAddedAssemblyComponents$ = createEffect(() =>
-  this.actions$.pipe(
-    ofType(AssemblyItemAction.assemblyAdded),
-    withLatestFrom(this.assemblyContentProviderFactory.assembliesContentProviders$),
-    switchMap(([action, providers]) =>
-      this.findProvider(providers, action.catalog).pipe(
-        switchMap((provider) => provider.getContentDetails(action.itemId)),
-        map((itemContent) =>
-          AssemblyItemAction.addedAssemblyItemDetailsLoaded({
-            // If an assembly item is added during specialized takeoff, only its children should be added as components.
-            // All assemblies will have atleast one children. if not then the assembly is not proper and should fail to load which will be handled by the catchError below
-            item: itemContent.children!.map((child) => this.assemblyMapperService.mapContentItemToAssemblyItem(child)),
-          })
-        ),
-        catchError((error) => of(CoreTakeoffAction.contentLoadingFailure({ error })))
+    this.actions$.pipe(
+      ofType(AssemblyItemAction.assemblyAdded),
+      withLatestFrom(this.assemblyContentProviderFactory.assembliesContentProviders$),
+      switchMap(([action, providers]) =>
+        this.findProvider(providers, action.catalog).pipe(
+          switchMap((provider) => provider.getContentDetails(action.itemId)),
+          map((itemContent) =>
+            AssemblyItemAction.addedAssemblyItemDetailsLoaded({
+              // If an assembly item is added during specialized takeoff, only its children should be added as components.
+              // All assemblies will have atleast one children. if not then the assembly is not proper and should fail to load which will be handled by the catchError below
+              item: itemContent.children!.map((child) =>
+                this.assemblyMapperService.mapContentItemToAssemblyItem(child)
+              ),
+            })
+          ),
+          catchError((error) => of(CoreTakeoffAction.contentLoadingFailure({ error })))
+        )
       )
     )
-  )
-);
+  );
 
   coreTakeoffDetails$ = createEffect(() =>
     this.actions$.pipe(
@@ -324,11 +326,9 @@ export class AssemblyTakeoffEffects {
   );
 
   private findProvider(providers: ContentProvider[], catalog: string): Observable<ContentProvider> {
-  const provider = providers.find((p) => p.providerKey === catalog);
-  return provider
-    ? of(provider)
-    : throwError(() => new Error(`No provider found for catalog: ${catalog}`));
-}
+    const provider = providers.find((p) => p.providerKey === catalog);
+    return provider ? of(provider) : throwError(() => new Error(`No provider found for catalog: ${catalog}`));
+  }
 
   private buildUpdateTakeoffRequest(
     assemblyTakeoff: AssemblyTakeoffState,

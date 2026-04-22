@@ -16,8 +16,8 @@ import { LibraryTakeoffSearchConfigFactoryService } from '../../services/library
 import { FavoriteListsSearchConfigFactoryService } from '../../services/favorite-lists-search-config-factory.service';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { HcuiTakeoffEstimateUiModule } from '@hcworkspace/takeoff/estimate/ui';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { AssembliesTakeoffSearchConfigFactoryService } from '../../services/assemblies-takeoff-search-config-factory.service';
+import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-assembly-item-search',
@@ -49,7 +49,7 @@ export class AssemblyItemSearchComponent implements OnInit, OnDestroy {
   favoritesContentSearchOptions = new ContentSearchOptions();
   assembliesContentSearchOptions = new ContentSearchOptions();
   private assembliesProviderConfig$: Observable<ContentSearchProviderConfig[]>;
-  isSpecializedTakeoff = computed(() => this.coreTakeoffFacade.takeoffContext().isTwoStageCommit || false);
+  isSpecializedTakeoff = computed(() => this.assemblyItemsFacade.assemblyCategory() === AssemblyCategory.Specialized);
 
   get toolbarOptions() {
     return ToolbarOptions;
@@ -63,8 +63,7 @@ export class AssemblyItemSearchComponent implements OnInit, OnDestroy {
     private translocoService: TranslocoService,
     private toastService: MepToastService,
     private assemblyMapper: AssemblyMapperService,
-    private authenticateApi: AuthenticateApi,
-    private coreTakeoffFacade: CoreTakeoffFacade
+    private authenticateApi: AuthenticateApi
   ) {}
 
   ngOnInit() {
