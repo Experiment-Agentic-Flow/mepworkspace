@@ -86,6 +86,7 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
       const candidate = mostRecentByNumberText.get(key);
       if (candidate && new Date(candidate.createdDate) > new Date(currentDrawing.createdDate)) {
         this.addLinkedDrawingItem(currentDrawing, candidate, true);
+        mostRecentByNumberText.delete(key);
       }
     });
   }
