@@ -55,6 +55,15 @@ export class LoginOrchestrationEffects {
     )
   );
 
+  invalidLicense$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(CustomerActions.NoCustomerAvailable),
+        tap(() => this.router.navigate([ROUTE_PATHS.INVALID_LICENSE]))
+      ),
+    { dispatch: false }
+  );
+
   getAcceptanceTermsStatus$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LicenseActions.loadLicenseSuccess),

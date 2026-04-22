@@ -9,6 +9,7 @@ import {
   TargetField,
   FileMappingResponse,
   MappingField,
+  FileCalculation,
 } from '@hcworkspace/building-materials/file-processing/model';
 
 export const updateFileProcessingState = createAction(
@@ -100,4 +101,17 @@ export const clearFileMapping = createAction('[FileProcessing Mapping Step Page]
 export const updateMappingRow = createAction(
   '[FileProcessing Mapping Step Page] Update Mapping Row',
   props<{ index: number; changes: Partial<MappingField> }>()
+);
+
+export const getCalculations = createAction(
+  '[FileProcessing Calculations Step Page] Get Calculations',
+  props<{ fileId: string }>()
+);
+export const getCalculationsSuccess = createAction(
+  '[FileProcessing Calculations Step Page] Get Calculations Success',
+  props<{ calculations: FileCalculation[] }>()
+);
+export const getCalculationsFailure = createAction(
+  '[FileProcessing Calculations Step Page] Get Calculations Failure',
+  props<{ error: string }>()
 );
