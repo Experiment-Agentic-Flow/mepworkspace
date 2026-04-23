@@ -20,7 +20,7 @@ import { StateService } from '../../application-services/state.service';
 import { CustomItemGridConfigFactory } from './configuration/custom-item-grid-config-factory';
 import { CustomItemGridComponent } from './custom-item-grid.component';
 import { MepNoDataPlaceholderComponent } from '@hcworkspace/shared/user-interface/mep-no-data-placeholder';
-import { ItemDescriptionComponent } from '@hcworkspace/shared/estimating/user-interface/content';
+
 describe('CustomItemGridComponent', () => {
   let customItemDataSourceBuilderService = MockService(CustomItemDataSourceBuilderService);
   spyOnAllFunctions(customItemDataSourceBuilderService);
@@ -85,12 +85,14 @@ describe('CustomItemGridComponent', () => {
         { provide: CustomItemGridConfigFactory, useFactory: () => gridConfigFactoryStub },
         { provide: StateService, useFactory: () => stateService },
         { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
-        { provide: CustomItemDataSourceBuilderService, useValue: customItemDataSourceBuilderService },
         provideZoneChangeDetection(),
       ],
     }).compileComponents();
 
-    TestBed.overrideProvider(CustomItemGridFacade, { useFactory: () => customItemGridFacade });
+    TestBed.overrideProvider(CustomItemGridFacade, { useFactory: () => customItemGridFacade }).overrideProvider(
+      CustomItemDataSourceBuilderService,
+      { useFactory: () => customItemDataSourceBuilderService }
+    );
   });
 
   function createComponent() {
