@@ -24,6 +24,8 @@ describe('FileProcessingStepHeaderComponent', () => {
   let saveFileMappingFailureSubject: Subject<{ error: string }>;
   let confirmSaveFileMappingSuccessSubject: Subject<void>;
   let confirmSaveFileMappingFailureSubject: Subject<{ error: string }>;
+  let confirmCalculationsSuccessSubject: Subject<void>;
+  let confirmCalculationsFailureSubject: Subject<{ error: string }>;
   let hasMappingChangedSubject: BehaviorSubject<boolean>;
 
   beforeEach(async () => {
@@ -35,6 +37,8 @@ describe('FileProcessingStepHeaderComponent', () => {
     saveFileMappingFailureSubject = new Subject();
     confirmSaveFileMappingSuccessSubject = new Subject();
     confirmSaveFileMappingFailureSubject = new Subject();
+    confirmCalculationsSuccessSubject = new Subject();
+    confirmCalculationsFailureSubject = new Subject();
     hasMappingChangedSubject = new BehaviorSubject(false);
 
     const routerStub = { navigate: jest.fn() };
@@ -47,6 +51,8 @@ describe('FileProcessingStepHeaderComponent', () => {
       saveFileMappingFailure$: saveFileMappingFailureSubject.asObservable(),
       confirmSaveFileMappingSuccess$: confirmSaveFileMappingSuccessSubject.asObservable(),
       confirmSaveFileMappingFailure$: confirmSaveFileMappingFailureSubject.asObservable(),
+      confirmCalculationsSuccess$: confirmCalculationsSuccessSubject.asObservable(),
+      confirmCalculationsFailure$: confirmCalculationsFailureSubject.asObservable(),
       getFile: jest.fn(),
       confirmCalculations: jest.fn(),
       saveAndConfirmFileMapping: jest.fn(),
@@ -648,6 +654,16 @@ describe('FileProcessingStepHeaderComponent', () => {
     it('should not throw when discardDropdown element is absent (no mapping changes)', () => {
       // hasMappingChangedSubject defaults to false — dropdown not rendered
       expect(() => component.onDiscard()).not.toThrow();
+    });
+  });
+
+  describe('confirmCalculationsSuccess$', () => {
+    it('should navigate to raw-data step when confirmCalculationsSuccess is emitted', () => {
+      router.navigate.mockClear();
+
+      confirmCalculationsSuccessSubject.next();
+
+      expect(router.navigate).toHaveBeenCalledWith(['/file-processing', 'file-123', 'raw-data']);
     });
   });
 });

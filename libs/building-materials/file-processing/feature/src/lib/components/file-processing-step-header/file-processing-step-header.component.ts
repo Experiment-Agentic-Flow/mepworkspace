@@ -149,6 +149,11 @@ export class FileProcessingStepHeaderComponent implements OnInit {
         this.isSaving.set(false);
         this.showToast(error, ToastNotificationType.Error);
       });
+
+    this.fileProcessingFacade.confirmCalculationsSuccess$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      const fileIdParam = this.fileId().fileId;
+      this.router.navigate(['/file-processing', fileIdParam, 'raw-data']);
+    });
   }
 
   selectStep(step: ProcessingStep): void {

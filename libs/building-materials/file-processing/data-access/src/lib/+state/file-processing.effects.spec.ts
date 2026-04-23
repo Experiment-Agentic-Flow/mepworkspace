@@ -571,7 +571,7 @@ describe('FileProcessingEffects', () => {
     it('should dispatch confirmSaveFileMappingSuccess when both save and confirm succeed', async () => {
       const savedMapping = { ...fileMapping, fileId: 'file-abc' } as any;
       mapingsService.saveMapping.mockReturnValue(of(savedMapping));
-      mapingsService.confirmSaveMapping.mockReturnValue(of({}));
+      mapingsService.confirmSaveMapping.mockReturnValue(of(undefined));
 
       const resultPromise = firstValueFrom(effects.saveAndConfirmFileMapping$);
       actions$.next(FileProcessingActions.saveAndConfirmFileMapping({ fileMapping }));
@@ -701,7 +701,7 @@ describe('FileProcessingEffects', () => {
   });
 
   describe('confirmCalculations$', () => {
-    it('should dispatch confirmCalculationsSuccess and navigate to raw-data when confirm succeeds', async () => {
+    it('should dispatch confirmCalculationsSuccess when confirm succeeds', async () => {
       const fileId = 'test-file-123';
       calculationsService.confirmCalculations.mockReturnValue(of(undefined));
 
@@ -711,7 +711,6 @@ describe('FileProcessingEffects', () => {
 
       expect(result).toEqual(FileProcessingActions.confirmCalculationsSuccess());
       expect(calculationsService.confirmCalculations).toHaveBeenCalledWith(fileId);
-      expect(router.navigate).toHaveBeenCalledWith(['/file-processing', fileId, 'raw-data']);
     });
 
     it('should dispatch confirmCalculationsFailure when confirm fails', async () => {
