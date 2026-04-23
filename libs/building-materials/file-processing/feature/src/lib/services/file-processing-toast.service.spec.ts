@@ -104,6 +104,34 @@ describe('FileProcessingToastService', () => {
       expect((service as any)._timeoutId).toBeNull();
     });
 
+    it('should cancel the pending timeout so it does not fire after manual dismiss', () => {
+      service.show({ message: 'Test', type: ToastNotificationType.Info });
+
+      service.dismiss();
+
+      // timer should be cancelled — advancing past DISMISS_DELAY must not re-dismiss or throw
+      jest.advanceTimersByTime(service.DISMISS_DELAY);
+
+      expect(service.toast()).toBeNull();
+      expect(service.isVisible()).toBe(false);
+    });
+
+    it('should allow show() to register a fresh timeout after manual dismiss', () => {
+      service.show({ message: 'First', type: ToastNotificationType.Info });
+      service.dismiss();
+
+      // After dismiss(), _timeoutId is null — show() must not try to clearTimeout(null)
+      // and must correctly schedule a new timer for the second toast
+      const second = { message: 'Second', type: ToastNotificationType.Success };
+      service.show(second);
+
+      expect(service.toast()).toEqual(second);
+
+      jest.advanceTimersByTime(service.DISMISS_DELAY);
+
+      expect(service.isVisible()).toBe(false);
+    });
+
     it('should not throw when called when toast is already null', () => {
       expect(() => service.dismiss()).not.toThrow();
       expect(service.toast()).toBeNull();
