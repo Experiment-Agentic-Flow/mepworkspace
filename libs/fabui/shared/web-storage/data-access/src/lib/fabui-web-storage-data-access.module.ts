@@ -1,12 +1,8 @@
-import { ModuleWithProviders, NgModule } from '@angular/core';
+import { EnvironmentProviders, makeEnvironmentProviders } from '@angular/core';
 import { WebStorageDataAccessConfig } from './config/web-storage.config';
 
-@NgModule({})
-export class FabuiWebStorageDataAccessModule {
-  static forRoot(config: WebStorageDataAccessConfig): ModuleWithProviders<FabuiWebStorageDataAccessModule> {
-    return {
-      ngModule: FabuiWebStorageDataAccessModule,
-      providers: [{ provide: WebStorageDataAccessConfig, useValue: config }],
-    };
-  }
+export function provideWebStorage(config: WebStorageDataAccessConfig): EnvironmentProviders {
+  return makeEnvironmentProviders([
+    { provide: WebStorageDataAccessConfig, useValue: config },
+  ]);
 }

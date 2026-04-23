@@ -440,6 +440,19 @@ describe('WebStorageService', () => {
     expect(sig()).toEqual({ search: 'cross-tab' });
   });
 
+  it('should not update the watch signal when the value exceeds MAX_VALUE_CHARS', () => {
+    const sig = service.watch(sessionContext);
+    service.set(sessionContext, { search: 'initial' });
+    expect(sig()).toEqual({ search: 'initial' });
+
+    const oversizedValue = { search: 'x'.repeat(51_000) };
+    service.set(sessionContext, oversizedValue);
+
+    // Signal must not diverge from storage — oversized writes are silently dropped
+    expect(sig()).toEqual({ search: 'initial' });
+    expect(sessionStorageMock.setItem).toHaveBeenCalledTimes(1);
+  });
+
   describe('compound prefix (tenancy)', () => {
     function setupWithConfig(configOverrides: Partial<WebStorageDataAccessConfig>): {
       svc: WebStorageService;

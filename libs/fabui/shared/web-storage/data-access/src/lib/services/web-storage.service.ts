@@ -8,7 +8,7 @@ import { WebStorageDataAccessConfig } from '../config/web-storage.config';
 export class WebStorageService {
   private readonly dataAccessConfig: WebStorageDataAccessConfig = inject(WebStorageDataAccessConfig);
   private readonly scopeContexts: WebStorageContext<unknown>[] | null = inject(WEB_STORAGE_SCOPE, { optional: true });
-  private static readonly MAX_VALUE_LENGTH = 50_000;
+  private static readonly MAX_VALUE_CHARS = 50_000;
 
   private readonly contextSignals = new Map<string, { sig: WritableSignal<unknown>; context: WebStorageContext<unknown> }>();
   private readonly destroyRef: DestroyRef = inject(DestroyRef);
@@ -34,32 +34,40 @@ export class WebStorageService {
 
   set<T>(context: WebStorageContext<T>, value: T): void {
     const key = this.buildKey(context);
+    let written = false;
 
     if (context.behavior === WebStorageBehavior.Session) {
-      this.writeToStorage(this.getSessionStorage(), key, value);
+      written = this.writeToStorage(this.getSessionStorage(), key, value);
     } else if (context.behavior === WebStorageBehavior.Local) {
-      this.writeToStorage(this.getLocalStorage(), key, value);
+      written = this.writeToStorage(this.getLocalStorage(), key, value);
     } else {
-      this.writeToStorage(this.getSessionStorage(), key, value);
-      this.writeToStorage(this.getLocalStorage(), key, value);
+      const sessionWritten = this.writeToStorage(this.getSessionStorage(), key, value);
+      const localWritten = this.writeToStorage(this.getLocalStorage(), key, value);
+      written = sessionWritten || localWritten;
     }
 
-    (this.contextSignals.get(this.getContextSignalKey(context))?.sig as WritableSignal<T> | undefined)?.set(value);
+    if (written) {
+      (this.contextSignals.get(this.getContextSignalKey(context))?.sig as WritableSignal<T> | undefined)?.set(value);
+    }
   }
 
   remove<T>(context: WebStorageContext<T>): void {
     const key = this.buildKey(context);
+    let removed = false;
 
     if (context.behavior === WebStorageBehavior.Session) {
-      this.removeFromStorage(this.getSessionStorage(), key);
+      removed = this.removeFromStorage(this.getSessionStorage(), key);
     } else if (context.behavior === WebStorageBehavior.Local) {
-      this.removeFromStorage(this.getLocalStorage(), key);
+      removed = this.removeFromStorage(this.getLocalStorage(), key);
     } else {
-      this.removeFromStorage(this.getSessionStorage(), key);
-      this.removeFromStorage(this.getLocalStorage(), key);
+      const sessionRemoved = this.removeFromStorage(this.getSessionStorage(), key);
+      const localRemoved = this.removeFromStorage(this.getLocalStorage(), key);
+      removed = sessionRemoved || localRemoved;
     }
 
-    this.contextSignals.get(this.getContextSignalKey(context))?.sig.set(undefined);
+    if (removed) {
+      this.contextSignals.get(this.getContextSignalKey(context))?.sig.set(undefined);
+    }
   }
 
   clear(context?: WebStorageContext<unknown>): void {
@@ -68,8 +76,15 @@ export class WebStorageService {
       return;
     }
 
+    const clearedKeys = new Set<string>();
     for (const registeredContext of this.getRegisteredContexts()) {
       this.remove(registeredContext);
+      clearedKeys.add(this.getContextSignalKey(registeredContext));
+    }
+    for (const [signalKey, entry] of this.contextSignals) {
+      if (!clearedKeys.has(signalKey)) {
+        this.remove(entry.context);
+      }
     }
   }
 
@@ -176,34 +191,36 @@ export class WebStorageService {
     }
   }
 
-  private writeToStorage(storage: Storage | null, key: string, value: unknown): void {
+  private writeToStorage(storage: Storage | null, key: string, value: unknown): boolean {
     if (!storage) {
-      return;
+      return false;
     }
 
     const serialized = JSON.stringify(value);
-    if (serialized.length > WebStorageService.MAX_VALUE_LENGTH) {
+    if (serialized.length > WebStorageService.MAX_VALUE_CHARS) {
       // Do not attempt to write to storage if the value is too large, as it would throw an error.
-      return;
+      return false;
     }
 
     try {
       storage.setItem(key, serialized);
+      return true;
     } catch (error) {
       // Ignore quota exceeded errors or any other errors that can occur during writing to storage.
-      return;
+      return false;
     }
   }
 
-  private removeFromStorage(storage: Storage | null, key: string): void {
+  private removeFromStorage(storage: Storage | null, key: string): boolean {
     if (!storage) {
-      return;
+      return false;
     }
 
     try {
       storage.removeItem(key);
+      return true;
     } catch {
-      return;
+      return false;
     }
   }
 
