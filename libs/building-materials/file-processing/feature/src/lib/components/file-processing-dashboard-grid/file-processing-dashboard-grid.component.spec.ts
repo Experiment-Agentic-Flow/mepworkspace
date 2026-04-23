@@ -61,19 +61,109 @@ describe('FileProcessingDashboardGridComponent', () => {
   });
 
   describe('expandAll()', () => {
-    it('should call instance.expandAll(0) on the data grid', () => {
-      const mockInstance = { expandAll: jest.fn() };
+    it('should call expandRow with wrapped key for each manufacturer group', () => {
+      const mockInstance = { expandRow: jest.fn() };
+      jest.spyOn(component as any, 'dataGrid').mockReturnValue({ instance: mockInstance } as any);
+      fixture.componentRef.setInput('files', [
+        makeJob(FileJobStatus.Completed, { manufacturerName: 'Acme' }),
+        makeJob(FileJobStatus.Completed, { manufacturerName: 'Beta' }),
+        makeJob(FileJobStatus.Completed, { manufacturerName: 'Acme' }),
+      ]);
+
+      component.expandAll();
+
+      expect(mockInstance.expandRow).toHaveBeenCalledWith(['Acme']);
+      expect(mockInstance.expandRow).toHaveBeenCalledWith(['Beta']);
+      expect(mockInstance.expandRow).toHaveBeenCalledTimes(2);
+    });
+
+    it('should set allExpanded to true', () => {
+      const mockInstance = { expandRow: jest.fn() };
       jest.spyOn(component as any, 'dataGrid').mockReturnValue({ instance: mockInstance } as any);
 
       component.expandAll();
 
-      expect(mockInstance.expandAll).toHaveBeenCalledWith(0);
+      expect(component.allExpanded()).toBe(true);
     });
 
     it('should not throw when dataGrid is undefined', () => {
       jest.spyOn(component as any, 'dataGrid').mockReturnValue(undefined);
 
       expect(() => component.expandAll()).not.toThrow();
+    });
+  });
+
+  describe('collapseAll()', () => {
+    it('should call collapseRow with wrapped key for each manufacturer group', () => {
+      const mockInstance = { collapseRow: jest.fn() };
+      jest.spyOn(component as any, 'dataGrid').mockReturnValue({ instance: mockInstance } as any);
+      fixture.componentRef.setInput('files', [
+        makeJob(FileJobStatus.Completed, { manufacturerName: 'Acme' }),
+        makeJob(FileJobStatus.Completed, { manufacturerName: 'Beta' }),
+      ]);
+
+      component.collapseAll();
+
+      expect(mockInstance.collapseRow).toHaveBeenCalledWith(['Acme']);
+      expect(mockInstance.collapseRow).toHaveBeenCalledWith(['Beta']);
+    });
+
+    it('should set allExpanded to false', () => {
+      const mockInstance = { collapseRow: jest.fn() };
+      jest.spyOn(component as any, 'dataGrid').mockReturnValue({ instance: mockInstance } as any);
+      component.allExpanded.set(true);
+
+      component.collapseAll();
+
+      expect(component.allExpanded()).toBe(false);
+    });
+
+    it('should not throw when dataGrid is undefined', () => {
+      jest.spyOn(component as any, 'dataGrid').mockReturnValue(undefined);
+
+      expect(() => component.collapseAll()).not.toThrow();
+    });
+  });
+
+  describe('onRowExpanded()', () => {
+    it('should set allExpanded to true when all groups are expanded', () => {
+      const mockInstance = { isRowExpanded: jest.fn().mockReturnValue(true) };
+      jest.spyOn(component as any, 'dataGrid').mockReturnValue({ instance: mockInstance } as any);
+      fixture.componentRef.setInput('files', [makeJob(FileJobStatus.Completed, { manufacturerName: 'Acme' })]);
+
+      component.onRowExpanded({} as any);
+
+      expect(component.allExpanded()).toBe(true);
+    });
+
+    it('should set allExpanded to false when not all groups are expanded', () => {
+      const mockInstance = { isRowExpanded: jest.fn().mockReturnValue(false) };
+      jest.spyOn(component as any, 'dataGrid').mockReturnValue({ instance: mockInstance } as any);
+      fixture.componentRef.setInput('files', [
+        makeJob(FileJobStatus.Completed, { manufacturerName: 'Acme' }),
+        makeJob(FileJobStatus.Completed, { manufacturerName: 'Beta' }),
+      ]);
+      component.allExpanded.set(true);
+
+      component.onRowExpanded({} as any);
+
+      expect(component.allExpanded()).toBe(false);
+    });
+
+    it('should not throw when dataGrid is undefined', () => {
+      jest.spyOn(component as any, 'dataGrid').mockReturnValue(undefined);
+
+      expect(() => component.onRowExpanded({} as any)).not.toThrow();
+    });
+  });
+
+  describe('onRowCollapsed()', () => {
+    it('should set allExpanded to false', () => {
+      component.allExpanded.set(true);
+
+      component.onRowCollapsed({} as any);
+
+      expect(component.allExpanded()).toBe(false);
     });
   });
 

@@ -10,6 +10,7 @@
  */
 
 import { Injectable, computed, signal } from '@angular/core';
+import { Subject } from 'rxjs';
 import {
   ViewerState,
   ViewerStateContext,
@@ -41,6 +42,22 @@ export class ViewerStateMachineService {
 
   readonly currentState = signal<ViewerState>(ViewerState.Default);
   readonly context = signal<ViewerStateContext>({ ...INITIAL_CONTEXT });
+
+  /**
+   * When true and WorkPackageFocus applies a silent filter, ghost non-focused
+   * elements instead of hiding them (3D viewer WP panel inline expansion).
+   * The separate Focus page uses false (full hide via applyFilter).
+   */
+  readonly softFocusMode = signal(false);
+
+  /** Fires after `applyVisualRules` completes so listeners can re-apply overlays (e.g. reference model transparency). */
+  readonly visualRulesApplied = new Subject<void>();
+
+  /**
+   * While inline assembly creation runs in AssemblyCreation with a focused WP, only these
+   * element IDs may be selected (WP boundary). Cleared when exiting creation.
+   */
+  private assemblyCreationAllowedElementIds = new Set<string>();
 
   // ============================================
   // COMPUTED DERIVATIONS
@@ -196,6 +213,21 @@ export class ViewerStateMachineService {
   readonly isCreationMode = computed<boolean>(() => {
     const s = this.currentState();
     return s === ViewerState.WorkPackageCreation || s === ViewerState.AssemblyCreation;
+  });
+
+  /**
+   * Whether advanced selection tools (Ctrl+click additive, Tab grow,
+   * Shift+click path) are available in the current state.
+   * Limited to assembly creation workflows; excluded from work package workflows.
+   */
+  readonly isAutoSelectionAllowed = computed<boolean>(() => {
+    const s = this.currentState();
+    return (
+      s === ViewerState.Default ||
+      s === ViewerState.AssemblyMode ||
+      s === ViewerState.AssemblyFocus ||
+      s === ViewerState.AssemblyCreation
+    );
   });
 
   /**
@@ -418,6 +450,12 @@ export class ViewerStateMachineService {
 
     if (filtered.length === 0) return filtered;
 
+    // Inline assembly creation: stay within the focused WP element pool (AssemblyCreation has no silentFilter).
+    if (this.currentState() === ViewerState.AssemblyCreation && this.assemblyCreationAllowedElementIds.size > 0) {
+      filtered = filtered.filter((id) => this.assemblyCreationAllowedElementIds.has(id));
+      if (filtered.length === 0) return filtered;
+    }
+
     switch (mode) {
       case 'assembly':
         return this.expandToAssemblies(filtered);
@@ -443,7 +481,10 @@ export class ViewerStateMachineService {
       return assembly?.itemIds ?? null;
     }
 
-    if (state === ViewerState.WorkPackageFocus && ctx.focusedWorkPackageId) {
+    if (
+      (state === ViewerState.WorkPackageFocus || state === ViewerState.AssemblyCreation) &&
+      ctx.focusedWorkPackageId
+    ) {
       const elementIds: string[] = [];
       for (const assembly of assemblies) {
         if (assembly.workPackageId === ctx.focusedWorkPackageId && assembly.itemIds) {
@@ -468,6 +509,26 @@ export class ViewerStateMachineService {
     }
 
     return null;
+  }
+
+  /**
+   * Loose-part element IDs for the focused work package (from the loose container's `lc` children).
+   * Used when coloring by assemblies in WP Focus so loose parts get a dedicated color instead of ghosting.
+   */
+  private getLoosePartIdsForFocusedWp(workPackages: IFabItem[]): string[] {
+    const wpId = this.context().focusedWorkPackageId;
+    if (!wpId) return [];
+    const wp = workPackages.find((w) => w.id === wpId);
+    const ids: string[] = [];
+    if (wp?.children) {
+      const looseContainer = wp.children.find((c) => c.fabItemType === 'loose');
+      if (looseContainer?.children) {
+        for (const lc of looseContainer.children) {
+          if (lc.itemIds) ids.push(...lc.itemIds);
+        }
+      }
+    }
+    return ids;
   }
 
   /**
@@ -582,6 +643,7 @@ export class ViewerStateMachineService {
   }
 
   exitWorkPackageFocus(): void {
+    this.softFocusMode.set(false);
     this.clearAssemblySubFocus();
     this.transitionTo(ViewerState.WorkPackageMode, {
       focusedWorkPackageId: null,
@@ -661,6 +723,7 @@ export class ViewerStateMachineService {
   }
 
   exitAssemblyCreation(): void {
+    this.clearAssemblyCreationAllowedElementIds();
     const ctx = this.context();
     if (ctx.focusedWorkPackageId) {
       this.transitionTo(ViewerState.WorkPackageFocus);
@@ -670,12 +733,28 @@ export class ViewerStateMachineService {
   }
 
   /**
+   * Restricts selection to these element IDs during AssemblyCreation (inline WP panel flow).
+   */
+  setAssemblyCreationAllowedElementIds(ids: string[]): void {
+    this.assemblyCreationAllowedElementIds.clear();
+    for (const id of ids) {
+      this.assemblyCreationAllowedElementIds.add(id);
+    }
+  }
+
+  clearAssemblyCreationAllowedElementIds(): void {
+    this.assemblyCreationAllowedElementIds.clear();
+  }
+
+  /**
    * Reset the state machine to Default. Called when the model is
    * unloaded or the viewer is destroyed.
    */
   reset(): void {
     this.currentState.set(ViewerState.Default);
     this.context.set({ ...INITIAL_CONTEXT });
+    this.softFocusMode.set(false);
+    this.clearAssemblyCreationAllowedElementIds();
     this.clearAssemblySubFocus();
     this.assignedElementIds.clear();
     this.assemblyExpansionMap.clear();
@@ -697,12 +776,12 @@ export class ViewerStateMachineService {
    * @param viewer The ViewerIntegrationService for executing viewer commands
    * @param assemblies Current assembly data
    * @param workPackages Current work package data
-   * @param allElementIds All available element IDs in the model
+   * @param options Optional: `autoZoomDelayMs` waits before auto-zoom (e.g. Focus page after silent filter).
    */
   async applyVisualRules(
     viewer: {
       clearAllColors(): Promise<void>;
-      colorizeByAssemblies(assemblies: IFabItem[], allElementIds: string[]): Promise<void>;
+      colorizeByAssemblies(assemblies: IFabItem[], allElementIds: string[], loosePartIds?: string[]): Promise<void>;
       colorizeByWorkPackages(workPackages: IFabItem[], assemblies: IFabItem[], allElementIds: string[]): Promise<void>;
       colorizeByStatus(assemblies: IFabItem[], allElementIds: string[]): Promise<void>;
       colorizeElements(elementIds: string[], color: string, opacity?: number): Promise<void>;
@@ -715,7 +794,8 @@ export class ViewerStateMachineService {
       getAvailableElementIds(): Promise<string[]>;
     },
     assemblies: IFabItem[],
-    workPackages: IFabItem[]
+    workPackages: IFabItem[],
+    options?: { autoZoomDelayMs?: number }
   ): Promise<void> {
     const state = this.currentState();
     const baseConfig = VIEWER_STATE_CONFIGS[state];
@@ -760,9 +840,15 @@ export class ViewerStateMachineService {
     const colorHandledByTransparencyRule = config.transparencyRule && effectiveColor !== 'default';
     if (!colorHandledByTransparencyRule) {
       switch (effectiveColor) {
-        case 'assemblies':
-          await viewer.colorizeByAssemblies(assemblies, colorableIds);
+        case 'assemblies': {
+          let loosePartIds: string[] | undefined;
+          if (state === ViewerState.WorkPackageFocus && !subFocusActive) {
+            const loose = this.getLoosePartIdsForFocusedWp(workPackages);
+            if (loose.length > 0) loosePartIds = loose;
+          }
+          await viewer.colorizeByAssemblies(assemblies, colorableIds, loosePartIds);
           break;
+        }
         case 'workPackages':
           await viewer.colorizeByWorkPackages(workPackages, assemblies, colorableIds);
           break;
@@ -778,7 +864,15 @@ export class ViewerStateMachineService {
     if (config.silentFilter) {
       const focusedIds = this.getFocusedElementIds(assemblies, workPackages);
       if (focusedIds && focusedIds.length > 0) {
-        await viewer.applyFilter(focusedIds, allElementIds);
+        if (this.softFocusMode()) {
+          const focusedSet = new Set(focusedIds);
+          const nonFocusedIds = allElementIds.filter((id) => !focusedSet.has(id));
+          if (nonFocusedIds.length > 0) {
+            await viewer.setElementsGhosted(nonFocusedIds);
+          }
+        } else {
+          await viewer.applyFilter(focusedIds, allElementIds);
+        }
       }
     }
 
@@ -815,9 +909,15 @@ export class ViewerStateMachineService {
     if (config.autoZoom) {
       const focusedIds = this.getFocusedElementIds(assemblies, workPackages);
       if (focusedIds && focusedIds.length > 0) {
+        const delayMs = options?.autoZoomDelayMs ?? 0;
+        if (delayMs > 0) {
+          await new Promise<void>((resolve) => setTimeout(resolve, delayMs));
+        }
         await viewer.zoomToElements(focusedIds);
       }
     }
+
+    this.visualRulesApplied.next();
   }
 
   // ============================================

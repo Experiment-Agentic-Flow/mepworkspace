@@ -204,9 +204,9 @@ describe('FileProcessing Reducer', () => {
         ...initialFileProcessingState,
         uploadFileStatus: UploadFileStatus.Uploading,
       };
-      const action = FileProcessingActions.uploadFileSuccess({ 
-        response: { 
-          fileId: 'abc-123', 
+      const action = FileProcessingActions.uploadFileSuccess({
+        response: {
+          fileId: 'abc-123',
           status: FileJobStatus.InProgress,
           fileNo: 1,
           fileName: 'test.csv',
@@ -218,8 +218,8 @@ describe('FileProcessing Reducer', () => {
           countries: [Country.US],
           manufacturerUccNumber: '12345',
           assignedTo: 'testuser',
-          uploadedAt: '2026-01-01'
-        } 
+          uploadedAt: '2026-01-01',
+        },
       });
 
       const result = fileProcessingReducer(previousState, action);
@@ -291,9 +291,9 @@ describe('FileProcessing Reducer', () => {
   });
 
   describe('saveFileMetadataSuccess', () => {
-    const response = { 
-      fileId: '99', 
-      fileName: 'report.xlsx', 
+    const response = {
+      fileId: '99',
+      fileName: 'report.xlsx',
       status: FileJobStatus.InProgress,
       fileNo: 1,
       manufacturerName: 'Test',
@@ -304,7 +304,7 @@ describe('FileProcessing Reducer', () => {
       countries: [Country.US],
       manufacturerUccNumber: '12345',
       assignedTo: 'testuser',
-      uploadedAt: '2026-01-01'
+      uploadedAt: '2026-01-01',
     };
 
     it('should reset uploadFileStatus to null', () => {
@@ -514,7 +514,7 @@ describe('FileProcessing Reducer', () => {
 
   describe('getFileMappingSuccess', () => {
     it('should set fileMapping in state', () => {
-      const fileMapping = { fieldId: 'f1', mappings: [] } as any;
+      const fileMapping = { fileId: 'f1', mappings: [] } as any;
       const action = FileProcessingActions.getFileMappingSuccess({ fileMapping });
 
       const result = fileProcessingReducer(initialFileProcessingState, action);
@@ -523,7 +523,7 @@ describe('FileProcessing Reducer', () => {
     });
 
     it('should also set originalFileMapping as an immutable snapshot', () => {
-      const fileMapping = { fieldId: 'f1', mappings: [] } as any;
+      const fileMapping = { fileId: 'f1', mappings: [] } as any;
       const action = FileProcessingActions.getFileMappingSuccess({ fileMapping });
 
       const result = fileProcessingReducer(initialFileProcessingState, action);
@@ -536,8 +536,8 @@ describe('FileProcessing Reducer', () => {
     it('should set error and reset fileMapping and originalFileMapping to null', () => {
       const previousState: FileProcessingState = {
         ...initialFileProcessingState,
-        fileMapping: { fieldId: 'f1', mappings: [] } as any,
-        originalFileMapping: { fieldId: 'f1', mappings: [] } as any,
+        fileMapping: { fileId: 'f1', mappings: [] } as any,
+        originalFileMapping: { fileId: 'f1', mappings: [] } as any,
       };
       const action = FileProcessingActions.getFileMappingFailure({ error: 'Mapping load failed' });
 
@@ -553,8 +553,8 @@ describe('FileProcessing Reducer', () => {
     it('should reset fileMapping and originalFileMapping to null', () => {
       const previousState: FileProcessingState = {
         ...initialFileProcessingState,
-        fileMapping: { fieldId: 'f1', mappings: [] } as any,
-        originalFileMapping: { fieldId: 'f1', mappings: [] } as any,
+        fileMapping: { fileId: 'f1', mappings: [] } as any,
+        originalFileMapping: { fileId: 'f1', mappings: [] } as any,
       };
       const action = FileProcessingActions.clearFileMapping();
 
@@ -579,7 +579,7 @@ describe('FileProcessing Reducer', () => {
     it('should update targetFields and origin for the row at the given index', () => {
       const previousState: FileProcessingState = {
         ...initialFileProcessingState,
-        fileMapping: { fieldId: 'f1', mappings: [makeRow(), makeRow()] },
+        fileMapping: { fileId: 'f1', mappings: [makeRow(), makeRow()] },
       };
       const changes = { targetFields: ['FieldA'], origin: MappingOrigin.Manual };
       const action = FileProcessingActions.updateMappingRow({ index: 0, changes });
@@ -595,7 +595,7 @@ describe('FileProcessing Reducer', () => {
       const row2 = makeRow({ sourceField: 'Row2', targetFields: ['Other'] });
       const previousState: FileProcessingState = {
         ...initialFileProcessingState,
-        fileMapping: { fieldId: 'f1', mappings: [row1, row2] },
+        fileMapping: { fileId: 'f1', mappings: [row1, row2] },
       };
       const action = FileProcessingActions.updateMappingRow({ index: 0, changes: { targetFields: ['Changed'] } });
 
@@ -605,7 +605,7 @@ describe('FileProcessing Reducer', () => {
     });
 
     it('should not mutate originalFileMapping', () => {
-      const originalMapping = { fieldId: 'f1', mappings: [makeRow()] };
+      const originalMapping = { fileId: 'f1', mappings: [makeRow()] };
       const previousState: FileProcessingState = {
         ...initialFileProcessingState,
         fileMapping: { ...originalMapping },
@@ -811,6 +811,57 @@ describe('FileProcessing Reducer', () => {
 
       expect(result.error).toBe('Confirmation failed');
       expect(result.calculations).toEqual(previousState.calculations);
+    });
+  });
+
+  describe('saveFileMappingSuccess', () => {
+    it('should update fileMapping and originalFileMapping with the saved mapping', () => {
+      const fileMapping = { fileId: 'f1', mappings: [] } as any;
+      const action = FileProcessingActions.saveFileMappingSuccess({ fileMapping });
+
+      const result = fileProcessingReducer(initialFileProcessingState, action);
+
+      expect(result.fileMapping).toEqual(fileMapping);
+      expect(result.originalFileMapping).toEqual(fileMapping);
+    });
+
+    it('should replace existing fileMapping and originalFileMapping', () => {
+      const existingMapping = { fileId: 'old', mappings: [] } as any;
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        fileMapping: existingMapping,
+        originalFileMapping: existingMapping,
+      };
+      const newMapping = { fileId: 'new', mappings: [] } as any;
+      const action = FileProcessingActions.saveFileMappingSuccess({ fileMapping: newMapping });
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result.fileMapping).toEqual(newMapping);
+      expect(result.originalFileMapping).toEqual(newMapping);
+    });
+  });
+
+  describe('saveFileMappingFailure', () => {
+    it('should set error in state', () => {
+      const action = FileProcessingActions.saveFileMappingFailure({ error: 'Save mapping failed' });
+
+      const result = fileProcessingReducer(initialFileProcessingState, action);
+
+      expect(result.error).toBe('Save mapping failed');
+    });
+
+    it('should not modify fileMapping on failure', () => {
+      const fileMapping = { fileId: 'f1', mappings: [] } as any;
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        fileMapping,
+      };
+      const action = FileProcessingActions.saveFileMappingFailure({ error: 'Save mapping failed' });
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result.fileMapping).toEqual(fileMapping);
     });
   });
 });

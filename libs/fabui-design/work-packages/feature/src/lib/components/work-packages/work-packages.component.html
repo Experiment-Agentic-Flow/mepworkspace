@@ -121,6 +121,7 @@
             (statusChange)="onStatusChange($event)"
             (priorityChange)="onPriorityChange($event)"
             (workshopChange)="onWorkshopChange($event)"
+            (rowClick)="onWorkPackagePrimaryActivate($event)"
             (editClick)="onEditWorkPackage($event)"
             (deleteClick)="onDeleteWorkPackage($event)"
             (createClick)="onCreateWorkPackage()"
@@ -138,7 +139,7 @@
             (statusChange)="onStatusChange($event)"
             (priorityChange)="onPriorityChange($event)"
             (workAreaChange)="onWorkAreaChange($event)"
-            (autoAssignAll)="onAutoAssignAll()"
+            (primaryActivate)="onWorkPackagePrimaryActivate($event)"
             (splitPackage)="onSplitPackage($event)"
             (mergePackages)="onMergePackages($event)"
           />

@@ -75,8 +75,7 @@
         variant="filled"
         color="primary"
         size="md"
-        [fullWidth]="true"
-        [disabled]="!hasLoadedModels()"
+        [disabled]="!hasLoadedModels() || !allowFabricationCreate()"
         (buttonClick)="onShowCreateForm()"
       >
         <modus-wc-icon name="add" decorative size="sm"></modus-wc-icon>
@@ -84,7 +83,16 @@
       </modus-wc-button>
       @if (!hasLoadedModels()) {
         <span class="no-model-hint">Load a model to start creating assemblies</span>
+      } @else if (!allowFabricationCreate()) {
+        <span class="no-model-hint">Classify a Corsa fabrication model to create assemblies</span>
       }
+    </div>
+  }
+
+  @if (!showCreateForm() && hasLoadedModels() && allAssemblies().length === 0) {
+    <div class="loading-state">
+      <modus-wc-loader variant="ring" color="primary" size="md" ariaLabel="Loading assemblies"></modus-wc-loader>
+      <p>Loading assemblies...</p>
     </div>
   }
 

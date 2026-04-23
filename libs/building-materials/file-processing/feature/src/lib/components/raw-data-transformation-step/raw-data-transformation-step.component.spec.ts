@@ -7,8 +7,10 @@ import {
   FileJobStepName,
   FileJobStepStatus,
   TransformationSummary,
+  ToastNotificationType,
 } from '@hcworkspace/building-materials/file-processing/model';
 import { RawDataTransformationStepComponent } from './raw-data-transformation-step.component';
+import { FileProcessingToastService } from '../../services/file-processing-toast.service';
 
 describe('RawDataTransformationStepComponent', () => {
   let component: RawDataTransformationStepComponent;
@@ -56,6 +58,7 @@ describe('RawDataTransformationStepComponent', () => {
           },
         },
         { provide: FileProcessingFacade, useValue: facadeStub },
+        FileProcessingToastService,
       ],
     }).compileComponents();
 
@@ -138,6 +141,51 @@ describe('RawDataTransformationStepComponent', () => {
       expect(component.isLoading()).toBe(false);
       expect(component.hasWarning()).toBe(false);
     });
+
+    it('should show error toast when status is Failed', () => {
+      const toastService = TestBed.inject(FileProcessingToastService);
+      const showToastSpy = jest.spyOn(toastService, 'show');
+      
+      fixture.detectChanges();
+      fileProcessingJobSubject.next(makeMockJob(FileJobStepStatus.Failed, mockTransformationSummary));
+
+      expect(showToastSpy).toHaveBeenCalledWith({
+        message: 'Raw Data Transformation failed.',
+        type: ToastNotificationType.Error
+      });
+    });
+
+    it('should not show error toast when status is Warning', () => {
+      const toastService = TestBed.inject(FileProcessingToastService);
+      const showToastSpy = jest.spyOn(toastService, 'show');
+      
+      fixture.detectChanges();
+      fileProcessingJobSubject.next(makeMockJob(FileJobStepStatus.Warning, mockTransformationSummary));
+
+      expect(showToastSpy).not.toHaveBeenCalled();
+    });
+
+    it('should not show error toast when status is Completed', () => {
+      const toastService = TestBed.inject(FileProcessingToastService);
+      const showToastSpy = jest.spyOn(toastService, 'show');
+      
+      fixture.detectChanges();
+      fileProcessingJobSubject.next(makeMockJob(FileJobStepStatus.Completed, mockTransformationSummary));
+
+      expect(showToastSpy).not.toHaveBeenCalled();
+    });
+
+    it('should only show error toast once when Failed status is emitted multiple times', () => {
+      const toastService = TestBed.inject(FileProcessingToastService);
+      const showToastSpy = jest.spyOn(toastService, 'show');
+      
+      fixture.detectChanges();
+      fileProcessingJobSubject.next(makeMockJob(FileJobStepStatus.Failed, mockTransformationSummary));
+      fileProcessingJobSubject.next(makeMockJob(FileJobStepStatus.Failed, mockTransformationSummary));
+      fileProcessingJobSubject.next(makeMockJob(FileJobStepStatus.Failed, mockTransformationSummary));
+
+      expect(showToastSpy).toHaveBeenCalledTimes(1);
+    });
   });
 
   describe('polling', () => {
@@ -167,6 +215,45 @@ describe('RawDataTransformationStepComponent', () => {
       
       jest.advanceTimersByTime(10000);
       expect(mockFacade.getFile).not.toHaveBeenCalled();
+    });
+
+    it('should not create multiple polling intervals when InProgress status emits multiple times', () => {
+      fixture.detectChanges();
+      mockFacade.getFile.mockClear();
+      
+      fileProcessingJobSubject.next(makeMockJob(FileJobStepStatus.InProgress));
+      fileProcessingJobSubject.next(makeMockJob(FileJobStepStatus.InProgress));
+      fileProcessingJobSubject.next(makeMockJob(FileJobStepStatus.InProgress));
+      
+      jest.advanceTimersByTime(10000);
+      expect(mockFacade.getFile).toHaveBeenCalledTimes(1);
+    });
+
+    it('should stop polling when status changes from InProgress to Completed', () => {
+      fixture.detectChanges();
+      mockFacade.getFile.mockClear();
+      
+      fileProcessingJobSubject.next(makeMockJob(FileJobStepStatus.InProgress));
+      jest.advanceTimersByTime(10000);
+      expect(mockFacade.getFile).toHaveBeenCalledTimes(1);
+      
+      mockFacade.getFile.mockClear();
+      fileProcessingJobSubject.next(makeMockJob(FileJobStepStatus.Completed, mockTransformationSummary));
+      
+      jest.advanceTimersByTime(10000);
+      expect(mockFacade.getFile).not.toHaveBeenCalled();
+    });
+
+    it('should restart polling when status changes from Completed to InProgress', () => {
+      fixture.detectChanges();
+      
+      fileProcessingJobSubject.next(makeMockJob(FileJobStepStatus.Completed, mockTransformationSummary));
+      mockFacade.getFile.mockClear();
+      
+      fileProcessingJobSubject.next(makeMockJob(FileJobStepStatus.InProgress));
+      jest.advanceTimersByTime(10000);
+      
+      expect(mockFacade.getFile).toHaveBeenCalledWith('test-file-123');
     });
   });
 

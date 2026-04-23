@@ -29,6 +29,11 @@ export class FileProcessingFacade {
   originalFileMapping$ = this.store.pipe(select(FileProcessingSelectors.selectOriginalFileMapping));
   mappingStatusCounts$ = this.store.pipe(select(FileProcessingSelectors.selectMappingStatusCounts));
   unmappedRequiredFields$ = this.store.pipe(select(FileProcessingSelectors.selectUnmappedRequiredFields));
+  hasMappingChanged$ = this.store.pipe(select(FileProcessingSelectors.selectHasMappingChanged));
+  saveFileMappingSuccess$ = this.actions$.pipe(ofType(FileProcessingActions.saveFileMappingSuccess));
+  saveFileMappingFailure$ = this.actions$.pipe(ofType(FileProcessingActions.saveFileMappingFailure));
+  confirmSaveFileMappingSuccess$ = this.actions$.pipe(ofType(FileProcessingActions.confirmSaveFileMappingSuccess));
+  confirmSaveFileMappingFailure$ = this.actions$.pipe(ofType(FileProcessingActions.confirmSaveFileMappingFailure));
 
   uploadFile(file: File, metadata: FileMetadata): void {
     this.store.dispatch(FileProcessingActions.uploadFile({ file, metadata }));
@@ -80,6 +85,22 @@ export class FileProcessingFacade {
 
   updateMappingRow(index: number, changes: Partial<MappingField>): void {
     this.store.dispatch(FileProcessingActions.updateMappingRow({ index, changes }));
+  }
+
+  saveFileMapping(): void {
+    this.fileMapping$.pipe(take(1)).subscribe((fileMapping) => {
+      if (fileMapping) {
+        this.store.dispatch(FileProcessingActions.saveFileMapping({ fileMapping }));
+      }
+    });
+  }
+
+  saveAndConfirmFileMapping(): void {
+    this.fileMapping$.pipe(take(1)).subscribe((fileMapping) => {
+      if (fileMapping) {
+        this.store.dispatch(FileProcessingActions.saveAndConfirmFileMapping({ fileMapping }));
+      }
+    });
   }
 
   getCalculations(fileId: string): void {

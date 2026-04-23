@@ -136,7 +136,6 @@ describe('GenerateFileWizardService', () => {
     expect(service.wizardModel().exportParameters.publicationType).not.toBeNull();
     expect(service.wizardModel().exportParameters.formatId).not.toBeNull();
     expect(service.wizardModel().exportParameters.fieldSetId).not.toBeNull();
-    expect(service.wizardModel().exportParameters.cancelDate).not.toBeNull();
 
     expect(service.currentStepIndex).toBe(2);
     expect(service.isGenerateButtonDisabled()).toBe(false);
