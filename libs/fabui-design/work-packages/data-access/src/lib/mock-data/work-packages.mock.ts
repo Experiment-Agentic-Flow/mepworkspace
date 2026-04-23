@@ -1,4 +1,4 @@
-import { MOCK_PROJECTS as SHARED_PROJECTS, projectNameToSlug } from '@hcworkspace/fabui-design/shared/data-access';
+import { MOCK_PROJECTS as SHARED_PROJECTS } from '@hcworkspace/fabui-design/shared/data-access';
 import { Project } from '../models/project.model';
 import { WorkPackage, Material, WorkPackageStatus } from '../models/work-package.model';
 
@@ -24,12 +24,11 @@ const WORK_PACKAGE_PROJECT_IDS = [
 export const MOCK_PROJECTS: Project[] = SHARED_PROJECTS.filter((p) => WORK_PACKAGE_PROJECT_IDS.includes(p.id)).map(
   (p) => ({
     id: p.id,
-    slug: p.slug || projectNameToSlug(p.name),
     name: p.name,
     color: p.color || '#6b7280',
     description: p.description,
-    trimbleConnectProjectId: p.trimbleConnectProjectId,
-    trimbleConnectProjectName: p.trimbleConnectProjectName,
+    trimbleConnectProjectId: p.trimbleConnect?.projectId ?? undefined,
+    trimbleConnectProjectName: p.trimbleConnect?.projectId ? p.name : undefined,
     status: p.status,
     projectType: p.projectType,
     generalContractor: p.generalContractor,
@@ -557,13 +556,6 @@ export const MOCK_WORK_PACKAGES: WorkPackage[] = generateMockWorkPackages();
  */
 export function getProjectById(projectId: string): Project | undefined {
   return MOCK_PROJECTS.find((p) => p.id === projectId);
-}
-
-/**
- * Get project by slug
- */
-export function getProjectBySlug(slug: string): Project | undefined {
-  return MOCK_PROJECTS.find((p) => p.slug === slug);
 }
 
 /**

@@ -306,8 +306,8 @@ export class ProjectSettingsComponent implements OnInit, OnDestroy {
 
   // Check if this is being used as a standalone page (not embedded)
   isStandalonePage = computed(() => {
-    const slug = this.activatedRoute.snapshot.paramMap.get('slug');
-    return !!slug && !this.projectInput();
+    const id = this.activatedRoute.snapshot.paramMap.get('id');
+    return !!id && !this.projectInput();
   });
 
   // Project color options - shared palette
@@ -385,11 +385,11 @@ export class ProjectSettingsComponent implements OnInit, OnDestroy {
     this.dataAccessFacade.projects$.pipe(takeUntilDestroyed()).subscribe((projects) => {
       // Only load from facade if we don't have a projectInput
       if (!this.projectInput() && projects && projects.length > 0) {
-        const slug = this.activatedRoute.snapshot.paramMap.get('slug');
-        if (slug) {
-          const matchedProject = projects.find((p) => p.name.toLowerCase().replace(/\s+/g, '-') === slug);
+        const id = this.activatedRoute.snapshot.paramMap.get('id');
+        if (id) {
+          const matchedProject = projects.find((p) => p.id === id);
           if (matchedProject) {
-            const projectData = { ...matchedProject } as unknown as Partial<Project>;
+            const projectData = this.toSettingsFormShape(matchedProject);
             this._projectState.set(projectData);
             this._originalProjectState.set({ ...projectData }); // Store original state
             this.loading.set(false);
@@ -405,12 +405,28 @@ export class ProjectSettingsComponent implements OnInit, OnDestroy {
     effect(() => {
       const inputProject = this.projectInput();
       if (inputProject) {
-        // Use unknown intermediate cast due to Date/string type mismatch
-        const projectData = { ...inputProject } as unknown as Partial<Project>;
+        const projectData = this.toSettingsFormShape(inputProject);
         this._projectState.set(projectData);
         this._originalProjectState.set({ ...projectData }); // Store original state
       }
     });
+  }
+
+  /**
+   * Adapt a canonical (nested) project from the facade into the flat shape used by the settings
+   * form and its child sections. The settings UI still models Trimble Connect as separate flat
+   * `trimbleConnectProjectId` / `trimbleConnectProjectName` fields, so we project the nested
+   * `trimbleConnect.projectId` onto those keys on load.
+   */
+  private toSettingsFormShape(source: ProjectModel): Partial<Project> {
+    const tcId = source.trimbleConnect?.projectId ?? undefined;
+    const flat: Partial<Project> = {
+      ...(source as unknown as Partial<Project>),
+      trimbleConnectLinked: !!tcId,
+      trimbleConnectProjectId: tcId,
+      trimbleConnectProjectName: source.trimbleConnect?.projectId ? source.name ?? undefined : undefined,
+    };
+    return flat;
   }
 
   // Mobile viewport detection (for full-width buttons on mobile)
@@ -423,9 +439,9 @@ export class ProjectSettingsComponent implements OnInit, OnDestroy {
     // Load saved contacts for autocomplete
     this.loadSavedContacts();
 
-    // Check if this is being used as a standalone page (has slug in route)
-    const slug = this.activatedRoute.snapshot.paramMap.get('slug');
-    if (slug && !this.projectInput()) {
+    // Check if this is being used as a standalone page (has id in route)
+    const id = this.activatedRoute.snapshot.paramMap.get('id');
+    if (id && !this.projectInput()) {
       // Standalone mode - load project from data access
       this.loading.set(true);
       this.dataAccessFacade.getProjects(); // Trigger loading of projects

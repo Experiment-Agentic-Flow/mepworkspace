@@ -283,17 +283,10 @@ export class SettingsComponent implements OnInit, OnDestroy {
     // Initialize theme from service
     this.theme.set(this.themeService.getThemePreference());
 
-    // Initialize mock data mode from localStorage
-    const savedMockMode = localStorage.getItem(STORAGE_KEYS.mockDataMode);
-    if (savedMockMode !== null) {
-      const mockDataEnabled = savedMockMode === 'true';
-      this.useMockData.set(mockDataEnabled);
-      this.dataAccessFacade.setMockDataMode(mockDataEnabled);
-    } else {
-      // Default to mock data mode if not set
-      this.useMockData.set(true);
-      this.dataAccessFacade.setMockDataMode(true);
-    }
+    // Mirror `DataAccessFacade.mockDataMode` — the facade is the source of truth (loads from
+    // localStorage on first inject). Do not call `setMockDataMode` here; that would duplicate
+    // writes and can race the facade constructor.
+    this.useMockData.set(this.dataAccessFacade.mockDataMode());
 
     // Initialize viewer mode from localStorage
     const savedViewerMode = localStorage.getItem(STORAGE_KEYS.viewerMode);
@@ -1468,7 +1461,6 @@ export class SettingsComponent implements OnInit, OnDestroy {
     const newValue = !this.useMockData();
     this.useMockData.set(newValue);
     this.dataAccessFacade.setMockDataMode(newValue);
-    localStorage.setItem(STORAGE_KEYS.mockDataMode, String(newValue));
     this.toastService.info(`Switched to ${newValue ? 'mock' : 'database'} data mode`);
   }
 
