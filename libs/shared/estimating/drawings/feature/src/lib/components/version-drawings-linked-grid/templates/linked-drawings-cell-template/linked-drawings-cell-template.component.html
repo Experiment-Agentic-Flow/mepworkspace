@@ -3,11 +3,25 @@
     [attr.data-test-row]="cell.rowIndex"
     [attr.data-test-field]="cell.column.dataField"
     [title]="cell.data.drawingNamesTooltip"
+    [class.auto-linked]="cell.data.isAutoLinked"
   >
-    <div id="linkedDrawings" class="item-container">
+    <div id="linkedDrawings" class="item-container" >
       <div class="drawing-text-line-one">{{ cell.data.currentDrawing.numberText | drawingFullName : cell.data.currentDrawing.name }}</div>
       <div class="drawing-text-line-two">
-        <span class="image-container"><img src="assets/images/vector_png.png" /></span>
+        @if(cell.data.isAutoLinked) {
+           <span class="image-container">
+            <img 
+              class="auto-linked-arrow" src="/assets/estimation/images/Arrow_suggested.svg" 
+              [title]="t('batchDrawingVersioning.autoLinkIconTooltip')"
+            />
+          </span>
+        }
+        @else {
+           <span class="image-container">
+            <img src="/assets/estimation/images/vector_png.png" />
+          </span>
+        }
+        
         <span>{{ cell.data.newDrawing.numberText | drawingFullName : cell.data.newDrawing.name }}</span>
       </div>
     </div>
