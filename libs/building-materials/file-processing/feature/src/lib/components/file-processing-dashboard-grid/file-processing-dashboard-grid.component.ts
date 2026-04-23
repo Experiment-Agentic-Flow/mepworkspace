@@ -55,7 +55,12 @@ export class FileProcessingDashboardGridComponent {
     }
 
     const activeStepStatus = file.steps.find((step) => step.name === file.activeStep)?.status;
-    return activeStepStatus === FileJobStepStatus.Processing || activeStepStatus === FileJobStepStatus.NotStarted  || activeStepStatus === FileJobStepStatus.Failed;
+    return (
+      activeStepStatus === FileJobStepStatus.Processing ||
+      activeStepStatus === FileJobStepStatus.NotStarted ||
+      activeStepStatus === FileJobStepStatus.Failed ||
+      (file.activeStep === FileJobStepName.Ingestion && activeStepStatus === FileJobStepStatus.InProgress)
+    );
   }
 
   onGroupCellPrepared(event: CellPreparedEvent<FileJob>): void {

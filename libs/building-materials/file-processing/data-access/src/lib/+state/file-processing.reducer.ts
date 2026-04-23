@@ -171,6 +171,16 @@ const reducer = createReducer(
     ...state,
     calculations: null,
     error,
+  })),
+  on(FileProcessingActions.confirmCalculations, (state) => ({
+    ...state,
+  })),
+  on(FileProcessingActions.confirmCalculationsSuccess, (state) => ({
+    ...state,
+  })),
+  on(FileProcessingActions.confirmCalculationsFailure, (state, { error }) => ({
+    ...state,
+    error,
   }))
 );
 

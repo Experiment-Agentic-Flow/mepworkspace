@@ -4,11 +4,14 @@ import { ActivatedRoute, Router, RouterOutlet } from '@angular/router';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import {
   FileJob,
+  FileJobStepName,
+  FileJobStepStatus,
   ProcessingStep,
   PROCESSING_STEP_LABELS,
   STEP_ROUTE_MAP,
   WORKFLOW_STEPS_SEQUENCE,
   WORKFLOW_STEPS_METADATA,
+  FILE_JOB_STEP_STATUS_ICON,
 } from '@hcworkspace/building-materials/file-processing/model';
 import { FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
 import { filter, switchMap } from 'rxjs';
@@ -33,9 +36,24 @@ export class FileProcessingStepHeaderComponent implements OnInit {
   });
   readonly unmappedRequiredFields = toSignal(this.fileProcessingFacade.unmappedRequiredFields$, { initialValue: [] });
   readonly unmappedRequiredCount = computed(() => this.unmappedRequiredFields().length);
-  readonly isContinueDisabled = computed(
-    () => this.mappingStatusCounts().unmapped > 0 || this.unmappedRequiredCount() > 0
-  );
+  readonly isContinueDisabled = computed(() => {
+    const currentStep = this.currentStep();
+    const file = this.file();
+
+    if (currentStep === ProcessingStep.Mapping) {
+      return this.mappingStatusCounts().unmapped > 0 || this.unmappedRequiredCount() > 0;
+    }
+
+    if (currentStep === ProcessingStep.RawDataTransformation && file) {
+      const transformationStep = file.steps.find((step) => step.name === FileJobStepName.RawDataTransformation);
+      return (
+        transformationStep?.status !== FileJobStepStatus.Completed &&
+        transformationStep?.status !== FileJobStepStatus.Warning
+      );
+    }
+
+    return false;
+  });
 
   readonly fileId = toSignal(this.route.params);
   readonly file = signal<FileJob | null>(null);
@@ -45,6 +63,29 @@ export class FileProcessingStepHeaderComponent implements OnInit {
   readonly showBackButton = computed(() => this.currentStep() !== ProcessingStep.Mapping);
   readonly showStatusButtons = computed(() => this.currentStep() === ProcessingStep.Mapping);
   readonly processingStepLabels = PROCESSING_STEP_LABELS;
+  readonly fileJobStepStatusIcon = FILE_JOB_STEP_STATUS_ICON;
+  readonly currentStepStatus = computed(() => {
+    const file = this.file();
+    const currentStep = this.currentStep();
+    if (!file) {
+      return null;
+    }
+
+    const stepNameMap: Record<ProcessingStep, FileJobStepName> = {
+      [ProcessingStep.Mapping]: FileJobStepName.Mapping,
+      [ProcessingStep.BusinessRules]: FileJobStepName.BusinessRulesConfiguration,
+      [ProcessingStep.RawDataTransformation]: FileJobStepName.RawDataTransformation,
+      [ProcessingStep.MatchingComparison]: FileJobStepName.MatchingAndComparison,
+    };
+
+    const stepName = stepNameMap[currentStep];
+    const step = file.steps.find((s) => s.name === stepName);
+    return step?.status;
+  });
+  readonly currentStepStatusClass = computed(() => {
+    const status = this.currentStepStatus();
+    return status ? status.toLowerCase() : '';
+  });
 
   private readonly workflowSteps = WORKFLOW_STEPS_SEQUENCE;
   readonly steps = WORKFLOW_STEPS_METADATA;
@@ -57,9 +98,7 @@ export class FileProcessingStepHeaderComponent implements OnInit {
           this.file.set(null);
           this.fileProcessingFacade.getFile(fileId);
 
-          return this.fileProcessingFacade.fileProcessingJob$.pipe(
-            filter((file): file is FileJob => file !== null)
-          );
+          return this.fileProcessingFacade.fileProcessingJob$.pipe(filter((file): file is FileJob => file !== null));
         }),
         takeUntilDestroyed(this.destroyRef)
       )
@@ -90,7 +129,18 @@ export class FileProcessingStepHeaderComponent implements OnInit {
       return;
     }
 
-    this.navigateToStep(this.workflowSteps[currentIndex + 1]);
+    if (this.currentStep() === ProcessingStep.BusinessRules) {
+      const fileIdParam = this.fileId()?.fileId;
+      const currentStatus = this.currentStepStatus();
+      
+      if (fileIdParam && currentStatus === FileJobStepStatus.InProgress) {
+        this.fileProcessingFacade.confirmCalculations(fileIdParam);
+      } else {
+        this.navigateToStep(this.workflowSteps[currentIndex + 1]);
+      }
+    } else {
+      this.navigateToStep(this.workflowSteps[currentIndex + 1]);
+    }
   }
 
   showRequiredFieldsPopup(): void {

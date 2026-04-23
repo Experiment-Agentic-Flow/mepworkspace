@@ -114,7 +114,6 @@ describe('FileProcessing Reducer', () => {
         fileProcessingJob: null,
         targetFields: [],
         requiredTargetFields: [],
-        suggestedTargetFields: [],
         fileMapping: null,
         originalFileMapping: null,
         calculations: null,
@@ -733,6 +732,85 @@ describe('FileProcessing Reducer', () => {
 
       expect(result.calculations).toBeNull();
       expect(result.error).toBe('Network error');
+    });
+  });
+
+  describe('confirmCalculations', () => {
+    it('should not change state when confirmCalculations is dispatched', () => {
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        calculations: [
+          {
+            targetField: 'UPC',
+            dataType: 'String',
+            formula: null,
+            sourceFields: [
+              {
+                name: 'UPC',
+                sampleValues: ['123'],
+              },
+            ],
+          },
+        ],
+      };
+      const action = FileProcessingActions.confirmCalculations({ fileId: 'test-file-123' });
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result).toEqual(previousState);
+    });
+  });
+
+  describe('confirmCalculationsSuccess', () => {
+    it('should not change state when confirmCalculationsSuccess is dispatched', () => {
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        calculations: [
+          {
+            targetField: 'UPC',
+            dataType: 'String',
+            formula: null,
+            sourceFields: [
+              {
+                name: 'UPC',
+                sampleValues: ['123'],
+              },
+            ],
+          },
+        ],
+      };
+      const action = FileProcessingActions.confirmCalculationsSuccess();
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result).toEqual(previousState);
+    });
+  });
+
+  describe('confirmCalculationsFailure', () => {
+    it('should set error when confirmCalculationsFailure is dispatched', () => {
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        calculations: [
+          {
+            targetField: 'UPC',
+            dataType: 'String',
+            formula: null,
+            sourceFields: [
+              {
+                name: 'UPC',
+                sampleValues: ['123'],
+              },
+            ],
+          },
+        ],
+      };
+      const action = FileProcessingActions.confirmCalculationsFailure({ error: 'Confirmation failed' });
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result.error).toBe('Confirmation failed');
+      expect(result.calculations).toEqual(previousState.calculations);
     });
   });
 });
