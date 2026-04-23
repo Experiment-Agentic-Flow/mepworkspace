@@ -86,6 +86,7 @@ import { VersionDrawingsComponent } from './components/version-drawings/version-
 import { DrawingComponent } from './containers/drawing/drawing.component';
 import { featureScopeFactory } from './transloco.scope';
 import { RestoreDrawingComponent } from './components/restore-drawing/restore-drawing.component';
+import { A11yModule } from "@angular/cdk/a11y";
 
 export const drawingRoutes: Route[] = [
   { path: '', component: DrawingComponent, canActivate: [canActivateWithValidAuthentication] },
@@ -128,11 +129,11 @@ export const drawingRoutes: Route[] = [
     SharedPlatformProjectsFeatureModule,
     SharedEstimatingEstimatesFeatureModule,
     AngularSvgIconModule.forRoot({
-      loader: {
-        provide: SvgLoader,
-        useClass: SvgCustomLoader,
-        deps: [HttpClient],
-      },
+        loader: {
+            provide: SvgLoader,
+            useClass: SvgCustomLoader,
+            deps: [HttpClient],
+        },
     }),
     SharedUserInterfaceMepSpinnerModule,
     SharedPlatformProjectFilesFeatureModule,
@@ -148,7 +149,8 @@ export const drawingRoutes: Route[] = [
     ScaleSelectComponent,
     SearchTextPopupComponent,
     RestoreDrawingComponent,
-  ],
+    A11yModule
+],
   declarations: [
     AddDrawingsComponent,
     AddDrawingsWithoutConnectComponent,

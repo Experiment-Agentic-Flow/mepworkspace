@@ -12,6 +12,11 @@ export class PreviousDrawingsComponent {
   private readonly drawingsFacade = inject(DrawingsFacade);
 
   readonly activeVersionId = input.required<string>();
+  readonly currentDrawing = computed(() => {
+    return this.drawingsFacade
+      .currentActiveAndInactiveDrawings()
+      .find((d) => d.id === this.activeVersionId());
+  });
 
   readonly previousDrawings = computed(() => {
     return this.drawingsFacade

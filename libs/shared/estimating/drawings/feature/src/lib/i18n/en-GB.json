@@ -307,5 +307,12 @@
     "TrapsAndDrains": "Traps and Drains",
     "Valves": "Valves",
     "Uncategorized": "Uncategorised"
+  },
+  "restoreDrawing": {
+    "title": "Restore version",
+    "restoreWarning": "Restoring a version moves annotations to the selected version and saves the current version as a separate drawing. <br/><br/> Are you sure you want to continue?",   
+    "cancel": "Cancel",
+    "submitButtonText": "Restore version"
   }
+
 }

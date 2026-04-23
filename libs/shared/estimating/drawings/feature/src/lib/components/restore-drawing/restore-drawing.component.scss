@@ -6,8 +6,28 @@ main {
   font-family: $primary-font;
   font-size: 14px;
 
+  .version-transition {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background-color: $col_neutral_gray_light;
+    border-radius: 8px;
+    padding: 8px 16px;
+    margin: 5px 0 16px 0;
+    font-weight: 600;
+    .version-chip {
+      font-weight: $font-weight-bold;
+      font-size: $font-size-14;
+    }
+    .arrow-image {
+      width: 16px;
+      height: 16px;
+      margin: 0 4px;
+    }
+  }
+
   p {
-    margin-bottom: 20px;
+    margin-bottom: 30px;
     line-height: 21px;
   }
 

@@ -3,7 +3,7 @@
 } @else {
   <dx-popup
     #popup
-    *transloco="let t; read: translationPrefix()"
+    *transloco="let t; read: 'drawingsFeature.restoreDrawing'"
     [visible]="true"
     [title]="t('title')"
     [dragEnabled]="false"
@@ -13,37 +13,21 @@
     (onHidden)="onPopupHidden()"
   >
     <main>
-      <p>{{ t('selectDetailsToInclude') }}</p>
-
-      <div>
-        <label>
-          <input
-            data-test-id="exportDrawingsWithHorizontalLengths"
-            type="checkbox"
-            [(ngModel)]="includeHorizontalLengths"
-          />
-          {{ t('horizontalLengths') }}
-        </label>
-        <label>
-          <input
-            data-test-id="exportDrawingsWithVerticalLengths"
-            type="checkbox"
-            [(ngModel)]="includeVerticalLengths"
-          />
-          {{ t('verticalLengths') }}
-        </label>
-        <label>
-          <input data-test-id="exportDrawingsWithLegend" type="checkbox" [(ngModel)]="includeLegend" />
-          {{ t('drawingLegend') }}
-        </label>
+      <div class="version-transition">
+        <span class="version-chip">{{ currentDrawing().versionText || 'v' + currentDrawing().versionNumber }}</span>
+        <img src="/assets/estimation/images/arrow-next.svg" class="arrow-image"/>
+        <span class="version-chip">{{ previousDrawing().versionText || 'v' + previousDrawing().versionNumber }}</span>
       </div>
+      <p [innerHTML]="t('restoreWarning')"></p>
+      
+      
     </main>
 
     <footer>
       <button data-test-id="cancelExportDrawings" (click)="popup.visible = false" class="theme-button-outline">
         {{ t('cancel') }}
       </button>
-      <button data-test-id="submitExportDrawings" (click)="submit()" class="theme-button-primary btn-primary">
+      <button data-test-id="submitRestoreDrawing" (click)="restoreDrawing()" class="theme-button-primary btn-primary">
         {{ t('submitButtonText') }}
       </button>
     </footer>

@@ -22,31 +22,11 @@ export const downloadDrawings_legend_settingsKey = 'downloadDrawings_legend';
   templateUrl: './restore-drawing.component.html',
   styleUrl: './restore-drawing.component.scss',
 })
-export class RestoreDrawingComponent {
-  private readonly logger = inject(Logger);
-  private readonly projectFilesFacade = inject(ProjectFilesFacade);
-  private readonly sharedGraphicalTakeoffApi = inject(SharedGraphicalTakeoffApi);
-  private readonly toastService = inject(MepToastService);
-  private readonly translocoService = inject(TranslocoService);
-  private readonly userSettingsApi = inject(UserSettingsApi);
-
-  readonly drawings = input.required<Drawing[]>();
-  readonly mode = input<'download' | 'publishToConnect'>('download');
+export class RestoreDrawingComponent { 
+  readonly currentDrawing = input.required<Drawing>();
+  readonly previousDrawing = input.required<Drawing>(); 
   readonly done = output<void>();
-
-  readonly includeHorizontalLengths = this.userSettingsApi.linkedSetting(
-    downloadDrawings_horizontalLengths_settingsKey,
-    true
-  );
-  readonly includeVerticalLengths = this.userSettingsApi.linkedSetting(
-    downloadDrawings_verticalLengths_settingsKey,
-    true
-  );
-  readonly includeLegend = this.userSettingsApi.linkedSetting(downloadDrawings_legend_settingsKey, true);
-
-  readonly translationPrefix = computed(() => {
-    return this.mode() === 'publishToConnect' ? 'drawingsFeature.publishDrawings' : 'drawingsFeature.downloadDrawings';
-  });
+  
 
   readonly inProgress = signal(false);
 
@@ -55,64 +35,10 @@ export class RestoreDrawingComponent {
       this.done.emit();
     }
   }
-
-  async submit() {
-    if (this.mode() === 'publishToConnect') {
-      await this.publishToConnect();
-    } else {
-      await this.download();
-    }
-  }
-
-  async publishToConnect() {
+  
+  restoreDrawing() {
     this.inProgress.set(true);
-
-    try {
-      const folderName = this.translocoService.translate(
-        'drawingsFeature.publishDrawings.drawingsWithAnnotationsFolderName'
-      );
-      const folderId = await this.projectFilesFacade.getOrCreateFolder(folderName);
-
-      for (let drawing of this.drawings()) {
-        if (!drawing.isDigitalDrawing) {
-          return;
-        }
-
-        const files = await this.sharedGraphicalTakeoffApi.exportDrawingsAsFiles([drawing.id], {
-          includeHorizontalLengths: this.includeHorizontalLengths(),
-          includeVerticalLengths: this.includeVerticalLengths(),
-          includeLegend: this.includeLegend(),
-        });
-
-        await this.projectFilesFacade.uploadFileToConnect(files[0], folderId);
-      }
-    } catch (err) {
-      this.logger.error(err);
-      this.toastService.error(this.translocoService.translate('drawings.drawingExportError'));
-    }
-
-    this.inProgress.set(false);
-    this.done.emit();
-  }
-
-  async download() {
-    this.inProgress.set(true);
-
-    try {
-      const digitalDrawingIds = this.drawings()
-        .filter((drawing) => drawing.isDigitalDrawing)
-        .map((drawing) => drawing.id);
-
-      await this.sharedGraphicalTakeoffApi.exportDrawings(digitalDrawingIds, {
-        includeHorizontalLengths: this.includeHorizontalLengths(),
-        includeVerticalLengths: this.includeVerticalLengths(),
-        includeLegend: this.includeLegend(),
-      });
-    } catch (err) {
-      this.logger.error(err);
-      this.toastService.error(this.translocoService.translate('drawings.drawingExportError'));
-    }
-
+    
     this.inProgress.set(false);
     this.done.emit();
   }
