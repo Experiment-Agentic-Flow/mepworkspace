@@ -80,7 +80,7 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    this.dataSource = this.customItemDataSourceBuilderService.getDataSourceConfiguration(this.dataSource);
+    this.dataSource = this.customItemDataSourceBuilderService.getDataSource();
 
     this.stateService.userId$.pipe(take(1)).subscribe((userId) => {
       this.gridOptions.stateStoring.storageKey = `${this.gridStoreKey}-user-state-${userId}`;
