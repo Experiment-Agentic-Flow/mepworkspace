@@ -139,3 +139,15 @@ export const getCalculationsFailure = createAction(
   '[FileProcessing Calculations Step Page] Get Calculations Failure',
   props<{ error: string }>()
 );
+
+export const confirmCalculations = createAction(
+  '[FileProcessing Calculations Step Page] Confirm Calculations',
+  props<{ fileId: string }>()
+);
+export const confirmCalculationsSuccess = createAction(
+  '[FileProcessing Calculations Step Page] Confirm Calculations Success'
+);
+export const confirmCalculationsFailure = createAction(
+  '[FileProcessing Calculations Step Page] Confirm Calculations Failure',
+  props<{ error: string }>()
+);

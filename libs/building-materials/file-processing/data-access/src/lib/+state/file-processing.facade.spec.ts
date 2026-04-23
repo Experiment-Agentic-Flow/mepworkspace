@@ -730,6 +730,30 @@ describe('FileProcessingFacade', () => {
     });
   });
 
+  describe('confirmCalculations()', () => {
+    it('should dispatch confirmCalculations action with the provided fileId', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const fileId = 'test-file-456';
+
+      facade.confirmCalculations(fileId);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(FileProcessingActions.confirmCalculations({ fileId }));
+    });
+
+    it('should dispatch confirmCalculations action when called multiple times', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const fileId1 = 'file-1';
+      const fileId2 = 'file-2';
+
+      facade.confirmCalculations(fileId1);
+      facade.confirmCalculations(fileId2);
+
+      expect(dispatchSpy).toHaveBeenCalledTimes(2);
+      expect(dispatchSpy).toHaveBeenNthCalledWith(1, FileProcessingActions.confirmCalculations({ fileId: fileId1 }));
+      expect(dispatchSpy).toHaveBeenNthCalledWith(2, FileProcessingActions.confirmCalculations({ fileId: fileId2 }));
+    });
+  });
+
   describe('fileProcessingJob$', () => {
     it('should emit null initially', async () => {
       const job = await firstValueFrom(facade.fileProcessingJob$);
