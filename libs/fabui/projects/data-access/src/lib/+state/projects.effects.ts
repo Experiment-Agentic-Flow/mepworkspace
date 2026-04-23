@@ -49,6 +49,38 @@ export class ProjectsEffects {
     )
   );
 
+  getLatestProjectColor$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProjectsActions.getLatestProjectColor),
+      mergeMap((action) =>
+        this.projectsService
+          .searchProjects(
+            {
+              sort: [
+                {
+                  field: 'createdat',
+                  order: 'desc',
+                },
+              ],
+              pagination: {
+                type: 'offset',
+                pageIndex: 0,
+                pageSize: 1,
+              },
+            },
+            action.apiMessagesContext
+          )
+          .pipe(
+            map((response) => {
+              const color = response.data?.[0]?.color?.trim() || null;
+              return ProjectsActions.getLatestProjectColorSuccess({ color });
+            }),
+            catchError((error) => of(ProjectsActions.getLatestProjectColorFailure({ error })))
+          )
+      )
+    )
+  );
+
   getProjectById$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ProjectsActions.getProjectById),
