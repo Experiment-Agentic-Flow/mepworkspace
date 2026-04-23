@@ -33,7 +33,6 @@ export class BusinessRulesConfigurationStepComponent implements OnInit {
       };
     });
   });
-  readonly isLoading = computed(() => this.calculations() === undefined);
 
   ngOnInit(): void {
     const fileId = this.route.parent?.snapshot.paramMap.get('fileId');
