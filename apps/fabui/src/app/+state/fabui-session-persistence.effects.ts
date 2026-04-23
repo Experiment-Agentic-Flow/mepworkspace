@@ -18,7 +18,7 @@ import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-ac
  * Extends the shared MepAuthenticateEffects to provide local persistence
  * of session tokens to sessionStorage for secure session restoration on page refresh.
  */
-@Injectable()
+@Injectable({ providedIn: 'root' })
 export class FabuiSessionPersistenceEffects {
   
   private actions$ = inject(Actions);
