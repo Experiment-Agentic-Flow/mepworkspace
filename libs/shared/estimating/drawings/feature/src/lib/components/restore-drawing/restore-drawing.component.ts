@@ -37,9 +37,5 @@ export class RestoreDrawingComponent {
   }
   
   restoreDrawing() {
-    this.inProgress.set(true);
-    
-    this.inProgress.set(false);
-    this.done.emit();
   }
 }
