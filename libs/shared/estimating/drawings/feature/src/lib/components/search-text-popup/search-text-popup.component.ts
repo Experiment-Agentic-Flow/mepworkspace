@@ -190,22 +190,30 @@ export class SearchTextPopupComponent {
     const capturedSearchAborted = () => this.searchAborted;
 
     // TODO: replace with real OCR API call for all drawings.
-    // Map each mock drawing result to a real drawing by index to simulate per-drawing results.
+    // Current drawing results are taken from the already-performed per-drawing search.
+    // Other drawings are simulated by mapping mock data to real drawings (excluding No Drawing).
     setTimeout(() => {
       if (capturedSearchAborted()) {
         this.isSearchingAllDrawings.set(false);
         return;
       }
 
-      const allDrawings = this.allActiveDrawings();
-      const resultsMap = new Map<string, { drawing: Drawing; count: number }>();
+      const currentId = this.currentDrawingId();
+      const realDrawings = this.allActiveDrawings().filter((d) => !d.isNoDrawing);
+      const resultsMap = new Map<string, DrawingSearchResult>();
 
-      for (let i = 0; i < MOCK_DRAWING_OCR_RESULTS.length; i++) {
+      // Use the already-computed count for the current drawing.
+      const currentDrawing = realDrawings.find((d) => d.id === currentId);
+      const currentCount = this.currentDrawingMatches().length;
+      if (currentDrawing && currentCount > 0) {
+        resultsMap.set(currentDrawing.id, { drawing: currentDrawing, count: currentCount });
+      }
+
+      // Simulate results for all other drawings using mock OCR data by index.
+      const otherDrawings = realDrawings.filter((d) => d.id !== currentId);
+      for (let i = 0; i < Math.min(MOCK_DRAWING_OCR_RESULTS.length, otherDrawings.length); i++) {
         const mockDrawing = MOCK_DRAWING_OCR_RESULTS[i];
-        const realDrawing = allDrawings[i];
-        if (!realDrawing) {
-          continue;
-        }
+        const realDrawing = otherDrawings[i];
         let count = 0;
         for (const element of mockDrawing.ocrElements ?? []) {
           if (element.text.toLowerCase().includes(query)) {
@@ -217,7 +225,8 @@ export class SearchTextPopupComponent {
         }
       }
 
-      const drawingResults = allDrawings
+      // Preserve the page order from the full drawings list.
+      const drawingResults = realDrawings
         .map((d) => resultsMap.get(d.id))
         .filter((r): r is DrawingSearchResult => r !== undefined);
 

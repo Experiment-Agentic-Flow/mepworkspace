@@ -15,8 +15,8 @@ class SvgIconStubComponent {
 }
 import { SearchTextPopupComponent } from './search-text-popup.component';
 
-function createMockDrawing(id: string, name: string): Drawing {
-  return { id, name, order: 0 } as Drawing;
+function createMockDrawing(id: string, name: string, isNoDrawing = false): Drawing {
+  return { id, name, order: 0, isNoDrawing } as Drawing;
 }
 
 describe('SearchTextPopupComponent', () => {
@@ -861,6 +861,44 @@ describe('SearchTextPopupComponent', () => {
       const results = component.allDrawingsResults();
       expect(results.length).toBe(1);
       expect(results[0].count).toBeGreaterThan(0);
+    });
+
+    it('should include the current drawing with its match count when it is in allActiveDrawings', () => {
+      jest.useFakeTimers();
+      // 'DWG-001' matches the loadedDrawingId$ BehaviorSubject value
+      allActiveDrawings$.next([
+        createMockDrawing('DWG-001', 'Current Drawing'),
+        createMockDrawing('real-d2', 'Other Drawing'),
+      ]);
+      component.searchText.set('panel');
+      component.performSearch();
+
+      component.handleSearchAllDrawingsClick();
+      jest.runAllTimers();
+      fixture.detectChanges();
+
+      const results = component.allDrawingsResults();
+      const currentResult = results.find((r) => r.drawing.id === 'DWG-001');
+      expect(currentResult).toBeTruthy();
+      expect(currentResult!.count).toBeGreaterThan(0);
+    });
+
+    it('should exclude drawings with isNoDrawing: true from allDrawingsResults', () => {
+      jest.useFakeTimers();
+      allActiveDrawings$.next([
+        createMockDrawing('no-drawing', 'No Drawing', true),
+        createMockDrawing('real-d1', 'Drawing A'),
+        createMockDrawing('real-d2', 'Drawing B'),
+      ]);
+      component.searchText.set('panel');
+      component.performSearch();
+
+      component.handleSearchAllDrawingsClick();
+      jest.runAllTimers();
+      fixture.detectChanges();
+
+      const ids = component.allDrawingsResults().map((r) => r.drawing.id);
+      expect(ids).not.toContain('no-drawing');
     });
 
     it('should abort results when clearSearch is called before timer fires', () => {
