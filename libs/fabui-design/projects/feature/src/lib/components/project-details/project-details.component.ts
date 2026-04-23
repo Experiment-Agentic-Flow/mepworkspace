@@ -23,7 +23,6 @@ import {
   DashboardModelContextService,
   NavigationOriginService,
   Project,
-  projectNameToSlug,
 } from '@hcworkspace/fabui-design/shared/data-access';
 import { ProjectsService } from '@hcworkspace/shared/platform/projects/data-access';
 import { TRIMBLE_CONNECT_API_URI } from '@hcworkspace/shared/platform/tokens';
@@ -171,7 +170,7 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
   private mediaQueryHandler: ((e: MediaQueryListEvent) => void) | null = null;
 
   // State
-  projectSlug = signal<string>('');
+  projectId = signal<string>('');
   project = signal<Project | null>(null);
   loading = signal(true); // Start as true to prevent flash while loading
   error = signal<string | null>(null);
@@ -438,12 +437,14 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
 
   // Dates
   createdDate = computed(() => {
-    const date = this.project()?.createdAt || this.project()?.startDate;
+    const p = this.project();
+    const date = p?.createInfo?.timestamp ?? p?.startDate;
     return date ? this.formatDate(date) : 'Not available';
   });
 
   lastModifiedDate = computed(() => {
-    const date = this.project()?.lastModifiedAt;
+    const p = this.project();
+    const date = p?.updateInfo?.timestamp;
     return date ? this.formatDate(date) : 'Not available';
   });
 
@@ -475,10 +476,10 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
     private httpClient: HttpClient,
     @Inject(TRIMBLE_CONNECT_API_URI) private connectURI: string
   ) {
-    // Get slug from route IMMEDIATELY in constructor
-    const slug = this.route.snapshot.paramMap.get('slug');
-    if (slug) {
-      this.projectSlug.set(slug);
+    // Get id from route IMMEDIATELY in constructor
+    const id = this.route.snapshot.paramMap.get('id');
+    if (id) {
+      this.projectId.set(id);
     }
 
     // Initialize mock file sources data
@@ -494,32 +495,32 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
       this.error.set(error ? 'Failed to load project data' : null);
     });
 
-    // Subscribe to projects to get project details by slug
+    // Subscribe to projects to get project details by id
     this.dataAccessFacade.projects$.pipe(takeUntilDestroyed()).subscribe((projects) => {
-      const currentSlug = this.projectSlug();
-      if (currentSlug && projects.length > 0) {
-        const foundProject = projects.find((p) => projectNameToSlug(p.name) === currentSlug);
+      const currentId = this.projectId();
+      if (currentId && projects.length > 0) {
+        const foundProject = projects.find((p) => p.id === currentId);
         this.project.set(foundProject || null);
 
         if (foundProject) {
           this.loadProjectWorkPackages(foundProject.id);
           this.loadProjectModels();
         } else {
-          this.error.set(`Project "${currentSlug}" not found`);
+          this.error.set(`Project "${currentId}" not found`);
         }
       }
     });
   }
 
   ngOnInit(): void {
-    const slug = this.route.snapshot.paramMap.get('slug');
+    const id = this.route.snapshot.paramMap.get('id');
 
-    if (!slug) {
+    if (!id) {
       this.error.set('No project specified');
       return;
     }
 
-    this.projectSlug.set(slug);
+    this.projectId.set(id);
     this.applyTabFromRouteQueryParams();
     this.dataAccessFacade.getProjects();
 
@@ -594,8 +595,7 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
   onNavigateToSettings(): void {
     const proj = this.project();
     if (proj) {
-      const slug = projectNameToSlug(proj.name);
-      this.router.navigate(['/projects', slug, 'settings']);
+      this.router.navigate(['/projects', proj.id, 'settings']);
     }
   }
 
@@ -606,15 +606,16 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
   onOpenViewerFromDashboard(): void {
     const proj = this.project();
     if (proj) {
-      this.navigationOrigin.setReturnTarget(['/projects', projectNameToSlug(proj.name)], {
+      this.navigationOrigin.setReturnTarget(['/projects', proj.id], {
         tab: 'dashboard',
       });
     } else {
       this.navigationOrigin.setReturnTarget(['/projects']);
     }
-    if (proj?.trimbleConnectProjectId) {
+    const tcId = proj?.trimbleConnect?.projectId;
+    if (tcId) {
       this.router.navigate(['/viewer-3d'], {
-        queryParams: { projectId: proj.trimbleConnectProjectId },
+        queryParams: { projectId: tcId },
       });
     } else {
       this.router.navigate(['/viewer-3d']);
@@ -627,7 +628,7 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
 
     const proj = this.project();
     if (proj) {
-      this.navigationOrigin.setReturnTarget(['/projects', projectNameToSlug(proj.name)], {
+      this.navigationOrigin.setReturnTarget(['/projects', proj.id], {
         tab: 'dashboard',
       });
     } else {

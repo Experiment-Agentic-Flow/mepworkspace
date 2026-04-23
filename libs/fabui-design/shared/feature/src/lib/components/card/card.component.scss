@@ -1,4 +1,14 @@
 .cards-grid {
+  // This div is the actual grid item inside the parent .projects-grid
+  // (fabui-card hosts with display:contents). Without min-width:0 here, the
+  // grid item keeps its default `min-width: auto` = intrinsic min-content width,
+  // which means a single long unbreakable chip/word propagates up and inflates
+  // the grid track, collapsing auto-fill to 1 column and pushing the card past
+  // the viewport. overflow:hidden also clips any content that stays wider than
+  // the track after breakable text has broken.
+  min-width: 0;
+  overflow: hidden;
+
   &.list-view {
     grid-template-columns: 1fr;
     gap: 0.75rem;
@@ -233,6 +243,10 @@
   display: flex;
   flex-direction: column;
   position: relative;
+  // Critical: allow the grid item to shrink below its intrinsic content size.
+  // Without this, a single nowrap chip or long word inside the card propagates
+  // its min-content width up through flex/grid, collapsing auto-fill to 1 column.
+  min-width: 0;
 
   &:hover {
     transform: translateY(-2px);
@@ -398,6 +412,7 @@ modus-wc-button.card-quick-view-btn {
   gap: 0.75rem;
   flex: 1;
   min-height: 0; // Allow flex items to shrink
+  min-width: 0; // Allow flex items to shrink below intrinsic content width
 }
 
 .card-header {
@@ -408,10 +423,12 @@ modus-wc-button.card-quick-view-btn {
   background: transparent; // No background
   padding: 0; // No padding
   border: none; // No border
+  min-width: 0; // Let flex children (title, badges) shrink instead of leaking intrinsic width
 }
 
 .card-title-section {
   flex: 1;
+  min-width: 0; // Prevent long unbreakable names from dictating header width
 }
 
 .card-name {
@@ -425,6 +442,7 @@ modus-wc-button.card-quick-view-btn {
   line-clamp: 2; // Standard property for compatibility
   -webkit-box-orient: vertical;
   overflow: hidden;
+  overflow-wrap: anywhere; // Break long unbreakable strings as a last resort
 }
 
 .card-badges {
@@ -466,6 +484,7 @@ modus-wc-button.card-quick-view-btn {
   line-clamp: 2; // Standard property for compatibility
   -webkit-box-orient: vertical;
   overflow: hidden;
+  overflow-wrap: anywhere;
 }
 
 .card-details {
@@ -483,6 +502,7 @@ modus-wc-button.card-quick-view-btn {
   flex-direction: row;
   align-items: center;
   gap: 0.5rem;
+  min-width: 0; // Allow the value column to shrink and truncate
 }
 
 // Detail icons - supports both modus-wc-icon and raw i elements
@@ -511,6 +531,11 @@ modus-wc-icon.detail-icon {
   font-size: 0.8125rem;
   font-weight: 600;
   line-height: 1.4;
+  min-width: 0;
+  flex: 1; // Take remaining space in the detail row but allow shrinking
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap; // Long locations/names truncate with ellipsis instead of expanding the card
 }
 
 .card-tags {
@@ -518,6 +543,21 @@ modus-wc-icon.detail-icon {
   flex-wrap: wrap;
   gap: 0.375rem;
   margin-top: 0.25rem;
+  min-width: 0; // Allow chips to wrap instead of forcing the card wider
+  max-width: 100%;
+  overflow: hidden;
+
+  // A single long tag label inside a modus-wc-chip is nowrap by default.
+  // Web component hosts default to display:inline, which makes overflow/max-width
+  // no-ops — force inline-flex so we can actually cap each chip at the card's
+  // inner width and clip instead of inflating the card's intrinsic min-content.
+  modus-wc-chip {
+    display: inline-flex;
+    max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    box-sizing: border-box;
+  }
 
   .custom-tag-badge {
     display: inline-flex;

@@ -3,8 +3,7 @@ import { CUSTOM_ELEMENTS_SCHEMA, Injectable, NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
 import { Observable, of } from 'rxjs';
-import { FabuiProjectsDataAccessModule } from '@hcworkspace/fabui-design/projects/data-access';
-import { FabuiDataAccessModule } from '@hcworkspace/fabui-design/shared/data-access';
+import { CorsaBearerInterceptor, FabuiDataAccessModule } from '@hcworkspace/fabui-design/shared/data-access';
 import {
   HttpInterceptService,
   MepAuthenticateEffects,
@@ -45,6 +44,7 @@ import { StoreRouterConnectingModule } from '@ngrx/router-store';
 import { StoreModule } from '@ngrx/store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { environment } from '../environments/environment';
+import { FABUI_DESIGN_3D_VIEWER_REMOTE_URL, FABUI_DESIGN_CORSA_API_URI } from '@hcworkspace/fabui-design/shared/util';
 import { metaReducers, reducers } from './+state/app.reducer';
 import { AuthRedirectEffects } from './+state/auth-redirect.effects';
 import { FabuiDesignSessionPersistenceEffects } from './+state/fabui-design-session-persistence.effects';
@@ -100,7 +100,6 @@ class TranslocoNoopLoader implements TranslocoLoader {
     StoreModule.forFeature(PROJECTS_FEATURE_KEY, projectsReducer, { initialState: projectsInitialState }),
     StoreModule.forFeature(ASSEMBLY_FEATURE_KEY, assemblyReducer, { initialState: initialAssemblyState }),
     FabuiDataAccessModule,
-    FabuiProjectsDataAccessModule,
     EffectsModule.forRoot([
       MepAuthenticateEffects,
       AuthRedirectEffects,
@@ -120,6 +119,9 @@ class TranslocoNoopLoader implements TranslocoLoader {
   providers: [
     { provide: ENVIRONMENT_TYPE, useFactory: () => environment.type },
     { provide: ENVIRONMENT_REGION, useFactory: () => environment.region },
+    { provide: FABUI_DESIGN_CORSA_API_URI, useValue: environment.corsaURI },
+    { provide: FABUI_DESIGN_3D_VIEWER_REMOTE_URL, useValue: environment.fab3dViewerRemoteUrl ?? 'http://localhost:4202' },
+    { provide: HTTP_INTERCEPTORS, useClass: CorsaBearerInterceptor, multi: true },
     { provide: HTTP_INTERCEPTORS, useClass: HttpInterceptService, multi: true },
     { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
     {

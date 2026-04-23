@@ -37,6 +37,7 @@ import {
   TagsFormData,
   LocationFormData,
   ContactsFormData,
+  MOCK_TC_PROJECTS,
 } from './steps';
 
 // Select options interfaces
@@ -265,8 +266,6 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
     private router: Router,
     private modusWcDateFormatPipe: ModusWcDateFormatPipe
   ) {
-    this.dataAccessFacade.setMockDataMode(true); // Mock data (rather than real API endpoints)
-
     // Load projects to check for used colors
     this.dataAccessFacade.getProjects();
 
@@ -467,8 +466,7 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
 
     // Update project with integration data
     this.updateProjectField('trimbleConnectMode', data.trimbleConnectMode);
-    this.updateProjectField('trimbleConnectProjectId', data.trimbleConnectProjectId);
-    this.updateProjectField('trimbleConnectProjectName', data.trimbleConnectProjectName);
+    this.writeTrimbleConnectField(data.trimbleConnectProjectId);
     this.updateProjectField('autoSyncAccess', data.autoSyncAccess);
     this.updateProjectField('projectSightMode', data.projectSightMode);
     if (data.projectSightPortfolio) {
@@ -486,10 +484,23 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
     } else if (data.trimbleConnectMode === 'create' && previousMode === 'link') {
       this.updateProjectField('name', '');
       this.updateProjectField('projectPhoto', undefined);
-      this.updateProjectField('trimbleConnectProjectId', undefined);
-      this.updateProjectField('trimbleConnectProjectName', undefined);
+      this.writeTrimbleConnectField(undefined);
       this.step2BasicsData.set(null);
     }
+  }
+
+  /**
+   * Set the canonical nested `trimbleConnect` field on the wizard draft project.
+   * Clearing (undefined id) sets the field to `null` so downstream mappers treat it as unset.
+   */
+  private writeTrimbleConnectField(projectId: string | undefined): void {
+    this.newProject.update((current) => {
+      const region = current.trimbleConnect?.region ?? current.locationRegion ?? 'na';
+      return {
+        ...current,
+        trimbleConnect: projectId ? { projectId, region } : null,
+      };
+    });
   }
 
   onStep1ValidityChange(valid: boolean): void {
@@ -631,10 +642,13 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
     const existing = this.step1IntegrationsData();
     if (existing) return existing;
 
+    const tcProjectId = project.trimbleConnect?.projectId ?? undefined;
     return {
       trimbleConnectMode: (project.trimbleConnectMode as 'create' | 'link') || 'create',
-      trimbleConnectProjectId: project.trimbleConnectProjectId,
-      trimbleConnectProjectName: project.trimbleConnectProjectName,
+      trimbleConnectProjectId: tcProjectId,
+      trimbleConnectProjectName: tcProjectId
+        ? MOCK_TC_PROJECTS.find((p) => p.id === tcProjectId)?.name
+        : undefined,
       autoSyncAccess: project.autoSyncAccess ?? true,
       projectSightActive: this.projectSightActive(),
       projectSightMode: (project.projectSightMode as 'create' | 'link') || 'create',
@@ -679,11 +693,11 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
     if (existing) return existing;
 
     return {
-      addressLine1: project.addressLine1,
-      addressLine2: project.addressLine2,
-      city: project.city,
-      state: project.state,
-      postalCode: project.postalCode,
+      addressLine1: project.addressLine1 ?? project.jobsiteAddress?.addressLine1,
+      addressLine2: project.addressLine2 ?? project.jobsiteAddress?.addressLine2,
+      city: project.city ?? project.jobsiteAddress?.city,
+      state: project.state ?? project.jobsiteAddress?.stateProvince,
+      postalCode: project.postalCode ?? project.jobsiteAddress?.postalCode,
     };
   }
 
@@ -830,13 +844,53 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
     return true;
   }
 
+  /** Keeps nested `jobsiteAddress` / `trimbleConnect` in sync with flat wizard fields for Corsa mappers. */
+  private applyNestedProjectSync(p: Partial<Project>): Partial<Project> {
+    const DEFAULT_REGION = 'na';
+    const line1 = p.addressLine1 ?? p.shippingStreetAddress;
+    const city = p.city ?? p.shippingCity;
+    const st = p.state ?? p.shippingProvinceState;
+    const zip = p.postalCode ?? p.shippingPostalCode;
+    const hasAddress = !!(
+      (line1 && String(line1).trim()) ||
+      (city && String(city).trim()) ||
+      (st && String(st).trim()) ||
+      (zip && String(zip).trim())
+    );
+
+    let jobsiteAddress: Project['jobsiteAddress'] = p.jobsiteAddress;
+    if (hasAddress) {
+      jobsiteAddress = {
+        addressLine1: line1 ? String(line1) : null,
+        addressLine2: p.addressLine2 ? String(p.addressLine2) : null,
+        city: city ? String(city) : null,
+        stateProvince: st ? String(st) : null,
+        postalCode: zip ? String(zip) : null,
+        country: p.shippingCountry ? String(p.shippingCountry) : null,
+      };
+    }
+
+    const tcId = p.trimbleConnect?.projectId;
+    const regionRaw = p.locationRegion || p.trimbleConnect?.region || DEFAULT_REGION;
+    const region = (typeof regionRaw === 'string' ? regionRaw : DEFAULT_REGION).trim() || DEFAULT_REGION;
+
+    let trimbleConnect: Project['trimbleConnect'];
+    if (tcId != null && String(tcId).trim() !== '') {
+      trimbleConnect = { projectId: String(tcId), region };
+    } else {
+      trimbleConnect = null;
+    }
+
+    return { ...p, jobsiteAddress, trimbleConnect };
+  }
+
   // Form field handlers
   updateProjectField(field: string, value: string | number | boolean | Date | string[] | undefined): void {
     const current = this.newProject();
-    const updated = {
+    const updated = this.applyNestedProjectSync({
       ...current,
       [field]: value,
-    };
+    });
     this.newProject.set(updated);
 
     // Clear validation error for this field if it exists
@@ -1036,14 +1090,14 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
       color: formData.color,
       projectPhoto: formData.projectPhoto,
       generalContractor: gcValue,
-      startDate: formData.startDate ? new Date(formData.startDate) : undefined,
-      endDate: formData.endDate ? new Date(formData.endDate) : undefined,
-      estimatedCompletion: formData.endDate ? new Date(formData.endDate) : undefined,
+      startDate: formData.startDate ? new Date(formData.startDate).toISOString() : undefined,
+      endDate: formData.endDate ? new Date(formData.endDate).toISOString() : undefined,
+      estimatedCompletion: formData.endDate ? new Date(formData.endDate).toISOString() : undefined,
       status: formData.status,
       priority: formData.priority,
       materialType: formData.materialType,
       trimbleConnectMode: formData.trimbleConnectMode,
-      trimbleConnectProjectId: formData.trimbleConnectProjectId,
+      trimbleConnect: formData.trimbleConnect,
       autoSyncAccess: formData.autoSyncAccess,
       projectSightMode: formData.projectSightMode,
       projectSightPortfolio: formData.projectSightPortfolio,
@@ -1077,9 +1131,9 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
       projectManager: pmValue,
       generalContractor: gcValue,
       tags: this.projectTags(),
-      startDate: formData.startDate ? new Date(formData.startDate) : undefined,
-      endDate: formData.endDate ? new Date(formData.endDate) : undefined,
-      estimatedCompletion: formData.endDate ? new Date(formData.endDate) : undefined,
+      startDate: formData.startDate ? new Date(formData.startDate).toISOString() : undefined,
+      endDate: formData.endDate ? new Date(formData.endDate).toISOString() : undefined,
+      estimatedCompletion: formData.endDate ? new Date(formData.endDate).toISOString() : undefined,
       projectPhoto: formData.projectPhoto,
       shippingStreetAddress: formData.addressLine1,
       shippingCity: formData.city,

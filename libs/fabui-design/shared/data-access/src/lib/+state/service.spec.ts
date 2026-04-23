@@ -4,6 +4,7 @@ import { FABUI_DESIGN_CORSA_API_URI } from '@hcworkspace/fabui-design/shared/uti
 import { of, throwError } from 'rxjs';
 import { MOCK_TASKS, MOCK_WORKERS } from '../mock-database.data';
 import { Project, ProjectPriority, ProjectStatus } from '../models/project.model';
+import { buildProjectListSearchRequest } from '../mappers/project.mapper';
 import { DataAccessFacade } from './facade';
 import { DataAccessService } from './service';
 
@@ -188,8 +189,8 @@ describe('DataAccessService', () => {
       facade.mockDataMode.mockReturnValue(true);
       const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
 
-      service.getProjects().subscribe((result) => {
-        expect(result.data.length).toEqual(100);
+      service.getProjects(1, 200).subscribe((result) => {
+        expect(result.data.length).toEqual(200);
         expect(httpClient.post).not.toHaveBeenCalled();
         consoleSpy.mockRestore();
         done();
@@ -199,25 +200,21 @@ describe('DataAccessService', () => {
     it('should call real API endpoint when mockDataMode is disabled', (done) => {
       facade.mockDataMode.mockReturnValue(false);
       const mockApiResponse = {
-        projects: [
-          { id: '1', name: 'Test Project', status: 'active' },
+        data: [
+          { id: '1', name: 'Test Project', status: 'in-progress' },
           { id: '2', name: 'Another Project', status: 'pending' },
         ],
-        pagination: { page: 1, pageSize: 100, totalCount: 2 },
+        pagination: { pageIndex: 0, pageSize: 100, totalItems: 2, totalPages: 1, hasPrevious: false, hasNext: false },
+        totalActiveProjects: 0,
+        totalAvgCompletion: 0,
       };
       httpClient.post.mockReturnValue(of(mockApiResponse));
       const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
 
-      const searchParams = {
-        pagination: {
-          page: 1,
-          pageSize: 100,
-          sortBy: 'name',
-          sortOrder: 'asc',
-        },
-      };
+      const searchParams = buildProjectListSearchRequest(1, 100);
       service.getProjects().subscribe((result) => {
-        expect(result.data).toEqual(mockApiResponse.projects);
+        expect(result.data).toHaveLength(2);
+        expect(result.data[0].id).toBe('1');
         expect(httpClient.post).toHaveBeenCalledWith(`${corsaApiUri}/project/search`, searchParams);
         consoleSpy.mockRestore();
         done();
@@ -292,8 +289,8 @@ describe('DataAccessService', () => {
           expect(result.priority).toBe(mockProjectData.priority);
           expect(result.materialType).toBe(mockProjectData.materialType);
           expect(result.budget).toBe(mockProjectData.budget);
-          expect(result.createdBy).toBe('current-user');
-          expect(result.lastModifiedBy).toBe('current-user');
+          expect(result.createInfo?.fullName).toBe('current-user');
+          expect(result.updateInfo?.fullName).toBe('current-user');
           consoleSpy.mockRestore();
           done();
         });
@@ -307,9 +304,9 @@ describe('DataAccessService', () => {
         service.createProject(minimalData).subscribe((result) => {
           expect(result.name).toBe('Minimal Project');
           expect(result.location).toBe('');
-          expect(result.description).toBe('');
-          expect(result.status).toBe('pending');
-          expect(result.priority).toBe('medium');
+          expect(result.description).toBe('No description');
+          expect(result.status).toBe(ProjectStatus.Planning);
+          expect(result.priority).toBe(ProjectPriority.Medium);
           expect(result.materialType).toBe('mixed');
           expect(result.budget).toBe(0);
           expect(result.spent).toBe(0);
@@ -348,10 +345,10 @@ describe('DataAccessService', () => {
         });
       });
 
-      it('should set createdAt and lastModifiedAt timestamps', (done) => {
+      it('should set createInfo.timestamp and updateInfo.timestamp', (done) => {
         service.createProject(mockProjectData).subscribe((result) => {
-          expect(result.createdAt).toBeInstanceOf(Date);
-          expect(result.lastModifiedAt).toBeInstanceOf(Date);
+          expect(typeof result.createInfo?.timestamp).toBe('string');
+          expect(typeof result.updateInfo?.timestamp).toBe('string');
           done();
         });
       });
@@ -363,32 +360,22 @@ describe('DataAccessService', () => {
       });
 
       it('should call real API endpoint with validated data', (done) => {
-        const mockApiResponse: Partial<Project> = {
+        const mockApiResponse = {
           id: 'API-123',
           name: mockProjectData.name!,
-          locationRegion: mockProjectData.location!,
           description: mockProjectData.description!,
-          status: mockProjectData.status!,
-          priority: mockProjectData.priority!,
+          status: mockProjectData.status! as string,
+          priority: mockProjectData.priority! as string,
           materialType: mockProjectData.materialType!,
-          budget: mockProjectData.budget!,
-          spent: 0,
-          completion: 0,
-          teamSize: 1,
           startDate: '2024-01-01T00:00:00.000Z',
-          estimatedCompletion: new Date(),
-          color: '#0e416c',
-          createdAt: new Date(),
-          createdBy: 'api-user',
-          lastModifiedAt: new Date(),
-          lastModifiedBy: 'api-user',
         };
 
         httpClient.post.mockReturnValue(of(mockApiResponse));
         const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
 
         service.createProject(mockProjectData).subscribe((result) => {
-          expect(result).toEqual(mockApiResponse);
+          expect(result.id).toBe('API-123');
+          expect(result.name).toBe(mockProjectData.name);
           expect(httpClient.post).toHaveBeenCalledWith(
             `${corsaApiUri}/project`,
             expect.objectContaining({
@@ -430,9 +417,13 @@ describe('DataAccessService', () => {
 
         httpClient.post.mockReturnValue(of(mockApiResponse));
 
-        service.createProject(incompleteData).subscribe((result) => {
-          const callArgs = httpClient.post.mock.calls[0][1] as Partial<Project>;
-          expect(callArgs.location).toBe('europe');
+        service.createProject(incompleteData).subscribe(() => {
+          const callArgs = httpClient.post.mock.calls[0][1] as {
+            description: string;
+            status: string;
+            priority: string;
+            materialType: string;
+          };
           expect(callArgs.description).toBe('No description');
           expect(callArgs.status).toBe(ProjectStatus.Planning);
           expect(callArgs.priority).toBe(ProjectPriority.Medium);
@@ -441,26 +432,24 @@ describe('DataAccessService', () => {
         });
       });
 
-      it('should convert Date objects to ISO strings', (done) => {
+      it('should convert Date objects to ISO strings on CreateProjectRequest', (done) => {
         const projectWithDates: Partial<Project> = {
           name: 'Date Test Project',
-          startDate: new Date('2024-01-01'),
-          endDate: new Date('2024-12-31'),
-          contractStartDate: new Date('2024-02-01'),
-          contractEndDate: new Date('2024-11-30'),
+          startDate: new Date('2024-01-01') as any,
+          estimatedCompletion: new Date('2024-12-31') as any,
         };
 
         const mockApiResponse: any = { id: 'API-789' };
         httpClient.post.mockReturnValue(of(mockApiResponse));
 
         service.createProject(projectWithDates).subscribe(() => {
-          const callArgs = httpClient.post.mock.calls[0][1] as any;
+          const callArgs = httpClient.post.mock.calls[0][1] as {
+            startDate: string;
+            estimatedCompletion: string;
+          };
           expect(typeof callArgs.startDate).toBe('string');
           expect(callArgs.startDate).toBe('2024-01-01T00:00:00.000Z');
-          expect(typeof callArgs.endDate).toBe('string');
-          expect(callArgs.endDate).toBe('2024-12-31T00:00:00.000Z');
-          expect(typeof callArgs.contractStartDate).toBe('string');
-          expect(callArgs.contractStartDate).toBe('2024-02-01T00:00:00.000Z');
+          expect(typeof callArgs.estimatedCompletion).toBe('string');
           done();
         });
       });
@@ -468,40 +457,18 @@ describe('DataAccessService', () => {
       it('should normalize valid date strings to ISO format', (done) => {
         const projectWithDateStrings: Partial<Project> = {
           name: 'Date String Test',
-          startDate: '2024-01-15',
-          estimatedCompletion: '2024-06-30T12:00:00Z',
+          startDate: '2024-01-15' as any,
+          estimatedCompletion: '2024-06-30T12:00:00Z' as any,
         };
 
         const mockApiResponse: any = { id: 'API-999' };
         httpClient.post.mockReturnValue(of(mockApiResponse));
 
         service.createProject(projectWithDateStrings).subscribe(() => {
-          const callArgs = httpClient.post.mock.calls[0][1] as any;
+          const callArgs = httpClient.post.mock.calls[0][1] as { startDate: string; estimatedCompletion: string };
           expect(typeof callArgs.startDate).toBe('string');
-          expect(callArgs.startDate).toContain('2024-01-15');
           expect(typeof callArgs.estimatedCompletion).toBe('string');
           expect(callArgs.estimatedCompletion).toBe('2024-06-30T12:00:00.000Z');
-          done();
-        });
-      });
-
-      it('should remove invalid date values and log warning', (done) => {
-        const projectWithInvalidDate: Partial<Project> = {
-          name: 'Invalid Date Test',
-          startDate: 'not-a-valid-date' as any,
-          endDate: new Date('2024-12-31'),
-        };
-
-        const mockApiResponse: any = { id: 'API-001' };
-        httpClient.post.mockReturnValue(of(mockApiResponse));
-        const warnSpy = jest.spyOn(console, 'warn').mockImplementation();
-
-        service.createProject(projectWithInvalidDate).subscribe(() => {
-          const callArgs = httpClient.post.mock.calls[0][1] as any;
-          expect(callArgs.startDate).toBeUndefined();
-          expect(callArgs.endDate).toBe('2024-12-31T00:00:00.000Z');
-          expect(warnSpy).toHaveBeenCalledWith('Invalid date value for startDate:', 'not-a-valid-date');
-          warnSpy.mockRestore();
           done();
         });
       });
@@ -521,57 +488,8 @@ describe('DataAccessService', () => {
     });
   });
 
-  describe('validateProjectData (private method behavior)', () => {
-    beforeEach(() => {
-      facade.mockDataMode.mockReturnValue(false);
-    });
-
-    it('should handle all date field types in validation', (done) => {
-      const projectWithAllDateFields: Partial<Project> = {
-        name: 'All Dates Test',
-        startDate: new Date('2024-01-01'),
-        endDate: '2024-12-31',
-        estimatedCompletion: new Date('2024-06-30'),
-        actualCompletion: '2024-07-15',
-        contractStartDate: new Date('2024-01-15'),
-        contractEndDate: '2024-12-15',
-        fabricationStart: '2024-03-01',
-        fabricationEnd: new Date('2024-05-01'),
-        assemblyStart: '2024-05-15',
-        assemblyEnd: new Date('2024-06-15'),
-        qaStart: '2024-06-20',
-        qaEnd: new Date('2024-06-28'),
-        targetShippingDate: '2024-07-01',
-      };
-
-      const mockApiResponse: any = { id: 'DATE-TEST' };
-      httpClient.post.mockReturnValue(of(mockApiResponse));
-
-      service.createProject(projectWithAllDateFields).subscribe(() => {
-        const callArgs = httpClient.post.mock.calls[0][1] as any;
-
-        // Verify all dates are converted to ISO strings
-        expect(typeof callArgs.startDate).toBe('string');
-        expect(typeof callArgs.endDate).toBe('string');
-        expect(typeof callArgs.estimatedCompletion).toBe('string');
-        expect(typeof callArgs.actualCompletion).toBe('string');
-        expect(typeof callArgs.contractStartDate).toBe('string');
-        expect(typeof callArgs.contractEndDate).toBe('string');
-        expect(typeof callArgs.fabricationStart).toBe('string');
-        expect(typeof callArgs.fabricationEnd).toBe('string');
-        expect(typeof callArgs.assemblyStart).toBe('string');
-        expect(typeof callArgs.assemblyEnd).toBe('string');
-        expect(typeof callArgs.qaStart).toBe('string');
-        expect(typeof callArgs.qaEnd).toBe('string');
-        expect(typeof callArgs.targetShippingDate).toBe('string');
-
-        done();
-      });
-    });
-  });
-
   describe('deleteProject', () => {
-    const mockProject: Project = {
+    const mockProject = {
       id: 'PROJ-123',
       name: 'Project to Delete',
       location: 'Test Location',
@@ -583,14 +501,14 @@ describe('DataAccessService', () => {
       budget: 100000,
       spent: 25000,
       completion: 25,
-      startDate: new Date('2024-01-01'),
-      estimatedCompletion: new Date('2024-12-31'),
+      startDate: '2024-01-01T00:00:00.000Z',
+      estimatedCompletion: '2024-12-31T00:00:00.000Z',
       color: '#0e416c',
-      createdAt: new Date('2024-01-01'),
+      createdAt: '2024-01-01T00:00:00.000Z',
       createdBy: 'test-user',
-      lastModifiedAt: new Date('2024-06-01'),
+      lastModifiedAt: '2024-06-01T00:00:00.000Z',
       lastModifiedBy: 'test-user',
-    };
+    } as unknown as Project;
 
     describe('in mock mode', () => {
       beforeEach(() => {
@@ -611,7 +529,7 @@ describe('DataAccessService', () => {
       });
 
       it('should handle deletion of project with all optional fields', (done) => {
-        const fullProject: Project = {
+        const fullProject = {
           ...mockProject,
           prefix: 'PRE',
           suffix: 'SUF',
@@ -649,7 +567,6 @@ describe('DataAccessService', () => {
           contractEndDate: new Date('2024-11-30'),
           contractValue: 500000,
           contractType: 'fixed',
-          contractDetails: 'Contract details here',
           fabricationStart: new Date('2024-03-01'),
           fabricationEnd: new Date('2024-05-01'),
           assemblyStart: new Date('2024-05-15'),
@@ -668,7 +585,7 @@ describe('DataAccessService', () => {
           notes: 'Important notes',
           settings: {},
           permissions: {},
-        };
+        } as unknown as Project;
 
         service.deleteProject(fullProject).subscribe((result) => {
           expect(result).toEqual(fullProject);
@@ -684,7 +601,7 @@ describe('DataAccessService', () => {
       });
 
       it('should return project with minimal fields', (done) => {
-        const minimalProject: Project = {
+        const minimalProject = {
           id: 'MIN-001',
           name: 'Minimal Project',
           location: '',
@@ -696,14 +613,14 @@ describe('DataAccessService', () => {
           budget: 0,
           spent: 0,
           completion: 0,
-          startDate: new Date(),
-          estimatedCompletion: new Date(),
+          startDate: new Date().toISOString(),
+          estimatedCompletion: new Date().toISOString(),
           color: '#0e416c',
-          createdAt: new Date(),
+          createdAt: new Date().toISOString(),
           createdBy: 'user',
-          lastModifiedAt: new Date(),
+          lastModifiedAt: new Date().toISOString(),
           lastModifiedBy: 'user',
-        };
+        } as unknown as Project;
 
         service.deleteProject(minimalProject).subscribe((result) => {
           expect(result).toEqual(minimalProject);
@@ -721,12 +638,11 @@ describe('DataAccessService', () => {
       });
 
       it('should call real API delete endpoint with project ID', (done) => {
-        const mockApiResponse: Project = mockProject;
-        httpClient.delete.mockReturnValue(of(mockApiResponse));
+        httpClient.delete.mockReturnValue(of(undefined));
         const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
 
         service.deleteProject(mockProject).subscribe((result) => {
-          expect(result).toEqual(mockApiResponse);
+          expect(result).toEqual(mockProject);
           expect(httpClient.delete).toHaveBeenCalledWith(`${corsaApiUri}/project/${mockProject.id}`);
           expect(httpClient.delete).toHaveBeenCalledTimes(1);
           consoleSpy.mockRestore();
@@ -742,7 +658,7 @@ describe('DataAccessService', () => {
         ];
 
         projects.forEach((project, index) => {
-          httpClient.delete.mockReturnValue(of(project));
+          httpClient.delete.mockReturnValue(of(undefined));
 
           service.deleteProject(project).subscribe((result) => {
             expect(result).toEqual(project);
@@ -800,11 +716,11 @@ describe('DataAccessService', () => {
       });
 
       it('should correctly format the API endpoint URL', (done) => {
-        const projectWithSpecialId: Project = {
+        const projectWithSpecialId = {
           ...mockProject,
           id: 'PROJ-XYZ-789',
-        };
-        httpClient.delete.mockReturnValue(of(projectWithSpecialId));
+        } as unknown as Project;
+        httpClient.delete.mockReturnValue(of(undefined));
 
         service.deleteProject(projectWithSpecialId).subscribe(() => {
           const expectedUrl = `${corsaApiUri}/project/PROJ-XYZ-789`;

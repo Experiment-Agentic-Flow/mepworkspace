@@ -202,7 +202,6 @@
       "@hcworkspace/electricaldomain/supply/data-access": ["libs/electricaldomain/supply/data-access/src/index.ts"],
       "@hcworkspace/electricaldomain/supply/feature": ["libs/electricaldomain/supply/feature/src/index.ts"],
       "@hcworkspace/electricaldomain/supply/model": ["libs/electricaldomain/supply/model/src/index.ts"],
-      "@hcworkspace/fabui-design/projects/data-access": ["libs/fabui-design/projects/data-access/src/index.ts"],
       "@hcworkspace/fabui-design/projects/feature": ["libs/fabui-design/projects/feature/src/index.ts"],
       "@hcworkspace/fabui-design/projects/models": ["libs/fabui-design/projects/model/src/index.ts"],
       "@hcworkspace/fabui-design/home/feature": ["libs/fabui-design/home/feature/src/index.ts"],
