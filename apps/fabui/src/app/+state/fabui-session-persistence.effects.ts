@@ -6,8 +6,8 @@ import {
   MepAuthenticateActionTypes,
   SetToken,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { combineLatest } from 'rxjs';
-import { filter, map, tap, withLatestFrom } from 'rxjs/operators';
+import { combineLatest, EMPTY } from 'rxjs';
+import { filter, map, tap, withLatestFrom, catchError } from 'rxjs/operators';
 import { FabuiSessionRestoreService } from '../module-services/fabui-session-restore.service';
 import { WebStorageDataAccessConfig } from '@hcworkspace/fabui/shared/web-storage/data-access';
 import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
@@ -125,6 +125,12 @@ export class FabuiSessionPersistenceEffects {
         tap(([customer, sessionToken]) => {
           this.webStorageConfig.tenantId = customer?.accountId ?? null;
           this.webStorageConfig.userId = sessionToken?.uuid ?? null;
+        }),
+        catchError((err) => {
+          // In case of any error, clear tenantId and userId to avoid stale values
+          this.webStorageConfig.tenantId = null;
+          this.webStorageConfig.userId = null;
+          return EMPTY;
         })
       ),
     { dispatch: false }
