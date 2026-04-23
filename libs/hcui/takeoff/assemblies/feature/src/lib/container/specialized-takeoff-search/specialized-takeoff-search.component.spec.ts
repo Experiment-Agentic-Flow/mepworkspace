@@ -117,6 +117,16 @@ describe('SpecializedTakeoffSearchComponent', () => {
       expect(fixture.debugElement.classes['combined-graphical-view']).toBeFalsy();
     });
 
+    it('should not apply the class when panelExpandsToParent is false and takeoff panel is visible', () => {
+      createComponent();
+      fixture.componentRef.setInput('panelExpandsToParent', false);
+      const searchComponent = getTakeoffSearchComponent();
+      searchComponent.takeoffClicked.emit({ providerKey: 'key', item: { id: '1', name: 'Assembly' } });
+      fixture.detectChanges();
+
+      expect(fixture.debugElement.classes['combined-graphical-view']).toBeFalsy();
+    });
+
     it('should not apply the class when panelExpandsToParent is true but takeoff panel is not visible', () => {
       createComponent();
       fixture.componentRef.setInput('panelExpandsToParent', true);

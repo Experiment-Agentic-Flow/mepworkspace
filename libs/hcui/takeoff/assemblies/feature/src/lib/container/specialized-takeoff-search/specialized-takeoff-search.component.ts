@@ -1,4 +1,4 @@
-import { Component, inject, input, Signal } from '@angular/core';
+import { Component, inject, input, signal, Signal } from '@angular/core';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { map, take } from 'rxjs';
 import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
@@ -15,7 +15,7 @@ import { SpecializedTakeoffPanelComponent } from '../../components/specialized-t
   styleUrls: ['./specialized-takeoff-search.component.scss'],
   standalone: true,
   host: {
-    '[class.combined-graphical-view]': 'panelExpandsToParent() && isTakeoffPanelVisible',
+    '[class.combined-graphical-view]': 'panelExpandsToParent() && isTakeoffPanelVisible()',
   },
 })
 export class SpecializedTakeoffSearchComponent {
@@ -23,7 +23,7 @@ export class SpecializedTakeoffSearchComponent {
   private workbenchAssembliesApi = inject(WorkbenchAssembliesApi);
   private assemblyFacade = inject(AssemblyFacade);
   panelExpandsToParent = input(false);
-  isTakeoffPanelVisible = false;
+  isTakeoffPanelVisible = signal(false);
 
   constructor() {
     this.searchProviderConfigs = toSignal(
@@ -36,6 +36,6 @@ export class SpecializedTakeoffSearchComponent {
 
   onTakeoffClicked(e) {
     this.assemblyFacade.assemblySelectedForTakeoff(e.providerKey, e.item.id, e.item.name, AssemblyCategory.Specialized);
-    this.isTakeoffPanelVisible = true;
+    this.isTakeoffPanelVisible.set(true);
   }
 }
