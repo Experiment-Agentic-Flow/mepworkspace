@@ -106,4 +106,33 @@ describe('SpecializedTakeoffSearchComponent', () => {
       expect(panel).not.toBeNull();
     });
   });
+
+  describe('combined-graphical-view host class', () => {
+    it('should not apply the class when panelExpandsToParent is false', () => {
+      createComponent();
+      const searchComponent = getTakeoffSearchComponent();
+      searchComponent.takeoffClicked.emit({ providerKey: 'key', item: { id: '1', name: 'Assembly' } });
+      fixture.detectChanges();
+
+      expect(fixture.debugElement.classes['combined-graphical-view']).toBeFalsy();
+    });
+
+    it('should not apply the class when panelExpandsToParent is true but takeoff panel is not visible', () => {
+      createComponent();
+      fixture.componentRef.setInput('panelExpandsToParent', true);
+      fixture.detectChanges();
+
+      expect(fixture.debugElement.classes['combined-graphical-view']).toBeFalsy();
+    });
+
+    it('should apply the class when panelExpandsToParent is true and takeoff panel is visible', () => {
+      createComponent();
+      fixture.componentRef.setInput('panelExpandsToParent', true);
+      const searchComponent = getTakeoffSearchComponent();
+      searchComponent.takeoffClicked.emit({ providerKey: 'key', item: { id: '1', name: 'Assembly' } });
+      fixture.detectChanges();
+
+      expect(fixture.debugElement.classes['combined-graphical-view']).toBeTruthy();
+    });
+  });
 });
