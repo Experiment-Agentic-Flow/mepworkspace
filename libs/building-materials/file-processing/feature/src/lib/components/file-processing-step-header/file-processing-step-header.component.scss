@@ -40,7 +40,7 @@
           }
         }
 
-        &.processing,
+        &.processing .modus-wc-btn-outline.modus-wc-btn-primary,
         &.inprogress .modus-wc-btn-outline.modus-wc-btn-primary {
           background: $col_blue_pale;
           color: $col_trimble_brand_blue_dark;
