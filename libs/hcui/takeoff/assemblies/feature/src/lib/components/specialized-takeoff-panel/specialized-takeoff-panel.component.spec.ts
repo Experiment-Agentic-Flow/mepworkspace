@@ -272,6 +272,32 @@ describe('SpecializedTakeoffPanelComponent', () => {
         expect(assemblyFacadeMock.specializedAssemblyDescriptionChanged).toHaveBeenCalledTimes(1);
         expect(assemblyFacadeMock.specializedAssemblyDescriptionChanged).toHaveBeenCalledWith('Updated description');
       });
+
+      it('should sync control value when store description changes after init', () => {
+        const descriptionSignal = signal('Initial');
+        assemblyFacadeMock.specializedAssemblyDescription = descriptionSignal;
+        createComponent();
+
+        const control = component.assemblyDescriptionControl;
+        expect(control.value).toBe('Initial');
+
+        descriptionSignal.set('Updated from store');
+        fixture.detectChanges();
+
+        expect(control.value).toBe('Updated from store');
+      });
+
+      it('should not dispatch back to store when syncing from store', () => {
+        const descriptionSignal = signal('Initial');
+        assemblyFacadeMock.specializedAssemblyDescription = descriptionSignal;
+        createComponent();
+        jest.clearAllMocks();
+
+        descriptionSignal.set('Updated from store');
+        fixture.detectChanges();
+
+        expect(assemblyFacadeMock.specializedAssemblyDescriptionChanged).not.toHaveBeenCalled();
+      });
     });
   });
 });
