@@ -1,7 +1,7 @@
 import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { interval, filter, switchMap, Subscription } from 'rxjs';
+import { interval, filter, switchMap, Subscription, tap, takeUntil, Subject } from 'rxjs';
 import { FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
 import {
   FileJob,
@@ -26,10 +26,11 @@ export class RawDataTransformationStepComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   readonly toastService = inject(FileProcessingToastService);
 
-  private fileId = '';
+  private fileId: string | null = null;
   private readonly POLLING_INTERVAL_MS = 10000;
-  private pollingSubscription?: Subscription;
+  private stopPolling$ = new Subject<void>();
   private hasShownFailedToast = false;
+  private isPollingActive = false;
 
   readonly fileProcessingJob = toSignal(this.fileProcessingFacade.fileProcessingJob$);
   readonly transformationSummary = signal<TransformationSummary | null>(null);
@@ -72,7 +73,7 @@ export class RawDataTransformationStepComponent implements OnInit {
 
     if (isProcessing) {
       this.isLoading.set(true);
-      if (!this.pollingSubscription || this.pollingSubscription.closed) {
+      if (!this.isPollingActive) {
         this.startPolling();
       }
     } else {
@@ -91,21 +92,18 @@ export class RawDataTransformationStepComponent implements OnInit {
   }
 
   private startPolling(): void {
-    this.pollingSubscription = interval(this.POLLING_INTERVAL_MS)
+    this.isPollingActive = true;
+    interval(this.POLLING_INTERVAL_MS)
       .pipe(
-        switchMap(() => {
-          this.fileProcessingFacade.getFile(this.fileId);
-          return [];
-        }),
+        tap(() => this.fileProcessingFacade.getFile(this.fileId!)),
+        takeUntil(this.stopPolling$),
         takeUntilDestroyed(this.destroyRef)
       )
       .subscribe();
   }
 
   private stopPolling(): void {
-    if (this.pollingSubscription) {
-      this.pollingSubscription.unsubscribe();
-      this.pollingSubscription = undefined;
-    }
+    this.isPollingActive = false;
+    this.stopPolling$.next();
   }
 }
