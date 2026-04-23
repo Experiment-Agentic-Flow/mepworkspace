@@ -91,28 +91,33 @@
         }
 
         <div class="header-actions">
-          <modus-wc-dropdown-menu
-            #discardDropdown
-            button-color="tertiary"
-            button-size="sm"
-            button-variant="borderless"
-            menu-placement="bottom-start"
-            (menuVisibilityChange)="onMenuVisibilityChange($event)"
-          >
-            <div slot="button">Cancel</div>
-            <div slot="menu" class="discard-confirmation">
-              <div class="discard-confirmation-title">Discard changes</div>
-              <div class="discard-confirmation-body">
-                Are you sure you want to cancel? All entered data will be discarded.
+          @if (hasMappingChanged()) {
+            <modus-wc-dropdown-menu
+              #discardDropdown
+              button-color="tertiary"
+              button-size="sm"
+              button-variant="borderless"
+              menu-placement="bottom-start"
+            >
+              <div slot="button">Cancel</div>
+              <div slot="menu" class="discard-confirmation">
+                <div class="discard-confirmation-title">Discard changes</div>
+                <div class="discard-confirmation-body">
+                  Are you sure you want to cancel? All entered data will be discarded.
+                </div>
+                <div class="discard-confirmation-actions">
+                  <modus-wc-button color="tertiary" size="sm" (buttonClick)="onKeepEditing()">
+                    Keep editing
+                  </modus-wc-button>
+                  <modus-wc-button color="danger" size="sm" (buttonClick)="onDiscard()">Discard</modus-wc-button>
+                </div>
               </div>
-              <div class="discard-confirmation-actions">
-                <modus-wc-button color="tertiary" size="sm" (buttonClick)="onKeepEditing()">
-                  Keep editing
-                </modus-wc-button>
-                <modus-wc-button color="danger" size="sm" (buttonClick)="onDiscard()">Discard</modus-wc-button>
-              </div>
-            </div>
-          </modus-wc-dropdown-menu>
+            </modus-wc-dropdown-menu>
+          } @else {
+            <modus-wc-button color="tertiary" size="sm" variant="borderless" (buttonClick)="onDiscard()"
+              >Cancel</modus-wc-button
+            >
+          }
 
           @if (showBackButton()) {
             <modus-wc-button
@@ -154,7 +159,7 @@
             </div>
             <div slot="menu">
               <modus-wc-menu-item label="Save draft" (click)="onSaveDraft()">
-                <modus-wc-icon slot="start-icon" name="save_disk" size="xs" variant="otlined"></modus-wc-icon>
+                <modus-wc-icon slot="start-icon" name="save_disk" size="xs" variant="oгtlined"></modus-wc-icon>
               </modus-wc-menu-item>
             </div>
           </modus-wc-dropdown-menu>

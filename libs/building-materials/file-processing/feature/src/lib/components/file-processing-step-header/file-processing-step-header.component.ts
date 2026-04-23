@@ -130,7 +130,9 @@ export class FileProcessingStepHeaderComponent implements OnInit {
     }
 
     this.isSaving.set(true);
-    this.fileProcessingFacade.saveAndConfirmFileMapping();
+    if (this.currentStep() === ProcessingStep.Mapping) {
+      this.fileProcessingFacade.saveAndConfirmFileMapping();
+    }
   }
 
   showRequiredFieldsPopup(): void {
@@ -139,14 +141,6 @@ export class FileProcessingStepHeaderComponent implements OnInit {
 
   hideRequiredFieldsPopup(): void {
     this.isRequiredFieldsPopupOpen.set(false);
-  }
-
-  onMenuVisibilityChange(event: Event): void {
-    const isVisible = (event as CustomEvent<{ isVisible: boolean }>).detail.isVisible;
-    if (isVisible && !this.hasMappingChanged()) {
-      this.closeDiscardDropdown();
-      this.router.navigate(['/file-processing/dashboard']);
-    }
   }
 
   onKeepEditing(): void {

@@ -18,6 +18,9 @@ export class FileProcessingToastService {
   }
 
   dismiss(): void {
+    if (this._timeoutId) {
+      clearTimeout(this._timeoutId);
+    }
     this._toast.set(null);
     this._timeoutId = null;
   }

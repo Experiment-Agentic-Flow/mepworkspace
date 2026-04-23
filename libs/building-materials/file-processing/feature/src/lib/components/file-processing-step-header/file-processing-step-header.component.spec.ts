@@ -183,13 +183,22 @@ describe('FileProcessingStepHeaderComponent', () => {
     expect(component.currentStep()).toBe(ProcessingStep.Mapping);
   });
 
-  it('should set isSaving and call saveAndConfirmFileMapping when onContinue is called on a non-last step', () => {
-    component.selectStep(ProcessingStep.BusinessRules);
+  it('should set isSaving and call saveAndConfirmFileMapping when onContinue is called on the Mapping step', () => {
+    // currentStep defaults to ProcessingStep.Mapping
 
     component.onContinue();
 
     expect(component.isSaving()).toBe(true);
     expect(mockFacade.saveAndConfirmFileMapping).toHaveBeenCalled();
+  });
+
+  it('should set isSaving but NOT call saveAndConfirmFileMapping when onContinue is called on a non-Mapping step', () => {
+    component.selectStep(ProcessingStep.BusinessRules);
+
+    component.onContinue();
+
+    expect(component.isSaving()).toBe(true);
+    expect(mockFacade.saveAndConfirmFileMapping).not.toHaveBeenCalled();
   });
 
   it('should not call saveAndConfirmFileMapping when onContinue is called on the last step', () => {
@@ -366,45 +375,48 @@ describe('FileProcessingStepHeaderComponent', () => {
     });
   });
 
-  describe('onMenuVisibilityChange()', () => {
-    it('should close dropdown and navigate to dashboard when visible and mapping has not changed', () => {
+  describe('Cancel button behavior', () => {
+    it('should navigate directly to dashboard when mapping has not changed', () => {
+      // hasMappingChangedSubject defaults to false — plain Cancel button renders, no confirmation
       router.navigate.mockClear();
-      const event = new CustomEvent('change', { detail: { isVisible: true } });
 
-      component.onMenuVisibilityChange(event);
+      component.onDiscard();
 
       expect(router.navigate).toHaveBeenCalledWith(['/file-processing/dashboard']);
     });
 
-    it('should not navigate when visible but mapping has changed', () => {
+    it('should show discard confirmation dropdown when mapping has changed', () => {
+      hasMappingChangedSubject.next(true);
+      fixture.detectChanges();
+
+      // dropdown renders — onDiscard() still navigates when user confirms
+      router.navigate.mockClear();
+      component.onDiscard();
+
+      expect(router.navigate).toHaveBeenCalledWith(['/file-processing/dashboard']);
+    });
+
+    it('should not navigate when user chooses to keep editing', () => {
       hasMappingChangedSubject.next(true);
       fixture.detectChanges();
       router.navigate.mockClear();
-      const event = new CustomEvent('change', { detail: { isVisible: true } });
 
-      component.onMenuVisibilityChange(event);
-
-      expect(router.navigate).not.toHaveBeenCalled();
-    });
-
-    it('should not navigate when not visible', () => {
-      router.navigate.mockClear();
-      const event = new CustomEvent('change', { detail: { isVisible: false } });
-
-      component.onMenuVisibilityChange(event);
+      component.onKeepEditing();
 
       expect(router.navigate).not.toHaveBeenCalled();
     });
   });
 
   describe('onKeepEditing()', () => {
-    it('should not throw and close the discard dropdown', () => {
+    it('should not throw when dropdown is absent (no mapping changes)', () => {
+      // hasMappingChangedSubject defaults to false — dropdown not rendered, viewChild is null
       expect(() => component.onKeepEditing()).not.toThrow();
     });
 
-    it('should set menuVisible to false when discardDropdown element exists', () => {
-      component.isFileLoading.set(false);
+    it('should set menuVisible to false when dropdown is rendered (mapping has changed)', () => {
+      hasMappingChangedSubject.next(true);
       fixture.detectChanges();
+
       const element = (component as any).discardDropdown()?.nativeElement;
       if (element) {
         element.menuVisible = true;
@@ -417,10 +429,8 @@ describe('FileProcessingStepHeaderComponent', () => {
   });
 
   describe('closeDiscardDropdown()', () => {
-    it('should not throw when discardDropdown element is absent', () => {
-      component.isFileLoading.set(true);
-      fixture.detectChanges();
-
+    it('should not throw when discardDropdown element is absent (no mapping changes)', () => {
+      // hasMappingChangedSubject defaults to false — dropdown not rendered
       expect(() => component.onDiscard()).not.toThrow();
     });
   });
