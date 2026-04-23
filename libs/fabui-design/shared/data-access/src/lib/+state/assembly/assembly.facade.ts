@@ -81,6 +81,8 @@ export class AssemblyFacade {
 
   public readonly createAssemblySuccess$: Observable<{ result: AssemblyCreateResult }>;
   public readonly createAssemblyFailure$: Observable<{ error: string }>;
+  public readonly updateAssemblySuccess$: Observable<{ assembly: IFabItem; previousId?: string }>;
+  public readonly updateAssemblyFailure$: Observable<{ error: string }>;
   public readonly deleteAssemblySuccess$: Observable<{ assemblyId: string }>;
   public readonly createWorkPackageSuccess$: Observable<{ workPackage: IFabItem }>;
   public readonly createWorkPackageFailure$: Observable<{ error: string }>;
@@ -143,6 +145,8 @@ export class AssemblyFacade {
     // Action streams
     this.createAssemblySuccess$ = this.actions$.pipe(ofType(AssemblyActions.createAssemblySuccess));
     this.createAssemblyFailure$ = this.actions$.pipe(ofType(AssemblyActions.createAssemblyFailure));
+    this.updateAssemblySuccess$ = this.actions$.pipe(ofType(AssemblyActions.updateAssemblySuccess));
+    this.updateAssemblyFailure$ = this.actions$.pipe(ofType(AssemblyActions.updateAssemblyFailure));
     this.deleteAssemblySuccess$ = this.actions$.pipe(ofType(AssemblyActions.deleteAssemblySuccess));
     this.createWorkPackageSuccess$ = this.actions$.pipe(ofType(AssemblyActions.createWorkPackageSuccess));
     this.createWorkPackageFailure$ = this.actions$.pipe(ofType(AssemblyActions.createWorkPackageFailure));

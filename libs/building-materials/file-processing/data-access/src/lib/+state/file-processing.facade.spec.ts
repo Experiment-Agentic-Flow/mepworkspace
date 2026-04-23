@@ -519,7 +519,7 @@ describe('FileProcessingFacade', () => {
     });
 
     it('should emit fileMapping after getFileMappingSuccess', async () => {
-      const fileMapping = { fieldId: 'f1', mappings: [] } as any;
+      const fileMapping = { fileId: 'f1', mappings: [] } as any;
       store.dispatch(FileProcessingActions.getFileMappingSuccess({ fileMapping }));
 
       const mapping = await firstValueFrom(facade.fileMapping$);
@@ -536,7 +536,7 @@ describe('FileProcessingFacade', () => {
     });
 
     it('should emit originalFileMapping after getFileMappingSuccess', async () => {
-      const fileMapping = { fieldId: 'f1', mappings: [] } as any;
+      const fileMapping = { fileId: 'f1', mappings: [] } as any;
       store.dispatch(FileProcessingActions.getFileMappingSuccess({ fileMapping }));
 
       const mapping = await firstValueFrom(facade.originalFileMapping$);
@@ -546,7 +546,7 @@ describe('FileProcessingFacade', () => {
 
     it('should not change when updateMappingRow is dispatched', async () => {
       const fileMapping = {
-        fieldId: 'f1',
+        fileId: 'f1',
         mappings: [
           {
             sourceField: 'S',
@@ -576,7 +576,7 @@ describe('FileProcessingFacade', () => {
 
     it('should reflect counts derived from fileMapping after getFileMappingSuccess', async () => {
       const fileMapping = {
-        fieldId: 'f1',
+        fileId: 'f1',
         mappings: [
           {
             sourceField: 'S1',
@@ -613,7 +613,7 @@ describe('FileProcessingFacade', () => {
 
     it('should update counts after updateMappingRow', async () => {
       const fileMapping = {
-        fieldId: 'f1',
+        fileId: 'f1',
         mappings: [
           {
             sourceField: 'S1',
@@ -650,7 +650,7 @@ describe('FileProcessingFacade', () => {
       store.dispatch(
         FileProcessingActions.getFileMappingSuccess({
           fileMapping: {
-            fieldId: 'f1',
+            fileId: 'f1',
             mappings: [
               {
                 sourceField: 'S1',
@@ -676,7 +676,7 @@ describe('FileProcessingFacade', () => {
       store.dispatch(
         FileProcessingActions.getFileMappingSuccess({
           fileMapping: {
-            fieldId: 'f1',
+            fileId: 'f1',
             mappings: [
               {
                 sourceField: 'S1',
@@ -751,6 +751,153 @@ describe('FileProcessingFacade', () => {
       expect(dispatchSpy).toHaveBeenCalledTimes(2);
       expect(dispatchSpy).toHaveBeenNthCalledWith(1, FileProcessingActions.confirmCalculations({ fileId: fileId1 }));
       expect(dispatchSpy).toHaveBeenNthCalledWith(2, FileProcessingActions.confirmCalculations({ fileId: fileId2 }));
+    });
+  });
+
+  describe('fileProcessingJob$', () => {
+    it('should emit null initially', async () => {
+      const job = await firstValueFrom(facade.fileProcessingJob$);
+
+      expect(job).toBeNull();
+    });
+
+    it('should emit the job after getFileSuccess', async () => {
+      const file = { fileId: 'file-123', fileName: 'report.xlsx' } as FileJob;
+      store.dispatch(FileProcessingActions.getFileSuccess({ file }));
+
+      const job = await firstValueFrom(facade.fileProcessingJob$);
+
+      expect(job).toEqual(file);
+    });
+  });
+
+  describe('hasMappingChanged$', () => {
+    it('should emit false initially when fileMapping and originalFileMapping are both null', async () => {
+      const changed = await firstValueFrom(facade.hasMappingChanged$);
+
+      expect(changed).toBe(false);
+    });
+
+    it('should emit false when fileMapping equals originalFileMapping reference', async () => {
+      const fileMapping = { fileId: 'f1', mappings: [] } as any;
+      store.dispatch(FileProcessingActions.getFileMappingSuccess({ fileMapping }));
+
+      const changed = await firstValueFrom(facade.hasMappingChanged$);
+
+      expect(changed).toBe(false);
+    });
+
+    it('should emit true after updateMappingRow changes the fileMapping reference', async () => {
+      const fileMapping = {
+        fileId: 'f1',
+        mappings: [
+          {
+            sourceField: 'S1',
+            sampleValues: [],
+            targetFields: [],
+            ignored: false,
+            origin: null,
+            suggestedTargetFields: [],
+          },
+        ],
+      } as any;
+      store.dispatch(FileProcessingActions.getFileMappingSuccess({ fileMapping }));
+      store.dispatch(FileProcessingActions.updateMappingRow({ index: 0, changes: { targetFields: ['FieldA'] } }));
+
+      const changed = await firstValueFrom(facade.hasMappingChanged$);
+
+      expect(changed).toBe(true);
+    });
+  });
+
+  describe('saveFileMapping()', () => {
+    it('should dispatch saveFileMapping action with the current fileMapping when it is not null', () => {
+      const fileMapping = { fileId: 'f1', mappings: [] } as any;
+      store.dispatch(FileProcessingActions.getFileMappingSuccess({ fileMapping }));
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      facade.saveFileMapping();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(FileProcessingActions.saveFileMapping({ fileMapping }));
+    });
+
+    it('should not dispatch saveFileMapping when fileMapping is null', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      facade.saveFileMapping();
+
+      expect(dispatchSpy).not.toHaveBeenCalledWith(
+        expect.objectContaining({ type: FileProcessingActions.saveFileMapping.type })
+      );
+    });
+  });
+
+  describe('saveAndConfirmFileMapping()', () => {
+    it('should dispatch saveAndConfirmFileMapping action with the current fileMapping when it is not null', () => {
+      const fileMapping = { fileId: 'f1', mappings: [] } as any;
+      store.dispatch(FileProcessingActions.getFileMappingSuccess({ fileMapping }));
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      facade.saveAndConfirmFileMapping();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(FileProcessingActions.saveAndConfirmFileMapping({ fileMapping }));
+    });
+
+    it('should not dispatch saveAndConfirmFileMapping when fileMapping is null', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      facade.saveAndConfirmFileMapping();
+
+      expect(dispatchSpy).not.toHaveBeenCalledWith(
+        expect.objectContaining({ type: FileProcessingActions.saveAndConfirmFileMapping.type })
+      );
+    });
+  });
+
+  describe('saveFileMappingSuccess$', () => {
+    it('should emit when saveFileMappingSuccess action is dispatched', async () => {
+      const fileMapping = { fileId: 'f1', mappings: [] } as any;
+      const emitPromise = firstValueFrom(facade.saveFileMappingSuccess$);
+
+      store.dispatch(FileProcessingActions.saveFileMappingSuccess({ fileMapping }));
+      const result = await emitPromise;
+
+      expect(result.type).toBe(FileProcessingActions.saveFileMappingSuccess.type);
+    });
+  });
+
+  describe('saveFileMappingFailure$', () => {
+    it('should emit when saveFileMappingFailure action is dispatched', async () => {
+      const emitPromise = firstValueFrom(facade.saveFileMappingFailure$);
+
+      store.dispatch(FileProcessingActions.saveFileMappingFailure({ error: 'Save failed' }));
+      const result = await emitPromise;
+
+      expect(result.type).toBe(FileProcessingActions.saveFileMappingFailure.type);
+      expect(result.error).toBe('Save failed');
+    });
+  });
+
+  describe('confirmSaveFileMappingSuccess$', () => {
+    it('should emit when confirmSaveFileMappingSuccess action is dispatched', async () => {
+      const emitPromise = firstValueFrom(facade.confirmSaveFileMappingSuccess$);
+
+      store.dispatch(FileProcessingActions.confirmSaveFileMappingSuccess());
+      const result = await emitPromise;
+
+      expect(result.type).toBe(FileProcessingActions.confirmSaveFileMappingSuccess.type);
+    });
+  });
+
+  describe('confirmSaveFileMappingFailure$', () => {
+    it('should emit when confirmSaveFileMappingFailure action is dispatched', async () => {
+      const emitPromise = firstValueFrom(facade.confirmSaveFileMappingFailure$);
+
+      store.dispatch(FileProcessingActions.confirmSaveFileMappingFailure({ error: 'Confirm failed' }));
+      const result = await emitPromise;
+
+      expect(result.type).toBe(FileProcessingActions.confirmSaveFileMappingFailure.type);
+      expect(result.error).toBe('Confirm failed');
     });
   });
 });

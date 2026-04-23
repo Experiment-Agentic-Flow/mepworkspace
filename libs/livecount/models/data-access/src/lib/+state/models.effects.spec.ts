@@ -785,6 +785,7 @@ describe(ModelsEffects.name, () => {
       expect(emits[0].type).toEqual(ModelsActions.loadModels.type);
       expect(emits[0].estimateId).toBe('estimateId');
       expect(emits[0].includeFileDownloadURL).toBe(false);
+      expect(emits[0].checkNewVersionAvailability).toBe(false);
     });
   });
 

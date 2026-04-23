@@ -1,10 +1,17 @@
 import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { interval, filter, switchMap } from 'rxjs';
+import { interval, filter, switchMap, Subscription } from 'rxjs';
 import { FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
-import { FileJob, FileJobStepName, FileJobStepStatus, TransformationSummary } from '@hcworkspace/building-materials/file-processing/model';
+import {
+  FileJob,
+  FileJobStepName,
+  FileJobStepStatus,
+  TransformationSummary,
+  ToastNotificationType,
+} from '@hcworkspace/building-materials/file-processing/model';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { FileProcessingToastService } from '../../services/file-processing-toast.service';
 
 @Component({
   selector: 'mep-raw-data-transformation-step',
@@ -17,9 +24,12 @@ export class RawDataTransformationStepComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly fileProcessingFacade = inject(FileProcessingFacade);
   private readonly destroyRef = inject(DestroyRef);
+  readonly toastService = inject(FileProcessingToastService);
 
   private fileId = '';
   private readonly POLLING_INTERVAL_MS = 10000;
+  private pollingSubscription?: Subscription;
+  private hasShownFailedToast = false;
 
   readonly fileProcessingJob = toSignal(this.fileProcessingFacade.fileProcessingJob$);
   readonly transformationSummary = signal<TransformationSummary | null>(null);
@@ -27,7 +37,9 @@ export class RawDataTransformationStepComponent implements OnInit {
   readonly hasWarning = signal(false);
   readonly totalFailedRows = computed(() => {
     const summary = this.transformationSummary();
-    if (!summary) return 0;
+    if (!summary) {
+      return 0;
+    }
     return summary.dataQualityFailed + summary.transformationFailed;
   });
   readonly FileJobStepStatus = FileJobStepStatus;
@@ -60,15 +72,26 @@ export class RawDataTransformationStepComponent implements OnInit {
 
     if (isProcessing) {
       this.isLoading.set(true);
-      this.startPolling();
+      if (!this.pollingSubscription || this.pollingSubscription.closed) {
+        this.startPolling();
+      }
     } else {
       this.isLoading.set(false);
+      this.stopPolling();
       this.hasWarning.set(stepStatus === FileJobStepStatus.Warning);
+
+      if (stepStatus === FileJobStepStatus.Failed && !this.hasShownFailedToast) {
+        this.hasShownFailedToast = true;
+        this.toastService.show({
+          message: 'Raw Data Transformation failed.',
+          type: ToastNotificationType.Error,
+        });
+      }
     }
   }
 
   private startPolling(): void {
-    interval(this.POLLING_INTERVAL_MS)
+    this.pollingSubscription = interval(this.POLLING_INTERVAL_MS)
       .pipe(
         switchMap(() => {
           this.fileProcessingFacade.getFile(this.fileId);
@@ -77,5 +100,12 @@ export class RawDataTransformationStepComponent implements OnInit {
         takeUntilDestroyed(this.destroyRef)
       )
       .subscribe();
+  }
+
+  private stopPolling(): void {
+    if (this.pollingSubscription) {
+      this.pollingSubscription.unsubscribe();
+      this.pollingSubscription = undefined;
+    }
   }
 }

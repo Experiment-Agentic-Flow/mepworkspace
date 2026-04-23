@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
-import { switchMap, catchError, of, map, takeUntil, tap, exhaustMap } from 'rxjs';
+import { switchMap, catchError, of, map, takeUntil, exhaustMap, concatMap, tap } from 'rxjs';
 import * as FileProcessingActions from './file-processing.actions';
 import { FilesService } from '../services/files/files.service';
 import { ManufacturersService } from '../services/manufacturers/manufacturers.service';
@@ -155,6 +155,53 @@ export class FileProcessingEffects {
             of(
               FileProcessingActions.getFileMappingFailure({
                 error: error?.message ?? 'Failed to get file mapping',
+              })
+            )
+          )
+        )
+      )
+    )
+  );
+
+  saveFileMapping$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileProcessingActions.saveFileMapping),
+      exhaustMap(({ fileMapping }) =>
+        this.mapingsService.saveMapping(fileMapping).pipe(
+          map((savedFileMapping) => FileProcessingActions.saveFileMappingSuccess({ fileMapping: savedFileMapping })),
+          catchError((error) =>
+            of(
+              FileProcessingActions.saveFileMappingFailure({
+                error: error?.error?.title ?? 'Save mapping failed',
+              })
+            )
+          )
+        )
+      )
+    )
+  );
+
+  saveAndConfirmFileMapping$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileProcessingActions.saveAndConfirmFileMapping),
+      exhaustMap(({ fileMapping }) =>
+        this.mapingsService.saveMapping(fileMapping).pipe(
+          concatMap((savedFileMapping) =>
+            this.mapingsService.confirmSaveMapping(savedFileMapping.fileId).pipe(
+              map(() => FileProcessingActions.confirmSaveFileMappingSuccess()),
+              catchError((error) =>
+                of(
+                  FileProcessingActions.confirmSaveFileMappingFailure({
+                    error: error?.error?.title ?? 'Confirm save failed',
+                  })
+                )
+              )
+            )
+          ),
+          catchError((error) =>
+            of(
+              FileProcessingActions.saveFileMappingFailure({
+                error: error?.error?.title ?? 'Save mapping failed',
               })
             )
           )

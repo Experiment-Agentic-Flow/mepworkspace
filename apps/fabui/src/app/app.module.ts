@@ -55,6 +55,10 @@ import {
   FabuiPickListDataAccessModule,
   PickListDataAccessConfig,
 } from '@hcworkspace/fabui/shared/picklist/data-access';
+import {
+  FabuiSettingsDataAccessModule,
+  SettingsDataAccessConfig,
+} from '@hcworkspace/fabui/shared/settings/data-access';
 import { FabuiTagsDataAccessModule, TagsDataAccessConfig } from '@hcworkspace/fabui/shared/tags/data-access';
 import { FabuiViewer3DDataAccessModule, Viewer3DDataAccessConfig } from '@hcworkspace/fabui/viewer3D/data-access';
 import {
@@ -105,6 +109,7 @@ import { API_SERVICE_BASE_URI } from './tokens';
     FabuiApiMessagesDataAccessModule.forRoot(apiMessagesConfig),
     FabuiProjectsDataAccessModule,
     FabuiPickListDataAccessModule,
+    FabuiSettingsDataAccessModule,
     FabuiTagsDataAccessModule,
     FabuiViewer3DDataAccessModule,
   ],
@@ -140,6 +145,11 @@ import { API_SERVICE_BASE_URI } from './tokens';
     {
       provide: TagsDataAccessConfig,
       useFactory: (corsaApiUrl: string): TagsDataAccessConfig => ({ corsaApiUrl }),
+      deps: [API_SERVICE_BASE_URI],
+    },
+    {
+      provide: SettingsDataAccessConfig,
+      useFactory: (corsaApiUrl: string): SettingsDataAccessConfig => ({ corsaApiUrl }),
       deps: [API_SERVICE_BASE_URI],
     },
     {

@@ -4,6 +4,8 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
+  effect,
   ElementRef,
   HostListener,
   inject,
@@ -11,6 +13,7 @@ import {
   input,
   output,
   signal,
+  untracked,
   ViewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -19,13 +22,20 @@ import {
   AssemblyFacade,
   AssemblyPreview,
   AssemblyStatusType,
+  ConnectivityIndexService,
   DomainType,
   FabUi3DViewerService,
   getStatusColor,
   IFabItem,
+  ModelClassificationService,
   ViewerIntegrationService,
   ViewerStateMachineService,
 } from '@hcworkspace/fabui-design/shared/data-access';
+import { ModalComponent } from '@hcworkspace/fabui-design/shared/feature';
+import {
+  ModusWcButtonComponent,
+  ModusWcIconComponent,
+} from '@hcworkspace/fabui-design/ui-components';
 import { ProjectsActions, ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { Project } from '@hcworkspace/shared/platform/projects/model';
 import { TRIMBLE_CONNECT_API_URI } from '@hcworkspace/shared/platform/tokens';
@@ -34,7 +44,11 @@ import { Actions } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { FSObject } from 'trimble-connect-sdk';
 import type { Project as TcProject } from 'trimble-connect-sdk';
-import { generateMockBOMData } from '../../bom-panel/bom-mock-data';
+import { firstValueFrom } from 'rxjs';
+import { BomDataService } from '../../bom-panel/bom-data.service';
+import type { BomQueryFilterPack } from '../../bom-panel/bom-query-filter-pack';
+import { BomQueryWorkerService } from '../../bom-panel/bom-query-worker.service';
+import { ViewerModelLoadingService } from '../../../services/viewer-model-loading.service';
 import { AppearanceTabComponent } from '../appearance-tab/appearance-tab.component';
 import {
   ColorByMode,
@@ -51,10 +65,12 @@ import { WorkPackagesTabComponent } from '../work-packages-tab/work-packages-tab
 import { ModelPanelBomPart } from './model-panel-content.models';
 import { getVisibleElementIdsForFilters, shouldApplyViewerFilter } from './model-panel-content-filter.utils';
 import {
+  bomAssembliesToFabItems,
   formatDimensionFromMillimeters,
   getUniquePartTypes,
   groupPartsByModelName,
-  mapMockBomItemsToPanelParts,
+  mapWestminsterBomItemsToPanelParts,
+  workPackagesToFabItems,
 } from './model-panel-content-bom.utils';
 import { checkConversionStatusForFiles, triggerFileConversion } from './model-panel-content-conversion.utils';
 import {
@@ -98,6 +114,9 @@ import { wireModelPanelEffects, wireModelPanelSubscriptions } from './model-pane
     WorkPackagesTabComponent,
     FiltersTabComponent,
     AppearanceTabComponent,
+    ModalComponent,
+    ModusWcButtonComponent,
+    ModusWcIconComponent,
   ],
   templateUrl: './model-panel-content.component.html',
   styleUrls: ['./model-panel-content.component.scss'],
@@ -190,6 +209,13 @@ export class ModelPanelContentComponent {
   projectSelected = output<Project>();
   activeFilterCountChanged = output<number>();
   openInFocusRequested = output<IFabItem>();
+  looseComponentsClicked = output<{ workPackageId: string; elementIds: string[] }>();
+  /**
+   * Fires whenever the set of files currently in the simulated Fab ingestion
+   * window changes. The 3D viewer mirrors this into its own signal so an
+   * in-canvas overlay can track ingesting models that are loaded in view.
+   */
+  modelIngestionChanged = output<ReadonlySet<string>>();
 
   private store = inject(Store);
   private fabUi3DViewerService = inject(FabUi3DViewerService);
@@ -197,6 +223,43 @@ export class ModelPanelContentComponent {
   private viewerIntegration = inject(ViewerIntegrationService);
   private viewerStateMachine = inject(ViewerStateMachineService);
   private toastService = inject(MepToastService);
+  private bomDataService = inject(BomDataService);
+  private bomQueryWorker = inject(BomQueryWorkerService);
+  private viewerModelLoading = inject(ViewerModelLoadingService);
+  private connectivityIndex = inject(ConnectivityIndexService);
+  private modelClassification = inject(ModelClassificationService);
+  private destroyRef = inject(DestroyRef);
+
+  /**
+   * Simulated duration (ms) for Fab ingestion. While a file id is in
+   * {@link modelIngestionInProgress}, the UI shows a progress state on the
+   * corresponding row in the New model section and the classification only
+   * commits once the timer completes.
+   */
+  static readonly INGESTION_SIMULATION_MS = 20000;
+
+  /** Template-accessible copy of {@link INGESTION_SIMULATION_MS}. */
+  readonly ingestionSimulationMs = ModelPanelContentComponent.INGESTION_SIMULATION_MS;
+
+  /**
+   * File ids that are currently being "ingested" as Fab models. Backed by an
+   * immutable Set so change detection picks up each add/remove.
+   */
+  readonly modelIngestionInProgress = signal<ReadonlySet<string>>(new Set());
+
+  private ingestionTimers = new Map<string, ReturnType<typeof setTimeout>>();
+
+  /** BOM-derived WP/assembly lists for the Filters tab (Westminster or static mock from BomDataService). */
+  private bomFilterWorkPackages = signal<IFabItem[]>([]);
+  private bomFilterAssemblies = signal<IFabItem[]>([]);
+
+  /** Prefer BOM payload lists when loaded; otherwise assembly facade lists. */
+  filtersTabWorkPackages = computed(() =>
+    this.bomFilterWorkPackages().length > 0 ? this.bomFilterWorkPackages() : this.allWorkPackages(),
+  );
+  filtersTabAssemblies = computed(() =>
+    this.bomFilterAssemblies().length > 0 ? this.bomFilterAssemblies() : this.allAssemblies(),
+  );
 
   // Assembly-related state
   allAssemblies = signal<IFabItem[]>([]);
@@ -232,6 +295,7 @@ export class ModelPanelContentComponent {
   bomParts = signal<ModelPanelBomPart[]>([]);
   bomLoading = signal(false);
   bomError = signal<string | null>(null);
+  private bomLoadInFlight = false;
 
   private actions$ = inject(Actions);
 
@@ -251,10 +315,13 @@ export class ModelPanelContentComponent {
       activeFilterCount: () => this.activeFilterCount(),
       emitActiveFilterCount: (count) => this.activeFilterCountChanged.emit(count),
       colorByMode: () => this.colorByMode(),
+      setColorByMode: (mode) => this.colorByMode.set(mode),
       emitColorByMode: (mode) => this.colorByModeOutput.emit(mode),
       activeView: () => this.activeView(),
       viewerStateMachine: this.viewerStateMachine,
       applyCurrentVisualRules: () => this.applyCurrentVisualRules(),
+      allAssemblies: () => this.allAssemblies(),
+      allWorkPackages: () => this.allWorkPackages(),
       bomParts: () => this.bomParts(),
       bomLoading: () => this.bomLoading(),
       loadBOM: () => this.loadBOM(),
@@ -290,7 +357,77 @@ export class ModelPanelContentComponent {
       getFileExtension: (fileName) => this.getFileExtension(fileName),
       loadThumbnail: (fileId) => this.loadThumbnail(fileId),
     });
+
+    effect(() => {
+      if (!this.viewerModelLoading.hasLoadedModel()) {
+        return;
+      }
+      if (!this.fabricationBomAllowed()) {
+        return;
+      }
+      if (this.bomParts().length > 0 || this.bomLoading() || this.bomError()) {
+        return;
+      }
+      void this.loadBOM();
+    });
+
+    effect(() => {
+      if (this.fabricationBomAllowed()) {
+        return;
+      }
+      untracked(() => {
+        this.bomParts.set([]);
+        this.bomFilterWorkPackages.set([]);
+        this.bomFilterAssemblies.set([]);
+        if (this.showCreateForm()) {
+          this.cancelCreate();
+        }
+        if (this.assemblyShowCreateForm()) {
+          this.assemblyShowCreateForm.set(false);
+          this.assemblyShowCreateFormChanged.emit(false);
+        }
+      });
+    });
+
+    effect(() => {
+      this.modelClassification.setProjectId(this.selectedProject()?.id ?? null);
+    });
+
+    effect(() => {
+      // Forward the set (cloned) so parents get a plain snapshot on each change.
+      this.modelIngestionChanged.emit(new Set(this.modelIngestionInProgress()));
+    });
+
+    this.destroyRef.onDestroy(() => {
+      for (const timer of this.ingestionTimers.values()) {
+        clearTimeout(timer);
+      }
+      this.ingestionTimers.clear();
+    });
   }
+
+  /** Corsa + Reference vs Other — reacts to classification overrides. */
+  readonly modelsTabSections = computed(() => {
+    void this.modelClassification.stateVersion();
+    const projectId = this.selectedProject()?.id ?? null;
+    const files = getModelFilesFromTrimbleFiles(this.tcFiles());
+    const visible = this.modelClassification.filterProjectFiles(projectId, files);
+    return this.modelClassification.partitionForModelsTab(projectId, visible);
+  });
+
+  /** True when a visible loaded model is classified as Corsa (fabrication BOM + create flows). */
+  readonly fabricationBomAllowed = computed(() => {
+    void this.modelClassification.stateVersion();
+    void this.viewerModelLoading.hasLoadedModel();
+    const projectId = this.selectedProject()?.id ?? null;
+    const vis = this.modelVisibility();
+    const files = this.tcFiles();
+    if (vis.size > 0) {
+      return this.modelClassification.hasVisibleFabricationCorsaModel(projectId, vis, files);
+    }
+    const loaded = this.viewerModelLoading.getLoadedModels();
+    return this.modelClassification.hasLoadedFabricationCorsaModel(projectId, loaded, files);
+  });
 
   initialize(): void {
     if (this.tcProjects().length === 0) {
@@ -305,7 +442,8 @@ export class ModelPanelContentComponent {
     setTimeout(() => this.projectsFacade.getFilesAndFolders(), 100);
   }
   getModelFiles(): FSObject[] {
-    return getModelFilesFromTrimbleFiles(this.tcFiles());
+    const raw = getModelFilesFromTrimbleFiles(this.tcFiles());
+    return this.modelClassification.filterProjectFiles(this.selectedProject()?.id ?? null, raw);
   }
 
   getFileSize(file: FSObject): string {
@@ -324,9 +462,10 @@ export class ModelPanelContentComponent {
     const parts = this.bomParts();
     if (parts.length === 0) return;
 
-    const visibleElementIds = getVisibleElementIdsForFilters(parts, filterState);
+    const revitIds = getVisibleElementIdsForFilters(parts, filterState);
+    const viewerElementIds = this.connectivityIndex.toViewerElementIds(revitIds);
     if (shouldApplyViewerFilter(filterState)) {
-      await this.viewerIntegration.applyFilter(visibleElementIds);
+      await this.viewerIntegration.applyFilter(viewerElementIds);
     } else {
       await this.viewerIntegration.showAllElements();
     }
@@ -337,12 +476,15 @@ export class ModelPanelContentComponent {
   }
 
   openAssembliesCreate(): void {
+    if (!this.fabricationBomAllowed()) {
+      return;
+    }
     this.switchTab('assemblies');
     this.showCreateForm.set(true);
     this.assemblyFacade.startAssemblyCreation();
   }
 
-  /** WP ID to open in edit mode (set by the "Create + Add 3D" flow). */
+  /** WP ID to open in edit mode when programmatically switching to the WP tab (e.g. deep links). */
   editWorkPackageId = signal<string | undefined>(undefined);
 
   openWorkPackagesTab(): void {
@@ -369,6 +511,84 @@ export class ModelPanelContentComponent {
   onUploadRequested(): void {}
 
   onModelMoreOptions(_file: FSObject): void {}
+
+  /**
+   * File awaiting user confirmation before being promoted to a Corsa model.
+   * Promotion kicks off model analysis + BOM extraction, so we surface a modal
+   * to explain the impact before committing the classification.
+   */
+  readonly pendingCorsaClassification = signal<FSObject | null>(null);
+
+  onModelClassificationAction(
+    file: FSObject,
+    action: 'corsa' | 'reference' | 'other' | 'remove',
+  ): void {
+    const pid = this.selectedProject()?.id;
+    if (!pid) return;
+    if (action === 'remove') {
+      if (this.isModelVisible(file.id)) {
+        this.toggleModelVisibility(file.id);
+      }
+      this.modelClassification.removeFromProject(pid, file.id);
+      return;
+    }
+    if (action === 'corsa') {
+      const current = this.modelClassification.getEffectiveClassification(pid, file.id, file.nm || '');
+      if (current !== 'corsa') {
+        this.pendingCorsaClassification.set(file);
+        return;
+      }
+    }
+    this.modelClassification.classify(pid, file.id, action, file.nm);
+  }
+
+  confirmCorsaClassification(): void {
+    const file = this.pendingCorsaClassification();
+    const pid = this.selectedProject()?.id;
+    this.pendingCorsaClassification.set(null);
+    if (!file || !pid) return;
+    this.startFabIngestionSimulation(pid, file);
+  }
+
+  cancelCorsaClassification(): void {
+    this.pendingCorsaClassification.set(null);
+  }
+
+  /**
+   * Kick off a simulated background ingestion for a Fab model. The row stays
+   * in the New model section with a progress indicator until the timer
+   * completes, at which point the file is classified as `corsa`.
+   */
+  private startFabIngestionSimulation(projectId: string, file: FSObject): void {
+    const fileId = file.id;
+    if (!fileId) return;
+
+    if (this.ingestionTimers.has(fileId)) return;
+
+    this.modelIngestionInProgress.update((current) => {
+      const next = new Set(current);
+      next.add(fileId);
+      return next;
+    });
+
+    const timer = setTimeout(() => {
+      this.ingestionTimers.delete(fileId);
+      const stillPending = this.modelIngestionInProgress().has(fileId);
+      this.modelIngestionInProgress.update((current) => {
+        if (!current.has(fileId)) return current;
+        const next = new Set(current);
+        next.delete(fileId);
+        return next;
+      });
+      if (!stillPending) return;
+      this.modelClassification.classify(projectId, fileId, 'corsa', file.nm);
+      this.toastService.success(
+        `${file.nm || 'Model'} ingested as Fab — bill of materials is ready.`,
+      );
+    }, ModelPanelContentComponent.INGESTION_SIMULATION_MS);
+
+    this.ingestionTimers.set(fileId, timer);
+  }
 
   toggleModelVisibility(modelId: string): void {
     const payload = buildModelVisibilityPayload(modelId, {
@@ -723,24 +943,56 @@ export class ModelPanelContentComponent {
   // ============================================
 
   /**
-   * Load BOM parts from all visible/loaded models
+   * Load BOM rows for the Filters tab from BomDataService (Westminster JSON when a model
+   * is loaded, otherwise static mock) and sync filter options / 3D visibility.
    */
   async loadBOM(): Promise<void> {
+    if (!this.fabricationBomAllowed()) {
+      this.bomParts.set([]);
+      this.bomFilterWorkPackages.set([]);
+      this.bomFilterAssemblies.set([]);
+      this.bomLoading.set(false);
+      this.bomError.set(null);
+      return;
+    }
+    if (this.bomLoadInFlight) {
+      return;
+    }
+    this.bomLoadInFlight = true;
     this.bomLoading.set(true);
     this.bomError.set(null);
 
     try {
-      // Note: In iframe mode, viewerIntegration has no direct viewer instance
-      // because the web3d-viewer lives inside the iframe. The viewer check is
-      // skipped for now since we use mock BOM data. When real BOM extraction
-      // is implemented, it should query the iframe via postMessage instead.
+      const loadedModels = this.viewerModelLoading.getLoadedModels();
+      const payload = await firstValueFrom(this.bomDataService.loadBomPayload(loadedModels));
 
-      const { items } = generateMockBOMData(500);
-      this.bomParts.set(mapMockBomItemsToPanelParts(items));
+      const defaultFilter: BomQueryFilterPack = {
+        searchTerm: '',
+        filterCategory: 'all',
+        filterWorkPackage: 'all',
+        filterSpool: 'all',
+        filterStatus: 'all',
+        panelFilterAssemblyId: null,
+        panelFilterWorkPackageId: null,
+      };
+
+      if (payload.workerBacked === true) {
+        const result = await this.bomQueryWorker.queryAllFiltered(defaultFilter);
+        this.bomParts.set(mapWestminsterBomItemsToPanelParts(result.data));
+        this.bomFilterWorkPackages.set(workPackagesToFabItems(payload.workPackages));
+        this.bomFilterAssemblies.set(bomAssembliesToFabItems(payload.assemblies));
+      } else {
+        this.bomParts.set(mapWestminsterBomItemsToPanelParts(payload.items));
+        this.bomFilterWorkPackages.set(workPackagesToFabItems(payload.workPackages));
+        this.bomFilterAssemblies.set(bomAssembliesToFabItems(payload.assemblies));
+      }
+
+      await this.applyFiltersToViewer(this.filterState());
     } catch (error: unknown) {
       this.bomError.set(resolveErrorMessage(error, 'Failed to load BOM'));
     } finally {
       this.bomLoading.set(false);
+      this.bomLoadInFlight = false;
     }
   }
 

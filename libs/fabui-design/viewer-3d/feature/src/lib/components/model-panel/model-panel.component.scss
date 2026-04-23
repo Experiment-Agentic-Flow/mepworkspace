@@ -161,13 +161,24 @@
   z-index: 1050;
 }
 
-/* Wrapper for panel content — positions the dropdown overlay */
+/* Wrapper for panel content — positions the dropdown overlay.
+   overflow: hidden so the BOM grid's internal rowsview handles scrolling;
+   model-panel-content tabs that need scrolling set overflow-y on their own containers. */
 :host .panel-content-wrapper {
   position: relative;
   display: flex;
   flex-direction: column;
   height: 100%;
-  overflow: auto;
+  overflow: hidden;
+
+  > fabui-bom-panel,
+  > fabui-model-panel-content {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
 }
 
 /* Sheet animation keyframes */

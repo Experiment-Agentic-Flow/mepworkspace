@@ -16,6 +16,7 @@ import { RunBuilderService } from '../../services/assembly/run-builder.service';
 import { ViewerIntegrationService } from '../../services/assembly/viewer-integration.service';
 import { ConnectedElementSelectionService } from '../../services/assembly/connected-element-selection.service';
 import { IFabItem, DomainType, getNextAssemblyColor, getNextWorkPackageColor } from '../../models/assembly.model';
+import { FabItemHelper } from '../../models/assembly-helpers.model';
 import * as AssemblyActions from './assembly.actions';
 
 @Injectable()
@@ -134,6 +135,8 @@ export class AssemblyEffects {
 
   /**
    * Convert detected spool data from ConnectedElementSelectionService into IFabItem assemblies.
+   * Spools whose entities have no 3D geometry (bounding box) are excluded — they represent
+   * non-visual elements like rooms or spaces that would appear as empty assemblies.
    */
   private buildAssembliesFromDetectedSpools(modelId: string): IFabItem[] {
     const detectedSpools = this.connectedElementSelection.getDetectedSpools();
@@ -148,11 +151,16 @@ export class AssemblyEffects {
     const viewerModelId = modelId.endsWith('.trb') ? modelId : modelId + '.trb';
 
     for (const [spoolTag, entityIds] of detectedSpools) {
+      const entitiesWithGeometry = entityIds.filter((eid) => this.connectedElementSelection.entityHasGeometry(eid));
+      if (entitiesWithGeometry.length === 0) {
+        continue;
+      }
+
       // Build element IDs matching the iframe selection format: viewerModelId-entityId
-      const itemIds = entityIds.map((eid) => `${viewerModelId}-${eid}`);
+      const itemIds = entitiesWithGeometry.map((eid) => `${viewerModelId}-${eid}`);
 
       // Infer domain from majority vote of element domains
-      const domain = this.inferDomainFromEntities(entityIds);
+      const domain = this.inferDomainFromEntities(entitiesWithGeometry);
 
       // Assign a color from the palette
       const color = getNextAssemblyColor(usedColors);
@@ -305,8 +313,13 @@ export class AssemblyEffects {
           // For now, build a partial update from the request fields.
           // The reducer will merge this onto the existing assembly,
           // so we only include fields that were explicitly provided.
+          const requestAssemblyId = action.request.assemblyId;
+          const isRevitSpoolAssembly = requestAssemblyId.includes('drawing-spool:');
+          const previousId = isRevitSpoolAssembly ? requestAssemblyId : undefined;
+          const resolvedId = isRevitSpoolAssembly ? FabItemHelper.generateId() : requestAssemblyId;
+
           const updates: Partial<IFabItem> & { id: string } = {
-            id: action.request.assemblyId,
+            id: resolvedId,
           };
 
           if (action.request.name !== undefined) {
@@ -319,7 +332,12 @@ export class AssemblyEffects {
             updates.assemblyColor = action.request.color;
           }
 
-          return of(AssemblyActions.updateAssemblySuccess({ assembly: updates as IFabItem }));
+          return of(
+            AssemblyActions.updateAssemblySuccess({
+              assembly: updates as IFabItem,
+              ...(previousId ? { previousId } : {}),
+            })
+          );
         } catch (error: any) {
           return of(
             AssemblyActions.updateAssemblyFailure({

@@ -91,15 +91,33 @@
         }
 
         <div class="header-actions">
-          <modus-wc-button
-            color="tertiary"
-            custom-class="cancel-btn"
-            size="sm"
-            variant="borderless"
-            (buttonClick)="onCancel()"
-          >
-            Cancel
-          </modus-wc-button>
+          @if (hasMappingChanged()) {
+            <modus-wc-dropdown-menu
+              #discardDropdown
+              button-color="tertiary"
+              button-size="sm"
+              button-variant="borderless"
+              menu-placement="bottom-start"
+            >
+              <div slot="button">Cancel</div>
+              <div slot="menu" class="discard-confirmation">
+                <div class="discard-confirmation-title">Discard changes</div>
+                <div class="discard-confirmation-body">
+                  Are you sure you want to cancel? All entered data will be discarded.
+                </div>
+                <div class="discard-confirmation-actions">
+                  <modus-wc-button color="tertiary" size="sm" (buttonClick)="onKeepEditing()">
+                    Keep editing
+                  </modus-wc-button>
+                  <modus-wc-button color="danger" size="sm" (buttonClick)="onDiscard()">Discard</modus-wc-button>
+                </div>
+              </div>
+            </modus-wc-dropdown-menu>
+          } @else {
+            <modus-wc-button color="tertiary" size="sm" variant="borderless" (buttonClick)="onDiscard()"
+              >Cancel</modus-wc-button
+            >
+          }
 
           @if (showBackButton()) {
             <modus-wc-button
@@ -121,9 +139,30 @@
             [disabled]="isContinueDisabled()"
             (buttonClick)="onContinue()"
           >
+            @if (isSaving()) {
+              <modus-wc-icon name="circle_notch" size="xs" custom-class="bm-btn-spinner"></modus-wc-icon>
+            }
             Continue
+
             <modus-wc-icon name="arrow_next" size="xs"></modus-wc-icon>
           </modus-wc-button>
+
+          <modus-wc-dropdown-menu
+            button-color="tertiary"
+            button-size="xs"
+            button-variant="borderless"
+            menu-placement="bottom-start"
+            menu-size="md"
+          >
+            <div slot="button">
+              <modus-wc-icon name="more_vertical" size="sm"></modus-wc-icon>
+            </div>
+            <div slot="menu">
+              <modus-wc-menu-item label="Save draft" (click)="onSaveDraft()">
+                <modus-wc-icon slot="start-icon" name="save_disk" size="xs" variant="oгtlined"></modus-wc-icon>
+              </modus-wc-menu-item>
+            </div>
+          </modus-wc-dropdown-menu>
         </div>
       </div>
 
@@ -141,3 +180,15 @@
     <router-outlet></router-outlet>
   }
 </div>
+
+@if (toastService.isVisible()) {
+  <modus-wc-toast position="bottom-center" custom-class="bm-toast" [delay]="toastService.DISMISS_DELAY">
+    <modus-wc-alert
+      [alertTitle]="toastService.toast()?.message"
+      custom-class="bm-alert"
+      [variant]="toastService.toast()?.type"
+      dismissible="true"
+      (dismissClick)="toastService.dismiss()"
+    ></modus-wc-alert>
+  </modus-wc-toast>
+}

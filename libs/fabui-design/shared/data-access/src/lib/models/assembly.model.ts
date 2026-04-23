@@ -334,6 +334,9 @@ export const ASSEMBLY_COLORS: string[] = [
   '#2C3E8C', // 30  Midnight Blue    ← WP-001
 ];
 
+/** Neutral secondary tone for loose (non-assembly) parts in WP Focus assembly coloring — Modus gray-6 */
+export const LOOSE_COMPONENTS_COLOR = '#90939F';
+
 /**
  * Status colors for visual workflow indication
  */
