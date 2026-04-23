@@ -6,8 +6,8 @@
   "sendBomOldEstimateTooltip": "Older estimates cannot currently be sent to Supplier Xchange",
   "updatePricesText": "Update Prices",
   "updatePricesEmptyListTooltip": "To update prices, the estimate must contain items",
-  "updatePricesNATooltip": "Update all Trade Service items with the latest prices from Trade Service. Manually set net prices and supplier prices will not be overwritten.",
-  "updatePricesUKTooltip": "Update all Luckins items with the latest prices from Luckins. Manually set net prices and supplier prices will not be overwritten.",
+  "updatePricesNATooltip": "Update all items with the latest prices from Trade Service and Item Library.\nManually set discounts, net prices and supplier prices will not be overwritten.",
+  "updatePricesUKTooltip": "Update all items with the latest prices from Luckins and Item Library.\nManually set discounts, net prices and supplier prices will not be overwritten.",
   "grid": {
     "originalItem": {
       "title": "Original Item",
