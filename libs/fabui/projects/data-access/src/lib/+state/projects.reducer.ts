@@ -84,6 +84,7 @@ export const projectsReducer = createReducer(
     error,
   })),
 
+  // Get latest Project color
   on(ProjectsActions.getLatestProjectColor, (state) => ({
     ...state,
     error: null,

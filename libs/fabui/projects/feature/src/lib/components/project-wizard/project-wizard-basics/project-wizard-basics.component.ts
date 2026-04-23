@@ -22,7 +22,7 @@ import { TDateISODateTime } from '@hcworkspace/fabui/shared/common/model';
 import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
 import { ModusWcFileDropzone } from '@trimble-oss/moduswebcomponents-angular';
 import { ColorPickerModule } from 'ngx-color-picker';
-import { skip } from 'rxjs';
+import { filter, skip, take } from 'rxjs';
 
 type BasicsFormGroup = FormGroup<{
   name: FormControl<string | null>;
@@ -125,10 +125,16 @@ export class ProjectWizardBasicsComponent {
       this.tcProjects = [...tcProjects];
     });
 
-    this.projectsFacade.latestProjectColor$.pipe(skip(1), takeUntilDestroyed()).subscribe((latestProjectColor) => {
-      this.suggestedProjectColor.set(this.getNextSequentialColor(latestProjectColor));
-    });
-    this.projectsFacade.getLatestProjectColor();
+    this.projectsFacade.latestProjectColor$
+      .pipe(
+        filter((color): color is string => color !== null),
+        take(1),
+        takeUntilDestroyed()
+      )
+      .subscribe((latestColor) => {
+        this.suggestedProjectColor.set(this.getNextSequentialColor(latestColor));
+      });
+    this.projectsFacade.getLatestProjectColor('projects.wizard-basics');
 
     this.pickListFacade.getPickList(['status', 'priority', 'projectType', 'materialType', 'shopOption']);
     this.pickListFacade.picklist$.pipe(takeUntilDestroyed()).subscribe((picklists) => {
