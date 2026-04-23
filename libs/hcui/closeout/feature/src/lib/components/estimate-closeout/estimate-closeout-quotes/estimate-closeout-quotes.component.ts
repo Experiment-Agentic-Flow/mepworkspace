@@ -381,20 +381,50 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
       };
     }, 100);
   }
-
+  
   // immediately validate and save the row when a cell edit is completed
   onEditorPreparing(event) {
     if (event.row.isNewRow) {
       this.focusedCell = { rowKey: event.row.data?.id, dataField: event.dataField };
     }
     if (event.parentType === 'dataRow' && event.row.isNewRow) {
+
+      // Capture the Enter keyboard event so onValueChanged can inspect it
+      let pendingEnterEvent: Event | null = null;
+
+      event.editorOptions.onKeyDown = (e) => {
+        if (e.event.key === 'Enter') {
+          pendingEnterEvent = e.event;
+        }
+      };
+
       const originalValueChange = event.editorOptions.onValueChanged;
 
       event.editorOptions.onValueChanged = (args: any) => {
-        // Call the original value change handler to update the grid's value
         originalValueChange.call(this, args);
 
-        // Manually save the row to trigger onRowUpdating, focus on correct edit field after redraw
+        // Before saving, check if there are any negative values
+        const grid = this.mepGrid.dxGrid.instance;
+        const newRow = grid.getVisibleRows().find((row) => row.isNewRow);
+        if (newRow) {
+          const data = newRow.data;
+          const validatedFields = ['cost', 'costAdjPercent', 'costAdjAmount', 'tax', 'overhead', 'markup'];
+          const hasNegative = validatedFields.some(
+            (field) => typeof data[field] === 'number' && data[field] < 0
+          );
+          if (hasNegative) {
+            // If Enter triggered this change, block the grid from closing/saving
+            if (pendingEnterEvent) {
+              pendingEnterEvent.stopPropagation();
+              pendingEnterEvent.preventDefault();
+              pendingEnterEvent = null;
+            }
+            return;
+          }
+        }
+
+        pendingEnterEvent = null;
+
         this.mepGrid.dxGrid.instance.saveEditData().then(() => {
           this.mepGrid.dxGrid.instance.repaint();
         });
@@ -413,9 +443,9 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
   private resetFocusedEditCell() {
     if (!this.focusedCell) return;
 
-    const focusedRow = (this.gridOptions.dataSource as DataSource)
-      .items()
-      .find((item) => item.id === this.focusedCell.rowKey);
+      const focusedRow = (this.gridOptions.dataSource as DataSource)
+        .items()
+        .find((item) => item.id === this.focusedCell.rowKey);
     if (!focusedRow) return;
 
     const focusedRowIndex = this.mepGrid.dxGrid.instance.getRowIndexByKey(focusedRow.id);
