@@ -108,7 +108,7 @@ export interface WorkPackage {
   /** Categorization tags */
   tags: string[];
 
-  /** Work area slugs - fabrication discipline/material categories (e.g. copper, threaded, pvc) */
+  /** Work area slugs - fabrication discipline/material categories (e.g. copper, carbon-steel, pvc) */
   workAreaSlugs: string[];
 
   /** Required materials for fabrication */
@@ -210,6 +210,15 @@ export const MATERIAL_COLORS: Record<Material, string> = {
   PVC: '#16a34a', // Green
   Alloy: '#7c3aed', // Purple
 };
+
+/**
+ * True when this work package has no fabrication scope tied to model content yet.
+ * Used for UX copy until the Work Packages page can link a 3D model and selections.
+ * When model linking exists, extend this (e.g. explicit linked-element count) instead of only counts.
+ */
+export function isWorkPackagePendingModelDefinition(workPackage: WorkPackage): boolean {
+  return workPackage.assemblyCount === 0 && workPackage.totalItems === 0;
+}
 
 /**
  * Check if a work package is urgent (due within 7 days)

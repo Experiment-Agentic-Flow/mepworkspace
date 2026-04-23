@@ -6,8 +6,10 @@ import {
   FocusNavigationContext,
   IFabItem,
   AssemblyFacade,
+  NavigationOriginService,
   ViewerIntegrationService,
   ViewerStateMachineService,
+  ModelClassificationService,
 } from '@hcworkspace/fabui-design/shared/data-access';
 import { Store } from '@ngrx/store';
 import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
@@ -27,8 +29,11 @@ export class ViewerFocusNavigationService {
   private readonly ngrxStore = inject(Store);
   private readonly viewerStateMachine = inject(ViewerStateMachineService);
   private readonly viewerIntegration = inject(ViewerIntegrationService);
+  private readonly navigationOrigin = inject(NavigationOriginService);
+  private readonly modelClassification = inject(ModelClassificationService);
 
   private pendingFocusContext: FocusNavigationContext | null = null;
+  private savedReturnModels: LoadedModelInfo[] = [];
 
   private collectLoadedModelsFn: () => LoadedModelInfo[] = () => [];
   private getModelPanel: () => {
@@ -54,6 +59,26 @@ export class ViewerFocusNavigationService {
 
   setLoadProjects(fn: () => void): void {
     this.loadProjectsFn = fn;
+  }
+
+  /** Focus "back" should return to the viewer with the same query params (e.g. projectId). */
+  private captureViewerAsFocusBackTarget(): void {
+    const qp = this.router.parseUrl(this.router.url).queryParams;
+    this.savedReturnModels = this.collectLoadedModelsFn();
+    this.navigationOrigin.setFocusReturnTarget(
+      ['/viewer-3d'],
+      { ...qp, restoreFromFocus: 'true' }
+    );
+  }
+
+  /**
+   * Retrieve and clear the models that were loaded before navigating to the focus page.
+   * Called by the main 3D viewer on return to auto-reload those models.
+   */
+  getAndClearReturnModels(): LoadedModelInfo[] {
+    const models = this.savedReturnModels;
+    this.savedReturnModels = [];
+    return models;
   }
 
   hasPendingFocusContext(): boolean {
@@ -115,15 +140,24 @@ export class ViewerFocusNavigationService {
     const assemblies = await firstValueFrom(this.assemblyFacade.allAssemblies$);
     const workPackages = await firstValueFrom(this.assemblyFacade.allWorkPackages$);
 
+    // Inline WP expansion on the 3D page sets soft-focus (ghost non-WP geometry). That flag
+    // persists across navigation; on the Focus page we want silent-filter to use applyFilter
+    // (isolate focused WP / assembly) instead of ghosting the whole model.
+    this.viewerStateMachine.softFocusMode.set(false);
+
     if (ctx.focusType === 'workPackage' && ctx.workPackageId) {
       this.viewerStateMachine.focusWorkPackage(ctx.workPackageId, ctx.workPackageName);
-      await this.viewerStateMachine.applyVisualRules(this.viewerIntegration, assemblies, workPackages);
+      await this.viewerStateMachine.applyVisualRules(this.viewerIntegration, assemblies, workPackages, {
+        autoZoomDelayMs: 450,
+      });
       this.toastService.success(`Focused on work package "${ctx.workPackageName}"`);
     } else if (ctx.assemblyId) {
       const target = assemblies.find((a) => a.id === ctx.assemblyId);
       if (target) {
         this.viewerStateMachine.focusAssembly(ctx.assemblyId!, ctx.assemblyName);
-        await this.viewerStateMachine.applyVisualRules(this.viewerIntegration, assemblies, workPackages);
+        await this.viewerStateMachine.applyVisualRules(this.viewerIntegration, assemblies, workPackages, {
+          autoZoomDelayMs: 450,
+        });
         this.toastService.success(`Focused on assembly "${ctx.assemblyName}"`);
       } else {
         this.toastService.warning(
@@ -151,7 +185,7 @@ export class ViewerFocusNavigationService {
       return;
     }
 
-    const models = this.collectLoadedModelsFn();
+    const models = this.collectNonReferenceModels();
     if (models.length === 0) {
       this.toastService.warning('No models loaded. Load a model before opening Focus.');
       return;
@@ -161,6 +195,7 @@ export class ViewerFocusNavigationService {
       focusType: 'assembly',
       trimbleConnectProjectId: project.id,
       models,
+      bomScheduleModels: this.collectLoadedModelsFn(),
       assemblyId: assembly.id,
       assemblyName: assembly.name,
       assemblyItemIds: assembly.itemIds ?? [],
@@ -172,6 +207,7 @@ export class ViewerFocusNavigationService {
     };
 
     this.focusNavigationContext.setContext(ctx);
+    this.captureViewerAsFocusBackTarget();
     this.router.navigate(['/focus'], { queryParams: { focusContext: 'true' } });
   }
 
@@ -182,7 +218,7 @@ export class ViewerFocusNavigationService {
       return;
     }
 
-    const models = this.collectLoadedModelsFn();
+    const models = this.collectNonReferenceModels();
     if (models.length === 0) {
       this.toastService.warning('No models loaded. Load a model before opening Focus.');
       return;
@@ -214,6 +250,7 @@ export class ViewerFocusNavigationService {
       focusType: 'workPackage',
       trimbleConnectProjectId: project.id,
       models,
+      bomScheduleModels: this.collectLoadedModelsFn(),
       workPackageId: wp.id,
       workPackageName: wp.name,
       workPackageAssemblies: wpAssemblies,
@@ -221,10 +258,20 @@ export class ViewerFocusNavigationService {
     };
 
     this.focusNavigationContext.setContext(ctx);
+    this.captureViewerAsFocusBackTarget();
     this.router.navigate(['/focus'], { queryParams: { focusContext: 'true' } });
   }
 
   collectLoadedModels(): LoadedModelInfo[] {
     return this.collectLoadedModelsFn();
+  }
+
+  /** Loaded models excluding reference overlays — used for Focus page context. */
+  private collectNonReferenceModels(): LoadedModelInfo[] {
+    const projectId = this.getModelPanel()?.selectedProject?.()?.id ?? null;
+    return this.collectLoadedModelsFn().filter((model) => {
+      const t = this.modelClassification.getViewerClassification(projectId, model.modelId, model.modelName);
+      return t !== 'reference';
+    });
   }
 }

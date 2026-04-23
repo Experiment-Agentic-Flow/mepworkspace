@@ -89,8 +89,9 @@ export class WorkPackagesTableComponent implements AfterViewInit {
   readonly pageSizes = [25, 50, 100];
   readonly skeletonRows = Array.from({ length: 10 }, (_, i) => i);
 
+  // Bump version when column defs/layout change or saved state becomes corrupt (e.g. 0-width scroll pane).
   readonly gridStorageKey = computed(() =>
-    this.hideProjectColumn() ? 'wp-grid-project-v4' : 'wp-grid-master-v4'
+    this.hideProjectColumn() ? 'wp-grid-project-v5' : 'wp-grid-master-v5'
   );
 
   // Highlighted row for scroll-to animation
@@ -169,7 +170,11 @@ export class WorkPackagesTableComponent implements AfterViewInit {
     this.selectionChange.emit(new Set(e.selectedRowKeys));
   }
 
-  onRowClicked(e: { data?: WorkPackage }): void {
+  onRowClicked(e: { data?: WorkPackage; event?: Event }): void {
+    const target = e.event?.target as HTMLElement | undefined;
+    if (target?.closest('.dx-command-select') || target?.closest('.dx-select-checkbox')) {
+      return;
+    }
     if (e.data) {
       this.rowClick.emit(e.data);
     }

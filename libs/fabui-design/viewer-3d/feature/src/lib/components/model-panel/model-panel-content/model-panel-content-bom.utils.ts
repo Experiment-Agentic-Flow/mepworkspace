@@ -1,4 +1,6 @@
-import { BOMItem } from '../../bom-panel/bom.models';
+import { IFabItem } from '@hcworkspace/fabui-design/shared/data-access';
+
+import { BOMAssembly, BOMItem, WorkPackage } from '../../bom-panel/bom.models';
 import { ModelPanelBomPart } from './model-panel-content.models';
 
 export function formatDimensionFromMillimeters(mm: number): string {
@@ -38,7 +40,74 @@ export function mapMockBomItemsToPanelParts(items: BOMItem[]): ModelPanelBomPart
     area: item.area,
     zone: item.zone,
     type: item.category,
+    revitElementIds: item.revitElementIds,
   }));
+}
+
+/**
+ * Maps schedule/BOM rows (Westminster asset or mock `BOMItem[]`) into filter-panel rows with Revit IDs for 3D visibility.
+ */
+export function mapWestminsterBomItemsToPanelParts(items: BOMItem[]): ModelPanelBomPart[] {
+  return items.map((item) => {
+    const props = item.properties ?? {};
+    const systemAbbrev =
+      (props['systemAbbreviation'] as string | undefined) ||
+      (props['System Abbreviation'] as string | undefined) ||
+      (props['system'] as string | undefined);
+
+    const sourceModel = item.sourceModels?.[0];
+    return {
+      id: item.id,
+      globalId: item.globalId,
+      externalId: item.globalId,
+      modelId: sourceModel?.modelId,
+      modelName: sourceModel?.modelName,
+      partNumber: item.partNumber,
+      name: item.name,
+      familyName: item.familyName,
+      dimensions: item.size || item.length?.toString() || '-',
+      size: item.size || '-',
+      length: item.length,
+      material: String(item.materialSpecification || props.material || '-'),
+      properties: item.properties,
+      category: item.category,
+      status: item.status,
+      workPackageId: item.workPackageId,
+      workPackageName: item.workPackageName,
+      spoolId: item.spoolId,
+      spoolName: item.spoolName,
+      assemblyId: item.assemblyId,
+      assemblyName: item.assemblyName,
+      floor: item.floor,
+      area: item.area,
+      zone: item.zone,
+      type: item.category,
+      system: systemAbbrev,
+      revitElementIds: item.revitElementIds,
+    };
+  });
+}
+
+export function workPackagesToFabItems(workPackages: WorkPackage[]): IFabItem[] {
+  return workPackages.map(
+    (wp): IFabItem => ({
+      fabItemType: 'wp',
+      id: wp.id,
+      name: wp.name,
+      itemIds: wp.itemIds,
+    }),
+  );
+}
+
+export function bomAssembliesToFabItems(assemblies: BOMAssembly[]): IFabItem[] {
+  return assemblies.map(
+    (a): IFabItem => ({
+      fabItemType: 'assembly',
+      id: a.id,
+      name: a.name,
+      itemIds: a.itemIds,
+    }),
+  );
 }
 
 export function getUniquePartTypes(parts: ModelPanelBomPart[]): string[] {

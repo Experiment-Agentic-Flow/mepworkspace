@@ -2,7 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import * as AssemblyItemsAction from './assembly-items.actions';
 import { AssemblyItemsFacade } from './assembly-items.facade';
-import { CalculationBaseType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyCategory, CalculationBaseType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import * as AssemblyTakeoffQuery from '../assembly-takeoff.selectors';
 
 describe('AssemblyFacade', () => {
   beforeEach(() => {
@@ -54,6 +55,18 @@ describe('AssemblyFacade', () => {
       subject.libraryItemAdded('abc', 'cat');
 
       expect(dispatchSpy).toHaveBeenCalledWith(AssemblyItemsAction.assemblyLibraryItemAdded({itemId: 'abc', catalog: 'cat'}));
+    });
+  });
+
+  describe('Assembly Added', () => {
+    it('should dispatch the assemblyItemsAdded action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch').mockImplementation();
+
+      const subject = TestBed.inject(AssemblyItemsFacade);
+      subject.assemblyAdded('abc', 'cat');
+
+      expect(dispatchSpy).toHaveBeenCalledWith(AssemblyItemsAction.assemblyAdded({itemId: 'abc', catalog: 'cat'}));
     });
   });
 
@@ -122,6 +135,17 @@ describe('AssemblyFacade', () => {
       expect(dispatchSpy).toHaveBeenCalledWith(
         AssemblyItemsAction.assemblyItemCalculationBaseChanged({ assemblyItemId: '111', calculationBase: CalculationBaseType.Count })
       );
+    });
+  });
+
+  describe('assemblyCategory', () => {
+    it('should emit the currently takeoff context', () => {
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyCategory, AssemblyCategory.Specialized);
+
+      const subject = TestBed.inject(AssemblyItemsFacade);
+      
+      expect(subject.assemblyCategory()).toEqual(AssemblyCategory.Specialized);
     });
   });
 });

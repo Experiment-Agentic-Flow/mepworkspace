@@ -213,8 +213,7 @@ export class WorkPackagesFilterPanelContentComponent {
     // Work Area Filter
     const workAreaOptions = [
       { value: 'copper', label: 'Copper' },
-      { value: 'threaded', label: 'Threaded' },
-      { value: 'welded', label: 'Welded' },
+      { value: 'carbon-steel', label: 'Carbon Steel' },
       { value: 'pvc', label: 'PVC' },
       { value: 'hangers', label: 'Hangers' },
       { value: 'duct', label: 'Duct' },
