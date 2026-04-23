@@ -187,6 +187,8 @@
     "previousResult": "Résultat précédent",
     "nextResult": "Résultat suivant",
     "searchAllDrawings": "Rechercher tous les dessins",
+    "resultsOnAllDrawings": "Résultats sur tous les tirages",
+    "filterDrawings": "Filtrer les dessins",
     "of": "sur",
     "toast": {
       "warning": {

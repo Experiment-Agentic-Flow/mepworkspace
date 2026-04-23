@@ -187,6 +187,8 @@
     "previousResult": "Vorige resultaat",
     "nextResult": "Volgende resultaat",
     "searchAllDrawings": "Zoek alle tekeningen",
+    "resultsOnAllDrawings": "Resultaten in alle tekeningen",
+    "filterDrawings": "Tekeningen filteren",
     "of": "van",
     "toast": {
       "warning": {

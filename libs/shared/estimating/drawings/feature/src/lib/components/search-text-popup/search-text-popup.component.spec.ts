@@ -1,10 +1,13 @@
 import { ApplicationRef, Component, Input, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { MockService } from 'ng-mocks';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
+import { MOCK_DRAWING_OCR_RESULTS } from './mock-drawing-ocr-results';
 
 @Component({ selector: 'svg-icon', template: '', standalone: true })
 class SvgIconStubComponent {
@@ -12,11 +15,16 @@ class SvgIconStubComponent {
 }
 import { SearchTextPopupComponent } from './search-text-popup.component';
 
+function createMockDrawing(id: string, name: string): Drawing {
+  return { id, name, order: 0 } as Drawing;
+}
+
 describe('SearchTextPopupComponent', () => {
   let fixture: ComponentFixture<SearchTextPopupComponent>;
   let component: SearchTextPopupComponent;
   const isSearchTextVisibleSignal = signal(false);
   const loadedDrawingId$ = new BehaviorSubject<string>('DWG-001');
+  const allActiveDrawings$ = new BehaviorSubject<Drawing[]>([]);
 
   const sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
     isSearchTextVisible: isSearchTextVisibleSignal,
@@ -24,6 +32,10 @@ describe('SearchTextPopupComponent', () => {
     loadedDrawingId$: loadedDrawingId$.asObservable(),
     highlightOcrSearchResults: jest.fn(),
     clearOcrSearchHighlights: jest.fn(),
+  });
+
+  const drawingsFacadeMock = MockService(DrawingsFacade, {
+    allActiveDrawings$: allActiveDrawings$.asObservable(),
   });
 
   beforeEach(async () => {
@@ -39,6 +51,8 @@ describe('SearchTextPopupComponent', () => {
                   of: 'of',
                   previousResult: 'Previous result',
                   searchAllDrawings: 'Search all drawings',
+                  filterDrawings: 'Filter drawings',
+                  resultsOnAllDrawings: 'Results on all drawings',
                   searchText: 'Text search',
                 },
               },
@@ -50,7 +64,10 @@ describe('SearchTextPopupComponent', () => {
           },
         }),
       ],
-      providers: [{ provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi }],
+      providers: [
+        { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
+        { provide: DrawingsFacade, useValue: drawingsFacadeMock },
+      ],
     })
       .overrideComponent(SearchTextPopupComponent, {
         remove: { imports: [AngularSvgIconModule] },
@@ -428,13 +445,14 @@ describe('SearchTextPopupComponent', () => {
       expect(component.searchResultMatches().length).toBe(component.searchResultsTotal());
     });
 
-    it('should match elements across multiple drawings', () => {
+    it('should attribute all matches to the current drawing', () => {
       component.searchText.set('panel');
 
       component.performSearch();
 
       const uniqueDrawingIds = new Set(component.searchResultMatches().map((m) => m.drawingId));
-      expect(uniqueDrawingIds.size).toBeGreaterThan(1);
+      expect(uniqueDrawingIds.size).toBe(1);
+      expect(uniqueDrawingIds.has('DWG-001')).toBe(true);
     });
 
     it('should perform case-insensitive search', () => {
@@ -570,6 +588,444 @@ describe('SearchTextPopupComponent', () => {
 
       // Effect runs but highlights is empty — still calls with empty array and -1
       expect(sharedGraphicalTakeoffApi.highlightOcrSearchResults).toHaveBeenCalledWith([], -1);
+    });
+
+    it('should use active index 0 when the active result belongs to a different drawing than current', () => {
+      const element1 = MOCK_DRAWING_OCR_RESULTS[0].ocrElements![0];
+      const element2 = MOCK_DRAWING_OCR_RESULTS[1].ocrElements![0];
+      // Set up: two matches, first from DWG-001 (current), second from DWG-002 (not current)
+      component.searchResultMatches.set([
+        { drawingId: 'DWG-001', element: element1 },
+        { drawingId: 'DWG-002', element: element2 },
+      ]);
+      component.searchResultsTotal.set(2);
+      component.currentResultIndex.set(2); // active global result is from DWG-002
+      fixture.detectChanges();
+
+      // currentDrawingId() is 'DWG-001'; activeGlobal.drawingId is 'DWG-002' → mismatch → returns index 0
+      expect(sharedGraphicalTakeoffApi.highlightOcrSearchResults).toHaveBeenCalledWith(
+        expect.arrayContaining([expect.objectContaining({ boundingBox: expect.any(Array) })]),
+        0
+      );
+    });
+
+    it('should use active index 0 when activeGlobal is out of bounds of searchResultMatches', () => {
+      const element1 = MOCK_DRAWING_OCR_RESULTS[0].ocrElements![0];
+      // One match for the current drawing
+      component.searchResultMatches.set([{ drawingId: 'DWG-001', element: element1 }]);
+      component.searchResultsTotal.set(1);
+      component.currentResultIndex.set(100); // searchResultMatches()[99] is undefined
+      fixture.detectChanges();
+
+      // !activeGlobal is true → returns 0
+      expect(sharedGraphicalTakeoffApi.highlightOcrSearchResults).toHaveBeenCalledWith(
+        expect.arrayContaining([expect.objectContaining({ boundingBox: expect.any(Array) })]),
+        0
+      );
+    });
+  });
+
+  describe('handleSearchAllDrawingsClick', () => {
+    it('should not start search when search has not been performed', () => {
+      component.handleSearchAllDrawingsClick();
+
+      expect(component.isSearchingAllDrawings()).toBe(false);
+      expect(component.isAllDrawingsDropdownOpen()).toBe(false);
+    });
+
+    it('should start searching when search has been performed and all-drawings search not yet done', () => {
+      component.searchText.set('panel');
+      component.performSearch();
+
+      component.handleSearchAllDrawingsClick();
+
+      expect(component.isSearchingAllDrawings()).toBe(true);
+    });
+
+    it('should do nothing when already searching all drawings', () => {
+      component.searchText.set('panel');
+      component.performSearch();
+      component.handleSearchAllDrawingsClick();
+      expect(component.isSearchingAllDrawings()).toBe(true);
+
+      component.handleSearchAllDrawingsClick();
+
+      expect(component.isSearchingAllDrawings()).toBe(true);
+    });
+
+    it('should open dropdown when all-drawings search already done and dropdown is closed', () => {
+      jest.useFakeTimers();
+      allActiveDrawings$.next([createMockDrawing('d1', 'Drawing 1')]);
+      component.searchText.set('panel');
+      component.performSearch();
+      component.handleSearchAllDrawingsClick();
+      jest.runAllTimers();
+      fixture.detectChanges();
+      component.closeAllDrawingsDropdown();
+
+      component.handleSearchAllDrawingsClick();
+
+      expect(component.isAllDrawingsDropdownOpen()).toBe(true);
+      jest.useRealTimers();
+    });
+
+    it('should close dropdown when all-drawings search already done and dropdown is open', () => {
+      jest.useFakeTimers();
+      allActiveDrawings$.next([createMockDrawing('d1', 'Drawing 1')]);
+      component.searchText.set('panel');
+      component.performSearch();
+      component.handleSearchAllDrawingsClick();
+      jest.runAllTimers();
+      fixture.detectChanges();
+      expect(component.isAllDrawingsDropdownOpen()).toBe(true);
+
+      component.handleSearchAllDrawingsClick();
+
+      expect(component.isAllDrawingsDropdownOpen()).toBe(false);
+      jest.useRealTimers();
+    });
+  });
+
+  describe('searchAllDrawings (via handleSearchAllDrawingsClick)', () => {
+    beforeEach(() => {
+      allActiveDrawings$.next([
+        createMockDrawing('real-d1', 'Trimble WCO page 1'),
+        createMockDrawing('real-d2', 'Trimble WCO page 2'),
+        createMockDrawing('real-d3', 'Trimble WCO page 3'),
+        createMockDrawing('real-d4', 'Trimble WCO page 4'),
+      ]);
+    });
+
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    it('should set isSearchingAllDrawings to true while waiting', () => {
+      jest.useFakeTimers();
+      component.searchText.set('panel');
+      component.performSearch();
+
+      component.handleSearchAllDrawingsClick();
+
+      expect(component.isSearchingAllDrawings()).toBe(true);
+      jest.runAllTimers();
+    });
+
+    it('should set isSearchingAllDrawings to false after search completes', () => {
+      jest.useFakeTimers();
+      component.searchText.set('panel');
+      component.performSearch();
+
+      component.handleSearchAllDrawingsClick();
+      jest.runAllTimers();
+      fixture.detectChanges();
+
+      expect(component.isSearchingAllDrawings()).toBe(false);
+    });
+
+    it('should set allDrawingsTotalCount after search completes', () => {
+      jest.useFakeTimers();
+      component.searchText.set('panel');
+      component.performSearch();
+
+      component.handleSearchAllDrawingsClick();
+      jest.runAllTimers();
+      fixture.detectChanges();
+
+      expect(component.allDrawingsTotalCount()).toBeGreaterThan(0);
+      expect(component.hasAllDrawingsSearchBeenPerformed()).toBe(true);
+    });
+
+    it('should open the dropdown after search completes', () => {
+      jest.useFakeTimers();
+      component.searchText.set('panel');
+      component.performSearch();
+
+      component.handleSearchAllDrawingsClick();
+      jest.runAllTimers();
+      fixture.detectChanges();
+
+      expect(component.isAllDrawingsDropdownOpen()).toBe(true);
+    });
+
+    it('should populate allDrawingsResults with drawings that have results', () => {
+      jest.useFakeTimers();
+      component.searchText.set('panel');
+      component.performSearch();
+
+      component.handleSearchAllDrawingsClick();
+      jest.runAllTimers();
+      fixture.detectChanges();
+
+      expect(component.allDrawingsResults().length).toBeGreaterThan(0);
+      component.allDrawingsResults().forEach((r) => {
+        expect(r.count).toBeGreaterThan(0);
+        expect(r.drawing).toBeTruthy();
+      });
+    });
+
+    it('should render badge with total count after search completes', () => {
+      jest.useFakeTimers();
+      showPopup();
+      component.searchText.set('panel');
+      component.performSearch();
+
+      component.handleSearchAllDrawingsClick();
+      jest.runAllTimers();
+      fixture.detectChanges();
+
+      const badge = fixture.nativeElement.querySelector('.search-all-drawings-badge');
+      expect(badge).toBeTruthy();
+      expect(badge.textContent.trim()).not.toBe('');
+    });
+
+    it('should render the dropdown panel after search completes', () => {
+      jest.useFakeTimers();
+      showPopup();
+      component.searchText.set('panel');
+      component.performSearch();
+
+      component.handleSearchAllDrawingsClick();
+      jest.runAllTimers();
+      fixture.detectChanges();
+
+      const panel = fixture.nativeElement.querySelector('.search-all-drawings-panel');
+      expect(panel).toBeTruthy();
+    });
+
+    it('should render "Results on all drawings" header in dropdown', () => {
+      jest.useFakeTimers();
+      showPopup();
+      component.searchText.set('panel');
+      component.performSearch();
+
+      component.handleSearchAllDrawingsClick();
+      jest.runAllTimers();
+      fixture.detectChanges();
+
+      const header = fixture.nativeElement.querySelector('.search-all-drawings-header');
+      expect(header.textContent.trim()).toBe('Results on all drawings');
+    });
+
+    it('should render drawing rows with result counts in dropdown', () => {
+      jest.useFakeTimers();
+      showPopup();
+      component.searchText.set('panel');
+      component.performSearch();
+
+      component.handleSearchAllDrawingsClick();
+      jest.runAllTimers();
+      fixture.detectChanges();
+
+      const items = fixture.nativeElement.querySelectorAll('.search-all-drawings-item');
+      expect(items.length).toBeGreaterThan(0);
+    });
+
+    it('should render the spinner inside the button while searching', () => {
+      jest.useFakeTimers();
+      showPopup();
+      component.searchText.set('panel');
+      component.performSearch();
+
+      component.handleSearchAllDrawingsClick();
+      fixture.detectChanges(); // detectChanges WHILE isSearchingAllDrawings is true
+
+      const spinner = fixture.nativeElement.querySelector('.search-all-drawings-spinner');
+      expect(spinner).toBeTruthy();
+      jest.runAllTimers();
+      jest.useRealTimers();
+    });
+
+    it('should not abort results when searchAborted is false', () => {
+      jest.useFakeTimers();
+      component.searchText.set('panel');
+      component.performSearch();
+
+      component.handleSearchAllDrawingsClick();
+      jest.runAllTimers();
+      fixture.detectChanges();
+
+      expect(component.allDrawingsTotalCount()).not.toBeNull();
+    });
+
+    it('should exclude drawings with zero matches from allDrawingsResults', () => {
+      // 'HVAC' only appears in the first mock drawing (DWG-001)
+      jest.useFakeTimers();
+      component.searchText.set('HVAC');
+      component.performSearch();
+
+      component.handleSearchAllDrawingsClick();
+      jest.runAllTimers();
+      fixture.detectChanges();
+
+      const results = component.allDrawingsResults();
+      expect(results.length).toBe(1);
+      expect(results[0].count).toBeGreaterThan(0);
+    });
+
+    it('should abort results when clearSearch is called before timer fires', () => {
+      jest.useFakeTimers();
+      component.searchText.set('panel');
+      component.performSearch();
+      component.handleSearchAllDrawingsClick();
+
+      component.clearSearch();
+      jest.runAllTimers();
+      fixture.detectChanges();
+
+      expect(component.allDrawingsTotalCount()).toBeNull();
+      expect(component.isSearchingAllDrawings()).toBe(false);
+    });
+  });
+
+  describe('closeAllDrawingsDropdown', () => {
+    it('should set isAllDrawingsDropdownOpen to false', () => {
+      jest.useFakeTimers();
+      allActiveDrawings$.next([createMockDrawing('d1', 'Drawing 1')]);
+      component.searchText.set('panel');
+      component.performSearch();
+      component.handleSearchAllDrawingsClick();
+      jest.runAllTimers();
+      fixture.detectChanges();
+      expect(component.isAllDrawingsDropdownOpen()).toBe(true);
+
+      component.closeAllDrawingsDropdown();
+
+      expect(component.isAllDrawingsDropdownOpen()).toBe(false);
+      jest.useRealTimers();
+    });
+
+    it('should close the dropdown when backdrop is clicked', () => {
+      jest.useFakeTimers();
+      allActiveDrawings$.next([createMockDrawing('d1', 'Drawing 1')]);
+      showPopup();
+      component.searchText.set('panel');
+      component.performSearch();
+      component.handleSearchAllDrawingsClick();
+      jest.runAllTimers();
+      fixture.detectChanges();
+
+      const backdrop = fixture.nativeElement.querySelector('.search-all-drawings-backdrop');
+      backdrop.click();
+      fixture.detectChanges();
+
+      expect(component.isAllDrawingsDropdownOpen()).toBe(false);
+      expect(fixture.nativeElement.querySelector('.search-all-drawings-panel')).toBeNull();
+      jest.useRealTimers();
+    });
+  });
+
+  describe('allDrawingsFilter', () => {
+    beforeEach(() => {
+      jest.useFakeTimers();
+      allActiveDrawings$.next([
+        createMockDrawing('real-d1', 'HVAC Drawing'),
+        createMockDrawing('real-d2', 'Electrical Drawing'),
+        createMockDrawing('real-d3', 'Plumbing Drawing'),
+        createMockDrawing('real-d4', 'Fire Protection Drawing'),
+      ]);
+      component.searchText.set('panel');
+      component.performSearch();
+      component.handleSearchAllDrawingsClick();
+      jest.runAllTimers();
+      fixture.detectChanges();
+    });
+
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    it('should return all results when filter is empty', () => {
+      component.allDrawingsFilter.set('');
+
+      expect(component.filteredDrawingsWithResults()).toEqual(component.allDrawingsResults());
+    });
+
+    it('should filter results by drawing name when filter is set', () => {
+      const allResults = component.allDrawingsResults();
+      component.allDrawingsFilter.set('hvac');
+
+      const filtered = component.filteredDrawingsWithResults();
+      expect(filtered.length).toBeLessThanOrEqual(allResults.length);
+      filtered.forEach((r) => {
+        expect(r.drawing.name.toLowerCase()).toContain('hvac');
+      });
+    });
+
+    it('should return empty list when filter matches no drawing names', () => {
+      component.allDrawingsFilter.set('xyznonexistent');
+
+      expect(component.filteredDrawingsWithResults()).toHaveLength(0);
+    });
+  });
+
+  describe('clearSearch with allDrawings state', () => {
+    it('should reset allDrawingsTotalCount when clearing', () => {
+      jest.useFakeTimers();
+      allActiveDrawings$.next([createMockDrawing('d1', 'Drawing 1')]);
+      component.searchText.set('panel');
+      component.performSearch();
+      component.handleSearchAllDrawingsClick();
+      jest.runAllTimers();
+      fixture.detectChanges();
+      expect(component.hasAllDrawingsSearchBeenPerformed()).toBe(true);
+
+      component.clearSearch();
+
+      expect(component.allDrawingsTotalCount()).toBeNull();
+      expect(component.hasAllDrawingsSearchBeenPerformed()).toBe(false);
+      jest.useRealTimers();
+    });
+
+    it('should close the all-drawings dropdown when clearing', () => {
+      jest.useFakeTimers();
+      allActiveDrawings$.next([createMockDrawing('d1', 'Drawing 1')]);
+      component.searchText.set('panel');
+      component.performSearch();
+      component.handleSearchAllDrawingsClick();
+      jest.runAllTimers();
+      fixture.detectChanges();
+      expect(component.isAllDrawingsDropdownOpen()).toBe(true);
+
+      component.clearSearch();
+
+      expect(component.isAllDrawingsDropdownOpen()).toBe(false);
+      jest.useRealTimers();
+    });
+
+    it('should reset allDrawingsResults when clearing', () => {
+      jest.useFakeTimers();
+      allActiveDrawings$.next([createMockDrawing('d1', 'Drawing 1')]);
+      component.searchText.set('panel');
+      component.performSearch();
+      component.handleSearchAllDrawingsClick();
+      jest.runAllTimers();
+      fixture.detectChanges();
+
+      component.clearSearch();
+
+      expect(component.allDrawingsResults()).toHaveLength(0);
+      jest.useRealTimers();
+    });
+  });
+
+  describe('performSearch resets allDrawings state', () => {
+    it('should reset allDrawingsTotalCount when a new performSearch is called', () => {
+      jest.useFakeTimers();
+      allActiveDrawings$.next([createMockDrawing('d1', 'Drawing 1')]);
+      component.searchText.set('panel');
+      component.performSearch();
+      component.handleSearchAllDrawingsClick();
+      jest.runAllTimers();
+      fixture.detectChanges();
+      expect(component.hasAllDrawingsSearchBeenPerformed()).toBe(true);
+
+      component.searchText.set('duct');
+      component.performSearch();
+
+      expect(component.allDrawingsTotalCount()).toBeNull();
+      expect(component.isAllDrawingsDropdownOpen()).toBe(false);
+      jest.useRealTimers();
     });
   });
 });

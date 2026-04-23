@@ -6,7 +6,7 @@ export const MOCK_DRAWING_OCR_RESULTS: DrawingOcrResult[] = [
     ocrFullText:
       'HVAC PANEL SCHEDULE UNIT-1 Supply Air Duct 24x12 Return Air Duct 18x10 Panel HP-1A Circuit Breaker 20A THERMOSTAT T-101 DIFFUSER 12x12 CFM 350 Fire Damper FD-1 Volume Damper VD-3 90 Degree Elbow 24x12 45 Degree Elbow 18x10 Reducer 24x12 to 18x10 Eccentric Reducer R-1 Concentric Reducer R-2',
     ocrElements: [
-      { text: 'HVAC', type: 'word', pageNumber: 1, confidence: 0.98, boundingBox: [100, 200, 160, 220] },
+      { text: 'HVAC', type: 'word', pageNumber: 2, confidence: 0.98, boundingBox: [100, 200, 160, 220] },
       { text: 'PANEL', type: 'word', pageNumber: 1, confidence: 0.97, boundingBox: [170, 200, 240, 220] },
       { text: 'SCHEDULE', type: 'word', pageNumber: 1, confidence: 0.96, boundingBox: [250, 200, 350, 220] },
       { text: 'UNIT-1', type: 'word', pageNumber: 1, confidence: 0.95, boundingBox: [100, 240, 170, 260] },
