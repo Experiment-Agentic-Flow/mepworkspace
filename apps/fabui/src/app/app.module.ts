@@ -52,7 +52,7 @@ import { projectsConfig } from './module-configs/projects.config';
 
 import { FabuiProjectsDataAccessModule, ProjectsDataAccessConfig } from '@hcworkspace/fabui/projects/data-access';
 import { FabuiApiMessagesDataAccessModule } from '@hcworkspace/fabui/shared/api-messages/data-access';
-import { FabuiWebStorageDataAccessModule } from '@hcworkspace/fabui/shared/web-storage/data-access';
+import { provideWebStorage } from '@hcworkspace/fabui/shared/web-storage/data-access';
 import {
   FabuiPickListDataAccessModule,
   PickListDataAccessConfig,
@@ -105,7 +105,6 @@ import { API_SERVICE_BASE_URI } from './tokens';
     ConnectionInterruptedComponent,
 
     FabuiApiMessagesDataAccessModule.forRoot(apiMessagesConfig),
-    FabuiWebStorageDataAccessModule.forRoot(webStorageConfig),
     FabuiProjectsDataAccessModule,
     FabuiPickListDataAccessModule,
     FabuiTagsDataAccessModule,
@@ -150,6 +149,7 @@ import { API_SERVICE_BASE_URI } from './tokens';
       useFactory: (corsaApiUrl: string): Viewer3DDataAccessConfig => ({ corsaApiUrl }),
       deps: [API_SERVICE_BASE_URI],
     },
+    provideWebStorage(webStorageConfig),
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   bootstrap: [AppComponent],
