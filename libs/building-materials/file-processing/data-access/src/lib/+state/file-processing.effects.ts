@@ -233,10 +233,10 @@ export class FileProcessingEffects {
       ofType(FileProcessingActions.confirmCalculations),
       exhaustMap(({ fileId }) =>
         this.calculationsService.confirmCalculations(fileId).pipe(
+          map(() => FileProcessingActions.confirmCalculationsSuccess()),
           tap(() => {
             this.router.navigate(['/file-processing', fileId, 'raw-data']);
           }),
-          map(() => FileProcessingActions.confirmCalculationsSuccess()),
           catchError((error) =>
             of(
               FileProcessingActions.confirmCalculationsFailure({
