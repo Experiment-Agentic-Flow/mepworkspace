@@ -332,6 +332,31 @@ describe('FileProcessingStepHeaderComponent', () => {
     );
   });
 
+  it('should navigate to next step when on RawDataTransformation step', () => {
+    fileProcessingJobSubject.next({
+      activeStep: FileJobStepName.RawDataTransformation,
+      steps: [{ name: FileJobStepName.RawDataTransformation, status: FileJobStepStatus.Completed }],
+    } as FileJob);
+
+    fixture = TestBed.createComponent(FileProcessingStepHeaderComponent);
+    component = fixture.componentInstance;
+    mockFacade = TestBed.inject(FileProcessingFacade) as jest.Mocked<FileProcessingFacade>;
+    router = TestBed.inject(Router) as jest.Mocked<Router>;
+    fixture.detectChanges();
+    
+    mockFacade.saveAndConfirmFileMapping.mockClear();
+    router.navigate.mockClear();
+
+    component.onContinue();
+
+    expect(component.currentStep()).toBe(ProcessingStep.MatchingComparison);
+    expect(router.navigate).toHaveBeenCalledWith(
+      [ProcessingStep.MatchingComparison],
+      expect.objectContaining({ relativeTo: expect.anything() })
+    );
+    expect(mockFacade.saveAndConfirmFileMapping).not.toHaveBeenCalled();
+  });
+
   it('should open required fields popup', () => {
     expect(component.isRequiredFieldsPopupOpen()).toBe(false);
 

@@ -169,21 +169,25 @@ export class FileProcessingStepHeaderComponent implements OnInit {
     if (currentIndex < 0 || currentIndex >= this.workflowSteps.length - 1) {
       return;
     }
-  
+
     if (this.currentStep() === ProcessingStep.BusinessRules) {
       const fileIdParam = this.fileId()?.fileId;
       const currentStatus = this.currentStepStatus();
-      
+
       if (fileIdParam && currentStatus === FileJobStepStatus.InProgress) {
         this.fileProcessingFacade.confirmCalculations(fileIdParam);
       } else {
         this.navigateToStep(this.workflowSteps[currentIndex + 1]);
       }
-    } 
+    }
 
     if (this.currentStep() === ProcessingStep.Mapping) {
       this.isSaving.set(true);
       this.fileProcessingFacade.saveAndConfirmFileMapping();
+    }
+
+    if (this.currentStep() === ProcessingStep.RawDataTransformation) {
+      this.navigateToStep(this.workflowSteps[currentIndex + 1]);
     }
   }
 
