@@ -2,7 +2,9 @@ import { DestroyRef, inject, Injectable, Signal, signal, WritableSignal } from '
 import { WebStorageBehavior, WebStorageContext, WEB_STORAGE_SCOPE } from '@hcworkspace/fabui/shared/web-storage/model';
 import { WebStorageDataAccessConfig } from '../config/web-storage.config';
 
-@Injectable()
+@Injectable({
+  providedIn: 'root',
+})
 export class WebStorageService {
   private readonly dataAccessConfig: WebStorageDataAccessConfig = inject(WebStorageDataAccessConfig);
   private readonly scopeContexts: WebStorageContext<unknown>[] | null = inject(WEB_STORAGE_SCOPE, { optional: true });
