@@ -50,5 +50,9 @@
 }
 
 @if (drawingToRestore(); as _drawingToRestore) {
-  <mep-restore-drawing [drawings]="[_drawingToRestore]" (done)="drawingToRestore.set(undefined)" />
+  <mep-restore-drawing 
+    [currentDrawing]="currentDrawing()" 
+    [previousDrawing]="_drawingToRestore"
+    (done)="drawingToRestore.set(undefined)" 
+  />
 }
