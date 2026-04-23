@@ -43,6 +43,12 @@ export class BomStateService implements OnDestroy {
   readonly selectedItemIds = signal<string[]>([]);
   readonly viewerSelectedElementIds = signal<string[]>([]);
 
+  /**
+   * Set when another window (typically detached BOM) requests the main window to
+   * select/highlight elements in the 3D viewer. Consumed by `BomViewerBridgeService`.
+   */
+  readonly viewerSelectRequest = signal<{ elementIds: string[]; timestamp: number } | null>(null);
+
   readonly hasSelection = computed(() => this.selectedItemIds().length > 0);
   readonly hasViewerSelection = computed(() => this.viewerSelectedElementIds().length > 0);
 
@@ -134,6 +140,15 @@ export class BomStateService implements OnDestroy {
         }
         break;
 
+      case 'SELECT_IN_VIEWER':
+        if (Array.isArray(message.payload?.elementIds)) {
+          this.viewerSelectRequest.set({
+            elementIds: message.payload.elementIds,
+            timestamp: Date.now(),
+          });
+        }
+        break;
+
       case 'FULL_STATE_SYNC':
         if (message.payload) {
           this.applyStateSnapshot(message.payload);
@@ -191,6 +206,21 @@ export class BomStateService implements OnDestroy {
   updateViewerSelection(elementIds: string[]): void {
     this.viewerSelectedElementIds.set(elementIds);
     this.broadcast('VIEWER_SELECTION', { elementIds });
+  }
+
+  /**
+   * Detached BOM requests the main window to select/highlight elements in the 3D viewer.
+   * Other windows receive `SELECT_IN_VIEWER` via BroadcastChannel; the bridge applies it.
+   */
+  requestViewerSelect(elementIds: string[]): void {
+    this.broadcast('SELECT_IN_VIEWER', { elementIds });
+  }
+
+  /**
+   * Clear the pending viewer select request after the bridge has applied it (optional).
+   */
+  clearViewerSelectRequest(): void {
+    this.viewerSelectRequest.set(null);
   }
 
   /**
@@ -292,6 +322,7 @@ export class BomStateService implements OnDestroy {
     });
     this.selectedItemIds.set([]);
     this.viewerSelectedElementIds.set([]);
+    this.viewerSelectRequest.set(null);
 
     if (isPlatformBrowser(this.platformId)) {
       localStorage.removeItem(this.STORAGE_KEY);

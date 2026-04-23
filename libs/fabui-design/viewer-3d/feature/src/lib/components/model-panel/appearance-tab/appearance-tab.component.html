@@ -94,6 +94,23 @@
     <modus-wc-input-label label-text="Transparency" size="md">
       <modus-wc-icon name="visibility" decorative size="xs"></modus-wc-icon>
     </modus-wc-input-label>
+
+    <div class="opacity-row">
+      <modus-wc-input-label label-text="Reference Models" size="md"></modus-wc-input-label>
+      <div class="opacity-control">
+        <input
+          type="range"
+          class="opacity-slider"
+          min="0"
+          max="100"
+          step="5"
+          [value]="referenceOpacityPercent()"
+          (input)="onReferenceOpacityChange($event)"
+        />
+        <span class="opacity-value">{{ referenceOpacityPercent() }}%</span>
+      </div>
+    </div>
+
     <div class="toggle-row">
       <modus-wc-input-label label-text="Ghost Unassigned" size="md"></modus-wc-input-label>
       <modus-wc-switch size="sm" [value]="transparencySettings().ghostUnassigned" (inputChange)="onGhostToggle($event)">
