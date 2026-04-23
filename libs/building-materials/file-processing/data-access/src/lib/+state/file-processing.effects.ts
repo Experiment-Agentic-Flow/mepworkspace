@@ -1,7 +1,6 @@
 import { Injectable, inject } from '@angular/core';
-import { Router } from '@angular/router';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
-import { switchMap, catchError, of, map, takeUntil, exhaustMap, concatMap, tap } from 'rxjs';
+import { switchMap, catchError, of, map, takeUntil, exhaustMap, concatMap } from 'rxjs';
 import * as FileProcessingActions from './file-processing.actions';
 import { FilesService } from '../services/files/files.service';
 import { ManufacturersService } from '../services/manufacturers/manufacturers.service';
@@ -12,7 +11,6 @@ import { CalculationsService } from '../services/calculations/calculations.servi
 @Injectable()
 export class FileProcessingEffects {
   private actions$ = inject(Actions);
-  private router = inject(Router);
   private filesService = inject(FilesService);
   private manufacturersService = inject(ManufacturersService);
   private targetFieldsService = inject(TargetFieldsService);
@@ -234,9 +232,6 @@ export class FileProcessingEffects {
       exhaustMap(({ fileId }) =>
         this.calculationsService.confirmCalculations(fileId).pipe(
           map(() => FileProcessingActions.confirmCalculationsSuccess()),
-          tap(() => {
-            this.router.navigate(['/file-processing', fileId, 'raw-data']);
-          }),
           catchError((error) =>
             of(
               FileProcessingActions.confirmCalculationsFailure({
