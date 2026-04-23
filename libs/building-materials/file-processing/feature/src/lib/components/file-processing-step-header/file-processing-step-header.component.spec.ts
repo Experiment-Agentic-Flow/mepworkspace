@@ -243,7 +243,6 @@ describe('FileProcessingStepHeaderComponent', () => {
 
     component.onContinue();
 
-    expect(component.isSaving()).toBe(true);
     expect(mockFacade.confirmCalculations).toHaveBeenCalledWith('file-123');
     expect(router.navigate).not.toHaveBeenCalled();
   });
@@ -265,7 +264,6 @@ describe('FileProcessingStepHeaderComponent', () => {
 
     component.onContinue();
 
-    expect(component.isSaving()).toBe(true);
     expect(mockFacade.confirmCalculations).not.toHaveBeenCalled();
     expect(component.currentStep()).toBe(ProcessingStep.RawDataTransformation);
     expect(router.navigate).toHaveBeenCalledWith(
@@ -327,7 +325,6 @@ describe('FileProcessingStepHeaderComponent', () => {
 
     component.onContinue();
 
-    expect(component.isSaving()).toBe(true);
     expect(component.currentStep()).toBe(ProcessingStep.RawDataTransformation);
     expect(router.navigate).toHaveBeenCalledWith(
       [ProcessingStep.RawDataTransformation],

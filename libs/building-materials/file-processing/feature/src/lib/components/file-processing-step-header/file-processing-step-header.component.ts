@@ -169,7 +169,6 @@ export class FileProcessingStepHeaderComponent implements OnInit {
     if (currentIndex < 0 || currentIndex >= this.workflowSteps.length - 1) {
       return;
     }
-    this.isSaving.set(true);
   
     if (this.currentStep() === ProcessingStep.BusinessRules) {
       const fileIdParam = this.fileId()?.fileId;
@@ -183,6 +182,7 @@ export class FileProcessingStepHeaderComponent implements OnInit {
     } 
 
     if (this.currentStep() === ProcessingStep.Mapping) {
+      this.isSaving.set(true);
       this.fileProcessingFacade.saveAndConfirmFileMapping();
     }
   }
