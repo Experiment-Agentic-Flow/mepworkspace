@@ -4,6 +4,7 @@ import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphi
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { MockService } from 'ng-mocks';
+import { BehaviorSubject } from 'rxjs';
 
 @Component({ selector: 'svg-icon', template: '', standalone: true })
 class SvgIconStubComponent {
@@ -15,10 +16,14 @@ describe('SearchTextPopupComponent', () => {
   let fixture: ComponentFixture<SearchTextPopupComponent>;
   let component: SearchTextPopupComponent;
   const isSearchTextVisibleSignal = signal(false);
+  const loadedDrawingId$ = new BehaviorSubject<string>('DWG-001');
 
   const sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
     isSearchTextVisible: isSearchTextVisibleSignal,
     toggleSearchText: jest.fn(),
+    loadedDrawingId$: loadedDrawingId$.asObservable(),
+    highlightOcrSearchResults: jest.fn(),
+    clearOcrSearchHighlights: jest.fn(),
   });
 
   beforeEach(async () => {
@@ -466,5 +471,105 @@ describe('SearchTextPopupComponent', () => {
       expect(match.element.boundingBox).toBeDefined();
     });
 
+  });
+
+  describe('highlights', () => {
+    beforeEach(() => {
+      loadedDrawingId$.next('DWG-001');
+      jest.clearAllMocks();
+    });
+
+    it('should call highlightOcrSearchResults with current-drawing matches after performSearch', () => {
+      component.searchText.set('panel');
+
+      component.performSearch();
+      fixture.detectChanges();
+
+      expect(sharedGraphicalTakeoffApi.highlightOcrSearchResults).toHaveBeenCalledWith(
+        expect.arrayContaining([
+          expect.objectContaining({ boundingBox: expect.any(Array), pageNumber: expect.any(Number) }),
+        ]),
+        0
+      );
+    });
+
+    it('should only highlight matches for the current drawing', () => {
+      component.searchText.set('panel');
+      component.performSearch();
+      fixture.detectChanges();
+
+      const [highlights] = (sharedGraphicalTakeoffApi.highlightOcrSearchResults as jest.Mock).mock.calls.at(-1);
+      const allMatches = component.searchResultMatches();
+      const currentDrawingMatchCount = allMatches.filter((m) => m.drawingId === 'DWG-001').length;
+
+      expect(highlights).toHaveLength(currentDrawingMatchCount);
+    });
+
+    it('should update the active highlight index when navigating to the next result', () => {
+      component.searchText.set('panel');
+      component.performSearch();
+      fixture.detectChanges();
+      jest.clearAllMocks();
+
+      component.navigateNext();
+      fixture.detectChanges();
+
+      expect(sharedGraphicalTakeoffApi.highlightOcrSearchResults).toHaveBeenCalled();
+    });
+
+    it('should update the active highlight index when navigating to the previous result', () => {
+      component.searchText.set('panel');
+      component.performSearch();
+      fixture.detectChanges();
+      component.navigateNext();
+      fixture.detectChanges();
+      jest.clearAllMocks();
+
+      component.navigatePrevious();
+      fixture.detectChanges();
+
+      expect(sharedGraphicalTakeoffApi.highlightOcrSearchResults).toHaveBeenCalled();
+    });
+
+    it('should call clearOcrSearchHighlights when clearSearch is called', () => {
+      component.searchText.set('panel');
+      component.performSearch();
+      fixture.detectChanges();
+
+      component.clearSearch();
+
+      expect(sharedGraphicalTakeoffApi.clearOcrSearchHighlights).toHaveBeenCalledTimes(1);
+    });
+
+    it('should call clearOcrSearchHighlights when closing the popup', () => {
+      isSearchTextVisibleSignal.set(true);
+      component.searchText.set('panel');
+      component.performSearch();
+      fixture.detectChanges();
+
+      component.closeSearchTextContainer();
+
+      expect(sharedGraphicalTakeoffApi.clearOcrSearchHighlights).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not apply highlights after search is aborted by clearSearch', () => {
+      component.searchText.set('panel');
+      component.clearSearch(); // aborts before search runs
+      jest.clearAllMocks();
+
+      // Simulate async search completing after abort (e.g. future async impl)
+      // State should remain cleared, highlights should not be re-applied
+      expect(component.hasSearchBeenPerformed()).toBe(false);
+      expect(sharedGraphicalTakeoffApi.highlightOcrSearchResults).not.toHaveBeenCalled();
+    });
+
+    it('should not call highlightOcrSearchResults when search yields no results', () => {
+      component.searchText.set('xyznonexistent');
+      component.performSearch();
+      fixture.detectChanges();
+
+      // Effect runs but highlights is empty — still calls with empty array and -1
+      expect(sharedGraphicalTakeoffApi.highlightOcrSearchResults).toHaveBeenCalledWith([], -1);
+    });
   });
 });

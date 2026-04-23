@@ -24,8 +24,8 @@ import {
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { ManualAlignStep } from '@hcworkspace/shared/estimating/drawing-compare/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
-import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { Drawing, PNG_CONVERSION_DPI, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
+import { OcrSearchHighlight, SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   CanvasToolSource,
   DrawingViewport,
@@ -970,6 +970,76 @@ export class CanvasManager {
     }
 
     resultsToSave.length = 0;
+  }
+
+  /**
+   * Draws semi-transparent highlight rectangles over every OCR match in the current drawing.
+   * All matches are highlighted in yellow; the one at `activeIndex` is highlighted in orange.
+   * Existing OCR highlights are removed before drawing the new ones.
+   *
+   * @param highlights - Bounding boxes (in OCR/pattern DPI space) to highlight.
+   * @param activeIndex - Zero-based index of the active highlight within `highlights`. -1 for none.
+   */
+  highlightOcrSearchResults(highlights: OcrSearchHighlight[], activeIndex: number): void {
+    this.clearOcrSearchHighlights();
+
+    if (!ActiveCanvas.canvas || !ActiveCanvas.backgroundCanvas?.backgroundImage || highlights.length === 0) {
+      return;
+    }
+
+    const img = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
+    const vectorRasterDpiRatio = PNG_CONVERSION_DPI / this.sharedGraphicalTakeoffFacade.dpi();
+
+    const rects: fabric.Rect[] = highlights.map((highlight, index) => {
+      const [x1, y1, x2, y2] = highlight.boundingBox;
+      const isActive = index === activeIndex;
+
+      // Convert top-left and bottom-right from OCR coords to canvas coords, then derive the center.
+      const tl = this.calculate.getCanvasCoordsFromOcrCoords(x1, y1);
+      const br = this.calculate.getCanvasCoordsFromOcrCoords(x2, y2);
+
+      const rect = new fabric.Rect({
+        left: (tl.x + br.x) / 2,
+        top: (tl.y + br.y) / 2,
+        originX: 'center',
+        originY: 'center',
+        width: (x2 - x1) / vectorRasterDpiRatio,
+        height: (y2 - y1) / vectorRasterDpiRatio,
+        angle: img.angle ?? 0,
+        fill: isActive ? 'rgba(255, 165, 0, 0.45)' : 'rgba(255, 255, 0, 0.35)',
+        stroke: isActive ? 'rgba(220, 100, 0, 1)' : 'rgba(180, 150, 0, 1)',
+        strokeWidth: 1,
+        selectable: false,
+        evented: false,
+        hasControls: false,
+        hasBorders: false,
+      } as any);
+
+      (rect as any).groupType = MiscFabricGroupType.ocrSearchHighlight;
+
+      return rect;
+    });
+
+    ActiveCanvas.canvas.add(...(rects as any[]));
+    ActiveCanvas.canvas.requestRenderAll();
+  }
+
+  /**
+   * Removes all OCR search highlight rectangles from the canvas.
+   */
+  clearOcrSearchHighlights(): void {
+    if (!ActiveCanvas.canvas) {
+      return;
+    }
+
+    const toRemove = ActiveCanvas.canvas
+      .getObjects()
+      .filter((obj: any) => obj.groupType === MiscFabricGroupType.ocrSearchHighlight);
+
+    if (toRemove.length > 0) {
+      ActiveCanvas.canvas.remove(...toRemove);
+      ActiveCanvas.canvas.requestRenderAll();
+    }
   }
 
   drawReviewResults(results: ResultsToDraw) {

@@ -6,6 +6,7 @@ import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/anno
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import {
   ExportDrawingOptions,
+  OcrSearchHighlight,
   SharedGraphicalTakeoffApi,
   TakeoffInProgress,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
@@ -122,6 +123,10 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
   readonly isCreatingEndpointOnDrawing = this.sharedGraphicalTakeoffFacade.isCreatingEndpointOnDrawing;
 
   readonly isSearchTextVisible = this.sharedGraphicalTakeoffFacade.isSearchTextVisible;
+
+  readonly ocrSearchHighlights = this.sharedGraphicalTakeoffFacade.ocrSearchHighlights;
+
+  readonly activeOcrHighlightIndex = this.sharedGraphicalTakeoffFacade.activeOcrHighlightIndex;
 
   constructor(
     private annotationsApi: AnnotationsApi,
@@ -255,6 +260,14 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
 
   toggleSearchText(): void {
     this.sharedGraphicalTakeoffFacade.toggleSearchText();
+  }
+
+  highlightOcrSearchResults(highlights: OcrSearchHighlight[], activeIndex: number): void {
+    this.sharedGraphicalTakeoffFacade.highlightOcrSearchResults(highlights, activeIndex);
+  }
+
+  clearOcrSearchHighlights(): void {
+    this.sharedGraphicalTakeoffFacade.clearOcrSearchHighlights();
   }
 
   removeOverlayImage(): void {
