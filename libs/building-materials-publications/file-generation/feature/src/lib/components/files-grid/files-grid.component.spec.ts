@@ -5,6 +5,7 @@ import {
   ExportFileActions,
   ExportFileStatus,
 } from '@hcworkspace/building-materials-publications/file-generation/model';
+import { NotificationsManagerService } from '../../services';
 
 import { FilesGridComponent } from './files-grid.component';
 
@@ -12,6 +13,7 @@ describe('FilesGridComponent', () => {
   let component: FilesGridComponent;
   let fixture: ComponentFixture<FilesGridComponent>;
   let fileGenerationFacadeMock: { downloadFile: jest.Mock };
+  let notificationsManagerMock: { showInfo: jest.Mock };
 
   const mockFiles: Export[] = [
     {
@@ -38,12 +40,20 @@ describe('FilesGridComponent', () => {
       downloadFile: jest.fn(),
     };
 
+    notificationsManagerMock = {
+      showInfo: jest.fn(),
+    };
+
     await TestBed.configureTestingModule({
       imports: [FilesGridComponent],
       providers: [
         {
           provide: FileGenerationFacade,
           useValue: fileGenerationFacadeMock,
+        },
+        {
+          provide: NotificationsManagerService,
+          useValue: notificationsManagerMock,
         },
       ],
     }).compileComponents();
@@ -69,5 +79,9 @@ describe('FilesGridComponent', () => {
     component.executeFileAction(ExportFileActions.Export, mockFiles[0]);
 
     expect(fileGenerationFacadeMock.downloadFile).toHaveBeenCalledWith('export-1', 'Easton Bussman.pdf');
+    expect(notificationsManagerMock.showInfo).toHaveBeenCalledWith(
+      'Easton Bussman.pdf',
+      'download has started. Please wait'
+    );
   });
 });
