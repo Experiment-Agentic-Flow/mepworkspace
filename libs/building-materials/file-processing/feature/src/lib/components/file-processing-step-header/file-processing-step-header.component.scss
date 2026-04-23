@@ -202,7 +202,7 @@
 
         ::ng-deep modus-wc-button .modus-wc-btn {
           height: 40px;
-          min-width: 84px;
+          padding: 0 16px;
           font-size: $font-size-16;
         }
       }
@@ -216,6 +216,33 @@
           opacity: 1;
           transform: translateX(-50%) translateY(0);
         }
+      }
+    }
+
+    .discard-confirmation {
+      padding: 24px;
+      width: 380px;
+
+      &-title {
+        font-size: $font-size-20;
+        font-weight: $font-weight-bold;
+        line-height: 32px;
+        color: $col_neutral_gray_10;
+        margin-bottom: 16px;
+      }
+
+      &-body {
+        font-size: $font-size-14;
+        font-weight: $font-weight-regular;
+        line-height: 24px;
+        color: $col_neutral_gray_10;
+        margin-bottom: 32px;
+      }
+
+      &-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
       }
     }
   }
