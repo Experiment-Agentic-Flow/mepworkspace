@@ -225,4 +225,22 @@ export class FileProcessingEffects {
       )
     )
   );
+
+  confirmCalculations$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileProcessingActions.confirmCalculations),
+      exhaustMap(({ fileId }) =>
+        this.calculationsService.confirmCalculations(fileId).pipe(
+          map(() => FileProcessingActions.confirmCalculationsSuccess()),
+          catchError((error) =>
+            of(
+              FileProcessingActions.confirmCalculationsFailure({
+                error: error?.message ?? 'Failed to confirm calculations',
+              })
+            )
+          )
+        )
+      )
+    )
+  );
 }

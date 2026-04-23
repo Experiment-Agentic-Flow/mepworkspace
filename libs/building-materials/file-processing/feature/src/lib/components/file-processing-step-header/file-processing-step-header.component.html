@@ -9,7 +9,7 @@
         </modus-wc-tooltip>
 
         <modus-wc-dropdown-menu
-          class="step-dropdown status-content-dropdown"
+          [class]="'step-dropdown status-content-dropdown ' + currentStepStatusClass()"
           button-aria-label="Step selection"
           button-color="primary"
           button-size="xs"
@@ -20,7 +20,7 @@
           menu-size="md"
         >
           <div slot="button" class="dropdown-button-content">
-            <modus-wc-icon name="arrow_right_circle" size="xs"></modus-wc-icon>
+            <modus-wc-icon size="xs" [name]="fileJobStepStatusIcon[currentStepStatus()]"></modus-wc-icon>
             {{ processingStepLabels[currentStep()] }}
             <modus-wc-icon name="expand_more" size="xs"></modus-wc-icon>
           </div>

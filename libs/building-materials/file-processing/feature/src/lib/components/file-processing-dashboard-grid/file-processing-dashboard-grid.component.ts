@@ -12,6 +12,7 @@ import {
   FileJob,
   FILE_JOB_STEP_STATUS_ICON,
   FILE_JOB_STEP_NAME_LABEL,
+  FileJobStepName,
 } from '@hcworkspace/building-materials/file-processing/model';
 import { FileJobStatusIconPipe } from '../../pipes/file-job-status-icon.pipe';
 import { FileJobStatusClassPipe } from '../../pipes/file-job-status-class.pipe';
@@ -88,7 +89,8 @@ export class FileProcessingDashboardGridComponent {
     return (
       activeStepStatus === FileJobStepStatus.Processing ||
       activeStepStatus === FileJobStepStatus.NotStarted ||
-      activeStepStatus === FileJobStepStatus.Failed
+      activeStepStatus === FileJobStepStatus.Failed ||
+      (file.activeStep === FileJobStepName.Ingestion && activeStepStatus === FileJobStepStatus.InProgress)
     );
   }
 
