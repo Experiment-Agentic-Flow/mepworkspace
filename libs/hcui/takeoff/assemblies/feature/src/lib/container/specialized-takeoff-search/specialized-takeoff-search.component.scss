@@ -12,3 +12,41 @@
     overflow: hidden;
   }
 }
+
+// When the specialized panel is active in graphical mode, position absolutely
+// to cover the entire mep-takeoff-container (including toolbar) so only the
+// takeoff panel form is visible.
+:host.combined-graphical-view {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+
+  #specializedTakeoffContainer {
+    overflow: visible;
+  }
+
+  ::ng-deep {
+    mep-specialized-takeoff-panel,
+    mep-takeoff-panel,
+    mep-slider-panel {
+      display: block;
+      height: 100%;
+      width: 100%;
+    }
+
+    #sharedTakeoffPanel {
+      .side-panel {
+        position: relative !important;
+        width: 100% !important;
+        height: 100% !important;
+        top: 0 !important;
+        right: 0 !important;
+        margin-top: 0 !important;
+        z-index: auto !important;
+        border: none;
+      }
+    }
+  }
+}
