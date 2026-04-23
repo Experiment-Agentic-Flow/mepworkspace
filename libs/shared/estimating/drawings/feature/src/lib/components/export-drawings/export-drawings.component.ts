@@ -19,59 +19,7 @@ export const downloadDrawings_legend_settingsKey = 'downloadDrawings_legend';
   selector: 'mep-export-drawings',
   imports: [DxPopupModule, FormsModule, TranslocoDirective, SharedUserInterfaceMepSpinnerModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    @if (inProgress()) {
-      <div data-test-id="downloadDrawingsSpinner" [mepSpinner]="true" mepSpinnerSize="large"></div>
-    } @else {
-      <dx-popup
-        #popup
-        *transloco="let t; read: translationPrefix()"
-        [visible]="true"
-        [title]="t('title')"
-        [dragEnabled]="false"
-        [showCloseButton]="false"
-        height="auto"
-        width="auto"
-        (onHidden)="onPopupHidden()"
-      >
-        <main>
-          <p>{{ t('selectDetailsToInclude') }}</p>
-
-          <div>
-            <label>
-              <input
-                data-test-id="exportDrawingsWithHorizontalLengths"
-                type="checkbox"
-                [(ngModel)]="includeHorizontalLengths"
-              />
-              {{ t('horizontalLengths') }}
-            </label>
-            <label>
-              <input
-                data-test-id="exportDrawingsWithVerticalLengths"
-                type="checkbox"
-                [(ngModel)]="includeVerticalLengths"
-              />
-              {{ t('verticalLengths') }}
-            </label>
-            <label>
-              <input data-test-id="exportDrawingsWithLegend" type="checkbox" [(ngModel)]="includeLegend" />
-              {{ t('drawingLegend') }}
-            </label>
-          </div>
-        </main>
-
-        <footer>
-          <button data-test-id="cancelExportDrawings" (click)="popup.visible = false" class="theme-button-outline">
-            {{ t('cancel') }}
-          </button>
-          <button data-test-id="submitExportDrawings" (click)="submit()" class="theme-button-primary btn-primary">
-            {{ t('submitButtonText') }}
-          </button>
-        </footer>
-      </dx-popup>
-    }
-  `,
+  templateUrl: './export-drawings.component.html',
   styleUrl: './export-drawings.component.scss',
 })
 export class ExportDrawingsComponent {

@@ -1,0 +1,119 @@
+import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { Logger } from '@hcworkspace/shared/utilities/logger';
+import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+
+import { ProjectFilesFacade } from '@hcworkspace/shared/platform/project-files/data-access';
+import { DxPopupModule } from 'devextreme-angular';
+
+export const downloadDrawings_horizontalLengths_settingsKey = 'downloadDrawings_horizontalLengths';
+export const downloadDrawings_verticalLengths_settingsKey = 'downloadDrawings_verticalLengths';
+export const downloadDrawings_legend_settingsKey = 'downloadDrawings_legend';
+
+@Component({
+  selector: 'mep-restore-drawing',
+  imports: [DxPopupModule, FormsModule, TranslocoDirective, SharedUserInterfaceMepSpinnerModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './restore-drawing.component.html',
+  styleUrl: './restore-drawing.component.scss',
+})
+export class RestoreDrawingComponent {
+  private readonly logger = inject(Logger);
+  private readonly projectFilesFacade = inject(ProjectFilesFacade);
+  private readonly sharedGraphicalTakeoffApi = inject(SharedGraphicalTakeoffApi);
+  private readonly toastService = inject(MepToastService);
+  private readonly translocoService = inject(TranslocoService);
+  private readonly userSettingsApi = inject(UserSettingsApi);
+
+  readonly drawings = input.required<Drawing[]>();
+  readonly mode = input<'download' | 'publishToConnect'>('download');
+  readonly done = output<void>();
+
+  readonly includeHorizontalLengths = this.userSettingsApi.linkedSetting(
+    downloadDrawings_horizontalLengths_settingsKey,
+    true
+  );
+  readonly includeVerticalLengths = this.userSettingsApi.linkedSetting(
+    downloadDrawings_verticalLengths_settingsKey,
+    true
+  );
+  readonly includeLegend = this.userSettingsApi.linkedSetting(downloadDrawings_legend_settingsKey, true);
+
+  readonly translationPrefix = computed(() => {
+    return this.mode() === 'publishToConnect' ? 'drawingsFeature.publishDrawings' : 'drawingsFeature.downloadDrawings';
+  });
+
+  readonly inProgress = signal(false);
+
+  onPopupHidden() {
+    if (!this.inProgress()) {
+      this.done.emit();
+    }
+  }
+
+  async submit() {
+    if (this.mode() === 'publishToConnect') {
+      await this.publishToConnect();
+    } else {
+      await this.download();
+    }
+  }
+
+  async publishToConnect() {
+    this.inProgress.set(true);
+
+    try {
+      const folderName = this.translocoService.translate(
+        'drawingsFeature.publishDrawings.drawingsWithAnnotationsFolderName'
+      );
+      const folderId = await this.projectFilesFacade.getOrCreateFolder(folderName);
+
+      for (let drawing of this.drawings()) {
+        if (!drawing.isDigitalDrawing) {
+          return;
+        }
+
+        const files = await this.sharedGraphicalTakeoffApi.exportDrawingsAsFiles([drawing.id], {
+          includeHorizontalLengths: this.includeHorizontalLengths(),
+          includeVerticalLengths: this.includeVerticalLengths(),
+          includeLegend: this.includeLegend(),
+        });
+
+        await this.projectFilesFacade.uploadFileToConnect(files[0], folderId);
+      }
+    } catch (err) {
+      this.logger.error(err);
+      this.toastService.error(this.translocoService.translate('drawings.drawingExportError'));
+    }
+
+    this.inProgress.set(false);
+    this.done.emit();
+  }
+
+  async download() {
+    this.inProgress.set(true);
+
+    try {
+      const digitalDrawingIds = this.drawings()
+        .filter((drawing) => drawing.isDigitalDrawing)
+        .map((drawing) => drawing.id);
+
+      await this.sharedGraphicalTakeoffApi.exportDrawings(digitalDrawingIds, {
+        includeHorizontalLengths: this.includeHorizontalLengths(),
+        includeVerticalLengths: this.includeVerticalLengths(),
+        includeLegend: this.includeLegend(),
+      });
+    } catch (err) {
+      this.logger.error(err);
+      this.toastService.error(this.translocoService.translate('drawings.drawingExportError'));
+    }
+
+    this.inProgress.set(false);
+    this.done.emit();
+  }
+}

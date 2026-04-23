@@ -109,6 +109,7 @@
   "newDrawingList": {
     "versionTextFormat": "V{{versionNumber}}",
     "download": "Herunterladen",
+    "restoreVersion": "Version wiederherstellen",
     "name": "Name",
     "numberText": "[Number]",
     "versionText": "Version",
