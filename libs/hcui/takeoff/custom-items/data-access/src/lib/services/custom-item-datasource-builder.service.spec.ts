@@ -69,7 +69,7 @@ describe('CustomItemDataSourceBuilderService', () => {
   });
 
   describe('Datasource configuration', () => {
-    it('should append token on header for all requests', () => {
+    it('should not overwrite existing headers when appending the authorization token', () => {
       // Arrange
       authApiMock.accessToken = signal('test-access-token');
       let configuredOptions: AspNetData.Options;
@@ -81,10 +81,11 @@ describe('CustomItemDataSourceBuilderService', () => {
       subject.getDataSource();
 
       // Act
-      const requestOptions: any = { headers: {} };
+      const requestOptions: any = { headers: { 'X-Custom-Header': 'custom-value' } };
       configuredOptions.onBeforeSend('load', requestOptions);
 
       // Assert
+      expect(requestOptions.headers['X-Custom-Header']).toEqual('custom-value');
       expect(requestOptions.headers.Authorization).toEqual('Bearer test-access-token');
     });
 
@@ -101,7 +102,7 @@ describe('CustomItemDataSourceBuilderService', () => {
         expect(configuredOptions.updateUrl).toEqual(`${baseUrlMock}/v2/estimatelineitem/records`);
       });
 
-      it(`should append itemId and estimateId when updating`, () => {
+      it(`should append component composite key and estimateId when updating`, () => {
         // Arrange
         estimatesApiMock.selectedEstimateId = signal('estimate-123');
         let configuredOptions: AspNetData.Options;
@@ -121,8 +122,95 @@ describe('CustomItemDataSourceBuilderService', () => {
 
         // Assert
         expect(requestOptions.data.estimateId).toEqual('estimate-123');
-        expect(requestOptions.data.itemId).toEqual('item-456');
-        expect(requestOptions.data.key).toEqual(JSON.stringify([]));
+        expect(requestOptions.data.key).toEqual(JSON.stringify(compositeKey));
+      });
+
+      describe('Size key change', () => {
+        let configuredOptions: AspNetData.Options;
+        let subject: CustomItemDataSourceBuilderService;
+        let reloadSpy: jest.SpyInstance;
+
+        beforeEach(() => {
+          jest.spyOn(AspNetData, 'createStore').mockImplementation((options) => {
+            configuredOptions = options;
+            return new CustomStore(options as any);
+          });
+          subject = TestBed.inject(CustomItemDataSourceBuilderService);
+          subject.getDataSource();
+          reloadSpy = jest.spyOn(subject.dataSource, 'reload').mockResolvedValue([]);
+        });
+
+        it('should reload the datasource after a successful update when sizes was changed', () => {
+          // Arrange
+          const requestOptions: any = { data: { values: JSON.stringify({ sizes: [3] }) } };
+
+          // Act
+          configuredOptions.onBeforeSend('update', requestOptions);
+          configuredOptions.onUpdated('key', {});
+
+          // Assert
+          expect(reloadSpy).toHaveBeenCalled();
+        });
+
+        it('should not reload the datasource after a successful update when sizes was not changed', () => {
+          // Arrange
+          const requestOptions: any = { data: { values: JSON.stringify({ itemDescription: 'Updated' }) } };
+
+          // Act
+          configuredOptions.onBeforeSend('update', requestOptions);
+          configuredOptions.onUpdated('key', {});
+
+          // Assert
+          expect(reloadSpy).not.toHaveBeenCalled();
+        });
+
+        it('should reset the pending key change flag after reload so subsequent non-size updates do not trigger a reload', () => {
+          // Arrange - first update with a size change
+          configuredOptions.onBeforeSend('update', { data: { values: JSON.stringify({ sizes: '3-inch' }) } });
+          configuredOptions.onUpdated('key', {});
+          expect(reloadSpy).toHaveBeenCalledTimes(1);
+
+          // Act - second update without a size change
+          configuredOptions.onBeforeSend('update', {
+            data: { values: JSON.stringify({ itemDescription: 'Updated' }) },
+          });
+          configuredOptions.onUpdated('key', {});
+
+          // Assert - reload not called again
+          expect(reloadSpy).toHaveBeenCalledTimes(1);
+        });
+
+        it('should not clear the pending key change flag when a reload fails', () => {
+          // Arrange - size update is sent
+          configuredOptions.onBeforeSend('update', { data: { values: JSON.stringify({ sizes: [3] }) } });
+
+          // Act - a load fails before the update response arrives
+          configuredOptions.onBeforeSend('load', {});
+          configuredOptions.errorHandler({ message: 'load error' } as any);
+
+          // Now the update succeeds
+          configuredOptions.onUpdated('key', {});
+
+          // Assert - reload still fires because pendingKeyChange was not cleared by the load error
+          expect(reloadSpy).toHaveBeenCalled();
+        });
+
+        it('should not reload the datasource on a subsequent successful update if the preceding size update failed', () => {
+          // Arrange - size update is sent but fails
+          configuredOptions.onBeforeSend('update', { data: { values: JSON.stringify({ sizes: [3] }) } });
+          configuredOptions.errorHandler({ message: 'update failed' } as any);
+
+          // Act - next update succeeds (non-size field)
+          configuredOptions.onBeforeSend('update', {
+            data: { values: JSON.stringify({ itemDescription: 'Updated' }) },
+          });
+          configuredOptions.onUpdated('key', {});
+
+          // Assert - stale flag was cleared by error, no spurious reload
+          expect(reloadSpy).not.toHaveBeenCalled();
+        });
+
+        
       });
 
       describe('Notifications', () => {
@@ -130,7 +218,6 @@ describe('CustomItemDataSourceBuilderService', () => {
           const translocoService = TestBed.inject(TranslocoService);
           const toastService = TestBed.inject(MepToastService);
 
-          jest.spyOn(toastService, 'error');
           jest.spyOn(toastService, 'error');
           translocoService.translate = jest.fn().mockReturnValue('translate').mockReturnValue('changeNotSavedMessage');
 
