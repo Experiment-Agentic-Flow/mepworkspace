@@ -13,12 +13,14 @@ import {
   fileProcessingReducer,
 } from '@hcworkspace/building-materials/file-processing/data-access';
 import { importProvidersFrom } from '@angular/core';
+import { FileProcessingToastService } from './services/file-processing-toast.service';
 
 export const fileProcessingRoutes: Route[] = [
   {
     path: '',
     providers: [
       FileProcessingFacade,
+      FileProcessingToastService,
       importProvidersFrom(
         StoreModule.forFeature(FILE_PROCESSING_FEATURE_KEY, fileProcessingReducer),
         EffectsModule.forFeature([FileProcessingEffects])

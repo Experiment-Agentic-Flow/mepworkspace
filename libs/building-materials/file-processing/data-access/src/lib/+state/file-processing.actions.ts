@@ -3,11 +3,10 @@ import { FileProcessingState } from './file-processing.reducer';
 import {
   FileProcessingEntity,
   FileJob,
-  FileUploadResponse,
   Manufacturer,
   FileMetadata,
   TargetField,
-  FileMappingResponse,
+  FileMapping,
   MappingField,
   FileCalculation,
 } from '@hcworkspace/building-materials/file-processing/model';
@@ -89,7 +88,7 @@ export const getFileMapping = createAction(
 );
 export const getFileMappingSuccess = createAction(
   '[FileProcessing Mapping Step Page] Get File Mapping Success',
-  props<{ fileMapping: FileMappingResponse }>()
+  props<{ fileMapping: FileMapping }>()
 );
 export const getFileMappingFailure = createAction(
   '[FileProcessing Mapping Step Page] Get File Mapping Failure',
@@ -101,6 +100,31 @@ export const clearFileMapping = createAction('[FileProcessing Mapping Step Page]
 export const updateMappingRow = createAction(
   '[FileProcessing Mapping Step Page] Update Mapping Row',
   props<{ index: number; changes: Partial<MappingField> }>()
+);
+
+export const saveFileMapping = createAction(
+  '[FileProcessing Mapping Step Page] Save File Mapping',
+  props<{ fileMapping: FileMapping }>()
+);
+export const saveFileMappingSuccess = createAction(
+  '[FileProcessing Mapping Step Page] Save File Mapping Success',
+  props<{ fileMapping: FileMapping }>()
+);
+export const saveFileMappingFailure = createAction(
+  '[FileProcessing Mapping Step Page] Save File Mapping Failure',
+  props<{ error: string }>()
+);
+
+export const saveAndConfirmFileMapping = createAction(
+  '[FileProcessing Mapping Step Page] Save And Confirm File Mapping',
+  props<{ fileMapping: FileMapping }>()
+);
+export const confirmSaveFileMappingSuccess = createAction(
+  '[FileProcessing Mapping Step Page] Confirm Save File Mapping Success'
+);
+export const confirmSaveFileMappingFailure = createAction(
+  '[FileProcessing Mapping Step Page] Confirm Save File Mapping Failure',
+  props<{ error: string }>()
 );
 
 export const getCalculations = createAction(

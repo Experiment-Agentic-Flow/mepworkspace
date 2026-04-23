@@ -1,4 +1,14 @@
-import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, DestroyRef, inject, signal, OnInit } from '@angular/core';
+import {
+  Component,
+  computed,
+  CUSTOM_ELEMENTS_SCHEMA,
+  DestroyRef,
+  ElementRef,
+  inject,
+  signal,
+  OnInit,
+  viewChild,
+} from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterOutlet } from '@angular/router';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
@@ -9,11 +19,13 @@ import {
   STEP_ROUTE_MAP,
   WORKFLOW_STEPS_SEQUENCE,
   WORKFLOW_STEPS_METADATA,
+  ToastNotificationType,
 } from '@hcworkspace/building-materials/file-processing/model';
 import { FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
 import { filter, switchMap } from 'rxjs';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { FileStatusPopupContentComponent } from '../file-status-popup-content/file-status-popup-content.component';
+import { FileProcessingToastService } from '../../services/file-processing-toast.service';
 
 @Component({
   selector: 'mep-file-processing-step-header',
@@ -27,14 +39,16 @@ export class FileProcessingStepHeaderComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly fileProcessingFacade = inject(FileProcessingFacade);
+  readonly toastService = inject(FileProcessingToastService);
 
   readonly mappingStatusCounts = toSignal(this.fileProcessingFacade.mappingStatusCounts$, {
     initialValue: { mapped: 0, unmapped: 0, ignored: 0 },
   });
   readonly unmappedRequiredFields = toSignal(this.fileProcessingFacade.unmappedRequiredFields$, { initialValue: [] });
   readonly unmappedRequiredCount = computed(() => this.unmappedRequiredFields().length);
+  readonly isSaving = signal(false);
   readonly isContinueDisabled = computed(
-    () => this.mappingStatusCounts().unmapped > 0 || this.unmappedRequiredCount() > 0
+    () => this.isSaving() || this.mappingStatusCounts().unmapped > 0 || this.unmappedRequiredCount() > 0
   );
 
   readonly fileId = toSignal(this.route.params);
@@ -42,6 +56,8 @@ export class FileProcessingStepHeaderComponent implements OnInit {
   readonly isFileLoading = signal(false);
   readonly currentStep = signal<ProcessingStep>(ProcessingStep.Mapping);
   readonly isRequiredFieldsPopupOpen = signal(false);
+  readonly hasMappingChanged = toSignal(this.fileProcessingFacade.hasMappingChanged$, { initialValue: false });
+  private readonly discardDropdown = viewChild<ElementRef>('discardDropdown');
   readonly showBackButton = computed(() => this.currentStep() !== ProcessingStep.Mapping);
   readonly showStatusButtons = computed(() => this.currentStep() === ProcessingStep.Mapping);
   readonly processingStepLabels = PROCESSING_STEP_LABELS;
@@ -57,9 +73,7 @@ export class FileProcessingStepHeaderComponent implements OnInit {
           this.file.set(null);
           this.fileProcessingFacade.getFile(fileId);
 
-          return this.fileProcessingFacade.fileProcessingJob$.pipe(
-            filter((file): file is FileJob => file !== null)
-          );
+          return this.fileProcessingFacade.fileProcessingJob$.pipe(filter((file): file is FileJob => file !== null));
         }),
         takeUntilDestroyed(this.destroyRef)
       )
@@ -68,6 +82,31 @@ export class FileProcessingStepHeaderComponent implements OnInit {
         this.file.set(file);
         const step = file.activeStep ? STEP_ROUTE_MAP[file.activeStep] : ProcessingStep.Mapping;
         this.navigateToStep(step);
+      });
+
+    this.fileProcessingFacade.saveFileMappingSuccess$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.router.navigate(['/file-processing/dashboard']);
+      this.showToast(`Job ${this.file()?.fileName ?? 'file'} was saved.`, ToastNotificationType.Success);
+    });
+
+    this.fileProcessingFacade.saveFileMappingFailure$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(({ error }) => {
+        this.isSaving.set(false);
+        this.showToast(error, ToastNotificationType.Error);
+      });
+
+    this.fileProcessingFacade.confirmSaveFileMappingSuccess$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.isSaving.set(false);
+      const currentIndex = this.workflowSteps.indexOf(this.currentStep());
+      this.navigateToStep(this.workflowSteps[currentIndex + 1]);
+    });
+
+    this.fileProcessingFacade.confirmSaveFileMappingFailure$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(({ error }) => {
+        this.isSaving.set(false);
+        this.showToast(error, ToastNotificationType.Error);
       });
   }
 
@@ -90,7 +129,10 @@ export class FileProcessingStepHeaderComponent implements OnInit {
       return;
     }
 
-    this.navigateToStep(this.workflowSteps[currentIndex + 1]);
+    this.isSaving.set(true);
+    if (this.currentStep() === ProcessingStep.Mapping) {
+      this.fileProcessingFacade.saveAndConfirmFileMapping();
+    }
   }
 
   showRequiredFieldsPopup(): void {
@@ -101,12 +143,38 @@ export class FileProcessingStepHeaderComponent implements OnInit {
     this.isRequiredFieldsPopupOpen.set(false);
   }
 
-  onCancel(): void {
+  onKeepEditing(): void {
+    this.closeDiscardDropdown();
+  }
+
+  onDiscard(): void {
+    this.closeDiscardDropdown();
     this.router.navigate(['/file-processing/dashboard']);
+  }
+
+  private closeDiscardDropdown(): void {
+    const element = this.discardDropdown()?.nativeElement;
+    if (element) {
+      element.menuVisible = false;
+    }
+  }
+
+  onSaveDraft(): void {
+    if (this.currentStep() === ProcessingStep.Mapping) {
+      this.saveMapping();
+    }
   }
 
   private navigateToStep(step: ProcessingStep): void {
     this.currentStep.set(step);
     this.router.navigate([step], { relativeTo: this.route });
+  }
+
+  private saveMapping(): void {
+    this.fileProcessingFacade.saveFileMapping();
+  }
+
+  private showToast(message: string, toastType: ToastNotificationType): void {
+    this.toastService.show({ message, type: toastType });
   }
 }

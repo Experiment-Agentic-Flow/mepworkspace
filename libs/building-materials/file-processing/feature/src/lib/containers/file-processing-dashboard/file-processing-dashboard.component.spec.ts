@@ -4,6 +4,7 @@ import { FileProcessingFacade } from '@hcworkspace/building-materials/file-proce
 import { FileJob } from '@hcworkspace/building-materials/file-processing/model';
 import { FileProcessingDashboardComponent } from './file-processing-dashboard.component';
 import { FileProcessingStatusPollingService } from '../../services/file-processing-status-polling.service';
+import { FileProcessingToastService } from '../../services/file-processing-toast.service';
 
 describe('FileProcessingDashboardComponent', () => {
   let component: FileProcessingDashboardComponent;
@@ -42,7 +43,7 @@ describe('FileProcessingDashboardComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [FileProcessingDashboardComponent],
-      providers: [{ provide: FileProcessingFacade, useValue: facade }],
+      providers: [{ provide: FileProcessingFacade, useValue: facade }, FileProcessingToastService],
     }).compileComponents();
 
     fixture = TestBed.createComponent(FileProcessingDashboardComponent);
@@ -135,6 +136,39 @@ describe('FileProcessingDashboardComponent', () => {
       jest.spyOn(component, 'dashboardGrid').mockReturnValue(undefined);
 
       expect(() => component.expandAll()).not.toThrow();
+    });
+  });
+
+  describe('collapseAll()', () => {
+    it('should call collapseAll on the dashboard grid child', () => {
+      const mockGrid = { collapseAll: jest.fn() };
+      jest.spyOn(component, 'dashboardGrid').mockReturnValue(mockGrid as any);
+
+      component.collapseAll();
+
+      expect(mockGrid.collapseAll).toHaveBeenCalled();
+    });
+
+    it('should not throw when dashboardGrid is undefined', () => {
+      jest.spyOn(component, 'dashboardGrid').mockReturnValue(undefined);
+
+      expect(() => component.collapseAll()).not.toThrow();
+    });
+  });
+
+  describe('allExpanded', () => {
+    it('should return false when dashboardGrid is undefined', () => {
+      jest.spyOn(component, 'dashboardGrid').mockReturnValue(undefined);
+
+      expect(component.allExpanded()).toBe(false);
+    });
+
+    it('should return the allExpanded signal value from the grid', () => {
+      const { signal } = jest.requireActual<typeof import('@angular/core')>('@angular/core');
+      const mockGrid = { allExpanded: signal(true) };
+      jest.spyOn(component, 'dashboardGrid').mockReturnValue(mockGrid as any);
+
+      expect(component.allExpanded()).toBe(true);
     });
   });
 
