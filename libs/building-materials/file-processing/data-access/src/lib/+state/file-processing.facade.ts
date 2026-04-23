@@ -85,4 +85,8 @@ export class FileProcessingFacade {
   getCalculations(fileId: string): void {
     this.store.dispatch(FileProcessingActions.getCalculations({ fileId }));
   }
+
+  confirmCalculations(fileId: string): void {
+    this.store.dispatch(FileProcessingActions.confirmCalculations({ fileId }));
+  }
 }

@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
+import { Router } from '@angular/router';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
-import { switchMap, catchError, of, map, takeUntil } from 'rxjs';
+import { switchMap, catchError, of, map, takeUntil, tap, exhaustMap } from 'rxjs';
 import * as FileProcessingActions from './file-processing.actions';
 import { FilesService } from '../services/files/files.service';
 import { ManufacturersService } from '../services/manufacturers/manufacturers.service';
@@ -11,6 +12,7 @@ import { CalculationsService } from '../services/calculations/calculations.servi
 @Injectable()
 export class FileProcessingEffects {
   private actions$ = inject(Actions);
+  private router = inject(Router);
   private filesService = inject(FilesService);
   private manufacturersService = inject(ManufacturersService);
   private targetFieldsService = inject(TargetFieldsService);
@@ -171,6 +173,27 @@ export class FileProcessingEffects {
             of(
               FileProcessingActions.getCalculationsFailure({
                 error: error?.message ?? 'Failed to get calculations',
+              })
+            )
+          )
+        )
+      )
+    )
+  );
+
+  confirmCalculations$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileProcessingActions.confirmCalculations),
+      exhaustMap(({ fileId }) =>
+        this.calculationsService.confirmCalculations(fileId).pipe(
+          tap(() => {
+            this.router.navigate(['/file-processing', fileId, 'raw-data']);
+          }),
+          map(() => FileProcessingActions.confirmCalculationsSuccess()),
+          catchError((error) =>
+            of(
+              FileProcessingActions.confirmCalculationsFailure({
+                error: error?.message ?? 'Failed to confirm calculations',
               })
             )
           )

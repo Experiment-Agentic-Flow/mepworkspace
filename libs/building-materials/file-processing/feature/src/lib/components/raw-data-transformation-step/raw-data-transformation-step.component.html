@@ -1,3 +1,76 @@
 <div class="raw-data-transformation-step">
-  <h3>Raw Data Transformation</h3>
+  <h4 class="section-title">Transformation summary</h4>
+  @if (isLoading()) {
+    <div class="loading-container">
+      <div [mepSpinner]="true" mepSpinnerSize="small"></div>
+      <div class="loading-spinner-text">Loading Data...</div>
+    </div>
+  } @else {
+    @if (hasWarning()) {
+      <modus-wc-alert class="warning-alert" dismissible="false" icon="alert" role="status" variant="warning">
+        <div slot="content">
+          <strong>{{ totalFailedRows() }} rows</strong> failed during validation and transformation. These rows will not
+          be included in further processing.
+        </div>
+        <div slot="button">
+          <modus-wc-button color="tertiary" custom-class="cancel-btn" size="md" variant="outlined">
+            <modus-wc-icon decorative="" size="sm" name="download"></modus-wc-icon>
+            Download Failed Report (.xlsx)
+          </modus-wc-button>
+        </div>
+      </modus-wc-alert>
+    }
+
+    @if (transformationSummary(); as summary) {
+      <div class="summary-container">
+        <div class="summary-section">
+          <div class="section-header">
+            <img src="/assets/images/icons/clipboard-check-icon.svg" alt="Input Data Quality" />
+            <span class="section-title-text">Input Data Quality</span>
+          </div>
+          <div class="stats">
+            <div class="stat-item">
+              <modus-wc-icon name="master_data" size="sm" variant="solid"></modus-wc-icon>
+              <span class="stat-label">Total Rows</span>
+              <span class="stat-value">{{ summary.inputTotal }}</span>
+            </div>
+            <div class="stat-item completed">
+              <modus-wc-icon name="check_circle" size="sm" variant="solid"></modus-wc-icon>
+              <span class="stat-label">Valid Rows</span>
+              <span class="stat-value">{{ summary.dataQualitySucceeded }}</span>
+            </div>
+            <div class="stat-item failed">
+              <modus-wc-icon name="cancel_circle" size="sm" variant="solid"></modus-wc-icon>
+              <span class="stat-label">Invalid Rows</span>
+              <span class="stat-value">{{ summary.dataQualityFailed }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="summary-section">
+          <div class="section-header">
+            <modus-wc-icon name="document" size="sm" variant="solid"></modus-wc-icon>
+            <span class="section-title-text">Data Processing</span>
+          </div>
+          <div class="stats">
+            <div class="stat-item">
+              <modus-wc-icon name="master_data" size="sm" variant="solid"></modus-wc-icon>
+              <span class="stat-label">Input Rows</span>
+              <span class="stat-value">{{ summary.outputTotal }}</span>
+            </div>
+            <div class="stat-item completed">
+              <modus-wc-icon name="check_circle" size="sm" variant="solid"></modus-wc-icon>
+              <span class="stat-label">Successfully Transformed</span>
+              <span class="stat-value">{{ summary.transformationSucceeded }}</span>
+            </div>
+            <div class="stat-item failed">
+              <modus-wc-icon name="cancel_circle" size="sm" variant="solid"></modus-wc-icon>
+              <span class="stat-label">Failed during Transformation</span>
+              <span class="stat-value">{{ summary.transformationFailed }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    }
+  }
 </div>

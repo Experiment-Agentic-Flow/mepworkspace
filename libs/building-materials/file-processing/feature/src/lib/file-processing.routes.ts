@@ -4,6 +4,7 @@ import { FileProcessingStepHeaderComponent } from './components/file-processing-
 import { MappingStepComponent } from './components/mapping-step/mapping-step.component';
 import { BusinessRulesConfigurationStepComponent } from './components/business-rules-configuration-step/business-rules-configuration-step.component';
 import { RawDataTransformationStepComponent } from './components/raw-data-transformation-step/raw-data-transformation-step.component';
+import { MatchingComparisonStepComponent } from './components/matching-comparison-step/matching-comparison-step.component';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 import {
@@ -47,6 +48,10 @@ export const fileProcessingRoutes: Route[] = [
           {
             path: 'raw-data',
             component: RawDataTransformationStepComponent,
+          },
+          {
+            path: 'matching-comparison',
+            component: MatchingComparisonStepComponent,
           },
         ],
       },

@@ -8,6 +8,7 @@ import {
   STEP_ROUTE_MAP,
   WORKFLOW_STEPS_SEQUENCE,
   WORKFLOW_STEPS_METADATA,
+  FileJobStepStatus,
 } from '@hcworkspace/building-materials/file-processing/model';
 import { FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
 import { FileProcessingStepHeaderComponent } from './file-processing-step-header.component';
@@ -20,13 +21,17 @@ describe('FileProcessingStepHeaderComponent', () => {
   let fileProcessingJobSubject: BehaviorSubject<FileJob | null>;
 
   beforeEach(async () => {
-    fileProcessingJobSubject = new BehaviorSubject<FileJob | null>({ activeStep: FileJobStepName.Mapping } as FileJob);
+    fileProcessingJobSubject = new BehaviorSubject<FileJob | null>({
+      activeStep: FileJobStepName.Mapping,
+      steps: [{ name: FileJobStepName.Mapping, status: FileJobStepStatus.InProgress }],
+    } as FileJob);
     const routerStub = { navigate: jest.fn() };
     const facadeStub = {
       mappingStatusCounts$: of({ mapped: 0, unmapped: 0, ignored: 0 }),
       unmappedRequiredFields$: of([]),
       fileProcessingJob$: fileProcessingJobSubject.asObservable(),
       getFile: jest.fn(),
+      confirmCalculations: jest.fn(),
     };
 
     await TestBed.configureTestingModule({
@@ -75,7 +80,10 @@ describe('FileProcessingStepHeaderComponent', () => {
   });
 
   it('should set file signal after successful load', () => {
-    expect(component.file()).toEqual({ activeStep: FileJobStepName.Mapping });
+    expect(component.file()).toEqual({
+      activeStep: FileJobStepName.Mapping,
+      steps: [{ name: FileJobStepName.Mapping, status: FileJobStepStatus.InProgress }],
+    });
   });
 
   it('should set isFileLoading to false after load completes', () => {
@@ -83,13 +91,20 @@ describe('FileProcessingStepHeaderComponent', () => {
   });
 
   it('should fallback to ProcessingStep.Mapping when file.activeStep is null', () => {
-    fileProcessingJobSubject.next({ activeStep: null } as FileJob);
+    fileProcessingJobSubject.next({
+      activeStep: null,
+      steps: [{ name: FileJobStepName.Mapping, status: FileJobStepStatus.InProgress }],
+    } as FileJob);
     router.navigate.mockClear();
 
     fixture = TestBed.createComponent(FileProcessingStepHeaderComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
 
+    expect(component.file()).toEqual({
+      activeStep: null,
+      steps: [{ name: FileJobStepName.Mapping, status: FileJobStepStatus.InProgress }],
+    });
     expect(component.currentStep()).toBe(ProcessingStep.Mapping);
     expect(router.navigate).toHaveBeenCalledWith(
       [ProcessingStep.Mapping],
@@ -195,6 +210,82 @@ describe('FileProcessingStepHeaderComponent', () => {
     expect(router.navigate).not.toHaveBeenCalled();
   });
 
+  it('should call confirmCalculations when fileId exists and current step status is InProgress', () => {
+    fileProcessingJobSubject.next({
+      activeStep: FileJobStepName.BusinessRulesConfiguration,
+      steps: [{ name: FileJobStepName.BusinessRulesConfiguration, status: FileJobStepStatus.InProgress }],
+    } as FileJob);
+    
+    fixture = TestBed.createComponent(FileProcessingStepHeaderComponent);
+    component = fixture.componentInstance;
+    mockFacade = TestBed.inject(FileProcessingFacade) as jest.Mocked<FileProcessingFacade>;
+    router = TestBed.inject(Router) as jest.Mocked<Router>;
+    fixture.detectChanges();
+    
+    mockFacade.confirmCalculations.mockClear();
+    router.navigate.mockClear();
+
+    component.onContinue();
+
+    expect(mockFacade.confirmCalculations).toHaveBeenCalledWith('file-123');
+    expect(router.navigate).not.toHaveBeenCalled();
+  });
+
+  it('should navigate to next step when fileId exists but current step status is not InProgress', () => {
+    fileProcessingJobSubject.next({
+      activeStep: FileJobStepName.Mapping,
+      steps: [{ name: FileJobStepName.Mapping, status: FileJobStepStatus.Completed }],
+    } as FileJob);
+    router.navigate.mockClear();
+
+    component.onContinue();
+
+    expect(component.currentStep()).toBe(ProcessingStep.BusinessRules);
+    expect(router.navigate).toHaveBeenCalledWith(
+      [ProcessingStep.BusinessRules],
+      expect.objectContaining({ relativeTo: expect.anything() })
+    );
+  });
+
+  it('should navigate to next step when fileId does not exist', () => {
+    const routeStub = TestBed.inject(ActivatedRoute);
+    (routeStub as any).params = of({});
+    fileProcessingJobSubject.next({
+      activeStep: FileJobStepName.Mapping,
+      steps: [{ name: FileJobStepName.Mapping, status: FileJobStepStatus.InProgress }],
+    } as FileJob);
+
+    fixture = TestBed.createComponent(FileProcessingStepHeaderComponent);
+    component = fixture.componentInstance;
+    router = TestBed.inject(Router) as jest.Mocked<Router>;
+    fixture.detectChanges();
+    router.navigate.mockClear();
+
+    component.onContinue();
+
+    expect(component.currentStep()).toBe(ProcessingStep.BusinessRules);
+    expect(router.navigate).toHaveBeenCalledWith(
+      [ProcessingStep.BusinessRules],
+      expect.objectContaining({ relativeTo: expect.anything() })
+    );
+  });
+
+  it('should navigate to next step when current step is not found in job steps', () => {
+    fileProcessingJobSubject.next({
+      activeStep: FileJobStepName.BusinessRulesConfiguration,
+      steps: [],
+    } as FileJob);
+    router.navigate.mockClear();
+
+    component.onContinue();
+
+    expect(component.currentStep()).toBe(ProcessingStep.RawDataTransformation);
+    expect(router.navigate).toHaveBeenCalledWith(
+      [ProcessingStep.RawDataTransformation],
+      expect.objectContaining({ relativeTo: expect.anything() })
+    );
+  });
+
   it('should open required fields popup', () => {
     expect(component.isRequiredFieldsPopupOpen()).toBe(false);
 
@@ -215,11 +306,85 @@ describe('FileProcessingStepHeaderComponent', () => {
     it('should be false when there are no unmapped rows and no unmapped required fields', () => {
       expect(component.isContinueDisabled()).toBe(false);
     });
+
+    it('should be true when on RawDataTransformation step and status is InProgress', () => {
+      fileProcessingJobSubject.next({
+        activeStep: FileJobStepName.RawDataTransformation,
+        steps: [{ name: FileJobStepName.RawDataTransformation, status: FileJobStepStatus.InProgress }],
+      } as FileJob);
+
+      fixture = TestBed.createComponent(FileProcessingStepHeaderComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.isContinueDisabled()).toBe(true);
+    });
+
+    it('should be false when on RawDataTransformation step and status is Completed', () => {
+      fileProcessingJobSubject.next({
+        activeStep: FileJobStepName.RawDataTransformation,
+        steps: [{ name: FileJobStepName.RawDataTransformation, status: FileJobStepStatus.Completed }],
+      } as FileJob);
+
+      fixture = TestBed.createComponent(FileProcessingStepHeaderComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.isContinueDisabled()).toBe(false);
+    });
+
+    it('should be false when on RawDataTransformation step and status is Warning', () => {
+      fileProcessingJobSubject.next({
+        activeStep: FileJobStepName.RawDataTransformation,
+        steps: [{ name: FileJobStepName.RawDataTransformation, status: FileJobStepStatus.Warning }],
+      } as FileJob);
+
+      fixture = TestBed.createComponent(FileProcessingStepHeaderComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.isContinueDisabled()).toBe(false);
+    });
   });
 
   describe('unmappedRequiredCount', () => {
     it('should be 0 when unmappedRequiredFields is empty', () => {
       expect(component.unmappedRequiredCount()).toBe(0);
+    });
+  });
+
+  describe('currentStepStatus', () => {
+    it('should return null when file is null', () => {
+      fileProcessingJobSubject.next(null);
+
+      fixture = TestBed.createComponent(FileProcessingStepHeaderComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.currentStepStatus()).toBeNull();
+    });
+
+    it('should return the status of the current step', () => {
+      expect(component.currentStepStatus()).toBe(FileJobStepStatus.InProgress);
+    });
+  });
+
+  describe('currentStepStatusClass', () => {
+    it('should return empty string when status is null', () => {
+      fileProcessingJobSubject.next({
+        activeStep: FileJobStepName.Mapping,
+        steps: [],
+      } as FileJob);
+
+      fixture = TestBed.createComponent(FileProcessingStepHeaderComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.currentStepStatusClass()).toBe('');
+    });
+
+    it('should return lowercase status when status exists', () => {
+      expect(component.currentStepStatusClass()).toBe('inprogress');
     });
   });
 
