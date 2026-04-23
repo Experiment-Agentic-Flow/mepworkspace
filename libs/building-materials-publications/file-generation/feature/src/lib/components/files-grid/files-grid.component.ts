@@ -4,6 +4,7 @@ import { Export, ExportFileActions } from '@hcworkspace/building-materials-publi
 import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
 import { DxTooltipModule } from 'devextreme-angular/ui/tooltip';
 import { FileChangesTotalPipe } from '../../pipes/file-changes-total/file-changes-total.pipe';
+import { NotificationsManagerService } from '../../services';
 import { FileActionsMenuComponent } from './file-actions-menu/file-actions-menu.component';
 
 @Component({
@@ -15,6 +16,8 @@ import { FileActionsMenuComponent } from './file-actions-menu/file-actions-menu.
 })
 export class FilesGridComponent {
   private readonly fileGenerationFacade = inject(FileGenerationFacade);
+  private readonly notificationsManager = inject(NotificationsManagerService);
+
   protected readonly gridPageSize = 10;
 
   readonly files = input<Export[]>();
@@ -23,6 +26,7 @@ export class FilesGridComponent {
     switch (action) {
       case ExportFileActions.Export:
         this.fileGenerationFacade.downloadFile(file.id, file.fileName);
+        this.notificationsManager.showInfo(file.fileName, 'download has started. Please wait');
         break;
       // TODO: implement when BE will be ready
       // case ExportFileActions.Merge:
