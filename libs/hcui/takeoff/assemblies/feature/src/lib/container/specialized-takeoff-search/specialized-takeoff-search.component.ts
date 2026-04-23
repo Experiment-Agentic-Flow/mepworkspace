@@ -15,14 +15,14 @@ import { SpecializedTakeoffPanelComponent } from '../../components/specialized-t
   styleUrls: ['./specialized-takeoff-search.component.scss'],
   standalone: true,
   host: {
-    '[class.combined-graphical-view]': 'panelExpandsToParent() && isTakeoffPanelVisible()',
+    '[class.overlay-parent]': 'panelCoversParent() && isTakeoffPanelVisible()',
   },
 })
 export class SpecializedTakeoffSearchComponent {
   searchProviderConfigs: Signal<ContentSearchProviderConfig[]>;
   private workbenchAssembliesApi = inject(WorkbenchAssembliesApi);
   private assemblyFacade = inject(AssemblyFacade);
-  panelExpandsToParent = input(false);
+  panelCoversParent = input(false);
   isTakeoffPanelVisible = model(false);
 
   constructor() {

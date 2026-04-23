@@ -16,7 +16,7 @@
 // When the specialized panel is active in graphical mode, position absolutely
 // to cover the entire mep-takeoff-container (including toolbar) so only the
 // takeoff panel form is visible.
-:host.combined-graphical-view {
+:host.overlay-parent {
   position: absolute;
   top: 0;
   left: 0;
