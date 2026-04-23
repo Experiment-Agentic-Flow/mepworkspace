@@ -22,6 +22,16 @@
             "input": "apps/fabui-design/public"
           },
           {
+            "glob": "**/*",
+            "input": "node_modules/@trimble-oss/modus-icons/dist/modus-outlined/fonts",
+            "output": "/assets/modus-icons/outlined"
+          },
+          {
+            "glob": "**/*",
+            "input": "node_modules/@trimble-oss/modus-icons/dist/modus-solid/fonts",
+            "output": "/assets/modus-icons/solid"
+          },
+          {
             "glob": "*.*",
             "input": "assets/shared/icons",
             "output": "/assets/shared/icons/"
@@ -83,11 +93,11 @@
           }
         ],
         "styles": [
+          "apps/fabui-design/src/modus-icons-font-faces.scss",
           "node_modules/devextreme/dist/css/dx.common.css",
           "node_modules/@fortawesome/fontawesome-free/css/all.min.css",
           "node_modules/@ng-select/ng-select/themes/default.theme.css",
           "node_modules/@trimble-oss/moduswebcomponents/modus-wc-styles.css",
-          "node_modules/@trimble-oss/moduswebcomponents/modus-icons.css",
           "apps/fabui-design/src/styles.scss"
         ],
         "scripts": ["node_modules/@iconfu/svg-inject/dist/svg-inject.min.js"],
@@ -146,6 +156,11 @@
     },
     "serve": {
       "executor": "@angular-devkit/build-angular:dev-server",
+      "options": {
+        "prebundle": {
+          "exclude": ["@trimble-oss/moduswebcomponents", "@trimble-oss/moduswebcomponents-angular"]
+        }
+      },
       "configurations": {
         "prod": {
           "buildTarget": "fabui-design:build:prod"

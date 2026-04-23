@@ -167,6 +167,32 @@ modus-wc-side-navigation .modus-wc-menu-item button {
   border-radius: 12px !important;
 }
 
+// Force theme-aware icon/text color on non-selected sidenav items.
+// Modus WC hard-codes the li element color to var(--modus-wc-color-gray-light)
+// in dark mode, but the ::before pseudo (actual glyph) on some browsers
+// disregards that value and falls back to the button's computed text color.
+// Override at the li, button, content, and icon levels so the glyph always
+// inherits our theme-aware --fab-color-text-primary (light in dark mode,
+// dark in light mode).
+modus-wc-side-navigation
+  .modus-wc-menu-item:not(.modus-wc-menu-item-selected),
+modus-wc-side-navigation
+  .modus-wc-menu-item:not(.modus-wc-menu-item-selected) button,
+modus-wc-side-navigation
+  .modus-wc-menu-item:not(.modus-wc-menu-item-selected)
+  .modus-wc-menu-item-content,
+modus-wc-side-navigation
+  .modus-wc-menu-item:not(.modus-wc-menu-item-selected)
+  modus-wc-icon,
+modus-wc-side-navigation
+  .modus-wc-menu-item:not(.modus-wc-menu-item-selected)
+  i.modus-wc-icon,
+modus-wc-side-navigation
+  .modus-wc-menu-item:not(.modus-wc-menu-item-selected)
+  i.modus-wc-icon::before {
+  color: var(--fab-color-text-primary) !important;
+}
+
 // Keep sidenav icon visual size consistent across expanded/collapsed states.
 modus-wc-side-navigation .modus-wc-menu-item-content modus-wc-icon {
   width: 20px !important;
@@ -262,4 +288,9 @@ fabui-model-panel-project-selector modus-wc-select.project-select modus-wc-input
 
 .field-mt-md {
   margin-top: 1rem;
+}
+
+// Corsa: user profile dropdown in modus navbar — theme-aware elevation (matches notifications popover)
+modus-wc-navbar .modus-wc-navbar [slot='end'] .user modus-wc-card article.modus-wc-card {
+  box-shadow: var(--fab-shadow-md, 0 4px 6px -1px rgba(0, 0, 0, 0.1));
 }

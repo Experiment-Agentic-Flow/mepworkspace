@@ -1,8 +1,6 @@
 import { platformBrowserDynamic } from '@angular/platform-browser-dynamic';
 // Import fab-3d-viewer - it auto-registers the web component on import
 import '@trimble/fab-3d-viewer';
-// Import Modus 2.0 web components loader
-import { defineCustomElements } from '@trimble-oss/moduswebcomponents/loader';
 import { locale } from 'devextreme/localization';
 import { AppModule } from './app/app.module';
 
@@ -34,9 +32,8 @@ document.head.appendChild(dxThemeLink);
 // Set DevExtreme to use browser's locale for date formatting
 locale(navigator.language);
 
-// =============================================================================
-// MODUS 2.0 WEB COMPONENTS REGISTRATION
-defineCustomElements();
+// Modus registration: ModusAngularComponentsModule in app.module.ts only.
+// See apps/fabui-design/docs/troubleshooting/MODUS-2.0-FIX.md
 
 platformBrowserDynamic()
   .bootstrapModule(AppModule)

@@ -12,6 +12,7 @@ import {
   IFabItem,
   AssemblyStatusType,
   STATUS_COLORS,
+  LOOSE_COMPONENTS_COLOR,
   getStatusColor,
   getNextWorkPackageColor,
   PartType,
@@ -2252,32 +2253,201 @@ export class ViewerIntegrationService {
   }
 
   /**
+   * Web3d `camera.fitToView` 4th argument (passed as `tightness` on the options object).
+   * Default is 1; larger values move the camera closer to the bounding volume (less padding).
+   *
+   * **Tarball / direct `web3d-viewer`:** this is passed on `{ models, tightness }` (see `zoomToElements`).
+   * **Federated iframe:** zoom uses `iframeBridge.fitToSelection()` only; this constant does not apply there.
+   */
+  private static readonly ZOOM_TO_ELEMENTS_TIGHTNESS = 2.35;
+
+  /**
    * Zoom to elements (fit camera to view).
    *
    * The web3d-viewer `camera.fitToView` accepts
    *   { models: Map<modelId, entityId[] | undefined> }
-   * to zoom to specific entities. Falls back to fitting to the full
-   * selection if the camera API is unavailable.
+   * to zoom to specific entities. Model IDs are normalized to the loaded
+   * model's canonical id (e.g. `.trb` suffix) so the camera API matches
+   * the viewer's internal model registry.
    */
   async zoomToElements(elementIds: string[]): Promise<void> {
+    if (elementIds.length === 0) return;
+
+    const modelGroups = this.groupElementsByModel(elementIds);
     const viewer = this.viewerInstance();
-    if (!viewer || elementIds.length === 0) return;
+
+    // Federated (iframe) mode: no direct `viewer.camera` — select entities then fit via bridge
+    if (!viewer && this.iframeBridge) {
+      if (modelGroups.size === 0) return;
+      this.isProgrammaticSelection.set(true);
+      try {
+        this.iframeBridge.clearSelection();
+        for (const [modelId, entityIds] of modelGroups) {
+          this.iframeBridge.selectElements(modelId, entityIds);
+        }
+        this.assemblyFacade.setSelectedElements(elementIds);
+        this.iframeBridge.fitToSelection?.();
+        await new Promise<void>((resolve) => setTimeout(resolve, 300));
+      } finally {
+        this.isProgrammaticSelection.set(false);
+      }
+      return;
+    }
+
+    if (!viewer) return;
 
     try {
-      const camera = viewer.camera;
-      if (!camera?.fitToView) return;
+      await this.selectElementsInViewer(elementIds);
+      this.assemblyFacade.setSelectedElements(elementIds);
 
-      // Build Map<modelId, entityId[]> from composite element IDs
-      const modelGroups = this.groupElementsByModel(elementIds);
-      if (modelGroups.size > 0) {
-        await camera.fitToView({ models: modelGroups });
-      } else {
-        // Fallback: fit to entire scene if IDs couldn't be parsed
-        await camera.fitToView();
+      const normalized = this.normalizeModelGroupsForCamera(viewer, modelGroups);
+      const camera = viewer.camera;
+
+      if (!camera?.fitToView) {
+        if (typeof viewer.fitToView === 'function') {
+          if (normalized.size > 0) {
+            try {
+              await Promise.resolve(
+                viewer.fitToView({
+                  models: normalized,
+                  tightness: ViewerIntegrationService.ZOOM_TO_ELEMENTS_TIGHTNESS,
+                })
+              );
+              return;
+            } catch {
+              /* fall through */
+            }
+          }
+          const fromSel = this.buildModelsMapFromViewerSelection(viewer);
+          if (fromSel && fromSel.size > 0) {
+            try {
+              await Promise.resolve(
+                viewer.fitToView({
+                  models: fromSel,
+                  tightness: ViewerIntegrationService.ZOOM_TO_ELEMENTS_TIGHTNESS,
+                })
+              );
+              return;
+            } catch {
+              /* fall through */
+            }
+          }
+          await Promise.resolve(viewer.fitToView());
+        }
+        return;
       }
+
+      if (normalized.size === 0) {
+        await this.fitCameraToModelsOrSelection(viewer, camera, new Map());
+        return;
+      }
+
+      await this.fitCameraToModelsOrSelection(viewer, camera, normalized);
     } catch (error) {
       console.error('[ViewerIntegration] zoomToElements error:', error);
     }
+  }
+
+  /**
+   * Fit the camera to entity bounds. Prefer an explicit models map; if that fails,
+   * try the viewer's current selection map. Avoid calling `fitToView()` with no
+   * models argument when we intend to frame specific entities — that fits the
+   * entire scene (including elements hidden by silent filter).
+   */
+  private async fitCameraToModelsOrSelection(
+    viewer: any,
+    camera: any,
+    primary: Map<string, number[]>
+  ): Promise<void> {
+    const fit = camera.fitToView as (arg?: unknown) => unknown | Promise<unknown>;
+    const tight = ViewerIntegrationService.ZOOM_TO_ELEMENTS_TIGHTNESS;
+
+    const tryFitModels = async (models: Map<string, number[]>): Promise<boolean> => {
+      if (models.size === 0) return false;
+      try {
+        await Promise.resolve(fit.call(camera, { models, tightness: tight }));
+        return true;
+      } catch {
+        return false;
+      }
+    };
+
+    await this.awaitViewerStableFrame(viewer);
+    if (await tryFitModels(primary)) return;
+
+    let fromSel = this.buildModelsMapFromViewerSelection(viewer);
+    if (fromSel && fromSel.size > 0 && (await tryFitModels(fromSel))) return;
+
+    await new Promise<void>((r) => setTimeout(r, 120));
+    await this.awaitViewerStableFrame(viewer);
+    if (await tryFitModels(primary)) return;
+    fromSel = this.buildModelsMapFromViewerSelection(viewer);
+    if (fromSel && fromSel.size > 0 && (await tryFitModels(fromSel))) return;
+
+    console.warn('[ViewerIntegration] Could not frame camera to target entities; skipping full-scene fit.');
+  }
+
+  private async awaitViewerStableFrame(viewer: any): Promise<void> {
+    await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+    if (typeof viewer?.waitForRender === 'function') {
+      const w = viewer.waitForRender();
+      if (w && typeof (w as PromiseLike<void>).then === 'function') {
+        await w;
+      }
+    } else {
+      viewer?.invalidate?.();
+    }
+  }
+
+  /**
+   * Remap model keys to the canonical id returned by `getModels()` so
+   * `camera.fitToView({ models })` resolves each model.
+   */
+  private normalizeModelGroupsForCamera(viewer: any, modelGroups: Map<string, number[]>): Map<string, number[]> {
+    const out = new Map<string, number[]>();
+    for (const [modelId, entityIds] of modelGroups) {
+      const model = this.getModelById(viewer, modelId);
+      const key = String(model?.modelId ?? model?.id ?? model?._id ?? modelId);
+      const merged = new Set<number>(out.get(key) ?? []);
+      for (const e of entityIds) merged.add(e);
+      out.set(key, Array.from(merged));
+    }
+    return out;
+  }
+
+  /**
+   * Build a `models` map from `viewer.selection.selectedModels` after programmatic select.
+   */
+  private buildModelsMapFromViewerSelection(viewer: any): Map<string, number[]> | null {
+    const out = new Map<string, number[]>();
+    try {
+      const sel = viewer?.selection?.selectedModels;
+      if (!(sel instanceof Map) || sel.size === 0) return null;
+
+      const pushEntity = (raw: unknown, bucket: number[]) => {
+        const n = typeof raw === 'number' ? raw : parseInt(String(raw), 10);
+        if (!Number.isNaN(n)) bucket.push(n);
+      };
+
+      sel.forEach((entitySet: unknown, modelId: string) => {
+        const ids: number[] = [];
+        if (entitySet instanceof Set) {
+          entitySet.forEach((raw) => pushEntity(raw, ids));
+        } else if (Array.isArray(entitySet)) {
+          entitySet.forEach((raw) => pushEntity(raw, ids));
+        }
+        if (ids.length === 0) return;
+
+        const model = this.getModelById(viewer, modelId);
+        const key = String(model?.modelId ?? model?.id ?? model?._id ?? modelId);
+        const merged = new Set<number>(out.get(key) ?? []);
+        for (const e of ids) merged.add(e);
+        out.set(key, Array.from(merged));
+      });
+    } catch {
+      return null;
+    }
+    return out.size > 0 ? out : null;
   }
 
   /**
@@ -2401,6 +2571,26 @@ export class ViewerIntegrationService {
   fitToSelection(): void {
     if (this.iframeBridge?.fitToSelection) {
       this.iframeBridge.fitToSelection();
+      return;
+    }
+    const viewer = this.viewerInstance();
+    const camera = viewer?.camera;
+    const fromSel = viewer ? this.buildModelsMapFromViewerSelection(viewer) : null;
+    const tight = ViewerIntegrationService.ZOOM_TO_ELEMENTS_TIGHTNESS;
+    if (camera && typeof camera.fitToView === 'function') {
+      if (fromSel && fromSel.size > 0) {
+        void Promise.resolve(
+          (camera.fitToView as (a: unknown) => unknown).call(camera, { models: fromSel, tightness: tight })
+        );
+        return;
+      }
+      void Promise.resolve((camera.fitToView as () => unknown).call(camera));
+    } else if (viewer && typeof viewer.fitToView === 'function') {
+      if (fromSel && fromSel.size > 0) {
+        void Promise.resolve(viewer.fitToView({ models: fromSel, tightness: tight }));
+        return;
+      }
+      void Promise.resolve(viewer.fitToView());
     }
   }
 
@@ -2441,6 +2631,34 @@ export class ViewerIntegrationService {
       v.waitForRender();
     } else if (typeof v.invalidate === 'function') {
       v.invalidate();
+    }
+  }
+
+  /**
+   * Apply opacity to an entire loaded model in one engine call (direct/tarball mode).
+   * Uses `setCustomMaterial(null, { opacity })` — null entity list = whole model — matching
+   * the fab-3d-viewer ghost/transparency path. Iframe mode uses `FabViewerIframe.applyModelConfig` instead.
+   *
+   * @param opacity 0–1 (1 = fully opaque)
+   */
+  async applyModelOpacity(modelId: string, opacity: number): Promise<void> {
+    const viewer = this.viewerInstance();
+    if (!viewer) return;
+
+    const model = this.getModelById(viewer, modelId);
+    if (!model) return;
+
+    try {
+      if (typeof model.setCustomMaterial === 'function') {
+        await model.setCustomMaterial(null, { opacity });
+      } else if (typeof model.setTransparency === 'function') {
+        model.setTransparency(opacity);
+      } else {
+        return;
+      }
+      this.requestViewerRedraw(viewer);
+    } catch (error) {
+      console.error('[ViewerIntegration] applyModelOpacity error:', error);
     }
   }
 
@@ -2715,8 +2933,14 @@ export class ViewerIntegrationService {
    * Colorize the model by assembly colors.
    * Each assembly's elements get the assembly's color.
    * Unassigned elements are ghosted (grey + semi-transparent).
+   * When `loosePartIds` is provided (e.g. WP Focus), those IDs are colored with
+   * {@link LOOSE_COMPONENTS_COLOR} instead of being ghosted; only remaining unassigned IDs are ghosted.
    */
-  async colorizeByAssemblies(assemblies: IFabItem[], allElementIds: string[]): Promise<void> {
+  async colorizeByAssemblies(
+    assemblies: IFabItem[],
+    allElementIds: string[],
+    loosePartIds?: string[]
+  ): Promise<void> {
     await this.clearAllColors();
     await this.resetElementsTransparency(allElementIds);
 
@@ -2730,9 +2954,18 @@ export class ViewerIntegrationService {
       }
     }
 
-    // Ghost unassigned elements
     const unassignedIds = allElementIds.filter((id) => !assignedIds.has(id));
-    if (unassignedIds.length > 0) {
+    if (loosePartIds?.length) {
+      const looseSet = new Set(loosePartIds);
+      const trueUnassigned = unassignedIds.filter((id) => !looseSet.has(id));
+      const looseVisible = unassignedIds.filter((id) => looseSet.has(id));
+      if (looseVisible.length > 0) {
+        await this.colorizeElements(looseVisible, LOOSE_COMPONENTS_COLOR);
+      }
+      if (trueUnassigned.length > 0) {
+        await this.setElementsGhosted(trueUnassigned);
+      }
+    } else if (unassignedIds.length > 0) {
       await this.setElementsGhosted(unassignedIds);
     }
   }

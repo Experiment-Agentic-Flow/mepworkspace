@@ -104,35 +104,85 @@
       <div class="model-list">
         @if (loadingModels()) {
           <div class="models-loading-state">
-            <div class="spinner-icon"></div>
+            <modus-wc-loader variant="ring" color="primary" size="md" ariaLabel="Loading models"></modus-wc-loader>
             <p>Loading models from Trimble Connect...</p>
           </div>
+        } @else if (!hasAnyModels()) {
+          <div class="no-models-message">
+            <modus-wc-icon name="cube" decorative size="lg"></modus-wc-icon>
+            <p>No models in this project</p>
+          </div>
         } @else {
-          @for (model of models(); track model.id) {
-            <div class="model-row clickable" (click)="onOpenModel(model)">
-              <div class="model-icon" [class.has-thumbnail]="model.thumbnailUrl">
-                @if (model.thumbnailUrl) {
-                  <img [src]="model.thumbnailUrl" [alt]="model.name" class="thumbnail-image" />
-                } @else {
-                  <div class="thumbnail-placeholder">
-                    <span class="file-extension">{{ getFileExtension(model.name) }}</span>
-                  </div>
-                }
+          @if (newSectionModels().length > 0) {
+            <div class="model-section model-section--new">
+              <div class="model-section-header">
+                <span class="model-section-title">New model ({{ newSectionModels().length }})</span>
               </div>
-              <div class="model-details">
-                <div class="model-name">{{ model.name }}</div>
-                <div class="model-meta">{{ formatFileSize(model.size) }} &bull; Trimble Connect</div>
-              </div>
-              <modus-wc-icon name="launch" decorative size="sm" class="model-open-icon"></modus-wc-icon>
+              <p class="model-section-hint">New models &mdash; classify them to add to your Corsa project.</p>
+              @for (model of newSectionModels(); track model.id) {
+                <ng-container
+                  *ngTemplateOutlet="modelRow; context: { $implicit: model, showBadge: false }"
+                ></ng-container>
+              }
             </div>
-          } @empty {
-            <div class="no-models-message">
-              <modus-wc-icon name="cube" decorative size="lg"></modus-wc-icon>
-              <p>No models in this project</p>
+          }
+
+          @if (corsaSectionModels().length > 0) {
+            <div class="model-section model-section--corsa">
+              <div class="model-section-header">
+                <span class="model-section-title">Corsa models ({{ corsaSectionModels().length }})</span>
+              </div>
+              <p class="model-section-hint">Fabrication and reference overlays</p>
+              @for (model of corsaSectionModels(); track model.id) {
+                <ng-container
+                  *ngTemplateOutlet="modelRow; context: { $implicit: model, showBadge: true }"
+                ></ng-container>
+              }
+            </div>
+          }
+
+          @if (otherSectionModels().length > 0) {
+            <div class="model-section model-section--other">
+              <div class="model-section-header">
+                <span class="model-section-title">Other models ({{ otherSectionModels().length }})</span>
+              </div>
+              <p class="model-section-hint">Preview-only until promoted to Corsa or Reference.</p>
+              @for (model of otherSectionModels(); track model.id) {
+                <ng-container
+                  *ngTemplateOutlet="modelRow; context: { $implicit: model, showBadge: false }"
+                ></ng-container>
+              }
             </div>
           }
         }
       </div>
+
+      <ng-template #modelRow let-model let-showBadge="showBadge">
+        <div class="model-row clickable" (click)="onOpenModel(model)">
+          <div class="model-icon" [class.has-thumbnail]="model.thumbnailUrl">
+            @if (model.thumbnailUrl) {
+              <img [src]="model.thumbnailUrl" [alt]="model.name" class="thumbnail-image" />
+            } @else {
+              <div class="thumbnail-placeholder">
+                <span class="file-extension">{{ getFileExtension(model.name) }}</span>
+              </div>
+            }
+          </div>
+          <div class="model-details">
+            <div class="model-name-row">
+              <span class="model-name">{{ model.name }}</span>
+              @if (showBadge) {
+                @let badge = getClassificationBadge(model);
+                @if (badge) {
+                  <span class="model-badge" [class.model-badge--ref]="badge === 'REF'">{{ badge }}</span>
+                }
+              }
+            </div>
+            <div class="model-meta">{{ formatFileSize(model.size) }} &bull; Trimble Connect</div>
+          </div>
+          <modus-wc-icon name="launch" decorative size="sm" class="model-open-icon"></modus-wc-icon>
+        </div>
+      </ng-template>
 
       <!-- Launch Button -->
       <div class="viewer-launch">
