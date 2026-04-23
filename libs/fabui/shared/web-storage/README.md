@@ -10,7 +10,7 @@ Wraps `sessionStorage` and `localStorage` behind a unified service with optional
 | Nx project | Import path | Purpose |
 |---|---|---|
 | `fabui-shared-web-storage-model` | `@hcworkspace/fabui/shared/web-storage/model` | Shared types and DI tokens |
-| `fabui-shared-web-storage-data-access` | `@hcworkspace/fabui/shared/web-storage/data-access` | `WebStorageService` + NgModule bootstrap |
+| `fabui-shared-web-storage-data-access` | `@hcworkspace/fabui/shared/web-storage/data-access` | `WebStorageService`, `provideWebStorage()`, and `WebStorageDataAccessConfig` |
 
 ---
 
@@ -61,10 +61,12 @@ the config object after the service is created (e.g. after login) without recrea
 
 ## Setup
 
-### 1 — Register the module in `AppModule`
+### 1 — Register the provider in `AppModule`
 
 ```ts
 // apps/fabui/src/app/module-configs/web-storage.config.ts
+import { WebStorageDataAccessConfig } from '@hcworkspace/fabui/shared/web-storage/data-access';
+
 export const webStorageConfig: WebStorageDataAccessConfig = {
   keyPrefix: 'fabui',
   tenantId: null,   // updated after login
@@ -72,13 +74,17 @@ export const webStorageConfig: WebStorageDataAccessConfig = {
 };
 
 // apps/fabui/src/app/app.module.ts
+import { provideWebStorage } from '@hcworkspace/fabui/shared/web-storage/data-access';
+
 @NgModule({
-  imports: [
-    FabuiWebStorageDataAccessModule.forRoot(webStorageConfig),
+  providers: [
+    provideWebStorage(webStorageConfig),
   ],
 })
 export class AppModule {}
 ```
+
+`provideWebStorage()` uses `makeEnvironmentProviders` and must be placed in `providers`, not `imports`.
 
 After the user authenticates, mutate the config object directly — the service picks up the new values on the next operation without any restart:
 
@@ -153,10 +159,10 @@ this.webStorage.remove(PROJECT_WIZARD_FORM_DATA_CONTEXT);
 ### `clear(context?): void`
 
 - Called **with** a context → equivalent to `remove(context)`.
-- Called **without** a context → removes every context registered via `WEB_STORAGE_SCOPE`.
+- Called **without** a context → removes every context registered via `WEB_STORAGE_SCOPE` **and** every context that has an active `watch()` signal, ensuring no in-memory signal is left stale.
 
 ```ts
-this.webStorage.clear();                           // remove all registered contexts
+this.webStorage.clear();                           // remove all registered and watched contexts
 this.webStorage.clear(PROJECT_LIST_FILTER_CONTEXT); // remove one context
 ```
 
@@ -196,24 +202,38 @@ The draft is scoped to `Session` storage, so it is cleared automatically when th
 
 ### Project List — filter state persistence
 
-`ProjectListPageComponent` reads the stored filter state during URL query-param synchronisation and falls back to defaults when params are absent:
+`ProjectListPageComponent` reads the stored filter state during URL query-param synchronisation, falls back to stored values when params are absent, and persists all filter signals back to storage on every change:
 
 ```ts
 // libs/fabui/projects/feature – project-list-page.component.ts
 constructor() {
   const storedState = this.webStorage.get(PROJECT_LIST_FILTER_CONTEXT);
 
+  // Restore: URL params take precedence; stored state fills in when params are absent.
   this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
     const nextViewMode = this.isViewMode(params.get('view'))
       ? params.get('view')!
       : (storedState?.viewMode ?? 'grid');
     this.viewMode.set(nextViewMode);
-    // … similar for searchTerm, sortField, sortOrder, etc.
+    // … similar for searchTerm, searchTags, searchFields, sortField, sortOrder
+  });
+
+  // Persist: write all filter signals to storage whenever any of them change.
+  effect(() => {
+    if (this.syncingFromUrl()) return;
+    this.webStorage.set(PROJECT_LIST_FILTER_CONTEXT, {
+      viewMode: this.viewMode(),
+      searchTerm: this.searchTerm(),
+      searchTags: this.searchTags(),
+      searchFields: this.searchFields(),
+      sortField: this.sortField(),
+      sortOrder: this.sortOrder(),
+    });
   });
 }
 ```
 
-`Hybrid` behavior keeps the filter alive across reloads (localStorage) while still allowing per-session overrides (sessionStorage takes precedence).
+`Hybrid` behavior keeps the filter alive across reloads (localStorage) while still allowing per-session overrides (sessionStorage takes precedence). The persist effect skips writes while `syncingFromUrl` is `true` to avoid persisting intermediate values during the initial URL parse.
 
 ---
 
@@ -236,7 +256,8 @@ while a context with `includeTenant: true` only matches keys that include the cu
 
 All storage operations are wrapped in `try/catch` blocks:
 
-- `set` / `remove` silently no-ops if the storage API throws (e.g. quota exceeded, security error).
+- `set` silently drops the write if the storage API throws (e.g. quota exceeded, security error) or if the serialised value exceeds `MAX_VALUE_CHARS` (50 000 characters). The in-memory `watch()` signal is **only updated when the write succeeds**, preventing divergence between storage and signal state.
+- `remove` silently no-ops on storage errors; the signal is reset only when the remove succeeds.
 - `get` / `watch` return `undefined` for missing or malformed JSON.
 - The service is SSR-safe: it guards every access to `window` with a `typeof window !== 'undefined'` check.
 
