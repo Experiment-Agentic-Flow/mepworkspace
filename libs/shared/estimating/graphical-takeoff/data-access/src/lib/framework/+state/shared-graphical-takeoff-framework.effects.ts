@@ -45,6 +45,12 @@ export class SharedGraphicalTakeoffFrameworkEffects {
       const annotationGroups = this.sharedGraphicalTakeoffFacade.loadedAnnotationGroups();
       this.legendProcessor.refreshLegend(drawing, annotationGroups, ActiveCanvas.canvas);
     });
+
+    effect(() => {
+      const highlights = this.sharedGraphicalTakeoffFacade.ocrSearchHighlights();
+      const activeIndex = this.sharedGraphicalTakeoffFacade.activeOcrHighlightIndex();
+      this.canvasManager.highlightOcrSearchResults(highlights, activeIndex);
+    });
   }
 
   selectAnnotationsByTakeoffIds$ = createEffect(
