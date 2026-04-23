@@ -1,8 +1,8 @@
 import { Injectable, inject } from '@angular/core';
-import { ProjectsService } from '../services/projects.service';
 import { SearchProjectsRequest, SortField } from '@hcworkspace/fabui/projects/model';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { catchError, map, mergeMap, of } from 'rxjs';
+import { catchError, map, mergeMap, of, switchMap } from 'rxjs';
+import { ProjectsService } from '../services/projects.service';
 import * as ProjectsActions from './projects.actions';
 
 @Injectable()
@@ -52,7 +52,7 @@ export class ProjectsEffects {
   getLatestProjectColor$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ProjectsActions.getLatestProjectColor),
-      mergeMap((action) =>
+      switchMap((action) =>
         this.projectsService
           .searchProjects(
             {
