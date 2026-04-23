@@ -40,18 +40,7 @@
           }
         }
 
-        &.processing .modus-wc-btn-outline.modus-wc-btn-primary {
-          background: $col_blue_pale;
-          color: $col_trimble_brand_blue_dark;
-          border-color: $col_trimble_brand_blue_dark;
-          &:hover,
-          &:active,
-          &[aria-expanded='true'] {
-            background: $col_trimble_brand_blue_dark;
-            color: $col_neutral_white;
-            border-color: $col_trimble_brand_blue_dark;
-          }
-        }
+        &.processing,
         &.inprogress .modus-wc-btn-outline.modus-wc-btn-primary {
           background: $col_blue_pale;
           color: $col_trimble_brand_blue_dark;
@@ -64,6 +53,7 @@
             border-color: $col_trimble_brand_blue_dark;
           }
         }
+
         &.completed .modus-wc-btn-outline.modus-wc-btn-primary {
           background: $col_green_pale;
           color: $col_green_dark;
