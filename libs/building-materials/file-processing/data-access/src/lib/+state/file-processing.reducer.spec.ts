@@ -514,7 +514,7 @@ describe('FileProcessing Reducer', () => {
 
   describe('getFileMappingSuccess', () => {
     it('should set fileMapping in state', () => {
-      const fileMapping = { fieldId: 'f1', mappings: [] } as any;
+      const fileMapping = { fileId: 'f1', mappings: [] } as any;
       const action = FileProcessingActions.getFileMappingSuccess({ fileMapping });
 
       const result = fileProcessingReducer(initialFileProcessingState, action);
@@ -523,7 +523,7 @@ describe('FileProcessing Reducer', () => {
     });
 
     it('should also set originalFileMapping as an immutable snapshot', () => {
-      const fileMapping = { fieldId: 'f1', mappings: [] } as any;
+      const fileMapping = { fileId: 'f1', mappings: [] } as any;
       const action = FileProcessingActions.getFileMappingSuccess({ fileMapping });
 
       const result = fileProcessingReducer(initialFileProcessingState, action);
@@ -536,8 +536,8 @@ describe('FileProcessing Reducer', () => {
     it('should set error and reset fileMapping and originalFileMapping to null', () => {
       const previousState: FileProcessingState = {
         ...initialFileProcessingState,
-        fileMapping: { fieldId: 'f1', mappings: [] } as any,
-        originalFileMapping: { fieldId: 'f1', mappings: [] } as any,
+        fileMapping: { fileId: 'f1', mappings: [] } as any,
+        originalFileMapping: { fileId: 'f1', mappings: [] } as any,
       };
       const action = FileProcessingActions.getFileMappingFailure({ error: 'Mapping load failed' });
 
@@ -553,8 +553,8 @@ describe('FileProcessing Reducer', () => {
     it('should reset fileMapping and originalFileMapping to null', () => {
       const previousState: FileProcessingState = {
         ...initialFileProcessingState,
-        fileMapping: { fieldId: 'f1', mappings: [] } as any,
-        originalFileMapping: { fieldId: 'f1', mappings: [] } as any,
+        fileMapping: { fileId: 'f1', mappings: [] } as any,
+        originalFileMapping: { fileId: 'f1', mappings: [] } as any,
       };
       const action = FileProcessingActions.clearFileMapping();
 

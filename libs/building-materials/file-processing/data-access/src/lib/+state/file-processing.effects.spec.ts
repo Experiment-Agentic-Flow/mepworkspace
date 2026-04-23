@@ -506,12 +506,12 @@ describe('FileProcessingEffects', () => {
 
   describe('saveFileMapping$', () => {
     const fileMapping: FileMapping = {
-      fieldId: 'f1',
+      fileId: 'f1',
       mappings: [],
     } as any;
 
     it('should dispatch saveFileMappingSuccess when saveMapping succeeds', async () => {
-      const savedMapping: FileMapping = { fieldId: 'f1', mappings: [] } as any;
+      const savedMapping: FileMapping = { fileId: 'f1', mappings: [] } as any;
       mapingsService.saveMapping.mockReturnValue(of(savedMapping));
 
       const resultPromise = firstValueFrom(effects.saveFileMapping$);
@@ -555,7 +555,7 @@ describe('FileProcessingEffects', () => {
 
   describe('saveAndConfirmFileMapping$', () => {
     const fileMapping: FileMapping = {
-      fieldId: 'f1',
+      fileId: 'f1',
       mappings: [],
     } as any;
 

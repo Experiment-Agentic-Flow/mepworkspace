@@ -339,7 +339,7 @@ describe('FileProcessing Selectors', () => {
     });
 
     it('selectFileMapping() should return the file mapping', () => {
-      const fileMapping = { fieldId: 'f1', fieldMappings: [] } as any;
+      const fileMapping = { fileId: 'f1', fieldMappings: [] } as any;
       const stateWithMapping: FileProcessingPartialState = {
         fileProcessing: { ...state.fileProcessing, fileMapping },
       };

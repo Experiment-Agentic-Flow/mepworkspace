@@ -164,7 +164,7 @@ export class FileProcessingEffects {
   saveFileMapping$ = createEffect(() =>
     this.actions$.pipe(
       ofType(FileProcessingActions.saveFileMapping),
-      switchMap(({ fileMapping }) =>
+      exhaustMap(({ fileMapping }) =>
         this.mapingsService.saveMapping(fileMapping).pipe(
           map((savedFileMapping) => FileProcessingActions.saveFileMappingSuccess({ fileMapping: savedFileMapping })),
           catchError((error) =>
