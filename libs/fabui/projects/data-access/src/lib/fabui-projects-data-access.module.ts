@@ -8,6 +8,7 @@ import { ProjectsEffects } from './+state/projects.effects';
 import { ProjectsFacade } from './+state/projects.facade';
 import * as fromProjects from './+state/projects.reducer';
 import { ProjectsDataAccessConfig } from './config/projects.config';
+import { projectsWebStorageScopeProviders } from './web-storage.scope';
 
 @NgModule({
   imports: [
@@ -17,7 +18,7 @@ import { ProjectsDataAccessConfig } from './config/projects.config';
     BrowserModule,
     HttpClientModule,
   ],
-  providers: [ProjectsFacade],
+  providers: [ProjectsFacade, ...projectsWebStorageScopeProviders],
 })
 export class FabuiProjectsDataAccessModule {
   static forRoot(config: ProjectsDataAccessConfig): ModuleWithProviders<FabuiProjectsDataAccessModule> {
