@@ -53,9 +53,12 @@ export class FileProcessingStepHeaderComponent implements OnInit {
   readonly isContinueDisabled = computed(() => {
     const currentStep = this.currentStep();
     const file = this.file();
+    if (this.isSaving()) {
+      return true;
+    }
 
     if (currentStep === ProcessingStep.Mapping) {
-      return this.isSaving() || this.mappingStatusCounts().unmapped > 0 || this.unmappedRequiredCount() > 0;
+      return this.mappingStatusCounts().unmapped > 0 || this.unmappedRequiredCount() > 0;
     }
 
     if (currentStep === ProcessingStep.RawDataTransformation && file) {
@@ -139,6 +142,7 @@ export class FileProcessingStepHeaderComponent implements OnInit {
 
     this.fileProcessingFacade.confirmSaveFileMappingSuccess$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
       this.isSaving.set(false);
+      this.refreshFile();
       const currentIndex = this.workflowSteps.indexOf(this.currentStep());
       this.navigateToStep(this.workflowSteps[currentIndex + 1]);
     });
@@ -151,8 +155,14 @@ export class FileProcessingStepHeaderComponent implements OnInit {
       });
 
     this.fileProcessingFacade.confirmCalculationsSuccess$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
-      const fileIdParam = this.fileId().fileId;
-      this.router.navigate(['/file-processing', fileIdParam, 'raw-data']);
+      this.isSaving.set(false);
+      this.refreshFile();
+      const currentIndex = this.workflowSteps.indexOf(this.currentStep());
+      this.navigateToStep(this.workflowSteps[currentIndex + 1]);
+    });
+
+    this.fileProcessingFacade.confirmCalculationsFailure$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.isSaving.set(false);
     });
   }
 
@@ -180,6 +190,7 @@ export class FileProcessingStepHeaderComponent implements OnInit {
       const currentStatus = this.currentStepStatus();
 
       if (fileIdParam && currentStatus === FileJobStepStatus.InProgress) {
+        this.isSaving.set(true);
         this.fileProcessingFacade.confirmCalculations(fileIdParam);
       } else {
         this.navigateToStep(this.workflowSteps[currentIndex + 1]);
@@ -233,6 +244,11 @@ export class FileProcessingStepHeaderComponent implements OnInit {
 
   private saveMapping(): void {
     this.fileProcessingFacade.saveFileMapping();
+  }
+
+  private refreshFile(): void {
+    const fileIdParam = this.fileId()?.fileId;
+    this.fileProcessingFacade.getFile(fileIdParam);
   }
 
   private showToast(message: string, toastType: ToastNotificationType): void {
