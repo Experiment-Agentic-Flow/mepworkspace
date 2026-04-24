@@ -14,6 +14,8 @@ export class FileGenerationFacade {
   selectedFileGeneration$ = this.store.pipe(select(FileGenerationSelectors.selectEntity));
   getExports$ = this.store.pipe(select(FileGenerationSelectors.selectExports));
   exportError$ = this.store.pipe(select(FileGenerationSelectors.selectFileGenerationError));
+  isDownloading$ = this.store.pipe(select(FileGenerationSelectors.selectIsDownloading));
+  isFailedToDownloadFile$ = this.store.pipe(select(FileGenerationSelectors.selectIsFailedToDownloadFile));
   publicationTypes$ = this.store.pipe(select(FileGenerationSelectors.selectPublicationTypes));
   manufacturers$ = this.store.pipe(select(FileGenerationSelectors.selectManufacturers));
   formats$ = this.store.pipe(select(FileGenerationSelectors.selectFormats));
@@ -30,6 +32,10 @@ export class FileGenerationFacade {
 
   createExport(exportData: ExportParameters): void {
     this.store.dispatch(FileGenerationActions.createExport({ exportData }));
+  }
+
+  downloadFile(exportId: string, fileName: string): void {
+    this.store.dispatch(FileGenerationActions.downloadFile({ exportId, fileName }));
   }
 
   getPublicationTypes(): void {

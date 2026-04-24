@@ -598,18 +598,23 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       mode: 'multiple',
     },
     scrolling: {
-      showScrollbar: 'onHover',
+      showScrollbar: 'never', 
     },
-    width: '100%',
-    height: 'auto',
+    height: '100%', 
     onRowClick: (event) => this.onRowClick(event),
     onRowUpdating: (event) => this.onRowUpdating(event),
     onEditingStart: (event) => this.onEditingStart(event),
     onEditorPreparing: (event) => this.onEditorPreparing(event),
     onSelectionChanged: (event) => this.onSelectionChanged(event),
   };
+  
+
 
   ngOnInit(): void {
+
+    this.gridOptions.width = this.gridOptions.columns
+    .reduce((sum, col) => sum + ((col.width as number) ?? 100), 0) + 70; // 70 is for checkbox column which is 50 and 20 for last column in order not to clip it 
+
     const projectId = this.projectId;
     // If shouldWaitForFilter is false, it means we are not waiting for a filter and can call the API immediately on init. 
     // If shouldWaitForFilter is true, we should wait for the filter signal before calling the API, which is handled in the filter$ subscription in the constructor.

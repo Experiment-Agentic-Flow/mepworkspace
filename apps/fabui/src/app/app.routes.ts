@@ -14,7 +14,6 @@ import { canCaptureReturnUrl } from './guards/return-url.guard';
 import { menuType } from './menu/menu-type';
 import { MepCustomerComponent } from './mep-customer/mep-customer.component';
 
-//---
 import {
   ProjectDetailsPageComponent,
   ProjectEditorPageComponent,
@@ -233,6 +232,21 @@ export const appRoutes: Route[] = [
       isNavigationHidden: true,
       isMenuHidden: true,
       layout: 'minimal',
+    },
+  },
+  {
+    path: 'settings',
+    loadComponent: () => import('@hcworkspace/fabui/settings/feature').then((m) => m.SettingsPageComponent),
+    canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: false,
+        isApplicationIconInteractive: true,
+        isGainsightHidden: true,
+        isUserSettingsHidden: false,
+      },
+      isSidebarShown: true,
+      menuType: menuType.home,
     },
   },
   {

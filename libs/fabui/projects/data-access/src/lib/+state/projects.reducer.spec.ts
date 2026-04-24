@@ -58,6 +58,37 @@ describe('projectsReducer', () => {
     expect(state.error).toEqual(error);
   });
 
+  it('should clear error on getLatestProjectColor', () => {
+    const populated: ProjectsState = {
+      ...initialState,
+      error: { message: 'stale error' },
+    };
+
+    const state = projectsReducer(populated, ProjectsActions.getLatestProjectColor({}));
+
+    expect(state.error).toBeNull();
+  });
+
+  it('should set latestProjectColor on getLatestProjectColorSuccess', () => {
+    const state = projectsReducer(initialState, ProjectsActions.getLatestProjectColorSuccess({ color: '#2E7D32' }));
+
+    expect(state.latestProjectColor).toBe('#2E7D32');
+    expect(state.error).toBeNull();
+  });
+
+  it('should capture error on getLatestProjectColorFailure', () => {
+    const error = { message: 'color lookup failed' };
+    const populated: ProjectsState = {
+      ...initialState,
+      latestProjectColor: '#E6194B',
+    };
+
+    const state = projectsReducer(populated, ProjectsActions.getLatestProjectColorFailure({ error }));
+
+    expect(state.latestProjectColor).toBe('#E6194B');
+    expect(state.error).toEqual(error);
+  });
+
   it('should replace projects on getProjectsSuccess when append is false', () => {
     const projects = [createProject({ id: '2' })];
     const state = projectsReducer(
