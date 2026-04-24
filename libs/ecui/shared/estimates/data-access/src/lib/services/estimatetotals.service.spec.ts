@@ -31,10 +31,10 @@ describe(EstimateTotalsService.name, () => {
     isDeleted: boolean = false,
     created: Date = new Date(),
     lastModified: Date = new Date(),
-    createdBy: string = "",
-    createdById: string = "",
-    lastModifiedBy: string = "",
-    lastModifiedById: string = "",
+    createdBy: string = '',
+    createdById: string = '',
+    lastModifiedBy: string = '',
+    lastModifiedById: string = '',
     order: number = 1
   ): TotalsPageItemDto => ({
     id,
@@ -72,66 +72,78 @@ describe(EstimateTotalsService.name, () => {
     })
   );
 
-  it('should be created', () => {
-    const service: EstimateTotalsService = TestBed.inject(EstimateTotalsService);
-    expect(service).toBeTruthy();
+  describe('component creation', () => {
+    it('should be created', () => { // COVERAGE_ONLY
+      const service: EstimateTotalsService = TestBed.inject(EstimateTotalsService);
+      expect(service).toBeTruthy();
+    });
   });
 
-  it('should check getEstimateTotalsByEstimateId', () => {
-    const service: EstimateTotalsService = TestBed.inject(EstimateTotalsService);
-    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+  describe('getEstimateTotalsByEstimateId', () => {
+    it('should check getEstimateTotalsByEstimateId', () => { // COVERAGE_ONLY
+      const service: EstimateTotalsService = TestBed.inject(EstimateTotalsService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
-    const results = [];
-    const estimateTotal = [estimateTotals('1', 'test', 'sampleEstimateId', 12)];
-    service.getEstimateTotalsByEstimateId('sampleEstimateId').subscribe(result => {
-      results.push(result);
+      const results = [];
+      const estimateTotal = [estimateTotals('1', 'test', 'sampleEstimateId', 12)];
+      service.getEstimateTotalsByEstimateId('sampleEstimateId').subscribe(result => {
+        results.push(result);
+      });
+
+      expect(results).toBeDefined();
     });
-
-    expect(results).toBeDefined();
   });
-  it('should check createEstimateTotals', () => {
-    const service: EstimateTotalsService = TestBed.inject(EstimateTotalsService);
-    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-    spyOn(localStorage, 'getItem')
-      .withArgs('languageId')
-      .and.returnValue('nl' as any);
 
-    const results = [];
-    const est = estimateTotals('1', 'code', 'ABC', undefined, undefined, 1, 1, '1');
-    service.createEstimateTotals(est).subscribe(result => {
-      results.push(result);
-    });
+  describe('createEstimateTotals', () => {
+    it('should check createEstimateTotals', () => { // COVERAGE_ONLY
+      const service: EstimateTotalsService = TestBed.inject(EstimateTotalsService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      spyOn(localStorage, 'getItem')
+        .withArgs('languageId')
+        .and.returnValue('nl' as any);
 
-    expect(results).toBeDefined();
-   });
+      const results = [];
+      const est = estimateTotals('1', 'code', 'ABC', undefined, undefined, 1, 1, '1');
+      service.createEstimateTotals(est).subscribe(result => {
+        results.push(result);
+      });
 
-   it('should check deleteEstimateTotalsById', () => {
-    const service: EstimateTotalsService = TestBed.inject(EstimateTotalsService);
-    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-    spyOn(localStorage, 'getItem').withArgs('languageId').and.returnValue('nl' as any)
-
-    const results = [];
-    const  estimateId =  '2';
-    service.deleteEstimateTotalsById(estimateId).subscribe(result => {
-      results.push(result);
-    })
-    expect(results).toBeDefined();
+      expect(results).toBeDefined();
+     });
   });
-  it('should check updateEstimateTotalsById', () => {
-    const service: EstimateTotalsService = TestBed.inject(EstimateTotalsService);
-    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-    spyOn(localStorage, 'getItem')
-      .withArgs('languageId')
-      .and.returnValue('nl' as any);
 
-    const results = [];
-    const est = estimateTotals('1', 'code', 'ABC', undefined, undefined, 1, 1, '1');
-    service.updateEstimateTotalsById(est).subscribe(result => {
-      results.push(result);
+  describe('deleteEstimateTotalsById', () => {
+    it('should check deleteEstimateTotalsById', () => { // COVERAGE_ONLY
+      const service: EstimateTotalsService = TestBed.inject(EstimateTotalsService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      spyOn(localStorage, 'getItem').withArgs('languageId').and.returnValue('nl' as any)
+
+      const results = [];
+      const  estimateId =  '2';
+      service.deleteEstimateTotalsById(estimateId).subscribe(result => {
+        results.push(result);
+      })
+      expect(results).toBeDefined();
     });
+  });
 
-    expect(results).toBeDefined();
-   });
+  describe('updateEstimateTotalsById', () => {
+    it('should check updateEstimateTotalsById', () => { // COVERAGE_ONLY
+      const service: EstimateTotalsService = TestBed.inject(EstimateTotalsService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      spyOn(localStorage, 'getItem')
+        .withArgs('languageId')
+        .and.returnValue('nl' as any);
+
+      const results = [];
+      const est = estimateTotals('1', 'code', 'ABC', undefined, undefined, 1, 1, '1');
+      service.updateEstimateTotalsById(est).subscribe(result => {
+        results.push(result);
+      });
+
+      expect(results).toBeDefined();
+     });
+  });
 });
 
 export class EstimateTotalsServiceStub extends CrudServiceStub {

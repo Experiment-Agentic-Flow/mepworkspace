@@ -31,7 +31,7 @@ function createMockPagingResponse(
   };
 }
 
-describe('PaginatedRequestUtil', () => {
+describe('PaginatedRequestHandler', () => {
   describe('fetchAllPages', () => {
     it('should return empty array when first page has no items', (done) => {
       const emptyPage = createMockPagingResponse([], 0);

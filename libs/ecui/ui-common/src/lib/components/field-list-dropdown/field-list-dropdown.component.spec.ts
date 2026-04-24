@@ -39,112 +39,130 @@ describe(FieldListDropdownComponent.name, () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  describe('component creation', () => {
+    it('should create', () => { // COVERAGE_ONLY
+      expect(component).toBeTruthy();
+    });
   });
 
-  it('On selecting an item', () => {
-    let item: FieldChooserFieldInfo = new FieldChooserFieldInfo('code', 'Code');
-    item.headerName = '';
+  describe('onSelectedFieldItem', () => {
+    it('On selecting an item', () => {
+      let item: FieldChooserFieldInfo = new FieldChooserFieldInfo('code', 'Code');
+      item.headerName = '';
 
-    component.onSelectedFieldItem(item);
-    expect(component.selectedItem).toEqual(item.displayName);
+      component.onSelectedFieldItem(item);
+      expect(component.selectedItem).toEqual(item.displayName);
+    });
   });
 
-  // TODO: Failing inconsistently in server
-  xit('onFocusOut', () => {
-    component.selectedItem = undefined;
-    component.onFocusOut({} as FocusEvent);
+  describe('onFocusOut', () => {
+    // TODO: Failing inconsistently in server
+    xit('onFocusOut', () => {
+      component.selectedItem = undefined;
+      component.onFocusOut({} as FocusEvent);
 
-    component.selectedItem = 'Code';
-    component.onFocusOut({} as FocusEvent);
-    expect(component.searchTextLogic.errorCode).toBeFalsy();
+      component.selectedItem = 'Code';
+      component.onFocusOut({} as FocusEvent);
+      expect(component.searchTextLogic.errorCode).toBeFalsy();
 
-    component.id = '1';
-    component.onFocusOut({} as FocusEvent);
-    expect(component.focused).toBeTruthy();
+      component.id = '1';
+      component.onFocusOut({} as FocusEvent);
+      expect(component.focused).toBeTruthy();
 
-    component.onFocusOut({} as FocusEvent);
-  });
-  it('else part for onKeyUp', () => {
-    component.id = undefined
-    component.onKeyUp({ key: KeyboardEventKey.Tab } as KeyboardEvent);
-    expect(component.focused).toBeTruthy();
-  })
+      component.onFocusOut({} as FocusEvent);
+    });
 
-  it('onKeyUp', () => {
-    component.onKeyUp({ key: KeyboardEventKey.Tab } as KeyboardEvent);
-    fixture.detectChanges();
-    expect(component.focused).toBeTruthy();
-    
-    component.focused = false;
-    component.onKeyUp(({ key: KeyboardEventKey.ArrowDown }) as KeyboardEvent);
+    it('on FocusOut', () => {
+      component.onFocusOut({relatedTarget : document.createElement('div') as EventTarget} as FocusEvent);
 
-    component.focused = true;
-    const elem = document.getElementsByClassName('field-row');
-    elem.item.bind([document.createElement('div')]);
-    component.onKeyUp(({ key: KeyboardEventKey.ArrowUp }) as KeyboardEvent);
-    expect(component.focused).toBeFalsy();
-    expect(component.fieldContainer.fieldContainer.nativeElement).toBeDefined();
-
-    component.focused = undefined;
-    component.onKeyUp({ key: KeyboardEventKey.Delete } as KeyboardEvent);
-    expect(component.focused).toBeFalsy();
-
-    component.focused = false;
-    component.onKeyUp({ key: KeyboardEventKey.Enter } as KeyboardEvent);
-    expect(component.focused).toBeFalsy();
-
-    let element = document.getElementById(component.id + 'List');
-    element.classList.add('show');
-    component.focused = true;
-    component.onKeyUp({ key: KeyboardEventKey.Enter } as KeyboardEvent);
-
-    element = document.getElementById(component.id + 'List');
-    element.classList.remove('show');
-    component.focused = true;
-    component.onKeyUp({ key: KeyboardEventKey.Enter } as KeyboardEvent);
-    expect(component.focused).toBeTruthy();
-
-    component.onKeyUp({ key: KeyboardEventKey.F1 } as KeyboardEvent);
+      const element = document.getElementById(component.id + 'List');
+      element.classList.add('show');
+      component.onFocusOut(undefined);
+      expect(component.focused).toBeFalsy();
+    });
   });
 
-  it('onSelectedFieldIds', () => {
-    const key = 'code';
-    component.disabledMembers = [...key];
-    component.onSelectedFieldIds(key);
+  describe('onKeyUp', () => {
+    it('should keep focused when Tab is pressed without dropdown id', () => { // COVERAGE_ONLY
+      component.id = undefined
+      component.onKeyUp({ key: KeyboardEventKey.Tab } as KeyboardEvent);
+      expect(component.focused).toBeTruthy();
+    });
 
-    expect(component.selectedItem).toEqual(key);
+    it('onKeyUp', () => {
+      component.onKeyUp({ key: KeyboardEventKey.Tab } as KeyboardEvent);
+      fixture.detectChanges();
+      expect(component.focused).toBeTruthy();
+      
+      component.focused = false;
+      component.onKeyUp(({ key: KeyboardEventKey.ArrowDown }) as KeyboardEvent);
 
-    component.searchTextLogic.value = 'a';
-    component.onSearchedCount(0);
-    expect(component.searchTextLogic.hasError).toBeTruthy();
+      component.focused = true;
+      const elem = document.getElementsByClassName('field-row');
+      elem.item.bind([document.createElement('div')]);
+      component.onKeyUp(({ key: KeyboardEventKey.ArrowUp }) as KeyboardEvent);
+      expect(component.focused).toBeFalsy();
+      expect(component.fieldContainer.fieldContainer.nativeElement).toBeDefined();
+
+      component.focused = undefined;
+      component.onKeyUp({ key: KeyboardEventKey.Delete } as KeyboardEvent);
+      expect(component.focused).toBeFalsy();
+
+      component.focused = false;
+      component.onKeyUp({ key: KeyboardEventKey.Enter } as KeyboardEvent);
+      expect(component.focused).toBeFalsy();
+
+      let element = document.getElementById(component.id + 'List');
+      element.classList.add('show');
+      component.focused = true;
+      component.onKeyUp({ key: KeyboardEventKey.Enter } as KeyboardEvent);
+
+      element = document.getElementById(component.id + 'List');
+      element.classList.remove('show');
+      component.focused = true;
+      component.onKeyUp({ key: KeyboardEventKey.Enter } as KeyboardEvent);
+      expect(component.focused).toBeTruthy();
+
+      component.onKeyUp({ key: KeyboardEventKey.F1 } as KeyboardEvent);
+    });
   });
 
-  it('get styles', () => {
-    component.inheritBackground = true;
-    let color = component.backgroundColor;
-    expect(color).toEqual('inherit');
+  describe('onSelectedFieldIds', () => {
+    it('onSelectedFieldIds', () => {
+      const key = 'code';
+      component.disabledMembers = [...key];
+      component.onSelectedFieldIds(key);
 
-    component.inheritBackground = false;
-    component.disabled = true;
-    color = component.backgroundColor;
-    expect(color).toEqual('#F9F9FB');
+      expect(component.selectedItem).toEqual(key);
+    });
   });
 
-  it('on FocusOut',()=>{
-    component.onFocusOut({relatedTarget : document.createElement('div') as EventTarget} as FocusEvent);
-
-    const element = document.getElementById(component.id + 'List');
-    element.classList.add('show');
-    component.onFocusOut(undefined);
-    expect(component.focused).toBeFalsy();
-
+  describe('onSearchedCount', () => {
+    it('onSearchedCount', () => {
+      component.searchTextLogic.value = 'a';
+      component.onSearchedCount(0);
+      expect(component.searchTextLogic.hasError).toBeTruthy();
+    });
   });
 
-  it('on Focus',()=>{
-    component.disabledMembers = [''];
-    component.onFocus();
-    expect(component.focused).toBeTruthy();
+  describe('backgroundColor', () => {
+    it('get styles', () => {
+      component.inheritBackground = true;
+      let color = component.backgroundColor;
+      expect(color).toEqual('inherit');
+
+      component.inheritBackground = false;
+      component.disabled = true;
+      color = component.backgroundColor;
+      expect(color).toEqual('#F9F9FB');
+    });
+  });
+
+  describe('onFocus', () => {
+    it('should set focused when called', () => { // COVERAGE_ONLY
+      component.disabledMembers = [''];
+      component.onFocus();
+      expect(component.focused).toBeTruthy();
+    });
   });
 });

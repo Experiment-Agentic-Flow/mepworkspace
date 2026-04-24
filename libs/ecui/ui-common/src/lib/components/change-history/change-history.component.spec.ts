@@ -73,17 +73,19 @@ describe(ChangeHistoryComponent.name, () => {
         fixture.detectChanges();
     });
  
-    it('should work', () => {
-        expect(component).toBeTruthy();
-     
-        const cm = MyChangeHelper.createChangeModel(ChangeType.Add);
-        cm.baseFieldName = 'code';
-        cm.values.push(MyChangeHelper.createStringChange('code', 'Code', undefined, 'ABC'));
-        cm.values.push(MyChangeHelper.createStringChange('description', 'Description', undefined, 'Desc'));
-        component.changeHelper.receiveChange(cm);
-        fixture.detectChanges();
-        component.tabsComp.tabs[0].active = false;
-        component.changeHelper.viewChanged.emit([true]);
-        component.ngOnDestroy();
+    describe('component creation', () => {
+        it('should work', () => { // COVERAGE_ONLY
+            expect(component).toBeTruthy();
+         
+            const cm = MyChangeHelper.createChangeModel(ChangeType.Add);
+            cm.baseFieldName = 'code';
+            cm.values.push(MyChangeHelper.createStringChange('code', 'Code', undefined, 'ABC'));
+            cm.values.push(MyChangeHelper.createStringChange('description', 'Description', undefined, 'Desc'));
+            component.changeHelper.receiveChange(cm);
+            fixture.detectChanges();
+            component.tabsComp.tabs[0].active = false;
+            component.changeHelper.viewChanged.emit([true]);
+            component.ngOnDestroy();
+        });
     });
 });

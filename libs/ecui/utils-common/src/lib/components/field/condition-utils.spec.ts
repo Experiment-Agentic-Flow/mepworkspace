@@ -13,6 +13,7 @@ describe('ConditionUtils', () => {
         isDeletedCondition = {fieldName: "isDeleted", fieldDisplayName: "Is Deleted", dataType: DataType.Boolean, criteria: ConditionCriteria.EqualTo, value: true, value2: undefined, compareToOtherFieldName: undefined, matchCase: false, booleanOr: false, not: true, setOfValues: []};
     });
 
+    describe('recordMatchesConditions', () => {
     it('should match string', () => {
 
         const conditionInfos: ConditionInfo[] = [ nameCondition, qtyCondition, isDeletedCondition ];
@@ -376,6 +377,7 @@ describe('ConditionUtils', () => {
         match = ConditionUtils.recordMatchesConditions(dataItem, [badDataTypeCondition]);
         expect(match).toBeFalsy();
 
+    });
     });
 
 });

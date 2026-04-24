@@ -7,7 +7,7 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { FilterConditionComponent } from "./filter-condition-component";
 
-describe(FilterConditionComponent.name, () => {
+describe('FilterConditionComponent', () => {
     let component: FilterConditionComponent;
     let fixture: ComponentFixture<FilterConditionComponent>;
 
@@ -39,13 +39,16 @@ describe(FilterConditionComponent.name, () => {
         // Let each case to detect changes since some need more set up
       });
 
-    it("should create", ()=>{
+    describe('component creation', () => {
+      it('should create', () => { // COVERAGE_ONLY
         component.condition = new NoneCondition();
         fixture.detectChanges();
         expect(component).toBeDefined();
+      });
     });
 
-    it("should work with IsBetween", ()=>{
+    describe('condition', () => {
+      it('should work with IsBetween', () => {
         component.condition = new BetweenCondition();
         component.condition.input1 = 0;
         component.condition.input2 = 2;
@@ -55,5 +58,6 @@ describe(FilterConditionComponent.name, () => {
 
         const helper = new TestHelper(fixture.debugElement);
         expect(helper.mustHaveIds(["fc-input1", "and", "fc-input2"])).toEqual([]);
+      });
     });
 });

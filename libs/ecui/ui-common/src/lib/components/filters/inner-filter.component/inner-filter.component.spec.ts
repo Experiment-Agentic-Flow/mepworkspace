@@ -18,58 +18,59 @@ import { FilterItem, FilterSource } from '../filter-conditions/filter-source';
 import { InnerFilterComponent } from "./inner-filter.component";
 
 describe(InnerFilterComponent.name, () => {
-    let component: InnerFilterComponent;
-    let fixture: ComponentFixture<InnerFilterComponent>;
+  let component: InnerFilterComponent;
+  let fixture: ComponentFixture<InnerFilterComponent>;
 
-    beforeEach(async() => {
-      await TestBed.configureTestingModule({
-          imports: [
-            CustomCheckBoxComponent, PrimaryButtonComponent, SecondaryButtonComponent, ComboBoxComponent,
-            InnerFilterComponent, FilterConditionComponent,
-            RouterTestingModule,
-            FormsModule, 
-            TranslocoTestingModule.forRoot({
-              langs: { en: {} },
-              translocoConfig: {
-                availableLangs: ['en'],
-                 defaultLang: 'en',
-              }
-            }),
-            TranslocoLocaleModule
-          ],
-          providers: [
-            provideZoneChangeDetection()
-          ]
-        })
-        .compileComponents();
-      });
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
+      imports: [
+        CustomCheckBoxComponent, PrimaryButtonComponent, SecondaryButtonComponent, ComboBoxComponent,
+        InnerFilterComponent, FilterConditionComponent,
+        RouterTestingModule,
+        FormsModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule
+      ],
+      providers: [
+        provideZoneChangeDetection()
+      ]
+    }).compileComponents();
+  });
 
-    beforeEach(() => {
-        fixture = TestBed.createComponent(InnerFilterComponent);
-        component = fixture.componentInstance;
-        component.id = "fcb";
-        component.filterSource = new FilterSource("role", "Role");
-        component.filterSource.source = [{id:1, name:"ABC"}, {id:2, name:"DEF"}, {id:3, name:"Copy of ABC"}];
-        component.filterSource.isUnique = true;
+  // Shared setup for most tests
+  beforeEach(() => {
+    fixture = TestBed.createComponent(InnerFilterComponent);
+    component = fixture.componentInstance;
+    component.id = "fcb";
+    component.filterSource = new FilterSource("role", "Role");
+    component.filterSource.source = [{id:1, name:"ABC"}, {id:2, name:"DEF"}, {id:3, name:"Copy of ABC"}];
+    component.filterSource.isUnique = true;
 
-        component.filterSource.initDisplaySource();
-        fixture.detectChanges();
-      });
+    component.filterSource.initDisplaySource();
+    fixture.detectChanges();
+  });
 
-    it("should create", () => {
-        expect(component).toBeDefined()
-        expect(component.filterSource.dispalySource.length).toBe(component.filterSource.source.length);
-        expect(component.filterSource.dispalySource.length).toBe(component.filterSource.foundItems.length);
-        component.isActiveState = true;
-        expect(component.isActive).toBeTruthy();
-        component.isActiveState = false;
-        expect(component.isActive).toBeFalsy()
+  describe('component creation', () => {
+    it('should create the component and toggle isActiveState', () => {
+      expect(component).toBeDefined();
+      expect(component.filterSource.dispalySource.length).toBe(component.filterSource.source.length);
+      expect(component.filterSource.dispalySource.length).toBe(component.filterSource.foundItems.length);
+      component.isActiveState = true;
+      expect(component.isActive).toBeTruthy();
+      component.isActiveState = false;
+      expect(component.isActive).toBeFalsy();
     });
 
-    it("should have required UI", () => {
+    it('should have required UI elements', () => {
       const helper = new TestHelper(fixture.debugElement);
       expect(helper.mustHaveIds(["byvalue", "select-all", "clear", `${component.id}-value-input`])).toEqual([]);
-      expect(helper.cantHaveIds(["bycondition"])).toEqual([]);
+      expect(helper.cantHaveIds(["bycondition"]) ).toEqual([]);
 
       for (let i = 0; i < component.filterSource.source.length; i++){
         expect(helper.mustHaveIds([`${component.id}-filter${i}-ccb`])).toEqual([]);
@@ -85,13 +86,15 @@ describe(InnerFilterComponent.name, () => {
       component.onExpandCollapseClick();
 
       fixture.detectChanges();
-      expect(helper.cantHaveIds(["select-all", "clear", "value-input"])).toEqual([]);
+      expect(helper.cantHaveIds(["select-all", "clear", "value-input"]) ).toEqual([]);
     });
+  });
 
-    it("can select all and deselect some", () => {
+  describe('selectAll / filterChecked / clearFilterOption', () => {
+    it('should select all, allow deselecting and clear options', () => {
       expect(component.filterSource.foundItems.length).toBeGreaterThan(0);
       component.filterSource.foundItems[0].checked = false;
-      
+
       component.selectAll();
       fixture.detectChanges();
       expect(component.filterSource.filterCount).toBe(component.filterSource.source.length);
@@ -105,8 +108,10 @@ describe(InnerFilterComponent.name, () => {
       fixture.detectChanges();
       expect(component.filterSource.filterCount).toBe(0);
     });
-    
-    it("can find items", () => {
+  });
+
+  describe('input', () => {
+    it('should filter foundItems based on input and clear search', () => {
       component.input = "A";
       fixture.detectChanges();
       expect(component.filterSource.foundItems.length).toBe(2);
@@ -117,13 +122,15 @@ describe(InnerFilterComponent.name, () => {
 
       component.input = "X";
       fixture.detectChanges();
-      
       expect(component.filterSource.foundItems.length).toBe(0);
+
       component.filterSource = undefined;
       component.clearSearch();
     });
-    
-    it("can check onKeyUpFilterChecked", () => {
+  });
+
+  describe('onKeyUpFilterChecked', () => {
+    it('should handle keyup and keyboard navigation (coverage only)', () => { // COVERAGE_ONLY
       //const spy = jest.spyOn(component, 'toggleCondition');
       component.onKeyUpFilterChecked({ key: KeyboardEventKey.Space } as KeyboardEvent, filter as unknown as FilterItem);
       expect(component.filterChecked).toBeTruthy();
@@ -145,25 +152,29 @@ describe(InnerFilterComponent.name, () => {
       expect(document.activeElement.id).toBe(id);
     });
 
-    it("can check onKeyUpFilterChecked3", () => {
+    it('should not toggle condition on unrelated key', () => {
       const spy = jest.spyOn(component, 'toggleCondition');
       component.onKeyUpFilterChecked({ key: KeyboardEventKey.F1 } as KeyboardEvent, filter as unknown as FilterItem);
       expect(spy).not.toHaveBeenCalled();
     });
+  });
 
-    it("can check onKeyUpFilterChecked1", () => {
-        const event = { key: KeyboardEventKey.Space, preventDefault: () => { }, stopPropagation: () => { } } as unknown as MouseEvent;
-        jest.spyOn(event, 'preventDefault');
-        jest.spyOn(event, 'stopPropagation');
-        component.onClick(event);
-        expect(event.preventDefault).toHaveBeenCalled();
-        component.onClick(event);
+  describe('onClick', () => {
+    it('should prevent default and stop propagation when ccbClicked', () => {
+      const event = { key: KeyboardEventKey.Space, preventDefault: () => { }, stopPropagation: () => { } } as unknown as MouseEvent;
+      jest.spyOn(event, 'preventDefault');
+      jest.spyOn(event, 'stopPropagation');
+      component.onClick(event);
+      expect(event.preventDefault).toHaveBeenCalled();
+      component.onClick(event);
 
-        expect(event.stopPropagation).toHaveBeenCalled();
+      expect(event.stopPropagation).toHaveBeenCalled();
     });
+  });
 
-    it('should check click2', () => {
-      document.getElementById(`${component.id}-value-input`)
+  describe('setClearAndFocus', () => {
+    it('should clear search and focus input (coverage only)', () => { // COVERAGE_ONLY
+      document.getElementById(`${component.id}-value-input`);
       fixture.detectChanges();
       component.setClearAndFocus();
       fixture.detectChanges();
@@ -173,10 +184,11 @@ describe(InnerFilterComponent.name, () => {
       fixture.detectChanges();
       component.setClearAndFocus();
       expect(component.clearSearch).toBeTruthy();
-
     });
+  });
 
-    it('hide Filter By Value',()=>{
+  describe('hideFilterByValue', () => {
+    it('should hide filter by value for booleans and when condition is none', () => {
       component.filterSource = new FilterSource("role", "Role");
       component.filterSource.dataType = DataType.Boolean;
       expect(component.hideFilterByValue).toBeTruthy();
@@ -184,68 +196,40 @@ describe(InnerFilterComponent.name, () => {
       component.filterSource.dataType = DataType.Number;
       component.filterSource.conditionId = 'none';
       expect(component.hideFilterByValue).toBeTruthy();
-    })
-});
-
-describe(InnerFilterComponent.name + ' - condition', () => {
-  let component: InnerFilterComponent;
-  let fixture: ComponentFixture<InnerFilterComponent>;
-
-  beforeEach(async() => {
-    await TestBed.configureTestingModule({
-      imports: [
-        CustomCheckBoxComponent, PrimaryButtonComponent, SecondaryButtonComponent, ComboBoxComponent,
-        InnerFilterComponent, FilterConditionComponent,
-        RouterTestingModule,
-        FormsModule,
-        TranslocoTestingModule.forRoot({
-          langs: { en: {} },
-          translocoConfig: {
-            availableLangs: ['en'],
-             defaultLang: 'en',
-          }
-        }),
-        TranslocoLocaleModule
-      ],
-    })
-    .compileComponents();
+    });
   });
 
-  beforeEach(() => {
-    fixture = TestBed.createComponent(InnerFilterComponent);
-    component = fixture.componentInstance;
-    component.id = "fcb";
-    component.filterSource = new FilterSource("role", "Role");
-    component.filterSource.source = [{id:1, name:"ABC"}, {id:2, name:"DEF"}, {id:3, name:"Copy of ABC"}];
+  // Tests that require condition-specific setup are placed under their own describe
+  describe('onCondChanged', () => {
+    beforeEach(() => {
+      // enable condition-related state for these tests
+      component.filterSource.useCondition = true;
+      component.filterSource.condition = new BetweenCondition();
+      component.filterSource.conditionId = 'Between';
+      component.filterSource.conditionValue = "ABC";
+      component.filterSource.conditionValue2 = "DEF";
 
-    component.filterSource.useCondition = true;
-    component.filterSource.condition = new BetweenCondition();
-    component.filterSource.conditionId = 'Between';
-    component.filterSource.conditionValue = "ABC";
-    component.filterSource.conditionValue2 = "DEF";
+      component.filterSource.initDisplaySource();
+      fixture.detectChanges();
+    });
 
-    component.filterSource.initDisplaySource();
-    fixture.detectChanges();
-  });
+    it('should work with filter by condition and emit changes', () => {
+      expect(component.showFilterCondition).toBeTruthy();
 
-  it("can work with filter by condition", () => {
-    expect(component.showFilterCondition).toBeTruthy();
+      const spy = jest.spyOn(component.filterChanged, 'emit');
+      component.notifyFilterChanged = true;
+      component.onCondChanged({id: 'Contain', name: 'Contain'});
+      expect(spy).toHaveBeenCalled();
 
-    const spy = jest.spyOn(component.filterChanged, 'emit');
-    component.notifyFilterChanged = true;
-    component.onCondChanged({id: 'Contain', name: 'Contain'});
-    expect(spy).toHaveBeenCalled();
+      component.toggleCondition();
+      expect(component.showFilterCondition).toBeFalsy();
 
-    component.toggleCondition();
-    expect(component.showFilterCondition).toBeFalsy();
+      component.onCondInputChanged(1);
+      component.onCondInputChanged(2);
+    });
 
-    component.onCondInputChanged(1);
-
-    component.onCondInputChanged(2);
-
-  });
-
-  afterAll(() => {
-    TestBed.resetTestingModule();
+    afterAll(() => {
+      TestBed.resetTestingModule();
+    });
   });
 });
