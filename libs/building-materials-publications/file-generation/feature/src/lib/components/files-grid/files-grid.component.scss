@@ -18,6 +18,7 @@
       color: $col_green_dark;
 
       &::before {
+        font-family: 'modus-icons-solid';
         content: 'check_circle';
       }
     }
@@ -26,6 +27,7 @@
       color: $col_red_dark;
 
       &::before {
+        font-family: 'modus-icons-solid';
         content: 'cancel_circle';
       }
     }

@@ -37,11 +37,10 @@ export class FileActionsMenuComponent {
       this.actionsConfig[ExportFileActions.Delete],
     ],
     [ExportFileStatus.Failed]: [
-      this.actionsConfig[ExportFileActions.Export],
       this.actionsConfig[ExportFileActions.ReRun],
       this.actionsConfig[ExportFileActions.Delete],
     ],
-    [ExportFileStatus.InProgress]: [this.actionsConfig[ExportFileActions.Export]],
+    [ExportFileStatus.InProgress]: [],
   };
 
   readonly fileStatus = input<FileStatus>();

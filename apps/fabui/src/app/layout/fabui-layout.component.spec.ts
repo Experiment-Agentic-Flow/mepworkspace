@@ -310,6 +310,7 @@ describe('FabuiLayoutComponent', () => {
     component.onSettings();
 
     expect(component.showProfileDropdown()).toBe(false);
+    expect(mockRouter.navigate).toHaveBeenCalledWith(['/settings']);
   });
 
   it('should navigate on select menu and collapse nav in mobile view', () => {

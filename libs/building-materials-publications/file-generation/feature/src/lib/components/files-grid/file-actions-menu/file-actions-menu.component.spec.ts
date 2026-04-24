@@ -53,7 +53,6 @@ describe('FileActionsMenuComponent', () => {
     fixture.detectChanges();
 
     expect(component.actions().map((action) => action.value)).toEqual([
-      ExportFileActions.Export,
       ExportFileActions.ReRun,
       ExportFileActions.Delete,
     ]);
@@ -63,7 +62,7 @@ describe('FileActionsMenuComponent', () => {
     fixture.componentRef.setInput('fileStatus', ExportFileStatus.InProgress);
     fixture.detectChanges();
 
-    expect(component.actions().map((action) => action.value)).toEqual([ExportFileActions.Export]);
+    expect(component.actions().map((action) => action.value)).toEqual([]);
   });
 
   it('should emit selected action when itemSelected is called', () => {
