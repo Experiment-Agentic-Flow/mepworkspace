@@ -1,4 +1,14 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, effect, inject, Injector, OnDestroy, OnInit, viewChild } from '@angular/core';
+import {
+  Component,
+  computed,
+  CUSTOM_ELEMENTS_SCHEMA,
+  effect,
+  inject,
+  Injector,
+  OnDestroy,
+  OnInit,
+  viewChild,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { TranslocoModule } from '@jsverse/transloco';
@@ -10,6 +20,7 @@ import { FileProcessingFacade } from '@hcworkspace/building-materials/file-proce
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { FileJob } from '@hcworkspace/building-materials/file-processing/model';
 import { FileProcessingStatusPollingService } from '../../services/file-processing-status-polling.service';
+import { FileProcessingToastService } from '../../services/file-processing-toast.service';
 
 @Component({
   selector: 'mep-file-processing-dashboard',
@@ -31,11 +42,13 @@ export class FileProcessingDashboardComponent implements OnInit, OnDestroy {
   readonly fileProcessingFacade = inject(FileProcessingFacade);
   private readonly statusPollingService = inject(FileProcessingStatusPollingService);
   private readonly injector = inject(Injector);
+  readonly toastService = inject(FileProcessingToastService);
 
   readonly uploadFileModal = viewChild(UploadFileModalComponent);
   readonly dashboardGrid = viewChild(FileProcessingDashboardGridComponent);
 
   readonly files = toSignal(this.fileProcessingFacade.fileProcessingJobs$, { initialValue: [] as FileJob[] });
+  readonly allExpanded = computed(() => this.dashboardGrid()?.allExpanded() ?? false);
 
   ngOnInit(): void {
     effect(
@@ -58,5 +71,9 @@ export class FileProcessingDashboardComponent implements OnInit, OnDestroy {
 
   expandAll(): void {
     this.dashboardGrid()?.expandAll();
+  }
+
+  collapseAll(): void {
+    this.dashboardGrid()?.collapseAll();
   }
 }

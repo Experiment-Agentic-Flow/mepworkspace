@@ -39,6 +39,7 @@ export interface AssemblyTakeoffState {
   isAllAbsoluteAssembly: boolean; // Prevents saving all absolute assemblies in the db until proper support is added
   assemblyChanges: AssemblyChangeTracking;
   originalAssembly: EstimateLineItem | undefined;
+  key: string;
 }
 
 export const initialState: AssemblyTakeoffState = {
@@ -58,6 +59,7 @@ export const initialState: AssemblyTakeoffState = {
   isAllAbsoluteAssembly: false,
   assemblyChanges: undefined,
   originalAssembly: undefined,
+  key: undefined,
 };
 
 export interface AssemblyTakeoffPartialState {
@@ -92,6 +94,7 @@ export const assemblyTakeoffReducer = createReducer(
     assemblyType: action.assembly.assemblyType,
     assemblyCategory: action.assembly.assemblyCategory,
     annotationGroupId: action.assembly.annotationGroupId,
+    key: action.assembly.key,
     assemblyItems: action.assembly.items.map((item) => ({
       ...item,
       totalQuantity: calculateAssemblyItemTotalQuantity(
@@ -252,28 +255,31 @@ export const assemblyTakeoffReducer = createReducer(
   }),
   on(AssemblyItemsAction.addedAssemblyItemDetailsLoaded, (state, action) => {
     const items: AssemblyItem[] = cloneDeep(state.assemblyItems);
-    action.item.calculationBase = getCalculationBase(action.item);
-    alignCalculationBase(action.item, state.assemblyType, state.annotationGroupId, state.isExistingAssembly);
+    let addedItems: AssemblyItem[] = cloneDeep(action.item);
+    let assemblyChanges: AssemblyChangeTracking = state.assemblyChanges;
+    addedItems.forEach((item) => {
+      item.calculationBase = getCalculationBase(item);
+      alignCalculationBase(item, state.assemblyType, state.annotationGroupId, state.isExistingAssembly);
 
-    const assemblyItem: AssemblyItem = {
-      ...action.item,
-      totalQuantity: 0,
-      priceQuantity: action.item.priceQuantity ?? 1,
-      laborQuantity: action.item.laborQuantity ?? 1,
-      frequency: 1,
-      quantity: action.item.quantity ?? 1,
-    };
-    assemblyItem.totalQuantity = calculateAssemblyItemTotalQuantity(
-      assemblyItem,
-      state.assemblyCount,
-      state.assemblyLength,
-      state.assemblyParallelRuns
-    );
+      const assemblyItem: AssemblyItem = {
+        ...item,
+        totalQuantity: 0,
+        priceQuantity: item.priceQuantity ?? 1,
+        laborQuantity: item.laborQuantity ?? 1,
+        frequency: 1,
+        quantity: item.quantity ?? 1,
+      };
+      assemblyItem.totalQuantity = calculateAssemblyItemTotalQuantity(
+        assemblyItem,
+        state.assemblyCount,
+        state.assemblyLength,
+        state.assemblyParallelRuns
+      );
 
-    items.unshift(assemblyItem);
+      items.unshift(assemblyItem);
 
-    var assemblyChanges = trackComponentAdded(state.assemblyChanges, assemblyItem);
-
+      assemblyChanges = trackComponentAdded(assemblyChanges, assemblyItem);
+    });
     return {
       ...state,
       assemblyChanges,

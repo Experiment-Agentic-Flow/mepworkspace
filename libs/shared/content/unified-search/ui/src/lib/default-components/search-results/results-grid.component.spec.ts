@@ -142,6 +142,10 @@ describe('ResultsGridComponent', () => {
       expect(grid.gridOptions.loadPanel.enabled).toBeFalsy();
     });
 
+    it('should show context menu options', () => {
+      expect(grid.gridOptions.showContextMenu).toBeTruthy();
+    });
+
     it('should set the mode to multiple select if multi select is enabled', () => {
       const fixture = TestBed.createComponent(ResultsGridComponent);
       const component = fixture.componentInstance;

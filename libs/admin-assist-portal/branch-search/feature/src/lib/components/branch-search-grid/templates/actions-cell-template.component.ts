@@ -1,8 +1,8 @@
-import { Component } from "@angular/core";
+import { Component, OnInit } from "@angular/core";
 import { Router } from "@angular/router";
 import { AdminAssistPortalRoutes } from '@hcworkspace/admin-assist-portal/settings/admin-assist-portal-routes';
 import { AdminAssistPortalConstants } from '@hcworkspace/admin-assist-portal/settings/admin-assist-portal-constants';
-import { CompanySummary } from "@hcworkspace/admin-assist-portal/app";
+import { CompanySummary, UserProfile, UserRoleTypeEnum } from "@hcworkspace/admin-assist-portal/app";
 import { StateService } from "../../../application-services/state.service";
 
 @Component({
@@ -20,7 +20,9 @@ import { StateService } from "../../../application-services/state.service";
 
         <div slot="menu">
           <modus-wc-menu-item id='viewBranchConfig' label="View Branch Configuration" (click)="navigateToBranchConfig(cell.data)"></modus-wc-menu-item>
-          <modus-wc-menu-item id='viewDeveloperBranchConfig' label="View Developer Branch Configuration" (click)="navigateToBranchConfig(cell.data, true)"></modus-wc-menu-item>
+          @if (isInternalDeveloper) {
+            <modus-wc-menu-item id='viewDeveloperBranchConfig' label="View Developer Branch Configuration" (click)="navigateToBranchConfig(cell.data, true)"></modus-wc-menu-item>
+          }
           <modus-wc-menu-item id='startNewIntegration' label="Start Distributor Integration" (click)="startNewIntegration(cell.data)"></modus-wc-menu-item>
         </div>
       </modus-wc-dropdown-menu>
@@ -29,14 +31,22 @@ import { StateService } from "../../../application-services/state.service";
   styles: [],
   standalone: false
 })
-export class ActionsCellTemplateComponent {
+export class ActionsCellTemplateComponent implements OnInit {
+  isInternalDeveloper: boolean = false;
+
   constructor(private router: Router, private stateService: StateService) {}
 
+  ngOnInit() {
+    this.stateService.userProfile$.subscribe((userProfile: UserProfile) => {
+      this.isInternalDeveloper = userProfile?.userRoleTypes?.includes(UserRoleTypeEnum.InternalCompanyDeveloper);
+    });
+  }
+
   navigateToBranchConfig(data: CompanySummary, isDeveloper: boolean = false) {
-    let companyBaseDetail = { 
-      companyId: data.companyId, 
-      companyName: data.companyName, 
-      companyStatus: data.companyStatus, 
+    let companyBaseDetail = {
+      companyId: data.companyId,
+      companyName: data.companyName,
+      companyStatus: data.companyStatus,
       shippingAddress: data.shippingAddress,
       billingAddress: data.billingAddress
     };

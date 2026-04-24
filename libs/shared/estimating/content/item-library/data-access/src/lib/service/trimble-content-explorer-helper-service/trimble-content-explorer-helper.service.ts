@@ -132,10 +132,10 @@ export class TrimbleContentExplorerHelperService {
     }
 
     if (netPriceManuallyChanged) {
-      return PriceOrigin.CompanyDefined;
+      return PriceOrigin.CompanyPriced;
     }
 
-    return PriceOrigin.None;
+    return PriceOrigin.NotSet;
   }
 
   updateContentItemsWithCustomProperties(contentItems: ContentItem[], laborUnit: LaborUnits): Promise<ContentItem[]> {

@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, DestroyRef, EventEmitter, inject, Input, OnInit, Output } from '@angular/core';
+import { Component, computed, DestroyRef, effect, EventEmitter, inject, Input, OnInit, Output } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssembliesTakeoffSearchConfigApi } from '@hcworkspace/hcui/takeoff/assemblies/api';
@@ -98,6 +98,15 @@ export class TakeoffReplaceAssemblyComponent implements OnInit {
     return !!this.selectedReplacementAssembly() && !this.isTakeoffTypeMismatch();
   });
 
+  constructor() {
+    effect(() => {
+      if (this.estimateTakeoffFacade.isAssemblyReplaced()) {
+        this.replacementSuccess.emit();
+        this.onClose();
+      }
+    });
+  }
+
   ngOnInit(): void {
     this.showReplaceAssemblyDialog = true;
 
@@ -125,16 +134,6 @@ export class TakeoffReplaceAssemblyComponent implements OnInit {
           );
       });
 
-    // Subscribe to assembly replacement success
-    this.estimateTakeoffFacade.isAssemblyReplaced$
-      .pipe(
-        filter((success) => success),
-        takeUntilDestroyed(this.destroyRef)
-      )
-      .subscribe(() => {
-        this.replacementSuccess.emit();
-        this.onClose();
-      });
   }
 
   onClose(): void {

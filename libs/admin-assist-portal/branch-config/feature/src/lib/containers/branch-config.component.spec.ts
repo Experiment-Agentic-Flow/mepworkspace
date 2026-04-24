@@ -3,14 +3,15 @@ import { BranchConfigComponent } from './branch-config.component';
 import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA } from '@angular/core';
 import { BehaviorSubject, of, Subject } from 'rxjs';
 import { StateService } from '../application-services/state.service';
-import { CommunicationMethodEnum, CompanyDetail, DistributorErpRegistration, ToastMessageConfig } from '@hcworkspace/admin-assist-portal/app';
-import { ActivatedRoute } from '@angular/router';
+import { CommunicationMethodEnum, CompanyDetail, DistributorErpRegistration, ToastMessageConfig, UserRoleTypeEnum } from '@hcworkspace/admin-assist-portal/app';
+import { ActivatedRoute, Router } from '@angular/router';
 import { TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { AdminAssistPortalRoutes } from '@hcworkspace/admin-assist-portal/settings/admin-assist-portal-routes';
 import { PricingConfiguration } from 'apps/admin-assist-portal/src/app/models/erp-registration-service/responses/pricing-configuration.model';
 
 describe('BranchConfigComponent', () => {
   let failureSubject: Subject<any>;
+  let routerStub: Partial<Router>;
   let stateServiceStub: Partial<StateService>;
   let activatedRouteStub: Partial<ActivatedRoute>;
   
@@ -47,6 +48,10 @@ describe('BranchConfigComponent', () => {
     } as PricingConfiguration
   } as DistributorErpRegistration;
 
+  routerStub = {
+    navigate: jest.fn()
+  } as Partial<Router>;
+
   beforeEach(() => {
     failureSubject = new Subject();
     companyDetailSubject = new BehaviorSubject<CompanyDetail | null>(null);
@@ -60,7 +65,14 @@ describe('BranchConfigComponent', () => {
       companyDetail$: companyDetailSubject.asObservable(),
       distributorErpRegistration$: distributorErpRegistrationSubject.asObservable(),
       isLoadCompanyDetailFailure$: failureSubject.asObservable(),
-      isLoadDistributorErpRegistrationFailure$: failureSubject.asObservable()
+      isLoadDistributorErpRegistrationFailure$: failureSubject.asObservable(),
+      userProfile$: of({
+        userId: 123,
+        emailAddress: 'john_doe@trimble.com',
+        firstName: 'john',
+        lastName: 'doe',
+        userRoleTypes: [UserRoleTypeEnum.InternalCompanyStandardUser]
+      })
     } as Partial<StateService>;
 
     activatedRouteStub = {
@@ -80,6 +92,7 @@ describe('BranchConfigComponent', () => {
         }),
       ],
       providers: [
+        { provide: Router, useValue: routerStub },
         { provide: StateService, useValue: stateServiceStub },
         { provide: ActivatedRoute, useValue: activatedRouteStub },
         {
@@ -108,6 +121,19 @@ describe('BranchConfigComponent', () => {
 
   it('should return false for isCommunicationMethodPolling when distributorErpRegistration is null', () => {
     expect(component.isCommunicationMethodPolling).toBe(false);
+  });
+
+  describe('ngOnInit', () => {
+    it(`should navigate and set localStorage when devMode is true and isInternal is false`, async () => {
+      activatedRouteStub.queryParams = of({ devMode: 'true' });
+      const routerSpy = jest.spyOn(routerStub, 'navigate');
+      const storageSpy = jest.spyOn(Storage.prototype, 'setItem');
+
+      await component.ngOnInit();
+
+      expect(storageSpy).toHaveBeenCalledWith('isNotInternalDeveloper', JSON.stringify(true));
+      expect(routerSpy).toHaveBeenCalledWith(['/', AdminAssistPortalRoutes.BranchSearch]);
+    });
   });
 
   [ CommunicationMethodEnum.EDI, CommunicationMethodEnum.Callback, CommunicationMethodEnum.Email ].forEach(method => {

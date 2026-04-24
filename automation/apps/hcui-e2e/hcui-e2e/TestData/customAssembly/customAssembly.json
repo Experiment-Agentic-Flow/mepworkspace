@@ -245,9 +245,9 @@
     "Drawing": "No drawing",
     "Labor": "0.530",
     "MeasureType": "",
-    "NetPrice": "2,288.76",
+    "NetPrice": "2,289.36",
     "Origin": "Manual",
-    "Price": "2,288.76",
+    "Price": "2,289.36",
     "PriceUnit": "1",
     "LaborUnit": "1",
     "Quantity": "10.00",
@@ -257,7 +257,7 @@
     "Size": "",
     "Source": "Estimate Assemblies",
     "TotalLabor": "5.299",
-    "TotalPrice": "22,887.64",
+    "TotalPrice": "22,893.62",
     "Area": "Area 1"
   },
   // 11 Length Only assembly

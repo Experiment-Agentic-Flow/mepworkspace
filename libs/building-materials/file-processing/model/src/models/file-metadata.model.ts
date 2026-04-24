@@ -1,6 +1,6 @@
 export interface FileMetadata {
   manufacturerId: string;
-  priceEffectiveAt: string;
+  priceEffectiveAt?: string;
   countries: string[];
-  currency: string;
+  currency?: string;
 }

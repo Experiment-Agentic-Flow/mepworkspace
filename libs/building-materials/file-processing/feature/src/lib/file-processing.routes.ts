@@ -2,6 +2,9 @@ import { Route } from '@angular/router';
 import { FileProcessingDashboardComponent } from './containers/file-processing-dashboard/file-processing-dashboard.component';
 import { FileProcessingStepHeaderComponent } from './components/file-processing-step-header/file-processing-step-header.component';
 import { MappingStepComponent } from './components/mapping-step/mapping-step.component';
+import { BusinessRulesConfigurationStepComponent } from './components/business-rules-configuration-step/business-rules-configuration-step.component';
+import { RawDataTransformationStepComponent } from './components/raw-data-transformation-step/raw-data-transformation-step.component';
+import { MatchingComparisonStepComponent } from './components/matching-comparison-step/matching-comparison-step.component';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 import {
@@ -11,12 +14,14 @@ import {
   fileProcessingReducer,
 } from '@hcworkspace/building-materials/file-processing/data-access';
 import { importProvidersFrom } from '@angular/core';
+import { FileProcessingToastService } from './services/file-processing-toast.service';
 
 export const fileProcessingRoutes: Route[] = [
   {
     path: '',
     providers: [
       FileProcessingFacade,
+      FileProcessingToastService,
       importProvidersFrom(
         StoreModule.forFeature(FILE_PROCESSING_FEATURE_KEY, fileProcessingReducer),
         EffectsModule.forFeature([FileProcessingEffects])
@@ -37,6 +42,18 @@ export const fileProcessingRoutes: Route[] = [
           {
             path: 'mapping',
             component: MappingStepComponent,
+          },
+          {
+            path: 'business-rules',
+            component: BusinessRulesConfigurationStepComponent,
+          },
+          {
+            path: 'raw-data',
+            component: RawDataTransformationStepComponent,
+          },
+          {
+            path: 'matching-comparison',
+            component: MatchingComparisonStepComponent,
           },
         ],
       },

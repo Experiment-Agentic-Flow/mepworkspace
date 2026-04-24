@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  inject,
   input,
   output,
   signal,
@@ -26,7 +27,7 @@ import {
 } from '@hcworkspace/fabui-design/ui-components';
 import { IFabItem } from '@hcworkspace/fabui-design/shared/data-access';
 import { extractModusValue } from '@hcworkspace/fabui-design/shared/util';
-import { WorkPackageStatus, AVAILABLE_TAGS, Workshop, WorkArea, DEFAULT_WORK_AREAS } from '@hcworkspace/fabui-design/work-packages/data-access';
+import { WorkPackageStatus, AVAILABLE_TAGS, Workshop, ShopStructureService } from '@hcworkspace/fabui-design/work-packages/data-access';
 import {
   EditableWorkPackage,
   WorkPackageFormData,
@@ -64,6 +65,8 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WorkPackageFormComponent implements OnInit {
+  private shopStructure = inject(ShopStructureService);
+
   // Inputs
   readonly nextColor = input<string>('#aa1818');
   readonly loading = input<boolean>(false);
@@ -133,7 +136,6 @@ export class WorkPackageFormComponent implements OnInit {
     }));
   });
 
-  readonly startDate = signal('');
   readonly endDate = signal('');
   readonly color = signal('#aa1818');
   readonly description = signal('');
@@ -168,7 +170,7 @@ export class WorkPackageFormComponent implements OnInit {
   readonly workAreaSlug = signal('');
   readonly workAreaOptions = computed(() => [
     { label: 'None', value: '' },
-    ...DEFAULT_WORK_AREAS.map((wa: WorkArea) => ({ label: wa.name, value: wa.slug })),
+    ...this.shopStructure.allWorkAreas().map((wa) => ({ label: wa.name, value: wa.slug })),
   ]);
 
   readonly availableTags = AVAILABLE_TAGS;
@@ -208,13 +210,7 @@ export class WorkPackageFormComponent implements OnInit {
   readonly selectedAssemblyCount = computed(() => this.selectedAssemblyIds().size);
   readonly looseElementCount = computed(() => this.selectedElementIds().length);
 
-  readonly isDetailsValid = computed(() => {
-    const hasName = this.name().trim().length > 0;
-    const start = this.startDate();
-    const end = this.endDate();
-    const datesValid = start && end ? start <= end : true;
-    return hasName && datesValid;
-  });
+  readonly isDetailsValid = computed(() => this.name().trim().length > 0);
 
   /** Require prefix and number for creation. Due date is optional at creation time. */
   readonly isCreateValid = computed(() => this.prefix().trim().length > 0 && this.numberSuffix().trim().length > 0);
@@ -261,7 +257,6 @@ export class WorkPackageFormComponent implements OnInit {
           this.numberSuffix.set(parsedName.suffix);
         }
         this.userSetNumber = true;
-        this.startDate.set(dateToInputString(wp.startDate));
         this.endDate.set(dateToInputString(wp.deliveryDate));
         this.color.set(wp.workPackageColor || this.nextColor());
         this.description.set(wp.description || '');
@@ -395,7 +390,7 @@ export class WorkPackageFormComponent implements OnInit {
     if (!this.editingWorkPackage()) {
       // Default prefix for work packages
       const lastPrefix = getMostRecentWorkPackagePrefix(this.allWorkPackages());
-      this.prefix.set(lastPrefix || 'WP');
+      this.prefix.set(lastPrefix || '');
       // Auto-increment will set the number via the effect
     }
   }
@@ -424,13 +419,9 @@ export class WorkPackageFormComponent implements OnInit {
   }
 
   /** Handle date change from modus-wc-text-input type="date". */
-  onDateInputChange(event: CustomEvent<string> | Event, which: 'start' | 'end'): void {
+  onDateInputChange(event: CustomEvent<string> | Event): void {
     const value = extractModusValue(event);
-    if (which === 'start') {
-      this.startDate.set(value);
-    } else {
-      this.endDate.set(value);
-    }
+    this.endDate.set(value);
   }
 
   onDescriptionChange(event: CustomEvent<string> | Event): void {
@@ -562,7 +553,6 @@ export class WorkPackageFormComponent implements OnInit {
     this.formCreated.emit({
       name: this.name().trim(),
       status: this.status(),
-      startDate: this.startDate(),
       endDate: this.endDate() || undefined,
       vdcDueDate: this.vdcDueDate(),
       fabricationStartDate: this.fabricationStartDate(),
@@ -588,7 +578,6 @@ export class WorkPackageFormComponent implements OnInit {
     this.detailsSubmitted.emit({
       name: this.name().trim(),
       status: this.status(),
-      startDate: this.startDate(),
       endDate: this.endDate(),
       vdcDueDate: this.vdcDueDate(),
       fabricationStartDate: this.fabricationStartDate(),
@@ -608,7 +597,6 @@ export class WorkPackageFormComponent implements OnInit {
 
   /** Reset form fields for the next WP while preserving prefix + bumped number. */
   resetForNextCreate(nextColor: string): void {
-    this.startDate.set('');
     this.endDate.set('');
     this.color.set(nextColor);
     this.description.set('');

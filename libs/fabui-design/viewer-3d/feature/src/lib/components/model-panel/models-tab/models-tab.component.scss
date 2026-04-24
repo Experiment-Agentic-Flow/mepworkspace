@@ -1,5 +1,363 @@
+/* Between flush and the full 1rem panel inset */
+$models-tab-inline-padding: 0.75rem;
+
 :host {
   display: block;
   height: auto;
   overflow: visible;
+}
+
+/* Icon-only row actions: Modus `xs` buttons add fairly wide horizontal padding by default,
+   which makes these controls look like oversized pills in a dense list. */
+:host ::ng-deep .models-list .model-item .model-actions {
+  modus-wc-button.model-action-button,
+  modus-wc-button.model-more-button {
+    display: inline-flex;
+    min-width: 0;
+  }
+
+  modus-wc-button.model-action-button .modus-wc-btn,
+  modus-wc-button.model-more-button .modus-wc-btn {
+    width: var(--modus-wc-size-xs, 1.5rem);
+    min-width: 0;
+    height: var(--modus-wc-size-xs, 1.5rem);
+    min-height: var(--modus-wc-size-xs, 1.5rem);
+    padding: 0;
+    justify-content: center;
+  }
+}
+
+/* Override .tab-content height:100% — models list should size to content
+   and let the parent .panel-content scroll. */
+.tab-content.models-tab {
+  height: auto;
+}
+
+.models-list {
+  padding-bottom: 0;
+
+  .search-bar {
+    padding: 0.75rem $models-tab-inline-padding;
+  }
+
+  /* Match shared model-panel row rhythm; only horizontal inset differs */
+  .model-item {
+    padding: 0.75rem 0 0.75rem $models-tab-inline-padding;
+
+    /* Ingestion rows wrap and need breathing room on the right so the
+       progress bar doesn't bleed into the panel edge. Scoped under
+       `.models-list` to beat the base `.model-item` padding specificity. */
+    &.model-item--ingesting {
+      padding-right: $models-tab-inline-padding;
+    }
+
+    .model-actions {
+      .model-action-button,
+      .models-more-wrap {
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.15s ease;
+      }
+
+      .model-action-button--persistent,
+      .models-more-wrap--open {
+        opacity: 1;
+        pointer-events: auto;
+      }
+    }
+
+    &:hover,
+    &:focus-within {
+      .model-actions {
+        .model-action-button,
+        .models-more-wrap {
+          opacity: 1;
+          pointer-events: auto;
+        }
+      }
+    }
+  }
+
+  /* Last row in a section: avoid double rule with the next block’s border */
+  .model-item.model-item--last-in-section {
+    border-bottom: none;
+  }
+}
+
+.models-section {
+  margin-bottom: 0;
+  padding: 0 0 0 $models-tab-inline-padding;
+}
+
+.models-section-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  width: 100%;
+  padding: 0.35rem 0;
+  margin: 0;
+  border: none;
+  background: transparent;
+  font: inherit;
+  font-weight: 600;
+  font-size: var(--modus-font-size-xs, 0.75rem);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--modus-gray-11, #252a2e);
+  cursor: pointer;
+  text-align: left;
+}
+
+.models-section-toggle:hover {
+  color: var(--modus-highlight-blue-color, #0063a3);
+}
+
+.models-section-hint {
+  margin: 0 0 0.5rem;
+  font-size: var(--modus-font-size-xs, 0.75rem);
+  color: var(--modus-gray-9, #8c8c8c);
+}
+
+.section-empty {
+  padding: 0.5rem 0;
+}
+
+/* ── Needs Review section ── */
+.models-section-new {
+  border-bottom: 1px solid var(--modus-border-color, #e0e1e9);
+  padding-bottom: 0.35rem;
+
+  .models-section-toggle {
+    color: var(--modus-semantic-warning-dark, #e49325);
+  }
+}
+
+.new-count-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.15rem;
+  height: 1.15rem;
+  padding: 0 0.3rem;
+  margin-left: 0.25rem;
+  font-size: 0.625rem;
+  font-weight: 700;
+  line-height: 1;
+  border-radius: 999px;
+  color: var(--modus-white, #fff);
+  background: var(--modus-semantic-warning-dark, #e49325);
+}
+
+/* Triage row: info + visibility action on row 1, classification chips on row 2 */
+.model-item--triage {
+  flex-wrap: wrap;
+
+  .model-info {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .model-actions {
+    flex: 0 0 auto;
+  }
+}
+
+.triage-suggestion {
+  color: var(--modus-semantic-warning-dark, #e49325);
+  font-weight: 600;
+}
+
+.triage-actions {
+  flex: 1 1 100%;
+  display: flex;
+  gap: 0.35rem;
+  margin-top: 0.5rem;
+  padding-left: 3.25rem;
+}
+
+.triage-btn {
+  padding: 0.2rem 0.55rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  border-radius: 3px;
+  border: 1px solid;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+  line-height: 1.3;
+
+  &--corsa {
+    color: var(--modus-white, #fff);
+    background: var(--modus-semantic-success, #1e8a4c);
+    border-color: var(--modus-semantic-success, #1e8a4c);
+
+    &:hover {
+      background: var(--modus-semantic-success-dark, #176a3b);
+    }
+  }
+
+  &--ref {
+    color: var(--modus-highlight-blue-color, #0063a3);
+    background: transparent;
+    border-color: var(--modus-highlight-blue-color, #0063a3);
+
+    &:hover {
+      background: rgba(0, 99, 163, 0.08);
+    }
+  }
+
+  &--other {
+    color: var(--modus-gray-8, #6a6e79);
+    background: transparent;
+    border-color: var(--modus-gray-5, #b7b9c3);
+
+    &:hover {
+      background: var(--modus-table-hover-bg, #f1f1f6);
+    }
+  }
+}
+
+.models-section-other {
+  border-top: 1px solid var(--modus-border-color, #e0e1e9);
+  padding-top: 0.35rem;
+}
+
+.classification-badge {
+  margin-left: 0.35rem;
+  padding: 0.1rem 0.35rem;
+  font-size: 0.65rem;
+  font-weight: 700;
+  border-radius: 2px;
+  vertical-align: middle;
+}
+
+.badge-corsa {
+  color: var(--modus-white, #fff);
+  background: var(--modus-semantic-success, #1e8a4c);
+}
+
+.badge-ref {
+  color: var(--modus-highlight-blue-color, #0063a3);
+  background: transparent;
+  border: 1px solid var(--modus-highlight-blue-color, #0063a3);
+}
+
+.badge-ingesting {
+  color: var(--modus-white, #fff);
+  background: var(--modus-highlight-blue-color, #0063a3);
+  letter-spacing: 0.04em;
+}
+
+/* While ingesting, the row grows to fit a progress bar on its own line.
+   (Right padding is applied via the more specific `.models-list .model-item`
+   nesting above so it beats the base row padding.) */
+.model-item--ingesting {
+  flex-wrap: wrap;
+
+  .model-info {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .model-actions {
+    flex: 0 0 auto;
+  }
+}
+
+.ingest-spinner {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--modus-wc-size-xs, 1.5rem);
+  height: var(--modus-wc-size-xs, 1.5rem);
+}
+
+.triage-ingesting {
+  flex: 1 1 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  margin-top: 0.5rem;
+  padding-left: 3.25rem;
+}
+
+.triage-ingesting__text {
+  font-size: var(--modus-font-size-xs, 0.75rem);
+  color: var(--modus-highlight-blue-color, #0063a3);
+  font-weight: 600;
+}
+
+.triage-ingesting__bar {
+  --ingest-duration: 20000ms;
+  position: relative;
+  width: 100%;
+  height: 4px;
+  background: var(--modus-gray-2, #e0e1e9);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.triage-ingesting__bar-fill {
+  display: block;
+  height: 100%;
+  width: 0%;
+  background: var(--modus-highlight-blue-color, #0063a3);
+  border-radius: inherit;
+  animation: ingest-progress var(--ingest-duration) linear forwards;
+}
+
+@keyframes ingest-progress {
+  from { width: 0%; }
+  to { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .triage-ingesting__bar-fill {
+    animation: none;
+    width: 60%;
+  }
+}
+
+.models-more-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.models-more-menu {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  z-index: 20;
+  min-width: 12rem;
+  margin-top: 2px;
+  padding: 0.25rem 0;
+  background: var(--modus-body-bg, #fff);
+  border: 1px solid var(--modus-border-color, #e0e1e9);
+  border-radius: 4px;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 12%);
+}
+
+.models-more-menu button {
+  display: block;
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border: none;
+  background: transparent;
+  font: inherit;
+  font-size: var(--modus-font-size-s, 0.875rem);
+  text-align: left;
+  cursor: pointer;
+  color: var(--modus-gray-11, #252a2e);
+}
+
+.models-more-menu button:hover {
+  background: var(--modus-table-hover-bg, #f1f1f6);
+}
+
+.models-more-menu .menu-item-danger {
+  color: var(--modus-semantic-danger, #da2128);
+}
+
+.models-more-menu .menu-item-danger:hover {
+  background: rgb(218 33 40 / 8%);
 }

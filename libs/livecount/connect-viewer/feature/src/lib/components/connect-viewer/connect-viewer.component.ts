@@ -14,17 +14,16 @@ export const workspaceAPI = {
   selector: 'connect-viewer',
   templateUrl: './connect-viewer.component.html',
   styleUrls: ['./connect-viewer.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class ConnectViewerComponent implements OnInit {
-  public connectToken: string;
-  public projectId: string;
-  public modelId: string;
-  public versionId: string;
+  public connectToken: string | undefined;
+  public projectId: string | undefined;
+  public modelId: string | undefined;
+  public versionId: string | undefined;
   public wsApi: any;
 
   private readonly unsubscribe$ = new Subject<void>();
-  objects3DToHighlight: Objects3DIdentifier;
   constructor(
     private stateService: ConnectViewerStateService,
     private quantityTakeoffApi: QuantityTakeoffApi,
@@ -32,23 +31,19 @@ export class ConnectViewerComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-
     this.stateService.accessToken$
-    .pipe(
-      filter((token) => token !== undefined),
-      takeUntil(this.unsubscribe$)
-    )
-    .subscribe(async (token) => {
-      this.connectToken = token;
-      if (this.wsApi) {
-        await this.wsApi.embed.setTokens({ accessToken: this.connectToken });
-      }
-    });
+      .pipe(
+        filter((token) => token !== undefined),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(async (token) => {
+        this.connectToken = token;
+        if (this.wsApi) {
+          await this.wsApi.embed.setTokens({ accessToken: this.connectToken });
+        }
+      });
 
-    combineLatest([
-      this.stateService.selectedConnectFileId$,
-      this.stateService.selectedProjectId$,
-    ])
+    combineLatest([this.stateService.selectedConnectFileId$, this.stateService.selectedProjectId$])
       .pipe(
         withLatestFrom(
           this.stateService.accessToken$,
@@ -66,22 +61,18 @@ export class ConnectViewerComponent implements OnInit {
           (model) => model.estimateId === selectedEstimateId && model.activeVersion.connectFileId === modelConnectFileId
         );
         this.modelId = selectedModelIndex === -1 ? undefined : modelConnectFileId;
-        this.versionId = selectedModelIndex === -1 ? undefined : allModels[selectedModelIndex].activeVersion.connectVersionId;
+        this.versionId =
+          selectedModelIndex === -1 ? undefined : allModels[selectedModelIndex].activeVersion.connectVersionId;
         if (!this.wsApi) {
           this.connectViewer();
         }
       });
 
-    if (!this.quantityTakeoffApi.objects3DToHighlight$) {
-      return;
-    }
-
-    this.quantityTakeoffApi.objects3DToHighlight$
+    this.quantityTakeoffApi.objects3DIdentifiers$
       .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((objects3DToBeHighlighted) => {
-        this.objects3DToHighlight = objects3DToBeHighlighted;
+      .subscribe((objects3DIdentifiers) => {
         if (this.wsApi) {
-          this.highlight3DElement();
+          this.highlight3DElement(objects3DIdentifiers);
         }
       });
   }
@@ -105,18 +96,16 @@ export class ConnectViewerComponent implements OnInit {
         });
     }
   }
-  async highlight3DElement() {
-    await this.wsApi.viewer.setSelection(
-      {
-        modelObjectIds: [
-          {
-            modelId: this.objects3DToHighlight?.connectFileId || this.modelId,
-            objectRuntimeIds: this.objects3DToHighlight?.modelIndices || [],
-          },
-        ],
-      },
-      'set'
-    );
+
+  async highlight3DElement(objects3DIdentifiers: Array<Objects3DIdentifier>) {
+    const modelObjectIds = objects3DIdentifiers
+      .filter((identifier) => identifier.connectFileId != null && identifier.connectFileId === this.modelId)
+      .map((identifier) => ({
+        modelId: this.modelId,
+        objectRuntimeIds: identifier.modelIndices || [],
+      }));
+
+    await this.wsApi.viewer.setSelection({ modelObjectIds }, 'set');
   }
 }
 type ConnectEnvironment = 'int' | 'qa' | 'stage' | 'prod';

@@ -15,6 +15,10 @@ describe('CostItem', () => {
     const mock = CostTypeTemplates.getMockCostTypes();
     const costTypeMaterial = new CostType("", "", "", "");
     Object.assign(costTypeMaterial, mock.find(ct => ct.costCategory === CostCategory.Material));
+    const costTypeLabor = new CostType("", "", "", "");
+    Object.assign(costTypeLabor, mock.find(ct => ct.costCategory === CostCategory.Labor));
+    const costTypeOther = new CostType("", "", "", "");
+    Object.assign(costTypeOther, mock.find(ct => ct.costCategory === CostCategory.Other));
 
 
     const unitTypeDto = new UnitTypeDto('1', 'unitTypeName');
@@ -205,6 +209,71 @@ describe('CostItem', () => {
 
         result = CostItem.calculateBaseFromAdjusted(100, 5, AdjustmentMethod.MarginPercent);
         expect(result).toBe(95);
+    });
+
+    describe ('recalcCostItemChanges', () => {
+      let ei: EstimateItem;
+      
+      beforeEach(() => {
+        subject = new CostItem('est-id', 'costitem-id');
+        ei = new EstimateItem('est-id', 'item-id');
+        subject = new CostItem('est-id', 'item-id');
+        subject.rate = 0;
+        subject.rateAdjusted = 0;
+        subject.costAdjustmentMethod = AdjustmentMethod.MarkupAmount;
+        subject.costAdjustment = 0;
+        });
+  
+      it ('should update rateAdjusted on costAdjustment change when costItem has rate or price', () => {
+        subject.costType = costTypeLabor;
+        ei.costItemsByCode[subject.costType.code] = subject;
+        subject.costAdjustment = 4;
+        subject.recalcCostItemValueChange(ei, CostItem.nameof('costAdjustment'), ChangeMethod.CellEdit);  
+        expect(subject.rateAdjusted).toBe(4);
+      });
+
+      it ('should update rateAdjusted on costAdjustment change when costItem has rate or price', () => {
+        subject.costType = costTypeMaterial;
+        ei.costItemsByCode[subject.costType.code] = subject;
+        subject.costAdjustment = 4;
+        subject.recalcCostItemValueChange(ei, CostItem.nameof('costAdjustment'), ChangeMethod.CellEdit);  
+        expect(subject.rateAdjusted).toBe(4);
+      });
+
+      it ('should not update rateAdjusted on costAdjustment change when costItem does not have rate or price', () => {
+        subject.costType = costTypeOther;
+        ei.costItemsByCode[subject.costType.code] = subject;
+        subject.costAdjustment = 4;
+        subject.recalcCostItemValueChange(ei, CostItem.nameof('costAdjustment'), ChangeMethod.CellEdit);  
+        expect(subject.rateAdjusted).toBe(0);
+      });      
+
+      it ('should update rateAdjusted on costAdjustmentMethod change when costItem has rate or price', () => {
+        subject.costType = costTypeLabor;
+        ei.costItemsByCode[subject.costType.code] = subject;
+        subject.costAdjustment = 2;
+        subject.costAdjustmentMethod = AdjustmentMethod.DiscountAmount;
+        subject.recalcCostItemValueChange(ei, CostItem.nameof('costAdjustmentMethod'), ChangeMethod.CellEdit);  
+        expect(subject.rateAdjusted).toBe(-2);
+      });
+
+      it ('should update rateAdjusted on costAdjustmentMethod change when costItem has rate or price', () => {
+        subject.costType = costTypeMaterial;
+        ei.costItemsByCode[subject.costType.code] = subject;
+        subject.costAdjustment = 2;
+        subject.costAdjustmentMethod = AdjustmentMethod.DiscountAmount;
+        subject.recalcCostItemValueChange(ei, CostItem.nameof('costAdjustmentMethod'), ChangeMethod.CellEdit);  
+        expect(subject.rateAdjusted).toBe(-2);
+      });
+
+      it ('should not update rateAdjusted on costAdjustmentMethod change when costItem does not have rate or price', () => {
+        subject.costType = costTypeOther;
+        ei.costItemsByCode[subject.costType.code] = subject;
+        subject.costAdjustment = 2;
+        subject.costAdjustmentMethod = AdjustmentMethod.DiscountAmount
+        subject.recalcCostItemValueChange(ei, CostItem.nameof('costAdjustmentMethod'), ChangeMethod.CellEdit);  
+        expect(subject.rateAdjusted).toBe(0);
+      });      
     });
 
     // It has MANY switch cases
@@ -415,17 +484,41 @@ describe('CostItem', () => {
 
       subject.initializeFromCostType(false, ei.takeoffQuantityAdjusted)      
 
+      // conversion of 0 on material with no adjustment goes to conversionAdjusted of 0 (not 1)
       clearCostItemValues(subject);
       setCostItemValues(ei, subject, [
-        {conversion:3}, 
-        {quantityAdjustment:10}, 
+        {conversion:0}, 
         {rate:10}]);
-      checkCostItemValues("cqAr", ei, subject, [
-        {conversion:3}, 
-        {quantityAdjustment:10}, 
+      checkCostItemValues("cCr0qa", ei, subject, [
+        {conversion:0}, 
         {rate:10}, 
-        {unitCost:33}, 
-        {conversionAdjusted:3.3}]);
+        {unitCost:10}, 
+        {conversionAdjusted:0}]);
+       
+      // conversion of 0 on material with 10% quantityAdjustment goes to conversionAdjusted of 1.1
+      clearCostItemValues(subject);
+        setCostItemValues(ei, subject, [
+          {conversion:0}, 
+          {quantityAdjustment:10}, 
+          {rate:10}]);
+        checkCostItemValues("cCr10qa", ei, subject, [
+          {conversion:0}, 
+          {quantityAdjustment:10}, 
+          {rate:10}, 
+          {unitCost:11}, 
+          {conversionAdjusted:1.1}]);
+                    
+        clearCostItemValues(subject);
+        setCostItemValues(ei, subject, [
+          {conversion:3}, 
+          {quantityAdjustment:10}, 
+          {rate:10}]);
+        checkCostItemValues("cqAr", ei, subject, [
+          {conversion:3}, 
+          {quantityAdjustment:10}, 
+          {rate:10}, 
+          {unitCost:33}, 
+          {conversionAdjusted:3.3}]);
 
         //3. Does some strange thing on entering a non zero value into Material Price/Price - Adjusted - 
         // rest of the material costs should be zero/blank except for Waste and Cost Adjustment before executing this scenario 
@@ -958,7 +1051,7 @@ describe('CostItem', () => {
 
         subject.quantityAdjusted = undefined;
         subject.rate = 5;
-        subject.costType = new CostType('1','1','costType','101',CostTypeFlags.HasRate);
+        subject.costType = new CostType('1','1','costType','101',CostCategory.Labor);
         const isCostItemPopulated = subject.isCostItemPopulated;
         subject.initializeFromCostType(false, undefined);
         result = subject.calculationIsConsistent(10);
@@ -1071,7 +1164,7 @@ describe('CostItem', () => {
 
     it('Coverage labEq', () => {
       let estimate = new Estimate('est-id')
-      let costType = new CostType(estimate, "1", "labor", "labor", 0);
+      let costType = new CostType(estimate, "1", "labor", "labor", CostCategory.Labor);
       costType.costCategory = CostCategory.Labor;
 
       subject = new CostItem(estimate, 'id');

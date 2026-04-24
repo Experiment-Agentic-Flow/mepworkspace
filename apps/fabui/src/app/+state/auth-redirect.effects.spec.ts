@@ -1,24 +1,28 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
-import { MepAuthenticateActionTypes } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
-import { LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Observable, of } from 'rxjs';
+import {
+  MepAuthenticateActionTypes,
+  MepAuthenticateFacade,
+} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { AuthRedirectEffects } from './auth-redirect.effects';
 
 describe('AuthRedirectEffects', () => {
   let effects: AuthRedirectEffects;
   let actions$: Observable<any>;
-  let mockRouter: jest.Mocked<Router>;
+  let mockRouter: jest.Mocked<Router> & { url: string };
   let mockActivatedRoute: any;
+  let mockAuthFacade: { validAuthentication$: Observable<boolean> };
 
   beforeEach(() => {
     sessionStorage.clear();
     mockRouter = {
       url: '/',
-      navigate: jest.fn().mockResolvedValue(true),
-      navigateByUrl: jest.fn().mockResolvedValue(true),
+      navigate: jest.fn<(...args: any[]) => Promise<boolean>>().mockResolvedValue(true),
+      navigateByUrl: jest.fn<(...args: any[]) => Promise<boolean>>().mockResolvedValue(true),
     } as any;
 
     mockActivatedRoute = {
@@ -27,12 +31,17 @@ describe('AuthRedirectEffects', () => {
       },
     };
 
+    mockAuthFacade = {
+      validAuthentication$: of(true),
+    };
+
     TestBed.configureTestingModule({
       providers: [
         AuthRedirectEffects,
         provideMockActions(() => actions$),
         { provide: Router, useValue: mockRouter },
         { provide: ActivatedRoute, useValue: mockActivatedRoute },
+        { provide: MepAuthenticateFacade, useValue: mockAuthFacade },
       ],
     });
 
@@ -48,11 +57,9 @@ describe('AuthRedirectEffects', () => {
   });
 
   describe('loginSuccessRedirect$', () => {
-    it('should not redirect when current path is detached-bom', (done) => {
-      (mockRouter as any).url = '/detached-bom';
-      sessionStorage.setItem('fabui.returnUrl', '/3Dviewer');
+    it('should not redirect when current route is detached-bom', (done: () => void) => {
+      mockRouter.url = '/detached-bom';
       const action = LicenseActions.loadLicenseSuccess({ license: {} as any });
-      mockActivatedRoute.snapshot.queryParams = {};
       actions$ = of(action);
 
       effects.loginSuccessRedirect$.subscribe({
@@ -63,241 +70,134 @@ describe('AuthRedirectEffects', () => {
       });
     });
 
-    it('should navigate to home when loadLicenseSuccess is dispatched with no returnUrl', (done) => {
-      const action = LicenseActions.loadLicenseSuccess({ license: {} as any });
-      mockActivatedRoute.snapshot.queryParams = {};
-      actions$ = of(action);
-
-      effects.loginSuccessRedirect$.subscribe(() => {
-        expect(mockRouter.navigateByUrl).toHaveBeenCalledWith('/home');
-        done();
-      });
-    });
-
-    it('should navigate to stored returnUrl when query param is missing', (done) => {
-      sessionStorage.setItem('fabui.returnUrl', '/projects/123');
-      const action = LicenseActions.loadLicenseSuccess({ license: {} as any });
-      mockActivatedRoute.snapshot.queryParams = {};
-      actions$ = of(action);
-
-      effects.loginSuccessRedirect$.subscribe(() => {
-        expect(mockRouter.navigateByUrl).toHaveBeenCalledWith('/projects/123');
-        done();
-      });
-    });
-
-    it('should ignore stored detached-bom returnUrl and navigate home', (done) => {
-      sessionStorage.setItem('fabui.returnUrl', '/detached-bom');
-      const action = LicenseActions.loadLicenseSuccess({ license: {} as any });
-      mockActivatedRoute.snapshot.queryParams = {};
-      actions$ = of(action);
-
-      effects.loginSuccessRedirect$.subscribe(() => {
-        expect(mockRouter.navigateByUrl).toHaveBeenCalledWith('/home');
-        done();
-      });
-    });
-
-    it('should navigate to returnUrl when loadLicenseSuccess is dispatched with returnUrl', (done) => {
-      const returnUrl = '/projects/123';
-      const action = LicenseActions.loadLicenseSuccess({ license: {} as any });
+    it('should navigate to returnUrl from query params', (done: () => void) => {
+      const returnUrl = '/projects/123?tab=overview';
       mockActivatedRoute.snapshot.queryParams = { returnUrl };
-      actions$ = of(action);
 
-      effects.loginSuccessRedirect$.subscribe(() => {
-        expect(mockRouter.navigateByUrl).toHaveBeenCalledWith(returnUrl);
-        done();
-      });
-    });
-
-    it('should handle complex returnUrl with query parameters', (done) => {
-      const returnUrl = '/projects/detail/123?view=summary&tab=info';
       const action = LicenseActions.loadLicenseSuccess({ license: {} as any });
-      mockActivatedRoute.snapshot.queryParams = { returnUrl };
       actions$ = of(action);
 
-      effects.loginSuccessRedirect$.subscribe(() => {
-        expect(mockRouter.navigateByUrl).toHaveBeenCalledWith(returnUrl);
-        done();
-      });
-    });
-
-    it('should handle returnUrl with special characters', (done) => {
-      const returnUrl = '/projects/detail/abc-123_xyz';
-      const action = LicenseActions.loadLicenseSuccess({ license: {} as any });
-      mockActivatedRoute.snapshot.queryParams = { returnUrl };
-      actions$ = of(action);
-
-      effects.loginSuccessRedirect$.subscribe(() => {
-        expect(mockRouter.navigateByUrl).toHaveBeenCalledWith(returnUrl);
-        done();
-      });
-    });
-
-    it('should perform side effects without dispatching actions (dispatch: false)', (done) => {
-      const action = LicenseActions.loadLicenseSuccess({ license: {} as any });
-      mockActivatedRoute.snapshot.queryParams = {};
-      actions$ = of(action);
-
-      // Even though dispatch: false, the effect stream may pass through internally
-      // The key is it doesn't dispatch to the store
       effects.loginSuccessRedirect$.subscribe({
         complete: () => {
-          // The important part: router navigation was called
+          expect(mockRouter.navigateByUrl).toHaveBeenCalledWith(returnUrl);
+          done();
+        },
+      });
+    });
+
+    it('should navigate to stored returnUrl when query param is missing and clear storage', (done: () => void) => {
+      sessionStorage.setItem('fabui.returnUrl', '/projects/456');
+
+      const action = LicenseActions.loadLicenseSuccess({ license: {} as any });
+      actions$ = of(action);
+
+      effects.loginSuccessRedirect$.subscribe({
+        complete: () => {
+          expect(mockRouter.navigateByUrl).toHaveBeenCalledWith('/projects/456');
+          expect(sessionStorage.getItem('fabui.returnUrl')).toBeNull();
+          done();
+        },
+      });
+    });
+
+    it('should navigate to home when no returnUrl is available', (done: () => void) => {
+      const action = LicenseActions.loadLicenseSuccess({ license: {} as any });
+      actions$ = of(action);
+
+      effects.loginSuccessRedirect$.subscribe({
+        complete: () => {
           expect(mockRouter.navigateByUrl).toHaveBeenCalledWith('/home');
           done();
         },
       });
     });
+
+    it.each(['/login', '/logout', '/externalRedirect', '/detached-bom'])(
+      'should ignore forbidden stored returnUrl %s and navigate home',
+      (forbiddenUrl: string, done: () => void) => {
+        sessionStorage.setItem('fabui.returnUrl', forbiddenUrl);
+        const action = LicenseActions.loadLicenseSuccess({ license: {} as any });
+        actions$ = of(action);
+
+        effects.loginSuccessRedirect$.subscribe({
+          complete: () => {
+            expect(mockRouter.navigateByUrl).toHaveBeenCalledWith('/home');
+            done();
+          },
+        });
+      }
+    );
   });
 
-  describe('loadFeatureFlags$', () => {
-    it('should dispatch loadInitialFeatureFlags when SetToken is dispatched', (done) => {
-      const action = { type: MepAuthenticateActionTypes.SetToken };
-      actions$ = of(action);
+  describe('loginCallbackRedirectFallback$', () => {
+    it('should redirect to customers on SetToken when on login route and auth becomes valid', (done: () => void) => {
+      mockRouter.url = '/login/callback';
+      mockAuthFacade.validAuthentication$ = of(true);
 
-      effects.loadFeatureFlags$.subscribe((result) => {
-        expect(result.type).toBe(FeatureFlagsActions.loadInitialFeatureFlags.type);
-        expect(result.applicationSpecificFeatureFlags).toBeNull();
-        done();
-      });
-    });
+      actions$ = of({ type: MepAuthenticateActionTypes.SetToken });
 
-    it('should pass null for applicationSpecificFeatureFlags', (done) => {
-      const action = { type: MepAuthenticateActionTypes.SetToken };
-      actions$ = of(action);
-
-      effects.loadFeatureFlags$.subscribe((result: any) => {
-        expect(result).toBeDefined();
-        expect(result.applicationSpecificFeatureFlags).toBeNull();
-        done();
-      });
-    });
-
-    it('should map SetToken to loadInitialFeatureFlags action', (done) => {
-      const action = { type: MepAuthenticateActionTypes.SetToken };
-      actions$ = of(action);
-
-      effects.loadFeatureFlags$.subscribe((result) => {
-        expect(result).toEqual(FeatureFlagsActions.loadInitialFeatureFlags({ applicationSpecificFeatureFlags: null }));
-        done();
-      });
-    });
-
-    it('should handle multiple SetToken actions', (done) => {
-      const action1 = { type: MepAuthenticateActionTypes.SetToken };
-      const action2 = { type: MepAuthenticateActionTypes.SetToken };
-      actions$ = of(action1, action2);
-
-      const results: any[] = [];
-      effects.loadFeatureFlags$.subscribe({
-        next: (result) => {
-          results.push(result);
-        },
+      effects.loginCallbackRedirectFallback$.subscribe({
         complete: () => {
-          expect(results.length).toBe(2);
-          results.forEach((result) => {
-            expect(result.type).toBe(FeatureFlagsActions.loadInitialFeatureFlags.type);
-          });
+          expect(mockRouter.navigateByUrl).toHaveBeenCalledWith('/customers');
           done();
         },
       });
     });
-  });
 
-  describe('Effect Properties', () => {
-    it('should have loginSuccessRedirect$ effect defined', () => {
-      expect(effects.loginSuccessRedirect$).toBeDefined();
-    });
+    it('should redirect to customers on LoginIsValid when on login route', (done: () => void) => {
+      mockRouter.url = '/login';
+      mockAuthFacade.validAuthentication$ = of(true);
 
-    it('should have loadFeatureFlags$ effect defined', () => {
-      expect(effects.loadFeatureFlags$).toBeDefined();
-    });
+      actions$ = of({ type: MepAuthenticateActionTypes.LoginIsValid });
 
-    it('should properly inject Router dependency', () => {
-      expect(effects['router']).toBe(mockRouter);
-    });
-
-    it('should properly inject ActivatedRoute dependency', () => {
-      expect(effects['activatedRoute']).toBe(mockActivatedRoute);
-    });
-  });
-
-  describe('Integration Tests', () => {
-    it('should handle authentication flow from loadLicenseSuccess to home navigation', (done) => {
-      const action = LicenseActions.loadLicenseSuccess({ license: {} as any });
-      mockActivatedRoute.snapshot.queryParams = {};
-      actions$ = of(action);
-
-      effects.loginSuccessRedirect$.subscribe(() => {
-        expect(mockRouter.navigateByUrl).toHaveBeenCalledWith('/home');
-        expect(mockRouter.navigate).not.toHaveBeenCalled();
-        done();
+      effects.loginCallbackRedirectFallback$.subscribe({
+        complete: () => {
+          expect(mockRouter.navigateByUrl).toHaveBeenCalledWith('/customers');
+          done();
+        },
       });
     });
 
-    it('should handle authentication flow from loadLicenseSuccess to return URL', (done) => {
-      const returnUrl = '/my-page';
-      const action = LicenseActions.loadLicenseSuccess({ license: {} as any });
-      mockActivatedRoute.snapshot.queryParams = { returnUrl };
-      actions$ = of(action);
+    it('should not redirect when authentication is invalid', (done: () => void) => {
+      mockRouter.url = '/login';
+      mockAuthFacade.validAuthentication$ = of(false);
 
-      effects.loginSuccessRedirect$.subscribe(() => {
-        expect(mockRouter.navigateByUrl).toHaveBeenCalledWith(returnUrl);
-        expect(mockRouter.navigate).not.toHaveBeenCalled();
-        done();
+      actions$ = of({ type: MepAuthenticateActionTypes.SetToken });
+
+      effects.loginCallbackRedirectFallback$.subscribe({
+        complete: () => {
+          expect(mockRouter.navigateByUrl).not.toHaveBeenCalled();
+          done();
+        },
       });
     });
 
-    it('should handle session acquisition and feature flag loading', (done) => {
-      const action = { type: MepAuthenticateActionTypes.SetToken };
-      actions$ = of(action);
+    it('should not run fallback logic when route is not login', (done: () => void) => {
+      mockRouter.url = '/home';
+      mockAuthFacade.validAuthentication$ = of(true);
 
-      effects.loadFeatureFlags$.subscribe((result) => {
-        expect(result.type).toBe(FeatureFlagsActions.loadInitialFeatureFlags.type);
-        done();
-      });
-    });
-  });
+      actions$ = of({ type: MepAuthenticateActionTypes.SetToken });
 
-  describe('Edge Cases', () => {
-    it('should handle empty string returnUrl', (done) => {
-      const action = LicenseActions.loadLicenseSuccess({ license: {} as any });
-      mockActivatedRoute.snapshot.queryParams = { returnUrl: '' };
-      actions$ = of(action);
-
-      effects.loginSuccessRedirect$.subscribe(() => {
-        // Empty string is falsy, should navigate to home
-        expect(mockRouter.navigateByUrl).toHaveBeenCalledWith('/home');
-        done();
+      effects.loginCallbackRedirectFallback$.subscribe({
+        complete: () => {
+          expect(mockRouter.navigateByUrl).not.toHaveBeenCalled();
+          done();
+        },
       });
     });
 
-    it('should handle returnUrl with leading slash', (done) => {
-      const returnUrl = '/absolute/path/to/page';
-      const action = LicenseActions.loadLicenseSuccess({ license: {} as any });
-      mockActivatedRoute.snapshot.queryParams = { returnUrl };
-      actions$ = of(action);
+    it('should use only the first auth validity value', (done: () => void) => {
+      mockRouter.url = '/login';
+      mockAuthFacade.validAuthentication$ = of(true, true);
 
-      effects.loginSuccessRedirect$.subscribe(() => {
-        expect(mockRouter.navigateByUrl).toHaveBeenCalledWith(returnUrl);
-        done();
-      });
-    });
+      actions$ = of({ type: MepAuthenticateActionTypes.SetToken });
 
-    it('should handle query params object with multiple keys', (done) => {
-      const returnUrl = '/projects/123';
-      const action = LicenseActions.loadLicenseSuccess({ license: {} as any });
-      mockActivatedRoute.snapshot.queryParams = {
-        returnUrl,
-        otherParam: 'value',
-        anotherParam: '123',
-      };
-      actions$ = of(action);
-
-      effects.loginSuccessRedirect$.subscribe(() => {
-        expect(mockRouter.navigateByUrl).toHaveBeenCalledWith(returnUrl);
-        done();
+      effects.loginCallbackRedirectFallback$.subscribe({
+        complete: () => {
+          expect(mockRouter.navigateByUrl).toHaveBeenCalledTimes(1);
+          expect(mockRouter.navigateByUrl).toHaveBeenCalledWith('/customers');
+          done();
+        },
       });
     });
   });

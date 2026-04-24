@@ -6,15 +6,16 @@
     </div>
     <div class="generate-file-wizard-actions">
       <modus-wc-button
-        class="generate-button"
+        #cancelButtonElement
+        class="cancel-button"
         variant="borderless"
         color="tertiary"
         size="md"
-        (buttonClick)="cancelWizard()"
+        (buttonClick)="showCancelConfirmation()"
         >Cancel</modus-wc-button
       >
       <modus-wc-button
-        class="generate-button"
+        class="previous-button"
         color="tertiary"
         variant="outlined"
         size="md"
@@ -23,21 +24,39 @@
       >
         <modus-wc-icon name="chevron_left" size="xs"></modus-wc-icon>Back
       </modus-wc-button>
-      <modus-wc-button
-        class="generate-button"
-        color="primary"
-        size="md"
-        [disabled]="isNextButtonDisabled()"
-        (buttonClick)="goToNextStep()"
-        >Next
-        <modus-wc-icon name="chevron_right" size="xs"></modus-wc-icon>
-      </modus-wc-button>
+      @if (isShowGenerateButton()) {
+        <modus-wc-button
+          class="generate-button"
+          color="primary"
+          size="md"
+          [disabled]="isGenerateButtonDisabled()"
+          (buttonClick)="generateFile()"
+          >Generate File
+          <modus-wc-icon name="chevron_right" size="xs"></modus-wc-icon>
+        </modus-wc-button>
+      } @else {
+        <modus-wc-button
+          class="next-button"
+          color="primary"
+          size="md"
+          [disabled]="isNextButtonDisabled()"
+          (buttonClick)="goToNextStep()"
+          >Next
+          <modus-wc-icon name="chevron_right" size="xs"></modus-wc-icon>
+        </modus-wc-button>
+      }
     </div>
   </div>
 
+  <mep-cancel-confirmation-modal
+    [(open)]="isShowCancelConfirmationModal"
+    [stickToElement]="cancelButtonElement"
+    (canceled)="cancelWizard($event)"
+  ></mep-cancel-confirmation-modal>
+
   <hr class="generate-file-wizard-divider" />
 
-  <div class="generate-file-wizard-content">
+  <div class="generate-file-wizard-content" [mepSpinner]="loading()" mepSpinnerSize="large">
     <dx-multi-view
       height="100%"
       [animationEnabled]="true"
@@ -49,7 +68,7 @@
       <dxi-item>
         <div *dxTemplate>
           <mep-select-publication-type
-            [selectedValue]="wizardModel().publicationTypes"
+            [selectedValue]="wizardModel().publicationType"
             (publicationTypeSelected)="handlePublicationTypeSelected($event)"
           ></mep-select-publication-type>
         </div>
@@ -59,6 +78,7 @@
         <div *dxTemplate>
           <mep-select-manufacturer
             [selectedValue]="wizardModel().manufacturer"
+            [publicationKey]="wizardModel().publicationType?.publicationKey"
             (manufacturerSelected)="handleManufacturerSelected($event)"
           ></mep-select-manufacturer>
         </div>
@@ -66,7 +86,10 @@
 
       <dxi-item>
         <div *dxTemplate>
-          <mep-export-parameters></mep-export-parameters>
+          <mep-export-parameters
+            [value]="wizardModel().exportParameters"
+            (exportParametersChanged)="handleExportParametersChanged($event)"
+          ></mep-export-parameters>
         </div>
       </dxi-item>
     </dx-multi-view>

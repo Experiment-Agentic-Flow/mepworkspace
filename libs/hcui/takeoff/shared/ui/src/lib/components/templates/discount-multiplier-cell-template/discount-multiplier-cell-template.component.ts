@@ -4,6 +4,8 @@ import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { DxTemplateModule } from 'devextreme-angular';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
+import dxDataGrid, { Column } from 'devextreme/ui/data_grid';
+import { PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 
 @Component({
   template: `
@@ -33,5 +35,9 @@ export class DiscountMultiplierCellTemplateComponent extends BaseCellTemplateCom
 
   displayCellWithValue(cell: any): boolean {
     return cell.data.unitPrice > 0 && !(cell.data.catalog === Catalog.Typical);
+  }
+
+  override isCellManuallyChanged(cell: { data?: any; component?: dxDataGrid; column?: Column }) {
+    return cell.data.priceOrigin === PriceOrigin.EstimateDiscounted;
   }
 }

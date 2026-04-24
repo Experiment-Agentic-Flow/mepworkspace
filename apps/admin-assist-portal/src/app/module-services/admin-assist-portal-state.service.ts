@@ -17,6 +17,7 @@ import { ErpRegistrationFacade } from '../+state/erp-registration/erp-registrati
 import { DistributorErpRegistration } from '../models/erp-registration-service/responses/distributor-erp-registration.model';
 import { DistributorOnboardingFacade } from '../+state/distributor-onboarding/distributor-onboarding.facade';
 import { CreateIntegration } from '../models/distributor-onboarding-service/requests/create-integration.model';
+import { UserProfile } from '../models/admin-assist-service/responses/user-profile.model';
 import { IntegratedDistributor } from '../models/admin-assist-service/responses/integrated-distributor.model';
 import { IntegratedDistributorsFilters } from '../models/admin-assist-service/responses/integrated-distributors-filter.model';
 
@@ -26,6 +27,7 @@ export class AdminAssistPortalStateService {
     showSpinner$: Observable<boolean>;
     sourcingReportsUrl: string;
     userName$: Observable<string>;
+    userProfile$: Observable<UserProfile>;
     isCreateIntegrationFailure$: Observable<void>;
     isCreateIntegrationSuccess$: Observable<void>;
     isLoadCompanyDetailFailure$: Observable<void>;
@@ -44,13 +46,14 @@ export class AdminAssistPortalStateService {
     constructor(
       private spinnerFacade: SpinnerFacade,
       private toastMessageFacade: ToastMessageFacade,
-      private adminAssistFacade: AdminAssistFacade, 
+      private adminAssistFacade: AdminAssistFacade,
       private erpRegistrationFacade: ErpRegistrationFacade,
-      private mepAuthenticationFacade: MepAuthenticateFacade, 
+      private mepAuthenticationFacade: MepAuthenticateFacade,
       private loginOrchestrationFacade: LoginOrchestrationFacade,
       private distributorOnboardingFacade: DistributorOnboardingFacade) {
         this.showSpinner$ = this.spinnerFacade.showSpinner$;
         this.userName$ = this.mepAuthenticationFacade.userName$;
+        this.userProfile$ = this.loginOrchestrationFacade.userProfile$;
         this.companyDetail$ = this.adminAssistFacade.companyDetail$;
         this.distributorSummary$ = this.adminAssistFacade.distributorSummary$;
         this.companySearchRequest$ = this.adminAssistFacade.companySearchRequest$;

@@ -303,6 +303,8 @@ modus-wc-tabs {
 // Panel content area — flex column so tab components can fill the available
 // height and manage their own internal scrolling.  overflow-y: auto is kept
 // as a fallback for tabs that grow beyond the viewport (e.g. models list).
+// Tabs that need fixed footers (e.g. filters) use overflow: hidden on their
+// own :host to opt out of the parent scroll.
 .panel-content {
   flex: 1;
   min-height: 0;
@@ -638,24 +640,6 @@ modus-wc-tabs {
 // Spinning animation for loading icons
 .spinning {
   animation: spin 1s linear infinite;
-}
-
-// Simple CSS spinner for loading states
-.spinner-icon {
-  width: 16px;
-  height: 16px;
-  border: 2px solid var(--modus-wc-color-base-300);
-  border-top-color: var(--modus-wc-color-primary);
-  border-radius: 50%;
-  animation: spin 0.8s linear infinite;
-  display: inline-block;
-  flex-shrink: 0;
-
-  &.spinner-large {
-    width: 32px;
-    height: 32px;
-    border-width: 3px;
-  }
 }
 
 // Convert button styling
@@ -1173,6 +1157,47 @@ modus-wc-tabs {
       font-size: 12px;
     }
   }
+}
+
+// Corsa classification confirmation modal
+.corsa-confirm-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.875rem;
+  padding: 0.25rem 0;
+
+  .corsa-confirm-icon {
+    color: var(--modus-wc-color-primary, #0063a3);
+    flex-shrink: 0;
+    margin-top: 0.125rem;
+  }
+
+  .corsa-confirm-text {
+    flex: 1;
+    min-width: 0;
+
+    p {
+      margin: 0 0 0.5rem 0;
+      font-size: 0.875rem;
+      line-height: 1.4;
+      color: var(--modus-wc-color-base-content, #474655);
+
+      &:last-child {
+        margin-bottom: 0;
+      }
+    }
+
+    .corsa-confirm-hint {
+      color: var(--modus-wc-color-gray-6, #6a6e79);
+      font-style: italic;
+    }
+  }
+}
+
+.corsa-confirm-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
 }
 
 // Mobile responsive
