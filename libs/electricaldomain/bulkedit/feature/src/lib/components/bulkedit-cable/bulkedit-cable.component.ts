@@ -1426,11 +1426,11 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
           rules.concealedInWallsOrPartitionsComplianceRule = {
             ...rules.concealedInWallsOrPartitionsComplianceRule,
             compliesTo5226202Or5226203:
-              rowData['compliesTo5226202Or5226203'] !== ''
+              rowData['compliesTo5226202Or5226203'] != null && rowData['compliesTo5226202Or5226203'] !== ''
                 ? rowData['compliesTo5226202Or5226203'] === 'Yes'
                 : rules.concealedInWallsOrPartitionsComplianceRule?.compliesTo5226202Or5226203 ?? false,
             compliesTo5226204:
-              rowData['compliesTo5226204'] !== ''
+              rowData['compliesTo5226204'] != null && rowData['compliesTo5226204'] !== ''
                 ? rowData['compliesTo5226204'] === 'Yes'
                 : rules.concealedInWallsOrPartitionsComplianceRule?.compliesTo5226204 ?? false,
           };
