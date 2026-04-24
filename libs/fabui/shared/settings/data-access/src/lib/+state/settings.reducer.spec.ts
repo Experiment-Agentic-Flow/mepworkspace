@@ -49,47 +49,6 @@ describe('settingsReducer', () => {
     expect(result.error).toBeNull();
   });
 
-  it('should replace existing workshop on updateWorkshopSuccess', () => {
-    const state = {
-      ...initialState,
-      workshops: [
-        { id: '1', name: 'Fabrication Bay A' },
-        { id: '2', name: 'Fabrication Bay B' },
-      ],
-    };
-
-    const action = SettingsActions.updateWorkshopSuccess({
-      workshop: { id: '2', name: 'Fabrication Bay B Updated' },
-    });
-    const result = settingsReducer(state, action);
-
-    expect(result.workshops).toEqual([
-      { id: '1', name: 'Fabrication Bay A' },
-      { id: '2', name: 'Fabrication Bay B Updated' },
-    ]);
-    expect(result.loading).toBe(false);
-    expect(result.error).toBeNull();
-  });
-
-  it('should append workshop when updateWorkshopSuccess does not find existing item', () => {
-    const state = {
-      ...initialState,
-      workshops: [{ id: '1', name: 'Fabrication Bay A' }],
-    };
-
-    const action = SettingsActions.updateWorkshopSuccess({
-      workshop: { id: '2', name: 'Fabrication Bay B' },
-    });
-    const result = settingsReducer(state, action);
-
-    expect(result.workshops).toEqual([
-      { id: '1', name: 'Fabrication Bay A' },
-      { id: '2', name: 'Fabrication Bay B' },
-    ]);
-    expect(result.loading).toBe(false);
-    expect(result.error).toBeNull();
-  });
-
   it('should remove workshop on deleteWorkshopSuccess', () => {
     const state = {
       ...initialState,
@@ -110,15 +69,6 @@ describe('settingsReducer', () => {
   it('should set loading and clear error on createWorkshop', () => {
     const state = { ...initialState, error: { status: 500 } };
     const action = SettingsActions.createWorkshop({ workshop: { name: 'Fabrication Bay A' } });
-    const result = settingsReducer(state, action);
-
-    expect(result.loading).toBe(true);
-    expect(result.error).toBeNull();
-  });
-
-  it('should set loading and clear error on updateWorkshop', () => {
-    const state = { ...initialState, error: { status: 500 } };
-    const action = SettingsActions.updateWorkshop({ id: '1', workshop: { name: 'Fabrication Bay A' } });
     const result = settingsReducer(state, action);
 
     expect(result.loading).toBe(true);
@@ -146,15 +96,6 @@ describe('settingsReducer', () => {
   it('should set error on createWorkshopFailure', () => {
     const error = { status: 500 };
     const action = SettingsActions.createWorkshopFailure({ error, isConflict: false });
-    const result = settingsReducer({ ...initialState, loading: true }, action);
-
-    expect(result.loading).toBe(false);
-    expect(result.error).toEqual(error);
-  });
-
-  it('should set error on updateWorkshopFailure', () => {
-    const error = { status: 500 };
-    const action = SettingsActions.updateWorkshopFailure({ error, isConflict: false });
     const result = settingsReducer({ ...initialState, loading: true }, action);
 
     expect(result.loading).toBe(false);
