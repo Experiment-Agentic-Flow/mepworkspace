@@ -9,7 +9,7 @@ import {
 import { combineLatest, EMPTY } from 'rxjs';
 import { filter, map, tap, withLatestFrom, catchError } from 'rxjs/operators';
 import { FabuiSessionRestoreService } from '../module-services/fabui-session-restore.service';
-import { WebStorageDataAccessConfig } from '@hcworkspace/fabui/shared/web-storage/data-access';
+import { WebStorageIdentityService } from '@hcworkspace/fabui/shared/web-storage/data-access';
 import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 /**
@@ -24,7 +24,7 @@ export class FabuiSessionPersistenceEffects {
   private actions$ = inject(Actions);
   private sessionRestore = inject(FabuiSessionRestoreService);
   private mepAuthenticateFacade = inject(MepAuthenticateFacade);
-  private webStorageConfig = inject(WebStorageDataAccessConfig);
+  private webStorageIdentity = inject(WebStorageIdentityService);
   private customerFacade = inject(CustomerFacade);
   
   private isDetachedPopupWindow(): boolean {
@@ -111,25 +111,26 @@ export class FabuiSessionPersistenceEffects {
   );
 
   /**
-   * Atomically sync both tenantId and userId into WebStorageDataAccessConfig
+   * Atomically sync both tenantId and userId into WebStorageIdentityService
    * whenever either the customer or sessionToken streams emit.
-   * Using combineLatest ensures both fields are updated together, preventing
-   * a race condition where one field is stale while the other has already updated.
+   * Using combineLatest + a single update() call ensures both fields are
+   * set in one signal write, preventing a race between concurrent emissions.
    */
-  syncWebStorageConfig$ = createEffect(
+  syncWebStorageIdentity$ = createEffect(
     () =>
       combineLatest([
         this.customerFacade.customer$,
         this.mepAuthenticateFacade.sessionToken$,
       ]).pipe(
         tap(([customer, sessionToken]) => {
-          this.webStorageConfig.tenantId = customer?.accountId ?? null;
-          this.webStorageConfig.userId = sessionToken?.uuid ?? null;
+          this.webStorageIdentity.update(
+            customer?.accountId ?? null,
+            sessionToken?.uuid ?? null
+          );
         }),
-        catchError((err) => {
-          // In case of any error, clear tenantId and userId to avoid stale values
-          this.webStorageConfig.tenantId = null;
-          this.webStorageConfig.userId = null;
+        catchError(() => {
+          // On any error, clear both identity fields to avoid stale values
+          this.webStorageIdentity.update(null, null);
           return EMPTY;
         })
       ),
