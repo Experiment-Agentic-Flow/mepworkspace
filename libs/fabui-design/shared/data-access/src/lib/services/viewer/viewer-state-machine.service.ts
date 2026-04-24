@@ -218,7 +218,7 @@ export class ViewerStateMachineService {
   /**
    * Whether advanced selection tools (Ctrl+click additive, Tab grow,
    * Shift+click path) are available in the current state.
-   * Limited to assembly creation workflows; excluded from work package workflows.
+   * Enabled for assembly flows and for work package create / edit (FAB-328 / FAB-329 parity).
    */
   readonly isAutoSelectionAllowed = computed<boolean>(() => {
     const s = this.currentState();
@@ -226,7 +226,9 @@ export class ViewerStateMachineService {
       s === ViewerState.Default ||
       s === ViewerState.AssemblyMode ||
       s === ViewerState.AssemblyFocus ||
-      s === ViewerState.AssemblyCreation
+      s === ViewerState.AssemblyCreation ||
+      s === ViewerState.WorkPackageCreation ||
+      s === ViewerState.WorkPackageFocus
     );
   });
 
@@ -905,30 +907,49 @@ export class ViewerStateMachineService {
     }
 
     // --- Transparency Rule ---
-    if (config.transparencyRule && this.assignedElementIds.size > 0) {
-      const ghostIds = Array.from(this.assignedElementIds).filter((id) => allElementIds.includes(id));
-      if (ghostIds.length > 0) {
-        if (effectiveColor !== 'default') {
-          // Colored ghost: apply each assembly's color at reduced opacity
-          const GHOST_OPACITY = 0.25;
-          const coloredIds = new Set<string>();
-          for (const assembly of assemblies) {
-            if (assembly.assemblyColor && assembly.itemIds?.length) {
-              const ids = assembly.itemIds.filter(
-                (id) => this.assignedElementIds.has(id) && allElementIds.includes(id)
-              );
-              if (ids.length > 0) {
-                await viewer.colorizeElements(ids, assembly.assemblyColor, GHOST_OPACITY);
-                ids.forEach((id) => coloredIds.add(id));
+    if (config.transparencyRule) {
+      if (this.assignedElementIds.size > 0) {
+        const ghostIds = Array.from(this.assignedElementIds).filter((id) => allElementIds.includes(id));
+        if (ghostIds.length > 0) {
+          if (effectiveColor !== 'default') {
+            // Colored ghost: apply each assembly's color at reduced opacity
+            const GHOST_OPACITY = 0.25;
+            const coloredIds = new Set<string>();
+            for (const assembly of assemblies) {
+              if (assembly.assemblyColor && assembly.itemIds?.length) {
+                const ids = assembly.itemIds.filter(
+                  (id) => this.assignedElementIds.has(id) && allElementIds.includes(id)
+                );
+                if (ids.length > 0) {
+                  await viewer.colorizeElements(ids, assembly.assemblyColor, GHOST_OPACITY);
+                  ids.forEach((id) => coloredIds.add(id));
+                }
               }
             }
+            const remaining = ghostIds.filter((id) => !coloredIds.has(id));
+            if (remaining.length > 0) {
+              await viewer.setElementsGhosted(remaining);
+            }
+          } else {
+            await viewer.setElementsGhosted(ghostIds);
           }
-          const remaining = ghostIds.filter((id) => !coloredIds.has(id));
-          if (remaining.length > 0) {
-            await viewer.setElementsGhosted(remaining);
+        }
+      }
+
+      // Colorize available (non-assigned) assembly elements at full opacity so that
+      // assembly colors are visible in creation modes (e.g. WorkPackageCreation).
+      // In AssemblyCreation, all existing assembly elements are in assignedElementIds
+      // (they become ghosted above), so this loop is effectively a no-op for that mode.
+      if (effectiveColor === 'assemblies') {
+        for (const assembly of assemblies) {
+          if (assembly.assemblyColor && assembly.itemIds?.length) {
+            const availableIds = assembly.itemIds.filter(
+              (id) => !this.assignedElementIds.has(id) && allElementIds.includes(id)
+            );
+            if (availableIds.length > 0) {
+              await viewer.colorizeElements(availableIds, assembly.assemblyColor);
+            }
           }
-        } else {
-          await viewer.setElementsGhosted(ghostIds);
         }
       }
     }

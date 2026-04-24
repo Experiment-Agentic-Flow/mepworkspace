@@ -102,6 +102,7 @@
     [looseActiveGroupId]="looseActiveGroupId()"
     [allowFabricationCreate]="allowFabricationCreate()"
     (workPackageClicked)="onWorkPackageClick($event)"
+    (focusInViewerRequested)="onWorkPackageFocusInViewer($event)"
     (openInFocusRequested)="openInFocusRequested.emit($event)"
     (editRequested)="onEditWorkPackage($event)"
     (deleteRequested)="onDeleteWorkPackage($event)"

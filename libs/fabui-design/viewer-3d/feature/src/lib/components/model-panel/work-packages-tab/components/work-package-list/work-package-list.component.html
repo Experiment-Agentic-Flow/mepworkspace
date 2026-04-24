@@ -54,6 +54,7 @@
           "
           [allowFabricationCreate]="allowFabricationCreate()"
           (itemClicked)="workPackageClicked.emit($event)"
+          (focusInViewerRequested)="focusInViewerRequested.emit($event)"
           (openInFocusRequested)="openInFocusRequested.emit($event)"
           (editRequested)="editRequested.emit($event)"
           (deleteRequested)="deleteRequested.emit($event)"

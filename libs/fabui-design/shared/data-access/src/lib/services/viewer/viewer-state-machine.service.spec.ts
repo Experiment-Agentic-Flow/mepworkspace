@@ -102,6 +102,18 @@ describe('ViewerStateMachineService', () => {
     expect(service.isCreationMode()).toBe(false);
   });
 
+  it('should allow advanced selection (Tab / Shift+click path) in WorkPackageCreation and WorkPackageFocus', () => {
+    expect(service.isAutoSelectionAllowed()).toBe(true);
+
+    service.enterWorkPackageMode();
+    service.enterWorkPackageCreation();
+    expect(service.isAutoSelectionAllowed()).toBe(true);
+
+    service.exitWorkPackageCreation();
+    service.focusWorkPackage('wp-1');
+    expect(service.isAutoSelectionAllowed()).toBe(true);
+  });
+
   // ============================================
   // VALID TRANSITIONS
   // ============================================
@@ -571,6 +583,98 @@ describe('ViewerStateMachineService', () => {
       service.focusAssembly('asm-1');
       const ids = service.getFocusedElementIds(assemblies, []);
       expect(ids).toEqual(['a', 'b']);
+    });
+  });
+
+  // ============================================
+  // APPLY VISUAL RULES — assembly colorization
+  // ============================================
+
+  describe('applyVisualRules — assembly colorization in creation modes', () => {
+    function makeViewer() {
+      return {
+        clearAllColors: jest.fn().mockResolvedValue(undefined),
+        colorizeByAssemblies: jest.fn().mockResolvedValue(undefined),
+        colorizeByWorkPackages: jest.fn().mockResolvedValue(undefined),
+        colorizeByStatus: jest.fn().mockResolvedValue(undefined),
+        colorizeElements: jest.fn().mockResolvedValue(undefined),
+        setElementsGhosted: jest.fn().mockResolvedValue(undefined),
+        applyFilter: jest.fn().mockResolvedValue(undefined),
+        showAllElements: jest.fn().mockResolvedValue(undefined),
+        selectElementsInViewer: jest.fn().mockResolvedValue(true),
+        zoomToElements: jest.fn().mockResolvedValue(undefined),
+        getAvailableElementIds: jest.fn().mockResolvedValue(['a', 'b', 'c', 'd', 'e']),
+      };
+    }
+
+    const assemblies: IFabItem[] = [
+      { id: 'asm-1', fabItemType: 'assembly', name: 'Spool 1', itemIds: ['a', 'b'], assemblyColor: '#ff0000' },
+      { id: 'asm-2', fabItemType: 'assembly', name: 'Spool 2', itemIds: ['c', 'd'], assemblyColor: '#00ff00' },
+    ];
+
+    it('should colorize available assembly elements at full opacity in WorkPackageCreation with no excluded elements', async () => {
+      service.enterWorkPackageMode();
+      service.enterWorkPackageCreation();
+      service.setAssignedElementIds(new Set());
+
+      const viewer = makeViewer();
+      await service.applyVisualRules(viewer, assemblies, []);
+
+      // Both assemblies are available → both should be colorized at full opacity
+      expect(viewer.colorizeElements).toHaveBeenCalledWith(['a', 'b'], '#ff0000');
+      expect(viewer.colorizeElements).toHaveBeenCalledWith(['c', 'd'], '#00ff00');
+      expect(viewer.setElementsGhosted).not.toHaveBeenCalled();
+      expect(viewer.colorizeByAssemblies).not.toHaveBeenCalled();
+    });
+
+    it('should colorize available assembly elements and ghost excluded assembly elements in WorkPackageCreation', async () => {
+      service.enterWorkPackageMode();
+      service.enterWorkPackageCreation();
+      // asm-2's elements are already assigned to another WP
+      service.setAssignedElementIds(new Set(['c', 'd']));
+
+      const viewer = makeViewer();
+      await service.applyVisualRules(viewer, assemblies, []);
+
+      // asm-1 is available → full-opacity colorization
+      expect(viewer.colorizeElements).toHaveBeenCalledWith(['a', 'b'], '#ff0000');
+      // asm-2 is excluded → colored ghost at 0.25 opacity
+      expect(viewer.colorizeElements).toHaveBeenCalledWith(['c', 'd'], '#00ff00', 0.25);
+      expect(viewer.colorizeByAssemblies).not.toHaveBeenCalled();
+    });
+
+    it('should ghost all assembly elements and not colorize any in AssemblyCreation (creating new assembly)', async () => {
+      service.enterAssemblyMode();
+      service.enterAssemblyCreation();
+      // All existing assembly elements are assigned (taken by existing assemblies)
+      service.setAssignedElementIds(new Set(['a', 'b', 'c', 'd']));
+
+      const viewer = makeViewer();
+      await service.applyVisualRules(viewer, assemblies, []);
+
+      // Both assemblies fully assigned → both ghosted at 0.25 opacity
+      expect(viewer.colorizeElements).toHaveBeenCalledWith(['a', 'b'], '#ff0000', 0.25);
+      expect(viewer.colorizeElements).toHaveBeenCalledWith(['c', 'd'], '#00ff00', 0.25);
+      // No full-opacity colorization since all assembly elements are excluded
+      const fullOpacityCalls = (viewer.colorizeElements as jest.Mock).mock.calls.filter(
+        (call) => call.length === 2 || call[2] === undefined
+      );
+      expect(fullOpacityCalls).toHaveLength(0);
+    });
+
+    it('should colorize editing assembly elements at full opacity in AssemblyCreation (editing assembly)', async () => {
+      service.enterAssemblyMode();
+      service.enterAssemblyCreation();
+      // Only asm-2's elements are assigned; asm-1 is the one being edited
+      service.setAssignedElementIds(new Set(['c', 'd']));
+
+      const viewer = makeViewer();
+      await service.applyVisualRules(viewer, assemblies, []);
+
+      // asm-1 (editing) → full-opacity colorization
+      expect(viewer.colorizeElements).toHaveBeenCalledWith(['a', 'b'], '#ff0000');
+      // asm-2 → colored ghost at 0.25 opacity
+      expect(viewer.colorizeElements).toHaveBeenCalledWith(['c', 'd'], '#00ff00', 0.25);
     });
   });
 });

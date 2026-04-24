@@ -58,6 +58,8 @@ export class WorkPackageListItemComponent {
 
   // Outputs
   readonly itemClicked = output<IFabItem>();
+  /** Ghost non-WP content and emphasize this WP in the viewer (vs card click = expand + zoom only). */
+  readonly focusInViewerRequested = output<IFabItem>();
   readonly openInFocusRequested = output<IFabItem>();
   readonly editRequested = output<IFabItem>();
   readonly deleteRequested = output<IFabItem>();
@@ -138,6 +140,11 @@ export class WorkPackageListItemComponent {
   onOpenInFocus(event: Event): void {
     event.stopPropagation();
     this.openInFocusRequested.emit(this.workPackage());
+  }
+
+  onFocusInViewer(event: Event): void {
+    event.stopPropagation();
+    this.focusInViewerRequested.emit(this.workPackage());
   }
 
   onEdit(event: Event): void {

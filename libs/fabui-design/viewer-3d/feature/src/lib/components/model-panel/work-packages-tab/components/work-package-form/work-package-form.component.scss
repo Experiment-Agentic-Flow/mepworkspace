@@ -89,24 +89,32 @@
   padding: 4px 0;
 }
 
-.color-picker-row {
+// ============================================
+// COLOUR DISPLAY (read-only)
+// ============================================
+
+.wp-color-display {
   display: flex;
   align-items: center;
   gap: 8px;
+  padding: 6px 10px;
+  border: 1px solid var(--fab-color-border-default);
+  border-radius: var(--fab-radius-sm);
+  background: var(--fab-color-surface-secondary);
 }
 
 .color-swatch {
-  width: 24px;
-  height: 24px;
+  width: 20px;
+  height: 20px;
   border-radius: var(--fab-radius-sm);
-  border: 1px solid var(--fab-color-border-default);
+  border: 1px solid rgba(0, 0, 0, 0.15);
   flex-shrink: 0;
 }
 
-.color-value {
+.wp-color-hex {
   font-size: 12px;
-  color: var(--fab-color-text-secondary);
   font-family: monospace;
+  color: var(--fab-color-text-secondary);
 }
 
 // ============================================

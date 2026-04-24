@@ -10,6 +10,7 @@
           size="md"
           [disabled]="!canCreate()"
           debounce-ms="0"
+          [showMenuOnFocus]="true"
           [items]="autocompleteItems()"
           (inputChange)="onPrefixInputChange($event)"
           (itemSelect)="onPrefixItemSelect($event)"
@@ -48,15 +49,20 @@
   <!-- Work Package (Optional) -->
   @if (workPackages().length > 0) {
     <div class="form-group">
-      <modus-wc-select
-        label="Work Package"
-        [value]="selectedWorkPackageId()"
-        [options]="workPackageOptions()"
+      <modus-wc-input-label label-text="Work Package" size="md"></modus-wc-input-label>
+      <modus-wc-autocomplete
+        [value]="workPackageInputText()"
+        placeholder="Search or select…"
         size="md"
         [disabled]="!canCreate()"
-        (inputChange)="onWorkPackageChange($event)"
+        debounce-ms="0"
+        [showMenuOnFocus]="true"
+        [includeClear]="true"
+        [items]="workPackageAutocompleteItems()"
+        (inputChange)="onWorkPackageComboInput($event)"
+        (itemSelect)="onWorkPackageItemSelect($event)"
       >
-      </modus-wc-select>
+      </modus-wc-autocomplete>
     </div>
   }
 

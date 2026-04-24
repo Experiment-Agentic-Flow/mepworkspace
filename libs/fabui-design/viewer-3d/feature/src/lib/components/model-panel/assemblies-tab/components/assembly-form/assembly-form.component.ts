@@ -4,13 +4,13 @@ import {
   ModusWcButtonComponent,
   ModusWcAutocompleteComponent,
   ModusWcTextInputComponent,
-  ModusWcSelectComponent,
   ModusWcIconComponent,
   ModusWcChipComponent,
   ModusWcInputLabelComponent,
 } from '@hcworkspace/fabui-design/ui-components';
 import { extractModusValue } from '@hcworkspace/fabui-design/shared/util';
 import { DomainType, IFabItem, AssemblyPreview } from '@hcworkspace/fabui-design/shared/data-access';
+import { isAssignableWorkPackage } from '@hcworkspace/fabui-design/work-packages/data-access';
 
 export interface AssemblyFormData {
   name: string;
@@ -27,7 +27,6 @@ export interface AssemblyFormData {
     ModusWcButtonComponent,
     ModusWcAutocompleteComponent,
     ModusWcTextInputComponent,
-    ModusWcSelectComponent,
     ModusWcIconComponent,
     ModusWcChipComponent,
     ModusWcInputLabelComponent,
@@ -74,6 +73,8 @@ export class AssemblyFormComponent implements OnInit {
     return best;
   });
   readonly selectedWorkPackageId = signal<string>('');
+  /** Text in the Work Package autocomplete (label display + filter). */
+  readonly workPackageInputText = signal<string>('');
   readonly selectedColor = signal<string | null>(null);
 
   // Prefix + number state
@@ -157,19 +158,41 @@ export class AssemblyFormComponent implements OnInit {
   /** Whether the WP was auto-assigned (not manually picked by user) */
   readonly isAutoAssignedWp = computed(() => !this.userSetWorkPackage && this.selectedWorkPackageId() !== '');
 
-  /** Options array for the work package modus-wc-select */
-  readonly workPackageOptions = computed(() => {
+  /** Work package dropdown items (type-ahead + non-assignable WPs disabled). */
+  readonly workPackageAutocompleteItems = computed(() => {
+    const filterText = this.workPackageInputText().toLowerCase().trim();
     const autoId = this.isAutoAssignedWp() ? this.selectedWorkPackageId() : null;
-    const opts: { label: string; value: string }[] = [{ label: 'None', value: '' }];
+    const items: { label: string; value: string; visibleInMenu: boolean; disabled?: boolean }[] = [];
+
+    const noneLabel = 'None';
+    items.push({
+      label: noneLabel,
+      value: '',
+      visibleInMenu:
+        !filterText || noneLabel.toLowerCase().includes(filterText) || filterText === 'none',
+    });
+
     for (const wp of this.workPackages()) {
-      const label = wp.id === autoId ? `${wp.name} (auto-assigned)` : wp.name;
-      opts.push({ label, value: wp.id });
+      const label = this.buildWpMenuLabel(wp, autoId);
+      const assignable = isAssignableWorkPackage(this.workPackageLifecycleStatus(wp));
+      items.push({
+        label,
+        value: wp.id,
+        visibleInMenu:
+          !filterText ||
+          label.toLowerCase().includes(filterText) ||
+          wp.name.toLowerCase().includes(filterText),
+        disabled: !assignable,
+      });
     }
-    return opts;
+    return items;
   });
 
   /** Tracks whether the user manually picked a WP — don't override their choice */
   private userSetWorkPackage = false;
+
+  /** Whether we are in edit mode (editing an existing assembly) */
+  readonly isEditMode = computed(() => this.editingAssembly() !== null);
 
   constructor() {
     // When prefix changes and user hasn't manually set the number,
@@ -190,32 +213,40 @@ export class AssemblyFormComponent implements OnInit {
       const elementIds = this.selectedElementIds();
       const wpMap = this.loosePartToWpMap();
       if (!elementIds.length || !Object.keys(wpMap).length) {
-        // No elements or no WP data — clear the auto-selection
-        if (!this.userSetWorkPackage) {
-          this.selectedWorkPackageId.set('');
-        }
+        this.selectedWorkPackageId.set('');
+        this.workPackageInputText.set('');
         return;
       }
 
-      // Find which WPs the selected elements belong to
       const wpIds = new Set<string>();
       for (const eid of elementIds) {
         const wpId = wpMap[eid];
         if (wpId) wpIds.add(wpId);
       }
 
+      const autoHighlightId = wpIds.size === 1 ? [...wpIds][0] : null;
+
       if (wpIds.size === 1) {
-        // All matching elements belong to the same WP — auto-select it
-        this.selectedWorkPackageId.set([...wpIds][0]);
+        const id = [...wpIds][0];
+        const wp = this.workPackages().find((w) => w.id === id);
+        if (wp && isAssignableWorkPackage(this.workPackageLifecycleStatus(wp))) {
+          this.selectedWorkPackageId.set(id);
+          this.workPackageInputText.set(this.buildWpMenuLabel(wp, autoHighlightId));
+        } else {
+          this.selectedWorkPackageId.set('');
+          this.workPackageInputText.set('');
+        }
       } else if (wpIds.size === 0) {
         this.selectedWorkPackageId.set('');
+        this.workPackageInputText.set('');
+      } else if (wpIds.size > 1) {
+        if (!this.userSetWorkPackage) {
+          this.selectedWorkPackageId.set('');
+          this.workPackageInputText.set('');
+        }
       }
-      // If multiple WPs, leave it unchanged (user will see the warning from the tab)
     });
   }
-
-  /** Whether we are in edit mode (editing an existing assembly) */
-  readonly isEditMode = computed(() => this.editingAssembly() !== null);
 
   ngOnInit(): void {
     const editing = this.editingAssembly();
@@ -227,6 +258,14 @@ export class AssemblyFormComponent implements OnInit {
       this.initFromAssemblyName(editing.name);
       if (editing.assemblyColor) {
         this.selectedColor.set(editing.assemblyColor);
+      }
+      if (editing.workPackageId) {
+        this.userSetWorkPackage = true;
+        this.selectedWorkPackageId.set(editing.workPackageId);
+        const wp = this.workPackages().find((w) => w.id === editing.workPackageId);
+        this.workPackageInputText.set(
+          wp ? this.buildWpMenuLabel(wp, null) : editing.workPackageId
+        );
       }
     } else {
       // Create mode: prefer the last-used prefix from existing assemblies,
@@ -310,10 +349,36 @@ export class AssemblyFormComponent implements OnInit {
   // FORM HANDLERS
   // ============================================
 
-  onWorkPackageChange(event: CustomEvent<string> | Event): void {
+  onWorkPackageComboInput(event: CustomEvent<string> | Event): void {
     const value = extractModusValue(event);
-    this.selectedWorkPackageId.set(value || '');
-    this.userSetWorkPackage = true; // user explicitly chose — don't override
+    this.workPackageInputText.set(value);
+    if (!value.trim()) {
+      this.selectedWorkPackageId.set('');
+      this.userSetWorkPackage = false;
+      return;
+    }
+    const id = this.selectedWorkPackageId();
+    if (!id) return;
+    const wp = this.workPackages().find((w) => w.id === id);
+    if (!wp) return;
+    const fullLabel = this.buildWpMenuLabel(wp, this.isAutoAssignedWp() ? id : null);
+    const v = value.trim().toLowerCase();
+    const fl = fullLabel.toLowerCase();
+    if (v !== fl && !fl.startsWith(v)) {
+      this.selectedWorkPackageId.set('');
+      this.userSetWorkPackage = false;
+    }
+  }
+
+  onWorkPackageItemSelect(event: CustomEvent<{ value?: string; label?: string; disabled?: boolean }>): void {
+    const item = event.detail;
+    if (item?.disabled) {
+      return;
+    }
+    const value = item?.value ?? item?.label ?? '';
+    this.selectedWorkPackageId.set(value);
+    this.workPackageInputText.set(item?.label ?? '');
+    this.userSetWorkPackage = true;
   }
 
   onSubmit(): void {
@@ -339,11 +404,25 @@ export class AssemblyFormComponent implements OnInit {
 
   reset(): void {
     this.selectedWorkPackageId.set('');
+    this.workPackageInputText.set('');
     this.selectedColor.set(null);
     // Keep prefix, reset number suffix to auto
     this.numberSuffix.set('001');
     this.userSetNumber = false;
     this.userSetWorkPackage = false;
+  }
+
+  private workPackageLifecycleStatus(wp: IFabItem): string | undefined {
+    return wp.fabDataWorkPackage?.status;
+  }
+
+  private buildWpMenuLabel(wp: IFabItem, autoAssignedToId: string | null): string {
+    const status = this.workPackageLifecycleStatus(wp);
+    const assignable = isAssignableWorkPackage(status);
+    let label = wp.name || wp.id;
+    if (!assignable) label = `${label} (${status ?? 'unknown'} — locked)`;
+    else if (autoAssignedToId && wp.id === autoAssignedToId) label = `${wp.name} (auto-assigned)`;
+    return label;
   }
 
   // ============================================
