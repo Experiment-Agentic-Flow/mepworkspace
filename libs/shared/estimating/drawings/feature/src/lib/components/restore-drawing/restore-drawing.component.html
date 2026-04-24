@@ -13,9 +13,9 @@
   >
     <main>
       <div class="version-transition">
-        <span class="version-chip">{{ currentDrawing().versionText || 'v' + currentDrawing().versionNumber }}</span>
+        <span class="version-chip">{{ currentDrawing()?.versionText || 'v' + currentDrawing()?.versionNumber }}</span>
         <img src="/assets/estimation/images/arrow-next.svg" class="arrow-image"/>
-        <span class="version-chip">{{ previousDrawing().versionText || 'v' + previousDrawing().versionNumber }}</span>
+        <span class="version-chip">{{ previousDrawing()?.versionText || 'v' + previousDrawing()?.versionNumber }}</span>
       </div>
       <p>{{ t('restoreWarning') }}</p>
       <p>{{ t('restoreContinueQuestion') }}</p>
