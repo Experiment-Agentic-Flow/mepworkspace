@@ -2,7 +2,7 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { TestBed } from '@angular/core/testing';
 
 import { TagsDataAccessConfig } from '../config/tags.config';
-import { TagsService } from './tags.services';
+import { TagsService } from './tags.service';
 
 describe('TagsService', () => {
 	const corsaApiUrl = 'https://api.test';

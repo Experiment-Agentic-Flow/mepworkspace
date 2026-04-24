@@ -231,6 +231,8 @@
       "@hcworkspace/fabui/shared/filter-panel": ["libs/fabui/shared/filter-panel/ui/src/index.ts"],
       "@hcworkspace/fabui/shared/tags/data-access": ["libs/fabui/shared/tags/data-access/src/index.ts"],
       "@hcworkspace/fabui/shared/tags/model": ["libs/fabui/shared/tags/model/src/index.ts"],
+      "@hcworkspace/fabui/shared/web-storage/data-access": ["libs/fabui/shared/web-storage/data-access/src/index.ts"],
+      "@hcworkspace/fabui/shared/web-storage/model": ["libs/fabui/shared/web-storage/model/src/index.ts"],
       "@hcworkspace/fabui/projects/data-access": ["libs/fabui/projects/data-access/src/index.ts"],
       "@hcworkspace/fabui/projects/feature": ["libs/fabui/projects/feature/src/index.ts"],
       "@hcworkspace/fabui/projects/model": ["libs/fabui/projects/model/src/index.ts"],
