@@ -1,9 +1,8 @@
 import { provideZoneChangeDetection } from '@angular/core';
 import { platformBrowserDynamic } from '@angular/platform-browser-dynamic';
+
 // Import fab-3d-viewer - it auto-registers the web component on import
 import '@trimble/fab-3d-viewer';
-// Import Modus 2.0 web components loader
-import { defineCustomElements } from '@trimble-oss/moduswebcomponents/loader';
 import { locale } from 'devextreme/localization';
 import { AppModule } from './app/app.module';
 
@@ -35,14 +34,26 @@ document.head.appendChild(dxThemeLink);
 // Set DevExtreme to use browser's locale for date formatting
 locale(navigator.language);
 
-// =============================================================================
-// MODUS 2.0 WEB COMPONENTS REGISTRATION
-// =============================================================================
-// Always register Modus 2.0 web components because the main app layout
-// (navbar, side-navigation) requires them regardless of component system toggle.
-// The toggle only affects individual page content components.
-// =============================================================================
-defineCustomElements();
+// Auto-dismiss DevExtreme trial banner (devs without a local license key).
+// The banner re-creates itself whenever a DX component initialises, so we use
+// a MutationObserver to catch it immediately and click the close button (short delay so the close control is ready).
+(function dismissDxBanner() {
+  function tryDismiss() {
+    const banner = document.querySelector('dx-license');
+    if (!(banner instanceof HTMLElement)) return;
+    const closeBtn = banner.lastElementChild;
+    if (closeBtn instanceof HTMLElement) {
+      setTimeout(() => closeBtn.click(), 300);
+    }
+  }
+  const obs = new MutationObserver(() => tryDismiss());
+  obs.observe(document.body, { childList: true, subtree: true });
+  tryDismiss();
+})();
+
+// Modus 2.0: do not call defineCustomElements() here — use ModusAngularComponentsModule
+// in app.module.ts only. Duplicate registration breaks switches, badges, progress, etc.
+// See apps/fabui-design/docs/troubleshooting/MODUS-2.0-FIX.md
 
 platformBrowserDynamic()
   .bootstrapModule(AppModule, { applicationProviders: [provideZoneChangeDetection()] })

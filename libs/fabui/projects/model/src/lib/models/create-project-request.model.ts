@@ -13,7 +13,7 @@ export interface CreateProjectRequest {
   assignedShop?: string | null;
   color?: string | null;
   company?: string | null;
-  jobsiteAddress?: Location;
+  jobsiteAddress?: Location | null;
   notes?: string | null;
   number?: string | null;
   prefix?: string | null;
@@ -24,6 +24,6 @@ export interface CreateProjectRequest {
   actualCompletion?: string | null;
   suffix?: string | null;
   tags?: string[] | null;
-  trimbleConnect?: TrimbleConnectInfo;
-  projectManagement?: ProjectManagementInfo;
+  trimbleConnect?: TrimbleConnectInfo | null;
+  projectManagement?: ProjectManagementInfo | null;
 }

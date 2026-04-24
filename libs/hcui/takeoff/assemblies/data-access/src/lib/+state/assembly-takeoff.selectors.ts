@@ -68,6 +68,11 @@ export const getSpecializedAssemblyDescription = createSelector(
   (state: AssemblyTakeoffState) => state.specializedAssemblyDescription
 );
 
+export const getAssemblyKey = createSelector(
+  getAssemblyTakeoffState,
+  (state: AssemblyTakeoffState) => state.key
+);
+
 export const getIsAssemblyDefinitionChanged = createSelector(getAssemblyTakeoffState, (state: AssemblyTakeoffState) => {
   var result =
     !!state.assemblyChanges &&
@@ -77,3 +82,5 @@ export const getIsAssemblyDefinitionChanged = createSelector(getAssemblyTakeoffS
       state.assemblyChanges.deletedComponentIds.length > 0);
   return result;
 });
+
+export const getAssemblyCategory = createSelector(getAssemblyTakeoffState, (state: AssemblyTakeoffState) => state.assemblyCategory);

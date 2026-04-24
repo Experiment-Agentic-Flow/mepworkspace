@@ -375,7 +375,11 @@ export class CostItem extends CostItemBase {
 
         previousValue = costItem.conversionAdjusted;
 
-        costItem.conversionAdjusted = CostItem.calculateAdjustedFromBase(CostItem.conversionMultiplier(costItem.conversion, costTypeFlags), costItem.quantityAdjustment, costItem.quantityAdjustmentMethod);
+        if (costItem.conversion === 0 && FlagField.testFlag(costTypeFlags, CostTypeFlags.ConversionZeroIsOne)) {
+          costItem.conversionAdjusted = 0;
+        } else {
+          costItem.conversionAdjusted = CostItem.calculateAdjustedFromBase(CostItem.conversionMultiplier(costItem.conversion, costTypeFlags), costItem.quantityAdjustment, costItem.quantityAdjustmentMethod);
+        }
 
         if (previousValue !== costItem.conversionAdjusted)
             breakpoint = 1;
@@ -808,6 +812,8 @@ export class CostItem extends CostItemBase {
         const takeoffQuantityAdjusted = Undefined.toValue(estimateItem.takeoffQuantityAdjusted, 0);
         const costItem = this.cloneForCalculation();
         const costTypeFlags = costItem.costType.costTypeFlags;
+        const costTypeHasRate = (costTypeFlags & CostTypeFlags.HasRate) !== 0;
+        const costTypeHasPrice = costItem.costType.costCategory === CostCategory.Material;        
         const changedFromZero = costItem[fieldName] !== 0 && ! oldValue;
         const isCostItemPopulated = costItem.isCostItemPopulated;
 
@@ -948,7 +954,10 @@ export class CostItem extends CostItemBase {
                     if (costItem.costAdjustmentMethod === AdjustmentMethod.MarginPercent && costItem.costAdjustment >= 100)
                         return undefined; //not allowed
 
-                    costItem.rateAdjusted = costItem.calculateAdjustedCostFromBase(costItem.rate);
+                    if (costTypeHasRate || costTypeHasPrice) {
+                      costItem.rateAdjusted = costItem.calculateAdjustedCostFromBase(costItem.rate);
+                    }
+
                     costItem.unitCostAdjusted = costItem.calculateAdjustedCostFromBase(costItem.unitCost);
                     costItem.total = takeoffQuantityAdjusted * costItem.unitCost;
                     costItem.totalAdjusted = takeoffQuantityAdjusted * costItem.unitCostAdjusted;
@@ -963,8 +972,10 @@ export class CostItem extends CostItemBase {
                         costItem.costAdjustment = 0;
                     }
 
-                    //costItem.costAdjustmentMethod = value;
-                    costItem.rateAdjusted = costItem.calculateAdjustedCostFromBase(costItem.rate);
+                    if (costTypeHasRate || costTypeHasPrice) {
+                      costItem.rateAdjusted = costItem.calculateAdjustedCostFromBase(costItem.rate);
+                    }
+                    
                     costItem.unitCostAdjusted = costItem.calculateAdjustedCostFromBase(costItem.unitCost);
                     costItem.total = takeoffQuantityAdjusted * costItem.unitCost;
                     costItem.totalAdjusted = takeoffQuantityAdjusted * costItem.unitCostAdjusted;
@@ -1672,7 +1683,12 @@ export class CostItem extends CostItemBase {
 
       costItem.costAdjustmentMethod = costAdjustmentMethod;
       costItem.quantityAdjustmentMethod = quantityAdjustmentMethod;
-      costItem.conversionAdjusted = CostItem.calculateAdjustedFromBase(CostItem.conversionMultiplier(costItem.conversion, costTypeFlags), costItem.quantityAdjustment, costItem.quantityAdjustmentMethod);
+      if (costItem.conversion === 0 && FlagField.testFlag(costTypeFlags, CostTypeFlags.ConversionZeroIsOne)) {
+        costItem.conversionAdjusted = 0;
+      } else {
+        costItem.conversionAdjusted = CostItem.calculateAdjustedFromBase(CostItem.conversionMultiplier(costItem.conversion, costTypeFlags), costItem.quantityAdjustment, costItem.quantityAdjustmentMethod);
+      }
+
       costItem.unitCostAdjusted = CostItem.calculateAdjustedFromBase(costItem.unitCost, costItem.costAdjustment, costItem.costAdjustmentMethod);
 
       if (!isGroupRow) {

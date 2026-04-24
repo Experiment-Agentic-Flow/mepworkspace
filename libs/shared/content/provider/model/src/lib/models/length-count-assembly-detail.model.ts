@@ -5,6 +5,7 @@ export interface LengthCountAssemblyDetail {
   assemblyId: string;
   assemblyType?: string;
   assemblyCategory?: AssemblyCategory;
+  designationKey?: string;
   continent?: string;
   group?: string;
   name: string;

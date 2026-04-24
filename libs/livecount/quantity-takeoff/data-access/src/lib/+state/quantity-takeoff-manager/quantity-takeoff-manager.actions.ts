@@ -7,17 +7,16 @@ import { ConnectFileItem } from '../../models/connect-file-data.interface';
 import { Objects3DIdentifier } from '../../models/objects-3D-Identifier';
 
 export enum QuantityTakeoffManagerActionTypes {
-  RowSelected = '[Quantity Takeoff Manager] Selected Row',
-  ClearRowSelection = '[Quantity Takeoff Manager] Clear Row Selection',
+  RowsSelected = '[Quantity Takeoff Manager] Rows Selected',
+  ClearRowsSelection = '[Quantity Takeoff Manager] Clear Rows Selection',
   ResetIsTakeoffItemDeleted = '[Quantity Takeoff Manager] Reset Is Takeoff Item Deleted',
   LoadTakeoffManager = '[Quantity Takeoff Manager] Load Takeoff Manager',
   TakeoffManagerLoadedSuccess = '[Quantity Takeoff Manager] Takeoff Manager Loaded Success',
   TakeoffEntryDeleteSuccess = '[Quantity Takeoff Manager] Delete Takeoff Entry Success',
   TakeoffEntryDeleteFailure = '[Quantity Takeoff Manager] Delete Takeoff Entry Failure',
   SetCurrentGridState = '[Quantity Takeoff Manager] Set Current Grid State',
-  SetGridEdited = '[Quantity Takeoff Manager] Set Grid Edited',
-  Set3DObjectsToHighlight = '[Quantity Takeoff Manager] Set 3D Objects To Be Highlighted',
-  Clear3DObjectsToHighlight = '[Quantity Takeoff Manager] Clear 3D Objects To Be Highlighted',
+  SetObjects3DIdentifiers = '[Quantity Takeoff Manager] Set 3D Objects To Be Highlighted',
+  ClearObjects3DIdentifiers = '[Quantity Takeoff Manager] Clear 3D Objects To Be Highlighted',
   ResetProperty = '[Quantity Takeoff] Property Reset',
   ElementResetCompleted = '[Quantity Takeoff] Element Reset Completed',
   RemovePropertyChangeset = '[Quantity Takeoff] Remove Property Changeset',
@@ -58,12 +57,12 @@ export enum QuantityTakeoffManagerActionTypes {
   SaveTakeoffWithAnnotationsSignalRFailure = '[Quantity Takeoff Manager] Save Takeoff With Annotations SignalR Failure',
 }
 
-export const rowSelected = createAction(
-  QuantityTakeoffManagerActionTypes.RowSelected,
-  props<{ value: QuantityTakeoffItem }>()
+export const rowsSelected = createAction(
+  QuantityTakeoffManagerActionTypes.RowsSelected,
+  props<{ items: Array<QuantityTakeoffItem>; parentId: string; multiselectEnabled: boolean }>()
 );
 
-export const clearRowSelection = createAction(QuantityTakeoffManagerActionTypes.ClearRowSelection);
+export const clearRowsSelection = createAction(QuantityTakeoffManagerActionTypes.ClearRowsSelection);
 
 export const resetIsTakeoffItemDeleted = createAction(QuantityTakeoffManagerActionTypes.ResetIsTakeoffItemDeleted);
 
@@ -86,16 +85,12 @@ export const setCurrentGridState = createAction(
   QuantityTakeoffManagerActionTypes.SetCurrentGridState,
   props<{ gridState: any }>()
 );
-export const setGridEdited = createAction(
-  QuantityTakeoffManagerActionTypes.SetGridEdited,
-  props<{ edited: boolean }>()
-);
 
-export const set3DObjectsToHighlight = createAction(
-  QuantityTakeoffManagerActionTypes.Set3DObjectsToHighlight,
-  props<{ value: Objects3DIdentifier }>()
+export const setObjects3DIdentifiers = createAction(
+  QuantityTakeoffManagerActionTypes.SetObjects3DIdentifiers,
+  props<{ identifiers: Array<Objects3DIdentifier> }>()
 );
-export const clear3DObjectsToHighlight = createAction(QuantityTakeoffManagerActionTypes.Clear3DObjectsToHighlight);
+export const clearObjects3DIdentifiers = createAction(QuantityTakeoffManagerActionTypes.ClearObjects3DIdentifiers);
 
 export const resetProperty = createAction(
   QuantityTakeoffManagerActionTypes.ResetProperty,

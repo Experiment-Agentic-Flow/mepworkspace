@@ -162,7 +162,8 @@ export default class Calculate {
     polygon.area = area;
 
     if (render && this.sharedGraphicalTakeoffFacade.loadedDrawingScale().scaleType !== ScaleType.NoScale) {
-      const areaFormatted = this.localizationUtilities.localizeNumber(area);
+      const uomAbbreviation = this.sharedGraphicalTakeoffFacade.loadedDrawingScale().drawingUoM.abbreviation + '²';
+      const areaFormatted = this.localizationUtilities.localizeNumber(area, uomAbbreviation);
       ActiveCanvas.polygonAreaText.set({
         left: polygonCenter.x + 25,
         top: polygonCenter.y + 25,

@@ -1,4 +1,4 @@
-import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, input, linkedSignal, output } from '@angular/core';
+import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, input } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormGroup, FormControl, Validators } from '@angular/forms';
@@ -14,12 +14,6 @@ import { Manufacturer, COUNTRIES, Country, Currency } from '@hcworkspace/buildin
 })
 export class UploadedFileMetadataComponent {
   readonly manufacturers = input<Manufacturer[]>([]);
-  readonly manufacturerSearch = output<string>();
-
-  readonly manufacturersLoading = linkedSignal<Manufacturer[], boolean>({
-    source: this.manufacturers,
-    computation: (_, previous) => !previous,
-  });
 
   readonly manufacturerItems = computed<IAutocompleteItem[]>(() =>
     this.manufacturers().map((manufacturer) => ({
@@ -30,11 +24,11 @@ export class UploadedFileMetadataComponent {
   );
 
   readonly uploadFileMetadataForm = new FormGroup({
-    manufacturerId: new FormControl<string>(null, { nonNullable: true, validators: Validators.required }),
+    manufacturerId: new FormControl<string | null>(null, Validators.required),
     countries: new FormControl<string[]>([], { nonNullable: true, validators: Validators.required }),
     hasPricing: new FormControl<boolean>(false, { nonNullable: true, validators: Validators.required }),
-    priceEffectiveAt: new FormControl<string>(null, { nonNullable: true }),
-    currency: new FormControl<string>(null, { nonNullable: true }),
+    priceEffectiveAt: new FormControl<string | null>(null),
+    currency: new FormControl<string | null>(null),
   });
 
   readonly currencyValue = toSignal(this.uploadFileMetadataForm.controls.currency.valueChanges, {
@@ -57,14 +51,6 @@ export class UploadedFileMetadataComponent {
   onManufacturerSelect(event: CustomEvent<IAutocompleteItem>): void {
     this.uploadFileMetadataForm.controls.manufacturerId.setValue(event.detail.value);
     this.uploadFileMetadataForm.controls.manufacturerId.markAsDirty();
-  }
-
-  onManufacturerSearch(event: CustomEvent): void {
-    const value: string = event.detail?.target?.value ?? '';
-    if (value.length >= 2) {
-      this.manufacturersLoading.set(true);
-      this.manufacturerSearch.emit(value);
-    }
   }
 
   onManufacturerClear(): void {

@@ -143,6 +143,11 @@
     "symbols": "symbolen",
     "cancel": "Annuleren",
     "saveChanges": "Wijzigingen opslaan",
-    "searchPlaceholder": "Zoeken"
+    "searchPlaceholder": "Zoeken",
+    "deleteTooltip": "Verwijderen",
+    "moveTo": "Verplaatsen naar...",
+    "moveToCategoryEnabledTooltip": "Verplaats klassen naar een andere categorie",
+    "moveToCategoryDisabledTooltip": "Selecteer een of meer klassen om naar een andere categorie te verplaatsen",
+    "enterDescription": "Beschrijving invoeren"
   }
 }

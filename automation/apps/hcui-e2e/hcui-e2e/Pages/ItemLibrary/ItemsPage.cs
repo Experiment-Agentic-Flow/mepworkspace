@@ -141,28 +141,13 @@ namespace hcui_e2e.Pages.ItemLibrary
 
     public void EnterCatalogNumber(string catalogNumber)
     {
-      if (ActionsHelper.DoesElementExist(_byCatalogNumber, Times.THREE_SECONDS))
-      {
-        if (ActionsHelper.DoesElementExist(_byCatalogNumber, Times.ONE_SECOND))
-        {
-          ActionsHelper.Click(_byCatalogNumber);
-        }
-        else
-        {
-          ActionsHelper.Click(_byTextBox);
-        }
-      }
-      else
-      {
-        ActionsHelper.Click(_byTextBox);
-      }
-
       IsDeleteButtonEnabled();
 
       // Retry once because DevExtreme editors can enter edit mode before accepting keystrokes.
       for (int attempt = 0; attempt < 2; attempt++)
       {
         ActionsHelper.Click(_byTextBox);
+
         ActionsHelper.SendKeys(_byTextBox, Keys.Control + "a" + Keys.Delete);
         ActionsHelper.SendKeys(_byTextBox, catalogNumber + Keys.Tab);
 
@@ -173,19 +158,8 @@ namespace hcui_e2e.Pages.ItemLibrary
         {
           return;
         }
-
-        if (ActionsHelper.DoesElementExist(_byCatalogNumber, Times.ONE_SECOND))
-        {
-          ActionsHelper.Click(_byCatalogNumber);
-        }
-        else
-        {
-          ActionsHelper.Click(_byTextBox);
-        }
       }
-      // Do not fail here: textbox focus can move after tab even when catalog number is already committed.
-      return;
-}
+    }
     public void EnterDataInCountTextbox(string data) => ActionsHelper.SendKeys(_byCountTxtBox, data);
 
     public void EnterDataInLengthTextbox(string data) => ActionsHelper.SendKeys(_byLengthTxtBox, data);

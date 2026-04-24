@@ -5,7 +5,8 @@ import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
 import { ActionsCellTemplateComponent } from './actions-cell-template.component';
 import { Router } from '@angular/router';
 import { StateService } from '../../../application-services/state.service';
-import { By } from '@angular/platform-browser';
+import { UserRoleTypeEnum } from "@hcworkspace/admin-assist-portal/app";
+import { of } from 'rxjs';
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
@@ -33,7 +34,14 @@ class WrapperComponent {
 }
 
 const stateServicesStub = {
-  openCreateIntegrationModal: jest.fn(),
+  userProfile$: of({
+    userId: 123,
+    emailAddress: 'john_doe@trimble.com',
+    firstName: 'john',
+    lastName: 'doe',
+    userRoleTypes: [UserRoleTypeEnum.InternalCompanyDeveloper]
+  }),
+  openCreateIntegrationModal: jest.fn()
 };
 
 describe('ActionsCellTemplate', () => {

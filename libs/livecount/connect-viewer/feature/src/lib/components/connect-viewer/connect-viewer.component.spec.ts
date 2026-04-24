@@ -5,7 +5,7 @@ import { ConnectViewerStateService } from '../../application-services/connect-vi
 import { EmbedAPI, UIAPI, ViewerAPI, WorkspaceAPI } from 'trimble-connect-workspace-api';
 import { ConnectViewerConfig } from '../../config/connect-viewer.config';
 import { MockService } from 'ng-mocks';
-import { of, Subject } from 'rxjs';
+import { EMPTY, of, Subject } from 'rxjs';
 import { Objects3DIdentifier } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { QuantityTakeoffApi } from '@hcworkspace/livecount/quantity-takeoff/api';
 
@@ -16,10 +16,10 @@ describe('ConnectViewerComponent', () => {
   let trimbleWorkspaceAPI: WorkspaceAPI;
   let workspaceAPIConnectSpy: jest.SpyInstance;
   let quantityTakeoffApiStub = MockService(QuantityTakeoffApi, {
-    objects3DToHighlight$: of({
+    objects3DIdentifiers$: of([{
       connectFileId: undefined,
       modelIndices: [1, 2, 3],
-    } as Objects3DIdentifier),
+    } as unknown as Objects3DIdentifier]),
   });
   beforeEach(async () => {
     const connectViewerConfigStub: ConnectViewerConfig = {
@@ -175,11 +175,11 @@ describe('ConnectViewerComponent', () => {
     connectArgs[1]();
     expect(workspaceAPI.connect).toHaveBeenCalled();
   });
-  it('should return early if objects3DToHighlight is undefined', fakeAsync(() => {
+  it('should not call setSelection when objects3DIdentifiers$ does not emit', fakeAsync(() => {
     // Arrange
     component.wsApi = trimbleWorkspaceAPI;
     component.connectViewer = jest.fn().mockName('connectViewer');
-    quantityTakeoffApiStub.objects3DToHighlight$ = undefined;
+    quantityTakeoffApiStub.objects3DIdentifiers$ = EMPTY;
 
     // Act
     component.ngOnInit();
@@ -194,10 +194,29 @@ describe('ConnectViewerComponent', () => {
     // Arrange
     component.wsApi = trimbleWorkspaceAPI;
     component.connectViewer = jest.fn().mockName('connectViewer');
-    quantityTakeoffApiStub.objects3DToHighlight$ = of({
+    stateService.selectedConnectFileId$ = of('reference-id');
+    stateService.allModels$ = of([{  
+    id: 'modelId',
+    estimateId: 'estimateId',
+    status: '1',
+    groupingDefinition: [],
+    selectedItemTypes: [],
+    activeProperties: [],
+    activeVersion: {
+      connectVersionId: '1',
+      connectFileId: 'reference-id', 
+      name: 'name',
+      versionNumber: 1,
+      isModelConverted: false,
+      uploadedAt: '1/1/21',
+      thumbnailPath: 'thumbnailPath',
+    },
+    versions: [],
+  }]);
+    quantityTakeoffApiStub.objects3DIdentifiers$ = of([{
       connectFileId: 'reference-id',
       modelIndices: [1, 2, 3],
-    } as Objects3DIdentifier);
+    } as Objects3DIdentifier]);
 
     // Act
     component.ngOnInit();
@@ -217,62 +236,34 @@ describe('ConnectViewerComponent', () => {
     );
     expect(component.connectViewer).not.toHaveBeenCalled();
   }));
-
-  it('should call setSelection with modelId if connectFileId is undefined', fakeAsync(() => {
-    // Arrange
-    component.wsApi = trimbleWorkspaceAPI;
-    component.connectViewer = jest.fn().mockName('connectViewer');
-    stateService.allModels$ = of([
-      {
-        id: 'modelId',
-        estimateId: 'estimateId',
-        status: '1',
-        groupingDefinition: [],
-        selectedItemTypes: [],
-        activeProperties: [],
-        activeVersion: {
-          connectVersionId: '1',
-          connectFileId: 'connectFileId',
-          name: 'name',
-          versionNumber: 1,
-          isModelConverted: false,
-          uploadedAt: '1/1/21',
-          thumbnailPath: 'thumbnailPath',
-        },
-        versions: [],
-      },
-    ]);
-    quantityTakeoffApiStub.objects3DToHighlight$ = of({
-      connectFileId: undefined,
-      modelIndices: [1, 2, 3],
-    } as Objects3DIdentifier);
-
-    // Act
-    component.ngOnInit();
-    tick();
-
-    // Assert
-    expect(trimbleWorkspaceAPI.viewer.setSelection).toHaveBeenCalledWith(
-      {
-        modelObjectIds: [
-          {
-            modelId: 'connectFileId',
-            objectRuntimeIds: [1, 2, 3],
-          },
-        ],
-      },
-      'set'
-    );
-    expect(component.connectViewer).not.toHaveBeenCalled();
-  }));
+  
   it('should call setSelection with empty array if modelIndices is undefined', fakeAsync(() => {
     // Arrange
     component.wsApi = trimbleWorkspaceAPI;
     component.connectViewer = jest.fn().mockName('connectViewer');
-    quantityTakeoffApiStub.objects3DToHighlight$ = of({
+    stateService.selectedConnectFileId$ = of('reference-id');
+    stateService.allModels$ = of([{
+    id: 'modelId',
+    estimateId: 'estimateId',
+    status: '1',
+    groupingDefinition: [],
+    selectedItemTypes: [],
+    activeProperties: [],
+    activeVersion: {
+      connectVersionId: '1',
+      connectFileId: 'reference-id',
+      name: 'name',
+      versionNumber: 1,
+      isModelConverted: false,
+      uploadedAt: '1/1/21',
+      thumbnailPath: 'thumbnailPath',
+    },
+    versions: [],
+  }]);
+    quantityTakeoffApiStub.objects3DIdentifiers$ = of([{
       connectFileId: 'reference-id',
       modelIndices: undefined,
-    } as Objects3DIdentifier);
+    } as unknown as Objects3DIdentifier]);
 
     // Act
     component.ngOnInit();
@@ -301,12 +292,12 @@ describe('ConnectViewerComponent', () => {
       (trimbleWorkspaceAPI.viewer.setSelection as jest.Mock).mockReturnValue(Promise.resolve());
     });
 
-    it('should set the highlight parameters from objects3DToHighlight, if the value for objects3DToHighlight is not undefined', async () => {
+    it('should set the highlight parameters from objects3DIdentifiers', async () => {
       expect.hasAssertions();
       const expectedConnectFileId = 'RefId';
-      component.objects3DToHighlight = { connectFileId: expectedConnectFileId, modelIndices: [ 1, 2] };
+      component.modelId = expectedConnectFileId;
 
-      await component.highlight3DElement();
+      await component.highlight3DElement([{ connectFileId: expectedConnectFileId, modelIndices: [1, 2] }]);
 
       expect(trimbleWorkspaceAPI.viewer.setSelection as jest.Mock).toHaveBeenCalledWith(
         { modelObjectIds: [{ modelId: expectedConnectFileId, objectRuntimeIds: [1, 2] }] },
@@ -314,18 +305,16 @@ describe('ConnectViewerComponent', () => {
       );
     });
 
-    it('should use the default highlight parameters, if value is objects3DToHighlight undefined', async () => {
+    it('should exclude identifier when connectFileId is not provided', async () => {
       expect.hasAssertions();
       const modelId = 'modelId';
       component.modelId = modelId;
-      component.objects3DToHighlight = undefined;
 
-      await component.highlight3DElement();
+      await component.highlight3DElement([
+        { connectFileId: undefined, modelIndices: undefined } as unknown as Objects3DIdentifier,
+      ]);
 
-      expect(trimbleWorkspaceAPI.viewer.setSelection as jest.Mock).toHaveBeenCalledWith(
-        { modelObjectIds: [{ modelId, objectRuntimeIds: [] }] },
-        'set'
-      );
+      expect(trimbleWorkspaceAPI.viewer.setSelection as jest.Mock).toHaveBeenCalledWith({ modelObjectIds: [] }, 'set');
     });
   })
 

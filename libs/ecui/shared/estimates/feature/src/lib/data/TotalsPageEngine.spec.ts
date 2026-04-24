@@ -4,6 +4,8 @@ import { EstimateItem } from './EstimateItem';
 import { TotalsPageEngine } from './TotalsPageEngine';
 import { TotalsPageItem, TotalsPageItemType, MarkupCalcType } from "./totalspageitem";
 import { TotalsPageRowItemType } from './totalspagerowitem';
+import { CostType } from './CostType';
+import { CostCategory, CostTypeFlags } from '@hcworkspace/ecui/shared/cost-types/model';
 
 describe('TotalsPageEngine', () => {
     const eid = 'eid';
@@ -44,6 +46,11 @@ describe('TotalsPageEngine', () => {
 
         let item = new EstimateItem(eid, 'i1');
         let cost = new CostItem(eid, '3');
+        
+        let costType = new CostType(eid, '4', 'Labor', 'Labor', CostCategory.Labor);
+
+        cost.costType = costType;
+
         cost.rate = 20;
         cost.conversion = 0.1;
         cost.unitCost = 2;
@@ -104,6 +111,42 @@ describe('TotalsPageEngine', () => {
             done();
         });//, 400);
     })
+
+    it('calculate with one of each markup, but switch out Labor to be Material', (done: DoneFn) => {
+
+      let costType = new CostType(eid, '4', 'Material', 'Material', CostCategory.Material);
+      
+      let item = engine.items[0];
+      let cost = item.costItemsByCode['Labor'];
+      cost.costType = costType;
+      item.costItemsByCode = {};
+      item.costItemsByCode['Material'] = cost;
+      engine.costTypeCodes = ['Material'];
+
+      engine.start();
+
+      engine.done$.subscribe(() => {
+          expect(engine.gross.length).toBe(6); //totals page items
+          expect(engine.gross[5].length).toBe(1); //items
+          expect(engine.gross[5][0].length).toBe(1); //costs of first item
+          expect(engine.gross[5][0][0].length).toBe(1); //grand total slots
+
+          const grossTotal = Math.floor(200 + 20 + 22.22 + 0 + 10); //should be this: net cost + 10% + 10% margin + $10 per hour + $10 lump sum
+          let gross = Math.floor(engine.gross[5][0][0][0]); //check this
+          expect(gross).toBe(grossTotal); //grand total number
+
+          let item = engine.items[0];
+          expect(Math.floor(item.grossTotal)).toBe(grossTotal); //and check this
+
+          expect(engine.rows.length).toBe(6);
+          expect(engine.rows[5].length).toBe(2);
+
+          gross = Math.floor(engine.rows[5][1]); //and this
+          expect(gross).toBe(grossTotal);
+
+          done();
+      });
+  })
 
     xit('calculate with a compounding subtotal', (done: DoneFn) => {
 

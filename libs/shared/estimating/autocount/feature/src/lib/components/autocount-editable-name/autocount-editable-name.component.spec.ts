@@ -1,8 +1,9 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { MepEditableFieldComponent } from '@hcworkspace/shared/user-interface/mep-editable-field';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
 import { AutoCountEditableNameComponent } from './autocount-editable-name.component';
@@ -24,12 +25,10 @@ describe('AutoCountEditableNameComponent', () => {
             defaultLang: 'en',
           },
         }),
+        MepEditableFieldComponent,
         AutoCountEditableNameComponent,
       ],
-      providers: [
-        { provide: AutocountFacade, useValue: autocountFacade },
-        provideZoneChangeDetection()
-      ],
+      providers: [{ provide: AutocountFacade, useValue: autocountFacade }, provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -66,72 +65,14 @@ describe('AutoCountEditableNameComponent', () => {
     });
   });
 
-  describe('onEditButtonClick', () => {
-    it('should set isEditing to true and select input element', (done) => {
-      createComponent({ search: undefined, primarySearchId: undefined });
-      expect(component.isEditing()).toBeFalse();
-
-      setTimeout(() => {
-        component.inputElementRef.nativeElement.select = jest.fn();
-      });
-
-      component.onEditButtonClick();
-      expect(component.isEditing()).toBeTrue();
-      fixture.detectChanges();
-
-      setTimeout(() => {
-        expect(component.inputElementRef.nativeElement.select).toHaveBeenCalled();
-        done();
-      });
-    });
-  });
-
-  describe('onInputKeydown', () => {
-    it('should save on Enter key press', () => {
-      const primarySearchId = 'search-id';
-      const search = { searchId: primarySearchId, name: 'Old Test Name' } as SearchResult;
-      createComponent({ search, primarySearchId });
-
-      component.onEditButtonClick();
-      component.inputValue.set('New Test Name');
-
-      component.onInputKeydown(new KeyboardEvent('keydown', { key: 'Enter' }));
-
-      expect(component.isEditing()).toBeFalse();
-      expect(component.inputValue()).toEqual('New Test Name');
-      expect(autocountFacade.patchSearch).toHaveBeenCalledWith(primarySearchId, {
-        name: 'New Test Name',
-      });
-    });
-
-    it('should cancel on Escape key press', () => {
-      const primarySearchId = 'search-id';
-      const search = { searchId: primarySearchId, name: 'Old Test Name' } as SearchResult;
-      createComponent({ search, primarySearchId });
-
-      component.onEditButtonClick();
-      component.inputValue.set('New Test Name');
-
-      component.onInputKeydown(new KeyboardEvent('keydown', { key: 'Escape' }));
-
-      expect(component.isEditing()).toBeFalse();
-      expect(component.inputValue()).toEqual('Old Test Name');
-    });
-  });
-
-  describe('onBlur', () => {
+  describe('onSaveSearchName', () => {
     it('should save a primary search name', () => {
       const primarySearchId = 'search-id';
       const search = { searchId: primarySearchId, name: 'Old Test Name' } as SearchResult;
       createComponent({ search, primarySearchId });
 
-      component.onEditButtonClick();
-      component.inputValue.set('New Test Name');
+      component.onSaveSearchName('New Test Name');
 
-      component.onInputBlur();
-
-      expect(component.isEditing()).toBeFalse();
-      expect(component.inputValue()).toEqual('New Test Name');
       expect(autocountFacade.patchSearch).toHaveBeenCalledWith(primarySearchId, {
         name: 'New Test Name',
       });
@@ -143,13 +84,8 @@ describe('AutoCountEditableNameComponent', () => {
       const search = { searchId: 'secondary-search-id', name: 'Old Test Name' } as SearchResult;
       createComponent({ search, primarySearchId });
 
-      component.onEditButtonClick();
-      component.inputValue.set('New Test Name');
+      component.onSaveSearchName('New Test Name');
 
-      component.onInputBlur();
-
-      expect(component.isEditing()).toBeFalse();
-      expect(component.inputValue()).toEqual('New Test Name');
       expect(autocountFacade.patchSubSearch).toHaveBeenCalledWith(primarySearchId, search.searchId, {
         name: 'New Test Name',
       });
@@ -160,11 +96,8 @@ describe('AutoCountEditableNameComponent', () => {
       const search = { searchId: primarySearchId, name: 'Old Test Name' } as SearchResult;
       createComponent({ search, primarySearchId });
 
-      component.onEditButtonClick();
+      component.onSaveSearchName('Old Test Name');
 
-      component.onInputBlur();
-
-      expect(component.isEditing()).toBeFalse();
       expect(autocountFacade.patchSearch).not.toHaveBeenCalled();
       expect(autocountFacade.patchSubSearch).not.toHaveBeenCalled();
     });

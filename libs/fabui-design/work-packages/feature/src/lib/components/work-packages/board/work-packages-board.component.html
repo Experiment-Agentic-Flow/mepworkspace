@@ -1,88 +1,179 @@
-<div class="board-container" cdkDropListGroup>
-  <!-- Unassigned Column -->
-  @if (unassignedPackages().length > 0) {
-    <div class="board-column unassigned-column">
-      <div class="column-header">
-        <div class="column-header-left">
-          <h3>Unassigned</h3>
-          <span class="package-count">{{ unassignedPackages().length }}</span>
-        </div>
-        <button
-          class="auto-assign-btn"
-          (click)="onAutoAssignAll()"
-          title="Auto-assign all unassigned packages based on their work area"
-        >
-          <modus-wc-icon name="auto_fix" decorative size="sm" class="notranslate"></modus-wc-icon>
-          Auto-Assign
-        </button>
-      </div>
-      <div
-        class="column-content"
-        cdkDropList
-        [cdkDropListData]="unassignedPackages()"
-        (cdkDropListDropped)="onDropUnassigned($event)"
-      >
-        @for (wp of unassignedPackages(); track trackByPackage($index, wp)) {
-          <fabui-work-package-card
-            cdkDrag
-            [cdkDragData]="wp"
-            [workPackage]="wp"
-            [project]="getProject(wp.projectId)"
-            [isSelected]="isSelected(wp.id)"
-            [showCheckbox]="false"
-            [instanceIndex]="0"
-            [totalInstances]="1"
-            [isSiblingHighlighted]="isSiblingHighlighted(wp.id)"
-            [isInUnassignedColumn]="true"
-            [canMerge]="canMergeWP(wp)"
-            (cardClick)="onCardClick(wp, $event)"
-            (statusChange)="onStatusChange(wp, $event)"
-            (highlightSiblings)="onHighlightSiblings($event)"
-            (splitRequested)="onSplitRequested($event)"
-            (mergeRequested)="onMergeRequested($event)"
-          />
-        }
-      </div>
-    </div>
-  }
-
-  <!-- Work Area Columns -->
-  @for (column of columns(); track trackByWorkshop($index, column)) {
-    <div class="board-column">
-      <div class="column-header">
-        <h3>{{ column.workArea.name }}</h3>
-        <span class="package-count">{{ column.workPackages.length }}</span>
-      </div>
-      <div
-        class="column-content"
-        cdkDropList
-        [cdkDropListData]="column.workPackages"
-        (cdkDropListDropped)="onDrop($event, column.workArea.slug)"
-      >
-        @for (wp of column.workPackages; track trackByPackage($index, wp)) {
-          <fabui-work-package-card
-            cdkDrag
-            [cdkDragData]="wp"
-            [workPackage]="wp"
-            [project]="getProject(wp.projectId)"
-            [isSelected]="isSelected(wp.id)"
-            [showCheckbox]="false"
-            [instanceIndex]="getInstanceIndex(wp, column.workArea.slug)"
-            [totalInstances]="getTotalInstances(wp.id)"
-            [isSiblingHighlighted]="isSiblingHighlighted(wp.id)"
-            (cardClick)="onCardClick(wp, $event)"
-            (statusChange)="onStatusChange(wp, $event)"
-            (highlightSiblings)="onHighlightSiblings($event)"
-          />
-        }
-
-        @if (column.workPackages.length === 0) {
-          <div class="empty-column">
-            <p>No work packages</p>
-            <span>Drag packages here to assign to {{ column.workArea.name }}</span>
-          </div>
-        }
-      </div>
-    </div>
+<!-- Workshop Selector -->
+<div class="workshop-selector">
+  @for (ws of workshops(); track ws.id) {
+    <button
+      class="workshop-tab"
+      [class.active]="isWorkshopSelected(ws)"
+      (click)="selectWorkshop(ws)"
+    >
+      @if (ws.color) {
+        <span class="workshop-color-dot" [style.background-color]="ws.color"></span>
+      }
+      {{ ws.name }}
+      <span class="workshop-area-count">{{ ws.workAreas.length }}</span>
+    </button>
   }
 </div>
+
+<!-- Board Columns -->
+@if (selectedWorkshop(); as workshop) {
+  <div class="board-scroll-wrapper">
+    @if (!hideScrollButtons()) {
+      <button
+        class="board-scroll-btn board-scroll-left"
+        [class.hidden]="!canScrollLeft()"
+        (click)="scrollBoard('left')"
+        aria-label="Scroll left"
+      >
+        <modus-wc-icon name="chevron_left" decorative size="sm"></modus-wc-icon>
+      </button>
+    }
+
+    <div class="board-container" #boardContainer cdkDropListGroup (scroll)="onBoardScroll()">
+      <!-- Unassigned Column -->
+      @if (unassignedPackages().length > 0) {
+        <div class="board-column unassigned-column" [class.collapsed]="isColumnCollapsed(UNASSIGNED_KEY)">
+          @if (isColumnCollapsed(UNASSIGNED_KEY)) {
+            <div class="collapsed-strip" (click)="toggleColumnCollapse(UNASSIGNED_KEY)">
+              <span class="collapsed-strip-color" style="background-color: var(--modus-wc-color-error)"></span>
+              <span class="collapsed-strip-name">Unassigned</span>
+              <span class="package-count">{{ unassignedPackages().length }}</span>
+            </div>
+          } @else {
+            <div class="column-header">
+              <div class="column-header-left">
+                <h3>Unassigned</h3>
+                <span class="package-count">{{ unassignedPackages().length }}</span>
+              </div>
+              <div class="column-header-right">
+                <button
+                  class="column-collapse-btn"
+                  (click)="toggleColumnCollapse(UNASSIGNED_KEY)"
+                  title="Collapse column"
+                >
+                  <modus-wc-icon name="chevron_left" decorative size="sm"></modus-wc-icon>
+                </button>
+              </div>
+            </div>
+            <div
+              class="column-content"
+              cdkDropList
+              [cdkDropListData]="unassignedPackages()"
+              (cdkDropListDropped)="onDropUnassigned($event)"
+            >
+              @for (wp of unassignedPackages(); track trackByPackage($index, wp)) {
+                <fabui-work-package-card
+                  cdkDrag
+                  [cdkDragData]="wp"
+                  [workPackage]="wp"
+                  [project]="getProject(wp.projectId)"
+                  [isSelected]="isSelected(wp.id)"
+                  [showCheckbox]="false"
+                  [instanceIndex]="0"
+                  [totalInstances]="1"
+                  [splitIndex]="getSplitIndex(wp)"
+                  [totalSplitSiblings]="getTotalSplitSiblings(wp)"
+                  [isSiblingHighlighted]="isSiblingHighlighted(wp)"
+                  [isInUnassignedColumn]="true"
+                  [canMerge]="canMergeWP(wp)"
+                  (cardClick)="onCardClick(wp, $event)"
+                  (statusChange)="onStatusChange(wp, $event)"
+                  (highlightSiblings)="onHighlightSiblings($event)"
+                  (splitRequested)="onSplitRequested($event)"
+                  (mergeRequested)="onMergeRequested($event)"
+                />
+              }
+            </div>
+          }
+        </div>
+      }
+
+      <!-- Work Area Columns (from selected workshop) -->
+      @for (column of columns(); track trackByWorkshop($index, column)) {
+        <div class="board-column" [class.collapsed]="isColumnCollapsed(column.workArea.slug)">
+          @if (isColumnCollapsed(column.workArea.slug)) {
+            <div class="collapsed-strip" (click)="toggleColumnCollapse(column.workArea.slug)">
+              <span class="collapsed-strip-color" [style.background-color]="column.workArea.color"></span>
+              <span class="collapsed-strip-name">{{ column.workArea.name }}</span>
+              <span class="package-count">{{ column.workPackages.length }}</span>
+            </div>
+          } @else {
+            <div class="column-header">
+              <div class="column-header-left">
+                <span class="column-color-bar" [style.background-color]="column.workArea.color"></span>
+                <h3>{{ column.workArea.name }}</h3>
+              </div>
+              <div class="column-header-right">
+                <span class="package-count">{{ column.workPackages.length }}</span>
+                <button
+                  class="column-collapse-btn"
+                  (click)="toggleColumnCollapse(column.workArea.slug)"
+                  title="Collapse column"
+                >
+                  <modus-wc-icon name="chevron_left" decorative size="sm"></modus-wc-icon>
+                </button>
+              </div>
+            </div>
+            <div
+              class="column-content"
+              cdkDropList
+              [cdkDropListData]="column.workPackages"
+              (cdkDropListDropped)="onDrop($event, column.workArea.slug)"
+            >
+              @for (wp of column.workPackages; track trackByPackage($index, wp)) {
+                <fabui-work-package-card
+                  cdkDrag
+                  [cdkDragData]="wp"
+                  [workPackage]="wp"
+                  [project]="getProject(wp.projectId)"
+                  [isSelected]="isSelected(wp.id)"
+                  [showCheckbox]="false"
+                  [instanceIndex]="getInstanceIndex(wp, column.workArea.slug)"
+                  [totalInstances]="getTotalInstances(wp.id)"
+                  [splitIndex]="getSplitIndex(wp)"
+                  [totalSplitSiblings]="getTotalSplitSiblings(wp)"
+                  [isSiblingHighlighted]="isSiblingHighlighted(wp)"
+                  (cardClick)="onCardClick(wp, $event)"
+                  (statusChange)="onStatusChange(wp, $event)"
+                  (highlightSiblings)="onHighlightSiblings($event)"
+                />
+              }
+
+              @if (column.workPackages.length === 0) {
+                <div class="empty-column">
+                  <p>No work packages</p>
+                  <span>Drag packages here to assign to {{ column.workArea.name }}</span>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
+
+      @if (activeWorkAreas().length === 0) {
+        <div class="empty-board">
+          <modus-wc-icon name="category" size="lg"></modus-wc-icon>
+          <p>No work areas configured for {{ workshop.name }}</p>
+          <span>Add work areas in Settings &gt; Shop Structure</span>
+        </div>
+      }
+    </div>
+
+    @if (!hideScrollButtons()) {
+      <button
+        class="board-scroll-btn board-scroll-right"
+        [class.hidden]="!canScrollRight()"
+        (click)="scrollBoard('right')"
+        aria-label="Scroll right"
+      >
+        <modus-wc-icon name="chevron_right" decorative size="sm"></modus-wc-icon>
+      </button>
+    }
+  </div>
+} @else {
+  <div class="empty-board">
+    <modus-wc-icon name="warehouse" size="lg"></modus-wc-icon>
+    <p>No workshop selected</p>
+    <span>Select a workshop above to view its work areas</span>
+  </div>
+}

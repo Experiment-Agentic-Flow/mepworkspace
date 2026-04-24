@@ -16,6 +16,14 @@ export class MepGridItemCountService {
   readonly totalCount$ = this.count$.asObservable();
 
   /**
+   * Directly updates the count. Used when the grid obtains the filtered row count
+   * from a content-ready event (e.g. after a filter is applied to a local array data source).
+   */
+  update(count: number): void {
+    this.emit(count);
+  }
+
+  /**
    * Attaches the service to a data source. Subsequent load/change events will push the
    * resolved total count
    */
@@ -49,7 +57,7 @@ export class MepGridItemCountService {
   }
 
   private emit(value: unknown): void {
-    if (typeof value === 'number' && Number.isFinite(value) && value >= 0) {
+    if (typeof value === 'number' && Number.isFinite(value) && value >= 0 && value !== this.count$.value) {
       this.count$.next(value);
     }
   }

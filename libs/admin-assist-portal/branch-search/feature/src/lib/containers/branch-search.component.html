@@ -134,5 +134,16 @@
     </modus-wc-card>
   </div>
 
+  <mep-info-modal
+    #accessModal
+    modalId="accessDeclinedModal"
+    [title]="t('accessDeniedModal.title')"
+    [subtitle]="t('accessDeniedModal.message', { role: requiredRole })"
+    [primaryBtnText]="t('accessDeniedModal.closeBtn')"
+    [secondaryBtnText]="undefined"
+    [openModalEvent]="openAccessDeclinedModalEvent"
+    (cancelEvent)="undefined">
+  </mep-info-modal>
+
   <mep-branch-search-grid #branchSearchGrid></mep-branch-search-grid>
 </div>

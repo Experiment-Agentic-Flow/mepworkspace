@@ -28,6 +28,7 @@ describe('AssemblyMapperService', () => {
       itemDescription: 'description',
       children: [mockAssemblyItemContent()],
       measureType: ItemMeasureType.Count,
+      designationKey: 'designation-key',
     } as ContentItem;
 
     return assemblyContent;
@@ -163,6 +164,7 @@ describe('AssemblyMapperService', () => {
       itemId: assemblyContent.itemId,
       items: expect.anything(),
       measureType: assemblyContent.measureType,
+      key: assemblyContent.designationKey,
     } as Assembly);
 
     expect(subject.mapContentItemToAssemblyItem).toHaveBeenCalled();
@@ -278,7 +280,7 @@ describe('AssemblyMapperService', () => {
           itemQuantity: 2,
           calculationBase: CalculationBaseType.Length,
         },
-        priceOrigin: PriceOrigin.CompanyDefined,
+        priceOrigin: PriceOrigin.CompanyPriced,
         discountMultiplier: 0.5,
         quantity: 14,
       },
@@ -338,7 +340,7 @@ describe('AssemblyMapperService', () => {
           totalQuantity: 14,
           unitPrice: assembly.unitPrice,
           netPrice: assembly.netPrice,
-          priceOrigin: PriceOrigin.CompanyDefined,
+          priceOrigin: PriceOrigin.CompanyPriced,
           discountMultiplier: 0.5,
           laborOrigin: assembly.laborOrigin,
           laborType: assembly.laborType,
@@ -504,7 +506,7 @@ describe('AssemblyMapperService', () => {
       totalQuantity: 50,
       discountMultiplier: 0.9,
       netPrice: 110.7,
-      priceOrigin: PriceOrigin.CompanyDefined,
+      priceOrigin: PriceOrigin.CompanyPriced,
       laborOrigin: LaborOrigin.CompanyDefined,
       laborType: LaborUnits.TrimbleLabor,
     };

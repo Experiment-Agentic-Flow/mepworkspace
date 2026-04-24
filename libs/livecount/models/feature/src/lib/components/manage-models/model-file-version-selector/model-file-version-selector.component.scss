@@ -1,0 +1,137 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+.add-from-file-tab {
+  height: 100%;
+  display: flex;
+  border: 1px solid $col_neutral_gray_2;
+
+  .folder-tree-view-container {
+    width: 300px;
+    padding-left: 4px;
+  }
+
+  .file-list-container {
+    flex: 1;
+
+    .files-table {
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      border-left: 1px solid $col_neutral_gray_2;
+      height: 100%;
+
+      .all-files-label {
+        font-size: $font-size-14;
+        font-weight: bold;
+        display: flex;
+        align-items: center;
+        gap: $spacing-05;
+        border-bottom: 1px solid $col_neutral_gray_2;
+        margin: 0;
+        background-color: $col_neutral_gray_light;
+        padding: 4px 16px;
+      }
+
+      .file-view-container {
+        height: 100%;
+        display: flex;
+
+        mep-infographic-compact {
+          margin: auto;
+        }
+      }
+
+      .files-tree-view-container {
+        position: relative;
+        flex: 1;
+        overflow: auto;
+
+        .mep-spinner-background {
+          position: absolute;
+        }
+      }
+    }
+  }
+}
+
+:host ::ng-deep .files-tree-view-container dx-tree-view {
+  overflow: hidden;
+
+  .dx-treeview-item {
+    border-bottom: 1px solid $col_neutral_gray_2;
+    padding: 14px 16px 14px 10px;
+  }
+
+  // Make the DX content wrapper fill the full row width so the <label> inside
+  // covers all horizontal dead space and clicking anywhere in the row works.
+  .dx-treeview-item-content {
+    flex: 1;
+    min-width: 0;
+  }
+
+  // Remove the blank placeholder that DX reserves for the expander on leaf nodes
+  .dx-treeview-node-is-leaf .dx-treeview-expander-icon-stub {
+    display: none;
+  }
+
+  // Remove DX default 15px inline-start padding on child node containers
+  .dx-treeview-node {
+    padding-inline-start: 0 !important;
+  }
+
+  .dx-treeview-node-container-opened {
+    .version-selector {
+      padding-left: 28px !important;
+    }
+  }
+}
+
+:host ::ng-deep .folder-tree-view-container dx-tree-view {
+  .check-icon {
+    display: none;
+  }
+
+  .dx-treeview-item-without-checkbox.dx-state-selected > .dx-treeview-item {
+    background-color: transparent !important;
+  }
+}
+
+.tree-item-wrapper {
+  display: flex;
+  align-items: center;
+  width: 100%;
+
+  .version-selector {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding-left: 4px;
+    margin-bottom: 0;
+
+    .version-selector-radio {
+      accent-color: $col_blue_light;
+      width: 16px;
+      height: 16px;
+      min-width: 16px;
+    }
+  }
+
+  .added-label {
+    font-size: $font-size-12;
+    border-radius: $spacing-01;
+    background: $col_green;
+    color: $col_neutral_white;
+    padding: 2px 8px;
+  }
+}
+
+.tooltip-wrapper {
+  max-width: 300px;
+  text-align: start;
+
+  span {
+    text-align: start;
+    text-wrap-mode: wrap;
+  }
+}

@@ -21,6 +21,7 @@ import { PricingConfiguration } from '../models/erp-registration-service/respons
 import { DistributorErpRegistration } from '../models/erp-registration-service/responses/distributor-erp-registration.model';
 import { ErpRegistrationFacade } from '../+state/erp-registration/erp-registration.facade';
 import { DistributorOnboardingFacade } from '../+state/distributor-onboarding/distributor-onboarding.facade';
+import { UserRoleTypeEnum } from '@hcworkspace/admin-assist-portal/app';
 import { IntegratedDistributor } from '../models/admin-assist-service/responses/integrated-distributor.model';
 
 describe('AdminAssistPortalStateService', () => {
@@ -32,7 +33,7 @@ describe('AdminAssistPortalStateService', () => {
       { counterType: 'InactiveDistributors', counterValue: 30 }
     ] as Array<SummaryCounters>
   } as DistributorSummary;
-  
+
   let mockCompanySearchResults = {
     itemCount: 2,
     pageNumber: 1,
@@ -140,7 +141,7 @@ describe('AdminAssistPortalStateService', () => {
         return of(new AdminAssistActions.SearchDistributorBranchesFailure({ error: 'error' }));
       },
       getCompanyDetail: jest.fn(),
-      getDistributorSummary: jest.fn(), 
+      getDistributorSummary: jest.fn(),
       searchDistributorBranches: jest.fn(),
       resetSearchResultsCache: jest.fn(),
       resetSearchRequestCache: jest.fn(),
@@ -180,6 +181,13 @@ describe('AdminAssistPortalStateService', () => {
 
     const loginOrchestrationFacadeStub = {
       getUserProfile: jest.fn(),
+      userProfile$: of({
+        userId: 123,
+        emailAddress: 'john_doe@trimble.com',
+        firstName: 'john',
+        lastName: 'doe',
+        userRoleTypes: [UserRoleTypeEnum.InternalCompanyDeveloper]
+      })
     }
 
     const spinnerFacadeStub = {
@@ -255,7 +263,7 @@ describe('AdminAssistPortalStateService', () => {
 
     expect(emits[0]).toEqual(mockDistributorSummary);
   });
-  
+
   it('should provide the companySearchRequest from facade', () => {
     const subject = TestBed.inject(AdminAssistPortalStateService);
     const emits = [];
@@ -402,6 +410,18 @@ describe('AdminAssistPortalStateService', () => {
     const subject = TestBed.inject(AdminAssistPortalStateService);
     subject.getUserProfile();
     expect(loginOrchestrationFacade.getUserProfile).toHaveBeenCalled();
+  });
+
+  it('should provide the userProfile from facade', () => {
+    const subject = TestBed.inject(LoginOrchestrationFacade);
+    const emits = [];
+    subject.userProfile$.subscribe((e) => emits.push(e));
+
+    expect(emits[0].userId).toEqual(123);
+    expect(emits[0].emailAddress).toEqual('john_doe@trimble.com');
+    expect(emits[0].firstName).toEqual('john');
+    expect(emits[0].lastName).toEqual('doe');
+    expect(emits[0].userRoleTypes).toEqual([UserRoleTypeEnum.InternalCompanyDeveloper]);
   });
 
   it('should call resetSearchRequestCache operation from AdminAssistFacade', () => {

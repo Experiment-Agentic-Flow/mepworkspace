@@ -7,10 +7,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/x-icon" href="favicon.ico" />
 
-    <!-- Modus Icons - Outlined style -->
+    <!-- Modus Icons: fonts live under /assets (see project.json); preload so first paint after cold dev start matches a reload. -->
     <link
-      rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/@trimble-oss/modus-icons@1/dist/modus-outlined/fonts/modus-icons.css"
+      rel="preload"
+      href="/assets/modus-icons/outlined/modus-icons.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/assets/modus-icons/solid/modus-icons.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
     />
 
     <!-- Connect icons (for fab-3d-viewer toolbar) - FROM CDN -->
@@ -29,6 +39,36 @@
     />
 
     <!-- FAB 3D Viewer CSS loaded via project.json styles array -->
+
+    <!-- Maze - User testing & research -->
+    <script>
+      (function (m, a, z, e) {
+        var s, t, u, v;
+        try {
+          t = m.sessionStorage.getItem('maze-us');
+        } catch (err) {}
+
+        if (!t) {
+          t = new Date().getTime();
+          try {
+            m.sessionStorage.setItem('maze-us', t);
+          } catch (err) {}
+        }
+
+        u = document.currentScript || (function () {
+          var w = document.getElementsByTagName('script');
+          return w[w.length - 1];
+        })();
+        v = u && u.nonce;
+
+        s = a.createElement('script');
+        s.src = z + '?apiKey=' + e;
+        s.async = true;
+        if (v) s.setAttribute('nonce', v);
+        a.getElementsByTagName('head')[0].appendChild(s);
+        m.mazeUniversalSnippetApiKey = e;
+      })(window, document, 'https://snippet.maze.co/maze-universal-loader.js', 'fce51bac-b103-4e1c-bd93-f81d67dc27ae');
+    </script>
   </head>
   <body>
     <app-root></app-root>

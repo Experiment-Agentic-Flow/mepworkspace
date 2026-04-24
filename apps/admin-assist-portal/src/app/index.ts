@@ -13,6 +13,7 @@ export * from './models/admin-assist-service/responses/phone.model';
 export * from './models/admin-assist-service/responses/user.model';
 export * from './models/admin-assist-service/responses/company-detail.model';
 export * from './models/admin-assist-service/responses/distributor-profile.model';
+export * from './models/admin-assist-service/enums/user-role-type.enum';
 export * from './models/admin-assist-service/enums/extract-field-type.enum';
 export * from './models/admin-assist-service/enums/extract-type.enum';
 export * from './models/admin-assist-service/requests/extract-report.model';

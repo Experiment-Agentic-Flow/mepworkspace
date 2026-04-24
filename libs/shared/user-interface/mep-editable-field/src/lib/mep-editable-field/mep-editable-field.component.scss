@@ -1,0 +1,110 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+span {
+  @include h3text;
+  line-height: 33px;
+
+  max-width: 100%;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+
+  input {
+    @include h3text;
+    min-width: 280px;
+  }
+
+  .field-value {
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  .field-value-placeholder {
+    font-family: $sans-serif;
+    font-weight: $font-weight-regular;
+    color: $col_trimble_brand_neutral_gray;
+    font-size: $font-size-12;
+    font-style: italic;
+  }
+
+  button {
+    opacity: 0;
+    border: none;
+    border-radius: 4px;
+    background: transparent;
+    padding: 0;
+    min-width: 24px;
+    width: 24px;
+    height: 24px;
+
+    i {
+      font-size: $font-size-14;
+      line-height: 24px;
+    }
+
+    &:hover {
+      background: $col_neutral_gray_0;
+    }
+
+    &:active {
+      background: $col_neutral_gray_1;
+    }
+
+    &:focus:not(:focus-visible) {
+      outline: 0;
+    }
+  }
+
+  &.h5text {
+    @include h5text;
+    line-height: 27px;
+
+    input {
+      @include h5text;
+      line-height: 21px;
+    }
+
+    button {
+      min-width: 24px;
+      width: 24px;
+      height: 24px;
+
+      i {
+        font-size: 10.5px;
+        line-height: 24px;
+      }
+    }
+  }
+
+  &.h6text {
+    @include h6text;
+
+    input {
+      @include h6text;
+    }
+
+    button {
+      min-width: 24px;
+      width: 24px;
+      height: 24px;
+
+      i {
+        font-size: 10.5px;
+        line-height: 24px;
+      }
+    }
+  }
+
+  &:hover {
+    button {
+      opacity: 1;
+    }
+  }
+
+  &.editing {
+    button {
+      display: none;
+    }
+  }
+}

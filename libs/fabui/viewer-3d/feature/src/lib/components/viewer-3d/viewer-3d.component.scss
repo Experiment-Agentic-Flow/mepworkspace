@@ -1,7 +1,33 @@
-.side-panel-wrapper {
-  right: 0 !important;
+.viewer-page-container {
+  position: relative;
+  width: 100%;
   height: 100%;
-  z-index: 1000;
+  overflow: hidden;
+}
+
+.viewer-3d-container {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   display: flex;
   flex-direction: column;
+}
+
+.bom-toolbar-rail {
+  background: var(--fab-color-surface-primary);
+  bottom: 0;
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 40px;
+  z-index: 1105;
+
+  border-left: 1px solid var(--fab-color-border-default, rgba(255, 255, 255, 0.18));
+
+  --fabui-toolbar-bg: var(--fab-color-surface-primary);
+  --fabui-toolbar-border: transparent;
+  --fab-border-radius-sm: 0;
+  --fabui-toolbar-padding: 8px 4px;
+  --fabui-toolbar-gap: 4px;
 }

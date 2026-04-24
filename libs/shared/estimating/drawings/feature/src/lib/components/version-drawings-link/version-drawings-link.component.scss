@@ -5,7 +5,7 @@
 
   #linkInstructions {
     font-size: $font-size-14;
-    margin: 18px 0px;
+    margin: 18px 0 14px 0;
   }
 
   .version-drawings-modal-buttons {
@@ -112,6 +112,10 @@
   display: flex;
   flex-direction: column;
   height: 184px;
+}
+
+.auto-linked-arrow {
+  filter: invert(28%) sepia(89%) saturate(1503%) hue-rotate(252deg) brightness(93%) contrast(98%);
 }
 
 

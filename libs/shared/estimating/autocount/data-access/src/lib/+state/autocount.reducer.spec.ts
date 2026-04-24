@@ -24,6 +24,7 @@ import {
   definePrimarySearch,
   defineRepeatSearch,
   defineSecondarySearch,
+  deleteAISymbolsSuccess,
   deletePatternSearch,
   deletePatternSearchFailure,
   deletePatternSearchMatches,
@@ -37,6 +38,7 @@ import {
   loadDoneAIDetectionsForEstimateSuccess,
   loadSearches,
   loadSearchesSuccess,
+  patchAISymbolsSuccess,
   patchSearchSuccess,
   patchSubSearchSuccess,
   pendingMissedSymbolsChanged,
@@ -1878,6 +1880,88 @@ describe('Autocount Reducer', () => {
       const result = autocountReducer(state, loadAISymbolsSuccess({ aiSymbols: symbols }));
 
       expect(result.AISymbols).toEqual(symbols);
+    });
+  });
+
+  describe('on deleteAISymbolsSuccess', () => {
+    it('should delete AI symbols', () => {
+      const state = {
+        AISymbols: [
+          { id: '1', name: 'symbol1', category: AutocountAICategory.Communications, iconUrl: 'iconUrl1' },
+          { id: '2', name: 'symbol2', category: AutocountAICategory.Communications, iconUrl: 'iconUrl2' },
+          { id: '3', name: 'symbol3', category: AutocountAICategory.OutletsAndReceptacles, iconUrl: 'iconUrl3' },
+          { id: '4', name: 'symbol4', category: AutocountAICategory.OutletsAndReceptacles, iconUrl: 'iconUrl4' },
+        ],
+      } as AutocountState;
+
+      const result = autocountReducer(state, deleteAISymbolsSuccess({ symbolIds: ['2', '3'] }));
+
+      expect(result.AISymbols).toEqual([
+        { id: '1', name: 'symbol1', category: AutocountAICategory.Communications, iconUrl: 'iconUrl1' },
+        { id: '4', name: 'symbol4', category: AutocountAICategory.OutletsAndReceptacles, iconUrl: 'iconUrl4' },
+      ]);
+    });
+
+    it('should do nothing if symbolIds is empty', () => {
+      const state = {
+        AISymbols: [
+          { id: '1', name: 'symbol1', category: AutocountAICategory.Communications, iconUrl: 'iconUrl1' },
+          { id: '2', name: 'symbol2', category: AutocountAICategory.Communications, iconUrl: 'iconUrl2' },
+        ],
+      } as AutocountState;
+
+      const result = autocountReducer(state, deleteAISymbolsSuccess({ symbolIds: [] }));
+
+      expect(result.AISymbols).toEqual(state.AISymbols);
+    });
+
+    it('should do nothing if symbolIds does not match any existing symbol', () => {
+      const state = {
+        AISymbols: [
+          { id: '1', name: 'symbol1', category: AutocountAICategory.Communications, iconUrl: 'iconUrl1' },
+          { id: '2', name: 'symbol2', category: AutocountAICategory.Communications, iconUrl: 'iconUrl2' },
+        ],
+      } as AutocountState;
+
+      const result = autocountReducer(state, deleteAISymbolsSuccess({ symbolIds: ['3', '4'] }));
+
+      expect(result.AISymbols).toEqual(state.AISymbols);
+    });
+  });
+
+  describe('on patchAISymbolsSuccess', () => {
+    it('should patch matching AI symbols by id', () => {
+      const state = {
+        AISymbols: [
+          { id: '1', name: 'symbol1', category: AutocountAICategory.Communications, iconUrl: 'iconUrl1' },
+          { id: '2', name: 'symbol2', category: AutocountAICategory.Communications, iconUrl: 'iconUrl2' },
+        ],
+      } as AutocountState;
+
+      const updatedAISymbols: AISymbol[] = [
+        { id: '2', name: 'updatedSymbol2', category: AutocountAICategory.FireAlarm, iconUrl: 'updatedIconUrl2' },
+      ];
+
+      const result = autocountReducer(state, patchAISymbolsSuccess({ updatedAISymbols }));
+
+      expect(result.AISymbols).toEqual([
+        { id: '1', name: 'symbol1', category: AutocountAICategory.Communications, iconUrl: 'iconUrl1' },
+        { id: '2', name: 'updatedSymbol2', category: AutocountAICategory.FireAlarm, iconUrl: 'updatedIconUrl2' },
+      ]);
+    });
+
+    it('should keep AI symbols unchanged when no ids match', () => {
+      const state = {
+        AISymbols: [{ id: '1', name: 'symbol1', category: AutocountAICategory.Communications, iconUrl: 'iconUrl1' }],
+      } as AutocountState;
+
+      const updatedAISymbols: AISymbol[] = [
+        { id: '2', name: 'updatedSymbol2', category: AutocountAICategory.FireAlarm, iconUrl: 'updatedIconUrl2' },
+      ];
+
+      const result = autocountReducer(state, patchAISymbolsSuccess({ updatedAISymbols }));
+
+      expect(result.AISymbols).toEqual(state.AISymbols);
     });
   });
 });

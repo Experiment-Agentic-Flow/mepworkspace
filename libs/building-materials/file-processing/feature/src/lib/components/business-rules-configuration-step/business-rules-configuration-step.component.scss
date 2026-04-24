@@ -1,0 +1,81 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+.business-rules-configuration-step {
+  .source-field-cell {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+
+    .source-field-name {
+      font-size: $font-size-14;
+      font-weight: $font-weight-regular;
+      line-height: 24px;
+    }
+
+    .sample-values {
+      color: $col_neutral_gray_6;
+      display: flex;
+      font-size: $font-size-12;
+      font-weight: $font-weight-regular;
+      line-height: 20px;
+      gap: 2px;
+
+      > div {
+        overflow: hidden;
+        white-space: nowrap;
+      }
+
+      .sample-values-more {
+        color: $col_neutral_gray_6;
+        cursor: pointer;
+      }
+    }
+  }
+
+  .formula-readonly-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 16px 8px;
+    min-height: 48px;
+    min-width: 0;
+    background: #f1f1f6;
+    border-radius: 4px;
+    max-width: 885px;
+
+    .formula-open-icon {
+      color: $col_neutral_gray_6;
+      font-size: $font-size-12;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .formula-text {
+      color: $col_neutral_gray_6;
+      font-size: $font-size-14;
+      font-weight: $font-weight-regular;
+      line-height: 21px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+      width: 100%;
+    }
+  }
+
+  .grid-actions {
+    display: flex;
+    margin-top: 16px;
+
+    ::ng-deep modus-wc-button .modus-wc-btn {
+      color: $col_blue;
+      font-size: $font-size-16;
+      font-weight: $font-weight-semi-bold;
+
+      modus-wc-icon,
+      .modus-icons {
+        color: $col_blue;
+      }
+    }
+  }
+}

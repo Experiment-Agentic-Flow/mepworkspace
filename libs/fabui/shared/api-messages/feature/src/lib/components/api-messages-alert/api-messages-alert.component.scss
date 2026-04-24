@@ -1,0 +1,105 @@
+.api-messages-alert {
+	border: none;
+	border-radius: var(--rounded-box);
+	padding: 0;
+	width: min(520px, 92vw);
+	box-shadow: 0 24px 60px rgba(0, 0, 0, 0.2);
+	background: transparent;
+	outline: none;
+}
+
+.api-messages-alert::backdrop {
+	background: rgba(16, 22, 26, 0.35);
+}
+
+.api-messages-alert__content {
+	display: flex;
+	flex-direction: column;
+	gap: 0.75rem;
+	padding: 1rem;
+	background: var(--api-messages-alert-bg, var(--fab-color-surface-page));
+	border-left: 6px solid var(--api-messages-alert-accent, var(--fab-color-status-info));
+	border-radius: var(--rounded-box);
+}
+
+.api-messages-alert__header {
+	padding-bottom: 0.5rem;
+	border-bottom: 1px solid var(--fab-color-surface-secondary);
+}
+
+.api-messages-alert__title {
+	margin: 0;
+	font-weight: 600;
+	color: var(--fab-color-text-primary);
+}
+
+.api-messages-alert__body {
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+	color: var(--fab-color-text-primary);
+}
+
+.api-messages-alert__message {
+	margin: 0;
+}
+
+.api-messages-alert__details {
+	margin: 0;
+	padding-left: 1rem;
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+}
+
+.api-messages-alert__detail-item {
+	list-style: disc;
+}
+
+.api-messages-alert__detail-key {
+	display: block;
+	color: var(--fab-color-text-primary);
+}
+
+.api-messages-alert__detail-list {
+	margin: 0;
+	padding-left: 1rem;
+	display: flex;
+	flex-direction: column;
+	gap: 0.25rem;
+}
+
+.api-messages-alert__detail-text {
+	color: var(--fab-color-text-primary);
+}
+
+.api-messages-alert__footer {
+	display: flex;
+	justify-content: flex-end;
+}
+
+.api-messages-alert--success {
+	--api-messages-alert-accent: var(--fab-color-status-success);
+	--api-messages-alert-bg: var(--fab-color-status-success-bg);
+}
+
+.api-messages-alert--warning {
+	--api-messages-alert-accent: var(--fab-color-status-warning);
+	--api-messages-alert-bg: var(--fab-color-status-warning-bg);
+}
+
+.api-messages-alert--error {
+	--api-messages-alert-accent: var(--fab-color-status-error);
+	--api-messages-alert-bg: var(--fab-color-status-error-bg);
+}
+
+.api-messages-alert--info {
+	--api-messages-alert-accent: var(--fab-color-status-info);
+	--api-messages-alert-bg: var(--fab-color-status-info-bg);
+}
+
+@media (max-width: 600px) {
+	.api-messages-alert__content {
+		padding: 1rem;
+	}
+}

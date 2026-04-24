@@ -2,6 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import {
   AISymbol,
+  AISymbolsPatch,
   AutocountAICategory,
   AutocountContext,
   AutocountContextType,
@@ -187,6 +188,29 @@ describe('AutocountApiService', () => {
       const api = TestBed.inject(AutocountApiService);
       api.loadAISymbols();
       expect(autocountFacade.loadAISymbols).toHaveBeenCalled();
+    });
+  });
+
+  describe('deleteAISymbols', () => {
+    it('should call deleteAISymbols on AutocountFacade with symbolIds', () => {
+      const api = TestBed.inject(AutocountApiService);
+      const symbolIds = ['symbolId1', 'symbolId2'];
+      api.deleteAISymbols(symbolIds);
+      expect(autocountFacade.deleteAISymbols).toHaveBeenCalledWith(symbolIds);
+    });
+  });
+
+  describe('patchAISymbols', () => {
+    it('should call patchAISymbols on AutocountFacade with aiSymbolsPatch', () => {
+      const api = TestBed.inject(AutocountApiService);
+      const aiSymbolsPatch: AISymbolsPatch = {
+        symbolsIds: ['symbolId1', 'symbolId2'],
+        category: AutocountAICategory.FireAlarm,
+      };
+
+      api.patchAISymbols(aiSymbolsPatch);
+
+      expect(autocountFacade.patchAISymbols).toHaveBeenCalledWith(aiSymbolsPatch);
     });
   });
 });

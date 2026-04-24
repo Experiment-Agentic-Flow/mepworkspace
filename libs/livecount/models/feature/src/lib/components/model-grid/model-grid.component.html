@@ -8,6 +8,7 @@
     <mep-manage-models 
       [isAddNewVersion]="isAddNewVersion" 
       [modelName]="selectedModelForVersioning?.activeVersion?.name"
+      [modelId]="selectedModelForVersioning?.id"
       (close)="onManageModelClose()">
     </mep-manage-models>
   }
