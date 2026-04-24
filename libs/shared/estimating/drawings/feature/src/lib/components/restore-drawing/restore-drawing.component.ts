@@ -11,8 +11,8 @@ import { DxPopupModule } from 'devextreme-angular';
   styleUrl: './restore-drawing.component.scss',
 })
 export class RestoreDrawingComponent { 
-  readonly currentDrawing = input.required<Drawing | undefined>();
-  readonly previousDrawing = input.required<Drawing | undefined>(); 
+  readonly currentDrawing = input.required<Drawing>();
+  readonly previousDrawing = input.required<Drawing>(); 
   readonly done = output<void>();
   
 
