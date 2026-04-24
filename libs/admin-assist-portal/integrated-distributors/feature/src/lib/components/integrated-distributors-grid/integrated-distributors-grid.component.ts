@@ -31,7 +31,6 @@ export class IntegratedDistributorsGridComponent implements OnInit, OnDestroy {
   private unsubscribe$ = new Subject<void>();
 
   allIntegratedDistributors: IntegratedDistributor[] = [];
-  isLoading = false;
   gridOptions: MEPGridOptions = defaultMEPGridOptions;
   totalPages: number = 0;
   totalItems: number = 0;
@@ -69,12 +68,10 @@ export class IntegratedDistributorsGridComponent implements OnInit, OnDestroy {
 
   setupDataSource() {
     this.stateService.integratedDistributorsResults$.pipe(takeUntil(this.unsubscribe$)).subscribe((data: IntegratedDistributor[]) => {
-      if (data && data.length > 0) {
-        this.allIntegratedDistributors = data;
-        this.totalItems = data.length;
-        this.totalPages = Math.ceil(this.totalItems / this.currentPageSize);
-        this.updateGridDataSource();
-      }
+      this.allIntegratedDistributors = data;
+      this.totalItems = data.length;
+      this.totalPages = Math.ceil(this.totalItems / this.currentPageSize);
+      this.updateGridDataSource();
     });
   }
 
