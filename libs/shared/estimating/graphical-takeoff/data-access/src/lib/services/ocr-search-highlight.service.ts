@@ -23,7 +23,7 @@ export class OcrSearchHighlightService {
   private applyHighlights(highlights: OcrSearchHighlight[], activeIndex: number): void {
     this.clearHighlights();
 
-    if (!ActiveCanvas.canvas || !ActiveCanvas.backgroundCanvas?.backgroundImage || highlights.length === 0) {
+    if (!ActiveCanvas.backgroundCanvas?.backgroundImage || highlights.length === 0) {
       return;
     }
 
@@ -45,9 +45,12 @@ export class OcrSearchHighlightService {
         width: Math.abs(br.x - tl.x),
         height: Math.abs(br.y - tl.y),
         angle: img.angle ?? 0,
-        fill: isActive ? 'rgba(255, 165, 0, 0.45)' : 'rgba(255, 255, 0, 0.35)',
-        stroke: isActive ? 'rgba(220, 100, 0, 1)' : 'rgba(180, 150, 0, 1)',
+        // Solid colors with multiply blend mode — blends against the drawing image pixels
+        // so text remains visible (black × yellow = black) while background turns yellow.
+        fill: isActive ? 'rgb(255, 165, 0)' : 'rgb(255, 255, 0)',
+        stroke: isActive ? 'rgb(220, 100, 0)' : 'rgb(180, 150, 0)',
         strokeWidth: 1,
+        globalCompositeOperation: 'multiply',
         selectable: false,
         evented: false,
         hasControls: false,
@@ -59,22 +62,22 @@ export class OcrSearchHighlightService {
       return rect;
     });
 
-    ActiveCanvas.canvas.add(...(rects as any[]));
-    ActiveCanvas.canvas.requestRenderAll();
+    ActiveCanvas.backgroundCanvas.add(...rects);
+    ActiveCanvas.backgroundCanvas.requestRenderAll();
   }
 
   private clearHighlights(): void {
-    if (!ActiveCanvas.canvas) {
+    if (!ActiveCanvas.backgroundCanvas) {
       return;
     }
 
-    const toRemove = ActiveCanvas.canvas
+    const toRemove = ActiveCanvas.backgroundCanvas
       .getObjects()
-      .filter((obj: any) => obj.groupType === MiscFabricGroupType.ocrSearchHighlight);
+      .filter((obj) => 'groupType' in obj && obj.groupType === MiscFabricGroupType.ocrSearchHighlight);
 
     if (toRemove.length > 0) {
-      ActiveCanvas.canvas.remove(...toRemove);
-      ActiveCanvas.canvas.requestRenderAll();
+      ActiveCanvas.backgroundCanvas.remove(...toRemove);
+      ActiveCanvas.backgroundCanvas.requestRenderAll();
     }
   }
 }
