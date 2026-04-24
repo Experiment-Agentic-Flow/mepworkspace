@@ -68,13 +68,12 @@ export class IntegratedDistributorsGridComponent implements OnInit, OnDestroy {
   }
 
   setupDataSource() {
-    this.stateService.integratedDistributorsResult$.pipe(takeUntil(this.unsubscribe$)).subscribe((data: IntegratedDistributor[]) => {
-      if ((data && data.length > 0) || this.isLoading === false) {
+    this.stateService.integratedDistributorsResults$.pipe(takeUntil(this.unsubscribe$)).subscribe((data: IntegratedDistributor[]) => {
+      if (data && data.length > 0) {
         this.allIntegratedDistributors = data;
         this.totalItems = data.length;
         this.totalPages = Math.ceil(this.totalItems / this.currentPageSize);
         this.updateGridDataSource();
-        this.isLoading = false;
       }
     });
   }
@@ -126,7 +125,7 @@ export class IntegratedDistributorsGridComponent implements OnInit, OnDestroy {
   exportToExcel() {
     const workbook = new Workbook();
     const worksheet = workbook.addWorksheet();
-    
+
     const visibleColumns = this.mepGrid.dxGrid.instance.getVisibleColumns();
     worksheet.addRow(visibleColumns.map(col => col.caption));
 
@@ -137,7 +136,7 @@ export class IntegratedDistributorsGridComponent implements OnInit, OnDestroy {
           data: dataItem,
           column: col
         };
-        
+
         return this.gridConfig.getCustomCellDisplayValue(fakeGridCell);
       });
 
@@ -158,7 +157,7 @@ export class IntegratedDistributorsGridComponent implements OnInit, OnDestroy {
     });
 
     worksheet.views = [{ state: 'frozen', ySplit: 1 }];
-    
+
     worksheet.columns.forEach((column, i) => {
       const headerText = visibleColumns[i].caption || '';
       column.width = headerText.length;

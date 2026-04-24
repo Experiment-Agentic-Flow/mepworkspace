@@ -38,7 +38,7 @@ export class AdminAssistPortalStateService {
     distributorErpRegistration$: Observable<DistributorErpRegistration>;
     companySearchRequest$: Observable<SearchDistributorBranches>;
     companySearchResults$: Observable<CompanySearchResults<CompanySummary>>;
-    integratedDistributorsResult$: Observable<IntegratedDistributor[]>;
+    integratedDistributorsResults$: Observable<IntegratedDistributor[]>;
     isExtractReportFailure$: Observable<void>;
 
     constructor(
@@ -55,11 +55,11 @@ export class AdminAssistPortalStateService {
         this.distributorSummary$ = this.adminAssistFacade.distributorSummary$;
         this.companySearchRequest$ = this.adminAssistFacade.companySearchRequest$;
         this.companySearchResults$ = this.adminAssistFacade.companySearchResults$;
+        this.integratedDistributorsResults$ = this.adminAssistFacade.filteredIntegratedDistributors$;
         this.distributorErpRegistration$ = this.erpRegistrationFacade.distributorErpRegistration$;
         this.isLoadCompanyDetailFailure$ = this.adminAssistFacade.isLoadCompanyDetailFailure$;
         this.isLoadDistributorSummaryFailure$ = this.adminAssistFacade.isLoadDistributorSummaryFailure$;
         this.isSearchDistributorBranchesFailure$ = this.adminAssistFacade.isSearchDistributorBranchesFailure$;
-        this.integratedDistributorsResult$ = this.adminAssistFacade.filteredIntegratedDistributors$;
         this.isExtractReportFailure$ = this.adminAssistFacade.isExtractReportFailure$;
         this.isLoadDistributorErpRegistrationFailure$ = this.erpRegistrationFacade.isLoadDistributorErpRegistrationFailure$;
         this.isCreateIntegrationFailure$ = this.distributorOnboardingFacade.isCreateIntegrationFailure$;

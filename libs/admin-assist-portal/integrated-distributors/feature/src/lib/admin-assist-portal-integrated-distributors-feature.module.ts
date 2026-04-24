@@ -11,7 +11,7 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
 import { AdminAssistPortalSharedFeatureModule } from '@hcworkspace/admin-assist-portal/shared/feature';
 import { IntegratedDistributorsComponent } from './containers/integrated-distributors.component';
 import { IntegratedDistributorsGridComponent } from './components/integrated-distributors-grid/integrated-distributors-grid.component';
-import { UrlCellTemplateComponent } from './components/integrated-distributors-grid/templates/url-cell-templace.component';
+import { UrlCellTemplateComponent } from './components/integrated-distributors-grid/templates/url-cell-template.component';
 import { DateTimeCellTemplateComponent as DateTimeCellTemplateComponent } from "./components/integrated-distributors-grid/templates/date-time-cell-template.component";
 import { BadgeCellTemplateComponent } from './components/integrated-distributors-grid/templates/badge-cell-template.component';
 
