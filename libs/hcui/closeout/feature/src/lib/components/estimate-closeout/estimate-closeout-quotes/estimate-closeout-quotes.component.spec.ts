@@ -834,10 +834,10 @@ describe('EstimateCloseoutQuotesComponent', () => {
         ]);
         component.gridOptions.onEditorPreparing(event);
 
-        const enterEvent = { key: 'Enter', stopPropagation: jest.fn(), preventDefault: jest.fn() };
+        const enterEvent = { key: 'Enter', stopPropagation: jest.fn(), preventDefault: jest.fn(), target: { value: '-10' } };
 
         // Act
-        (event.editorOptions as any).onKeyDown({ event: enterEvent, component: { option: jest.fn().mockReturnValue(-10) } });
+        (event.editorOptions as any).onKeyDown({ event: enterEvent, component: { option: jest.fn() } });
 
         // Assert — blocked immediately in onKeyDown; onValueChanged never called
         expect(enterEvent.stopPropagation).toHaveBeenCalled();
@@ -858,10 +858,10 @@ describe('EstimateCloseoutQuotesComponent', () => {
         component.mepGrid.dxGrid.instance.getVisibleRows = jest.fn().mockReturnValue([]);
         component.gridOptions.onEditorPreparing(event);
 
-        const enterEvent = { key: 'Enter', stopPropagation: jest.fn(), preventDefault: jest.fn() };
+        const enterEvent = { key: 'Enter', stopPropagation: jest.fn(), preventDefault: jest.fn(), target: { value: '5' } };
 
         // Act
-        (event.editorOptions as any).onKeyDown({ event: enterEvent, component: { option: jest.fn().mockReturnValue(5) } });
+        (event.editorOptions as any).onKeyDown({ event: enterEvent, component: { option: jest.fn() } });
 
         // Assert
         expect(enterEvent.stopPropagation).not.toHaveBeenCalled();
@@ -890,10 +890,10 @@ describe('EstimateCloseoutQuotesComponent', () => {
         ]);
         component.gridOptions.onEditorPreparing(event);
 
-        const enterEvent = { key: 'Enter', stopPropagation: jest.fn(), preventDefault: jest.fn() };
+        const enterEvent = { key: 'Enter', stopPropagation: jest.fn(), preventDefault: jest.fn(), target: { value: String(rowData[dataField]) } };
 
         // Act
-        (event.editorOptions as any).onKeyDown({ event: enterEvent, component: { option: jest.fn().mockReturnValue(rowData[dataField]) } });
+        (event.editorOptions as any).onKeyDown({ event: enterEvent, component: { option: jest.fn() } });
 
         // Assert
         expect(enterEvent.stopPropagation).toHaveBeenCalled();
@@ -915,12 +915,12 @@ describe('EstimateCloseoutQuotesComponent', () => {
         ]);
         component.gridOptions.onEditorPreparing(event);
 
-        const enterEvent = { key: 'Enter', stopPropagation: jest.fn(), preventDefault: jest.fn() };
+        const enterEvent = { key: 'Enter', stopPropagation: jest.fn(), preventDefault: jest.fn(), target: { value: '' } };
 
         // Act
-        (event.editorOptions as any).onKeyDown({ event: enterEvent, component: { option: jest.fn().mockReturnValue(null) } });
+        (event.editorOptions as any).onKeyDown({ event: enterEvent, component: { option: jest.fn() } });
 
-        // Assert — null is not a number, so not treated as negative
+        // Assert — empty/null input parses as NaN, which is not < 0
         expect(enterEvent.stopPropagation).not.toHaveBeenCalled();
         expect(enterEvent.preventDefault).not.toHaveBeenCalled();
 
