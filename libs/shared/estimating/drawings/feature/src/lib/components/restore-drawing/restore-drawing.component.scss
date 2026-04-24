@@ -30,21 +30,6 @@ main {
     margin-bottom: 30px;
     line-height: 21px;
   }
-
-  label {
-    user-select: none;
-    display: flex;
-    gap: 12px;
-
-    margin-bottom: 16px;
-
-    line-height: 16px;
-
-    input[type='checkbox'] {
-      width: 16px;
-      height: 16px;
-    }
-  }
 }
 
 footer {
