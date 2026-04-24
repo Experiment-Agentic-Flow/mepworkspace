@@ -151,6 +151,7 @@
             button-color="tertiary"
             button-size="xs"
             button-variant="borderless"
+            custom-class="options-dropdown"
             menu-placement="bottom-start"
             menu-size="md"
           >
@@ -158,8 +159,8 @@
               <modus-wc-icon name="more_vertical" size="sm"></modus-wc-icon>
             </div>
             <div slot="menu">
-              <modus-wc-menu-item label="Save draft" (click)="onSaveDraft()">
-                <modus-wc-icon slot="start-icon" name="save_disk" size="xs" variant="oгtlined"></modus-wc-icon>
+              <modus-wc-menu-item label="Save" [disabled]="isSaveDisabled()" (click)="onSaveDraft()">
+                <modus-wc-icon slot="start-icon" name="save_disk" size="xs" variant="outlined"></modus-wc-icon>
               </modus-wc-menu-item>
             </div>
           </modus-wc-dropdown-menu>
