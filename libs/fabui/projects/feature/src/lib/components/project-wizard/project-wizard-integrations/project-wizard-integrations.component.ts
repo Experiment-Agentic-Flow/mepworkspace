@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, effect, inject, input, InputSignal, output, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, InputSignal, OnInit, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ProjectsFacade as FabuiProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
@@ -48,7 +48,7 @@ type IntegrationsFormGroup = FormGroup<{
     },
   ],
 })
-export class ProjectWizardIntegrationsComponent {
+export class ProjectWizardIntegrationsComponent implements OnInit {
   readonly tcProjects = signal<TCProject[]>([]);
   readonly sharedProjects = signal<SharedProject[]>([]);
   readonly project: InputSignal<Partial<ProjectWizardDraft>> = input.required<Partial<ProjectWizardDraft>>();
@@ -59,7 +59,8 @@ export class ProjectWizardIntegrationsComponent {
   private readonly formBuilder = inject(FormBuilder);
   private readonly projectsFacade = inject(FabuiProjectsFacade);
   private readonly sharedProjectsFacade = inject(SharedProjectsFacade);
-  private lastHydratedProjectId?: string;
+  private readonly getTcProjectsCorrelation = 'projects.get-tc-projects';
+  private readonly lastHydratedProjectId = signal<string | undefined>(undefined);
 
   // Holds the confirmed (persisted) Trimble Connect project ID. Updated only on updateProjectSuccess$.
   readonly confirmedTrimbleProjectId = signal<string | null>(null);
@@ -111,9 +112,6 @@ export class ProjectWizardIntegrationsComponent {
   });
 
   constructor() {
-    this.sharedProjectsFacade.loadCustomerProjects();
-    this.projectsFacade.getTCProjects('projects.get-tc-projects');
-
     this.sharedProjectsFacade.allUserProjects$.pipe(takeUntilDestroyed()).subscribe((projects) => {
       this.sharedProjects.set(projects ?? []);
     });
@@ -123,7 +121,8 @@ export class ProjectWizardIntegrationsComponent {
     });
 
     this.projectsFacade.updateProjectSuccess$.pipe(takeUntilDestroyed()).subscribe(({ project }) => {
-      if (!project || project.id !== this.project().id) {
+      const currentProjectId = this.project().id ?? undefined;
+      if (!project?.id || !currentProjectId || project.id !== currentProjectId) {
         return;
       }
 
@@ -138,10 +137,11 @@ export class ProjectWizardIntegrationsComponent {
 
     effect(() => {
       const draft = this.project();
+      const draftProjectId = draft.id ?? undefined;
 
       // Reset chooser and sync confirmed state when project changes
-      if (this.lastHydratedProjectId !== draft.id) {
-        this.lastHydratedProjectId = draft.id ?? undefined;
+      if (this.lastHydratedProjectId() !== draftProjectId) {
+        this.lastHydratedProjectId.set(draftProjectId);
         this.isChoosingTrimbleConnectProject.set(false);
         this.confirmedTrimbleProjectId.set(draft.trimbleConnect?.projectId ?? null);
       }
@@ -164,6 +164,11 @@ export class ProjectWizardIntegrationsComponent {
       this.form.updateValueAndValidity({ emitEvent: false });
       this.validityChange.emit(this.form.valid);
     });
+  }
+
+  ngOnInit(): void {
+    this.sharedProjectsFacade.loadCustomerProjects();
+    this.projectsFacade.getTCProjects(this.getTcProjectsCorrelation);
   }
 
   onTrimbleConnectModeChange(mode: TrimbleConnectMode, event: CustomEvent<InputEvent>): void {
@@ -228,7 +233,7 @@ export class ProjectWizardIntegrationsComponent {
   }
 
   changeTrimbleConnectProject(): void {
-    this.projectsFacade.getTCProjects('projects.get-tc-projects');
+    this.projectsFacade.getTCProjects(this.getTcProjectsCorrelation);
     this.form.patchValue(
       {
         trimbleConnectMode: 'link',
@@ -245,6 +250,8 @@ export class ProjectWizardIntegrationsComponent {
     const confirmedTrimbleProjectId = this.confirmedTrimbleProjectId();
     const trimbleConnectMode: TrimbleConnectMode = confirmedTrimbleProjectId ? 'link' : 'create';
 
+    this.isChoosingTrimbleConnectProject.set(false);
+
     this.form.patchValue(
       {
         trimbleConnectMode,
@@ -254,7 +261,6 @@ export class ProjectWizardIntegrationsComponent {
     );
     this.syncTrimbleConnectLinkingState(trimbleConnectMode, false);
     this.clearTrimbleConnectDirtyState();
-    this.isChoosingTrimbleConnectProject.set(false);
     this.valueChange.emit(this.mapFormValueToProject(this.form.getRawValue()));
   }
 
@@ -266,9 +272,20 @@ export class ProjectWizardIntegrationsComponent {
   }
 
   buildSelectOptions(placeholderLabel: string) {
+    return this.buildOptions(placeholderLabel, this.tcProjects());
+  }
+
+  // TODO: ProjectSight is currently hidden. Keep this explicit source method for when that flow is re-enabled.
+  buildProjectSightSelectOptions(placeholderLabel: string) {
+    return this.buildOptions(placeholderLabel, this.sharedProjects());
+  }
+
+  private buildOptions(placeholderLabel: string, projects: Array<{ id?: string | null; name?: string | null }>) {
     return [
       { label: placeholderLabel, value: '' },
-      ...this.tcProjects().map((project) => ({ label: project.name, value: project.id })),
+      ...projects
+        .filter((project): project is { id: string; name?: string | null } => typeof project.id === 'string' && project.id.length > 0)
+        .map((project) => ({ label: project.name ?? project.id, value: project.id })),
     ];
   }
 

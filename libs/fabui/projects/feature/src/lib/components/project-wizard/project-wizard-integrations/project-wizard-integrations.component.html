@@ -21,18 +21,6 @@
           </div>
         </div>
 
-        <div class="auto-sync-section">
-          <modus-wc-checkbox
-            id="autoSyncAccess"
-            name="autoSyncAccess"
-            [label]="t('autoSyncAccessLabel')"
-            size="md"
-            [value]="form.controls.autoSyncAccess.value"
-            (inputChange)="onAutoSyncAccessChange($event)"
-            (inputBlur)="form.controls.autoSyncAccess.markAsTouched()"
-          ></modus-wc-checkbox>
-        </div>
-
         <div class="change-project-action">
           <button
             type="button"
@@ -73,15 +61,6 @@
                 (inputBlur)="form.controls.trimbleConnectLinkedProjectId.markAsTouched()"
               ></modus-wc-select>
             }
-              <modus-wc-checkbox
-                id="autoSyncAccess"
-                name="autoSyncAccess"
-                [label]="t('autoSyncAccessLabel')"
-                size="md"
-                [value]="form.controls.autoSyncAccess.value"
-                (inputChange)="onAutoSyncAccessChange($event)"
-                (inputBlur)="form.controls.autoSyncAccess.markAsTouched()"
-              ></modus-wc-checkbox>
 
             @if (confirmedTrimbleProjectId()) {
               <div class="chooser-cancel-action">
@@ -98,6 +77,18 @@
         </div>
       </fieldset>
     }
+
+    <div class="auto-sync-section">
+      <modus-wc-checkbox
+        id="autoSyncAccess"
+        name="autoSyncAccess"
+        [label]="t('autoSyncAccessLabel')"
+        size="md"
+        [value]="form.controls.autoSyncAccess.value"
+        (inputChange)="onAutoSyncAccessChange($event)"
+        (inputBlur)="form.controls.autoSyncAccess.markAsTouched()"
+      ></modus-wc-checkbox>
+    </div>
   </fieldset>
 
   <!-- ProjectSight integration is currently on hold, so we hide it for now but keep the code in place for easy re-enabling later -->
@@ -143,7 +134,7 @@
               [label]="t('projectToLink')"
               size="md"
               [required]="true"
-              [options]="buildSelectOptions(t('selectAnOption'))"
+              [options]="buildProjectSightSelectOptions(t('selectAnOption'))"
               [value]="form.controls.projectSightLinkedProjectId.value ?? ''"
               (inputChange)="onProjectSightLinkedProjectChange($event)"
               (inputBlur)="form.controls.projectSightLinkedProjectId.markAsTouched()"
