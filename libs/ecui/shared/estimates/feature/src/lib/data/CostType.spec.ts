@@ -1,9 +1,36 @@
 import { CostType } from './CostType';
 import { CostTypeFlags, CostCategory } from "@hcworkspace/ecui/shared/cost-types/model";
-import { CostType as CostTypeVM } from "@hcworkspace/ecui/shared/cost-types/model";
 
 describe('Cost Type', () => {
     let costType: CostType;
+
+  describe('constructor', () => {    
+    it('labor', () => {
+      costType = new CostType("1", "2", "3", "4", CostCategory.Labor);
+      expect(costType.costCategory).toBe(CostCategory.Labor);
+      expect(costType.costTypeFlags).toBe(CostTypeFlags.HasRate);
+    });
+    it('material', () => {
+      costType = new CostType("1", "2", "3", "4", CostCategory.Material);
+      expect(costType.costCategory).toBe(CostCategory.Material);
+      expect(costType.costTypeFlags).toBe(CostTypeFlags.ConversionZeroIsOne | CostTypeFlags.ConversionDoNotRecalc |  CostTypeFlags.QuantityIsNotTotalizable | CostTypeFlags.HasUnit);
+    });
+    it('equipment', () => {
+      costType = new CostType("1", "2", "3", "4", CostCategory.Equipment);
+      expect(costType.costCategory).toBe(CostCategory.Equipment);
+      expect(costType.costTypeFlags).toBe(CostTypeFlags.HasRate);
+    });
+    it('subcontractor', () => {
+      costType = new CostType("1", "2", "3", "4", CostCategory.Subcontractor);
+      expect(costType.costCategory).toBe(CostCategory.Subcontractor);
+      expect(costType.costTypeFlags).toBe(CostTypeFlags.None);
+    });
+    it('other', () => {
+      costType = new CostType("1", "2", "3", "4", CostCategory.Other);
+      expect(costType.costCategory).toBe(CostCategory.Other);
+      expect(costType.costTypeFlags).toBe(CostTypeFlags.None);
+    });
+  });
 
     it('default record', () => {
         costType = CostType.defaultRecord();

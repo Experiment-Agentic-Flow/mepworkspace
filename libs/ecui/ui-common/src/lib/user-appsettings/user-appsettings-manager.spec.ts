@@ -72,7 +72,6 @@ describe(UserAppSettingManager.name, () => {
 
       it('should call getSettings when userAppData is missing', () => {
         const service: UserAppSettingManager = TestBed.inject(UserAppSettingManager);
-        const stateservice: StateService = TestBed.inject(StateService);
 
         jest.spyOn(service, 'getSettings');
 

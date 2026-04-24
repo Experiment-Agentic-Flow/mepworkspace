@@ -1,9 +1,11 @@
 import { Injectable, inject } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
 import { switchMap, catchError, of, map } from 'rxjs';
+import { tap } from 'rxjs/operators';
 import * as FileGenerationActions from './file-generation.actions';
 import * as FileGenerationFeature from './file-generation.reducer';
 import { FileGenerationService } from '../services/file-generation/file-generation.service';
+import { saveAs } from 'file-saver';
 
 @Injectable()
 export class FileGenerationEffects {
@@ -18,6 +20,59 @@ export class FileGenerationEffects {
         console.error('Error', error);
         return of(FileGenerationActions.loadFileGenerationFailure({ error }));
       })
+    )
+  );
+
+  loadExports$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileGenerationActions.loadExports),
+      switchMap(() =>
+        this.fileGenerationService.getExports().pipe(
+          map((exports) => FileGenerationActions.loadExportsSuccess({ exports })),
+          catchError((error) =>
+            of(
+              FileGenerationActions.loadExportsFailure({
+                error: error?.message ?? 'Failed to load exports',
+              })
+            )
+          )
+        )
+      )
+    )
+  );
+
+  createExport$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileGenerationActions.createExport),
+      switchMap(({ exportData }) =>
+        this.fileGenerationService.createExport(exportData).pipe(
+          map((response) => FileGenerationActions.createExportSuccess({ response })),
+          catchError((error) =>
+            of(FileGenerationActions.createExportFailure({ error: error?.message ?? 'Create export failed' }))
+          )
+        )
+      )
+    )
+  );
+
+  downloadFile$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileGenerationActions.downloadFile),
+      switchMap(({ exportId, fileName }) =>
+        this.fileGenerationService.getFileStream(exportId).pipe(
+          tap((fileBlob: Blob) => {
+            if (fileBlob.type === 'application/pdf') {
+              saveAs(fileBlob, fileName);
+            } else {
+              throw new Error(`Unexpected file type: ${fileBlob.type}`);
+            }
+          }),
+          map(() => FileGenerationActions.downloadFileSuccess()),
+          catchError((error) =>
+            of(FileGenerationActions.downloadFileFailure({ error: error?.message ?? 'Download file failed' }))
+          )
+        )
+      )
     )
   );
 
@@ -42,8 +97,8 @@ export class FileGenerationEffects {
   loadManufacturers$ = createEffect(() =>
     this.actions$.pipe(
       ofType(FileGenerationActions.loadManufacturers),
-      switchMap(() =>
-        this.fileGenerationService.getManufacturers().pipe(
+      switchMap(({ publicationKey }) =>
+        this.fileGenerationService.getManufacturers(publicationKey).pipe(
           map((manufacturers) => FileGenerationActions.loadManufacturersSuccess({ manufacturers })),
           catchError((error) =>
             of(

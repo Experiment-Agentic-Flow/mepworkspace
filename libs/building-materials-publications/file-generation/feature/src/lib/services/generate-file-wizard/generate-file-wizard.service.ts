@@ -15,7 +15,7 @@ import { IStepperItem } from '@trimble-oss/moduswebcomponents';
   providedIn: 'root',
 })
 export class GenerateFileWizardService {
-  private router = inject(Router);
+  private readonly router = inject(Router);
 
   private _currentStepIndex: number = 0;
   private _stepperConfig: IStepperItem[] = this.createInitialStepperConfig();
@@ -50,6 +50,7 @@ export class GenerateFileWizardService {
       manufacturer,
       exportParameters: {
         ...model.exportParameters,
+        selectionId: manufacturer?.docSelectKey,
         manufacturerName: manufacturer?.manufacturerName,
         subtitle: manufacturer?.subtitle,
         formatName: manufacturer?.formatName,
@@ -102,14 +103,14 @@ export class GenerateFileWizardService {
     this.router.navigate(['/file-generation/dashboard']);
   }
 
-  generateFile(): void {
+  completeWizard(): void {
     this.markStepAsCompleted(this._currentStepIndex, true);
     this.resetWizardState();
     this.router.navigate(['/file-generation/dashboard']);
   }
 
   isGenerateButtonDisabled(): boolean {
-    const requiredFields = ['publicationType', 'formatId', 'fieldSetId', 'cancelDate'];
+    const requiredFields = ['publicationType', 'formatId', 'fieldSetId'];
     const exportParameters = this._wizardModel().exportParameters;
 
     return !exportParameters || requiredFields.some((field) => !exportParameters[field]);

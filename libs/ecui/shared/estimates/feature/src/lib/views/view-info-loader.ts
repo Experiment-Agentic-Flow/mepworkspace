@@ -3,10 +3,11 @@ import { ViewInfo, ViewInfoType, ViewInfoKeys } from "@hcworkspace/ecui/ui-commo
 import { TranslocoService } from "@jsverse/transloco";
 import { ProjectViewService, ProjectViewDto } from "@hcworkspace/ecui/shared/projects/data-access";
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
-import { DefaultTwineViews, StateService } from "@hcworkspace/ecui/shared/estimates/feature";
+import { DefaultTwineViews } from "@hcworkspace/ecui/shared/estimates/feature";
 import { UserAppSettingManager} from '@hcworkspace/ecui/ui-common';
-import { UserAppDataViewModel, UserDataModelValue, UserAppSettingsViews } from "@hcworkspace/ecui/ui-common-model";
+import { UserDataModelValue, UserAppSettingsViews } from "@hcworkspace/ecui/ui-common-model";
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
+import { map, Observable, take } from "rxjs";
 // a fair bit of this might change as we figure out how viewInfos will be managed, but this
 // is a basic first pass that can be adjusted/extended
 
@@ -24,7 +25,7 @@ export class ViewInfoLoader {
     private clones: ViewInfo[] = [];
 
     private defaultViewId: string = ViewInfoKeys.Takeoff;
-    private userAppData: UserAppDataViewModel = new UserAppDataViewModel();
+    //private userAppData: UserAppDataViewModel = new UserAppDataViewModel();
 
     public projectViewService: ProjectViewService;
     // can set a new method here tpo do fixup on lad
@@ -32,12 +33,9 @@ export class ViewInfoLoader {
 
     constructor(
         private translation: TranslocoService,
-        private userAppSettingManager: UserAppSettingManager,
-        private stateService: StateService) {
-        // userAppData is loaded by TwineEstimateModule as a resolver for :estimateId, so it's ready even before the first estimate
-        this.stateService.userSettings$.subscribe(userAppDataDto => {
-            this.userAppData.loadFromDto(userAppDataDto);
-            this.userAppDataLoaded(this.userAppData);
+        private userAppSettingManager: UserAppSettingManager) {
+        this.userAppSettingManager.getSettingByKeys(FieldPath.nameof<UserDataModelValue>("views")).subscribe((views: UserAppSettingsViews) => {
+            this.userAppDataLoaded(views);
         });
 
         // this should be replaced once we have live costtypes and wbses
@@ -55,24 +53,18 @@ export class ViewInfoLoader {
         return defaultViewsSettings;
     }
 
-    userAppDataLoaded(userAppData: UserAppDataViewModel) {
-        let appDataValue = userAppData.value as UserDataModelValue;
+    userAppDataLoaded(views: UserAppSettingsViews) {
         let saveCleanedSettings = false;
  
-        if (!userAppData.value) {
-            userAppData.value = {};
-            appDataValue = userAppData.value as UserDataModelValue;
-        }
-
-        if (!appDataValue.views) {
-            appDataValue.views = this.getDefaultViewSettings();
+        if (!views) {
+            views = this.getDefaultViewSettings();
             saveCleanedSettings = true;
         }
         
         this.userViews = [];
 
-        if (appDataValue.views.userViews) {
-            appDataValue.views.userViews.forEach(viewInfo => {
+        if (views.userViews) {
+            views.userViews.forEach(viewInfo => {
                 if (viewInfo.type != ViewInfoType.User) {
                     saveCleanedSettings = true;
                 } else {
@@ -86,14 +78,14 @@ export class ViewInfoLoader {
             });
         }
 
-        if ( !appDataValue.views.defaultViewId) {
-            appDataValue.views.defaultViewId = ViewInfoKeys.Takeoff;
+        if (!views.defaultViewId) {
+            views.defaultViewId = ViewInfoKeys.Takeoff;
             saveCleanedSettings = true;
         }
 
-        this.defaultViewId = appDataValue.views.defaultViewId;
+        this.defaultViewId = views.defaultViewId;
         if (saveCleanedSettings) {
-            this.stateService.saveUserSettings(userAppData);
+            this.userAppSettingManager.setSettingByKeys(views, FieldPath.nameof<UserDataModelValue>("views"));
         }
     }
 
@@ -277,6 +269,12 @@ export class ViewInfoLoader {
 
     savePinnedViews(value: {id: string, type: string, name: string}[]) {
         this.setViewsUserSetting(FieldPath.nameof<UserAppSettingsViews>("pinnedViews"), value);
+    }
+
+    getPinnedViews(): Observable<{type: string, name: string, id: string}[]> {
+      return this.userAppSettingManager
+      .getSettingByKeys(FieldPath.nameof<UserDataModelValue>("views"), FieldPath.nameof<UserAppSettingsViews>("pinnedViews"))
+      .pipe(take(1), map((pinnedViews) => Array.isArray(pinnedViews) ? [...pinnedViews] : []));
     }
 
     private setViewsUserSetting(key: string, value: any) {

@@ -1,7 +1,16 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
 .filter-panel {
   display: flex;
   flex-direction: column;
-  height: 100%;
+  flex: 1;
+  min-height: 0;
   overflow: hidden;
 
   .main-search {
@@ -56,15 +65,13 @@
   }
 
   .filter-panel-footer {
-    position: sticky;
-    bottom: 0;
+    flex-shrink: 0;
     display: flex;
     gap: 0.5rem;
     padding: 1rem;
     background: var(--fab-color-surface-primary);
     border-top: 1px solid var(--fab-color-border-default);
     justify-content: flex-end;
-    z-index: 10;
   }
 }
 

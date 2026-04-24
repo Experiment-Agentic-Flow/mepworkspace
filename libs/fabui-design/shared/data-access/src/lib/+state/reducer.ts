@@ -1,8 +1,10 @@
 import { KeyValue } from '@angular/common';
 import { createReducer, on } from '@ngrx/store';
+import { PaginationMetadata } from '@hcworkspace/fabui-design/shared/util';
 import { Project } from '../models/project.model';
 import { Task } from '../models/task.model';
 import { User } from '../models/user.model';
+import { ProjectAggregateStats } from './service';
 import * as DataAccessActions from './actions';
 
 export const FABUI_FEATURE_KEY = 'fabuiDataAccess';
@@ -24,9 +26,8 @@ export interface DataAccessState {
   // The following are currently only used by the Sandbox projects component and will be dropped in the future...
   sampleStrings: string[];
   projects: Project[];
-  totalProjectCount: number;
-  totalActiveProjects: number;
-  totalAvgCompletion: number;
+  pagination: PaginationMetadata | null;
+  stats: ProjectAggregateStats | null;
   users: User[];
   tasks: Task[];
 }
@@ -48,9 +49,8 @@ export const initialState: DataAccessState = {
   // The following are currently only used by the Sandbox projects component and will be dropped in the future...
   sampleStrings: [],
   projects: [],
-  totalProjectCount: 0,
-  totalActiveProjects: 0,
-  totalAvgCompletion: 0,
+  pagination: null,
+  stats: null,
   users: [],
   tasks: [],
 };
@@ -101,18 +101,14 @@ export const dataAccessReducer = createReducer(
     loading: true,
     error: null,
   })),
-  on(
-    DataAccessActions.getProjectsSuccess,
-    (state, { projects, totalCount, totalActiveProjects, totalAvgCompletion, append }) => ({
-      ...state,
-      projects: append ? [...state.projects, ...projects] : projects, // Append if loading more pages
-      totalProjectCount: totalCount,
-      totalActiveProjects: totalActiveProjects,
-      totalAvgCompletion: totalAvgCompletion,
-      loading: false,
-      error: null,
-    })
-  ),
+  on(DataAccessActions.getProjectsSuccess, (state, { response, append }) => ({
+    ...state,
+    projects: append ? [...state.projects, ...response.data] : response.data,
+    pagination: response.pagination,
+    stats: response.meta ?? null,
+    loading: false,
+    error: null,
+  })),
   on(DataAccessActions.getProjectsFailure, (state, { error }) => ({
     ...state,
     loading: false,
@@ -168,6 +164,24 @@ export const dataAccessReducer = createReducer(
     error: null,
   })),
   on(DataAccessActions.createProjectFailure, (state, { error }) => ({
+    ...state,
+    loading: false,
+    error,
+  })),
+
+  // Update Project
+  on(DataAccessActions.updateProject, (state) => ({
+    ...state,
+    loading: true,
+    error: null,
+  })),
+  on(DataAccessActions.updateProjectSuccess, (state, { project }) => ({
+    ...state,
+    projects: state.projects.map((p) => (p.id === project.id ? { ...p, ...project } : p)),
+    loading: false,
+    error: null,
+  })),
+  on(DataAccessActions.updateProjectFailure, (state, { error }) => ({
     ...state,
     loading: false,
     error,
