@@ -63,6 +63,18 @@
         (itemSelect)="onWorkPackageItemSelect($event)"
       >
       </modus-wc-autocomplete>
+      @if (multipleWpConflict(); as conflictingWps) {
+        <div class="wp-conflict-warning">
+          <modus-wc-icon name="warning" decorative size="xs"></modus-wc-icon>
+          <div class="wp-conflict-text">
+            <span class="wp-conflict-message">
+              Selected elements span {{ conflictingWps.length }} work packages:
+            </span>
+            <span class="wp-conflict-names">{{ conflictingWpNames() }}</span>
+            <span class="wp-conflict-hint">Select a work package above to assign this assembly.</span>
+          </div>
+        </div>
+      }
     </div>
   }
 
