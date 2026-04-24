@@ -1,0 +1,229 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { IntegratedDistributorsComponent } from './integrated-distributors.component';
+import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
+import { StateService } from '../application-services/state.service';
+import { of, Subject } from 'rxjs';
+import { ExtractReport as ExtractReportRequest, ExtractTypeEnum, IntegratedDistributor } from '@hcworkspace/admin-assist-portal/app';
+import { TranslocoService } from '@jsverse/transloco';
+import { IntegratedDistributorsGridComponent } from '../components/integrated-distributors-grid/integrated-distributors-grid.component';
+
+describe('IntegratedDistributorsComponent', () => {
+  let failureSubject: Subject<any>;
+  let stateServiceStub: Partial<StateService>;
+  let translocoServiceStub: Partial<TranslocoService>;
+
+  let component: IntegratedDistributorsComponent;
+  let fixture: ComponentFixture<IntegratedDistributorsComponent>;
+
+  let mockIntegratedDistributorsGrid = {
+    exportToExcel: jest.fn()
+  } as Partial<IntegratedDistributorsGridComponent>;
+
+  let mockIntegratedDistributors = [
+    {
+      companyId: 1,
+      companyName: 'Distributor A',
+      directConnectEnabled: false,
+      isIntegratedForPricing: false,
+      isIntegratedForProcurement: false,
+      transactionalBillingEnabled: false
+    } as IntegratedDistributor,
+    {
+      companyId: 2,
+      companyName: 'Distributor B',
+      directConnectEnabled: true,
+      isIntegratedForPricing: false,
+      isIntegratedForProcurement: false,
+      transactionalBillingEnabled: false
+    } as IntegratedDistributor,
+    {
+      companyId: 3,
+      companyName: 'Distributor C',
+      directConnectEnabled: true,
+      isIntegratedForPricing: true,
+      isIntegratedForProcurement: false,
+      transactionalBillingEnabled: false
+    } as IntegratedDistributor,
+    {
+      companyId: 4,
+      companyName: 'Distributor D',
+      directConnectEnabled: true,
+      isIntegratedForPricing: true,
+      isIntegratedForProcurement: true,
+      transactionalBillingEnabled: false
+    } as IntegratedDistributor,
+    {
+      companyId: 5,
+      companyName: 'Distributor E',
+      directConnectEnabled: true,
+      isIntegratedForPricing: true,
+      isIntegratedForProcurement: true,
+      transactionalBillingEnabled: true
+    } as IntegratedDistributor
+  ];
+
+  beforeEach(() => {
+    failureSubject = new Subject();
+
+    stateServiceStub = {
+      showSpinner: jest.fn(),
+      hideSpinner: jest.fn(),
+      showToastMessage: jest.fn(),
+      extractReport: jest.fn(),
+      filterIntegratedDistributors: jest.fn(),
+      integratedDistributorsResults$: new Subject<IntegratedDistributor[]>(),
+      isExtractReportFailure$: failureSubject.asObservable()
+    } as Partial<StateService>;
+
+    translocoServiceStub = {
+      translate: jest.fn().mockReturnValue(of("test-message"))
+    } as Partial<TranslocoService>;
+
+    TestBed.configureTestingModule({
+      declarations: [IntegratedDistributorsComponent],
+      providers: [
+        { provide: StateService, useValue: stateServiceStub },
+        { provide: TranslocoService, useValue: translocoServiceStub },
+        provideZoneChangeDetection()
+      ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(IntegratedDistributorsComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create the component', () => {
+    expect(component).toBeTruthy();
+  });
+
+  describe('ngOnInit', () => {
+    it('should trigger report extraction', () => {
+      const stateService = TestBed.inject(StateService);
+      const expectedRequest: ExtractReportRequest = {
+        extractType: ExtractTypeEnum.IntegratedDistributors,
+        pageNumber: 1,
+        pageSize: 1000
+      };
+
+      const filterIntegratedDistributorsSpy = jest.spyOn(stateService, 'filterIntegratedDistributors');
+      const showSpinnerSpy = jest.spyOn(stateService, 'showSpinner');
+      const extractReportSpy = jest.spyOn(stateService, 'extractReport');
+
+      expect(filterIntegratedDistributorsSpy).toHaveBeenCalledWith(null);
+      expect(showSpinnerSpy).toHaveBeenCalled();
+      expect(extractReportSpy).toHaveBeenCalledWith(expectedRequest);
+    });
+
+    it('should calculate the counters correctly when data is received', () => {
+      const stateService = TestBed.inject(StateService);
+      (stateServiceStub.integratedDistributorsResults$ as any) = of(mockIntegratedDistributors);
+      component.ngOnInit();
+
+      const showSpinnerSpy = jest.spyOn(stateService, 'showSpinner');
+      const hideSpinnerSpy = jest.spyOn(stateService, 'hideSpinner');
+
+      expect(showSpinnerSpy).toHaveBeenCalled();
+      expect(component.integratedDistributors).toEqual(mockIntegratedDistributors);
+      expect(component.integratedDistributorsStats).toEqual({ directConnectEnabled: 4, isIntegratedForPricing: 3, isIntegratedForProcurement: 2, transactionalBillingEnabled: 1 });
+      expect(hideSpinnerSpy).toHaveBeenCalled();
+    });
+
+    it('should not calculate the counters when no data is received', () => {
+      const stateService = TestBed.inject(StateService);
+      (stateServiceStub.integratedDistributorsResults$ as any) = of([]);
+      component.ngOnInit();
+
+      const showSpinnerSpy = jest.spyOn(stateService, 'showSpinner');
+      const hideSpinnerSpy = jest.spyOn(stateService, 'hideSpinner');
+
+      expect(showSpinnerSpy).toHaveBeenCalled();
+      expect(component.integratedDistributors).toEqual([]);
+      expect(component.integratedDistributorsStats).toEqual({ directConnectEnabled: 0, isIntegratedForPricing: 0, isIntegratedForProcurement: 0, transactionalBillingEnabled: 0 });
+      expect(hideSpinnerSpy).not.toHaveBeenCalled();
+    });
+
+    it('should handle isExtractReportFailure$ by hiding spinner and showing toast message', () => {
+      const stateService = TestBed.inject(StateService);
+      const translocoService = TestBed.inject(TranslocoService);
+      const hideSpinnerSpy = jest.spyOn(stateService, 'hideSpinner');
+      const toastSpy = jest.spyOn(stateService, 'showToastMessage');
+      const translateSpy = jest.spyOn(translocoService, 'translate');
+      component.isLoading = true;
+
+      failureSubject.next(true);
+
+      expect(component.isLoading).toBe(false);
+      expect(hideSpinnerSpy).toHaveBeenCalled();
+      expect(translateSpy).toHaveBeenCalledWith('integratedDistributors.failToastMessage');
+      expect(toastSpy).toHaveBeenCalled();
+    });
+
+    it('should call filterIntegratedDistributors when searchSubject emits a value', (done) => {
+      const stateService = TestBed.inject(StateService);
+      const filterSpy = jest.spyOn(stateService, 'filterIntegratedDistributors');
+      const searchQuery = 'New Distributor';
+
+      component.searchChanged({ target: { value: searchQuery } });
+
+      expect(filterSpy).not.toHaveBeenCalledWith({ companyFilter: searchQuery });
+
+      setTimeout(() => {
+        expect(filterSpy).toHaveBeenCalledWith({ companyFilter: searchQuery });
+        done();
+      }, 305);
+    });
+
+    it('should not call filterIntegratedDistributors if the same search value is emitted twice', (done) => {
+      const stateService = TestBed.inject(StateService);
+      const filterSpy = jest.spyOn(stateService, 'filterIntegratedDistributors');
+      const searchQuery = 'Same Value';
+
+      component.searchChanged({ target: { value: searchQuery } });
+
+      setTimeout(() => {
+        component.searchChanged({ target: { value: searchQuery } });
+      }, 100);
+
+      setTimeout(() => {
+        expect(filterSpy).toHaveBeenCalledTimes(2);
+        done();
+      }, 500);
+    });
+  });
+
+  describe('ngOnDestroy', () => {
+    it('should emit and complete the unsubscribe subject to clean up subscriptions', () => {
+      const nextSpy = jest.spyOn((component as any).unsubscribe$, 'next');
+      const completeSpy = jest.spyOn((component as any).unsubscribe$, 'complete');
+
+      component.ngOnDestroy();
+
+      expect(nextSpy).toHaveBeenCalled();
+      expect(completeSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('searchChanged', () => {
+    it('should emit search subject', () => {
+      const nextSpy = jest.spyOn((component as any).searchSubject$, 'next');
+      const searchQuery = 'Test Search';
+
+      component.searchChanged({ target: { value: searchQuery } });
+
+      expect(nextSpy).toHaveBeenCalledWith(searchQuery);
+    });
+  });
+
+  describe('onExportClick', () => {
+    it('should emit search subject', () => {
+      component.integratedDistributorshGrid = mockIntegratedDistributorsGrid as IntegratedDistributorsGridComponent;
+      const exportToExcelSpy = jest.spyOn(component.integratedDistributorshGrid, 'exportToExcel');
+
+      component.onExportClick();
+
+      expect(exportToExcelSpy).toHaveBeenCalled();
+    });
+  });
+});

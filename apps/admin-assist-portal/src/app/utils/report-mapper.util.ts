@@ -20,12 +20,12 @@ export class ReportMapper {
   ): any {
     if (!report?.resultSets || report.resultSets.length === 0) return [];
 
-    const isMulti = Array.isArray(classesOrClass);
+    const multipleSets = Array.isArray(classesOrClass);
 
     const mappedData = report.resultSets.map((resultSet, index) => {
-      const RowClass = isMulti ? classesOrClass[index] : classesOrClass;
+      const rowClass = multipleSets ? classesOrClass[index] : classesOrClass;
 
-      if (!RowClass) {
+      if (!rowClass) {
         console.warn(`No mapping class provided for result set index ${index}`);
         return resultSet.rows;
       }
@@ -35,9 +35,9 @@ export class ReportMapper {
         fieldMap[field.name] = index;
       });
 
-      return resultSet.rows.map((row: any[]) => new RowClass(row, fieldMap));
+      return resultSet.rows.map((row: any[]) => new rowClass(row, fieldMap));
     });
 
-    return (!isMulti && mappedData.length === 1) ? mappedData[0] : mappedData;
+    return (!multipleSets && mappedData.length === 1) ? mappedData[0] : mappedData;
   }
 }

@@ -1,7 +1,7 @@
 import { Injectable } from "@angular/core";
 import { createColumnOptions } from "@hcworkspace/shared/user-interface/mep-grid";
 import { TranslocoService } from '@jsverse/transloco';
-import { UrlCellTemplateComponent } from "../templates/url-cell-templace.component";
+import { UrlCellTemplateComponent } from "../templates/url-cell-template.component";
 import { DateTimeCellTemplateComponent } from "../templates/date-time-cell-template.component";
 import { BadgeCellTemplateComponent } from "../templates/badge-cell-template.component";
 

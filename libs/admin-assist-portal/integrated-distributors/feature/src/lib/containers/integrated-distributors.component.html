@@ -13,7 +13,7 @@
     </div>
 
     <modus-wc-card layout="vertical" padding="normal">
-      <form [formGroup]="searchFormGroup" class="flex-row gap-10">
+      <div class="flex-row gap-10">
         <modus-wc-text-input
           input-id="company"
           name="company"
@@ -24,17 +24,17 @@
           size="md"
           type="text"
           class="company-input"
-          [value]="companyControl?.value"
+          [value]="searchValue"
           (inputChange)="searchChanged($event)">
             <modus-wc-icon slot="custom-icon" name="search" size="sm"></modus-wc-icon>
         </modus-wc-text-input>
 
-        <modus-wc-button id="filters" aria-label="Filters" (click)="onFilterClick()" size="sm" class="filter-button" color="tertiary" variant="outlined">
+        <modus-wc-button id="filters" aria-label="Filters" size="sm" class="filter-button" color="tertiary" variant="outlined">
           <modus-wc-icon decorative="" name="filter" size="xs"></modus-wc-icon>
           {{ t('filterBtn') }}
           <modus-wc-icon decorative="" name="toggle_right_panel" size="xs"></modus-wc-icon>
         </modus-wc-button>
-      </form>
+      </div>
     </modus-wc-card>
 
     <div class="info-card-container">
