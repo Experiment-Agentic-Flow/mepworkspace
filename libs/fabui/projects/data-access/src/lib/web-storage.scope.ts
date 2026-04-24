@@ -2,9 +2,6 @@ import { Provider } from '@angular/core';
 import { WEB_STORAGE_SCOPE, WebStorageBehavior, WebStorageContext } from '@hcworkspace/fabui/shared/web-storage/model';
 import { KeywordSearchField, Project, SortFieldKey, SortOrder } from '@hcworkspace/fabui/projects/model';
 
-type ProjectSightMode = 'none' | 'create' | 'link';
-type TrimbleConnectMode = 'create' | 'link';
-
 export interface ProjectListFilterState {
   viewMode: 'grid' | 'list' | 'table';
   searchTerm: string;

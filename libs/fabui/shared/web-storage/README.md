@@ -10,7 +10,7 @@ Wraps `sessionStorage` and `localStorage` behind a unified service with optional
 | Nx project | Import path | Purpose |
 |---|---|---|
 | `fabui-shared-web-storage-model` | `@hcworkspace/fabui/shared/web-storage/model` | Shared types and DI tokens |
-| `fabui-shared-web-storage-data-access` | `@hcworkspace/fabui/shared/web-storage/data-access` | `WebStorageService`, `provideWebStorage()`, and `WebStorageDataAccessConfig` |
+| `fabui-shared-web-storage-data-access` | `@hcworkspace/fabui/shared/web-storage/data-access` | `WebStorageService`, `WebStorageIdentityService`, `provideWebStorage()`, and `WebStorageDataAccessConfig` |
 
 ---
 
@@ -40,28 +40,34 @@ interface WebStorageContext<T> {
 
 ### Key format and tenant/user scoping
 
-Every key is stored as `{contextPrefix}--c:{context.key}`.
+Every key is stored as `{contextPrefix}--c:{context.key}--b:{BEHAVIOR}`.  
+The behavior segment (`--b:SESSION`, `--b:LOCAL`, or `--b:HYBRID`) ensures that two contexts with the same `key` but different behaviors never collide in storage.  
 The context prefix is built **per context** from `keyPrefix`, `tenantId`, and `userId`
 according to the `includeTenant` / `includeUser` flags on the context:
 
 | `includeTenant` | `includeUser` | Context prefix | Full key example |
 |---|---|---|---|
-| `false` / omitted | `false` / omitted | `keyPrefix` | `fabui--c:projects.project-list.filter` |
-| `true` | `false` / omitted | `keyPrefix--t:{tenantId}` | `fabui--t:myshop--c:projects.project-list.filter` |
-| `false` / omitted | `true` | `keyPrefix--u:{userId}` | `fabui--u:mike--c:projects.project-list.filter` |
-| `true` | `true` | `keyPrefix--t:{tenantId}--u:{userId}` | `fabui--t:myshop--u:mike--c:projects.project-list.filter` |
+| `false` / omitted | `false` / omitted | `keyPrefix` | `fabui--c:projects.project-list.filter--b:HYBRID` |
+| `true` | `false` / omitted | `keyPrefix--t:{tenantId}` | `fabui--t:myshop--c:projects.project-list.filter--b:HYBRID` |
+| `false` / omitted | `true` | `keyPrefix--u:{userId}` | `fabui--u:mike--c:projects.project-list.filter--b:HYBRID` |
+| `true` | `true` | `keyPrefix--t:{tenantId}--u:{userId}` | `fabui--t:myshop--u:mike--c:projects.project-list.filter--b:HYBRID` |
+
+`tenantId` and `userId` values are URL-encoded via `encodeURIComponent` before being embedded in the key.
 
 By default (flags omitted or `false`) the key contains **no** tenant or user segment,
 making the value accessible across all tenants and users — useful for shared UI preferences
 or cross-tenant contexts. Set `includeTenant: true` and/or `includeUser: true` only on
 contexts that must be isolated per tenant or user.
 
-`tenantId` and `userId` are read dynamically on every operation — they can be mutated on
-the config object after the service is created (e.g. after login) without recreating the service.
+> **Guard behaviour:** when `includeTenant: true` but `tenantId` is `null` (or `includeUser: true` but `userId` is `null`), the key resolves to an empty string and all operations (`get`, `set`, `remove`) are no-ops until valid identity values are provided.
+
+`tenantId` and `userId` are read dynamically on every operation from `WebStorageIdentityService` — they can be updated after login by calling `identityService.update()` without recreating the service.
 
 ## Setup
 
 ### 1 — Register the provider in `AppModule`
+
+`WebStorageDataAccessConfig` now only holds `keyPrefix`. Identity (`tenantId` / `userId`) is managed separately by `WebStorageIdentityService`.
 
 ```ts
 // apps/fabui/src/app/module-configs/web-storage.config.ts
@@ -69,8 +75,6 @@ import { WebStorageDataAccessConfig } from '@hcworkspace/fabui/shared/web-storag
 
 export const webStorageConfig: WebStorageDataAccessConfig = {
   keyPrefix: 'fabui',
-  tenantId: null,   // updated after login
-  userId: null,     // updated after login
 };
 
 // apps/fabui/src/app/app.module.ts
@@ -86,12 +90,20 @@ export class AppModule {}
 
 `provideWebStorage()` uses `makeEnvironmentProviders` and must be placed in `providers`, not `imports`.
 
-After the user authenticates, mutate the config object directly — the service picks up the new values on the next operation without any restart:
+After the user authenticates, inject `WebStorageIdentityService` and call `update()` to atomically set both fields — the service picks up the new values on the next operation without any restart:
 
 ```ts
 // e.g. inside an auth effect / login handler
-webStorageConfig.tenantId = loggedInUser.tenantId;
-webStorageConfig.userId   = loggedInUser.id;
+import { WebStorageIdentityService } from '@hcworkspace/fabui/shared/web-storage/data-access';
+
+// inject in a service or effect
+private readonly webStorageIdentity = inject(WebStorageIdentityService);
+
+// on login
+this.webStorageIdentity.update(loggedInUser.tenantId, loggedInUser.id);
+
+// on logout
+this.webStorageIdentity.update(null, null);
 ```
 
 ### 2 — Declare storage contexts and register `WEB_STORAGE_SCOPE` providers
@@ -122,6 +134,31 @@ export const projectsWebStorageScopeProviders: Provider[] = [
   { provide: WEB_STORAGE_SCOPE, useValue: PROJECT_WIZARD_FORM_DATA_CONTEXT, multi: true },
   { provide: WEB_STORAGE_SCOPE, useValue: PROJECT_LIST_FILTER_CONTEXT, multi: true },
 ];
+```
+
+---
+
+## API — `WebStorageIdentityService`
+
+Manages the active `tenantId` / `userId` pair used to scope storage keys.  
+Provided in root; inject it wherever identity needs to be updated (auth effects, login handlers).
+
+### `tenantId: Signal<string | null>`
+### `userId: Signal<string | null>`
+
+Read-only computed signals reflecting the current identity.
+
+### `update(tenantId, userId): void`
+
+Atomically replaces both identity fields. Pass `null` to either argument to clear that field (e.g. on logout).  
+Because both values are updated in a single `signal.set()`, derived signals and in-flight operations always see a consistent pair.
+
+```ts
+// Set after login
+identityService.update(loggedInUser.tenantId, loggedInUser.id);
+
+// Clear on logout
+identityService.update(null, null);
 ```
 
 ---
@@ -244,9 +281,8 @@ It monitors **both** `localStorage` and `sessionStorage` storage areas. When an 
 (another tab, an iframe, or a popup opened from the same origin) modifies a key that matches a watched
 context, the corresponding `watch()` signal is updated automatically — no polling required.
 
-Key matching is **context-aware**: the expected storage key is rebuilt from the context's own
-`includeTenant` / `includeUser` flags on every event, so a context with `includeTenant: false`
-correctly matches `fabui--c:some-key` even when a `tenantId` is configured at the app level,
+Key matching is **context-aware**: the expected storage key (including the `--b:{BEHAVIOR}` suffix) is rebuilt from the context on every event, so a context with `includeTenant: false`
+correctly matches `fabui--c:some-key--b:LOCAL` even when a `tenantId` is configured at the app level,
 while a context with `includeTenant: true` only matches keys that include the current tenant segment.
 
 
@@ -277,14 +313,17 @@ npx nx test fabui-shared-web-storage-data-access
 Key test scenarios:
 
 - `Session` / `Local` / `Hybrid` read–write isolation
+- `Session` and `Local` contexts sharing the same `key` are fully independent (distinct `--b:` suffixes)
 - JSON corruption → `undefined` returned
-- `watch()` signal reactivity (set, remove, cross-tab `StorageEvent`)
-- Graceful handling of unavailable storage APIs
+- `watch()` signal reactivity (set, remove, cross-tab `StorageEvent` for both `localStorage` and `sessionStorage`)
+- Graceful handling of unavailable storage APIs (localStorage or sessionStorage, or both)
 - Listener cleanup on service destruction
+- Value exceeding `MAX_VALUE_CHARS` is silently dropped; in-memory signal is not updated
 - Compound prefix: key format for all `tenantId`/`userId` combinations
 - Data isolation between tenants and between users within the same tenant
-- Dynamic `tenantId`/`userId` update after service creation
+- Dynamic `tenantId`/`userId` update via `WebStorageIdentityService.update()` without recreating the service
 - `StorageEvent` routing with compound prefix (valid match and prefix mismatch)
 - Context-level `includeTenant` / `includeUser` flags: key format for all flag combinations
 - Cross-tenant/cross-user data sharing when flags are omitted or `false`
 - Cross-tab `StorageEvent` routing respects context-level flags (not app-level prefix)
+- No-op guard: operations with `includeTenant: true` / `includeUser: true` when the corresponding identity value is `null`
