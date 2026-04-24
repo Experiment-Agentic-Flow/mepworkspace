@@ -47,12 +47,12 @@ describe('RestoreDrawingComponent', () => {
     return component;
   }
 
-  describe('onPopupHidden', () => {
+  describe('closeDialog', () => {
     it('should emit done when not in progress', () => {
       createComponent();
       jest.spyOn(component.done, 'emit');
 
-      component.onPopupHidden();
+      component.closeDialog();
 
       expect(component.done.emit).toHaveBeenCalled();
     });
@@ -62,17 +62,20 @@ describe('RestoreDrawingComponent', () => {
       component.inProgress.set(true);
       jest.spyOn(component.done, 'emit');
 
-      component.onPopupHidden();
+      component.closeDialog();
 
       expect(component.done.emit).not.toHaveBeenCalled();
     });
   });
 
   describe('restoreDrawing', () => {
-    it('should be callable without error', () => {
+    it('should log a message when called', () => {
       createComponent();
+      jest.spyOn(console, 'log').mockImplementation(() => undefined);
 
-      expect(() => component.restoreDrawing()).not.toThrow();
+      component.restoreDrawing();
+
+      expect(console.log).toHaveBeenCalledWith('Restore drawing version clicked');
     });
   });
 });

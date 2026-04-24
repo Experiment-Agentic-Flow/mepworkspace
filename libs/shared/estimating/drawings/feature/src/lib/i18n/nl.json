@@ -308,7 +308,8 @@
   },
   "restoreDrawing": {
     "title": "Versie herstellen",
-    "restoreWarning": "Als u een versie herstelt, worden de annotaties naar de geselecteerde versie verplaatst en wordt de huidige versie als een aparte tekening opgeslagen. <br/><br/> Weet u zeker dat u wilt doorgaan?",   
+    "restoreWarning": "Als u een versie herstelt, worden de annotaties naar de geselecteerde versie verplaatst en wordt de huidige versie als een aparte tekening opgeslagen.",
+    "restoreContinueQuestion": "Weet u zeker dat u wilt doorgaan?",
     "cancel": "Annuleren",
     "submitButtonText": "Versie herstellen"
   }

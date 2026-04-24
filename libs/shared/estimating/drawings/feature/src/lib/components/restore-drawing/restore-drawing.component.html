@@ -1,5 +1,5 @@
 @if (inProgress()) {
-  <div data-test-id="downloadDrawingsSpinner" [mepSpinner]="true" mepSpinnerSize="large"></div>
+  <div data-test-id="restoreDrawingsSpinner" [mepSpinner]="true" mepSpinnerSize="large"></div>
 } @else {
   <dx-popup
     #popup
@@ -10,7 +10,6 @@
     [showCloseButton]="false"
     height="auto"
     width="auto"
-    (onHidden)="onPopupHidden()"
   >
     <main>
       <div class="version-transition">
@@ -18,16 +17,15 @@
         <img src="/assets/estimation/images/arrow-next.svg" class="arrow-image"/>
         <span class="version-chip">{{ previousDrawing().versionText || 'v' + previousDrawing().versionNumber }}</span>
       </div>
-      <p [innerHTML]="t('restoreWarning')"></p>
-      
-      
+      <p>{{ t('restoreWarning') }}</p>
+      <p>{{ t('restoreContinueQuestion') }}</p>
     </main>
 
     <footer>
-      <button data-test-id="cancelExportDrawings" (click)="popup.visible = false" class="theme-button-outline">
+      <button data-test-id="cancelRestoreDrawings" (click)="closeDialog()" class="theme-button-outline" type="button">
         {{ t('cancel') }}
       </button>
-      <button data-test-id="submitRestoreDrawing" (click)="restoreDrawing()" class="theme-button-primary btn-primary">
+      <button data-test-id="submitRestoreDrawing" (click)="restoreDrawing()" class="theme-button-primary btn-primary" type="button">
         {{ t('submitButtonText') }}
       </button>
     </footer>
