@@ -54,5 +54,11 @@
     "includedItems": "Enthaltene Artikel",
     "panelTitle": "[Takeoff Specialized Assembly]",
     "workBreakdownTitle": "Arbeitsstrukturen"
+  },
+  "assemblyTotalPricingAndLabor": {
+    "title": "Pricing & Labor",
+    "totalPrice": "Gesamtpreis",
+    "hrs": "Std",
+    "totalLabor": "Gesamtarbeit"
   }
 }

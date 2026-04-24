@@ -50,7 +50,7 @@
   "baseAssemblyStage": {
     "parallelRuns": "Runs parallèles"
   },
-   "specializedTakeoffPanel": {
+  "specializedTakeoffPanel": {
     "accessoriesTitle": "Accessoires",
     "add": "Ajouter",
     "footerLabor": "Main d'œuvre (h)",
@@ -58,5 +58,11 @@
     "includedItems": "Articles inclus",
     "panelTitle": "Takeoff Specialized Assembly",
     "workBreakdownTitle": "Subdivisions"
-   }
+  },
+  "assemblyTotalPricingAndLabor": {
+    "title": "Pricing & Labor",
+    "totalPrice": "Prix total",
+    "hrs": "hrs",
+    "totalLabor": "Total de la main d'œuvre"
+  }
 }
