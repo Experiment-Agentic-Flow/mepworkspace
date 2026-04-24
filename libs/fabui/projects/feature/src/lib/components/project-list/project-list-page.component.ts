@@ -108,9 +108,8 @@ export class ProjectListPageComponent {
   });
 
   constructor() {
-    const storedState = this.webStorage.get(PROJECT_LIST_FILTER_CONTEXT);
-
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
+      const storedState = this.webStorage.get(PROJECT_LIST_FILTER_CONTEXT);
       this.syncingFromUrl.set(true);
 
       const viewMode = params.get('view');
