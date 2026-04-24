@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, effect, inject, input, InputSignal, OnInit, output, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, InputSignal, OnInit, output, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ProjectsFacade as FabuiProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
@@ -139,12 +139,14 @@ export class ProjectWizardIntegrationsComponent implements OnInit {
       const draft = this.project();
       const draftProjectId = draft.id ?? undefined;
 
-      // Reset chooser and sync confirmed state when project changes
-      if (this.lastHydratedProjectId() !== draftProjectId) {
-        this.lastHydratedProjectId.set(draftProjectId);
-        this.isChoosingTrimbleConnectProject.set(false);
-        this.confirmedTrimbleProjectId.set(draft.trimbleConnect?.projectId ?? null);
-      }
+      untracked(() => {
+        // Reset chooser and sync confirmed state when project changes.
+        if (this.lastHydratedProjectId() !== draftProjectId) {
+          this.lastHydratedProjectId.set(draftProjectId);
+          this.isChoosingTrimbleConnectProject.set(false);
+          this.confirmedTrimbleProjectId.set(draft.trimbleConnect?.projectId ?? null);
+        }
+      });
 
       const linkedTrimbleProjectId = this.resolveLinkedTrimbleProjectId(draft);
 
@@ -167,8 +169,9 @@ export class ProjectWizardIntegrationsComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.sharedProjectsFacade.loadCustomerProjects();
-    this.projectsFacade.getTCProjects(this.getTcProjectsCorrelation);
+    if (!this.resolveLinkedTrimbleProjectId(this.project())) {
+      this.projectsFacade.getTCProjects(this.getTcProjectsCorrelation);
+    }
   }
 
   onTrimbleConnectModeChange(mode: TrimbleConnectMode, event: CustomEvent<InputEvent>): void {
@@ -249,6 +252,11 @@ export class ProjectWizardIntegrationsComponent implements OnInit {
     // Restore to confirmed (persisted) state only, not draft.
     const confirmedTrimbleProjectId = this.confirmedTrimbleProjectId();
     const trimbleConnectMode: TrimbleConnectMode = confirmedTrimbleProjectId ? 'link' : 'create';
+    const revertedFormValue = {
+      ...this.form.getRawValue(),
+      trimbleConnectMode,
+      trimbleConnectLinkedProjectId: confirmedTrimbleProjectId,
+    };
 
     this.isChoosingTrimbleConnectProject.set(false);
 
@@ -261,7 +269,7 @@ export class ProjectWizardIntegrationsComponent implements OnInit {
     );
     this.syncTrimbleConnectLinkingState(trimbleConnectMode, false);
     this.clearTrimbleConnectDirtyState();
-    this.valueChange.emit(this.mapFormValueToProject(this.form.getRawValue()));
+    this.valueChange.emit(this.mapFormValueToProject(revertedFormValue));
   }
 
   onProjectSightLinkedProjectChange(event: CustomEvent<InputEvent>): void {
