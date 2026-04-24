@@ -58,7 +58,7 @@
             <span class="info-card-current-number">{{ integratedDistributorsStats.directConnectEnabled }}</span>
             <span class="info-card-total-number">/ {{ integratedDistributors.length }}</span>
           </div>
-          <span>{{ integratedDistributorsStats.directConnectEnabled / integratedDistributors.length | percent:'1.0-0' }}</span>
+          <span>{{ integratedDistributors.length > 0 ? (integratedDistributorsStats.directConnectEnabled / integratedDistributors.length | percent:'1.0-0') : '0%' }}</span>
         </div>
       </modus-wc-card>
 
@@ -72,7 +72,7 @@
             <span class="info-card-current-number">{{ integratedDistributorsStats.isIntegratedForPricing }}</span>
             <span class="info-card-total-number">/ {{ integratedDistributors.length }}</span>
           </div>
-          <span>{{ integratedDistributorsStats.isIntegratedForPricing / integratedDistributors.length | percent:'1.0-0' }}</span>
+          <span>{{ integratedDistributors.length > 0 ? (integratedDistributorsStats.isIntegratedForPricing / integratedDistributors.length | percent:'1.0-0') : '0%' }}</span>
         </div>
       </modus-wc-card>
 
@@ -86,7 +86,7 @@
             <span class="info-card-current-number">{{ integratedDistributorsStats.isIntegratedForProcurement }}</span>
             <span class="info-card-total-number">/ {{ integratedDistributors.length }}</span>
           </div>
-          <span>{{ integratedDistributorsStats.isIntegratedForProcurement / integratedDistributors.length | percent:'1.0-0' }}</span>
+          <span>{{ integratedDistributors.length > 0 ? (integratedDistributorsStats.isIntegratedForProcurement / integratedDistributors.length | percent:'1.0-0') : '0%' }}</span>
         </div>
       </modus-wc-card>
 
@@ -100,7 +100,7 @@
             <span class="info-card-current-number">{{ integratedDistributorsStats.transactionalBillingEnabled }}</span>
             <span class="info-card-total-number">/ {{ integratedDistributors.length }}</span>
           </div>
-          <span>{{ integratedDistributorsStats.transactionalBillingEnabled / integratedDistributors.length | percent:'1.0-0' }}</span>
+          <span>{{ integratedDistributors.length > 0 ? (integratedDistributorsStats.transactionalBillingEnabled / integratedDistributors.length | percent:'1.0-0') : '0%' }}</span>
         </div>
       </modus-wc-card>
     </div>

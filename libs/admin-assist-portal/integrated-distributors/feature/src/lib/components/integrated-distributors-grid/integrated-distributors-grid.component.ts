@@ -52,7 +52,7 @@ export class IntegratedDistributorsGridComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    this.branchSearchTranslocoLoadService.isTranslationLoaded$.subscribe(() => {
+    this.branchSearchTranslocoLoadService.isTranslationLoaded$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.setupGridOptions();
       this.setupDataSource();
     });
@@ -60,6 +60,7 @@ export class IntegratedDistributorsGridComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
+    this.unsubscribe$.complete();
   }
 
   setupGridOptions(): void {
