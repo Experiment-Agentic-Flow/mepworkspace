@@ -70,6 +70,19 @@
           }
         </form>
       </div>
+      @if (isAdderMode()) {
+        <div>
+          <label class="theme-input-label">{{ t('endPointAdder') }}</label>
+          <input
+            id="endpoint-adder-input"
+            type="number"
+            class="theme-input"
+            min="0.0"
+            [value]="endPointAdder()"
+            (change)="onChangeEndpointAdder($event.target['value'])"
+          />
+        </div>
+      }
     } @else {
       <div id="annotation-set-as-endpoint-container" (click)="setShowAddEndpointPopup(true)">
         <i class="ticons small-icon endpointIcon"></i>

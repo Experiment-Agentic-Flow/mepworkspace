@@ -40,6 +40,7 @@
     "setAsEndpoint": "Set as endpoint",
     "endPointName": "Endpoint name",
     "endPointNameRequired": "Endpoint name is required",
+    "endPointAdder": "Endpoint adder",
     "style": "Style",
     "layer": "Layer",
     "highlighter": "Freehand Highlighter",

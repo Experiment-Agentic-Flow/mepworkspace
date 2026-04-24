@@ -40,6 +40,7 @@
     "setAsEndpoint": "Instellen als eindpunt",
     "endPointName": "Eindpuntnaam",
     "endPointNameRequired": "Eindpuntnaam is vereist",
+    "endPointAdder": "Eindpunt absolute hoogte",
     "style": "Stijl",
     "layer": "Laag",
     "highlighter": "Vrije hand markeerstift",
