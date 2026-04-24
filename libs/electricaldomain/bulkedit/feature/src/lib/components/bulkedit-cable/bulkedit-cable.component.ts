@@ -56,7 +56,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
    */
     private readonly multiEditColumns = ['name', 'description', 'cableTypeId', 'installationMethodId', 'euroClassification', 'connectionType',
     'cableNeutralSettingValue', 'length', 'temperature', 'distance', 'ciMode', 'ciOverride', 'sizeValue', 'earthFaultValue',
-    'compliesTo5226201Or5226204', 'compliesTo5226202Or5226203', 'compliesTo5226204', 'soilThermalResistivityValue',
+    'compliesTo5226201Or5226204', 'compliesTo5226202Or5226203', 'compliesTo5226204', 'depthOfLay', 'soilThermalResistivityValue',
     'configurationValue', 'conduitTrunkingMaterialValue'] as const;
 
   /**
@@ -211,6 +211,10 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       // Whether the neutral setting is available for this cable
       cableNeutralSettingAvailable: cable.cableNeutralSettingDisplayName?.available ?? false,
 
+      depthOfLay: (cable.displayableInGroundProperties?.depthOfLayAvailable ?? false)
+        ? cable.inGroundProperties?.depthOfLay ?? null
+        : null,
+      depthOfLayAvailable: cable.displayableInGroundProperties?.depthOfLayAvailable ?? false,
       soilThermalResistivityValue: (cable.displayableInGroundProperties?.soilThermalResistivitySelOptionsAvailable ?? false)
         ? (cable.inGroundProperties?.soilThermalResistivity ?? null)
         : null,
@@ -366,10 +370,21 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       },
 
       {
+        dataField: 'depthOfLay',
+        caption: 'Depth of Lay (m)',
+        allowEditing: true,
+        width: 80,
+        minWidth: 80,
+        calculateDisplayValue: (rowData: any) => {
+          if (!rowData?.depthOfLayAvailable) return '';
+          return rowData.depthOfLay != null ? rowData.depthOfLay : '';
+        }
+      },
+      {
         dataField: 'soilThermalResistivityValue',
         caption: 'Soil Thermal Resistivity (K.m/W)',
         allowEditing: true,
-        width: 120,
+        width: 115,
         minWidth: 110,
         lookup: {
           dataSource: [],
@@ -464,7 +479,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
             allowEditing: true,
             width: 80,
             minWidth: 60,
-            dataType: 'number',
             calculateDisplayValue: (rowData: any) => {
               if (!rowData?.isThermalInsulationAvailable) return '';
               if (rowData.ciMode !== 'Manual') return '';  // Auto → blank for now
@@ -795,6 +809,11 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       };
     }
 
+    if (event.dataField === 'depthOfLay' && !event.row?.data?.depthOfLayAvailable) {
+      event.cancel = true;
+      return;
+    }
+
     if (event.dataField === 'soilThermalResistivityValue') {
       if (!event.row?.data?.soilThermalResistivityAvailable) {
         event.cancel = true;
@@ -980,9 +999,14 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       };
     }
 
+    // Depth of Lay
+    if ('depthOfLay' in newData) {
+      patch.inGroundProperties = { ...patch.inGroundProperties, depthOfLay: newData.depthOfLay };
+    }
+
     // Soil Thermal Resistivity
     if ('soilThermalResistivityValue' in newData) {
-      patch.inGroundProperties = { soilThermalResistivity: newData.soilThermalResistivityValue };
+      patch.inGroundProperties = { ...patch.inGroundProperties, soilThermalResistivity: newData.soilThermalResistivityValue };
     }
 
     // Temperature
@@ -992,13 +1016,14 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
 
     // Distance
     if ('distance' in newData) {
-      patch.thermalInsulation = { distance: newData.distance };
+      patch.thermalInsulation = { ...patch.thermalInsulation, distance: newData.distance };
     }
 
     // Ci Mode
     if ('ciMode' in newData) {
       const isManual = newData.ciMode === 'Manual';
       patch.thermalInsulation = {
+        ...patch.thermalInsulation,
         shouldOverrideCi: isManual,
         // Remark: one could argue that this could be a feature,
         //         basically changing the Ci Mode in MultiEdit would have consequences for the Ci Override.
@@ -1011,7 +1036,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
     // Ci Override
     if ('ciOverride' in newData) {
       patch.thermalInsulation = {
-        ...(patch.thermalInsulation ?? {}),
+        ...patch.thermalInsulation,
         shouldOverrideCi: true,
         overrideCi: newData.ciOverride,
       };
@@ -1107,6 +1132,9 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
           // Skip rows where Neutral Setting is not available
           if ('cableNeutralSettingValue' in newData && !otherCable.cableNeutralSettingDisplayName?.available) continue;
 
+          // Skip rows where Depth of Lay is not available
+          if ('depthOfLay' in newData && !otherCable.displayableInGroundProperties?.depthOfLayAvailable) continue;
+
           // Skip rows where Soil Thermal Resistivity is not available
           if ('soilThermalResistivityValue' in newData && !otherCable.displayableInGroundProperties?.soilThermalResistivitySelOptionsAvailable) continue;
 
@@ -1183,7 +1211,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       ? (codes.length ? ' ' + codes.map(c => `(${c})`).join(' ') : '')
       : (codes ? ' ' + codes : '');
     if (description && material) {
-      return `${description} ${material} ${codesText}`;
+      return `${description} ${material}${codesText}`;
     }
     return (description || material || '') + codesText;
   }
@@ -1230,7 +1258,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       sizeValue: rowData['sizeValue'] ?? null,
       cableNeutralSettingValue: rowData['cableNeutralSettingValue'] ?? null,
       configurationValue: rowData['configurationValue'] ?? null,
-      conduitTrunkingMaterial: rowData['conduitTrunkingMaterial'] ?? null,
+      conduitTrunkingMaterialValue: rowData['conduitTrunkingMaterialValue'] ?? null,
     };
     return JSON.stringify(relevantFields);
   }
@@ -1387,14 +1415,16 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       complianceRules: (() => {
         const rules = { ...originalCable?.complianceRules };
 
-        if (rowData['compliesTo5226201Or5226204'] !== '') {
+        if (rowData['compliesTo5226201Or5226204'] != null && rowData['compliesTo5226201Or5226204'] !== '') {
           rules.concealedInCeilingsOrFloorsComplianceRule = {
-            ...(rules.concealedInCeilingsOrFloorsComplianceRule ?? {}),
+            ...rules.concealedInCeilingsOrFloorsComplianceRule,
             compliesTo5226201Or5226204: rowData['compliesTo5226201Or5226204'] === 'Yes'
           };
         }
-        if (rowData['compliesTo5226202Or5226203'] !== '' || rowData['compliesTo5226204'] !== '') {
+        if ((rowData['compliesTo5226202Or5226203'] != null && rowData['compliesTo5226202Or5226203'] !== '') ||
+          (rowData['compliesTo5226204'] != null && rowData['compliesTo5226204'] !== '')) {
           rules.concealedInWallsOrPartitionsComplianceRule = {
+            ...rules.concealedInWallsOrPartitionsComplianceRule,
             compliesTo5226202Or5226203:
               rowData['compliesTo5226202Or5226203'] !== ''
                 ? rowData['compliesTo5226202Or5226203'] === 'Yes'
@@ -1408,16 +1438,22 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         return rules;
       })(),
       deratingOverrides: originalCable?.deratingOverrides,
-      inGroundProperties: rowData['soilThermalResistivityValue'] != null
-        ? { ...originalCable?.inGroundProperties, soilThermalResistivity: rowData['soilThermalResistivityValue'] }
-        : originalCable?.inGroundProperties,
-      thermalInsulation: (rowData['ciMode'] != null || rowData['ciOverride'] != null || rowData['distance'] != null)
+      inGroundProperties: (rowData['depthOfLay'] != null || rowData['soilThermalResistivityValue'] != null)
         ? {
-            ...originalCable?.thermalInsulation,
-            shouldOverrideCi: rowData['ciMode'] === 'Manual',
-            overrideCi: rowData['ciOverride'] ?? originalCable?.thermalInsulation?.overrideCi ?? 0,
-            distance: rowData['distance'] ?? originalCable?.thermalInsulation?.distance ?? 0,
-          } as any
+          ...originalCable?.inGroundProperties,
+          // Conditional spread: if rowData['depthOfLay'] is set, spread { depthOfLay } into the object;
+          // otherwise "&&"" short-circuits to false and spreading false is a no-op.
+          ...(rowData['depthOfLay'] != null && { depthOfLay: rowData['depthOfLay'] }),
+          ...(rowData['soilThermalResistivityValue'] != null && { soilThermalResistivity: rowData['soilThermalResistivityValue'] }),
+        }
+        : originalCable?.inGroundProperties,
+      thermalInsulation: (rowData['distance'] != null || rowData['ciMode'] != null || rowData['ciOverride'] != null)
+        ? {
+          ...originalCable?.thermalInsulation,
+          ...(rowData['distance'] != null && { distance: rowData['distance'] }),
+          ...(rowData['ciMode'] != null && { shouldOverrideCi: rowData['ciMode'] === 'Manual' }),
+          ...(rowData['ciOverride'] != null && { overrideCi: rowData['ciOverride'] }),
+        }
         : originalCable?.thermalInsulation,
       cableNeutralSetting: rowData['cableNeutralSettingValue'] != null
         ? (() => {
