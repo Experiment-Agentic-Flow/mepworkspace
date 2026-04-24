@@ -33,6 +33,7 @@ import {
   FabricAutoCountTakeoffAnnotation,
   FabricNoteAnnotation,
   FabricReviewCircle,
+  FabricSearchHighlight,
   MODES,
   MiscFabricGroupType,
   Viewport,
@@ -1013,9 +1014,9 @@ export class CanvasManager {
         evented: false,
         hasControls: false,
         hasBorders: false,
-      } as any);
+      } as FabricSearchHighlight);
 
-      (rect as any).groupType = MiscFabricGroupType.ocrSearchHighlight;
+      rect.groupType = MiscFabricGroupType.ocrSearchHighlight;
 
       return rect;
     });

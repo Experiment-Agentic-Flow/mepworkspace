@@ -428,13 +428,14 @@ describe('SearchTextPopupComponent', () => {
       expect(component.searchResultMatches().length).toBe(component.searchResultsTotal());
     });
 
-    it('should match elements across multiple drawings', () => {
+    it('should attribute all matches to the current loaded drawing', () => {
       component.searchText.set('panel');
 
       component.performSearch();
 
       const uniqueDrawingIds = new Set(component.searchResultMatches().map((m) => m.drawingId));
-      expect(uniqueDrawingIds.size).toBeGreaterThan(1);
+      expect(uniqueDrawingIds.size).toBe(1);
+      expect([...uniqueDrawingIds][0]).toBe('DWG-001');
     });
 
     it('should perform case-insensitive search', () => {
