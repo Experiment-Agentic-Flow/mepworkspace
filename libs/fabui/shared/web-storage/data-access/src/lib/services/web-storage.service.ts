@@ -21,6 +21,9 @@ export class WebStorageService {
 
   get<T>(context: WebStorageContext<T>): T | undefined {
     const key = this.buildKey(context);
+    if (key === '') {
+      return undefined;
+    }
     const sessionValue = this.readFromStorage<T>(this.getSessionStorage(), key);
 
     if (context.behavior === WebStorageBehavior.Session) {
@@ -36,6 +39,9 @@ export class WebStorageService {
 
   set<T>(context: WebStorageContext<T>, value: T): void {
     const key = this.buildKey(context);
+    if (key === '') {
+      return;
+    }
     let written = false;
 
     if (context.behavior === WebStorageBehavior.Session) {
@@ -55,6 +61,9 @@ export class WebStorageService {
 
   remove<T>(context: WebStorageContext<T>): void {
     const key = this.buildKey(context);
+    if (key === '') {
+      return;
+    }
     let removed = false;
 
     if (context.behavior === WebStorageBehavior.Session) {
@@ -127,7 +136,8 @@ export class WebStorageService {
       }
 
       for (const entry of this.contextSignals.values()) {
-        if (event.key !== this.buildKey(entry.context)) {
+        const entryKey = this.buildKey(entry.context);
+        if (entryKey === '' || event.key !== entryKey) {
           continue;
         }
 
@@ -232,14 +242,10 @@ export class WebStorageService {
     const userId = context.includeUser === true ? this.identityService.userId() : null;
 
     if (context.includeTenant === true && !tenantId) {
-      throw new Error(
-        `WebStorageService: context "${context.key}" requires a tenantId but none is set in WebStorageIdentityService.`,
-      );
+      return '';
     }
     if (context.includeUser === true && !userId) {
-      throw new Error(
-        `WebStorageService: context "${context.key}" requires a userId but none is set in WebStorageIdentityService.`,
-      );
+      return '';
     }
 
     if (tenantId && userId) {
@@ -255,7 +261,11 @@ export class WebStorageService {
   }
 
   private buildKey<T>(context: WebStorageContext<T>): string {
-    return `${this.buildContextPrefix(context)}--c:${context.key}--b:${context.behavior}`;
+    const prefix = this.buildContextPrefix(context);
+    if (prefix === '') {
+      return '';
+    }
+    return `${prefix}--c:${context.key}--b:${context.behavior}`;
   }
 
   private getContextSignalKey<T>(context: WebStorageContext<T>): string {
