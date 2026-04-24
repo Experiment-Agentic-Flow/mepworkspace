@@ -307,8 +307,17 @@ export class AISymbolsLibraryComponent {
     }
   }
 
-  private getCategoryLabel(category: AutocountAICategory): string {
-    const translatedCategory = this.translocoService.translate(`autoCount.aiSymbol.${category}`);
+  private getCategoryLabel(category: AutocountAICategory | ScheduleCategory): string {
+    const isAutocountAICategory = Object.values(AutocountAICategory).includes(category as AutocountAICategory);
+    const isScheduleCategory = Object.values(ScheduleCategory).includes(category as ScheduleCategory);
+
+    let translationKey = `autoCount.aiSymbol.${category}`;
+
+    if (!isAutocountAICategory && isScheduleCategory) {
+      translationKey = `autoCount.scheduleCategories.${category}`;
+    }
+
+    const translatedCategory = this.translocoService.translate(translationKey);
     return translatedCategory;
   }
 
