@@ -411,7 +411,7 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
           pendingEnterEvent = e.event;
         }
 
-        if (originalKeyDown) originalKeyDown.call(this, e);
+        if (originalKeyDown) originalKeyDown(e);
 
         // Handle first and last cell looping if it's a new row
         if (e.event.key === 'Tab' && !e.event.shiftKey && event.dataField === lastField) {
