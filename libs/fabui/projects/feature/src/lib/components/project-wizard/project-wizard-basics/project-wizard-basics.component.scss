@@ -188,6 +188,12 @@
   transform: scale(1.15);
 }
 
+// Color preview input (display-only, preserves dynamic background when disabled)
+#projectColor:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
 // Number (readonly) input
 [formControlName='number'] {
   font-weight: 600;

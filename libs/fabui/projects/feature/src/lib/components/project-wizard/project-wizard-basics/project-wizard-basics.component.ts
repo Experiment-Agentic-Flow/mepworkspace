@@ -22,7 +22,7 @@ import { TDateISODateTime } from '@hcworkspace/fabui/shared/common/model';
 import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
 import { ModusWcFileDropzone } from '@trimble-oss/moduswebcomponents-angular';
 import { ColorPickerModule } from 'ngx-color-picker';
-import { filter, skip, take } from 'rxjs';
+import { filter, take } from 'rxjs';
 
 type BasicsFormGroup = FormGroup<{
   name: FormControl<string | null>;
@@ -337,13 +337,6 @@ export class ProjectWizardBasicsComponent {
 
   onColorChange(color: string): void {
     const value = (color ?? '').trim();
-    this.form.patchValue({
-      color: value || null,
-    });
-  }
-
-  onColorInput(event: Event): void {
-    const value = (event.target as HTMLInputElement | null)?.value?.trim() ?? '';
     this.form.patchValue({
       color: value || null,
     });
