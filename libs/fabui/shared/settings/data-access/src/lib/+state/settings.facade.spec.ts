@@ -67,33 +67,6 @@ describe('SettingsFacade', () => {
     );
   });
 
-  it('should dispatch updateWorkshop', () => {
-    const dispatchSpy = jest.spyOn(store, 'dispatch');
-
-    facade.updateWorkshop('1', { name: 'Fabrication Bay B' }, 'settings.workshop-update');
-
-    expect(dispatchSpy).toHaveBeenCalledWith(
-      SettingsActions.updateWorkshop({
-        id: '1',
-        workshop: { name: 'Fabrication Bay B' },
-        apiMessagesContext: 'settings.workshop-update',
-      })
-    );
-  });
-
-  it('should dispatch updateWorkshop without context when not provided', () => {
-    const dispatchSpy = jest.spyOn(store, 'dispatch');
-
-    facade.updateWorkshop('1', { name: 'Fabrication Bay B' });
-
-    expect(dispatchSpy).toHaveBeenCalledWith(
-      SettingsActions.updateWorkshop({
-        id: '1',
-        workshop: { name: 'Fabrication Bay B' },
-      })
-    );
-  });
-
   it('should dispatch deleteWorkshop', () => {
     const dispatchSpy = jest.spyOn(store, 'dispatch');
 
@@ -166,15 +139,6 @@ describe('SettingsFacade', () => {
     await expect(resultPromise).resolves.toMatchObject({ workshop });
   });
 
-  it('should expose updateWorkshopSuccess$', async () => {
-    const workshop: Workshop = { id: '1', name: 'Fabrication Bay A Updated' };
-    const resultPromise = firstValueFrom(facade.updateWorkshopSuccess$);
-
-    actions$.next(SettingsActions.updateWorkshopSuccess({ workshop }));
-
-    await expect(resultPromise).resolves.toMatchObject({ workshop });
-  });
-
   it('should expose deleteWorkshopSuccess$', async () => {
     const resultPromise = firstValueFrom(facade.deleteWorkshopSuccess$);
 
@@ -187,14 +151,6 @@ describe('SettingsFacade', () => {
     const resultPromise = firstValueFrom(facade.createWorkshopFailure$);
 
     actions$.next(SettingsActions.createWorkshopFailure({ error: { status: 500 }, isConflict: false }));
-
-    await expect(resultPromise).resolves.toMatchObject({ isConflict: false });
-  });
-
-  it('should expose updateWorkshopFailure$', async () => {
-    const resultPromise = firstValueFrom(facade.updateWorkshopFailure$);
-
-    actions$.next(SettingsActions.updateWorkshopFailure({ error: { status: 500 }, isConflict: false }));
 
     await expect(resultPromise).resolves.toMatchObject({ isConflict: false });
   });

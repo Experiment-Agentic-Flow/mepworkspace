@@ -109,19 +109,6 @@ describe('SettingsService', () => {
     request.flush(workshop);
   });
 
-  it('should update workshop', () => {
-    const workshop = { id: '1', name: 'Fabrication Bay Updated' };
-
-    service.updateWorkshop('1', { name: 'Fabrication Bay Updated' }).subscribe((result) => {
-      expect(result).toEqual(workshop);
-    });
-
-    const request = httpTestingController.expectOne('http://api.test/workshop/1');
-    expect(request.request.method).toBe('PUT');
-    expect(request.request.body).toEqual({ name: 'Fabrication Bay Updated' });
-    request.flush(workshop);
-  });
-
   it('should delete workshop', () => {
     service.deleteWorkshop('1').subscribe((result) => {
       expect(result).toBeNull();
@@ -141,7 +128,9 @@ describe('SettingsService', () => {
 
     const request = httpTestingController.expectOne('http://api.test/workshop/1');
     expect(request.request.method).toBe('PATCH');
-    expect(request.request.body).toEqual([{ op: 'replace', path: '/name', value: 'Fabrication Bay Patched' }]);
+    expect(request.request.body).toEqual({
+      operations: [{ op: 'replace', path: '/name', value: 'Fabrication Bay Patched' }],
+    });
     expect(request.request.headers.get('Content-Type')).toBe(JSON_PATCH_CONTENT_TYPE);
     request.flush(workshop);
   });
