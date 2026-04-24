@@ -392,9 +392,36 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
       // Capture the Enter keyboard event so onValueChanged can inspect it
       let pendingEnterEvent: Event | null = null;
 
+      const originalKeyDown = event.editorOptions.onKeyDown;
+      const grid = this.mepGrid.dxGrid.instance;
+      const firstField = this.columnDefinitions.description.dataField;
+      const lastField = this.columnDefinitions.markup.dataField;
+
       event.editorOptions.onKeyDown = (e) => {
+        if (originalKeyDown) originalKeyDown.call(this, e);
+
         if (e.event.key === 'Enter') {
+          //If negative value, block the grid from closing/saving
+          const newRow = grid.getVisibleRows().find((row) => row.isNewRow);
+          if (newRow && this.newRowHasNegativeValue(newRow.data)) {
+            e.event.stopPropagation();
+            e.event.preventDefault();
+            return;
+          }
           pendingEnterEvent = e.event;
+        }
+
+        // Handle first and last cell looping if it's a new row
+        if (event.row?.isNewRow) {
+          if (e.event.key === 'Tab' && !e.event.shiftKey && event.dataField === lastField) {
+            e.event.preventDefault();
+            grid.editCell(event.row.rowIndex, firstField);
+          }
+
+          if (e.event.key === 'Tab' && e.event.shiftKey && event.dataField === firstField) {
+            e.event.preventDefault();
+            grid.editCell(event.row.rowIndex, lastField);
+          }
         }
       };
 
@@ -403,24 +430,16 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
       event.editorOptions.onValueChanged = (args: any) => {
         originalValueChange.call(this, args);
 
-        // Before saving, check if there are any negative values
-        const grid = this.mepGrid.dxGrid.instance;
+        // Before saving, check if there are any new negative values
         const newRow = grid.getVisibleRows().find((row) => row.isNewRow);
-        if (newRow) {
-          const data = newRow.data;
-          const validatedFields = ['cost', 'costAdjPercent', 'costAdjAmount', 'tax', 'overhead', 'markup'];
-          const hasNegative = validatedFields.some(
-            (field) => typeof data[field] === 'number' && data[field] < 0
-          );
-          if (hasNegative) {
-            // If Enter triggered this change, block the grid from closing/saving
-            if (pendingEnterEvent) {
-              pendingEnterEvent.stopPropagation();
-              pendingEnterEvent.preventDefault();
-              pendingEnterEvent = null;
-            }
-            return;
+        if (newRow && this.newRowHasNegativeValue(newRow.data)) {
+          // If Enter triggered this change, block the grid from closing/saving
+          if (pendingEnterEvent) {
+            pendingEnterEvent.stopPropagation();
+            pendingEnterEvent.preventDefault();
+            pendingEnterEvent = null;
           }
+          return;
         }
 
         pendingEnterEvent = null;
@@ -440,12 +459,27 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
     }
   }
 
+  private newRowHasNegativeValue(data: Partial<CloseoutQuote>): boolean {
+    const validatedFields = [
+      this.columnDefinitions.cost.dataField,
+      this.columnDefinitions.costAdjPercent.dataField,
+      this.columnDefinitions.costAdjAmount.dataField,
+      this.columnDefinitions.tax.dataField,
+      this.columnDefinitions.overhead.dataField,
+      this.columnDefinitions.markup.dataField,
+    ];
+    return validatedFields.some((field) => {
+      const value = data[field as keyof CloseoutQuote];
+      return typeof value === 'number' && value < 0;
+    });
+  }
+
   private resetFocusedEditCell() {
     if (!this.focusedCell) return;
 
-      const focusedRow = (this.gridOptions.dataSource as DataSource)
-        .items()
-        .find((item) => item.id === this.focusedCell.rowKey);
+    const focusedRow = (this.gridOptions.dataSource as DataSource)
+      .items()
+      .find((item) => item.id === this.focusedCell.rowKey);
     if (!focusedRow) return;
 
     const focusedRowIndex = this.mepGrid.dxGrid.instance.getRowIndexByKey(focusedRow.id);
