@@ -160,6 +160,7 @@ export type CommonPointTextProps = {
 
 export type EndPoint = {
   name: string;
+  adder?: number;
 };
 export const DEFAULT_POINT_TEXT_BACKGROUND = '#ffffff';
 export const DEFAULT_POINT_TEXT_COLOR = '#000000';

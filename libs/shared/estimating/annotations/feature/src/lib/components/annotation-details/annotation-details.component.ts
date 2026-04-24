@@ -3,6 +3,7 @@ import { toObservable } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormBuilder, FormControl, FormGroup, ValidationErrors, Validators } from '@angular/forms';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
+  Annotation,
   AnnotationGroupType,
   AnnotationGroupWith,
   AnnotationType,
@@ -18,6 +19,7 @@ import {
   PathwayIntersectionHelper,
 } from '@hcworkspace/shared/estimating/annotations/util';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { verticalLength } from '@hcworkspace/shared/estimating/user-company-settings/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import {
   SharedGraphicalTakeoffApi,
@@ -220,14 +222,24 @@ export class AnnotationDetailsComponent {
     return null;
   }
 
-  readonly endPointName = computed(() => {
+  readonly endpoint = computed(() => {
     const firstAnnotation = this.firstAnnotation();
 
     if (!firstAnnotation || !('endPoint' in firstAnnotation)) {
       return null;
     }
 
-    return firstAnnotation.endPoint?.name;
+    return firstAnnotation.endPoint;
+  });
+
+  readonly endPointName = computed(() => {
+    return this.endpoint()?.name;
+  });
+
+  readonly isAdderMode = computed(() => this.stateService.canvasSettings().verticalLength === verticalLength.adder);
+
+  readonly endPointAdder = computed(() => {
+    return this.endpoint()?.adder ?? 0;
   });
 
   hoverMeasurementId = null;
@@ -341,7 +353,7 @@ export class AnnotationDetailsComponent {
   }
 
   onDeleteEndpointName() {
-    this.saveAnnotationEndpoint(null);
+    this.updateAnnotationEndpoint(() => null);
   }
 
   onChangeEndpointName(name: string) {
@@ -354,7 +366,7 @@ export class AnnotationDetailsComponent {
       return;
     }
 
-    this.saveAnnotationEndpoint({ name: trimmedName });
+    this.updateAnnotationEndpoint((prevEndpoint) => ({ ...prevEndpoint, name: trimmedName }));
   }
 
   onChangeRequiredCustomDescriptionText(customDescription: string) {
@@ -390,11 +402,21 @@ export class AnnotationDetailsComponent {
     );
   }
 
-  private saveAnnotationEndpoint(endpoint?: EndPoint) {
+  onChangeEndpointAdder(value: string) {
+    const adder = value !== '' ? Number(value) : 0;
+    this.updateAnnotationEndpoint((prevEndpoint) => ({ ...prevEndpoint, adder }));
+  }
+
+  private updateAnnotationEndpoint(update: (prevEndpoint: EndPoint) => EndPoint) {
+    const idToUpdate = this.firstAnnotation().id;
     this.annotationsFacade.scheduleAnnotationGroupUpdate(this.groupId(), (group) => {
-      group.annotations.forEach((a) => {
-        if (a.id === this.firstAnnotation().id) {
-          (a as ManualCountTakeoffAnnotation | AutoCountTakeoffAnnotation).endPoint = endpoint;
+      group.annotations.forEach((annotation: Annotation) => {
+        if (
+          annotation.id === idToUpdate &&
+          (annotation.groupType === AnnotationGroupType.manualCountTakeoff ||
+            annotation.groupType === AnnotationGroupType.autoCountTakeoff)
+        ) {
+          annotation.endPoint = update(annotation.endPoint);
         }
       });
     });
