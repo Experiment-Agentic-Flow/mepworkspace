@@ -44,6 +44,7 @@ describe('ProjectsFacade', () => {
         provideMockStore({
           selectors: [
             { selector: projectsQuery.getProjects, value: selectorProjects },
+            { selector: projectsQuery.getLatestProjectColor, value: '#2E7D32' },
             { selector: projectsQuery.getTotalProjectCount, value: 10 },
             { selector: projectsQuery.getTotalActiveProjects, value: 4 },
             { selector: projectsQuery.getTotalAvgCompletion, value: 55 },
@@ -62,11 +63,24 @@ describe('ProjectsFacade', () => {
 
   it('should expose selector driven observables', async () => {
     await expect(firstValueFrom(facade.projects$)).resolves.toEqual(selectorProjects);
+    await expect(firstValueFrom(facade.latestProjectColor$)).resolves.toBe('#2E7D32');
     await expect(firstValueFrom(facade.totalProjectCount$)).resolves.toBe(10);
     await expect(firstValueFrom(facade.totalActiveProjects$)).resolves.toBe(4);
     await expect(firstValueFrom(facade.totalAvgCompletion$)).resolves.toBe(55);
     await expect(firstValueFrom(facade.loading$)).resolves.toBe(false);
     await expect(firstValueFrom(facade.error$)).resolves.toBeNull();
+  });
+
+  it('should dispatch getLatestProjectColor with apiMessagesContext when provided', () => {
+    facade.getLatestProjectColor('wizard-basics');
+    expect(store.dispatch).toHaveBeenCalledWith(
+      ProjectsActions.getLatestProjectColor({ apiMessagesContext: 'wizard-basics' })
+    );
+  });
+
+  it('should dispatch getLatestProjectColor without apiMessagesContext when not provided', () => {
+    facade.getLatestProjectColor();
+    expect(store.dispatch).toHaveBeenCalledWith(ProjectsActions.getLatestProjectColor({}));
   });
 
   it('should dispatch getProjects with request payload', () => {
