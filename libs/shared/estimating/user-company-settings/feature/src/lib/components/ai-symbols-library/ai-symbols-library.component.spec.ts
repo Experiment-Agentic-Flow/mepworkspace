@@ -208,6 +208,20 @@ describe('AiSymbolsLibraryComponent', () => {
       expect(categories[0].classes[0].category).toBe(AutocountAICategory.OutletsAndReceptacles);
     });
 
+    it('should use schedule category translation key when category is only in ScheduleCategory', () => {
+      const aiSymbols: AISymbol[] = [
+        { id: '1', name: 'Light A', category: ScheduleCategory.ScheduleLightingFixtures as any, iconUrl: 'url1' },
+      ];
+      jest.spyOn(autocountApi, 'AISymbols').mockImplementation(signal(aiSymbols));
+
+      createComponent();
+
+      const categories = component.filteredAiSymbolCategories();
+      expect(categories[0].categoryLabel).toBe(
+        `autoCount.scheduleCategories.${ScheduleCategory.ScheduleLightingFixtures}`
+      );
+    });
+
     it('should update editingClass reference when symbols are reloaded', () => {
       const aiSymbolsSignal = signal<AISymbol[]>([
         { id: '1', name: 'Class A', category: AutocountAICategory.Communications, iconUrl: 'url1' },
