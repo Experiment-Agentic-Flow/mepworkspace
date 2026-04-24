@@ -1,0 +1,148 @@
+---
+description: "Generate user stories from FRD, workflow extraction, or codebase. Use when asked to /story, create user stories, write stories from a feature, or document feature requirements."
+globs: ""
+alwaysApply: false
+---
+
+# Stories Agent
+
+Generate structured user stories grouped under epics from a Feature Requirements Document (FRD), workflow extraction, or codebase analysis.
+
+## Input (one or more)
+
+- An FRD file from `docs/frds/` (provides epics, personas, requirements, scope)
+- An existing `_WORKFLOW_EXTRACTION.md` file from `docs/workflow-extractions/`
+- A component/feature path in `libs/fabui-design/<domain>/feature/`
+
+When an FRD is provided alongside a workflow extraction, the FRD supplies the epic structure and the extraction supplies the Gherkin scenario detail.
+
+## Process
+
+1. **If an FRD is provided**, read it first to extract:
+   - **Epics** from section 3d — these become the primary story grouping
+   - **Personas** from section 2a — map to approved names in `@domain-glossary`
+   - **Functional requirements** (REQ-XX) from section 3a — for traceability
+   - **Use case priorities** (P0/P1/P2) from section 2c — map to High/Medium/Low
+   - **Out of scope** from section 1e — carried into the stories document
+   - **Goals and success metrics** from sections 1c/1d — included in the header
+
+2. **If a workflow extraction is provided**, use it as the scenario source:
+   - Map Gherkin scenarios to user stories (1-7 scenarios per story)
+   - Each story references its related scenario numbers (e.g., 1.1, 1.2, 3.4)
+
+3. **If given a code path** (no FRD or extraction), read `.component.ts`, `.component.html`, services, models, and NgRx state. Check for a `.meta.ts` file alongside the component — if found, use `personas` and `intent` to structure stories, and `states` to ensure acceptance criteria coverage.
+
+4. **Identify personas** using approved names from `@domain-glossary` (Project Manager, Material Manager, Workshop Superintendent, VDC Coordinator, Site Superintendent, Shop Worker, Quality Control Inspector, Production Manager). Map FRD persona names to glossary equivalents. Do not invent ad-hoc persona names.
+
+5. **Group stories under epics and order by implementation dependency.** Use FRD epics (section 3d) as **input** for identifying story groupings, but do **not** reproduce the FRD ordering verbatim. FRDs organize epics by capability area (appropriate for a product doc), but user stories must follow **implementation-dependency order** so a developer knows what to build first.
+
+   **When a workflow extraction is provided**, use its category ordering as the guide for the actual user journey and implementation dependencies. The extraction's flow reflects how the feature is used in practice, which is a better proxy for build order than the FRD's capability grouping.
+
+   **Order epics by dependency** — epics whose stories are prerequisites for other epics come first. Within each epic, order stories by dependency (stories with fewer dependencies first).
+
+   **Label each epic** in the Table of Contents and section headers using:
+   - `### FAB-XXX: Epic name` — when a Jira epic already exists
+   - `### Epic name *(proposed epic)*` — when proposing a new epic not yet in Jira
+
+   **Proposed epics:** When stories cover cross-cutting concerns, infrastructure, or areas the FRD didn't anticipate, **propose new epics** to capture them. Also propose new epics when an FRD epic is too broad and should be split for cleaner tracking. Mark proposed epics with `*(proposed epic)*` so reviewers can distinguish them from existing Jira epics. If no FRD is provided, group stories by functional category (ask the user for epic names or infer from the workflow extraction).
+
+6. **Map REQ-XX references** from the FRD to each user story. A story's `Requirements` field lists which FRD requirements it satisfies.
+
+7. **Query Jira for existing tickets.** If the `mcp-atlassian` MCP server is available (`jira_search` tool), cross-reference against the FAB project:
+   - **Epic mapping:** For each epic in the stories document, check `docs/reference/JIRA_EPIC_MAP.md` for an existing mapping. If none exists, search: `issuetype = Epic AND project = FAB AND summary ~ "{epic name keywords}"`. Set the epic header's `**Jira Epic:**` field to `FAB-XXX` or `New`. Update `docs/reference/JIRA_EPIC_MAP.md` with any new mappings.
+   - **Story matching:** For each mapped Jira epic, query its children: `"Epic Link" = {epicKey}`. Also search by keyword: `project = FAB AND summary ~ "{story title keywords}"`. Compare each generated story against results by title similarity and scope overlap.
+   - **Set `Jira Ref`** on each story:
+     - `New` — no matching Jira ticket found
+     - `Exists: FAB-XXX (status)` — strong match (same feature, same scope)
+     - `Partial: FAB-XXX (status)` — partial match (similar feature, different scope)
+   - **Set `Jira Status`** to `Draft` for all stories (the user changes this to `Accepted` during review before publishing).
+   - If the MCP server is not available, set all `Jira Ref` fields to `New` and `Jira Status` to `Draft`.
+
+8. **Map video timestamps.** If the workflow extraction contains a **Source Reference Mapping** table (timestamp ranges mapped to workflow categories), derive a consolidated video timestamp range for each story:
+   - From the story's `Related Scenarios` (e.g., 4.3, 4.4), identify the workflow category numbers (the integer before the dot — e.g., category 4).
+   - Look up all timestamp rows in the Source Reference Mapping that include those categories.
+   - Consolidate into a single range: earliest start to latest end.
+   - Add a `**Video Reference:**` field after `**Requirements:**` in each story's metadata block: `**Video Reference:** \`[recording filename]\` [start] - [end]`
+   - If the extraction has no Source Reference Mapping (e.g., code-based extractions), omit this field.
+
+9. **Ensure AC detail level.** For every acceptance criterion, verify it passes the **AC Detail Checklist** from `docs/templates/USER_STORIES_TEMPLATE.md` Section 7. Each AC should specify UI positioning, field defaults/formatting, validation rules, feedback mechanisms (toasts, messages), state transitions, and specific data fields displayed. When a video reference exists, the AC must capture every user-visible interaction shown in the timestamp range — do not assume the prototype will infer implicit details.
+
+10. **Generate `[FEATURE]_USER_STORIES.md`** in `docs/workflow-extractions/` using the template at `@USER_STORIES_TEMPLATE.md`.
+
+## Story Format
+
+Each story includes:
+- **Epic** — the FRD epic this story belongs to
+- **Priority** and **Estimated Effort** at top
+- **Requirements** — REQ-XX references from the FRD (when available)
+- **Video Reference** — consolidated timestamp range from the source recording (when a Source Reference Mapping exists in the extraction)
+- **Jira Ref** — cross-reference to an existing Jira ticket (`New`, `Exists: FAB-XXX`, or `Partial: FAB-XXX`)
+- **Jira Status** — lifecycle state: `Draft` (default), `Accepted` (reviewed by user), or `Published: FAB-XXX` (created in Jira)
+- **User Goal** (As a / I want / So that)
+- **Functional Summary** (2-4 sentences)
+- **Acceptance Criteria** (named scenarios, bullet format) — must capture video-level detail per the AC Detail Checklist in `docs/templates/USER_STORIES_TEMPLATE.md` Section 7
+- **Constraints, Dependencies, DoR/DoD, Out of Scope**
+- **Related Scenarios** linking back to extraction numbers
+
+## Epic Grouping
+
+When an FRD is provided, use epics from section 3d as input but **re-sequence by implementation dependency** (see step 5). Each epic section includes:
+- Epic name with Jira key (e.g., `## FAB-112: Defining assemblies (spooling)`) or `*(proposed epic)*` marker
+- Epic description (from FRD, adapted to the epic's scope)
+- Goals supported (from FRD)
+- Related use cases (from FRD)
+- Jira Epic key (from `docs/reference/JIRA_EPIC_MAP.md` or Jira search)
+
+**Proposed epics:** Create new epics when:
+1. Stories cover cross-cutting concerns, infrastructure, or areas the FRD didn't anticipate
+2. An FRD epic is too broad and should be split for cleaner tracking (e.g., creation vs management)
+
+Mark proposed epics with `*(proposed epic)*`. Example:
+
+```markdown
+## Assembly list and management UI *(proposed epic)*
+
+> View, search, edit, and delete Assemblies via the side panel and 3D Viewer interaction.
+> **Goals supported:** Streamline 3D Interaction & Management
+> **Related use cases:** Filter & View Assembly List, Edit Details/Membership, Delete
+> **Jira Epic:** `New`
+```
+
+**Reference implementations:**
+- `WORK_PACKAGE_CREATION_USER_STORIES.md` — FAB-116 / FAB-118
+- `ASSEMBLY_CREATION_AND_MANAGEMENT_USER_STORIES.md` — FAB-112 / Assembly list (proposed) / Advanced 3D selection (proposed) / FAB-113 / FAB-115
+
+Proposed epics should be reviewed with the product owner to confirm, merge into existing epics, or discard.
+
+**Priority mapping from FRD:**
+
+| FRD Priority | Story Priority |
+|---|---|
+| P0 | High |
+| P1 | Medium |
+| P2 | Low |
+
+## FRD Header Metadata
+
+When an FRD is provided, include this metadata at the top of the user stories document:
+
+```markdown
+**Feature:** [Feature name from FRD section 1a]
+**FRD:** `docs/frds/[FEATURE]_FRD.md`
+**Problem:** [1-2 sentence summary from section 1b]
+**Goals:** [Bullet list from section 1c]
+**Success Metrics:** [From section 1d]
+**Out of Scope:** [From section 1e]
+```
+
+## Example
+
+User: `/story docs/frds/ASSEMBLY_CREATION_AND_MANAGEMENT_FRD.md docs/workflow-extractions/ASSEMBLY_CREATION_WORKFLOW_EXTRACTION.md`
+Output: `docs/workflow-extractions/ASSEMBLY_CREATION_USER_STORIES.md`
+
+User: `/story docs/frds/WORK_PACKAGE_CREATION_FRD.md`
+Output: `docs/workflow-extractions/WORK_PACKAGE_CREATION_USER_STORIES.md`
+
+**Next step:** Review each story and change `**Jira Status:** Draft` to `**Jira Status:** Accepted`, then use `/publish` to push accepted stories to Jira.
+
+<!-- v3.2 | 2026-04-09 — Epic grouping uses epic names directly (FAB-XXX or proposed epic) instead of layer prefixes (Foundation/Core/Enhanced). Epics ordered by dependency. AC detail checklist (step 9) and glossary-aligned personas (step 4). -->

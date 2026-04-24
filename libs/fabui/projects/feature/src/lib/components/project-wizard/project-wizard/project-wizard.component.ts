@@ -41,9 +41,9 @@ const WIZARD_STEPS: readonly WizardStep[] = [
   { id: 'location', label: 'Location', description: 'Specify location and shipping information.' },
 ] as const;
 
+// Some initial values to make it easier to fill out the form
 const INITIAL_PROJECT_DRAFT: Partial<ProjectWizardDraft> = {
-  // Some initial values to make it easier to fill out the form
-  color: '#006699',
+  // Note color will be set based on the last project's color
   status: ProjectStatus.Planning,
   priority: ProjectPriority.Medium,
   // Note that startDate is now set in wizard basics component

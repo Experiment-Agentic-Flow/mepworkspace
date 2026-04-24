@@ -1,18 +1,16 @@
-import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { FSObject } from 'trimble-connect-sdk';
 
 import { ProjectsConfig } from '../config/projectsConfig';
 import { ProjectsService } from '../services/projects.service';
-import { FileProcessingStatus, ValidFileProcessingFormats } from '@hcworkspace/shared/platform/projects/model';
 
 describe('ProjectsService', () => {
   beforeEach(() => {
     const config: ProjectsConfig = <any>{};
 
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule],
-      providers: [ProjectsService, { provide: ProjectsConfig, useFactory: () => config }],
+      providers: [ProjectsService, provideHttpClientTesting(), { provide: ProjectsConfig, useFactory: () => config }],
     });
   });
 
@@ -320,29 +318,6 @@ describe('ProjectsService', () => {
       expect(results[0]).toEqual('');
 
       expect(request.request.method).toEqual('DELETE');
-      expect(request.request.url).toEqual(expectedURI);
-    });
-  });
-
-  describe('getFileProcessingStatus', () => {
-    it('should make a call to the expected endpoint and return fileId in response in addition to the status', () => {
-      const config: ProjectsConfig = TestBed.inject(ProjectsConfig);
-      config.connectURI = 'http://projects.service';
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject: ProjectsService = TestBed.inject(ProjectsService);
-      const expectedFileId = 'fileId123';
-      const expectedFormat: ValidFileProcessingFormats = 'pdf';
-      const expectedURI = `http://projects.service/files/fileId123/status?format=pdf`;
-      const expectedStatus = 98;
-
-      const results = [];
-      subject.getFileProcessingStatus(expectedFileId, expectedFormat).subscribe((result) => results.push(result));
-      const request = httpTestingController.expectOne(expectedURI);
-      request.flush({ status: expectedStatus });
-
-      expect(results.length).toEqual(1);
-      expect(results[0]).toEqual({ fileId: expectedFileId, status: expectedStatus } as FileProcessingStatus);
-      expect(request.request.method).toEqual('GET');
       expect(request.request.url).toEqual(expectedURI);
     });
   });

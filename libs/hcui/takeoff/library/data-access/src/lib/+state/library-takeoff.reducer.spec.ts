@@ -179,11 +179,11 @@ describe('LibraryTakeoffReducer', () => {
     });
 
     it('should set priceOrigin', () => {
-      const content = { priceOrigin: PriceOrigin.CompanyDefined } as ContentItem;
+      const content = { priceOrigin: PriceOrigin.CompanyPriced } as ContentItem;
 
       const result = libraryTakeoffReducer(state, LibraryTakeoffAction.contentDetailsLoaded({ content }));
 
-      expect(result.priceOrigin).toEqual(PriceOrigin.CompanyDefined);
+      expect(result.priceOrigin).toEqual(PriceOrigin.CompanyPriced);
     });
 
     it('should set unitPrice', () => {

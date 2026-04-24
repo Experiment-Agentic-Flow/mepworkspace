@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ICard } from '@hcworkspace/fabui-design/shared/data-access';
-import { formatDateShortMonth } from '@hcworkspace/fabui-design/shared/util';
+import { formatDateShortMonth, getTextColor } from '@hcworkspace/fabui-design/shared/util';
 import {
   ModusWcBadgeComponent,
   ModusWcProgressComponent,
@@ -363,6 +363,8 @@ export class CardComponent implements AfterViewInit, OnDestroy {
     dropdown.style.zIndex = '10050';
     dropdown.style.visibility = 'visible';
   }
+
+  getTextColor = getTextColor;
 
   getProjectSummary(cardId: string): ProjectSummary {
     const summary = this.projectSummaries()[cardId];

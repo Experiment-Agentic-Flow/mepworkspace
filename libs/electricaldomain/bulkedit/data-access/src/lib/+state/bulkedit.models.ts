@@ -10,8 +10,9 @@ import {
   SavedEvent,
   SelectionChangedEvent,
 } from 'devextreme/ui/data_grid';
-import { ViewCable, CableOptions, ReducedNeutral } from '@hcworkspace/electricaldomain/cable/data-access';
+import { ViewCable, CableOptions, ReducedNeutral, CableEuroClassification } from '@hcworkspace/electricaldomain/cable/data-access';
 import { MaxDisconnectionTimeMode } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { DeviceCombination, DeviceCombinationOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 export interface BulkEditEntity {
   id: string | number; // Primary ID
@@ -170,9 +171,7 @@ export interface DisplayableViewCable extends ViewCable {
   cableTypeDisplayName?: DisplayableCableType | null;
   sizeDisplayName?: string | null;
   installationMethodDisplayName?: string | null;
-  configurationDisplayName?: string | null;
   cableMaterialDisplayName?: string | null;
-  conduitTrunkingMaterialDisplayName?: string | null;
   cableLengthDisplayName?: DisplayableCableLength | null;
   euroClassificationDisplayName?: DisplayableCableEuroClassification | null;
   earthFaultDisconnectionTimeDisplayName?: DisplayableEarthFaultDisconnectionTime | null;
@@ -183,6 +182,9 @@ export interface DisplayableViewCable extends ViewCable {
   isCableThermalInsulationAvailable?: boolean | null;
   cableThermalSettingsDisplayName?: DisplayableCableThermalSettings | null;
   displayableComplianceRules?: DisplayableComplianceRules | null;
+  displayableInGroundProperties?: DisplayableInGroundProperties | null;
+  displayableConfiguration?: DisplayableConfiguration | null;
+  displayableConduitTrunkingMaterial?: DisplayableConduitTrunkingMaterial | null;
 }
 
 export interface DisplayableCableType {
@@ -231,6 +233,20 @@ export interface DisplayableComplianceRules {
   availableInWallsOrPartitions?: boolean | null;
 }
 
+export interface DisplayableInGroundProperties {
+  soilThermalResistivitySelOptionsAvailable?: boolean | null;
+}
+
+export interface DisplayableConfiguration {
+  available?: boolean | null;
+  configurationDisplayName?: string | null;
+}
+
+export interface DisplayableConduitTrunkingMaterial {
+  available?: boolean | null;
+  conduitTrunkingMaterialDisplayName?: string | null;
+}
+
 /**
  * Cached cable options for a bulk-edit row.
  * The stateHash is a fingerprint of the ViewCable currentState
@@ -276,6 +292,8 @@ export interface ViewCablePatch {
       compliesTo5226204?: boolean | null;
     } | null;
   } | null;
+  euroClassification?: CableEuroClassification | null;
+  inGroundProperties?: { soilThermalResistivity?: number | null } | null;
 }
 
 // Request body for PATCH batchupdate/{projectId}
@@ -326,3 +344,25 @@ export interface BulkEditFilter {
   include? : any;
   exclude? : any;
 }
+
+//#region Bulk protective devices types
+
+export interface DisplayableDeviceCombination extends DeviceCombination {
+  ownerId? : string;
+  displayableOwnerName ? : string;
+  locationId? : string;
+  protectedComponentId? : string;
+  protectedComponentName? : string;
+  hasRcd? : boolean;
+  hasAfdd? : boolean;
+}
+
+export interface BulkEditProtectiveDeviceRowOptions {
+  ownerId: string;
+  stateHash: string | null;
+  options: DeviceCombinationOptions | null;
+  loading: boolean;
+  error?: string | null;
+}
+
+//#endregion

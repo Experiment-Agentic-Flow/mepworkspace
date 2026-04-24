@@ -8,8 +8,8 @@ import {
   Manufacturer,
   UploadFileStatus,
   TargetField,
-  FileMappingResponse,
-  SuggestedTargetField,
+  FileMapping,
+  FileCalculation,
 } from '@hcworkspace/building-materials/file-processing/model';
 
 export const FILE_PROCESSING_FEATURE_KEY = 'fileProcessing';
@@ -26,9 +26,9 @@ export interface FileProcessingState extends EntityState<FileProcessingEntity> {
   fileProcessingJob: FileJob | null;
   targetFields: TargetField[];
   requiredTargetFields: TargetField[];
-  suggestedTargetFields: SuggestedTargetField[];
-  fileMapping: FileMappingResponse | null;
-  originalFileMapping: FileMappingResponse | null;
+  fileMapping: FileMapping | null;
+  originalFileMapping: FileMapping | null;
+  calculations: FileCalculation[] | null;
 }
 
 export interface FileProcessingPartialState {
@@ -47,9 +47,9 @@ export const initialFileProcessingState: FileProcessingState = fileProcessingAda
   fileProcessingJob: null,
   targetFields: [],
   requiredTargetFields: [],
-  suggestedTargetFields: [],
   fileMapping: null,
   originalFileMapping: null,
+  calculations: null,
 });
 
 const reducer = createReducer(
@@ -135,15 +135,6 @@ const reducer = createReducer(
     error,
   })),
 
-  on(FileProcessingActions.getSuggestedTargetFieldsSuccess, (state, { suggestedTargetFields }) => ({
-    ...state,
-    suggestedTargetFields,
-  })),
-  on(FileProcessingActions.getSuggestedTargetFieldsFailure, (state, { error }) => ({
-    ...state,
-    error,
-  })),
-
   on(FileProcessingActions.getFileMappingSuccess, (state, { fileMapping }) => ({
     ...state,
     fileMapping,
@@ -155,6 +146,19 @@ const reducer = createReducer(
     originalFileMapping: null,
     error,
   })),
+
+  on(FileProcessingActions.saveFileMappingSuccess, (state, { fileMapping }) => ({
+    ...state,
+    fileMapping,
+    originalFileMapping: fileMapping,
+  })),
+  on(FileProcessingActions.saveFileMappingFailure, (state, { error }) => ({ ...state, error })),
+
+  on(FileProcessingActions.clearFileMapping, (state) => ({
+    ...state,
+    fileMapping: null,
+    originalFileMapping: null,
+  })),
   on(FileProcessingActions.updateMappingRow, (state, { index, changes }) => ({
     ...state,
     fileMapping: state.fileMapping
@@ -163,6 +167,28 @@ const reducer = createReducer(
           mappings: state.fileMapping.mappings.map((row, i) => (i === index ? { ...row, ...changes } : row)),
         }
       : null,
+  })),
+  on(FileProcessingActions.getCalculations, (state) => ({
+    ...state,
+  })),
+  on(FileProcessingActions.getCalculationsSuccess, (state, { calculations }) => ({
+    ...state,
+    calculations,
+  })),
+  on(FileProcessingActions.getCalculationsFailure, (state, { error }) => ({
+    ...state,
+    calculations: null,
+    error,
+  })),
+  on(FileProcessingActions.confirmCalculations, (state) => ({
+    ...state,
+  })),
+  on(FileProcessingActions.confirmCalculationsSuccess, (state) => ({
+    ...state,
+  })),
+  on(FileProcessingActions.confirmCalculationsFailure, (state, { error }) => ({
+    ...state,
+    error,
   }))
 );
 

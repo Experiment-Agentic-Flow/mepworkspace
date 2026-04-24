@@ -126,4 +126,20 @@ export class BulkEditEffects {
       )
     )
   );
+
+  //#region Bulk protective devices effects
+
+  getBulkProtectiveDevices$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(BulkEditActions.getBulkProtectiveDevices),
+      switchMap((action) =>
+        this.bulkEditService.getBulkProtectiveDevices(action.projectId).pipe(
+          map((devices) => BulkEditActions.getBulkProtectiveDevicesSuccess({ devices })),
+          catchError((error) => of(BulkEditActions.getBulkProtectiveDevicesFailure({ error })))
+        )
+      )
+    )
+  );
+
+  //#endregion
 }

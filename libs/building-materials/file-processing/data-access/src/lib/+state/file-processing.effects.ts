@@ -1,11 +1,12 @@
 import { Injectable, inject } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
-import { switchMap, catchError, of, map, takeUntil } from 'rxjs';
+import { switchMap, catchError, of, map, takeUntil, exhaustMap, concatMap } from 'rxjs';
 import * as FileProcessingActions from './file-processing.actions';
 import { FilesService } from '../services/files/files.service';
 import { ManufacturersService } from '../services/manufacturers/manufacturers.service';
 import { TargetFieldsService } from '../services/target-fields/target-fields.service';
 import { MapingsService } from '../services/mappings/mapings.service';
+import { CalculationsService } from '../services/calculations/calculations.service';
 
 @Injectable()
 export class FileProcessingEffects {
@@ -14,6 +15,7 @@ export class FileProcessingEffects {
   private manufacturersService = inject(ManufacturersService);
   private targetFieldsService = inject(TargetFieldsService);
   private mapingsService = inject(MapingsService);
+  private calculationsService = inject(CalculationsService);
 
   uploadFile$ = createEffect(() =>
     this.actions$.pipe(
@@ -141,26 +143,6 @@ export class FileProcessingEffects {
     )
   );
 
-  getSuggestedTargetFields$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(FileProcessingActions.getSuggestedTargetFields),
-      switchMap(() =>
-        this.targetFieldsService.getSuggestedTargetFields().pipe(
-          map((suggestedTargetFields) =>
-            FileProcessingActions.getSuggestedTargetFieldsSuccess({ suggestedTargetFields })
-          ),
-          catchError((error) =>
-            of(
-              FileProcessingActions.getSuggestedTargetFieldsFailure({
-                error: error?.message ?? 'Failed to get suggested target fields',
-              })
-            )
-          )
-        )
-      )
-    )
-  );
-
   getMappingFiles$ = createEffect(() =>
     this.actions$.pipe(
       ofType(FileProcessingActions.getFileMapping),
@@ -171,6 +153,89 @@ export class FileProcessingEffects {
             of(
               FileProcessingActions.getFileMappingFailure({
                 error: error?.message ?? 'Failed to get file mapping',
+              })
+            )
+          )
+        )
+      )
+    )
+  );
+
+  saveFileMapping$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileProcessingActions.saveFileMapping),
+      exhaustMap(({ fileMapping }) =>
+        this.mapingsService.saveMapping(fileMapping).pipe(
+          map((savedFileMapping) => FileProcessingActions.saveFileMappingSuccess({ fileMapping: savedFileMapping })),
+          catchError((error) =>
+            of(
+              FileProcessingActions.saveFileMappingFailure({
+                error: error?.error?.title ?? 'Save mapping failed',
+              })
+            )
+          )
+        )
+      )
+    )
+  );
+
+  saveAndConfirmFileMapping$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileProcessingActions.saveAndConfirmFileMapping),
+      exhaustMap(({ fileMapping }) =>
+        this.mapingsService.saveMapping(fileMapping).pipe(
+          concatMap((savedFileMapping) =>
+            this.mapingsService.confirmSaveMapping(savedFileMapping.fileId).pipe(
+              map(() => FileProcessingActions.confirmSaveFileMappingSuccess()),
+              catchError((error) =>
+                of(
+                  FileProcessingActions.confirmSaveFileMappingFailure({
+                    error: error?.error?.title ?? 'Confirm save failed',
+                  })
+                )
+              )
+            )
+          ),
+          catchError((error) =>
+            of(
+              FileProcessingActions.saveFileMappingFailure({
+                error: error?.error?.title ?? 'Save mapping failed',
+              })
+            )
+          )
+        )
+      )
+    )
+  );
+
+  getCalculations$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileProcessingActions.getCalculations),
+      switchMap(({ fileId }) =>
+        this.calculationsService.getCalculations(fileId).pipe(
+          map((response) => FileProcessingActions.getCalculationsSuccess({ calculations: response.calculations })),
+          catchError((error) =>
+            of(
+              FileProcessingActions.getCalculationsFailure({
+                error: error?.message ?? 'Failed to get calculations',
+              })
+            )
+          )
+        )
+      )
+    )
+  );
+
+  confirmCalculations$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileProcessingActions.confirmCalculations),
+      exhaustMap(({ fileId }) =>
+        this.calculationsService.confirmCalculations(fileId).pipe(
+          map(() => FileProcessingActions.confirmCalculationsSuccess()),
+          catchError((error) =>
+            of(
+              FileProcessingActions.confirmCalculationsFailure({
+                error: error?.message ?? 'Failed to confirm calculations',
               })
             )
           )

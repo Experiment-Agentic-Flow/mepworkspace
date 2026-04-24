@@ -55,7 +55,7 @@ import {
   WbsLoadSaveServiceStub,
   WbsLoadSaveService
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import { SnackbarEntryMessageType, SnackbarService, TestHelper, ViewRecGroupType } from '@hcworkspace/ecui/ui-common';
+import { MoreKeys, SnackbarEntryMessageType, SnackbarService, TestHelper, ViewRecGroupType } from '@hcworkspace/ecui/ui-common';
 import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { AssemblyFormulaRepository } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { UnitDto, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
@@ -130,8 +130,9 @@ import { CrewServiceStub } from '@hcworkspace/ecui/shared/labor-equip-databases/
 import { RateTableServiceStub } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access-testing';
 import { Pass } from '../../data/pass';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { signal } from '@angular/core';
 import { EstimateItemCommandNames, SpreadsheetComponent, SpreadsheetRowCellCommandNames, TwineSpreadsheetModule } from '@hcworkspace/ecui/shared/spreadsheet/feature';
-import { GridOptions } from '@hcworkspace/ecui/ui-common-model';
+import { GridOptions, RowHeight } from '@hcworkspace/ecui/ui-common-model';
 import { LinkedMeasurementsService } from './services/update-from-linked-measurements/linked-measurements.service';
 import { Measurement } from '@hcworkspace/shared/estimating/measurements/model';
 
@@ -183,6 +184,7 @@ export async function estCompBeforeEachAsync() {
     get flagsLoaded$() {
       return of(true);
     },
+    getFlagStatus: jasmine.createSpy('getFlagStatus').and.returnValue(signal(false)),
   };
   const estimateServiceStub = <any>{
     getById(id: string) {
@@ -261,10 +263,6 @@ export async function estCompBeforeEachAsync() {
 
     setSettingByKeys(value, key) {
     },
-
-    getSettings() {
-      return of({})
-    }
   }
 
   const assembliesFacadeStub = <any>{
@@ -449,6 +447,7 @@ describe('EstimateComponent', () => {
   let component: EstimateComponent;
   let fixture: ComponentFixture<EstimateComponent>;
   let getActiveViewRecSpy: jasmine.Spy;
+  const estimate = new Estimate('eid', 'estimate name');
 
   const takeoffCalculatorComponent = jasmine.createSpyObj('TakeoffCalculatorComponent', ['takeoffCalculator']);
 
@@ -462,10 +461,13 @@ describe('EstimateComponent', () => {
     component = fixture.componentInstance;
 
     // TODO: Refactor these
-    const estimate = new Estimate('', '');
     const estimateItem = new EstimateItem(estimate, '1');
-    estimateItem.estimate.units = repositoryByKeyForUnits;
-    //estimateItem.canvasLinks = {};
+    estimate.units = repositoryByKeyForUnits;
+    estimate.estimateItems.add(estimateItem);
+    const costType = new CostType(estimate, 'ctLaborId', 'Labor', 'Labor', CostCategory.Labor);
+    estimate.costTypes.add(costType);
+    estimateItem.createCostItem(costType);
+
     const viewState = TestBed.inject(ViewState);
     getActiveViewRecSpy = spyOn(viewState, 'getActiveViewRec');
     getActiveViewRecSpy.and.returnValue(estimateItem as EstimateItem);
@@ -1457,8 +1459,7 @@ describe('EstimateComponent', () => {
 
     it('should return false for item with equipment cost ', () => {
       const estimate = new Estimate('equip-estimate');
-      const costType = new CostType(estimate, 'equip-type', 'Equipment Type', 'EQUIP');
-      costType.costCategory = CostCategory.Equipment;
+      const costType = new CostType(estimate, 'equip-type', 'Equipment Type', 'EQUIP', CostCategory.Equipment);
       estimate.costTypes.add(costType);
 
       const estimateItem = new EstimateItem(estimate, 'equip-item');
@@ -1509,8 +1510,7 @@ describe('EstimateComponent', () => {
     it('should return false for labor cost when rate tables disabled', () => {
       component.featureEnableRateTables = false;
       const estimate = new Estimate('labor-disabled-estimate');
-      const costType = new CostType(estimate, 'labor-type-disabled', 'Labor Type', 'LAB');
-      costType.costCategory = CostCategory.Labor;
+      const costType = new CostType(estimate, 'labor-type-disabled', 'Labor Type', 'LAB', CostCategory.Labor);
       estimate.costTypes.add(costType);
 
       const estimateItem = new EstimateItem(estimate, 'labor-disabled-item');
@@ -1537,6 +1537,49 @@ describe('EstimateComponent', () => {
     const spy = spyOn(component.estimateCommands, "queryCommand");
     component.changeView(ViewInfoKeys.TotalsPage);
     expect(spy).toHaveBeenCalledWith(SpreadsheetRowCellCommandNames.CombineLikeItems, true);
+  });
+
+  describe('gridCellDblClicked', () => {
+    it('should handle estimateItem choose crew', () => {
+      const costType = estimate.costTypes.getAll()[0];
+      const columnInfo = new ViewColumnInfo(EstimateItem.composeCostItemFieldName(costType, 'code'), 'Crew', DataType.String);
+      const estimateItem = estimate.estimateItems.getAll()[0];
+      const viewRow = new ViewRow(estimateItem);
+
+      spyOn(component.viewState, 'getColumnAtIndex').and.returnValue(columnInfo);
+      spyOn(component.viewState, 'getRowAtIndex').and.returnValue(viewRow);
+      const spyChooseCrew = spyOn(component, 'openChooseCrewDialog');
+
+      const handled = component.gridCellDblClicked({event: new MouseEvent('type'), rowIndex: 0, columnIndex: 0});
+      expect(handled).toBeTrue();
+      expect(spyChooseCrew).toHaveBeenCalled();
+    });
+
+    it('should handle estimateItem choose wbs', () => {
+ 
+      const columnInfo = new ViewColumnInfo(EstimateItem.composeWbsItemFieldName('minor', 'code'), 'Minor Section Code', DataType.String);
+      const estimateItem = estimate.estimateItems.getAll()[0];
+      const viewRow = new ViewRow(estimateItem);
+
+      spyOn(component.viewState, 'getColumnAtIndex').and.returnValue(columnInfo);
+      spyOn(component.viewState, 'getRowAtIndex').and.returnValue(viewRow);
+
+      const spyChooseWbs = spyOn(component, 'showChooseWbsItemDialog');
+
+      const handled = component.gridCellDblClicked({event: new MouseEvent('type'), rowIndex: 0, columnIndex: 0});
+      expect(handled).toBeTrue();
+      expect(spyChooseWbs).toHaveBeenCalled();
+    });
+
+    it('should not handle TotalsPageItem', () => {
+      const columnInfo = new ViewColumnInfo('active', 'Active', DataType.String);
+      const viewRow = new ViewRow(new TotalsPageItem(component.estimate, 'tpi1'));
+      spyOn(component.viewState, 'getColumnAtIndex').and.returnValue(columnInfo);
+      spyOn(component.viewState, 'getRowAtIndex').and.returnValue(viewRow);
+
+      const handled = component.gridCellDblClicked({event: new MouseEvent('type'), rowIndex: 0, columnIndex: 0});
+      expect(handled).toBeFalse();
+    });
   });
 
   xit('should double click row header/cell and F2', () => {
@@ -1979,7 +2022,6 @@ describe('EstimateComponent', () => {
     //   const estimateItem = new EstimateItem(estimate, 'est-1');
     //   estimateItem.takeoffId = 'Item 1';
     //   const canvasLinkKey = CanvasLink.composeKey(canvasLink.passNumber, canvasLink.variableName);      
-    //   estimateItem.canvasLinks = { [canvasLinkKey]: canvasLink };
     //   createComponent();
       
     //   component.estimate = estimate;
@@ -2042,6 +2084,16 @@ describe('EstimateComponent', () => {
 
     component.panelToolbarHelper.deselectSelected();
     component.panelToolbarHelper.findAndEnableItem();
+  });
+
+  describe('featureTakeoffCalculatorRefactoring', () => {
+    it('should call getFlagStatus with Twine_TakeoffCalculatorRefactoring', () => {
+      expect((component as any).featureFlagsApi.getFlagStatus).toHaveBeenCalledWith('Twine_TakeoffCalculatorRefactoring');
+    });
+
+    it('should return false by default from featureTakeoffCalculatorRefactoring signal', () => {
+      expect((component as any).featureTakeoffCalculatorRefactoring()).toBeFalse();
+    });
   });
 
   it('should leave separator text and tooltips unchanged for both estimate toolbars', () => {
@@ -2231,6 +2283,44 @@ describe('EstimateComponent', () => {
     component.closeTableModal(undefined);
     component.closeTableModal({});
 
+  });
+
+  describe('showGridOptions', () => {
+    it('should showGridOptions and get undefined settings', () => {
+      const userAppSettingManager = TestBed.inject(UserAppSettingManager);
+      const spySettings = spyOn(userAppSettingManager, 'getSettingByKeys').and.returnValue(of(undefined));
+      const spyModal = spyOn(component.gridOptionsModal, 'show');
+
+      component.showGridOptions();
+      expect(spySettings).toHaveBeenCalled();
+      expect(spyModal).toHaveBeenCalled();
+      expect(component.gridOptionsPopup.gridOptions.rowHeight).toBe(RowHeight.medium); // default value
+    });
+
+    it('should showGridOptions and get defined settings', () => {
+      const gridOptions = new GridOptions();
+      const userAppSettingManager = TestBed.inject(UserAppSettingManager);
+      const spySettings = spyOn(userAppSettingManager, 'getSettingByKeys').and.returnValue(of(gridOptions));
+      const spyModal = spyOn(component.gridOptionsModal, 'show');
+     
+      gridOptions.rowHeight = RowHeight.thin;
+      component.showGridOptions();
+      expect(spySettings).toHaveBeenCalled();
+      expect(spyModal).toHaveBeenCalled();
+      expect(component.gridOptionsPopup.gridOptions.rowHeight).toBe(RowHeight.thin);
+    });
+
+  });
+
+  describe('closeGridOptionsModal', () => {
+    it('should closeGridOptionsModal and save settings if not cancelled', () => {
+      const userAppSettingManager = TestBed.inject(UserAppSettingManager);
+      const spy = spyOn(userAppSettingManager, 'setSettingByKeys');
+      component.closeGridOptionsModal(undefined);
+      expect(spy).toHaveBeenCalledTimes(0);
+      component.closeGridOptionsModal(new GridOptions());
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
   });
 
   it('should onAdd/onSubtract', () => {
@@ -2660,6 +2750,39 @@ describe('EstimateComponent', () => {
         expect(snackbarSpy).toHaveBeenCalled();
       }));
     });
+  });
+
+  describe('onViewMenu', () => {
+    it('should invoke Pin command', () => {
+      const view = new ViewInfo('typeid', "pinname");
+      view.id = "idtopin";
+      view.type = "typepin" as ViewInfoType;
+      const alreadyPinned = [{ id: "id", name: "already", type: "type"}];
+      
+      spyOn(component.viewState, 'getViewInfo').and.returnValue(view);
+      spyOn(component.viewInfoLoader, 'getPinnedViews').and.returnValue(of(alreadyPinned));
+      const spySave = spyOn(component.viewInfoLoader, 'savePinnedViews');
+
+      component.onViewMenu(MoreKeys.Pin);
+
+      expect(spySave).toHaveBeenCalledWith([{ id: "id", name: "already", type: "type"},  { id: "idtopin", name: "pinname", type: "typepin"}]);
+    });
+
+    it('should invoke UnPin command', () => {
+      const view = new ViewInfo('typeid', "pinname");
+      view.id = "idtopin";
+      view.type = "typepin" as ViewInfoType;
+      const alreadyPinned = [{ id: "idtopin", name: "pinname", type: "typepin"}, { id: "id", name: "already", type: "type"} ];
+      
+      spyOn(component.viewState, 'getViewInfo').and.returnValue(view);
+      spyOn(component.viewInfoLoader, 'getPinnedViews').and.returnValue(of(alreadyPinned));
+      const spySave = spyOn(component.viewInfoLoader, 'savePinnedViews');
+
+      component.onViewMenu(MoreKeys.UnPin);
+
+      expect(spySave).toHaveBeenCalledWith([{ id: "id", name: "already", type: "type"}]);
+    });
+
   });
 
   afterEach(() => {

@@ -2,7 +2,7 @@ import { EntityState, EntityAdapter, createEntityAdapter } from '@ngrx/entity';
 import { createReducer, on, Action } from '@ngrx/store';
 
 import * as BulkEditActions from './bulkedit.actions';
-import { BulkEditEntity, DisplayableViewCable, BulkEditCableRowOptions, ApplyResponseForMultipleCables } from './bulkedit.models';
+import { BulkEditEntity, DisplayableViewCable, BulkEditCableRowOptions, ApplyResponseForMultipleCables, DisplayableDeviceCombination, BulkEditProtectiveDeviceRowOptions } from './bulkedit.models';
 
 export const BULKEDIT_FEATURE_KEY = 'bulkEdit';
 
@@ -41,6 +41,11 @@ export interface BulkEditState extends EntityState<BulkEditEntity> {
    * Note: for more informaiton please see BulkEditCableComponent -> onRowUpdating
    */
   modifiedCableIds: string[];
+
+  bulkProtectiveDevices: DisplayableDeviceCombination[];
+  bulkProtectiveDevicesLoaded: boolean;
+  bulkProtectiveDevicesError?: string | null;
+  protectiveDeviceRowOptions: { [ownerId: string]: BulkEditProtectiveDeviceRowOptions };
 }
 
 export interface BulkEditPartialState {
@@ -60,6 +65,10 @@ export const initialBulkEditState: BulkEditState = bulkEditAdapter.getInitialSta
   batchApplyError: null,
   batchApplyResponse: null,
   modifiedCableIds: [],
+  bulkProtectiveDevices: [],
+  bulkProtectiveDevicesLoaded: false,
+  bulkProtectiveDevicesError: null,
+  protectiveDeviceRowOptions: {},
 });
 
 const reducer = createReducer(
@@ -220,6 +229,38 @@ const reducer = createReducer(
     waitForFilter: false,  
     loaded: true,
   })),
+
+  //#region Bulk protective devices reducers
+
+  on(BulkEditActions.getBulkProtectiveDevices, (state) => ({
+    ...state,
+    bulkProtectiveDevicesLoaded: false,
+    bulkProtectiveDevicesError: null
+  })),
+  on(BulkEditActions.getBulkProtectiveDevicesSuccess, (state, { devices }) => ({
+    ...state,
+    bulkProtectiveDevices: devices,
+    bulkProtectiveDevicesLoaded: true
+  })),
+  on(BulkEditActions.getBulkProtectiveDevicesFailure, (state, { error }) => ({
+    ...state,
+    bulkProtectiveDevicesLoaded: true,
+    bulkProtectiveDevicesError: error
+  })),
+
+  on(BulkEditActions.updateBulkProtectiveDeviceRow, (state, { ownerIds, changes }) => ({
+    ...state,
+    // Using a Set keeps lookup O(1) during the map pass.
+    bulkProtectiveDevices: (() => {
+      const ownerIdSet = new Set(ownerIds);
+      return state.bulkProtectiveDevices.map((device) => {
+        const id = device.ownerId?.toString();
+        return id && ownerIdSet.has(id) ? { ...device, ...changes } : device;
+      });
+    })(),
+  }))
+
+  //#endregion
 );
 
 export function bulkEditReducer(state: BulkEditState | undefined, action: Action) {
