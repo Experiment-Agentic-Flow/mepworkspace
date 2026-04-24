@@ -231,6 +231,17 @@ export class WebStorageService {
     const tenantId = context.includeTenant === true ? this.identityService.tenantId() : null;
     const userId = context.includeUser === true ? this.identityService.userId() : null;
 
+    if (context.includeTenant === true && !tenantId) {
+      throw new Error(
+        `WebStorageService: context "${context.key}" requires a tenantId but none is set in WebStorageIdentityService.`,
+      );
+    }
+    if (context.includeUser === true && !userId) {
+      throw new Error(
+        `WebStorageService: context "${context.key}" requires a userId but none is set in WebStorageIdentityService.`,
+      );
+    }
+
     if (tenantId && userId) {
       return `${base}--t:${encodeURIComponent(tenantId)}--u:${encodeURIComponent(userId)}`;
     }
