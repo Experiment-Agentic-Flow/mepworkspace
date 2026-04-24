@@ -143,20 +143,21 @@
 }
 
 .change-project-btn {
+  // Modus outlined button styles require high-specificity overrides for border/background only.
   border: 1px solid var(--fab-color-status-warning) !important;
-  color: var(--fab-color-status-warning) !important;
+  color: var(--fab-color-status-warning);
   background-color: transparent !important;
   font-weight: 500;
 
   &:hover {
-    background-color: var(--fab-color-status-warning-bg) !important;
-    border-color: var(--fab-color-status-warning) !important;
+    background-color: var(--fab-color-status-warning-bg);
+    border-color: var(--fab-color-status-warning);
   }
 
   &:active,
   &:focus {
-    background-color: var(--fab-color-status-warning-bg) !important;
-    border-color: var(--fab-color-status-warning) !important;
+    background-color: var(--fab-color-status-warning-bg);
+    border-color: var(--fab-color-status-warning);
   }
 }
 
