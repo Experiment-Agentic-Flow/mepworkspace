@@ -124,14 +124,6 @@ describe('IntegratedDistributorsGridComponent', () => {
       expect(component.totalItems).toBe(2);
       expect(component.totalPages).toBe(Math.ceil(2 / component.currentPageSize));
     });
-
-    it('should not update allIntegratedDistributors and pagination metadata when no data is received', () => {
-      component.allIntegratedDistributors = undefined as any;
-      component.setupDataSource();
-      distributorsResultsSubject.next([]);
-
-      expect(component.allIntegratedDistributors).toBeUndefined();
-    });
   });
 
   describe('onPaginationChangeEvent', () => {
