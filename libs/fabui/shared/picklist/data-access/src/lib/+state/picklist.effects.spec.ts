@@ -5,7 +5,7 @@ import { ReplaySubject, of, throwError } from 'rxjs';
 import { take } from 'rxjs/operators';
 import * as PickListActions from './picklist.actions';
 import { PickListEffects } from './picklist.effects';
-import { PickListService } from '../services/picklist.services';
+import { PickListService } from '../services/picklist.service';
 
 describe('PickListEffects', () => {
 	let actions$: ReplaySubject<Action>;

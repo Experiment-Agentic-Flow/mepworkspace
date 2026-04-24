@@ -5,7 +5,7 @@ import { Observable, of, throwError } from 'rxjs';
 
 import * as TagsActions from './tags.actions';
 import { TagsEffects } from './tags.effects';
-import { TagsService } from '../services/tags.services';
+import { TagsService } from '../services/tags.service';
 
 describe('TagsEffects', () => {
 	let actions$: Observable<any>;

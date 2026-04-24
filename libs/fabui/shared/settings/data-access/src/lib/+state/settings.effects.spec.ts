@@ -14,7 +14,6 @@ describe('SettingsEffects', () => {
   let settingsService: {
     getWorkshops: jest.Mock;
     createWorkshop: jest.Mock;
-    updateWorkshop: jest.Mock;
     patchWorkshopName: jest.Mock;
     deleteWorkshop: jest.Mock;
   };
@@ -24,7 +23,6 @@ describe('SettingsEffects', () => {
     settingsService = {
       getWorkshops: jest.fn(),
       createWorkshop: jest.fn(),
-      updateWorkshop: jest.fn(),
       patchWorkshopName: jest.fn(),
       deleteWorkshop: jest.fn(),
     };
@@ -117,42 +115,6 @@ describe('SettingsEffects', () => {
     });
 
     actions$.next(SettingsActions.createWorkshop({ workshop: { name: 'Fabrication Bay A' } }));
-  });
-
-  it('should dispatch updateWorkshopSuccess', (done) => {
-    const workshop: Workshop = { id: '1', name: 'Fabrication Bay B' };
-    settingsService.updateWorkshop.mockReturnValue(of(workshop));
-
-    effects.updateWorkshop$.pipe(take(1)).subscribe((action) => {
-      expect(action).toEqual(SettingsActions.updateWorkshopSuccess({ workshop }));
-      done();
-    });
-
-    actions$.next(SettingsActions.updateWorkshop({ id: '1', workshop: { name: 'Fabrication Bay B' } }));
-  });
-
-  it('should dispatch updateWorkshopFailure on error', (done) => {
-    const error = { status: 500 };
-    settingsService.updateWorkshop.mockReturnValue(throwError(() => error));
-
-    effects.updateWorkshop$.pipe(take(1)).subscribe((action) => {
-      expect(action).toEqual(SettingsActions.updateWorkshopFailure({ error, isConflict: false }));
-      done();
-    });
-
-    actions$.next(SettingsActions.updateWorkshop({ id: '1', workshop: { name: 'Fabrication Bay B' } }));
-  });
-
-  it('should dispatch updateWorkshopFailure with conflict when error status is 409', (done) => {
-    const error = { status: 409 };
-    settingsService.updateWorkshop.mockReturnValue(throwError(() => error));
-
-    effects.updateWorkshop$.pipe(take(1)).subscribe((action) => {
-      expect(action).toEqual(SettingsActions.updateWorkshopFailure({ error, isConflict: true }));
-      done();
-    });
-
-    actions$.next(SettingsActions.updateWorkshop({ id: '1', workshop: { name: 'Fabrication Bay B' } }));
   });
 
   it('should dispatch patchWorkshopNameSuccess', (done) => {

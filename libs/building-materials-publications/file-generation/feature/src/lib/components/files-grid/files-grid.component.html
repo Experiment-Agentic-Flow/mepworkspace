@@ -104,11 +104,12 @@
             'no-changes': !cell.value,
           }"
           >{{ cell.value ? (cell.data.changesDetails | fileChangesTotal) : 'No' }} changes
+          @if (cell.value) {
+            <modus-wc-icon name="info_outlined" decorative size="xs"></modus-wc-icon>
+          }
         </span>
 
         @if (cell.value) {
-          <modus-wc-icon name="info_outlined" decorative size="xs"></modus-wc-icon>
-
           <dx-tooltip
             hideEvent="mouseleave"
             showEvent="mouseenter"

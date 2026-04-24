@@ -21,19 +21,6 @@ export const createWorkshopFailure = createAction(
   props<{ error: unknown; isConflict: boolean }>()
 );
 
-export const updateWorkshop = createAction(
-  '[FabSettings] Update Workshop',
-  props<{ id: string; workshop: { name: string }; apiMessagesContext?: string }>()
-);
-export const updateWorkshopSuccess = createAction(
-  '[FabSettings] Update Workshop Success',
-  props<{ workshop: Workshop }>()
-);
-export const updateWorkshopFailure = createAction(
-  '[FabSettings] Update Workshop Failure',
-  props<{ error: unknown; isConflict: boolean }>()
-);
-
 export const patchWorkshopName = createAction(
   '[FabSettings] Patch Workshop Name',
   props<{ id: string; name: string; apiMessagesContext?: string }>()
