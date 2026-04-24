@@ -37,8 +37,8 @@
             <div [attr.data-row-id]="cellData.data.sourceField">
               @let visibleCount = overflow.visibleValuesCount()[cellData.data.sourceField];
               @let isCollapsed = overflow.collapsedSampleValues()[cellData.data.sourceField];
-              @let displayCount = isCollapsed ? (visibleCount || 1) : cellData.data.sampleValues.length;
-              @for (val of cellData.data.sampleValues.slice(0, displayCount); track $index; let isLast = $last) {
+              @let displayCount = isCollapsed ? (visibleCount || 1) : (cellData.data.sampleValues?.length ?? 0);
+              @for (val of (cellData.data.sampleValues ?? []).slice(0, displayCount); track $index; let isLast = $last) {
                 <span class="sample-chip">{{ val }}</span>
                 @if (!isLast) {
                   <span>,&nbsp;</span>

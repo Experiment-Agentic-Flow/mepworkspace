@@ -75,7 +75,8 @@
   "batchDrawingVersioning": {
     "versionDrawings": "Versie tekeningen",
     "selectInstructions": "Selecteer de <strong>huidige tekeningversies</strong> die zullen worden vervangen.",
-    "linkInstructions": "Link de huidige versies aan de nieuwe versies. Van alle tekeningen die niet zijn gelinkt, wordt geen nieuwe versie aangemaakt.",
+    "reviewAutoLinkedInstructions": "Controleer de automatisch gelinkte versies ",
+    "linkInstructions": "en link vervolgens de resterende huidige versies aan de nieuwe versies. Alle tekeningen die niet gelinkt zijn, worden niet vervangen.",
     "drawingName": "Tekeningnaam",
     "versionText": "Versie",
     "uploaded": "Geüpload",
@@ -100,7 +101,8 @@
     "close": "Sluiten",
     "drawingVersioningSuccess": "{{totalDrawings}} tekeningenversies zijn met succes verwerkt en annotaties gekopieerd.",
     "progressDialogText": "Versiebeheer verwerken - {{requestsCompleted}} van {{totalRequests}} tekeningen voltooid...",
-    "cancelDialogText": "Annuleren - {{requestsCompleted}} van {{totalRequests}} tekeningen voltooid..."
+    "cancelDialogText": "Annuleren - {{requestsCompleted}} van {{totalRequests}} tekeningen voltooid...",
+    "autoLinkIconTooltip": "automatisch gelinkte versies"
   },
   "noDrawingList": {
     "title": "Er zijn geen tekeningen om weer te geven!",

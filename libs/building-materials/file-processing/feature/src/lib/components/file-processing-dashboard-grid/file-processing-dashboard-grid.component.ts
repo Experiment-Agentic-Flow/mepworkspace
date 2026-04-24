@@ -1,11 +1,10 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, inject, input, viewChild } from '@angular/core';
+import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, input, signal, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { DxDataGridComponent, DxDataGridModule, DxTooltipModule } from 'devextreme-angular';
-import { CellPreparedEvent } from 'devextreme/ui/data_grid';
+import { CellPreparedEvent, RowCollapsedEvent, RowExpandedEvent } from 'devextreme/ui/data_grid';
 import dxTooltip from 'devextreme/ui/tooltip';
 import {
   FileJobStatus,
-  FileJobStepName,
   FileJobStepStatus,
   FILE_JOB_STATUS_ICON,
   FILE_JOB_STATUS_LABEL,
@@ -13,6 +12,7 @@ import {
   FileJob,
   FILE_JOB_STEP_STATUS_ICON,
   FILE_JOB_STEP_NAME_LABEL,
+  FileJobStepName,
 } from '@hcworkspace/building-materials/file-processing/model';
 import { FileJobStatusIconPipe } from '../../pipes/file-job-status-icon.pipe';
 import { FileJobStatusClassPipe } from '../../pipes/file-job-status-class.pipe';
@@ -41,8 +41,39 @@ export class FileProcessingDashboardGridComponent {
   private readonly dataGrid = viewChild<DxDataGridComponent>('dataGrid');
   private readonly router = inject(Router);
 
+  private readonly allGroupKeys = computed(() => [...new Set(this.files().map((f) => f.manufacturerName))]);
+
+  readonly allExpanded = signal(true);
+
   expandAll(): void {
-    this.dataGrid()?.instance.expandAll(0);
+    const instance = this.dataGrid()?.instance;
+    if (!instance) {
+      return;
+    }
+    this.allGroupKeys().forEach((key) => instance.expandRow([key]));
+    this.allExpanded.set(true);
+  }
+
+  collapseAll(): void {
+    const instance = this.dataGrid()?.instance;
+    if (!instance) {
+      return;
+    }
+    this.allGroupKeys().forEach((key) => instance.collapseRow([key]));
+    this.allExpanded.set(false);
+  }
+
+  onRowExpanded(_event: RowExpandedEvent<FileJob>): void {
+    const instance = this.dataGrid()?.instance;
+    if (!instance) {
+      return;
+    }
+    const allExpanded = this.allGroupKeys().every((key) => instance.isRowExpanded([key]));
+    this.allExpanded.set(allExpanded);
+  }
+
+  onRowCollapsed(_event: RowCollapsedEvent<FileJob>): void {
+    this.allExpanded.set(false);
   }
 
   openStep(file: FileJob): void {
@@ -55,7 +86,12 @@ export class FileProcessingDashboardGridComponent {
     }
 
     const activeStepStatus = file.steps.find((step) => step.name === file.activeStep)?.status;
-    return activeStepStatus === FileJobStepStatus.Processing || activeStepStatus === FileJobStepStatus.NotStarted  || activeStepStatus === FileJobStepStatus.Failed;
+    return (
+      activeStepStatus === FileJobStepStatus.Processing ||
+      activeStepStatus === FileJobStepStatus.NotStarted ||
+      activeStepStatus === FileJobStepStatus.Failed ||
+      (file.activeStep === FileJobStepName.Ingestion && activeStepStatus === FileJobStepStatus.InProgress)
+    );
   }
 
   onGroupCellPrepared(event: CellPreparedEvent<FileJob>): void {

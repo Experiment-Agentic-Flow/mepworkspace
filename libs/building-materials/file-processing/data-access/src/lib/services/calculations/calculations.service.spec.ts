@@ -91,4 +91,39 @@ describe('CalculationsService', () => {
       req.flush(errorMessage, { status: 500, statusText: 'Internal Server Error' });
     });
   });
+
+  describe('confirmCalculations', () => {
+    it('should POST fileId to /Calculations/Confirm', () => {
+      const fileId = 'test-file-123';
+      let completed = false;
+
+      service.confirmCalculations(fileId).subscribe(() => {
+        completed = true;
+      });
+
+      const req = httpMock.expectOne(`${baseUri}/Calculations/Confirm`);
+      expect(req.request.method).toBe('POST');
+      expect(req.request.body).toEqual({ fileId });
+
+      req.flush(null);
+      expect(completed).toBe(true);
+    });
+
+    it('should handle HTTP errors on confirm', () => {
+      const fileId = 'error-file';
+      const errorMessage = 'Confirmation failed';
+
+      service.confirmCalculations(fileId).subscribe({
+        next: () => fail('should have failed with 400 error'),
+        error: (error) => {
+          expect(error.status).toBe(400);
+        }
+      });
+
+      const req = httpMock.expectOne(`${baseUri}/Calculations/Confirm`);
+      expect(req.request.method).toBe('POST');
+      
+      req.flush(errorMessage, { status: 400, statusText: 'Bad Request' });
+    });
+  });
 });

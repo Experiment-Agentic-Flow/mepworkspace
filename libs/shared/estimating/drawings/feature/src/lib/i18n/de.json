@@ -75,6 +75,7 @@
   "batchDrawingVersioning": {
     "versionDrawings": "Version der Zeichnungen",
     "selectInstructions": "Wählen Sie die <strong>aktuellen Zeichnungsversionen</strong>, die ersetzt werden sollen.",
+    "reviewAutoLinkedInstructions": "Review auto-linked versions ",
     "linkInstructions": "Verknüpfen Sie die aktuellen Versionen mit den neuen Versionen. Alle Zeichnungen, die nicht verknüpft sind, werden nicht versioniert.",
     "drawingName": "Zeichnungsname",
     "versionText": "Version",
@@ -99,7 +100,8 @@
     "close": "[Close]",
     "drawingVersioningSuccess": "[{{totalDrawings}} drawings have been successfully versioned and annotations copied.]",
     "progressDialogText": "[Processing versioning - {{requestsCompleted}} of {{totalRequests}} drawings completed...]",
-    "cancelDialogText": "[Canceling - {{requestsCompleted}} of {{totalRequests}} drawings completed...]"
+    "cancelDialogText": "[Canceling - {{requestsCompleted}} of {{totalRequests}} drawings completed...]",
+    "autoLinkIconTooltip": "auto-linked versions"
   },
   "noDrawingList": {
     "title": "Es sind keine Zeichnungen zur Anzeige vorhanden!",
