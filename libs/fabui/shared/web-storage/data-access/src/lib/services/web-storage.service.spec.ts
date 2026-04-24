@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { WebStorageBehavior, WebStorageContext, WEB_STORAGE_SCOPE } from '@hcworkspace/fabui/shared/web-storage/model';
 import { WebStorageDataAccessConfig } from '../config/web-storage.config';
 import { WebStorageService } from './web-storage.service';
+import { WebStorageIdentityService } from './web-storage-identity.service';
 
 type StorageMock = Storage & {
   __setStoreValue?: (key: string, value: string) => void;
@@ -454,13 +455,18 @@ describe('WebStorageService', () => {
   });
 
   describe('compound prefix (tenancy)', () => {
-    function setupWithConfig(configOverrides: Partial<WebStorageDataAccessConfig>): {
+    function setupWithConfig(configOverrides: Partial<{ keyPrefix: string | null; tenantId: string | null; userId: string | null }>): {
       svc: WebStorageService;
+      identityService: WebStorageIdentityService;
       handler: (event: StorageEvent) => void;
     } {
       // Reuse the outer beforeEach spy — record how many calls exist before the reset.
       const listenerMock = window.addEventListener as jest.MockedFunction<typeof window.addEventListener>;
       const callCountBefore = listenerMock.mock.calls.length;
+
+      const keyPrefixValue = configOverrides.keyPrefix !== undefined ? configOverrides.keyPrefix : 'fabui';
+      const identityService = new WebStorageIdentityService();
+      identityService.update(configOverrides.tenantId ?? null, configOverrides.userId ?? null);
 
       TestBed.resetTestingModule();
       TestBed.configureTestingModule({
@@ -468,7 +474,11 @@ describe('WebStorageService', () => {
           WebStorageService,
           {
             provide: WebStorageDataAccessConfig,
-            useValue: { keyPrefix: 'fabui', tenantId: null, userId: null, ...configOverrides },
+            useValue: { keyPrefix: keyPrefixValue },
+          },
+          {
+            provide: WebStorageIdentityService,
+            useValue: identityService,
           },
         ],
       });
@@ -481,7 +491,7 @@ describe('WebStorageService', () => {
         ? (storageCall[1] as unknown as (event: StorageEvent) => void)
         : () => { return; };
 
-      return { svc, handler };
+      return { svc, identityService, handler };
     }
 
     const tenantUserContext: WebStorageContext<{ page: number }> = {
@@ -538,22 +548,13 @@ describe('WebStorageService', () => {
     });
 
     it('should pick up dynamically updated tenantId and userId without recreating the service', () => {
-      const config: WebStorageDataAccessConfig = { keyPrefix: 'fabui', tenantId: null, userId: null };
-      TestBed.resetTestingModule();
-      TestBed.configureTestingModule({
-        providers: [
-          WebStorageService,
-          { provide: WebStorageDataAccessConfig, useValue: config },
-        ],
-      });
-      const svc = TestBed.inject(WebStorageService);
+      const { svc, identityService } = setupWithConfig({});
 
       svc.set(tenantUserContext, { page: 1 });
       expect(localStorageMock.setItem).toHaveBeenCalledWith('fabui--c:tenant-user-key', JSON.stringify({ page: 1 }));
 
       jest.clearAllMocks();
-      config.tenantId = 'tenant-abc';
-      config.userId = 'user-xyz';
+      identityService.update('tenant-abc', 'user-xyz');
 
       svc.set(tenantUserContext, { page: 2 });
       expect(localStorageMock.setItem).toHaveBeenCalledWith('fabui--t:tenant-abc--u:user-xyz--c:tenant-user-key', JSON.stringify({ page: 2 }));

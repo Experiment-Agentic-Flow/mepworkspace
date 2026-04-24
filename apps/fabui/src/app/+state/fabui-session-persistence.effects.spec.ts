@@ -15,7 +15,7 @@ import {
   FabuiSessionRestoreService,
   RestoredSessionValidationStatus,
 } from '../module-services/fabui-session-restore.service';
-import { WebStorageDataAccessConfig } from '@hcworkspace/fabui/shared/web-storage/data-access';
+import { WebStorageIdentityService } from '@hcworkspace/fabui/shared/web-storage/data-access';
 import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 
@@ -26,7 +26,7 @@ describe('FabuiSessionPersistenceEffects', () => {
   let sessionToken$: BehaviorSubject<SessionToken | null>;
   let sessionValidationStatus$: BehaviorSubject<RestoredSessionValidationStatus>;
   let customer$: BehaviorSubject<Customer | null>;
-  let webStorageConfig: WebStorageDataAccessConfig;
+  let webStorageIdentity: WebStorageIdentityService;
 
   const token = {
     uuid: 'token-1',
@@ -42,7 +42,7 @@ describe('FabuiSessionPersistenceEffects', () => {
     sessionToken$ = new BehaviorSubject<SessionToken | null>(null);
     sessionValidationStatus$ = new BehaviorSubject<RestoredSessionValidationStatus>('not-required');
     customer$ = new BehaviorSubject<Customer | null>(null);
-    webStorageConfig = new WebStorageDataAccessConfig();
+    webStorageIdentity = new WebStorageIdentityService();
 
     const sessionRestoreMock: Partial<jest.Mocked<FabuiSessionRestoreService>> = {
       saveSessionToken: jest.fn(),
@@ -66,7 +66,7 @@ describe('FabuiSessionPersistenceEffects', () => {
         provideMockActions(() => actions$),
         { provide: FabuiSessionRestoreService, useValue: sessionRestoreMock },
         { provide: MepAuthenticateFacade, useValue: authFacadeMock },
-        { provide: WebStorageDataAccessConfig, useValue: webStorageConfig },
+        { provide: WebStorageIdentityService, useValue: webStorageIdentity },
         { provide: CustomerFacade, useValue: customerFacadeMock },
       ],
     });
@@ -213,36 +213,36 @@ describe('FabuiSessionPersistenceEffects', () => {
     });
   });
 
-  it('should set userId on webStorageConfig when sessionToken emits', (done) => {
-    effects.syncWebStorageConfig$.pipe(skip(1)).subscribe(() => {
-      expect(webStorageConfig.userId).toBe('token-1');
+  it('should set userId on webStorageIdentity when sessionToken emits', (done) => {
+    effects.syncWebStorageIdentity$.pipe(skip(1)).subscribe(() => {
+      expect(webStorageIdentity.userId()).toBe('token-1');
       done();
     });
     sessionToken$.next(token);
   });
 
-  it('should clear userId on webStorageConfig when sessionToken emits null', (done) => {
-    effects.syncWebStorageConfig$.pipe(skip(2)).subscribe(() => {
-      expect(webStorageConfig.userId).toBeNull();
+  it('should clear userId on webStorageIdentity when sessionToken emits null', (done) => {
+    effects.syncWebStorageIdentity$.pipe(skip(2)).subscribe(() => {
+      expect(webStorageIdentity.userId()).toBeNull();
       done();
     });
     sessionToken$.next(token);
     sessionToken$.next(null);
   });
 
-  it('should set tenantId on webStorageConfig when customer emits', (done) => {
+  it('should set tenantId on webStorageIdentity when customer emits', (done) => {
     const customer = { accountId: 'tenant-abc' } as Customer;
 
-    effects.syncWebStorageConfig$.pipe(skip(1)).subscribe(() => {
-      expect(webStorageConfig.tenantId).toBe('tenant-abc');
+    effects.syncWebStorageIdentity$.pipe(skip(1)).subscribe(() => {
+      expect(webStorageIdentity.tenantId()).toBe('tenant-abc');
       done();
     });
     customer$.next(customer);
   });
 
-  it('should clear tenantId on webStorageConfig when customer emits null', (done) => {
-    effects.syncWebStorageConfig$.pipe(skip(2)).subscribe(() => {
-      expect(webStorageConfig.tenantId).toBeNull();
+  it('should clear tenantId on webStorageIdentity when customer emits null', (done) => {
+    effects.syncWebStorageIdentity$.pipe(skip(2)).subscribe(() => {
+      expect(webStorageIdentity.tenantId()).toBeNull();
       done();
     });
     customer$.next({ accountId: 'tenant-abc' } as Customer);

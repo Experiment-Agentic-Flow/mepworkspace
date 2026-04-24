@@ -1,12 +1,14 @@
 import { DestroyRef, inject, Injectable, Signal, signal, WritableSignal } from '@angular/core';
 import { WebStorageBehavior, WebStorageContext, WEB_STORAGE_SCOPE } from '@hcworkspace/fabui/shared/web-storage/model';
 import { WebStorageDataAccessConfig } from '../config/web-storage.config';
+import { WebStorageIdentityService } from './web-storage-identity.service';
 
 @Injectable({
   providedIn: 'root',
 })
 export class WebStorageService {
   private readonly dataAccessConfig: WebStorageDataAccessConfig = inject(WebStorageDataAccessConfig);
+  private readonly identityService: WebStorageIdentityService = inject(WebStorageIdentityService);
   private readonly scopeContexts: WebStorageContext<unknown>[] | null = inject(WEB_STORAGE_SCOPE, { optional: true });
   private static readonly MAX_VALUE_CHARS = 50_000;
 
@@ -226,8 +228,8 @@ export class WebStorageService {
 
   private buildContextPrefix(context: WebStorageContext<unknown>): string {
     const base = this.dataAccessConfig.keyPrefix ?? '';
-    const tenantId = context.includeTenant === true ? this.dataAccessConfig.tenantId : null;
-    const userId = context.includeUser === true ? this.dataAccessConfig.userId : null;
+    const tenantId = context.includeTenant === true ? this.identityService.tenantId() : null;
+    const userId = context.includeUser === true ? this.identityService.userId() : null;
 
     if (tenantId && userId) {
       return `${base}--t:${encodeURIComponent(tenantId)}--u:${encodeURIComponent(userId)}`;
