@@ -200,7 +200,12 @@ export class WorkPackagesTabComponent {
 
       // Assign / loose-part effects run after this handler; defer so the store (and
       // colorize-by-WP data) is updated before we re-apply visuals.
-      setTimeout(() => void this.exitFormMode(), 0);
+      setTimeout(() => {
+        void (async () => {
+          await this.exitFormMode({ preserveSuccessToast: true });
+          this.showCreateSuccess(workPackage.name, workPackage.id);
+        })();
+      }, 0);
     });
 
     this.destroyRef.onDestroy(() => {
@@ -456,12 +461,14 @@ export class WorkPackagesTabComponent {
     }
   }
 
-  private async exitFormMode(): Promise<void> {
+  private async exitFormMode(options?: { preserveSuccessToast?: boolean }): Promise<void> {
+    if (!options?.preserveSuccessToast) {
+      this.dismissSuccessToast();
+    }
     this.editingWorkPackage.set(null);
     this.selectedWorkPackageId.set(null);
     this.showForm.set(false);
     this.handledEditId = undefined;
-    this.dismissSuccessToast();
 
     // Transition the state machine back
     this.viewerStateMachine.exitWorkPackageCreation();
@@ -526,11 +533,35 @@ export class WorkPackagesTabComponent {
       this.looseActiveGroupId.set(null);
       this.selectedWorkPackageId.set(null);
       this.viewerIntegration.clearViewerSelection();
-      this.viewerStateMachine.exitWorkPackageFocus();
+      if (this.viewerStateMachine.currentState() === ViewerState.WorkPackageFocus) {
+        this.viewerStateMachine.exitWorkPackageFocus();
+      }
       await this.viewerStateMachine.applyVisualRules(this.viewerIntegration, assemblies, workPackages);
       this.workPackageClicked.emit(wp);
       return;
     }
+
+    if (this.viewerStateMachine.currentState() === ViewerState.WorkPackageFocus) {
+      this.viewerStateMachine.exitWorkPackageFocus();
+    }
+
+    this.expandedWpId.set(wp.id);
+    this.looseComponentsPanelActive.set(false);
+    this.selectedWorkPackageId.set(wp.id);
+
+    const elementIds = collectWorkPackageElementIds(wp, assemblies);
+    if (elementIds.length > 0) {
+      await this.viewerIntegration.selectAndZoomToElements(elementIds);
+    }
+
+    await this.viewerStateMachine.applyVisualRules(this.viewerIntegration, assemblies, workPackages);
+    this.workPackageClicked.emit(wp);
+  }
+
+  /** Enter WP focus mode (ghost other content) — explicit control, not the default card click. */
+  async onWorkPackageFocusInViewer(wp: IFabItem): Promise<void> {
+    const assemblies = this.allAssemblies();
+    const workPackages = this.workPackages();
 
     this.expandedWpId.set(wp.id);
     this.looseComponentsPanelActive.set(false);
@@ -582,6 +613,16 @@ export class WorkPackagesTabComponent {
 
     // Exclude the editing assembly so its elements stay visible
     const otherAssemblies = this.allAssemblies().filter((a) => a.id !== assembly.id);
+
+    // AssemblyCreation is only reachable from WorkPackageFocus (not WorkPackageMode).
+    // Ensure the correct WP is focused before entering assembly creation.
+    if (this.viewerStateMachine.currentState() !== ViewerState.WorkPackageFocus) {
+      const wpId = assembly.workPackageId || this.expandedWpId() || '';
+      if (wpId) {
+        const wp = this.workPackages().find((w) => w.id === wpId);
+        this.viewerStateMachine.focusWorkPackage(wpId, wp?.name);
+      }
+    }
     this.viewerStateMachine.enterAssemblyCreation();
 
     const assignedIds = new Set<string>();
@@ -607,6 +648,12 @@ export class WorkPackagesTabComponent {
     this.assemblyFacade.clearSelectedElements();
     this.viewerIntegration.clearViewerSelection();
 
+    // AssemblyCreation is only reachable from WorkPackageFocus (not WorkPackageMode).
+    // Ensure the correct WP is focused before entering assembly creation.
+    if (this.viewerStateMachine.currentState() !== ViewerState.WorkPackageFocus) {
+      const wp = this.workPackages().find((w) => w.id === wpId);
+      this.viewerStateMachine.focusWorkPackage(wpId, wp?.name);
+    }
     this.viewerStateMachine.enterAssemblyCreation();
 
     const assignedIds = new Set<string>();
@@ -646,6 +693,14 @@ export class WorkPackagesTabComponent {
       this.viewerStateMachine.exitAssemblyCreation();
       this.viewerStateMachine.setAssignedElementIds(new Set());
 
+      // Exit WorkPackageFocus if it was entered automatically for assembly creation
+      if (
+        this.viewerStateMachine.currentState() === ViewerState.WorkPackageFocus &&
+        !this.viewerStateMachine.softFocusMode()
+      ) {
+        this.viewerStateMachine.exitWorkPackageFocus();
+      }
+
       await firstValueFrom(
         merge(
           this.assemblyFacade.updateAssemblySuccess$.pipe(map(() => void 0)),
@@ -679,9 +734,16 @@ export class WorkPackagesTabComponent {
     this.assemblyFacade.clearSelectedElements();
     this.viewerIntegration.clearViewerSelection();
 
-    if (this.viewerStateMachine.currentState() === ViewerState.WorkPackageFocus) {
-      await this.viewerStateMachine.applyVisualRules(this.viewerIntegration, this.allAssemblies(), this.workPackages());
+    // If WorkPackageFocus was entered automatically for assembly creation (not via an explicit
+    // user focus action), exit back to WorkPackageMode to avoid unexpected ghosting.
+    if (
+      this.viewerStateMachine.currentState() === ViewerState.WorkPackageFocus &&
+      !this.viewerStateMachine.softFocusMode()
+    ) {
+      this.viewerStateMachine.exitWorkPackageFocus();
     }
+
+    await this.viewerStateMachine.applyVisualRules(this.viewerIntegration, this.allAssemblies(), this.workPackages());
   }
 
   async onCreateAssemblyFromLoose(wpId: string): Promise<void> {
@@ -949,6 +1011,12 @@ export class WorkPackagesTabComponent {
     this.showGroupForm.set(true);
     this.assemblyFacade.clearSelectedElements();
     this.viewerIntegration.clearViewerSelection();
+
+    // AssemblyCreation is only reachable from WorkPackageFocus (not WorkPackageMode).
+    // Ensure the correct WP is focused before entering assembly creation.
+    if (this.viewerStateMachine.currentState() !== ViewerState.WorkPackageFocus) {
+      this.viewerStateMachine.focusWorkPackage(wp.id, wp.name);
+    }
     this.viewerStateMachine.enterAssemblyCreation();
 
     // For GROUP creation inside a WP, only elements that are truly unavailable

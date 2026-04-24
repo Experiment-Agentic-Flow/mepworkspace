@@ -45,6 +45,17 @@
         color="tertiary"
         size="xs"
         icon-only
+        aria-label="Focus work package in 3D viewer"
+        title="Focus work package in 3D viewer"
+        (buttonClick)="onFocusInViewer($event)"
+      >
+        <modus-wc-icon name="center_focus_strong" decorative size="sm"></modus-wc-icon>
+      </modus-wc-button>
+      <modus-wc-button
+        variant="borderless"
+        color="tertiary"
+        size="xs"
+        icon-only
         aria-label="Edit work package"
         title="Edit work package"
         (buttonClick)="onEdit($event)"
