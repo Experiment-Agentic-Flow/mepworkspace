@@ -14,5 +14,5 @@ export class FileGenerationComponent {
   private readonly notificationsManager = inject(NotificationsManagerService);
 
   protected readonly toastConfig = this.notificationsManager.toastConfig;
-  protected readonly dismissToast = this.notificationsManager.dismissToast.bind(this.notificationsManager);
+  protected readonly dismissToast = () => this.notificationsManager.dismissToast();
 }

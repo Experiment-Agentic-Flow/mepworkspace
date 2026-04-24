@@ -61,7 +61,11 @@ export class FileGenerationEffects {
       switchMap(({ exportId, fileName }) =>
         this.fileGenerationService.getFileStream(exportId).pipe(
           tap((fileBlob: Blob) => {
-            saveAs(fileBlob, fileName);
+            if (fileBlob.type === 'application/pdf') {
+              saveAs(fileBlob, fileName);
+            } else {
+              throw new Error(`Unexpected file type: ${fileBlob.type}`);
+            }
           }),
           map(() => FileGenerationActions.downloadFileSuccess()),
           catchError((error) =>

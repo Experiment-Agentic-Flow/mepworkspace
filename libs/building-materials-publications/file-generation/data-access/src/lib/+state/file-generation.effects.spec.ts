@@ -354,6 +354,22 @@ describe('FileGenerationEffects', () => {
         done();
       });
     });
+
+    it('should dispatch downloadFileFailure when file type is not pdf', (done) => {
+      const fileBlob = new Blob(['test content'], { type: 'text/plain' });
+      fileGenerationService.getFileStream.mockReturnValue(of(fileBlob));
+
+      actions$ = of(FileGenerationActions.downloadFile({ exportId, fileName }));
+
+      effects.downloadFile$.subscribe((action) => {
+        expect(fileGenerationService.getFileStream).toHaveBeenCalledWith(exportId);
+        expect(saveAs).not.toHaveBeenCalled();
+        expect(action).toEqual(
+          FileGenerationActions.downloadFileFailure({ error: 'Unexpected file type: text/plain' })
+        );
+        done();
+      });
+    });
   });
 
   describe('loadFormats$', () => {
