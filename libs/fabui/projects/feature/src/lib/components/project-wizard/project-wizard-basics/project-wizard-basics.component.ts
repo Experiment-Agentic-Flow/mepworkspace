@@ -21,7 +21,6 @@ import { TDateISODateTime } from '@hcworkspace/fabui/shared/common/model';
 
 import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
 import { ModusWcFileDropzone } from '@trimble-oss/moduswebcomponents-angular';
-import { ColorPickerModule } from 'ngx-color-picker';
 import { filter, take } from 'rxjs';
 
 type BasicsFormGroup = FormGroup<{
@@ -45,14 +44,7 @@ type BasicsFormGroup = FormGroup<{
 @Component({
   selector: 'fabui-project-wizard-basics',
   standalone: true,
-  imports: [
-    CommonModule,
-    ReactiveFormsModule,
-    TranslocoModule,
-    ModusWcFileDropzone,
-    ColorPickerModule,
-    FabDatePickerComponent,
-  ],
+  imports: [CommonModule, ReactiveFormsModule, TranslocoModule, ModusWcFileDropzone, FabDatePickerComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
