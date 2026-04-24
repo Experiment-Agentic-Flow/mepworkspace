@@ -212,7 +212,7 @@ export class TakeoffItemDataSourceConfig {
         baseItem.jobModelId = parentItem.jobModelId;
       }
 
-      // Normalize existing object properties to include propertyType while preserving other properties
+      // Normalize element properties: preserve all metadata and add propertyType + unit
       this.normalizeItemProperties(baseItem, true);
 
       // Update parent item to reflect the new element addition
@@ -242,7 +242,7 @@ export class TakeoffItemDataSourceConfig {
     }
 
     // Creating a new item with its first element
-    // Normalize all object properties to preserve existing properties (no propertyType for parent)
+    // Normalize parent properties: strip element-level metadata, keep value + propertyType + unit
     this.normalizeItemProperties(baseItem, false);
 
     // Create the child element
@@ -254,7 +254,7 @@ export class TakeoffItemDataSourceConfig {
       itemDescription: `${rowData.itemDescription} (1)`,
     } as ConnectFileItem;
 
-    // Normalize element properties to include propertyType (element needs full property details)
+    // Normalize element properties: preserve all metadata and add propertyType + unit
     this.normalizeItemProperties(takeoffElement, true);
 
     const resolvedSourceFileId = resolveParentSourceFileId([takeoffElement]);
@@ -272,24 +272,30 @@ export class TakeoffItemDataSourceConfig {
   }
 
   /**
-   * Normalizes object properties in a ConnectFileItem
+   * Normalizes object properties in a ConnectFileItem.
+   * Ensures propertyType and unit are always set so downstream consumers
+   * (backend publish, WinEst sync) can classify each property correctly.
    * @param item The item to normalize
-   * @param includePropertyType Whether to include propertyType (true for elements, false for parent items)
-   * @remarks
-   * - For elements (includePropertyType=true): Preserves all existing properties and adds propertyType
-   * - For parent items (includePropertyType=false): Extracts only the value property
+   * @param preserveMetadata When true (elements), preserves all existing properties
+   *   (hasAnnotation, annotationId, drawingId, etc.) alongside propertyType and unit.
+   *   When false (parent items), strips element-level metadata and keeps only value,
+   *   propertyType, and unit.
    */
-  private normalizeItemProperties(item: ConnectFileItem, includePropertyType: boolean): void {
+  private normalizeItemProperties(item: ConnectFileItem, preserveMetadata: boolean): void {
+    const isMetric = this.selectedEstimateMeasurementSystem === MeasurementSystem.MetricScale;
+
     Object.keys(item).forEach((key) => {
       if (typeof item[key] === 'object' && !!item[key]) {
-        if (includePropertyType) {
-          // For elements: preserve all properties and add propertyType
-          const propertyType = this.getPropertyTypeForItemProperty(key);
-          item[key] = { ...item[key], propertyType };
+        const propertyType = this.getPropertyTypeForItemProperty(key);
+        const unit = item[key].unit || getUnitForPropertyType(propertyType, isMetric);
+
+        if (preserveMetadata) {
+          // For elements: preserve all properties and add propertyType + unit
+          item[key] = { ...item[key], propertyType, unit };
         } else {
-          // For parent items: extract only the value property
+          // For parent items: strip element-level metadata, keep value + classification
           const value = item[key].value;
-          item[key] = { value };
+          item[key] = { value, propertyType, unit };
         }
       }
     });

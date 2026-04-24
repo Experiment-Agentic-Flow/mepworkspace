@@ -82,19 +82,19 @@ describe('TakeoffItemDataSourceConfig', () => {
   ];
   estimatesApi = { selectedEstimate$: new Subject<Estimate>() };
   mockModelsApi = {
-    models$: of([
+    models$: of(<Model3D[]>[
       {
         name: 'Model1',
         id: '12345',
         groupingDefinition: ['A', 'B'],
         activeProperties: [...mockActiveProperties],
-      } as Model3D,
+      },
       {
         name: 'Model2',
         id: '67890',
         groupingDefinition: ['A'],
         activeProperties: [...mockActiveProperties],
-      } as Model3D,
+      },
     ]),
   } as Partial<jest.Mocked<ModelsApi>>;
 
@@ -682,7 +682,7 @@ describe('TakeoffItemDataSourceConfig', () => {
         expect(result.parentId).toBeUndefined();
       });
 
-      it('should strip metadata from parent properties (normalize to value-only)', async () => {
+      it('should strip metadata from parent properties but preserve value, propertyType, and unit', async () => {
         // Arrange - Properties with rich metadata that should be stripped for parent
         const rowData = {
           estimateId, // Set by onInitNewRow in component
@@ -696,16 +696,18 @@ describe('TakeoffItemDataSourceConfig', () => {
         // Act
         await (ds as any).store().insert(rowData);
 
-        // Assert - Parent should only have value property (all other properties stripped)
+        // Assert - Parent should have value, propertyType, and unit (metadata stripped)
         const callArgs = (quantityTakeoffManagerFacade.addTakeoffEntry as jest.Mock).mock.calls[0][0];
         const parentItem = callArgs[0];
 
-        expect(parentItem.count).toEqual({ value: 3 });
+        // propertyType is undefined because 'count'/'length' don't contain a model ID
+        // so getPropertyTypeForItemProperty returns undefined, and unit defaults to ''
+        expect(parentItem.count).toEqual({ value: 3, propertyType: undefined, unit: '' });
         expect(parentItem.count.hasAnnotation).toBeUndefined();
         expect(parentItem.count.annotationId).toBeUndefined();
         expect(parentItem.count.quantityTakeoffId).toBeUndefined();
 
-        expect(parentItem.length).toEqual({ value: 15 });
+        expect(parentItem.length).toEqual({ value: 15, propertyType: undefined, unit: '' });
         expect(parentItem.length.quantityTakeoffId).toBeUndefined();
         expect(parentItem.length.pendingAnnotation).toBeUndefined();
       });
@@ -833,8 +835,8 @@ describe('TakeoffItemDataSourceConfig', () => {
           parentId,
           itemDescription: 'New Element',
           jobModelId: '12345', // Copied from parent
-          count_12345: { value: 3, propertyType: PropertyType.IntValue },
-          length_12345: { value: 5, propertyType: PropertyType.LengthMeasure },
+          count_12345: { value: 3, propertyType: PropertyType.IntValue, unit: '' },
+          length_12345: { value: 5, propertyType: PropertyType.LengthMeasure, unit: 'm' },
           estimateId,
         });
 
@@ -852,7 +854,7 @@ describe('TakeoffItemDataSourceConfig', () => {
         });
       });
 
-      it('should normalize element properties to preserve all existing properties and add propertyType', async () => {
+      it('should normalize element properties to preserve all existing properties and add propertyType and unit', async () => {
         // Arrange - Element with rich metadata that should be preserved
         const rowData = {
           estimateId, // Set by onInitNewRow in component
@@ -872,7 +874,7 @@ describe('TakeoffItemDataSourceConfig', () => {
         // Act
         await (ds as any).store().insert(rowData);
 
-        // Assert - Element should preserve ALL properties and add propertyType
+        // Assert - Element should preserve ALL properties and add propertyType + unit
         const callArgs = (quantityTakeoffManagerFacade.addTakeoffEntry as jest.Mock).mock.calls[0][0];
         const element = callArgs[0];
 
@@ -883,6 +885,7 @@ describe('TakeoffItemDataSourceConfig', () => {
           quantityTakeoffId: 'qtf-789',
           pendingAnnotation: false,
           propertyType: PropertyType.IntValue, // Should match from modelsList
+          unit: '', // IntValue has no unit
         });
 
         expect(element['length_12345']).toEqual({
@@ -890,6 +893,7 @@ describe('TakeoffItemDataSourceConfig', () => {
           hasAnnotation: false,
           drawingId: 'dwg-1',
           propertyType: PropertyType.LengthMeasure, // Should match from modelsList
+          unit: 'm', // Metric length unit
         });
       });
 
@@ -1047,15 +1051,15 @@ describe('TakeoffItemDataSourceConfig', () => {
         // Act
         await (ds as any).store().insert(rowData);
 
-        // Assert - Should normalize to value only for parent (strip all other properties)
+        // Assert - Should normalize to value, propertyType, and unit for parent (strip all other properties)
         const callArgs = (quantityTakeoffManagerFacade.addTakeoffEntry as jest.Mock).mock.calls[0][0];
         const parentItem = callArgs[0];
 
-        expect(parentItem.count).toEqual({ value: 5 });
+        expect(parentItem.count).toEqual({ value: 5, propertyType: undefined, unit: '' });
         expect(parentItem.count.hasAnnotation).toBeUndefined();
         expect(parentItem.count.annotationId).toBeUndefined();
 
-        expect(parentItem.customProperty).toEqual({ value: 'custom' });
+        expect(parentItem.customProperty).toEqual({ value: 'custom', propertyType: undefined, unit: '' });
         expect(parentItem.customProperty.metadata).toBeUndefined();
         expect(parentItem.customProperty.additionalInfo).toBeUndefined();
       });
@@ -1121,12 +1125,14 @@ describe('TakeoffItemDataSourceConfig', () => {
           value: 25,
           hasAnnotation: false,
           propertyType: PropertyType.AreaMeasure, // Resolved from model-1
+          unit: 'm²', // Metric area unit
         });
 
         expect(element['Length,Dimensions_model-1']).toEqual({
           value: 100,
           annotationId: 'ann-1',
           propertyType: PropertyType.LengthMeasure, // Resolved from model-1
+          unit: 'm', // Metric length unit
         });
       });
 
@@ -1164,6 +1170,7 @@ describe('TakeoffItemDataSourceConfig', () => {
         expect(element['Height_model-1']).toEqual({
           value: 50,
           propertyType: PropertyType.LengthMeasure, // Resolved without pSetName
+          unit: 'm', // Metric length unit
         });
       });
 
@@ -1205,11 +1212,13 @@ describe('TakeoffItemDataSourceConfig', () => {
         expect(element['Length,Dimensions_model-1']).toEqual({
           value: 15,
           propertyType: PropertyType.LengthMeasure, // Resolved from model-1 in key
+          unit: 'm', // Metric length unit
         });
 
         expect(element['Width,Dimensions_model-2']).toEqual({
           value: 8,
           propertyType: PropertyType.LengthMeasure, // Resolved from model-2 in key
+          unit: 'm', // Metric length unit
         });
       });
 
@@ -1245,6 +1254,7 @@ describe('TakeoffItemDataSourceConfig', () => {
         expect(element['SomeProperty,Set_unknown-model']).toEqual({
           value: 42,
           propertyType: undefined, // Cannot resolve from unknown model
+          unit: '', // No unit for unknown property type
         });
       });
     });
@@ -1737,13 +1747,13 @@ describe('Property Reset', () => {
 
   // 2. Local Models API Mock
   const localMockModelsApi = {
-    models$: of([
+    models$: of(<Model3D[]>[
       {
         name: 'Model1',
         id: '12345',
         groupingDefinition: ['A', 'B'],
         activeProperties: [],
-      } as Model3D,
+      },
     ]),
   };
 
