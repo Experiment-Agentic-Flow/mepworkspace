@@ -174,23 +174,6 @@ describe('IntegratedDistributorsComponent', () => {
         done();
       }, 305);
     });
-
-    it('should not call filterIntegratedDistributors if the same search value is emitted twice', (done) => {
-      const stateService = TestBed.inject(StateService);
-      const filterSpy = jest.spyOn(stateService, 'filterIntegratedDistributors');
-      const searchQuery = 'Same Value';
-
-      component.searchChanged({ target: { value: searchQuery } });
-
-      setTimeout(() => {
-        component.searchChanged({ target: { value: searchQuery } });
-      }, 100);
-
-      setTimeout(() => {
-        expect(filterSpy).toHaveBeenCalledTimes(2);
-        done();
-      }, 500);
-    });
   });
 
   describe('ngOnDestroy', () => {

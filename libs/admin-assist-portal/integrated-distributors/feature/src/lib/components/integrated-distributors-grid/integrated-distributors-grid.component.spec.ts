@@ -74,17 +74,6 @@ describe('IntegratedDistributorsGridComponent', () => {
       }
     }).compileComponents();
 
-    TestBed.configureTestingModule({
-      declarations: [IntegratedDistributorsGridComponent],
-      providers: [
-        { provide: StateService, useValue: stateServiceStub },
-        { provide: TranslocoService, useValue: translocoServiceStub },
-        { provide: IntegratedDistributorsGridConfig, useValue: gridConfigStub },
-        { provide: IntegratedDistributorsTranslocoLoadService, useValue: translocoLoadServiceStub }
-      ],
-      schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA]
-    }).compileComponents();
-
     fixture = TestBed.createComponent(IntegratedDistributorsGridComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();

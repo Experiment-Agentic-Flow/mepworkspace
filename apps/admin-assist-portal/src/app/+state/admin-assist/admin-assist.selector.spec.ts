@@ -1,4 +1,3 @@
-import { mock } from 'node:test';
 import { ExtractFieldEnum } from '../../models/admin-assist-service/enums/extract-field-type.enum';
 import { SearchDistributorBranches } from '../../models/admin-assist-service/requests/search-distributor-branches.model';
 import { CompanyDetail } from '../../models/admin-assist-service/responses/company-detail.model';
@@ -63,7 +62,7 @@ describe('AdminAssistSelectors', () => {
 
   let mockReportResults = {
     resultSets: [
-      { 
+      {
         fields: [
           { name: 'CompanyName', type: ExtractFieldEnum.String },
           { name: 'ParentCompanyName', type: ExtractFieldEnum.String },
@@ -84,7 +83,7 @@ describe('AdminAssistSelectors', () => {
           { name: 'DirectConnectUrl', type: ExtractFieldEnum.String },
           { name: 'ItemConfigurationLastProcessedDateTimeUtc', type: ExtractFieldEnum.DateTime }
         ] as ReportExtractField[],
-        rows: [[ 
+        rows: [[
           "Test Company",
           "Test Parent Company",
           1234,
@@ -103,13 +102,13 @@ describe('AdminAssistSelectors', () => {
           false,
           "https://test-url.com",
           "2024-03-20T10:30:00Z"
-        ]] 
+        ]]
       } as ReportResultsSet
     ]
   } as ReportResults;
 
   let mockIntegratedDistributorsResult = [
-    { 
+    {
       companyName: "Test Company",
       parentCompanyName: "Test Parent Company",
       companyId: 1234,
@@ -242,7 +241,7 @@ describe('AdminAssistSelectors', () => {
       const mapperSpy = jest.spyOn(ReportMapper, 'mapResult');
 
       const result = adminAssistQuery.getIntegratedDistributorsResult(storeState);
-      
+
       expect(mapperSpy).toHaveBeenCalledWith(mockReportResults, IntegratedDistributor);
       expect(result).toEqual(mockIntegratedDistributorsResult);
     });
@@ -281,7 +280,7 @@ describe('AdminAssistSelectors', () => {
       const helperSpy = jest.spyOn(IntegratedDistributorsFilterHelper, 'filter');
 
       const result = adminAssistQuery.getFilteredIntegratedDistributors(storeState);
-      
+
       expect(helperSpy).toHaveBeenCalledWith(mockIntegratedDistributorsResult, mockIntegratedDistributorsFilters);
       expect(result).toEqual(mockIntegratedDistributorsResult);
     });
