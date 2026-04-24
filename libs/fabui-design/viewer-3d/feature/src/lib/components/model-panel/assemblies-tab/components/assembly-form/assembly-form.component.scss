@@ -66,6 +66,51 @@
   }
 }
 
+.wp-conflict-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: var(--fab-radius-sm);
+  background: rgba(var(--modus-wc-color-warning-rgb, 255, 170, 0), 0.08);
+  border: 1px solid rgba(var(--modus-wc-color-warning-rgb, 255, 170, 0), 0.3);
+
+  modus-wc-icon {
+    color: var(--modus-wc-color-warning, #e5a000);
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .wp-conflict-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .wp-conflict-message {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--fab-color-text-primary);
+  }
+
+  .wp-conflict-names {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--fab-color-text-secondary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .wp-conflict-hint {
+    font-size: 11px;
+    color: var(--fab-color-text-tertiary);
+    font-style: italic;
+    margin-top: 2px;
+  }
+}
+
 .validation-error {
   display: flex;
   align-items: center;

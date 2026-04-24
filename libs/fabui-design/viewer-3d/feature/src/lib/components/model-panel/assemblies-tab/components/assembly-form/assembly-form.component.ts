@@ -158,6 +158,35 @@ export class AssemblyFormComponent implements OnInit {
   /** Whether the WP was auto-assigned (not manually picked by user) */
   readonly isAutoAssignedWp = computed(() => !this.userSetWorkPackage && this.selectedWorkPackageId() !== '');
 
+  /**
+   * When selected elements span multiple work packages, returns the conflicting WP objects
+   * so the UI can warn the user and prompt them to pick one explicitly.
+   * Null when there is no conflict (0 or 1 WP detected).
+   */
+  readonly multipleWpConflict = computed<IFabItem[] | null>(() => {
+    if (this.isEditMode()) return null;
+    const elementIds = this.selectedElementIds();
+    const wpMap = this.loosePartToWpMap();
+    if (!elementIds.length || !Object.keys(wpMap).length) return null;
+
+    const wpIds = new Set<string>();
+    for (const eid of elementIds) {
+      const wpId = wpMap[eid];
+      if (wpId) wpIds.add(wpId);
+    }
+
+    if (wpIds.size <= 1) return null;
+
+    return this.workPackages().filter((wp) => wpIds.has(wp.id));
+  });
+
+  /** Comma-separated names of conflicting WPs for display in the warning. */
+  readonly conflictingWpNames = computed(() => {
+    const conflict = this.multipleWpConflict();
+    if (!conflict) return '';
+    return conflict.map((wp) => wp.name || wp.id).join(', ');
+  });
+
   /** Work package dropdown items (type-ahead + non-assignable WPs disabled). */
   readonly workPackageAutocompleteItems = computed(() => {
     const filterText = this.workPackageInputText().toLowerCase().trim();
