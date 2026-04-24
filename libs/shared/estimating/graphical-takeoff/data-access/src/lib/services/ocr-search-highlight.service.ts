@@ -1,6 +1,6 @@
 import { effect, Injectable } from '@angular/core';
 import { OcrSearchHighlight } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { FabricSearchHighlight, MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { FabricObject, FabricSearchHighlight, MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
 import ActiveCanvas from '../framework/+state/active-canvas';
 import Calculate from '../framework/core/calculate';
@@ -62,7 +62,7 @@ export class OcrSearchHighlightService {
       return rect;
     });
 
-    ActiveCanvas.backgroundCanvas.add(...rects);
+    ActiveCanvas.backgroundCanvas.add(...(rects as unknown as FabricObject[]));
     ActiveCanvas.backgroundCanvas.requestRenderAll();
   }
 
@@ -73,7 +73,7 @@ export class OcrSearchHighlightService {
 
     const toRemove = ActiveCanvas.backgroundCanvas
       .getObjects()
-      .filter((obj) => 'groupType' in obj && obj.groupType === MiscFabricGroupType.ocrSearchHighlight);
+      .filter((obj) => 'groupType' in obj && (obj as any).groupType === MiscFabricGroupType.ocrSearchHighlight);
 
     if (toRemove.length > 0) {
       ActiveCanvas.backgroundCanvas.remove(...toRemove);
