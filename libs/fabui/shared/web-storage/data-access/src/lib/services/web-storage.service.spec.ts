@@ -531,21 +531,31 @@ describe('WebStorageService', () => {
       expect(localStorageMock.setItem).toHaveBeenCalledWith('fabui--c:local-key--b:LOCAL', JSON.stringify({ page: 1 }));
     });
 
-    it('should fall back to empty string prefix when keyPrefix is null', () => {
+    it('should skip write when keyPrefix is null (empty prefix treated as invalid key)', () => {
       const { svc } = setupWithConfig({ keyPrefix: null as unknown as string, tenantId: null, userId: null });
       svc.set(localContext, { page: 1 });
-      expect(localStorageMock.setItem).toHaveBeenCalledWith('--c:local-key--b:LOCAL', JSON.stringify({ page: 1 }));
+      expect(localStorageMock.setItem).not.toHaveBeenCalled();
     });
 
     it('should scope key with tenantId when only tenantId is set', () => {
+      const tenantOnlyContext: WebStorageContext<{ page: number }> = {
+        key: 'tenant-user-key',
+        behavior: WebStorageBehavior.Local,
+        includeTenant: true,
+      };
       const { svc } = setupWithConfig({ tenantId: 'tenant-abc' });
-      svc.set(tenantUserContext, { page: 1 });
+      svc.set(tenantOnlyContext, { page: 1 });
       expect(localStorageMock.setItem).toHaveBeenCalledWith('fabui--t:tenant-abc--c:tenant-user-key--b:LOCAL', JSON.stringify({ page: 1 }));
     });
 
     it('should scope key with userId when only userId is set', () => {
+      const userOnlyContext: WebStorageContext<{ page: number }> = {
+        key: 'tenant-user-key',
+        behavior: WebStorageBehavior.Local,
+        includeUser: true,
+      };
       const { svc } = setupWithConfig({ userId: 'user-xyz' });
-      svc.set(tenantUserContext, { page: 1 });
+      svc.set(userOnlyContext, { page: 1 });
       expect(localStorageMock.setItem).toHaveBeenCalledWith('fabui--u:user-xyz--c:tenant-user-key--b:LOCAL', JSON.stringify({ page: 1 }));
     });
 
@@ -575,7 +585,7 @@ describe('WebStorageService', () => {
       const { svc, identityService } = setupWithConfig({});
 
       svc.set(tenantUserContext, { page: 1 });
-      expect(localStorageMock.setItem).toHaveBeenCalledWith('fabui--c:tenant-user-key--b:LOCAL', JSON.stringify({ page: 1 }));
+      expect(localStorageMock.setItem).not.toHaveBeenCalled();
 
       jest.clearAllMocks();
       identityService.update('tenant-abc', 'user-xyz');
