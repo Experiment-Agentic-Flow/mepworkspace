@@ -17,10 +17,18 @@ import {
 import { FileJobStatusIconPipe } from '../../pipes/file-job-status-icon.pipe';
 import { FileJobStatusClassPipe } from '../../pipes/file-job-status-class.pipe';
 import { FileJobStatusVariantPipe } from '../../pipes/file-job-status-variant.pipe';
+import { FileJobStatusLabelPipe } from '../../pipes/file-job-status-label.pipe';
 
 @Component({
   selector: 'mep-file-processing-dashboard-grid',
-  imports: [DxDataGridModule, DxTooltipModule, FileJobStatusIconPipe, FileJobStatusClassPipe, FileJobStatusVariantPipe],
+  imports: [
+    DxDataGridModule,
+    DxTooltipModule,
+    FileJobStatusIconPipe,
+    FileJobStatusClassPipe,
+    FileJobStatusVariantPipe,
+    FileJobStatusLabelPipe,
+  ],
   templateUrl: './file-processing-dashboard-grid.component.html',
   styleUrls: ['./file-processing-dashboard-grid.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
