@@ -27,7 +27,6 @@ import { SelectPublicationTypeComponent } from './select-publication-type/select
   templateUrl: './generate-file-wizard.component.html',
   styleUrls: ['./generate-file-wizard.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  providers: [GenerateFileWizardService],
 })
 export class GenerateFileWizardComponent {
   private readonly destroyRef = inject(DestroyRef);

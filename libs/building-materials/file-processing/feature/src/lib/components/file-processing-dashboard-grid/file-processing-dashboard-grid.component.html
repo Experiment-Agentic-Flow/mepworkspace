@@ -64,11 +64,7 @@
           [name]="cell.data | fileJobStatusIcon"
           [variant]="cell.data | fileJobStatusVariant"
         ></modus-wc-icon>
-        <span class="status-label">{{
-          cell.value === FileJobStatus.InProgress
-            ? fileJobStepNameLabel[cell.data.activeStep]
-            : fileJobStatusLabel[cell.value]
-        }}</span>
+        <span class="status-label">{{ cell.data | fileJobStatusLabel }}</span>
       </div>
       <dx-tooltip
         class="active-step-tooltip"

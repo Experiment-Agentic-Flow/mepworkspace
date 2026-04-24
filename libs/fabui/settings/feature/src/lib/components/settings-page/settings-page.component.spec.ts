@@ -50,7 +50,6 @@ describe('SettingsPageComponent', () => {
               { id: '3', name: 'Assembly Floor' },
             ]),
             createWorkshopFailure$: EMPTY,
-            updateWorkshopFailure$: EMPTY,
             patchWorkshopNameFailure$: EMPTY,
             getWorkshops: jest.fn(),
           },

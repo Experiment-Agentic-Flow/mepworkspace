@@ -7,6 +7,7 @@ import { BehaviorSubject, of } from 'rxjs';
 import { ProjectListPageComponent } from './project-list-page.component';
 import { Router } from '@angular/router';
 import { ProjectsFacade, ProjectsService } from '@hcworkspace/fabui/projects/data-access';
+import { WebStorageService } from '@hcworkspace/fabui/shared/web-storage/data-access';
 describe('ProjectListPageComponent', () => {
 	let component: ProjectListPageComponent;
 	let fixture: ComponentFixture<ProjectListPageComponent>;
@@ -57,6 +58,13 @@ describe('ProjectListPageComponent', () => {
 					provide: ProjectsService,
 					useValue: {
 						searchProjects: jest.fn(() => of({ data: [], pagination: { totalItems: 0 } })),
+					},
+				},
+				{
+					provide: WebStorageService,
+					useValue: {
+						get: jest.fn(() => undefined),
+						set: jest.fn(),
 					},
 				},
 			],

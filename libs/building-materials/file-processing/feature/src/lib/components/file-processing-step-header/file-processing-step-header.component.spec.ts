@@ -553,14 +553,16 @@ describe('FileProcessingStepHeaderComponent', () => {
   });
 
   describe('confirmSaveFileMappingSuccess$ subscription', () => {
-    it('should set isSaving to false and navigate to next step', () => {
+    it('should set isSaving to false, refresh file, and navigate to next step', () => {
       component.isSaving.set(true);
       router.navigate.mockClear();
+      mockFacade.getFile.mockClear();
 
       confirmSaveFileMappingSuccessSubject.next();
       fixture.detectChanges();
 
       expect(component.isSaving()).toBe(false);
+      expect(mockFacade.getFile).toHaveBeenCalledWith('file-123');
       expect(router.navigate).toHaveBeenCalledWith(
         [ProcessingStep.BusinessRules],
         expect.objectContaining({ relativeTo: expect.anything() })
@@ -658,12 +660,31 @@ describe('FileProcessingStepHeaderComponent', () => {
   });
 
   describe('confirmCalculationsSuccess$', () => {
-    it('should navigate to raw-data step when confirmCalculationsSuccess is emitted', () => {
+    it('should set isSaving to false, refresh file, and navigate to next step', () => {
+      component.selectStep(ProcessingStep.BusinessRules);
+      component.isSaving.set(true);
       router.navigate.mockClear();
+      mockFacade.getFile.mockClear();
 
       confirmCalculationsSuccessSubject.next();
 
-      expect(router.navigate).toHaveBeenCalledWith(['/file-processing', 'file-123', 'raw-data']);
+      expect(component.isSaving()).toBe(false);
+      expect(mockFacade.getFile).toHaveBeenCalledWith('file-123');
+      expect(router.navigate).toHaveBeenCalledWith(
+        [ProcessingStep.RawDataTransformation],
+        expect.objectContaining({ relativeTo: expect.anything() })
+      );
+    });
+  });
+
+  describe('confirmCalculationsFailure$', () => {
+    it('should set isSaving to false when confirmCalculationsFailure is emitted', () => {
+      component.isSaving.set(true);
+
+      confirmCalculationsFailureSubject.next({ error: 'Calculation failed' });
+      fixture.detectChanges();
+
+      expect(component.isSaving()).toBe(false);
     });
   });
 });

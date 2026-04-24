@@ -70,10 +70,6 @@ export class ShopStructureComponent implements OnInit {
       this.handleWorkshopMutationFailure(isConflict);
     });
 
-    this.settingsFacade.updateWorkshopFailure$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(({ isConflict }) => {
-      this.handleWorkshopMutationFailure(isConflict);
-    });
-
     this.settingsFacade.patchWorkshopNameFailure$
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(({ isConflict }) => {
@@ -157,7 +153,7 @@ export class ShopStructureComponent implements OnInit {
     this.working.set(true);
     this.pendingWorkshopIndex.set(index);
     this.conflictWorkshopIndex.set(null);
-    this.settingsFacade.updateWorkshop(workshop.workshopId, { name: nextName }, 'settings.workshop-update');
+    this.settingsFacade.patchWorkshopName(workshop.workshopId, nextName, 'settings.workshop-patch');
   }
 
   cancelWorkshopEdit(index: number): void {
