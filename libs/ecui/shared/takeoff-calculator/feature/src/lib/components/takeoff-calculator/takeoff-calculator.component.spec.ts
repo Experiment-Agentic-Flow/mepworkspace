@@ -242,144 +242,126 @@ describe('TakeoffCalculatorComponent', () => {
     component = fixture.componentInstance;
   }
 
-    describe('component creation', () => {
-  it('should create', () => { // COVERAGE_ONLY
-      expect(component).toBeTruthy();
-    })
-  });;
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
 
-    describe('onNextItemClicked', () => {
   it('should onNextItemClicked', () => {
-      const emit = spyOn(component.moveToNextPrevItem, 'emit');
-      component.onNextItemClicked(new MouseEvent('click'));
-      expect(emit).toHaveBeenCalledWith({previous: false, moveToZero: false});
-    })
-  });;
+    const emit = spyOn(component.moveToNextPrevItem, 'emit');
+    component.onNextItemClicked(new MouseEvent('click'));
+    expect(emit).toHaveBeenCalledWith({previous: false, moveToZero: false});
+  });
 
-    describe('onPreviousItemClicked', () => {
   it('should onPreviousItemClicked', () => {
-      const emit = spyOn(component.moveToNextPrevItem, 'emit');
-      component.onPreviousItemClicked(new MouseEvent('click'));
-      expect(emit).toHaveBeenCalledWith({previous: true, moveToZero: false});
-    })
-  });;
+    const emit = spyOn(component.moveToNextPrevItem, 'emit');
+    component.onPreviousItemClicked(new MouseEvent('click'));
+    expect(emit).toHaveBeenCalledWith({previous: true, moveToZero: false});
+  });
 
-    describe('onNextItemClicked', () => {
   it('should onNextItemClicked with shift key', () => {
-      const emit = spyOn(component.moveToNextPrevItem, 'emit');
-      component.onNextItemClicked(new MouseEvent('click', {shiftKey: true}));
-      expect(emit).toHaveBeenCalledWith({previous: false, moveToZero: true});
-    })
-  });;
+    const emit = spyOn(component.moveToNextPrevItem, 'emit');
+    component.onNextItemClicked(new MouseEvent('click', {shiftKey: true}));
+    expect(emit).toHaveBeenCalledWith({previous: false, moveToZero: true});
+  });
 
-    describe('onPreviousItemClicked', () => {
   it('should onPreviousItemClicked with shift key', () => {
-      const emit = spyOn(component.moveToNextPrevItem, 'emit');
-      component.onPreviousItemClicked(new MouseEvent('click', {shiftKey: true}));
-      expect(emit).toHaveBeenCalledWith({previous: true, moveToZero: true});
-    })
-  });;
+    const emit = spyOn(component.moveToNextPrevItem, 'emit');
+    component.onPreviousItemClicked(new MouseEvent('click', {shiftKey: true}));
+    expect(emit).toHaveBeenCalledWith({previous: true, moveToZero: true});
+  });
 
-    describe('onAddOrSubtractOrUpdateClicked', () => {
   it('should clear the new pass when is called onAddOrSubtractOrUpdateClicked', () => {
-      const onUpdateSpy = spyOn(component.updateQuantity, 'emit');
+    const onUpdateSpy = spyOn(component.updateQuantity, 'emit');
 
-      component.passTable = new PassTable();
-      component.passTable.createNewPass(PassType.New, 'remark', [new PassValue('test', 'ft', 5)], new PassValue('', 'ft', 10));
-      
-      let existingPass = component.passTable.passes.last();
-      component.passTable.currentPassIndex = component.passTable.passes.indexOf(existingPass);
+    component.passTable = new PassTable();
+    component.passTable.createNewPass(PassType.New, 'remark', [new PassValue('test', 'ft', 5)], new PassValue('', 'ft', 10));
+    
+    let existingPass = component.passTable.passes.last();
+    component.passTable.currentPassIndex = component.passTable.passes.indexOf(existingPass);
 
-      component.onUpdateClicked();
+    component.onUpdateClicked();
 
-      expect(existingPass.values[0].value).toBe(0);
-      expect(existingPass.values[0].unit).toBe('ft');
-      expect(existingPass.result.value).toBe(0);
-      expect(existingPass.result.unit).toBe('ft');
-      expect(existingPass.remark).toBe('');
+    expect(existingPass.values[0].value).toBe(0);
+    expect(existingPass.values[0].unit).toBe('ft');
+    expect(existingPass.result.value).toBe(0);
+    expect(existingPass.result.unit).toBe('ft');
+    expect(existingPass.remark).toBe('');
 
-      expect(onUpdateSpy).toHaveBeenCalled();    
-    })
-  });;
+    expect(onUpdateSpy).toHaveBeenCalled();    
+  });
 
-    describe('onAddOrSubtractOrUpdateClicked', () => {
   it('should emit onAddResult and onSubtractResult', () => {
-      component.calculationResultLogic.setValueDirect(12);
-      const onAddSpy = spyOn(component.addToQuantity, 'emit');
-      component.onAddClicked();
-      expect(onAddSpy).toHaveBeenCalled();
+    component.calculationResultLogic.setValueDirect(12);
+    const onAddSpy = spyOn(component.addToQuantity, 'emit');
+    component.onAddClicked();
+    expect(onAddSpy).toHaveBeenCalled();
 
-      component.calculationResultLogic.setValueDirect(12);
-      const onSubSpy = spyOn(component.subtractFromQuantity, 'emit');
-      component.onSubtractClicked();
-      expect(onSubSpy).toHaveBeenCalled();
+    component.calculationResultLogic.setValueDirect(12);
+    const onSubSpy = spyOn(component.subtractFromQuantity, 'emit');
+    component.onSubtractClicked();
+    expect(onSubSpy).toHaveBeenCalled();
 
-      const onUpdateSpy = spyOn(component.updateQuantity, 'emit');
-      component.onUpdateClicked();
-      expect(onUpdateSpy).toHaveBeenCalled();
-    })
-  });;
+    const onUpdateSpy = spyOn(component.updateQuantity, 'emit');
+    component.onUpdateClicked();
+    expect(onUpdateSpy).toHaveBeenCalled();
+  });
 
-    describe('onAddOrSubtractOrUpdateClicked', () => {
   it('should not emit onAddResult and onSubtractResult if the result is 0' , () => {
-      component.calculationResultLogic.setValueDirect(0);
-      const onAddSpy = spyOn(component.addToQuantity, 'emit');
-      component.onAddClicked();
-      expect(onAddSpy).not.toHaveBeenCalled();
+    component.calculationResultLogic.setValueDirect(0);
+    const onAddSpy = spyOn(component.addToQuantity, 'emit');
+    component.onAddClicked();
+    expect(onAddSpy).not.toHaveBeenCalled();
 
-      component.calculationResultLogic.setValueDirect(0);
-      const onSubSpy = spyOn(component.subtractFromQuantity, 'emit');
-      component.onSubtractClicked();
-      expect(onSubSpy).not.toHaveBeenCalled();
+    component.calculationResultLogic.setValueDirect(0);
+    const onSubSpy = spyOn(component.subtractFromQuantity, 'emit');
+    component.onSubtractClicked();
+    expect(onSubSpy).not.toHaveBeenCalled();
 
-      // test with assy member results
-      component.calculationResultLogic.setValueDirect(0);
-      component.takeoffCalculatorState.assemblyMemberCalculationResults = [new FormulaResult("1", "one", 0, "sqft")];
-      component.onAddClicked();
-      expect(onAddSpy).not.toHaveBeenCalled();
+    // test with assy member results
+    component.calculationResultLogic.setValueDirect(0);
+    component.takeoffCalculatorState.assemblyMemberCalculationResults = [new FormulaResult("1", "one", 0, "sqft")];
+    component.onAddClicked();
+    expect(onAddSpy).not.toHaveBeenCalled();
 
-      component.calculationResultLogic.setValueDirect(0);
-      component.takeoffCalculatorState.assemblyMemberCalculationResults = [new FormulaResult("1", "one", 0, "sqft")];
-      component.onSubtractClicked();
-      expect(onSubSpy).not.toHaveBeenCalled();
-    })
-  });;
+    component.calculationResultLogic.setValueDirect(0);
+    component.takeoffCalculatorState.assemblyMemberCalculationResults = [new FormulaResult("1", "one", 0, "sqft")];
+    component.onSubtractClicked();
+    expect(onSubSpy).not.toHaveBeenCalled();
+  });
 
-    describe('onChangeVariableValue', () => {
   it('should emit value on changed quantity result', () => {
-      component.setResultValue(new FormulaResult('', '', NaN, 'ft'));
+    component.setResultValue(new FormulaResult('', '', NaN, 'ft'));
 
-      component.setResultValue(new FormulaResult('', '', 2, 'ft'));
-      component.setVariablesList(undefined);
-      //expect(component.set_variablesList).toBeUndefined();
-      component.isActive = true;
+    component.setResultValue(new FormulaResult('', '', 2, 'ft'));
+    component.setVariablesList(undefined);
+    //expect(component.set_variablesList).toBeUndefined();
+    component.isActive = true;
 
-      const variable = new Variable();
-      variable.id = '1';
-      variable.name = 'name';
-      variable.minimum = 0;
-      variable.maximum = 5;
-      const takeoffVariable = new TakeoffVariable(variable);
-      takeoffVariable.textInputLogic = new TextInputLogic();
-      takeoffVariable.textInputLogic.setInitialValue(2);
-      takeoffVariable.variable = variable;
-      component.takeoffCalculatorState = new TakeoffCalculatorState(undefined, undefined, undefined);
-      component.takeoffCalculatorState.variablesList = [variable];
-      component.setVariablesList([variable]);
+    const variable = new Variable();
+    variable.id = '1';
+    variable.name = 'name';
+    variable.minimum = 0;
+    variable.maximum = 5;
+    const takeoffVariable = new TakeoffVariable(variable);
+    takeoffVariable.textInputLogic = new TextInputLogic();
+    takeoffVariable.textInputLogic.setInitialValue(2);
+    takeoffVariable.variable = variable;
+    component.takeoffCalculatorState = new TakeoffCalculatorState(undefined, undefined, undefined);
+    component.takeoffCalculatorState.variablesList = [variable];
+    component.setVariablesList([variable]);
 
-      const spy = spyOn(component, 'onValueChange');
-      component.onChangeVariableValue(takeoffVariable);
+    const spy = spyOn(component, 'onValueChange');
+    component.onChangeVariableValue(takeoffVariable);
 
-      component.variablesList[0].textInputLogic = new TextInputLogic();
-      component.variablesList[0].textInputLogic.setInitialValue(15);
-      component.variablesList[0].variable = variable;
-      component.isActive = true;
-      component.onChangeVariableValue(component.variablesList[0]);
-      //component.disableButtons;
+    component.variablesList[0].textInputLogic = new TextInputLogic();
+    component.variablesList[0].textInputLogic.setInitialValue(15);
+    component.variablesList[0].variable = variable;
+    component.isActive = true;
+    component.onChangeVariableValue(component.variablesList[0]);
+    //component.disableButtons;
 
-      expect(spy).toHaveBeenCalled();
-    })
-  });;
+    expect(spy).toHaveBeenCalled();
+  });
 
   describe ('validateValue', () => {
     const variable = new Variable();
@@ -405,99 +387,93 @@ describe('TakeoffCalculatorComponent', () => {
     });
   });
 
-    describe('general', () => {
-  it('To cover TakeoffVariable and more', () => { // COVERAGE_ONLY
-      const variable = new Variable();
-      const takeoffVariable = new TakeoffVariable(variable);
-      expect(takeoffVariable.toolTip).toEqual('');
-      expect(takeoffVariable.id).toEqual('');
+  it('To cover TakeoffVariable and more', () => {
+    const variable = new Variable();
+    const takeoffVariable = new TakeoffVariable(variable);
+    expect(takeoffVariable.toolTip).toEqual('');
+    expect(takeoffVariable.id).toEqual('');
 
-      takeoffVariable.textInputLogic.value = 'test';
-      takeoffVariable.variable.note = 'note';
-      expect(takeoffVariable.toolTip).toEqual('note');
+    takeoffVariable.textInputLogic.value = 'test';
+    takeoffVariable.variable.note = 'note';
+    expect(takeoffVariable.toolTip).toEqual('note');
 
-      variable.minimum = 5;
-      takeoffVariable.textInputLogic.value = '1';
-      takeoffVariable.validateValue();
+    variable.minimum = 5;
+    takeoffVariable.textInputLogic.value = '1';
+    takeoffVariable.validateValue();
 
-      component.takeoffCalculatorState.status = TakeoffCalculatorStatus.Loading;
-      expect(component.resultPlaceholder).toBeDefined();
-      component.onAddClicked();
-      component.takeoffCalculatorState.status = TakeoffCalculatorStatus.Calculating;
-      expect(component.resultPlaceholder).toBeDefined();
-      component.onSubtractClicked();
-      component.takeoffCalculatorState.status = TakeoffCalculatorStatus.None;
-      component.takeoffCalculatorState.status = TakeoffCalculatorStatus.None;
+    component.takeoffCalculatorState.status = TakeoffCalculatorStatus.Loading;
+    expect(component.resultPlaceholder).toBeDefined();
+    component.onAddClicked();
+    component.takeoffCalculatorState.status = TakeoffCalculatorStatus.Calculating;
+    expect(component.resultPlaceholder).toBeDefined();
+    component.onSubtractClicked();
+    component.takeoffCalculatorState.status = TakeoffCalculatorStatus.None;
+    component.takeoffCalculatorState.status = TakeoffCalculatorStatus.None;
 
-      component.setResultValue = undefined;
+    component.setResultValue = undefined;
 
-      const vars = [new Variable(), new Variable()];
-      vars[0].id = '1';
-      vars[1].id = '2';
-      component.setVariablesList(vars);
-      component.isActive = true;
+    const vars = [new Variable(), new Variable()];
+    vars[0].id = '1';
+    vars[1].id = '2';
+    component.setVariablesList(vars);
+    component.isActive = true;
 
-      component.variablesList[0].textInputLogic.errorCode = 'other';
-      expect(component.disabledAddSubtract).toBeTruthy();
-      component.onChangeVariableValue(component.variablesList[0]);
+    component.variablesList[0].textInputLogic.errorCode = 'other';
+    expect(component.disabledAddSubtract).toBeTruthy();
+    component.onChangeVariableValue(component.variablesList[0]);
 
-      component.takeoffCalculatorEstimateItem = new EstimateItem('eid', '1');
-      component.takeoffCalculatorEstimateItem.isAssemblyHeader = true;
+    component.takeoffCalculatorEstimateItem = new EstimateItem('eid', '1');
+    component.takeoffCalculatorEstimateItem.isAssemblyHeader = true;
 
-      component.takeoffCalculatorEstimateItem.childItems = [new EstimateItem('eid', '2')];
-      component.takeoffCalculatorState.assemblyHeaderError = 'error';
-      expect(component.disabledAddSubtract).toBeTruthy();
-    })
-  });;
+    component.takeoffCalculatorEstimateItem.childItems = [new EstimateItem('eid', '2')];
+    component.takeoffCalculatorState.assemblyHeaderError = 'error';
+    expect(component.disabledAddSubtract).toBeTruthy();
+  });
 
-    describe('getFormulaById', () => {
   it('should getFormulaForPass', () => {
-      let formula1 = new Formula();
-      let formula2 = new Formula();
+    let formula1 = new Formula();
+    let formula2 = new Formula();
 
-      formula1.id = "1";
-      formula2.id = Formula.composeAutoFormulaId("sqft");
+    formula1.id = "1";
+    formula2.id = Formula.composeAutoFormulaId("sqft");
 
-      spyOn(TestBed.inject(FormulaRepository), 'getById').and.returnValue(of(formula1) as any);
+    spyOn(TestBed.inject(FormulaRepository), 'getById').and.returnValue(of(formula1) as any);
 
-      component.getFormulaById(formula1.id).subscribe(formula => {
-        expect(formula.id).toEqual("1");
-      });
+    component.getFormulaById(formula1.id).subscribe(formula => {
+      expect(formula.id).toEqual("1");
+    });
 
-      component.getFormulaById(formula2.id).subscribe(formula => {
-        expect(Formula.isAutoFormulaId(formula.id)).toBe(true);
-      });
-    })
-  });;
+    component.getFormulaById(formula2.id).subscribe(formula => {
+      expect(Formula.isAutoFormulaId(formula.id)).toBe(true);
+    });
+  });
 
-    describe('getFormulaById', () => {
   it('should get formulas for existing pass via getFormulaById', () => {
-      const formulaId = Formula.composeAutoFormulaId('ft');
+    const formulaId = Formula.composeAutoFormulaId('ft');
 
-      const existingPass = new Pass(PassType.Add, 1);
-      existingPass.formulaId = formulaId;
-      existingPass.result.unit = 'ft';
-      const newPass = new Pass(PassType.New, 2);
+    const existingPass = new Pass(PassType.Add, 1);
+    existingPass.formulaId = formulaId;
+    existingPass.result.unit = 'ft';
+    const newPass = new Pass(PassType.New, 2);
 
-      const passTable = new PassTable();
-      passTable.passes = [existingPass, newPass];
-      passTable.currentPassIndex = 0;
-      component.passTable = passTable;
+    const passTable = new PassTable();
+    passTable.passes = [existingPass, newPass];
+    passTable.currentPassIndex = 0;
+    component.passTable = passTable;
 
-      const estimateItem = new EstimateItem('estimate-id', 'item-id');
-      estimateItem.takeoffUnit = 'ft';
+    const estimateItem = new EstimateItem('estimate-id', 'item-id');
+    estimateItem.takeoffUnit = 'ft';
 
-      let result: Formula[];
-      component.getFormulasFromRepository(estimateItem).subscribe((formulas) => {
-        result = formulas;
-      });
+    let result: Formula[];
+    component.getFormulasFromRepository(estimateItem).subscribe((formulas) => {
+      result = formulas;
+    });
 
-      expect(result.length).toBe(1);
-      expect(result[0]).toBeDefined();
-      expect(result[0].id).toBe(formulaId);
-      expect(result[0].unit).toBe('ft');
-    })
-  });;
+    expect(result.length).toBe(1);
+    expect(result[0]).toBeDefined();
+    expect(result[0].id).toBe(formulaId);
+    expect(result[0].unit).toBe('ft');
+  });
 
   describe('getFormulasFromRepository', () => {
     it('should get formula for non-assembly estimate item with formulaId', () => {
@@ -864,33 +840,29 @@ describe('TakeoffCalculatorComponent', () => {
     });
   });
 
-    describe('showFormulaSelect', () => {
   it('should showFormulaSelect', () => {
-      component.takeoffCalculatorEstimateItem = undefined;
-      expect(component.showFormulaSelect).toBe(false);
-      component.takeoffCalculatorEstimateItem = new EstimateItem("1", "2");;
-      expect(component.showFormulaSelect).toBe(true);
-    })
-  });;
+    component.takeoffCalculatorEstimateItem = undefined;
+    expect(component.showFormulaSelect).toBe(false);
+    component.takeoffCalculatorEstimateItem = new EstimateItem("1", "2");;
+    expect(component.showFormulaSelect).toBe(true);
+  });
 
-    describe('isAssemblyEstimateItem', () => {
   it('should isAssemblyEstimateItem', () => {
-      component.takeoffCalculatorEstimateItem = undefined;
-      expect(component.isAssemblyEstimateItem).toBe(false);
-      component.takeoffCalculatorEstimateItem = new EstimateItem("1", "2");
-      expect(component.isAssemblyEstimateItem).toBe(false);
-      let assys = [
-        { member: false, header: true },
-        { member: true, header: false },
-        { member: true, header: true },
-      ];
-      assys.forEach(assy => {
-        component.takeoffCalculatorEstimateItem.isAssemblyMember = assy.member;
-        component.takeoffCalculatorEstimateItem.isAssemblyHeader = assy.header;
-        expect(component.isAssemblyEstimateItem).toBe(true);
-      });
-    })
-  });;
+    component.takeoffCalculatorEstimateItem = undefined;
+    expect(component.isAssemblyEstimateItem).toBe(false);
+    component.takeoffCalculatorEstimateItem = new EstimateItem("1", "2");
+    expect(component.isAssemblyEstimateItem).toBe(false);
+    let assys = [
+      { member: false, header: true },
+      { member: true, header: false },
+      { member: true, header: true },
+    ];
+    assys.forEach(assy => {
+      component.takeoffCalculatorEstimateItem.isAssemblyMember = assy.member;
+      component.takeoffCalculatorEstimateItem.isAssemblyHeader = assy.header;
+      expect(component.isAssemblyEstimateItem).toBe(true);
+    });
+  });
 
   describe('noCalculatorFormulaLoaded', () => {
 
@@ -929,224 +901,210 @@ describe('TakeoffCalculatorComponent', () => {
     });
   });
  
-    describe('disableFormulaSelect', () => {
   it('should disableFormulaSelect', () => {
-      component.takeoffCalculatorEstimateItem = new EstimateItem("1", "2");
-      component.passTable = new PassTable();
-      component.passTable.addPass(PassType.Add, "", [], {name: "west", unit: "ft", value: 10});
-      component.passTable.addPass(PassType.New, "", [], {name: "east", unit: "ft", value: 10});
-      component.passTable.currentPassIndex = 0;
+    component.takeoffCalculatorEstimateItem = new EstimateItem("1", "2");
+    component.passTable = new PassTable();
+    component.passTable.addPass(PassType.Add, "", [], {name: "west", unit: "ft", value: 10});
+    component.passTable.addPass(PassType.New, "", [], {name: "east", unit: "ft", value: 10});
+    component.passTable.currentPassIndex = 0;
 
-      expect(component.disableFormulaSelect).toBe(true);
-      component.passTable.currentPassIndex = 1;
-      expect(component.disableFormulaSelect).toBe(false);
-    })
-  });;  
+    expect(component.disableFormulaSelect).toBe(true);
+    component.passTable.currentPassIndex = 1;
+    expect(component.disableFormulaSelect).toBe(false);
+  });  
 
-    describe('onFocusVariable', () => {
   it('should scroll on focus', () => {
-      const variable = new Variable();
-      const takeoffVariable = new TakeoffVariable(variable);
-      component.onFocusVariable(takeoffVariable);
+    const variable = new Variable();
+    const takeoffVariable = new TakeoffVariable(variable);
+    component.onFocusVariable(takeoffVariable);
 
-      takeoffVariable.textInputLogic.value = '25';
-      takeoffVariable.textInputLogic.errorCode = 'valueAboveMaxError';
-      component.variablesList.push(takeoffVariable);
-      component.variableField = { nativeElement: { scrollTop: 0, scrollHeight: 5 } } as ElementRef;
+    takeoffVariable.textInputLogic.value = '25';
+    takeoffVariable.textInputLogic.errorCode = 'valueAboveMaxError';
+    component.variablesList.push(takeoffVariable);
+    component.variableField = { nativeElement: { scrollTop: 0, scrollHeight: 5 } } as ElementRef;
 
-      component.onFocusVariable(takeoffVariable);
-      expect(component.variableField.nativeElement.scrollTop).toEqual(5);
-    })
-  });;
+    component.onFocusVariable(takeoffVariable);
+    expect(component.variableField.nativeElement.scrollTop).toEqual(5);
+  });
 
-     describe('updateCalculatorValueChange', () => {
-  it('should updateCalculatorValueChange', () => {
-      let values: VariableValue[] = [];
-      let variables: Variable[] = [new Variable('id1', 'Wall length', 'ft'), new Variable('id2', 'Wall height', 'ft')];
+   it('should updateCalculatorValueChange', () => {
+    let values: VariableValue[] = [];
+    let variables: Variable[] = [new Variable('id1', 'Wall length', 'ft'), new Variable('id2', 'Wall height', 'ft')];
 
-      let result = component.updateCalculatorValueChange(values, variables, 'Wall length', 30, '', '', '');
-      expect(result).toBe(true);
-      expect(values.length).toBe(1);
-      expect(values[0].value).toBe(30);
+    let result = component.updateCalculatorValueChange(values, variables, 'Wall length', 30, '', '', '');
+    expect(result).toBe(true);
+    expect(values.length).toBe(1);
+    expect(values[0].value).toBe(30);
 
-      result = component.updateCalculatorValueChange(values, variables, 'Wall length', 40, '', '', '');
-      expect(result).toBe(true);
-      expect(values.length).toBe(1);
-      expect(values[0].value).toBe(40);
+    result = component.updateCalculatorValueChange(values, variables, 'Wall length', 40, '', '', '');
+    expect(result).toBe(true);
+    expect(values.length).toBe(1);
+    expect(values[0].value).toBe(40);
 
-      result = component.updateCalculatorValueChange(values, variables, 'Pizza length', 50, '', '', '');
-      expect(result).toBe(false);
-      expect(values.length).toBe(1);
-      expect(values[0].value).toBe(40);
+    result = component.updateCalculatorValueChange(values, variables, 'Pizza length', 50, '', '', '');
+    expect(result).toBe(false);
+    expect(values.length).toBe(1);
+    expect(values[0].value).toBe(40);
 
-      result = component.updateCalculatorValueChange(values, variables, 'Wall height', 10, '', '', '');
-      expect(result).toBe(true);
-      expect(values.length).toBe(2);
-      expect(values[1].value).toBe(10);
+    result = component.updateCalculatorValueChange(values, variables, 'Wall height', 10, '', '', '');
+    expect(result).toBe(true);
+    expect(values.length).toBe(2);
+    expect(values[1].value).toBe(10);
 
-      spyOn(component, 'updateCalculatorValueChange').and.returnValue(true as any);
+    spyOn(component, 'updateCalculatorValueChange').and.returnValue(true as any);
 
-      component.onValueChange('Wall height', 10, '', '', '', false);
+    component.onValueChange('Wall height', 10, '', '', '', false);
 
-      expect(component.isTakeoffCalcValueChanged).toBeTruthy();
-    })
-  });;
+    expect(component.isTakeoffCalcValueChanged).toBeTruthy();
+  });
 
-    describe('calculateQuantityResult', () => {
   it('calculateQuantityResult', () => {
-      const eid = 'eid';
+    const eid = 'eid';
 
-      const repositoryByKey = new RepositoryByKey<UnitWithCode>('code');
-      component.setUnitByCodeRepository = repositoryByKey;
-      component.calculateQuantityResult(undefined);
+    const repositoryByKey = new RepositoryByKey<UnitWithCode>('code');
+    component.setUnitByCodeRepository = repositoryByKey;
+    component.calculateQuantityResult(undefined);
 
-      const variable1 = new Variable();
-      variable1.name = 'Length';
-      variable1.unit = 'ft';
-      variable1.order = 0;
-      const variable2 = new Variable();
-      variable2.name = 'Width';
-      variable2.unit = 'ft';
-      variable2.order = 1;
+    const variable1 = new Variable();
+    variable1.name = 'Length';
+    variable1.unit = 'ft';
+    variable1.order = 0;
+    const variable2 = new Variable();
+    variable2.name = 'Width';
+    variable2.unit = 'ft';
+    variable2.order = 1;
 
-      const formula = new Formula();
-      formula.id = 'f1';
-      formula.name = 'Formula1';
-      formula.variables = [variable1, variable2];
-      formula.unit = 'sqft';
-      formula.formulaDefinition = 'Length * Width';
-      let formulas = [formula];
+    const formula = new Formula();
+    formula.id = 'f1';
+    formula.name = 'Formula1';
+    formula.variables = [variable1, variable2];
+    formula.unit = 'sqft';
+    formula.formulaDefinition = 'Length * Width';
+    let formulas = [formula];
 
-      component.doCalculateQuantityResult(formulas, [
-        new VariableValue('Length', 1, 'ft'),
-        new VariableValue('Width', 1, 'ft'),
-      ]);
+    component.doCalculateQuantityResult(formulas, [
+      new VariableValue('Length', 1, 'ft'),
+      new VariableValue('Width', 1, 'ft'),
+    ]);
 
-      const perimeter = new Formula();
-      perimeter.id = 'f2';
-      perimeter.name = 'Formula2';
-      perimeter.variables = [variable1, variable2];
-      perimeter.unit = 'ft';
-      perimeter.formulaDefinition = '2 * (Length + Width)';
+    const perimeter = new Formula();
+    perimeter.id = 'f2';
+    perimeter.name = 'Formula2';
+    perimeter.variables = [variable1, variable2];
+    perimeter.unit = 'ft';
+    perimeter.formulaDefinition = '2 * (Length + Width)';
 
-      component.doCalculateQuantityResult(
-        [formula, perimeter],
-        [new VariableValue('Length', 1, 'ft'), new VariableValue('Width', 1, 'ft')]
-      );
+    component.doCalculateQuantityResult(
+      [formula, perimeter],
+      [new VariableValue('Length', 1, 'ft'), new VariableValue('Width', 1, 'ft')]
+    );
 
-      spyOn(component.formulaEngineManager, 'evaluateFormula').and.returnValue(throwError('error') as any);
-      component.doCalculateQuantityResult(
-        [formula],
-        [new VariableValue('Length', 1, 'ft'), new VariableValue('Width', 1, 'ft')]
-      );
-      spyOn(component.formulaEngineManager, 'evaluateFormulas').and.returnValue(throwError('error') as any);
-      component.doCalculateQuantityResult(
-        [formula, perimeter],
-        [new VariableValue('Length', 1, 'ft'), new VariableValue('Width', 1, 'ft')]
-      );
+    spyOn(component.formulaEngineManager, 'evaluateFormula').and.returnValue(throwError('error') as any);
+    component.doCalculateQuantityResult(
+      [formula],
+      [new VariableValue('Length', 1, 'ft'), new VariableValue('Width', 1, 'ft')]
+    );
+    spyOn(component.formulaEngineManager, 'evaluateFormulas').and.returnValue(throwError('error') as any);
+    component.doCalculateQuantityResult(
+      [formula, perimeter],
+      [new VariableValue('Length', 1, 'ft'), new VariableValue('Width', 1, 'ft')]
+    );
 
-      component.takeoffCalculatorEstimateItem = new EstimateItem(eid, '1');
-      component.takeoffCalculatorEstimateItem.assemblyMemberId = '1';
+    component.takeoffCalculatorEstimateItem = new EstimateItem(eid, '1');
+    component.takeoffCalculatorEstimateItem.assemblyMemberId = '1';
 
-      component.takeoffCalculatorEstimateItem.childItems = [new EstimateItem(eid, '2')];
-      formulas = [new Formula(), undefined];
-      component.ensureFormulas(formulas);
+    component.takeoffCalculatorEstimateItem.childItems = [new EstimateItem(eid, '2')];
+    formulas = [new Formula(), undefined];
+    component.ensureFormulas(formulas);
 
-      component.takeoffCalculatorEstimateItem = new EstimateItem(eid, '1');
-      component.takeoffCalculatorEstimateItem.formulaId = '1';
-      spyOn(TestBed.inject(FormulaRepository), 'getById').and.returnValue(throwError('error') as any);
-      component.calculateQuantityResult([]);
-    })
-  });;
+    component.takeoffCalculatorEstimateItem = new EstimateItem(eid, '1');
+    component.takeoffCalculatorEstimateItem.formulaId = '1';
+    spyOn(TestBed.inject(FormulaRepository), 'getById').and.returnValue(throwError('error') as any);
+    component.calculateQuantityResult([]);
+  });
 
-    describe('set_estimateItem', () => {
   it('should set_estimateItem', () => {
-      const formula = new Formula();
-      formula.id = '1';
-      formula.name = 'Length';
-      formula.variables = [new Variable('1', 'Length', 'ft'), new Variable('2', 'Width', 'ft')];
-      formula.formulaDefinition = 'Length * Width';
-      formula.unit = 'sf';
-      component.initializeFromFormula(formula);
+    const formula = new Formula();
+    formula.id = '1';
+    formula.name = 'Length';
+    formula.variables = [new Variable('1', 'Length', 'ft'), new Variable('2', 'Width', 'ft')];
+    formula.formulaDefinition = 'Length * Width';
+    formula.unit = 'sf';
+    component.initializeFromFormula(formula);
 
-      const estimate = new Estimate('1', 'My Estimate');
-      estimate.formulaRepository = new RepositoryById<Formula>();
-      estimate.formulaRepository.add(formula);
+    const estimate = new Estimate('1', 'My Estimate');
+    estimate.formulaRepository = new RepositoryById<Formula>();
+    estimate.formulaRepository.add(formula);
 
-      estimate.estimateItems = new RepositoryById<EstimateItem>();
-      const estItem = new EstimateItem(estimate, '222');
-      estItem.description = 'original description';
-      estimate.estimateItems.add(estItem);
+    estimate.estimateItems = new RepositoryById<EstimateItem>();
+    const estItem = new EstimateItem(estimate, '222');
+    estItem.description = 'original description';
+    estimate.estimateItems.add(estItem);
 
-      estItem.formulaName = 'Length';
-      expect(estItem.formulaId).toBe("1");
-      expect(estItem.formulaName).toBe("Length");
+    estItem.formulaName = 'Length';
+    expect(estItem.formulaId).toBe("1");
+    expect(estItem.formulaName).toBe("Length");
 
-      component.set_estimateItem = estItem;
-      expect(component.takeoffCalculatorEstimateItem).toBeDefined();
-      expect(component.takeoffCalculatorEstimateItem.description).toBe("original description");
-      expect(component.takeoffCalculatorEstimateItem.formulaId).toBe("1");
-      expect(component.takeoffCalculatorEstimateItem.formulaName).toBe("Length");
-      expect(component.takeoffCalculatorEstimateItem.id).toBe("222");
+    component.set_estimateItem = estItem;
+    expect(component.takeoffCalculatorEstimateItem).toBeDefined();
+    expect(component.takeoffCalculatorEstimateItem.description).toBe("original description");
+    expect(component.takeoffCalculatorEstimateItem.formulaId).toBe("1");
+    expect(component.takeoffCalculatorEstimateItem.formulaName).toBe("Length");
+    expect(component.takeoffCalculatorEstimateItem.id).toBe("222");
 
-      estItem.takeoffUnit = 'ft';
-      component.set_estimateItem = estItem;
-      expect(component.takeoffCalculatorEstimateItem.takeoffUnit).toBe('ft');
+    estItem.takeoffUnit = 'ft';
+    component.set_estimateItem = estItem;
+    expect(component.takeoffCalculatorEstimateItem.takeoffUnit).toBe('ft');
 
-      estItem.takeoffUnit = 'sf';
-      component.set_estimateItem = estItem;
-      expect(component.takeoffCalculatorEstimateItem.takeoffUnit).toBe('sf');
+    estItem.takeoffUnit = 'sf';
+    component.set_estimateItem = estItem;
+    expect(component.takeoffCalculatorEstimateItem.takeoffUnit).toBe('sf');
 
-      estItem.description = "im an item";
-      component.set_estimateItem = estItem;
-      expect(component.takeoffCalculatorEstimateItem.description).toBe("im an item");
+    estItem.description = "im an item";
+    component.set_estimateItem = estItem;
+    expect(component.takeoffCalculatorEstimateItem.description).toBe("im an item");
 
-      const estItem2 = new EstimateItem(estimate, '222');
-      estItem2.formulaName = 'Length';
-      estItem2.description = 'im an item';
-      estItem2.takeoffUnit = 'sf';
-      expect(estItem2.id).toBe("222");
-      expect(estItem2.formulaId).toBe("1");
-      //estItem2 is the same as estItem
-      estItem2.takeoffQuantity = 7; //except this, which is a not setting change
-      component.set_estimateItem = estItem2;
-      //so it should not be set
-      expect(component.takeoffCalculatorEstimateItem.takeoffQuantity).toBe(0);
+    const estItem2 = new EstimateItem(estimate, '222');
+    estItem2.formulaName = 'Length';
+    estItem2.description = 'im an item';
+    estItem2.takeoffUnit = 'sf';
+    expect(estItem2.id).toBe("222");
+    expect(estItem2.formulaId).toBe("1");
+    //estItem2 is the same as estItem
+    estItem2.takeoffQuantity = 7; //except this, which is a not setting change
+    component.set_estimateItem = estItem2;
+    //so it should not be set
+    expect(component.takeoffCalculatorEstimateItem.takeoffQuantity).toBe(0);
 
-      estItem.formulaName = "Garfunkel";
-      component.set_estimateItem = estItem;
-      expect(component.takeoffCalculatorEstimateItem.formulaName).toBe("");
+    estItem.formulaName = "Garfunkel";
+    component.set_estimateItem = estItem;
+    expect(component.takeoffCalculatorEstimateItem.formulaName).toBe("");
 
-      estItem.formulaId = "2";
-      component.set_estimateItem = estItem;
-      expect(component.takeoffCalculatorEstimateItem.formulaId).toBe("2");
+    estItem.formulaId = "2";
+    component.set_estimateItem = estItem;
+    expect(component.takeoffCalculatorEstimateItem.formulaId).toBe("2");
 
-      component.set_estimateItem = undefined;
-      expect(component.takeoffCalculatorEstimateItem).toBe(undefined);
+    component.set_estimateItem = undefined;
+    expect(component.takeoffCalculatorEstimateItem).toBe(undefined);
 
-    })
-  });;
+  });
 
-    describe('ngOnChanges', () => {
   it('ngOnChanges- On Error message change', () => {
-      component.takeoffCalculatorState = new TakeoffCalculatorState(undefined, undefined, undefined);
-      component.takeoffCalculatorState.setErrorMessage('');
-      component.ngOnChanges({ errorMessage: new SimpleChange('', 'error', true) });
-      expect(component.takeoffCalculatorState.errorMessage).toEqual('error');
+    component.takeoffCalculatorState = new TakeoffCalculatorState(undefined, undefined, undefined);
+    component.takeoffCalculatorState.setErrorMessage('');
+    component.ngOnChanges({ errorMessage: new SimpleChange('', 'error', true) });
+    expect(component.takeoffCalculatorState.errorMessage).toEqual('error');
 
-      component.takeoffCalculatorState.setErrorMessage('');
-      component.ngOnChanges({ variablesList: new SimpleChange(undefined, [], true) });
-      expect(component.takeoffCalculatorState.errorMessage).toEqual('');
-    })
-  });;
+    component.takeoffCalculatorState.setErrorMessage('');
+    component.ngOnChanges({ variablesList: new SimpleChange(undefined, [], true) });
+    expect(component.takeoffCalculatorState.errorMessage).toEqual('');
+  });
 
-    describe('onTakeoff2DClicked', () => {
   it('on 2D Takeoff Click', () => {
-      const spy = spyOn(component.takeoff2DButtonClicked, 'emit');
-      component.onTakeoff2DClicked();
-      expect(spy).toHaveBeenCalled();
-    })
-  });;
+    const spy = spyOn(component.takeoff2DButtonClicked, 'emit');
+    component.onTakeoff2DClicked();
+    expect(spy).toHaveBeenCalled();
+  });
 
   xit('should link with selected annotation length value when variable unit type is Length using variable unit code', () => {
     const variable = new Variable();
@@ -1397,40 +1355,38 @@ describe('TakeoffCalculatorComponent', () => {
     expect(stateService.linkAnnotationGroup).not.toHaveBeenCalledWith('group-id', 'next-takeoffId');
   });
 
-    describe('onLinkButtonClick', () => {
   it('should not link when variable text input has error', () => {
-      const variable = new Variable();
-      variable.id = '1';
-      variable.unit = 'floor';
-      variable.minimum = 0;
-      variable.maximum = 5;
-      const takeoffVariable = new TakeoffVariable(variable);
-      takeoffVariable.textInputLogic = new TextInputLogic();
-      takeoffVariable.textInputLogic.setInitialValue(2);
-      takeoffVariable.textInputLogic.errorCode = 'error';
-      takeoffVariable.variable = variable;
-      //takeoffVariable.linked = false;
-      component.canLinkVariables = true;
-      const annotationLength = 10.34;
-      component.selectedAnnotationGroup = {
-        id: 'group-id',
-        drawingId: 'drawing-id',
-        annotations: [{length: annotationLength }],
-      } as LengthTakeoffAnnotationGroup;
-      component.takeoffCalculatorEstimateItem = { id: 'next-takeoffId' } as EstimateItem;
+    const variable = new Variable();
+    variable.id = '1';
+    variable.unit = 'floor';
+    variable.minimum = 0;
+    variable.maximum = 5;
+    const takeoffVariable = new TakeoffVariable(variable);
+    takeoffVariable.textInputLogic = new TextInputLogic();
+    takeoffVariable.textInputLogic.setInitialValue(2);
+    takeoffVariable.textInputLogic.errorCode = 'error';
+    takeoffVariable.variable = variable;
+    //takeoffVariable.linked = false;
+    component.canLinkVariables = true;
+    const annotationLength = 10.34;
+    component.selectedAnnotationGroup = {
+      id: 'group-id',
+      drawingId: 'drawing-id',
+      annotations: [{length: annotationLength }],
+    } as LengthTakeoffAnnotationGroup;
+    component.takeoffCalculatorEstimateItem = { id: 'next-takeoffId' } as EstimateItem;
 
-      //component.annotationLength = undefined;
-      //component.annotationCount = undefined;
+    //component.annotationLength = undefined;
+    //component.annotationCount = undefined;
 
-      //let emitSpy = spyOn(component.onLinkingVariable, 'emit');
-      //let doUnitConversionSpy = spyOn(component.unitRepository, 'doUnitConversion').and.returnValue(annotationLength);
-      component.onLinkButtonClick(takeoffVariable);
+    //let emitSpy = spyOn(component.onLinkingVariable, 'emit');
+    //let doUnitConversionSpy = spyOn(component.unitRepository, 'doUnitConversion').and.returnValue(annotationLength);
+    component.onLinkButtonClick(takeoffVariable);
 
-      //expect(doUnitConversionSpy).toHaveBeenCalledWith(annotationLength, 'ft', variable.unit);
-      //expect(emitSpy).not.toHaveBeenCalled();
-      expect(stateService.linkAnnotationGroup).not.toHaveBeenCalledWith('group-id', 'next-takeoffId');
-    })
-  });;
+    //expect(doUnitConversionSpy).toHaveBeenCalledWith(annotationLength, 'ft', variable.unit);
+    //expect(emitSpy).not.toHaveBeenCalled();
+    expect(stateService.linkAnnotationGroup).not.toHaveBeenCalledWith('group-id', 'next-takeoffId');
+  });
 
   xit('should unlink and set quantity result as 0 and check for unlinked variables in the list', () => {
     const variable = new Variable();
@@ -1487,86 +1443,82 @@ describe('TakeoffCalculatorComponent', () => {
   //   expect(component.annotationCount).toEqual({counted: 10, totalCount: 11});
   // })
 
-    describe('ngOnInit', () => {
   it('should set annotation groups and assign selected annotation group if undefined', () => {
-      const mockAnnotationGroups = [
-        {
-          id: 'test-1-group-id',
-          estimateLineItemId: '1',
-          annotations: [
-            {
-              id: 'annotation-1',
-              multiDrawingLink: {
-                linkGroupId: 'PENDING',
-              },
-              takeoffId: '1',
+    const mockAnnotationGroups = [
+      {
+        id: 'test-1-group-id',
+        estimateLineItemId: '1',
+        annotations: [
+          {
+            id: 'annotation-1',
+            multiDrawingLink: {
+              linkGroupId: 'PENDING',
             },
-            {
-              id: 'annotation-2',
-              multiDrawingLink: {
-                linkGroupId: 'PENDING',
-              },
-              takeoffId: '2',
+            takeoffId: '1',
+          },
+          {
+            id: 'annotation-2',
+            multiDrawingLink: {
+              linkGroupId: 'PENDING',
             },
-          ],
-        } as AnnotationGroup,
-      ];
+            takeoffId: '2',
+          },
+        ],
+      } as AnnotationGroup,
+    ];
 
-      const mockAnnotationsSaved = {
-        annotationGroupIds: ['test-1-group-id', 'test-2-group-id'],
-        correlationId: '1',
-        replacedAnnotationGroups: [],
-        drawingId: '2'      
-      };
+    const mockAnnotationsSaved = {
+      annotationGroupIds: ['test-1-group-id', 'test-2-group-id'],
+      correlationId: '1',
+      replacedAnnotationGroups: [],
+      drawingId: '2'      
+    };
 
-      const stateService = TestBed.inject(StateService);
-      stateService.annotationGroups$ = of(mockAnnotationGroups);
-      stateService.annotationsSaved$ = of(mockAnnotationsSaved);
+    const stateService = TestBed.inject(StateService);
+    stateService.annotationGroups$ = of(mockAnnotationGroups);
+    stateService.annotationsSaved$ = of(mockAnnotationsSaved);
 
-      component.selectedAnnotationGroup = undefined;
+    component.selectedAnnotationGroup = undefined;
 
-      createComponent();
-      component.canLinkVariables = true;
+    createComponent();
+    component.canLinkVariables = true;
 
-      fixture.detectChanges();
+    fixture.detectChanges();
 
-      expect(component.annotationGroups).toBe(mockAnnotationGroups);
-      expect(component.selectedAnnotationGroup).toBe(mockAnnotationGroups[0]);
-    })
-  });;
+    expect(component.annotationGroups).toBe(mockAnnotationGroups);
+    expect(component.selectedAnnotationGroup).toBe(mockAnnotationGroups[0]);
+  });
 
-    describe('general', () => {
   it('should set variable link status', () => {
-      const variable = new Variable();
-      variable.id = '1';
-      variable.name = 'X';
-      variable.minimum = 0;
-      variable.maximum = 5;
-      const takeoffVariable = new TakeoffVariable(variable);
-      takeoffVariable.textInputLogic = new TextInputLogic();
-      takeoffVariable.textInputLogic.setInitialValue(2);
-      //takeoffVariable.linked = true;
-      takeoffVariable.variable = variable;
-      takeoffVariable.annotationId = 'a1';
-      component.variablesList = [takeoffVariable];
+    const variable = new Variable();
+    variable.id = '1';
+    variable.name = 'X';
+    variable.minimum = 0;
+    variable.maximum = 5;
+    const takeoffVariable = new TakeoffVariable(variable);
+    takeoffVariable.textInputLogic = new TextInputLogic();
+    takeoffVariable.textInputLogic.setInitialValue(2);
+    //takeoffVariable.linked = true;
+    takeoffVariable.variable = variable;
+    takeoffVariable.annotationId = 'a1';
+    component.variablesList = [takeoffVariable];
 
-      component.selectedAnnotationGroup = {
-        id: 'group-id',
-        drawingId: 'drawing-id',
-        annotations: [{ takeoffId: 'linked-takeoff-id' }],
-      } as TakeoffAnnotationGroup;
-      component.takeoffCalculatorEstimateItem.id = 'est-id';
-      component.takeoffCalculatorEstimateItem.takeoffId = 'takeoff-id';
+    component.selectedAnnotationGroup = {
+      id: 'group-id',
+      drawingId: 'drawing-id',
+      annotations: [{ takeoffId: 'linked-takeoff-id' }],
+    } as TakeoffAnnotationGroup;
+    component.takeoffCalculatorEstimateItem.id = 'est-id';
+    component.takeoffCalculatorEstimateItem.takeoffId = 'takeoff-id';
 
-      // const mockCanvasLink = { variableName: 'X', annotationId: '1' } as CanvasLink;
+    // const mockCanvasLink = { variableName: 'X', annotationId: '1' } as CanvasLink;
 
-      // component.setVariableLinkStatus = { [mockCanvasLink.variableName]: mockCanvasLink };
+    // component.setVariableLinkStatus = { [mockCanvasLink.variableName]: mockCanvasLink };
 
-      expect(component.variablesList[0].linked).toBeTruthy();
-      //expect(component.linkedVariable).toEqual(component.variablesList[0]);
-      expect(component.takeoffCalculatorEstimateItem.takeoffId).not.toBe(component.takeoffCalculatorEstimateItem.id);
-    })
-  });;
+    expect(component.variablesList[0].linked).toBeTruthy();
+    //expect(component.linkedVariable).toEqual(component.variablesList[0]);
+    expect(component.takeoffCalculatorEstimateItem.takeoffId).not.toBe(component.takeoffCalculatorEstimateItem.id);
+  });
 
   // it('should set unlink details if defined', () => {
   //   createComponent();
@@ -1586,28 +1538,24 @@ describe('TakeoffCalculatorComponent', () => {
     // expect(takeoffCalculatorService.store).not.toHaveBeenCalled();
   });
 
-    describe('isAutoFormulaLoaded', () => {
   it('should return false if estimate item has variable with formula unit', () => {
-      component.takeoffCalculatorEstimateItem = new EstimateItem('ei1', 'e1');
-      component.takeoffCalculatorEstimateItem.takeoffUnit = 'sqft';
-      component.takeoffCalculatorState = new TakeoffCalculatorState(undefined, undefined, undefined);
-      component.takeoffCalculatorState.autoFormulaLoaded = false;
+    component.takeoffCalculatorEstimateItem = new EstimateItem('ei1', 'e1');
+    component.takeoffCalculatorEstimateItem.takeoffUnit = 'sqft';
+    component.takeoffCalculatorState = new TakeoffCalculatorState(undefined, undefined, undefined);
+    component.takeoffCalculatorState.autoFormulaLoaded = false;
 
-      const itemUnitChangedSpy = spyOn(component.takeoffCalculatorState, 'itemUnitChanged');
+    const itemUnitChangedSpy = spyOn(component.takeoffCalculatorState, 'itemUnitChanged');
 
-      expect(component.isAutoFormulaLoaded()).toBeFalsy();
-      expect(itemUnitChangedSpy).toHaveBeenCalledWith('sqft');
-    })
-  });;
+    expect(component.isAutoFormulaLoaded()).toBeFalsy();
+    expect(itemUnitChangedSpy).toHaveBeenCalledWith('sqft');
+  });
 
-    describe('isAutoFormulaLoaded', () => {
   it('should return true if estimate item has no variable with formula unit', () => {
-      component.takeoffCalculatorState = new TakeoffCalculatorState(undefined, undefined, undefined);
-      component.takeoffCalculatorState.autoFormulaLoaded = true;
+    component.takeoffCalculatorState = new TakeoffCalculatorState(undefined, undefined, undefined);
+    component.takeoffCalculatorState.autoFormulaLoaded = true;
 
-      expect(component.isAutoFormulaLoaded()).toBeTruthy();
-    })
-  });;
+    expect(component.isAutoFormulaLoaded()).toBeTruthy();
+  });
 
   describe('passNextPrev', () => {
     it('should move between passes through the pass navigation buttons', () => {
@@ -1767,143 +1715,123 @@ describe('TakeoffCalculatorComponent', () => {
   });
 
 
-    describe('initializeFromFormula', () => {
   it('should initializeFromFormula', () => {
-      let formula1 = new Formula();
-      formula1.id = "id1";
-      formula1.id = "name1";
-      formula1.variables = [ new Variable("v1", "variableName", "ft")];
-      component.initializeFromFormula(formula1);
-      expect(component.formulaId).toBe(formula1.id);
-      expect(component.formulaSelectLogic.value).toBe(formula1.name);
-      expect(component.takeoffCalculatorValues.length).toBe(formula1.variables.length);
-      expect(component.takeoffCalculatorState.autoFormulaLoaded).toBe(false);
+    let formula1 = new Formula();
+    formula1.id = "id1";
+    formula1.id = "name1";
+    formula1.variables = [ new Variable("v1", "variableName", "ft")];
+    component.initializeFromFormula(formula1);
+    expect(component.formulaId).toBe(formula1.id);
+    expect(component.formulaSelectLogic.value).toBe(formula1.name);
+    expect(component.takeoffCalculatorValues.length).toBe(formula1.variables.length);
+    expect(component.takeoffCalculatorState.autoFormulaLoaded).toBe(false);
 
-    })
-  });;
+  });
 
 
-    describe('applyVariableValueChanges', () => {
   it('should change variables', () => {
-      const v1 = new Variable('id1', 'Slab length', 'ft');
-      const tv1 = new TakeoffVariable(v1);
-      const pv1 = new PassValue('Slab length', 'ft', 0);
+    const v1 = new Variable('id1', 'Slab length', 'ft');
+    const tv1 = new TakeoffVariable(v1);
+    const pv1 = new PassValue('Slab length', 'ft', 0);
 
-      component.applyVariableValueChanges([pv1]);
+    component.applyVariableValueChanges([pv1]);
 
-      component.variablesList = [tv1];
+    component.variablesList = [tv1];
 
-      component.applyVariableValueChanges([pv1]);
+    component.applyVariableValueChanges([pv1]);
 
-      pv1.value = 10;
-      component.applyVariableValueChanges([pv1]);
+    pv1.value = 10;
+    component.applyVariableValueChanges([pv1]);
 
-      expect(tv1.textInputLogic.floatingPointValue).toBe(10);
-    })
-  });;
+    expect(tv1.textInputLogic.floatingPointValue).toBe(10);
+  });
 
-    describe('onUnlinkButtonClick', () => {
-  it('should LinkUnlink', () => { // COVERAGE_ONLY
-      const v = new Variable('1', 'Wall Length', 'ft');
-      component.canLinkVariables = true;
-      component.onUnlinkButtonClick(new TakeoffVariable(v));
-      component.onShowLinkButtonClick(new TakeoffVariable(v));
-    })
-  });;
+  it('should LinkUnlink', () => {
+    const v = new Variable('1', 'Wall Length', 'ft');
+    component.canLinkVariables = true;
+    component.onUnlinkButtonClick(new TakeoffVariable(v));
+    component.onShowLinkButtonClick(new TakeoffVariable(v));
+  });
 
-    describe('setSelectedAnnotationGroup', () => {
   it('should set selected annotation group', () => {
-      const annotationGroup = { id: 'b-123', drawingId: 'd-123' } as AnnotationGroup;
-      component.setSelectedAnnotationGroup(annotationGroup);
-      expect(component.selectedAnnotationGroup).toBe(annotationGroup);
-    })
-  });;
+    const annotationGroup = { id: 'b-123', drawingId: 'd-123' } as AnnotationGroup;
+    component.setSelectedAnnotationGroup(annotationGroup);
+    expect(component.selectedAnnotationGroup).toBe(annotationGroup);
+  });
 
-    describe('setPasses', () => {
   it('should set passes', () => {
-      const passKey = Pass.passNumberFieldNamePrefix + '1';
-      const passes = {};
-      passes[passKey] = new Pass(PassType.Add, 1);
+    const passKey = Pass.passNumberFieldNamePrefix + '1';
+    const passes = {};
+    passes[passKey] = new Pass(PassType.Add, 1);
 
-      component.setPasses(passes);
-      expect(component.passTable.passes.length).toBe(2); // we add a New Pass, so it's 2
-    })
-  });;
+    component.setPasses(passes);
+    expect(component.passTable.passes.length).toBe(2); // we add a New Pass, so it's 2
+  });
 
-    describe('onRemovePassClicked', () => {
   it('should onRemovePassClicked', () => {
-      const spy = spyOn(component, 'showSnackBar');
-      component.takeoffCalculatorState.status = TakeoffCalculatorStatus.None;
-      component.onRemovePassClicked();
-      expect(spy).toHaveBeenCalled();
+    const spy = spyOn(component, 'showSnackBar');
+    component.takeoffCalculatorState.status = TakeoffCalculatorStatus.None;
+    component.onRemovePassClicked();
+    expect(spy).toHaveBeenCalled();
 
-      const spyBusy = spyOn(component, 'showBusyCalculatingSnackBar');
-      component.takeoffCalculatorState.status = TakeoffCalculatorStatus.Calculating;
-      component.onRemovePassClicked();
-      expect(spyBusy).toHaveBeenCalled();
-    })
-  });;
+    const spyBusy = spyOn(component, 'showBusyCalculatingSnackBar');
+    component.takeoffCalculatorState.status = TakeoffCalculatorStatus.Calculating;
+    component.onRemovePassClicked();
+    expect(spyBusy).toHaveBeenCalled();
+  });
 
-    describe('onReplacePassClicked', () => {
   it('should onReplacePassClicked', () => {
-      const spy = spyOn(component, 'showSnackBar');
-      component.takeoffCalculatorState.status = TakeoffCalculatorStatus.None;
-      component.onReplacePassClicked();
-      expect(spy).toHaveBeenCalled();
+    const spy = spyOn(component, 'showSnackBar');
+    component.takeoffCalculatorState.status = TakeoffCalculatorStatus.None;
+    component.onReplacePassClicked();
+    expect(spy).toHaveBeenCalled();
 
-      const spyBusy = spyOn(component, 'showBusyCalculatingSnackBar');
-      component.takeoffCalculatorState.status = TakeoffCalculatorStatus.Calculating;
-      component.onReplacePassClicked();
-      expect(spyBusy).toHaveBeenCalled();
-    })
-  });;
+    const spyBusy = spyOn(component, 'showBusyCalculatingSnackBar');
+    component.takeoffCalculatorState.status = TakeoffCalculatorStatus.Calculating;
+    component.onReplacePassClicked();
+    expect(spyBusy).toHaveBeenCalled();
+  });
 
-    describe('showBusyCalculatingSnackBar', () => {
   it('should showBusyCalculatingSnackBar', () => {
-      const spy = spyOn(component.snackbarService, 'show');
+    const spy = spyOn(component.snackbarService, 'show');
 
-      component.showBusyCalculatingSnackBar();
-      expect(spy).toHaveBeenCalled();
-    })
-  });;
+    component.showBusyCalculatingSnackBar();
+    expect(spy).toHaveBeenCalled();
+  });
 
-    describe('passesLoaded', () => {
   it('should set takeoffQuantityLogic when passesLoaded is called', () => {
-      // Setup
-      component.takeoffCalculatorEstimateItem.takeoffUnit = 'sqft';
-      const mockTotal = 10.5;
-      const existingPass = new Pass(PassType.Add, 1);
-      existingPass.result = new PassValue('', 'sqft', mockTotal);
-      let passesArray: Pass[] = [existingPass];
-      
-      component.passTable = new PassTable();
-      component.passTable.createNewPass(PassType.New, "", [new PassValue("", "sqft", 5)], new PassValue("", "sqft", 5));
-      
-      // Act
-      component.passesLoaded(passesArray, component.getExistingNewPass(), true);
-      
-      // Assert
-      expect(component.passTable.passes.last().values[0].value).toEqual(5);
-      expect(component.takeoffQuantityLogic.value).toEqual(mockTotal.toString());
-    })
-  });;
+    // Setup
+    component.takeoffCalculatorEstimateItem.takeoffUnit = 'sqft';
+    const mockTotal = 10.5;
+    const existingPass = new Pass(PassType.Add, 1);
+    existingPass.result = new PassValue('', 'sqft', mockTotal);
+    let passesArray: Pass[] = [existingPass];
+    
+    component.passTable = new PassTable();
+    component.passTable.createNewPass(PassType.New, "", [new PassValue("", "sqft", 5)], new PassValue("", "sqft", 5));
+    
+    // Act
+    component.passesLoaded(passesArray, component.getExistingNewPass(), true);
+    
+    // Assert
+    expect(component.passTable.passes.last().values[0].value).toEqual(5);
+    expect(component.takeoffQuantityLogic.value).toEqual(mockTotal.toString());
+  });
 
-    describe('passesLoaded', () => {
   it('should set takeoffQuantityLogic when passesLoaded is called and empty takeoffUnit', () => {
-      // Setup
-      component.takeoffCalculatorEstimateItem.takeoffUnit = '';
-      const mockTotal = 10.5;
-      const existingPass = new Pass(PassType.Add, 1);
-      existingPass.result = new PassValue('', '', mockTotal);
-      let passesArray: Pass[] = [existingPass];
-      
-      // Act
-      component.passesLoaded(passesArray, null, true);
-      
-      // Assert
-      expect(component.takeoffQuantityLogic.value).toEqual(mockTotal.toString());
-    })
-  });;
+    // Setup
+    component.takeoffCalculatorEstimateItem.takeoffUnit = '';
+    const mockTotal = 10.5;
+    const existingPass = new Pass(PassType.Add, 1);
+    existingPass.result = new PassValue('', '', mockTotal);
+    let passesArray: Pass[] = [existingPass];
+    
+    // Act
+    component.passesLoaded(passesArray, null, true);
+    
+    // Assert
+    expect(component.takeoffQuantityLogic.value).toEqual(mockTotal.toString());
+  });
 
   describe('passesLoaded', () => {
     it('should preserve an existing new pass and recalculate the total when setPasses rebuilds the pass table', () => {
@@ -2082,79 +2010,73 @@ describe('TakeoffCalculatorComponent', () => {
       spyOn(component.takeoffCalculatorState, 'calculateQuantityResult');
     });
 
-      describe('onFormulaSelectSelected', () => {
-  it('should onFormulaSelectSelected', () => {
+    it('should onFormulaSelectSelected', () => {
 
-        component.allFormulas = [formula1, formula2];
-        
-        component.formulaSelectSearchProvider.setItems(component.allFormulas, false);
+      component.allFormulas = [formula1, formula2];
+      
+      component.formulaSelectSearchProvider.setItems(component.allFormulas, false);
 
-        let selected = new SuggestionSelection();
-        component.takeoffCalculatorEstimateItem = new EstimateItem('eid', '1');
-        component.takeoffCalculatorEstimateItem.takeoffUnit = "sqft";
-        component.takeoffCalculatorEstimateItem.formulaId = formula1.id;
-        
-        selected.suggestion = new FormulaSearchType(formula1, formula1.name);
-        component.useSelectedFormula = false;
-        component.onFormulaSelectSelected(selected);
-        expect(component.useSelectedFormula).toBe(true);
-        expect(component.passTable.passes.last().formulaId).toBe(formula1.id);
+      let selected = new SuggestionSelection();
+      component.takeoffCalculatorEstimateItem = new EstimateItem('eid', '1');
+      component.takeoffCalculatorEstimateItem.takeoffUnit = "sqft";
+      component.takeoffCalculatorEstimateItem.formulaId = formula1.id;
+      
+      selected.suggestion = new FormulaSearchType(formula1, formula1.name);
+      component.useSelectedFormula = false;
+      component.onFormulaSelectSelected(selected);
+      expect(component.useSelectedFormula).toBe(true);
+      expect(component.passTable.passes.last().formulaId).toBe(formula1.id);
 
-        selected.suggestion = new FormulaSearchType(formula3, formula3.name);
-        component.useSelectedFormula = false;
-        component.onFormulaSelectSelected(selected);
-        expect(component.useSelectedFormula).toBe(true);
-        expect(component.passTable.passes.last().formulaId).toBe(formula3.id);
-        expect(component.passTable.passes.last().values).toEqual(component.takeoffCalculatorValues);
-        expect(component.passTable.passes.last().result.unit).toBe('sqft');
-      })
-  });;
+      selected.suggestion = new FormulaSearchType(formula3, formula3.name);
+      component.useSelectedFormula = false;
+      component.onFormulaSelectSelected(selected);
+      expect(component.useSelectedFormula).toBe(true);
+      expect(component.passTable.passes.last().formulaId).toBe(formula3.id);
+      expect(component.passTable.passes.last().values).toEqual(component.takeoffCalculatorValues);
+      expect(component.passTable.passes.last().result.unit).toBe('sqft');
+    });
 
 
-      describe('onFormulaSelectEntered', () => {
-  it('should onFormulaSelectEntered', () => {
-        component.takeoffCalculatorEstimateItem = new EstimateItem('eid', '1');
-        component.takeoffCalculatorEstimateItem.takeoffUnit = "sqft";
-        component.takeoffCalculatorEstimateItem.formulaId = formula1.id;
+    it('should onFormulaSelectEntered', () => {
+      component.takeoffCalculatorEstimateItem = new EstimateItem('eid', '1');
+      component.takeoffCalculatorEstimateItem.takeoffUnit = "sqft";
+      component.takeoffCalculatorEstimateItem.formulaId = formula1.id;
 
-        component.formulasForSelect = [formula1, formula2, formula3];
+      component.formulasForSelect = [formula1, formula2, formula3];
 
-        component.formulaSelectLogic.value = formula1.name;
-        component.useSelectedFormula = false;
-        component.onFormulaSelectEntered();
-        expect(component.useSelectedFormula).toBe(true);
-        expect(component.passTable.passes.last().formulaId).toBe(formula1.id);
+      component.formulaSelectLogic.value = formula1.name;
+      component.useSelectedFormula = false;
+      component.onFormulaSelectEntered();
+      expect(component.useSelectedFormula).toBe(true);
+      expect(component.passTable.passes.last().formulaId).toBe(formula1.id);
 
-        component.formulaSelectLogic.value = formula3.name;
-        component.useSelectedFormula = false;
-        component.onFormulaSelectEntered();
-        expect(component.useSelectedFormula).toBe(true);
-        expect(component.passTable.passes.last().formulaId).toBe(formula3.id);
+      component.formulaSelectLogic.value = formula3.name;
+      component.useSelectedFormula = false;
+      component.onFormulaSelectEntered();
+      expect(component.useSelectedFormula).toBe(true);
+      expect(component.passTable.passes.last().formulaId).toBe(formula3.id);
 
-        component.formulaSelectLogic.value = "not a name";
-        component.onFormulaSelectEntered();
-        expect(component.formulaSelectLogic.errorCode).toBe("noMatchesFound");
-      })
-  });;
+      component.formulaSelectLogic.value = "not a name";
+      component.onFormulaSelectEntered();
+      expect(component.formulaSelectLogic.errorCode).toBe("noMatchesFound");
+    });
 
-      describe('updateFormulaSelect', () => {
-  it('should updateFormulaSelect', () => {
-        component.allFormulas = [formula1, formula2];
-        
-        component.updateFormulaSelect(formula3, undefined, false);
-    
-        expect(component.formulasForSelect.length).toBe(3);
-        expect(component.formulasForSelect[0].id).toBe(formula3.id);
+    it('should updateFormulaSelect', () => {
+      component.allFormulas = [formula1, formula2];
+      
+      component.updateFormulaSelect(formula3, undefined, false);
+  
+      expect(component.formulasForSelect.length).toBe(3);
+      expect(component.formulasForSelect[0].id).toBe(formula3.id);
 
-        component.allFormulas = [formula1];
-        
-        component.updateFormulaSelect(formula2, formula3, false);
-    
-        expect(component.formulasForSelect.length).toBe(2);
-        expect(component.formulasForSelect[0].id).toBe(formula3.id);
+      component.allFormulas = [formula1];
+      
+      component.updateFormulaSelect(formula2, formula3, false);
+  
+      expect(component.formulasForSelect.length).toBe(2);
+      expect(component.formulasForSelect[0].id).toBe(formula3.id);
 
-      })
-  });;
+    });
   });
 
   describe('onFocusVariable', () => {
@@ -2173,25 +2095,24 @@ describe('TakeoffCalculatorComponent', () => {
       expect(takeoffVariableArea.isCurrentAutoLink).toBeFalse();
       expect(tvArea2.isCurrentAutoLink).toBeTrue();
 
-        takeoffVariableArea.isCurrentAutoLink = true;
-        component.currentCanvasTool = { name: AnnotationGroupType.lengthTakeoff };
-        component.onFocusVariable(takeoffVariableTime);
-        expect(takeoffVariableTime.isCurrentAutoLink).toBeFalse();
-        expect(takeoffVariableArea.isCurrentAutoLink).toBeFalse();
-        expect(tvArea2.isCurrentAutoLink).toBeFalse();
+      takeoffVariableArea.isCurrentAutoLink = true;
+      component.currentCanvasTool = { name: AnnotationGroupType.lengthTakeoff };
+      component.onFocusVariable(takeoffVariableTime);
+      expect(takeoffVariableTime.isCurrentAutoLink).toBeFalse();
+      expect(takeoffVariableArea.isCurrentAutoLink).toBeFalse();
+      expect(tvArea2.isCurrentAutoLink).toBeFalse();
     });
 
-      it('should manage the case where the user switches variables in middle of creating an annotation', () => {
+    it('should manage the case where the user switches variables in middle of creating an annotation', () => {
       const spySnack = spyOn(component, "showSnackBar");
-        component.currentAnnotationGroupInProgress = { id: 'group-id-123' } as AnnotationGroup;
-        takeoffVariableArea.isCurrentAutoLink = true;
-        takeoffVariableArea.autoLinkInProgressAnnotationId = 'group-id-123';
-        component.onFocusVariable(tvArea2);
-        expect(takeoffVariableArea.isCurrentAutoLink).toBeFalse();
-        expect(takeoffVariableArea.autoLinkInProgressAnnotationId).toBeFalsy(); 
-        expect(tvArea2.isCurrentAutoLink).toBeTrue(); 
-        expect(tvArea2.autoLinkInProgressAnnotationId).toBe('group-id-123'); 
-    })
+      component.currentAnnotationGroupInProgress = { id: 'group-id-123' } as AnnotationGroup;
+      takeoffVariableArea.isCurrentAutoLink = true;
+      takeoffVariableArea.autoLinkInProgressAnnotationId = 'group-id-123';
+      component.onFocusVariable(tvArea2);
+      expect(takeoffVariableArea.isCurrentAutoLink).toBeFalse();
+      expect(takeoffVariableArea.autoLinkInProgressAnnotationId).toBeFalsy(); 
+      expect(tvArea2.isCurrentAutoLink).toBeTrue(); 
+      expect(tvArea2.autoLinkInProgressAnnotationId).toBe('group-id-123'); 
       expect(spySnack).toHaveBeenCalledWith('takeoffCalculator.autoLinkAnnotationInProgressSwitched', 'Area', SnackbarEntryMessageType.Warning);
     });
 
@@ -2219,341 +2140,303 @@ describe('TakeoffCalculatorComponent', () => {
       component.onFocusVariable(takeoffVariableArea);
       expect(spySnack).toHaveBeenCalledTimes(0);
     });
-  });;
+  });
 
 
-    describe('onUnlinkButtonClick', () => {
   it('should proceess onUnlinkButtonClick when autoLinkEnabled is true', () => {
-      component.autoLinkEnabled = true;
-      component.canLinkVariables = true;
-      takeoffVariableLength.isCurrentAutoLink = false;
-      component.onUnlinkButtonClick(takeoffVariableLength);
-      expect(takeoffVariableLength.isCurrentAutoLink).toBeTrue(); 
+    component.autoLinkEnabled = true;
+    component.canLinkVariables = true;
+    takeoffVariableLength.isCurrentAutoLink = false;
+    component.onUnlinkButtonClick(takeoffVariableLength);
+    expect(takeoffVariableLength.isCurrentAutoLink).toBeTrue(); 
 
-      takeoffVariableTime.isCurrentAutoLink = false;
-      component.onUnlinkButtonClick(takeoffVariableTime);
-      expect(takeoffVariableTime.isCurrentAutoLink).toBeFalse(); 
-    })
-  });;
+    takeoffVariableTime.isCurrentAutoLink = false;
+    component.onUnlinkButtonClick(takeoffVariableTime);
+    expect(takeoffVariableTime.isCurrentAutoLink).toBeFalse(); 
+  });
 
-    describe('initializeTakeoffVariables', () => {
   it('should clear autolink settings on variables stuff when initializeTakeoffVariables called when autoLinkEnabled is true', () => {
-      takeoffVariableLength.autoLinkInProgressAnnotationId = "id";
-      takeoffVariableLength.isCurrentAutoLink = true;
-      
-      component.variablesList = [takeoffVariableLength];
-      component.initializeTakeoffVariables(component.variablesList);
-      component.clearAutoLinkFromAllVariables();    
+    takeoffVariableLength.autoLinkInProgressAnnotationId = "id";
+    takeoffVariableLength.isCurrentAutoLink = true;
+    
+    component.variablesList = [takeoffVariableLength];
+    component.initializeTakeoffVariables(component.variablesList);
+    component.clearAutoLinkFromAllVariables();    
 
-      expect(takeoffVariableLength.autoLinkInProgressAnnotationId).toBeUndefined(); 
-      expect(takeoffVariableLength.isCurrentAutoLink).toBeFalse(); 
-    })
-  });;
+    expect(takeoffVariableLength.autoLinkInProgressAnnotationId).toBeUndefined(); 
+    expect(takeoffVariableLength.isCurrentAutoLink).toBeFalse(); 
+  });
 
-    describe('ngOnChanges', () => {
   it('should process ngOnChanges for autoLinkEnabled', () => {
-      component.autoLinkEnabled = false;
-      component.ngOnChanges({ autoLinkEnabled: new SimpleChange(undefined, true, true) });
-      expect(component.autoLinkEnabled).toEqual(true);
-    })
-  });;
+    component.autoLinkEnabled = false;
+    component.ngOnChanges({ autoLinkEnabled: new SimpleChange(undefined, true, true) });
+    expect(component.autoLinkEnabled).toEqual(true);
+  });
 
-    describe('ngOnChanges', () => {
   it('should process ngOnChanges for autoUpdateEnabled', () => {
-      component.autoUpdateEnabled = false;
-      component.ngOnChanges({ autoUpdateEnabled: new SimpleChange(undefined, true, true) });
-      expect(component.autoUpdateEnabled).toEqual(true);
-    })
-  });;  
+    component.autoUpdateEnabled = false;
+    component.ngOnChanges({ autoUpdateEnabled: new SimpleChange(undefined, true, true) });
+    expect(component.autoUpdateEnabled).toEqual(true);
+  });  
 
-    describe('onEnteringVariableValue', () => {
   it('should manage changes to variable state when onEnteringVariableValue when autoLinkEnabled is true', () => {
-      const variable = new Variable();
-      const takeoffVariable = new TakeoffVariable(variable);
-      const event = {} as KeyboardEvent;
+    const variable = new Variable();
+    const takeoffVariable = new TakeoffVariable(variable);
+    const event = {} as KeyboardEvent;
 
-      takeoffVariable.isCurrentAutoLink = true;
-      takeoffVariable.autoLinkInProgressAnnotationId = "123";
-      takeoffVariable.textInputLogic.isPendingNumber = true;
-      component.autoLinkEnabled = false;
-      component.onEnteringVariableValue(event, takeoffVariable);
-      expect(takeoffVariable.isCurrentAutoLink).toBe(true);
-      expect(takeoffVariable.autoLinkInProgressAnnotationId).toBe("123");
-      expect(takeoffVariable.textInputLogic.isPendingNumber).toBe(true);
+    takeoffVariable.isCurrentAutoLink = true;
+    takeoffVariable.autoLinkInProgressAnnotationId = "123";
+    takeoffVariable.textInputLogic.isPendingNumber = true;
+    component.autoLinkEnabled = false;
+    component.onEnteringVariableValue(event, takeoffVariable);
+    expect(takeoffVariable.isCurrentAutoLink).toBe(true);
+    expect(takeoffVariable.autoLinkInProgressAnnotationId).toBe("123");
+    expect(takeoffVariable.textInputLogic.isPendingNumber).toBe(true);
 
-      component.autoLinkEnabled = true;
-      component.onEnteringVariableValue(event, takeoffVariable);
-      expect(takeoffVariable.isCurrentAutoLink).toBe(false);
-      expect(takeoffVariable.autoLinkInProgressAnnotationId).toBeFalsy();
-      expect(takeoffVariable.textInputLogic.isPendingNumber).toBe(false);
-    })
-  });;
+    component.autoLinkEnabled = true;
+    component.onEnteringVariableValue(event, takeoffVariable);
+    expect(takeoffVariable.isCurrentAutoLink).toBe(false);
+    expect(takeoffVariable.autoLinkInProgressAnnotationId).toBeFalsy();
+    expect(takeoffVariable.textInputLogic.isPendingNumber).toBe(false);
+  });
 
 
-    describe('getVariableAutoLinkIcon', () => {
   it('should getVariableAutoLinkIcon when autoLinkEnabled is true', () => {
-      const takeoffVariable = new TakeoffVariable(new Variable("idlength", "Length of Slab", "ft"));
-      takeoffVariable.annotationId = "123";
-      takeoffVariable.isCurrentAutoLink = true;
+    const takeoffVariable = new TakeoffVariable(new Variable("idlength", "Length of Slab", "ft"));
+    takeoffVariable.annotationId = "123";
+    takeoffVariable.isCurrentAutoLink = true;
 
-      expect(component.getVariableAutoLinkIcon(takeoffVariable)).toBe(takeoffVariable.linkedIcon);
-      
-      takeoffVariable.annotationId = undefined; // not linked
-      expect(component.getVariableAutoLinkIcon(takeoffVariable)).toBe('');
+    expect(component.getVariableAutoLinkIcon(takeoffVariable)).toBe(takeoffVariable.linkedIcon);
+    
+    takeoffVariable.annotationId = undefined; // not linked
+    expect(component.getVariableAutoLinkIcon(takeoffVariable)).toBe('');
 
-      component.selectedAnnotationGroup = undefined;
-      component.currentCanvasTool = undefined;
-      expect(component.getVariableAutoLinkIcon(takeoffVariable)).toBe('');
+    component.selectedAnnotationGroup = undefined;
+    component.currentCanvasTool = undefined;
+    expect(component.getVariableAutoLinkIcon(takeoffVariable)).toBe('');
 
-      component.selectedAnnotationGroup = undefined;
-      component.currentCanvasTool = { name: AnnotationGroupType.manualCountTakeoff};
-      expect(component.getVariableAutoLinkIcon(takeoffVariable)).toBe(TakeoffVariable.autoLinkIcon);
+    component.selectedAnnotationGroup = undefined;
+    component.currentCanvasTool = { name: AnnotationGroupType.manualCountTakeoff};
+    expect(component.getVariableAutoLinkIcon(takeoffVariable)).toBe(TakeoffVariable.autoLinkIcon);
 
-      component.selectedAnnotationGroup = undefined;
-      component.currentCanvasTool = { name: AnnotationGroupType.manualCountTakeoff};
+    component.selectedAnnotationGroup = undefined;
+    component.currentCanvasTool = { name: AnnotationGroupType.manualCountTakeoff};
 
-      takeoffVariable.autoLinkCanvasToolMismatch = true;
-      expect(component.getVariableAutoLinkIcon(takeoffVariable)).toBe(TakeoffVariable.linkBrokenIcon);
-    })
-  });;
+    takeoffVariable.autoLinkCanvasToolMismatch = true;
+    expect(component.getVariableAutoLinkIcon(takeoffVariable)).toBe(TakeoffVariable.linkBrokenIcon);
+  });
 
-    describe('canVariableUseCanvasTool', () => {
   it('should check different variables against canVariableUseCanvasTool', () => {
-      let canvasTool = { name: AnnotationGroupType.polygonWorkspace } as CanvasTool;
-      expect(component.canVariableUseCanvasTool(takeoffVariableArea, canvasTool)).toBe(false);
+    let canvasTool = { name: AnnotationGroupType.polygonWorkspace } as CanvasTool;
+    expect(component.canVariableUseCanvasTool(takeoffVariableArea, canvasTool)).toBe(false);
 
-      canvasTool.name = AnnotationGroupType.lengthTakeoff;
-      expect(component.canVariableUseCanvasTool(takeoffVariableArea, canvasTool)).toBe(false);
+    canvasTool.name = AnnotationGroupType.lengthTakeoff;
+    expect(component.canVariableUseCanvasTool(takeoffVariableArea, canvasTool)).toBe(false);
 
-      canvasTool.name = AnnotationGroupType.manualCountTakeoff;
-      expect(component.canVariableUseCanvasTool(takeoffVariableArea, canvasTool)).toBe(false);
+    canvasTool.name = AnnotationGroupType.manualCountTakeoff;
+    expect(component.canVariableUseCanvasTool(takeoffVariableArea, canvasTool)).toBe(false);
 
-      canvasTool.name = AnnotationGroupType.autoCountTakeoff;
-      expect(component.canVariableUseCanvasTool(takeoffVariableArea, canvasTool)).toBe(false);
+    canvasTool.name = AnnotationGroupType.autoCountTakeoff;
+    expect(component.canVariableUseCanvasTool(takeoffVariableArea, canvasTool)).toBe(false);
 
-      canvasTool.name = AnnotationGroupType.areaTakeoff;
-      expect(component.canVariableUseCanvasTool(takeoffVariableArea, canvasTool)).toBe(true);
+    canvasTool.name = AnnotationGroupType.areaTakeoff;
+    expect(component.canVariableUseCanvasTool(takeoffVariableArea, canvasTool)).toBe(true);
 
-      expect(component.canVariableUseCanvasTool(takeoffVariableTime, canvasTool)).toBe(false);
-    })
-  });;
+    expect(component.canVariableUseCanvasTool(takeoffVariableTime, canvasTool)).toBe(false);
+  });
 
-    describe('takeoffVariableIsAutoLinkable', () => {
   it('should should check different variables against takeoffVariableIsAutoLinkable', () => {
-      const tvNotRealUnit = new TakeoffVariable(new Variable("4", "4", "not a real unit"));
+    const tvNotRealUnit = new TakeoffVariable(new Variable("4", "4", "not a real unit"));
 
-      expect(component.takeoffVariableIsAutoLinkable(takeoffVariableLength)).toBe(true);
-      expect(component.takeoffVariableIsAutoLinkable(takeoffVariableTime)).toBe(false);
-      expect(component.takeoffVariableIsAutoLinkable(takeoffVariableVolume)).toBe(false);
-      expect(component.takeoffVariableIsAutoLinkable(tvNotRealUnit)).toBe(false);
-      expect(component.takeoffVariableIsAutoLinkable(takeoffVariableArea)).toBe(true);
+    expect(component.takeoffVariableIsAutoLinkable(takeoffVariableLength)).toBe(true);
+    expect(component.takeoffVariableIsAutoLinkable(takeoffVariableTime)).toBe(false);
+    expect(component.takeoffVariableIsAutoLinkable(takeoffVariableVolume)).toBe(false);
+    expect(component.takeoffVariableIsAutoLinkable(tvNotRealUnit)).toBe(false);
+    expect(component.takeoffVariableIsAutoLinkable(takeoffVariableArea)).toBe(true);
 
-      takeoffVariableArea.annotationId ="123";
-      expect(component.takeoffVariableIsAutoLinkable(takeoffVariableArea)).toBe(false);
-    })
-  });;
+    takeoffVariableArea.annotationId ="123";
+    expect(component.takeoffVariableIsAutoLinkable(takeoffVariableArea)).toBe(false);
+  });
 
-    describe('annotationWasCommitted', () => {
   it('should update current variable when annotationWasCommitted or annotationWasUpdated', () => {
-      const annotationValue = { value: 1, unit: "ft", annotationUnitTypeName: UnitTypeTypeName.Length  };
-      spyOn(component, "getAnnotationValueByUnit").and.returnValue(annotationValue);
+    const annotationValue = { value: 1, unit: "ft", annotationUnitTypeName: UnitTypeTypeName.Length  };
+    spyOn(component, "getAnnotationValueByUnit").and.returnValue(annotationValue);
 
-      component.variablesList = [takeoffVariableLength];
-      component.initializeTakeoffVariables(component.variablesList);
+    component.variablesList = [takeoffVariableLength];
+    component.initializeTakeoffVariables(component.variablesList);
 
-      let annotationGroup = { id: 'group-id-123' } as AnnotationGroup;
+    let annotationGroup = { id: 'group-id-123' } as AnnotationGroup;
 
-      component.canLinkVariables  = true;
-      component.autoLinkEnabled = true;
-      takeoffVariableLength.isCurrentAutoLink = true;
+    component.canLinkVariables  = true;
+    component.autoLinkEnabled = true;
+    takeoffVariableLength.isCurrentAutoLink = true;
 
-      component.annotationWasCommitted(annotationGroup);
-      expect(takeoffVariableLength.annotationId).toBe('group-id-123');
+    component.annotationWasCommitted(annotationGroup);
+    expect(takeoffVariableLength.annotationId).toBe('group-id-123');
 
-      annotationValue.value = 2;
-      component.annotationWasUpdated(annotationGroup);
-      let variableValue = component.takeoffCalculatorValues.find((v) => v.name == takeoffVariableLength.variable.name);
-      expect(variableValue.value).toBe(2);
-    })
-  });;
+    annotationValue.value = 2;
+    component.annotationWasUpdated(annotationGroup);
+    let variableValue = component.takeoffCalculatorValues.find((v) => v.name == takeoffVariableLength.variable.name);
+    expect(variableValue.value).toBe(2);
+  });
 
-    describe('autoLinkPlaceholderKey', () => {
   it('should generate autoLinkPlaceholderKey from canvasTool', () => {
-      let canvasTool = { name: AnnotationGroupType.polygonWorkspace } as CanvasTool;
-      expect(component.autoLinkPlaceholderKey(canvasTool)).toBe("");
+    let canvasTool = { name: AnnotationGroupType.polygonWorkspace } as CanvasTool;
+    expect(component.autoLinkPlaceholderKey(canvasTool)).toBe("");
 
-      canvasTool.name = AnnotationGroupType.areaTakeoff;
-      expect(component.autoLinkPlaceholderKey(canvasTool)).toContain("autoLinkAreaVariablePlaceholder");
+    canvasTool.name = AnnotationGroupType.areaTakeoff;
+    expect(component.autoLinkPlaceholderKey(canvasTool)).toContain("autoLinkAreaVariablePlaceholder");
 
-      canvasTool.name = AnnotationGroupType.lengthTakeoff;
-      expect(component.autoLinkPlaceholderKey(canvasTool)).toContain("autoLinkLengthVariablePlaceholder");
+    canvasTool.name = AnnotationGroupType.lengthTakeoff;
+    expect(component.autoLinkPlaceholderKey(canvasTool)).toContain("autoLinkLengthVariablePlaceholder");
 
-      canvasTool.name = AnnotationGroupType.manualCountTakeoff;
-      expect(component.autoLinkPlaceholderKey(canvasTool)).toContain("autoLinkCountVariablePlaceholder");
+    canvasTool.name = AnnotationGroupType.manualCountTakeoff;
+    expect(component.autoLinkPlaceholderKey(canvasTool)).toContain("autoLinkCountVariablePlaceholder");
 
-      canvasTool.name = AnnotationGroupType.autoCountTakeoff;
-      expect(component.autoLinkPlaceholderKey(canvasTool)).toContain("autoLinkCountVariablePlaceholder");
-    })
-  });;
+    canvasTool.name = AnnotationGroupType.autoCountTakeoff;
+    expect(component.autoLinkPlaceholderKey(canvasTool)).toContain("autoLinkCountVariablePlaceholder");
+  });
 
-    describe('currentAnnotationGroupChanging', () => {
   it('should setup the current correct variable state currentAnnotationChanging when autoLinkEnabled is true', () => {
-      component.variablesList = [takeoffVariableLength, takeoffVariableArea, takeoffVariableTime];
+    component.variablesList = [takeoffVariableLength, takeoffVariableArea, takeoffVariableTime];
 
-      const result: { value: number, unit: string, annotationUnitTypeName: string } = { value: 1, unit: "ft", annotationUnitTypeName: UnitTypeTypeName.Length  };
-      const currentAnnotation = { id: 'group-id-123' } as AnnotationGroup;
-      let spy = spyOn(component, "getAnnotationValueByUnit").and.returnValue(result);
+    const result: { value: number, unit: string, annotationUnitTypeName: string } = { value: 1, unit: "ft", annotationUnitTypeName: UnitTypeTypeName.Length  };
+    const currentAnnotation = { id: 'group-id-123' } as AnnotationGroup;
+    let spy = spyOn(component, "getAnnotationValueByUnit").and.returnValue(result);
 
-      // no autolink variables
-      component.currentAnnotationGroupChanging(currentAnnotation);
-      expect(spy).toHaveBeenCalledTimes(0);
+    // no autolink variables
+    component.currentAnnotationGroupChanging(currentAnnotation);
+    expect(spy).toHaveBeenCalledTimes(0);
 
-      setCurrentAutoLinkVariable(takeoffVariableLength);
+    setCurrentAutoLinkVariable(takeoffVariableLength);
 
-      component.currentAnnotationGroupChanging(currentAnnotation);
-      expect(spy).toHaveBeenCalledTimes(1);
-      expect(takeoffVariableLength.autoLinkInProgressAnnotationId).toBe(currentAnnotation.id);
-      expect(takeoffVariableLength.textInputLogic.isPendingNumber).toBeFalsy();
+    component.currentAnnotationGroupChanging(currentAnnotation);
+    expect(spy).toHaveBeenCalledTimes(1);
+    expect(takeoffVariableLength.autoLinkInProgressAnnotationId).toBe(currentAnnotation.id);
+    expect(takeoffVariableLength.textInputLogic.isPendingNumber).toBeFalsy();
 
-      setCurrentAutoLinkVariable(takeoffVariableArea);
+    setCurrentAutoLinkVariable(takeoffVariableArea);
 
-      result.value = undefined;
-      result.unit = "sqft";
-      result.annotationUnitTypeName = UnitTypeTypeName.Area;
-      component.currentCanvasTool = { name: AnnotationGroupType.areaTakeoff };
-      component.currentAnnotationGroupChanging(currentAnnotation);
-      expect(spy).toHaveBeenCalledTimes(2);
-      expect(takeoffVariableArea.textInputLogic.isPendingNumber).toBe(true);
-      expect(takeoffVariableArea.autoLinkInProgressAnnotationId).toBe(currentAnnotation.id);
+    result.value = undefined;
+    result.unit = "sqft";
+    result.annotationUnitTypeName = UnitTypeTypeName.Area;
+    component.currentCanvasTool = { name: AnnotationGroupType.areaTakeoff };
+    component.currentAnnotationGroupChanging(currentAnnotation);
+    expect(spy).toHaveBeenCalledTimes(2);
+    expect(takeoffVariableArea.textInputLogic.isPendingNumber).toBe(true);
+    expect(takeoffVariableArea.autoLinkInProgressAnnotationId).toBe(currentAnnotation.id);
 
-      setCurrentAutoLinkVariable(takeoffVariableTime);
+    setCurrentAutoLinkVariable(takeoffVariableTime);
 
-      result.value = undefined;
-      result.unit = "day";
-      result.annotationUnitTypeName = UnitTypeTypeName.Time;
-      component.currentAnnotationGroupChanging(currentAnnotation);
-      expect(spy).toHaveBeenCalledTimes(3);
-      expect(takeoffVariableTime.textInputLogic.isPendingNumber).toBeFalsy();
-      expect(takeoffVariableTime.autoLinkInProgressAnnotationId).toBeFalsy();
-    })
-  });;
+    result.value = undefined;
+    result.unit = "day";
+    result.annotationUnitTypeName = UnitTypeTypeName.Time;
+    component.currentAnnotationGroupChanging(currentAnnotation);
+    expect(spy).toHaveBeenCalledTimes(3);
+    expect(takeoffVariableTime.textInputLogic.isPendingNumber).toBeFalsy();
+    expect(takeoffVariableTime.autoLinkInProgressAnnotationId).toBeFalsy();
+  });
 
 
-    describe('canvasToolChanged', () => {
   it('should setup the state of the current variable when canvasToolChanged', () => {
-      component.variablesList = [takeoffVariableLength, takeoffVariableArea, takeoffVariableTime];
+    component.variablesList = [takeoffVariableLength, takeoffVariableArea, takeoffVariableTime];
 
-      let canvasTool = { name: AnnotationGroupType.areaTakeoff } as CanvasTool;
+    let canvasTool = { name: AnnotationGroupType.areaTakeoff } as CanvasTool;
 
-      setCurrentAutoLinkVariable(takeoffVariableLength);
+    setCurrentAutoLinkVariable(takeoffVariableLength);
 
-      component.canvasToolChanged(undefined);
-      expect(takeoffVariableLength.autoLinkPlaceholderKey).toContain("autoLinkVariableNoToolPlaceholder");
+    component.canvasToolChanged(undefined);
+    expect(takeoffVariableLength.autoLinkPlaceholderKey).toContain("autoLinkVariableNoToolPlaceholder");
 
-      component.canvasToolChanged(canvasTool);
-      expect(takeoffVariableLength.autoLinkPlaceholderKey).toContain("autoLinkAreaVariablePlaceholder");
-      expect(takeoffVariableLength.autoLinkCanvasToolMismatch).toBeFalsy();    
+    component.canvasToolChanged(canvasTool);
+    expect(takeoffVariableLength.autoLinkPlaceholderKey).toContain("autoLinkAreaVariablePlaceholder");
+    expect(takeoffVariableLength.autoLinkCanvasToolMismatch).toBeFalsy();    
 
-      setCurrentAutoLinkVariable(takeoffVariableArea);
+    setCurrentAutoLinkVariable(takeoffVariableArea);
 
-      canvasTool.name = AnnotationGroupType.lengthTakeoff;
-      component.canvasToolChanged(canvasTool);
-      expect(takeoffVariableArea.autoLinkCanvasToolMismatch).toBeTruthy();        
-    })
-  });;
+    canvasTool.name = AnnotationGroupType.lengthTakeoff;
+    component.canvasToolChanged(canvasTool);
+    expect(takeoffVariableArea.autoLinkCanvasToolMismatch).toBeTruthy();        
+  });
 
-    describe('annotationRunWasCancelled', () => {
   it('should restore takeoffVariable state when annotationRunWasCancelled', () => {
-      component.variablesList = [takeoffVariableLength];
+    component.variablesList = [takeoffVariableLength];
 
-      let cancelRunData = { groupId: "123456" } as CancelRunData;
-      
-      takeoffVariableLength.isCurrentAutoLink = true;
-      takeoffVariableLength.autoLinkInProgressAnnotationId = "123456";
-      component.annotationRunWasCancelled(cancelRunData);
-      expect(takeoffVariableLength.autoLinkInProgressAnnotationId).toBeFalsy();
-    })
-  });;
+    let cancelRunData = { groupId: "123456" } as CancelRunData;
+    
+    takeoffVariableLength.isCurrentAutoLink = true;
+    takeoffVariableLength.autoLinkInProgressAnnotationId = "123456";
+    component.annotationRunWasCancelled(cancelRunData);
+    expect(takeoffVariableLength.autoLinkInProgressAnnotationId).toBeFalsy();
+  });
 
-    describe('onAutoUpdateClicked', () => {
   it('should set boolean and emit when onAutoUpdateClicked', () => {
-      const spy = spyOn(component.autoUpdateEnabledChanged, "emit");
+    const spy = spyOn(component.autoUpdateEnabledChanged, "emit");
 
-      component.autoUpdateEnabled = false;
-      component.onAutoUpdateClicked();
-      expect(component.autoUpdateEnabled).toBeTrue();
-      expect(spy).toHaveBeenCalled();
-    })
-  });;
+    component.autoUpdateEnabled = false;
+    component.onAutoUpdateClicked();
+    expect(component.autoUpdateEnabled).toBeTrue();
+    expect(spy).toHaveBeenCalled();
+  });
   
-    describe('onAutoLinkClicked', () => {
   it('should make the first autolinkable variable the current one when onAutoLinkClicked to turn on autolink', () => {
-      const spy = spyOn(component.autoLinkEnabledChanged, "emit");
+    const spy = spyOn(component.autoLinkEnabledChanged, "emit");
 
-      component.variablesList = [takeoffVariableTime, takeoffVariableLength];
+    component.variablesList = [takeoffVariableTime, takeoffVariableLength];
 
-      component.autoLinkEnabled = false;
-      component.onAutoLinkClicked();
-      expect(takeoffVariableTime.isCurrentAutoLink).toBeFalse();
-      expect(takeoffVariableLength.isCurrentAutoLink).toBeTrue();
-      expect(component.autoLinkEnabled).toBeTrue();
-      expect(spy).toHaveBeenCalled();
-    })
-  });;
+    component.autoLinkEnabled = false;
+    component.onAutoLinkClicked();
+    expect(takeoffVariableTime.isCurrentAutoLink).toBeFalse();
+    expect(takeoffVariableLength.isCurrentAutoLink).toBeTrue();
+    expect(component.autoLinkEnabled).toBeTrue();
+    expect(spy).toHaveBeenCalled();
+  });
 
-    describe('onAutoLinkClicked', () => {
   it('should make the current autolink variable not current when onAutoLinkClicked to turn off autolink', () => {
-      const spy = spyOn(component.autoLinkEnabledChanged, "emit");
+    const spy = spyOn(component.autoLinkEnabledChanged, "emit");
 
-      component.variablesList = [takeoffVariableTime, takeoffVariableLength];
-      component.autoLinkEnabled = true;
-      takeoffVariableLength.isCurrentAutoLink = true;
+    component.variablesList = [takeoffVariableTime, takeoffVariableLength];
+    component.autoLinkEnabled = true;
+    takeoffVariableLength.isCurrentAutoLink = true;
 
-      component.onAutoLinkClicked();
-      expect(takeoffVariableLength.isCurrentAutoLink).toBeFalse();
-      expect(component.autoLinkEnabled).toBeFalse();
-      expect(spy).toHaveBeenCalled();
-    })
-  });;
+    component.onAutoLinkClicked();
+    expect(takeoffVariableLength.isCurrentAutoLink).toBeFalse();
+    expect(component.autoLinkEnabled).toBeFalse();
+    expect(spy).toHaveBeenCalled();
+  });
 
-    describe('getVariableIsReadonly', () => {
   it('should return true from getVariableIsReadonly when the autolink variable is in progress ', () => {
-      takeoffVariableLength.isCurrentAutoLink = true;
-      takeoffVariableLength.autoLinkInProgressAnnotationId = "abc";
-      expect(component.getVariableIsReadonly(takeoffVariableLength)).toBeTrue();
-      takeoffVariableLength.autoLinkInProgressAnnotationId = "";
-      expect(component.getVariableIsReadonly(takeoffVariableLength)).toBeFalse();
-    })
-  });;
+    takeoffVariableLength.isCurrentAutoLink = true;
+    takeoffVariableLength.autoLinkInProgressAnnotationId = "abc";
+    expect(component.getVariableIsReadonly(takeoffVariableLength)).toBeTrue();
+    takeoffVariableLength.autoLinkInProgressAnnotationId = "";
+    expect(component.getVariableIsReadonly(takeoffVariableLength)).toBeFalse();
+  });
 
-    describe('getVariablePlaceholder', () => {
   it('should return blank or a placeholder from getVariablePlaceholder depending on if the variable is the current autolink variable or not', () => {
-      takeoffVariableLength.isCurrentAutoLink = false;
-      expect(component.getVariablePlaceholder(takeoffVariableLength)).toBe('');
-      takeoffVariableLength.isCurrentAutoLink = true;
-      expect(component.getVariablePlaceholder(takeoffVariableLength)).toBe(takeoffVariableLength.autoLinkPlaceholderKey);
-    })
-  });;
+    takeoffVariableLength.isCurrentAutoLink = false;
+    expect(component.getVariablePlaceholder(takeoffVariableLength)).toBe('');
+    takeoffVariableLength.isCurrentAutoLink = true;
+    expect(component.getVariablePlaceholder(takeoffVariableLength)).toBe(takeoffVariableLength.autoLinkPlaceholderKey);
+  });
 
-    describe('showVariableLinkButton', () => {
   it('should showVariableLinkButton depending on if the variable is the current autolink variable or not', () => {
-      takeoffVariableLength.isLinkable = false;
-      component.showLinkButtons = false;
-      expect(component.showVariableLinkButton(takeoffVariableLength)).toBe(false);
+    takeoffVariableLength.isLinkable = false;
+    component.showLinkButtons = false;
+    expect(component.showVariableLinkButton(takeoffVariableLength)).toBe(false);
 
-      takeoffVariableLength.isLinkable = false;
-      component.showLinkButtons = true;
-      expect(component.showVariableLinkButton(takeoffVariableLength)).toBe(false);
+    takeoffVariableLength.isLinkable = false;
+    component.showLinkButtons = true;
+    expect(component.showVariableLinkButton(takeoffVariableLength)).toBe(false);
 
-      takeoffVariableLength.isLinkable = true;
-      component.showLinkButtons = true;
-      takeoffVariableLength.annotationId = "abc";
-      expect(component.showVariableLinkButton(takeoffVariableLength)).toBe(true);
+    takeoffVariableLength.isLinkable = true;
+    component.showLinkButtons = true;
+    takeoffVariableLength.annotationId = "abc";
+    expect(component.showVariableLinkButton(takeoffVariableLength)).toBe(true);
 
-      takeoffVariableLength.annotationId = "";
-      expect(component.showVariableLinkButton(takeoffVariableLength)).toBe(!component.autoLinkEnabled);
-    })
-  });;
+    takeoffVariableLength.annotationId = "";
+    expect(component.showVariableLinkButton(takeoffVariableLength)).toBe(!component.autoLinkEnabled);
+  });
 
   describe('changedCurrentPass', () => {
     it('should recalculate takeoff quantity from the current passes when 2D takeoff is disabled', () => {
@@ -2588,42 +2471,40 @@ describe('TakeoffCalculatorComponent', () => {
     });
   });
 
-    describe('general', () => {
-  it('should coverage', () => { // COVERAGE_ONLY
-      //component.applyVariableValueChanges([ pv1 ]);
+  it('should coverage', () => {
+    //component.applyVariableValueChanges([ pv1 ]);
 
-      expect(component.numberOfPassesTitle).toBeTruthy();
-      expect(component.numberOfOutOfSyncPassesTitle).toBeTruthy();
-      expect(component.currentPassTitle).toBeTruthy();
+    expect(component.numberOfPassesTitle).toBeTruthy();
+    expect(component.numberOfOutOfSyncPassesTitle).toBeTruthy();
+    expect(component.currentPassTitle).toBeTruthy();
 
-      component.passPanelExpancCollapeClicked();
-      expect(component.passPanelIsExpanded).toBeTruthy();
+    component.passPanelExpancCollapeClicked();
+    expect(component.passPanelIsExpanded).toBeTruthy();
 
-      const res = new TakeoffCalculatorResult();
-      expect(res).toBeTruthy();
+    const res = new TakeoffCalculatorResult();
+    expect(res).toBeTruthy();
 
-      const pc = new PassesChange('1', {});
+    const pc = new PassesChange('1', {});
 
-      expect(pc.estimateItemId).toBe('1');
+    expect(pc.estimateItemId).toBe('1');
 
-      const ac = new AnnotationsChange('1', [], []);
-      expect(ac.takeoffId).toBe('1');
+    const ac = new AnnotationsChange('1', [], []);
+    expect(ac.takeoffId).toBe('1');
 
-      expect(component.stateService.getDrawingAreaUnit()).toBe("sqft");
-      expect(component.stateService.getDrawingLengthUnit()).toBe("ft");
-      expect(component.stateService.getDrawingCountUnit()).toBe("each");
-      expect(component.trimAnnotationValue(1.12345)).toBe(1.123);
+    expect(component.stateService.getDrawingAreaUnit()).toBe("sqft");
+    expect(component.stateService.getDrawingLengthUnit()).toBe("ft");
+    expect(component.stateService.getDrawingCountUnit()).toBe("each");
+    expect(component.trimAnnotationValue(1.12345)).toBe(1.123);
 
-      component.getAnnotationValueByUnit(undefined, 'ft');
-      component.getAnnotationValueByUnitTypeName(undefined, 'ft', 'Length');
+    component.getAnnotationValueByUnit(undefined, 'ft');
+    component.getAnnotationValueByUnitTypeName(undefined, 'ft', 'Length');
 
-      component.onChangeRemark();
-      component.passRemarkLogic.errorCode = 'error';
+    component.onChangeRemark();
+    component.passRemarkLogic.errorCode = 'error';
 
-      expect(component.isNearlyEqual(1, 1.000001)).toBe(true);
-      expect(component.isNearlyEqual(1, 1.02)).toBe(false);
-    })
-  });;
+    expect(component.isNearlyEqual(1, 1.000001)).toBe(true);
+    expect(component.isNearlyEqual(1, 1.02)).toBe(false);
+  });
 
   describe('focusFirstVariableFieldIfNeeded', () => {
     beforeEach(() => {
@@ -2636,253 +2517,235 @@ describe('TakeoffCalculatorComponent', () => {
       component['focusFirstVariable'] = true;
     }); 
 
-      describe('ngAfterViewChecked', () => {
-  it('should call requestFocusOnElement and set focusFirstVariable to false when conditions are met', () => {
-        // Arrange
-        component.takeoffCalculatorState.status = TakeoffCalculatorStatus.None;
+    it('should call requestFocusOnElement and set focusFirstVariable to false when conditions are met', () => {
+      // Arrange
+      component.takeoffCalculatorState.status = TakeoffCalculatorStatus.None;
 
-        const mockInputElement = {
-          nativeElement: {}
-        };
-        
-        const mockFirstInputComponent = {
-          input: mockInputElement
-        };
-        
-        component.variableInputs = {
-          length: 1,
-          first: mockFirstInputComponent,
-          toArray: () => [mockFirstInputComponent]
-        } as QueryList<TextInputComponent>;
-        
-        // Even though focusHelper is private, we can access it using reflection and spy on its methods
-        const focusHelper = (component as any).focusHelper;
-        spyOn(focusHelper, 'requestFocusOnElement');
-        
-        // Act
-        component.ngAfterViewChecked();
-        
-        // Assert
-        expect(focusHelper.requestFocusOnElement).toHaveBeenCalledWith(mockInputElement.nativeElement);
-        expect(component['focusFirstVariable']).toBe(false); // Should be set to false after focus is requested
-      })
-  });;
+      const mockInputElement = {
+        nativeElement: {}
+      };
+      
+      const mockFirstInputComponent = {
+        input: mockInputElement
+      };
+      
+      component.variableInputs = {
+        length: 1,
+        first: mockFirstInputComponent,
+        toArray: () => [mockFirstInputComponent]
+      } as QueryList<TextInputComponent>;
+      
+      // Even though focusHelper is private, we can access it using reflection and spy on its methods
+      const focusHelper = (component as any).focusHelper;
+      spyOn(focusHelper, 'requestFocusOnElement');
+      
+      // Act
+      component.ngAfterViewChecked();
+      
+      // Assert
+      expect(focusHelper.requestFocusOnElement).toHaveBeenCalledWith(mockInputElement.nativeElement);
+      expect(component['focusFirstVariable']).toBe(false); // Should be set to false after focus is requested
+    });
 
-      describe('ngAfterViewChecked', () => {
-  it('should not call requestFocusOnElement when component is still loading', () => {
-        // Arrange
-        component.takeoffCalculatorState.status = TakeoffCalculatorStatus.Loading;
-        
-        const mockInputElement = {
-          nativeElement: {}
-        };
-        
-        const mockFirstInputComponent = {
-          input: mockInputElement
-        };
-        
-        component.variableInputs = {
-          length: 1,
-          first: mockFirstInputComponent,
-          toArray: () => [mockFirstInputComponent]
-        } as QueryList<TextInputComponent>;
-        
-        // Access the focusHelper via reflection and spy on it
-        const focusHelper = (component as any).focusHelper;
-        spyOn(focusHelper, 'requestFocusOnElement');
-        
-        // Act
-        component.ngAfterViewChecked();
-        
-        // Assert
-        expect(focusHelper.requestFocusOnElement).not.toHaveBeenCalled();
-        expect(component['focusFirstVariable']).toBe(true); // Should remain true since focus was skipped
-      })
-  });;
+    it('should not call requestFocusOnElement when component is still loading', () => {
+      // Arrange
+      component.takeoffCalculatorState.status = TakeoffCalculatorStatus.Loading;
+      
+      const mockInputElement = {
+        nativeElement: {}
+      };
+      
+      const mockFirstInputComponent = {
+        input: mockInputElement
+      };
+      
+      component.variableInputs = {
+        length: 1,
+        first: mockFirstInputComponent,
+        toArray: () => [mockFirstInputComponent]
+      } as QueryList<TextInputComponent>;
+      
+      // Access the focusHelper via reflection and spy on it
+      const focusHelper = (component as any).focusHelper;
+      spyOn(focusHelper, 'requestFocusOnElement');
+      
+      // Act
+      component.ngAfterViewChecked();
+      
+      // Assert
+      expect(focusHelper.requestFocusOnElement).not.toHaveBeenCalled();
+      expect(component['focusFirstVariable']).toBe(true); // Should remain true since focus was skipped
+    });
 
-      describe('ngAfterViewChecked', () => {
-  it('should not call requestFocusOnElement when noCalculatorFormulaLoaded is true', () => {
-        // Arrange
-        component.takeoffCalculatorState.status = TakeoffCalculatorStatus.None;
-        Object.defineProperty(component, 'noCalculatorFormulaLoaded', { get: () => true });
-        
-        const mockInputElement = {
-          nativeElement: {}
-        };
-        
-        const mockFirstInputComponent = {
-          input: mockInputElement
-        };
-        
-        component.variableInputs = {
-          length: 1,
-          first: mockFirstInputComponent,
-          toArray: () => [mockFirstInputComponent]
-        } as QueryList<TextInputComponent>;
-        
-        // Access the focusHelper via reflection and spy on it
-        const focusHelper = (component as any).focusHelper;
-        spyOn(focusHelper, 'requestFocusOnElement');
-        
-        // Act
-        component.ngAfterViewChecked();
-        
-        // Assert
-        expect(focusHelper.requestFocusOnElement).not.toHaveBeenCalled();
-        expect(component['focusFirstVariable']).toBe(true);
-      })
-  });;
+    it('should not call requestFocusOnElement when noCalculatorFormulaLoaded is true', () => {
+      // Arrange
+      component.takeoffCalculatorState.status = TakeoffCalculatorStatus.None;
+      Object.defineProperty(component, 'noCalculatorFormulaLoaded', { get: () => true });
+      
+      const mockInputElement = {
+        nativeElement: {}
+      };
+      
+      const mockFirstInputComponent = {
+        input: mockInputElement
+      };
+      
+      component.variableInputs = {
+        length: 1,
+        first: mockFirstInputComponent,
+        toArray: () => [mockFirstInputComponent]
+      } as QueryList<TextInputComponent>;
+      
+      // Access the focusHelper via reflection and spy on it
+      const focusHelper = (component as any).focusHelper;
+      spyOn(focusHelper, 'requestFocusOnElement');
+      
+      // Act
+      component.ngAfterViewChecked();
+      
+      // Assert
+      expect(focusHelper.requestFocusOnElement).not.toHaveBeenCalled();
+      expect(component['focusFirstVariable']).toBe(true);
+    });
 
-      describe('ngAfterViewChecked', () => {
-  it('should not set focusFirstVariable to false when hideVariables is true', () => {
-        // Arrange
-        component.takeoffCalculatorState.status = TakeoffCalculatorStatus.None;
-        component.hideVariables = true;
-        
-        const mockInputElement = {
-          nativeElement: {}
-        };
-        
-        const mockFirstInputComponent = {
-          input: mockInputElement
-        };
-        
-        component.variableInputs = {
-          length: 1,
-          first: mockFirstInputComponent,
-          toArray: () => [mockFirstInputComponent]
-        } as QueryList<TextInputComponent>;
-        
-        // Act
-        component.ngAfterViewChecked();
-        
-        // Assert
-        expect(component['focusFirstVariable']).toBe(true);
-      })
-  });;
+    it('should not set focusFirstVariable to false when hideVariables is true', () => {
+      // Arrange
+      component.takeoffCalculatorState.status = TakeoffCalculatorStatus.None;
+      component.hideVariables = true;
+      
+      const mockInputElement = {
+        nativeElement: {}
+      };
+      
+      const mockFirstInputComponent = {
+        input: mockInputElement
+      };
+      
+      component.variableInputs = {
+        length: 1,
+        first: mockFirstInputComponent,
+        toArray: () => [mockFirstInputComponent]
+      } as QueryList<TextInputComponent>;
+      
+      // Act
+      component.ngAfterViewChecked();
+      
+      // Assert
+      expect(component['focusFirstVariable']).toBe(true);
+    });
 
-      describe('ngAfterViewChecked', () => {
-  it('should not set focusFirstVariable to false when canLinkVariables is true', () => {
-        // Arrange
-        component.takeoffCalculatorState.status = TakeoffCalculatorStatus.None;
-        component.canLinkVariables = true;
-        
-        const mockInputElement = {
-          nativeElement: {}
-        };
-        
-        const mockFirstInputComponent = {
-          input: mockInputElement
-        };
-        
-        component.variableInputs = {
-          length: 1,
-          first: mockFirstInputComponent,
-          toArray: () => [mockFirstInputComponent]
-        } as QueryList<TextInputComponent>;
-        
-        // Act
-        component.ngAfterViewChecked();
-        
-        // Assert
-        expect(component['focusFirstVariable']).toBe(true);
-      })
-  });;
+    it('should not set focusFirstVariable to false when canLinkVariables is true', () => {
+      // Arrange
+      component.takeoffCalculatorState.status = TakeoffCalculatorStatus.None;
+      component.canLinkVariables = true;
+      
+      const mockInputElement = {
+        nativeElement: {}
+      };
+      
+      const mockFirstInputComponent = {
+        input: mockInputElement
+      };
+      
+      component.variableInputs = {
+        length: 1,
+        first: mockFirstInputComponent,
+        toArray: () => [mockFirstInputComponent]
+      } as QueryList<TextInputComponent>;
+      
+      // Act
+      component.ngAfterViewChecked();
+      
+      // Assert
+      expect(component['focusFirstVariable']).toBe(true);
+    });
 
-      describe('ngAfterViewChecked', () => {
-  it('should not attempt to focus if variableInputs is undefined', () => {
-        // Arrange
-        component.takeoffCalculatorState.status = TakeoffCalculatorStatus.None;
-        component.variableInputs = undefined;
-        
-        // Act
-        component.ngAfterViewChecked();
-        
-        // Assert
-        expect(component['focusFirstVariable']).toBe(true); // Should remain true as no focus was attempted
-      })
-  });;
+    it('should not attempt to focus if variableInputs is undefined', () => {
+      // Arrange
+      component.takeoffCalculatorState.status = TakeoffCalculatorStatus.None;
+      component.variableInputs = undefined;
+      
+      // Act
+      component.ngAfterViewChecked();
+      
+      // Assert
+      expect(component['focusFirstVariable']).toBe(true); // Should remain true as no focus was attempted
+    });
     
-      describe('ngAfterViewChecked', () => {
-  it('should not attempt to focus if variableInputs.first is null', () => {
-        // Arrange
-        component.takeoffCalculatorState.status = TakeoffCalculatorStatus.None;
-        
-        // Create a QueryList with a null first element but with length > 0
-        component.variableInputs = {
-          length: 1,
-          first: null,
-          toArray: () => []
-        } as QueryList<TextInputComponent>;
-        
-        const focusHelper = (component as any).focusHelper;
-        spyOn(focusHelper, 'requestFocusOnElement');
-        
-        // Act
-        component.ngAfterViewChecked();
-        
-        // Assert
-        expect(focusHelper.requestFocusOnElement).not.toHaveBeenCalled();
-        expect(component['focusFirstVariable']).toBe(true); // Should remain true as no focus was attempted
-      })
-  });;
+    it('should not attempt to focus if variableInputs.first is null', () => {
+      // Arrange
+      component.takeoffCalculatorState.status = TakeoffCalculatorStatus.None;
+      
+      // Create a QueryList with a null first element but with length > 0
+      component.variableInputs = {
+        length: 1,
+        first: null,
+        toArray: () => []
+      } as QueryList<TextInputComponent>;
+      
+      const focusHelper = (component as any).focusHelper;
+      spyOn(focusHelper, 'requestFocusOnElement');
+      
+      // Act
+      component.ngAfterViewChecked();
+      
+      // Assert
+      expect(focusHelper.requestFocusOnElement).not.toHaveBeenCalled();
+      expect(component['focusFirstVariable']).toBe(true); // Should remain true as no focus was attempted
+    });
     
-      describe('ngAfterViewChecked', () => {
-  it('should not attempt to focus when there are no variables (empty QueryList) and reset focusFirstVariable flag', () => {
-        // Arrange
-        component.takeoffCalculatorState.status = TakeoffCalculatorStatus.None;
-        component.variablesList = []; // No variables in the list
-        
-        // Create an empty QueryList with length property = 0
-        component.variableInputs = {
-          length: 0,
-          first: undefined,
-          toArray: () => []
-        } as QueryList<TextInputComponent>;
-        
-        const focusHelper = (component as any).focusHelper;
-        spyOn(focusHelper, 'requestFocusOnElement');
-        
-        // Act
-        component.ngAfterViewChecked();
-        
-        // Assert
-        expect(focusHelper.requestFocusOnElement).not.toHaveBeenCalled();
-        expect(component['focusFirstVariable']).toBe(false); // Should be reset to false even though no focus was attempted
-      })
-  });;
+    it('should not attempt to focus when there are no variables (empty QueryList) and reset focusFirstVariable flag', () => {
+      // Arrange
+      component.takeoffCalculatorState.status = TakeoffCalculatorStatus.None;
+      component.variablesList = []; // No variables in the list
+      
+      // Create an empty QueryList with length property = 0
+      component.variableInputs = {
+        length: 0,
+        first: undefined,
+        toArray: () => []
+      } as QueryList<TextInputComponent>;
+      
+      const focusHelper = (component as any).focusHelper;
+      spyOn(focusHelper, 'requestFocusOnElement');
+      
+      // Act
+      component.ngAfterViewChecked();
+      
+      // Assert
+      expect(focusHelper.requestFocusOnElement).not.toHaveBeenCalled();
+      expect(component['focusFirstVariable']).toBe(false); // Should be reset to false even though no focus was attempted
+    });
 
-      describe('ngAfterViewChecked', () => {
-  it('should not attempt to focus if focusFirstVariable is false', () => {
-        // Arrange
-        component.takeoffCalculatorState.status = TakeoffCalculatorStatus.None;
-        component['focusFirstVariable'] = false;
-        
-        const mockInputElement = {
-          nativeElement: {}
-        };
-        
-        const mockFirstInputComponent = {
-          input: mockInputElement
-        };
-        
-        component.variableInputs = {
-          length: 1,
-          first: mockFirstInputComponent,
-          toArray: () => [mockFirstInputComponent]
-        } as QueryList<TextInputComponent>;
-        
-        // Create a spy to verify the method was called but no focus was requested
-        const focusFirstVariableFieldIfNeededSpy = spyOn<any>(component, 'focusFirstVariableFieldIfNeeded').and.callThrough();
-        
-        // Act
-        component.ngAfterViewChecked();
-        
-        // Assert
-        expect(focusFirstVariableFieldIfNeededSpy).toHaveBeenCalled();
-        expect(component['focusFirstVariable']).toBe(false); // Should remain false
-      })
-  });;
+    it('should not attempt to focus if focusFirstVariable is false', () => {
+      // Arrange
+      component.takeoffCalculatorState.status = TakeoffCalculatorStatus.None;
+      component['focusFirstVariable'] = false;
+      
+      const mockInputElement = {
+        nativeElement: {}
+      };
+      
+      const mockFirstInputComponent = {
+        input: mockInputElement
+      };
+      
+      component.variableInputs = {
+        length: 1,
+        first: mockFirstInputComponent,
+        toArray: () => [mockFirstInputComponent]
+      } as QueryList<TextInputComponent>;
+      
+      // Create a spy to verify the method was called but no focus was requested
+      const focusFirstVariableFieldIfNeededSpy = spyOn<any>(component, 'focusFirstVariableFieldIfNeeded').and.callThrough();
+      
+      // Act
+      component.ngAfterViewChecked();
+      
+      // Assert
+      expect(focusFirstVariableFieldIfNeededSpy).toHaveBeenCalled();
+      expect(component['focusFirstVariable']).toBe(false); // Should remain false
+    });
   });
 
   describe('setupTakeoffCalculatorOnEstimateItem', () => {
