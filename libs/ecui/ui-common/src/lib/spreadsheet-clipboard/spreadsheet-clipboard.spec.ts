@@ -22,76 +22,83 @@ describe(SpreadsheetClipboard.name, () => {
     jest.restoreAllMocks();
   });
 
-  it('should create', () => {
-    expect(subject).toBeDefined();
+  describe('component creation', () => {
+    it('should create', () => { // COVERAGE_ONLY
+      expect(subject).toBeDefined();
+    });
   });
 
-  it('should create entries', () => {
-    const entry = SpreadsheetClipboard.createRowDataEntry(1, {}, "");
-    expect(subject.isEmpty).toBe(true);
-    expect(subject.getRows()).toBeDefined();
-    expect(subject.getColumns()).toBeDefined();
-    expect(subject.getCells()).toBeDefined();
+  // Tests that exercise multiple methods/properties are grouped under 'general'
+  describe('general', () => {
+    it('should create entries', () => {
+      const entry = SpreadsheetClipboard.createRowDataEntry(1, {}, "");
+      expect(subject.isEmpty).toBe(true);
+      expect(subject.getRows()).toBeDefined();
+      expect(subject.getColumns()).toBeDefined();
+      expect(subject.getCells()).toBeDefined();
 
-    subject.clear();
-    expect(entry.entity).toBeDefined();
-    subject.startClipboardChange();
-    subject.addRow(entry);
-    subject.addRow(entry);
-    subject.endClipboardChange();
+      subject.clear();
+      expect(entry.entity).toBeDefined();
+      subject.startClipboardChange();
+      subject.addRow(entry);
+      subject.addRow(entry);
+      subject.endClipboardChange();
 
-    expect(subject.containsRowData).toBe(true);
+      expect(subject.containsRowData).toBe(true);
 
-    subject.clear();
-    const entryCol = SpreadsheetClipboard.createColumnDataEntry(1, {} as ColumnInfo, "");
-    expect(entryCol.columnInfo ).toBeDefined();
-    subject.startClipboardChange();
-    subject.addColumn(entryCol);
-    subject.addColumn(entryCol);
-    subject.endClipboardChange();
-    expect(subject.containsColumnData).toBe(true);
-    expect(subject.getColumns()).toBeDefined();
+      subject.clear();
+      const entryCol = SpreadsheetClipboard.createColumnDataEntry(1, {} as ColumnInfo, "");
+      expect(entryCol.columnInfo ).toBeDefined();
+      subject.startClipboardChange();
+      subject.addColumn(entryCol);
+      subject.addColumn(entryCol);
+      subject.endClipboardChange();
+      expect(subject.containsColumnData).toBe(true);
+      expect(subject.getColumns()).toBeDefined();
 
-    subject.clear();
-    const entryCell = SpreadsheetClipboard.createCellDataEntry(1, 2, "name", DataType.String, undefined, "");
-    expect(entryCell.fieldName).toBeDefined();
-    subject.startClipboardChange();
-    subject.addCell(entryCell);
-    subject.addCell(entryCell);
-    subject.endClipboardChange();
-    expect(subject.containsCellData).toBe(true);
-    expect(subject.getCells()).toBeDefined();
+      subject.clear();
+      const entryCell = SpreadsheetClipboard.createCellDataEntry(1, 2, "name", DataType.String, undefined, "");
+      expect(entryCell.fieldName).toBeDefined();
+      subject.startClipboardChange();
+      subject.addCell(entryCell);
+      subject.addCell(entryCell);
+      subject.endClipboardChange();
+      expect(subject.containsCellData).toBe(true);
+      expect(subject.getCells()).toBeDefined();
 
-    // Just for coverage
-    subject.startClipboardChange();
-    subject.addRow(entry);
-    subject.addColumn(entryCol);
-    subject.addCell(entryCell);
-    subject.endClipboardChange();
+      // Just for coverage
+      subject.startClipboardChange();
+      subject.addRow(entry);
+      subject.addColumn(entryCol);
+      subject.addCell(entryCell);
+      subject.endClipboardChange();
 
-    
-    subject.addRow(entry);
-    subject.clipboardAsText = 'hello'
-    subject.addColumn(entryCol);
-    subject.addCell(entryCell);
+      
+      subject.addRow(entry);
+      subject.clipboardAsText = 'hello'
+      subject.addColumn(entryCol);
+      subject.addCell(entryCell);
+    });
   });
 
-  it('should begin end', () => {
-    subject.clear();
-    const cell1 = SpreadsheetClipboard.createCellDataEntry(0,0,"name", DataType.String, "hello", "hello");
-    const cell2 = SpreadsheetClipboard.createCellDataEntry(0,1,"name", DataType.String, "goodbye", "goodbye");
-    cell1.value = "hello";
-    cell2.value = "goodbye";
+  describe('endClipboardChange', () => {
+    it('should begin end', () => {
+      subject.clear();
+      const cell1 = SpreadsheetClipboard.createCellDataEntry(0,0,"name", DataType.String, "hello", "hello");
+      const cell2 = SpreadsheetClipboard.createCellDataEntry(0,1,"name", DataType.String, "goodbye", "goodbye");
+      cell1.value = "hello";
+      cell2.value = "goodbye";
 
-    subject.startClipboardChange();
-    subject.addCell(cell1);
-    subject.addCell(cell2);
-    subject.endClipboardChange();
+      subject.startClipboardChange();
+      subject.addCell(cell1);
+      subject.addCell(cell2);
+      subject.endClipboardChange();
 
-    expect(subject.clipboardAsText).toBe("hello\tgoodbye\n");
+      expect(subject.clipboardAsText).toBe("hello\tgoodbye\n");
 
-    subject.clipboardRawTextEntry = "hello";
-    expect(subject.clipboardRawTextEntry).toBe("hello");
+      subject.clipboardRawTextEntry = "hello";
+      expect(subject.clipboardRawTextEntry).toBe("hello");
+    });
   });
 
   describe('readFromBrowserClipboard', () => {
@@ -122,6 +129,9 @@ describe(SpreadsheetClipboard.name, () => {
       }
     });
 
+  });
+
+  describe('browserClipboard', () => {
     it('should not be able to read text if the document is not focused', () => {
       jest.spyOn(document, 'hasFocus').mockReturnValue(false);
       expect(subject.browserClipboard.canReadText()).toBe(false);

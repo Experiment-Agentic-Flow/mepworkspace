@@ -40,12 +40,15 @@ describe(UserAppSettingManager.name, () => {
         }).compileComponents();
     });
 
-    it('should be created', () => {
-        const service: UserAppSettingManager = TestBed.inject(UserAppSettingManager);
-        expect(service).toBeTruthy();
+    describe('constructor', () => {
+      it('should be created', () => { // COVERAGE_ONLY
+          const service: UserAppSettingManager = TestBed.inject(UserAppSettingManager);
+          expect(service).toBeTruthy();
+      });
     });
 
-    it('should get Setting', () => {
+    describe('setSettingByKeys', () => {
+      it('should update user settings when a key path is provided', () => {
         const service: UserAppSettingManager = TestBed.inject(UserAppSettingManager);
         const stateservice: StateService = TestBed.inject(StateService);
         jest.spyOn(stateservice, 'updateUserSettings');
@@ -65,49 +68,53 @@ describe(UserAppSettingManager.name, () => {
 
         expect(service.getSettings()).toBeDefined();
         expect(stateservice.updateUserSettings).toHaveBeenCalled();
-    });
+      });
 
-    it('should set Setting', () => {
-      const service: UserAppSettingManager = TestBed.inject(UserAppSettingManager);
-      const stateservice: StateService = TestBed.inject(StateService);
-
-      jest.spyOn(service, 'getSettings');
-
-      const vm = new UserAppDataViewModel();
-      vm.id = '1';
-      vm.value = {
-          addItemsToEstimateBrowser: { selectedCostLibraryId: '1', selectedCostCenterId: '1', browseItemsByWbsHierarchyId: '1' },
-          application: { dontAskClipboardFireFox: false},
-          views: { pinnedViews: [], userViews: [], defaultViewId: "" },
-          itemsOrAssembliesSelections: [{ selectedCostLibraryId: '1', itemsSelected: true }],
-      } as UserDataModelValue;
-
-      service.userAppData = undefined;
-      service.setSettingByKeys('', 'key 1');
-
-      expect(service.getSettings).toHaveBeenCalled();
-  });
-
-    it('should get latest setting', () => {
+      it('should call getSettings when userAppData is missing', () => {
+        const service: UserAppSettingManager = TestBed.inject(UserAppSettingManager);
         const stateservice: StateService = TestBed.inject(StateService);
-        jest.spyOn(stateservice, 'updateUserSettings');
-        
+
+        jest.spyOn(service, 'getSettings');
+
         const vm = new UserAppDataViewModel();
-        vm.id = 'new-id';
+        vm.id = '1';
         vm.value = {
             addItemsToEstimateBrowser: { selectedCostLibraryId: '1', selectedCostCenterId: '1', browseItemsByWbsHierarchyId: '1' },
             application: { dontAskClipboardFireFox: false},
             views: { pinnedViews: [], userViews: [], defaultViewId: "" },
             itemsOrAssembliesSelections: [{ selectedCostLibraryId: '1', itemsSelected: true }],
         } as UserDataModelValue;
-        
-        const userSettingsSubject = new Subject<UserAppDataViewModel>();         
-        stateservice.userSettings$ = userSettingsSubject;      
-        
-        const service: UserAppSettingManager = TestBed.inject(UserAppSettingManager);
 
-        userSettingsSubject.next(vm);
-        expect(service.getSettings()).toBeDefined();
-        expect(service.userAppData.id).toEqual('new-id');
+        service.userAppData = undefined;
+        service.setSettingByKeys('', 'key 1');
+
+        expect(service.getSettings).toHaveBeenCalled();
+      });
     });
+
+    describe('initialize', () => {
+      it('should get latest setting', () => {
+          const stateservice: StateService = TestBed.inject(StateService);
+          jest.spyOn(stateservice, 'updateUserSettings');
+          
+          const vm = new UserAppDataViewModel();
+          vm.id = 'new-id';
+          vm.value = {
+              addItemsToEstimateBrowser: { selectedCostLibraryId: '1', selectedCostCenterId: '1', browseItemsByWbsHierarchyId: '1' },
+              application: { dontAskClipboardFireFox: false},
+              views: { pinnedViews: [], userViews: [], defaultViewId: "" },
+              itemsOrAssembliesSelections: [{ selectedCostLibraryId: '1', itemsSelected: true }],
+          } as UserDataModelValue;
+          
+          const userSettingsSubject = new Subject<UserAppDataViewModel>();         
+          stateservice.userSettings$ = userSettingsSubject;      
+          
+          const service: UserAppSettingManager = TestBed.inject(UserAppSettingManager);
+
+          userSettingsSubject.next(vm);
+          expect(service.getSettings()).toBeDefined();
+          expect(service.userAppData.id).toEqual('new-id');
+      });
+    });
+
 });

@@ -37,14 +37,18 @@ describe(MoreMenuComponent.name, () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  describe('component creation', () => {
+    it('should create', () => { // COVERAGE_ONLY
+      expect(component).toBeTruthy();
+    });
   });
 
-  it('should get icon class', () => {
-    component.disabled = true;
-    const iconClass = component.iconClass;
-    expect(iconClass).toBe('more-icon-disabled');
+  describe('iconClass', () => {
+    it('should get icon class', () => {
+      component.disabled = true;
+      const iconClass = component.iconClass;
+      expect(iconClass).toBe('more-icon-disabled');
+    });
   });
 
   afterAll(() => {

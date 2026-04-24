@@ -26,31 +26,36 @@ describe(SearchComponent.name, () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-    expect(helper.getById(`${component.id}-clear`).hidden).toBeTruthy();
-    expect(helper.mustHaveIds([component.id, `${component.id}-icon`, `${component.id}-input`])).toEqual([]);
+  describe('component creation', () => {
+    it('should create', () => {
+      expect(component).toBeTruthy();
+      expect(helper.getById(`${component.id}-clear`).hidden).toBeTruthy();
+      expect(helper.mustHaveIds([component.id, `${component.id}-icon`, `${component.id}-input`])).toEqual([]);
+    });
   });
 
-  it('should search', () => {
-    component.input = '';
-    expect(component.input).toBe('');
+  describe('input', () => {
+    it('should search', () => {
+      component.input = '';
+      expect(component.input).toBe('');
 
-    component.input = ' ';
-    expect(component.input).toBe('');
+      component.input = ' ';
+      expect(component.input).toBe('');
 
-    component.input = 'abc';
-    fixture.detectChanges();
-    expect(helper.getById(`${component.id}-clear`).hidden).toBeFalsy();
+      component.input = 'abc';
+      fixture.detectChanges();
+      expect(helper.getById(`${component.id}-clear`).hidden).toBeFalsy();
 
-    component.clearSearch();
-    fixture.detectChanges();
-    expect(helper.getById(`${component.id}-clear`).hidden).toBeTruthy();
-    expect(component.input.length).toBe(0);
+      component.clearSearch();
+      fixture.detectChanges();
+      expect(helper.getById(`${component.id}-clear`).hidden).toBeTruthy();
+      expect(component.input.length).toBe(0);
 
-    component.input = 'abc';
-    helper.getById(`${component.id}-clear`).click();
-    fixture.detectChanges();
-    expect(helper.getById(`${component.id}-clear`).hidden).toBeTruthy();
+      component.input = 'abc';
+      helper.getById(`${component.id}-clear`).click();
+      fixture.detectChanges();
+      expect(helper.getById(`${component.id}-clear`).hidden).toBeTruthy();
+    });
   });
+
 });

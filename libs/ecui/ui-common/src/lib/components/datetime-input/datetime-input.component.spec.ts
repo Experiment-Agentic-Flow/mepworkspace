@@ -19,12 +19,13 @@ describe(DateTimeInputComponent.name, () => {
     beforeEach(() => {
       fixture = TestBed.createComponent(DateTimeInputComponent);
       component = fixture.componentInstance;
-;
       fixture.detectChanges();
     });
-  
-    it('should create', () => {
-      expect(component).toBeTruthy();
+
+    describe('component creation', () => {
+      it('should create', () => { // COVERAGE_ONLY
+        expect(component).toBeTruthy();
+      });
     });
 
     describe("ngOnChanges", () => {
@@ -77,11 +78,13 @@ describe(DateTimeInputComponent.name, () => {
       });
     });
 
-    it('should respond to valueChanged', () => {
-      component.dateTimeValueInOut = new Date();
-      component.dateTimeValueInitialISO = "nothing";
-      component.valueChanged();
-      expect(component.dateTimeValueInitialISO).toBe(component.dateTimeValueInOut.toISOString());
-    }); 
+    describe('valueChanged', () => {
+      it('should respond to valueChanged', () => {
+        component.dateTimeValueInOut = new Date();
+        component.dateTimeValueInitialISO = "nothing";
+        component.valueChanged();
+        expect(component.dateTimeValueInitialISO).toBe(component.dateTimeValueInOut.toISOString());
+      });
+    });
 
 });

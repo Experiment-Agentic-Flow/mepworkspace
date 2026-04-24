@@ -12,122 +12,138 @@ describe('WbsItemsBrowser', () => {
       subject = new WbsItemsBrowser(translation);
   });
 
-  it('should languageChanged', () => {
-    subject.emptyStateData.title = "";
-    subject.languageChanged();
-    expect(subject.emptyStateData.title).toBeTruthy();
-    let wbsHierarchy = WbsHierarchy.createSimpleHierarchy("testwbs");
-    let wbsItem = subject.createNoneWbsItem(wbsHierarchy.wbsTypes[0]);
-    wbsItem.unassignedName = "changed";
-    subject.flatWbsItems.push(wbsItem);
-    subject.languageChanged();
-    expect(wbsItem.name).not.toBe("changed");
+  describe('languageChanged', () => {
+    it('should languageChanged', () => {
+      subject.emptyStateData.title = "";
+      subject.languageChanged();
+      expect(subject.emptyStateData.title).toBeTruthy();
+      let wbsHierarchy = WbsHierarchy.createSimpleHierarchy("testwbs");
+      let wbsItem = subject.createNoneWbsItem(wbsHierarchy.wbsTypes[0]);
+      wbsItem.unassignedName = "changed";
+      subject.flatWbsItems.push(wbsItem);
+      subject.languageChanged();
+      expect(wbsItem.name).not.toBe("changed");
+    });
   });
 
-
-  it('should setWbsHierarchy', () => {
+  describe('setWbsHierarchy', () => {
+    it('should setWbsHierarchy', () => {
       subject.setWbsHierarchy(wbsHierarchy);
       expect(subject.displayedWbsItems.length).toBe(2);
+    });
   });
 
-  it('should setSelectedWbsItemById', () => {
-    let selectedId = wbsHierarchy.wbsTypes.last().wbsItems[0].id;    
-    subject.setWbsHierarchy(wbsHierarchy);
-    subject.setSelectedWbsItemById(selectedId);
-    const selectedWbsItem = subject.flatWbsItems.find(wi => wi.id == selectedId);
-    expect(selectedWbsItem.isSelected).toBe(true);
-    subject.clearSelectedWbsItem();
-    expect(selectedWbsItem.isSelected).toBe(false);
-  });  
-
-  it('should compare', () => {
-    let wbsItem1 = { code: "11", name: "22"};
-    let wbsItem2 = { code: "11", name: "23"};
-    let wbsItem3 = { code: "12", name: "22"};
-    
-    let cmp = BrowserListWbsItem.compare(wbsItem1, wbsItem2);
-    expect(cmp).toBe(-1);
-
-    cmp = BrowserListWbsItem.compare(wbsItem1, wbsItem1);
-    expect(cmp).toBe(0);
-
-    cmp = BrowserListWbsItem.compare(wbsItem3, wbsItem1);
-    expect(cmp).toBe(1);
-  });  
-
-  it('should isBrowseByWbsNone', () => {
-    subject.setWbsHierarchy(wbsHierarchy);
-    expect(subject.isBrowseByWbsNone).toBe(false);
+  describe('setSelectedWbsItemById', () => {
+    it('should setSelectedWbsItemById', () => {
+      let selectedId = wbsHierarchy.wbsTypes.last().wbsItems[0].id;
+      subject.setWbsHierarchy(wbsHierarchy);
+      subject.setSelectedWbsItemById(selectedId);
+      const selectedWbsItem = subject.flatWbsItems.find(wi => wi.id == selectedId);
+      expect(selectedWbsItem.isSelected).toBe(true);
+      subject.clearSelectedWbsItem();
+      expect(selectedWbsItem.isSelected).toBe(false);
+    });
   });
 
+  describe('isBrowseByWbsNone', () => {
+    it('should isBrowseByWbsNone', () => {
+      subject.setWbsHierarchy(wbsHierarchy);
+      expect(subject.isBrowseByWbsNone).toBe(false);
+    });
+  });
 
-  it('should noneWbsTypeHierarchy', () => {
-    let none = subject.createNoneWbsHierarchy()
-    expect(none.id).toBe(subject.noneWbsId);
-  });  
+  describe('createNoneWbsHierarchy', () => {
+    it('should noneWbsTypeHierarchy', () => {
+      let none = subject.createNoneWbsHierarchy()
+      expect(none.id).toBe(subject.noneWbsId);
+    });
+  });
 
-  it('should workBreakDownTypeId', () => {
-    let wbsItemDto = new WbsItemDto();
-    wbsItemDto.id ="wi1";
-    let wbsItem = new WbsItem(wbsItemDto);
-    let wbsTypeDto = new WbsTypeDto();    
-    wbsTypeDto.id ="wt1";
-    let wbsType = new WbsType(wbsTypeDto);
-    wbsItem.wbsType = wbsType;
-    let blwi = new BrowserListWbsItem(wbsItem);
+  describe('setSearchState', () => {
+    it('should setSearchState', () => {
+      subject.setWbsHierarchy(wbsHierarchy);
+      let searchState = new SearchState()
+      subject.setSearchState(searchState);
+      expect(subject.showingSearchResults).toBe(true);
+      subject.clearSearchState();
+      expect(subject.showingSearchResults).toBe(false); 
 
-    expect(blwi.wbsTypeId).toBe("wt1");
-  });  
+      searchState.searchInputText = "code";
+      subject.setSearchState(searchState);
+      
+      searchState.searchInputText = "Code";
+      subject.setSearchState(searchState);    
+      
+      searchState.searchInputText = "Code";
+      searchState.matchCase = true;
+      subject.setSearchState(searchState); 
+      
+      searchState.searchInputText = "test";
+      searchState.matchCase = true;
+      subject.setSearchState(searchState);
+    });
+  });
 
-  it('should setSearchState', () => {
-    subject.setWbsHierarchy(wbsHierarchy);
-    let searchState = new SearchState()
-    subject.setSearchState(searchState);
-    expect(subject.showingSearchResults).toBe(true);
-    subject.clearSearchState();
-    expect(subject.showingSearchResults).toBe(false); 
+  describe('initializeEmptyState', () => {
+    it('should initializeEmptyState', () => {
+      subject.initializeEmptyState(true);
+      expect(subject.emptyStateData.title).toBe("loadingProgressText");
 
-    searchState.searchInputText = "code";
-    subject.setSearchState(searchState);
-    
-    searchState.searchInputText = "Code";
-    subject.setSearchState(searchState);    
-    
-    searchState.searchInputText = "Code";
-    searchState.matchCase = true;
-    subject.setSearchState(searchState); 
-    
-    searchState.searchInputText = "test";
-    searchState.matchCase = true;
-    subject.setSearchState(searchState);
-  });  
+      subject.displayedWbsItems = []
 
-  it('should initializeEmptyState', () => {
-    subject.initializeEmptyState(true);
-    expect(subject.emptyStateData.title).toBe("loadingProgressText");
+      subject.initializeEmptyState();
+      expect(subject.emptyStateData.title).toBe("itemsOrAssembliesBrowser.noWbsItemsAvailable");
 
-    subject.displayedWbsItems = []
+      subject.showingSearchResults = true;
+      subject.initializeEmptyState();
+      expect(subject.emptyStateData.title).toBe("itemsOrAssembliesBrowser.noWbsItemsMatchSearch");
+    });
+  });
 
-    subject.initializeEmptyState();
-    expect(subject.emptyStateData.title).toBe("itemsOrAssembliesBrowser.noWbsItemsAvailable");
+  describe('filterToWbsItem', () => {
+    it('should filterToWbsItem', () => {
+      let rows: {name: string, workBreakDownIds: { [wbsTypeCode: string]: string }}[] = [];
+      let callback = (row: {workBreakDownIds: { [wbsTypeCode: string]: string }}, code: string) => { return row.workBreakDownIds[code]}; 
+      subject.wbsHierarchy = wbsHierarchy;
+      let wbsTypeCode = subject.wbsHierarchy.wbsTypes.last().code;
+      let wbsItem = subject.wbsHierarchy.wbsTypes.last().wbsItems[0];
+      let results = subject.filterToWbsItem(rows, subject.wbsHierarchy, wbsItem, callback);
+      expect(results.length).toBe(0);
+      
+      rows[0] = { name: "name1", workBreakDownIds: {}};
+      rows[0].workBreakDownIds[wbsTypeCode] = wbsItem.id;
+      results = subject.filterToWbsItem(rows, subject.wbsHierarchy, wbsItem, callback);
+      expect(results.length).toBe(1);    
+    });
+  });
 
-    subject.showingSearchResults = true;
-    subject.initializeEmptyState();
-    expect(subject.emptyStateData.title).toBe("itemsOrAssembliesBrowser.noWbsItemsMatchSearch");
-  });    
+  describe('general', () => {
+    it('should compare', () => {
+      let wbsItem1 = { code: "11", name: "22"};
+      let wbsItem2 = { code: "11", name: "23"};
+      let wbsItem3 = { code: "12", name: "22"};
+      
+      let cmp = BrowserListWbsItem.compare(wbsItem1, wbsItem2);
+      expect(cmp).toBe(-1);
 
-  it('should filterToWbsItem', () => {
-    let rows: {name: string, workBreakDownIds: { [wbsTypeCode: string]: string }}[] = [];
-    let callback = (row: {workBreakDownIds: { [wbsTypeCode: string]: string }}, code: string) => { return row.workBreakDownIds[code]}; 
-    subject.wbsHierarchy = wbsHierarchy;
-    let wbsTypeCode = subject.wbsHierarchy.wbsTypes.last().code;
-    let wbsItem = subject.wbsHierarchy.wbsTypes.last().wbsItems[0];
-    let results = subject.filterToWbsItem(rows, subject.wbsHierarchy, wbsItem, callback);
-    expect(results.length).toBe(0);
-    
-    rows[0] = { name: "name1", workBreakDownIds: {}};
-    rows[0].workBreakDownIds[wbsTypeCode] = wbsItem.id;
-    results = subject.filterToWbsItem(rows, subject.wbsHierarchy, wbsItem, callback);
-    expect(results.length).toBe(1);    
-  }); 
+      cmp = BrowserListWbsItem.compare(wbsItem1, wbsItem1);
+      expect(cmp).toBe(0);
+
+      cmp = BrowserListWbsItem.compare(wbsItem3, wbsItem1);
+      expect(cmp).toBe(1);
+    });
+
+    it('should workBreakDownTypeId', () => {
+      let wbsItemDto = new WbsItemDto();
+      wbsItemDto.id ="wi1";
+      let wbsItem = new WbsItem(wbsItemDto);
+      let wbsTypeDto = new WbsTypeDto();    
+      wbsTypeDto.id ="wt1";
+      let wbsType = new WbsType(wbsTypeDto);
+      wbsItem.wbsType = wbsType;
+      let blwi = new BrowserListWbsItem(wbsItem);
+
+      expect(blwi.wbsTypeId).toBe("wt1");
+    });
+  });
 });

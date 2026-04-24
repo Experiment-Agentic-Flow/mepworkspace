@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
 import { TrimbleInputFieldComponent } from './trimble-input-field.component';
 
-describe('TrimbleInputComponent', () => {
+describe('TrimbleInputFieldComponent', () => {
   let component: TrimbleInputFieldComponent;
   let fixture: ComponentFixture<TrimbleInputFieldComponent>;
 
@@ -23,18 +23,22 @@ describe('TrimbleInputComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  describe('component creation', () => {
+    it('should create', () => { // COVERAGE_ONLY
+      expect(component).toBeTruthy();
+    });
   });
 
-  it("ngOnInit - if error is empty apply class name",()=>{
-    component.errorText = null;
-    component.ngOnInit();
+  describe('ngOnInit', () => {
+    it('should append the error class when error text is null or empty', () => {
+      component.errorText = null;
+      component.ngOnInit();
 
-    component.errorText = '';
-    component.ngOnInit();
-    expect(component.className).toEqual("--errors --errors ");
-  })
+      component.errorText = '';
+      component.ngOnInit();
+      expect(component.className).toEqual("--errors --errors ");
+    });
+  });
 
   afterAll(() => {
     TestBed.resetTestingModule();

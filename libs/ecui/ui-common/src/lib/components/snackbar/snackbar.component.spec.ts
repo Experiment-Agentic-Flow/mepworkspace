@@ -40,44 +40,51 @@ describe(SnackbarComponent.name, () => {
         fixture.detectChanges();
     });
 
-    it("should create", ()=>{
-        expect(comp).toBeDefined();
-        expect(comp.service).toBeDefined();
+    describe('component creation', () => {
+        it('should create', () => { // COVERAGE_ONLY
+            expect(comp).toBeDefined();
+            expect(comp.service).toBeDefined();
+        });
     });
 
-    it("should show snackbar with empty data", ()=>{
-        showEmptyData("caller", "A", SnackbarEntryMessageType.Success, SnackbarEntryActionType.Retry);
-        fixture.detectChanges();
+    // Tests that exercise rendering and service interactions that don't map to a single component method
+    describe('general', () => {
+        it('should show snackbar with empty data', () => {
+            showEmptyData("caller", "A", SnackbarEntryMessageType.Success, SnackbarEntryActionType.Retry);
+            fixture.detectChanges();
 
-        const helper = new TestHelper(fixture.debugElement);
-        let elem = helper.getById("snackbar-text");
-        expect(elem.innerHTML.trim()).toBe(comp.service.entry.message);
+            const helper = new TestHelper(fixture.debugElement);
+            let elem = helper.getById("snackbar-text");
+            expect(elem.innerHTML.trim()).toBe(comp.service.entry.message);
 
-        elem = helper.getById("snackbar-btn-txt");
-        expect(elem.innerHTML).toContain("retry");
+            elem = helper.getById("snackbar-btn-txt");
+            expect(elem.innerHTML).toContain("retry");
 
-        showEmptyData("caller", "B", SnackbarEntryMessageType.Warning, SnackbarEntryActionType.Undo);
-        fixture.detectChanges();
-        expect(comp.service.backGroundColor).toBe(SnackbarColors.warning);
+            showEmptyData("caller", "B", SnackbarEntryMessageType.Warning, SnackbarEntryActionType.Undo);
+            fixture.detectChanges();
+            expect(comp.service.backGroundColor).toBe(SnackbarColors.warning);
 
-        showEmptyData("caller", "B", SnackbarEntryMessageType.Error, SnackbarEntryActionType.Undo);
-        fixture.detectChanges();
-        expect(comp.service.backGroundColor).toBe(SnackbarColors.error);
+            showEmptyData("caller", "B", SnackbarEntryMessageType.Error, SnackbarEntryActionType.Undo);
+            fixture.detectChanges();
+            expect(comp.service.backGroundColor).toBe(SnackbarColors.error);
 
-        elem = helper.getById("snackbar-btn-txt");
-        expect(elem.innerHTML).toContain("undo");
+            elem = helper.getById("snackbar-btn-txt");
+            expect(elem.innerHTML).toContain("undo");
+        });
+
+        it('should return false for undo and retry when no entry exists', () => {
+            expect(comp.actionTypeIsUndo).toBeFalsy();
+            expect(comp.actionTypeIsRetry).toBeFalsy();
+            showEmptyData("caller", "B", SnackbarEntryMessageType.Success, SnackbarEntryActionType.Undo);
+        });
     });
 
-    it("invoke Action should call service",()=>{
-        const spy = jest.spyOn(comp.service,'invokeAction');
-        comp.invokeAction();
-        expect(spy).toHaveBeenCalled();
-    });
-
-    it('get methods else case',()=>{
-        expect(comp.actionTypeIsUndo).toBeFalsy();
-        expect(comp.actionTypeIsRetry).toBeFalsy();
-        showEmptyData("caller", "B", SnackbarEntryMessageType.Success, SnackbarEntryActionType.Undo);
+    describe('invokeAction', () => {
+        it('invoke Action should call service',()=>{
+            const spy = jest.spyOn(comp.service,'invokeAction');
+            comp.invokeAction();
+            expect(spy).toHaveBeenCalled();
+        });
     });
 
     function showEmptyData(caller: string, message: string, messageType: SnackbarEntryMessageType, actionType: SnackbarEntryActionType) {

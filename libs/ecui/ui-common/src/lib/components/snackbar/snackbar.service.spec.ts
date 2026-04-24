@@ -14,60 +14,70 @@ describe(SnackbarService.name, () => {
     subject.show(caller, messageType, message, actionType, data => {}, {});
   }
 
-  it('should be empty for new one', () => {
-    const subject = new SnackbarService();
-    expect(subject.entry).toBeUndefined();
-    expect(subject.backGroundColor).toBe(SnackbarColors.primary);
+  describe('entry', () => {
+    it('should be empty for new one', () => {
+      const subject = new SnackbarService();
+      expect(subject.entry).toBeUndefined();
+      expect(subject.backGroundColor).toBe(SnackbarColors.primary);
+    });
   });
 
-  it('should work properly for reversible entry', () => {
-    const subject = new SnackbarService();
-    showEmptyData(subject, 'caller', 'A', SnackbarEntryMessageType.Success, SnackbarEntryActionType.Retry);
-    expect(subject.entry).toBeDefined();
+  describe('show', () => {
+    it('should work properly for reversible entry', () => {
+      const subject = new SnackbarService();
+      showEmptyData(subject, 'caller', 'A', SnackbarEntryMessageType.Success, SnackbarEntryActionType.Retry);
+      expect(subject.entry).toBeDefined();
 
-    const entry = subject.entry;
-    expect(entry.caller).toBe('caller');
-    expect(entry.message).toBe('A');
+      const entry = subject.entry;
+      expect(entry.caller).toBe('caller');
+      expect(entry.message).toBe('A');
+    });
+
+    it('should bump out current entry for new one', () => {
+      const subject = new SnackbarService();
+      showEmptyData(subject, 'caller', 'A', SnackbarEntryMessageType.Success, SnackbarEntryActionType.Retry);
+      showEmptyData(subject, 'caller', 'B', SnackbarEntryMessageType.Success, SnackbarEntryActionType.Retry);
+
+      expect(subject.entry).toBeDefined();
+      expect(subject.entry.message).toBe('B');
+    });
   });
 
-  it('should work properly for undo', () => {
-    const subject = new SnackbarService();
-    showEmptyData(subject, 'caller', 'A', SnackbarEntryMessageType.Success, SnackbarEntryActionType.Undo);
+  describe('invokeAction', () => {
+    it('should work properly for undo', () => {
+      const subject = new SnackbarService();
+      showEmptyData(subject, 'caller', 'A', SnackbarEntryMessageType.Success, SnackbarEntryActionType.Undo);
 
-    subject.invokeAction();
-    expect(subject.entry).toBeUndefined();
+      subject.invokeAction();
+      expect(subject.entry).toBeUndefined();
 
-    subject.invokeAction();
-    expect(subject.entry).toBeUndefined();
+      subject.invokeAction();
+      expect(subject.entry).toBeUndefined();
 
-    showEmptyData(subject, 'caller', 'A', SnackbarEntryMessageType.Success, SnackbarEntryActionType.Undo);
-    expect(subject.entry).toBeDefined();
+      showEmptyData(subject, 'caller', 'A', SnackbarEntryMessageType.Success, SnackbarEntryActionType.Undo);
+      expect(subject.entry).toBeDefined();
 
-    subject.entry.action = undefined;
-    subject.invokeAction();
-    expect(subject.entry).toBeUndefined();
+      subject.entry.action = undefined;
+      subject.invokeAction();
+      expect(subject.entry).toBeUndefined();
+    });
   });
 
-  it('should bump out current entry for new one', () => {
-    const subject = new SnackbarService();
-    showEmptyData(subject, 'caller', 'A', SnackbarEntryMessageType.Success, SnackbarEntryActionType.Retry);
-    showEmptyData(subject, 'caller', 'B', SnackbarEntryMessageType.Success, SnackbarEntryActionType.Retry);
-
-    expect(subject.entry).toBeDefined();
-    expect(subject.entry.message).toBe('B');
+  describe('clearEntry', () => {
+    it('should work properly for router switch', () => {
+      const subject = new SnackbarService();
+      showEmptyData(subject, 'caller', 'A', SnackbarEntryMessageType.Success, SnackbarEntryActionType.Retry);
+      subject.clearEntry();
+      expect(subject.entry).toBeUndefined();
+    });
   });
 
-  it('should work properly for router switch', () => {
-    const subject = new SnackbarService();
-    showEmptyData(subject, 'caller', 'A', SnackbarEntryMessageType.Success, SnackbarEntryActionType.Retry);
-    subject.clearEntry();
-    expect(subject.entry).toBeUndefined();
-  });
-
-  it('should show right background color for error', () => {
-    const subject = new SnackbarService();
-    showEmptyData(subject, 'caller', 'A', SnackbarEntryMessageType.Error, SnackbarEntryActionType.None);
-    expect(subject.backGroundColor).toBe(SnackbarColors.error);
+  describe('backGroundColor', () => {
+    it('should show right background color for error', () => {
+      const subject = new SnackbarService();
+      showEmptyData(subject, 'caller', 'A', SnackbarEntryMessageType.Error, SnackbarEntryActionType.None);
+      expect(subject.backGroundColor).toBe(SnackbarColors.error);
+    });
   });
 
   afterAll(() => {

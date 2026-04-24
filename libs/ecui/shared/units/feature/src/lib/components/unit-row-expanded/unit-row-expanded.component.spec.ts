@@ -10,7 +10,7 @@ import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { MockComponent } from 'ng-mocks';
 import { UnitRowExpandedComponent } from './unit-row-expanded.component';
 
-describe('UnitsRowExpandedComponent', () => {
+describe('UnitRowExpandedComponent', () => {
   let component: UnitRowExpandedComponent;
   let fixture: ComponentFixture<UnitRowExpandedComponent>;
 
@@ -43,42 +43,52 @@ describe('UnitsRowExpandedComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-    expect(component.unitRow.sourceValueLogic.isFloatingPointThrowError).toBeFalsy();
+  describe('ngOnInit', () => {
+    it('should set isFloatingPointThrowError to false when initialized', () => {
+      expect(component).toBeTruthy(); // COVERAGE_ONLY
+      expect(component.unitRow.sourceValueLogic.isFloatingPointThrowError).toBeFalsy();
+    });
   });
 
-  it('Should check source value', () => {
-    component.unitRow.sourceValueLogic.validateBlur();
-    expect(component.unitRow.sourceValueLogic.value).toBe('1');
+  describe('validateSourceValueBlur', () => {
+    it('should set the source value to 1 when no value is present', () => {
+      component.unitRow.sourceValueLogic.validateBlur();
+      expect(component.unitRow.sourceValueLogic.value).toBe('1');
 
-    component.unitRow.sourceValueLogic.setInitialValue('0');
-    component.unitRow.sourceValueLogic.validateBlur();
-    expect(component.unitRow.sourceValueLogic.value).toBe('1');
+      component.unitRow.sourceValueLogic.setInitialValue('0');
+      component.unitRow.sourceValueLogic.validateBlur();
+      expect(component.unitRow.sourceValueLogic.value).toBe('1');
+    });
   });
 
-  it('Should check target value', () => {
-    component.unitRow.targetValueLogic.validateBlur();
-    expect(component.unitRow.targetValueLogic.value).toBe('1');
+  describe('validateTargetValueBlur', () => {
+    it('should set the target value to 1 when no value is present', () => {
+      component.unitRow.targetValueLogic.validateBlur();
+      expect(component.unitRow.targetValueLogic.value).toBe('1');
 
-    component.unitRow.targetValueLogic.setInitialValue('0');
-    component.unitRow.targetValueLogic.validateBlur();
-    expect(component.unitRow.targetValueLogic.value).toBe('1');
+      component.unitRow.targetValueLogic.setInitialValue('0');
+      component.unitRow.targetValueLogic.validateBlur();
+      expect(component.unitRow.targetValueLogic.value).toBe('1');
+    });
   });
 
-  it('Should have right id for Default Conversion Unit', () => {
-    const conversionUnitCode = 'ft';
-    component.onSetConversionUnit(conversionUnitCode);
-    expect(component.unitRow.defaultConversionUnitCode).toBe(conversionUnitCode);
-  })
+  describe('onSetConversionUnit', () => {
+    it('should update the default conversion unit code when a conversion unit is selected', () => {
+      const conversionUnitCode = 'ft';
+      component.onSetConversionUnit(conversionUnitCode);
+      expect(component.unitRow.defaultConversionUnitCode).toBe(conversionUnitCode);
+    });
+  });
 
-  it('Should have right id for Target Unit', () => {
-    component.unitRow.unit = new UnitVM();
-    component.unitRow.unit.id = '1';
-    jest.spyOn(component.fieldChanges, 'emit');
-    const targetUnitId = '1';
-    component.onSetTargetUnit(targetUnitId);
-    expect(component.unitRow.targetUnitID).toBe(targetUnitId);
-    expect(component.fieldChanges.emit).toHaveBeenCalled();
-  })
+  describe('onSetTargetUnit', () => {
+    it('should update the target unit id and emit field changes when a target unit is selected', () => {
+      component.unitRow.unit = new UnitVM();
+      component.unitRow.unit.id = '1';
+      jest.spyOn(component.fieldChanges, 'emit');
+      const targetUnitId = '1';
+      component.onSetTargetUnit(targetUnitId);
+      expect(component.unitRow.targetUnitID).toBe(targetUnitId);
+      expect(component.fieldChanges.emit).toHaveBeenCalled();
+    });
+  });
 });

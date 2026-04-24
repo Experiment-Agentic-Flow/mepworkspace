@@ -21,23 +21,25 @@ describe(BannerComponent.name, () => {
         fixture.detectChanges();
     });
 
-    it('should work', () => {
-        expect(component).toBeDefined();
-        expect(component.bannerService).toBeDefined();
-        expect(component.bannerService.caller).toBeUndefined();
+    describe('bannerService', () => {
+        it('should update banner message state when showMessage and readMessage are called', () => {
+            expect(component).toBeDefined();
+            expect(component.bannerService).toBeDefined();
+            expect(component.bannerService.caller).toBeUndefined();
 
-        component.bannerService.showMessage('caller', 'message', 'text');
-        fixture.detectChanges();
-        expect(component.bannerService.caller).toBeDefined();
+            component.bannerService.showMessage('caller', 'message', 'text');
+            fixture.detectChanges();
+            expect(component.bannerService.caller).toBeDefined();
 
-        const helper = new TestHelper(fixture.debugElement);
-        let elem = helper.getById("banner-msg");
-        expect(elem.innerHTML).toBe(component.bannerService.message);
-        elem = helper.getById("banner-btn");
-        expect(elem.innerHTML).toBe(component.bannerService.buttonText);
+            const helper = new TestHelper(fixture.debugElement);
+            let elem = helper.getById("banner-msg");
+            expect(elem.innerHTML).toBe(component.bannerService.message);
+            elem = helper.getById("banner-btn");
+            expect(elem.innerHTML).toBe(component.bannerService.buttonText);
 
-        component.bannerService.readMessage();
-        fixture.detectChanges();
-        expect(component.bannerService.caller).toBeUndefined();
-    })
+            component.bannerService.readMessage();
+            fixture.detectChanges();
+            expect(component.bannerService.caller).toBeUndefined();
+        });
+    });
 });

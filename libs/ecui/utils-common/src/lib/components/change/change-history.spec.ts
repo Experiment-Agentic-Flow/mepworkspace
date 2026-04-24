@@ -36,7 +36,7 @@ export class MyChangeHelper extends ChangeHelper {
     }
 }
 
-describe(ChangeHelper.name, () => {
+describe('ChangeHelper', () => {
     const translocoServiceStub: TranslocoService = <any>{
         translate() {},
         getActiveLang() { return {
@@ -67,6 +67,7 @@ describe(ChangeHelper.name, () => {
           }).compileComponents();
     });
 
+    // Tests for receiveChanges and related filtering logic
     describe('receiveChanges', () => {
       it('should receive multiple changes and update groups', () => {
         const subject = new MyChangeHelper(TestBed.inject(TranslocoService));
@@ -125,6 +126,7 @@ describe(ChangeHelper.name, () => {
       });      
     });
 
+    // Tests for load behavior
     describe('load', () => {
       it('should copy id from ChangeModel to ChangeHistoryRow', () => {
         const subject = new MyChangeHelper(TestBed.inject(TranslocoService));
@@ -153,39 +155,45 @@ describe(ChangeHelper.name, () => {
       });
     });
 
-    it('should work', () => {
-        const subject = new MyChangeHelper(TestBed.inject(TranslocoService));
-        expect(subject.groups.length).toBe(1);
-        subject.languageChanged();
+    // Tests that exercise multiple behaviors; left under 'general'
+    describe('general', () => {
+      it('should work', () => {
+          const subject = new MyChangeHelper(TestBed.inject(TranslocoService));
+          expect(subject.groups.length).toBe(1);
+          subject.languageChanged();
 
-        subject.isLoading = true;
-        subject.isLoading = false;
-        expect(subject.isLoading).toBeFalsy();
+          subject.isLoading = true;
+          subject.isLoading = false;
+          expect(subject.isLoading).toBeFalsy();
 
-        let cm = MyChangeHelper.createChangeModel(ChangeType.Add);
-        cm.baseFieldName = 'code';
-        cm.values.push(MyChangeHelper.createStringChange('code', 'Code', undefined, 'ABC'));
-        cm.values.push(MyChangeHelper.createStringChange('description', 'Description', undefined, 'Desc'));
-        subject.receiveChange(cm);
+          let cm = MyChangeHelper.createChangeModel(ChangeType.Add);
+          cm.baseFieldName = 'code';
+          cm.values.push(MyChangeHelper.createStringChange('code', 'Code', undefined, 'ABC'));
+          cm.values.push(MyChangeHelper.createStringChange('description', 'Description', undefined, 'Desc'));
+          subject.receiveChange(cm);
 
-        cm = MyChangeHelper.createChangeModel(ChangeType.Update);
-        cm.values.push(MyChangeHelper.createStringChange('code', 'Code', 'ABC', '123'));
-        cm.values.push(MyChangeHelper.createStringChange('description', 'Description', 'Desc', 'Description'));
-        subject.receiveChange(cm);
+          cm = MyChangeHelper.createChangeModel(ChangeType.Update);
+          cm.values.push(MyChangeHelper.createStringChange('code', 'Code', 'ABC', '123'));
+          cm.values.push(MyChangeHelper.createStringChange('description', 'Description', 'Desc', 'Description'));
+          subject.receiveChange(cm);
 
-        cm = MyChangeHelper.createChangeModel(ChangeType.Delete);
-        cm.values.push(MyChangeHelper.createStringChange('code', 'Code', '123', undefined));
-        subject.receiveChange(cm);
+          cm = MyChangeHelper.createChangeModel(ChangeType.Delete);
+          cm.values.push(MyChangeHelper.createStringChange('code', 'Code', '123', undefined));
+          subject.receiveChange(cm);
 
-        subject.selectItems([{id: cm.objectId, label: "test"}], MyChangeHelper.typeId);
-        subject.refreshChanges('gid');
+          subject.selectItems([{id: cm.objectId, label: "test"}], MyChangeHelper.typeId);
+          subject.refreshChanges('gid');
 
-        subject.groups[0].selectedFilter = 'code';
-        subject.selectItems([{id: cm.objectId, label: "test"}, {id: cm.objectId, label: "test1"}], MyChangeHelper.typeId);
-        subject.refreshChanges('gid');
+          subject.groups[0].selectedFilter = 'code';
+          subject.selectItems([{id: cm.objectId, label: "test"}, {id: cm.objectId, label: "test1"}], MyChangeHelper.typeId);
+          subject.refreshChanges('gid');
+      });
     });
 
-    it('should format value', () => {
+});
+describe('HistoryFieldChange', () => {
+  describe('formatValue', () => {
+    it('should format value', () => { // COVERAGE_ONLY
       const oc = new HistoryFieldChange({
         fieldName: 'name',
         fieldDisplayName: 'display',
@@ -246,4 +254,5 @@ describe(ChangeHelper.name, () => {
       dc.objectHandler = (fc: HistoryFieldChange, value: any, first?: boolean) => 'obj';
       expect(dc.formatValue('')).toBeDefined();
     });
+  });
 });

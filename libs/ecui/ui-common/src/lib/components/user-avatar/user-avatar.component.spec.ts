@@ -24,15 +24,19 @@ describe(UserAvatarComponent.name, () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  describe('component creation', () => {
+    it('should create', () => { // COVERAGE_ONLY
+      expect(component).toBeTruthy();
+    });
   });
 
-  it('ngOnInit', () => {
-    component.avatar = "a";
-    UserAvatarComponent.constEmailMember;
-    component.ngOnInit();
-    expect(component.avatar).toBeDefined();
+  describe('ngOnInit', () => {
+    it('ngOnInit', () => { // COVERAGE_ONLY
+      component.avatar = "a";
+      UserAvatarComponent.constEmailMember;
+      component.ngOnInit();
+      expect(component.avatar).toBeDefined();
+    });
   });
 
 });
