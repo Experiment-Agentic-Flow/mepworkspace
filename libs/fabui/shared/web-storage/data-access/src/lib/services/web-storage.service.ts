@@ -244,7 +244,7 @@ export class WebStorageService {
   }
 
   private buildKey<T>(context: WebStorageContext<T>): string {
-    return `${this.buildContextPrefix(context)}--c:${context.key}`;
+    return `${this.buildContextPrefix(context)}--c:${context.key}--b:${context.behavior}`;
   }
 
   private getContextSignalKey<T>(context: WebStorageContext<T>): string {
