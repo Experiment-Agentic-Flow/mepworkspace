@@ -428,6 +428,7 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
       const originalValueChange = event.editorOptions.onValueChanged;
 
       event.editorOptions.onValueChanged = (args: any) => {
+        // Call the original value change handler to update the grid's value
         originalValueChange.call(this, args);
 
         // Before saving, check if there are any new negative values
@@ -444,6 +445,7 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
 
         pendingEnterEvent = null;
 
+        // Manually save the row to trigger onRowUpdating, focus on correct edit field after redraw
         this.mepGrid.dxGrid.instance.saveEditData().then(() => {
           this.mepGrid.dxGrid.instance.repaint();
         });
