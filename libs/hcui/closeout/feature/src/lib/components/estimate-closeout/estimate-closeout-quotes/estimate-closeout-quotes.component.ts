@@ -41,6 +41,7 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
 
   private readonly selectedQuoteId = signal(null);
   private mepGridApi: MepGridApi;
+  private pendingEnterEvent: Event | null = null;
 
   isContactsPanelVisible$: Observable<boolean>;
   isContactsSpinnerVisible$: Observable<boolean>;
@@ -384,44 +385,44 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
   
   // immediately validate and save the row when a cell edit is completed
   onEditorPreparing(event) {
-    if (event.row.isNewRow) {
-      this.focusedCell = { rowKey: event.row.data?.id, dataField: event.dataField };
-    }
     if (event.parentType === 'dataRow' && event.row.isNewRow) {
-
-      // Capture the Enter keyboard event so onValueChanged can inspect it
-      let pendingEnterEvent: Event | null = null;
+      this.focusedCell = { rowKey: event.row.data?.id, dataField: event.dataField };
 
       const originalKeyDown = event.editorOptions.onKeyDown;
-      const grid = this.mepGrid.dxGrid.instance;
       const firstField = this.columnDefinitions.description.dataField;
       const lastField = this.columnDefinitions.markup.dataField;
 
       event.editorOptions.onKeyDown = (e) => {
         if (originalKeyDown) originalKeyDown.call(this, e);
 
+        const visibleRows = this.mepGrid.dxGrid.instance.getVisibleRows();
+        const newRowIndex = visibleRows.findIndex((row) => row.isNewRow);
+
         if (e.event.key === 'Enter') {
           //If negative value, block the grid from closing/saving
-          const newRow = grid.getVisibleRows().find((row) => row.isNewRow);
-          if (newRow && this.newRowHasNegativeValue(newRow.data)) {
+          // Merge stale row data with the live in-editor value for the current field,
+          // since getVisibleRows() does not reflect the uncommitted editor value at keydown time.
+          const currentValue = e.component.option('value');
+          const rowData = newRowIndex >= 0
+            ? { ...visibleRows[newRowIndex].data, [event.dataField]: currentValue }
+            : { [event.dataField]: currentValue };
+          if (this.newRowHasNegativeValue(rowData)) {
             e.event.stopPropagation();
             e.event.preventDefault();
             return;
           }
-          pendingEnterEvent = e.event;
+          this.pendingEnterEvent = e.event;
         }
 
         // Handle first and last cell looping if it's a new row
-        if (event.row?.isNewRow) {
-          if (e.event.key === 'Tab' && !e.event.shiftKey && event.dataField === lastField) {
-            e.event.preventDefault();
-            grid.editCell(event.row.rowIndex, firstField);
-          }
+        if (e.event.key === 'Tab' && !e.event.shiftKey && event.dataField === lastField) {
+          e.event.preventDefault();
+          this.mepGrid.dxGrid.instance.editCell(newRowIndex, firstField);
+        }
 
-          if (e.event.key === 'Tab' && e.event.shiftKey && event.dataField === firstField) {
-            e.event.preventDefault();
-            grid.editCell(event.row.rowIndex, lastField);
-          }
+        if (e.event.key === 'Tab' && e.event.shiftKey && event.dataField === firstField) {
+          e.event.preventDefault();
+          this.mepGrid.dxGrid.instance.editCell(newRowIndex, lastField);
         }
       };
 
@@ -429,21 +430,21 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
 
       event.editorOptions.onValueChanged = (args: any) => {
         // Call the original value change handler to update the grid's value
-        originalValueChange.call(this, args);
+        if (originalValueChange) originalValueChange.call(this, args);
 
         // Before saving, check if there are any new negative values
-        const newRow = grid.getVisibleRows().find((row) => row.isNewRow);
+        const newRow = this.mepGrid.dxGrid.instance.getVisibleRows().find((row) => row.isNewRow);
         if (newRow && this.newRowHasNegativeValue(newRow.data)) {
           // If Enter triggered this change, block the grid from closing/saving
-          if (pendingEnterEvent) {
-            pendingEnterEvent.stopPropagation();
-            pendingEnterEvent.preventDefault();
-            pendingEnterEvent = null;
+          if (this.pendingEnterEvent) {
+            this.pendingEnterEvent.stopPropagation();
+            this.pendingEnterEvent.preventDefault();
+            this.pendingEnterEvent = null;
           }
           return;
         }
 
-        pendingEnterEvent = null;
+        this.pendingEnterEvent = null;
 
         // Manually save the row to trigger onRowUpdating, focus on correct edit field after redraw
         this.mepGrid.dxGrid.instance.saveEditData().then(() => {
