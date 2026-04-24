@@ -23,7 +23,10 @@ describe('ProjectEditorIntegrationsComponent', () => {
     }).compileComponents();
 
     TestBed.overrideComponent(ProjectEditorIntegrationsComponent, {
-      set: { schemas: [NO_ERRORS_SCHEMA] },
+      set: {
+        template: '',
+        schemas: [NO_ERRORS_SCHEMA],
+      },
     });
 
     fixture = TestBed.createComponent(ProjectEditorIntegrationsComponent);

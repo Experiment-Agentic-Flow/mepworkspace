@@ -1,6 +1,7 @@
 import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
+import { ProjectsFacade as FabuiProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
+import { ProjectsFacade as SharedProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { of } from 'rxjs';
 import { ProjectWizardIntegrationsComponent } from './project-wizard-integrations.component';
@@ -12,11 +13,18 @@ describe('ProjectWizardIntegrationsComponent', () => {
   const createEvent = (target: EventTarget | object): CustomEvent<InputEvent> =>
     ({ detail: { target } }) as unknown as CustomEvent<InputEvent>;
 
-  const projectsFacadeMock: Pick<ProjectsFacade, 'tcProjects$'> = {
+  const projectsFacadeMock: Pick<FabuiProjectsFacade, 'tcProjects$' | 'updateProjectSuccess$' | 'getTCProjects'> = {
     tcProjects$: of([
       { id: 'tc-project-1', name: 'TC Project 1' },
       { id: 'tc-project-2', name: 'TC Project 2' },
     ] as never[]),
+    updateProjectSuccess$: of({ project: null } as any),
+    getTCProjects: jest.fn(),
+  };
+
+  const sharedProjectsFacadeMock: Pick<SharedProjectsFacade, 'allUserProjects$' | 'loadCustomerProjects'> = {
+    allUserProjects$: of([] as never[]),
+    loadCustomerProjects: jest.fn(),
   };
 
   beforeEach(async () => {
@@ -28,7 +36,11 @@ describe('ProjectWizardIntegrationsComponent', () => {
           translocoConfig: { availableLangs: ['en'], defaultLang: 'en' },
         }),
       ],
-      providers: [provideZoneChangeDetection(), { provide: ProjectsFacade, useValue: projectsFacadeMock }],
+      providers: [
+        provideZoneChangeDetection(),
+        { provide: FabuiProjectsFacade, useValue: projectsFacadeMock },
+        { provide: SharedProjectsFacade, useValue: sharedProjectsFacadeMock },
+      ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
 
@@ -239,5 +251,87 @@ describe('ProjectWizardIntegrationsComponent', () => {
     expect(component.form.controls.projectSightPortfolio.hasError('required')).toBe(false);
     expect(component.form.controls.projectSightLinkedProjectId.value).toBeNull();
     expect(component.form.controls.projectSightPortfolio.value).toBeNull();
+  });
+
+  it('should map trimbleConnect payload when mode is link and linked project is selected', () => {
+    const result = (component as unknown as {
+      mapFormValueToProject: (value: Record<string, unknown>) => Record<string, unknown>;
+    }).mapFormValueToProject({
+      projectSightMode: 'none',
+      projectSightPortfolio: null,
+      trimbleConnectMode: 'link',
+      autoSyncAccess: false,
+      trimbleConnectLinkedProjectId: 'tc-project-1',
+      projectSightLinkedProjectId: null,
+    });
+
+    expect(result['trimbleConnect']).toEqual({ projectId: 'tc-project-1', region: '' });
+    expect(result['trimbleConnectLinkedProjectId']).toBe('tc-project-1');
+  });
+
+  it('should map create mode without trimbleConnect payload', () => {
+    const result = (component as unknown as {
+      mapFormValueToProject: (value: Record<string, unknown>) => Record<string, unknown>;
+    }).mapFormValueToProject({
+      projectSightMode: 'none',
+      projectSightPortfolio: null,
+      trimbleConnectMode: 'create',
+      autoSyncAccess: false,
+      trimbleConnectLinkedProjectId: 'tc-project-1',
+      projectSightLinkedProjectId: null,
+    });
+
+    expect(result['trimbleConnectMode']).toBe('create');
+    expect(result['trimbleConnectLinkedProjectId']).toBeNull();
+    expect('trimbleConnect' in result).toBe(false);
+  });
+
+  it('should map link mode without trimbleConnect payload when no linked project is selected', () => {
+    const result = (component as unknown as {
+      mapFormValueToProject: (value: Record<string, unknown>) => Record<string, unknown>;
+    }).mapFormValueToProject({
+      projectSightMode: 'none',
+      projectSightPortfolio: null,
+      trimbleConnectMode: 'link',
+      autoSyncAccess: false,
+      trimbleConnectLinkedProjectId: null,
+      projectSightLinkedProjectId: null,
+    });
+
+    expect(result['trimbleConnectMode']).toBe('link');
+    expect(result['trimbleConnectLinkedProjectId']).toBeNull();
+    expect('trimbleConnect' in result).toBe(false);
+  });
+
+  it('should resolve connected trimble project name from shared projects first', () => {
+    component.confirmedTrimbleProjectId.set('shared-1');
+    component.sharedProjects.set([{ id: 'shared-1', name: 'Shared Project 1' } as never]);
+    component.tcProjects.set([{ id: 'shared-1', name: 'TC Project 1' } as never]);
+
+    expect(component.connectedTrimbleProjectName()).toBe('Shared Project 1');
+  });
+
+  it('should fallback connected trimble project name to id when no project name match exists', () => {
+    component.confirmedTrimbleProjectId.set('unknown-project-id');
+    component.sharedProjects.set([] as never[]);
+    component.tcProjects.set([] as never[]);
+
+    expect(component.connectedTrimbleProjectName()).toBe('unknown-project-id');
+  });
+
+  it('should return null trimble payload when buildTrimbleConnectPayload receives empty id', () => {
+    const payload = (component as unknown as { buildTrimbleConnectPayload: (id: string | null) => unknown })
+      .buildTrimbleConnectPayload(null);
+
+    expect(payload).toBeNull();
+  });
+
+  it('should use selected tc project region when building trimble payload', () => {
+    component.tcProjects.set([{ id: 'tc-project-2', name: 'TC Project 2', region: 'us-west-2' } as never]);
+    const payload = (component as unknown as {
+      buildTrimbleConnectPayload: (id: string | null) => { projectId: string; region: string } | null;
+    }).buildTrimbleConnectPayload('tc-project-2');
+
+    expect(payload).toEqual({ projectId: 'tc-project-2', region: 'us-west-2' });
   });
 });

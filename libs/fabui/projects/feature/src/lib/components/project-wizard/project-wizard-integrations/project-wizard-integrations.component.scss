@@ -54,9 +54,16 @@
 }
 
 .connect-description {
-  margin-top: -8px;
+  margin-top: 0.125rem;
   font-size: 0.875rem;
   color: var(--fab-color-text-secondary);
+}
+
+.connect-title {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--fab-color-text-primary);
 }
 
 #autoSyncAccess {
@@ -72,3 +79,92 @@
   margin-top: 4px;
   margin-bottom: 4px;
 }
+
+.connected-project-display {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.connected-project-section {
+  padding: 1rem;
+  border-radius: var(--rounded-box);
+  background-color: var(--fab-color-surface-primary);
+  border: 1px solid var(--fab-color-surface-tertiary);
+}
+
+.connected-project-title {
+  margin: 0 0 0.75rem 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--fab-color-text-secondary);
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.connected-project-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.project-name {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--fab-color-text-primary);
+}
+
+.project-id {
+  font-size: 0.875rem;
+  color: var(--fab-color-text-secondary);
+}
+
+.auto-sync-section {
+  padding: 0.5rem 0;
+}
+
+.change-project-action {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--fab-color-surface-tertiary);
+}
+
+.change-project-action button {
+  min-width: 170px;
+  font-size: 0.875rem;
+  line-height: 1.25;
+}
+
+.chooser-cancel-action {
+  margin-top: 0.25rem;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.change-project-btn {
+  border: 1px solid var(--fab-color-status-warning) !important;
+  color: var(--fab-color-status-warning) !important;
+  background-color: transparent !important;
+  font-weight: 500;
+
+  &:hover {
+    background-color: var(--fab-color-status-warning-bg) !important;
+    border-color: var(--fab-color-status-warning) !important;
+  }
+
+  &:active,
+  &:focus {
+    background-color: var(--fab-color-status-warning-bg) !important;
+    border-color: var(--fab-color-status-warning) !important;
+  }
+}
+
+.chooser-cancel-action button {
+  min-width: 0;
+  width: auto;
+  padding: 0.35rem 0.7rem;
+  font-size: 0.875rem;
+  line-height: 1.25;
+}
+
