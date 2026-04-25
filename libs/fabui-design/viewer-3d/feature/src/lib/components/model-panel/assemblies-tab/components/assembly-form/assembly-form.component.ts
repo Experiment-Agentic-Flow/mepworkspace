@@ -7,6 +7,7 @@ import {
   ModusWcIconComponent,
   ModusWcChipComponent,
   ModusWcInputLabelComponent,
+  ModusWcTooltipComponent,
 } from '@hcworkspace/fabui-design/ui-components';
 import { extractModusValue } from '@hcworkspace/fabui-design/shared/util';
 import { DomainType, IFabItem, AssemblyPreview } from '@hcworkspace/fabui-design/shared/data-access';
@@ -30,6 +31,7 @@ export interface AssemblyFormData {
     ModusWcIconComponent,
     ModusWcChipComponent,
     ModusWcInputLabelComponent,
+    ModusWcTooltipComponent,
   ],
   templateUrl: './assembly-form.component.html',
   styleUrl: './assembly-form.component.scss',
@@ -187,30 +189,45 @@ export class AssemblyFormComponent implements OnInit {
     return conflict.map((wp) => wp.name || wp.id).join(', ');
   });
 
-  /** Work package dropdown items (type-ahead + non-assignable WPs disabled). */
+  /**
+   * Work package dropdown items.
+   *
+   * Display policy (agreed 2026-04-24, US-3):
+   *  - Initial menu (no filter text) shows only WPs in **Draft** status — the most
+   *    common target when creating assemblies. `None` is always shown.
+   *  - Typing in the filter reveals WPs in any status that match (so non-Draft WPs
+   *    remain reachable via search).
+   *  - WPs in a non-assignable status (e.g. Complete) stay disabled either way.
+   *
+   * Filter matching is substring-based (includes) so mid-string queries work
+   * (e.g. `L1` matches both `L1-HWS` and `HWS-L1A`).
+   */
   readonly workPackageAutocompleteItems = computed(() => {
     const filterText = this.workPackageInputText().toLowerCase().trim();
     const autoId = this.isAutoAssignedWp() ? this.selectedWorkPackageId() : null;
+    const hasFilter = filterText.length > 0;
     const items: { label: string; value: string; visibleInMenu: boolean; disabled?: boolean }[] = [];
 
     const noneLabel = 'None';
     items.push({
       label: noneLabel,
       value: '',
-      visibleInMenu:
-        !filterText || noneLabel.toLowerCase().includes(filterText) || filterText === 'none',
+      visibleInMenu: !hasFilter || noneLabel.toLowerCase().includes(filterText),
     });
 
     for (const wp of this.workPackages()) {
       const label = this.buildWpMenuLabel(wp, autoId);
-      const assignable = isAssignableWorkPackage(this.workPackageLifecycleStatus(wp));
+      const status = this.workPackageLifecycleStatus(wp);
+      const assignable = isAssignableWorkPackage(status);
+      const isDraft = status === 'Draft';
+      const matches =
+        label.toLowerCase().includes(filterText) ||
+        wp.name.toLowerCase().includes(filterText);
+
       items.push({
         label,
         value: wp.id,
-        visibleInMenu:
-          !filterText ||
-          label.toLowerCase().includes(filterText) ||
-          wp.name.toLowerCase().includes(filterText),
+        visibleInMenu: hasFilter ? matches : isDraft,
         disabled: !assignable,
       });
     }
@@ -393,7 +410,10 @@ export class AssemblyFormComponent implements OnInit {
     const fullLabel = this.buildWpMenuLabel(wp, this.isAutoAssignedWp() ? id : null);
     const v = value.trim().toLowerCase();
     const fl = fullLabel.toLowerCase();
-    if (v !== fl && !fl.startsWith(v)) {
+    // Substring match keeps the current selection aligned with the Draft-default
+    // dropdown's partial-match filtering behaviour (e.g. typing `L1` must not
+    // drop a currently-selected `HWS-L1A`).
+    if (v !== fl && !fl.includes(v)) {
       this.selectedWorkPackageId.set('');
       this.userSetWorkPackage = false;
     }

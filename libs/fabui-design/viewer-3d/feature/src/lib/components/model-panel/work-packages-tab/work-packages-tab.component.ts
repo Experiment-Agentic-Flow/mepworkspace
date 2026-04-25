@@ -137,11 +137,17 @@ export class WorkPackagesTabComponent {
   private pendingFormData: WorkPackageFormData | null = null;
   private destroyRef = inject(DestroyRef);
   private successTimer: ReturnType<typeof setTimeout> | null = null;
+  private savedTimer: ReturnType<typeof setTimeout> | null = null;
 
   // Success feedback state
   readonly lastCreatedName = signal<string | null>(null);
   readonly lastCreatedWpId = signal<string | null>(null);
   readonly showSuccessToast = signal(false);
+
+  // Save feedback state (edit mode)
+  readonly lastSavedName = signal<string | null>(null);
+  readonly lastSavedWpId = signal<string | null>(null);
+  readonly showSavedToast = signal(false);
 
   // Computed
   readonly usedWpColors = computed(() =>
@@ -210,6 +216,18 @@ export class WorkPackagesTabComponent {
 
     this.destroyRef.onDestroy(() => {
       if (this.successTimer) clearTimeout(this.successTimer);
+      if (this.savedTimer) clearTimeout(this.savedTimer);
+    });
+
+    // Edit-mode save success — acknowledge the user's Save click with a toast
+    // and a brief card highlight. onSaveAll() always dispatches updateWorkPackage,
+    // so this success action is a reliable "saved" signal while the form is open.
+    this.assemblyFacade.updateWorkPackageSuccess$.pipe(takeUntilDestroyed()).subscribe(({ workPackage }) => {
+      const editing = this.editingWorkPackage();
+      if (!this.showForm() || !editing) return;
+      const latest = this.workPackages().find((w) => w.id === editing.id);
+      const name = workPackage?.name ?? latest?.name ?? editing.name;
+      this.showSaveSuccess(name, editing.id);
     });
 
     // Delete success — close form and refresh viewer colors (remove deleted WP from colorization)
@@ -283,6 +301,7 @@ export class WorkPackagesTabComponent {
           this.selectedWorkPackageId.set(null);
           this.showForm.set(false);
           this.dismissSuccessToast();
+          this.dismissSavedToast();
         }
         if (!inCreation && this.showAssemblyForm()) {
           this.showAssemblyForm.set(false);
@@ -465,6 +484,7 @@ export class WorkPackagesTabComponent {
     if (!options?.preserveSuccessToast) {
       this.dismissSuccessToast();
     }
+    this.dismissSavedToast();
     this.editingWorkPackage.set(null);
     this.selectedWorkPackageId.set(null);
     this.showForm.set(false);
@@ -885,6 +905,26 @@ export class WorkPackagesTabComponent {
     if (this.successTimer) {
       clearTimeout(this.successTimer);
       this.successTimer = null;
+    }
+  }
+
+  private showSaveSuccess(name: string, wpId: string): void {
+    if (this.savedTimer) clearTimeout(this.savedTimer);
+    this.lastSavedName.set(name);
+    this.lastSavedWpId.set(wpId);
+    this.showSavedToast.set(true);
+    this.savedTimer = setTimeout(() => {
+      this.dismissSavedToast();
+    }, 2500);
+  }
+
+  private dismissSavedToast(): void {
+    this.showSavedToast.set(false);
+    this.lastSavedName.set(null);
+    this.lastSavedWpId.set(null);
+    if (this.savedTimer) {
+      clearTimeout(this.savedTimer);
+      this.savedTimer = null;
     }
   }
 

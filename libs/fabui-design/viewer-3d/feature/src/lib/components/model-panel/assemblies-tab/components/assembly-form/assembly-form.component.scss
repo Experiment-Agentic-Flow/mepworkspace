@@ -66,6 +66,22 @@
   }
 }
 
+.wp-label-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  modus-wc-tooltip {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .wp-info-icon {
+    color: var(--fab-color-text-tertiary, #6a6e79);
+    cursor: help;
+  }
+}
+
 .wp-conflict-warning {
   display: flex;
   align-items: flex-start;

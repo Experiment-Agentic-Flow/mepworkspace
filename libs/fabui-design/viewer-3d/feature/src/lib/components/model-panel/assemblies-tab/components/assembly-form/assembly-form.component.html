@@ -49,7 +49,21 @@
   <!-- Work Package (Optional) -->
   @if (workPackages().length > 0) {
     <div class="form-group">
-      <modus-wc-input-label label-text="Work Package" size="md"></modus-wc-input-label>
+      <div class="wp-label-row">
+        <modus-wc-input-label label-text="Work Package" size="md"></modus-wc-input-label>
+        <modus-wc-tooltip
+          content="The list shows Work Packages in Draft status by default. To pick a WP in another status, start typing its name."
+          position="top"
+        >
+          <modus-wc-icon
+            name="info_outline"
+            decorative
+            size="xs"
+            class="wp-info-icon"
+            aria-label="Work Package filter info"
+          ></modus-wc-icon>
+        </modus-wc-tooltip>
+      </div>
       <modus-wc-autocomplete
         [value]="workPackageInputText()"
         placeholder="Search or select…"

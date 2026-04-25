@@ -14,6 +14,13 @@
       </div>
     }
 
+    @if (showSavedToast() && lastSavedName()) {
+      <div class="inline-success">
+        <modus-wc-alert variant="success" [alertTitle]="lastSavedName() + ' saved'" icon="check_circle">
+        </modus-wc-alert>
+      </div>
+    }
+
     <fabui-work-package-form
       [nextColor]="editingWorkPackage()?.workPackageColor || nextWpColor()"
       [loading]="loading()"
@@ -85,7 +92,7 @@
     [workPackages]="workPackages()"
     [allAssemblies]="allAssemblies()"
     [activeWorkPackageId]="editingWorkPackage()?.id || selectedWorkPackageId()"
-    [highlightedWpId]="lastCreatedWpId()"
+    [highlightedWpId]="lastCreatedWpId() || lastSavedWpId()"
     [expandedWpId]="expandedWpId()"
     [assemblySubFocusId]="viewerAssemblySubFocusId()"
     [looseComponentsActive]="looseComponentsPanelActive()"
