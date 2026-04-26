@@ -438,5 +438,15 @@ describe('FabuiLayoutComponent', () => {
     it('should not emit layoutChange on construction', () => {
       expect(hostComponent.layoutChangeCount()).toBe(0);
     });
+
+    it('should emit layoutChange when active responsive config transitions', () => {
+      hostComponent.responsive.set({ lg: { direction: 'row' } });
+      hostFixture.detectChanges();
+
+      mockBreakpointObserver.emit({ [BREAKPOINT_QUERIES['lg']]: true });
+      hostFixture.detectChanges();
+
+      expect(hostComponent.layoutChangeCount()).toBe(1);
+    });
   });
 });
