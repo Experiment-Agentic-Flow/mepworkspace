@@ -6,9 +6,9 @@ import {
   input,
   output,
 } from '@angular/core';
-import { toSignal, toObservable } from '@angular/core/rxjs-interop';
+import { toSignal, toObservable, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { BreakpointObserver } from '@angular/cdk/layout';
-import { switchMap, of } from 'rxjs';
+import { switchMap, of, skip } from 'rxjs';
 
 export type LayoutItemConfig = {
   flexGrow?: number;
@@ -22,6 +22,16 @@ export type LayoutItemConfig = {
 
 export type LayoutSlot = 'header' | 'footer' | 'left' | 'right' | 'content';
 
+/**
+ * Shorthand identifiers for common flex layouts.
+ *
+ * - `header-content-footer`: single-column stack (direction: column).
+ * - `left-content-right`: single-row panels (direction: row).
+ * - `header-content-footer-right` / `header-left-content-right-footer`:
+ *   Composite layouts that require **nested** `<fabui-layout>` elements.
+ *   These shorthands set the outer container to `row`; a full header/footer
+ *   spanning the width must be achieved with an inner column-direction layout.
+ */
 export type LayoutShorthand =
   | 'header-content-footer'
   | 'left-content-right'
@@ -45,6 +55,8 @@ const DEFAULT_SLOT_CONFIG: Record<LayoutSlot, LayoutItemConfig> = {
   right: { flexGrow: 0, flexShrink: 0 },
   content: { flexGrow: 1, flexShrink: 1, flexBasis: 'auto' },
 };
+
+const BREAKPOINT_PRIORITY: Breakpoint[] = ['xl', 'lg', 'md', 'sm'];
 
 const SHORTHAND_DIRECTION: Record<LayoutShorthand, 'row' | 'column'> = {
   'header-content-footer': 'column',
@@ -79,7 +91,6 @@ function toStyleRecord(config: LayoutItemConfig): Record<string, string> {
   styleUrls: ['./layout.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
-    '[style.display]': '"flex"',
     '[style.flex-direction]': 'resolvedDirection()',
   },
 })
@@ -105,6 +116,14 @@ export class FabuiLayoutComponent {
   // --- Output ---
   readonly layoutChange = output<void>();
 
+  constructor() {
+    // Emit layoutChange whenever the active responsive config transitions,
+    // skipping the initial synchronous emission on construction.
+    toObservable(this.activeResponsiveConfig)
+      .pipe(skip(1), takeUntilDestroyed())
+      .subscribe(() => this.layoutChange.emit());
+  }
+
   // --- Reactive breakpoint observation, re-subscribes when responsive config changes ---
   private readonly breakpointState = toSignal(
     toObservable(this.responsive).pipe(
@@ -119,14 +138,12 @@ export class FabuiLayoutComponent {
   );
 
   // --- Active responsive config derived from current breakpoint state ---
-  readonly activeResponsiveConfig = computed<LayoutResponsiveConfig | null>(() => {
+  private readonly activeResponsiveConfig = computed<LayoutResponsiveConfig | null>(() => {
     const state = this.breakpointState();
     if (!state) return null;
 
     const responsiveConfig = this.responsive();
-    const priority: Breakpoint[] = ['xl', 'lg', 'md', 'sm'];
-
-    for (const bp of priority) {
+    for (const bp of BREAKPOINT_PRIORITY) {
       const query = BREAKPOINT_QUERIES[bp];
       if (query && state.breakpoints[query] && responsiveConfig[bp]) {
         return responsiveConfig[bp]!;
