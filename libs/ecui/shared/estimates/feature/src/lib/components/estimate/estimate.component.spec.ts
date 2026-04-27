@@ -130,6 +130,7 @@ import { CrewServiceStub } from '@hcworkspace/ecui/shared/labor-equip-databases/
 import { RateTableServiceStub } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access-testing';
 import { Pass } from '../../data/pass';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { signal } from '@angular/core';
 import { EstimateItemCommandNames, SpreadsheetComponent, SpreadsheetRowCellCommandNames, TwineSpreadsheetModule } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { GridOptions, RowHeight } from '@hcworkspace/ecui/ui-common-model';
 import { LinkedMeasurementsService } from './services/update-from-linked-measurements/linked-measurements.service';
@@ -183,6 +184,7 @@ export async function estCompBeforeEachAsync() {
     get flagsLoaded$() {
       return of(true);
     },
+    getFlagStatus: jasmine.createSpy('getFlagStatus').and.returnValue(signal(false)),
   };
   const estimateServiceStub = <any>{
     getById(id: string) {
@@ -2082,6 +2084,16 @@ describe('EstimateComponent', () => {
 
     component.panelToolbarHelper.deselectSelected();
     component.panelToolbarHelper.findAndEnableItem();
+  });
+
+  describe('featureTakeoffCalculatorRefactoring', () => {
+    it('should call getFlagStatus with Twine_TakeoffCalculatorRefactoring', () => {
+      expect((component as any).featureFlagsApi.getFlagStatus).toHaveBeenCalledWith('Twine_TakeoffCalculatorRefactoring');
+    });
+
+    it('should return false by default from featureTakeoffCalculatorRefactoring signal', () => {
+      expect((component as any).featureTakeoffCalculatorRefactoring()).toBeFalse();
+    });
   });
 
   it('should leave separator text and tooltips unchanged for both estimate toolbars', () => {

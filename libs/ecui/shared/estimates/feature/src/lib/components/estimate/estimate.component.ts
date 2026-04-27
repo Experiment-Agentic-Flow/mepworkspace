@@ -284,6 +284,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   readonly featureEnableTakeoff2D: boolean = true; // Harcoded until this can be configured behind a license
   featureEnableRateTables: boolean = false;
   featureEnableAlternates: boolean = false;
+  protected readonly featureTakeoffCalculatorRefactoring = this.featureFlagsApi.getFlagStatus('Twine_TakeoffCalculatorRefactoring');
 
   includeWbsTableInViewManager: boolean = false;
   includeTotalsByWbsInViewManager: boolean = false;
