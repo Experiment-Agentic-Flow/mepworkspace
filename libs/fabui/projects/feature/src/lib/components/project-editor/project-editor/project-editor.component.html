@@ -15,6 +15,16 @@
     <div class="project-editor__header-right">
       <modus-wc-button
         [size]="'md'"
+        [variant]="'outlined'"
+        [color]="'secondary'"
+        full-width="true"
+        [disabled]="!hasChanges() || loading()"
+        (click)="resetDraft()">
+          <modus-wc-icon name="undo" size="md"></modus-wc-icon>
+          <span>{{ 'projects.editor.undo' | transloco }}</span>
+      </modus-wc-button>
+      <modus-wc-button
+        [size]="'md'"
         [variant]="'filled'"
         [color]="'primary'"
         full-width="true"
