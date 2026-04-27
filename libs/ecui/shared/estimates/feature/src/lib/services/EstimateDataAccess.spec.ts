@@ -11,6 +11,7 @@ import { TrackableChangeAddRecord, TrackableChangeDeleteRecord, TrackableChangeU
 import { ChangeMethod, DataType, ConditionCriteria } from '@hcworkspace/ecui/utils-common-model';
 import { WbsItem } from '../data/wbs-hierarchy-type-item';
 import { HttpErrorResponse } from '@angular/common/http';
+import { CostType } from '../data/CostType';
 
 describe(EstimateDataAccess.name, () => {
     const esSvc = <any> {
@@ -377,6 +378,26 @@ describe(EstimateDataAccess.name, () => {
 
         spyOn(wbsLoadSave, 'deleteWbsEstimateIntersects').and.returnValue(throwError('error') as any);
         subject.deleteItem(TypeId.WbsItem, wbsItem, ChangeMethod.RowDelete);
+    });
+
+    describe('stripGrossFields', () => {
+      it('should strip gross fields', () => {
+        let subject = new EstimateItem(estimate, '1');
+        subject.grossTotal = 11;
+        subject.grossUnitCost = 22;
+        let costItem = subject.createCostItem(new CostType(estimate, '2', 'Labor', 'Labor'));
+        costItem.grossTotal = 33;
+        costItem.grossUnitCost = 44;
+
+        let stripped = EstimateDataAccess.stripGrossFields(subject);
+        costItem = stripped.costItemsByCode['Labor'];
+
+        expect(stripped.grossTotal).toBeUndefined();
+        expect(stripped.grossUnitCost).toBeUndefined();
+
+        expect(costItem.grossTotal).toBeUndefined();
+        expect(costItem.grossUnitCost).toBeUndefined();
+      });
     });
 
 
