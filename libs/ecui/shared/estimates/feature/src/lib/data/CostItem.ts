@@ -836,19 +836,18 @@ export class CostItem extends CostItemBase {
                     costItem.rateAdjusted = costItem.calculateAdjustedCostFromBase(costItem.rate);
                     costItem.unitCost = costItem.rate * CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags);
                     costItem.unitCostAdjusted = costItem.calculateAdjustedCostFromBase(costItem.unitCost);
-                      costItem.total = takeoffQuantityAdjusted * costItem.unitCost;
-                      costItem.totalAdjusted = takeoffQuantityAdjusted * costItem.unitCostAdjusted;
+                    costItem.total = takeoffQuantityAdjusted * costItem.unitCost;
+                    costItem.totalAdjusted = takeoffQuantityAdjusted * costItem.unitCostAdjusted;
 
-                      if (costItem.conversion === 0 && FlagField.testFlag(costTypeFlags, CostTypeFlags.ConversionZeroIsOne)) {
-                          if (costItem.isCostItemPopulated) {
-                              costItem.quantity = takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags);
-                              costItem.quantityAdjusted = costItem.calculateAdjustedQuantityFromBase(costItem.quantity);
-                          } else {
-                              costItem.quantity = 0;
-                            costItem.quantityAdjusted = 0;
+                    if (costItem.conversion === 0 && FlagField.testFlag(costTypeFlags, CostTypeFlags.ConversionZeroIsOne)) {
+                        if (costItem.isCostItemPopulated) {
+                            costItem.quantity = takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags);
+                            costItem.quantityAdjusted = costItem.calculateAdjustedQuantityFromBase(costItem.quantity);
+                        } else {
+                            costItem.quantity = 0;
+                          costItem.quantityAdjusted = 0;
                         }
                     }
-
                     break;
                 }
 
@@ -857,13 +856,13 @@ export class CostItem extends CostItemBase {
                     costItem.rate = costItem.calculateBaseCostFromAdjusted(costItem.rateAdjusted);
                     costItem.unitCost = costItem.rate * CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags);
                     costItem.unitCostAdjusted = costItem.calculateAdjustedCostFromBase(costItem.unitCost);
-                      costItem.total = takeoffQuantityAdjusted * costItem.unitCost;
-                      costItem.totalAdjusted = takeoffQuantityAdjusted * costItem.unitCostAdjusted;
+                    costItem.total = takeoffQuantityAdjusted * costItem.unitCost;
+                    costItem.totalAdjusted = takeoffQuantityAdjusted * costItem.unitCostAdjusted;
 
-                      if (costItem.conversion === 0 && FlagField.testFlag(costTypeFlags, CostTypeFlags.ConversionZeroIsOne)) {
-                          if (costItem.isCostItemPopulated) {
-                              costItem.quantity = takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags);
-                              costItem.quantityAdjusted = costItem.calculateAdjustedQuantityFromBase(costItem.quantity);
+                    if (costItem.conversion === 0 && FlagField.testFlag(costTypeFlags, CostTypeFlags.ConversionZeroIsOne)) {
+                        if (costItem.isCostItemPopulated) {
+                            costItem.quantity = takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags);
+                            costItem.quantityAdjusted = costItem.calculateAdjustedQuantityFromBase(costItem.quantity);
                         } else {
                             costItem.quantity = 0;
                             costItem.quantityAdjusted = 0;

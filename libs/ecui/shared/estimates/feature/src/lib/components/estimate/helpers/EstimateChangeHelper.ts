@@ -685,7 +685,7 @@ export class EstimateChangeHelper extends ChangeHelper {
           if (costItem.grossTotal != undefined) {
             delete costItem.grossTotal;
           }
-          
+
           if (costItem.grossUnitCost != undefined) {
             delete costItem.grossUnitCost;
           }
@@ -710,25 +710,27 @@ export class EstimateChangeHelper extends ChangeHelper {
         let costItem = tcu.toValues.costItemsByCode[ciKey] as CostItem;
         let costItemEstimateItem = estimateItem.costItemsByCode[ciKey];
 
-        if (costItem && costItem.hasOwnProperty('flags')) {
-          costItem.conversionUnit = costItem.flags ? ConversionUnitKey.QtyPerTime : ConversionUnitKey.TimePerQty;
-          delete costItem.flags;
-        }
+        if (costItem) {
+          if (costItem.hasOwnProperty('flags')) {
+            costItem.conversionUnit = costItem.flags ? ConversionUnitKey.QtyPerTime : ConversionUnitKey.TimePerQty;
+            delete costItem.flags;
+          }
 
-        // do not send these to service
-        if (costItem.grossTotal != undefined) {
-          delete costItem.grossTotal;
-        }
-        
-        if (costItem.grossUnitCost != undefined) {
-          delete costItem.grossUnitCost;
-        }
+          // do not send these to service
+          if (costItem.grossTotal != undefined) {
+            delete costItem.grossTotal;
+          }
+          
+          if (costItem.grossUnitCost != undefined) {
+            delete costItem.grossUnitCost;
+          }
 
-        // catch removal of cost item
-        if (
-          !costItem ||
-          (CostItem.isCostItemEmpty(costItem) && costItemEstimateItem && CostItem.isCostItemEmpty(costItemEstimateItem))
-        ) {
+          // catch empty cost item
+          if (CostItem.isCostItemEmpty(costItem) && costItemEstimateItem && CostItem.isCostItemEmpty(costItemEstimateItem)) {
+            delete tcu.toValues.costItemsByCode[ciKey];
+          }
+        } else {
+          // catch removal of cost item
           delete tcu.toValues.costItemsByCode[ciKey];
         }
       });
