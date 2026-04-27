@@ -973,6 +973,12 @@ describe('ImportItemsComponent', () => {
       expect(component.csvFileHeaderOptions[0]).toEqual(expect.objectContaining({ value: null, isDefault: true }));
     });
 
+    it('should save column mapping when user selects a column to map', () => {
+      component.onMappingChanged('itemDescription', { value: 'Description' });
+      fixture.detectChanges();
+      expect(component.columnMappings['itemDescription']).toEqual('Description');
+    });
+
     it('should disable column options that have already been mapped', () => {
       component.csvFileHeaderOptions = [
         { label: "<Don't import this column>", value: null, isDefault: true, disabled: false },
@@ -1024,6 +1030,8 @@ describe('ImportItemsComponent', () => {
     });
 
     it(`should emit start file import event when columns mapping is completed`, () => {
+      const file = new File(['Description,Supplier,Total price'], 'test.csv', { type: 'text/csv' });
+      component.pendingFile = file;
       component.onMappingChanged('itemDescription', { value: 'Description' });
       component.onMappingChanged('takeoffBase', { value: 'Total price' });
       fixture.detectChanges();
@@ -1034,7 +1042,7 @@ describe('ImportItemsComponent', () => {
         .nativeElement as HTMLButtonElement;
       continueImportButton.click();
 
-      expect(importItemsFacade.startImport).toHaveBeenCalled();
+      expect(importItemsFacade.startImport).toHaveBeenCalledWith(file, component.columnMappings);
     });
 
     describe('searchColumns', () => {
