@@ -1,5 +1,5 @@
 import { Project } from '@hcworkspace/fabui-design/projects/models';
-import { findProjectById } from './projects.helpers';
+import { findProjectById, findProjectBySlug, projectNameToSlug } from './projects.helpers';
 
 describe('findProjectById', () => {
   const mockProjects: Project[] = [
@@ -47,5 +47,40 @@ describe('findProjectById', () => {
 
     expect(result).toBeDefined();
     expect(result?.name).toBe('Empty ID Project');
+  });
+});
+
+describe('projectNameToSlug', () => {
+  it('should convert project name to lowercase hyphenated slug', () => {
+    expect(projectNameToSlug('Alpha Building - Chicago Office')).toBe('alpha-building-chicago-office');
+  });
+
+  it('should replace non-alphanumeric characters with hyphens', () => {
+    expect(projectNameToSlug('Project #1 & Phase 2!')).toBe('project-1-phase-2');
+  });
+
+  it('should remove leading and trailing hyphens', () => {
+    expect(projectNameToSlug('---My Project---')).toBe('my-project');
+  });
+
+  it('should handle single word names', () => {
+    expect(projectNameToSlug('Alpha')).toBe('alpha');
+  });
+});
+
+describe('findProjectBySlug', () => {
+  const mockProjects: Project[] = [
+    { id: '1', name: 'Alpha Building' } as Project,
+    { id: '2', name: 'Beta Structure' } as Project,
+  ];
+
+  it('should return the project matching the slug', () => {
+    const result = findProjectBySlug(mockProjects, 'alpha-building');
+    expect(result?.id).toBe('1');
+  });
+
+  it('should return undefined when no project matches the slug', () => {
+    const result = findProjectBySlug(mockProjects, 'gamma-tower');
+    expect(result).toBeUndefined();
   });
 });

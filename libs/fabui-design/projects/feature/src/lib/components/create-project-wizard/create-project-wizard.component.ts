@@ -166,9 +166,12 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
   // Cancel confirmation modal
   showCancelModal = signal(false);
 
-  // Track if project is being created or was successfully created
-  // This prevents the discard changes modal from showing when navigating after successful creation
+  // Track if project is being created (API call in-flight)
   isCreatingProject = signal(false);
+
+  // Track if the project was successfully created in the backend (after step 2)
+  projectCreated = signal(false);
+  createdProjectId = signal<string | null>(null);
 
   // Track if the modal was triggered by Cancel button (vs navigation guard)
   // This determines where to navigate when user confirms "Discard Changes"
@@ -299,13 +302,18 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
       this.availableTags.set(Array.from(allTags).sort());
     });
 
-    // Subscribe to project creation success to navigate back
+    // Subscribe to project creation success -- mark as created and advance to step 3
     this.dataAccessFacade.createProjectSuccess$.pipe(takeUntilDestroyed()).subscribe(({ project }) => {
-      // Mark project as successfully created to allow navigation without discard modal
-      this.isCreatingProject.set(true);
-      // Clear validation errors
+      this.isCreatingProject.set(false);
+      this.projectCreated.set(true);
+      this.createdProjectId.set(project.id);
       this.validationErrors.set({});
-      // Navigate back to projects page with the new project ID
+      this.currentStep.set(3);
+    });
+
+    // Subscribe to project update success -- navigate to projects list
+    this.dataAccessFacade.updateProjectSuccess$.pipe(takeUntilDestroyed()).subscribe(({ project }) => {
+      this.isDiscardingChanges = true;
       this.router.navigate(['/projects'], {
         state: { scrollToProjectId: project.id },
       });
@@ -1006,51 +1014,82 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
     this.updateProjectField(field, value);
   }
 
-  // Create project
-  createProject(): void {
-    // Validate all steps before creating
+  // Create project at step 2 and continue to step 3
+  createAndContinue(): void {
     if (!this.validateCurrentStep()) {
       return;
     }
 
-    // Mark that we're creating a project to prevent discard modal on navigation
     this.isCreatingProject.set(true);
 
     const formData = this.newProject();
+    const gcValue = this.generalContractor();
 
-    // Get contact values from signals
+    const project: Partial<Project> = {
+      name: formData.name,
+      prefix: formData.prefix,
+      sequence: formData.sequence,
+      suffix: formData.suffix,
+      number: this.projectNumber(),
+      projectType: formData.projectType,
+      description: formData.description,
+      color: formData.color,
+      projectPhoto: formData.projectPhoto,
+      generalContractor: gcValue,
+      startDate: formData.startDate ? new Date(formData.startDate) : undefined,
+      endDate: formData.endDate ? new Date(formData.endDate) : undefined,
+      estimatedCompletion: formData.endDate ? new Date(formData.endDate) : undefined,
+      status: formData.status,
+      priority: formData.priority,
+      materialType: formData.materialType,
+      trimbleConnectMode: formData.trimbleConnectMode,
+      trimbleConnectProjectId: formData.trimbleConnectProjectId,
+      autoSyncAccess: formData.autoSyncAccess,
+      projectSightMode: formData.projectSightMode,
+      projectSightPortfolio: formData.projectSightPortfolio,
+    };
+
+    this.dataAccessFacade.createProject(project);
+  }
+
+  // Save project -- updates the already-created project with steps 3-5 data
+  saveProject(): void {
+    if (!this.validateCurrentStep()) {
+      return;
+    }
+
+    const id = this.createdProjectId();
+    if (!id) {
+      return;
+    }
+
+    const formData = this.newProject();
     const gcValue = this.generalContractor();
     const pmValue = this.projectManager();
     const foremanValue = this.shopForeman();
     const superintendentValue = this.siteSuperintendent();
 
-    // Map wizard fields to Project interface fields
     const project: Partial<Project> = {
       ...formData,
-      // Override with explicit values AFTER spread to ensure they take precedence
-      number: this.projectNumber(), // Use computed projectNumber signal
-      foreman: foremanValue, // Map shopForeman to foreman
-      superintendent: superintendentValue, // Map siteSuperintendent to superintendent
-      projectManager: pmValue, // Override projectManager
-      generalContractor: gcValue, // Override generalContractor - MUST be set
-      tags: this.projectTags(), // Include tags
-      // Convert date strings to Date objects
+      number: this.projectNumber(),
+      foreman: foremanValue,
+      superintendent: superintendentValue,
+      projectManager: pmValue,
+      generalContractor: gcValue,
+      tags: this.projectTags(),
       startDate: formData.startDate ? new Date(formData.startDate) : undefined,
       endDate: formData.endDate ? new Date(formData.endDate) : undefined,
       estimatedCompletion: formData.endDate ? new Date(formData.endDate) : undefined,
-      // Ensure projectPhoto is mapped correctly
       projectPhoto: formData.projectPhoto,
-      // Map address fields to shipping fields (used by card display)
       shippingStreetAddress: formData.addressLine1,
       shippingCity: formData.city,
       shippingProvinceState: formData.state,
       shippingPostalCode: formData.postalCode,
-      shippingCountry: formData.locationRegion, // Map region to country for now
-      // Keep the location field as well
+      shippingCountry: formData.locationRegion,
       location: formData.addressLine1 || formData.city || '',
     };
 
-    this.dataAccessFacade.createProject(project);
+    this.dataAccessFacade.updateProject(id, project);
   }
 
   // Check if form has any data filled in
@@ -1164,15 +1203,18 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
       return true;
     }
 
-    // If project is being created or was successfully created, allow navigation without modal
+    // If an API call is in-flight (creating or updating), allow navigation
     if (this.isCreatingProject()) {
       return true;
     }
 
-    // If no form data, allow navigation immediately
-    if (!this.hasFormData()) {
+    // If no form data and project hasn't been created yet, allow navigation immediately
+    if (!this.projectCreated() && !this.hasFormData()) {
       return true;
     }
+
+    // If project was created, always show the modal (even if no additional form data)
+    // so user is informed the project exists
 
     // If modal is already showing, return the existing observable
     if (this.showCancelModal()) {

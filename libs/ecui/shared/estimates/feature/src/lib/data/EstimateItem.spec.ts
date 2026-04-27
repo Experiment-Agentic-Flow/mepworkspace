@@ -1210,8 +1210,8 @@ describe(EstimateItemGroupRow.name, () => {
     it('should call factory for CombinedTotalItem', () => {
         let template = new EstimateItem(estimate, "1");
         let costItem = new CostItem(estimate, "1");
-        let costType = new CostType(estimate, "3", "Labor", "Labor", CostTypeFlags.HasRate);
-        costType.costCategory = CostCategory.Labor;
+        let costType = new CostType(estimate, "3", "Labor", "Labor", CostCategory.Labor);
+        
         costItem.costType = costType;
         costItem.conversion = 1;
         costItem.costCategory = CostCategory.Labor;

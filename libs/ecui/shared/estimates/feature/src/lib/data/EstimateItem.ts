@@ -111,10 +111,6 @@ export class EstimateItemBase extends EstimatingEntity {
   // this is for the DTOs only!!!
   workBreakDownIds: { [wbsTypeCode: string]: string };
 
-  //canvasLinks: { [passNumberAndVariableName: string]: CanvasLink };
-
-  //passNumber = 0;
-
   passesByNumber: { [passNumberAsString: string]: Pass } = {};
 
   // TODO: This is experimental

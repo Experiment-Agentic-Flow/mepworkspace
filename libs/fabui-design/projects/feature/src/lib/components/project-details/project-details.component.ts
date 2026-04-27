@@ -16,7 +16,13 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
-import { DataAccessFacade, DashboardModelContextService, Project, projectNameToSlug } from '@hcworkspace/fabui-design/shared/data-access';
+import {
+  DataAccessFacade,
+  DashboardModelContextService,
+  NavigationOriginService,
+  Project,
+  projectNameToSlug,
+} from '@hcworkspace/fabui-design/shared/data-access';
 import { ProjectsService } from '@hcworkspace/shared/platform/projects/data-access';
 import { TRIMBLE_CONNECT_API_URI } from '@hcworkspace/shared/platform/tokens';
 import {
@@ -27,6 +33,7 @@ import {
   ModusWcIconComponent,
   ModusWcTabsComponent,
   ModusWcCheckboxComponent,
+  ModusWcLoaderComponent,
 } from '@hcworkspace/fabui-design/ui-components';
 import { CountBadgeComponent, LabelBadgeComponent, MOBILE_BREAKPOINT } from '@hcworkspace/fabui-design/shared/feature';
 import { ProjectDetailsToolbarPanelComponent } from './project-details-toolbar-panel/project-details-toolbar-panel.component';
@@ -126,6 +133,7 @@ interface FilterOption {
     ModusWcTextInputComponent,
     ModusWcTabsComponent,
     ModusWcCheckboxComponent,
+    ModusWcLoaderComponent,
     CountBadgeComponent,
     LabelBadgeComponent,
     ProjectDetailsToolbarPanelComponent,
@@ -452,9 +460,10 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
 
   private tcProjectsService = inject(ProjectsService);
   private dashboardModelContext = inject(DashboardModelContextService);
+  private navigationOrigin = inject(NavigationOriginService);
 
   /** The real Trimble Connect project UUID resolved during model loading */
-  private resolvedTcProjectId: string | null = null;
+  resolvedTcProjectId = signal<string | null>(null);
 
   constructor(
     private route: ActivatedRoute,
@@ -508,10 +517,40 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
     }
 
     this.projectSlug.set(slug);
+    this.applyTabFromRouteQueryParams();
     this.dataAccessFacade.getProjects();
 
     // Initialize mobile viewport detection
     this.initMobileDetection();
+  }
+
+  /** Restore tab when returning from viewer/focus via `?tab=` (see NavigationOriginService). */
+  private applyTabFromRouteQueryParams(): void {
+    const raw = this.route.snapshot.queryParamMap.get('tab');
+    if (!raw) {
+      return;
+    }
+    const allowed: readonly string[] = [
+      'dashboard',
+      'corsa-views',
+      'models',
+      'files',
+      'work-packages',
+      'activity',
+      'settings',
+    ];
+    if (!allowed.includes(raw)) {
+      return;
+    }
+    this.activeTab.set(
+      raw as 'dashboard' | 'corsa-views' | 'models' | 'files' | 'work-packages' | 'activity' | 'settings'
+    );
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { tab: null },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
   }
 
   ngOnDestroy(): void {
@@ -562,6 +601,13 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
 
   onOpenViewerFromDashboard(): void {
     const proj = this.project();
+    if (proj) {
+      this.navigationOrigin.setReturnTarget(['/projects', projectNameToSlug(proj.name)], {
+        tab: 'dashboard',
+      });
+    } else {
+      this.navigationOrigin.setReturnTarget(['/projects']);
+    }
     if (proj?.trimbleConnectProjectId) {
       this.router.navigate(['/viewer-3d'], {
         queryParams: { projectId: proj.trimbleConnectProjectId },
@@ -572,17 +618,27 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
   }
 
   onOpenModelFromDashboard(model: DashboardModel): void {
-    const tcProjectId = this.resolvedTcProjectId;
+    const tcProjectId = this.resolvedTcProjectId();
     if (!tcProjectId) return;
+
+    const proj = this.project();
+    if (proj) {
+      this.navigationOrigin.setReturnTarget(['/projects', projectNameToSlug(proj.name)], {
+        tab: 'dashboard',
+      });
+    } else {
+      this.navigationOrigin.setReturnTarget(['/projects']);
+    }
 
     this.dashboardModelContext.setContext({
       trimbleConnectProjectId: tcProjectId,
       modelId: model.id,
       modelName: model.name,
+      skipPostLoadFit: true,
     });
 
     this.router.navigate(['/viewer-3d'], {
-      queryParams: { dashboardModel: 'true' },
+      queryParams: { dashboardModel: 'true', skipPostLoadFit: 'true' },
     });
   }
 
@@ -1427,7 +1483,7 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
             return;
           }
 
-          this.resolvedTcProjectId = target.id;
+          this.resolvedTcProjectId.set(target.id);
 
           // Step 2: Fetch files for the found TC project directly (bypasses NgRx store)
           this.tcProjectsService.getFilesAndFolders(target.id)

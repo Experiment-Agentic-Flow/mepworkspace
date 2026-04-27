@@ -108,28 +108,27 @@ export const partialModelsReducer = createReducer<ModelsState>(
       modelsList: updatedModelsList,
     };
   }),
-  on(ModelsActions.updateJobModelFileDownloadUrl, (state, action) => ({
+  on(ModelsActions.handleModelConversionSuccess, (state, action) => ({
     ...state,
-    modelsList: state.modelsList.map((model) =>
-      model.id === action.jobModelId
-        ? {
-            ...model,
-            activeVersion: {
-              ...model.activeVersion,
-              fileDownloadUrl: action.downloadUrl,
-              isModelConverted: true,
-            },
-          }
-        : model
-    ),
     model3DTakeoffItemsAdded: true,
     isModelsOperationInProgress: false,
     modelConversionInProgress: undefined,
   })),
-  on(ModelsActions.handleModelConversionFailure, (state, action) => ({
+  on(ModelsActions.addModelVersion, (state, action) => ({
     ...state,
-    isModelsOperationInProgress: false,
-    modelsList: state.modelsList.filter((model) => model.id !== action.jobModelId),
+    model3DTakeoffItemsAdded: undefined,
+    modelConversionInProgress: 0,
+  })),
+  on(ModelsActions.addModelVersionSuccess, (state, action) => ({
+    ...state,
+    modelsList: state.modelsList.map((model) =>
+      model.id === action.model.id ? action.model : model
+    ),
+    model3DTakeoffItemsAdded: action.model.activeVersion?.isModelConverted === true ? true : undefined,
+    modelConversionInProgress: action.model.activeVersion?.isModelConverted ? 100 : state.modelConversionInProgress,
+  })),
+  on(ModelsActions.addModelVersionError, (state) => ({
+    ...state,
     model3DTakeoffItemsAdded: false,
     modelConversionInProgress: undefined,
   })),
@@ -137,6 +136,24 @@ export const partialModelsReducer = createReducer<ModelsState>(
     ...state,
     modelConversionInProgress: action.percentage,
   })),
+  on(ModelsActions.checkVersionAvailability, (state, action) => {
+    const tcVersionsByModelId = new Map(action.fileVersions.map((fv) => [fv.modelId, fv.tcVersions]));
+
+    return {
+      ...state,
+      modelsList: state.modelsList.map((model) => {
+        const tcVersions = tcVersionsByModelId.get(model.id);
+        if (!tcVersions?.length) return { ...model, newestAvailableVersion: null };
+
+        const latestTcVersion = tcVersions.reduce((latest, curr) => (curr.revision > latest.revision ? curr : latest));
+        const versionExistsInList = [model.activeVersion, ...(model.versions ?? [])].some(
+          (v) => v.connectVersionId === latestTcVersion.versionId
+        );
+
+        return { ...model, newestAvailableVersion: versionExistsInList ? null : latestTcVersion };
+      }),
+    };
+  })
 );
 
 // // If you want to combine reducers, export a root reducer function instead:

@@ -337,7 +337,7 @@ describe('ProjectsFilterPanelContentComponent', () => {
 
       const emittedState = emitSpy.mock.calls[0][0];
       expect(Array.isArray(emittedState.selectedStatus)).toBe(true);
-      expect(emittedState.selectedStatus).toEqual([ProjectStatus.Planning]);
+      expect(emittedState.selectedStatus).toEqual([ProjectStatus.Active, ProjectStatus.Planning]);
     });
 
     it('should not add duplicate values', () => {
@@ -375,7 +375,14 @@ describe('ProjectsFilterPanelContentComponent', () => {
         selectAll: true,
       });
 
-      expect(emitSpy).not.toHaveBeenCalled();
+      expect(emitSpy).toHaveBeenCalledTimes(1);
+      const emittedState = emitSpy.mock.calls[0][0];
+      expect(emittedState.selectedStatus).toEqual([
+        ProjectStatus.Planning,
+        ProjectStatus.Active,
+        ProjectStatus.OnHold,
+        ProjectStatus.Completed,
+      ]);
     });
 
     it('should deselect all options in a section', () => {
@@ -742,9 +749,9 @@ describe('ProjectsFilterPanelContentComponent', () => {
     it('should handle section mode resolution for known and unknown sections', () => {
       const getSectionMode = component['getSectionMode'].bind(component);
 
-      expect(getSectionMode('status')).toBe('single');
-      expect(getSectionMode('priority')).toBe('single');
-      expect(getSectionMode('assignedShop')).toBe('single');
+      expect(getSectionMode('status')).toBe('multi');
+      expect(getSectionMode('priority')).toBe('multi');
+      expect(getSectionMode('assignedShop')).toBe('multi');
       expect(getSectionMode('unknown' as unknown as string)).toBe('multi');
     });
 

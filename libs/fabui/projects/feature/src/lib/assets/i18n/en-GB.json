@@ -5,7 +5,6 @@
   "avgCompletion": "Avg. Completion",
   "backToProjects": "Back to Projects",
   "createNewProject": "Create New Project",
-  "createNewProjectSubtitle": "Add a new fabrication project to your workspace",
   "createProject": "Create Project",
   "from": "From",
   "to": "To",
@@ -287,15 +286,18 @@
         "newProjectLabel": "New project from scratch"
       },
       "integrations": {
-        "noIntegration": "No integration",
         "autoSyncAccessLabel": "Automatically sync access permissions when project members change",
+        "cancel": "Cancel",
+        "changeTrimbleConnectProject": "Change Trimble Connect Project",
+        "connectedProject": "Connected Project",
         "createNewProject": "Create new project",
-        "createNewWorkspace": "Create new workspace",
+        "createNewTCProject": "Create new Trimble Connect project",
         "description": "Connect external project systems.",
         "label": "Integrations",
-        "linkExistingProject": "Link existing project",
-        "linkExistingWorkspace": "Link existing workspace",
+        "linkExistingProject": "Link to existing project",
+        "linkExistingTCProject": "Link to existing Trimble Connect project",
         "mode": "Mode",
+        "noIntegration": "No integration",
         "projectSight": "ProjectSight",
         "projectSightModeAriaLabel": "ProjectSight mode",
         "projectSightPortfolioLabel": "ProjectSight portfolio",
@@ -303,8 +305,9 @@
         "projectToLink": "Project to link",
         "selectAnOption": "Select an option...",
         "trimbleConnect": "Trimble Connect",
+        "trimbleConnectDesc": "Cloud-based collaboration and model coordination",
         "trimbleConnectModeAriaLabel": "Trimble Connect mode",
-        "workspaceToLink": "Workspace to link"
+        "trimbleConnectProject": "Trimble Connect Project"
       },
       "location": {
         "addressLine1": "Address Line 1",
@@ -336,8 +339,11 @@
         "noAvailableTags": "No available tags",
         "loadingTags": "Loading tags...",
         "addTagPlaceholder": "Example: healthcare, prefabrication, east-region",
+        "maxTagsPlaceholder": "Maximum of {{max}} tags reached. Remove a tag to add another.",
         "description": "Categorise the project for search and filtering.",
         "label": "Tags",
+        "of": "of",
+        "tags": "tags",
         "noTagsYet": "No tags yet. Add tags to improve searchability and filtering.",
         "removeTagAriaLabel": "Remove tag {{tag}}"
       }

@@ -38,6 +38,6 @@ export class DiscountMultiplierCellTemplateComponent extends BaseCellTemplateCom
   }
 
   override isCellManuallyChanged(cell: { data?: any; component?: dxDataGrid; column?: Column }) {
-    return cell.data.priceOrigin === PriceOrigin.UserDiscounted;
+    return cell.data.priceOrigin === PriceOrigin.EstimateDiscounted;
   }
 }

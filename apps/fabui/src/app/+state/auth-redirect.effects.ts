@@ -4,10 +4,9 @@ import {
   MepAuthenticateActionTypes,
   MepAuthenticateFacade,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
 import { LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { filter, map, switchMap, take, tap } from 'rxjs/operators';
+import { filter, switchMap, take, tap } from 'rxjs/operators';
 
 @Injectable()
 export class AuthRedirectEffects {
@@ -46,13 +45,6 @@ export class AuthRedirectEffects {
         })
       ),
     { dispatch: false }
-  );
-
-  loadFeatureFlags$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(MepAuthenticateActionTypes.SetToken),
-      map(() => FeatureFlagsActions.loadInitialFeatureFlags({ applicationSpecificFeatureFlags: [] }))
-    )
   );
 
   loginCallbackRedirectFallback$ = createEffect(

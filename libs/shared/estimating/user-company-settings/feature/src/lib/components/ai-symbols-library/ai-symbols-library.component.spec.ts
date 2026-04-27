@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
-import { AISymbol, AISymbolByName, AutocountAICategory } from '@hcworkspace/shared/estimating/autocount/model';
+import { AISymbol, AISymbolClass, AutocountAICategory } from '@hcworkspace/shared/estimating/autocount/model';
 import { ScheduleCategory } from '@hcworkspace/shared/estimating/schedules/model';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
@@ -57,9 +57,9 @@ describe('AiSymbolsLibraryComponent', () => {
     it('should sort AI symbols by category and name and then group it by category and name', () => {
       const aiSymbols: AISymbol[] = [
         { id: '1', name: 'Symbol A', category: AutocountAICategory.SwitchesAndSensors, iconUrl: 'url1' },
-        { id: '2', name: 'Symbol A4', category: ScheduleCategory.SwitchesAndSensors, iconUrl: 'url2' },
+        { id: '2', name: 'Symbol A4', category: AutocountAICategory.SwitchesAndSensors, iconUrl: 'url2' },
         { id: '3', name: 'Symbol A', category: AutocountAICategory.OutletsAndReceptacles, iconUrl: 'url3' },
-        { id: '35', name: 'Symbol A5', category: ScheduleCategory.OutletsAndReceptacles, iconUrl: 'url35' },
+        { id: '35', name: 'Symbol A5', category: AutocountAICategory.OutletsAndReceptacles, iconUrl: 'url35' },
         { id: '4', name: 'Symbol C', category: AutocountAICategory.Communications, iconUrl: 'url4' },
         { id: '43', name: 'Symbol C', category: AutocountAICategory.Communications, iconUrl: 'url43' },
         { id: '5', name: 'Symbol D', category: null, iconUrl: 'url5' },
@@ -69,12 +69,13 @@ describe('AiSymbolsLibraryComponent', () => {
 
       createComponent();
 
-      expect(component.filteredAiSymbolsByCategory()).toEqual([
+      expect(component.filteredAiSymbolCategories()).toEqual([
         {
           category: AutocountAICategory.Communications,
           categoryLabel: 'autoCount.aiSymbol.Communications',
-          symbolsByName: [
+          classes: [
             {
+              category: AutocountAICategory.Communications,
               name: 'Symbol C',
               symbols: [
                 {
@@ -98,8 +99,9 @@ describe('AiSymbolsLibraryComponent', () => {
         {
           category: AutocountAICategory.OutletsAndReceptacles,
           categoryLabel: 'autoCount.aiSymbol.ReceptacleRecognition',
-          symbolsByName: [
+          classes: [
             {
+              category: AutocountAICategory.OutletsAndReceptacles,
               name: 'Symbol A',
               symbols: [
                 {
@@ -112,6 +114,7 @@ describe('AiSymbolsLibraryComponent', () => {
               ],
             },
             {
+              category: AutocountAICategory.OutletsAndReceptacles,
               name: 'Symbol A5',
               symbols: [
                 {
@@ -128,8 +131,9 @@ describe('AiSymbolsLibraryComponent', () => {
         {
           category: AutocountAICategory.SwitchesAndSensors,
           categoryLabel: 'autoCount.aiSymbol.SwitchRecognition',
-          symbolsByName: [
+          classes: [
             {
+              category: AutocountAICategory.SwitchesAndSensors,
               name: 'Symbol A',
               symbols: [
                 {
@@ -142,6 +146,7 @@ describe('AiSymbolsLibraryComponent', () => {
               ],
             },
             {
+              category: AutocountAICategory.SwitchesAndSensors,
               name: 'Symbol A4',
               symbols: [
                 {
@@ -156,17 +161,18 @@ describe('AiSymbolsLibraryComponent', () => {
           ],
         },
         {
-          category: ScheduleCategory.Uncategorized,
-          categoryLabel: 'autoCount.scheduleCategories.Uncategorized',
-          symbolsByName: [
+          category: AutocountAICategory.Uncategorized,
+          categoryLabel: 'autoCount.aiSymbol.Uncategorized',
+          classes: [
             {
+              category: AutocountAICategory.Uncategorized,
               name: 'Symbol D',
               symbols: [
                 {
                   id: '5',
                   name: 'Symbol D',
-                  category: ScheduleCategory.Uncategorized,
-                  categoryLabel: 'autoCount.scheduleCategories.Uncategorized',
+                  category: AutocountAICategory.Uncategorized,
+                  categoryLabel: 'autoCount.aiSymbol.Uncategorized',
                   iconUrl: 'url5',
                 },
               ],
@@ -175,43 +181,121 @@ describe('AiSymbolsLibraryComponent', () => {
         },
       ]);
     });
+
+    it('should squash ScheduleCategory.SwitchesAndSensors to AutocountAICategory.SwitchesAndSensors', () => {
+      const aiSymbols: AISymbol[] = [
+        { id: '1', name: 'Switch A', category: ScheduleCategory.SwitchesAndSensors as any, iconUrl: 'url1' },
+      ];
+      jest.spyOn(autocountApi, 'AISymbols').mockImplementation(signal(aiSymbols));
+
+      createComponent();
+
+      const categories = component.filteredAiSymbolCategories();
+      expect(categories[0].category).toBe(AutocountAICategory.SwitchesAndSensors);
+      expect(categories[0].classes[0].category).toBe(AutocountAICategory.SwitchesAndSensors);
+    });
+
+    it('should squash ScheduleCategory.OutletsAndReceptacles to AutocountAICategory.OutletsAndReceptacles', () => {
+      const aiSymbols: AISymbol[] = [
+        { id: '1', name: 'Outlet A', category: ScheduleCategory.OutletsAndReceptacles as any, iconUrl: 'url1' },
+      ];
+      jest.spyOn(autocountApi, 'AISymbols').mockImplementation(signal(aiSymbols));
+
+      createComponent();
+
+      const categories = component.filteredAiSymbolCategories();
+      expect(categories[0].category).toBe(AutocountAICategory.OutletsAndReceptacles);
+      expect(categories[0].classes[0].category).toBe(AutocountAICategory.OutletsAndReceptacles);
+    });
+
+    it('should use schedule category translation key when category is only in ScheduleCategory', () => {
+      const aiSymbols: AISymbol[] = [
+        { id: '1', name: 'Light A', category: ScheduleCategory.ScheduleLightingFixtures as any, iconUrl: 'url1' },
+      ];
+      jest.spyOn(autocountApi, 'AISymbols').mockImplementation(signal(aiSymbols));
+
+      createComponent();
+
+      const categories = component.filteredAiSymbolCategories();
+      expect(categories[0].categoryLabel).toBe(
+        `autoCount.scheduleCategories.${ScheduleCategory.ScheduleLightingFixtures}`
+      );
+    });
+
+    it('should update editingClass reference when symbols are reloaded', () => {
+      const aiSymbolsSignal = signal<AISymbol[]>([
+        { id: '1', name: 'Class A', category: AutocountAICategory.Communications, iconUrl: 'url1' },
+        { id: '2', name: 'Class B', category: AutocountAICategory.FireAlarm, iconUrl: 'url2' },
+      ]);
+
+      jest.spyOn(autocountApi, 'AISymbols').mockImplementation(aiSymbolsSignal);
+      createComponent();
+
+      const initialClass = component
+        .filteredAiSymbolCategories()
+        .flatMap((category) => category.classes)
+        .find(
+          (symbolClass) => symbolClass.name === 'Class A' && symbolClass.category === AutocountAICategory.Communications
+        ) as AISymbolClass;
+
+      component.startEditClass(initialClass);
+
+      aiSymbolsSignal.set([
+        { id: '1', name: 'Class A', category: AutocountAICategory.Communications, iconUrl: 'url1' },
+        { id: '3', name: 'Class A', category: AutocountAICategory.Communications, iconUrl: 'url3' },
+        { id: '2', name: 'Class B', category: AutocountAICategory.FireAlarm, iconUrl: 'url2' },
+      ]);
+      fixture.detectChanges();
+
+      const reloadedClass = component
+        .filteredAiSymbolCategories()
+        .flatMap((category) => category.classes)
+        .find(
+          (symbolClass) => symbolClass.name === 'Class A' && symbolClass.category === AutocountAICategory.Communications
+        ) as AISymbolClass;
+
+      expect(component.editingClass).toBe(reloadedClass);
+      expect(component.editingClass?.symbols.length).toBe(2);
+    });
   });
 
-  describe('startEditing', () => {
+  describe('startEditClass', () => {
     it('should set selected symbols by name and reset deletedAISymbolIds', () => {
       createComponent();
 
       component.deletedAISymbolIds.set(new Set(['1', '2', '3']));
-      component.selectedSymbolsByName = null;
+      component.editingClass = null;
 
-      const symbolClass: AISymbolByName = {
+      const symbolClass: AISymbolClass = {
+        category: AutocountAICategory.SwitchesAndSensors,
         name: 'Symbol A',
         symbols: [
           { id: '1', name: 'Symbol A', category: AutocountAICategory.SwitchesAndSensors, iconUrl: 'url1' },
-          { id: '2', name: 'Symbol A', category: AutocountAICategory.OutletsAndReceptacles, iconUrl: 'url2' },
+          { id: '2', name: 'Symbol A', category: AutocountAICategory.SwitchesAndSensors, iconUrl: 'url2' },
         ],
       };
-      component.startEditing(symbolClass);
+      component.startEditClass(symbolClass);
 
-      expect(component.selectedSymbolsByName).toEqual(symbolClass);
+      expect(component.editingClass).toEqual(symbolClass);
       expect(component.deletedAISymbolIds()).toEqual(new Set<string>());
     });
   });
 
-  describe('cancelEditing', () => {
+  describe('cancelEditClass', () => {
     it('should reset selected symbols by name and deletedAISymbolIds', () => {
       createComponent();
-      component.selectedSymbolsByName = {
+      component.editingClass = {
+        category: AutocountAICategory.SwitchesAndSensors,
         name: 'Symbol A',
         symbols: [
           { id: '1', name: 'Symbol A', category: AutocountAICategory.SwitchesAndSensors, iconUrl: 'url1' },
-          { id: '2', name: 'Symbol A', category: AutocountAICategory.OutletsAndReceptacles, iconUrl: 'url2' },
+          { id: '2', name: 'Symbol A', category: AutocountAICategory.SwitchesAndSensors, iconUrl: 'url2' },
         ],
       };
       component.deletedAISymbolIds.set(new Set(['1', '2', '3']));
-      component.cancelEditing();
+      component.cancelEditClass();
 
-      expect(component.selectedSymbolsByName).toBeNull();
+      expect(component.editingClass).toBeNull();
       expect(component.deletedAISymbolIds()).toEqual(new Set<string>());
     });
   });
@@ -220,7 +304,7 @@ describe('AiSymbolsLibraryComponent', () => {
     it('should do nothing if no symbols are selected', () => {
       createComponent();
 
-      component.selectedSymbolsByName = null;
+      component.editingClass = null;
       component.deletedAISymbolIds.set(new Set(['1', '2', '3']));
 
       component.saveChanges();
@@ -230,7 +314,8 @@ describe('AiSymbolsLibraryComponent', () => {
 
     it('should save changes and reset selected symbols by name and deletedAISymbolIds', () => {
       createComponent();
-      component.selectedSymbolsByName = {
+      component.editingClass = {
+        category: AutocountAICategory.Communications,
         name: 'Symbol A',
         symbols: [
           { id: '1', name: 'Symbol A', category: AutocountAICategory.SwitchesAndSensors, iconUrl: 'url1' },
@@ -242,17 +327,18 @@ describe('AiSymbolsLibraryComponent', () => {
 
       expect(autocountApi.deleteAISymbols).toHaveBeenCalledWith(['1', '2', '3']);
 
-      expect(component.selectedSymbolsByName).toBeNull();
+      expect(component.editingClass).toBeNull();
       expect(component.deletedAISymbolIds()).toEqual(new Set<string>());
     });
 
     it('should do nothing if there are no symbol changes', () => {
       createComponent();
-      component.selectedSymbolsByName = {
+      component.editingClass = {
+        category: AutocountAICategory.SwitchesAndSensors,
         name: 'Symbol A',
         symbols: [
           { id: '1', name: 'Symbol A', category: AutocountAICategory.SwitchesAndSensors, iconUrl: 'url1' },
-          { id: '2', name: 'Symbol A', category: AutocountAICategory.OutletsAndReceptacles, iconUrl: 'url2' },
+          { id: '2', name: 'Symbol A', category: AutocountAICategory.SwitchesAndSensors, iconUrl: 'url2' },
         ],
       };
       component.deletedAISymbolIds.set(new Set<string>());
@@ -260,11 +346,12 @@ describe('AiSymbolsLibraryComponent', () => {
       component.saveChanges();
 
       expect(autocountApi.deleteAISymbols).not.toHaveBeenCalled();
-      expect(component.selectedSymbolsByName).toEqual({
+      expect(component.editingClass).toEqual({
+        category: AutocountAICategory.SwitchesAndSensors,
         name: 'Symbol A',
         symbols: [
           { id: '1', name: 'Symbol A', category: AutocountAICategory.SwitchesAndSensors, iconUrl: 'url1' },
-          { id: '2', name: 'Symbol A', category: AutocountAICategory.OutletsAndReceptacles, iconUrl: 'url2' },
+          { id: '2', name: 'Symbol A', category: AutocountAICategory.SwitchesAndSensors, iconUrl: 'url2' },
         ],
       });
       expect(component.deletedAISymbolIds()).toEqual(new Set<string>());
@@ -298,7 +385,7 @@ describe('AiSymbolsLibraryComponent', () => {
       jest.spyOn(autocountApi, 'AISymbols').mockImplementation(signal(testSymbols));
       createComponent();
 
-      expect(component.filteredAiSymbolsByCategory().length).toBe(2);
+      expect(component.filteredAiSymbolCategories().length).toBe(2);
     });
 
     it('should show all symbols in a category when the category label matches the search', () => {
@@ -306,10 +393,10 @@ describe('AiSymbolsLibraryComponent', () => {
       createComponent();
 
       component.searchText.set('communications');
-      const result = component.filteredAiSymbolsByCategory();
+      const result = component.filteredAiSymbolCategories();
 
       expect(result.length).toBe(1);
-      expect(result[0].symbolsByName.length).toBe(2);
+      expect(result[0].classes.length).toBe(2);
     });
 
     it('should filter to matching symbols only when the category label does not match', () => {
@@ -317,11 +404,11 @@ describe('AiSymbolsLibraryComponent', () => {
       createComponent();
 
       component.searchText.set('cable');
-      const result = component.filteredAiSymbolsByCategory();
+      const result = component.filteredAiSymbolCategories();
 
       expect(result.length).toBe(1);
-      expect(result[0].symbolsByName.length).toBe(1);
-      expect(result[0].symbolsByName[0].name).toBe('Cable Tray');
+      expect(result[0].classes.length).toBe(1);
+      expect(result[0].classes[0].name).toBe('Cable Tray');
     });
 
     it('should exclude categories with no matching symbols or label', () => {
@@ -330,7 +417,7 @@ describe('AiSymbolsLibraryComponent', () => {
 
       component.searchText.set('test');
 
-      expect(component.filteredAiSymbolsByCategory()).toEqual([]);
+      expect(component.filteredAiSymbolCategories()).toEqual([]);
     });
 
     it('should filter case insensitive', () => {
@@ -339,7 +426,7 @@ describe('AiSymbolsLibraryComponent', () => {
 
       component.searchText.set('cABLE');
 
-      expect(component.filteredAiSymbolsByCategory()[0].symbolsByName[0].name).toBe('Cable Tray');
+      expect(component.filteredAiSymbolCategories()[0].classes[0].name).toBe('Cable Tray');
     });
   });
 
@@ -351,6 +438,55 @@ describe('AiSymbolsLibraryComponent', () => {
       component.clearSearch();
 
       expect(component.searchText()).toBe('');
+    });
+  });
+
+  describe('checkClass', () => {
+    it('should mark class as checked and keep other class unchanged', () => {
+      jest.spyOn(autocountApi, 'AISymbols').mockImplementation(
+        signal([
+          { id: '1', name: 'Class A', category: AutocountAICategory.Communications, iconUrl: 'url1' },
+          { id: '2', name: 'Class B', category: AutocountAICategory.FireAlarm, iconUrl: 'url2' },
+        ])
+      );
+      createComponent();
+
+      const classToCheck = component
+        .filteredAiSymbolCategories()
+        .flatMap((category) => category.classes)
+        .find((symbolClass) => symbolClass.name === 'Class A') as AISymbolClass;
+
+      component.checkClass(classToCheck);
+
+      const updatedClasses = component.filteredAiSymbolCategories().flatMap((category) => category.classes);
+      expect(updatedClasses.find((symbolClass) => symbolClass.name === 'Class A')?.checked).toBe(true);
+      expect(updatedClasses.find((symbolClass) => symbolClass.name === 'Class B')?.checked).toBeUndefined();
+    });
+
+    it('should uncheck class when it is already checked', () => {
+      jest.spyOn(autocountApi, 'AISymbols').mockImplementation(
+        signal([
+          { id: '1', name: 'Class A', category: AutocountAICategory.Communications, iconUrl: 'url1' },
+          { id: '2', name: 'Class B', category: AutocountAICategory.FireAlarm, iconUrl: 'url2' },
+        ])
+      );
+      createComponent();
+
+      const classToToggle = component
+        .filteredAiSymbolCategories()
+        .flatMap((category) => category.classes)
+        .find((symbolClass) => symbolClass.name === 'Class A') as AISymbolClass;
+
+      component.checkClass(classToToggle);
+      const updatedClassToToggle = component
+        .filteredAiSymbolCategories()
+        .flatMap((category) => category.classes)
+        .find((symbolClass) => symbolClass.name === 'Class A') as AISymbolClass;
+      component.checkClass(updatedClassToToggle);
+
+      const updatedClasses = component.filteredAiSymbolCategories().flatMap((category) => category.classes);
+      expect(updatedClasses.find((symbolClass) => symbolClass.name === 'Class A')?.checked).toBe(false);
+      expect(updatedClasses.find((symbolClass) => symbolClass.name === 'Class B')?.checked).toBeUndefined();
     });
   });
 
@@ -399,7 +535,7 @@ describe('AiSymbolsLibraryComponent', () => {
         );
       createComponent();
 
-      component.checkSymbolByName(component.filteredAiSymbolsByCategory()[0].symbolsByName[0]);
+      jest.spyOn(component, 'hasCheckedClasses').mockReturnValue(true);
 
       component.toggleMoveMenu();
       expect(component.isMoveMenuOpen).toBe(true);
@@ -432,8 +568,8 @@ describe('AiSymbolsLibraryComponent', () => {
         ])
       );
       createComponent();
+      component.checkClass(component.filteredAiSymbolCategories()[0].classes[0]);
 
-      component.checkSymbolByName(component.filteredAiSymbolsByCategory()[0].symbolsByName[0]);
       const options = component.moveCategoryOptions();
 
       const selectedCategoryOption = options.find((option) => option.value === AutocountAICategory.Communications);
@@ -449,7 +585,7 @@ describe('AiSymbolsLibraryComponent', () => {
       createComponent();
       component.isMoveMenuOpen = true;
 
-      component.moveSelectedClassesToCategory(ScheduleCategory.ConduitsAndRaceways);
+      component.moveSelectedClassesToCategory(AutocountAICategory.ConduitsAndRaceways);
 
       expect(autocountApi.patchAISymbols).not.toHaveBeenCalled();
       expect(component.isMoveMenuOpen).toBe(false);
@@ -466,15 +602,93 @@ describe('AiSymbolsLibraryComponent', () => {
       createComponent();
       component.isMoveMenuOpen = true;
 
-      component.checkSymbolByName(component.filteredAiSymbolsByCategory()[0].symbolsByName[0]);
+      jest.spyOn(component, 'getCheckedClasses').mockReturnValue([
+        {
+          category: AutocountAICategory.Communications,
+          name: 'Class A',
+          checked: true,
+          symbols: [
+            { id: '1', name: 'Class A', category: AutocountAICategory.Communications, iconUrl: 'url1' },
+            { id: '2', name: 'Class A', category: AutocountAICategory.Communications, iconUrl: 'url2' },
+          ],
+        },
+      ]);
 
-      component.moveSelectedClassesToCategory(ScheduleCategory.Pipes);
+      component.moveSelectedClassesToCategory(AutocountAICategory.Pipes);
 
       expect(autocountApi.patchAISymbols).toHaveBeenCalledWith({
         symbolsIds: ['1', '2'],
-        category: ScheduleCategory.Pipes,
+        category: AutocountAICategory.Pipes,
       });
       expect(component.isMoveMenuOpen).toBe(false);
+    });
+  });
+
+  describe('onSaveClassName', () => {
+    it('should do nothing when no class is being edited', () => {
+      createComponent();
+      component.editingClass = null;
+
+      component.onSaveClassName('New Name');
+
+      expect(autocountApi.patchAISymbols).not.toHaveBeenCalled();
+    });
+
+    it('should not patch symbols when trimmed name does not change', () => {
+      createComponent();
+      component.editingClass = {
+        category: AutocountAICategory.Communications,
+        name: 'Class A',
+        symbols: [
+          { id: '1', name: 'Class A', category: AutocountAICategory.Communications, iconUrl: 'url1' },
+          { id: '2', name: 'Class A', category: AutocountAICategory.Communications, iconUrl: 'url2' },
+        ],
+      };
+
+      component.onSaveClassName('  Class A  ');
+
+      expect(autocountApi.patchAISymbols).not.toHaveBeenCalled();
+      expect(component.editingClass.name).toBe('Class A');
+    });
+
+    it('should patch symbols and update class name when trimmed name changes', () => {
+      createComponent();
+      component.editingClass = {
+        category: AutocountAICategory.Communications,
+        name: 'Class A',
+        symbols: [
+          { id: '1', name: 'Class A', category: AutocountAICategory.Communications, iconUrl: 'url1' },
+          { id: '2', name: 'Class A', category: AutocountAICategory.Communications, iconUrl: 'url2' },
+        ],
+      };
+
+      component.onSaveClassName('  Class B  ');
+
+      expect(autocountApi.patchAISymbols).toHaveBeenCalledWith({
+        symbolsIds: ['1', '2'],
+        name: 'Class B',
+      });
+      expect(component.editingClass.name).toBe('Class B');
+    });
+
+    it('should patch symbols with empty string when name is only whitespace', () => {
+      createComponent();
+      component.editingClass = {
+        category: AutocountAICategory.FireAlarm,
+        name: 'Class Z',
+        symbols: [
+          { id: '7', name: 'Class Z', category: AutocountAICategory.FireAlarm, iconUrl: 'url7' },
+          { id: '8', name: 'Class Z', category: AutocountAICategory.FireAlarm, iconUrl: 'url8' },
+        ],
+      };
+
+      component.onSaveClassName('   ');
+
+      expect(autocountApi.patchAISymbols).toHaveBeenCalledWith({
+        symbolsIds: ['7', '8'],
+        name: '',
+      });
+      expect(component.editingClass.name).toBe('');
     });
   });
 
@@ -485,6 +699,17 @@ describe('AiSymbolsLibraryComponent', () => {
 
       const event = new MouseEvent('click');
       Object.defineProperty(event, 'target', { value: document.createElement('div') });
+      component.onDocumentClick(event);
+
+      expect(component.isMoveMenuOpen).toBe(false);
+    });
+
+    it('should close move menu when click target is null', () => {
+      createComponent();
+      component.isMoveMenuOpen = true;
+
+      const event = new MouseEvent('click');
+      Object.defineProperty(event, 'target', { value: null });
       component.onDocumentClick(event);
 
       expect(component.isMoveMenuOpen).toBe(false);

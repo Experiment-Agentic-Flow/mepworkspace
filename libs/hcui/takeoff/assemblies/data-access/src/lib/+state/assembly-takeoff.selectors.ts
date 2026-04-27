@@ -82,3 +82,5 @@ export const getIsAssemblyDefinitionChanged = createSelector(getAssemblyTakeoffS
       state.assemblyChanges.deletedComponentIds.length > 0);
   return result;
 });
+
+export const getAssemblyCategory = createSelector(getAssemblyTakeoffState, (state: AssemblyTakeoffState) => state.assemblyCategory);
