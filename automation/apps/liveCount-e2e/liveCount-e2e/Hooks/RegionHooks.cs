@@ -1,4 +1,5 @@
 using liveCount_e2e.Helper;
+using liveCount_e2e.Pages.LiveCountStudio;
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
@@ -14,7 +15,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 // Uncomment the line below to run local sequential tests
-//[assembly: CollectionBehavior(DisableTestParallelization = true)]
+[assembly: CollectionBehavior(DisableTestParallelization = true)]
 
 namespace liveCount_e2e.Hooks
 {
@@ -112,7 +113,7 @@ namespace liveCount_e2e.Hooks
 
       // Create LiveCountWebDriverManager and store in ScenarioContext
       // This ensures LoginSteps uses the SAME manager instance
-      var liveCountManager = new LiveCountWebDriverManager(webDriverManager);
+      var liveCountManager = new LiveCountWebDriverManager(webDriverManager, scenarioContext);
       scenarioContext.Set(liveCountManager, "LiveCountWebDriverManager");
 
       // START DRIVER
@@ -130,7 +131,7 @@ namespace liveCount_e2e.Hooks
       ProjectsPage projectsPage = new ProjectsPage(webDriverManager);
       WaitHelper waitHelper = new WaitHelper(webDriverManager);
       Spinners spinners = new Spinners(webDriverManager);
-
+      LiveCountStudioPage liveCountStudioPage = new LiveCountStudioPage(webDriverManager);
       // Execute login
       LoginOrchestratorHelper.PerformLogin(
         featureContext,
@@ -140,7 +141,9 @@ namespace liveCount_e2e.Hooks
         scenarioRegionIndustry,
         projectsPage,
         waitHelper,
-        spinners);
+        spinners,
+        liveCountStudioPage
+        );
     }
 
     #endregion BeforeScenario
@@ -175,7 +178,7 @@ namespace liveCount_e2e.Hooks
       }
       else
       {
-        var liveCountManager = new LiveCountWebDriverManager(webDriverManager);
+        var liveCountManager = new LiveCountWebDriverManager(webDriverManager, _scenarioContext);
         liveCountManager.ReleaseLiveCountSession();
       }
     }
