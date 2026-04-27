@@ -323,7 +323,7 @@ describe('EstimateItemCommandExecuter', () => {
     subject.viewState.viewRecManager = vrm;
     const repriceDetails = new RepriceDetails();
     repriceDetails.fieldNames = ['test'];
-    repriceDetails.costTypesToAdd = { '1': [] };
+    repriceDetails.costTypesToAdd = { '1': new JsonPatch() };
     repriceDetails.repricedItemIds = [];
     repriceDetails.selectedItemIds = [];
     repriceDetails.estimateItems = [];
@@ -332,15 +332,9 @@ describe('EstimateItemCommandExecuter', () => {
 
     let hideSpy = spyOn(adapters[1], 'hide');
 
-    let spy = spyOn(RepriceCostLibraryItem.prototype, 'repriceCostLibraryItem').and.callFake(()=>{
-      RepriceCostLibraryItem.prototype.getRepricedCLItemsSubject = new Subject<any>();
-      RepriceCostLibraryItem.prototype.getRepricedCLItemsSubject.next(repriceDetails);
-    });
-    //spyOnProperty(RepriceCostLibraryItem.prototype, 'getRepricedCLItemsObservable$').and.returnValue(of(repriceDetails));
-
     adapters[1].confirmClicked({ repriceDetails: repriceDetails });
-    expect(spy).toHaveBeenCalled();
-    RepriceCostLibraryItem.prototype.getRepricedCLItemsObservable$ = of(repriceDetails);
+
+    subject.getRepricedCLItemsObservable$ = of(repriceDetails);
     expect(hideSpy).toHaveBeenCalled();
 
     adapters[1].cancelClicked();

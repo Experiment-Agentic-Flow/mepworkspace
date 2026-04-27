@@ -1,6 +1,6 @@
 import { CostLibraryItemService,CostLibraryDto,ItemDto, CostLibrary } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { ConversionUnitKey, CostItemFlags } from '@hcworkspace/ecui/shared/cost-types/model';
-import { FieldPath } from '@hcworkspace/ecui/utils-common';
+import { FieldPath, JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { ColumnInfo, DataType, SimpleColumnInfo } from '@hcworkspace/ecui/utils-common-model';
 import { Estimate, EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { Subject } from 'rxjs';
@@ -20,27 +20,22 @@ export class RepriceEstimateItem {
   costCenterId: string;
   originalCLId: string;
   repriceComplete = false;
-  private readonly _modalAdapters: ModalAdapter[];
-  private getRepricedEstItemsSubject = new Subject<any>();
-  public getRepricedEstItemsObservable$ = this.getRepricedEstItemsSubject.asObservable();  
+  
   deletedItemColumnInfos: ColumnInfo[] = [];
   deletedItemColumnHeadersLogic: SortingColumnHeadersLogic<DeletedRepricingItem>;
   costLibraries: CostLibraryDto[] = [];
   items:ItemDto[] =[];
-  private unsubscribe = new Subject<void>();
+  private getRepricedEstItemsSubject = new Subject<RepriceDetails>();
 
-  constructor(public itemService: CostLibraryItemService ,
-    modalAdapters: ModalAdapter[], public translation: TranslocoService) {
-    this._modalAdapters = modalAdapters;
+  constructor(
+    public itemService: CostLibraryItemService,
+    public modalAdapters: ModalAdapter[], 
+    public translation: TranslocoService) {
     this.deletedItemColumnHeadersLogic = new SortingColumnHeadersLogic<DeletedRepricingItem>();
   }
 
-  clearSubscriptions() {
-    this.unsubscribe.next();
-    this.unsubscribe.complete();
-  }
-
-  applyRepricing(data: RepriceDetails, estimate: Estimate, costLibraries: CostLibrary[]) {
+  applyRepricing(data: RepriceDetails, getRepricedEstItemsSubject: Subject<RepriceDetails>, estimate: Estimate, costLibraries: CostLibrary[]) {
+    this.getRepricedEstItemsSubject = getRepricedEstItemsSubject;
     this.estimate = estimate;
     this.costLibraries = costLibraries;
     this.getToRepriceEstimateItemDetails(data);
@@ -74,7 +69,7 @@ export class RepriceEstimateItem {
 
             deletedItems.push( deletedItem);
          });
-         const modalAdapter = this._modalAdapters?.find((ma) => ma.id === 'tableModal');
+         const modalAdapter = this.modalAdapters?.find((ma) => ma.id === 'tableModal');
          if (modalAdapter) {
            this.createColumnInfos();
            this.deletedItemColumnHeadersLogic.rows = deletedItems;
@@ -132,7 +127,7 @@ export class RepriceEstimateItem {
               ];
 
               data1.okText = this.translation.translate('ok');
-              const modalAdapter = this._modalAdapters?.find((ma) => ma.id === 'simpleModal');
+              const modalAdapter = this.modalAdapters?.find((ma) => ma.id === 'simpleModal');
               if (modalAdapter) {
                   modalAdapter.init(data1);
                   modalAdapter.show();
@@ -142,8 +137,9 @@ export class RepriceEstimateItem {
                       result.repricedItemIds = this.repricedItemIds;
                       result.selectedItemIds = this.selectedItemIds;
                       this.getRepricedEstItemsSubject.next(result);
-              };
-            }
+                      this.getRepricedEstItemsSubject.complete();
+                    };
+              }
             }
           } else if (EstimateItem.isWbsItemFieldName(fieldName)) {
             this.wbsRepricing(estimateItem, fieldName, item);
@@ -167,11 +163,13 @@ export class RepriceEstimateItem {
         this.repricedItemIds.push(estimateItem.id);
       }
     }
+
     if (this.repriceComplete) {
       result.estimateItems = this.estimateItems;
       result.repricedItemIds = this.repricedItemIds;
       result.selectedItemIds = this.selectedItemIds;
       this.getRepricedEstItemsSubject.next(result);
+      this.getRepricedEstItemsSubject.complete();
      }
   }
 
@@ -288,6 +286,6 @@ export class RepriceDetails {
   originalCLId: string;
   costCenterId: string;
   toShowSnackBar: boolean;
-  itemsToUpdate: { [itemId: string]: object[] };
-  costTypesToAdd: { [itemId: string]: object[] };
+  itemsToUpdate: { [itemId: string]: JsonPatch };
+  costTypesToAdd: { [itemId: string]: JsonPatch };
 }

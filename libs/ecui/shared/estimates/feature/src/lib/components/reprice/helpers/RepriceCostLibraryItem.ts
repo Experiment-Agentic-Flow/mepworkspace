@@ -19,10 +19,10 @@ export class RepriceCostLibraryItem {
   itemRepriced: boolean = false;
   costCenterId: string;
   originalCLId: string;
-  itemsToUpdate: { [itemId: string]: { op: string, path: string, value?: any, from?: string}[] };
+  itemsToUpdate: { [itemId: string]: JsonPatch };
   itemPatches = new JsonPatch();
   costTypesPatches = new JsonPatch();
-  costTypesToAdd: { [itemId: string]: object[] };
+  costTypesToAdd: { [itemId: string]: JsonPatch };
   costTypes: CostTypeVM[] = [];
   repricedItemIds: string[] = [];
   selectedItemIds: string[] = [];
@@ -30,9 +30,7 @@ export class RepriceCostLibraryItem {
   estimate: Estimate;
   items:ItemDto[];
   costCenterSelectionInfoList: selectionInfo[];
-  private readonly _modalAdapters: ModalAdapter[];
-  public getRepricedCLItemsSubject = new Subject<any>();
-  public getRepricedCLItemsObservable$ = this.getRepricedCLItemsSubject.asObservable();
+  private getRepricedCLItemsSubject = new Subject<RepriceDetails>();
 
   estimateItemIndexSubject = new Subject<number>();
   estimateItemIndexObservable$ = this.estimateItemIndexSubject.asObservable();
@@ -42,20 +40,16 @@ export class RepriceCostLibraryItem {
   isItemCostCenterDeleted = false;
   deletedItemColumnInfos: ColumnInfo[] = [];
   deletedItemColumnHeadersLogic: SortingColumnHeadersLogic<DeletedRepricingItem>;
-  private unsubscribe = new Subject<void>();
 
-  constructor(public itemService: CostLibraryItemService,
-    modalAdapters: ModalAdapter[], public translation: TranslocoService) {
-    this._modalAdapters = modalAdapters;
+  constructor(
+    public itemService: CostLibraryItemService,
+    public modalAdapters: ModalAdapter[], 
+    public translation: TranslocoService) {
     this.deletedItemColumnHeadersLogic = new SortingColumnHeadersLogic<DeletedRepricingItem>();
   }
 
-  clearSubscriptions() {
-    this.unsubscribe.next();
-    this.unsubscribe.complete();
-  }
-
-  repriceCostLibraryItem(data: RepriceDetails, estimate: Estimate, costLibraries: CostLibrary[]) {
+  applyRepricing(data: RepriceDetails, getRepricedCLItemsSubject: Subject<RepriceDetails>, estimate: Estimate, costLibraries: CostLibrary[]) {
+    //this.getRepricedCLItemsSubject = getRepricedCLItemsSubject;
     this.estimate = estimate
     this.costLibraries = costLibraries;
     this.costTypes = this.estimate.costTypes.map((ct) => CostTypeVM.fromDto(ct.toDto() as CostTypeDto));
@@ -92,7 +86,7 @@ export class RepriceCostLibraryItem {
 
       const deletedClItems = items ? this.estimateItems.filter((estItemFields)=> 
       items.findIndex(fields=>fields.id === estItemFields.costLibraryItemId) === -1) : this.estimateItems;   
-      if(deletedClItems.length > 0){
+      if (deletedClItems.length > 0){
        let deletedItems: DeletedRepricingItem[] =[];        
        deletedClItems.forEach(deletedClItem => {
            let deletedItem = new DeletedRepricingItem();
@@ -103,7 +97,8 @@ export class RepriceCostLibraryItem {
 
            deletedItems.push( deletedItem);
         });
-        const modalAdapter = this._modalAdapters?.find((ma) => ma.id === 'tableModal');
+
+        const modalAdapter = this.modalAdapters?.find((ma) => ma.id === 'tableModal');
         if (modalAdapter) {
           this.createColumnInfos();
           this.deletedItemColumnHeadersLogic.rows = deletedItems;
@@ -115,15 +110,16 @@ export class RepriceCostLibraryItem {
             confirmButton:this.translation.translate<string>("continueButton"),
             cancelButton:this.translation.translate<string>("cancelButton")
           };
-        modalAdapter.init(deletedData);
-        modalAdapter.show();
-        modalAdapter.confirmClicked = ()=>{
-          modalAdapter.hide();
-          if (this.items) this.updateItems(data);
-        }
-        modalAdapter.cancelClicked=()=>{
-          modalAdapter.hide();
-        }
+          
+          modalAdapter.init(deletedData);
+          modalAdapter.show();
+          modalAdapter.confirmClicked = ()=>{
+            modalAdapter.hide();
+            if (this.items) this.updateItems(data);
+          }
+          modalAdapter.cancelClicked=()=>{
+            modalAdapter.hide();
+          }
         }
       }
       else{
@@ -178,7 +174,7 @@ export class RepriceCostLibraryItem {
       }
     }
 
-    this.estimateItemIndexObservable$.pipe(takeUntil(this.unsubscribe)).subscribe((index) => {
+    this.estimateItemIndexObservable$.subscribe((index) => {
       if (this.estimateItems && this.estimateItems[index]) {
         this.itemPatches = new JsonPatch();
         const estimateItem = this.estimateItems[index];
@@ -246,7 +242,7 @@ export class RepriceCostLibraryItem {
       sourceInfo: sourceInfo,
       popupMessage: this.translation.translate<string>("estimates.estimate.chooseCostCenterPopup.chooseCostCenterDescription", { costLibrary: "<b>" + sourceInfo.sourceName + "</b>" })
     };
-    const modalAdapter = this._modalAdapters?.find((ma) => ma.id === 'selectModal');
+    const modalAdapter = this.modalAdapters?.find((ma) => ma.id === 'selectModal');
     if (modalAdapter) {
       modalAdapter.confirmClicked = (selectionInfo: selectionInfo[]) => {
         this.costCenterSelectionInfoList.push(selectionInfo[0]);
@@ -278,6 +274,7 @@ export class RepriceCostLibraryItem {
   getNextEstimateItem() {
     this.estimateItemIndex++;
     if (this.estimateItemIndex === this.estimateItems.length) {
+      this.estimateItemIndexSubject.complete();
       this.costItemsRepriced = true;
       this.repriceComplete();
     }
@@ -325,13 +322,13 @@ export class RepriceCostLibraryItem {
         this.repricedItemIds.push(estimateItem.id);
       }
       if (this.itemsToUpdate[estimateItem.costLibraryItemId]) {
-        this.itemsToUpdate[estimateItem.costLibraryItemId].push(...this.itemPatches.items);
+        this.itemsToUpdate[estimateItem.costLibraryItemId].items.push(...this.itemPatches.items);
       }
       else {
-        this.itemsToUpdate[estimateItem.costLibraryItemId] = this.itemPatches.items;
+        this.itemsToUpdate[estimateItem.costLibraryItemId] = this.itemPatches;
       }
       if (this.costTypesToAdd) {
-        this.costTypesToAdd[estimateItem.costLibraryItemId] = this.costTypesPatches.items;
+        this.costTypesToAdd[estimateItem.costLibraryItemId] = this.costTypesPatches;
       }
     }
   }
@@ -346,6 +343,7 @@ export class RepriceCostLibraryItem {
       result.costTypesToAdd = this.costTypesToAdd;
 
       this.getRepricedCLItemsSubject.next(result);
+      this.getRepricedCLItemsSubject.complete();
     }
   }
 
