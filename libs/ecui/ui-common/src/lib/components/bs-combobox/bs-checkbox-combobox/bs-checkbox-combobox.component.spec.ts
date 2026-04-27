@@ -46,7 +46,7 @@ describe(BsCheckBoxComboBoxComponent.name, () => {
   describe('checkBoxClicked', () => {
     it('should work with items', () => {
       component.selectAllItem = undefined;
-      component.checkedItemIds= [];
+      component.checkedItemIds = [];
       component.checkBoxClicked(undefined);
       fixture.detectChanges();
 
@@ -122,7 +122,7 @@ describe(BsCheckBoxComboBoxComponent.name, () => {
       fixture.detectChanges();
       expect(component.checkedItemIds.length).toEqual(0);
 
-      component.itemsSource =[];
+      component.itemsSource = [];
       component.setIncludeSelectAllOption = {id:"All", name: 'All'};
       expect(component.selectAllItem).toBeDefined();
       expect(component.itemsSource.length).toBe(0);
@@ -263,7 +263,7 @@ describe(BsCheckBoxComboBoxComponent.name, () => {
 
       component.itemsSource = [{ id: 1, name: 'Name1' }, { id: 2, name: 'Name2' }, { id: 3, name: 'Name3' }]
       component.ngOnChanges({
-        itemsSource: <any>{ currentValue: [{ id: 1, name: 'Name1' }, { id: 2, name: 'Name2' }, { id: 3, name: 'Name3' }]  }
+        itemsSource: <any>{ currentValue: [{ id: 1, name: 'Name1' }, { id: 2, name: 'Name2' }, { id: 3, name: 'Name3' }] }
       });
       expect(component.items.length).toEqual(3);
     });

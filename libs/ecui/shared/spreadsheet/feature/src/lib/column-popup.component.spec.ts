@@ -22,10 +22,10 @@ describe(ColumnPopupComponent.name, () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
-        HttpClientModule, 
+        HttpClientModule,
         ColumnPopupComponent
       ],
       providers: [
@@ -45,10 +45,10 @@ describe(ColumnPopupComponent.name, () => {
 
   it('should create and init', () => {
     expect(component).toBeTruthy();
-    
+
     const helper = new TestHelper(fixture.debugElement);
     //const view = ViewInfo.create(ViewInfoType.User, 'UV1', '1');
-    const columns: ViewColumnInfo[]  = [ new ViewColumnInfo("total", "Total", DataType.String)];
+    const columns: ViewColumnInfo[] = [ new ViewColumnInfo("total", "Total", DataType.String)];
     component.init(ColumnInfoOperations.EditColumnLabel, columns[0], 0);
     fixture.detectChanges();
 
@@ -69,7 +69,7 @@ describe(ColumnPopupComponent.name, () => {
     component.name.value = "0123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789a";
     expect(component.validateNameKey()).toBeFalsy();
 
-    component.name.value= undefined;
+    component.name.value = undefined;
     expect(component.okDisabled).toBeTruthy();
   });
 
@@ -123,14 +123,14 @@ describe(ColumnPopupComponent.name, () => {
       new ViewColumnInfo("taxable", "Taxable", DataType.Boolean),
       new ViewColumnInfo("date", "Date", DataType.Date)
     ];
-    
+
     columns[1].format = 'V12';
     component.columnFormat.fieldFormatMode = FieldFormatMode.NumberVariableDecimal;
     component.init(ColumnInfoOperations.EditColumnFormat, columns[1], 1);
     component.formatChanged('Number.4');
     component.formatDecimalChanged('Decimal.16');
     component.formatDecimalChanged('Decimal');
-    ['left' as AlignText, 'right'as AlignText, 'center' as AlignText].forEach(key => component.formatAlignmentChanged(key));
+    ['left' as AlignText, 'right' as AlignText, 'center' as AlignText].forEach(key => component.formatAlignmentChanged(key));
     component.onOk();
     component.formatChanged('Number.9');
     component.init(ColumnInfoOperations.EditColumnFormat, columns[2], 2);
@@ -181,9 +181,10 @@ describe(ColumnPopupComponent.name, () => {
     component.onKeyDown({ key: KeyboardEventKey.Space } as KeyboardEvent);
   })
   it('else part for formatAlignmentChanged', () => {
-    component.operation =undefined;
+    component.operation = undefined;
     component.formatChanged('Number.4');
     component.formatDateTimeChanged("a");
     component.formatDecimalChanged('Decimal.16');
-    ['left' as AlignText, 'right'as AlignText, 'center' as AlignText].forEach(key => component.formatAlignmentChanged(key));})
+    ['left' as AlignText, 'right' as AlignText, 'center' as AlignText].forEach(key => component.formatAlignmentChanged(key));
+  })
 });

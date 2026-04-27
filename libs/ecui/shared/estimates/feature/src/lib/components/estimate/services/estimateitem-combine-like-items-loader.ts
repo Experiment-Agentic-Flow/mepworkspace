@@ -26,10 +26,10 @@ export class EstimateItemCombineLikeItemsLoader {
     ];
 
     const copyIfIdenticalCostItemLaborEquipmentFieldNames: (keyof CostItem)[] = [
-      CostItem.nameof("code"),  // crew/fleet
+      CostItem.nameof("code"), // crew/fleet
       CostItem.nameof("rate"),
       CostItem.nameof("rateAdjusted")
-    ];    
+    ];
 
     const copyIfIdenticalCostItemMaterialFieldNames: (keyof CostItem)[] = [
       CostItem.nameof("conversion"),
@@ -38,13 +38,13 @@ export class EstimateItemCombineLikeItemsLoader {
       CostItem.nameof("quantityAdjusted"),
       CostItem.nameof("rate"),
       CostItem.nameof("rateAdjusted")
-    ];      
+    ];
 
     // for all cost types
     const copyIfIdenticalCostItemFieldNames: (keyof CostItem)[] = [
       CostItem.nameof("quantityAdjustment"),
       CostItem.nameof("costAdjustment")
-    ];  
+    ];
 
     copyIfIdenticalEstimateItemFieldNames.forEach((fieldName) => {
       copyIfIdenticalFieldNames.push(fieldName);

@@ -9,10 +9,11 @@ export class UnitSystemDto {
     this.systemName = systemName;
 
     this.systemIndex = UnitSystemIndex.None;
-    if (this.systemName == UnitSystemName.Metric && this.systemIndex != UnitSystemIndex.Metric)
+    if (this.systemName == UnitSystemName.Metric && this.systemIndex != UnitSystemIndex.Metric) {
       this.systemIndex = UnitSystemIndex.Metric;
-    else if (this.systemName == UnitSystemName.USCustomary && this.systemIndex != UnitSystemIndex.USCustomary)
+    } else if (this.systemName == UnitSystemName.USCustomary && this.systemIndex != UnitSystemIndex.USCustomary) {
       this.systemIndex = UnitSystemIndex.USCustomary;
+    }
   }
 }
 

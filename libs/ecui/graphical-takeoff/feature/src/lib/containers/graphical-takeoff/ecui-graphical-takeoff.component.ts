@@ -95,7 +95,7 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.annotationsApi.persistGroups(data);
       });
 
-     effect(() => {
+    effect(() => {
       const isTakeoffCalculatorPanelOpen = this.toggler.isTakeoffCalculatorPanelOpen();
       if (isTakeoffCalculatorPanelOpen) {
         this.sharedGraphicalTakeoffApi.setRightCanvasPanel({
@@ -261,14 +261,16 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
       data.width = '560px';
 
       data.title = this.translation.translate('canvasSidePanel.cantLinkAnnotationTitle');
-      if (unit && annotationUnitTypeName)
+      if (unit && annotationUnitTypeName) {
         data.paragraphs = [
           this.translation.translate('canvasSidePanel.cantLinkAnnotationDescriptionUnitMismatch', {
             unit: unit,
             annotationUnitTypeName: annotationUnitTypeName,
           }),
         ];
-      else data.paragraphs = [this.translation.translate('canvasSidePanel.cantLinkAnnotationDescription')];
+      } else {
+        data.paragraphs = [this.translation.translate('canvasSidePanel.cantLinkAnnotationDescription')];
+      }
 
       data.okText = this.translation.translate('ok');
 

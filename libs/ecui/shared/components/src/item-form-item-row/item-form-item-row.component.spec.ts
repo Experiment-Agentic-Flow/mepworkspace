@@ -37,7 +37,7 @@ import { WbsItem as WbsItemEst } from '@hcworkspace/ecui/shared/estimates/featur
 import { TestHelper } from '@hcworkspace/ecui/ui-common';
 import { FieldPath, RepositoryByKey, TextInputRules, TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
 import { DataEntryMode, DataType } from '@hcworkspace/ecui/utils-common-model';
-import { TextInputLogic, TextInputLogicMode, UiCommonModule, SnackbarEntryMessageType, SnackbarEntryActionType, SnackbarService  } from '@hcworkspace/ecui/ui-common';
+import { TextInputLogic, TextInputLogicMode, UiCommonModule, SnackbarEntryMessageType, SnackbarEntryActionType, SnackbarService } from '@hcworkspace/ecui/ui-common';
 import { KeyQuantityType } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
 import { WbsHierarchy, WbsItem, WbsType } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { WbsTypeDto } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
@@ -70,7 +70,7 @@ describe(ItemFormItemRowComponent.name, () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         TranslocoLocaleModule,
@@ -80,7 +80,7 @@ describe(ItemFormItemRowComponent.name, () => {
       ],
       providers: [
         { provide: Store },
-        { provide: UnitRepository, useFactory: () => unitRepositoryStub },        
+        { provide: UnitRepository, useFactory: () => unitRepositoryStub },
         { provide: ItemFormItemRowComponent, useFactory: () => createComponentStub },
         { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://service/costlibraries' } },
         provideZoneChangeDetection()
@@ -159,14 +159,14 @@ describe(ItemFormItemRowComponent.name, () => {
     });
 
     let column = {
-       fieldDisplayName: 'WBS',
-        fieldName: ItemFieldNames.wbsTypes,
-        dataType: DataType.Object,
-        format: '',
-        align: 'left',
-        width: '19%',
-        dataEntryMode: DataEntryMode.CheckboxComboBox
-      };
+      fieldDisplayName: 'WBS',
+      fieldName: ItemFieldNames.wbsTypes,
+      dataType: DataType.Object,
+      format: '',
+      align: 'left',
+      width: '19%',
+      dataEntryMode: DataEntryMode.CheckboxComboBox
+    };
 
     component.columnInfos.push(<any>column);
   });
@@ -197,8 +197,11 @@ describe(ItemFormItemRowComponent.name, () => {
     component.itemService = new MockCostLibraryItemService() as unknown as CostLibraryItemService;
 
     component.fieldChanged.subscribe((fg: { itemRow: ItemRow; item: Item; values: Object }) => {
-      if (fieldName) expect(fg.values['fieldName'] === 'id' ? 'code' : fg.values['fieldName']).toEqual(fieldName);
-      else expect(fg.values['fieldName']).toEqual(field);
+      if (fieldName) {
+        expect(fg.values['fieldName'] === 'id' ? 'code' : fg.values['fieldName']).toEqual(fieldName);
+      } else {
+        expect(fg.values['fieldName']).toEqual(field);
+      }
     });
 
     fixture.detectChanges();
@@ -391,7 +394,9 @@ describe(ItemFormItemRowComponent.name, () => {
         if (input) {
           const costTypeIds: string[] = [];
           component.itemRow.costItems.forEach(costItem => {
-            if (!costTypeIds.includes(costItem.costType.id)) costTypeIds.push(costItem.costType.id);
+            if (!costTypeIds.includes(costItem.costType.id)) {
+              costTypeIds.push(costItem.costType.id);
+            }
           });
 
           for (let index = 0; index < costTypeIds.length; ++index) {
@@ -426,7 +431,7 @@ describe(ItemFormItemRowComponent.name, () => {
     component.initFromUpdated();
 
     updatedItem.item = new Item();
-    updatedItem.fieldName =  FieldPath.nameof<Item>('code');
+    updatedItem.fieldName = FieldPath.nameof<Item>('code');
     // updatedItem.item = component.itemRow.item;
 
     component.updated$ = of(updatedItem);
@@ -434,7 +439,7 @@ describe(ItemFormItemRowComponent.name, () => {
     component.initFromUpdated();
 
     updatedItem.item.isTaxable = true;
-    component.dataEntryLogics[0].isCustomCheckBoxChecked =true;
+    component.dataEntryLogics[0].isCustomCheckBoxChecked = true;
     updatedItem.fieldName = "isTaxable";
     component.initFromUpdated();
     expect(component.dataEntryLogics[0].isCustomCheckBoxChecked).toBeTruthy();
@@ -595,7 +600,7 @@ describe(ItemFormItemRowComponent.name, () => {
     keyQuantityType.id = '1';
     keyQuantityType.name = 'abc';
     component.itemRow.collections.keyQuantityTypes = [keyQuantityType];
-    
+
     component.itemRow.item.keyQuantityType = '5';
     component.initFromInputs();
     fixture.detectChanges();
@@ -667,7 +672,7 @@ describe(ItemFormItemRowComponent.name, () => {
   it("show snakcbar",()=>{
     component.itemRow = undefined;
     expect(component.item).toBeUndefined();
-    
+
     const snackBar = TestBed.inject(SnackbarService);
     const spy = spyOn(snackBar, 'show');
 
@@ -755,7 +760,7 @@ describe(ItemFormItemRowComponent.name, () => {
   describe("formula", () => {
     const unit1 = UnitWithCode.createBasic("sqft", "sqft", "Area", "Length^2");
     const unit2 = UnitWithCode.createBasic("metre", "metre", "Length", "Length");
-    const unit3 = UnitWithCode.createBasic("ft", "ft", "Length", "Length");  
+    const unit3 = UnitWithCode.createBasic("ft", "ft", "Length", "Length");
     repositoryByKeyForUnits.add(unit1);
     repositoryByKeyForUnits.add(unit2);
     repositoryByKeyForUnits.add(unit3);
@@ -769,7 +774,7 @@ describe(ItemFormItemRowComponent.name, () => {
       const formula1 = { id: "f1", name: "f1", unit: "ft"} as Formula;
       const formula2 = { id: "f2", name: "f2", unit: "metre"} as Formula;
       const formula3 = { id: "f3", name: "f3", unit: "sqft"} as Formula;
-      
+
       component.itemRow.item.takeoffUnit = "ft";
 
       let result = component.getFormulasForSelect([formula1, formula2, formula3]);
@@ -786,7 +791,7 @@ describe(ItemFormItemRowComponent.name, () => {
     const formula1 = { id: "", name: "(none)", unit: ""} as Formula;
     const formula2 = { id: "f2", name: "f2", unit: "metre"} as Formula;
     const logic = component.dataEntryLogics.find(del => del.dataEntryInfo.fieldName === "formulaId");
-    
+
     component.noneItemText = "(None)"
     logic.textInputLogic.setValueDirect(component.noneItemText);
     let result = component.formulaWasSelected(formula1);
@@ -794,6 +799,6 @@ describe(ItemFormItemRowComponent.name, () => {
     expect(logic.textInputLogic.value).toBe("");
 
     result = component.formulaWasSelected(formula2);
-    expect(result).toBe("f2");    
+    expect(result).toBe("f2");
   });
 });

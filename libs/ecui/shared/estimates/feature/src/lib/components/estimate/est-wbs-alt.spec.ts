@@ -16,68 +16,68 @@ import { WbsItemFlags } from "../../data/WbsItemFlags"
 // The primary spec file will export beforeEach functions for secondary to use, so that they have the same setup
 // For the primary, it'd better to use consistent stubs like WbsServiceStub to avoid the copy-and-paste problem
 function onAlternateItemCheckedTest(component: EstimateComponent) {
-    const estimate = component.estimate;
-    let wbsHierarchy = new WbsHierarchy(estimate, "hierId1", "EstWbsHier");
-    let wbsType = new WbsType(estimate, "wbsTypeId1", "EstWbs", "EstWbs");
-    let wbsItem = new WbsItem(estimate, "wbsItemId1", "3000", "Concrete", wbsType);
-    wbsHierarchy.wbsTypeClient = wbsType.wbsTypeClient = WbsTypeClients.estimate;
-    wbsType.clientId = estimate.id;
-    wbsType.wbsItems.add(wbsItem);
-    wbsType.wbsHierarchy = wbsHierarchy;
-    wbsHierarchy.wbsTypes.push(wbsType);
-    estimate.wbsHierarchies.add(wbsHierarchy);
-    estimate.wbsTypes.add(wbsType);
-    estimate.wbsItems.add(wbsItem);
-    wbsItem.wbsItemFlags = WbsItemFlags.IsUnassignedWbs;
+  const estimate = component.estimate;
+  let wbsHierarchy = new WbsHierarchy(estimate, "hierId1", "EstWbsHier");
+  let wbsType = new WbsType(estimate, "wbsTypeId1", "EstWbs", "EstWbs");
+  let wbsItem = new WbsItem(estimate, "wbsItemId1", "3000", "Concrete", wbsType);
+  wbsHierarchy.wbsTypeClient = wbsType.wbsTypeClient = WbsTypeClients.estimate;
+  wbsType.clientId = estimate.id;
+  wbsType.wbsItems.add(wbsItem);
+  wbsType.wbsHierarchy = wbsHierarchy;
+  wbsHierarchy.wbsTypes.push(wbsType);
+  estimate.wbsHierarchies.add(wbsHierarchy);
+  estimate.wbsTypes.add(wbsType);
+  estimate.wbsItems.add(wbsItem);
+  wbsItem.wbsItemFlags = WbsItemFlags.IsUnassignedWbs;
 
-    component.onAlternateItemChecked([{id: 'wbsItemId1', checked: false}]);
+  component.onAlternateItemChecked([{id: 'wbsItemId1', checked: false}]);
 
-    estimate.estimateInfo.sections.wbs.alternateWbsTypeIds = [wbsHierarchy.id];
-    component.updateEstimateInfo({fieldName: component.fieldNameForAlternateIds, oldValue: []});
-    expect(estimate.alternateWbsTypeCodes.length).toBeGreaterThan(0);
+  estimate.estimateInfo.sections.wbs.alternateWbsTypeIds = [wbsHierarchy.id];
+  component.updateEstimateInfo({fieldName: component.fieldNameForAlternateIds, oldValue: []});
+  expect(estimate.alternateWbsTypeCodes.length).toBeGreaterThan(0);
 
-    // Coverage
-    const menu = {selectedItem: new ContextMenuCommand('spreadsheetRowCell.ClipboardCopy', 'Copy', new CommandRouter(), GridCellType.ColumnHeader)} as ContextMenu;
-    component.contextMenuItemClicked(menu);
-    menu.selectedItem.name = 'spreadsheetRowCell.ClipboardCut';
-    menu.selectedItem.caption = 'Cut';
-    component.contextMenuItemClicked(menu);
+  // Coverage
+  const menu = {selectedItem: new ContextMenuCommand('spreadsheetRowCell.ClipboardCopy', 'Copy', new CommandRouter(), GridCellType.ColumnHeader)} as ContextMenu;
+  component.contextMenuItemClicked(menu);
+  menu.selectedItem.name = 'spreadsheetRowCell.ClipboardCut';
+  menu.selectedItem.caption = 'Cut';
+  component.contextMenuItemClicked(menu);
 }
 
 function applyRequiredUpdatesTest(component: EstimateComponent) {
-    component.updatesRequired.updateAlternateActivation = true;
-    component.updatesRequired.refreshGrid = true;
-    component.updatesRequired.refreshGridReasonSorts = true;
-    component.updatesRequired.calculateTotalsPage = true;
+  component.updatesRequired.updateAlternateActivation = true;
+  component.updatesRequired.refreshGrid = true;
+  component.updatesRequired.refreshGridReasonSorts = true;
+  component.updatesRequired.calculateTotalsPage = true;
 
-    component.applyRequiredUpdates();
-    expect(component.updatesRequired.refreshGrid).toBeFalsy();
+  component.applyRequiredUpdates();
+  expect(component.updatesRequired.refreshGrid).toBeFalsy();
 
-    component.updatesRequired.refreshGrid = true;
-    component.updatesRequired.refreshGridReasonConditions = true;
-    component.applyRequiredUpdates();
+  component.updatesRequired.refreshGrid = true;
+  component.updatesRequired.refreshGridReasonConditions = true;
+  component.applyRequiredUpdates();
 }
 
 function gridNeedsRefreshForWbsChangeTest(component: EstimateComponent) {
-    const view = component.viewState.getViewInfo();
-    view.sorts = [new ViewSortInfo(EstimateItem.typeId, 'wbsItemsByCode.code', 'Code', DataType.String)];
-    let needy = component.gridNeedsRefreshForWbsChange(undefined, ChangeType.Update);
-    expect(needy.reason).toBe(ViewTableRowsChangedReason.sorts);
-    expect(needy.needsRefresh).toBeTruthy();
+  const view = component.viewState.getViewInfo();
+  view.sorts = [new ViewSortInfo(EstimateItem.typeId, 'wbsItemsByCode.code', 'Code', DataType.String)];
+  let needy = component.gridNeedsRefreshForWbsChange(undefined, ChangeType.Update);
+  expect(needy.reason).toBe(ViewTableRowsChangedReason.sorts);
+  expect(needy.needsRefresh).toBeTruthy();
 
-    view.conditions = [new ViewConditionInfo(EstimateItem.typeId, 'wbsItemsByCode.code', 'Code', DataType.String)];
-    needy = component.gridNeedsRefreshForWbsChange(undefined, ChangeType.Update);
-    expect(needy.reason).toBe(ViewTableRowsChangedReason.conditions);
+  view.conditions = [new ViewConditionInfo(EstimateItem.typeId, 'wbsItemsByCode.code', 'Code', DataType.String)];
+  needy = component.gridNeedsRefreshForWbsChange(undefined, ChangeType.Update);
+  expect(needy.reason).toBe(ViewTableRowsChangedReason.conditions);
 
-    view.conditions.clear();
-    const wt = new WbsType(component.estimate, '1', "EstWbs", "EstWbs");
-    view.sorts = [new ViewSortInfo(EstimateItem.typeId, `wbsItemsByCode.${wt.code}.code`, wt.name, DataType.String)];
-    needy = component.gridNeedsRefreshForWbsChange([wt], ChangeType.Update);
-    expect(needy.reason).toBe(ViewTableRowsChangedReason.sorts);
+  view.conditions.clear();
+  const wt = new WbsType(component.estimate, '1', "EstWbs", "EstWbs");
+  view.sorts = [new ViewSortInfo(EstimateItem.typeId, `wbsItemsByCode.${wt.code}.code`, wt.name, DataType.String)];
+  needy = component.gridNeedsRefreshForWbsChange([wt], ChangeType.Update);
+  expect(needy.reason).toBe(ViewTableRowsChangedReason.sorts);
 
-    view.conditions = [new ViewConditionInfo(EstimateItem.typeId, `wbsItemsByCode.${wt.code}.code`, wt.name, DataType.String)];
-    needy = component.gridNeedsRefreshForWbsChange([wt], ChangeType.Update);
-    expect(needy.reason).toBe(ViewTableRowsChangedReason.conditions);
+  view.conditions = [new ViewConditionInfo(EstimateItem.typeId, `wbsItemsByCode.${wt.code}.code`, wt.name, DataType.String)];
+  needy = component.gridNeedsRefreshForWbsChange([wt], ChangeType.Update);
+  expect(needy.reason).toBe(ViewTableRowsChangedReason.conditions);
 }
 
 function wbsItemAddedUpdatedDeletedTest(component: EstimateComponent) {
@@ -101,8 +101,8 @@ function wbsItemAddedUpdatedDeletedTest(component: EstimateComponent) {
 // Test run for WBS and alternate of EstimateComponent
 // Prefer function to static class
 export function estWbsAlterTests(component: EstimateComponent) {
-    onAlternateItemCheckedTest(component);
-    applyRequiredUpdatesTest(component);
-    gridNeedsRefreshForWbsChangeTest(component);
-    wbsItemAddedUpdatedDeletedTest(component);
+  onAlternateItemCheckedTest(component);
+  applyRequiredUpdatesTest(component);
+  gridNeedsRefreshForWbsChangeTest(component);
+  wbsItemAddedUpdatedDeletedTest(component);
 }

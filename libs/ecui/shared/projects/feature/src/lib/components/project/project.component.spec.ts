@@ -32,7 +32,7 @@ describe('ProjectComponent', () => {
         return of({ projectId: '1' });
       },
     };
-    
+
     const projectsFacadeStub = <any>{
       get projectUpdated$() {
         return of(undefined);
@@ -65,7 +65,7 @@ describe('ProjectComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         TranslocoLocaleModule,

@@ -10,22 +10,22 @@ import { WbsHierarchy } from "../../../data/WbsHierarchy";
 import { setupEstimate } from './alternate.component.spec';
 
 describe(ChangeTableComponent.name, () => {
-    let component: ChangeTableComponent;
-    let fixture: ComponentFixture<ChangeTableComponent>;
-    let estimate: Estimate;
+  let component: ChangeTableComponent;
+  let fixture: ComponentFixture<ChangeTableComponent>;
+  let estimate: Estimate;
 
-    beforeEach(async() => {
-      await TestBed.configureTestingModule({
-        imports: [
-          FormsModule,
-          RouterTestingModule,
-          UiCommonModule
-        ],
-        declarations: [ChangeTableComponent, ChangeTableComponent],
-        providers: [
-          provideZoneChangeDetection()
-        ]
-      }).compileComponents();
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
+      imports: [
+        FormsModule,
+        RouterTestingModule,
+        UiCommonModule
+      ],
+      declarations: [ChangeTableComponent, ChangeTableComponent],
+      providers: [
+        provideZoneChangeDetection()
+      ]
+    }).compileComponents();
   });
 
   beforeEach(() => {

@@ -1,4 +1,4 @@
-import { ChangeMethod } from  '@hcworkspace/ecui/utils-common-model';
+import { ChangeMethod } from '@hcworkspace/ecui/utils-common-model';
 import { Estimate } from './Estimate';
 import { EstimateDataSource } from './EstimateDataSource';
 import { EstimatingEntity, EstimatingGroupEntity, TwineRec } from './TwineRec';

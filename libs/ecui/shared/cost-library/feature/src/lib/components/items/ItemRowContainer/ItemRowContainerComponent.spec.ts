@@ -45,7 +45,7 @@ describe(ItemRowContainerComponent.name, () => {
   let fixture: ComponentFixture<ItemRowContainerComponent>;
   const descriptionText = 'Concrete Slab';
   const repositoryByKeyForUnits = new RepositoryByKey<UnitWithCode>("code");
-    
+
   const costLibraryItemServiceStub = <any>{
     delete: () => {},
     update(id, patch) {
@@ -57,10 +57,10 @@ describe(ItemRowContainerComponent.name, () => {
     downloadImage(id) {
       return of('');
     },
-    uploadImageAndUpdateDomain(){
+    uploadImageAndUpdateDomain() {
       return of('1');
     },
-    deleteImage(){
+    deleteImage() {
       return of(true);
     }
   };
@@ -79,15 +79,15 @@ describe(ItemRowContainerComponent.name, () => {
         ItemFormGrandRowComponent,
       ],
       imports: [
-        FormsModule, HttpClientModule, RouterTestingModule, 
+        FormsModule, HttpClientModule, RouterTestingModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
-        TranslocoLocaleModule, 
+        TranslocoLocaleModule,
         UtilsCommonModule, UiCommonModule
       ],
       providers: [
@@ -150,7 +150,7 @@ describe(ItemRowContainerComponent.name, () => {
     wbsHierarchy.name = "wh";
     wbsHierarchy.wbsTypes = wbsTypes;
     const wbsHierarchies: WbsHierarchy[] = [wbsHierarchy];
-    
+
 
     const mockCostTypes = CostTypeTemplates.getMockCostTypes();
 
@@ -192,7 +192,7 @@ describe(ItemRowContainerComponent.name, () => {
       systemCostTypes: systemCostTypes,
       keyQuantityTypes: [],
       labEqDbs: [],
-      labEqCrews: [], 
+      labEqCrews: [],
       labEqFleets: [],
       labEqLaborRateTables: [],
       labEqEquipmentRateTables: [],
@@ -494,7 +494,7 @@ describe(ItemRowContainerComponent.name, () => {
     comp.tabsComp.selectTab(comp.tabsComp.tabs[1]);
     comp.onResize();
     expect(comp.expanded.isExpanded).toBe(true);
-    
+
     comp.tabsComp = undefined;
     comp.onResize();
     expect(comp.expanded.isExpanded).toBe(true);
@@ -551,7 +551,7 @@ describe(ItemRowContainerComponent.name, () => {
     expect(comp.itemRow.collections.costCenters.length).toBeGreaterThan(0);
     expect(comp.allCostsCentersAreUnselected).toBe(false);
 
-    
+
     comp.itemRow.item = undefined;
     expect(comp.allCostsCentersAreUnselected).toBe(false);
 
@@ -976,7 +976,7 @@ describe(ItemRowContainerComponent.name, () => {
   });
 
   it("should allow file Browse",()=>{
-    
+
     document.querySelector = jasmine.createSpy("spy").and.returnValue(document.createElement('file'));
     const event = { stopImmediatePropagation: () => { } } as MouseEvent;
     let spy = spyOn(event, "stopImmediatePropagation");
@@ -1013,7 +1013,7 @@ describe(ItemRowContainerComponent.name, () => {
     rateTable.name = "rt1";
 
     comp.labEqData = {crews: [], databases: [db], rateTableMembers: [], rateTables: [rateTable], trades: []};
-    
+
     const chooseCrewComponent = jasmine.createSpyObj('ChooseCrewComponent', ['state', 'showSelectedValues']);
     const stateInit = jasmine.createSpy('state.init');
     const stateLoad = jasmine.createSpy('state.loadData');
@@ -1021,7 +1021,7 @@ describe(ItemRowContainerComponent.name, () => {
     chooseCrewComponent.state.loadData = stateLoad;
     chooseCrewComponent.loadData = ()=> {};
     comp.chooseCrewComponent = chooseCrewComponent;
-    
+
     let spy = spyOn(comp.chooseCrewComponent,'loadData');
 
     comp.chooseCrewDialog = new BsComponentModalComponent();

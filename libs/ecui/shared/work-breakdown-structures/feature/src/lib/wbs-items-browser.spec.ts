@@ -5,11 +5,13 @@ import { SearchState } from "@hcworkspace/ecui/ui-common";
 
 describe('WbsItemsBrowser', () => {
   let subject: WbsItemsBrowser;
-  let translate = (key: string) => { return key;}
+  let translate = (key: string) => {
+    return key;
+  }
   let translation = { translate: translate } as TranslocoService;
   let wbsHierarchy = WbsHierarchy.createSimpleHierarchy("test",2);
   beforeEach(() => {
-      subject = new WbsItemsBrowser(translation);
+    subject = new WbsItemsBrowser(translation);
   });
 
   describe('languageChanged', () => {
@@ -66,18 +68,18 @@ describe('WbsItemsBrowser', () => {
       subject.setSearchState(searchState);
       expect(subject.showingSearchResults).toBe(true);
       subject.clearSearchState();
-      expect(subject.showingSearchResults).toBe(false); 
+      expect(subject.showingSearchResults).toBe(false);
 
       searchState.searchInputText = "code";
       subject.setSearchState(searchState);
-      
+
       searchState.searchInputText = "Code";
-      subject.setSearchState(searchState);    
-      
+      subject.setSearchState(searchState);
+
       searchState.searchInputText = "Code";
       searchState.matchCase = true;
-      subject.setSearchState(searchState); 
-      
+      subject.setSearchState(searchState);
+
       searchState.searchInputText = "test";
       searchState.matchCase = true;
       subject.setSearchState(searchState);
@@ -103,17 +105,19 @@ describe('WbsItemsBrowser', () => {
   describe('filterToWbsItem', () => {
     it('should filterToWbsItem', () => {
       let rows: {name: string, workBreakDownIds: { [wbsTypeCode: string]: string }}[] = [];
-      let callback = (row: {workBreakDownIds: { [wbsTypeCode: string]: string }}, code: string) => { return row.workBreakDownIds[code]}; 
+      let callback = (row: {workBreakDownIds: { [wbsTypeCode: string]: string }}, code: string) => {
+        return row.workBreakDownIds[code]
+      };
       subject.wbsHierarchy = wbsHierarchy;
       let wbsTypeCode = subject.wbsHierarchy.wbsTypes.last().code;
       let wbsItem = subject.wbsHierarchy.wbsTypes.last().wbsItems[0];
       let results = subject.filterToWbsItem(rows, subject.wbsHierarchy, wbsItem, callback);
       expect(results.length).toBe(0);
-      
+
       rows[0] = { name: "name1", workBreakDownIds: {}};
       rows[0].workBreakDownIds[wbsTypeCode] = wbsItem.id;
       results = subject.filterToWbsItem(rows, subject.wbsHierarchy, wbsItem, callback);
-      expect(results.length).toBe(1);    
+      expect(results.length).toBe(1);
     });
   });
 
@@ -122,7 +126,7 @@ describe('WbsItemsBrowser', () => {
       let wbsItem1 = { code: "11", name: "22"};
       let wbsItem2 = { code: "11", name: "23"};
       let wbsItem3 = { code: "12", name: "22"};
-      
+
       let cmp = BrowserListWbsItem.compare(wbsItem1, wbsItem2);
       expect(cmp).toBe(-1);
 
@@ -135,10 +139,10 @@ describe('WbsItemsBrowser', () => {
 
     it('should workBreakDownTypeId', () => {
       let wbsItemDto = new WbsItemDto();
-      wbsItemDto.id ="wi1";
+      wbsItemDto.id = "wi1";
       let wbsItem = new WbsItem(wbsItemDto);
-      let wbsTypeDto = new WbsTypeDto();    
-      wbsTypeDto.id ="wt1";
+      let wbsTypeDto = new WbsTypeDto();
+      wbsTypeDto.id = "wt1";
       let wbsType = new WbsType(wbsTypeDto);
       wbsItem.wbsType = wbsType;
       let blwi = new BrowserListWbsItem(wbsItem);

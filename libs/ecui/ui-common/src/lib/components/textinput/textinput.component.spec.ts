@@ -20,12 +20,12 @@ describe(TextInputComponent.name, () => {
     await TestBed.configureTestingModule({
       imports: [
         TextInputComponent, InputLabelComponent, TextInputErrorComponent,
-        FormsModule, 
+        FormsModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         TranslocoLocaleModule
@@ -463,7 +463,7 @@ describe(TextInputComponent.name, () => {
 
       text.setInitialValue('maxlength', true);
       text.setValueDirect('maxlength');
-  //    expect(number.hasOptionFieldValue).toBeTruthy();
+      //    expect(number.hasOptionFieldValue).toBeTruthy();
 
       float.setInitialValue(5.1);
       float.setValueDirect(5.1);

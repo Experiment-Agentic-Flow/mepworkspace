@@ -31,7 +31,7 @@ describe('EstimateClItemRowComponent', () => {
 
   it('to cover getCostTypeIcons',()=>{
     let costTypes = CostTypeTemplates.getTemplates();
-    component.iconNames= [];
+    component.iconNames = [];
     component.costTypeCodeToIcons = {};
     costTypes.forEach(ct => ct.code = ct.name);
     costTypes.forEach(ct => component.costTypeCodeToIcons[ct.code] = ct.iconName);
@@ -48,13 +48,13 @@ describe('EstimateClItemRowComponent', () => {
     const addEstimateTakeoffItem = new AddEstimateTakeoffItem();
     addEstimateTakeoffItem.loadFromBrowserListItem(bli);
     component.setData = addEstimateTakeoffItem;
-    
+
     component.costTypeCodeToIcons = {};
     component.setData = addEstimateTakeoffItem;
 
     expect(component.iconNames.length).toBe(2);
 
-    component.iconNames= [];
+    component.iconNames = [];
     component.setData = undefined;
     expect(component.iconNames.length).toBe(0);
   })

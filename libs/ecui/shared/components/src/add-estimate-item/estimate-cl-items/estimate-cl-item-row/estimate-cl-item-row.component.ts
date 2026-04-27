@@ -37,15 +37,16 @@ export class EstimateClItemRowComponent implements OnInit {
   getCostTypeIcons() {
     this.iconNames = [];
     if (this.itemOrAssembly) {
-        const codes = CostType.getCostTypeCodesFromCosts(this.itemOrAssembly.costItemsByCode);
+      const codes = CostType.getCostTypeCodesFromCosts(this.itemOrAssembly.costItemsByCode);
 
-        this.costTypeIconsInUse.forEach(iconName => {
-            const iconNames = codes.map(code => this.costTypeCodeToIcons[code]);
-            if (iconNames.indexOf(iconName) >= 0)
-                this.iconNames.push(iconName);
-            else
-                this.iconNames.push("");
-        });
+      this.costTypeIconsInUse.forEach(iconName => {
+        const iconNames = codes.map(code => this.costTypeCodeToIcons[code]);
+        if (iconNames.indexOf(iconName) >= 0) {
+          this.iconNames.push(iconName);
+        } else {
+          this.iconNames.push("");
+        }
+      });
     }
   }
 }

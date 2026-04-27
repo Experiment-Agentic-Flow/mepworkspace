@@ -17,152 +17,157 @@ import { ModalAdapter } from "@hcworkspace/ecui/ui-common";
 import { RowCellCommandExecuter } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 
 export class WbsItemsSpreadsheetRowCellCommandExecuter extends RowCellCommandExecuter {
-    private readonly _modalAdapters: ModalAdapter[];
+  private readonly _modalAdapters: ModalAdapter[];
 
-    constructor(
-      viewState: ViewState, clipboard: SpreadsheetClipboard, undoRedoStack: UndoRedoStack, snackbarService: SnackbarService, translation: TranslocoService, modalAdapters: ModalAdapter[], userAppSettingManager: UserAppSettingManager) {
-        super("spreadsheetRowCell", SpreadsheetRowCellCommandNames, viewState, clipboard, undoRedoStack, snackbarService, translation, userAppSettingManager);
-        this.viewState = viewState;
-        this._modalAdapters = modalAdapters;
-        this.clipboard = clipboard;
-        this.snackbarService = snackbarService;
-        this.translation = translation;
+  constructor(
+    viewState: ViewState, clipboard: SpreadsheetClipboard, undoRedoStack: UndoRedoStack, snackbarService: SnackbarService, translation: TranslocoService, modalAdapters: ModalAdapter[], userAppSettingManager: UserAppSettingManager) {
+    super("spreadsheetRowCell", SpreadsheetRowCellCommandNames, viewState, clipboard, undoRedoStack, snackbarService, translation, userAppSettingManager);
+    this.viewState = viewState;
+    this._modalAdapters = modalAdapters;
+    this.clipboard = clipboard;
+    this.snackbarService = snackbarService;
+    this.translation = translation;
+  }
+
+  public executeFilldown(arg?: any): boolean {
+    if (! this.queryFilldown(undefined)) {
+      return false;
     }
 
-    public executeFilldown(arg?: any): boolean {
-        if (! this.queryFilldown(undefined)) {
-            return false;
-        }
+    this.viewState.filldown();
 
-        this.viewState.filldown();        
+    return true;
+  }
 
-        return true;
-    }
+  public queryFilldown(state: CommandState, arg?: any): boolean {
+    let allow = this.viewState.queryFilldown(false);
+    const rows = this.viewState.getSelectedRows();
+    const columns = this.viewState.columns;
+    const selection = this.viewState.getSelection().ranges[0];
+    const fieldName = selection?.column1 > -1 ? columns[selection?.column1].fieldName : undefined;
 
-    public queryFilldown(state: CommandState, arg?: any): boolean {
-      let allow = this.viewState.queryFilldown(false);
-      const rows = this.viewState.getSelectedRows();
-      const columns = this.viewState.columns;
-      const selection = this.viewState.getSelection().ranges[0];
-      const fieldName = selection?.column1 > -1? columns[selection?.column1].fieldName : undefined;
-
-      if (allow) {
-          allow = 
-            //fieldName === WbsItem.nameof("code") ||
-            //fieldName === WbsItem.nameof("name") ||
-            fieldName === WbsItem.nameof("quantity") ||
+    if (allow) {
+      allow =
+      //fieldName === WbsItem.nameof("code") ||
+      //fieldName === WbsItem.nameof("name") ||
+        fieldName === WbsItem.nameof("quantity") ||
             fieldName === WbsItem.nameof("unit");
+    }
+
+    if (state) {
+      state.isDisabled = !allow;
+    }
+
+    return allow;
+  }
+
+  public deleteRows(rows: ViewRow[]): RepositoryById<ViewRec> {
+    // RepositoryById: we can add the same item multiple times to RepositoryById and it we will only get added once
+    const repository = new RepositoryById<ViewRec>();
+    rows = rows.filter(row => ViewRow.isDataItemRow(row));
+    rows.forEach(row => {
+      if (row.dataItem) {
+        const viewRec = row.dataItem as ViewRec;
+
+        if ( ! (row instanceof ViewGroupRow) && ! (row instanceof ViewGroupEndRow)) {
+
+          if (row.dataItem instanceof WbsItem) {
+            if (row.dataItem.recordDeleteAllowed(ChangeMethod.RowDelete)) {
+              repository.add(viewRec);
+            }
+          }
+        }
+      }
+    });
+    return repository;
+  }
+
+  private getWbsItemsInUse(rows: ViewRow[]): WbsItem[] {
+    const wbsItemsInUse: WbsItem[] = [];
+    const evrm = this.viewState.viewRecManager as EstimateViewRecManager;
+    const estimate = evrm.estimate;
+    rows.forEach(row => {
+      const wbsItemToRemove = row.dataItem as WbsItem;
+      //const isUsedBy = totalsPageItems.find(tpi => tpi.applyToMarkupsAndTotals[0] === totalsPageItemToRemove.id);
+      //if (isUsedBy && !totalsPageItemsInUse.find(tpi => tpi.id === totalsPageItemToRemove.id)) {
+      //    totalsPageItemsInUse.push(totalsPageItemToRemove);
+      //}
+    });
+
+    return wbsItemsInUse;
+  }
+
+  private cleanupAfterDeleteOrCutRows(isCut: boolean, rows: ViewRow[]) {
+    const evrm = this.viewState.viewRecManager as EstimateViewRecManager;
+    const estimate = evrm.estimate;
+    rows = rows.filter(row => ! ViewRow.isDummyRow(row));
+
+    if (rows.length == 0) {
+      return;
+    }
+
+    if (rows[0].dataItem instanceof WbsItem) {
+      const wbsItemsInUse = this.getWbsItemsInUse(rows);
+      const wbsItems = estimate.wbsItems.getAll();
+      wbsItems.forEach(tpi => {
+      });
+    }
+  }
+
+  private showDeleteOrCutConfirmation(isCut: boolean, selection: ViewSelection): boolean {
+    const modalAdapter = this._modalAdapters?.find(mw => mw.id == "wbsItems");
+
+    if (modalAdapter && selection.isRowSelection) {
+      const rows = this.viewState.getSelectedRows().filter(row => ! ViewRow.isDummyRow(row));
+      if (rows.length && rows[0].dataItem instanceof WbsItem) {
+        const confirmRowCount = this.getWbsItemsInUse(rows).length;
+
+        if (confirmRowCount > 0) {
+          const data = new ConfirmModalData();
+          const prefix = "estimates.estimate.manageTotalsPage.modalPopup.";
+          data.width = '500px';
+
+          data.title = this.translation.translate(prefix + (isCut ? "cutConfirmationTitle" : "deleteConfirmationTitle"));
+          if (confirmRowCount > 1) {
+            data.paragraphs = [this.translation.translate(prefix + (isCut ? "cutConfirmationDescriptionInUseMultiple" : "deleteConfirmationDescriptionInUseMultiple"))];
+          } else {
+            data.paragraphs = [this.translation.translate(prefix + (isCut ? "cutConfirmationDescriptionInUse" : "deleteConfirmationDescriptionInUse"))];
+          }
+
+          data.confirmText = '';
+          data.cancelText = this.translation.translate("cancel");
+          data.okText = this.translation.translate(isCut ? "cut" : "delete");
+
+          if (isCut) {
+            modalAdapter.confirmClicked = () => setTimeout(() => this.executeClipboardCut("noConfirm"));
+          } else {
+            modalAdapter.confirmClicked = () => setTimeout(() => this.executeDelete("noConfirm"));
+          }
+
+          modalAdapter.init(data);
+          modalAdapter.show();
+          return true;
+        }
+      }
+    }
+
+    return false;
+  }
+
+  public executeDelete(arg?: any): boolean {
+    //For multiselect, delete key is working when delete icon is in disabled state too
+    //so checking condition in spreadsheet
+    if (this.queryDelete(undefined, arg)) {
+      const selection = this.viewState.getSelection();
+
+      if (arg !== "noConfirm") {
+        if (this.showDeleteOrCutConfirmation(false, selection)) {
+          return;
+        }
       }
 
-      if (state)
-          state.isDisabled = !allow;
-
-      return allow;
-    }
-
-    public deleteRows(rows: ViewRow[]): RepositoryById<ViewRec> {
-        // RepositoryById: we can add the same item multiple times to RepositoryById and it we will only get added once
-        const repository = new RepositoryById<ViewRec>();
-        rows = rows.filter(row => ViewRow.isDataItemRow(row));
-        rows.forEach(row => {
-            if (row.dataItem) {
-                const viewRec = row.dataItem as ViewRec;
-           
-                if ( ! (row instanceof ViewGroupRow) && ! (row instanceof ViewGroupEndRow)) {
-
-                    if (row.dataItem instanceof WbsItem) {
-                        if (row.dataItem.recordDeleteAllowed(ChangeMethod.RowDelete))
-                            repository.add(viewRec);
-                    }
-                }
-            }
-        });
-        return repository;
-    }
-
-    private getWbsItemsInUse(rows: ViewRow[]): WbsItem[] {
-        const wbsItemsInUse: WbsItem[] = [];
-        const evrm = this.viewState.viewRecManager as EstimateViewRecManager;
-        const estimate = evrm.estimate;        
-        rows.forEach(row => {
-           const wbsItemToRemove = row.dataItem as WbsItem;
-            //const isUsedBy = totalsPageItems.find(tpi => tpi.applyToMarkupsAndTotals[0] === totalsPageItemToRemove.id);
-            //if (isUsedBy && !totalsPageItemsInUse.find(tpi => tpi.id === totalsPageItemToRemove.id)) {
-            //    totalsPageItemsInUse.push(totalsPageItemToRemove);
-            //}
-        });
-
-        return wbsItemsInUse;
-    }
-
-    private cleanupAfterDeleteOrCutRows(isCut: boolean, rows: ViewRow[]) {
-        const evrm = this.viewState.viewRecManager as EstimateViewRecManager; 
-        const estimate = evrm.estimate;              
-        rows = rows.filter(row => ! ViewRow.isDummyRow(row));      
-
-        if (rows.length == 0)
-            return;
-
-        if (rows[0].dataItem instanceof WbsItem) {
-            const wbsItemsInUse = this.getWbsItemsInUse(rows);
-            const wbsItems = estimate.wbsItems.getAll();
-            wbsItems.forEach(tpi => {
-            });
-        }
-    }
-
-    private showDeleteOrCutConfirmation(isCut: boolean, selection: ViewSelection): boolean {
-        const modalAdapter = this._modalAdapters?.find(mw => mw.id == "wbsItems");
-
-        if (modalAdapter && selection.isRowSelection) {
-            const rows = this.viewState.getSelectedRows().filter(row => ! ViewRow.isDummyRow(row));
-            if (rows.length && rows[0].dataItem instanceof WbsItem) {
-                const confirmRowCount = this.getWbsItemsInUse(rows).length;
-                
-                if (confirmRowCount > 0) {
-                    const data = new ConfirmModalData();
-                    const prefix = "estimates.estimate.manageTotalsPage.modalPopup.";
-                    data.width = '500px';   
-
-                    data.title = this.translation.translate(prefix + (isCut ? "cutConfirmationTitle" : "deleteConfirmationTitle"));
-                    if(confirmRowCount > 1) {
-                      data.paragraphs = [this.translation.translate(prefix + (isCut ? "cutConfirmationDescriptionInUseMultiple" : "deleteConfirmationDescriptionInUseMultiple"))];
-                    } else {
-                      data.paragraphs = [this.translation.translate(prefix + (isCut ? "cutConfirmationDescriptionInUse" : "deleteConfirmationDescriptionInUse"))];
-                    }
-
-                    data.confirmText = '';
-                    data.cancelText = this.translation.translate("cancel");
-                    data.okText = this.translation.translate(isCut ? "cut" : "delete");
-
-                    if (isCut)
-                        modalAdapter.confirmClicked = () => setTimeout(() => this.executeClipboardCut("noConfirm"));
-                    else
-                        modalAdapter.confirmClicked = () => setTimeout(() => this.executeDelete("noConfirm"));
-                    
-                    modalAdapter.init(data);
-                    modalAdapter.show();
-                    return true;
-                }
-            }
-        }
-
-        return false;
-    }
-
-    public executeDelete(arg?: any): boolean {
-        //For multiselect, delete key is working when delete icon is in disabled state too
-        //so checking condition in spreadsheet
-        if (this.queryDelete(undefined, arg)) {
-            const selection = this.viewState.getSelection();
-
-            if (arg !== "noConfirm") {
-                if (this.showDeleteOrCutConfirmation(false, selection))
-                    return;
-            }
-          
-            if (selection.isRowSelection) {
-            /* for now only support cell operations
+      if (selection.isRowSelection) {
+        /* for now only support cell operations
                 const ids = [];
                 const rows = this.viewState.getSelectedRows();
                 const repository = this.deleteRows(rows);
@@ -180,19 +185,19 @@ export class WbsItemsSpreadsheetRowCellCommandExecuter extends RowCellCommandExe
                 this.viewState.removeGridRowsByIds(ids);
                 this.cleanupAfterDeleteOrCutRows(false, rows);
             */
-            } else {
-                this.viewState.deleteSelection();
-            }
-        }
-
-        return true;
+      } else {
+        this.viewState.deleteSelection();
+      }
     }
 
-    public queryDelete(state: CommandState, arg?: any): boolean {
-        let canDelete = false;
-        const selection = this.viewState.getSelection();
-        if (selection.isRowSelection) {
-            /* for now only support cell operations
+    return true;
+  }
+
+  public queryDelete(state: CommandState, arg?: any): boolean {
+    let canDelete = false;
+    const selection = this.viewState.getSelection();
+    if (selection.isRowSelection) {
+      /* for now only support cell operations
 
             const rows = this.viewState.getSelectedRows().filter(row => ! ViewRow.isDummyRow(row));
             canDelete = rows.length > 0;
@@ -208,398 +213,408 @@ export class WbsItemsSpreadsheetRowCellCommandExecuter extends RowCellCommandExe
                 }
             }
             */
-        } else if (selection.isSingleCell) {
-            const cells = this.viewState.getSelectedCellIndexes();
-            // Select a cell and double click a row header then cells will be undef
-            if (! cells || ! cells.length || ! cells[0]) {
-              return canDelete;
-            }
-
-            // isSingleCell means cells.length === 1
-            const row = this.viewState.viewTable.getRowByIndex(cells[0].rowIndex);
-            canDelete = (row && ! ViewRow.isDummyRow(row));
-            if (canDelete) {
-                const column = this.viewState?.columns[cells[0].colIndex];
-                const wbsItem = row.dataItem as WbsItem;
-                canDelete = wbsItem.fieldChangeAllowed(column.fieldName, ChangeMethod.CellDelete);
-            }
-        }
-
-        if (state)
-            state.isDisabled = ! canDelete;
-
+    } else if (selection.isSingleCell) {
+      const cells = this.viewState.getSelectedCellIndexes();
+      // Select a cell and double click a row header then cells will be undef
+      if (! cells || ! cells.length || ! cells[0]) {
         return canDelete;
+      }
+
+      // isSingleCell means cells.length === 1
+      const row = this.viewState.viewTable.getRowByIndex(cells[0].rowIndex);
+      canDelete = (row && ! ViewRow.isDummyRow(row));
+      if (canDelete) {
+        const column = this.viewState?.columns[cells[0].colIndex];
+        const wbsItem = row.dataItem as WbsItem;
+        canDelete = wbsItem.fieldChangeAllowed(column.fieldName, ChangeMethod.CellDelete);
+      }
     }
 
-    public queryClipboardCut(state: CommandState, arg?: any): boolean {
-        let canCut = false;
-        const selection = this.viewState.getSelection();
-        if (selection.isSingleCell) {
-            const cells = this.viewState.getSelectedCellIndexes();
+    if (state) {
+      state.isDisabled = ! canDelete;
+    }
 
-            // Select a cell and double click a row header then cells will be undef
-            if (! cells || ! cells.length || ! cells[0]) {
-              return canCut;
-            }
+    return canDelete;
+  }
 
-            if (state) {
-              ToolbarHelper.updateCellOverrides(this.translation, state, cells.length <= 1);
-            }
+  public queryClipboardCut(state: CommandState, arg?: any): boolean {
+    let canCut = false;
+    const selection = this.viewState.getSelection();
+    if (selection.isSingleCell) {
+      const cells = this.viewState.getSelectedCellIndexes();
 
-            const row = this.viewState.viewTable.getRowByIndex(cells[0].rowIndex);
-            canCut = (row && ! ViewRow.isDummyRow(row));
-            if (canCut && (row.dataItem instanceof WbsItem)) {
-                const column = this.viewState?.columns[cells[0].colIndex];
-                const wbsItem = row.dataItem as WbsItem;
-                canCut = wbsItem.fieldChangeAllowed(column.fieldName, ChangeMethod.CellDelete);
-            }
-        }
-
-        if (state)
-            state.isDisabled = ! canCut;      
-
+      // Select a cell and double click a row header then cells will be undef
+      if (! cells || ! cells.length || ! cells[0]) {
         return canCut;
+      }
+
+      if (state) {
+        ToolbarHelper.updateCellOverrides(this.translation, state, cells.length <= 1);
+      }
+
+      const row = this.viewState.viewTable.getRowByIndex(cells[0].rowIndex);
+      canCut = (row && ! ViewRow.isDummyRow(row));
+      if (canCut && (row.dataItem instanceof WbsItem)) {
+        const column = this.viewState?.columns[cells[0].colIndex];
+        const wbsItem = row.dataItem as WbsItem;
+        canCut = wbsItem.fieldChangeAllowed(column.fieldName, ChangeMethod.CellDelete);
+      }
     }
 
-    public executeClipboardCut(arg?: any): boolean {
-        let actionCompleted = false;
-        const selection = this.viewState.getSelection();
-
-          if (arg != "noConfirm") {
-              if (this.showDeleteOrCutConfirmation(true, selection))
-                  return;
-          }
-
-          if (selection.isSingleCell) {
-              const cells = this.viewState.getSelectedCellIndexes();
-              if(this.doClipboardCopyCells(this.clipboard, this.viewState, cells)) {
-                  actionCompleted = true;
-                  this.viewState.deleteSelection();
-              }
-          }
-
-          if (actionCompleted) {
-              const vrm = this.viewState.viewRecManager as EstimateViewRecManager;
-              this.clipboard.viewRecParent = vrm.viewRecParent;
-          }
-      
-        return actionCompleted;
+    if (state) {
+      state.isDisabled = ! canCut;
     }
 
-    public executeClipboardCopy(arg?: any): boolean {
-        let actionCompleted = false;
-        const selection = this.viewState.getSelection();
+    return canCut;
+  }
 
-        if (selection.isRowSelection) {
-            const rows = this.viewState.getSelectedRows().filter(row => ! ViewRow.isDummyRow(row));
-            actionCompleted = this.doClipboardCopyRows(this.clipboard, rows);
-        } else if (selection.isCellOrCellsSelection) {
-            const cells = this.viewState.getSelectedCellIndexes();
-            actionCompleted = this.doClipboardCopyCells(this.clipboard, this.viewState, cells);
-        }
+  public executeClipboardCut(arg?: any): boolean {
+    let actionCompleted = false;
+    const selection = this.viewState.getSelection();
 
-        if (actionCompleted) {
-            const vrm = this.viewState.viewRecManager as EstimateViewRecManager;
-            this.clipboard.viewRecParent = vrm.viewRecParent;
-        }
-
-        return actionCompleted;
+    if (arg != "noConfirm") {
+      if (this.showDeleteOrCutConfirmation(true, selection)) {
+        return;
+      }
     }
 
-    public doClipboardCopyRows(clipboard: SpreadsheetClipboard, rows: ViewRow[], isCut?: boolean): boolean {
-        let actionCompleted = false;
-        clipboard.clear();
-        const vrm = this.viewState.viewRecManager as EstimateViewRecManager;
-        const estimate = vrm.viewRecParent as Estimate;
+    if (selection.isSingleCell) {
+      const cells = this.viewState.getSelectedCellIndexes();
+      if (this.doClipboardCopyCells(this.clipboard, this.viewState, cells)) {
+        actionCompleted = true;
+        this.viewState.deleteSelection();
+      }
+    }
 
-        rows = rows.filter(row => ! ViewRow.isDummyRow(row));
-        if (rows.length) {
-            try {
-              this.clipboard.startClipboardChange(WbsItem.typeId);
-              rows.forEach((row,index) => {
-                  // don't copy any grouping rows
-                  let copyThisRow = ! ((row instanceof ViewGroupRow) || (row instanceof ViewGroupEndRow));
+    if (actionCompleted) {
+      const vrm = this.viewState.viewRecManager as EstimateViewRecManager;
+      this.clipboard.viewRecParent = vrm.viewRecParent;
+    }
 
-                  // copy only certain rows on totals page
-                  if (copyThisRow && row.dataItem && (row.dataItem instanceof WbsItem)) {
-                      const wbsItem = row.dataItem as WbsItem;
-                      copyThisRow = true
-                  }
+    return actionCompleted;
+  }
 
-                  let entity = row.dataItem as EstimatingEntity;
+  public executeClipboardCopy(arg?: any): boolean {
+    let actionCompleted = false;
+    const selection = this.viewState.getSelection();
 
-                  if (copyThisRow) {
-                      if (entity instanceof WbsItem) {
-                          const clonedCopy = entity.clone();
-                          entity = clonedCopy;
-                      } 
+    if (selection.isRowSelection) {
+      const rows = this.viewState.getSelectedRows().filter(row => ! ViewRow.isDummyRow(row));
+      actionCompleted = this.doClipboardCopyRows(this.clipboard, rows);
+    } else if (selection.isCellOrCellsSelection) {
+      const cells = this.viewState.getSelectedCellIndexes();
+      actionCompleted = this.doClipboardCopyCells(this.clipboard, this.viewState, cells);
+    }
 
-                      let asText = [];
-                      this.viewState.columns.forEach(col => {
-                        asText.push(this.viewState.getFormattedGridText(row, col));
-                      });
-                      
-                      clipboard.addRow(SpreadsheetClipboard.createRowDataEntry(row.index, entity, asText.join("\t")));
-                      actionCompleted = true;
-                  }
-              });
-            } finally {
-              this.clipboard.endClipboardChange();
+    if (actionCompleted) {
+      const vrm = this.viewState.viewRecManager as EstimateViewRecManager;
+      this.clipboard.viewRecParent = vrm.viewRecParent;
+    }
+
+    return actionCompleted;
+  }
+
+  public doClipboardCopyRows(clipboard: SpreadsheetClipboard, rows: ViewRow[], isCut?: boolean): boolean {
+    let actionCompleted = false;
+    clipboard.clear();
+    const vrm = this.viewState.viewRecManager as EstimateViewRecManager;
+    const estimate = vrm.viewRecParent as Estimate;
+
+    rows = rows.filter(row => ! ViewRow.isDummyRow(row));
+    if (rows.length) {
+      try {
+        this.clipboard.startClipboardChange(WbsItem.typeId);
+        rows.forEach((row,index) => {
+          // don't copy any grouping rows
+          let copyThisRow = ! ((row instanceof ViewGroupRow) || (row instanceof ViewGroupEndRow));
+
+          // copy only certain rows on totals page
+          if (copyThisRow && row.dataItem && (row.dataItem instanceof WbsItem)) {
+            const wbsItem = row.dataItem as WbsItem;
+            copyThisRow = true
+          }
+
+          let entity = row.dataItem as EstimatingEntity;
+
+          if (copyThisRow) {
+            if (entity instanceof WbsItem) {
+              const clonedCopy = entity.clone();
+              entity = clonedCopy;
             }
-        }
 
-        return actionCompleted;
-    }
-
-    public doClipboardCopyCells(clipboard: SpreadsheetClipboard, viewState: ViewState, cells: {rowIndex: number; colIndex: number}[]): boolean {
-        let actionCompleted = false;
-        clipboard.clear();
-        if (cells.length) {
-          try {
-            this.clipboard.startClipboardChange(WbsItem.typeId);
-
-            cells.forEach(cell => {
-                const row = viewState.getRowAtIndex(cell.rowIndex);
-                if (row && ! ViewRow.isDummyRow(row) && cell.colIndex < viewState.columns.length) {
-                    const columnInfo = viewState.columns[cell.colIndex];
-                    const dataType = columnInfo.dataType;
-                    const fieldName = columnInfo.fieldName;
-                    const textValue = this.viewState.getFormattedGridText(row, columnInfo);
-                    let value = viewState.getFieldValue(row.dataItem as object, fieldName);
-                    const entry = SpreadsheetClipboard.createCellDataEntry(cell.rowIndex, cell.colIndex, fieldName, dataType, value, textValue);
-                    //entry.cellData.actualValue = value;
-                    //entry.cellData.displayValue = value;
-                    actionCompleted = true;
-                    clipboard.addCell(entry);
-                    }
+            let asText = [];
+            this.viewState.columns.forEach(col => {
+              asText.push(this.viewState.getFormattedGridText(row, col));
             });
-          } finally {
-            this.clipboard.endClipboardChange();
+
+            clipboard.addRow(SpreadsheetClipboard.createRowDataEntry(row.index, entity, asText.join("\t")));
+            actionCompleted = true;
           }
-        }
-
-        return actionCompleted;
+        });
+      } finally {
+        this.clipboard.endClipboardChange();
+      }
     }
 
-    public queryClipboardCopy(state: CommandState, arg?: any): boolean {
-        let canCopy = false;
-        const selection = this.viewState.getSelection();
-        if (selection.isRowSelection) {
-            const rows = this.viewState.getSelectedRows().filter(row => ViewRow.isDataItemRow(row));
+    return actionCompleted;
+  }
 
-            if (rows) {
-                if (state) {
-                    ToolbarHelper.updateRowOverrides(this.translation, state, rows.length <= 1);
-                }
+  public doClipboardCopyCells(clipboard: SpreadsheetClipboard, viewState: ViewState, cells: {rowIndex: number; colIndex: number}[]): boolean {
+    let actionCompleted = false;
+    clipboard.clear();
+    if (cells.length) {
+      try {
+        this.clipboard.startClipboardChange(WbsItem.typeId);
 
-                canCopy = rows.length > 0;
-                if (canCopy) {
-                    const row = rows[0];
-                    if (row.dataItem instanceof WbsItem) { //pre-flight check: don't do this loop unless in Totals View
-                        rows.forEach(row => {
-                            const wbsItem = row.dataItem as WbsItem;
-                            if (canCopy) {
-                                canCopy = true;
-                            }
-                        });
-                    }
-                }
-            }
-          } else if (selection.isSingleCell) {
-            const cells = this.viewState.getSelectedCellIndexes();
-            // Select a cell and double click a row header then cells will be undef
-            if (! cells || ! cells.length || ! cells[0]) {
-              return canCopy;
-            }
-
-            if (state) {
-              ToolbarHelper.updateCellOverrides(this.translation, state, cells.length <= 1);
-            }
-            
-            const row = this.viewState.viewTable.getRowByIndex(cells[0].rowIndex);
-            // row is undef when clicking the blank row (not padding ones)
-            if (row) {
-                const column = this.viewState?.columns[cells[0].colIndex];
-                const tpRow = row.dataItem as WbsItem;
-                // Sometimes dataItem is EstimateItem
-                if (row.dataItem instanceof WbsItem)
-                canCopy = (row && ! ViewRow.isDummyRow(row));
-            }
-        }
-
-        if (state)
-            state.isDisabled = ! canCopy;      
-        
-        return canCopy;
+        cells.forEach(cell => {
+          const row = viewState.getRowAtIndex(cell.rowIndex);
+          if (row && ! ViewRow.isDummyRow(row) && cell.colIndex < viewState.columns.length) {
+            const columnInfo = viewState.columns[cell.colIndex];
+            const dataType = columnInfo.dataType;
+            const fieldName = columnInfo.fieldName;
+            const textValue = this.viewState.getFormattedGridText(row, columnInfo);
+            let value = viewState.getFieldValue(row.dataItem as object, fieldName);
+            const entry = SpreadsheetClipboard.createCellDataEntry(cell.rowIndex, cell.colIndex, fieldName, dataType, value, textValue);
+            //entry.cellData.actualValue = value;
+            //entry.cellData.displayValue = value;
+            actionCompleted = true;
+            clipboard.addCell(entry);
+          }
+        });
+      } finally {
+        this.clipboard.endClipboardChange();
+      }
     }
 
-    public executeClipboardPaste(arg?: any): boolean {
-        const viewState = this.viewState;
-        const vrm = viewState.viewRecManager as EstimateViewRecManager;
-        let pasteCompleted = false;
-        let calculateTotalsPage = false;
-        let estimate: Estimate;
+    return actionCompleted;
+  }
 
-        const estimateDest = vrm.viewRecParent as Estimate;
-        estimate = estimateDest;
+  public queryClipboardCopy(state: CommandState, arg?: any): boolean {
+    let canCopy = false;
+    const selection = this.viewState.getSelection();
+    if (selection.isRowSelection) {
+      const rows = this.viewState.getSelectedRows().filter(row => ViewRow.isDataItemRow(row));
 
-        if (this.clipboard.containsCellData) {
-            const cells = this.clipboard.getCells();
-            if (cells.length === 1) {
-                const entry = cells[0];
-                const selection = this.viewState.getSelection();
-
-                if (selection.isSingleCell) {
-                    if (typeof entry.value !== "object" || entry.value instanceof Date)
-                        pasteCompleted = this.checkAndPasteValueToCell(estimate, entry);
-                    //}
-                }
-            }
-        }
-        else if (this.clipboard.containsRawText) {
-            pasteCompleted = this.checkAndPasteValueToCell(estimate, this.clipboard.clipboardRawTextEntry);
+      if (rows) {
+        if (state) {
+          ToolbarHelper.updateRowOverrides(this.translation, state, rows.length <= 1);
         }
 
-        if (calculateTotalsPage) {
-            const vrm = this.viewState.viewRecManager as EstimateViewRecManager;
-            vrm.calculateTotalsPage();
-        }
-
-        return pasteCompleted;
-    }
-
-    public checkAndPasteValueToCell(estimate :Estimate, entryOrString: SpreadsheetClipboardCell | string): boolean{
-        const selection = this.viewState.getSelection();
-        const row = this.viewState.getRowAtIndex(selection.ranges[0].row1);
-
-        if ( ! ViewRow.isDataItemRow(row))
-            return false;
-
-        const range = selection.ranges[0];
-        if ( ! range)
-            return false;
-
-        const entity = row.dataItem as EstimatingEntity;
-        const columnInfo = this.viewState.columns[selection.ranges[0].column1];
-        let entry: SpreadsheetClipboardCell;
-
-        if (typeof entryOrString === "string"){
-          let value: string | number | boolean | Date = entryOrString;
-          if (columnInfo.dataType == DataType.Number)
-            value = FormatParse.parseFloatFromFormat(entryOrString, columnInfo.format);
-          else if (columnInfo.dataType == DataType.Date)
-            value = FormatParse.parseDate(entryOrString, columnInfo.format);
-          else if (columnInfo.dataType == DataType.Boolean)
-            value = FormatParse.parseBoolean(entryOrString, columnInfo.format);
-
-          entry = SpreadsheetClipboard.createCellDataEntry(selection.ranges[0].row1,selection.ranges[0].column1, columnInfo.fieldName, columnInfo.dataType, value, entryOrString);
-        } else {
-          entry = entryOrString;
-        }
-
-        if (ViewRow.isDataItemRow(row) && entry.columnIndex < this.viewState.columns.length) {
-            if (columnInfo && columnInfo.dataType === entry.dataType) {
-              const allowPaste = entity.fieldChangeAllowed(columnInfo.fieldName,  ChangeMethod.CellPaste);
-
-              if (allowPaste) {
-                // applyUserChange will call fieldWasChanged which will decide if calculateTotalsPage is needed
-                this.viewState.applyUserChange(entity, columnInfo.fieldName, entry.value, ChangeMethod.CellPaste);
-                return true;
+        canCopy = rows.length > 0;
+        if (canCopy) {
+          const row = rows[0];
+          if (row.dataItem instanceof WbsItem) { //pre-flight check: don't do this loop unless in Totals View
+            rows.forEach(row => {
+              const wbsItem = row.dataItem as WbsItem;
+              if (canCopy) {
+                canCopy = true;
               }
-            }
+            });
           }
-          return false;
+        }
+      }
+    } else if (selection.isSingleCell) {
+      const cells = this.viewState.getSelectedCellIndexes();
+      // Select a cell and double click a row header then cells will be undef
+      if (! cells || ! cells.length || ! cells[0]) {
+        return canCopy;
+      }
+
+      if (state) {
+        ToolbarHelper.updateCellOverrides(this.translation, state, cells.length <= 1);
+      }
+
+      const row = this.viewState.viewTable.getRowByIndex(cells[0].rowIndex);
+      // row is undef when clicking the blank row (not padding ones)
+      if (row) {
+        const column = this.viewState?.columns[cells[0].colIndex];
+        const tpRow = row.dataItem as WbsItem;
+        // Sometimes dataItem is EstimateItem
+        if (row.dataItem instanceof WbsItem) {
+          canCopy = (row && ! ViewRow.isDummyRow(row));
+        }
+      }
     }
 
-    public queryClipboardPaste(state: CommandState, arg?: any): boolean {
-
-        // assume disabled
-        if (state)
-            state.isDisabled = true;      
-
-        if (this.clipboard.isEmpty)
-            return false;
-        
-        let canPaste = false;
-        const viewState = this.viewState;
-        const selection = viewState.getSelection();
-        const range = selection.ranges[0];
-
-        if ( ! range)
-            return false;
-
-        const col = viewState.getColumnAtIndex(range.column1);
-        const row = viewState.getRowAtIndex(range.row1);
-        
-        if (this.clipboard.containsCellData) {
-            const cells = this.clipboard.getCells();
-            // Select a cell and double click a row header then cells will be undef
-            if (!cells) 
-                return canPaste;
-            
-            if (state) {
-              ToolbarHelper.updateCellOverrides(this.translation, state, cells.length <= 1);
-            }
-
-            if (cells.length === 1) {
-                const copiedCell = cells[0];
-                const column = this.viewState?.columns[cells[0].columnIndex];
-
-                canPaste = ViewRow.isDataItemRow(row) 
-                            && selection.isSingleCell 
-                            && range.column1 != -1 
-                            && col.dataType === copiedCell.dataType;
-                            //&& (copiedCell.fieldName === WbsItem.nameof("name") && col.fieldName !== "tag");
-                if (canPaste && (row.dataItem instanceof WbsItem)) {
-                    const wbsItem = row.dataItem as WbsItem;
-                    
-                    canPaste = wbsItem.fieldChangeAllowed(col.fieldName, ChangeMethod.CellPaste);
-                }
-            }
-        }
-        else if (this.clipboard.containsRawText) {         
-            if(selection.isSingleCell && ViewRow.isDataItemRow(row)){
-                const wbsItem = row.dataItem as WbsItem;
-                canPaste = wbsItem.fieldChangeAllowed(col.fieldName, ChangeMethod.CellPaste);
-                if(canPaste){
-                    canPaste = this.canPasteRawTextClipboardValue(col, row);
-                }
-            }
-        }
-
-        if (state)
-            state.isDisabled = ! canPaste;      
-
-        return canPaste;
+    if (state) {
+      state.isDisabled = ! canCopy;
     }
 
-    public canPasteRawTextClipboardValue(column: ColumnInfo, row: ViewRow): boolean{
-        const text = this.clipboard.clipboardRawTextEntry;
-        let canPaste: boolean;
-        if (column?.dataType === DataType.Number){
-          const parsedValue  = FormatParse.parseFloatFromFormat(text, column.format, true);
-          canPaste = ! isNaN(parsedValue);
+    return canCopy;
+  }
+
+  public executeClipboardPaste(arg?: any): boolean {
+    const viewState = this.viewState;
+    const vrm = viewState.viewRecManager as EstimateViewRecManager;
+    let pasteCompleted = false;
+    let calculateTotalsPage = false;
+    let estimate: Estimate;
+
+    const estimateDest = vrm.viewRecParent as Estimate;
+    estimate = estimateDest;
+
+    if (this.clipboard.containsCellData) {
+      const cells = this.clipboard.getCells();
+      if (cells.length === 1) {
+        const entry = cells[0];
+        const selection = this.viewState.getSelection();
+
+        if (selection.isSingleCell) {
+          if (typeof entry.value !== "object" || entry.value instanceof Date) {
+            pasteCompleted = this.checkAndPasteValueToCell(estimate, entry);
+          }
+          //}
         }
-        else if(column?.dataType === DataType.String){
-            canPaste = true;
-        }
-        else if(column?.dataType === DataType.Boolean){
-            canPaste = (text === JSON.stringify(true) || text === JSON.stringify(false)) ? true: false;
-        }
-        
-        return canPaste;
+      }
+    } else if (this.clipboard.containsRawText) {
+      pasteCompleted = this.checkAndPasteValueToCell(estimate, this.clipboard.clipboardRawTextEntry);
     }
 
-    // Not supported at the moment, but we could if we wanted.
-    public executeClipboardPasteInsert(arg?: any): boolean {
+    if (calculateTotalsPage) {
+      const vrm = this.viewState.viewRecManager as EstimateViewRecManager;
+      vrm.calculateTotalsPage();
+    }
+
+    return pasteCompleted;
+  }
+
+  public checkAndPasteValueToCell(estimate :Estimate, entryOrString: SpreadsheetClipboardCell | string): boolean {
+    const selection = this.viewState.getSelection();
+    const row = this.viewState.getRowAtIndex(selection.ranges[0].row1);
+
+    if ( ! ViewRow.isDataItemRow(row)) {
       return false;
     }
-    
-    public queryClipboardPasteInsert(state: CommandState, arg?: any): boolean {
-        if (state) {
-          state.isDisabled = true;
-          state.isHidden = true;
-        }
-        return false;
+
+    const range = selection.ranges[0];
+    if ( ! range) {
+      return false;
     }
+
+    const entity = row.dataItem as EstimatingEntity;
+    const columnInfo = this.viewState.columns[selection.ranges[0].column1];
+    let entry: SpreadsheetClipboardCell;
+
+    if (typeof entryOrString === "string") {
+      let value: string | number | boolean | Date = entryOrString;
+      if (columnInfo.dataType == DataType.Number) {
+        value = FormatParse.parseFloatFromFormat(entryOrString, columnInfo.format);
+      } else if (columnInfo.dataType == DataType.Date) {
+        value = FormatParse.parseDate(entryOrString, columnInfo.format);
+      } else if (columnInfo.dataType == DataType.Boolean) {
+        value = FormatParse.parseBoolean(entryOrString, columnInfo.format);
+      }
+
+      entry = SpreadsheetClipboard.createCellDataEntry(selection.ranges[0].row1,selection.ranges[0].column1, columnInfo.fieldName, columnInfo.dataType, value, entryOrString);
+    } else {
+      entry = entryOrString;
+    }
+
+    if (ViewRow.isDataItemRow(row) && entry.columnIndex < this.viewState.columns.length) {
+      if (columnInfo && columnInfo.dataType === entry.dataType) {
+        const allowPaste = entity.fieldChangeAllowed(columnInfo.fieldName, ChangeMethod.CellPaste);
+
+        if (allowPaste) {
+          // applyUserChange will call fieldWasChanged which will decide if calculateTotalsPage is needed
+          this.viewState.applyUserChange(entity, columnInfo.fieldName, entry.value, ChangeMethod.CellPaste);
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  public queryClipboardPaste(state: CommandState, arg?: any): boolean {
+
+    // assume disabled
+    if (state) {
+      state.isDisabled = true;
+    }
+
+    if (this.clipboard.isEmpty) {
+      return false;
+    }
+
+    let canPaste = false;
+    const viewState = this.viewState;
+    const selection = viewState.getSelection();
+    const range = selection.ranges[0];
+
+    if ( ! range) {
+      return false;
+    }
+
+    const col = viewState.getColumnAtIndex(range.column1);
+    const row = viewState.getRowAtIndex(range.row1);
+
+    if (this.clipboard.containsCellData) {
+      const cells = this.clipboard.getCells();
+      // Select a cell and double click a row header then cells will be undef
+      if (!cells) {
+        return canPaste;
+      }
+
+      if (state) {
+        ToolbarHelper.updateCellOverrides(this.translation, state, cells.length <= 1);
+      }
+
+      if (cells.length === 1) {
+        const copiedCell = cells[0];
+        const column = this.viewState?.columns[cells[0].columnIndex];
+
+        canPaste = ViewRow.isDataItemRow(row)
+                            && selection.isSingleCell
+                            && range.column1 != -1
+                            && col.dataType === copiedCell.dataType;
+        //&& (copiedCell.fieldName === WbsItem.nameof("name") && col.fieldName !== "tag");
+        if (canPaste && (row.dataItem instanceof WbsItem)) {
+          const wbsItem = row.dataItem as WbsItem;
+
+          canPaste = wbsItem.fieldChangeAllowed(col.fieldName, ChangeMethod.CellPaste);
+        }
+      }
+    } else if (this.clipboard.containsRawText) {
+      if (selection.isSingleCell && ViewRow.isDataItemRow(row)) {
+        const wbsItem = row.dataItem as WbsItem;
+        canPaste = wbsItem.fieldChangeAllowed(col.fieldName, ChangeMethod.CellPaste);
+        if (canPaste) {
+          canPaste = this.canPasteRawTextClipboardValue(col, row);
+        }
+      }
+    }
+
+    if (state) {
+      state.isDisabled = ! canPaste;
+    }
+
+    return canPaste;
+  }
+
+  public canPasteRawTextClipboardValue(column: ColumnInfo, row: ViewRow): boolean {
+    const text = this.clipboard.clipboardRawTextEntry;
+    let canPaste: boolean;
+    if (column?.dataType === DataType.Number) {
+      const parsedValue = FormatParse.parseFloatFromFormat(text, column.format, true);
+      canPaste = ! isNaN(parsedValue);
+    } else if (column?.dataType === DataType.String) {
+      canPaste = true;
+    } else if (column?.dataType === DataType.Boolean) {
+      canPaste = (text === JSON.stringify(true) || text === JSON.stringify(false)) ? true : false;
+    }
+
+    return canPaste;
+  }
+
+  // Not supported at the moment, but we could if we wanted.
+  public executeClipboardPasteInsert(arg?: any): boolean {
+    return false;
+  }
+
+  public queryClipboardPasteInsert(state: CommandState, arg?: any): boolean {
+    if (state) {
+      state.isDisabled = true;
+      state.isHidden = true;
+    }
+    return false;
+  }
 }

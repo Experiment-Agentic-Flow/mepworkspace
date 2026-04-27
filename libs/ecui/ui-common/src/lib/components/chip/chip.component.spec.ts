@@ -26,7 +26,7 @@ describe(ChipComponent.name, () => {
             langs: { en: {} },
             translocoConfig: {
               availableLangs: ['en'],
-               defaultLang: 'en',
+              defaultLang: 'en',
             }
           }),
           TranslocoLocaleModule
@@ -346,7 +346,7 @@ describe(ChipComponent.name, () => {
       it('create ChipItems and select and deselect ',()=>{
         let config = new InputChipConfig(true, true);
         //config.chipType = ChipTypes.Action;
-        
+
         let chip = new ChipItem('chip1','text',config);
         chip.select();
         expect(chip.isSelected).toBeTruthy();

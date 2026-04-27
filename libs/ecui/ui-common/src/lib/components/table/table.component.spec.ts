@@ -22,7 +22,7 @@ describe('TableComponent', () => {
   // Mock canvas context with measureText
   const mockMeasureText = jest.fn().mockReturnValue({ width: 10 });
   const mockGetContext = jest.fn().mockReturnValue({ measureText: mockMeasureText });
-  
+
   // Create a real canvas element but mock its getContext method
   const canvas = document.createElement('canvas');
   Object.defineProperty(canvas, 'getContext', {
@@ -45,7 +45,9 @@ describe('TableComponent', () => {
   };
 
   const translocoServiceStub: TranslocoService = <any>{
-    translate() { return ""},
+    translate() {
+      return ""
+    },
   };
 
   beforeEach(async() => {
@@ -56,7 +58,7 @@ describe('TableComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         TranslocoLocaleModule, RouterTestingModule
@@ -359,8 +361,8 @@ describe('TableComponent', () => {
     });
 
     it('initializeSortHeader (caller)', () => { // COVERAGE_ONLY
-      component.columnInfos  = [];
-      component.initialSortFieldName  = "1";
+      component.columnInfos = [];
+      component.initialSortFieldName = "1";
       component.initializeSortHeader();
       component.initializeSortHeader(true);
     });
@@ -375,14 +377,14 @@ describe('TableComponent', () => {
       expect(component.rowCollection.length).toBe(0);
 
       component.setRowCollection = [rowData];
-      component.textInputFieldNames = ["data"];    
+      component.textInputFieldNames = ["data"];
       component.initializeTextInputRows();
       expect(component.rowCollection.length).toBe(1);
 
       const colData: ColumnInfo = new ViewColumnInfo("data", 'A B C', DataType.String, 20);
       component.setColumnInfos = [];
 
-      component.textInputFieldNames = ["data"];   
+      component.textInputFieldNames = ["data"];
       component.initializeTextInputRows();
       expect(component.columnInfos.length).toBe(0);
 
@@ -405,7 +407,7 @@ describe('TableComponent', () => {
       expect(component.textColumnMaxLength(0)).toBe(undefined);
 
       component.setRowCollection = [rowData];
-      component.textInputFieldNames = ["data"];   
+      component.textInputFieldNames = ["data"];
       component.initializeTextInputRows();
       expect(component.rowCollection.length).toBe(1);
       expect(component.textColumnMaxLength(0)).toBe(undefined);
@@ -413,7 +415,7 @@ describe('TableComponent', () => {
       const colData: ColumnInfo = new ViewColumnInfo("data", 'A B C', DataType.String, 20);
       component.setColumnInfos = [];
 
-      component.textInputFieldNames = ["data"];      
+      component.textInputFieldNames = ["data"];
       component.initializeTextInputRows();
       expect(component.columnInfos.length).toBe(0);
 
@@ -433,7 +435,7 @@ describe('TableComponent', () => {
       component.setRowCollection = [rowData];
 
       let id = component.getTextInputId(0, 1);
-      expect(id).toBe("text-input-rowid-xyz-columnIndex-1");    
+      expect(id).toBe("text-input-rowid-xyz-columnIndex-1");
     });
   });
 
@@ -442,7 +444,7 @@ describe('TableComponent', () => {
       const rowData = { id: "xyz", data: 'abc', dataLogic: new TextInputLogic() };
       const colData: ColumnInfo = new ViewColumnInfo("data", 'Data', DataType.String, 20);
       component.setRowCollection = [rowData];
-      component.textInputFieldNames = ["data"];     
+      component.textInputFieldNames = ["data"];
       component.setColumnInfos = [colData];
       component.initializeTextInputRows();
 
@@ -450,7 +452,9 @@ describe('TableComponent', () => {
       component.validateInputField = new TableValidateInputField();
 
       let error = { errorCode: "", errorArgs: {}};
-      component.validateInputField.testChangedValue = (item: object, fieldName: string, newValue: "def") => { return error;};
+      component.validateInputField.testChangedValue = (item: object, fieldName: string, newValue: "def") => {
+        return error;
+      };
 
       component.textInputEditComplete({} as Event, 0, 0);
 
@@ -465,13 +469,13 @@ describe('TableComponent', () => {
       const rowData = { id: "xyz", data: 'abc', dataLogic: new TextInputLogic() };
       const colData: ColumnInfo = new ViewColumnInfo("data", 'Data', DataType.String, 20);
       component.setRowCollection = [rowData];
-      component.textInputFieldNames = ["data"];   
+      component.textInputFieldNames = ["data"];
       component.setColumnInfos = [colData];
       component.initializeTextInputRows();
 
       let result = component.isDisabledRow(0);
-      expect(result).toBe(false);  
-      expect(spy).toHaveBeenCalledWith(false);  
+      expect(result).toBe(false);
+      expect(spy).toHaveBeenCalledWith(false);
     });
   });
 
@@ -479,19 +483,20 @@ describe('TableComponent', () => {
     it('focusOnTextInput', () => {
       component.focusOnTextInput = false;
       component.textInputFocus(0, 0);
-      expect(component.focusOnTextInput).toBeTruthy();    
+      expect(component.focusOnTextInput).toBeTruthy();
       component.textInputFocusOut(0, 0);
-      expect(component.focusOnTextInput).toBeFalsy();    
+      expect(component.focusOnTextInput).toBeFalsy();
     });
   });
 
   describe('textColumnPlaceholder', () => {
     it('textColumnPlaceholder', () => {
       let result = component.textColumnPlaceholder(0);
-      if (component.translation  && component.columnInfos)
-        expect(result).toBeTruthy();    
-      else
+      if (component.translation && component.columnInfos) {
+        expect(result).toBeTruthy();
+      } else {
         expect(result).toBeFalsy();
+      }
     });
   });
 
@@ -499,13 +504,13 @@ describe('TableComponent', () => {
     it('isTextColumn', () => {
       const colData: ColumnInfo = new ViewColumnInfo("data", 'A B C', DataType.String, 20);
 
-      component.setColumnInfos = [colData];    
+      component.setColumnInfos = [colData];
       let result = component.isTextColumn(colData);
-      expect(result).toBeTruthy();    
+      expect(result).toBeTruthy();
 
-      component.setTextInputFieldNames = ["data"];    
+      component.setTextInputFieldNames = ["data"];
       result = component.isTextColumn(colData);
-      expect(result).toBeFalsy();    
+      expect(result).toBeFalsy();
     });
   });
 
@@ -517,7 +522,7 @@ describe('TableComponent', () => {
       const index = 1;
       component.onRowClick(event, row, index, 0);
       expect(component.isDisabledRow(index)).toBe(false);
-      component.notDraggable  = true;
+      component.notDraggable = true;
       component.disabled = true;
       component.onRowClick(event, row, index, 0);
       expect(spy).toHaveBeenCalled();
@@ -533,7 +538,7 @@ describe('TableComponent', () => {
       const index = 1;
       component.onDoubleClick(event, row, index, 0);
       expect(component.isDisabledRow(index)).toBe(false);
-      component.notDraggable  = true;
+      component.notDraggable = true;
       component.disabled = true;
       component.onDoubleClick(event, row, index, 0);
       expect(spy).toHaveBeenCalled();

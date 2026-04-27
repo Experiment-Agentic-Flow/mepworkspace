@@ -32,7 +32,7 @@ describe('RepriceComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
       ],
@@ -113,7 +113,7 @@ describe('RepriceComponent', () => {
     let estimateItem = new EstimateItem(new Estimate('', ''), '1');
     estimateItem.costLibraryItemId = 'CLItemId';
     estimateItem.costLibraryId = 'LibraryID';
-    component.fieldNames =[];
+    component.fieldNames = [];
     component.fieldNames.push('costItemsByCode.Labor.rate');
     component.costCenterId = 'CostcenterID';
     component.libraryId = 'LibraryID';

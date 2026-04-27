@@ -1,4 +1,4 @@
 export enum WbsItemFlags {
-    None = 0,
-    IsUnassignedWbs = 1 << 0,
+  None = 0,
+  IsUnassignedWbs = 1 << 0,
 }

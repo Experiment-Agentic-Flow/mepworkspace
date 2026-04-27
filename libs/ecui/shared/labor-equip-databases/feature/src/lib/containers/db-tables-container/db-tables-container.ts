@@ -23,7 +23,7 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
   readonly breadcrumbItems: BreadcrumbItem[] = [];
   unsubscribe = new Subject<void>();
   featureRateTablesAndCrews = false;
- 
+
   databases: LabEqDbDto[] = [];
 
   //trades$ = this.labEqDbsFacade.allTrades$;
@@ -54,7 +54,7 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
   databaseNameMaxLength = LabEqDbDto.constraints.name.maxLength;
   databaseNameMinLength = LabEqDbDto.constraints.name.minLength;
 
-  private translationLanguageChanged: TranslationLanguageChanged;  
+  private translationLanguageChanged: TranslationLanguageChanged;
 
   constructor(
     private labEqDbsFacade: LabEqDbsFacade,
@@ -64,22 +64,22 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
     private readonly titleBarService: TitleBarService,
     private translation: TranslocoService
   ) {
-  
-      this.featureFlagsApi.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe(flagLoaded => {
-        this.featureFlagsApi.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe(data => {
-          if (flagLoaded && data != undefined) {
-            this.featureRateTablesAndCrews = data.Twine_LaborRateTables ?? false;
-          }
-        });
+
+    this.featureFlagsApi.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe(flagLoaded => {
+      this.featureFlagsApi.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe(data => {
+        if (flagLoaded && data != undefined) {
+          this.featureRateTablesAndCrews = data.Twine_LaborRateTables ?? false;
+        }
       });
+    });
 
     // we really cannot only rely on NGRX "selected database", because we want users to be able to bookmark
     this.labEqDbsFacade.selectedDb$.pipe(take(1)).subscribe(currentDb => {
       let idAndType = this.parseDatabaseFromUrl(this.router.url);
 
-      if (currentDb && idAndType.databaseId == currentDb.id)
+      if (currentDb && idAndType.databaseId == currentDb.id) {
         this.setDatabase(currentDb);
-      else {
+      } else {
         this.labEqDbsFacade.databases$.pipe(take(1)).subscribe(databases => {
           if (databases) {
             let database = databases.find(db => db.id === idAndType.databaseId);
@@ -120,10 +120,10 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
   setDatabase(database: LabEqDbDto) {
     this.database = cloneDeep(database);
     if (this.database) {
-      this.isEquipment = this.database.type === LabEqType.Equipment; 
+      this.isEquipment = this.database.type === LabEqType.Equipment;
       this.databaseNameLogic.value = this.database.name;
     }
-    
+
     this.setupTitleBarItem();
   }
 
@@ -131,10 +131,11 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
     let databaseId: string;
     const parts = url.substring(1).split('/');
     let labEqType: LabEqType;
-    if (parts[0].startsWith('labor')) 
+    if (parts[0].startsWith('labor')) {
       labEqType = LabEqType.Labor;
-    else if (parts[0].startsWith('equip')) 
+    } else if (parts[0].startsWith('equip')) {
       labEqType = LabEqType.Equipment;
+    }
 
     databaseId = parts[2];
     return { databaseId: databaseId, labEqType: labEqType };
@@ -145,7 +146,7 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
     this.setBreadcrumbs();
 
     this.labEqDbsFacade.deletedTrade$.subscribe(deletedTradeId => {
-      if(deletedTradeId) {
+      if (deletedTradeId) {
         this.tableLoading = false;
       }
     });
@@ -155,7 +156,7 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
     this.tradesTable = new LabEqDbTableDefinition(TableType.trades, this.translation, this._snackbarService);
 
     this.crewsTable = new LabEqDbTableDefinition(TableType.crews, this.translation, this._snackbarService);
-    
+
     this.rateTablesTable = new LabEqDbTableDefinition(TableType.rateTables, this.translation, this._snackbarService);
 
     this.blendTable = new LabEqDbTableDefinition(TableType.blends, this.translation, this._snackbarService);
@@ -180,10 +181,10 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
       }
 
       if (this.databaseNameLogic.value.length < this.databaseNameMinLength) {
-      this.databaseNameLogic.errorCode = "fieldMustBeMoreChars";
-      this.databaseNameLogic.errorArgs = { minLength: this.databaseNameMinLength };
-      return false;
-    }
+        this.databaseNameLogic.errorCode = "fieldMustBeMoreChars";
+        this.databaseNameLogic.errorArgs = { minLength: this.databaseNameMinLength };
+        return false;
+      }
 
       if (this.databases && this.databaseNameLogic.dirty) {
         const name = this.databaseNameLogic.value.trim();
@@ -229,7 +230,7 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
     this.titleBarService.titleBarMode = TitleBarMode.LabEqDatabase;
     this.titleBarService.setTitleBarItem(this.database);
   }
-    
+
   languageChanged() {
     // if you have an UI in this panel, update translated UI here
   }
@@ -239,9 +240,9 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
   }
 
   onBackToDbClicked() {
-    const laborOrEquip = this.isEquipment ? "equipment" : "labor"; 
+    const laborOrEquip = this.isEquipment ? "equipment" : "labor";
     this.router.navigate([laborOrEquip + "/databases"]);
-  }  
+  }
 
   onTradeCreateItem(item: LabEqItem) {
     const dto = item as LabEqTradeDto;
@@ -264,7 +265,7 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
 
   onTradeDuplicateItem(item: LabEqItem) {
     const dto = item as LabEqTradeDto;
-    // the trade has already been duplicated with a new id and a unique 
+    // the trade has already been duplicated with a new id and a unique
     // "copy of XYZ" code, so we can just add it
     this.labEqDbsFacade.createTrade(dto);
     this.updateLastModifiedDate();
@@ -291,7 +292,7 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
 
   onCrewDuplicateItem(item: LabEqItem) {
     const dto = item as LabEqCrewDto;
-    // the crew has already been duplicated with a new id and a unique 
+    // the crew has already been duplicated with a new id and a unique
     // "copy of XYZ" code, so we can just add it
     this.labEqDbsFacade.createCrew(dto);
     this.updateLastModifiedDate();
@@ -299,7 +300,7 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
 
   onCrewEditItem(item: LabEqItem) {
     const id = item.id;
-    const laborOrEquip = this.isEquipment ? "equipment" : "labor"; 
+    const laborOrEquip = this.isEquipment ? "equipment" : "labor";
     this.router.navigate([laborOrEquip + "/crews/" + id]);
   }
 
@@ -314,7 +315,7 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
     rateTable.databaseId = this.databaseId;
     rateTable.baseRateColumns = [];
     rateTable.userRateColumns = [];
-    
+
     this.createDefaultCustomRateColumns(rateTable, 3);
     this.createDefaultBaseRateColumns(rateTable, 2);
 
@@ -327,10 +328,10 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
       const ur = new UserRateColumn();
       ur.id = FieldUtils.createGuidString();
       ur.name = this.defaultColumnDisplayName("userRate", index);
-      //applyTo, sumTo and valueType is mandatory 
+      //applyTo, sumTo and valueType is mandatory
       ur.applyTo = '';
       ur.sumTo = [];
-      ur.valueType =  LabEqUserRateColumnType.Amount;
+      ur.valueType = LabEqUserRateColumnType.Amount;
       rateTable.userRateColumns.push(ur);
     }
   }
@@ -361,10 +362,10 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
 
   onRateTableEditItem(item: LabEqItem) {
     const id = item.id;
-    const laborOrEquip = this.isEquipment ? "equipment" : "labor"; 
+    const laborOrEquip = this.isEquipment ? "equipment" : "labor";
     this.labEqDbsFacade.setSelectedRateTableId(id);
     this.router.navigate([laborOrEquip + "/ratetables/" + id]);
-  }  
+  }
 
   onBlendedRateTableCreate(item: LabEqItem) {
     const blendedRateTable = item as LabEqBlendedRateTableDto;
@@ -384,7 +385,7 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
     this.updateLastModifiedDate();
   }
 
-  updateLastModifiedDate() {    
+  updateLastModifiedDate() {
     if (this.database) {
       this.database.lastModified = new Date();
       this.labEqDbsFacade.updateLabEqDb(this.database);
@@ -392,16 +393,16 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
   }
 
   selectedTableRow(table: LabEqDbTableDefinition) {
-    if(table.tableType != this.crewsTable.tableType) {
+    if (table.tableType != this.crewsTable.tableType) {
       this.crewsTable.selectedRow = undefined;
-    } 
-    if(table.tableType != this.blendTable.tableType) {
+    }
+    if (table.tableType != this.blendTable.tableType) {
       this.blendTable.selectedRow = undefined
-    }  
-    if(table.tableType != this.rateTablesTable.tableType) {
+    }
+    if (table.tableType != this.rateTablesTable.tableType) {
       this.rateTablesTable.selectedRow = undefined
-    }  
-    if(table.tableType != this.tradesTable.tableType) {
+    }
+    if (table.tableType != this.tradesTable.tableType) {
       this.tradesTable.selectedRow = undefined
     }
   }

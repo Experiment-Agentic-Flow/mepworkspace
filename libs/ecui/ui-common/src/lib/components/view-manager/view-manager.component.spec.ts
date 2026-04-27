@@ -21,7 +21,9 @@ describe(ViewManagerComponent.name, () => {
   let fixture: ComponentFixture<ViewManagerComponent>;
 
   const userAppSettingManagerStub = <any>{
-    getSettingByKeys: () => { return of({}); },
+    getSettingByKeys: () => {
+      return of({});
+    },
     setSettingByKeys: () => {},
   };
 
@@ -43,7 +45,7 @@ describe(ViewManagerComponent.name, () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         UiCommonModule,

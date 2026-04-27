@@ -18,7 +18,7 @@ export class TrimbleButtonComponent implements OnInit {
   ngOnInit() {
   }
 
-  onButtonClick($event){
+  onButtonClick($event) {
     this.onClick.emit($event);
   }
 

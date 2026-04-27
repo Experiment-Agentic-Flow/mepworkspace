@@ -13,8 +13,8 @@ import {
 import { CostItem } from 'libs/ecui/shared/estimates/feature/src/lib/data/CostItem';
 
 // NOTE:
-// The name for this file, estimate-model.ts, is confusing.  
-// These classes were created for the "Add Items and Assemblies to an Estimate" component 
+// The name for this file, estimate-model.ts, is confusing.
+// These classes were created for the "Add Items and Assemblies to an Estimate" component
 
 
 // this is an item that lives in the upper right panel of the Add Items To Estimate browser dialog - it
@@ -41,8 +41,8 @@ export class AddEstimateTakeoffItem extends BrowserListItem {
 
     if (this.isAssembly) {
       const assemblyDto = this.dto as AssemblyDto;
-      const members = assemblyDto.members ?? [];      
-      
+      const members = assemblyDto.members ?? [];
+
       estimateItem = new EstimateItemParentHeader(estimate, '');
       estimateItem.fromDto(this.dto);
 
@@ -100,7 +100,7 @@ export class AddEstimateTakeoffItem extends BrowserListItem {
     estimateItem.total = 0;
 
     // Save a copy of the items costs and then clear out the costs.
-    // We will then add back the costs, skipping any empty costs.  
+    // We will then add back the costs, skipping any empty costs.
     // We will also skip costs that don't match the current costCenter, if present
     const costs = estimateItem.costs;
     estimateItem.costs = {};
@@ -112,7 +112,7 @@ export class AddEstimateTakeoffItem extends BrowserListItem {
       if (!CostItem.isCostItemEmpty(cost)) {
         let costType = estimate.costTypes?.getById(cost.costTypeId);
         if ( ! costType) {
-            costType = estimate.costTypes?.find(ct => ct.code == costTypeCode);
+          costType = estimate.costTypes?.find(ct => ct.code == costTypeCode);
         }
 
         const costTypeFlags = costType ? costType.costTypeFlags : CostItem.defaultCostCategoryFlags(cost.costCategory);
@@ -156,7 +156,7 @@ export class AddEstimateTakeoffItem extends BrowserListItem {
     estimateTakeoffItem.costLibraryId = costLibraryId;
     if (browserListItem.isAssembly) {
       const assemblyDto = takeoffItem.dto as AssemblyDto;
-      const members = assemblyDto.members ?? [];      
+      const members = assemblyDto.members ?? [];
       members.forEach((member) => {
         if (member.items && member.items.length > 0) {
           const itemDto = costLibraryItemLookup(member.items[0].itemId);
@@ -168,10 +168,11 @@ export class AddEstimateTakeoffItem extends BrowserListItem {
           }
         }
       });
-    } 
+    }
 
-    if (browserListItem.workBreakDownIds)
+    if (browserListItem.workBreakDownIds) {
       Object.assign(estimateTakeoffItem.workBreakDownIds, browserListItem.workBreakDownIds);
+    }
 
     return estimateTakeoffItem;
   }
@@ -181,8 +182,9 @@ export class AddEstimateTakeoffItem extends BrowserListItem {
 
     estimateTakeoffItem = cloneDeep(TakeoffItemToDuplicate);
 
-    if (TakeoffItemToDuplicate.workBreakDownIds)
+    if (TakeoffItemToDuplicate.workBreakDownIds) {
       Object.assign(estimateTakeoffItem.workBreakDownIds, TakeoffItemToDuplicate.workBreakDownIds);
+    }
 
     return estimateTakeoffItem;
   }

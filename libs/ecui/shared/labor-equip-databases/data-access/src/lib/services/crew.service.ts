@@ -8,14 +8,14 @@ import { LabEqCrewDto } from '../models/dto/labeqcrewdto';
   providedIn: 'root'
 })
 export class CrewService {
-  
+
   private requestOptions = { headers: {} };
   private baseUrl: string;
 
   constructor(
     private httpClient: HttpClient,
     private config: LaborEquipDatabasesConfig
-  ) { 
+  ) {
     this.baseUrl = this.config.laborEquipDatabasesURI + '/crew';
   }
 
@@ -40,5 +40,5 @@ export class CrewService {
   deleteCrewByID(crewId: string): Observable<boolean> {
     return this.httpClient.delete<boolean>(this.baseUrl + '/' + crewId, this.requestOptions);
   }
- 
+
 }

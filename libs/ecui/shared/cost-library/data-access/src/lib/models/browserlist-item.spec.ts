@@ -26,7 +26,7 @@ describe('BrowserListItem', () => {
     expect(bli.description).toBe(itemDto.description);
     expect(bli.unit).toBe(itemDto.takeoffUnit);
     expect(bli.code).toBe(itemDto.code);
-    expect(bli.partNumber).toBe(itemDto.partNumber);    
+    expect(bli.partNumber).toBe(itemDto.partNumber);
     expect(bli.workBreakDownIds["test"]).toBe("1");
 
     expect(bli.isItem).toBe(true);
@@ -43,11 +43,11 @@ describe('BrowserListItem', () => {
     assemblyDto.workBreakDownIds = { test: "1"};
     assemblyDto.partNumber = "#6";
 
-    let bli = BrowserListItem.createFromAssemblyDto(assemblyDto, 'center');    
+    let bli = BrowserListItem.createFromAssemblyDto(assemblyDto, 'center');
     expect(bli.description).toBe(assemblyDto.description);
     expect(bli.unit).toBe(assemblyDto.unit);
     expect(bli.code).toBe(assemblyDto.code);
-    expect(bli.partNumber).toBe(assemblyDto.partNumber);    
+    expect(bli.partNumber).toBe(assemblyDto.partNumber);
     expect(bli.workBreakDownIds["test"]).toBe("1");
 
     expect(bli.isItem).toBe(false);
@@ -61,7 +61,7 @@ describe('BrowserListItem', () => {
     wbsItemDto.name = 'name1';
     wbsItemDto.id = 'b';
 
-    let bli = BrowserListItem.createFromWbsItemDto(wbsItemDto);    
+    let bli = BrowserListItem.createFromWbsItemDto(wbsItemDto);
     expect(bli.description).toBe("code1 - name1");
 
     expect(bli.isItem).toBe(false);

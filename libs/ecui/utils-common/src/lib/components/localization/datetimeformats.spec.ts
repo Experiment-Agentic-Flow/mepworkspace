@@ -7,7 +7,7 @@ describe('DateTimeFormats', () => {
 
   describe('getLocale', () => {
     it('should handle US english', () => {
-      
+
       jest.spyOn(dtf, "getLocale").mockReturnValue("en-US");
 
       expect(dtf.localeId.primary).toBe("en");
@@ -21,7 +21,7 @@ describe('DateTimeFormats', () => {
     });
 
     it('should handle dutch', () => {
-      
+
       jest.spyOn(dtf, "getLocale").mockReturnValue("nl");
 
       expect(dtf.localeId.primary).toBe("nl");
@@ -31,7 +31,7 @@ describe('DateTimeFormats', () => {
       expect(dtf.wijmoDateControlFormat).toBe('dd-MM-yyyy');
       expect(dtf.wijmoDateControlFormatShort).toBe('dd-MM-yyyy');
       expect(dtf.wijmoTimeControlFormat).toBe('HH:mm:ss');
-      expect(dtf.wijmoTimeControlFormatShort).toBe('HH:mm');    
+      expect(dtf.wijmoTimeControlFormatShort).toBe('HH:mm');
     });
   });
 });

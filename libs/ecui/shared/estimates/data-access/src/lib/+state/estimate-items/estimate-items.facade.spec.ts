@@ -9,7 +9,7 @@ import { EstimateItemsEffects } from './estimate-items.effects';
 import { EstimateItemsFacade } from './estimate-items.facade';
 import { EstimateItemsState, estimateItemsReducer, initialEstimateItemsState } from './estimate-items.reducer';
 import { HttpClientModule } from '@angular/common/http';
-import { SelectEstimateItems,  ClearEstimateItemsState, SelectEstimateItem, } from './estimate-items.actions';
+import { SelectEstimateItems, ClearEstimateItemsState, SelectEstimateItem, } from './estimate-items.actions';
 import { EstimatesConfig } from '../../config/estimate.config';
 
 interface TestSchema {

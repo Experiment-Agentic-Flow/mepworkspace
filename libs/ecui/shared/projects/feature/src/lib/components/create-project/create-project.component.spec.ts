@@ -95,12 +95,12 @@ describe('CreateProjectComponent', () => {
 
       const unitRepositoryStub = <any>{
         getUnits: () => of([]),
-        getBaseLengthUnit: () => { 
+        getBaseLengthUnit: () => {
           return "ft";
         },
-        getBaseAreaUnit: () => { 
+        getBaseAreaUnit: () => {
           return "sqft";
-        },        
+        },
       };
 
       const routerStub = {
@@ -124,7 +124,7 @@ describe('CreateProjectComponent', () => {
             langs: { en: {} },
             translocoConfig: {
               availableLangs: ['en'],
-               defaultLang: 'en',
+              defaultLang: 'en',
             }
           }),
           TranslocoLocaleModule,
@@ -143,7 +143,7 @@ describe('CreateProjectComponent', () => {
         providers: [
           { provide: Router, useFactory: () => routerStub },
           { provide: MepAuthenticateFacade, useFactory: () => authFacadeStub },
-            { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
+          { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
           { provide: UnitRepository, useFactory: () => unitRepositoryStub },
           {
             provide: ProjectConfig,

@@ -11,13 +11,15 @@ describe('FieldPath', () => {
       expect(valueNull).toBeFalsy();
 
       const value2 = FieldPath.getValueFromPropertyPath({ test: 1 }, "test");
-      if (typeof value2 === "number")
+      if (typeof value2 === "number") {
         expect(value2).toBe(1);
+      }
 
       const value3 = FieldPath.getValueFromPropertyPath({ test: { subTest: 1 } }, "test.subTest");
       expect(typeof value3).toBe("number");
-      if (typeof value3 === "number")
+      if (typeof value3 === "number") {
         expect(value3).toBe(1);
+      }
 
       const value4 = FieldPath.getValueFromPropertyPath({ test: 1 }, "test.subTest");
       expect(value4).toBeFalsy();
