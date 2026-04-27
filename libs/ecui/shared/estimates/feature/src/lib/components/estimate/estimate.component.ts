@@ -1904,8 +1904,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   ngOnDestroy() {
-    this.estimateItemCommandExecuter.clearSubscriptions();
-
     if (this.titleBarService.titleBarMode === TitleBarMode.Estimate)
       this.titleBarService.clear();
 

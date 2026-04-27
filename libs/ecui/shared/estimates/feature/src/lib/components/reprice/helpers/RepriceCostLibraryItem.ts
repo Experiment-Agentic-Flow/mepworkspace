@@ -49,7 +49,7 @@ export class RepriceCostLibraryItem {
   }
 
   applyRepricing(data: RepriceDetails, getRepricedCLItemsSubject: Subject<RepriceDetails>, estimate: Estimate, costLibraries: CostLibrary[]) {
-    //this.getRepricedCLItemsSubject = getRepricedCLItemsSubject;
+    this.getRepricedCLItemsSubject = getRepricedCLItemsSubject;
     this.estimate = estimate
     this.costLibraries = costLibraries;
     this.costTypes = this.estimate.costTypes.map((ct) => CostTypeVM.fromDto(ct.toDto() as CostTypeDto));
