@@ -17,10 +17,11 @@ import {
   SelectionChangedEvent  
 } from 'devextreme/ui/data_grid';
 import { CustomEuroClassEditorComponent } from '../custom-editors/euro-class/euro-class.component';
+import { CustomCpcEditorComponent } from '../custom-editors/cpc/cpc';
 
 @Component({
   selector: 'bulkedit-grid',
-  imports: [CommonModule, DxDataGridModule, BulkEditFilterHeaderBtnDirective, CustomEuroClassEditorComponent],
+  imports: [CommonModule, DxDataGridModule, BulkEditFilterHeaderBtnDirective, CustomEuroClassEditorComponent, CustomCpcEditorComponent],
   templateUrl: './bulkedit-grid.component.html',
   styleUrl: './bulkedit-grid.component.scss',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],

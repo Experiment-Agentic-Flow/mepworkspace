@@ -1,0 +1,15 @@
+@if ({ val: earthCpc$ | async, opts: earthCpcOpts$ | async }; as earCpc) {
+  @if (earCpc.val && earCpc.opts && earCpc.opts.isUsed.available) {
+    <div *transloco="let t" class="cpc-switch">
+      <modus-switch
+        id="earthCpcId"
+        #earthCpcVar
+        [label]="t('cable.cpc.earthConductor')"
+        [checked]="earCpc.val.isUsed"
+        (switchClick)="updateEarthCpc(earCpc.val, earthCpcVar.checked)"
+        [disabled]="!isInputEnabledSignal()"
+      >
+      </modus-switch>
+    </div>
+  }
+}

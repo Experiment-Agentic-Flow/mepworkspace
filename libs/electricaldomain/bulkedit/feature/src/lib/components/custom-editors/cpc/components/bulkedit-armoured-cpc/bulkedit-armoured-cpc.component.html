@@ -1,0 +1,15 @@
+@if ({ val: armouredCpc$ | async, opts: armouredCpcOpts$ | async }; as amCpc) {
+  @if (amCpc.val && amCpc.opts && amCpc.opts.isUsed.available) {
+    <div *transloco="let t" class="cpc-switch">
+      <modus-switch
+        id="armouredCpcId"
+        #armouredCpcVar
+        [label]="t('cable.cpc.armouredConductor')"
+        [checked]="amCpc.val.isUsed"
+        (switchClick)="updateArmouredCpc(amCpc.val, armouredCpcVar.checked)"
+        [disabled]="!isInputEnabledSignal()"
+      >
+      </modus-switch>
+    </div>
+  }
+}
