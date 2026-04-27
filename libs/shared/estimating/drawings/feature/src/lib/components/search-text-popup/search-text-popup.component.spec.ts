@@ -341,10 +341,17 @@ describe('SearchTextPopupComponent', () => {
       expect(component.currentResultIndex()).toBe(4);
     });
 
-    it('should not decrement current result index when index is 1', () => {
+    it('should wrap to the last result when index is 1', () => {
       component.searchResultsTotal.set(12);
       component.currentResultIndex.set(1);
 
+      component.navigatePrevious();
+
+      expect(component.currentResultIndex()).toBe(12);
+    });
+
+    it('should do nothing when no search has been performed', () => {
+      // searchResultsTotal defaults to null → null ?? 0 → 0 → early return
       component.navigatePrevious();
 
       expect(component.currentResultIndex()).toBe(1);
@@ -361,13 +368,20 @@ describe('SearchTextPopupComponent', () => {
       expect(component.currentResultIndex()).toBe(6);
     });
 
-    it('should not increment current result index when index equals total', () => {
+    it('should wrap to the first result when index equals total', () => {
       component.searchResultsTotal.set(12);
       component.currentResultIndex.set(12);
 
       component.navigateNext();
 
-      expect(component.currentResultIndex()).toBe(12);
+      expect(component.currentResultIndex()).toBe(1);
+    });
+
+    it('should do nothing when no search has been performed', () => {
+      // searchResultsTotal defaults to null → null ?? 0 → 0 → early return
+      component.navigateNext();
+
+      expect(component.currentResultIndex()).toBe(1);
     });
   });
 
@@ -530,6 +544,33 @@ describe('SearchTextPopupComponent', () => {
       fixture.detectChanges();
 
       expect(sharedGraphicalTakeoffApi.highlightOcrSearchResults).toHaveBeenCalled();
+    });
+
+    it('should use -1 as active index when currentResultIndex is out of bounds', () => {
+      component.searchText.set('panel');
+      component.performSearch();
+      const total = component.searchResultsTotal()!;
+      // force out-of-bounds so activeGlobal is undefined → !activeGlobal branch
+      component.currentResultIndex.set(total + 100);
+      jest.clearAllMocks();
+      fixture.detectChanges();
+
+      expect(sharedGraphicalTakeoffApi.highlightOcrSearchResults).toHaveBeenCalledWith(
+        expect.any(Array),
+        -1
+      );
+    });
+
+    it('should use -1 as active index when the active result is from a different drawing', () => {
+      component.searchText.set('panel');
+      component.performSearch();
+      jest.clearAllMocks();
+
+      // switch the loaded drawing so currentDrawingId no longer matches the stored matches
+      loadedDrawingId$.next('OTHER-DRAWING');
+      fixture.detectChanges();
+
+      expect(sharedGraphicalTakeoffApi.highlightOcrSearchResults).toHaveBeenCalledWith([], -1);
     });
 
     it('should call clearOcrSearchHighlights when clearSearch is called', () => {
