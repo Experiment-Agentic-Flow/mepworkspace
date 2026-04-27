@@ -39,9 +39,13 @@ export class SearchPersonComponent {
     return this._input;
   }
   set input(value: string) {
-    if (value.length > 0) value = value.trim();
+    if (value.length > 0) {
+      value = value.trim();
+    }
     if (value.length === 0) {
-      if (this.foundPersons.length > 0) this.clearSearch();
+      if (this.foundPersons.length > 0) {
+        this.clearSearch();
+      }
       return;
     }
 
@@ -72,7 +76,9 @@ export class SearchPersonComponent {
         break;
     }
 
-    if (message) this.addNonePerson(message);
+    if (message) {
+      this.addNonePerson(message);
+    }
   }
 
   state: EmailInputState = EmailInputState.none;
@@ -109,7 +115,9 @@ export class SearchPersonComponent {
     // Input has focus when clicking clear, so give time for focusout to finish
     setTimeout(() => {
       const elem = document.getElementById(this.id) as HTMLInputElement;
-      if (elem) elem.focus();
+      if (elem) {
+        elem.focus();
+      }
     }, 250);
   }
 
@@ -141,7 +149,7 @@ export class SearchPersonComponent {
     //console.log(`sp(${this.id}).onKeyDown: ${event.keyCode}`);
     if (event.key === KeyboardEventKey.Enter && this.input.indexOf('@') > -1) {
       this.inputBlur(event);
-    } 
+    }
     /*else if (this.keyIndex > -1) {
       this.selectPerson(this.foundPersons[this.keyIndex]);
     }*/
@@ -178,8 +186,9 @@ export class SearchPersonComponent {
     }*/
 
   getSearchTitle(person: any) {
-    if (person !== undefined)
+    if (person !== undefined) {
       return person.lastName === '' ? person.firstName : `${person.firstName} ${person.lastName}`;
+    }
   }
 
   get borderBottom() {

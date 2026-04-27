@@ -305,12 +305,12 @@ const env = browserWindow['__environment'] || {};
     SharedScalesDataAccessModule.forRoot(scalesConfig),
     SharedViewsDataAccessModule.forRoot(viewsConfig),
     MultiWindowModule.forRoot({
-        keyPrefix: 'ngxmw_',
-        heartbeat: 1000,
-        newWindowScan: 5000,
-        messageTimeout: 90000, // setInterval for inactive tabs will not actually execute on the heartbeat time, can actually go up to a minute, prevent the messages from being discarded
-        windowTimeout: 90000, // setInterval for inactive tabs will not actually execute on the heartbeat time, can actually go up to a minute, prevent the window from being discarded
-        windowSaveStrategy: WindowSaveStrategy.NONE,
+      keyPrefix: 'ngxmw_',
+      heartbeat: 1000,
+      newWindowScan: 5000,
+      messageTimeout: 90000, // setInterval for inactive tabs will not actually execute on the heartbeat time, can actually go up to a minute, prevent the messages from being discarded
+      windowTimeout: 90000, // setInterval for inactive tabs will not actually execute on the heartbeat time, can actually go up to a minute, prevent the window from being discarded
+      windowSaveStrategy: WindowSaveStrategy.NONE,
     }),
     UtilsCommonModule,
     SharedEstimatesFeatureModule,
@@ -321,13 +321,13 @@ const env = browserWindow['__environment'] || {};
     SharedUnitsDataAccessModule.forRoot(unitConfig),
     FormulasModule,
     StoreModule.forRoot(reducers, {
-        metaReducers,
-        runtimeChecks: {
-            strictStateImmutability: true,
-            strictActionImmutability: true,
-            strictStateSerializability: false,
-            strictActionSerializability: false,
-        },
+      metaReducers,
+      runtimeChecks: {
+        strictStateImmutability: true,
+        strictActionImmutability: true,
+        strictStateSerializability: false,
+        strictActionSerializability: false,
+      },
     }),
     StoreModule.forFeature(COMPANY_SETUP_FEATURE_KEY, companySetupReducer, { initialState: initialCompanySetupState }),
     StoreRouterConnectingModule.forRoot(),
@@ -368,7 +368,7 @@ const env = browserWindow['__environment'] || {};
     SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
     SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
     SharedPlatformProjectsDataAccessModule,
-],
+  ],
   bootstrap: [AppComponent],
 })
 

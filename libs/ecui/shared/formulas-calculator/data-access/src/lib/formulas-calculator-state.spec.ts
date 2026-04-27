@@ -13,7 +13,7 @@ describe('FormulasCalculatorState', () => {
 
     return TestBed.inject(FormulasCalculatorState);
   };
-  
+
   describe('computed messages', () => {
     it('should return empty warning message when not set', () => {
       const state = createState();

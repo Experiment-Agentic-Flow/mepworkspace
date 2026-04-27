@@ -19,12 +19,24 @@ class ViewStateMock {
   viewRecManager: any = {};
   viewRec: { id: string, typeId: string } = { id: '1', typeId: EstimateItem.typeId };
   refreshGrid = jasmine.createSpy('refreshGrid');
-  getActiveViewRec() { return this.viewRec; }
-  getSelection() { return this.selection; }
-  getSelectedRows() { return this.rows; }
-  setSelectedRows(r: any[]) { this.rows = r; }
-  setViewKey(key: string) { this.viewKey = key; }
-  getViewInfo() { return { key: this.viewKey }; }
+  getActiveViewRec() {
+    return this.viewRec;
+  }
+  getSelection() {
+    return this.selection;
+  }
+  getSelectedRows() {
+    return this.rows;
+  }
+  setSelectedRows(r: any[]) {
+    this.rows = r;
+  }
+  setViewKey(key: string) {
+    this.viewKey = key;
+  }
+  getViewInfo() {
+    return { key: this.viewKey };
+  }
 }
 
 class UndoRedoStackMock {
@@ -32,17 +44,17 @@ class UndoRedoStackMock {
   endBlock = jasmine.createSpy('endBlock');
 }
 
-class SnackbarServiceMock { 
-  show = jasmine.createSpy('show'); 
+class SnackbarServiceMock {
+  show = jasmine.createSpy('show');
 }
 
-class TakeoffCalculatorServiceMock { 
-  store = jasmine.createSpy('store'); 
+class TakeoffCalculatorServiceMock {
+  store = jasmine.createSpy('store');
 }
 
-class EstimateDataAccessMock { 
-  batchUpdateBegin = jasmine.createSpy('batchUpdateBegin'); 
-  batchUpdateEnd = jasmine.createSpy('batchUpdateEnd'); 
+class EstimateDataAccessMock {
+  batchUpdateBegin = jasmine.createSpy('batchUpdateBegin');
+  batchUpdateEnd = jasmine.createSpy('batchUpdateEnd');
 }
 
 // Will be injected via runInInjectionContext inside command.executeCommand
@@ -56,14 +68,14 @@ const estimate = new Estimate('e1', 'est1');
 function createEstimateItem(id: string): EstimateItem {
   const estimateItem = new EstimateItem(estimate, id);
 
-  Object.assign(estimateItem, { id, passesByNumber: { 
-    '1': { 
-      passNumber: 0, 
-      remark: 'r',       
+  Object.assign(estimateItem, { id, passesByNumber: {
+    '1': {
+      passNumber: 0,
+      remark: 'r',
       values: [
         { name: 'L', value: 10, unit: 'ft', annotationId: 'a1' },
-      ] 
-    } 
+      ]
+    }
   }});
 
   return estimateItem;
@@ -118,7 +130,7 @@ describe('UpdateEstimateItemsFromLinkedMeasurementsCommand', () => {
         undoRedo as any,
         translation,
         snackbar as any,
-        takeoffCalculatorService as any,   
+        takeoffCalculatorService as any,
         estimateDataAccess as any,
         defaultUiContext,
         { replaceItemTakeoffQty: () => {} } as any,
@@ -249,7 +261,7 @@ describe('UpdateEstimateItemsFromLinkedMeasurementsCommand', () => {
       expect(snackbarArgs[1]).toBeDefined();
     });
 
-  it('should process child estimate items when an EstimateItemGroupRow is selected', () => {
+    it('should process child estimate items when an EstimateItemGroupRow is selected', () => {
       const childA = createEstimateItem('childA');
       const childB = createEstimateItem('childB');
       const groupRow = new EstimateItemGroupRow('est1', 'grp1');
@@ -327,7 +339,7 @@ describe('UpdateEstimateItemsFromLinkedMeasurementsCommand', () => {
       expect(spyHide).toHaveBeenCalled();
     });
 
-  it('should proceed when long-running confirm modal is confirmed', fakeAsync(() => {
+    it('should proceed when long-running confirm modal is confirmed', fakeAsync(() => {
       // create items just over the limit
       const items: any[] = [];
       const many = 501;
@@ -372,7 +384,7 @@ describe('UpdateEstimateItemsFromLinkedMeasurementsCommand', () => {
       const secondItem = createEstimateItem('i2');
       viewState.setSelectedRows([{ dataItem: selectedItem }, { dataItem: secondItem }]);
 
-      viewState.getActiveViewRec = () => { 
+      viewState.getActiveViewRec = () => {
         return selectedItem;
       };
 
@@ -381,7 +393,7 @@ describe('UpdateEstimateItemsFromLinkedMeasurementsCommand', () => {
       estimateDataAccess.batchUpdateEnd = jasmine.createSpy('batchUpdateEnd').and.callFake((cb: Function) => cb(1));
       const passModifierSpy = jasmine.createSpy('replaceItemTakeoffQty').and.returnValue({ failureReason: undefined });
       const estimateItemPassModifierMock = { replaceItemTakeoffQty: passModifierSpy };
-      
+
       const executed = executeCommand(estimateItemPassModifierMock);
       expect(executed).toBeTrue();
       expect(linkedMeasurementsService.getUpdatedValuesFromOutOfSyncMeasurements).toHaveBeenCalledTimes(1);
@@ -448,7 +460,9 @@ describe('UpdateEstimateItemsFromLinkedMeasurementsCommand', () => {
       linkedMeasurementsService.getUpdatedValuesFromOutOfSyncMeasurements.and.returnValue(itemsWithOutOfSyncMeasurementsSubject.asObservable());
       estimateDataAccess.batchUpdateEnd = jasmine.createSpy('batchUpdateEnd').and.callFake((cb: Function) => cb(1));
 
-      const erroringSpy = jasmine.createSpy('replaceItemTakeoffQty').and.callFake(() => { throw new Error('Replace item takeoff quantity failed'); });
+      const erroringSpy = jasmine.createSpy('replaceItemTakeoffQty').and.callFake(() => {
+        throw new Error('Replace item takeoff quantity failed');
+      });
       const estimateItemPassModifierMock = { replaceItemTakeoffQty: erroringSpy };
 
       spyOn(console, 'error');
@@ -498,7 +512,7 @@ describe('UpdateEstimateItemsFromLinkedMeasurementsCommand', () => {
       expect(snackbarArgs[1]).toBe(SnackbarEntryMessageType.Error);
     });
 
-   it('should recursively collect child estimate items when executing', () => {
+    it('should recursively collect child estimate items when executing', () => {
       // Parent with two children (one child has its own child) forming a small tree
       const parent = createEstimateItem('parent');
       const child1 = createEstimateItem('child1');
@@ -539,23 +553,22 @@ describe('UpdateEstimateItemsFromLinkedMeasurementsCommand', () => {
     });
   });
 
-  function executeCommand(estimateItemPassModifierMockOverride?: any, spinnerControllerOverride?: EstimateCommandSpinnerController): boolean
-  {
+  function executeCommand(estimateItemPassModifierMockOverride?: any, spinnerControllerOverride?: EstimateCommandSpinnerController): boolean {
     const estimateItemPassModifierMock = estimateItemPassModifierMockOverride ?? { replaceItemTakeoffQty: jasmine.createSpy('replaceItemTakeoffQty') };
     const spinnerController = spinnerControllerOverride === undefined ? new EstimateCommandSpinnerController() : spinnerControllerOverride;
 
     const command = new UpdateEstimateItemsFromLinkedMeasurementsCommand(
-        viewState as any,
-        undoRedo as any,
-        translation,
-        snackbar as any,
-        takeoffCalculatorService as any,        
-        estimateDataAccess as any,
-        defaultUiContext,
-        estimateItemPassModifierMock,
-        confirmModalAdapter,
-        injector
-      );
+      viewState as any,
+      undoRedo as any,
+      translation,
+      snackbar as any,
+      takeoffCalculatorService as any,
+      estimateDataAccess as any,
+      defaultUiContext,
+      estimateItemPassModifierMock,
+      confirmModalAdapter,
+      injector
+    );
 
     return command.executeCommand({spinnerController});
   }

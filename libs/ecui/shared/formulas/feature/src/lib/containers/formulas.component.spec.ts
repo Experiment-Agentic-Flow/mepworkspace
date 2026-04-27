@@ -29,7 +29,7 @@ describe('FormulasComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         TranslocoLocaleModule
@@ -90,19 +90,19 @@ describe('FormulasComponent', () => {
 
   it('duplicate Formula', ()=> {
     let variable = new Variable();
-    variable.id = '1';    
+    variable.id = '1';
 
     const formula = new Formula();
     formula.id = '1';
     formula.name = 'test',
     formula.unit = 'acre'
-    formula.variables = [variable];    
+    formula.variables = [variable];
 
     const formula1 = new Formula();
     formula1.id = '1';
     formula1.name = 'Copy of test',
     formula1.unit = 'acre'
-    formula1.variables = [variable]; 
+    formula1.variables = [variable];
 
     component.allFormulas.push(formula);
     component.allFormulas.push(formula1);
@@ -110,5 +110,5 @@ describe('FormulasComponent', () => {
     component.duplicatedFormula(formula);
     expect(component.allFormulas.length).toBe(3);
   });
-  
+
 });

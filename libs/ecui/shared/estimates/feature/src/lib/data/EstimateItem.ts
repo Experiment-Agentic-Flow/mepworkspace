@@ -164,7 +164,7 @@ export class CostItemAndCostType {
   constructor(costType: CostType | undefined, costItem: CostItem | undefined, fieldName: string) {
     this.costItem = costItem;
     this.costType = costType;
-    this.fieldName = fieldName;    
+    this.fieldName = fieldName;
   }
 }
 
@@ -248,14 +248,17 @@ export class EstimateItem extends EstimateItemBase {
     const numberOfAlternates = this.estimate.alternateWbsTypeCodes ? this.estimate.alternateWbsTypeCodes.length : 0;
 
     let isActive = this.isActive;
-    if (numberOfAlternates === 0) isActive = true;
-    else if (!this.initializingWbsItems) {
+    if (numberOfAlternates === 0) {
+      isActive = true;
+    } else if (!this.initializingWbsItems) {
       if (
         wbsItemOpt &&
         numberOfAlternates === 1 &&
         wbsItemOpt.wbsType.code === this.estimate.alternateWbsTypeCodes[0]
       ) {
-        if (this.wbsItemsByCode[wbsItemOpt.wbsType.code] === wbsItemOpt) isActive = wbsItemOpt.isAlternateActive;
+        if (this.wbsItemsByCode[wbsItemOpt.wbsType.code] === wbsItemOpt) {
+          isActive = wbsItemOpt.isAlternateActive;
+        }
       } else {
         isActive = false; // at least one must be active
         for (let ix = 0; ix < this.estimate.alternateWbsTypeCodes.length; ++ix) {
@@ -347,8 +350,9 @@ export class EstimateItem extends EstimateItemBase {
     }
 
     // TODO remove this once we have this sorted out in the correct place
-    if (this.takeoffQuantityMultiplier === 0 || this.takeoffQuantityMultiplier === undefined)
+    if (this.takeoffQuantityMultiplier === 0 || this.takeoffQuantityMultiplier === undefined) {
       this.takeoffQuantityMultiplier = 1;
+    }
 
     if (this.takeoffQuantity === undefined) {
       this.takeoffQuantity = 0;
@@ -428,19 +432,25 @@ export class EstimateItem extends EstimateItemBase {
   }
 
   static defaultRecord(): EstimateItem {
-    if (EstimateItem.defaultEstimateItem === undefined) EstimateItem.setUpEstItemDefaults();
+    if (EstimateItem.defaultEstimateItem === undefined) {
+      EstimateItem.setUpEstItemDefaults();
+    }
 
     return EstimateItem.defaultEstimateItem;
   }
 
   static defaultObject(): object {
-    if (EstimateItem.defaultEstimateItemObject === undefined) EstimateItem.setUpEstItemDefaults();
+    if (EstimateItem.defaultEstimateItemObject === undefined) {
+      EstimateItem.setUpEstItemDefaults();
+    }
 
     return EstimateItem.defaultEstimateItemObject;
   }
 
   static defaultObjectKeys(): string[] {
-    if (EstimateItem.defaultEstimateItemObject === undefined) EstimateItem.setUpEstItemDefaults();
+    if (EstimateItem.defaultEstimateItemObject === undefined) {
+      EstimateItem.setUpEstItemDefaults();
+    }
 
     return Object.keys(EstimateItem.defaultObject());
   }
@@ -455,8 +465,9 @@ export class EstimateItem extends EstimateItemBase {
     const defaultKeys = this.defaultObjectKeys();
 
     defaultKeys.forEach((key) => {
-      if (this[key] !== undefined) 
+      if (this[key] !== undefined) {
         json[key] = this[key];
+      }
     });
 
     if (this.passesByNumber) {
@@ -556,7 +567,9 @@ export class EstimateItem extends EstimateItemBase {
     } else if (this.wbsItemsByCode) {
       Object.keys(this.wbsItemsByCode).forEach((key) => {
         const wbsItem = this.wbsItemsByCode[key];
-        if (!wbsItem.isUnassignedWbsItem) dto[wbsIdKey][key] = wbsItem.id;
+        if (!wbsItem.isUnassignedWbsItem) {
+          dto[wbsIdKey][key] = wbsItem.id;
+        }
       });
     }
     return dto;
@@ -577,6 +590,7 @@ export class EstimateItem extends EstimateItemBase {
       } else if (!sparse) {
         if (!skipKeys.includes(key))
           this[key] = defaultEstimateItem[key];
+        }
       }
     });
 
@@ -612,12 +626,15 @@ export class EstimateItem extends EstimateItemBase {
   }
 
   static initializeCalculationValues(estimateItem: EstimateItem) {
-    if (estimateItem.takeoffQuantityMultiplier === 0 || estimateItem.takeoffQuantityMultiplier === undefined)
+    if (estimateItem.takeoffQuantityMultiplier === 0 || estimateItem.takeoffQuantityMultiplier === undefined) {
       estimateItem.takeoffQuantityMultiplier = 1;
+    }
 
-    if (estimateItem.takeoffQuantity !== undefined)
+    if (estimateItem.takeoffQuantity !== undefined) {
       estimateItem.takeoffQuantityAdjusted = estimateItem.takeoffQuantity * estimateItem.takeoffQuantityMultiplier;
-    else estimateItem.takeoffQuantityAdjusted = 0;
+    } else {
+      estimateItem.takeoffQuantityAdjusted = 0;
+    }
   }
 
   loadFromWorkBreakDownIds() {
@@ -667,7 +684,9 @@ export class EstimateItem extends EstimateItemBase {
         if (!wt.wbsHierarchy) {
           wbsTypesToCopy.push(wt);
         } else {
-          if (wt.wbsHierarchy.wbsTypes.last() === wt) wbsTypesToCopy.push(wt);
+          if (wt.wbsHierarchy.wbsTypes.last() === wt) {
+            wbsTypesToCopy.push(wt);
+          }
         }
       });
     }
@@ -698,8 +717,9 @@ export class EstimateItem extends EstimateItemBase {
 
   public getDefaultValueByFieldName(fieldName: string): any {
     let value;
-    if (FieldPath.countPathParts(fieldName) === 1) value = EstimateItem.defaultObject[fieldName];
-    else {
+    if (FieldPath.countPathParts(fieldName) === 1) {
+      value = EstimateItem.defaultObject[fieldName];
+    } else {
       const cifn = this.getCostItemAndFieldName(fieldName);
       if (cifn) {
         value = cifn.costItem.getDefaultValueByFieldName(fieldName);
@@ -770,7 +790,9 @@ export class EstimateItem extends EstimateItemBase {
   public isAssemblyHeader: boolean = false;
 
   private getIsAssemblyHeader(): boolean {
-    if (!this.assemblyHeaderId) return false;
+    if (!this.assemblyHeaderId) {
+      return false;
+    }
 
     return this.assemblyMemberId ? false : !(this instanceof EstimateItemParentFooter);
   }
@@ -780,7 +802,9 @@ export class EstimateItem extends EstimateItemBase {
   }
 
   get isAssemblyFooter(): boolean {
-    if (!this.assemblyHeaderId) return false;
+    if (!this.assemblyHeaderId) {
+      return false;
+    }
 
     return this instanceof EstimateItemParentFooter;
   }
@@ -792,7 +816,9 @@ export class EstimateItem extends EstimateItemBase {
   public isAssemblyMember: boolean = false;
 
   private getIsAssemblyMember(): boolean {
-    if (!this.assemblyHeaderId) return false;
+    if (!this.assemblyHeaderId) {
+      return false;
+    }
 
     return this.assemblyMemberId ? true : false;
   }
@@ -816,7 +842,9 @@ export class EstimateItem extends EstimateItemBase {
     if (costType) {
       let key = costType.code;
 
-      if (costCenter) key += '@' + costCenter.name;
+      if (costCenter) {
+        key += '@' + costCenter.name;
+      }
 
       return FieldPath.makeObjectPath(EstimateItem.nameof('costItemsByCode'), key, fieldName);
     }
@@ -827,8 +855,9 @@ export class EstimateItem extends EstimateItemBase {
   static composeWbsItemFieldName(wbsItemOrTypeOrCode: WbsItem | WbsType | string, fieldName?: keyof WbsItem) {
     let name = '';
     let wbsTypeCode = '';
-    if (typeof wbsItemOrTypeOrCode === 'string') wbsTypeCode = wbsItemOrTypeOrCode;
-    else {
+    if (typeof wbsItemOrTypeOrCode === 'string') {
+      wbsTypeCode = wbsItemOrTypeOrCode;
+    } else {
       let wbsType = (wbsItemOrTypeOrCode['wbsType'] ? wbsItemOrTypeOrCode['wbsType'] : wbsItemOrTypeOrCode) as WbsType;
 
       if (wbsType) {
@@ -849,10 +878,10 @@ export class EstimateItem extends EstimateItemBase {
     return name;
   }
 
-  // the combined total item WBS assignement is purely to display what the user expects, to reflect the 
+  // the combined total item WBS assignement is purely to display what the user expects, to reflect the
   // change made to the children, so we do nothing but assure the hierarchy is set correctly.  These changes
   // have no real impact beyond displaying the right thing
-  private  assignWbsItemByWbsTypeCodeCombinedTotalItem(wbsTypeCode: string, wbsItem: WbsItem): void {
+  private assignWbsItemByWbsTypeCodeCombinedTotalItem(wbsTypeCode: string, wbsItem: WbsItem): void {
     if (wbsItem) {
       this.wbsItemsByCode[wbsTypeCode] = wbsItem;
       // now climb the hierarchy
@@ -873,8 +902,9 @@ export class EstimateItem extends EstimateItemBase {
     if (!wbsItem) {
       const wbsTypes = this.estimate.wbsTypes.getAll();
       const wbsType = wbsTypes.find((wt) => wt.code === wbsTypeCode);
-      if (wbsType) 
+      if (wbsType) {
         wbsItem = wbsType.unassignedWbsItem;
+      }
     }
 
     if (this.isCombinedTotalItem) {
@@ -954,7 +984,9 @@ export class EstimateItem extends EstimateItemBase {
 
   getLowestWbsAssignmentFromFieldName(fieldName: string): WbsItem {
     const hier = this.getHier(fieldName);
-    if (!hier || !hier.wbsTypes) return undefined;
+    if (!hier || !hier.wbsTypes) {
+      return undefined;
+    }
     const wbsType = hier.wbsTypes.last();
     const wbsTypeCode = wbsType.code;
 
@@ -964,13 +996,17 @@ export class EstimateItem extends EstimateItemBase {
 
   public ensureUnassignedWbsItems(): void {
     this.estimate.wbsTypes.forEach((wbsType) => {
-      if (!this.wbsItemsByCode[wbsType.code]) this.wbsItemsByCode[wbsType.code] = wbsType.unassignedWbsItem;
+      if (!this.wbsItemsByCode[wbsType.code]) {
+        this.wbsItemsByCode[wbsType.code] = wbsType.unassignedWbsItem;
+      }
     });
   }
 
   public removeUnassignedWbsItems(): void {
     this.estimate.wbsTypes.forEach((wbsType) => {
-      if (this.wbsItemsByCode[wbsType.code]?.isUnassignedWbsItem) delete this.wbsItemsByCode[wbsType.code];
+      if (this.wbsItemsByCode[wbsType.code]?.isUnassignedWbsItem) {
+        delete this.wbsItemsByCode[wbsType.code];
+      }
     });
   }
 
@@ -980,7 +1016,9 @@ export class EstimateItem extends EstimateItemBase {
     const array: WbsItem[] = [];
     Object.keys(this.wbsItemsByCode).forEach((propNameId) => {
       const wbsItem = this.wbsItemsByCode[propNameId];
-      if (!(wbsItem.isUnassignedWbsItem && excludeUnassigned)) array.push(wbsItem);
+      if (!(wbsItem.isUnassignedWbsItem && excludeUnassigned)) {
+        array.push(wbsItem);
+      }
     });
     return array;
   }
@@ -990,20 +1028,25 @@ export class EstimateItem extends EstimateItemBase {
 
     const parts = fieldName.split('.');
 
-    if (parts.length < 2) return undefined;
+    if (parts.length < 2) {
+      return undefined;
+    }
 
-    if (parts[0] !== wbsItemsPropName) return undefined;
+    if (parts[0] !== wbsItemsPropName) {
+      return undefined;
+    }
 
     return parts;
   }
 
-    static isWbsMappableFieldName(fieldName: string) {
-      return fieldName === EstimateItem.nameof("takeoffQuantity") || fieldName === EstimateItem.nameof("takeoffQuantityAdjusted") || fieldName === EstimateItem.nameof("takeoffUnit");
-    }
+  static isWbsMappableFieldName(fieldName: string) {
+    return fieldName === EstimateItem.nameof("takeoffQuantity") || fieldName === EstimateItem.nameof("takeoffQuantityAdjusted") || fieldName === EstimateItem.nameof("takeoffUnit");
+  }
 
   static isWbsItemFieldName(fieldName: string, lastPartOpt?: string) {
-    if (fieldName && fieldName.startsWith(EstimateItem.nameof('wbsItemsByCode') + '.'))
+    if (fieldName && fieldName.startsWith(EstimateItem.nameof('wbsItemsByCode') + '.')) {
       return lastPartOpt != undefined ? fieldName.endsWith('.' + lastPartOpt) : true;
+    }
 
     return false;
   }
@@ -1013,9 +1056,13 @@ export class EstimateItem extends EstimateItemBase {
 
     const parts = fieldName.split('.');
 
-    if (parts.length < 3) return undefined;
+    if (parts.length < 3) {
+      return undefined;
+    }
 
-    if (parts[0] !== costItemsPropName && parts[0] !== 'costs') return undefined;
+    if (parts[0] !== costItemsPropName && parts[0] !== 'costs') {
+      return undefined;
+    }
 
     return parts;
   }
@@ -1028,11 +1075,13 @@ export class EstimateItem extends EstimateItemBase {
 
     const parts = fieldName.split('.');
 
-    if (parts.length < 2) 
+    if (parts.length < 2) {
       return undefined;
+    }
 
-    if (parts[0] !== wbsItemsPropName)
-      return undefined;    
+    if (parts[0] !== wbsItemsPropName) {
+      return undefined;
+    }
 
     let wbsItem: WbsItem | undefined;
     if (this.wbsItemsByCode) {
@@ -1043,8 +1092,9 @@ export class EstimateItem extends EstimateItemBase {
   }
 
   static isCostItemFieldName(fieldName: string, lastPartOpt?: string) {
-    if (fieldName.startsWith(EstimateItem.nameof('costItemsByCode') + '.'))
+    if (fieldName.startsWith(EstimateItem.nameof('costItemsByCode') + '.')) {
       return lastPartOpt != undefined ? fieldName.endsWith('.' + lastPartOpt) : true;
+    }
 
     return false;
   }
@@ -1055,15 +1105,18 @@ export class EstimateItem extends EstimateItemBase {
 
     const parts = fieldName.split('.');
 
-    if (parts.length < 2) 
+    if (parts.length < 2) {
       return undefined;
+    }
 
-    if (parts[0] !== costItemsPropName && parts[0] !== 'costs') 
+    if (parts[0] !== costItemsPropName && parts[0] !== 'costs') {
       return undefined;
+    }
 
     let costItem: CostItem | undefined;
-    if (this.costItemsByCode) 
+    if (this.costItemsByCode) {
       costItem = this.costItemsByCode[parts[1]];
+    }
 
     return new CostItemAndFieldName(costItem, parts.length < 3 ? '' : parts[2]);
   }
@@ -1075,14 +1128,17 @@ export class EstimateItem extends EstimateItemBase {
 
     const parts = fieldName.split('.');
 
-    if (parts.length < 2) 
+    if (parts.length < 2) {
       return undefined;
+    }
 
-    if (parts[0] !== costItemsPropName && parts[0] !== 'costs') 
+    if (parts[0] !== costItemsPropName && parts[0] !== 'costs') {
       return undefined;
+    }
 
-    if (this.estimate === undefined) 
+    if (this.estimate === undefined) {
       return undefined;
+    }
 
     const costTypeCode = parts[1];
     const costType = this.estimate.getCostTypeByCode(costTypeCode);
@@ -1098,14 +1154,17 @@ export class EstimateItem extends EstimateItemBase {
 
     const parts = fieldName.split('.');
 
-    if (parts.length < 2)
+    if (parts.length < 2) {
       return undefined;
+    }
 
-    if (parts[0] !== wbsItemsPropName) 
+    if (parts[0] !== wbsItemsPropName) {
       return undefined;
+    }
 
-    if (this.estimate === undefined) 
+    if (this.estimate === undefined) {
       return undefined;
+    }
 
     const wbsTypeCode = parts[1];
     const wbsType = this.estimate.getWbsTypeByCode(wbsTypeCode);
@@ -1121,14 +1180,17 @@ export class EstimateItem extends EstimateItemBase {
 
     const parts = fieldName.split('.');
 
-    if (parts.length < 2) 
+    if (parts.length < 2) {
       return undefined;
+    }
 
-    if (parts[0] !== wbsItemsPropName) 
+    if (parts[0] !== wbsItemsPropName) {
       return undefined;
+    }
 
-    if (this.estimate === undefined) 
+    if (this.estimate === undefined) {
       return undefined;
+    }
 
     const wbsTypeCode = parts[1];
     const wbsType = this.estimate.getWbsTypeByCode(wbsTypeCode);
@@ -1137,8 +1199,9 @@ export class EstimateItem extends EstimateItemBase {
 
   // create a costItem that will be a child of this estimateItem
   public createCostItem(costType: CostType | undefined): CostItem | undefined {
-    if (costType === undefined || this.estimate === undefined) 
+    if (costType === undefined || this.estimate === undefined) {
       return undefined;
+    }
 
     // let isGroupRow = this.groupType != ViewRecGroupType.None;
     const isGroupRow = this instanceof EstimateItemGroupRow || this instanceof EstimateItemParentHeader;
@@ -1150,8 +1213,9 @@ export class EstimateItem extends EstimateItemBase {
     costItem.estimate = this.estimate;
     costItem.estimateId = this.estimate.id;
 
-    if (this.isNormalItem) 
+    if (this.isNormalItem) {
       costType.costItems.add(costItem);
+    }
 
     costItem.costTypeId = costType.id;
     costItem.costType = costType;
@@ -1175,7 +1239,7 @@ export class EstimateItem extends EstimateItemBase {
         const code = costItem.costType.code;
         if (code) {
           if (this.costItemsByCode[code] !== undefined) {
-              delete this.costItemsByCode[code];
+            delete this.costItemsByCode[code];
           }
         }
       }
@@ -1183,8 +1247,9 @@ export class EstimateItem extends EstimateItemBase {
   }
 
   static isPassFieldName(fieldName: string): boolean {
-    if (fieldName && fieldName.startsWith(EstimateItem.nameof('passesByNumber') + '.')) 
+    if (fieldName && fieldName.startsWith(EstimateItem.nameof('passesByNumber') + '.')) {
       return true;
+    }
 
     return false;
   }
@@ -1194,11 +1259,13 @@ export class EstimateItem extends EstimateItemBase {
 
     const parts = fieldName.split('.');
 
-    if (parts.length < 2) 
+    if (parts.length < 2) {
       return undefined;
+    }
 
-    if (parts[0] !== passesPropName) 
+    if (parts[0] !== passesPropName) {
       return undefined;
+    }
 
     const passNumberKey = parts[1];
     const pass = this.passesByNumber[passNumberKey];
@@ -1284,15 +1351,17 @@ export class EstimateItem extends EstimateItemBase {
 
       let grand = Undefined.toValue(isUnitCost ? this.totalUnitCost : this.total, 0);
 
-      if (isUnitCost) 
+      if (isUnitCost) {
         grand *= takeoffQuantityAdjusted;
+      }
 
       // special case if takeoff qty is 0 and the user entered a non-zero total or totalunitprice
       if (grand !== 0 && takeoffQuantityAdjusted === 0) {
         const result = this.forceTakeoffQuantityToOne(/*changeMethod*/);
 
-        if (result) 
+        if (result) {
           trackableChangeUpdate.combine(result);
+        }
 
         takeoffQuantityAdjusted = this.takeoffQuantityAdjusted;
       }
@@ -1301,7 +1370,9 @@ export class EstimateItem extends EstimateItemBase {
       if (totalsAbs === 0) {
         if (costItems.length === 0) {
           if (!defaultCostItem) {
-            if (this.estimate === undefined) throw new Error('estimate item must be connected to an estimate');
+            if (this.estimate === undefined) {
+              throw new Error('estimate item must be connected to an estimate');
+            }
 
             // If we did not find the default cost item on this estimateItem, we need to make one
             defaultCostItem = this.createCostItem(this.estimate.getDefaultCostType());
@@ -1439,13 +1510,19 @@ export class EstimateItem extends EstimateItemBase {
     try {
       if (changes && costItem) {
         const nameofCosts = EstimateItem.nameof('costItemsByCode');
-        if (!changes.toValues[nameofCosts]) changes.toValues[nameofCosts] = {};
-        if (!changes.fromValues[nameofCosts]) changes.fromValues[nameofCosts] = {};
+        if (!changes.toValues[nameofCosts]) {
+          changes.toValues[nameofCosts] = {};
+        }
+        if (!changes.fromValues[nameofCosts]) {
+          changes.fromValues[nameofCosts] = {};
+        }
 
-        if (!changes.toValues[nameofCosts][costItem.costType.code])
+        if (!changes.toValues[nameofCosts][costItem.costType.code]) {
           changes.toValues[nameofCosts][costItem.costType.code] = {};
-        if (!changes.fromValues[nameofCosts][costItem.costType.code])
+        }
+        if (!changes.fromValues[nameofCosts][costItem.costType.code]) {
           changes.fromValues[nameofCosts][costItem.costType.code] = {};
+        }
 
         if (costItemChanges) {
           const costItemsChangesDestTo = changes.toValues[nameofCosts][costItem.costType.code];
@@ -1517,7 +1594,9 @@ export class EstimateItem extends EstimateItemBase {
         if (costItem) {
           if (estimateItem.takeoffQuantityAdjusted === 0 && EstimateItem.isForceQuantityCostFieldName(cifn.fieldName)) {
             const result = estimateItem.forceTakeoffQuantityToOne();
-            if (result) trackableChangeUpdate.combine(result);
+            if (result) {
+              trackableChangeUpdate.combine(result);
+            }
           }
 
           const result = costItem.recalcFromParentOnFieldChange(
@@ -1528,8 +1607,9 @@ export class EstimateItem extends EstimateItemBase {
             oldValue
           );
 
-          if (result && Object.keys(result.toValues).length > 0)
+          if (result && Object.keys(result.toValues).length > 0) {
             EstimateItem.addCostChangesToChanges(trackableChangeUpdate, costItem, result);
+          }
         }
       } else {
         // we have a non-costitem field
@@ -1666,7 +1746,9 @@ export class EstimateItem extends EstimateItemBase {
             // This is a complicated case
             if (!isGroupRow) {
               const result = estimateItem.recalcOnTotalChange(fieldNameChanged);
-              if (result) trackableChangeUpdate.combine(result);
+              if (result) {
+                trackableChangeUpdate.combine(result);
+              }
             } else {
               // TODO redistribution across items
             }
@@ -1676,7 +1758,9 @@ export class EstimateItem extends EstimateItemBase {
           case EstimateItem.nameof('totalUnitCost'): {
             if (!isGroupRow) {
               const result = estimateItem.recalcOnTotalChange(fieldNameChanged);
-              if (result) trackableChangeUpdate.combine(result);
+              if (result) {
+                trackableChangeUpdate.combine(result);
+              }
             } else {
               // TODO redistribution across items
             }
@@ -1732,7 +1816,9 @@ export class EstimateItem extends EstimateItemBase {
 
       if (recalcGrandTotal) {
         const result = estimateItem.recalcGrandTotalAndUnitCost(isGroupRow);
-        if (result) trackableChangeUpdate.combine(result);
+        if (result) {
+          trackableChangeUpdate.combine(result);
+        }
       }
     } catch (error) {
       console.log('recalcOnFieldChange', error);
@@ -1795,7 +1881,9 @@ export class EstimateItem extends EstimateItemBase {
   // This is a list of all the fields that total on estimateItems.  It gets built the first time
   // it is needed but is then cached as a static property on the class
   get totalingFields(): string[] {
-    if (this.estimate) return this.estimate.estimateItemTotalsFieldNames;
+    if (this.estimate) {
+      return this.estimate.estimateItemTotalsFieldNames;
+    }
 
     return [];
   }
@@ -1805,11 +1893,15 @@ export class EstimateItem extends EstimateItemBase {
     const defaultKeys = this.defaultObjectKeys();
     const copyFrom = this;
 
-    if (!copyTo) copyTo = new EstimateItem(copyFrom.estimate, copyFrom.id);
+    if (!copyTo) {
+      copyTo = new EstimateItem(copyFrom.estimate, copyFrom.id);
+    }
 
     defaultKeys.forEach((propName) => {
       const fromVal = copyFrom[propName];
-      if (fromVal !== undefined) copyTo[propName] = fromVal;
+      if (fromVal !== undefined) {
+        copyTo[propName] = fromVal;
+      }
     });
 
     if (copyFrom.passesByNumber) {
@@ -1863,17 +1955,22 @@ export class EstimateItem extends EstimateItemBase {
   }
 
   private valuesDifferDefaultUndefined(oldValue: any, newValue: any, skipBool = false): boolean {
-    if (oldValue != undefined && newValue != undefined) return oldValue != newValue;
+    if (oldValue != undefined && newValue != undefined) {
+      return oldValue != newValue;
+    }
 
-    if ((oldValue == undefined && newValue === 0) || (oldValue === 0 && newValue == undefined)) 
+    if ((oldValue == undefined && newValue === 0) || (oldValue === 0 && newValue == undefined)) {
       return false;
+    }
 
-    if ((oldValue == undefined && newValue === '') || (oldValue === '' && newValue == undefined)) 
+    if ((oldValue == undefined && newValue === '') || (oldValue === '' && newValue == undefined)) {
       return false;
+    }
 
     if (!skipBool) {
-      if ((oldValue == undefined && newValue === false) || (oldValue === false && newValue == undefined)) 
+      if ((oldValue == undefined && newValue === false) || (oldValue === false && newValue == undefined)) {
         return false;
+      }
     }
 
     return oldValue != newValue;
@@ -1892,7 +1989,9 @@ export class EstimateItem extends EstimateItemBase {
       ) {
         const oldValue = defaultCostItem[propName];
         const newValue = costItem.getFieldValue(propName);
-        if (oldValue != newValue) objectCostItem[propName] = newValue;
+        if (oldValue != newValue) {
+          objectCostItem[propName] = newValue;
+        }
       }
     });
 
@@ -1996,11 +2095,11 @@ export class EstimateItem extends EstimateItemBase {
 
     Object.keys(values).forEach((key) => {
       let value = values[key];
-      if (key == EstimateItem.nameof('wbsItemsByCode'))
+      if (key == EstimateItem.nameof('wbsItemsByCode')) {
         FieldPath.getPropertyPathsFromObject(value, 1).forEach((fn) =>
           fieldNames.push(FieldPath.makeObjectPath(key, fn))
         );
-      else if (key == EstimateItem.nameof('costItemsByCode')) {
+      } else if (key == EstimateItem.nameof('costItemsByCode')) {
         Object.keys(value).forEach((key2) => {
           const value2 = value[key2];
           if (typeof value2 === 'object') {
@@ -2013,7 +2112,9 @@ export class EstimateItem extends EstimateItemBase {
           }
         });
       } else {
-        if (typeof value !== 'object' || value instanceof Date) fieldNames.push(key);
+        if (typeof value !== 'object' || value instanceof Date) {
+          fieldNames.push(key);
+        }
       }
     });
 
@@ -2025,24 +2126,25 @@ export class EstimateItem extends EstimateItemBase {
 
     const cict = this.getCostItemAndTypeFromFieldName(fieldName);
     if (cict) {
-        if (cict.costItem)
-          allowed = cict.costItem.fieldChangeAllowed(cict.fieldName, changeMethod);
-        else {
-          if (cict.fieldName === CostItem.nameof("conversionUnit") && ! (ChangeMethod.CellPaste || ChangeMethod.CellFillDown || ChangeMethod.CellFillUp)) {
-            allowed = false;  
-          } else if (cict.costType) {
-            allowed = CostItem.fieldChangeAllowed(undefined, cict.costType, cict.fieldName, changeMethod);
-          }              
-        }    
+      if (cict.costItem) {
+        allowed = cict.costItem.fieldChangeAllowed(cict.fieldName, changeMethod);
+      } else {
+        if (cict.fieldName === CostItem.nameof("conversionUnit") && ! (ChangeMethod.CellPaste || ChangeMethod.CellFillDown || ChangeMethod.CellFillUp)) {
+          allowed = false;
+        } else if (cict.costType) {
+          allowed = CostItem.fieldChangeAllowed(undefined, cict.costType, cict.fieldName, changeMethod);
+        }
+      }
     } else {
-      if (fieldName === EstimateItem.nameof("formulaName"))
+      if (fieldName === EstimateItem.nameof("formulaName")) {
         allowed = ! (this.isAssemblyMember || this.isAssemblyHeaderOrFooter);
-      else if (fieldName == EstimateItem.nameof("grossTotal") || fieldName == EstimateItem.nameof("grossUnitCost")) 
+      } else if (fieldName == EstimateItem.nameof("grossTotal") || fieldName == EstimateItem.nameof("grossUnitCost")) {
         allowed = false;
-      else if (fieldName == EstimateItem.nameof("createdOn") || fieldName == EstimateItem.nameof("lastModifiedOn")) 
+      } else if (fieldName == EstimateItem.nameof("createdOn") || fieldName == EstimateItem.nameof("lastModifiedOn")) {
         allowed = false;
-      else if (fieldName === EstimateItem.nameof("isActive")) 
+      } else if (fieldName === EstimateItem.nameof("isActive")) {
         allowed = false;
+      }
     }
 
     return allowed;
@@ -2075,16 +2177,19 @@ export class EstimateItem extends EstimateItemBase {
     // work without it, but the object that was created would not be a true costItem
     const cict = estimateItem.getCostItemAndTypeFromFieldName(fieldName);
     if (cict) {
-      if (!cict.costType) 
+      if (!cict.costType) {
         return undefined;
+      }
 
-      if (!cict.costItem) 
+      if (!cict.costItem) {
         estimateItem.createCostItem(cict.costType);
+      }
     } else {
       const ppk = estimateItem.getPassAndKeyFromFieldName(fieldName);
       if (ppk && ppk.key) {
-        if (!ppk.pass) 
+        if (!ppk.pass) {
           estimateItem.passesByNumber[ppk.key] = new Pass();
+        }
 
         if (FieldPath.getObjectPathLength(fieldName) == 2 && value && !(value instanceof Pass)) {
           estimateItem.passesByNumber[ppk.key] = Pass.clone(value as Pass);
@@ -2117,8 +2222,9 @@ export class EstimateItem extends EstimateItemBase {
     }
 
     const value = FieldPath.getValueFromPropertyPath(estimateItemFrom, fieldName);
-    if (typeof value === 'undefined') 
+    if (typeof value === 'undefined') {
       return value;
+    }
 
     return estimateItemTo.setFieldValue(fieldName, value);
   }
@@ -2149,16 +2255,18 @@ export class EstimateItem extends EstimateItemBase {
   }
 
   public fieldChangeRequiresRecalc(fieldName: string): boolean {
-    if (fieldName === EstimateItem.nameof('description') || fieldName === EstimateItem.nameof('code')) 
+    if (fieldName === EstimateItem.nameof('description') || fieldName === EstimateItem.nameof('code')) {
       return false;
+    }
 
     return true;
   }
 
   // static version of the above
   public static fieldChangeRequiresRecalc(entityTo: EstimatingEntity, fieldName: string): boolean {
-    if (fieldName === EstimateItem.nameof('description') || fieldName === EstimateItem.nameof('code')) 
+    if (fieldName === EstimateItem.nameof('description') || fieldName === EstimateItem.nameof('code')) {
       return false;
+    }
 
     return true;
   }
@@ -2194,11 +2302,13 @@ export class EstimateItem extends EstimateItemBase {
       const currItem = this.wbsItemsByCode[wbsItem.wbsType.code];
       this.wbsItemsByCode[wbsItem.wbsType.code] = wbsItem;
       if (currItem != wbsItem) {
-        if (currItem) 
+        if (currItem) {
           currItem.usedByCount--;
+        }
 
-        if (wbsItem) 
+        if (wbsItem) {
           wbsItem.usedByCount++;
+        }
       }
 
       this.updateAlternateActivation(wbsItem);
@@ -2232,8 +2342,9 @@ export class EstimateItemGroupRow extends EstimateItem implements EstimatingGrou
     this._takeoffQuantity = 0;
     this._takeoffUnit = '';
     this.isNormalItem = false;
-    if (groupType !== undefined)
+    if (groupType !== undefined) {
       this.groupType = groupType;
+    }
   }
 
   static factory(
@@ -2254,16 +2365,16 @@ export class EstimateItemGroupRow extends EstimateItem implements EstimatingGrou
     if (viewRecGroupType === ViewRecGroupType.CombinedTotal) {
       const templateEstimateItem = template as EstimateItem;
       const combineLikeItemsInfo = viewRecGroupData as CombineLikeItemsInfo;
-      // we know all the child items have these fields the same, by definition.  So copy these fields from 
+      // we know all the child items have these fields the same, by definition.  So copy these fields from
       // the first child item (sent as the template) into the CombinedTotalItem
       combineLikeItemsInfo.criteriaFieldInfos.forEach((fi) => {
         dataItem.copyFieldValue(templateEstimateItem, fi.fieldName);
       });
 
-      // it makes things easier if a combinedTotalItem has all possible costItems given the children *could* have a disparate mix of costs 
+      // it makes things easier if a combinedTotalItem has all possible costItems given the children *could* have a disparate mix of costs
       estimate.costTypes.forEach((costType) => {
-          const newCostItem = dataItem.createCostItem(costType);
-          estimate.connectCostItemToEstimateItem(newCostItem, dataItem);
+        const newCostItem = dataItem.createCostItem(costType);
+        estimate.connectCostItemToEstimateItem(newCostItem, dataItem);
       });
 
       // copy over certain fields from the templateItem as initial values
@@ -2273,7 +2384,7 @@ export class EstimateItemGroupRow extends EstimateItem implements EstimatingGrou
           costItem.flags = templateCostItem.flags;
         }
       });
-      
+
       // give the combined item unassigned WbsItems for each wbsType
       dataItem.wbsItemsByCode = {};
       estimate.wbsTypes.forEach ((wbsType) => {
@@ -2308,16 +2419,17 @@ export class EstimateItemGroupRow extends EstimateItem implements EstimatingGrou
           groupItem.setFieldValue(fieldName, 0);
         });
       } else {
-        // if the takeoff units are the same, we can totalize the takeoff quantities.  
+        // if the takeoff units are the same, we can totalize the takeoff quantities.
         if ((estimateItem.takeoffUnit ?? '') === (groupItem.takeoffUnit ?? '')) {
           totalizeTakeoffQtys = true;
         }
       }
-    } else if (groupItem.groupType === ViewRecGroupType.HeadTotal || groupItem.groupType === ViewRecGroupType.TailTotal) { 
+    } else if (groupItem.groupType === ViewRecGroupType.HeadTotal || groupItem.groupType === ViewRecGroupType.TailTotal) {
 
       // don't bother if there are no keyqtytypes
-      if (!estimate.keyQuantityTypes?.length) 
+      if (!estimate.keyQuantityTypes?.length) {
         return;
+      }
 
       const wbsItem = groupItem.getSortWbsItem();
 
@@ -2342,7 +2454,7 @@ export class EstimateItemGroupRow extends EstimateItem implements EstimatingGrou
         }
       }
     }
-  
+
     if (totalizeTakeoffQtys) {
       takeoffQuantityFieldNames.forEach((fieldName) => {
         let fromValue = estimateItem.getFieldValue(fieldName);
@@ -2385,7 +2497,7 @@ export class EstimateItemGroupRow extends EstimateItem implements EstimatingGrou
   }
 
   public combinedTotalItemCostItemFieldChangeAllowed(costType: CostType | undefined, costItem: CostItem | undefined, fieldName: string, changeMethod: ChangeMethod) {
-    switch (fieldName) {    
+    switch (fieldName) {
       case CostItem.nameof("quantityAdjusted"):
       case CostItem.nameof("quantity"): {
         return costType ? !costType.hasHours : false;
@@ -2400,20 +2512,21 @@ export class EstimateItemGroupRow extends EstimateItem implements EstimatingGrou
       case CostItem.nameof("code"): {
         return false; //not allowed at the moment, may allow at some point, must account for LabEq Datatbase, RateTable, etc
       }
-    
+
       case CostItem.nameof("conversionUnit"): {
         return false;
       }
-    
+
       case CostItem.nameof("rate"): {
         const costTypeCode = costType?.code ?? "";
         const firstRate = this.childItems[0].costItemsByCode[costTypeCode]?.rate ?? 0;
         const allChildrenSame = this.childItems.every((child, index) => {
-            if (index === 0)
-                return true;
-            
-            const childRate = child.costItemsByCode[costTypeCode]?.rate ?? 0;
-            return childRate === firstRate;
+          if (index === 0) {
+            return true;
+          }
+
+          const childRate = child.costItemsByCode[costTypeCode]?.rate ?? 0;
+          return childRate === firstRate;
         });
 
         return allChildrenSame;
@@ -2426,15 +2539,16 @@ export class EstimateItemGroupRow extends EstimateItem implements EstimatingGrou
         const firstCostAdjustment = firstCostItem?.costAdjustment ?? 0;
         const firstCostAdjustmentMethod = firstCostItem?.costAdjustmentMethod ?? 0;
         const allChildrenSame = this.childItems.every((child, index) => {
-            if (index === 0)
-                return true;
-            
-            const childCostItem = child.costItemsByCode[costTypeCode];
+          if (index === 0) {
+            return true;
+          }
 
-            const childRate = childCostItem?.rateAdjusted ?? 0;
-            const childCostAdjustment = childCostItem?.costAdjustment ?? 0;
-            const childCostAdjustmentMethod = childCostItem?.costAdjustmentMethod ?? 0;
-            return childRate === firstRate && childCostAdjustment === firstCostAdjustment && childCostAdjustmentMethod === firstCostAdjustmentMethod;
+          const childCostItem = child.costItemsByCode[costTypeCode];
+
+          const childRate = childCostItem?.rateAdjusted ?? 0;
+          const childCostAdjustment = childCostItem?.costAdjustment ?? 0;
+          const childCostAdjustmentMethod = childCostItem?.costAdjustmentMethod ?? 0;
+          return childRate === firstRate && childCostAdjustment === firstCostAdjustment && childCostAdjustmentMethod === firstCostAdjustmentMethod;
         });
 
         return allChildrenSame;
@@ -2445,7 +2559,7 @@ export class EstimateItemGroupRow extends EstimateItem implements EstimatingGrou
       return costItem.fieldChangeAllowed(fieldName, changeMethod);
     }
 
-    return CostItem.fieldChangeAllowed(undefined, costType, fieldName,  changeMethod);
+    return CostItem.fieldChangeAllowed(undefined, costType, fieldName, changeMethod);
   }
 
   public fieldChangeAllowed(fieldName: string, changeMethod: ChangeMethod): boolean {
@@ -2467,11 +2581,11 @@ export class EstimateItemGroupRow extends EstimateItem implements EstimatingGrou
             const cict = this.getCostItemAndTypeFromFieldName(fieldName);
             if (cict) {
               allowed = this.combinedTotalItemCostItemFieldChangeAllowed(cict.costType, cict.costItem, cict.fieldName, changeMethod);
-            }                    
+            }
           } else if (EstimateItem.isWbsItemFieldName(fieldName)) {
             const wifn = this.getWbsItemAndFieldName(fieldName);
             if (wifn) {
-              allowed = wifn.fieldName === WbsItem.nameof("code") || wifn.fieldName === WbsItem.nameof("name") || wifn.fieldName === ""; 
+              allowed = wifn.fieldName === WbsItem.nameof("code") || wifn.fieldName === WbsItem.nameof("name") || wifn.fieldName === "";
             }
           }
         }
@@ -2479,20 +2593,22 @@ export class EstimateItemGroupRow extends EstimateItem implements EstimatingGrou
     } else { // we are a regular grouping row, in which case we have to deal with qty and unit and key qty types
       let wbsItem = this.getSortWbsItem();
       if (wbsItem) {
-        if (fieldName === EstimateItem.nameof('keyQuantityType')) 
+        if (fieldName === EstimateItem.nameof('keyQuantityType')) {
           allowed = true;
-        else if (fieldName === EstimateItem.nameof('takeoffUnit')) 
+        } else if (fieldName === EstimateItem.nameof('takeoffUnit')) {
           allowed = true;
-        else if (
+        } else if (
           fieldName === EstimateItem.nameof('takeoffQuantity') ||
           fieldName === EstimateItem.nameof('takeoffQuantityAdjusted')
-        )
+        ) {
           allowed = !this.keyQuantityType;
+        }
       }
 
       // basic rule - cannot edit grandtotal row since they are displayed as wijmo grid footers
-      if (allowed) 
+      if (allowed) {
         allowed = this.groupType !== ViewRecGroupType.GrandTotal;
+      }
     }
 
     return allowed;
@@ -2505,8 +2621,9 @@ export class EstimateItemGroupRow extends EstimateItem implements EstimatingGrou
       const wifn = this.getWbsItemAndFieldName(sort.fieldName);
 
       // TODO: sort-specific qty
-      if (wifn) 
+      if (wifn) {
         return wifn.wbsItem;
+      }
     }
 
     return undefined;
@@ -2559,14 +2676,19 @@ export class EstimateItemGroupRow extends EstimateItem implements EstimatingGrou
       }
     }
 
-    if (adjusted) this._takeoffQuantityAdjusted = value;
-    else this._takeoffQuantity = value;
+    if (adjusted) {
+      this._takeoffQuantityAdjusted = value;
+    } else {
+      this._takeoffQuantity = value;
+    }
   }
 
   get takeoffQuantityMultiplier(): number {
     const qty = this.getTakeoffQuantityOrAdjusted(false);
     const qtyAdjusted = this.getTakeoffQuantityOrAdjusted(true);
-    if (qtyAdjusted && qtyAdjusted === qty) return 1;
+    if (qtyAdjusted && qtyAdjusted === qty) {
+      return 1;
+    }
 
     return qty ? qtyAdjusted / qty : 0;
   }
@@ -2650,17 +2772,17 @@ export class EstimateItemGroupRow extends EstimateItem implements EstimatingGrou
 
   static totalsComplete(estimateItemGroupRow: EstimateItemGroupRow, viewRow: ViewRow, rowData?: object): void {
     if (estimateItemGroupRow.isCombinedTotalItem) {
-        const combineLikeItemsInfo = rowData as CombineLikeItemsInfo;
-        const costItems = estimateItemGroupRow.getCostItemsAsArray();
-        costItems.forEach((costItem) => {
-          costItem.recalcFromTakeoffQuantity(estimateItemGroupRow.takeoffQuantityAdjusted, true, true);
-        });
+      const combineLikeItemsInfo = rowData as CombineLikeItemsInfo;
+      const costItems = estimateItemGroupRow.getCostItemsAsArray();
+      costItems.forEach((costItem) => {
+        costItem.recalcFromTakeoffQuantity(estimateItemGroupRow.takeoffQuantityAdjusted, true, true);
+      });
 
-        estimateItemGroupRow.recalcGrandTotalAndUnitCost(true);  
-        if (viewRow?.combinedLikeItems) {
-          estimateItemGroupRow.childItems = viewRow.combinedLikeItems.map((row) => row.dataItem);
-          estimateItemGroupRow.copyIdenticalFieldsFromChildItems(combineLikeItemsInfo.copyIfIdenticalFieldNames);
-        }
+      estimateItemGroupRow.recalcGrandTotalAndUnitCost(true);
+      if (viewRow?.combinedLikeItems) {
+        estimateItemGroupRow.childItems = viewRow.combinedLikeItems.map((row) => row.dataItem);
+        estimateItemGroupRow.copyIdenticalFieldsFromChildItems(combineLikeItemsInfo.copyIfIdenticalFieldNames);
+      }
     } else {
       estimateItemGroupRow.recalcOnFieldChange(EstimateItem.nameof('takeoffQuantity'), undefined, undefined);
     }
@@ -2678,11 +2800,12 @@ export class EstimateItemGroupRow extends EstimateItem implements EstimatingGrou
         switch (cifn.fieldName) {
           case CostItem.nameof('rateAdjusted'):
           case CostItem.nameof('rate'): {
-            if (this.isCombinedTotalItem)
+            if (this.isCombinedTotalItem) {
               break;
+            }
 
-          // we explicitly don't calculate or show this to users since it is a confusing value if we had calculated it
-          return undefined;
+            // we explicitly don't calculate or show this to users since it is a confusing value if we had calculated it
+            return undefined;
           }
 
           // quantityAdjustment is simple to back calculate and I think its is comprehensable.  It is just the hoursAdjusted/hours.
@@ -2693,7 +2816,9 @@ export class EstimateItemGroupRow extends EstimateItem implements EstimatingGrou
           }
 
           case CostItem.nameof('conversionUnit'): {
-            if (!this.hasTakeoffQuantity) return undefined;
+            if (!this.hasTakeoffQuantity) {
+              return undefined;
+            }
 
             break;
           }
@@ -2710,8 +2835,9 @@ export class EstimateItemGroupRow extends EstimateItem implements EstimatingGrou
       }
     }
 
-    if (fieldName === EstimateItem.nameof('isTaxable')) 
+    if (fieldName === EstimateItem.nameof('isTaxable')) {
       return undefined;
+    }
 
     const value = FieldPath.getValueFromPropertyPath(this, fieldName);
 
@@ -2738,15 +2864,17 @@ export class EstimateItemParentHeader extends EstimateItem implements Estimating
     let allowed = false;
 
     // MAYBE
-    if (!super.fieldChangeAllowed(fieldName, changeMethod)) return false;
+    if (!super.fieldChangeAllowed(fieldName, changeMethod)) {
+      return false;
+    }
 
     const cifn = this.getCostItemAndFieldName(fieldName);
     if (cifn) {
       if (cifn.costItem) {
         if (cifn.fieldName === CostItem.nameof('conversionUnit')) {
-          if (this.isNormalItem) 
+          if (this.isNormalItem) {
             allowed = cifn.costItem.fieldChangeAllowed(cifn.fieldName, changeMethod);
-          else if (this.isAssemblyHeader) {
+          } else if (this.isAssemblyHeader) {
             if (!this.estimate?.assemblyHeadersHaveProdUnit) {
               allowed = false;
             } else {
@@ -2814,8 +2942,9 @@ export class EstimateItemParentHeader extends EstimateItem implements Estimating
           }
 
           case CostItem.nameof('conversionUnit'): {
-            if (this.estimate?.assemblyHeadersHaveProdUnit) 
+            if (this.estimate?.assemblyHeadersHaveProdUnit) {
               break;
+            }
 
             return undefined;
           }
@@ -2832,8 +2961,9 @@ export class EstimateItemParentHeader extends EstimateItem implements Estimating
       }
     }
 
-    if (fieldName === EstimateItem.nameof('isTaxable')) 
+    if (fieldName === EstimateItem.nameof('isTaxable')) {
       return undefined;
+    }
 
     const value = FieldPath.getValueFromPropertyPath(this, fieldName);
 
@@ -2844,8 +2974,9 @@ export class EstimateItemParentHeader extends EstimateItem implements Estimating
     const copyFrom = this;
     const ei = new EstimateItem(copyFrom.estimate, copyFrom.id);
     Object.assign(ei, this);
-    if (!copyTo) 
+    if (!copyTo) {
       copyTo = new EstimateItemParentHeader(copyFrom.estimate, copyFrom.id);
+    }
 
     ei.clone(copyTo);
     this.afterIdsLoaded();
@@ -2908,8 +3039,9 @@ export class EstimateItemParentFooter extends EstimateItem implements Estimating
     const copyFrom = this;
     const ei = new EstimateItem(copyFrom.estimate, copyFrom.id);
     Object.assign(ei, this);
-    if (!copyTo) 
+    if (!copyTo) {
       copyTo = new EstimateItemParentFooter(copyFrom.estimate, copyFrom.id);
+    }
 
     ei.clone(copyTo);
     this.afterIdsLoaded();

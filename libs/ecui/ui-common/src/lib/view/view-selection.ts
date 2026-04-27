@@ -4,8 +4,9 @@ export class ViewSelection {
   constructor(rowIndex?: number, columnIndex?: number) {
     this.ranges = [];
 
-    if (rowIndex !== undefined && columnIndex !== undefined)
+    if (rowIndex !== undefined && columnIndex !== undefined) {
       this.ranges.push(SelectionCellRange.createCellSelection(rowIndex, columnIndex, rowIndex, columnIndex));
+    }
   }
 
   public ranges: SelectionCellRange[];
@@ -19,18 +20,19 @@ export class ViewSelection {
   }
 
   get range(): SelectionCellRange {
-      return this.ranges[0];
+    return this.ranges[0];
   }
 
   fromWijmoCellRanges(grid: FlexGrid, ranges: WjCellRange[]) {
     this.ranges = [];
     ranges.forEach(range => {
-      if (grid && range.columnSpan === grid.columns.length)
+      if (grid && range.columnSpan === grid.columns.length) {
         this.ranges.push(SelectionCellRange.createRowSelection(range.row, range.row2));
-      else if (grid && range.rowSpan === grid.rows.length)
+      } else if (grid && range.rowSpan === grid.rows.length) {
         this.ranges.push(SelectionCellRange.createColumnSelection(range.col, range.col2));
-      else 
+      } else {
         this.ranges.push(SelectionCellRange.createCellSelection(range.row, range.col, range.row2, range.col2));
+      }
     });
   }
 
@@ -96,16 +98,16 @@ export class ViewSelection {
     if (column < 0) {
       if (doWrapAround) {
         row--;
-        column = columnCount-1;
+        column = columnCount - 1;
       } else {
-        column = 0;  // min value
+        column = 0; // min value
       }
     } else if (column >= columnCount) {
       if (doWrapAround) {
         row++;
         column = 0;
       } else {
-        column = columnCount-1;  // max value
+        column = columnCount - 1; // max value
       }
     }
 
@@ -113,10 +115,10 @@ export class ViewSelection {
       if (doWrapAround) {
         row = rowCount; // this is OK - we have a blank row at the end
       } else {
-        row = 0;  // min value
+        row = 0; // min value
       }
     } else if (row === rowCount) {
-        row = rowCount; // this is OK - we have a blank row at the end
+      row = rowCount; // this is OK - we have a blank row at the end
     } else if (row > rowCount) {
       if (doWrapAround) {
         row = 0;
@@ -227,12 +229,14 @@ export class SelectionCellRange {
     c2: number = SelectionCellRange.UnsetValue
   ): void {
     // If r2 is not set, we use the value from r1 as the span.
-    if (SelectionCellRange.isNotSet(r2))
+    if (SelectionCellRange.isNotSet(r2)) {
       r2 = r1;
+    }
 
     // If c2 is not set, we use the value from c1 as the span.
-    if (SelectionCellRange.isNotSet(c2))
+    if (SelectionCellRange.isNotSet(c2)) {
       c2 = c1;
+    }
 
     this._row1 = r1;
     this._row2 = r2;

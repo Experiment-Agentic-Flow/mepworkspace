@@ -15,7 +15,7 @@ describe(LabEqUserRateColumnRowComponent.name, () => {
 
   const LabEqDbFacadeStub = <any>{
     get getUpdatedRateTableSettings$() {
-        return of();
+      return of();
     },
     get getUpdatedRateTable$() {
       return of();
@@ -55,7 +55,7 @@ describe(LabEqUserRateColumnRowComponent.name, () => {
     component.allUserRateColumnRows = [userRateColumnRow];
     component.allColumns = [...component.allBaseRateColumnRows, ...component.allUserRateColumnRows];
     component.customRateColumnValueType = [
-      { id: LabEqUserRateColumnType.Amount, name: 'Amount' }, 
+      { id: LabEqUserRateColumnType.Amount, name: 'Amount' },
       { id: LabEqUserRateColumnType.Percent, name: 'Percent' }
     ];
     fixture.detectChanges();
@@ -126,7 +126,7 @@ describe(LabEqUserRateColumnRowComponent.name, () => {
     const updateSpy = jest.spyOn(component.rowUpdated, 'emit');
     let urc = new UserRateColumnRow(new UserRateColumn());
     urc.id = '1';
-    urc.name ='urc1';
+    urc.name = 'urc1';
     urc.userRateColumn = new UserRateColumn();
     component.userRateColumnRow = urc ;
     component.typeChanged(LabEqUserRateColumnType.Percent);
@@ -164,7 +164,7 @@ describe(LabEqUserRateColumnRowComponent.name, () => {
     component.setAllUserRateColumnRows = [new UserRateColumnRow(userRateColumn)];
     expect(component.allUserRateColumnRows.length).toBe(1);
     expect(component.allColumns.length).toBe(1);
-  }); 
+  });
 
   it('should check typeChanged', () => {
     component.allColumns = [...component.allBaseRateColumnRows, ...component.allUserRateColumnRows];
@@ -192,7 +192,7 @@ describe(LabEqUserRateColumnRowComponent.name, () => {
     component.allColumns = [new UserRateColumnRow(ur)];
     let br = new BaseRateColumn();
     br.id = 'test id';
-    br.name= ' test name';
+    br.name = ' test name';
     component.allBaseRateColumns = [br];
     let urColumn = new UserRateColumnRow(ur);
     component.allBaseRateColumns.push(urColumn);
@@ -200,7 +200,7 @@ describe(LabEqUserRateColumnRowComponent.name, () => {
     component.setUserRateColumnRow = userRateColumn ;
     expect(component.userRateColumnRow).toEqual(userRateColumn);
     expect(component.allBaseRateAndCustomRateColumns).not.toContain(userRateColumn);
-    
+
     component.updateSumToColumnName(userRateColumn.userRateColumn.sumTo);
     expect(component.checkedBaseRateColumnIds.length).toBe(1);
 

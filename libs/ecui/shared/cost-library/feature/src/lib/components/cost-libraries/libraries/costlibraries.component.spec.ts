@@ -47,7 +47,7 @@ describe(CostLibrariesComponent.name, () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         TranslocoLocaleModule,
@@ -104,7 +104,7 @@ describe(CostLibrariesComponent.name, () => {
     fixture.detectChanges();
     const router = TestBed.inject(Router);
     const spy = spyOn(router, 'navigate');
-    
+
     let route = new ActivatedRoute();
     route.snapshot = new ActivatedRouteSnapshot();
     route.snapshot.queryParams = {isNotFound : 'true', isTimeOut : 'true'};

@@ -15,7 +15,7 @@ describe('VariableUtilities', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
       ],
@@ -78,24 +78,24 @@ describe('VariableUtilities', () => {
       let variable = new Variable();
       variable.name = 'test1';
       variable.default = 0;
-  
+
       let result = subject.validateMinMaxInit(variable.minimum, variable.maximum, variable.default, "");
       expect(result.errorCode).toBe('');
-  
+
       variable.default = 1.5;
       variable.minimum = 1;
       variable.maximum = 2;
       result = subject.validateMinMaxInit(variable.minimum, variable.maximum, variable.default, "");
       expect(result.errorCode).toBe('');
-  
+
       variable.default = 0;
       result = subject.validateMinMaxInit(variable.minimum, variable.maximum, variable.default, FieldPath.nameof<Variable>("default"));
       expect(result.errorCode).toBe('initialValueBelowMinimum');
-  
+
       variable.default = 3;
       result = subject.validateMinMaxInit(variable.minimum, variable.maximum, variable.default, FieldPath.nameof<Variable>("default"));
       expect(result.errorCode).toBe('initialValueAboveMaximum');
-  
+
       variable.maximum = 0.5;
       result = subject.validateMinMaxInit(variable.minimum, variable.maximum, variable.default, FieldPath.nameof<Variable>("minimum"));
       expect(result.errorCode).toBe('maximumBelowMinimum');

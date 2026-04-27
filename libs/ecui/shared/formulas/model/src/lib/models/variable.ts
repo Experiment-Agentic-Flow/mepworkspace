@@ -9,11 +9,11 @@ export enum RoundingOption {
 }
 
 export class Variable {
-    static constraints = {
-        name: { maxLength: 300 },
-        value: { maxLength: 15 }
-    };
-    
+  static constraints = {
+    name: { maxLength: 300 },
+    value: { maxLength: 15 }
+  };
+
   id: string;
   order: number;
   isDeleted: boolean;
@@ -59,13 +59,17 @@ export class Variable {
       }
     }
 
-    return vv;    
+    return vv;
   }
 
   static hasMinimum(variable: Variable): boolean {
-    if (!variable) return false;
+    if (!variable) {
+      return false;
+    }
 
-    if (variable.minimum === undefined) return false;
+    if (variable.minimum === undefined) {
+      return false;
+    }
 
     // this is the rule, which is not intuitive.  It would be nicer if we had a better way to handle this,
     // but that would require better UI.  Maybe someday, and then we can improve this method.
@@ -73,9 +77,13 @@ export class Variable {
   }
 
   static hasMaximum(variable: Variable): boolean {
-    if (!variable) return false;
+    if (!variable) {
+      return false;
+    }
 
-    if (variable.maximum === undefined) return false;
+    if (variable.maximum === undefined) {
+      return false;
+    }
 
     // this is the rule, which is not intuitive.  It would be nicer if we had a better way to handle this,
     // but that would require better UI.  Maybe someday, and then we can improve this method.
@@ -83,10 +91,11 @@ export class Variable {
   }
 
   static getChoiceByRoundingOption (choices: VariableChoice[], mode: RoundingOption, value: number): VariableChoice {
-    let choiceMatch: VariableChoice; 
+    let choiceMatch: VariableChoice;
 
-    if (choices.length == 0 || mode == RoundingOption.None)
+    if (choices.length == 0 || mode == RoundingOption.None) {
       return undefined;
+    }
 
     if (mode == RoundingOption.MustBeExact) {
       choiceMatch = choices.find(vc => vc.code == value);
@@ -99,27 +108,28 @@ export class Variable {
         if ( ! choiceMatch) {
           const sortedChoices = [...choices];
           sortedChoices.sort((c1, c2) => c1.code - c2.code);
-          
-          if (value < sortedChoices[0].code)
+
+          if (value < sortedChoices[0].code) {
             choiceMatch = sortedChoices[0];
-          else if (value > sortedChoices.last().code)
+          } else if (value > sortedChoices.last().code) {
             choiceMatch = sortedChoices.last();
-          else {
-            for (let ix = 0; ix < sortedChoices.length-1; ++ix) {
+          } else {
+            for (let ix = 0; ix < sortedChoices.length - 1; ++ix) {
               let low = sortedChoices[ix];
-              let high = sortedChoices[ix+1];
+              let high = sortedChoices[ix + 1];
 
               if (value > low.code && value < high.code) {
                 // we are between low and high (exact was covered earlier)
-                if (mode == RoundingOption.RoundDown)
+                if (mode == RoundingOption.RoundDown) {
                   choiceMatch = low;
-                else if (mode == RoundingOption.RoundUp)
+                } else if (mode == RoundingOption.RoundUp) {
                   choiceMatch = high;
-                else {
-                  if (value < low.code + (high.code - low.code)/2)
+                } else {
+                  if (value < low.code + (high.code - low.code) / 2) {
                     choiceMatch = low;
-                  else
+                  } else {
                     choiceMatch = high;
+                  }
                 }
                 break;
               }
@@ -129,7 +139,7 @@ export class Variable {
       }
     }
 
-  return choiceMatch;
+    return choiceMatch;
   }
 }
 
@@ -140,36 +150,44 @@ export class VariableValue {
   unit: string;
   drawingId: string;
   annotationId: string;
-  
+
   constructor(name: string, value: number, unit: string, valueName?: string, drawingId?: string, annotationId?: string) {
     this.name = name;
     this.unit = unit;
     this.value = value;
-    if (valueName)
+    if (valueName) {
       this.valueName = valueName;
-    if (drawingId)
+    }
+    if (drawingId) {
       this.drawingId = drawingId;
-    if (annotationId)
+    }
+    if (annotationId) {
       this.annotationId = annotationId;
+    }
   }
 
   static same(variableValue1: VariableValue, variableValue2: VariableValue) {
-    if ((variableValue1.value ?? 0) != (variableValue2.value ?? 0))
+    if ((variableValue1.value ?? 0) != (variableValue2.value ?? 0)) {
       return false;
+    }
 
-    if ((variableValue1.unit ?? "") != (variableValue2.unit ?? ""))
+    if ((variableValue1.unit ?? "") != (variableValue2.unit ?? "")) {
       return false;
+    }
 
-    if ((variableValue1.valueName ?? "") != (variableValue2.valueName ?? ""))
+    if ((variableValue1.valueName ?? "") != (variableValue2.valueName ?? "")) {
       return false;
+    }
 
-    if ((variableValue1.annotationId ?? "") != (variableValue2.annotationId ?? ""))
+    if ((variableValue1.annotationId ?? "") != (variableValue2.annotationId ?? "")) {
       return false;
+    }
 
-    if ((variableValue1.drawingId ?? "") != (variableValue2.drawingId ?? ""))
+    if ((variableValue1.drawingId ?? "") != (variableValue2.drawingId ?? "")) {
       return false;
+    }
 
-    return true;  
+    return true;
   }
 }
 

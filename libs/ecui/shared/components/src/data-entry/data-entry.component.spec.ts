@@ -41,7 +41,7 @@ describe(DataEntryComponent.name, () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         TranslocoLocaleModule
@@ -190,30 +190,30 @@ describe(DataEntryComponent.name, () => {
       null
     );
 
-    textInput.dataChanged =() => {
+    textInput.dataChanged = () => {
       return dataChanged;
     };
     textInput.autoCompleteProvider = new SearchProvider();
 
 
-    textInput.textInputLogic= new TextInputLogic();
+    textInput.textInputLogic = new TextInputLogic();
     textInput.textInputLogic.value = '';
 
     textInput.update(10);
-    textInput.textInputLogic.value= '1';
+    textInput.textInputLogic.value = '1';
     textInput.validateTextInputOnKey();
     textInput.validateTextInputOnBlur();
     expect(textInput.textInputLogic.errorCode).toBe('fieldMustBeMoreChars')
 
-    textInput.textInputLogic.value= '   \n';
+    textInput.textInputLogic.value = '   \n';
     textInput.validateTextInputOnKey();
     textInput.validateTextInputOnBlur();
     //let seachProvider = TestBed.inject(SearchProvider);
     spyOn(textInput.autoCompleteProvider,'getEnteredValue').and.callThrough().and.returnValue('hi' as any);
-    textInput.textInputLogic.value= '123';
+    textInput.textInputLogic.value = '123';
     textInput.onSuggestionEntered('1');
 
-    textInput.textInputLogic.value= '';
+    textInput.textInputLogic.value = '';
     textInput.onSuggestionEntered('1');
 
     expect(textInput.width).toBe('100%');
@@ -238,8 +238,8 @@ describe(DataEntryComponent.name, () => {
       null
     );
 
-    comboBox.comboBoxSource= [{'id':'1'},{ 'id':'2'}];
-    comboBox.dataChanged =() => {
+    comboBox.comboBoxSource = [{'id':'1'},{ 'id':'2'}];
+    comboBox.dataChanged = () => {
       return dataChanged;
     };
     comboBox.textInputLogic = new TextInputLogic(TextInputLogicMode.Text, '',null, textInput.validateTextInputOnBlur);
@@ -300,10 +300,10 @@ describe(DataEntryComponent.name, () => {
       null
     );
 
-    checkBoxComboBox.dataChanged =() => {
+    checkBoxComboBox.dataChanged = () => {
       return dataChanged;
     };
-    checkBoxComboBox.textInputLogic= new TextInputLogic();
+    checkBoxComboBox.textInputLogic = new TextInputLogic();
     // checkBoxComboBox.textInputLogic.value.isAlphaNumericSpecials1=()=>{
     //   return false;
     // }
@@ -316,7 +316,7 @@ describe(DataEntryComponent.name, () => {
     checkBoxComboBox.validateTextInputOnBlur();
     checkBoxComboBox.validateTextInputOnKey();
 
-    checkBoxComboBox.textInputLogic.value="?{}}";
+    checkBoxComboBox.textInputLogic.value = "?{}}";
     checkBoxComboBox.validateTextInputOnKey();
     checkBoxComboBox.validateTextInputOnBlur();
     checkBoxComboBox.onCheckboxComboChanged('1');
@@ -332,10 +332,10 @@ describe(DataEntryComponent.name, () => {
     expect(checkBoxComboBox.isLocked).toBeFalsy();
 
     checkBoxComboBox.checkBoxComboBoxHasOkCancel = true;
-    checkBoxComboBox.checkBoxComboBoxSelectedIds=['1'];
+    checkBoxComboBox.checkBoxComboBoxSelectedIds = ['1'];
     const checkBoxComboBoxSelectedIds = checkBoxComboBox.checkBoxComboBoxSelectedIds;
     checkBoxComboBox.onButtonClicked(true);
-    checkBoxComboBox.comboBoxSource= [{'id':'1'},{ 'id':'2'}];
+    checkBoxComboBox.comboBoxSource = [{'id':'1'},{ 'id':'2'}];
     expect(checkBoxComboBox.checkBoxComboBoxTexts).toBe('');
 
     rules = new TextInputRules(2, 4, TextInputRulesCharacterTest.isAlphaNumericSpecials2);
@@ -345,19 +345,19 @@ describe(DataEntryComponent.name, () => {
       new DataEntryInfo(DataEntryMode.AutoComplete, 'code', DataType.String, 'Code', '', 'center', '', TextInputLogicMode.Text, rules),
       null
     );
-    autoComplete.dataChanged =() => {
+    autoComplete.dataChanged = () => {
       return dataChanged;
     };
-    autoComplete.textInputLogic= new TextInputLogic();
+    autoComplete.textInputLogic = new TextInputLogic();
     autoComplete.autoCompleteProvider = new SearchProvider();
     autoComplete.errorStateChanged = ()=>{}
     autoComplete.update('auto');
-    autoComplete.textInputLogic.value="new";
+    autoComplete.textInputLogic.value = "new";
 
     autoComplete.validateTextInputOnKey();
     autoComplete.validateTextInputOnBlur();
 
-    autoComplete.textInputLogic.value="?{}";
+    autoComplete.textInputLogic.value = "?{}";
 
     autoComplete.validateTextInputOnKey();
     autoComplete.validateTextInputOnBlur();
@@ -368,7 +368,7 @@ describe(DataEntryComponent.name, () => {
     autoComplete.setUpUnitAutoComplete([unit, unit1]);
 
     const selection = new UnitSearchType(unit,'value');
-    const suggestion= new SuggestionSelection();
+    const suggestion = new SuggestionSelection();
     suggestion.suggestion = selection;
     autoComplete.onSuggestionSelected(suggestion);
     autoComplete.errorStateChanged = undefined;
@@ -376,50 +376,50 @@ describe(DataEntryComponent.name, () => {
 
     autoComplete.onSuggestionEntered('1');
 
-    autoComplete.textInputLogic.value='';
+    autoComplete.textInputLogic.value = '';
     autoComplete.onSuggestionEntered('1');
 
     rules = new TextInputRules(2, 4, TextInputRulesCharacterTest.isAlphaNumericSpecials3);
-    let  none= new DataEntryLogic(
+    let none = new DataEntryLogic(
       '1',
       5,
       new DataEntryInfo(DataEntryMode.None, 'code', DataType.String, 'Code', '', 'center', '', TextInputLogicMode.Text, rules),
       null
     );
 
-    none.dataChanged =() => {
+    none.dataChanged = () => {
       return dataChanged;
     };
-    none.textInputLogic= new TextInputLogic();
+    none.textInputLogic = new TextInputLogic();
     none.autoCompleteProvider = new SearchProvider();
 
 
     none.update('auto');
-    none.textInputLogic.value ="fhgdugof";
+    none.textInputLogic.value = "fhgdugof";
     expect(none.validateTextInputOnBlur()).toBeFalsy();
     expect(none.validateTextInputOnKey()).toBeFalsy();
 
-    none.textInputLogic.value ="{}>?}";
+    none.textInputLogic.value = "{}>?}";
     expect(none.validateTextInputOnKey()).toBeFalsy();
     expect(none.validateTextInputOnBlur()).toBeFalsy();
 
     rules = new TextInputRules(2, 4, TextInputRulesCharacterTest.None);
-    none= new DataEntryLogic(
+    none = new DataEntryLogic(
       '1',
       5,
       new DataEntryInfo(DataEntryMode.TextInput, 'unit', DataType.Number, 'Unit', '', 'center', '', TextInputLogicMode.Text, rules),
       null
     );
 
-    none.dataChanged =() => {
+    none.dataChanged = () => {
       return dataChanged;
     };
 
-    none.textInputLogic= new TextInputLogic();
+    none.textInputLogic = new TextInputLogic();
     none.autoCompleteProvider = new SearchProvider();
 
     none.update('auto');
-    none.textInputLogic.value ="fhg";
+    none.textInputLogic.value = "fhg";
     expect(none.validateTextInputOnKey()).toBeTruthy();
     expect(none.textInputLogic.errorCode).toBe("");
   });
@@ -441,7 +441,7 @@ describe(DataEntryComponent.name, () => {
       new Date().toISOString(),
       new DataEntryInfo(DataEntryMode.DateTimePicker, 'date', DataType.Date, 'date'),
       null
-      );
+    );
     expect(logic.dateTimeValue instanceof Date).toBe(true);
 
     logic = new DataEntryLogic(
@@ -449,7 +449,7 @@ describe(DataEntryComponent.name, () => {
       "",
       new DataEntryInfo(DataEntryMode.DateTimePicker, 'date', DataType.Date, 'date'),
       null
-      );
+    );
 
     expect(logic.dateTimeValue).toBeUndefined();
 
@@ -503,7 +503,7 @@ describe(DataEntryComponent.name, () => {
     const dataType: DataType = undefined;
     const dataInfo = new DataEntryInfo(dataMode, 'fieldName', dataType, 'fieldDisplayName', 60, 'left', 'format');
     component.logic = new DataEntryLogic('1', 'name', dataInfo, ()=>{});
-    
+
     expect(component.isButton).toBeFalsy();
   })
 

@@ -6,7 +6,7 @@ import {
   FormatParse,
   TrackableChangeUpdate,
   TrackableChangeAddRecord,
-  TrackableChangeDeleteRecord,  
+  TrackableChangeDeleteRecord,
   ChangeModel,
   ChangeHelper,
   HistoryFieldChange,
@@ -169,12 +169,13 @@ export class EstimateChangeHelper extends ChangeHelper {
     const method = cm.changeMethod.toString();
     let key = method[0].toLowerCase() + method.substring(1);
     if (cm.changeMethod === ChangeMethod.Edit) {
-      if (cm.objectTypeId === EstimateItem.typeId)
+      if (cm.objectTypeId === EstimateItem.typeId) {
         key = 'editItemByType.estimateItem';
-      else if (cm.objectTypeId === TotalsPageItem.typeId)
+      } else if (cm.objectTypeId === TotalsPageItem.typeId) {
         key = 'editItemByType.totalsPageItem';
-      else if (cm.objectTypeId === Estimate.typeId)
+      } else if (cm.objectTypeId === Estimate.typeId) {
         key = 'editItemByType.estimate';
+      }
     }
 
     return this.translation.translate('changeHistoryChangeMethod.' + key);
@@ -213,8 +214,8 @@ export class EstimateChangeHelper extends ChangeHelper {
       return fi;
     } else if (objectTypeId === Estimate.typeId || objectTypeId === WbsItem.typeId) {
       let fi = this.estimate.getFieldInfosByTypeId(objectTypeId).find((fi) => fi.fieldName === fieldName);
-      
-      // if this field is an estInfo section (e.g. Client section), prefix the field name with the section name.  Otherwise the text entry the user 
+
+      // if this field is an estInfo section (e.g. Client section), prefix the field name with the section name.  Otherwise the text entry the user
       // sees in history could be ambiguous.  For example, if the client name is changed, we want the fieldDisplayName to be "Client - Name", not just "Name"
       if (objectTypeId === Estimate.typeId && fi) {
         const parts = FieldPath.getObjectPathAsPartArray(fi.fieldName);
@@ -383,7 +384,9 @@ export class EstimateChangeHelper extends ChangeHelper {
   }
 
   private isDefaultEstimateItemValue(fieldName: string, value: any): boolean {
-    if (fieldName === EstimateItem.nameof('takeoffQuantityMultiplier')) return value === 1;
+    if (fieldName === EstimateItem.nameof('takeoffQuantityMultiplier')) {
+      return value === 1;
+    }
 
     return !value;
   }
@@ -414,10 +417,15 @@ export class EstimateChangeHelper extends ChangeHelper {
         ) {
           fieldNames.push(key);
         } else if (key === TotalsPageItem.nameof('active')) {
-          if (!tpi.active) fieldNames.push(key);
+          if (!tpi.active) {
+            fieldNames.push(key);
+          }
         } else if (value) {
-          if (!Array.isArray(value)) fieldNames.push(key);
-          else if (value.length > 0) fieldNames.push(key);
+          if (!Array.isArray(value)) {
+            fieldNames.push(key);
+          } else if (value.length > 0) {
+            fieldNames.push(key);
+          }
         }
       });
     }
@@ -443,8 +451,11 @@ export class EstimateChangeHelper extends ChangeHelper {
 
   private initDeleted(typeId: string, deletedRecord: object, cm: ChangeModel) {
     let fieldName = '';
-    if (typeId === EstimateItem.typeId) fieldName = EstimateItem.nameof('description');
-    else if (typeId === TotalsPageItem.typeId) fieldName = TotalsPageItem.nameof('name');
+    if (typeId === EstimateItem.typeId) {
+      fieldName = EstimateItem.nameof('description');
+    } else if (typeId === TotalsPageItem.typeId) {
+      fieldName = TotalsPageItem.nameof('name');
+    }
   }
 
   public containsChangesForId(id: string): boolean {
@@ -510,12 +521,15 @@ export class EstimateChangeHelper extends ChangeHelper {
 
           Object.setPrototypeOf(pass, Pass.prototype);
 
-          if (result) Object.setPrototypeOf(result, PassValue.prototype);
+          if (result) {
+            Object.setPrototypeOf(result, PassValue.prototype);
+          }
 
-          if (values && Array.isArray(values))
+          if (values && Array.isArray(values)) {
             values.forEach((value) => {
               Object.setPrototypeOf(value, PassValue.prototype);
             });
+          }
         }
 
         if (
@@ -527,8 +541,12 @@ export class EstimateChangeHelper extends ChangeHelper {
           };
           let toPasses = dto.toValues[EstimateChangeHelper.passesByNumberKey] as { [passNumberAsString: string]: Pass };
           let passes = [];
-          if (fromPasses) passes = Object.values(fromPasses);
-          if (toPasses) passes = [...passes, ...Object.values(toPasses)];
+          if (fromPasses) {
+            passes = Object.values(fromPasses);
+          }
+          if (toPasses) {
+            passes = [...passes, ...Object.values(toPasses)];
+          }
 
           Object.values(passes).forEach((pass) => {
             let result = pass.result as PassValue;
@@ -536,12 +554,15 @@ export class EstimateChangeHelper extends ChangeHelper {
 
             Object.setPrototypeOf(pass, Pass.prototype);
 
-            if (result) Object.setPrototypeOf(result, PassValue.prototype);
+            if (result) {
+              Object.setPrototypeOf(result, PassValue.prototype);
+            }
 
-            if (values && Array.isArray(values))
+            if (values && Array.isArray(values)) {
               values.forEach((value) => {
                 Object.setPrototypeOf(value, PassValue.prototype);
               });
+            }
           });
         }
       }
@@ -566,8 +587,8 @@ export class EstimateChangeHelper extends ChangeHelper {
       ];
     } else if (trackableChangeUpdate.typeIdOfRecord === TotalsPageItem.typeId || trackableChangeUpdate.typeIdOfRecord === TotalsPageRowItem.typeId) {
       keys = [
-        TotalsPageItem.nameof('restrictToCostTypes'), 
-        TotalsPageItem.nameof('applyToMarkupsAndTotals'), 
+        TotalsPageItem.nameof('restrictToCostTypes'),
+        TotalsPageItem.nameof('applyToMarkupsAndTotals'),
         TotalsPageItem.nameof('conditions')
       ];
     }
@@ -623,8 +644,8 @@ export class EstimateChangeHelper extends ChangeHelper {
       //let hasApplyToMarkupsAndTotals = false;
       const keyApply = TotalsPageItem.nameof('applyToMarkupsAndTotals');
       const keys = [
-        TotalsPageItem.nameof('restrictToCostTypes'), 
-        keyApply, 
+        TotalsPageItem.nameof('restrictToCostTypes'),
+        keyApply,
         TotalsPageItem.nameof('conditions')
       ];
 
@@ -966,7 +987,9 @@ export class EstimateChangeHelper extends ChangeHelper {
                 const toValueNames = toPass.values.map((pv) => pv.name);
                 fromPass.values.forEach((pvFrom, index) => {
                   const pvTo = toPass.values.find((pv) => pvFrom.name == pv.name);
-                  if (pvTo) toValueNames.remove(pvTo.name);
+                  if (pvTo) {
+                    toValueNames.remove(pvTo.name);
+                  }
 
                   let fc = new HistoryFieldChange(
                     {
@@ -1131,7 +1154,7 @@ export class EstimateChangeHelper extends ChangeHelper {
         text = ((value.code || '') + ' ' + (value.name || '')).trim();
       }
 
-      if (!text.trim()) { 
+      if (!text.trim()) {
         text = this.unassignedWbsText;
       }
 
@@ -1141,7 +1164,7 @@ export class EstimateChangeHelper extends ChangeHelper {
       if (value.unit) {
         text += ' ' + value.unit;
       }
-      
+
       if (value.annotationId) {
         text += ' ' + this.linkedToCanvas;
       }
@@ -1227,8 +1250,9 @@ export class EstimateChangeHelper extends ChangeHelper {
     //changeHistoryRow.changedEntityDescripOrName = cm.changedEntityDescripOrName;
 
     let baseFieldName = cm.baseFieldName;
-    if (changeHistoryRow.objectTypeId === EstimateItem.typeId && baseFieldName == EstimateItem.nameof('formulaId'))
+    if (changeHistoryRow.objectTypeId === EstimateItem.typeId && baseFieldName == EstimateItem.nameof('formulaId')) {
       baseFieldName = EstimateItem.nameof('formulaName');
+    }
 
     const fieldChange = cm.values.find((v) => v.fieldName === baseFieldName);
     if (fieldChange) {
@@ -1236,9 +1260,12 @@ export class EstimateChangeHelper extends ChangeHelper {
       if (
         changeHistoryRow.objectTypeId === TotalsPageItem.typeId &&
         fieldChange.fieldName === TotalsPageItem.nameof('order')
-      )
+      ) {
         changeHistoryRow.isHidden = true;
-      if (fieldChange.fieldName === 'id' || fieldChange.fieldName.endsWith('Id')) changeHistoryRow.isHidden = true;
+      }
+      if (fieldChange.fieldName === 'id' || fieldChange.fieldName.endsWith('Id')) {
+        changeHistoryRow.isHidden = true;
+      }
     }
 
     const remainder = cm.values.filter((item) => item != fieldChange);
@@ -1287,7 +1314,9 @@ export class EstimateChangeHelper extends ChangeHelper {
           passValues.forEach((fieldChange) => {
             const entryText = fieldChange.formatFromValue();
             let toEntryText;
-            if (changeHistoryRow.changeMethod === ChangeMethod.ReplacePass) toEntryText = fieldChange.formatToValue();
+            if (changeHistoryRow.changeMethod === ChangeMethod.ReplacePass) {
+              toEntryText = fieldChange.formatToValue();
+            }
             const entry = new ChangeHistoryRowEntry(fieldChange.fieldDisplayName, entryText, toEntryText);
             entry.toText = this.toText;
             variableValuesSection.entries.push(entry);
@@ -1300,9 +1329,11 @@ export class EstimateChangeHelper extends ChangeHelper {
       if (recalcValues.length) {
         let translocoKey = 'recalculatedChanges';
 
-        if (fieldChange && EstimateItem.isWbsItemFieldName(fieldChange.fieldName)) translocoKey = 'resultingChanges';
-        else if (cm.changeMethod === ChangeMethod.Reprice || cm.changeMethod === ChangeMethod.Edit)
+        if (fieldChange && EstimateItem.isWbsItemFieldName(fieldChange.fieldName)) {
+          translocoKey = 'resultingChanges';
+        } else if (cm.changeMethod === ChangeMethod.Reprice || cm.changeMethod === ChangeMethod.Edit) {
           translocoKey = 'changes';
+        }
 
         const expandedSection = new ChangeHistoryRowSection(this.translate(translocoKey)); //
 
