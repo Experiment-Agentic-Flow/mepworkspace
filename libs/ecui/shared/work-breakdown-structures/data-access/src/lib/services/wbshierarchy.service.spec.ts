@@ -90,7 +90,11 @@ describe(WbsHierarchyService.name, () => {
 
 // Helper class to provide consistent service stub/mock across unit tests
 export class WbsHierarchyServiceStub {
-  static provide() { return { provide: WbsHierarchyService, useFactory: () => new WbsHierarchyServiceStub() } }
+  static provide() {
+    return { provide: WbsHierarchyService, useFactory: () => new WbsHierarchyServiceStub() }
+  }
 
-  batchAddHierarchies(wbsHierarchyDtos: WbsHierarchyDto[]) { return of(wbsHierarchyDtos) }
+  batchAddHierarchies(wbsHierarchyDtos: WbsHierarchyDto[]) {
+    return of(wbsHierarchyDtos)
+  }
 }

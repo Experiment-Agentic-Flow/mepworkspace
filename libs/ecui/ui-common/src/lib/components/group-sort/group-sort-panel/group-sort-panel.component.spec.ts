@@ -24,7 +24,7 @@ describe('GroupSortPanelComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         UiCommonModule
@@ -40,8 +40,8 @@ describe('GroupSortPanelComponent', () => {
     component = fixture.componentInstance;
     const sortInfo = new EditingViewSortInfo();
     component.setDeleteSortedChip = sortInfo;
-    
-    const ViewSortInfo: ViewSortInfo[]=[];
+
+    const ViewSortInfo: ViewSortInfo[] = [];
     component.setAllViewSortInfo = ViewSortInfo;
     component.allEditingViewSortInfo = [sortInfo];
     component.isActive = true

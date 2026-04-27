@@ -17,23 +17,23 @@ describe('CrewServiceService', () => {
     crewMembers: CrewMember[] = [],
     isDeleted: boolean = false,
     lastModified: Date = new Date()
-    ): LabEqCrewDto => ({
-      id,
-      databaseId,
-      code,
-      name,
-      crewMembers,
-      isDeleted,
-      lastModified
+  ): LabEqCrewDto => ({
+    id,
+    databaseId,
+    code,
+    name,
+    crewMembers,
+    isDeleted,
+    lastModified
   });
   const config: LaborEquipDatabasesConfig = <any>{ laborEquipDatabasesURI: 'https://dev-labeqCrewsTest' };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [{ provide: LaborEquipDatabasesConfig, useFactory: () => config }]     
+      providers: [{ provide: LaborEquipDatabasesConfig, useFactory: () => config }]
     });
-  });  
+  });
 
   it('should be created', () => {
     const service = TestBed.inject(CrewService);
@@ -43,10 +43,10 @@ describe('CrewServiceService', () => {
   it('should CrewServiceStub', () => {
     const stub = new CrewServiceStub();
     const provide = CrewServiceStub.provide();
-    provide.useFactory();    
+    provide.useFactory();
 
     expect(stub.getAllCrews()).toBeTruthy();
-  });     
+  });
 
   it('should check getDbCrews', () => {
     const service: CrewService = TestBed.inject(CrewService);
@@ -122,7 +122,7 @@ describe('CrewServiceService', () => {
       results = result;
     });
 
-    const testRequest = httpTestingController.expectOne(`${config.laborEquipDatabasesURI}/crew/1`);    
+    const testRequest = httpTestingController.expectOne(`${config.laborEquipDatabasesURI}/crew/1`);
     testRequest.flush(true);
 
     expect(results).toBeTruthy();

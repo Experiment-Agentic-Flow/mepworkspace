@@ -9,7 +9,7 @@ import { CrudServiceStub } from '@hcworkspace/ecui/utils-common';
 import { EstimateItemDto } from '@hcworkspace/ecui/shared/estimates/model';
 import { PageResponse } from '@hcworkspace/ecui/utils-common-model';
 
-const config: EstimatesConfig ={
+const config: EstimatesConfig = {
   estimateItemURI: 'https://dev-estimateItem',
   estimateTotalsURI: 'https://dev-estimateTotals',
   applicationId: 'DummyAppId'
@@ -110,7 +110,7 @@ describe('EstimateItemService', () => {
       service.getByEstimateId(estimateId).subscribe(res => {
         results = res;
       });
-        // First request to get total count (with small pageSize)
+      // First request to get total count (with small pageSize)
       // Since totalElements (5) <= initialPageSize (10), the utility returns these items immediately
       const initialReq = httpTestingController.expectOne(`${baseUri}&pageSize=10&pageNumber=1`);
       expect(initialReq.request.method).toEqual('GET');
@@ -128,7 +128,7 @@ describe('EstimateItemService', () => {
       service.getByEstimateId(estimateId).subscribe(res => {
         results = res;
       });
-        // First request to get total count (with small pageSize)
+      // First request to get total count (with small pageSize)
       const initialReq = httpTestingController.expectOne(`${baseUri}&pageSize=10&pageNumber=1`);
       expect(initialReq.request.method).toEqual('GET');
       initialReq.flush(createMockPagingResponse(mockItems.slice(0, Math.min(10, mockItems.length)), totalItems));
@@ -152,7 +152,7 @@ describe('EstimateItemService', () => {
       service.getByEstimateId(estimateId).subscribe(res => {
         results = res;
       });
-        // First request to get total count
+      // First request to get total count
       const initialReq = httpTestingController.expectOne(`${baseUri}&pageSize=10&pageNumber=1`);
       initialReq.flush(createMockPagingResponse(generateMockItems(10, 'initial-'), totalItems, 10));
 
@@ -191,21 +191,21 @@ describe('EstimateItemService', () => {
         expect(res.length).toBe(totalItems);
         done();
       });
-        // First request to get metadata
+      // First request to get metadata
       const initialReq = httpTestingController.expectOne(`${baseUri}&pageSize=10&pageNumber=1`);
       initialReq.flush(createMockPagingResponse(generateMockItems(10), totalItems, 10));
 
       // We should initially see concurrencyLimit (2) page requests
       const page1Req = httpTestingController.expectOne(`${baseUri}&pageSize=${pageSize}&pageNumber=1`);
       const page2Req = httpTestingController.expectOne(`${baseUri}&pageSize=${pageSize}&pageNumber=2`);
-        // No more requests should be pending yet (concurrencyLimit = 2)
+      // No more requests should be pending yet (concurrencyLimit = 2)
       httpTestingController.match(req => req.url.includes(`pageNumber=3`)).forEach(() => {
         fail('Page 3 request should not be made until earlier pages complete');
       });
 
       // Flush the first page request
       page1Req.flush(createMockPagingResponse(generateMockItems(pageSize, 'page1-'), totalItems, pageSize));
-        // Now we should see the request for page 3
+      // Now we should see the request for page 3
       const page3Req = httpTestingController.expectOne(`${baseUri}&pageSize=${pageSize}&pageNumber=3`);
 
       // Flush remaining requests
@@ -327,10 +327,14 @@ export class EstimateItemServiceStub extends CrudServiceStub {
   private static theStub = new EstimateItemServiceStub();
 
   static provide() {
-      // Can use instances instead
-      return { provide: EstimateItemService, useFactory: () => EstimateItemServiceStub.theStub };
+    // Can use instances instead
+    return { provide: EstimateItemService, useFactory: () => EstimateItemServiceStub.theStub };
   }
 
-  addEstimateItems(value: string[]) { return of([]) }
-  getByEstimateId(estimateId: string) { return of([]) }
+  addEstimateItems(value: string[]) {
+    return of([])
+  }
+  getByEstimateId(estimateId: string) {
+    return of([])
+  }
 }

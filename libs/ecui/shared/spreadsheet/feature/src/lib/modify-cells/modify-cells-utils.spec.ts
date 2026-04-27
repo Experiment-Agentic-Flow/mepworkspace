@@ -7,11 +7,11 @@ describe('ModifyCellsUtils', () => {
     expect(ModifyCellsUtils.getModifiedNumberValue(ModifyCellsOperation.AddValue, 10, 20)).toBe(30);
     expect(ModifyCellsUtils.getModifiedNumberValue(ModifyCellsOperation.MultiplyBy, 10, 20)).toBe(200);
     expect(ModifyCellsUtils.getModifiedNumberValue(ModifyCellsOperation.AddPercentage, 10, 20)).toBe(22);
-  });    
+  });
 
   it ("should getModifiedStringValue", () => {
     expect(ModifyCellsUtils.getModifiedStringValue(ModifyCellsOperation.Replace, "replace", "oldvalue")).toBe("replace");
     expect(ModifyCellsUtils.getModifiedStringValue(ModifyCellsOperation.PostfixText, "postfix", "oldvalue")).toBe("oldvaluepostfix");
     expect(ModifyCellsUtils.getModifiedStringValue(ModifyCellsOperation.PrefixText, "prefix", "oldvalue")).toBe("prefixoldvalue");
-  });    
+  });
 });

@@ -2,9 +2,9 @@ import { Component, OnInit, EventEmitter, Input, Output, ViewChild, ElementRef, 
 import { HashMap, TranslocoService } from '@jsverse/transloco';
 import { Subject, of } from 'rxjs';
 import { takeUntil, take } from 'rxjs/operators';
-import { 
-  WbsLoadSaveService 
-  } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import {
+  WbsLoadSaveService
+} from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import {
   FieldPath,
   FocusHelper,
@@ -49,7 +49,7 @@ export class ChooseWbsItemComponent implements OnInit, OnChanges, OnDestroy, Mod
   showingWbsListSearchResults = false;
   wbsItemsBrowser: WbsItemsBrowser;
   focusHelper = new FocusHelper();
-  
+
   wbsHierarchy: WbsHierarchy = new WbsHierarchy();
   displayedWbsItems: BrowserListWbsItem[] = [];
   flatWbsItems: BrowserListWbsItem[] = [];
@@ -82,28 +82,33 @@ export class ChooseWbsItemComponent implements OnInit, OnChanges, OnDestroy, Mod
 
   wbsLoadSaveSetup() {
     this.wbsLoadSave.wbsHierarchyUpdated$.pipe(takeUntil(this.unsubscribe)).subscribe(update => {
-      if (update)
+      if (update) {
         this.wbsHierarchyChangeNotified(update.wbsHierarchy.id, ChangeType.Update);
+      }
     });
 
     this.wbsLoadSave.wbsTypeUpdated$.pipe(takeUntil(this.unsubscribe)).subscribe(update => {
-      if (update)
+      if (update) {
         this.wbsTypeChangeNotified(update.wbsType.id, ChangeType.Update);
+      }
     });
 
     this.wbsLoadSave.wbsItemUpdated$.pipe(takeUntil(this.unsubscribe)).subscribe(update => {
-      if (update)
+      if (update) {
         this.wbsItemChangeNotified(update.wbsItem.wbsType.id, update.wbsItem.id, ChangeType.Update);
+      }
     });
 
     this.wbsLoadSave.wbsHierarchyDeleted$.pipe(takeUntil(this.unsubscribe)).subscribe(deleteId => {
-      if (deleteId)
+      if (deleteId) {
         this.wbsHierarchyChangeNotified(deleteId, ChangeType.Delete);
+      }
     });
 
     this.wbsLoadSave.wbsItemDeleted$.pipe(takeUntil(this.unsubscribe)).subscribe(deleted => {
-      if (deleted)
+      if (deleted) {
         this.wbsItemChangeNotified(deleted.wbsTypeId, deleted.wbsItemId, ChangeType.Delete);
+      }
     });
   }
 
@@ -112,7 +117,7 @@ export class ChooseWbsItemComponent implements OnInit, OnChanges, OnDestroy, Mod
     if (changeType == ChangeType.Delete) {
       this.wbsHierarchy = new WbsHierarchy();
       this.initializeFromWbsHierarchy();
-  } else if (changeType == ChangeType.Update) {
+    } else if (changeType == ChangeType.Update) {
       this.wbsLoadSave.getWbsHierarchy(wbsHierarchyId).subscribe(wbsHierarchy => {
         this.wbsHierarchy = wbsHierarchy;
         this.initializeFromWbsHierarchy();
@@ -131,8 +136,9 @@ export class ChooseWbsItemComponent implements OnInit, OnChanges, OnDestroy, Mod
   }
 
   wbsItemChangeNotified(wbsTypeId: string, wbsItemId: string, changeType: ChangeType) {
-    if (this.wbsHierarchy.matchesAnyId(wbsTypeId))
+    if (this.wbsHierarchy.matchesAnyId(wbsTypeId)) {
       this.initializeFromWbsHierarchy();
+    }
   }
 
   initSucceeded(wbsHierarchy: WbsHierarchy) {
@@ -141,27 +147,28 @@ export class ChooseWbsItemComponent implements OnInit, OnChanges, OnDestroy, Mod
     this.initializeFromWbsHierarchy();
 
     const selected = this.flatWbsItems.find(wi => wi.id == this.selectedWbsItemId);
-    if (selected)
+    if (selected) {
       this.selectedWbsItemChanged(selected);
+    }
 
     this.loading = false;
-    this.focusHelper.requestFocusOnId("choose-wbsitem-search-combobox" + "TextInput");  
+    this.focusHelper.requestFocusOnId("choose-wbsitem-search-combobox" + "TextInput");
   }
 
   initFailed(error: HttpErrorResponse) {
     this.wbsHierarchy = new WbsHierarchy();
     this.showSnackbar(this.translate("chooseWbsItemBrowser.failedToLoadWbsHierarchy"), SnackbarEntryMessageType.Error);
-    this.loading = false;       
+    this.loading = false;
   }
 
   // required by Modal Adapter
   init (initialization: {wbsHierarchyId: string, initialWbsItemId: string, isUnassignedWbsItem: boolean}) {
     const wbsHierarchyIdChanged = this.wbsHierarchyId !== initialization.wbsHierarchyId;
-    
+
     this.wbsHierarchyId = initialization.wbsHierarchyId;
     this.isUnassignedWbsItem = initialization.isUnassignedWbsItem;
     this.initialWbsItemId = initialization.initialWbsItemId;
-    
+
     // if the wbsHierarchyId has not changed, then we don't need to reload it
     const observable = (wbsHierarchyIdChanged ? this.wbsLoadSave.getWbsHierarchy(this.wbsHierarchyId) : of(this.wbsHierarchy));
 
@@ -173,7 +180,7 @@ export class ChooseWbsItemComponent implements OnInit, OnChanges, OnDestroy, Mod
         this.initFailed(error);
       }
     });
-  }  
+  }
 
   ngOnInit() {
     this.userAppSettingManager.getSettingByKeys(FieldPath.nameof<UserDataModelValue>("chooseWbsItem")).pipe(take(1)).subscribe((chooseWbsItem: UserAppChooseWbsItem) => {
@@ -182,8 +189,9 @@ export class ChooseWbsItemComponent implements OnInit, OnChanges, OnDestroy, Mod
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    if (changes && Object.keys(changes).length)
+    if (changes && Object.keys(changes).length) {
       this.init({ wbsHierarchyId: this.wbsHierarchyId, initialWbsItemId: this.initialWbsItemId, isUnassignedWbsItem: this.isUnassignedWbsItem })
+    }
   }
 
   ngAfterViewChecked() {
@@ -192,12 +200,12 @@ export class ChooseWbsItemComponent implements OnInit, OnChanges, OnDestroy, Mod
 
 
   initializeEmptyState() {
-    this.emptyStateDataForWbsItems = this.wbsItemsBrowser.initializeEmptyState(this.loading);    
-  }  
+    this.emptyStateDataForWbsItems = this.wbsItemsBrowser.initializeEmptyState(this.loading);
+  }
 
   public onWbsItemDoubleClicked(clickedBrowserListWbsItem: BrowserListWbsItem) {
     this.selectedWbsItemChanged(clickedBrowserListWbsItem);
-    this.okClicked.emit(this.selectedWbsItem.isUnassignedWbsItem ? "" : this.selectedWbsItem.id);    
+    this.okClicked.emit(this.selectedWbsItem.isUnassignedWbsItem ? "" : this.selectedWbsItem.id);
   }
 
   public onWbsItemClicked(clickedBrowserListWbsItem: BrowserListWbsItem) {
@@ -222,13 +230,14 @@ export class ChooseWbsItemComponent implements OnInit, OnChanges, OnDestroy, Mod
 
     this.initializeEmptyState();
   }
-  
+
   initializeFromWbsHierarchy() {
     this.allWbsItems = [];
     this.wbsHierarchy.wbsTypes.forEach(wt => wt.wbsItems.forEach(wi => this.allWbsItems.push(wi)));
     this.wbsHierarchy.wbsTypes.forEach(wt => {
-      if ( ! wt.wbsItems)
+      if ( ! wt.wbsItems) {
         wt.wbsItems = this.allWbsItems.filter(wi => wi.wbsType.id == wt.id);
+      }
     });
 
     if (this.wbsHierarchy.wbsTypes.length) {
@@ -271,9 +280,9 @@ export class ChooseWbsItemComponent implements OnInit, OnChanges, OnDestroy, Mod
     this.wbsItemsBrowser.browseByWbsHierarchy(this.wbsHierarchy);
     this.displayedWbsItems = this.wbsItemsBrowser.displayedWbsItems;
     this.flatWbsItems = this.wbsItemsBrowser.flatWbsItems;
-    
+
     const selectedBrowserListWbsItem = this.flatWbsItems.find(wi => wi.id === this.selectedWbsItemId);
-    
+
     // delesect the old selection
     if (this.selectedWbsItem) {
       this.selectedWbsItem.isSelected = false;
@@ -294,8 +303,8 @@ export class ChooseWbsItemComponent implements OnInit, OnChanges, OnDestroy, Mod
       if (selectedBrowserListWbsItem.parentWbsItemId) {
         this.parentWbsItemSelection(selectedBrowserListWbsItem.parentWbsItemId);
 
-      // remember this setting
-      this.selectedWbsItemId = selectedBrowserListWbsItem.id;
+        // remember this setting
+        this.selectedWbsItemId = selectedBrowserListWbsItem.id;
       }
     }
 
@@ -305,12 +314,13 @@ export class ChooseWbsItemComponent implements OnInit, OnChanges, OnDestroy, Mod
   languageChanged() {
     this.searchResultsLabel = this.translateBrowserKey("searchResultsLabel");
     this.wbsNone = this.translateBrowserKey("noneWbsItem");
-    this.wbsItemsBrowser.languageChanged();   
+    this.wbsItemsBrowser.languageChanged();
   }
 
   private translate(key: string, params?: HashMap<any>, lang?: string) {
-    if (this.translation)
+    if (this.translation) {
       return this.translation.translate(key, params, lang);
+    }
 
     return key;
   }
@@ -322,8 +332,9 @@ export class ChooseWbsItemComponent implements OnInit, OnChanges, OnDestroy, Mod
   ngOnDestroy() {
     this.unsubscribe.next();
     this.unsubscribe.complete();
-    if (this.translationLanguageChanged)
+    if (this.translationLanguageChanged) {
       this.translationLanguageChanged.destroy();
+    }
   }
 
   parentWbsItemSelection(parentId: string) {
@@ -358,12 +369,13 @@ export class ChooseWbsItemComponent implements OnInit, OnChanges, OnDestroy, Mod
   get confirmButtonDisabled() {
     return ! this.selectedWbsItem;
   }
-  
+
   formatSearchLabel() {
-    if (this.showingWbsListSearchResults) 
+    if (this.showingWbsListSearchResults) {
       this.wbsListResultsLabel = this.searchResultsLabel;
-    else 
+    } else {
       this.wbsListResultsLabel = "";
+    }
   }
 
   get searchText(): string {
@@ -421,5 +433,5 @@ export class ChooseWbsItemComponent implements OnInit, OnChanges, OnDestroy, Mod
         this.onCancelDialog();
         break;
     }
-  }  
+  }
 }

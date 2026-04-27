@@ -9,12 +9,12 @@ export class WbsAttribute {
   wbsItemsList: WbsItem[] = [];
   expanded = false;
 
-  constructor (wbsHierarchy?: WbsHierarchy) { 
-      if (wbsHierarchy) {
-        this.wbsHierarchy = wbsHierarchy;
+  constructor (wbsHierarchy?: WbsHierarchy) {
+    if (wbsHierarchy) {
+      this.wbsHierarchy = wbsHierarchy;
 
-        this.wbsItemsList = this.wbsHierarchy.wbsTypes[0].wbsItems
-          .sort(FieldUtils.compareCodeAndName);
-      }
+      this.wbsItemsList = this.wbsHierarchy.wbsTypes[0].wbsItems
+        .sort(FieldUtils.compareCodeAndName);
+    }
   }
 }

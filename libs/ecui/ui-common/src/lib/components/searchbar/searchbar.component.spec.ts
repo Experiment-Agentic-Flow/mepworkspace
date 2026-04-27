@@ -16,7 +16,7 @@ describe(SearchbarComponent.name, () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-              defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
       ],

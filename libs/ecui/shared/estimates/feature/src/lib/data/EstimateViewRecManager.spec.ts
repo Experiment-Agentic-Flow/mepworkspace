@@ -7,7 +7,7 @@ import { ChangeMethod, ChangeType } from '@hcworkspace/ecui/utils-common-model';
 import { EstimatingEntity } from './TwineRec';
 import { TotalsPageRowItem } from './totalspagerowitem';
 import { TotalsPageItem } from './totalspageitem';
-import { DataType } from  '@hcworkspace/ecui/utils-common-model';
+import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { CostCategory, CostTypeFlags, ConversionUnitKey } from '@hcworkspace/ecui/shared/cost-types/model';
 import { ViewRecGroupType, ViewRow, ViewSortInfo, ViewState } from '@hcworkspace/ecui/ui-common';
 import { TypeId } from './TypeId';
@@ -21,7 +21,7 @@ describe('estimateViewRecManager', () => {
   let estimate: Estimate;
   let viewState: ViewState;
   beforeEach(() => {
-    
+
     estimate = new Estimate("", "");
     EstimateDataSource.buildMockEstimate(estimate, 10);
 
@@ -47,7 +47,7 @@ describe('estimateViewRecManager', () => {
     let blank = estimateViewRecManager.createBlankItem(EstimateItem.typeId);
     expect(blank).toBeTruthy();
 
-        blank = estimateViewRecManager.createBlankItem("junk");
+    blank = estimateViewRecManager.createBlankItem("junk");
     expect(blank).toBeFalsy();
   });
 
@@ -55,10 +55,10 @@ describe('estimateViewRecManager', () => {
     const recs = estimate.estimateItems.getAll();
     const item = recs[0];
 
-        let resolved = estimateViewRecManager.resolveToRecsAndField(item, "anything", EstimateItem.typeId);
+    let resolved = estimateViewRecManager.resolveToRecsAndField(item, "anything", EstimateItem.typeId);
     expect(resolved.viewRecs.length).toBeGreaterThan(0);
 
-        resolved = estimateViewRecManager.resolveToRecsAndField(item, "anything", "some-other-typeId");
+    resolved = estimateViewRecManager.resolveToRecsAndField(item, "anything", "some-other-typeId");
     expect(resolved.viewRecs.length).toBe(0);
   });
 
@@ -96,7 +96,7 @@ describe('estimateViewRecManager', () => {
           trackableChangeUpdate: TrackableChangeUpdate,
           changeMethod: ChangeMethod
         ) => {},
-      };      
+      };
 
       let resolved = estimateViewRecManager.fieldWasChanged(
         item,
@@ -162,12 +162,12 @@ describe('estimateViewRecManager', () => {
       let child3 = recs[3];
       let combinetotalItem = new EstimateItemGroupRow(recs[0].estimate, "@testcomb");
       combinetotalItem.groupType = ViewRecGroupType.CombinedTotal;
-      
+
       combinetotalItem.childItems = [child1, child2, child3];
 
       estimateViewRecManager.estimateDataAccess = <any>{
         batchUpdateBegin: () => {},
-        batchUpdateEnd: () => {},        
+        batchUpdateEnd: () => {},
         updateItem: (
           typeId: string,
           entity: EstimatingEntity,
@@ -229,7 +229,9 @@ describe('estimateViewRecManager', () => {
       batchDeleteBegin: () => {},
       batchAddBegin: () => {},
       batchEnd(completed?: (count: number) => void) {
-        if (completed) completed(1);
+        if (completed) {
+          completed(1);
+        }
       },
       batchUpdateEnd(completed?: (count: number) => void) {
         this.batchEnd(completed);
@@ -255,7 +257,9 @@ describe('estimateViewRecManager', () => {
       batchDeleteBegin: () => {},
       batchAddBegin: () => {},
       batchEnd(completed?: (count: number) => void) {
-        if (completed) completed(1);
+        if (completed) {
+          completed(1);
+        }
       },
       batchUpdateEnd(completed?: (count: number) => void) {
         this.batchEnd(completed);
@@ -267,7 +271,7 @@ describe('estimateViewRecManager', () => {
         this.batchEnd(completed);
       },
     };
-    
+
     const spyCalculateTotalsPage = spyOn(estimateViewRecManager, "calculateTotalsPage");
 
     estimateViewRecManager.batchChangeBegin(ChangeType.Update, ChangeMethod.RowDelete);
@@ -305,7 +309,7 @@ describe('estimateViewRecManager', () => {
     costItem1.grossTotal = 100;
     child1.total = 100;
     child1.grossTotal = 100;
-    
+
     let costItem2 = new CostItem(estimate, "2");
     costItem2.costType = costType;
 
@@ -359,13 +363,13 @@ describe('estimateViewRecManager', () => {
     dataItemGroupRow.sorts = [new ViewSortInfo(TypeId.EstimateItem, "description", "description", DataType.String)];
     expect(estimateViewRecManager.fieldValueFormatter(dataItemGroupRow, undefined, "description", DataType.String, "", undefined)).toBe("");
 
-   
+
     dataItemGroupRow.sorts = [new ViewSortInfo(TypeId.EstimateItem, "costItemsByCode.Labor.conversionUnit", "conversionUnit", DataType.String)];
     expect(estimateViewRecManager.fieldValueFormatter(dataItemGroupRow, undefined, "description", DataType.String, "", undefined)).toBe("");
 
-    expect(estimateViewRecManager.fieldValueFormatter(dataItemGroupRow, ConversionUnitKey.TimePerQty, "description", DataType.String, "", undefined)).toBe(estimateViewRecManager.prodUnitTimeOverQuantity);    
+    expect(estimateViewRecManager.fieldValueFormatter(dataItemGroupRow, ConversionUnitKey.TimePerQty, "description", DataType.String, "", undefined)).toBe(estimateViewRecManager.prodUnitTimeOverQuantity);
 
-    expect(estimateViewRecManager.fieldValueFormatter(dataItemGroupRow, ConversionUnitKey.QtyPerTime, "description", DataType.String, "", undefined)).toBe(estimateViewRecManager.prodUnitQuantityOverTime);    
+    expect(estimateViewRecManager.fieldValueFormatter(dataItemGroupRow, ConversionUnitKey.QtyPerTime, "description", DataType.String, "", undefined)).toBe(estimateViewRecManager.prodUnitQuantityOverTime);
 
     expect(estimateViewRecManager.fieldValueFormatter(dataItemGroupRow, undefined, "id", DataType.Boolean, "", undefined)).toBe("");
     expect(estimateViewRecManager.fieldValueFormatter(dataItemGroupRow, undefined, "id", DataType.String, "", undefined)).toBe("");
@@ -387,7 +391,7 @@ describe('estimateViewRecManager', () => {
     expect(estimateViewRecManager.fieldValueFormatter(dataItem, undefined, "id", DataType.Number, "", undefined)).toBe("");
     expect(estimateViewRecManager.fieldValueFormatter(dataItem, undefined, "id", DataType.Boolean, "", undefined)).toBe("No");
 
-    dataItem.costItemsByCode["Labor"] = costItem;    
+    dataItem.costItemsByCode["Labor"] = costItem;
     expect(estimateViewRecManager.fieldValueFormatter(dataItem, 0, "costItemsByCode.Labor.costAdjustmentMethod", DataType.Number, "V4:Z+", undefined)).toBe("0");
     expect(estimateViewRecManager.fieldValueFormatter(dataItem, 0, "costItemsByCode.Labor.conversionUnit", DataType.String, "", undefined)).toBe("productivityUnit.hourText/productivityUnit.unitText");
 
@@ -403,9 +407,9 @@ describe('estimateViewRecManager', () => {
 
     wbsItem.estimate.estimateInfo.sections.wbs.alternateWbsTypeIds.push(wbsItem.wbsType.id);
     wbsItem.estimate.estimateInfo.sections.wbs.alternateBaseEstimateName = "hello";
-    expect(estimateViewRecManager.fieldValueFormatter(wbsItem, undefined, "isAlternateChildrenExclusive", DataType.Boolean, "", undefined)).toBe("");    
-    expect(estimateViewRecManager.fieldValueFormatter(wbsItem, undefined, "isAlternateChildrenExclusive", DataType.Boolean, "", undefined)).toBe("");    
-    expect(estimateViewRecManager.fieldValueFormatter(wbsItem, undefined, "name", DataType.String, "", undefined)).toBe("hello");    
+    expect(estimateViewRecManager.fieldValueFormatter(wbsItem, undefined, "isAlternateChildrenExclusive", DataType.Boolean, "", undefined)).toBe("");
+    expect(estimateViewRecManager.fieldValueFormatter(wbsItem, undefined, "isAlternateChildrenExclusive", DataType.Boolean, "", undefined)).toBe("");
+    expect(estimateViewRecManager.fieldValueFormatter(wbsItem, undefined, "name", DataType.String, "", undefined)).toBe("hello");
 
   });
 
@@ -414,13 +418,13 @@ describe('estimateViewRecManager', () => {
     dataItemCombinedTotalItem.groupType = ViewRecGroupType.CombinedTotal;
     let costItem = new CostItem(estimate, "1");
     let costType = new CostType(estimate, "3", "Labor", "Labor", CostCategory.Labor);
-    
+
     costItem.costType = costType;
     costItem.conversion = 1;
     costItem.costCategory = CostCategory.Labor;
     let costItemMaterial = new CostItem(estimate, "2");
     let costTypeMaterial = new CostType(estimate, "3", "Material", "Material", CostCategory.Material);
-    
+
     costItemMaterial.costType = costTypeMaterial;
     costItemMaterial.unit = "ft";
     costItemMaterial.costCategory = CostCategory.Material;
@@ -483,7 +487,7 @@ describe('estimateViewRecManager', () => {
         'Q/T',
         'costItemsByCode.Labor.conversionUnit',
         DataType.String,
-        undefined, 
+        undefined,
         undefined
       )
     ).toBeDefined();

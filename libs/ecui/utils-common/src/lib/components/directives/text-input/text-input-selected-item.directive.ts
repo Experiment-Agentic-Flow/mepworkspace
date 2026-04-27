@@ -36,7 +36,9 @@ export class TextInputSelectedItemDirective extends TextInputBase implements OnC
     this._formatter = value;
   }
   get formatter(): (value: any) => string {
-    if (this._formatter) return this._formatter;
+    if (this._formatter) {
+      return this._formatter;
+    }
 
     return this.defaultFormatter;
   }
@@ -46,7 +48,9 @@ export class TextInputSelectedItemDirective extends TextInputBase implements OnC
    * @param value The value to format.
    */
   private defaultFormatter(value: any): string {
-    if (value) return value.toString();
+    if (value) {
+      return value.toString();
+    }
 
     return '';
   }

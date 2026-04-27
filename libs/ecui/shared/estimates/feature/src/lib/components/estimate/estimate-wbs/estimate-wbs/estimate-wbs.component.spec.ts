@@ -26,27 +26,47 @@ describe('EstimateWbsComponent', () => {
 
   const esSvc = <any> {
     update: (value: MEPEstimateDto) => of(value)
-  };    
+  };
   const eiSvc = <any>{
     // batchdelete(request: any) { return of(request) },
-      delete: (id: any) => of(true),
+    delete: (id: any) => of(true),
     // batchaddOldTakeoffService(request: any) { return of(request) },
-      add: (dto: any) => of(dto),
-      addEstimateItems: (value: string[]) => of([])
+    add: (dto: any) => of(dto),
+    addEstimateItems: (value: string[]) => of([])
   };
   const totalSvc = <any>{
-      updateEstimateTotalsById(item: any) { return of(true); },
-      createEstimateTotals(item: any) { return of(item); },
-      deleteEstimateTotalsById(id: string) { return of(true); }
+    updateEstimateTotalsById(item: any) {
+      return of(true);
+    },
+    createEstimateTotals(item: any) {
+      return of(item);
+    },
+    deleteEstimateTotalsById(id: string) {
+      return of(true);
+    }
   };
   const wbsLoadSave = <any>{
-      updateWbsEstimateIntersects(item: any) { return of(true); },
-      addOrUpdateWbsEstimateIntersects(item: any) { return of(item); },
-      deleteWbsEstimateIntersects(id: string) { return of(true); },
-      get wbsItemIntersectsUpdated$() {return of(undefined)},
-      get wbsItemIntersectsUpdateFailed$() {return of(undefined)},
-      get wbsItemIntersectsDeleted$() {return of(undefined)},
-      get wbsItemIntersectsDeleteFailed$() {return of(undefined)}
+    updateWbsEstimateIntersects(item: any) {
+      return of(true);
+    },
+    addOrUpdateWbsEstimateIntersects(item: any) {
+      return of(item);
+    },
+    deleteWbsEstimateIntersects(id: string) {
+      return of(true);
+    },
+    get wbsItemIntersectsUpdated$() {
+      return of(undefined)
+    },
+    get wbsItemIntersectsUpdateFailed$() {
+      return of(undefined)
+    },
+    get wbsItemIntersectsDeleted$() {
+      return of(undefined)
+    },
+    get wbsItemIntersectsDeleteFailed$() {
+      return of(undefined)
+    }
 
   };
 
@@ -69,7 +89,7 @@ describe('EstimateWbsComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         StoreModule.forRoot({}),

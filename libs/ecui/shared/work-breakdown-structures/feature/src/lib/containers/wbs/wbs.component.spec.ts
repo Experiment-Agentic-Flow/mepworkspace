@@ -32,17 +32,25 @@ import { WbsLoadSaveServiceStub } from '@hcworkspace/ecui/shared/work-breakdown-
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 
 const featureFlagsApiStub = {
-  get featureFlagData$() { return of() },
-  get flagsLoaded$() { return of(true) }
+  get featureFlagData$() {
+    return of()
+  },
+  get flagsLoaded$() {
+    return of(true)
+  }
 };
 
 const activatedRouteStub = <any>{
-  get params() { return of({ wbsId: undefined }) }
+  get params() {
+    return of({ wbsId: undefined })
+  }
 };
 
 const routerStub = <any>{
-    get url() { return ''},
-    navigate(commands: any[], extras?: any) { }
+  get url() {
+    return ''
+  },
+  navigate(commands: any[], extras?: any) { }
 };
 
 
@@ -68,7 +76,7 @@ describe('WbsComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         TranslocoLocaleModule,
@@ -176,7 +184,7 @@ describe('WbsComponent', () => {
       expect(spy).toHaveBeenCalled();
     });
   });
-  
+
   describe('setBreadcrumbs', () => {
     it('should set the estimate title when the hierarchy uses the estimate client', () => {
       component.wbsHierarchy = wbsHierarchy;
@@ -360,7 +368,7 @@ describe('WbsComponent', () => {
       //We are testing if this function sorts correctly.
       //This function is called from ngOnInit.
       component.wbsRows = component.buildEditingWbsRows([component.wbsTypes[1]], 0, undefined);
-      
+
       //sorting by code then name, this is the order we should get:
       expect(component.wbsRows[0].wbs.id).toBe('6');
       expect(component.wbsRows[1].wbs.id).toBe('5');
@@ -383,7 +391,7 @@ describe('WbsComponent', () => {
       const spy1 = jest.spyOn(component.close, 'emit');
       component.breadcrumbClicked();
       expect(spy1).toHaveBeenCalled();
-      expect(component.wbsContainerStyleHeight()).toBeDefined();  // Coverage
+      expect(component.wbsContainerStyleHeight()).toBeDefined(); // Coverage
 
       component.wbsCreateCaller = undefined;
       component.breadcrumbClicked();
@@ -418,7 +426,11 @@ describe('WbsComponent', () => {
   describe('general', () => {
     it('should handle WBS import modal actions', () => {
       let hidden: boolean;
-      component.wbsImportModal = { show: () => { hidden = false;}, hide: () => { hidden = true;}, init: (arg: any) => {} } as BsComponentModalComponent;
+      component.wbsImportModal = { show: () => {
+        hidden = false;
+      }, hide: () => {
+        hidden = true;
+      }, init: (arg: any) => {} } as BsComponentModalComponent;
 
       hidden = false;
       component.wbsImportPopup.importOptions = undefined;
@@ -441,7 +453,7 @@ describe('WbsComponent', () => {
 
     });
   });
-/*
+  /*
   it('should disable level button', () => {
     allWbseVM[0].codeLogic.errorCode = 'code has error';
     component.allWbsRows[0] = allWbseVM[0];

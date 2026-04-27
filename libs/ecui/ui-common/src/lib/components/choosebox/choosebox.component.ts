@@ -139,16 +139,18 @@ export class ChooseBoxComponent implements AfterViewInit, ModalAdapterComponent 
   }
 
   choiceSelected(list: number, text: string) {
-    if (!this.selections) 
+    if (!this.selections) {
       this.selections = [];
+    }
 
     //bs-combo-box notifies us of the text of the selected choice, instead of the index of it
     //so we find the index here
     const index = this.unfilteredlists[list].indexOf(text);
-    if (index >= 0) 
+    if (index >= 0) {
       this.selections[list] = index;
-    else 
+    } else {
       this.selections[list] = undefined;
+    }
 
     const selected = new ChoiceSelected();
     selected.list = list;
@@ -189,8 +191,9 @@ export class ChooseBoxComponent implements AfterViewInit, ModalAdapterComponent 
       this.lists[list] = this.unfilteredlists[list].slice(0);
     }
 
-    if (combobox) 
+    if (combobox) {
       combobox.expand();
+    }
   }
 
   collapseComboBoxes() {

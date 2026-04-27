@@ -73,7 +73,7 @@ describe(SpreadsheetClipboard.name, () => {
       subject.addCell(entryCell);
       subject.endClipboardChange();
 
-      
+
       subject.addRow(entry);
       subject.clipboardAsText = 'hello'
       subject.addColumn(entryCol);
@@ -105,15 +105,15 @@ describe(SpreadsheetClipboard.name, () => {
     it('should be able to read text is the document is focused', (done) => {
       try {
         jest.spyOn(document, 'hasFocus').mockReturnValue(true);
-        
+
         const mockClipboardText = "hello";
         (navigator.clipboard.readText as jest.Mock).mockResolvedValue(mockClipboardText);
         (navigator.clipboard.writeText as jest.Mock).mockResolvedValue(undefined);
-        
+
         subject.clipboardAsText = mockClipboardText;
         subject.clipboardRawTextEntry = "hello2";
         subject.writeToBrowserClipboard();
-        
+
         // Wait for async clipboard operations
         setTimeout(() => {
           subject.clipboardAsText = "hello3";

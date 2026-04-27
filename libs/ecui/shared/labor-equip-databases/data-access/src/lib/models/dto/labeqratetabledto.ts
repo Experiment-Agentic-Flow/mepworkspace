@@ -7,19 +7,19 @@ export enum LabEqUserRateColumnType {
 
 export class BaseRateColumn {
   static constraints = {code: {minLength: 1, maxLength: 40}, name: {minLength: 0, maxLength: 80}};
-    id: string;
-    name: string;
+  id: string;
+  name: string;
 }
 
 export class UserRateColumn {
   static constraints = {code: {minLength: 1, maxLength: 40}, name: {minLength: 0, maxLength: 80}};
-    id: string;
-    name: string;
-    sumTo: string[];
-    applyTo: string; //the name of the base rate column to apply this to
-    applyToEntireColumn: boolean;
-    valueType: string; //'percent' or 'amount'
-    value: number; //A number that is either a percent or a cost. Only used if applyToEntireColumn is true.
+  id: string;
+  name: string;
+  sumTo: string[];
+  applyTo: string; //the name of the base rate column to apply this to
+  applyToEntireColumn: boolean;
+  valueType: string; //'percent' or 'amount'
+  value: number; //A number that is either a percent or a cost. Only used if applyToEntireColumn is true.
 }
 
 export class LabEqRateTableDto {
@@ -36,7 +36,7 @@ export class LabEqRateTableDto {
   lastModified: Date;
 }
 
-// This mock data is constructed to work with the other LabEq mock datas.  Do not edit it 
+// This mock data is constructed to work with the other LabEq mock datas.  Do not edit it
 // in a way that would break the other mock data.  Don't remove it either.
 export class MockLabEqRateTableDto {
   static createBaseRateColumn(name: string) {

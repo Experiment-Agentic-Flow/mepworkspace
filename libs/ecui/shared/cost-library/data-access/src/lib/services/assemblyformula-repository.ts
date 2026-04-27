@@ -26,7 +26,7 @@ export class AssemblyFormulaRepository {
     if (!formulaDto.formulaMetaData) {
       FormulaMetaData.generateMetaData(formulaDto, undefined, []);
     }
-    
+
     if (!this._repository) {
       this._repository = new RepositoryById<Formula>();
     }
@@ -47,7 +47,7 @@ export class AssemblyFormulaRepository {
         formula.formulaMetaData.variablesUsed = formula.formulaMetaData.variablesUsed.concat(memberFormula.formulaMetaData.variablesUsed);
       });
     }
-    
+
     this._repository.add(formula);
   }
 
@@ -95,7 +95,7 @@ export class AssemblyFormulaRepository {
       })
     );
   }
-  
+
   deleteAssembly(assembly: Assembly | AssemblyDto): void {
     if (this._repository) {
       this._repository.removeById(assembly.id);

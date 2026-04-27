@@ -16,7 +16,7 @@ describe(PrintOptionComponent.name, () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
       ],
@@ -45,7 +45,7 @@ describe(PrintOptionComponent.name, () => {
     expect(component.printOptions.includeGrandTotal).toBeTruthy();
 
     component.toggleUseSpreadsheetColors();
-    expect(component.printOptions.useSpreadsheetColors).toBeTruthy();    
+    expect(component.printOptions.useSpreadsheetColors).toBeTruthy();
     component.onOk();
 
     const spy = jest.spyOn(component.close, 'emit');

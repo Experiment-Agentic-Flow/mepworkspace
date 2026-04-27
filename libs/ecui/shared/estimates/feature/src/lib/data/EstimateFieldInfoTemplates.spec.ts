@@ -7,63 +7,63 @@ import { EstimateItem } from './EstimateItem';
 import { TypeId } from './TypeId';
 
 describe('EstimateFieldInfoTemplates', () => {
-    beforeEach(async() => {
-      await TestBed.configureTestingModule({
-            imports: [
-              TranslocoTestingModule.forRoot({
-                langs: { en: {} },
-                translocoConfig: {
-                  availableLangs: ['en'],
-                   defaultLang: 'en',
-                }
-              }),
-            ],
-            providers: [
-                { provide: TranslocoService, useValue: <any>{translate() {}} }
-            ]
-        }).compileComponents();
-    });
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        }),
+      ],
+      providers: [
+        { provide: TranslocoService, useValue: <any>{translate() {}} }
+      ]
+    }).compileComponents();
+  });
 
-    it('translateDisplayNames', () => {
-        const trans = TestBed.inject(TranslocoService);
-        expect(trans).toBeDefined();
-        // Translate wbsItemsByCode.{{code}}.total to '[[wbsTypeName]] Total'
-        spyOn(trans, 'translate').and.returnValue('[[wbsTypeName]] Total' as any);
-        // Further to '{{name}} Total'
-        expect(EstimateFieldInfoTemplates.translateDisplayNames(TypeId.EstimateItem, trans, 'wbsItemsByCode.{{code}}.total')).toBe('{{name}} Total');
-        
-        // else path
-        EstimateFieldInfoTemplates.translateDisplayNames(TypeId.TotalsPageRowItem, trans, 'calculatedTotalsByCostTypeCode.{{code}}.quantity');
-        EstimateFieldInfoTemplates.translateDisplayNames(TypeId.WbsItem, trans, 'any');
-        EstimateFieldInfoTemplates.translateDisplayNames(TypeId.WbsItem, undefined, 'any');
-    });
+  it('translateDisplayNames', () => {
+    const trans = TestBed.inject(TranslocoService);
+    expect(trans).toBeDefined();
+    // Translate wbsItemsByCode.{{code}}.total to '[[wbsTypeName]] Total'
+    spyOn(trans, 'translate').and.returnValue('[[wbsTypeName]] Total' as any);
+    // Further to '{{name}} Total'
+    expect(EstimateFieldInfoTemplates.translateDisplayNames(TypeId.EstimateItem, trans, 'wbsItemsByCode.{{code}}.total')).toBe('{{name}} Total');
 
-    it('getTemplateFieldsEstimateItems excludes LabEq fields when disabled', () => {
-      const baseTemplates = EstimateFieldInfoTemplates.templateFieldsEstimateItems;
-      const disabledTemplates = EstimateFieldInfoTemplates.getTemplateFieldsEstimateItems(false, true);
+    // else path
+    EstimateFieldInfoTemplates.translateDisplayNames(TypeId.TotalsPageRowItem, trans, 'calculatedTotalsByCostTypeCode.{{code}}.quantity');
+    EstimateFieldInfoTemplates.translateDisplayNames(TypeId.WbsItem, trans, 'any');
+    EstimateFieldInfoTemplates.translateDisplayNames(TypeId.WbsItem, undefined, 'any');
+  });
 
-      const fieldSuffixes = [
-        CostItem.nameof('nameFromCode'),
-        CostItem.nameof('rateTableDatabaseName'),
-        CostItem.nameof('rateTableName'),
-        CostItem.nameof('rateTableColumnName')
-      ];
+  it('getTemplateFieldsEstimateItems excludes LabEq fields when disabled', () => {
+    const baseTemplates = EstimateFieldInfoTemplates.templateFieldsEstimateItems;
+    const disabledTemplates = EstimateFieldInfoTemplates.getTemplateFieldsEstimateItems(false, true);
 
-      const baseLabEqCount = baseTemplates.filter(template =>
-        fieldSuffixes.some(suffix => template.fieldInfo.fieldName.endsWith(`.${suffix}`))
-      ).length;
+    const fieldSuffixes = [
+      CostItem.nameof('nameFromCode'),
+      CostItem.nameof('rateTableDatabaseName'),
+      CostItem.nameof('rateTableName'),
+      CostItem.nameof('rateTableColumnName')
+    ];
 
-      expect(disabledTemplates.length).toBe(baseTemplates.length - baseLabEqCount);
+    const baseLabEqCount = baseTemplates.filter(template =>
+      fieldSuffixes.some(suffix => template.fieldInfo.fieldName.endsWith(`.${suffix}`))
+    ).length;
 
-      const codeFieldPath = `${EstimateItem.nameof('costItemsByCode')}.{{code}}.${CostItem.nameof('code')}`;
-      const codeField = disabledTemplates.find(template => template.fieldInfo.fieldName === codeFieldPath);
-      expect(codeField?.fieldInfo.dataEntryMode).toBe(DataEntryMode.TextInput);
-    });
+    expect(disabledTemplates.length).toBe(baseTemplates.length - baseLabEqCount);
 
-    it('getTemplateFieldsEstimateItems excludes isActive field when Alternates are disabled', () => {
-      const baseTemplates = EstimateFieldInfoTemplates.templateFieldsEstimateItems;
-      const disabledTemplates = EstimateFieldInfoTemplates.getTemplateFieldsEstimateItems(true, false);
+    const codeFieldPath = `${EstimateItem.nameof('costItemsByCode')}.{{code}}.${CostItem.nameof('code')}`;
+    const codeField = disabledTemplates.find(template => template.fieldInfo.fieldName === codeFieldPath);
+    expect(codeField?.fieldInfo.dataEntryMode).toBe(DataEntryMode.TextInput);
+  });
 
-      expect(disabledTemplates.length).toBe(baseTemplates.length - 1); // isActive field removed
-    });
- })
+  it('getTemplateFieldsEstimateItems excludes isActive field when Alternates are disabled', () => {
+    const baseTemplates = EstimateFieldInfoTemplates.templateFieldsEstimateItems;
+    const disabledTemplates = EstimateFieldInfoTemplates.getTemplateFieldsEstimateItems(true, false);
+
+    expect(disabledTemplates.length).toBe(baseTemplates.length - 1); // isActive field removed
+  });
+})

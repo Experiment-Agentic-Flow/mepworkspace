@@ -29,12 +29,12 @@ describe(ItemFormGrandRowComponent.name, () => {
 
     await TestBed.configureTestingModule({
       declarations: [ItemFormGrandRowComponent],
-      imports: [RouterTestingModule, FormsModule, 
+      imports: [RouterTestingModule, FormsModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         TranslocoLocaleModule
@@ -164,14 +164,16 @@ describe(ItemFormGrandRowComponent.name, () => {
     component.updated$ = of(updatedItem);
     component.initFromUpdated();
 
-    component.updated$= throwError('error');
+    component.updated$ = throwError('error');
     component.initFromUpdated();
   });
 
   it('On value changes', () => {
     const fieldName = nameof<GrandCostItem>('total');
     component.fieldChanged.subscribe((fg: { itemRow: ItemRow; item: Item; values: Object }) => {
-      if (fieldName) expect(fg.values !== undefined ? fg.values['fieldName'] : fieldName).toEqual(fieldName);
+      if (fieldName) {
+        expect(fg.values !== undefined ? fg.values['fieldName'] : fieldName).toEqual(fieldName);
+      }
     });
 
     component.dataEntryLogics.forEach(logic => {
@@ -193,7 +195,7 @@ describe(ItemFormGrandRowComponent.name, () => {
     const grandCostItem1 = new GrandCostItem();
     component.grandCostItem = grandCostItem1;
     component.initFromInputs();
-    
+
     expect(component.itemRow).toBeDefined();
     expect(component.dataEntryLogics.length).toBeGreaterThan(0);
   });
@@ -203,7 +205,7 @@ describe(ItemFormGrandRowComponent.name, () => {
     component.grandCostItem = grandCostItem;
     grandCostItem.displayNameTotal = 'total';
     grandCostItem.total = 12;
-    
+
     const item = new EstimateItem(new Estimate('2'), '1');
     component.itemRow = new ItemRow(item, null, []);
 

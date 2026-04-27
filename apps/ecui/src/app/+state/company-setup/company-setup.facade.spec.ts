@@ -27,7 +27,7 @@ describe('CompanySetupFacade', () => {
     companySetupFacade = TestBed.inject(CompanySetupFacade);
     store = TestBed.inject(MockStore);
   });
-  
+
   afterEach(() => {
     store.resetSelectors();
   });
@@ -43,10 +43,10 @@ describe('CompanySetupFacade', () => {
         CompanySetupSelectors.selectShowSpinner,
         true
       );
-      
+
       companySetupFacade.selectShowSpinner$.subscribe(value => {
         expect(value).toBe(true);
-  
+
       });
     });
   });

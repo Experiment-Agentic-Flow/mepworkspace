@@ -8,7 +8,7 @@ import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service
 const config: CostLibraryConfig = <any>{ costLibraryURI: 'https://dev-costlibraryTest' };
 describe(CosttypeService.name, () => {
   const costtypes = (
-    id: string, 
+    id: string,
     name: string = '',
     datemodified: Date = undefined,
     iconName: string = '',
@@ -23,7 +23,7 @@ describe(CosttypeService.name, () => {
     displayNameRateTableColumnName: string = '',
     displayNameConversion: string = '',
     displayNameConversionAdjusted: string = '',
-    displayNameConversionUnit: string = '',    
+    displayNameConversionUnit: string = '',
     displayNameQuantity: string = '',
     displayNameQuantityAdjustment: string = '',
     displayNameQuantityAdjustmentMethod: string = '',
@@ -72,7 +72,7 @@ describe(CosttypeService.name, () => {
     displayNameUnitCost,
     displayNameUnitCostAdjusted,
     conversionFlags
-    
+
   });
 
   beforeEach(() => TestBed.configureTestingModule({

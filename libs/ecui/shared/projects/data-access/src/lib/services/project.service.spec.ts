@@ -44,7 +44,9 @@ describe(ProjectService.name, () => {
     const httpTestingController = TestBed.inject(HttpTestingController);
 
     let results: any;
-    service.getConnectConfig().subscribe(result => {results = result;});
+    service.getConnectConfig().subscribe(result => {
+      results = result;
+    });
 
     const testRequest = httpTestingController.expectOne(`${config.projectURI}/projects/connectconfig`);
     testRequest.flush({});
@@ -56,7 +58,9 @@ describe(ProjectService.name, () => {
     const httpTestingController = TestBed.inject(HttpTestingController);
 
     let results: any;
-    service.getConfigAndProjects().subscribe(result => {results = result;});
+    service.getConfigAndProjects().subscribe(result => {
+      results = result;
+    });
 
     const testRequest = httpTestingController.expectOne(`${config.projectURI}/projects/configprojects`);
     testRequest.flush({});
@@ -68,7 +72,9 @@ describe(ProjectService.name, () => {
     const httpTestingController = TestBed.inject(HttpTestingController);
 
     let results: any;
-    service.getConnectLicenses().subscribe(result => {results = result;});
+    service.getConnectLicenses().subscribe(result => {
+      results = result;
+    });
 
     const testRequest = httpTestingController.expectOne(`${config.projectURI}/projects/connectlicenses`);
     testRequest.flush({});
@@ -111,7 +117,9 @@ describe(ProjectService.name, () => {
     const id = '1';
     const formData = new FormData();
     let results: any;
-    service.setThumbnail(id, formData).subscribe(result => {results = result;});
+    service.setThumbnail(id, formData).subscribe(result => {
+      results = result;
+    });
 
     const testRequest = httpTestingController.expectOne(`${config.projectURI}/projects/${id}/setthumbnail`);
     testRequest.flush({});
@@ -140,7 +148,9 @@ describe(ProjectService.name, () => {
 
     const id = '1';
     let results: any;
-    service.getMembers(id).subscribe(result => {results = result;});
+    service.getMembers(id).subscribe(result => {
+      results = result;
+    });
 
     const testRequest = httpTestingController.expectOne(`${config.projectURI}/projects/${id}/members`);
     testRequest.flush({});
@@ -154,7 +164,9 @@ describe(ProjectService.name, () => {
     const id = '1';
     const email = 'someone@example.com';
     let results: any;
-    service.inviteMember(id, email).subscribe(result => {results = result;});
+    service.inviteMember(id, email).subscribe(result => {
+      results = result;
+    });
 
     const testRequest = httpTestingController.expectOne(`${config.projectURI}/projects/${id}/invitemember?email=${email}`);
     testRequest.flush({});
@@ -168,7 +180,9 @@ describe(ProjectService.name, () => {
     const id = '1';
     const userId = '2';
     let results: any;
-    service.removeMember(id, userId).subscribe(result => {results = result;});
+    service.removeMember(id, userId).subscribe(result => {
+      results = result;
+    });
 
     const testRequest = httpTestingController.expectOne(`${config.projectURI}/projects/${id}/removemember?userId=${userId}`);
     testRequest.flush({});
@@ -183,7 +197,9 @@ describe(ProjectService.name, () => {
     const userId = '2';
     const role = 'ADMIN';
     let results: any;
-    service.changeRole(id, userId, role).subscribe(result => {results = result;});
+    service.changeRole(id, userId, role).subscribe(result => {
+      results = result;
+    });
 
     const testRequest = httpTestingController.expectOne(
       `${config.projectURI}/projects/${id}/changerole?userId=${userId}&role=${role}`

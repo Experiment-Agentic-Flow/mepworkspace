@@ -17,40 +17,43 @@ export class WaitingTextLogic {
   public intervalMilli: number;
 
   constructor(_messageBase: string) {
-      this.setBaseMessage(_messageBase);
-      this._dotDotDot = "";
-      this.waiting = false;
-      this.message = this._messageBase + this._dotDotDot;
-      this.intervalMilli = 750;
+    this.setBaseMessage(_messageBase);
+    this._dotDotDot = "";
+    this.waiting = false;
+    this.message = this._messageBase + this._dotDotDot;
+    this.intervalMilli = 750;
   }
 
   public setBaseMessage(message: string) {
-    if ( ! message)
+    if ( ! message) {
       message = "";
-    if (message.endsWith("..."))
-        message = message.substring(0, message.length-3);
+    }
+    if (message.endsWith("...")) {
+      message = message.substring(0, message.length - 3);
+    }
 
     this._messageBase = message;
   }
 
   public start(delayedDisplay: number = 0) {
-      this._dotDotDot = "";
-      window.setTimeout(() => {
-          this.waiting = true;
-          this._intervalId = window.setInterval(() => {
-              if (this._dotDotDot.length === 3)
-                  this._dotDotDot = ""
-              else
-                  this._dotDotDot += "."
+    this._dotDotDot = "";
+    window.setTimeout(() => {
+      this.waiting = true;
+      this._intervalId = window.setInterval(() => {
+        if (this._dotDotDot.length === 3) {
+          this._dotDotDot = ""
+        } else {
+          this._dotDotDot += "."
+        }
 
-              this.message = this._messageBase + this._dotDotDot;
-          }, this.intervalMilli);
-      }, delayedDisplay)
+        this.message = this._messageBase + this._dotDotDot;
+      }, this.intervalMilli);
+    }, delayedDisplay)
   }
 
   public stop() {
-      this.waiting = false;
-      clearInterval(this._intervalId);
+    this.waiting = false;
+    clearInterval(this._intervalId);
   }
 }
 
@@ -63,7 +66,7 @@ export class ChangeModel {
   userId: string;
   // The type of object the change is related to. Could be type ID or class name. Used for filtering by container type (Estimate/CL)
   objectTypeId: string;
-  // The ID of object the change is related to. 
+  // The ID of object the change is related to.
   // Could be the object for EstimateItem which may include its Estimate; if not, parent ID is needed
   objectId: string;
   // Just number in case of incompatible types
@@ -72,7 +75,7 @@ export class ChangeModel {
   changeType: ChangeType;
   // Further explanation of the change
   changeMethod: ChangeMethod;
-  
+
   baseFieldName: string;
 
   // Note from DVR: There should be a primary change and then the related (cascaded) changes.  The cascaded changes should be sorted alphbetically by field display name
@@ -94,7 +97,7 @@ export class ChangeHelper {
   public selectedItems: {id: string, label: string}[];
   private selectedTypeId: string;
   protected changes: ChangeModel[] = [];
-  
+
   constructor(public translation: TranslocoService) {
     this.waitingTextLogic = new WaitingTextLogic(translation ? translation.translate("loadingProgressText") : "Loading");
     this.createGroups();
@@ -102,18 +105,20 @@ export class ChangeHelper {
   }
 
   languageChanged() {
-    if (this.translation)
+    if (this.translation) {
       this.waitingTextLogic.setBaseMessage(this.translation.translate("loadingProgressText"));
+    }
   }
 
   set isLoading(value: boolean) {
-    if (value)
+    if (value) {
       this.waitingTextLogic.start();
-    else
+    } else {
       this.waitingTextLogic.stop();
+    }
   }
 
-  get isLoading():  boolean {
+  get isLoading(): boolean {
     return this.waitingTextLogic.waiting;
   }
 
@@ -139,31 +144,31 @@ export class ChangeHelper {
   private updateChangesForGroup(group: ChangeHistoryGroup) {
     let changes: ChangeModel[] = [];
     let multiSelection = false;
-    
+
     if (!group.canFilterByItem) {
       changes = this.changes.filter(cm => cm.objectTypeId === group.objectTypeId);
     } else if (this.selectedItems && this.selectedItems.length) {
       changes = this.changes.filter(cm => cm.objectTypeId === group.objectTypeId);
       // Filter by item if applicable
       if (this.selectedTypeId === group.objectTypeId && group.canFilterByItem) {
-        if (this.selectedItems.length === 1)  
+        if (this.selectedItems.length === 1) {
           changes = changes.filter(cm => cm.objectId === this.selectedItems[0].id);
-        else {
+        } else {
           multiSelection = true;
           changes = changes.filter(cm => this.selectedItems.some(item => cm.objectId === item.id));
         }
       }
     }
-    
+
     // Then filter by field
     if (group.selectedFilter) {
       changes = changes.filter(filter => filter.values && filter.values.some(v => v.fieldName === group.selectedFilter));
     }
-    
+
     changes = changes.sort((a, b) => {
       const t1 = a.dateOfChange.getTime();
       const t2 = b.dateOfChange.getTime();
-      return group.ascending? (t1 - t2) : (t2 - t1);
+      return group.ascending ? (t1 - t2) : (t2 - t1);
     });
 
     const changeHistoryRows = [];
@@ -201,7 +206,7 @@ export class ChangeHelper {
     if (cm.changeType !== ChangeType.Update) {
       changeHistoryRow.changeTypeText = cm.changeTypeText;
     }
-    
+
     changeHistoryRow.changeMethodText = cm.changeMethodText;
     //changeHistoryRow.changedEntityDescripOrName = cm.changedEntityDescripOrName;
 
@@ -259,128 +264,127 @@ export class ChangeHelper {
   public receiveChange(cm: ChangeModel) {
     this.changes.push(cm);
     this.updateChangesForGroups();
-  }  
+  }
 }
 
 export class HistoryFieldChange implements FieldInfoBase {
-    fieldName: string;
-    fieldDisplayName: string;
-    dataType: DataType;
-    format: string;
-    valueToTextMap: ValueToText[];
+  fieldName: string;
+  fieldDisplayName: string;
+  dataType: DataType;
+  format: string;
+  valueToTextMap: ValueToText[];
 
-    constructor(
-        fieldInfo: {fieldName: string, fieldDisplayName: string, dataType: DataType, valueToTextMap: ValueToText[], format: string }, 
-        public fromValue: any, 
-        public toValue: any,
-        objectHandler?: (fc: HistoryFieldChange, value: any, first?: boolean) => string)  {
-        this.fieldName = fieldInfo.fieldName;
-        this.fieldDisplayName = fieldInfo.fieldDisplayName;
-        this.dataType = fieldInfo.dataType;
-        this.format = fieldInfo.format;
-        this.valueToTextMap = fieldInfo.valueToTextMap;
-        this.objectHandler = objectHandler;
-    }
+  constructor(
+    fieldInfo: {fieldName: string, fieldDisplayName: string, dataType: DataType, valueToTextMap: ValueToText[], format: string },
+    public fromValue: any,
+    public toValue: any,
+    objectHandler?: (fc: HistoryFieldChange, value: any, first?: boolean) => string) {
+    this.fieldName = fieldInfo.fieldName;
+    this.fieldDisplayName = fieldInfo.fieldDisplayName;
+    this.dataType = fieldInfo.dataType;
+    this.format = fieldInfo.format;
+    this.valueToTextMap = fieldInfo.valueToTextMap;
+    this.objectHandler = objectHandler;
+  }
 
-    objectHandler: (fc: HistoryFieldChange, value: any, first?: boolean) => string;
-    emptyArrayHandler: (fc: HistoryFieldChange) => string;
+  objectHandler: (fc: HistoryFieldChange, value: any, first?: boolean) => string;
+  emptyArrayHandler: (fc: HistoryFieldChange) => string;
 
-    formatToValue(): string {
-      return this.formatValue(this.toValue);
-    }
+  formatToValue(): string {
+    return this.formatValue(this.toValue);
+  }
 
-    formatFromValue(): string {
-      return this.formatValue(this.fromValue);
-    }
+  formatFromValue(): string {
+    return this.formatValue(this.fromValue);
+  }
 
-    formatValue(value: any): string {
-        let text = "";
-        const dataType = this.dataType;
-        const valueToTextMap = this.valueToTextMap;
-        let formatString = this.format;
+  formatValue(value: any): string {
+    let text = "";
+    const dataType = this.dataType;
+    const valueToTextMap = this.valueToTextMap;
+    let formatString = this.format;
 
-        switch (dataType) {
-          case DataType.String:
-            text = '"' + (value ?? "") + '"';
-            break;
+    switch (dataType) {
+      case DataType.String:
+        text = '"' + (value ?? "") + '"';
+        break;
 
-          case DataType.Object:
-            if (this.objectHandler) {
-              text = this.objectHandler(this, value);
-            }
-            break;
+      case DataType.Object:
+        if (this.objectHandler) {
+          text = this.objectHandler(this, value);
+        }
+        break;
 
-          case DataType.Array:
-            if (Array.isArray(value)) {
-              const values: string[] = [];              
-              for (let i = 0; i < value.length; i++) {
-                const elem = value[i];
-                let elemText = elem.toString();
-                if (typeof elem === "object") {
-                  if (this.objectHandler) {
-                    elemText = this.objectHandler(this, elem, i == 0);
-                  }
-                }
-                else if (valueToTextMap) {
-                  elemText = ValueToText.lookupValueText(valueToTextMap, elem);
-                }
-
-                if (elemText) {
-                  values.push(elemText);
-                }
+      case DataType.Array:
+        if (Array.isArray(value)) {
+          const values: string[] = [];
+          for (let i = 0; i < value.length; i++) {
+            const elem = value[i];
+            let elemText = elem.toString();
+            if (typeof elem === "object") {
+              if (this.objectHandler) {
+                elemText = this.objectHandler(this, elem, i == 0);
               }
-
-              if (values.length === 0 && this.emptyArrayHandler) {
-                  text = this.emptyArrayHandler(this);
-              } else {
-                  text = values.join(", ");
-              }
-            }
-            break;
-
-          case DataType.Number:
-            formatString = this.format || "V4:S+:Z+";
-            
-            // force zero display
-            if (formatString.includes(":Z-")) {
-              formatString = formatString.replace(":Z-", "")
-            } 
-            
-            if ( ! formatString.includes(":Z+")) {
-              formatString = formatString += ":Z+";
+            } else if (valueToTextMap) {
+              elemText = ValueToText.lookupValueText(valueToTextMap, elem);
             }
 
-            // force separator display
-            if (formatString.includes(":S-")) {
-              formatString = formatString.replace(":S-", "")
-            } 
-            
-            if ( ! formatString.includes(":S+")) {
-              formatString = formatString += ":S+";
+            if (elemText) {
+              values.push(elemText);
             }
+          }
 
-            value = Undefined.toZero(value);
-            if (valueToTextMap) {
-              text = ValueToText.lookupValueText(valueToTextMap, value);
-            } else {
-              text = FormatParse.getFormattedValueText(value, formatString);
-            }
-            break;
-            
-          case DataType.Boolean:
-            value = Undefined.toFalse(value);
-            if (valueToTextMap) {
-              text = ValueToText.lookupValueText(valueToTextMap, value);
-            } else {
-              text = FormatParse.getFormattedValueText(value, formatString);
-            }                
-            break;
+          if (values.length === 0 && this.emptyArrayHandler) {
+            text = this.emptyArrayHandler(this);
+          } else {
+            text = values.join(", ");
+          }
+        }
+        break;
 
-          case DataType.Date:
-            text = FormatParse.getFormattedDateText(value, formatString);
-            break;
+      case DataType.Number:
+        formatString = this.format || "V4:S+:Z+";
+
+        // force zero display
+        if (formatString.includes(":Z-")) {
+          formatString = formatString.replace(":Z-", "")
         }
 
-        return text;
+        if ( ! formatString.includes(":Z+")) {
+          formatString = formatString += ":Z+";
+        }
+
+        // force separator display
+        if (formatString.includes(":S-")) {
+          formatString = formatString.replace(":S-", "")
+        }
+
+        if ( ! formatString.includes(":S+")) {
+          formatString = formatString += ":S+";
+        }
+
+        value = Undefined.toZero(value);
+        if (valueToTextMap) {
+          text = ValueToText.lookupValueText(valueToTextMap, value);
+        } else {
+          text = FormatParse.getFormattedValueText(value, formatString);
+        }
+        break;
+
+      case DataType.Boolean:
+        value = Undefined.toFalse(value);
+        if (valueToTextMap) {
+          text = ValueToText.lookupValueText(valueToTextMap, value);
+        } else {
+          text = FormatParse.getFormattedValueText(value, formatString);
+        }
+        break;
+
+      case DataType.Date:
+        text = FormatParse.getFormattedDateText(value, formatString);
+        break;
     }
+
+    return text;
+  }
 }

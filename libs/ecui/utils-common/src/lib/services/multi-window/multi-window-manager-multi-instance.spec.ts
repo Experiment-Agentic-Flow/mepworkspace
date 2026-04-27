@@ -94,7 +94,7 @@ describe('MultiWindowManager Multi Instance', () => {
     mockMultiWindowServiceParent3.setMockWindows(windows);
 
     tick();
-    TestBed.inject(ApplicationRef).tick(); // Trigger the effects    
+    TestBed.inject(ApplicationRef).tick(); // Trigger the effects
   }
 
   describe('multiWindowRelationStatusChanged$', () => {
@@ -103,7 +103,7 @@ describe('MultiWindowManager Multi Instance', () => {
     const parent2WindowId = 'parent2-window-id';
     const parent3WindowId = 'parent3-window-id';
 
-    it('should notify when relationship status changes', fakeAsync(() => {      
+    it('should notify when relationship status changes', fakeAsync(() => {
       let receivedStatusParent1: CommunicationStatusChangedPayload | null = null;
       let receivedStatusParent2: CommunicationStatusChangedPayload | null = null;
       let receivedStatusChild1: CommunicationStatusChangedPayload | null = null;
@@ -126,7 +126,7 @@ describe('MultiWindowManager Multi Instance', () => {
       multiWindowManagerParent3.multiWindowRelationStatusChanged$.subscribe(status => {
         receivedStatusParent3 = status;
       });
-      
+
       // Set up initial state without a child
       setMockWindows([]);
 
@@ -166,7 +166,7 @@ describe('MultiWindowManager Multi Instance', () => {
       expect(receivedStatusParent3).toBeNull();
 
       multiWindowManagerChild1.scheduleRegisterAsChild('testEstimateId1');
-      tick(3001);      
+      tick(3001);
       setMockWindows([
         { id: parent1WindowId, estimateId: 'testEstimateId1', role: TabRole.Parent },
         { id: child1WindowId, estimateId: 'testEstimateId1', role: TabRole.Child },
