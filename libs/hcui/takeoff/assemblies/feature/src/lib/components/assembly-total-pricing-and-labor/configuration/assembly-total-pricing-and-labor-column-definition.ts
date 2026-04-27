@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { createColumnOptions, createRangeRule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@jsverse/transloco';
 
 @Injectable()
@@ -25,7 +25,7 @@ export class AssemblyTotalPricingAndLaborGridColumnDefinition {
     allowResizing: false,
     allowSorting: false,
     allowReordering: false,
-    caption: 'Total Price',
+    caption: `${this.translocoService.translate('assembliesTakeoffFeature.assemblyTotalPricingAndLabor.totalPrice')}`,
     cellTemplate: 'precisionTwoCell',
     dataField: 'priceTotal',
     minWidth: 100,

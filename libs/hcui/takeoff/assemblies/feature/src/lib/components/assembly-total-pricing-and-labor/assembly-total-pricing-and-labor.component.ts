@@ -9,8 +9,6 @@ import {
   createGridOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService, TranslocoModule } from '@jsverse/transloco';
-import ArrayStore from 'devextreme/data/array_store';
-import DataSource from 'devextreme/data/data_source';
 import { combineLatest, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { AssemblyTotalPricingAndLaborGridColumnDefinition } from './configuration/assembly-total-pricing-and-labor-column-definition';
@@ -29,8 +27,6 @@ export class AssemblyTotalPricingAndLaborComponent implements OnInit, OnDestroy 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   unsubscribe$ = new Subject<void>();
 
-  private totalPriceAndLaborArrayStore: ArrayStore;
-
   constructor(
     private takeoffPricingFacade: TakeoffPricingFacade,
     private takeoffLaborFacade: TakeoffLaborFacade,
@@ -47,9 +43,7 @@ export class AssemblyTotalPricingAndLaborComponent implements OnInit, OnDestroy 
 
     this.gridOptions = createGridOptions({
       columns: columnsList,
-      dataSource: new DataSource({
-        store: this.totalPriceAndLaborArrayStore,
-      }),
+      dataSource: [],
       allowColumnResizing: true,
       allowColumnReordering: false,
       editing: createEditingOptions({
@@ -73,5 +67,6 @@ export class AssemblyTotalPricingAndLaborComponent implements OnInit, OnDestroy 
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
+    this.unsubscribe$.complete();
   }
 }
