@@ -41,6 +41,7 @@
     "endPointName": "Endpoint name",
     "endPointNameRequired": "Endpoint name is required",
     "endPointAdder": "Endpoint adder",
+    "endPointAdderValueValidation": "Adder value must be a number greater than or equal to 0",
     "style": "Style",
     "layer": "Layer",
     "highlighter": "Freehand Highlighter",

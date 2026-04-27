@@ -41,6 +41,7 @@
     "endPointName": "Eindpuntnaam",
     "endPointNameRequired": "Eindpuntnaam is vereist",
     "endPointAdder": "Eindpunt absolute hoogte",
+    "endPointAdderValueValidation": "Verhogingswaarde moet een getal zijn dat groter is dan of gelijk is aan 0",
     "style": "Stijl",
     "layer": "Laag",
     "highlighter": "Vrije hand markeerstift",

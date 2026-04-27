@@ -77,10 +77,14 @@
             id="endpoint-adder-input"
             type="number"
             class="theme-input"
-            min="0.0"
+            min="0"
+            [class.invalid]="endPointForm.controls.adder.errors"
             [value]="endPointAdder()"
             (change)="onChangeEndpointAdder($event.target['value'])"
           />
+          @if (endPointForm.controls.adder.errors?.min) {
+            <label class="theme-input-error-message">{{ t('endPointAdderValueValidation') }}</label>
+          }
         </div>
       }
     } @else {
