@@ -360,14 +360,14 @@ describe('CloseoutService', () => {
     it('should load the total labor from the estimate line item service', () => {
       closeoutService.getTotalLaborFromLineItem('test').subscribe();
 
-      const request = httpTestingController.expectOne('http://estimatelineitem.service/labor/total/test');
+      const request = httpTestingController.expectOne('http://estimatelineitem.service/v1/test/view/total-labor');
       expect(request.request.method).toEqual('GET');
     });
 
     it('should load the total price from the estimate line item service', () => {
       closeoutService.getTotalPriceFromLineItem('test').subscribe();
 
-      const request = httpTestingController.expectOne('http://estimatelineitem.service/price/total/test');
+      const request = httpTestingController.expectOne('http://estimatelineitem.service/v1/test/view/total-price/');
       expect(request.request.method).toEqual('GET');
     });
 
