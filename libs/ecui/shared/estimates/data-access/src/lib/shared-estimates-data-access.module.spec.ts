@@ -8,8 +8,10 @@ describe('SharedEstimatesDataAccessModule', () => {
     }).compileComponents();
   });
 
-  it('should create', () => {
-    expect(SharedEstimatesDataAccessModule).toBeDefined();
-    expect(SharedEstimatesDataAccessModule.forRoot(undefined)).toBeDefined();
+  describe('forRoot', () => {
+    it('should return module metadata when called', () => { // COVERAGE_ONLY
+      expect(SharedEstimatesDataAccessModule).toBeDefined();
+      expect(SharedEstimatesDataAccessModule.forRoot(undefined)).toBeDefined();
+    });
   });
 });

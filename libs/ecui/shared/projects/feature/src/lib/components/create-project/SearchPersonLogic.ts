@@ -18,23 +18,28 @@ export class SearchPersonLogic extends BaseInputLogic {
   }
 
   init(members: UserDto[]) {
-    if (members !== undefined && members !== null)
+    if (members !== undefined && members !== null) {
       members.forEach(m => {
         this.members.push(m);
         // Don't include email
         this.lowerFullnames.push(`${Object.throwIfUndefined(m.userName).toLowerCase()}`);
       });
+    }
   }
 
   search(input: string, found: UserDto[]) {
     found.clear();
 
     input = input.trim();
-    if (input === '' || this.lowerFullnames.length === 0) return;
+    if (input === '' || this.lowerFullnames.length === 0) {
+      return;
+    }
 
     const lp = FieldUtils.toLocaleLowerCase(input);
     for (let i = 0; i < this.members.length; i++) {
-      if (this.lowerFullnames[i].indexOf(lp) > -1) found.push(this.members[i]);
+      if (this.lowerFullnames[i].indexOf(lp) > -1) {
+        found.push(this.members[i]);
+      }
     }
   }
 
@@ -56,13 +61,14 @@ export class SearchPersonLogic extends BaseInputLogic {
     if (value.length > 3 && atPos > -1 && dotPos > atPos) {
       // a.b@c.d
       emailState = EmailInputState.likely;
-    }
-    else if (value.length > 1 && atPos > -1) {
+    } else if (value.length > 1 && atPos > -1) {
       // a@, a.b@
       emailState = EmailInputState.possible;
     }
 
-    if (emailState === EmailInputState.none) this.errorCode = '';
+    if (emailState === EmailInputState.none) {
+      this.errorCode = '';
+    }
 
     return emailState;
   }

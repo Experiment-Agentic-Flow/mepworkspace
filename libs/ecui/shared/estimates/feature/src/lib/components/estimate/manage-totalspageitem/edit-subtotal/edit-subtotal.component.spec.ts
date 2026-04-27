@@ -20,7 +20,7 @@ describe('EditSubtotalComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         UiCommonModule
@@ -48,7 +48,7 @@ describe('EditSubtotalComponent', () => {
     component.subtotal = subtotal;
     component.totalsPageItemList = [subtotal];
     component.focusByFieldName = "name";
-    
+
     component.ngOnChanges({
       totalsPageItemList: new SimpleChange(null, component.totalsPageItemList, null),
       focusByFieldName: new SimpleChange(null, component.focusByFieldName, null),
@@ -138,10 +138,10 @@ describe('EditSubtotalComponent', () => {
     component.onKeyUpRadioButtonSelection({ key: KeyboardEventKey.Space } as KeyboardEvent, false);
     expect(component.compoundingSelected).toBe(false);
   });
-  
-  // names are not required and do not need to be unique, so 
+
+  // names are not required and do not need to be unique, so
   // turning this one off
-   xit('validate subtotal name on blur', () => {
+  xit('validate subtotal name on blur', () => {
     component.subtotalNameLogic = new TextInputLogic();
     // expect(component.validateSubtotalNameBlur()).toBeFalsy();
     // expect(component.subtotalNameLogic.errorCode).toBe('fieldIsRequired');
@@ -158,7 +158,7 @@ describe('EditSubtotalComponent', () => {
     const subtotal = new TotalsPageEditItem();
     subtotal.totalsPageItem.id = '2'
     subtotal.totalsPageItem.name = 'name1';
-    component.totalsPageItemList = [];    
+    component.totalsPageItemList = [];
     component.totalsPageItemList.push(subtotal);
 
     // component.subtotalNameLogic.value = 'name1';
@@ -169,7 +169,7 @@ describe('EditSubtotalComponent', () => {
   it('validate subtotal name on key', () => {
     component.subtotalNameLogic.value = null;
     component.validateSubtotalNameKey();
-    
+
     component.subtotalNameLogic.value = 'name';
     component.validateSubtotalNameKey();
     expect(component.subtotalNameLogic.errorCode).toBe('');

@@ -46,12 +46,12 @@ describe('ManageTotalsPageItemComponent', () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      imports: [RouterTestingModule, 
+      imports: [RouterTestingModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         HttpClientModule, TranslocoLocaleModule, UiCommonModule
@@ -126,7 +126,7 @@ describe('ManageTotalsPageItemComponent', () => {
     const subtotal = new TotalsPageEditItem();
     subtotal.totalsPageItem.id = 'Id1';
     subtotal.totalsPageItem.name = 'Old Name';
-    subtotal.totalsPageItem.applyToMarkupsAndTotals= ['subtotal'];
+    subtotal.totalsPageItem.applyToMarkupsAndTotals = ['subtotal'];
     subtotal.totalsPageItem.compoundingSubtotal = true;
     component.totalsPageItemList = [subtotal];
     component.totalsPageItem = subtotal;
@@ -143,13 +143,13 @@ describe('ManageTotalsPageItemComponent', () => {
     const length = component.totalsPageItemList.length
     const subtotal = 'subtotal';
     component.createTotalsPageItem(subtotal);
-    expect(component.totalsPageItemList.length).toBe(length+1);
+    expect(component.totalsPageItemList.length).toBe(length + 1);
     const markup = 'markup';
     component.createTotalsPageItem(markup);
-    expect(component.totalsPageItemList.length).toBe(length+2);
+    expect(component.totalsPageItemList.length).toBe(length + 2);
     const spacer = 'spacer';
     component.createTotalsPageItem(spacer);
-    expect(component.totalsPageItemList.length).toBe(length+3);
+    expect(component.totalsPageItemList.length).toBe(length + 3);
   });
 
   it('check totalsPageItemGetRowToggleInfo', ()=> {
@@ -166,11 +166,11 @@ describe('ManageTotalsPageItemComponent', () => {
 
     expect(result.toggleIsOn).toBeTruthy();
 
-    item.totalsPageItem.type = TotalsPageItemType.NetCosts;    
+    item.totalsPageItem.type = TotalsPageItemType.NetCosts;
     result = component.totalsPageItemGetRowToggleInfo(item);
     expect(result.hideToggle).toBeTruthy();
 
-    item.totalsPageItem.type = TotalsPageItemType.GrandTotal;    
+    item.totalsPageItem.type = TotalsPageItemType.GrandTotal;
     result = component.totalsPageItemGetRowToggleInfo(item);
     expect(result.hideToggle).toBeTruthy();
   });
@@ -178,15 +178,15 @@ describe('ManageTotalsPageItemComponent', () => {
   it('check getRowDragDropInfo', ()=> {
     let item = new TotalsPageEditItem();
 
-    item.totalsPageItem.type = TotalsPageItemType.NetCosts;    
+    item.totalsPageItem.type = TotalsPageItemType.NetCosts;
     let result = component.getRowDragDropInfo(item);
     expect(result.isRowToDrag).toBeFalse();
 
-    item.totalsPageItem.type = TotalsPageItemType.GrandTotal;    
+    item.totalsPageItem.type = TotalsPageItemType.GrandTotal;
     result = component.getRowDragDropInfo(item);
     expect(result.isRowToDrag).toBeFalse();
 
-    item.totalsPageItem.type = TotalsPageItemType.Markup;    
+    item.totalsPageItem.type = TotalsPageItemType.Markup;
     result = component.getRowDragDropInfo(item);
     expect(result.isRowToDrag).toBeTrue();
   });
@@ -194,11 +194,11 @@ describe('ManageTotalsPageItemComponent', () => {
   it('check getRowDisplayInfo', ()=> {
     let item = new TotalsPageEditItem();
 
-    item.totalsPageItem.type = TotalsPageItemType.Markup;    
+    item.totalsPageItem.type = TotalsPageItemType.Markup;
     let result = component.getRowDisplayInfo(item);
     expect(result.bkgdColor).toBeFalsy();
 
-    item.totalsPageItem.type = TotalsPageItemType.Subtotal;    
+    item.totalsPageItem.type = TotalsPageItemType.Subtotal;
     result = component.getRowDisplayInfo(item);
     expect(result.bkgdColor).toBeTruthy();
   });
@@ -299,7 +299,7 @@ describe('ManageTotalsPageItemComponent', () => {
 
     let tpei = component.createTotalsPageEditItem(TotalsPageItemType.Subtotal, 1);
     component.addTotalsPageEditItem(tpei);
-    expect(component.totalsPageItemList.length).toBe(initialArrayLength+1);
+    expect(component.totalsPageItemList.length).toBe(initialArrayLength + 1);
   });
 
   it('should getTypeDisplayKey', () => {

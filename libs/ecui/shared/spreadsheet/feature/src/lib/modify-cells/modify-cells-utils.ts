@@ -9,7 +9,7 @@ export class ModifyCellsUtils {
         newValue = operationValue;
         break;
 
-        case ModifyCellsOperation.AddValue:
+      case ModifyCellsOperation.AddValue:
         newValue = oldValue + operationValue;
         break;
 
@@ -33,7 +33,7 @@ export class ModifyCellsUtils {
         newValue = operationValue;
         break;
 
-        case ModifyCellsOperation.PrefixText:
+      case ModifyCellsOperation.PrefixText:
         newValue = operationValue + oldValue;
         break;
 

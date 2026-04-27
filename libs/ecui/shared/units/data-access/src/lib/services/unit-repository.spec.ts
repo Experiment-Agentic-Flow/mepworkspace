@@ -13,40 +13,40 @@ describe('UnitRepository', () => {
   let repository: UnitRepository;
   let unitServiceMock: jest.Mocked<UnitService>;
   let translocoServiceMock: jest.Mocked<TranslocoService>;
-  
+
   const mockUnitTypes : UnitTypeDto[] = [
     { id: '1', typeName: 'Length', localizedTypeName: 'Length', iconName: 'ruler', dimensionLength: 1 },
     { id: '2', typeName: 'Area', localizedTypeName: 'Area', iconName: 'square', dimensionLength: 2 },
-    { id: '3', typeName: 'Number', localizedTypeName: 'Number', iconName: 'number',  dimensionLength: 0 }
+    { id: '3', typeName: 'Number', localizedTypeName: 'Number', iconName: 'number', dimensionLength: 0 }
   ] as UnitTypeDto[];
-  
+
   // Improved mockUnitDtos based on actual UnitDto properties
   const mockUnitDtos = [
-    { 
+    {
       id: '1', code: 'ft', name: 'Feet', definition: 'Imperial unit of length', unitTypeId: '1',
       isDefault: true, isBaseUnit: true, unitSystemId: '1', unitSystemIndex: 0,
       convertMultiply: 1, convertDivide: 1, dimensionLength: 1
     },
-    { 
+    {
       id: '2', code: 'm', name: 'Meters', definition: 'Metric unit of length', unitTypeId: '1',
-      isDefault: false, isBaseUnit: false, unitSystemId: '2', unitSystemIndex: 0, 
+      isDefault: false, isBaseUnit: false, unitSystemId: '2', unitSystemIndex: 0,
       defaultConversionUnitCode: 'ft', aliasCodes: 'meter,meters',
       convertMultiply: 0.3048, convertDivide: 1, dimensionLength: 1
     },
-    { 
+    {
       id: '3', code: 'sqft', name: 'Square Feet', definition: 'Imperial unit of area', unitTypeId: '2',
       isDefault: true, isBaseUnit: true, unitSystemId: '1', unitSystemIndex: 0, dimensionLength: 2
     },
-    {  
+    {
       id: '4', code: 'in', name: 'Inches', definition: 'Imperial unit of length (small)', unitTypeId: '1',
       isDefault: false, isDeleted: false, isBaseUnit: false, unitSystemId: '1', unitSystemIndex: 0,
       aliasCodes: 'inch,inches', dimensionLength: 1
     }
   ] as UnitDto[];
-  
+
   const mockUnitData: UnitOfMeasureAndMetadata = {
     uom: mockUnitDtos,
-    unitSystem: [],    
+    unitSystem: [],
     unitType: mockUnitTypes
   };
 
@@ -54,7 +54,7 @@ describe('UnitRepository', () => {
     unitServiceMock = {
       getUnitsMetaData: jest.fn().mockReturnValue(of(mockUnitData))
     } as any;
-    
+
     translocoServiceMock = {
       translate: jest.fn().mockImplementation(<T = string>(key: string, params?: Record<string, any>, lang?: string): T => {
         if (key === 'units.unitType.number') {
@@ -65,7 +65,7 @@ describe('UnitRepository', () => {
       selectTranslate: jest.fn(),
       langChanges$: of('en')
     } as any;
-    
+
     TestBed.configureTestingModule({
       providers: [
         UnitRepository,
@@ -73,17 +73,29 @@ describe('UnitRepository', () => {
         { provide: TranslocoService, useValue: translocoServiceMock }
       ]
     });
-    
+
     repository = TestBed.inject(UnitRepository);
   });
 
-  it('should be created', () => {
-    expect(repository).toBeTruthy();
-  });
+  describe('constructor', () => {
+    it('should be created', () => { // COVERAGE_ONLY
+      expect(repository).toBeTruthy();
+    });
 
-  describe('initialization', () => {
     it('should initialize translation language', () => {
       expect(translocoServiceMock.translate).toHaveBeenCalledWith('units.unitType.number');
+    });
+  });
+
+  describe('getBaseLengthUnit', () => {
+    it('should provide base length unit', () => {
+      expect(repository.getBaseLengthUnit()).toBe('ft');
+    });
+  });
+
+  describe('getBaseAreaUnit', () => {
+    it('should provide base area unit', () => {
+      expect(repository.getBaseAreaUnit()).toBe('sqft');
     });
   });
 
@@ -101,7 +113,7 @@ describe('UnitRepository', () => {
       // First call to initialize the repository
       repository.getUnits().subscribe(() => {
         unitServiceMock.getUnitsMetaData.mockClear();
-        
+
         // Second call should use cached data
         repository.getUnits().subscribe(units => {
           expect(unitServiceMock.getUnitsMetaData).not.toHaveBeenCalled();
@@ -172,7 +184,22 @@ describe('UnitRepository', () => {
     });
   });
 
-  describe('static doUnitConversion', () => {
+  describe('createUnitRepositoryByKey', () => {
+    it('should create a repository from units and types', () => {
+      const repo = UnitRepository.createUnitRepositoryByKey(mockUnitDtos, mockUnitTypes, 'Number');
+      expect(repo).toBeInstanceOf(RepositoryByKey);
+      expect(repo.length).toBeGreaterThan(mockUnitDtos.length); // Should include blank unit and aliases
+    });
+
+    it('should handle alias codes when creating the repository', () => {
+      const repo = UnitRepository.createUnitRepositoryByKey(mockUnitDtos, mockUnitTypes);
+      expect(repo.getByKey('inch')).toBeTruthy();
+      expect(repo.getByKey('inches')).toBeTruthy();
+      expect(repo.getByKey('inch').unitBase).toBe(repo.getByKey('in').unitBase);
+    });
+  });
+
+  describe('doUnitConversion (static)', () => {
     it('should convert between compatible units', () => {
       repository.getUnits().subscribe(() => {
         const unitFoot = repository.getRepositoryByKey().getByKey("ft");
@@ -206,7 +233,7 @@ describe('UnitRepository', () => {
     it('should reset the repository', (done) => {
       repository.getUnits().subscribe(() => {
         expect(repository.repositoryCount).toBeGreaterThan(0);
-        
+
         const resetResult = repository.reset();
         expect(resetResult).toBe(true);
         expect(repository.repositoryCount).toBe(0);
@@ -217,31 +244,6 @@ describe('UnitRepository', () => {
     it('should return false if repository was not initialized', () => {
       const resetResult = repository.reset();
       expect(resetResult).toBe(false);
-    });
-  });
-
-  describe('static methods', () => {
-    it('should create a repository from units and types', () => {
-      const repo = UnitRepository.createUnitRepositoryByKey(mockUnitDtos, mockUnitTypes, 'Number');
-      expect(repo).toBeInstanceOf(RepositoryByKey);
-      expect(repo.length).toBeGreaterThan(mockUnitDtos.length); // Should include blank unit and aliases
-    });
-
-    it('should handle alias codes when creating the repository', () => {
-      const repo = UnitRepository.createUnitRepositoryByKey(mockUnitDtos, mockUnitTypes);
-      expect(repo.getByKey('inch')).toBeTruthy();
-      expect(repo.getByKey('inches')).toBeTruthy();
-      expect(repo.getByKey('inch').unitBase).toBe(repo.getByKey('in').unitBase);
-    });
-  });
-
-  describe('base units', () => {
-    it('should provide base length unit', () => {
-      expect(repository.getBaseLengthUnit()).toBe('ft');
-    });
-
-    it('should provide base area unit', () => {
-      expect(repository.getBaseAreaUnit()).toBe('sqft');
     });
   });
 });

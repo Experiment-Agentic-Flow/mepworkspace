@@ -37,28 +37,33 @@ describe('BsComponentModalComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  describe('component creation', () => {
+    it('should create', () => { // COVERAGE_ONLY
+      expect(component).toBeTruthy();
+    });
   });
 
-  it('show and hide modal dialog', () => {
-    component.closeClickOutside = true;
-    component.show();   
+  describe('general', () => {
+    it('should show and hide modal dialog', () => {
+      component.closeClickOutside = true;
+      component.show();
 
-    // Updated the tests to mock jquery and to check only that jquery.modal() is called
-    const element = document.getElementById(component.id);
-    expect(element).toBeTruthy();
-    expect(jestMockModal).toHaveBeenCalledTimes(1);
-        
-    component.closeClickOutside = false;
-    component.show();
-    expect(jestMockModal).toHaveBeenCalledTimes(2);
+      // Updated the tests to mock jquery and to check only that jquery.modal() is called
+      const element = document.getElementById(component.id);
+      expect(element).toBeTruthy();
+      expect(jestMockModal).toHaveBeenCalledTimes(1);
 
-    component.modalDialog = false;
-    component.show();
-    expect(jestMockModal).toHaveBeenCalledTimes(3);
+      component.closeClickOutside = false;
+      component.show();
+      expect(jestMockModal).toHaveBeenCalledTimes(2);
 
-    component.hide();
-    expect(jestMockModal).toHaveBeenCalledTimes(4);
+      component.modalDialog = false;
+      component.show();
+      expect(jestMockModal).toHaveBeenCalledTimes(3);
+
+      component.hide();
+      expect(jestMockModal).toHaveBeenCalledTimes(4);
+    });
   });
+
 });

@@ -80,7 +80,7 @@ describe('KeyQuantityTypeTableComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         TranslocoLocaleModule,
@@ -213,7 +213,7 @@ describe('KeyQuantityTypeTableComponent', () => {
 
     expect(component.selectedKeyQuantityType).toBeFalsy();
   });
-  
+
   it('should getAllFailed', () => {
     let dto = new KeyQuantityTypeDto();
     dto.isDeleted = true;

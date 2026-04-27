@@ -163,28 +163,28 @@ describe(CostLibraryService.name, () => {
 
   it('should check getCostLibraryAssemblies', () => {
     const service: CostLibraryService = TestBed.inject(CostLibraryService);
-     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
- 
-     const results = [];
-     const costLibrary = createCostlibraries('1');
-     service.getCostLibraryAssemblies(costLibrary.id).subscribe(result => {
-       results.push(result);
-     });
- 
-     const testRequest = httpTestingController.expectOne(
-       `${config.costLibraryURI}/libraries/${costLibrary.id}/assemblies`
-     );
-     testRequest.flush(costLibrary);
- 
-     expect(results).toBeDefined();
-     expect(results.length).toBe(1);
-     expect(results[0].id).toBe('1');
-     expect(results[0].name).toBe('name-1');
-     expect(results[0].isOnline).toBe(false);
- 
-     expect(testRequest.request.method).toEqual('GET');
-     expect(testRequest.request.url).toEqual(`${config.costLibraryURI}/libraries/${costLibrary.id}/assemblies`);
-   });
+    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+    const results = [];
+    const costLibrary = createCostlibraries('1');
+    service.getCostLibraryAssemblies(costLibrary.id).subscribe(result => {
+      results.push(result);
+    });
+
+    const testRequest = httpTestingController.expectOne(
+      `${config.costLibraryURI}/libraries/${costLibrary.id}/assemblies`
+    );
+    testRequest.flush(costLibrary);
+
+    expect(results).toBeDefined();
+    expect(results.length).toBe(1);
+    expect(results[0].id).toBe('1');
+    expect(results[0].name).toBe('name-1');
+    expect(results[0].isOnline).toBe(false);
+
+    expect(testRequest.request.method).toEqual('GET');
+    expect(testRequest.request.url).toEqual(`${config.costLibraryURI}/libraries/${costLibrary.id}/assemblies`);
+  });
 
   it('should check checkWbsIsInUse', () => {
     const service: CostLibraryService = TestBed.inject(CostLibraryService);
@@ -192,14 +192,14 @@ describe(CostLibraryService.name, () => {
 
     const results = [];
     const wbsIds = ['1'];
-    
+
     service.checkWbsIsInUse(wbsIds).subscribe(result => {
       results.push(result);
     });
 
     const testRequest = httpTestingController.expectOne(`${config.costLibraryURI}/libraries/CheckWbsIsInUse`);
     testRequest.flush({ inUse: false });
-    
+
     expect(results).toBeDefined();
     expect(results.length).toBe(1);
     expect(results[0].isUse).toBeFalsy();
@@ -213,7 +213,7 @@ describe(CostLibraryService.name, () => {
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
     const results = [];
-    const wbsTypeId  = ['1'];
+    const wbsTypeId = ['1'];
     const costLibrary = createCostlibraries('1');
     service.removeWbs(costLibrary.id, wbsTypeId).subscribe(result => {
       results.push(result);

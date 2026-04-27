@@ -21,17 +21,17 @@ describe('RateTableService', () => {
     userRateColumns: UserRateColumn[] = [],
     isDeleted: boolean = false,
     lastModified: Date = new Date()
-    ): LabEqRateTableDto => ({
-      id,
-      databaseId,
-      name,
-      currency,
-      multiplier,
-      notes,
-      baseRateColumns,
-      userRateColumns,
-      isDeleted,
-      lastModified
+  ): LabEqRateTableDto => ({
+    id,
+    databaseId,
+    name,
+    currency,
+    multiplier,
+    notes,
+    baseRateColumns,
+    userRateColumns,
+    isDeleted,
+    lastModified
   });
 
   const labeqRateTableMember = (
@@ -44,16 +44,16 @@ describe('RateTableService', () => {
     userRates: MemberUserRate[] = [],
     isDeleted: boolean = false,
     lastModified: Date = new Date()
-    ): LabEqRateTableMemberDto => ({
-      id,
-      databaseId,
-      rateTableId,
-      tradeId,
-      hidden,
-      memberBaseRates: baseRates,
-      memberUserRates: userRates,
-      isDeleted,
-      lastModified
+  ): LabEqRateTableMemberDto => ({
+    id,
+    databaseId,
+    rateTableId,
+    tradeId,
+    hidden,
+    memberBaseRates: baseRates,
+    memberUserRates: userRates,
+    isDeleted,
+    lastModified
   });
   const configStub = {
     get laborEquipDatabasesURI() {
@@ -153,7 +153,7 @@ describe('RateTableService', () => {
       results = result;
     });
 
-    const testRequest = httpTestingController.expectOne(`${config.laborEquipDatabasesURI}/ratetable/1`);    
+    const testRequest = httpTestingController.expectOne(`${config.laborEquipDatabasesURI}/ratetable/1`);
     testRequest.flush(true);
 
     expect(results).toBeTruthy();
@@ -210,7 +210,7 @@ describe('RateTableService', () => {
       results = result;
     });
 
-    const testRequest = httpTestingController.expectOne(`${config.laborEquipDatabasesURI}/ratetable/batchDelete/1`);    
+    const testRequest = httpTestingController.expectOne(`${config.laborEquipDatabasesURI}/ratetable/batchDelete/1`);
     testRequest.flush(true);
 
     expect(results).toBeTruthy();
@@ -244,7 +244,7 @@ describe('RateTableService', () => {
 
     expect(stub.getAllRateTables()).toBeTruthy();
     expect(stub.getAllRateTableMembers()).toBeTruthy();
-  });  
+  });
 
   it('should call an http post when calling addBaseRate', () => {
     const service: RateTableService = TestBed.inject(RateTableService);

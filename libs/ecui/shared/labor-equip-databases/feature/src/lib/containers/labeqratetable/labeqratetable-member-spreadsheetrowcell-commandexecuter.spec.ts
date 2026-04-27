@@ -14,353 +14,353 @@ import { LabEqRateTableDto, LabEqRateTableMemberDto, LabEqTradeDto, LabEqType } 
 
 describe(LabEqRateTableMemberSpreadsheetRowCellCommandExecuter.name, () => {
 
-    let subject: LabEqRateTableMemberSpreadsheetRowCellCommandExecuter;
-    let translation: TranslocoService;
-    let viewState: ViewState;
-    let adapter: ModalAdapter[];
-    let undoRedoStack: UndoRedoStack;
-    let snackbarService: SnackbarService;
-    let spreadsheetClipboard: SpreadsheetClipboard;
-    let userAppSettingManager: UserAppSettingManager;
+  let subject: LabEqRateTableMemberSpreadsheetRowCellCommandExecuter;
+  let translation: TranslocoService;
+  let viewState: ViewState;
+  let adapter: ModalAdapter[];
+  let undoRedoStack: UndoRedoStack;
+  let snackbarService: SnackbarService;
+  let spreadsheetClipboard: SpreadsheetClipboard;
+  let userAppSettingManager: UserAppSettingManager;
 
-    const userAppSettingManagerStub = <any>{
-      getSettingByKeys(key1, key2) {
-        return of(false);
-      },
+  const userAppSettingManagerStub = <any>{
+    getSettingByKeys(key1, key2) {
+      return of(false);
+    },
 
-      setSettingByKeys(value, key1, key2) {},
-    };
-        
-    beforeEach(async() => {
-      await TestBed.configureTestingModule({
-            imports: [
-              TranslocoTestingModule.forRoot({
-                langs: { en: {} },
-                translocoConfig: {
-                  availableLangs: ['en'],
-                   defaultLang: 'en',
-                }
-              }),
-              TranslocoLocaleModule
-            ],
-            providers: [
-              { provide: UserAppSettingManager, useFactory: () => userAppSettingManagerStub },
-            ]             
-        }).compileComponents();
-    });
+    setSettingByKeys(value, key1, key2) {},
+  };
 
-    beforeEach(() => {
-        viewState = new ViewState();
-        viewState.columns[0] = new ViewColumnInfo("", "", DataType.Boolean);
-        viewState.columns[0].hidden = true;
-        viewState.columns[1] = new ViewColumnInfo("", "", DataType.Boolean);
-
-        adapter = [];
-        undoRedoStack = new UndoRedoStack();
-        snackbarService = TestBed.inject(SnackbarService);
-        translation = TestBed.inject(TranslocoService);
-        userAppSettingManager = TestBed.inject(UserAppSettingManager);
-        spreadsheetClipboard = new SpreadsheetClipboard();
-        subject = new LabEqRateTableMemberSpreadsheetRowCellCommandExecuter(viewState, spreadsheetClipboard, undoRedoStack, snackbarService, translation, adapter, userAppSettingManager);
-    });
-
-    it("should query and execute Filldown", () => {
-        expect(subject.executeFilldown()).toBeFalsy();
-
-        let state = new CommandState(true);
-        expect(subject.queryFilldown(state, 2)).toBeFalsy();
-    });
-
-    it("should query and execute refresh", () => {
-      expect(subject.executeRefresh()).toBeTruthy();
-
-      let state = new CommandState(true);
-      expect(subject.queryRefresh(state, 2)).toBeTruthy();
-    });
-
-    it("should canPasteEntity", () => {
-      const row = new LabEqRateTableMemberRow(new LabEqRateTableMemberDto(), new LabEqTradeDto());
-      expect(subject.canPasteEntity(row, row.typeId)).toBeTruthy();
-      expect(subject.canPasteEntity(row, "")).toBeFalsy();
-    });
-
-
-    it("should canPasteRawTextClipboardValue", () => {
-      const row = new LabEqRateTableMemberRow(new LabEqRateTableMemberDto(), new LabEqTradeDto());
-      const viewRow = new ViewRow();
-      const columnInfo = new ViewColumnInfo("dummy", "dummy", DataType.String);
-      viewRow.dataItem = row;
-      let result = subject.canPasteRawTextClipboardValue("hello", columnInfo, viewRow, new LabEqRateTable(new LabEqRateTableDto(), "", LabEqType.Labor));
-      expect(result).toBe(true);
-      columnInfo.dataType = DataType.Number;
-      result = subject.canPasteRawTextClipboardValue("hello", columnInfo, viewRow, new LabEqRateTable(new LabEqRateTableDto(), "", LabEqType.Labor));
-      expect(result).toBe(false);
-      result = subject.canPasteRawTextClipboardValue("1", columnInfo, viewRow, new LabEqRateTable(new LabEqRateTableDto(), "", LabEqType.Labor));
-      expect(result).toBe(true);
-      columnInfo.dataType = DataType.Boolean;
-      result = subject.canPasteRawTextClipboardValue("hello", columnInfo, viewRow, new LabEqRateTable(new LabEqRateTableDto(), "", LabEqType.Labor));
-      expect(result).toBe(false);      
-      result = subject.canPasteRawTextClipboardValue("true", columnInfo, viewRow, new LabEqRateTable(new LabEqRateTableDto(), "", LabEqType.Labor));
-      expect(result).toBe(true);      
-    });
-
-    it("should query and execute paste Insert", () => {
-      expect(subject.executeClipboardPasteInsert()).toBeFalsy();
-
-      let state = new CommandState(true);
-      expect(subject.queryClipboardPasteInsert(state, 2)).toBeFalsy();
-    });
-
-    it("should query and execute executeExpandAllRows", () => {
-      let state = new CommandState(true);
-      expect(subject.queryExpandAllRows(state)).toBeFalsy();
-      expect(subject.executeExpandAllRows()).toBeTruthy();
-    });
-
-    it("should query and execute executeCollapseAllRows", () => {
-      let state = new CommandState(true);
-      expect(subject.queryCollapseAllRows(state)).toBeFalsy();
-      expect(subject.executeCollapseAllRows()).toBeTruthy();
-    });
-
-    it("should query and execute executeExpandRow", () => {
-      let state = new CommandState(true);
-      expect(subject.queryExpandRow(state)).toBeFalsy();
-      expect(subject.executeExpandRow()).toBeTruthy();
-    });
-
-    it("should query and execute executeCollapseRow", () => {
-      let state = new CommandState(true);
-      expect(subject.queryCollapseRow(state)).toBeFalsy();
-      expect(subject.executeCollapseRow()).toBeTruthy();
-    });
-
-    it("should query and execute queryPrintView and executeExportView", () => {
-      let state = new CommandState(true);
-      expect(subject.queryPrintView(state)).toBeTruthy();
-      expect(subject.executePrintView()).toBeFalsy();
-      expect(subject.queryExportView(state)).toBeTruthy();
-      expect(subject.executeExportView()).toBeFalsy();
-    });
-
-    // it("should delete Rows", () => {
-    //     let rows = [];
-
-    //     rows.push(new ViewRow(new LabEqRateTableMemberRow (new LabEqRateTableMemberDto(), new LabEqTradeDto()));
-    //     rows.push(new ViewRow(new LabEqRateTableMemberRow (new LabEqRateTableMemberDto(), new LabEqTradeDto())));
-
-    // });
-
-    it("should query and execute Delete Row", () => {
-        let state = new CommandState(true);
-        const selection = { isSingleRowSelection: false, isRowSelection: true, isSingleCell: false } as any;
-        jest.spyOn(subject.viewState, "getSelection").mockReturnValue(selection);
-        
-        subject.queryDelete(state, 1);
-
-        jest.spyOn(subject, "queryDelete").mockReturnValue(false);
-        expect(subject.executeDelete(2)).toBeTruthy();
-    });
-
-    it("should query and execute Delete Cell", () => {
-      let state = new CommandState(true);
-      const selection = { isSingleRowSelection: false, isRowSelection: false, isSingleCell: true } as any;
-      jest.spyOn(subject.viewState, "getSelection").mockReturnValue(selection);
-      jest.spyOn(subject.viewState, "getSelectedCellIndexes").mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
-      subject.queryDelete(state, 1);
-
-      jest.spyOn(subject, "queryDelete").mockReturnValue(false);
-      expect(subject.executeDelete(2)).toBeTruthy();
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule
+      ],
+      providers: [
+        { provide: UserAppSettingManager, useFactory: () => userAppSettingManagerStub },
+      ]
+    }).compileComponents();
   });
 
-    it("should query and execute ClipboardCut Row", () => {
-        let row = new ViewRow();
-        const selection = { isSingleRowSelection: true, isRowSelection: true, isSingleCell: false } as any;
-        row.dataItem = new LabEqRateTableMemberRow (new LabEqRateTableMemberDto(), new LabEqTradeDto());
-        //const selectedRowsSpy = jest.spyOn(subject.viewState, "getSelectedRows").mockReturnValue([row]);
-        let viewStateSpy = jest.spyOn(subject.viewState, "getSelection").mockReturnValue(selection);
-        jest.spyOn(subject.viewState, "getSelectedCellIndexes").mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
+  beforeEach(() => {
+    viewState = new ViewState();
+    viewState.columns[0] = new ViewColumnInfo("", "", DataType.Boolean);
+    viewState.columns[0].hidden = true;
+    viewState.columns[1] = new ViewColumnInfo("", "", DataType.Boolean);
 
-        let state = new CommandState(true);
-        subject.queryClipboardCut(state, 2);
+    adapter = [];
+    undoRedoStack = new UndoRedoStack();
+    snackbarService = TestBed.inject(SnackbarService);
+    translation = TestBed.inject(TranslocoService);
+    userAppSettingManager = TestBed.inject(UserAppSettingManager);
+    spreadsheetClipboard = new SpreadsheetClipboard();
+    subject = new LabEqRateTableMemberSpreadsheetRowCellCommandExecuter(viewState, spreadsheetClipboard, undoRedoStack, snackbarService, translation, adapter, userAppSettingManager);
+  });
 
-        //jest.spyOn(subject, "doClipboardCopyRows").mockReturnValue(false);
-        expect(subject.executeClipboardCut()).toBeFalsy();
+  it("should query and execute Filldown", () => {
+    expect(subject.executeFilldown()).toBeFalsy();
 
-        selection.isSingleCell = true;
-        selection.isRowSelection = false;
-        subject.queryClipboardCut(state, 2);
-        expect(subject.executeClipboardCut()).toBeFalsy();
+    let state = new CommandState(true);
+    expect(subject.queryFilldown(state, 2)).toBeFalsy();
+  });
 
-        selection.isSingleCell = false;
-        selection.isRowSelection = false;
-        subject.queryClipboardCut(state, 2);
-        expect(subject.executeClipboardCut()).toBeFalsy();
+  it("should query and execute refresh", () => {
+    expect(subject.executeRefresh()).toBeTruthy();
 
-    });
+    let state = new CommandState(true);
+    expect(subject.queryRefresh(state, 2)).toBeTruthy();
+  });
 
-    it("should query and execute ClipboardCopy", () => {
-        const selection = { isSingleCell: false, isRowSelection: false } as any;
-        let viewStateSpy = jest.spyOn(subject.viewState, "getSelection").mockReturnValue(selection);
-        jest.spyOn(subject.viewState, "getSelectedCellIndexes").mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
-
-        expect(subject.executeClipboardCopy()).toBeFalsy();
-
-        let state = new CommandState(true);
-        selection.isSingleCell = false;
-        selection.isRowSelection = true;
-        subject.queryClipboardCopy(state, 2);
-    });
-
-    it("should query and execute ClipboardCopy", () => {
-      let viewStateSpy = jest.spyOn(subject.viewState, "getSelection").mockReturnValue(throwError("error") as any);
-      jest.spyOn(subject.viewState, "getSelectedCellIndexes").mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
-
-      expect(subject.executeClipboardCopy()).toBeFalsy();
-    });
-
-    it("Clipboard Copy Rows and Clipboard Copy cells", () => {
-        let viewState = new ViewState();
-
-        expect(subject.doClipboardCopyCells(new SpreadsheetClipboard(), viewState, [{ colIndex: 1, rowIndex: 1 }])).toBeFalsy();
-
-    });
-
-    it("should execute Clipboard Paste", () => {
-        subject.clipboard = new SpreadsheetClipboard();
-        subject.clipboard.clipboardRawTextEntry = "test";
-        const selection = { isSingleCell: true, ranges: [{ row1: 1, column1: 1 }] } as any;
-        let viewStateSpy = jest.spyOn(subject.viewState, "getSelection").mockReturnValue(selection);
-        let viewRow = new ViewRow();
-        jest.spyOn(subject.viewState, "getSelectedCellIndexes").mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
-
-        let state = new CommandState();
-        expect(subject.queryClipboardPaste(state)).toBeFalsy();
-        expect(subject.executeClipboardPaste()).toBeFalsy();
-
-        selection.isSingleCell = false;
-        selection.ranges = [{ row1: 1, column1: 1 }];
-        expect(subject.queryClipboardPaste(state)).toBeFalsy();
-        expect(subject.executeClipboardPaste()).toBeFalsy();
-
-        let cell = new SpreadsheetClipboardCell(0,0);
-        let col = new ViewColumnInfo("", "", DataType.Number);
-        let row = new ViewRow();
-
-        expect(subject.canPasteCells(undefined, undefined, undefined, undefined, undefined)).toBeFalsy();
-        expect(subject.canPasteCells(state, undefined, undefined, undefined, undefined)).toBeFalsy();
-        expect(subject.canPasteCells(state, [cell], undefined, undefined, undefined)).toBeFalsy();
-        expect(subject.canPasteCells(state, [cell], row, undefined, undefined)).toBeFalsy();
-        expect(subject.canPasteCells(state, [cell], row, col, undefined)).toBeFalsy();
-        expect(subject.canPasteCells(state, [cell], row, col, selection)).toBeFalsy();
-    });
-
-    it("should check And Paste Value To Cell", () => {
-
-        let row = new ViewRow();
-        row.dataItem = new LabEqRateTableMemberRow (new LabEqRateTableMemberDto(), new LabEqTradeDto());
-        let spy = jest.spyOn(viewState, "getRowAtIndex").mockReturnValue(row);
-        let viewStateSpy = jest.spyOn(subject.viewState, "getSelection").mockReturnValue({ ranges: [{ row1: 1, column1: 1 }] } as any);
-        jest.spyOn(subject.viewState, "getSelectedCellIndexes").mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
-
-        let rateTable = new LabEqRateTable (new LabEqRateTableDto(), "", LabEqType.Labor);
-        expect(subject.checkAndPasteValueToCell(rateTable, "true")).toBeFalsy();
-
-        subject.viewState.columns[1].dataType = DataType.Number;
-        expect(subject.checkAndPasteValueToCell(rateTable, "1")).toBeFalsy();
-
-        subject.viewState.columns[1].dataType = DataType.String;
-        expect(subject.checkAndPasteValueToCell(rateTable, "test")).toBeFalsy();
-
-        subject.viewState.columns[1].dataType = DataType.Date;
-        expect(subject.checkAndPasteValueToCell(rateTable, new Date().toDateString())).toBeFalsy();
-
-        let cell = new SpreadsheetClipboardCell(1, 1);
-        cell.dataType = DataType.Number;
-
-        expect(subject.checkAndPasteValueToCell(rateTable, cell)).toBeFalsy();
+  it("should canPasteEntity", () => {
+    const row = new LabEqRateTableMemberRow(new LabEqRateTableMemberDto(), new LabEqTradeDto());
+    expect(subject.canPasteEntity(row, row.typeId)).toBeTruthy();
+    expect(subject.canPasteEntity(row, "")).toBeFalsy();
+  });
 
 
-    });
+  it("should canPasteRawTextClipboardValue", () => {
+    const row = new LabEqRateTableMemberRow(new LabEqRateTableMemberDto(), new LabEqTradeDto());
+    const viewRow = new ViewRow();
+    const columnInfo = new ViewColumnInfo("dummy", "dummy", DataType.String);
+    viewRow.dataItem = row;
+    let result = subject.canPasteRawTextClipboardValue("hello", columnInfo, viewRow, new LabEqRateTable(new LabEqRateTableDto(), "", LabEqType.Labor));
+    expect(result).toBe(true);
+    columnInfo.dataType = DataType.Number;
+    result = subject.canPasteRawTextClipboardValue("hello", columnInfo, viewRow, new LabEqRateTable(new LabEqRateTableDto(), "", LabEqType.Labor));
+    expect(result).toBe(false);
+    result = subject.canPasteRawTextClipboardValue("1", columnInfo, viewRow, new LabEqRateTable(new LabEqRateTableDto(), "", LabEqType.Labor));
+    expect(result).toBe(true);
+    columnInfo.dataType = DataType.Boolean;
+    result = subject.canPasteRawTextClipboardValue("hello", columnInfo, viewRow, new LabEqRateTable(new LabEqRateTableDto(), "", LabEqType.Labor));
+    expect(result).toBe(false);
+    result = subject.canPasteRawTextClipboardValue("true", columnInfo, viewRow, new LabEqRateTable(new LabEqRateTableDto(), "", LabEqType.Labor));
+    expect(result).toBe(true);
+  });
 
-    it("should check for Pasting RawText Clipboard Value", () => {
-        subject.clipboard = new SpreadsheetClipboard();
-        subject.clipboard.clipboardRawTextEntry = "test";
-        let cInfo = new ViewColumnInfo("", "", DataType.String);
-        cInfo.fieldName = "code";
-        let row = new ViewRow();
+  it("should query and execute paste Insert", () => {
+    expect(subject.executeClipboardPasteInsert()).toBeFalsy();
 
-        // let rateTable = new LabEqRateTable (new LabEqRateTableDto());        
-        // expect(subject.canPasteRawTextClipboardValue(cInfo, row, rateTable)).toBeFalsy();
+    let state = new CommandState(true);
+    expect(subject.queryClipboardPasteInsert(state, 2)).toBeFalsy();
+  });
 
-        // cInfo.fieldName = "costItemsByCode.labor.conversionUnit";
-        // expect(subject.canPasteRawTextClipboardValue(cInfo, row, rateTable)).toBeFalsy();
+  it("should query and execute executeExpandAllRows", () => {
+    let state = new CommandState(true);
+    expect(subject.queryExpandAllRows(state)).toBeFalsy();
+    expect(subject.executeExpandAllRows()).toBeTruthy();
+  });
 
-        // expect(subject.canPasteRawTextClipboardValue(cInfo, row, rateTable)).toBeFalsy();
+  it("should query and execute executeCollapseAllRows", () => {
+    let state = new CommandState(true);
+    expect(subject.queryCollapseAllRows(state)).toBeFalsy();
+    expect(subject.executeCollapseAllRows()).toBeTruthy();
+  });
 
-        // subject.clipboard.clipboardRawTextEntry = "1";
-        // expect(subject.canPasteRawTextClipboardValue(cInfo, row, rateTable)).toBeFalsy();
-    });
+  it("should query and execute executeExpandRow", () => {
+    let state = new CommandState(true);
+    expect(subject.queryExpandRow(state)).toBeFalsy();
+    expect(subject.executeExpandRow()).toBeTruthy();
+  });
 
-    it("should check and allow paste to cell", () => {
+  it("should query and execute executeCollapseRow", () => {
+    let state = new CommandState(true);
+    expect(subject.queryCollapseRow(state)).toBeFalsy();
+    expect(subject.executeCollapseRow()).toBeTruthy();
+  });
 
-        // let copied = new SpreadsheetClipboardCell(1, 1);
-        // copied.fieldName = "wbsItemsByCode.UniFormat.code";
-        // copied.dataType = DataType.String;
-        // let entity = new EstimateItem("1", "1");
-        // const wbsType = new WbsType("1", "id", "UniFormat", "UniFormat");
-        // const wbsHierarchy = new WbsHierarchy("1", wbsType.id, wbsType.name, wbsType.code);
-        // wbsHierarchy.wbsTypes = [wbsType];
-        // wbsType.wbsHierarchy = wbsHierarchy;
-        // entity.estimate = new Estimate("1", "est")
-        // entity.estimate.wbsTypes.add(wbsType);
-        // wbsHierarchy.wbsTypes = [wbsType];
-        // entity.estimate.wbsHierarchies.add(wbsHierarchy);
-        // //row.dataItem.estimate.wbsItemsByCode = { "UniFormat": new WbsItem("1", "1", "UniFormat", "UniFormat") };
+  it("should query and execute queryPrintView and executeExportView", () => {
+    let state = new CommandState(true);
+    expect(subject.queryPrintView(state)).toBeTruthy();
+    expect(subject.executePrintView()).toBeFalsy();
+    expect(subject.queryExportView(state)).toBeTruthy();
+    expect(subject.executeExportView()).toBeFalsy();
+  });
 
-        // let estimate = new Estimate("1", "est");
-        // expect(subject.allowPasteToCell("wbs", entity, "wbsItemsByCode.UniFormat.code", DataType.String, estimate, copied)).toBeFalsy();
-        // expect(subject.allowPasteToCell("wbs", entity, "wbsItemsByCode.UniFormat1.code", DataType.String, estimate, copied)).toBeFalsy();
+  // it("should delete Rows", () => {
+  //     let rows = [];
 
-        // estimate.units = UnitRepository.loadFromUnitsAndTypes(
-        //     [createUnitDto("unitCode", "unitName", unitTypeDto.id), createUnitDto("m", "Meter"), createUnitDto("ft", "Feet")], [unitTypeDto], "Number"
-        // );
-        // copied.fieldName = "takeoffUnit";
-        // expect(subject.allowPasteToCell("unit", entity, "takeoffUnit", DataType.String, estimate, copied)).toBeFalsy();
-        // expect(subject.allowPasteToCell("1", entity, "takeoffUnit", DataType.String, estimate, copied)).toBeFalsy();
+  //     rows.push(new ViewRow(new LabEqRateTableMemberRow (new LabEqRateTableMemberDto(), new LabEqTradeDto()));
+  //     rows.push(new ViewRow(new LabEqRateTableMemberRow (new LabEqRateTableMemberDto(), new LabEqTradeDto())));
 
-        // const formula = new Formula()
-        // formula.id = "1";
-        // formula.name = "Formula1";
-        // copied.fieldName = "formulaName";
+  // });
 
-        // estimate.formulaRepository = new RepositoryById<Formula>();
-        // estimate.formulaRepository.load([formula]);
-        // expect(subject.allowPasteToCell("formula", entity, "formulaName", DataType.String, estimate, copied)).toBeFalsy();
-        // expect(subject.allowPasteToCell("1", entity, "formulaName", DataType.String, estimate, copied)).toBeFalsy();
+  it("should query and execute Delete Row", () => {
+    let state = new CommandState(true);
+    const selection = { isSingleRowSelection: false, isRowSelection: true, isSingleCell: false } as any;
+    jest.spyOn(subject.viewState, "getSelection").mockReturnValue(selection);
 
-        // copied.dataType = DataType.Boolean;
-        // expect(subject.allowPasteToCell("formula", entity, "name", DataType.String, estimate, copied)).toBeFalsy();
+    subject.queryDelete(state, 1);
 
-        // copied.dataType = DataType.String;
-        // copied.fieldName = "code";
-        // expect(subject.allowPasteToCell("code", entity, "code", DataType.String, estimate, copied)).toBeTruthy();
+    jest.spyOn(subject, "queryDelete").mockReturnValue(false);
+    expect(subject.executeDelete(2)).toBeTruthy();
+  });
 
-        // copied.fieldName = "costItemsByCode.labor.conversionUnit";
-        // expect(subject.allowPasteToCell("code", entity, "code", DataType.String, estimate, copied)).toBeFalsy();
+  it("should query and execute Delete Cell", () => {
+    let state = new CommandState(true);
+    const selection = { isSingleRowSelection: false, isRowSelection: false, isSingleCell: true } as any;
+    jest.spyOn(subject.viewState, "getSelection").mockReturnValue(selection);
+    jest.spyOn(subject.viewState, "getSelectedCellIndexes").mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
+    subject.queryDelete(state, 1);
 
-        // copied.fieldName = "code";
-        // let costItem = new CostItem("1", "1");
-        // costItem.costType = new CostType("1", "1", "labor", "labor");
-        // entity.costItemsByCode = { "labor": costItem };
-        // expect(subject.allowPasteToCell("code", entity, "costItemsByCode.labor.conversionUnit", DataType.String, estimate, copied)).toBeFalsy();
+    jest.spyOn(subject, "queryDelete").mockReturnValue(false);
+    expect(subject.executeDelete(2)).toBeTruthy();
+  });
 
-        // copied.fieldName = "costItemsByCode.labor.conversionUnit";
-        // expect(subject.allowPasteToCell("code", entity, "costItemsByCode.labor.conversionUnit", DataType.String, estimate, copied)).toBeFalsy();
+  it("should query and execute ClipboardCut Row", () => {
+    let row = new ViewRow();
+    const selection = { isSingleRowSelection: true, isRowSelection: true, isSingleCell: false } as any;
+    row.dataItem = new LabEqRateTableMemberRow (new LabEqRateTableMemberDto(), new LabEqTradeDto());
+    //const selectedRowsSpy = jest.spyOn(subject.viewState, "getSelectedRows").mockReturnValue([row]);
+    let viewStateSpy = jest.spyOn(subject.viewState, "getSelection").mockReturnValue(selection);
+    jest.spyOn(subject.viewState, "getSelectedCellIndexes").mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
 
-        // expect(subject.allowPasteToCell("code", costItem, "costItemsByCode.labor.conversionUnit", DataType.String, estimate, copied)).toBeTruthy();
+    let state = new CommandState(true);
+    subject.queryClipboardCut(state, 2);
 
-    });
+    //jest.spyOn(subject, "doClipboardCopyRows").mockReturnValue(false);
+    expect(subject.executeClipboardCut()).toBeFalsy();
+
+    selection.isSingleCell = true;
+    selection.isRowSelection = false;
+    subject.queryClipboardCut(state, 2);
+    expect(subject.executeClipboardCut()).toBeFalsy();
+
+    selection.isSingleCell = false;
+    selection.isRowSelection = false;
+    subject.queryClipboardCut(state, 2);
+    expect(subject.executeClipboardCut()).toBeFalsy();
+
+  });
+
+  it("should query and execute ClipboardCopy", () => {
+    const selection = { isSingleCell: false, isRowSelection: false } as any;
+    let viewStateSpy = jest.spyOn(subject.viewState, "getSelection").mockReturnValue(selection);
+    jest.spyOn(subject.viewState, "getSelectedCellIndexes").mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
+
+    expect(subject.executeClipboardCopy()).toBeFalsy();
+
+    let state = new CommandState(true);
+    selection.isSingleCell = false;
+    selection.isRowSelection = true;
+    subject.queryClipboardCopy(state, 2);
+  });
+
+  it("should query and execute ClipboardCopy", () => {
+    let viewStateSpy = jest.spyOn(subject.viewState, "getSelection").mockReturnValue(throwError("error") as any);
+    jest.spyOn(subject.viewState, "getSelectedCellIndexes").mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
+
+    expect(subject.executeClipboardCopy()).toBeFalsy();
+  });
+
+  it("Clipboard Copy Rows and Clipboard Copy cells", () => {
+    let viewState = new ViewState();
+
+    expect(subject.doClipboardCopyCells(new SpreadsheetClipboard(), viewState, [{ colIndex: 1, rowIndex: 1 }])).toBeFalsy();
+
+  });
+
+  it("should execute Clipboard Paste", () => {
+    subject.clipboard = new SpreadsheetClipboard();
+    subject.clipboard.clipboardRawTextEntry = "test";
+    const selection = { isSingleCell: true, ranges: [{ row1: 1, column1: 1 }] } as any;
+    let viewStateSpy = jest.spyOn(subject.viewState, "getSelection").mockReturnValue(selection);
+    let viewRow = new ViewRow();
+    jest.spyOn(subject.viewState, "getSelectedCellIndexes").mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
+
+    let state = new CommandState();
+    expect(subject.queryClipboardPaste(state)).toBeFalsy();
+    expect(subject.executeClipboardPaste()).toBeFalsy();
+
+    selection.isSingleCell = false;
+    selection.ranges = [{ row1: 1, column1: 1 }];
+    expect(subject.queryClipboardPaste(state)).toBeFalsy();
+    expect(subject.executeClipboardPaste()).toBeFalsy();
+
+    let cell = new SpreadsheetClipboardCell(0,0);
+    let col = new ViewColumnInfo("", "", DataType.Number);
+    let row = new ViewRow();
+
+    expect(subject.canPasteCells(undefined, undefined, undefined, undefined, undefined)).toBeFalsy();
+    expect(subject.canPasteCells(state, undefined, undefined, undefined, undefined)).toBeFalsy();
+    expect(subject.canPasteCells(state, [cell], undefined, undefined, undefined)).toBeFalsy();
+    expect(subject.canPasteCells(state, [cell], row, undefined, undefined)).toBeFalsy();
+    expect(subject.canPasteCells(state, [cell], row, col, undefined)).toBeFalsy();
+    expect(subject.canPasteCells(state, [cell], row, col, selection)).toBeFalsy();
+  });
+
+  it("should check And Paste Value To Cell", () => {
+
+    let row = new ViewRow();
+    row.dataItem = new LabEqRateTableMemberRow (new LabEqRateTableMemberDto(), new LabEqTradeDto());
+    let spy = jest.spyOn(viewState, "getRowAtIndex").mockReturnValue(row);
+    let viewStateSpy = jest.spyOn(subject.viewState, "getSelection").mockReturnValue({ ranges: [{ row1: 1, column1: 1 }] } as any);
+    jest.spyOn(subject.viewState, "getSelectedCellIndexes").mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
+
+    let rateTable = new LabEqRateTable (new LabEqRateTableDto(), "", LabEqType.Labor);
+    expect(subject.checkAndPasteValueToCell(rateTable, "true")).toBeFalsy();
+
+    subject.viewState.columns[1].dataType = DataType.Number;
+    expect(subject.checkAndPasteValueToCell(rateTable, "1")).toBeFalsy();
+
+    subject.viewState.columns[1].dataType = DataType.String;
+    expect(subject.checkAndPasteValueToCell(rateTable, "test")).toBeFalsy();
+
+    subject.viewState.columns[1].dataType = DataType.Date;
+    expect(subject.checkAndPasteValueToCell(rateTable, new Date().toDateString())).toBeFalsy();
+
+    let cell = new SpreadsheetClipboardCell(1, 1);
+    cell.dataType = DataType.Number;
+
+    expect(subject.checkAndPasteValueToCell(rateTable, cell)).toBeFalsy();
+
+
+  });
+
+  it("should check for Pasting RawText Clipboard Value", () => {
+    subject.clipboard = new SpreadsheetClipboard();
+    subject.clipboard.clipboardRawTextEntry = "test";
+    let cInfo = new ViewColumnInfo("", "", DataType.String);
+    cInfo.fieldName = "code";
+    let row = new ViewRow();
+
+    // let rateTable = new LabEqRateTable (new LabEqRateTableDto());
+    // expect(subject.canPasteRawTextClipboardValue(cInfo, row, rateTable)).toBeFalsy();
+
+    // cInfo.fieldName = "costItemsByCode.labor.conversionUnit";
+    // expect(subject.canPasteRawTextClipboardValue(cInfo, row, rateTable)).toBeFalsy();
+
+    // expect(subject.canPasteRawTextClipboardValue(cInfo, row, rateTable)).toBeFalsy();
+
+    // subject.clipboard.clipboardRawTextEntry = "1";
+    // expect(subject.canPasteRawTextClipboardValue(cInfo, row, rateTable)).toBeFalsy();
+  });
+
+  it("should check and allow paste to cell", () => {
+
+    // let copied = new SpreadsheetClipboardCell(1, 1);
+    // copied.fieldName = "wbsItemsByCode.UniFormat.code";
+    // copied.dataType = DataType.String;
+    // let entity = new EstimateItem("1", "1");
+    // const wbsType = new WbsType("1", "id", "UniFormat", "UniFormat");
+    // const wbsHierarchy = new WbsHierarchy("1", wbsType.id, wbsType.name, wbsType.code);
+    // wbsHierarchy.wbsTypes = [wbsType];
+    // wbsType.wbsHierarchy = wbsHierarchy;
+    // entity.estimate = new Estimate("1", "est")
+    // entity.estimate.wbsTypes.add(wbsType);
+    // wbsHierarchy.wbsTypes = [wbsType];
+    // entity.estimate.wbsHierarchies.add(wbsHierarchy);
+    // //row.dataItem.estimate.wbsItemsByCode = { "UniFormat": new WbsItem("1", "1", "UniFormat", "UniFormat") };
+
+    // let estimate = new Estimate("1", "est");
+    // expect(subject.allowPasteToCell("wbs", entity, "wbsItemsByCode.UniFormat.code", DataType.String, estimate, copied)).toBeFalsy();
+    // expect(subject.allowPasteToCell("wbs", entity, "wbsItemsByCode.UniFormat1.code", DataType.String, estimate, copied)).toBeFalsy();
+
+    // estimate.units = UnitRepository.loadFromUnitsAndTypes(
+    //     [createUnitDto("unitCode", "unitName", unitTypeDto.id), createUnitDto("m", "Meter"), createUnitDto("ft", "Feet")], [unitTypeDto], "Number"
+    // );
+    // copied.fieldName = "takeoffUnit";
+    // expect(subject.allowPasteToCell("unit", entity, "takeoffUnit", DataType.String, estimate, copied)).toBeFalsy();
+    // expect(subject.allowPasteToCell("1", entity, "takeoffUnit", DataType.String, estimate, copied)).toBeFalsy();
+
+    // const formula = new Formula()
+    // formula.id = "1";
+    // formula.name = "Formula1";
+    // copied.fieldName = "formulaName";
+
+    // estimate.formulaRepository = new RepositoryById<Formula>();
+    // estimate.formulaRepository.load([formula]);
+    // expect(subject.allowPasteToCell("formula", entity, "formulaName", DataType.String, estimate, copied)).toBeFalsy();
+    // expect(subject.allowPasteToCell("1", entity, "formulaName", DataType.String, estimate, copied)).toBeFalsy();
+
+    // copied.dataType = DataType.Boolean;
+    // expect(subject.allowPasteToCell("formula", entity, "name", DataType.String, estimate, copied)).toBeFalsy();
+
+    // copied.dataType = DataType.String;
+    // copied.fieldName = "code";
+    // expect(subject.allowPasteToCell("code", entity, "code", DataType.String, estimate, copied)).toBeTruthy();
+
+    // copied.fieldName = "costItemsByCode.labor.conversionUnit";
+    // expect(subject.allowPasteToCell("code", entity, "code", DataType.String, estimate, copied)).toBeFalsy();
+
+    // copied.fieldName = "code";
+    // let costItem = new CostItem("1", "1");
+    // costItem.costType = new CostType("1", "1", "labor", "labor");
+    // entity.costItemsByCode = { "labor": costItem };
+    // expect(subject.allowPasteToCell("code", entity, "costItemsByCode.labor.conversionUnit", DataType.String, estimate, copied)).toBeFalsy();
+
+    // copied.fieldName = "costItemsByCode.labor.conversionUnit";
+    // expect(subject.allowPasteToCell("code", entity, "costItemsByCode.labor.conversionUnit", DataType.String, estimate, copied)).toBeFalsy();
+
+    // expect(subject.allowPasteToCell("code", costItem, "costItemsByCode.labor.conversionUnit", DataType.String, estimate, copied)).toBeTruthy();
+
+  });
 
 
 });

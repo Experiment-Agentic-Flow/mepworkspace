@@ -1,0 +1,110 @@
+<div *transloco="let t; read: 'integratedDistributors'" class="page-container-box">
+  <div *ngIf="!isLoading" class="page-container">
+    <div class="flex-row space-between">
+      <div class="flex-column">
+        <span id="title" class="title">{{ t('title') }}</span>
+        <span id="subtitle" class="normal-text">{{ t('subtitle') }}</span>
+      </div>
+
+      <modus-wc-button id="export" aria-label="Export" (click)="onExportClick()" size="sm">
+        <modus-wc-icon decorative="" name="export_outline" size="xs"></modus-wc-icon>
+        {{ t('exportBtn') }}
+      </modus-wc-button>
+    </div>
+
+    <modus-wc-card layout="vertical" padding="normal">
+      <div class="flex-row gap-10">
+        <modus-wc-text-input
+          input-id="company"
+          name="company"
+          [label]="t('companyLabel')"
+          [placeholder]="t('companyPlaceholder')"
+          bordered="true"
+          inputmode="text"
+          size="md"
+          type="text"
+          class="company-input"
+          [value]="searchValue"
+          (inputChange)="searchChanged($event)">
+            <modus-wc-icon slot="custom-icon" name="search" size="sm"></modus-wc-icon>
+        </modus-wc-text-input>
+
+        <modus-wc-button id="filters" aria-label="Filters" size="sm" class="filter-button" color="tertiary" variant="outlined">
+          <modus-wc-icon decorative="" name="filter" size="xs"></modus-wc-icon>
+          {{ t('filterBtn') }}
+          <modus-wc-icon decorative="" name="toggle_right_panel" size="xs"></modus-wc-icon>
+        </modus-wc-button>
+      </div>
+    </modus-wc-card>
+
+    <div class="info-card-container">
+      <modus-wc-card layout="vertical" class="info-card">
+        <div class="flex-column gap-10">
+          <div class="flex-row space-between gap-10">
+            <span class="info-card-title">{{ t('totalDistributors') }}</span>
+            <modus-wc-icon name="line_graph" size="xs" custom-class="outlined-icon" class="info-card-icon"></modus-wc-icon>
+          </div>
+          <span class="info-card-current-number">{{ integratedDistributors.length }}</span>
+        </div>
+      </modus-wc-card>
+
+      <modus-wc-card layout="vertical" class="info-card">
+        <div class="flex-column gap-10">
+          <div class="flex-row space-between gap-10">
+            <span class="info-card-title">{{ t('directConnect') }}</span>
+            <modus-wc-icon name="link" size="xs" custom-class="outlined-icon" class="info-card-icon"></modus-wc-icon>
+          </div>
+          <div class="flex-row gap-10">
+            <span class="info-card-current-number">{{ integratedDistributorsStats.directConnectEnabled }}</span>
+            <span class="info-card-total-number">/ {{ integratedDistributors.length }}</span>
+          </div>
+          <span>{{ integratedDistributors.length > 0 ? (integratedDistributorsStats.directConnectEnabled / integratedDistributors.length | percent:'1.0-0') : '0%' }}</span>
+        </div>
+      </modus-wc-card>
+
+      <modus-wc-card layout="vertical" class="info-card">
+        <div class="flex-column gap-10">
+          <div class="flex-row space-between gap-10">
+            <span class="info-card-title">{{ t('pricingIntegration') }}</span>
+            <modus-wc-icon name="server_round" size="xs" custom-class="outlined-icon" class="info-card-icon"></modus-wc-icon>
+          </div>
+          <div class="flex-row gap-10">
+            <span class="info-card-current-number">{{ integratedDistributorsStats.isIntegratedForPricing }}</span>
+            <span class="info-card-total-number">/ {{ integratedDistributors.length }}</span>
+          </div>
+          <span>{{ integratedDistributors.length > 0 ? (integratedDistributorsStats.isIntegratedForPricing / integratedDistributors.length | percent:'1.0-0') : '0%' }}</span>
+        </div>
+      </modus-wc-card>
+
+      <modus-wc-card layout="vertical" class="info-card">
+        <div class="flex-column gap-10">
+          <div class="flex-row space-between gap-10">
+            <span class="info-card-title">{{ t('procurementIntegration') }}</span>
+            <modus-wc-icon name="server_round" size="xs" custom-class="outlined-icon" class="info-card-icon"></modus-wc-icon>
+          </div>
+          <div class="flex-row gap-10">
+            <span class="info-card-current-number">{{ integratedDistributorsStats.isIntegratedForProcurement }}</span>
+            <span class="info-card-total-number">/ {{ integratedDistributors.length }}</span>
+          </div>
+          <span>{{ integratedDistributors.length > 0 ? (integratedDistributorsStats.isIntegratedForProcurement / integratedDistributors.length | percent:'1.0-0') : '0%' }}</span>
+        </div>
+      </modus-wc-card>
+
+      <modus-wc-card layout="vertical" class="info-card">
+        <div class="flex-column gap-10">
+          <div class="flex-row space-between gap-10">
+            <span class="info-card-title">{{ t('transactionBilling') }}</span>
+            <modus-wc-icon name="bolt" size="xs" custom-class="outlined-icon" class="info-card-icon"></modus-wc-icon>
+          </div>
+          <div class="flex-row gap-10">
+            <span class="info-card-current-number">{{ integratedDistributorsStats.transactionalBillingEnabled }}</span>
+            <span class="info-card-total-number">/ {{ integratedDistributors.length }}</span>
+          </div>
+          <span>{{ integratedDistributors.length > 0 ? (integratedDistributorsStats.transactionalBillingEnabled / integratedDistributors.length | percent:'1.0-0') : '0%' }}</span>
+        </div>
+      </modus-wc-card>
+    </div>
+
+    <mep-integrated-distributors-grid #integratedDistributorshGrid class="mep-grid-container"></mep-integrated-distributors-grid>
+  </div>
+</div>

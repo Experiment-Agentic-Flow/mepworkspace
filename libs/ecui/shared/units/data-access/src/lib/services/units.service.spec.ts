@@ -18,7 +18,7 @@ describe(UnitService.name, () => {
         { provide: UnitConfig, useValue: { unitURI: apiUrl } }
       ]
     });
-    
+
     service = TestBed.inject(UnitService);
     httpMock = TestBed.inject(HttpTestingController);
 
@@ -31,14 +31,16 @@ describe(UnitService.name, () => {
     httpMock.verify();
   });
 
-  it('should be created', () => {
-    expect(service).toBeTruthy();
+  describe('component creation', () => {
+    it('should be created', () => { // COVERAGE_ONLY
+      expect(service).toBeTruthy();
+    });
   });
 
   describe('getUnitsMetaData', () => {
     it('should fetch units metadata with default language header', () => {
       const mockResponse: UnitOfMeasureAndMetadata = new UnitOfMeasureAndMetadata();
-      
+
       service.getUnitsMetaData().subscribe(result => {
         expect(result).toEqual(mockResponse);
       });
@@ -52,7 +54,7 @@ describe(UnitService.name, () => {
     it('should use language from localStorage if available', () => {
       localStorage.setItem('languageId', 'fr-FR');
       const mockResponse: UnitOfMeasureAndMetadata = new UnitOfMeasureAndMetadata();
-      
+
       service.getUnitsMetaData().subscribe(result => {
         expect(result).toEqual(mockResponse);
       });
@@ -66,7 +68,7 @@ describe(UnitService.name, () => {
   describe('add', () => {
     it('should create a new unit', () => {
       const mockUnit: UnitDto = { id: '123', name: 'Test Unit' } as UnitDto;
-      
+
       service.add<UnitDto>(mockUnit).subscribe(result => {
         expect(result).toEqual(mockUnit);
       });
@@ -84,7 +86,7 @@ describe(UnitService.name, () => {
       const mockPatch = new JsonPatch();
       mockPatch.items = [{ op: 'replace', path: '/name', value: 'Updated Unit' }];
       const mockResponse: UnitDto = { id: unitId, name: 'Updated Unit' } as UnitDto;
-      
+
       service.update<UnitDto>(unitId, mockPatch).subscribe(result => {
         expect(result).toEqual(mockResponse);
       });
@@ -99,7 +101,7 @@ describe(UnitService.name, () => {
   describe('delete', () => {
     it('should delete a unit', () => {
       const unitId = '123';
-      
+
       service.delete(unitId).subscribe(result => {
         expect(result).toBe(true);
       });
@@ -114,7 +116,7 @@ describe(UnitService.name, () => {
     it('should restore a deleted unit', () => {
       const unitId = '123';
       const mockResponse: UnitDto = { id: unitId, name: 'Restored Unit' } as UnitDto;
-      
+
       service.restore(unitId).subscribe(result => {
         expect(result).toEqual(mockResponse);
       });
@@ -125,10 +127,10 @@ describe(UnitService.name, () => {
     });
   });
 
-  describe('request options', () => {
+  describe('getRequestOptions', () => {
     it('should set Content-Type header correctly', () => {
       service.getUnitsMetaData().subscribe();
-      
+
       const req = httpMock.expectOne(`${apiUrl}/unitofmeasures/UnitsMetadata`);
       expect(req.request.headers.get('Content-Type')).toBe('application/json');
       req.flush({});
@@ -136,13 +138,13 @@ describe(UnitService.name, () => {
 
     it('should maintain headers across multiple calls', () => {
       localStorage.setItem('languageId', 'es-ES');
-      
+
       // First call
       service.getUnitsMetaData().subscribe();
       let req = httpMock.expectOne(`${apiUrl}/unitofmeasures/UnitsMetadata`);
       expect(req.request.headers.get('Accept-Language')).toBe('es-ES');
       req.flush({});
-      
+
       // Second call
       service.getUnitsMetaData().subscribe();
       req = httpMock.expectOne(`${apiUrl}/unitofmeasures/UnitsMetadata`);
@@ -151,4 +153,3 @@ describe(UnitService.name, () => {
     });
   });
 });
-

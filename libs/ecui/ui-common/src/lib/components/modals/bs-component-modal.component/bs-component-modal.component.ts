@@ -8,7 +8,7 @@ import { NgClass, NgStyle } from '@angular/common';
   styleUrls: ['./bs-component-modal.component.scss'],
   imports: [NgClass, NgStyle]
 })
-export class BsComponentModalComponent implements OnDestroy{
+export class BsComponentModalComponent implements OnDestroy {
 
   @Input() id = "bs-component-modal";
   @Input() closeClickOutside = false;
@@ -18,11 +18,11 @@ export class BsComponentModalComponent implements OnDestroy{
   @Input() class: string[] = [];
   @Input() style: { [key: string]: string } = {};
   @Output() onKeyUp = new EventEmitter<KeyboardEvent>();
-  
+
   ngOnDestroy() {
     const modalBackdrop = document.getElementsByClassName('modal-backdrop show');
     for (let i = 0; i < modalBackdrop.length; i++) {
-      if(modalBackdrop && modalBackdrop.item){
+      if (modalBackdrop && modalBackdrop.item) {
         modalBackdrop.item(i).remove();
       }
     }
