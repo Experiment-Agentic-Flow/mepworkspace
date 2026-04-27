@@ -273,8 +273,9 @@ export class TakeoffItemDataSourceConfig {
 
   /**
    * Normalizes object properties in a ConnectFileItem.
-   * Ensures propertyType and unit are always set so downstream consumers
-   * (backend publish, WinEst sync) can classify each property correctly.
+   * For model properties (those with a resolvable propertyType), adds propertyType and unit
+   * so downstream consumers (backend publish, WinEst sync) can classify each property correctly.
+   * Non-model properties (e.g. count) are left as-is for elements, or stripped to value-only for parents.
    * @param item The item to normalize
    * @param preserveMetadata When true (elements), preserves all existing properties
    *   (hasAnnotation, annotationId, drawingId, etc.) alongside propertyType and unit.
@@ -285,18 +286,19 @@ export class TakeoffItemDataSourceConfig {
     const isMetric = this.selectedEstimateMeasurementSystem === MeasurementSystem.MetricScale;
 
     Object.keys(item).forEach((key) => {
-      if (typeof item[key] === 'object' && !!item[key]) {
-        const propertyType = this.getPropertyTypeForItemProperty(key);
-        const unit = item[key].unit || getUnitForPropertyType(propertyType, isMetric);
+      const prop = item[key];
+      if (typeof prop !== 'object' || !prop) {
+        return;
+      }
 
-        if (preserveMetadata) {
-          // For elements: preserve all properties and add propertyType + unit
-          item[key] = { ...item[key], propertyType, unit };
-        } else {
-          // For parent items: strip element-level metadata, keep value + classification
-          const value = item[key].value;
-          item[key] = { value, propertyType, unit };
-        }
+      const propertyType = this.getPropertyTypeForItemProperty(key);
+
+      if (propertyType !== undefined) {
+        const unit = prop.unit || getUnitForPropertyType(propertyType, isMetric);
+        item[key] = preserveMetadata ? { ...prop, propertyType, unit } : { value: prop.value, propertyType, unit };
+      } else if (!preserveMetadata) {
+        // Non-model properties (e.g. count): strip element-level metadata for parents
+        item[key] = { value: prop.value };
       }
     });
   }
