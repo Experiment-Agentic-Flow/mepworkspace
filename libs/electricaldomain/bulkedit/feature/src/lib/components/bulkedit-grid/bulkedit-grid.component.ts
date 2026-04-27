@@ -30,27 +30,54 @@ export class BulkEditGridComponent implements OnDestroy {
   dataSource = input.required<any[]>();
   gridOptions = input.required<BulkEditGridOptions>();
   columns = computed<BulkEditColumnOptions[]>(() =>
-    (this.gridOptions()?.columns || []).map((column) => this.withoutBlankHeaderFilter(column))
+    (this.gridOptions()?.columns || []).map((column) => this.withNormalizedHeaderFilter(column))
   );
 
   /**
-   * DevExtreme's header filter shows a '(Blanks)' option for null/undefined values, 
-   * but in bulk edit scenarios this can be confusing and isn't typically useful. 
-   * This method wraps the column's header filter data source to filter out the '(Blanks)' option.
-   * @param column The column configuration object
-   * @returns A new column configuration object with the modified header filter
+   * Normalizes header-filter items so they are derived from the column's rendered cell values.
+   * This keeps header filters aligned with what users see in the grid and only exposes '(Blanks)'
+   * when at least one displayed cell value is blank.
    */
-  private withoutBlankHeaderFilter(column: BulkEditColumnOptions): BulkEditColumnOptions {
+  private withNormalizedHeaderFilter(column: BulkEditColumnOptions): BulkEditColumnOptions {
+    const childColumns = column.columns?.map((childColumn) => this.withNormalizedHeaderFilter(childColumn));
     const originalHeaderFilter = column.headerFilter;
     const originalDataSource = originalHeaderFilter?.dataSource;
+    const originalCalculateFilterExpression = column.calculateFilterExpression;
+    const shouldUseDisplayValueHeaderFilter = this.shouldUseDisplayValueHeaderFilter(column);
 
     return {
       ...column,
+      ...(childColumns ? { columns: childColumns } : {}),
+      calculateFilterExpression: (filterValue: any, selectedFilterOperation: string | null, target: string) => {
+        if (target === 'headerFilter' && shouldUseDisplayValueHeaderFilter) {
+          return (rowData: any) => {
+            const displayValue = this.resolveColumnDisplayValue(rowData, column);
+
+            if (this.isBlankValue(filterValue)) {
+              return this.isBlankValue(displayValue);
+            }
+
+            return String(displayValue) === String(filterValue);
+          };
+        }
+
+        return originalCalculateFilterExpression?.(filterValue, selectedFilterOperation, target);
+      },
       headerFilter: {
         ...originalHeaderFilter,
         dataSource: (options: any) => {
+          if (shouldUseDisplayValueHeaderFilter) {
+            options.dataSource = {
+              store: this.buildDisplayValueHeaderFilterItems(column),
+              paginate: false,
+            };
+            return;
+          }
+
           if (typeof originalDataSource === 'function') {
             originalDataSource(options);
+          } else if (originalDataSource) {
+            options.dataSource = originalDataSource;
           }
 
           const source = options?.dataSource;
@@ -62,20 +89,100 @@ export class BulkEditGridComponent implements OnDestroy {
               ? previousPostProcess(results)
               : results;
 
-            /**
-             * INTENTIONAL BEHAVIOR: '(Blanks)' option is kept visible in header filters.
-             *
-             * Future enhancement: If product requirements explicitly call for removing the '(Blanks)'
-             * option, uncomment the filter logic below and add comprehensive test coverage.
-             */
-            return processed;
-            // return (processed ?? []).filter(
-            //   (item: any) => item?.value !== null && item?.value !== undefined && item?.text !== '(Blanks)'
-            // );
+            if (this.columnHasBlankValues(column)) {
+              return processed;
+            }
+
+            return (processed ?? []).filter((item: any) => !this.isBlankHeaderFilterItem(item, column));
           };
         },
       },
     };
+  }
+
+  private shouldUseDisplayValueHeaderFilter(column: BulkEditColumnOptions): boolean {
+    if (!column.dataField || column.allowHeaderFiltering === false || column.columns?.length) {
+      return false;
+    }
+
+    const lookupDataSource = column.lookup?.dataSource;
+    const hasLookupDataSource = typeof lookupDataSource === 'function'
+      || (Array.isArray(lookupDataSource) && lookupDataSource.length > 0);
+
+    return !hasLookupDataSource && !column.headerFilter?.dataSource;
+  }
+
+  private buildDisplayValueHeaderFilterItems(column: BulkEditColumnOptions): Array<Record<string, string | null>> {
+    const seen = new Set<string>();
+    let hasBlank = false;
+    const valueField = column.lookup?.valueExpr || 'value';
+    const displayField = typeof column.lookup?.displayExpr === 'string'
+      ? column.lookup.displayExpr
+      : 'text';
+
+    for (const row of this.dataSource() ?? []) {
+      const displayValue = this.resolveColumnDisplayValue(row, column);
+
+      if (this.isBlankValue(displayValue)) {
+        hasBlank = true;
+        continue;
+      }
+
+      seen.add(String(displayValue));
+    }
+
+    const items = Array.from(seen)
+      .sort((left, right) => left.localeCompare(right, undefined, { numeric: true, sensitivity: 'base' }))
+      .map((value) => ({
+        text: value,
+        [valueField]: value,
+        [displayField]: value,
+      }));
+
+    if (hasBlank) {
+      items.push({
+        text: '(Blanks)',
+        [valueField]: null,
+        [displayField]: '(Blanks)',
+      });
+    }
+
+    return items;
+  }
+
+  private columnHasBlankValues(column: BulkEditColumnOptions): boolean {
+    return (this.dataSource() ?? []).some((row) => this.isBlankValue(this.resolveColumnDisplayValue(row, column)));
+  }
+
+  private resolveColumnDisplayValue(rowData: any, column: BulkEditColumnOptions): any {
+    if (!rowData || !column.dataField) return '';
+
+    if (typeof column.calculateDisplayValue === 'function') {
+      return column.calculateDisplayValue(rowData);
+    }
+
+    return rowData[column.dataField];
+  }
+
+  private isBlankValue(value: any): boolean {
+    return value == null || String(value).trim() === '';
+  }
+
+  private isBlankHeaderFilterItem(item: any, column: BulkEditColumnOptions): boolean {
+    if (!item || typeof item !== 'object') {
+      return false;
+    }
+
+    const displayField = typeof column.lookup?.displayExpr === 'string'
+      ? column.lookup.displayExpr
+      : 'text';
+    const itemText = item.text ?? item[displayField] ?? item.description ?? '';
+
+    if (itemText === '(Blanks)') {
+      return true;
+    }
+
+    return this.isBlankValue(itemText) && this.isBlankValue(item.value);
   }
 
   onBulkValueChanged = output<BulkEditChangeEvent>();

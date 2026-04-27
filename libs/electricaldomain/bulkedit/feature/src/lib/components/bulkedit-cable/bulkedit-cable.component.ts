@@ -8,7 +8,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
 import CustomStore from 'devextreme/data/custom_store';
 import { EditorPreparingEvent } from 'devextreme/ui/data_grid';
-import { EarthFaultDisconnectionTimeOptions, MaxDisconnectionTimeMode } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { EarthFaultDisconnectionTimeOptions, ElectricalConnectionType, MaxDisconnectionTimeMode } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { firstValueFrom } from 'rxjs';
 import { filter, map } from 'rxjs/operators';
 import { BulkEditGridComponent } from '../bulkedit-grid/bulkedit-grid.component';
@@ -258,7 +258,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       configurationValue: (cable.displayableConfiguration?.available ?? false)
         ? (cable.configuration ?? null)
         : null,
-      configurationDisplay: cable.displayableConfiguration.configurationDisplayName ?? '',
+      configurationDisplay: cable.displayableConfiguration?.configurationDisplayName ?? '',
       configurationAvailable: cable.displayableConfiguration?.available ?? false,
 
       conduitTrunkingMaterialValue: (cable.displayableConduitTrunkingMaterial?.available ?? false)
