@@ -1,30 +1,95 @@
 @use 'trimbleThemes/theme.scss' as *;
 
 .auto-rename-container {
-  display: flex;
-  align-items: center;
-  margin: $spacing-02 0;
-  justify-content: flex-start;
+  margin-top: $spacing-02;
 
-  input[type='checkbox'] {
-    margin-right: $spacing-01;
-    height: 16px;
-    width: 16px;
-  }
+  .auto-rename-checkbox-row {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    margin-bottom: $spacing-02;
 
-  .auto-rename-label {
-    font-size: $font-size-14;
-    margin-left: 6px;
-    margin-bottom: 2px;
-  }
+    input[type='checkbox'] {
+      margin-right: $spacing-01;
+      height: 16px;
+      width: 16px;
+    }
 
-  .question-mark-container {
-    display: inline-block;
-
-    .svg-question-mark {
+    .auto-rename-label {
+      font-size: $font-size-14;
       margin-left: 6px;
       margin-bottom: 2px;
-      size: 30px;
+    }
+
+    .question-mark-container {
+      display: inline-block;
+
+      .svg-question-mark {
+        margin-left: 6px;
+        margin-bottom: 2px;
+        size: 30px;
+      }
+    }
+  }
+
+  .prefix-suffix-container {
+    margin-top: $spacing-02;
+    margin-left: 28px;
+    margin-bottom: $spacing-02;
+
+    .prefix-suffix-fields {
+      display: flex;
+      gap: $spacing-03;
+
+      .prefix-field,
+      .suffix-field {
+        display: flex;
+        flex-direction: column;
+
+        .prefix-suffix-label {
+          font-weight: 600;
+          font-size: $font-size-12;
+          margin-bottom: $spacing-01;
+        }
+
+        .prefix-suffix-input {
+          font-size: $font-size-14;
+          padding: $spacing-01 $spacing-02;
+          border: 1px solid;
+          border-radius: 4px;
+          width: 76px;
+          height: 32px;
+        }
+      }
+    }
+
+    .preview-section {
+      margin-top: $spacing-02;
+
+      .preview-label {
+        display: block;
+        font-weight: 600;
+        font-size: $font-size-12;
+        margin-bottom: $spacing-01;
+        color: $col_neutral_gray_10;
+      }
+
+      .preview-container {
+        display: inline-block;
+        padding: 2px 4px;
+        background-color: $col_neutral_gray_light;
+        border-radius: 4px;
+        font-size: $font-size-12;
+        color: $col_neutral_gray_6;
+        white-space: pre;
+
+        .preview-text {
+          b {
+            color: $col_neutral_gray_10;
+            font-weight: 600;
+          }
+        }
+      }
     }
   }
 }

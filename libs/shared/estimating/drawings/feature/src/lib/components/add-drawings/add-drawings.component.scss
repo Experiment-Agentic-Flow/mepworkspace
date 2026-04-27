@@ -57,7 +57,8 @@
   #add-drawings-buttons-container,
   .upload-drawings-buttons-container {
     display: flex;
-    justify-content: flex-end;
+    justify-content: space-between;
+    align-items: flex-end;
     margin-top: $spacing-03;
     gap: $spacing-02;
   }

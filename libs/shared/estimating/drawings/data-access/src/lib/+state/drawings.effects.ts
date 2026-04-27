@@ -11,7 +11,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import { Actions, OnInitEffects, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { EMPTY, NEVER, of } from 'rxjs';
-import { catchError, concatMap, filter, map, mergeMap, sampleTime, switchMap, withLatestFrom } from 'rxjs/operators';
+import { catchError, concatMap, delay, filter, map, mergeMap, sampleTime, switchMap, withLatestFrom } from 'rxjs/operators';
 import { DrawingsService } from '../services/drawings.service';
 import { NotificationsDotnetCoreService } from '../services/notifications-dotnet-core.service';
 import { TrimbleConversionPageReviewer } from '../services/trimble-conversion.page-reviewer';
@@ -251,6 +251,38 @@ export class DrawingsEffects implements OnInitEffects {
           result.push(convertDrawingSuccess({ convertId: action.documentId }));
         }
         return result;
+      })
+    )
+  );
+
+  applyAutoRenamePrefixSuffix$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(drawingCreated),
+      filter((action) => action.isFileConverted),
+      switchMap((action) => {
+        const prefix = this.drawingsFacade.autoRenamePrefix();
+        const suffix = this.drawingsFacade.autoRenameSuffix();
+        const isAutoRename = this.drawingsFacade.isAutoRenameEnabled();
+
+        if (!isAutoRename || (prefix.length === 0 && suffix.length === 0)) {
+          return EMPTY;
+        }
+
+        return this.drawingsService.getDrawingsForEstimate(action.estimateId).pipe(
+          switchMap((drawings) => {
+            const drawing = drawings.find((d) => d.id === action.drawingId);
+
+            if (!drawing?.name) {
+              return EMPTY;
+            }
+
+            const newName = prefix + drawing.name + suffix;
+
+            return this.drawingsService.patchDrawing(action.drawingId, { name: newName }).pipe(
+              map(() => lowPriorityRefreshDrawings({ estimateId: action.estimateId }))
+            );
+          })
+        );
       })
     )
   );
