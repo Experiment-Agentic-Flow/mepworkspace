@@ -88,12 +88,9 @@ describe('AssemblyTotalPricingAndLaborComponent', () => {
 
   describe('ngOnInit', () => {
     it('should set the column definition data depending on the currency string', () => {
-      initComponent();
-
       const expectedCurrency = 'USD';
       estimatesApiMock.currency = signal(expectedCurrency);
-
-      component.ngOnInit();
+      initComponent();
 
       expect(component.gridOptions).toEqual(
         expect.objectContaining({
@@ -109,6 +106,7 @@ describe('AssemblyTotalPricingAndLaborComponent', () => {
         expect.objectContaining({
           allowEditing: false,
           dataField: 'laborTotal',
+          caption: "assembliesTakeoffFeature.assemblyTotalPricingAndLabor.totalLabor (assembliesTakeoffFeature.assemblyTotalPricingAndLabor.hrs)",
         })
       );
       expect(component.gridOptions.columns[1]).toEqual(
@@ -124,8 +122,6 @@ describe('AssemblyTotalPricingAndLaborComponent', () => {
 
     it('should set the column definition with correct column properties', () => {
       initComponent();
-
-      component.ngOnInit();
 
       expect(component.gridOptions.columns[0]).toEqual(
         expect.objectContaining({
@@ -151,6 +147,8 @@ describe('AssemblyTotalPricingAndLaborComponent', () => {
 
     it('should reload the datasource when pricing is updated and refresh the grid', () => {
       initComponent();
+      expect(component.gridOptions.dataSource).toEqual([{ laborTotal: 100, priceTotal: 78.45 }]);
+
       component.mepGrid = <any>{
         dxGrid: {
           instance: {
@@ -167,6 +165,18 @@ describe('AssemblyTotalPricingAndLaborComponent', () => {
 
       expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
       expect(component.gridOptions.dataSource).toEqual([{ laborTotal: 100, priceTotal: 20 }]);
+    });
+
+    it('should update datasource without mepGrid assigned', () => {
+      initComponent();
+
+      takeoffPricingSubject.next({
+        price: 50,
+        priceQuantity: 2,
+        priceTotal: 100,
+      });
+
+      expect(component.gridOptions.dataSource).toEqual([{ laborTotal: 100, priceTotal: 100 }]);
     });
 
      it('should reload the datasource when labor is updated and refresh the grid', () => {
