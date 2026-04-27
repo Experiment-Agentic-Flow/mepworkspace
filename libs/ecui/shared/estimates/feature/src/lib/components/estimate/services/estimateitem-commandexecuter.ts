@@ -70,10 +70,10 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
     private environmentInjector = inject(EnvironmentInjector); // Helps with the injection of services in commands.
     private unsubscribe = new Subject<void>();
     
-    getRepricedCLItemsSubject = new Subject<RepriceDetails>();
-    getRepricedCLItemsObservable$ = this.getRepricedCLItemsSubject.asObservable();
-    getRepricedEstItemsSubject = new Subject<RepriceDetails>();
-    getRepricedEstItemsObservable$ = this.getRepricedEstItemsSubject.asObservable();       
+    getRepricedCLItemsSubject: Subject<RepriceDetails>;
+    getRepricedCLItemsObservable$: Observable<RepriceDetails>;
+    getRepricedEstItemsSubject: Subject<RepriceDetails>;
+    getRepricedEstItemsObservable$: Observable<RepriceDetails>;
 
     constructor(
       public commandRouter: CommandRouter,      
@@ -290,7 +290,10 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
 
           const repriceEstimateItem = new RepriceEstimateItem(this._itemService, this._modalAdapters, this.translation);
 
-          this.getRepricedEstItemsObservable$.pipe(take(1), takeUntil(this.unsubscribe)).subscribe((result) => {
+          this.getRepricedEstItemsSubject = new Subject<RepriceDetails>();
+          this.getRepricedEstItemsObservable$ = this.getRepricedEstItemsSubject.asObservable();       
+
+          this.getRepricedEstItemsObservable$.pipe(take(1)).subscribe((result) => {
             if (result) {
               let calculateTotalsPage = false;
               try {
@@ -410,6 +413,9 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
                     
           const repriceCostLibraryItem = new RepriceCostLibraryItem(this._itemService, this._modalAdapters, this.translation);
 
+          this.getRepricedCLItemsSubject = new Subject<RepriceDetails>();
+          this.getRepricedCLItemsObservable$ = this.getRepricedCLItemsSubject.asObservable();
+      
           this.getRepricedCLItemsObservable$.pipe(take(1), takeUntil(this.unsubscribe)).subscribe((result) => {
             this.costLibraryItemsBatchUpdate(
               result.costTypesToAdd,
