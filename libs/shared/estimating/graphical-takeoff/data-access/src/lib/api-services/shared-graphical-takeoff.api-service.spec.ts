@@ -93,7 +93,7 @@ describe('SharedGraphicalTakeoffApiService', () => {
 
     drawingCompareManager = MockService(DrawingCompareManager, {
       removeOverlayImage: jest.fn().mockName('removeOverlayImage'),
-    }
+    });
 
     exportService = MockService(ExportService, {
       exportDrawings() {

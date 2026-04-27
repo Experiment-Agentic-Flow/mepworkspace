@@ -1,4 +1,4 @@
-import { effect, Injectable } from '@angular/core';
+import { effect, inject, Injectable, Injector } from '@angular/core';
 import { OcrSearchHighlight } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { FabricObject, FabricSearchHighlight, MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
@@ -9,6 +9,8 @@ import Calculate from '../framework/core/calculate';
   providedIn: 'root',
 })
 export class OcrSearchHighlightService {
+  private readonly injector = inject(Injector);
+
   constructor(
     private readonly sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private readonly calculate: Calculate,
@@ -17,7 +19,7 @@ export class OcrSearchHighlightService {
       const highlights = this.sharedGraphicalTakeoffFacade.ocrSearchHighlights();
       const activeIndex = this.sharedGraphicalTakeoffFacade.activeOcrHighlightIndex();
       this.applyHighlights(highlights, activeIndex);
-    });
+    }, { injector: this.injector });
   }
 
   private applyHighlights(highlights: OcrSearchHighlight[], activeIndex: number): void {
