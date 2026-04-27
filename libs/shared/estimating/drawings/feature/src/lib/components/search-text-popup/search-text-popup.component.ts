@@ -53,8 +53,7 @@ export class SearchTextPopupComponent {
     const activeGlobal = this.searchResultMatches()[this.currentResultIndex() - 1];
     if (!activeGlobal || activeGlobal.drawingId !== this.currentDrawingId()) return -1;
 
-    const idx = matches.findIndex((m) => m.element === activeGlobal.element);
-    return idx >= 0 ? idx : -1;
+    return matches.findIndex((m) => m.element === activeGlobal.element);
   });
 
   constructor(private readonly sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi) {
@@ -117,25 +116,21 @@ export class SearchTextPopupComponent {
       }
     }
 
-    if (this.searchAborted) {
-      return;
-    }
-
     this.searchResultMatches.set(matches);
     this.searchResultsTotal.set(matches.length);
     this.currentResultIndex.set(matches.length > 0 ? 1 : 0);
   }
 
   navigatePrevious(): void {
-    if (this.currentResultIndex() > 1) {
-      this.currentResultIndex.update((i) => i - 1);
-    }
+    const total = this.searchResultsTotal() ?? 0;
+    if (total === 0) return;
+    this.currentResultIndex.update((i) => (i > 1 ? i - 1 : total));
   }
 
   navigateNext(): void {
-    if (this.currentResultIndex() < (this.searchResultsTotal() ?? 0)) {
-      this.currentResultIndex.update((i) => i + 1);
-    }
+    const total = this.searchResultsTotal() ?? 0;
+    if (total === 0) return;
+    this.currentResultIndex.update((i) => (i < total ? i + 1 : 1));
   }
 
   focusInput(): void {
