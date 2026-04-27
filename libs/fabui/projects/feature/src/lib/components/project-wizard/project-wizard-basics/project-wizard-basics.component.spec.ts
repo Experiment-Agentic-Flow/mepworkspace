@@ -199,8 +199,8 @@ describe('ProjectWizardBasicsComponent', () => {
     fixture.detectChanges();
 
     expect(component.form.controls.number.value).toBe('ZZ-9-X');
-    expect(component.form.controls.startDate.value).toEqual(new Date(2024, 1, 10));
-    expect(component.form.controls.estimatedCompletion.value).toEqual(new Date(2024, 2, 1));
+    expect(component.form.controls.startDate.value).toBe('2024-02-10');
+    expect(component.form.controls.estimatedCompletion.value).toBe('2024-03-01');
   });
 
   it('should default start date when draft startDate is missing', () => {
@@ -211,7 +211,8 @@ describe('ProjectWizardBasicsComponent', () => {
 
     expect(typeof draft.startDate).toBe('string');
     expect(draft.startDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-    expect(component.form.controls.startDate.value).toBeInstanceOf(Date);
+    expect(typeof component.form.controls.startDate.value).toBe('string');
+    expect(component.form.controls.startDate.value).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 
   it('should sync Corsa fields from selected TC project and preserve explicit draft dates', () => {
