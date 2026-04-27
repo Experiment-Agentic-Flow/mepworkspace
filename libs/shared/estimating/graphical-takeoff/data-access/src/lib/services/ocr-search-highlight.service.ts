@@ -5,6 +5,11 @@ import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff
 import ActiveCanvas from '../framework/+state/active-canvas';
 import Calculate from '../framework/core/calculate';
 
+const HIGHLIGHT_FILL_DEFAULT = 'rgb(255, 255, 0)';   // yellow
+const HIGHLIGHT_FILL_ACTIVE = 'rgb(255, 165, 0)';    // orange
+const HIGHLIGHT_STROKE_DEFAULT = 'rgb(180, 150, 0)'; // dark yellow
+const HIGHLIGHT_STROKE_ACTIVE = 'rgb(220, 100, 0)';  // dark orange
+
 @Injectable({
   providedIn: 'root',
 })
@@ -49,8 +54,8 @@ export class OcrSearchHighlightService {
         angle: img.angle ?? 0,
         // Solid colors with multiply blend mode — blends against the drawing image pixels
         // so text remains visible (black × yellow = black) while background turns yellow.
-        fill: isActive ? 'rgb(255, 165, 0)' : 'rgb(255, 255, 0)',
-        stroke: isActive ? 'rgb(220, 100, 0)' : 'rgb(180, 150, 0)',
+        fill: isActive ? HIGHLIGHT_FILL_ACTIVE : HIGHLIGHT_FILL_DEFAULT,
+        stroke: isActive ? HIGHLIGHT_STROKE_ACTIVE : HIGHLIGHT_STROKE_DEFAULT,
         strokeWidth: 1,
         globalCompositeOperation: 'multiply',
         selectable: false,
