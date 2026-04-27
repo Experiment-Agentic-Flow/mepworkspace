@@ -17,6 +17,7 @@ import { ViewConditionInfo } from '@hcworkspace/ecui/ui-common'
 import { TypeId } from '../../../data/TypeId';
 import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
 import { WbsItem } from "../../../data/WbsItem";
+import { CostType } from '../../../data/CostType';
 
 describe(EstimateChangeHelper.name, () => {
     let subject: EstimateChangeHelper;
@@ -301,6 +302,32 @@ describe(EstimateChangeHelper.name, () => {
       let typeofFrom = typeof dto.fromValues['estimateInfo'];
       expect(typeofTo).toBe('object');
       expect(typeofFrom).toBe('object');
+    });
+
+    describe('beforeUpdateItem', () => {
+      it('strip gross', () => {
+        const ei = estimate.estimateItems.getById('1');
+        ei.grossTotal = 11;
+        ei.grossUnitCost = 22;
+        let costItem = ei.createCostItem(new CostType(estimate, '2', 'Labor', 'Labor'));
+        costItem.grossTotal = 33;
+        costItem.grossUnitCost = 44;
+        
+        const tcu = new TrackableChangeUpdate('id', 'id', EstimateItem.typeId, "costItemsByCode.Labor.UnitCost");
+        tcu.fromValues = { costItemsByCode: {Labor: {grossTotal: 3, grossUnitCost: 4}}, grossTotal: 1, grossUnitCost: 2};
+        tcu.toValues = { costItemsByCode: {Labor: {grossTotal: 33, grossUnitCost: 44}}, grossTotal: 11, grossUnitCost: 22};
+
+        EstimateChangeHelper.beforeUpdateItem(tcu, ei);
+        expect(tcu.fromValues.costItemsByCode?.Labor?.grossTotal).toBeUndefined();
+        expect(tcu.fromValues.costItemsByCode?.Labor?.grossUnitCost).toBeUndefined();
+        expect(tcu.fromValues.grossTotal).toBeUndefined();
+        expect(tcu.fromValues.grossTotal).toBeUndefined();
+
+        expect(tcu.toValues.costItemsByCode?.Labor?.grossTotal).toBeUndefined();
+        expect(tcu.toValues.costItemsByCode?.Labor?.grossUnitCost).toBeUndefined();
+        expect(tcu.toValues.grossTotal).toBeUndefined();
+        expect(tcu.toValues.grossTotal).toBeUndefined();
+      });
     });
 
     it('Coverage', () => {
