@@ -1,5 +1,7 @@
 import { ApplicationRef, Component, Input, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { AngularSvgIconModule } from 'angular-svg-icon';
@@ -10,13 +12,19 @@ import { BehaviorSubject } from 'rxjs';
 class SvgIconStubComponent {
   @Input() src = '';
 }
+import { MOCK_DRAWING_OCR_RESULTS } from './mock-drawing-ocr-results';
 import { SearchTextPopupComponent } from './search-text-popup.component';
+
+function createMockDrawing(id: string, name: string, isNoDrawing = false): Drawing {
+  return { id, name, order: 0, isNoDrawing } as Drawing;
+}
 
 describe('SearchTextPopupComponent', () => {
   let fixture: ComponentFixture<SearchTextPopupComponent>;
   let component: SearchTextPopupComponent;
   const isSearchTextVisibleSignal = signal(false);
   const loadedDrawingId$ = new BehaviorSubject<string>('DWG-001');
+  const allActiveDrawings$ = new BehaviorSubject<Drawing[]>([]);
 
   const sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
     isSearchTextVisible: isSearchTextVisibleSignal,
@@ -24,6 +32,10 @@ describe('SearchTextPopupComponent', () => {
     loadedDrawingId$: loadedDrawingId$.asObservable(),
     highlightOcrSearchResults: jest.fn(),
     clearOcrSearchHighlights: jest.fn(),
+  });
+
+  const drawingsFacadeMock = MockService(DrawingsFacade, {
+    allActiveDrawings$: allActiveDrawings$.asObservable(),
   });
 
   beforeEach(async () => {
@@ -40,6 +52,8 @@ describe('SearchTextPopupComponent', () => {
                   previousResult: 'Previous result',
                   searchAllDrawings: 'Search all drawings',
                   searchText: 'Text search',
+                  resultsOnAllDrawings: 'Results on all drawings',
+                  filterDrawings: 'Filter drawings',
                 },
               },
             },
@@ -50,7 +64,10 @@ describe('SearchTextPopupComponent', () => {
           },
         }),
       ],
-      providers: [{ provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi }],
+      providers: [
+        { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
+        { provide: DrawingsFacade, useValue: drawingsFacadeMock },
+      ],
     })
       .overrideComponent(SearchTextPopupComponent, {
         remove: { imports: [AngularSvgIconModule] },
@@ -614,7 +631,7 @@ describe('SearchTextPopupComponent', () => {
       expect(sharedGraphicalTakeoffApi.highlightOcrSearchResults).toHaveBeenCalledWith([], -1);
     });
 
-    it('should use active index 0 when the active result belongs to a different drawing than current', () => {
+    it('should use active index -1 when the active result belongs to a different drawing than current', () => {
       const element1 = MOCK_DRAWING_OCR_RESULTS[0].ocrElements![0];
       const element2 = MOCK_DRAWING_OCR_RESULTS[1].ocrElements![0];
       // Set up: two matches, first from DWG-001 (current), second from DWG-002 (not current)
@@ -626,14 +643,14 @@ describe('SearchTextPopupComponent', () => {
       component.currentResultIndex.set(2); // active global result is from DWG-002
       fixture.detectChanges();
 
-      // currentDrawingId() is 'DWG-001'; activeGlobal.drawingId is 'DWG-002' → mismatch → returns index 0
+      // currentDrawingId() is 'DWG-001'; activeGlobal.drawingId is 'DWG-002' → mismatch → returns -1
       expect(sharedGraphicalTakeoffApi.highlightOcrSearchResults).toHaveBeenCalledWith(
         expect.arrayContaining([expect.objectContaining({ boundingBox: expect.any(Array) })]),
-        0
+        -1
       );
     });
 
-    it('should use active index 0 when activeGlobal is out of bounds of searchResultMatches', () => {
+    it('should use active index -1 when activeGlobal is out of bounds of searchResultMatches', () => {
       const element1 = MOCK_DRAWING_OCR_RESULTS[0].ocrElements![0];
       // One match for the current drawing
       component.searchResultMatches.set([{ drawingId: 'DWG-001', element: element1 }]);
@@ -641,10 +658,10 @@ describe('SearchTextPopupComponent', () => {
       component.currentResultIndex.set(100); // searchResultMatches()[99] is undefined
       fixture.detectChanges();
 
-      // !activeGlobal is true → returns 0
+      // !activeGlobal is true → returns -1
       expect(sharedGraphicalTakeoffApi.highlightOcrSearchResults).toHaveBeenCalledWith(
         expect.arrayContaining([expect.objectContaining({ boundingBox: expect.any(Array) })]),
-        0
+        -1
       );
     });
   });
@@ -911,6 +928,26 @@ describe('SearchTextPopupComponent', () => {
       jest.useFakeTimers();
       allActiveDrawings$.next([
         createMockDrawing('no-drawing', 'No Drawing', true),
+        createMockDrawing('real-d1', 'Drawing A'),
+        createMockDrawing('real-d2', 'Drawing B'),
+      ]);
+      component.searchText.set('panel');
+      component.performSearch();
+
+      component.handleSearchAllDrawingsClick();
+      jest.runAllTimers();
+      fixture.detectChanges();
+
+      const ids = component.allDrawingsResults().map((r) => r.drawing.id);
+      expect(ids).not.toContain('no-drawing');
+    });
+
+    it('should exclude drawings with order 1000000 even when isNoDrawing is not set', () => {
+      jest.useFakeTimers();
+      // Simulate production case: isNoDrawing may be undefined on the placeholder object
+      const noDrawingPlaceholder = { ...createMockDrawing('no-drawing', 'No Drawing', false), order: 1000000 };
+      allActiveDrawings$.next([
+        noDrawingPlaceholder,
         createMockDrawing('real-d1', 'Drawing A'),
         createMockDrawing('real-d2', 'Drawing B'),
       ]);

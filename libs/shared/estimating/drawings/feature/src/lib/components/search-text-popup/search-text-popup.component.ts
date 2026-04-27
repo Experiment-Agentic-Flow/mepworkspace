@@ -198,7 +198,9 @@ export class SearchTextPopupComponent {
       }
 
       const currentId = this.currentDrawingId();
-      const realDrawings = this.allActiveDrawings().filter((d) => !d.isNoDrawing);
+      // Exclude the "No Drawing" placeholder. The selector identifies it by order === 1000000;
+      // we use the same heuristic because isNoDrawing may be undefined in runtime API responses.
+      const realDrawings = this.allActiveDrawings().filter((d) => !d.isNoDrawing && d.order !== 1000000);
       const resultsMap = new Map<string, DrawingSearchResult>();
 
       // Use the already-computed count for the current drawing.
