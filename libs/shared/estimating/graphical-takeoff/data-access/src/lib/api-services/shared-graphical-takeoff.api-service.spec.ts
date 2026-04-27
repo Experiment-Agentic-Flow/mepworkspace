@@ -802,4 +802,34 @@ describe('SharedGraphicalTakeoffApiService', () => {
       expect(drawingCompareManager.removeOverlayImage).toHaveBeenCalled();
     });
   });
+
+  describe('toggleSearchText()', () => {
+    it('should call toggleSearchText from the shared graphical takeoff facade', () => {
+      const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+      api.toggleSearchText();
+
+      expect(sharedGraphicalTakeoffFacade.toggleSearchText).toHaveBeenCalled();
+    });
+  });
+
+  describe('highlightOcrSearchResults()', () => {
+    it('should delegate to the shared graphical takeoff facade with the provided highlights and active index', () => {
+      const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+      const highlights = [{ boundingBox: [10, 20, 50, 60] as [number, number, number, number], pageNumber: 1 }];
+      const activeIndex = 0;
+
+      api.highlightOcrSearchResults(highlights, activeIndex);
+
+      expect(sharedGraphicalTakeoffFacade.highlightOcrSearchResults).toHaveBeenCalledWith(highlights, activeIndex);
+    });
+  });
+
+  describe('clearOcrSearchHighlights()', () => {
+    it('should call clearOcrSearchHighlights from the shared graphical takeoff facade', () => {
+      const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+      api.clearOcrSearchHighlights();
+
+      expect(sharedGraphicalTakeoffFacade.clearOcrSearchHighlights).toHaveBeenCalled();
+    });
+  });
 });
