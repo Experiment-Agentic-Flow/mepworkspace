@@ -84,13 +84,11 @@ describe('TakeoffItemDataSourceConfig', () => {
   mockModelsApi = {
     models$: of(<Model3D[]>[
       {
-        name: 'Model1',
         id: '12345',
         groupingDefinition: ['A', 'B'],
         activeProperties: [...mockActiveProperties],
       },
       {
-        name: 'Model2',
         id: '67890',
         groupingDefinition: ['A'],
         activeProperties: [...mockActiveProperties],
@@ -682,7 +680,7 @@ describe('TakeoffItemDataSourceConfig', () => {
         expect(result.parentId).toBeUndefined();
       });
 
-      it('should strip metadata from parent properties but preserve value, propertyType, and unit', async () => {
+      it('should strip metadata from parent properties and preserve value only for non-model properties', async () => {
         // Arrange - Properties with rich metadata that should be stripped for parent
         const rowData = {
           estimateId, // Set by onInitNewRow in component
@@ -700,14 +698,14 @@ describe('TakeoffItemDataSourceConfig', () => {
         const callArgs = (quantityTakeoffManagerFacade.addTakeoffEntry as jest.Mock).mock.calls[0][0];
         const parentItem = callArgs[0];
 
-        // propertyType is undefined because 'count'/'length' don't contain a model ID
-        // so getPropertyTypeForItemProperty returns undefined, and unit defaults to ''
-        expect(parentItem.count).toEqual({ value: 3, propertyType: undefined, unit: '' });
+        // 'count'/'length' have no model ID suffix, so propertyType can't be resolved
+        // — normalization strips to value only (no enrichment)
+        expect(parentItem.count).toEqual({ value: 3 });
         expect(parentItem.count.hasAnnotation).toBeUndefined();
         expect(parentItem.count.annotationId).toBeUndefined();
         expect(parentItem.count.quantityTakeoffId).toBeUndefined();
 
-        expect(parentItem.length).toEqual({ value: 15, propertyType: undefined, unit: '' });
+        expect(parentItem.length).toEqual({ value: 15 });
         expect(parentItem.length.quantityTakeoffId).toBeUndefined();
         expect(parentItem.length.pendingAnnotation).toBeUndefined();
       });
@@ -1051,15 +1049,16 @@ describe('TakeoffItemDataSourceConfig', () => {
         // Act
         await (ds as any).store().insert(rowData);
 
-        // Assert - Should normalize to value, propertyType, and unit for parent (strip all other properties)
+        // Assert - Should normalize to value only for parent (strip all other properties)
+        // 'count'/'customProperty' have no model ID, so no propertyType/unit enrichment
         const callArgs = (quantityTakeoffManagerFacade.addTakeoffEntry as jest.Mock).mock.calls[0][0];
         const parentItem = callArgs[0];
 
-        expect(parentItem.count).toEqual({ value: 5, propertyType: undefined, unit: '' });
+        expect(parentItem.count).toEqual({ value: 5 });
         expect(parentItem.count.hasAnnotation).toBeUndefined();
         expect(parentItem.count.annotationId).toBeUndefined();
 
-        expect(parentItem.customProperty).toEqual({ value: 'custom', propertyType: undefined, unit: '' });
+        expect(parentItem.customProperty).toEqual({ value: 'custom' });
         expect(parentItem.customProperty.metadata).toBeUndefined();
         expect(parentItem.customProperty.additionalInfo).toBeUndefined();
       });
@@ -1247,14 +1246,12 @@ describe('TakeoffItemDataSourceConfig', () => {
         // Act
         await (ds as any).store().insert(rowData);
 
-        // Assert - Should preserve property but propertyType will be undefined
+        // Assert - Should preserve property as-is when propertyType can't be resolved
         const callArgs = (quantityTakeoffManagerFacade.addTakeoffEntry as jest.Mock).mock.calls[0][0];
         const element = callArgs[0];
 
         expect(element['SomeProperty,Set_unknown-model']).toEqual({
-          value: 42,
-          propertyType: undefined, // Cannot resolve from unknown model
-          unit: '', // No unit for unknown property type
+          value: 42, // Kept as-is — no enrichment when propertyType is unresolvable
         });
       });
     });
@@ -1749,7 +1746,6 @@ describe('Property Reset', () => {
   const localMockModelsApi = {
     models$: of(<Model3D[]>[
       {
-        name: 'Model1',
         id: '12345',
         groupingDefinition: ['A', 'B'],
         activeProperties: [],
