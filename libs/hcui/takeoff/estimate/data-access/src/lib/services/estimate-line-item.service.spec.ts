@@ -958,7 +958,7 @@ describe('EstimateLineItemService', () => {
 
       const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
       const req = httpTestingController.expectOne(
-        `${estimateLineItemURI}/v2/estimatelineitem/records/annotationGroupIds?AnnotationGroupIds=${annotationGroupIds[0]}&AnnotationGroupIds=${annotationGroupIds[1]}&EstimateId=${estimateId}`
+        `${estimateLineItemURI}/v1/${estimateId}/view/annotated-lines?AnnotationGroupIds=${annotationGroupIds[0]}&AnnotationGroupIds=${annotationGroupIds[1]}&EstimateId=${estimateId}`
       );
       expect(req.request.method).toEqual('GET');
     });
