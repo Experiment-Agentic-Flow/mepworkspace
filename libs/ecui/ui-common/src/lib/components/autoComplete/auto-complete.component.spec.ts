@@ -84,24 +84,27 @@ describe(AutoCompleteComponent.name, () => {
     fixture.detectChanges();
   });
 
-  it("should create", () => {
-    expect(component).toBeDefined();
+  describe('component creation', () => {
+    it("should create", () => { // COVERAGE_ONLY
+      expect(component).toBeDefined();
+    });
+
+    it('should have required elements', () => {
+      expect(component.textInput).toBeDefined();
+      expect(component.searchProvider).toBeDefined();
+      expect((component.searchProvider as UnitSearchProvider).hasItems).toBeTruthy();
+
+      const helper = new TestHelper(fixture.debugElement);
+      expect(helper.mustHaveIds([`${component.id}Bar`, `${component.id}Button`, `${component.id}DropDown`, `${component.id}Input`])).toEqual([]);
+      expect(helper.cantHaveIds([`${component.id}Error`])).toEqual([]);
+
+      const input = helper.getById<HTMLInputElement>(`${component.id}Input`);
+      expect(input.placeholder).toBe(component.placeHolder);
+    });
   });
 
-  it('should have required elements', () => {
-    expect(component.textInput).toBeDefined();
-    expect(component.searchProvider).toBeDefined();
-    expect((component.searchProvider as UnitSearchProvider).hasItems).toBeTruthy();
-
-    const helper = new TestHelper(fixture.debugElement);
-    expect(helper.mustHaveIds([`${component.id}Bar`, `${component.id}Button`, `${component.id}DropDown`, `${component.id}Input`])).toEqual([]);
-    expect(helper.cantHaveIds([`${component.id}Error`])).toEqual([]);
-
-    const input = helper.getById<HTMLInputElement>(`${component.id}Input`);
-    expect(input.placeholder).toBe(component.placeHolder);
-  });
-
-  it('on textinput KeyUp', () => {
+  describe('onKeyUp', () => {
+    it('on textinput KeyUp', () => {
     component.textInput.value = "";
     component.shouldGetSuggestions = false;
     const gotSuggestionsSpy = jest.spyOn(component,'gotSuggestions' as any);
@@ -142,7 +145,7 @@ describe(AutoCompleteComponent.name, () => {
     component.restrictedSpecialCharacter = /[/^|"<>{}\\]/;
     component.fieldName = 'Test';
     component.specialCharacterErrorCode = 'fieldMustBeSpecial3';
-    component.specialCharacterErrorArgs = '/^{}\\"<>|';
+    component.specialCharacterErrorArgs = '/^{}\"<>|';
     
     component.onKeyUp({key: KeyboardEventKey.ArrowUp} as KeyboardEvent);
     component.onKeyUp({key: KeyboardEventKey.Escape} as KeyboardEvent);
@@ -150,30 +153,9 @@ describe(AutoCompleteComponent.name, () => {
     component.onKeyUp({key: ">"} as KeyboardEvent);
     fixture.detectChanges();
     expect(component.textInput.errorCode).toBe('fieldMustBeSpecial3');
-  })
-
-  it('ngAfterViewInit', () => {
-
-    component.textInput.value = "abc"
-    component.id = "ac";
-    component.tabPressed = false;
-    component.searchProvider.suggested.emit("ac");
-    component.ngAfterViewInit();
-    expect(component.tabPressed).toBeFalsy();
-
-    component.id = "ace";
-    component.tabPressed = true;
-    component.searchProvider.suggested.emit("abc")
-    component.ngAfterViewInit();
-    expect(component.searchProvider.suggested).toBeDefined();
-
-    component.searchProvider = undefined;
-    component.ngAfterViewInit();
-    expect(component.searchProvider).toBeUndefined();
-
     })
 
-  it('should show error when no matches found', () => {
+    it('should show error when no matches found', () => {
     component.textInput.setValueDirect("a");
     component.textInput.userTypedSinceLastCommit = true;
     component.onKeyDown({ code: 'a' } as KeyboardEvent);
@@ -193,9 +175,34 @@ describe(AutoCompleteComponent.name, () => {
     component.onKeyUp({ key: KeyboardEventKey.Enter } as KeyboardEvent);
     fixture.detectChanges();
     expect(component.textInput.hasError).toBeTruthy();
+    })
   });
 
-  it('on text input KeyDown', () => {
+  describe('ngAfterViewInit', () => {
+    it('ngAfterViewInit', () => {
+
+    component.textInput.value = "abc"
+    component.id = "ac";
+    component.tabPressed = false;
+    component.searchProvider.suggested.emit("ac");
+    component.ngAfterViewInit();
+    expect(component.tabPressed).toBeFalsy();
+
+    component.id = "ace";
+    component.tabPressed = true;
+    component.searchProvider.suggested.emit("abc")
+    component.ngAfterViewInit();
+    expect(component.searchProvider.suggested).toBeDefined();
+
+    component.searchProvider = undefined;
+    component.ngAfterViewInit();
+    expect(component.searchProvider).toBeUndefined();
+
+    })
+  });
+
+  describe('onKeyDown', () => {
+    it('on text input KeyDown', () => {
     component.keyIndex = -1;
     component.tabPressed = true;
     component.onKeyDown({key: KeyboardEventKey.Enter} as KeyboardEvent)
@@ -227,7 +234,8 @@ describe(AutoCompleteComponent.name, () => {
     expect(component.onKeyDown({key: KeyboardEventKey.Space} as KeyboardEvent)).toBeUndefined();
   });
 
-  it('should get focus', () => {
+  describe('onFocus', () => {
+    it('should get focus', () => {
     component.focusEventAutoComplete = undefined;
     component.textInput.value = 'a';
     component.searchProvider.suggestions.push('a');
@@ -288,19 +296,22 @@ describe(AutoCompleteComponent.name, () => {
     component.textInput.value = 'test';
     component.onBlurDropdown();
     expect(component.textInput.errorCode).toBe("noMatchesFound");
+    })
+  });
 
-  })
-
-  it('should not close when dropdown is focused', () => {
+  describe('onMouseDownList', () => {
+    it('should not close when dropdown is focused', () => {
     const spy = jest.spyOn(component.suggestionEntered,'emit')
     component.usedByFlexGrid = true;
     component.onKeyDown({ key: KeyboardEventKey.ArrowDown, stopPropagation: ()=>{}, preventDefault: ()=>{} } as KeyboardEvent);
     //component.dropdownFocused = false; // overriding this with false causes suggestionEntered to be called in onMouseDownList
     component.onMouseDownList({} as MouseEvent);
     expect(spy).not.toHaveBeenCalled();
-  })
+    })
+  });
 
-  it('should get correct background color', () => {
+  describe('backgroundColor', () => {
+    it('should get correct background color', () => {
     let backgroundColor = component.backgroundColor;
     expect(component.backgroundColor).toBe('white');
 
@@ -321,9 +332,11 @@ describe(AutoCompleteComponent.name, () => {
     component.overrideCss = false;
     inputDivHeight = component.inputDivHeight;
     expect(inputDivHeight).toBe("48px");
+    })
   });
 
-  it('should select suggestion and hide dropdown with onKeyDownItem', () => {
+  describe('onKeyDownItem', () => {
+    it('should select suggestion and hide dropdown with onKeyDownItem', () => {
     let e: WheelEvent;
     let item: ISearchType;
     const provider = new UnitSearchProvider();
@@ -371,9 +384,11 @@ describe(AutoCompleteComponent.name, () => {
     component.onKeyDownItem({ key: KeyboardEventKey.Tab, shiftKey:true } as KeyboardEvent, item);
 
     expect(spy).toHaveBeenCalled();
+    })
   });
 
-  it('on Right Icon Click', () => {
+  describe('onRightIconClick', () => {
+    it('on Right Icon Click', () => {
     component.visible = false;
     component.onRightIconClick();
     fixture.detectChanges();
@@ -388,15 +403,19 @@ describe(AutoCompleteComponent.name, () => {
     component.visible = true;
     component.onRightIconClick();
     expect(component.visible).toBeTruthy();
+    })
   });
 
-  it('on BsDropdown',()=>{
+  describe('onBsDropdown', () => {
+    it('on BsDropdown',()=>{
     const spy = jest.spyOn(component.dropdownChanged,'emit');
     component.onBsDropdown(true);
     expect(spy).toHaveBeenCalled();
+    })
   });
 
-  it('initializer',()=>{
+  describe('initializer', () => {
+    it('initializer',()=>{
     component.autoFocus = true;
     component.initializer();
     expect(document.getElementById(`${component.id}Input`).focus).toBeTruthy();
@@ -405,38 +424,48 @@ describe(AutoCompleteComponent.name, () => {
     component.initializer();
     expect(document.getElementById(`${component.id}Input`)).toBeNull();
 
+    })
   });
 
-  it('on editing Complete',()=>{
+  describe('editingCompleted', () => {
+    it('on editing Complete',()=>{
     const spy = jest.spyOn(component.editingComplete,'emit')
     component.editingCompleted();
     expect(spy).toHaveBeenCalled();
+    })
   });
 
-  it('should disable suggestion and hide dropdown when all are disabled',()=>{
+  describe('suggestions', () => {
+    it('should disable suggestion and hide dropdown when all are disabled',()=>{
     let suggestion = component.suggestions;
     expect(component.suggestions).toBeTruthy();
 
     component.disabled = true;
     suggestion = component.suggestions;
     expect(component.suggestions).toBeUndefined();
+    })
   });
 
-  it('on blur, TextInput should not be focused',()=>{
+  describe('onBlurTextInput', () => {
+    it('on blur, TextInput should not be focused',()=>{
     component.onBlurTextInput();
     expect(component.textInput.focused).toBeFalsy();
+    })
   });
 
-  it('Text Selection',()=>{
+  describe('isTextSelected', () => {
+    it('Text Selection',()=>{
     const elem = document.createElement('div') as HTMLInputElement;
     elem.selectionStart = undefined;
     component.isTextSelected(elem)
 
     elem.selectionStart = 1;
     expect(component.isTextSelected(elem)).toBeFalsy();
+    })
   });
 
-  it('on Key Up Item, prevent event propagation',()=>{
+  describe('onKeyUpItem', () => {
+    it('on Key Up Item, prevent event propagation',()=>{
     component.escapeKeyReverts = true;
     let event = { key: KeyboardEventKey.Escape, stopPropagation: ()=>{}, preventDefault: ()=>{} } as KeyboardEvent;
     const spy1 = jest.spyOn(component.textInput,'revertToOriginal');
@@ -456,9 +485,11 @@ describe(AutoCompleteComponent.name, () => {
     expect(spy).toHaveBeenCalled();
     expect(stopPropagationSpy).toHaveBeenCalled();
 
+    });
   });
 
-  it('select Suggestion',()=>{
+  describe('selectSuggestion', () => {
+    it('select Suggestion',()=>{
     let item: ISearchType;
     const unit = new UnitDto();
     unit.id= '2';
@@ -472,29 +503,39 @@ describe(AutoCompleteComponent.name, () => {
     expect(component.isSelected).toBeTruthy();
     expect(component.textInput.errorCode).toEqual('');
 
-  })
+    })
+  });
 
-  it('On Destroy, remove errorcode',()=>{
+  describe('OnDestroy', () => {
+    it('On Destroy, remove errorcode',()=>{
     component.OnDestroy();
     expect(component.textInput.errorCode).toEqual('');
-  });
-  it('checkForClosed',()=>{
-    component.textInput.focused = false;
-    component.dropdownFocused = false;
-    component.checkForClosed();
-    expect(component.textInput.errorCode).toEqual('')
+    })
   });
 
-  it('onFocusOut',()=>{
+  describe('checkForClosed', () => {
+    it('checkForClosed',()=>{
+      component.textInput.focused = false;
+      component.dropdownFocused = false;
+      component.checkForClosed();
+      expect(component.textInput.errorCode).toEqual('')
+    });
+  });
+
+  describe('onFocusOut', () => {
+    it('onFocusOut',()=>{
       component.usedByFlexGrid= false;
       component.dropdownFocused = false;
       component.onFocusOut({} as FocusEvent);
       expect(component.textInput.errorCode).toEqual('')
+    });
   });
 
-  it('textInputClick',()=>{
+  describe('textInputClick', () => {
+    it('textInputClick',()=>{
     component.textInputClick();
     expect(component.tabPressed).toBeFalsy();
+    });
   });
 
   afterAll(() => {

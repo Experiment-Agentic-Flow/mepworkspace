@@ -36,29 +36,35 @@ describe('ChipLiteDeleteComponent', () => {
     fixture.detectChanges();
   });
 
-  it("can delete", () => {
+  describe('executeDelete', () => {
+    it('should emit delete event when executeDelete is called', () => {
       const spy = jest.spyOn(component.delete, 'emit');
       component.executeDelete();
       expect(spy).toHaveBeenCalled();
-  });
-  
-  it("can handle keyup Enter", () => { 
-    const spy = jest.spyOn(component.delete, 'emit'); 
-    component.onKeyUp({ key: KeyboardEventKey.Enter } as KeyboardEvent,); 
-    fixture.detectChanges(); 
-    expect(spy).toHaveBeenCalled(); 
+    });
   });
 
-  it("can handle keyup Space", () => { 
-    const spy = jest.spyOn(component.delete, 'emit'); 
-    component.onKeyUp({ key: KeyboardEventKey.Space } as KeyboardEvent,); 
-    fixture.detectChanges(); 
-    expect(spy).toHaveBeenCalled();
+  describe('onKeyUp', () => {
+    it('should emit delete event when Enter key is pressed', () => {
+      const spy = jest.spyOn(component.delete, 'emit'); 
+      component.onKeyUp({ key: KeyboardEventKey.Enter } as KeyboardEvent,); 
+      fixture.detectChanges(); 
+      expect(spy).toHaveBeenCalled(); 
+    });
+
+    it('should emit delete event when Space key is pressed', () => {
+      const spy = jest.spyOn(component.delete, 'emit'); 
+      component.onKeyUp({ key: KeyboardEventKey.Space } as KeyboardEvent,); 
+      fixture.detectChanges(); 
+      expect(spy).toHaveBeenCalled();
+    });
+
+    it('should not emit delete event when a non-activation key is pressed', () => {
+      const spy = jest.spyOn(component.delete, 'emit'); 
+      component.onKeyUp({ key: KeyboardEventKey.Tab } as KeyboardEvent,); 
+      fixture.detectChanges(); 
+      expect(spy).not.toHaveBeenCalled(); 
+    });
   });
-  it("else part for keyup", () => { 
-    const spy = jest.spyOn(component.delete, 'emit'); 
-    component.onKeyUp({ key: KeyboardEventKey.Tab } as KeyboardEvent,); 
-    fixture.detectChanges(); 
-    expect(spy).not.toHaveBeenCalled(); 
-  });
+
 });

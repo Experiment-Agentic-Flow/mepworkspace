@@ -125,69 +125,74 @@ import { ViewColumnInfo } from "./view-info";
   }
 
 describe('FlexGridUpdatableWrapper', () => {
-    it('should be created', () => {
-        const viewState = new ViewState();
-        const flexGridUpdatableWrapper = new FlexGridUpdatableWrapper(undefined, viewState);
 
-        expect(flexGridUpdatableWrapper).toBeTruthy();
+    describe('component creation', () => {
+      it('should be created', () => { // COVERAGE_ONLY
+          const viewState = new ViewState();
+          const flexGridUpdatableWrapper = new FlexGridUpdatableWrapper(undefined, viewState);
+
+          expect(flexGridUpdatableWrapper).toBeTruthy();
+      });
     });
 
-    it('should handle columns', () => {
-        const viewState = new ViewState();
-        const flexGridUpdatableWrapper = new FlexGridUpdatableWrapper(undefined, viewState);
+    describe('general', () => {
+      it('should handle columns', () => {
+          const viewState = new ViewState();
+          const flexGridUpdatableWrapper = new FlexGridUpdatableWrapper(undefined, viewState);
 
-        const column = new ViewColumnInfo("test", "Test", DataType.Number);
-        const wjColumn = new ViewColumn();
-        FlexGridUpdatableWrapper.loadFlexGridColumn(wjColumn, column);
-        expect(wjColumn.name).toBe(column.fieldName);
-        expect(wjColumn.dataType).toBe(column.dataType);
+          const column = new ViewColumnInfo("test", "Test", DataType.Number);
+          const wjColumn = new ViewColumn();
+          FlexGridUpdatableWrapper.loadFlexGridColumn(wjColumn, column);
+          expect(wjColumn.name).toBe(column.fieldName);
+          expect(wjColumn.dataType).toBe(column.dataType);
 
-        column.hidden = true;
-        column.visible = false;
-        column.label = undefined;
-        FlexGridUpdatableWrapper.loadFlexGridColumn(wjColumn, column);
+          column.hidden = true;
+          column.visible = false;
+          column.label = undefined;
+          FlexGridUpdatableWrapper.loadFlexGridColumn(wjColumn, column);
 
-        flexGridUpdatableWrapper.currentItem = { id: '1'};
-        expect(flexGridUpdatableWrapper.currentItem).toBeUndefined();
+          flexGridUpdatableWrapper.currentItem = { id: '1'};
+          expect(flexGridUpdatableWrapper.currentItem).toBeUndefined();
 
-        flexGridUpdatableWrapper.setFrozenColumns(1);
-        expect(flexGridUpdatableWrapper.getFrozenColumns()).toEqual(0);
+          flexGridUpdatableWrapper.setFrozenColumns(1);
+          expect(flexGridUpdatableWrapper.getFrozenColumns()).toEqual(0);
 
-        flexGridUpdatableWrapper.removeRowsByIndexes(undefined);
-        flexGridUpdatableWrapper.updateFooterRow(undefined);
-        flexGridUpdatableWrapper.invalidate(true);
-        flexGridUpdatableWrapper.updateRows(undefined);
+          flexGridUpdatableWrapper.removeRowsByIndexes(undefined);
+          flexGridUpdatableWrapper.updateFooterRow(undefined);
+          flexGridUpdatableWrapper.invalidate(true);
+          flexGridUpdatableWrapper.updateRows(undefined);
 
-        column.label = undefined;
-        FlexGridUpdatableWrapper.loadFlexGridColumn(wjColumn, column);
+          column.label = undefined;
+          FlexGridUpdatableWrapper.loadFlexGridColumn(wjColumn, column);
 
-        column.hidden = true;
-        column.visible = false;
-        FlexGridUpdatableWrapper.loadFlexGridColumn(wjColumn, column);
+          column.hidden = true;
+          column.visible = false;
+          FlexGridUpdatableWrapper.loadFlexGridColumn(wjColumn, column);
+      });
+
+      it('Set and Get parameters',()=>{
+          const viewState = new ViewState();
+          const flexGridUpdatableWrapper = new FlexGridUpdatableWrapper(undefined, viewState);
+          flexGridUpdatableWrapper.numberOfPaddingRows = 3;
+          flexGridUpdatableWrapper.setFrozenColumns(4);
+          expect(flexGridUpdatableWrapper.getFrozenColumns()).toEqual(0);
+          expect(viewState.getColumns()).toBeDefined();
+          expect(viewState.getViewTable()).toBeTruthy();
+
+          flexGridUpdatableWrapper.currentItem = { id: '1'};
+          expect(flexGridUpdatableWrapper.currentItem).toBeUndefined();
+
+          expect(flexGridUpdatableWrapper.isGroupRow(new ViewRow())).toBeFalsy();
+
+          flexGridUpdatableWrapper.autoSizeColumnHeaders()
+          expect(flexGridUpdatableWrapper.getSelectedRowIndexes()).toEqual([]);
+          expect(flexGridUpdatableWrapper.getSelectedColumns()).toEqual([]);
+          expect(flexGridUpdatableWrapper.getSelectedColumnIndexes()).toEqual([]);
+      });
     });
 
     afterAll(() => {
       TestBed.resetTestingModule();
-    });
-
-    it('Set and Get parameters',()=>{
-        const viewState = new ViewState();
-        const flexGridUpdatableWrapper = new FlexGridUpdatableWrapper(undefined, viewState);
-        flexGridUpdatableWrapper.numberOfPaddingRows = 3;
-        flexGridUpdatableWrapper.setFrozenColumns(4);
-        expect(flexGridUpdatableWrapper.getFrozenColumns()).toEqual(0);
-        expect(viewState.getColumns()).toBeDefined();
-        expect(viewState.getViewTable()).toBeTruthy();
-
-        flexGridUpdatableWrapper.currentItem = { id: '1'};
-        expect(flexGridUpdatableWrapper.currentItem).toBeUndefined();
-
-        expect(flexGridUpdatableWrapper.isGroupRow(new ViewRow())).toBeFalsy();
-
-        flexGridUpdatableWrapper.autoSizeColumnHeaders()
-        expect(flexGridUpdatableWrapper.getSelectedRowIndexes()).toEqual([]);
-        expect(flexGridUpdatableWrapper.getSelectedColumns()).toEqual([]);
-        expect(flexGridUpdatableWrapper.getSelectedColumnIndexes()).toEqual([]);
     });
 
     describe('resetNumberOfPaddingRows', () => {
@@ -400,7 +405,7 @@ describe('FlexGridUpdatableWrapper', () => {
         });
     });
 
-    describe('setSelectionToColumn/Range',()=> {
+    describe('setSelectionToColumnRange',()=> {
         const viewState = new ViewState();
         const flexGridMock = new FlexGridMock();
         const flexGridUpdatableWrapper = new FlexGridUpdatableWrapper(flexGridMock as unknown as FlexGrid, viewState);
@@ -420,6 +425,16 @@ describe('FlexGridUpdatableWrapper', () => {
 
             flexGridUpdatableWrapper.setSelectionToColumnRange(1, 3, true);
             expect(spyScroll).toHaveBeenCalledTimes(3);
+        });
+    });
+
+    describe('setSelectionToColumn',()=> {
+        const viewState = new ViewState();
+        const flexGridMock = new FlexGridMock();
+        const flexGridUpdatableWrapper = new FlexGridUpdatableWrapper(flexGridMock as unknown as FlexGrid, viewState);
+
+        beforeEach(() => {
+            jest.clearAllMocks();
         });
 
         it('should setSelectionToColumn', () => {

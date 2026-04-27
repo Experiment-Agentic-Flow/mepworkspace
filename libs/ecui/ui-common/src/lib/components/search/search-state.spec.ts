@@ -7,33 +7,43 @@ describe(SearchState.name, () => {
     component = new SearchState();
   });
 
-  it("should onToggleSearchClicked", () => {
-    component.showSearch = false;
-    component.onToggleSearchClicked();
-    expect(component.showSearch).toBe(true);
+  describe('onToggleSearchClicked', () => {
+    it('should toggle showSearch when onToggleSearchClicked is called', () => {
+      component.showSearch = false;
+      component.onToggleSearchClicked();
+      expect(component.showSearch).toBe(true);
+    });
   });
 
-  it("should addToRecentText", () => {
-    component.recentTexts = ["hello", "goodbye"];
-    component.addToRecentText("goodbye");
-    expect(component.recentTexts[0]).toBe("goodbye");
+  describe('addToRecentText', () => {
+    it('should move existing recent text to top when adding duplicate', () => {
+      component.recentTexts = ["hello", "goodbye"];
+      component.addToRecentText("goodbye");
+      expect(component.recentTexts[0]).toBe("goodbye");
+    });
   });
 
-  it("should onMatchCaseClicked", () => {
-    component.matchCase = false;
-    component.onMatchCaseClicked();
-    expect(component.matchCase).toBeTruthy();
+  describe('onMatchCaseClicked', () => {
+    it('should toggle matchCase when onMatchCaseClicked is called', () => {
+      component.matchCase = false;
+      component.onMatchCaseClicked();
+      expect(component.matchCase).toBeTruthy();
+    });
   });
 
-  it("should onMatchWholeWordClick", () => {
-    component.matchWholeWord = false;
-    component.onMatchWholeWordClicked();
-    expect(component.matchWholeWord).toBeTruthy();
+  describe('onMatchWholeWordClicked', () => {
+    it('should toggle matchWholeWord when onMatchWholeWordClicked is called', () => {
+      component.matchWholeWord = false;
+      component.onMatchWholeWordClicked();
+      expect(component.matchWholeWord).toBeTruthy();
+    });
   });
 
-  it("should onSearchedTextChanged", () => {
-    component.searchInputText = "";
-    component.onSearchedTextChanged("hello");
-    expect(component.searchInputText).toBe("hello");
+  describe('onSearchedTextChanged', () => {
+    it('should update searchInputText when onSearchedTextChanged is called', () => {
+      component.searchInputText = "";
+      component.onSearchedTextChanged("hello");
+      expect(component.searchInputText).toBe("hello");
+    });
   });
 });

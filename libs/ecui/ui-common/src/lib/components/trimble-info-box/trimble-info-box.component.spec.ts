@@ -29,7 +29,7 @@ describe('TrimbleInfoBoxComponent', () => {
     .compileComponents();
   });
 
-  describe('template', () => {
+  describe('visible', () => {
     it('should only display the info box while being flagged to be visible', () => {
 
       const fixture: ComponentFixture<TrimbleInfoBoxComponent> = TestBed.createComponent(TrimbleInfoBoxComponent);
@@ -45,7 +45,9 @@ describe('TrimbleInfoBoxComponent', () => {
 
       expect(infoBox).toBeNull();
     });
+  });
 
+  describe('headerText', () => {
     it('should customise the header text', ()=> {
 
       const fixture: ComponentFixture<TrimbleInfoBoxComponent> = TestBed.createComponent(TrimbleInfoBoxComponent);
@@ -56,7 +58,9 @@ describe('TrimbleInfoBoxComponent', () => {
       const headerTextElement = fixture.debugElement.nativeElement.querySelector("[data-test='header-text']");
       expect(headerTextElement.innerHTML).toBe('header text');
     });
+  });
 
+  describe('isExpanded$', () => {
     it('should only display the show details link while the details are collapsed', ()=> {
 
       const fixture: ComponentFixture<TrimbleInfoBoxComponent> = TestBed.createComponent(TrimbleInfoBoxComponent);
@@ -92,6 +96,19 @@ describe('TrimbleInfoBoxComponent', () => {
       expect(hideDetailsLink).toBeNull();
     });
 
+    it('should apply the expanded class when the box is expanded', ()=> {
+
+      const fixture: ComponentFixture<TrimbleInfoBoxComponent> = TestBed.createComponent(TrimbleInfoBoxComponent);
+      fixture.componentInstance.isExpanded$ = new BehaviorSubject(true);
+      fixture.componentInstance.visible = true;
+      fixture.detectChanges();
+
+      const box = fixture.debugElement.query(By.css('.info-box'));
+      expect(box.classes['info-box-expanded']).toBeTruthy();
+    });
+  });
+
+  describe('boxType', () => {
     it('should apply the default stripe class by when the box type is not set', ()=> {
 
       const fixture: ComponentFixture<TrimbleInfoBoxComponent> = TestBed.createComponent(TrimbleInfoBoxComponent);
@@ -134,16 +151,6 @@ describe('TrimbleInfoBoxComponent', () => {
       const box = fixture.debugElement.query(By.css('.info-box'));
       expect(box.classes['info-box-stripe-error']).toBeTruthy();
     });
-
-    it('should apply the expanded class when the box is expanded', ()=> {
-
-      const fixture: ComponentFixture<TrimbleInfoBoxComponent> = TestBed.createComponent(TrimbleInfoBoxComponent);
-      fixture.componentInstance.isExpanded$ = new BehaviorSubject(true);
-      fixture.componentInstance.visible = true;
-      fixture.detectChanges();
-
-      const box = fixture.debugElement.query(By.css('.info-box'));
-      expect(box.classes['info-box-expanded']).toBeTruthy();
-    });
   });
+
 });

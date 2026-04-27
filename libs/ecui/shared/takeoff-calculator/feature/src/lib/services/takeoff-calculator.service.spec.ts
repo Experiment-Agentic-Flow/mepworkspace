@@ -31,72 +31,80 @@ describe('TakeoffCalculatorService', () => {
     service = TestBed.inject(TakeoffCalculatorService);
   });
 
-  it('should be created', () => {
-    expect(service).toBeTruthy();
+  describe('service creation', () => {
+    it('should be created', () => { // COVERAGE_ONLY
+      expect(service).toBeTruthy();
+    });
   });
 
-  it('should store value with key to storage and emit the same to subject', () => {
-    const key = TakeoffCalculatorMessageKey.Add;
-    const data = { value: { id: '1' } };
-    const expectedData = JSON.stringify(data);
+  describe('store', () => {
+    it('should store value with key to storage and emit the same to subject', () => {
+      const key = TakeoffCalculatorMessageKey.Add;
+      const data = { value: { id: '1' } };
+      const expectedData = JSON.stringify(data);
 
-    service = TestBed.inject(TakeoffCalculatorService);
+      service = TestBed.inject(TakeoffCalculatorService);
 
-    service.store(key, data);
+      service.store(key, data);
 
-    expect(localStorage.getItem(key)).toEqual(expectedData);
+      expect(localStorage.getItem(key)).toEqual(expectedData);
+    });
   });
 
-  it('should clear value by key from storage and emit the same to subject', () => {
-    const key = TakeoffCalculatorMessageKey.Add;
-    const expectedData = null;
+  describe('clear', () => {
+    it('should clear value by key from storage and emit the same to subject', () => {
+      const key = TakeoffCalculatorMessageKey.Add;
+      const expectedData = null;
 
-    service = TestBed.inject(TakeoffCalculatorService);
+      service = TestBed.inject(TakeoffCalculatorService);
 
-    service.clear(key);
+      service.clear(key);
 
-    expect(localStorage.getItem(key)).toEqual(expectedData);
+      expect(localStorage.getItem(key)).toEqual(expectedData);
+    });
   });
 
-  it('should call back storageEventListener with takeoffQuantity result key and value', () => {
-    const expectedData = { key: TakeoffCalculatorMessageKey.Add, value: { id: '1' }};
-    let changes1: any;
+  describe('storageEventListener', () => {
+    it('should call back storageEventListener with takeoffQuantity result key and value', () => {
+      const expectedData = { key: TakeoffCalculatorMessageKey.Add, value: { id: '1' }};
+      let changes1: any;
 
-    service.changes$.subscribe((changes) => {
-      changes1 = changes;
+      service.changes$.subscribe((changes) => {
+        changes1 = changes;
+      });
+
+      service.storageEventListener({ key: TakeoffCalculatorMessageKey.Add, newValue: JSON.stringify({ id: '1' }) });
+
+      expect(changes1).toEqual(expectedData);
     });
 
-    service.storageEventListener({ key: TakeoffCalculatorMessageKey.Add, newValue: JSON.stringify({ id: '1' }) });
+    it('should call back storageEventListener with MoveToNextItem true', () => {
+      const value = JSON.stringify(true);
+      const expectedData = { key: TakeoffCalculatorMessageKey.MoveToNextItem, value: true };
+      let changes1: any;
 
-    expect(changes1).toEqual(expectedData);
-  });
+      service.changes$.subscribe((changes) => {
+        changes1 = changes;
+      });
 
-  it('should call back storageEventListener with MoveToNextItem true', () => {
-    const value = JSON.stringify(true);
-    const expectedData = { key: TakeoffCalculatorMessageKey.MoveToNextItem, value: true };
-    let changes1: any;
+      service.storageEventListener({ key: TakeoffCalculatorMessageKey.MoveToNextItem, newValue: value });
 
-    service.changes$.subscribe((changes) => {
-      changes1 = changes;
+      expect(changes1).toEqual(expectedData);
     });
 
-    service.storageEventListener({ key: TakeoffCalculatorMessageKey.MoveToNextItem, newValue: value });
+    it('should call back storageEventListener with MoveToNextItem false', () => {
+      const value = JSON.stringify(false);
+      const expectedData = { key: TakeoffCalculatorMessageKey.MoveToNextItem, value: false };
+      let changes1: any;
 
-    expect(changes1).toEqual(expectedData);
-  });
+      service.changes$.subscribe((changes) => {
+        changes1 = changes;
+      });
 
-  it('should call back storageEventListener with MoveToNextItem false', () => {
-    const value = JSON.stringify(false);
-    const expectedData = { key: TakeoffCalculatorMessageKey.MoveToNextItem, value: false };
-    let changes1: any;
+      service.storageEventListener({ key: TakeoffCalculatorMessageKey.MoveToNextItem, newValue: value });
 
-    service.changes$.subscribe((changes) => {
-      changes1 = changes;
+      expect(changes1).toEqual(expectedData);
     });
-
-    service.storageEventListener({ key: TakeoffCalculatorMessageKey.MoveToNextItem, newValue: value });
-
-    expect(changes1).toEqual(expectedData);
   });
 
   // it('should call back storageEventListener with variable key and value', () => {

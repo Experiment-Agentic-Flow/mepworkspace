@@ -50,7 +50,7 @@ export async function alterCompBeforeEachAsync() {
   }).compileComponents();
 }
 
-describe(AlternateComponent.name + ' part 1', () => {
+describe('AlternateComponent', () => {
   let component: AlternateComponent;
   let fixture: ComponentFixture<AlternateComponent>;
   let estimate: Estimate;
@@ -67,44 +67,48 @@ describe(AlternateComponent.name + ' part 1', () => {
     fixture.detectChanges();
   });
 
-  it("should load WBSes and alternate", () => {
-    expect(component.selectedWbsHierarchyId).toBeFalsy();
+  describe('general', () => {
+    it("should load WBSes and alternate", () => {
+      expect(component.selectedWbsHierarchyId).toBeFalsy();
 
-    let wbsHierarchy = estimate.wbsHierarchies.getById("hierId1");
-    wbsHierarchy.wbsTypes[0].wbsItems.getById('wbsItemId1').wbsItemFlags = WbsItemFlags.IsUnassignedWbs;
+      let wbsHierarchy = estimate.wbsHierarchies.getById("hierId1");
+      wbsHierarchy.wbsTypes[0].wbsItems.getById('wbsItemId1').wbsItemFlags = WbsItemFlags.IsUnassignedWbs;
 
-    component.wbsHierarchies = [wbsHierarchy];
-    component.alternateWbsTypeIds = [wbsHierarchy.id];
-    expect(component.wbsHierarchiesPlusEmpty.length).toBe(2);
-    expect(component.selectedWbsHierarchyId).toBe(wbsHierarchy.id);
+      component.wbsHierarchies = [wbsHierarchy];
+      component.alternateWbsTypeIds = [wbsHierarchy.id];
+      expect(component.wbsHierarchiesPlusEmpty.length).toBe(2);
+      expect(component.selectedWbsHierarchyId).toBe(wbsHierarchy.id);
 
-    component.onItemsChecked([{id: 'hierId1', checked: true}]);
+      component.onItemsChecked([{id: 'hierId1', checked: true}]);
 
-    const spy = spyOn(component.openWbsItems, 'emit');
-    component.editTable();
-    expect(spy).toHaveBeenCalled();
+      const spy = spyOn(component.openWbsItems, 'emit');
+      component.editTable();
+      expect(spy).toHaveBeenCalled();
 
-    component.changeTable();
-    component.closeChangeTableModal('hierId1');
+      component.changeTable();
+      component.closeChangeTableModal('hierId1');
 
-    wbsHierarchy = estimate.wbsHierarchies.getById("hierId2");
-    component.wbsHierarchies = [wbsHierarchy];
-    component.alternateWbsTypeIds = [wbsHierarchy.id];
+      wbsHierarchy = estimate.wbsHierarchies.getById("hierId2");
+      component.wbsHierarchies = [wbsHierarchy];
+      component.alternateWbsTypeIds = [wbsHierarchy.id];
+    });
   });
 
-  it("should select alternate", () => {
-    const wbsHierarchy = estimate.wbsHierarchies.getById("hierId1");
+  describe('selectedWbsHierarchyIdChanged', () => {
+    it("should select alternate", () => { // COVERAGE_ONLY
+      const wbsHierarchy = estimate.wbsHierarchies.getById("hierId1");
 
-    component.wbsHierarchies = estimate.wbsHierarchies.getAll();
-    component.alternateWbsTypeIds = [wbsHierarchy.id];
-    fixture.detectChanges();
+      component.wbsHierarchies = estimate.wbsHierarchies.getAll();
+      component.alternateWbsTypeIds = [wbsHierarchy.id];
+      fixture.detectChanges();
 
-    component.selectedWbsHierarchyIdChanged("hierId2");
-    expect(component.selectedWbsHierarchyId).toBe("hierId2");
-    component.selectedWbsHierarchyIdChanged("hierId2");  // Coverage
+      component.selectedWbsHierarchyIdChanged("hierId2");
+      expect(component.selectedWbsHierarchyId).toBe("hierId2");
+      component.selectedWbsHierarchyIdChanged("hierId2");
 
-    component.selectedWbsHierarchyIdChanged("");
-    expect(component.selectedWbsHierarchyId).toBe("");
+      component.selectedWbsHierarchyIdChanged("");
+      expect(component.selectedWbsHierarchyId).toBe("");
+    });
   });
 });
 

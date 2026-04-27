@@ -23,7 +23,7 @@ import { WbsHierarchy } from '@hcworkspace/ecui/shared/work-breakdown-structures
 describe('WbsItemsContainerComponent', () => {
   let component: WbsItemsContainerComponent;
   let fixture: ComponentFixture<WbsItemsContainerComponent>;
-  let wbsHierarchy = WbsHierarchy.createSimpleHierarchy("wh1");
+  let wbsHierarchy = WbsHierarchy.createSimpleHierarchy('wh1');
   
   const unitRepositoryStub = <any>{
     getUnits: () => {
@@ -72,16 +72,20 @@ describe('WbsItemsContainerComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  describe('component creation', () => {
+    it('should create', () => { // COVERAGE_ONLY
+      expect(component).toBeTruthy();
 
-    // else part for code coverage
-    component.wbsItemRow = null;
+      // else part for code coverage
+      component.wbsItemRow = null;
+    });
   });
 
-  it('should emit loader status for checking wbs in use', () => {
-    jest.spyOn(component.wbsDelete, 'emit');
-    component.deleteAlert({ showLoader: true });
-    expect(component.wbsDelete.emit).toHaveBeenCalled();
+  describe('deleteAlert', () => {
+    it('should emit loader status for checking wbs in use', () => {
+      jest.spyOn(component.wbsDelete, 'emit');
+      component.deleteAlert({ showLoader: true });
+      expect(component.wbsDelete.emit).toHaveBeenCalled();
+    });
   });
 });

@@ -17,11 +17,12 @@ import { TextInputLogic, TextInputLogicMode } from '../../textinput/logic/text-i
 import { TextInputErrorComponent } from '../../textinput/text-input-error/textinput-error.component';
 import { TextInputComponent } from '../../textinput/textinput.component';
 
-describe(BsConfirmModalComponent.name, () => {
+describe('BsConfirmModalComponent', () => {
   let component: BsConfirmModalComponent;
   let fixture: ComponentFixture<BsConfirmModalComponent>;
   const confirmText = 'remove';
 
+  // Shared TestBed and component setup
   beforeEach(async() => {
     await TestBed.configureTestingModule({
       imports: [
@@ -54,153 +55,163 @@ describe(BsConfirmModalComponent.name, () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  describe('component creation', () => {
+    it('should create', () => { // COVERAGE_ONLY
+      expect(component).toBeTruthy();
+    });
   });
 
-  it('has required UI', () => {
-    const data = createConfirmData(false);
-    component.init(data);
-    component.closeClickOutside = true;
-    component.show();
+  describe('show', () => {
+    it('has required UI', () => {
+      const data = createConfirmData(false);
+      component.init(data);
+      component.closeClickOutside = true;
+      component.show();
 
-    component.modalDialog = false;
-    component.show();
+      component.modalDialog = false;
+      component.show();
 
-    fixture.detectChanges();
-    //expect(document.activeElement.id).toBe(`logic-${component.id}`);
-    expect(component.okDisabled).toBeTruthy();
+      fixture.detectChanges();
+      //expect(document.activeElement.id).toBe(`logic-${component.id}`);
+      expect(component.okDisabled).toBeTruthy();
 
-    const helper = new TestHelper(fixture.debugElement);
-    expect(helper.mustHaveIds([
-      component.id,
-      `title-${component.id}`,
-      `paragraphs-${component.id}`,
-      `label-${component.id}`,
-      `name-text-${component.id}`,
-      `buttons-${component.id}`
-    ])).toEqual([]);
+      const helper = new TestHelper(fixture.debugElement);
+      expect(helper.mustHaveIds([
+        component.id,
+        `title-${component.id}`,
+        `paragraphs-${component.id}`,
+        `label-${component.id}`,
+        `name-text-${component.id}`,
+        `buttons-${component.id}`
+      ])).toEqual([]);
+    });
   });
 
-  it('should work with confirmText', () => {
-    const data = createConfirmData(false);
-    component.init(data);
-    component.show();
+  describe('onKeyDown', () => {
+    it('should work with confirmText', () => {
+      const data = createConfirmData(false);
+      component.init(data);
+      component.show();
 
-    fixture.detectChanges();
+      fixture.detectChanges();
 
-    component.value = confirmText;
-    fixture.detectChanges();
-    expect(component.okDisabled).toBeFalsy();
+      component.value = confirmText;
+      fixture.detectChanges();
+      expect(component.okDisabled).toBeFalsy();
 
-    const spy = jest.spyOn(component.okClicked, 'emit');
-    component.onKeyDown({ key: KeyboardEventKey.Enter } as KeyboardEvent);
-    expect(spy).toHaveBeenCalled();
+      const spy = jest.spyOn(component.okClicked, 'emit');
+      component.onKeyDown({ key: KeyboardEventKey.Enter } as KeyboardEvent);
+      expect(spy).toHaveBeenCalled();
 
-    component.onKeyDown({ key: KeyboardEventKey.Tab } as KeyboardEvent);
+      component.onKeyDown({ key: KeyboardEventKey.Tab } as KeyboardEvent);
 
-    component.value = confirmText.substr(0, confirmText.length - 1);
-    component.onKeyDown({ key: KeyboardEventKey.ArrowLeft } as KeyboardEvent);
+      component.value = confirmText.substr(0, confirmText.length - 1);
+      component.onKeyDown({ key: KeyboardEventKey.ArrowLeft } as KeyboardEvent);
 
-    fixture.detectChanges();
-    expect(component.okDisabled).toBeTruthy();
+      fixture.detectChanges();
+      expect(component.okDisabled).toBeTruthy();
 
-    component.validatorBlur = undefined;
-    component.onKeyDown({ key: KeyboardEventKey.Enter } as KeyboardEvent);
+      component.validatorBlur = undefined;
+      component.onKeyDown({ key: KeyboardEventKey.Enter } as KeyboardEvent);
 
-    expect(component.okDisabled).toBeTruthy();
+      expect(component.okDisabled).toBeTruthy();
+    });
+
+    it('should work w/ validators', () => {
+      const data = createConfirmData(true);
+      component.init(data);
+      component.show();
+
+      component.value = '012345678901234567890123456789a';
+      component.isInputLabel = true;
+      fixture.detectChanges();
+      expect(component.errorCode).toBe('fieldMustBeFewerChars');
+      expect(component.okDisabled).toBeTruthy();
+
+      component.value = '  ';
+      component.isInputLabel = true;
+      component.onKeyDown({ key: KeyboardEventKey.Enter } as KeyboardEvent);
+      fixture.detectChanges();
+      expect(component.errorCode).toBe('fieldIsRequired');
+      expect(component.okDisabled).toBeTruthy();
+
+      component.value = '  aa  ';
+      component.onKeyDown({ key: KeyboardEventKey.Enter } as KeyboardEvent);
+      fixture.detectChanges();
+      expect(component.errorCode).toBe('');
+      expect(component.value).toBe('aa');
+
+      component.value = '';
+      component.onKeyDown({ key: KeyboardEventKey.Enter } as KeyboardEvent);
+      fixture.detectChanges();
+      expect(component.okDisabled).toBeTruthy();
+    });
   });
 
-  it('should work w/ validators', () => {
-    const data = createConfirmData(true);
-    component.init(data);
-    component.show();
+  describe('okDisabled', () => {
+    it('should work with validators when isInputLabel is true', () => {
+      const data = createConfirmData(false);
+      component.init(data);
+      component.show();
 
-    component.value = '012345678901234567890123456789a';
-    component.isInputLabel = true;
-    fixture.detectChanges();
-    expect(component.errorCode).toBe('fieldMustBeFewerChars');
-    expect(component.okDisabled).toBeTruthy();
+      fixture.detectChanges();
+      component.isInputLabel = true;
+      component.value = '';
+      expect(component.okDisabled).toBeFalsy();
 
-    component.value = '  ';
-    component.isInputLabel = true;
-    component.onKeyDown({ key: KeyboardEventKey.Enter } as KeyboardEvent);
-    fixture.detectChanges();
-    expect(component.errorCode).toBe('fieldIsRequired');
-    expect(component.okDisabled).toBeTruthy();
+      component.inputType = 'number';
+      expect(component.okDisabled).toBeFalsy();
 
-    component.value = '  aa  ';
-    component.onKeyDown({ key: KeyboardEventKey.Enter } as KeyboardEvent);
-    fixture.detectChanges();
-    expect(component.errorCode).toBe('');
-    expect(component.value).toBe('aa');
+      component.isInputLabel = false;
+      component.numberConfig = undefined;
+      expect(component.okDisabled).toBeTruthy();
+    });
 
-    component.value = '';
-    component.onKeyDown({ key: KeyboardEventKey.Enter } as KeyboardEvent);
-    fixture.detectChanges();
-    expect(component.okDisabled).toBeTruthy();
+    it('should handle numberConfig when inputType is number', () => {
+      component.inputType = 'number';
+      component.numberConfig = new NumberConfig();
+      component.numberConfig.minimumValue = 1;
+      component.numberConfig.maximumValue = 10;
+
+      expect(component.numberConfig.okDisabled).toBeTruthy();
+      component.numberConfig.logic = new TextInputLogic(TextInputLogicMode.Integer);
+      component.numberConfig.logic.setInitialValue(component.numberConfig.minimumValue);
+
+      fixture.detectChanges();
+      expect(component.okDisabled).toBeFalsy();
+
+      component.numberConfig.logic.setValueDirect('test');
+      component.numberConfig.onFocusOut();
+
+      component.numberConfig.logic.setValueDirect('');
+      component.numberConfig.onFocusOut();
+      expect(component.numberConfig.logic.value).toEqual(component.numberConfig.minimumValue.toString());
+    });
   });
 
-  it('should work with validators when isInputLabel is true', () => {
-    const data = createConfirmData(false);
-    component.init(data);
-    component.show();
+  describe('onFocusOut', () => {
+    it('can focus out', () => {
+      const data = createConfirmData(true);
+      component.init(data);
+      component.show();
 
-    fixture.detectChanges();
-    component.isInputLabel = true;
-    component.value = '';
-    expect(component.okDisabled).toBeFalsy();
+      component.value = '  ';
+      component.onFocusOut();
 
-    component.inputType = 'number';
-    expect(component.okDisabled).toBeFalsy();
+      fixture.detectChanges();
+      expect(component.focused).toBeFalsy();
+      expect(component.errorCode).toBe('fieldIsRequired');
 
-    component.isInputLabel = false;
-    component.numberConfig = undefined;
-    expect(component.okDisabled).toBeTruthy();
-  });
+      component.value = 'aa';
+      component.onFocusOut();
 
-  it('can focus out', () => {
-    const data = createConfirmData(true);
-    component.init(data);
-    component.show();
+      fixture.detectChanges();
 
-    component.value = '  ';
-    component.onFocusOut();
+      component.validatorBlur = undefined;
+      component.onFocusOut();
 
-    fixture.detectChanges();
-    expect(component.focused).toBeFalsy();
-    expect(component.errorCode).toBe('fieldIsRequired');
-
-    component.value = 'aa';
-    component.onFocusOut();
-
-    fixture.detectChanges();
-
-    component.validatorBlur = undefined;
-    component.onFocusOut();
-
-    expect(component.errorCode).toBe('');
-  });
-
-  it('create modalAdapter', () => {
-    const data = createConfirmData(true);
-    const adapter = new ModalAdapter(component.id, component,{init: () => true});
-    adapter.init(data);
-    adapter.show();
-
-    adapter.modal.init = undefined;
-    adapter.init(data);
-
-    const adapter1 = new ModalAdapter(component.id, component,undefined)
-    adapter1.init(data);
-    adapter1.hide();
-
-    component.value = '  ';
-    component.onFocusOut();
-
-    fixture.detectChanges();
-    expect(component.focused).toBeFalsy();
-    expect(component.errorCode).toBe('fieldIsRequired');
+      expect(component.errorCode).toBe('');
+    });
   });
 
   function createConfirmData(validate: boolean): ConfirmModalData {
@@ -245,42 +256,45 @@ describe(BsConfirmModalComponent.name, () => {
     return data;
   }
 
-  it('should handle numberConfig', () => {
-    component.inputType = 'number';
-    component.numberConfig = new NumberConfig();
-    component.numberConfig.minimumValue = 1;
-    component.numberConfig.maximumValue = 10;
+  describe('onCancel', () => {
+    it('on Cancel click, emit event', () => {
+      component.showInput = false;
+      component.show();
 
-    expect(component.numberConfig.okDisabled).toBeTruthy();
-    component.numberConfig.logic = new TextInputLogic(TextInputLogicMode.Integer);
-    component.numberConfig.logic.setInitialValue(component.numberConfig.minimumValue);
+      document.getElementById(`logic-${component.id}`).id = 'id';
+      fixture.detectChanges();
+      component.showInput = true;
+      component.show();
 
-    fixture.detectChanges();
-    expect(component.okDisabled).toBeFalsy();
+      const spy = jest.spyOn(component.cancelClicked, 'emit');
 
-    component.numberConfig.logic.setValueDirect('test');
-    component.numberConfig.onFocusOut();
-
-    component.numberConfig.logic.setValueDirect('');
-    component.numberConfig.onFocusOut();
-    expect(component.numberConfig.logic.value).toEqual(component.numberConfig.minimumValue.toString());
+      component.onCancel();
+      expect(spy).toHaveBeenCalled();
+    });
   });
 
-  it('on Cancel click, emit event', () => {
-    component.showInput = false;
-    component.show();
+  describe('general', () => {
+    it('create modalAdapter', () => {
+      const data = createConfirmData(true);
+      const adapter = new ModalAdapter(component.id, component,{init: () => true});
+      adapter.init(data);
+      adapter.show();
 
-    document.getElementById(`logic-${component.id}`).id = 'id';
-    fixture.detectChanges();
-    component.showInput = true;
-    component.show();
+      adapter.modal.init = undefined;
+      adapter.init(data);
 
-    const spy = jest.spyOn(component.cancelClicked, 'emit');
+      const adapter1 = new ModalAdapter(component.id, component,undefined)
+      adapter1.init(data);
+      adapter1.hide();
 
-    component.onCancel();
-    expect(spy).toHaveBeenCalled();
+      component.value = '  ';
+      component.onFocusOut();
+
+      fixture.detectChanges();
+      expect(component.focused).toBeFalsy();
+      expect(component.errorCode).toBe('fieldIsRequired');
+    });
   });
-
   afterAll(() => {
     TestBed.resetTestingModule();
   });

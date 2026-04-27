@@ -32,6 +32,7 @@ describe('TakeoffServiceEstimateItem', () => {
         EstimateDataSource.buildMockEstimate(estimate);
     });
 
+    describe('getEstimateItem', () => {
       it('should reassign isNormalItem as true if the assembly header and member ids are defined', () => {
         let ei: EstimateItem;
         let estItem =  new EstimateItem("EstimateId", 'EstItemId');
@@ -55,7 +56,9 @@ describe('TakeoffServiceEstimateItem', () => {
         expect(ei.id).toBe(estItem.id);
         expect(ei.isNormalItem).toBeFalsy();
       });
+    });
 
+    describe('totalizeCosts', () => {
       it('should totalizeCosts', () => {
         let estItem =  new EstimateItem("EstimateId", 'EstItemId');
         estItem.assemblyHeaderId = '124';
@@ -82,5 +85,6 @@ describe('TakeoffServiceEstimateItem', () => {
         TakeoffServiceEstimateItem.totalizeCosts(estItem, true);
         expect(estItem.total).toBe(100);
 
-      });     
+      });
+    });
 });
