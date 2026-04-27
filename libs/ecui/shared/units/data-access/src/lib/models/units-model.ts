@@ -154,7 +154,7 @@ export class EditingUnitRow {
 
         const utf = new UnitOfMeasureToFrom();
         utf.fromDefinition(this.unit.definition, undefined);
-        
+
         this.sourceValueLogic.setInitialValue(utf.fromFactor);
         this.targetValueLogic.setInitialValue(utf.toFactor);
 
@@ -162,8 +162,9 @@ export class EditingUnitRow {
 
         if (found) {
           this.targetUnitID = found.id;
-          if (utf.toPower)
+          if (utf.toPower) {
             this.targetUnitID += "_^" + utf.toPower;
+          }
         }
 
         this.isRowSelected = false;
@@ -202,8 +203,9 @@ export class EditingUnitRow {
 
         if (found && this.targetUnitID === found.id) {
           this.targetUnitID = found.id;
-          if (utf.toPower)
+          if (utf.toPower) {
             this.targetUnitID += "_^" + utf.toPower;
+          }
         }
       }
     }

@@ -18,7 +18,7 @@ export class TablePopupComponent {
   cancelText: string = "Cancel";
   titleText: string;
   messageText: string;
-  
+
   @Output() close = new EventEmitter<boolean>();
 
   constructor() {}
@@ -32,12 +32,12 @@ export class TablePopupComponent {
   }
 
   init(data :{columnInfos:ColumnInfo[] , columnHeadersLogic: SortingColumnHeadersLogic<Object>,
-    deletedItemMessage?:string, titleText?: string, confirmButton?:string, cancelButton?: string }){   
+    deletedItemMessage?:string, titleText?: string, confirmButton?:string, cancelButton?: string }) {
     this.columnInfos = data.columnInfos;
     this.columnHeadersLogic = data.columnHeadersLogic;
-    this.titleText= data.titleText;
+    this.titleText = data.titleText;
     this.messageText = data.deletedItemMessage;
     this.confirmText = data.confirmButton;
     this.cancelText = data.cancelButton;
-    }
+  }
 }

@@ -33,7 +33,7 @@ import { CostCenter } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { nameof } from '@hcworkspace/ecui/utils-common';
 import { FieldUtils } from '@hcworkspace/ecui/utils-common';
 import { TextInputRules, TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
-import { DataEntryMode } from  '@hcworkspace/ecui/utils-common-model';
+import { DataEntryMode } from '@hcworkspace/ecui/utils-common-model';
 import { TranslocoService } from '@jsverse/transloco';
 import { SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService, TextInputLogicMode } from '@hcworkspace/ecui/ui-common';
 import { Router } from '@angular/router';
@@ -87,8 +87,9 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
     let itemId = "";
     if (id.startsWith("item")) {
       const parts = id.split(":");
-      if (parts.length === 3)
+      if (parts.length === 3) {
         itemId = parts[1];
+      }
     }
 
     return itemId;
@@ -98,24 +99,25 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
     let fieldName = "";
     if (id.startsWith("item")) {
       const parts = id.split(":");
-      if (parts.length === 3)
-      fieldName = parts[2];
+      if (parts.length === 3) {
+        fieldName = parts[2];
+      }
     }
 
     return fieldName;
   }
 
   constructor(
-    public itemService: CostLibraryItemService, 
-    private readonly translation: TranslocoService, 
+    public itemService: CostLibraryItemService,
+    private readonly translation: TranslocoService,
     private unitRepository: UnitRepository,
-    private readonly _snackbarService: SnackbarService, 
+    private readonly _snackbarService: SnackbarService,
     private router: Router) {
     this.label = '';
     this.iconName = '';
     this.columnInfos = [];
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
-    }
+  }
 
   // We are doing our initialization on ngOnChanges rather than ngOnInit because
   // the input to this component can change (the virtual scrolling caches and reuses components)
@@ -124,11 +126,13 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
 
     this.columnInfos = ItemFormRowColumns.getColumnInfo(this.itemRow);
 
-    if (keys.some(key => key === nameof<ItemFormItemRowComponent>('itemRow'))) 
+    if (keys.some(key => key === nameof<ItemFormItemRowComponent>('itemRow'))) {
       this.initFromInputs();
+    }
 
-    if (this.item && keys.some(key => key === nameof<ItemFormItemRowComponent>('updated$'))) 
+    if (this.item && keys.some(key => key === nameof<ItemFormItemRowComponent>('updated$'))) {
       this.initFromUpdated();
+    }
   }
 
   languageChanged() {
@@ -164,7 +168,9 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
   initFromUpdated() {
     this.unsubscribeUpdated();
 
-    if (!this.updated$) return;
+    if (!this.updated$) {
+      return;
+    }
 
     this._updatedSubscription = this.updated$.subscribe(
       update => {
@@ -176,8 +182,9 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
             if (
               updateAllFields &&
               this.itemRow.errorIds.find(e => e.endsWith(':' + logic.dataEntryInfo.fieldName))
-            )
+            ) {
               doUpdate = false;
+            }
 
             if (doUpdate) {
               let value = this.item[logic.dataEntryInfo.fieldName];
@@ -228,8 +235,9 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
   nextDataLogicBlock(fieldName: string): boolean {
     const breakAtFieldName = this.isEstimateItem ? EstimateItem.nameof("takeoffQuantity") : FieldPath.nameof<Item>("takeoffUnit");
 
-    if (fieldName === breakAtFieldName)
+    if (fieldName === breakAtFieldName) {
       return true;
+    }
 
     return false;
   }
@@ -237,7 +245,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
   canConvertUnits(fromUnit: string, toUnit: string): boolean {
     let convertible = true;
     if (fromUnit !== toUnit) {
-      const unitByCodeRepository = this.unitRepository.getRepositoryByKey();      
+      const unitByCodeRepository = this.unitRepository.getRepositoryByKey();
       const unitWithCodeFrom = unitByCodeRepository.getByKey(fromUnit);
       const unitWithCodeTo = unitByCodeRepository.getByKey(toUnit);
 
@@ -270,9 +278,10 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
     this.dataEntryLogicBlocks = [];
     this.dataEntryLogicBlocks[blockIndex] = [];
 
-    if (!this.itemRow.collections.formulas) 
+    if (!this.itemRow.collections.formulas) {
       this.itemRow.collections.formulas = [];
-    
+    }
+
     if (this.item) {
       const entries: DataEntryInfo[] = [];
       if (this.item instanceof CLItem) {
@@ -292,10 +301,10 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
           column.width,
           column.align,
           column.format + formatExtras,
-          undefined, 
+          undefined,
           column.rules
         );
-        
+
         entry.dataTestField = 'edit-item-' + column.fieldName;
         entry.required = column.required;
 
@@ -305,7 +314,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
       entries.forEach(entry => {
         const elementId = ItemFormItemRowComponent.generateElementId(this.itemRow, entry.fieldName);
         let logic: DataEntryLogic;
-        
+
         if (entry.fieldName === ItemFieldNames.costTypes) {
           const costTypes: CostType[] = [];
           if (this.itemRow.collections.systemCostTypes) {
@@ -331,7 +340,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
 
           logic = new DataEntryLogic(elementId, undefined, entry, this.valueChanged,);
           logic.comboBoxSource = checkableItems;
-          logic.dataEntryInfo.dataTestField= 'edit-item-' +entry.fieldName
+          logic.dataEntryInfo.dataTestField = 'edit-item-' + entry.fieldName
           logic.checkBoxComboBoxSelectedIds = this.costTypeSelectedIds(costTypes);
         } else if (entry.fieldName === ItemFieldNames.wbsTypes) {
           if (this.itemRow.collections.wbsTypes) {
@@ -369,7 +378,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
                 this.updateItem(entry.fieldName, value);
               }
             }
-          } 
+          }
 
           logic = new DataEntryLogic(elementId, value, entry, this.valueChanged);
           logic.errorStateChanged = this.errorStateChanged;
@@ -384,8 +393,9 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
             }
           }
 
-          if (entry.nonEditable) 
+          if (entry.nonEditable) {
             logic.disabled = true;
+          }
 
           if (entry.fieldName === this.itemKeyFieldName) {
             this.logicItemCode = logic;
@@ -410,8 +420,9 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
         if (logic) {
           logic.showPlaceHolders = false;
 
-          if (logic.textInputLogic && logic.textInputLogic.logicMode === TextInputLogicMode.FloatingPoint)
+          if (logic.textInputLogic && logic.textInputLogic.logicMode === TextInputLogicMode.FloatingPoint) {
             logic.textInputLogic.completeEditAfterMillisecondDelay = 750;
+          }
 
           if ( ! this.isEstimateItem) {
             logic.isNewItemFunc = () => this.itemRow.isNewRow;
@@ -422,7 +433,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
 
           if (this.nextDataLogicBlock(entry.fieldName)) {
             ++blockIndex;
-            this.dataEntryLogicBlocks[blockIndex] = [];                      
+            this.dataEntryLogicBlocks[blockIndex] = [];
           }
 
           this.dataEntryLogicBlocks[blockIndex].push(logic);
@@ -433,9 +444,13 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
 
   private errorStateChanged = (elementId: string, inErrorState: boolean) => {
     const alreadyThere = this.itemRow.errorIds.some(id => id === elementId);
-    if (alreadyThere && inErrorState) return;
+    if (alreadyThere && inErrorState) {
+      return;
+    }
 
-    if (!alreadyThere && !inErrorState) return;
+    if (!alreadyThere && !inErrorState) {
+      return;
+    }
 
     if (inErrorState) {
       this.itemRow.errorIds.push(elementId);
@@ -452,7 +467,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
         logic.textInputLogic.setValueDirect(""); // when user selects "(none)" from list, make it blank
       }
     }
-    
+
     return newId;
   }
 
@@ -462,7 +477,9 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
     // handle the checkbox combo as the array of ids that it is
     if (fieldName === ItemFieldNames.costTypes) {
       let selectedIds: string[]; // = newValue;
-      if (Array.isArray(newValue)) selectedIds = newValue;
+      if (Array.isArray(newValue)) {
+        selectedIds = newValue;
+      }
 
       if (selectedIds !== undefined) {
         this.changeSetOfCostsForItem(selectedIds);
@@ -545,8 +562,9 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
 
   // This only happen for cost library items
   private addItem(itemKeyFieldName: string, itemKeyValue: string) {
-    if (!(this.item instanceof CLItem)) 
+    if (!(this.item instanceof CLItem)) {
       return;
+    }
 
     const values = {};
     values[itemKeyFieldName] = itemKeyValue;
@@ -565,8 +583,9 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
         const key = CostType.composeCostKey(costType, costCenter);
         //const costsObject = this.itemRow.wbs();
         const existing = item.costItemsByCode[key] as CostLibraryCostItem;
-        if (existing) 
+        if (existing) {
           costs[key] = existing.toDto();
+        }
       });
     });
 
@@ -579,7 +598,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
         const wbsItem = this.itemRow.item.wbsItemsByCode[wbsTypeCode];
         wbsItemIds = { ...wbsItemIds, [wbsItem.wbsType.code]: wbsItem.id };
       });
-      
+
       values[nameof<ItemDto>('workBreakDownIds')] = wbsItemIds;
     }
 
@@ -592,8 +611,9 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
         (typeOfValue === 'number' && value !== 0) ||
         (typeOfValue === 'boolean' && value !== false) ||
         value instanceof Date
-      )
+      ) {
         values[key] = value;
+      }
     });
 
     if (this.itemService) {
@@ -614,7 +634,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
             this.emitFieldChanged(idFieldName, this.item.id);
             // Send added item to others (IRC and CL)
             this.emitFieldChanged(itemKeyFieldName, itemKeyValue);
-            
+
             // Tell the other (collapsed) row about it
             //this.itemRowService.rowCreated.emit(this.item);
             this.itemRow.itemUpdated(itemKeyFieldName);
@@ -639,7 +659,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
             // TODO: show error state
             console.log('itemService add failed: ' + error);
             if (error) {
-              this.router.navigate([localStorage.getItem('selectedFeature')], { queryParams: { isNotFound: true } }); 
+              this.router.navigate([localStorage.getItem('selectedFeature')], { queryParams: { isNotFound: true } });
               this.showSnackbar(
                 this.translation.translate('errorMessageForServiceFailures.creatingItem'),
                 SnackbarEntryMessageType.Error,
@@ -661,8 +681,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
     let itemId: string;
     if (this.item instanceof CLItem) {
       itemId = this.item.id;
-    }
-    else if (this.item instanceof EstimateItem) {
+    } else if (this.item instanceof EstimateItem) {
       if (this.item.costLibraryItemId && this.item.costLibraryItemId !== '') {
         itemId = this.item.costLibraryItemId;
       } else {
@@ -708,8 +727,9 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
 
   private emitFieldChanged(fieldName: string, newValue?: any, oldValue?: any) {
     const trackableChangeUpdate = new TrackableChangeUpdate(this.itemRow.id, this.item.id, this.itemRow.typeId, fieldName);
-    if (arguments.length > 1)
-        trackableChangeUpdate.addFieldChange(fieldName, oldValue, newValue);
+    if (arguments.length > 1) {
+      trackableChangeUpdate.addFieldChange(fieldName, oldValue, newValue);
+    }
 
     this.fieldChanged.emit({ itemRow: this.itemRow, item: this.item, trackableChangeUpdate: trackableChangeUpdate });
   }
@@ -728,7 +748,9 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
     let errorCode = '';
     let errorArgs = {};
 
-    if (itemKey) itemKey = itemKey.trim();
+    if (itemKey) {
+      itemKey = itemKey.trim();
+    }
 
     if (itemKey && !itemKey.isControlCharacterFree()) {
       errorCode = 'fieldMustBeCtrlCharFree';
@@ -745,8 +767,9 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
 
     if (textInputLogicItemCode) {
       if (this.errorStateChanged) {
-        if ((textInputLogicItemCode.errorCode === '') !== (errorCode === ''))
+        if ((textInputLogicItemCode.errorCode === '') !== (errorCode === '')) {
           this.errorStateChanged(this.logicItemCode.id, errorCode !== '');
+        }
       }
 
       textInputLogicItemCode.errorCode = errorCode;
@@ -761,12 +784,16 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
     const textInputLogicItemCode = this.logicItemCode.textInputLogic;
     let itemKey = textInputLogicItemCode.value;
 
-    if (itemKey) itemKey = itemKey.trim();
+    if (itemKey) {
+      itemKey = itemKey.trim();
+    }
 
     if (!itemKey) {
       errorCode = 'fieldIsRequired';
     } else {
-      if (!this.logicItemCode.textInputLogic.hasChanges) return;
+      if (!this.logicItemCode.textInputLogic.hasChanges) {
+        return;
+      }
 
       if (itemKey && !itemKey.isControlCharacterFree()) {
         errorCode = 'fieldMustBeCtrlCharFree';
@@ -800,8 +827,9 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
 
     if (textInputLogicItemCode) {
       if (this.errorStateChanged) {
-        if ((textInputLogicItemCode.errorCode === '') !== (errorCode === ''))
+        if ((textInputLogicItemCode.errorCode === '') !== (errorCode === '')) {
           this.errorStateChanged(this.logicItemCode.id, errorCode !== '');
+        }
       }
 
       textInputLogicItemCode.errorCode = errorCode;
@@ -814,17 +842,18 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
     const usedCostTypeIds: string[] = [];
     const selectedIds: string[] = [];
 
-    if (!costTypes) 
+    if (!costTypes) {
       return selectedIds;
+    }
 
     const item = this.itemRow.item;
     //const costs = this.itemRow.wbs();
     if (item.costItemsByCode) {
       Object.keys(item.costItemsByCode).forEach(key => {
         const ci = item.costItemsByCode[key];
-        if (ci.costType && ci.costType.id)
-          // && ! ci.isDeleted)
+        if (ci.costType && ci.costType.id) {
           usedCostTypeIds.push(ci.costType.id);
+        }
       });
     }
 
@@ -836,7 +865,9 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
     if (costTypes) {
       costTypes.forEach(ct => {
         const inUse = usedCostTypeIds.find(ctUsedId => ct.id === ctUsedId);
-        if (inUse) selectedIds.push(ct.id);
+        if (inUse) {
+          selectedIds.push(ct.id);
+        }
       });
     }
 
@@ -849,14 +880,14 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
     "indexes" is not an array of index, it is an array of id
     "(estimateWbsTypes as unknown) as any[]" is quite ugly, and should not use "any"!
     "x" is a bad variable name - we have no idea what it is
-  wbsTypeSelectedIds(wbs): string[] {  
+  wbsTypeSelectedIds(wbs): string[] {
     const selectedIds: string[] = [];
-    const indexes: string[] = [];  
-    const estimateWbsTypes = wbs.wbsItems.getAll(); 
+    const indexes: string[] = [];
+    const estimateWbsTypes = wbs.wbsItems.getAll();
     //estimateWbsTypes = estimateWbsTypes.filter(x => x.name != "(unassigned)");
 
     const hierWbses = (estimateWbsTypes as unknown) as any[];
-    hierWbses.filter(x => {  
+    hierWbses.filter(x => {
       if (x.parent === undefined) {
         if (x.name !== undefined) {
           indexes.push(x.wbsType.wbsHierarchy.id);
@@ -876,7 +907,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
   wbsTypeSelectedIds(item: Item): string[] {
     const selectedIds: string[] = [];
     const ids: string[] = [];
-    const estimateWbsItems = (item.wbsItemsByCode ? Object.values(item.wbsItemsByCode) : [])  as WbsItem[];
+    const estimateWbsItems = (item.wbsItemsByCode ? Object.values(item.wbsItemsByCode) : []) as WbsItem[];
 
     const hierWbses = estimateWbsItems;
     hierWbses.filter(wbsItem => {
@@ -889,8 +920,9 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
 
     ids.forEach(id => {
       const inUse = this.itemRow.collections.wbsTypes.find(wbsType => id === wbsType.id);
-      if (inUse) 
+      if (inUse) {
         selectedIds.push(inUse.id);
+      }
     });
 
     return selectedIds;
@@ -908,8 +940,9 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
     Object.keys(costs).forEach(costItemKey => {
       const ci = costs[costItemKey];
       const costType = costTypes.find(ct => ct.id === ci.costType.id);
-      if (!costTypesInUse.includes(costType)) 
+      if (!costTypesInUse.includes(costType)) {
         costTypesInUse.push(costType);
+      }
     });
 
     // figure out which types are in the new list
@@ -919,11 +952,13 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
 
     // now find the ones to add and the ones to remove
     costTypes.forEach(costType => {
-      if (!costTypesInUse.includes(costType) && costTypesInSelectedList.includes(costType))
+      if (!costTypesInUse.includes(costType) && costTypesInSelectedList.includes(costType)) {
         costTypesToAdd.push(costType);
+      }
 
-      if (costTypesInUse.includes(costType) && !costTypesInSelectedList.includes(costType))
+      if (costTypesInUse.includes(costType) && !costTypesInSelectedList.includes(costType)) {
         costTypesToRemove.push(costType);
+      }
     });
 
     costTypesToAdd.forEach(costType => {
@@ -949,8 +984,9 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
 
   costItemAdd(costType: CostType) {
     const costCenters = this.costCentersOrNotArray();
-    if (!(this.itemRow.item instanceof CLItem)) this.updateOnCostItemAdd(costType, costCenters);
-    else if (!this.itemService) {
+    if (!(this.itemRow.item instanceof CLItem)) {
+      this.updateOnCostItemAdd(costType, costCenters);
+    } else if (!this.itemService) {
       this.updateOnCostItemAdd(costType, costCenters);
     } else {
       // send all the updates in one go.  The service should return success when it has saved everything successfully
@@ -959,9 +995,13 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
         // the service expects a dotted path to the fields that have changed
         const costPath = CostType.composeCostPath(costType, costCenter);
         const costs = {};
-        if (costType) costs[nameof<CostDto>('costTypeId')] = costType.id;
+        if (costType) {
+          costs[nameof<CostDto>('costTypeId')] = costType.id;
+        }
 
-        if (costCenter) costs[nameof<CostDto>('costCenterId')] = costCenter.id;
+        if (costCenter) {
+          costs[nameof<CostDto>('costCenterId')] = costCenter.id;
+        }
 
         patch.add(costPath, costs);
       });
@@ -996,24 +1036,25 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
       if (this.item instanceof CLItem) {
         costItem = new CostLibraryCostItem();
         costItem.unitCost = 0;
-      }
-      else if (this.item instanceof EstimateItem) {
+      } else if (this.item instanceof EstimateItem) {
         costItem = new EstimateCostItem(this.item.estimate, '');
         takeoffQuantityAdjusted = this.item.takeoffQuantityAdjusted;
-        isGroupRow = this.item instanceof EstimateItemGroupRow  || this.item instanceof EstimateItemParentHeader;
+        isGroupRow = this.item instanceof EstimateItemGroupRow || this.item instanceof EstimateItemParentHeader;
       }
-      
+
 
       costItem.costType = costType;
-      if (costItem instanceof CostLibraryCostItem) 
+      if (costItem instanceof CostLibraryCostItem) {
         costItem.costCenter = costCenter;
-      else if (costItem instanceof EstimateCostItem)  
+      } else if (costItem instanceof EstimateCostItem) {
         costItem.initializeFromCostType(isGroupRow, takeoffQuantityAdjusted);
+      }
 
       const costKey = CostType.composeCostKey(costType, costCenter);
       const item = this.itemRow.item;
-      if (item)
+      if (item) {
         item.costItemsByCode[costKey] = costItem;
+      }
     });
 
     this.itemRow.loadItemRowCostItems();
@@ -1080,8 +1121,9 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
   costCentersOrNotArray() {
     let costCenters = this.itemRow.collections.costCenters;
 
-    if (!this.itemRow.collections.costCenters || this.itemRow.collections.costCenters.length === 0)
+    if (!this.itemRow.collections.costCenters || this.itemRow.collections.costCenters.length === 0) {
       costCenters = [undefined];
+    }
 
     return costCenters;
   }
@@ -1147,7 +1189,7 @@ class ItemFormRowColumns {
       align: 'left',
       width: 150,
       dataEntryMode: DataEntryMode.TextInput
-    },       
+    },
     {
       fieldDisplayName: 'Cost Types',
       fieldName: ItemFieldNames.costTypes,
@@ -1156,7 +1198,7 @@ class ItemFormRowColumns {
       align: 'left',
       width: 250,
       dataEntryMode: DataEntryMode.CheckboxComboBox
-    },    
+    },
     {
       fieldDisplayName: 'Unit',
       fieldName: FieldPath.nameof<Item>('takeoffUnit'),
@@ -1228,7 +1270,7 @@ class ItemFormRowColumns {
       align: 'left',
       width: 150,
       dataEntryMode: DataEntryMode.TextInput
-    },    
+    },
     {
       fieldDisplayName: 'Cost Types',
       fieldName: ItemFieldNames.costTypes,
@@ -1307,7 +1349,7 @@ class ItemFormRowColumns {
 
   //static columnInfos: Map<string, object>;
   static getColumnInfo(itemRow: ItemRow): ColumnInfo[] {
-    let columnInfo: ColumnInfo[] = []; 
+    let columnInfo: ColumnInfo[] = [];
 
     if (itemRow.item instanceof CLItem) {
       columnInfo = ItemFormRowColumns.columnInfosDefaults;

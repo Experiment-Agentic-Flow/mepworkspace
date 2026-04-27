@@ -16,12 +16,12 @@ describe(PlusMinusTextInputComponent.name, () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      imports: [PlusMinusTextInputComponent, TextInputErrorComponent, RouterTestingModule, FormsModule, 
+      imports: [PlusMinusTextInputComponent, TextInputErrorComponent, RouterTestingModule, FormsModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         TranslocoLocaleModule,
@@ -55,7 +55,7 @@ describe(PlusMinusTextInputComponent.name, () => {
       component.textInput.numberMinimumValue = 2;
       component.onClickMinus(event);
       fixture.detectChanges();
-      expect(component.textInput.hasValue).toBeTruthy();    
+      expect(component.textInput.hasValue).toBeTruthy();
 
       component.textInput.setValueDirect(24);
       component.incrementBy = 12;
@@ -83,7 +83,7 @@ describe(PlusMinusTextInputComponent.name, () => {
 
       component.onClickPlus(event);
       fixture.detectChanges();
-      expect(component.textInput.hasValue).toBeTruthy();    
+      expect(component.textInput.hasValue).toBeTruthy();
 
       component.textInput.setValueDirect(3);
       component.incrementBy = 1;
@@ -93,7 +93,7 @@ describe(PlusMinusTextInputComponent.name, () => {
 
       component.onClickPlus(event);
       fixture.detectChanges();
-      expect(component.textInput.hasValue).toBeTruthy();    
+      expect(component.textInput.hasValue).toBeTruthy();
 
       component.textInput.setValueDirect(NaN);
       component.onClickPlus(event);
@@ -107,7 +107,7 @@ describe(PlusMinusTextInputComponent.name, () => {
 
       component.onClickPlus(event);
       fixture.detectChanges();
-      expect(component.textInput.hasValue).toBeTruthy();  
+      expect(component.textInput.hasValue).toBeTruthy();
     });
   });
 
@@ -128,10 +128,10 @@ describe(PlusMinusTextInputComponent.name, () => {
       expect(spy).toHaveBeenCalled();
 
       component.textInput.validatorBlur = () => false;
-      component.onKeyUp(({ key: KeyboardEventKey.Space }) as KeyboardEvent);    
+      component.onKeyUp(({ key: KeyboardEventKey.Space }) as KeyboardEvent);
       expect(spy).toHaveBeenCalled();
 
-      component.onKeyUp(({ key: KeyboardEventKey.Enter }) as KeyboardEvent);    
+      component.onKeyUp(({ key: KeyboardEventKey.Enter }) as KeyboardEvent);
       expect(spy).toHaveBeenCalled();
     });
   });
@@ -147,7 +147,7 @@ describe(PlusMinusTextInputComponent.name, () => {
           getData: jest.fn().mockReturnValue('123')
         },
       };
-      
+
       component.numericOnlyPaste(mockClipboardEvent as unknown as ClipboardEvent);
       expect(component.numericOnlyPaste).toBeTruthy();
       expect(mockClipboardEvent.clipboardData.getData).toHaveBeenCalledWith('text/plain');

@@ -13,15 +13,15 @@ export class FindState {
   getColumnCount: () => number;
   isRowVisible: (rowIndex: number) => boolean;
   isColumnVisible: (rowIndex: number) => boolean;
-  
+
   // this can return undefined meaning there is no initial "selection", so start searching "before" the first "cell" (or after the last cell for FindPrevious)
   getFindStartAt: () => { rowIndex: number, columnIndex: number } | undefined;
   getCellTextAt: (rowIndex: number, columnIndex: number) => string;
-  
+
   textWasFound: (rowIndex: number, columnIndex: number) => void;
   wrappedAround: () => void;
   noMatchesFound: () => void;
-  
+
   // this has default behaviour that is most likely what anyone needs, but all the above callbacks would need assignment for each situation
   executeCommand: (cmdName: string) => void;
 
@@ -42,18 +42,34 @@ export class FindState {
 
   // pass in optional snackbarService if you want snackbars
   constructor(public translation: TranslocoService, public snackbarService?: SnackbarService) {
-    
-    // default behaviors, you need to replace with your needed functionality, except executeCommand probably will work for you as is  
-    this.getRowCount = () => { return 0 };
-    this.getColumnCount = () => { return 0 };
-    this.getFindStartAt = () => { return { rowIndex: 0, columnIndex: 0 }};
+
+    // default behaviors, you need to replace with your needed functionality, except executeCommand probably will work for you as is
+    this.getRowCount = () => {
+      return 0
+    };
+    this.getColumnCount = () => {
+      return 0
+    };
+    this.getFindStartAt = () => {
+      return { rowIndex: 0, columnIndex: 0 }
+    };
     this.textWasFound = (rowIndex: number, columnIndex: number) => { };
     this.wrappedAround = () => { };//this.showSnackbarWrapAround() };
-    this.noMatchesFound = () => { this.showSnackbarNotFound() };
-    this.isRowVisible = (rowIndex: number) => { return true; };
-    this.isColumnVisible = (rowIndex: number) => { return true; };
-    this.getCellTextAt = (rowIndex: number, columnIndex: number) => { return ""; };
-    this.executeCommand = (cmdName: string) => { this.executeFindCommand(cmdName); };
+    this.noMatchesFound = () => {
+      this.showSnackbarNotFound()
+    };
+    this.isRowVisible = (rowIndex: number) => {
+      return true;
+    };
+    this.isColumnVisible = (rowIndex: number) => {
+      return true;
+    };
+    this.getCellTextAt = (rowIndex: number, columnIndex: number) => {
+      return "";
+    };
+    this.executeCommand = (cmdName: string) => {
+      this.executeFindCommand(cmdName);
+    };
     this.findTextInputEscaped = () => { };
 
     this.toggleToolbarItem = new FindToolbarItem("find", "search", FindCommandNames.ToggleFind);
@@ -83,8 +99,9 @@ export class FindState {
     message: string,
     messageType: SnackbarEntryMessageType
   ) {
-    if (this.snackbarService)
+    if (this.snackbarService) {
       this.snackbarService.show("find", messageType, message, SnackbarEntryActionType.None);
+    }
   }
 
   public showSnackbarNotFound() {
@@ -96,9 +113,9 @@ export class FindState {
   }
 
   isDisabled(cmdName: string): boolean {
-      const noRecords = this.getRowCount() === 0 || this.getColumnCount() === 0;
+    const noRecords = this.getRowCount() === 0 || this.getColumnCount() === 0;
 
-      return noRecords;
+    return noRecords;
   }
 
   setFocusToTextInput(idPrefix: string) {
@@ -106,22 +123,26 @@ export class FindState {
       this.findIsExpanded = true;
     } else {
       const find = document.getElementById(idPrefix + "find-text-input");
-      if (find)
+      if (find) {
         find.focus();
-    }    
+      }
+    }
   }
 
   isPressed(cmdName: string): boolean {
-      if (cmdName === FindCommandNames.ToggleFind)
-          return this.findIsExpanded;
+    if (cmdName === FindCommandNames.ToggleFind) {
+      return this.findIsExpanded;
+    }
 
-      if (cmdName === FindCommandNames.MatchCase)
-          return this.matchCase;
+    if (cmdName === FindCommandNames.MatchCase) {
+      return this.matchCase;
+    }
 
-      if (cmdName === FindCommandNames.MatchWholeWord)
-          return this.matchWholeWord;
+    if (cmdName === FindCommandNames.MatchWholeWord) {
+      return this.matchWholeWord;
+    }
 
-      return false;
+    return false;
   }
 
   findTextOnKeyDown(event: KeyboardEvent) {
@@ -131,77 +152,80 @@ export class FindState {
         const command = event.shiftKey ? FindCommandNames.FindPrevious : FindCommandNames.FindNext;
         this.executeCommand(command);
         break;
-      }
+    }
   }
 
   doFindNext(findThisTextOpt?: string): boolean {
-    return this.executeFindCommand(FindCommandNames.FindNext, findThisTextOpt);  
+    return this.executeFindCommand(FindCommandNames.FindNext, findThisTextOpt);
   }
 
-  doFindPrevious(findThisTextOpt?: string): boolean  {
-    return this.executeFindCommand(FindCommandNames.FindPrevious, findThisTextOpt);  
+  doFindPrevious(findThisTextOpt?: string): boolean {
+    return this.executeFindCommand(FindCommandNames.FindPrevious, findThisTextOpt);
   }
 
   toggleFindIsExpanded() {
-    this.executeFindCommand(FindCommandNames.ToggleFind);  
+    this.executeFindCommand(FindCommandNames.ToggleFind);
   }
 
   toggleMatchCase() {
-    this.executeFindCommand(FindCommandNames.MatchCase);  
+    this.executeFindCommand(FindCommandNames.MatchCase);
   }
 
   toggleMatchWholeWord() {
-    this.executeFindCommand(FindCommandNames.MatchWholeWord);  
+    this.executeFindCommand(FindCommandNames.MatchWholeWord);
   }
 
   executeFindCommand(cmdName: string, findThisTextOpt?: string): boolean {
     let result = true;
     switch (cmdName) {
-        case FindCommandNames.ToggleFind:
-            this.findIsExpanded = ! this.findIsExpanded;
-            break;
+      case FindCommandNames.ToggleFind:
+        this.findIsExpanded = ! this.findIsExpanded;
+        break;
 
-        case FindCommandNames.MatchCase:
-            this.matchCase = ! this.matchCase;
-            break;
+      case FindCommandNames.MatchCase:
+        this.matchCase = ! this.matchCase;
+        break;
 
-        case FindCommandNames.MatchWholeWord:
-            this.matchWholeWord = ! this.matchWholeWord;
-            break;
-  
-        case FindCommandNames.FindPrevious: {
-            let searchFor = findThisTextOpt ?? this.findLogic.value;
-            result = this.findPrevious(searchFor, this.matchCase, this.matchWholeWord);
-            break;
-            }
+      case FindCommandNames.MatchWholeWord:
+        this.matchWholeWord = ! this.matchWholeWord;
+        break;
 
-        case FindCommandNames.FindNext: {
-            let searchFor = findThisTextOpt ?? this.findLogic.value;
-            result = this.findNext(searchFor, this.matchCase, this.matchWholeWord);
-            break;
-            }
+      case FindCommandNames.FindPrevious: {
+        let searchFor = findThisTextOpt ?? this.findLogic.value;
+        result = this.findPrevious(searchFor, this.matchCase, this.matchWholeWord);
+        break;
       }
 
-      return result;
+      case FindCommandNames.FindNext: {
+        let searchFor = findThisTextOpt ?? this.findLogic.value;
+        result = this.findNext(searchFor, this.matchCase, this.matchWholeWord);
+        break;
+      }
+    }
+
+    return result;
   }
- 
+
 
   private findTextIn(findIn: string, textToFind: string, matchCase: boolean, matchWholeWord: boolean) : boolean {
     return FieldUtils.findTextIn(findIn, textToFind, matchCase, matchWholeWord);
   }
-  
-  private findPrevious(textToFind: string, matchCase = false, matchWholeWord = false) : boolean {
-    if (this.snackbarService)
-      this.snackbarService.clearEntry();
 
-    if (!textToFind)
+  private findPrevious(textToFind: string, matchCase = false, matchWholeWord = false) : boolean {
+    if (this.snackbarService) {
+      this.snackbarService.clearEntry();
+    }
+
+    if (!textToFind) {
       return false;
+    }
 
     let found = false;
     let wrappedAround = false;
     try {
-      if (!matchCase)
+      if (!matchCase) {
         textToFind = FieldUtils.toLocaleLowerCase(textToFind);
+      }
 
       const sel = this.getFindStartAt();
       const nRows = this.getRowCount();
@@ -265,7 +289,7 @@ export class FindState {
                   break;
                 }
               }
-    
+
               if (r == sel.rowIndex && c == sel.columnIndex) {
                 done = true;
                 break;
@@ -273,26 +297,27 @@ export class FindState {
             }
             --c;
           }
-    
+
           if (found || done) {
             break;
           }
-    
+
           --r;
           c = nCols - 1;
         }
       }
 
       if (found) {
-        if (wrappedAround)
+        if (wrappedAround) {
           this.wrappedAround();
+        }
 
         this.textWasFound(r, c);
         //this.setFocusOnCell(r, c);
       } else {
         this.noMatchesFound();
       }
-  
+
     } catch (ex) {
       found = false;
     }
@@ -301,14 +326,17 @@ export class FindState {
   }
 
   private findNext(textToFind: string, matchCase = false, matchWholeWord = false): boolean {
-    if (this.snackbarService)
+    if (this.snackbarService) {
       this.snackbarService.clearEntry();
-    
-    if (!textToFind)
-      return false;
+    }
 
-    if (!matchCase)
+    if (!textToFind) {
+      return false;
+    }
+
+    if (!matchCase) {
       textToFind = FieldUtils.toLocaleLowerCase(textToFind);
+    }
 
     let found = false;
     let wrappedAround = false;
@@ -362,7 +390,7 @@ export class FindState {
             c = 0;
             continue;
           }
-    
+
           while (c < nCols) {
             if (this.isColumnVisible(c)) {
               const text = this.getCellTextAt(r, c);
@@ -372,7 +400,7 @@ export class FindState {
                   break;
                 }
               }
-      
+
               if (r == sel.rowIndex && c == sel.columnIndex) {
                 done = true;
                 break;
@@ -380,30 +408,30 @@ export class FindState {
             }
             ++c;
           }
-    
+
           if (found || done) {
             break;
           }
-    
+
           ++r;
           c = 0;
         }
       }
 
       if (found) {
-        if (wrappedAround)
+        if (wrappedAround) {
           this.wrappedAround();
+        }
 
         this.textWasFound(r, c);
         //this.setFocusOnCell(r, c);
       } else {
         this.noMatchesFound();
       }
-    }
-    catch (ex) {
+    } catch (ex) {
       found = false;
     }
-    
+
     return found;
   }
 }

@@ -61,7 +61,7 @@ export class AppComponent implements OnInit, OnDestroy {
   authSessionAcquired$ = this.mepAuthenticateFacade.sessionAcquired$;
   customerLoaded$ = this.customerFacade.loaded$;
   isSidebarShown$ = this.navigationFacade.isSidebarShown$;
-  importInProgress$ = this.companySetupFacade.selectShowSpinner$; 
+  importInProgress$ = this.companySetupFacade.selectShowSpinner$;
   isCustomersPage = false;
   isModal = false;
 
@@ -78,14 +78,14 @@ export class AppComponent implements OnInit, OnDestroy {
   menuWidths = ['256px', '52px'];
   menuWidth = this.menuWidths[0];
 
-  // The original idea is to allow Trimble to provision  restricted versions of EstConstruct. 
-  // So a customer could pay for 5 Estimating seats and one Cost library seat. 
+  // The original idea is to allow Trimble to provision  restricted versions of EstConstruct.
+  // So a customer could pay for 5 Estimating seats and one Cost library seat.
   // The main navigation panel seems is designed around this.
   // These flags should be replaced with an actual license check or removed when MEPTW-5613 is handled.
   features = {
-    Estimates : true, 
-    CostLibrary : true, 
-    Projects : true, 
+    Estimates : true,
+    CostLibrary : true,
+    Projects : true,
     TwoDTO : true
   };
 
@@ -122,7 +122,7 @@ export class AppComponent implements OnInit, OnDestroy {
   navMenuWidth() {
     if (this.isMenuExpanded()) {
       this.menuWidth = this.menuWidths[0];
-    } else { 
+    } else {
       this.menuWidth = this.menuWidths[1];
     }
   }
@@ -168,11 +168,11 @@ export class AppComponent implements OnInit, OnDestroy {
     // Set default
     this.navigationFacade.setIsSidebarShown(false);
 
-    this.router.events.pipe(filter((event) => event instanceof NavigationEnd)).subscribe((event: NavigationEnd) => {      
+    this.router.events.pipe(filter((event) => event instanceof NavigationEnd)).subscribe((event: NavigationEnd) => {
       this.showVerticalMenu = false;
       this.isModal = this.modalUrlService.isModal(event.url);
       this.navigationFacade.setIsSidebarShown(this.isSidebarShow(event));
-      
+
       // Check if current route is the customer page (shared page with independent spinner)
       this.isCustomersPage = event.url.includes(`/${ROUTE_PATHS.CUSTOMERS}`);
 
@@ -235,7 +235,7 @@ export class AppComponent implements OnInit, OnDestroy {
       '<div wj-part="dropdown" class="wj-content wj-dropdown-panel" ' +
       'style="display:none;position:absolute;z-index:100">' +
       '</div>' +
-      '</div>';    
+      '</div>';
   }
 
   titleBarItemChanged(titleBarItem) {
@@ -254,7 +254,7 @@ export class AppComponent implements OnInit, OnDestroy {
       return nameAndId;
     }
   }
-  
+
   ngOnInit() {
     this.mepAuthenticateFacade.sessionAcquired$
       .pipe(takeWhile(() => this.alive))
@@ -305,52 +305,52 @@ export class AppComponent implements OnInit, OnDestroy {
 
 
     this.mepAuthenticateFacade.validAuthentication$.pipe(takeUntil(this.unsubscribe)).subscribe((valid) => {
-        if (this.features.Estimates && this.features.CostLibrary) {
-          if (this.location.path().match(this.projectURL)) {
-            const projectMenuItem = this.featureMenuItems.find((menuItem) => menuItem.featureName === this.featureNameProjects);
-            if (projectMenuItem) {
-              projectMenuItem.selected = true;
-            }
-          } else if (this.location.path().match(ROUTE_PATHS.LIBRARIES)){
-            const costLibMenuItem = this.featureMenuItems.find((menuItem) => menuItem.featureName === this.featureNameCostLib);
-            if (costLibMenuItem) {
-              costLibMenuItem.selected = true;
-            }
-          } else {
-            const estimateMenuItem = this.featureMenuItems.find((menuItem) => menuItem.featureName === this.featureNameEstimates);
-            if (estimateMenuItem) {
-              estimateMenuItem.selected = true;
-            }
+      if (this.features.Estimates && this.features.CostLibrary) {
+        if (this.location.path().match(this.projectURL)) {
+          const projectMenuItem = this.featureMenuItems.find((menuItem) => menuItem.featureName === this.featureNameProjects);
+          if (projectMenuItem) {
+            projectMenuItem.selected = true;
           }
-        } else if (
-          !this.features.Estimates &&
+        } else if (this.location.path().match(ROUTE_PATHS.LIBRARIES)) {
+          const costLibMenuItem = this.featureMenuItems.find((menuItem) => menuItem.featureName === this.featureNameCostLib);
+          if (costLibMenuItem) {
+            costLibMenuItem.selected = true;
+          }
+        } else {
+          const estimateMenuItem = this.featureMenuItems.find((menuItem) => menuItem.featureName === this.featureNameEstimates);
+          if (estimateMenuItem) {
+            estimateMenuItem.selected = true;
+          }
+        }
+      } else if (
+        !this.features.Estimates &&
           this.features.CostLibrary &&
           (this.router.url.includes(ROUTE_PATHS.LOGIN) ||
             this.router.url.includes(ROUTE_PATHS.ESTIMATES) ||
             this.router.url === '/')
-        ) {
-          this.router.navigate([ROUTE_PATHS.LIBRARIES]);
-          this.featureMenuItems.find((menuItem) => {
-            if (menuItem.featureName === this.featureNameCostLib) {
-              menuItem.selected = true;
-            }
-          });
-        } else if (
-          !this.features.CostLibrary &&
+      ) {
+        this.router.navigate([ROUTE_PATHS.LIBRARIES]);
+        this.featureMenuItems.find((menuItem) => {
+          if (menuItem.featureName === this.featureNameCostLib) {
+            menuItem.selected = true;
+          }
+        });
+      } else if (
+        !this.features.CostLibrary &&
           this.features.Estimates &&
           (this.router.url.includes(ROUTE_PATHS.LOGIN) ||
             this.router.url.includes(ROUTE_PATHS.LIBRARIES) ||
             this.router.url === '/')
-        ) {
-          this.router.navigate([ROUTE_PATHS.ESTIMATES]);
-          this.featureMenuItems.find((menuItem) => {
-            if (menuItem.featureName === this.featureNameEstimates) {
-              menuItem.selected = true;
-            }
-          });
-        } else if (!this.features.Estimates && !this.features.CostLibrary) {
-          this.router.navigate([ROUTE_PATHS.ACCESS_FORBIDDEN]);
-        }
+      ) {
+        this.router.navigate([ROUTE_PATHS.ESTIMATES]);
+        this.featureMenuItems.find((menuItem) => {
+          if (menuItem.featureName === this.featureNameEstimates) {
+            menuItem.selected = true;
+          }
+        });
+      } else if (!this.features.Estimates && !this.features.CostLibrary) {
+        this.router.navigate([ROUTE_PATHS.ACCESS_FORBIDDEN]);
+      }
 
       const selectedMenuItem = this.featureMenuItems.find((mi) => mi.selected === true);
       if (selectedMenuItem) {
@@ -616,7 +616,7 @@ export class AppComponent implements OnInit, OnDestroy {
         if (match) {
           match.selected = true;
         }
-        if (drawingsMenu) {          
+        if (drawingsMenu) {
           drawingsMenu.selected = true;
         }
       } else {
@@ -692,9 +692,13 @@ export class AppComponent implements OnInit, OnDestroy {
   setTitleBarLabels() {
     let prefix = '';
     const titleBarMode = this.titleBarService.titleBarMode;
-    if (titleBarMode === TitleBarMode.LabEqRateTable) prefix = 'titleBar.labEqRateTable';
-    else if (titleBarMode === TitleBarMode.Estimate) prefix = 'titleBar.estimate';
-    else if (titleBarMode === TitleBarMode.LabEqDatabase) prefix = 'titleBar.labEqDatabase';
+    if (titleBarMode === TitleBarMode.LabEqRateTable) {
+      prefix = 'titleBar.labEqRateTable';
+    } else if (titleBarMode === TitleBarMode.Estimate) {
+      prefix = 'titleBar.estimate';
+    } else if (titleBarMode === TitleBarMode.LabEqDatabase) {
+      prefix = 'titleBar.labEqDatabase';
+    }
 
     this.dropPanelLabelNavigateBack = prefix ? this.translation.translate(prefix + '.returnToParent') : '';
     this.dropPanelLabelNumberOfItems = prefix ? this.translation.translate(prefix + '.numberOfItems') : '';

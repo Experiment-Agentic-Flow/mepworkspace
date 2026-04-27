@@ -5,7 +5,7 @@ import { EstimateDataSource } from './EstimateDataSource';
 import { waitForAsync, TestBed } from '@angular/core/testing';
 import { EstimatingEntity } from './TwineRec';
 import { FieldPath } from '@hcworkspace/ecui/utils-common';
-import { ChangeMethod } from  '@hcworkspace/ecui/utils-common-model';
+import { ChangeMethod } from '@hcworkspace/ecui/utils-common-model';
 
 describe('WbsItem', () => {
   let estimate: Estimate;
@@ -37,7 +37,9 @@ describe('WbsItem', () => {
     const wbsItems = estimate.wbsItems.getAll();
     wbsItems.forEach(wi => {
       const parent = wi.parentWbsItem;
-      if (parent) ++parentcount;
+      if (parent) {
+        ++parentcount;
+      }
     });
     expect(wbsItems.length).toBeGreaterThan(0);
   });

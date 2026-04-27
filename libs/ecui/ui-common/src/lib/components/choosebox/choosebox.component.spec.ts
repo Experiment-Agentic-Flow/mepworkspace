@@ -26,7 +26,7 @@ describe('ChooseBoxComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         StoreModule.forRoot({}),

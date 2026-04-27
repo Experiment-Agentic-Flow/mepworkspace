@@ -45,7 +45,9 @@ describe('ItemExplorerComponent', () => {
     const costLibraryItemServiceStub = <any>{
       uploadImage(formData: FormData) {},
       downloadImage(id: string) {},
-      update(id: string, patch: JsonPatch) { return of(undefined) }
+      update(id: string, patch: JsonPatch) {
+        return of(undefined)
+      }
     };
     const unitsFacadeStub = <any>{
       get allUnitOfMeasureAndMetadata$() {
@@ -102,10 +104,10 @@ describe('ItemExplorerComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
-      
+
       ],
       declarations: [
         ItemExplorerComponent,
@@ -151,11 +153,11 @@ describe('ItemExplorerComponent', () => {
       costCenters: costCenters,
       systemCostTypes: systemCostTypes,
       keyQuantityTypes: keyQuantityTypes,
-      labEqDbs: [], 
-      labEqCrews: [], 
-      labEqFleets: [], 
+      labEqDbs: [],
+      labEqCrews: [],
+      labEqFleets: [],
       labEqLaborRateTables: [],
-      labEqEquipmentRateTables: [],  
+      labEqEquipmentRateTables: [],
       formulas: formulas,
       units: units
     };
@@ -315,7 +317,7 @@ describe('ItemExplorerComponent', () => {
     component.setEstimateItem = estItem;
     expect(component.estimateItem).toBe(estItem);
     expect(component.imageUploaded).toBeFalsy();
-  });  
+  });
   it('should handle downloadImage error', () => {
     spyOn(TestBed.inject(CostLibraryItemService), 'downloadImage').and.returnValue(throwError('error') as any);
     const estItem = new EstimateItem(estimate, '1');
@@ -335,7 +337,7 @@ describe('ItemExplorerComponent', () => {
 
     component.updateEstimateItem(); // else path
     expect(component.estimateItem).toBeDefined();
-    
+
     component.note = 'note';
     component.memo = 'memo';
     component.fileRemoved = true;
@@ -451,14 +453,14 @@ describe('ItemExplorerComponent', () => {
     expect(spy).toHaveBeenCalled();
 
     component.file = {};
-    component.fileBrowse(event);  // else path
+    component.fileBrowse(event); // else path
     component.onAddImageDivClick(event);
 
     component.fileRemove(event);
     expect(component.file).toBeNull();
     expect(component.itemHasChanged).toBeTruthy();
 
-    component.fileRemove(event);  // else path
+    component.fileRemove(event); // else path
     component.retryUpload();
   });
 
@@ -512,7 +514,7 @@ describe('ItemExplorerComponent', () => {
     component.updateMemoOrNote();
     expect(component.itemHasChanged).toBeTruthy();
   });
-  
+
   it('selectWbs', () => {
     component.selectWbs("");
     expect(component.itemHasChanged).toBeTruthy();

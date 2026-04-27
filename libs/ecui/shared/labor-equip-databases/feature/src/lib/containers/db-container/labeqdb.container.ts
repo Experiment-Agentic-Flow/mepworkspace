@@ -29,7 +29,7 @@ export class LabEqDatabasesContainer implements OnDestroy, OnInit {
   tableType = TableType.databases;
   databaseDeleteConfirmModalData: ConfirmModalData;
   labEqType = LabEqType.Labor;
-  private translationLanguageChanged: TranslationLanguageChanged;  
+  private translationLanguageChanged: TranslationLanguageChanged;
 
   constructor(
     private labEqDbsFacade: LabEqDbsFacade,
@@ -76,14 +76,15 @@ export class LabEqDatabasesContainer implements OnDestroy, OnInit {
 
   ngOnDestroy(): void {
     this.unsubscribe.next();
-    this.titleBarService.clear();    
-    this.translationLanguageChanged.destroy();    
+    this.titleBarService.clear();
+    this.translationLanguageChanged.destroy();
   }
 
   languageChanged() {
     this.setupTitleBarItem();
-    if (this.databaseTable)
+    if (this.databaseTable) {
       this.databaseTable.languageChanged();
+    }
   }
 
   onCreateItem(item: LabEqItem) {
@@ -102,7 +103,7 @@ export class LabEqDatabasesContainer implements OnDestroy, OnInit {
   onDuplicateItem(item: LabEqItem) {
     // TODO: duplicate
     // Note that the passed in 'item' has the new 'name' for the duplicated database, as well as the new 'id'.
-    // We need to add code to create the new database record on the service/facade, as well as all the trades, crews, rate tables, to their respective services/facades.     
+    // We need to add code to create the new database record on the service/facade, as well as all the trades, crews, rate tables, to their respective services/facades.
   }
 
   onEditItem(item: LabEqItem) {
@@ -112,23 +113,23 @@ export class LabEqDatabasesContainer implements OnDestroy, OnInit {
   }
 
   loadDatabaseDeleteConfirmModalData() {
-      const data = new ConfirmModalData();
-      data.width = '500px';
+    const data = new ConfirmModalData();
+    data.width = '500px';
 
-      data.title = this.translation.translate('labeqdbs.modalPopup.deleteConfirmationTitle');
-      data.paragraphs = [
-        this.translation.translate('labeqdbs.modalPopup.deleteConfirmationDescription'),
-      ];
+    data.title = this.translation.translate('labeqdbs.modalPopup.deleteConfirmationTitle');
+    data.paragraphs = [
+      this.translation.translate('labeqdbs.modalPopup.deleteConfirmationDescription'),
+    ];
 
-      const keywordToType = this.translation.translate("labeqdbs.modalPopup.keywordToType");
-      data.confirmText = keywordToType;
-      data.inputLabel = this.translation.translate('labeqdbs.modalPopup.deleteText', {
-        keywordToType: keywordToType,
-      });
+    const keywordToType = this.translation.translate("labeqdbs.modalPopup.keywordToType");
+    data.confirmText = keywordToType;
+    data.inputLabel = this.translation.translate('labeqdbs.modalPopup.deleteText', {
+      keywordToType: keywordToType,
+    });
 
-      data.cancelText = this.translation.translate('cancel');
-      data.okText = this.translation.translate('delete');
-      this.databaseDeleteConfirmModalData = data;
+    data.cancelText = this.translation.translate('cancel');
+    data.okText = this.translation.translate('delete');
+    this.databaseDeleteConfirmModalData = data;
   }
 
 }

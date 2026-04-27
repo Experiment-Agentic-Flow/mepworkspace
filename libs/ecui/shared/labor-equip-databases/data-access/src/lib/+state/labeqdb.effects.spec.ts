@@ -48,7 +48,7 @@ describe(LabEqDbsEffects.name, () => {
       updateCrew() { },
       deleteCrewByID() { },
     };
-    
+
     const rateTableServiceStub: RateTableService = <any>{
       getDbRateTables() { },
       createRateTable() { },
@@ -456,7 +456,7 @@ describe(LabEqDbsEffects.name, () => {
     });
   });
 
-  //RateTables  
+  //RateTables
   describe('loadRateTables$', () => {
     it('should work', () => {
       const serviceStub = TestBed.inject(RateTableService);
@@ -540,213 +540,213 @@ describe(LabEqDbsEffects.name, () => {
     });
   });
 
-    //RateTableMembers  
-    describe('loadRateTableMembers$', () => {
-      it('should work', () => {
-        const serviceStub = TestBed.inject(RateTableService);
-        jest.spyOn(serviceStub, 'getRateTableMembersByTableId').mockReturnValue(of([]) as any);
-        actions = hot('-a-|', { a: LabEqActions.LoadRateTableMembers({ payload: 'RATETABLEMEMBERID' }) });
-        expect(effects.loadRateTableMembers$).toBeObservable(hot('-a-|', { a: LabEqActions.RateTableMembersLoaded({ payload: [] }) }));
-      });
-  
-      it('should emit an error action when there has been error retrieving RateTableMember', () => {
-        actions = hot('a', { a: LabEqActions.LoadRateTableMembers({ payload: 'RATETABLEMEMBERID' }) });
-        const serviceStub = TestBed.inject(RateTableService);
-        jest.spyOn(serviceStub, 'getRateTableMembersByTableId').mockReturnValue(throwError('test-error'));
-        const subject: LabEqDbsEffects = TestBed.inject(LabEqDbsEffects);
-        subject.loadRateTableMembers$.subscribe((result) => expect(result.type).toEqual(LabEqActions.RateTableMembersLoadError.type));
-      });
+  //RateTableMembers
+  describe('loadRateTableMembers$', () => {
+    it('should work', () => {
+      const serviceStub = TestBed.inject(RateTableService);
+      jest.spyOn(serviceStub, 'getRateTableMembersByTableId').mockReturnValue(of([]) as any);
+      actions = hot('-a-|', { a: LabEqActions.LoadRateTableMembers({ payload: 'RATETABLEMEMBERID' }) });
+      expect(effects.loadRateTableMembers$).toBeObservable(hot('-a-|', { a: LabEqActions.RateTableMembersLoaded({ payload: [] }) }));
     });
 
-    describe('createRateTableMember$', () => {
-      it('should work', () => {
-        const serviceStub = TestBed.inject(RateTableService);
-        const labEqRateTableMember = new LabEqRateTableMemberDto();
-        jest.spyOn(serviceStub, 'createRateTableMember').mockReturnValue(of(labEqRateTableMember));
-        actions = hot('-a-|', { a: LabEqActions.CreateRateTableMember({ payload: labEqRateTableMember }) });
-        expect(effects.createRateTableMember$).toBeObservable(hot('-a-|', { a: LabEqActions.RateTableMemberCreated({ payload: labEqRateTableMember }) }));
-      });
-  
-  
-      it('should emit an appropriate action error', () => {
-        const serviceStub = TestBed.inject(RateTableService);
-        const LabEqRateTableMember = new LabEqRateTableMemberDto();
-        jest.spyOn(serviceStub, 'createRateTableMember').mockReturnValue(throwError('test-error'));
-        actions = hot('-a-|', { a: LabEqActions.CreateRateTableMember({ payload: LabEqRateTableMember }) });
-        effects.createRateTableMember$.subscribe((result) => expect(result.type).toEqual(LabEqActions.RateTableMemberCreateError.type));;
-      });
+    it('should emit an error action when there has been error retrieving RateTableMember', () => {
+      actions = hot('a', { a: LabEqActions.LoadRateTableMembers({ payload: 'RATETABLEMEMBERID' }) });
+      const serviceStub = TestBed.inject(RateTableService);
+      jest.spyOn(serviceStub, 'getRateTableMembersByTableId').mockReturnValue(throwError('test-error'));
+      const subject: LabEqDbsEffects = TestBed.inject(LabEqDbsEffects);
+      subject.loadRateTableMembers$.subscribe((result) => expect(result.type).toEqual(LabEqActions.RateTableMembersLoadError.type));
+    });
+  });
+
+  describe('createRateTableMember$', () => {
+    it('should work', () => {
+      const serviceStub = TestBed.inject(RateTableService);
+      const labEqRateTableMember = new LabEqRateTableMemberDto();
+      jest.spyOn(serviceStub, 'createRateTableMember').mockReturnValue(of(labEqRateTableMember));
+      actions = hot('-a-|', { a: LabEqActions.CreateRateTableMember({ payload: labEqRateTableMember }) });
+      expect(effects.createRateTableMember$).toBeObservable(hot('-a-|', { a: LabEqActions.RateTableMemberCreated({ payload: labEqRateTableMember }) }));
     });
 
-    describe('updateRateTableMember', () => {
-      it('should work', () => {
-        const serviceStub = TestBed.inject(RateTableService);
-        const LabEqRateTableMember = new LabEqRateTableMemberDto();
-        jest.spyOn(serviceStub, 'updateRateTableMember').mockReturnValue(of([LabEqRateTableMember]));
-        actions = hot('-a-|', { a: LabEqActions.RateTableMemberUpdate({ payload: [LabEqRateTableMember] }) });
-        expect(effects.updateRateTableMember$).toBeObservable(hot('-a-|', { a: LabEqActions.RateTableMemberUpdated({ payload: [LabEqRateTableMember] }) }));
-      });
-  
-      it('should emit an appropriate action error', () => {
-        const LabEqRateTableMember = new LabEqRateTableMemberDto();
-        actions = hot('a', { a: LabEqActions.RateTableMemberUpdate({ payload: [LabEqRateTableMember] }) });
-        const serviceStub = TestBed.inject(RateTableService);
-        jest.spyOn(serviceStub, 'updateRateTableMember').mockReturnValue(throwError('test-error'));
-        const subject: LabEqDbsEffects = TestBed.inject(LabEqDbsEffects);
-        subject.updateRateTableMember$.subscribe((result) => expect(result.type).toEqual(LabEqActions.RateTableMemberUpdateError.type));
-      });
+
+    it('should emit an appropriate action error', () => {
+      const serviceStub = TestBed.inject(RateTableService);
+      const LabEqRateTableMember = new LabEqRateTableMemberDto();
+      jest.spyOn(serviceStub, 'createRateTableMember').mockReturnValue(throwError('test-error'));
+      actions = hot('-a-|', { a: LabEqActions.CreateRateTableMember({ payload: LabEqRateTableMember }) });
+      effects.createRateTableMember$.subscribe((result) => expect(result.type).toEqual(LabEqActions.RateTableMemberCreateError.type));;
     });
-  
-    describe('deleteRateTableMember$', () => {
-      it('should work', () => {
-        actions = hot('a', { a: LabEqActions.RateTableMembersDelete({ ids: ['RateTableMemberId'] }) });
-        const serviceStub = TestBed.inject(RateTableService);
-        const serviceStubSpy = jest.spyOn(serviceStub, 'deleteRateTableMembers').mockReturnValue(cold('a|', {}));
-        const subject: LabEqDbsEffects = TestBed.inject(LabEqDbsEffects);
-        subject.deleteRateTableMembers$.subscribe();
-        getTestScheduler().flush();
-        expect(serviceStubSpy).toHaveBeenCalled();
-      });
-  
-      it('should emit a RateTableDeleted action on success', () => {
-        actions = hot('a', { a: LabEqActions.RateTableMembersDelete({ ids: ['RateTableMemberId'] }) });
-        const serviceStub = TestBed.inject(RateTableService);
-        jest.spyOn(serviceStub, 'deleteRateTableMembers').mockReturnValue(cold('a|', {}));
-        const subject: LabEqDbsEffects = TestBed.inject(LabEqDbsEffects);
-        expect(subject.deleteRateTableMembers$).toBeObservable(hot('a', { a: LabEqActions.RateTableMembersDeleted({ ids: ['RateTableMemberId' ]}) }));
-      });
-  
-      it('should emit a RateTableMemberDeletedError action on failure', () => {
-        actions = hot('a', { a: LabEqActions.RateTableMembersDelete({ ids: ['RateTableMember-id'] }) });
-        const serviceStub = TestBed.inject(RateTableService);
-        jest.spyOn(serviceStub, 'deleteRateTableMembers').mockReturnValue(throwError('test-error'));
-        const subject: LabEqDbsEffects = TestBed.inject(LabEqDbsEffects);
-        subject.deleteRateTableMembers$.subscribe((result) => expect(result.type).toEqual(LabEqActions.RateTableMembersDeleteError.type));
-      });
+  });
+
+  describe('updateRateTableMember', () => {
+    it('should work', () => {
+      const serviceStub = TestBed.inject(RateTableService);
+      const LabEqRateTableMember = new LabEqRateTableMemberDto();
+      jest.spyOn(serviceStub, 'updateRateTableMember').mockReturnValue(of([LabEqRateTableMember]));
+      actions = hot('-a-|', { a: LabEqActions.RateTableMemberUpdate({ payload: [LabEqRateTableMember] }) });
+      expect(effects.updateRateTableMember$).toBeObservable(hot('-a-|', { a: LabEqActions.RateTableMemberUpdated({ payload: [LabEqRateTableMember] }) }));
     });
 
-    describe('addBaseRateColumn$', () => {
-      it('should call addBaseRate() and dispatch BaseRateColumnAdded action when service returns valid result', () => {
-        const rateTableId = "rt-1";
-        const baseRateColumn = new BaseRateColumn();
-        baseRateColumn.id = 'br-1';
-        baseRateColumn.name = 'br-name';
+    it('should emit an appropriate action error', () => {
+      const LabEqRateTableMember = new LabEqRateTableMemberDto();
+      actions = hot('a', { a: LabEqActions.RateTableMemberUpdate({ payload: [LabEqRateTableMember] }) });
+      const serviceStub = TestBed.inject(RateTableService);
+      jest.spyOn(serviceStub, 'updateRateTableMember').mockReturnValue(throwError('test-error'));
+      const subject: LabEqDbsEffects = TestBed.inject(LabEqDbsEffects);
+      subject.updateRateTableMember$.subscribe((result) => expect(result.type).toEqual(LabEqActions.RateTableMemberUpdateError.type));
+    });
+  });
 
-        const serviceStub = TestBed.inject(RateTableService);
-        const labEqRateTable = new LabEqRateTableDto();
-        labEqRateTable.id = "1";
-        labEqRateTable.name = "Test 1";
+  describe('deleteRateTableMember$', () => {
+    it('should work', () => {
+      actions = hot('a', { a: LabEqActions.RateTableMembersDelete({ ids: ['RateTableMemberId'] }) });
+      const serviceStub = TestBed.inject(RateTableService);
+      const serviceStubSpy = jest.spyOn(serviceStub, 'deleteRateTableMembers').mockReturnValue(cold('a|', {}));
+      const subject: LabEqDbsEffects = TestBed.inject(LabEqDbsEffects);
+      subject.deleteRateTableMembers$.subscribe();
+      getTestScheduler().flush();
+      expect(serviceStubSpy).toHaveBeenCalled();
+    });
 
-        jest.spyOn(serviceStub, 'addBaseRate').mockReturnValue(of(labEqRateTable));
-        actions = hot('-a-|', { a: LabEqActions.BaseRateColumnAdd({ rateTableId, payload: baseRateColumn }) });
-        expect(effects.addBaseRateColumn$).toBeObservable(hot('-a-|', { a: LabEqActions.BaseRateColumnAdded({ payload: labEqRateTable }) }));
+    it('should emit a RateTableDeleted action on success', () => {
+      actions = hot('a', { a: LabEqActions.RateTableMembersDelete({ ids: ['RateTableMemberId'] }) });
+      const serviceStub = TestBed.inject(RateTableService);
+      jest.spyOn(serviceStub, 'deleteRateTableMembers').mockReturnValue(cold('a|', {}));
+      const subject: LabEqDbsEffects = TestBed.inject(LabEqDbsEffects);
+      expect(subject.deleteRateTableMembers$).toBeObservable(hot('a', { a: LabEqActions.RateTableMembersDeleted({ ids: ['RateTableMemberId' ]}) }));
+    });
 
-      })
+    it('should emit a RateTableMemberDeletedError action on failure', () => {
+      actions = hot('a', { a: LabEqActions.RateTableMembersDelete({ ids: ['RateTableMember-id'] }) });
+      const serviceStub = TestBed.inject(RateTableService);
+      jest.spyOn(serviceStub, 'deleteRateTableMembers').mockReturnValue(throwError('test-error'));
+      const subject: LabEqDbsEffects = TestBed.inject(LabEqDbsEffects);
+      subject.deleteRateTableMembers$.subscribe((result) => expect(result.type).toEqual(LabEqActions.RateTableMembersDeleteError.type));
+    });
+  });
 
-      it('should call addBaseRate() and dispatch BaseRateColumnAddError action when service returns error', () => {
-        const rateTableId = "rt-1";
-        const baseRateColumn = new BaseRateColumn();
-        baseRateColumn.id = 'br-1';
-        baseRateColumn.name = 'br-name';
+  describe('addBaseRateColumn$', () => {
+    it('should call addBaseRate() and dispatch BaseRateColumnAdded action when service returns valid result', () => {
+      const rateTableId = "rt-1";
+      const baseRateColumn = new BaseRateColumn();
+      baseRateColumn.id = 'br-1';
+      baseRateColumn.name = 'br-name';
 
-        actions = hot('a', { a: LabEqActions.BaseRateColumnAdd({ rateTableId, payload: baseRateColumn }) });
-        const serviceStub = TestBed.inject(RateTableService);
-        jest.spyOn(serviceStub, 'addBaseRate').mockReturnValue(throwError('test-error'));
-        const subject: LabEqDbsEffects = TestBed.inject(LabEqDbsEffects);
-        subject.addBaseRateColumn$.subscribe((result) => expect(result.type).toEqual(LabEqActions.BaseRateColumnAddError.type));
-      })
+      const serviceStub = TestBed.inject(RateTableService);
+      const labEqRateTable = new LabEqRateTableDto();
+      labEqRateTable.id = "1";
+      labEqRateTable.name = "Test 1";
+
+      jest.spyOn(serviceStub, 'addBaseRate').mockReturnValue(of(labEqRateTable));
+      actions = hot('-a-|', { a: LabEqActions.BaseRateColumnAdd({ rateTableId, payload: baseRateColumn }) });
+      expect(effects.addBaseRateColumn$).toBeObservable(hot('-a-|', { a: LabEqActions.BaseRateColumnAdded({ payload: labEqRateTable }) }));
+
     })
 
-    describe('removeBaseRateColumn$', () => {
-      it('should call removeBaseRate() and dispatch BaseRateColumnRemoved action when service returns valid result', () => {
-        const rateTableId = "rt-1";
-        const baseRateColumn = new BaseRateColumn();
-        baseRateColumn.id = 'br-1';
-        baseRateColumn.name = 'br-name';
+    it('should call addBaseRate() and dispatch BaseRateColumnAddError action when service returns error', () => {
+      const rateTableId = "rt-1";
+      const baseRateColumn = new BaseRateColumn();
+      baseRateColumn.id = 'br-1';
+      baseRateColumn.name = 'br-name';
 
-        const serviceStub = TestBed.inject(RateTableService);
-        const labEqRateTable = new LabEqRateTableDto();
-        labEqRateTable.id = "1";
-        labEqRateTable.name = "Test 1";
+      actions = hot('a', { a: LabEqActions.BaseRateColumnAdd({ rateTableId, payload: baseRateColumn }) });
+      const serviceStub = TestBed.inject(RateTableService);
+      jest.spyOn(serviceStub, 'addBaseRate').mockReturnValue(throwError('test-error'));
+      const subject: LabEqDbsEffects = TestBed.inject(LabEqDbsEffects);
+      subject.addBaseRateColumn$.subscribe((result) => expect(result.type).toEqual(LabEqActions.BaseRateColumnAddError.type));
+    })
+  })
 
-        jest.spyOn(serviceStub, 'removeBaseRate').mockReturnValue(of(labEqRateTable));
-        actions = hot('-a-|', { a: LabEqActions.BaseRateColumnRemove({ rateTableId, payload: baseRateColumn }) });
-        expect(effects.removeBaseRateColumn$).toBeObservable(hot('-a-|', { a: LabEqActions.BaseRateColumnRemoved({ payload: labEqRateTable }) }));
-      })
+  describe('removeBaseRateColumn$', () => {
+    it('should call removeBaseRate() and dispatch BaseRateColumnRemoved action when service returns valid result', () => {
+      const rateTableId = "rt-1";
+      const baseRateColumn = new BaseRateColumn();
+      baseRateColumn.id = 'br-1';
+      baseRateColumn.name = 'br-name';
 
-      it('should call removeBaseRate() and dispatch BaseRateColumnRemoveError action when service returns error', () => {
-        const rateTableId = "rt-1";
-        const baseRateColumn = new BaseRateColumn();
-        baseRateColumn.id = 'br-1';
-        baseRateColumn.name = 'br-name';
+      const serviceStub = TestBed.inject(RateTableService);
+      const labEqRateTable = new LabEqRateTableDto();
+      labEqRateTable.id = "1";
+      labEqRateTable.name = "Test 1";
 
-        actions = hot('a', { a: LabEqActions.BaseRateColumnRemove({ rateTableId, payload: baseRateColumn }) });
-        const serviceStub = TestBed.inject(RateTableService);
-        jest.spyOn(serviceStub, 'removeBaseRate').mockReturnValue(throwError('test-error'));
-        const subject: LabEqDbsEffects = TestBed.inject(LabEqDbsEffects);
-        subject.removeBaseRateColumn$.subscribe((result) => expect(result.type).toEqual(LabEqActions.BaseRateColumnRemoveError.type));
-      })
+      jest.spyOn(serviceStub, 'removeBaseRate').mockReturnValue(of(labEqRateTable));
+      actions = hot('-a-|', { a: LabEqActions.BaseRateColumnRemove({ rateTableId, payload: baseRateColumn }) });
+      expect(effects.removeBaseRateColumn$).toBeObservable(hot('-a-|', { a: LabEqActions.BaseRateColumnRemoved({ payload: labEqRateTable }) }));
     })
 
-    describe('addUserRateColumn$', () => {
-      it('should call addUserRate() and dispatch UserRateColumnAdded action when service returns valid result', () => {
-        const rateTableId = "rt-1";
-        const userRateColumn = new UserRateColumn();
-        userRateColumn.id = 'br-1';
-        userRateColumn.name = 'br-name';
+    it('should call removeBaseRate() and dispatch BaseRateColumnRemoveError action when service returns error', () => {
+      const rateTableId = "rt-1";
+      const baseRateColumn = new BaseRateColumn();
+      baseRateColumn.id = 'br-1';
+      baseRateColumn.name = 'br-name';
 
-        const serviceStub = TestBed.inject(RateTableService);
-        const labEqRateTable = new LabEqRateTableDto();
-        labEqRateTable.id = "1";
-        labEqRateTable.name = "Test 1";
+      actions = hot('a', { a: LabEqActions.BaseRateColumnRemove({ rateTableId, payload: baseRateColumn }) });
+      const serviceStub = TestBed.inject(RateTableService);
+      jest.spyOn(serviceStub, 'removeBaseRate').mockReturnValue(throwError('test-error'));
+      const subject: LabEqDbsEffects = TestBed.inject(LabEqDbsEffects);
+      subject.removeBaseRateColumn$.subscribe((result) => expect(result.type).toEqual(LabEqActions.BaseRateColumnRemoveError.type));
+    })
+  })
 
-        jest.spyOn(serviceStub, 'addUserRate').mockReturnValue(of(labEqRateTable));
-        actions = hot('-a-|', { a: LabEqActions.UserRateColumnAdd({ rateTableId, payload: userRateColumn }) });
-        expect(effects.addUserRateColumn$).toBeObservable(hot('-a-|', { a: LabEqActions.UserRateColumnAdded({ payload: labEqRateTable }) }));
+  describe('addUserRateColumn$', () => {
+    it('should call addUserRate() and dispatch UserRateColumnAdded action when service returns valid result', () => {
+      const rateTableId = "rt-1";
+      const userRateColumn = new UserRateColumn();
+      userRateColumn.id = 'br-1';
+      userRateColumn.name = 'br-name';
 
-      })
+      const serviceStub = TestBed.inject(RateTableService);
+      const labEqRateTable = new LabEqRateTableDto();
+      labEqRateTable.id = "1";
+      labEqRateTable.name = "Test 1";
 
-      it('should call addUserRate() and dispatch UserRateColumnAddError action when service returns error', () => {
-        const rateTableId = "rt-1";
-        const userRateColumn = new UserRateColumn();
-        userRateColumn.id = 'br-1';
-        userRateColumn.name = 'br-name';
+      jest.spyOn(serviceStub, 'addUserRate').mockReturnValue(of(labEqRateTable));
+      actions = hot('-a-|', { a: LabEqActions.UserRateColumnAdd({ rateTableId, payload: userRateColumn }) });
+      expect(effects.addUserRateColumn$).toBeObservable(hot('-a-|', { a: LabEqActions.UserRateColumnAdded({ payload: labEqRateTable }) }));
 
-        actions = hot('a', { a: LabEqActions.UserRateColumnAdd({ rateTableId, payload: userRateColumn }) });
-        const serviceStub = TestBed.inject(RateTableService);
-        jest.spyOn(serviceStub, 'addUserRate').mockReturnValue(throwError('test-error'));
-        const subject: LabEqDbsEffects = TestBed.inject(LabEqDbsEffects);
-        subject.addUserRateColumn$.subscribe((result) => expect(result.type).toEqual(LabEqActions.UserRateColumnAddError.type));
-      })
     })
 
-    describe('removeUserRateColumn$', () => {
-      it('should call removeUserRate() and dispatch UserRateColumnRemoved action when service returns valid result', () => {
-        const rateTableId = "rt-1";
-        const userRateColumn = new UserRateColumn();
-        userRateColumn.id = 'br-1';
-        userRateColumn.name = 'br-name';
+    it('should call addUserRate() and dispatch UserRateColumnAddError action when service returns error', () => {
+      const rateTableId = "rt-1";
+      const userRateColumn = new UserRateColumn();
+      userRateColumn.id = 'br-1';
+      userRateColumn.name = 'br-name';
 
-        const serviceStub = TestBed.inject(RateTableService);
-        const labEqRateTable = new LabEqRateTableDto();
-        labEqRateTable.id = "1";
-        labEqRateTable.name = "Test 1";
-
-        jest.spyOn(serviceStub, 'removeUserRate').mockReturnValue(of(labEqRateTable));
-        actions = hot('-a-|', { a: LabEqActions.UserRateColumnRemove({ rateTableId, payload: userRateColumn }) });
-        expect(effects.removeUserRateColumn$).toBeObservable(hot('-a-|', { a: LabEqActions.UserRateColumnRemoved({ payload: labEqRateTable }) }));
-      })
-
-      it('should call removeUserRate() and dispatch UserRateColumnRemoveError action when service returns error', () => {
-        const rateTableId = "rt-1";
-        const userRateColumn = new UserRateColumn();
-        userRateColumn.id = 'br-1';
-        userRateColumn.name = 'br-name';
-
-        actions = hot('a', { a: LabEqActions.UserRateColumnRemove({ rateTableId, payload: userRateColumn }) });
-        const serviceStub = TestBed.inject(RateTableService);
-        jest.spyOn(serviceStub, 'removeUserRate').mockReturnValue(throwError('test-error'));
-        const subject: LabEqDbsEffects = TestBed.inject(LabEqDbsEffects);
-        subject.removeUserRateColumn$.subscribe((result) => expect(result.type).toEqual(LabEqActions.UserRateColumnRemoveError.type));
-      })
+      actions = hot('a', { a: LabEqActions.UserRateColumnAdd({ rateTableId, payload: userRateColumn }) });
+      const serviceStub = TestBed.inject(RateTableService);
+      jest.spyOn(serviceStub, 'addUserRate').mockReturnValue(throwError('test-error'));
+      const subject: LabEqDbsEffects = TestBed.inject(LabEqDbsEffects);
+      subject.addUserRateColumn$.subscribe((result) => expect(result.type).toEqual(LabEqActions.UserRateColumnAddError.type));
     })
+  })
+
+  describe('removeUserRateColumn$', () => {
+    it('should call removeUserRate() and dispatch UserRateColumnRemoved action when service returns valid result', () => {
+      const rateTableId = "rt-1";
+      const userRateColumn = new UserRateColumn();
+      userRateColumn.id = 'br-1';
+      userRateColumn.name = 'br-name';
+
+      const serviceStub = TestBed.inject(RateTableService);
+      const labEqRateTable = new LabEqRateTableDto();
+      labEqRateTable.id = "1";
+      labEqRateTable.name = "Test 1";
+
+      jest.spyOn(serviceStub, 'removeUserRate').mockReturnValue(of(labEqRateTable));
+      actions = hot('-a-|', { a: LabEqActions.UserRateColumnRemove({ rateTableId, payload: userRateColumn }) });
+      expect(effects.removeUserRateColumn$).toBeObservable(hot('-a-|', { a: LabEqActions.UserRateColumnRemoved({ payload: labEqRateTable }) }));
+    })
+
+    it('should call removeUserRate() and dispatch UserRateColumnRemoveError action when service returns error', () => {
+      const rateTableId = "rt-1";
+      const userRateColumn = new UserRateColumn();
+      userRateColumn.id = 'br-1';
+      userRateColumn.name = 'br-name';
+
+      actions = hot('a', { a: LabEqActions.UserRateColumnRemove({ rateTableId, payload: userRateColumn }) });
+      const serviceStub = TestBed.inject(RateTableService);
+      jest.spyOn(serviceStub, 'removeUserRate').mockReturnValue(throwError('test-error'));
+      const subject: LabEqDbsEffects = TestBed.inject(LabEqDbsEffects);
+      subject.removeUserRateColumn$.subscribe((result) => expect(result.type).toEqual(LabEqActions.UserRateColumnRemoveError.type));
+    })
+  })
 });

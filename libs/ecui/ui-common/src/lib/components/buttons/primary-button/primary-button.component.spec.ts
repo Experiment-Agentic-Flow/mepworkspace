@@ -18,7 +18,7 @@ describe(PrimaryButtonComponent.name, () => {
         provideZoneChangeDetection()
       ]
     })
-    .compileComponents();
+      .compileComponents();
   });
 
   beforeEach(() => {

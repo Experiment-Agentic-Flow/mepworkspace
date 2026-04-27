@@ -40,18 +40,18 @@ export class ModifyCellsCellData {
       this.fieldName = fieldInfo.fieldName;
       this.fieldDisplayName = fieldInfo.fieldDisplayName;
       if (fieldInfo.dataType === DataType.String) {
-        this.maxLength = fieldInfo.maxLengthOrValue ?? 0; 
-      }     
-    }      
-  }  
+        this.maxLength = fieldInfo.maxLengthOrValue ?? 0;
+      }
+    }
+  }
 }
 
 export class ModifyCellsConfirmResult {
-  constructor( 
+  constructor(
     public operation: ModifyCellsOperation,
     public operationValue: number | string,
     public skipEmptyCells: boolean) {
-    }
+  }
 }
 
 export class ModifyCellsState {
@@ -60,7 +60,7 @@ export class ModifyCellsState {
   operation = ModifyCellsOperation.Replace;
   operations: ModifyCellsOperation[] = [];
   value: string | number;
-  skipEmptyCells = false;  
+  skipEmptyCells = false;
   dataType: DataType;
   searchProvider: SearchProvider
   maxLengthInputText = 0;

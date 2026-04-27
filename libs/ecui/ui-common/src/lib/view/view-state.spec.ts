@@ -31,13 +31,14 @@ class SimpleRec implements ViewRec {
   ) {}
 
   static recalcOnFieldChange(dataItem: SimpleRec, fieldName: string, oldValue: any, newValue: any): object {
-    if (fieldName === FieldPath.nameof<SimpleRec>('quantity') || fieldName === FieldPath.nameof<SimpleRec>('unitCost'))
+    if (fieldName === FieldPath.nameof<SimpleRec>('quantity') || fieldName === FieldPath.nameof<SimpleRec>('unitCost')) {
       dataItem.total = dataItem.quantity * dataItem.unitCost;
-    else if (
+    } else if (
       fieldName === FieldPath.nameof<SimpleRec>('quantity') ||
       fieldName === FieldPath.nameof<SimpleRec>('unitCost')
-    )
+    ) {
       dataItem.unitCost = dataItem.quantity ? dataItem.unitCost / dataItem.quantity : 0;
+    }
 
     return {};
   }

@@ -5,7 +5,7 @@ import {
   SpreadsheetRowCellCommandNames,
   SpreadsheetComponent,
   ContextMenuCommand,
-  TwineSpreadsheetModule, 
+  TwineSpreadsheetModule,
 } from "@hcworkspace/ecui/shared/spreadsheet/feature";
 import { ComponentFixture, TestBed, tick, fakeAsync } from "@angular/core/testing";
 import { BaseRateColumnRow, LabEqRateTableComponent, PtbItemNames, UserRateColumnRow } from "./labeqratetable.component";
@@ -16,13 +16,13 @@ import { StoreModule } from "@ngrx/store";
 import { Store } from "@ngrx/store";
 import { of } from "rxjs";
 import { LabEqRateTableDto, LabEqRateTableMemberDto, LabEqTradeDto,
-LabEqDbsFacade,
-LabEqType,
-BaseRateColumn,
-UserRateColumn,
-MockLabEqDbDto,
-MemberBaseRate,
-MemberUserRate} from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
+  LabEqDbsFacade,
+  LabEqType,
+  BaseRateColumn,
+  UserRateColumn,
+  MockLabEqDbDto,
+  MemberBaseRate,
+  MemberUserRate} from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { LabEqDbsFacadeStub } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access-testing";
 import { TranslocoTestingModule } from "@jsverse/transloco";
 import { TranslocoLocaleModule } from "@jsverse/transloco-locale";
@@ -65,7 +65,7 @@ import { ViewSelection } from '@hcworkspace/ecui/ui-common';
 import { SpreadsheetClipboard } from '@hcworkspace/ecui/ui-common';
 import { LabEqBaseRateColumnRowComponent } from "../../components/base-rate-column-row/base-rate-column-row.component";
 import { LabEqUserRateColumnRowComponent } from "../../components/user-rate-column-row/user-rate-column-row.component";
-import { 
+import {
   MockLabEqRateTableDto,
   MockLabEqTradeDto,
   MockLabEqRateTableMemberDto,
@@ -99,14 +99,20 @@ describe(LabEqRateTableComponent.name, () => {
     };
 
     const featureFlagsApiStub = {
-      get featureFlagData$() { return of({ Twine_LaborRateTables: true }) },
-      get flagsLoaded$() { return of(true) }
+      get featureFlagData$() {
+        return of({ Twine_LaborRateTables: true })
+      },
+      get flagsLoaded$() {
+        return of(true)
+      }
     };
 
     const labeqServiceStub = {
-      get isCreateRateTableClicked$() {return of(true)}
+      get isCreateRateTableClicked$() {
+        return of(true)
+      }
     }
-    
+
     await TestBed.configureTestingModule({
       declarations: [WjMenu,
         WjContextMenu,
@@ -133,7 +139,7 @@ describe(LabEqRateTableComponent.name, () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         TranslocoLocaleModule,
@@ -192,7 +198,7 @@ describe(LabEqRateTableComponent.name, () => {
   it("should create", () => {
     expect(component).toBeTruthy();
   });
-  
+
   it("should parseRateTableIdFromRouter", () => {
     const idAndType = component.parseRateTableFromUrl("/labor/ratetable/123")
     expect(idAndType.rateTableId).toBe("123");
@@ -201,8 +207,9 @@ describe(LabEqRateTableComponent.name, () => {
 
   it("should SidePanel", () => {
     // sidepanel does not always get created in time for these tests
-    if ( ! component.sidePanel)
+    if ( ! component.sidePanel) {
       component.sidePanel = new SidePanelComponent();
+    }
 
     component.onOpenSidePanel();
     expect(component.sidePanel.isVisible).toBe(true);
@@ -210,7 +217,7 @@ describe(LabEqRateTableComponent.name, () => {
     expect(component.sidePanel.isVisible).toBe(false);
   });
 
- it("should createPanelToolbarItems", () => {
+  it("should createPanelToolbarItems", () => {
     const items = component.createPanelToolbarItems();
     expect(items.length).toBe(4);
     expect(items.find(item => item.name == PtbItemNames.TradePieceList)).toBeTruthy();
@@ -255,7 +262,7 @@ describe(LabEqRateTableComponent.name, () => {
   });
 
   it("should gridCellClicked, gridCellDblClicked, gridRowHeaderDblClicked", () => {
-    const event = { event: new MouseEvent("click"), rowIndex: 0,  columnIndex: 0 };
+    const event = { event: new MouseEvent("click"), rowIndex: 0, columnIndex: 0 };
     component.gridCellClicked(event);
     component.gridCellDblClicked(event);
     component.gridRowHeaderDblClicked(event);
@@ -263,8 +270,9 @@ describe(LabEqRateTableComponent.name, () => {
 
   it("should gridCommandKeyPressed, onToolbarButton", () => {
     // spreadsheet might not exist yet due to angular setup delays
-    if ( ! component.spreadsheet)
-      component.spreadsheet= new SpreadsheetComponent(component.translation, new CommandRouter(), new CommandInfo(), new SpreadsheetClipboard(), undefined, undefined, undefined);
+    if ( ! component.spreadsheet) {
+      component.spreadsheet = new SpreadsheetComponent(component.translation, new CommandRouter(), new CommandInfo(), new SpreadsheetClipboard(), undefined, undefined, undefined);
+    }
 
     component.queryClipboardCut();
     const kbo = {key: "X", preventDefault: () => {}};
@@ -290,8 +298,8 @@ describe(LabEqRateTableComponent.name, () => {
     kbo.key = KeyboardEventKey.F2;
     component.gridCommandKeyPressed(kbo as KeyboardEvent);
 
-    component.gridClipboardChanged();    
-    
+    component.gridClipboardChanged();
+
     component.onToolbarButton("refresh");
     component.onToolbarButton("delete");
     component.onToolbarButton("cut");
@@ -305,15 +313,15 @@ describe(LabEqRateTableComponent.name, () => {
   });
 
   it("should coverage", () => {
-    const labEqRateTableMemberRow  = new LabEqRateTableMemberRow (new LabEqRateTableMemberDto(), new LabEqTradeDto());
+    const labEqRateTableMemberRow = new LabEqRateTableMemberRow (new LabEqRateTableMemberDto(), new LabEqTradeDto());
     labEqRateTableMemberRow.id = labEqRateTableMemberRow.id + "1";
     labEqRateTableMemberRow.code = "dummy";
-    labEqRateTableMemberRow.name = "dummy";    
+    labEqRateTableMemberRow.name = "dummy";
     let count = labEqRateTableMemberRow.memberUserRates.length;
 
     labEqRateTableMemberRow.getUserRate("test");
 
-    const labEqRateTable  = new LabEqRateTable (new LabEqRateTableDto(), "", LabEqType.Labor);
+    const labEqRateTable = new LabEqRateTable (new LabEqRateTableDto(), "", LabEqType.Labor);
     count = labEqRateTable.memberCount;
 
     labEqRateTableMemberRow.fieldChangeAllowed("name", ChangeMethod.Edit);
@@ -322,14 +330,14 @@ describe(LabEqRateTableComponent.name, () => {
     component.menuItemClicked(menu);
     menu.selectedItem.name = "spreadsheetRowCell.ClipboardCut";
     menu.selectedItem.caption = "Cut";
-    component.menuItemClicked(menu);    
+    component.menuItemClicked(menu);
 
     component.writeUserSettings();
     expect(component.displayingDeletedRateTablePanel).toBeFalsy();
-    
+
     component.trackableChangeHappened(undefined);
     component.trackableChangeHappened({} as TrackableChange);
-    
+
     expect(component.uiContext).toBeTruthy();
     expect(component.gridOptionsModalStyle).toBeTruthy();
     component.itemFieldChanged("1", "hello", ChangeMethod.Edit);
@@ -366,10 +374,11 @@ describe(LabEqRateTableComponent.name, () => {
   });
 
   it("should selectPanelTooblarItem", () => {
-    
+
     // side panel might not exist yet due to angular setup delays
-    if ( ! component.sidePanel)
+    if ( ! component.sidePanel) {
       component.sidePanel = new SidePanelComponent();
+    }
 
     component.sidePanel.isVisible = true;
 
@@ -419,7 +428,7 @@ describe(LabEqRateTableComponent.name, () => {
     expect(component.labEqRateTable.memberRows[1].hidden).toBe(true);
     expect(component.labEqRateTable.memberRows[2].hidden).toBe(true);
     expect(component.labEqRateTable.memberRows[3].hidden).toBe(true);
-  });  
+  });
 
   xit("should deleteBaseRateColumnRow", () => {
     let ur = new UserRateColumn();
@@ -441,14 +450,14 @@ describe(LabEqRateTableComponent.name, () => {
     component.labEqRateTable = new LabEqRateTable(rtDto, "", LabEqType.Labor);
     component.addBaseRateColumn();
     component.deleteBaseRateColumnRow({row: component.baseRateColumnRows[0]});
-  }); 
+  });
 
   it("should addBaseRateColumn", () => {
     component.addBaseRateColumn();
     expect(component.labEqRateTable.baseRateColumns.length).toBe(1);
-   // component.changeBaseRateColumnName(component.baseRateColumnRows[0]);
+    // component.changeBaseRateColumnName(component.baseRateColumnRows[0]);
 
-  });    
+  });
 
   it("should updateBaseRateColumnRow", () => {
     let br = new BaseRateColumn();
@@ -490,7 +499,7 @@ describe(LabEqRateTableComponent.name, () => {
     component.userRateColumnRows[0].nameLogic.value = "name";
     component.changeUserRateColumnName(component.userRateColumnRows[0], 'name1');
     expect(component.userRateColumnRows[0].nameLogic.hasError).toBe(true);
-  });    
+  });
 
   it("should updateUserRateColumnRow", () => {
     let br = new UserRateColumn();
@@ -535,24 +544,24 @@ describe(LabEqRateTableComponent.name, () => {
   xit("should deleteUserRateColumnRow", () => {
     component.addUserRateColumn();
     component.deleteUserRateColumnRow({row: component.userRateColumnRows[0]});
-  }); 
+  });
 
   it("should coverage", () => {
-   
+
     component.confirmModalOk();
     component.confirmModalCancel();
     component.closeTableModal({});
-   
+
     let url = component.composeRateTableUrl("1", LabEqType.Labor);
 
-    let brRow = new BaseRateColumnRow(new BaseRateColumn()); 
-    let urRow = new UserRateColumnRow(new UserRateColumn()); 
+    let brRow = new BaseRateColumnRow(new BaseRateColumn());
+    let urRow = new UserRateColumnRow(new UserRateColumn());
 
     brRow.validateNameKey();
     brRow.validateNameBlur();
     brRow.id = '123';
     brRow.name = "hello " + brRow.name;
-    let label= brRow.label;
+    let label = brRow.label;
 
     urRow.validateNameBlur();
     urRow.validateNameKey();
@@ -560,7 +569,7 @@ describe(LabEqRateTableComponent.name, () => {
     urRow.name = "hello " + urRow.name;
     urRow.value = urRow.value + 1;
     urRow.isPercent = ! urRow.isPercent;
-  });  
+  });
 
   it('should add column ids to member user rates and cutom rates for new member', () => {
     const dbs = MockLabEqDbDto.getMockDbs();
@@ -594,7 +603,7 @@ describe(LabEqRateTableComponent.name, () => {
     expect(memberDto.memberUserRates.length).toBe(2);
     expect(member.memberDto.memberBaseRates[1].baseRateColumnId).toEqual(tbls[0].baseRateColumns[1].id)
   });
-   
+
   it('should add ratetable column ids to member user rates and cutom rates', () => {
     const trades = MockLabEqTradeDto.getMockTrades();
     const tbls = MockLabEqRateTableDto.getMockRateTables();
@@ -629,23 +638,23 @@ describe(LabEqRateTableComponent.name, () => {
     memberDto.memberUserRates = [];
     memberDto.databaseId = dbs[0].id;
     memberDto.rateTableId = tbls[0].id;
-    memberDto.hidden = false;  
+    memberDto.hidden = false;
     memberDto.id = 'rtm5';
     let newMemberRow = new LabEqRateTableMemberRow(memberDto, trades[4]);
     newMemberRow.isNewItem = true;
     newMemberRow.databaseId = dbs[0].id;
     newMemberRow.rateTableId = tbls[0].id;
-    newMemberRow.hidden = false;  
+    newMemberRow.hidden = false;
     newMemberRow.id = 'rtm5';
 
-    newMemberRow.memberDto.memberBaseRates= mem[0].memberBaseRates;
-    newMemberRow.memberDto.memberUserRates= mem[0].memberUserRates;
+    newMemberRow.memberDto.memberBaseRates = mem[0].memberBaseRates;
+    newMemberRow.memberDto.memberUserRates = mem[0].memberUserRates;
     component.selectedMemberRow = new ViewRow();
     component.selectedMemberRow.dataItem = newMemberRow;
     component.selectedMemberRow.dataItem.fieldDisplayName = 'User Rate 2';
-    let fieldName= component.fieldName('fieldName', 1);
+    let fieldName = component.fieldName('fieldName', 1);
     let columnInfo: ColumnInfo = new ViewColumnInfo(fieldName, 'User Rate 2', DataType.Number);
-    component.selectedRateColumn= columnInfo;
+    component.selectedRateColumn = columnInfo;
     component.valueAmountLogic = new TextInputLogic();
     component.valueAmountLogic.setInitialValue('1');
     component.valueAmountLogic.value = '10';
@@ -653,7 +662,7 @@ describe(LabEqRateTableComponent.name, () => {
     expect(newMemberRow.memberDto.memberUserRates[0].value).toEqual(10);
     expect(newMemberRow.memberDto.memberUserRates[0].amount).toEqual(3);
   })
-  
+
   xit('should call facade to add base rate column', () => {
     let labEqDbsFacade = TestBed.inject(LabEqDbsFacade);
     let addBaseRateSpy = jest.spyOn(labEqDbsFacade, 'addBaseRate');
@@ -722,7 +731,7 @@ describe(LabEqRateTableComponent.name, () => {
     component.deleteUserRateColumnRow({ row: component.userRateColumnRows[0] });
 
     expect(removeUserRateSpy).toHaveBeenCalledWith(component.labEqRateTable.id, expectedUserRate);
-  }); 
+  });
 
   it('should call facade to load rate table members by rate table id', () => {
     let labEqRateTableDto = new LabEqRateTableDto();

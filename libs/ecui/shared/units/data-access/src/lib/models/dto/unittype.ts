@@ -7,13 +7,14 @@ export class UnitTypeDto {
   dimensionLength: number;
   dimensionTime: number;
   dimensionWeight: number;
-  dimensionMoney: number;  
+  dimensionMoney: number;
 
   constructor(id: string, typeName: string, dimensionLength?: number) {
     this.id = id;
     this.typeName = typeName;
-    if (typeof dimensionLength === "number")
+    if (typeof dimensionLength === "number") {
       this.dimensionLength = dimensionLength;
+    }
   }
 }
 

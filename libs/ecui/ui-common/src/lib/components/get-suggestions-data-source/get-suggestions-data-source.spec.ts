@@ -14,14 +14,14 @@ describe('GetSuggestionsDataSourceComponent', () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      imports: [KeysDownDirective, FormsModule, RouterTestingModule, 
+      imports: [KeysDownDirective, FormsModule, RouterTestingModule,
         SelectedItemDataSourceComponent,
         GetSuggestionsDataSourceComponent,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         TranslocoLocaleModule

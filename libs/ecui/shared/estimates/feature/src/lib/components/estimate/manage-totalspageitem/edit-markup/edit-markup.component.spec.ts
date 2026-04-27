@@ -14,15 +14,15 @@ describe('EditMarkupComponent', () => {
   let component: EditMarkupComponent;
   let fixture: ComponentFixture<EditMarkupComponent>;
 
-  beforeEach(async() => {    
+  beforeEach(async() => {
     await TestBed.configureTestingModule({
-      imports: [       
+      imports: [
         HttpClientTestingModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         UiCommonModule
@@ -32,7 +32,7 @@ describe('EditMarkupComponent', () => {
         provideZoneChangeDetection()
       ]
     })
-    .compileComponents();
+      .compileComponents();
   });
 
   beforeEach(() => {
@@ -116,7 +116,7 @@ describe('EditMarkupComponent', () => {
     fixture.detectChanges();
     component.nameLogic = new TextInputLogic();
 
-   const totalPageItem = new TotalsPageEditItem();
+    const totalPageItem = new TotalsPageEditItem();
     totalPageItem.totalsPageItem.id = '2'
     totalPageItem.totalsPageItem.name = 'name1';
 
@@ -136,7 +136,7 @@ describe('EditMarkupComponent', () => {
       'very Large value to test Name validation abcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcddsdsdsd';
     component.validateNameKey();
     expect(component.nameLogic.errorCode).toBe('fieldMustBeFewerChars');
-      
+
     component.nameLogic.value = null;
     component.validateNameKey();
     expect(component.nameLogic.value).toBe(null);
@@ -147,8 +147,8 @@ describe('EditMarkupComponent', () => {
       { id: '0', name: 'Percent' },
       { id: '1', name: 'Per Hour' },
       { id: '2', name: 'Lump Sum' },
-     // { id: '4', name: 'Bottom Line Percent' }
-    ];   
+      // { id: '4', name: 'Bottom Line Percent' }
+    ];
     component.calcTypes.forEach(ct => {
       component.calcTypeChanged(ct.id);
       expect(component.selectedCalcType.id).toBeDefined();
@@ -222,7 +222,7 @@ describe('EditMarkupComponent', () => {
     totalPageItem.totalsPageItem.id = '2'
     totalPageItem.totalsPageItem.name = 'name1';
     totalPageItem.totalsPageItem.restrictToCostTypes = ["Labor"];
-    component.totalsPageItemList = [];    
+    component.totalsPageItemList = [];
     component.totalsPageItemList.push(totalPageItem);
     component.markup = totalPageItem;
 
@@ -256,7 +256,7 @@ describe('EditMarkupComponent', () => {
     totalPageItem.totalsPageItem.id = '2'
     totalPageItem.totalsPageItem.name = 'name1';
     totalPageItem.totalsPageItem.restrictToCostTypes = [];
-    component.totalsPageItemList = [];    
+    component.totalsPageItemList = [];
     component.totalsPageItemList.push(totalPageItem);
     component.markup = totalPageItem;
 
@@ -287,9 +287,9 @@ describe('EditMarkupComponent', () => {
   });
 
   it('onRemoveCondition',()=> {
-    const condition = new ViewConditionInfo('1','test','test name',DataType.String,ConditionCriteria.IsAssigned,'','');    
+    const condition = new ViewConditionInfo('1','test','test name',DataType.String,ConditionCriteria.IsAssigned,'','');
     component.allViewConditonInfo = [condition];
-    
+
     const fm = new FilterModel();
     fm.id = '1',
     fm.name = 'test'

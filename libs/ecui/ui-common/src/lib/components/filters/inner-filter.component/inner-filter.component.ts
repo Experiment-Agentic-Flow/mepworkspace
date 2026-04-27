@@ -19,7 +19,7 @@ import { CustomCheckBoxComponent } from '../../custom-checkbox/custom-checkbox.c
   styleUrls: ['../filter-combobox-component/filter-combobox-component.css'],
   imports: [TranslocoDirective, ClickOnEnterOrSpaceDirective, ComboBoxComponent, FilterConditionComponent, FormsModule, NgClass, CustomCheckBoxComponent]
 })
-export class InnerFilterComponent implements OnInit, OnDestroy{
+export class InnerFilterComponent implements OnInit, OnDestroy {
   @Input() id: string;
   @Input() filterSource: FilterSource;
   @Input() selectedOptionsToFilter: any[] = new Array();
@@ -30,11 +30,11 @@ export class InnerFilterComponent implements OnInit, OnDestroy{
   @Input() notifyFilterChanged = false;
   @Input('isActiveState') set isActiveState(newActiveState: boolean) {
     this.isActive = newActiveState;
-    if(this.isActive) {
+    if (this.isActive) {
       this.clearSearch();
     }
-  }  
-    
+  }
+
   @Output() filterChanged = new EventEmitter<FilterChangeEvent>();
 
   showFilterOptions = false;
@@ -46,10 +46,13 @@ export class InnerFilterComponent implements OnInit, OnDestroy{
 
   // Input to find items
   private _input = "";
-  get input(){ return this._input; }
+  get input() {
+    return this._input;
+  }
   set input(value: string) {
-    if (value.length > 0)
-        value = value.trim();
+    if (value.length > 0) {
+      value = value.trim();
+    }
     if (value.length === 0) {
       this.clearSearch();
       return;
@@ -60,8 +63,10 @@ export class InnerFilterComponent implements OnInit, OnDestroy{
   }
 
   get hasItems(): boolean {
-    if (this._input.length > 0) return this.filterSource.foundItems.length > 0;
-    return this.filterSource.dispalySource.length > 0; 
+    if (this._input.length > 0) {
+      return this.filterSource.foundItems.length > 0;
+    }
+    return this.filterSource.dispalySource.length > 0;
   }
 
   constructor(translation: TranslocoService) {
@@ -82,50 +87,57 @@ export class InnerFilterComponent implements OnInit, OnDestroy{
     if (this.filterSource.checkAll) {
       this.batching = true;
       this.filterSource.dispalySource.forEach(f => {
-        if (!f.checked) this.filterChecked(f);
+        if (!f.checked) {
+          this.filterChecked(f);
+        }
       });
       this.batching = false;
     }
 
-    if (this.filterSource.useCondition)
-        this.createConditions();
+    if (this.filterSource.useCondition) {
+      this.createConditions();
+    }
   }
 
   get hideFilterByValue(): boolean {
-    if (!this.filterSource.useValue || this.filterSource.dataType === DataType.Boolean)
-        return true;
-  
+    if (!this.filterSource.useValue || this.filterSource.dataType === DataType.Boolean) {
+      return true;
+    }
+
     return this.filterSource.conditionId !== "None";
   }
 
   private createConditions() {
-    if (!this.filterSource)
-        return;
+    if (!this.filterSource) {
+      return;
+    }
 
     this.conditions.clear();
 
-  const emptyKey = FilterConditionTypeUtils.getTypeAsString(FilterConditionTypes.Empty);
-  const notEmptyKey = FilterConditionTypeUtils.getTypeAsString(FilterConditionTypes.NotEmpty);
-  
-  // build a list of the possible conditions for a given type as documente here: https://docs.google.com/spreadsheets/d/16CokUTu6nNKp4fMaRMmnLveXQnJy4WAPRlSPUyLjNtM/edit#gid=0
-  
-  for (const key in FilterConditionTypeUtils.filterConditionInfos) {
+    const emptyKey = FilterConditionTypeUtils.getTypeAsString(FilterConditionTypes.Empty);
+    const notEmptyKey = FilterConditionTypeUtils.getTypeAsString(FilterConditionTypes.NotEmpty);
+
+    // build a list of the possible conditions for a given type as documente here: https://docs.google.com/spreadsheets/d/16CokUTu6nNKp4fMaRMmnLveXQnJy4WAPRlSPUyLjNtM/edit#gid=0
+
+    for (const key in FilterConditionTypeUtils.filterConditionInfos) {
       const filterCondInfo = FilterConditionTypeUtils.filterConditionInfos[key];
-      
+
       // we don't include Empty and IsEmpty in certain cases
       if (key === emptyKey || key === notEmptyKey) {
 
-          // when not isDataNullable
-          if (!this.filterSource.isDataNullable)
-              continue;
-          
-          // when boolean
-          if (this.filterSource.dataType === DataType.Boolean)
-              continue;
+        // when not isDataNullable
+        if (!this.filterSource.isDataNullable) {
+          continue;
+        }
+
+        // when boolean
+        if (this.filterSource.dataType === DataType.Boolean) {
+          continue;
+        }
       }
-      
+
       if (DataTypeUtils.dataTypeMatchesMask(this.filterSource.dataType, filterCondInfo.dataTypeMask)) {
-          this.conditions.push({ id: key, name: filterCondInfo.text });
+        this.conditions.push({ id: key, name: filterCondInfo.text });
       }
     }
 
@@ -137,7 +149,7 @@ export class InnerFilterComponent implements OnInit, OnDestroy{
   filterChecked(filter: FilterItem) {
     filter.checked = !filter.checked;
     this.ccbClicked = true;
-    const data = this.batching? undefined : { oldValue: this.filterSource.getCheckedValues(), changed: filter.value };
+    const data = this.batching ? undefined : { oldValue: this.filterSource.getCheckedValues(), changed: filter.value };
 
     if (!this.selectedOptionsToFilter) {
       this.selectedOptionsToFilter = [];
@@ -154,8 +166,9 @@ export class InnerFilterComponent implements OnInit, OnDestroy{
       }
     }
 
-    if (!this.batching)
+    if (!this.batching) {
       this.emitFilterChange(filter.checked ? FilterChangeTypes.ItemChecked : FilterChangeTypes.ItemUnchecked, data);
+    }
   }
 
   onKeyDownFilter(event: KeyboardEvent, item: HTMLElement) {
@@ -163,8 +176,10 @@ export class InnerFilterComponent implements OnInit, OnDestroy{
       event.stopPropagation();
       event.preventDefault();
       // Keyb nav
-      const sib = event.key === KeyboardEventKey.ArrowDown? item.nextSibling : item.previousSibling;
-      if (sib !== null && sib instanceof HTMLLIElement) (sib as HTMLElement).focus();
+      const sib = event.key === KeyboardEventKey.ArrowDown ? item.nextSibling : item.previousSibling;
+      if (sib !== null && sib instanceof HTMLLIElement) {
+        (sib as HTMLElement).focus();
+      }
     }
   }
 
@@ -175,8 +190,9 @@ export class InnerFilterComponent implements OnInit, OnDestroy{
   }
 
   onExpandCollapseClick() {
-    if (!this.notifyFilterChanged)
-        this.showFilterOptions = !this.showFilterOptions;
+    if (!this.notifyFilterChanged) {
+      this.showFilterOptions = !this.showFilterOptions;
+    }
   }
 
   private emitFilterChange(type: FilterChangeTypes, data?: any) {
@@ -192,7 +208,9 @@ export class InnerFilterComponent implements OnInit, OnDestroy{
     const data = { oldValue: this.filterSource.getCheckedValues() };
     this.batching = true;
     this.filterSource.foundItems.forEach(filter => {
-      if (!filter.checked) this.filterChecked(filter);
+      if (!filter.checked) {
+        this.filterChecked(filter);
+      }
     });
 
     this.batching = false;
@@ -204,7 +222,9 @@ export class InnerFilterComponent implements OnInit, OnDestroy{
     const data = { oldValue: this.filterSource.getCheckedValues() };
     this.batching = true;
     this.filterSource.foundItems.forEach(i => {
-      if (i.checked) this.filterChecked(i);
+      if (i.checked) {
+        this.filterChecked(i);
+      }
     });
     this.batching = false;
     this.emitFilterChange(FilterChangeTypes.ClearAll, data);
@@ -226,7 +246,9 @@ export class InnerFilterComponent implements OnInit, OnDestroy{
     this.clearSearch();
     // Input has focus when clicking clear, so give time for focusout to finish
     const elem = document.getElementById(`${this.id}-value-input`) as HTMLInputElement;
-    if (elem) elem.focus();
+    if (elem) {
+      elem.focus();
+    }
   }
 
   // Clear checked IN dispalySource
@@ -260,8 +282,12 @@ export class InnerFilterComponent implements OnInit, OnDestroy{
     this.filterSource.condition = filterConditionInfo;
     if (copyValue) {
       // MEPTW-2421: Copy only if values are valid
-      if (this.filterSource.conditionValue) this.filterSource.condition.input1 = this.filterSource.conditionValue;
-      if (this.filterSource.conditionValue2) this.filterSource.condition.input2 = this.filterSource.conditionValue2;
+      if (this.filterSource.conditionValue) {
+        this.filterSource.condition.input1 = this.filterSource.conditionValue;
+      }
+      if (this.filterSource.conditionValue2) {
+        this.filterSource.condition.input2 = this.filterSource.conditionValue2;
+      }
     }
   }
 
@@ -270,8 +296,7 @@ export class InnerFilterComponent implements OnInit, OnDestroy{
     if (which === 1) {
       data.oldValue = this.filterSource.conditionValue;
       this.filterSource.conditionValue = this.filterSource.condition.input1;
-    }
-    else if (which === 2) {
+    } else if (which === 2) {
       data.oldValue = this.filterSource.conditionValue2;
       this.filterSource.conditionValue2 = this.filterSource.condition.input2;
     }
