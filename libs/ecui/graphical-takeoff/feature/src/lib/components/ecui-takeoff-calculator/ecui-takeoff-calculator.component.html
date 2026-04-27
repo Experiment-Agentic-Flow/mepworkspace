@@ -1,3 +1,8 @@
+@if (featureTakeoffCalculatorRefactoring()) {
+  <twineworkspace-takeoff-calculator-new-graphicalview
+    [selectedEstimateItem]="selectedEstimateItem"
+  ></twineworkspace-takeoff-calculator-new-graphicalview>
+} @else {
 <div class="ecuiAnnotationPropertiesContainer">
   <div>
     @if (!selectedEstimateItem) {
@@ -74,3 +79,4 @@
     </twineworkspace-add-estimate-item>
   }
 </twineworkspace-bs-component-modal>
+}

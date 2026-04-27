@@ -1,6 +1,6 @@
 // 'path' removed – not available in the Karma/webpack browser bundle
 import { ComponentFixture, TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
-import { provideZoneChangeDetection } from '@angular/core';
+import { provideZoneChangeDetection, signal } from '@angular/core';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ActivatedRoute } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -118,6 +118,7 @@ export async function setupEstimateComponentMocksBeforeEachAsync() {
     get flagsLoaded$() {
       return of(true);
     },
+    getFlagStatus: jasmine.createSpy('getFlagStatus').and.returnValue(signal(false)),
   };
 
   const estimateServiceStub = <any>{
