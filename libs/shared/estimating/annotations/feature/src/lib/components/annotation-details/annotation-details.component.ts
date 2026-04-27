@@ -207,10 +207,14 @@ export class AnnotationDetailsComponent {
       this.annotationsFacade.selectedAnnotationIds()?.length === 1
   );
 
-  readonly endPointForm: FormGroup<{ name: FormControl<string> }> = new FormGroup({
+  readonly endPointForm: FormGroup<{ name: FormControl<string>; adder: FormControl<number> }> = new FormGroup({
     name: new FormControl('', {
       nonNullable: true,
       validators: [Validators.required, this.noWhitespaceValidator],
+    }),
+    adder: new FormControl(0, {
+      nonNullable: true,
+      validators: [Validators.min(0)],
     }),
   });
 
@@ -403,8 +407,12 @@ export class AnnotationDetailsComponent {
   }
 
   onChangeEndpointAdder(value: string) {
-    const adder = value !== '' ? Number(value) : 0;
-    this.updateAnnotationEndpoint((prevEndpoint) => ({ ...prevEndpoint, adder }));
+    const numValue = value !== '' ? Number(value) : 0;
+    this.endPointForm.controls.adder.setValue(numValue);
+    if (this.endPointForm.controls.adder.invalid) {
+      return;
+    }
+    this.updateAnnotationEndpoint((prevEndpoint) => ({ ...prevEndpoint, adder: numValue }));
   }
 
   private updateAnnotationEndpoint(update: (prevEndpoint: EndPoint) => EndPoint) {
