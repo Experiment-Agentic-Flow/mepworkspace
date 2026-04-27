@@ -22,6 +22,7 @@
   left: 0;
   right: 0;
   bottom: 0;
+  z-index: 1050;
 
   // overflow: visible is required so the absolutely-positioned child takeoff panel
   // can break out of this container's clipping boundary to fill the parent.
