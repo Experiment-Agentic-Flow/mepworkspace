@@ -369,7 +369,7 @@ export abstract class SharedGraphicalTakeoffApi {
  */
 export interface OcrSearchHighlight {
   /** [x1, y1, x2, y2] bounding box of the matched OCR element. */
-  boundingBox: number[];
+  boundingBox: [number, number, number, number];
   /** Page number within the drawing on which the element appears. */
   pageNumber: number;
 }

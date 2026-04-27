@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { catchError, map, mergeMap, of } from 'rxjs';
 import * as TagsActions from './tags.actions';
-import { TagsService } from '../services/tags.services';
+import { TagsService } from '../services/tags.service';
 
 @Injectable()
 export class TagsEffects {

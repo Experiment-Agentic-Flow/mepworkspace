@@ -35,6 +35,19 @@ export const getProjectsSuccess = createAction(
 );
 export const getProjectsFailure = createAction('[FabProjects] Get Projects Failure', props<{ error: any }>());
 
+export const getLatestProjectColor = createAction(
+  '[FabProjects] Get Latest Project Color',
+  props<{ apiMessagesContext?: string }>()
+);
+export const getLatestProjectColorSuccess = createAction(
+  '[FabProjects] Get Latest Project Color Success',
+  props<{ color: string | null }>()
+);
+export const getLatestProjectColorFailure = createAction(
+  '[FabProjects] Get Latest Project Color Failure',
+  props<{ error: any }>()
+);
+
 export const getProjectById = createAction(
   '[FabProjects] Get Project By Id',
   props<{ id: string; apiMessagesContext?: string }>()

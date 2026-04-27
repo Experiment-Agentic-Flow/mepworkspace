@@ -1,13 +1,10 @@
 import { ApplicationRef, Component, Input, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { MockService } from 'ng-mocks';
-import { BehaviorSubject, of } from 'rxjs';
-import { MOCK_DRAWING_OCR_RESULTS } from './mock-drawing-ocr-results';
+import { BehaviorSubject } from 'rxjs';
 
 @Component({ selector: 'svg-icon', template: '', standalone: true })
 class SvgIconStubComponent {
@@ -15,16 +12,11 @@ class SvgIconStubComponent {
 }
 import { SearchTextPopupComponent } from './search-text-popup.component';
 
-function createMockDrawing(id: string, name: string, isNoDrawing = false): Drawing {
-  return { id, name, order: 0, isNoDrawing } as Drawing;
-}
-
 describe('SearchTextPopupComponent', () => {
   let fixture: ComponentFixture<SearchTextPopupComponent>;
   let component: SearchTextPopupComponent;
   const isSearchTextVisibleSignal = signal(false);
   const loadedDrawingId$ = new BehaviorSubject<string>('DWG-001');
-  const allActiveDrawings$ = new BehaviorSubject<Drawing[]>([]);
 
   const sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
     isSearchTextVisible: isSearchTextVisibleSignal,
@@ -32,10 +24,6 @@ describe('SearchTextPopupComponent', () => {
     loadedDrawingId$: loadedDrawingId$.asObservable(),
     highlightOcrSearchResults: jest.fn(),
     clearOcrSearchHighlights: jest.fn(),
-  });
-
-  const drawingsFacadeMock = MockService(DrawingsFacade, {
-    allActiveDrawings$: allActiveDrawings$.asObservable(),
   });
 
   beforeEach(async () => {
@@ -51,8 +39,6 @@ describe('SearchTextPopupComponent', () => {
                   of: 'of',
                   previousResult: 'Previous result',
                   searchAllDrawings: 'Search all drawings',
-                  filterDrawings: 'Filter drawings',
-                  resultsOnAllDrawings: 'Results on all drawings',
                   searchText: 'Text search',
                 },
               },
@@ -64,10 +50,7 @@ describe('SearchTextPopupComponent', () => {
           },
         }),
       ],
-      providers: [
-        { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
-        { provide: DrawingsFacade, useValue: drawingsFacadeMock },
-      ],
+      providers: [{ provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi }],
     })
       .overrideComponent(SearchTextPopupComponent, {
         remove: { imports: [AngularSvgIconModule] },

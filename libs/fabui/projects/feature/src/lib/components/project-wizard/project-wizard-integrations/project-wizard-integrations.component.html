@@ -10,35 +10,20 @@
       <div class="connect-description">{{ t('trimbleConnectDesc') }}</div>
     </div>
     <hr />
-    <fieldset>
-      <div class="wizard-step-form__grid">
-        <div class="wizard-step-form__field wizard-step-form__option-group">
-          @for (mode of trimbleConnectModes; track mode) {
-            <modus-wc-radio
-              name="trimbleConnectMode"
-              [label]="mode === 'create' ? t('createNewTCProject') : t('linkExistingTCProject')"
-              size="md"
-              [value]="form.controls.trimbleConnectMode.value === mode"
-              (inputChange)="onTrimbleConnectModeChange(mode, $event)"
-            ></modus-wc-radio>
-          }
+
+    @if (confirmedTrimbleProjectId() && !showTrimbleConnectChooser()) {
+      <h5 class="connected-project-title">{{ t('connectedProject') }}</h5>
+      <div class="connected-project-display">
+        <div class="connected-project-section">
+          <div class="connected-project-info">
+            <div class="project-name">{{ connectedTrimbleProjectName() }}</div>
+            <div class="project-id">ID: {{ confirmedTrimbleProjectId() }}</div>
+          </div>
         </div>
 
-        <div class="wizard-step-form__field wizard-step-form__form-group">
-          @if (form.controls.trimbleConnectMode.value === 'link') {
-            <modus-wc-select
-              name="trimbleConnectLinkedProjectId"
-              [label]="t('trimbleConnectProject')"
-              size="md"
-              [required]="true"
-              [options]="buildSelectOptions(t('selectAnOption'))"
-              [value]="form.controls.trimbleConnectLinkedProjectId.value ?? ''"
-              (inputChange)="onTrimbleConnectLinkedProjectChange($event)"
-              (inputBlur)="form.controls.trimbleConnectLinkedProjectId.markAsTouched()"
-            ></modus-wc-select>
-          }
+        <div class="auto-sync-section">
           <modus-wc-checkbox
-            id="autoSyncAccess"
+            id="autoSyncAccessConfirmed"
             name="autoSyncAccess"
             [label]="t('autoSyncAccessLabel')"
             size="md"
@@ -47,8 +32,75 @@
             (inputBlur)="form.controls.autoSyncAccess.markAsTouched()"
           ></modus-wc-checkbox>
         </div>
+
+        <div class="change-project-action">
+          <button
+            type="button"
+            class="modus-wc-btn modus-wc-btn-md modus-wc-btn-outlined change-project-btn"
+            (click)="changeTrimbleConnectProject()"
+          >
+            {{ t('changeTrimbleConnectProject') }}
+          </button>
+        </div>
       </div>
-    </fieldset>
+    }
+
+    @if (showTrimbleConnectChooser()) {
+      <fieldset>
+        <div class="wizard-step-form__grid">
+          <div class="wizard-step-form__field wizard-step-form__option-group">
+            @for (mode of trimbleConnectModes; track mode) {
+              <modus-wc-radio
+                name="trimbleConnectMode"
+                [label]="mode === 'create' ? t('createNewTCProject') : t('linkExistingTCProject')"
+                size="md"
+                [value]="form.controls.trimbleConnectMode.value === mode"
+                (inputChange)="onTrimbleConnectModeChange(mode, $event)"
+              ></modus-wc-radio>
+            }
+          </div>
+
+          <div class="wizard-step-form__field wizard-step-form__form-group">
+            @if (form.controls.trimbleConnectMode.value === 'link') {
+              <modus-wc-select
+                name="trimbleConnectLinkedProjectId"
+                [label]="t('trimbleConnectProject')"
+                size="md"
+                [required]="true"
+                [options]="buildSelectOptions(t('selectAnOption'))"
+                [value]="form.controls.trimbleConnectLinkedProjectId.value ?? ''"
+                (inputChange)="onTrimbleConnectLinkedProjectChange($event)"
+                (inputBlur)="form.controls.trimbleConnectLinkedProjectId.markAsTouched()"
+              ></modus-wc-select>
+            }
+
+            <div class="auto-sync-section">
+              <modus-wc-checkbox
+                id="autoSyncAccessChooser"
+                name="autoSyncAccess"
+                [label]="t('autoSyncAccessLabel')"
+                size="md"
+                [value]="form.controls.autoSyncAccess.value"
+                (inputChange)="onAutoSyncAccessChange($event)"
+                (inputBlur)="form.controls.autoSyncAccess.markAsTouched()"
+              ></modus-wc-checkbox>
+            </div>
+
+            @if (confirmedTrimbleProjectId()) {
+              <div class="chooser-cancel-action">
+                <button
+                  type="button"
+                  class="modus-wc-btn modus-wc-btn-md modus-wc-btn-secondary"
+                  (click)="cancelChangeTrimbleConnectProject()"
+                >
+                  {{ t('cancel') }}
+                </button>
+              </div>
+            }
+          </div>
+        </div>
+      </fieldset>
+    }
   </fieldset>
 
   <!-- ProjectSight integration is currently on hold, so we hide it for now but keep the code in place for easy re-enabling later -->
@@ -94,7 +146,7 @@
               [label]="t('projectToLink')"
               size="md"
               [required]="true"
-              [options]="buildSelectOptions(t('selectAnOption'), true)"
+              [options]="buildProjectSightSelectOptions(t('selectAnOption'))"
               [value]="form.controls.projectSightLinkedProjectId.value ?? ''"
               (inputChange)="onProjectSightLinkedProjectChange($event)"
               (inputBlur)="form.controls.projectSightLinkedProjectId.markAsTouched()"

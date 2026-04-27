@@ -75,6 +75,7 @@
   "batchDrawingVersioning": {
     "versionDrawings": "Version der Zeichnungen",
     "selectInstructions": "Wählen Sie die <strong>aktuellen Zeichnungsversionen</strong>, die ersetzt werden sollen.",
+    "reviewAutoLinkedInstructions": "Review auto-linked versions ",
     "linkInstructions": "Verknüpfen Sie die aktuellen Versionen mit den neuen Versionen. Alle Zeichnungen, die nicht verknüpft sind, werden nicht versioniert.",
     "drawingName": "Zeichnungsname",
     "versionText": "Version",
@@ -99,7 +100,8 @@
     "close": "[Close]",
     "drawingVersioningSuccess": "[{{totalDrawings}} drawings have been successfully versioned and annotations copied.]",
     "progressDialogText": "[Processing versioning - {{requestsCompleted}} of {{totalRequests}} drawings completed...]",
-    "cancelDialogText": "[Canceling - {{requestsCompleted}} of {{totalRequests}} drawings completed...]"
+    "cancelDialogText": "[Canceling - {{requestsCompleted}} of {{totalRequests}} drawings completed...]",
+    "autoLinkIconTooltip": "auto-linked versions"
   },
   "noDrawingList": {
     "title": "Es sind keine Zeichnungen zur Anzeige vorhanden!",
@@ -230,14 +232,31 @@
     "automateTakeoffProcessCompleted": "Automate Takeoff process completed",
     "beta": "Beta",
     "categories": {
-      "outletsAndReceptacles": "Outlets and Receptacles",
-      "switchesAndSensors": "Switches and Sensors",
       "communications": "Communications",
+      "conduitsAndRaceways": "Conduits and Raceways",
+      "controlsAndSensors": "Controls and Sensors",
+      "dampers": "Dampers",
+      "ductFittings": "Duct Fittings",
+      "ducts": "Ducts",
       "fireAlarm": "Fire Alarm",
-      "lightingFixtures": "Emergency and Exit Sign Fixtures",
+      "fireProtectionSystems": "Fire Protection Systems",
+      "insulation": "Insulation",
+      "lightingFixtures": "Lighting Fixtures",
+      "mechanicalEquipment": "Mechanical Equipment",
       "motorizedAndHVACEquipment": "Motorized and HVAC Equipment",
       "motorsAndControls": "Motors and Controls",
-      "powerDistributionEquipment": "Power Distribution Equipment"
+      "outletsAndReceptacles": "Outlets and Receptacles",
+      "pipeFittings": "Pipe Fittings",
+      "pipes": "Pipes",
+      "plumbingFixtures": "Plumbing Fixtures",
+      "powerDistributionEquipment": "Power Distribution Equipment",
+      "security": "Security",
+      "switchesAndSensors": "Switches and Sensors",
+      "tanksAndStorage": "Tanks and Storage",
+      "terminalUnits": "Terminal Units",
+      "trapsAndDrains": "Traps and Drains",
+      "uncategorized": "Uncategorized",
+      "valves": "Valves"
     }
   },
   "downloadDrawings": {
