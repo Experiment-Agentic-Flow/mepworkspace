@@ -190,12 +190,13 @@
     color: $col_neutral_gray_5;
   }
 
-  .theme-input-label {
+  .filled-label {
     background-color: $col_neutral_gray_light;
     align-content: center;
     height: 32px;
     padding-left: 10px;
     font-size: $font-size-12;
+    font-weight: 600;
   }
 }
 
