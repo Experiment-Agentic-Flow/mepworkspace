@@ -197,7 +197,7 @@ export class ImportItemsComponent implements OnChanges {
 
   onColumnsMappingConfirmed() {
     this.showColumnsMapping = false;
-    this.importItemFacade.startImport(this.pendingFile);
+    this.importItemFacade.startImport(this.pendingFile, this.columnMappings);
   }
 
   searchColumns = (term: string, item: { label: string; value: string | null; isDefault: boolean }) => {
