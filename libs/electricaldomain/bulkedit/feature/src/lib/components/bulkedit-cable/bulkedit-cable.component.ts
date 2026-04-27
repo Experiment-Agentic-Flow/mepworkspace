@@ -1481,6 +1481,8 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       complianceRules: (rowData['compliesTo5226201Or5226204'] != null || rowData['compliesTo5226202Or5226203'] != null || rowData['compliesTo5226204'] != null)
         ? {
           ...originalCable?.complianceRules,
+          // Conditional spread: if rowData['compliesTo5226201Or5226204'] is set, spread { concealedInCeilingsOrFloorsComplianceRule } into the object;
+          // otherwise "&&" short-circuits to false and spreading false is a no-op.
           ...(rowData['compliesTo5226201Or5226204'] != null && {
             concealedInCeilingsOrFloorsComplianceRule: {
               ...originalCable?.complianceRules?.concealedInCeilingsOrFloorsComplianceRule,
