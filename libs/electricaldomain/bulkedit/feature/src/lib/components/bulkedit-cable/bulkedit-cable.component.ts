@@ -12,6 +12,7 @@ import { EarthFaultDisconnectionTimeOptions, MaxDisconnectionTimeMode } from 'li
 import { firstValueFrom } from 'rxjs';
 import { filter, map } from 'rxjs/operators';
 import { BulkEditGridComponent } from '../bulkedit-grid/bulkedit-grid.component';
+import { getCpcColumn } from './cpc/bulkedit-cpc-helper';
 
 @Component({
   selector: 'ed-bulkedit-cable',
@@ -191,6 +192,9 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       euroClassification: cable.euroClassification ?? null,
       euroClassificationDisplay: `${cable.euroClassificationDisplayName?.euroClassDisplayName ?? ''} , ${cable.euroClassificationDisplayName?.smokeProductionDisplayName ?? ''} , ${cable.euroClassificationDisplayName?.flamingDropletsDisplayName ?? ''} , ${cable.euroClassificationDisplayName?.acidityDisplayName ?? ''}`,
 
+      //Cpc
+      cpc: cable.cpc ?? null,
+
       length: cable.cableLength?.length ?? null,
       
       isThermalSettingsAvailable: cable.cableThermalSettingsDisplayName?.available ?? false,
@@ -318,6 +322,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         },
         calculateDisplayValue: (rowData: any) => this.resolveInstallationMethodDisplayText(rowData)
       },
+      getCpcColumn(),
       {
         dataField: 'euroClassification',
         caption: 'Euro Classification',

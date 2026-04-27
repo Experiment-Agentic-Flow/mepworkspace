@@ -1,0 +1,15 @@
+@if ({ val: metallicConduitCpc$ | async, opts: metallicConduitCpcOpts$ | async }; as mtcCpc) {
+  @if (mtcCpc.val && mtcCpc.opts && mtcCpc.opts.isUsed.available) {
+    <div *transloco="let t" class="cpc-switch">
+      <modus-switch
+        id="metallicConduitCpcId"
+        #metallicConduitCpcVar
+        [label]="t('cable.cpc.metallicConduitConductor')"
+        [checked]="mtcCpc.val.isUsed"
+        (switchClick)="updateMetallicConduitCpc(mtcCpc.val, metallicConduitCpcVar.checked)"
+        [disabled]="!isInputEnabledSignal()"
+      >
+      </modus-switch>
+    </div>
+  }
+}

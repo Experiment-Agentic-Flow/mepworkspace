@@ -1,0 +1,29 @@
+@if ({ val: cpc$ | async, opts: cpcOpts$ | async }; as cpc) {
+  @if (
+    cpc.val != null &&
+    cpc.val != undefined &&
+    cpc.opts != null &&
+    cpc.opts != undefined &&
+    cpc.val.separateConductor != undefined
+  ) {
+    <div class="cpc-container" *transloco="let t">
+      <label style="padding-bottom: 16px" class="section-header-text">{{ t('cable.cpc.headerLabel') }}</label>
+      <div class="cpc-sub-container" [ngClass]="{ error: areNoneCheckedError(cpc.val, cpc.opts) }">
+        <div class="cpc-sub-container" [ngClass]="{ error: isSepIntError(cpc.val, cpc.opts) }">
+          <bulk-edit-separate-cpc></bulk-edit-separate-cpc>
+          <bulk-edit-integral-cpc></bulk-edit-integral-cpc>
+        </div>
+        <bulk-edit-sheathed-cpc></bulk-edit-sheathed-cpc>
+        <bulk-edit-armoured-cpc></bulk-edit-armoured-cpc>
+        <bulk-edit-earth-cpc></bulk-edit-earth-cpc>
+        <bulk-edit-metallic-trunking-cpc></bulk-edit-metallic-trunking-cpc>
+        <bulk-edit-metallic-conduit-cpc></bulk-edit-metallic-conduit-cpc>
+      </div>
+      @if (areNoneCheckedVar || isSepAndIntChecked) {
+        <label class="cpc-error-label">{{
+          isSepAndIntChecked ? t('cable.cpc.errors.intSepBothChecked') : t('cable.cpc.errors.atleastOneCpc')
+        }}</label>
+      }
+    </div>
+  }
+}

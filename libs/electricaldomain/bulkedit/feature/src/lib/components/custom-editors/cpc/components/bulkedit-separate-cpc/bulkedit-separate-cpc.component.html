@@ -1,0 +1,46 @@
+
+@let sepCpc = { val: separateCpc$ | async, opts: separateCpcOpts$ | async};
+
+@if (sepCpc.val && sepCpc.opts && sepCpc.opts.isUsed.available) {
+    <div *transloco="let t">
+        <div class="cpc-switch">
+            <modus-switch [label]="t('cable.cpc.separateConductor')" #sepCpcIsUsed
+                [checked]="sepCpc.val.isUsed"
+                (switchClick)="onUpdateIsChecked(sepCpc.val, sepCpcIsUsed.checked)" 
+                [disabled]="!isInputEnabledSignal()">
+            </modus-switch>
+        </div>
+        @if (sepCpcIsUsed.checked) {
+<div class="cable-dropdown-container" style="padding-bottom: 18px; padding-right: 8px;">
+            <div class="cable-dropdown-label-icon-container">
+                <label class="cable-label-text" style="width: 200px;">{{t('cable.cpc.size')}}</label>
+                <div class="common-override-button-container">
+                    <mep-electricaldomain-override-button [shouldOverride]="!sepCpc.val.isAuto"
+                        [isInputEnabledValue]="isInputEnabledSignal()"(updateOverride)="onUpdateIsAuto(sepCpc.val, $event)">
+                    </mep-electricaldomain-override-button>
+                </div>
+            </div>
+            <div class="dropdown-container" style="width: 224px;">
+                @let isDisable = sepCpc.val.isAuto || !isInputEnabledSignal();
+                <div class="dropdown-input-container" [ngClass]="{'disabled' : isDisable}"
+                    [class.disable]="!isInputEnabledSignal()" style="width: 224px;">
+                    <mat-select id="cpcsize" class="dropdown-input-text dropdown-icon-16"
+                        [ngModel]="getDisplayedSize(sepCpc.val, sepCpc.opts)" 
+                        (selectionChange)="onUpdateSizeId(sepCpc.val, $event)"
+                        [ngClass]="{'disabled' : isDisable}" [disabled]="sepCpc.val.isAuto">
+                        @for (item of sepCpc.opts.sizeId.availableOptions; track item) {
+<mat-option class="dropdown-input-text dropdown-option-notick"
+                            [value]="item.value">
+                            {{item.displayValue | numberWithUnits}}
+                        </mat-option>
+}
+                    </mat-select>
+                </div>
+            </div>
+        </div>
+}
+    </div>
+}
+@else {
+<!-- todo: Spinner while data is missing? -->
+}
