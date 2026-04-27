@@ -84,6 +84,8 @@ export class DrawingsFacade {
   private readonly sharedGraphicalTakeoffFeatures = inject(SharedGraphicalTakeoffFeatures);
   private readonly actions$ = inject(Actions);
   private readonly drawingsConfigService = inject(DrawingsConfigService);
+  readonly autoRenamePrefix = signal('');
+  readonly autoRenameSuffix = signal('');
 
   private readonly _init = (() => {
     this.actions$
@@ -428,5 +430,13 @@ export class DrawingsFacade {
 
   setDrawingsAutoRenameCheckbox(isAutoRenameEnabled: boolean) {
     this.store.dispatch(setDrawingsAutoRenameCheckbox({ isAutoRenameEnabled }));
+  }
+
+  setAutoRenamePrefix(prefix: string) {
+    this.autoRenamePrefix.set(prefix);
+  }
+
+  setAutoRenameSuffix(suffix: string) {
+    this.autoRenameSuffix.set(suffix);
   }
 }

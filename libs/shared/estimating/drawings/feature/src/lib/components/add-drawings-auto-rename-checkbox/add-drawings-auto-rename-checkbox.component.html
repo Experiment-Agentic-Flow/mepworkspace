@@ -1,31 +1,81 @@
 <div class="auto-rename-container" *transloco="let t; read: 'drawingsFeature'">
-  <input
-    type="checkbox"
-    id="autoRenameCheckbox"
-    [checked]="isAutoRenameEnabled()"
-    (change)="onAutoRenameDrawingsChange($event)"
-  />
-  <label for="autoRenameCheckbox" class="auto-rename-label">
-    {{ t('takeoff.drawingPopup.autoRenameDrawings') }}
-  </label>
+  <div class="auto-rename-checkbox-row">
+    <input
+      type="checkbox"
+      id="autoRenameCheckbox"
+      [checked]="isAutoRenameEnabled()"
+      (change)="onAutoRenameDrawingsChange($event)"
+    />
+    <label for="autoRenameCheckbox" class="auto-rename-label">
+      {{ t('takeoff.drawingPopup.autoRenameDrawings') }}
+    </label>
 
-  <div class="question-mark-container" #svgQuestionMark>
-    <svg-icon
-      class="svg-question-mark"
-      data-test-image="info-outlined"
-      src="/assets/shared/images/question-mark-outlined.svg"
-    ></svg-icon>
+    <div class="question-mark-container" #svgQuestionMark>
+      <svg-icon
+        class="svg-question-mark"
+        data-test-image="info-outlined"
+        src="/assets/shared/images/question-mark-outlined.svg"
+      ></svg-icon>
 
-    <dx-tooltip
-      class="auto-rename-tooltip"
-      [target]="svgQuestionMark"
-      position="top"
-      showEvent="dxhoverstart"
-      hideEvent="dxhoverend"
-    >
-      <div *dxTemplate="let data of 'content'">
-        {{ t('takeoff.drawingPopup.autoRenameDrawingsTooltip') }}
-      </div>
-    </dx-tooltip>
+      <dx-tooltip
+        class="auto-rename-tooltip"
+        [target]="svgQuestionMark"
+        position="top"
+        showEvent="dxhoverstart"
+        hideEvent="dxhoverend"
+      >
+        <div *dxTemplate="let data of 'content'">
+          {{ t('takeoff.drawingPopup.autoRenameDrawingsTooltip') }}
+        </div>
+      </dx-tooltip>
+    </div>
   </div>
+
+  @if (isAutoRenameEnabled()) {
+    <div class="prefix-suffix-container">
+      <div class="prefix-suffix-fields">
+        <div class="prefix-field">
+          <label for="autoRenamePrefix" class="prefix-suffix-label">
+            {{ t('takeoff.drawingPopup.prefix') }}
+          </label>
+          <input
+            type="text"
+            id="autoRenamePrefix"
+            class="prefix-suffix-input"
+            [ngModel]="prefix()"
+            (ngModelChange)="onPrefixChange($event)"
+            [attr.aria-label]="t('takeoff.drawingPopup.prefix')"
+          />
+        </div>
+        <div class="suffix-field">
+          <label for="autoRenameSuffix" class="prefix-suffix-label">
+            {{ t('takeoff.drawingPopup.suffix') }}
+          </label>
+          <input
+            type="text"
+            id="autoRenameSuffix"
+            class="prefix-suffix-input"
+            [ngModel]="suffix()"
+            (ngModelChange)="onSuffixChange($event)"
+            [attr.aria-label]="t('takeoff.drawingPopup.suffix')"
+          />
+        </div>
+      </div>
+
+      @if (showPreview()) {
+        <div class="preview-section">
+          <span class="preview-label">{{ t('takeoff.drawingPopup.previewLabel') }}</span>
+          <div class="preview-container" aria-live="polite">
+            <span class="preview-text">
+              0.00 - @if (prefix().length > 0) {
+                <b>{{ prefix() }}</b>
+              }[{{ t('takeoff.drawingPopup.drawingNamePreview') }}]@if (suffix().length > 0) {
+                <b>{{ suffix() }}</b>
+              }
+            </span>
+          </div>
+        </div>
+      }
+    </div>
+  }
 </div>
