@@ -25,11 +25,14 @@ describe(TertiaryButtonComponent.name, () => {
     fixture.detectChanges();
   });
 
-  it('should create with default text', () => {
-    fixture.detectChanges();
-    expect(component).toBeTruthy();
+  describe('component creation', () => {
+    it('should create with default text', () => {
+      fixture.detectChanges();
+      expect(component).toBeTruthy();
 
-    const helper = new TestHelper(fixture.debugElement);
-    expect(helper.mustHaveIds([`${component.id}Button`])).toEqual([]);
+      const helper = new TestHelper(fixture.debugElement);
+      expect(helper.mustHaveIds([`${component.id}Button`])).toEqual([]);
+    });
   });
+
 });

@@ -58,130 +58,139 @@ describe('WbsSettingsLevelComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  describe('component creation', () => {
+    it('should create', () => { // COVERAGE_ONLY
+      expect(component).toBeTruthy();
+    });
   });
 
-  it('should validate hierarchy level blur', () => {
-    const hierarchyLevels = [];
-    let hierarchyLevel = new HierarchyLevel();
-    hierarchyLevel.id = '1';
-    hierarchyLevel.nameLogic.setInitialValue('Level 1');
-    hierarchyLevels.push(hierarchyLevel);
+  describe('validateHierarchyLevelBlur', () => {
+    it('should validate hierarchy level blur', () => {
+      const hierarchyLevels = [];
+      let hierarchyLevel = new HierarchyLevel();
+      hierarchyLevel.id = '1';
+      hierarchyLevel.nameLogic.setInitialValue('Level 1');
+      hierarchyLevels.push(hierarchyLevel);
 
-    hierarchyLevel = new HierarchyLevel();
-    hierarchyLevel.id = '2';
-    hierarchyLevel.nameLogic.setInitialValue('Level 2');
-    hierarchyLevels.push(hierarchyLevel);
+      hierarchyLevel = new HierarchyLevel();
+      hierarchyLevel.id = '2';
+      hierarchyLevel.nameLogic.setInitialValue('Level 2');
+      hierarchyLevels.push(hierarchyLevel);
 
-    hierarchyLevel = new HierarchyLevel();
-    hierarchyLevel.id = '3';
-    hierarchyLevel.nameLogic.setInitialValue('Level 3');
-    hierarchyLevels.push(hierarchyLevel);
+      hierarchyLevel = new HierarchyLevel();
+      hierarchyLevel.id = '3';
+      hierarchyLevel.nameLogic.setInitialValue('Level 3');
+      hierarchyLevels.push(hierarchyLevel);
 
-    component.setHierarchyLevel = undefined;
+      component.setHierarchyLevel = undefined;
 
-    component.hierarchyLevels = hierarchyLevels;
-    component.setHierarchyLevel = hierarchyLevels[0];
-    component.hierarchyLevel.nameLogic.validateBlur();
+      component.hierarchyLevels = hierarchyLevels;
+      component.setHierarchyLevel = hierarchyLevels[0];
+      component.hierarchyLevel.nameLogic.validateBlur();
 
-    hierarchyLevels[0].nameLogic.setInitialValue('Level 2');
-    component.hierarchyLevel.nameLogic.validateBlur();
+      hierarchyLevels[0].nameLogic.setInitialValue('Level 2');
+      component.hierarchyLevel.nameLogic.validateBlur();
 
-    component.setHierarchyLevel = hierarchyLevels[1];
-    component.hierarchyLevel.nameLogic.validateBlur();
+      component.setHierarchyLevel = hierarchyLevels[1];
+      component.hierarchyLevel.nameLogic.validateBlur();
 
-    component.setHierarchyLevel = hierarchyLevels[2];
-    hierarchyLevels[1].nameLogic.errorCode = 'wbsHierarchyLevelAlreadyExists';
-    component.hierarchyLevel.nameLogic.validateBlur();
-    expect(component.hierarchyLevel.nameLogic.hasError).toBeFalsy();
+      component.setHierarchyLevel = hierarchyLevels[2];
+      hierarchyLevels[1].nameLogic.errorCode = 'wbsHierarchyLevelAlreadyExists';
+      component.hierarchyLevel.nameLogic.validateBlur();
+      expect(component.hierarchyLevel.nameLogic.hasError).toBeFalsy();
+    });
   });
 
-  it('Should focus based on hierarchy level',()=>{
-    const hierarchyLevels = [];
-    let hierarchyLevel = new HierarchyLevel();
-    hierarchyLevel.id = '1';
-    hierarchyLevel.nameLogic.setInitialValue('Level 1');
-    hierarchyLevels.push(hierarchyLevel);
+  describe('hierarchyLevelNameChanged', () => {
+    it('should emit saveHierarchy when hierarchy level name changes', () => {
+      const hierarchyLevels = [];
+      let hierarchyLevel = new HierarchyLevel();
+      hierarchyLevel.id = '1';
+      hierarchyLevel.nameLogic.setInitialValue('Level 1');
+      hierarchyLevels.push(hierarchyLevel);
 
-    hierarchyLevel = new HierarchyLevel();
-    hierarchyLevel.id = '2';
-    hierarchyLevel.nameLogic.setInitialValue('Level 2');
-    hierarchyLevels.push(hierarchyLevel);
+      hierarchyLevel = new HierarchyLevel();
+      hierarchyLevel.id = '2';
+      hierarchyLevel.nameLogic.setInitialValue('Level 2');
+      hierarchyLevels.push(hierarchyLevel);
 
-    hierarchyLevel = new HierarchyLevel();
-    hierarchyLevel.id = '3';
-    hierarchyLevel.nameLogic.setInitialValue('Level 3');
-    hierarchyLevels.push(hierarchyLevel);
+      hierarchyLevel = new HierarchyLevel();
+      hierarchyLevel.id = '3';
+      hierarchyLevel.nameLogic.setInitialValue('Level 3');
+      hierarchyLevels.push(hierarchyLevel);
 
-    component.hierarchyLevels = hierarchyLevels;
+      component.hierarchyLevels = hierarchyLevels;
 
-    component.hierarchyLevel = new HierarchyLevel();
-    component.hierarchyLevel.id = '1';
-    component.hierarchyLevel.nameLogic.setInitialValue('');
-    let event= null;
-    component.hierarchyLevelNameChanged();
+      component.hierarchyLevel = new HierarchyLevel();
+      component.hierarchyLevel.id = '1';
+      component.hierarchyLevel.nameLogic.setInitialValue('');
+      let event= null;
+      component.hierarchyLevelNameChanged();
 
-    const spy = jest.spyOn(component.saveHierarchy, 'emit');
-    component.textInput.input.nativeElement= { style: { width: '50%', minWidth: '30px' }, focus: () => { } };
-    event= {} as FocusEvent;
-    component.hierarchyLevelNameChanged();
-    expect(spy).toHaveBeenCalled();
+      const spy = jest.spyOn(component.saveHierarchy, 'emit');
+      component.textInput.input.nativeElement= { style: { width: '50%', minWidth: '30px' }, focus: () => { } };
+      event= {} as FocusEvent;
+      component.hierarchyLevelNameChanged();
+      expect(spy).toHaveBeenCalled();
 
-    component.hierarchyLevel = new HierarchyLevel();
-    component.hierarchyLevel.id = '2';
-    component.hierarchyLevel.nameLogic.setInitialValue('Level 2');
-    component.hierarchyLevelNameChanged();
-    expect(spy).toHaveBeenCalled();
+      component.hierarchyLevel = new HierarchyLevel();
+      component.hierarchyLevel.id = '2';
+      component.hierarchyLevel.nameLogic.setInitialValue('Level 2');
+      component.hierarchyLevelNameChanged();
+      expect(spy).toHaveBeenCalled();
 
-    component.hierarchyLevel = new HierarchyLevel();
-    component.hierarchyLevel.id = '3';
-    component.hierarchyLevel.levelNumber=1213221424654351737157812354467425831;
-    component.hierarchyLevel.nameLogic.errorCode = 'fieldMustBeFewerChars';
-    let object: ChangeDetectorRef;
-    component.textInput=new TextInputComponent(object);
-    const nativeElement="new";
-    component.textInput.input=new ElementRef(nativeElement);
-    component.textInput.input.nativeElement= { style: { width: '50%', minWidth: '30px' }, focus: () => { } };
-    component.hierarchyLevelNameChanged();
-    expect(spy).toHaveBeenCalled();
+      component.hierarchyLevel = new HierarchyLevel();
+      component.hierarchyLevel.id = '3';
+      component.hierarchyLevel.levelNumber=1213221424654351737157812354467425831;
+      component.hierarchyLevel.nameLogic.errorCode = 'fieldMustBeFewerChars';
+      let object: ChangeDetectorRef;
+      component.textInput=new TextInputComponent(object);
+      const nativeElement="new";
+      component.textInput.input=new ElementRef(nativeElement);
+      component.textInput.input.nativeElement= { style: { width: '50%', minWidth: '30px' }, focus: () => { } };
+      component.hierarchyLevelNameChanged();
+      expect(spy).toHaveBeenCalled();
 
+    });
   });
 
-  it('Should focus based on hierarchy level',()=>{
+  describe('validateHierarchyLevelKey', () => {
+    it('should validate hierarchy level key when the name is too long', () => {
+      component.hierarchyLevel = new HierarchyLevel();
+      component.hierarchyLevel.id = '1';
+      component.hierarchyLevel.nameLogic.setInitialValue('');
+      let emitSpy= jest.spyOn(component.hasError,"emit");
+      expect(component.validateHierarchyLevelKey()).toBeTruthy();
+      expect(emitSpy).toHaveBeenCalled();
 
-    component.hierarchyLevel = new HierarchyLevel();
-    component.hierarchyLevel.id = '1';
-    component.hierarchyLevel.nameLogic.setInitialValue('');
-    let emitSpy= jest.spyOn(component.hasError,"emit");
-    expect(component.validateHierarchyLevelKey()).toBeTruthy();
-    expect(emitSpy).toHaveBeenCalled();
+      component.hierarchyLevel = new HierarchyLevel();
+      component.hierarchyLevel.id = '2';
+      component.hierarchyLevel.nameLogic.setInitialValue('A large name for hierarchy level to test error');
+      expect(component.validateHierarchyLevelKey()).toBeFalsy();
+      expect(component.hierarchyLevel.nameLogic.errorCode).toBe('fieldMustBeFewerChars');
 
-    component.hierarchyLevel = new HierarchyLevel();
-    component.hierarchyLevel.id = '2';
-    component.hierarchyLevel.nameLogic.setInitialValue('A large name for hierarchy level to test error');
-    expect(component.validateHierarchyLevelKey()).toBeFalsy();
-    expect(component.hierarchyLevel.nameLogic.errorCode).toBe('fieldMustBeFewerChars');
+      component.hierarchyLevel = new HierarchyLevel();
+      component.hierarchyLevel.id = '3';
+      component.hierarchyLevel.nameLogic.setInitialValue('Level 3');
+      expect(component.validateHierarchyLevelKey()).toBeTruthy();
+      expect(emitSpy).toHaveBeenCalled();
 
-    component.hierarchyLevel = new HierarchyLevel();
-    component.hierarchyLevel.id = '3';
-    component.hierarchyLevel.nameLogic.setInitialValue('Level 3');
-    expect(component.validateHierarchyLevelKey()).toBeTruthy();
-    expect(emitSpy).toHaveBeenCalled();
-
+    });
   });
 
-  it('Should emit error when textinput is focused',()=>{
-    let emitSpy= jest.spyOn(component.hasError,"emit");
-    let textInput = new TextInputComponent(null);
-    textInput.textInput = new TextInputLogic();
-    textInput.textInput.errorCode = "";
-    component.onFocus(textInput);
-    expect(emitSpy).toHaveBeenCalledWith(false);
+  describe('onFocus', () => {
+    it('should emit error when textinput is focused',()=>{
+      let emitSpy= jest.spyOn(component.hasError,"emit");
+      let textInput = new TextInputComponent(null);
+      textInput.textInput = new TextInputLogic();
+      textInput.textInput.errorCode = "";
+      component.onFocus(textInput);
+      expect(emitSpy).toHaveBeenCalledWith(false);
 
-    textInput.textInput.setInitialValue('A large name for hierarchy level to test error');
-    textInput.textInput.errorCode = "fieldMustBeFewerChars";
-    component.onFocus(textInput);
-    expect(emitSpy).toHaveBeenCalledWith(true);
-  })
+      textInput.textInput.setInitialValue('A large name for hierarchy level to test error');
+      textInput.textInput.errorCode = "fieldMustBeFewerChars";
+      component.onFocus(textInput);
+      expect(emitSpy).toHaveBeenCalledWith(true);
+    })
+  });
 });

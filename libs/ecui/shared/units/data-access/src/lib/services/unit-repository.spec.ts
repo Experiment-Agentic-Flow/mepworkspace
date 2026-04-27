@@ -77,13 +77,25 @@ describe('UnitRepository', () => {
     repository = TestBed.inject(UnitRepository);
   });
 
-  it('should be created', () => {
-    expect(repository).toBeTruthy();
-  });
+  describe('constructor', () => {
+    it('should be created', () => { // COVERAGE_ONLY
+      expect(repository).toBeTruthy();
+    });
 
-  describe('initialization', () => {
     it('should initialize translation language', () => {
       expect(translocoServiceMock.translate).toHaveBeenCalledWith('units.unitType.number');
+    });
+  });
+
+  describe('getBaseLengthUnit', () => {
+    it('should provide base length unit', () => {
+      expect(repository.getBaseLengthUnit()).toBe('ft');
+    });
+  });
+
+  describe('getBaseAreaUnit', () => {
+    it('should provide base area unit', () => {
+      expect(repository.getBaseAreaUnit()).toBe('sqft');
     });
   });
 
@@ -172,7 +184,22 @@ describe('UnitRepository', () => {
     });
   });
 
-  describe('static doUnitConversion', () => {
+  describe('createUnitRepositoryByKey', () => {
+    it('should create a repository from units and types', () => {
+      const repo = UnitRepository.createUnitRepositoryByKey(mockUnitDtos, mockUnitTypes, 'Number');
+      expect(repo).toBeInstanceOf(RepositoryByKey);
+      expect(repo.length).toBeGreaterThan(mockUnitDtos.length); // Should include blank unit and aliases
+    });
+
+    it('should handle alias codes when creating the repository', () => {
+      const repo = UnitRepository.createUnitRepositoryByKey(mockUnitDtos, mockUnitTypes);
+      expect(repo.getByKey('inch')).toBeTruthy();
+      expect(repo.getByKey('inches')).toBeTruthy();
+      expect(repo.getByKey('inch').unitBase).toBe(repo.getByKey('in').unitBase);
+    });
+  });
+
+  describe('doUnitConversion (static)', () => {
     it('should convert between compatible units', () => {
       repository.getUnits().subscribe(() => {
         const unitFoot = repository.getRepositoryByKey().getByKey("ft");
@@ -217,31 +244,6 @@ describe('UnitRepository', () => {
     it('should return false if repository was not initialized', () => {
       const resetResult = repository.reset();
       expect(resetResult).toBe(false);
-    });
-  });
-
-  describe('static methods', () => {
-    it('should create a repository from units and types', () => {
-      const repo = UnitRepository.createUnitRepositoryByKey(mockUnitDtos, mockUnitTypes, 'Number');
-      expect(repo).toBeInstanceOf(RepositoryByKey);
-      expect(repo.length).toBeGreaterThan(mockUnitDtos.length); // Should include blank unit and aliases
-    });
-
-    it('should handle alias codes when creating the repository', () => {
-      const repo = UnitRepository.createUnitRepositoryByKey(mockUnitDtos, mockUnitTypes);
-      expect(repo.getByKey('inch')).toBeTruthy();
-      expect(repo.getByKey('inches')).toBeTruthy();
-      expect(repo.getByKey('inch').unitBase).toBe(repo.getByKey('in').unitBase);
-    });
-  });
-
-  describe('base units', () => {
-    it('should provide base length unit', () => {
-      expect(repository.getBaseLengthUnit()).toBe('ft');
-    });
-
-    it('should provide base area unit', () => {
-      expect(repository.getBaseAreaUnit()).toBe('sqft');
     });
   });
 });

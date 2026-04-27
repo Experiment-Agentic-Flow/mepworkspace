@@ -52,10 +52,11 @@ class MockFormulaEngineManager {
     }
 }
 
-describe('TakeoffCalculatorState coverage', () => {
+describe('TakeoffCalculatorState', () => {
   const mockTrans = <any>{ translate: () => 'aaa [[0]] bbb [[1]] ccc' };
 
-    it('getErrorMessageFromHttpErrorResponse', () => {
+  describe('getErrorMessageFromHttpErrorResponse', () => {
+    it('should resolve the error message from an HTTP error response', () => {
       let error = { status: 401, message: "service error message"} as HttpErrorResponse;
       let result = TakeoffCalculatorState.getErrorMessageFromHttpErrorResponse(mockTrans, error);
       expect(result.includes(error.message)).toBeFalse();
@@ -64,8 +65,10 @@ describe('TakeoffCalculatorState coverage', () => {
       result = TakeoffCalculatorState.getErrorMessageFromHttpErrorResponse(mockTrans, error);
       expect(result.includes(error.message)).toBeTrue();
     });
+  });
 
-    it('calculateQuantityResultMultiple', () => {
+  describe('calculateQuantityResult', () => {
+    it('should calculate quantity results for multiple formulas', () => { // COVERAGE_ONLY
         const engine = new MockFormulaEngineManager();
         const state = new TakeoffCalculatorState(mockTrans, <any>engine, () => false);
 
@@ -89,8 +92,10 @@ describe('TakeoffCalculatorState coverage', () => {
         // catch ex
         state.calculateQuantityResult([new Formula(), new Formula()], undefined, undefined, undefined);
     });
+  });
 
-    it('others', () => {
+  describe('general', () => {
+    it('should exercise general state branches', () => {
         const state = new TakeoffCalculatorState(mockTrans, undefined, () => false);
 
         // Get warnings and errors
@@ -154,4 +159,5 @@ describe('TakeoffCalculatorState coverage', () => {
             state.calculateQuantityResult([formula], [], [], undefined);
         });
     })
-})
+  });
+});

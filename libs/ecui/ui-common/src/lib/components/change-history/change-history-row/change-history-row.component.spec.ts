@@ -38,31 +38,33 @@ describe(ChangeHistoryRowComponent.name, () => {
         fixture = TestBed.createComponent(ChangeHistoryRowComponent); 
         component = fixture.componentInstance;
     }); 
-     
-    it('should work', () => { 
-        expect(component).toBeTruthy(); 
- 
-        let row = new ChangeHistoryRow(); 
-        row.changeType = ChangeType.Update; 
-        row.baseEntry = new ChangeHistoryRowEntry('Code', 'ABC', 'DEF'); 
-        component.changeHistoryRow = row;
-        fixture.detectChanges();
-        expect(component['expandPaddingTop']).toBe('12px'); 
- 
-        row = new ChangeHistoryRow(); 
-        row.rowTitle = 'Item'; 
-        row.changeType = ChangeType.Add; 
-        row.baseEntry = new ChangeHistoryRowEntry('Code', 'ABC', 'DEF'); 
-        component.changeHistoryRow = row;
-        fixture.detectChanges();
-        expect(component['expandPaddingTop']).toBe('22px'); 
-        expect(component['changePartMaxLength']).toBe('220px'); 
- 
-        row = new ChangeHistoryRow(); 
-        row.changeType = ChangeType.Update; 
-        row.rowTitle = 'Item'; 
-        component.changeHistoryRow = row;
-        fixture.detectChanges();
-        expect(component['expandPaddingTop']).toBe('12px');
-    }); 
+
+    describe('changeHistoryRow', () => {
+      it('should update padding and max length when changeHistoryRow is set', () => { 
+          expect(component).toBeTruthy(); 
+   
+          let row = new ChangeHistoryRow(); 
+          row.changeType = ChangeType.Update; 
+          row.baseEntry = new ChangeHistoryRowEntry('Code', 'ABC', 'DEF'); 
+          component.changeHistoryRow = row;
+          fixture.detectChanges();
+          expect(component['expandPaddingTop']).toBe('12px'); 
+   
+          row = new ChangeHistoryRow(); 
+          row.rowTitle = 'Item'; 
+          row.changeType = ChangeType.Add; 
+          row.baseEntry = new ChangeHistoryRowEntry('Code', 'ABC', 'DEF'); 
+          component.changeHistoryRow = row;
+          fixture.detectChanges();
+          expect(component['expandPaddingTop']).toBe('22px'); 
+          expect(component['changePartMaxLength']).toBe('220px'); 
+   
+          row = new ChangeHistoryRow(); 
+          row.changeType = ChangeType.Update; 
+          row.rowTitle = 'Item'; 
+          component.changeHistoryRow = row;
+          fixture.detectChanges();
+          expect(component['expandPaddingTop']).toBe('12px');
+      }); 
+    });
 });

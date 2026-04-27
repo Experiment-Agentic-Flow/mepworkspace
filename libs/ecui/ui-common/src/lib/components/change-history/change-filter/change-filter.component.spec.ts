@@ -46,26 +46,28 @@ describe(ChangeFilterComponent.name, () => {
         fixture.detectChanges();
     });
     
-    it('should work', () => {
-        expect(component).toBeTruthy();
-        expect(component.group.ascending).toBeTruthy();
+    describe('general', () => {
+        it('should execute change filter flows when methods are invoked', () => { // COVERAGE_ONLY
+            expect(component).toBeTruthy();
+            expect(component.group.ascending).toBeTruthy();
 
-        const ss = new SuggestionSelection();
-        ss.suggestion = new NameSearchType<{id: string, name: string}>({id: '1', name: 'name'});
-        component.onFilterSelected(ss);
+            const ss = new SuggestionSelection();
+            ss.suggestion = new NameSearchType<{id: string, name: string}>({id: '1', name: 'name'});
+            component.onFilterSelected(ss);
 
-        component.toggleSortDirection(true);
-        component.toggleSortDirection(false);
-        
-        component.filterLogic.value = 'name';
-        component.onSuggestionEntered(component.group.id);
+            component.toggleSortDirection(true);
+            component.toggleSortDirection(false);
+            
+            component.filterLogic.value = 'name';
+            component.onSuggestionEntered(component.group.id);
 
-        component.filterLogic.value = 'id';
-        component.onSuggestionEntered(component.group.id);
+            component.filterLogic.value = 'id';
+            component.onSuggestionEntered(component.group.id);
 
-        ss.suggestion = new NameSearchType<{id: string, name: string}>({id: undefined, name: ''});
-        component.onFilterSelected(ss);
-        component.filterLogic.value = '';
-        component.onSuggestionEntered(component.group.id);
+            ss.suggestion = new NameSearchType<{id: string, name: string}>({id: undefined, name: ''});
+            component.onFilterSelected(ss);
+            component.filterLogic.value = '';
+            component.onSuggestionEntered(component.group.id);
+        });
     });
 });

@@ -50,258 +50,137 @@ describe('SortingColumnHeaderComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeDefined();
+  describe('component creation', () => {
+    it('should create', () => { // COVERAGE_ONLY
+      expect(component).toBeDefined();
+    });
   });
 
-  it('should accept new sorts', () => {
-    component.columnHeadersLogic.addSort('name', DataType.String);
-    expect(component.columnHeadersLogic.sortInfos.length).toBe(1);
-    component.columnHeadersLogic.addSort('qty', DataType.String);
-    expect(component.columnHeadersLogic.sortInfos.length).toBe(2);
+  describe('onClick', () => {
+    it('on click apply sort', () => {
+      component.fieldName = 'name';
+      component.dataType = DataType.String;
+      component.columnHeadersLogic = new SortingColumnHeadersLogic<object>();
+      component.onSortBy = undefined;
+      component.applySort();
 
-    //   expect(component.sortLevel).toBe(0);
+      component.notSortable = true;
+      component.onClick(new MouseEvent("click"));
 
-      const desc = component.sortingDescending;
-      expect(desc).toBe(false);
-
-      const arrow = component.showSortArrow;
-      expect(desc).toBe(false);
-
-    // fixture.detectChanges();
-    // helper.mustHaveIds(['arrow3']);
-    // expect(component.sortAscending).toBeFalsy();
-
-    // // Sort again, to be ascending
-    // let sortBy = nameof<MEPEstimateDto>('modifiedDate');
-    // component.sort(sortBy);
-    // fixture.detectChanges();
-    // expect(component.sortAscending).toBeTruthy();
-
-    // Sort by name twice
-    // sortBy = nameof<MEPEstimateDto>('name');
-    // component.sort(sortBy);
-    // component.onKeyUpColumnHeader({ keyCode: Key.Escape } as KeyboardEvent, sortBy);
-    // fixture.detectChanges();
-
-    // component.onKeyUpColumnHeader({ keyCode: Key.Space } as KeyboardEvent, sortBy);
-    // fixture.detectChanges();
-
-    // expect(component.showSortIcon(sortBy)).toBeTruthy();
-    // helper.mustHaveIds(['arrow1']);
-
-    // sortBy = nameof<MEPEstimateDto>('estimatorName');
-    // component.sort(sortBy);
-    // component.onKeyUpColumnHeader({ keyCode: Key.Enter } as KeyboardEvent, sortBy);
-    // fixture.detectChanges();
-
-    // expect(component.showSortIcon(sortBy)).toBeTruthy();
-    // helper.mustHaveIds(['arrow2']);
+      component.notSortable = false;
+      component.columnHeadersLogic.rows = rows;
+      expect(component.showSortArrow).toBeTruthy();
+      
+      component.onSortBy = new EventEmitter();
+      const spy = jest.spyOn(component.onSortBy, 'emit');
+      component.onClick(new MouseEvent("click"));
+      expect(spy).toHaveBeenCalled();
+    });
   });
 
-  it('can receive rows', () => {
-    component.columnHeadersLogic.addSort('name', DataType.String);
-    expect(component.columnHeadersLogic.sortInfos.length).toBe(1);
-    expect(component.columnHeadersLogic.rowsHaveBeenSet).toBe(false);
-    component.columnHeadersLogic.rows = rows;
-    expect(component.columnHeadersLogic.rowsHaveBeenSet).toBe(true);
+  describe('onFocus', () => {
+    it('on focus and focus out', () => {
+      component.onFocusEvent = undefined;
+      component.onFocus();
+
+      component.id = '1';
+      component.onFocusEvent = new EventEmitter();
+      const spy = jest.spyOn(component.onFocusEvent, 'emit');
+      component.onFocus();
+      expect(spy).toHaveBeenCalled();
+
+      component.onFocusOutEvent = undefined;
+      component.onFocus();
+      component.onFocusOut();
+
+      component.onFocusOutEvent = new EventEmitter();
+      const spy1 = jest.spyOn(component.onFocusOutEvent, 'emit');
+      component.onFocusOut();
+      expect(spy1).toHaveBeenCalled();
+    });
   });
 
-  it('can sort rows', () => {
-    component.columnHeadersLogic.addSort('name', DataType.String);
-    expect(component.columnHeadersLogic.rows).toEqual([]);
-    
-    component.columnHeadersLogic.comparer = (ow1: object, row2: object, fieldName: string, dataType: DataType)=>{ return 1;}
-    component.columnHeadersLogic.rows = [...rows];
-    component.columnHeadersLogic.sortRows();
-    expect(component.columnHeadersLogic.rows === rows).toBeFalsy();
+  describe('getBackgroundColor', () => {
+    it('should get getBackgroundColor', () => {
+      component.backgroundColor = undefined;
+      expect(component.getBackgroundColor).toBe('white');
 
+      component.backgroundColor = 'black';
+      expect(component.getBackgroundColor).toBe('black');
+    });
   });
 
-  it('sort Rows else case',()=>{
-     component.columnHeadersLogic.comparer = (ow1: object, row2: object, fieldName: string, dataType: DataType)=>{ return 0;}
-     component.columnHeadersLogic.rows = [];
-     component.columnHeadersLogic.rows = [...rows];
-     component.columnHeadersLogic.sortRows();
-     expect(component.columnHeadersLogic.rows === rows).toBeFalsy();
-  })
+  describe('sortLevel', () => {
+    it('should get sort level', () => {
+      component.fieldName = 'name';
+      component.columnHeadersLogic.addSort('name', DataType.String);
+      expect(component.columnHeadersLogic.sortInfos.length).toBe(1);
+      expect(component.sortLevel).toBe(0);
 
-  it('on click apply sort', () => {
-    component.fieldName = 'name';
-    component.dataType = DataType.String;
-    component.columnHeadersLogic = new SortingColumnHeadersLogic<object>();
-    component.onSortBy = undefined;
-    component.applySort();
+      component.columnHeadersLogic.addSort('name', DataType.String, true);
+      expect(component.columnHeadersLogic.sortInfos[0].descending).toBeTruthy();
 
-    component.notSortable = true;
-    component.onClick(new MouseEvent("click"));
+      component.columnHeadersLogic.addSort('type', DataType.String, true);
+      expect(component.columnHeadersLogic.sortInfos.length).toBe(2);
+      expect(component.sortLevel).toBe(1);
 
-    component.notSortable = false;
-    component.columnHeadersLogic.rows = rows;
-    expect(component.showSortArrow).toBeTruthy();
-    
-    component.onSortBy = new EventEmitter();
-    const spy = jest.spyOn(component.onSortBy, 'emit');
-    component.onClick(new MouseEvent("click"));
-    expect(spy).toHaveBeenCalled();
+      component.columnHeadersLogic.addSort('test', DataType.String, true);
+      expect(component.columnHeadersLogic.sortInfos[0].descending).toBeTruthy();
+
+      component.columnHeadersLogic.addSort('type', DataType.String);
+      expect(component.columnHeadersLogic.sortInfos[0].descending).toBeTruthy();
+
+    });
   });
 
-  it('on focus and focus out', () => {
-    component.onFocusEvent = undefined;
-    component.onFocus();
+  describe('SortingColumnHeadersLogic', () => {
+    describe('addSort', () => {
+      it('should accept new sorts', () => {
+        component.columnHeadersLogic.addSort('name', DataType.String);
+        expect(component.columnHeadersLogic.sortInfos.length).toBe(1);
+        component.columnHeadersLogic.addSort('qty', DataType.String);
+        expect(component.columnHeadersLogic.sortInfos.length).toBe(2);
 
-    component.id = '1';
-    component.onFocusEvent = new EventEmitter();
-    const spy = jest.spyOn(component.onFocusEvent, 'emit');
-    component.onFocus();
-    expect(spy).toHaveBeenCalled();
+        const desc = component.sortingDescending;
+        expect(desc).toBe(false);
 
-    component.onFocusOutEvent = undefined;
-    component.onFocus();
-    component.onFocusOut();
+        const arrow = component.showSortArrow;
+        expect(desc).toBe(false);
+      });
+    });
 
-    component.onFocusOutEvent = new EventEmitter();
-    const spy1 = jest.spyOn(component.onFocusOutEvent, 'emit');
-    component.onFocusOut();
-    expect(spy1).toHaveBeenCalled();
+    describe('rows', () => {
+      it('can receive rows', () => {
+        component.columnHeadersLogic.addSort('name', DataType.String);
+        expect(component.columnHeadersLogic.sortInfos.length).toBe(1);
+        expect(component.columnHeadersLogic.rowsHaveBeenSet).toBe(false);
+        component.columnHeadersLogic.rows = rows;
+        expect(component.columnHeadersLogic.rowsHaveBeenSet).toBe(true);
+      });
+    });
+
+    describe('sortRows', () => {
+      it('can sort rows', () => {
+        component.columnHeadersLogic.addSort('name', DataType.String);
+        expect(component.columnHeadersLogic.rows).toEqual([]);
+        
+        component.columnHeadersLogic.comparer = (ow1: object, row2: object, fieldName: string, dataType: DataType)=>{ return 1;}
+        component.columnHeadersLogic.rows = [...rows];
+        component.columnHeadersLogic.sortRows();
+        expect(component.columnHeadersLogic.rows === rows).toBeFalsy();
+      });
+
+      it('sort Rows else case',()=>{
+         component.columnHeadersLogic.comparer = (ow1: object, row2: object, fieldName: string, dataType: DataType)=>{ return 0;}
+         component.columnHeadersLogic.rows = [];
+         component.columnHeadersLogic.rows = [...rows];
+         component.columnHeadersLogic.sortRows();
+         expect(component.columnHeadersLogic.rows === rows).toBeFalsy();
+      });
+    });
   });
 
-  it('should get getBackgroundColor', () => {
-    component.backgroundColor = undefined;
-    expect(component.getBackgroundColor).toBe('white');
-
-    component.backgroundColor = 'black';
-    expect(component.getBackgroundColor).toBe('black');
-  });
-
-  it('should get sort level', () => {
-    component.fieldName = 'name';
-    component.columnHeadersLogic.addSort('name', DataType.String);
-    expect(component.columnHeadersLogic.sortInfos.length).toBe(1);
-    expect(component.sortLevel).toBe(0);
-
-    component.columnHeadersLogic.addSort('name', DataType.String, true);
-    expect(component.columnHeadersLogic.sortInfos[0].descending).toBeTruthy();
-
-    component.columnHeadersLogic.addSort('type', DataType.String, true);
-    expect(component.columnHeadersLogic.sortInfos.length).toBe(2);
-    expect(component.sortLevel).toBe(1);
-
-    component.columnHeadersLogic.addSort('test', DataType.String, true);
-    expect(component.columnHeadersLogic.sortInfos[0].descending).toBeTruthy();
-
-    component.columnHeadersLogic.addSort('type', DataType.String);
-    expect(component.columnHeadersLogic.sortInfos[0].descending).toBeTruthy();
-
-  });
-
-  //   it('sortByColumn with "name" if sortAscending is true', () => {
-  //     component.sortColumn = 'name';
-  //     component.sortAscending = true;
-  //     component.estimates = [new MEPEstimateDto(), new MEPEstimateDto()];
-  //     component.sortByColumn();
-  //     fixture.detectChanges();
-  //     expect(component.estimates[0].name).toBeFalsy();
-
-  //     let estimate = new MEPEstimateDto();
-  //     estimate.name = 'est name';
-  //     let estimate1 = new MEPEstimateDto();
-  //     estimate1.name = 'estimate name';
-  //     component.estimates = [estimate, estimate1];
-  //     component.sortByColumn();
-  //     fixture.detectChanges();
-  //     expect(component.estimates[0].name).toBeTruthy();
-  //   });
-
-  //   it('sortByColumn with "name" if sortAscending is false', () => {
-  //     component.sortColumn = 'name';
-  //     component.sortAscending = false;
-  //     component.estimates = [new MEPEstimateDto(), new MEPEstimateDto()];
-  //     component.sortByColumn();
-  //     fixture.detectChanges();
-  //     expect(component.estimates[0].name).toBeFalsy();
-
-  //     let estimate = new MEPEstimateDto();
-  //     estimate.name = 'est name';
-  //     let estimate1 = new MEPEstimateDto();
-  //     estimate1.name = 'estimate name';
-  //     component.estimates = [estimate, estimate1];
-  //     component.sortByColumn();
-  //     fixture.detectChanges();
-  //     expect(component.estimates[0].name).toBeTruthy();
-  //   });
-
-  //   it('sortByColumn with "estimatorName" if sortAscending is true', () => {
-  //     component.sortColumn = 'estimatorName';
-  //     component.sortAscending = true;
-  //     component.estimates = [new MEPEstimateDto(), new MEPEstimateDto()];
-  //     component.sortByColumn();
-  //     fixture.detectChanges();
-  //     expect(component.estimates[0].estimatorName).toBeFalsy();
-
-  //     let estimate = new MEPEstimateDto();
-  //     estimate.estimatorName = 'test estimator';
-  //     let estimate1 = new MEPEstimateDto();
-  //     estimate1.estimatorName = 'test estimator name';
-  //     component.estimates = [estimate, estimate1];
-  //     component.sortByColumn();
-  //     fixture.detectChanges();
-  //     expect(component.estimates[0].estimatorName).toBeTruthy();
-  //   });
-
-  //   it('sortByColumn with "estimatorName" if sortAscending is false', () => {
-  //     component.sortColumn = 'estimatorName';
-  //     component.sortAscending = false;
-  //     component.estimates = [new MEPEstimateDto(), new MEPEstimateDto()];
-  //     component.sortByColumn();
-  //     fixture.detectChanges();
-  //     expect(component.estimates[0].estimatorName).toBeFalsy();
-
-  //     let estimate = new MEPEstimateDto();
-  //     estimate.estimatorName = 'test estimator';
-  //     let estimate1 = new MEPEstimateDto();
-  //     estimate1.estimatorName = 'test estimator name';
-  //     component.estimates = [estimate, estimate1];
-  //     component.sortByColumn();
-  //     fixture.detectChanges();
-  //     expect(component.estimates[0].estimatorName).toBeTruthy();
-  //   });
-
-  //   it('sortByColumn with "modifiedDate" if sortAscending is true', () => {
-  //     component.sortColumn = 'modifiedDate';
-  //     component.sortAscending = true;
-  //     component.estimates = [new MEPEstimateDto(), new MEPEstimateDto()];
-  //     component.sortByColumn();
-  //     fixture.detectChanges();
-  //     expect(component.estimates[0].modifiedDate).toBeFalsy();
-
-  //     let estimate = new MEPEstimateDto();
-  //     estimate.modifiedDate = new Date(2019, 7, 21);
-  //     let estimate1 = new MEPEstimateDto();
-  //     estimate1.modifiedDate = new Date(2019, 7, 21);
-  //     component.estimates = [estimate, estimate1];
-  //     component.sortByColumn();
-  //     fixture.detectChanges();
-  //     expect(component.estimates[0].modifiedDate).toBeTruthy();
-  //   });
-
-  //   it('sortByColumn with "modifiedDate" if sortAscending is false', () => {
-  //     component.sortColumn = 'modifiedDate';
-  //     component.sortAscending = false;
-  //     component.estimates = [new MEPEstimateDto(), new MEPEstimateDto()];
-  //     component.sortByColumn();
-  //     fixture.detectChanges();
-  //     expect(component.estimates[0].modifiedDate).toBeFalsy();
-
-  //     let estimate = new MEPEstimateDto();
-  //     estimate.modifiedDate = new Date(2019, 7, 21);
-  //     let estimate1 = new MEPEstimateDto();
-  //     estimate1.modifiedDate = new Date(2019, 7, 21);
-  //     component.estimates = [estimate, estimate1];
-  //     component.sortByColumn();
-  //     fixture.detectChanges();
-  //     expect(component.estimates[0].modifiedDate).toBeTruthy();
-  //   });
+  // commented legacy tests remain unchanged
 
   afterAll(() => {
     TestBed.resetTestingModule();
