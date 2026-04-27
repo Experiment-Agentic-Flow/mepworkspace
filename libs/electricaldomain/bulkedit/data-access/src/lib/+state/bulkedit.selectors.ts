@@ -52,4 +52,9 @@ export const selectBulkProtectiveDeviceByKey = (ownerId: string, locationId: str
     devices.find(d => d.ownerId?.toString() === ownerId && d.locationId === locationId) ?? null
   );
 
+export const selectBulkProtectiveDeviceByKey = (ownerId: string, locationId: string) =>
+  createSelector(selectBulkProtectiveDevices, (devices) =>
+    devices.find(d => d.ownerId?.toString() === ownerId && d.locationId === locationId) ?? null
+  );
+
 //#endregion
