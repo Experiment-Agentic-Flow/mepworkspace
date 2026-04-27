@@ -37,6 +37,8 @@ export {
   ModusWcInputLabel,
   ModusWcInputFeedback,
   ModusWcToast,
+  ModusWcCard,
+  ModusWcDivider,
   // Layout components
   ModusWcNavbar,
   ModusWcSideNavigation,
@@ -78,6 +80,10 @@ export { ModusWcSideNavigation as ModusWcSideNavigationComponent } from '@trimbl
 export { ModusWcMenu as ModusWcMenuComponent } from '@trimble-oss/moduswebcomponents-angular';
 export { ModusWcMenuItem as ModusWcMenuItemComponent } from '@trimble-oss/moduswebcomponents-angular';
 export { ModusWcDropdownMenu as ModusWcDropdownMenuComponent } from '@trimble-oss/moduswebcomponents-angular';
+
+// Container & layout components
+export { ModusWcCard as ModusWcCardComponent } from '@trimble-oss/moduswebcomponents-angular';
+export { ModusWcDivider as ModusWcDividerComponent } from '@trimble-oss/moduswebcomponents-angular';
 
 // Skeleton component
 export { ModusWcSkeleton as ModusWcSkeletonComponent } from '@trimble-oss/moduswebcomponents-angular';

@@ -1,12 +1,12 @@
-import { CommonModule } from '@angular/common';
-import { Component, CUSTOM_ELEMENTS_SCHEMA, inject } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, DestroyRef, effect, inject, signal } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { FileGenerationFacade } from '@hcworkspace/building-materials-publications/file-generation/data-access';
 import {
   ExportParameters,
   Manufacturer,
   PublicationType,
 } from '@hcworkspace/building-materials-publications/file-generation/model';
-import { TranslocoModule } from '@jsverse/transloco';
-import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { DxMultiViewModule } from 'devextreme-angular';
 import { GenerateFileWizardService } from '../../services';
 import { CancelConfirmationModalComponent } from './cancel-confirmation-modal/cancel-confirmation-modal.component';
@@ -17,25 +17,39 @@ import { SelectPublicationTypeComponent } from './select-publication-type/select
 @Component({
   selector: 'mep-generate-file-wizard',
   imports: [
-    CommonModule,
-    TranslocoModule,
-    TranslocoLocaleModule,
     DxMultiViewModule,
     SelectPublicationTypeComponent,
     SelectManufacturerComponent,
     ExportParametersComponent,
     CancelConfirmationModalComponent,
+    SharedUserInterfaceMepSpinnerModule,
   ],
   templateUrl: './generate-file-wizard.component.html',
   styleUrls: ['./generate-file-wizard.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class GenerateFileWizardComponent {
-  private generateFileWizardService = inject(GenerateFileWizardService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly generateFileWizardService = inject(GenerateFileWizardService);
+  private readonly fileGenerationFacade = inject(FileGenerationFacade);
+
+  readonly loading = signal(false);
+  readonly exportError = toSignal(this.fileGenerationFacade.exportError$);
 
   protected wizardModel = this.generateFileWizardService.wizardModel;
 
   isShowCancelConfirmationModal = false;
+
+  constructor() {
+    effect(() => {
+      const error = this.exportError();
+      if (error) {
+        // TODO: implement error handling (show error message to the user)
+        this.loading.set(false);
+        this.generateFileWizardService.completeWizard();
+      }
+    });
+  }
 
   get currentStepIndex() {
     return this.generateFileWizardService.currentStepIndex;
@@ -62,7 +76,15 @@ export class GenerateFileWizardComponent {
   }
 
   generateFile(): void {
-    this.generateFileWizardService.generateFile();
+    this.loading.set(true);
+    this.fileGenerationFacade.createExport(this.wizardModel().exportParameters);
+
+    this.fileGenerationFacade.createdExportId$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((exportId) => {
+      if (exportId) {
+        this.loading.set(false);
+        this.generateFileWizardService.completeWizard();
+      }
+    });
   }
 
   isNextButtonDisabled(): boolean {

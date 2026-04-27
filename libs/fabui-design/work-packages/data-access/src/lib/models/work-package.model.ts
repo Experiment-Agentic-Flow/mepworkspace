@@ -37,7 +37,13 @@ export const AVAILABLE_TAGS = [
 export type Tag = (typeof AVAILABLE_TAGS)[number];
 
 /**
- * Workshop assignment - tracks which workshop a package is assigned to
+ * Workshop assignment - tracks which workshop a package is assigned to.
+ *
+ * @deprecated Prefer using `workAreaSlugs` on WorkPackage instead.
+ * Since work areas are strictly nested under workshops, the workshop
+ * is derivable from the work area via ShopStructureService.
+ * This field is maintained for backward compatibility and will be
+ * auto-populated when assigning to work areas.
  */
 export interface WorkshopAssignment {
   workshopSlug: string;
@@ -81,6 +87,15 @@ export interface WorkPackage {
   /** Due date for display (alias for needByDate) */
   dueDate?: Date;
 
+  /** VDC coordination due date (typically before fabrication start) */
+  vdcDueDate?: Date;
+
+  /** Date fabrication is scheduled to begin */
+  fabricationStartDate?: Date;
+
+  /** Number of assemblies associated with this work package */
+  assemblyCount: number;
+
   /** Progress percentage (0-100) */
   progress: number;
 
@@ -93,7 +108,7 @@ export interface WorkPackage {
   /** Categorization tags */
   tags: string[];
 
-  /** Work area slugs - fabrication discipline/material categories (e.g. copper, threaded, pvc) */
+  /** Work area slugs - fabrication discipline/material categories (e.g. copper, carbon-steel, pvc) */
   workAreaSlugs: string[];
 
   /** Required materials for fabrication */
@@ -195,6 +210,15 @@ export const MATERIAL_COLORS: Record<Material, string> = {
   PVC: '#16a34a', // Green
   Alloy: '#7c3aed', // Purple
 };
+
+/**
+ * True when this work package has no fabrication scope tied to model content yet.
+ * Used for UX copy until the Work Packages page can link a 3D model and selections.
+ * When model linking exists, extend this (e.g. explicit linked-element count) instead of only counts.
+ */
+export function isWorkPackagePendingModelDefinition(workPackage: WorkPackage): boolean {
+  return workPackage.assemblyCount === 0 && workPackage.totalItems === 0;
+}
 
 /**
  * Check if a work package is urgent (due within 7 days)

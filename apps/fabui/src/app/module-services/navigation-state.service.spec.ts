@@ -1,4 +1,3 @@
-import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
@@ -40,7 +39,6 @@ describe('NavigationStateService', () => {
     // Mock FeatureFlagsApiService
     mockFeatureFlagsApi = {
       featureFlagData$: featureFlagDataSubject.asObservable(),
-      getFlagStatus: jest.fn().mockReturnValue(signal(false)),
     };
 
     TestBed.configureTestingModule({
@@ -189,9 +187,13 @@ describe('NavigationStateService', () => {
       });
     });
 
-    it('should have empty menuBottom array', (done) => {
+    it('should include settings menu item in menuBottom', (done) => {
       service.menuOptions$.subscribe((menuOptions) => {
-        expect(menuOptions.menuBottom).toEqual([]);
+        const settingsItem = menuOptions.menuBottom.find((item: Menu) => item.id === 'settings');
+        expect(settingsItem).toBeDefined();
+        expect(settingsItem?.text).toBe('menu.settings');
+        expect(settingsItem?.link).toBe('/settings');
+        expect(settingsItem?.icon).toBe('settings');
         done();
       });
     });
@@ -219,27 +221,31 @@ describe('NavigationStateService', () => {
 
   describe('Sandbox Menu Items', () => {
     it('should show Sandbox menu item if user has the Corsa_Sandbox Feature flag', (done) => {
-      mockFeatureFlagsApi.getFlagStatus.mockReturnValue(signal(true));
+      featureFlagDataSubject.next({ Corsa_Sandbox: true });
 
       service.menuOptions$.subscribe((menuOptions) => {
         const mikeTest1 = menuOptions.menuBottom.find((item: Menu) => item.id === 'sandbox');
         expect(mikeTest1?.text).toBe('menu.sandbox');
+        const settingsItem = menuOptions.menuBottom.find((item: Menu) => item.id === 'settings');
+        expect(settingsItem).toBeDefined();
         done();
       });
     });
 
     it('should hide Sandbox menu item if user does not have the Corsa_Sandbox Feature flag', (done) => {
-      mockFeatureFlagsApi.getFlagStatus.mockReturnValue(signal(false));
+      featureFlagDataSubject.next({ Corsa_Sandbox: false });
 
       service.menuOptions$.subscribe((menuOptions) => {
         const mikeTest1 = menuOptions.menuBottom.find((item: Menu) => item.id === 'sandbox');
         expect(mikeTest1).toBeUndefined();
+        const settingsItem = menuOptions.menuBottom.find((item: Menu) => item.id === 'settings');
+        expect(settingsItem).toBeDefined();
         done();
       });
     });
 
     it('should translate sandbox submenu items correctly', (done) => {
-      mockFeatureFlagsApi.getFlagStatus.mockReturnValue(signal(true));
+      featureFlagDataSubject.next({ Corsa_Sandbox: true });
 
       service.menuOptions$.subscribe((menuOptions) => {
         const sandboxItem = menuOptions.menuBottom.find((item: Menu) => item.id === 'sandbox');
@@ -268,39 +274,35 @@ describe('NavigationStateService', () => {
 
   describe('getFeatureFlagStatus', () => {
     it('should return false when feature flag is disabled', () => {
-      mockFeatureFlagsApi.getFlagStatus.mockReturnValue(signal(false));
+      const featureFlags = { Test_Flag: false };
 
-      const status = service.getFeatureFlagStatus('Test_Flag');
+      const status = service.getFeatureFlagStatus(featureFlags, 'Test_Flag');
 
-      expect(mockFeatureFlagsApi.getFlagStatus).toHaveBeenCalledWith('Test_Flag');
       expect(status).toBe(false);
     });
 
     it('should return true when feature flag is enabled', () => {
-      mockFeatureFlagsApi.getFlagStatus.mockReturnValue(signal(true));
+      const featureFlags = { Test_Flag: true };
 
-      const status = service.getFeatureFlagStatus('Test_Flag');
+      const status = service.getFeatureFlagStatus(featureFlags, 'Test_Flag');
 
-      expect(mockFeatureFlagsApi.getFlagStatus).toHaveBeenCalledWith('Test_Flag');
       expect(status).toBe(true);
     });
 
-    it('should call getFlagStatus with correct flag name', () => {
+    it('should return false when flag is missing', () => {
       const testFlagName = 'TEST_FLAG_123';
-      mockFeatureFlagsApi.getFlagStatus.mockReturnValue(signal(false));
 
-      service.getFeatureFlagStatus(testFlagName);
+      const status = service.getFeatureFlagStatus({}, testFlagName);
 
-      expect(mockFeatureFlagsApi.getFlagStatus).toHaveBeenCalledWith(testFlagName);
+      expect(status).toBe(false);
     });
 
-    it('should unwrap signal value correctly', () => {
-      const testSignal = signal(true);
-      mockFeatureFlagsApi.getFlagStatus.mockReturnValue(testSignal);
+    it('should return false for undefined feature flag value', () => {
+      const featureFlags = { UNDEFINED_FLAG: undefined as any };
 
-      const result = service.getFeatureFlagStatus('SOME_FLAG');
+      const result = service.getFeatureFlagStatus(featureFlags, 'UNDEFINED_FLAG');
 
-      expect(result).toBe(true);
+      expect(result).toBe(false);
     });
   });
 
@@ -408,17 +410,15 @@ describe('NavigationStateService', () => {
       mockMepAuthenticateFacade.userName$.next(null as any);
 
       service.userName$.subscribe((userName) => {
-        expect(userName).toBeNull();
+        expect(userName).toBe('');
         done();
       });
     });
 
     it('should handle undefined feature flag status', () => {
-      mockFeatureFlagsApi.getFlagStatus.mockReturnValue(signal(undefined as any));
+      const status = service.getFeatureFlagStatus({ UNDEFINED_FLAG: undefined as any }, 'UNDEFINED_FLAG');
 
-      const status = service.getFeatureFlagStatus('UNDEFINED_FLAG');
-
-      expect(status).toBeUndefined();
+      expect(status).toBe(false);
     });
   });
 
@@ -427,7 +427,7 @@ describe('NavigationStateService', () => {
       // This test ensures defaultMenu is called
       service.menuOptions$.subscribe((menuOptions) => {
         expect(menuOptions.menuTop.length).toBe(3);
-        expect(menuOptions.menuBottom.length).toBe(0);
+        expect(menuOptions.menuBottom.length).toBe(1);
         done();
       });
     });

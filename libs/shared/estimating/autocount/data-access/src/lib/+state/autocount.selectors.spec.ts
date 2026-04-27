@@ -17,6 +17,7 @@ import {
   getActiveContextRequiresCanvas,
   getActiveDrawingSearches,
   getActiveDrawingUrl,
+  getAISymbolCategories,
   getAISymbols,
   getDoneAIDetections,
   getExtendedMatches,
@@ -977,6 +978,28 @@ describe('Autocount Selectors', () => {
       const result = getAISymbols(state);
 
       expect(result).toEqual(aiSymbols);
+    });
+  });
+
+  describe('getAISymbolCategories', () => {
+    it('should return AISymbolCategories from state', () => {
+      const categories: AutocountAICategory[] = [
+        AutocountAICategory.Communications,
+        AutocountAICategory.FireAlarm,
+        AutocountAICategory.LightingFixtures,
+      ];
+
+      state[AUTOCOUNT_FEATURE_KEY].AISymbolCategories = categories;
+
+      const result = getAISymbolCategories(state);
+
+      expect(result).toEqual(categories);
+    });
+
+    it('should return empty array when no categories are set', () => {
+      const result = getAISymbolCategories(state);
+
+      expect(result).toEqual([]);
     });
   });
 });

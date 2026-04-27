@@ -6,14 +6,14 @@
       "downloadCsvTemplate": "Download CSV template"
     },
     "accubidClassicImport": {
-      "title": "Import Items",
-      "description": "Import external items to the item library. Only one file is allowed.",
-      "exportTool": "Get the file export tool"
+      "title": "Import file",
+      "description": "Import external items to the item library. Upload a .zip file",
+      "exportTool": "Accubid Classic file export tool"
     },
     "uploadAreaDragFileHereMessage": "Drag a file here or ",
     "uploadAreaBrowseMessage": "browse",
-    "uploadAreaUploadMessage": " to upload",
-    "uploadAreaErrorMessage": "Only .zip files are supported",
+    "uploadAreaUploadMessage": " to upload .",
+    "uploadAreaErrorMessage": "Only {{fileType}} files are supported",
     "cancel": "Cancel",
     "import": "Import",
     "retryImport": "Retry import",

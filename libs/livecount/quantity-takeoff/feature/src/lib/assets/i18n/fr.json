@@ -76,7 +76,8 @@
       "addTakeoff": "Ajouter le décollage"
     },
     "addTakeoffElement": {
-      "addTakeoffElementToolTipText": "Ajouter un nouvel composante de relevé à l'élément de relevé sélectionné",
+      "addTakeoffElementToolTipTextEnabled": "Ajouter la composante à l'élément de relevé",
+      "addTakeoffElementToolTipTextDisabled": "Sélectionnez un élément pour ajouter un nouvel composante",
       "addTakeoffElement": "Ajouter un composante de relevé"
     }
   },

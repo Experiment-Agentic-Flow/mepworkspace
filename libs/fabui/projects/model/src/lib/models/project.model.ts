@@ -27,7 +27,7 @@ export interface Project {
   status?: string | null;
   suffix?: string | null;
   tags?: string[] | null;
-  trimbleConnect?: TrimbleConnectInfo;
+  trimbleConnect?: TrimbleConnectInfo | null;
   projectManagement?: ProjectManagementInfo;
   createInfo?: AuditInfo;
   updateInfo?: AuditInfo;

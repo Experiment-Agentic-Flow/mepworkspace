@@ -1,524 +1,534 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, effect, inject, signal, WritableSignal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
-import { ActivatedRoute, Router, UrlTree } from '@angular/router';
+import { Component, computed, effect, inject, signal, WritableSignal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
-import { featureScopeFactory } from '../../../transloco.scope';
+import { ActivatedRoute, Router, UrlTree } from '@angular/router';
 import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
-import { CreateProjectRequest, Project, ProjectPriority, ProjectStatus, UpdateProjectRequest } from '@hcworkspace/fabui/projects/model';
-import { ProjectWizardHomeComponent } from '../project-wizard-home/project-wizard-home.component';
+import {
+  CreateProjectRequest,
+  Project,
+  ProjectPriority,
+  ProjectStatus,
+  UpdateProjectRequest,
+} from '@hcworkspace/fabui/projects/model';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
+import { buildReturnUrlLink, getReturnUrlParam } from '../../../return-url.helper';
+import { featureScopeFactory } from '../../../transloco.scope';
 import { ProjectWizardBasicsComponent } from '../project-wizard-basics/project-wizard-basics.component';
+import { ProjectWizardHomeComponent } from '../project-wizard-home/project-wizard-home.component';
 import { ProjectWizardIntegrationsComponent } from '../project-wizard-integrations/project-wizard-integrations.component';
 import { ProjectWizardLocationComponent } from '../project-wizard-location/project-wizard-location.component';
 import { ProjectWizardTagsComponent } from '../project-wizard-tags/project-wizard-tags.component';
 import { ProjectWizardDraft } from './project-wizard.models';
-import { buildReturnUrlLink, getReturnUrlParam } from '../../../return-url.helper';
 
-import { ModusWcButton, ModusWcIcon } from '@trimble-oss/moduswebcomponents-angular';
 import { FabuiModalComponent } from '@hcworkspace/fabui/shared/common/ui';
+import { ModusWcButton, ModusWcIcon } from '@trimble-oss/moduswebcomponents-angular';
 
 type WizardStepId = 'home' | 'integrations' | 'basics' | 'tags' | 'location';
 interface WizardStep {
-	readonly id: WizardStepId;
-	readonly label: string;
-	readonly description: string;
+  readonly id: WizardStepId;
+  readonly label: string;
+  readonly description: string;
 }
 
 const CREATION_LOCKED_STEPS: readonly WizardStepId[] = ['home', 'integrations'] as const;
 
 const WIZARD_STEPS: readonly WizardStep[] = [
-	{ id: 'home', label: 'Getting started', description: 'Decide how you want to configure integrations.' },
-	{ id: 'integrations', label: 'Integrations', description: 'Connect external project systems.' },
-	{ id: 'basics', label: 'Basics', description: 'Define core project details and schedule.' },
-	{ id: 'tags', label: 'Tags', description: 'Categorize the project for search and filtering.' },
-	{ id: 'location', label: 'Location', description: 'Specify location and shipping information.' },
+  { id: 'home', label: 'Getting started', description: 'Decide how you want to configure integrations.' },
+  { id: 'integrations', label: 'Integrations', description: 'Connect external project systems.' },
+  { id: 'basics', label: 'Basics', description: 'Define core project details and schedule.' },
+  { id: 'tags', label: 'Tags', description: 'Categorize the project for search and filtering.' },
+  { id: 'location', label: 'Location', description: 'Specify location and shipping information.' },
 ] as const;
 
+// Some initial values to make it easier to fill out the form
 const INITIAL_PROJECT_DRAFT: Partial<ProjectWizardDraft> = {
-  //--- some initial values to make it easier to fill out the form
-  color: '#006699',
-	status: ProjectStatus.Planning,
-	priority: ProjectPriority.Medium,
-  startDate: new Date().toISOString().split('T')[0],
-	projectType: '',
+  // Note color will be set based on the last project's color
+  status: ProjectStatus.Planning,
+  priority: ProjectPriority.Medium,
+  // Note that startDate is now set in wizard basics component
+  projectType: '',
   materialType: '',
   tags: [],
 };
 
-
 const INITIAL_STEP_VALIDITY: Record<WizardStepId, boolean> = {
-	home: false,
-	integrations: false,
-	basics: false,
-	tags: false,
-	location: false,
+  home: false,
+  integrations: false,
+  basics: false,
+  tags: false,
+  location: false,
 };
 
 @Component({
-	selector: 'fabui-project-wizard',
-	standalone: true,
-	imports: [
-		CommonModule,
+  selector: 'fabui-project-wizard',
+  standalone: true,
+  imports: [
+    CommonModule,
     TranslocoModule,
     ProjectWizardHomeComponent,
-		ProjectWizardIntegrationsComponent,
-		ProjectWizardBasicsComponent,
-		ProjectWizardTagsComponent,
-		ProjectWizardLocationComponent,
-		ModusWcButton,
-		ModusWcIcon,
-		FabuiModalComponent,
-	],
-	providers: [
-		{
-			provide: TRANSLOCO_SCOPE,
-			useFactory: featureScopeFactory,
-			multi: true,
-		},
-	],
-	templateUrl: './project-wizard.component.html',
-	styleUrls: ['./project-wizard.component.scss'],
+    ProjectWizardIntegrationsComponent,
+    ProjectWizardBasicsComponent,
+    ProjectWizardTagsComponent,
+    ProjectWizardLocationComponent,
+    ModusWcButton,
+    ModusWcIcon,
+    FabuiModalComponent,
+  ],
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    },
+  ],
+  templateUrl: './project-wizard.component.html',
+  styleUrls: ['./project-wizard.component.scss'],
 })
 export class ProjectWizardComponent {
-	readonly steps = WIZARD_STEPS;
+  readonly steps = WIZARD_STEPS;
 
-	private readonly projectsFacade = inject(ProjectsFacade);
-	private readonly router = inject(Router);
-	private readonly route = inject(ActivatedRoute);
+  private readonly projectsFacade = inject(ProjectsFacade);
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
 
-	readonly draft: WritableSignal<Partial<ProjectWizardDraft>> = signal({ ...INITIAL_PROJECT_DRAFT });
-	readonly stepValidity: WritableSignal<Record<WizardStepId, boolean>> = signal({ ...INITIAL_STEP_VALIDITY });
-	readonly currentStepIndex = signal(0);
-	readonly furthestEnabledIndex = signal(0);
-	readonly loading = signal(false);
-	readonly error = signal<HttpErrorResponse | null>(null);
-	readonly skipIntegrations = signal(false);
-	readonly projectCreated = signal(false);
-	readonly pendingRedirectAfterUpdate = signal(false);
-	readonly pendingStepAdvanceIndex = signal<number | null>(null);
-	readonly cancelConfirmOpen = signal(false);
-	readonly returnUrl = signal<string | null>(null);
+  readonly draft: WritableSignal<Partial<ProjectWizardDraft>> = signal({ ...INITIAL_PROJECT_DRAFT });
+  readonly stepValidity: WritableSignal<Record<WizardStepId, boolean>> = signal({ ...INITIAL_STEP_VALIDITY });
+  readonly currentStepIndex = signal(0);
+  readonly furthestEnabledIndex = signal(0);
+  readonly loading = signal(false);
+  readonly error = signal<HttpErrorResponse | null>(null);
+  readonly skipIntegrations = signal(false);
+  readonly projectCreated = signal(false);
+  readonly pendingRedirectAfterUpdate = signal(false);
+  readonly pendingStepAdvanceIndex = signal<number | null>(null);
+  readonly pendingNextWhenNotLoading = signal(false);
+  readonly cancelConfirmOpen = signal(false);
+  readonly returnUrl = signal<string | null>(null);
 
-	readonly currentStep = computed(() => this.steps[this.currentStepIndex()]);
-	readonly isFirstStep = computed(() => this.findPreviousIndex(this.currentStepIndex()) === -1);
-	readonly isLastStep = computed(() => this.currentStepIndex() === this.steps.length - 1);
-	readonly completedStepsCount = computed(() => Object.values(this.stepValidity()).filter(Boolean).length);
-	readonly progress = computed(() => (this.steps.length === 0 ? 0 : Math.min(1, this.completedStepsCount() / this.steps.length)));
-	readonly canAdvance = computed(() => this.stepValidity()[this.currentStep().id] ?? false);
-	readonly canSubmit = computed(() => this.steps.every((step) => this.stepValidity()[step.id]));
+  readonly currentStep = computed(() => this.steps[this.currentStepIndex()]);
+  readonly isFirstStep = computed(() => this.findPreviousIndex(this.currentStepIndex()) === -1);
+  readonly isLastStep = computed(() => this.currentStepIndex() === this.steps.length - 1);
+  readonly completedStepsCount = computed(() => Object.values(this.stepValidity()).filter(Boolean).length);
+  readonly progress = computed(() =>
+    this.steps.length === 0 ? 0 : Math.min(1, this.completedStepsCount() / this.steps.length)
+  );
+  readonly canAdvance = computed(() => this.stepValidity()[this.currentStep().id] ?? false);
+  readonly canSubmit = computed(() => this.steps.every((step) => this.stepValidity()[step.id]));
 
-	constructor() {
-		this.route.queryParamMap
-			.pipe(takeUntilDestroyed())
-			.subscribe((params) => {
-				this.applyStepFromQuery(params.get('step'));
-				const returnUrl = getReturnUrlParam(params);
-				if (returnUrl !== this.returnUrl()) {
-					this.returnUrl.set(returnUrl);
-				}
-			});
+  constructor() {
+    this.projectsFacade.getTCProjects('projects.get-tc-projects');
 
-		effect(() => {
-			const stepId = this.currentStep().id;
-			this.updateStepQueryParam(stepId);
-		});
+    this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((params) => {
+      this.applyStepFromQuery(params.get('step'));
+      const returnUrl = getReturnUrlParam(params);
+      if (returnUrl !== this.returnUrl()) {
+        this.returnUrl.set(returnUrl);
+      }
+    });
 
-		this.projectsFacade.loading$.pipe(takeUntilDestroyed()).subscribe((isLoading) => this.loading.set(isLoading));
-		this.projectsFacade.error$
-			.pipe(takeUntilDestroyed())
-			.subscribe((res) => {
-				this.error.set((res instanceof HttpErrorResponse) ? res : null);
-				if (res) {
-					this.pendingRedirectAfterUpdate.set(false);
-					this.pendingStepAdvanceIndex.set(null);
-				}
-			});
-		this.projectsFacade.createProjectSuccess$
-			.pipe(takeUntilDestroyed())
-			.subscribe((action) => this.handleCreateSuccess(action?.project));
-		this.projectsFacade.updateProjectSuccess$
-			.pipe(takeUntilDestroyed())
-			.subscribe(() => this.handleUpdateSuccess());
-	}
+    effect(() => {
+      const stepId = this.currentStep().id;
+      this.updateStepQueryParam(stepId);
+    });
 
-	onStepValueChange(stepId: WizardStepId, partial: Partial<ProjectWizardDraft>): void {
-		if (!partial) {
-			return;
-		}
-		this.draft.update((current) => ({ ...current, ...partial }));
-	}
+    this.projectsFacade.loading$.pipe(takeUntilDestroyed()).subscribe((isLoading) => {
+      this.loading.set(isLoading);
+      if (!isLoading && this.pendingNextWhenNotLoading()) {
+        this.pendingNextWhenNotLoading.set(false);
+        this.next();
+      }
+    });
+    this.projectsFacade.error$.pipe(takeUntilDestroyed()).subscribe((res) => {
+      this.error.set(res instanceof HttpErrorResponse ? res : null);
+      if (res) {
+        this.pendingRedirectAfterUpdate.set(false);
+        this.pendingStepAdvanceIndex.set(null);
+      }
+    });
+    this.projectsFacade.createProjectSuccess$
+      .pipe(takeUntilDestroyed())
+      .subscribe((action) => this.handleCreateSuccess(action?.project));
+    this.projectsFacade.updateProjectSuccess$.pipe(takeUntilDestroyed()).subscribe(() => this.handleUpdateSuccess());
+  }
 
-	onStepValidityChange(stepId: WizardStepId, isValid: boolean): void {
- 		if (this.isStepSkipped(stepId)) {
- 			return;
- 		}
-		this.stepValidity.update((state) => ({ ...state, [stepId]: isValid }));
+  onStepValueChange(stepId: WizardStepId, partial: Partial<ProjectWizardDraft>): void {
+    if (!partial) {
+      return;
+    }
+    this.draft.update((current) => ({ ...current, ...partial }));
+  }
 
-		if (stepId === 'home' && !isValid) {
-			const homeIndex = this.indexOf('home');
-			if (homeIndex !== -1) {
-				this.furthestEnabledIndex.set(homeIndex);
-				if (this.currentStepIndex() > homeIndex) {
-					this.currentStepIndex.set(homeIndex);
-				}
-			}
-			return;
-		}
+  onStepValidityChange(stepId: WizardStepId, isValid: boolean): void {
+    if (this.isStepSkipped(stepId)) {
+      return;
+    }
+    this.stepValidity.update((state) => ({ ...state, [stepId]: isValid }));
 
-		if (isValid) {
-			const index = this.indexOf(stepId);
-			if (index !== -1) {
-				const nextIndex = this.findNextIndex(index);
-				const targetIndex = nextIndex === -1 ? index : nextIndex;
-				this.furthestEnabledIndex.update((furthest) => Math.max(furthest, targetIndex));
-			}
-		}
-	}
+    if (stepId === 'home' && !isValid) {
+      const homeIndex = this.indexOf('home');
+      if (homeIndex !== -1) {
+        this.furthestEnabledIndex.set(homeIndex);
+        if (this.currentStepIndex() > homeIndex) {
+          this.currentStepIndex.set(homeIndex);
+        }
+      }
+      return;
+    }
 
-	goToStep(stepId: WizardStepId): void {
-		if (this.isStepSkipped(stepId)) {
-			return;
-		}
-		const index = this.indexOf(stepId);
-		if (index === -1 || index > this.furthestEnabledIndex()) {
-			return;
-		}
-		this.currentStepIndex.set(index);
-	}
+    if (isValid) {
+      const index = this.indexOf(stepId);
+      if (index !== -1) {
+        const nextIndex = this.findNextIndex(index);
+        const targetIndex = nextIndex === -1 ? index : nextIndex;
+        this.furthestEnabledIndex.update((furthest) => Math.max(furthest, targetIndex));
+      }
+    }
+  }
 
-	next(): void {
-		if (!this.canAdvance()) {
-			return;
-		}
-		if (this.loading()) {
-			return;
-		}
+  goToStep(stepId: WizardStepId): void {
+    if (this.isStepSkipped(stepId)) {
+      return;
+    }
+    const index = this.indexOf(stepId);
+    if (index === -1 || index > this.furthestEnabledIndex()) {
+      return;
+    }
+    this.currentStepIndex.set(index);
+  }
 
-		const currentStepId = this.currentStep().id;
-		if (currentStepId === 'basics' && !this.projectCreated()) {
-			this.submitCreate();
-			return;
-		}
+  next(): void {
+    if (!this.canAdvance()) {
+      return;
+    }
+    if (this.loading()) {
+      this.pendingNextWhenNotLoading.set(true);
+      return;
+    }
 
-		const nextIndex = this.findNextIndex(this.currentStepIndex());
-		if (nextIndex === -1) {
-			return;
-		}
+    const currentStepId = this.currentStep().id;
+    if (currentStepId === 'basics' && !this.projectCreated()) {
+      this.submitCreate();
+      return;
+    }
 
-		if (this.projectCreated()) {
-			this.pendingStepAdvanceIndex.set(nextIndex);
-			this.submitUpdate();
-			return;
-		}
+    const nextIndex = this.findNextIndex(this.currentStepIndex());
+    if (nextIndex === -1) {
+      return;
+    }
 
-		this.currentStepIndex.set(nextIndex);
-		this.furthestEnabledIndex.update((furthest) => Math.max(furthest, nextIndex));
-	}
+    if (this.projectCreated()) {
+      this.pendingStepAdvanceIndex.set(nextIndex);
+      this.submitUpdate();
+      return;
+    }
 
-	previous(): void {
-		const previousIndex = this.findPreviousIndex(this.currentStepIndex());
-		if (previousIndex === -1) {
-			return;
-		}
-		this.currentStepIndex.set(previousIndex);
-	}
+    this.currentStepIndex.set(nextIndex);
+    this.furthestEnabledIndex.update((furthest) => Math.max(furthest, nextIndex));
+  }
 
-	submit(): void {
-		if (this.loading()) {
-			return;
-		}
+  previous(): void {
+    const previousIndex = this.findPreviousIndex(this.currentStepIndex());
+    if (previousIndex === -1) {
+      return;
+    }
+    this.currentStepIndex.set(previousIndex);
+  }
 
-		if (this.projectCreated()) {
-			if (!this.canSubmit()) {
-				return;
-			}
-			this.pendingRedirectAfterUpdate.set(true);
-			this.submitUpdate();
-			return;
-		}
+  submit(): void {
+    if (this.loading()) {
+      return;
+    }
 
-		if (!this.canSubmit()) {
-			return;
-		}
+    if (this.projectCreated()) {
+      if (!this.canSubmit()) {
+        return;
+      }
+      this.pendingRedirectAfterUpdate.set(true);
+      this.submitUpdate();
+      return;
+    }
 
-		this.submitCreate();
-	}
+    if (!this.canSubmit()) {
+      return;
+    }
 
-	isStepActive(stepId: WizardStepId): boolean {
-		return this.currentStep().id === stepId;
-	}
+    this.submitCreate();
+  }
 
-	isStepCompleted(stepId: WizardStepId): boolean {
-		if (this.isStepSkipped(stepId)) {
-			return true;
-		}
-		return this.stepValidity()[stepId] ?? false;
-	}
+  isStepActive(stepId: WizardStepId): boolean {
+    return this.currentStep().id === stepId;
+  }
 
-	isStepDisabled(stepId: WizardStepId): boolean {
-		if (this.isStepSkipped(stepId)) {
-			return true;
-		}
-		if (this.projectCreated() && this.isCreationLockedStep(stepId)) {
-			return true;
-		}
-		const index = this.indexOf(stepId);
-		return index > this.furthestEnabledIndex();
-	}
+  isStepCompleted(stepId: WizardStepId): boolean {
+    if (this.isStepSkipped(stepId)) {
+      return true;
+    }
+    return this.stepValidity()[stepId] ?? false;
+  }
 
-	resetWizard(): void {
-		this.draft.set({ ...INITIAL_PROJECT_DRAFT });
-		this.stepValidity.set({ ...INITIAL_STEP_VALIDITY });
-		this.currentStepIndex.set(0);
-		this.furthestEnabledIndex.set(0);
-		this.skipIntegrations.set(false);
-		this.projectCreated.set(false);
-		this.pendingRedirectAfterUpdate.set(false);
-		this.pendingStepAdvanceIndex.set(null);
-		this.onStepValidityChange('home', true);
-	}
+  isStepDisabled(stepId: WizardStepId): boolean {
+    if (this.isStepSkipped(stepId)) {
+      return true;
+    }
+    if (this.projectCreated() && this.isCreationLockedStep(stepId)) {
+      return true;
+    }
+    const index = this.indexOf(stepId);
+    return index > this.furthestEnabledIndex();
+  }
+
+  resetWizard(): void {
+    this.draft.set({ ...INITIAL_PROJECT_DRAFT });
+    this.stepValidity.set({ ...INITIAL_STEP_VALIDITY });
+    this.currentStepIndex.set(0);
+    this.furthestEnabledIndex.set(0);
+    this.skipIntegrations.set(false);
+    this.projectCreated.set(false);
+    this.pendingRedirectAfterUpdate.set(false);
+    this.pendingStepAdvanceIndex.set(null);
+    this.onStepValidityChange('home', true);
+  }
 
   cancelWizard(): void {
     this.cancelConfirmOpen.set(true);
   }
 
-	cancelCancel(): void {
-		this.cancelConfirmOpen.set(false);
-	}
+  cancelCancel(): void {
+    this.cancelConfirmOpen.set(false);
+  }
 
-	confirmCancel(): void {
-		this.cancelConfirmOpen.set(false);
-		this.pendingRedirectAfterUpdate.set(false);
-		this.resetWizard();
-		const target = this.backLink();
-		if (Array.isArray(target)) {
-			void this.router.navigate(target);
-			return;
-		}
-		void this.router.navigateByUrl(target);
-	}
+  confirmCancel(): void {
+    this.cancelConfirmOpen.set(false);
+    this.pendingRedirectAfterUpdate.set(false);
+    this.resetWizard();
+    const target = this.backLink();
+    if (Array.isArray(target)) {
+      void this.router.navigate(target);
+      return;
+    }
+    void this.router.navigateByUrl(target);
+  }
 
-	backLink(): UrlTree | string[] {
-		return buildReturnUrlLink(this.router, this.returnUrl());
-	}
+  backLink(): UrlTree | string[] {
+    return buildReturnUrlLink(this.router, this.returnUrl());
+  }
 
-	onSkipIntegrationsChange(skip: boolean): void {
-		this.skipIntegrations.set(skip);
-		this.stepValidity.update((state) => ({ ...state, integrations: skip ? true : false }));
+  onSkipIntegrationsChange(skip: boolean): void {
+    this.skipIntegrations.set(skip);
+    this.stepValidity.update((state) => ({ ...state, integrations: skip ? true : false }));
 
-		if (!this.stepValidity().home) {
-			return;
-		}
+    if (!this.stepValidity().home) {
+      return;
+    }
 
-		const integrationsIndex = this.indexOf('integrations');
-		if (integrationsIndex === -1) {
-			return;
-		}
-		if (skip) {
-			const nextIndex = this.findNextIndex(integrationsIndex);
-			const targetIndex = nextIndex === -1 ? integrationsIndex : nextIndex;
-			this.furthestEnabledIndex.update((furthest) => Math.max(furthest, targetIndex));
-			if (this.currentStep().id === 'integrations' && nextIndex !== -1) {
-				this.currentStepIndex.set(nextIndex);
-			}
-		} else {
-			this.furthestEnabledIndex.update((furthest) => Math.max(furthest, integrationsIndex));
-		}
-	}
+    const integrationsIndex = this.indexOf('integrations');
+    if (integrationsIndex === -1) {
+      return;
+    }
+    if (skip) {
+      const nextIndex = this.findNextIndex(integrationsIndex);
+      const targetIndex = nextIndex === -1 ? integrationsIndex : nextIndex;
+      this.furthestEnabledIndex.update((furthest) => Math.max(furthest, targetIndex));
+      if (this.currentStep().id === 'integrations' && nextIndex !== -1) {
+        this.currentStepIndex.set(nextIndex);
+      }
+    } else {
+      this.furthestEnabledIndex.update((furthest) => Math.max(furthest, integrationsIndex));
+    }
+  }
 
-	private handleCreateSuccess(project: Project | null | undefined): void {
-		if (project) {
-			this.draft.set({ ...project, tags: project.tags ? [...project.tags] : [] });
-		}
-		this.projectCreated.set(true);
-		this.stepValidity.update((state) => ({
-			...state,
-			home: true,
-			integrations: true,
-			basics: true,
-		}));
-		const basicsIndex = this.indexOf('basics');
-		if (basicsIndex !== -1) {
-			const nextIndex = this.findNextIndex(basicsIndex);
-			if (nextIndex !== -1) {
-				this.currentStepIndex.set(nextIndex);
-				this.furthestEnabledIndex.update((furthest) => Math.max(furthest, nextIndex));
-			}
-		}
-	}
+  private handleCreateSuccess(project: Project | null | undefined): void {
+    if (project) {
+      this.draft.set({ ...project, tags: project.tags ? [...project.tags] : [] });
+    }
+    this.projectCreated.set(true);
+    this.stepValidity.update((state) => ({
+      ...state,
+      home: true,
+      integrations: true,
+      basics: true,
+    }));
+    const basicsIndex = this.indexOf('basics');
+    if (basicsIndex !== -1) {
+      const nextIndex = this.findNextIndex(basicsIndex);
+      if (nextIndex !== -1) {
+        this.currentStepIndex.set(nextIndex);
+        this.furthestEnabledIndex.update((furthest) => Math.max(furthest, nextIndex));
+      }
+    }
+  }
 
   //--- redirect to project list after last step (as per original design)
   //--- depending on filters/search set on list the new project might not be visible right away, which could be confusing
   //--- redirecting to project details page after last step might be better..
 
-	private handleUpdateSuccess(): void {
-		const pendingStepIndex = this.pendingStepAdvanceIndex();
-		if (pendingStepIndex !== null) {
-			this.pendingStepAdvanceIndex.set(null);
-			this.currentStepIndex.set(pendingStepIndex);
-			this.furthestEnabledIndex.update((furthest) => Math.max(furthest, pendingStepIndex));
-			return;
-		}
+  private handleUpdateSuccess(): void {
+    const pendingStepIndex = this.pendingStepAdvanceIndex();
+    if (pendingStepIndex !== null) {
+      this.pendingStepAdvanceIndex.set(null);
+      this.currentStepIndex.set(pendingStepIndex);
+      this.furthestEnabledIndex.update((furthest) => Math.max(furthest, pendingStepIndex));
+      return;
+    }
 
-		if (!this.pendingRedirectAfterUpdate()) {
-			return;
-		}
-		this.pendingRedirectAfterUpdate.set(false);
-		const target = this.backLink();
-		if (Array.isArray(target)) {
-			void this.router.navigate(target);
-			return;
-		}
-		void this.router.navigateByUrl(target);
-	}
+    if (!this.pendingRedirectAfterUpdate()) {
+      return;
+    }
+    this.pendingRedirectAfterUpdate.set(false);
+    const target = this.backLink();
+    if (Array.isArray(target)) {
+      void this.router.navigate(target);
+      return;
+    }
+    void this.router.navigateByUrl(target);
+  }
 
-	private findNextIndex(currentIndex: number): number {
-		for (let index = currentIndex + 1; index < this.steps.length; index += 1) {
-			if (!this.isStepSkipped(this.steps[index].id)) {
-				return index;
-			}
-		}
-		return -1;
-	}
+  private findNextIndex(currentIndex: number): number {
+    for (let index = currentIndex + 1; index < this.steps.length; index += 1) {
+      if (!this.isStepSkipped(this.steps[index].id)) {
+        return index;
+      }
+    }
+    return -1;
+  }
 
-	private findPreviousIndex(currentIndex: number): number {
-		for (let index = currentIndex - 1; index >= 0; index -= 1) {
-			if (!this.isStepSkipped(this.steps[index].id)) {
-				return index;
-			}
-		}
-		return -1;
-	}
+  private findPreviousIndex(currentIndex: number): number {
+    for (let index = currentIndex - 1; index >= 0; index -= 1) {
+      if (!this.isStepSkipped(this.steps[index].id)) {
+        return index;
+      }
+    }
+    return -1;
+  }
 
-	private isStepSkipped(stepId: WizardStepId): boolean {
-		if (this.projectCreated() && this.isCreationLockedStep(stepId)) {
-			return true;
-		}
-		return stepId === 'integrations' && this.skipIntegrations();
-	}
+  private isStepSkipped(stepId: WizardStepId): boolean {
+    if (this.projectCreated() && this.isCreationLockedStep(stepId)) {
+      return true;
+    }
+    return stepId === 'integrations' && this.skipIntegrations();
+  }
 
-	private indexOf(stepId: WizardStepId): number {
-		return this.steps.findIndex((step) => step.id === stepId);
-	}
+  private indexOf(stepId: WizardStepId): number {
+    return this.steps.findIndex((step) => step.id === stepId);
+  }
 
-	private isCreationLockedStep(stepId: WizardStepId): boolean {
-		return (CREATION_LOCKED_STEPS as readonly WizardStepId[]).includes(stepId);
-	}
+  private isCreationLockedStep(stepId: WizardStepId): boolean {
+    return (CREATION_LOCKED_STEPS as readonly WizardStepId[]).includes(stepId);
+  }
 
-	private applyStepFromQuery(stepParam: string | null): void {
-		const stepId = this.parseStepParam(stepParam);
-		if (!stepId || this.isStepSkipped(stepId)) {
-			return;
-		}
-		const index = this.indexOf(stepId);
-		if (index === -1) {
-			return;
-		}
-		this.currentStepIndex.set(index);
-		this.furthestEnabledIndex.update((furthest) => Math.max(furthest, index));
-	}
+  private applyStepFromQuery(stepParam: string | null): void {
+    const stepId = this.parseStepParam(stepParam);
+    if (!stepId || this.isStepSkipped(stepId)) {
+      return;
+    }
+    const index = this.indexOf(stepId);
+    if (index === -1) {
+      return;
+    }
+    this.currentStepIndex.set(index);
+    this.furthestEnabledIndex.update((furthest) => Math.max(furthest, index));
+  }
 
-	private parseStepParam(stepParam: string | null): WizardStepId | null {
-		if (!stepParam) {
-			return null;
-		}
-		const match = this.steps.find((step) => step.id === stepParam);
-		return match ? match.id : null;
-	}
+  private parseStepParam(stepParam: string | null): WizardStepId | null {
+    if (!stepParam) {
+      return null;
+    }
+    const match = this.steps.find((step) => step.id === stepParam);
+    return match ? match.id : null;
+  }
 
-	private updateStepQueryParam(stepId: WizardStepId): void {
-		if (this.route.snapshot.queryParamMap.get('step') === stepId) {
-			return;
-		}
-		void this.router.navigate([], {
-			relativeTo: this.route,
-			queryParams: { step: stepId },
-			queryParamsHandling: 'merge',
-			replaceUrl: true,
-		});
-	}
+  private updateStepQueryParam(stepId: WizardStepId): void {
+    if (this.route.snapshot.queryParamMap.get('step') === stepId) {
+      return;
+    }
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { step: stepId },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+  }
 
-	private submitCreate(): void {
-		if (this.projectCreated() || this.loading()) {
-			return;
-		}
-		if (!this.stepValidity().basics) {
-			return;
-		}
+  private submitCreate(): void {
+    if (this.projectCreated() || this.loading()) {
+      return;
+    }
+    if (!this.stepValidity().basics) {
+      return;
+    }
 
-		const payload = this.buildCreatePayload();
-		this.projectsFacade.createProject(payload, 'projects.project-create');
-	}
+    const payload = this.buildCreatePayload();
+    this.projectsFacade.createProject(payload, 'projects.project-create');
+  }
 
-	private submitUpdate(): void {
-		if (!this.projectCreated() || this.loading()) {
-			return;
-		}
-		const id = this.draft().id ?? null;
-		if (!id) {
-			return;
-		}
-		const payload = this.buildUpdatePayload();
-		this.projectsFacade.updateProject(id, payload, 'projects.project-update');
-	}
+  private submitUpdate(): void {
+    if (!this.projectCreated() || this.loading()) {
+      return;
+    }
+    const id = this.draft().id ?? null;
+    if (!id) {
+      return;
+    }
+    const payload = this.buildUpdatePayload();
+    this.projectsFacade.updateProject(id, payload, 'projects.project-update');
+  }
 
-	private buildCreatePayload(): CreateProjectRequest {
-		const currentDraft = this.draft();
-		return {
-			description: currentDraft.description ?? null,
-			materialType: currentDraft.materialType ?? null,
-			name: currentDraft.name ?? null,
-			priority: currentDraft.priority ?? null,
-			projectType: currentDraft.projectType ?? null,
-			startDate: currentDraft.startDate ?? null,
-			status: currentDraft.status ?? null,
-			assignedShop: currentDraft.assignedShop ?? null,
-			color: currentDraft.color ?? null,
-			company: currentDraft.company ?? null,
-			jobsiteAddress: currentDraft.jobsiteAddress ?? null,
-			notes: currentDraft.notes ?? null,
-			number: currentDraft.number ?? null,
-			prefix: currentDraft.prefix ?? null,
-			primaryMaterial: currentDraft.primaryMaterial ?? null,
-			projectPhoto: currentDraft.projectPhoto ?? null,
-			sequence: currentDraft.sequence ?? null,
-			estimatedCompletion: currentDraft.estimatedCompletion ?? null,
-			actualCompletion: currentDraft.actualCompletion ?? null,
-			suffix: currentDraft.suffix ?? null,
-			tags: currentDraft.tags ? [...currentDraft.tags] : null,
-			trimbleConnect: currentDraft.trimbleConnect ?? null,
-			projectManagement: currentDraft.projectManagement ?? null,
-		};
-	}
+  private buildCreatePayload(): CreateProjectRequest {
+    const currentDraft = this.draft();
+    return {
+      description: currentDraft.description as string,
+      materialType: currentDraft.materialType as string,
+      name: currentDraft.name as string,
+      priority: currentDraft.priority as string,
+      projectType: currentDraft.projectType as string,
+      startDate: currentDraft.startDate as string,
+      status: currentDraft.status as string,
+      assignedShop: currentDraft.assignedShop ?? null,
+      color: currentDraft.color ?? null,
+      company: currentDraft.company ?? null,
+      jobsiteAddress: currentDraft.jobsiteAddress ?? null,
+      notes: currentDraft.notes ?? null,
+      number: currentDraft.number ?? null,
+      prefix: currentDraft.prefix ?? null,
+      primaryMaterial: currentDraft.primaryMaterial ?? null,
+      projectPhoto: currentDraft.projectPhoto ?? null,
+      sequence: currentDraft.sequence ?? null,
+      estimatedCompletion: currentDraft.estimatedCompletion ?? null,
+      actualCompletion: currentDraft.actualCompletion ?? null,
+      suffix: currentDraft.suffix ?? null,
+      tags: currentDraft.tags ? [...currentDraft.tags] : null,
+      trimbleConnect: currentDraft.trimbleConnect ?? null,
+      projectManagement: currentDraft.projectManagement ?? null,
+    };
+  }
 
-	private buildUpdatePayload(): UpdateProjectRequest {
-		const currentDraft = this.draft();
-		return {
-			description: currentDraft.description ?? null,
-			materialType: currentDraft.materialType ?? null,
-			name: currentDraft.name ?? null,
-			priority: currentDraft.priority ?? null,
-			startDate: currentDraft.startDate ?? null,
-			status: currentDraft.status ?? null,
-			assignedShop: currentDraft.assignedShop ?? null,
-			color: currentDraft.color ?? null,
-			company: currentDraft.company ?? null,
-			jobsiteAddress: currentDraft.jobsiteAddress ?? null,
-			notes: currentDraft.notes ?? null,
-			number: currentDraft.number ?? null,
-			prefix: currentDraft.prefix ?? null,
-			primaryMaterial: currentDraft.primaryMaterial ?? null,
-			projectPhoto: currentDraft.projectPhoto ?? null,
-			projectType: currentDraft.projectType ?? null,
-			sequence: currentDraft.sequence ?? null,
-			estimatedCompletion: currentDraft.estimatedCompletion ?? null,
-			actualCompletion: currentDraft.actualCompletion ?? null,
-			suffix: currentDraft.suffix ?? null,
-			tags: currentDraft.tags ? [...currentDraft.tags] : null,
-			trimbleConnect: currentDraft.trimbleConnect ?? null,
-			projectManagement: currentDraft.projectManagement ?? null,
-		};
-	}
-
+  private buildUpdatePayload(): UpdateProjectRequest {
+    const currentDraft = this.draft();
+    return {
+      description: currentDraft.description as string,
+      materialType: currentDraft.materialType as string,
+      name: currentDraft.name as string,
+      priority: currentDraft.priority as string,
+      projectType: currentDraft.projectType as string,
+      startDate: currentDraft.startDate as string,
+      status: currentDraft.status as string,
+      assignedShop: currentDraft.assignedShop as string,
+      color: currentDraft.color ?? null,
+      company: currentDraft.company ?? null,
+      jobsiteAddress: currentDraft.jobsiteAddress ?? null,
+      notes: currentDraft.notes ?? null,
+      number: currentDraft.number ?? null,
+      prefix: currentDraft.prefix ?? null,
+      primaryMaterial: currentDraft.primaryMaterial ?? null,
+      projectPhoto: currentDraft.projectPhoto ?? null,
+      sequence: currentDraft.sequence ?? null,
+      estimatedCompletion: currentDraft.estimatedCompletion ?? null,
+      actualCompletion: currentDraft.actualCompletion ?? null,
+      suffix: currentDraft.suffix ?? null,
+      tags: currentDraft.tags ? [...currentDraft.tags] : null,
+      trimbleConnect: currentDraft.trimbleConnect ?? null,
+      projectManagement: currentDraft.projectManagement ?? null,
+    };
+  }
 }

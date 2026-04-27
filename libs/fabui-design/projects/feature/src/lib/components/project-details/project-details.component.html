@@ -1,7 +1,7 @@
 <div class="project-details-container">
   <!-- Loading Overlay (always in DOM, controlled by visibility) -->
   <div class="page-loading" [class.visible]="loading() && !project()">
-    <div class="spinner"></div>
+    <modus-wc-loader variant="ring" color="primary" size="lg" ariaLabel="Loading project"></modus-wc-loader>
     <p>Loading project...</p>
   </div>
   
@@ -186,6 +186,7 @@
             [recentWorkPackages]="recentWorkPackages()"
             [models]="dashboardModels()"
             [loadingModels]="loadingModels()"
+            [tcProjectId]="resolvedTcProjectId()"
             (openViewer)="onOpenViewerFromDashboard()"
             (openModel)="onOpenModelFromDashboard($event)"
             (viewAllWorkPackages)="onSwitchToWorkPackagesTab()"

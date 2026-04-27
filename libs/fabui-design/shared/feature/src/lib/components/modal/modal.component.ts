@@ -60,24 +60,31 @@ export class ModalComponent implements OnDestroy {
     if (!isPlatformBrowser(this.platformId)) {
       return;
     }
-    // Defer to next tick so modus-wc-modal has rendered its inner dialog
-    setTimeout(() => {
-      const dialog = this.getDialogEl();
-      if (!dialog) {
-        return;
+    // The inner <dialog> is rendered by modus-wc-modal after Angular processes its
+    // inputs. On first open this can take more than one microtask (web component
+    // upgrade + render), so retry across a few animation frames before giving up.
+    this.applyDialogState(10);
+  }
+
+  private applyDialogState(retriesLeft: number): void {
+    const dialog = this.getDialogEl();
+    if (!dialog) {
+      if (retriesLeft > 0) {
+        requestAnimationFrame(() => this.applyDialogState(retriesLeft - 1));
       }
-      if (this.visible()) {
-        if (!dialog.open) {
-          dialog.showModal();
-        }
-        document.body.style.overflow = 'hidden';
-      } else {
-        if (dialog.open) {
-          dialog.close();
-        }
-        document.body.style.overflow = '';
+      return;
+    }
+    if (this.visible()) {
+      if (!dialog.open) {
+        dialog.showModal();
       }
-    }, 0);
+      document.body.style.overflow = 'hidden';
+    } else {
+      if (dialog.open) {
+        dialog.close();
+      }
+      document.body.style.overflow = '';
+    }
   }
 
   private getDialogEl(): HTMLDialogElement | null {
