@@ -574,6 +574,14 @@ describe('DrawingCompareManager', () => {
         done();
       });
     });
+    it('should reset background image opacity to default after removing overlay', () => {
+      const overlayImg = { opacity: 0.5 } as unknown as fabric.Image;
+      (ActiveCanvas.backgroundCanvas as any).backgroundImage = overlayImg;
+
+      manager.removeOverlayImage();
+
+      expect(overlayImg.opacity).toBe(1.0);
+    });
   });
 
   // ---------------------------------------------------------------------------

@@ -34,6 +34,7 @@ import {
   drawResults,
   drawSecondarySearch,
   editSearch,
+  loadAISymbolCategoriesSuccess,
   loadAISymbolsSuccess,
   loadDoneAIDetectionsForEstimateSuccess,
   loadSearches,
@@ -1962,6 +1963,25 @@ describe('Autocount Reducer', () => {
       const result = autocountReducer(state, patchAISymbolsSuccess({ updatedAISymbols }));
 
       expect(result.AISymbols).toEqual(state.AISymbols);
+    });
+  });
+
+  describe('on loadAISymbolCategoriesSuccess', () => {
+    it('should update AI symbol categories', () => {
+      const state = {
+        AISymbolCategories: [],
+      } as AutocountState;
+
+      const categories: AutocountAICategory[] = [
+        AutocountAICategory.Communications,
+        AutocountAICategory.OutletsAndReceptacles,
+        AutocountAICategory.LightingFixtures,
+        AutocountAICategory.FireAlarm,
+      ];
+
+      const result = autocountReducer(state, loadAISymbolCategoriesSuccess({ aiSymbolCategories: categories }));
+
+      expect(result.AISymbolCategories).toEqual(categories);
     });
   });
 });

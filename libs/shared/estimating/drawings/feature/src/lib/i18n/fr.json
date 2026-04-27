@@ -75,7 +75,8 @@
   "batchDrawingVersioning": {
     "versionDrawings": "Pour versionner des dessins",
     "selectInstructions": "Sélectionnez les <strong>versions de dessin actuelles</strong> qui seront remplacées.",
-    "linkInstructions": "Liez les versions actuelles avec les nouvelles versions. Tous les dessins non liés ne seront pas versionnés.",
+    "reviewAutoLinkedInstructions": "Vérifiez les versions liées automatiquement ",
+    "linkInstructions": "puis liez les versions actuelles restantes aux nouvelles versions. Les dessins non liés ne seront pas versionnés.",
     "drawingName": "Nom de dessin",
     "versionText": "Version",
     "uploaded": "Téléchargé",
@@ -100,7 +101,8 @@
     "close": "Fermer",
     "drawingVersioningSuccess": "{{totalDrawings}} dessins ont été versionnés et les annotations copiées avec succès.",
     "progressDialogText": "Traitement des versions - {{requestsCompleted}} sure {{totalRequests}} dessins terminés...",
-    "cancelDialogText": "Annulation - {{requestsCompleted}} sure {{totalRequests}} dessins terminés..."
+    "cancelDialogText": "Annulation - {{requestsCompleted}} sure {{totalRequests}} dessins terminés...",
+    "autoLinkIconTooltip": "versions à lien automatique"
   },
   "noDrawingList": {
     "title": "Il n'y a aucun dessin à afficher!",
@@ -238,14 +240,31 @@
     "automateTakeoffProcessCompleted": "Processus de décollage automatisé terminé",
     "beta": "Bêta",
     "categories": {
-      "outletsAndReceptacles": "Prises et réceptacles",
-      "switchesAndSensors": "Interrupteurs et capteurs",
       "communications": "Communications",
+      "conduitsAndRaceways": "Conduits et chemins de roulement",
+      "controlsAndSensors": "Commandes et capteurs",
+      "dampers": "Amortisseurs",
+      "ductFittings": "Raccords de conduits",
+      "ducts": "Conduits",
       "fireAlarm": "Alarme incendie",
-      "lightingFixtures": "Panneaux d'urgence et de sortie",
+      "fireProtectionSystems": "Systèmes de protection contre l'incendie",
+      "insulation": "Isolation",
+      "lightingFixtures": "Luminaires",
+      "mechanicalEquipment": "Équipements mécaniques",
       "motorizedAndHVACEquipment": "Équipements motorisés et CVC",
       "motorsAndControls": "Moteurs et commandes",
-      "powerDistributionEquipment": "Équipement de distribution d'énergie"
+      "outletsAndReceptacles": "Prises et réceptacles",
+      "pipeFittings": "Raccords de tuyaux",
+      "pipes": "Tuyaux",
+      "plumbingFixtures": "Appareils de plomberie",
+      "powerDistributionEquipment": "Équipement de distribution d'énergie",
+      "security": "Sécurité",
+      "switchesAndSensors": "Interrupteurs et capteurs",
+      "tanksAndStorage": "Réservoirs et stockage",
+      "terminalUnits": "Unités terminales",
+      "trapsAndDrains": "Pièges et drains",
+      "uncategorized": "Non catégorisé",
+      "valves": "Vannes"
     }
   },
   "drawingAiScale": {

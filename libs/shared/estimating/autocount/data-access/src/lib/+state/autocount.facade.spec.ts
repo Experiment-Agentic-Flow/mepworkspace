@@ -564,4 +564,12 @@ describe('AutocountFacade', () => {
       expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.patchAISymbols({ aiSymbolsPatch }));
     });
   });
+
+  describe('loadAISymbolCategories', () => {
+    it('should dispatch loadAISymbolCategories action', () => {
+      autocountFacade = TestBed.inject(AutocountFacade);
+      autocountFacade.loadAISymbolCategories();
+      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.loadAISymbolCategories());
+    });
+  });
 });

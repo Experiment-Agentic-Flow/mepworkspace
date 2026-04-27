@@ -80,10 +80,10 @@ export class SearchTextPopupComponent {
     if (matches.length === 0) return -1;
 
     const activeGlobal = this.searchResultMatches()[this.currentResultIndex() - 1];
-    if (!activeGlobal || activeGlobal.drawingId !== this.currentDrawingId()) return 0;
+    if (!activeGlobal || activeGlobal.drawingId !== this.currentDrawingId()) return -1;
 
     const idx = matches.findIndex((m) => m.element === activeGlobal.element);
-      return idx;
+    return idx >= 0 ? idx : -1;
   });
 
   constructor(private readonly sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi) {

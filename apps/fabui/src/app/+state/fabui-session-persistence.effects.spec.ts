@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { ROOT_EFFECTS_INIT } from '@ngrx/effects';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { BehaviorSubject, Observable, of } from 'rxjs';
+import { skip } from 'rxjs/operators';
 import {
   GetSession,
   MepAuthenticateActionTypes,
@@ -14,6 +15,9 @@ import {
   FabuiSessionRestoreService,
   RestoredSessionValidationStatus,
 } from '../module-services/fabui-session-restore.service';
+import { WebStorageIdentityService } from '@hcworkspace/fabui/shared/web-storage/data-access';
+import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 
 describe('FabuiSessionPersistenceEffects', () => {
   let actions$: Observable<unknown>;
@@ -21,6 +25,8 @@ describe('FabuiSessionPersistenceEffects', () => {
   let sessionRestore: jest.Mocked<FabuiSessionRestoreService>;
   let sessionToken$: BehaviorSubject<SessionToken | null>;
   let sessionValidationStatus$: BehaviorSubject<RestoredSessionValidationStatus>;
+  let customer$: BehaviorSubject<Customer | null>;
+  let webStorageIdentity: WebStorageIdentityService;
 
   const token = {
     uuid: 'token-1',
@@ -35,6 +41,8 @@ describe('FabuiSessionPersistenceEffects', () => {
   beforeEach(() => {
     sessionToken$ = new BehaviorSubject<SessionToken | null>(null);
     sessionValidationStatus$ = new BehaviorSubject<RestoredSessionValidationStatus>('not-required');
+    customer$ = new BehaviorSubject<Customer | null>(null);
+    webStorageIdentity = new WebStorageIdentityService();
 
     const sessionRestoreMock: Partial<jest.Mocked<FabuiSessionRestoreService>> = {
       saveSessionToken: jest.fn(),
@@ -48,12 +56,18 @@ describe('FabuiSessionPersistenceEffects', () => {
       sessionToken$: sessionToken$.asObservable(),
     };
 
+    const customerFacadeMock: Partial<CustomerFacade> = {
+      customer$: customer$.asObservable(),
+    };
+
     TestBed.configureTestingModule({
       providers: [
         FabuiSessionPersistenceEffects,
         provideMockActions(() => actions$),
         { provide: FabuiSessionRestoreService, useValue: sessionRestoreMock },
         { provide: MepAuthenticateFacade, useValue: authFacadeMock },
+        { provide: WebStorageIdentityService, useValue: webStorageIdentity },
+        { provide: CustomerFacade, useValue: customerFacadeMock },
       ],
     });
 
@@ -197,5 +211,41 @@ describe('FabuiSessionPersistenceEffects', () => {
         done();
       },
     });
+  });
+
+  it('should set userId on webStorageIdentity when sessionToken emits', (done) => {
+    effects.syncWebStorageIdentity$.pipe(skip(1)).subscribe(() => {
+      expect(webStorageIdentity.userId()).toBe('token-1');
+      done();
+    });
+    sessionToken$.next(token);
+  });
+
+  it('should clear userId on webStorageIdentity when sessionToken emits null', (done) => {
+    effects.syncWebStorageIdentity$.pipe(skip(2)).subscribe(() => {
+      expect(webStorageIdentity.userId()).toBeNull();
+      done();
+    });
+    sessionToken$.next(token);
+    sessionToken$.next(null);
+  });
+
+  it('should set tenantId on webStorageIdentity when customer emits', (done) => {
+    const customer = { accountId: 'tenant-abc' } as Customer;
+
+    effects.syncWebStorageIdentity$.pipe(skip(1)).subscribe(() => {
+      expect(webStorageIdentity.tenantId()).toBe('tenant-abc');
+      done();
+    });
+    customer$.next(customer);
+  });
+
+  it('should clear tenantId on webStorageIdentity when customer emits null', (done) => {
+    effects.syncWebStorageIdentity$.pipe(skip(2)).subscribe(() => {
+      expect(webStorageIdentity.tenantId()).toBeNull();
+      done();
+    });
+    customer$.next({ accountId: 'tenant-abc' } as Customer);
+    customer$.next(null);
   });
 });

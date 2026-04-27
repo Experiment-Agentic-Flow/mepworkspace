@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { Action } from '@ngrx/store';
+import { Router } from '@angular/router';
 import { firstValueFrom, of, Subject, take, throwError, toArray } from 'rxjs';
 
 import { FileProcessingEffects } from './file-processing.effects';
@@ -13,7 +14,7 @@ import { CalculationsService } from '../services/calculations/calculations.servi
 import * as FileProcessingActions from './file-processing.actions';
 import {
   FileJob,
-  FileMappingResponse,
+  FileMapping,
   FileMetadata,
   Manufacturer,
   MappingOrigin,
@@ -30,6 +31,7 @@ describe('FileProcessingEffects', () => {
   let targetFieldsService: jest.Mocked<TargetFieldsService>;
   let mapingsService: jest.Mocked<MapingsService>;
   let calculationsService: jest.Mocked<CalculationsService>;
+  let router: jest.Mocked<Router>;
 
   beforeEach(() => {
     actions$ = new Subject<Action>();
@@ -44,6 +46,8 @@ describe('FileProcessingEffects', () => {
 
     const mapingsServiceStub = {
       getFileMapping: jest.fn(),
+      saveMapping: jest.fn(),
+      confirmSaveMapping: jest.fn(),
     };
 
     const manufacturersServiceStub = {
@@ -56,6 +60,11 @@ describe('FileProcessingEffects', () => {
 
     const calculationsServiceStub = {
       getCalculations: jest.fn(),
+      confirmCalculations: jest.fn(),
+    };
+
+    const routerStub = {
+      navigate: jest.fn(),
     };
 
     TestBed.configureTestingModule({
@@ -66,6 +75,7 @@ describe('FileProcessingEffects', () => {
         { provide: TargetFieldsService, useValue: targetFieldsServiceStub },
         { provide: MapingsService, useValue: mapingsServiceStub },
         { provide: CalculationsService, useValue: calculationsServiceStub },
+        { provide: Router, useValue: routerStub },
         provideMockActions(() => actions$),
         provideMockStore(),
       ],
@@ -77,6 +87,7 @@ describe('FileProcessingEffects', () => {
     targetFieldsService = TestBed.inject(TargetFieldsService) as jest.Mocked<TargetFieldsService>;
     mapingsService = TestBed.inject(MapingsService) as jest.Mocked<MapingsService>;
     calculationsService = TestBed.inject(CalculationsService) as jest.Mocked<CalculationsService>;
+    router = TestBed.inject(Router) as jest.Mocked<Router>;
   });
 
   afterEach(() => {
@@ -456,8 +467,8 @@ describe('FileProcessingEffects', () => {
 
   describe('getMappingFiles$', () => {
     const fileId = 'file-abc';
-    const fileMapping: FileMappingResponse = {
-      fieldId: 'f1',
+    const fileMapping: FileMapping = {
+      fileId: 'f1',
       mappings: [
         {
           sourceField: 'Field1',
@@ -499,6 +510,132 @@ describe('FileProcessingEffects', () => {
       const result = await resultPromise;
 
       expect(result).toEqual(FileProcessingActions.getFileMappingFailure({ error: 'Failed to get file mapping' }));
+    });
+  });
+
+  describe('saveFileMapping$', () => {
+    const fileMapping: FileMapping = {
+      fileId: 'f1',
+      mappings: [],
+    } as any;
+
+    it('should dispatch saveFileMappingSuccess when saveMapping succeeds', async () => {
+      const savedMapping: FileMapping = { fileId: 'f1', mappings: [] } as any;
+      mapingsService.saveMapping.mockReturnValue(of(savedMapping));
+
+      const resultPromise = firstValueFrom(effects.saveFileMapping$);
+      actions$.next(FileProcessingActions.saveFileMapping({ fileMapping }));
+      const result = await resultPromise;
+
+      expect(result).toEqual(FileProcessingActions.saveFileMappingSuccess({ fileMapping: savedMapping }));
+      expect(mapingsService.saveMapping).toHaveBeenCalledWith(fileMapping);
+    });
+
+    it('should dispatch saveFileMappingFailure with error.error.title when save fails', async () => {
+      mapingsService.saveMapping.mockReturnValue(throwError(() => ({ error: { title: 'Validation error' } })));
+
+      const resultPromise = firstValueFrom(effects.saveFileMapping$);
+      actions$.next(FileProcessingActions.saveFileMapping({ fileMapping }));
+      const result = await resultPromise;
+
+      expect(result).toEqual(FileProcessingActions.saveFileMappingFailure({ error: 'Validation error' }));
+    });
+
+    it('should dispatch saveFileMappingFailure with fallback message when error has no title', async () => {
+      mapingsService.saveMapping.mockReturnValue(throwError(() => new Error('Server error')));
+
+      const resultPromise = firstValueFrom(effects.saveFileMapping$);
+      actions$.next(FileProcessingActions.saveFileMapping({ fileMapping }));
+      const result = await resultPromise;
+
+      expect(result).toEqual(FileProcessingActions.saveFileMappingFailure({ error: 'Save mapping failed' }));
+    });
+
+    it('should dispatch saveFileMappingFailure with fallback message when null is thrown', async () => {
+      mapingsService.saveMapping.mockReturnValue(throwError(() => null));
+
+      const resultPromise = firstValueFrom(effects.saveFileMapping$);
+      actions$.next(FileProcessingActions.saveFileMapping({ fileMapping }));
+      const result = await resultPromise;
+
+      expect(result).toEqual(FileProcessingActions.saveFileMappingFailure({ error: 'Save mapping failed' }));
+    });
+  });
+
+  describe('saveAndConfirmFileMapping$', () => {
+    const fileMapping: FileMapping = {
+      fileId: 'f1',
+      mappings: [],
+    } as any;
+
+    it('should dispatch confirmSaveFileMappingSuccess when both save and confirm succeed', async () => {
+      const savedMapping = { ...fileMapping, fileId: 'file-abc' } as any;
+      mapingsService.saveMapping.mockReturnValue(of(savedMapping));
+      mapingsService.confirmSaveMapping.mockReturnValue(of(undefined));
+
+      const resultPromise = firstValueFrom(effects.saveAndConfirmFileMapping$);
+      actions$.next(FileProcessingActions.saveAndConfirmFileMapping({ fileMapping }));
+      const result = await resultPromise;
+
+      expect(result).toEqual(FileProcessingActions.confirmSaveFileMappingSuccess());
+      expect(mapingsService.saveMapping).toHaveBeenCalledWith(fileMapping);
+      expect(mapingsService.confirmSaveMapping).toHaveBeenCalledWith('file-abc');
+    });
+
+    it('should dispatch confirmSaveFileMappingFailure with error.error.title when confirm fails', async () => {
+      const savedMapping = { ...fileMapping, fileId: 'file-abc' } as any;
+      mapingsService.saveMapping.mockReturnValue(of(savedMapping));
+      mapingsService.confirmSaveMapping.mockReturnValue(throwError(() => ({ error: { title: 'Confirm error' } })));
+
+      const resultPromise = firstValueFrom(effects.saveAndConfirmFileMapping$);
+      actions$.next(FileProcessingActions.saveAndConfirmFileMapping({ fileMapping }));
+      const result = await resultPromise;
+
+      expect(result).toEqual(FileProcessingActions.confirmSaveFileMappingFailure({ error: 'Confirm error' }));
+    });
+
+    it('should dispatch confirmSaveFileMappingFailure with fallback message when confirm error has no title', async () => {
+      const savedMapping = { ...fileMapping, fileId: 'file-abc' } as any;
+      mapingsService.saveMapping.mockReturnValue(of(savedMapping));
+      mapingsService.confirmSaveMapping.mockReturnValue(throwError(() => new Error('Confirm failed')));
+
+      const resultPromise = firstValueFrom(effects.saveAndConfirmFileMapping$);
+      actions$.next(FileProcessingActions.saveAndConfirmFileMapping({ fileMapping }));
+      const result = await resultPromise;
+
+      expect(result).toEqual(FileProcessingActions.confirmSaveFileMappingFailure({ error: 'Confirm save failed' }));
+    });
+
+    it('should dispatch confirmSaveFileMappingFailure with fallback message when null is thrown from confirm', async () => {
+      const savedMapping = { ...fileMapping, fileId: 'file-abc' } as any;
+      mapingsService.saveMapping.mockReturnValue(of(savedMapping));
+      mapingsService.confirmSaveMapping.mockReturnValue(throwError(() => null));
+
+      const resultPromise = firstValueFrom(effects.saveAndConfirmFileMapping$);
+      actions$.next(FileProcessingActions.saveAndConfirmFileMapping({ fileMapping }));
+      const result = await resultPromise;
+
+      expect(result).toEqual(FileProcessingActions.confirmSaveFileMappingFailure({ error: 'Confirm save failed' }));
+    });
+
+    it('should dispatch saveFileMappingFailure with error.error.title when save fails', async () => {
+      mapingsService.saveMapping.mockReturnValue(throwError(() => ({ error: { title: 'Save error' } })));
+
+      const resultPromise = firstValueFrom(effects.saveAndConfirmFileMapping$);
+      actions$.next(FileProcessingActions.saveAndConfirmFileMapping({ fileMapping }));
+      const result = await resultPromise;
+
+      expect(result).toEqual(FileProcessingActions.saveFileMappingFailure({ error: 'Save error' }));
+    });
+
+    it('should dispatch saveFileMappingFailure with fallback message when save error has no title', async () => {
+      mapingsService.saveMapping.mockReturnValue(throwError(() => null));
+
+      const resultPromise = firstValueFrom(effects.saveAndConfirmFileMapping$);
+      actions$.next(FileProcessingActions.saveAndConfirmFileMapping({ fileMapping }));
+      const result = await resultPromise;
+
+      expect(result).toEqual(FileProcessingActions.saveFileMappingFailure({ error: 'Save mapping failed' }));
     });
   });
 
@@ -560,6 +697,44 @@ describe('FileProcessingEffects', () => {
       const result = await resultPromise;
 
       expect(result).toEqual(FileProcessingActions.getCalculationsFailure({ error: 'Failed to get calculations' }));
+    });
+  });
+
+  describe('confirmCalculations$', () => {
+    it('should dispatch confirmCalculationsSuccess when confirm succeeds', async () => {
+      const fileId = 'test-file-123';
+      calculationsService.confirmCalculations.mockReturnValue(of(undefined));
+
+      const resultPromise = firstValueFrom(effects.confirmCalculations$);
+      actions$.next(FileProcessingActions.confirmCalculations({ fileId }));
+      const result = await resultPromise;
+
+      expect(result).toEqual(FileProcessingActions.confirmCalculationsSuccess());
+      expect(calculationsService.confirmCalculations).toHaveBeenCalledWith(fileId);
+    });
+
+    it('should dispatch confirmCalculationsFailure when confirm fails', async () => {
+      const fileId = 'test-file-123';
+      calculationsService.confirmCalculations.mockReturnValue(throwError(() => new Error('Confirmation failed')));
+
+      const resultPromise = firstValueFrom(effects.confirmCalculations$);
+      actions$.next(FileProcessingActions.confirmCalculations({ fileId }));
+      const result = await resultPromise;
+
+      expect(result).toEqual(FileProcessingActions.confirmCalculationsFailure({ error: 'Confirmation failed' }));
+      expect(router.navigate).not.toHaveBeenCalled();
+    });
+
+    it('should dispatch confirmCalculationsFailure with fallback message when error has no message', async () => {
+      const fileId = 'test-file-123';
+      calculationsService.confirmCalculations.mockReturnValue(throwError(() => ({ code: 400 })));
+
+      const resultPromise = firstValueFrom(effects.confirmCalculations$);
+      actions$.next(FileProcessingActions.confirmCalculations({ fileId }));
+      const result = await resultPromise;
+
+      expect(result).toEqual(FileProcessingActions.confirmCalculationsFailure({ error: 'Failed to confirm calculations' }));
+      expect(router.navigate).not.toHaveBeenCalled();
     });
   });
 });

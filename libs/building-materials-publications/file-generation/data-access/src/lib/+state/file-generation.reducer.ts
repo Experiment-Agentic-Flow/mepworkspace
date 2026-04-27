@@ -23,6 +23,9 @@ export interface FileGenerationState extends EntityState<FileGenerationEntity> {
   formats: Format[] | null;
   fieldSets: FieldSet[] | null;
   createdExportId: string | null;
+  isDownloading: boolean;
+  isFailedToDownloadFile: boolean;
+  selectedFileName: string | null;
 }
 
 export interface FileGenerationPartialState {
@@ -39,6 +42,9 @@ export const initialFileGenerationState: FileGenerationState = fileGenerationAda
   formats: null,
   fieldSets: null,
   createdExportId: null,
+  isDownloading: false,
+  isFailedToDownloadFile: false,
+  selectedFileName: null,
 });
 
 const reducer = createReducer(
@@ -82,6 +88,30 @@ const reducer = createReducer(
     createdExportId: null,
     error,
   })),
+
+  on(FileGenerationActions.downloadFile, (state, { exportId, fileName }) => {
+    return {
+      ...state,
+      isDownloading: true,
+      selectedFileName: fileName,
+      isFailedToDownloadFile: false,
+    };
+  }),
+  on(FileGenerationActions.downloadFileFailure, (state, { error }) => {
+    return {
+      ...state,
+      isDownloading: false,
+      isFailedToDownloadFile: true,
+      error,
+    };
+  }),
+  on(FileGenerationActions.downloadFileSuccess, (state) => {
+    return {
+      ...state,
+      isDownloading: false,
+      isFailedToDownloadFile: false,
+    };
+  }),
 
   on(FileGenerationActions.loadPublicationTypesSuccess, (state, { publicationTypes }) => ({
     ...state,

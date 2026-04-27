@@ -2,7 +2,7 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { TestBed } from '@angular/core/testing';
 import { PickListName } from '@hcworkspace/fabui/shared/picklist/model';
 import { PickListDataAccessConfig } from '../config/picklist.config';
-import { PickListService } from './picklist.services';
+import { PickListService } from './picklist.service';
 
 describe('PickListService', () => {
 	let httpMock: HttpTestingController;
