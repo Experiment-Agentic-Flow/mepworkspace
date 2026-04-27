@@ -108,11 +108,7 @@ export class SpecializedTakeoffPanelComponent {
 
   private syncDescriptionToFormControl() {
     toObservable(this.assemblyFacade.specializedAssemblyDescription)
-      .pipe(
-        filter((description) => description != null && description !== this.assemblyDescriptionControl.value),
-        distinctUntilChanged(),
-        takeUntilDestroyed()
-      )
+      .pipe(distinctUntilChanged(), takeUntilDestroyed())
       .subscribe((description) => {
         this.assemblyDescriptionControl.setValue(description, { emitEvent: false });
       });

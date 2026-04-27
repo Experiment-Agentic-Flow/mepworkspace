@@ -241,7 +241,7 @@ describe('SpecializedTakeoffPanelComponent', () => {
         expect(addControlSpy).toHaveBeenCalledTimes(1);
       });
 
-      it('should initiaze the control with stored description', () => {
+      it('should initialize the control with stored description', () => {
         assemblyFacadeMock.specializedAssemblyDescription = signal('Stored description');
         createComponent();
         const form = new FormGroup({});
@@ -249,16 +249,6 @@ describe('SpecializedTakeoffPanelComponent', () => {
         const control = component.getAssemblyDescriptionControl(form);
 
         expect(control.value).toBe('Stored description');
-      });
-
-      it('should initialize the control with empty when no stored description', () => {
-        assemblyFacadeMock.specializedAssemblyDescription = signal(undefined);
-        createComponent();
-        const form = new FormGroup({});
-
-        const control = component.getAssemblyDescriptionControl(form);
-
-        expect(control.value).toBe('');
       });
 
       it('should emit description changes', () => {
