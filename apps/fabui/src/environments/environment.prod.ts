@@ -3,10 +3,10 @@ import { IEnvironment } from "./ienvironment";
 export const environment: IEnvironment = {
   production: true,
   tpaasUrl: 'https://id.trimblecloud.com/oauth/authorize?scope=openid%20corsa-ui&response_type=code&redirect_uri=',
-  redirectUrl: 'https://your-production-domain.com/login',
+  redirectUrl: 'https://fabui.trimbleplatform.net/login',
   clientIdQ: '&client_id=',
-  consumerKey: 'NEW_CORSA_UI_PROD_CONSUMER_KEY',
-  productId: 'NEW_CORSA_UI_PROD_PRODUCT_ID',
+  consumerKey: '3c6e6142-528b-42c4-ab1c-8f7dea5d8d37',
+  productId: 'fdaebf90-bcef-4fbd-ab84-bd9c61121b93',
   logoutUrl: 'https://id.trimblecloud.com/oauth/logout',
   type: 'prod',
   region: 'NA',

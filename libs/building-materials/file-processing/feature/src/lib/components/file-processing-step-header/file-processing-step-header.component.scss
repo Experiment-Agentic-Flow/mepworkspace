@@ -262,10 +262,16 @@
         align-items: center;
         gap: 16px;
 
-        ::ng-deep modus-wc-button .modus-wc-btn {
-          height: 40px;
-          padding: 0 16px;
-          font-size: $font-size-16;
+        ::ng-deep {
+          modus-wc-button .modus-wc-btn {
+            height: 40px;
+            padding: 0 16px;
+            font-size: $font-size-16;
+          }
+
+          .options-dropdown modus-wc-button .modus-wc-btn {
+            max-width: 40px;
+          }
         }
       }
 
