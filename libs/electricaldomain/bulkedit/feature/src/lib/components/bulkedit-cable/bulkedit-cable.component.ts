@@ -57,7 +57,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
     private readonly multiEditColumns = ['name', 'description', 'cableTypeId', 'installationMethodId', 'euroClassification', 'connectionType',
     'cableNeutralSettingValue', 'length', 'temperature', 'distance', 'ciMode', 'ciOverride', 'sizeValue', 'earthFaultValue',
     'compliesTo5226201Or5226204', 'compliesTo5226202Or5226203', 'compliesTo5226204', 'depthOfLay', 'soilThermalResistivityValue',
-    'configurationValue', 'conduitTrunkingMaterialValue'] as const;
+    'configurationValue', 'conduitTrunkingMaterialValue', 'noInParallel', 'isSpacedMoreThanTwo'] as const;
 
   /**
    * Observable of rowOptions — only needed for the CustomStore's async load().
@@ -238,15 +238,15 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
 
       availableInCeilingsOrFloors: cable.displayableComplianceRules?.availableInCeilingsOrFloors ?? false,
       compliesTo5226201Or5226204: (cable.displayableComplianceRules?.availableInCeilingsOrFloors ?? false)
-        ? (cable.complianceRules?.concealedInCeilingsOrFloorsComplianceRule?.compliesTo5226201Or5226204 === true ? 'Yes' : 'No')
-        : '',
+        ? cable.complianceRules?.concealedInCeilingsOrFloorsComplianceRule?.compliesTo5226201Or5226204 === true
+        : null,
       availableInWallsOrPartitions: cable.displayableComplianceRules?.availableInWallsOrPartitions ?? false,
       compliesTo5226202Or5226203: (cable.displayableComplianceRules?.availableInWallsOrPartitions ?? false)
-        ? (cable.complianceRules?.concealedInWallsOrPartitionsComplianceRule?.compliesTo5226202Or5226203 === true ? 'Yes' : 'No')
-        : '',
+        ? cable.complianceRules?.concealedInWallsOrPartitionsComplianceRule?.compliesTo5226202Or5226203 === true
+        : null,
       compliesTo5226204: (cable.displayableComplianceRules?.availableInWallsOrPartitions ?? false)
-        ? (cable.complianceRules?.concealedInWallsOrPartitionsComplianceRule?.compliesTo5226204 === true ? 'Yes' : 'No')
-        : '',
+        ? cable.complianceRules?.concealedInWallsOrPartitionsComplianceRule?.compliesTo5226204 === true
+        : null,
       complianceRulesResult: this.getComplianceRulesResult(
         cable.displayableComplianceRules,
         cable.complianceRules
@@ -263,12 +263,21 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         : null,
       conduitTrunkingMaterialDisplay: cable.displayableConduitTrunkingMaterial?.conduitTrunkingMaterialDisplayName ?? '',
       conduitTrunkingMaterialAvailable: cable.displayableConduitTrunkingMaterial?.available ?? false,
+
+      // Parallel Cables Settings
+      noInParallel: cable.parallelCablesSettings?.noInParallel ?? null,
+      isSpacedMoreThanTwo: (cable.displayableParallelCablesSettings?.isSpacedMoreThanTwoAvailable ?? false)
+        ? cable.parallelCablesSettings?.isSpacedMoreThanTwo === true
+        : null,
+      isSpacedMoreThanTwoAvailable: cable.displayableParallelCablesSettings?.isSpacedMoreThanTwoAvailable ?? false,
     }))
   );
 
   private readonly headerTextCompliesTo5226201Or5226204 = 'Cables concealed in ceilings or floors: Complies with regulation 522.6.201 and/or 522.6.204';
   private readonly headerTextCompliesTo5226202Or5226203 = 'Cables concealed in walls or partitions: Complies with regulation 522.6.202 and/or 522.6.203';
   private readonly headerTextCompliesTo5226204 = 'Cables concealed in walls or partitions: Complies with regulation 522.6.204';
+  private readonly headerTextNoInParallel = 'Number in parallel (per phase)';
+  private readonly headerTextIsSpacedMoreThanTwo = 'Spaced more than two cable diameter (grouping not applied)';
   gridOptions: BulkEditGridOptions = {
     keyExpr: 'id',
     columns: [
@@ -341,7 +350,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         minWidth: 100,
         calculateDisplayValue: (rowData: any) => this.resolveCableSizeDisplayText(rowData),
       },
-
+          
       {
         dataField: 'configurationValue',
         caption: 'Configuration',
@@ -528,14 +537,13 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
           container.title = this.headerTextCompliesTo5226201Or5226204;
         },
         cssClass: 'narrow-column-header',
-        dataType: 'string',
         allowEditing: true,
         width: 90,
         minWidth: 70,
         lookup: {
           dataSource: [
-            { value: 'Yes', text: 'Yes' },
-            { value: 'No', text: 'No' }
+            { value: true, text: 'Yes' },
+            { value: false, text: 'No' }
           ],
           valueExpr: 'value',
           displayExpr: 'text'
@@ -550,14 +558,13 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
           container.title = this.headerTextCompliesTo5226202Or5226203;
         },
         cssClass: 'narrow-column-header',
-        dataType: 'string',
         allowEditing: true,
         width: 90,
         minWidth: 70,
         lookup: {
           dataSource: [
-            { value: 'Yes', text: 'Yes' },
-            { value: 'No', text: 'No' }
+            { value: true, text: 'Yes' },
+            { value: false, text: 'No' }
           ],
           valueExpr: 'value',
           displayExpr: 'text'
@@ -572,14 +579,13 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
           container.title = this.headerTextCompliesTo5226204;
         },
         cssClass: 'narrow-column-header',
-        dataType: 'string',
         allowEditing: true,
         width: 90,
         minWidth: 70,
         lookup: {
           dataSource: [
-            { value: 'Yes', text: 'Yes' },
-            { value: 'No', text: 'No' }
+            { value: true, text: 'Yes' },
+            { value: false, text: 'No' }
           ],
           valueExpr: 'value',
           displayExpr: 'text'
@@ -599,6 +605,41 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         allowEditing: true,
         width: 100,
         minWidth: 70,
+      },
+
+      { dataField: 'noInParallel', 
+        headerCellTemplate: (container) => {
+          // Title of the column header 
+          container.textContent = this.headerTextNoInParallel;
+          // Tooltip text associated with the column header
+          container.title = this.headerTextNoInParallel;
+        },
+        cssClass: 'narrow-column-header',
+        allowEditing: true,
+        width: 120,
+        minWidth: 120,
+        editorOptions: { showSpinButtons: true, step: 1, min: 1 },
+      },
+      {
+        dataField: 'isSpacedMoreThanTwo',
+        headerCellTemplate: (container) => {
+          // Title of the column header 
+          container.textContent = this.headerTextIsSpacedMoreThanTwo;
+          // Tooltip text associated with the column header
+          container.title = this.headerTextIsSpacedMoreThanTwo;
+        },
+        cssClass: 'narrow-column-header',
+        allowEditing: true,
+        width: 100,
+        minWidth: 100,
+        lookup: {
+          dataSource: [
+            { value: true, text: 'Yes' },
+            { value: false, text: 'No' }
+          ],
+          valueExpr: 'value',
+          displayExpr: 'text'
+        },
       },
     ],
     paging: {
@@ -927,6 +968,11 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         searchEnabled: true,
       };
     }
+
+    if (event.dataField === 'isSpacedMoreThanTwo' && !event.row?.data?.isSpacedMoreThanTwoAvailable) {
+      event.cancel = true;
+      return;
+    }
   }
 
   /**
@@ -1074,7 +1120,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       patch.complianceRules = {
         ...patch.complianceRules,
         concealedInCeilingsOrFloorsComplianceRule: {
-          compliesTo5226201Or5226204: newData.compliesTo5226201Or5226204 === 'Yes',
+          compliesTo5226201Or5226204: newData.compliesTo5226201Or5226204,
         },
       };
     }
@@ -1085,7 +1131,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         ...patch.complianceRules,
         concealedInWallsOrPartitionsComplianceRule: {
           ...patch.complianceRules?.concealedInWallsOrPartitionsComplianceRule,
-          compliesTo5226202Or5226203: newData.compliesTo5226202Or5226203 === 'Yes',
+          compliesTo5226202Or5226203: newData.compliesTo5226202Or5226203,
         },
       };
     }
@@ -1096,7 +1142,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         ...patch.complianceRules,
         concealedInWallsOrPartitionsComplianceRule: {
           ...patch.complianceRules?.concealedInWallsOrPartitionsComplianceRule,
-          compliesTo5226204: newData.compliesTo5226204 === 'Yes',
+          compliesTo5226204: newData.compliesTo5226204,
         },
       };
     }
@@ -1113,6 +1159,16 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
     // Conduit / Trunking
     if ('conduitTrunkingMaterialValue' in newData) {
       patch.conduitTrunkingMaterial = newData.conduitTrunkingMaterialValue;
+    }
+
+    // Number in Parallel
+    if ('noInParallel' in newData) {
+      patch.parallelCablesSettings = { ...patch.parallelCablesSettings, noInParallel: newData.noInParallel };
+    }
+
+    // Is Spaced More Than Two
+    if ('isSpacedMoreThanTwo' in newData) {
+      patch.parallelCablesSettings = { ...patch.parallelCablesSettings, isSpacedMoreThanTwo: newData.isSpacedMoreThanTwo };
     }
 
     // Step 2. Determine which multi-edit column was changed
@@ -1160,6 +1216,9 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
 
           // Skip rows where Conduit / Trunking is not available
           if ('conduitTrunkingMaterialValue' in newData && !otherCable.displayableConduitTrunkingMaterial?.available) continue;
+
+          // Skip rows where isSpacedMoreThanTwo is not available
+          if ('isSpacedMoreThanTwo' in newData && !otherCable.displayableParallelCablesSettings?.isSpacedMoreThanTwoAvailable) continue;
 
           // Capture pre-edit state before optimistic update
           const otherPreEdit = this.stripDisplayProperties(otherCable);
@@ -1264,6 +1323,8 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       cableNeutralSettingValue: rowData['cableNeutralSettingValue'] ?? null,
       configurationValue: rowData['configurationValue'] ?? null,
       conduitTrunkingMaterialValue: rowData['conduitTrunkingMaterialValue'] ?? null,
+      noInParallel: rowData['noInParallel'] ?? null,
+      isSpacedMoreThanTwo: rowData['isSpacedMoreThanTwo'] ?? null,
     };
     return JSON.stringify(relevantFields);
   }
@@ -1417,31 +1478,24 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         : originalCable?.conduitTrunkingMaterial,
       grouping: originalCable?.grouping,
       euroClassification: originalCable?.euroClassification,
-      complianceRules: (() => {
-        const rules = { ...originalCable?.complianceRules };
-
-        if (rowData['compliesTo5226201Or5226204'] != null && rowData['compliesTo5226201Or5226204'] !== '') {
-          rules.concealedInCeilingsOrFloorsComplianceRule = {
-            ...rules.concealedInCeilingsOrFloorsComplianceRule,
-            compliesTo5226201Or5226204: rowData['compliesTo5226201Or5226204'] === 'Yes'
-          };
+      complianceRules: (rowData['compliesTo5226201Or5226204'] != null || rowData['compliesTo5226202Or5226203'] != null || rowData['compliesTo5226204'] != null)
+        ? {
+          ...originalCable?.complianceRules,
+          ...(rowData['compliesTo5226201Or5226204'] != null && {
+            concealedInCeilingsOrFloorsComplianceRule: {
+              ...originalCable?.complianceRules?.concealedInCeilingsOrFloorsComplianceRule,
+              compliesTo5226201Or5226204: rowData['compliesTo5226201Or5226204'],
+            }
+          }),
+          ...((rowData['compliesTo5226202Or5226203'] != null || rowData['compliesTo5226204'] != null) && {
+            concealedInWallsOrPartitionsComplianceRule: {
+              ...originalCable?.complianceRules?.concealedInWallsOrPartitionsComplianceRule,
+              ...(rowData['compliesTo5226202Or5226203'] != null && { compliesTo5226202Or5226203: rowData['compliesTo5226202Or5226203'] }),
+              ...(rowData['compliesTo5226204'] != null && { compliesTo5226204: rowData['compliesTo5226204'] }),
+            }
+          }),
         }
-        if ((rowData['compliesTo5226202Or5226203'] != null && rowData['compliesTo5226202Or5226203'] !== '') ||
-          (rowData['compliesTo5226204'] != null && rowData['compliesTo5226204'] !== '')) {
-          rules.concealedInWallsOrPartitionsComplianceRule = {
-            ...rules.concealedInWallsOrPartitionsComplianceRule,
-            compliesTo5226202Or5226203:
-              rowData['compliesTo5226202Or5226203'] != null && rowData['compliesTo5226202Or5226203'] !== ''
-                ? rowData['compliesTo5226202Or5226203'] === 'Yes'
-                : rules.concealedInWallsOrPartitionsComplianceRule?.compliesTo5226202Or5226203 ?? false,
-            compliesTo5226204:
-              rowData['compliesTo5226204'] != null && rowData['compliesTo5226204'] !== ''
-                ? rowData['compliesTo5226204'] === 'Yes'
-                : rules.concealedInWallsOrPartitionsComplianceRule?.compliesTo5226204 ?? false,
-          };
-        }
-        return rules;
-      })(),
+        : originalCable?.complianceRules,
       deratingOverrides: originalCable?.deratingOverrides,
       inGroundProperties: (rowData['depthOfLay'] != null || rowData['soilThermalResistivityValue'] != null)
         ? {
@@ -1489,7 +1543,13 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
             };
           })()
         : originalCable?.earthFaultDisconnectionTime,
-      parallelCablesSettings: originalCable?.parallelCablesSettings,
+      parallelCablesSettings: (rowData['noInParallel'] != null || rowData['isSpacedMoreThanTwo'] != null)
+        ? {
+          ...originalCable?.parallelCablesSettings,
+          ...(rowData['noInParallel'] != null && { noInParallel: rowData['noInParallel'] }),
+          ...(rowData['isSpacedMoreThanTwo'] != null && { isSpacedMoreThanTwo: rowData['isSpacedMoreThanTwo'] }),
+        }
+        : originalCable?.parallelCablesSettings,
       groupedCablesSettings: originalCable?.groupedCablesSettings,
       cpc: originalCable?.cpc,
     };
@@ -1523,6 +1583,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       displayableInGroundProperties,
       displayableConfiguration,
       displayableConduitTrunkingMaterial,
+      displayableParallelCablesSettings,
       ...viewCable
     } = cable;
 
