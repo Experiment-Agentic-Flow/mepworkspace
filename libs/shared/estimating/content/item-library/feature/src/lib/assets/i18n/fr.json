@@ -11,8 +11,8 @@
       "exportTool": "Outil d'exportation de fichiers Accubid Classic"
     },
     "columnsMapping": {
-      "description": "Mappez les en-têtes de votre fichier aux champs correspondants dans Estimation MEP pour garantir que vos données sont importées correctement.",
-      "mappingInstruction": "< mappez à votre colonne >",
+      "description": "Mappez les en-têtes de votre fichier avec les champs correspondants dans Estimation MEP afin de garantir l'exactitude de l'importation de vos données.",
+      "mappingInstruction": "< mapper sur votre colonne >",
       "doNotImportOption": "<Ne pas importer cette colonne>",
       "catalogueNumber": "Référence catalogue",
       "itemDescription": "Description de l'article",
