@@ -11,8 +11,8 @@ import {
 import { TranslocoService, TranslocoModule } from '@jsverse/transloco';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
-import { Subject } from 'rxjs';
-import { takeUntil, withLatestFrom } from 'rxjs/operators';
+import { combineLatest, Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 import { AssemblyTotalPricingAndLaborGridColumnDefinition } from './configuration/assembly-total-pricing-and-labor-column-definition';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
@@ -58,8 +58,8 @@ export class AssemblyTotalPricingAndLaborComponent implements OnInit, OnDestroy 
     });
 
     this.gridOptions.selection.mode = 'none';
-    this.takeoffPricingFacade.takeoffPricing$
-      .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.takeoffLaborFacade.takeoffLabor$))
+    combineLatest([this.takeoffPricingFacade.takeoffPricing$, this.takeoffLaborFacade.takeoffLabor$])
+      .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([pricing, labor]) => {
         this.gridOptions.dataSource = [
           {
