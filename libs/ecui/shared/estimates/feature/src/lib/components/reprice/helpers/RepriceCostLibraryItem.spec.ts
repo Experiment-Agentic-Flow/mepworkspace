@@ -10,7 +10,7 @@ import { CostTypeFlags } from '@hcworkspace/ecui/shared/cost-types/model';
 import { CostType as CostTypeVM, CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/model';
 import { CostItem,  Estimate, EstimateItem, WbsHierarchy, WbsItemFlags, WbsType, CostType as EstCostType } from '@hcworkspace/ecui/shared/estimates/feature';
 import { WbsItem } from '@hcworkspace/ecui/shared/estimates/feature';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { BsComponentModalComponent } from '@hcworkspace/ecui/ui-common';
 import { ModalAdapter } from '@hcworkspace/ecui/ui-common';
 import { SelectDialogComponent } from '@hcworkspace/ecui/shared/spreadsheet/feature';
@@ -127,15 +127,19 @@ describe('RepriceCostLibraryItem', () => {
 
     const adapter = new ModalAdapter('tableModal', new BsComponentModalComponent(), new SelectDialogComponent(null));
     const translocoService: TranslocoService = TestBed.inject(TranslocoService);
-
-    subject = new RepriceCostLibraryItem(clItemSvc, [adapter], translocoService);
-    subject.costTypes = costTypes.map((ctDto) => CostTypeVM.fromDto(ctDto));
-    subject.repriceCostLibraryItem(data, estimateItem.estimate, costLibraries);
-    subject.getRepricedCLItemsObservable$.subscribe((result) => {
+    
+    let getRepricedCLItemsSubject = new Subject<RepriceDetails>();
+    let getRepricedCLItemsObservable$ = getRepricedCLItemsSubject.asObservable();
+    getRepricedCLItemsObservable$.subscribe((result) => {
       subject.itemsToUpdate = result.itemsToUpdate;
       expect(getItemByIds).toHaveBeenCalled();
       expect(subject.itemsToUpdate).toBeDefined();
     });
+    
+    subject = new RepriceCostLibraryItem(clItemSvc, [adapter], translocoService);
+    subject.costTypes = costTypes.map((ctDto) => CostTypeVM.fromDto(ctDto));
+    subject.applyRepricing(data, getRepricedCLItemsSubject, estimate, costLibraries);
+
     expect(subject.itemRepriced).toBeFalsy();
     expect(subject.deletedItemColumnHeadersLogic.rows[0].costLibrary).toBe(translocoService.translate<string>("estimates.estimate.deletedItemPopup.deletedLibraryMessage"));
   });
@@ -190,12 +194,18 @@ describe('RepriceCostLibraryItem', () => {
     adapter.cancelClicked();
     subject.costCenterId = 'CostcenterID';
     subject.costTypes = costTypes.map((ctDto) => CostTypeVM.fromDto(ctDto));
-    subject.repriceCostLibraryItem(data, estimateItem.estimate, costLibraries);
-    subject.getRepricedCLItemsObservable$.subscribe((result) => {
-      subject.itemsToUpdate = result;
+
+    let getRepricedCLItemsSubject = new Subject<RepriceDetails>();
+    let getRepricedCLItemsObservable$ = getRepricedCLItemsSubject.asObservable();    
+
+    getRepricedCLItemsObservable$.subscribe((result) => {
+      subject.itemsToUpdate = result.itemsToUpdate;
       expect(getItemByIds).toHaveBeenCalled();
       expect(subject.itemsToUpdate).toBeDefined();
     });
+
+    subject.applyRepricing(data, getRepricedCLItemsSubject, estimate, costLibraries);
+
   });
 
   describe('repriceCostLibraryItem with WBS', () => {
@@ -224,9 +234,9 @@ describe('RepriceCostLibraryItem', () => {
     estimateItem.costItemsByCode['Labor'] = costItem;
     const wbsType = new WbsType(estimate, 'wbsTypeId', 'BNi Level 1', 'BNi#1');
     const wbsHierarchy = new WbsHierarchy(estimate, "wbsHierarchyId", 'BNi', 'BNi', [wbsType])
-    const wbsItem = new WbsItem(estimateItem.estimate, 'wbsItemId', 'WbsItemName', 'WbsItemCode', wbsType);
-    const wbsItem2 = new WbsItem(estimateItem.estimate, 'wbsItemId2', 'WbsItem2Name', 'WbsItem2Code', wbsType);
-    const unassignedWbsItem = new WbsItem(estimateItem.estimate, 'estItemId', '', '', wbsType);
+    const wbsItem = new WbsItem(estimate, 'wbsItemId', 'WbsItemName', 'WbsItemCode', wbsType);
+    const wbsItem2 = new WbsItem(estimate, 'wbsItemId2', 'WbsItem2Name', 'WbsItem2Code', wbsType);
+    const unassignedWbsItem = new WbsItem(estimate, 'estItemId', '', '', wbsType);
     unassignedWbsItem.wbsItemFlags |= WbsItemFlags.IsUnassignedWbs;
 
     wbsType.wbsHierarchy = wbsHierarchy;
@@ -276,13 +286,16 @@ describe('RepriceCostLibraryItem', () => {
       ];
       const getItemByIds = spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of(results) as any);
 
-      subject.getRepricedCLItemsObservable$.subscribe((result) => {
-        subject.itemsToUpdate = result;
+      let getRepricedCLItemsSubject = new Subject<RepriceDetails>();
+      let getRepricedCLItemsObservable$ = getRepricedCLItemsSubject.asObservable();
+
+      getRepricedCLItemsObservable$.subscribe((result) => {
+        subject.itemsToUpdate = result.itemsToUpdate;
         expect(getItemByIds).toHaveBeenCalled();
         expect(subject.itemsToUpdate).toBeDefined();
       });
 
-      subject.repriceCostLibraryItem(data, estimateItem.estimate, costLibraries);
+      subject.applyRepricing(data, getRepricedCLItemsSubject, estimate, costLibraries);
     });
 
     it('should change WBS assignment from one WbsItem to another WbsItem', () => {
@@ -300,11 +313,15 @@ describe('RepriceCostLibraryItem', () => {
 
       const getItemByIds = spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of(costLibraryItemsForWbs) as any);
 
-      subject.getRepricedCLItemsObservable$.subscribe((result) => {
-        subject.itemsToUpdate = result;
+      let getRepricedCLItemsSubject = new Subject<RepriceDetails>();
+      let getRepricedCLItemsObservable$ = getRepricedCLItemsSubject.asObservable();
+
+      getRepricedCLItemsObservable$.subscribe((result) => {
+        subject.itemsToUpdate = result.itemsToUpdate;
         expect(getItemByIds).toHaveBeenCalled();
         
-        let patchItem = subject.itemsToUpdate?.itemsToUpdate?.['CLItemId']?.[0] as { op: string, path: string, value: string };
+        let patch = subject.itemsToUpdate?.['CLItemId'];
+        let patchItem = patch?.items[0];
         expect(patchItem).toBeDefined();
 
         expect(patchItem.op).toBe('add');
@@ -312,7 +329,7 @@ describe('RepriceCostLibraryItem', () => {
         expect(patchItem.value).toBe(wbsItem.id);        
       });
 
-      subject.repriceCostLibraryItem(data, estimateItem.estimate, costLibraries);
+      subject.applyRepricing(data, getRepricedCLItemsSubject, estimate, costLibraries);
     });
 
     it('should change WBS assignment from unassigned to another WbsItem', () => {
@@ -331,10 +348,14 @@ describe('RepriceCostLibraryItem', () => {
 
       const getItemByIds = spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of(costLibraryItemsForWbs) as any);
 
-      subject.getRepricedCLItemsObservable$.subscribe((result) => {
-        subject.itemsToUpdate = result;
+      let getRepricedCLItemsSubject = new Subject<RepriceDetails>();
+      let getRepricedCLItemsObservable$ = getRepricedCLItemsSubject.asObservable();
+
+      getRepricedCLItemsObservable$.subscribe((result) => {
+        subject.itemsToUpdate = result.itemsToUpdate;
         expect(getItemByIds).toHaveBeenCalled();
-        let patchItem = subject.itemsToUpdate?.itemsToUpdate?.['CLItemId']?.[0] as { op: string, path: string, value: string };
+        let patch = subject.itemsToUpdate?.['CLItemId'];
+        let patchItem = patch?.items[0];
         expect(patchItem).toBeDefined();
 
         expect(patchItem).toBeDefined();
@@ -343,7 +364,7 @@ describe('RepriceCostLibraryItem', () => {
         expect(patchItem.value).toBe(wbsItem.id);
       });      
 
-      subject.repriceCostLibraryItem(data, estimateItem.estimate, costLibraries);
+      subject.applyRepricing(data, getRepricedCLItemsSubject, estimate, costLibraries);
     });
 
     it('should change WBS assignment from a WbsItem to unassigned', () => {
@@ -362,11 +383,14 @@ describe('RepriceCostLibraryItem', () => {
 
       const getItemByIds = spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of(costLibraryItemsForWbs) as any);
 
-      subject.getRepricedCLItemsObservable$.subscribe((result) => {
-        subject.itemsToUpdate = result;
+      let getRepricedCLItemsSubject = new Subject<RepriceDetails>();
+      let getRepricedCLItemsObservable$ = getRepricedCLItemsSubject.asObservable();
+      getRepricedCLItemsObservable$.subscribe((result) => {
+        subject.itemsToUpdate = result.itemsToUpdate;
         expect(getItemByIds).toHaveBeenCalled();
         
-        let patchItem = subject.itemsToUpdate?.itemsToUpdate?.['CLItemId']?.[0] as { op: string, path: string, value: string };
+        let patch = subject.itemsToUpdate?.['CLItemId'];
+        let patchItem = patch?.items[0];
         expect(patchItem).toBeDefined();
 
         expect(patchItem).toBeDefined();
@@ -374,7 +398,7 @@ describe('RepriceCostLibraryItem', () => {
         expect(patchItem.path).toBe('/workBreakDownIds/BNi#1');
       });
 
-      subject.repriceCostLibraryItem(data, estimateItem.estimate, costLibraries);
+      subject.applyRepricing(data, getRepricedCLItemsSubject, estimate, costLibraries);
     });
   });
 
@@ -397,7 +421,7 @@ describe('RepriceCostLibraryItem', () => {
     estimateItems.push(estimateItem);
     const data = new RepriceDetails();
     data.originalCLId = 'OriginalCLID';
-    data.libraryId = '1';
+    data.libraryId = 'LibraryID';
     data.estimateItems = estimateItems;
     data.fieldNames = [
       'costItemsByCode.Labor.conversionByUnit',
@@ -415,14 +439,18 @@ describe('RepriceCostLibraryItem', () => {
     ];    
     const clItemSvc = TestBed.inject(CostLibraryItemService);
     const getItemByIds = spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of(results) as any);
-
-    subject = new RepriceCostLibraryItem(clItemSvc, [], translation);
-    subject.costTypes = costTypes.map((ctDto) => CostTypeVM.fromDto(ctDto));
-    subject.repriceCostLibraryItem(data, estimateItem.estimate, costLibraries);
-    subject.getRepricedCLItemsObservable$.subscribe((result) => {
+    let getRepricedCLItemsSubject = new Subject<RepriceDetails>();
+    let getRepricedCLItemsObservable$ = getRepricedCLItemsSubject.asObservable();
+    
+    getRepricedCLItemsObservable$.subscribe((result) => {
       subject.itemsToUpdate = result.itemsToUpdate;
       expect(subject.itemsToUpdate).toBeDefined();
     });
+
+    subject = new RepriceCostLibraryItem(clItemSvc, [], translation);
+    subject.costTypes = costTypes.map((ctDto) => CostTypeVM.fromDto(ctDto));
+    subject.applyRepricing(data, getRepricedCLItemsSubject, estimate, costLibraries);
+
     expect(subject.itemRepriced).toBeFalsy();
   });
 
@@ -467,9 +495,11 @@ describe('RepriceCostLibraryItem', () => {
     ];
     const clItemSvc = TestBed.inject(CostLibraryItemService);
     const getItemByIds = spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of(results) as any);
+    let getRepricedCLItemsSubject = new Subject<RepriceDetails>();
+    let getRepricedCLItemsObservable$ = getRepricedCLItemsSubject.asObservable();
 
     subject = new RepriceCostLibraryItem(clItemSvc, [], translation);
-    subject.repriceCostLibraryItem(data, regularEstimateItem.estimate, costLibraries);
+    subject.applyRepricing(data, getRepricedCLItemsSubject, regularEstimateItem.estimate, costLibraries);
 
     expect(subject.estimateItems).toEqual([regularEstimateItem]);
     expect(subject.selectedItemIds).toEqual(['CLItemId']);
