@@ -63,9 +63,9 @@ describe('Units Reducer', () => {
       dimensionWeight,
       dimensionMoney,
       convertMultiply,
-      convertDivide, 
-      unitSystemIndex,    
-      aliasCodes, 
+      convertDivide,
+      unitSystemIndex,
+      aliasCodes,
       isDeleted,
       isBaseUnit
     });

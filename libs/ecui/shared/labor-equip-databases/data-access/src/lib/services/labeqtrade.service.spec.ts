@@ -8,13 +8,13 @@ import { LaborEquipDatabasesConfig } from '../config/labor-equip-databases.confi
 
 describe(LabEqTradeService.name, () => {
   const labeqtrade = (
-    id: string, 
+    id: string,
     databaseId: string,
     code: string = '',
     name: string = '',
     isDeleted: boolean = false,
     lastModified: Date = new Date()
-    ): LabEqTradeDto => ({
+  ): LabEqTradeDto => ({
     id,
     databaseId: databaseId,
     code,
@@ -206,7 +206,7 @@ describe(LabEqTradeService.name, () => {
     const stub = new LabEqTradeServiceStub();
     const provide = LabEqTradeServiceStub.provide();
     provide.useFactory();
-    
+
     expect(stub.getAllTrades()).toBeTruthy();
   });
 

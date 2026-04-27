@@ -18,13 +18,21 @@ import { CostTypeTableComponent } from '@hcworkspace/ecui/shared/cost-types/feat
 
 
 const costLibraryServiceStub = <any>{
-  checkWbsTypeIsInUse() { return of([]); },
-  checkWbsTypeIsInUseAndOnline() { return of([]); }
+  checkWbsTypeIsInUse() {
+    return of([]);
+  },
+  checkWbsTypeIsInUseAndOnline() {
+    return of([]);
+  }
 }
 
 const featureFlagsApiStub = {
-  get featureFlagData$() { return of({ Twine_LaborRateTables: true }) },
-  get flagsLoaded$() { return of(true) }
+  get featureFlagData$() {
+    return of({ Twine_LaborRateTables: true })
+  },
+  get flagsLoaded$() {
+    return of(true)
+  }
 };
 
 //TODO: Random build failure issue
@@ -44,7 +52,7 @@ describe('SystemlevelTablesComponent', () => {
     },
     get loaded$() {
       return of(true);
-    },    
+    },
     updateCostLibrary: () => {},
     deleteCostLibrary: () => {},
     loadAll() {},
@@ -66,7 +74,7 @@ describe('SystemlevelTablesComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         TranslocoLocaleModule,
@@ -77,7 +85,7 @@ describe('SystemlevelTablesComponent', () => {
 
       ],
       providers: [
-        { provide: Store }, 
+        { provide: Store },
         { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub },
         { provide: CostLibraryService, useFactory: () => costLibraryServiceStub },
         { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub },
@@ -103,13 +111,13 @@ describe('SystemlevelTablesComponent', () => {
   it('ngAfterViewInit', () => {
     const spy = spyOn(component, "scrollToSystemTables");
     component.ngAfterViewInit();
-    expect(spy).toHaveBeenCalled();    
+    expect(spy).toHaveBeenCalled();
   });
 
   it('clickSystemTable', () => {
     const spy = spyOn(component.router, "navigate");
     component.clickSystemTable( { route: "home"});
-    expect(spy).toHaveBeenCalled();    
+    expect(spy).toHaveBeenCalled();
   });
 
   it('onKeyUpSystemTable', () => {
@@ -117,7 +125,7 @@ describe('SystemlevelTablesComponent', () => {
     const spy = spyOn(component.router, 'navigate');
     component.onKeyUpSystemTable(event, { route: "home"});
     expect(spy).not.toHaveBeenCalled();
-    
+
     event = new KeyboardEvent("keydown", {key: KeyboardEventKey.Space});
     component.onKeyUpSystemTable(event, { route: "home"});
     expect(spy).toHaveBeenCalled();

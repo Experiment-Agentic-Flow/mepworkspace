@@ -24,12 +24,12 @@ describe('WbsItemsContainerComponent', () => {
   let component: WbsItemsContainerComponent;
   let fixture: ComponentFixture<WbsItemsContainerComponent>;
   let wbsHierarchy = WbsHierarchy.createSimpleHierarchy('wh1');
-  
+
   const unitRepositoryStub = <any>{
     getUnits: () => {
       return of([]);
     }
-  };  
+  };
 
   beforeEach(async() => {
 
@@ -42,7 +42,7 @@ describe('WbsItemsContainerComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         TranslocoLocaleModule,

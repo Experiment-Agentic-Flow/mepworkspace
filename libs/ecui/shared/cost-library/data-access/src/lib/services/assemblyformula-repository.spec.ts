@@ -15,7 +15,7 @@ describe('AssemblyFormulaRepository', () => {
   assembly.variables = [];
   let costLibraryAssemblyService: jest.Mocked<CostLibraryAssemblyService>;
   let repository: AssemblyFormulaRepository;
-  
+
   beforeEach(() => {
     costLibraryAssemblyService = {
       getById: jest.fn()
@@ -192,7 +192,7 @@ describe('AssemblyFormulaRepository', () => {
       expect(costLibraryAssemblyService.getById).not.toHaveBeenCalled();
     }));
   });
-  
+
   it('delete methods are safe when repository empty', () => {
     const repo = TestBed.inject(AssemblyFormulaRepository);
 

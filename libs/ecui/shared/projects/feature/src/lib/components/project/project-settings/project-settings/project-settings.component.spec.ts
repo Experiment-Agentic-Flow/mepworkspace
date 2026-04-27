@@ -21,7 +21,7 @@ import {
   ProjectService
 } from '@hcworkspace/ecui/shared/projects/data-access';
 import { MockComponent } from 'ng-mocks';
-import { 
+import {
   TextInputComponent, AttributeListPanelComponent, AutoCompleteComponent, PlusMinusTextInputComponent, PrimaryButtonComponent,
   SuggestionSelection, UnitSearchType, NameSearchType, KeyboardEventKey
 } from '@hcworkspace/ecui/ui-common';
@@ -40,9 +40,15 @@ xdescribe('ProjectSettingsComponent', () => {
 
   beforeEach(async() => {
     const projectsFacadeStub = <any>{
-      get allProjects$() { return of([]); },
-      get allProjectTypes$() { return of([]); },
-      get projectUpdated$() { return of(null); },
+      get allProjects$() {
+        return of([]);
+      },
+      get allProjectTypes$() {
+        return of([]);
+      },
+      get projectUpdated$() {
+        return of(null);
+      },
       loadAll() {},
       updateProject(id: string, patch: JsonPatch) {},
       loadAllProjectTypes() {}
@@ -52,20 +58,36 @@ xdescribe('ProjectSettingsComponent', () => {
 
     const projectClientServiceStub = <any>{
       // Setup or watch out for undefined
-      update(id, patch) { return of(undefined);  },
-      get() { return of([]); },
-      add(client: ProjectClientDto) { return of(client); }
+      update(id, patch) {
+        return of(undefined);
+      },
+      get() {
+        return of([]);
+      },
+      add(client: ProjectClientDto) {
+        return of(client);
+      }
     };
 
     const projectArchitectServiceStub = <any>{
-      update(id, patch) { return of(undefined); },
-      get() { return of([]); },
-      add(architect: ProjectArchitectDto) { return of(architect); }
+      update(id, patch) {
+        return of(undefined);
+      },
+      get() {
+        return of([]);
+      },
+      add(architect: ProjectArchitectDto) {
+        return of(architect);
+      }
     };
 
     const projectServiceStub = <any>{
-      getThumbnail(id: string) { return of({size: 0, type: 'image/png'}); },
-      setThumbnail(id: string, formData: FormData) { return of(undefined); }
+      getThumbnail(id: string) {
+        return of({size: 0, type: 'image/png'});
+      },
+      setThumbnail(id: string, formData: FormData) {
+        return of(undefined);
+      }
     };
 
     console.log("Compiling project-settings")
@@ -75,7 +97,7 @@ xdescribe('ProjectSettingsComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         TranslocoLocaleModule,
@@ -83,7 +105,7 @@ xdescribe('ProjectSettingsComponent', () => {
         FormsModule,
         FormatDatePipe,
       ],
-      declarations: [        
+      declarations: [
         ProjectSettingsComponent,
         MockComponent(ProjectMemberComponent),
         MockComponent(TextInputComponent),
@@ -103,8 +125,8 @@ xdescribe('ProjectSettingsComponent', () => {
       ]
     })
     // For strange reason, it may hang, disconnect and then reconnect
-    .compileComponents()
-    .then(() => console.log("Compiled project-settings"));
+      .compileComponents()
+      .then(() => console.log("Compiled project-settings"));
   });
 
   beforeEach(() => {
@@ -128,7 +150,7 @@ xdescribe('ProjectSettingsComponent', () => {
     expect(component.clientNameLogic.validateBlur()).toBeFalsy();
 
     component.clientNameLogic.value =
-    'Largest name value to test Maximum length validation abcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdef';
+      'Largest name value to test Maximum length validation abcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdef';
     expect(component.clientNameLogic.validateBlur()).toBeFalsy();
 
     component.clientNameLogic.value = 'Te';
@@ -270,9 +292,9 @@ xdescribe('ProjectSettingsComponent', () => {
     expect(component.clientAddressLogic.value).toBeFalsy();
 
     const u1 = new UnitDto();
-    u1.code =  'sqft';
+    u1.code = 'sqft';
     const u2 = new UnitDto();
-    u2.code =  'm2';
+    u2.code = 'm2';
     component.unitSearchProvider.setItems([u1, u2]);
 
     component.unitLogic.value = 'sqft';
@@ -290,7 +312,7 @@ xdescribe('ProjectSettingsComponent', () => {
     component.unitLogic.value = null;
     const selected = new SuggestionSelection();
     const v = new UnitDto();
-    v.code =  'sqft';
+    v.code = 'sqft';
     selected.suggestion = new UnitSearchType(v, v.code);
 
     //const spy = spyOn(component, 'saveSettings');
@@ -329,7 +351,7 @@ xdescribe('ProjectSettingsComponent', () => {
 
   it('on client name selected', () => {
     component.oldValue = new ProjectDto();
-    
+
     component.clientNameLogic.value = null;
     const selected = new SuggestionSelection();
     const client = new ProjectClientDto();
@@ -378,7 +400,7 @@ xdescribe('ProjectSettingsComponent', () => {
     // spyOnProperty(unitsFacadeStub, 'allUnitOfMeasureAndMetadata$').and.returnValue(of(units));
     component.ngOnInit();
     //component.onSuggestionEntered('units');
-     expect(component.unitLogic.errorCode).toBe('');
+    expect(component.unitLogic.errorCode).toBe('');
   });
 
   it('should check save settings', () => {
@@ -410,7 +432,7 @@ xdescribe('ProjectSettingsComponent', () => {
     component.architectLogic.setValueDirect('architect');
     component.selectedArchitectId = '1';
     component.startDate = new Date();
- 
+
     component.durationLogic.setValueDirect('22');
     component.clientNameLogic.setValueDirect('client');
     component.selectedClientName = '2';

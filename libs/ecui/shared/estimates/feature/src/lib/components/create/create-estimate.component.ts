@@ -3,7 +3,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntil } from 'rxjs/operators';
 import { TranslocoService } from '@jsverse/transloco';
 import { MEPEstimateDto, CreateMEPEstimateDto, EstimatesFacade } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { NameAndId } from  '@hcworkspace/ecui/utils-common-model';
+import { NameAndId } from '@hcworkspace/ecui/utils-common-model';
 import { Subject } from 'rxjs';
 import { UnitRepository, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import {
@@ -69,7 +69,7 @@ export class CreateEstimateComponent implements OnInit, OnDestroy {
   ngUnSubscribe = new Subject<void>();
   projectId: string;
   unitsAreLoaded = false;
-  focusHelper = new FocusHelper(); 
+  focusHelper = new FocusHelper();
   private translationLanguageChanged: TranslationLanguageChanged;
 
   constructor(
@@ -90,7 +90,7 @@ export class CreateEstimateComponent implements OnInit, OnDestroy {
     this.unitLogic = new TextInputLogic();
     this.unitLogic.showError = false;
     this.unitLogic.setInitialValue(this.unitRepository.getBaseAreaUnit());
-    
+
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
     authFacade.userName$.subscribe((data) => (this.userName = data));
   }
@@ -102,7 +102,7 @@ export class CreateEstimateComponent implements OnInit, OnDestroy {
     this.unitsAreLoaded = true;
     if (this.unitLogic.hasValue) {
       this.validateEnteredUnit();
-    }            
+    }
   }
 
   ngAfterViewChecked() {
@@ -110,7 +110,7 @@ export class CreateEstimateComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    this.focusHelper.requestFocusOnId('estimate-name');    
+    this.focusHelper.requestFocusOnId('estimate-name');
 
     this.unitRepository.getUnits().subscribe((units) => {
       this.unitsLoadSuccess(units);
@@ -189,7 +189,7 @@ export class CreateEstimateComponent implements OnInit, OnDestroy {
 
 
   onOk() {
-    // if the user changed the 
+    // if the user changed the
     if (!this.unitsAreLoaded && this.unitLogic.dirty) {
       const message = this.translation.translate('estimates.createEstimate.waitingforUnitsMessage');
       this.showSnackbar(message, SnackbarEntryMessageType.Warning);

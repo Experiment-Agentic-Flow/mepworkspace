@@ -38,7 +38,7 @@ describe('FilterRowComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         StoreModule.forRoot({}), UiCommonModule
@@ -148,7 +148,7 @@ describe('FilterRowComponent', () => {
       fm.filterSource.condition = new NoneCondition();
       fm.filterSource.filterByValueChecked = {'1': new ValueChecked(true), '2': new ValueChecked(true)};
       component.editingInfo = fm;
-      
+
       component.onFilterChanged(evt);
       expect(spy).toHaveBeenCalled();
 
@@ -200,7 +200,7 @@ describe('FilterRowComponent', () => {
       fm.filterSource.dispalySource = [{"checked": false,"found": true,"value": "30","text": "30"},{"checked": true,"found": true,"value": "30","text": "30"},{"checked": false,"found": true,"value": "30","text": "30"}]
       component.editingInfo = fm;
       component.isActive = true;
-      
+
       expect(component.editingInfo).toBeDefined();
       expect(component.editingInfo.filterSource.dispalySource.length).toBe(3);
     });

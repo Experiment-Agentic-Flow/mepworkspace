@@ -7,7 +7,7 @@ import { MEPEstimateCustomPayload, MEPEstimateDto } from '@hcworkspace/ecui/shar
 import { CostCenter } from './CostCenter';
 import { TypeId } from './TypeId';
 import { CostCategory } from '@hcworkspace/ecui/shared/cost-types/model';
-import { RepositoryById } from  "@hcworkspace/ecui/utils-common";
+import { RepositoryById } from "@hcworkspace/ecui/utils-common";
 import { CostItemBase } from './CostItem';
 import { MockEstimate } from './mockestimate';
 import { FieldPath } from '@hcworkspace/ecui/utils-common';
@@ -138,7 +138,7 @@ describe('Estimate', () => {
 
   it('should setMepEstimateDto', () => {
     const estDTO = new MEPEstimateDto();
-    const payload = new MEPEstimateCustomPayload();    
+    const payload = new MEPEstimateCustomPayload();
     payload.jobEstimate.jobCode = 'projectCode';
     payload.wbs.alternateBaseEstimateName = 'alternateBaseEstimateName';
     payload.client.address1 = 'address1';
@@ -224,7 +224,7 @@ describe('Estimate', () => {
     let estimateItem1 = new EstimateItem(estimate, '1');
     let estimateItem2 = new EstimateItem(estimate, '2');
     let estimateItem3 = new EstimateItem(estimate, '3');
-  
+
     estimateItem1.isNormalItem = true;
     estimateItem2.isNormalItem = false;
     estimateItem3.isNormalItem = true;
@@ -253,7 +253,7 @@ describe('Estimate', () => {
       expect(estimateItem1.takeoffIndex).toBe(1);
       expect(estimateItem2.takeoffIndex).toBe(0);
       expect(estimateItem3.takeoffIndex).toBe(2);
-    });    
+    });
   });
 
   it('get/Remove Estimate Record By Type And Id', () => {
@@ -294,8 +294,8 @@ describe('Estimate', () => {
   });
 
   it('get isPseudoId',()=>{
-      expect(Estimate.isPseudoId('')).toBeFalsy();
-      expect(Estimate.isPseudoId('@1')).toBeTruthy();
+    expect(Estimate.isPseudoId('')).toBeFalsy();
+    expect(Estimate.isPseudoId('@1')).toBeTruthy();
   })
 
   it('To cover Estimate Data source', () => {
@@ -335,7 +335,7 @@ describe('Estimate', () => {
     //EstimateDataSource.connectEstimateParts(estimate, parts);
     EstimateDataSource.addEstimateItemsToEstimate(estimate, recs);
 
-    const firstTwoRecords= [recs[1], recs[2]];
+    const firstTwoRecords = [recs[1], recs[2]];
     estimate.estimateItems.clear();
     estimate.estimateItems.add(firstTwoRecords[0]);
     estimate.estimateItems.add(firstTwoRecords[1]);
@@ -395,7 +395,7 @@ describe('Estimate', () => {
 
     estimate.connectCostItemToEstimateItem(undefined, undefined);
     estimate.connectCostItemToCostCenter(undefined, undefined);
-    
+
     // connectWbsItemsToEstimateItems
     expect(estimate).toBeDefined();
     wbsType = <any>{
@@ -422,8 +422,8 @@ describe('Estimate', () => {
     estimate.wbsItems.add(childWbs);
 
     const links = [
-      new WbsLink(estimate.id, 'none', 'none'), 
-      new WbsLink(estimate.id, estimateItem.id, 'none'), 
+      new WbsLink(estimate.id, 'none', 'none'),
+      new WbsLink(estimate.id, estimateItem.id, 'none'),
       new WbsLink(estimate.id, estimateItem.id, wbsItem.id),
       new WbsLink(estimate.id, child.id, childWbs.id)
     ];

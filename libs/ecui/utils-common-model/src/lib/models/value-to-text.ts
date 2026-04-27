@@ -5,8 +5,9 @@ export class ValueToText {
   static lookupValueText(entries: ValueToText[], value: string | number | boolean): string {
     const match = entries.find(entry => entry.value == value);
 
-    if (match)
-        return match.text;
+    if (match) {
+      return match.text;
+    }
 
     const missing = entries.find(entry => entry.value == undefined);
 

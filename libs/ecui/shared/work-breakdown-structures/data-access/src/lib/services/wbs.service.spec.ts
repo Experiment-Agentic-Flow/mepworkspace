@@ -18,7 +18,7 @@ describe('WbsService', () => {
     libraryId: string = '',
     quantity: string = '',
     unit: string = '',
-    keyQuantityType: string = '',    
+    keyQuantityType: string = '',
     parentWorkBreakDownId: string = '',
     workBreakDownTypeId: string = '',
     lastModified: Date = undefined,
@@ -126,7 +126,7 @@ describe('WbsService', () => {
     it('should getWbsEstimateIntersects', () => {
       const service: WbsService = TestBed.inject(WbsService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      
+
       const dto = new WbsEstimateIntersectDto();
       dto.estimateId = '1';
       dto.wbsTypeId = '2';
@@ -226,14 +226,32 @@ describe('WbsService', () => {
 
 // Helper class to provide consistent service stub/mock across unit tests
 export class WbsServiceStub extends CrudServiceStub {
-  static provide() { return { provide: WbsService, useFactory: () => new WbsServiceStub() } }
+  static provide() {
+    return { provide: WbsService, useFactory: () => new WbsServiceStub() }
+  }
 
-  batchAdd(items: object[]) { return of([]) }
-  getWbsItems() { return of([]) }
-  getAllWbsEstimateIntersects(estimateId: string) { return of([]) }
-  getWbsEstimateIntersects(estimateId: string, wbsTypeId: string) { return of([]) }
-  addOrUpdateWbsEstimateIntersects(items: object[]) { return of([]) }
-  deleteWbsEstimateIntersects(items: object[]) { return of([]) } 
-  deleteIntersectsByEstimate(estimateId: string) { return of([]) }
-  restoreIntersectsByEstimate(estimateId: string) { return of([]) }
+  batchAdd(items: object[]) {
+    return of([])
+  }
+  getWbsItems() {
+    return of([])
+  }
+  getAllWbsEstimateIntersects(estimateId: string) {
+    return of([])
+  }
+  getWbsEstimateIntersects(estimateId: string, wbsTypeId: string) {
+    return of([])
+  }
+  addOrUpdateWbsEstimateIntersects(items: object[]) {
+    return of([])
+  }
+  deleteWbsEstimateIntersects(items: object[]) {
+    return of([])
+  }
+  deleteIntersectsByEstimate(estimateId: string) {
+    return of([])
+  }
+  restoreIntersectsByEstimate(estimateId: string) {
+    return of([])
+  }
 }

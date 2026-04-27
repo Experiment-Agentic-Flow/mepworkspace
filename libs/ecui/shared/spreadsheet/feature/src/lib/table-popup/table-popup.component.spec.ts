@@ -16,7 +16,7 @@ describe('TablePopupComponent', () => {
         provideZoneChangeDetection()
       ]
     })
-    .compileComponents();
+      .compileComponents();
   });
 
   beforeEach(() => {
@@ -29,7 +29,7 @@ describe('TablePopupComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  
+
   it("should emit onCancel", () => {
     const closeEmit = jest.spyOn(component.close, "emit");
     component.onCancel();
@@ -52,7 +52,7 @@ describe('TablePopupComponent', () => {
       columnHeadersLogic: new SortingColumnHeadersLogic<Object>(),
       deletedItemMessage:deletedMessage
     };
-    
+
     component.init(data);
     expect(component.messageText).toEqual(deletedMessage);
   });

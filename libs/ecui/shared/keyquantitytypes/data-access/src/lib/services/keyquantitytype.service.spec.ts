@@ -8,7 +8,7 @@ import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service
 const config: CostLibraryConfig = <any>{ costLibraryURI: 'https://dev-costlibraryTest' };
 describe(KeyQuantityTypeService.name, () => {
   const keyQuantityTypes = (
-    id: string, 
+    id: string,
     name: string = '',
     datemodified: Date = undefined): KeyQuantityTypeDto => ({
     id,
@@ -55,7 +55,7 @@ describe(KeyQuantityTypeService.name, () => {
     expect(testRequest.request.url).toEqual(`${config.costLibraryURI}/keyquantitytypes/`);
   });
 
-  
+
 
   it('should check hardDeleteKeyQuantityType', () => {
     const service: KeyQuantityTypeService = TestBed.inject(KeyQuantityTypeService);

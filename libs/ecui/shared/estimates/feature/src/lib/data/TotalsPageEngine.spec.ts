@@ -8,346 +8,346 @@ import { CostType } from './CostType';
 import { CostCategory, CostTypeFlags } from '@hcworkspace/ecui/shared/cost-types/model';
 
 describe('TotalsPageEngine', () => {
-    const eid = 'eid';
-    let engine: TotalsPageEngine;
+  const eid = 'eid';
+  let engine: TotalsPageEngine;
 
-    beforeEach(() => {
-        engine = new TotalsPageEngine();
+  beforeEach(() => {
+    engine = new TotalsPageEngine();
 
-        const markup0 = new TotalsPageItem(eid, '0');
-        markup0.type = TotalsPageItemType.NetCosts;
-        markup0.rowType = TotalsPageRowItemType.Subtotal;
+    const markup0 = new TotalsPageItem(eid, '0');
+    markup0.type = TotalsPageItemType.NetCosts;
+    markup0.rowType = TotalsPageRowItemType.Subtotal;
 
-        const markup1 = new TotalsPageItem(eid, '1');
-        markup1.type = TotalsPageItemType.Markup;
-        markup1.calcType = MarkupCalcType.Percent;
-        markup1.value = 10;
+    const markup1 = new TotalsPageItem(eid, '1');
+    markup1.type = TotalsPageItemType.Markup;
+    markup1.calcType = MarkupCalcType.Percent;
+    markup1.value = 10;
 
-        const markup2 = new TotalsPageItem(eid, '2');
-        markup2.type = TotalsPageItemType.Markup;
-        markup2.calcType = MarkupCalcType.MarginPercent;
-        markup2.value = 10;
+    const markup2 = new TotalsPageItem(eid, '2');
+    markup2.type = TotalsPageItemType.Markup;
+    markup2.calcType = MarkupCalcType.MarginPercent;
+    markup2.value = 10;
 
-        const markup3 = new TotalsPageItem(eid, '3');
-        markup3.type = TotalsPageItemType.Markup;
-        markup3.calcType = MarkupCalcType.PerHour;
-        markup3.value = 10;
+    const markup3 = new TotalsPageItem(eid, '3');
+    markup3.type = TotalsPageItemType.Markup;
+    markup3.calcType = MarkupCalcType.PerHour;
+    markup3.value = 10;
 
-        const markup4 = new TotalsPageItem(eid, '4');
-        markup4.type = TotalsPageItemType.Markup;
-        markup4.calcType = MarkupCalcType.LumpSum;
-        markup4.value = 10;
+    const markup4 = new TotalsPageItem(eid, '4');
+    markup4.type = TotalsPageItemType.Markup;
+    markup4.calcType = MarkupCalcType.LumpSum;
+    markup4.value = 10;
 
-        const markup5 = new TotalsPageItem(eid, '5');
-        markup5.type = TotalsPageItemType.GrandTotal;
-        markup5.rowType = TotalsPageRowItemType.Subtotal;
+    const markup5 = new TotalsPageItem(eid, '5');
+    markup5.type = TotalsPageItemType.GrandTotal;
+    markup5.rowType = TotalsPageRowItemType.Subtotal;
 
-        engine.markups = [markup0, markup1, markup2, markup3, markup4, markup5];
+    engine.markups = [markup0, markup1, markup2, markup3, markup4, markup5];
 
-        let item = new EstimateItem(eid, 'i1');
-        let cost = new CostItem(eid, '3');
-        
-        let costType = new CostType(eid, '4', 'Labor', 'Labor', CostCategory.Labor);
+    let item = new EstimateItem(eid, 'i1');
+    let cost = new CostItem(eid, '3');
 
-        cost.costType = costType;
+    let costType = new CostType(eid, '4', 'Labor', 'Labor', CostCategory.Labor);
 
-        cost.rate = 20;
-        cost.conversion = 0.1;
-        cost.unitCost = 2;
-        cost.unitCostAdjusted = 2;
-        item.costItemsByCode = {};
-        item.costItemsByCode['Labor'] = cost;
-        item.totalUnitCost = 2;
-        item.takeoffQuantity = 100;
-        item.takeoffQuantityMultiplier = 1;
-        item.takeoffQuantityAdjusted = 100;
-        cost.total = 200;
-        cost.quantity = 10;
-        cost.quantityAdjusted = 10;
-        item.total = 200;
-        cost.totalAdjusted = 200;
-        item.recalcGrandTotalAndUnitCost(false);
+    cost.costType = costType;
 
-        engine.items = [item];
-        engine.costTypeCodes = ['Labor'];
+    cost.rate = 20;
+    cost.conversion = 0.1;
+    cost.unitCost = 2;
+    cost.unitCostAdjusted = 2;
+    item.costItemsByCode = {};
+    item.costItemsByCode['Labor'] = cost;
+    item.totalUnitCost = 2;
+    item.takeoffQuantity = 100;
+    item.takeoffQuantityMultiplier = 1;
+    item.takeoffQuantityAdjusted = 100;
+    cost.total = 200;
+    cost.quantity = 10;
+    cost.quantityAdjusted = 10;
+    item.total = 200;
+    cost.totalAdjusted = 200;
+    item.recalcGrandTotalAndUnitCost(false);
 
-    });
+    engine.items = [item];
+    engine.costTypeCodes = ['Labor'];
 
-    it('calculate with one of each markup', (done: DoneFn) => {
+  });
 
-        expect(engine).toBeDefined();
+  it('calculate with one of each markup', (done: DoneFn) => {
 
-        engine.start();
+    expect(engine).toBeDefined();
 
-        let fin = false;
-        engine.done$.subscribe(() => {
-            fin = true;
-        // });
+    engine.start();
 
-        // engine.start();
+    let fin = false;
+    engine.done$.subscribe(() => {
+      fin = true;
+      // });
 
-        // expect(fin).toBe(false);
+      // engine.start();
 
-        // setTimeout(() => {
-            expect(fin).toBe(true);
-            expect(engine.gross.length).toBe(6); //totals page items
-            expect(engine.gross[5].length).toBe(1); //items
-            expect(engine.gross[5][0].length).toBe(1); //costs of first item
-            expect(engine.gross[5][0][0].length).toBe(1); //grand total slots
+      // expect(fin).toBe(false);
 
-            const grossTotal = Math.floor(200 + 20 + 22.22 + 100 + 10); //should be this: net cost + 10% + 10% margin + $10 per hour + $10 lump sum
-            let gross = Math.floor(engine.gross[5][0][0][0]); //check this
-            expect(gross).toBe(grossTotal); //grand total number
+      // setTimeout(() => {
+      expect(fin).toBe(true);
+      expect(engine.gross.length).toBe(6); //totals page items
+      expect(engine.gross[5].length).toBe(1); //items
+      expect(engine.gross[5][0].length).toBe(1); //costs of first item
+      expect(engine.gross[5][0][0].length).toBe(1); //grand total slots
 
-            let item = engine.items[0];
-            expect(Math.floor(item.grossTotal)).toBe(grossTotal); //and check this
+      const grossTotal = Math.floor(200 + 20 + 22.22 + 100 + 10); //should be this: net cost + 10% + 10% margin + $10 per hour + $10 lump sum
+      let gross = Math.floor(engine.gross[5][0][0][0]); //check this
+      expect(gross).toBe(grossTotal); //grand total number
 
-            expect(engine.rows.length).toBe(6);
-            expect(engine.rows[5].length).toBe(2);
-
-            gross = Math.floor(engine.rows[5][1]); //and this
-            expect(gross).toBe(grossTotal);
-
-            done();
-        });//, 400);
-    })
-
-    it('calculate with one of each markup, but switch out Labor to be Material', (done: DoneFn) => {
-
-      let costType = new CostType(eid, '4', 'Material', 'Material', CostCategory.Material);
-      
       let item = engine.items[0];
-      let cost = item.costItemsByCode['Labor'];
-      cost.costType = costType;
-      item.costItemsByCode = {};
-      item.costItemsByCode['Material'] = cost;
-      engine.costTypeCodes = ['Material'];
+      expect(Math.floor(item.grossTotal)).toBe(grossTotal); //and check this
 
-      engine.start();
+      expect(engine.rows.length).toBe(6);
+      expect(engine.rows[5].length).toBe(2);
 
-      engine.done$.subscribe(() => {
-          expect(engine.gross.length).toBe(6); //totals page items
-          expect(engine.gross[5].length).toBe(1); //items
-          expect(engine.gross[5][0].length).toBe(1); //costs of first item
-          expect(engine.gross[5][0][0].length).toBe(1); //grand total slots
+      gross = Math.floor(engine.rows[5][1]); //and this
+      expect(gross).toBe(grossTotal);
 
-          const grossTotal = Math.floor(200 + 20 + 22.22 + 0 + 10); //should be this: net cost + 10% + 10% margin + $10 per hour + $10 lump sum
-          let gross = Math.floor(engine.gross[5][0][0][0]); //check this
-          expect(gross).toBe(grossTotal); //grand total number
-
-          let item = engine.items[0];
-          expect(Math.floor(item.grossTotal)).toBe(grossTotal); //and check this
-
-          expect(engine.rows.length).toBe(6);
-          expect(engine.rows[5].length).toBe(2);
-
-          gross = Math.floor(engine.rows[5][1]); //and this
-          expect(gross).toBe(grossTotal);
-
-          done();
-      });
+      done();
+    });//, 400);
   })
 
-    xit('calculate with a compounding subtotal', (done: DoneFn) => {
+  it('calculate with one of each markup, but switch out Labor to be Material', (done: DoneFn) => {
 
-        expect(engine).toBeDefined();
+    let costType = new CostType(eid, '4', 'Material', 'Material', CostCategory.Material);
 
-        //put a condition on the margin markup (2nd markup) (for code coverage)
-        const condition = {} as ConditionInfo;
-        condition.dataType = DataType.Number;
-        condition.fieldName = EstimateItem.nameof("total");
-        condition.criteria = ConditionCriteria.GreaterThanOrEqualTo;
-        condition.value = 100; //this is less than item's total 200
-        engine.markups[2].conditions = [condition];
-        engine.markups[2].restrictToCostTypes["Labor"]; //more coverage
+    let item = engine.items[0];
+    let cost = item.costItemsByCode['Labor'];
+    cost.costType = costType;
+    item.costItemsByCode = {};
+    item.costItemsByCode['Material'] = cost;
+    engine.costTypeCodes = ['Material'];
 
-        //the subtotal to insert
-        const markup = new TotalsPageItem(eid, '6');
-        markup.type = TotalsPageItemType.Subtotal;
-        markup.rowType = TotalsPageRowItemType.Subtotal;
-        markup.compoundingSubtotal = true;
+    engine.start();
 
-        //insert a compounding subtotal after the 2nd markup. The 2nd markup is a 10% margin.
-        engine.markups.splice(3, 0, markup);
+    engine.done$.subscribe(() => {
+      expect(engine.gross.length).toBe(6); //totals page items
+      expect(engine.gross[5].length).toBe(1); //items
+      expect(engine.gross[5][0].length).toBe(1); //costs of first item
+      expect(engine.gross[5][0][0].length).toBe(1); //grand total slots
 
-        //add a tax markup
-        const tax = new TotalsPageItem(eid, '7');
-        tax.type = TotalsPageItemType.Markup;
-        tax.rowType = TotalsPageRowItemType.Markup;
-        tax.calcType = MarkupCalcType.Percent;
-        tax.value = 10;
-        tax.applyToOnlyTaxableItems = true;
-        engine.markups.splice(6, 0, tax);
+      const grossTotal = Math.floor(200 + 20 + 22.22 + 0 + 10); //should be this: net cost + 10% + 10% margin + $10 per hour + $10 lump sum
+      let gross = Math.floor(engine.gross[5][0][0][0]); //check this
+      expect(gross).toBe(grossTotal); //grand total number
 
-        //add a material percent markup
-        const mat = new TotalsPageItem(eid, '8');
-        mat.type = TotalsPageItemType.Markup;
-        mat.rowType = TotalsPageRowItemType.Markup;
-        mat.calcType = MarkupCalcType.Percent;
-        mat.restrictToCostTypes = ["Material"];
-        mat.value = 10;
-        engine.markups.splice(7, 0, mat);
+      let item = engine.items[0];
+      expect(Math.floor(item.grossTotal)).toBe(grossTotal); //and check this
 
-        //add a material margin markup
-        const mat2 = new TotalsPageItem(eid, '9');
-        mat2.type = TotalsPageItemType.Markup;
-        mat2.rowType = TotalsPageRowItemType.Markup;
-        mat2.calcType = MarkupCalcType.MarginPercent;
-        mat2.restrictToCostTypes = ["Material"];
-        mat2.value = 10;
-        engine.markups.splice(8, 0, mat2);
+      expect(engine.rows.length).toBe(6);
+      expect(engine.rows[5].length).toBe(2);
 
-        //add a material per hour markup
-        const mat3 = new TotalsPageItem(eid, '10');
-        mat3.type = TotalsPageItemType.Markup;
-        mat3.rowType = TotalsPageRowItemType.Markup;
-        mat3.calcType = MarkupCalcType.PerHour;
-        mat3.restrictToCostTypes = ["Material"];
-        mat3.value = 10;
-        engine.markups.splice(8, 0, mat3);
+      gross = Math.floor(engine.rows[5][1]); //and this
+      expect(gross).toBe(grossTotal);
 
-        //add a material lump sum markup
-        const mat4 = new TotalsPageItem(eid, '11');
-        mat4.type = TotalsPageItemType.Markup;
-        mat4.rowType = TotalsPageRowItemType.Markup;
-        mat4.calcType = MarkupCalcType.LumpSum;
-        mat4.restrictToCostTypes = ["Material"];
-        mat4.value = 10;
-        engine.markups.splice(8, 0, mat4);
+      done();
+    });
+  })
 
-        //add deleted item for coverage
-        const delitem = new EstimateItem(eid, "i2");
-        delitem.isDeleted = true;
-        engine.items.push(delitem);
+  xit('calculate with a compounding subtotal', (done: DoneFn) => {
 
-        let fin = false;
-        engine.done$.subscribe(() => {
-            fin = true;
-        });
+    expect(engine).toBeDefined();
 
-        engine.start();
+    //put a condition on the margin markup (2nd markup) (for code coverage)
+    const condition = {} as ConditionInfo;
+    condition.dataType = DataType.Number;
+    condition.fieldName = EstimateItem.nameof("total");
+    condition.criteria = ConditionCriteria.GreaterThanOrEqualTo;
+    condition.value = 100; //this is less than item's total 200
+    engine.markups[2].conditions = [condition];
+    engine.markups[2].restrictToCostTypes["Labor"]; //more coverage
 
-        expect(fin).toBe(false);
+    //the subtotal to insert
+    const markup = new TotalsPageItem(eid, '6');
+    markup.type = TotalsPageItemType.Subtotal;
+    markup.rowType = TotalsPageRowItemType.Subtotal;
+    markup.compoundingSubtotal = true;
 
-        setTimeout(() => {
-            expect(fin).toBe(true);
-            expect(engine.gross.length).toBe(12); //totals page items
-            expect(engine.gross[11].length).toBe(2); //items
-            expect(engine.gross[11][0].length).toBe(1); //costs of first item
-            expect(engine.gross[11][0][0].length).toBe(1); //grand total slots
+    //insert a compounding subtotal after the 2nd markup. The 2nd markup is a 10% margin.
+    engine.markups.splice(3, 0, markup);
 
-            const grossTotal = Math.floor(200 + 20 + 22.22 + 100 + 10); //should be this: net cost + 10% + 10% margin + $10 per hour + $10 lump sum
+    //add a tax markup
+    const tax = new TotalsPageItem(eid, '7');
+    tax.type = TotalsPageItemType.Markup;
+    tax.rowType = TotalsPageRowItemType.Markup;
+    tax.calcType = MarkupCalcType.Percent;
+    tax.value = 10;
+    tax.applyToOnlyTaxableItems = true;
+    engine.markups.splice(6, 0, tax);
 
-            let gross = Math.floor(engine.gross[11][0][0][0]); //check this
-            expect(gross).toBe(grossTotal); //grand total number
+    //add a material percent markup
+    const mat = new TotalsPageItem(eid, '8');
+    mat.type = TotalsPageItemType.Markup;
+    mat.rowType = TotalsPageRowItemType.Markup;
+    mat.calcType = MarkupCalcType.Percent;
+    mat.restrictToCostTypes = ["Material"];
+    mat.value = 10;
+    engine.markups.splice(7, 0, mat);
 
-            let item = engine.items[0];
-            expect(Math.floor(item.grossTotal)).toBe(grossTotal); //and check this
+    //add a material margin markup
+    const mat2 = new TotalsPageItem(eid, '9');
+    mat2.type = TotalsPageItemType.Markup;
+    mat2.rowType = TotalsPageRowItemType.Markup;
+    mat2.calcType = MarkupCalcType.MarginPercent;
+    mat2.restrictToCostTypes = ["Material"];
+    mat2.value = 10;
+    engine.markups.splice(8, 0, mat2);
 
-            expect(engine.rows.length).toBe(12);
-            expect(engine.rows[11].length).toBe(2);
+    //add a material per hour markup
+    const mat3 = new TotalsPageItem(eid, '10');
+    mat3.type = TotalsPageItemType.Markup;
+    mat3.rowType = TotalsPageRowItemType.Markup;
+    mat3.calcType = MarkupCalcType.PerHour;
+    mat3.restrictToCostTypes = ["Material"];
+    mat3.value = 10;
+    engine.markups.splice(8, 0, mat3);
 
-            gross = Math.floor(engine.rows[11][1]); //and this
-            expect(gross).toBe(grossTotal);
+    //add a material lump sum markup
+    const mat4 = new TotalsPageItem(eid, '11');
+    mat4.type = TotalsPageItemType.Markup;
+    mat4.rowType = TotalsPageRowItemType.Markup;
+    mat4.calcType = MarkupCalcType.LumpSum;
+    mat4.restrictToCostTypes = ["Material"];
+    mat4.value = 10;
+    engine.markups.splice(8, 0, mat4);
 
-            engine.stop(); //coverage
+    //add deleted item for coverage
+    const delitem = new EstimateItem(eid, "i2");
+    delitem.isDeleted = true;
+    engine.items.push(delitem);
 
-            done();
-        }, 200);
-    })
+    let fin = false;
+    engine.done$.subscribe(() => {
+      fin = true;
+    });
 
-    xit('calculate with percents after compounding subtotal', (done: DoneFn) => {
+    engine.start();
 
-        expect(engine).toBeDefined();
+    expect(fin).toBe(false);
 
-        //change 3rd markup type from per hour to percent
-        engine.markups[3].calcType = MarkupCalcType.Percent;
+    setTimeout(() => {
+      expect(fin).toBe(true);
+      expect(engine.gross.length).toBe(12); //totals page items
+      expect(engine.gross[11].length).toBe(2); //items
+      expect(engine.gross[11][0].length).toBe(1); //costs of first item
+      expect(engine.gross[11][0][0].length).toBe(1); //grand total slots
 
-        //subtotal to insert
-        const markup = new TotalsPageItem(eid, '6');
-        markup.type = TotalsPageItemType.Subtotal;
-        markup.rowType = TotalsPageRowItemType.Subtotal;
-        markup.compoundingSubtotal = true;
+      const grossTotal = Math.floor(200 + 20 + 22.22 + 100 + 10); //should be this: net cost + 10% + 10% margin + $10 per hour + $10 lump sum
 
-        //insert a compounding subtotal after the 2nd markup. The 2nd markup is a 10% margin.
-        engine.markups.splice(3, 0, markup);
+      let gross = Math.floor(engine.gross[11][0][0][0]); //check this
+      expect(gross).toBe(grossTotal); //grand total number
 
-        let fin = false;
-        engine.done$.subscribe(() => {
-            fin = true;
-        });
+      let item = engine.items[0];
+      expect(Math.floor(item.grossTotal)).toBe(grossTotal); //and check this
 
-        engine.start();
+      expect(engine.rows.length).toBe(12);
+      expect(engine.rows[11].length).toBe(2);
 
-        expect(fin).toBe(false);
+      gross = Math.floor(engine.rows[11][1]); //and this
+      expect(gross).toBe(grossTotal);
 
-        setTimeout(() => {
-            expect(fin).toBe(true);
-            expect(engine.gross.length).toBe(7); //totals page items
-            expect(engine.gross[6].length).toBe(1); //items
-            expect(engine.gross[6][0].length).toBe(1); //costs of first item
-            expect(engine.gross[6][0][0].length).toBe(1); //grand total slots
+      engine.stop(); //coverage
 
-            const grossTotal = Math.floor((200 + 20 + 22.22) * 1.10 + 10); //should be this: (net cost + 10% + 10% margin) * 1.10 + $10 lump sum
+      done();
+    }, 200);
+  })
 
-            let gross = Math.floor(engine.gross[6][0][0][0]); //check this
-            expect(gross).toBe(grossTotal); //grand total number
+  xit('calculate with percents after compounding subtotal', (done: DoneFn) => {
 
-            let item = engine.items[0];
-            expect(Math.floor(item.grossTotal)).toBe(grossTotal); //and check this
+    expect(engine).toBeDefined();
 
-            expect(engine.rows.length).toBe(7);
-            expect(engine.rows[6].length).toBe(2);
+    //change 3rd markup type from per hour to percent
+    engine.markups[3].calcType = MarkupCalcType.Percent;
 
-            gross = Math.floor(engine.rows[6][1]); //and this
-            expect(gross).toBe(grossTotal);
+    //subtotal to insert
+    const markup = new TotalsPageItem(eid, '6');
+    markup.type = TotalsPageItemType.Subtotal;
+    markup.rowType = TotalsPageRowItemType.Subtotal;
+    markup.compoundingSubtotal = true;
 
-            done();
-        }, 200);
-    })
+    //insert a compounding subtotal after the 2nd markup. The 2nd markup is a 10% margin.
+    engine.markups.splice(3, 0, markup);
 
-    it('calculate with bottom line markup', (done: DoneFn) => {
+    let fin = false;
+    engine.done$.subscribe(() => {
+      fin = true;
+    });
 
-        expect(engine).toBeDefined();
+    engine.start();
 
-        //change 1st markup to bottom line (applied to grand total)
-        engine.markups[1].applyToMarkupsAndTotals = ["5"];
+    expect(fin).toBe(false);
 
-        //change 3rd markup type from per hour to percent
-        engine.markups[3].calcType = MarkupCalcType.Percent;
+    setTimeout(() => {
+      expect(fin).toBe(true);
+      expect(engine.gross.length).toBe(7); //totals page items
+      expect(engine.gross[6].length).toBe(1); //items
+      expect(engine.gross[6][0].length).toBe(1); //costs of first item
+      expect(engine.gross[6][0][0].length).toBe(1); //grand total slots
 
-        //subtotal to insert
-        const markup = new TotalsPageItem(eid, '6');
-        markup.type = TotalsPageItemType.Subtotal;
-        markup.rowType = TotalsPageRowItemType.Subtotal;
-        markup.compoundingSubtotal = true;
+      const grossTotal = Math.floor((200 + 20 + 22.22) * 1.10 + 10); //should be this: (net cost + 10% + 10% margin) * 1.10 + $10 lump sum
 
-        //insert a compounding subtotal after the 2nd markup. The 2nd markup is a 10% margin.
-        engine.markups.splice(3, 0, markup);
+      let gross = Math.floor(engine.gross[6][0][0][0]); //check this
+      expect(gross).toBe(grossTotal); //grand total number
 
-        engine.done$.subscribe(() => {
-            expect(engine.gross.length).toBe(7); //totals page items
-            expect(engine.gross[6].length).toBe(1); //items
-            expect(engine.gross[6][0].length).toBe(1); //costs of first item
-            expect(engine.gross[6][0][0].length).toBe(1); //grand total slots
+      let item = engine.items[0];
+      expect(Math.floor(item.grossTotal)).toBe(grossTotal); //and check this
 
-            const grossTotal = 285; //should be this (calculated in excel)
+      expect(engine.rows.length).toBe(7);
+      expect(engine.rows[6].length).toBe(2);
 
-            let gross = Math.floor(engine.gross[6][0][0][0]); //check this
-            expect(gross).toBe(grossTotal); //grand total number
+      gross = Math.floor(engine.rows[6][1]); //and this
+      expect(gross).toBe(grossTotal);
 
-            let item = engine.items[0];
-            expect(Math.floor(item.grossTotal)).toBe(grossTotal); //and check this
+      done();
+    }, 200);
+  })
 
-            expect(engine.rows.length).toBe(7);
-            expect(engine.rows[6].length).toBe(2);
+  it('calculate with bottom line markup', (done: DoneFn) => {
 
-            gross = Math.floor(engine.rows[6][1]); //and this
-            expect(gross).toBe(grossTotal);
+    expect(engine).toBeDefined();
 
-            done();
-        });
+    //change 1st markup to bottom line (applied to grand total)
+    engine.markups[1].applyToMarkupsAndTotals = ["5"];
 
-        engine.start();
-    })
+    //change 3rd markup type from per hour to percent
+    engine.markups[3].calcType = MarkupCalcType.Percent;
+
+    //subtotal to insert
+    const markup = new TotalsPageItem(eid, '6');
+    markup.type = TotalsPageItemType.Subtotal;
+    markup.rowType = TotalsPageRowItemType.Subtotal;
+    markup.compoundingSubtotal = true;
+
+    //insert a compounding subtotal after the 2nd markup. The 2nd markup is a 10% margin.
+    engine.markups.splice(3, 0, markup);
+
+    engine.done$.subscribe(() => {
+      expect(engine.gross.length).toBe(7); //totals page items
+      expect(engine.gross[6].length).toBe(1); //items
+      expect(engine.gross[6][0].length).toBe(1); //costs of first item
+      expect(engine.gross[6][0][0].length).toBe(1); //grand total slots
+
+      const grossTotal = 285; //should be this (calculated in excel)
+
+      let gross = Math.floor(engine.gross[6][0][0][0]); //check this
+      expect(gross).toBe(grossTotal); //grand total number
+
+      let item = engine.items[0];
+      expect(Math.floor(item.grossTotal)).toBe(grossTotal); //and check this
+
+      expect(engine.rows.length).toBe(7);
+      expect(engine.rows[6].length).toBe(2);
+
+      gross = Math.floor(engine.rows[6][1]); //and this
+      expect(gross).toBe(grossTotal);
+
+      done();
+    });
+
+    engine.start();
+  })
 })

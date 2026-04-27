@@ -223,13 +223,18 @@ export class CostTypeTemplates {
     Object.keys(costTypeTemplate).forEach(key => {
       const value = costTypeTemplate[key];
       let copy = true;
-      if (dontCopy.includes(key)) copy = false;
-      else {
+      if (dontCopy.includes(key)) {
+        copy = false;
+      } else {
         const type = typeof value;
-        if (!(type === 'number' || type === 'boolean' || type === 'string')) copy = false;
+        if (!(type === 'number' || type === 'boolean' || type === 'string')) {
+          copy = false;
+        }
       }
 
-      if (copy) costType[key] = value;
+      if (copy) {
+        costType[key] = value;
+      }
     });
   }
 }

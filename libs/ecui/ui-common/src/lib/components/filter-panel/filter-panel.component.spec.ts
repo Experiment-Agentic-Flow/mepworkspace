@@ -25,7 +25,7 @@ describe('FilterPanelComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         UiCommonModule
@@ -130,7 +130,7 @@ describe('FilterPanelComponent', () => {
       }
       const vci = new ViewConditionInfo('1','name','Name',DataType.String);
       vci.setOfValues = ['name1','name2'];
-      component.filterValuesProvider  = new ValuesProvider();
+      component.filterValuesProvider = new ValuesProvider();
       component.filterValuesProvider.getValues = getValues;
       component.loadDetails([vci]);
 

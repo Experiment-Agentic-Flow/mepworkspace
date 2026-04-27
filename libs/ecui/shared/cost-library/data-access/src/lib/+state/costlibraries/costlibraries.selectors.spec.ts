@@ -103,7 +103,7 @@ describe('Costlibraries Selectors', () => {
       result = costLibrariesQuery.getUpdated(storeState);
       expect(result.updated).toBeUndefined();
     });
-    
+
     it("getDeletedLibrary() should return the current 'deletedLibraryId' storeState", () => {
       let result = costLibrariesQuery.getDeletedLibrary(storeState);
       expect(result).toBeUndefined();

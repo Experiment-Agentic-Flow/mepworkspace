@@ -3,7 +3,7 @@ import { provideZoneChangeDetection } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from "@angular/router/testing";
 import { createKeyboardEvent, TestHelper } from '../../../test-helper';
-import { DataType } from  '@hcworkspace/ecui/utils-common-model';
+import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { filter } from 'rxjs/operators';
@@ -72,7 +72,7 @@ describe(InnerFilterComponent.name, () => {
       expect(helper.mustHaveIds(["byvalue", "select-all", "clear", `${component.id}-value-input`])).toEqual([]);
       expect(helper.cantHaveIds(["bycondition"]) ).toEqual([]);
 
-      for (let i = 0; i < component.filterSource.source.length; i++){
+      for (let i = 0; i < component.filterSource.source.length; i++) {
         expect(helper.mustHaveIds([`${component.id}-filter${i}-ccb`])).toEqual([]);
 
         const elem = helper.getById(`${component.id}-filter${i}-text`);

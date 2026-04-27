@@ -4,7 +4,7 @@ import { FlexGridUpdatableWrapper } from './flexgrid-updatable-wrapper';
 
 import { ViewRec } from './view-rec';
 import { ViewInfo, ViewColumnInfo } from './view-info';
-import { DataType } from  '@hcworkspace/ecui/utils-common-model';
+import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { TestBed } from '@angular/core/testing';
 
 describe('ViewStateCellEdit', () => {

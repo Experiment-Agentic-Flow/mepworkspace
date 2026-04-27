@@ -2,7 +2,9 @@ import { TranslocoEvents, TranslocoService } from "@jsverse/transloco";
 import { TranslationLanguageChanged } from "./translation-utils";
 
 describe('TranslationLanguageChanged', () => {
-  let translation = { translate: (key) => { return key}} as TranslocoService;    
+  let translation = { translate: (key) => {
+    return key
+  }} as TranslocoService;
   let languageChanged = () => {};
 
   describe('isNonEstConScope', () => {
