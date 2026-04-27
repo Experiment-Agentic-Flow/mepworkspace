@@ -759,7 +759,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Dynamically sets the dropdown dataSource for the cableTypeId/installationMethodId columns
+   * Dynamically sets the dropdown dataSource for the combobox columns
    * when the editor is about to open. This ensures the lookup reflects
    * the options fetched for the specific row being edited.
    *
