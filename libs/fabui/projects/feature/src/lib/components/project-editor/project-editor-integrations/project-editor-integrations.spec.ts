@@ -1,6 +1,7 @@
-import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
+import { ProjectsFacade as FabuiProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
+import { ProjectsFacade as SharedProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { of } from 'rxjs';
 import { ProjectEditorIntegrationsComponent } from './project-editor-integrations.component';
@@ -18,12 +19,28 @@ describe('ProjectEditorIntegrationsComponent', () => {
           translocoConfig: { availableLangs: ['en'], defaultLang: 'en' },
         }),
       ],
-      providers: [{ provide: ProjectsFacade, useValue: { tcProjects$: of([]) } }],
-      schemas: [NO_ERRORS_SCHEMA],
+      providers: [
+        {
+          provide: FabuiProjectsFacade,
+          useValue: {
+            tcProjects$: of([]),
+            updateProjectSuccess$: of({ project: null } as any),
+            getTCProjects: jest.fn(),
+          },
+        },
+        {
+          provide: SharedProjectsFacade,
+          useValue: {
+            allUserProjects$: of([]),
+            loadCustomerProjects: jest.fn(),
+          },
+        },
+      ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA],
     }).compileComponents();
 
     TestBed.overrideComponent(ProjectEditorIntegrationsComponent, {
-      set: { schemas: [NO_ERRORS_SCHEMA] },
+      set: { schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA] },
     });
 
     fixture = TestBed.createComponent(ProjectEditorIntegrationsComponent);

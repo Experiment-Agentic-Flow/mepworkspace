@@ -234,6 +234,7 @@ export interface DisplayableComplianceRules {
 }
 
 export interface DisplayableInGroundProperties {
+  depthOfLayAvailable?: boolean | null;
   soilThermalResistivitySelOptionsAvailable?: boolean | null;
 }
 
@@ -293,7 +294,7 @@ export interface ViewCablePatch {
     } | null;
   } | null;
   euroClassification?: CableEuroClassification | null;
-  inGroundProperties?: { soilThermalResistivity?: number | null } | null;
+  inGroundProperties?: { depthOfLay?: number | null; soilThermalResistivity?: number | null } | null;
 }
 
 // Request body for PATCH batchupdate/{projectId}

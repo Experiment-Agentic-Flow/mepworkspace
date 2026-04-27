@@ -105,6 +105,7 @@ export class FileProcessingStepHeaderComponent implements OnInit {
     const status = this.currentStepStatus();
     return status ? status.toLowerCase() : '';
   });
+  readonly isSaveDisabled = computed(() => this.currentStepStatus() === FileJobStepStatus.Completed);
 
   private readonly workflowSteps = WORKFLOW_STEPS_SEQUENCE;
   readonly steps = WORKFLOW_STEPS_METADATA;
@@ -185,24 +186,25 @@ export class FileProcessingStepHeaderComponent implements OnInit {
       return;
     }
 
-    if (this.currentStep() === ProcessingStep.BusinessRules) {
-      const fileIdParam = this.fileId()?.fileId;
-      const currentStatus = this.currentStepStatus();
-
-      if (fileIdParam && currentStatus === FileJobStepStatus.InProgress) {
-        this.isSaving.set(true);
-        this.fileProcessingFacade.confirmCalculations(fileIdParam);
-      } else {
-        this.navigateToStep(this.workflowSteps[currentIndex + 1]);
+    if (this.currentStepStatus() === FileJobStepStatus.InProgress) {
+      switch (this.currentStep()) {
+        case ProcessingStep.Mapping:
+          this.isSaving.set(true);
+          this.fileProcessingFacade.saveAndConfirmFileMapping();
+          break;
+        case ProcessingStep.BusinessRules: {
+          const fileIdParam = this.fileId()?.fileId;
+          if (fileIdParam) {
+            this.isSaving.set(true);
+            this.fileProcessingFacade.confirmCalculations(fileIdParam);
+          }
+          break;
+        }
+        case ProcessingStep.RawDataTransformation:
+          this.navigateToStep(this.workflowSteps[currentIndex + 1]);
+          break;
       }
-    }
-
-    if (this.currentStep() === ProcessingStep.Mapping) {
-      this.isSaving.set(true);
-      this.fileProcessingFacade.saveAndConfirmFileMapping();
-    }
-
-    if (this.currentStep() === ProcessingStep.RawDataTransformation) {
+    } else {
       this.navigateToStep(this.workflowSteps[currentIndex + 1]);
     }
   }
@@ -232,6 +234,9 @@ export class FileProcessingStepHeaderComponent implements OnInit {
   }
 
   onSaveDraft(): void {
+    if (this.isSaveDisabled()) {
+      return;
+    }
     if (this.currentStep() === ProcessingStep.Mapping) {
       this.saveMapping();
     }
