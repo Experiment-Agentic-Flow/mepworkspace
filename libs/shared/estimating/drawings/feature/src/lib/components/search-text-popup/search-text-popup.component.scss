@@ -223,9 +223,9 @@
 
 .search-all-drawings-panel {
   position: absolute;
-  top: calc(100% + 8px);
-  right: 0;
-  width: 528px;
+  top: calc(100% + 2px);
+  right: 28px;
+  width: 500px;
   max-height: min(736px, calc(100vh - 16px));
   border: 1px solid $col_neutral_gray_2;
   border-radius: 8px;
