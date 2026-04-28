@@ -214,6 +214,90 @@ describe('OcrSearchHighlightService', () => {
 
       expect(ActiveCanvas.absolutePan).toHaveBeenCalledWith(expect.objectContaining({ x: -140, y: 120 }));
     });
+
+    it('should skip pan when navigating to a nearby result within 10% of canvas height', () => {
+      // NEARBY_HIGHLIGHT center Y = (205+225)/2 = 215 (identity mock)
+      // MOCK_HIGHLIGHT center Y = (200+220)/2 = 210
+      // screenDist = |215 - 210| * zoom(1) = 5 < threshold(600*0.1=60) → skip
+      const NEARBY_HIGHLIGHT: OcrSearchHighlight = { boundingBox: [100, 205, 160, 225], pageNumber: 1 };
+      // Same content on both calls to simulate component recreating the array with .map()
+      const makeHighlights = () => [
+        { boundingBox: [100, 200, 160, 220] as [number,number,number,number], pageNumber: 1 },
+        { boundingBox: [100, 205, 160, 225] as [number,number,number,number], pageNumber: 1 },
+      ];
+
+      // First: navigate to index 0 (no previous → pan happens)
+      ocrSearchHighlightsSignal.set(makeHighlights());
+      activeOcrHighlightIndexSignal.set(0);
+      TestBed.flushEffects();
+      (ActiveCanvas.absolutePan as jest.Mock).mockClear();
+
+      // Navigate to index 1 — new array instance but same content (same bounding boxes) → skip pan
+      ocrSearchHighlightsSignal.set(makeHighlights());
+      activeOcrHighlightIndexSignal.set(1);
+      TestBed.flushEffects();
+
+      expect(ActiveCanvas.absolutePan).not.toHaveBeenCalled();
+    });
+
+    it('should pan when navigating to a distant result beyond 10% of canvas height', () => {
+      // FAR_HIGHLIGHT center Y = (900+920)/2 = 910
+      // MOCK_HIGHLIGHT center Y = 210
+      // screenDist = |910 - 210| * 1 = 700 > threshold(60) → pan
+      const FAR_HIGHLIGHT: OcrSearchHighlight = { boundingBox: [100, 900, 160, 920], pageNumber: 1 };
+      const makeHighlights = () => [
+        { boundingBox: [100, 200, 160, 220] as [number,number,number,number], pageNumber: 1 },
+        { boundingBox: [100, 900, 160, 920] as [number,number,number,number], pageNumber: 1 },
+      ];
+
+      ocrSearchHighlightsSignal.set(makeHighlights());
+      activeOcrHighlightIndexSignal.set(0);
+      TestBed.flushEffects();
+      (ActiveCanvas.absolutePan as jest.Mock).mockClear();
+
+      ocrSearchHighlightsSignal.set(makeHighlights());
+      activeOcrHighlightIndexSignal.set(1);
+      TestBed.flushEffects();
+
+      // FAR_HIGHLIGHT pan: centerX=130, centerY=910, zoom=1, w=800, h=600
+      // panPoint = {130 - 400, 910 - 300} = {-270, 610}
+      expect(ActiveCanvas.absolutePan).toHaveBeenCalledWith(expect.objectContaining({ x: -270, y: 610 }));
+    });
+
+    it('should always pan when highlights content changes (new search)', () => {
+      // Navigate within first search
+      ocrSearchHighlightsSignal.set([MOCK_HIGHLIGHT]);
+      activeOcrHighlightIndexSignal.set(0);
+      TestBed.flushEffects();
+      (ActiveCanvas.absolutePan as jest.Mock).mockClear();
+
+      // New search — different content (different boundingBox) → always pan even if Y is close
+      const NEARBY_HIGHLIGHT: OcrSearchHighlight = { boundingBox: [100, 205, 160, 225], pageNumber: 1 };
+      ocrSearchHighlightsSignal.set([NEARBY_HIGHLIGHT]); // different content
+      activeOcrHighlightIndexSignal.set(0);
+      TestBed.flushEffects();
+
+      expect(ActiveCanvas.absolutePan).toHaveBeenCalled();
+    });
+
+    it('should skip pan when navigating within the same search (same content, new array instance)', () => {
+      // The component creates a new array on every effect run — simulate that.
+      const highlights = () => [{ boundingBox: [100, 200, 160, 220] as [number,number,number,number], pageNumber: 1 },
+                                { boundingBox: [100, 205, 160, 225] as [number,number,number,number], pageNumber: 1 }];
+
+      ocrSearchHighlightsSignal.set(highlights()); // first render with index 0
+      activeOcrHighlightIndexSignal.set(0);
+      TestBed.flushEffects();
+      (ActiveCanvas.absolutePan as jest.Mock).mockClear();
+
+      // Navigate to index 1 — same content but new array object (as component does with .map())
+      ocrSearchHighlightsSignal.set(highlights()); // new array, same content
+      activeOcrHighlightIndexSignal.set(1);
+      TestBed.flushEffects();
+
+      // centerY delta = |215 - 210| * zoom(1) = 5 < threshold(60) → skip
+      expect(ActiveCanvas.absolutePan).not.toHaveBeenCalled();
+    });
   });
 
   describe('position$ subscription — re-add highlights after canvas pipeline clears them', () => {
