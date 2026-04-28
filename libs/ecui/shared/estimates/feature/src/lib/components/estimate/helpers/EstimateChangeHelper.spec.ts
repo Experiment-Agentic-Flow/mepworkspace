@@ -313,12 +313,12 @@ describe(EstimateChangeHelper.name, () => {
         expect(tcu.fromValues.costItemsByCode?.Labor?.grossTotal).toBeUndefined();
         expect(tcu.fromValues.costItemsByCode?.Labor?.grossUnitCost).toBeUndefined();
         expect(tcu.fromValues.grossTotal).toBeUndefined();
-        expect(tcu.fromValues.grossTotal).toBeUndefined();
+        expect(tcu.fromValues.grossUnitCost).toBeUndefined();
 
         expect(tcu.toValues.costItemsByCode?.Labor?.grossTotal).toBeUndefined();
         expect(tcu.toValues.costItemsByCode?.Labor?.grossUnitCost).toBeUndefined();
         expect(tcu.toValues.grossTotal).toBeUndefined();
-        expect(tcu.toValues.grossTotal).toBeUndefined();
+        expect(tcu.toValues.grossUnitCost).toBeUndefined();
       });
     });
 
