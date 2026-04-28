@@ -4,14 +4,14 @@ import { NgClass } from "@angular/common";
 
 // Secondary button based on https://sites.google.com/trimble.com/twine-styleguide/components/buttons
 @Component({
-    selector: "secondary-button",
-    templateUrl: "./secondary-button.component.html",
-    styleUrls: [
-        "./../text-button/text-button.css",
-        "./secondary-button.component.css"
-    ],
-    imports: [NgClass]
+  selector: "secondary-button",
+  templateUrl: "./secondary-button.component.html",
+  styleUrls: [
+    "./../text-button/text-button.css",
+    "./secondary-button.component.css"
+  ],
+  imports: [NgClass]
 })
 export class SecondaryButtonComponent extends TextButton {
-    @Input() darkGreyBgColor = false;
+  @Input() darkGreyBgColor = false;
 }

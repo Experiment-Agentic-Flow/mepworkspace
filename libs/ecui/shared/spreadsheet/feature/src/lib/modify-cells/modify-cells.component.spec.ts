@@ -16,15 +16,15 @@ describe(ModifyCellsComponent.name, () => {
 
   const modal = { show: () => {}, hide: () => {}, init: (data: any) => {} };
   const modifyCellsModalAdapter = new ModalAdapter("modifyCells", modal); // TODOSS replace string with ModalAdapterIds.ModifyCells when available (circular dependency)
-  
+
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      imports: [ModifyCellsComponent, FormsModule, RouterTestingModule, UiCommonModule, 
+      imports: [ModifyCellsComponent, FormsModule, RouterTestingModule, UiCommonModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         HttpClientModule
@@ -71,26 +71,26 @@ describe(ModifyCellsComponent.name, () => {
     expect(component.okDisabled).toBe(true);
 
     component.showContentErrorMessage = false;
-    component.textInputLogic.errorCode ="123";
+    component.textInputLogic.errorCode = "123";
     expect(component.okDisabled).toBe(true);
 
     component.textInputLogic = new TextInputLogic(TextInputLogicMode.FloatingPointOrUndefined);
     component.showContentErrorMessage = false;
-    component.textInputLogic.errorCode ="";
+    component.textInputLogic.errorCode = "";
     component.modifyCellsState.dataType = DataType.Number;
     component.textInputLogic.setValueDirect(0);
     expect(component.okDisabled).toBe(true);
 
     component.textInputLogic = new TextInputLogic(TextInputLogicMode.Text);
     component.showContentErrorMessage = false;
-    component.textInputLogic.errorCode ="";
+    component.textInputLogic.errorCode = "";
     component.modifyCellsState.dataType = DataType.String;
     component.modifyCellsState.operation = ModifyCellsOperation.PrefixText;
     component.textInputLogic.setValueDirect("");
     expect(component.okDisabled).toBe(true);
 
     component.modifyCellsState.operation = ModifyCellsOperation.Replace;
-    expect(component.okDisabled).toBe(false);    
+    expect(component.okDisabled).toBe(false);
   });
 
   it('should createModalStyle', () => {
@@ -144,7 +144,7 @@ describe(ModifyCellsComponent.name, () => {
     component.modifyCellsState.operation = ModifyCellsOperation.Replace;
     component.modifyCellsState.value = "test3test3test3";
     component.isStringData = true;
-    
+
     component.validateModifiedResults();
     expect(component.showContentErrorMessage).toBe(true);
   });
@@ -157,7 +157,7 @@ describe(ModifyCellsComponent.name, () => {
     component.modifyCellsState.operation = ModifyCellsOperation.MultiplyBy;
     component.modifyCellsState.value = NaN;
     component.isStringData = false;
-    
+
     component.validateModifiedResults();
     expect(component.showContentErrorMessage).toBe(true);
   });

@@ -25,8 +25,8 @@ describe(EstimateInfoComponent.name, () => {
       clearUnits() {}
     };
     const unitRepositoryStub = <any>{
-      getUnits: () =>  {
-          return of([]);
+      getUnits: () => {
+        return of([]);
       }
     };
     const estimatesFacadeStub = <any>{
@@ -55,10 +55,10 @@ describe(EstimateInfoComponent.name, () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
-      
+
       ],
       declarations: [EstimateInfoComponent],
       providers: [
@@ -176,14 +176,14 @@ describe(EstimateInfoComponent.name, () => {
 
   it('should check result of fieldNameToElementId', () => {
     expect(component.fieldNameToElementId('test1')).toBe('estinfo-id:test1');
-  });  
+  });
 
   it('should setFocusToFieldByFieldName', () => {
     const spy = spyOn(component['focusHelper'], 'requestFocusAndSelectOnId');
 
     component.setFocusToFieldByFieldName('test1');
     expect(spy).toHaveBeenCalledWith('estinfo-id:test1');
-  });  
+  });
 
   it('should handle onKeyUpName of Escape to revert the entered value', () => {
     const event1 = { key: KeyboardEventKey.F2 } as KeyboardEvent

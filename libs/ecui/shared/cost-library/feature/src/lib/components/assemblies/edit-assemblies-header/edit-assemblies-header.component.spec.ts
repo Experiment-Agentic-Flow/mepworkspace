@@ -15,7 +15,7 @@ import { ElementRef, provideZoneChangeDetection } from '@angular/core';
 describe('AddAssembliesHeaderComponent', () => {
   let component: EditAssembliesHeaderComponent;
   let fixture: ComponentFixture<EditAssembliesHeaderComponent>;
-  
+
   const assembliesFacadeStub = <any>{
     addAssembly: (value: any) => {},
     get createdAssembly$() {
@@ -31,22 +31,22 @@ describe('AddAssembliesHeaderComponent', () => {
       return EMPTY;
     },
     loadAssembliesByLibraryId() {},
-    get uploadedImage$(){
+    get uploadedImage$() {
       return of("")
     },
-    get uploadedImageError$(){
+    get uploadedImageError$() {
       return of("")
     },
-    get deletedImage$(){
+    get deletedImage$() {
       return of(true);
     },
-    get error$(){
+    get error$() {
       return of("");
     },
-    get downloadedImage$(){
+    get downloadedImage$() {
       return of([]);
     },
-    get downloadedImageError$(){
+    get downloadedImageError$() {
       return of("");
     },
     get createAssemblyError$() {
@@ -72,7 +72,9 @@ describe('AddAssembliesHeaderComponent', () => {
 
   const routerStub = <any>{
     navigate() {},
-    get queryParams() { return of({ isNotFound: false }) },
+    get queryParams() {
+      return of({ isNotFound: false })
+    },
   };
 
   beforeEach(async() => {
@@ -85,10 +87,10 @@ describe('AddAssembliesHeaderComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
-        TranslocoLocaleModule, RouterTestingModule 
+        TranslocoLocaleModule, RouterTestingModule
       ],
       providers: [
         { provide: AssembliesFacade, useFactory: () => assembliesFacadeStub },
@@ -206,7 +208,7 @@ describe('AddAssembliesHeaderComponent', () => {
     component.assemblyNameEditingComplete();
     expect(component.assembly.description).toEqual(component.assemblyNameLogic.value);
     expect(component.assembly.wbsItemsByCode).toBeDefined();
-    
+
     component.assembly.description = "Description";
     component.assemblyNameLogic.value = 'Description';
     component.assemblyNameEditingComplete();
@@ -351,7 +353,7 @@ describe('AddAssembliesHeaderComponent', () => {
   it('validate assembly name key', () => {
     component.assemblyNameLogic.value = 'Test';
     component.validateAssemblyNameKey();
-    expect(component.assemblyNameLogic.hasError).toBeFalsy();  
+    expect(component.assemblyNameLogic.hasError).toBeFalsy();
   });
 
   it('validate assembly code key', () => {
@@ -424,7 +426,7 @@ describe('AddAssembliesHeaderComponent', () => {
     component.onAddImageDivClick(event);
 
     component.file = {};
-    component.fileBrowse(event);  // else path
+    component.fileBrowse(event); // else path
     component.onAddImageDivClick(event);
 
     const service = TestBed.inject(CostLibraryAssemblyService);
@@ -434,11 +436,11 @@ describe('AddAssembliesHeaderComponent', () => {
 
     spyOn(component.itemsLoaded, 'emit').and.callThrough();
     spy1.and.returnValue(throwError('error'));
-    component.fileRemove(event);  // else path
+    component.fileRemove(event); // else path
     expect(component.fileRemoved).toBeTruthy();
     expect(component.showSnackbar).toBeTruthy();
   });
-  
+
   it('else part of ngOnInit()', () => {
     spyOnProperty(assembliesFacadeStub, 'uploadedImage$').and.returnValue(of(undefined) as any);
     component.ngOnInit();

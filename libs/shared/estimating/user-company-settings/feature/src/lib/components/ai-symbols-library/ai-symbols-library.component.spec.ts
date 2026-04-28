@@ -57,9 +57,9 @@ describe('AiSymbolsLibraryComponent', () => {
     it('should sort AI symbols by category and name and then group it by category and name', () => {
       const aiSymbols: AISymbol[] = [
         { id: '1', name: 'Symbol A', category: AutocountAICategory.SwitchesAndSensors, iconUrl: 'url1' },
-        { id: '2', name: 'Symbol A4', category: ScheduleCategory.SwitchesAndSensors, iconUrl: 'url2' },
+        { id: '2', name: 'Symbol A4', category: AutocountAICategory.SwitchesAndSensors, iconUrl: 'url2' },
         { id: '3', name: 'Symbol A', category: AutocountAICategory.OutletsAndReceptacles, iconUrl: 'url3' },
-        { id: '35', name: 'Symbol A5', category: ScheduleCategory.OutletsAndReceptacles, iconUrl: 'url35' },
+        { id: '35', name: 'Symbol A5', category: AutocountAICategory.OutletsAndReceptacles, iconUrl: 'url35' },
         { id: '4', name: 'Symbol C', category: AutocountAICategory.Communications, iconUrl: 'url4' },
         { id: '43', name: 'Symbol C', category: AutocountAICategory.Communications, iconUrl: 'url43' },
         { id: '5', name: 'Symbol D', category: null, iconUrl: 'url5' },
@@ -161,18 +161,18 @@ describe('AiSymbolsLibraryComponent', () => {
           ],
         },
         {
-          category: ScheduleCategory.Uncategorized,
-          categoryLabel: 'autoCount.scheduleCategories.Uncategorized',
+          category: AutocountAICategory.Uncategorized,
+          categoryLabel: 'autoCount.aiSymbol.Uncategorized',
           classes: [
             {
-              category: ScheduleCategory.Uncategorized,
+              category: AutocountAICategory.Uncategorized,
               name: 'Symbol D',
               symbols: [
                 {
                   id: '5',
                   name: 'Symbol D',
-                  category: ScheduleCategory.Uncategorized,
-                  categoryLabel: 'autoCount.scheduleCategories.Uncategorized',
+                  category: AutocountAICategory.Uncategorized,
+                  categoryLabel: 'autoCount.aiSymbol.Uncategorized',
                   iconUrl: 'url5',
                 },
               ],
@@ -180,6 +180,46 @@ describe('AiSymbolsLibraryComponent', () => {
           ],
         },
       ]);
+    });
+
+    it('should squash ScheduleCategory.SwitchesAndSensors to AutocountAICategory.SwitchesAndSensors', () => {
+      const aiSymbols: AISymbol[] = [
+        { id: '1', name: 'Switch A', category: ScheduleCategory.SwitchesAndSensors as any, iconUrl: 'url1' },
+      ];
+      jest.spyOn(autocountApi, 'AISymbols').mockImplementation(signal(aiSymbols));
+
+      createComponent();
+
+      const categories = component.filteredAiSymbolCategories();
+      expect(categories[0].category).toBe(AutocountAICategory.SwitchesAndSensors);
+      expect(categories[0].classes[0].category).toBe(AutocountAICategory.SwitchesAndSensors);
+    });
+
+    it('should squash ScheduleCategory.OutletsAndReceptacles to AutocountAICategory.OutletsAndReceptacles', () => {
+      const aiSymbols: AISymbol[] = [
+        { id: '1', name: 'Outlet A', category: ScheduleCategory.OutletsAndReceptacles as any, iconUrl: 'url1' },
+      ];
+      jest.spyOn(autocountApi, 'AISymbols').mockImplementation(signal(aiSymbols));
+
+      createComponent();
+
+      const categories = component.filteredAiSymbolCategories();
+      expect(categories[0].category).toBe(AutocountAICategory.OutletsAndReceptacles);
+      expect(categories[0].classes[0].category).toBe(AutocountAICategory.OutletsAndReceptacles);
+    });
+
+    it('should use schedule category translation key when category is only in ScheduleCategory', () => {
+      const aiSymbols: AISymbol[] = [
+        { id: '1', name: 'Light A', category: ScheduleCategory.ScheduleLightingFixtures as any, iconUrl: 'url1' },
+      ];
+      jest.spyOn(autocountApi, 'AISymbols').mockImplementation(signal(aiSymbols));
+
+      createComponent();
+
+      const categories = component.filteredAiSymbolCategories();
+      expect(categories[0].categoryLabel).toBe(
+        `autoCount.scheduleCategories.${ScheduleCategory.ScheduleLightingFixtures}`
+      );
     });
 
     it('should update editingClass reference when symbols are reloaded', () => {
@@ -545,7 +585,7 @@ describe('AiSymbolsLibraryComponent', () => {
       createComponent();
       component.isMoveMenuOpen = true;
 
-      component.moveSelectedClassesToCategory(ScheduleCategory.ConduitsAndRaceways);
+      component.moveSelectedClassesToCategory(AutocountAICategory.ConduitsAndRaceways);
 
       expect(autocountApi.patchAISymbols).not.toHaveBeenCalled();
       expect(component.isMoveMenuOpen).toBe(false);
@@ -574,11 +614,11 @@ describe('AiSymbolsLibraryComponent', () => {
         },
       ]);
 
-      component.moveSelectedClassesToCategory(ScheduleCategory.Pipes);
+      component.moveSelectedClassesToCategory(AutocountAICategory.Pipes);
 
       expect(autocountApi.patchAISymbols).toHaveBeenCalledWith({
         symbolsIds: ['1', '2'],
-        category: ScheduleCategory.Pipes,
+        category: AutocountAICategory.Pipes,
       });
       expect(component.isMoveMenuOpen).toBe(false);
     });

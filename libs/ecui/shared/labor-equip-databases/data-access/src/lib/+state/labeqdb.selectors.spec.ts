@@ -35,13 +35,13 @@ describe('LabEqDbs Selectors', () => {
       lastModified
     });
     const createLabEqTrade = (
-      id: string, 
+      id: string,
       databaseId: string,
       code: string = '',
       name: string = '',
       isDeleted: boolean = false,
       lastModified: Date = new Date()
-      ): LabEqTradeDto => ({
+    ): LabEqTradeDto => ({
       id,
       databaseId: databaseId,
       code,
@@ -57,14 +57,14 @@ describe('LabEqDbs Selectors', () => {
       crewMembers: CrewMember[] = [],
       isDeleted: boolean = false,
       lastModified: Date = new Date()
-      ): LabEqCrewDto => ({
-        id,
-        databaseId,
-        code,
-        name,
-        crewMembers,
-        isDeleted,
-        lastModified
+    ): LabEqCrewDto => ({
+      id,
+      databaseId,
+      code,
+      name,
+      crewMembers,
+      isDeleted,
+      lastModified
     });
     const createBlendedRateTable = (
       id: string,
@@ -74,13 +74,13 @@ describe('LabEqDbs Selectors', () => {
       rateTableBlends: RateTableBlend[] = [],
       isDeleted: boolean = false,
       lastModified: Date = new Date()
-      ): LabEqBlendedRateTableDto => ({
-        id,
-        databaseId,
-        name,
-        rateTableBlends,
-        isDeleted,
-        lastModified
+    ): LabEqBlendedRateTableDto => ({
+      id,
+      databaseId,
+      name,
+      rateTableBlends,
+      isDeleted,
+      lastModified
     });
     const labeqRateTable = (
       id: string,
@@ -93,17 +93,17 @@ describe('LabEqDbs Selectors', () => {
       userRateColumns: UserRateColumn[] = [],
       isDeleted: boolean = false,
       lastModified: Date = new Date()
-      ): LabEqRateTableDto => ({
-        id,
-        databaseId,
-        name,
-        currency,
-        multiplier,
-        notes,
-        baseRateColumns,
-        userRateColumns,
-        isDeleted,
-        lastModified
+    ): LabEqRateTableDto => ({
+      id,
+      databaseId,
+      name,
+      currency,
+      multiplier,
+      notes,
+      baseRateColumns,
+      userRateColumns,
+      isDeleted,
+      lastModified
     });
     const labeqRateTableMember = (
       id: string,
@@ -115,16 +115,16 @@ describe('LabEqDbs Selectors', () => {
       userRates: MemberUserRate[] = [],
       isDeleted: boolean = false,
       lastModified: Date = new Date()
-      ): LabEqRateTableMemberDto => ({
-        id,
-        databaseId,
-        rateTableId,
-        tradeId,
-        hidden,
-        memberBaseRates: baseRates,
-        memberUserRates: userRates,
-        isDeleted,
-        lastModified
+    ): LabEqRateTableMemberDto => ({
+      id,
+      databaseId,
+      rateTableId,
+      tradeId,
+      hidden,
+      memberBaseRates: baseRates,
+      memberUserRates: userRates,
+      isDeleted,
+      lastModified
     });
 
     storeState = {
@@ -143,7 +143,7 @@ describe('LabEqDbs Selectors', () => {
             'PRODUCT-CCC1'
           )
         ],
-        selectedDbId: 'PRODUCT-BBB',        
+        selectedDbId: 'PRODUCT-BBB',
         databaseError: ERROR_MSG,
         loadedLaborDatabases: true,
         createdDb: undefined,
@@ -213,7 +213,7 @@ describe('LabEqDbs Selectors', () => {
         updatedRateTableMemberError: undefined,
         deletedRateTableMemberId: undefined
       }
-    };    
+    };
   });
 
   it('getAllLabEqDbs() should return the list of LabEqDbs', () => {
@@ -263,7 +263,7 @@ describe('LabEqDbs Selectors', () => {
       }
     };
     result = LabEqDbsQuery.getCreatedDb(storeState);
-    expect(result.id).toBe('PRODUCT-AAA');    
+    expect(result.id).toBe('PRODUCT-AAA');
   });
 
   it("getCreatedDbId() should return the current 'created' item id", () => {
@@ -277,30 +277,30 @@ describe('LabEqDbs Selectors', () => {
       }
     };
     result = LabEqDbsQuery.getCreatedDbId(storeState);
-    expect(result).toBe('PRODUCT-AAA');    
+    expect(result).toBe('PRODUCT-AAA');
   });
 
   describe("Trades",()=>{
     it('getAllTrades() should return the list of trades', () => {
       const results = LabEqDbsQuery.getAllTrades(storeState);
       const tradeId = getTradesId(results[1]);
-  
+
       expect(results.length).toBe(3);
       expect(tradeId).toBe('TRADEID2');
     });
 
     it("getTradesLoaded() should return the current ' trades loaded' status", () => {
       const result = LabEqDbsQuery.getTradesLoaded(storeState);
-  
+
       expect(result).toBe(true);
     });
 
     it("getTradesError() should return the current 'error' storeState", () => {
       const result = LabEqDbsQuery.getTradesError(storeState);
-  
+
       expect(result).toBe(ERROR_MSG);
     });
-  
+
     it("getUpdateTradeError() should return the current 'updatederror' storeState", () => {
       let result = LabEqDbsQuery.getUpdateTradeError(storeState);
       expect(result).toBeUndefined();
@@ -311,12 +311,12 @@ describe('LabEqDbs Selectors', () => {
           updatedTradeError: { LabEqTrade: LabEqTrade, error: 'error' }
         }
       };
-  
+
       result = LabEqDbsQuery.getUpdateTradeError(storeState);
       expect(result.error).toBe('error');
       expect(result.LabEqTrade).toBe(LabEqTrade);
     });
-  
+
     it("getCreatedTrade() should return the current 'created' item", () => {
       let result = LabEqDbsQuery.getCreatedTrade(storeState);
       expect(result).toBeUndefined();
@@ -328,9 +328,9 @@ describe('LabEqDbs Selectors', () => {
         }
       };
       result = LabEqDbsQuery.getCreatedTrade(storeState);
-      expect(result.id).toBe('TRADEID1');    
+      expect(result.id).toBe('TRADEID1');
     });
-  
+
     it("getCreatedTradeId() should return the current 'created' TRADE id", () => {
       let result = LabEqDbsQuery.getCreatedTradeId(storeState);
       expect(result).toBeUndefined();
@@ -342,7 +342,7 @@ describe('LabEqDbs Selectors', () => {
         }
       };
       result = LabEqDbsQuery.getCreatedTradeId(storeState);
-      expect(result).toBe('TRADEID1');    
+      expect(result).toBe('TRADEID1');
     });
     it("getUpdatedTrade() should return the current 'updated' item", () => {
       let result = LabEqDbsQuery.getUpdatedTrade(storeState);
@@ -354,7 +354,7 @@ describe('LabEqDbs Selectors', () => {
         }
       };
       result = LabEqDbsQuery.getUpdatedTrade(storeState);
-      expect(result.id).toBe('TRADEID1');    
+      expect(result.id).toBe('TRADEID1');
     });
     it("getDeletedTrade() should return the current 'deleted' item", () => {
       let result = LabEqDbsQuery.getDeletedTrade(storeState);
@@ -366,7 +366,7 @@ describe('LabEqDbs Selectors', () => {
         }
       };
       result = LabEqDbsQuery.getDeletedTrade(storeState);
-      expect(result).toBe('TRADEID1');    
+      expect(result).toBe('TRADEID1');
     });
   })
 

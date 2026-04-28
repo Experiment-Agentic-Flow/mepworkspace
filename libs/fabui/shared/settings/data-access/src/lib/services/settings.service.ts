@@ -29,22 +29,14 @@ export class SettingsService {
     return this.httpClient.post<Workshop>(`${this.dataAccessConfig.corsaApiUrl}/workshop`, request, options);
   }
 
-  updateWorkshop(id: string, request: { name: string }, apiMessagesContext?: string): Observable<Workshop> {
-    // Leave this alert in until the PATCH endpoint is implemented, to avoid confusion about the fact that the name change won't be persisted.
-    alert('Note that Workshop update is currently not supported by the API.');
-    const options = this.buildContextOptions(apiMessagesContext);
-    return this.httpClient.put<Workshop>(`${this.dataAccessConfig.corsaApiUrl}/workshop/${id}`, request, options);
-  }
-
   patchWorkshopName(id: string, name: string, apiMessagesContext?: string): Observable<Workshop> {
-    const patch = [createReplaceJsonPatchOperation('name', name)];
+    const patch = { operations: [createReplaceJsonPatchOperation('name', name)] };
     const options = {
       ...this.buildContextOptions(apiMessagesContext),
       headers: {
         'Content-Type': JSON_PATCH_CONTENT_TYPE,
       },
     };
-
     return this.httpClient.patch<Workshop>(`${this.dataAccessConfig.corsaApiUrl}/workshop/${id}`, patch, options);
   }
 

@@ -12,7 +12,7 @@ import { EstimateItemService } from '../../services/estimate-items.service';
 import {
   EstimateItemsSelected,
   SelectEstimateItems,
-  SelectEstimateItemsError
+  SelectEstimateItemsError,
 } from './estimate-items.actions';
 import { EstimateItemsEffects } from './estimate-items.effects';
 
@@ -31,7 +31,7 @@ describe('EstimateItemsEffects', () => {
     getByEstimateId() {},
     addEstimateItems() {
       return of();
-    }
+    },
   };
 
   beforeEach(() => {
@@ -48,7 +48,7 @@ describe('EstimateItemsEffects', () => {
   });
 
   describe('selectEstimateItems$', () => {
-    it('should work', () => {
+    it('should emit EstimateItemsSelected when getByEstimateId succeeds', () => {
       const serviceStub = TestBed.inject(EstimateItemService);
       spyOn(serviceStub, 'getByEstimateId').and.returnValue(of([]));
 
@@ -56,7 +56,7 @@ describe('EstimateItemsEffects', () => {
       expect(effects.selectEstimateItems$).toBeObservable(hot('-a-|', { a: new EstimateItemsSelected([]) }));
     });
 
-    it('should emit an appropriate action error', () => {
+    it('should emit SelectEstimateItemsError when getByEstimateId fails', () => {
       const serviceStub = TestBed.inject(EstimateItemService);
       const response = cold('#', null, { error: 'Error' });
       spyOn(serviceStub, 'getByEstimateId').and.returnValue(response);

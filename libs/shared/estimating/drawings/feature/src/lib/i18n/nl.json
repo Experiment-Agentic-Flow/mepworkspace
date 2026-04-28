@@ -112,6 +112,7 @@
   "newDrawingList": {
     "versionTextFormat": "v{{versionNumber}}",
     "download": "Downloaden",
+    "restoreVersion": "Versie herstellen",
     "name": "Naam",
     "numberText": "Nummer",
     "versionText": "Versie",
@@ -238,14 +239,31 @@
     "automateTakeoffProcessCompleted": "Automatisch hoeveelheden bepalen-proces voltooid",
     "beta": "Bèta",
     "categories": {
-      "outletsAndReceptacles": "Wandcontactdozen",
-      "switchesAndSensors": "Schakelaars en sensoren",
       "communications": "Communicatie",
+      "conduitsAndRaceways": "Buizen en goten",
+      "controlsAndSensors": "Bedieningselementen en sensoren",
+      "dampers": "Dempers",
+      "ductFittings": "Luchtkanalen hulpstukken",
+      "ducts": "Luchtkanalen",
       "fireAlarm": "Brandalarm",
-      "lightingFixtures": "Nood- en uitgangsborden",
+      "fireProtectionSystems": "Brandbeveiligingssystemen",
+      "insulation": "Isolatie",
+      "lightingFixtures": "Verlichtingsarmaturen",
+      "mechanicalEquipment": "Werktuigbouwkundige apparatuur",
       "motorizedAndHVACEquipment": "Gemotoriseerd en HVAC-apparatuur",
       "motorsAndControls": "Motoren en bedieningselementen",
-      "powerDistributionEquipment": "Apparatuur voor stroomdistributie"
+      "outletsAndReceptacles": "Wandcontactdozen",
+      "pipeFittings": "Leidingwerk hulpstukken",
+      "pipes": "Leidingen",
+      "plumbingFixtures": "Sanitaire toestellen",
+      "powerDistributionEquipment": "Apparatuur voor stroomdistributie",
+      "security": "Beveiliging",
+      "switchesAndSensors": "Schakelaars en sensoren",
+      "tanksAndStorage": "Vaten en opslag",
+      "terminalUnits": "Eindunits",
+      "trapsAndDrains": "Sifonnen en afvoeren",
+      "uncategorized": "Ongecategoriseerd",
+      "valves": "Kleppen"
     }
   },
   "drawingAiScale": {
@@ -306,5 +324,12 @@
     "TrapsAndDrains": "Sifonnen en afvoeren",
     "Valves": "Kleppen",
     "Uncategorized": "Ongecategoriseerd"
+  },
+  "restoreDrawing": {
+    "title": "Versie herstellen",
+    "restoreWarning": "Als u een versie herstelt, worden de annotaties naar de geselecteerde versie verplaatst en wordt de huidige versie als een aparte tekening opgeslagen.",
+    "restoreContinueQuestion": "Weet u zeker dat u wilt doorgaan?",
+    "cancel": "Annuleren",
+    "submitButtonText": "Versie herstellen"
   }
 }

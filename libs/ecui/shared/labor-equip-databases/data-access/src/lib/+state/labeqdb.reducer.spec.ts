@@ -30,13 +30,13 @@ describe('LabEqDbs Reducer', () => {
       lastModified
     });
     createLabEqTrade = (
-      id: string, 
+      id: string,
       databaseId: string,
       code: string = '',
       name: string = '',
       isDeleted: boolean = false,
       lastModified: Date = new Date()
-      ): LabEqTradeDto => ({
+    ): LabEqTradeDto => ({
       id,
       databaseId: databaseId,
       code,
@@ -52,14 +52,14 @@ describe('LabEqDbs Reducer', () => {
       crewMembers: CrewMember[] = [],
       isDeleted: boolean = false,
       lastModified: Date = new Date()
-      ): LabEqCrewDto => ({
-        id,
-        databaseId,
-        code,
-        name,
-        crewMembers,
-        isDeleted,
-        lastModified
+    ): LabEqCrewDto => ({
+      id,
+      databaseId,
+      code,
+      name,
+      crewMembers,
+      isDeleted,
+      lastModified
     });
     createBlendedRateTable = (
       id: string,
@@ -69,13 +69,13 @@ describe('LabEqDbs Reducer', () => {
       rateTableBlends: RateTableBlend[] = [],
       isDeleted: boolean = false,
       lastModified: Date = new Date()
-      ): LabEqBlendedRateTableDto => ({
-        id,
-        databaseId,
-        name,
-        rateTableBlends,
-        isDeleted,
-        lastModified
+    ): LabEqBlendedRateTableDto => ({
+      id,
+      databaseId,
+      name,
+      rateTableBlends,
+      isDeleted,
+      lastModified
     });
     createLabeqRateTable = (
       id: string,
@@ -89,17 +89,17 @@ describe('LabEqDbs Reducer', () => {
       userRateColumns: UserRateColumn[] = [],
       isDeleted: boolean = false,
       lastModified: Date = new Date()
-      ): LabEqRateTableDto => ({
-        id,
-        databaseId,
-        name,
-        currency,
-        multiplier,
-        notes,
-        baseRateColumns,
-        userRateColumns,
-        isDeleted,
-        lastModified
+    ): LabEqRateTableDto => ({
+      id,
+      databaseId,
+      name,
+      currency,
+      multiplier,
+      notes,
+      baseRateColumns,
+      userRateColumns,
+      isDeleted,
+      lastModified
     });
   });
 
@@ -113,16 +113,16 @@ describe('LabEqDbs Reducer', () => {
     userRates: MemberUserRate[] = [],
     isDeleted: boolean = false,
     lastModified: Date = new Date()
-    ): LabEqRateTableMemberDto => ({
-      id,
-      databaseId,
-      rateTableId,
-      tradeId,
-      hidden,
-      memberBaseRates: baseRates,
-      memberUserRates: userRates,
-      isDeleted,
-      lastModified
+  ): LabEqRateTableMemberDto => ({
+    id,
+    databaseId,
+    rateTableId,
+    tradeId,
+    hidden,
+    memberBaseRates: baseRates,
+    memberUserRates: userRates,
+    isDeleted,
+    lastModified
   });
 
   describe('valid LabEqDbs actions ', () => {

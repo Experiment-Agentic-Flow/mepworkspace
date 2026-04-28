@@ -18,6 +18,6 @@ export class TrimbleInfoBoxComponent {
   @Input() visible: boolean;
   @Input() actionText: string;
   @Output() actionClicked: EventEmitter<any> = new EventEmitter<any>();
-  
+
   constructor() { }
 }

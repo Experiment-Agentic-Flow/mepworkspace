@@ -94,7 +94,7 @@ describe('formula', () => {
 
   it('should create formulResult', () => {
     let formulaResult = new FormulaResult(null, null, null, null);
-    
+
     expect(formulaResult.id).toBe("");
     expect(formulaResult.name ).toBe("");
     expect(formulaResult.value ).toBe(0);
@@ -132,7 +132,7 @@ describe('formula', () => {
 
     formulaMetaDataDefError.hasDefinitionError = false;
     info = FormulaMetaData.getIconInfo('Wall Length', formulaMetaDataDefError);
-    
+
     const formulaMetaData = new FormulaMetaData();
     formulaMetaData.hasDefinitionError = true;
 
@@ -165,15 +165,15 @@ describe('formula', () => {
     val1.variablesUsed = [];
     val2.variablesUsed = [];
     val1.formulasUsed = [];
-    val2.formulasUsed = [];    
+    val2.formulasUsed = [];
     val1.errors = [];
-    val2.errors = [];    
+    val2.errors = [];
 
     expect(val1.isSame(val2)).toBe(true);
 
     val2.errors = [ "error"];
     expect(val1.isSame(val2)).toBe(false);
-    
+
     val2.errors = [];
     val2.formulasUsed = [ "formula"];
     expect(val1.isSame(val2)).toBe(false);
@@ -184,27 +184,27 @@ describe('formula', () => {
 
     val2.variablesUsed = [];
     val2.isProcedure = false;
-    expect(val1.isSame(val2)).toBe(false);    
-  });  
+    expect(val1.isSame(val2)).toBe(false);
+  });
 
   it('should isAutoFormulaId', () => {
     let id = Formula.composeAutoFormulaId("ft");
     expect(Formula.isAutoFormulaId(id)).toBe(true);
     id = Guid.create().toString();
     expect(Formula.isAutoFormulaId(id)).toBe(false);
-  });  
- 
+  });
+
   it('should isAutoFormula', () => {
     const formula = new Formula();
     formula.id = Formula.composeAutoFormulaId("ft");
-    
+
     expect(Formula.isAutoFormula(formula)).toBe(true);
-  });  
+  });
 
   it('should composeAutoFormulaId', () => {
     const id = Formula.composeAutoFormulaId("ft");
-    
+
     expect(id.startsWith(Formula.autoformulaIdPrefix)).toBe(true);
-  }); 
+  });
 
 });

@@ -87,7 +87,7 @@ describe('Costtypes Selectors', () => {
             new Date(),
             '',
             '',
-            '',            
+            '',
             0,
             0,
             0,

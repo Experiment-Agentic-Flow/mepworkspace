@@ -16,12 +16,12 @@ export class CostLibrariesComponent {
   alertMessage: string;
   showAlert = false;
   @Output() loaderStatus = new EventEmitter<{ showLoader: boolean }>();
-  
+
   constructor(private router: Router, private translation: TranslocoService, private route: ActivatedRoute) {
     this.notFound = this.translation.translate('costLibrary.costLibraryNotFound');
     this.timeOut = this.translation.translate('costLibrary.timeOut');
     this.alertMessage = this.translation.translate('costLibrary.alertMessage');
-   if (this.route) {
+    if (this.route) {
       this.isNotFound = this.route.snapshot.queryParamMap.get('isNotFound') === 'true' ? true : false;
       this.isTimeOut = this.route.snapshot.queryParamMap.get('isTimeOut') === 'true' ? true : false;
     }

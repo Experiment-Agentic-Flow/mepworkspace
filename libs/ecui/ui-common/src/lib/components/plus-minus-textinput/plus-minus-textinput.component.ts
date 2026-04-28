@@ -7,163 +7,167 @@ import { FormsModule } from "@angular/forms";
 import { TextInputErrorComponent } from "../textinput/text-input-error/textinput-error.component";
 
 @Component({
-    selector: "plusminus-text-input",
-    templateUrl: "./plus-minus-textinput.component.html",
-    styleUrls: [
-        "./../textinput/textinput.component.css",
-        "./plus-minus-textinput.component.scss"
-    ],
-    imports: [NgClass, FormsModule, NgStyle, TextInputErrorComponent]
+  selector: "plusminus-text-input",
+  templateUrl: "./plus-minus-textinput.component.html",
+  styleUrls: [
+    "./../textinput/textinput.component.css",
+    "./plus-minus-textinput.component.scss"
+  ],
+  imports: [NgClass, FormsModule, NgStyle, TextInputErrorComponent]
 })
 export class PlusMinusTextInputComponent extends TextInputComponent implements AfterViewInit {
-    @Input() unitTextForNumber: string;
-    @Input() inputDisabled: boolean;
-    @Input() plusButtonDisabled: boolean;
-    @Input() minusButtonDisabled: boolean;
-    @Input() incrementBy: number;
-    @Input() incrementalMaxValue: number;
-    @Input() marginLeft: String= '30px';
-    @Input() labelPositionChange = false;
-    @Input() border: string;
-    @Output() onClickPlusEvent = new EventEmitter<any>();
-    @Output() onClickMinusEvent = new EventEmitter<any>();
-    @Output() index = new EventEmitter<any>();
-    @Output() keyup = new EventEmitter<any>();
-    @Output() onFocusOutEvent = new EventEmitter<any>();
+  @Input() unitTextForNumber: string;
+  @Input() inputDisabled: boolean;
+  @Input() plusButtonDisabled: boolean;
+  @Input() minusButtonDisabled: boolean;
+  @Input() incrementBy: number;
+  @Input() incrementalMaxValue: number;
+  @Input() marginLeft: String = '30px';
+  @Input() labelPositionChange = false;
+  @Input() border: string;
+  @Output() onClickPlusEvent = new EventEmitter<any>();
+  @Output() onClickMinusEvent = new EventEmitter<any>();
+  @Output() index = new EventEmitter<any>();
+  @Output() keyup = new EventEmitter<any>();
+  @Output() onFocusOutEvent = new EventEmitter<any>();
 
-    public increment: number;
+  public increment: number;
 
-    constructor(changeDetectionRef: ChangeDetectorRef, clipboard: SpreadsheetClipboard) {
-        super(changeDetectionRef, clipboard);
-        if (this.maxLength === undefined) {
-            this.maxLength = 15;
-        }
-
-        this.increment = 1;
+  constructor(changeDetectionRef: ChangeDetectorRef, clipboard: SpreadsheetClipboard) {
+    super(changeDetectionRef, clipboard);
+    if (this.maxLength === undefined) {
+      this.maxLength = 15;
     }
 
-    onClickPlus(event) {
-        let numberValue = this.textInput.floatingPointValue;
-        let minimumValue = this.textInput?.numberMinimumValue;
-        let maximumValue = this.textInput?.numberMaximumValue;
-        let hasMinimum = minimumValue != undefined;
-        let hasMaximum = maximumValue != undefined;
+    this.increment = 1;
+  }
 
-        //for duration logic in project creation wizard
-        if (this.incrementBy !== undefined) {
-            if (numberValue <= 11) {
-                this.increment = 1;
-            } else if (numberValue > 11) {
-                this.increment = this.incrementBy;
-            }
-        }
-        if (isNaN(numberValue))
-            numberValue = 0;
+  onClickPlus(event) {
+    let numberValue = this.textInput.floatingPointValue;
+    let minimumValue = this.textInput?.numberMinimumValue;
+    let maximumValue = this.textInput?.numberMaximumValue;
+    let hasMinimum = minimumValue != undefined;
+    let hasMaximum = maximumValue != undefined;
 
-        const newValue = numberValue + this.increment;
+    //for duration logic in project creation wizard
+    if (this.incrementBy !== undefined) {
+      if (numberValue <= 11) {
+        this.increment = 1;
+      } else if (numberValue > 11) {
+        this.increment = this.incrementBy;
+      }
+    }
+    if (isNaN(numberValue)) {
+      numberValue = 0;
+    }
 
-        if (!hasMaximum || newValue <= maximumValue) {
-            this.textInput.setValueDirect(newValue);
-            this.textInput.commitChanges();
-        } else if(hasMaximum && newValue <= this.incrementalMaxValue) {
-            this.textInput.setValueDirect(newValue);
-            this.textInput.commitChanges();
-            this.textInput.errorCode = "fieldMustBeNumericGreaterThan";
-        }
+    const newValue = numberValue + this.increment;
 
-        if (hasMaximum && newValue > maximumValue ||
+    if (!hasMaximum || newValue <= maximumValue) {
+      this.textInput.setValueDirect(newValue);
+      this.textInput.commitChanges();
+    } else if (hasMaximum && newValue <= this.incrementalMaxValue) {
+      this.textInput.setValueDirect(newValue);
+      this.textInput.commitChanges();
+      this.textInput.errorCode = "fieldMustBeNumericGreaterThan";
+    }
+
+    if (hasMaximum && newValue > maximumValue ||
             hasMinimum && newValue < minimumValue) {
 
-            if (hasMaximum && hasMinimum)
-                this.textInput.errorCode = "fieldMustBeNumericInRange";
-            else if (hasMinimum)
-                this.textInput.errorCode = "fieldMustBeNumericGreaterThan";
-            else
-                this.textInput.errorCode = "fieldMustBeNumericLessThan";
+      if (hasMaximum && hasMinimum) {
+        this.textInput.errorCode = "fieldMustBeNumericInRange";
+      } else if (hasMinimum) {
+        this.textInput.errorCode = "fieldMustBeNumericGreaterThan";
+      } else {
+        this.textInput.errorCode = "fieldMustBeNumericLessThan";
+      }
 
-            this.textInput.errorArgs = { minimumValue: minimumValue, maximumValue: maximumValue };
-        }
-
-        this.textInput.focused = true;
-        this.onClickPlusEvent.emit();
+      this.textInput.errorArgs = { minimumValue: minimumValue, maximumValue: maximumValue };
     }
 
-    onClickMinus(event) {
-        let numberValue = this.textInput.floatingPointValue;
-        let minimumValue = this.textInput?.numberMinimumValue;
-        let hasMinimum = minimumValue != undefined;
+    this.textInput.focused = true;
+    this.onClickPlusEvent.emit();
+  }
 
-        //for duration logic in project creation wizard
-        if (this.incrementBy !== undefined) {
-            if (numberValue <= 12) {
-                this.increment = 1;
-            } else if (numberValue > 11) {
-                this.increment = this.incrementBy;
-            }
-        }
+  onClickMinus(event) {
+    let numberValue = this.textInput.floatingPointValue;
+    let minimumValue = this.textInput?.numberMinimumValue;
+    let hasMinimum = minimumValue != undefined;
 
-        if (isNaN(numberValue))
-            numberValue = 0;
-
-        const newValue = numberValue - this.increment;
-
-        if (!hasMinimum || newValue >= minimumValue) {
-            this.textInput.setValueDirect(newValue);
-            this.textInput.commitChanges();
-        }
-
-        this.textInput.focused = true;
-        this.onClickMinusEvent.emit();
+    //for duration logic in project creation wizard
+    if (this.incrementBy !== undefined) {
+      if (numberValue <= 12) {
+        this.increment = 1;
+      } else if (numberValue > 11) {
+        this.increment = this.incrementBy;
+      }
     }
 
-    onFocus() {
-        this.textInput.focused = true;
-    }
-    onFocusOut() {
-        this.textInput.focused = false;
+    if (isNaN(numberValue)) {
+      numberValue = 0;
     }
 
-    onKeyUp(event: KeyboardEvent) {
-        //if (event.keyCode <= Key.Delete)
-        //    console.log(`ti(${this.id}).onKeyUp: ${event.keyCode}`);
-        if (event.key === KeyboardEventKey.Enter || event.key === KeyboardEventKey.Space) {
-            if (this.textInput.validatorBlur && this.textInput.validatorBlur())
-                this.textInput.commitChanges();
-            this.index.emit(this.textInput.value);
-        }
+    const newValue = numberValue - this.increment;
+
+    if (!hasMinimum || newValue >= minimumValue) {
+      this.textInput.setValueDirect(newValue);
+      this.textInput.commitChanges();
     }
 
-    onKeyUpPlus(event: KeyboardEvent) {
-        if ((event.key === KeyboardEventKey.Enter) && !this.plusButtonDisabled) {
-            this.onClickPlus(event);
-        }
-    }
+    this.textInput.focused = true;
+    this.onClickMinusEvent.emit();
+  }
 
-    onKeyUpMinus(event: KeyboardEvent) {
-        if ((event.key === KeyboardEventKey.Enter) && !this.minusButtonDisabled) {
-            this.onClickMinus(event);
-        }
-    }
+  onFocus() {
+    this.textInput.focused = true;
+  }
+  onFocusOut() {
+    this.textInput.focused = false;
+  }
 
-    onButtonKeyPress(event: KeyboardEvent) {
-        if ((event.key === KeyboardEventKey.Enter || event.key === KeyboardEventKey.Space)) {
-            event.stopPropagation();
-            event.preventDefault();
-        }
+  onKeyUp(event: KeyboardEvent) {
+    //if (event.keyCode <= Key.Delete)
+    //    console.log(`ti(${this.id}).onKeyUp: ${event.keyCode}`);
+    if (event.key === KeyboardEventKey.Enter || event.key === KeyboardEventKey.Space) {
+      if (this.textInput.validatorBlur && this.textInput.validatorBlur()) {
+        this.textInput.commitChanges();
+      }
+      this.index.emit(this.textInput.value);
     }
+  }
 
-    // Don't define onFocusOut unless it needs to override TextInputComponent's
-
-    numericOnlyKeyPress(event: KeyboardEvent): boolean {
-        const patt = /^([0-9])$/;
-        const result = patt.test(event.key);
-        return result;
+  onKeyUpPlus(event: KeyboardEvent) {
+    if ((event.key === KeyboardEventKey.Enter) && !this.plusButtonDisabled) {
+      this.onClickPlus(event);
     }
+  }
 
-    numericOnlyPaste(event: ClipboardEvent): boolean {
-        const patt = /^([0-9])$/;
-        const result = patt.test(event.clipboardData.getData('text/plain'));
-        return result;
+  onKeyUpMinus(event: KeyboardEvent) {
+    if ((event.key === KeyboardEventKey.Enter) && !this.minusButtonDisabled) {
+      this.onClickMinus(event);
     }
+  }
+
+  onButtonKeyPress(event: KeyboardEvent) {
+    if ((event.key === KeyboardEventKey.Enter || event.key === KeyboardEventKey.Space)) {
+      event.stopPropagation();
+      event.preventDefault();
+    }
+  }
+
+  // Don't define onFocusOut unless it needs to override TextInputComponent's
+
+  numericOnlyKeyPress(event: KeyboardEvent): boolean {
+    const patt = /^([0-9])$/;
+    const result = patt.test(event.key);
+    return result;
+  }
+
+  numericOnlyPaste(event: ClipboardEvent): boolean {
+    const patt = /^([0-9])$/;
+    const result = patt.test(event.clipboardData.getData('text/plain'));
+    return result;
+  }
 }
 

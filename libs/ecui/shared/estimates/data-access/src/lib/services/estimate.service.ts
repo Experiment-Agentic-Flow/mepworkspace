@@ -1,5 +1,5 @@
 import { Injectable, Inject } from '@angular/core';
-import { HttpClient, HttpHeaders  } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { MEPEstimateDto, CreateMEPEstimateDto } from '../models/dto/estimate';
 import { ESTIMATE_DATA_BASE_URI } from "@hcworkspace/shared/estimating/estimates/tokens";
@@ -38,7 +38,7 @@ export class EstimateService {
 
   private get getHeaders(): HttpHeaders {
     const languageId = localStorage.getItem('languageId');
-    this.headers = this.headers.set('Accept-Language', languageId? languageId:'en-US');
+    this.headers = this.headers.set('Accept-Language', languageId ? languageId : 'en-US');
     return this.headers;
   }
 }

@@ -1,3 +1,4 @@
+import { SlicePipe } from '@angular/common';
 import {
   CUSTOM_ELEMENTS_SCHEMA,
   ChangeDetectionStrategy,
@@ -26,7 +27,7 @@ interface ShopStructureWorkshopItem {
 @Component({
   selector: 'fabui-shop-structure',
   standalone: true,
-  imports: [TranslocoModule],
+  imports: [TranslocoModule, SlicePipe],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './shop-structure.component.html',
   styleUrl: './shop-structure.component.scss',
@@ -67,10 +68,6 @@ export class ShopStructureComponent implements OnInit {
     });
 
     this.settingsFacade.createWorkshopFailure$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(({ isConflict }) => {
-      this.handleWorkshopMutationFailure(isConflict);
-    });
-
-    this.settingsFacade.updateWorkshopFailure$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(({ isConflict }) => {
       this.handleWorkshopMutationFailure(isConflict);
     });
 
@@ -157,7 +154,7 @@ export class ShopStructureComponent implements OnInit {
     this.working.set(true);
     this.pendingWorkshopIndex.set(index);
     this.conflictWorkshopIndex.set(null);
-    this.settingsFacade.updateWorkshop(workshop.workshopId, { name: nextName }, 'settings.workshop-update');
+    this.settingsFacade.patchWorkshopName(workshop.workshopId, nextName, 'settings.workshop-patch');
   }
 
   cancelWorkshopEdit(index: number): void {
