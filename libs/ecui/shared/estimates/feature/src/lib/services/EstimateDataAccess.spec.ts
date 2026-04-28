@@ -396,30 +396,12 @@ describe(EstimateDataAccess.name, () => {
     subject = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
     subject.updateItem(TypeId.WbsItem, wbsItem, "name", trackableChangeUpdate, ChangeMethod.RowUpdate);
 
-    describe('stripGrossFields', () => {
-      it('should strip gross fields', () => {
-        let subject = new EstimateItem(estimate, '1');
-        subject.grossTotal = 11;
-        subject.grossUnitCost = 22;
-        let costItem = subject.createCostItem(new CostType(estimate, '2', 'Labor', 'Labor'));
-        costItem.grossTotal = 33;
-        costItem.grossUnitCost = 44;
+    trackableChangeUpdate = new TrackableChangeUpdate("wbsId", "wbsId", WbsItem.typeId, "name");
+  });
 
-        let stripped = EstimateDataAccess.stripGrossFields(subject);
-        costItem = stripped.costItemsByCode['Labor'];
-
-        expect(stripped.grossTotal).toBeUndefined();
-        expect(stripped.grossUnitCost).toBeUndefined();
-
-        expect(costItem.grossTotal).toBeUndefined();
-        expect(costItem.grossUnitCost).toBeUndefined();
-      });
-    });
-
-
-    it('should batch delete', () => {
-        let subject = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
-        expect(subject).toBeDefined();
+  it('should delete WbsItemIntersects', () => {
+    let subject = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
+    expect(subject).toBeDefined();
 
     const wbsItem = new WbsItem(estimate, 'wbsId', 'wbsCode', 'wbsName');
     subject.deleteItem(TypeId.WbsItem, wbsItem, ChangeMethod.RowDelete);
@@ -708,6 +690,26 @@ describe(EstimateDataAccess.name, () => {
       });
 
       expect(errorCaught).toBeTruthy();
+    });
+  });
+  
+  describe('stripGrossFields', () => {
+    it('should strip gross fields', () => {
+      let subject = new EstimateItem(estimate, '1');
+      subject.grossTotal = 11;
+      subject.grossUnitCost = 22;
+      let costItem = subject.createCostItem(new CostType(estimate, '2', 'Labor', 'Labor'));
+      costItem.grossTotal = 33;
+      costItem.grossUnitCost = 44;
+
+      let stripped = EstimateDataAccess.stripGrossFields(subject);
+      costItem = stripped.costItemsByCode['Labor'];
+
+      expect(stripped.grossTotal).toBeUndefined();
+      expect(stripped.grossUnitCost).toBeUndefined();
+
+      expect(costItem.grossTotal).toBeUndefined();
+      expect(costItem.grossUnitCost).toBeUndefined();
     });
   });
 });
