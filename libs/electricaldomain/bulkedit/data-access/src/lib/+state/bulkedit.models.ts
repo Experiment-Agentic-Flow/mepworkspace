@@ -68,6 +68,7 @@ export interface BulkEditColumnOptions {
   calculateFilterExpression?: (filterValue: any, selectedFilterOperation: string | null, target: string) => any;
   setCellValue?: (newData: any, value: any, currentRowData: any) => void;
   alignment?: 'left' | 'center' | 'right'; // Optional: align column content width numbers to be centralized
+  editorOptions?: Record<string, any>;
 }
 
 export interface BulkEditGridOptions {
@@ -185,6 +186,7 @@ export interface DisplayableViewCable extends ViewCable {
   displayableInGroundProperties?: DisplayableInGroundProperties | null;
   displayableConfiguration?: DisplayableConfiguration | null;
   displayableConduitTrunkingMaterial?: DisplayableConduitTrunkingMaterial | null;
+  displayableParallelCablesSettings?: DisplayableParallelCablesSettings | null;
 }
 
 export interface DisplayableCableType {
@@ -248,6 +250,10 @@ export interface DisplayableConduitTrunkingMaterial {
   conduitTrunkingMaterialDisplayName?: string | null;
 }
 
+export interface DisplayableParallelCablesSettings {
+  isSpacedMoreThanTwoAvailable?: boolean | null;
+}
+
 /**
  * Cached cable options for a bulk-edit row.
  * The stateHash is a fingerprint of the ViewCable currentState
@@ -295,6 +301,7 @@ export interface ViewCablePatch {
   } | null;
   euroClassification?: CableEuroClassification | null;
   inGroundProperties?: { depthOfLay?: number | null; soilThermalResistivity?: number | null } | null;
+  parallelCablesSettings?: { noInParallel?: number | null; isSpacedMoreThanTwo?: boolean | null } | null;
 }
 
 // Request body for PATCH batchupdate/{projectId}
