@@ -1,5 +1,54 @@
-@use 'trimbleThemes/theme.scss' as *;
+@use 'trimbleThemes/core/colors.scss' as *;
+@use 'trimbleThemes/core/font.scss' as *;
 
 .matching-comparison-step-container {
-  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  gap: 16px;
+}
+
+.comparison-summary-title {
+  font-weight: $font-weight-bold;
+  font-size: $font-size-large;
+  line-height: 32px;
+  color: $col_neutral_gray_10;
+  margin-left: 16px;
+  margin-top: 20px;
+}
+
+.matching-comparison-step-grid {
+  flex: 1;
+  min-height: 0;
+
+  .status-cell {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+    span {
+      font-weight: $font-weight-semi-bold;
+
+      &.new {
+        color: $col_green_dark;
+      }
+
+      &.updated {
+        color: $col_yellow_dark;
+      }
+
+      &.unchanged {
+        color: $col_neutral_gray_6;
+      }
+    }
+
+    .status-changes-count {
+      color: $col_neutral_gray_6;
+      font-weight: $font-weight-regular;
+    }
+  }
+
+  ::ng-deep .dx-datagrid.dx-gridbase-container .dx-datagrid-content tr.dx-data-row {
+    height: 48px;
+  }
 }

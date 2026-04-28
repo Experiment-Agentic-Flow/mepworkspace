@@ -81,6 +81,8 @@ export class FileProcessingStepHeaderComponent implements OnInit {
   private readonly discardDropdown = viewChild<ElementRef>('discardDropdown');
   readonly showBackButton = computed(() => this.currentStep() !== ProcessingStep.Mapping);
   readonly showStatusButtons = computed(() => this.currentStep() === ProcessingStep.Mapping);
+  readonly showComparisonSummary = computed(() => this.currentStep() === ProcessingStep.MatchingComparison);
+  readonly comparisonSummary = toSignal(this.fileProcessingFacade.comparisonResults$);
   readonly processingStepLabels = PROCESSING_STEP_LABELS;
   readonly fileJobStepStatusIcon = FILE_JOB_STEP_STATUS_ICON;
   readonly currentStepStatus = computed(() => {

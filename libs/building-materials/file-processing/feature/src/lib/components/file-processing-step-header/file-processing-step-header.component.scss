@@ -214,6 +214,34 @@
             font-size: $font-size-12 !important;
           }
         }
+
+        .summary-tag {
+          padding: 4px 8px;
+          border-radius: 8px;
+          font-size: $font-size-12;
+          font-weight: $font-weight-semi-bold;
+          line-height: 16px;
+
+          &.total-tag {
+            background: $col_neutral_gray_light;
+            color: $col_neutral_gray_10;
+          }
+
+          &.new-tag {
+            background: rgba($col_green_pale, 0.8);
+            color: $col_green_dark;
+          }
+
+          &.updated-tag {
+            background: rgba($col_yellow_pale, 0.6);
+            color: $col_yellow_dark;
+          }
+
+          &.unchanged-tag {
+            background: $col_neutral_gray_light;
+            color: $col_neutral_gray_6;
+          }
+        }
       }
 
       .required-fields-wrapper {

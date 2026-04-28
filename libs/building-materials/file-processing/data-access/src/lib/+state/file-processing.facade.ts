@@ -21,6 +21,7 @@ export class FileProcessingFacade {
   fileProcessingJobs$ = this.store.pipe(select(FileProcessingSelectors.selectFileProcessingJobs));
   fileProcessingJob$ = this.store.pipe(select(FileProcessingSelectors.selectFileProcessingJob));
   calculations$ = this.store.pipe(select(FileProcessingSelectors.selectCalculations));
+  comparisonResults$ = this.store.pipe(select(FileProcessingSelectors.selectComparisonResults));
 
   uploadFileSuccess$ = this.actions$.pipe(ofType(FileProcessingActions.uploadFileSuccess));
   uploadFileError$ = this.store.pipe(select(FileProcessingSelectors.selectUploadFileError));
@@ -111,5 +112,9 @@ export class FileProcessingFacade {
 
   confirmCalculations(fileId: string): void {
     this.store.dispatch(FileProcessingActions.confirmCalculations({ fileId }));
+  }
+
+  loadComparisonResults(fileId: string): void {
+    this.store.dispatch(FileProcessingActions.getComparisonResults({ fileId }));
   }
 }
