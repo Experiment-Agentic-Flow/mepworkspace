@@ -1,6 +1,5 @@
 import { CommonModule } from '@angular/common';
 import { Component, ElementRef, HostListener, ViewChild, computed, effect, inject, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import {
   AISymbol,
@@ -12,11 +11,19 @@ import { ScheduleCategory } from '@hcworkspace/shared/estimating/schedules/model
 import { MepEditableFieldComponent } from '@hcworkspace/shared/user-interface/mep-editable-field';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { DxTooltipModule } from 'devextreme-angular';
+import { AiSymbolsMergeClassesPopupComponent } from './ai-symbols-merge-classes-popup/ai-symbols-merge-classes-popup.component';
 import { HighlightPipe } from './highlight.pipe';
 
 @Component({
   selector: 'mep-ai-symbols-library',
-  imports: [CommonModule,  TranslocoModule, HighlightPipe, DxTooltipModule, MepEditableFieldComponent],
+  imports: [
+    CommonModule,
+    TranslocoModule,
+    HighlightPipe,
+    DxTooltipModule,
+    MepEditableFieldComponent,
+    AiSymbolsMergeClassesPopupComponent,
+  ],
   templateUrl: './ai-symbols-library.component.html',
   styleUrl: './ai-symbols-library.component.scss',
 })
@@ -113,11 +120,24 @@ export class AISymbolsLibraryComponent {
     });
   });
 
-  readonly hasCheckedClasses = computed(() => {
+  readonly canMoveSelectedClasses = computed(() => {
     return this.getCheckedClasses().length > 0;
   });
 
+  readonly canMergeSelectedClasses = computed(() => {
+    const selectedClasses = this.getCheckedClasses();
+    const hasSelectedMultipleCategories = new Set(selectedClasses.map((c) => c.category)).size > 1;
+
+    if (hasSelectedMultipleCategories) {
+      return false;
+    }
+
+    return selectedClasses.length > 1;
+  });
+
   editingClass: AISymbolClass | null = null;
+
+  readonly isMergeClassesPopupVisible = signal(false);
 
   constructor() {
     this.autocountApi.loadAISymbols();
@@ -256,7 +276,7 @@ export class AISymbolsLibraryComponent {
   }
 
   toggleMoveMenu(): void {
-    if (!this.hasCheckedClasses()) {
+    if (!this.canMoveSelectedClasses()) {
       this.isMoveMenuOpen = false;
       return;
     }
