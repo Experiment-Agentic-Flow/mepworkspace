@@ -712,6 +712,8 @@ export class EstimateChangeHelper extends ChangeHelper {
             delete costItem.grossUnitCost;
           }
         } else {
+          // this really should never happen, it would require something like { costItemsByCode: { Labor: null } } } which is 
+          // something we should not generate.           
           delete tcu.fromValues.costItemsByCode[ciKey];
         }
       });
@@ -746,10 +748,15 @@ export class EstimateChangeHelper extends ChangeHelper {
           }
 
           // catch empty cost item
-          if (CostItem.isCostItemEmpty(costItem) && costItemEstimateItem && CostItem.isCostItemEmpty(costItemEstimateItem)) {
+          if (
+            !costItem ||
+            (CostItem.isCostItemEmpty(costItem) && costItemEstimateItem && CostItem.isCostItemEmpty(costItemEstimateItem))
+          ) {
             delete tcu.toValues.costItemsByCode[ciKey];
           }
         } else {
+          // this really should never happen, it would require something like { costItemsByCode: { Labor: null } } } which is 
+          // something we should not generate. 
           delete tcu.toValues.costItemsByCode[ciKey];
         }
       });

@@ -223,7 +223,7 @@ describe('EstimateItem', () => {
         expect(viewRowEnd.groupHeaderRow.isCollapsed).toBeFalsy();
     });
 
-    it('to dto sparse', () => {
+    it('to dto sparse 2', () => {
         const recs = estimate.estimateItems.getAll();
 
         const subject = recs[0];
