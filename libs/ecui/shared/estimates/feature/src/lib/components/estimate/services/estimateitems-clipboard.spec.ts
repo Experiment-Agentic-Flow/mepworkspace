@@ -259,7 +259,7 @@ describe('EstimateItemsClipboard', () => {
     subject = new EstimateItemsClipboard(wbsLoadSaveStub, transition, viewState, undoRedoStack, translation, snackbarService, modalAdapters);
   });
 
-  describe('execute Clipboard Paste between estimates', () => {
+  describe('pasteEstimateItems', () => {
     let estimateSource: Estimate;
     let estimateDest: Estimate;
     let eiToPaste: EstimateItem;
