@@ -1,6 +1,7 @@
 import { effect, inject, Injectable, Injector } from '@angular/core';
 import { OcrSearchHighlight } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { FabricObject, FabricSearchHighlight, MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { FabricSearchHighlight, MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { fabric } from 'fabric';
 import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
 import ActiveCanvas from '../framework/+state/active-canvas';
 import Calculate from '../framework/core/calculate';
@@ -16,6 +17,11 @@ const HIGHLIGHT_STROKE_ACTIVE = 'rgb(220, 100, 0)';  // dark orange
 export class OcrSearchHighlightService {
   private readonly injector = inject(Injector);
 
+  /** Active highlight from the previous effect run — used for the proximity-pan check. */
+  private _previousActiveHighlight: OcrSearchHighlight | null = null;
+  /** Serialized form of the previous highlights array — used to detect a new search vs. navigation. */
+  private _previousHighlightsKey: string | null = null;
+
   constructor(
     private readonly sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private readonly calculate: Calculate,
@@ -28,12 +34,29 @@ export class OcrSearchHighlightService {
   }
 
   private applyHighlights(highlights: OcrSearchHighlight[], activeIndex: number): void {
+    // Compare content (not reference) to detect navigation vs. a new search.
+    // The component creates a new array on every effect run, so reference equality is unreliable.
+    const key = highlights.map((h) => h.boundingBox.join(',')).join('|');
+    const isSameSearch = key === this._previousHighlightsKey;
+    const previousActiveHighlight = isSameSearch ? this._previousActiveHighlight : null;
+
+    this._previousHighlightsKey = key;
+    this._previousActiveHighlight = activeIndex >= 0 ? (highlights[activeIndex] ?? null) : null;
+
     this.clearHighlights();
 
     if (!ActiveCanvas.backgroundCanvas?.backgroundImage || highlights.length === 0) {
       return;
     }
 
+    this.addHighlightRects(highlights, activeIndex);
+
+    if (activeIndex >= 0 && highlights[activeIndex]) {
+      this.panToHighlight(highlights[activeIndex], previousActiveHighlight);
+    }
+  }
+
+  private addHighlightRects(highlights: OcrSearchHighlight[], activeIndex: number): void {
     const img = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
 
     const rects: FabricSearchHighlight[] = highlights.map((highlight, index) => {
@@ -69,8 +92,45 @@ export class OcrSearchHighlightService {
       return rect;
     });
 
-    ActiveCanvas.backgroundCanvas.add(...(rects as unknown as FabricObject[]));
+    ActiveCanvas.backgroundCanvas.add(...rects);
     ActiveCanvas.backgroundCanvas.requestRenderAll();
+  }
+
+  private panToHighlight(
+    highlight: OcrSearchHighlight,
+    previousHighlight: OcrSearchHighlight | null,
+  ): void {
+    const [x1, y1, x2, y2] = highlight.boundingBox;
+    const tl = this.calculate.getCanvasCoordsFromOcrCoords(x1, y1);
+    const br = this.calculate.getCanvasCoordsFromOcrCoords(x2, y2);
+
+    const centerX = (tl.x + br.x) / 2;
+    const centerY = (tl.y + br.y) / 2;
+
+    if (previousHighlight) {
+      const [px1, py1, px2, py2] = previousHighlight.boundingBox;
+      const ptl = this.calculate.getCanvasCoordsFromOcrCoords(px1, py1);
+      const pbr = this.calculate.getCanvasCoordsFromOcrCoords(px2, py2);
+      const prevCenterY = (ptl.y + pbr.y) / 2;
+
+      const canvas = ActiveCanvas.backgroundCanvas;
+      // Screen distance = canvas-coord delta × zoom (pan offset cancels out in the difference)
+      const screenDist = Math.abs(centerY - prevCenterY) * canvas.getZoom();
+      const threshold = (canvas.height ?? 0) * 0.1;
+
+      if (screenDist < threshold) {
+        return;
+      }
+    }
+
+    const canvas = ActiveCanvas.backgroundCanvas;
+    const zoom = canvas.getZoom();
+    const panPoint = new fabric.Point(
+      centerX * zoom - (canvas.width ?? 0) / 2,
+      centerY * zoom - (canvas.height ?? 0) / 2,
+    );
+
+    ActiveCanvas.absolutePan(panPoint);
   }
 
   private clearHighlights(): void {
