@@ -79,120 +79,143 @@ describe(EstimateInfoComponent.name, () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  describe('component creation', () => {
+    it('should create the component', () => { // COVERAGE_ONLY
+      expect(component).toBeTruthy();
+    });
   });
 
-  it('changeName', () => {
-    component.changeName();
+  describe('changeName', () => {
+    it('should emit the updated estimate when the name changes', () => {
+      component.changeName();
 
-    const spy = spyOn(component.estimateUpdated, 'emit');
-    component.nameLogic.setValueDirect('ABC');
-    component.changeName();
+      const spy = spyOn(component.estimateUpdated, 'emit');
+      component.nameLogic.setValueDirect('ABC');
+      component.changeName();
 
-    expect(spy).toHaveBeenCalled();
-    expect(component.estimate.name).toBe('ABC');
+      expect(spy).toHaveBeenCalled();
+      expect(component.estimate.name).toBe('ABC');
+    });
   });
 
-  it('sidePanelVisible', () => {
-    component.sidePanelVisible = false;
-    component.estimate = undefined;
+  describe('sidePanelVisible', () => {
+    it('should clear validation errors when the side panel becomes visible', () => {
+      component.sidePanelVisible = false;
+      component.estimate = undefined;
 
-    component.sidePanelVisible = true;
-    expect(component.nameLogic.errorCode).toBe('');
+      component.sidePanelVisible = true;
+      expect(component.nameLogic.errorCode).toBe('');
+    });
   });
 
-  it('should initializeFromEstimate', () => {
-    const estimatesFacade = TestBed.inject(EstimatesFacade);
-    let estimate = new MEPEstimateDto();
-    estimate.id = '2';
-    estimate.name = 'project';
-    estimate.createdDate = new Date();
-    const estimateList = [];
-    estimateList.push(estimate);
-    estimate = new MEPEstimateDto();
-    estimate.id = '1';
-    estimate.name = 'new project';
-    estimate.createdDate = new Date();
-    estimateList.push(estimate);
+  describe('initialize', () => {
+    it('should load estimates and handle load errors when initialized', () => {
+      const estimatesFacade = TestBed.inject(EstimatesFacade);
+      let estimate = new MEPEstimateDto();
+      estimate.id = '2';
+      estimate.name = 'project';
+      estimate.createdDate = new Date();
+      const estimateList = [];
+      estimateList.push(estimate);
+      estimate = new MEPEstimateDto();
+      estimate.id = '1';
+      estimate.name = 'new project';
+      estimate.createdDate = new Date();
+      estimateList.push(estimate);
 
-    spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of([estimateList]) as any);
-    component.initialize();
-    expect(component.estimates.length).toBe(1);
+      spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of([estimateList]) as any);
+      component.initialize();
+      expect(component.estimates.length).toBe(1);
 
-    const loadError = new EstimateError('load', 'error');
-    const loadErrorSpy = spyOnProperty(estimatesFacade, 'error$').and.returnValue(of(loadError) as any);
-    component.initialize();
-    expect(loadErrorSpy).toHaveBeenCalled();
+      const loadError = new EstimateError('load', 'error');
+      const loadErrorSpy = spyOnProperty(estimatesFacade, 'error$').and.returnValue(of(loadError) as any);
+      component.initialize();
+      expect(loadErrorSpy).toHaveBeenCalled();
+    });
   });
 
-  it('should initializeFromEstimate', () => {
-    let estimate = new Estimate("2");
-    estimate.name = 'project';
+  describe('ngOnChanges', () => {
+    it('should initialize from the estimate input when it changes', () => {
+      let estimate = new Estimate('2');
+      estimate.name = 'project';
 
-    let changes: SimpleChanges = { estimate: new SimpleChange(undefined, estimate, true)};
+      let changes: SimpleChanges = { estimate: new SimpleChange(undefined, estimate, true)};
 
-    component.ngOnChanges(changes);
+      component.ngOnChanges(changes);
 
-    expect(component.estimateInfoData).toBeDefined();
-    expect(component.estimateInfoData.estimateDataEntryLogicRows.length).toBeGreaterThan(0);
-    expect(component.estimateInfoData.clientDataEntryLogicRows.length).toBeGreaterThan(0);
+      expect(component.estimateInfoData).toBeDefined();
+      expect(component.estimateInfoData.estimateDataEntryLogicRows.length).toBeGreaterThan(0);
+      expect(component.estimateInfoData.clientDataEntryLogicRows.length).toBeGreaterThan(0);
+    });
   });
 
-  it('should ngOnChanges', () => {
-    let estimate = new Estimate("2");
-    estimate.name = 'project';
-    component.initializeFromEstimate(estimate);
+  describe('initializeFromEstimate', () => {
+    it('should build estimate info data when initializing from an estimate', () => {
+      let estimate = new Estimate('2');
+      estimate.name = 'project';
+      component.initializeFromEstimate(estimate);
 
-    expect(component.estimateInfoData).toBeDefined();
-    expect(component.estimateInfoData.estimateDataEntryLogicRows.length).toBeGreaterThan(0);
-    expect(component.estimateInfoData.clientDataEntryLogicRows.length).toBeGreaterThan(0);
+      expect(component.estimateInfoData).toBeDefined();
+      expect(component.estimateInfoData.estimateDataEntryLogicRows.length).toBeGreaterThan(0);
+      expect(component.estimateInfoData.clientDataEntryLogicRows.length).toBeGreaterThan(0);
+    });
   });
 
-  it('get empty name', () => {
-    component.nameLogic.value = '';
-    expect(component.toolTipEstimateName).toEqual('');
+  describe('toolTipEstimateName', () => {
+    it('should return an empty string when no value is set', () => {
+      component.nameLogic.value = '';
+      expect(component.toolTipEstimateName).toEqual('');
+    });
   });
 
-
-  it('should languageChanged', () => {
-    let estimate = new Estimate("2");
-    estimate.name = 'project';
-    component.initializeFromEstimate(estimate);
-    const spy = spyOn(component.estimateInfoData, 'languageChanged');
-    component.languageChanged();
-    expect(spy).toHaveBeenCalled();
+  describe('languageChanged', () => {
+    it('should update labels and rebuild tabs when the language changes', () => {
+      let estimate = new Estimate('2');
+      estimate.name = 'project';
+      component.initializeFromEstimate(estimate);
+      const spy = spyOn(component.estimateInfoData, 'languageChanged');
+      component.languageChanged();
+      expect(spy).toHaveBeenCalled();
+    });
   });
 
-  it('validate Name on Blur', () => {
-    component.estimates = [new MEPEstimateDto()];
-    component.estimates[0].id = '2';
-    component.nameLogic.value = '';
-    component.nameLogic.validateBlur();
-    expect(component.nameLogic.errorCode).toBe('fieldIsRequired');
-    // Coverage
-    component.beginEdit();
+  describe('validateNameBlur', () => {
+    it('should mark the name as required when the value is empty', () => {
+      component.estimates = [new MEPEstimateDto()];
+      component.estimates[0].id = '2';
+      component.nameLogic.value = '';
+      component.nameLogic.validateBlur();
+      expect(component.nameLogic.errorCode).toBe('fieldIsRequired');
+      // Coverage
+      component.beginEdit();
+    });
   });
 
-  it('should check result of fieldNameToElementId', () => {
-    expect(component.fieldNameToElementId('test1')).toBe('estinfo-id:test1');
+  describe('fieldNameToElementId', () => {
+    it('should return the expected element id for a field name', () => {
+      expect(component.fieldNameToElementId('test1')).toBe('estinfo-id:test1');
+    });
   });
 
-  it('should setFocusToFieldByFieldName', () => {
-    const spy = spyOn(component['focusHelper'], 'requestFocusAndSelectOnId');
+  describe('setFocusToFieldByFieldName', () => {
+    it('should request focus for the matching field id', () => {
+      const spy = spyOn(component['focusHelper'], 'requestFocusAndSelectOnId');
 
-    component.setFocusToFieldByFieldName('test1');
-    expect(spy).toHaveBeenCalledWith('estinfo-id:test1');
+      component.setFocusToFieldByFieldName('test1');
+      expect(spy).toHaveBeenCalledWith('estinfo-id:test1');
+    });
   });
 
-  it('should handle onKeyUpName of Escape to revert the entered value', () => {
-    const event1 = { key: KeyboardEventKey.F2 } as KeyboardEvent
-    const event2 = { key: KeyboardEventKey.Escape } as KeyboardEvent
+  describe('onKeyUpName', () => {
+    it('should revert the value when Escape is pressed', () => {
+      const event1 = { key: KeyboardEventKey.F2 } as KeyboardEvent;
+      const event2 = { key: KeyboardEventKey.Escape } as KeyboardEvent;
 
-    const spy = spyOn(component.nameLogic, 'revertToOriginal');
-    component.onKeyUpName(event1);
-    expect(spy).toHaveBeenCalledTimes(0);
-    component.onKeyUpName(event2);
-    expect(spy).toHaveBeenCalledTimes(1);
+      const spy = spyOn(component.nameLogic, 'revertToOriginal');
+      component.onKeyUpName(event1);
+      expect(spy).toHaveBeenCalledTimes(0);
+      component.onKeyUpName(event2);
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
   });
 });

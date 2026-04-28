@@ -8,15 +8,15 @@ import { ConditionCriteria, ChangeType, ChangeMethod, DataType, FieldInfo, Chang
 import { Estimate, EstimateInfo } from '../../../data/Estimate';
 import { EstimateItem } from '../../../data/EstimateItem';
 import { TotalsPageItem, TotalsPageItemType } from '../../../data/totalspageitem';
-import { TotalsPageRowItem } from "../../../data/totalspagerowitem";
-import { EstimateFieldsLoader } from "../../../data/EstimateFieldsLoader";
-import { EstimateFieldInfoTemplates } from "../../../data/EstimateFieldInfoTemplates";
+import { TotalsPageRowItem } from '../../../data/totalspagerowitem';
+import { EstimateFieldsLoader } from '../../../data/EstimateFieldsLoader';
+import { EstimateFieldInfoTemplates } from '../../../data/EstimateFieldInfoTemplates';
 import { EstimateChangeHelper } from './EstimateChangeHelper';
 import { TrackableChangeDto } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { ViewConditionInfo } from '@hcworkspace/ecui/ui-common'
 import { TypeId } from '../../../data/TypeId';
 import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
-import { WbsItem } from "../../../data/WbsItem";
+import { WbsItem } from '../../../data/WbsItem';
 
 describe(EstimateChangeHelper.name, () => {
   let subject: EstimateChangeHelper;
@@ -82,286 +82,229 @@ describe(EstimateChangeHelper.name, () => {
     estimate.formulaRepository.add(formula);
   });
 
-  it('should work for estimate', () => {
-    [
-      {name: 'name', value: 'Est Name'},
-      {name: 'estimateInfo.sections.jobEstimate.jobSize', value: 1000},
-      {name: 'estimateInfo.sections.jobEstimate.jobUnit', value: 'm2'}
-    ].forEach(pair => {
-      const fieldName = pair.name;
-      const tcu = new TrackableChangeUpdate(eid, eid, Estimate.typeId, fieldName);
-      tcu.addFieldChange(fieldName, undefined, pair.value);
+  describe('toChangeModel', () => {
+    it('should work for estimate', () => {
+      [
+        {name: 'name', value: 'Est Name'},
+        {name: 'estimateInfo.sections.jobEstimate.jobSize', value: 1000},
+        {name: 'estimateInfo.sections.jobEstimate.jobUnit', value: 'm2'}
+      ].forEach(pair => {
+        const fieldName = pair.name;
+        const tcu = new TrackableChangeUpdate(eid, eid, Estimate.typeId, fieldName);
+        tcu.addFieldChange(fieldName, undefined, pair.value);
 
-      const cm = subject.toChangeModel(uid, userName, tcu);
-      expect(cm).toBeDefined();
-      expect(cm.values.length).toBe(1);
-      expect(cm.values[0].fieldName).toBe(tcu.baseChangeFieldName);
+        const cm = subject.toChangeModel(uid, userName, tcu);
+        expect(cm).toBeDefined();
+        expect(cm.values.length).toBe(1);
+        expect(cm.values[0].fieldName).toBe(tcu.baseChangeFieldName);
+      });
     });
-  });
 
-  it('should handle formatChangeMethod with ChangeMethod.Edit', () => {
-    const pairs = [
-      {typeId: Estimate.typeId, text: 'editItemByType.estimate'},
-      {typeId: TotalsPageItem.typeId, text: 'editItemByType.totalsPageItem'},
-      {typeId: EstimateItem.typeId, text: 'editItemByType.estimateItem'},
-    ];
+    it('should handle formatChangeMethod with ChangeMethod.Edit', () => {
+      const pairs = [
+        {typeId: Estimate.typeId, text: 'editItemByType.estimate'},
+        {typeId: TotalsPageItem.typeId, text: 'editItemByType.totalsPageItem'},
+        {typeId: EstimateItem.typeId, text: 'editItemByType.estimateItem'},
+      ];
 
-    pairs.forEach(pair => {
-      const fieldName = 'name';
-      const tcu = new TrackableChangeUpdate(eid, eid, pair.typeId, fieldName);
-      tcu.addFieldChange(fieldName, undefined, 'Joe');
-      tcu.changeMethod = ChangeMethod.Edit;
-      const cm = subject.toChangeModel(uid, userName, tcu);
-      expect(cm.changeMethodText).toContain(pair.text);
+      pairs.forEach(pair => {
+        const fieldName = 'name';
+        const tcu = new TrackableChangeUpdate(eid, eid, pair.typeId, fieldName);
+        tcu.addFieldChange(fieldName, undefined, 'Joe');
+        tcu.changeMethod = ChangeMethod.Edit;
+        const cm = subject.toChangeModel(uid, userName, tcu);
+        expect(cm.changeMethodText).toContain(pair.text);
+      });
     });
-  });
 
-  it('should work for estimate item', () => {
-    const ei = estimate.estimateItems.getById('1');
-    const tcu = new TrackableChangeUpdate(ei.id, ei.id, EstimateItem.typeId, undefined);
-    tcu.addFieldChange(FieldPath.nameof<EstimateItem>('takeoffUnit'), 'sqft', 'm2');
-    tcu.addFieldChange(FieldPath.nameof<EstimateItem>('takeoffQuantity'), 0, 1);
-    tcu.addFieldChange(FieldPath.nameof<EstimateItem>('takeoffQuantityMultiplier'), 1, 0);
-    tcu.addFieldChange(FieldPath.nameof<EstimateItem>('wbsItemsByCode'),
-      {wbsItemsByCode: {'code1': {code: 'code1', name: 'name1'}}},
-      {wbsItemsByCode: {'code2': {code: 'code2', name: 'name2'}}}
-    );
-    tcu.addFieldChange(FieldPath.nameof<EstimateItem>('costItemsByCode'),
-      {costItemsByCode: {'code1': {code: 'code1', quantity: 1}}},
-      {costItemsByCode: {'code2': {code: 'code2', quantity: 2}}}
-    );
+    it('should work for estimate item', () => {
+      const ei = estimate.estimateItems.getById('1');
+      const tcu = new TrackableChangeUpdate(ei.id, ei.id, EstimateItem.typeId, undefined);
+      tcu.addFieldChange(FieldPath.nameof<EstimateItem>('takeoffUnit'), 'sqft', 'm2');
+      tcu.addFieldChange(FieldPath.nameof<EstimateItem>('takeoffQuantity'), 0, 1);
+      tcu.addFieldChange(FieldPath.nameof<EstimateItem>('takeoffQuantityMultiplier'), 1, 0);
+      tcu.addFieldChange(FieldPath.nameof<EstimateItem>('wbsItemsByCode'),
+        {wbsItemsByCode: {'code1': {code: 'code1', name: 'name1'}}},
+        {wbsItemsByCode: {'code2': {code: 'code2', name: 'name2'}}}
+      );
+      tcu.addFieldChange(FieldPath.nameof<EstimateItem>('costItemsByCode'),
+        {costItemsByCode: {'code1': {code: 'code1', quantity: 1}}},
+        {costItemsByCode: {'code2': {code: 'code2', quantity: 2}}}
+      );
 
-    let cm = subject.toChangeModel(uid, userName, tcu);
-    expect(cm.values.find(v => v.fieldName == "takeoffUnit")).toBeTruthy();
-    (subject as any).load(new ChangeHistoryRow(), cm);
+      let cm = subject.toChangeModel(uid, userName, tcu);
+      expect(cm.values.find(v => v.fieldName == 'takeoffUnit')).toBeTruthy();
+      (subject as any).load(new ChangeHistoryRow(), cm);
 
-    const ca = new TrackableChangeAddRecord(ei);
-    cm = subject.toChangeModel(uid, userName, ca);
-    expect(cm.values.length).toBeTruthy();
-    (subject as any).load(new ChangeHistoryRow(), cm);
+      const ca = new TrackableChangeAddRecord(ei);
+      cm = subject.toChangeModel(uid, userName, ca);
+      expect(cm.values.length).toBeTruthy();
+      (subject as any).load(new ChangeHistoryRow(), cm);
 
-    const cd = new TrackableChangeDeleteRecord(ei);
-    cm = subject.toChangeModel(uid, userName, cd);
-    expect(cm.values.length).toBe(0);
-    (subject as any).load(new ChangeHistoryRow(), cm);
-  });
+      const cd = new TrackableChangeDeleteRecord(ei);
+      cm = subject.toChangeModel(uid, userName, cd);
+      expect(cm.values.length).toBe(0);
+      (subject as any).load(new ChangeHistoryRow(), cm);
+    });
 
-  it('should work for totals page item', () => {
-    // Add
-    const tpi = new TotalsPageItem(estimate, '3', 'Markup', TotalsPageItemType.Markup);
-    estimate.totalsPageItems.add(tpi);
-    const ca = new TrackableChangeAddRecord(tpi);
-    let cm = subject.toChangeModel(uid, userName, ca);
-    expect(cm.values.length).toBe(6);
+    it('should work for totals page item', () => {
+      // Add
+      const tpi = new TotalsPageItem(estimate, '3', 'Markup', TotalsPageItemType.Markup);
+      estimate.totalsPageItems.add(tpi);
+      const ca = new TrackableChangeAddRecord(tpi);
+      let cm = subject.toChangeModel(uid, userName, ca);
+      expect(cm.values.length).toBe(6);
 
-    // Modify
-    let tcu = new TrackableChangeUpdate(tpi.id, tpi.id, TotalsPageItem.typeId, 'restrictToCostTypes');
-    tcu.addFieldChange(FieldPath.nameof<TotalsPageItem>('restrictToCostTypes'), [], ['Labor']);
-    cm = subject.toChangeModel(uid, userName, tcu);
-    expect(cm.values.length).toBe(1);
-
-    // Default to Net Costs to Grand Totals to Default
-    [{from: '', to: '1'}, {from: '1', to: '2'}, {from: '2', to: ''}].forEach(pair => {
-      tcu = new TrackableChangeUpdate(tpi.id, tpi.id, TotalsPageItem.typeId, 'applyToMarkupsAndTotals');
-      tcu.addFieldChange('applyToMarkupsAndTotals', [pair.from], [pair.to]);
+      // Modify
+      let tcu = new TrackableChangeUpdate(tpi.id, tpi.id, TotalsPageItem.typeId, 'restrictToCostTypes');
+      tcu.addFieldChange(FieldPath.nameof<TotalsPageItem>('restrictToCostTypes'), [], ['Labor']);
       cm = subject.toChangeModel(uid, userName, tcu);
       expect(cm.values.length).toBe(1);
+
+      // Default to Net Costs to Grand Totals to Default
+      [{from: '', to: '1'}, {from: '1', to: '2'}, {from: '2', to: ''}].forEach(pair => {
+        tcu = new TrackableChangeUpdate(tpi.id, tpi.id, TotalsPageItem.typeId, 'applyToMarkupsAndTotals');
+        tcu.addFieldChange('applyToMarkupsAndTotals', [pair.from], [pair.to]);
+        cm = subject.toChangeModel(uid, userName, tcu);
+        expect(cm.values.length).toBe(1);
+        //subject.handleApplyMarkups(tcu);
+      });
+
+      tcu = new TrackableChangeUpdate(tpi.id, tpi.id, TotalsPageItem.typeId, 'applyToMarkupsAndTotals');
+      tcu.addFieldChange('applyToMarkupsAndTotals', ['1'], []);
       //subject.handleApplyMarkups(tcu);
+
+      tcu = new TrackableChangeUpdate(tpi.id, tpi.id, TotalsPageItem.typeId, 'order');
+      expect(tcu.toValues.hasOwnProperty('order'));//EstimateChangeHelper.keyChangedEntityName)).toBeTrue();
+
+      // Delete
+      const cd = new TrackableChangeDeleteRecord(tpi);
+      cm = subject.toChangeModel(uid, userName, cd);
+      expect(cm.values.length).toBe(0);
     });
-
-    tcu = new TrackableChangeUpdate(tpi.id, tpi.id, TotalsPageItem.typeId, 'applyToMarkupsAndTotals');
-    tcu.addFieldChange('applyToMarkupsAndTotals', ['1'], []);
-    //subject.handleApplyMarkups(tcu);
-
-    tcu = new TrackableChangeUpdate(tpi.id, tpi.id, TotalsPageItem.typeId, 'order');
-    expect(tcu.toValues.hasOwnProperty('order'));//EstimateChangeHelper.keyChangedEntityName)).toBeTrue();
-
-    // Delete
-    const cd = new TrackableChangeDeleteRecord(tpi);
-    cm = subject.toChangeModel(uid, userName, cd);
-    expect(cm.values.length).toBe(0);
   });
 
   describe('stringifyFields', () => {
     it('should load trackableChange correctly for different records', () => {
-      const jobSizeKey = "sections.jobEstimate.jobSize";
-      const trackableChangeUpdate1 = new TrackableChangeUpdate("1", "1", TypeId.EstimateInfo, jobSizeKey, 0, 1000);
-      const trackableChangeUpdate2 = new TrackableChangeUpdate("1", "1", EstimateItem.typeId, 'costItemsByCode', {}, {Labor: {}});
-      const trackableChangeUpdate3 = new TrackableChangeUpdate("1", "1", TotalsPageItem.typeId, 'restrictToCostTypes', {}, {Labor: {}});
+      const jobSizeKey = 'sections.jobEstimate.jobSize';
+      const trackableChangeUpdate1 = new TrackableChangeUpdate('1', '1', TypeId.EstimateInfo, jobSizeKey, 0, 1000);
+      const trackableChangeUpdate2 = new TrackableChangeUpdate('1', '1', EstimateItem.typeId, 'costItemsByCode', {}, {Labor: {}});
+      const trackableChangeUpdate3 = new TrackableChangeUpdate('1', '1', TotalsPageItem.typeId, 'restrictToCostTypes', {}, {Labor: {}});
       EstimateChangeHelper.stringifyFields(trackableChangeUpdate1);
       const fromValue1 = trackableChangeUpdate1.fromValues[jobSizeKey];
-      expect(typeof fromValue1).not.toBe("string");
+      expect(typeof fromValue1).not.toBe('string');
 
       EstimateChangeHelper.stringifyFields(trackableChangeUpdate2);
       const fromValue2 = trackableChangeUpdate2.fromValues['costItemsByCode'];
-      expect(typeof fromValue2).toBe("string");
+      expect(typeof fromValue2).toBe('string');
 
       EstimateChangeHelper.stringifyFields(trackableChangeUpdate3);
       const fromValue3 = trackableChangeUpdate3.fromValues['restrictToCostTypes'];
-      expect(typeof fromValue3).toBe("string");
+      expect(typeof fromValue3).toBe('string');
     });
   });
 
-  it('should work w/ EI DTO', () => {
-    const ei = estimate.estimateItems.getById('1');
-    const dto = new TrackableChangeDto();
-    dto.id = '1';
-    dto.idOfRecord = ei.id;
-    dto.typeIdOfRecord = ei.typeId;
-    dto.changeType = ChangeType.Update;
-    dto.changeMethod = ChangeMethod.CellEdit;
-    dto.baseChangeFieldName = 'code';
-    dto.timeStamp = new Date();
-    dto.userId = uid;
-    dto.userName = userName;
-    dto.fromValues = {
-      code: undefined, costItemsByCode: "{}", wbsItemsByCode: JSON.stringify(undefined),
-      imageName: undefined, memo: undefined, note: undefined, isTaxable: undefined
-    };
-    dto.toValues = {
-      code: 'Code', costItemsByCode: "{}", wbsItemsByCode: JSON.stringify({'UniFormat_1#UniFormat': {code: 'A', name: 'Name'}}),
-      imageName: 'image.jpg', memo: 'Memo', note: 'Note', isTaxable: true,
-      wbsChangeCodeName: 'wbsItemsByCode'
-    };
-    dto.addedRecord = null;
-    dto.deletedRecord = null;
+  describe('toChangeModelFromDto', () => {
+    it('should work w/ EI DTO', () => { // COVERAGE_ONLY
+      const ei = estimate.estimateItems.getById('1');
+      const dto = new TrackableChangeDto();
+      dto.id = '1';
+      dto.idOfRecord = ei.id;
+      dto.typeIdOfRecord = ei.typeId;
+      dto.changeType = ChangeType.Update;
+      dto.changeMethod = ChangeMethod.CellEdit;
+      dto.baseChangeFieldName = 'code';
+      dto.timeStamp = new Date();
+      dto.userId = uid;
+      dto.userName = userName;
+      dto.fromValues = {
+        code: undefined, costItemsByCode: '{}', wbsItemsByCode: JSON.stringify(undefined),
+        imageName: undefined, memo: undefined, note: undefined, isTaxable: undefined
+      };
+      dto.toValues = {
+        code: 'Code', costItemsByCode: '{}', wbsItemsByCode: JSON.stringify({'UniFormat_1#UniFormat': {code: 'A', name: 'Name'}}),
+        imageName: 'image.jpg', memo: 'Memo', note: 'Note', isTaxable: true,
+        wbsChangeCodeName: 'wbsItemsByCode'
+      };
+      dto.addedRecord = null;
+      dto.deletedRecord = null;
 
-    const cm = subject.toChangeModelFromDto(estimate, dto);
-    expect(cm).toBeDefined();
+      const cm = subject.toChangeModelFromDto(estimate, dto);
+      expect(cm).toBeDefined();
 
-    dto.fromValues = {
-      code: 'Code', costItemsByCode: "{}", wbsItemsByCode: JSON.stringify({'UniFormat_1#UniFormat': {code: 'A'}})
-    };
-    dto.fromValues = {
-      code: 'Code1', costItemsByCode: "{}", wbsItemsByCode: JSON.stringify({'UniFormat_1#UniFormat': {code: 'B'}})
-    };
+      dto.fromValues = {
+        code: 'Code', costItemsByCode: '{}', wbsItemsByCode: JSON.stringify({'UniFormat_1#UniFormat': {code: 'A'}})
+      };
+      dto.fromValues = {
+        code: 'Code1', costItemsByCode: '{}', wbsItemsByCode: JSON.stringify({'UniFormat_1#UniFormat': {code: 'B'}})
+      };
 
-    dto.deletedRecord = ei;
-    subject.toChangeModelFromDto(estimate, dto);
+      dto.deletedRecord = ei;
+      subject.toChangeModelFromDto(estimate, dto);
 
-    dto.addedRecord = ei;
-    subject.toChangeModelFromDto(estimate, dto);
+      dto.addedRecord = ei;
+      subject.toChangeModelFromDto(estimate, dto);
 
-    ei.assemblyHeaderId = 'header';
-    subject.toChangeModelFromDto(estimate, dto);
-  });
+      ei.assemblyHeaderId = 'header';
+      subject.toChangeModelFromDto(estimate, dto);
+    });
 
-  it('should work w/ TPI DTO', () => {
-    const dto = new TrackableChangeDto();
-    dto.id = '1';
-    dto.idOfRecord = '3';
-    dto.typeIdOfRecord = TypeId.TotalsPageItem;
-    dto.changeType = ChangeType.Update;
-    dto.changeMethod = ChangeMethod.CellEdit;
-    dto.baseChangeFieldName = 'code';
-    dto.timeStamp = new Date();
-    dto.userId = uid;
-    dto.userName = userName;
-    dto.fromValues = {
-      restrictToCostTypes: "[]", applyToMarkupsAndTotals: "[]", applyToMarkupsAndTotalsText: 'Default',
-      conditions: [new ViewConditionInfo(TypeId.EstimateItem, 'code', 'Code', DataType.String, ConditionCriteria.None)],
-      order: 1, isDeleted: false
-    };
-    dto.toValues = {
-      restrictToCostTypes: JSON.stringify(['1']),
-      applyToMarkupsAndTotals: JSON.stringify(['1']), applyToMarkupsAndTotalsText: '1 Net Costs',
-      conditions: [],
-      order: 2, isDeleted: true
-    };
-    dto.addedRecord = null;
-    dto.deletedRecord = null;
+    it('should work w/ TPI DTO', () => { // COVERAGE_ONLY
+      const dto = new TrackableChangeDto();
+      dto.id = '1';
+      dto.idOfRecord = '3';
+      dto.typeIdOfRecord = TypeId.TotalsPageItem;
+      dto.changeType = ChangeType.Update;
+      dto.changeMethod = ChangeMethod.CellEdit;
+      dto.baseChangeFieldName = 'code';
+      dto.timeStamp = new Date();
+      dto.userId = uid;
+      dto.userName = userName;
+      dto.fromValues = {
+        restrictToCostTypes: '[]', applyToMarkupsAndTotals: '[]', applyToMarkupsAndTotalsText: 'Default',
+        conditions: [new ViewConditionInfo(TypeId.EstimateItem, 'code', 'Code', DataType.String, ConditionCriteria.None)],
+        order: 1, isDeleted: false
+      };
+      dto.toValues = {
+        restrictToCostTypes: JSON.stringify(['1']),
+        applyToMarkupsAndTotals: JSON.stringify(['1']), applyToMarkupsAndTotalsText: '1 Net Costs',
+        conditions: [],
+        order: 2, isDeleted: true
+      };
+      dto.addedRecord = null;
+      dto.deletedRecord = null;
 
-    const cm = subject.toChangeModelFromDto(estimate, dto);
-    expect(cm).toBeDefined();
-  });
+      const cm = subject.toChangeModelFromDto(estimate, dto);
+      expect(cm).toBeDefined();
+    });
 
-  it('should work w/ Estimate DTO', () => {
-    const dto = new TrackableChangeDto();
-    dto.id = '1';
-    dto.idOfRecord = '3';
-    dto.typeIdOfRecord = TypeId.Estimate;
-    dto.changeType = ChangeType.Update;
-    dto.changeMethod = ChangeMethod.CellEdit;
-    dto.baseChangeFieldName = 'estimateInfo.sections.client.address1';
-    dto.timeStamp = new Date();
-    dto.userId = uid;
-    dto.userName = userName;
-    dto.fromValues = {
-      estimateInfo: JSON.stringify(new EstimateInfo('1'))
-    };
-    dto.toValues = {
-      estimateInfo: JSON.stringify(new EstimateInfo('1'))
-    };
-    dto.addedRecord = null;
-    dto.deletedRecord = null;
+    it('should work w/ Estimate DTO', () => {
+      const dto = new TrackableChangeDto();
+      dto.id = '1';
+      dto.idOfRecord = '3';
+      dto.typeIdOfRecord = TypeId.Estimate;
+      dto.changeType = ChangeType.Update;
+      dto.changeMethod = ChangeMethod.CellEdit;
+      dto.baseChangeFieldName = 'estimateInfo.sections.client.address1';
+      dto.timeStamp = new Date();
+      dto.userId = uid;
+      dto.userName = userName;
+      dto.fromValues = {
+        estimateInfo: JSON.stringify(new EstimateInfo('1'))
+      };
+      dto.toValues = {
+        estimateInfo: JSON.stringify(new EstimateInfo('1'))
+      };
+      dto.addedRecord = null;
+      dto.deletedRecord = null;
 
-    const cm = subject.toChangeModelFromDto(estimate, dto);
-    expect(cm).toBeDefined();
-    let typeofTo = typeof dto.toValues['estimateInfo'];
-    let typeofFrom = typeof dto.fromValues['estimateInfo'];
-    expect(typeofTo).toBe('object');
-    expect(typeofFrom).toBe('object');
-  });
-
-  it('Coverage', () => {
-    const wbsKey = 'wbsItemsByCode';
-    // subject.wbsChangeCodeName = wbsKey;
-    const fromWbs = {code: 'A', name: 'Name1'};
-    const toWbs = {code: 'B', name: 'Name2'};
-    Object.setPrototypeOf(fromWbs, WbsItem.prototype);
-    Object.setPrototypeOf(toWbs, WbsItem.prototype);
-
-    const fc = new HistoryFieldChange(new FieldInfo('wbsItemsByCode.dummycode', 'Display Name', DataType.Object),fromWbs, toWbs);
-    (subject as any).initHandlers(fc, EstimateItem.typeId);
-
-    let entry = (subject as any).createChangeHistoryRowEntry(fc);
-    // remove any quotes
-    let from = entry.fromValueText.replace('"', "").replace('"', "");
-    let to = entry.toValueText.replace('"', "").replace('"', "");
-    expect(from).toBe('A Name1');
-    expect(to).toBe('B Name2');
-
-    // subject.wbsChangeCodeName = wbsKey + '.code';
-    // entry = subject.createChangeHistoryRowEntry(fc);
-    // expect(entry.fromValueText).toBe('A');
-    // expect(entry.toValueText).toBe('B');
-
-    // subject.wbsChangeCodeName = wbsKey + '.name';
-    // entry = subject.createChangeHistoryRowEntry(fc);
-    // expect(entry.fromValueText).toBe('Name1');
-    // expect(entry.toValueText).toBe('Name2');
-
-    fc.toValue = {code: '', name: ''};
-    entry = (subject as any).createChangeHistoryRowEntry(fc);
-
-    // const k1 = 'formulaId';
-    // const k2 = 'formulaName';
-    const ei = estimate.estimateItems.getById('1');
-    // const tcu = new TrackableChangeUpdate('id', 'id', EstimateItem.typeId, k1);
-    // tcu.addFieldChange(k1, '', '1');
-
-    // EstimateChangeHelper.beforeUpdateItem(tcu, ei);
-    // expect(tcu.baseChangeFieldName).toBe(k2);
-    // expect(tcu.toValues[k2]).toBe('F1');
-    // expect(tcu.toValues[k1]).toBeUndefined();
-
-    // tcu.addFieldChange(k1, '1', '2');
-    // EstimateChangeHelper.beforeUpdateItem(tcu, ei);
-    // expect(tcu.toValues[k2]).toBe('F2');
-
-    // tcu.addFieldChange(k1, '2', '');
-    // EstimateChangeHelper.beforeUpdateItem(tcu, ei);
-    // expect(tcu.toValues[k2]).toBe('');
-
-    // Convert costItemsByCode.$costType.flags to .conversionUnit
-    const tcu = new TrackableChangeUpdate('id', 'id', EstimateItem.typeId, "costItemsByCode.Labor.flags");
-    tcu.fromValues = { costItemsByCode: {Labor: {flags: 0}}};
-    tcu.toValues = { costItemsByCode: {Labor: {flags: 1}}};
-    EstimateChangeHelper.beforeUpdateItem(tcu, ei);
-
-    tcu.fromValues = { costItemsByCode: {Labor: {flags: 1}}};
-    tcu.toValues = { costItemsByCode: {Labor: {flags: 0}}};
-    EstimateChangeHelper.beforeUpdateItem(tcu, ei);
+      const cm = subject.toChangeModelFromDto(estimate, dto);
+      expect(cm).toBeDefined();
+      let typeofTo = typeof dto.toValues['estimateInfo'];
+      let typeofFrom = typeof dto.fromValues['estimateInfo'];
+      expect(typeofTo).toBe('object');
+      expect(typeofFrom).toBe('object');
+    });
   });
 
   describe('containsChangesForId', () => {
@@ -455,4 +398,67 @@ describe(EstimateChangeHelper.name, () => {
       expect((subject as any).changes.length).toBe(initialCount);
     });
   });
-})
+
+  describe('general', () => {
+    it('Coverage', () => { // COVERAGE_ONLY
+      const wbsKey = 'wbsItemsByCode';
+      // subject.wbsChangeCodeName = wbsKey;
+      const fromWbs = {code: 'A', name: 'Name1'};
+      const toWbs = {code: 'B', name: 'Name2'};
+      Object.setPrototypeOf(fromWbs, WbsItem.prototype);
+      Object.setPrototypeOf(toWbs, WbsItem.prototype);
+
+      const fc = new HistoryFieldChange(new FieldInfo('wbsItemsByCode.dummycode', 'Display Name', DataType.Object), fromWbs, toWbs);
+      (subject as any).initHandlers(fc, EstimateItem.typeId);
+
+      let entry = (subject as any).createChangeHistoryRowEntry(fc);
+      // remove any quotes
+      let from = entry.fromValueText.replace('"', '').replace('"', '');
+      let to = entry.toValueText.replace('"', '').replace('"', '');
+      expect(from).toBe('A Name1');
+      expect(to).toBe('B Name2');
+
+      // subject.wbsChangeCodeName = wbsKey + '.code';
+      // entry = subject.createChangeHistoryRowEntry(fc);
+      // expect(entry.fromValueText).toBe('A');
+      // expect(entry.toValueText).toBe('B');
+
+      // subject.wbsChangeCodeName = wbsKey + '.name';
+      // entry = subject.createChangeHistoryRowEntry(fc);
+      // expect(entry.fromValueText).toBe('Name1');
+      // expect(entry.toValueText).toBe('Name2');
+
+      fc.toValue = {code: '', name: ''};
+      entry = (subject as any).createChangeHistoryRowEntry(fc);
+
+      // const k1 = 'formulaId';
+      // const k2 = 'formulaName';
+      const ei = estimate.estimateItems.getById('1');
+      // const tcu = new TrackableChangeUpdate('id', 'id', EstimateItem.typeId, k1);
+      // tcu.addFieldChange(k1, '', '1');
+
+      // EstimateChangeHelper.beforeUpdateItem(tcu, ei);
+      // expect(tcu.baseChangeFieldName).toBe(k2);
+      // expect(tcu.toValues[k2]).toBe('F1');
+      // expect(tcu.toValues[k1]).toBeUndefined();
+
+      // tcu.addFieldChange(k1, '1', '2');
+      // EstimateChangeHelper.beforeUpdateItem(tcu, ei);
+      // expect(tcu.toValues[k2]).toBe('F2');
+
+      // tcu.addFieldChange(k1, '2', '');
+      // EstimateChangeHelper.beforeUpdateItem(tcu, ei);
+      // expect(tcu.toValues[k2]).toBe('');
+
+      // Convert costItemsByCode.$costType.flags to .conversionUnit
+      const tcu = new TrackableChangeUpdate('id', 'id', EstimateItem.typeId, 'costItemsByCode.Labor.flags');
+      tcu.fromValues = { costItemsByCode: {Labor: {flags: 0}}};
+      tcu.toValues = { costItemsByCode: {Labor: {flags: 1}}};
+      EstimateChangeHelper.beforeUpdateItem(tcu, ei);
+
+      tcu.fromValues = { costItemsByCode: {Labor: {flags: 1}}};
+      tcu.toValues = { costItemsByCode: {Labor: {flags: 0}}};
+      EstimateChangeHelper.beforeUpdateItem(tcu, ei);
+    });
+  });
+});
