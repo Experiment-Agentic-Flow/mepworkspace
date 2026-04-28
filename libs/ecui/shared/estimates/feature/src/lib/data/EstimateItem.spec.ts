@@ -85,7 +85,8 @@ describe('EstimateItem', () => {
     estimate.units = repositoryByKeyForUnits;
   });
 
-  it('should be created', () => {
+  describe('component creation', () => {
+  it('should be created', () => { // COVERAGE_ONLY
     // no id given
     //estimateItem = new EstimateItem(estimate.id);
     //expect(estimateItem).toBeTruthy();
@@ -95,8 +96,10 @@ describe('EstimateItem', () => {
     expect(estimateItem).toBeTruthy();
     expect(estimateItem.code).toBeDefined();
   });
+  });
 
-  it('default record', () => {
+  describe('defaultRecord', () => {
+  it('default record', () => { // COVERAGE_ONLY
     expect(EstimateItem.defaultRecord()).toBeDefined();
     EstimateItem.resetDefaults();
     expect(EstimateItem.defaultObject()).toBeDefined();
@@ -105,7 +108,9 @@ describe('EstimateItem', () => {
     EstimateItem.resetDefaults();
     expect(subject.defaultObjectKeys()).toBeDefined();
   });
+  });
 
+  describe('initialize', () => {
   it('takeoffMultipilier', () => {
     estimateItem = new EstimateItem(estimate.id, "testid");
     estimateItem.takeoffQuantityMultiplier = 0;
@@ -117,7 +122,9 @@ describe('EstimateItem', () => {
     estimateItem.unitTestAccessToInititalize();
     expect(estimateItem.takeoffQuantityMultiplier).toBe(2);
   });
+  });
 
+  describe('general', () => {
   it('should recalc', () => {
     EstimateDataSource.buildMockEstimate(estimate);
     const recs = estimate.estimateItems.getAll();
@@ -157,8 +164,10 @@ describe('EstimateItem', () => {
     item.costItemsByCode[costType.code] = undefined;
     item.setFieldValue(fieldName, 0);
   });
+  });
 
-  it('remove/add repo item WbsItem', () => {
+  describe('removeWbsItemByCode', () => {
+  it('remove/add repo item WbsItem', () => { // COVERAGE_ONLY
     const recs = estimate.estimateItems.getAll();
 
     const item = recs.find(i => i.getWbsItemsAsArray().length > 0);
@@ -173,7 +182,9 @@ describe('EstimateItem', () => {
     wbsItem.wbsType = undefined;
     item.removeWbsItemByCode(wbsItem);
   });
+  });
 
+  describe('toDto', () => {
   it('to dto', () => {
     const recs = estimate.estimateItems.getAll();
 
@@ -223,7 +234,9 @@ describe('EstimateItem', () => {
 
     expect(subject.description).toEqual(dtoExpected);
   });
+  });
 
+  describe('fromDto', () => {
   it('from dto replace', () => {
     const recs = estimate.estimateItems.getAll();
 
@@ -261,7 +274,9 @@ describe('EstimateItem', () => {
     subject.fromDto(dto, true);
     expect(subject.description).toEqual("goodbye");
   });
+  });
 
+  describe('toJSON', () => {
   it('should do toJSON on estimateItem', () => {
     const recs = estimate.estimateItems.getAll();
 
@@ -303,8 +318,10 @@ describe('EstimateItem', () => {
     json = member.toJSON();
     expect(json[EstimateItem.nameof("isAssemblyMember")]).toBe(true);
   });
+  });
 
 
+  describe('createCostItem', () => {
   it('createCostItem', () => {
     const recs = estimate.estimateItems.getAll();
     const item = recs.find(i => i.getCostItemsAsArray().length > 0);
@@ -326,7 +343,9 @@ describe('EstimateItem', () => {
     item.wbsItemsByCode = undefined;
     clone = item.clone();
   });
+  });
 
+  describe('recalcOnFieldChange', () => {
   it('recalcOnFieldChange', () => {
     const recs = estimate.estimateItems.getAll();
     const item = recs.find(i => i.getCostItemsAsArray().length > 0);
@@ -355,8 +374,10 @@ describe('EstimateItem', () => {
     item.recalcOnFieldChange(EstimateItem.nameof("takeoffQuantityMultiplier"), undefined, 0);
     expect(item.takeoffQuantityAdjusted).toEqual(0);
   });
+  });
 
-  it('recalcOnTotalChange aka recalcOnFieldChange', () => {
+  describe('recalcOnFieldChange', () => {
+  it('should recalc on total change', () => {
     const recs = estimate.estimateItems.getAll();
     const item = recs.find(i => i.getCostItemsAsArray().length > 0);
 
@@ -402,7 +423,9 @@ describe('EstimateItem', () => {
     item.recalcOnFieldChange(EstimateItem.nameof("totalUnitCost"), undefined, item.total);
     EstimateItem.recalcOnFieldChange(item, EstimateItem.nameof("takeoffUnit"), 'ft', 'yd');
   });
+  });
 
+  describe('fieldChangeRequiresRecalc', () => {
   it('fieldChangeRequiresRecalc',()=>{
     const recs = estimate.estimateItems.getAll();
     const codeFieldName = EstimateItem.nameof("code");
@@ -414,7 +437,9 @@ describe('EstimateItem', () => {
     expect(EstimateItem.fieldChangeRequiresRecalc(estimateEntity,codeFieldName)).toBeFalsy();
     expect(EstimateItem.fieldChangeRequiresRecalc(estimateEntity,'total')).toBeTruthy();
   });
+  });
 
+  describe('fieldChangeAllowed', () => {
   it('fieldChangeAllowed', () => {
     const recs = estimate.estimateItems.getAll();
     const item = recs[0];
@@ -606,7 +631,9 @@ describe('EstimateItem', () => {
       expect(item.fieldChangeAllowed(ciFieldName, ChangeMethod.CellEdit)).toBeTrue();
     });
   });
+  });
 
+  describe('isUnassignedField', () => {
   it('isUnassignedField',() => {
     const recs = estimate.estimateItems.getAll();
     const item = recs.find(i => i.getCostItemsAsArray().length > 0);
@@ -618,7 +645,9 @@ describe('EstimateItem', () => {
 
     expect(item.isUnassignedField('wbsItemsByCode.Task.code')).toBeTruthy();
   });
+  });
 
+  describe('copyFieldValue', () => {
   it('Copy field value',()=>{
     const recs = estimate.estimateItems.getAll();
     const itemSrc = recs.find(i => i.getCostItemsAsArray().length > 0);
@@ -642,7 +671,9 @@ describe('EstimateItem', () => {
     EstimateItem.orderOverride(itemDst, fieldName, DataType.String, 0);
     EstimateItem.copyFieldValueFromTo(itemDst, itemSrc, fieldName);
   })
+  });
 
+  describe('recalcOnFieldChange', () => {
   //TODO FIX: TypeError: Cannot read property 'costItemsByCode' of null
   xit('recalcOnFieldChange - cost', () => {
     const recs = estimate.estimateItems.getAll();
@@ -717,7 +748,9 @@ describe('EstimateItem', () => {
         expect(laborCostItem.calculationIsConsistent).toBe(true);
         */
   });
+  });
 
+  describe('getCostItemsAsArray', () => {
   it('getCostItemsAsArray', () => {
     const recs = estimate.estimateItems.getAll();
 
@@ -730,7 +763,9 @@ describe('EstimateItem', () => {
     cis = item.getCostItemsAsArray();
     expect(cis.length).toBe(0);
   });
+  });
 
+  describe('getCostItemAndFieldName', () => {
   it('getCostItemAndFieldName', () => {
 
     const recs = estimate.estimateItems.getAll();
@@ -752,7 +787,9 @@ describe('EstimateItem', () => {
     item.costItemsByCode = undefined;
     item.getCostItemAndFieldName(EstimateItem.nameof("costItemsByCode") + "." + costType.code + ".anything");
   });
+  });
 
+  describe('getCostItemAndTypeFromFieldName', () => {
   it('getCostItemAndTypeFromFieldName', () => {
 
     const recs = estimate.estimateItems.getAll();
@@ -783,7 +820,9 @@ describe('EstimateItem', () => {
     found = item.getCostItemAndTypeFromFieldName(EstimateItem.nameof("costItemsByCode") + "." + costType.code + ".anything");
     expect(found).toBeFalsy();
   });
+  });
 
+  describe('getWbsItemAndFieldName', () => {
   it('getWbsItemAndFieldName', () => {
 
     const recs = estimate.estimateItems.getAll();
@@ -806,7 +845,9 @@ describe('EstimateItem', () => {
     found = item.getWbsItemAndFieldName(EstimateItem.nameof("wbsItemsByCode") + "." + wbsType.code + ".anything");
     expect(found.wbsItem).toBeFalsy();
   });
+  });
 
+  describe('deleteCostItem', () => {
   it('delete CostItem', () => {
     const recs = estimate.estimateItems.getAll();
     const item = recs[0];
@@ -821,7 +862,9 @@ describe('EstimateItem', () => {
     costItem.costType = undefined;
     item.deleteCostItem(costItem);
   });
+  });
 
+  describe('forceTakeoffQuantityToOne', () => {
   it('forceTakeoffQuantityToOne', () => {
 
     const recs = estimate.estimateItems.getAll();
@@ -837,7 +880,9 @@ describe('EstimateItem', () => {
     item.forceTakeoffQuantityToOne();
     expect(item.takeoffQuantity).toBeTruthy();
   });
+  });
 
+  describe('general', () => {
   it('one liners', () => {
 
     const recs = estimate.estimateItems.getAll();
@@ -852,7 +897,9 @@ describe('EstimateItem', () => {
     item.childItems = [];
     expect(item.hasChildItems).toBeFalsy();
   });
+  });
 
+  describe('initializeCalculationValues', () => {
   it('initializeCalculationValues',()=>{
     const recs = estimate.estimateItems.getAll()[0];
 
@@ -866,6 +913,7 @@ describe('EstimateItem', () => {
     recs.takeoffQuantity = undefined;
     EstimateItem.initializeCalculationValues(recs);
     expect(recs.takeoffQuantityAdjusted).toEqual(0);
+  });
   });
 
   describe('assignWbsItemByWbsTypeCode', () => {
@@ -910,6 +958,7 @@ describe('EstimateItem', () => {
     });
   });
 
+  describe('loadFromWorkBreakDownIds', () => {
   it('loadFromWorkBreakDownIds',()=>{
     const rec = estimate.estimateItems.getAll()[0];
     const wbsType = estimate.wbsTypes.getAll()[0];
@@ -921,8 +970,10 @@ describe('EstimateItem', () => {
 
     expect(rec.getFieldValue('takeoffQuantity')).toEqual(15);
   });
+  });
 
-  it('Coverage - formulaName', () => {
+  describe('formulaName', () => {
+  it('Coverage - formulaName', () => { // COVERAGE_ONLY
     estimateItem = new EstimateItem(estimate.id, "testid");
     expect(estimateItem.formulaName).toBeDefined();
 
@@ -944,8 +995,10 @@ describe('EstimateItem', () => {
     expect(estimateItem.formulaName).toBeDefined();
     expect(estimateItem.formulaName).toBeDefined();
   });
+  });
 
-  it('Coverage - others', () => {
+  describe('general', () => {
+  it('Coverage - others', () => { // COVERAGE_ONLY
     ['quantity', 'quantityAdjusted', 'total', 'totalAdjusted'].forEach(name => {
       expect(EstimateItem.isForceQuantityCostFieldName(name)).toBeTruthy();
     });
@@ -976,6 +1029,7 @@ describe('EstimateItem', () => {
     estimateItem.getLowestWbsItemsByCodeFieldName('wbsItemsByCode.UniFormat_3#UniFormat.code');
     estimateItem.getLowestWbsAssignmentFromFieldName('wbsItemsByCode.UniFormat_3#UniFormat.code');
   });
+  });
 });
 
 describe(EstimateItemGroupRow.name, () => {
@@ -1003,13 +1057,16 @@ describe(EstimateItemGroupRow.name, () => {
     record = new EstimateItemGroupRow(estimate, '1');
   });
 
+  describe('component creation', () => {
   it('should create with and without groupType argument',()=>{
     const recordWithGroupType = new EstimateItemGroupRow(estimate, '1', ViewRecGroupType.CombinedTotal);
     expect(recordWithGroupType.groupType).toEqual(ViewRecGroupType.CombinedTotal);
     const recordWithOutGroupType = new EstimateItemGroupRow(estimate, '1');
     expect(recordWithOutGroupType.groupType).toBeUndefined();
   });
+  });
 
+  describe('totalsComplete', () => {
   it('totalsComplete',()=>{
     record.totalsComplete();
     expect(record.getFieldValue('takeoffQuantity')).toEqual(0);
@@ -1039,7 +1096,9 @@ describe(EstimateItemGroupRow.name, () => {
 
     record.getFieldValue(`costItemsByCode.none.quantity`);
   });
+  });
 
+  describe('takeoffQuantity', () => {
   it('set and get items',()=>{
     record.groupType = ViewRecGroupType.TailTotal;
     record.takeoffUnit = '15';
@@ -1056,7 +1115,9 @@ describe(EstimateItemGroupRow.name, () => {
     record.estimate.estimateInfo.sections.jobEstimate.jobSize = undefined;
     expect(record.takeoffQuantity).toEqual(10);
   });
+  });
 
+  describe('fieldChangeAllowed', () => {
   it('fieldChangeAllowed',()=>{
     const wbsItem = new WbsItem(record.estimate, "123");
 
@@ -1083,6 +1144,7 @@ describe(EstimateItemGroupRow.name, () => {
     expect(record.fieldChangeAllowed("takeoffUnit", ChangeMethod.CellEdit)).toBeTruthy();
     expect(record.fieldChangeAllowed("keyQuantityType", ChangeMethod.CellEdit)).toBeTruthy();
 
+  });
   });
 
   describe('addSubtractZeroTakeoffQuantity', () => {
@@ -1173,23 +1235,6 @@ describe(EstimateItemGroupRow.name, () => {
     });
   });
 
-  it('set and get items',()=>{
-    record.groupType = ViewRecGroupType.TailTotal;
-    record.takeoffUnit = '15';
-    record.takeoffQuantity = 10;
-    record.takeoffQuantityMultiplier = 2;
-    expect(record.takeoffUnit).toEqual('15');
-
-    record.level = 0;
-    record.sorts = [new ViewSortInfo(TypeId.EstimateItem, 'code', 'Code', DataType.String)];
-    expect(record.takeoffQuantity).toEqual(10);
-
-    record.groupType = ViewRecGroupType.GrandTotal;
-    expect(record.takeoffUnit).toBeFalsy();
-    record.estimate.estimateInfo.sections.jobEstimate.jobSize = undefined;
-    expect(record.takeoffQuantity).toEqual(10);
-  });
-
   describe('hasTakeoffQuantity', () => {
     it('should check isCombinedTotalItem', () => {
       record.groupType = ViewRecGroupType.CombinedTotal;
@@ -1205,6 +1250,7 @@ describe(EstimateItemGroupRow.name, () => {
     });
   });
 
+  describe('factory', () => {
   it('should call factory for CombinedTotalItem', () => {
     let template = new EstimateItem(estimate, "1");
     let costItem = new CostItem(estimate, "1");
@@ -1231,6 +1277,7 @@ describe(EstimateItemGroupRow.name, () => {
     expect(result.isCombinedTotalItem).toBeTrue();
     expect(result.hasTakeoffQuantity).toBe(true);
   });
+  });
 });
 
 describe(EstimateItemParentHeader.name, () => {
@@ -1243,6 +1290,7 @@ describe(EstimateItemParentHeader.name, () => {
     record = new EstimateItemParentHeader(estimate, '1');
   });
 
+  describe('fieldChangeAllowed', () => {
   it('fieldChangeAllowed', () => {
     expect(record.fieldChangeAllowed('level', ChangeMethod.CellEdit)).toBeFalsy();
 
@@ -1253,7 +1301,9 @@ describe(EstimateItemParentHeader.name, () => {
     record.createCostItem(costType);
     record.fieldChangeAllowed(`costItemsByCode.${costType.code}.conversionInverted`, ChangeMethod.CellEdit);
   });
+  });
 
+  describe('getFieldValue', () => {
   it('getFieldValue', () => {
     record.totalsComplete();
     expect(record.getFieldValue('isTaxable')).toBeUndefined();
@@ -1290,6 +1340,7 @@ describe(EstimateItemParentHeader.name, () => {
     expect(record.getFieldValue(`costItemsByCode.${costType.code}.quantity`)).toBeDefined();
     expect(record.getFieldValue(`costItemsByCode.${costType.code}.isCostItemPopulated`)).toBeUndefined();
   });
+  });
 });
 
 describe('CombinedTotalItem', () => {
@@ -1323,6 +1374,7 @@ describe('CombinedTotalItem', () => {
     ci2.rateAdjusted = 0;
   });
 
+  describe('totalsComplete', () => {
   it('should totalsComplete', () => {
     const viewRowCombineLikeItem = new ViewRow();
     const child1 = new EstimateItem(estimate, 'child1');
@@ -1355,7 +1407,9 @@ describe('CombinedTotalItem', () => {
     expect(record.childItems[0].id).toBe(viewRowChild1.dataItem.id);
     expect(record.childItems[1].id).toBe(viewRowChild2.dataItem.id);
   });
+  });
 
+  describe('getFieldValue', () => {
   it('should getFieldValue', () => {
 
     expect(record.getFieldValue(`costItemsByCode.${costType.code}.rate`)).toBeDefined();
@@ -1381,5 +1435,6 @@ describe('CombinedTotalItem', () => {
     expect(record.getFieldValue(`costItemsByCode.${costType.code}.unitCost`)).toBeDefined();
     expect(record.getFieldValue(`costItemsByCode.${costType.code}.quantity`)).toBeDefined();
     expect(record.getFieldValue(`costItemsByCode.${costType.code}.isCostItemPopulated`)).toBeUndefined();
+  });
   });
 });

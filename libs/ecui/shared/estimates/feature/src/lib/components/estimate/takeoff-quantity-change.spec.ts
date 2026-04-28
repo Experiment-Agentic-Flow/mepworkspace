@@ -174,11 +174,13 @@ describe('TakeoffQuantityChange', () => {
     subject.takeoffCalculatorEstimateItem = estimateItem;
   });
 
-  it("should create", () => {
-    expect(subject).toBeDefined();
+  describe('component creation', () => {
+    it("should create", () => { // COVERAGE_ONLY
+      expect(subject).toBeDefined();
+    });
   });
 
-
+  describe('onAddToQuantity', () => {
   it('should call updateItemTakeoffQty and store when click on Add button ', () => {
     let storeSpy = spyOn(subject.takeoffCalculatorService, 'store');
 
@@ -207,7 +209,9 @@ describe('TakeoffQuantityChange', () => {
     subject.onAddToQuantity(takeoffCalculatorResult);
     expect(updateSpy).toHaveBeenCalledTimes(2);
   });
+  });
 
+  describe('onSubtractFromQuantity', () => {
   it('should call updateItemTakeoffQty and store when click on Subtract button ', () => {
     let storeSpy = spyOn(subject.takeoffCalculatorService, 'store');
     const takeoffCalculatorResult = createResult();
@@ -220,7 +224,9 @@ describe('TakeoffQuantityChange', () => {
 
     expect(storeSpy).toHaveBeenCalled();
   });
+  });
 
+  describe('onReplacePass', () => {
   it('should call updateItemTakeoffQty and store when click on onReplacePass button ', () => {
     let storeSpy = spyOn(subject.takeoffCalculatorService, 'store');
     const takeoffCalculatorResult = createResult();
@@ -237,7 +243,9 @@ describe('TakeoffQuantityChange', () => {
 
     expect(storeSpy).toHaveBeenCalled();
   });
+  });
 
+  describe('onUpdateQuantity', () => {
   it('should call updateItemTakeoffQty and store when click on onUpdateQuantity button ', () => {
     let storeSpy = spyOn(subject.takeoffCalculatorService, 'store');
     const takeoffCalculatorResult = createResult();
@@ -250,7 +258,9 @@ describe('TakeoffQuantityChange', () => {
 
     expect(storeSpy).toHaveBeenCalled();
   });
+  });
 
+  describe('onRemovePass', () => {
   it('should call updateItemTakeoffQty and store when click on onRemovePass button ', () => {
     let storeSpy = spyOn(subject.takeoffCalculatorService, 'store');
     const takeoffCalculatorResult = createResult();
@@ -282,7 +292,9 @@ describe('TakeoffQuantityChange', () => {
     expect(updateSpy).toHaveBeenCalled();
 
   });
+  });
 
+  describe('processTakeoffCalculatorServiceChanges', () => {
   it('should call onAddToQuantity when processTakeoffCalculatorServiceChanges ', () => {
     let spy = spyOn(subject, 'onAddToQuantity');
     const takeoffCalculatorResult = createResult();
@@ -342,7 +354,9 @@ describe('TakeoffQuantityChange', () => {
 
     expect(spy).toHaveBeenCalled();
   });
+  });
 
+  describe('showSnackbar', () => {
   it('should call snackbar ', () => {
     let spy = spyOn(subject, 'showSnackbar').and.callThrough();
     const takeoffCalculatorResult = createResult();
@@ -355,7 +369,9 @@ describe('TakeoffQuantityChange', () => {
 
     expect(spy).toHaveBeenCalled();
   });
+  });
 
+  describe('updateEstimateItemsFromAnnotationChange', () => {
   it('should do lots of things when updateEstimateItemsFromAnnotationChange', () => {
     const annotationId = "123";
     const selectedItem = createEstimateItemWithPass('i1', annotationId);
@@ -449,6 +465,7 @@ describe('TakeoffQuantityChange', () => {
     itemsWithOutOfSyncMeasurementsSubject.error(new Error("oops"));
 
     expect(spySnackbar).toHaveBeenCalled();
+  });
   });
 
   describe('applyTakeoffCalculatorResult', () => {
