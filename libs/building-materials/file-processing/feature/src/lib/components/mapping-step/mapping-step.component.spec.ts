@@ -324,7 +324,7 @@ describe('MappingStepComponent', () => {
 
       component.removeTag(0, 'TagA', event);
 
-      expect(mockFacade.updateMappingRow).toHaveBeenCalledWith(0, { targetFields: [], origin: null });
+      expect(mockFacade.updateMappingRow).toHaveBeenCalledWith(0, { targetFields: [], origin: null, ignored: false });
     });
 
     it('should dispatch updateMappingRow with Manual origin when remaining fields differ from original BE fields', () => {
@@ -341,6 +341,7 @@ describe('MappingStepComponent', () => {
       expect(mockFacade.updateMappingRow).toHaveBeenCalledWith(0, {
         targetFields: ['TagA', 'TagB'],
         origin: MappingOrigin.Manual,
+        ignored: false,
       });
     });
 
@@ -355,7 +356,7 @@ describe('MappingStepComponent', () => {
 
       component.removeTag(0, 'ExtraTag', event);
 
-      expect(mockFacade.updateMappingRow).toHaveBeenCalledWith(0, { targetFields: ['TagA'], origin: MappingOrigin.Ai });
+      expect(mockFacade.updateMappingRow).toHaveBeenCalledWith(0, { targetFields: ['TagA'], origin: MappingOrigin.Ai, ignored: false });
     });
   });
 
@@ -434,7 +435,7 @@ describe('MappingStepComponent', () => {
 
         expect(mockFacade.updateMappingRow).toHaveBeenCalledWith(
           0,
-          expect.objectContaining({ origin: MappingOrigin.Ai })
+          expect.objectContaining({ origin: MappingOrigin.Ai, ignored: false })
         );
       });
 
@@ -450,7 +451,7 @@ describe('MappingStepComponent', () => {
 
         expect(mockFacade.updateMappingRow).toHaveBeenCalledWith(
           0,
-          expect.objectContaining({ origin: MappingOrigin.Dictionary })
+          expect.objectContaining({ origin: MappingOrigin.Dictionary, ignored: false })
         );
       });
 
@@ -466,7 +467,7 @@ describe('MappingStepComponent', () => {
 
         expect(mockFacade.updateMappingRow).toHaveBeenCalledWith(
           0,
-          expect.objectContaining({ origin: MappingOrigin.Manual })
+          expect.objectContaining({ origin: MappingOrigin.Manual, ignored: false })
         );
       });
 
@@ -482,7 +483,7 @@ describe('MappingStepComponent', () => {
 
         expect(mockFacade.updateMappingRow).toHaveBeenCalledWith(
           0,
-          expect.objectContaining({ origin: MappingOrigin.Manual })
+          expect.objectContaining({ origin: MappingOrigin.Manual, ignored: false })
         );
       });
 
@@ -495,7 +496,7 @@ describe('MappingStepComponent', () => {
 
         expect(mockFacade.updateMappingRow).toHaveBeenCalledWith(
           0,
-          expect.objectContaining({ origin: MappingOrigin.Manual })
+          expect.objectContaining({ origin: MappingOrigin.Manual, ignored: true })
         );
       });
 
@@ -509,7 +510,7 @@ describe('MappingStepComponent', () => {
 
         component.onTargetFieldsChanged(0, []);
 
-        expect(mockFacade.updateMappingRow).toHaveBeenCalledWith(0, expect.objectContaining({ origin: null }));
+        expect(mockFacade.updateMappingRow).toHaveBeenCalledWith(0, expect.objectContaining({ origin: null, ignored: false }));
       });
 
       it('should dispatch updateMappingRow with Manual origin when originalFileMapping has no row for the given index', () => {
@@ -521,7 +522,7 @@ describe('MappingStepComponent', () => {
 
         expect(mockFacade.updateMappingRow).toHaveBeenCalledWith(
           0,
-          expect.objectContaining({ origin: MappingOrigin.Manual })
+          expect.objectContaining({ origin: MappingOrigin.Manual, ignored: false })
         );
       });
     });
