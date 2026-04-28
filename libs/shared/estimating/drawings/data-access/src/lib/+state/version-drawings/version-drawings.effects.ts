@@ -151,7 +151,7 @@ export class VersionDrawingsEffects {
           })
         );
 
-        const onRestoreDrawingVersionSuccess$ = hub.on<{ correlationId }>('RestoreDrawingVersionSuccess').pipe(
+        const onRestoreDrawingVersionSuccess$ = hub.on<{ correlationId }>('RestoreDrawingVersionWithAnnotationsSuccess').pipe(
           map((result) => {
             return restoreDrawingVersionSuccess();
           })

@@ -223,10 +223,10 @@ describe('VersionDrawingsEffects', () => {
       );
     });
 
-    it('should start hub, handle "RestoreDrawingVersionSuccess" event and dispatch restoreDrawingVersionSuccess action', () => {
+    it('should start hub, handle "RestoreDrawingVersionWithAnnotationsSuccess" event and dispatch RestoreDrawingVersionWithAnnotationsSuccess action', () => {
       const hub: any = {
         on: jest.fn((eventName) => {
-          if (eventName === 'RestoreDrawingVersionSuccess') {
+          if (eventName === 'RestoreDrawingVersionWithAnnotationsSuccess') {
             return of({ correlationId: 'correlationId' });
           } else {
             return EMPTY;
