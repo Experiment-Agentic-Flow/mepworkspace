@@ -4,19 +4,6 @@ import { Estimate } from "./Estimate";
 import { EstimateDataSource } from "./EstimateDataSource";
 
 describe('TotalsPageItem', () => {
-  it('Coverage', () => {
-    expect(TotalsPageItem.defaultRecord()).toBeDefined();
-    TotalsPageItem.resetDefaults();
-    expect(TotalsPageItem.defaultObject()).toBeDefined();
-
-    let subject = new TotalsPageItem('eid', 'id');
-    TotalsPageItem.resetDefaults();
-    expect(subject.defaultObjectKeys()).toBeDefined();
-
-    subject.type = TotalsPageItemType.GrandTotal;
-    subject.clearCalculatedTotals([]);
-  });
-
   describe('loadItemsIntoEstimate', () => {
     it('should loadItemsIntoEstimate', () => {
       const estimate = new Estimate('', '');
@@ -81,6 +68,21 @@ describe('TotalsPageItem', () => {
       expect(result[1].name).toBe('item1');
       expect(result[2].name).toBe('item2');
       expect(result[3].name).toBe('Grand Total');
+    });
+  });
+
+  describe('general', () => {
+    it('should cover default helper methods', () => { // COVERAGE_ONLY
+      expect(TotalsPageItem.defaultRecord()).toBeDefined();
+      TotalsPageItem.resetDefaults();
+      expect(TotalsPageItem.defaultObject()).toBeDefined();
+
+      let subject = new TotalsPageItem('eid', 'id');
+      TotalsPageItem.resetDefaults();
+      expect(subject.defaultObjectKeys()).toBeDefined();
+
+      subject.type = TotalsPageItemType.GrandTotal;
+      subject.clearCalculatedTotals([]);
     });
   });
 })

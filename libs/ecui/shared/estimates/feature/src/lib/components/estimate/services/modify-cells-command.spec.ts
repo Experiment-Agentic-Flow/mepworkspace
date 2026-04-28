@@ -96,19 +96,7 @@ describe('ModifyCellsCommand', () => {
     cells = [cell1, cell2];
   });
 
-  describe("query and execute", () => {
-    it ("should disallow rows", () => {
-      let state: CommandState = new CommandState();
-      let selection = new ViewSelection();
-      let viewInfo = new ViewInfo();
-      selection.ranges = [SelectionCellRange.createRowSelection(1, 1)];
-      spyOn(viewState, "getViewInfo").and.returnValue(viewInfo);
-      spyOn(viewState, "getSelection").and.returnValue(selection);
-      expect(subject.queryCommand(state)).toBeFalse();
-      expect(state.isDisabled).toBeTrue();
-      expect(subject.executeCommand()).toBeFalse();
-    });
-
+  describe("queryCommand", () => {
     it ("should allow cells", () => {
       let state: CommandState = new CommandState();
       let selection = new ViewSelection();
@@ -133,259 +121,277 @@ describe('ModifyCellsCommand', () => {
     });
   });
 
-  describe("loadModifyCellsState column checks", () => {
-    let modifyCellsState: ModifyCellsState;
-
-    beforeEach(() => {
-      spyOn(viewState, "getSelectedCellIndexes").and.returnValue(cells);
-      spyOn(viewState, "getRowAtIndex").and.callFake((index) => {
-        return rows[index]
-      })
-      spyOnProperty(viewState, "columns").and.returnValue(columns);
-      modifyCellsState = new ModifyCellsState();
-      row1.dataItem = ei1;
-      row2.dataItem = ei2;
-    });
-
-    it ("should detect error with string then number cell", () => {
-      columns.clear();
-      columns.push(columnDescr);
-      columns.push(columnTQ);
-      subject.loadModifyCellsState(modifyCellsState, fieldInfos, units);
-      expect(subject.notAllowedError).toBe(ModifyCellsNotAllowedError.MixedDataTypes2);
-    });
-
-    it ("should detect error with number then string cell", () => {
-      columns.clear();
-      columns.push(columnTQ);
-      columns.push(columnDescr);
-      subject.loadModifyCellsState(modifyCellsState, fieldInfos, units);
-      expect(subject.notAllowedError).toBe(ModifyCellsNotAllowedError.MixedDataTypes1);
-    });
-
-    it ("should detect error with locked column", () => {
-      columns.clear();
-      columns.push(columnTQ);
-      columns.push(columnTQA);
-      columnTQA.locked = true;
-      subject.loadModifyCellsState(modifyCellsState, fieldInfos, units);
-      expect(subject.notAllowedError).toBe(ModifyCellsNotAllowedError.LockedColumn);
-      columnTQA.locked = false;
-    });
-
-    it ("should detect error readOnly field", () => {
-      columns.clear();
-      columns.push(columnTQ);
-      columns.push(columnTQA);
-      fieldInfos[3].readOnly = true;
-      subject.loadModifyCellsState(modifyCellsState, fieldInfos, units);
-      expect(subject.notAllowedError).toBe(ModifyCellsNotAllowedError.ReadonlyCell);
-      fieldInfos[3].readOnly = false;
-    });
-
-    it ("should detect error with noneditable field", () => {
-      columns.clear();
-      columns.push(columnTQ);
-      columns.push(columnTQA);
-      fieldInfos[3].nonEditable = true;
-      subject.loadModifyCellsState(modifyCellsState, fieldInfos, units);
-      expect(subject.notAllowedError).toBe(ModifyCellsNotAllowedError.NonEditableCell);
-      fieldInfos[3].nonEditable = false;
-    });
-
-    it ("should detect error with disallowed field", () => {
-      columns.clear();
-      columns.push(columnDescr);
-      columns.push(columnFormula);
-
-      subject.loadModifyCellsState(modifyCellsState, fieldInfos, units);
-      expect(subject.notAllowedError).toBe(ModifyCellsNotAllowedError.DisallowedCell);
-    });
-
-    it ("should load string operations and maxLengthInputText", () => {
-      columns.clear();
-      columns.push(columnDescr);
-      columns.push(columnPartNumber);
-
-      subject.loadModifyCellsState(modifyCellsState, fieldInfos, units);
-      expect(modifyCellsState.operations.includes(ModifyCellsOperation.PrefixText)).toBeTrue();
-      expect(modifyCellsState.maxLengthInputText).toBe(Math.min(columnDescr.maxLengthOrValue, columnDescr.maxLengthOrValue));
-    });
-
-    it ("should load unit operations", () => {
-      columns.clear();
-      columns.push(columnTU);
-      columns.push(columnMatUnit);
-
-      subject.loadModifyCellsState(modifyCellsState, fieldInfos, units);
-      expect(modifyCellsState.operations.length).toBe(1);
-      expect(subject.notAllowedError).toBe(ModifyCellsNotAllowedError.None);
-    });
-
-    it ("should load unit operations failed", () => {
-      columns.clear();
-      columns.push(columnDescr);
-      columns.push(columnTU);
-
-      subject.loadModifyCellsState(modifyCellsState, fieldInfos, units);
-      expect(subject.notAllowedError).toBe(ModifyCellsNotAllowedError.MixedDataTypesUnit);
-    });
-
-    it ("should load number operations", () => {
-      columns.clear();
-      columns.push(columnTQ);
-      columns.push(columnTQA);
-
-      subject.loadModifyCellsState(modifyCellsState, fieldInfos, units);
-      expect(modifyCellsState.operations.includes(ModifyCellsOperation.MultiplyBy)).toBeTrue();
-    });
-
-    it ("should load number operations", () => {
-      columns.clear();
-      columns.push(columnTQ);
-      columns.push(columnTQA);
-
-      subject.loadModifyCellsState(modifyCellsState, fieldInfos, units);
-      expect(modifyCellsState.selectedCells.length).toBe(2);
-    });
-
-    it ("should skip out of range cells", () => {
-      cell1.colIndex = 100;
-      subject.loadModifyCellsState(modifyCellsState, fieldInfos, units);
-      expect(modifyCellsState.selectedCells.length).toBe(1);
-      cell1.colIndex = 0;
+  describe("executeCommand", () => {
+    it ("should disallow rows", () => {
+      let state: CommandState = new CommandState();
+      let selection = new ViewSelection();
+      let viewInfo = new ViewInfo();
+      selection.ranges = [SelectionCellRange.createRowSelection(1, 1)];
+      spyOn(viewState, "getViewInfo").and.returnValue(viewInfo);
+      spyOn(viewState, "getSelection").and.returnValue(selection);
+      expect(subject.queryCommand(state)).toBeFalse();
+      expect(state.isDisabled).toBeTrue();
+      expect(subject.executeCommand()).toBeFalse();
     });
   });
 
-  describe("loadModifyCellsState row checks", () => {
-    let modifyCellsState: ModifyCellsState;
+  describe("loadModifyCellsState", () => {
+    describe("column checks", () => {
+      let modifyCellsState: ModifyCellsState;
 
-    beforeEach(() => {
-      row1.dataItem = ei1;
-      row2.dataItem = ei2;
-      rows = [row1, row2];
+      beforeEach(() => {
+        spyOn(viewState, "getSelectedCellIndexes").and.returnValue(cells);
+        spyOn(viewState, "getRowAtIndex").and.callFake((index) => {
+          return rows[index]
+        })
+        spyOnProperty(viewState, "columns").and.returnValue(columns);
+        modifyCellsState = new ModifyCellsState();
+        row1.dataItem = ei1;
+        row2.dataItem = ei2;
+      });
 
-      spyOn(viewState, "getSelectedCellIndexes").and.returnValue(cells);
-      spyOn(viewState, "getRowAtIndex").and.callFake((index) => {
-        return rows[index]
-      })
-      spyOnProperty(viewState, "columns").and.returnValue(columns);
-      modifyCellsState = new ModifyCellsState();
+      it ("should detect error with string then number cell", () => {
+        columns.clear();
+        columns.push(columnDescr);
+        columns.push(columnTQ);
+        subject.loadModifyCellsState(modifyCellsState, fieldInfos, units);
+        expect(subject.notAllowedError).toBe(ModifyCellsNotAllowedError.MixedDataTypes2);
+      });
+
+      it ("should detect error with number then string cell", () => {
+        columns.clear();
+        columns.push(columnTQ);
+        columns.push(columnDescr);
+        subject.loadModifyCellsState(modifyCellsState, fieldInfos, units);
+        expect(subject.notAllowedError).toBe(ModifyCellsNotAllowedError.MixedDataTypes1);
+      });
+
+      it ("should detect error with locked column", () => {
+        columns.clear();
+        columns.push(columnTQ);
+        columns.push(columnTQA);
+        columnTQA.locked = true;
+        subject.loadModifyCellsState(modifyCellsState, fieldInfos, units);
+        expect(subject.notAllowedError).toBe(ModifyCellsNotAllowedError.LockedColumn);
+        columnTQA.locked = false;
+      });
+
+      it ("should detect error readOnly field", () => {
+        columns.clear();
+        columns.push(columnTQ);
+        columns.push(columnTQA);
+        fieldInfos[3].readOnly = true;
+        subject.loadModifyCellsState(modifyCellsState, fieldInfos, units);
+        expect(subject.notAllowedError).toBe(ModifyCellsNotAllowedError.ReadonlyCell);
+        fieldInfos[3].readOnly = false;
+      });
+
+      it ("should detect error with noneditable field", () => {
+        columns.clear();
+        columns.push(columnTQ);
+        columns.push(columnTQA);
+        fieldInfos[3].nonEditable = true;
+        subject.loadModifyCellsState(modifyCellsState, fieldInfos, units);
+        expect(subject.notAllowedError).toBe(ModifyCellsNotAllowedError.NonEditableCell);
+        fieldInfos[3].nonEditable = false;
+      });
+
+      it ("should detect error with disallowed field", () => {
+        columns.clear();
+        columns.push(columnDescr);
+        columns.push(columnFormula);
+
+        subject.loadModifyCellsState(modifyCellsState, fieldInfos, units);
+        expect(subject.notAllowedError).toBe(ModifyCellsNotAllowedError.DisallowedCell);
+      });
+
+      it ("should load string operations and maxLengthInputText", () => {
+        columns.clear();
+        columns.push(columnDescr);
+        columns.push(columnPartNumber);
+
+        subject.loadModifyCellsState(modifyCellsState, fieldInfos, units);
+        expect(modifyCellsState.operations.includes(ModifyCellsOperation.PrefixText)).toBeTrue();
+        expect(modifyCellsState.maxLengthInputText).toBe(Math.min(columnDescr.maxLengthOrValue, columnDescr.maxLengthOrValue));
+      });
+
+      it ("should load unit operations", () => {
+        columns.clear();
+        columns.push(columnTU);
+        columns.push(columnMatUnit);
+
+        subject.loadModifyCellsState(modifyCellsState, fieldInfos, units);
+        expect(modifyCellsState.operations.length).toBe(1);
+        expect(subject.notAllowedError).toBe(ModifyCellsNotAllowedError.None);
+      });
+
+      it ("should load unit operations failed", () => {
+        columns.clear();
+        columns.push(columnDescr);
+        columns.push(columnTU);
+
+        subject.loadModifyCellsState(modifyCellsState, fieldInfos, units);
+        expect(subject.notAllowedError).toBe(ModifyCellsNotAllowedError.MixedDataTypesUnit);
+      });
+
+      it ("should load number operations", () => {
+        columns.clear();
+        columns.push(columnTQ);
+        columns.push(columnTQA);
+
+        subject.loadModifyCellsState(modifyCellsState, fieldInfos, units);
+        expect(modifyCellsState.operations.includes(ModifyCellsOperation.MultiplyBy)).toBeTrue();
+      });
+
+      it ("should load number operations", () => {
+        columns.clear();
+        columns.push(columnTQ);
+        columns.push(columnTQA);
+
+        subject.loadModifyCellsState(modifyCellsState, fieldInfos, units);
+        expect(modifyCellsState.selectedCells.length).toBe(2);
+      });
+
+      it ("should skip out of range cells", () => {
+        cell1.colIndex = 100;
+        subject.loadModifyCellsState(modifyCellsState, fieldInfos, units);
+        expect(modifyCellsState.selectedCells.length).toBe(1);
+        cell1.colIndex = 0;
+      });
     });
 
-    it ("should skip parent footers", () => {
-      row1.dataItem = new EstimateItemParentFooter(estimate, "444");
-      subject.loadModifyCellsState(modifyCellsState, fieldInfos, units);
-      expect(modifyCellsState.selectedCells.length).toBe(0);
-      expect(subject.notAllowedError).toBe(ModifyCellsNotAllowedError.NoModifiableCells);
-    });
+    describe("row checks", () => {
+      let modifyCellsState: ModifyCellsState;
 
-    it ("should skip non-data rows", () => {
-      rows = [ViewRow.createEmptyBottomRow(), row2];
-      subject.loadModifyCellsState(modifyCellsState, fieldInfos, units);
-      expect(modifyCellsState.selectedCells.length).toBe(0);
+      beforeEach(() => {
+        row1.dataItem = ei1;
+        row2.dataItem = ei2;
+        rows = [row1, row2];
+
+        spyOn(viewState, "getSelectedCellIndexes").and.returnValue(cells);
+        spyOn(viewState, "getRowAtIndex").and.callFake((index) => {
+          return rows[index]
+        })
+        spyOnProperty(viewState, "columns").and.returnValue(columns);
+        modifyCellsState = new ModifyCellsState();
+      });
+
+      it ("should skip parent footers", () => {
+        row1.dataItem = new EstimateItemParentFooter(estimate, "444");
+        subject.loadModifyCellsState(modifyCellsState, fieldInfos, units);
+        expect(modifyCellsState.selectedCells.length).toBe(0);
+        expect(subject.notAllowedError).toBe(ModifyCellsNotAllowedError.NoModifiableCells);
+      });
+
+      it ("should skip non-data rows", () => {
+        rows = [ViewRow.createEmptyBottomRow(), row2];
+        subject.loadModifyCellsState(modifyCellsState, fieldInfos, units);
+        expect(modifyCellsState.selectedCells.length).toBe(0);
+      });
     });
   });
 
-  describe("processModifyOperation number", () => {
-    let selectedCells: ModifyCellsCellData[];
+  describe("processModifyOperation", () => {
+    describe("number", () => {
+      let selectedCells: ModifyCellsCellData[];
 
-    beforeEach(() => {
-      row1.dataItem = ei1;
-      row2.dataItem = ei2;
-      rows = [row1, row2];
+      beforeEach(() => {
+        row1.dataItem = ei1;
+        row2.dataItem = ei2;
+        rows = [row1, row2];
 
-      spyOn(viewState, "getRowAtIndex").and.callFake((index) => {
-        return rows[index]
-      })
-      selectedCells = [];
+        spyOn(viewState, "getRowAtIndex").and.callFake((index) => {
+          return rows[index]
+        })
+        selectedCells = [];
+      });
+
+      it ("should applyUserChange the change", () => {
+        const spy = spyOn(viewState, "applyUserChange");
+        const cellData = new ModifyCellsCellData(0, 0, fieldInfos[1]);
+        cellData.value = 100;
+        selectedCells = [cellData];
+        subject.processModifyOperation(selectedCells, DataType.Number, ModifyCellsOperation.AddPercentage, 10, false);
+        expect(spy).toHaveBeenCalled();
+      });
+
+      it ("should applyUserChange the change and fix bad operation value", () => {
+        const spy = spyOn(viewState, "applyUserChange");
+        const cellData = new ModifyCellsCellData(0, 0, fieldInfos[1]);
+        cellData.value = 5;
+        selectedCells = [cellData];
+        subject.processModifyOperation(selectedCells, DataType.Number, ModifyCellsOperation.Replace, "bad", false);
+        expect(spy).toHaveBeenCalledWith(row1.dataItem, cellData.fieldName, 0, ChangeMethod.CellModify);
+      });
+
+      it ("should skip same old and new value and not applyUserChange the change", () => {
+        const spy = spyOn(viewState, "applyUserChange");
+        const cellData = new ModifyCellsCellData(0, 0, fieldInfos[1]);
+        cellData.value = 10;
+        selectedCells = [cellData];
+        subject.processModifyOperation(selectedCells, DataType.Number, ModifyCellsOperation.Replace, 10, true);
+        expect(spy).not.toHaveBeenCalled();
+      });
+
+      it ("should skip empty cell and not applyUserChange the change", () => {
+        const spy = spyOn(viewState, "applyUserChange");
+        const cellData = new ModifyCellsCellData(0, 0, fieldInfos[1]);
+        cellData.value = 0;
+        selectedCells = [cellData];
+        subject.processModifyOperation(selectedCells, DataType.Number, ModifyCellsOperation.AddPercentage, 10, true);
+        expect(spy).not.toHaveBeenCalled();
+      });
     });
 
-    it ("should applyUserChange the change", () => {
-      const spy = spyOn(viewState, "applyUserChange");
-      const cellData = new ModifyCellsCellData(0, 0, fieldInfos[1]);
-      cellData.value = 100;
-      selectedCells = [cellData];
-      subject.processModifyOperation(selectedCells, DataType.Number, ModifyCellsOperation.AddPercentage, 10, false);
-      expect(spy).toHaveBeenCalled();
-    });
+    describe("String", () => {
+      let selectedCells: ModifyCellsCellData[];
 
-    it ("should applyUserChange the change and fix bad operation value", () => {
-      const spy = spyOn(viewState, "applyUserChange");
-      const cellData = new ModifyCellsCellData(0, 0, fieldInfos[1]);
-      cellData.value = 5;
-      selectedCells = [cellData];
-      subject.processModifyOperation(selectedCells, DataType.Number, ModifyCellsOperation.Replace, "bad", false);
-      expect(spy).toHaveBeenCalledWith(row1.dataItem, cellData.fieldName, 0, ChangeMethod.CellModify);
-    });
+      beforeEach(() => {
+        row1.dataItem = ei1;
+        row2.dataItem = ei2;
+        rows = [row1, row2];
 
-    it ("should skip same old and new value and not applyUserChange the change", () => {
-      const spy = spyOn(viewState, "applyUserChange");
-      const cellData = new ModifyCellsCellData(0, 0, fieldInfos[1]);
-      cellData.value = 10;
-      selectedCells = [cellData];
-      subject.processModifyOperation(selectedCells, DataType.Number, ModifyCellsOperation.Replace, 10, true);
-      expect(spy).not.toHaveBeenCalled();
-    });
+        spyOn(viewState, "getRowAtIndex").and.callFake((index) => {
+          return rows[index]
+        })
+        selectedCells = [];
+      });
 
-    it ("should skip empty cell and not applyUserChange the change", () => {
-      const spy = spyOn(viewState, "applyUserChange");
-      const cellData = new ModifyCellsCellData(0, 0, fieldInfos[1]);
-      cellData.value = 0;
-      selectedCells = [cellData];
-      subject.processModifyOperation(selectedCells, DataType.Number, ModifyCellsOperation.AddPercentage, 10, true);
-      expect(spy).not.toHaveBeenCalled();
-    });
-  });
+      it ("should applyUserChange the change", () => {
+        const spy = spyOn(viewState, "applyUserChange");
+        const cellData = new ModifyCellsCellData(0, 0, fieldInfos[0]);
+        cellData.value = "test";
+        selectedCells = [cellData];
+        subject.processModifyOperation(selectedCells, DataType.String, ModifyCellsOperation.PostfixText, "_post", false);
+        expect(spy).toHaveBeenCalledWith(row1.dataItem, cellData.fieldName, "test_post", ChangeMethod.CellModify);
+      });
 
-  describe("processModifyOperation String", () => {
-    let selectedCells: ModifyCellsCellData[];
+      it ("should applyUserChange the change and fix bad operation value", () => {
+        const spy = spyOn(viewState, "applyUserChange");
+        const cellData = new ModifyCellsCellData(0, 0, fieldInfos[0]);
+        cellData.value = "test";
+        selectedCells = [cellData];
+        subject.processModifyOperation(selectedCells, DataType.String, ModifyCellsOperation.Replace, 5, false);
+        expect(spy).toHaveBeenCalledWith(row1.dataItem, cellData.fieldName, "", ChangeMethod.CellModify);
+      });
 
-    beforeEach(() => {
-      row1.dataItem = ei1;
-      row2.dataItem = ei2;
-      rows = [row1, row2];
+      it ("should skip same old and new value and not applyUserChange the change", () => {
+        const spy = spyOn(viewState, "applyUserChange");
+        const cellData = new ModifyCellsCellData(0, 0, fieldInfos[0]);
+        cellData.value = "";
+        selectedCells = [cellData];
+        subject.processModifyOperation(selectedCells, DataType.String, ModifyCellsOperation.Replace, "new", true);
+        expect(spy).not.toHaveBeenCalledWith(row1.dataItem, cellData.fieldName, "test_post", ChangeMethod.CellModify);
+      });
 
-      spyOn(viewState, "getRowAtIndex").and.callFake((index) => {
-        return rows[index]
-      })
-      selectedCells = [];
-    });
-
-    it ("should applyUserChange the change", () => {
-      const spy = spyOn(viewState, "applyUserChange");
-      const cellData = new ModifyCellsCellData(0, 0, fieldInfos[0]);
-      cellData.value = "test";
-      selectedCells = [cellData];
-      subject.processModifyOperation(selectedCells, DataType.String, ModifyCellsOperation.PostfixText, "_post", false);
-      expect(spy).toHaveBeenCalledWith(row1.dataItem, cellData.fieldName, "test_post", ChangeMethod.CellModify);
-    });
-
-    it ("should applyUserChange the change and fix bad operation value", () => {
-      const spy = spyOn(viewState, "applyUserChange");
-      const cellData = new ModifyCellsCellData(0, 0, fieldInfos[0]);
-      cellData.value = "test";
-      selectedCells = [cellData];
-      subject.processModifyOperation(selectedCells, DataType.String, ModifyCellsOperation.Replace, 5, false);
-      expect(spy).toHaveBeenCalledWith(row1.dataItem, cellData.fieldName, "", ChangeMethod.CellModify);
-    });
-
-    it ("should skip same old and new value and not applyUserChange the change", () => {
-      const spy = spyOn(viewState, "applyUserChange");
-      const cellData = new ModifyCellsCellData(0, 0, fieldInfos[0]);
-      cellData.value = "";
-      selectedCells = [cellData];
-      subject.processModifyOperation(selectedCells, DataType.String, ModifyCellsOperation.Replace, "new", true);
-      expect(spy).not.toHaveBeenCalledWith(row1.dataItem, cellData.fieldName, "test_post", ChangeMethod.CellModify);
-    });
-
-    it ("should skip empty cell and not applyUserChange the change", () => {
-      const spy = spyOn(viewState, "applyUserChange");
-      const cellData = new ModifyCellsCellData(0, 0, fieldInfos[0]);
-      cellData.value = "";
-      selectedCells = [cellData];
-      subject.processModifyOperation(selectedCells, DataType.String, ModifyCellsOperation.PostfixText, "_post", true);
-      expect(spy).not.toHaveBeenCalledWith(row1.dataItem, cellData.fieldName, "test_post", ChangeMethod.CellModify);
+      it ("should skip empty cell and not applyUserChange the change", () => {
+        const spy = spyOn(viewState, "applyUserChange");
+        const cellData = new ModifyCellsCellData(0, 0, fieldInfos[0]);
+        cellData.value = "";
+        selectedCells = [cellData];
+        subject.processModifyOperation(selectedCells, DataType.String, ModifyCellsOperation.PostfixText, "_post", true);
+        expect(spy).not.toHaveBeenCalledWith(row1.dataItem, cellData.fieldName, "test_post", ChangeMethod.CellModify);
+      });
     });
   });
 
@@ -444,7 +450,7 @@ describe('ModifyCellsCommand', () => {
     });
   });
 
-  describe("showModifyModal", () => {
+  describe("showCantModifyModal", () => {
     let spyShow;
 
     beforeEach(() => {

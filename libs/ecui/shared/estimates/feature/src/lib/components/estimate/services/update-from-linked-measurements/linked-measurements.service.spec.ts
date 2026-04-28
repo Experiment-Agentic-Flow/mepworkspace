@@ -216,6 +216,8 @@ describe('LinkedMeasurementsService', () => {
     service = TestBed.inject(LinkedMeasurementsService);
   });
 
+  describe('getUpdatedValuesFromOutOfSyncMeasurements', () => {
+
   it('should return empty result when no estimate items are provided', fakeAsync(() => {
     let actualResult;
     service.getUpdatedValuesFromOutOfSyncMeasurements(new Map()).subscribe(result => {
@@ -262,50 +264,6 @@ describe('LinkedMeasurementsService', () => {
     checkResultMatchesExpected(expectedResult, actualResult);
 
     expect(measurementsApiMock.getMeasurementsByEstimateId).toHaveBeenCalled();
-    expect(formulaRepoMock.getById).toHaveBeenCalledWith('formula-1');
-    expect(formulaEngineManagerMock.evaluateFormula).toHaveBeenCalled();
-  }));
-
-
-  it('should compute updated pass values when one changed measurement is out of sync', fakeAsync(() => {
-    // make sure there is a measurement that does not match the measurement we are testing via onlyThisMeasurement
-    const estimateItem = createEstimateItem('i1',
-      createPass('formula-1', 10, 'ft', [new PassValue('L1', 'ft', 10, 'Length', 'drawing1', 'm1'), new PassValue('W1', 'ft', 10, 'Width', 'drawing1', 'm2')])
-    );
-
-    const estimateItemsById = new Map<string, EstimateItem>([[estimateItem.id, estimateItem]]);
-
-    const measurement: Measurement = { id: 'm1', count: 5, length: 15, area: 10, isLinked: true } as Measurement;
-
-    const expectedResult: UpdateFromOutOfSyncMeasurementsResult = {
-      itemsWithOutOfSyncMeasurements: [
-        {
-          estimateItem,
-          passes: new Map<string, PassWithOutOfSyncMeasurements>([
-            ['1',
-              {
-                updatedPassResult: { value: 20, unit: 'ft' },
-                updatedPassValues: [
-                  { name: 'L1', value: 15 }
-                ],
-              } as PassWithOutOfSyncMeasurements
-            ],
-          ]),
-        }
-      ]
-    };
-
-    measurementsApiMock.getMeasurementsByEstimateId.and.returnValue(of([]));
-    formulaRepoMock.getById.withArgs('formula-1').and.returnValue(of({ id: 'formula-1', name: 'F1' } as unknown as Formula));
-    formulaEngineManagerMock.evaluateFormula.and.returnValue(of(createFormulaResult(20, 'ft')));
-
-    let actualResult;
-    service.getUpdatedValuesFromOneChangedMeasurement(estimateItemsById, measurement).subscribe(res => actualResult = res);
-    tick();
-
-    checkResultMatchesExpected(expectedResult, actualResult);
-
-    expect(measurementsApiMock.getMeasurementsByEstimateId).not.toHaveBeenCalled();
     expect(formulaRepoMock.getById).toHaveBeenCalledWith('formula-1');
     expect(formulaEngineManagerMock.evaluateFormula).toHaveBeenCalled();
   }));
@@ -1636,6 +1594,56 @@ describe('LinkedMeasurementsService', () => {
     expect(pv.updatedMeasurementValue).toBe(25);
     expect(passData.failureReason).toBe('updateFromLinkedMeasurements.formulaRetrievalError');
   }));
+
+  });
+
+  describe('getUpdatedValuesFromOneChangedMeasurement', () => {
+
+    it('should compute updated pass values when one changed measurement is out of sync', fakeAsync(() => {
+      // make sure there is a measurement that does not match the measurement we are testing via onlyThisMeasurement
+      const estimateItem = createEstimateItem('i1',
+        createPass('formula-1', 10, 'ft', [new PassValue('L1', 'ft', 10, 'Length', 'drawing1', 'm1'), new PassValue('W1', 'ft', 10, 'Width', 'drawing1', 'm2')])
+      );
+
+      const estimateItemsById = new Map<string, EstimateItem>([[estimateItem.id, estimateItem]]);
+
+      const measurement: Measurement = { id: 'm1', count: 5, length: 15, area: 10, isLinked: true } as Measurement;
+
+      const expectedResult: UpdateFromOutOfSyncMeasurementsResult = {
+        itemsWithOutOfSyncMeasurements: [
+          {
+            estimateItem,
+            passes: new Map<string, PassWithOutOfSyncMeasurements>([
+              ['1',
+                {
+                  updatedPassResult: { value: 20, unit: 'ft' },
+                  updatedPassValues: [
+                    { name: 'L1', value: 15 }
+                  ],
+                } as PassWithOutOfSyncMeasurements
+              ],
+            ]),
+          }
+        ]
+      };
+
+      measurementsApiMock.getMeasurementsByEstimateId.and.returnValue(of([]));
+      formulaRepoMock.getById.withArgs('formula-1').and.returnValue(of({ id: 'formula-1', name: 'F1' } as unknown as Formula));
+      formulaEngineManagerMock.evaluateFormula.and.returnValue(of(createFormulaResult(20, 'ft')));
+
+      let actualResult;
+      service.getUpdatedValuesFromOneChangedMeasurement(estimateItemsById, measurement).subscribe(res => actualResult = res);
+      tick();
+
+      checkResultMatchesExpected(expectedResult, actualResult);
+
+      expect(measurementsApiMock.getMeasurementsByEstimateId).not.toHaveBeenCalled();
+      expect(formulaRepoMock.getById).toHaveBeenCalledWith('formula-1');
+      expect(formulaEngineManagerMock.evaluateFormula).toHaveBeenCalled();
+    }));
+
+  });
+
 });
 
 function createFormulaResult(value: number, unit: string,

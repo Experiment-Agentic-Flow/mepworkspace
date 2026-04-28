@@ -56,74 +56,89 @@ describe('RepriceComponent', () => {
     component.ngOnChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  describe('component creation', () => {
+    it('should create', () => { // COVERAGE_ONLY
+      expect(component).toBeTruthy();
+    });
   });
 
-  it('should select all', () => {
-    component.onSelectAll();
-    expect(component.selectAll).toBeTruthy();
-    expect(component.clearAll).toBeFalsy();
+  describe('onSelectAll', () => {
+    it('should select all', () => {
+      component.onSelectAll();
+      expect(component.selectAll).toBeTruthy();
+      expect(component.clearAll).toBeFalsy();
+    });
   });
 
-  it('should clear all', () => {
-    component.onClearAll();
-    expect(component.selectAll).toBeFalsy();
-    expect(component.clearAll).toBeTruthy();
+  describe('onClearAll', () => {
+    it('should clear all', () => {
+      component.onClearAll();
+      expect(component.selectAll).toBeFalsy();
+      expect(component.clearAll).toBeTruthy();
+    });
   });
 
-  it('selected field', () => {
-    component.onSelectedFieldIds(['a']);
-    expect(component.selectAll).toBeFalsy();
-    expect(component.clearAll).toBeFalsy();
+  describe('onSelectedFieldIds', () => {
+    it('should reset selection flags when fields are selected', () => {
+      component.onSelectedFieldIds(['a']);
+      expect(component.selectAll).toBeFalsy();
+      expect(component.clearAll).toBeFalsy();
+    });
   });
 
-  it('should work reprice', () => {
-    component.setReprice = undefined;
-    expect(component.displayCategories).toEqual([]);
+  describe('general', () => {
+    it('should work reprice', () => {
+      component.setReprice = undefined;
+      expect(component.displayCategories).toEqual([]);
 
-    component.setReprice = new DisplayCategory('categoryName', 'iconName');
-    expect(component.displayCategories).toBeDefined();
-    expect(component.rightIcon).toBe('');
+      component.setReprice = new DisplayCategory('categoryName', 'iconName');
+      expect(component.displayCategories).toBeDefined();
+      expect(component.rightIcon).toBe('');
 
-    const spyEmit = spyOn(component.close, 'emit');
-    component.onClose();
-    expect(spyEmit).toHaveBeenCalled();
+      const spyEmit = spyOn(component.close, 'emit');
+      component.onClose();
+      expect(spyEmit).toHaveBeenCalled();
 
-    component.searchTextLogic.value = 'a';
-    expect(component.rightIcon).toBe('cancel');
-    component.clearAndFocus();
-    expect(component.rightIcon).toBe('');
+      component.searchTextLogic.value = 'a';
+      expect(component.rightIcon).toBe('cancel');
+      component.clearAndFocus();
+      expect(component.rightIcon).toBe('');
 
-    component.searchTextLogic.value = 'a';
-    component.onSearchedCount(1);
-    expect(component.searchTextLogic.errorCode).toBe('');
+      component.searchTextLogic.value = 'a';
+      component.onSearchedCount(1);
+      expect(component.searchTextLogic.errorCode).toBe('');
 
-    component.searchTextLogic.value = 'a';
-    component.onSearchedCount(0);
-    expect(component.searchTextLogic.errorCode).toBe('noMatchesFound');
+      component.searchTextLogic.value = 'a';
+      component.onSearchedCount(0);
+      expect(component.searchTextLogic.errorCode).toBe('noMatchesFound');
 
-    const event = 'libraryId@CostCenterId';
-    component.estimateCostLibraryChanged(event);
-    expect(component.libraryId).toBe(event.split('@')[0]);
-    expect(component.costCenterId).toBe(event.split('@')[1]);
+      const event = 'libraryId@CostCenterId';
+      component.estimateCostLibraryChanged(event);
+      expect(component.libraryId).toBe(event.split('@')[0]);
+      expect(component.costCenterId).toBe(event.split('@')[1]);
+    });
   });
 
-  it('should apply repricing', () => {
-    let estimateItem = new EstimateItem(new Estimate('', ''), '1');
-    estimateItem.costLibraryItemId = 'CLItemId';
-    estimateItem.costLibraryId = 'LibraryID';
-    component.fieldNames = [];
-    component.fieldNames.push('costItemsByCode.Labor.rate');
-    component.costCenterId = 'CostcenterID';
-    component.libraryId = 'LibraryID';
-    const spyEmit = spyOn(component.close, 'emit');
-    component.onApply();
-    expect(spyEmit).toHaveBeenCalled();
+  describe('onApply', () => {
+    it('should apply repricing', () => {
+      let estimateItem = new EstimateItem(new Estimate('', ''), '1');
+      estimateItem.costLibraryItemId = 'CLItemId';
+      estimateItem.costLibraryId = 'LibraryID';
+      component.fieldNames = [];
+      component.fieldNames.push('costItemsByCode.Labor.rate');
+      component.costCenterId = 'CostcenterID';
+      component.libraryId = 'LibraryID';
+      const spyEmit = spyOn(component.close, 'emit');
+      component.onApply();
+      expect(spyEmit).toHaveBeenCalled();
+    });
   });
-  it('should focusout', () => {
-    component.init({repriceMode:RepriceMode[0],selectedFields:['a']})
-    component.focusout()
-    expect(component.searchTextLogic.errorCode).toBe('');
+
+  describe('focusout', () => {
+    it('should focusout', () => { // COVERAGE_ONLY
+      component.init({repriceMode:RepriceMode[0],selectedFields:['a']})
+      component.focusout()
+      expect(component.searchTextLogic.errorCode).toBe('');
+    });
   });
 });

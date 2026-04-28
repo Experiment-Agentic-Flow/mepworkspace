@@ -55,10 +55,10 @@ const createPass = (passNumber = 1, unit = 'm', value = 2, annotationId?: string
   return pass;
 };
 
-let defaultEstimateItem : EstimateItem;
-let defaultUnitRepository : UnitRepository;
-let defaultViewState : ViewState;
-let modifier : EstimateItemPassModifier;
+let defaultEstimateItem: EstimateItem;
+let defaultUnitRepository: UnitRepository;
+let defaultViewState: ViewState;
+let modifier: EstimateItemPassModifier;
 
 describe('EstimateItemPassModifier', () => {
   beforeEach(() => {
@@ -130,7 +130,7 @@ describe('EstimateItemPassModifier', () => {
 
     it('should replace an existing pass where the item doesnt have takeoff unit and quantity, update takeoffQuantity and passesByNumber on success', () => {
       const existingPassKey = 'passNumber_1';
-      const estimateItem = createEstimateItem({ passesByNumber: { [existingPassKey]: createPass(1, 'm', 2) }});
+      const estimateItem = createEstimateItem({ passesByNumber: { [existingPassKey]: createPass(1, 'm', 2) } });
       estimateItem.takeoffUnit = undefined;
       estimateItem.takeoffQuantity = undefined;
 
@@ -160,7 +160,7 @@ describe('EstimateItemPassModifier', () => {
         estimateItem,
         8,
         'm',
-        [{annotationId: 'a1-new'}] as PassValue[],
+        [{ annotationId: 'a1-new' }] as PassValue[],
         'replacement-remark',
         1,
         defaultUnitRepository,

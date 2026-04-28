@@ -148,6 +148,7 @@ export class ProjectWizardBasicsComponent {
 
     effect(() => {
       const draft = this.project();
+      const suggestedProjectColor = this.suggestedProjectColor();
 
       // Set relevant Corsa Project info from the selected TC Project
       if (this.firstTime) {
@@ -206,7 +207,7 @@ export class ProjectWizardBasicsComponent {
           projectType: draft.projectType ?? null,
           materialType: draft.materialType ?? null,
           assignedShop: draft.assignedShop ?? null,
-          color: draft.color ?? this.form.controls.color.value ?? this.suggestedProjectColor() ?? null,
+          color: draft.color ?? suggestedProjectColor ?? this.projectColors[0].hex,
           projectPhoto: draft.projectPhoto ?? null,
         },
         { emitEvent: false }

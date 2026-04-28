@@ -75,144 +75,110 @@ describe('TotalsPageItemsSpreadsheetRowCellCommandExecuter', () => {
     subject = new TotalsPageItemsSpreadsheetRowCellCommandExecuter(viewState, spreadsheetClipboard, undoRedoStack, snackbarService, translation, adapter, userAppSettingManager);
   });
 
-  it("should query and execute Filldown", () => {
-    expect(subject.executeFilldown()).toBeFalsy();
+  describe('executeFilldown', () => {
+    it('should return false when filldown is not allowed', () => {
+      expect(subject.executeFilldown()).toBeFalsy();
 
-    let state = new CommandState(true);
-    expect(subject.queryFilldown(state, 2)).toBeFalsy();
+      const state = new CommandState(true);
+      expect(subject.queryFilldown(state, 2)).toBeFalsy();
+    });
   });
 
-  it("should query and execute executeExpandAllRows", () => {
-    let state = new CommandState(true);
-    expect(subject.queryExpandAllRows(state)).toBeFalsy();
-    expect(subject.executeExpandAllRows()).toBeTruthy();
+  describe('executeExpandAllRows', () => {
+    it('should return false when expand all rows is not allowed', () => {
+      const state = new CommandState(true);
+      expect(subject.queryExpandAllRows(state)).toBeFalsy();
+      expect(subject.executeExpandAllRows()).toBeTruthy();
+    });
   });
 
-  it("should query and execute executeCollapseAllRows", () => {
-    let state = new CommandState(true);
-    expect(subject.queryCollapseAllRows(state)).toBeFalsy();
-    expect(subject.executeCollapseAllRows()).toBeTruthy();
+  describe('executeCollapseAllRows', () => {
+    it('should return false when collapse all rows is not allowed', () => {
+      const state = new CommandState(true);
+      expect(subject.queryCollapseAllRows(state)).toBeFalsy();
+      expect(subject.executeCollapseAllRows()).toBeTruthy();
+    });
   });
 
-  it("should query and execute executeExpandRow", () => {
-    let state = new CommandState(true);
-    expect(subject.queryExpandRow(state)).toBeFalsy();
-    expect(subject.executeExpandRow()).toBeTruthy();
+  describe('executeExpandRow', () => {
+    it('should return false when expand row is not allowed', () => {
+      const state = new CommandState(true);
+      expect(subject.queryExpandRow(state)).toBeFalsy();
+      expect(subject.executeExpandRow()).toBeTruthy();
+    });
   });
 
-  it("should query and execute executeCollapseRow", () => {
-    let state = new CommandState(true);
-    expect(subject.queryCollapseRow(state)).toBeFalsy();
-    expect(subject.executeCollapseRow()).toBeTruthy();
+  describe('executeCollapseRow', () => {
+    it('should return false when collapse row is not allowed', () => {
+      const state = new CommandState(true);
+      expect(subject.queryCollapseRow(state)).toBeFalsy();
+      expect(subject.executeCollapseRow()).toBeTruthy();
+    });
   });
 
-  it("should query and execute executeRepriceEstimateItem and executeRepriceCostLibraryItem", () => {
+  describe('general', () => {
+    it('should return false when repricing estimate and cost library items is unavailable', () => {
+      const state = new CommandState(true);
+      expect(subject.queryRepriceEstimateItem(state, 2)).toBeFalsy();
+      expect(subject.executeRepriceEstimateItem(2)).toBeFalsy();
+      expect(subject.queryRepriceCostLibraryItem(state, 2)).toBeFalsy();
+      expect(subject.executeRepriceCostLibraryItem(2)).toBeFalsy();
+    });
 
-    let state = new CommandState(true);
-    expect(subject.queryRepriceEstimateItem(state, 2)).toBeFalsy();
-    expect(subject.executeRepriceEstimateItem(2)).toBeFalsy();
-    expect(subject.queryRepriceCostLibraryItem(state, 2)).toBeFalsy();
-    expect(subject.executeRepriceCostLibraryItem(2)).toBeFalsy();
+    it('should report print and export view availability', () => {
+      const state = new CommandState(true);
+      expect(subject.queryPrintView(state)).toBeTruthy();
+      expect(subject.executePrintView()).toBeFalsy();
+      expect(subject.queryExportView(state)).toBeTruthy();
+      expect(subject.executeExportView()).toBeFalsy();
+    });
   });
 
-  it("should query and execute queryPrintView and executeExportView", () => {
-    let state = new CommandState(true);
-    expect(subject.queryPrintView(state)).toBeTruthy();
-    expect(subject.executePrintView()).toBeFalsy();
-    expect(subject.queryExportView(state)).toBeTruthy();
-    expect(subject.executeExportView()).toBeFalsy();
+  describe('executeDelete', () => {
+    it('should return true when delete is allowed', () => {
+      const state = new CommandState(true);
+
+      spyOn(subject.viewState, 'getSelection').and.returnValue({ isSingleRowSelection: false, isRowSelection: true } as any);
+      subject.queryDelete(state, 1);
+
+      spyOn(subject, 'queryDelete').and.returnValue(false);
+      expect(subject.executeDelete(2)).toBeTruthy();
+    });
   });
 
-  xit("should delete Rows", () => {
-    let rows = [];
+  describe('executeClipboardCut', () => {
+    it('should return false when clipboard cut is not available', () => {
+      const row = new ViewRow();
+      row.dataItem = new EstimateItem(new Estimate('1', 'est'), '2');
+      const selectedRowsSpy = spyOn(subject.viewState, 'getSelectedRows').and.returnValue([row]);
+      const viewStateSpy = spyOn(subject.viewState, 'getSelection').and.returnValue({ isSingleRowSelection: true, isRowSelection: true } as any);
 
-    let parentEst = new EstimateItemParentHeader('1', '1');
-    parentEst.childItems.push(new EstimateItem('11', '11'));
-    rows.push(new ViewRow(parentEst));
-    expect(subject.deleteRows(rows).length).toBeGreaterThan(0);
+      const state = new CommandState(true);
+      subject.queryClipboardCut(state, 2);
 
-    parentEst.estimateItemParentFooter = new EstimateItemParentFooter('1', '1');
-    rows.push(new ViewRow(parentEst));
-    rows.push(new ViewRow(new EstimateItemParentFooter('1', '1')));
-    rows.push(new ViewRow(new EstimateItem('1', '1')));
-    rows.push(new ViewRow(new ItemRow(new Item(), null, null)));
-    rows.push(new ViewRow());
-    rows.push(new ViewRow(new ViewGroupRow()));
+      spyOn(subject, 'doClipboardCopyRows').and.returnValue(false);
+      expect(subject.executeClipboardCut()).toBeFalsy();
 
-    expect(subject.deleteRows(rows).length).toBeGreaterThan(0);
+      viewStateSpy.and.returnValue({ isSingleCell: true, isRowSelection: false } as any);
+      expect(subject.executeClipboardCut()).toBeFalsy();
 
-    expect(subject.deleteRows([new ViewRow()]).length).toEqual(0);
-
-    expect(subject.deleteRows([new ViewRow(new ViewGroupRow())]).length).toEqual(0);
-
+      viewStateSpy.and.returnValue({ isSingleCell: false, isRowSelection: false } as any);
+      expect(subject.executeClipboardCut()).toBeFalsy();
+    });
   });
 
-  it("should query and execute Delete", () => {
-    let state = new CommandState(true);
+  describe('executeClipboardCopy', () => {
+    it('should return false when clipboard copy is not available', () => {
+      const viewStateSpy = spyOn(subject.viewState, 'getSelection').and.returnValue({ isSingleCell: false, isRowSelection: false } as any);
+      expect(subject.executeClipboardCopy()).toBeFalsy();
 
-    spyOn(subject.viewState, 'getSelection').and.returnValue({ isSingleRowSelection: false, isRowSelection: true } as any);
-    subject.queryDelete(state, 1);
+      const state = new CommandState(true);
+      viewStateSpy.and.returnValue({ isSingleCell: false, isRowSelection: true } as any);
+      subject.queryClipboardCopy(state, 2);
 
-    spyOn(subject, 'queryDelete').and.returnValue(false);
-    expect(subject.executeDelete(2)).toBeTruthy();
-  });
-
-  // xit('transformForDelete', () => {
-  //     let viewRec = new EstimateItemParentHeader(new Estimate('1', 'est'), '1');
-  //     const wbsType = new WbsType('1', 'id', 'UniFormat', 'UniFormat');
-  //     const wbsHierarchy = new WbsHierarchy('1', wbsType.id, wbsType.name, wbsType.code);
-  //     wbsHierarchy.wbsTypes = [wbsType];
-  //     wbsType.wbsHierarchy = wbsHierarchy;
-  //     viewRec.estimate.wbsHierarchies.add(wbsHierarchy);
-  //     viewRec.estimate.wbsTypes.add(wbsType);
-
-  //     let wbsItem = new WbsItem('1', '1', 'UniFormat', 'UniFormat');
-  //     let unassignedWbsItem = new WbsItem('1', '1', 'unassigned', 'Unassigned');
-  //     unassignedWbsItem.wbsItemFlags = WbsItemFlags.IsUnassignedWbs;
-  //     wbsType.wbsItems.add(unassignedWbsItem);
-  //     wbsItem.wbsType = wbsType;
-  //     viewRec.wbsItemsByCode = { "UniFormat": wbsItem };
-
-  //     expect(subject.transformForDelete(viewRec, '', 'wbsItemsByCode.UniFormat.code')).toEqual({ value: unassignedWbsItem, fieldName: 'wbsItemsByCode.UniFormat' });
-  //     expect(subject.transformForFilldown(viewRec, '', 'wbsItemsByCode.UniFormat.code')).toEqual({ value: wbsItem, fieldName: 'wbsItemsByCode.UniFormat' });
-
-  //     let newViewRec = new ItemRow(new Item(), null, []);
-  //     expect(subject.transformForDelete(newViewRec, '', 'wbsItemsByCode.UniFormat.code')).toBeUndefined();
-  //     expect(subject.transformForFilldown(newViewRec, '', 'wbsItemsByCode.UniFormat.code')).toBeUndefined();
-  // });
-
-
-  it('should query and execute ClipboardCut', () => {
-    let row = new ViewRow();
-    row.dataItem = new EstimateItem(new Estimate('1', 'est'), '2');
-    const selectedRowsSpy = spyOn(subject.viewState, 'getSelectedRows').and.returnValue([row]);
-    let viewStateSpy = spyOn(subject.viewState, 'getSelection').and.returnValue({ isSingleRowSelection: true, isRowSelection: true } as any);
-
-    let state = new CommandState(true);
-    subject.queryClipboardCut(state, 2);
-
-    spyOn(subject, 'doClipboardCopyRows').and.returnValue(false);
-    expect(subject.executeClipboardCut()).toBeFalsy();
-
-    viewStateSpy.and.returnValue({ isSingleCell: true, isRowSelection: false } as any);
-    expect(subject.executeClipboardCut()).toBeFalsy();
-
-    viewStateSpy.and.returnValue({ isSingleCell: false, isRowSelection: false } as any);
-    expect(subject.executeClipboardCut()).toBeFalsy();
-
-  });
-
-  it('should query and execute ClipboardCopy', () => {
-    let viewStateSpy = spyOn(subject.viewState, 'getSelection').and.returnValue({ isSingleCell: false, isRowSelection: false } as any);
-    expect(subject.executeClipboardCopy()).toBeFalsy();
-
-    let state = new CommandState(true);
-    viewStateSpy.and.returnValue({ isSingleCell: false, isRowSelection: true } as any);
-    subject.queryClipboardCopy(state, 2);
-
-    viewStateSpy.and.returnValue(throwError('error') as any);
-    expect(subject.executeClipboardCopy()).toBeFalsy();
-
+      viewStateSpy.and.returnValue(throwError('error') as any);
+      expect(subject.executeClipboardCopy()).toBeFalsy();
+    });
   });
 
   // xit('Clipboard Copy Rows and Clipboard Copy cells', () => {
