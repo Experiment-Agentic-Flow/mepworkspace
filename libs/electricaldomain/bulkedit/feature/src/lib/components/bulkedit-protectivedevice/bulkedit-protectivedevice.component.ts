@@ -19,10 +19,15 @@ import { BulkEditGridComponent } from '../bulkedit-grid/bulkedit-grid.component'
   imports: [CommonModule, TranslocoDirective, DxDataGridModule, BulkEditGridComponent],
   templateUrl: './bulkedit-protectivedevice.component.html',
   styleUrls: ['./bulkedit-protectivedevice.component.scss'],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],  providers: [
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  providers: [
     provideTranslocoScope({
       scope: 'bulkedit',
       loader: loader,
+    }),
+    provideTranslocoScope({
+        scope: 'common',
+        loader: loader,
     }),
   ],
 })
@@ -83,7 +88,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit {
         allowFiltering: true,
         width: 350,
         minWidth: 300,
-        calculateDisplayValue: (rowData) => getDeviceName(rowData?.ocpd, this.translocoService.translate("bulkedit.auto") , this.navigationService.rating),
+        calculateDisplayValue: (rowData) => getDeviceName(rowData?.ocpd, this.translocoService.translate("common.device.auto") , this.navigationService.rating),
       },
       {
         dataField: 'rcd',
@@ -92,7 +97,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit {
         allowFiltering: true,
         width: 350,
         minWidth: 300,
-        calculateDisplayValue: (rowData) => getDeviceName(rowData?.rcd, this.translocoService.translate("bulkedit.auto") , this.navigationService.rating),
+        calculateDisplayValue: (rowData) => getDeviceName(rowData?.rcd, this.translocoService.translate("common.device.auto") , this.navigationService.rating),
       },
       {
         dataField: 'afdd',
@@ -101,7 +106,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit {
         allowFiltering: true,
         width: 350,
         minWidth: 300,
-        calculateDisplayValue: (rowData) => getDeviceName(rowData?.afdd, this.translocoService.translate("bulkedit.auto") , this.navigationService.rating),
+        calculateDisplayValue: (rowData) => getDeviceName(rowData?.afdd, this.translocoService.translate("common.device.auto") , this.navigationService.rating),
       },
     ],
     paging: {
@@ -126,7 +131,6 @@ export class BulkEditProtectiveDeviceComponent implements OnInit {
 
   constructor() {
     let lang = this.route.snapshot.queryParamMap.get('lang') ?? "";
-    setupTransloco(this.translocoService, lang);
 
     //this.protectivedeviceFacade.handleNavigationAction(this.projectId, this.ownerId, this.locationId);
 
