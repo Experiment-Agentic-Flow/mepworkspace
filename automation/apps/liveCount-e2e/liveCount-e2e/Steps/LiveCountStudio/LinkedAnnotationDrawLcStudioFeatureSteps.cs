@@ -12,6 +12,7 @@ using Newtonsoft.Json;
 using OpenQA.Selenium;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using TechTalk.SpecFlow;
 
 namespace liveCount_e2e.Steps.LiveCountStudio
@@ -22,7 +23,7 @@ namespace liveCount_e2e.Steps.LiveCountStudio
 
     private static List<DrawingData> drawings = JsonConvert.DeserializeObject<List<DrawingData>>(File.ReadAllText(@"TestData/DrawingData/DrawingData.json"));
     private DrawingData multiPageDrawings = drawings[0];
-
+    private CanvasContextMenuHelper _canvasContextMenuHelper;
     private LiveCountStudioHelper _liveCountStudioHelper;
     private LiveCountStudioPage _liveCountStudioPage;
     private JobsHelper _jobsHelper;
@@ -36,6 +37,7 @@ namespace liveCount_e2e.Steps.LiveCountStudio
     private Spinners _spinner;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private WaitHelper _waitHelper;
+    private LengthHelper _lengthHelper;
     private bool _isMetric;
     private By _byActualSizeButton = By.CssSelector("#canvasNavigationToolbar button[data-test-id='canvasToolZoomActualSize']");
 
@@ -54,7 +56,9 @@ namespace liveCount_e2e.Steps.LiveCountStudio
     DrawingsPage drawingsPage,
     Spinners spinner,
     CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
-    WaitHelper waitHelper
+    WaitHelper waitHelper,
+    LengthHelper lengthHelper,
+    CanvasContextMenuHelper canvasContextMenuHelper
     )
     {
       _liveCountStudioHelper = liveCountStudioHelper;
@@ -71,6 +75,8 @@ namespace liveCount_e2e.Steps.LiveCountStudio
       _spinner = spinner;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _waitHelper = waitHelper;
+      _lengthHelper = lengthHelper;
+      _canvasContextMenuHelper = canvasContextMenuHelper;
     }
 
     [Given(@"the tester creates a new job in LC Studio")]
@@ -115,7 +121,88 @@ namespace liveCount_e2e.Steps.LiveCountStudio
         "ft");
     }
 
+    [When(@"the tester moves a point")]
+    public void WhenTheTesterMovesAPoint()
+    {
+      RectangleCoords moveStartEndCoords = new(200, 85, 300, 300);
+      PointCoords[] deSelectLengthCoords = { new(500, 500) };
+      PointCoords[] selectLengthCoords = { new(300, 300) };
 
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectLengthCoords);
+      _liveCountStudioPage.ClearBrowserConsole();
+      _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(moveStartEndCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectLengthCoords);
+      _liveCountStudioHelper.ValidateConsoleAndClear(
+        0,
+        26.16,
+        4,
+        3,
+        "ft");
+    }
+
+    [When(@"the tester perform an add to run")]
+    public void WhenTheTesterPerformAnAddToRun()
+    {
+      PointCoords[] xyPointCoordsAddToRun = { new(400, 85) };
+      PointCoords[] xyPointCoordsSelect = { new(85, 85) };
+
+      _lengthHelper.AddToRunForLength(85, 85, xyPointCoordsAddToRun);
+      _liveCountStudioHelper.ValidateConsoleAndClear(
+      0,
+      34.159999999999997,
+      5,
+      4,
+      "ft");
+    }
+
+    [When(@"the tester inserts a point")]
+    public void WhenTheTesterInsertsAPoint()
+    {
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(295, 85, "addPoint");
+      _liveCountStudioHelper.ValidateConsoleAndClear(
+      0,
+      34.159999999999997,
+      6,
+      5,
+      "ft");
+    }
+
+    [When(@"the tester splits the linked length")]
+    public void WhenTheTesterSplitsTheLinkedLength()
+    {
+      PointCoords[] splitLinked = { new(85, 85) };
+      PointCoords[] deSelectLengthCoords = { new(500, 500) };
+      PointCoords[] selectLengthCoords = { new(100, 300) };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectLengthCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectLengthCoords);
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(100, 300, "split");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(splitLinked);
+      _liveCountStudioHelper.ValidateConsoleAndClear(
+        0,
+        34.159999999999997,
+        6,
+        5,
+        "ft");
+
+    }
+
+    [When(@"the tester merges the linked length")]
+    public void WhenTheTesterMergesTheLinkedLength()
+    {
+
+    }
+
+    [When(@"the tester uncounts a point")]
+    public void WhenTheTesterUncountsAPoint()
+    {
+     
+    }
+
+    [When(@"the tester uncounts a segment")]
+    public void WhenTheTesterUncountsASegment()
+    {
+   
+    }
 
 
 
