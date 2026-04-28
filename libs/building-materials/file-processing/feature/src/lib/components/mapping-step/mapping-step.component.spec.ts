@@ -394,7 +394,7 @@ describe('MappingStepComponent', () => {
 
       component.onTargetFieldsChanged(0, []);
 
-      expect(mockFacade.updateMappingRow).toHaveBeenCalledWith(0, { targetFields: [], origin: null });
+      expect(mockFacade.updateMappingRow).toHaveBeenCalledWith(0, { targetFields: [], origin: null, ignored: false });
     });
 
     it('should dispatch updateMappingRow with only IGNORE when IGNORE is selected from a non-ignored state', () => {
@@ -405,7 +405,7 @@ describe('MappingStepComponent', () => {
 
       expect(mockFacade.updateMappingRow).toHaveBeenCalledWith(
         0,
-        expect.objectContaining({ targetFields: [IGNORE_TARGET_FIELD.name] })
+        expect.objectContaining({ targetFields: [IGNORE_TARGET_FIELD.name], ignored: true })
       );
     });
 
@@ -417,7 +417,7 @@ describe('MappingStepComponent', () => {
 
       expect(mockFacade.updateMappingRow).toHaveBeenCalledWith(
         0,
-        expect.objectContaining({ targetFields: ['NewField'] })
+        expect.objectContaining({ targetFields: ['NewField'], ignored: false })
       );
     });
 
