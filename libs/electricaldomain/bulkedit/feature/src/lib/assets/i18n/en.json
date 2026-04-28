@@ -3,8 +3,5 @@
         "headerTitle": "Bulk Edit",
         "applyBtn": "Apply",
         "applyingState": "Applying"
-    },
-    "device": {
-        "auto": "Auto"
     }
 }
