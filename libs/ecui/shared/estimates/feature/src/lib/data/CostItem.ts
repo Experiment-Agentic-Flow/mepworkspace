@@ -344,16 +344,16 @@ export class CostItem extends CostItemBase {
     const defaultCostItem = CostItem.defaultRecord();
     const defaultCostItemKeys = this.defaultObjectKeys();
 
-        defaultCostItemKeys.forEach(key => {
-            if (key !== CostItem.nameof("id") && key !== CostItem.nameof('grossTotal') && key !== CostItem.nameof('grossUnitCost')) {
-                if (dto[key] != undefined) {
-                    this[key] = dto[key];
-                }
-                else if (!sparse) {
-                    this[key] = defaultCostItem[key];
-                }
-            }
-        });
+    defaultCostItemKeys.forEach(key => {
+      if (key !== CostItem.nameof("id") && key !== CostItem.nameof('grossTotal') && key !== CostItem.nameof('grossUnitCost')) {
+        if (dto[key] != undefined) {
+          this[key] = dto[key];
+        }
+        else if (!sparse) {
+          this[key] = defaultCostItem[key];
+        }
+      }
+    });
 
     // renamed field, deal with it.
     const flags = dto["costItemFlags"];
