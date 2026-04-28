@@ -210,7 +210,7 @@
                               class="dropdown-input-text dropdown-icon-16"
                               [(ngModel)]="item.rating"
                               [disabled]="!isInputEnabledSignal()"
-                              (ngModelChange)="onRatingChanged(item.rating)"
+                              (ngModelChange)="onRatingChanged($event)"
                             >
                               @for (rating of item!.ratings; track rating) {
                                 <mat-option class="dropdown-input-text dropdown-option-notick" [value]="rating">
@@ -267,7 +267,7 @@
                                 class="dropdown-input-text dropdown-icon-16"
                                 [(ngModel)]="item.rating"
                                 [disabled]="!isInputEnabledSignal()"
-                                (ngModelChange)="onRatingChanged(item.rating)"
+                                (ngModelChange)="onRatingChanged($event)"
                               >
                                 @for (rating of item!.ratings; track rating) {
                                   <mat-option class="dropdown-input-text dropdown-option-notick" [value]="rating">
