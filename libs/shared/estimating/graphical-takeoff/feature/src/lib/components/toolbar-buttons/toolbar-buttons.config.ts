@@ -531,6 +531,7 @@ export class ToolbarButtonsConfig {
     keyboardShortcut: {
       combo$: this.stateService.keyboardShortcuts$.pipe(map((combos) => combos.textSearch.key)),
       description: this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.searchText'),
+      allowIn: ['INPUT'],
     },
     icon$: of({ svgSrc: this.assetPath('search-text.svg') }),
     id: 'canvasToolSearchText',
