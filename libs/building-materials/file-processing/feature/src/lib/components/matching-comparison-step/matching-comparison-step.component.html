@@ -1,3 +1,41 @@
 <div class="matching-comparison-step-container">
-  <p>Matching & Comparison Step</p>
+  <p class="comparison-summary-title">Comparison summary</p>
+  <div class="matching-comparison-step-grid">
+    <dx-data-grid
+      class="bm-grid file-processing-step-grid"
+      [dataSource]="gridRows()"
+      [height]="'calc(100vh - 220px)'"
+      [repaintChangesOnly]="true"
+      [showBorders]="false"
+      [showColumnLines]="false"
+      [showRowLines]="true"
+      [columnAutoWidth]="true"
+      [scrolling]="{ useNative: false, showScrollbar: 'onHover' }"
+      (onCellPrepared)="onCellPrepared($event)"
+    >
+      <dxo-sorting mode="none" />
+
+      <dxi-column
+        caption="Status"
+        dataField="status"
+        [width]="160"
+        [allowSorting]="false"
+        cellTemplate="statusCellTemplate"
+      ></dxi-column>
+
+      @for (col of dynamicColumns(); track col.dataField) {
+        <dxi-column [caption]="col.caption" [dataField]="col.dataField" [allowSorting]="false"></dxi-column>
+      }
+
+      <div *dxTemplate="let cell of 'statusCellTemplate'" class="status-cell">
+        <span [class]="cell.data.status | lowercase">{{ statusLabels[cell.data.status] ?? cell.data.status }}</span>
+        @if (cell.data.status === ComparisonProductStatus.Updated) {
+          <span class="status-changes-count">({{ cell.data.changesCount }})</span>
+        }
+      </div>
+
+      <dxo-paging [pageSize]="20" />
+      <dxo-pager [showNavigationButtons]="true" [visible]="true" />
+    </dx-data-grid>
+  </div>
 </div>

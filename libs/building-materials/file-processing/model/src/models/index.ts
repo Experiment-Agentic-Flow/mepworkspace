@@ -15,3 +15,5 @@ export * from './step-metadata.model';
 export * from './calculation-source-field.model';
 export * from './file-calculation-response.model';
 export * from './transformation-summary.model';
+export * from './paged-result.model';
+export * from './comparison-results-response.model';
