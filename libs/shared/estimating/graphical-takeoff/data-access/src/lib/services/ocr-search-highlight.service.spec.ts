@@ -1,6 +1,7 @@
-import { TestBed } from '@angular/core/testing';
+import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { signal, WritableSignal } from '@angular/core';
 import { MockService } from 'ng-mocks';
+import { Subject } from 'rxjs';
 import { OcrSearchHighlight } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
@@ -30,6 +31,7 @@ describe('OcrSearchHighlightService', () => {
   let activeOcrHighlightIndexSignal: WritableSignal<number>;
   let mockFacade: Partial<SharedGraphicalTakeoffFacade>;
   let mockCalculate: jest.Mocked<Pick<Calculate, 'getCanvasCoordsFromOcrCoords'>>;
+  let position$: Subject<any>;
 
   beforeEach(() => {
     ocrSearchHighlightsSignal = signal<OcrSearchHighlight[]>([]);
@@ -53,6 +55,13 @@ describe('OcrSearchHighlightService', () => {
       const idx = bg._objects.indexOf(o);
       if (idx > -1) bg._objects.splice(idx, 1);
     }));
+
+    // Mock position$ before service creation so the constructor subscription uses it
+    position$ = new Subject<any>();
+    jest.spyOn(ActiveCanvas, 'position$', 'get').mockReturnValue(position$ as any);
+
+    // Prevent real absolutePan from crashing (requires ActiveCanvas.canvas to be set)
+    jest.spyOn(ActiveCanvas, 'absolutePan').mockImplementation();
 
     TestBed.configureTestingModule({
       providers: [
@@ -166,5 +175,82 @@ describe('OcrSearchHighlightService', () => {
       const objects = ActiveCanvas.backgroundCanvas.getObjects().filter((o: any) => o.groupType === MiscFabricGroupType.ocrSearchHighlight);
       expect(objects).toHaveLength(0);
     });
+  });
+
+  describe('panToHighlight', () => {
+    beforeEach(() => {
+      (ActiveCanvas.backgroundCanvas as any).getZoom.mockReturnValue(1);
+      (ActiveCanvas.backgroundCanvas as any).width = 800;
+      (ActiveCanvas.backgroundCanvas as any).height = 600;
+    });
+
+    it('should call absolutePan centered on the active highlight', () => {
+      // identity mock: getCanvasCoordsFromOcrCoords(x, y) = {x, y}
+      // MOCK_HIGHLIGHT = [100, 200, 160, 220] → tl={100,200}, br={160,220}
+      // centerX=130, centerY=210, zoom=1, width=800, height=600
+      // panPoint = {130*1 - 800/2, 210*1 - 600/2} = {-270, -90}
+      ocrSearchHighlightsSignal.set([MOCK_HIGHLIGHT]);
+      activeOcrHighlightIndexSignal.set(0);
+      TestBed.flushEffects();
+
+      expect(ActiveCanvas.absolutePan).toHaveBeenCalledWith(expect.objectContaining({ x: -270, y: -90 }));
+    });
+
+    it('should not call absolutePan when activeIndex is -1', () => {
+      (ActiveCanvas.absolutePan as jest.Mock).mockClear();
+      ocrSearchHighlightsSignal.set([MOCK_HIGHLIGHT]);
+      activeOcrHighlightIndexSignal.set(-1);
+      TestBed.flushEffects();
+
+      expect(ActiveCanvas.absolutePan).not.toHaveBeenCalled();
+    });
+
+    it('should account for zoom level when calculating the pan point', () => {
+      // zoom=2: panPoint = {130*2 - 800/2, 210*2 - 600/2} = {-140, 120}
+      (ActiveCanvas.backgroundCanvas as any).getZoom.mockReturnValue(2);
+      ocrSearchHighlightsSignal.set([MOCK_HIGHLIGHT]);
+      activeOcrHighlightIndexSignal.set(0);
+      TestBed.flushEffects();
+
+      expect(ActiveCanvas.absolutePan).toHaveBeenCalledWith(expect.objectContaining({ x: -140, y: 120 }));
+    });
+  });
+
+  describe('position$ subscription — re-add highlights after canvas pipeline clears them', () => {
+    it('should re-add highlight rects when position$ emits after objects were cleared', fakeAsync(() => {
+      ocrSearchHighlightsSignal.set([MOCK_HIGHLIGHT]);
+      TestBed.flushEffects();
+
+      // Simulate canvas background pipeline calling removeObjectsFromBackgroundCanvas()
+      (ActiveCanvas.backgroundCanvas as any)._objects.length = 0;
+
+      position$.next({ scale: 1, x: 0, y: 0 });
+      tick(100);
+
+      const highlights = ActiveCanvas.backgroundCanvas
+        .getObjects()
+        .filter((o: any) => o.groupType === MiscFabricGroupType.ocrSearchHighlight);
+      expect(highlights).toHaveLength(1);
+    }));
+
+    it('should not re-add when highlight rects are still on canvas', fakeAsync(() => {
+      ocrSearchHighlightsSignal.set([MOCK_HIGHLIGHT]);
+      TestBed.flushEffects();
+
+      const addCallsBefore = (ActiveCanvas.backgroundCanvas.add as jest.Mock).mock.calls.length;
+
+      position$.next({ scale: 1, x: 0, y: 0 });
+      tick(100);
+
+      expect((ActiveCanvas.backgroundCanvas.add as jest.Mock).mock.calls.length).toBe(addCallsBefore);
+    }));
+
+    it('should not re-add when highlights signal is empty', fakeAsync(() => {
+      // highlights remain empty, so no re-add should happen
+      position$.next({ scale: 1, x: 0, y: 0 });
+      tick(100);
+
+      expect(ActiveCanvas.backgroundCanvas.add).not.toHaveBeenCalled();
+    }));
   });
 });

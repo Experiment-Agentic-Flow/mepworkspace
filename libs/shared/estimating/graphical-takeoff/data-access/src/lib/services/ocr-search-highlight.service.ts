@@ -1,6 +1,9 @@
-import { effect, inject, Injectable, Injector } from '@angular/core';
+import { DestroyRef, effect, inject, Injectable, Injector } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { OcrSearchHighlight } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { FabricObject, FabricSearchHighlight, MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { fabric } from 'fabric';
+import { debounceTime } from 'rxjs';
 import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
 import ActiveCanvas from '../framework/+state/active-canvas';
 import Calculate from '../framework/core/calculate';
@@ -15,6 +18,7 @@ const HIGHLIGHT_STROKE_ACTIVE = 'rgb(220, 100, 0)';  // dark orange
 })
 export class OcrSearchHighlightService {
   private readonly injector = inject(Injector);
+  private readonly destroyRef = inject(DestroyRef);
 
   constructor(
     private readonly sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
@@ -25,6 +29,24 @@ export class OcrSearchHighlightService {
       const activeIndex = this.sharedGraphicalTakeoffFacade.activeOcrHighlightIndex();
       this.applyHighlights(highlights, activeIndex);
     }, { injector: this.injector });
+
+    // The canvas rendering pipeline (canvas-background.manager) calls removeObjectsFromBackgroundCanvas()
+    // ~50ms after any pan/zoom (debounceTime(50) on position$). This wipes our highlight rects.
+    // We re-add them after a 100ms debounce (after the pipeline has settled) if they were removed.
+    ActiveCanvas.position$
+      .pipe(debounceTime(100), takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        const highlights = this.sharedGraphicalTakeoffFacade.ocrSearchHighlights();
+        if (!highlights.length || !ActiveCanvas.backgroundCanvas) {
+          return;
+        }
+        const alreadyPresent = ActiveCanvas.backgroundCanvas
+          .getObjects()
+          .some((obj) => (obj as any).groupType === MiscFabricGroupType.ocrSearchHighlight);
+        if (!alreadyPresent) {
+          this.addHighlightRects(highlights, this.sharedGraphicalTakeoffFacade.activeOcrHighlightIndex());
+        }
+      });
   }
 
   private applyHighlights(highlights: OcrSearchHighlight[], activeIndex: number): void {
@@ -34,6 +56,14 @@ export class OcrSearchHighlightService {
       return;
     }
 
+    this.addHighlightRects(highlights, activeIndex);
+
+    if (activeIndex >= 0 && highlights[activeIndex]) {
+      this.panToHighlight(highlights[activeIndex]);
+    }
+  }
+
+  private addHighlightRects(highlights: OcrSearchHighlight[], activeIndex: number): void {
     const img = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
 
     const rects: FabricSearchHighlight[] = highlights.map((highlight, index) => {
@@ -71,6 +101,24 @@ export class OcrSearchHighlightService {
 
     ActiveCanvas.backgroundCanvas.add(...(rects as unknown as FabricObject[]));
     ActiveCanvas.backgroundCanvas.requestRenderAll();
+  }
+
+  private panToHighlight(highlight: OcrSearchHighlight): void {
+    const [x1, y1, x2, y2] = highlight.boundingBox;
+    const tl = this.calculate.getCanvasCoordsFromOcrCoords(x1, y1);
+    const br = this.calculate.getCanvasCoordsFromOcrCoords(x2, y2);
+
+    const centerX = (tl.x + br.x) / 2;
+    const centerY = (tl.y + br.y) / 2;
+
+    const canvas = ActiveCanvas.backgroundCanvas;
+    const zoom = canvas.getZoom();
+    const panPoint = new fabric.Point(
+      centerX * zoom - (canvas.width ?? 0) / 2,
+      centerY * zoom - (canvas.height ?? 0) / 2,
+    );
+
+    ActiveCanvas.absolutePan(panPoint);
   }
 
   private clearHighlights(): void {
