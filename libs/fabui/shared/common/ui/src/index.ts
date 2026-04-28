@@ -27,3 +27,5 @@ export type { ISelectOption } from './lib/modus-components/forms/select/fabui-mo
 export { FabuiModusWcText } from './lib/modus-components/forms/text/fabui-modus-wc-text.component';
 export { FabuiModusWcTextarea } from './lib/modus-components/forms/textarea/fabui-modus-wc-textarea.component';
 export { FabuiModusWcTime } from './lib/modus-components/forms/time/fabui-modus-wc-time.component';
+export { FabuiModusWcSwitch } from './lib/modus-components/forms/switch/fabui-modus-wc-switch.component';
+export { FabuiModusWcSlider } from './lib/modus-components/forms/slider/fabui-modus-wc-slider.component';
