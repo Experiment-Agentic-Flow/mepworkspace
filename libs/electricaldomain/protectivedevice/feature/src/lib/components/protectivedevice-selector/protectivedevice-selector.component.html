@@ -206,7 +206,7 @@
                             [class.disabled]="!isInputEnabledSignal()"
                           >
                             <mat-select
-                              id="rating"
+                              [id]="'rating-' + item.deviceData.id"
                               class="dropdown-input-text dropdown-icon-16"
                               [(ngModel)]="item.rating"
                               [disabled]="!isInputEnabledSignal()"
@@ -263,7 +263,7 @@
                               [class.disabled]="!isInputEnabledSignal()"
                             >
                               <mat-select
-                                id="rating"
+                                [id]="'rating-' + item.deviceData.id"
                                 class="dropdown-input-text dropdown-icon-16"
                                 [(ngModel)]="item.rating"
                                 [disabled]="!isInputEnabledSignal()"
