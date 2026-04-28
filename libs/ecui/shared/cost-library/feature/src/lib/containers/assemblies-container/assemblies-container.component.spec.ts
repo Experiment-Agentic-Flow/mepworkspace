@@ -69,7 +69,7 @@ describe('AssembliesContainerComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         TranslocoLocaleModule,
@@ -84,7 +84,7 @@ describe('AssembliesContainerComponent', () => {
         provideZoneChangeDetection()
       ]
     })
-    .compileComponents();
+      .compileComponents();
   });
 
   beforeEach(() => {
@@ -301,33 +301,33 @@ describe('AssembliesContainerComponent', () => {
   });
 
   it('should formatListLabels', () => {
-    const assemblyDto = new AssemblyDto();    
-    component.assemblies  = [ ];
+    const assemblyDto = new AssemblyDto();
+    component.assemblies = [ ];
     component.assemblyRows = [ ];
 
     component.formatListLabels();
     expect(component.assemblyListResultsLabel ).toBe("");
-    expect(component.wbsListResultsLabel  ).toBe("");
+    expect(component.wbsListResultsLabel ).toBe("");
 
-    component.assemblies  = [ assemblyDto ];
+    component.assemblies = [ assemblyDto ];
     const assembly = new Assembly();
     assembly.loadFromDto(assemblyDto, [], []);
     component.assemblyRows = [ assembly ];
     component.formatListLabels();
     expect(component.assemblyListCountLabel ).toBe("itemsOrAssembliesBrowser.assemblyCountAllOfLabel");
 
-    component.assemblies  = [ assemblyDto];
+    component.assemblies = [ assemblyDto];
     component.assemblyRows = [];
     component.formatListLabels();
     expect(component.assemblyListCountLabel ).toBe("itemsOrAssembliesBrowser.assemblyCountOfLabel");
 
 
-    component.showingSearchResults  = true;
+    component.showingSearchResults = true;
     component.formatListLabels();
     expect(component.assemblyListResultsLabel ).toBe(component.searchResultsLabel);
     expect(component.wbsListResultsLabel).toBe(component.searchResultsLabel);
 
-    component.showingSearchResults  = false;
+    component.showingSearchResults = false;
     const wbsItem = new WbsItem();
     wbsItem.code = "123";
     component.formatListLabels(wbsItem);
@@ -344,8 +344,8 @@ describe('AssembliesContainerComponent', () => {
     assembly2.description = "Descrip";
 
     component.isLoading = false;
-    component.assemblies  = [ assembly, assembly2 ];
-    component.assemblyRows = [  ];
+    component.assemblies = [ assembly, assembly2 ];
+    component.assemblyRows = [ ];
 
     searchState.searchInputText = "descrip";
     component.setSearchState(searchState);
@@ -362,19 +362,19 @@ describe('AssembliesContainerComponent', () => {
     searchState.matchWholeWord = true;
     component.setSearchState(searchState);
     expect(component.assemblyListResultsLabel ).toBe(component.searchResultsLabel);
-    expect(component.assemblyRows.length).toBe(1);    
+    expect(component.assemblyRows.length).toBe(1);
 
     searchState.searchInputText = "descrip";
     searchState.matchWholeWord = true;
     searchState.matchCase = true;
     component.setSearchState(searchState);
     expect(component.assemblyListResultsLabel ).toBe(component.searchResultsLabel);
-    expect(component.assemblyRows.length).toBe(0);        
+    expect(component.assemblyRows.length).toBe(0);
 
     searchState.searchInputText = "";
     component.setSearchState(searchState);
     expect(component.assemblyListResultsLabel ).toBe(component.searchResultsLabel);
-    expect(component.assemblyRows.length).toBe(2);   
+    expect(component.assemblyRows.length).toBe(2);
 
   });
 
@@ -385,34 +385,34 @@ describe('AssembliesContainerComponent', () => {
     assembly.members = [];
     assembly.variables = [];
 
-    component.assemblies  = [ assembly ];
+    component.assemblies = [ assembly ];
     assembly.id = "1";
 
     component.deleteAssemblyhasDetails = true;
     component.checkForHasDetails("1");
     expect(component.deleteAssemblyhasDetails).toBe(false);
-   });
+  });
 
-   it('should onBrowseByWbsChanged', () => {
+  it('should onBrowseByWbsChanged', () => {
     const spy = spyOn(component, 'browseByWbsChanged');
     component.onBrowseByWbsChanged("1");
     expect(spy).toHaveBeenCalled();
-   });
+  });
 
-   it('should onBrowserWbsItemClicked', () => {
+  it('should onBrowserWbsItemClicked', () => {
     const selectedWbsItem = new BrowserListWbsItem();
     const spy = spyOn(component, 'setSelectedWbsItem');
     component.onBrowserWbsItemClicked(selectedWbsItem);
     expect(spy).toHaveBeenCalled();
-   });
+  });
 
-   it('should selectWbsItem', () => {
+  it('should selectWbsItem', () => {
     const assembly = new AssemblyDto();
 
     assembly.members = [];
     assembly.variables = [];
 
-    component.assemblies  = [ assembly ];
+    component.assemblies = [ assembly ];
     assembly.id = "1";
 
     let selectedWbsItem = new BrowserListWbsItem();
@@ -430,7 +430,7 @@ describe('AssembliesContainerComponent', () => {
     assembly.workBreakDownIds[last.code] = selectedWbsItem.id;
     component.setSelectedWbsItem(selectedWbsItem);
     expect(component.assemblyRows.length).toBe(1);
-  });   
+  });
 
   it('should initializeFromWbsHierarchies', () => {
     let wbsHierarchies = [WbsHierarchy.createSimpleHierarchy("simple", 2)];
@@ -439,7 +439,7 @@ describe('AssembliesContainerComponent', () => {
     expect(component.wbsHierarchies[0].id).toBe(wbsHierarchies[0].id);
     expect(component.wbsHierarchiesAndNone[0].id).toBe(wbsHierarchies[0].id);
     expect(component.wbsHierarchiesAndNone.length).toBe(wbsHierarchies.length + 1);
-  });    
+  });
 
   xit('should browseByWbsChanged', () => {
     const assembly = new AssemblyDto();
@@ -447,7 +447,7 @@ describe('AssembliesContainerComponent', () => {
     assembly.members = [];
     assembly.variables = [];
 
-    component.assemblies  = [ assembly ];
+    component.assemblies = [ assembly ];
     assembly.id = "1";
 
     component.wbsHierarchies = [WbsHierarchy.createSimpleHierarchy("simple", 2)];
@@ -456,15 +456,15 @@ describe('AssembliesContainerComponent', () => {
     component.browseByWbsHierarchyId = "";
     component.browseByWbsChanged(component.wbsHierarchiesAndNone[0].id);
     expect(component.isBrowseByWbsNone).toBe(false);
-    
+
     component.browseByWbsHierarchyId = "";
     component.browseByWbsChanged(component.wbsHierarchiesAndNone[1].id);
     expect(component.isBrowseByWbsNone).toBe(true);
 
     component.browseByWbsHierarchyId = "";
-    component.selectedWbsItemId = component.wbsHierarchiesAndNone[0].wbsTypes.last().wbsItems[0].id; 
+    component.selectedWbsItemId = component.wbsHierarchiesAndNone[0].wbsTypes.last().wbsItems[0].id;
     component.browseByWbsChanged(component.wbsHierarchiesAndNone[0].id);
-  });  
+  });
 
   it('should set_wbsHierarchies', () => {
     const assembly = new AssemblyDto();
@@ -473,7 +473,7 @@ describe('AssembliesContainerComponent', () => {
     assembly.members = [];
     assembly.variables = [];
 
-    component.assemblies  = [ assembly ];
+    component.assemblies = [ assembly ];
     assembly.id = "1";
 
     component.wbsHierarchies = [WbsHierarchy.createSimpleHierarchy("simple", 2)];
@@ -482,24 +482,24 @@ describe('AssembliesContainerComponent', () => {
     component.browseByWbsHierarchyId = undefined;
     component.set_wbsHierarchies = component.wbsHierarchies;
     expect(spy).not.toHaveBeenCalled();
-    
+
     component.browseByWbsHierarchyId = "aaa"
     component.set_wbsHierarchies = component.wbsHierarchies;
     expect(spy).toHaveBeenCalled();
-  });  
+  });
 
   it('should set_browseByWbsHierarchyId', () => {
     component.wbsHierarchies = [WbsHierarchy.createSimpleHierarchy("simple", 2)];
     component.browseByWbsHierarchyId = undefined;
     component.set_browseByWbsHierarchyId = "1";
     expect(component.browseByWbsHierarchyId).toBe("1");
-  }); 
+  });
 
 
   it('should setSelectedWbsItemById', () => {
     component.setSelectedWbsItemById("1");
     expect(component.selectedWbsItemId).toBe("1");
-  }); 
+  });
 
   it('should cloneAssembly', () => {
     let dto = new AssemblyDto();
@@ -509,7 +509,7 @@ describe('AssembliesContainerComponent', () => {
 
     let cloned = component.cloneAssembly(dto);
     expect(cloned.originalId).toBe("1");
-    
+
     expect(Object.keys(dto.members).length).toBe(Object.keys(cloned.members).length);
     expect(Object.keys(dto.variables).length).toBe(Object.keys(cloned.variables).length);
   });

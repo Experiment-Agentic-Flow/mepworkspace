@@ -80,7 +80,7 @@ describe('CostTypeRowComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         TranslocoLocaleModule,
@@ -445,7 +445,7 @@ describe('CostTypeRowComponent', () => {
   })
 
   //not reverting anymore
-  
+
   // Enable the below UT for 3539
   it('should revert existing cost type', () => {
     component.costType = new EditingCostTypeRow();

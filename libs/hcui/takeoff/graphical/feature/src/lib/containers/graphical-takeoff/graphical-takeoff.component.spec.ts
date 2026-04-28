@@ -619,6 +619,22 @@ describe('GraphicalTakeoffComponent', () => {
 
         expect(sharedGraphicalTakeoffApi.startTakeoff).not.toHaveBeenCalled();
       });
+
+      it('should not close the bottom panel when activeContainer is Specialized', () => {
+        fixture.detectChanges();
+
+        component.setActiveContainer(TakeoffContainerType.Specialized);
+        jest.spyOn(component, 'closeAndDisableBottomPanel');
+
+        takeoffStartedSubject.next({
+          id: 'test-takeoff-id',
+          measureType: ItemMeasureType.Count,
+          description: 'test description',
+          mode: TakeoffMode.Add,
+        } as ActiveTakeoff);
+
+        expect(component.closeAndDisableBottomPanel).not.toHaveBeenCalled();
+      });
     });
 
     describe('takeoffFinished$', () => {
@@ -2055,6 +2071,26 @@ describe('GraphicalTakeoffComponent', () => {
         });
 
         expect(results[0]).toBe(false);
+      });
+
+      it('should not close the bottom panel when activeContainer is Specialized and takeoff is in progress', () => {
+        const takeoffInProgressSubject = new Subject<TakeoffInProgress>();
+        jest
+          .spyOn(sharedGraphicalTakeoffApi, 'takeoffInProgress$', 'get')
+          .mockReturnValue(takeoffInProgressSubject.asObservable());
+
+        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        component.setActiveContainer(TakeoffContainerType.Specialized);
+        jest.spyOn(component, 'closeAndDisableBottomPanel');
+
+        takeoffInProgressSubject.next({
+          takeoffId: 'takeoffId',
+        } as TakeoffInProgress);
+
+        expect(component.closeAndDisableBottomPanel).not.toHaveBeenCalled();
       });
     });
 

@@ -80,7 +80,7 @@ describe('EstimateWbsItemRowComponent', () => {
     component.wbsItemClicked.emit(component.wbs);
     expect(component.wbs.wbsTypeId).toEqual(component.leafWbsHierarchyId);
 
-    const spy= spyOn(component, 'rowClicked');
+    const spy = spyOn(component, 'rowClicked');
     component.onKeyupRowClicked({ key: KeyboardEventKey.ArrowUp } as KeyboardEvent);
     expect(spy).not.toHaveBeenCalled();
 

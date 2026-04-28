@@ -37,8 +37,8 @@ import { TextInputSelectedItemDirective } from './components/directives/text-inp
     TextInputOnChangeValidatorDirective,
     TextInputOnInputValidatorDirective,
     TextInputSelectedItemDirective,
-    BusyDirective, 
-    FormatDatePipe, 
+    BusyDirective,
+    FormatDatePipe,
     NonDeletedPipe
   ],
   exports: [

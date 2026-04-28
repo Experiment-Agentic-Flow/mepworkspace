@@ -60,8 +60,8 @@ describe('EstimatesComponent', () => {
         get userName$() {
           return of(null);
         },
-      }; 
-      
+      };
+
       const estimateServiceStub = <any>{
         get: () => of([]),
         delete: () => of(true),
@@ -80,7 +80,9 @@ describe('EstimatesComponent', () => {
         batchaddOldTakeoffService: (item: any) => of(item),
         batchdelete: () => of(),
         getByEstimateId: () => of({ estimateItem: [] }),
-        addEstimateItems(value: string[]) { return of([]) },
+        addEstimateItems(value: string[]) {
+          return of([])
+        },
       };
 
       const estimateChangeNotifierStub = <any> {
@@ -115,9 +117,9 @@ describe('EstimatesComponent', () => {
         getSettingByKeys(key) {
           return of(searchSettings);
         },
-  
+
         setSettingByKeys(value, key) {},
-      };   
+      };
 
       await TestBed.configureTestingModule({
         imports: [
@@ -131,20 +133,20 @@ describe('EstimatesComponent', () => {
             langs: { en: {} },
             translocoConfig: {
               availableLangs: ['en'],
-               defaultLang: 'en',
+              defaultLang: 'en',
             }
           }),
           TranslocoLocaleModule,
         ],
         declarations: [EstimatesComponent, ImportEstimateComponent],
         providers: [
-            { provide: MepAuthenticateFacade, useFactory: () => authFacadeStub },
+          { provide: MepAuthenticateFacade, useFactory: () => authFacadeStub },
           { provide: EstimateService, useFactory: () => estimateServiceStub },
           EstimatesFacadeStub.provide(),
           { provide: ProjectService, useFactory: () => projectServiceStub },
           WbsTypeServiceStub.provide(),
           WbsServiceStub.provide(),
-          WbsLoadSaveServiceStub.provide(),          
+          WbsLoadSaveServiceStub.provide(),
           { provide: EstimateItemService, useFactory: () => estimateItemServiceStub },
           EstimateTotalsServiceStub.provide(),
           { provide: EstimateChangeNotifier, useFactory: () => estimateChangeNotifierStub },
@@ -157,8 +159,8 @@ describe('EstimatesComponent', () => {
               estimateURI: 'http://service/estimates',
             },
           },
-        provideZoneChangeDetection()
-      ],
+          provideZoneChangeDetection()
+        ],
       }).compileComponents();
     });
 
@@ -245,7 +247,7 @@ describe('EstimatesComponent', () => {
     // Click Delete
     const wbsSrv = TestBed.inject(WbsLoadSaveService);
     const spy2 = spyOn(wbsSrv, 'getWbsHierarchies').and.returnValue(of([hier]) as any);
-    
+
     component.moreClicked(component.estimates[0].id, MoreKeys.Delete);
     fixture.detectChanges();
 
@@ -379,7 +381,7 @@ describe('EstimatesComponent', () => {
     const dto = new EstimateRow();
     dto.id = '1';
     dto.name = 'Test Estimate';
-    const payload = new MEPEstimateCustomPayload();    
+    const payload = new MEPEstimateCustomPayload();
     payload.jobEstimate.jobSize = 3000;
     payload.jobEstimate.jobUnit = 'm2';
     dto.customPayload = payload.toString();
@@ -571,7 +573,7 @@ describe('EstimatesComponent', () => {
     expect(component.duplicatingEstimate).toBeDefined();
 
     // Change name
-   // component.duplicatePopup.data.name = component.estimates[0].name + '.1';
+    // component.duplicatePopup.data.name = component.estimates[0].name + '.1';
 
     // Click OK
     const facade = TestBed.inject(EstimatesFacade);
@@ -606,7 +608,7 @@ describe('EstimatesComponent', () => {
 
     createEstimateRows();
     createProjects();
-    
+
     component.projectId = undefined;
     component.updateProjectUIOperation(false);
     expect(spyGetDetails).toHaveBeenCalledTimes(0);
@@ -618,8 +620,8 @@ describe('EstimatesComponent', () => {
     component.projectId = component.projects[0].id;
     component.updateProjectUIOperation(false);
     expect(spyGetDetails).toHaveBeenCalledTimes(1);
-    expect(spyBreadcrumbs).toHaveBeenCalledTimes(1);    
-    expect(spySnackbar).toHaveBeenCalledTimes(0);   
+    expect(spyBreadcrumbs).toHaveBeenCalledTimes(1);
+    expect(spySnackbar).toHaveBeenCalledTimes(0);
   });
 
   it('should updateProjectUIOperation on projects estimate page with getDetails return undefined', () => {
@@ -630,18 +632,18 @@ describe('EstimatesComponent', () => {
     const spySnackbar = spyOn(component, 'showSnackbar');
 
     createEstimateRows();
-    createProjects();    
+    createProjects();
 
     component.projectId = component.projects[0].id;
     component.updateProjectUIOperation(false);
     expect(spyGetDetails).toHaveBeenCalledTimes(1);
-    expect(spyBreadcrumbs).toHaveBeenCalledTimes(0);    
-    expect(spySnackbar).toHaveBeenCalledTimes(1);   
+    expect(spyBreadcrumbs).toHaveBeenCalledTimes(0);
+    expect(spySnackbar).toHaveBeenCalledTimes(1);
   });
 
   it('should updateProjectUIOperation on non-projects estimate page', () => {
     createEstimateRows();
-    createProjects();    
+    createProjects();
 
     component.projectId = undefined;
     component.estimates[0].projectId = component.projects[0].id;
@@ -653,7 +655,7 @@ describe('EstimatesComponent', () => {
 
   it('should updateProjectUIOperation on set notInvitedToProject', () => {
     createEstimateRows();
-    createProjects();    
+    createProjects();
 
     component.projectId = undefined;
     component.estimates[0].projectId = "notinvitedid";
@@ -667,14 +669,14 @@ describe('EstimatesComponent', () => {
 
     // create 2 projects
     createProjects();
-    
+
     component.projectId = component.projects[0].id;
     expect(component.canMoveEstimate(component.estimates[0])).toBe(true);
 
     component.projectId = undefined;
     expect(component.canMoveEstimate(component.estimates[0])).toBe(true);
 
-    component.estimates[0].projectId = component.projects[0].id; 
+    component.estimates[0].projectId = component.projects[0].id;
     expect(component.canMoveEstimate(component.estimates[0])).toBe(true);
 
     // change to only one project
@@ -682,7 +684,7 @@ describe('EstimatesComponent', () => {
 
     expect(component.canMoveEstimate(component.estimates[0])).toBe(false);
 
-    component.estimates[0].projectId = component.projects[0].id; 
+    component.estimates[0].projectId = component.projects[0].id;
     expect(component.canMoveEstimate(component.estimates[0])).toBe(false);
 
     // change to zero projects
@@ -698,13 +700,13 @@ describe('EstimatesComponent', () => {
     component.moreClicked(component.estimates[0].id, EstimatesComponent.moveKey);
     expect(spy).toHaveBeenCalled();
   });
-  
+
   it('can move estimate', () => {
     createEstimateRows();
     component.projects = [new ProjectDto(), new ProjectDto()];
     component.projects[0].name = "test project 1";
     component.projects[1].name = "test project 2";
-    component.importData = new ImportEstimateData();    
+    component.importData = new ImportEstimateData();
     component.moveEstimateOperation(component.estimates[0].id, false);
     //fixture.detectChanges();
     expect(component.importData.isImport).toBeFalsy();
@@ -855,12 +857,12 @@ describe('EstimatesComponent', () => {
   });
 
   it('should deleteEstimate', () => {
-    createEstimateRows();    
+    createEstimateRows();
     const spy = spyOn(component.wbsHierarchiesRequiredOperation$, 'next');
     component.deleteEstimate(component.estimates[0].id);
     expect(spy).toHaveBeenCalled();
   });
-  
+
   it('should resortedRows', () => {
     createEstimateRows();
     component.columnHeadersLogic.rows = [...component.estimates];
@@ -872,7 +874,7 @@ describe('EstimatesComponent', () => {
   it('should onSearchGo', () => {
     component.estimates = [createEstimateRow('1', 'Concrete Estimate 0'), createEstimateRow('1', 'Roof Estimate 1'), createEstimateRow('2', ' roofestimate2')];
 
-    const entries = [ 
+    const entries = [
       { event: { searchText: "abc", matchCase: false, matchWholeWord: false }, resultsLength: 0 },
       { event: { searchText: "Estimate", matchCase: false, matchWholeWord: false }, resultsLength: 3 },
       { event: { searchText: "Estimate", matchCase: true, matchWholeWord: false }, resultsLength: 2 },
@@ -880,7 +882,7 @@ describe('EstimatesComponent', () => {
       { event: { searchText: "roof", matchCase: true, matchWholeWord: true }, resultsLength: 0 },
       { event: { searchText: "abc", matchCase: false, matchWholeWord: false }, resultsLength: 0 },
     ];
-    
+
     entries.forEach((entry) => {
       component.onSearchGo(entry.event);
       expect(component.displayedEstimates.length).toBe(entry.resultsLength);
@@ -924,6 +926,6 @@ describe('EstimatesComponent', () => {
     component.loadUserAppDataForSearch();
     expect(component.searchSettings.matchCase).toBe(true);
     expect(component.searchSettings.matchWholeWord).toBe(true);
-    expect(component.searchSettings.recentTexts.length).toBe(1);   
+    expect(component.searchSettings.recentTexts.length).toBe(1);
   });
 });

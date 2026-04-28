@@ -286,8 +286,10 @@
         "newProjectLabel": "New project from scratch"
       },
       "integrations": {
-        "noIntegration": "No integration",
         "autoSyncAccessLabel": "Automatically sync access permissions when project members change",
+        "cancel": "Cancel",
+        "changeTrimbleConnectProject": "Change Trimble Connect Project",
+        "connectedProject": "Connected Project",
         "createNewProject": "Create new project",
         "createNewTCProject": "Create new Trimble Connect project",
         "description": "Connect external project systems.",
@@ -295,6 +297,7 @@
         "linkExistingProject": "Link to existing project",
         "linkExistingTCProject": "Link to existing Trimble Connect project",
         "mode": "Mode",
+        "noIntegration": "No integration",
         "projectSight": "ProjectSight",
         "projectSightModeAriaLabel": "ProjectSight mode",
         "projectSightPortfolioLabel": "ProjectSight portfolio",

@@ -18,50 +18,55 @@ export class Cost {
   costCenter: CostCenterVM;
 
   get conversionInverted(): number {
-    if (this.conversion)
-        return 1 / this.conversion;
-    else
-        return this.conversion ?? 0;
+    if (this.conversion) {
+      return 1 / this.conversion;
+    } else {
+      return this.conversion ?? 0;
+    }
   }
 
   set conversionInverted(value: number) {
-      if (value)
-          this.conversion = 1 / value;
-      else
-          this.conversion = 0;
+    if (value) {
+      this.conversion = 1 / value;
+    } else {
+      this.conversion = 0;
+    }
   }
 
   get conversionByUnit(): number {
-      if (FlagField.testFlag(this.flags, CostItemFlags.showConversionInverted))
-          return this.conversionInverted;
-      else
-          return this.conversion;
+    if (FlagField.testFlag(this.flags, CostItemFlags.showConversionInverted)) {
+      return this.conversionInverted;
+    } else {
+      return this.conversion;
+    }
   }
 
   set conversionByUnit(value: number) {
-      if (FlagField.testFlag(this.flags, CostItemFlags.showConversionInverted))
-          this.conversionInverted = value;
-      else
-          this.conversion = value;
+    if (FlagField.testFlag(this.flags, CostItemFlags.showConversionInverted)) {
+      this.conversionInverted = value;
+    } else {
+      this.conversion = value;
+    }
   }
 
   set conversionByUnitIsInverted(value: boolean) {
-      this.flags = FlagField.setOrClearFlag(this.flags, CostItemFlags.showConversionInverted, value);
+    this.flags = FlagField.setOrClearFlag(this.flags, CostItemFlags.showConversionInverted, value);
   }
 
   get conversionByUnitIsInverted(): boolean {
-      return FlagField.testFlag(this.flags, CostItemFlags.showConversionInverted);
+    return FlagField.testFlag(this.flags, CostItemFlags.showConversionInverted);
   }
 
   get conversionUnit(): string {
-      return this.conversionByUnitIsInverted ? ConversionUnitKey.QtyPerTime : ConversionUnitKey.TimePerQty;
+    return this.conversionByUnitIsInverted ? ConversionUnitKey.QtyPerTime : ConversionUnitKey.TimePerQty;
   }
 
   set conversionUnit(value: string) {
-    if (value === ConversionUnitKey.QtyPerTime)
+    if (value === ConversionUnitKey.QtyPerTime) {
       this.conversionByUnitIsInverted = true;
-    else if (value === ConversionUnitKey.TimePerQty)
+    } else if (value === ConversionUnitKey.TimePerQty) {
       this.conversionByUnitIsInverted = false;
+    }
   }
 
   static fromDto(
@@ -73,7 +78,9 @@ export class Cost {
     const vm = new Cost();
 
     Object.keys(dto).forEach(key => {
-      if (!key.endsWith('Id')) vm[key] = dto[key];
+      if (!key.endsWith('Id')) {
+        vm[key] = dto[key];
+      }
     });
 
     // TODO: when costLibraryService is updated, we do not need this.
@@ -82,8 +89,9 @@ export class Cost {
     if (dto.jobCostCategoryId) {
       //@ts-ignore
       const jccWbsType = systemWbsTypes.find(wbsType => wbsType.isJobCostCategory === true);
-      if (jccWbsType && jccWbsType.wbsItems)
+      if (jccWbsType && jccWbsType.wbsItems) {
         vm.jobCostCategory = jccWbsType.wbsItems.find(jcc => jcc.id === dto.jobCostCategoryId);
+      }
     }
 
     if (dto.costCenterId && costCenters) {
@@ -119,4 +127,4 @@ export class Cost {
     return dto;
   }
 }
- 
+

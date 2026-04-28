@@ -1,17 +1,23 @@
 import { ContainCondition, DateAfterCondition, DateBeforeCondition, DateIsCondition, EmptyCondition, EndWithCondition, EqualCondition, FilterConditionTypes, GreaterCondition, GreaterEqualCondition, LessCondition, LessEqualCondition, NoneCondition, NotBetweenCondition, NotContainCondition, NotEmptyCondition, NotEqualCondition, StartWithCondition, BetweenCondition, FilterConditionTypeUtils, IsTrueCondition, IsFalseCondition } from './filter-conditions';
 
-describe(NoneCondition.name, () => {
-    it("should work", () => {
+// Top-level grouping for all filter condition classes
+describe('FilterCondition', () => {
+
+  describe(NoneCondition.name, () => {
+    describe('eval', () => {
+      it("should work", () => {
         const subject = new NoneCondition();
         expect(subject).toBeDefined();
         expect(subject.type).toBe(FilterConditionTypes.None);
         expect(subject.eval("abc")).toBeTruthy();
+      });
     });
-});
+  });
 
-// Texts
-describe(EmptyCondition.name, () => {
-    it("should work", () => {
+  // Texts
+  describe(EmptyCondition.name, () => {
+    describe('eval', () => {
+      it("should work", () => {
         const subject = new EmptyCondition();
         expect(subject).toBeDefined();
         expect(subject.type).toBe(FilterConditionTypes.Empty);
@@ -19,11 +25,13 @@ describe(EmptyCondition.name, () => {
         expect(subject.eval(null)).toBeTruthy();
         expect(subject.eval("")).toBeTruthy();
         expect(subject.eval("abc")).toBeFalsy();
+      });
     });
-});
+  });
 
-describe(NotEmptyCondition.name, () => {
-    it("should work", () => {
+  describe(NotEmptyCondition.name, () => {
+    describe('eval', () => {
+      it("should work", () => {
         const subject = new NotEmptyCondition();
         expect(subject).toBeDefined();
         expect(subject.type).toBe(FilterConditionTypes.NotEmpty);
@@ -31,11 +39,13 @@ describe(NotEmptyCondition.name, () => {
         expect(subject.eval(null)).toBeFalsy();
         expect(subject.eval("")).toBeFalsy();
         expect(subject.eval("abc")).toBeTruthy();
+      });
     });
-});
+  });
 
-describe(ContainCondition.name, () => {
-    it("should work", () => {
+  describe(ContainCondition.name, () => {
+    describe('eval', () => {
+      it("should work", () => {
         const subject = new ContainCondition();
         subject.input1 = "b";
 
@@ -45,11 +55,13 @@ describe(ContainCondition.name, () => {
         expect(subject.eval(null)).toBeFalsy();
         expect(subject.eval("")).toBeFalsy();
         expect(subject.eval("abc")).toBeTruthy();
+      });
     });
-});
+  });
 
-describe(NotContainCondition.name, () => {
-    it("should work", () => {
+  describe(NotContainCondition.name, () => {
+    describe('eval', () => {
+      it("should work", () => {
         const subject = new NotContainCondition();
         subject.input1 = "b";
 
@@ -60,11 +72,13 @@ describe(NotContainCondition.name, () => {
         expect(subject.eval("")).toBeTruthy();
         expect(subject.eval("def")).toBeTruthy();
         expect(subject.eval("abc")).toBeFalsy();
+      });
     });
-});
+  });
 
-describe(StartWithCondition.name, () => {
-    it("should work", () => {
+  describe(StartWithCondition.name, () => {
+    describe('eval', () => {
+      it("should work", () => {
         const subject = new StartWithCondition();
         subject.input1 = "a";
 
@@ -75,11 +89,13 @@ describe(StartWithCondition.name, () => {
         expect(subject.eval("")).toBeFalsy();
         expect(subject.eval("def")).toBeFalsy();
         expect(subject.eval("abc")).toBeTruthy();
+      });
     });
-});
+  });
 
-describe(EndWithCondition.name, () => {
-    it("should work", () => {
+  describe(EndWithCondition.name, () => {
+    describe('eval', () => {
+      it("should work", () => {
         const subject = new EndWithCondition();
         subject.input1 = "c";
 
@@ -90,27 +106,14 @@ describe(EndWithCondition.name, () => {
         expect(subject.eval("")).toBeFalsy();
         expect(subject.eval("def")).toBeFalsy();
         expect(subject.eval("abc")).toBeTruthy();
+      });
     });
-});
+  });
 
-/*describe(ExactCondition.name, () => {
-    it("should work", () => {
-        const subject = new ExactCondition();
-        subject.input1 = "bc";
-
-        expect(subject).toBeDefined();
-        expect(subject.type).toBe(FilterConditionTypes.Exact);
-        expect(subject.eval(undefined)).toBeFalsy();
-        expect(subject.eval(null)).toBeFalsy();
-        expect(subject.eval("")).toBeFalsy();
-        expect(subject.eval("abc")).toBeFalsy();
-        expect(subject.eval("bc")).toBeTruthy();
-    });
-});*/
-
-// Dates
-describe(DateIsCondition.name, () => {
-    it("should work", () => {
+  // Dates
+  describe(DateIsCondition.name, () => {
+    describe('eval', () => {
+      it("should work", () => {
         const subject = new DateIsCondition();
         subject.input1 = new Date('2019-6-19');
 
@@ -120,11 +123,13 @@ describe(DateIsCondition.name, () => {
 
         expect(subject.eval(new Date('2019-6-19'))).toBeTruthy();
         expect(subject.eval(new Date('2019-6-18'))).toBeFalsy();
+      });
     });
-});
+  });
 
-describe(DateBeforeCondition.name, () => {
-    it("should work", () => {
+  describe(DateBeforeCondition.name, () => {
+    describe('eval', () => {
+      it("should work", () => {
         const subject = new DateBeforeCondition();
         subject.input1 = new Date('2019-6-19');
 
@@ -134,11 +139,13 @@ describe(DateBeforeCondition.name, () => {
 
         expect(subject.eval(new Date('2019-6-18'))).toBeTruthy();
         expect(subject.eval(new Date('2019-6-20'))).toBeFalsy();
+      });
     });
-});
+  });
 
-describe(DateAfterCondition.name, () => {
-    it("should work", () => {
+  describe(DateAfterCondition.name, () => {
+    describe('eval', () => {
+      it("should work", () => {
         const subject = new DateAfterCondition();
         subject.input1 = new Date('2019-6-19');
 
@@ -148,12 +155,14 @@ describe(DateAfterCondition.name, () => {
 
         expect(subject.eval(new Date('2019-6-20'))).toBeTruthy();
         expect(subject.eval(new Date('2019-6-18'))).toBeFalsy();
+      });
     });
-});
+  });
 
-// Numbers
-describe(GreaterCondition.name, () => {
-    it("should work", () => {
+  // Numbers
+  describe(GreaterCondition.name, () => {
+    describe('eval', () => {
+      it("should work", () => {
         const subject = new GreaterCondition();
         subject.input1 = 1;
 
@@ -164,11 +173,13 @@ describe(GreaterCondition.name, () => {
         expect(subject.eval(2)).toBeTruthy();
         expect(subject.eval(1)).toBeFalsy();
         expect(subject.eval(0.5)).toBeFalsy();
+      });
     });
-});
+  });
 
-describe(GreaterEqualCondition.name, () => {
-    it("should work", () => {
+  describe(GreaterEqualCondition.name, () => {
+    describe('eval', () => {
+      it("should work", () => {
         const subject = new GreaterEqualCondition();
         subject.input1 = 1;
 
@@ -179,11 +190,13 @@ describe(GreaterEqualCondition.name, () => {
         expect(subject.eval(2)).toBeTruthy();
         expect(subject.eval(1)).toBeTruthy();
         expect(subject.eval(0.5)).toBeFalsy();
+      });
     });
-});
+  });
 
-describe(LessCondition.name, () => {
-    it("should work", () => {
+  describe(LessCondition.name, () => {
+    describe('eval', () => {
+      it("should work", () => {
         const subject = new LessCondition();
         subject.input1 = 1;
 
@@ -194,11 +207,13 @@ describe(LessCondition.name, () => {
         expect(subject.eval(2)).toBeFalsy();
         expect(subject.eval(1)).toBeFalsy();
         expect(subject.eval(0.5)).toBeTruthy();
+      });
     });
-});
+  });
 
-describe(LessEqualCondition.name, () => {
-    it("should work", () => {
+  describe(LessEqualCondition.name, () => {
+    describe('eval', () => {
+      it("should work", () => {
         const subject = new LessEqualCondition();
         subject.input1 = 1;
 
@@ -209,11 +224,13 @@ describe(LessEqualCondition.name, () => {
         expect(subject.eval(2)).toBeFalsy();
         expect(subject.eval(1)).toBeTruthy();
         expect(subject.eval(0.5)).toBeTruthy();
+      });
     });
-});
+  });
 
-describe(EqualCondition.name, () => {
-    it("should work", () => {
+  describe(EqualCondition.name, () => {
+    describe('eval', () => {
+      it("should work", () => {
         const subject = new EqualCondition();
         subject.input1 = 1;
 
@@ -224,11 +241,13 @@ describe(EqualCondition.name, () => {
         expect(subject.eval(2)).toBeFalsy();
         expect(subject.eval(1)).toBeTruthy();
         expect(subject.eval(0.5)).toBeFalsy();
+      });
     });
-});
+  });
 
-describe(NotEqualCondition.name, () => {
-    it("should work", () => {
+  describe(NotEqualCondition.name, () => {
+    describe('eval', () => {
+      it("should work", () => {
         const subject = new NotEqualCondition();
         subject.input1 = 1;
 
@@ -239,11 +258,13 @@ describe(NotEqualCondition.name, () => {
         expect(subject.eval(2)).toBeTruthy();
         expect(subject.eval(1)).toBeFalsy();
         expect(subject.eval(0.5)).toBeTruthy();
+      });
     });
-});
+  });
 
-describe(BetweenCondition.name, () => {
-    it("should work", () => {
+  describe(BetweenCondition.name, () => {
+    describe('eval', () => {
+      it("should work", () => {
         const subject = new BetweenCondition();
         subject.input1 = 0;
         subject.input2 = 2;
@@ -257,11 +278,13 @@ describe(BetweenCondition.name, () => {
         expect(subject.eval(1)).toBeTruthy();
         expect(subject.eval(-1)).toBeFalsy();
         expect(subject.eval(2.5)).toBeFalsy();
+      });
     });
-});
+  });
 
-describe(NotBetweenCondition.name, () => {
-    it("should work", () => {
+  describe(NotBetweenCondition.name, () => {
+    describe('eval', () => {
+      it("should work", () => {
         const subject = new NotBetweenCondition();
         subject.input1 = 0;
         subject.input2 = 2
@@ -275,25 +298,27 @@ describe(NotBetweenCondition.name, () => {
         expect(subject.eval(1)).toBeFalsy();
         expect(subject.eval(-1)).toBeTruthy();
         expect(subject.eval(2.5)).toBeTruthy();
+      });
     });
-});
+  });
 
-describe(FilterConditionTypeUtils.name, () => {
+  describe('filterConditionInfos', () => {
     it('should factory conditions', () => {
-        const infos = FilterConditionTypeUtils.filterConditionInfos;
-        Object.keys(infos).forEach(key => {
-            const fci = infos[key];
-            expect(fci).toBeDefined();
+      const infos = FilterConditionTypeUtils.filterConditionInfos;
+      Object.keys(infos).forEach(key => {
+        const fci = infos[key];
+        expect(fci).toBeDefined();
 
-            const cond = fci.factory();
-            expect(cond).toBeDefined();
-            expect(cond.hasInputs).toBeFalsy();
-        });
-    })
-});
+        const cond = fci.factory();
+        expect(cond).toBeDefined();
+        expect(cond.hasInputs).toBeFalsy();
+      });
+    });
+  });
 
-describe(IsTrueCondition.name, () => {
-    it("should work", () => {
+  describe(IsTrueCondition.name, () => {
+    describe('eval', () => {
+      it("should work", () => {
         const subject = new IsTrueCondition();
 
         expect(subject).toBeDefined();
@@ -301,11 +326,13 @@ describe(IsTrueCondition.name, () => {
 
         expect(subject.eval(true)).toBeTruthy();
         expect(subject.eval(false)).toBeFalsy();
+      });
     });
-});
+  });
 
-describe(IsTrueCondition.name, () => {
-    it("should work", () => {
+  describe(IsFalseCondition.name, () => {
+    describe('eval', () => {
+      it("should work", () => {
         const subject = new IsFalseCondition();
 
         expect(subject).toBeDefined();
@@ -313,5 +340,8 @@ describe(IsTrueCondition.name, () => {
 
         expect(subject.eval(false)).toBeTruthy();
         expect(subject.eval(true)).toBeFalsy();
+      });
     });
+  });
+
 });

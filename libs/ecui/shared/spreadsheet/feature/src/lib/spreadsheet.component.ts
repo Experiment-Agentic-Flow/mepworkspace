@@ -61,7 +61,7 @@ export interface AutoCompleteCustomEditor {
   onAutoCompleteSelected: (selected: SuggestionSelection, item: {id: string}, fieldName: string) => void;
   onAutoCompleteEntered: (item: {id: string}, fieldName: string) => void;
 
-  reloadSuggestions(dataItem: object, fieldName: string);  
+  reloadSuggestions(dataItem: object, fieldName: string);
 }
 
 
@@ -160,7 +160,7 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
     this.rowHeight = ViewRow.rowHeight;
     this.topAndBottomRowHeaderPadding = this.calctopAndBottomRowHeaderPadding();
     this.topAndBottomCellPadding = this.calctopAndBottomCellPadding();
-  
+
     this.viewState.setRowHeight(ViewRow.rowHeight);
 
   }
@@ -190,7 +190,7 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   getGridTextInputElement(): HTMLInputElement {
-    return document.getElementById('theGridTextInput') as HTMLInputElement;  
+    return document.getElementById('theGridTextInput') as HTMLInputElement;
   }
 
 
@@ -221,24 +221,25 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   closeColumnModal(data: ColumnOperationData) {
-      // if View modal is cancelled, data will be unassigned
-      if (data) {
-          const op = data.operation;
-          const view = this.viewState.getViewInfo();
+    // if View modal is cancelled, data will be unassigned
+    if (data) {
+      const op = data.operation;
+      const view = this.viewState.getViewInfo();
 
-          // May use command pattern
-          switch (op) {
-              case ColumnInfoOperations.EditColumnFormat:
-              case ColumnInfoOperations.EditColumnLabel:
-                this.viewState.columns[data.columnIndex] = data.columnInfo;
-                view.changedByUser = true;
-                this.viewState.updateColumns(this.viewState.columns);
-                break;
-          }
+      // May use command pattern
+      switch (op) {
+        case ColumnInfoOperations.EditColumnFormat:
+        case ColumnInfoOperations.EditColumnLabel:
+          this.viewState.columns[data.columnIndex] = data.columnInfo;
+          view.changedByUser = true;
+          this.viewState.updateColumns(this.viewState.columns);
+          break;
       }
+    }
 
-      if (this.columnModal)
-        this.columnModal.hide();
+    if (this.columnModal) {
+      this.columnModal.hide();
+    }
   }
 
 
@@ -383,8 +384,9 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
 
   onCustomDroplistChanged(selectedId: string) {
     const item = this.customDroplistSource.find(i=> i.id === selectedId)
-    if (item)
+    if (item) {
       this.updateItemFromDroplist(item.id);
+    }
   }
 
   onBooleanChanged(selectedId: string) {
@@ -447,7 +449,7 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
     }
 
     return false;
-  }  
+  }
 
   get autoCompleteSelectedIndex(): number {
     if (this.customAutoCompleteEditor) {
@@ -473,8 +475,7 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
           this.customAutoCompleteEditor.setInitialValue(dc.dataItem, dc.columnInfo.fieldName);
         }
       }
-    }
-    else if (this.customEditorIsActive) {
+    } else if (this.customEditorIsActive) {
       this.customEditEnded(this._customEditorRow, this._customEditorCol);
     }
   }
@@ -501,15 +502,17 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
       .getSettingByKeys(FieldPath.nameof<UserDataModelValue>("gridSettings"), FieldPath.nameof<UserAppSettingsGridSettings>("gridOptions"))
       .pipe(take(1))
       .subscribe((gridOptions: GridOptions) => {
-      this.initializeGrid();
+        this.initializeGrid();
 
-      if (this.gridWrapper)
-        this.gridWrapper.grid = this.flexGrid;
+        if (this.gridWrapper) {
+          this.gridWrapper.grid = this.flexGrid;
+        }
 
         this.setGridOptions(gridOptions ?? new GridOptions());
-      if (this.flexGrid?.rows)
-        this.flexGrid.rows.defaultSize = 23;
-    });
+        if (this.flexGrid?.rows) {
+          this.flexGrid.rows.defaultSize = 23;
+        }
+      });
   }
 
   handleClipboard() {
@@ -518,11 +521,12 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
       .pipe(take(1))
       .subscribe((dontAskClipboardFireFox: boolean) => {
 
-      this.bannerSub = this.bannerService.messageRead.subscribe(() => this.showClipboardModal());
-    
-      if (!dontAskClipboardFireFox)
-        this.bannerService.showMessage('spreadsheet', this.translation.translate('spreadsheet.banner.message'), this.translation.translate('spreadsheet.banner.buttonText'));
-    });
+        this.bannerSub = this.bannerService.messageRead.subscribe(() => this.showClipboardModal());
+
+        if (!dontAskClipboardFireFox) {
+          this.bannerService.showMessage('spreadsheet', this.translation.translate('spreadsheet.banner.message'), this.translation.translate('spreadsheet.banner.buttonText'));
+        }
+      });
   }
 
   ngOnDestroy() {
@@ -568,33 +572,35 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
     });
     // MEPTW-4562 - Menu items not needed in RT
     if (!this.moreMenuVisible) {
-        this.menu.menuItems.clear();
+      this.menu.menuItems.clear();
     }
   }
 
   menuItemClicked(sender: ContextMenu) {
     // if (this.menu.itemClicked(sender)) {
-      //   this.commandExecuted.emit();
-      // }
-      this.menuItemSelected.emit(sender);
+    //   this.commandExecuted.emit();
+    // }
+    this.menuItemSelected.emit(sender);
   }
 
   get menuItems(): ContextMenuCommand[] {
-      return this.menu.items;
+    return this.menu.items;
   }
 
-  hideContextMenu(){
+  hideContextMenu() {
     this.menu.hideMenu();
   }
 
   updateMenuForSelection(selection?: ViewSelection, clipboard?: SpreadsheetClipboard) {//}, entryOnBrowser: string) {
     let cmdName: string;
 
-    if ( ! selection)
+    if ( ! selection) {
       selection = this.viewState.getSelection();
+    }
 
-    if ( ! clipboard)
+    if ( ! clipboard) {
       clipboard = this.clipboard;
+    }
 
     // Reset
     ['Cut', 'Copy', 'Paste'].forEach(key => {
@@ -603,8 +609,9 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
       this.updateMenuLabel(cmdName, label);
     });
 
-    if (!selection) 
+    if (!selection) {
       return;
+    }
 
     // Update
     ['Cut', 'Copy'].forEach(key => {
@@ -612,8 +619,7 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
       if (selection.isSingleCell || selection.isBlockSelection) {
         const label = ToolbarHelper.commandToLabel(this.translation, cmdName, (selection.isSingleCell ? "Cell" : "Cells"));
         this.updateMenuLabel(cmdName, label);
-      }
-      else if (selection.isRowSelection) {
+      } else if (selection.isRowSelection) {
         const label = ToolbarHelper.commandToLabel(this.translation, cmdName, (selection.isSingleRowSelection ? "Row" : "Rows"));
         this.updateMenuLabel(cmdName, label);
       }
@@ -622,8 +628,8 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
     cmdName = 'spreadsheetRowCell.ClipboardPaste';
 
     if (clipboard.containsRowData) {
-        const label = ToolbarHelper.commandToLabel(this.translation, cmdName, (clipboard.rowEntries.length <= 1 ? "Row" : "Rows"));
-        this.updateMenuLabel(cmdName, label);
+      const label = ToolbarHelper.commandToLabel(this.translation, cmdName, (clipboard.rowEntries.length <= 1 ? "Row" : "Rows"));
+      this.updateMenuLabel(cmdName, label);
     } else if (clipboard.containsCellData || clipboard.containsRawText) {
       const label = ToolbarHelper.commandToLabel(this.translation, cmdName, "Cell");
       this.updateMenuLabel(cmdName, label);
@@ -633,9 +639,9 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
   updateMenuLabel(cmdName: string, label: string) {
     let items = this.menuItems.filter(mi => mi.name === cmdName);
     if (items.length > 0) {
-        items.forEach(item => {
-          item.caption = label;
-        });
+      items.forEach(item => {
+        item.caption = label;
+      });
     }
   }
 
@@ -665,9 +671,9 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
     //fix for autoSizeRows event not working while refreshing the page.
     //if we get a better solution we can change this.
     //setTimeout(() => {
-      // autoSizeRows is costly and may freeze flexGrid for quite a while
-      // Moreover, all row heights are 38px for now, and will be shorter in the future
-      // this.flexGrid.autoSizeRows(0, this.flexGrid.rows.length, false);
+    // autoSizeRows is costly and may freeze flexGrid for quite a while
+    // Moreover, all row heights are 38px for now, and will be shorter in the future
+    // this.flexGrid.autoSizeRows(0, this.flexGrid.rows.length, false);
     //}, 2000);
   }
 
@@ -675,9 +681,9 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
     let source: { id: string, name: string}[] = [];
 
     if (ci.valueToTextMap) {
-        ci.valueToTextMap.forEach(vtt => {
-            source.push ({ id: vtt.value.toString(), name: vtt.text});
-        });
+      ci.valueToTextMap.forEach(vtt => {
+        source.push ({ id: vtt.value.toString(), name: vtt.text});
+      });
     }
     return source;
   }
@@ -685,7 +691,7 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
   initializeBooleanComboBoxData() {
     this.trueText = FormatParse.getYesText();
     this.falseText = FormatParse.getNoText();
-    this.booleanComboBoxSource =  [
+    this.booleanComboBoxSource = [
       { id: false.toString(), name: this.falseText},
       { id: true.toString(), name: this.trueText}
     ];
@@ -712,169 +718,170 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
 
   private createEntries() {
     this.commandInfo.entries = [
-        {
-            commandName: SpreadsheetColumnCommandNames.EditColumnFormat,
-            menuLabel: this.translation.translate("commands.labels." + SpreadsheetColumnCommandNames.EditColumnFormat),
-            buttonLabel: "",//this.translation.translate('commands.labels.editColumnFormat'),
-            tooltip: ""//this.translation.translate('commands.labels.editColumnFormat')
-        },
-        {
-            commandName: SpreadsheetColumnCommandNames.EditColumnLabel,
-            menuLabel: this.translation.translate("commands.labels." + SpreadsheetColumnCommandNames.EditColumnLabel),
-            buttonLabel: "",//this.translation.translate('commands.labels.editColumnLabel'),
-            tooltip: ""//this.translation.translate('commands.labels.editColumnLabel')
-        },
-        {
-            commandName: SpreadsheetColumnCommandNames.InsertColumnLeft,
-            menuLabel: this.translation.translate("commands.labels." + SpreadsheetColumnCommandNames.InsertColumnLeft),
-            buttonLabel: "",//this.translation.translate('commands.labels.insertColumnLeft'),
-            tooltip: ""//this.translation.translate('commands.labels.insertColumnLeft')
-        },
-        {
-            commandName: SpreadsheetColumnCommandNames.InsertColumnRight,
-            menuLabel: this.translation.translate("commands.labels." + SpreadsheetColumnCommandNames.InsertColumnRight),
-            buttonLabel: "",//this.translation.translate('commands.labels.insertColumnRight'),
-            tooltip: ""//this.translation.translate('commands.labels.insertColumnRight')
-        },
-        {
-            commandName: SpreadsheetColumnCommandNames.HideColumn,
-            menuLabel: this.translation.translate("commands.labels." + SpreadsheetColumnCommandNames.HideColumn),
-            buttonLabel: "",//this.translation.translate('commands.labels.hideColumn'),
-            tooltip: ""//this.translation.translate('commands.labels.hideColumn')
-        },
-        {
-            commandName: SpreadsheetColumnCommandNames.RemoveColumn,
-            menuLabel: this.translation.translate("commands.labels." + SpreadsheetColumnCommandNames.RemoveColumn),
-            buttonLabel: "",//this.translation.translate('commands.labels.removeColumn'),
-            tooltip: ""//this.translation.translate('commands.labels.removeColumn')
-        },
-        {
-            commandName: SpreadsheetColumnCommandNames.UnhideColumnLeft,
-            menuLabel: this.translation.translate("commands.labels." + SpreadsheetColumnCommandNames.UnhideColumnLeft),
-            buttonLabel: "",//this.translation.translate('commands.labels.unhideColumnLeft'),
-            tooltip: ""//this.translation.translate('commands.labels.unhideColumnLeft')
-        },
-        {
-          commandName: SpreadsheetColumnCommandNames.SetFrozenColumn,
-          menuLabel: this.translation.translate("commands.labels." + SpreadsheetColumnCommandNames.SetFrozenColumn),
-          buttonLabel: "",//this.translation.translate('commands.labels.SetFrozenColumn'),
-          tooltip: ""//this.translation.translate('commands.labels.SetFrozenColumn')
-        },
-        {
-          commandName: SpreadsheetColumnCommandNames.ClearFrozenColumn,
-          menuLabel: this.translation.translate("commands.labels." + SpreadsheetColumnCommandNames.ClearFrozenColumn),
-          buttonLabel: "",//this.translation.translate('commands.labels.ClearFrozenColumn'),
-          tooltip: ""//this.translation.translate('commands.labels.ClearFrozenColumn')
-        },
-        {
-            commandName: SpreadsheetRowCellCommandNames.ClipboardCopy,
-            menuLabel: this.translation.translate("commands.labels." + SpreadsheetRowCellCommandNames.ClipboardCopy),
-            buttonLabel: "",//this.translation.translate('commands.labels.clipboardCopy'),
-            tooltip: "",//this.translation.translate('commands.labels.clipboardCopy')
-        },
-        {
-          commandName: SpreadsheetRowCellCommandNames.ClipboardCut,
-          menuLabel: this.translation.translate("commands.labels." + SpreadsheetRowCellCommandNames.ClipboardCut),
-          buttonLabel: "",//this.translation.translate('commands.labels.clipboardCut'),
-          tooltip: "",//this.translation.translate('commands.labels.clipboardCut')
+      {
+        commandName: SpreadsheetColumnCommandNames.EditColumnFormat,
+        menuLabel: this.translation.translate("commands.labels." + SpreadsheetColumnCommandNames.EditColumnFormat),
+        buttonLabel: "",//this.translation.translate('commands.labels.editColumnFormat'),
+        tooltip: ""//this.translation.translate('commands.labels.editColumnFormat')
       },
-        {
-            commandName: SpreadsheetRowCellCommandNames.ClipboardPaste,
-            menuLabel: this.translation.translate("commands.labels." + SpreadsheetRowCellCommandNames.ClipboardPaste),
-            buttonLabel: "",//this.translation.translate('commands.labels.clipboardPaste'),
-            tooltip: "",//this.translation.translate('commands.labels.clipboardPaste')
-        },
-        {
-            commandName: SpreadsheetRowCellCommandNames.Delete,
-            menuLabel: this.translation.translate("commands.labels." + SpreadsheetRowCellCommandNames.Delete),
-            buttonLabel: "",//this.translation.translate('commands.labels.delete'),
-            tooltip: "",//this.translation.translate('commands.labels.delete')
-        },
-        {
-          commandName: SpreadsheetRowCellCommandNames.AddNew,
-          menuLabel: this.translation.translate("commands.labels." + SpreadsheetRowCellCommandNames.AddNew),
-          buttonLabel: "",
-          tooltip: "",
-        },        
-        {
-          commandName: SpreadsheetRowCellCommandNames.ClipboardPasteInsert,
-          menuLabel: this.translation.translate("commands.labels." + SpreadsheetRowCellCommandNames.ClipboardPasteInsert),
-          buttonLabel: "",//this.translation.translate('commands.labels.clipboardPasteInsert'),
-          tooltip: "",//this.translation.translate('commands.labels.clipboardPasteInsert')
-        },
-        {
-          commandName: SpreadsheetRowCellCommandNames.Filldown,
-          menuLabel: this.translation.translate("commands.labels." + SpreadsheetRowCellCommandNames.Filldown),
-          buttonLabel: "",//this.translation.translate('commands.labels.fillDown'),
-          tooltip: "",//this.translation.translate('commands.labels.fillDown')
-        },
-        {
-          commandName: SpreadsheetRowCellCommandNames.ModifyCells,
-          menuLabel: this.translation.translate("commands.labels." + SpreadsheetRowCellCommandNames.ModifyCells),
-          buttonLabel: "",
-          tooltip: "",
-        },
-        {
-          commandName: SpreadsheetRowCellCommandNames.CombineLikeItems,
-          menuLabel: this.translation.translate("commands.labels." + SpreadsheetRowCellCommandNames.CombineLikeItems),
-          buttonLabel: "",
-          tooltip: "",
-        },                
-        {
-          commandName: EstimateItemCommandNames.EstimateItemExplorer,
-          menuLabel: this.translation.translate("commands.labels." + EstimateItemCommandNames.EstimateItemExplorer),
-          buttonLabel: "",
-          tooltip: "",
-        },
-        {
-          commandName: SpreadsheetRowCellCommandNames.ExpandAllRows,
-          menuLabel: this.translation.translate("commands.labels." + SpreadsheetRowCellCommandNames.ExpandAllRows),
-          buttonLabel: "",
-          tooltip: "",
-        },
-        {
-          commandName: SpreadsheetRowCellCommandNames.CollapseAllRows,
-          menuLabel: this.translation.translate("commands.labels." + SpreadsheetRowCellCommandNames.CollapseAllRows),
-          buttonLabel: "",
-          tooltip: "",
-        },
-        {
-          commandName: SpreadsheetRowCellCommandNames.ExpandRow,
-          menuLabel: this.translation.translate("commands.labels." + SpreadsheetRowCellCommandNames.ExpandRow),
-          buttonLabel: "",
-          tooltip: "",
-        },
-        {
-          commandName: SpreadsheetRowCellCommandNames.CollapseRow,
-          menuLabel: this.translation.translate("commands.labels." + SpreadsheetRowCellCommandNames.CollapseRow),
-          buttonLabel: "",
-          tooltip: "",
-        },
-        {
-          commandName: EstimateItemCommandNames.RepriceEstimateItem,
-          menuLabel: this.translation.translate("commands.labels." + EstimateItemCommandNames.RepriceEstimateItem),
-          buttonLabel: "",
-          tooltip: "",
-        },
-        {
-          commandName: EstimateItemCommandNames.RepriceCostLibraryItem,
-          menuLabel: this.translation.translate("commands.labels." + EstimateItemCommandNames.RepriceCostLibraryItem),
-          buttonLabel: "",
-          tooltip: "",
-        },
-        {
-          commandName: EstimateItemCommandNames.UpdateEstimateItemsFromLinkedMeasurements,
-          menuLabel: this.translation.translate("commands.labels." + EstimateItemCommandNames.UpdateEstimateItemsFromLinkedMeasurements),
-          buttonLabel: "",
-          tooltip: "",
-        }
+      {
+        commandName: SpreadsheetColumnCommandNames.EditColumnLabel,
+        menuLabel: this.translation.translate("commands.labels." + SpreadsheetColumnCommandNames.EditColumnLabel),
+        buttonLabel: "",//this.translation.translate('commands.labels.editColumnLabel'),
+        tooltip: ""//this.translation.translate('commands.labels.editColumnLabel')
+      },
+      {
+        commandName: SpreadsheetColumnCommandNames.InsertColumnLeft,
+        menuLabel: this.translation.translate("commands.labels." + SpreadsheetColumnCommandNames.InsertColumnLeft),
+        buttonLabel: "",//this.translation.translate('commands.labels.insertColumnLeft'),
+        tooltip: ""//this.translation.translate('commands.labels.insertColumnLeft')
+      },
+      {
+        commandName: SpreadsheetColumnCommandNames.InsertColumnRight,
+        menuLabel: this.translation.translate("commands.labels." + SpreadsheetColumnCommandNames.InsertColumnRight),
+        buttonLabel: "",//this.translation.translate('commands.labels.insertColumnRight'),
+        tooltip: ""//this.translation.translate('commands.labels.insertColumnRight')
+      },
+      {
+        commandName: SpreadsheetColumnCommandNames.HideColumn,
+        menuLabel: this.translation.translate("commands.labels." + SpreadsheetColumnCommandNames.HideColumn),
+        buttonLabel: "",//this.translation.translate('commands.labels.hideColumn'),
+        tooltip: ""//this.translation.translate('commands.labels.hideColumn')
+      },
+      {
+        commandName: SpreadsheetColumnCommandNames.RemoveColumn,
+        menuLabel: this.translation.translate("commands.labels." + SpreadsheetColumnCommandNames.RemoveColumn),
+        buttonLabel: "",//this.translation.translate('commands.labels.removeColumn'),
+        tooltip: ""//this.translation.translate('commands.labels.removeColumn')
+      },
+      {
+        commandName: SpreadsheetColumnCommandNames.UnhideColumnLeft,
+        menuLabel: this.translation.translate("commands.labels." + SpreadsheetColumnCommandNames.UnhideColumnLeft),
+        buttonLabel: "",//this.translation.translate('commands.labels.unhideColumnLeft'),
+        tooltip: ""//this.translation.translate('commands.labels.unhideColumnLeft')
+      },
+      {
+        commandName: SpreadsheetColumnCommandNames.SetFrozenColumn,
+        menuLabel: this.translation.translate("commands.labels." + SpreadsheetColumnCommandNames.SetFrozenColumn),
+        buttonLabel: "",//this.translation.translate('commands.labels.SetFrozenColumn'),
+        tooltip: ""//this.translation.translate('commands.labels.SetFrozenColumn')
+      },
+      {
+        commandName: SpreadsheetColumnCommandNames.ClearFrozenColumn,
+        menuLabel: this.translation.translate("commands.labels." + SpreadsheetColumnCommandNames.ClearFrozenColumn),
+        buttonLabel: "",//this.translation.translate('commands.labels.ClearFrozenColumn'),
+        tooltip: ""//this.translation.translate('commands.labels.ClearFrozenColumn')
+      },
+      {
+        commandName: SpreadsheetRowCellCommandNames.ClipboardCopy,
+        menuLabel: this.translation.translate("commands.labels." + SpreadsheetRowCellCommandNames.ClipboardCopy),
+        buttonLabel: "",//this.translation.translate('commands.labels.clipboardCopy'),
+        tooltip: "",//this.translation.translate('commands.labels.clipboardCopy')
+      },
+      {
+        commandName: SpreadsheetRowCellCommandNames.ClipboardCut,
+        menuLabel: this.translation.translate("commands.labels." + SpreadsheetRowCellCommandNames.ClipboardCut),
+        buttonLabel: "",//this.translation.translate('commands.labels.clipboardCut'),
+        tooltip: "",//this.translation.translate('commands.labels.clipboardCut')
+      },
+      {
+        commandName: SpreadsheetRowCellCommandNames.ClipboardPaste,
+        menuLabel: this.translation.translate("commands.labels." + SpreadsheetRowCellCommandNames.ClipboardPaste),
+        buttonLabel: "",//this.translation.translate('commands.labels.clipboardPaste'),
+        tooltip: "",//this.translation.translate('commands.labels.clipboardPaste')
+      },
+      {
+        commandName: SpreadsheetRowCellCommandNames.Delete,
+        menuLabel: this.translation.translate("commands.labels." + SpreadsheetRowCellCommandNames.Delete),
+        buttonLabel: "",//this.translation.translate('commands.labels.delete'),
+        tooltip: "",//this.translation.translate('commands.labels.delete')
+      },
+      {
+        commandName: SpreadsheetRowCellCommandNames.AddNew,
+        menuLabel: this.translation.translate("commands.labels." + SpreadsheetRowCellCommandNames.AddNew),
+        buttonLabel: "",
+        tooltip: "",
+      },
+      {
+        commandName: SpreadsheetRowCellCommandNames.ClipboardPasteInsert,
+        menuLabel: this.translation.translate("commands.labels." + SpreadsheetRowCellCommandNames.ClipboardPasteInsert),
+        buttonLabel: "",//this.translation.translate('commands.labels.clipboardPasteInsert'),
+        tooltip: "",//this.translation.translate('commands.labels.clipboardPasteInsert')
+      },
+      {
+        commandName: SpreadsheetRowCellCommandNames.Filldown,
+        menuLabel: this.translation.translate("commands.labels." + SpreadsheetRowCellCommandNames.Filldown),
+        buttonLabel: "",//this.translation.translate('commands.labels.fillDown'),
+        tooltip: "",//this.translation.translate('commands.labels.fillDown')
+      },
+      {
+        commandName: SpreadsheetRowCellCommandNames.ModifyCells,
+        menuLabel: this.translation.translate("commands.labels." + SpreadsheetRowCellCommandNames.ModifyCells),
+        buttonLabel: "",
+        tooltip: "",
+      },
+      {
+        commandName: SpreadsheetRowCellCommandNames.CombineLikeItems,
+        menuLabel: this.translation.translate("commands.labels." + SpreadsheetRowCellCommandNames.CombineLikeItems),
+        buttonLabel: "",
+        tooltip: "",
+      },
+      {
+        commandName: EstimateItemCommandNames.EstimateItemExplorer,
+        menuLabel: this.translation.translate("commands.labels." + EstimateItemCommandNames.EstimateItemExplorer),
+        buttonLabel: "",
+        tooltip: "",
+      },
+      {
+        commandName: SpreadsheetRowCellCommandNames.ExpandAllRows,
+        menuLabel: this.translation.translate("commands.labels." + SpreadsheetRowCellCommandNames.ExpandAllRows),
+        buttonLabel: "",
+        tooltip: "",
+      },
+      {
+        commandName: SpreadsheetRowCellCommandNames.CollapseAllRows,
+        menuLabel: this.translation.translate("commands.labels." + SpreadsheetRowCellCommandNames.CollapseAllRows),
+        buttonLabel: "",
+        tooltip: "",
+      },
+      {
+        commandName: SpreadsheetRowCellCommandNames.ExpandRow,
+        menuLabel: this.translation.translate("commands.labels." + SpreadsheetRowCellCommandNames.ExpandRow),
+        buttonLabel: "",
+        tooltip: "",
+      },
+      {
+        commandName: SpreadsheetRowCellCommandNames.CollapseRow,
+        menuLabel: this.translation.translate("commands.labels." + SpreadsheetRowCellCommandNames.CollapseRow),
+        buttonLabel: "",
+        tooltip: "",
+      },
+      {
+        commandName: EstimateItemCommandNames.RepriceEstimateItem,
+        menuLabel: this.translation.translate("commands.labels." + EstimateItemCommandNames.RepriceEstimateItem),
+        buttonLabel: "",
+        tooltip: "",
+      },
+      {
+        commandName: EstimateItemCommandNames.RepriceCostLibraryItem,
+        menuLabel: this.translation.translate("commands.labels." + EstimateItemCommandNames.RepriceCostLibraryItem),
+        buttonLabel: "",
+        tooltip: "",
+      },
+      {
+        commandName: EstimateItemCommandNames.UpdateEstimateItemsFromLinkedMeasurements,
+        menuLabel: this.translation.translate("commands.labels." + EstimateItemCommandNames.UpdateEstimateItemsFromLinkedMeasurements),
+        buttonLabel: "",
+        tooltip: "",
+      }
     ];
 
     this.commandInfo.entries.forEach(e => {
-        const label = e.menuLabel; // if we ever have hotkey indicators in menus, remove here
-        if (!e.buttonLabel)
-          e.buttonLabel = label;
-        /* TODO: Uncomment if needed
+      const label = e.menuLabel; // if we ever have hotkey indicators in menus, remove here
+      if (!e.buttonLabel) {
+        e.buttonLabel = label;
+      }
+      /* TODO: Uncomment if needed
         else if (!e.tooltip)
           e.tooltip = label;*/
     });
@@ -896,8 +903,7 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
     const columnIndex = rowColumnIndexes.columnIndex;
     const twCol = this.viewState.getColumnAtIndex(columnIndex);
 
-    if ((twCol && this.columnUsesCustomEditor(twCol)) && !event.ctrlKey && !event.shiftKey)
-    {
+    if ((twCol && this.columnUsesCustomEditor(twCol)) && !event.ctrlKey && !event.shiftKey) {
       if (!this.customEditorIsActive && event.key === KeyboardEventKey.Space) {
         //this is to stop the flexgrid from scrolling down when the space bar is pressed on a units or formula cell
         event.stopPropagation();
@@ -930,8 +936,9 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
   getDataItemAndColumnInfo(rowIndex: number, columnIndex: number): { dataItem: ViewRec, columnInfo: ColumnInfo} {
     const columnInfo = this.viewState.getColumnAtIndex(columnIndex);
 
-    if ( ! columnInfo)
+    if ( ! columnInfo) {
       return undefined;
+    }
 
     const viewRec = this.getDataItemByRowIndex(rowIndex);
 
@@ -942,13 +949,15 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
     // need to figure out how to make UTs work when using this.viewState.getRowAtIndex instead of this.flexGrid.rows;
     const row = this.flexGrid.rows[rowIndex];
 
-    if ( ! row || ViewRow.isDummyRow(row))
+    if ( ! row || ViewRow.isDummyRow(row)) {
       return undefined;
+    }
 
     const viewRec = row.dataItem as ViewRec;
 
-    if ( ! viewRec)
+    if ( ! viewRec) {
       return undefined;
+    }
 
     return viewRec;
   }
@@ -956,12 +965,13 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
   getSelectedSingleCellColumnIndex(): number {
     const selection = this.viewState.getSelection();
 
-    if (selection.isSingleCell)
+    if (selection.isSingleCell) {
       return selection.range.column1;
+    }
 
     return -1;
   }
-  
+
   getSelectedSingleCellColumnInfo(): ColumnInfo {
     const index = this.getSelectedSingleCellColumnIndex();
     const columnInfo = this.viewState.getColumnAtIndex(index);
@@ -972,8 +982,9 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
   getSelectedSingleCellRowIndex(): number {
     const selection = this.viewState.getSelection();
 
-    if (selection.isSingleCell)
+    if (selection.isSingleCell) {
       return selection.range.row1;
+    }
 
     return -1;
   }
@@ -981,8 +992,9 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
   getSelectedSingleCellIndexes(): { rowIndex: number, columnIndex: number } {
     const selection = this.viewState.getSelection();
 
-    if (selection.isSingleCell)
+    if (selection.isSingleCell) {
       return { rowIndex: selection.range.row1, columnIndex: selection.range.column1 };
+    }
 
     return { rowIndex: -1, columnIndex: -1 };
   }
@@ -1035,11 +1047,11 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
       return;
     }
 
-    const columnInfo = this.getSelectedSingleCellColumnInfo();    
+    const columnInfo = this.getSelectedSingleCellColumnInfo();
 
     //don't interfere with the text input's internal keys like cut copy paste and delete
     if (this.textEditorIsActive &&
-      (event.ctrlKey && (event.key === 'x' || event.key === 'v'|| event.key === 'c' || event.key === KeyboardEventKey.Delete))) {
+      (event.ctrlKey && (event.key === 'x' || event.key === 'v' || event.key === 'c' || event.key === KeyboardEventKey.Delete))) {
       return;
     }
 
@@ -1062,14 +1074,13 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
           }
           if (this.isBooleanEditor(columnInfo) || this.isAutoCompleteEditor(columnInfo) || this.isUnitEditor(columnInfo)) {
             this.customEditEnded(this._customEditorRow, this._customEditorCol);
-          }
-          else if (this.textEditorIsActive) {
+          } else if (this.textEditorIsActive) {
             this.customEditEnded(this._textEditorRow, this._textEditorCol);
           }
-        
-          break; 
+
+          break;
         }
-        
+
         case KeyboardEventKey.Delete:
           this.commandKeyPressed.emit(event);
           break;
@@ -1078,23 +1089,22 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
           event.preventDefault();
           this.commandKeyPressed.emit(event);
           break;
-  
+
         case KeyboardEventKey.Tab: {
           if (this.textEditorIsActive) {
             this.updateRegularCell();
             this.moveSelectedCellBy(0, event.shiftKey ? -1 : 1);
-          }
-          else if (this.customEditorIsActive) {
+          } else if (this.customEditorIsActive) {
             this.customEditEnded(this._customEditorRow, this._customEditorCol);
             this.moveSelectedCellBy(0, event.shiftKey ? -1 : 1);
           }
           let rowIndex = this.getSelectedSingleCellRowIndex();
           const columnIndex = this.getSelectedSingleCellColumnIndex();
           this.actionKeyPressed.emit({event: event, rowIndex: rowIndex, columnIndex: columnIndex});
-          }
+        }
           break;
 
-        case KeyboardEventKey.ArrowUp: 
+        case KeyboardEventKey.ArrowUp:
         case KeyboardEventKey.ArrowDown:{
           if ( ! columnInfo) {
             return;
@@ -1102,8 +1112,7 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
           if ((this.columnUsesCustomEditor(columnInfo)) && this.customEditorIsActive) {
             event.stopPropagation();
             event.preventDefault();
-          }
-          else if (this.textEditorIsActive) {
+          } else if (this.textEditorIsActive) {
             event.stopPropagation();
             event.preventDefault();
 
@@ -1114,19 +1123,19 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
           const columnIndex = this.getSelectedSingleCellColumnIndex();
           this.actionKeyPressed.emit({event: event, rowIndex: rowIndex, columnIndex: columnIndex});
         }
-        break;
+          break;
         case KeyboardEventKey.ArrowLeft:{
           let rowIndex = this.getSelectedSingleCellRowIndex();
           const columnIndex = this.getSelectedSingleCellColumnIndex();
           this.actionKeyPressed.emit({event: event, rowIndex: rowIndex, columnIndex: columnIndex});
         }
-        break;
+          break;
         case KeyboardEventKey.ArrowRight:{
           let rowIndex = this.getSelectedSingleCellRowIndex();
           const columnIndex = this.getSelectedSingleCellColumnIndex();
           this.actionKeyPressed.emit({event: event, rowIndex: rowIndex, columnIndex: columnIndex});
         }
-        break
+          break
         case KeyboardEventKey.Enter: {
           //const isNumericKeypad = (event.location === KeyboardEvent.DOM_KEY_LOCATION_NUMPAD);
 
@@ -1135,8 +1144,7 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
               //move selection down
               this.moveSelectedCellBy(1, 0);
             }
-          }
-          else if (this.customEditorIsActive) {
+          } else if (this.customEditorIsActive) {
             this.customEditEnded(this._customEditorRow, this._customEditorCol);
             this.moveSelectedCellBy(1, 0);
           }
@@ -1144,20 +1152,20 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
           // added below case for bugfix/MEPTW-1949, numeric enter key should invoke the edit mode.
           //  is no standard way to detect numeric pad Enter
           //case KeyboardEventKey.NumpadEnter:
-            // Commented this out since it was invoking edit on the unit cell BELOW the current cell selection.
-            // if (
-            //   !this.flexGrid.activeEditor &&
-            //   this.flexGrid.selection.row == this.flexGrid.selection.row2 &&
-            //   this.flexGrid.selection.col == this.flexGrid.selection.col2
-            // ) {
-            //   event.stopPropagation();
-            //   event.preventDefault();
-            //   this.startEditing(this.flexGrid.selection.row, this.flexGrid.selection.col);
-            // }
-            const rowIndex = this.getSelectedSingleCellRowIndex();
-            const columnIndex = this.getSelectedSingleCellColumnIndex();
-            this.actionKeyPressed.emit({event: event, rowIndex: rowIndex, columnIndex: columnIndex});
-          }
+          // Commented this out since it was invoking edit on the unit cell BELOW the current cell selection.
+          // if (
+          //   !this.flexGrid.activeEditor &&
+          //   this.flexGrid.selection.row == this.flexGrid.selection.row2 &&
+          //   this.flexGrid.selection.col == this.flexGrid.selection.col2
+          // ) {
+          //   event.stopPropagation();
+          //   event.preventDefault();
+          //   this.startEditing(this.flexGrid.selection.row, this.flexGrid.selection.col);
+          // }
+          const rowIndex = this.getSelectedSingleCellRowIndex();
+          const columnIndex = this.getSelectedSingleCellColumnIndex();
+          this.actionKeyPressed.emit({event: event, rowIndex: rowIndex, columnIndex: columnIndex});
+        }
           break;
 
         default:
@@ -1195,8 +1203,9 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
 
           const key = isF2 ? undefined : event.key;
           if (this.isBooleanEditor(columnInfo)) {
-            if (isSpace)
+            if (isSpace) {
               this.startEditing(rowIndex, columnIndex);
+            }
           } else if ((!key || key.length === 1 || key === "")) {
             this.startEditing(rowIndex, columnIndex, key);
           }
@@ -1211,7 +1220,7 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
 
   isDataRow(row: Row) {
     if (row instanceof ViewRow) {
-        return ViewRow.isDataItemRow(row);
+      return ViewRow.isDataItemRow(row);
     }
     return row instanceof ViewGroupRow || row instanceof ViewGroupEndRow;
   }
@@ -1229,7 +1238,7 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   get gridColumns(): ColumnInfo[] {
-    const columns = this.viewState? this.viewState.getColumns() : [];
+    const columns = this.viewState ? this.viewState.getColumns() : [];
     return columns;
   }
 
@@ -1266,19 +1275,22 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   private isInRange(value: number, start: number, end: number) {
-    if (start <= end)
+    if (start <= end) {
       return value >= start && value <= end;
-    
+    }
+
     return value >= end && value <= start;
   }
 
   columnHeaderBackgroundColor(columnIndex: number): string {
     const selection = this.viewState.getSelection();
-    if (selection.isRowSelection)
+    if (selection.isRowSelection) {
       return this.headerHighlightBackgroundColor;
-    
-    if (selection.ranges.some((range) => this.isInRange(columnIndex, range.column1, range.column2)))
+    }
+
+    if (selection.ranges.some((range) => this.isInRange(columnIndex, range.column1, range.column2))) {
       return selection.isColumnSelection ? this.headerSelectionBackgroundColor : this.headerHighlightBackgroundColor;
+    }
 
     return this.headerNormalBackgroundColor;
   }
@@ -1286,11 +1298,13 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
   rowHeaderBackgroundColor(rowIndex: number): string {
     const selection = this.viewState.getSelection();
 
-    if (selection.isColumnSelection)
+    if (selection.isColumnSelection) {
       return this.headerHighlightBackgroundColor;
+    }
 
-    if (selection.ranges.some((range) => this.isInRange(rowIndex, range.row1, range.row2)))
-      return selection.isRowSelection ?  this.headerSelectionBackgroundColor : this.headerHighlightBackgroundColor;
+    if (selection.ranges.some((range) => this.isInRange(rowIndex, range.row1, range.row2))) {
+      return selection.isRowSelection ? this.headerSelectionBackgroundColor : this.headerHighlightBackgroundColor;
+    }
 
     return this.headerNormalBackgroundColor;
   }
@@ -1311,7 +1325,9 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
       ++index;
     });
 
-    if (columnIndex === lastVisible) return true;
+    if (columnIndex === lastVisible) {
+      return true;
+    }
 
     return false;
   }
@@ -1344,24 +1360,25 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
-  dblClickCell(event: MouseEvent, cell:  {row: ViewRow, col: ViewColumn}) {
+  dblClickCell(event: MouseEvent, cell: {row: ViewRow, col: ViewColumn}) {
     const rowIndex = cell?.row?.index ?? 0;
     const colIndex = cell?.col?.index ?? 0;
     const dc = this.getDataItemAndColumnInfo(rowIndex, colIndex);
 
-    if (! dc)
+    if (! dc) {
       return;
+    }
 
     const twCol = dc.columnInfo;
 
     if (twCol && this.isChoosable && (this.isChoosable(dc.dataItem, twCol.fieldName).isChoosableColumn)) {
       this.cellDblClicked.emit({ event: event, rowIndex: rowIndex, columnIndex: colIndex});
     } else if (twCol && this.isAutoCompleteEditor(twCol)) {
-        this.startEditing(rowIndex, colIndex);
+      this.startEditing(rowIndex, colIndex);
     } else if (twCol && this.isBooleanEditor(twCol)) {
-        this.startEditing(rowIndex, colIndex);
+      this.startEditing(rowIndex, colIndex);
     } else {
-        this.startEditing(rowIndex, colIndex, "");
+      this.startEditing(rowIndex, colIndex, "");
     }
   }
 
@@ -1400,16 +1417,18 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   refresh() {
-    if (this.queryRefresh()) 
+    if (this.queryRefresh()) {
       this.commandRouter.execute(SpreadsheetRowCellCommandNames.Refresh);
+    }
   }
 
   showInsertColumnModal() {
     this.insertColumn.init();
     this.insertColumnModal.show();
     const elem = this.getGridTextInputElement();
-    if (elem)
+    if (elem) {
       elem.focus();
+    }
   }
 
   get insertColumnModalStyle(): { [key: string]: string } {
@@ -1421,7 +1440,7 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
   contextMenu(event: MouseEvent) {
     const ht = this.flexGrid.hitTest(event);
     if (ht.panel) {
-      event.preventDefault(); 
+      event.preventDefault();
       event.stopPropagation();
     }
   }
@@ -1429,7 +1448,7 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
   // Custom Editors
   columnUsesCustomEditor(column: ColumnInfo): boolean {
     return (this.unitComboEnabled && this.isUnitEditor(column)) ||
-           (this.isAutoCompleteEditor(column))  || (this.isBooleanEditor(column) || this.isCustomDroplistEditor(column));
+           (this.isAutoCompleteEditor(column)) || (this.isBooleanEditor(column) || this.isCustomDroplistEditor(column));
   }
 
   isUnitEditor(column: ColumnInfo): boolean {
@@ -1453,7 +1472,7 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   formatItem(e: FormatItemEventArgs) {
-      e.cell.style.padding = "0px";
+    e.cell.style.padding = "0px";
 
     if (this.unitComboEnabled && e.panel.cellType === CellType.Cell) {
       const twCol = this.viewState.getColumnAtIndex(e.col);
@@ -1534,8 +1553,9 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
   initCustomEditor(elem: HTMLElement, shouldClick: boolean) {
     if (elem) {
       elem.focus();
-      if (shouldClick)
+      if (shouldClick) {
         elem.click();
+      }
     }
   }
 
@@ -1550,8 +1570,9 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
 
   private startEditing(row: number, col: number, key?: string) {
     const dc = this.getDataItemAndColumnInfo(row, col);
-    if ( ! dc)
+    if ( ! dc) {
       return;
+    }
 
     const twCol = dc.columnInfo;//this.viewState.getColumnAtIndex(col);
     if (twCol.readOnly || twCol.locked) {
@@ -1561,8 +1582,9 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
     const viewRec = dc.dataItem;//this.flexGrid.rows[row].dataItem as ViewRec;
     const editable = this.viewState.fieldChangeAllowed(viewRec, twCol.fieldName, ChangeMethod.CellEdit);
 
-    if ( ! editable)
+    if ( ! editable) {
       return;
+    }
 
     let text = key;
 
@@ -1584,41 +1606,40 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
         this.initCustomEditor(input, true);
         this._textEditorRow = row;
         this._textEditorCol = col;
-        if (input)
+        if (input) {
           input.value = text;
+        }
       }, 1);
-    }
-    else if (twCol && this.isAutoCompleteEditor(twCol)) {
-      if (this.customAutoCompleteEditor)
+    } else if (twCol && this.isAutoCompleteEditor(twCol)) {
+      if (this.customAutoCompleteEditor) {
         this.customAutoCompleteEditor.reloadSuggestions(viewRec, twCol.fieldName);
+      }
 
       this.setCustomEditor(row, col);
 
       setTimeout(() => {
         let input = document.getElementById("autocomplete") as HTMLInputElement;
-        if ( ! input)
-          input= document.getElementById("autocompleteInput") as HTMLInputElement;
+        if ( ! input) {
+          input = document.getElementById("autocompleteInput") as HTMLInputElement;
+        }
 
         this.initCustomEditor(input, false);
 
         input.value = text;
       }, 1);
-    }
-    else if (twCol && this.isBooleanEditor(twCol)) {
+    } else if (twCol && this.isBooleanEditor(twCol)) {
       this.setCustomEditor(row, col);
       setTimeout(() => {
         const element = document.getElementById('boolean-comboButton');
         this.initCustomEditor(element, true);
       }, 1);
-    }
-    else if (twCol && this.isCustomDroplistEditor(twCol)) {
+    } else if (twCol && this.isCustomDroplistEditor(twCol)) {
       this.customDroplistSource = this.createDroplistSourceColumnInfo(twCol);
       this.setCustomEditor(row, col);
       setTimeout(() => {
         this.initCustomEditor(document.getElementById('boolean-comboInput'), true);
       }, 1);
-    }
-    else {
+    } else {
       this._textEditorRow = row;
       this._textEditorCol = col;
       this.textEditInvalidEntry = false;
@@ -1637,12 +1658,13 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
     this.printFunctors = functors;
 
     if (this.printOption && this.printModal) {
-        this.printModal.show();
+      this.printModal.show();
     }
 
     const elem = document.getElementById('print-okButton');
-    if (elem) 
+    if (elem) {
       elem.focus();
+    }
   }
 
   onPrintClose(event: PrintOptions) {
@@ -1671,7 +1693,7 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
       this.userAppSettingManager.setSettingByKeys(
         true,
         FieldPath.nameof<UserDataModelValue>("application"),
-        FieldPath.nameof<UserAppSettingsApplication>("dontAskClipboardFireFox"));      
+        FieldPath.nameof<UserAppSettingsApplication>("dontAskClipboardFireFox"));
     }
   }
 }
