@@ -12,7 +12,7 @@ import { BehaviorSubject } from 'rxjs';
 class SvgIconStubComponent {
   @Input() src = '';
 }
-import { MOCK_DRAWING_OCR_RESULTS } from './mock-drawing-ocr-results';
+import { MOCK_DRAWING_OCR_RESULTS, MOCK_DRAWINGS_WITH_RESULTS_COUNT } from './mock-drawing-ocr-results';
 import { SearchTextPopupComponent } from './search-text-popup.component';
 
 function createMockDrawing(id: string, name: string, isNoDrawing = false): Drawing {
@@ -960,6 +960,25 @@ describe('SearchTextPopupComponent', () => {
 
       const ids = component.allDrawingsResults().map((r) => r.drawing.id);
       expect(ids).not.toContain('no-drawing');
+    });
+
+    it('should only show results for the first MOCK_DRAWINGS_WITH_RESULTS_COUNT other drawings', () => {
+      jest.useFakeTimers();
+      // Create more drawings than the limit; extras should get no mock results
+      const manyDrawings = Array.from({ length: MOCK_DRAWINGS_WITH_RESULTS_COUNT + 3 }, (_, i) =>
+        createMockDrawing(`extra-d${i + 1}`, `Drawing ${i + 1}`)
+      );
+      allActiveDrawings$.next(manyDrawings);
+      component.searchText.set('panel');
+      component.performSearch();
+
+      component.handleSearchAllDrawingsClick();
+      jest.runAllTimers();
+      fixture.detectChanges();
+
+      // Total results in the panel must never exceed the configured limit,
+      // including the current drawing's slot (if it has matches).
+      expect(component.allDrawingsResults().length).toBeLessThanOrEqual(MOCK_DRAWINGS_WITH_RESULTS_COUNT);
     });
 
     it('should abort results when clearSearch is called before timer fires', () => {

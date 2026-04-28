@@ -18,7 +18,7 @@ import { OcrSearchHighlight, SharedGraphicalTakeoffApi } from '@hcworkspace/shar
 import { TranslocoModule } from '@jsverse/transloco';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { SearchResultMatch } from '../../models/drawing-ocr-result';
-import { MOCK_DRAWING_OCR_RESULTS } from './mock-drawing-ocr-results';
+import { MOCK_DRAWING_OCR_RESULTS, MOCK_DRAWINGS_WITH_RESULTS_COUNT } from './mock-drawing-ocr-results';
 
 export interface DrawingSearchResult {
   drawing: Drawing;
@@ -206,14 +206,21 @@ export class SearchTextPopupComponent {
       // Use the already-computed count for the current drawing.
       const currentDrawing = realDrawings.find((d) => d.id === currentId);
       const currentCount = this.currentDrawingMatches().length;
-      if (currentDrawing && currentCount > 0) {
-        resultsMap.set(currentDrawing.id, { drawing: currentDrawing, count: currentCount });
+      const currentIncluded = !!currentDrawing && currentCount > 0;
+      if (currentIncluded) {
+        resultsMap.set(currentDrawing!.id, { drawing: currentDrawing!, count: currentCount });
       }
 
-      // Simulate results for all other drawings using mock OCR data by index.
-      const otherDrawings = realDrawings.filter((d) => d.id !== currentId);
-      for (let i = 0; i < Math.min(MOCK_DRAWING_OCR_RESULTS.length, otherDrawings.length); i++) {
-        const mockDrawing = MOCK_DRAWING_OCR_RESULTS[i];
+      // Simulate results for other drawings up to the configured limit.
+      // The current drawing occupies one slot when it has results, so reduce
+      // the remaining slots accordingly to keep total ≤ MOCK_DRAWINGS_WITH_RESULTS_COUNT.
+      // Mock OCR data is cycled (via modulo) when there are more drawings than mock entries.
+      const otherLimit = MOCK_DRAWINGS_WITH_RESULTS_COUNT - (currentIncluded ? 1 : 0);
+      const otherDrawings = realDrawings
+        .filter((d) => d.id !== currentId)
+        .slice(0, otherLimit);
+      for (let i = 0; i < otherDrawings.length; i++) {
+        const mockDrawing = MOCK_DRAWING_OCR_RESULTS[i % MOCK_DRAWING_OCR_RESULTS.length];
         const realDrawing = otherDrawings[i];
         let count = 0;
         for (const element of mockDrawing.ocrElements ?? []) {
