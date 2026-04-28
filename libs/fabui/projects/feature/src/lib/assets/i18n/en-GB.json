@@ -190,7 +190,7 @@
   "editor": {
     "title": "Project Details",
     "subtitle": "Update project information and preferences",
-    "undo": "Undo",
+    "undo": "Undo Changes",
     "save": "Save",
     "update": "Update",
     "saving": "Saving...",
