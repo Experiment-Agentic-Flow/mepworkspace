@@ -588,7 +588,7 @@ export class EstimateItem extends EstimateItemBase {
       if (dto[key] != undefined) {
         this[key] = dto[key];
       } else if (!sparse) {
-        if (!skipKeys.includes(key))
+        if (!skipKeys.includes(key)) {
           this[key] = defaultEstimateItem[key];
         }
       }
