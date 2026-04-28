@@ -90,6 +90,7 @@ export class MappingStepComponent implements OnInit, OnDestroy {
     const changes = {
       targetFields: newTargetFields,
       origin: this.getMappedByOrigin(rowIndex, newTargetFields),
+      ignored: newTargetFields.includes(IGNORE_TARGET_FIELD.name),
     };
     this.fileProcessingFacade.updateMappingRow(rowIndex, changes);
   }
