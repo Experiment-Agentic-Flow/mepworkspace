@@ -1,9 +1,7 @@
-import { DestroyRef, effect, inject, Injectable, Injector } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { effect, inject, Injectable, Injector } from '@angular/core';
 import { OcrSearchHighlight } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { FabricSearchHighlight, MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
-import { debounceTime } from 'rxjs';
 import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
 import ActiveCanvas from '../framework/+state/active-canvas';
 import Calculate from '../framework/core/calculate';
@@ -18,7 +16,6 @@ const HIGHLIGHT_STROKE_ACTIVE = 'rgb(220, 100, 0)';  // dark orange
 })
 export class OcrSearchHighlightService {
   private readonly injector = inject(Injector);
-  private readonly destroyRef = inject(DestroyRef);
 
   /** Active highlight from the previous effect run — used for the proximity-pan check. */
   private _previousActiveHighlight: OcrSearchHighlight | null = null;
@@ -34,24 +31,6 @@ export class OcrSearchHighlightService {
       const activeIndex = this.sharedGraphicalTakeoffFacade.activeOcrHighlightIndex();
       this.applyHighlights(highlights, activeIndex);
     }, { injector: this.injector });
-
-    // The canvas rendering pipeline (canvas-background.manager) calls removeObjectsFromBackgroundCanvas()
-    // ~50ms after any pan/zoom (debounceTime(50) on position$). This wipes our highlight rects.
-    // We re-add them after a 100ms debounce (after the pipeline has settled) if they were removed.
-    ActiveCanvas.position$
-      .pipe(debounceTime(100), takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => {
-        const highlights = this.sharedGraphicalTakeoffFacade.ocrSearchHighlights();
-        if (!highlights.length || !ActiveCanvas.backgroundCanvas) {
-          return;
-        }
-        const alreadyPresent = ActiveCanvas.backgroundCanvas
-          .getObjects()
-          .some((obj) => (obj as any).groupType === MiscFabricGroupType.ocrSearchHighlight);
-        if (!alreadyPresent) {
-          this.addHighlightRects(highlights, this.sharedGraphicalTakeoffFacade.activeOcrHighlightIndex());
-        }
-      });
   }
 
   private applyHighlights(highlights: OcrSearchHighlight[], activeIndex: number): void {
