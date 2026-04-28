@@ -1,7 +1,7 @@
 import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { interval, filter, switchMap, Subscription, tap, takeUntil, Subject } from 'rxjs';
+import { interval, filter, tap, takeUntil, Subject } from 'rxjs';
 import { FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
 import {
   FileJob,
@@ -69,7 +69,7 @@ export class RawDataTransformationStepComponent implements OnInit {
       this.transformationSummary.set(job.transformationSummary);
     }
 
-    const isProcessing = stepStatus === FileJobStepStatus.Processing || stepStatus === FileJobStepStatus.InProgress;
+    const isProcessing = stepStatus === FileJobStepStatus.Processing;
 
     if (isProcessing) {
       this.isLoading.set(true);
