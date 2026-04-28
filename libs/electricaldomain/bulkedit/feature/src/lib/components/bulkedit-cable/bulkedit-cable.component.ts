@@ -57,7 +57,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
     private readonly multiEditColumns = ['name', 'description', 'cableTypeId', 'installationMethodId', 'euroClassification', 'connectionType',
     'cableNeutralSettingValue', 'length', 'temperature', 'distance', 'ciMode', 'ciOverride', 'sizeValue', 'earthFaultValue',
     'compliesTo5226201Or5226204', 'compliesTo5226202Or5226203', 'compliesTo5226204', 'depthOfLay', 'soilThermalResistivityValue',
-    'configurationValue', 'conduitTrunkingMaterialValue', 'noInParallel', 'isSpacedMoreThanTwo'] as const;
+    'configurationValue', 'conduitTrunkingMaterialValue', 'noInParallel', 'isSpacedMoreThanTwo', 'noInGroup'] as const;
 
   /**
    * Observable of rowOptions — only needed for the CustomStore's async load().
@@ -270,6 +270,9 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         ? cable.parallelCablesSettings?.isSpacedMoreThanTwo === true
         : null,
       isSpacedMoreThanTwoAvailable: cable.displayableParallelCablesSettings?.isSpacedMoreThanTwoAvailable ?? false,
+
+      // Grouped Cables Settings
+      noInGroup: cable.groupedCablesSettings?.noInGroup ?? null,
     }))
   );
 
@@ -278,6 +281,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
   private readonly headerTextCompliesTo5226204 = 'Cables concealed in walls or partitions: Complies with regulation 522.6.204';
   private readonly headerTextNoInParallel = 'Number in parallel (per phase)';
   private readonly headerTextIsSpacedMoreThanTwo = 'Spaced more than two cable diameter (grouping not applied)';
+  private readonly headerTextNoInGroup = 'Number in group (Total number of grouped circuits)';
   gridOptions: BulkEditGridOptions = {
     keyExpr: 'id',
     columns: [
@@ -640,6 +644,21 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
           valueExpr: 'value',
           displayExpr: 'text'
         },
+      },
+
+      {
+        dataField: 'noInGroup',
+        headerCellTemplate: (container) => {
+          // Title of the column header 
+          container.textContent = this.headerTextNoInGroup;
+          // Tooltip text associated with the column header
+          container.title = this.headerTextNoInGroup;
+        },
+        cssClass: 'narrow-column-header',
+        allowEditing: true,
+        width: 120,
+        minWidth: 120,
+        editorOptions: { showSpinButtons: true, step: 1, min: 1 },
       },
     ],
     paging: {
@@ -1171,6 +1190,11 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       patch.parallelCablesSettings = { ...patch.parallelCablesSettings, isSpacedMoreThanTwo: newData.isSpacedMoreThanTwo };
     }
 
+    // Number in Group
+    if ('noInGroup' in newData) {
+      patch.groupedCablesSettings = { ...patch.groupedCablesSettings, noInGroup: newData.noInGroup };
+    }
+
     // Step 2. Determine which multi-edit column was changed
     const changedMultiEditColumn = this.multiEditColumns.find((col) => col in newData);
     const selectedKeys = this.selectedRowKeys();
@@ -1325,6 +1349,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       conduitTrunkingMaterialValue: rowData['conduitTrunkingMaterialValue'] ?? null,
       noInParallel: rowData['noInParallel'] ?? null,
       isSpacedMoreThanTwo: rowData['isSpacedMoreThanTwo'] ?? null,
+      noInGroup: rowData['noInGroup'] ?? null,
     };
     return JSON.stringify(relevantFields);
   }
@@ -1552,7 +1577,12 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
           ...(rowData['isSpacedMoreThanTwo'] != null && { isSpacedMoreThanTwo: rowData['isSpacedMoreThanTwo'] }),
         }
         : originalCable?.parallelCablesSettings,
-      groupedCablesSettings: originalCable?.groupedCablesSettings,
+      groupedCablesSettings: rowData['noInGroup'] != null
+        ? {
+          ...originalCable?.groupedCablesSettings,
+          noInGroup: rowData['noInGroup'],
+        }
+        : originalCable?.groupedCablesSettings,
       cpc: originalCable?.cpc,
     };
 

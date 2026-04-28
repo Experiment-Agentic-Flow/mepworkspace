@@ -302,6 +302,7 @@ export interface ViewCablePatch {
   euroClassification?: CableEuroClassification | null;
   inGroundProperties?: { depthOfLay?: number | null; soilThermalResistivity?: number | null } | null;
   parallelCablesSettings?: { noInParallel?: number | null; isSpacedMoreThanTwo?: boolean | null } | null;
+  groupedCablesSettings?: { noInGroup?: number | null } | null;
 }
 
 // Request body for PATCH batchupdate/{projectId}
