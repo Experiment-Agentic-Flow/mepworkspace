@@ -14,12 +14,6 @@ import {
   versionDrawingsReducer,
 } from './+state/version-drawings/version-drawings.reducer';
 import { VersionDrawingsApiService } from './api-services/version-drawings-api.service';
-import {
-  initialVersionDrawingsSignalRState,
-  VERSION_DRAWINGS_SIGNALR_FEATURE_KEY,
-  versionDrawingsSignalRReducer,
-} from './+state/version-drawings-signalr/version-drawings-signalr.reducer';
-import { VersionDrawingsSignalREffects } from './+state/version-drawings-signalr/version-drawings-signalr.effects';
 import { ConsumeDrawingsCommandsEffect } from './+state/consumers/consume-drawings-commands.effect';
 import { TRANSLOCO_SCOPE } from '@jsverse/transloco';
 import { featureScopeFactory } from './transloco.scope';
@@ -31,14 +25,10 @@ import { featureScopeFactory } from './transloco.scope';
     StoreModule.forFeature(VERSION_DRAWINGS_FEATURE_KEY, versionDrawingsReducer, {
       initialState: initialVersionDrawingsState,
     }),
-    StoreModule.forFeature(VERSION_DRAWINGS_SIGNALR_FEATURE_KEY, versionDrawingsSignalRReducer, {
-      initialState: initialVersionDrawingsSignalRState,
-    }),
     EffectsModule.forFeature([
       DrawingsEffects,
       PublishDrawingsEventsEffects,
       VersionDrawingsEffects,
-      VersionDrawingsSignalREffects,
       ConsumeDrawingsCommandsEffect,
     ]),
   ],
