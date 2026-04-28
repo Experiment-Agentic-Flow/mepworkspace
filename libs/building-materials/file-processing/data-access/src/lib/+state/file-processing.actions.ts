@@ -151,3 +151,15 @@ export const confirmCalculationsFailure = createAction(
   '[FileProcessing Calculations Step Page] Confirm Calculations Failure',
   props<{ error: string }>()
 );
+
+export const confirmTransformation = createAction(
+  '[FileProcessing Transformation Step Page] Confirm Transformation',
+  props<{ fileId: string }>()
+);
+export const confirmTransformationSuccess = createAction(
+  '[FileProcessing Transformation Step Page] Confirm Transformation Success'
+);
+export const confirmTransformationFailure = createAction(
+  '[FileProcessing Transformation Step Page] Confirm Transformation Failure',
+  props<{ error: string }>()
+);
