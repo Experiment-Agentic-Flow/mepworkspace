@@ -1,0 +1,22 @@
+// =============================================================================
+// FabuiModusWcCheckbox — Style Overrides
+// =============================================================================
+// modus-wc-checkbox renders to the light DOM, so ::ng-deep overrides scoped to
+// :host are sufficient to reach the inner elements without leaking globally.
+//
+// Key selectors:
+//   .modus-wc-checkbox-container         — the outer wrapper div
+//   .modus-wc-checkbox-container input   — the native <input type="checkbox">
+//   .modus-wc-checkbox-container label   — the label element
+//
+// Modus design tokens (override on a parent element):
+//   --modus-wc-color-primary      checked background, focus ring
+//   --modus-wc-color-base-200     unchecked border color
+// =============================================================================
+
+// :host {
+//   // Example: tighten vertical spacing
+//   ::ng-deep .modus-wc-checkbox-container {
+//     margin-bottom: 0;
+//   }
+// }

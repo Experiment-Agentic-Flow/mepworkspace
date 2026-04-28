@@ -19,3 +19,11 @@ export { FabuiToolbarComponent } from './lib/components/toolbar/toolbar.componen
 export type { ToolbarToolId } from './lib/components/toolbar/toolbar.component';
 
 export { FabuiModusWcDate } from './lib/modus-components/forms/date/fabui-modus-wc-date.component';
+export { FabuiModusWcCheckbox } from './lib/modus-components/forms/checkbox/fabui-modus-wc-checkbox.component';
+export { FabuiModusWcNumber } from './lib/modus-components/forms/number/fabui-modus-wc-number.component';
+export { FabuiModusWcRadio } from './lib/modus-components/forms/radio/fabui-modus-wc-radio.component';
+export { FabuiModusWcSelect } from './lib/modus-components/forms/select/fabui-modus-wc-select.component';
+export type { ISelectOption } from './lib/modus-components/forms/select/fabui-modus-wc-select.component';
+export { FabuiModusWcText } from './lib/modus-components/forms/text/fabui-modus-wc-text.component';
+export { FabuiModusWcTextarea } from './lib/modus-components/forms/textarea/fabui-modus-wc-textarea.component';
+export { FabuiModusWcTime } from './lib/modus-components/forms/time/fabui-modus-wc-time.component';
