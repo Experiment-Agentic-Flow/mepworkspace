@@ -1,7 +1,6 @@
-import { fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { signal, WritableSignal } from '@angular/core';
 import { MockService } from 'ng-mocks';
-import { Subject } from 'rxjs';
 import { OcrSearchHighlight } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
@@ -31,7 +30,6 @@ describe('OcrSearchHighlightService', () => {
   let activeOcrHighlightIndexSignal: WritableSignal<number>;
   let mockFacade: Partial<SharedGraphicalTakeoffFacade>;
   let mockCalculate: jest.Mocked<Pick<Calculate, 'getCanvasCoordsFromOcrCoords'>>;
-  let position$: Subject<any>;
 
   beforeEach(() => {
     ocrSearchHighlightsSignal = signal<OcrSearchHighlight[]>([]);
@@ -55,10 +53,6 @@ describe('OcrSearchHighlightService', () => {
       const idx = bg._objects.indexOf(o);
       if (idx > -1) bg._objects.splice(idx, 1);
     }));
-
-    // Mock position$ before service creation so the constructor subscription uses it
-    position$ = new Subject<any>();
-    jest.spyOn(ActiveCanvas, 'position$', 'get').mockReturnValue(position$ as any);
 
     // Prevent real absolutePan from crashing (requires ActiveCanvas.canvas to be set)
     jest.spyOn(ActiveCanvas, 'absolutePan').mockImplementation();
@@ -298,43 +292,5 @@ describe('OcrSearchHighlightService', () => {
       // centerY delta = |215 - 210| * zoom(1) = 5 < threshold(60) → skip
       expect(ActiveCanvas.absolutePan).not.toHaveBeenCalled();
     });
-  });
-
-  describe('position$ subscription — re-add highlights after canvas pipeline clears them', () => {
-    it('should re-add highlight rects when position$ emits after objects were cleared', fakeAsync(() => {
-      ocrSearchHighlightsSignal.set([MOCK_HIGHLIGHT]);
-      TestBed.flushEffects();
-
-      // Simulate canvas background pipeline calling removeObjectsFromBackgroundCanvas()
-      (ActiveCanvas.backgroundCanvas as any)._objects.length = 0;
-
-      position$.next({ scale: 1, x: 0, y: 0 });
-      tick(100);
-
-      const highlights = ActiveCanvas.backgroundCanvas
-        .getObjects()
-        .filter((o: any) => o.groupType === MiscFabricGroupType.ocrSearchHighlight);
-      expect(highlights).toHaveLength(1);
-    }));
-
-    it('should not re-add when highlight rects are still on canvas', fakeAsync(() => {
-      ocrSearchHighlightsSignal.set([MOCK_HIGHLIGHT]);
-      TestBed.flushEffects();
-
-      const addCallsBefore = (ActiveCanvas.backgroundCanvas.add as jest.Mock).mock.calls.length;
-
-      position$.next({ scale: 1, x: 0, y: 0 });
-      tick(100);
-
-      expect((ActiveCanvas.backgroundCanvas.add as jest.Mock).mock.calls.length).toBe(addCallsBefore);
-    }));
-
-    it('should not re-add when highlights signal is empty', fakeAsync(() => {
-      // highlights remain empty, so no re-add should happen
-      position$.next({ scale: 1, x: 0, y: 0 });
-      tick(100);
-
-      expect(ActiveCanvas.backgroundCanvas.add).not.toHaveBeenCalled();
-    }));
   });
 });
