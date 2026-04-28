@@ -17,3 +17,13 @@ export type { FabuiPanelPosition, FabuiPanelDock } from './lib/components/panel/
 // ----- Toolbar Component -----
 export { FabuiToolbarComponent } from './lib/components/toolbar/toolbar.component';
 export type { ToolbarToolId } from './lib/components/toolbar/toolbar.component';
+
+// ----- Layout Component -----
+export { FabuiLayoutComponent } from './lib/components/layout/layout.component';
+export type {
+  LayoutItemConfig,
+  LayoutSlot,
+  LayoutShorthand,
+  Breakpoint,
+  LayoutResponsiveConfig,
+} from './lib/components/layout/layout.component';
