@@ -56,11 +56,11 @@ export const LaborResolverService: ResolveFn<boolean> = () => {
   );
 
   closeoutFacade.loadTotalLaborAndTotalPriceFromLineItem(selectedEstimateId);
-  closeoutFacade.loadLaborDetailFromLineItem(selectedEstimateId);
+  closeoutFacade.loadLaborBreakdown(selectedEstimateId);
 
   // Observables that emit when total labor and price data, and labor detail, are successfully loaded
   const totalLaborAndPriceLoaded$ = actions$.pipe(ofType(loadTotalLaborAndTotalPriceFromLineItemSuccess), take(1));
-  const laborDetailLoaded$ = actions$.pipe(ofType(CloseoutActionTypes.LoadLaborDetailFromLineItemSuccess), take(1));
+  const laborDetailLoaded$ = actions$.pipe(ofType(CloseoutActionTypes.LoadLaborBreakdownSuccess), take(1));
 
   const waitForSelectors$ = forkJoin([totalLaborAndPriceLoaded$, laborDetailLoaded$]).pipe(
     switchMap(() =>
