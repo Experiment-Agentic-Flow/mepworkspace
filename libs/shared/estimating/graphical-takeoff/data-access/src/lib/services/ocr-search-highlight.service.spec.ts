@@ -54,6 +54,9 @@ describe('OcrSearchHighlightService', () => {
       if (idx > -1) bg._objects.splice(idx, 1);
     }));
 
+    // Prevent real absolutePan from crashing (requires ActiveCanvas.canvas to be set)
+    jest.spyOn(ActiveCanvas, 'absolutePan').mockImplementation();
+
     TestBed.configureTestingModule({
       providers: [
         OcrSearchHighlightService,
@@ -165,6 +168,129 @@ describe('OcrSearchHighlightService', () => {
 
       const objects = ActiveCanvas.backgroundCanvas.getObjects().filter((o: any) => o.groupType === MiscFabricGroupType.ocrSearchHighlight);
       expect(objects).toHaveLength(0);
+    });
+  });
+
+  describe('panToHighlight', () => {
+    beforeEach(() => {
+      (ActiveCanvas.backgroundCanvas as any).getZoom.mockReturnValue(1);
+      (ActiveCanvas.backgroundCanvas as any).width = 800;
+      (ActiveCanvas.backgroundCanvas as any).height = 600;
+    });
+
+    it('should call absolutePan centered on the active highlight', () => {
+      // identity mock: getCanvasCoordsFromOcrCoords(x, y) = {x, y}
+      // MOCK_HIGHLIGHT = [100, 200, 160, 220] → tl={100,200}, br={160,220}
+      // centerX=130, centerY=210, zoom=1, width=800, height=600
+      // panPoint = {130*1 - 800/2, 210*1 - 600/2} = {-270, -90}
+      ocrSearchHighlightsSignal.set([MOCK_HIGHLIGHT]);
+      activeOcrHighlightIndexSignal.set(0);
+      TestBed.flushEffects();
+
+      expect(ActiveCanvas.absolutePan).toHaveBeenCalledWith(expect.objectContaining({ x: -270, y: -90 }));
+    });
+
+    it('should not call absolutePan when activeIndex is -1', () => {
+      (ActiveCanvas.absolutePan as jest.Mock).mockClear();
+      ocrSearchHighlightsSignal.set([MOCK_HIGHLIGHT]);
+      activeOcrHighlightIndexSignal.set(-1);
+      TestBed.flushEffects();
+
+      expect(ActiveCanvas.absolutePan).not.toHaveBeenCalled();
+    });
+
+    it('should account for zoom level when calculating the pan point', () => {
+      // zoom=2: panPoint = {130*2 - 800/2, 210*2 - 600/2} = {-140, 120}
+      (ActiveCanvas.backgroundCanvas as any).getZoom.mockReturnValue(2);
+      ocrSearchHighlightsSignal.set([MOCK_HIGHLIGHT]);
+      activeOcrHighlightIndexSignal.set(0);
+      TestBed.flushEffects();
+
+      expect(ActiveCanvas.absolutePan).toHaveBeenCalledWith(expect.objectContaining({ x: -140, y: 120 }));
+    });
+
+    it('should skip pan when navigating to a nearby result within 10% of canvas height', () => {
+      // NEARBY_HIGHLIGHT center Y = (205+225)/2 = 215 (identity mock)
+      // MOCK_HIGHLIGHT center Y = (200+220)/2 = 210
+      // screenDist = |215 - 210| * zoom(1) = 5 < threshold(600*0.1=60) → skip
+      const NEARBY_HIGHLIGHT: OcrSearchHighlight = { boundingBox: [100, 205, 160, 225], pageNumber: 1 };
+      // Same content on both calls to simulate component recreating the array with .map()
+      const makeHighlights = () => [
+        { boundingBox: [100, 200, 160, 220] as [number,number,number,number], pageNumber: 1 },
+        { boundingBox: [100, 205, 160, 225] as [number,number,number,number], pageNumber: 1 },
+      ];
+
+      // First: navigate to index 0 (no previous → pan happens)
+      ocrSearchHighlightsSignal.set(makeHighlights());
+      activeOcrHighlightIndexSignal.set(0);
+      TestBed.flushEffects();
+      (ActiveCanvas.absolutePan as jest.Mock).mockClear();
+
+      // Navigate to index 1 — new array instance but same content (same bounding boxes) → skip pan
+      ocrSearchHighlightsSignal.set(makeHighlights());
+      activeOcrHighlightIndexSignal.set(1);
+      TestBed.flushEffects();
+
+      expect(ActiveCanvas.absolutePan).not.toHaveBeenCalled();
+    });
+
+    it('should pan when navigating to a distant result beyond 10% of canvas height', () => {
+      // FAR_HIGHLIGHT center Y = (900+920)/2 = 910
+      // MOCK_HIGHLIGHT center Y = 210
+      // screenDist = |910 - 210| * 1 = 700 > threshold(60) → pan
+      const FAR_HIGHLIGHT: OcrSearchHighlight = { boundingBox: [100, 900, 160, 920], pageNumber: 1 };
+      const makeHighlights = () => [
+        { boundingBox: [100, 200, 160, 220] as [number,number,number,number], pageNumber: 1 },
+        { boundingBox: [100, 900, 160, 920] as [number,number,number,number], pageNumber: 1 },
+      ];
+
+      ocrSearchHighlightsSignal.set(makeHighlights());
+      activeOcrHighlightIndexSignal.set(0);
+      TestBed.flushEffects();
+      (ActiveCanvas.absolutePan as jest.Mock).mockClear();
+
+      ocrSearchHighlightsSignal.set(makeHighlights());
+      activeOcrHighlightIndexSignal.set(1);
+      TestBed.flushEffects();
+
+      // FAR_HIGHLIGHT pan: centerX=130, centerY=910, zoom=1, w=800, h=600
+      // panPoint = {130 - 400, 910 - 300} = {-270, 610}
+      expect(ActiveCanvas.absolutePan).toHaveBeenCalledWith(expect.objectContaining({ x: -270, y: 610 }));
+    });
+
+    it('should always pan when highlights content changes (new search)', () => {
+      // Navigate within first search
+      ocrSearchHighlightsSignal.set([MOCK_HIGHLIGHT]);
+      activeOcrHighlightIndexSignal.set(0);
+      TestBed.flushEffects();
+      (ActiveCanvas.absolutePan as jest.Mock).mockClear();
+
+      // New search — different content (different boundingBox) → always pan even if Y is close
+      const NEARBY_HIGHLIGHT: OcrSearchHighlight = { boundingBox: [100, 205, 160, 225], pageNumber: 1 };
+      ocrSearchHighlightsSignal.set([NEARBY_HIGHLIGHT]); // different content
+      activeOcrHighlightIndexSignal.set(0);
+      TestBed.flushEffects();
+
+      expect(ActiveCanvas.absolutePan).toHaveBeenCalled();
+    });
+
+    it('should skip pan when navigating within the same search (same content, new array instance)', () => {
+      // The component creates a new array on every effect run — simulate that.
+      const highlights = () => [{ boundingBox: [100, 200, 160, 220] as [number,number,number,number], pageNumber: 1 },
+                                { boundingBox: [100, 205, 160, 225] as [number,number,number,number], pageNumber: 1 }];
+
+      ocrSearchHighlightsSignal.set(highlights()); // first render with index 0
+      activeOcrHighlightIndexSignal.set(0);
+      TestBed.flushEffects();
+      (ActiveCanvas.absolutePan as jest.Mock).mockClear();
+
+      // Navigate to index 1 — same content but new array object (as component does with .map())
+      ocrSearchHighlightsSignal.set(highlights()); // new array, same content
+      activeOcrHighlightIndexSignal.set(1);
+      TestBed.flushEffects();
+
+      // centerY delta = |215 - 210| * zoom(1) = 5 < threshold(60) → skip
+      expect(ActiveCanvas.absolutePan).not.toHaveBeenCalled();
     });
   });
 });
