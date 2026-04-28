@@ -691,7 +691,7 @@ export class EstimateChangeHelper extends ChangeHelper {
     if (tcu.fromValues[EstimateItem.nameof('grossUnitCost')] != undefined)
       delete tcu.fromValues[EstimateItem.nameof('grossUnitCost')];
     
-    // Do special processing on cost i
+    // Do special processing on cost items
     if (tcu.fromValues.costItemsByCode) {
       Object.keys(tcu.fromValues.costItemsByCode).forEach((ciKey) => {
         let costItem = tcu.fromValues.costItemsByCode[ciKey] as CostItem;
@@ -711,6 +711,8 @@ export class EstimateChangeHelper extends ChangeHelper {
           if (costItem.grossUnitCost != undefined) {
             delete costItem.grossUnitCost;
           }
+        } else {
+          delete tcu.fromValues.costItemsByCode[ciKey];
         }
       });
     }
@@ -747,6 +749,8 @@ export class EstimateChangeHelper extends ChangeHelper {
           if (CostItem.isCostItemEmpty(costItem) && costItemEstimateItem && CostItem.isCostItemEmpty(costItemEstimateItem)) {
             delete tcu.toValues.costItemsByCode[ciKey];
           }
+        } else {
+          delete tcu.toValues.costItemsByCode[ciKey];
         }
       });
     }

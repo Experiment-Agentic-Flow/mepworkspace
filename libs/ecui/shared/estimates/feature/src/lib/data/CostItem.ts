@@ -327,14 +327,15 @@ export class CostItem extends CostItemBase {
     const defaultCostItem = CostItem.defaultRecord();
     const defaultCostItemKeys = this.defaultObjectKeys();
 
-        defaultCostItemKeys.forEach(key => {
-            if (key !== CostItem.nameof("id") && key !== CostItem.nameof('grossTotal') && key !== CostItem.nameof('grossUnitCost')) {
-                if (this[key] != undefined)
-                    dto[key] = this[key];
-                else if (!sparse)
-                    dto[key] = defaultCostItem[key];
-            }
-        });
+    defaultCostItemKeys.forEach(key => {
+      // grossTotal and grossUnitCost are computed client-side; never read from or written to the server DTO          
+      if (key !== CostItem.nameof("id") && key !== CostItem.nameof('grossTotal') && key !== CostItem.nameof('grossUnitCost')) {
+        if (this[key] != undefined)
+          dto[key] = this[key];
+        else if (!sparse)
+          dto[key] = defaultCostItem[key];
+        }
+    });
 
     return dto;
   }
