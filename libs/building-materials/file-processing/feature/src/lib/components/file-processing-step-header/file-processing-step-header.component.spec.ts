@@ -26,6 +26,8 @@ describe('FileProcessingStepHeaderComponent', () => {
   let confirmSaveFileMappingFailureSubject: Subject<{ error: string }>;
   let confirmCalculationsSuccessSubject: Subject<void>;
   let confirmCalculationsFailureSubject: Subject<{ error: string }>;
+  let confirmTransformationSuccessSubject: Subject<void>;
+  let confirmTransformationFailureSubject: Subject<{ error: string }>;
   let hasMappingChangedSubject: BehaviorSubject<boolean>;
 
   beforeEach(async () => {
@@ -39,6 +41,8 @@ describe('FileProcessingStepHeaderComponent', () => {
     confirmSaveFileMappingFailureSubject = new Subject();
     confirmCalculationsSuccessSubject = new Subject();
     confirmCalculationsFailureSubject = new Subject();
+    confirmTransformationSuccessSubject = new Subject();
+    confirmTransformationFailureSubject = new Subject();
     hasMappingChangedSubject = new BehaviorSubject(false);
 
     const routerStub = { navigate: jest.fn() };
@@ -53,8 +57,11 @@ describe('FileProcessingStepHeaderComponent', () => {
       confirmSaveFileMappingFailure$: confirmSaveFileMappingFailureSubject.asObservable(),
       confirmCalculationsSuccess$: confirmCalculationsSuccessSubject.asObservable(),
       confirmCalculationsFailure$: confirmCalculationsFailureSubject.asObservable(),
+      confirmTransformationSuccess$: confirmTransformationSuccessSubject.asObservable(),
+      confirmTransformationFailure$: confirmTransformationFailureSubject.asObservable(),
       getFile: jest.fn(),
       confirmCalculations: jest.fn(),
+      confirmTransformation: jest.fn(),
       saveAndConfirmFileMapping: jest.fn(),
       saveFileMapping: jest.fn(),
     };
@@ -116,26 +123,23 @@ describe('FileProcessingStepHeaderComponent', () => {
     expect(component.isFileLoading()).toBe(false);
   });
 
-  it('should fallback to ProcessingStep.Mapping when file.activeStep is null', () => {
+  it('should not navigate when file.activeStep is null', () => {
     fileProcessingJobSubject.next({
       activeStep: null,
       steps: [{ name: FileJobStepName.Mapping, status: FileJobStepStatus.InProgress }],
     } as FileJob);
-    router.navigate.mockClear();
 
     fixture = TestBed.createComponent(FileProcessingStepHeaderComponent);
     component = fixture.componentInstance;
+    router = TestBed.inject(Router) as jest.Mocked<Router>;
+    router.navigate.mockClear();
     fixture.detectChanges();
 
     expect(component.file()).toEqual({
       activeStep: null,
       steps: [{ name: FileJobStepName.Mapping, status: FileJobStepStatus.InProgress }],
     });
-    expect(component.currentStep()).toBe(ProcessingStep.Mapping);
-    expect(router.navigate).toHaveBeenCalledWith(
-      [ProcessingStep.Mapping],
-      expect.objectContaining({ relativeTo: expect.anything() })
-    );
+    expect(router.navigate).not.toHaveBeenCalled();
   });
 
   it('should handle empty fileProcessingJob$ stream gracefully', () => {
@@ -253,11 +257,14 @@ describe('FileProcessingStepHeaderComponent', () => {
     expect(router.navigate).not.toHaveBeenCalled();
   });
 
-  it('should navigate to next step when on BusinessRules step with Completed status', () => {
+  it('should call confirmCalculations when on BusinessRules step regardless of status', () => {
     fileProcessingJobSubject.next({
       activeStep: FileJobStepName.BusinessRulesConfiguration,
-      steps: [{ name: FileJobStepName.BusinessRulesConfiguration, status: FileJobStepStatus.Completed }],
+      steps: [{ name: FileJobStepName.BusinessRulesConfiguration, status: FileJobStepStatus.InProgress }],
     } as FileJob);
+
+    const facadeStub = TestBed.inject(FileProcessingFacade) as jest.Mocked<FileProcessingFacade>;
+    facadeStub.confirmCalculations = jest.fn();
 
     fixture = TestBed.createComponent(FileProcessingStepHeaderComponent);
     component = fixture.componentInstance;
@@ -265,23 +272,19 @@ describe('FileProcessingStepHeaderComponent', () => {
     router = TestBed.inject(Router) as jest.Mocked<Router>;
     fixture.detectChanges();
 
-    mockFacade.confirmCalculations.mockClear();
     router.navigate.mockClear();
 
     component.onContinue();
 
-    expect(mockFacade.confirmCalculations).not.toHaveBeenCalled();
-    expect(component.currentStep()).toBe(ProcessingStep.RawDataTransformation);
-    expect(router.navigate).toHaveBeenCalledWith(
-      [ProcessingStep.RawDataTransformation],
-      expect.objectContaining({ relativeTo: expect.anything() })
-    );
-  });
+    expect(mockFacade.confirmCalculations).toHaveBeenCalledWith('file-123');
+    expect(component.isSaving()).toBe(true);
+    expect(router.navigate).not.toHaveBeenCalled();
+  })
 
-  it('should navigate to next step when on Mapping step with Completed status', () => {
+  it('should call saveAndConfirmFileMapping when on Mapping step regardless of status', () => {
     fileProcessingJobSubject.next({
       activeStep: FileJobStepName.Mapping,
-      steps: [{ name: FileJobStepName.Mapping, status: FileJobStepStatus.Completed }],
+      steps: [{ name: FileJobStepName.Mapping, status: FileJobStepStatus.InProgress }],
     } as FileJob);
 
     fixture = TestBed.createComponent(FileProcessingStepHeaderComponent);
@@ -294,15 +297,12 @@ describe('FileProcessingStepHeaderComponent', () => {
 
     component.onContinue();
 
-    expect(mockFacade.saveAndConfirmFileMapping).not.toHaveBeenCalled();
-    expect(component.isSaving()).toBe(false);
-    expect(router.navigate).toHaveBeenCalledWith(
-      [ProcessingStep.BusinessRules],
-      expect.objectContaining({ relativeTo: expect.anything() })
-    );
+    expect(mockFacade.saveAndConfirmFileMapping).toHaveBeenCalled();
+    expect(component.isSaving()).toBe(true);
+    expect(router.navigate).not.toHaveBeenCalled();
   });
 
-  it('should navigate to next step when on RawDataTransformation step with InProgress status', () => {
+  it('should call confirmTransformation when on RawDataTransformation step regardless of status', () => {
     fileProcessingJobSubject.next({
       activeStep: FileJobStepName.RawDataTransformation,
       steps: [{ name: FileJobStepName.RawDataTransformation, status: FileJobStepStatus.InProgress }],
@@ -313,15 +313,14 @@ describe('FileProcessingStepHeaderComponent', () => {
     mockFacade = TestBed.inject(FileProcessingFacade) as jest.Mocked<FileProcessingFacade>;
     router = TestBed.inject(Router) as jest.Mocked<Router>;
     fixture.detectChanges();
+    mockFacade.confirmTransformation = jest.fn();
     router.navigate.mockClear();
 
     component.onContinue();
 
-    expect(component.currentStep()).toBe(ProcessingStep.MatchingComparison);
-    expect(router.navigate).toHaveBeenCalledWith(
-      [ProcessingStep.MatchingComparison],
-      expect.objectContaining({ relativeTo: expect.anything() })
-    );
+    expect(mockFacade.confirmTransformation).toHaveBeenCalledWith('file-123');
+    expect(component.isSaving()).toBe(true);
+    expect(router.navigate).not.toHaveBeenCalled();
   });
 
   it('should not call confirmCalculations and not navigate when on BusinessRules step with InProgress status and no fileId', () => {
@@ -367,28 +366,103 @@ describe('FileProcessingStepHeaderComponent', () => {
     expect(newMockFacade.saveAndConfirmFileMapping).toHaveBeenCalled();
   });
 
-  it('should navigate to next step when current step is not found in job steps', () => {
+  it('should not call confirmTransformation and not navigate when on RawDataTransformation step with InProgress status and no fileId', () => {
     fileProcessingJobSubject.next({
-      activeStep: FileJobStepName.BusinessRulesConfiguration,
-      steps: [],
-    } as unknown as FileJob);
+      activeStep: FileJobStepName.RawDataTransformation,
+      steps: [{ name: FileJobStepName.RawDataTransformation, status: FileJobStepStatus.InProgress }],
+    } as FileJob);
+
+    const routeStub = TestBed.inject(ActivatedRoute);
+    (routeStub as any).params = of({});
 
     fixture = TestBed.createComponent(FileProcessingStepHeaderComponent);
     component = fixture.componentInstance;
+    mockFacade = TestBed.inject(FileProcessingFacade) as jest.Mocked<FileProcessingFacade>;
+    mockFacade.confirmTransformation = jest.fn();
     router = TestBed.inject(Router) as jest.Mocked<Router>;
     fixture.detectChanges();
     router.navigate.mockClear();
 
     component.onContinue();
 
-    expect(component.currentStep()).toBe(ProcessingStep.RawDataTransformation);
+    expect(mockFacade.confirmTransformation).not.toHaveBeenCalled();
+    expect(router.navigate).not.toHaveBeenCalled();
+  });
+
+  it('should call confirmCalculations when current step is not found in job steps', () => {
+    fileProcessingJobSubject.next({
+      activeStep: FileJobStepName.BusinessRulesConfiguration,
+      steps: [{ name: FileJobStepName.BusinessRulesConfiguration, status: FileJobStepStatus.InProgress }],
+    } as FileJob);
+
+    const facadeStub = TestBed.inject(FileProcessingFacade) as jest.Mocked<FileProcessingFacade>;
+    facadeStub.confirmCalculations = jest.fn();
+
+    fixture = TestBed.createComponent(FileProcessingStepHeaderComponent);
+    component = fixture.componentInstance;
+    mockFacade = TestBed.inject(FileProcessingFacade) as jest.Mocked<FileProcessingFacade>;
+    router = TestBed.inject(Router) as jest.Mocked<Router>;
+    fixture.detectChanges();
+    router.navigate.mockClear();
+
+    component.onContinue();
+
+    expect(mockFacade.confirmCalculations).toHaveBeenCalledWith('file-123');
+    expect(component.isSaving()).toBe(true);
+    expect(router.navigate).not.toHaveBeenCalled();
+  })
+
+  it('should call confirmTransformation when on RawDataTransformation step with Completed status', () => {
+    fileProcessingJobSubject.next({
+      activeStep: FileJobStepName.RawDataTransformation,
+      steps: [{ name: FileJobStepName.RawDataTransformation, status: FileJobStepStatus.InProgress }],
+    } as FileJob);
+
+    const facadeStub = TestBed.inject(FileProcessingFacade) as jest.Mocked<FileProcessingFacade>;
+    facadeStub.confirmTransformation = jest.fn();
+
+    fixture = TestBed.createComponent(FileProcessingStepHeaderComponent);
+    component = fixture.componentInstance;
+    mockFacade = TestBed.inject(FileProcessingFacade) as jest.Mocked<FileProcessingFacade>;
+    router = TestBed.inject(Router) as jest.Mocked<Router>;
+    fixture.detectChanges();
+
+    router.navigate.mockClear();
+
+    component.onContinue();
+
+    expect(mockFacade.confirmTransformation).toHaveBeenCalledWith('file-123');
+    expect(component.isSaving()).toBe(true);
+    expect(router.navigate).not.toHaveBeenCalled();
+    expect(mockFacade.saveAndConfirmFileMapping).not.toHaveBeenCalled();
+  })
+
+  it('should navigate to next step when status is Completed on BusinessRules step', () => {
+    fileProcessingJobSubject.next({
+      activeStep: FileJobStepName.BusinessRulesConfiguration,
+      steps: [{ name: FileJobStepName.BusinessRulesConfiguration, status: FileJobStepStatus.Completed }],
+    } as FileJob);
+
+    fixture = TestBed.createComponent(FileProcessingStepHeaderComponent);
+    component = fixture.componentInstance;
+    mockFacade = TestBed.inject(FileProcessingFacade) as jest.Mocked<FileProcessingFacade>;
+    router = TestBed.inject(Router) as jest.Mocked<Router>;
+    fixture.detectChanges();
+
+    mockFacade.confirmCalculations.mockClear();
+    router.navigate.mockClear();
+
+    component.onContinue();
+
+    expect(mockFacade.confirmCalculations).not.toHaveBeenCalled();
+    expect(component.isSaving()).toBe(false);
     expect(router.navigate).toHaveBeenCalledWith(
       [ProcessingStep.RawDataTransformation],
       expect.objectContaining({ relativeTo: expect.anything() })
     );
   });
 
-  it('should navigate to next step when on RawDataTransformation step', () => {
+  it('should navigate to next step when status is Completed on RawDataTransformation step', () => {
     fileProcessingJobSubject.next({
       activeStep: FileJobStepName.RawDataTransformation,
       steps: [{ name: FileJobStepName.RawDataTransformation, status: FileJobStepStatus.Completed }],
@@ -400,17 +474,17 @@ describe('FileProcessingStepHeaderComponent', () => {
     router = TestBed.inject(Router) as jest.Mocked<Router>;
     fixture.detectChanges();
 
-    mockFacade.saveAndConfirmFileMapping.mockClear();
+    mockFacade.confirmTransformation = jest.fn();
     router.navigate.mockClear();
 
     component.onContinue();
 
-    expect(component.currentStep()).toBe(ProcessingStep.MatchingComparison);
+    expect(mockFacade.confirmTransformation).not.toHaveBeenCalled();
+    expect(component.isSaving()).toBe(false);
     expect(router.navigate).toHaveBeenCalledWith(
       [ProcessingStep.MatchingComparison],
       expect.objectContaining({ relativeTo: expect.anything() })
     );
-    expect(mockFacade.saveAndConfirmFileMapping).not.toHaveBeenCalled();
   });
 
   it('should open required fields popup', () => {
@@ -764,6 +838,19 @@ describe('FileProcessingStepHeaderComponent', () => {
         expect.objectContaining({ relativeTo: expect.anything() })
       );
     });
+
+    it('should set isSaving to false and refresh file but not navigate when currentStep is null', () => {
+      component.isSaving.set(true);
+      component.currentStep.set(null as any);
+      router.navigate.mockClear();
+      mockFacade.getFile.mockClear();
+
+      confirmCalculationsSuccessSubject.next();
+
+      expect(component.isSaving()).toBe(false);
+      expect(mockFacade.getFile).toHaveBeenCalledWith('file-123');
+      expect(router.navigate).not.toHaveBeenCalled();
+    });
   });
 
   describe('confirmCalculationsFailure$', () => {
@@ -771,6 +858,35 @@ describe('FileProcessingStepHeaderComponent', () => {
       component.isSaving.set(true);
 
       confirmCalculationsFailureSubject.next({ error: 'Calculation failed' });
+      fixture.detectChanges();
+
+      expect(component.isSaving()).toBe(false);
+    });
+  });
+
+  describe('confirmTransformationSuccess$', () => {
+    it('should set isSaving to false, refresh file, and navigate to next step', () => {
+      component.selectStep(ProcessingStep.RawDataTransformation);
+      component.isSaving.set(true);
+      router.navigate.mockClear();
+      mockFacade.getFile.mockClear();
+
+      confirmTransformationSuccessSubject.next();
+
+      expect(component.isSaving()).toBe(false);
+      expect(mockFacade.getFile).toHaveBeenCalledWith('file-123');
+      expect(router.navigate).toHaveBeenCalledWith(
+        [ProcessingStep.MatchingComparison],
+        expect.objectContaining({ relativeTo: expect.anything() })
+      );
+    });
+  });
+
+  describe('confirmTransformationFailure$', () => {
+    it('should set isSaving to false when confirmTransformationFailure is emitted', () => {
+      component.isSaving.set(true);
+
+      confirmTransformationFailureSubject.next({ error: 'Transformation failed' });
       fixture.detectChanges();
 
       expect(component.isSaving()).toBe(false);
