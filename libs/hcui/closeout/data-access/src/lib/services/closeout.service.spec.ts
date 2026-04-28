@@ -372,7 +372,7 @@ describe('CloseoutService', () => {
     });
 
     it('should load the labor details from the estimate line item service', () => {
-      closeoutService.getLaborDetailFromLineItem('test').subscribe();
+      closeoutService.getLaborBreakdown('test').subscribe();
 
       const request = httpTestingController.expectOne('http://estimatelineitem.service/labor/detail/test');
       expect(request.request.method).toEqual('GET');
