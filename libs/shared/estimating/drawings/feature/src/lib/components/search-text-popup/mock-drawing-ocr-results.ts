@@ -1,5 +1,13 @@
 import { DrawingOcrResult } from "../../models/drawing-ocr-result";
 
+/**
+ * Controls how many drawings (from the top of the sorted list) receive simulated OCR results
+ * when "Search all drawings" is triggered. The current drawing always shows its real results
+ * regardless of this limit.
+ * TODO: remove once real per-drawing OCR API is integrated.
+ */
+export const MOCK_DRAWINGS_WITH_RESULTS_COUNT = 24;
+
 export const MOCK_DRAWING_OCR_RESULTS: DrawingOcrResult[] = [
   {
     drawingId: 'DWG-001',
