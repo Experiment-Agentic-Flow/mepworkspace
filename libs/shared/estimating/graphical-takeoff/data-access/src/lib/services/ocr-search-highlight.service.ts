@@ -1,7 +1,7 @@
 import { DestroyRef, effect, inject, Injectable, Injector } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { OcrSearchHighlight } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { FabricObject, FabricSearchHighlight, MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { FabricSearchHighlight, MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
 import { debounceTime } from 'rxjs';
 import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
@@ -113,7 +113,7 @@ export class OcrSearchHighlightService {
       return rect;
     });
 
-    ActiveCanvas.backgroundCanvas.add(...(rects as unknown as FabricObject[]));
+    ActiveCanvas.backgroundCanvas.add(...rects);
     ActiveCanvas.backgroundCanvas.requestRenderAll();
   }
 
