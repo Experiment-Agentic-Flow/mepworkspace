@@ -691,12 +691,13 @@ export class EstimateChangeHelper extends ChangeHelper {
     if (tcu.fromValues[EstimateItem.nameof('grossUnitCost')] != undefined)
       delete tcu.fromValues[EstimateItem.nameof('grossUnitCost')];
     
-    // Does it have costItemsByCode.$costType.flags? If yes, convert flags to conversionUnit
+    // Do special processing on cost i
     if (tcu.fromValues.costItemsByCode) {
       Object.keys(tcu.fromValues.costItemsByCode).forEach((ciKey) => {
         let costItem = tcu.fromValues.costItemsByCode[ciKey] as CostItem;
 
         if (costItem) {
+          // Does it have costItemsByCode.$costType.flags? If yes, convert flags to conversionUnit
           if (costItem.hasOwnProperty('flags')) {
             costItem.conversionUnit = costItem.flags ? ConversionUnitKey.QtyPerTime : ConversionUnitKey.TimePerQty;
             delete costItem.flags;
@@ -709,10 +710,6 @@ export class EstimateChangeHelper extends ChangeHelper {
 
           if (costItem.grossUnitCost != undefined) {
             delete costItem.grossUnitCost;
-          }
-
-          if (!costItem) {
-            delete tcu.fromValues.costItemsByCode[ciKey];
           }
         }
       });
@@ -750,9 +747,6 @@ export class EstimateChangeHelper extends ChangeHelper {
           if (CostItem.isCostItemEmpty(costItem) && costItemEstimateItem && CostItem.isCostItemEmpty(costItemEstimateItem)) {
             delete tcu.toValues.costItemsByCode[ciKey];
           }
-        } else {
-          // catch removal of cost item
-          delete tcu.toValues.costItemsByCode[ciKey];
         }
       });
     }
