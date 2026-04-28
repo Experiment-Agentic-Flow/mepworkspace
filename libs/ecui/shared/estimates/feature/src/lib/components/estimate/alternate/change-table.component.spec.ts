@@ -38,14 +38,16 @@ describe(ChangeTableComponent.name, () => {
     fixture.detectChanges();
   });
 
-  it("should work", () => {
-    expect(component.okDisabled).toBeTruthy();
+  describe('general', () => {
+    it('should handle selection changes, cancel, and ok emissions', () => {
+      expect(component.okDisabled).toBeTruthy();
 
-    component.onCancel();
-    component.itemChanged('hierId2');
+      component.onCancel();
+      component.itemChanged('hierId2');
 
-    const spy = spyOn(component.close, "emit");
-    component.onOk();
-    expect(spy).toHaveBeenCalled();
-  })
+      const spy = spyOn(component.close, 'emit');
+      component.onOk();
+      expect(spy).toHaveBeenCalled();
+    });
+  });
 });

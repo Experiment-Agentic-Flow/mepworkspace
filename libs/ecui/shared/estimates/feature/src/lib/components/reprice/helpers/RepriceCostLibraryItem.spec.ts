@@ -91,6 +91,7 @@ describe('RepriceCostLibraryItem', () => {
     translationSpy.and.returnValue("");
   });
 
+  describe('repriceCostLibraryItem', () => {
   it('repriceCostLibraryItem', () => {
     const costLibraries = [
       {
@@ -351,7 +352,9 @@ describe('RepriceCostLibraryItem', () => {
     expect(subject.selectedItemIds).toEqual(['CLItemId']);
     expect(getItemByIds).toHaveBeenCalledWith(['CLItemId']);
   });
+  });
 
+  describe('getNextEstimateItem', () => {
   it("get Next EstimateItem",()=>{
     const clItemSvc = TestBed.inject(CostLibraryItemService);
     const costLibraryFacade = TestBed.inject(CostLibrariesFacade);
@@ -376,7 +379,9 @@ describe('RepriceCostLibraryItem', () => {
     subject.getNextEstimateItem();
     expect(subject.costItemsRepriced).toBeTruthy();
   });
+  });
 
+  describe('updateEstimateItemCostCenter', () => {
   it('should updated cost center in estimate item',()=>{
     const estimateItem = new EstimateItem(new Estimate('', ''), '1');
     estimateItem.costItemsByCode["Labor"] = new CostItem('1','1');
@@ -388,8 +393,10 @@ describe('RepriceCostLibraryItem', () => {
     subject.updateEstimateItemCostCenter(estimateItem, "Labor", '1');
     expect(estimateItem.costItemsByCode["Labor"].costCenterId).toBeUndefined();
   });
+  });
 
-  it("add cost type",()=>{
+  describe('addCostType', () => {
+  it("add cost type",()=>{ // COVERAGE_ONLY
     const clItemSvc = TestBed.inject(CostLibraryItemService);
     const costLibraryFacade = TestBed.inject(CostLibrariesFacade);
 
@@ -407,7 +414,9 @@ describe('RepriceCostLibraryItem', () => {
     subject.costTypes = costTypes.map((ctDto) => CostTypeVM.fromDto(ctDto));
     subject.addCostType('1', [new CostCenterDto()])
   });
+  });
 
+  describe('createJsonPatch', () => {
   it('create Json Patch',()=>{
     const clItemSvc = TestBed.inject(CostLibraryItemService);
     const costLibraryFacade = TestBed.inject(CostLibrariesFacade);
@@ -444,7 +453,9 @@ describe('RepriceCostLibraryItem', () => {
     expect(subject.itemPatches.items.length).toBeGreaterThan(0);
     expect(subject.itemRepriced).toBe(true);
   });
+  });
 
+  describe('getCLItemCostsDetail', () => {
   it("should update even if there is no costcenter and costtype in CL Item",()=>{
     const ctMat = new CostTypeDto();
     ctMat.name = 'Labor';
@@ -501,4 +512,5 @@ describe('RepriceCostLibraryItem', () => {
     expect(subject.getCLItemCostsDetail(item, "Labor", estimateItem)).toEqual({costTypeCode: "Labor", costItem: new CostDto()});
 
   })
+  });
 });

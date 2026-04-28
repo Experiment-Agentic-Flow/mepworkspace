@@ -45,38 +45,44 @@ describe(CombineLikeItemsCommand.name, () => {
     subject = new CombineLikeItemsCommand(viewState, userAppSettingManager);
   });
 
-  it ('should initialize', () => {
-    expect(subject.viewState.combineLikeItemsIsEnabled).toBe(false);
+  describe('constructor', () => {
+    it('should initialize', () => {
+      expect(subject.viewState.combineLikeItemsIsEnabled).toBe(false);
+    });
   });
 
-  it('should query', () => {
-    const state = new CommandState(false);
-    viewState.viewRecTypeId = EstimateItem.typeId;
-    expect(subject.queryCommand(state)).toBe(true);
+  describe('queryCommand', () => {
+    it('should query', () => {
+      const state = new CommandState(false);
+      viewState.viewRecTypeId = EstimateItem.typeId;
+      expect(subject.queryCommand(state)).toBe(true);
 
-    viewState.viewRecTypeId = Estimate.typeId;
-    expect(subject.queryCommand(state)).toBe(false);
+      viewState.viewRecTypeId = Estimate.typeId;
+      expect(subject.queryCommand(state)).toBe(false);
+    });
   });
 
-  it('should execute', () => {
-    const spySettings = spyOn(subject.userAppSettingManager, "setSettingByKeys");
+  describe('executeCommand', () => {
+    it('should execute', () => {
+      const spySettings = spyOn(subject.userAppSettingManager, "setSettingByKeys");
 
-    viewState.viewRecTypeId = Estimate.typeId;
-    expect(subject.viewState.combineLikeItemsIsEnabled).toBeFalse();
-    // try to turn on but will fail because of wrong viewRecTypeId
-    expect(subject.executeCommand()).toBeFalse();
+      viewState.viewRecTypeId = Estimate.typeId;
+      expect(subject.viewState.combineLikeItemsIsEnabled).toBeFalse();
+      // try to turn on but will fail because of wrong viewRecTypeId
+      expect(subject.executeCommand()).toBeFalse();
 
-    viewState.viewRecTypeId = EstimateItem.typeId;
-    expect(subject.viewState.combineLikeItemsIsEnabled).toBeFalse();
+      viewState.viewRecTypeId = EstimateItem.typeId;
+      expect(subject.viewState.combineLikeItemsIsEnabled).toBeFalse();
 
-    // turn on
-    subject.executeCommand();
-    expect(spySettings).toHaveBeenCalledWith(true, "views", "combineLikeItems");
-    expect(subject.viewState.combineLikeItemsIsEnabled).toBeTrue();
+      // turn on
+      subject.executeCommand();
+      expect(spySettings).toHaveBeenCalledWith(true, "views", "combineLikeItems");
+      expect(subject.viewState.combineLikeItemsIsEnabled).toBeTrue();
 
-    // turn off
-    subject.executeCommand();
-    expect(spySettings).toHaveBeenCalledWith(false, "views", "combineLikeItems");
-    expect(subject.viewState.combineLikeItemsIsEnabled).toBeFalse();
+      // turn off
+      subject.executeCommand();
+      expect(spySettings).toHaveBeenCalledWith(false, "views", "combineLikeItems");
+      expect(subject.viewState.combineLikeItemsIsEnabled).toBeFalse();
+    });
   });
 });

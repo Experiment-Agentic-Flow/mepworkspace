@@ -67,6 +67,22 @@ describe('AlternateComponent', () => {
     fixture.detectChanges();
   });
 
+  describe('selectedWbsHierarchyIdChanged', () => {
+    it("should select alternate", () => {
+      const wbsHierarchy = estimate.wbsHierarchies.getById("hierId1");
+
+      component.wbsHierarchies = estimate.wbsHierarchies.getAll();
+      component.alternateWbsTypeIds = [wbsHierarchy.id];
+      fixture.detectChanges();
+
+      component.selectedWbsHierarchyIdChanged("hierId2");
+      expect(component.selectedWbsHierarchyId).toBe("hierId2");
+      component.selectedWbsHierarchyIdChanged("hierId2");
+
+      component.selectedWbsHierarchyIdChanged("");
+      expect(component.selectedWbsHierarchyId).toBe("");
+    });
+  });
   describe('general', () => {
     it("should load WBSes and alternate", () => {
       expect(component.selectedWbsHierarchyId).toBeFalsy();
@@ -94,22 +110,6 @@ describe('AlternateComponent', () => {
     });
   });
 
-  describe('selectedWbsHierarchyIdChanged', () => {
-    it("should select alternate", () => { // COVERAGE_ONLY
-      const wbsHierarchy = estimate.wbsHierarchies.getById("hierId1");
-
-      component.wbsHierarchies = estimate.wbsHierarchies.getAll();
-      component.alternateWbsTypeIds = [wbsHierarchy.id];
-      fixture.detectChanges();
-
-      component.selectedWbsHierarchyIdChanged("hierId2");
-      expect(component.selectedWbsHierarchyId).toBe("hierId2");
-      component.selectedWbsHierarchyIdChanged("hierId2");
-
-      component.selectedWbsHierarchyIdChanged("");
-      expect(component.selectedWbsHierarchyId).toBe("");
-    });
-  });
 });
 
 export function setupEstimate(): Estimate {
