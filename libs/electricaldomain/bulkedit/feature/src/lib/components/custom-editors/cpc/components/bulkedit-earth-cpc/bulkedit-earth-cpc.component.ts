@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component, Signal } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, Signal, input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { GenericCpcConductor, GenericCpcConductorOptions, CableFacade } from '@hcworkspace/electricaldomain/cable/data-access';
 import { Observable } from 'rxjs';
@@ -15,14 +15,14 @@ defineCustomElements();
     schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class BulkEditEarthCpcComponent {
-  earthCpc$: Observable<GenericCpcConductor | undefined>;
-  earthCpcOpts$: Observable<GenericCpcConductorOptions | undefined>;
+  earthCpc = input.required<GenericCpcConductor | undefined>();
+  earthCpcOpts = input.required<GenericCpcConductorOptions | undefined>();
   isInputEnabledSignal: Signal<boolean>;
 
   constructor(private cableFacade: CableFacade) {
-    this.earthCpc$ = cableFacade.earthCpc$;
-    this.earthCpcOpts$ = cableFacade.earthCpcOpts$;
-    this.isInputEnabledSignal = cableFacade.inputEnabledSignal;
+    // this.earthCpc$ = cableFacade.earthCpc$;
+    // this.earthCpcOpts$ = cableFacade.earthCpcOpts$;
+    // this.isInputEnabledSignal = cableFacade.inputEnabledSignal;
   }
 
   updateEarthCpc(earthCpc: GenericCpcConductor, isChecked: boolean) : void {

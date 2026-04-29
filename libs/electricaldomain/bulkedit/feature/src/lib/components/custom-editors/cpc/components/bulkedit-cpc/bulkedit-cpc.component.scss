@@ -1,4 +1,18 @@
-@use '../cable/cable.component.scss' as *;
+.cable-dropdown-container { //cable-size-rating-container
+    display: flex;
+    width: 240px;
+    padding-left: 16px;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.cable-dropdown-label-icon-container { //cable-size-rating-label-icon-container
+    display: flex;
+    padding-bottom: 7px;
+    align-items: center;
+    gap: 8px;
+    align-self: stretch;
+}
 
 .section-header-text {
     // @extend .length-section-header;

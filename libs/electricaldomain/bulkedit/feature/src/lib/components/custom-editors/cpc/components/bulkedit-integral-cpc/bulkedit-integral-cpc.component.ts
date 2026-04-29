@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, Component, Signal, inject } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, Signal, inject, input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CableFacade, GenericCpcConductor, IntegralCpcConductorOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
@@ -18,24 +18,24 @@ defineCustomElements();
     schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class BulkEditIntegralCpcComponent {
-  integralCpc$: Observable<GenericCpcConductor | undefined>;
-  integralCpcOpts$: Observable<IntegralCpcConductorOptions | undefined>;
+  integralCpc = input.required<GenericCpcConductor | undefined>();
+  integralCpcOpts = input.required<IntegralCpcConductorOptions | undefined>();
   isInputEnabledSignal: Signal<boolean>;
 
   private readonly aptrinsicService: AptrinsicService = inject(AptrinsicService);
   private readonly cableFacade: CableFacade = inject(CableFacade);
 
   constructor() {
-    this.integralCpc$ = this.cableFacade.integralCpc$;
-    this.integralCpcOpts$ = this.cableFacade.integralCpcOpts$;
-    this.isInputEnabledSignal = this.cableFacade.inputEnabledSignal;
+    // this.integralCpc$ = this.cableFacade.integralCpc$;
+    // this.integralCpcOpts$ = this.cableFacade.integralCpcOpts$;
+    // this.isInputEnabledSignal = this.cableFacade.inputEnabledSignal;
   }
 
   updateIntegralCpc(integralCpc: GenericCpcConductor, isChecked: boolean) : void {
     integralCpc.isUsed = isChecked;
-    this.cableFacade.updateIntegralCpc(integralCpc);
-    this.aptrinsicService.aptrinsicTrack(EVENT_ED_COMPONENT_CHANGE_CABLE, {
-      ComponentId: this.cableFacade.cableIdSignal(),
-      IsIntegralSelected: isChecked });
+    // this.cableFacade.updateIntegralCpc(integralCpc);
+    // this.aptrinsicService.aptrinsicTrack(EVENT_ED_COMPONENT_CHANGE_CABLE, {
+    //   ComponentId: this.cableFacade.cableIdSignal(),
+    //   IsIntegralSelected: isChecked });
   }
 }

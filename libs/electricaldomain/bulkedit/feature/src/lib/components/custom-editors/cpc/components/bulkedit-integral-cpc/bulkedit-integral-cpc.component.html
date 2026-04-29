@@ -1,17 +1,16 @@
-
-@let intCpc = { val: integralCpc$ | async, opts: integralCpcOpts$ | async };
-
-@if (intCpc.val && intCpc.opts && intCpc.opts.isUsed.available) {
-    <div *transloco="let t" class="cpc-switch">
-        <modus-switch id="integralCpcId" #integralCpcVar
-            [label]="t('cable.cpc.integralConductor')"
-            [checked]="intCpc.val.isUsed && intCpc.opts.isInteractable"
-            (switchClick)="updateIntegralCpc(intCpc.val, integralCpcVar.checked)"
-            [disabled]="!isInputEnabledSignal()">
-        </modus-switch>
-    </div>
+@if (integralCpc() && integralCpcOpts() && integralCpcOpts().isUsed.available) {
+  <div *transloco="let t" class="cpc-switch">
+    <modus-switch
+      id="integralCpcId"
+      #integralCpcVar
+      [xlabel]="t('cable.cpc.integralConductor')"
+      [label]="'Integral Conductor'"
+      [checked]="integralCpc().isUsed && integralCpcOpts().isInteractable"
+      (switchClick)="updateIntegralCpc(integralCpc(), integralCpcVar.checked)"
+      [disabled]="!isInputEnabledSignal()"
+    >
+    </modus-switch>
+  </div>
+} @else {
+  <!-- todo: Spinner while data is missing? -->
 }
-@else {
-    <!-- todo: Spinner while data is missing? -->
-    }
-    

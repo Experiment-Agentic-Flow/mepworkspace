@@ -1,29 +1,33 @@
-@if ({ val: cpc$ | async, opts: cpcOpts$ | async }; as cpc) {
   @if (
-    cpc.val != null &&
-    cpc.val != undefined &&
-    cpc.opts != null &&
-    cpc.opts != undefined &&
-    cpc.val.separateConductor != undefined
+    cpc() != null &&
+    cpc() != undefined &&
+    cpcOpts() != null &&
+    cpcOpts() != undefined &&
+    cpc().separateConductor != undefined
   ) {
     <div class="cpc-container" *transloco="let t">
-      <label style="padding-bottom: 16px" class="section-header-text">{{ t('cable.cpc.headerLabel') }}</label>
-      <div class="cpc-sub-container" [ngClass]="{ error: areNoneCheckedError(cpc.val, cpc.opts) }">
-        <div class="cpc-sub-container" [ngClass]="{ error: isSepIntError(cpc.val, cpc.opts) }">
-          <bulk-edit-separate-cpc></bulk-edit-separate-cpc>
-          <bulk-edit-integral-cpc></bulk-edit-integral-cpc>
+      <!-- <label style="padding-bottom: 16px" class="section-header-text">{{ t('cable.cpc.headerLabel') }}</label> -->
+      <label style="padding-bottom: 16px" class="section-header-text">Cpc</label>
+      <div class="cpc-sub-container" [ngClass]="{ error: areNoneCheckedError(cpc(), cpcOpts()) }">
+        <div class="cpc-sub-container" [ngClass]="{ error: isSepIntError(cpc(), cpcOpts()) }">
+          <bulkedit-separate-cpc [separateCpc]="cpc().separateConductor" [separateCpcOpts]="cpcOpts().separateConductor"></bulkedit-separate-cpc>
+          <bulkedit-integral-cpc [integralCpc]="cpc().integralConductor" [integralCpcOpts]="cpcOpts().integralConductor"></bulkedit-integral-cpc>
         </div>
-        <bulk-edit-sheathed-cpc></bulk-edit-sheathed-cpc>
-        <bulk-edit-armoured-cpc></bulk-edit-armoured-cpc>
-        <bulk-edit-earth-cpc></bulk-edit-earth-cpc>
-        <bulk-edit-metallic-trunking-cpc></bulk-edit-metallic-trunking-cpc>
-        <bulk-edit-metallic-conduit-cpc></bulk-edit-metallic-conduit-cpc>
+        <bulkedit-sheathed-cpc [sheathedCpc]="cpc().sheathedConductor" [sheathedCpcOpts]="cpcOpts().sheathedConductor"></bulkedit-sheathed-cpc>
+        <bulkedit-armoured-cpc [armouredCpc]="cpc().armouredConductor" [armouredCpcOpts]="cpcOpts().armouredConductor"></bulkedit-armoured-cpc>
+        <bulkedit-earth-cpc [earthCpc]="cpc().earthConductor" [earthCpcOpts]="cpcOpts().earthConductor"></bulkedit-earth-cpc>
+        <bulkedit-metallic-trunking-cpc [metallicTrunkingCpc]="cpc().metallicTrunking" 
+                                        [metallicTrunkingCpcOpts]="cpcOpts().metallicTrunking">
+        </bulkedit-metallic-trunking-cpc>
+        <bulkedit-metallic-conduit-cpc [metallicConduitCpc]="cpc().metallicConduit" [metallicConduitCpcOpts]="cpcOpts().metallicConduit"></bulkedit-metallic-conduit-cpc>
       </div>
       @if (areNoneCheckedVar || isSepAndIntChecked) {
-        <label class="cpc-error-label">{{
+        <!-- <label class="cpc-error-label">{{
           isSepAndIntChecked ? t('cable.cpc.errors.intSepBothChecked') : t('cable.cpc.errors.atleastOneCpc')
+        }}</label> -->
+        <label class="cpc-error-label">{{
+          isSepAndIntChecked ? "Need both" : "Need at least one"
         }}</label>
       }
     </div>
   }
-}
