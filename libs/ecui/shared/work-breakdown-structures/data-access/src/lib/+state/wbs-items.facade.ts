@@ -27,8 +27,8 @@ export class WbsItemsFacade {
     this.store.dispatch(new CreateWbsItem(wbsItem));
   }
 
-   // Reducer needs dto to merge updated w/ existing ones
-   editWbsItem(wbsItemDto: WbsItemDto, patch: JsonPatch) {
+  // Reducer needs dto to merge updated w/ existing ones
+  editWbsItem(wbsItemDto: WbsItemDto, patch: JsonPatch) {
     this.store.dispatch(new WbsItemEdit(wbsItemDto, patch));
   }
 
@@ -36,15 +36,15 @@ export class WbsItemsFacade {
     this.store.dispatch(new WbsItemDelete(id));
   }
 
-  clearCreatedWbsItem(){
+  clearCreatedWbsItem() {
     this.store.dispatch(new ClearCreatedWbsItem());
   }
 
-  clearUpdatedWbsItem(){
+  clearUpdatedWbsItem() {
     this.store.dispatch(new ClearUpdatedWbsItem());
   }
 
-  clearWbsItemsState(){
+  clearWbsItemsState() {
     this.store.dispatch(new ClearWbsItemsState());
   }
 }

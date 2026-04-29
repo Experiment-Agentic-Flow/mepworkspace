@@ -1,0 +1,75 @@
+---
+description: Process for rebuilding the @trimble/fab-3d-viewer .tgz package from the other monorepo
+alwaysApply: false
+---
+
+# Rebuilding the @trimble/fab-3d-viewer Tarball
+
+When making changes to the `tc-fab-viewer-3d` web component in the other monorepo and updating the `.tgz` in fabui-design, follow this exact process.
+
+## Source Repo
+
+- Path: `/Users/pborgst/3Dviewer/trimble-web-apps/clients`
+- Project: `apps/fab-3d-viewer`
+
+## CRITICAL: Always use the publish script
+
+**Never** run `npx nx build` + `npm pack` manually. The build alone does NOT include the `web3d/` runtime directory (TrimbimWorker.js, web3d engine, plugins, images). Without these files, **model loading will break**.
+
+```bash
+cd /Users/pborgst/3Dviewer/trimble-web-apps/clients/apps/fab-3d-viewer
+bash scripts/publish.sh
+```
+
+The script:
+1. Verifies critical config (Three.js dedupe, create3DViewer import)
+2. Auto-bumps the patch version
+3. Builds with `npx nx build trimble-fab-3d-viewer`
+4. **Copies `static/web3d/` into dist** (the step manual builds miss)
+5. Runs `npm pack` to create the `.tgz`
+
+Output: `dist/libs/packages/trimble-fab-3d-viewer/trimble-fab-3d-viewer-X.X.X.tgz`
+
+## Copy to fabui-design
+
+```bash
+cp /Users/pborgst/3Dviewer/trimble-web-apps/clients/dist/libs/packages/trimble-fab-3d-viewer/trimble-fab-3d-viewer-*.tgz \
+   /Users/pborgst/mepworkspace2/mepworkspace/apps/fabui/src/packages/trimble-fab-3d-viewer.tgz
+```
+
+## Install with cache clear
+
+`npm ci` uses lockfile integrity hashes and may install a cached old version. Always force-install:
+
+```bash
+cd /Users/pborgst/mepworkspace2/mepworkspace
+npm cache clean --force
+rm -rf node_modules/@trimble/fab-3d-viewer
+npm install @trimble/fab-3d-viewer@file:apps/fabui/src/packages/trimble-fab-3d-viewer.tgz --legacy-peer-deps
+```
+
+## Verify the install
+
+```bash
+# Check version matches what publish.sh produced
+grep '"version"' node_modules/@trimble/fab-3d-viewer/package.json
+
+# Check web3d assets are present (required for model loading)
+ls node_modules/@trimble/fab-3d-viewer/web3d/
+```
+
+Expected: `web3d/` contains `web3d`, `web3d-plugin-markup`, `web3d-plugin-trimbim`.
+
+## Restart dev server
+
+The dev server must be restarted after updating the package -- hot reload won't pick up node_modules changes.
+
+## Why web3d/ matters
+
+The Angular app's `project.json` copies runtime assets from the package:
+```json
+{ "glob": "**/*", "input": "node_modules/@trimble/fab-3d-viewer/web3d", "output": "/assets/web3d" }
+{ "glob": "TrimbimWorker.js", "input": "node_modules/@trimble/fab-3d-viewer/web3d/web3d-plugin-trimbim/dist/workers", "output": "/assets/web3d" }
+```
+
+Without these, the 3D viewer has no engine to load `.trb` models.

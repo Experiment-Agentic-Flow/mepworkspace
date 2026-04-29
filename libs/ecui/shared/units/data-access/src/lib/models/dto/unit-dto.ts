@@ -41,5 +41,5 @@ export class UnitDto {
   dimensionLength: number;
   dimensionTime: number;
   dimensionWeight: number;
-  dimensionMoney: number;  
+  dimensionMoney: number;
 }

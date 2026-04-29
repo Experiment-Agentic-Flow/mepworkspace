@@ -52,5 +52,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 ## [2026.12.0] [02/10/2026]
 - UI Implementation - Developer View Distributor Branch Configuration Page [CONHI-66258](https://jira.trimble.tools/browse/CONHI-66258)
 
-## [2026.13.0] [04/06/2026]
+## [2026.13.0] [03/16/2026]
+- UI Implementation - Start Distributor Integration Workflow from Branch Search [CONHI-66376](https://jira.trimble.tools/browse/CONHI-66376)
+
+## [2026.14.0] [04/06/2026]
 - UI Implementation - Conditional Visibility for Developer Branch Configuration [CONHI-66742](https://jira.trimble.tools/browse/CONHI-66742)
+
+## [2026.15.0] [04/24/2026]
+- UI Implementation - Integrated Distributors Page [CONHI-67481](https://jira.trimble.tools/browse/CONHI-67481)

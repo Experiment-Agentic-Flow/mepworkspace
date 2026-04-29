@@ -8,7 +8,9 @@ describe('SharedCostTypesDataAccessModule', () => {
     }).compileComponents();
   });
 
-  it('should create', () => {
-    expect(SharedCostTypesDataAccessModule).toBeDefined();
+  describe('component creation', () => {
+    it('should create', () => { // COVERAGE_ONLY
+      expect(SharedCostTypesDataAccessModule).toBeDefined();
+    });
   });
 });

@@ -2021,4 +2021,51 @@ describe('AutocountEffects', () => {
       });
     });
   });
+
+  describe('loadAISymbolCategories$', () => {
+    it('should dispatch loadAISymbolCategoriesSuccess on success', () => {
+      const aiSymbolCategories: AutocountAICategory[] = [
+        AutocountAICategory.Communications,
+        AutocountAICategory.FireAlarm,
+      ];
+
+      actions$ = hot('-a-|', {
+        a: AutocountActions.loadAISymbolCategories(),
+      });
+
+      (aiSymbolService.loadAISymbolCategories as jest.Mock).mockReturnValue(of(aiSymbolCategories));
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+
+      expect(autocountEffects.loadAISymbolCategories$).toBeObservable(
+        hot('-a-|', {
+          a: AutocountActions.loadAISymbolCategoriesSuccess({ aiSymbolCategories }),
+        })
+      );
+
+      expect(autocountEffects.loadAISymbolCategories$).toSatisfyOnFlush(() => {
+        expect(aiSymbolService.loadAISymbolCategories).toHaveBeenCalled();
+      });
+    });
+
+    it('should dispatch loadAISymbolCategoriesFailure on error', () => {
+      (aiSymbolService.loadAISymbolCategories as jest.Mock).mockReturnValue(cold('#', {}, { error: 'error' }));
+
+      actions$ = hot('-a-|', {
+        a: AutocountActions.loadAISymbolCategories(),
+      });
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+
+      expect(autocountEffects.loadAISymbolCategories$).toBeObservable(
+        hot('-a-|', {
+          a: AutocountActions.loadAISymbolCategoriesFailure({ error: { error: 'error' } }),
+        })
+      );
+
+      expect(autocountEffects.loadAISymbolCategories$).toSatisfyOnFlush(() => {
+        expect(aiSymbolService.loadAISymbolCategories).toHaveBeenCalled();
+      });
+    });
+  });
 });

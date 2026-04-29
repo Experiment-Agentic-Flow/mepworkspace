@@ -4,7 +4,7 @@ import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 import { PrintOptionComponent } from './print-option.component';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 
-describe(PrintOptionComponent.name, () => {
+describe('PrintOptionComponent', () => {
   let component: PrintOptionComponent;
   let fixture: ComponentFixture<PrintOptionComponent>;
 
@@ -16,7 +16,7 @@ describe(PrintOptionComponent.name, () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
       ],
@@ -32,27 +32,29 @@ describe(PrintOptionComponent.name, () => {
     fixture.detectChanges();
   });
 
-  it('should work', () => {
-    expect(component).toBeTruthy();
+  describe('general', () => {
+    it('should toggle print options and emit when actions are triggered', () => {
+      expect(component).toBeTruthy();
 
-    component.toggleShowGridlines();
-    expect(component.printOptions.showGridlines).toBeTruthy();
+      component.toggleShowGridlines();
+      expect(component.printOptions.showGridlines).toBeTruthy();
 
-    component.toggleIndentLevels();
-    expect(component.printOptions.indentLevels).toBeTruthy();
+      component.toggleIndentLevels();
+      expect(component.printOptions.indentLevels).toBeTruthy();
 
-    component.toggleIncludeGrandTotal();
-    expect(component.printOptions.includeGrandTotal).toBeTruthy();
+      component.toggleIncludeGrandTotal();
+      expect(component.printOptions.includeGrandTotal).toBeTruthy();
 
-    component.toggleUseSpreadsheetColors();
-    expect(component.printOptions.useSpreadsheetColors).toBeTruthy();    
-    component.onOk();
+      component.toggleUseSpreadsheetColors();
+      expect(component.printOptions.useSpreadsheetColors).toBeTruthy();
+      component.onOk();
 
-    const spy = jest.spyOn(component.close, 'emit');
-    component.onKeyDown({ key: KeyboardEventKey.ArrowLeft } as KeyboardEvent);
+      const spy = jest.spyOn(component.close, 'emit');
+      component.onKeyDown({ key: KeyboardEventKey.ArrowLeft } as KeyboardEvent);
 
-    component.onKeyDown({ key: KeyboardEventKey.Escape } as KeyboardEvent);
-    expect(spy).toHaveBeenCalled();
+      component.onKeyDown({ key: KeyboardEventKey.Escape } as KeyboardEvent);
+      expect(spy).toHaveBeenCalled();
+    });
   });
 
   afterAll(() => {

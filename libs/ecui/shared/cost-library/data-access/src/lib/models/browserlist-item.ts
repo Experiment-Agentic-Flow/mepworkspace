@@ -8,7 +8,7 @@ import { ItemDto } from './dto/costlibraries/item';
 interface WbsItemBaseDto {
   id: string;
   code: string;
-  name: string;  
+  name: string;
 }
 
 // This is an item for the various Cost Library Item/Assembly browsers.
@@ -37,14 +37,15 @@ export class BrowserListItem {
     browserlistItem.isItem = false;
     browserlistItem.isAssembly = false;
     browserlistItem.isWbsItemHeader = true;
-  
+
     return browserlistItem;
   }
 
   static createFromItemDto(itemDto: ItemDto, costCenterId: string): BrowserListItem {
     const browserlistItem = new BrowserListItem();
-    if (itemDto)
+    if (itemDto) {
       browserlistItem.dto = itemDto;
+    }
 
     browserlistItem.costCenterId = costCenterId;
 
@@ -57,9 +58,10 @@ export class BrowserListItem {
 
   static createFromAssemblyDto(assemblyDto: AssemblyDto, costCenterId: string): BrowserListItem {
     const browserlistItem = new BrowserListItem();
-    if (assemblyDto)
+    if (assemblyDto) {
       browserlistItem.dto = assemblyDto;
-      
+    }
+
     browserlistItem.costCenterId = costCenterId;
 
     browserlistItem.isItem = false;
@@ -78,10 +80,10 @@ export class BrowserListItem {
     } else if (this.isWbsItemHeader) {
       const dto = this.dto as WbsItemBaseDto;
       const separator = " - ";
-  
-      if (dto.code && dto.name)
+
+      if (dto.code && dto.name) {
         description = dto.code + separator + dto.name;
-      else if (dto.code) {
+      } else if (dto.code) {
         description = dto.code;
       } else if (dto.name) {
         description = dto.name;
@@ -96,18 +98,19 @@ export class BrowserListItem {
       (this.dto as ItemDto).description = value;
     } else if (this.isAssembly) {
       (this.dto as AssemblyDto).description = value;
-    }     
+    }
   }
 
   get unit(): string {
     let value: string;
 
-    if (this.isItem) 
+    if (this.isItem) {
       value = ((this.dto) as ItemDto).takeoffUnit;
-    else if (this.isAssembly) 
+    } else if (this.isAssembly) {
       value = ((this.dto) as AssemblyDto).unit;
-    else if (this.isWbsItemHeader)
+    } else if (this.isWbsItemHeader) {
       value = "";
+    }
 
     return value ?? "";
   }
@@ -115,11 +118,12 @@ export class BrowserListItem {
   get partNumber(): string {
     let value: string;
 
-    if (this.isItem) 
+    if (this.isItem) {
       value = ((this.dto) as ItemDto).partNumber;
-    else if (this.isAssembly) 
+    } else if (this.isAssembly) {
       value = ((this.dto) as AssemblyDto).partNumber;
-    
+    }
+
     return value ?? "";
   }
 
@@ -133,56 +137,62 @@ export class BrowserListItem {
 
   get code(): string {
     let value = "";
-    if (this.isItem)
+    if (this.isItem) {
       value = (this.dto as ItemDto).code;
-    else if (this.isAssembly)
-      value = (this.dto as AssemblyDto).code;  
-    
-    return value ?? ""; 
+    } else if (this.isAssembly) {
+      value = (this.dto as AssemblyDto).code;
+    }
+
+    return value ?? "";
   }
 
   set code(value: string) {
-    if (this.isItem)
+    if (this.isItem) {
       (this.dto as ItemDto).code = value;
-    else if (this.isAssembly)
-      (this.dto as AssemblyDto).code = value;  
+    } else if (this.isAssembly) {
+      (this.dto as AssemblyDto).code = value;
+    }
   }
-  
+
   get keyFieldDisplayValue(): string {
     let value = "";
     // if we someday support compound keys, add code here
     value += this.dto.code ?? "";
 
     return value;
-   }
+  }
 
   get workBreakDownIds(): { [wbsTypeCode: string]: string } {
     let value: { [wbsTypeCode: string]: string };
 
-    if (this.isItem)
+    if (this.isItem) {
       value = (this.dto as ItemDto).workBreakDownIds;
-    else if (this.isAssembly)
-      value = (this.dto as AssemblyDto).workBreakDownIds;  
+    } else if (this.isAssembly) {
+      value = (this.dto as AssemblyDto).workBreakDownIds;
+    }
 
     return value ?? {};
   }
 
   set workBreakDownIds(value: { [wbsTypeCode: string]: string }) {
-    if (this.isItem)
+    if (this.isItem) {
       (this.dto as ItemDto).workBreakDownIds = value;
-    else if (this.isAssembly)
-      (this.dto as AssemblyDto).workBreakDownIds = value;  
+    } else if (this.isAssembly) {
+      (this.dto as AssemblyDto).workBreakDownIds = value;
+    }
   }
 
   get costItemsByCode(): { [costTypeCode: string]: CostDto } {
-    if (this.isItem)
+    if (this.isItem) {
       return (this.dto as ItemDto).costs ?? {};
-    
+    }
+
     return {};
   }
 
   set costItemsByCode(value: { [costTypeCode: string]: CostDto }) {
-    if (this.isItem)
+    if (this.isItem) {
       (this.dto as ItemDto).costs = value;
+    }
   }
 }

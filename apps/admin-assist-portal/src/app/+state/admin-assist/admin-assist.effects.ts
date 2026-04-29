@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { catchError, concat, map, of, switchMap, withLatestFrom } from 'rxjs';
+import { catchError, concat, EMPTY, expand, map, of, reduce, switchMap, withLatestFrom } from 'rxjs';
 import { AdminAssistService } from '../../services/admin-assist.service';
 import {
   AdminAssistActionTypes,
@@ -9,6 +9,9 @@ import {
   LoadCompanyDetailSuccess,
   LoadDistributorSummaryFailure,
   LoadDistributorSummarySuccess,
+  ExtractReport,
+  ExtractReportFailure,
+  ExtractReportSuccess,
   ResetDistributorSummaryCache,
   SearchDistributorBranches,
   SearchDistributorBranchesFailure,
@@ -60,6 +63,36 @@ export class AdminAssistEffects {
           )
         );
       })
+    )
+  );
+
+  extractReport$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AdminAssistActionTypes.ExtractReport),
+      switchMap((action: ExtractReport) => 
+        this.adminAssistService.extractReport(action.request).pipe(
+          expand((result, index) => {
+            if (result?.resultSets?.[0]?.rows?.length === action.request.pageSize) {
+              return this.adminAssistService.extractReport({
+                ...action.request,
+                pageNumber: action.request.pageNumber + index + 1
+              });
+            }
+            return EMPTY;
+          }),
+          reduce((acc, current) => {
+            return {
+              ...current,
+              resultSets: current.resultSets.map((set, i) => ({
+                ...set,
+                rows: [...(acc.resultSets[i]?.rows || []), ...set.rows]
+              }))
+            };
+          }),
+          map(fullReport => new ExtractReportSuccess(fullReport)),
+          catchError(err => of(new ExtractReportFailure(err)))
+        )
+      )
     )
   );
 

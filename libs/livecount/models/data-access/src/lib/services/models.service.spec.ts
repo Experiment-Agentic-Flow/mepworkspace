@@ -1,6 +1,6 @@
 import { Store } from '@ngrx/store';
 import { getPropertiesForAdditionalPSet, ModelsService } from './models.service';
-import { TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import {
   AdditionalPsets,
@@ -29,6 +29,13 @@ describe('ModelsService', () => {
     createHubConnection: jest.fn(),
     disconnectHub: jest.fn(),
   });
+  const models3DConfig: Models3DConfig = <any>{
+    psetsURI: 'https://pset-test.uri.comlibs/',
+  };
+
+  const projectsConfig: ProjectsConfig = <any>{
+    connectURI: 'https://connect-test.uri.com',
+  };
 
   beforeEach(() => {
     const store: Store<any> = <any>{
@@ -41,7 +48,7 @@ describe('ModelsService', () => {
         { provide: Store, useFactory: () => store },
         { provide: MODEL3D_QUANTITY_TAKEOFF_BASE_URI, useFactory: () => ({}) },
         { provide: ModelsOrchestratorApi, useValue: modelsOrchestratorApi },
-        { provide: ProjectsConfig, useValue: { connectURI: '', connectLicensesURI: '' } },
+        { provide: ProjectsConfig, useFactory: () => projectsConfig },
       ],
     });
   });
@@ -100,6 +107,27 @@ describe('ModelsService', () => {
     });
   });
 
+  describe('getFileVersions', () => {
+    it('should return file versions for a given fileId', () => {
+      const subject: ModelsService = TestBed.inject(ModelsService);
+      const fileId = 'test-file-id';
+      const mockVersions: ConnectFileVersion[] = [
+        { id: 'fv1', versionId: 'v1', revision: 1 },
+        { id: 'fv2', versionId: 'v2', revision: 2 },
+      ];
+
+      subject.getFileVersions(fileId).subscribe((versions: ConnectFileVersion[]) => {
+        expect(versions).toEqual(mockVersions);
+      });
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const request = httpTestingController.expectOne(`${projectsConfig.connectURI}/files/${fileId}/versions`);
+
+      expect(request.request.method).toEqual('GET');
+      request.flush(mockVersions);
+    });
+  });
+
   describe('deleteModels', () => {
     it('should delete multiple models with query parameters', () => {
       const subject: ModelsService = TestBed.inject(ModelsService);
@@ -148,6 +176,36 @@ describe('ModelsService', () => {
     });
   });
 
+  describe('addModelVersion', () => {
+    it('should POST to Connect3DModel/{modelId}/version with correct body', () => {
+      const subject: ModelsService = TestBed.inject(ModelsService);
+      const details: AddModelVersionDetails = {
+        modelId: 'existing-model-id',
+        connectFileId: 'new-connect-file-id',
+        versionId: 'new-version-id',
+        name: 'updated_model.rvt',
+        thumbnailPath: 'data:image/png;base64,abc123',
+      };
+
+      subject.addModelVersion(details).subscribe();
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const model3DQuantityTakeoffURI = TestBed.inject(MODEL3D_QUANTITY_TAKEOFF_BASE_URI);
+      const request = httpTestingController.expectOne(
+        `${model3DQuantityTakeoffURI}/Connect3DModel/existing-model-id/version`
+      );
+      expect(request.request.method).toEqual('POST');
+      expect(request.request.body).toMatchObject({
+        connectFileId: 'new-connect-file-id',
+        versionId: 'new-version-id',
+        name: 'updated_model.rvt',
+        thumbnailPath: 'data:image/png;base64,abc123',
+        notificationGroupId: '',
+        transactionId: '',
+      });
+    });
+  });
+
   describe('updateModels', () => {
     it('should call the update Models PATCH API with an UpdateModelRequestCollection object and Base Url should be appended with "/Connect3DModel/3DModel"', () => {
       const subject: ModelsService = TestBed.inject(ModelsService);
@@ -175,6 +233,59 @@ describe('ModelsService', () => {
       expect(request.request.body).toEqual({
         updates: update3DModelRequests,
       });
+    });
+  });
+
+  describe('updateModelVersion', () => {
+    it('should call the update active version PATCH API with correct request body and URL', () => {
+      const subject: ModelsService = TestBed.inject(ModelsService);
+      const updateRequest = {
+        modelId: 'model123',
+        fieldName: 'name',
+        updatedValue: 'Updated Model Name',
+        versionNumber: 1,
+      };
+
+      subject.updateModelVersion(updateRequest).subscribe();
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const model3DQuantityTakeoffURI = TestBed.inject(MODEL3D_QUANTITY_TAKEOFF_BASE_URI);
+      const request = httpTestingController.expectOne(
+        `${model3DQuantityTakeoffURI}/Connect3DModel/${updateRequest.modelId}/version`
+      );
+
+      expect(request.request.method).toEqual('PATCH');
+      expect(request.request.body).toEqual({
+        fieldName: updateRequest.fieldName,
+        updatedValue: updateRequest.updatedValue,
+        versionNumber: updateRequest.versionNumber,
+      });
+    });
+
+    it('should propagate HTTP error when server returns 400 for invalid request', (done) => {
+      const subject: ModelsService = TestBed.inject(ModelsService);
+      const updateRequest = {
+        modelId: 'model123',
+        fieldName: 'invalidField',
+        updatedValue: 'value',
+        versionNumber: 1,
+      };
+
+      subject.updateModelVersion(updateRequest).subscribe({
+        next: () => fail('Should have failed with 400 error'),
+        error: (error) => {
+          expect(error.status).toBe(400);
+          done();
+        },
+      });
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const model3DQuantityTakeoffURI = TestBed.inject(MODEL3D_QUANTITY_TAKEOFF_BASE_URI);
+      const request = httpTestingController.expectOne(
+        `${model3DQuantityTakeoffURI}/Connect3DModel/${updateRequest.modelId}/version`
+      );
+
+      request.flush('Invalid field name', { status: 400, statusText: 'Bad Request' });
     });
   });
 
@@ -255,9 +366,7 @@ describe('ModelsService', () => {
       });
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const req = httpTestingController.expectOne(
-        `${projectsConfig.connectURI}/files/${fileId}/versions`
-      );
+      const req = httpTestingController.expectOne(`${projectsConfig.connectURI}/files/${fileId}/versions`);
       expect(req.request.method).toEqual('GET');
       req.flush(mockVersions);
 

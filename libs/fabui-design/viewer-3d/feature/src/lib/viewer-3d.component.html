@@ -1,138 +1,210 @@
-@if (show3DViewer()) {
-  <div class="viewer-page-container" [class.embedded]="embedded()">
-    <div class="viewer-row-container">
-      @if (!embedded()) {
-        <fabui-model-panel
-          #modelPanel
-          [mode]="'docked'"
-          [position]="'right'"
-          (opened)="onModelPanelOpened()"
-          (closing)="onModelPanelClosing()"
-          (closed)="onModelPanelClosed()"
-          (modelVisibilityChanged)="onModelVisibilityChanged($event)"
-          (resizeChanged)="onModelPanelResizeChanged($event)"
-          (colorByModeChanged)="onColorByModeChanged($event)"
-          (openInFocusRequested)="onOpenInFocusPage($event)"
-        />
-      }
+<div class="viewer-page-container" [class.embedded]="embedded()">
+  <div class="viewer-row-container">
+    @if (!embedded()) {
+      <fabui-model-panel
+        #modelPanel
+        [mode]="'docked'"
+        [position]="'right'"
+        (opened)="onModelPanelOpened()"
+        (closing)="onModelPanelClosing()"
+        (closed)="onModelPanelClosed()"
+        (bomDetached)="onBomDetached()"
+        (modelVisibilityChanged)="onModelVisibilityChanged($event)"
+        (resizeChanged)="onModelPanelResizeChanged($event)"
+        (colorByModeChanged)="onColorByModeChanged($event)"
+        (openInFocusRequested)="onOpenInFocusPage($event)"
+        (looseComponentsClicked)="onLooseComponentsInPanel($event)"
+        (modelIngestionChanged)="onModelIngestionChanged($event)"
+      />
+    }
 
+    <div
+      class="viewer-main-area"
+      #viewerMainArea
+      tabindex="-1"
+      [class.animations-enabled]="viewerAnimationsEnabled()"
+      [class.panel-closing]="modelPanelClosing()"
+      [style.margin-right.px]="viewerRightMargin()"
+      style="outline: none"
+    >
       <div
-        class="viewer-main-area"
-        #viewerMainArea
-        tabindex="-1"
-        [class.animations-enabled]="viewerAnimationsEnabled()"
-        [class.panel-closing]="modelPanelClosing()"
-        [style.margin-right.px]="viewerRightMargin()"
-        style="outline: none"
+        class="focus-frame"
+        [class.creation-active]="!embedded() && viewerStateMachine.isCreationMode()"
       >
-        <div
-          class="focus-frame"
-          [class.creation-active]="!embedded() && viewerStateMachine.isCreationMode()"
-        >
 
-          <div class="focus-frame-canvas">
-            @if (useIframeMode()) {
-              <fabui-fab-viewer-iframe
-                [initialTheme]="currentTheme()"
-                [initialProjectUnit]="currentProjectUnit()"
-                (selectionChanged)="onIframeSelectionChanged($event)"
-                (modelLoaded)="onIframeModelLoaded($event)"
-                (modelError)="onIframeModelError($event)"
-                (loadingProgress)="onIframeLoadingProgress($event)"
-                (viewerReady)="onIframeViewerReady()"
-              />
-            } @else {
-              <tc-fab-viewer-3d
-                #viewer
-                web3d-path="/assets/web3d/"
-                [attr.project-unit]="currentProjectUnit()"
-                [attr.theme]="currentTheme()"
-                show-toolbar="true"
-                use-connect-toolbar="true"
-                toolbar-preset="full"
-                toolbar-position="floating"
-                fit-to-view="true"
+        <div class="focus-frame-canvas">
+          @if (!embedded()) {
+            <div class="custom-toolbar-left viewer-back-toolbar">
+              <modus-wc-button
+                type="button"
+                variant="outlined"
+                color="primary"
+                shape="square"
+                size="sm"
+                icon-only
+                aria-label="Back to previous page"
+                (buttonClick)="onNavigateBackToOrigin()"
               >
-              </tc-fab-viewer-3d>
-            }
+                <modus-wc-icon name="arrow_back" decorative size="sm"></modus-wc-icon>
+              </modus-wc-button>
+            </div>
+          }
+          @if (useIframeMode()) {
+            <fabui-fab-viewer-iframe
+              [initialTheme]="currentTheme()"
+              [initialProjectUnit]="currentProjectUnit()"
+              (selectionChanged)="onIframeSelectionChanged($event)"
+              (modelLoaded)="onIframeModelLoaded($event)"
+              (modelError)="onIframeModelError($event)"
+              (loadingProgress)="onIframeLoadingProgress($event)"
+              (viewerReady)="onIframeViewerReady()"
+            />
+          } @else {
+            <tc-fab-viewer-3d
+              #viewer
+              web3d-path="/assets/web3d/"
+              [attr.project-unit]="currentProjectUnit()"
+              [attr.theme]="currentTheme()"
+              background-color="#f9fafb"
+              show-toolbar="true"
+              show-contextual-toolbar="false"
+              use-connect-toolbar="true"
+              toolbar-preset="full"
+              toolbar-position="floating"
+              [attr.fit-to-view]="nativeViewerFitToViewAttr()"
+            >
+            </tc-fab-viewer-3d>
+          }
 
-            @if (isModelLoading()) {
-              <div class="viewer-loading-toast">
-                <div class="loading-spinner loading-spinner--small"></div>
-                <span class="loading-toast-text">{{ loadingModelName() }}</span>
-                <div class="loading-toast-progress">
-                  <div class="download-progress-bar">
-                    <div class="download-progress-fill" [style.width.%]="downloadProgress()"></div>
-                  </div>
-                  <span class="download-progress-text">{{ downloadProgress() }}%</span>
-                </div>
-              </div>
-            }
+          @if (!embedded() && hasLoadedModel() && !useIframeMode()) {
+            <fabui-assembly-tags-overlay [active]="true" />
+            <fabui-assembly-bounding-box-overlay [active]="true" />
+          }
 
-            @if (embedded() && !hasLoadedModel() && !isModelLoading()) {
-              <div class="viewer-empty-state embedded-empty-state">
-                <div class="empty-state-content">
-                  <div class="empty-state-icon">
-                    <modus-wc-icon name="cube" decorative size="lg"></modus-wc-icon>
-                  </div>
-                  <h3 class="empty-state-title">No Model Loaded</h3>
-                  <p class="empty-state-description">
-                    A 3D model will appear here when loaded from the project context.
-                  </p>
-                </div>
-              </div>
-            }
-
-            @if (!embedded()) {
-              <fabui-element-suggestion-overlay
-                [selectedCount]="selectedElements().length"
-                [chainLength]="selectedElements().length"
-                [isCompact]="isOverlayCompact()"
-                [statusMessage]="overlayStatusMessage()"
-                [statusType]="overlayStatusType()"
-                [pathSelectionMode]="pathSelectionMode()"
-                [isMobileViewport]="isMobileViewport()"
-                [shiftHeld]="shiftHeld()"
-                (growForward)="growSelection('forward')"
-                (growBackward)="growSelection('backward')"
-                (pathToggle)="togglePathSelectionMode()"
-                (cancelPath)="cancelPathSelectionMode()"
-              >
-              </fabui-element-suggestion-overlay>
-
-              @if (!hasLoadedModel() && !isModelLoading()) {
-                <div class="viewer-empty-state">
-                  <div class="empty-state-content">
-                    <div class="empty-state-icon">
-                      <modus-wc-icon name="cube" decorative size="lg"></modus-wc-icon>
-                    </div>
-                    <h3 class="empty-state-title">No Model Loaded</h3>
-                    <p class="empty-state-description">
-                      Select a project, then click the eye icon next to a model to load it.
-                    </p>
-                    <modus-wc-button
-                      type="button"
-                      variant="outlined"
-                      color="primary"
+          @if (!embedded() && ingestingLoadedModels().length > 0) {
+            <div class="viewer-ingesting-overlay" role="status" aria-live="polite">
+              @for (model of ingestingLoadedModels(); track model.modelId) {
+                <div class="viewer-ingesting-card">
+                  <div class="viewer-ingesting-card__header">
+                    <modus-wc-icon
+                      name="sync"
+                      decorative
                       size="sm"
-                      custom-class="panel-reference-button"
-                      (buttonClick)="openProjectDataPanel()"
-                      aria-label="Open Project Data panel"
+                      class="viewer-ingesting-card__icon"
+                    ></modus-wc-icon>
+                    <div class="viewer-ingesting-card__text">
+                      <div class="viewer-ingesting-card__title">Ingesting as Fab</div>
+                      <div class="viewer-ingesting-card__subtitle" [attr.title]="model.fileName">
+                        {{ model.fileName }}
+                      </div>
+                    </div>
+                    <modus-wc-button
+                      class="viewer-ingesting-card__hide"
+                      variant="outlined"
+                      color="secondary"
+                      size="xs"
+                      attr.aria-label="Hide {{ model.fileName }} from view"
+                      attr.title="Hide from view (ingestion continues in the background)"
+                      (buttonClick)="onHideIngestingModel(model.modelId, model.fileName)"
                     >
-                      <modus-wc-icon name="master_data" decorative size="sm"></modus-wc-icon>
-                      Open Project Data
+                      <modus-wc-icon name="visibility_off" decorative size="xs"></modus-wc-icon>
+                      Hide from view
                     </modus-wc-button>
+                  </div>
+                  <div
+                    class="viewer-ingesting-card__bar"
+                    [style.--ingest-duration]="ingestionOverlayDurationMs() + 'ms'"
+                  >
+                    <span class="viewer-ingesting-card__bar-fill"></span>
+                  </div>
+                  <div class="viewer-ingesting-card__hint">
+                    Analyzing geometry and extracting bill of materials…
                   </div>
                 </div>
               }
-            }
-          </div>
+            </div>
+          }
+
+          @if (isModelLoading()) {
+            <div class="viewer-loading-toast">
+              <div class="loading-spinner loading-spinner--small"></div>
+              <span class="loading-toast-text">{{ loadingModelName() }}</span>
+              <div class="loading-toast-progress">
+                <div class="download-progress-bar">
+                  <div class="download-progress-fill" [style.width.%]="downloadProgress()"></div>
+                </div>
+                <span class="download-progress-text">{{ downloadProgress() }}%</span>
+              </div>
+            </div>
+          }
+
+          @if (embedded() && !hasLoadedModel() && !isModelLoading()) {
+            <div class="viewer-empty-state embedded-empty-state">
+              <div class="empty-state-content">
+                <div class="empty-state-icon">
+                  <modus-wc-icon name="cube" decorative size="lg"></modus-wc-icon>
+                </div>
+                <h3 class="empty-state-title">No Model Loaded</h3>
+                <p class="empty-state-description">
+                  A 3D model will appear here when loaded from the project context.
+                </p>
+              </div>
+            </div>
+          }
+
+          @if (!embedded() && hasLoadedModel()) {
+            <fabui-element-suggestion-overlay
+              [selectedCount]="selectedElements().length"
+              [chainLength]="selectedElements().length"
+              [isCompact]="isOverlayCompact()"
+              [statusMessage]="overlayStatusMessage()"
+              [statusType]="overlayStatusType()"
+              [pathSelectionMode]="pathSelectionMode()"
+              [isMobileViewport]="isMobileViewport()"
+              [shiftHeld]="shiftHeld()"
+              [showShortcuts]="viewerStateMachine.isAutoSelectionAllowed() && viewerStateMachine.isCreationMode()"
+              (growForward)="growSelection('forward')"
+              (growBackward)="growSelection('backward')"
+              (pathToggle)="togglePathSelectionMode()"
+              (cancelPath)="cancelPathSelectionMode()"
+            >
+            </fabui-element-suggestion-overlay>
+          }
+
+          @if (!embedded() && hasLoadedModel()) {
+            <fabui-viewer-shortcuts-overlay
+              [isCompact]="isOverlayCompact()"
+              [showAutoSelectionShortcuts]="viewerStateMachine.isAutoSelectionAllowed()"
+            />
+          }
+
+          @if (!embedded() && !hasLoadedModel() && !isModelLoading()) {
+            <div class="viewer-empty-state">
+              <div class="empty-state-content">
+                <div class="empty-state-icon">
+                  <modus-wc-icon name="cube" decorative size="lg"></modus-wc-icon>
+                </div>
+                <h3 class="empty-state-title">No Model Loaded</h3>
+                <p class="empty-state-description">
+                  Select a project, then click the eye icon next to a model to load it.
+                </p>
+                <modus-wc-button
+                  type="button"
+                  variant="outlined"
+                  color="primary"
+                  size="sm"
+                  custom-class="panel-reference-button"
+                  (buttonClick)="openProjectDataPanel()"
+                  aria-label="Open Project Data panel"
+                >
+                  <modus-wc-icon name="master_data" decorative size="sm"></modus-wc-icon>
+                  Open Project Data
+                </modus-wc-button>
+              </div>
+            </div>
+          }
         </div>
       </div>
     </div>
   </div>
-} @else {
-  <div class="feature-disabled-message">
-    <p>3D Viewer is currently disabled. Enable the feature flag to access this functionality.</p>
-  </div>
-}
+</div>

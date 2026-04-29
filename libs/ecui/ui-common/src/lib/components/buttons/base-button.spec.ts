@@ -16,25 +16,29 @@ describe(BaseButton.name, () => {
     });
   });
 
-  test('should create with default text', () => {
-    expect(baseButton).toBeTruthy();
+  describe('component creation', () => {
+    it('should create with default text', () => { // COVERAGE_ONLY
+      expect(baseButton).toBeTruthy();
+    });
   });
 
-  test('should click button on keyup space', () => {
-    const emit = jest.spyOn(baseButton.onButton, 'emit');
-    baseButton.onKeyUp(new KeyboardEvent('keyup', {key: ' '}));
-    expect(emit).toHaveBeenCalled();
-  });
+  describe('onKeyUp', () => {
+    it('should click button on keyup space', () => {
+      const emit = jest.spyOn(baseButton.onButton, 'emit');
+      baseButton.onKeyUp(new KeyboardEvent('keyup', {key: ' '}));
+      expect(emit).toHaveBeenCalled();
+    });
 
-  test('should click button on keyup Enter', () => {
-    const emit = jest.spyOn(baseButton.onButton, 'emit');
-    baseButton.onKeyUp(new KeyboardEvent('keyup', {key: 'Enter'}));
-    expect(emit).toHaveBeenCalled();
-  });
+    it('should click button on keyup Enter', () => {
+      const emit = jest.spyOn(baseButton.onButton, 'emit');
+      baseButton.onKeyUp(new KeyboardEvent('keyup', {key: 'Enter'}));
+      expect(emit).toHaveBeenCalled();
+    });
 
-  test('should not click button on keyup Tab', () => {
-    const emit = jest.spyOn(baseButton.onButton, 'emit');
-    baseButton.onKeyUp(new KeyboardEvent('keyup', {key: 'Tab'}));
-    expect(emit).not.toHaveBeenCalled();
+    it('should not click button on keyup Tab', () => {
+      const emit = jest.spyOn(baseButton.onButton, 'emit');
+      baseButton.onKeyUp(new KeyboardEvent('keyup', {key: 'Tab'}));
+      expect(emit).not.toHaveBeenCalled();
+    });
   });
 });

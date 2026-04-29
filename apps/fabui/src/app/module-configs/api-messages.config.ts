@@ -45,6 +45,65 @@ const projectDeleteSuccessHandler: ApiMessageHandlerRule = {
   toastDurationMs: 3000,
 };
 
+const workPackageListErrorHandler: ApiMessageHandlerRule = {
+  match: (message) => message.kind === 'error' && message.context === 'work-packages.work-package-list',
+  delivery: 'toast',
+  toastDurationMs: 3000,
+};
+
+const workPackageListByProjectErrorHandler: ApiMessageHandlerRule = {
+  match: (message) => message.kind === 'error' && message.context === 'work-packages.work-package-list-by-project',
+  delivery: 'toast',
+  toastDurationMs: 3000,
+};
+
+const workPackageGetErrorHandler: ApiMessageHandlerRule = {
+  match: (message) => message.kind === 'error' && message.context === 'work-packages.work-package-get',
+  delivery: 'toast',
+  toastDurationMs: 3000,
+};
+
+const workPackageCreateErrorHandler: ApiMessageHandlerRule = {
+  match: (message) => message.kind === 'error' && message.context === 'work-packages.work-package-create',
+  delivery: 'modal',
+};
+
+const workPackageCreateSuccessHandler: ApiMessageHandlerRule = {
+  match: (message) => message.statusCode === 201 && message.context === 'work-packages.work-package-create',
+  delivery: 'toast',
+  toastDurationMs: 3000,
+};
+
+const workPackageUpdateErrorHandler: ApiMessageHandlerRule = {
+  match: (message) => message.kind === 'error' && message.context === 'work-packages.work-package-update',
+  delivery: 'modal',
+};
+
+const workPackageUpdateSuccessHandler: ApiMessageHandlerRule = {
+  match: (message) => message.kind === 'success' && message.context === 'work-packages.work-package-update',
+  delivery: 'toast',
+  toastDurationMs: 3000,
+};
+
+const workPackageDeleteErrorHandler: ApiMessageHandlerRule = {
+  match: (message) => message.kind === 'error' && message.context === 'work-packages.work-package-delete',
+  delivery: 'modal',
+};
+
+const workPackageDeleteSuccessHandler: ApiMessageHandlerRule = {
+  match: (message) =>
+    (message.statusCode === 200 || message.statusCode === 204) &&
+    message.context === 'work-packages.work-package-delete',
+  delivery: 'toast',
+  toastDurationMs: 3000,
+};
+
+const workPackageCreationDefaultsErrorHandler: ApiMessageHandlerRule = {
+  match: (message) => message.kind === 'error' && message.context === 'work-packages.creation-defaults',
+  delivery: 'toast',
+  toastDurationMs: 3000,
+};
+
 /*
 const confirmModalHandler: ApiMessageHandlerRule = {
   match: (message) => message.context === 'confirm',
@@ -90,6 +149,17 @@ export const apiMessagesConfig: ApiMessagesDataAccessConfig = {
       'projects.project-delete': {
         200: { title: 'Project deleted', message: 'The project was deleted.' },
         204: { title: 'Project deleted', message: 'The project was deleted.' },
+      },
+      'work-packages.work-package-create': {
+        201: { title: 'Work package created', message: 'Your work package was created successfully.' },
+      },
+      'work-packages.work-package-update': {
+        200: { title: 'Work package updated', message: 'Your changes were saved.' },
+        204: { title: 'Work package updated', message: 'Your changes were saved.' },
+      },
+      'work-packages.work-package-delete': {
+        200: { title: 'Work package deleted', message: 'The work package was deleted.' },
+        204: { title: 'Work package deleted', message: 'The work package was deleted.' },
       },
     };
 
@@ -148,6 +218,38 @@ export const apiMessagesConfig: ApiMessagesDataAccessConfig = {
       'projects.get-tc-projects': {
         500: { title: 'Trimble Connect projects list failed', message: 'Could not load TC projects.' },
       },
+      'work-packages.work-package-list': {
+        404: { title: 'Work packages not found', message: 'Could not find any work packages.' },
+        500: { title: 'Work package list failed', message: 'Could not load work packages.' },
+      },
+      'work-packages.work-package-list-by-project': {
+        404: { title: 'No project work packages', message: 'Could not find work packages for this project.' },
+        500: { title: 'Project work packages failed', message: 'Could not load project work packages.' },
+      },
+      'work-packages.work-package-get': {
+        404: { title: 'Work package not found', message: 'This work package no longer exists.' },
+        500: { title: 'Work package failed', message: 'Could not load the work package.' },
+      },
+      'work-packages.work-package-create': {
+        400: { title: 'Work package create failed', message: 'Please review the form and try again.' },
+        409: { title: 'Duplicate work package', message: 'A work package with those values already exists.' },
+        500: { title: 'Work package create failed', message: 'Could not create the work package.' },
+      },
+      'work-packages.work-package-update': {
+        400: { title: 'Work package update failed', message: 'Please review the form and try again.' },
+        404: { title: 'Work package not found', message: 'This work package no longer exists.' },
+        409: { title: 'Update conflict', message: 'The work package was updated elsewhere. Please refresh.' },
+        500: { title: 'Work package update failed', message: 'Could not update the work package.' },
+      },
+      'work-packages.work-package-delete': {
+        404: { title: 'Work package not found', message: 'This work package no longer exists.' },
+        409: { title: 'Delete blocked', message: 'This work package cannot be deleted right now.' },
+        500: { title: 'Work package delete failed', message: 'Could not delete the work package.' },
+      },
+      'work-packages.creation-defaults': {
+        404: { title: 'Defaults not found', message: 'Could not determine creation defaults.' },
+        500: { title: 'Defaults failed', message: 'Could not load creation defaults.' },
+      },
     };
 
     const matched = contextMessages[context]?.[status] ?? null;
@@ -175,6 +277,16 @@ export const apiMessagesConfig: ApiMessagesDataAccessConfig = {
     projectUpdateSuccessHandler,
     projectDeleteErrorHandler,
     projectDeleteSuccessHandler,
+    workPackageListErrorHandler,
+    workPackageListByProjectErrorHandler,
+    workPackageGetErrorHandler,
+    workPackageCreateErrorHandler,
+    workPackageCreateSuccessHandler,
+    workPackageUpdateErrorHandler,
+    workPackageUpdateSuccessHandler,
+    workPackageDeleteErrorHandler,
+    workPackageDeleteSuccessHandler,
+    workPackageCreationDefaultsErrorHandler,
   ],
   defaultHandler: defaultHandler,
 };

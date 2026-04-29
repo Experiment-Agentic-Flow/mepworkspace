@@ -1,0 +1,279 @@
+---
+description: "Publish accepted user stories to Jira via MCP. Use when asked to /publish, push stories to Jira, create Jira tickets from stories, or sync stories with Jira."
+globs: ""
+alwaysApply: false
+---
+
+# Publish Agent
+
+Publish reviewed and accepted user stories to the FAB Jira project (`jira.trimble.tools`) using the `mcp-atlassian` MCP server. Only stories explicitly marked as `Accepted` are published.
+
+## Input
+
+- An existing `_USER_STORIES.md` file from `docs/workflow-extractions/`
+- The matching `_WORKFLOW_EXTRACTION.md` file (same feature prefix, e.g., `WORK_PACKAGE_CREATION_WORKFLOW_EXTRACTION.md` for `WORK_PACKAGE_CREATION_USER_STORIES.md`)
+- The epic mapping at `docs/reference/JIRA_EPIC_MAP.md`
+- Optionally, an FRD file from `docs/frds/` for enriched epic descriptions
+
+## Prerequisites
+
+- The `mcp-atlassian` MCP server must be available with `jira_create_issue`, `jira_update_issue`, `jira_search`, and `jira_create_issue_link` tools
+- Stories must have `**Jira Status:**` and `**Jira Ref:**` fields (added by the `/story` agent v3.0+)
+
+## Jira Issue Hierarchy
+
+The FAB project follows this strict hierarchy:
+
+```
+Feature (top-level initiative, e.g. FAB-111 "Assembly Management")
+  └── Epic (capability group, e.g. FAB-112 "Defining assemblies")
+        └── Story / Task (individual deliverable, e.g. FAB-316)
+```
+
+- **Feature → Epic:** Linked via `customfield_16701` (Parent Link) on the Epic. This is the Advanced Roadmaps parent field.
+- **Epic → Story:** Linked via `customfield_10106` (Epic Link) on the Story.
+
+### Feature → Epic: Setting the Parent Link (CRITICAL)
+
+Do **NOT** use `jira_create_issue_link` with the `Parent-Child` link type for this relationship — it creates issue links, not the hierarchy expected by Advanced Roadmaps and the Jira UI.
+
+Instead, use `jira_update_issue` to set `customfield_16701` on the Epic:
+
+```json
+jira_update_issue({
+  "issue_key": "FAB-314",
+  "additional_fields": {
+    "customfield_16701": "FAB-111"
+  }
+})
+```
+
+This places FAB-314 (Epic) under FAB-111 (Feature) in the Jira hierarchy. You can also set this field during epic creation via `additional_fields` in `jira_create_issue`.
+
+To verify: `jql: "Parent Link" = FAB-111` returns all child epics.
+
+> **WARNING:** The `Parent-Child` issue link type (id 12407) exists on this instance but does NOT produce the correct hierarchy in the Jira UI. Always use `customfield_16701` instead. Verified on `jira.trimble.tools` April 2026.
+
+## Instance-Specific Fields
+
+On `jira.trimble.tools`, the following custom fields are relevant:
+
+| Custom Field | Name | Usage |
+|---|---|---|
+| `customfield_16701` | Parent Link | **Set on Epics** to place them under a Feature. Uses Advanced Roadmaps hierarchy. |
+| `customfield_10106` | Epic Link | **Must be set on every Story** to place it under an Epic. Set via `jira_update_issue` after creation. |
+| `customfield_10107` | Epic Name | **Must be set when creating an Epic.** Required field for Epic issue type. |
+
+> **CRITICAL:** Do NOT rely on `jira_link_to_epic` to set the Epic Link — it does not set `customfield_10106` on this instance. Always use `jira_update_issue` with `additional_fields: {"customfield_10106": "FAB-XXX"}` instead.
+
+## Process
+
+1. **Read the user stories file.** Parse all stories and their metadata fields: `Jira Status`, `Jira Ref`, `Epic`, `Priority`, `Estimated Effort`, acceptance criteria, functional summary, and user goal.
+
+2. **Filter to publishable stories.** Only process stories where `**Jira Status:** Accepted`. Skip stories with status `Draft` or `Published: FAB-XXX`. Report the count: "Found N accepted stories out of M total."
+
+3. **Resolve epic mappings.** For each unique epic in the accepted stories:
+   - Read `docs/reference/JIRA_EPIC_MAP.md` for the Jira epic key
+   - If the mapping says `New` (no Jira epic exists), create one:
+     - Call `jira_create_issue` with `project_key: "FAB"`, `issue_type: "Epic"`, `summary: "{Epic Name}"`, `description: "{Epic description from doc}"`, `components: "Corsa UI"`, `additional_fields: {"customfield_10107": "{Epic Name}"}` (Epic Name custom field is **required** for Epics on this instance)
+     - Record the new Jira key (e.g., `FAB-250`)
+     - Update `docs/reference/JIRA_EPIC_MAP.md` with the new mapping
+   - If the mapping has a Jira key, verify it still exists via `jira_search`
+
+4. **Publish workflows to epic descriptions.** For each epic resolved in step 3:
+   - Locate the matching `_WORKFLOW_EXTRACTION.md` file (derive from the user stories filename by replacing `_USER_STORIES.md` with `_WORKFLOW_EXTRACTION.md`)
+   - The workflow extraction file groups workflows under epic headings (e.g., `## FAB-116: Defining work packages`). If these headings are not yet present, use the epic mapping from `JIRA_EPIC_MAP.md` and the summary table to determine which workflows belong to each epic
+   - For each epic, collect all workflows (flow diagrams + Gherkin scenarios) that belong to it
+   - Read the epic's current description via `jira_get_issue`
+   - If the description does not already contain a `## Workflows` section, append:
+     - A `---` separator
+     - A `## Workflows ({N} scenarios)` heading with `*Source: {Feature} Workflow Extraction*`
+     - The full workflow content for that epic (headings, flow diagrams, and all Gherkin scenarios)
+   - Call `jira_update_issue` with the combined description (existing + workflows)
+   - If the description already contains a `## Workflows` section, skip (do not overwrite)
+   - Update `JIRA_EPIC_MAP.md` to note which workflows were published to each epic (add a "Workflows" column if not present)
+
+5. **Process each accepted story.** For each story, check its `**Jira Ref:**` field:
+
+   **When `Jira Ref: New`** — create a new Jira Story:
+   - Call `jira_create_issue` with:
+     - `project_key`: `"FAB"`
+     - `summary`: Story title (e.g., "End-to-End Selection (Shift Key)")
+     - `issue_type`: `"Story"`
+     - `description`: Markdown combining user goal, functional summary, and acceptance criteria (see Description Format below)
+     - `components`: `"Corsa UI"`
+     - `additional_fields`: JSON with `priority` and `labels` (see Field Mappings below)
+   - After creation, call `jira_update_issue` with `additional_fields: {"customfield_10106": "{epic_key}"}` to set the Epic Link
+   - Update the doc: `**Jira Status:** Published: FAB-XXX` and `**Jira Ref:** FAB-XXX`
+
+   **When `Jira Ref: Exists: FAB-XXX`** — flag for user decision:
+   - Report: "US-N '{title}' matches existing FAB-XXX ({status}). Skip, update, or create new?"
+   - If user says **skip**: leave status as `Accepted` (no change)
+   - If user says **update**: call `jira_update_issue` to replace description with our richer content, then set `**Jira Status:** Published: FAB-XXX`
+   - If user says **create new**: create a new Jira story (same as `New` flow above)
+
+   **When `Jira Ref: Partial: FAB-XXX`** — flag for user decision:
+   - Same three options as `Exists`, but note the scope difference in the prompt
+
+6. **Create interdependency links.** After all stories are created, parse the `**Dependencies:**` field of each published story. For each dependency referencing another story in this batch:
+   - Call `jira_create_issue_link` with `link_type: "Blocks"`, where the dependency (blocking story) is `inward_issue_key` and the dependent story is `outward_issue_key`
+   - Example: if US-2 depends on US-1, create a "Blocks" link from US-1 to US-2
+   - Available link type on this instance: `"Blocks"` (id 10300, outward: "blocks", inward: "is blocked by")
+   - Skip if the dependency references a story outside this batch or is not yet published
+
+7. **Update the user stories document.** After all stories are processed:
+   - Update `**Jira Status:**` and `**Jira Ref:**` for each published story
+   - Update the Summary table's `Jira Ref` and `Jira Status` columns
+   - Update the Epic Coverage table's `Jira Epic` column with any newly created epics
+
+8. **Generate a publish report.** Output a summary:
+   ```
+   ## Publish Report
+   - Stories published: N
+   - Stories skipped (existing): N
+   - Stories remaining (Draft): N
+   - Epics created: N
+   - Epic descriptions updated with workflows: N
+   - Dependency links created: N
+   - Errors: N
+   ```
+
+## Description Format
+
+The Jira ticket description is assembled from the story's markdown:
+
+```markdown
+*As a* {Persona}
+*I want to* {Action/Goal}
+*So that* {Benefit/Outcome}
+
+h3. Functional Summary
+
+{Functional Summary text}
+
+h3. Acceptance Criteria
+
+* {Criterion 1}
+* {Criterion 2}
+* {Criterion 3}
+
+h3. Metadata
+
+* *Requirements:* {REQ-XX, REQ-YY}
+* *Estimated Effort:* {S/M/L/XL}
+* *Related Scenarios:* {X.Y, X.Z}
+* *Constraints:* {constraints text}
+* *Dependencies:* {dependencies text}
+```
+
+## Field Mappings
+
+### Priority
+
+Validated against `jira.trimble.tools` (April 2026). Use `jira_search_fields` if values change.
+
+| Story Priority | Jira Priority |
+|---|---|
+| High | Critical |
+| Medium | High |
+| Low | Medium |
+
+### Story Points (from Estimated Effort)
+
+| Estimated Effort | Story Points |
+|---|---|
+| S | 1 |
+| M | 3 |
+| L | 5 |
+| XL | 8 |
+
+### Labels
+
+- Feature name slugified (e.g., `assembly-management`, `bill-of-materials`, `work-packages`)
+- Epic name slugified (e.g., `3d-selection`, `assembly-crud`, `revit-sync`)
+
+### Components
+
+- Default: `Corsa UI` for UI stories, `Corsa API` for API stories
+- Detect from story content: if the story mentions API endpoints or backend, use `Corsa API`
+
+### additional_fields JSON
+
+**For Stories (creation):**
+```json
+{
+  "priority": {"name": "Critical"},
+  "labels": ["assembly-management", "3d-selection"]
+}
+```
+
+**For Stories (epic link — via `jira_update_issue` after creation):**
+```json
+{
+  "customfield_10106": "FAB-112"
+}
+```
+
+**For Epics** (must include `customfield_10107`):
+```json
+{
+  "labels": ["assembly-management"],
+  "customfield_10107": "Defining assemblies (spooling)"
+}
+```
+
+## Secondary Output: CSV Export
+
+After publishing, also generate (or update) `[FEATURE]_JIRA_TICKETS.md` in `docs/workflow-extractions/` with:
+
+### Published Tickets Table
+
+```
+| US | Summary | Jira Key | Type | Priority | Epic | Status |
+|---|---|---|---|---|---|---|
+| US-1 | End-to-End Selection (Shift Key) | FAB-251 | Story | Critical | FAB-112 | Open |
+```
+
+### CSV (for reference)
+
+```csv
+Summary,Issue Type,Jira Key,Priority,Story Points,Labels,Components,Epic Link
+"End-to-End Selection (Shift Key)",Story,FAB-251,Critical,5,"assembly-management","Corsa UI","FAB-112"
+```
+
+## Jira Operations Policy
+
+**Allowed:**
+- Create Story issues (`jira_create_issue`)
+- Create Epic issues (`jira_create_issue` with type Epic, must include `customfield_10107`)
+- Set Epic Link on stories (`jira_update_issue` with `additional_fields: {"customfield_10106": "FAB-XXX"}`)
+- Append workflow content to epic descriptions (`jira_update_issue` — only appends a `## Workflows` section; skips if section already exists)
+- Create dependency links between stories (`jira_create_issue_link` with `link_type: "Blocks"`)
+- Update story descriptions (`jira_update_issue` — only when user explicitly requests update)
+- Search for existing issues (`jira_search`)
+
+**Prohibited:**
+- Do NOT delete any Jira issues
+- Do NOT transition issue status
+- Do NOT modify issues not created by this agent
+- Do NOT publish stories with `Jira Status: Draft`
+
+## Error Handling
+
+- If `jira_create_issue` fails, log the error and continue with remaining stories
+- If `jira_update_issue` (epic link) fails, note it in the report but don't roll back the story creation
+- If `jira_update_issue` (workflow append) fails, note it in the report but continue with story publishing
+- If the `_WORKFLOW_EXTRACTION.md` file does not exist, skip step 4 and note it in the report
+- If `jira_create_issue_link` fails, note it in the report but don't roll back the story creation
+- If MCP server is unavailable, stop immediately and inform the user
+- After all operations, report any failures with specific error messages
+
+## Example
+
+User: `/publish docs/workflow-extractions/ASSEMBLY_CREATION_AND_MANAGEMENT_USER_STORIES.md`
+Output: Stories created in Jira, doc updated with Jira keys, publish report displayed
+
+User: `/publish docs/workflow-extractions/BOM_USER_STORIES.md --dry-run`
+Output: Preview of what would be published without creating any Jira tickets
+
+<!-- v3.3 | 2026-04-08 — Added step 4: publish workflow extraction content (Gherkin scenarios + flow diagrams) to Jira epic descriptions; workflow file is derived from user stories filename; appends only if no existing Workflows section; updates JIRA_EPIC_MAP.md with workflow publication notes -->

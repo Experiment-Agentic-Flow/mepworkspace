@@ -14,13 +14,13 @@ import { canCaptureReturnUrl } from './guards/return-url.guard';
 import { menuType } from './menu/menu-type';
 import { MepCustomerComponent } from './mep-customer/mep-customer.component';
 
-//---
 import {
   ProjectDetailsPageComponent,
   ProjectEditorPageComponent,
   ProjectListPageComponent,
   ProjectWizardPageComponent,
 } from '@hcworkspace/fabui/projects/feature';
+import { provideWorkPackagesState } from '@hcworkspace/fabui/work-packages/data-access';
 import {
   DetachedBOMPanelComponent,
   //Viewer3DPageComponent,
@@ -154,6 +154,42 @@ export const appRoutes: Route[] = [
     },
   },
   {
+    path: 'work-packages',
+    loadComponent: () =>
+      import('@hcworkspace/fabui/work-packages/feature').then((m) => m.WorkPackagesComponent),
+    canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
+    title: 'Work Packages',
+    providers: [provideWorkPackagesState()],
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: false,
+        isApplicationIconInteractive: true,
+        isGainsightHidden: true,
+        isUserSettingsHidden: false,
+      },
+      isSidebarShown: true,
+      menuType: menuType.home,
+    },
+  },
+  {
+    path: 'projects/:projectId/work-packages',
+    loadComponent: () =>
+      import('@hcworkspace/fabui/work-packages/feature').then((m) => m.WorkPackagesByProjectComponent),
+    canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
+    title: 'Work Packages',
+    providers: [provideWorkPackagesState()],
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: false,
+        isApplicationIconInteractive: true,
+        isGainsightHidden: true,
+        isUserSettingsHidden: false,
+      },
+      isSidebarShown: true,
+      menuType: menuType.home,
+    },
+  },
+  {
     path: 'projects/:projectId',
     loadComponent: () => ProjectDetailsPageComponent,
     canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
@@ -233,6 +269,21 @@ export const appRoutes: Route[] = [
       isNavigationHidden: true,
       isMenuHidden: true,
       layout: 'minimal',
+    },
+  },
+  {
+    path: 'settings',
+    loadComponent: () => import('@hcworkspace/fabui/settings/feature').then((m) => m.SettingsPageComponent),
+    canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: false,
+        isApplicationIconInteractive: true,
+        isGainsightHidden: true,
+        isUserSettingsHidden: false,
+      },
+      isSidebarShown: true,
+      menuType: menuType.home,
     },
   },
   {

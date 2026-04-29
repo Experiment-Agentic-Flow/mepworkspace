@@ -6,7 +6,7 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { selectionInfo, SourceInfo } from './selection-model';
 import { de } from 'date-fns/locale';
 
-describe('CostcenterDialogueBoxComponent', () => {
+describe('SelectDialogComponent', () => {
   let component: SelectDialogComponent;
   let fixture: ComponentFixture<SelectDialogComponent>;
 
@@ -17,7 +17,7 @@ describe('CostcenterDialogueBoxComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         SelectDialogComponent,
@@ -34,78 +34,88 @@ describe('CostcenterDialogueBoxComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  describe('component creation', () => {
+    it('should create the component', () => { // COVERAGE_ONLY
+      expect(component).toBeTruthy();
+    });
   });
 
-  it("should init data", () => {
-    const costCenter = {
-      id : '1',
-      libraryId : "1",
-      name : "south",
-    }
+  describe('init', () => {
+    it('should initialize modal info when source data is provided', () => {
+      const costCenter = {
+        id : '1',
+        libraryId : "1",
+        name : "south",
+      }
 
-    const costLibrary = { id: '1', name: 'CL1' } as any;
-    let sourceInfo = new SourceInfo();
-    sourceInfo = { sourceId: '1', sourceName: "new", itemsSourceList: [{ dropdownName: 'costCenter', dropdownList: costLibrary.costCenter }], sourceItemCode: '1', sourceItemDescription: 'des' };
-    let data = {
-      sourceInfo: sourceInfo,
-      translationKeyPath: 'translate',
-      popupMessage: 'msg'
-    };
-    component.ngOnInit();
-    component.init(data);
+      const costLibrary = { id: '1', name: 'CL1' } as any;
+      let sourceInfo = new SourceInfo();
+      sourceInfo = { sourceId: '1', sourceName: "new", itemsSourceList: [{ dropdownName: 'costCenter', dropdownList: costLibrary.costCenter }], sourceItemCode: '1', sourceItemDescription: 'des' };
+      let data = {
+        sourceInfo: sourceInfo,
+        translationKeyPath: 'translate',
+        popupMessage: 'msg'
+      };
+      component.ngOnInit();
+      component.init(data);
 
-    costLibrary.costCenter = [costCenter];
-    sourceInfo = { sourceId: '1', sourceName: "new", itemsSourceList: [{ dropdownName: 'costCenter', dropdownList: costLibrary.costCenter }], sourceItemCode: '1', sourceItemDescription: 'des'  };
-    data = {
-      sourceInfo: sourceInfo,
-      translationKeyPath: 'translate',
-      popupMessage: 'msg'
-    };
-    component.init(data);
+      costLibrary.costCenter = [costCenter];
+      sourceInfo = { sourceId: '1', sourceName: "new", itemsSourceList: [{ dropdownName: 'costCenter', dropdownList: costLibrary.costCenter }], sourceItemCode: '1', sourceItemDescription: 'des' };
+      data = {
+        sourceInfo: sourceInfo,
+        translationKeyPath: 'translate',
+        popupMessage: 'msg'
+      };
+      component.init(data);
 
-    const item = {
-      code: '',
-      description: ''
-    };
-    sourceInfo = { sourceId: '1', sourceName: "new", itemsSourceList: [{ dropdownName: 'costCenter', dropdownList: costLibrary.costCenter }], sourceItemCode: item.code, sourceItemDescription: item.description }
-    data = {
-      sourceInfo: sourceInfo,
-      translationKeyPath: 'translate',
-      popupMessage: 'msg'
-    };
+      const item = {
+        code: '',
+        description: ''
+      };
+      sourceInfo = { sourceId: '1', sourceName: "new", itemsSourceList: [{ dropdownName: 'costCenter', dropdownList: costLibrary.costCenter }], sourceItemCode: item.code, sourceItemDescription: item.description }
+      data = {
+        sourceInfo: sourceInfo,
+        translationKeyPath: 'translate',
+        popupMessage: 'msg'
+      };
 
-    component.ngOnInit();
-    component.init(data);
-    expect(component.modalInfo).toEqual(sourceInfo);
-    expect(component.modalInfo.sourceItemCode).toEqual(item.code);
+      component.ngOnInit();
+      component.init(data);
+      expect(component.modalInfo).toEqual(sourceInfo);
+      expect(component.modalInfo.sourceItemCode).toEqual(item.code);
+    });
   });
 
-  it("should emit onCancel", () => {
-    const closeEmit = jest.spyOn(component.close, "emit");
-    component.onCancel();
-    expect(closeEmit).toHaveBeenCalled();
+  describe('onCancel', () => {
+    it('should emit close when cancel is called', () => {
+      const closeEmit = jest.spyOn(component.close, "emit");
+      component.onCancel();
+      expect(closeEmit).toHaveBeenCalled();
+    });
   });
 
-  it("onApply", () => {
-    const costLibrary = { id: '1', name: "cL", costCenters: [] } as any;
-    const item = {
-      code: '1',
-      description: 'des'
-    };
-    component.modalInfo = { sourceId: '1', sourceName: "new", itemsSourceList: [{ dropdownName: 'costCenter', dropdownList: costLibrary.costCenter }], sourceItemCode: item.code, sourceItemDescription: item.description }
+  describe('onApply', () => {
+    it('should emit applyClicked when apply is called', () => {
+      const costLibrary = { id: '1', name: "cL", costCenters: [] } as any;
+      const item = {
+        code: '1',
+        description: 'des'
+      };
+      component.modalInfo = { sourceId: '1', sourceName: "new", itemsSourceList: [{ dropdownName: 'costCenter', dropdownList: costLibrary.costCenter }], sourceItemCode: item.code, sourceItemDescription: item.description }
 
-    const spy = jest.spyOn(component.applyClicked, "emit");
-    component.onApply();
-    expect(spy).toHaveBeenCalled();
+      const spy = jest.spyOn(component.applyClicked, "emit");
+      component.onApply();
+      expect(spy).toHaveBeenCalled();
+    });
   });
 
-  it("should update cost center Id on select", () => {
-    component.dropdownSelectionInfo = [new selectionInfo()];
-    expect(component.dropdownSelectionInfo[0].selectedId).toBeUndefined();
+  describe('selectionChange', () => {
+    it('should update selectedId when selection changes', () => {
+      component.dropdownSelectionInfo = [new selectionInfo()];
+      expect(component.dropdownSelectionInfo[0].selectedId).toBeUndefined();
 
-    component.selectionChange(0, '1');
-    expect(component.dropdownSelectionInfo[0].selectedId).toEqual('1');
-  })
+      component.selectionChange(0, '1');
+      expect(component.dropdownSelectionInfo[0].selectedId).toEqual('1');
+    });
+  });
 });

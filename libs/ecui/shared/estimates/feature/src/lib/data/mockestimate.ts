@@ -6,7 +6,7 @@ import { WbsItem } from './WbsItem';
 import { WbsHierarchy } from './WbsHierarchy';
 import { WbsType } from './WbsType';
 import { CostItem } from './CostItem';
-import { Undefined, FormatParse } from  "@hcworkspace/ecui/utils-common";
+import { Undefined, FormatParse } from "@hcworkspace/ecui/utils-common";
 import { EstimateItem } from './EstimateItem';
 
 // Some real data exported from from winest
@@ -6013,7 +6013,9 @@ export class MockEstimate {
     let orderedItems = 0;
 
     for (let ix = 0; ix < jsonEstItems.length; ix++) {
-      if (jsonEstItems[ix].order) orderedItems++;
+      if (jsonEstItems[ix].order) {
+        orderedItems++;
+      }
     }
 
     if (orderedItems !== jsonEstItems.length) {
@@ -6040,7 +6042,9 @@ export class MockEstimate {
 
       estimateItems.push(estimateItem);
 
-      if (maxItems && estimateItems.length >= maxItems) break;
+      if (maxItems && estimateItems.length >= maxItems) {
+        break;
+      }
     }
 
     return estimateItems;
@@ -6053,10 +6057,11 @@ export class MockEstimate {
     const jsonWbsTypes = MockEstimate.getWbsTypes1();
     for (let i = 0; i < jsonWbsTypes.length; i++) {
       let flags: WbsTypeFlags = jsonWbsTypes[i].wbsTypeFlags;
-      if (flags & WbsTypeFlags.NoCodeField) 
+      if (flags & WbsTypeFlags.NoCodeField) {
         flags |= WbsTypeFlags.NameKey;
-      else 
+      } else {
         flags |= WbsTypeFlags.CodeKey;
+      }
 
       const wbsType = new WbsType(
         estimateId,
@@ -6080,8 +6085,11 @@ export class MockEstimate {
     const jsonWbsTypes = MockEstimate.getWbsTypes1();
     for (let i = 0; i < jsonWbsTypes.length; i++) {
       let flags: WbsTypeFlags = jsonWbsTypes[i].wbsTypeFlags;
-      if (flags & WbsTypeFlags.NoCodeField) flags |= WbsTypeFlags.NameKey;
-      else flags |= WbsTypeFlags.CodeKey;
+      if (flags & WbsTypeFlags.NoCodeField) {
+        flags |= WbsTypeFlags.NameKey;
+      } else {
+        flags |= WbsTypeFlags.CodeKey;
+      }
 
       const wbsType = new WbsType(
         estimateId,
@@ -6107,7 +6115,9 @@ export class MockEstimate {
       const wbsItem = new WbsItem(estimateId, FormatParse.getFormattedNumberText(jsonWbsItem.id, ''), jsonWbsItem.code, jsonWbsItem.name, '', FormatParse.getFormattedNumberText(parentId, ''));
 
       for (const prop in jsonWbsItem) {
-        if (jsonWbsItem.hasOwnProperty(prop)) wbsItem[prop] = jsonWbsItem[prop];
+        if (jsonWbsItem.hasOwnProperty(prop)) {
+          wbsItem[prop] = jsonWbsItem[prop];
+        }
       }
 
       wbsItems.push(wbsItem);
@@ -6145,7 +6155,9 @@ export class MockEstimate {
       const costItem = new CostItem(estimateId, FormatParse.getFormattedNumberText(jsonCostItem.id, ''));
 
       for (const prop in jsonCostItem) {
-        if (jsonCostItem.hasOwnProperty(prop)) costItem[prop] = jsonCostItem[prop];
+        if (jsonCostItem.hasOwnProperty(prop)) {
+          costItem[prop] = jsonCostItem[prop];
+        }
       }
 
       costItems.push(costItem);

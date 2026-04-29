@@ -4,6 +4,7 @@ import { ProjectsState, PROJECTS_FEATURE_KEY } from './projects.reducer';
 const getProjectsState = createFeatureSelector<ProjectsState>(PROJECTS_FEATURE_KEY);
 const getTCProjects = createSelector(getProjectsState, (state) => state.tcProjects);
 const getProjects = createSelector(getProjectsState, (state) => state.projects);
+const getLatestProjectColor = createSelector(getProjectsState, (state) => state.latestProjectColor);
 const getSelectedProject = createSelector(getProjectsState, (state) => state.selectedProject);
 const getSelectedProjectLoading = createSelector(getProjectsState, (state) => state.selectedProjectLoading);
 const getTotalProjectCount = createSelector(getProjectsState, (state) => state.totalProjectCount);
@@ -16,6 +17,7 @@ const getError = createSelector(getProjectsState, (state) => state.error);
 export const projectsQuery = {
   getTCProjects,
   getProjects,
+  getLatestProjectColor,
   getSelectedProject,
   getSelectedProjectLoading,
   getTotalProjectCount,

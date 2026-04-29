@@ -91,7 +91,7 @@ describe('DiscountMultiplierCellTemplateComponent', () => {
     it('should return true when price origin is user discounted', () => {
       const cell = {
         column: { dataField: 'discountMultiplier' },
-        data: { priceOrigin: PriceOrigin.UserDiscounted },
+        data: { priceOrigin: PriceOrigin.EstimateDiscounted },
       };
 
       const result = component.isCellManuallyChanged(cell);
@@ -102,7 +102,7 @@ describe('DiscountMultiplierCellTemplateComponent', () => {
     it('should return false when price origin is not user discounted', () => {
       const cell = {
         column: { dataField: 'discountMultiplier' },
-        data: { priceOrigin: PriceOrigin.UserDefined },
+        data: { priceOrigin: PriceOrigin.EstimatePriced },
       };
 
       const result = component.isCellManuallyChanged(cell);

@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
-import { FABUI_DESIGN_CORSA_API_URI } from '@hcworkspace/fabui-design/shared/util';
+import { FABUI_DESIGN_CORSA_API_URI, mockSearchResponse, SearchResponse } from '@hcworkspace/fabui-design/shared/util';
 import { delay, map, Observable, of } from 'rxjs';
 import { MOCK_PROJECTS, MOCK_TASKS, MOCK_WORKERS } from '../mock-database.data';
 import { Project, ProjectPriority, ProjectStatus } from '../models/project.model';
@@ -97,38 +97,21 @@ export class DataAccessService {
   getProjects(
     page: number = 1,
     pageSize: number = 100
-  ): Observable<{ projects: Project[]; totalCount: number; stats: ProjectAggregateStats }> {
+  ): Observable<SearchResponse<Project, ProjectAggregateStats>> {
     if (this.dataAccessFacade.mockDataMode()) {
-      // Simulate pagination with mock data
-      const startIndex = (page - 1) * pageSize;
-      const endIndex = startIndex + pageSize;
-      const paginatedProjects = MOCK_PROJECTS.slice(startIndex, endIndex);
+      const pageIndex = Math.max(0, page - 1);
 
-      // Calculate aggregate stats from ALL mock projects (not just this page)
       const totalActiveProjects = MOCK_PROJECTS.filter((p) => p.status === ProjectStatus.Active).length;
       const totalCompletion = MOCK_PROJECTS.reduce((sum, p) => sum + p.completion, 0);
       const totalAvgCompletion = MOCK_PROJECTS.length > 0 ? Math.round(totalCompletion / MOCK_PROJECTS.length) : 0;
 
-      // Simulate API call with slight delay
-      // console.log(`\nMockDataMode mode enabled - returning mock projects (page ${page}, pageSize ${pageSize})`);
-      return of({
-        projects: paginatedProjects,
-        totalCount: MOCK_PROJECTS.length,
-        stats: {
-          totalActiveProjects,
-          totalAvgCompletion,
-        },
-      }).pipe(delay(3000)); // 3 second delay to see skeleton screens
+      const response = mockSearchResponse<Project, ProjectAggregateStats>(MOCK_PROJECTS, pageIndex, pageSize, {
+        meta: { totalActiveProjects, totalAvgCompletion },
+      });
+
+      return of(response).pipe(delay(3000));
     } else {
-      // console.log(`\nMockDataMode mode disabled - calling real project/search endpoint (page ${page}, pageSize ${pageSize})`);
       const searchParams = {
-        // Optional params:
-        // status: undefined,
-        // priority: undefined,
-        // projectType: undefined,
-        // materialType: undefined,
-        // location: undefined,
-        // searchTerm: undefined,
         pagination: {
           page: page,
           pageSize: pageSize,
@@ -138,15 +121,21 @@ export class DataAccessService {
       };
       return this.httpClient.post<ProjectsSearchResponseDto>(`${this.corsaApiUri}/project/search`, searchParams).pipe(
         map((result) => {
-          const pagination = result.pagination;
+          const totalCount = result.pagination.totalCount;
+          const totalPages = pageSize > 0 ? Math.ceil(totalCount / pageSize) : 0;
+          const pageIndex = Math.max(0, page - 1);
           return {
-            projects: result.projects,
-            totalCount: pagination.totalCount,
-            stats: result.stats || {
-              totalActiveProjects: 0,
-              totalAvgCompletion: 0,
+            data: result.projects,
+            pagination: {
+              pageIndex,
+              pageSize,
+              totalItems: totalCount,
+              totalPages,
+              hasPrevious: pageIndex > 0,
+              hasNext: pageIndex < totalPages - 1,
             },
-          };
+            meta: result.stats || { totalActiveProjects: 0, totalAvgCompletion: 0 },
+          } as SearchResponse<Project, ProjectAggregateStats>;
         })
       );
     }
@@ -258,6 +247,21 @@ export class DataAccessService {
       // console.log('projectData =', projectData);
       // console.log('project =', validProject);
       return this.httpClient.post<Project>(`${this.corsaApiUri}/project`, validProject);
+    }
+  }
+
+  updateProject(id: string, projectData: Partial<Project>): Observable<Project> {
+    if (this.dataAccessFacade.mockDataMode()) {
+      const updatedProject: Project = {
+        ...projectData,
+        id,
+        lastModifiedAt: new Date(),
+        lastModifiedBy: 'current-user',
+      } as Project;
+      return of(updatedProject).pipe(delay(500));
+    } else {
+      const validProject = this.validateProjectData({ ...projectData });
+      return this.httpClient.patch<Project>(`${this.corsaApiUri}/project/${id}`, validProject);
     }
   }
 
