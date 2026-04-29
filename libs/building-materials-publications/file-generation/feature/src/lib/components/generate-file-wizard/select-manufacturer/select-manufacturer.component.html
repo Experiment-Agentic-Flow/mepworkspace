@@ -1,5 +1,12 @@
 <div class="select-manufacturer-container">
-  <h2 class="select-manufacturer-title">{{ title }}</h2>
+  <div class="select-manufacturer-title">
+    <h2 class="title">{{ title }}</h2>
+    @if (isFilterApplied()) {
+      <modus-wc-button color="primary" size="md" type="button" variant="borderless" (buttonClick)="resetFilters()">
+        Reset Filters
+      </modus-wc-button>
+    }
+  </div>
   <div class="select-manufacturer-content" [mepSpinner]="loading()" mepSpinnerSize="large">
     @if (!loading() && manufacturers()) {
       <div id="grid" class="grid-table">
@@ -15,10 +22,16 @@
           [scrolling]="{ useNative: false, showScrollbar: 'onHover' }"
           [selectedRowKeys]="[selectedValue()?.docSelectKey]"
           (onSelectionChanged)="manufacturerChanged($event)"
+          (onContentReady)="updateFilterAppliedState()"
         >
           <dxo-paging [pageSize]="gridPageSize"></dxo-paging>
           <dxo-sorting mode="single"></dxo-sorting>
-          <dxo-header-filter [visible]="true" [allowSearch]="true" [allowSelectAll]="false" height="345"></dxo-header-filter>
+          <dxo-header-filter
+            [visible]="true"
+            [allowSearch]="true"
+            [allowSelectAll]="false"
+            height="345"
+          ></dxo-header-filter>
           <dxo-scrolling mode="virtual"></dxo-scrolling>
           <dxo-selection mode="single"></dxo-selection>
 
@@ -40,7 +53,13 @@
             alignment="left"
             minWidth="225"
           ></dxi-column>
-          <dxi-column dataField="subtitle" caption="Subtitle" alignment="left" minWidth="170"></dxi-column>
+          <dxi-column
+            dataField="subtitle"
+            caption="Subtitle"
+            alignment="left"
+            minWidth="170"
+            [allowFiltering]="false"
+          ></dxi-column>
           <dxi-column dataField="manufacturerUCC" caption="UCC Number" alignment="left" minWidth="170"></dxi-column>
           <dxi-column dataField="tscZone" caption="TSC Zone" alignment="left" minWidth="150"></dxi-column>
           <dxi-column

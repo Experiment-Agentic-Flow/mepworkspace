@@ -92,4 +92,39 @@ describe('SelectManufacturerComponent', () => {
 
     expect(emitSpy).toHaveBeenCalledWith(manufacturer);
   });
+
+  it('should update is filter applied state on content ready', () => {
+    const gridInstanceMock = {
+      getCombinedFilter: jest.fn().mockReturnValue(['filter']),
+    };
+    component.dataGrid = { instance: gridInstanceMock } as any;
+
+    component.updateFilterAppliedState();
+
+    expect(component.isFilterApplied()).toBe(true);
+  });
+
+  it('should reset filters and update is filter applied state', () => {
+    const gridInstanceMock = {
+      clearFilter: jest.fn(),
+      clearSorting: jest.fn(),
+      getCombinedFilter: jest.fn().mockReturnValue(null),
+    };
+    component.dataGrid = { instance: gridInstanceMock } as any;
+
+    component.resetFilters();
+
+    expect(gridInstanceMock.clearFilter).toHaveBeenCalled();
+    expect(gridInstanceMock.clearSorting).toHaveBeenCalled();
+    expect(component.isFilterApplied()).toBe(false);
+  });
+
+  it('should safely return when resetting filters without grid instance', () => {
+    component.isFilterApplied.set(true);
+    component.dataGrid = undefined as any;
+
+    component.resetFilters();
+
+    expect(component.isFilterApplied()).toBe(true);
+  });
 });
