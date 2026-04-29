@@ -200,7 +200,7 @@ describe('KeyboardShortcutsComponent', () => {
     const hotkey: Hotkey = (toolHotkeyService.addOrReplaceHotkey as jest.Mock).mock.calls[
       (toolHotkeyService.addOrReplaceHotkey as jest.Mock).mock.calls.length - 1
     ][0];
-    expect(hotkey.allowIn).toBe([]);
+    expect(hotkey.allowIn).toStrictEqual([]);
   });
 
   it('should not prevent bubbling if the keybindings are Ctrl + V', () => {
