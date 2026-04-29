@@ -50,25 +50,6 @@ export class SettingsEffects {
     )
   );
 
-  updateWorkshop$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(SettingsActions.updateWorkshop),
-      mergeMap((action) =>
-        this.settingsService.updateWorkshop(action.id, action.workshop, action.apiMessagesContext).pipe(
-          map((workshop) => SettingsActions.updateWorkshopSuccess({ workshop })),
-          catchError((error) =>
-            of(
-              SettingsActions.updateWorkshopFailure({
-                error,
-                isConflict: this.isConflictError(error),
-              })
-            )
-          )
-        )
-      )
-    )
-  );
-
   patchWorkshopName$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SettingsActions.patchWorkshopName),

@@ -10,6 +10,9 @@ import { DistributorSummary } from '../../models/admin-assist-service/responses/
 import { CompanySummary } from '../../models/admin-assist-service/responses/company-summary.model';
 import { CompanySearchResults } from '../../models/admin-assist-service/responses/company-search-results.model';
 import { CompanyDetail } from '../../models/admin-assist-service/responses/company-detail.model';
+import { ExtractReport } from '../../models/admin-assist-service/requests/extract-report.model';
+import { ReportResults } from '../../models/admin-assist-service/responses/report-results.model';
+import { ExtractTypeEnum } from '../../models/admin-assist-service/enums/extract-type.enum';
 
 describe('AdminAssistEffects', () => {
   let actions$: Observable<any> | ReplaySubject<any>;
@@ -48,11 +51,18 @@ describe('AdminAssistEffects', () => {
     getCompanyDetail: jest.fn(),
     getDistributorSummary: jest.fn(),
     searchDistributorBranches: jest.fn(),
+    extractReport: jest.fn(),
   } as Partial<AdminAssistService>;
 
   const mockAdminAssistFacade = {
     distributorSummary$: of(null),
   } as Partial<AdminAssistFacade>;
+
+  const mockExtractReportRequest = {
+    extractType: ExtractTypeEnum.IntegratedDistributors,
+    pageNumber: 1,
+    pageSize: 2,
+  } as ExtractReport;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -66,7 +76,7 @@ describe('AdminAssistEffects', () => {
   });
 
   afterEach(() => {
-    jest.clearAllMocks(); 
+    jest.clearAllMocks();
   });
 
   it('should be created', () => {
@@ -90,7 +100,7 @@ describe('AdminAssistEffects', () => {
       });
 
       const result = emits[0];
-      
+
       expect(getDistributorSummarySpy).toHaveBeenCalled();
       expect(result).toBeInstanceOf(AdminAssistActions.ResetDistributorSummaryCache);
     });
@@ -235,6 +245,140 @@ describe('AdminAssistEffects', () => {
 
       expect(searchDistributorBranchesSpy).toHaveBeenCalled();
       expect(emits[0]).toStrictEqual(new AdminAssistActions.SearchDistributorBranchesFailure('Error'));
+    });
+  });
+
+  describe('extractReport$', () => {
+    it('should dispatch the ExtractReportSuccess action when extraction succeeds with a single page', () => {
+      actions$ = of(new AdminAssistActions.ExtractReport(mockExtractReportRequest));
+
+      const emits = [];
+      const adminAssistService = TestBed.inject(AdminAssistService);
+      const singlePageReport = {
+        resultSets: [
+          { fields: [], rows: [['row-1']] },
+        ],
+      } as ReportResults;
+
+      const extractReportSpy = jest.spyOn(adminAssistService, 'extractReport').mockReturnValue(of(singlePageReport));
+
+      const effect = TestBed.inject(AdminAssistEffects);
+      effect.extractReport$.subscribe((result) => {
+        emits.push(result);
+      });
+
+      expect(extractReportSpy).toHaveBeenCalledTimes(1);
+      expect(extractReportSpy).toHaveBeenCalledWith(mockExtractReportRequest);
+      expect(emits[0]).toStrictEqual(new AdminAssistActions.ExtractReportSuccess(singlePageReport));
+    });
+
+    it('should dispatch the ExtractReportSuccess action with merged rows when extraction has multiple pages', () => {
+      actions$ = of(new AdminAssistActions.ExtractReport(mockExtractReportRequest));
+
+      const emits = [];
+      const adminAssistService = TestBed.inject(AdminAssistService);
+
+      const firstPageReport = {
+        resultSets: [
+          { fields: [], rows: [['row-1'], ['row-2']] },
+        ],
+      } as ReportResults;
+
+      const secondPageReport = {
+        resultSets: [
+          { fields: [], rows: [['row-3']] },
+        ],
+      } as ReportResults;
+
+      const extractReportSpy = jest.spyOn(adminAssistService, 'extractReport')
+        .mockReturnValueOnce(of(firstPageReport))
+        .mockReturnValueOnce(of(secondPageReport));
+
+      const effect = TestBed.inject(AdminAssistEffects);
+      effect.extractReport$.subscribe((result) => {
+        emits.push(result);
+      });
+
+      expect(extractReportSpy).toHaveBeenCalledTimes(2);
+      expect(extractReportSpy).toHaveBeenNthCalledWith(1, mockExtractReportRequest);
+      expect(extractReportSpy).toHaveBeenNthCalledWith(2, {
+        ...mockExtractReportRequest,
+        pageNumber: 2,
+      });
+      expect(emits[0]).toStrictEqual(
+        new AdminAssistActions.ExtractReportSuccess({
+          ...secondPageReport,
+          resultSets: [
+            {
+              ...secondPageReport.resultSets[0],
+              rows: [['row-1'], ['row-2'], ['row-3']],
+            },
+          ],
+        } as ReportResults)
+      );
+    });
+
+    it('should dispatch the ExtractReportSuccess action with merged rows when extraction has multiple pages and the second page has more result sets than the first page', () => {
+      actions$ = of(new AdminAssistActions.ExtractReport(mockExtractReportRequest));
+
+      const emits = [];
+      const adminAssistService = TestBed.inject(AdminAssistService);
+
+      const firstPageReport = {
+        resultSets: [
+          { fields: [], rows: [['row-1'], ['row-2']] },
+        ],
+      } as ReportResults;
+
+      const secondPageReport = {
+        resultSets: [
+          { fields: [], rows: [['row-3']] },
+          { fields: [], rows: [['new-set-row-1']] },
+        ],
+      } as ReportResults;
+
+      const extractReportSpy = jest.spyOn(adminAssistService, 'extractReport')
+        .mockReturnValueOnce(of(firstPageReport))
+        .mockReturnValueOnce(of(secondPageReport));
+
+      const effect = TestBed.inject(AdminAssistEffects);
+      effect.extractReport$.subscribe((result) => {
+        emits.push(result);
+      });
+
+      expect(extractReportSpy).toHaveBeenCalledTimes(2);
+
+      expect(emits[0]).toStrictEqual(
+        new AdminAssistActions.ExtractReportSuccess({
+          ...secondPageReport,
+          resultSets: [
+            {
+              ...secondPageReport.resultSets[0],
+              rows: [['row-1'], ['row-2'], ['row-3']],
+            },
+            {
+              ...secondPageReport.resultSets[1],
+              rows: [['new-set-row-1']],
+            },
+          ],
+        } as ReportResults)
+      );
+    });
+
+    it('should dispatch the ExtractReportFailure action when extraction fails', () => {
+      actions$ = of(new AdminAssistActions.ExtractReport(mockExtractReportRequest));
+
+      const emits = [];
+      const adminAssistService = TestBed.inject(AdminAssistService);
+      const extractReportSpy = jest.spyOn(adminAssistService, 'extractReport').mockReturnValue(throwError('Error'));
+
+      const effect = TestBed.inject(AdminAssistEffects);
+      effect.extractReport$.subscribe((result) => {
+        emits.push(result);
+      });
+
+      expect(extractReportSpy).toHaveBeenCalled();
+      expect(emits[0]).toStrictEqual(new AdminAssistActions.ExtractReportFailure('Error'));
     });
   });
 

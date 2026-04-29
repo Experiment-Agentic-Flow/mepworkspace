@@ -33,7 +33,7 @@ describe('Company Setup Selectors', () => {
           showSpinner: true
         }
       };
-      
+
       const result = CompanySetupSelectors.selectShowSpinner(state);
       expect(result).toBe(true);
     });

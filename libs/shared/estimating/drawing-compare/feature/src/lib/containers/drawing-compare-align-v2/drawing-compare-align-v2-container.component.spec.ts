@@ -119,6 +119,8 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
       requestsInProgress$: EMPTY,
       orchestrateCopyAnnotations: jest.fn(),
       orchestrateCopyAnnotationsToNewDrawingsCompleted: jest.fn(),
+      createVersionDrawingHub: jest.fn(),
+      disconnectVersionDrawingHub: jest.fn(),
     } as any;
 
     keyboardShortcutConfig = MockService(GraphicalTakeoffKeyboardShortcutConfig, {
@@ -228,6 +230,17 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
     it('should set estimateId from selectedEstimateId$', () => {
       createComponent();
       expect(component.estimateId).toBe('selectedEstimate');
+    });
+
+    it('should call versionDrawingsApi.createVersionDrawingHub with the selectedEstimateId when selectedEstimateId$ emits', () => {
+      const estimatesApi = TestBed.inject(EstimatesApi);
+      const mockEstimateId = 'mock-estimate-id';
+      estimatesApi.selectedEstimateId$ = of(mockEstimateId);
+
+      createComponent();
+
+      expect(versionDrawingsApi.createVersionDrawingHub).toHaveBeenCalledTimes(1);
+      expect(versionDrawingsApi.createVersionDrawingHub).toHaveBeenCalledWith(mockEstimateId);
     });
   });
 
@@ -1278,6 +1291,16 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
       const nextSpy = jest.spyOn(component.unsubscribe$, 'next');
       component.ngOnDestroy();
       expect(nextSpy).toHaveBeenCalled();
+    });
+
+    it('should call versionDrawingsApi.disconnectVersionDrawingHub with the current estimateId', () => {
+      createComponent();
+      component.estimateId = 'mock-estimate-id';
+
+      component.ngOnDestroy();
+
+      expect(versionDrawingsApi.disconnectVersionDrawingHub).toHaveBeenCalledTimes(1);
+      expect(versionDrawingsApi.disconnectVersionDrawingHub).toHaveBeenCalledWith('mock-estimate-id');
     });
   });
 });

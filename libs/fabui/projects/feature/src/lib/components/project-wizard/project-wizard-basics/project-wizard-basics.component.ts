@@ -21,8 +21,7 @@ import { TDateISODateTime } from '@hcworkspace/fabui/shared/common/model';
 
 import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
 import { ModusWcFileDropzone } from '@trimble-oss/moduswebcomponents-angular';
-import { ColorPickerModule } from 'ngx-color-picker';
-import { filter, skip, take } from 'rxjs';
+import { filter, take } from 'rxjs';
 
 type BasicsFormGroup = FormGroup<{
   name: FormControl<string | null>;
@@ -45,14 +44,7 @@ type BasicsFormGroup = FormGroup<{
 @Component({
   selector: 'fabui-project-wizard-basics',
   standalone: true,
-  imports: [
-    CommonModule,
-    ReactiveFormsModule,
-    TranslocoModule,
-    ModusWcFileDropzone,
-    ColorPickerModule,
-    FabDatePickerComponent,
-  ],
+  imports: [CommonModule, ReactiveFormsModule, TranslocoModule, ModusWcFileDropzone, FabDatePickerComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
@@ -156,6 +148,7 @@ export class ProjectWizardBasicsComponent {
 
     effect(() => {
       const draft = this.project();
+      const suggestedProjectColor = this.suggestedProjectColor();
 
       // Set relevant Corsa Project info from the selected TC Project
       if (this.firstTime) {
@@ -214,7 +207,7 @@ export class ProjectWizardBasicsComponent {
           projectType: draft.projectType ?? null,
           materialType: draft.materialType ?? null,
           assignedShop: draft.assignedShop ?? null,
-          color: draft.color ?? this.form.controls.color.value ?? this.suggestedProjectColor() ?? null,
+          color: draft.color ?? suggestedProjectColor ?? this.projectColors[0].hex,
           projectPhoto: draft.projectPhoto ?? null,
         },
         { emitEvent: false }
@@ -337,13 +330,6 @@ export class ProjectWizardBasicsComponent {
 
   onColorChange(color: string): void {
     const value = (color ?? '').trim();
-    this.form.patchValue({
-      color: value || null,
-    });
-  }
-
-  onColorInput(event: Event): void {
-    const value = (event.target as HTMLInputElement | null)?.value?.trim() ?? '';
     this.form.patchValue({
       color: value || null,
     });

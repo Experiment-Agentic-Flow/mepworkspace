@@ -112,6 +112,7 @@
   "newDrawingList": {
     "versionTextFormat": "v{{versionNumber}}",
     "download": "Télécharger",
+    "restoreVersion": "Restaurer la version",
     "name": "Nom",
     "numberText": "Nombre",
     "versionText": "Version",
@@ -240,14 +241,31 @@
     "automateTakeoffProcessCompleted": "Processus de décollage automatisé terminé",
     "beta": "Bêta",
     "categories": {
-      "outletsAndReceptacles": "Prises et réceptacles",
-      "switchesAndSensors": "Interrupteurs et capteurs",
       "communications": "Communications",
+      "conduitsAndRaceways": "Conduits et chemins de roulement",
+      "controlsAndSensors": "Commandes et capteurs",
+      "dampers": "Amortisseurs",
+      "ductFittings": "Raccords de conduits",
+      "ducts": "Conduits",
       "fireAlarm": "Alarme incendie",
-      "lightingFixtures": "Panneaux d'urgence et de sortie",
+      "fireProtectionSystems": "Systèmes de protection contre l'incendie",
+      "insulation": "Isolation",
+      "lightingFixtures": "Luminaires",
+      "mechanicalEquipment": "Équipements mécaniques",
       "motorizedAndHVACEquipment": "Équipements motorisés et CVC",
       "motorsAndControls": "Moteurs et commandes",
-      "powerDistributionEquipment": "Équipement de distribution d'énergie"
+      "outletsAndReceptacles": "Prises et réceptacles",
+      "pipeFittings": "Raccords de tuyaux",
+      "pipes": "Tuyaux",
+      "plumbingFixtures": "Appareils de plomberie",
+      "powerDistributionEquipment": "Équipement de distribution d'énergie",
+      "security": "Sécurité",
+      "switchesAndSensors": "Interrupteurs et capteurs",
+      "tanksAndStorage": "Réservoirs et stockage",
+      "terminalUnits": "Unités terminales",
+      "trapsAndDrains": "Pièges et drains",
+      "uncategorized": "Non catégorisé",
+      "valves": "Vannes"
     }
   },
   "drawingAiScale": {
@@ -308,5 +326,12 @@
     "TrapsAndDrains": "Siphons et drains",
     "Valves": "Vannes",
     "Uncategorized": "Non classé"
+  },
+  "restoreDrawing": {
+    "title": "Restaurer la version",
+    "restoreWarning": "Restaurer une version déplace les annotations vers la version sélectionnée et enregistre la version actuelle comme un dessin distinct.",
+    "restoreContinueQuestion": "Voulez-vous vraiment continuer ?",
+    "cancel": "Annuler",
+    "submitButtonText": "Restaurer la version"
   }
 }

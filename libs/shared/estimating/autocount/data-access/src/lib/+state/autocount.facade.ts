@@ -53,6 +53,7 @@ export class AutocountFacade {
   pendingAIDetections$ = this.store.select(AutocountSelectors.getPendingAIDetections);
   doneAIDetections$ = this.store.select(AutocountSelectors.getDoneAIDetections);
   AISymbols = this.store.selectSignal(AutocountSelectors.getAISymbols);
+  AISymbolCategories = this.store.selectSignal(AutocountSelectors.getAISymbolCategories);
 
   drawResults$ = this.actions$.pipe(ofType(AutocountActions.drawResults));
 
@@ -242,5 +243,9 @@ export class AutocountFacade {
 
   patchAISymbols(aiSymbolsPatch: AISymbolsPatch) {
     this.store.dispatch(AutocountActions.patchAISymbols({ aiSymbolsPatch }));
+  }
+
+  loadAISymbolCategories() {
+    this.store.dispatch(AutocountActions.loadAISymbolCategories());
   }
 }

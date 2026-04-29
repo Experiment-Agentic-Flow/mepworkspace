@@ -69,6 +69,7 @@ export class CloseoutFacade {
   isBusy$ = this.store.select(closeoutQuery.getStatus);
 
   costAllocations = this.store.selectSignal(closeoutQuery.getCostAllocations);
+  takeoffTagIds = signal<string[]>([]);
 
   constructor(private store: Store<CloseoutPartialState>) {}
 

@@ -13,7 +13,13 @@
           be included in further processing.
         </div>
         <div slot="button">
-          <modus-wc-button color="tertiary" custom-class="cancel-btn" size="md" variant="outlined">
+          <modus-wc-button
+            color="tertiary"
+            custom-class="cancel-btn"
+            size="md"
+            variant="outlined"
+            (buttonClick)="downloadErrorReport()"
+          >
             <modus-wc-icon decorative="" size="sm" name="download"></modus-wc-icon>
             Download Failed Report (.xlsx)
           </modus-wc-button>
@@ -32,17 +38,17 @@
             <div class="stat-item">
               <modus-wc-icon name="master_data" size="sm" variant="solid"></modus-wc-icon>
               <span class="stat-label">Total Rows</span>
-              <span class="stat-value">{{ summary.inputTotal }}</span>
+              <span class="stat-value">{{ summary.inputTotal | number }}</span>
             </div>
             <div class="stat-item completed">
               <modus-wc-icon name="check_circle" size="sm" variant="solid"></modus-wc-icon>
               <span class="stat-label">Valid Rows</span>
-              <span class="stat-value">{{ summary.dataQualitySucceeded }}</span>
+              <span class="stat-value">{{ summary.dataQualitySucceeded | number }}</span>
             </div>
             <div class="stat-item failed">
               <modus-wc-icon name="cancel_circle" size="sm" variant="solid"></modus-wc-icon>
               <span class="stat-label">Invalid Rows</span>
-              <span class="stat-value">{{ summary.dataQualityFailed }}</span>
+              <span class="stat-value">{{ summary.dataQualityFailed | number }}</span>
             </div>
           </div>
         </div>
@@ -56,17 +62,17 @@
             <div class="stat-item">
               <modus-wc-icon name="master_data" size="sm" variant="solid"></modus-wc-icon>
               <span class="stat-label">Input Rows</span>
-              <span class="stat-value">{{ summary.outputTotal }}</span>
+              <span class="stat-value">{{ summary.dataQualitySucceeded | number }}</span>
             </div>
             <div class="stat-item completed">
               <modus-wc-icon name="check_circle" size="sm" variant="solid"></modus-wc-icon>
               <span class="stat-label">Successfully Transformed</span>
-              <span class="stat-value">{{ summary.transformationSucceeded }}</span>
+              <span class="stat-value">{{ summary.transformationSucceeded | number }}</span>
             </div>
             <div class="stat-item failed">
               <modus-wc-icon name="cancel_circle" size="sm" variant="solid"></modus-wc-icon>
               <span class="stat-label">Failed during Transformation</span>
-              <span class="stat-value">{{ summary.transformationFailed }}</span>
+              <span class="stat-value">{{ summary.transformationFailed | number }}</span>
             </div>
           </div>
         </div>

@@ -58,7 +58,7 @@ export class CostLibraryItemService extends CrudService {
   getItemsByIds(itemIds: string[]): Observable<ItemDto[]> {
     return this.client.post<ItemDto[]>(this.getApiUri('ItemsByIds'), itemIds);
   }
-  
+
   /**
    * Performs batch updates for cost library items using JSON Patch format,
    * processing a limited number of batches concurrently.
@@ -96,7 +96,7 @@ export class CostLibraryItemService extends CrudService {
     for (let i = 0; i < updateEntries.length; i += this.patchItemsMax) {
       const batchEntries = updateEntries.slice(i, i + this.patchItemsMax);
       const batchPatches = Object.fromEntries(batchEntries);
-      
+
       chunks.push({
         chunkIndex: batchIndex++,
         chunkSize: batchEntries.length,
@@ -104,20 +104,20 @@ export class CostLibraryItemService extends CrudService {
         errorMessage: null
       });
     }
-    
+
     // Create an array of Observables, one for each HTTP batch request
-    const batchRequestObservables: Observable<ItemsPatchChunk>[] = chunks.map(chunk => 
+    const batchRequestObservables: Observable<ItemsPatchChunk>[] = chunks.map(chunk =>
       this.client.patch<any>(this.apiUri, chunk.patches).pipe(
         map(_ => {
           // Return a new object representing the successful chunk result
-          return { ...chunk, errorMessage: null }; 
+          return { ...chunk, errorMessage: null };
         }),
         catchError(exception => {
           console.error(
-            `Batch update (chunk ${chunk.chunkIndex}) failed with exception: `, 
+            `Batch update (chunk ${chunk.chunkIndex}) failed with exception: `,
             exception
           );
-          
+
           // exception.error should contain the actual exception message from the backend
           const errorMessage : string = exception?.error?.toString() || exception?.message?.toString() || 'Batch update failed';
 
@@ -126,7 +126,7 @@ export class CostLibraryItemService extends CrudService {
         })
       )
     );
-    
+
     // Process the batchRequestObservables with the specified concurrencyLimit.
     // from() converts the array of Observables into a stream that emits each Observable.
     // mergeMap() subscribes to these Observables, but only up to `concurrencyLimit` at a time.

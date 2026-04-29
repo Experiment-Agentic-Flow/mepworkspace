@@ -23,14 +23,18 @@ export class MEPEstimateCustomPayload {
 
   loadFromString(payloadString: string) {
     const json = JSON.parse(payloadString);
-    if (json.misc)
+    if (json.misc) {
       Object.assign(this.misc, json.misc);
-    if (json.jobEstimate)
+    }
+    if (json.jobEstimate) {
       Object.assign(this.jobEstimate, json.jobEstimate);
-    if (json.client)
+    }
+    if (json.client) {
       Object.assign(this.client, json.client);
-    if (json.wbs)
+    }
+    if (json.wbs) {
       Object.assign(this.wbs, json.wbs);
+    }
   }
 
   toString(): string {

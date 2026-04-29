@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import { Actions, ofType } from '@ngrx/effects';
-import { take } from 'rxjs';
+import { BehaviorSubject, take } from 'rxjs';
 
 import * as FileProcessingActions from './file-processing.actions';
 import * as FileProcessingSelectors from './file-processing.selectors';
@@ -39,6 +39,27 @@ export class FileProcessingFacade {
   confirmCalculationsFailure$ = this.actions$.pipe(ofType(FileProcessingActions.confirmCalculationsFailure));
   getComparisonResultsSuccess$ = this.actions$.pipe(ofType(FileProcessingActions.getComparisonResultsSuccess));
   getComparisonResultsFailure$ = this.actions$.pipe(ofType(FileProcessingActions.getComparisonResultsFailure));
+  confirmTransformationSuccess$ = this.actions$.pipe(ofType(FileProcessingActions.confirmTransformationSuccess));
+  confirmTransformationFailure$ = this.actions$.pipe(ofType(FileProcessingActions.confirmTransformationFailure));
+  confirmComparisonSuccess$ = this.actions$.pipe(ofType(FileProcessingActions.confirmComparisonSuccess));
+  confirmComparisonFailure$ = this.actions$.pipe(ofType(FileProcessingActions.confirmComparisonFailure));
+  downloadTransformationErrorReportSuccess$ = this.actions$.pipe(
+    ofType(FileProcessingActions.downloadTransformationErrorReportSuccess)
+  );
+  downloadTransformationErrorReportFailure$ = this.actions$.pipe(
+    ofType(FileProcessingActions.downloadTransformationErrorReportFailure)
+  );
+
+  private readonly _comparisonApproved$ = new BehaviorSubject<boolean>(false);
+  readonly comparisonApproved$ = this._comparisonApproved$.asObservable();
+
+  dispatchComparisonApproved(): void {
+    this._comparisonApproved$.next(true);
+  }
+
+  clearComparisonApproved(): void {
+    this._comparisonApproved$.next(false);
+  }
 
   uploadFile(file: File, metadata: FileMetadata): void {
     this.store.dispatch(FileProcessingActions.uploadFile({ file, metadata }));
@@ -118,5 +139,16 @@ export class FileProcessingFacade {
 
   loadComparisonResults(fileId: string, pageNumber: number, pageSize: number, status?: string): void {
     this.store.dispatch(FileProcessingActions.getComparisonResults({ fileId, pageNumber, pageSize, status }));
+  }
+  confirmTransformation(fileId: string): void {
+    this.store.dispatch(FileProcessingActions.confirmTransformation({ fileId }));
+  }
+
+  confirmComparison(fileId: string): void {
+    this.store.dispatch(FileProcessingActions.confirmComparison({ fileId }));
+  }
+
+  downloadTransformationErrorReport(fileId: string): void {
+    this.store.dispatch(FileProcessingActions.downloadTransformationErrorReport({ fileId }));
   }
 }

@@ -35,7 +35,7 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
   @Output() deactivateDrawingCompare = new EventEmitter<{ success?: boolean; message: string }>();
   @Output() toggleSpinner = new EventEmitter<boolean>();
 
-  estimateId = null;
+  estimateId = '';
   manualAlignStep1Points: { x: number; y: number }[] = [];
   manualAlignStep2Points: { x: number; y: number }[] = [];
   isInManualAlignMode = false;
@@ -75,6 +75,7 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
 
     this.estimatesApi.selectedEstimateId$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedEstimateId: string) => {
       this.estimateId = selectedEstimateId;
+      this.versionDrawingsApi.createVersionDrawingHub(this.estimateId);
     });
 
     effect(() => {
@@ -473,6 +474,7 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
   }
 
   ngOnDestroy() {
+    this.versionDrawingsApi.disconnectVersionDrawingHub(this.estimateId);
     this.unsubscribe$.next();
   }
 }

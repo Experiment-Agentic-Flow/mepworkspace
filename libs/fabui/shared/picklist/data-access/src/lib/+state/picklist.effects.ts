@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { catchError, map, mergeMap, of } from 'rxjs';
 import * as PickListActions from './picklist.actions';
-import { PickListService } from '../services/picklist.services';
+import { PickListService } from '../services/picklist.service';
 
 @Injectable()
 export class PickListEffects {

@@ -29,7 +29,7 @@ describe('FormulasComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         TranslocoLocaleModule
@@ -51,64 +51,74 @@ describe('FormulasComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  describe('component creation', () => {
+    it('should create the component', () => { // COVERAGE_ONLY
+      expect(component).toBeTruthy();
+    });
   });
 
-  it('should add formula', () => {
-    component.addFormula();
+  describe('addFormula', () => {
+    it('should call addFormula when adding a formula', () => { // COVERAGE_ONLY
+      component.addFormula();
 
-    //TODO: change expect after add code to actually add a formula
+      //TODO: change expect after add code to actually add a formula
 
-    expect(component).toBeTruthy();
+      expect(component).toBeTruthy();
+    });
   });
 
-  it('resortedRows',()=> {
-    const formula = new Formula();
-    formula.id = '1';
-    formula.name = 'test',
-    formula.unit = 'acre'
+  describe('resortedRows', () => {
+    it('should copy sorted rows into allFormulas when resortedRows is called', () => {
+      const formula = new Formula();
+      formula.id = '1';
+      formula.name = 'test',
+      formula.unit = 'acre'
 
-    const formulas: Formula[] = [];
-    formulas.push(formula);
+      const formulas: Formula[] = [];
+      formulas.push(formula);
 
-    component.columnHeadersLogic.rows = formulas;
-    component.resortedRows('');
-    expect(component.allFormulas.length).toBeGreaterThanOrEqual(1);
+      component.columnHeadersLogic.rows = formulas;
+      component.resortedRows('');
+      expect(component.allFormulas.length).toBeGreaterThanOrEqual(1);
+    });
   });
 
-  it('delete Formula row',()=> {
-    const formula = new Formula();
-    formula.id = '1';
-    formula.name = 'test',
-    formula.unit = 'acre'
+  describe('deleteFormula', () => {
+    it('should call showSnackbar when deleting a formula', () => {
+      const formula = new Formula();
+      formula.id = '1';
+      formula.name = 'test',
+      formula.unit = 'acre'
 
-    const spy = spyOn(component, 'showSnackbar');
-    component.deleteFormula(formula);
-    expect(spy).toHaveBeenCalled();
+      const spy = spyOn(component, 'showSnackbar');
+      component.deleteFormula(formula);
+      expect(spy).toHaveBeenCalled();
+    });
   });
 
-  it('duplicate Formula', ()=> {
-    let variable = new Variable();
-    variable.id = '1';    
+  describe('duplicatedFormula', () => {
+    it('should add a duplicated formula when duplicatedFormula is called', () => {
+      let variable = new Variable();
+      variable.id = '1';
 
-    const formula = new Formula();
-    formula.id = '1';
-    formula.name = 'test',
-    formula.unit = 'acre'
-    formula.variables = [variable];    
+      const formula = new Formula();
+      formula.id = '1';
+      formula.name = 'test',
+      formula.unit = 'acre'
+      formula.variables = [variable];
 
-    const formula1 = new Formula();
-    formula1.id = '1';
-    formula1.name = 'Copy of test',
-    formula1.unit = 'acre'
-    formula1.variables = [variable]; 
+      const formula1 = new Formula();
+      formula1.id = '1';
+      formula1.name = 'Copy of test',
+      formula1.unit = 'acre'
+      formula1.variables = [variable];
 
-    component.allFormulas.push(formula);
-    component.allFormulas.push(formula1);
+      component.allFormulas.push(formula);
+      component.allFormulas.push(formula1);
 
-    component.duplicatedFormula(formula);
-    expect(component.allFormulas.length).toBe(3);
+      component.duplicatedFormula(formula);
+      expect(component.allFormulas.length).toBe(3);
+    });
   });
-  
+
 });

@@ -12,10 +12,10 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { ElementRef, provideZoneChangeDetection } from '@angular/core';
 
 
-describe('AddAssembliesHeaderComponent', () => {
+describe('EditAssembliesHeaderComponent', () => {
   let component: EditAssembliesHeaderComponent;
   let fixture: ComponentFixture<EditAssembliesHeaderComponent>;
-  
+
   const assembliesFacadeStub = <any>{
     addAssembly: (value: any) => {},
     get createdAssembly$() {
@@ -31,22 +31,22 @@ describe('AddAssembliesHeaderComponent', () => {
       return EMPTY;
     },
     loadAssembliesByLibraryId() {},
-    get uploadedImage$(){
+    get uploadedImage$() {
       return of("")
     },
-    get uploadedImageError$(){
+    get uploadedImageError$() {
       return of("")
     },
-    get deletedImage$(){
+    get deletedImage$() {
       return of(true);
     },
-    get error$(){
+    get error$() {
       return of("");
     },
-    get downloadedImage$(){
+    get downloadedImage$() {
       return of([]);
     },
-    get downloadedImageError$(){
+    get downloadedImageError$() {
       return of("");
     },
     get createAssemblyError$() {
@@ -72,7 +72,9 @@ describe('AddAssembliesHeaderComponent', () => {
 
   const routerStub = <any>{
     navigate() {},
-    get queryParams() { return of({ isNotFound: false }) },
+    get queryParams() {
+      return of({ isNotFound: false })
+    },
   };
 
   beforeEach(async() => {
@@ -85,10 +87,10 @@ describe('AddAssembliesHeaderComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
-        TranslocoLocaleModule, RouterTestingModule 
+        TranslocoLocaleModule, RouterTestingModule
       ],
       providers: [
         { provide: AssembliesFacade, useFactory: () => assembliesFacadeStub },
@@ -110,11 +112,13 @@ describe('AddAssembliesHeaderComponent', () => {
     component.library = library;
     fixture.detectChanges();
   });
-
-  it('should create', () => {
+  describe('component creation', () => {
+  it('should create', () => { // COVERAGE_ONLY
     expect(component).toBeTruthy();
   });
+  });
 
+  describe('setFile', () => {
   it('on set File', () => {
     component.setFile({ target: {} });
 
@@ -132,7 +136,9 @@ describe('AddAssembliesHeaderComponent', () => {
     expect(component.file).toBe(null);
     expect(component.showSnackbar).toBeTruthy();
   });
+  });
 
+  describe('setImageFile', () => {
   it('set Image file', () => {
     component.setImageFile({ target: {} });
     expect(component.file).toBeNull();
@@ -145,7 +151,21 @@ describe('AddAssembliesHeaderComponent', () => {
     component.setImageFile({ target: { files: file1 } });
     expect(component.file).toEqual(file1[0]);
   });
+  it('set Image file', () => {
+    component.setImageFile({ target: {} });
+    expect(component.file).toBeNull();
 
+    const file: FileList = { [0]: new File(new Array('hi'), 'NewFile.png'), length: 1, item: null };
+    component.setImageFile({ target: { files: file } });
+    expect(component.file).toBe(file[0]);
+
+    const file1: FileList = { [0]: new File(new Array('hi'), 'NewFile.doc'), length: 1, item: null };
+    component.setImageFile({ target: { files: file1 } });
+    expect(component.file).toEqual(file1[0]);
+  });
+  });
+
+  describe('ngOnInit', () => {
   it('get created assembly with ngOnInit', () => {
     const assembly = new AssemblyDto();
     assembly.id = '12';
@@ -193,8 +213,47 @@ describe('AddAssembliesHeaderComponent', () => {
     component.ngOnInit();
     expect(route).toHaveBeenCalled();
   })
+  it('else part of ngOnInit()', () => {
+    spyOnProperty(assembliesFacadeStub, 'uploadedImage$').and.returnValue(of(undefined) as any);
+    component.ngOnInit();
+    expect(component.assembly.imageId).toBeNull();
 
+    spyOnProperty(assembliesFacadeStub, 'deletedImage$').and.returnValue(of(undefined) as any);
+    component.ngOnInit();
 
+    component.assembly.imageId = "1234";
+    spyOnProperty(assembliesFacadeStub, 'downloadedImage$').and.returnValue(of(undefined) as any);
+    component.ngOnInit();
+    expect(component.assembly.imageId).toBeDefined();
+  });
+
+  //TODO: fix it
+  xit('should validate error', () => {
+    spyOnProperty(TestBed.inject(AssembliesFacade), 'createAssemblyError$').and.returnValue(throwError('error') as any);
+    const snackbarService = TestBed.inject(SnackbarService);
+    const spy = spyOn(snackbarService, 'show');
+    component.ngOnInit();
+    expect(component.showSnackbar).toBeTruthy();
+    expect(spy).toHaveBeenCalled();
+
+    spyOnProperty(TestBed.inject(AssembliesFacade), 'uploadedImageError$').and.returnValue(throwError('error') as any);
+    component.ngOnInit();
+    expect(component.showSnackbar).toBeTruthy();
+    expect(spy).toHaveBeenCalled();
+
+    spyOnProperty(TestBed.inject(AssembliesFacade), 'deletedImageError$').and.returnValue(throwError('error') as any);
+    component.ngOnInit();
+    expect(component.showSnackbar).toBeTruthy();
+    expect(spy).toHaveBeenCalled();
+
+    spyOnProperty(TestBed.inject(AssembliesFacade), 'downloadedImageError$').and.returnValue(throwError('error') as any);
+    component.ngOnInit();
+    expect(component.showSnackbar).toBeTruthy();
+    expect(spy).toHaveBeenCalled();
+  });
+  });
+
+  describe('assemblyNameEditingComplete', () => {
   it('should create assembly', () => {
     component.assembly = new Assembly();
     component.assembly.id = undefined;
@@ -206,13 +265,15 @@ describe('AddAssembliesHeaderComponent', () => {
     component.assemblyNameEditingComplete();
     expect(component.assembly.description).toEqual(component.assemblyNameLogic.value);
     expect(component.assembly.wbsItemsByCode).toBeDefined();
-    
+
     component.assembly.description = "Description";
     component.assemblyNameLogic.value = 'Description';
     component.assemblyNameEditingComplete();
     expect(component.assembly.description).toBeDefined();
   });
+  });
 
+  describe('createOrUpdateAssembly', () => {
   it('should update assembly', () => {
     component.assembly = new Assembly();
     component.assembly.id = '456';
@@ -233,7 +294,9 @@ describe('AddAssembliesHeaderComponent', () => {
     component.createOrUpdateAssembly();
     expect(spy).toHaveBeenCalled();
   });
+  });
 
+  describe('updateAssembly', () => {
   it('else part of updateAssembly', () => {
     component.assembly = new Assembly();
     component.assembly.id = '456';
@@ -271,7 +334,9 @@ describe('AddAssembliesHeaderComponent', () => {
     component.updateAssembly();
     expect(component.assembly.isNewAssembly).toBeTruthy();
   });
+  });
 
+  describe('assemblyCodeEditingComplete', () => {
   it('assemblyCodeEditingComplete', () => {
     component.assembly = new Assembly();
     component.assembly.id = '456';
@@ -285,7 +350,9 @@ describe('AddAssembliesHeaderComponent', () => {
     component.assemblyCodeEditingComplete();
     expect(spy).toHaveBeenCalled();
   })
+  });
 
+  describe('checkBoxClicked', () => {
   it('should check assembly items keys', () => {
     component.checkedAssemblyItemsKeys = ['1', '2', '3']
     component.checkBoxClicked('1');
@@ -298,7 +365,9 @@ describe('AddAssembliesHeaderComponent', () => {
     component.checkBoxClicked('0');
     expect(component.checkedAssemblyItemsKeys).toBe(undefined);
   })
+  });
 
+  describe('validateAssemblyNameBlur', () => {
   it('validate assembly name blur', () => {
     component.validateAssemblyNameBlur();
 
@@ -347,13 +416,17 @@ describe('AddAssembliesHeaderComponent', () => {
     component.validateAssemblyNameBlur();
     expect(component.assemblyNameLogic.hasError).toBeTruthy();
   });
+  });
 
+  describe('validateAssemblyNameKey', () => {
   it('validate assembly name key', () => {
     component.assemblyNameLogic.value = 'Test';
     component.validateAssemblyNameKey();
-    expect(component.assemblyNameLogic.hasError).toBeFalsy();  
+    expect(component.assemblyNameLogic.hasError).toBeFalsy();
+  });
   });
 
+  describe('validateAssemblyCodeKey', () => {
   it('validate assembly code key', () => {
     component.assemblyCodeLogic.value = '';
     component.validateAssemblyCodeKey();
@@ -367,7 +440,9 @@ describe('AddAssembliesHeaderComponent', () => {
     component.validateAssemblyCodeKey();
     expect(component.assemblyCodeLogic.hasError).toBeTruthy();
   });
+  });
 
+  describe('validateAssemblyCodeBlur', () => {
   it('validate assembly code blur', () => {
     component.assemblyCodeLogic.value = '';
     component.validateAssemblyCodeBlur();
@@ -383,8 +458,10 @@ describe('AddAssembliesHeaderComponent', () => {
     expect(component.assemblyCodeLogic.hasError).toBeTruthy();
     expect(component.assemblyCodeLogic.validateBlur()).toBeFalsy();
   });
+  });
 
-  it('setAssembly data', ()=> {
+  describe('setAssembly', () => {
+  it('setAssembly data', ()=> { // COVERAGE_ONLY
     const assembly = new Assembly();
     assembly.id = '1';
     assembly.code = '1';
@@ -400,95 +477,39 @@ describe('AddAssembliesHeaderComponent', () => {
     component.setAssembly = assembly;
     expect(component.assembly).toBeDefined();
   });
-
-  it('on set File', () => {
-    component.setFile({ target: {} });
-
-    component.file = 'file';
-    const file: FileList = { [0]: new File(new Array('hi'), 'NewFile.png'), length: 1, item: null };
-    component.setFile({ target: { files: file } });
-    expect(component.file).toBeDefined();
-
-    spyOnProperty(assembliesFacadeStub, 'uploadedImage$').and.returnValue(of("1234") as any);
-    const spy = spyOn(component.itemsLoaded, 'emit').and.callThrough();
-    component.ngOnInit();
-    expect(component.file).toBeDefined();
-    expect(spy).toHaveBeenCalled();
   });
 
-  it('should browse file', () => {
-    const event = { stopImmediatePropagation: () => {} } as MouseEvent;
-    const spy = spyOn(event, 'stopImmediatePropagation');
-    component.fileBrowse(event);
-    expect(spy).toHaveBeenCalled();
-    component.onAddImageDivClick(event);
+  describe('general', () => {
+    beforeEach(() => {
+      document.body.innerHTML = '<input id="file" />';
+    });
 
-    component.file = {};
-    component.fileBrowse(event);  // else path
-    component.onAddImageDivClick(event);
+    afterEach(() => {
+      document.body.innerHTML = '';
+    });
 
-    const service = TestBed.inject(CostLibraryAssemblyService);
-    let spy1 = spyOn(service, 'deleteImage').and.returnValue(of(true) as any);
-    component.fileRemove(event);
-    expect(component.file).toBeNull();
+    it('should browse file, handle onAddImageDivClick, and remove file', () => {
+      const event = { stopImmediatePropagation: () => {} } as MouseEvent;
+      const spy = spyOn(event, 'stopImmediatePropagation');
+      component.fileBrowse(event);
+      expect(spy).toHaveBeenCalled();
+      component.onAddImageDivClick(event);
 
-    spyOn(component.itemsLoaded, 'emit').and.callThrough();
-    spy1.and.returnValue(throwError('error'));
-    component.fileRemove(event);  // else path
-    expect(component.fileRemoved).toBeTruthy();
-    expect(component.showSnackbar).toBeTruthy();
-  });
-  
-  it('else part of ngOnInit()', () => {
-    spyOnProperty(assembliesFacadeStub, 'uploadedImage$').and.returnValue(of(undefined) as any);
-    component.ngOnInit();
-    expect(component.assembly.imageId).toBeNull();
+      component.file = {};
+      component.fileBrowse(event); // else path
+      component.onAddImageDivClick(event);
 
-    spyOnProperty(assembliesFacadeStub, 'deletedImage$').and.returnValue(of(undefined) as any);
-    component.ngOnInit();
+      const service = TestBed.inject(CostLibraryAssemblyService);
+      let spy1 = spyOn(service, 'deleteImage').and.returnValue(of(true) as any);
+      component.fileRemove(event);
+      expect(component.file).toBeNull();
 
-    component.assembly.imageId = "1234";
-    spyOnProperty(assembliesFacadeStub, 'downloadedImage$').and.returnValue(of(undefined) as any);
-    component.ngOnInit();
-    expect(component.assembly.imageId).toBeDefined();
-  });
-
-  //TODO: fix it
-  xit('should validate error', () => {
-    spyOnProperty(TestBed.inject(AssembliesFacade), 'createAssemblyError$').and.returnValue(throwError('error') as any);
-    const snackbarService = TestBed.inject(SnackbarService);
-    const spy = spyOn(snackbarService, 'show');
-    component.ngOnInit();
-    expect(component.showSnackbar).toBeTruthy();
-    expect(spy).toHaveBeenCalled();
-
-    spyOnProperty(TestBed.inject(AssembliesFacade), 'uploadedImageError$').and.returnValue(throwError('error') as any);
-    component.ngOnInit();
-    expect(component.showSnackbar).toBeTruthy();
-    expect(spy).toHaveBeenCalled();
-
-    spyOnProperty(TestBed.inject(AssembliesFacade), 'deletedImageError$').and.returnValue(throwError('error') as any);
-    component.ngOnInit();
-    expect(component.showSnackbar).toBeTruthy();
-    expect(spy).toHaveBeenCalled();
-
-    spyOnProperty(TestBed.inject(AssembliesFacade), 'downloadedImageError$').and.returnValue(throwError('error') as any);
-    component.ngOnInit();
-    expect(component.showSnackbar).toBeTruthy();
-    expect(spy).toHaveBeenCalled();
-  });
-
-  it('set Image file', () => {
-    component.setImageFile({ target: {} });
-    expect(component.file).toBeNull();
-
-    const file: FileList = { [0]: new File(new Array('hi'), 'NewFile.png'), length: 1, item: null };
-    component.setImageFile({ target: { files: file } });
-    expect(component.file).toBe(file[0]);
-
-    const file1: FileList = { [0]: new File(new Array('hi'), 'NewFile.doc'), length: 1, item: null };
-    component.setImageFile({ target: { files: file1 } });
-    expect(component.file).toEqual(file1[0]);
+      spyOn(component.itemsLoaded, 'emit').and.callThrough();
+      spy1.and.returnValue(throwError('error'));
+      component.fileRemove(event); // else path
+      expect(component.fileRemoved).toBeTruthy();
+      expect(component.showSnackbar).toBeTruthy();
+    });
   });
 
 });

@@ -8,7 +8,9 @@ describe('SharedUnitsFeatureModule', () => {
     }).compileComponents();
   });
 
-  it('should create', () => {
-    expect(new SharedUnitsFeatureModule()).toBeDefined();
+  describe('component creation', () => {
+    it('should create', () => { // COVERAGE_ONLY
+      expect(new SharedUnitsFeatureModule()).toBeDefined();
+    });
   });
 });

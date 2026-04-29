@@ -213,4 +213,12 @@ describe('AutocountApiService', () => {
       expect(autocountFacade.patchAISymbols).toHaveBeenCalledWith(aiSymbolsPatch);
     });
   });
+
+  describe('loadAISymbolCategories', () => {
+    it('should call loadAISymbolCategories on AutocountFacade', () => {
+      const api = TestBed.inject(AutocountApiService);
+      api.loadAISymbolCategories();
+      expect(autocountFacade.loadAISymbolCategories).toHaveBeenCalled();
+    });
+  });
 });
