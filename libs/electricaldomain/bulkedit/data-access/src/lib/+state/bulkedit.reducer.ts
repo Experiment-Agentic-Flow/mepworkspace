@@ -279,8 +279,6 @@ on(BulkEditActions.bulkChangeDeviceRowSuccess, (state, { ownerId, locationId, de
       : device
   );
   
-  console.log('bulkChangeDeviceRowSuccess:', { ownerId, locationId, deviceCombinationEntity, updatedDevices });
-  
   return {
     ...state,
     bulkProtectiveDevices: updatedDevices,
