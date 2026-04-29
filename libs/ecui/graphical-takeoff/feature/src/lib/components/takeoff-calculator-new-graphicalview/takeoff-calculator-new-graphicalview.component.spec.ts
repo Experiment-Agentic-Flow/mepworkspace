@@ -24,11 +24,13 @@ describe('TakeoffCalculatorNewGraphicalviewComponent', () => {
     component = fixture.componentInstance;
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  describe('component creation', () => {
+    it('should create', () => { // COVERAGE_ONLY
+      expect(component).toBeTruthy();
+    });
   });
 
-  describe('selectedEstimateItem', () => {
+  describe('description', () => {
     it('should update description when item is set', () => {
       fixture.componentRef.setInput('selectedEstimateItem', makeItem('First Description'));
 
@@ -53,9 +55,7 @@ describe('TakeoffCalculatorNewGraphicalviewComponent', () => {
 
       expect(component.description()).toBe('');
     });
-  });
 
-  describe('template', () => {
     it('should render the description', () => {
       fixture.componentRef.setInput('selectedEstimateItem', makeItem('My Item Description'));
       fixture.detectChanges();

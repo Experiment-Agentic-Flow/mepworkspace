@@ -80,12 +80,15 @@ describe(CosttypeService.name, () => {
     providers: [{ provide: CostLibraryConfig, useFactory: () => config }]
   }));
 
-  it('should be created', () => {
+  describe('component creation', () => {
+    it('should be created', () => { // COVERAGE_ONLY
     const service: CosttypeService = TestBed.inject(CosttypeService);
     expect(service).toBeTruthy();
+    });
   });
 
-  it('should check getAllCostTypes', () => {
+  describe('getAllCostTypes', () => {
+    it('should check getAllCostTypes', () => {
     const service: CosttypeService = TestBed.inject(CosttypeService);
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
@@ -107,9 +110,11 @@ describe(CosttypeService.name, () => {
     expect(results[0][1].name).toBe('code');
     expect(testRequest.request.method).toEqual('GET');
     expect(testRequest.request.url).toEqual(`${config.costLibraryURI}/costtypes/`);
+    });
   });
 
-  it('should check duplicateCostType', () => {
+  describe('duplicateCostType', () => {
+    it('should check duplicateCostType', () => {
     const service: CosttypeService = TestBed.inject(CosttypeService);
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
@@ -128,9 +133,11 @@ describe(CosttypeService.name, () => {
     expect(results[0].name).toBe('duplicate');
     expect(testRequest.request.method).toEqual('POST');
     expect(testRequest.request.url).toEqual(`${config.costLibraryURI}/costtypes/${costType.id}/duplicate`);
+    });
   });
 
-  it('should check getExisitingCostTypeData', () => {
+  describe('getExisitingCostTypeData', () => {
+    it('should check getExisitingCostTypeData', () => {
     const service: CosttypeService = TestBed.inject(CosttypeService);
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
@@ -165,9 +172,11 @@ describe(CosttypeService.name, () => {
 
     expect(testRequest2.request.method).toEqual('GET');
     expect(testRequest2.request.url).toEqual(`${config.costLibraryURI}/costtypes/ValidateCostTypeChange/${costType2.name}/${costType2.id}`);
+    });
   });
 
-  it('should check hardDeleteCostType', () => {
+  describe('hardDeleteCostType', () => {
+    it('should check hardDeleteCostType', () => {
     const service: CosttypeService = TestBed.inject(CosttypeService);
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
@@ -186,6 +195,7 @@ describe(CosttypeService.name, () => {
     expect(results[0].name).toBe('harddelete');
     expect(testRequest.request.method).toEqual('DELETE');
     expect(testRequest.request.url).toEqual(`${config.costLibraryURI}/costtypes/${costType.id}/hard`);
+    });
   });
 });
 
