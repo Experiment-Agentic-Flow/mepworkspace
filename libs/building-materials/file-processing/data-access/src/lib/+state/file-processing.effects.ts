@@ -263,4 +263,46 @@ export class FileProcessingEffects {
       )
     )
   );
+
+  downloadTransformationErrorReport$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileProcessingActions.downloadTransformationErrorReport),
+      exhaustMap(({ fileId }) =>
+        this.transformationService.downloadTransformationErrorReport(fileId).pipe(
+          map((response) => {
+            const blob = response.body;
+            if (blob) {
+              const contentDisposition = response.headers.get('content-disposition');
+              const filename = this.getFileNameFromDisposition(contentDisposition) ?? `transformation-errors-${fileId}.xlsx`;
+              const url = window.URL.createObjectURL(blob);
+              const link = document.createElement('a');
+              link.href = url;
+              link.download = filename;
+              link.click();
+              window.URL.revokeObjectURL(url);
+            }
+            return FileProcessingActions.downloadTransformationErrorReportSuccess();
+          }),
+          catchError((error) =>
+            of(
+              FileProcessingActions.downloadTransformationErrorReportFailure({
+                error: error?.message ?? 'Failed to download transformation error report',
+              })
+            )
+          )
+        )
+      )
+    )
+  );
+
+  getFileNameFromDisposition(disposition: string | null): string | null {
+    if (!disposition) {
+      return null;
+    }
+    const utf8Match = disposition.match(/filename\*\s*=\s*UTF-8''([^;]+)/i);
+    if (utf8Match?.[1]) {
+      return decodeURIComponent(utf8Match[1]);
+    }
+    return null;
+  }
 }
