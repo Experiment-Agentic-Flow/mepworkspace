@@ -1,8 +1,8 @@
 {
   "generatedAt": "2026-04-28T14:06:48.198Z",
   "source": "apps/fabui-design/docs/reference/modus-icons-fab-3d-viewer-toolbars.html",
-  "acceptedCount": 391,
-  "totalRows": 391,
+  "acceptedCount": 393,
+  "totalRows": 393,
   "decisions": [
     {
       "section": "fab-iframe-toolbar",
@@ -4618,6 +4618,26 @@
       "usage": "@trimble/fab-3d-viewer — alternate preset uses bare 'orbit' as the modus-wc-icon name",
       "files": [],
       "notes": "Mirror of tc-icon-orbit so both viewer presets resolve to the same Modus CSS glyph."
+    },
+    {
+      "section": "work-packages-filter-bar",
+      "functionality": "Prioritize / board view toggle",
+      "currentIcon": "kanban",
+      "selectedIcon": "kanban",
+      "selectedFrom": "explicit",
+      "usage": "fabui-work-packages-filter-bar board button when Modus icons set is new (modus-icon-kanban)",
+      "files": ["libs/fabui-design/work-packages/feature/src/lib/components/work-packages/filter-bar/work-packages-filter-bar.component.html"],
+      "notes": "Identity mapping so IconModeService applies --modus-icon-kanban mask in new mode."
+    },
+    {
+      "section": "work-packages-filter-bar",
+      "functionality": "Show/Hide columns",
+      "currentIcon": "square-split-horizontal",
+      "selectedIcon": "square-split-horizontal",
+      "selectedFrom": "explicit",
+      "usage": "fabui-work-packages-filter-bar column chooser when Modus icons set is new (modus-icon-square-split-horizontal)",
+      "files": ["libs/fabui-design/work-packages/feature/src/lib/components/work-packages/filter-bar/work-packages-filter-bar.component.html"],
+      "notes": "Identity mapping so IconModeService applies --modus-icon-square-split-horizontal mask in new mode."
     }
   ]
 }
