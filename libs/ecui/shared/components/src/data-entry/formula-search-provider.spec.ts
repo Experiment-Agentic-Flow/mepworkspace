@@ -1,6 +1,6 @@
-import { 
-  NameSearchProvider, NameSearchType, UnitSearchProvider, UnitSearchType, 
-  SuggestionSelection, PlaceSearchType, SearchProvider, 
+import {
+  NameSearchProvider, NameSearchType, UnitSearchProvider, UnitSearchType,
+  SuggestionSelection, PlaceSearchType, SearchProvider,
   CodeAndNameSearchProvider, CodeAndNameSearchType
 } from '@hcworkspace/ecui/ui-common'
 import { UnitDto } from "@hcworkspace/ecui/shared/units/data-access";

@@ -24,7 +24,7 @@ describe('ContentTreeComponent', () => {
 
   it('should work with checkboxes', () => {
     buildTree(ContentTreeState.Checkbox);
-    
+
     expect(component).toBeTruthy();
     expect(component.item.isChecked).toBeFalsy();
 
@@ -37,7 +37,7 @@ describe('ContentTreeComponent', () => {
     component.item.children.forEach(child => {
       if (child.isChecked) {
         count++;
-      } 
+      }
     });
     expect(count).toBe(component.item.children.length);
 

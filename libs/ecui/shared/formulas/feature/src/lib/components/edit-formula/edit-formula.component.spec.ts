@@ -54,10 +54,18 @@ describe('EditFormulaComponent', () => {
     };
 
     const formulaEngineServiceStub = <any>{
-      evaluateFormula() { return of([]); },
-      evaluateFormulas() { return of([]); },
-      validateFormula() { return of([]); },
-      validateFormulas() { return of([]); }
+      evaluateFormula() {
+        return of([]);
+      },
+      evaluateFormulas() {
+        return of([]);
+      },
+      validateFormula() {
+        return of([]);
+      },
+      validateFormulas() {
+        return of([]);
+      }
     };
 
     await TestBed.configureTestingModule({
@@ -70,7 +78,7 @@ describe('EditFormulaComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         TranslocoLocaleModule
@@ -96,9 +104,9 @@ describe('EditFormulaComponent', () => {
 
 
     component.allFormulas = [{ id: '1', name: 'Area', isDeleted: false, formulaMetaData: formulaMetaDataEmpty, formulaDefinition: 'Length * Width', unit: 'sqft', variables: [] },
-                             { id: '2', name: 'Formula 1', isDeleted: false, formulaMetaData: formulaMetaDataEmpty, formulaDefinition: 'Length * Width * Height', unit: 'cuyd', variables: [] }
-                             //{ id: '3', name: 'Area 2', isDeleted: false, formulaMetaData: formulaMetaDataEmpty, formulaDefinition: 'Length * Width', unit: 'sqft', variables: [ {name: 'Length'} as any, {name: 'Width'} as any ] }
-                            ];
+      { id: '2', name: 'Formula 1', isDeleted: false, formulaMetaData: formulaMetaDataEmpty, formulaDefinition: 'Length * Width * Height', unit: 'cuyd', variables: [] }
+      //{ id: '3', name: 'Area 2', isDeleted: false, formulaMetaData: formulaMetaDataEmpty, formulaDefinition: 'Length * Width', unit: 'sqft', variables: [ {name: 'Length'} as any, {name: 'Width'} as any ] }
+    ];
     component.formula = component.allFormulas[0];
 
     fixture.detectChanges();

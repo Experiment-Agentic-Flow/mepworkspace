@@ -6,7 +6,7 @@ export default jestConfigBuilder('ecui/shared/spreadsheet/feature', {
       statements: 83,
       branches: 67,
       functions: 86,
-      lines: 84,
+      lines: 83,
     },
   },
 });

@@ -6,11 +6,11 @@ import { takeUntil } from 'rxjs/operators';
 import { TranslocoService, TranslocoDirective, TranslocoPipe } from '@jsverse/transloco';
 import {
   WbsTypeClients,
-  WbsHierarchy, 
+  WbsHierarchy,
   WbsType,
   WbsLoadSaveService,
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import { 
+import {
   HierarchyLevel,
   WbsCreationComponentConsts,
   WbsHierarchySettings,
@@ -151,7 +151,7 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
             this.wbsLoadSave.clearUpdateWbsTypeFailed();
           }
         }
-        this.wbsLoadSave.clearUpdateWbsHierarchyFailed();          
+        this.wbsLoadSave.clearUpdateWbsHierarchyFailed();
       }
     });
 
@@ -227,7 +227,7 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
   beginEdit() {
     setTimeout(() => {
       if (this.wbsTypeNameInput != undefined && this.wbsTypeNameInput.input && this.wbsTypeNameInput.input.nativeElement) {
-        if(this.wbsTypeNameInput.input.nativeElement.setSelectionRange) {
+        if (this.wbsTypeNameInput.input.nativeElement.setSelectionRange) {
           const len = this.wbsTypeNameInput.input.nativeElement.value.length;
           this.wbsTypeNameInput.input.nativeElement.setSelectionRange(len, len);
           this.wbsTypeNameInput.input.nativeElement.focus();
@@ -378,14 +378,15 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
     const newWbsName = this.nameLogic.value.trim();
     if (this.wbsHierarchy.name !== newWbsName && !this.nameLogic.hasError) {
       const oldWbsName = this.wbsHierarchy.name;
-      
+
       patch.replace('/name', newWbsName);
       this.wbsHierarchy.name = newWbsName;
       //this.wbsTypeNotifier.itemsUpdated.emit({ wbsTypeId: this.wbsHierarchy.id, changeType: ChangeType.Update,  fieldName: FieldPath.nameof<WbsType>("name"), oldValue: oldWbsName, newValue: newWbsName});
 
-      // in case we trimmed of some spaces, update UI 
-      if (this.nameLogic.value != newWbsName)
+      // in case we trimmed of some spaces, update UI
+      if (this.nameLogic.value != newWbsName) {
         this.nameLogic.setValueDirect(newWbsName);
+      }
     }
     patch.replace('/isOnline', this.wbsHierarchy.isOnline);
     this.wbsLoadSave.updateWbsHierarchy(this.wbsHierarchy, patch);
@@ -399,11 +400,12 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
           const patchLevel = new JsonPatch();
           patchLevel.replace('/name', newWbsName);
           wbsType.name = newWbsName;
-          
+
           this.wbsLoadSave.updateWbsType(wbsType, patchLevel);
-          // in case we trimmed of some spaces, update UI 
-          if (level.nameLogic.value != newWbsName)
-            level.nameLogic.setValueDirect(newWbsName);          
+          // in case we trimmed of some spaces, update UI
+          if (level.nameLogic.value != newWbsName) {
+            level.nameLogic.setValueDirect(newWbsName);
+          }
         }
       }
     });
@@ -411,7 +413,7 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
 
   showSpaceAndScrollDown(value: boolean) {
   }
-  
+
   // Snackbar stuff
   public showSnackbar(messageId: string, actionType: SnackbarEntryActionType, messageType:SnackbarEntryMessageType, data: any) {
     this._snackbarService.show(

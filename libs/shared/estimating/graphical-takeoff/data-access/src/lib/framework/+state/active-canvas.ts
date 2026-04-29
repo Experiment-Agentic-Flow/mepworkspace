@@ -308,13 +308,9 @@ export default class ActiveCanvas {
 
   static addImageToBackgroundCanvas(image: fabric.Image) {
     ActiveCanvas.backgroundCanvas.add(image);
-    // Ensure the image is behind any other objects already on the canvas (e.g. OCR search highlights).
-    ActiveCanvas.backgroundCanvas.sendToBack(image);
   }
 
-  static removeObjectsFromBackgroundCanvas() {
-    // Only remove image objects — other decorations (e.g. OCR search highlight rects) should
-    // survive a background re-render triggered by pan/zoom so they don't need to be re-added.
+  static removeImageObjectsFromBackgroundCanvas() {
     const imagesToRemove = ActiveCanvas.backgroundCanvas
       .getObjects()
       .filter((obj) => obj.type === 'image') as fabric.Image[];

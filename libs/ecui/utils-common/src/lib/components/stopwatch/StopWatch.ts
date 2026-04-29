@@ -3,7 +3,7 @@ export class StopWatch {
   private timeEnd: number;
   private mark: string;
 
-  static log(message: string)  {
+  static log(message: string) {
     StopWatch.logWithTime(new Date(Date.now()), message);
   }
 

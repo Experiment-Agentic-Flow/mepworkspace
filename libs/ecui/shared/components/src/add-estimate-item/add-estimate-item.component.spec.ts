@@ -58,10 +58,10 @@ describe('AddEstimateItemComponent', () => {
   let fixture: ComponentFixture<AddEstimateItemComponent>;
 
   const costLibraryServiceStub = <any>{
-    getCostLibrariesWithCostCenters(){
+    getCostLibrariesWithCostCenters() {
       return of([]);
     },
-    getCostLibraryAssemblies(){
+    getCostLibraryAssemblies() {
       return of([]);
     }
   };
@@ -158,7 +158,7 @@ describe('AddEstimateItemComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         RouterTestingModule.withRoutes([
@@ -464,7 +464,7 @@ describe('AddEstimateItemComponent', () => {
     component.costLibraries.push(costLibrary);
     component.browsingForItemsOrAssemblies = AddEstimateBrowseType.Item;
     component.selectedCostLibraryId = '1';
-    
+
     const wbsHierarchy = WbsHierarchy.createSimpleHierarchy('code test');
     const lowestWbsType = wbsHierarchy.wbsTypes.last();
     const wbs = new WbsItem();
@@ -477,7 +477,7 @@ describe('AddEstimateItemComponent', () => {
 
     component.wbsHierarchies = [wbsHierarchy];
     component.browsingByWbsHierarchy = wbsHierarchy;
-    
+
     let itemDto = new ItemDto();
     itemDto.libraryId = '1';
     itemDto.id = '1';
@@ -649,7 +649,7 @@ describe('AddEstimateItemComponent', () => {
     component.browserListItemDoubleClick(item);
     expect(component.takeoffList.length).toBe(0);
   });
-  
+
   it('should Add Item to Takeoff list on drag and dropping an item from cost library pane', () => {
     const item = new BrowserListItem();
     item.code = 'Item 1';
@@ -677,7 +677,7 @@ describe('AddEstimateItemComponent', () => {
     } as DragEvent);
     expect(component.takeoffList.length).toBe(1);
   });
-  
+
   it('should allow multiple selection and Add Item to Takeoff list on drag and dropping the list from cost library pane', () => {
     let event = { key: KeyboardEventKey.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
     const index: number = undefined;
@@ -1129,7 +1129,7 @@ describe('AddEstimateItemComponent', () => {
     component.searchText = 'code';
 
     component.onSearchGo();
-    expect(component.displayedItemsOrAssemblies.length).toBe(2+1);
+    expect(component.displayedItemsOrAssemblies.length).toBe(2 + 1);
     const wbsItem = new BrowserListWbsItem();
     wbsItem.id = '1';
     wbsItem.wbsItemDto.workBreakDownTypeId = '2';
@@ -1162,7 +1162,7 @@ describe('AddEstimateItemComponent', () => {
     assemblyDto1.libraryId = '1';
     assemblyDto1.id = '2';
     assemblyDto1.description = "new";
-   
+
     assemblyDto1.workBreakDownIds = { ['wbs']: 'wbs' };
     assemblyDto1.members = [new AssemblyMember()];
 
@@ -1228,7 +1228,7 @@ describe('AddEstimateItemComponent', () => {
     component.onSearchClear();
     expect(component.searchText).toBe("");
     expect(component.takeoffList.length).toBe(1);
-    
+
     component.browseByWbsHierarchyId = "123";
     component.searchText = "test";
     component.singleSelectFromItemsOnly = true;
@@ -1257,9 +1257,9 @@ describe('AddEstimateItemComponent', () => {
     wbsHierarchy.wbsTypeClient = WbsTypeClients.estimate;
     wbsHierarchy.clientId = "test";
     component.initializeFromWbsHierarchies([wbsHierarchy]);
-    expect(component.allWbsItems.length).toBe(0);    
+    expect(component.allWbsItems.length).toBe(0);
   });
-  
+
 
   it('lookupItemByIdAndClone', () => {
     let itemFound: ItemDto;
@@ -1517,7 +1517,7 @@ describe('AddEstimateItemComponent', () => {
     component.browsingForItemsOrAssemblies = AddEstimateBrowseType.Assembly;
     component.onBrowseForAssemblies();
 
-    component.selectedWbsItem = new BrowserListWbsItem(); 
+    component.selectedWbsItem = new BrowserListWbsItem();
     component.onBrowseForAssemblies();
     expect(component.browsingForItemsOrAssemblies).toEqual(AddEstimateBrowseType.Assembly);
 
@@ -1952,7 +1952,7 @@ describe('AddEstimateItemComponent', () => {
     assemblyBrowserListItem.workBreakDownIds = undefined;
     result = component.getItemsOrAssembliesByWbsItem([assemblyBrowserListItem], "CSI", browserlistWbsItem)
     expect(result.length).toBe(0);
-  });  
+  });
 
   it('should compareBrowserListItems', () => {
 
@@ -1978,9 +1978,9 @@ describe('AddEstimateItemComponent', () => {
     expect(result).toBe(0);
 
     component.flatWbsItems = [
-        new BrowserListWbsItem(new WbsItem({id: "test1", code: "test1-code", name: "test1-name"} as WbsItemDto)), 
-        new BrowserListWbsItem(new WbsItem({id: "test2", code: "test2-code", name: "test2-name"} as WbsItemDto))];    
-    
+      new BrowserListWbsItem(new WbsItem({id: "test1", code: "test1-code", name: "test1-name"} as WbsItemDto)),
+      new BrowserListWbsItem(new WbsItem({id: "test2", code: "test2-code", name: "test2-name"} as WbsItemDto))];
+
     elem1.workBreakDownIds = { Test: "test1"};
     elem2.workBreakDownIds = { };
     result = component.compareBrowserListItems(elem1, elem2, "Test");
@@ -1996,11 +1996,11 @@ describe('AddEstimateItemComponent', () => {
     result = component.compareBrowserListItems(elem1, elem2, "Test");
     expect(result).toBe(-1);
 
-    component.flatWbsItems[1].code = component.flatWbsItems[0].code; 
-    component.flatWbsItems[1].wbsItemDto.name = component.flatWbsItems[0].name; 
+    component.flatWbsItems[1].code = component.flatWbsItems[0].code;
+    component.flatWbsItems[1].wbsItemDto.name = component.flatWbsItems[0].name;
     result = component.compareBrowserListItems(elem1, elem2, "Test");
     expect(result).toBe(0);
-  });  
+  });
 
   it('should insertWbsHeaderListItems', () => {
 
@@ -2012,22 +2012,22 @@ describe('AddEstimateItemComponent', () => {
     elem1.workBreakDownIds = { Test: "test1"};
     elem2.workBreakDownIds = { Test: "test2"};
     let wbses = [
-      new BrowserListWbsItem(new WbsItem({id: "test1", code: "test1-code", name: "test1-name"} as WbsItemDto)), 
-      new BrowserListWbsItem(new WbsItem({id: "test2", code: "test2-code", name: "test2-name"} as WbsItemDto))    
+      new BrowserListWbsItem(new WbsItem({id: "test1", code: "test1-code", name: "test1-name"} as WbsItemDto)),
+      new BrowserListWbsItem(new WbsItem({id: "test2", code: "test2-code", name: "test2-name"} as WbsItemDto))
     ];
 
     let wbsType = new WbsType();
     wbsType.code = "Test";
     let result = component.insertWbsHeaderListItems([elem1, elem2], wbses, wbsType);
     expect(result.length).toBe(4);
-  });  
+  });
 
   it('should searchWbsItem', () => {
     let children = [
-      new BrowserListWbsItem(new WbsItem({id: "test1", code: "test1-code", name: "test1-name"} as WbsItemDto)), 
-      new BrowserListWbsItem(new WbsItem({id: "test2", code: "test2-code", name: "test2-name"} as WbsItemDto))    
+      new BrowserListWbsItem(new WbsItem({id: "test1", code: "test1-code", name: "test1-name"} as WbsItemDto)),
+      new BrowserListWbsItem(new WbsItem({id: "test2", code: "test2-code", name: "test2-name"} as WbsItemDto))
     ];
-    let wbs = new BrowserListWbsItem(new WbsItem({id: "test0", code: "test0-code", name: "test0-name"} as WbsItemDto)); 
+    let wbs = new BrowserListWbsItem(new WbsItem({id: "test0", code: "test0-code", name: "test0-name"} as WbsItemDto));
     wbs.children = children;
 
     component.flatWbsItems = [wbs];
@@ -2041,33 +2041,33 @@ describe('AddEstimateItemComponent', () => {
 
     searchState.searchInputText = "test";
     result = component.wbsItemsBrowser.searchWbsItems(searchState);
-    
+
     expect(component.wbsItemsBrowser.displayedWbsItems[0].children.length).toBe(2);
 
     searchState.searchInputText = "test1";
     result = component.wbsItemsBrowser.searchWbsItems(searchState);
-    expect(component.wbsItemsBrowser.displayedWbsItems[0].children.length).toBe(1);    
-  });  
+    expect(component.wbsItemsBrowser.displayedWbsItems[0].children.length).toBe(1);
+  });
 
   it('should noneWbsTypeHierarchy', () => {
     let result = component.wbsItemsBrowser.createNoneWbsHierarchy();
-    expect(result.id).toBe("~I-am-the-none-id~");    
-  });  
+    expect(result.id).toBe("~I-am-the-none-id~");
+  });
 
   it('should selectedCostLibraryIdWithCostCenter', () => {
     component.selectedCostLibraryIdWithCostCenter = "";
     let result = component.selectedCostLibraryIdWithCostCenter;
-    expect(result).toBe("");    
+    expect(result).toBe("");
 
     component.selectedCostLibraryIdWithCostCenter = "test";
     result = component.selectedCostLibraryIdWithCostCenter;
-    expect(result).toBe("test");    
-    
+    expect(result).toBe("test");
+
     component.selectedCostLibraryIdWithCostCenter = "test@here";
     result = component.selectedCostLibraryIdWithCostCenter;
-    expect(result).toBe("test@here");    
+    expect(result).toBe("test@here");
 
-  });  
+  });
 
 
   it("should wbsHierarchyUpdated$", () => {
@@ -2084,7 +2084,7 @@ describe('AddEstimateItemComponent', () => {
 
   it("should wbsTypeUpdated$", () => {
     const spy = spyOn(component, "wbsTypeChangeNotified").and.callThrough();
-    const wbsHierarchy = WbsHierarchy.createSimpleHierarchy("code test");    
+    const wbsHierarchy = WbsHierarchy.createSimpleHierarchy("code test");
     const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
     const update = {wbsType: wbsHierarchy.wbsTypes[0], patch: new JsonPatch()};
     update.patch.replace("name", "hello");
@@ -2096,7 +2096,7 @@ describe('AddEstimateItemComponent', () => {
 
   it("should wbsItemUpdated$", () => {
     const spy = spyOn(component, "wbsItemChangeNotified").and.callThrough();
-    const wbsHierarchy = WbsHierarchy.createSimpleHierarchy("code test");    
+    const wbsHierarchy = WbsHierarchy.createSimpleHierarchy("code test");
     const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
     const update = {wbsItem: wbsHierarchy.wbsTypes[0].wbsItems[0], patch: new JsonPatch()};
     update.patch.replace("name", "hello");
@@ -2108,7 +2108,7 @@ describe('AddEstimateItemComponent', () => {
 
   it("should wbsHierarchyDeleted$", () => {
     const spy = spyOn(component, "wbsHierarchyChangeNotified").and.callThrough();
-    const wbsHierarchy = WbsHierarchy.createSimpleHierarchy("code test");    
+    const wbsHierarchy = WbsHierarchy.createSimpleHierarchy("code test");
     const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
     const deletedId = wbsHierarchy.id;
 
@@ -2119,14 +2119,14 @@ describe('AddEstimateItemComponent', () => {
 
   it("should wbsItemDeleted$", () => {
     const spy = spyOn(component, "wbsItemChangeNotified").and.callThrough();
-    const wbsHierarchy = WbsHierarchy.createSimpleHierarchy("code test");    
+    const wbsHierarchy = WbsHierarchy.createSimpleHierarchy("code test");
     const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
     const deleted = { wbsTypeId: wbsHierarchy.wbsTypes[0].id, wbsItemId: wbsHierarchy.wbsTypes[0].wbsItems[0].id };
 
     spyOnProperty(wbsLoadSaveStub, "wbsItemDeleted$", "get").and.returnValue(of(deleted) as any);
     component.wbsLoadSaveSetup();
     expect(spy).toHaveBeenCalled();
-  });  
+  });
 
 
   afterAll(() => {

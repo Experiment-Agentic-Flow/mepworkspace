@@ -120,7 +120,9 @@ describe(CostLibrariesEffects.name, () => {
 
       const createdCostLibraryResponse = cold('a', { a: <any>{ id: 'costLibrary-id' } });
       jest.spyOn(serviceStub, 'createCostLibrary').mockImplementation((costLibrary) => {
-        if (costLibrary.id === 'costLibrary-id') return createdCostLibraryResponse as Observable<CostLibraryCreateDto>;
+        if (costLibrary.id === 'costLibrary-id') {
+          return createdCostLibraryResponse as Observable<CostLibraryCreateDto>;
+        }
       });
 
       actions = hot('-a', { a: new CreateCostLibrary(<any>{ id: 'costLibrary-id' }) });

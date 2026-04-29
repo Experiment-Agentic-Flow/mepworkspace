@@ -14,24 +14,34 @@ describe('FindCommandExecuter', () => {
   beforeEach(() => {
     findState = new FindState(undefined);
     executer = new FindCommandExecuter(findState);
-    findState.getCellTextAt = (r: number, c: number) => { return "rowcol" + r + c}
-    findState.getRowCount = () => { return 2};
-    findState.getColumnCount = () => { return 2};
-    findState.getFindStartAt = () => { return {rowIndex: currentRow, columnIndex: currentColumn}};
-    findState.textWasFound = (r: number, c: number) => { currentRow = r; currentColumn = c; };
+    findState.getCellTextAt = (r: number, c: number) => {
+      return "rowcol" + r + c
+    }
+    findState.getRowCount = () => {
+      return 2
+    };
+    findState.getColumnCount = () => {
+      return 2
+    };
+    findState.getFindStartAt = () => {
+      return {rowIndex: currentRow, columnIndex: currentColumn}
+    };
+    findState.textWasFound = (r: number, c: number) => {
+      currentRow = r; currentColumn = c;
+    };
 
     const snackBarServiceStub = <any>{
-       show() {},
-       clearEntry() {},
+      show() {},
+      clearEntry() {},
     };
 
     // const translocoServiceStub: TranslocoService = <any>{
     //   translate() { return ""},
     // };
 
-   TestBed.configureTestingModule({
-    imports: [
-      // 
+    TestBed.configureTestingModule({
+      imports: [
+      //
       // TranslocoTestingModule.forRoot({
       //   langs: { en: {} },
       //   translocoConfig: {
@@ -39,12 +49,12 @@ describe('FindCommandExecuter', () => {
       //      defaultLang: 'en',
       //   }
       // }),
-      // TranslocoLocaleModule, 
-    ],
-    providers: [
-    // { provide: TranslocoService, useFactory: () => translocoServiceStub },
-    //     { provide: SnackbarService, useFactory: () => snackBarServiceStub }
-    ]
+      // TranslocoLocaleModule,
+      ],
+      providers: [
+        // { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        //     { provide: SnackbarService, useFactory: () => snackBarServiceStub }
+      ]
     }).compileComponents();
   });
 
@@ -62,11 +72,11 @@ describe('FindCommandExecuter', () => {
     executer.findState.executeCommand("");
     executer.findState.findTextInputEscaped();
     expect(rowCount).toBe(2);
-     
+
   });
 
   it('should toggle', () => {
-    const state =  new CommandState();
+    const state = new CommandState();
 
     executer.queryFindNext(undefined);
     executer.queryFindNext(state);
@@ -95,7 +105,7 @@ describe('FindCommandExecuter', () => {
     viewState.loadFindState(executer.findState);
     expect(executer.findState.getCellTextAt).toBeDefined();
   });
-    
+
   it('should findTextIn', () => {
     let found = FieldUtils.findTextIn("hello", "hell", false, false);
     expect(found).toBe(true);
@@ -125,7 +135,7 @@ describe('FindCommandExecuter', () => {
     found = executer.executeFindNext();
     expect(found).toBe(false);
 
-    });
+  });
 
   it('should findPrev', () => {
     executer.findState.findLogic.setValueDirect("rowcol11")

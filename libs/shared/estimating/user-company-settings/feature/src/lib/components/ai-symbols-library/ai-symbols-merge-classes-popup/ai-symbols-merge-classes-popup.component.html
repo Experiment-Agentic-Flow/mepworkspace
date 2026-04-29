@@ -1,0 +1,62 @@
+<dx-popup
+  *transloco="let t; read: 'settings.symbolsLibrary.mergeClasses'"
+  [visible]="true"
+  [title]="t('title')"
+  [showCloseButton]="true"
+  [dragEnabled]="true"
+  [width]="448"
+  height="auto"
+  (onHidden)="close()"
+  (onContentReady)="onContentReady($event)"
+  [wrapperAttr]="{ class: 'ai-symbols-merge-classes-popup' }"
+>
+  <div class="ai-symbols-merge-popup-body">
+    <p class="ai-symbols-merge-popup-description">{{ t('description') }}</p>
+
+    <label class="ai-symbols-merge-popup-label">{{ t('mergedClassName') }}</label>
+    <div class="ai-symbols-merge-popup-options">
+      @for (classItem of classesToMerge(); track classItem.name) {
+        <label class="ai-symbols-merge-popup-option">
+          <input
+            type="radio"
+            name="mergedClass"
+            class="ai-symbols-merge-radio"
+            [value]="classItem.name"
+            [checked]="selectedOption() === classItem.name"
+            (change)="selectedOption.set(classItem.name)"
+          />
+          <span class="ai-symbols-merge-option-label" [title]="classItem.name">{{ classItem.name }}</span>
+        </label>
+      }
+
+      <label class="ai-symbols-merge-popup-option">
+        <input
+          type="radio"
+          name="mergedClass"
+          class="ai-symbols-merge-radio"
+          [value]="otherOptionValue"
+          [checked]="isOtherSelected()"
+          (change)="selectedOption.set(otherOptionValue)"
+        />
+        <span class="ai-symbols-merge-option-label">{{ t('other') }}</span>
+      </label>
+      @if (isOtherSelected()) {
+        <div class="ai-symbols-merge-other-input">
+          <input
+            #otherInput
+            type="text"
+            class="theme-input"
+            [ngModel]="otherClassName()"
+            (ngModelChange)="otherClassName.set($event)"
+            autocomplete="off"
+          />
+        </div>
+      }
+    </div>
+  </div>
+
+  <div class="ai-symbols-merge-popup-footer">
+    <button class="theme-button-outline" (click)="close()">{{ t('cancel') }}</button>
+    <button class="theme-button-primary" [disabled]="!isValid()" (click)="merge()">{{ t('merge') }}</button>
+  </div>
+</dx-popup>

@@ -15,12 +15,12 @@ describe(LabEqBaseRateColumnRowComponent.name, () => {
 
   const LabEqDbFacadeStub = <any>{
     get getUpdatedRateTableSettings$() {
-        return of();
+      return of();
     },
     get getUpdatedRateTable$() {
       return of();
-  }
-};
+    }
+  };
 
   beforeEach(async() => {
 
@@ -32,7 +32,7 @@ describe(LabEqBaseRateColumnRowComponent.name, () => {
             availableLangs: ['en'],
             defaultLang: 'en',
           }
-        }), 
+        }),
         LabEqBaseRateColumnRowComponent,
       ],
       providers: [
@@ -77,7 +77,7 @@ describe(LabEqBaseRateColumnRowComponent.name, () => {
     component.setBaseRateColumnRow = component.baseRateColumnRow;
 
   });
-/*
+  /*
   it("On Expanding row", () => {
     component.baseRateColumnRow.isExpanded = false;
     component.expandOrCollapseRow();
@@ -125,7 +125,7 @@ describe(LabEqBaseRateColumnRowComponent.name, () => {
     // component.expandOrCollapseRow();
     // expect(component.baseRateColumnRow.isExpanded).toBeFalsy();
   });
-/*
+  /*
   it("should Expand Row on Keypress", () => {
     component.onExpandOrCollapseRowKeypress({
       key: KeyboardEventKey.ArrowUp,

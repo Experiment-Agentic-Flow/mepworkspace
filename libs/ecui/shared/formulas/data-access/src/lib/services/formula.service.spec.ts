@@ -11,17 +11,17 @@ describe(FormulaService.name, () => {
     id: string = '',
     name: string = '',
     variables: Variable[] = [],
-      unit: string = '',
+    unit: string = '',
     formulaMetaData = new FormulaMetaData(),
     formulaDefinition: string = ''): FormulaDto => ({
-      id: id,
-      name: name || `name-${id}`,
-      isDeleted: false,
-      variables: variables,
-      unit: unit,
-      formulaMetaData: formulaMetaData,
-      formulaDefinition: formulaDefinition
-    })
+    id: id,
+    name: name || `name-${id}`,
+    isDeleted: false,
+    variables: variables,
+    unit: unit,
+    formulaMetaData: formulaMetaData,
+    formulaDefinition: formulaDefinition
+  })
 
   beforeEach(() => TestBed.configureTestingModule({
     imports: [HttpClientTestingModule],

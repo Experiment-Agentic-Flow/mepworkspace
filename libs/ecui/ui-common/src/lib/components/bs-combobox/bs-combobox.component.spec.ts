@@ -44,11 +44,12 @@ describe(BsComboBoxComponent.name, () => {
     component.itemsSource = [{ id: 1, name: "Name1" }, { id: 2, name: "Name2", key: "2" }, { id: 3, name: "Name3" }];
 
     // .spec (or ChromeHeadless) calls OnInit, but not OnChanges, so do it here
-    if (!component.items)
+    if (!component.items) {
       component.items = BsBaseItem.sourceToItems(component.itemsSource, (text: string) => new BsBaseItem(text), component.textPath, component.keyPath);
-      const event = {stopPropagation: () => {}} as MouseEvent;
-      component.usedByFlexGrid = true;
-      component.itemClicked(component.items[1], event);
+    }
+    const event = {stopPropagation: () => {}} as MouseEvent;
+    component.usedByFlexGrid = true;
+    component.itemClicked(component.items[1], event);
     fixture.detectChanges();
 
     expect(component.selectedItem).toBeDefined();
@@ -243,7 +244,7 @@ describe(BsComboBoxComponent.name, () => {
     component.ngOnChanges({ items: <any>{ currentValue: items } });
     fixture.detectChanges();
 
-    component.items = [{ name: "item1", id: "1", text: "item1", key: "1", url: "item1", isHierarchyAvailable: true, HierarchicalItem: items, childList: items }, { name: "item2", id: "2", text: "item2", key: "2", url: "item1", isHierarchyAvailable: true, HierarchicalItem: items, childList: items }, { text: "item3", key: "3" }]  as unknown as BsBaseItem[];
+    component.items = [{ name: "item1", id: "1", text: "item1", key: "1", url: "item1", isHierarchyAvailable: true, HierarchicalItem: items, childList: items }, { name: "item2", id: "2", text: "item2", key: "2", url: "item1", isHierarchyAvailable: true, HierarchicalItem: items, childList: items }, { text: "item3", key: "3" }] as unknown as BsBaseItem[];
     component.isHierarchyAvailable = true;
     component.itemsSource = component.items;
     component.ngOnChanges({ itemsSource: <any>{ currentValue: component.items } });
@@ -254,12 +255,12 @@ describe(BsComboBoxComponent.name, () => {
   it('on input KeyDown and Keyup',()=>{
 
     const element = document.createElement("input");
-    element.value ='new';
+    element.value = 'new';
     const elm = element as EventTarget;
     fixture.detectChanges();
 
     component.editable = false;
-    
+
     component.buttonKeyDown({ key: KeyboardEventKey.Enter, preventDefault:()=>{}, stopPropagation:()=>{}} as KeyboardEvent);
     expect(component.focused).toBeTruthy();
     expect(document.getElementById(component.id + "List").classList.contains('show')).toBeTruthy();
@@ -272,7 +273,7 @@ describe(BsComboBoxComponent.name, () => {
 
     component.buttonKeyDown({ key: KeyboardEventKey.ArrowDown, preventDefault:()=>{}, stopPropagation:()=>{}} as KeyboardEvent);
     expect(document.getElementById(component.id + "List").classList.contains('show')).toBeTruthy();
-    
+
     component.onBlurEditableText({} as FocusEvent);
     component.editable = false;
 
@@ -311,7 +312,7 @@ describe(BsComboBoxComponent.name, () => {
   });
 
   it("toggle dropdown", fakeAsync(()=>{
-    
+
     component.items = new Array<BsBaseItem>();
     const item = new BsBaseItem('Item1');
     item.visible = true;
@@ -334,7 +335,7 @@ describe(BsComboBoxComponent.name, () => {
     component.collapse();
     tick(20);
     expect(document.getElementById(component.id + "List").classList.contains('show')).toBeFalsy();
-    
+
   }));
 
   it('toggle dropdown, collapse and expand else case', fakeAsync(()=>{
@@ -352,7 +353,7 @@ describe(BsComboBoxComponent.name, () => {
 
   it('Editable text on blur and focus',()=>{
     component.editable = true;
-    
+
     component.onBlurEditableText({} as FocusEvent);
 
     component.onFocusEditableText({} as FocusEvent);

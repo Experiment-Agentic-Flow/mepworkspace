@@ -1,5 +1,5 @@
 export class AssemblyMemberItemSpecification {
-    variableName: string;
-    choiceCode: number;
-    choiceName: string;
+  variableName: string;
+  choiceCode: number;
+  choiceName: string;
 }

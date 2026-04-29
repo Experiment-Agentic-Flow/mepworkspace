@@ -14,7 +14,7 @@ export class LabEqDataLoader {
     private labEqTradeService: LabEqTradeService,
     private labEqCrewService: CrewService,
     private labEqRateTableService: RateTableService) {
-  } 
+  }
 
   loadAll(): Observable<LabEqAllData> {
     const databases = this.labEqDatabaseService.getRateTableDbs();
@@ -23,7 +23,7 @@ export class LabEqDataLoader {
     const rateTables = this.labEqRateTableService.getAllRateTables();
     const rateTableMembers = this.labEqRateTableService.getAllRateTableMembers();
 
-    return forkJoin({ 
+    return forkJoin({
       databases: databases,
       trades: trades,
       crews: crews,
@@ -39,7 +39,7 @@ export class LabEqDataLoader {
     const rateTables = this.labEqRateTableService.getAllRateTables();
     const rateTableMembers = of([]);
 
-    return forkJoin({ 
+    return forkJoin({
       databases: databases,
       trades: trades,
       crews: crews,
