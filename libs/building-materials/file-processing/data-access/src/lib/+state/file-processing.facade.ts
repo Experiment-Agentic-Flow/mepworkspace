@@ -37,6 +37,8 @@ export class FileProcessingFacade {
   confirmSaveFileMappingFailure$ = this.actions$.pipe(ofType(FileProcessingActions.confirmSaveFileMappingFailure));
   confirmCalculationsSuccess$ = this.actions$.pipe(ofType(FileProcessingActions.confirmCalculationsSuccess));
   confirmCalculationsFailure$ = this.actions$.pipe(ofType(FileProcessingActions.confirmCalculationsFailure));
+  getComparisonResultsSuccess$ = this.actions$.pipe(ofType(FileProcessingActions.getComparisonResultsSuccess));
+  getComparisonResultsFailure$ = this.actions$.pipe(ofType(FileProcessingActions.getComparisonResultsFailure));
 
   uploadFile(file: File, metadata: FileMetadata): void {
     this.store.dispatch(FileProcessingActions.uploadFile({ file, metadata }));
@@ -114,7 +116,7 @@ export class FileProcessingFacade {
     this.store.dispatch(FileProcessingActions.confirmCalculations({ fileId }));
   }
 
-  loadComparisonResults(fileId: string): void {
-    this.store.dispatch(FileProcessingActions.getComparisonResults({ fileId }));
+  loadComparisonResults(fileId: string, pageNumber: number, pageSize: number, status?: string): void {
+    this.store.dispatch(FileProcessingActions.getComparisonResults({ fileId, pageNumber, pageSize, status }));
   }
 }

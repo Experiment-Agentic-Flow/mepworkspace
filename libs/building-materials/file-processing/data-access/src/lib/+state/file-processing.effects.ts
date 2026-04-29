@@ -7,7 +7,7 @@ import { ManufacturersService } from '../services/manufacturers/manufacturers.se
 import { TargetFieldsService } from '../services/target-fields/target-fields.service';
 import { MapingsService } from '../services/mappings/mapings.service';
 import { CalculationsService } from '../services/calculations/calculations.service';
-import { MatchingComparisonService } from '../services/comparison/matching-comparison.service';
+import { ComparisonResultsService } from '../services/comparison-results/comparison-results.service';
 
 @Injectable()
 export class FileProcessingEffects {
@@ -17,7 +17,7 @@ export class FileProcessingEffects {
   private targetFieldsService = inject(TargetFieldsService);
   private mapingsService = inject(MapingsService);
   private calculationsService = inject(CalculationsService);
-  private matchingComparisonService = inject(MatchingComparisonService);
+  private comparisonResultsService = inject(ComparisonResultsService);
 
   uploadFile$ = createEffect(() =>
     this.actions$.pipe(
@@ -249,8 +249,8 @@ export class FileProcessingEffects {
   getComparisonResults$ = createEffect(() =>
     this.actions$.pipe(
       ofType(FileProcessingActions.getComparisonResults),
-      switchMap(({ fileId }) =>
-        this.matchingComparisonService.getComparisonResults(fileId).pipe(
+      switchMap(({ fileId, pageNumber, pageSize, status }) =>
+        this.comparisonResultsService.getComparisonResults({ fileId, pageNumber, pageSize, status }).pipe(
           map((results) => FileProcessingActions.getComparisonResultsSuccess({ results })),
           catchError((error) =>
             of(

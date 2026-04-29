@@ -8,4 +8,4 @@ export * from './lib/services/files/files.service';
 export * from './lib/services/manufacturers/manufacturers.service';
 export * from './lib/services/target-fields/target-fields.service';
 export * from './lib/services/calculations/calculations.service';
-export * from './lib/services/comparison/matching-comparison.service';
+export * from './lib/services/comparison-results/comparison-results.service';
