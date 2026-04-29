@@ -107,7 +107,6 @@ describe('SelectManufacturerComponent', () => {
   it('should reset filters and update is filter applied state', () => {
     const gridInstanceMock = {
       clearFilter: jest.fn(),
-      clearSorting: jest.fn(),
       getCombinedFilter: jest.fn().mockReturnValue(null),
     };
     component.dataGrid = { instance: gridInstanceMock } as any;
@@ -115,7 +114,6 @@ describe('SelectManufacturerComponent', () => {
     component.resetFilters();
 
     expect(gridInstanceMock.clearFilter).toHaveBeenCalled();
-    expect(gridInstanceMock.clearSorting).toHaveBeenCalled();
     expect(component.isFilterApplied()).toBe(false);
   });
 

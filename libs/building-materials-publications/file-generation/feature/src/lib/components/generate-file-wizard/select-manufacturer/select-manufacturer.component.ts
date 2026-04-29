@@ -58,7 +58,6 @@ export class SelectManufacturerComponent {
     }
 
     grid.clearFilter();
-    grid.clearSorting();
     this.updateFilterAppliedState();
   }
 
