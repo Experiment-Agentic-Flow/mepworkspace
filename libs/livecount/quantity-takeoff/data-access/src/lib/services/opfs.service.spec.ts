@@ -625,7 +625,7 @@ describe('OPFSService', () => {
 
       // Verify it uses the flat structure (no versionId subdirectory)
       expect(connectFilesDirectoryHandle.getDirectoryHandle).toHaveBeenCalledWith(connectFileId, { create: false });
-      expect(connectFileSubDirHandle.getFileHandle).toHaveBeenCalledWith('data.json');
+      expect(connectFileSubDirHandle.getFileHandle).toHaveBeenCalledWith('data.json', { create: false });
       expect(fileHandle.getFile).toHaveBeenCalled();
       expect(file.text).toHaveBeenCalled();
       expect(result).toEqual(mockData);
@@ -660,7 +660,7 @@ describe('OPFSService', () => {
       );
 
       expect(connectFilesDirectoryHandle.getDirectoryHandle).toHaveBeenCalledWith(connectFileId, { create: false });
-      expect(connectFileSubDirHandle.getFileHandle).toHaveBeenCalledWith('data.json');
+      expect(connectFileSubDirHandle.getFileHandle).toHaveBeenCalledWith('data.json', { create: false });
     });
   });
 
@@ -1578,7 +1578,7 @@ describe('OPFSService', () => {
 
         expect(result).toEqual(mockPsetDefs);
         expect(connectFilesDirectoryHandle.getDirectoryHandle).toHaveBeenCalledWith(connectFileId, { create: false });
-        expect(mockConnectFileSubDirHandle.getFileHandle).toHaveBeenCalledWith('pSetDef.json');
+        expect(mockConnectFileSubDirHandle.getFileHandle).toHaveBeenCalledWith('pSetDef.json', { create: false });
         expect(readJsonSpy).toHaveBeenCalledWith(expect.anything(), expect.stringContaining(connectFileId), null);
 
         readJsonSpy.mockRestore();
