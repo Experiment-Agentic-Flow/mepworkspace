@@ -132,21 +132,59 @@
             </modus-wc-button>
           }
 
-          <modus-wc-button
-            color="primary"
-            custom-class="continue-btn"
-            size="sm"
-            [disabled]="isContinueDisabled()"
-            (buttonClick)="onContinue()"
-          >
-            @if (isSaving()) {
-              <modus-wc-icon name="circle_notch" size="xs" custom-class="bm-btn-spinner"></modus-wc-icon>
-            }
-            Continue
-
-            <modus-wc-icon name="arrow_next" size="xs"></modus-wc-icon>
-          </modus-wc-button>
-
+          @if (isApproveButton()) {
+            <modus-wc-dropdown-menu
+              #approveDropdown
+              button-color="primary"
+              button-size="sm"
+              custom-class="continue-btn"
+              menu-placement="bottom-start"
+              [disabled]="isContinueDisabled()"
+            >
+              <div slot="button" style="display: flex; align-items: center; gap: 8px;">
+                @if (isSaving()) {
+                  <modus-wc-icon name="circle_notch" size="xs" custom-class="bm-btn-spinner"></modus-wc-icon>
+                } @else {
+                  <modus-wc-icon [name]="continueButtonIcon()" size="xs"></modus-wc-icon>
+                }
+                {{ continueButtonText() }}
+              </div>
+              <div slot="menu" class="approve-confirmation">
+                <div class="approve-confirmation-title">Approve Changes</div>
+                <div class="approve-confirmation-body">
+                  <p>All suggested changes will be uploaded to EDMS.</p>
+                  <modus-wc-alert dismissible="false" icon="alert" role="status" variant="warning">
+                    <div slot="content">
+                      <strong>Note:</strong> Only Updated items will be processed. New items will be ignored.
+                    </div>
+                  </modus-wc-alert>
+                </div>
+                <div class="approve-confirmation-actions">
+                  <modus-wc-button color="tertiary" size="sm" (buttonClick)="onCancelApproval()">
+                    Cancel
+                  </modus-wc-button>
+                  <modus-wc-button color="primary" size="sm" (buttonClick)="onConfirmApproval()">
+                    Approve
+                  </modus-wc-button>
+                </div>
+              </div>
+            </modus-wc-dropdown-menu>
+          } @else {
+            <modus-wc-button
+              color="primary"
+              custom-class="continue-btn"
+              size="sm"
+              [disabled]="isContinueDisabled()"
+              (buttonClick)="onContinue()"
+            >
+              @if (isSaving()) {
+                <modus-wc-icon name="circle_notch" size="xs" custom-class="bm-btn-spinner"></modus-wc-icon>
+              } @else {
+                <modus-wc-icon [name]="continueButtonIcon()" size="xs"></modus-wc-icon>
+              }
+              {{ continueButtonText() }}
+            </modus-wc-button>
+          }
           <modus-wc-dropdown-menu
             button-color="tertiary"
             button-size="xs"

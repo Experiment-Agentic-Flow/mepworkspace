@@ -8,6 +8,7 @@ import { TargetFieldsService } from '../services/target-fields/target-fields.ser
 import { MapingsService } from '../services/mappings/mapings.service';
 import { CalculationsService } from '../services/calculations/calculations.service';
 import { TransformationService } from '../services/transformation/transformation.service';
+import { ComparisonService } from '../services/comparison/comparison.service';
 
 @Injectable()
 export class FileProcessingEffects {
@@ -18,6 +19,7 @@ export class FileProcessingEffects {
   private mapingsService = inject(MapingsService);
   private calculationsService = inject(CalculationsService);
   private transformationService = inject(TransformationService);
+  private comparisonService = inject(ComparisonService);
 
   uploadFile$ = createEffect(() =>
     this.actions$.pipe(
@@ -264,6 +266,26 @@ export class FileProcessingEffects {
     )
   );
 
+  confirmComparison$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileProcessingActions.confirmComparison),
+      exhaustMap(({ fileId }) =>
+        this.comparisonService.confirmComparison(fileId).pipe(
+          map(() => FileProcessingActions.confirmComparisonSuccess()),
+          catchError((error) =>
+            error?.status === 504
+              ? of(FileProcessingActions.confirmComparisonSuccess())
+              : of(
+                  FileProcessingActions.confirmComparisonFailure({
+                    error: error?.message ?? 'Failed to confirm comparison',
+                  })
+                )
+          )
+        )
+      )
+    )
+  );
+
   downloadTransformationErrorReport$ = createEffect(() =>
     this.actions$.pipe(
       ofType(FileProcessingActions.downloadTransformationErrorReport),
@@ -273,7 +295,8 @@ export class FileProcessingEffects {
             const blob = response.body;
             if (blob) {
               const contentDisposition = response.headers.get('content-disposition');
-              const filename = this.getFileNameFromDisposition(contentDisposition) ?? `transformation-errors-${fileId}.xlsx`;
+              const filename =
+                this.getFileNameFromDisposition(contentDisposition) ?? `transformation-errors-${fileId}.xlsx`;
               const url = window.URL.createObjectURL(blob);
               const link = document.createElement('a');
               link.href = url;
