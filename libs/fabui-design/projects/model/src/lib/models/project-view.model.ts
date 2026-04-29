@@ -26,6 +26,8 @@ export interface ProjectViewModel extends FabuiProject {
   city?: string;
   state?: string;
   postalCode?: string;
+  /** Site / jobsite country (ISO 3166-1 alpha-2), mirrors `jobsiteAddress.country`. */
+  country?: string;
 
   projectSightMode?: 'create' | 'link';
   projectSightPortfolio?: string;

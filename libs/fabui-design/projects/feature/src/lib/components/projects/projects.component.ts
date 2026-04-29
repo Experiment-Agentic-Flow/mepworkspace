@@ -89,7 +89,7 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
    * UI Flags: Granular control for each UI enhancement
    * Engineering can turn on as features are completed
    */
-  showStatsCards = true; // Show stats cards?
+  showStatsCards = false; // Show stats cards?
   showFiltersToolbar = true; // Show filters toolbar?
   showViewToggle = true; // Show view toggle?
   showAdvancedModal = true; // Show advanced modal?

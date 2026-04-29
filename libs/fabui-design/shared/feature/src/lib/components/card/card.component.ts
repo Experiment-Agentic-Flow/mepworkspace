@@ -18,7 +18,6 @@ import {
   ModusWcProgressComponent,
   ModusWcButtonComponent,
   ModusWcIconComponent,
-  ModusWcChipComponent,
 } from '@hcworkspace/fabui-design/ui-components';
 import { DxDataGridModule } from 'devextreme-angular';
 
@@ -43,7 +42,6 @@ export interface ProjectSummary {
     ModusWcProgressComponent,
     ModusWcButtonComponent,
     ModusWcIconComponent,
-    ModusWcChipComponent,
     DxDataGridModule,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,

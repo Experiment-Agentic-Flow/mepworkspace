@@ -546,32 +546,30 @@ modus-wc-icon.detail-icon {
   min-width: 0; // Allow chips to wrap instead of forcing the card wider
   max-width: 100%;
   overflow: hidden;
+}
 
-  // A single long tag label inside a modus-wc-chip is nowrap by default.
-  // Web component hosts default to display:inline, which makes overflow/max-width
-  // no-ops — force inline-flex so we can actually cap each chip at the card's
-  // inner width and clip instead of inflating the card's intrinsic min-content.
-  modus-wc-chip {
+// Project tags: plain badges avoid Modus chip shadow — Daisy `.btn-sm{font-size:.875rem}` wins under `data-theme=modus-modern-*`.
+// Neutral gray pills (same as legacy `.custom-tag-badge` on cards), not pastel chip styling.
+.card-tags,
+.table-tags {
+  .custom-tag-badge.fabui-project-tag-chip {
     display: inline-flex;
+    align-items: center;
     max-width: 100%;
     min-width: 0;
     overflow: hidden;
     box-sizing: border-box;
-  }
-
-  .custom-tag-badge {
-    display: inline-flex;
-    align-items: center;
     padding: 0.25rem 0.625rem;
-    font-size: 0.75rem;
+    font-size: 0.6875rem;
     font-weight: 500;
+    line-height: 1.2;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    border-radius: 1rem;
     background-color: var(--fab-color-surface-secondary);
     color: var(--fab-color-text-primary);
     border: 1px solid var(--fab-color-border-default);
-    border-radius: 1rem; // Pill shape (fully rounded)
-    line-height: 1;
-    white-space: nowrap;
-    transition: all 0.2s ease;
+    transition: all var(--fab-motion-duration-fast, 150ms) var(--fab-motion-ease-standard, ease-out);
 
     &:hover {
       background-color: var(--modus-wc-color-blue-pale, #dcedf9);

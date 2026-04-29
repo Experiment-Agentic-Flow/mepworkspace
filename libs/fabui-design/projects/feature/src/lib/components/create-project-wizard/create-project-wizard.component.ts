@@ -110,8 +110,9 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
     city: '',
     state: '',
     postalCode: '',
+    country: '',
     description: '',
-    status: ProjectStatus.Planning,
+    status: ProjectStatus.Active,
     priority: ProjectPriority.Medium,
     materialType: 'mixed' as const,
     teamSize: 1,
@@ -243,6 +244,13 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
     { value: 'industrial', label: 'Industrial' },
     { value: 'residential', label: 'Residential' },
     { value: 'infrastructure', label: 'Infrastructure' },
+  ];
+
+  /** Basics step — Status (aligned with `ProjectStatus` wire values). */
+  basicsStatusOptions: SelectOption[] = [
+    { value: ProjectStatus.Active, label: 'Active' },
+    { value: ProjectStatus.OnHold, label: 'On Hold' },
+    { value: ProjectStatus.Completed, label: 'Completed' },
   ];
 
   locationOptions: SelectOption[] = [
@@ -415,6 +423,7 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
       this.updateProjectField('startDate', undefined);
       this.updateProjectField('estimatedCompletion', undefined);
       this.updateProjectField('projectType', '');
+      this.updateProjectField('status', ProjectStatus.Active);
       this.updateProjectField('description', '');
       this.projectTags.set([]);
       this.updateProjectField('tags', []);
@@ -517,10 +526,10 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
     this.updateProjectField('startDate', data.startDate);
     this.updateProjectField('estimatedCompletion', data.estimatedCompletion);
     this.updateProjectField('projectType', data.projectType);
+    this.updateProjectField('status', data.status);
     this.updateProjectField('description', data.description);
 
     // Clear validation errors for fields that now have values
-    // This provides immediate feedback as user fills in required fields
     const errors = { ...this.validationErrors() };
     let hasChanges = false;
 
@@ -532,16 +541,8 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
       delete errors['sequence'];
       hasChanges = true;
     }
-    if (data.startDate && data.startDate.trim().length > 0 && errors['startDate']) {
-      delete errors['startDate'];
-      hasChanges = true;
-    }
-    if (data.estimatedCompletion && data.estimatedCompletion.trim().length > 0 && errors['estimatedCompletion']) {
-      delete errors['estimatedCompletion'];
-      hasChanges = true;
-    }
-    if (data.projectType && data.projectType.trim().length > 0 && errors['projectType']) {
-      delete errors['projectType'];
+    if (data.status && data.status.trim().length > 0 && errors['status']) {
+      delete errors['status'];
       hasChanges = true;
     }
 
@@ -554,35 +555,23 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
     this.step2Valid.set(valid);
 
     if (valid) {
-      // Form is valid - clear ALL step 2 errors
       const errors = { ...this.validationErrors() };
       delete errors['name'];
       delete errors['sequence'];
-      delete errors['startDate'];
-      delete errors['estimatedCompletion'];
-      delete errors['projectType'];
+      delete errors['status'];
       this.validationErrors.set(errors);
     } else {
-      // Form is invalid - clear errors for fields that ARE filled
-      // This prevents showing errors for fields that have values
       const data = this.step2BasicsData();
       const errors = { ...this.validationErrors() };
 
-      // Clear error for each field that has a value
       if (data?.name && data.name.trim().length > 0) {
         delete errors['name'];
       }
       if (data?.sequence && data.sequence.trim().length > 0) {
         delete errors['sequence'];
       }
-      if (data?.startDate && data.startDate.trim().length > 0) {
-        delete errors['startDate'];
-      }
-      if (data?.estimatedCompletion && data.estimatedCompletion.trim().length > 0) {
-        delete errors['estimatedCompletion'];
-      }
-      if (data?.projectType && data.projectType.trim().length > 0) {
-        delete errors['projectType'];
+      if (data?.status && data.status.trim().length > 0) {
+        delete errors['status'];
       }
 
       this.validationErrors.set(errors);
@@ -619,6 +608,7 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
     this.updateProjectField('city', data.city);
     this.updateProjectField('state', data.state);
     this.updateProjectField('postalCode', data.postalCode);
+    this.updateProjectField('country', data.country);
   }
 
   onStep4ValidityChange(valid: boolean): void {
@@ -656,6 +646,18 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
     };
   }
 
+  /** Align Basics status dropdown with allowed values (Active default; legacy Planning maps to Active). */
+  private normalizeBasicsStatus(status: Project['status'] | string | undefined): string {
+    const s = status != null ? String(status).trim() : '';
+    if (!s) {
+      return ProjectStatus.Active;
+    }
+    if (s === ProjectStatus.Planning || s === 'pending' || s === 'planning') {
+      return ProjectStatus.Active;
+    }
+    return s;
+  }
+
   getStep2InitialData(): BasicsFormData | null {
     const project = this.newProject();
     const existing = this.step2BasicsData();
@@ -684,6 +686,7 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
       estimatedCompletion: formatDate(project.estimatedCompletion),
       projectType: project.projectType || '',
       description: project.description,
+      status: this.normalizeBasicsStatus(project.status),
     };
   }
 
@@ -698,6 +701,7 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
       city: project.city ?? project.jobsiteAddress?.city,
       state: project.state ?? project.jobsiteAddress?.stateProvince,
       postalCode: project.postalCode ?? project.jobsiteAddress?.postalCode,
+      country: project.country ?? project.jobsiteAddress?.country ?? undefined,
     };
   }
 
@@ -787,47 +791,32 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
       return this.step1Valid();
     } else if (currentStep === 2) {
       // Step 2: Basics - validate based on newProject() which is the source of truth
-      // Updated via updateProjectField when form values change
       const project = this.newProject();
       const errors: Record<string, string> = {};
 
-      // Check each required field against the project data (source of truth)
       const hasName = project?.name && String(project.name).trim().length > 0;
       const hasSequence = project?.sequence && String(project.sequence).trim().length > 0;
-      const hasStartDate = project?.startDate && String(project.startDate).trim().length > 0;
-      const hasEndDate = project?.estimatedCompletion && String(project.estimatedCompletion).trim().length > 0;
-      const hasProjectType = project?.projectType && String(project.projectType).trim().length > 0;
+      const hasStatus = project?.status && String(project.status).trim().length > 0;
 
-      // Only add errors for fields that are actually missing
       if (!hasName) {
         errors['name'] = 'Project name is required';
       }
       if (!hasSequence) {
         errors['sequence'] = 'Sequence is required';
       }
-      if (!hasStartDate) {
-        errors['startDate'] = 'Start date is required';
-      }
-      if (!hasEndDate) {
-        errors['estimatedCompletion'] = 'End date is required';
-      }
-      if (!hasProjectType) {
-        errors['projectType'] = 'Project type is required';
+      if (!hasStatus) {
+        errors['status'] = 'Status is required';
       }
 
-      // If any errors, set them and return false
       if (Object.keys(errors).length > 0) {
         this.validationErrors.set(errors);
         return false;
       }
 
-      // All required fields have values - clear errors and return true
       const currentErrors = { ...this.validationErrors() };
       delete currentErrors['name'];
       delete currentErrors['sequence'];
-      delete currentErrors['startDate'];
-      delete currentErrors['estimatedCompletion'];
-      delete currentErrors['projectType'];
+      delete currentErrors['status'];
       this.validationErrors.set(currentErrors);
       return true;
     } else if (currentStep === 3) {
@@ -866,7 +855,7 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
         city: city ? String(city) : null,
         stateProvince: st ? String(st) : null,
         postalCode: zip ? String(zip) : null,
-        country: p.shippingCountry ? String(p.shippingCountry) : null,
+        country: p.country ? String(p.country) : (p.shippingCountry ? String(p.shippingCountry) : null),
       };
     }
 
@@ -1091,8 +1080,10 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
       projectPhoto: formData.projectPhoto,
       generalContractor: gcValue,
       startDate: formData.startDate ? new Date(formData.startDate).toISOString() : undefined,
-      endDate: formData.endDate ? new Date(formData.endDate).toISOString() : undefined,
-      estimatedCompletion: formData.endDate ? new Date(formData.endDate).toISOString() : undefined,
+      endDate: formData.estimatedCompletion ? new Date(formData.estimatedCompletion).toISOString() : undefined,
+      estimatedCompletion: formData.estimatedCompletion
+        ? new Date(formData.estimatedCompletion).toISOString()
+        : undefined,
       status: formData.status,
       priority: formData.priority,
       materialType: formData.materialType,
@@ -1132,8 +1123,10 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
       generalContractor: gcValue,
       tags: this.projectTags(),
       startDate: formData.startDate ? new Date(formData.startDate).toISOString() : undefined,
-      endDate: formData.endDate ? new Date(formData.endDate).toISOString() : undefined,
-      estimatedCompletion: formData.endDate ? new Date(formData.endDate).toISOString() : undefined,
+      endDate: formData.estimatedCompletion ? new Date(formData.estimatedCompletion).toISOString() : undefined,
+      estimatedCompletion: formData.estimatedCompletion
+        ? new Date(formData.estimatedCompletion).toISOString()
+        : undefined,
       projectPhoto: formData.projectPhoto,
       shippingStreetAddress: formData.addressLine1,
       shippingCity: formData.city,
