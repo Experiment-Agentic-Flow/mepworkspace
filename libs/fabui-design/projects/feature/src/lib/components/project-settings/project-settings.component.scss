@@ -2488,9 +2488,13 @@
   overflow: visible; // Allow dropdowns to overflow
 }
 
-// Pastel chips — match project cards (`card.component.scss`)
-.project-tags-display modus-wc-chip[data-fabui-project-tag],
-.tags-display modus-wc-chip[data-fabui-project-tag] {
+// Project tag chips: light themes use pastel fills (cards parity). Scoped with
+// `:host-context` so encapsulated styles win over global `:root … modus-wc-chip` and we can
+// set dark fills without pastel hex overriding `--modus-wc-color-base-content` (white on near-white).
+:host-context([data-theme='modus-modern-light']) .project-tags-display modus-wc-chip[data-fabui-project-tag],
+:host-context([data-theme='modus-modern-light']) .tags-display modus-wc-chip[data-fabui-project-tag],
+:host-context([data-theme='modus-classic-light']) .project-tags-display modus-wc-chip[data-fabui-project-tag],
+:host-context([data-theme='modus-classic-light']) .tags-display modus-wc-chip[data-fabui-project-tag] {
   --modus-chip-bg: #dbeafe;
   --modus-chip-color: #1d4ed8;
   --modus-chip-hover-bg: color-mix(in srgb, #dbeafe 82%, #1d4ed8);
@@ -2499,6 +2503,20 @@
   --modus-wc-color-base-content: #1d4ed8;
   --modus-wc-color-primary: #1d4ed8;
   --modus-wc-color-primary-pale: color-mix(in srgb, #dbeafe 78%, #1d4ed8 22%);
+}
+
+:host-context([data-theme='modus-modern-dark']) .project-tags-display modus-wc-chip[data-fabui-project-tag],
+:host-context([data-theme='modus-modern-dark']) .tags-display modus-wc-chip[data-fabui-project-tag],
+:host-context([data-theme='modus-classic-dark']) .project-tags-display modus-wc-chip[data-fabui-project-tag],
+:host-context([data-theme='modus-classic-dark']) .tags-display modus-wc-chip[data-fabui-project-tag] {
+  --modus-chip-bg: var(--fab-color-interactive-pale);
+  --modus-chip-color: var(--fab-color-interactive-primary);
+  --modus-chip-hover-bg: rgba(77, 166, 255, 0.22);
+  --modus-wc-color-base-100: var(--fab-color-interactive-pale);
+  --modus-wc-color-gray-1: var(--fab-color-interactive-pale);
+  --modus-wc-color-base-content: var(--fab-color-interactive-primary);
+  --modus-wc-color-primary: var(--fab-color-interactive-primary);
+  --modus-wc-color-primary-pale: var(--fab-color-interactive-pale);
 }
 
 // Tags settings — chip list container (wizard Step 3 parity: gap, padding, separation from input)
