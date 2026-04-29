@@ -1,3 +1,4 @@
+import { CableEuroClassification, CableOptions, GroupingArrangement, ReducedNeutral, ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
 import {
   ContentReadyEvent,
   EditCanceledEvent,
@@ -10,9 +11,7 @@ import {
   SavedEvent,
   SelectionChangedEvent,
 } from 'devextreme/ui/data_grid';
-import { ViewCable, CableOptions, ReducedNeutral, CableEuroClassification } from '@hcworkspace/electricaldomain/cable/data-access';
-import { MaxDisconnectionTimeMode } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import { DeviceCombination, DeviceCombinationOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { DeviceCombination, DeviceCombinationOptions, MaxDisconnectionTimeMode } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 export interface BulkEditEntity {
   id: string | number; // Primary ID
@@ -177,7 +176,6 @@ export interface DisplayableViewCable extends ViewCable {
   euroClassificationDisplayName?: DisplayableCableEuroClassification | null;
   earthFaultDisconnectionTimeDisplayName?: DisplayableEarthFaultDisconnectionTime | null;
   cableNeutralSettingDisplayName?: DisplayableCableNeutral | null;
-  groupedCablesSettingsDisplayName?: DisplayableGroupedCablesSettings | null;
   cpcDisplayName?: DisplayableCpc | null;
   lastVerifiedDateTimeUtcDisplayName?: string | null;
   isCableThermalInsulationAvailable?: boolean | null;
@@ -187,6 +185,7 @@ export interface DisplayableViewCable extends ViewCable {
   displayableConfiguration?: DisplayableConfiguration | null;
   displayableConduitTrunkingMaterial?: DisplayableConduitTrunkingMaterial | null;
   displayableParallelCablesSettings?: DisplayableParallelCablesSettings | null;
+  displayableGroupedCablesSettings?: DisplayableGroupedCablesSettings | null;
 }
 
 export interface DisplayableCableType {
@@ -215,10 +214,6 @@ export interface DisplayableCableNeutral {
   reducedNeutralDisplayName?: string | null;
   reducedNeutralSizeIdDisplayName?: string | null;
   available?: boolean | null;
-}
-
-export interface DisplayableGroupedCablesSettings {
-  groupingArrangementDisplayName?: string | null;
 }
 
 export interface DisplayableCpc {
@@ -252,6 +247,11 @@ export interface DisplayableConduitTrunkingMaterial {
 
 export interface DisplayableParallelCablesSettings {
   isSpacedMoreThanTwoAvailable?: boolean | null;
+}
+
+export interface DisplayableGroupedCablesSettings {
+  groupingArrangementAvailable?: boolean | null;
+  groupingArrangementDisplayName?: string | null; 
 }
 
 /**
@@ -302,7 +302,7 @@ export interface ViewCablePatch {
   euroClassification?: CableEuroClassification | null;
   inGroundProperties?: { depthOfLay?: number | null; soilThermalResistivity?: number | null } | null;
   parallelCablesSettings?: { noInParallel?: number | null; isSpacedMoreThanTwo?: boolean | null } | null;
-  groupedCablesSettings?: { noInGroup?: number | null } | null;
+  groupedCablesSettings?: { noInGroup?: number | null; groupingArrangement?: GroupingArrangement | null } | null;
 }
 
 // Request body for PATCH batchupdate/{projectId}
