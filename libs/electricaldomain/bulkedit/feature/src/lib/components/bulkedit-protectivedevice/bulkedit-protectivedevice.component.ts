@@ -6,9 +6,8 @@ import { BulkEditFacade, BulkEditGridOptions } from '@hcworkspace/electricaldoma
 import { ProjectFacade } from '@hcworkspace/electricaldomain/controlpanel/data-access';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
-import { CellClickEvent, EditorPreparingEvent, RowUpdatingEvent } from 'devextreme/ui/data_grid';
+import { CellClickEvent, ContentReadyEvent, EditorPreparingEvent, RowUpdatingEvent } from 'devextreme/ui/data_grid';
 import { CircuitProtectionDeviceType, DefaultRegulation, DeviceCombinationOptions, DeviceType, DeviceUseCase, NavigationServiceAction, Regulation, VoltageLevel } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import { setupTransloco } from 'libs/electricaldomain/common/data-access/src/lib/transloco.helper';
 import { getDeviceName } from '../../../../../../common/data-access/src/lib/common.functions';
 import { ProtectivedeviceSelectorNavigationService } from '../../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
 import { loader } from '../../transloco.scope';
@@ -39,8 +38,15 @@ export class BulkEditProtectiveDeviceComponent implements OnInit {
   private readonly navigationService = inject(ProtectivedeviceSelectorNavigationService);
   private readonly router = inject(Router);
   private readonly projectFacade = inject(ProjectFacade);
-  private readonly isReturningFromSelector: boolean;
+  private readonly isSelectionMade : boolean;
+  private readonly isCancelButtonClicked: boolean;
+  private readonly multiEditColumns: readonly string[] = ['displayableOwnerName', 'protectedComponentName', 'ocpd', 'rcd', 'afdd'];
+
   private regulation: Regulation = DefaultRegulation;
+
+  private get projectId(): string {
+    return this.route.parent?.snapshot.paramMap.get('projectId') ?? '';
+  }
 
   bulkProtectiveDevicesSignal = this.bulkEditFacade.bulkProtectiveDevicesSignal;
   bulkProtectiveDevicesLoadedSignal = this.bulkEditFacade.bulkProtectiveDevicesLoadedSignal;
@@ -48,12 +54,6 @@ export class BulkEditProtectiveDeviceComponent implements OnInit {
   bulkEditGrid = viewChild(BulkEditGridComponent);
 
   selectedRowKeys = signal<string[]>([]);
-
-  private readonly multiEditColumns: readonly string[] = ['displayableOwnerName', 'protectedComponentName', 'ocpd', 'rcd', 'afdd'];
-
-  private get projectId(): string {
-    return this.route.parent?.snapshot.paramMap.get('projectId') ?? '';
-  }
 
   gridDataSource = computed(() => this.bulkProtectiveDevicesSignal().map(device => ({
     ...device,
@@ -70,6 +70,8 @@ export class BulkEditProtectiveDeviceComponent implements OnInit {
         allowFiltering: true,
         width: 150,
         minWidth: 100,
+        sortOrder: 'asc',
+        sortIndex: 0,
       },
       {
         dataField: 'protectedComponentName',
@@ -78,17 +80,17 @@ export class BulkEditProtectiveDeviceComponent implements OnInit {
         allowFiltering: true,
         width: 200,
         minWidth: 150,
+        sortOrder: 'asc',
+        sortIndex: 1,
       },
       {
         dataField: 'ocpd',
         caption: 'OCPD',
-        sortOrder: 'asc',
-        sortIndex: 0,
         allowEditing: false,
         allowFiltering: true,
         width: 350,
         minWidth: 300,
-        calculateDisplayValue: (rowData) => getDeviceName(rowData?.ocpd, this.translocoService.translate("common.device.auto") , this.navigationService.rating),
+        calculateDisplayValue: (rowData) => getDeviceName(rowData?.ocpd, this.translocoService.translate("common.device.auto") , null),
       },
       {
         dataField: 'rcd',
@@ -97,7 +99,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit {
         allowFiltering: true,
         width: 350,
         minWidth: 300,
-        calculateDisplayValue: (rowData) => getDeviceName(rowData?.rcd, this.translocoService.translate("common.device.auto") , this.navigationService.rating),
+        calculateDisplayValue: (rowData) => getDeviceName(rowData?.rcd, this.translocoService.translate("common.device.auto") , null),
       },
       {
         dataField: 'afdd',
@@ -106,7 +108,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit {
         allowFiltering: true,
         width: 350,
         minWidth: 300,
-        calculateDisplayValue: (rowData) => getDeviceName(rowData?.afdd, this.translocoService.translate("common.device.auto") , this.navigationService.rating),
+        calculateDisplayValue: (rowData) => getDeviceName(rowData?.afdd, this.translocoService.translate("common.device.auto") , null),
       },
     ],
     paging: {
@@ -127,21 +129,19 @@ export class BulkEditProtectiveDeviceComponent implements OnInit {
     onEditorPreparing: (event) => this.onEditorPreparing(event),
     onSelectionChanged: (event) => this.onSelectionChanged(event),
     onCellClick: (event) => this.onCellClick(event),
+    onContentReady: (event) => this.onContentReady(event),
   };
 
   constructor() {
-    let lang = this.route.snapshot.queryParamMap.get('lang') ?? "";
-
-    //this.protectivedeviceFacade.handleNavigationAction(this.projectId, this.ownerId, this.locationId);
 
     // Find alternative for getting the regulation
     this.projectFacade.fetchedProject$.pipe(takeUntilDestroyed()).subscribe(project => {this.regulation = project?.regulation ?? DefaultRegulation});
     this.navigationService.deviceCallerPath = `/bulkedit/${this.projectId}/pd`;
     
-    this.isReturningFromSelector = this.navigationService.action === NavigationServiceAction.Select;
+    this.isSelectionMade = this.navigationService.action === NavigationServiceAction.Select;
+    this.isCancelButtonClicked = this.navigationService.action === NavigationServiceAction.Cancel;
 
-    if(this.isReturningFromSelector) {
-
+    if(this.isSelectionMade) {
       const targetRows = this.navigationService.bulkEditTargetRows;
       this.bulkEditFacade.bulkChangeDevice(
         this.projectId,
@@ -156,7 +156,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit {
 
   ngOnInit(): void {
     const projectId = this.projectId;
-    if (projectId && !this.isReturningFromSelector) {
+    if (projectId && !this.isSelectionMade && !this.isCancelButtonClicked) {
       this.bulkEditFacade.getBulkProtectiveDevices(projectId, null);
     }
     this.navigationService.action = NavigationServiceAction.NoAction;
@@ -323,8 +323,6 @@ export class BulkEditProtectiveDeviceComponent implements OnInit {
 
       this.navigationService.deviceType = this.mapColumnToDeviceType(dataField);
       this.navigationService.selectedDevice = device;
-      console.log("%cSelected device from cell click: ", "color: green; font-weight: bold;", device);
-      this.navigationService.rating = this.navigationService.selectedDevice?.rating;
 
       if(dataField === 'ocpd') {
         this.navigationService.deviceUseCase = this.lvOcpdUseCase;
@@ -335,11 +333,23 @@ export class BulkEditProtectiveDeviceComponent implements OnInit {
       else if(dataField === 'afdd') {
         this.navigationService.deviceUseCase = this.lvAfddUseCase;
       }
+
+      this.navigationService.bulkEditSelectedKeys = [...this.selectedRowKeys()];
       
       this.router.navigate(['/pd/selector'], {
         queryParams: { reg: this.regulation },
         queryParamsHandling: 'merge'
       });
+    }
+  }
+
+  private onContentReady(event : ContentReadyEvent): void {
+    if( this.isSelectionMade || this.isCancelButtonClicked) {
+      const keys = this.navigationService.bulkEditSelectedKeys;
+      if(keys.length > 0) {
+        event.component.selectRows(keys, false);
+        this.navigationService.bulkEditSelectedKeys = [];
+      }
     }
   }
 
