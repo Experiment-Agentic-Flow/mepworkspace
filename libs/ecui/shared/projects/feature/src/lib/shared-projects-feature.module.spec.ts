@@ -15,8 +15,10 @@ describe('SharedProjectsFeatureModule', () => {
     }).compileComponents();
   });
 
-  it('should create', () => {
-    expect(new SharedProjectsFeatureModule(new ModalUrlService())).toBeDefined();
+  describe('constructor', () => {
+    it('should create', () => { // COVERAGE_ONLY
+      expect(new SharedProjectsFeatureModule(new ModalUrlService())).toBeDefined();
+    });
   });
 
   afterEach(() => {

@@ -22,11 +22,11 @@ import {
 import { WbsRowComponent } from '@hcworkspace/ecui/shared/components';
 import { WbsLoadSaveServiceStub } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 
-describe(CostLibrariesComponent.name, () => {
+describe('CostLibrariesComponent', () => {
   let component: CostLibrariesComponent;
   let fixture: ComponentFixture<CostLibrariesComponent>;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [
         CostLibrariesComponent,
@@ -68,52 +68,62 @@ describe(CostLibrariesComponent.name, () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  describe('component creation', () => {
+    it('should create', () => { // COVERAGE_ONLY
+      expect(component).toBeTruthy();
+    });
   });
 
-  it('should do action on buttonClick', () => {
-    const buttonclick = `/libraries/costs/create`;
-    fixture.detectChanges();
-    const router = TestBed.inject(Router);
-    const spy = spyOn(router, 'navigate');
-    component.btnClick();
-    expect(spy).toHaveBeenCalledWith([buttonclick]);
+  describe('btnClick', () => {
+    it('should do action on buttonClick', () => {
+      const buttonclick = "/libraries/costs/create";
+      fixture.detectChanges();
+      const router = TestBed.inject(Router);
+      const spy = spyOn(router, 'navigate');
+      component.btnClick();
+      expect(spy).toHaveBeenCalledWith([buttonclick]);
+    });
   });
 
-  it('should emit loader status for deletion', () => {
-    spyOn(component.loaderStatus, 'emit');
-    component.setLoaderStatus({ showLoader: true, showAlert: false });
-    expect(component.loaderStatus.emit).toHaveBeenCalled();
-    expect(component.showAlert).toBeFalsy();
+  describe('setLoaderStatus', () => {
+    it('should emit loader status for deletion', () => {
+      spyOn(component.loaderStatus, 'emit');
+      component.setLoaderStatus({ showLoader: true, showAlert: false });
+      expect(component.loaderStatus.emit).toHaveBeenCalled();
+      expect(component.showAlert).toBeFalsy();
+    });
   });
 
-  it('should do action on newCostLibraryFromScratch', () => {
-    const buttonclick = `/libraries/costs/create`;
-    fixture.detectChanges();
-    const router = TestBed.inject(Router);
-    const spy = spyOn(router, 'navigate');
-    component.newCostLibraryFromScratch();
-    expect(spy).toHaveBeenCalledWith([buttonclick]);
+  describe('newCostLibraryFromScratch', () => {
+    it('should do action on newCostLibraryFromScratch', () => {
+      const buttonclick = "/libraries/costs/create";
+      fixture.detectChanges();
+      const router = TestBed.inject(Router);
+      const spy = spyOn(router, 'navigate');
+      component.newCostLibraryFromScratch();
+      expect(spy).toHaveBeenCalledWith([buttonclick]);
+    });
   });
 
-  it('should do action on closebuttonClick', () => {
-    const translate = TestBed.inject(TranslocoService);
-    let comp = new CostLibrariesComponent(undefined, translate, undefined);
-    const buttonclick = `/libraries`;
-    fixture.detectChanges();
-    const router = TestBed.inject(Router);
-    const spy = spyOn(router, 'navigate');
+  describe('closeAlert', () => {
+    it('should do action on closebuttonClick', () => {
+      const translate = TestBed.inject(TranslocoService);
+      let comp = new CostLibrariesComponent(undefined, translate, undefined);
+      const buttonclick = "/libraries";
+      fixture.detectChanges();
+      const router = TestBed.inject(Router);
+      const spy = spyOn(router, 'navigate');
 
-    let route = new ActivatedRoute();
-    route.snapshot = new ActivatedRouteSnapshot();
-    route.snapshot.queryParams = {isNotFound : 'true', isTimeOut : 'true'};
-    comp = new CostLibrariesComponent(router, translate, route);
+      let route = new ActivatedRoute();
+      route.snapshot = new ActivatedRouteSnapshot();
+      route.snapshot.queryParams = {isNotFound : 'true', isTimeOut : 'true'};
+      comp = new CostLibrariesComponent(router, translate, route);
 
-    component.closeAlert();
-    expect(spy).toHaveBeenCalledWith([buttonclick]);
-    expect(component.isNotFound).toBeFalsy();
-    expect(component.isTimeOut).toBeFalsy();
+      component.closeAlert();
+      expect(spy).toHaveBeenCalledWith([buttonclick]);
+      expect(component.isNotFound).toBeFalsy();
+      expect(component.isTimeOut).toBeFalsy();
 
+    });
   });
 });

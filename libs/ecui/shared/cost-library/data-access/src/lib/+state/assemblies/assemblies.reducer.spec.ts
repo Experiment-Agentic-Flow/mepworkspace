@@ -37,237 +37,283 @@ describe('Assemblies Reducer', () => {
 
   beforeEach(() => {});
 
-  describe('valid Assemblies actions', () => {
-    it('loadAssembliesSuccess should return set the list of known Assemblies', () => {
-      const assemblies = [
-        createAssembly('1', 'AAA', '12', '1', 'AAS', '', '', '', '', '', '','',''),
-        createAssembly('2', 'BBB', '12', '1', 'BBS', '', '', '', '', '', '','','')
-      ];
-      const action = AssembliesActions.loadAssembliesSuccess({ payload: assemblies });
+  describe('reducer', () => {
+    describe('loadAssembliesSuccess', () => {
+      it('loadAssembliesSuccess should return set the list of known Assemblies', () => {
+        const assemblies = [
+          createAssembly('1', 'AAA', '12', '1', 'AAS', '', '', '', '', '', '','',''),
+          createAssembly('2', 'BBB', '12', '1', 'BBS', '', '', '', '', '', '','','')
+        ];
+        const action = AssembliesActions.loadAssembliesSuccess({ payload: assemblies });
 
-      const result: AssembliesState = reducer(initialAssembliesState, action);
+        const result: AssembliesState = reducer(initialAssembliesState, action);
 
-      expect(result.loaded).toBe(true);
-      expect(result.assemblies.length).toBe(2);
+        expect(result.loaded).toBe(true);
+        expect(result.assemblies.length).toBe(2);
+      });
     });
 
-    it('loadAssembliesFailure should not return the list of known Assemblies', () => {
-      const assemblies = [
-        createAssembly('1', 'AAA', '12', '1', 'AAS', '', '', '', '', '', '','',''),
-        createAssembly('2', 'BBB', '12', '1', 'BBS', '', '', '', '', '', '','','')
-      ];
-      const action = AssembliesActions.loadAssembliesFailure({ error: 'load assemblies failure' });
+    describe('loadAssembliesFailure', () => {
+      it('loadAssembliesFailure should not return the list of known Assemblies', () => {
+        const assemblies = [
+          createAssembly('1', 'AAA', '12', '1', 'AAS', '', '', '', '', '', '','',''),
+          createAssembly('2', 'BBB', '12', '1', 'BBS', '', '', '', '', '', '','','')
+        ];
+        const action = AssembliesActions.loadAssembliesFailure({ error: 'load assemblies failure' });
 
-      const result: AssembliesState = reducer(initialAssembliesState, action);
+        const result: AssembliesState = reducer(initialAssembliesState, action);
 
-      expect(result.loaded).toBe(false);
+        expect(result.loaded).toBe(false);
+      });
     });
 
-    it('loadAssembliesByLibraryIdSuccess should return set the list of known Assemblies', () => {
-      const assemblies = [
-        createAssembly('1', 'AAA', '12', '1', 'AAS', '', '', '', '', '', '','',''),
-        createAssembly('2', 'BBB', '12', '1', 'BBS', '', '', '', '', '', '','','')
-      ];
-      const action = AssembliesActions.loadAssembliesByLibraryIdSuccess({ payload: assemblies });
+    describe('loadAssembliesByLibraryIdSuccess', () => {
+      it('loadAssembliesByLibraryIdSuccess should return set the list of known Assemblies', () => {
+        const assemblies = [
+          createAssembly('1', 'AAA', '12', '1', 'AAS', '', '', '', '', '', '','',''),
+          createAssembly('2', 'BBB', '12', '1', 'BBS', '', '', '', '', '', '','','')
+        ];
+        const action = AssembliesActions.loadAssembliesByLibraryIdSuccess({ payload: assemblies });
 
-      const result: AssembliesState = reducer(initialAssembliesState, action);
+        const result: AssembliesState = reducer(initialAssembliesState, action);
 
-      expect(result.loaded).toBe(true);
-      expect(result.assembliesByLibraryId.length).toBe(2);
+        expect(result.loaded).toBe(true);
+        expect(result.assembliesByLibraryId.length).toBe(2);
+      });
     });
 
-    it('loadAssembliesByLibraryIdFailure should not return the list of known Assemblies', () => {
-      const action = AssembliesActions.loadAssembliesByLibraryIdFailure({ error: 'load assemblies by libraryId failure' });
+    describe('loadAssembliesByLibraryIdFailure', () => {
+      it('loadAssembliesByLibraryIdFailure should not return the list of known Assemblies', () => {
+        const action = AssembliesActions.loadAssembliesByLibraryIdFailure({ error: 'load assemblies by libraryId failure' });
 
-      const result: AssembliesState = reducer(initialAssembliesState, action);
+        const result: AssembliesState = reducer(initialAssembliesState, action);
 
-      expect(result.loaded).toBe(false);
+        expect(result.loaded).toBe(false);
+      });
     });
 
-    it('should add assembly', () => {
-      const assemblies = [
-        createAssembly('1', 'AAA', '12', '1', 'AAS', '', '', '', '', '', '','',''),
-        createAssembly('2', 'BBB', '12', '1', 'BBS', '', '', '', '', '', '','','')
-      ];
-      const action = AssembliesActions.addAssembly({ payload: assemblies[0] });
+    describe('addAssembly', () => {
+      it('should add assembly', () => { // COVERAGE_ONLY
+        const assemblies = [
+          createAssembly('1', 'AAA', '12', '1', 'AAS', '', '', '', '', '', '','',''),
+          createAssembly('2', 'BBB', '12', '1', 'BBS', '', '', '', '', '', '','','')
+        ];
+        const action = AssembliesActions.addAssembly({ payload: assemblies[0] });
 
-      const result: AssembliesState = reducer(initialAssembliesState, action);
+        const result: AssembliesState = reducer(initialAssembliesState, action);
 
-      expect(result.assemblies.length).toBe(0);
+        expect(result.assemblies.length).toBe(0);
+      });
     });
 
-    it('should add assembly success', () => {
-      const assemblies = [
-        createAssembly('1', 'AAA', '12', '1', 'AAS', '', '', '', '', '', '','',''),
-        createAssembly('2', 'BBB', '12', '1', 'BBS', '', '', '', '', '', '','','')
-      ];
-      const action = AssembliesActions.addAssemblySuccess({ payload: assemblies[0] });
+    describe('addAssemblySuccess', () => {
+      it('should add assembly success', () => {
+        const assemblies = [
+          createAssembly('1', 'AAA', '12', '1', 'AAS', '', '', '', '', '', '','',''),
+          createAssembly('2', 'BBB', '12', '1', 'BBS', '', '', '', '', '', '','','')
+        ];
+        const action = AssembliesActions.addAssemblySuccess({ payload: assemblies[0] });
 
-      const result: AssembliesState = reducer(initialAssembliesState, action);
+        const result: AssembliesState = reducer(initialAssembliesState, action);
 
-      expect(result.assemblies.length).toBe(1);
-      expect(result.createdAssembly).toBe(assemblies[0]);
+        expect(result.assemblies.length).toBe(1);
+        expect(result.createdAssembly).toBe(assemblies[0]);
+      });
     });
 
+    describe('addAssemblyFailure', () => {
+      it('should add assembly failure', () => { // COVERAGE_ONLY
+        const action = AssembliesActions.addAssemblyFailure({ error: 'add assembly failure' });
 
-    it('should add assembly failure', () => {
-      const action = AssembliesActions.addAssemblyFailure({ error: 'add assembly failure' });
+        const result: AssembliesState = reducer(initialAssembliesState, action);
 
-      const result: AssembliesState = reducer(initialAssembliesState, action);
-
-      expect(result.assemblies.length).toBe(0);
+        expect(result.assemblies.length).toBe(0);
+      });
     });
 
-    it('should update assembly success', () => {
-      const assemblies = [
-        createAssembly('1', 'AAA', '12', '1', 'AAS', '', '', '', '', '', '','',''),
-        createAssembly('2', 'BBB', '12', '1', 'BBS', '', '', '', '', '', '','','')
-      ];
-      const action = AssembliesActions.updateAssemblySuccess({ payload: assemblies[1]});
+    describe('updateAssemblySuccess', () => {
+      it('should update assembly success', () => {
+        const assemblies = [
+          createAssembly('1', 'AAA', '12', '1', 'AAS', '', '', '', '', '', '','',''),
+          createAssembly('2', 'BBB', '12', '1', 'BBS', '', '', '', '', '', '','','')
+        ];
+        const action = AssembliesActions.updateAssemblySuccess({ payload: assemblies[1]});
 
-      const result: AssembliesState = reducer(initialAssembliesState, action);
+        const result: AssembliesState = reducer(initialAssembliesState, action);
 
-      expect(result.assemblies.length).toBe(1);
-      expect(result.updatedAssembly).toEqual(assemblies[1]);
+        expect(result.assemblies.length).toBe(1);
+        expect(result.updatedAssembly).toEqual(assemblies[1]);
+      });
     });
 
-    it('should update assembly failure', () => {
-      const action = AssembliesActions.updateAssemblyFailure({ error: 'error updating assembly'});
+    describe('updateAssemblyFailure', () => {
+      it('should update assembly failure', () => { // COVERAGE_ONLY
+        const action = AssembliesActions.updateAssemblyFailure({ error: 'error updating assembly'});
 
-      const result: AssembliesState = reducer(initialAssembliesState, action);
+        const result: AssembliesState = reducer(initialAssembliesState, action);
 
-      expect(result.assemblies.length).toBe(0);
+        expect(result.assemblies.length).toBe(0);
+      });
     });
 
-    it('should delete assembly success', () => {
-      const assemblies = [
-        createAssembly('1', 'AAA', '12', '1', 'AAS', '', '', '', '', '', '','',''),
-        createAssembly('2', 'BBB', '12', '1', 'BBS', '', '', '', '', '', '','','')
-      ];
+    describe('deleteAssemblySuccess', () => {
+      it('should delete assembly success', () => { // COVERAGE_ONLY
+        const assemblies = [
+          createAssembly('1', 'AAA', '12', '1', 'AAS', '', '', '', '', '', '','',''),
+          createAssembly('2', 'BBB', '12', '1', 'BBS', '', '', '', '', '', '','','')
+        ];
 
-      const action = AssembliesActions.deleteAssemblySuccess({ payload: '1'});
+        const action = AssembliesActions.deleteAssemblySuccess({ payload: '1'});
 
-      const result: AssembliesState = reducer(initialAssembliesState, action);
+        const result: AssembliesState = reducer(initialAssembliesState, action);
 
-      expect(result.assemblies.length).toBe(0);
-      // TODO: Revisit
-      //expect(result.deletedAssemblyId).toEqual(assemblies[0].id);
+        expect(result.assemblies.length).toBe(0);
+        // TODO: Revisit
+        //expect(result.deletedAssemblyId).toEqual(assemblies[0].id);
+      });
     });
 
-    it('should delete assembly failure', () => {
-      const action = AssembliesActions.deleteAssemblyFailure({ error: 'error deleting assembly'});
+    describe('deleteAssemblyFailure', () => {
+      it('should delete assembly failure', () => { // COVERAGE_ONLY
+        const action = AssembliesActions.deleteAssemblyFailure({ error: 'error deleting assembly'});
 
-      const result: AssembliesState = reducer(initialAssembliesState, action);
+        const result: AssembliesState = reducer(initialAssembliesState, action);
 
-      expect(result.assemblies.length).toBe(0);
+        expect(result.assemblies.length).toBe(0);
+      });
     });
 
-    it('should clear deleted assembly', () => {
-      const action = AssembliesActions.clearDeletedAssembly();
+    describe('clearDeletedAssembly', () => {
+      it('should clear deleted assembly', () => { // COVERAGE_ONLY
+        const action = AssembliesActions.clearDeletedAssembly();
 
-      const result: AssembliesState = reducer(initialAssembliesState, action);
+        const result: AssembliesState = reducer(initialAssembliesState, action);
 
-      expect(result.assemblies.length).toBe(0);
+        expect(result.assemblies.length).toBe(0);
+      });
     });
 
-    it('should clear assembly', () => {
-      const action = AssembliesActions.clearAssembly();
+    describe('clearAssembly', () => {
+      it('should clear assembly', () => { // COVERAGE_ONLY
+        const action = AssembliesActions.clearAssembly();
 
-      const result: AssembliesState = reducer(initialAssembliesState, action);
+        const result: AssembliesState = reducer(initialAssembliesState, action);
 
-      expect(result.assemblies.length).toBe(0);
-    });
-    it('should upload Image', () => {
-      const action = AssembliesActions.uploadImage({payload: new FormData()});
-
-      const result: AssembliesState = reducer(initialAssembliesState, action);
-
-      expect(result.assemblies.length).toBe(0);
+        expect(result.assemblies.length).toBe(0);
+      });
     });
 
-    it('should upload Image success', () => {
-      const action = AssembliesActions.uploadImageSuccess({payload: ""});
+    describe('uploadImage', () => {
+      it('should upload Image', () => { // COVERAGE_ONLY
+        const action = AssembliesActions.uploadImage({payload: new FormData()});
 
-      const result: AssembliesState = reducer(initialAssembliesState, action);
+        const result: AssembliesState = reducer(initialAssembliesState, action);
 
-      expect(result.assemblies.length).toBe(0);
+        expect(result.assemblies.length).toBe(0);
+      });
     });
 
-    it('should upload Image failure', () => {
-      const action = AssembliesActions.uploadImageFailure({error: ""});
+    describe('uploadImageSuccess', () => {
+      it('should upload Image success', () => { // COVERAGE_ONLY
+        const action = AssembliesActions.uploadImageSuccess({payload: ""});
 
-      const result: AssembliesState = reducer(initialAssembliesState, action);
+        const result: AssembliesState = reducer(initialAssembliesState, action);
 
-      expect(result.assemblies.length).toBe(0);
+        expect(result.assemblies.length).toBe(0);
+      });
     });
 
-    it('should delete Image', () => {
-      const action = AssembliesActions.deleteImage({payload: new FormData()});
+    describe('uploadImageFailure', () => {
+      it('should upload Image failure', () => { // COVERAGE_ONLY
+        const action = AssembliesActions.uploadImageFailure({error: ""});
 
-      const result: AssembliesState = reducer(initialAssembliesState, action);
+        const result: AssembliesState = reducer(initialAssembliesState, action);
 
-      expect(result.assemblies.length).toBe(0);
+        expect(result.assemblies.length).toBe(0);
+      });
     });
 
-    it('should delete Image success', () => {
-      const action = AssembliesActions.deleteImageSuccess({payload: true});
+    describe('deleteImage', () => {
+      it('should delete Image', () => { // COVERAGE_ONLY
+        const action = AssembliesActions.deleteImage({payload: new FormData()});
 
-      const result: AssembliesState = reducer(initialAssembliesState, action);
+        const result: AssembliesState = reducer(initialAssembliesState, action);
 
-      expect(result.assemblies.length).toBe(0);
+        expect(result.assemblies.length).toBe(0);
+      });
     });
 
-    it('should delete Image failure', () => {
-      const action = AssembliesActions.deleteImageFailure({error: ""});
+    describe('deleteImageSuccess', () => {
+      it('should delete Image success', () => { // COVERAGE_ONLY
+        const action = AssembliesActions.deleteImageSuccess({payload: true});
 
-      const result: AssembliesState = reducer(initialAssembliesState, action);
+        const result: AssembliesState = reducer(initialAssembliesState, action);
 
-      expect(result.assemblies.length).toBe(0);
+        expect(result.assemblies.length).toBe(0);
+      });
     });
 
-    it('should download Image', () => {
-      const action = AssembliesActions.downloadImage({payload: ""});
+    describe('deleteImageFailure', () => {
+      it('should delete Image failure', () => { // COVERAGE_ONLY
+        const action = AssembliesActions.deleteImageFailure({error: ""});
 
-      const result: AssembliesState = reducer(initialAssembliesState, action);
+        const result: AssembliesState = reducer(initialAssembliesState, action);
 
-      expect(result.assemblies.length).toBe(0);
+        expect(result.assemblies.length).toBe(0);
+      });
     });
 
-    it('should download Image success', () => {
-      const action = AssembliesActions.downloadImageSuccess({payload: new ArrayBuffer(5)});
+    describe('downloadImage', () => {
+      it('should download Image', () => { // COVERAGE_ONLY
+        const action = AssembliesActions.downloadImage({payload: ""});
 
-      const result: AssembliesState = reducer(initialAssembliesState, action);
+        const result: AssembliesState = reducer(initialAssembliesState, action);
 
-      expect(result.assemblies.length).toBe(0);
+        expect(result.assemblies.length).toBe(0);
+      });
     });
 
-    it('should download Image failure', () => {
-      const action = AssembliesActions.downloadImageFailure({error: ""});
+    describe('downloadImageSuccess', () => {
+      it('should download Image success', () => { // COVERAGE_ONLY
+        const action = AssembliesActions.downloadImageSuccess({payload: new ArrayBuffer(5)});
 
-      const result: AssembliesState = reducer(initialAssembliesState, action);
+        const result: AssembliesState = reducer(initialAssembliesState, action);
 
-      expect(result.assemblies.length).toBe(0);
+        expect(result.assemblies.length).toBe(0);
+      });
     });
 
-    it('clear assembly error', () => {
-      const action = AssembliesActions.clearAssemblyError();
-      const result: AssembliesState = reducer(initialAssembliesState, action);
+    describe('downloadImageFailure', () => {
+      it('should download Image failure', () => { // COVERAGE_ONLY
+        const action = AssembliesActions.downloadImageFailure({error: ""});
 
-      expect(result.createAssemblyError).toBeUndefined();
-      expect(result.error).toBeUndefined();
-      expect(result.loadAssembliesError).toBeUndefined();
-      expect(result.deleteImageError).toBeUndefined();
-      expect(result.downloadImageError).toBeUndefined();
+        const result: AssembliesState = reducer(initialAssembliesState, action);
+
+        expect(result.assemblies.length).toBe(0);
+      });
     });
-  });
 
-  describe('unknown action', () => {
-    it('should return the previous state', () => {
-      const action = {} as any;
+    describe('clearAssemblyError', () => {
+      it('clear assembly error', () => {
+        const action = AssembliesActions.clearAssemblyError();
+        const result: AssembliesState = reducer(initialAssembliesState, action);
 
-      const result = reducer(initialAssembliesState, action);
+        expect(result.createAssemblyError).toBeUndefined();
+        expect(result.error).toBeUndefined();
+        expect(result.loadAssembliesError).toBeUndefined();
+        expect(result.deleteImageError).toBeUndefined();
+        expect(result.downloadImageError).toBeUndefined();
+      });
+    });
 
-      expect(result).toBe(initialAssembliesState);
+    describe('unknown action', () => {
+      it('should return the previous state', () => {
+        const action = {} as any;
+
+        const result = reducer(initialAssembliesState, action);
+
+        expect(result).toBe(initialAssembliesState);
+      });
     });
   });
 });

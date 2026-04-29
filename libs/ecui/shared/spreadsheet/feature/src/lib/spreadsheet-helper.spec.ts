@@ -21,82 +21,93 @@ describe('SpreadsheetHelper', () => {
 
   });
 
-  it('call main functions minimally', () => {
-    let spreadsheetHelper = new SpreadsheetHelper(spreadsheet);
+  describe('isSeparatorRow', () => {
+    it('should call isSeparatorRow', () => {
+      let spreadsheetHelper = new SpreadsheetHelper(spreadsheet);
 
-    spreadsheetHelper.print("hello");
-    spreadsheetHelper.export("goodbye");
+      expect(spreadsheetHelper.isSeparatorRow(new ViewRow({}))).toBe(false);
+
+    });
   });
 
-  it('should call isSeparatorRow', () => {
-    let spreadsheetHelper = new SpreadsheetHelper(spreadsheet);
-
-    expect(spreadsheetHelper.isSeparatorRow(new ViewRow({}))).toBe(false);
-
+  describe('renderStyles', () => {
+    it('should renderStyles', () => {
+      let spreadsheetHelper = new SpreadsheetHelper(spreadsheet);
+      let styleName = spreadsheetHelper.styleNameTemplate + "0";
+      let styles = {};
+      styles[styleName] = {color: "red"};
+      let stylesTag = spreadsheetHelper.renderStyles(styles);
+      expect(stylesTag).toContain("<style>");
+      expect(stylesTag).toContain(styleName);
+      expect(stylesTag).toContain("color: red");
+      expect(stylesTag).toContain("</style>");
+    });
   });
 
+  describe('findOrAddStyleName', () => {
+    it('should findOrAddStyleName', () => {
+      let spreadsheetHelper = new SpreadsheetHelper(spreadsheet);
 
-  it('should renderStyles', () => {
-    let spreadsheetHelper = new SpreadsheetHelper(spreadsheet);
-    let styleName = spreadsheetHelper.styleNameTemplate + "0";
-    let styles = {};
-    styles[styleName] = {color: "red"};
-    let stylesTag = spreadsheetHelper.renderStyles(styles);
-    expect(stylesTag).toContain("<style>");
-    expect(stylesTag).toContain(styleName);
-    expect(stylesTag).toContain("color: red");
-    expect(stylesTag).toContain("</style>");
+      spreadsheetHelper.initForDoc();
+
+      let styleName0 = spreadsheetHelper.styleNameTemplate + "0";
+      let styleName1 = spreadsheetHelper.styleNameTemplate + "1";
+      let style0 = {color: "red"} as CssStyleOverride;
+      let style1 = {color: "green"} as CssStyleOverride;
+      let styleName = spreadsheetHelper.findOrAddStyleName(style0);
+      expect(styleName).toBe(styleName0);
+      styleName = spreadsheetHelper.findOrAddStyleName(style1);
+      expect(styleName).toBe(styleName1);
+      styleName = spreadsheetHelper.findOrAddStyleName(style0);
+      expect(styleName).toBe(styleName0);
+    });
   });
 
+  describe('renderRow', () => {
+    it('should render row', () => {
+      let spreadsheetHelper = new SpreadsheetHelper(spreadsheet);
 
-  it('should findOrAddStyleName', () => {
-    let spreadsheetHelper = new SpreadsheetHelper(spreadsheet);
+      viewState.gridDataHasChanged();
+      viewState.viewTableRowsChangedSync(ViewTableRowsChangedReason.refreshSynchronous);
+      spreadsheetHelper.initForDoc();
 
-    spreadsheetHelper.initForDoc();
+      let viewRow = spreadsheet.viewState.viewTable.getRowByIndex(0);
+      let result = spreadsheetHelper.renderRow(panel, viewRow);
+      expect(result).toContain(">hello</td>"); //hello cell
 
-    let styleName0 = spreadsheetHelper.styleNameTemplate + "0";
-    let styleName1 = spreadsheetHelper.styleNameTemplate + "1";
-    let style0 = {color: "red"} as CssStyleOverride;
-    let style1 = {color: "green"} as CssStyleOverride;
-    let styleName = spreadsheetHelper.findOrAddStyleName(style0);
-    expect(styleName).toBe(styleName0);
-    styleName = spreadsheetHelper.findOrAddStyleName(style1);
-    expect(styleName).toBe(styleName1);
-    styleName = spreadsheetHelper.findOrAddStyleName(style0);
-    expect(styleName).toBe(styleName0);
+      // blank row
+      result = spreadsheetHelper.renderRow(panel, undefined);
+      expect(result).toContain("></td>"); //blank cell
+
+      result = spreadsheetHelper.renderRow(panel, viewRow, true);
+      expect(result).toContain("></td>");
+
+    });
   });
 
-  it('should render row', () => {
-    let spreadsheetHelper = new SpreadsheetHelper(spreadsheet);
+  describe('renderHeader', () => {
+    it('should render header', () => {
+      let spreadsheetHelper = new SpreadsheetHelper(spreadsheet);
 
-    viewState.gridDataHasChanged();
-    viewState.viewTableRowsChangedSync(ViewTableRowsChangedReason.refreshSynchronous);
-    spreadsheetHelper.initForDoc();
+      viewState.gridDataHasChanged();
+      viewState.viewTableRowsChangedSync(ViewTableRowsChangedReason.refreshSynchronous);
+      spreadsheetHelper.initForDoc();
 
-    let viewRow = spreadsheet.viewState.viewTable.getRowByIndex(0);
-    let result = spreadsheetHelper.renderRow(panel, viewRow);
-    expect(result).toContain(">hello</td>"); //hello cell
+      let result = spreadsheetHelper.renderHeader(panel);
+      expect(result).toContain(">Name</th>"); //column header cell
 
-    // blank row
-    result = spreadsheetHelper.renderRow(panel, undefined);
-    expect(result).toContain("></td>"); //blank cell
-
-    result = spreadsheetHelper.renderRow(panel, viewRow, true);
-    expect(result).toContain("></td>");
-
+    });
   });
 
-  it('should render header', () => {
-    let spreadsheetHelper = new SpreadsheetHelper(spreadsheet);
+  describe('general', () => {
+    it('call main functions minimally', () => { // COVERAGE_ONLY
+      let spreadsheetHelper = new SpreadsheetHelper(spreadsheet);
 
-    viewState.gridDataHasChanged();
-    viewState.viewTableRowsChangedSync(ViewTableRowsChangedReason.refreshSynchronous);
-    spreadsheetHelper.initForDoc();
-
-    let result = spreadsheetHelper.renderHeader(panel);
-    expect(result).toContain(">Name</th>"); //column header cell
-
+      spreadsheetHelper.print("hello");
+      spreadsheetHelper.export("goodbye");
+    });
   });
+
   // it("should styleTextFromStyle", () => {
   //   let spreadsheetHelper = new SpreadsheetHelper(undefined);
   //   const cssStyle = { fontStyle: "italic", fontWeight: "300"} as CSSStyleDeclaration;
@@ -107,4 +118,3 @@ describe('SpreadsheetHelper', () => {
   // });
 
 });
-

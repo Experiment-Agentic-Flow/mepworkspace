@@ -2,7 +2,6 @@ import { LabEqCrewDto, LabEqDbDto, LabEqRateTableDto, LabEqRateTableMemberDto, L
 import { ChooseCrewState } from "./choose-crew-state";
 
 
-
 describe('ChooseCrewState', () => {
   let databases: LabEqDbDto[];
   let crews: LabEqCrewDto[];
@@ -18,14 +17,16 @@ describe('ChooseCrewState', () => {
     rateTableMembers = MockLabEqRateTableMemberDto.getMockRateTableMembers();
   });
 
-  it('should loadData', () => {
-    const cs = new ChooseCrewState();
-    cs.loadData(databases, trades, crews, rateTables, rateTableMembers);
-    cs.setSelectedDatabase(databases[0]);
-    cs.setSelectedCrew(crews[0]);
-    cs.setSelectedRateTable(rateTables[0]);
-    cs.setSelectedColumn(rateTables[0].baseRateColumns[0]);
-    cs.init(crews[1].code, databases[0].name, rateTables[0].name);
-    expect(cs.labEqType).toEqual(LabEqType.Labor);
+  describe('loadData', () => {
+    it('should loadData', () => {
+      const cs = new ChooseCrewState();
+      cs.loadData(databases, trades, crews, rateTables, rateTableMembers);
+      cs.setSelectedDatabase(databases[0]);
+      cs.setSelectedCrew(crews[0]);
+      cs.setSelectedRateTable(rateTables[0]);
+      cs.setSelectedColumn(rateTables[0].baseRateColumns[0]);
+      cs.init(crews[1].code, databases[0].name, rateTables[0].name);
+      expect(cs.labEqType).toEqual(LabEqType.Labor);
+    });
   });
 });

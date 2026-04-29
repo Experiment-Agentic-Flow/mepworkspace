@@ -8,7 +8,9 @@ describe('SharedLabEqDbFeatureModule', () => {
     }).compileComponents();
   });
 
-  it('should create', () => {
-    expect(new SharedLabEqDbFeatureModule()).toBeDefined();
+  describe('component creation', () => {
+    it('should create', () => { // COVERAGE_ONLY
+      expect(new SharedLabEqDbFeatureModule()).toBeDefined();
+    });
   });
 });

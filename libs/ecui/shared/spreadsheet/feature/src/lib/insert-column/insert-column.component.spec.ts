@@ -36,50 +36,54 @@ describe('InsertColumnComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  describe('component creation', () => {
+    it('should create', () => { // COVERAGE_ONLY
+      expect(component).toBeTruthy();
+    });
   });
 
-  it('should work', () => {
-    const selectedIds = ['1', '2'];
-    component.fieldSelectionMode = FieldInfoSelectionMode.Single;
-    component.insertColumnManager = new InsertColumnManager();
-    component.insertColumnManager.insertedCallback = ids => {
-      ids = selectedIds;
-    };
-    const closeSpy = jest.spyOn(component.close, 'emit');
-    component.onSelectedFieldIds(selectedIds);
-    expect(closeSpy).toHaveBeenCalled();
+  describe('general', () => {
+    it('should handle insert-column flows', () => {
+      const selectedIds = ['1', '2'];
+      component.fieldSelectionMode = FieldInfoSelectionMode.Single;
+      component.insertColumnManager = new InsertColumnManager();
+      component.insertColumnManager.insertedCallback = ids => {
+        ids = selectedIds;
+      };
+      const closeSpy = jest.spyOn(component.close, 'emit');
+      component.onSelectedFieldIds(selectedIds);
+      expect(closeSpy).toHaveBeenCalled();
 
-    // Multiple
-    component.fieldSelectionMode = FieldInfoSelectionMode.Multiple;
-    component.onSelectedFieldIds(undefined);
-    expect(closeSpy).toHaveBeenCalled();
+      // Multiple
+      component.fieldSelectionMode = FieldInfoSelectionMode.Multiple;
+      component.onSelectedFieldIds(undefined);
+      expect(closeSpy).toHaveBeenCalled();
 
-    // init
-    component.init();
-    expect(component.selectedIds.length).toBe(0);
+      // init
+      component.init();
+      expect(component.selectedIds.length).toBe(0);
 
-    // Insert column manager get properties
-    expect(component.displayCategories).toBeDefined();
-    expect(component.disabledMembers).toBeDefined();
+      // Insert column manager get properties
+      expect(component.displayCategories).toBeDefined();
+      expect(component.disabledMembers).toBeDefined();
 
-    // Else part
-    component.insertColumnManager = undefined;
-    component.onInsertColumn();
-    expect(closeSpy).toHaveBeenCalled();
+      // Else part
+      component.insertColumnManager = undefined;
+      component.onInsertColumn();
+      expect(closeSpy).toHaveBeenCalled();
 
-    expect(component.displayCategories).toBeDefined();
-    expect(component.disabledMembers).toBeDefined();
+      expect(component.displayCategories).toBeDefined();
+      expect(component.disabledMembers).toBeDefined();
 
-    expect(component.rightIcon).toBe('');
-    component.searchTextLogic.value = 'a';
-    expect(component.rightIcon).toBe('cancel');
-    component.clearAndFocus();
-    expect(component.rightIcon).toBe('');
+      expect(component.rightIcon).toBe('');
+      component.searchTextLogic.value = 'a';
+      expect(component.rightIcon).toBe('cancel');
+      component.clearAndFocus();
+      expect(component.rightIcon).toBe('');
+    });
   });
 
-  afterAll(()=>{
+  afterAll(() => {
     TestBed.resetTestingModule();
-  })
+  });
 });
