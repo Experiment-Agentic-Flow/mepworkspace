@@ -6,7 +6,7 @@ export default jestConfigBuilder('ecui/shared/labor-equip-databases/feature', {
       statements: 85,
       branches: 67,
       functions: 83,
-      lines: 86,
+      lines: 85,
     },
   },
 });

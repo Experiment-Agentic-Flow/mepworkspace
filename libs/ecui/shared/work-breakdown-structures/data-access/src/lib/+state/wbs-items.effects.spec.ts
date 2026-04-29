@@ -83,7 +83,9 @@ describe('WbsItemsEffects', () => {
       const serviceStub = TestBed.inject(WbsService);
       const createdWbsItemResponse = cold('a', { a: <any>{ id: 'wbsItem-id' } });
       jest.spyOn(serviceStub, 'add').mockImplementation((wbsItem: any) => {
-        if (wbsItem.id === 'wbsItem-id') return createdWbsItemResponse as any;
+        if (wbsItem.id === 'wbsItem-id') {
+          return createdWbsItemResponse as any;
+        }
         return createdWbsItemResponse as any;
       });
       actions = hot('-a', { a: new CreateWbsItem(<any>{ id: 'wbsItem-id' }) });
@@ -107,7 +109,9 @@ describe('WbsItemsEffects', () => {
       const editWbsItemResponse = cold('a', { a: editWbsItem });
       const editPatch = new JsonPatch();
       jest.spyOn(serviceStub, 'update').mockImplementation((id, patch) => {
-        if (id === 'wbsItem-id' && patch === editPatch) return editWbsItemResponse as any;
+        if (id === 'wbsItem-id' && patch === editPatch) {
+          return editWbsItemResponse as any;
+        }
         return editWbsItemResponse as any;
       });
       actions = hot('-a', { a: new WbsItemEdit(editWbsItem, editPatch) });
@@ -129,7 +133,9 @@ describe('WbsItemsEffects', () => {
       const serviceStub = TestBed.inject(WbsService);
       const deletedWbsItemResponse = cold('a', { a: <any>{ id: 'wbsItem-id' } });
       jest.spyOn(serviceStub, 'delete').mockImplementation((wbsItemId) => {
-        if (wbsItemId === 'wbsItem-id') return deletedWbsItemResponse as any;
+        if (wbsItemId === 'wbsItem-id') {
+          return deletedWbsItemResponse as any;
+        }
         return deletedWbsItemResponse as any;
       });
       actions = hot('-a', { a: new WbsItemDelete('wbsItem-id') });

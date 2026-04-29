@@ -19,7 +19,7 @@ class TestBannerLocationProvider extends BannerLocationProvider {
   private _location: TestLocation;
 
   getLocation(): Location {
-    return <Location>this._location;
+    return <Location> this._location;
   }
 }
 
@@ -37,15 +37,15 @@ describe('UiVersionBannerComponent', () => {
         provideZoneChangeDetection()
       ]
     })
-    .overrideProvider(BannerLocationProvider, { useValue: new TestBannerLocationProvider(locationMock)})
-    .compileComponents()
-    .then(() => {
+      .overrideProvider(BannerLocationProvider, { useValue: new TestBannerLocationProvider(locationMock)})
+      .compileComponents()
+      .then(() => {
 
-      httpMock = TestBed.inject(HttpTestingController);
-      fixture = TestBed.createComponent(UiVersionBannerComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-    });
+        httpMock = TestBed.inject(HttpTestingController);
+        fixture = TestBed.createComponent(UiVersionBannerComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+      });
   }
 
   beforeEach(() => {

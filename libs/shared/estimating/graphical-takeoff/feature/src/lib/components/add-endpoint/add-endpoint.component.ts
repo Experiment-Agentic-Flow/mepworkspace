@@ -16,23 +16,38 @@ import {
   AutoBranchingManager,
   SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
+import { verticalLength } from '@hcworkspace/shared/estimating/user-company-settings/model';
 import { Logger } from '@hcworkspace/shared/utilities/logger';
+import { SharedUserInterfaceToggleButtonModule } from '@hcworkspace/shared/user-interface/toggle-button';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { DxPopupModule } from 'devextreme-angular';
+import { DxPopupModule, DxTooltipModule } from 'devextreme-angular';
 
 @Component({
   selector: 'mep-add-endpoint',
-  imports: [DxPopupModule, ReactiveFormsModule, TranslocoDirective],
+  imports: [
+    DxPopupModule,
+    DxTooltipModule,
+    SharedUserInterfaceToggleButtonModule,
+    ReactiveFormsModule,
+    TranslocoDirective,
+  ],
   templateUrl: './add-endpoint.component.html',
   styleUrls: ['./add-endpoint.component.scss'],
 })
 export class AddEndpointComponent {
-  endPointForm: FormGroup<{ name: FormControl<string> }> = new FormGroup({
+  endPointForm: FormGroup<{
+    name: FormControl<string>;
+    includeAdder: FormControl<boolean>;
+    adder: FormControl<string>;
+  }> = new FormGroup({
     name: new FormControl('', {
       nonNullable: true,
       validators: [Validators.required, this.noWhitespaceValidator],
       updateOn: 'submit',
     }),
+    includeAdder: new FormControl(false, { nonNullable: true }),
+    adder: new FormControl('', { nonNullable: true }),
   });
 
   readonly selectedAnnotationGroup = computed(() => {
@@ -41,13 +56,21 @@ export class AddEndpointComponent {
   });
 
   readonly showAddEndpointPopup = this.sharedGraphicalTakeoffFacade.showAddEndpointPopup;
+  readonly isAdderMode = computed(
+    () => this.sharedUserCompanySettingsApi.canvasSettings().verticalLength === verticalLength.adder
+  );
 
   constructor(
     private annotationsApi: AnnotationsApi,
     private autoBranchingManager: AutoBranchingManager,
     private logger: Logger,
-    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
+    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
+    private sharedUserCompanySettingsApi: SharedUserCompanySettingsApi
   ) {}
+
+  onIncludeAdderChange(event: { value: boolean }): void {
+    this.endPointForm.controls.includeAdder.setValue(event.value);
+  }
 
   private noWhitespaceValidator(control: AbstractControl): ValidationErrors | null {
     const raw = (control.value ?? '') as string;
@@ -55,10 +78,6 @@ export class AddEndpointComponent {
       return { whitespace: true };
     }
     return null;
-  }
-
-  setShowAddEndpointPopup(show: boolean) {
-    this.sharedGraphicalTakeoffFacade.setShowAddEndpointPopup(show);
   }
 
   onAddEndpointContentReady(e) {
@@ -81,13 +100,16 @@ export class AddEndpointComponent {
 
     const annotationId = this.annotationsApi.selectedAnnotationIds()[0];
     const name = this.endPointForm.value.name.trim();
+    const includeAdder = this.endPointForm.value.includeAdder;
+    const adderRaw = this.endPointForm.value.adder;
+    const adder = includeAdder ? (adderRaw !== '' ? Number(adderRaw) : 0) : undefined;
     const annotationGroup = this.selectedAnnotationGroup();
 
     this.annotationsApi.scheduleAnnotationGroupUpdate(annotationGroup.id, (group) => {
       group.annotations.forEach((a) => {
         if (a.id === annotationId) {
           const annotation = a as ManualCountTakeoffAnnotation | AutoCountTakeoffAnnotation;
-          annotation.endPoint = { name };
+          annotation.endPoint = { name, adder };
 
           if (!annotation.pointText) {
             annotation.pointText = name;

@@ -19,7 +19,7 @@ describe(IconButtonComponent.name, () => {
         provideZoneChangeDetection()
       ]
     })
-    .compileComponents();
+      .compileComponents();
   });
 
   beforeEach(() => {
@@ -138,12 +138,12 @@ describe(IconButtonComponent.name, () => {
 
     it('should set correct highlight class when circular or square', () => {
       component.focused = true;
-      component.isCircular = true;  
+      component.isCircular = true;
       component.setRenderState();
       expect(component.state.highlightClass).toBe(component.highlightCircleClass);
 
       component.focused = true;
-      component.isCircular = false;  
+      component.isCircular = false;
       component.setRenderState();
       expect(component.state.highlightClass).toBe(component.highlightSquareClass);
     });
@@ -223,9 +223,9 @@ describe(IconButtonComponent.name, () => {
 
   describe('onKeyUpItem', () => {
     it('should trigger click for Enter and Space keys', () => {
-      let eventEnter ={ key: KeyboardEventKey.Enter } as KeyboardEvent;
-      let eventSpace ={ key: KeyboardEventKey.Space } as KeyboardEvent;
-      let eventTab ={ key: KeyboardEventKey.Tab } as KeyboardEvent;
+      let eventEnter = { key: KeyboardEventKey.Enter } as KeyboardEvent;
+      let eventSpace = { key: KeyboardEventKey.Space } as KeyboardEvent;
+      let eventTab = { key: KeyboardEventKey.Tab } as KeyboardEvent;
 
       component.clickCount = 0;
       component.onKeyUpItem(eventEnter, "");
@@ -241,19 +241,19 @@ describe(IconButtonComponent.name, () => {
       let disabledKey = FieldPath.nameof<IconButtonComponent>("disabled");
       let pressedKey = FieldPath.nameof<IconButtonComponent>("pressed");
 
-      component.ngOnChanges(undefined);  
-      component.ngOnChanges(changes);  
+      component.ngOnChanges(undefined);
+      component.ngOnChanges(changes);
 
       changes[pressedKey] = new SimpleChange(false, true, true);
-      component.ngOnChanges(changes);  
+      component.ngOnChanges(changes);
 
       changes[disabledKey] = new SimpleChange(true, false, true);
-      component.ngOnChanges(changes);  
+      component.ngOnChanges(changes);
 
       component.focused = true;
       changes[disabledKey] = new SimpleChange(false, true, true);
-      component.ngOnChanges(changes);  
-      expect(component.focused).toBe(false);  
+      component.ngOnChanges(changes);
+      expect(component.focused).toBe(false);
     });
   });
 

@@ -31,7 +31,7 @@ import { TextInputErrorComponent } from '../../textinput/text-input-error/textin
   styleUrls: ['./../../bs-dropdown/base-dropdown/base-dropdown.css', './bs-hierarchical-combobox.component.css'],
   imports: [TranslocoDirective, TextInputComponent, NgClass, NgTemplateOutlet, ClickOnEnterOrSpaceDirective, TextInputErrorComponent]
 })
-export class BsHierarchicalComboBoxComponent extends BaseDropdown implements OnInit, OnChanges, AfterContentChecked{
+export class BsHierarchicalComboBoxComponent extends BaseDropdown implements OnInit, OnChanges, AfterContentChecked {
 
   get selectedItem() {
     return this._selectedItem;
@@ -63,9 +63,13 @@ export class BsHierarchicalComboBoxComponent extends BaseDropdown implements OnI
 
   // May follow simple-text-input's
   get borderBottom() {
-    if (this.hasError) return '2px solid #E72B2D';
-    else if (this.focused) return '2px solid #009AD9';
-    else if (!this.isCssNoBorder) return '1px solid #EAEAEF';
+    if (this.hasError) {
+      return '2px solid #E72B2D';
+    } else if (this.focused) {
+      return '2px solid #009AD9';
+    } else if (!this.isCssNoBorder) {
+      return '1px solid #EAEAEF';
+    }
 
     return 'none';
   }
@@ -81,7 +85,9 @@ export class BsHierarchicalComboBoxComponent extends BaseDropdown implements OnI
   }
 
   get color() {
-    if (this.disabled) return '#9D9DA6';
+    if (this.disabled) {
+      return '#9D9DA6';
+    }
 
     return '#363545';
   }
@@ -190,14 +196,18 @@ export class BsHierarchicalComboBoxComponent extends BaseDropdown implements OnI
     let selectedItem = this.items.find(x => x.key === item.key);
 
     if (selectedItem) {
-      if (selectedItem.disabled) return;
+      if (selectedItem.disabled) {
+        return;
+      }
       this._selectedItem = selectedItem;
       this._childSelectedItem = undefined;
     } else {
       const hierarchicalElementList = this.items.filter(x => x.childList !== undefined && x.childList.length > 0);
       selectedItem = hierarchicalElementList.find(x => x.childList.indexOf(item) > -1);
 
-      if (selectedItem.childList.find(i => i.disabled && i === item)) return;
+      if (selectedItem.childList.find(i => i.disabled && i === item)) {
+        return;
+      }
 
       if (selectedItem) {
         this._selectedItem = selectedItem;
@@ -325,9 +335,11 @@ export class BsHierarchicalComboBoxComponent extends BaseDropdown implements OnI
     this.searchRightIconClicked.emit(null);
   }
 
-  onClick(){
+  onClick() {
     const dropDown = document.getElementById('searchList');
-    if(dropDown) dropDown.classList.toggle('show');
+    if (dropDown) {
+      dropDown.classList.toggle('show');
+    }
     this.dropdownToggled.emit();
   }
 }

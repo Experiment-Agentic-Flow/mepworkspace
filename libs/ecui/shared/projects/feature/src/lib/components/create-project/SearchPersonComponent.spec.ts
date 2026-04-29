@@ -17,12 +17,12 @@ describe(SearchPersonComponent.name, () => {
   beforeEach(async() => {
     await TestBed.configureTestingModule({
       declarations: [SearchPersonComponent, MockComponent(InputLabelComponent)],
-      imports: [FormsModule, 
+      imports: [FormsModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
       ],
@@ -61,7 +61,9 @@ describe(SearchPersonComponent.name, () => {
     const el = TestHelper.findElement(fixture.debugElement, nl => nl.id === 'searchDropDown') as HTMLElement;
     for (let i = 0; i < el.childNodes.length; i++) {
       const c = el.childNodes[i];
-      if (c.nodeName === 'DIV') cnt++;
+      if (c.nodeName === 'DIV') {
+        cnt++;
+      }
     }
     expect(cnt).toBe(2, `No. of searching 'd' not 2`);
 

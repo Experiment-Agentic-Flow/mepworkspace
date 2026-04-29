@@ -34,6 +34,9 @@
       </section>
 
       <section>
+        <button class="theme-button-outline restore" (click)="restoreDrawing(drawing)" [title]="t('restoreVersion')">
+          <img src="/assets/estimation/images/restore.svg" [attr.alt]="t('restoreVersion')" aria-hidden="true"/>
+        </button>
         <button class="btn download" (click)="drawingToDownload.set(drawing)">
           <i class="ticons ticons-file_download"></i> {{ t('download') }}
         </button>
@@ -44,4 +47,12 @@
 
 @if (drawingToDownload(); as _drawingToDownload) {
   <mep-export-drawings [drawings]="[_drawingToDownload]" (done)="drawingToDownload.set(undefined)" />
+}
+
+@if (drawingToRestore(); as _drawingToRestore) {
+  <mep-restore-drawing 
+    [currentDrawing]="currentDrawing()" 
+    [previousDrawing]="_drawingToRestore"
+    (done)="drawingToRestore.set(undefined)" 
+  />
 }

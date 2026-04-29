@@ -40,10 +40,10 @@ export class TrackableChangeUpdate extends TrackableChange {
 
   addFieldChange(fieldName: string, previousValue: any, currentValue: any) {
     if (previousValue !== currentValue) {
-      //if (previousValue != undefined) 
-        FieldPath.setValueFromPropertyPath(this.fromValues, fieldName, previousValue);
-      //if (currentValue != undefined) 
-        FieldPath.setValueFromPropertyPath(this.toValues, fieldName, currentValue);
+      //if (previousValue != undefined)
+      FieldPath.setValueFromPropertyPath(this.fromValues, fieldName, previousValue);
+      //if (currentValue != undefined)
+      FieldPath.setValueFromPropertyPath(this.toValues, fieldName, currentValue);
     }
   }
 
@@ -58,22 +58,32 @@ export class TrackableChangeUpdate extends TrackableChange {
     let paths = [];
     let text = "";
 
-    fromPaths.forEach(entry => { if (paths.indexOf(entry) < 0) paths.push(entry); });
-    toPaths.forEach(entry => { if (paths.indexOf(entry) < 0) paths.push(entry); });
-    
-    paths.forEach(entry => {
-        const toValue = FieldPath.getValueFromPropertyPath(this.toValues, entry);
-        const fromValue = FieldPath.getValueFromPropertyPath(this.fromValues, entry);
-        if (toValue != fromValue) {
-            if (text)
-                text += ", ";
-
-            text += entry + " " + fromValue + " " + toValue;
-        }
+    fromPaths.forEach(entry => {
+      if (paths.indexOf(entry) < 0) {
+        paths.push(entry);
+      }
     });
-  
-    if (this.baseChangeFieldName)
-        text = "baseFieldName: " + this.baseChangeFieldName + ", " + text;
+    toPaths.forEach(entry => {
+      if (paths.indexOf(entry) < 0) {
+        paths.push(entry);
+      }
+    });
+
+    paths.forEach(entry => {
+      const toValue = FieldPath.getValueFromPropertyPath(this.toValues, entry);
+      const fromValue = FieldPath.getValueFromPropertyPath(this.fromValues, entry);
+      if (toValue != fromValue) {
+        if (text) {
+          text += ", ";
+        }
+
+        text += entry + " " + fromValue + " " + toValue;
+      }
+    });
+
+    if (this.baseChangeFieldName) {
+      text = "baseFieldName: " + this.baseChangeFieldName + ", " + text;
+    }
 
     return text;
   }

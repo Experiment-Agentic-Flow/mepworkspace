@@ -13,7 +13,13 @@
           be included in further processing.
         </div>
         <div slot="button">
-          <modus-wc-button color="tertiary" custom-class="cancel-btn" size="md" variant="outlined">
+          <modus-wc-button
+            color="tertiary"
+            custom-class="cancel-btn"
+            size="md"
+            variant="outlined"
+            (buttonClick)="downloadErrorReport()"
+          >
             <modus-wc-icon decorative="" size="sm" name="download"></modus-wc-icon>
             Download Failed Report (.xlsx)
           </modus-wc-button>
@@ -32,7 +38,7 @@
             <div class="stat-item">
               <modus-wc-icon name="master_data" size="sm" variant="solid"></modus-wc-icon>
               <span class="stat-label">Total Rows</span>
-              <span class="stat-value">{{ summary.inputTotal }}</span>
+              <span class="stat-value">{{ summary.outputTotal }}</span>
             </div>
             <div class="stat-item completed">
               <modus-wc-icon name="check_circle" size="sm" variant="solid"></modus-wc-icon>
@@ -56,7 +62,7 @@
             <div class="stat-item">
               <modus-wc-icon name="master_data" size="sm" variant="solid"></modus-wc-icon>
               <span class="stat-label">Input Rows</span>
-              <span class="stat-value">{{ summary.outputTotal }}</span>
+              <span class="stat-value">{{ summary.inputTotal }}</span>
             </div>
             <div class="stat-item completed">
               <modus-wc-icon name="check_circle" size="sm" variant="solid"></modus-wc-icon>

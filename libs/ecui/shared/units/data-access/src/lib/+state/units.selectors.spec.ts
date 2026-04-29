@@ -45,9 +45,9 @@ describe('unitsQuery', () => {
       dimensionWeight,
       dimensionMoney,
       convertMultiply,
-      convertDivide, 
-      unitSystemIndex,    
-      aliasCodes, 
+      convertDivide,
+      unitSystemIndex,
+      aliasCodes,
       isDeleted,
       isBaseUnit
     });

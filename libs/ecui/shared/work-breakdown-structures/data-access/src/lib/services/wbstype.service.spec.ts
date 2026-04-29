@@ -173,10 +173,20 @@ describe('WbsTypeService', () => {
 });
 
 export class WbsTypeServiceStub extends CrudServiceStub {
-  static provide() { return { provide: WbsTypeService, useFactory: () => new WbsTypeServiceStub() } }
+  static provide() {
+    return { provide: WbsTypeService, useFactory: () => new WbsTypeServiceStub() }
+  }
 
-  getWbsTypes() { return of([]) }
-  addHierarchy(wbsType: WbsTypeDto[]) { return of(wbsType) }
-  getWbsTypesByRootWorkBreakDownTypeId(rootWorkBreakDownTypeId: string) { return of([]) }
-  importItems(rootWorkBreakDownTypeId: string, formData: FormData) { return of(true) }
+  getWbsTypes() {
+    return of([])
+  }
+  addHierarchy(wbsType: WbsTypeDto[]) {
+    return of(wbsType)
+  }
+  getWbsTypesByRootWorkBreakDownTypeId(rootWorkBreakDownTypeId: string) {
+    return of([])
+  }
+  importItems(rootWorkBreakDownTypeId: string, formData: FormData) {
+    return of(true)
+  }
 }

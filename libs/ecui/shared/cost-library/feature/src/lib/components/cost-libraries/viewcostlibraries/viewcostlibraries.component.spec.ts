@@ -64,7 +64,7 @@ describe(ViewCostLibrariesComponent.name, () => {
   beforeEach(async() => {
     await TestBed.configureTestingModule({
       declarations: [
-        ViewCostLibrariesComponent,        
+        ViewCostLibrariesComponent,
         MockComponent(MoreMenuComponent),
         BsConfirmModalComponent,
         TextInputErrorComponent
@@ -78,7 +78,7 @@ describe(ViewCostLibrariesComponent.name, () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         TranslocoLocaleModule,
@@ -213,7 +213,7 @@ describe(ViewCostLibrariesComponent.name, () => {
     };
     component.moreClicked('Disable Library Sharing', lib);
     expect(updatedLibrarySpy).toHaveBeenCalled();
-    
+
     updatedLibrarySpy.and.returnValue(of(undefined) as any);
     component.moreClicked('Disable Library Sharing', lib);
     expect(updatedLibrarySpy).toHaveBeenCalled();

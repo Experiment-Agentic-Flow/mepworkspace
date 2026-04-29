@@ -2,14 +2,14 @@
 import { Component, Input, Output, EventEmitter, AfterViewChecked, AfterViewInit } from '@angular/core';
 import { TextInputLogic } from '../textinput/logic/text-input-logic';
 import { KeyboardEventKey } from '../common/keyboard';
-import { NgClass, NgTemplateOutlet  } from '@angular/common';
+import { NgClass, NgTemplateOutlet } from '@angular/common';
 import { TextInputComponent } from '../textinput/textinput.component';
 
 // Chip style guide: https://sites.google.com/trimble.com/twine-styleguide/components/chips?pli=1&authuser=1
 export enum ChipTypes {
   Input,
   Filter, // Can apply to others
-  Action  // Exclusive w/ Input
+  Action // Exclusive w/ Input
 }
 
 export enum CostCenterErrorCodes {
@@ -108,7 +108,9 @@ export class ChipItem {
 
   select() {
     this.isSelected = true;
-    if (!this.config.canFilter) return;
+    if (!this.config.canFilter) {
+      return;
+    }
 
     this.leftIcon = ChipItem.checkLeftIcon;
     this.showLeftIcon = true;
@@ -116,7 +118,9 @@ export class ChipItem {
 
   deselect() {
     this.isSelected = false;
-    if (this.config.canFilter) this.showLeftIcon = false;
+    if (this.config.canFilter) {
+      this.showLeftIcon = false;
+    }
   }
 }
 
@@ -158,12 +162,10 @@ export class InputChipItem extends ChipItem {
       // Raise
       this.chipItemError = { code: this.textInput.errorCode, args: this.textInput.errorArgs };
       return false;
-    }
-    else if (this.chipItemError !== undefined && this.chipItemError.code.length > 0) {
+    } else if (this.chipItemError !== undefined && this.chipItemError.code.length > 0) {
       // Clear
       this.chipItemError = { code: '' };
-    }
-    else if (this.chipItemError !== undefined && this.chipItemError.code.length === 0) {
+    } else if (this.chipItemError !== undefined && this.chipItemError.code.length === 0) {
       // Don't emit
       this.chipItemError = undefined;
     }
@@ -221,8 +223,11 @@ export class ChipSelectionLogic {
       selection.deselected = [];
 
       items.forEach(i => {
-        if (i.isSelected) selection.selected.push(i.id);
-        else selection.deselected.push(i.id);
+        if (i.isSelected) {
+          selection.selected.push(i.id);
+        } else {
+          selection.deselected.push(i.id);
+        }
       });
 
       return selection;
@@ -259,8 +264,11 @@ export class ChipSelectionLogic {
     selection.deselected = [];
 
     items.forEach(i => {
-      if (i.isSelected) selection.selected.push(i.id);
-      else selection.deselected.push(i.id);
+      if (i.isSelected) {
+        selection.selected.push(i.id);
+      } else {
+        selection.deselected.push(i.id);
+      }
     });
 
     return selection;
@@ -279,12 +287,12 @@ export const chipColors = {
 
 // Simple component for chip (WBS/cost center); caller must handle chip removal and update
 @Component({
-    selector: 'chip',
-    templateUrl: './chip.component.html',
-    styleUrls: [
-        './chip.component.css'
-    ],
-    imports: [NgClass, TextInputComponent, NgTemplateOutlet]
+  selector: 'chip',
+  templateUrl: './chip.component.html',
+  styleUrls: [
+    './chip.component.css'
+  ],
+  imports: [NgClass, TextInputComponent, NgTemplateOutlet]
 })
 export class ChipComponent implements AfterViewChecked, AfterViewInit {
   @Input() item: ChipItem;
@@ -308,9 +316,11 @@ export class ChipComponent implements AfterViewChecked, AfterViewInit {
   private _hasMouse = false;
   private _hasFocus = false;
   private _rbtnFocus = false;
-  
+
   ngAfterViewChecked() {
-    if (!this.isEditing) return;
+    if (!this.isEditing) {
+      return;
+    }
 
     const input = this.item as InputChipItem;
     if (input && input.chipItemError !== undefined) {
@@ -322,11 +332,11 @@ export class ChipComponent implements AfterViewChecked, AfterViewInit {
     if (this.item.config.canFilter) {
       if (this._hasFocus && this.item.isSelected) {
         return chipColors.focused;
-      }
-      else if (this.item.isSelected) {
+      } else if (this.item.isSelected) {
         return this._hasMouse ? chipColors.focused : chipColors.selected;
+      } else {
+        return chipColors.background;
       }
-      else return chipColors.background;
     }
     return chipColors.background;
   }
@@ -338,7 +348,9 @@ export class ChipComponent implements AfterViewChecked, AfterViewInit {
   }
 
   get rightBtnColor() {
-    if (this.item.config.canFilter && (this.item.isSelected || this._hasFocus)) return 'white';
+    if (this.item.config.canFilter && (this.item.isSelected || this._hasFocus)) {
+      return 'white';
+    }
     return (this._hasMouse || this._rbtnFocus) ? chipColors.selected : chipColors.rightBtn;
   }
 
@@ -389,11 +401,15 @@ export class ChipComponent implements AfterViewChecked, AfterViewInit {
   }
 
   onRightBtnClick() {
-    if (this.item.config.chipType === ChipTypes.Input) this.remove();
+    if (this.item.config.chipType === ChipTypes.Input) {
+      this.remove();
+    }
   }
 
   onRightBtnKeyDown(event: KeyboardEvent) {
-    if (event.key === KeyboardEventKey.Enter || event.key === KeyboardEventKey.Space) this.onRightBtnClick();
+    if (event.key === KeyboardEventKey.Enter || event.key === KeyboardEventKey.Space) {
+      this.onRightBtnClick();
+    }
   }
 
   // Event type as "any" since we using both mouse and keyboard events to select chip
@@ -412,14 +428,15 @@ export class ChipComponent implements AfterViewChecked, AfterViewInit {
           };
         }
       });
-    }
-    else {
+    } else {
       this.editChip();
     }
   }
 
   private editChip() {
-    if (this.item.config.chipType !== ChipTypes.Input && this.item.config.isReadOnly) return;
+    if (this.item.config.chipType !== ChipTypes.Input && this.item.config.isReadOnly) {
+      return;
+    }
     let allowEditing = true;
     if (this.items) {
       this.items.forEach(chipItem => {
@@ -429,12 +446,15 @@ export class ChipComponent implements AfterViewChecked, AfterViewInit {
         }
       });
     }
-    if (this.onErrorWhileEditing && allowEditing)
+    if (this.onErrorWhileEditing && allowEditing) {
       this.isEditing = true;
+    }
 
     setTimeout(() => {
       const input = document.getElementById(this.item.id + '-editor') as HTMLInputElement;
-      if (input) input.focus();
+      if (input) {
+        input.focus();
+      }
     }, 0);
   }
 
@@ -447,10 +467,12 @@ export class ChipComponent implements AfterViewChecked, AfterViewInit {
   }
 
   onEditorFocusOut() {
-    if(!this.isTextContainsError) {
+    if (!this.isTextContainsError) {
       this.editInputFocus = false;
       const t1 = this.item as InputChipItem;
-      if (t1 && t1.textInput.hasError) return;
+      if (t1 && t1.textInput.hasError) {
+        return;
+      }
       this.isEditing = false;
       this._hasMouse = false;
     }
@@ -494,13 +516,17 @@ export class ChipComponent implements AfterViewChecked, AfterViewInit {
   }
 
   onMenuKeyUp(event: KeyboardEvent, mi: [string, string]) {
-    if (event.key === KeyboardEventKey.Enter || event.key === KeyboardEventKey.Space) this.menuItemClicked(mi);
+    if (event.key === KeyboardEventKey.Enter || event.key === KeyboardEventKey.Space) {
+      this.menuItemClicked(mi);
+    }
   }
 
   onKeyDown(event: KeyboardEvent) {
-    if (event.key === KeyboardEventKey.Enter|| event.key === KeyboardEventKey.Space) {
+    if (event.key === KeyboardEventKey.Enter || event.key === KeyboardEventKey.Space) {
       this.chipClicked(event);
-      if (!this.item.config.useBsDropdown) event.preventDefault();
+      if (!this.item.config.useBsDropdown) {
+        event.preventDefault();
+      }
       return;
     }
   }
@@ -508,8 +534,10 @@ export class ChipComponent implements AfterViewChecked, AfterViewInit {
   // Private stuff
   private getWidth() {
     const elem = document.getElementById(this.id) as HTMLElement;
-    if (elem && this.item) //possible work-around for failing tests
-      this.item.width = elem?.getBoundingClientRect().width + 4; // margins
+    if (elem && this.item) {
+      //possible work-around for failing tests
+      this.item.width = elem?.getBoundingClientRect().width + 4;
+    } // margins
   }
 
 }

@@ -24,12 +24,12 @@ describe(BsHierarchicalComboBoxComponent.name, () => {
         InputLabelComponent,
         TextInputErrorComponent,
         TextInputComponent,
-        RouterTestingModule, 
+        RouterTestingModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         FormsModule
@@ -66,13 +66,14 @@ describe(BsHierarchicalComboBoxComponent.name, () => {
       component.itemsSource = [{ id: 1, name: 'Name1' }, { id: 2, name: 'Name2', key: '2' }, { id: 3, name: 'Name3' }];
 
       // .spec (or ChromeHeadless) calls OnInit, but not OnChanges, so do it here
-      if (!component.items)
+      if (!component.items) {
         component.items = BsBaseItem.sourceToItems(
           component.itemsSource,
           (text: string) => new BsBaseItem(text),
           component.textPath,
           component.keyPath
         );
+      }
       event = { preventDefault: () => {}, stopPropagation: () => {} } as MouseEvent;
       component.itemClicked(component.items[1], event);
       fixture.detectChanges();
@@ -242,7 +243,7 @@ describe(BsHierarchicalComboBoxComponent.name, () => {
           text: 'item1',
           key: '1',
           url: 'item1',
-          childList: [{ name: 'item1child', id: '101', text: 'item1child', key: '1@item1' },{ name: 'item2child', id: '102', text: 'item2child', key: '2@item1' }] as unknown as BsBaseItem[] 
+          childList: [{ name: 'item1child', id: '101', text: 'item1child', key: '1@item1' },{ name: 'item2child', id: '102', text: 'item2child', key: '2@item1' }] as unknown as BsBaseItem[]
         },
         { name: 'item2', id: '2', text: 'item2', key: '2', url: 'item1' , childList: { name: 'item2child', id: '102', text: 'item2child', key: '2@item1' }},
       ] as unknown as BsBaseItem[];

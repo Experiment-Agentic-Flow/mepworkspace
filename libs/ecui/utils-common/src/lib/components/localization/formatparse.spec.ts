@@ -12,7 +12,7 @@ describe('FormatParse', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         TranslocoLocaleModule
@@ -73,7 +73,7 @@ describe('FormatParse', () => {
       expect(FormatParse.getFormattedNumberText(123, 'A', undefined, undefined)).toEqual('123');
 
       console.log("DW fit", FormatParse.getFormattedNumberText(123, 'C2:$$', undefined, undefined));
-      FormatParse.getFormattedNumberText(123, 'Nc', undefined, undefined);  // 123.00
+      FormatParse.getFormattedNumberText(123, 'Nc', undefined, undefined); // 123.00
     });
   });
 

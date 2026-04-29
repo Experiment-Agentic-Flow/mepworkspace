@@ -3,19 +3,19 @@ import { NameSearchProvider } from '@hcworkspace/ecui/ui-common';
 import { WizardHelper } from './WizardHelper';
 
 describe(WizardHelper.name, () => {
-    it('prepareAddUpdate', () => {
-        const searchProvider = new NameSearchProvider<ProjectArchitectDto>();
-        
-        const arch = new ProjectArchitectDto();
-        arch.name = 'arch1';
-        const self = { architect: arch };
+  it('prepareAddUpdate', () => {
+    const searchProvider = new NameSearchProvider<ProjectArchitectDto>();
 
-        let create = WizardHelper.prepareAddUpdate(self, 'arch2', 'architect', searchProvider);
-        expect(create).toBe(WizardHelper.Create);
+    const arch = new ProjectArchitectDto();
+    arch.name = 'arch1';
+    const self = { architect: arch };
 
-        searchProvider.setItems([arch]);
-        create = WizardHelper.prepareAddUpdate(self, 'arch2', 'architect', searchProvider);
-        expect(create).toBe(WizardHelper.Update);
-        expect(self.architect.name).toBe('arch2');
-    });
+    let create = WizardHelper.prepareAddUpdate(self, 'arch2', 'architect', searchProvider);
+    expect(create).toBe(WizardHelper.Create);
+
+    searchProvider.setItems([arch]);
+    create = WizardHelper.prepareAddUpdate(self, 'arch2', 'architect', searchProvider);
+    expect(create).toBe(WizardHelper.Update);
+    expect(self.architect.name).toBe('arch2');
+  });
 });

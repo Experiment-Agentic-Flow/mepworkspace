@@ -23,17 +23,18 @@ export class ImportEstimateData {
   includeItemsFieldName = FieldPath.nameof<ImportEstimateData>("includeItems");
   clearQuantitiesFieldName = FieldPath.nameof<ImportEstimateData>("clearQuantities");
   includeWbsesFieldName = FieldPath.nameof<ImportEstimateData>("includeWbses");
-  includeTotalsPageItemsFieldName = FieldPath.nameof<ImportEstimateData>("includeTotalsPageItems");  
-  
+  includeTotalsPageItemsFieldName = FieldPath.nameof<ImportEstimateData>("includeTotalsPageItems");
+
   static readonly panelHeightBase = 197;
   static readonly panelHeightImportWithoutSource = ImportEstimateData.panelHeightBase + 87; // add room for import
   static readonly panelHeightImportWithSource = ImportEstimateData.panelHeightImportWithoutSource + 228; // add room for source and 'include' checkboxes
 
   // h0=197px, h1=284px, h2=515px
   get panelHeight() {
-    if (!this.isImport)
+    if (!this.isImport) {
       return ImportEstimateData.panelHeightBase;
-    
+    }
+
     return this.sourceEstimate ? ImportEstimateData.panelHeightImportWithSource : ImportEstimateData.panelHeightImportWithoutSource;
   }
 
@@ -87,13 +88,13 @@ export class ImportEstimateComponent {
   }
 
   get okDisabled() {
-    return this.data.isImport? (!this.data.sourceProjectId || !this.data.sourceEstimate || this.nameLogic.hasError) : !this.data.sourceProjectId;
+    return this.data.isImport ? (!this.data.sourceProjectId || !this.data.sourceEstimate || this.nameLogic.hasError) : !this.data.sourceProjectId;
   }
 
   constructor(private readonly translation: TranslocoService) {
     this.copyOfTemplate = this.translation.translate("copyOf");
     this.copyCountOfTemplate = this.translation.translate("copyCountOf");
-    
+
     this.nameLogic.validatorKey = () => this.validateNameKey();
     this.nameLogic.validatorBlur = () => this.validateNameBlur();
   }
@@ -140,8 +141,9 @@ export class ImportEstimateComponent {
 
   checkBoxClicked(fieldName: string) {
     this.data[fieldName] = ! this.data[fieldName];
-    if (fieldName == this.data.includeItemsFieldName && ! this.data.includeItems) 
-        this.data.clearQuantities = false;
+    if (fieldName == this.data.includeItemsFieldName && ! this.data.includeItems) {
+      this.data.clearQuantities = false;
+    }
   }
 
   private validateNameKey(): boolean {
@@ -149,6 +151,6 @@ export class ImportEstimateComponent {
   }
 
   private validateNameBlur(): boolean {
-    return this.validateNameKey()? EstimateValidator.validateNameBlur(this.nameLogic, this.estimates) : false;
+    return this.validateNameKey() ? EstimateValidator.validateNameBlur(this.nameLogic, this.estimates) : false;
   }
 }

@@ -54,7 +54,7 @@ export class SimpleTextInputWithAutoSuggestOptionsComponent {
 
   leaving = false;
   hoverErrorIcon = false;
-  
+
   focus(): void {
     const element = this.input.nativeElement;
 
@@ -69,7 +69,7 @@ export class SimpleTextInputWithAutoSuggestOptionsComponent {
 
   // For a simple control, we really don't want to have logic like this not in the template,
   // but since Angular doesn't support lambdas in template yet, it is what it is.
-   findMatch(item: any): boolean {
+  findMatch(item: any): boolean {
     return FieldUtils.sameLocaleLowerCase(this.input.nativeElement.value, this.formatter(item));
   }
 }

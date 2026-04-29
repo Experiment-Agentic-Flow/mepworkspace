@@ -60,7 +60,7 @@ export class CostCenter extends CostCenterBase implements FieldValueRec {
 
     return CostCenter.defaultCostCenter;
   }
-  
+
   static defaultObject(): object {
     if (CostCenter.defaultCostCenterObject === undefined) CostCenter.setUpCostCenterDefaults();
 
@@ -72,10 +72,11 @@ export class CostCenter extends CostCenterBase implements FieldValueRec {
     CostCenter.defaultCostCenterObject = undefined;
   }
 
-  
+
   static defaultObjectKeys(): string[] {
-    if (CostCenter.defaultCostCenterObject === undefined) 
-        CostCenter.setUpCostCenterDefaults();
+    if (CostCenter.defaultCostCenterObject === undefined) {
+      CostCenter.setUpCostCenterDefaults();
+    }
 
     return Object.keys(CostCenter.defaultCostCenterObject);
   }
@@ -92,7 +93,7 @@ export class CostCenter extends CostCenterBase implements FieldValueRec {
     const costItems: CostItem[] = [];
     Object.keys(this.costItemsByCode).forEach(propCostType => {
       const costItem = this.costItemsByCode[propCostType];
-        costItems.push(costItem);
+      costItems.push(costItem);
     });
 
     return costItems;
@@ -104,7 +105,7 @@ export class CostCenter extends CostCenterBase implements FieldValueRec {
 
   public recalcOnFieldChange(fieldNameChanged: string, oldValue: any, newValue: any): TrackableChangeUpdate {
     const trackableChangeUpdate = new TrackableChangeUpdate(this.id, this.typeId, fieldNameChanged, oldValue, newValue);
-      
+
     return trackableChangeUpdate;
   }
 

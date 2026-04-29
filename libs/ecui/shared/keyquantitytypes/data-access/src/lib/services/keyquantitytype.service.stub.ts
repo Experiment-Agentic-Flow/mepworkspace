@@ -4,8 +4,14 @@ import { KeyQuantityTypeService } from './keyquantitytype.service';
 
 
 export class KeyQuantityTypeServiceStub extends CrudServiceStub {
-  static provide() { return { provide: KeyQuantityTypeService, useFactory: () => new KeyQuantityTypeServiceStub() }; }
+  static provide() {
+    return { provide: KeyQuantityTypeService, useFactory: () => new KeyQuantityTypeServiceStub() };
+  }
 
-  getAllKeyQuantityTypes() { return of([]); }
-  hardDeleteKeyQuantityType(id: string) { return of(undefined); }
+  getAllKeyQuantityTypes() {
+    return of([]);
+  }
+  hardDeleteKeyQuantityType(id: string) {
+    return of(undefined);
+  }
 }

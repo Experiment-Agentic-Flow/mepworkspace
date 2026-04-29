@@ -7,6 +7,7 @@ import { ManufacturersService } from '../services/manufacturers/manufacturers.se
 import { TargetFieldsService } from '../services/target-fields/target-fields.service';
 import { MapingsService } from '../services/mappings/mapings.service';
 import { CalculationsService } from '../services/calculations/calculations.service';
+import { TransformationService } from '../services/transformation/transformation.service';
 
 @Injectable()
 export class FileProcessingEffects {
@@ -16,6 +17,7 @@ export class FileProcessingEffects {
   private targetFieldsService = inject(TargetFieldsService);
   private mapingsService = inject(MapingsService);
   private calculationsService = inject(CalculationsService);
+  private transformationService = inject(TransformationService);
 
   uploadFile$ = createEffect(() =>
     this.actions$.pipe(
@@ -243,4 +245,64 @@ export class FileProcessingEffects {
       )
     )
   );
+
+  confirmTransformation$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileProcessingActions.confirmTransformation),
+      exhaustMap(({ fileId }) =>
+        this.transformationService.confirmTransformation(fileId).pipe(
+          map(() => FileProcessingActions.confirmTransformationSuccess()),
+          catchError((error) =>
+            of(
+              FileProcessingActions.confirmTransformationFailure({
+                error: error?.message ?? 'Failed to confirm transformation',
+              })
+            )
+          )
+        )
+      )
+    )
+  );
+
+  downloadTransformationErrorReport$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileProcessingActions.downloadTransformationErrorReport),
+      exhaustMap(({ fileId }) =>
+        this.transformationService.downloadTransformationErrorReport(fileId).pipe(
+          map((response) => {
+            const blob = response.body;
+            if (blob) {
+              const contentDisposition = response.headers.get('content-disposition');
+              const filename = this.getFileNameFromDisposition(contentDisposition) ?? `transformation-errors-${fileId}.xlsx`;
+              const url = window.URL.createObjectURL(blob);
+              const link = document.createElement('a');
+              link.href = url;
+              link.download = filename;
+              link.click();
+              window.URL.revokeObjectURL(url);
+            }
+            return FileProcessingActions.downloadTransformationErrorReportSuccess();
+          }),
+          catchError((error) =>
+            of(
+              FileProcessingActions.downloadTransformationErrorReportFailure({
+                error: error?.message ?? 'Failed to download transformation error report',
+              })
+            )
+          )
+        )
+      )
+    )
+  );
+
+  getFileNameFromDisposition(disposition: string | null): string | null {
+    if (!disposition) {
+      return null;
+    }
+    const utf8Match = disposition.match(/filename\*\s*=\s*UTF-8''([^;]+)/i);
+    if (utf8Match?.[1]) {
+      return decodeURIComponent(utf8Match[1]);
+    }
+    return null;
+  }
 }

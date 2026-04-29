@@ -18,12 +18,12 @@ describe('CreationWizardComponent', () => {
     await TestBed.configureTestingModule({
       imports: [
         CreationWizardComponent,
-        FormsModule, 
+        FormsModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         TranslocoLocaleModule
@@ -99,7 +99,7 @@ describe('CreationWizardComponent', () => {
       const router = TestBed.inject(Router);
       jest.spyOn(router, 'url', 'get').mockReturnValue(calledUrl as any)
 
-      const spy=jest.spyOn(router , 'navigate');
+      const spy = jest.spyOn(router , 'navigate');
       component.cancel();
       expect(spy).toHaveBeenCalledWith([returnedUrl] as any);
     });

@@ -73,7 +73,7 @@ describe(ItemFormCostRowComponent.name, () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         RouterTestingModule,
@@ -164,7 +164,7 @@ describe(ItemFormCostRowComponent.name, () => {
   });
 
   it('should create', () => {
-    
+
     fixture.detectChanges();
     expect(component).toBeTruthy();
     expect(component.dataEntryLogics.length).toBeGreaterThan(0);
@@ -504,7 +504,7 @@ describe(ItemFormCostRowComponent.name, () => {
     const colInfo = colInfos.find(col => col.fieldName === FieldPath.nameof<CLCostItem>('code'));
     expect(colInfo).toBeTruthy();
   });
-  
+
   it('Should not setup prod units and job cost category if the data entry logic is undefined', () => {
     component.setUpProdUnits(undefined);
     component.setupJobCostCategory(undefined);
@@ -525,7 +525,7 @@ describe(ItemFormCostRowComponent.name, () => {
 
     component.updated$ = throwError("error");
     component.initFromUpdated();
-    
+
     component.updated$ = undefined;
     component.itemRow = new ItemRow(new Item(), undefined, undefined);
     component.itemRow.costItemUpdated$ = undefined;
@@ -567,7 +567,7 @@ describe(ItemFormCostRowComponent.name, () => {
 
     let crewDataEntryLogic = component.dataEntryLogics.find(logic=> logic.dataEntryInfo.fieldDisplayName === "Crew");
     let rateDataEntryLogic = component.dataEntryLogics.find(logic=> logic.dataEntryInfo.fieldName === "rate");
-    
+
     let costItem = new CostItem();
     const costCenter = new CostCenter();
 
@@ -599,7 +599,7 @@ describe(ItemFormCostRowComponent.name, () => {
     // Since CostItemValueToTextMaps.adjustmentMethod is a static readonly property,
     // we can't easily mock it. Instead, we'll test with the actual values.
     const adjustmentMethodData = new DataEntryInfo(DataEntryMode.ComboBox, 'costAdjustmentMethod', DataType.String,
-       "Adjustment Method", '123px', '', '', undefined, undefined, false);
+      "Adjustment Method", '123px', '', '', undefined, undefined, false);
     const logic = new DataEntryLogic('1', 'new', adjustmentMethodData, () => {});
 
     const estimateCostItem = new EstimateCostItem('test-estimate-id', 'test-cost-item-id');
@@ -607,10 +607,10 @@ describe(ItemFormCostRowComponent.name, () => {
     component.costItem = estimateCostItem as any;
 
     component.setUpAdjustmentMethods(logic);
-    
+
     // Verify that comboBoxSource is populated with all adjustment methods
     expect(logic.comboBoxSource.length).toBe(6); // Should match CostItemValueToTextMaps.adjustmentMethod length
-    
+
     // Verify first few options from the actual CostItemValueToTextMaps.adjustmentMethod array
     expect(logic.comboBoxSource[0].id).toBe(AdjustmentMethod.Multiply.toString());
     expect((logic.comboBoxSource[0] as any).name).toBe('adjustmentMethod.multiply');
@@ -624,14 +624,14 @@ describe(ItemFormCostRowComponent.name, () => {
     expect((logic.comboBoxSource[4] as any).name).toBe('adjustmentMethod.discountAmount');
     expect(logic.comboBoxSource[5].id).toBe(AdjustmentMethod.MarginPercent.toString());
     expect((logic.comboBoxSource[5] as any).name).toBe('adjustmentMethod.marginPercent');
-    
+
     // Selected option should match the cost item's adjustment method
     expect(logic.comboBoxSelectedId).toBe(AdjustmentMethod.MarkupPercent.toString());
   });
 
   it('should not set up adjustment methods when dataEntryMode is not ComboBox', () => {
     const adjustmentMethodData = new DataEntryInfo(DataEntryMode.TextInput, 'costAdjustmentMethod', DataType.String,
-       "Adjustment Method", '123px', '', '', undefined, undefined, false);
+      "Adjustment Method", '123px', '', '', undefined, undefined, false);
     const logic = new DataEntryLogic('1', 'new', adjustmentMethodData, () => {});
 
     component.setUpAdjustmentMethods(logic);
