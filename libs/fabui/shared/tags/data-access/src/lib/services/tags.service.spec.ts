@@ -1,6 +1,7 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 
+import { TagType } from '@hcworkspace/fabui/shared/tags/model';
 import { TagsDataAccessConfig } from '../config/tags.config';
 import { TagsService } from './tags.service';
 
@@ -33,10 +34,11 @@ describe('TagsService', () => {
 	it('should request tags with query params when provided', () => {
 		const emits: string[][] = [];
 
-		service.getTags('bolt', 1, 25).subscribe((tags) => emits.push(tags));
+		service.getTags(TagType.Project, 'bolt', 1, 25).subscribe((tags) => emits.push(tags));
 
 		const req = httpMock.expectOne((request) =>
 			request.url === `${corsaApiUrl}/tags` &&
+			request.params.get('type') === TagType.Project &&
 			request.params.get('query') === 'bolt' &&
 			request.params.get('pageIndex') === '1' &&
 			request.params.get('pageSize') === '25'
@@ -48,14 +50,17 @@ describe('TagsService', () => {
 		expect(emits[0]).toEqual(['bolt', 'bolt-m12']);
 	});
 
-	it('should request tags without query params when not provided', () => {
+	it('should request tags without optional params when not provided', () => {
 		const emits: string[][] = [];
 
-		service.getTags().subscribe((tags) => emits.push(tags));
+		service.getTags(TagType.WorkPackage).subscribe((tags) => emits.push(tags));
 
-		const req = httpMock.expectOne(`${corsaApiUrl}/tags`);
+		const req = httpMock.expectOne((request) =>
+			request.url === `${corsaApiUrl}/tags` &&
+			request.params.get('type') === TagType.WorkPackage &&
+			request.params.keys().length === 1
+		);
 		expect(req.request.method).toBe('GET');
-		expect(req.request.params.keys().length).toBe(0);
 
 		req.flush(['pipe']);
 

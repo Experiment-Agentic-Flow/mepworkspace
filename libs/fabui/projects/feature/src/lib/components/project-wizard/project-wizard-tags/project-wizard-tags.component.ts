@@ -14,6 +14,7 @@ import {
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { TagsFacade } from '@hcworkspace/fabui/shared/tags/data-access';
+import { TagType } from '@hcworkspace/fabui/shared/tags/model';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { debounceTime, distinctUntilChanged, map, startWith } from 'rxjs';
 import { featureScopeFactory } from '../../../transloco.scope';
@@ -95,7 +96,7 @@ export class ProjectWizardTagsComponent {
         }
         this.tagQuery.set(value);
         if (value.length > 0) {
-          this.tagsFacade.getTags({ query: value, pageIndex: 0, pageSize: 10 });
+          this.tagsFacade.getTags({ tagType: TagType.Project, query: value, pageIndex: 0, pageSize: 10 });
         }
       });
 
