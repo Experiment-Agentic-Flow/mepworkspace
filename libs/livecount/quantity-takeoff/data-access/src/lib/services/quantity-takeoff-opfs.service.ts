@@ -208,21 +208,21 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
   /**
    * Save connect file data to OPFS
    * @param connectFileId The ID of the connect file to save
-   * @param versionId The Trimble Connect version ID (undefined for legacy models)
+   * @param versionId The Trimble Connect version ID (null for legacy models)
    * @param connectFileData The connect file data to save
    * @returns Observable of the save operation result
    */
-  saveConnectFile(connectFileId: string, versionId: string | undefined, connectFileData: ConnectFileItem[]): Observable<boolean> {
+  saveConnectFile(connectFileId: string, versionId: string | null, connectFileData: ConnectFileItem[]): Observable<boolean> {
     return from(this.opfsService.saveConnectFileData(connectFileId, versionId, connectFileData));
   }
 
   /**
    * Check if a connect file exists in OPFS
    * @param connectFileId The ID of the connect file to check
-   * @param versionId The Trimble Connect version ID (undefined for legacy models)
+   * @param versionId The Trimble Connect version ID (null for legacy models)
    * @returns Observable<boolean> indicating whether the connect file exists
    */
-  checkConnectFileExists(connectFileId: string, versionId: string | undefined): Observable<boolean> {
+  checkConnectFileExists(connectFileId: string, versionId: string | null): Observable<boolean> {
     return from(this.opfsService.connectFileExists(connectFileId, versionId));
   }
 

@@ -78,7 +78,7 @@ export class OPFSService {
   /**
    * Save connect file data to a JSON file using SyncAccessHandle for better performance
    * Data is saved in:
-   * - Flat structure (legacy): connect-files/{connectFileId}/data.json (when versionId is empty/null/undefined)
+   * - Flat structure (legacy): connect-files/{connectFileId}/data.json (when versionId is null)
    * - Versioned structure: connect-files/{connectFileId}/{versionId}/data.json (when versionId exists)
    * @param connectFileId The Trimble Connect file ID
    * @param versionId The Trimble Connect version ID (optional for legacy models)
@@ -99,7 +99,6 @@ export class OPFSService {
         const connectFileSubDirHandle = await connectFilesDirHandle.getDirectoryHandle(connectFileId, { create: true });
         fileHandle = await connectFileSubDirHandle.getFileHandle(`data.json`, { create: true });
       }
-
       // Use the common file writing helper
       const path = versionId ? `${connectFileId}/${versionId}` : connectFileId;
       return this.writeJsonToFile(fileHandle, data, `connect file ${path}`);
@@ -113,12 +112,12 @@ export class OPFSService {
   /**
    * Load connect file data from a JSON file
    * Reads from:
-   * - Flat structure (legacy): connect-files/{connectFileId}/data.json (when versionId is empty/null/undefined)
+   * - Flat structure (legacy): connect-files/{connectFileId}/data.json (when versionId is null)
    * - Versioned structure: connect-files/{connectFileId}/{versionId}/data.json (when versionId exists)
    * @param connectFileId The Trimble Connect file ID
    * @param versionId The Trimble Connect version ID (optional for legacy models)
    */
-  async loadConnectFileData(connectFileId: string, versionId: string | undefined): Promise<ConnectFileItem[]> {
+  async loadConnectFileData(connectFileId: string, versionId: string | null): Promise<ConnectFileItem[]> {
     try {
       let fileHandle: FileSystemFileHandle;
 
@@ -138,14 +137,14 @@ export class OPFSService {
       return await this.readJsonFromFile<ConnectFileItem[]>(fileHandle, `connect file ${path}`, []);
     } catch (err) {
       const path = versionId ? `${connectFileId}/${versionId}` : connectFileId;
-      throw new Error(`Connect file ${path} not found or corrupted: ${err.message}`);
+      throw new Error(`Connect file ${path} not found or corrupted: ${err instanceof Error ? err.message : String(err)}`);
     }
   }
 
   /**
    * Check if a connect file version exists
    * Checks:
-   * - Flat structure (legacy): connect-files/{connectFileId}/data.json (when versionId is empty/null/undefined)
+   * - Flat structure (legacy): connect-files/{connectFileId}/data.json (when versionId is null)
    * - Versioned structure: connect-files/{connectFileId}/{versionId}/data.json (when versionId exists)
    * @param connectFileId The Trimble Connect file ID
    * @param versionId The Trimble Connect version ID (optional for legacy models)
@@ -775,7 +774,7 @@ export class OPFSService {
   /**
    * Save PSet definition data for a connect file version
    * Data is saved in:
-   * - Flat structure (legacy): connect-files/{connectFileId}/pSetDef.json (when versionId is empty/null/undefined)
+   * - Flat structure (legacy): connect-files/{connectFileId}/pSetDef.json (when versionId is null)
    * - Versioned structure: connect-files/{connectFileId}/{versionId}/pSetDef.json (when versionId exists)
    * @param connectFileId The connect file ID
    * @param versionId The Trimble Connect version ID (optional for legacy models)
@@ -810,13 +809,13 @@ export class OPFSService {
   /**
    * Load PSet definition data for a connect file version
    * Reads from:
-   * - Flat structure (legacy): connect-files/{connectFileId}/pSetDef.json (when versionId is empty/null/undefined)
+   * - Flat structure (legacy): connect-files/{connectFileId}/pSetDef.json (when versionId is null)
    * - Versioned structure: connect-files/{connectFileId}/{versionId}/pSetDef.json (when versionId exists)
    * @param connectFileId The connect file ID
    * @param versionId The Trimble Connect version ID (optional for legacy models)
    * @returns Promise resolving to the PSet definition data or null if not found
    */
-  async loadPSetDefinition(connectFileId: string, versionId: string | undefined): Promise<PsetDefinition[] | null> {
+  async loadPSetDefinition(connectFileId: string, versionId: string | null): Promise<PsetDefinition[] | null> {
     try {
       let fileHandle: FileSystemFileHandle;
 
@@ -833,14 +832,14 @@ export class OPFSService {
 
       // Use the common file reading helper
       const path = versionId ? `${connectFileId}/${versionId}` : connectFileId;
-      return await this.readJsonFromFile<PsetDefinition[]>(
+      return await this.readJsonFromFile<PsetDefinition[] | null>(
         fileHandle,
         `pSetDef for connect file ${path}`,
         null
       );
     } catch (err) {
       const path = versionId ? `${connectFileId}/${versionId}` : connectFileId;
-      console.warn(`PSet definition for connect file ${path} not found or corrupted: ${err.message}`);
+      console.warn(`PSet definition for connect file ${path} not found or corrupted: ${err instanceof Error ? err.message : String(err)}`);
       return null;
     }
   }
