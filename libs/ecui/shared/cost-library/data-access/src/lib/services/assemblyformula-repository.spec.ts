@@ -30,6 +30,29 @@ describe('AssemblyFormulaRepository', () => {
     repository = TestBed.inject(AssemblyFormulaRepository);
   });
 
+  describe('reset', () => {
+    it('should clear cached repository and force reload', fakeAsync(() => {
+      costLibraryAssemblyService.getById.mockReturnValue(of(assembly));
+
+      let formula: any;
+      repository.getAssemblyFormulaById('1').subscribe(f => formula = f);
+      tick();
+      expect(formula).toBeTruthy();
+
+      repository.reset();
+
+      // After reset the service must be called again
+      costLibraryAssemblyService.getById.mockReset();
+      costLibraryAssemblyService.getById.mockReturnValue(of(assembly));
+
+      let reloaded: any;
+      repository.getAssemblyFormulaById('1').subscribe(f => reloaded = f);
+      tick();
+      expect(reloaded).toBeTruthy();
+      expect(costLibraryAssemblyService.getById).toHaveBeenCalled();
+    }));
+  });
+
   describe('getAssemblyFormulaById', () => {
     it('should load and cache formula', fakeAsync(() => {
       costLibraryAssemblyService.getById.mockReturnValue(of(assembly));
@@ -61,28 +84,7 @@ describe('AssemblyFormulaRepository', () => {
       expect(caught).toBe(err);
     }));
 
-    it('reset should clear cached repository and force reload', fakeAsync(() => {
-      costLibraryAssemblyService.getById.mockReturnValue(of(assembly));
-
-      let formula: any;
-      repository.getAssemblyFormulaById('1').subscribe(f => formula = f);
-      tick();
-      expect(formula).toBeTruthy();
-
-      repository.reset();
-
-      // After reset the service must be called again
-      costLibraryAssemblyService.getById.mockReset();
-      costLibraryAssemblyService.getById.mockReturnValue(of(assembly));
-
-      let reloaded: any;
-      repository.getAssemblyFormulaById('1').subscribe(f => reloaded = f);
-      tick();
-      expect(reloaded).toBeTruthy();
-      expect(costLibraryAssemblyService.getById).toHaveBeenCalled();
-    }));
-
-    it('handles assembly without members', fakeAsync(() => {
+    it('should load formula when assembly has no members', fakeAsync(() => {
       const asmNoMembers = new AssemblyDto();
       asmNoMembers.id = '2';
       asmNoMembers.description = 'no members';
@@ -109,7 +111,7 @@ describe('AssemblyFormulaRepository', () => {
   });
 
   describe('getAssemblyMemberFormulaById', () => {
-    it('should return member formula when present', fakeAsync(() => {
+    it('should return member formula when it is present', fakeAsync(() => {
       costLibraryAssemblyService.getById.mockReturnValue(of(assembly));
 
       let formula: any;
@@ -119,7 +121,7 @@ describe('AssemblyFormulaRepository', () => {
       expect(formula.id).toBe('m1');
     }));
 
-    it('should use cached repository when present', fakeAsync(() => {
+    it('should use cached repository when it is already loaded', fakeAsync(() => {
       costLibraryAssemblyService.getById.mockReturnValue(of(assembly));
 
       // populate cache
@@ -148,7 +150,7 @@ describe('AssemblyFormulaRepository', () => {
   });
 
   describe('deleteAssembly', () => {
-    it('deleteAssembly should remove assembly and its members from repository', fakeAsync(() => {
+    it('should remove assembly and its members when deleteAssembly is called', fakeAsync(() => {
       costLibraryAssemblyService.getById.mockReturnValue(of(assembly));
 
       let formula: any;
@@ -173,7 +175,7 @@ describe('AssemblyFormulaRepository', () => {
   });
 
   describe('deleteAssemblyMemberById', () => {
-    it('deleteAssemblyMemberById should remove only the member', fakeAsync(() => {
+    it('should remove only the member when deleteAssemblyMemberById is called', fakeAsync(() => {
       costLibraryAssemblyService.getById.mockReturnValue(of(assembly));
 
       let formula: any;
@@ -193,10 +195,12 @@ describe('AssemblyFormulaRepository', () => {
     }));
   });
 
-  it('delete methods are safe when repository empty', () => {
-    const repo = TestBed.inject(AssemblyFormulaRepository);
+  describe('general', () => {
+    it('should not throw when delete methods run on an empty repository', () => {
+      const repo = TestBed.inject(AssemblyFormulaRepository);
 
-    expect(() => repo.deleteAssembly(assembly)).not.toThrow();
-    expect(() => repo.deleteAssemblyMemberById('m1')).not.toThrow();
+      expect(() => repo.deleteAssembly(assembly)).not.toThrow();
+      expect(() => repo.deleteAssemblyMemberById('m1')).not.toThrow();
+    });
   });
 });

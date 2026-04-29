@@ -57,141 +57,159 @@ describe('ChooseCrewComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  describe('component creation', () => {
+    it('should create', () => { // COVERAGE_ONLY
+      expect(component).toBeTruthy();
+    });
   });
 
-  it("should load data", () => {
-    component.loadData(undefined, undefined, undefined, undefined, undefined);
+  describe('loadData', () => {
+    it("should load data", () => {
+      component.loadData(undefined, undefined, undefined, undefined, undefined);
 
-    component.loadData([], [], [], [], []);
-    expect(component.state.allDatabases).toBeDefined();
-    expect(component.state.allRateTables).toBeDefined();
-    expect(component.state.allRateTableMembers).toBeDefined();
-    expect(component.state.allTrades).toBeDefined();
-    expect(component.state.allCrews).toBeDefined();
+      component.loadData([], [], [], [], []);
+      expect(component.state.allDatabases).toBeDefined();
+      expect(component.state.allRateTables).toBeDefined();
+      expect(component.state.allRateTableMembers).toBeDefined();
+      expect(component.state.allTrades).toBeDefined();
+      expect(component.state.allCrews).toBeDefined();
 
+    });
+
+    it("should set all the details on load from state", () => {
+      component.state.selectedCrew = labEqCrews[0];
+      component.state.selectedDatabase = labEqDatabases[0];
+      component.state.selectedRateTable = labEqLaborRateTables[0];
+      component.state.selectedColumn = labEqLaborRateTables[0].baseRateColumns[0];
+      let selection = { databaseId: labEqDatabases[0].id, crewCode: labEqCrews[0].code, rateTableName: labEqLaborRateTables[0].name, rateTableColumnName: labEqLaborRateTables[0].baseRateColumns[0].name, rate: 1 };
+
+      sessionStorage.setItem("chooseCrewSelections", JSON.stringify(selection));
+      component.loadData(labEqDatabases, labEqTrades, labEqCrews, labEqLaborRateTables, labEqLaborRateTableMembers, labEqCrews[0].code);
+      expect(component.crewTextInputLogic.value).toEqual(labEqCrews[0].code + " " + labEqCrews[0].name);
+      expect(component.databaseTextInputLogic.value).toEqual(labEqDatabases[0].name);
+      expect(component.rateTableTextInputLogic.value).toEqual(labEqLaborRateTables[0].name);
+      expect(component.rateTableColumnTextInputLogic.value).toEqual(labEqLaborRateTables[0].baseRateColumns[0].name);
+
+    });
   });
 
-  it("should set all the details on load from state", () => {
-    component.state.selectedCrew = labEqCrews[0];
-    component.state.selectedDatabase = labEqDatabases[0];
-    component.state.selectedRateTable = labEqLaborRateTables[0];
-    component.state.selectedColumn = labEqLaborRateTables[0].baseRateColumns[0];
-    let selection = { databaseId: labEqDatabases[0].id, crewCode: labEqCrews[0].code, rateTableName: labEqLaborRateTables[0].name, rateTableColumnName: labEqLaborRateTables[0].baseRateColumns[0].name, rate: 1 };
+  describe('onClickedOk', () => {
+    it("should emit the popup selection result on ok click", () => {
+      component.state.selectedCrew = labEqCrews[0];
+      component.state.selectedDatabase = labEqDatabases[0];
+      component.state.selectedRateTable = labEqLaborRateTables[0];
+      component.state.selectedColumn = labEqLaborRateTables[0].baseRateColumns[0];
+      component.state.compositeRate = 5;
 
-    sessionStorage.setItem("chooseCrewSelections", JSON.stringify(selection));
-    component.loadData(labEqDatabases, labEqTrades, labEqCrews, labEqLaborRateTables, labEqLaborRateTableMembers, labEqCrews[0].code);
-    expect(component.crewTextInputLogic.value).toEqual(labEqCrews[0].code + " " + labEqCrews[0].name);
-    expect(component.databaseTextInputLogic.value).toEqual(labEqDatabases[0].name);
-    expect(component.rateTableTextInputLogic.value).toEqual(labEqLaborRateTables[0].name);
-    expect(component.rateTableColumnTextInputLogic.value).toEqual(labEqLaborRateTables[0].baseRateColumns[0].name);
+      let okSpy = jest.spyOn(component.confirmClicked,'emit');
+      const selectionResult = { databaseId: labEqDatabases[0].id, crewCode: labEqCrews[0].code, rateTableName: labEqLaborRateTables[0].name, rateTableColumnName: labEqLaborRateTables[0].baseRateColumns[0].name, rate: 5 };
+      component.onClickedOk();
+      expect(okSpy).toHaveBeenCalledWith(selectionResult);
+      expect(JSON.parse(sessionStorage.getItem("chooseCrewSelections"))).toEqual(selectionResult);
 
+    });
   });
 
-  it("should emit the popup selection result on ok click", () => {
-    component.state.selectedCrew = labEqCrews[0];
-    component.state.selectedDatabase = labEqDatabases[0];
-    component.state.selectedRateTable = labEqLaborRateTables[0];
-    component.state.selectedColumn = labEqLaborRateTables[0].baseRateColumns[0];
-    component.state.compositeRate = 5;
+  describe('onClickedCancel', () => {
+    it("should emit on cancel click",()=>{
+      let cancelSpy = jest.spyOn(component.cancelClicked,'emit');
+      let selectSpy = jest.spyOn(component,'select');
+      let selection = { databaseId: labEqDatabases[0].id, crewCode: labEqCrews[0].code, rateTableName: labEqLaborRateTables[0].name, rateTableColumnName: labEqLaborRateTables[0].baseRateColumns[0].name, rate: 1 };
 
-    let okSpy = jest.spyOn(component.confirmClicked,'emit');
-    const selectionResult = { databaseId: labEqDatabases[0].id, crewCode: labEqCrews[0].code, rateTableName: labEqLaborRateTables[0].name, rateTableColumnName: labEqLaborRateTables[0].baseRateColumns[0].name, rate: 5 };
-    component.onClickedOk();
-    expect(okSpy).toHaveBeenCalledWith(selectionResult);
-    expect(JSON.parse(sessionStorage.getItem("chooseCrewSelections"))).toEqual(selectionResult);
+      component.state.allDatabases = labEqDatabases;
+      component.state.allCrews = labEqCrews;
+      component.state.allRateTables = labEqLaborRateTables;
+      component.state.allRateTableMembers = labEqLaborRateTableMembers;
 
+      sessionStorage.setItem("chooseCrewSelections", JSON.stringify(selection));
+      component.onClickedCancel();
+      expect(cancelSpy).toHaveBeenCalled();
+      expect(selectSpy).toHaveBeenCalled();
+    });
   });
 
-  it("should emit on cancel click",()=>{
-    let cancelSpy = jest.spyOn(component.cancelClicked,'emit');
-    let selectSpy = jest.spyOn(component,'select');
-    let selection = { databaseId: labEqDatabases[0].id, crewCode: labEqCrews[0].code, rateTableName: labEqLaborRateTables[0].name, rateTableColumnName: labEqLaborRateTables[0].baseRateColumns[0].name, rate: 1 };
+  describe('onClickedClearAllFields', () => {
+    it("should clear all fields on clicking ClearAllFields button",()=>{
+      component.state.selectedCrew = labEqCrews[0];
+      component.state.selectedDatabase = labEqDatabases[0];
+      component.state.selectedRateTable = labEqLaborRateTables[0];
+      component.state.selectedColumn = labEqLaborRateTables[0].baseRateColumns[0];
 
-    component.state.allDatabases = labEqDatabases;
-    component.state.allCrews = labEqCrews;
-    component.state.allRateTables = labEqLaborRateTables;
-    component.state.allRateTableMembers = labEqLaborRateTableMembers;
+      component.onClickedClearAllFields();
+      expect(component.state.selectedCrew).toBeUndefined();
+      expect(component.state.selectedDatabase).toBeUndefined();
+      expect(component.state.selectedRateTable).toBeUndefined();
+      expect(component.state.selectedColumn).toBeUndefined();
 
-    sessionStorage.setItem("chooseCrewSelections", JSON.stringify(selection));
-    component.onClickedCancel();
-    expect(cancelSpy).toHaveBeenCalled();
-    expect(selectSpy).toHaveBeenCalled();
+    });
   });
 
-  it("should clear all fields on clicking ClearAllFields button",()=>{
-    component.state.selectedCrew = labEqCrews[0];
-    component.state.selectedDatabase = labEqDatabases[0];
-    component.state.selectedRateTable = labEqLaborRateTables[0];
-    component.state.selectedColumn = labEqLaborRateTables[0].baseRateColumns[0];
+  describe('onCrewSelected', () => {
+    it("should set crew selected on Crew selection",()=>{
+      let suggestionSelection = new SuggestionSelection();
+      suggestionSelection.suggestion = labEqCrews[0] as any;
+      component.state.crews = labEqCrews;
+      component.state.allTrades = labEqTrades;
 
-    component.onClickedClearAllFields();
-    expect(component.state.selectedCrew).toBeUndefined();
-    expect(component.state.selectedDatabase).toBeUndefined();
-    expect(component.state.selectedRateTable).toBeUndefined();
-    expect(component.state.selectedColumn).toBeUndefined();
+      component.onCrewSelected(suggestionSelection);
+      expect(component.state.selectedCrew).toEqual(labEqCrews[0]);
 
+    });
   });
 
-  it("should set crew selected on Crew selection",()=>{
-    let suggestionSelection = new SuggestionSelection();
-    suggestionSelection.suggestion = labEqCrews[0] as any;
-    component.state.crews = labEqCrews;
-    component.state.allTrades = labEqTrades;
+  describe('onDatabaseSelected', () => {
+    it("should set database and its respective crews, ratetables and columns on Database Selection",()=>{
+      let suggestionSelection = new SuggestionSelection();
+      suggestionSelection.suggestion = labEqDatabases[0] as any;
+      component.crewSearchProvider.allItems = undefined;
+      component.crewSearchProvider.suggestions = undefined;
 
-    component.onCrewSelected(suggestionSelection);
-    expect(component.state.selectedCrew).toEqual(labEqCrews[0]);
+      component.rateTableSearchProvider.allItems = undefined;
+      component.rateTableSearchProvider.suggestions = undefined;
 
+      component.rateTableColumnSearchProvider.allItems = undefined;
+      component.rateTableColumnSearchProvider.suggestions = undefined;
+
+      component.state.allCrews = labEqCrews;
+      component.state.allRateTables = labEqLaborRateTables;
+
+      component.onDatabaseSelected(suggestionSelection);
+      expect(component.state.selectedDatabase).toEqual(labEqDatabases[0]);
+      expect(component.crewSearchProvider.allItems).toBeDefined();
+      expect(component.crewSearchProvider.suggestions).toBeDefined();
+      expect(component.rateTableSearchProvider.allItems).toBeDefined();
+      expect(component.rateTableSearchProvider.suggestions).toBeDefined();
+      expect(component.rateTableColumnSearchProvider.allItems).toBeDefined();
+      expect(component.rateTableColumnSearchProvider.suggestions).toBeDefined();
+
+    });
   });
 
-  it("should set database and its respective crews, ratetables and columns on Database Selection",()=>{
-    let suggestionSelection = new SuggestionSelection();
-    suggestionSelection.suggestion = labEqDatabases[0] as any;
-    component.crewSearchProvider.allItems = undefined;
-    component.crewSearchProvider.suggestions = undefined;
+  describe('onRateTableSelected', () => {
+    it("should set rate table column lists on rate table selection",()=>{
+      let suggestionSelection = new SuggestionSelection();
+      suggestionSelection.suggestion = labEqLaborRateTables[0] as any;
 
-    component.rateTableSearchProvider.allItems = undefined;
-    component.rateTableSearchProvider.suggestions = undefined;
+      component.rateTableColumnSearchProvider.allItems = undefined;
+      component.rateTableColumnSearchProvider.suggestions = undefined;
+      component.state.rateTables = labEqLaborRateTables;
 
-    component.rateTableColumnSearchProvider.allItems = undefined;
-    component.rateTableColumnSearchProvider.suggestions = undefined;
-
-    component.state.allCrews = labEqCrews;
-    component.state.allRateTables = labEqLaborRateTables;
-
-    component.onDatabaseSelected(suggestionSelection);
-    expect(component.state.selectedDatabase).toEqual(labEqDatabases[0]);
-    expect(component.crewSearchProvider.allItems).toBeDefined();
-    expect(component.crewSearchProvider.suggestions).toBeDefined();
-    expect(component.rateTableSearchProvider.allItems).toBeDefined();
-    expect(component.rateTableSearchProvider.suggestions).toBeDefined();
-    expect(component.rateTableColumnSearchProvider.allItems).toBeDefined();
-    expect(component.rateTableColumnSearchProvider.suggestions).toBeDefined();
-
+      component.onRateTableSelected(suggestionSelection);
+      expect(component.state.selectedRateTable).toEqual(labEqLaborRateTables[0]);
+      expect(component.rateTableColumnSearchProvider.allItems).toBeDefined();
+      expect(component.rateTableColumnSearchProvider.suggestions).toBeDefined();
+    });
   });
 
-  it("should set rate table column lists on rate table selection",()=>{
-    let suggestionSelection = new SuggestionSelection();
-    suggestionSelection.suggestion = labEqLaborRateTables[0] as any;
+  describe('onRateTableColumnSelected', () => {
+    it("should set rate table column selected on selection",()=>{
+      let suggestionSelection = new SuggestionSelection();
+      suggestionSelection.suggestion = labEqLaborRateTables[0].baseRateColumns[0] as any;
+      component.state.selectedRateTable = labEqLaborRateTables[0];
 
-    component.rateTableColumnSearchProvider.allItems = undefined;
-    component.rateTableColumnSearchProvider.suggestions = undefined;
-    component.state.rateTables = labEqLaborRateTables;
+      component.onRateTableColumnSelected(suggestionSelection);
+      expect(component.state.selectedColumn).toEqual(labEqLaborRateTables[0].baseRateColumns[0]);
 
-    component.onRateTableSelected(suggestionSelection);
-    expect(component.state.selectedRateTable).toEqual(labEqLaborRateTables[0]);
-    expect(component.rateTableColumnSearchProvider.allItems).toBeDefined();
-    expect(component.rateTableColumnSearchProvider.suggestions).toBeDefined();
-  });
-
-  it("should set rate table column selected on selection",()=>{
-    let suggestionSelection = new SuggestionSelection();
-    suggestionSelection.suggestion = labEqLaborRateTables[0].baseRateColumns[0] as any;
-    component.state.selectedRateTable = labEqLaborRateTables[0];
-
-    component.onRateTableColumnSelected(suggestionSelection);
-    expect(component.state.selectedColumn).toEqual(labEqLaborRateTables[0].baseRateColumns[0]);
-
+    });
   });
 });

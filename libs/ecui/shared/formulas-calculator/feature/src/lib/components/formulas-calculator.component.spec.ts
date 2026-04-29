@@ -117,13 +117,13 @@ describe('FormulasCalculatorComponent', () => {
     fixture.detectChanges();
   });
 
-  describe('Component Initialization', () => {
-    it('should create', () => {
+  describe('component creation', () => {
+    it('should create', () => { // COVERAGE_ONLY
       expect(component).toBeTruthy();
     });
   });
 
-  describe('isLoading computed signal', () => {
+  describe('isLoading', () => {
     it('should return true when status is Loading', () => {
       component.formulaCalculatorState.setStatus(FormulasCalculatorStatus.Loading);
       expect(component.isLoading()).toBe(true);
@@ -140,7 +140,7 @@ describe('FormulasCalculatorComponent', () => {
     });
   });
 
-  describe('resultPlaceholder computed signal', () => {
+  describe('resultPlaceholder', () => {
     it('should return calculating text when status is Calculating', () => {
       component.formulaCalculatorState.setStatus(FormulasCalculatorStatus.Calculating);
       expect(component.resultPlaceholder()).toBe('takeoffCalculator.calculating');
@@ -251,98 +251,6 @@ describe('FormulasCalculatorComponent', () => {
       expect(component.formulaCalculatorState.formulaResult().name).toBe('Empty Formula');
     });
 
-    it('should call emptyFormulaEvaluateResult when formula has no definition and calculate is triggered', () => {
-      const emptyFormulaSpy = formulaEngineManagerStub.emptyFormulaEvaluateResult as jest.Mock;
-      emptyFormulaSpy.mockReturnValue({ resultVariableValue: { value: 999, unit: 'SF' } });
-
-      const variable = createVariable({ name: 'TestVar', initialValue: 5 });
-      const formula = createFormula({
-        formulaDefinition: '', // Empty definition triggers auto-formula path
-        id: 'auto-formula',
-        name: 'Auto Formula',
-        unit: 'SF',
-        variables: [variable]
-      });
-
-      fixture.componentRef.setInput('formula', formula);
-
-      fixture.detectChanges();
-
-      emptyFormulaSpy.mockClear();
-
-      // Trigger calculate by changing variable value
-      const calcVar = component.formulasCalculatorVariablesList[0];
-      calcVar.textInputLogic.setValueDirect(10);
-      component.onChangeVariableValue(calcVar);
-
-      // Verify emptyFormulaEvaluateResult was called instead of evaluateFormula
-      expect(emptyFormulaSpy).toHaveBeenCalledWith(formula);
-      expect(component.formulaCalculatorState.status()).toBe(FormulasCalculatorStatus.None);
-      expect(component.formulaCalculatorState.formulaResult().value).toBe(999);
-      expect(component.formulaCalculatorState.formulaResult().unit).toBe('SF');
-    });
-
-    it('should not crash when variableControls is undefined during language change', () => {
-      component.formulasCalculatorVariablesList = undefined as any;
-      expect(() => {
-        events$.next({ type: 'translationLoadSuccess', payload: { langName: 'jp' } });
-      }).not.toThrow();
-    });
-
-    it('should handle updating existing value with valueName', () => {
-      const variableWithChoices = createVariableWithChoices();
-      const formula = createFormula({ variables: [variableWithChoices], formulaDefinition: 'Size * 2' });
-      fixture.componentRef.setInput('formula', formula);
-
-      fixture.detectChanges();
-
-      const calcVar = component.formulasCalculatorVariablesList[0];
-      // Set to a value with a matching choice
-      calcVar.textInputLogic.setValueDirect(3); // Large choice
-
-      component.onChangeVariableValue(calcVar);
-
-      const updatedValue = component.formulaCalculatorState.valuesList().find(v => v.name === 'Size');
-      expect(updatedValue?.valueName).toBe('Large');
-      expect(updatedValue?.value).toBe(3);
-    });
-
-    it('should handle variable without choices when updating value', () => {
-      const variable = createVariable({ name: 'TestVar', initialValue: 10 });
-      const formula = createFormula({ variables: [variable], formulaDefinition: 'TestVar * 2' });
-      fixture.componentRef.setInput('formula', formula);
-
-      fixture.detectChanges();
-
-      const calcVar = component.formulasCalculatorVariablesList[0];
-      calcVar.textInputLogic.setValueDirect(50);
-
-      component.onChangeVariableValue(calcVar);
-
-      const updatedValue = component.formulaCalculatorState.valuesList().find(v => v.name === 'TestVar');
-      expect(updatedValue?.value).toBe(50);
-      expect(updatedValue?.valueName).toBeUndefined(); // valueName is undefined for non-choice variables
-    });
-
-    it('should not update value when choice code does not match any choice', () => {
-      const variableWithChoices = createVariableWithChoices();
-      const formula = createFormula({ variables: [variableWithChoices], formulaDefinition: 'Size * 2' });
-      fixture.componentRef.setInput('formula', formula);
-
-      fixture.detectChanges();
-
-      const calcVar = component.formulasCalculatorVariablesList[0];
-      // Set to a value that doesn't match any choice code
-      calcVar.textInputLogic.setValueDirect(999);
-
-      component.onChangeVariableValue(calcVar);
-
-      const updatedValue = component.formulaCalculatorState.valuesList().find(v => v.name === 'Size');
-      // Value should be updated but valueName should be undefined (no matching choice)
-      expect(updatedValue?.value).toBe(999);
-      expect(updatedValue?.valueName).toBeUndefined();
-    });
-
     it('should handle setFormula with undefined formula name', () => {
       const formula = createFormula({ formulaDefinition: 'P / Q' }); // Unique definition
       formula.name = undefined as any;
@@ -391,16 +299,6 @@ describe('FormulasCalculatorComponent', () => {
       expect(values.length).toBe(1);
       expect(values[0].name).toBe('TestVar');
       expect(values[0].value).toBe(15);
-    });
-
-    it('should call calculate method which uses formulaCalculatorState', () => {
-      const formula = createFormula({ formulaDefinition: 'X + Y' });
-
-      // Verify the state status changes during calculation flow
-      fixture.componentRef.setInput('formula', formula);
-      fixture.detectChanges();
-
-      expect(component.formulaCalculatorState.status()).toBe(FormulasCalculatorStatus.None);
     });
 
     it('should automatically call calculate when all variables have initial values', () => {
@@ -588,6 +486,60 @@ describe('FormulasCalculatorComponent', () => {
       const updatedValue = component.formulaCalculatorState.valuesList().find(v => v.name === 'Size');
       expect(updatedValue?.valueName).toBe('Medium');
     });
+
+    it('should handle updating existing value with valueName', () => {
+      const variableWithChoices = createVariableWithChoices();
+      const formula = createFormula({ variables: [variableWithChoices], formulaDefinition: 'Size * 2' });
+      fixture.componentRef.setInput('formula', formula);
+
+      fixture.detectChanges();
+
+      const calcVar = component.formulasCalculatorVariablesList[0];
+      // Set to a value with a matching choice
+      calcVar.textInputLogic.setValueDirect(3); // Large choice
+
+      component.onChangeVariableValue(calcVar);
+
+      const updatedValue = component.formulaCalculatorState.valuesList().find(v => v.name === 'Size');
+      expect(updatedValue?.valueName).toBe('Large');
+      expect(updatedValue?.value).toBe(3);
+    });
+
+    it('should handle variable without choices when updating value', () => {
+      const variable = createVariable({ name: 'TestVar', initialValue: 10 });
+      const formula = createFormula({ variables: [variable], formulaDefinition: 'TestVar * 2' });
+      fixture.componentRef.setInput('formula', formula);
+
+      fixture.detectChanges();
+
+      const calcVar = component.formulasCalculatorVariablesList[0];
+      calcVar.textInputLogic.setValueDirect(50);
+
+      component.onChangeVariableValue(calcVar);
+
+      const updatedValue = component.formulaCalculatorState.valuesList().find(v => v.name === 'TestVar');
+      expect(updatedValue?.value).toBe(50);
+      expect(updatedValue?.valueName).toBeUndefined(); // valueName is undefined for non-choice variables
+    });
+
+    it('should not update value when choice code does not match any choice', () => {
+      const variableWithChoices = createVariableWithChoices();
+      const formula = createFormula({ variables: [variableWithChoices], formulaDefinition: 'Size * 2' });
+      fixture.componentRef.setInput('formula', formula);
+
+      fixture.detectChanges();
+
+      const calcVar = component.formulasCalculatorVariablesList[0];
+      // Set to a value that doesn't match any choice code
+      calcVar.textInputLogic.setValueDirect(999);
+
+      component.onChangeVariableValue(calcVar);
+
+      const updatedValue = component.formulaCalculatorState.valuesList().find(v => v.name === 'Size');
+      // Value should be updated but valueName should be undefined (no matching choice)
+      expect(updatedValue?.value).toBe(999);
+      expect(updatedValue?.valueName).toBeUndefined();
+    });
   });
 
   describe('onVariableChoiceSelected', () => {
@@ -687,7 +639,7 @@ describe('FormulasCalculatorComponent', () => {
   });
 
   describe('unitByCodeRepository', () => {
-    it('should pass unitByCodeRepository to calculate when changed', () => {
+    it('should pass unitByCodeRepository to calculate when changed', () => { // COVERAGE_ONLY
       const mockUnit = { code: 'EA', name: 'Each', id: '1', symbol: 'ea' } as any as UnitWithCode;
       const mockRepo = new RepositoryByKey<UnitWithCode>('code');
       mockRepo.add(mockUnit);
@@ -701,7 +653,14 @@ describe('FormulasCalculatorComponent', () => {
     });
   });
 
-  describe('Language change handling', () => {
+  describe('languageChanged', () => {
+    it('should not crash when variableControls is undefined during language change', () => {
+      component.formulasCalculatorVariablesList = undefined as any;
+      expect(() => {
+        events$.next({ type: 'translationLoadSuccess', payload: { langName: 'jp' } });
+      }).not.toThrow();
+    });
+
     it('should update labels when language changes', () => {
       events$.next({ type: 'translationLoadSuccess', payload: { langName: 'fr' } });
 
@@ -733,8 +692,18 @@ describe('FormulasCalculatorComponent', () => {
     });
   });
 
-  describe('calculate()', () => {
-    it('should handle calculation without crashing', () => {
+  describe('calculate', () => {
+    it('should call calculate method which uses formulaCalculatorState', () => { // COVERAGE_ONLY
+      const formula = createFormula({ formulaDefinition: 'X + Y' });
+
+      // Verify the state status changes during calculation flow
+      fixture.componentRef.setInput('formula', formula);
+      fixture.detectChanges();
+
+      expect(component.formulaCalculatorState.status()).toBe(FormulasCalculatorStatus.None);
+    });
+
+    it('should handle calculation without crashing', () => { // COVERAGE_ONLY
       // Test that component handles formulas with definitions properly
       const formula = createFormula({
         variables: [createVariable({ name: 'X', initialValue: 5 })],
@@ -748,6 +717,37 @@ describe('FormulasCalculatorComponent', () => {
       // Component should complete calculation without errors
       expect(component.formulaCalculatorState.status()).toBe(FormulasCalculatorStatus.None);
       expect(component).toBeTruthy();
+    });
+
+    it('should call emptyFormulaEvaluateResult when formula has no definition and calculate is triggered', () => {
+      const emptyFormulaSpy = formulaEngineManagerStub.emptyFormulaEvaluateResult as jest.Mock;
+      emptyFormulaSpy.mockReturnValue({ resultVariableValue: { value: 999, unit: 'SF' } });
+
+      const variable = createVariable({ name: 'TestVar', initialValue: 5 });
+      const formula = createFormula({
+        formulaDefinition: '', // Empty definition triggers auto-formula path
+        id: 'auto-formula',
+        name: 'Auto Formula',
+        unit: 'SF',
+        variables: [variable]
+      });
+
+      fixture.componentRef.setInput('formula', formula);
+
+      fixture.detectChanges();
+
+      emptyFormulaSpy.mockClear();
+
+      // Trigger calculate by changing variable value
+      const calcVar = component.formulasCalculatorVariablesList[0];
+      calcVar.textInputLogic.setValueDirect(10);
+      component.onChangeVariableValue(calcVar);
+
+      // Verify emptyFormulaEvaluateResult was called instead of evaluateFormula
+      expect(emptyFormulaSpy).toHaveBeenCalledWith(formula);
+      expect(component.formulaCalculatorState.status()).toBe(FormulasCalculatorStatus.None);
+      expect(component.formulaCalculatorState.formulaResult().value).toBe(999);
+      expect(component.formulaCalculatorState.formulaResult().unit).toBe('SF');
     });
 
     it('should handle result with errors array', () => {

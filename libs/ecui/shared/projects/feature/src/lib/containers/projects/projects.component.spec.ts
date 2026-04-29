@@ -112,45 +112,51 @@ describe('ProjectsComponent', () => {
     TestBed.resetTestingModule();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  describe('component creation', () => {
+    it('should create the component', () => { // COVERAGE_ONLY
+      expect(component).toBeTruthy();
+    });
   });
 
-  it('ngOnInit', () => {
-    spyOnProperty(TestBed.inject(ActivatedRoute), 'snapshot').and.returnValue({
-      queryParamMap: {
-        get: (name: string) => 'true',
-      },
-    } as any);
+  describe('ngOnInit', () => {
+    it('should load projects and update state when initialized', () => {
+      spyOnProperty(TestBed.inject(ActivatedRoute), 'snapshot').and.returnValue({
+        queryParamMap: {
+          get: (name: string) => 'true',
+        },
+      } as any);
 
-    const projectServiceStub = TestBed.inject(ProjectService);
-    const config = spyOn(projectServiceStub, 'getConfigAndProjects');
-    config.and.returnValue(throwError('error') as any);
-    component.ngOnInit();
+      const projectServiceStub = TestBed.inject(ProjectService);
+      const config = spyOn(projectServiceStub, 'getConfigAndProjects');
+      config.and.returnValue(throwError('error') as any);
+      component.ngOnInit();
 
-    let project = new ProjectDto();
-    project = new ProjectDto();
-    project.id = '1';
-    project.name = 'new project';
-    project.isDeleted = false;
+      let project = new ProjectDto();
+      project = new ProjectDto();
+      project.id = '1';
+      project.name = 'new project';
+      project.isDeleted = false;
 
-    // TODO: Factor out for reuse?
-    const ou = `blob:http://localhost:4200/${project.id}`;
-    spyOn(URL, 'createObjectURL').and.returnValue(ou as any);
-    spyOn(component.sanitizer, 'bypassSecurityTrustUrl').and.returnValue({ changingThisBreaksApplicationSecurity: ou });
-    config.and.returnValue(of({ item1: { isDisabled: false }, item2: [project] }) as any);
+      // TODO: Factor out for reuse?
+      const ou = `blob:http://localhost:4200/${project.id}`;
+      spyOn(URL, 'createObjectURL').and.returnValue(ou as any);
+      spyOn(component.sanitizer, 'bypassSecurityTrustUrl').and.returnValue({ changingThisBreaksApplicationSecurity: ou });
+      config.and.returnValue(of({ item1: { isDisabled: false }, item2: [project] }) as any);
 
-    component.ngOnInit();
-    expect(component.projects.length).toBe(1);
-    expect(component.projects[0].thumbnailUrl).toBeDefined();
+      component.ngOnInit();
+      expect(component.projects.length).toBe(1);
+      expect(component.projects[0].thumbnailUrl).toBeDefined();
+    });
   });
 
-  it('navigate to create screen', () => {
-    const routerStub = TestBed.inject(Router);
-    const routerSpy = spyOn(routerStub, 'navigate');
+  describe('navToCreate', () => {
+    it('should navigate to create screen when navToCreate is called', () => {
+      const routerStub = TestBed.inject(Router);
+      const routerSpy = spyOn(routerStub, 'navigate');
 
-    component.navToCreate();
-    expect(routerSpy).toHaveBeenCalledWith(['/projects/create']);
+      component.navToCreate();
+      expect(routerSpy).toHaveBeenCalledWith(['/projects/create']);
+    });
   });
 
   // it('on KeyUp ColumnHeader', () => {
@@ -204,54 +210,60 @@ describe('ProjectsComponent', () => {
   //   expect(component.sortColumn).toBe('lastModified');
   // });
 
-  it('navigate to Project screen', () => {
-    const routerStub = TestBed.inject(Router);
-    const routerSpy = spyOn(routerStub, 'navigate');
+  describe('navigateToProject', () => {
+    it('should navigate to project screen when navigateToProject is called', () => {
+      const routerStub = TestBed.inject(Router);
+      const routerSpy = spyOn(routerStub, 'navigate');
 
-    component.navigateToProject('1');
-    expect(routerSpy).toHaveBeenCalled();
+      component.navigateToProject('1');
+      expect(routerSpy).toHaveBeenCalled();
+    });
   });
 
-  it('on onKeyUpProject ColumnHeader', () => {
-    const routerStub = TestBed.inject(Router);
-    const routerSpy = spyOn(routerStub, 'navigate');
-    component.onKeyUpProject({ key: KeyboardEventKey.ArrowUp } as KeyboardEvent, '');
-    expect(routerSpy).not.toHaveBeenCalled();
+  describe('onKeyUpProject', () => {
+    it('should navigate to project when Enter or Space is pressed and more button is not focused', () => {
+      const routerStub = TestBed.inject(Router);
+      const routerSpy = spyOn(routerStub, 'navigate');
+      component.onKeyUpProject({ key: KeyboardEventKey.ArrowUp } as KeyboardEvent, '');
+      expect(routerSpy).not.toHaveBeenCalled();
 
-    component.onKeyUpProject({ key: KeyboardEventKey.Enter } as KeyboardEvent, '1');
-    expect(routerSpy).toHaveBeenCalled();
+      component.onKeyUpProject({ key: KeyboardEventKey.Enter } as KeyboardEvent, '1');
+      expect(routerSpy).toHaveBeenCalled();
 
-    component.onKeyUpProject({ key: KeyboardEventKey.Space } as KeyboardEvent, '1');
-    expect(routerSpy).toHaveBeenCalled();
+      component.onKeyUpProject({ key: KeyboardEventKey.Space } as KeyboardEvent, '1');
+      expect(routerSpy).toHaveBeenCalled();
+    });
   });
 
-  it('should assign rows after sort', () => {
-    component.projects = [];
-    let project = new ProjectDto();
-    project.id = '2';
-    project.name = 'project';
-    project.location = 'location';
-    project.owner = 'owner';
-    project.startDate = new Date();
-    project.lastModified = new Date();
-    project.isDeleted = false;
+  describe('resortedRows', () => {
+    it('should replace projects with sorted rows when resortedRows runs', () => {
+      component.projects = [];
+      let project = new ProjectDto();
+      project.id = '2';
+      project.name = 'project';
+      project.location = 'location';
+      project.owner = 'owner';
+      project.startDate = new Date();
+      project.lastModified = new Date();
+      project.isDeleted = false;
 
-    component.projects.push(project);
-    project = new ProjectDto();
-    project.id = '1';
-    project.name = 'new project';
-    project.location = 'location1';
-    project.owner = 'owner1';
-    project.startDate = new Date();
-    project.lastModified = new Date();
-    project.isDeleted = false;
-    component.projects.push(project);
+      component.projects.push(project);
+      project = new ProjectDto();
+      project.id = '1';
+      project.name = 'new project';
+      project.location = 'location1';
+      project.owner = 'owner1';
+      project.startDate = new Date();
+      project.lastModified = new Date();
+      project.isDeleted = false;
+      component.projects.push(project);
 
-    component.columnHeadersLogic.rows = [component.projects[1], component.projects[0]];
-    expect(component.projects).not.toEqual(component.columnHeadersLogic.rows);
+      component.columnHeadersLogic.rows = [component.projects[1], component.projects[0]];
+      expect(component.projects).not.toEqual(component.columnHeadersLogic.rows);
 
-    component.resortedRows();
-    expect(component.projects).toEqual(component.columnHeadersLogic.rows);
+      component.resortedRows();
+      expect(component.projects).toEqual(component.columnHeadersLogic.rows);
+    });
   });
 
   // it('sortByColumn', () => {
@@ -320,51 +332,55 @@ describe('ProjectsComponent', () => {
   //   expect(component.showSortIcon('name')).toBeDefined();
   // });
 
-  it('can delete', fakeAsync(() => {
-    const project = { id: '1', name: 'Project 1' } as ProjectDto;
-    component.projects = [project, { id: '2', name: 'Project 2' } as ProjectDto];
+  describe('confirmOk', () => {
+    it('should delete project and support undo when confirmOk is called', fakeAsync(() => {
+      const project = { id: '1', name: 'Project 1' } as ProjectDto;
+      component.projects = [project, { id: '2', name: 'Project 2' } as ProjectDto];
 
-    // Click Delete
-    component.moreClicked(project.id);
-    fixture.detectChanges();
-    expect(project.isDeleted).toBeFalsy();
+      // Click Delete
+      component.moreClicked(project.id);
+      fixture.detectChanges();
+      expect(project.isDeleted).toBeFalsy();
 
-    // Cancel
-    component.confirmCancel();
-    expect(component.busy).toBeFalsy();
+      // Cancel
+      component.confirmCancel();
+      expect(component.busy).toBeFalsy();
 
-    // Delete again
-    component.moreClicked(component.projects[0].id);
+      // Delete again
+      component.moreClicked(component.projects[0].id);
 
-    // Confirm
-    component.confirmOk();
-    tick(SnackbarService.intervalMs);
-    expect(component.projects.length).toBe(1);
+      // Confirm
+      component.confirmOk();
+      tick(SnackbarService.intervalMs);
+      expect(component.projects.length).toBe(1);
 
-    // Delete remaining
-    component.moreClicked(component.projects[0].id);
-    component.confirmOk();
-    tick(SnackbarService.intervalMs);
+      // Delete remaining
+      component.moreClicked(component.projects[0].id);
+      component.confirmOk();
+      tick(SnackbarService.intervalMs);
 
-    // Confirm then undo
-    component.onSnackbarUndo({ item: project });
-    expect(component.projects.length).toBe(1);
-    expect(component.projectIndex).toBe(component.projects.indexOf(project));
+      // Confirm then undo
+      component.onSnackbarUndo({ item: project });
+      expect(component.projects.length).toBe(1);
+      expect(component.projectIndex).toBe(component.projects.indexOf(project));
 
-    //else part
-    component.projectIndex = undefined;
-    component.onSnackbarUndo({ item: project });
-    expect(component.projectIndex).not.toBe(component.projects.indexOf(project));
-  }));
+      //else part
+      component.projectIndex = undefined;
+      component.onSnackbarUndo({ item: project });
+      expect(component.projectIndex).not.toBe(component.projects.indexOf(project));
+    }));
+  });
 
-  it('should do action on closebuttonClick', () => {
-    const buttonclick = `/projects`;
-    fixture.detectChanges();
-    const router = TestBed.inject(Router);
-    const spy = spyOn(router, 'navigate');
-    component.closeAlert();
-    expect(spy).toHaveBeenCalledWith([buttonclick]);
-    expect(component.isAccessDenied).toBeFalsy();
-    expect(component.isNotFound).toBeFalsy();
+  describe('closeAlert', () => {
+    it('should clear alerts and navigate to projects when closeAlert is called', () => {
+      const buttonclick = `/projects`;
+      fixture.detectChanges();
+      const router = TestBed.inject(Router);
+      const spy = spyOn(router, 'navigate');
+      component.closeAlert();
+      expect(spy).toHaveBeenCalledWith([buttonclick]);
+      expect(component.isAccessDenied).toBeFalsy();
+      expect(component.isNotFound).toBeFalsy();
+    });
   });
 });

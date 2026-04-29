@@ -21,27 +21,29 @@ class TestCommandExecuter extends CommandExecuter {
 }
 
 describe('ContextMenuCommand', () => {
-  it('should work', () => {
-    let subject = new ContextMenuCommand('name', 'caption', new CommandRouter(), GridCellType.RowHeader);
-    expect(subject.visible).toBeTruthy();
-    expect(subject.query()).toBeFalsy();
+  describe('general', () => {
+    it('should preserve command state, caption fallback, and hit testing when exercised', () => {
+      let subject = new ContextMenuCommand('name', 'caption', new CommandRouter(), GridCellType.RowHeader);
+      expect(subject.visible).toBeTruthy();
+      expect(subject.query()).toBeFalsy();
 
-    const executer = new TestCommandExecuter('item', TestCommandNames);
-    const router = new CommandRouter();
-    router.addCommandExecuter(executer);
+      const executer = new TestCommandExecuter('item', TestCommandNames);
+      const router = new CommandRouter();
+      router.addCommandExecuter(executer);
 
-    subject = new ContextMenuCommand('item.HideColumn', 'caption', router, GridCellType.ColumnHeader);
+      subject = new ContextMenuCommand('item.HideColumn', 'caption', router, GridCellType.ColumnHeader);
 
-    subject.query();
-    subject.execute();
+      subject.query();
+      subject.execute();
 
-    subject = new ContextMenuCommand('name', undefined, new CommandRouter(), GridCellType.RowHeader);
-    expect(subject.caption).toBe(subject.name);
+      subject = new ContextMenuCommand('name', undefined, new CommandRouter(), GridCellType.RowHeader);
+      expect(subject.caption).toBe(subject.name);
 
-    subject.commandState.isDisabled = true;
-    expect(subject.captionHtml).toBeDefined();
+      subject.commandState.isDisabled = true;
+      expect(subject.captionHtml).toBeDefined();
 
-    subject.hitTested(<any>{cellType: GridCellType.RowHeader, row: -1});
+      subject.hitTested(<any>{cellType: GridCellType.RowHeader, row: -1});
+    });
   });
 });
 
