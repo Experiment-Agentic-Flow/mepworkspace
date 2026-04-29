@@ -1813,6 +1813,28 @@
   background-color: var(--fab-color-surface-page);
   border-radius: var(--fab-radius-md);
   min-height: 60px;
+
+  // Match project cards (`card.component.scss` .card-tags / modus-wc-chip[data-fabui-project-tag])
+  modus-wc-chip[data-fabui-project-tag] {
+    --modus-chip-bg: #dbeafe;
+    --modus-chip-color: #1d4ed8;
+    --modus-chip-hover-bg: color-mix(in srgb, #dbeafe 82%, #1d4ed8);
+    --modus-wc-color-base-100: #dbeafe;
+    --modus-wc-color-gray-1: #dbeafe;
+    --modus-wc-color-base-content: #1d4ed8;
+    --modus-wc-color-primary: #1d4ed8;
+    --modus-wc-color-primary-pale: color-mix(in srgb, #dbeafe 78%, #1d4ed8 22%);
+  }
+}
+
+.country-dropdown .suggestion-item {
+  justify-content: space-between;
+
+  .country-code {
+    font-size: 0.75rem;
+    color: var(--fab-color-text-secondary);
+    margin-left: 0.75rem;
+  }
 }
 
 .tag-chip {

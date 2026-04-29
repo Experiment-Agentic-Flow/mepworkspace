@@ -642,6 +642,64 @@
   }
 }
 
+.danger-zone-card {
+  border: 1px solid var(--modus-wc-color-danger, #da212c);
+  border-radius: var(--fab-radius-lg);
+  background: var(--fab-color-surface-page);
+  padding: 1.5rem;
+}
+
+.danger-zone-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.danger-zone-text {
+  flex: 1;
+}
+
+.danger-zone-title {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--fab-color-text-primary);
+}
+
+.danger-zone-body {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--fab-color-text-secondary);
+  line-height: 1.5;
+}
+
+.danger-zone-warning {
+  margin: 1rem 0 0;
+  font-size: 0.8125rem;
+  color: var(--modus-wc-color-danger, #da212c);
+  font-weight: 500;
+}
+
+.danger-zone-confirmation {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--fab-color-border-default);
+}
+
+.danger-zone-confirmation-instruction {
+  margin: 0 0 0.75rem;
+  font-size: 0.875rem;
+  color: var(--fab-color-text-primary);
+}
+
+.danger-zone-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
 // Placeholder Content
 .placeholder-content {
   display: flex;
@@ -710,6 +768,15 @@
   }
 
   .settings-actions {
+    flex-direction: column;
+  }
+
+  .danger-zone-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .danger-zone-actions {
     flex-direction: column;
   }
 
@@ -2421,6 +2488,43 @@
   overflow: visible; // Allow dropdowns to overflow
 }
 
+// Pastel chips — match project cards (`card.component.scss`)
+.project-tags-display modus-wc-chip[data-fabui-project-tag],
+.tags-display modus-wc-chip[data-fabui-project-tag] {
+  --modus-chip-bg: #dbeafe;
+  --modus-chip-color: #1d4ed8;
+  --modus-chip-hover-bg: color-mix(in srgb, #dbeafe 82%, #1d4ed8);
+  --modus-wc-color-base-100: #dbeafe;
+  --modus-wc-color-gray-1: #dbeafe;
+  --modus-wc-color-base-content: #1d4ed8;
+  --modus-wc-color-primary: #1d4ed8;
+  --modus-wc-color-primary-pale: color-mix(in srgb, #dbeafe 78%, #1d4ed8 22%);
+}
+
+// Tags settings — chip list container (wizard Step 3 parity: gap, padding, separation from input)
+.settings-section .section-content .tags-display {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: flex-start;
+  align-content: flex-start;
+  margin-top: 1rem;
+  padding: 1rem;
+  min-height: 60px;
+  box-sizing: border-box;
+  background-color: var(--fab-color-surface-secondary);
+  border: 1px solid var(--fab-color-border-default);
+  border-radius: var(--fab-radius-md);
+}
+
+.settings-section .section-content .tags-display modus-wc-chip[data-fabui-project-tag] {
+  flex: 0 0 auto;
+}
+
+.settings-section .tags-display + .tag-counter {
+  margin-top: 0.75rem;
+}
+
 .tags-list {
   display: flex;
   flex-wrap: wrap;
@@ -2618,6 +2722,18 @@
 
         strong {
           font-weight: 600;
+        }
+      }
+    }
+
+    &.country-dropdown {
+      .suggestion-item {
+        justify-content: space-between;
+
+        .country-code {
+          margin-left: 0.75rem;
+          font-size: 0.75rem;
+          color: var(--fab-color-text-secondary);
         }
       }
     }

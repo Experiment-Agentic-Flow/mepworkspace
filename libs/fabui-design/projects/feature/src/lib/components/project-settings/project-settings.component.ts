@@ -13,9 +13,9 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
-import { DataAccessFacade, Project as ProjectModel } from '@hcworkspace/fabui-design/shared/data-access';
+import { DataAccessFacade, Project as ProjectModel, ProjectStatus } from '@hcworkspace/fabui-design/shared/data-access';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ModusWcButtonComponent } from '@hcworkspace/fabui-design/ui-components';
+import { ModusWcButtonComponent, ModusWcTextInputComponent } from '@hcworkspace/fabui-design/ui-components';
 import {
   TagStandardsService,
   TagType,
@@ -51,6 +51,7 @@ type SettingsSection =
   | 'general'
   | 'location'
   | 'more-details'
+  | 'danger-zone'
   | 'key-contacts'
   | 'integrations'
   | 'notifications'
@@ -237,6 +238,7 @@ interface Project {
   imports: [
     CommonModule,
     ModusWcButtonComponent,
+    ModusWcTextInputComponent,
     MiniSidenavComponent,
     ProjectSettingsHeaderComponent,
     GeneralSectionComponent,
@@ -334,6 +336,7 @@ export class ProjectSettingsComponent implements OnInit, OnDestroy {
       children: [
         { id: 'more-details', label: 'More Details', icon: '' },
         { id: 'notifications', label: 'Notifications', icon: '' },
+        { id: 'danger-zone', label: 'Danger Zone', icon: '' },
       ],
     },
   ];
@@ -469,6 +472,16 @@ export class ProjectSettingsComponent implements OnInit, OnDestroy {
 
   // Validation errors
   validationErrors = signal<Record<string, string>>({});
+  hasUnsavedChanges = computed(() => JSON.stringify(this._projectState()) !== JSON.stringify(this._originalProjectState()));
+
+  // Delete project confirmation state
+  showDeleteConfirmation = signal(false);
+  deleteConfirmationInput = signal('');
+  expectedDeleteConfirmation = computed(() => {
+    const projectName = this.project().name?.trim();
+    return projectName ? `DELETE ${projectName}` : 'DELETE PROJECT';
+  });
+  canConfirmDelete = computed(() => this.deleteConfirmationInput().trim() === this.expectedDeleteConfirmation());
 
   // Role Mapping Configuration (Corsa role → equivalent roles in external systems)
   roleMappings: RoleMapping[] = [
@@ -1033,10 +1046,9 @@ export class ProjectSettingsComponent implements OnInit, OnDestroy {
   ];
 
   statusOptions: SelectOption[] = [
-    { value: 'planning', label: 'Planning' },
-    { value: 'active', label: 'Active' },
-    { value: 'on-hold', label: 'On Hold' },
-    { value: 'completed', label: 'Completed' },
+    { value: ProjectStatus.Active, label: 'Active' },
+    { value: ProjectStatus.OnHold, label: 'On Hold' },
+    { value: ProjectStatus.Completed, label: 'Completed' },
   ];
 
   priorityOptions: SelectOption[] = [
@@ -1540,6 +1552,37 @@ export class ProjectSettingsComponent implements OnInit, OnDestroy {
     this.projectSightPortfolio.set('');
   }
 
+  openDeleteConfirmation(): void {
+    this.deleteConfirmationInput.set('');
+    this.showDeleteConfirmation.set(true);
+  }
+
+  cancelDeleteConfirmation(): void {
+    this.deleteConfirmationInput.set('');
+    this.showDeleteConfirmation.set(false);
+  }
+
+  onDeleteConfirmationInputChange(event: CustomEvent<string> | Event): void {
+    this.deleteConfirmationInput.set(extractModusValue(event));
+  }
+
+  confirmDeleteProject(): void {
+    if (!this.canConfirmDelete() || this.hasUnsavedChanges()) {
+      return;
+    }
+
+    const id = this.project().id;
+    if (!id) {
+      this.toastService.error('Unable to delete project. Missing project id.');
+      return;
+    }
+
+    const projectToDelete = (this.projectInput() ?? ({ id } as ProjectModel)) as ProjectModel;
+    this.dataAccessFacade.deleteProject(projectToDelete);
+    this.cancelDeleteConfirmation();
+    this.router.navigate(['/projects']);
+  }
+
   validateForm(): boolean {
     const proj = this.project();
     const errors: Record<string, string> = {};
@@ -1552,16 +1595,8 @@ export class ProjectSettingsComponent implements OnInit, OnDestroy {
       errors['sequence'] = 'Sequence is required';
     }
 
-    if (!proj.startDate) {
-      errors['startDate'] = 'Start date is required';
-    }
-
-    if (!proj.estimatedCompletion) {
-      errors['estimatedCompletion'] = 'End date is required';
-    }
-
-    if (!proj.projectType) {
-      errors['projectType'] = 'Project type is required';
+    if (!proj.status || String(proj.status).trim().length === 0) {
+      errors['status'] = 'Status is required';
     }
 
     if (!proj.locationRegion) {
@@ -1599,6 +1634,7 @@ export class ProjectSettingsComponent implements OnInit, OnDestroy {
       startDate: string;
       estimatedCompletion: string;
       projectType: string;
+      status: string;
       generalContractor: string;
       description: string;
       projectPhoto?: string;
@@ -1624,6 +1660,7 @@ export class ProjectSettingsComponent implements OnInit, OnDestroy {
       city: string;
       state: string;
       postalCode: string;
+      country?: string;
     }>
   ): void {
     this._projectState.update((proj) => ({ ...proj, ...data }));
