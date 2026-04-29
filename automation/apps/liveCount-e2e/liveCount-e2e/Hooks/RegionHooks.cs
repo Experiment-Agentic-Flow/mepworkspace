@@ -15,7 +15,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 // Uncomment the line below to run local sequential tests
-[assembly: CollectionBehavior(DisableTestParallelization = true)]
+//[assembly: CollectionBehavior(DisableTestParallelization = true)]
 
 namespace liveCount_e2e.Hooks
 {

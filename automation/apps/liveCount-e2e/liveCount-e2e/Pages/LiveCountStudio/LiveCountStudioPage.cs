@@ -139,7 +139,14 @@ namespace liveCount_e2e.Pages.LiveCountStudio
     public void ClearBrowserConsole() =>
         ((IJavaScriptExecutor)WebDriver).ExecuteScript("console.clear(); window.lcLogs = [];");
 
-    public void VerifySignalRUpdateTakeoffDataMessage(double expectedArea, double expectedLength, int expectedPointCount, int expectedSegmentCount, string expectedUom)
+
+    public void VerifySignalRUpdateTakeoffDataMessage(
+      double expectedArea,
+      double expectedLength,
+      int expectedPointCount,
+      int expectedSegmentCount,
+      string expectedUom,
+      int measurementIndex = 0)
     {
       string payload = null;
       var js = (IJavaScriptExecutor)WebDriver;
@@ -151,26 +158,26 @@ namespace liveCount_e2e.Pages.LiveCountStudio
 
       Assert.True(payload != null, "SignalR message never hit the interceptor after 10 seconds!");
 
-      Assert.Equal(expectedArea, ExtractNum(payload, "area"));
-      Assert.Equal(expectedLength, ExtractNum(payload, "length"));
-      Assert.Equal(expectedPointCount, (int)ExtractNum(payload, "pointCount"));
-      Assert.Equal(expectedSegmentCount, (int)ExtractNum(payload, "segmentCount"));
-      Assert.Equal(expectedUom, ExtractStr(payload, "uom"));
-      Assert.False(string.IsNullOrWhiteSpace(ExtractStr(payload, "measurementId")));
+      Assert.Equal(expectedArea, ExtractNum(payload, "area", measurementIndex));
+      Assert.Equal(expectedLength, ExtractNum(payload, "length", measurementIndex));
+      Assert.Equal(expectedPointCount, (int)ExtractNum(payload, "pointCount", measurementIndex));
+      Assert.Equal(expectedSegmentCount, (int)ExtractNum(payload, "segmentCount", measurementIndex));
+      Assert.Equal(expectedUom, ExtractStr(payload, "uom", measurementIndex));
+      Assert.False(string.IsNullOrWhiteSpace(ExtractStr(payload, "measurementId", measurementIndex)));
     }
 
-    private double ExtractNum(string log, string key)
+    private double ExtractNum(string log, string key, int index = 0)
     {
-      var match = Regex.Match(log, $@"(?i){key}[^:]*:\s*([0-9.]+)");
-      Assert.True(match.Success, $"Missing number '{key}'. Payload: \n{log}");
-      return double.Parse(match.Groups[1].Value);
+      var matches = Regex.Matches(log, $@"(?i){key}[^:]*:\s*([0-9.]+)");
+      Assert.True(matches.Count > index, $"Missing number '{key}' at index {index}. Payload: \n{log}");
+      return double.Parse(matches[index].Groups[1].Value);
     }
 
-    private string ExtractStr(string log, string key)
+    private string ExtractStr(string log, string key, int index = 0)
     {
-      var match = Regex.Match(log, $@"(?i){key}[^:]*:\s*\\*[""']([^""'\\]+)");
-      Assert.True(match.Success, $"Missing string '{key}'. Payload: \n{log}");
-      return match.Groups[1].Value;
+      var matches = Regex.Matches(log, $@"(?i){key}[^:]*:\s*\\*[""']([^""'\\]+)");
+      Assert.True(matches.Count > index, $"Missing string '{key}' at index {index}. Payload: \n{log}");
+      return matches[index].Groups[1].Value;
     }
   }
 }
