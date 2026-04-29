@@ -3,6 +3,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { Observable, of, throwError } from 'rxjs';
 
+import { TagType } from '@hcworkspace/fabui/shared/tags/model';
 import * as TagsActions from './tags.actions';
 import { TagsEffects } from './tags.effects';
 import { TagsService } from '../services/tags.service';
@@ -34,11 +35,11 @@ describe('TagsEffects', () => {
 	it('should dispatch getTagsSuccess on success', (done) => {
 		const tags = ['bolt'];
 		tagsService.getTags.mockReturnValue(of(tags));
-		actions$ = of(TagsActions.getTags({ query: 'bolt', pageIndex: 0, pageSize: 10 }));
+		actions$ = of(TagsActions.getTags({ tagType: TagType.Project, query: 'bolt', pageIndex: 0, pageSize: 10 }));
 
 		effects.getTags$.subscribe((action) => {
 			expect(action).toEqual(TagsActions.getTagsSuccess({ tags }));
-			expect(tagsService.getTags).toHaveBeenCalledWith('bolt', 0, 10);
+			expect(tagsService.getTags).toHaveBeenCalledWith(TagType.Project, 'bolt', 0, 10);
 			done();
 		});
 	});
@@ -46,11 +47,11 @@ describe('TagsEffects', () => {
 	it('should dispatch getTagsFailure on error', (done) => {
 		const error = new Error('boom');
 		tagsService.getTags.mockReturnValue(throwError(() => error));
-		actions$ = of(TagsActions.getTags({ query: 'pipe' }));
+		actions$ = of(TagsActions.getTags({ tagType: TagType.WorkPackage }));
 
 		effects.getTags$.subscribe((action) => {
 			expect(action).toEqual(TagsActions.getTagsFailure({ error }));
-			expect(tagsService.getTags).toHaveBeenCalledWith('pipe', undefined, undefined);
+			expect(tagsService.getTags).toHaveBeenCalledWith(TagType.WorkPackage, undefined, undefined, undefined);
 			done();
 		});
 	});
