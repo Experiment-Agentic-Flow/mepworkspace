@@ -40,7 +40,7 @@ describe('WorkPackagesByProjectComponent', () => {
 
   it('should render project id in placeholder text', () => {
     const content = fixture.nativeElement.textContent;
-    expect(content).toContain('Work packages by project works!');
+    expect(content).toContain('Work Packages by Project');
     expect(content).toContain('project-123');
   });
 
