@@ -4,7 +4,7 @@ import {
   KeyboardEventKey,
   ViewSelection,
   ViewState,
-  } from '@hcworkspace/ecui/ui-common';
+} from '@hcworkspace/ecui/ui-common';
 import {
   FindCommandNames,
   SpreadsheetClipboard
@@ -25,7 +25,7 @@ export class EstimateCommands {
     public readonly clipboard: SpreadsheetClipboard,
     public readonly undoRedoStack: UndoRedoStack,
     public readonly toolbarHelper: ToolbarHelper,
-    public readonly commandRouter: CommandRouter)  {
+    public readonly commandRouter: CommandRouter) {
 
   }
 
@@ -78,7 +78,7 @@ export class EstimateCommands {
 
         case "D":
           event.preventDefault();
-          command = SpreadsheetRowCellCommandNames.Filldown;  
+          command = SpreadsheetRowCellCommandNames.Filldown;
           break;
 
         case "Z":
@@ -88,7 +88,7 @@ export class EstimateCommands {
 
         case "Y":
           event.preventDefault();
-          command = SpreadsheetRowCellCommandNames.Redo;  
+          command = SpreadsheetRowCellCommandNames.Redo;
           break;
 
         case "F":
@@ -104,18 +104,19 @@ export class EstimateCommands {
         case KeyboardEventKey.F3:
           event.preventDefault();
           if (event.shiftKey) {
-            command = FindCommandNames.FindPrevious;            
+            command = FindCommandNames.FindPrevious;
           } else {
-            command = FindCommandNames.FindNext;            
+            command = FindCommandNames.FindNext;
           }
           break;
       }
     }
 
-    if (command)
+    if (command) {
       this.executeCommand(command);
-    else
+    } else {
       console.log("gridCommandKeyPressed - id not handled: " + event.key);
+    }
   }
 
 
@@ -139,14 +140,14 @@ export class EstimateCommands {
 
   onToolbarButton(buttonId: string, spinnerController: EstimateCommandSpinnerController | undefined) {
     let command: string;
-    
+
     switch (buttonId) {
       case "refresh":
         command = SpreadsheetRowCellCommandNames.Refresh;
         break;
       case "addNew":
         command = SpreadsheetRowCellCommandNames.AddNew;
-        break;      
+        break;
       case "delete":
         command = SpreadsheetRowCellCommandNames.Delete;
         break;
@@ -163,13 +164,13 @@ export class EstimateCommands {
         command = SpreadsheetRowCellCommandNames.Undo;
         break;
       case "redo":
-        command = SpreadsheetRowCellCommandNames.Redo;  
+        command = SpreadsheetRowCellCommandNames.Redo;
         break;
       case "filldown":
-        command = SpreadsheetRowCellCommandNames.Filldown;  
-        break;        
+        command = SpreadsheetRowCellCommandNames.Filldown;
+        break;
       case "reprice":
-        command = EstimateItemCommandNames.RepriceEstimateItem;  
+        command = EstimateItemCommandNames.RepriceEstimateItem;
         break;
       case "expandAllRows":
         command = SpreadsheetRowCellCommandNames.ExpandAllRows;
@@ -188,12 +189,12 @@ export class EstimateCommands {
         break;
       case "combineLikeItems":
         command = SpreadsheetRowCellCommandNames.CombineLikeItems;
-        break;        
+        break;
       case "updateEstimateItemsFromLinkedMeasurements":
         command = EstimateItemCommandNames.UpdateEstimateItemsFromLinkedMeasurements;
         break;
-      }
-  
+    }
+
     if (command) {
       this.executeCommand(command, {
         spinnerController: spinnerController
@@ -201,5 +202,5 @@ export class EstimateCommands {
     } else {
       console.log("onToolbarButton - id not handled: " + buttonId);
     }
-  } 
+  }
 }

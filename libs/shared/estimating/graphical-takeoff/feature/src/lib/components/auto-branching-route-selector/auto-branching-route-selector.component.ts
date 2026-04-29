@@ -179,7 +179,9 @@ export class AutoBranchingRouteSelectorComponent implements OnDestroy {
     const pointsArr = this.allRoutes().map((routesPerStartPoint) => {
       return routesPerStartPoint.find((route) => route.pathwayId === pathwayId).points;
     });
-    this.lengthTakeoffProcessor.createGroup(pointsArr);
+    this.lengthTakeoffProcessor.createGroup(pointsArr, {
+      lastPointAdder: this.autoBranchingRoutesInfo().lastPointAdder,
+    });
     this.updateDefaultRouteType({ pathwayId });
   }
 
@@ -187,7 +189,9 @@ export class AutoBranchingRouteSelectorComponent implements OnDestroy {
     const pointsArr = this.allRoutes().map((routesPerStartPoint) => {
       return routesPerStartPoint.find((route) => !route.pathwayId).points;
     });
-    this.lengthTakeoffProcessor.createGroup(pointsArr);
+    this.lengthTakeoffProcessor.createGroup(pointsArr, {
+      lastPointAdder: this.autoBranchingRoutesInfo().lastPointAdder,
+    });
     this.updateDefaultRouteType('orthogonal');
   }
 
@@ -196,7 +200,9 @@ export class AutoBranchingRouteSelectorComponent implements OnDestroy {
       routesPerStartPoint[0].startPointCoords,
       this.autoBranchingRoutesInfo().endpointCoords,
     ]);
-    this.lengthTakeoffProcessor.createGroup(pointsArr);
+    this.lengthTakeoffProcessor.createGroup(pointsArr, {
+      lastPointAdder: this.autoBranchingRoutesInfo().lastPointAdder,
+    });
     this.updateDefaultRouteType('direct');
   }
 

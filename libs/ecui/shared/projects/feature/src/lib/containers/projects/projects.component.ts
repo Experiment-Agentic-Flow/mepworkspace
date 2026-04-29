@@ -60,7 +60,7 @@ export class ProjectsComponent implements OnInit, OnDestroy {
     private readonly router: Router,
     private readonly snackbarService: SnackbarService,
     private readonly translation: TranslocoService,
-    private readonly titleBarService: TitleBarService,    
+    private readonly titleBarService: TitleBarService,
     private readonly projectService: ProjectService,
     private readonly projectEstimateService: ProjectEstimateService,
     private readonly route: ActivatedRoute,
@@ -136,7 +136,7 @@ export class ProjectsComponent implements OnInit, OnDestroy {
     this.ngUnSubscribe.next();
     this.ngUnSubscribe.complete();
     this.snackbarService.clearEntry();
-    this.titleBarService.clear();    
+    this.titleBarService.clear();
   }
 
   navToCreate() {

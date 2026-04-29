@@ -14,45 +14,13 @@ import {
 import { Variable } from '@hcworkspace/ecui/shared/formulas/model';
 import { EstimateItem, EstimateDataSource, Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
 
-describe('EstimateModel', () => {
-  it('BrowserListWbsItem ', () => {
-    let browserListWbsItem = new BrowserListWbsItem();
-    browserListWbsItem.isExpanded = true;
-    browserListWbsItem.isSelected = false;
-
-    let title = browserListWbsItem.title;
-    expect(title).toEqual('');
-
-    const wbsDto = new WbsItemDto();
-    wbsDto.id = '1';
-    wbsDto.code = 'code';
-    wbsDto.name = 'name';
-
-    browserListWbsItem = new BrowserListWbsItem(new WbsItem(wbsDto));
-    browserListWbsItem.isExpanded = true;
-    browserListWbsItem.isSelected = false;
-
-    title = browserListWbsItem.title;
-    expect(title).toEqual('code - name');
-
-    browserListWbsItem.code = '101';
-    title = browserListWbsItem.title;
-    expect(title).toEqual('101 - name');
-
-    //    addEstimateWbsItem.name = 'name';
-    //    title = addEstimateWbsItem.title;
-    //    expect(title).toEqual('101 - name');
-
-    const wbsDto2 = new WbsItemDto();
-    wbsDto2.code = '101';
-    wbsDto2.name = 'name';
-    expect(BrowserListWbsItem.compare(wbsDto, wbsDto2)).toBe(0);
-  });
-
+describe('AddEstimateTakeoffItem', () => {
   function testGetProps(item: AddEstimateTakeoffItem, isItem: boolean) {
     expect(item.id).toBeDefined();
     expect(item.code).toBeDefined();
-    if (isItem) expect(item.costItemsByCode).toBeDefined();
+    if (isItem) {
+      expect(item.costItemsByCode).toBeDefined();
+    }
     expect(item.description).toBeDefined();
     expect(item.unit).toBeDefined();
     expect(item.workBreakDownIds).toBeDefined();
@@ -66,179 +34,206 @@ describe('EstimateModel', () => {
     item.costItemsByCode = item.costItemsByCode;
   }
 
-  // TODO: Revise
-  it('AddEstimateTakeoffItem', () => {
-    let addEstimateTakeoffItem = new AddEstimateTakeoffItem();
-    expect(addEstimateTakeoffItem.isAssembly).toBeFalsy();
+  describe('toEstimateItem', () => {
+    it('toEstimateItem', () => {
+      const assemblyMember = new AssemblyMember();
+      assemblyMember.id = '1';
+      assemblyMember.description = 'test';
+      assemblyMember.items = [];
 
-    const costDto = new CostDto();
-    costDto.code = '007';
-    costDto.costTypeId = '1';
-    costDto.costCenterId = '1';
-    costDto.jobCostCategoryId = '1';
+      const assemblyDto = new AssemblyDto();
+      assemblyDto.code = 'cab';
+      assemblyDto.description = 'assembly';
+      assemblyDto.id = 'b';
+      assemblyDto.unit = 'm2';
+      assemblyDto.workBreakDownIds = {};
+      assemblyDto.members = [assemblyMember];
 
-    const itemDto = new ItemDto();
-    itemDto.code = 'abc';
-    itemDto.description = 'item';
-    itemDto.id = 'a';
-    itemDto.costs = {};
-    itemDto.costs['costTypeCode'] = costDto;
-    itemDto.takeoffUnit = 'sqft';
-    itemDto.workBreakDownIds = {};
+      const costDto = new CostDto();
+      costDto.code = '007';
+      costDto.costTypeId = '1';
+      costDto.costCenterId = '1';
+      costDto.jobCostCategoryId = '1';
+      costDto.unitCost = 1;
 
-    let bli = BrowserListItem.createFromItemDto(itemDto, 'center');
-    addEstimateTakeoffItem.loadFromBrowserListItem(bli);
+      const itemDto = new ItemDto();
+      itemDto.code = 'abc';
+      itemDto.description = 'item';
+      itemDto.id = 'a';
+      itemDto.costs = {};
+      itemDto.costs['costTypeCode'] = costDto;
+      itemDto.takeoffUnit = 'sqft';
+      itemDto.workBreakDownIds = {};
 
-    expect(addEstimateTakeoffItem).toBeDefined();
-    expect(addEstimateTakeoffItem.keyFieldDisplayValue).toBe(itemDto.code);
+      let addEstimateTakeoffItem = new AddEstimateTakeoffItem();
+      addEstimateTakeoffItem.loadFromBrowserListItem(BrowserListItem.createFromAssemblyDto(assemblyDto, ""));
+      addEstimateTakeoffItem.assemblyMembersResolved = [itemDto];
+      expect(addEstimateTakeoffItem.keyFieldDisplayValue).toBeDefined();
 
-    testGetProps(addEstimateTakeoffItem, true);
+      const estimate = new Estimate('@test', 'test estimate');
+      EstimateDataSource.buildMockEstimate(estimate);
+
+      const estItem = addEstimateTakeoffItem.toEstimateItem(estimate);
+      expect(estItem instanceof EstimateItem).toBeTruthy();
+      expect(estItem.takeoffId).toBeDefined();
+
+      //MEPTW-2914 bug- the assembly member item in estimate should contain updated description
+      expect(estItem.childItems[0].description).toEqual(assemblyMember.description);
+
+      addEstimateTakeoffItem.loadFromBrowserListItem(BrowserListItem.createFromAssemblyDto(undefined, ""));
+      expect(addEstimateTakeoffItem.id).toEqual('');
+      expect(addEstimateTakeoffItem.code).toEqual('');
+      expect(addEstimateTakeoffItem.unit).toEqual('');
+      expect(addEstimateTakeoffItem.partNumber).toEqual('');
+
+      expect(addEstimateTakeoffItem.description).toEqual('');
+      expect(addEstimateTakeoffItem.workBreakDownIds).toEqual({});
+
+      // else path
+      const addEstimateTakeoffItem2 = new AddEstimateTakeoffItem();
+      addEstimateTakeoffItem2.loadFromBrowserListItem(BrowserListItem.createFromItemDto(new ItemDto(), ""));
+      addEstimateTakeoffItem2.toEstimateItem(estimate);
+      expect(addEstimateTakeoffItem2.code).toEqual('');
+      addEstimateTakeoffItem2.code = undefined;
+      expect(addEstimateTakeoffItem2.keyFieldDisplayValue).toEqual('');
+      expect(addEstimateTakeoffItem2.partNumber).toEqual('');
 
 
-    setProps(addEstimateTakeoffItem);
-
-    // estimate = addEstimateTakeoffItem.toEstimateItem('est1');
-    // expect(estimate).toBeDefined();
-
-    const assemblyDto = new AssemblyDto();
-    assemblyDto.code = 'cab';
-    assemblyDto.description = 'assembly';
-    assemblyDto.id = 'b';
-    assemblyDto.unit = 'm2';
-    assemblyDto.workBreakDownIds = {};
-    assemblyDto.members = [];
-
-    const member = new AssemblyMember();
-    member.description = 'test 1';
-
-    const ami = new AssemblyMemberItem();
-    ami.itemId = itemDto.id;
-    member.items = [ami];
-    assemblyDto.members.push(member);
-
-    const variable = new Variable();
-    member.description = 'test 1';
-
-    assemblyDto.variables = [];
-    assemblyDto.variables.push(variable);
-
-    bli = BrowserListItem.createFromAssemblyDto(assemblyDto, 'center');
-    addEstimateTakeoffItem.loadFromBrowserListItem(bli);
-    testGetProps(addEstimateTakeoffItem, false);
-    setProps(addEstimateTakeoffItem);
-    addEstimateTakeoffItem.assemblyMembersResolved.push(new ItemDto());
-
-    // estimate = addEstimateTakeoffItem.toEstimateItem('est1');
-    // expect(estimate).toBeDefined();
-
-    let dup = AddEstimateTakeoffItem.duplicate(addEstimateTakeoffItem);
-    expect(dup).toBeDefined();
-
-    dup = AddEstimateTakeoffItem.createFromBrowserListItem(addEstimateTakeoffItem, '', (id: string) => itemDto);
-    expect(dup).toBeDefined();
-    member.items.clear();
-
-    dup = AddEstimateTakeoffItem.createFromBrowserListItem(addEstimateTakeoffItem, '', (id: string) => itemDto);
+      addEstimateTakeoffItem = new AddEstimateTakeoffItem();
+      addEstimateTakeoffItem.id = '1';
+      addEstimateTakeoffItem.description = 'desc';
+      addEstimateTakeoffItem.code = 'code';
+      expect(addEstimateTakeoffItem.keyFieldDisplayValue).toEqual('code');
+    });
   });
 
-  // it('AddEstimateItemUserAppData', () => {
-  //   const userData = new AddEstimateItemUserAppData();
-  //   userData.selectedCostCenterId = 'costCenter1';
-  //   userData.selectedCostLibraryId = 'costLibrary1';
+  describe('general', () => {
+    it('BrowserListWbsItem ', () => {
+      let browserListWbsItem = new BrowserListWbsItem();
+      browserListWbsItem.isExpanded = true;
+      browserListWbsItem.isSelected = false;
 
-  //   const addEstimateItemUserAppData = new AddEstimateItemUserAppData(userData);
-  //   const selectedCostLibraryIdWithCostCenter = addEstimateItemUserAppData.selectedCostLibraryIdWithCostCenter;
+      let title = browserListWbsItem.title;
+      expect(title).toEqual('');
 
-  //   expect(selectedCostLibraryIdWithCostCenter).toEqual('costLibrary1@costCenter1');
-  // });
+      const wbsDto = new WbsItemDto();
+      wbsDto.id = '1';
+      wbsDto.code = 'code';
+      wbsDto.name = 'name';
 
-  it('toEstimateItem', () => {
-    const assemblyMember = new AssemblyMember();
-    assemblyMember.id = '1';
-    assemblyMember.description = 'test';
-    assemblyMember.items = [];
+      browserListWbsItem = new BrowserListWbsItem(new WbsItem(wbsDto));
+      browserListWbsItem.isExpanded = true;
+      browserListWbsItem.isSelected = false;
 
-    const assemblyDto = new AssemblyDto();
-    assemblyDto.code = 'cab';
-    assemblyDto.description = 'assembly';
-    assemblyDto.id = 'b';
-    assemblyDto.unit = 'm2';
-    assemblyDto.workBreakDownIds = {};
-    assemblyDto.members = [assemblyMember];
+      title = browserListWbsItem.title;
+      expect(title).toEqual('code - name');
 
-    const costDto = new CostDto();
-    costDto.code = '007';
-    costDto.costTypeId = '1';
-    costDto.costCenterId = '1';
-    costDto.jobCostCategoryId = '1';
-    costDto.unitCost = 1;
-    
-    const itemDto = new ItemDto();
-    itemDto.code = 'abc';
-    itemDto.description = 'item';
-    itemDto.id = 'a';
-    itemDto.costs = {};
-    itemDto.costs['costTypeCode'] = costDto;
-    itemDto.takeoffUnit = 'sqft';
-    itemDto.workBreakDownIds = {};
+      browserListWbsItem.code = '101';
+      title = browserListWbsItem.title;
+      expect(title).toEqual('101 - name');
 
-    let addEstimateTakeoffItem = new AddEstimateTakeoffItem();
-    addEstimateTakeoffItem.loadFromBrowserListItem(BrowserListItem.createFromAssemblyDto(assemblyDto, ""));
-    addEstimateTakeoffItem.assemblyMembersResolved = [itemDto];
-    expect(addEstimateTakeoffItem.keyFieldDisplayValue).toBeDefined();
+      //    addEstimateWbsItem.name = 'name';
+      //    title = addEstimateWbsItem.title;
+      //    expect(title).toEqual('101 - name');
 
-    const estimate = new Estimate('@test', 'test estimate');
-    EstimateDataSource.buildMockEstimate(estimate);
+      const wbsDto2 = new WbsItemDto();
+      wbsDto2.code = '101';
+      wbsDto2.name = 'name';
+      expect(BrowserListWbsItem.compare(wbsDto, wbsDto2)).toBe(0);
+    });
 
-    const estItem = addEstimateTakeoffItem.toEstimateItem(estimate);
-    expect(estItem instanceof EstimateItem).toBeTruthy();
-    expect(estItem.takeoffId).toBeDefined();
-    
-    //MEPTW-2914 bug- the assembly member item in estimate should contain updated description
-    expect(estItem.childItems[0].description).toEqual(assemblyMember.description);
+    // TODO: Revise
+    it('AddEstimateTakeoffItem', () => {
+      let addEstimateTakeoffItem = new AddEstimateTakeoffItem();
+      expect(addEstimateTakeoffItem.isAssembly).toBeFalsy();
 
-    addEstimateTakeoffItem.loadFromBrowserListItem(BrowserListItem.createFromAssemblyDto(undefined, ""));    
-    expect(addEstimateTakeoffItem.id).toEqual('');
-    expect(addEstimateTakeoffItem.code).toEqual('');
-    expect(addEstimateTakeoffItem.unit).toEqual('');
-    expect(addEstimateTakeoffItem.partNumber).toEqual('');
-    
-    expect(addEstimateTakeoffItem.description).toEqual('');
-    expect(addEstimateTakeoffItem.workBreakDownIds).toEqual({});
+      const costDto = new CostDto();
+      costDto.code = '007';
+      costDto.costTypeId = '1';
+      costDto.costCenterId = '1';
+      costDto.jobCostCategoryId = '1';
 
-    // else path
-    const addEstimateTakeoffItem2 = new AddEstimateTakeoffItem();
-    addEstimateTakeoffItem2.loadFromBrowserListItem(BrowserListItem.createFromItemDto(new ItemDto(), ""));
-    addEstimateTakeoffItem2.toEstimateItem(estimate);
-    expect(addEstimateTakeoffItem2.code).toEqual('');
-    addEstimateTakeoffItem2.code = undefined;
-    expect(addEstimateTakeoffItem2.keyFieldDisplayValue).toEqual('');
-    expect(addEstimateTakeoffItem2.partNumber).toEqual('');
+      const itemDto = new ItemDto();
+      itemDto.code = 'abc';
+      itemDto.description = 'item';
+      itemDto.id = 'a';
+      itemDto.costs = {};
+      itemDto.costs['costTypeCode'] = costDto;
+      itemDto.takeoffUnit = 'sqft';
+      itemDto.workBreakDownIds = {};
+
+      let bli = BrowserListItem.createFromItemDto(itemDto, 'center');
+      addEstimateTakeoffItem.loadFromBrowserListItem(bli);
+
+      expect(addEstimateTakeoffItem).toBeDefined();
+      expect(addEstimateTakeoffItem.keyFieldDisplayValue).toBe(itemDto.code);
+
+      testGetProps(addEstimateTakeoffItem, true);
 
 
-    addEstimateTakeoffItem = new AddEstimateTakeoffItem();
-    addEstimateTakeoffItem.id = '1';
-    addEstimateTakeoffItem.description = 'desc';
-    addEstimateTakeoffItem.code = 'code';
-    expect(addEstimateTakeoffItem.keyFieldDisplayValue).toEqual('code');
-  });
+      setProps(addEstimateTakeoffItem);
 
-  it('createFromWbsItemDto', () => {
-    const wbsDto = new WbsItemDto();
-    const bli = BrowserListItem.createFromWbsItemDto(wbsDto);
-    
-    wbsDto.id = '1';
-    wbsDto.code = 'test';
-    wbsDto.name = 'test';
+      // estimate = addEstimateTakeoffItem.toEstimateItem('est1');
+      // expect(estimate).toBeDefined();
 
-    expect(bli.unit).toBeFalsy();
-    expect(bli.code).toBe("");
-    expect(bli.unit).toBeFalsy();
-    expect(bli.partNumber).toBeFalsy();    
-    bli.workBreakDownIds = { CSI: "1"};
-    expect((Object.keys(bli.workBreakDownIds)).length).toBe(0);
+      const assemblyDto = new AssemblyDto();
+      assemblyDto.code = 'cab';
+      assemblyDto.description = 'assembly';
+      assemblyDto.id = 'b';
+      assemblyDto.unit = 'm2';
+      assemblyDto.workBreakDownIds = {};
+      assemblyDto.members = [];
 
-    bli.costItemsByCode = { Labor: new CostDto()};
-    expect((Object.keys(bli.costItemsByCode)).length).toBe(0);
+      const member = new AssemblyMember();
+      member.description = 'test 1';
+
+      const ami = new AssemblyMemberItem();
+      ami.itemId = itemDto.id;
+      member.items = [ami];
+      assemblyDto.members.push(member);
+
+      const variable = new Variable();
+      member.description = 'test 1';
+
+      assemblyDto.variables = [];
+      assemblyDto.variables.push(variable);
+
+      bli = BrowserListItem.createFromAssemblyDto(assemblyDto, 'center');
+      addEstimateTakeoffItem.loadFromBrowserListItem(bli);
+      testGetProps(addEstimateTakeoffItem, false);
+      setProps(addEstimateTakeoffItem);
+      addEstimateTakeoffItem.assemblyMembersResolved.push(new ItemDto());
+
+      // estimate = addEstimateTakeoffItem.toEstimateItem('est1');
+      // expect(estimate).toBeDefined();
+
+      let dup = AddEstimateTakeoffItem.duplicate(addEstimateTakeoffItem);
+      expect(dup).toBeDefined();
+
+      dup = AddEstimateTakeoffItem.createFromBrowserListItem(addEstimateTakeoffItem, '', (id: string) => itemDto);
+      expect(dup).toBeDefined();
+      member.items.clear();
+
+      dup = AddEstimateTakeoffItem.createFromBrowserListItem(addEstimateTakeoffItem, '', (id: string) => itemDto);
+    });
+
+    it('createFromWbsItemDto', () => {
+      const wbsDto = new WbsItemDto();
+      const bli = BrowserListItem.createFromWbsItemDto(wbsDto);
+
+      wbsDto.id = '1';
+      wbsDto.code = 'test';
+      wbsDto.name = 'test';
+
+      expect(bli.unit).toBeFalsy();
+      expect(bli.code).toBe("");
+      expect(bli.unit).toBeFalsy();
+      expect(bli.partNumber).toBeFalsy();
+      bli.workBreakDownIds = { CSI: "1"};
+      expect((Object.keys(bli.workBreakDownIds)).length).toBe(0);
+
+      bli.costItemsByCode = { Labor: new CostDto()};
+      expect((Object.keys(bli.costItemsByCode)).length).toBe(0);
+    });
   });
 });

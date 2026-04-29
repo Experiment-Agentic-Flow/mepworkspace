@@ -156,8 +156,8 @@ const multiWindowManagerStub = {
 class MepActiveUserStubComponent {}
 
 @Component({
-    selector: 'mep-parentnav', template: '',
-    standalone: false
+  selector: 'mep-parentnav', template: '',
+  standalone: false
 })
 class MepParentNavStubComponent {
   @Input() menuData;
@@ -182,7 +182,7 @@ describe('AppComponent', () => {
       removeItem: (key: string) => delete store[key],
       clear: () => {
         store = {};
-      }      
+      }
     } as unknown as Storage; // Avoid mocking unused methods
 
     spyOnProperty(window, 'localStorage', 'get').and.returnValue(mockLocalStorage);
@@ -215,14 +215,14 @@ describe('AppComponent', () => {
         SnackbarComponent,
         IconButtonComponent,
         SpinnerComponent,
-        RouterModule.forRoot(routes), 
+        RouterModule.forRoot(routes),
         UiCommonModule,
         FeatureToggleModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         TranslocoLocaleModule,
@@ -388,7 +388,7 @@ describe('AppComponent', () => {
     expect(spy).toHaveBeenCalled();
   });
 
-  
+
   it('should disable gainsight tracking when logging is disabled', () => {
     const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
     mepAuthenticateFacade.isLogRocketEnabled$ = of(false);
@@ -541,14 +541,14 @@ describe('AppComponent', () => {
 
       locationSpy.and.returnValue('/drawings');
       component.ngOnInit();
-      
+
       expect(locationSpy).toHaveBeenCalled();
       expect(routerSpy).not.toHaveBeenCalled();
     });
 
     it('should check that the estimate is set', async () => {
       component.ngOnInit();
-      
+
       expect(component.estimateId).toEqual('1');
     });
 
@@ -561,7 +561,7 @@ describe('AppComponent', () => {
         spyOnProperty(router, 'url', 'get').and.returnValue(path);
 
         component.ngOnInit();
-        
+
         expect(routerSpy).toHaveBeenCalledWith([ROUTE_PATHS.LIBRARIES]);
       });
     });
@@ -575,7 +575,7 @@ describe('AppComponent', () => {
         spyOnProperty(router, 'url', 'get').and.returnValue(path);
 
         component.ngOnInit();
-        
+
         expect(routerSpy).toHaveBeenCalledWith([ROUTE_PATHS.ESTIMATES]);
       });
     });
@@ -586,7 +586,7 @@ describe('AppComponent', () => {
       const router = TestBed.inject(Router);
       const routerSpy = spyOn(router, 'navigate');
       component.ngOnInit();
-      
+
       expect(routerSpy).toHaveBeenCalledWith([ROUTE_PATHS.ACCESS_FORBIDDEN]);
     });
 
@@ -595,7 +595,7 @@ describe('AppComponent', () => {
       const fixture = TestBed.createComponent(AppComponent);
       const app = fixture.componentInstance;
       app.ngOnInit();
-      
+
       expect(app.companyName).toEqual(testAccountName);
     });
 
@@ -673,7 +673,7 @@ describe('AppComponent', () => {
         const estimatesFacade = TestBed.inject(EstimatesFacade);
         const openingCanvasTabSpy = spyOn(estimatesFacade, 'openingCanvasTab');
         component.estimateId = '123';
-        
+
         // Find the drawings menu item in featureMenuItems
         component.featureMenuItems = [
           {
@@ -737,7 +737,7 @@ describe('AppComponent', () => {
         connectionStatus: ConnectionStatus.Disconnected,
         selfWasChild: true
       });
-      
+
       // Verify the application is disabled
       expect(component.disableApplication).toBeTruthy();
     });
@@ -757,7 +757,7 @@ describe('AppComponent', () => {
         type: 0,
         data: { estimate: mockEstimate },
       };
-      
+
       // Trigger the message
       multiWindowManagerStub.multiWindowMessage$.next(message);
       fixture.detectChanges();
@@ -789,7 +789,7 @@ describe('AppComponent', () => {
       const serializeUrlSpy = spyOn(router, 'serializeUrl');
       spyOn(window, 'open');
       component.estimateId = '1213';
-      
+
       // Mock that there's no registered child window
       multiWindowManagerStub.isAnyChildRegistered.and.returnValue(false);
 
@@ -799,7 +799,7 @@ describe('AppComponent', () => {
       // Verify the MultiWindowManager methods were called
       expect(multiWindowManagerStub.isAnyChildRegistered).toHaveBeenCalled();
       expect(multiWindowManagerStub.promoteToParent).toHaveBeenCalled();
-      
+
       // Verify URL creation and window opening
       let expectedUrlTree: UrlTree = router.createUrlTree(['/drawings'], {
         queryParams: { estimateId: component.estimateId },
@@ -807,12 +807,12 @@ describe('AppComponent', () => {
       expect(serializeUrlSpy).toHaveBeenCalledWith(expectedUrlTree);
     });
   });
-  
+
   it('should return the drawingCompareSettings', () => {
     expect(environment.drawingCompareSettings).toBeDefined();
   });
 
-   describe('isSharedPage', () => {
+  describe('isSharedPage', () => {
     beforeEach(() => {
       component.estimateURL = '/estimates';
       component.drawingsURL = '/drawings';
@@ -824,10 +824,10 @@ describe('AppComponent', () => {
     it('should return true when the current path contains drawingsURL', () => {
       // Arrange
       locationSpy.and.returnValue('/drawings/123');
-      
+
       // Act
       const result = component.isSharedPage;
-      
+
       // Assert
       expect(result).toBeTruthy();
       expect(locationSpy).toHaveBeenCalled();
@@ -836,10 +836,10 @@ describe('AppComponent', () => {
     it('should return true when the current path contains graphicalTakeoffURL', () => {
       // Arrange
       locationSpy.and.returnValue('/graphical-takeoff');
-      
+
       // Act
       const result = component.isSharedPage;
-      
+
       // Assert
       expect(result).toBeTruthy();
       expect(locationSpy).toHaveBeenCalled();
@@ -848,10 +848,10 @@ describe('AppComponent', () => {
     it('should return true when the current path contains settingsURL', () => {
       // Arrange
       locationSpy.and.returnValue('/settings');
-      
+
       // Act
       const result = component.isSharedPage;
-      
+
       // Assert
       expect(result).toBeTruthy();
       expect(locationSpy).toHaveBeenCalled();
@@ -860,10 +860,10 @@ describe('AppComponent', () => {
     it('should return true when the current path contains eula', () => {
       // Arrange
       locationSpy.and.returnValue('/eula/downloads');
-      
+
       // Act
       const result = component.isSharedPage;
-      
+
       // Assert
       expect(result).toBeTruthy();
       expect(locationSpy).toHaveBeenCalled();
@@ -872,10 +872,10 @@ describe('AppComponent', () => {
     it('should return false when the current path does not contain any special URLs', () => {
       // Arrange
       locationSpy.and.returnValue('/estimates');
-      
+
       // Act
       const result = component.isSharedPage;
-      
+
       // Assert
       expect(result).toBeFalsy();
       expect(locationSpy).toHaveBeenCalled();
@@ -884,10 +884,10 @@ describe('AppComponent', () => {
     it('should return false when the current path is empty', () => {
       // Arrange
       locationSpy.and.returnValue('');
-      
+
       // Act
       const result = component.isSharedPage;
-      
+
       // Assert
       expect(result).toBeFalsy();
       expect(locationSpy).toHaveBeenCalled();
@@ -897,12 +897,12 @@ describe('AppComponent', () => {
   describe('importInProgress$', () => {
     it('should initialize with the value from companySetupFacade.selectShowSpinner$', () => {
       spinnerStateSubject.next(true);
-      
+
       // Act
       fixture = TestBed.createComponent(AppComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
-      
+
       // Assert
       let actualValue: boolean | undefined;
       component.importInProgress$.pipe(take(1)).subscribe(value => {
@@ -910,25 +910,25 @@ describe('AppComponent', () => {
       });
       expect(actualValue).toBe(true);
     });
-    
+
     it('should reflect changes from companySetupFacade.selectShowSpinner$', () => {
       spinnerStateSubject.next(false);
-      
+
       // Act
       fixture = TestBed.createComponent(AppComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
-      
+
       // Assert - Initial value
       let initialValue: boolean | undefined;
       component.importInProgress$.pipe(take(1)).subscribe(value => {
         initialValue = value;
       });
       expect(initialValue).toBe(false);
-      
+
       // Act - Change the value
       spinnerStateSubject.next(true);
-      
+
       // Assert - Updated value
       let updatedValue: boolean | undefined;
       component.importInProgress$.pipe(take(1)).subscribe(value => {
@@ -944,40 +944,40 @@ describe('AppComponent', () => {
       fixture = TestBed.createComponent(AppComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
-      
+
       // Assert
       expect(component.isCustomersPage).toBe(false);
     });
-    
+
     it('should be set to true when navigating to customers route', () => {
       // Arrange
       const router = TestBed.inject(Router);
       const navigationEndEvent = new NavigationEnd(1, `/${ROUTE_PATHS.CUSTOMERS}`, `/${ROUTE_PATHS.CUSTOMERS}`);
-      
+
       // Act
       const eventsPipe = spyOn(router.events, 'pipe').and.returnValue(of(navigationEndEvent));
-      
+
       fixture = TestBed.createComponent(AppComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
-      
+
       // Assert
       expect(eventsPipe).toHaveBeenCalled();
       expect(component.isCustomersPage).toBe(true);
     });
-    
+
     it('should remain false when navigating to other pages', () => {
       // Arrange
       const router = TestBed.inject(Router);
       const navigationEndEvent = new NavigationEnd(1, '/estimates', '/estimates');
-      
+
       // Act
       const eventsPipe = spyOn(router.events, 'pipe').and.returnValue(of(navigationEndEvent));
-      
+
       fixture = TestBed.createComponent(AppComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
-      
+
       // Assert
       expect(eventsPipe).toHaveBeenCalled();
       expect(component.isCustomersPage).toBe(false);

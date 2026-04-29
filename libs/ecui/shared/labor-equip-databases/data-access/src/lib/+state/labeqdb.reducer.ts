@@ -281,7 +281,7 @@ const labEqDbReducer = createReducer(
     ...state,
     blendedRateTablesLoaded: false,
   })),
-  
+
   on(LabEqActions.BlendedRateTablesLoaded, (state: LabEqDbsState, action) => ({
     ...state,
     blendedRateTable: action.payload,

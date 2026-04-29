@@ -8,6 +8,8 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
+import { CanvasSettings, verticalLength } from '@hcworkspace/shared/estimating/user-company-settings/model';
 import { Logger } from '@hcworkspace/shared/utilities/logger';
 import { TranslocoDirective, TranslocoTestingModule } from '@jsverse/transloco';
 import { MockDirective, MockService } from 'ng-mocks';
@@ -20,6 +22,7 @@ describe('AddEndpointComponent', () => {
   let autoBranchingManager: AutoBranchingManager;
   let logger: Logger;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
+  let sharedUserCompanySettingsApi: SharedUserCompanySettingsApi;
 
   beforeEach(async () => {
     annotationsApi = MockService(AnnotationsApi, {
@@ -43,6 +46,10 @@ describe('AddEndpointComponent', () => {
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
+    sharedUserCompanySettingsApi = MockService(SharedUserCompanySettingsApi, {
+      canvasSettings: signal({ verticalLength: verticalLength.elevation } as CanvasSettings),
+    });
+
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -61,6 +68,7 @@ describe('AddEndpointComponent', () => {
         { provide: AutoBranchingManager, useValue: autoBranchingManager },
         { provide: Logger, useValue: logger },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
+        { provide: SharedUserCompanySettingsApi, useValue: sharedUserCompanySettingsApi },
         provideZoneChangeDetection(),
       ],
     }).compileComponents();
@@ -94,13 +102,35 @@ describe('AddEndpointComponent', () => {
     });
   });
 
-  describe('setShowAddEndpointPopup()', () => {
-    [true, false].forEach((value) => {
-      it(`should ${value ? 'show' : 'hide'} add endpoint popup`, () => {
-        createComponent().setShowAddEndpointPopup(value);
+  describe('isAdderMode', () => {
+    it('should return true when verticalLength is adder', () => {
+      jest
+        .spyOn(sharedUserCompanySettingsApi, 'canvasSettings')
+        .mockImplementation(signal({ verticalLength: verticalLength.adder } as CanvasSettings));
+      createComponent();
+      expect(component.isAdderMode()).toBe(true);
+    });
 
-        expect(sharedGraphicalTakeoffFacade.setShowAddEndpointPopup).toHaveBeenCalledWith(value);
-      });
+    it('should return false when verticalLength is elevation', () => {
+      jest
+        .spyOn(sharedUserCompanySettingsApi, 'canvasSettings')
+        .mockImplementation(signal({ verticalLength: verticalLength.elevation } as CanvasSettings));
+      createComponent();
+      expect(component.isAdderMode()).toBe(false);
+    });
+  });
+
+  describe('onIncludeAdderChange()', () => {
+    it('should set includeAdder form control value', () => {
+      createComponent();
+      component.onIncludeAdderChange({ value: true });
+      expect(component.endPointForm.controls.includeAdder.value).toBe(true);
+    });
+
+    it('should set includeAdder to false', () => {
+      createComponent();
+      component.onIncludeAdderChange({ value: false });
+      expect(component.endPointForm.controls.includeAdder.value).toBe(false);
     });
   });
 
@@ -142,18 +172,65 @@ describe('AddEndpointComponent', () => {
       jest.spyOn(component.endPointForm, 'markAsUntouched').mockImplementation();
 
       const newEndpointName = 'New endpoint name';
-      component.endPointForm.setValue({ name: newEndpointName }, { emitEvent: false });
+      component.endPointForm.setValue({ name: newEndpointName, includeAdder: false, adder: '' }, { emitEvent: false });
 
       component.onSubmit();
 
       expect(annotationsApi.scheduleAnnotationGroupUpdate).toHaveBeenCalledWith('test-group-id', expect.any(Function));
       const updateFn = (annotationsApi.scheduleAnnotationGroupUpdate as jest.Mock).mock.lastCall[1];
       updateFn(group);
-      expect((group.annotations[0] as ManualCountTakeoffAnnotation).endPoint).toEqual({ name: newEndpointName });
+      expect((group.annotations[0] as ManualCountTakeoffAnnotation).endPoint).toEqual({
+        name: newEndpointName,
+        adder: undefined,
+      });
 
       expect(component.endPointForm.reset).toHaveBeenCalled();
       expect(component.endPointForm.markAsUntouched).toHaveBeenCalled();
       expect(sharedGraphicalTakeoffFacade.setShowAddEndpointPopup).toHaveBeenCalledExactlyOnceWith(false);
+    });
+
+    it('should include adder value when includeAdder is true', () => {
+      const group = {
+        id: 'test-group-id',
+        annotations: [{ id: 'id1', endPoint: { name: 'Old Endpoint name' } }],
+      } as AnnotationGroup;
+
+      jest.spyOn(annotationsApi, 'selectedAnnotationGroups').mockImplementation(signal([group]));
+      jest.spyOn(annotationsApi, 'selectedAnnotationIds').mockImplementation(signal(['id1']));
+
+      createComponent();
+
+      component.endPointForm.setValue({ name: 'endPoint', includeAdder: true, adder: '25' }, { emitEvent: false });
+
+      component.onSubmit();
+
+      const updateFn = (annotationsApi.scheduleAnnotationGroupUpdate as jest.Mock).mock.lastCall[1];
+      updateFn(group);
+      expect((group.annotations[0] as ManualCountTakeoffAnnotation).endPoint).toEqual({ name: 'endPoint', adder: 25 });
+    });
+
+    it('should set adder to 0 when includeAdder is true but adder is empty', () => {
+      const group = {
+        id: 'test-group-id',
+        annotations: [{ id: 'id1', endPoint: { name: 'Old Endpoint name' } }],
+      } as AnnotationGroup;
+
+      jest.spyOn(annotationsApi, 'selectedAnnotationGroups').mockImplementation(signal([group]));
+      jest.spyOn(annotationsApi, 'selectedAnnotationIds').mockImplementation(signal(['id1']));
+
+      createComponent();
+
+      jest.spyOn(component.endPointForm, 'invalid', 'get').mockReturnValue(false);
+      jest.spyOn(component.endPointForm, 'reset').mockImplementation();
+      jest.spyOn(component.endPointForm, 'markAsUntouched').mockImplementation();
+
+      component.endPointForm.setValue({ name: 'endPoint', includeAdder: true, adder: '' }, { emitEvent: false });
+
+      component.onSubmit();
+
+      const updateFn = (annotationsApi.scheduleAnnotationGroupUpdate as jest.Mock).mock.lastCall[1];
+      updateFn(group);
+      expect((group.annotations[0] as ManualCountTakeoffAnnotation).endPoint).toEqual({ name: 'endPoint', adder: 0 });
     });
 
     it('should set pointText when it is missing', () => {
@@ -170,7 +247,7 @@ describe('AddEndpointComponent', () => {
       jest.spyOn(component.endPointForm, 'invalid', 'get').mockReturnValue(false);
 
       const newEndpointName = 'New endpoint name';
-      component.endPointForm.setValue({ name: newEndpointName }, { emitEvent: false });
+      component.endPointForm.setValue({ name: newEndpointName, includeAdder: false, adder: '' }, { emitEvent: false });
 
       component.onSubmit();
 
@@ -178,7 +255,7 @@ describe('AddEndpointComponent', () => {
       updateFn(group);
 
       const updatedAnnotation = group.annotations[0] as ManualCountTakeoffAnnotation;
-      expect(updatedAnnotation.endPoint).toEqual({ name: newEndpointName });
+      expect(updatedAnnotation.endPoint).toEqual({ name: newEndpointName, adder: undefined });
       expect(updatedAnnotation.pointText).toBe(newEndpointName);
     });
 
@@ -196,7 +273,7 @@ describe('AddEndpointComponent', () => {
       jest.spyOn(component.endPointForm, 'invalid', 'get').mockReturnValue(false);
 
       const newEndpointName = 'New endpoint name';
-      component.endPointForm.setValue({ name: newEndpointName }, { emitEvent: false });
+      component.endPointForm.setValue({ name: newEndpointName, includeAdder: false, adder: '' }, { emitEvent: false });
 
       component.onSubmit();
 
@@ -204,7 +281,7 @@ describe('AddEndpointComponent', () => {
       updateFn(group);
 
       const updatedAnnotation = group.annotations[0] as ManualCountTakeoffAnnotation;
-      expect(updatedAnnotation.endPoint).toEqual({ name: newEndpointName });
+      expect(updatedAnnotation.endPoint).toEqual({ name: newEndpointName, adder: undefined });
       expect(updatedAnnotation.pointText).toBe('Existing text');
     });
 
@@ -223,7 +300,7 @@ describe('AddEndpointComponent', () => {
     it('should not update if endpoint name is empty spaces', () => {
       createComponent();
       jest.spyOn(component.endPointForm, 'markAllAsTouched').mockImplementation();
-      component.endPointForm.setValue({ name: '    ' }, { emitEvent: false });
+      component.endPointForm.setValue({ name: '    ', includeAdder: false, adder: '' }, { emitEvent: false });
       component.endPointForm.updateValueAndValidity();
 
       component.onSubmit();
@@ -236,7 +313,7 @@ describe('AddEndpointComponent', () => {
     it('should not update if endpoint name is null', () => {
       createComponent();
       jest.spyOn(component.endPointForm, 'markAllAsTouched').mockImplementation();
-      component.endPointForm.setValue({ name: null }, { emitEvent: false });
+      component.endPointForm.setValue({ name: null, includeAdder: false, adder: '' }, { emitEvent: false });
       component.endPointForm.updateValueAndValidity();
 
       component.onSubmit();
@@ -299,7 +376,7 @@ describe('AddEndpointComponent', () => {
       jest.spyOn(component.endPointForm, 'markAsUntouched').mockImplementation();
 
       const newEndpointName = 'New endpoint name';
-      component.endPointForm.setValue({ name: newEndpointName }, { emitEvent: false });
+      component.endPointForm.setValue({ name: newEndpointName, includeAdder: false, adder: '' }, { emitEvent: false });
 
       component.onSubmit();
 
@@ -328,7 +405,7 @@ describe('AddEndpointComponent', () => {
       jest.spyOn(component.endPointForm, 'markAsUntouched').mockImplementation();
 
       const newEndpointName = 'New endpoint name';
-      component.endPointForm.setValue({ name: newEndpointName }, { emitEvent: false });
+      component.endPointForm.setValue({ name: newEndpointName, includeAdder: false, adder: '' }, { emitEvent: false });
 
       component.onSubmit();
 

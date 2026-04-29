@@ -23,14 +23,14 @@ export class ListManagerComponent implements OnDestroy, OnInit {
   availableItems: object[] = [];
 
   @Input("availableItems") set setAvailableItems(availableItems: object[]) {
-    if(availableItems) {
+    if (availableItems) {
       this.originalAvailableItems = [...availableItems];
       this.availableItems = availableItems;
     }
   }
   @Input() keyPath = FieldPath.nameof<FieldInfoBase>("fieldName");
   @Input() textPath = FieldPath.nameof<FieldInfoBase>("fieldDisplayName");
-  
+
   @Input() mapToListLabel = ""; //the label above the left side of the left list
   @Input() mappedLabel = ""; //the label above the right side of the left list
   @Input() availableListLabel = ""; //the label above the right list
@@ -70,7 +70,7 @@ export class ListManagerComponent implements OnDestroy, OnInit {
     this.emptyItem[this.keyPath] = "";
     this.emptyItem[this.textPath] = "";
   }
-  
+
   ngOnDestroy() {
     this.translationLanguageChanged.destroy();
   }
@@ -87,14 +87,16 @@ export class ListManagerComponent implements OnDestroy, OnInit {
     switch (event.key) {
       case "1": //set focus to list 1
         var element = document.getElementById(this.id + "-list1");
-        if (element)
+        if (element) {
           element.focus();
+        }
         break;
 
       case "2": //set focus to list 2
         var element = document.getElementById(this.id + "-list2");
-        if (element)
+        if (element) {
           element.focus();
+        }
         break;
     }
   }
@@ -106,21 +108,22 @@ export class ListManagerComponent implements OnDestroy, OnInit {
     switch (event.key) {
       case "2": //set focus to list 2
         const element = document.getElementById(this.id + "-list2");
-        if (element)
+        if (element) {
           element.focus();
+        }
         break;
 
       case KeyboardEventKey.Enter:
       case "a":
-        if (this.selectedItemList1 < this.mappedItems.length && this.selectedItemList2 < this.availableItems.length)
-          this.onAssign(); 
+        if (this.selectedItemList1 < this.mappedItems.length && this.selectedItemList2 < this.availableItems.length) {
+          this.onAssign();
+        }
         break;
 
       case KeyboardEventKey.ArrowDown:
         if (event.ctrlKey) {
           this.onMoveDown();
-        }
-        else if (this.selectedItemList1 + 1 < this.mapToItems.length) {
+        } else if (this.selectedItemList1 + 1 < this.mapToItems.length) {
           this.selectedItemList1 = this.selectedItemList1 + 1;
           select = this.selectedItemList1;
         }
@@ -129,8 +132,7 @@ export class ListManagerComponent implements OnDestroy, OnInit {
       case KeyboardEventKey.ArrowUp:
         if (event.ctrlKey) {
           this.onMoveUp();
-        }
-        else if (this.selectedItemList1 - 1 >= 0) {
+        } else if (this.selectedItemList1 - 1 >= 0) {
           this.selectedItemList1 = this.selectedItemList1 - 1;
           select = this.selectedItemList1;
         }
@@ -139,7 +141,7 @@ export class ListManagerComponent implements OnDestroy, OnInit {
       case KeyboardEventKey.Delete:
         this.onRemove();
         break;
-      
+
       default:
         processed = false;
         break;
@@ -147,8 +149,7 @@ export class ListManagerComponent implements OnDestroy, OnInit {
 
     if (select !== undefined) {
       const element = document.getElementById(this.id + "-list1-item" + select);
-      if (element)
-      {
+      if (element) {
         element.scrollIntoView({block: "nearest", inline: "nearest"});
       }
     }
@@ -185,8 +186,9 @@ export class ListManagerComponent implements OnDestroy, OnInit {
     switch (event.key) {
       case "1": //set focus to list 1
         const element = document.getElementById(this.id + "-list1");
-        if (element)
+        if (element) {
           element.focus();
+        }
         break;
 
       case KeyboardEventKey.Enter:
@@ -207,7 +209,7 @@ export class ListManagerComponent implements OnDestroy, OnInit {
           select = this.selectedItemList2;
         }
         break;
-      
+
       default:
         processed = false;
         break;
@@ -248,7 +250,7 @@ export class ListManagerComponent implements OnDestroy, OnInit {
   doubleClickList1(index: number) {
     if (this.selectedItemList1 != undefined) {
       this.onRemove();
-    }   
+    }
   }
 
   doubleClickList2(index: number) {
@@ -260,13 +262,13 @@ export class ListManagerComponent implements OnDestroy, OnInit {
         const element = document.getElementById(this.id + "-list1-item" + this.selectedItemList1);
         if (element) {
           element.scrollIntoView({block: "nearest", inline: "nearest"});
-        }           
+        }
       }
-    }  
+    }
   }
-  
+
   reloadDisplayAvailableItems() {
-    if(this.mappedItems.length > 0) {
+    if (this.mappedItems.length > 0) {
       let uniqueValues = this.originalAvailableItems.filter(orig => this.mappedItems.find(mi => mi && mi[this.keyPath] === orig[this.keyPath]) == undefined);
       this.availableItems = uniqueValues;
     }
@@ -275,8 +277,9 @@ export class ListManagerComponent implements OnDestroy, OnInit {
   onAssign() {
     if (this.mapToItems.length > 0 && this.selectedItemList1 != undefined && this.selectedItemList2 != undefined && this.selectedItemList2 < this.availableItems.length) {
       this.mappedItems[this.selectedItemList1] = this.availableItems[this.selectedItemList2];
-      if (this.validateMappedItems)
+      if (this.validateMappedItems) {
         this.validateMappedItems.emit(this.mappedItems);
+      }
 
       this.reloadDisplayAvailableItems();
     }

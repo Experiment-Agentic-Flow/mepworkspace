@@ -263,6 +263,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
 
     this.estimatesApi.selectedEstimate$.pipe(take(1)).subscribe((selectedEstimate) => {
       this.selectedEstimateId = selectedEstimate.id;
+      this.versionDrawingsFacade.createVersionDrawingHub(this.selectedEstimateId);
     });
 
     this.versionDrawingsFacade.requestsInProgress$
@@ -832,6 +833,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     this.unsubscribe$.next();
     this.drawingsFacade.drawingsPageDestroyed(this.selectedEstimateId);
     this.drawingsFacade.resetTotalDrawingsToConvert();
+    this.versionDrawingsFacade.disconnectVersionDrawingHub(this.selectedEstimateId);
   }
 
   uploadChunk = (file: File) => {

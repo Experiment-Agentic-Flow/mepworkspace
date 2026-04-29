@@ -26,6 +26,7 @@ export class AppComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
   title = 'fabui';
   private initialized = false;
+  private hasRequestedFeatureFlags = false;
   showLayout$: Observable<boolean>;
 
   private readonly navigationFacade = inject(NavigationFacade);
@@ -71,17 +72,24 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.store.dispatch(FeatureFlagsActions.loadInitialFeatureFlags({ applicationSpecificFeatureFlags: [] }));
-
     this.renderer.listen('window', 'storage', (event) => {
       this.store.dispatch(new Storage(event.key));
     });
 
     // Track authentication state changes to detect logouts
     this.mepAuthenticateFacade.isAuthenticated$.pipe(takeUntil(this.unsubscribe$)).subscribe((isAuthenticated) => {
+      if (isAuthenticated && !this.hasRequestedFeatureFlags) {
+        this.store.dispatch(FeatureFlagsActions.loadInitialFeatureFlags({ applicationSpecificFeatureFlags: [] }));
+        this.hasRequestedFeatureFlags = true;
+      }
+
       if (!isAuthenticated && this.initialized) {
         // We'll show an info message for logout events
         this.toastService.info(this.translocoService.translate('auth.logoutStateChange'), 'logoutStateChange', 5000);
+      }
+
+      if (!isAuthenticated) {
+        this.hasRequestedFeatureFlags = false;
       }
     });
 

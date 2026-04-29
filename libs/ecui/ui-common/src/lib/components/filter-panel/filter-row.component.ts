@@ -59,8 +59,8 @@ export class FilterRowComponent {
 
   @Input('isActiveState') set isActive(newActiveState: boolean) {
     this.isActiveState = newActiveState;
-    if(this.isActiveState) {
-    this.sort();
+    if (this.isActiveState) {
+      this.sort();
     }
   }
 
@@ -72,16 +72,16 @@ export class FilterRowComponent {
   disabledMembers: string[] = [];
   editingInfo: FilterModel;
   allEditingInfo: FilterModel[];
- 
+
   @Input() fieldInfoDisplayCategories: DisplayCategory[] = [];
   // private _fieldInfoDisplayCategories: DisplayCategory[] = [];
-  
+
   // @Input("fieldInfoDisplayCategories") set fieldInfoDisplayCategories(value: DisplayCategory[]) {
   //   this._fieldInfoDisplayCategories = value;
   // }
   // get fieldInfoDisplayCategories():DisplayCategory[] { return this._fieldInfoDisplayCategories; }
 
-  onFieldSelection(selectedField: FieldChooserFieldInfo) {    
+  onFieldSelection(selectedField: FieldChooserFieldInfo) {
     if (!this.isDisabled && this.editingInfo.isNewRow) {
       this.editingInfo.isCreateSave = true;
       this.editingInfo.isRowSelected = true;
@@ -94,7 +94,9 @@ export class FilterRowComponent {
       this.generateFilter(selectedFieldData);
       setTimeout(() => {
         const elem = document.getElementById('expandCollapseIcon-' + this.editingInfo.name);
-        if (elem) elem.focus();
+        if (elem) {
+          elem.focus();
+        }
       }, 0);
     }
   }
@@ -137,7 +139,7 @@ export class FilterRowComponent {
 
   private assignFrom(selectedFieldData: FieldInfo) {
     this.editingInfo.filterSource.textName =
-    this.editingInfo.condition.fieldName = selectedFieldData.fieldName;
+      this.editingInfo.condition.fieldName = selectedFieldData.fieldName;
     this.editingInfo.condition.fieldDisplayName = selectedFieldData.fieldDisplayName;
     const prevDataType = this.editingInfo.condition.dataType;
     this.editingInfo.condition.dataType = selectedFieldData.dataType;
@@ -145,22 +147,26 @@ export class FilterRowComponent {
   }
 
   // when we switch fields and the new field has a diff dataType, the value and value2
-  // will be useless.  So fix the value and value2 to be reasonable default data 
+  // will be useless.  So fix the value and value2 to be reasonable default data
   updateValuesOnDataTypeChange(condition: ViewConditionInfo, oldDataType: DataType): void {
     // if we change the DataType, try to fixup the value and value2
     if (oldDataType != condition.dataType) {
       const typeofOld = DataTypeUtils.typeofTextFromDataType(oldDataType);
       if (typeofOld) {
-        if (typeof condition.value === typeofOld)
+        if (typeof condition.value === typeofOld) {
           condition.value = DataTypeUtils.defaultValueFromDataType(condition.dataType);
-        if (typeof condition.value2 === typeofOld)
+        }
+        if (typeof condition.value2 === typeofOld) {
           condition.value2 = DataTypeUtils.defaultValueFromDataType(condition.dataType);
+        }
       }
     } else if (condition.dataType == DataType.Date) {
-      if (condition.value && ! (condition.value instanceof Date))
-          condition.value = new Date()
-      if (condition.value2 && ! (condition.value2 instanceof Date))
-          condition.value2 = new Date()
+      if (condition.value && ! (condition.value instanceof Date)) {
+        condition.value = new Date()
+      }
+      if (condition.value2 && ! (condition.value2 instanceof Date)) {
+        condition.value2 = new Date()
+      }
     }
   }
 
@@ -175,29 +181,39 @@ export class FilterRowComponent {
     switch (evt.changeType) {
       case FilterChangeTypes.ClearAll:
         Object.keys(this.editingInfo.filterSource.filterByValueChecked)
-          .forEach(key => { const e = this.editingInfo.filterSource.filterByValueChecked[key]; if (e) e.checked = false });
+          .forEach(key => {
+            const e = this.editingInfo.filterSource.filterByValueChecked[key]; if (e) {
+              e.checked = false
+            }
+          });
         this.updateSetOfValues(this.editingInfo);
         break;
       case FilterChangeTypes.SelectAll:
         Object.keys(this.editingInfo.filterSource.filterByValueChecked)
-          .forEach(key => { const e = this.editingInfo.filterSource.filterByValueChecked[key]; if (e) e.checked = true });
+          .forEach(key => {
+            const e = this.editingInfo.filterSource.filterByValueChecked[key]; if (e) {
+              e.checked = true
+            }
+          });
         this.updateSetOfValues(this.editingInfo);
         break;
       case FilterChangeTypes.ItemUnchecked:
         entry = this.editingInfo.filterSource.filterByValueChecked[evt.data.changed];
-        if (entry)
-            entry.checked = false;
-        
+        if (entry) {
+          entry.checked = false;
+        }
+
         this.updateSetOfValues(this.editingInfo);
         break;
       case FilterChangeTypes.ItemChecked:
         entry = this.editingInfo.filterSource.filterByValueChecked[evt.data.changed];
-        if (entry)
-            entry.checked = true;
+        if (entry) {
+          entry.checked = true;
+        }
         this.updateSetOfValues(this.editingInfo);
         break;
       case FilterChangeTypes.ConditionChanged:
-   
+
         break;
     }
     this.filterChanged.emit(evt);
@@ -208,8 +224,9 @@ export class FilterRowComponent {
     if (filter.filterSource.filterByValueChecked) {
       Object.keys(filter.filterSource.filterByValueChecked).forEach(key => {
         const result = filter.filterSource.filterByValueChecked[key];
-        if (result && result.checked === true)
+        if (result && result.checked === true) {
           filter.condition.setOfValues.push(result.filterValue.value);
+        }
       });
     }
   }
@@ -219,22 +236,24 @@ export class FilterRowComponent {
       if (this.editingInfo.condition.dataType === DataType.String) {
         this.editingInfo.filterSource.dispalySource.sort((a: FilterItem, b: FilterItem) => {
           let cmp = Number(b.checked) - Number(a.checked);
-          
-          if (cmp === 0)
+
+          if (cmp === 0) {
             cmp = FieldUtils.compareStrings(a.value, b.value);
-            
+          }
+
           return cmp;
         });
       } else {
         this.editingInfo.filterSource.dispalySource.sort((a: FilterItem, b: FilterItem) => {
           let cmp = Number(b.checked) - Number(a.checked);
-          
-          if (cmp === 0)
-          cmp = a.value === b.value ? 0 : (a.value < b.value ? -1 : 1);
+
+          if (cmp === 0) {
+            cmp = a.value === b.value ? 0 : (a.value < b.value ? -1 : 1);
+          }
           return cmp;
         });
       }
     }, 0);
   }
-  
+
 }

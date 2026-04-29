@@ -6,7 +6,7 @@ import { StateService } from '../../application-services/state.service';
 @Injectable({
   providedIn: 'root'
 })
-export class UserAppDataResolverService  {
+export class UserAppDataResolverService {
   constructor(private stateService: StateService) {}
 
   resolve() {

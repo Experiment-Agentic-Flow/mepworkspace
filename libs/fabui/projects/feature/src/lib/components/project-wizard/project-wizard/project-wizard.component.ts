@@ -43,7 +43,7 @@ const WIZARD_STEPS: readonly WizardStep[] = [
 
 // Some initial values to make it easier to fill out the form
 const INITIAL_PROJECT_DRAFT: Partial<ProjectWizardDraft> = {
-  // Note color will be set based on the last project's color
+  color: undefined, // Note color will be set based on the last project's color
   status: ProjectStatus.Planning,
   priority: ProjectPriority.Medium,
   // Note that startDate is now set in wizard basics component
@@ -340,7 +340,11 @@ export class ProjectWizardComponent {
 
   private handleCreateSuccess(project: Project | null | undefined): void {
     if (project) {
-      this.draft.set({ ...project, tags: project.tags ? [...project.tags] : [] });
+      this.draft.set({
+        ...project,
+        tags: project.tags ? [...project.tags] : [],
+        color: undefined, // Force color to be based on the last project's color
+      });
     }
     this.projectCreated.set(true);
     this.stepValidity.update((state) => ({

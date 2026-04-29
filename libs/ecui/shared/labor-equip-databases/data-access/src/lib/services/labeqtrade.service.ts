@@ -11,7 +11,7 @@ import { LaborEquipDatabasesConfig } from '../config/labor-equip-databases.confi
 export class LabEqTradeService {
   LabEqTradess: Array<LabEqTradeDto> = [];
   private requestOptions = { headers: {} };
-  private baseUrl: string;    
+  private baseUrl: string;
 
   constructor(private httpClient: HttpClient, private config: LaborEquipDatabasesConfig) {
     this.baseUrl = this.config.laborEquipDatabasesURI + '/trade';

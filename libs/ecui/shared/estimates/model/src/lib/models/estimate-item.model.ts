@@ -3,7 +3,7 @@
 import { PassModel } from './pass.model';
 
 export interface EstimateItemModel {
-  id: string; 
+  id: string;
   estimateId: string;
   description: string;
   takeoffId: string;

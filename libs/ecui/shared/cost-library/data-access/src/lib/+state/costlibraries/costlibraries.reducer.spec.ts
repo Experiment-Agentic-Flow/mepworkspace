@@ -13,7 +13,7 @@ import { CostLibrariesState, CostLibrary, initialState, costLibrariesReducer } f
 import { LibraryDataDto } from '../../models/dto/costlibraries/librarydata';
 import { CostLibrariesLoadError, LoadCostLibraries } from '../../..';
 
-describe('Costlibraries Reducer', () => {
+describe('costLibrariesReducer', () => {
   const getCostlibrariesId = (it) => it['id'];
   let createCostlibraries;
 
@@ -25,7 +25,7 @@ describe('Costlibraries Reducer', () => {
     });
   });
 
-  describe('valid Costlibraries actions ', () => {
+  describe('LoadCostLibraries', () => {
     it('should load costlibraries', () => {
       const action = new LoadCostLibraries();
       const result: CostLibrariesState = costLibrariesReducer(initialState, action);
@@ -36,7 +36,9 @@ describe('Costlibraries Reducer', () => {
       expect(result.error).toBeUndefined();
       expect(result.loadError).toBeUndefined();
     });
+  });
 
+  describe('CostLibrariesLoaded', () => {
     it('should return set the list of known Costlibraries', () => {
       const costlibrariess = [createCostlibraries('PRODUCT-AAA'), createCostlibraries('PRODUCT-zzz')];
       const action = new CostLibrariesLoaded(costlibrariess);
@@ -47,7 +49,9 @@ describe('Costlibraries Reducer', () => {
       expect(result.costLibraryList.length).toBe(2);
       expect(selId).toBe('PRODUCT-zzz');
     });
+  });
 
+  describe('CostLibraryCreated', () => {
     it('should create cost library', () => {
       const costlibrary = [createCostlibraries('PRODUCT-AAA')];
       const action = new CostLibraryCreated(costlibrary);
@@ -55,7 +59,9 @@ describe('Costlibraries Reducer', () => {
 
       expect(result.costLibraryList.length).toBe(1);
     });
+  });
 
+  describe('CostLibraryCreateError', () => {
     it('create cost library error', () => {
       const costlibrary = [createCostlibraries('PRODUCT-AAA')];
       const action = new CostLibraryCreateError(costlibrary);
@@ -63,7 +69,9 @@ describe('Costlibraries Reducer', () => {
 
       expect(result.error).toBeTruthy();
     });
+  });
 
+  describe('CostLibraryDeleted', () => {
     it('should delete cost library', () => {
       const costlibrariess = [createCostlibraries('PRODUCT-AAA'), createCostlibraries('PRODUCT-BBB')];
       const loadAction = new CostLibrariesLoaded(costlibrariess);
@@ -79,7 +87,18 @@ describe('Costlibraries Reducer', () => {
 
       expect(result.costLibraryList.length).toBe(1);
     });
+  });
 
+  describe('ClearDeletedLibrary', () => {
+    it('should clear the deleted library', () => {
+      const action = new ClearDeletedLibrary();
+      const result: CostLibrariesState = costLibrariesReducer(initialState, action);
+
+      expect(result.deletedLibraryId).toBe(undefined);
+    });
+  });
+
+  describe('CostLibraryDeleteError', () => {
     it('delete cost library error', () => {
       const costlibrary = [createCostlibraries('PRODUCT-AAA')];
       const action = new CostLibraryDeleteError(costlibrary);
@@ -87,7 +106,9 @@ describe('Costlibraries Reducer', () => {
 
       expect(result.deleteError).toBeTruthy();
     });
+  });
 
+  describe('CostLibraryUpdated', () => {
     it('should update cost library', () => {
       const costlibrary = [createCostlibraries('PRODUCT-AAA')];
       const action = new CostLibraryUpdated(costlibrary);
@@ -95,7 +116,9 @@ describe('Costlibraries Reducer', () => {
 
       expect(result.updated.length).toBe(1);
     });
+  });
 
+  describe('CostLibraryUpdateError', () => {
     it('update cost library error', () => {
       const costlibrary = [createCostlibraries('PRODUCT-AAA')];
       const action = new CostLibraryUpdateError(costlibrary);
@@ -103,7 +126,9 @@ describe('Costlibraries Reducer', () => {
 
       expect(result.updateError).toBeTruthy();
     });
+  });
 
+  describe('CostLibrariesLoadError', () => {
     it('cost library load error', () => {
       const costlibrary = [createCostlibraries('PRODUCT-AAA')];
       const action = new CostLibrariesLoadError(costlibrary);
@@ -111,7 +136,9 @@ describe('Costlibraries Reducer', () => {
 
       expect(result.loadError).toBeDefined();
     });
+  });
 
+  describe('ClearCostLibraryError', () => {
     it('clear cost library error', () => {
       const action = new ClearCostLibraryError();
       const result: CostLibrariesState = costLibrariesReducer(initialState, action);
@@ -122,12 +149,7 @@ describe('Costlibraries Reducer', () => {
       expect(result.deleteError).toBeUndefined();
     });
   });
-  it('should clear the deleted library', () => {
-    const action = new ClearDeletedLibrary();
-    const result: CostLibrariesState = costLibrariesReducer(initialState, action);
 
-    expect(result.deletedLibraryId).toBe(undefined);
-  });
   describe('unknown action', () => {
     it('should return the initial state', () => {
       const action = {} as any;

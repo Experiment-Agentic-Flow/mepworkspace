@@ -165,3 +165,40 @@ export const getComparisonResultsFailure = createAction(
   '[FileProcessing Comparison Step Page] Get Comparison Results Failure',
   props<{ error: string }>()
 );
+
+export const confirmTransformation = createAction(
+  '[FileProcessing Transformation Step Page] Confirm Transformation',
+  props<{ fileId: string }>()
+);
+export const confirmTransformationSuccess = createAction(
+  '[FileProcessing Transformation Step Page] Confirm Transformation Success'
+);
+export const confirmTransformationFailure = createAction(
+  '[FileProcessing Transformation Step Page] Confirm Transformation Failure',
+  props<{ error: string }>()
+);
+
+export const confirmComparison = createAction(
+  '[FileProcessing Comparison Step Page] Confirm Comparison',
+  props<{ fileId: string }>()
+);
+export const confirmComparisonSuccess = createAction(
+  '[FileProcessing Comparison Step Page] Confirm Comparison Success'
+);
+export const confirmComparisonFailure = createAction(
+  '[FileProcessing Comparison Step Page] Confirm Comparison Failure',
+  props<{ error: string }>()
+);
+export const comparisonApproved = createAction('[FileProcessing Dashboard] Comparison Approved');
+
+export const downloadTransformationErrorReport = createAction(
+  '[FileProcessing Transformation Step Page] Download Transformation Error Report',
+  props<{ fileId: string }>()
+);
+export const downloadTransformationErrorReportSuccess = createAction(
+  '[FileProcessing Transformation Step Page] Download Transformation Error Report Success'
+);
+export const downloadTransformationErrorReportFailure = createAction(
+  '[FileProcessing Transformation Step Page] Download Transformation Error Report Failure',
+  props<{ error: string }>()
+);
