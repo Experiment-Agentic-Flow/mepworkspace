@@ -1,11 +1,25 @@
 @use 'trimbleThemes/core/colors.scss' as *;
 @use 'trimbleThemes/core/font.scss' as *;
 
+%status-colors {
+  &.new {
+    color: $col_green_dark;
+  }
+  &.updated {
+    color: $col_yellow_dark;
+  }
+  &.unchanged {
+    color: $col_neutral_gray_6;
+  }
+}
+
 .matching-comparison-step-container {
   display: flex;
   flex-direction: column;
   height: 100%;
   gap: 16px;
+  position: relative;
+  overflow: hidden;
 }
 
 .comparison-summary-title {
@@ -28,18 +42,7 @@
 
     span {
       font-weight: $font-weight-semi-bold;
-
-      &.new {
-        color: $col_green_dark;
-      }
-
-      &.updated {
-        color: $col_yellow_dark;
-      }
-
-      &.unchanged {
-        color: $col_neutral_gray_6;
-      }
+      @extend %status-colors;
     }
 
     .status-changes-count {
@@ -50,5 +53,105 @@
 
   ::ng-deep .dx-datagrid.dx-gridbase-container .dx-datagrid-content tr.dx-data-row {
     height: 48px;
+  }
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+
+  .panel-status {
+    font-weight: $font-weight-bold;
+    font-size: $font-size-18;
+    line-height: 32px;
+    @extend %status-colors;
+  }
+
+  .panel-changes-count {
+    color: $col_neutral_gray_6;
+    font-weight: $font-weight-bold;
+    margin-left: 4px;
+  }
+
+  .panel-close-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px;
+    display: flex;
+    align-items: center;
+    color: inherit;
+  }
+}
+
+.panel-nav {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+modus-wc-utility-panel {
+  --modus-wc-utility-panel-width: 580px;
+
+  ::ng-deep .modus-wc-utility-panel {
+    background-color: $col_neutral_white;
+
+    .modus-wc-utility-panel-content {
+      background-color: $col_neutral_white;
+      margin: 24px;
+
+      hr {
+        display: none;
+      }
+
+      .modus-wc-utility-panel-header {
+        background-color: $col_neutral_white;
+        height: 32px;
+        padding: 0;
+      }
+
+      .modus-wc-utility-panel-body {
+        padding: 0;
+        margin-top: 16px;
+      }
+    }
+  }
+}
+
+.before-cell {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 100%;
+}
+
+.value-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+
+  padding: 0 8px;
+  border-radius: 4px;
+  font-size: $font-size-small;
+  font-weight: $font-weight-semi-bold;
+  overflow: hidden;
+
+  .value-tag-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &.before-tag {
+    color: $col_red_dark;
+    background-color: rgba($col_red_pale, 0.8);
+    max-width: 150px;
+  }
+
+  &.after-tag {
+    color: $col_green_dark;
+    background-color: rgba($col_green_pale, 0.8);
   }
 }
