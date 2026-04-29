@@ -925,6 +925,93 @@ describe('FileProcessingFacade', () => {
     });
   });
 
+  describe('confirmComparison()', () => {
+    it('should dispatch confirmComparison action with the provided fileId', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const fileId = 'test-file-comparison-123';
+
+      facade.confirmComparison(fileId);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(FileProcessingActions.confirmComparison({ fileId }));
+    });
+
+    it('should dispatch confirmComparison action when called multiple times', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const fileId1 = 'file-1';
+      const fileId2 = 'file-2';
+
+      facade.confirmComparison(fileId1);
+      facade.confirmComparison(fileId2);
+
+      expect(dispatchSpy).toHaveBeenCalledTimes(2);
+      expect(dispatchSpy).toHaveBeenNthCalledWith(1, FileProcessingActions.confirmComparison({ fileId: fileId1 }));
+      expect(dispatchSpy).toHaveBeenNthCalledWith(2, FileProcessingActions.confirmComparison({ fileId: fileId2 }));
+    });
+  });
+
+  describe('comparisonApproved$', () => {
+    it('should emit false initially', async () => {
+      const value = await firstValueFrom(facade.comparisonApproved$);
+      expect(value).toBe(false);
+    });
+
+    it('should emit true after dispatchComparisonApproved is called', async () => {
+      facade.dispatchComparisonApproved();
+
+      const value = await firstValueFrom(facade.comparisonApproved$);
+      expect(value).toBe(true);
+    });
+
+    it('should emit false after clearComparisonApproved is called', async () => {
+      facade.dispatchComparisonApproved();
+      facade.clearComparisonApproved();
+
+      const value = await firstValueFrom(facade.comparisonApproved$);
+      expect(value).toBe(false);
+    });
+
+    it('should replay the latest value to new subscribers', async () => {
+      facade.dispatchComparisonApproved();
+
+      const value = await firstValueFrom(facade.comparisonApproved$);
+      expect(value).toBe(true);
+    });
+  });
+
+  describe('dispatchComparisonApproved()', () => {
+    it('should set comparisonApproved$ to true when called', async () => {
+      facade.dispatchComparisonApproved();
+
+      const value = await firstValueFrom(facade.comparisonApproved$);
+      expect(value).toBe(true);
+    });
+
+    it('should set comparisonApproved$ to true when called multiple times', async () => {
+      facade.dispatchComparisonApproved();
+      facade.dispatchComparisonApproved();
+
+      const value = await firstValueFrom(facade.comparisonApproved$);
+      expect(value).toBe(true);
+    });
+  });
+
+  describe('clearComparisonApproved()', () => {
+    it('should set comparisonApproved$ back to false', async () => {
+      facade.dispatchComparisonApproved();
+      facade.clearComparisonApproved();
+
+      const value = await firstValueFrom(facade.comparisonApproved$);
+      expect(value).toBe(false);
+    });
+
+    it('should be idempotent when called without prior dispatchComparisonApproved', async () => {
+      facade.clearComparisonApproved();
+
+      const value = await firstValueFrom(facade.comparisonApproved$);
+      expect(value).toBe(false);
+    });
+  });
+
   describe('downloadTransformationErrorReport()', () => {
     it('should dispatch downloadTransformationErrorReport action with the provided fileId', () => {
       const dispatchSpy = jest.spyOn(store, 'dispatch');

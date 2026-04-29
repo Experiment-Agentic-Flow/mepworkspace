@@ -164,6 +164,21 @@ export const confirmTransformationFailure = createAction(
   props<{ error: string }>()
 );
 
+export const confirmComparison = createAction(
+  '[FileProcessing Comparison Step Page] Confirm Comparison',
+  props<{ fileId: string }>()
+);
+export const confirmComparisonSuccess = createAction(
+  '[FileProcessing Comparison Step Page] Confirm Comparison Success'
+);
+export const confirmComparisonFailure = createAction(
+  '[FileProcessing Comparison Step Page] Confirm Comparison Failure',
+  props<{ error: string }>()
+);
+export const comparisonApproved = createAction(
+  '[FileProcessing Dashboard] Comparison Approved'
+);
+
 export const downloadTransformationErrorReport = createAction(
   '[FileProcessing Transformation Step Page] Download Transformation Error Report',
   props<{ fileId: string }>()

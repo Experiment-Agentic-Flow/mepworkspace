@@ -992,4 +992,80 @@ describe('FileProcessing Reducer', () => {
       expect(result.fileMapping).toEqual(fileMapping);
     });
   });
+
+  describe('confirmComparison', () => {
+    it('should not change state when confirmComparison is dispatched', () => {
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        fileProcessingJob: {
+          id: 'test-file-123',
+          fileName: 'test.xlsx',
+          fileStatus: 'Processing',
+          steps: [],
+          activeStep: 'MatchingAndComparison',
+          transformationSummary: null,
+        } as any,
+      };
+      const action = FileProcessingActions.confirmComparison({ fileId: 'test-file-123' });
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result).toEqual(previousState);
+    });
+  });
+
+  describe('confirmComparisonSuccess', () => {
+    it('should not change state when confirmComparisonSuccess is dispatched', () => {
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        fileProcessingJob: {
+          id: 'test-file-123',
+          fileName: 'test.xlsx',
+          fileStatus: 'Processing',
+          steps: [],
+          activeStep: 'MatchingAndComparison',
+          transformationSummary: null,
+        } as any,
+      };
+      const action = FileProcessingActions.confirmComparisonSuccess();
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result).toEqual(previousState);
+    });
+  });
+
+  describe('confirmComparisonFailure', () => {
+    it('should set error when confirmComparisonFailure is dispatched', () => {
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        fileProcessingJob: {
+          id: 'test-file-123',
+          fileName: 'test.xlsx',
+          fileStatus: 'Processing',
+          steps: [],
+          activeStep: 'MatchingAndComparison',
+          transformationSummary: null,
+        } as any,
+      };
+      const action = FileProcessingActions.confirmComparisonFailure({ error: 'Comparison confirmation failed' });
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result.error).toBe('Comparison confirmation failed');
+      expect(result.fileProcessingJob).toEqual(previousState.fileProcessingJob);
+    });
+
+    it('should not modify other state properties when confirmComparisonFailure is dispatched', () => {
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        fileProcessingJobs: [{ id: 'test-file-123' } as any],
+      };
+      const action = FileProcessingActions.confirmComparisonFailure({ error: 'Comparison confirmation failed' });
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result.fileProcessingJobs).toEqual(previousState.fileProcessingJobs);
+    });
+  });
 });
