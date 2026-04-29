@@ -320,3 +320,50 @@ fabui-model-panel-project-selector modus-wc-select.project-select modus-wc-input
 modus-wc-navbar .modus-wc-navbar [slot='end'] .user modus-wc-card article.modus-wc-card {
   box-shadow: var(--fab-shadow-md, 0 4px 6px -1px rgba(0, 0, 0, 0.1));
 }
+
+/* ========================================
+   FabUI — Modus CSS icons bridge (@trimble-oss/modus-icons-css)
+   In `new` mode, IconModeService sets `mask-image: var(--modus-icon-{slug})` inline on the
+   `<modus-wc-icon>` host. The host itself paints the masked glyph; its 1em box is driven by
+   `font-size` (which mirrors the modus-wc-icon `size` attribute), so xs/sm/md scale match the
+   legacy renderer instead of the modus-icons-css default 24×24. Stencil's inner `<i>` is
+   hidden so it doesn't double-render.
+   ======================================== */
+
+html[data-icon-mode='new'] modus-wc-icon[data-fabui-css-replaced='true'] {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  vertical-align: middle;
+  background-color: currentColor;
+  mask-size: contain;
+  mask-position: center;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: contain;
+  -webkit-mask-position: center;
+  -webkit-mask-repeat: no-repeat;
+
+  > i {
+    display: none !important;
+  }
+}
+
+/* In new mode, hide Stencil's hard-coded SVGs inside replaced navbar action buttons; our `[data-fabui-navbar-overlay]` span paints the masked Modus CSS glyph instead. */
+html[data-icon-mode='new'] modus-wc-navbar modus-wc-button[data-fabui-navbar-replaced] svg {
+  display: none !important;
+}
+
+html[data-icon-mode='new'] modus-wc-navbar [data-fabui-navbar-overlay] {
+  display: inline-block;
+  width: 1.25em;
+  height: 1.25em;
+  vertical-align: middle;
+  background-color: currentColor;
+  mask-size: contain;
+  mask-position: center;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: contain;
+  -webkit-mask-position: center;
+  -webkit-mask-repeat: no-repeat;
+  pointer-events: none;
+}

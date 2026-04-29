@@ -1,5 +1,5 @@
 import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
-import { CUSTOM_ELEMENTS_SCHEMA, Injectable, NgModule } from '@angular/core';
+import { APP_INITIALIZER, CUSTOM_ELEMENTS_SCHEMA, Injectable, NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
 import { Observable, of } from 'rxjs';
@@ -44,7 +44,7 @@ import { StoreRouterConnectingModule } from '@ngrx/router-store';
 import { StoreModule } from '@ngrx/store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { environment } from '../environments/environment';
-import { FABUI_DESIGN_3D_VIEWER_REMOTE_URL, FABUI_DESIGN_CORSA_API_URI } from '@hcworkspace/fabui-design/shared/util';
+import { FABUI_DESIGN_3D_VIEWER_REMOTE_URL, FABUI_DESIGN_CORSA_API_URI, IconModeService } from '@hcworkspace/fabui-design/shared/util';
 import { metaReducers, reducers } from './+state/app.reducer';
 import { AuthRedirectEffects } from './+state/auth-redirect.effects';
 import { FabuiDesignSessionPersistenceEffects } from './+state/fabui-design-session-persistence.effects';
@@ -77,6 +77,13 @@ class TranslocoNoopLoader implements TranslocoLoader {
   getTranslation(_lang: string): Observable<Translation> {
     return of({});
   }
+}
+
+/** Ensures {@link IconModeService} is constructed at bootstrap so modus-wc-icon ↔ CSS bridge runs app-wide. */
+function initIconMode(iconMode: IconModeService): () => void {
+  return () => {
+    void iconMode.getMode();
+  };
 }
 
 @NgModule({
@@ -117,6 +124,12 @@ class TranslocoNoopLoader implements TranslocoLoader {
     ConnectionInterruptedComponent, // Network connection status
   ],
   providers: [
+    {
+      provide: APP_INITIALIZER,
+      useFactory: initIconMode,
+      deps: [IconModeService],
+      multi: true,
+    },
     { provide: ENVIRONMENT_TYPE, useFactory: () => environment.type },
     { provide: ENVIRONMENT_REGION, useFactory: () => environment.region },
     { provide: FABUI_DESIGN_CORSA_API_URI, useValue: environment.corsaURI },

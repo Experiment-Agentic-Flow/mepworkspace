@@ -27,6 +27,11 @@
             "output": "/assets/modus-icons/outlined"
           },
           {
+            "glob": "*.css",
+            "input": "node_modules/@trimble-oss/modus-icons-css/css",
+            "output": "/assets/modus-icons-css"
+          },
+          {
             "glob": "**/*",
             "input": "node_modules/@trimble-oss/modus-icons/dist/modus-solid/fonts",
             "output": "/assets/modus-icons/solid"

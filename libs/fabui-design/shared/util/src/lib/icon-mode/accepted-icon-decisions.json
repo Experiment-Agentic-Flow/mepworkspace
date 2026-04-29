@@ -1,0 +1,4623 @@
+{
+  "generatedAt": "2026-04-28T14:06:48.198Z",
+  "source": "apps/fabui-design/docs/reference/modus-icons-fab-3d-viewer-toolbars.html",
+  "acceptedCount": 391,
+  "totalRows": 391,
+  "decisions": [
+    {
+      "section": "fab-iframe-toolbar",
+      "functionality": "Select / default pointer",
+      "currentIcon": "cursor",
+      "selectedIcon": "cursor",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [],
+      "notes": ""
+    },
+    {
+      "section": "fab-iframe-toolbar",
+      "functionality": "Marquee / area select",
+      "currentIcon": "box_select",
+      "selectedIcon": "selection",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [],
+      "notes": ""
+    },
+    {
+      "section": "fab-iframe-toolbar",
+      "functionality": "Multi-select / add to selection",
+      "currentIcon": "cursor_add",
+      "selectedIcon": "cursor-click",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [],
+      "notes": ""
+    },
+    {
+      "section": "fab-iframe-toolbar",
+      "functionality": "Orbit / reset rotation",
+      "currentIcon": "refresh",
+      "selectedIcon": "camera-rotate",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [],
+      "notes": ""
+    },
+    {
+      "section": "fab-iframe-toolbar",
+      "functionality": "Pan / drag",
+      "currentIcon": "pan",
+      "selectedIcon": "hand",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [],
+      "notes": ""
+    },
+    {
+      "section": "fab-iframe-toolbar",
+      "functionality": "Camera / viewport",
+      "currentIcon": "camera",
+      "selectedIcon": "desktop",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [],
+      "notes": ""
+    },
+    {
+      "section": "fab-iframe-toolbar",
+      "functionality": "3D / model view",
+      "currentIcon": "cube",
+      "selectedIcon": "cube",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [],
+      "notes": ""
+    },
+    {
+      "section": "fab-iframe-toolbar",
+      "functionality": "Ruler / measure ▾",
+      "currentIcon": "ruler",
+      "selectedIcon": "ruler",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [],
+      "notes": ""
+    },
+    {
+      "section": "fab-iframe-toolbar",
+      "functionality": "Scissors / section cut",
+      "currentIcon": "scissors",
+      "selectedIcon": "scissors",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [],
+      "notes": ""
+    },
+    {
+      "section": "fab-iframe-toolbar",
+      "functionality": "Crop / clip box",
+      "currentIcon": "crop",
+      "selectedIcon": "crop",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [],
+      "notes": ""
+    },
+    {
+      "section": "fab-iframe-toolbar",
+      "functionality": "Pencil / annotate ▾",
+      "currentIcon": "pencil",
+      "selectedIcon": "pencil",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [],
+      "notes": ""
+    },
+    {
+      "section": "fab-iframe-toolbar",
+      "functionality": "View modes / standard views ▾",
+      "currentIcon": "view_grid",
+      "selectedIcon": "grid-four",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [],
+      "notes": ""
+    },
+    {
+      "section": "fab-iframe-toolbar",
+      "functionality": "Hide / isolate ▾",
+      "currentIcon": "visibility_off",
+      "selectedIcon": "eye-slash",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [],
+      "notes": ""
+    },
+    {
+      "section": "fab-iframe-toolbar",
+      "functionality": "Reset / sync",
+      "currentIcon": "sync",
+      "selectedIcon": "arrows-clockwise",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [],
+      "notes": ""
+    },
+    {
+      "section": "fab-iframe-toolbar",
+      "functionality": "Info / help",
+      "currentIcon": "info",
+      "selectedIcon": "info",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [],
+      "notes": ""
+    },
+    {
+      "section": "fab-iframe-toolbar",
+      "functionality": "Settings / gear",
+      "currentIcon": "settings",
+      "selectedIcon": "gear",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [],
+      "notes": ""
+    },
+    {
+      "section": "fab-iframe-toolbar",
+      "functionality": "Back / return",
+      "currentIcon": "arrow_back",
+      "selectedIcon": "arrow-left",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [],
+      "notes": ""
+    },
+    {
+      "section": "fab-iframe-toolbar",
+      "functionality": "Keyboard shortcuts (bottom-left)",
+      "currentIcon": "keyboard",
+      "selectedIcon": "keyboard",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [],
+      "notes": ""
+    },
+    {
+      "section": "app-sidebar",
+      "functionality": "Sidebar toggle (hamburger)",
+      "currentIcon": "menu",
+      "selectedIcon": "list",
+      "selectedFrom": "alternative",
+      "usage": "",
+      "files": [],
+      "notes": ""
+    },
+    {
+      "section": "app-sidebar",
+      "functionality": "Home",
+      "currentIcon": "home",
+      "selectedIcon": "house",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [],
+      "notes": ""
+    },
+    {
+      "section": "app-sidebar",
+      "functionality": "Projects",
+      "currentIcon": "folder_project",
+      "selectedIcon": "<i-class=\"modus-icon-hard-hat\"></i>",
+      "selectedFrom": "custom",
+      "usage": "",
+      "files": [],
+      "notes": ""
+    },
+    {
+      "section": "app-sidebar",
+      "functionality": "Work Packages",
+      "currentIcon": "package",
+      "selectedIcon": "package",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [],
+      "notes": ""
+    },
+    {
+      "section": "app-sidebar",
+      "functionality": "Developer Tools (custom SVG)",
+      "currentIcon": "labs",
+      "selectedIcon": "flask",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [],
+      "notes": ""
+    },
+    {
+      "section": "app-sidebar",
+      "functionality": "Settings",
+      "currentIcon": "settings",
+      "selectedIcon": "gear",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [],
+      "notes": ""
+    },
+    {
+      "section": "app-sidebar",
+      "functionality": "UI Components (dev)",
+      "currentIcon": "widgets",
+      "selectedIcon": "squares-four",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [],
+      "notes": ""
+    },
+    {
+      "section": "app-sidebar",
+      "functionality": "Notifications (top bar)",
+      "currentIcon": "notifications",
+      "selectedIcon": "bell",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [],
+      "notes": ""
+    },
+    {
+      "section": "main-toolbar",
+      "functionality": "Project Data",
+      "currentIcon": "master_data",
+      "selectedIcon": "database",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [],
+      "notes": ""
+    },
+    {
+      "section": "main-toolbar",
+      "functionality": "Assemblies",
+      "currentIcon": "bolt",
+      "selectedIcon": "lightning",
+      "selectedFrom": "alternative",
+      "usage": "",
+      "files": [],
+      "notes": ""
+    },
+    {
+      "section": "main-toolbar",
+      "functionality": "Work Packages",
+      "currentIcon": "package",
+      "selectedIcon": "package",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [],
+      "notes": ""
+    },
+    {
+      "section": "main-toolbar",
+      "functionality": "Filters",
+      "currentIcon": "filter",
+      "selectedIcon": "funnel",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [],
+      "notes": ""
+    },
+    {
+      "section": "main-toolbar",
+      "functionality": "Bill of Materials",
+      "currentIcon": "clipboard_planning",
+      "selectedIcon": "table",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [],
+      "notes": ""
+    },
+    {
+      "section": "main-toolbar",
+      "functionality": "Appearance",
+      "currentIcon": "brush",
+      "selectedIcon": "paint-brush",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [],
+      "notes": ""
+    },
+    {
+      "section": "side-panel-header",
+      "functionality": "Mode Settings",
+      "currentIcon": "settings",
+      "selectedIcon": "gear",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [],
+      "notes": ""
+    },
+    {
+      "section": "side-panel-header",
+      "functionality": "Open in new window",
+      "currentIcon": "window_dock_undock",
+      "selectedIcon": "<i-class=\"modus-icon-browsers\"></i>",
+      "selectedFrom": "custom",
+      "usage": "",
+      "files": [],
+      "notes": ""
+    },
+    {
+      "section": "side-panel-header",
+      "functionality": "Refresh",
+      "currentIcon": "refresh",
+      "selectedIcon": "arrows-clockwise",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [],
+      "notes": ""
+    },
+    {
+      "section": "side-panel-header",
+      "functionality": "Cancel / Close",
+      "currentIcon": "close",
+      "selectedIcon": "x",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [],
+      "notes": ""
+    },
+    {
+      "section": "bom-panel-header",
+      "functionality": "Viewer-selected badge (3D)",
+      "currentIcon": "3d_rotation",
+      "selectedIcon": "cube-focus",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [],
+      "notes": ""
+    },
+    {
+      "section": "bom-panel-header",
+      "functionality": "Open in new window",
+      "currentIcon": "window_dock_undock",
+      "selectedIcon": "<i-class=\"modus-icon-copy-simple\"></i>",
+      "selectedFrom": "custom",
+      "usage": "",
+      "files": [],
+      "notes": ""
+    },
+    {
+      "section": "bom-panel-header",
+      "functionality": "Return to viewer",
+      "currentIcon": "close_fullscreen",
+      "selectedIcon": "arrows-in",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [],
+      "notes": ""
+    },
+    {
+      "section": "bom-panel-header",
+      "functionality": "Refresh",
+      "currentIcon": "refresh",
+      "selectedIcon": "arrows-clockwise",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [],
+      "notes": ""
+    },
+    {
+      "section": "bom-panel-header",
+      "functionality": "Close BOM panel",
+      "currentIcon": "close",
+      "selectedIcon": "x",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [],
+      "notes": ""
+    },
+    {
+      "section": "app-shell-layout",
+      "functionality": "Traffic cone",
+      "currentIcon": "traffic_cone",
+      "selectedIcon": "traffic-cone",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "apps/fabui-design/src/app/layout/fabui-layout.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "home-dashboard-metrics",
+      "functionality": "Calendar",
+      "currentIcon": "calendar",
+      "selectedIcon": "calendar",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/home/feature/src/lib/components/dashboard-metrics/dashboard-metrics.component.ts"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "home-dashboard-metrics",
+      "functionality": "Pause circle",
+      "currentIcon": "pause_circle",
+      "selectedIcon": "pause-circle",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/home/feature/src/lib/components/dashboard-metrics/dashboard-metrics.component.ts"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "home-dashboard-metrics",
+      "functionality": "Upload",
+      "currentIcon": "upload",
+      "selectedIcon": "upload",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/home/feature/src/lib/components/dashboard-metrics/dashboard-metrics.component.ts"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "home-dashboard-metrics",
+      "functionality": "Warning",
+      "currentIcon": "warning",
+      "selectedIcon": "warning",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/home/feature/src/lib/components/dashboard-metrics/dashboard-metrics.component.ts"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "home-active-projects",
+      "functionality": "Chevron right",
+      "currentIcon": "chevron_right",
+      "selectedIcon": "caret-right",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/home/feature/src/lib/components/active-projects-section/active-projects-section.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "home-active-projects",
+      "functionality": "Folder open",
+      "currentIcon": "folder_open",
+      "selectedIcon": "folder-open",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/home/feature/src/lib/components/active-projects-section/active-projects-section.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "home-active-work-packages",
+      "functionality": "Assignment",
+      "currentIcon": "assignment",
+      "selectedIcon": "clipboard-text",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/home/feature/src/lib/components/active-work-packages-section/active-work-packages-section.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "home-active-work-packages",
+      "functionality": "Warning",
+      "currentIcon": "warning",
+      "selectedIcon": "warning",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/home/feature/src/lib/components/active-work-packages-section/active-work-packages-section.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "home-issues",
+      "functionality": "Check circle",
+      "currentIcon": "check_circle",
+      "selectedIcon": "check-circle",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/home/feature/src/lib/components/issues-section/issues-section.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "home-issues",
+      "functionality": "Warning",
+      "currentIcon": "warning",
+      "selectedIcon": "warning",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/home/feature/src/lib/components/issues-section/issues-section.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "home-dashboard-model",
+      "functionality": "Info",
+      "currentIcon": "info",
+      "selectedIcon": "info",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/home/data-access/src/lib/models/dashboard.model.ts"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "home-dashboard-model",
+      "functionality": "Info outlined",
+      "currentIcon": "info_outlined",
+      "selectedIcon": "info",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/home/data-access/src/lib/models/dashboard.model.ts"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "home-dashboard-model",
+      "functionality": "Warning",
+      "currentIcon": "warning",
+      "selectedIcon": "warning",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/home/data-access/src/lib/models/dashboard.model.ts"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "projects-page",
+      "functionality": "Add",
+      "currentIcon": "add",
+      "selectedIcon": "plus",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/projects/projects.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "projects-page",
+      "functionality": "Check circle",
+      "currentIcon": "check_circle",
+      "selectedIcon": "check-circle",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/projects/projects.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "projects-page",
+      "functionality": "Search",
+      "currentIcon": "search",
+      "selectedIcon": "magnifying-glass",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/projects/projects.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "projects-page",
+      "functionality": "View list",
+      "currentIcon": "view_list",
+      "selectedIcon": "list",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/projects/projects.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "projects-toolbar-panel",
+      "functionality": "Filter",
+      "currentIcon": "filter",
+      "selectedIcon": "funnel",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/projects/projects-toolbar-panel/projects-toolbar-panel.component.ts"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "projects-toolbar-panel",
+      "functionality": "Tune",
+      "currentIcon": "tune",
+      "selectedIcon": "sliders",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/projects/projects-toolbar-panel/projects-toolbar-panel.component.html",
+        "libs/fabui-design/projects/feature/src/lib/components/projects/projects-toolbar-panel/projects-toolbar-panel.component.ts"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "projects-filter-switcher",
+      "functionality": "Table",
+      "currentIcon": "table",
+      "selectedIcon": "table",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/projects/projects-filter/projects-filter.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "projects-filter-switcher",
+      "functionality": "View grid",
+      "currentIcon": "view_grid",
+      "selectedIcon": "squares-four",
+      "selectedFrom": "alternative",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/projects/projects-filter/projects-filter.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "projects-filter-switcher",
+      "functionality": "View list",
+      "currentIcon": "view_list",
+      "selectedIcon": "list",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/projects/projects-filter/projects-filter.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "create-project-wizard",
+      "functionality": "Check",
+      "currentIcon": "check",
+      "selectedIcon": "check",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/create-project-wizard/create-project-wizard.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "create-project-wizard-step0",
+      "functionality": "Add circle",
+      "currentIcon": "add_circle",
+      "selectedIcon": "plus-circle",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/create-project-wizard/steps/step0-selection.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "create-project-wizard-step0",
+      "functionality": "Check circle",
+      "currentIcon": "check_circle",
+      "selectedIcon": "check-circle",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/create-project-wizard/steps/step0-selection.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "create-project-wizard-step0",
+      "functionality": "Link",
+      "currentIcon": "link",
+      "selectedIcon": "link",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/create-project-wizard/steps/step0-selection.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "create-project-wizard-step1",
+      "functionality": "Info outlined",
+      "currentIcon": "info_outlined",
+      "selectedIcon": "info",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/create-project-wizard/steps/step1-integrations.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "create-project-wizard-step2",
+      "functionality": "Check",
+      "currentIcon": "check",
+      "selectedIcon": "check",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/create-project-wizard/steps/step2-basics.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "create-project-wizard-step3",
+      "functionality": "Add",
+      "currentIcon": "add",
+      "selectedIcon": "plus",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/create-project-wizard/steps/step3-tags.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "create-project-wizard-step3",
+      "functionality": "Tag",
+      "currentIcon": "tag",
+      "selectedIcon": "tag",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/create-project-wizard/steps/step3-tags.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "project-details-page",
+      "functionality": "Add",
+      "currentIcon": "add",
+      "selectedIcon": "plus",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/project-details/project-details.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "project-details-page",
+      "functionality": "Arrow back",
+      "currentIcon": "arrow_back",
+      "selectedIcon": "arrow-left",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/project-details/project-details.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "project-details-page",
+      "functionality": "Arrow forward",
+      "currentIcon": "arrow_forward",
+      "selectedIcon": "arrow-right",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/project-details/project-details.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "project-details-page",
+      "functionality": "Calendar today",
+      "currentIcon": "calendar_today",
+      "selectedIcon": "calendar",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/project-details/project-details.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "project-details-page",
+      "functionality": "Check circle",
+      "currentIcon": "check_circle",
+      "selectedIcon": "check-circle",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/project-details/project-details.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "project-details-page",
+      "functionality": "Chevron right",
+      "currentIcon": "chevron_right",
+      "selectedIcon": "caret-right",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/project-details/project-details.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "project-details-page",
+      "functionality": "Cloud",
+      "currentIcon": "cloud",
+      "selectedIcon": "cloud",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/project-details/project-details.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "project-details-page",
+      "functionality": "Cube",
+      "currentIcon": "cube",
+      "selectedIcon": "cube",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/project-details/project-details.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "project-details-page",
+      "functionality": "Description",
+      "currentIcon": "description",
+      "selectedIcon": "file-text",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/project-details/project-details.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "project-details-page",
+      "functionality": "Expand less",
+      "currentIcon": "expand_less",
+      "selectedIcon": "caret-up",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/project-details/project-details.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "project-details-page",
+      "functionality": "Expand more",
+      "currentIcon": "expand_more",
+      "selectedIcon": "caret-down",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/project-details/project-details.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "project-details-page",
+      "functionality": "File",
+      "currentIcon": "file",
+      "selectedIcon": "file",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/project-details/project-details.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "project-details-page",
+      "functionality": "Folder",
+      "currentIcon": "folder",
+      "selectedIcon": "folder",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/project-details/project-details.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "project-details-page",
+      "functionality": "Folder closed",
+      "currentIcon": "folder_closed",
+      "selectedIcon": "folder",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/project-details/project-details.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "project-details-page",
+      "functionality": "Folder open",
+      "currentIcon": "folder_open",
+      "selectedIcon": "folder-open",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/project-details/project-details.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "project-details-page",
+      "functionality": "Home",
+      "currentIcon": "home",
+      "selectedIcon": "house",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/project-details/project-details.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "project-details-page",
+      "functionality": "Insert drive file",
+      "currentIcon": "insert_drive_file",
+      "selectedIcon": "file",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/project-details/project-details.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "project-details-page",
+      "functionality": "Pencil",
+      "currentIcon": "pencil",
+      "selectedIcon": "pencil",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/project-details/project-details.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "project-details-page",
+      "functionality": "Person",
+      "currentIcon": "person",
+      "selectedIcon": "user",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/project-details/project-details.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "project-details-page",
+      "functionality": "Schedule",
+      "currentIcon": "schedule",
+      "selectedIcon": "clock",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/project-details/project-details.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "project-details-page",
+      "functionality": "Upload",
+      "currentIcon": "upload",
+      "selectedIcon": "upload",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/project-details/project-details.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "project-details-page",
+      "functionality": "View grid",
+      "currentIcon": "view_grid",
+      "selectedIcon": "squares-four",
+      "selectedFrom": "alternative",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/project-details/project-details.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "project-details-page",
+      "functionality": "View in ar",
+      "currentIcon": "view_in_ar",
+      "selectedIcon": "cube",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/project-details/project-details.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "project-details-page",
+      "functionality": "View list",
+      "currentIcon": "view_list",
+      "selectedIcon": "list",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/project-details/project-details.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "project-details-sidebar",
+      "functionality": "Calendar event",
+      "currentIcon": "calendar_event",
+      "selectedIcon": "calendar-dots",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/project-details-sidebar/sections/project-metadata-section.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "project-details-sidebar",
+      "functionality": "Calendar today",
+      "currentIcon": "calendar_today",
+      "selectedIcon": "calendar",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/project-details-sidebar/sections/project-details-section.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "project-details-sidebar",
+      "functionality": "Check circle",
+      "currentIcon": "check_circle",
+      "selectedIcon": "check-circle",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/project-details-sidebar/sections/project-details-section.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "project-details-sidebar",
+      "functionality": "Location on",
+      "currentIcon": "location_on",
+      "selectedIcon": "map-pin",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/project-details-sidebar/sections/project-details-section.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "project-details-sidebar",
+      "functionality": "Person",
+      "currentIcon": "person",
+      "selectedIcon": "user",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/project-details-sidebar/sections/project-details-section.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "project-details-sidebar",
+      "functionality": "Update",
+      "currentIcon": "update",
+      "selectedIcon": "arrows-clockwise",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/project-details-sidebar/sections/project-metadata-section.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "project-details-sidebar",
+      "functionality": "User account",
+      "currentIcon": "user_account",
+      "selectedIcon": "user-rectangle",
+      "selectedFrom": "alternative",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/project-details-sidebar/sections/project-details-section.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "project-details-dashboard-tab",
+      "functionality": "Assignment",
+      "currentIcon": "assignment",
+      "selectedIcon": "clipboard-text",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/project-details/project-dashboard/project-dashboard.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "project-details-dashboard-tab",
+      "functionality": "Bar graph line",
+      "currentIcon": "bar_graph_line",
+      "selectedIcon": "chart-line",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/project-details/project-dashboard/project-dashboard.component.ts"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "project-details-dashboard-tab",
+      "functionality": "Check circle",
+      "currentIcon": "check_circle",
+      "selectedIcon": "check-circle",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/project-details/project-dashboard/project-dashboard.component.ts"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "project-details-dashboard-tab",
+      "functionality": "Clipboard actions",
+      "currentIcon": "clipboard_actions",
+      "selectedIcon": "clipboard-text",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/project-details/project-dashboard/project-dashboard.component.ts"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "project-details-dashboard-tab",
+      "functionality": "Cube",
+      "currentIcon": "cube",
+      "selectedIcon": "cube",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/project-details/project-dashboard/project-dashboard.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "project-details-dashboard-tab",
+      "functionality": "Folder",
+      "currentIcon": "folder",
+      "selectedIcon": "folder",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/project-details/project-dashboard/project-dashboard.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "project-details-dashboard-tab",
+      "functionality": "Info",
+      "currentIcon": "info",
+      "selectedIcon": "info",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/project-details/project-dashboard/project-dashboard.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "project-details-dashboard-tab",
+      "functionality": "Launch",
+      "currentIcon": "launch",
+      "selectedIcon": "arrow-square-up-right",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/project-details/project-dashboard/project-dashboard.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "project-details-dashboard-tab",
+      "functionality": "People group",
+      "currentIcon": "people_group",
+      "selectedIcon": "users-three",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/project-details/project-dashboard/project-dashboard.component.ts"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "project-details-dashboard-tab",
+      "functionality": "View in ar",
+      "currentIcon": "view_in_ar",
+      "selectedIcon": "cube-focus",
+      "selectedFrom": "alternative",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/project-details/project-dashboard/project-dashboard.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "project-details-dashboard-tab",
+      "functionality": "Warning",
+      "currentIcon": "warning",
+      "selectedIcon": "warning",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/project-details/project-dashboard/project-dashboard.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "project-details-toolbar",
+      "functionality": "Info",
+      "currentIcon": "info",
+      "selectedIcon": "info",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/project-details/project-details-toolbar-panel/project-details-toolbar-panel.component.ts"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "project-settings-page",
+      "functionality": "Folder project",
+      "currentIcon": "folder_project",
+      "selectedIcon": "<i-class=\"modus-icon-hard-hat\"></i>",
+      "selectedFrom": "custom",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/project-settings/project-settings.component.ts"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "project-settings-page",
+      "functionality": "Settings",
+      "currentIcon": "settings",
+      "selectedIcon": "gear",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/project-settings/project-settings.component.ts"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "project-settings-header",
+      "functionality": "Arrow back",
+      "currentIcon": "arrow_back",
+      "selectedIcon": "arrow-left",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/project-settings/project-settings-header/project-settings-header.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "project-settings-general-section",
+      "functionality": "Check",
+      "currentIcon": "check",
+      "selectedIcon": "check",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/project-settings/sections/general-section/general-section.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "project-settings-integrations-section",
+      "functionality": "Add",
+      "currentIcon": "add",
+      "selectedIcon": "plus",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/project-settings/sections/integrations-section/integrations-section.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "project-settings-integrations-section",
+      "functionality": "Warning",
+      "currentIcon": "warning",
+      "selectedIcon": "warning",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/project-settings/sections/integrations-section/integrations-section.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "project-settings-notifications-section",
+      "functionality": "Expand less",
+      "currentIcon": "expand_less",
+      "selectedIcon": "caret-up",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/project-settings/sections/notifications-section/notifications-section.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "project-settings-notifications-section",
+      "functionality": "Expand more",
+      "currentIcon": "expand_more",
+      "selectedIcon": "caret-down",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/project-settings/sections/notifications-section/notifications-section.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "project-settings-tags-section",
+      "functionality": "Add",
+      "currentIcon": "add",
+      "selectedIcon": "plus",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/project-settings/sections/tags-section/tags-section.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "project-settings-tags-section",
+      "functionality": "Tag",
+      "currentIcon": "tag",
+      "selectedIcon": "tag",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/project-settings/sections/tags-section/tags-section.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "project-settings-users-section",
+      "functionality": "Check circle",
+      "currentIcon": "check_circle",
+      "selectedIcon": "check-circle",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/project-settings/sections/users-section/users-section.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "project-settings-users-section",
+      "functionality": "Close",
+      "currentIcon": "close",
+      "selectedIcon": "x",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/project-settings/sections/users-section/users-section.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "project-settings-users-section",
+      "functionality": "People",
+      "currentIcon": "people",
+      "selectedIcon": "users",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/project-settings/sections/users-section/users-section.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "project-settings-users-section",
+      "functionality": "Person",
+      "currentIcon": "person",
+      "selectedIcon": "user",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/project-settings/sections/users-section/users-section.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "project-settings-users-section",
+      "functionality": "Person add",
+      "currentIcon": "person_add",
+      "selectedIcon": "user-plus",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/project-settings/sections/users-section/users-section.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "project-settings-users-section",
+      "functionality": "Radio button unchecked",
+      "currentIcon": "radio_button_unchecked",
+      "selectedIcon": "circle",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/project-settings/sections/users-section/users-section.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "project-settings-users-section",
+      "functionality": "Refresh",
+      "currentIcon": "refresh",
+      "selectedIcon": "arrows-clockwise",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/project-settings/sections/users-section/users-section.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "project-settings-users-section",
+      "functionality": "Schedule",
+      "currentIcon": "schedule",
+      "selectedIcon": "clock",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/project-settings/sections/users-section/users-section.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "project-settings-users-section",
+      "functionality": "Sync",
+      "currentIcon": "sync",
+      "selectedIcon": "arrows-clockwise",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/project-settings/sections/users-section/users-section.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "project-settings-users-section",
+      "functionality": "Verified",
+      "currentIcon": "verified",
+      "selectedIcon": "shield-check",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/project-settings/sections/users-section/users-section.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "project-settings-users-section",
+      "functionality": "Warning",
+      "currentIcon": "warning",
+      "selectedIcon": "warning",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/projects/feature/src/lib/components/project-settings/sections/users-section/users-section.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "work-packages-page",
+      "functionality": "Add",
+      "currentIcon": "add",
+      "selectedIcon": "plus",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/work-packages/feature/src/lib/components/work-packages/work-packages.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "work-packages-page",
+      "functionality": "Chevron left",
+      "currentIcon": "chevron_left",
+      "selectedIcon": "caret-left",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/work-packages/feature/src/lib/components/work-packages/work-packages.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "work-packages-page",
+      "functionality": "Chevron right",
+      "currentIcon": "chevron_right",
+      "selectedIcon": "caret-right",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/work-packages/feature/src/lib/components/work-packages/work-packages.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "work-packages-page",
+      "functionality": "Error",
+      "currentIcon": "error",
+      "selectedIcon": "x-circle",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/work-packages/feature/src/lib/components/work-packages/work-packages.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "work-packages-page",
+      "functionality": "Warning",
+      "currentIcon": "warning",
+      "selectedIcon": "warning",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/work-packages/feature/src/lib/components/work-packages/work-packages.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "work-packages-toolbar-panel",
+      "functionality": "Filter",
+      "currentIcon": "filter",
+      "selectedIcon": "funnel",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/work-packages/feature/src/lib/components/work-packages/toolbar-panel/work-packages-toolbar-panel.component.ts"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "work-packages-toolbar-panel",
+      "functionality": "Tune",
+      "currentIcon": "tune",
+      "selectedIcon": "sliders",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/work-packages/feature/src/lib/components/work-packages/toolbar-panel/work-packages-toolbar-panel.component.html",
+        "libs/fabui-design/work-packages/feature/src/lib/components/work-packages/toolbar-panel/work-packages-toolbar-panel.component.ts"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "work-packages-filter-bar",
+      "functionality": "Columns",
+      "currentIcon": "columns",
+      "selectedIcon": "columns",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/work-packages/feature/src/lib/components/work-packages/filter-bar/work-packages-filter-bar.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "work-packages-filter-bar",
+      "functionality": "Dashboard",
+      "currentIcon": "dashboard",
+      "selectedIcon": "chart-pie",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/work-packages/feature/src/lib/components/work-packages/filter-bar/work-packages-filter-bar.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "work-packages-filter-bar",
+      "functionality": "View list",
+      "currentIcon": "view_list",
+      "selectedIcon": "list",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/work-packages/feature/src/lib/components/work-packages/filter-bar/work-packages-filter-bar.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "work-packages-filter-panel",
+      "functionality": "Close",
+      "currentIcon": "close",
+      "selectedIcon": "x",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/work-packages/feature/src/lib/components/work-packages/filter-panel/work-packages-filter-panel.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "work-packages-board",
+      "functionality": "Category",
+      "currentIcon": "category",
+      "selectedIcon": "folder-simple",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/work-packages/feature/src/lib/components/work-packages/board/work-packages-board.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "work-packages-board",
+      "functionality": "Chevron left",
+      "currentIcon": "chevron_left",
+      "selectedIcon": "caret-left",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/work-packages/feature/src/lib/components/work-packages/board/work-packages-board.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "work-packages-board",
+      "functionality": "Chevron right",
+      "currentIcon": "chevron_right",
+      "selectedIcon": "caret-right",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/work-packages/feature/src/lib/components/work-packages/board/work-packages-board.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "work-packages-board",
+      "functionality": "Warehouse",
+      "currentIcon": "warehouse",
+      "selectedIcon": "warehouse",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/work-packages/feature/src/lib/components/work-packages/board/work-packages-board.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "work-packages-table",
+      "functionality": "Add",
+      "currentIcon": "add",
+      "selectedIcon": "plus",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/work-packages/feature/src/lib/components/work-packages/table/work-packages-table.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "work-packages-table",
+      "functionality": "Delete",
+      "currentIcon": "delete",
+      "selectedIcon": "trash",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/work-packages/feature/src/lib/components/work-packages/table/work-packages-modus-table.component.html",
+        "libs/fabui-design/work-packages/feature/src/lib/components/work-packages/table/work-packages-table.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "work-packages-table",
+      "functionality": "Expand more",
+      "currentIcon": "expand_more",
+      "selectedIcon": "caret-down",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/work-packages/feature/src/lib/components/work-packages/table/cells/work-package-status-cell.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "work-packages-table",
+      "functionality": "Folder special",
+      "currentIcon": "folder_special",
+      "selectedIcon": "folder-star",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/work-packages/feature/src/lib/components/work-packages/table/work-packages-table.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "work-packages-table",
+      "functionality": "Inbox",
+      "currentIcon": "inbox",
+      "selectedIcon": "archive",
+      "selectedFrom": "alternative",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/work-packages/feature/src/lib/components/work-packages/table/work-packages-table.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "work-packages-table",
+      "functionality": "Package pickup",
+      "currentIcon": "package_pickup",
+      "selectedIcon": "package",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/work-packages/feature/src/lib/components/work-packages/table/work-packages-modus-table.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "work-packages-table",
+      "functionality": "Pencil",
+      "currentIcon": "pencil",
+      "selectedIcon": "pencil",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/work-packages/feature/src/lib/components/work-packages/table/work-packages-modus-table.component.html",
+        "libs/fabui-design/work-packages/feature/src/lib/components/work-packages/table/work-packages-table.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "work-packages-table",
+      "functionality": "Schedule",
+      "currentIcon": "schedule",
+      "selectedIcon": "clock",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/work-packages/feature/src/lib/components/work-packages/table/work-packages-modus-table.component.html",
+        "libs/fabui-design/work-packages/feature/src/lib/components/work-packages/table/work-packages-table.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "work-packages-create-dropdown",
+      "functionality": "3d model",
+      "currentIcon": "3d_model",
+      "selectedIcon": "cube",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/work-packages/feature/src/lib/components/work-packages/create-dropdown/work-package-create-dropdown.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "work-packages-create-dropdown",
+      "functionality": "Add",
+      "currentIcon": "add",
+      "selectedIcon": "plus",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/work-packages/feature/src/lib/components/work-packages/create-dropdown/work-package-create-dropdown.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "work-packages-create-dropdown",
+      "functionality": "Arrow back",
+      "currentIcon": "arrow_back",
+      "selectedIcon": "arrow-left",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/work-packages/feature/src/lib/components/work-packages/create-dropdown/work-package-create-dropdown.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "work-packages-create-dropdown",
+      "functionality": "Calendar",
+      "currentIcon": "calendar",
+      "selectedIcon": "calendar",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/work-packages/feature/src/lib/components/work-packages/create-dropdown/work-package-create-dropdown.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "work-packages-create-dropdown",
+      "functionality": "Close",
+      "currentIcon": "close",
+      "selectedIcon": "x",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/work-packages/feature/src/lib/components/work-packages/create-dropdown/work-package-create-dropdown.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "work-packages-create-dropdown",
+      "functionality": "Document",
+      "currentIcon": "document",
+      "selectedIcon": "file",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/work-packages/feature/src/lib/components/work-packages/create-dropdown/work-package-create-dropdown.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "work-packages-create-dropdown",
+      "functionality": "Info",
+      "currentIcon": "info",
+      "selectedIcon": "info",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/work-packages/feature/src/lib/components/work-packages/create-dropdown/work-package-create-dropdown.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "work-packages-create-dropdown",
+      "functionality": "Label",
+      "currentIcon": "label",
+      "selectedIcon": "tag",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/work-packages/feature/src/lib/components/work-packages/create-dropdown/work-package-create-dropdown.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "work-packages-create-dropdown",
+      "functionality": "Sync",
+      "currentIcon": "sync",
+      "selectedIcon": "arrows-clockwise",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/work-packages/feature/src/lib/components/work-packages/create-dropdown/work-package-create-dropdown.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "work-packages-create-dropdown",
+      "functionality": "Tag",
+      "currentIcon": "tag",
+      "selectedIcon": "tag",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/work-packages/feature/src/lib/components/work-packages/create-dropdown/work-package-create-dropdown.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "work-packages-create-dropdown",
+      "functionality": "Warning",
+      "currentIcon": "warning",
+      "selectedIcon": "warning",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/work-packages/feature/src/lib/components/work-packages/create-dropdown/work-package-create-dropdown.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "work-packages-status-models",
+      "functionality": "Check circle",
+      "currentIcon": "check_circle",
+      "selectedIcon": "check-circle",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/work-packages/data-access/src/lib/models/work-package.model.ts"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "work-packages-status-models",
+      "functionality": "Edit",
+      "currentIcon": "edit",
+      "selectedIcon": "pencil",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/work-packages/data-access/src/lib/models/work-package.model.ts"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "work-packages-status-models",
+      "functionality": "Pause circle",
+      "currentIcon": "pause_circle",
+      "selectedIcon": "pause-circle",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/work-packages/data-access/src/lib/models/work-package.model.ts"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "work-packages-status-models",
+      "functionality": "Play circle",
+      "currentIcon": "play_circle",
+      "selectedIcon": "play-circle",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/work-packages/data-access/src/lib/models/work-package.model.ts"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "work-packages-status-models",
+      "functionality": "Warning",
+      "currentIcon": "warning",
+      "selectedIcon": "warning",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/work-packages/data-access/src/lib/models/work-package.model.ts"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "settings-main",
+      "functionality": "Ai stars",
+      "currentIcon": "ai_stars",
+      "selectedIcon": "sparkle",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/settings/feature/src/lib/settings.component.ts"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "settings-main",
+      "functionality": "Api",
+      "currentIcon": "api",
+      "selectedIcon": "plug",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/settings/feature/src/lib/settings.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "settings-main",
+      "functionality": "Auto awesome",
+      "currentIcon": "auto_awesome",
+      "selectedIcon": "sparkle",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/settings/feature/src/lib/settings.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "settings-main",
+      "functionality": "Badge",
+      "currentIcon": "badge",
+      "selectedIcon": "identification-badge",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/settings/feature/src/lib/settings.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "settings-main",
+      "functionality": "Check circle",
+      "currentIcon": "check_circle",
+      "selectedIcon": "check-circle",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/settings/feature/src/lib/settings.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "settings-main",
+      "functionality": "Code",
+      "currentIcon": "code",
+      "selectedIcon": "code",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/settings/feature/src/lib/settings.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "settings-main",
+      "functionality": "Factory",
+      "currentIcon": "factory",
+      "selectedIcon": "factory",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/settings/feature/src/lib/settings.component.ts"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "settings-main",
+      "functionality": "Flag",
+      "currentIcon": "flag",
+      "selectedIcon": "flag",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/settings/feature/src/lib/settings.component.ts"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "settings-main",
+      "functionality": "Info",
+      "currentIcon": "info",
+      "selectedIcon": "info",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/settings/feature/src/lib/settings.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "settings-main",
+      "functionality": "Map markers",
+      "currentIcon": "map_markers",
+      "selectedIcon": "map-pin",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/settings/feature/src/lib/settings.component.ts"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "settings-main",
+      "functionality": "People",
+      "currentIcon": "people",
+      "selectedIcon": "users",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/settings/feature/src/lib/settings.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "settings-main",
+      "functionality": "Person",
+      "currentIcon": "person",
+      "selectedIcon": "user",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/settings/feature/src/lib/settings.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "settings-main",
+      "functionality": "Schedule",
+      "currentIcon": "schedule",
+      "selectedIcon": "clock",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/settings/feature/src/lib/settings.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "settings-main",
+      "functionality": "School",
+      "currentIcon": "school",
+      "selectedIcon": "graduation-cap",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/settings/feature/src/lib/settings.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "settings-main",
+      "functionality": "Settings",
+      "currentIcon": "settings",
+      "selectedIcon": "gear",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/settings/feature/src/lib/settings.component.ts"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "settings-main",
+      "functionality": "Settings suggest",
+      "currentIcon": "settings_suggest",
+      "selectedIcon": "gear-six",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/settings/feature/src/lib/settings.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "settings-main",
+      "functionality": "Tune",
+      "currentIcon": "tune",
+      "selectedIcon": "sliders",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/settings/feature/src/lib/settings.component.ts"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "settings-main",
+      "functionality": "User permissions",
+      "currentIcon": "user_permissions",
+      "selectedIcon": "user-gear",
+      "selectedFrom": "alternative",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/settings/feature/src/lib/settings.component.html",
+        "libs/fabui-design/settings/feature/src/lib/settings.component.ts"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "settings-main",
+      "functionality": "Verified",
+      "currentIcon": "verified",
+      "selectedIcon": "shield-check",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/settings/feature/src/lib/settings.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "settings-tags",
+      "functionality": "Account tree",
+      "currentIcon": "account_tree",
+      "selectedIcon": "tree-structure",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/settings/feature/src/lib/settings-tags.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "settings-tags",
+      "functionality": "Bar chart",
+      "currentIcon": "bar_chart",
+      "selectedIcon": "chart-bar",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/settings/feature/src/lib/settings-tags.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "settings-tags",
+      "functionality": "Category",
+      "currentIcon": "category",
+      "selectedIcon": "folder-simple",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/settings/feature/src/lib/settings-tags.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "settings-tags",
+      "functionality": "Check circle",
+      "currentIcon": "check_circle",
+      "selectedIcon": "check-circle",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/settings/feature/src/lib/settings-tags.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "settings-tags",
+      "functionality": "Close",
+      "currentIcon": "close",
+      "selectedIcon": "x",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/settings/feature/src/lib/settings-tags.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "settings-tags",
+      "functionality": "Delete",
+      "currentIcon": "delete",
+      "selectedIcon": "trash",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/settings/feature/src/lib/settings-tags.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "settings-tags",
+      "functionality": "Delete sweep",
+      "currentIcon": "delete_sweep",
+      "selectedIcon": "trash",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/settings/feature/src/lib/settings-tags.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "settings-tags",
+      "functionality": "Filter alt",
+      "currentIcon": "filter_alt",
+      "selectedIcon": "funnel",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/settings/feature/src/lib/settings-tags.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "settings-tags",
+      "functionality": "Info",
+      "currentIcon": "info",
+      "selectedIcon": "info",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/settings/feature/src/lib/settings-tags.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "settings-tags",
+      "functionality": "Line graph",
+      "currentIcon": "line_graph",
+      "selectedIcon": "chart-line",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/settings/feature/src/lib/settings-tags.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "settings-tags",
+      "functionality": "Local offer",
+      "currentIcon": "local_offer",
+      "selectedIcon": "tag",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/settings/feature/src/lib/settings-tags.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "settings-tags",
+      "functionality": "Map marker",
+      "currentIcon": "map_marker",
+      "selectedIcon": "map-pin",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/settings/feature/src/lib/settings-tags.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "settings-tags",
+      "functionality": "Pencil",
+      "currentIcon": "pencil",
+      "selectedIcon": "pencil",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/settings/feature/src/lib/settings-tags.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "settings-tags",
+      "functionality": "Person",
+      "currentIcon": "person",
+      "selectedIcon": "user",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/settings/feature/src/lib/settings-tags.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "settings-tags",
+      "functionality": "Public",
+      "currentIcon": "public",
+      "selectedIcon": "globe",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/settings/feature/src/lib/settings-tags.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "settings-tags",
+      "functionality": "Remove circle",
+      "currentIcon": "remove_circle",
+      "selectedIcon": "minus-circle",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/settings/feature/src/lib/settings-tags.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "settings-tags",
+      "functionality": "Schedule",
+      "currentIcon": "schedule",
+      "selectedIcon": "clock",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/settings/feature/src/lib/settings-tags.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "settings-tags",
+      "functionality": "Tag",
+      "currentIcon": "tag",
+      "selectedIcon": "tag",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/settings/feature/src/lib/settings-tags.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "settings-team-members",
+      "functionality": "Badge",
+      "currentIcon": "badge",
+      "selectedIcon": "identification-badge",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/settings/feature/src/lib/settings-team-members.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "settings-team-members",
+      "functionality": "Build",
+      "currentIcon": "build",
+      "selectedIcon": "wrench",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/settings/feature/src/lib/settings-team-members.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "settings-team-members",
+      "functionality": "Email",
+      "currentIcon": "email",
+      "selectedIcon": "envelope",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/settings/feature/src/lib/settings-team-members.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "settings-team-members",
+      "functionality": "Factory",
+      "currentIcon": "factory",
+      "selectedIcon": "factory",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/settings/feature/src/lib/settings-team-members.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "settings-team-members",
+      "functionality": "Info",
+      "currentIcon": "info",
+      "selectedIcon": "info",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/settings/feature/src/lib/settings-team-members.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "settings-team-members",
+      "functionality": "People",
+      "currentIcon": "people",
+      "selectedIcon": "users",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/settings/feature/src/lib/settings-team-members.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "settings-team-members",
+      "functionality": "Phone",
+      "currentIcon": "phone",
+      "selectedIcon": "phone",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/settings/feature/src/lib/settings-team-members.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "settings-team-members",
+      "functionality": "Schedule",
+      "currentIcon": "schedule",
+      "selectedIcon": "clock",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/settings/feature/src/lib/settings-team-members.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "settings-team-members",
+      "functionality": "Work",
+      "currentIcon": "work",
+      "selectedIcon": "briefcase",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/settings/feature/src/lib/settings-team-members.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "settings-shop-structure",
+      "functionality": "Add",
+      "currentIcon": "add",
+      "selectedIcon": "plus",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/settings/feature/src/lib/settings-shop-structure.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "settings-shop-structure",
+      "functionality": "Category",
+      "currentIcon": "category",
+      "selectedIcon": "folder-simple",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/settings/feature/src/lib/settings-shop-structure.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "settings-shop-structure",
+      "functionality": "Check",
+      "currentIcon": "check",
+      "selectedIcon": "check",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/settings/feature/src/lib/settings-shop-structure.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "settings-shop-structure",
+      "functionality": "Close",
+      "currentIcon": "close",
+      "selectedIcon": "x",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/settings/feature/src/lib/settings-shop-structure.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "settings-shop-structure",
+      "functionality": "Color palette",
+      "currentIcon": "color_palette",
+      "selectedIcon": "palette",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/settings/feature/src/lib/settings-shop-structure.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "settings-shop-structure",
+      "functionality": "Delete",
+      "currentIcon": "delete",
+      "selectedIcon": "trash",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/settings/feature/src/lib/settings-shop-structure.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "settings-shop-structure",
+      "functionality": "Drag indicator",
+      "currentIcon": "drag_indicator",
+      "selectedIcon": "dots-six-vertical",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/settings/feature/src/lib/settings-shop-structure.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "settings-shop-structure",
+      "functionality": "Warehouse",
+      "currentIcon": "warehouse",
+      "selectedIcon": "warehouse",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/settings/feature/src/lib/settings-shop-structure.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "settings-shop-structure",
+      "functionality": "Warning",
+      "currentIcon": "warning",
+      "selectedIcon": "warning",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/settings/feature/src/lib/settings-shop-structure.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "settings-routing-rules",
+      "functionality": "Arrow right",
+      "currentIcon": "arrow_right",
+      "selectedIcon": "arrow-right",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/settings/feature/src/lib/settings-routing-rules.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "settings-routing-rules",
+      "functionality": "Delete",
+      "currentIcon": "delete",
+      "selectedIcon": "trash",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/settings/feature/src/lib/settings-routing-rules.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "settings-routing-rules",
+      "functionality": "Route",
+      "currentIcon": "route",
+      "selectedIcon": "path",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/settings/feature/src/lib/settings-routing-rules.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "settings-templates",
+      "functionality": "Description",
+      "currentIcon": "description",
+      "selectedIcon": "file-text",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/settings/feature/src/lib/settings-templates.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "settings-templates",
+      "functionality": "Person",
+      "currentIcon": "person",
+      "selectedIcon": "user",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/settings/feature/src/lib/settings-templates.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "settings-templates",
+      "functionality": "Schedule",
+      "currentIcon": "schedule",
+      "selectedIcon": "clock",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/settings/feature/src/lib/settings-templates.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "settings-tag-storybook",
+      "functionality": "Add",
+      "currentIcon": "add",
+      "selectedIcon": "plus",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/settings/feature/src/lib/settings-tag-storybook.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "settings-tag-storybook",
+      "functionality": "Autorenew",
+      "currentIcon": "autorenew",
+      "selectedIcon": "arrows-clockwise",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/settings/feature/src/lib/settings-tag-storybook.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "settings-tag-storybook",
+      "functionality": "Check circle",
+      "currentIcon": "check_circle",
+      "selectedIcon": "check-circle",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/settings/feature/src/lib/settings-tag-storybook.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "settings-tag-storybook",
+      "functionality": "Close",
+      "currentIcon": "close",
+      "selectedIcon": "x",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/settings/feature/src/lib/settings-tag-storybook.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "settings-tag-storybook",
+      "functionality": "File download",
+      "currentIcon": "file_download",
+      "selectedIcon": "file-arrow-down",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/settings/feature/src/lib/settings-tag-storybook.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "settings-tag-storybook",
+      "functionality": "Filter list",
+      "currentIcon": "filter_list",
+      "selectedIcon": "funnel",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/settings/feature/src/lib/settings-tag-storybook.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "settings-tag-storybook",
+      "functionality": "Flag",
+      "currentIcon": "flag",
+      "selectedIcon": "flag",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/settings/feature/src/lib/settings-tag-storybook.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "settings-tag-storybook",
+      "functionality": "Location on",
+      "currentIcon": "location_on",
+      "selectedIcon": "map-pin-area",
+      "selectedFrom": "alternative",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/settings/feature/src/lib/settings-tag-storybook.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "settings-tag-storybook",
+      "functionality": "Map marker",
+      "currentIcon": "map_marker",
+      "selectedIcon": "map-pin",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/settings/feature/src/lib/settings-tag-storybook.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "settings-tag-storybook",
+      "functionality": "Person",
+      "currentIcon": "person",
+      "selectedIcon": "user",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/settings/feature/src/lib/settings-tag-storybook.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "settings-tag-storybook",
+      "functionality": "Rate review",
+      "currentIcon": "rate_review",
+      "selectedIcon": "star",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/settings/feature/src/lib/settings-tag-storybook.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "settings-tag-storybook",
+      "functionality": "Schedule",
+      "currentIcon": "schedule",
+      "selectedIcon": "clock",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/settings/feature/src/lib/settings-tag-storybook.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "settings-tag-storybook",
+      "functionality": "Share",
+      "currentIcon": "share",
+      "selectedIcon": "share",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/settings/feature/src/lib/settings-tag-storybook.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "shared-card",
+      "functionality": "Build",
+      "currentIcon": "build",
+      "selectedIcon": "wrench",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/work-packages/feature/src/lib/components/work-packages/card/work-package-card.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "shared-card",
+      "functionality": "Calendar clock",
+      "currentIcon": "calendar_clock",
+      "selectedIcon": "clock",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/shared/feature/src/lib/components/card/card.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "shared-card",
+      "functionality": "Calendar today",
+      "currentIcon": "calendar_today",
+      "selectedIcon": "calendar",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/work-packages/feature/src/lib/components/work-packages/card/work-package-card.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "shared-card",
+      "functionality": "Call split",
+      "currentIcon": "call_split",
+      "selectedIcon": "call-split",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/work-packages/feature/src/lib/components/work-packages/card/work-package-card.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "shared-card",
+      "functionality": "Check circle",
+      "currentIcon": "check_circle",
+      "selectedIcon": "check-circle",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/shared/feature/src/lib/components/card/card.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "shared-card",
+      "functionality": "Cube",
+      "currentIcon": "cube",
+      "selectedIcon": "cube",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/shared/feature/src/lib/components/card/card.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "shared-card",
+      "functionality": "Expand more",
+      "currentIcon": "expand_more",
+      "selectedIcon": "caret-down",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/work-packages/feature/src/lib/components/work-packages/card/work-package-card.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "shared-card",
+      "functionality": "Hard hat",
+      "currentIcon": "hard_hat",
+      "selectedIcon": "hard-hat",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/shared/feature/src/lib/components/card/card.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "shared-card",
+      "functionality": "Map marker",
+      "currentIcon": "map_marker",
+      "selectedIcon": "map-pin",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/shared/feature/src/lib/components/card/card.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "shared-card",
+      "functionality": "Merge",
+      "currentIcon": "merge",
+      "selectedIcon": "git-merge",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/work-packages/feature/src/lib/components/work-packages/card/work-package-card.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "shared-card",
+      "functionality": "Package",
+      "currentIcon": "package",
+      "selectedIcon": "package",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/shared/feature/src/lib/components/card/card.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "shared-card",
+      "functionality": "Pencil",
+      "currentIcon": "pencil",
+      "selectedIcon": "pencil",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/shared/feature/src/lib/components/card/card.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "shared-card",
+      "functionality": "Person",
+      "currentIcon": "person",
+      "selectedIcon": "user",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/shared/feature/src/lib/components/card/card.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "shared-card",
+      "functionality": "Visibility on",
+      "currentIcon": "visibility_on",
+      "selectedIcon": "eye",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/shared/feature/src/lib/components/card/card.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "shared-modal",
+      "functionality": "Check circle",
+      "currentIcon": "check_circle",
+      "selectedIcon": "check-circle",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/work-packages/feature/src/lib/components/work-packages/modals/release-to-shop-modal.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "shared-modal",
+      "functionality": "Close",
+      "currentIcon": "close",
+      "selectedIcon": "x",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/shared/feature/src/lib/components/modal/modal.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "shared-modal",
+      "functionality": "Help",
+      "currentIcon": "help",
+      "selectedIcon": "question",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/work-packages/feature/src/lib/components/work-packages/modals/release-to-shop-modal.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "shared-modal",
+      "functionality": "Info",
+      "currentIcon": "info",
+      "selectedIcon": "info",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/work-packages/feature/src/lib/components/work-packages/modals/release-to-shop-modal.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "shared-modal",
+      "functionality": "Location on",
+      "currentIcon": "location_on",
+      "selectedIcon": "map-pin",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/work-packages/feature/src/lib/components/work-packages/modals/release-to-shop-modal.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "shared-modal",
+      "functionality": "Schedule",
+      "currentIcon": "schedule",
+      "selectedIcon": "clock",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/work-packages/feature/src/lib/components/work-packages/modals/release-to-shop-modal.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "shared-modal",
+      "functionality": "Warehouse",
+      "currentIcon": "warehouse",
+      "selectedIcon": "warehouse",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/work-packages/feature/src/lib/components/work-packages/modals/release-to-shop-modal.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "shared-side-panel",
+      "functionality": "Close fullscreen",
+      "currentIcon": "close_fullscreen",
+      "selectedIcon": "arrows-in",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/shared/feature/src/lib/components/custom-panels/side-panel/side-panel.component.ts"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "shared-side-panel",
+      "functionality": "Window dock undock",
+      "currentIcon": "window_dock_undock",
+      "selectedIcon": "browsers",
+      "selectedFrom": "alternative",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/shared/feature/src/lib/components/custom-panels/side-panel/side-panel.component.ts"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "shared-filter-panel",
+      "functionality": "Delete",
+      "currentIcon": "delete",
+      "selectedIcon": "trash",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/shared/feature/src/lib/components/filter-panel/filter-presets/filter-presets.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "shared-filter-panel",
+      "functionality": "Filter",
+      "currentIcon": "filter",
+      "selectedIcon": "funnel",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/shared/feature/src/lib/components/filter-panel/active-filters-bar/active-filters-bar.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "shared-filter-panel",
+      "functionality": "Save",
+      "currentIcon": "save",
+      "selectedIcon": "floppy-disk",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/shared/feature/src/lib/components/filter-panel/filter-presets/filter-presets.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "shared-status-badges",
+      "functionality": "Autorenew",
+      "currentIcon": "autorenew",
+      "selectedIcon": "arrows-clockwise",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/shared/feature/src/lib/components/tag-badge/status-chip.component.ts"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "shared-status-badges",
+      "functionality": "Block",
+      "currentIcon": "block",
+      "selectedIcon": "prohibit",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/shared/feature/src/lib/components/tag-badge/status-chip.component.ts"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "shared-status-badges",
+      "functionality": "Cancel",
+      "currentIcon": "cancel",
+      "selectedIcon": "x-circle",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/shared/feature/src/lib/components/tag-badge/status-chip.component.ts"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "shared-status-badges",
+      "functionality": "Check circle",
+      "currentIcon": "check_circle",
+      "selectedIcon": "check-circle",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/shared/feature/src/lib/components/tag-badge/status-chip.component.ts"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "shared-status-badges",
+      "functionality": "Error",
+      "currentIcon": "error",
+      "selectedIcon": "x-circle",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/shared/feature/src/lib/components/tag-badge/status-chip.component.ts"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "shared-status-badges",
+      "functionality": "Info",
+      "currentIcon": "info",
+      "selectedIcon": "info",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/shared/feature/src/lib/components/tag-badge/status-chip.component.ts"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "shared-status-badges",
+      "functionality": "Map marker",
+      "currentIcon": "map_marker",
+      "selectedIcon": "map-pin",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/shared/feature/src/lib/components/tag-badge/tag-badge.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "shared-status-badges",
+      "functionality": "Pause circle",
+      "currentIcon": "pause_circle",
+      "selectedIcon": "pause-circle",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/shared/feature/src/lib/components/tag-badge/status-chip.component.ts"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "shared-status-badges",
+      "functionality": "Rate review",
+      "currentIcon": "rate_review",
+      "selectedIcon": "star",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/shared/feature/src/lib/components/tag-badge/status-chip.component.ts"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "shared-status-badges",
+      "functionality": "Schedule",
+      "currentIcon": "schedule",
+      "selectedIcon": "clock",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/shared/feature/src/lib/components/tag-badge/status-chip.component.ts"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "focus-mode",
+      "functionality": "Arrow back",
+      "currentIcon": "arrow_back",
+      "selectedIcon": "arrow-left",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/focus/feature/src/lib/components/focus/focus.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "focus-mode",
+      "functionality": "Bolt",
+      "currentIcon": "bolt",
+      "selectedIcon": "<i-class=\"modus-icon-lightning\"></i>",
+      "selectedFrom": "custom",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/focus/feature/src/lib/components/focus/focus.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "focus-mode",
+      "functionality": "Chevron left",
+      "currentIcon": "chevron_left",
+      "selectedIcon": "caret-left",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/focus/feature/src/lib/components/focus/focus.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "focus-mode",
+      "functionality": "Clipboard planning",
+      "currentIcon": "clipboard_planning",
+      "selectedIcon": "list-bullets",
+      "selectedFrom": "alternative",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/focus/feature/src/lib/components/focus/focus.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "focus-mode",
+      "functionality": "Settings",
+      "currentIcon": "settings",
+      "selectedIcon": "gear",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/focus/feature/src/lib/components/focus/focus.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "viewer-3d-shell",
+      "functionality": "Arrow back",
+      "currentIcon": "arrow_back",
+      "selectedIcon": "arrow-left",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/viewer-3d/feature/src/lib/viewer-3d.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "viewer-3d-shell",
+      "functionality": "Cube",
+      "currentIcon": "cube",
+      "selectedIcon": "cube",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/viewer-3d/feature/src/lib/viewer-3d.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "viewer-3d-shell",
+      "functionality": "Master data",
+      "currentIcon": "master_data",
+      "selectedIcon": "database",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/viewer-3d/feature/src/lib/viewer-3d.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "viewer-3d-shell",
+      "functionality": "Settings",
+      "currentIcon": "settings",
+      "selectedIcon": "gear",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/viewer-3d/feature/src/lib/viewer-3d.component.ts"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "viewer-3d-shell",
+      "functionality": "Sync",
+      "currentIcon": "sync",
+      "selectedIcon": "arrows-clockwise",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/viewer-3d/feature/src/lib/viewer-3d.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "viewer-3d-shell",
+      "functionality": "Visibility off",
+      "currentIcon": "visibility_off",
+      "selectedIcon": "eye-slash",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/viewer-3d/feature/src/lib/viewer-3d.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "viewer-shortcuts-overlay",
+      "functionality": "Keyboard",
+      "currentIcon": "keyboard",
+      "selectedIcon": "keyboard",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/viewer-3d/feature/src/lib/components/viewer-shortcuts-overlay/viewer-shortcuts-overlay.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "viewer-element-suggestion-overlay",
+      "functionality": "Arrow left",
+      "currentIcon": "arrow_left",
+      "selectedIcon": "arrow-left",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/viewer-3d/feature/src/lib/components/element-suggestion-overlay/element-suggestion-overlay.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "viewer-element-suggestion-overlay",
+      "functionality": "Arrow right",
+      "currentIcon": "arrow_right",
+      "selectedIcon": "arrow-right",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/viewer-3d/feature/src/lib/components/element-suggestion-overlay/element-suggestion-overlay.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "viewer-element-suggestion-overlay",
+      "functionality": "Close",
+      "currentIcon": "close",
+      "selectedIcon": "x",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/viewer-3d/feature/src/lib/components/element-suggestion-overlay/element-suggestion-overlay.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "viewer-element-suggestion-overlay",
+      "functionality": "Cursor",
+      "currentIcon": "cursor",
+      "selectedIcon": "cursor",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/viewer-3d/feature/src/lib/components/element-suggestion-overlay/element-suggestion-overlay.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "viewer-element-suggestion-overlay",
+      "functionality": "Polygon line tool",
+      "currentIcon": "polygon_line_tool",
+      "selectedIcon": "polygon",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/viewer-3d/feature/src/lib/components/element-suggestion-overlay/element-suggestion-overlay.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "viewer-assembly-panel",
+      "functionality": "Account tree",
+      "currentIcon": "account_tree",
+      "selectedIcon": "tree-structure",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/viewer-3d/feature/src/lib/components/assembly-panel/assembly-panel.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "viewer-assembly-panel",
+      "functionality": "Check circle",
+      "currentIcon": "check_circle",
+      "selectedIcon": "check-circle",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/viewer-3d/feature/src/lib/components/assembly-panel/assembly-panel.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "viewer-assembly-panel",
+      "functionality": "Filter center focus",
+      "currentIcon": "filter_center_focus",
+      "selectedIcon": "cube-focus",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/viewer-3d/feature/src/lib/components/assembly-panel/assembly-panel.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "viewer-assembly-panel",
+      "functionality": "Highlight",
+      "currentIcon": "highlight",
+      "selectedIcon": "highlighter",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/viewer-3d/feature/src/lib/components/assembly-panel/assembly-panel.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "viewer-assembly-panel",
+      "functionality": "Inventory 2",
+      "currentIcon": "inventory_2",
+      "selectedIcon": "archive",
+      "selectedFrom": "alternative",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/viewer-3d/feature/src/lib/components/assembly-panel/assembly-panel.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "viewer-assembly-panel",
+      "functionality": "Label",
+      "currentIcon": "label",
+      "selectedIcon": "tag",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/viewer-3d/feature/src/lib/components/assembly-panel/assembly-panel.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "viewer-assembly-panel",
+      "functionality": "Touch app",
+      "currentIcon": "touch_app",
+      "selectedIcon": "hand-pointing",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/viewer-3d/feature/src/lib/components/assembly-panel/assembly-panel.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "viewer-assembly-panel",
+      "functionality": "Visibility",
+      "currentIcon": "visibility",
+      "selectedIcon": "eye",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/viewer-3d/feature/src/lib/components/assembly-panel/assembly-panel.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "viewer-mode-settings-dropdown",
+      "functionality": "Settings",
+      "currentIcon": "settings",
+      "selectedIcon": "gear",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/viewer-3d/feature/src/lib/components/model-panel/mode-settings-dropdown/mode-settings-dropdown.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "viewer-model-panel-content",
+      "functionality": "Info",
+      "currentIcon": "info",
+      "selectedIcon": "info",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/viewer-3d/feature/src/lib/components/model-panel/model-panel-content/model-panel-content.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "viewer-model-panel-content",
+      "functionality": "Warning",
+      "currentIcon": "warning",
+      "selectedIcon": "warning",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/viewer-3d/feature/src/lib/components/model-panel/model-panel-content/model-panel-content.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "viewer-model-panel-assemblies-tab",
+      "functionality": "Add",
+      "currentIcon": "add",
+      "selectedIcon": "plus",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/viewer-3d/feature/src/lib/components/model-panel/assemblies-tab/assemblies-tab.component.html",
+        "libs/fabui-design/viewer-3d/feature/src/lib/components/model-panel/assemblies-tab/components/assembly-form/assembly-form.component.html",
+        "libs/fabui-design/viewer-3d/feature/src/lib/components/model-panel/assemblies-tab/components/materials-section/materials-section.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "viewer-model-panel-assemblies-tab",
+      "functionality": "Bolt",
+      "currentIcon": "bolt",
+      "selectedIcon": "<i-class=\"modus-icon-lightning\"></i>",
+      "selectedFrom": "custom",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/viewer-3d/feature/src/lib/components/model-panel/assemblies-tab/components/assembly-list/assembly-list.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "viewer-model-panel-assemblies-tab",
+      "functionality": "Cancel circle",
+      "currentIcon": "cancel_circle",
+      "selectedIcon": "x-circle",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/viewer-3d/feature/src/lib/components/model-panel/assemblies-tab/components/assembly-list/assembly-list.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "viewer-model-panel-assemblies-tab",
+      "functionality": "Category",
+      "currentIcon": "category",
+      "selectedIcon": "folder-simple",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/viewer-3d/feature/src/lib/components/model-panel/assemblies-tab/components/materials-section/materials-section.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "viewer-model-panel-assemblies-tab",
+      "functionality": "Check",
+      "currentIcon": "check",
+      "selectedIcon": "check",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/viewer-3d/feature/src/lib/components/model-panel/assemblies-tab/components/batch-mode/batch-mode.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "viewer-model-panel-assemblies-tab",
+      "functionality": "Check circle",
+      "currentIcon": "check_circle",
+      "selectedIcon": "check-circle",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/viewer-3d/feature/src/lib/components/model-panel/assemblies-tab/assemblies-tab.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "viewer-model-panel-assemblies-tab",
+      "functionality": "Close",
+      "currentIcon": "close",
+      "selectedIcon": "x",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/viewer-3d/feature/src/lib/components/model-panel/assemblies-tab/components/batch-mode/batch-mode.component.html",
+        "libs/fabui-design/viewer-3d/feature/src/lib/components/model-panel/assemblies-tab/components/selection-section/selection-section.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "viewer-model-panel-assemblies-tab",
+      "functionality": "Cursor",
+      "currentIcon": "cursor",
+      "selectedIcon": "cursor",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/viewer-3d/feature/src/lib/components/model-panel/assemblies-tab/components/selection-section/selection-section.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "viewer-model-panel-assemblies-tab",
+      "functionality": "Delete",
+      "currentIcon": "delete",
+      "selectedIcon": "trash",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/viewer-3d/feature/src/lib/components/model-panel/assemblies-tab/components/assembly-list/assembly-list-item.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "viewer-model-panel-assemblies-tab",
+      "functionality": "Expand",
+      "currentIcon": "expand",
+      "selectedIcon": "arrows-out",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/viewer-3d/feature/src/lib/components/model-panel/assemblies-tab/components/assembly-list/assembly-list-item.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "viewer-model-panel-assemblies-tab",
+      "functionality": "Hand",
+      "currentIcon": "hand",
+      "selectedIcon": "hand",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/viewer-3d/feature/src/lib/components/model-panel/assemblies-tab/components/selection-section/selection-section.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "viewer-model-panel-assemblies-tab",
+      "functionality": "Info outline",
+      "currentIcon": "info_outline",
+      "selectedIcon": "info",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/viewer-3d/feature/src/lib/components/model-panel/assemblies-tab/components/assembly-form/assembly-form.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "viewer-model-panel-assemblies-tab",
+      "functionality": "Inventory 2",
+      "currentIcon": "inventory_2",
+      "selectedIcon": "archive",
+      "selectedFrom": "alternative",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/viewer-3d/feature/src/lib/components/model-panel/assemblies-tab/components/materials-section/materials-section.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "viewer-model-panel-assemblies-tab",
+      "functionality": "Label",
+      "currentIcon": "label",
+      "selectedIcon": "tag",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/viewer-3d/feature/src/lib/components/model-panel/assemblies-tab/components/assembly-form/assembly-form.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "viewer-model-panel-assemblies-tab",
+      "functionality": "Layer",
+      "currentIcon": "layer",
+      "selectedIcon": "stack",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/viewer-3d/feature/src/lib/components/model-panel/assemblies-tab/components/assembly-list/assembly-list-item.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "viewer-model-panel-assemblies-tab",
+      "functionality": "Pencil",
+      "currentIcon": "pencil",
+      "selectedIcon": "pencil",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/viewer-3d/feature/src/lib/components/model-panel/assemblies-tab/components/assembly-list/assembly-list-item.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "viewer-model-panel-assemblies-tab",
+      "functionality": "Save",
+      "currentIcon": "save",
+      "selectedIcon": "floppy-disk",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/viewer-3d/feature/src/lib/components/model-panel/assemblies-tab/components/assembly-form/assembly-form.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "viewer-model-panel-assemblies-tab",
+      "functionality": "Sync",
+      "currentIcon": "sync",
+      "selectedIcon": "arrows-clockwise",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/viewer-3d/feature/src/lib/components/model-panel/assemblies-tab/components/assembly-form/assembly-form.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "viewer-model-panel-assemblies-tab",
+      "functionality": "Warning",
+      "currentIcon": "warning",
+      "selectedIcon": "warning",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/viewer-3d/feature/src/lib/components/model-panel/assemblies-tab/assemblies-tab.component.html",
+        "libs/fabui-design/viewer-3d/feature/src/lib/components/model-panel/assemblies-tab/components/assembly-form/assembly-form.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "viewer-model-panel-models-tab",
+      "functionality": "Cloud upload",
+      "currentIcon": "cloud_upload",
+      "selectedIcon": "cloud-arrow-up",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/viewer-3d/feature/src/lib/components/model-panel/models-tab/models-tab.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "viewer-model-panel-models-tab",
+      "functionality": "More vertical",
+      "currentIcon": "more_vertical",
+      "selectedIcon": "dots-three-vertical",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/viewer-3d/feature/src/lib/components/model-panel/models-tab/models-tab.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "viewer-model-panel-models-tab",
+      "functionality": "Refresh",
+      "currentIcon": "refresh",
+      "selectedIcon": "arrow-clockwise",
+      "selectedFrom": "alternative",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/viewer-3d/feature/src/lib/components/model-panel/models-tab/models-tab.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "viewer-model-panel-models-tab",
+      "functionality": "Update",
+      "currentIcon": "update",
+      "selectedIcon": "arrows-clockwise",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/viewer-3d/feature/src/lib/components/model-panel/models-tab/models-tab.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "viewer-model-panel-models-tab",
+      "functionality": "Upload",
+      "currentIcon": "upload",
+      "selectedIcon": "upload",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/viewer-3d/feature/src/lib/components/model-panel/models-tab/models-tab.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "viewer-model-panel-models-tab",
+      "functionality": "Visibility off",
+      "currentIcon": "visibility_off",
+      "selectedIcon": "eye-slash",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/viewer-3d/feature/src/lib/components/model-panel/models-tab/models-tab.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "viewer-model-panel-filters-tab",
+      "functionality": "Filter",
+      "currentIcon": "filter",
+      "selectedIcon": "funnel",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/viewer-3d/feature/src/lib/components/model-panel/filters-tab/active-filters-bar/active-filters-bar.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "viewer-model-panel-filters-tab",
+      "functionality": "Filter list",
+      "currentIcon": "filter_list",
+      "selectedIcon": "funnel-simple",
+      "selectedFrom": "alternative",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/viewer-3d/feature/src/lib/components/model-panel/filters-tab/filters-tab.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "viewer-model-panel-bom-tab",
+      "functionality": "Error outline",
+      "currentIcon": "error_outline",
+      "selectedIcon": "x-circle",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/viewer-3d/feature/src/lib/components/model-panel/bom-tab/bom-tab.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "viewer-model-panel-bom-tab",
+      "functionality": "List alt",
+      "currentIcon": "list_alt",
+      "selectedIcon": "list-bullets",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/viewer-3d/feature/src/lib/components/model-panel/bom-tab/bom-tab.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "viewer-model-panel-bom-tab",
+      "functionality": "Refresh",
+      "currentIcon": "refresh",
+      "selectedIcon": "arrow-clockwise",
+      "selectedFrom": "alternative",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/viewer-3d/feature/src/lib/components/model-panel/bom-tab/bom-tab.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "viewer-model-panel-appearance-tab",
+      "functionality": "Info outlined",
+      "currentIcon": "info_outlined",
+      "selectedIcon": "info",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/viewer-3d/feature/src/lib/components/model-panel/appearance-tab/appearance-tab.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "viewer-model-panel-appearance-tab",
+      "functionality": "Label",
+      "currentIcon": "label",
+      "selectedIcon": "tag",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/viewer-3d/feature/src/lib/components/model-panel/appearance-tab/appearance-tab.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "viewer-model-panel-appearance-tab",
+      "functionality": "Straighten",
+      "currentIcon": "straighten",
+      "selectedIcon": "ruler",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/viewer-3d/feature/src/lib/components/model-panel/appearance-tab/appearance-tab.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "viewer-model-panel-appearance-tab",
+      "functionality": "Visibility",
+      "currentIcon": "visibility",
+      "selectedIcon": "eye",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/viewer-3d/feature/src/lib/components/model-panel/appearance-tab/appearance-tab.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "viewer-bom-grid",
+      "functionality": "Add circle",
+      "currentIcon": "add_circle",
+      "selectedIcon": "plus-circle",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/viewer-3d/feature/src/lib/components/bom-panel/bom-grid/bom-grid.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "viewer-bom-grid",
+      "functionality": "Close",
+      "currentIcon": "close",
+      "selectedIcon": "x",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/viewer-3d/feature/src/lib/components/bom-panel/bom-grid/bom-grid.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "viewer-bom-grid",
+      "functionality": "Columns",
+      "currentIcon": "columns",
+      "selectedIcon": "columns",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/viewer-3d/feature/src/lib/components/bom-panel/bom-grid/bom-grid.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "viewer-bom-grid",
+      "functionality": "Description",
+      "currentIcon": "description",
+      "selectedIcon": "file-text",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/viewer-3d/feature/src/lib/components/bom-panel/bom-grid/bom-grid.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "viewer-bom-grid",
+      "functionality": "Download",
+      "currentIcon": "download",
+      "selectedIcon": "download",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/viewer-3d/feature/src/lib/components/bom-panel/bom-grid/bom-grid.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "viewer-bom-grid",
+      "functionality": "Filter list",
+      "currentIcon": "filter_list",
+      "selectedIcon": "funnel",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/viewer-3d/feature/src/lib/components/bom-panel/bom-grid/bom-grid.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "viewer-bom-grid",
+      "functionality": "Folder new",
+      "currentIcon": "folder_new",
+      "selectedIcon": "folder-plus",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/viewer-3d/feature/src/lib/components/bom-panel/bom-grid/bom-grid.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "viewer-bom-grid",
+      "functionality": "Visibility",
+      "currentIcon": "visibility",
+      "selectedIcon": "eye",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/viewer-3d/feature/src/lib/components/bom-panel/bom-grid/bom-grid.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "shared-ui-components-demo",
+      "functionality": "Add",
+      "currentIcon": "add",
+      "selectedIcon": "plus",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/shared/feature/src/lib/components/ui-components-demo/ui-components-demo.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "shared-ui-components-demo",
+      "functionality": "Apps",
+      "currentIcon": "apps",
+      "selectedIcon": "puzzle-piece",
+      "selectedFrom": "alternative",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/shared/feature/src/lib/components/ui-components-demo/ui-components-demo.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "shared-ui-components-demo",
+      "functionality": "Bar graph",
+      "currentIcon": "bar_graph",
+      "selectedIcon": "chart-bar",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/shared/feature/src/lib/components/ui-components-demo/ui-components-demo.component.ts"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "shared-ui-components-demo",
+      "functionality": "Check",
+      "currentIcon": "check",
+      "selectedIcon": "check",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/shared/feature/src/lib/components/ui-components-demo/ui-components-demo.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "shared-ui-components-demo",
+      "functionality": "Check circle",
+      "currentIcon": "check_circle",
+      "selectedIcon": "check-circle",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/shared/feature/src/lib/components/ui-components-demo/ui-components-demo.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "shared-ui-components-demo",
+      "functionality": "Clipboard",
+      "currentIcon": "clipboard",
+      "selectedIcon": "clipboard",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/shared/feature/src/lib/components/ui-components-demo/ui-components-demo.component.ts"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "shared-ui-components-demo",
+      "functionality": "Close",
+      "currentIcon": "close",
+      "selectedIcon": "x",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/shared/feature/src/lib/components/ui-components-demo/ui-components-demo.component.ts"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "shared-ui-components-demo",
+      "functionality": "Code",
+      "currentIcon": "code",
+      "selectedIcon": "code",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/shared/feature/src/lib/components/ui-components-demo/ui-components-demo.component.ts"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "shared-ui-components-demo",
+      "functionality": "Dashboard",
+      "currentIcon": "dashboard",
+      "selectedIcon": "chart-pie",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/shared/feature/src/lib/components/ui-components-demo/ui-components-demo.component.ts"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "shared-ui-components-demo",
+      "functionality": "Delete",
+      "currentIcon": "delete",
+      "selectedIcon": "trash",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/shared/feature/src/lib/components/ui-components-demo/ui-components-demo.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "shared-ui-components-demo",
+      "functionality": "Edit",
+      "currentIcon": "edit",
+      "selectedIcon": "pencil",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/shared/feature/src/lib/components/ui-components-demo/ui-components-demo.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "shared-ui-components-demo",
+      "functionality": "Error",
+      "currentIcon": "error",
+      "selectedIcon": "x-circle",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/shared/feature/src/lib/components/ui-components-demo/ui-components-demo.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "shared-ui-components-demo",
+      "functionality": "Filter",
+      "currentIcon": "filter",
+      "selectedIcon": "funnel",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/shared/feature/src/lib/components/ui-components-demo/ui-components-demo.component.html",
+        "libs/fabui-design/shared/feature/src/lib/components/ui-components-demo/ui-components-demo.component.ts"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "shared-ui-components-demo",
+      "functionality": "Folder project",
+      "currentIcon": "folder_project",
+      "selectedIcon": "folder",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/shared/feature/src/lib/components/ui-components-demo/ui-components-demo.component.ts"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "shared-ui-components-demo",
+      "functionality": "Heart",
+      "currentIcon": "heart",
+      "selectedIcon": "heart",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/shared/feature/src/lib/components/ui-components-demo/ui-components-demo.component.ts"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "shared-ui-components-demo",
+      "functionality": "Help",
+      "currentIcon": "help",
+      "selectedIcon": "question",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/shared/feature/src/lib/components/ui-components-demo/ui-components-demo.component.html",
+        "libs/fabui-design/shared/feature/src/lib/components/ui-components-demo/ui-components-demo.component.ts"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "shared-ui-components-demo",
+      "functionality": "Home",
+      "currentIcon": "home",
+      "selectedIcon": "house",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/shared/feature/src/lib/components/ui-components-demo/ui-components-demo.component.html",
+        "libs/fabui-design/shared/feature/src/lib/components/ui-components-demo/ui-components-demo.component.ts"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "shared-ui-components-demo",
+      "functionality": "Info",
+      "currentIcon": "info",
+      "selectedIcon": "info",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/shared/feature/src/lib/components/ui-components-demo/ui-components-demo.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "shared-ui-components-demo",
+      "functionality": "Layers",
+      "currentIcon": "layers",
+      "selectedIcon": "stack",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/shared/feature/src/lib/components/ui-components-demo/ui-components-demo.component.ts"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "shared-ui-components-demo",
+      "functionality": "Map pin",
+      "currentIcon": "map_pin",
+      "selectedIcon": "map-pin-area",
+      "selectedFrom": "alternative",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/shared/feature/src/lib/components/ui-components-demo/ui-components-demo.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "shared-ui-components-demo",
+      "functionality": "Menu",
+      "currentIcon": "menu",
+      "selectedIcon": "list",
+      "selectedFrom": "alternative",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/shared/feature/src/lib/components/ui-components-demo/ui-components-demo.component.ts"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "shared-ui-components-demo",
+      "functionality": "Notifications",
+      "currentIcon": "notifications",
+      "selectedIcon": "bell",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/shared/feature/src/lib/components/ui-components-demo/ui-components-demo.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "shared-ui-components-demo",
+      "functionality": "Person",
+      "currentIcon": "person",
+      "selectedIcon": "user",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/shared/feature/src/lib/components/ui-components-demo/ui-components-demo.component.html",
+        "libs/fabui-design/shared/feature/src/lib/components/ui-components-demo/ui-components-demo.component.ts"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "shared-ui-components-demo",
+      "functionality": "Refresh",
+      "currentIcon": "refresh",
+      "selectedIcon": "arrow-clockwise",
+      "selectedFrom": "alternative",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/shared/feature/src/lib/components/ui-components-demo/ui-components-demo.component.ts"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "shared-ui-components-demo",
+      "functionality": "Search",
+      "currentIcon": "search",
+      "selectedIcon": "magnifying-glass",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/shared/feature/src/lib/components/ui-components-demo/ui-components-demo.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "shared-ui-components-demo",
+      "functionality": "Settings",
+      "currentIcon": "settings",
+      "selectedIcon": "gear",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/shared/feature/src/lib/components/ui-components-demo/ui-components-demo.component.html",
+        "libs/fabui-design/shared/feature/src/lib/components/ui-components-demo/ui-components-demo.component.ts"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "shared-ui-components-demo",
+      "functionality": "Star",
+      "currentIcon": "star",
+      "selectedIcon": "star",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/shared/feature/src/lib/components/ui-components-demo/ui-components-demo.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "shared-ui-components-demo",
+      "functionality": "Tag",
+      "currentIcon": "tag",
+      "selectedIcon": "tag",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/shared/feature/src/lib/components/ui-components-demo/ui-components-demo.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "shared-ui-components-demo",
+      "functionality": "Visibility",
+      "currentIcon": "visibility",
+      "selectedIcon": "eye",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/shared/feature/src/lib/components/ui-components-demo/ui-components-demo.component.ts"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "shared-ui-components-demo",
+      "functionality": "Warning",
+      "currentIcon": "warning",
+      "selectedIcon": "warning",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/shared/feature/src/lib/components/ui-components-demo/ui-components-demo.component.html"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "shared-ui-components-demo",
+      "functionality": "Widgets",
+      "currentIcon": "widgets",
+      "selectedIcon": "puzzle-piece",
+      "selectedFrom": "recommended",
+      "usage": "",
+      "files": [
+        "libs/fabui-design/shared/feature/src/lib/components/ui-components-demo/ui-components-demo.component.ts"
+      ],
+      "notes": ""
+    },
+    {
+      "section": "fab-iframe-toolbar",
+      "functionality": "Fit to view (viewer)",
+      "currentIcon": "screen",
+      "selectedIcon": "desktop",
+      "selectedFrom": "explicit",
+      "usage": "@trimble/fab-3d-viewer toolbar (Cfe/MSe presets)",
+      "files": [],
+      "notes": "Matches existing `camera -> desktop` decision."
+    },
+    {
+      "section": "fab-iframe-toolbar",
+      "functionality": "Markup dropdown (viewer)",
+      "currentIcon": "pen",
+      "selectedIcon": "pen",
+      "selectedFrom": "explicit",
+      "usage": "@trimble/fab-3d-viewer toolbar (Cfe preset)",
+      "files": [],
+      "notes": ""
+    },
+    {
+      "section": "fab-iframe-toolbar",
+      "functionality": "Model transparency (viewer visibility dropdown)",
+      "currentIcon": "tc-icon-transparency",
+      "selectedIcon": "drop-half",
+      "selectedFrom": "explicit",
+      "usage": "@trimble/fab-3d-viewer — custom tc-icon id on modus-wc-icon name",
+      "files": [],
+      "notes": "Viewer passes icon string to modus-wc-icon name; map custom id to Modus CSS slug."
+    },
+    {
+      "section": "fab-iframe-toolbar",
+      "functionality": "Camera mode / Orbit (tc-icon)",
+      "currentIcon": "tc-icon-orbit",
+      "selectedIcon": "atom",
+      "selectedFrom": "explicit",
+      "usage": "@trimble/fab-3d-viewer — Cfe (full) and basic toolbar presets pass tc-icon-orbit to modus-wc-icon name",
+      "files": [],
+      "notes": "User-selected glyph: <i class=\"modus-icon-atom\"></i>."
+    },
+    {
+      "section": "fab-iframe-toolbar",
+      "functionality": "Camera mode / Orbit (plain id)",
+      "currentIcon": "orbit",
+      "selectedIcon": "atom",
+      "selectedFrom": "explicit",
+      "usage": "@trimble/fab-3d-viewer — alternate preset uses bare 'orbit' as the modus-wc-icon name",
+      "files": [],
+      "notes": "Mirror of tc-icon-orbit so both viewer presets resolve to the same Modus CSS glyph."
+    }
+  ]
+}
