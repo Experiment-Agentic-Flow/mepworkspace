@@ -165,7 +165,6 @@ export class BulkEditGridComponent implements OnDestroy {
   }
 
   handleCellClick(event: CellClickEvent): void {
-    console.log('Cell clicked:', event);
     this.gridOptions()?.onCellClick?.(event);
     this.onCellClick.emit(event);
   }
