@@ -309,7 +309,7 @@ describe('OPFSService', () => {
       });
     });
   });
-  describe('saveConnectFileData', () => {
+  describe('saveConnectFileData - Versioned Path (with versionId)', () => {
     it('should save data to a file successfully', async () => {
       const connectFileId = 'test-file-id';
       const data: ConnectFileItem[] = [
@@ -415,7 +415,109 @@ describe('OPFSService', () => {
     });
   });
 
-  describe('loadConnectFileData', () => {
+  describe('saveConnectFileData - Legacy Path (versionId = null)', () => {
+    it('should save data to legacy flat structure successfully when versionId is null', async () => {
+      const connectFileId = 'legacy-file-id';
+      const data: ConnectFileItem[] = [
+        {
+          id: '1',
+          itemType: ArchitecturalItemTypes.objectType,
+          connectFileId: connectFileId,
+          origin: OriginType.model3D,
+          'Product Name,Product': 'Legacy Item',
+        },
+      ];
+
+      // Mock the legacy flat structure: connect-files/{connectFileId}/data.json
+      const mockConnectFileSubDirHandle = {
+        getFileHandle: jest.fn().mockResolvedValue(fileHandle),
+        name: connectFileId,
+        kind: 'directory',
+      } as unknown as jest.Mocked<FileSystemDirectoryHandle>;
+
+      // Set up the connect files directory to return the subdirectory
+      connectFilesDirectoryHandle.getDirectoryHandle.mockResolvedValue(mockConnectFileSubDirHandle);
+
+      const result = await service.saveConnectFileData(connectFileId, null, data);
+
+      // Verify it uses the flat structure (no versionId subdirectory)
+      expect(connectFilesDirectoryHandle.getDirectoryHandle).toHaveBeenCalledWith(connectFileId, { create: true });
+      expect(mockConnectFileSubDirHandle.getFileHandle).toHaveBeenCalledWith('data.json', { create: true });
+      expect(fileHandle.createWritable).toHaveBeenCalled();
+
+      // Verify compressed data format
+      expect(writableStream.write).toHaveBeenNthCalledWith(1, 'COMPRESSED');
+      expect(writableStream.write).toHaveBeenCalledTimes(2); // Marker + data
+
+      expect(writableStream.close).toHaveBeenCalled();
+      expect(result).toBe(true);
+    });
+
+    it('should return false when legacy directory creation fails (versionId = null)', async () => {
+      const connectFileId = 'failed-legacy-id';
+      const data: ConnectFileItem[] = [
+        {
+          id: '1',
+          itemType: ArchitecturalItemTypes.objectType,
+          connectFileId: connectFileId,
+          origin: OriginType.model3D,
+          'Product Name,Product': 'Item',
+        },
+      ];
+
+      // Make getDirectoryHandle fail for legacy structure
+      connectFilesDirectoryHandle.getDirectoryHandle.mockRejectedValueOnce(new Error('Failed to create directory'));
+
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+      const result = await service.saveConnectFileData(connectFileId, null, data);
+
+      expect(result).toBe(false);
+      expect(connectFilesDirectoryHandle.getDirectoryHandle).toHaveBeenCalledWith(connectFileId, { create: true });
+      expect(consoleErrorSpy).toHaveBeenCalledWith(
+        `Failed to save connect file data for ${connectFileId}:`,
+        expect.any(Error)
+      );
+
+      consoleErrorSpy.mockRestore();
+    });
+
+    it('should return false when legacy file handle creation fails (versionId = null)', async () => {
+      const connectFileId = 'file-error-legacy-id';
+      const data: ConnectFileItem[] = [
+        {
+          id: '1',
+          itemType: ArchitecturalItemTypes.objectType,
+          connectFileId: connectFileId,
+          origin: OriginType.model3D,
+          'Product Name,Product': 'Item',
+        },
+      ];
+
+      const mockConnectFileSubDirHandle = {
+        getFileHandle: jest.fn().mockRejectedValue(new Error('Failed to get file handle')),
+        name: connectFileId,
+        kind: 'directory',
+      } as unknown as jest.Mocked<FileSystemDirectoryHandle>;
+
+      connectFilesDirectoryHandle.getDirectoryHandle.mockResolvedValue(mockConnectFileSubDirHandle);
+
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+      const result = await service.saveConnectFileData(connectFileId, null, data);
+
+      expect(result).toBe(false);
+      expect(mockConnectFileSubDirHandle.getFileHandle).toHaveBeenCalledWith('data.json', { create: true });
+      expect(consoleErrorSpy).toHaveBeenCalledWith(
+        `Failed to save connect file data for ${connectFileId}:`,
+        expect.any(Error)
+      );
+
+      consoleErrorSpy.mockRestore();
+    });
+  });
+
+  describe('loadConnectFileData  - Versioned Path (with versionId)', () => {
     it('should load data from a file successfully', async () => {
       const connectFileId = 'test-file-id';
       const mockData = [
@@ -498,7 +600,71 @@ describe('OPFSService', () => {
     });
   });
 
-  describe('connectFileExists', () => {
+  describe('loadConnectFileData - Legacy Path (versionId = null)', () => {
+    it('should load data from legacy flat structure successfully when versionId is null', async () => {
+      const connectFileId = 'legacy-file-id';
+      const mockData = [
+        {
+          id: '1',
+          itemType: ArchitecturalItemTypes.objectType,
+          connectFileId: connectFileId,
+          origin: OriginType.model3D,
+          'Product Name,Product': 'Legacy Item',
+        },
+      ];
+
+      // Mock the legacy flat structure: connect-files/{connectFileId}/data.json
+      const connectFileSubDirHandle = {
+        getFileHandle: jest.fn().mockResolvedValue(fileHandle),
+      } as unknown as jest.Mocked<FileSystemDirectoryHandle>;
+
+      connectFilesDirectoryHandle.getDirectoryHandle.mockResolvedValueOnce(connectFileSubDirHandle);
+      file.text.mockResolvedValueOnce(JSON.stringify(mockData));
+
+      const result = await service.loadConnectFileData(connectFileId, null);
+
+      // Verify it uses the flat structure (no versionId subdirectory)
+      expect(connectFilesDirectoryHandle.getDirectoryHandle).toHaveBeenCalledWith(connectFileId, { create: false });
+      expect(connectFileSubDirHandle.getFileHandle).toHaveBeenCalledWith('data.json');
+      expect(fileHandle.getFile).toHaveBeenCalled();
+      expect(file.text).toHaveBeenCalled();
+      expect(result).toEqual(mockData);
+    });
+
+    it('should throw an error when legacy directory does not exist (versionId = null)', async () => {
+      const connectFileId = 'non-existent-legacy-id';
+
+      // Make the getDirectoryHandle operation fail for legacy structure
+      connectFilesDirectoryHandle.getDirectoryHandle.mockRejectedValueOnce(
+        new Error(`Directory ${connectFileId} not found`)
+      );
+
+      await expect(service.loadConnectFileData(connectFileId, null)).rejects.toThrow(
+        `Connect file ${connectFileId} not found or corrupted: Directory ${connectFileId} not found`
+      );
+
+      expect(connectFilesDirectoryHandle.getDirectoryHandle).toHaveBeenCalledWith(connectFileId, { create: false });
+    });
+
+    it('should throw an error when legacy file does not exist (versionId = null)', async () => {
+      const connectFileId = 'missing-file-legacy-id';
+
+      const connectFileSubDirHandle = {
+        getFileHandle: jest.fn().mockRejectedValue(new Error('File not found')),
+      } as unknown as jest.Mocked<FileSystemDirectoryHandle>;
+
+      connectFilesDirectoryHandle.getDirectoryHandle.mockResolvedValueOnce(connectFileSubDirHandle);
+
+      await expect(service.loadConnectFileData(connectFileId, null)).rejects.toThrow(
+        `Connect file ${connectFileId} not found or corrupted: File not found`
+      );
+
+      expect(connectFilesDirectoryHandle.getDirectoryHandle).toHaveBeenCalledWith(connectFileId, { create: false });
+      expect(connectFileSubDirHandle.getFileHandle).toHaveBeenCalledWith('data.json');
+    });
+  });
+
+  describe('connectFileExists - Versioned Path (with versionId)', () => {
     it('should return true when a file exists', async () => {
       const connectFileId = 'existing-file-id';
       const mockVersionDirHandle = {
@@ -536,6 +702,46 @@ describe('OPFSService', () => {
       const result = await service.connectFileExists(connectFileId, mockVersionId);
 
       expect(connectFilesDirectoryHandle.getDirectoryHandle).toHaveBeenCalledWith(connectFileId, { create: false });
+      expect(result).toBe(false);
+    });
+  });
+
+  describe('connectFileExists - Legacy Path (versionId = null)', () => {
+    it('should return true when legacy file exists (versionId = null)', async () => {
+      const connectFileId = 'legacy-existing-file-id';
+
+      // Mock the legacy flat structure: connect-files/{connectFileId}/data.json
+      const mockConnectFileSubDirHandle = {
+        getFileHandle: jest.fn().mockResolvedValue(fileHandle),
+        name: connectFileId,
+        kind: 'directory',
+      } as unknown as jest.Mocked<FileSystemDirectoryHandle>;
+
+      connectFilesDirectoryHandle.getDirectoryHandle.mockResolvedValue(mockConnectFileSubDirHandle);
+
+      const result = await service.connectFileExists(connectFileId, null);
+
+      expect(connectFilesDirectoryHandle.getDirectoryHandle).toHaveBeenCalledWith(connectFileId, { create: false });
+      expect(mockConnectFileSubDirHandle.getFileHandle).toHaveBeenCalledWith('data.json');
+      expect(result).toBe(true);
+    });
+
+    it('should return false when legacy file does not exist (versionId = null)', async () => {
+      const connectFileId = 'legacy-non-existent-file-id';
+
+      // Mock the legacy flat structure with file not found
+      const mockConnectFileSubDirHandle = {
+        getFileHandle: jest.fn().mockRejectedValue(new Error('File does not exist')),
+        name: connectFileId,
+        kind: 'directory',
+      } as unknown as jest.Mocked<FileSystemDirectoryHandle>;
+
+      connectFilesDirectoryHandle.getDirectoryHandle.mockResolvedValue(mockConnectFileSubDirHandle);
+
+      const result = await service.connectFileExists(connectFileId, null);
+
+      expect(connectFilesDirectoryHandle.getDirectoryHandle).toHaveBeenCalledWith(connectFileId, { create: false });
+      expect(mockConnectFileSubDirHandle.getFileHandle).toHaveBeenCalledWith('data.json');
       expect(result).toBe(false);
     });
   });
@@ -1214,7 +1420,7 @@ describe('OPFSService', () => {
     const mockVersionId2 = 'test-version-id-2';
     const mockPsetDefinitions2 = [{ id: 'pset3', name: 'PSet 3' } as any, { id: 'pset4', name: 'PSet 4' } as any];
 
-    describe('savePSetDefinition', () => {
+    describe('savePSetDefinition - Versioned Path (with versionId)', () => {
       it('should save PSet definition successfully', async () => {
         // Create a spy for writeJsonToFile to return success
         const writeJsonSpy = jest.spyOn(service as any, 'writeJsonToFile').mockResolvedValue(true);
@@ -1256,7 +1462,64 @@ describe('OPFSService', () => {
       });
     });
 
-    describe('loadPSetDefinition', () => {
+    describe('savePSetDefinition - Legacy Path (versionId = null)', () => {
+      it('should save PSet definition successfully to legacy structure (versionId = null)', async () => {
+        const connectFileId = 'legacy-pset-file-id';
+        const mockPsetDefs: PsetDefinition[] = [
+          { propertyName: 'Property1', pSetName: 'PSet1', propertyType: PropertyType.StringValue, id: 'pset1' },
+        ];
+
+        // Mock the legacy flat structure
+        const mockConnectFileSubDirHandle = {
+          getFileHandle: jest.fn().mockResolvedValue(fileHandle),
+          name: connectFileId,
+          kind: 'directory',
+        } as unknown as jest.Mocked<FileSystemDirectoryHandle>;
+
+        connectFilesDirectoryHandle.getDirectoryHandle.mockResolvedValue(mockConnectFileSubDirHandle);
+
+        // Mock writeJsonToFile to return true
+        const writeJsonSpy = jest.spyOn(service as any, 'writeJsonToFile').mockResolvedValue(true);
+
+        const result = await service.savePSetDefinition(connectFileId, null, mockPsetDefs);
+
+        expect(result).toBe(true);
+        expect(connectFilesDirectoryHandle.getDirectoryHandle).toHaveBeenCalledWith(connectFileId, { create: true });
+        expect(mockConnectFileSubDirHandle.getFileHandle).toHaveBeenCalledWith('pSetDef.json', { create: true });
+        expect(writeJsonSpy).toHaveBeenCalledWith(
+          expect.anything(),
+          mockPsetDefs,
+          expect.stringContaining(connectFileId)
+        );
+
+        writeJsonSpy.mockRestore();
+      });
+
+      it('should return false when saving PSet definition to legacy structure fails (versionId = null)', async () => {
+        const connectFileId = 'legacy-failed-pset-id';
+        const mockPsetDefs: PsetDefinition[] = [
+          { propertyName: 'Property1', pSetName: 'PSet1', propertyType: PropertyType.StringValue, id: 'pset1' },
+        ];
+
+        // Make getDirectoryHandle fail for legacy structure
+        connectFilesDirectoryHandle.getDirectoryHandle.mockRejectedValueOnce(new Error('Directory creation failed'));
+
+        const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+        const result = await service.savePSetDefinition(connectFileId, null, mockPsetDefs);
+
+        expect(result).toBe(false);
+        expect(connectFilesDirectoryHandle.getDirectoryHandle).toHaveBeenCalledWith(connectFileId, { create: true });
+        expect(consoleErrorSpy).toHaveBeenCalledWith(
+          `Failed to save pSetDef data for ${connectFileId}:`,
+          expect.any(Error)
+        );
+
+        consoleErrorSpy.mockRestore();
+      });
+    });
+
+    describe('loadPSetDefinition - Versioned Path (with versionId)', () => {
       it('should load PSet definition successfully', async () => {
         // Mock the readJsonFromFile method to return the expected data
         const readJsonSpy = jest.spyOn(service as any, 'readJsonFromFile').mockResolvedValue(mockPsetDefinitions);
@@ -1291,84 +1554,53 @@ describe('OPFSService', () => {
         consoleWarnSpy.mockRestore();
       });
     });
-    describe('savePSetDefinition', () => {
-      it('should save PSet definition successfully', async () => {
-        // Define test connect file ID and PSet definitions
-        const writeJsonSpy = jest.spyOn(service as any, 'writeJsonToFile').mockResolvedValue(true);
-        const getDirSpy = jest.spyOn(service as any, 'getConnectFilesDirectory').mockResolvedValue({
-          getDirectoryHandle: jest.fn().mockResolvedValue({
-            getDirectoryHandle: jest.fn().mockResolvedValue({
-              getFileHandle: jest.fn().mockResolvedValue(fileHandle),
-            }),
-          }),
-        });
 
-        const result = await service.savePSetDefinition(mockConnectFileId, mockVersionId, mockPsetDefinitions);
+    describe('loadPSetDefinition - Legacy Path (versionId = null)', () => {
+      it('should load PSet definition successfully from legacy structure (versionId = null)', async () => {
+        const connectFileId = 'legacy-pset-file-id';
+        const mockPsetDefs: PsetDefinition[] = [
+          { propertyName: 'Property1', pSetName: 'PSet1', propertyType: PropertyType.StringValue, id: 'pset1' },
+        ];
 
-        expect(result).toBe(true);
-        expect(writeJsonSpy).toHaveBeenCalledWith(
-          expect.anything(),
-          mockPsetDefinitions,
-          expect.stringContaining(mockConnectFileId)
-        );
+        // Mock the legacy flat structure
+        const mockConnectFileSubDirHandle = {
+          getFileHandle: jest.fn().mockResolvedValue(fileHandle),
+          name: connectFileId,
+          kind: 'directory',
+        } as unknown as jest.Mocked<FileSystemDirectoryHandle>;
 
-        getDirSpy.mockRestore();
-        writeJsonSpy.mockRestore();
+        connectFilesDirectoryHandle.getDirectoryHandle.mockResolvedValue(mockConnectFileSubDirHandle);
+
+        // Mock readJsonFromFile to return the mock data
+        const readJsonSpy = jest.spyOn(service as any, 'readJsonFromFile').mockResolvedValue(mockPsetDefs);
+
+        const result = await service.loadPSetDefinition(connectFileId, null);
+
+        expect(result).toEqual(mockPsetDefs);
+        expect(connectFilesDirectoryHandle.getDirectoryHandle).toHaveBeenCalledWith(connectFileId, { create: false });
+        expect(mockConnectFileSubDirHandle.getFileHandle).toHaveBeenCalledWith('pSetDef.json');
+        expect(readJsonSpy).toHaveBeenCalledWith(expect.anything(), expect.stringContaining(connectFileId), null);
+
+        readJsonSpy.mockRestore();
       });
 
-      it('should handle errors when saving PSet definition', async () => {
-        const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+      it('should return null when loading PSet definition from legacy structure fails (versionId = null)', async () => {
+        const connectFileId = 'legacy-failed-pset-id';
 
-        // Make the writeJsonToFile fail
-        const writeJsonSpy = jest.spyOn(service as any, 'writeJsonToFile').mockImplementationOnce(() => {
-          throw new Error('Write error');
-        });
+        // Make getDirectoryHandle fail for legacy structure
+        connectFilesDirectoryHandle.getDirectoryHandle.mockRejectedValueOnce(new Error('Directory not found'));
 
-        // Set up the directory handling
-        jest.spyOn(service as any, 'getConnectFilesDirectory').mockResolvedValue({
-          getDirectoryHandle: jest.fn().mockResolvedValue({
-            getDirectoryHandle: jest.fn().mockResolvedValue({
-              getFileHandle: jest.fn().mockResolvedValue('fileHandle'),
-            }),
-          }),
-        });
-
-        const result = await service.savePSetDefinition(mockConnectFileId, mockVersionId, mockPsetDefinitions);
-
-        expect(result).toBe(false);
-        expect(consoleErrorSpy).toHaveBeenCalledWith(expect.stringContaining(mockConnectFileId), expect.any(Error));
-        consoleErrorSpy.mockRestore();
-      });
-    });
-
-    describe('loadPSetDefinition', () => {
-      it('should load PSet definition successfully', async () => {
-        const readJsonSpy = jest.spyOn(service as any, 'readJsonFromFile').mockResolvedValue(mockPsetDefinitions);
-        const getDirSpy = jest.spyOn(service as any, 'getConnectFilesDirectory').mockResolvedValue({
-          getDirectoryHandle: jest.fn().mockResolvedValue({
-            getDirectoryHandle: jest.fn().mockResolvedValue({
-              getFileHandle: jest.fn().mockResolvedValue('fileHandle'),
-            }),
-          }),
-        });
-
-        const result = await service.loadPSetDefinition(mockConnectFileId, mockVersionId);
-
-        expect(result).toEqual(mockPsetDefinitions);
-        expect(readJsonSpy).toHaveBeenCalledWith('fileHandle', expect.stringContaining(mockConnectFileId), null);
-
-        getDirSpy.mockRestore();
-      });
-
-      it('should return null when PSet definition file is not found', async () => {
         const consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
-        // Make the directory handle throw an error
-        jest.spyOn(service as any, 'getConnectFilesDirectory').mockRejectedValueOnce(new Error('Directory not found'));
 
-        const result = await service.loadPSetDefinition(mockConnectFileId, mockVersionId);
+        const result = await service.loadPSetDefinition(connectFileId, null);
 
         expect(result).toBeNull();
-        expect(consoleWarnSpy).toHaveBeenCalled();
+        expect(connectFilesDirectoryHandle.getDirectoryHandle).toHaveBeenCalledWith(connectFileId, { create: false });
+        expect(consoleWarnSpy).toHaveBeenCalledWith(
+          expect.stringContaining(
+            `PSet definition for connect file ${connectFileId} not found or corrupted: Directory not found`
+          )
+        );
 
         consoleWarnSpy.mockRestore();
       });

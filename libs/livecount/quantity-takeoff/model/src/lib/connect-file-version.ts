@@ -8,5 +8,5 @@ export interface ConnectFileVersion {
   /** The Trimble Connect file ID (same across all versions of the file) */
   connectFileId: string;
   /** The Trimble Connect version ID (globally unique per version, optional for legacy models) */
-  versionId?: string;
+  versionId?: string | null;
 }
