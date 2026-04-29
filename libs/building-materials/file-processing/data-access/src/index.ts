@@ -10,4 +10,4 @@ export * from './lib/services/target-fields/target-fields.service';
 export * from './lib/services/calculations/calculations.service';
 export * from './lib/services/comparison-results/comparison-results.service';
 export * from './lib/services/transformation/transformation.service';
-export * from './lib/services/comparison/comparison.service';
+export * from './lib/services/comparison-results/comparison-results.service';

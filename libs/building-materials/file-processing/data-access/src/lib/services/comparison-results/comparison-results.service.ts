@@ -21,4 +21,8 @@ export class ComparisonResultsService {
       },
     });
   }
+
+  confirmComparison(fileId: string): Observable<void> {
+    return this.httpClient.post<void>(`${this.baseUri}/ComparisonResults/Confirm`, { fileId });
+  }
 }
