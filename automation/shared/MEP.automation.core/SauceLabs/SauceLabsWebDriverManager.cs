@@ -105,6 +105,7 @@ namespace MEP.automation.core.SauceLabs
       {
         startingUrl = env.LCStudioUrl;
       }
+      webDriver.Navigate().GoToUrl(startingUrl + "/login?automation=true");
     }
 
     /// <summary>
