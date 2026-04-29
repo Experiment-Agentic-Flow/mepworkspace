@@ -407,4 +407,201 @@ describe('FileProcessingStatusPollingService', () => {
     expect((service as any).isTerminalStatus(FileJobStatus.Failed)).toBe(true);
     expect((service as any).isTerminalStatus(FileJobStatus.InProgress)).toBe(false);
   });
+
+  it('returns true from isPollingCandidate when active step is MatchingAndComparison and step status is Processing', () => {
+    expect(
+      (service as any).isPollingCandidate(
+        makeJob({
+          activeStep: FileJobStepName.MatchingAndComparison,
+          steps: [{ name: FileJobStepName.MatchingAndComparison, status: FileJobStepStatus.Processing }],
+        })
+      )
+    ).toBe(true);
+  });
+
+  it('returns false from isPollingCandidate when active step is MatchingAndComparison but step status is InProgress', () => {
+    expect(
+      (service as any).isPollingCandidate(
+        makeJob({
+          activeStep: FileJobStepName.MatchingAndComparison,
+          steps: [{ name: FileJobStepName.MatchingAndComparison, status: FileJobStepStatus.InProgress }],
+        })
+      )
+    ).toBe(false);
+  });
+
+  it('returns false from shouldStopPolling when baseline step is MatchingAndComparison and step status is Completed', () => {
+    (service as any).pollingBaselineStep.set('file-1', FileJobStepName.MatchingAndComparison);
+
+    const file = makeJob({
+      activeStep: FileJobStepName.MatchingAndComparison,
+      steps: [{ name: FileJobStepName.MatchingAndComparison, status: FileJobStepStatus.Completed }],
+    });
+
+    expect((service as any).shouldStopPolling('file-1', file)).toBe(false);
+  });
+
+  it('returns true from shouldStopPolling when baseline step is MatchingAndComparison and step status is not Completed', () => {
+    (service as any).pollingBaselineStep.set('file-1', FileJobStepName.MatchingAndComparison);
+
+    const file = makeJob({
+      activeStep: FileJobStepName.MatchingAndComparison,
+      steps: [{ name: FileJobStepName.MatchingAndComparison, status: FileJobStepStatus.InProgress }],
+    });
+
+    expect((service as any).shouldStopPolling('file-1', file)).toBe(true);
+  });
+
+  it('keeps polling when MatchingAndComparison step is Processing', () => {
+    filesService.getFile.mockReturnValue(
+      of(
+        makeJob({
+          activeStep: FileJobStepName.MatchingAndComparison,
+          steps: [{ name: FileJobStepName.MatchingAndComparison, status: FileJobStepStatus.Processing }],
+        })
+      )
+    );
+
+    const refreshDashboard = jest.fn();
+    service.sync(
+      [
+        makeJob({
+          activeStep: FileJobStepName.MatchingAndComparison,
+          steps: [{ name: FileJobStepName.MatchingAndComparison, status: FileJobStepStatus.Processing }],
+        }),
+      ],
+      refreshDashboard
+    );
+
+    jest.advanceTimersByTime(60_000);
+    expect(filesService.getFile).toHaveBeenCalledTimes(2);
+  });
+
+  it('stops polling when MatchingAndComparison step transitions from Completed to a non-Completed status (active step changes)', () => {
+    (service as any).pollingBaselineStep.set('file-1', FileJobStepName.MatchingAndComparison);
+    filesService.getFile.mockReturnValue(
+      of(
+        makeJob({
+          activeStep: FileJobStepName.MatchingAndComparison,
+          steps: [{ name: FileJobStepName.MatchingAndComparison, status: FileJobStepStatus.InProgress }],
+        })
+      )
+    );
+
+    const refreshDashboard = jest.fn();
+    service.sync(
+      [
+        makeJob({
+          activeStep: FileJobStepName.MatchingAndComparison,
+          steps: [{ name: FileJobStepName.MatchingAndComparison, status: FileJobStepStatus.Processing }],
+        }),
+      ],
+      refreshDashboard
+    );
+
+    jest.advanceTimersByTime(30_000);
+    expect(refreshDashboard).toHaveBeenCalled();
+
+    const callsAfterFirstTick = filesService.getFile.mock.calls.length;
+    jest.advanceTimersByTime(30_000);
+    expect(filesService.getFile.mock.calls.length).toBe(callsAfterFirstTick);
+  });
+
+  describe('checkForComparisonCompletion (via sync onComparisonCompleted)', () => {
+    const makeComparisonJob = (status: FileJobStepStatus) =>
+      makeJob({
+        activeStep: FileJobStepName.MatchingAndComparison,
+        steps: [{ name: FileJobStepName.MatchingAndComparison, status }],
+      });
+
+    it('does not call onComparisonCompleted on first sight of a file (no previous state)', () => {
+      const onComparisonCompleted = jest.fn();
+
+      service.sync([makeComparisonJob(FileJobStepStatus.Processing)], jest.fn(), onComparisonCompleted);
+
+      expect(onComparisonCompleted).not.toHaveBeenCalled();
+    });
+
+    it('does not call onComparisonCompleted when status has not changed', () => {
+      const onComparisonCompleted = jest.fn();
+
+      service.sync([makeComparisonJob(FileJobStepStatus.Processing)], jest.fn(), onComparisonCompleted);
+      service.sync([makeComparisonJob(FileJobStepStatus.Processing)], jest.fn(), onComparisonCompleted);
+
+      expect(onComparisonCompleted).not.toHaveBeenCalled();
+    });
+
+    it('calls onComparisonCompleted when MatchingAndComparison transitions from Processing to Completed', () => {
+      const onComparisonCompleted = jest.fn();
+
+      service.sync([makeComparisonJob(FileJobStepStatus.Processing)], jest.fn(), onComparisonCompleted);
+      service.sync([makeComparisonJob(FileJobStepStatus.Completed)], jest.fn(), onComparisonCompleted);
+
+      expect(onComparisonCompleted).toHaveBeenCalledTimes(1);
+      expect(onComparisonCompleted).toHaveBeenCalledWith(makeComparisonJob(FileJobStepStatus.Completed));
+    });
+
+    it('does not call onComparisonCompleted when transitioning from InProgress to Completed (not Processing)', () => {
+      const onComparisonCompleted = jest.fn();
+
+      service.sync([makeComparisonJob(FileJobStepStatus.InProgress)], jest.fn(), onComparisonCompleted);
+      service.sync([makeComparisonJob(FileJobStepStatus.Completed)], jest.fn(), onComparisonCompleted);
+
+      expect(onComparisonCompleted).not.toHaveBeenCalled();
+    });
+
+    it('does not call onComparisonCompleted when status changes but is not Completed', () => {
+      const onComparisonCompleted = jest.fn();
+
+      service.sync([makeComparisonJob(FileJobStepStatus.Processing)], jest.fn(), onComparisonCompleted);
+      service.sync([makeComparisonJob(FileJobStepStatus.InProgress)], jest.fn(), onComparisonCompleted);
+
+      expect(onComparisonCompleted).not.toHaveBeenCalled();
+    });
+
+    it('does not call onComparisonCompleted when no onComparisonCompleted callback is provided', () => {
+      // Should not throw and previousComparisonStatus should remain empty
+      expect(() => {
+        service.sync([makeComparisonJob(FileJobStepStatus.Processing)], jest.fn());
+        service.sync([makeComparisonJob(FileJobStepStatus.Completed)], jest.fn());
+      }).not.toThrow();
+    });
+
+    it('tracks multiple files independently', () => {
+      const file1 = makeComparisonJob(FileJobStepStatus.Processing);
+      const file2 = { ...makeComparisonJob(FileJobStepStatus.Processing), fileId: 'file-2' };
+      const onComparisonCompleted = jest.fn();
+
+      service.sync([file1, file2], jest.fn(), onComparisonCompleted);
+      service.sync(
+        [
+          { ...file1, steps: [{ name: FileJobStepName.MatchingAndComparison, status: FileJobStepStatus.Completed }] },
+          file2,
+        ],
+        jest.fn(),
+        onComparisonCompleted,
+      );
+
+      expect(onComparisonCompleted).toHaveBeenCalledTimes(1);
+      expect(onComparisonCompleted.mock.calls[0][0].fileId).toBe('file-1');
+    });
+  });
+
+  it('clears previousComparisonStatus in stopAll()', () => {
+    const onComparisonCompleted = jest.fn();
+    service.sync(
+      [makeJob({
+        activeStep: FileJobStepName.MatchingAndComparison,
+        steps: [{ name: FileJobStepName.MatchingAndComparison, status: FileJobStepStatus.Processing }],
+      })],
+      jest.fn(),
+      onComparisonCompleted,
+    );
+
+    expect((service as any).previousComparisonStatus.size).toBe(1);
+
+    service.stopAll();
+
+    expect((service as any).previousComparisonStatus.size).toBe(0);
+  });
 });

@@ -2,6 +2,7 @@ import {
   Component,
   computed,
   CUSTOM_ELEMENTS_SCHEMA,
+  DestroyRef,
   effect,
   inject,
   Injector,
@@ -9,7 +10,7 @@ import {
   OnInit,
   viewChild,
 } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { toSignal, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { TranslocoModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
@@ -18,7 +19,10 @@ import { EmptyFileProcessingScreenComponent } from '../../components/empty-file-
 import { FileProcessingDashboardGridComponent } from '../../components/file-processing-dashboard-grid/file-processing-dashboard-grid.component';
 import { FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { FileJob } from '@hcworkspace/building-materials/file-processing/model';
+import {
+  FileJob,
+  ToastNotificationType,
+} from '@hcworkspace/building-materials/file-processing/model';
 import { FileProcessingStatusPollingService } from '../../services/file-processing-status-polling.service';
 import { FileProcessingToastService } from '../../services/file-processing-toast.service';
 
@@ -42,6 +46,7 @@ export class FileProcessingDashboardComponent implements OnInit, OnDestroy {
   readonly fileProcessingFacade = inject(FileProcessingFacade);
   private readonly statusPollingService = inject(FileProcessingStatusPollingService);
   private readonly injector = inject(Injector);
+  private readonly destroyRef = inject(DestroyRef);
   readonly toastService = inject(FileProcessingToastService);
 
   readonly uploadFileModal = viewChild(UploadFileModalComponent);
@@ -53,10 +58,30 @@ export class FileProcessingDashboardComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     effect(
       () => {
-        this.statusPollingService.sync(this.files(), () => this.fileProcessingFacade.getFiles());
+        const currentFiles = this.files();
+        this.statusPollingService.sync(
+          currentFiles,
+          () => this.fileProcessingFacade.getFiles(),
+          (file) =>
+            this.toastService.show({
+              message: `Job ${file.fileName} was completed.`,
+              type: ToastNotificationType.Success,
+            }),
+        );
       },
       { injector: this.injector }
     );
+
+    this.fileProcessingFacade.comparisonApproved$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((approved) => {
+      if (!approved) {
+        return;
+      }
+      this.fileProcessingFacade.clearComparisonApproved();
+      this.toastService.show({
+        message: 'Please wait. Loading data to EDMS.',
+        type: ToastNotificationType.Info,
+      });
+    });
 
     this.fileProcessingFacade.getFiles();
   }

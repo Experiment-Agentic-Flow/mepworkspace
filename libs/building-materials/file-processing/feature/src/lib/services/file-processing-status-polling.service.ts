@@ -52,7 +52,9 @@ export class FileProcessingStatusPollingService {
     return (
       this.hasAnyProcessingStep(file) ||
       (file.activeStep === FileJobStepName.Ingestion &&
-        this.getStepStatus(file, file.activeStep) === FileJobStepStatus.InProgress)
+        this.getStepStatus(file, file.activeStep) === FileJobStepStatus.InProgress) ||
+      (file.activeStep === FileJobStepName.MatchingAndComparison &&
+        this.getStepStatus(file, file.activeStep) === FileJobStepStatus.Processing)
     );
   }
 
@@ -112,6 +114,10 @@ export class FileProcessingStatusPollingService {
 
     const stepStatus = this.getStepStatus(updatedFile, baselineStep);
     if (baselineStep === FileJobStepName.Ingestion && stepStatus === FileJobStepStatus.InProgress) {
+      return false;
+    }
+
+    if (baselineStep === FileJobStepName.MatchingAndComparison && stepStatus === FileJobStepStatus.Completed) {
       return false;
     }
 
