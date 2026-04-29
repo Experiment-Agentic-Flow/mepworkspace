@@ -7,9 +7,10 @@ cableTemp.opts.temperature && cableTemp.opts.overrideCa) {
 
     @let temperatureAvailable = cableTemp.opts.temperature.available && isInputEnabledSignal();
 
-    <div
+    <div 
       class="modus-text-input cable-temp-label-inputtext-container"
-      [ngClass]="{'disabled' : !temperatureAvailable}">
+      [class.disabled]="!temperatureAvailable"
+      >
       <div class="label-container">
         <label class="cable-temp-label-text">
           {{cableTemp.opts.isInGround ? t('cable.details.groundTemp') : t('cable.details.ambTemp') }}
@@ -27,7 +28,7 @@ cableTemp.opts.temperature && cableTemp.opts.overrideCa) {
           name="{{temperatureInputName}}"
           type="number"
           #temperatureModel="ngModel"
-          [attr.disabled]="!temperatureAvailable ? '' : null"
+          [disabled]="!temperatureAvailable"
           [(ngModel)]="cableTemp.settings.temperature"
           (input)="onTempEditing(temperatureModel, cableTemp.opts.temperature)"
           (change)="onTempEditComplete(temperatureModel.value, cableTemp.opts.temperature)"

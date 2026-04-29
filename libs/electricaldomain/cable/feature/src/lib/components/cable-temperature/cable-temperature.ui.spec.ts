@@ -102,11 +102,14 @@ describe('CableTemperatureUi', () => {
     opts.temperature!.available = false;
     fixture.detectChanges();
 
-    const ambientTemperatureInput = fixture.nativeElement.querySelector('#ambTemp') as HTMLInputElement;
+    const ambientTemperatureContainer = fixture.nativeElement.querySelector('.modus-text-input.cable-temp-label-inputtext-container');
 
-    expect(ambientTemperatureInput.hasAttribute('disabled')).toBe(true);
+    expect(ambientTemperatureContainer.classList.contains('disabled')).toBe(true);
 
     opts.temperature!.available = true;
+    fixture.detectChanges();
+
+    expect(ambientTemperatureContainer.classList.contains('disabled')).toBe(false);
   });
 
   describe('onUpdateShouldOverrideCa', () => {
