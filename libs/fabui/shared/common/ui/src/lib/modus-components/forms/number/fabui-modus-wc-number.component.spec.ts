@@ -2,6 +2,7 @@ jest.mock('@trimble-oss/moduswebcomponents-angular', () => {
   const { Component, EventEmitter, Input, Output } = jest.requireActual<typeof import('@angular/core')>('@angular/core');
 
   @Component({
+    // eslint-disable-next-line @angular-eslint/component-selector
     selector: 'modus-wc-number-input',
     standalone: true,
     template: '',

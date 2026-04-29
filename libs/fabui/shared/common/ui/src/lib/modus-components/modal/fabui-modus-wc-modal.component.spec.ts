@@ -4,6 +4,7 @@ jest.mock('@trimble-oss/moduswebcomponents-angular', () => {
 	);
 
 	@Component({
+		// eslint-disable-next-line @angular-eslint/component-selector
 		selector: 'modus-wc-modal',
 		standalone: true,
 		template: '',
@@ -17,6 +18,7 @@ jest.mock('@trimble-oss/moduswebcomponents-angular', () => {
 		@Input() showClose = true;
 		@Input() showFullscreenToggle = false;
 
+		// eslint-disable-next-line @angular-eslint/no-output-native
 		@Output() close = new EventEmitter<void>();
 	}
 
