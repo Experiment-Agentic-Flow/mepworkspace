@@ -189,7 +189,7 @@ describe('KeyboardShortcutsComponent', () => {
     expect(hotkey.allowIn).toEqual(['INPUT']);
   });
 
-  it('should not set allowIn on the Hotkey when not provided', () => {
+  it('should set allowIn with [] on the Hotkey when not provided', () => {
     const data: KeyboardShortcutData = {
       callback: jest.fn(),
       combo$: of('ctrl+c'),
@@ -200,7 +200,7 @@ describe('KeyboardShortcutsComponent', () => {
     const hotkey: Hotkey = (toolHotkeyService.addOrReplaceHotkey as jest.Mock).mock.calls[
       (toolHotkeyService.addOrReplaceHotkey as jest.Mock).mock.calls.length - 1
     ][0];
-    expect(hotkey.allowIn).toBeUndefined();
+    expect(hotkey.allowIn).toBe([]);
   });
 
   it('should not prevent bubbling if the keybindings are Ctrl + V', () => {
