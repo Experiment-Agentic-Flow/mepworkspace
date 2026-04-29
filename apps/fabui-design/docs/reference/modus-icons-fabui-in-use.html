@@ -1,0 +1,713 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>fabui-design - Icons in use vs new Modus CSS set</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@trimble-oss/modus-icons@1/dist/modus-outlined/fonts/modus-icons.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@trimble-oss/modus-icons-css@0.9.0/css/modus-icons-regular.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@trimble-oss/modus-icons-css@0.9.0/css/modus-icons-fill.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@trimble-oss/modus-icons-css@0.9.0/css/modus-icons-duotone.min.css" />
+  <style>
+    body { font-family: Inter, Arial, sans-serif; margin: 0; padding: 1.25rem; color:#252a2e; }
+    h1 { margin: 0 0 .25rem; }
+    .meta { color:#6a6e79; margin-bottom: 1rem; }
+    nav.links a { margin-right: .75rem; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { border: 1px solid #d7dbe0; padding: .55rem; vertical-align: top; }
+    th { background: #f6f8fa; text-align: left; position: sticky; top: 0; }
+    .legacy { display: inline-flex; gap: .45rem; align-items: center; }
+    .legacy .modus-icons { color: #6a6e79; font-size: 1.2rem; }
+    .stack { display: flex; flex-wrap: wrap; gap: .35rem; }
+    .chip { display: inline-flex; gap: .3rem; align-items: center; border:1px solid #c6ccd3; border-radius: 999px; padding: .15rem .45rem; background:#fff; }
+    .chip i { width: 1.05rem; height: 1.05rem; color: #0063a3; }
+    .chip.alt i { color: #6a6e79; }
+    .files { margin: .35rem 0 0; padding-left: 1rem; color:#6a6e79; font-size: .8rem; }
+    .count { color:#6a6e79; font-size:.8rem; margin-top:.15rem; }
+    .muted { color:#a3a6b1; font-style: italic; }
+    .missing { color:#8a2d2d; font-style: italic; }
+    .note { font-size:.85rem; color:#252a2e; }
+    code { font-size:.82rem; }
+    .decision-toolbar { display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; margin:0 0 1rem; padding:.65rem .75rem; border:1px solid #d7dbe0; border-radius:.5rem; background:#f9fafb; }
+    .decision-toolbar strong { margin-right:.25rem; }
+    .decision-toolbar button { border:1px solid #c6ccd3; background:#fff; border-radius:.35rem; padding:.35rem .55rem; cursor:pointer; }
+    .decision-summary { color:#6a6e79; font-size:.85rem; margin-right:.25rem; }
+    .decision-panel { margin-top:.45rem; padding-top:.45rem; border-top:1px dashed #d7dbe0; }
+    .decision-row { display:flex; flex-wrap:wrap; gap:.35rem; align-items:center; }
+    .decision-row label { font-size:.78rem; color:#6a6e79; }
+    .decision-row select { min-width:11.5rem; border:1px solid #c6ccd3; border-radius:.3rem; padding:.15rem .3rem; font-size:.78rem; }
+    .decision-custom-icon {
+      flex: 1 1 9rem;
+      min-width: 9rem;
+      max-width: 16rem;
+      border: 1px solid #c6ccd3;
+      border-radius: .3rem;
+      padding: .16rem .4rem;
+      font-size: .78rem;
+    }
+    .decision-row button { border:1px solid #c6ccd3; background:#fff; border-radius:.3rem; padding:.16rem .45rem; font-size:.78rem; cursor:pointer; }
+    .decision-status { font-size:.78rem; color:#8a2d2d; }
+    .decision-status.accepted { color:#0d7a43; }
+    tr.accepted-row { background:#f2fbf6; }
+  </style>
+</head>
+<body>
+  <h1>fabui-design icons in use vs new Modus CSS set</h1>
+  <p class="meta">Scanned <strong>apps/fabui-design</strong> and <strong>libs/fabui-design</strong> (excluding rules/docs/tests). Found <strong>41</strong> distinct code-defined icons, plus <strong>18</strong> toolbar actions rendered inside the FAB viewer iframe, with curated replacements from <code>@trimble-oss/modus-icons-css@0.9.0</code>.</p>
+  <nav class="links meta">
+    <a href="./modus-icons-fab-3d-viewer-toolbars.html">3D viewer toolbars deep-dive</a>
+    <a href="./modus-icons-3d-viewer-comparison.html">Full catalog comparison</a>
+  </nav>
+  <div class="decision-toolbar">
+    <strong>Decision workflow</strong>
+    <span class="decision-summary" id="decision-summary">Accepted 0 of 0 rows</span>
+    <button type="button" id="accept-recommended-decisions">Accept all recommended</button>
+    <button type="button" id="clear-accepted-decisions">Clear accepted</button>
+    <button type="button" id="download-accepted-decisions">Download accepted decisions (.json)</button>
+  </div>
+
+  <h2>FAB viewer iframe toolbar actions (external)</h2>
+  <p class="note">Functionality-first mapping: each row is a button action, then current icon implementation, then recommended new Modus CSS icon. These controls are rendered by <code>tc-fab-viewer-3d</code> (upstream package).</p>
+  <table aria-label="External FAB iframe toolbar functionality vs new Modus CSS set">
+    <thead>
+      <tr>
+        <th style="width:26%">Button functionality</th>
+        <th style="width:20%">Current icon (legacy)</th>
+        <th style="width:24%">Recommended replacement (new set)</th>
+        <th style="width:18%">Alternatives</th>
+        <th style="width:12%">Notes</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>Select / default pointer</td><td><span class='legacy'><i class="modus-icons" aria-hidden="true">cursor</i><code>cursor</code></span></td><td><div class='stack'><span class='chip'><i class="modus-icon-cursor"></i><code>cursor</code></span><span class='chip'><i class="modus-icon-cursor-fill"></i><code>fill</code></span><span class='chip'><i class="modus-icon-cursor-duotone"></i><code>duo</code></span></div></td><td><div class='stack'><span class='chip alt'><i class="modus-icon-cursor-click"></i><code>cursor-click</code></span><span class='chip alt'><i class="modus-icon-hand-pointing"></i><code>hand-pointing</code></span></div></td><td>Pointer/select.</td></tr>
+      <tr><td>Area select / marquee</td><td><span class='legacy'><i class="modus-icons" aria-hidden="true">box_select</i><code>box_select</code></span></td><td><div class='stack'><span class='chip'><i class="modus-icon-selection"></i><code>selection</code></span><span class='chip'><i class="modus-icon-selection-fill"></i><code>fill</code></span><span class='chip'><i class="modus-icon-selection-duotone"></i><code>duo</code></span></div></td><td><div class='stack'><span class='chip alt'><i class="modus-icon-selection-foreground"></i><code>selection-foreground</code></span><span class='chip alt'><i class="modus-icon-bounding-box"></i><code>bounding-box</code></span></div></td><td>Drag-select.</td></tr>
+      <tr><td>Add to selection</td><td><span class='legacy'><i class="modus-icons" aria-hidden="true">cursor_add</i><code>cursor_add</code></span></td><td><div class='stack'><span class='chip'><i class="modus-icon-cursor-click"></i><code>cursor-click</code></span><span class='chip'><i class="modus-icon-cursor-click-fill"></i><code>fill</code></span><span class='chip'><i class="modus-icon-cursor-click-duotone"></i><code>duo</code></span></div></td><td><div class='stack'><span class='chip alt'><i class="modus-icon-cursor"></i><code>cursor</code></span><span class='chip alt'><i class="modus-icon-plus"></i><code>plus</code></span></div></td><td>Multi-select.</td></tr>
+      <tr><td>Orbit / rotate reset</td><td><span class='legacy'><i class="modus-icons" aria-hidden="true">refresh</i><code>refresh</code></span></td><td><div class='stack'><span class='chip'><i class="modus-icon-camera-rotate"></i><code>camera-rotate</code></span><span class='chip'><i class="modus-icon-camera-rotate-fill"></i><code>fill</code></span><span class='chip'><i class="modus-icon-camera-rotate-duotone"></i><code>duo</code></span></div></td><td><div class='stack'><span class='chip alt'><i class="modus-icon-arrow-counter-clockwise"></i><code>arrow-counter-clockwise</code></span><span class='chip alt'><i class="modus-icon-arrows-counter-clockwise"></i><code>arrows-counter-clockwise</code></span><span class='chip alt'><i class="modus-icon-arrow-clockwise"></i><code>arrow-clockwise</code></span></div></td><td>Rotate / orbit.</td></tr>
+      <tr><td>Pan / drag camera</td><td><span class='legacy'><i class="modus-icons" aria-hidden="true">pan</i><code>pan</code></span></td><td><div class='stack'><span class='chip'><i class="modus-icon-hand"></i><code>hand</code></span><span class='chip'><i class="modus-icon-hand-fill"></i><code>fill</code></span><span class='chip'><i class="modus-icon-hand-duotone"></i><code>duo</code></span></div></td><td><div class='stack'><span class='chip alt'><i class="modus-icon-arrows-out-cardinal"></i><code>arrows-out-cardinal</code></span><span class='chip alt'><i class="modus-icon-hand-grabbing"></i><code>hand-grabbing</code></span></div></td><td>Camera pan.</td></tr>
+      <tr><td>Camera / viewport mode</td><td><span class='legacy'><i class="modus-icons" aria-hidden="true">camera</i><code>camera</code></span></td><td><div class='stack'><span class='chip'><i class="modus-icon-desktop"></i><code>desktop</code></span><span class='chip'><i class="modus-icon-desktop-fill"></i><code>fill</code></span><span class='chip'><i class="modus-icon-desktop-duotone"></i><code>duo</code></span></div></td><td><div class='stack'><span class='chip alt'><i class="modus-icon-monitor"></i><code>monitor</code></span><span class='chip alt'><i class="modus-icon-camera"></i><code>camera</code></span></div></td><td>View mode.</td></tr>
+      <tr><td>3D / model view</td><td><span class='legacy'><i class="modus-icons" aria-hidden="true">cube</i><code>cube</code></span></td><td><div class='stack'><span class='chip'><i class="modus-icon-cube"></i><code>cube</code></span><span class='chip'><i class="modus-icon-cube-fill"></i><code>fill</code></span><span class='chip'><i class="modus-icon-cube-duotone"></i><code>duo</code></span></div></td><td><div class='stack'><span class='chip alt'><i class="modus-icon-cube-focus"></i><code>cube-focus</code></span><span class='chip alt'><i class="modus-icon-cube-transparent"></i><code>cube-transparent</code></span></div></td><td>3D view.</td></tr>
+      <tr><td>Measure tools</td><td><span class='legacy'><i class="modus-icons" aria-hidden="true">ruler</i><code>ruler</code></span></td><td><div class='stack'><span class='chip'><i class="modus-icon-ruler"></i><code>ruler</code></span><span class='chip'><i class="modus-icon-ruler-fill"></i><code>fill</code></span><span class='chip'><i class="modus-icon-ruler-duotone"></i><code>duo</code></span></div></td><td><div class='stack'><span class='chip alt'><i class="modus-icon-crosshair"></i><code>crosshair</code></span><span class='chip alt'><i class="modus-icon-crosshair-simple"></i><code>crosshair-simple</code></span></div></td><td>Measure.</td></tr>
+      <tr><td>Section cut</td><td><span class='legacy'><i class="modus-icons" aria-hidden="true">scissors</i><code>scissors</code></span></td><td><div class='stack'><span class='chip'><i class="modus-icon-scissors"></i><code>scissors</code></span><span class='chip'><i class="modus-icon-scissors-fill"></i><code>fill</code></span><span class='chip'><i class="modus-icon-scissors-duotone"></i><code>duo</code></span></div></td><td><div class='stack'><span class='chip alt'><i class="modus-icon-knife"></i><code>knife</code></span><span class='chip alt'><i class="modus-icon-crop"></i><code>crop</code></span></div></td><td>Cut plane.</td></tr>
+      <tr><td>Clip box / crop volume</td><td><span class='legacy'><i class="modus-icons" aria-hidden="true">crop</i><code>crop</code></span></td><td><div class='stack'><span class='chip'><i class="modus-icon-crop"></i><code>crop</code></span><span class='chip'><i class="modus-icon-crop-fill"></i><code>fill</code></span><span class='chip'><i class="modus-icon-crop-duotone"></i><code>duo</code></span></div></td><td><div class='stack'><span class='chip alt'><i class="modus-icon-bounding-box"></i><code>bounding-box</code></span><span class='chip alt'><i class="modus-icon-frame-corners"></i><code>frame-corners</code></span></div></td><td>Volume clip.</td></tr>
+      <tr><td>Annotate / markup</td><td><span class='legacy'><i class="modus-icons" aria-hidden="true">pencil</i><code>pencil</code></span></td><td><div class='stack'><span class='chip'><i class="modus-icon-pencil"></i><code>pencil</code></span><span class='chip'><i class="modus-icon-pencil-fill"></i><code>fill</code></span><span class='chip'><i class="modus-icon-pencil-duotone"></i><code>duo</code></span></div></td><td><div class='stack'><span class='chip alt'><i class="modus-icon-pencil-line"></i><code>pencil-line</code></span><span class='chip alt'><i class="modus-icon-note-pencil"></i><code>note-pencil</code></span></div></td><td>Markup.</td></tr>
+      <tr><td>View/layout presets</td><td><span class='legacy'><i class="modus-icons" aria-hidden="true">view_grid</i><code>view_grid</code></span></td><td><div class='stack'><span class='chip'><i class="modus-icon-grid-four"></i><code>grid-four</code></span><span class='chip'><i class="modus-icon-grid-four-fill"></i><code>fill</code></span><span class='chip'><i class="modus-icon-grid-four-duotone"></i><code>duo</code></span></div></td><td><div class='stack'><span class='chip alt'><i class="modus-icon-grid-nine"></i><code>grid-nine</code></span><span class='chip alt'><i class="modus-icon-squares-four"></i><code>squares-four</code></span></div></td><td>Views.</td></tr>
+      <tr><td>Hide / isolate visibility</td><td><span class='legacy'><i class="modus-icons" aria-hidden="true">visibility_off</i><code>visibility_off</code></span></td><td><div class='stack'><span class='chip'><i class="modus-icon-eye-slash"></i><code>eye-slash</code></span><span class='chip'><i class="modus-icon-eye-slash-fill"></i><code>fill</code></span><span class='chip'><i class="modus-icon-eye-slash-duotone"></i><code>duo</code></span></div></td><td><div class='stack'><span class='chip alt'><i class="modus-icon-eye-closed"></i><code>eye-closed</code></span><span class='chip alt'><i class="modus-icon-eye"></i><code>eye</code></span></div></td><td>Visibility.</td></tr>
+      <tr><td>Reset / sync state</td><td><span class='legacy'><i class="modus-icons" aria-hidden="true">sync</i><code>sync</code></span></td><td><div class='stack'><span class='chip'><i class="modus-icon-arrows-clockwise"></i><code>arrows-clockwise</code></span><span class='chip'><i class="modus-icon-arrows-clockwise-fill"></i><code>fill</code></span><span class='chip'><i class="modus-icon-arrows-clockwise-duotone"></i><code>duo</code></span></div></td><td><div class='stack'><span class='chip alt'><i class="modus-icon-arrow-clockwise"></i><code>arrow-clockwise</code></span><span class='chip alt'><i class="modus-icon-arrows-counter-clockwise"></i><code>arrows-counter-clockwise</code></span></div></td><td>Reset.</td></tr>
+      <tr><td>Info / help</td><td><span class='legacy'><i class="modus-icons" aria-hidden="true">info</i><code>info</code></span></td><td><div class='stack'><span class='chip'><i class="modus-icon-info"></i><code>info</code></span><span class='chip'><i class="modus-icon-info-fill"></i><code>fill</code></span><span class='chip'><i class="modus-icon-info-duotone"></i><code>duo</code></span></div></td><td><div class='stack'><span class='chip alt'><i class="modus-icon-question-mark"></i><code>question-mark</code></span><span class='chip alt'><i class="modus-icon-warning"></i><code>warning</code></span></div></td><td>Help.</td></tr>
+      <tr><td>Settings / preferences</td><td><span class='legacy'><i class="modus-icons" aria-hidden="true">settings</i><code>settings</code></span></td><td><div class='stack'><span class='chip'><i class="modus-icon-gear"></i><code>gear</code></span><span class='chip'><i class="modus-icon-gear-fill"></i><code>fill</code></span><span class='chip'><i class="modus-icon-gear-duotone"></i><code>duo</code></span></div></td><td><div class='stack'><span class='chip alt'><i class="modus-icon-sliders-horizontal"></i><code>sliders-horizontal</code></span><span class='chip alt'><i class="modus-icon-gear-six"></i><code>gear-six</code></span></div></td><td>Config.</td></tr>
+      <tr><td>Back / return</td><td><span class='legacy'><i class="modus-icons" aria-hidden="true">arrow_back</i><code>arrow_back</code></span></td><td><div class='stack'><span class='chip'><i class="modus-icon-arrow-left"></i><code>arrow-left</code></span><span class='chip'><i class="modus-icon-arrow-left-fill"></i><code>fill</code></span><span class='chip'><i class="modus-icon-arrow-left-duotone"></i><code>duo</code></span></div></td><td><div class='stack'><span class='chip alt'><i class="modus-icon-arrow-bend-up-left"></i><code>arrow-bend-up-left</code></span><span class='chip alt'><i class="modus-icon-arrows-in-simple"></i><code>arrows-in-simple</code></span></div></td><td>Back.</td></tr>
+      <tr><td>Keyboard shortcuts help</td><td><span class='legacy'><i class="modus-icons" aria-hidden="true">keyboard</i><code>keyboard</code></span></td><td><div class='stack'><span class='chip'><i class="modus-icon-keyboard"></i><code>keyboard</code></span><span class='chip'><i class="modus-icon-keyboard-fill"></i><code>fill</code></span><span class='chip'><i class="modus-icon-keyboard-duotone"></i><code>duo</code></span></div></td><td><div class='stack'><span class='chip alt'><i class="modus-icon-question-mark"></i><code>question-mark</code></span><span class='chip alt'><i class="modus-icon-list-bullets"></i><code>list-bullets</code></span></div></td><td>Shortcuts.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Code-defined fabui-design icons (scan results)</h2>
+  <p class="note">These entries are grouped by icon token across multiple files. For exact button-level intent, use the external toolbar section above and the 3D toolbar deep-dive page.</p>
+
+  <table aria-label="Icons in use vs new Modus icon set">
+    <thead>
+      <tr>
+        <th style="width:26%">Button functionality</th>
+        <th style="width:20%">Current icon (legacy)</th>
+        <th style="width:24%">Recommended replacement (new set)</th>
+        <th style="width:18%">Alternatives</th>
+        <th style="width:12%">Notes</th>
+      </tr>
+    </thead>
+    <tbody>
+      
+      <tr>
+        <td><div>Open settings/configuration</div><div class='count'>used 16x</div><ul class='files'><li>apps/fabui-design/src/app/module-services/navigation-state.service.ts</li><li>libs/fabui-design/projects/feature/src/lib/components/project-settings/project-settings.component.ts</li><li>libs/fabui-design/settings/feature/src/lib/settings.component.ts</li></ul></td>
+        <td><div><span class='legacy'><i class="modus-icons" aria-hidden="true">settings</i><code>settings</code></span></div></td>
+        <td><div class='stack'><span class='chip'><i class="modus-icon-gear"></i><code>gear</code></span><span class='chip'><i class="modus-icon-gear-fill"></i><code>fill</code></span><span class='chip'><i class="modus-icon-gear-duotone"></i><code>duo</code></span></div></td>
+        <td><div class='stack'><span class='chip alt'><i class="modus-icon-gear-six"></i><code>gear-six</code></span><span class='chip alt'><i class="modus-icon-sliders"></i><code>sliders</code></span></div></td>
+        <td>Settings = gear (use `sliders` for tuning panes).</td>
+      </tr>
+    
+      <tr>
+        <td><div>Navigate to home</div><div class='count'>used 12x</div><ul class='files'><li>apps/fabui-design/src/app/module-services/navigation-state.service.ts</li><li>libs/fabui-design/shared/feature/src/lib/components/custom-panels/floating-toolbar/floating-toolbar.component.spec.ts</li><li>libs/fabui-design/shared/feature/src/lib/components/custom-panels/static-toolbar/static-toolbar.component.spec.ts</li></ul></td>
+        <td><div><span class='legacy'><i class="modus-icons" aria-hidden="true">home</i><code>home</code></span></div></td>
+        <td><div class='stack'><span class='chip'><i class="modus-icon-house"></i><code>house</code></span><span class='chip'><i class="modus-icon-house-fill"></i><code>fill</code></span><span class='chip'><i class="modus-icon-house-duotone"></i><code>duo</code></span></div></td>
+        <td><div class='stack'><span class='chip alt'><i class="modus-icon-house-line"></i><code>house-line</code></span><span class='chip alt'><i class="modus-icon-house-simple"></i><code>house-simple</code></span></div></td>
+        <td>New set uses `house` instead of `home`.</td>
+      </tr>
+    
+      <tr>
+        <td><div>Show success/completed status</div><div class='count'>used 7x</div><ul class='files'><li>libs/fabui-design/projects/feature/src/lib/components/project-details/project-dashboard/project-dashboard.component.ts</li><li>libs/fabui-design/shared/feature/src/lib/components/tag-badge/status-chip.component.ts</li><li>libs/fabui-design/work-packages/data-access/src/lib/models/work-package.model.ts</li></ul></td>
+        <td><div><span class='legacy'><i class="modus-icons" aria-hidden="true">check_circle</i><code>check_circle</code></span></div></td>
+        <td><div class='stack'><span class='chip'><i class="modus-icon-check-circle"></i><code>check-circle</code></span><span class='chip'><i class="modus-icon-check-circle-fill"></i><code>fill</code></span><span class='chip'><i class="modus-icon-check-circle-duotone"></i><code>duo</code></span></div></td>
+        <td><div class='stack'><span class='chip alt'><i class="modus-icon-check"></i><code>check</code></span><span class='chip alt'><i class="modus-icon-seal-check"></i><code>seal-check</code></span></div></td>
+        <td>Status: success/active.</td>
+      </tr>
+    
+      <tr>
+        <td><div>Filter list/results</div><div class='count'>used 6x</div><ul class='files'><li>libs/fabui-design/projects/feature/src/lib/components/projects/projects-toolbar-panel/projects-toolbar-panel.component.ts</li><li>libs/fabui-design/shared/feature/src/lib/components/ui-components-demo/ui-components-demo.component.ts</li><li>libs/fabui-design/viewer-3d/feature/src/lib/components/model-panel/model-panel.component.ts</li></ul></td>
+        <td><div><span class='legacy'><i class="modus-icons" aria-hidden="true">filter</i><code>filter</code></span></div></td>
+        <td><div class='stack'><span class='chip'><i class="modus-icon-funnel"></i><code>funnel</code></span><span class='chip'><i class="modus-icon-funnel-fill"></i><code>fill</code></span><span class='chip'><i class="modus-icon-funnel-duotone"></i><code>duo</code></span></div></td>
+        <td><div class='stack'><span class='chip alt'><i class="modus-icon-funnel-simple"></i><code>funnel-simple</code></span><span class='chip alt'><i class="modus-icon-sliders-horizontal"></i><code>sliders-horizontal</code></span></div></td>
+        <td>Funnel reads more clearly than legacy filter glyph.</td>
+      </tr>
+    
+      <tr>
+        <td><div>Show paused state</div><div class='count'>used 5x</div><ul class='files'><li>libs/fabui-design/home/feature/src/lib/components/dashboard-metrics/dashboard-metrics.component.ts</li><li>libs/fabui-design/shared/feature/src/lib/components/tag-badge/status-chip.component.ts</li><li>libs/fabui-design/work-packages/data-access/src/lib/models/work-package.model.ts</li></ul></td>
+        <td><div><span class='legacy'><i class="modus-icons" aria-hidden="true">pause_circle</i><code>pause_circle</code></span></div></td>
+        <td><div class='stack'><span class='chip'><i class="modus-icon-pause-circle"></i><code>pause-circle</code></span><span class='chip'><i class="modus-icon-pause-circle-fill"></i><code>fill</code></span><span class='chip'><i class="modus-icon-pause-circle-duotone"></i><code>duo</code></span></div></td>
+        <td><div class='stack'><span class='chip alt'><i class="modus-icon-pause"></i><code>pause</code></span><span class='chip alt'><i class="modus-icon-play-pause"></i><code>play-pause</code></span></div></td>
+        <td>Direct equivalent.</td>
+      </tr>
+    
+      <tr>
+        <td><div>Show information</div><div class='count'>used 4x</div><ul class='files'><li>libs/fabui-design/home/data-access/src/lib/models/dashboard.model.ts</li><li>libs/fabui-design/projects/feature/src/lib/components/project-details/project-details-toolbar-panel/project-details-toolbar-panel.component.ts</li><li>libs/fabui-design/shared/feature/src/lib/components/tag-badge/status-chip.component.ts</li></ul></td>
+        <td><div><span class='legacy'><i class="modus-icons" aria-hidden="true">info</i><code>info</code></span></div></td>
+        <td><div class='stack'><span class='chip'><i class="modus-icon-info"></i><code>info</code></span><span class='chip'><i class="modus-icon-info-fill"></i><code>fill</code></span><span class='chip'><i class="modus-icon-info-duotone"></i><code>duo</code></span></div></td>
+        <td><div class='stack'><span class='chip alt'><i class="modus-icon-question"></i><code>question</code></span><span class='chip alt'><i class="modus-icon-warning"></i><code>warning</code></span></div></td>
+        <td>Direct equivalent.</td>
+      </tr>
+    
+      <tr>
+        <td><div>Show warning/attention</div><div class='count'>used 4x</div><ul class='files'><li>libs/fabui-design/home/data-access/src/lib/models/dashboard.model.ts</li><li>libs/fabui-design/home/feature/src/lib/components/dashboard-metrics/dashboard-metrics.component.ts</li><li>libs/fabui-design/work-packages/data-access/src/lib/models/work-package.model.ts</li></ul></td>
+        <td><div><span class='legacy'><i class="modus-icons" aria-hidden="true">warning</i><code>warning</code></span></div></td>
+        <td><div class='stack'><span class='chip'><i class="modus-icon-warning"></i><code>warning</code></span><span class='chip'><i class="modus-icon-warning-fill"></i><code>fill</code></span><span class='chip'><i class="modus-icon-warning-duotone"></i><code>duo</code></span></div></td>
+        <td><div class='stack'><span class='chip alt'><i class="modus-icon-warning-circle"></i><code>warning-circle</code></span><span class='chip alt'><i class="modus-icon-warning-octagon"></i><code>warning-octagon</code></span></div></td>
+        <td>Direct equivalent.</td>
+      </tr>
+    
+      <tr>
+        <td><div>Open projects area</div><div class='count'>used 3x</div><ul class='files'><li>apps/fabui-design/src/app/module-services/navigation-state.service.ts</li><li>libs/fabui-design/projects/feature/src/lib/components/project-settings/project-settings.component.ts</li><li>libs/fabui-design/shared/feature/src/lib/components/ui-components-demo/ui-components-demo.component.ts</li></ul></td>
+        <td><div><span class='legacy'><i class="modus-icons" aria-hidden="true">folder_project</i><code>folder_project</code></span></div></td>
+        <td><div class='stack'><span class='chip'><i class="modus-icon-folder"></i><code>folder</code></span><span class='chip'><i class="modus-icon-folder-fill"></i><code>fill</code></span><span class='chip'><i class="modus-icon-folder-duotone"></i><code>duo</code></span></div></td>
+        <td><div class='stack'><span class='chip alt'><i class="modus-icon-folder-open"></i><code>folder-open</code></span><span class='chip alt'><i class="modus-icon-folder-simple-star"></i><code>folder-simple-star</code></span></div></td>
+        <td>Projects entry: use a plain folder first, star only if it means favorite/pinned.</td>
+      </tr>
+    
+      <tr>
+        <td><div>Open help/support</div><div class='count'>used 3x</div><ul class='files'><li>libs/fabui-design/shared/feature/src/lib/components/custom-panels/floating-toolbar/floating-toolbar.component.spec.ts</li><li>libs/fabui-design/shared/feature/src/lib/components/ui-components-demo/ui-components-demo.component.html</li><li>libs/fabui-design/shared/feature/src/lib/components/ui-components-demo/ui-components-demo.component.ts</li></ul></td>
+        <td><div><span class='legacy'><i class="modus-icons" aria-hidden="true">help</i><code>help</code></span></div></td>
+        <td><div class='stack'><span class='chip'><i class="modus-icon-question"></i><code>question</code></span><span class='chip'><i class="modus-icon-question-fill"></i><code>fill</code></span><span class='chip'><i class="modus-icon-question-duotone"></i><code>duo</code></span></div></td>
+        <td><div class='stack'><span class='chip alt'><i class="modus-icon-question-mark"></i><code>question-mark</code></span><span class='chip alt'><i class="modus-icon-info"></i><code>info</code></span></div></td>
+        <td>New set uses `question`, not `help`.</td>
+      </tr>
+    
+      <tr>
+        <td><div>Adjust settings/tuning</div><div class='count'>used 3x</div><ul class='files'><li>libs/fabui-design/projects/feature/src/lib/components/projects/projects-toolbar-panel/projects-toolbar-panel.component.ts</li><li>libs/fabui-design/settings/feature/src/lib/settings.component.ts</li><li>libs/fabui-design/work-packages/feature/src/lib/components/work-packages/toolbar-panel/work-packages-toolbar-panel.component.ts</li></ul></td>
+        <td><div><span class='legacy'><i class="modus-icons" aria-hidden="true">tune</i><code>tune</code></span></div></td>
+        <td><div class='stack'><span class='chip'><i class="modus-icon-sliders"></i><code>sliders</code></span><span class='chip'><i class="modus-icon-sliders-fill"></i><code>fill</code></span><span class='chip'><i class="modus-icon-sliders-duotone"></i><code>duo</code></span></div></td>
+        <td><div class='stack'><span class='chip alt'><i class="modus-icon-sliders-horizontal"></i><code>sliders-horizontal</code></span><span class='chip alt'><i class="modus-icon-gear"></i><code>gear</code></span></div></td>
+        <td>Sliders convey adjustment/tuning more clearly.</td>
+      </tr>
+    
+      <tr>
+        <td><div>Open UI components/tools</div><div class='count'>used 3x</div><ul class='files'><li>apps/fabui-design/src/app/module-services/navigation-state.service.ts</li><li>libs/fabui-design/shared/feature/src/lib/components/ui-components-demo/ui-components-demo.component.ts</li></ul></td>
+        <td><div><span class='legacy'><i class="modus-icons" aria-hidden="true">widgets</i><code>widgets</code></span></div></td>
+        <td><div class='stack'><span class='chip'><i class="modus-icon-puzzle-piece"></i><code>puzzle-piece</code></span><span class='chip'><i class="modus-icon-puzzle-piece-fill"></i><code>fill</code></span><span class='chip'><i class="modus-icon-puzzle-piece-duotone"></i><code>duo</code></span></div></td>
+        <td><div class='stack'><span class='chip alt'><i class="modus-icon-squares-four"></i><code>squares-four</code></span><span class='chip alt'><i class="modus-icon-grid-four"></i><code>grid-four</code></span></div></td>
+        <td>UI components/tools: puzzle-piece communicates modular components better.</td>
+      </tr>
+    
+      <tr>
+        <td><div>Open bar-chart analytics</div><div class='count'>used 2x</div><ul class='files'><li>apps/fabui-design/src/app/module-services/navigation-state.service.ts</li><li>libs/fabui-design/shared/feature/src/lib/components/ui-components-demo/ui-components-demo.component.ts</li></ul></td>
+        <td><div><span class='legacy'><i class="modus-icons" aria-hidden="true">bar_graph</i><code>bar_graph</code></span></div></td>
+        <td><div class='stack'><span class='chip'><i class="modus-icon-chart-bar"></i><code>chart-bar</code></span><span class='chip'><i class="modus-icon-chart-bar-fill"></i><code>fill</code></span><span class='chip'><i class="modus-icon-chart-bar-duotone"></i><code>duo</code></span></div></td>
+        <td><div class='stack'><span class='chip alt'><i class="modus-icon-chart-bar-horizontal"></i><code>chart-bar-horizontal</code></span><span class='chip alt'><i class="modus-icon-chart-line"></i><code>chart-line</code></span></div></td>
+        <td>Replaces categorical bar graph with cleaner chart family.</td>
+      </tr>
+    
+      <tr>
+        <td><div>Close/cancel panel</div><div class='count'>used 2x</div><ul class='files'><li>libs/fabui-design/shared/feature/src/lib/components/ui-components-demo/ui-components-demo.component.ts</li><li>libs/fabui-design/viewer-3d/feature/src/lib/components/model-panel/model-panel.component.ts</li></ul></td>
+        <td><div><span class='legacy'><i class="modus-icons" aria-hidden="true">close</i><code>close</code></span></div></td>
+        <td><div class='stack'><span class='chip'><i class="modus-icon-x"></i><code>x</code></span><span class='chip'><i class="modus-icon-x-fill"></i><code>fill</code></span><span class='chip'><i class="modus-icon-x-duotone"></i><code>duo</code></span></div></td>
+        <td><div class='stack'><span class='chip alt'><i class="modus-icon-x-circle"></i><code>x-circle</code></span><span class='chip alt'><i class="modus-icon-x-square"></i><code>x-square</code></span></div></td>
+        <td>Cancel/close affordance.</td>
+      </tr>
+    
+      <tr>
+        <td><div>Open dashboard overview</div><div class='count'>used 2x</div><ul class='files'><li>apps/fabui-design/src/app/module-services/navigation-state.service.ts</li><li>libs/fabui-design/shared/feature/src/lib/components/ui-components-demo/ui-components-demo.component.ts</li></ul></td>
+        <td><div><span class='legacy'><i class="modus-icons" aria-hidden="true">dashboard</i><code>dashboard</code></span></div></td>
+        <td><div class='stack'><span class='chip'><i class="modus-icon-chart-pie"></i><code>chart-pie</code></span><span class='chip'><i class="modus-icon-chart-pie-fill"></i><code>fill</code></span><span class='chip'><i class="modus-icon-chart-pie-duotone"></i><code>duo</code></span></div></td>
+        <td><div class='stack'><span class='chip alt'><i class="modus-icon-gauge"></i><code>gauge</code></span><span class='chip alt'><i class="modus-icon-presentation"></i><code>presentation</code></span></div></td>
+        <td>Dashboard action is analytics/overview; chart-pie is clearer than generic tiles.</td>
+      </tr>
+    
+      <tr>
+        <td><div>Open work packages</div><div class='count'>used 2x</div><ul class='files'><li>apps/fabui-design/src/app/module-services/navigation-state.service.ts</li><li>libs/fabui-design/viewer-3d/feature/src/lib/components/model-panel/model-panel.component.ts</li></ul></td>
+        <td><div><span class='legacy'><i class="modus-icons" aria-hidden="true">package</i><code>package</code></span></div></td>
+        <td><div class='stack'><span class='chip'><i class="modus-icon-package"></i><code>package</code></span><span class='chip'><i class="modus-icon-package-fill"></i><code>fill</code></span><span class='chip'><i class="modus-icon-package-duotone"></i><code>duo</code></span></div></td>
+        <td><div class='stack'><span class='chip alt'><i class="modus-icon-briefcase"></i><code>briefcase</code></span><span class='chip alt'><i class="modus-icon-archive"></i><code>archive</code></span></div></td>
+        <td>Work package function: package first; briefcase/archive for task-bundle semantics.</td>
+      </tr>
+    
+      <tr>
+        <td><div>Refresh/reload data</div><div class='count'>used 2x</div><ul class='files'><li>libs/fabui-design/shared/feature/src/lib/components/ui-components-demo/ui-components-demo.component.ts</li><li>libs/fabui-design/viewer-3d/feature/src/lib/components/model-panel/model-panel.component.ts</li></ul></td>
+        <td><div><span class='legacy'><i class="modus-icons" aria-hidden="true">refresh</i><code>refresh</code></span></div></td>
+        <td><div class='stack'><span class='chip'><i class="modus-icon-arrows-clockwise"></i><code>arrows-clockwise</code></span><span class='chip'><i class="modus-icon-arrows-clockwise-fill"></i><code>fill</code></span><span class='chip'><i class="modus-icon-arrows-clockwise-duotone"></i><code>duo</code></span></div></td>
+        <td><div class='stack'><span class='chip alt'><i class="modus-icon-arrow-clockwise"></i><code>arrow-clockwise</code></span><span class='chip alt'><i class="modus-icon-arrow-counter-clockwise"></i><code>arrow-counter-clockwise</code></span></div></td>
+        <td>Two-arrow loop reads as refresh.</td>
+      </tr>
+    
+      <tr>
+        <td><div>Dock/undock or open in window</div><div class='count'>used 2x</div><ul class='files'><li>libs/fabui-design/shared/feature/src/lib/components/custom-panels/side-panel/side-panel.component.ts</li><li>libs/fabui-design/viewer-3d/feature/src/lib/components/model-panel/model-panel.component.ts</li></ul></td>
+        <td><div><span class='legacy'><i class="modus-icons" aria-hidden="true">window_dock_undock</i><code>window_dock_undock</code></span></div></td>
+        <td><div class='stack'><span class='chip'><i class="modus-icon-app-window"></i><code>app-window</code></span><span class='chip'><i class="modus-icon-app-window-fill"></i><code>fill</code></span><span class='chip'><i class="modus-icon-app-window-duotone"></i><code>duo</code></span></div></td>
+        <td><div class='stack'><span class='chip alt'><i class="modus-icon-sidebar-simple"></i><code>sidebar-simple</code></span><span class='chip alt'><i class="modus-icon-sidebar"></i><code>sidebar</code></span><span class='chip alt'><i class="modus-icon-browsers"></i><code>browsers</code></span></div></td>
+        <td>Use app-window for &quot;open in new window&quot;; sidebar or browsers for dock/undock.</td>
+      </tr>
+    
+      <tr>
+        <td><div>Open trend analytics</div><div class='count'>used 1x</div><ul class='files'><li>libs/fabui-design/projects/feature/src/lib/components/project-details/project-dashboard/project-dashboard.component.ts</li></ul></td>
+        <td><div><span class='legacy'><i class="modus-icons" aria-hidden="true">bar_graph_line</i><code>bar_graph_line</code></span></div></td>
+        <td><div class='stack'><span class='chip'><i class="modus-icon-chart-line"></i><code>chart-line</code></span><span class='chip'><i class="modus-icon-chart-line-fill"></i><code>fill</code></span><span class='chip'><i class="modus-icon-chart-line-duotone"></i><code>duo</code></span></div></td>
+        <td><div class='stack'><span class='chip alt'><i class="modus-icon-chart-line-up"></i><code>chart-line-up</code></span><span class='chip alt'><i class="modus-icon-chart-bar"></i><code>chart-bar</code></span></div></td>
+        <td>Trend line metaphor; chart-line is the modern equivalent.</td>
+      </tr>
+    
+      <tr>
+        <td><div>Open assemblies</div><div class='count'>used 1x</div><ul class='files'><li>libs/fabui-design/viewer-3d/feature/src/lib/components/model-panel/model-panel.component.ts</li></ul></td>
+        <td><div><span class='legacy'><i class="modus-icons" aria-hidden="true">bolt</i><code>bolt</code></span></div></td>
+        <td><div class='stack'><span class='chip'><i class="modus-icon-cube"></i><code>cube</code></span><span class='chip'><i class="modus-icon-cube-fill"></i><code>fill</code></span><span class='chip'><i class="modus-icon-cube-duotone"></i><code>duo</code></span></div></td>
+        <td><div class='stack'><span class='chip alt'><i class="modus-icon-stack"></i><code>stack</code></span><span class='chip alt'><i class="modus-icon-cube-focus"></i><code>cube-focus</code></span></div></td>
+        <td>Assemblies = grouped 3D elements; stack/cube-focus are functionally closer than bolt.</td>
+      </tr>
+    
+      <tr>
+        <td><div>Change appearance/style</div><div class='count'>used 1x</div><ul class='files'><li>libs/fabui-design/viewer-3d/feature/src/lib/components/model-panel/model-panel.component.ts</li></ul></td>
+        <td><div><span class='legacy'><i class="modus-icons" aria-hidden="true">brush</i><code>brush</code></span></div></td>
+        <td><div class='stack'><span class='chip'><i class="modus-icon-paint-brush"></i><code>paint-brush</code></span><span class='chip'><i class="modus-icon-paint-brush-fill"></i><code>fill</code></span><span class='chip'><i class="modus-icon-paint-brush-duotone"></i><code>duo</code></span></div></td>
+        <td><div class='stack'><span class='chip alt'><i class="modus-icon-palette"></i><code>palette</code></span><span class='chip alt'><i class="modus-icon-paint-bucket"></i><code>paint-bucket</code></span></div></td>
+        <td>Used for Appearance/coloring tools.</td>
+      </tr>
+    
+      <tr>
+        <td><div>Open date/schedule context</div><div class='count'>used 1x</div><ul class='files'><li>libs/fabui-design/home/feature/src/lib/components/dashboard-metrics/dashboard-metrics.component.ts</li></ul></td>
+        <td><div><span class='legacy'><i class="modus-icons" aria-hidden="true">calendar</i><code>calendar</code></span></div></td>
+        <td><div class='stack'><span class='chip'><i class="modus-icon-calendar"></i><code>calendar</code></span><span class='chip'><i class="modus-icon-calendar-fill"></i><code>fill</code></span><span class='chip'><i class="modus-icon-calendar-duotone"></i><code>duo</code></span></div></td>
+        <td><div class='stack'><span class='chip alt'><i class="modus-icon-calendar-blank"></i><code>calendar-blank</code></span><span class='chip alt'><i class="modus-icon-calendar-dots"></i><code>calendar-dots</code></span></div></td>
+        <td>Direct equivalent.</td>
+      </tr>
+    
+      <tr>
+        <td><div>Clipboard/list action</div><div class='count'>used 1x</div><ul class='files'><li>libs/fabui-design/shared/feature/src/lib/components/ui-components-demo/ui-components-demo.component.ts</li></ul></td>
+        <td><div><span class='legacy'><i class="modus-icons" aria-hidden="true">clipboard</i><code>clipboard</code></span></div></td>
+        <td><div class='stack'><span class='chip'><i class="modus-icon-clipboard"></i><code>clipboard</code></span><span class='chip'><i class="modus-icon-clipboard-fill"></i><code>fill</code></span><span class='chip'><i class="modus-icon-clipboard-duotone"></i><code>duo</code></span></div></td>
+        <td><div class='stack'><span class='chip alt'><i class="modus-icon-clipboard-text"></i><code>clipboard-text</code></span><span class='chip alt'><i class="modus-icon-list-checks"></i><code>list-checks</code></span></div></td>
+        <td>Direct equivalent.</td>
+      </tr>
+    
+      <tr>
+        <td><div>Open action checklist</div><div class='count'>used 1x</div><ul class='files'><li>libs/fabui-design/projects/feature/src/lib/components/project-details/project-dashboard/project-dashboard.component.ts</li></ul></td>
+        <td><div><span class='legacy'><i class="modus-icons" aria-hidden="true">clipboard_actions</i><code>clipboard_actions</code></span></div></td>
+        <td><div class='stack'><span class='chip'><i class="modus-icon-clipboard-text"></i><code>clipboard-text</code></span><span class='chip'><i class="modus-icon-clipboard-text-fill"></i><code>fill</code></span><span class='chip'><i class="modus-icon-clipboard-text-duotone"></i><code>duo</code></span></div></td>
+        <td><div class='stack'><span class='chip alt'><i class="modus-icon-list-checks"></i><code>list-checks</code></span><span class='chip alt'><i class="modus-icon-clipboard"></i><code>clipboard</code></span></div></td>
+        <td>Action-oriented clipboard, prefer text variant.</td>
+      </tr>
+    
+      <tr>
+        <td><div>Open BOM/planning data</div><div class='count'>used 1x</div><ul class='files'><li>libs/fabui-design/viewer-3d/feature/src/lib/components/model-panel/model-panel.component.ts</li></ul></td>
+        <td><div><span class='legacy'><i class="modus-icons" aria-hidden="true">clipboard_planning</i><code>clipboard_planning</code></span></div></td>
+        <td><div class='stack'><span class='chip'><i class="modus-icon-table"></i><code>table</code></span><span class='chip'><i class="modus-icon-table-fill"></i><code>fill</code></span><span class='chip'><i class="modus-icon-table-duotone"></i><code>duo</code></span></div></td>
+        <td><div class='stack'><span class='chip alt'><i class="modus-icon-list-checks"></i><code>list-checks</code></span><span class='chip alt'><i class="modus-icon-clipboard-text"></i><code>clipboard-text</code></span></div></td>
+        <td>BOM is grid data; table is a stronger metaphor.</td>
+      </tr>
+    
+      <tr>
+        <td><div>Open code/developer context</div><div class='count'>used 1x</div><ul class='files'><li>libs/fabui-design/shared/feature/src/lib/components/ui-components-demo/ui-components-demo.component.ts</li></ul></td>
+        <td><div><span class='legacy'><i class="modus-icons" aria-hidden="true">code</i><code>code</code></span></div></td>
+        <td><div class='stack'><span class='chip'><i class="modus-icon-code"></i><code>code</code></span><span class='chip'><i class="modus-icon-code-fill"></i><code>fill</code></span><span class='chip'><i class="modus-icon-code-duotone"></i><code>duo</code></span></div></td>
+        <td><div class='stack'><span class='chip alt'><i class="modus-icon-code-simple"></i><code>code-simple</code></span><span class='chip alt'><i class="modus-icon-terminal"></i><code>terminal</code></span></div></td>
+        <td>Direct equivalent.</td>
+      </tr>
+    
+      <tr>
+        <td><div>Factory/site context</div><div class='count'>used 1x</div><ul class='files'><li>libs/fabui-design/settings/feature/src/lib/settings.component.ts</li></ul></td>
+        <td><div><span class='legacy'><i class="modus-icons" aria-hidden="true">factory</i><code>factory</code></span></div></td>
+        <td><div class='stack'><span class='chip'><i class="modus-icon-factory"></i><code>factory</code></span><span class='chip'><i class="modus-icon-factory-fill"></i><code>fill</code></span><span class='chip'><i class="modus-icon-factory-duotone"></i><code>duo</code></span></div></td>
+        <td><div class='stack'><span class='chip alt'><i class="modus-icon-warehouse"></i><code>warehouse</code></span><span class='chip alt'><i class="modus-icon-barn"></i><code>barn</code></span></div></td>
+        <td>Direct equivalent.</td>
+      </tr>
+    
+      <tr>
+        <td><div>Flag/region marker</div><div class='count'>used 1x</div><ul class='files'><li>libs/fabui-design/settings/feature/src/lib/settings.component.ts</li></ul></td>
+        <td><div><span class='legacy'><i class="modus-icons" aria-hidden="true">flag</i><code>flag</code></span></div></td>
+        <td><div class='stack'><span class='chip'><i class="modus-icon-flag"></i><code>flag</code></span><span class='chip'><i class="modus-icon-flag-fill"></i><code>fill</code></span><span class='chip'><i class="modus-icon-flag-duotone"></i><code>duo</code></span></div></td>
+        <td><div class='stack'><span class='chip alt'><i class="modus-icon-flag-banner-fold"></i><code>flag-banner-fold</code></span><span class='chip alt'><i class="modus-icon-flag-pennant"></i><code>flag-pennant</code></span></div></td>
+        <td>Direct equivalent.</td>
+      </tr>
+    
+      <tr>
+        <td><div>Open tools/admin</div><div class='count'>used 1x</div><ul class='files'><li>apps/fabui-design/src/app/module-services/navigation-state.service.ts</li></ul></td>
+        <td><div><span class='legacy'><i class="modus-icons" aria-hidden="true">gears</i><code>gears</code></span></div></td>
+        <td><div class='stack'><span class='chip'><i class="modus-icon-wrench"></i><code>wrench</code></span><span class='chip'><i class="modus-icon-wrench-fill"></i><code>fill</code></span><span class='chip'><i class="modus-icon-wrench-duotone"></i><code>duo</code></span></div></td>
+        <td><div class='stack'><span class='chip alt'><i class="modus-icon-gear-six"></i><code>gear-six</code></span><span class='chip alt'><i class="modus-icon-gear"></i><code>gear</code></span></div></td>
+        <td>For tools/developer actions, wrench communicates utility action more directly.</td>
+      </tr>
+    
+      <tr>
+        <td><div>Favorite/like marker</div><div class='count'>used 1x</div><ul class='files'><li>libs/fabui-design/shared/feature/src/lib/components/ui-components-demo/ui-components-demo.component.ts</li></ul></td>
+        <td><div><span class='legacy'><i class="modus-icons" aria-hidden="true">heart</i><code>heart</code></span></div></td>
+        <td><div class='stack'><span class='chip'><i class="modus-icon-heart"></i><code>heart</code></span><span class='chip'><i class="modus-icon-heart-fill"></i><code>fill</code></span><span class='chip'><i class="modus-icon-heart-duotone"></i><code>duo</code></span></div></td>
+        <td><div class='stack'><span class='chip alt'><i class="modus-icon-heart-straight"></i><code>heart-straight</code></span><span class='chip alt'><i class="modus-icon-star"></i><code>star</code></span></div></td>
+        <td>Direct equivalent.</td>
+      </tr>
+    
+      <tr>
+        <td><div>Show information</div><div class='count'>used 1x</div><ul class='files'><li>libs/fabui-design/home/data-access/src/lib/models/dashboard.model.ts</li></ul></td>
+        <td><div><span class='legacy'><i class="modus-icons" aria-hidden="true">info_outlined</i><code>info_outlined</code></span></div></td>
+        <td><div class='stack'><span class='chip'><i class="modus-icon-info"></i><code>info</code></span><span class='chip'><i class="modus-icon-info-fill"></i><code>fill</code></span><span class='chip'><i class="modus-icon-info-duotone"></i><code>duo</code></span></div></td>
+        <td><div class='stack'><span class='chip alt'><i class="modus-icon-question"></i><code>question</code></span><span class='chip alt'><i class="modus-icon-warning"></i><code>warning</code></span></div></td>
+        <td>New set has a single info icon; pick a variant via -fill / -duotone.</td>
+      </tr>
+    
+      <tr>
+        <td><div>Open map/locations</div><div class='count'>used 1x</div><ul class='files'><li>libs/fabui-design/settings/feature/src/lib/settings.component.ts</li></ul></td>
+        <td><div><span class='legacy'><i class="modus-icons" aria-hidden="true">map_markers</i><code>map_markers</code></span></div></td>
+        <td><div class='stack'><span class='chip'><i class="modus-icon-map-pin"></i><code>map-pin</code></span><span class='chip'><i class="modus-icon-map-pin-fill"></i><code>fill</code></span><span class='chip'><i class="modus-icon-map-pin-duotone"></i><code>duo</code></span></div></td>
+        <td><div class='stack'><span class='chip alt'><i class="modus-icon-map-pin-area"></i><code>map-pin-area</code></span><span class='chip alt'><i class="modus-icon-map-trifold"></i><code>map-trifold</code></span></div></td>
+        <td>Pin metaphor for locations.</td>
+      </tr>
+    
+      <tr>
+        <td><div>Open master/project data</div><div class='count'>used 1x</div><ul class='files'><li>libs/fabui-design/viewer-3d/feature/src/lib/components/model-panel/model-panel.component.ts</li></ul></td>
+        <td><div><span class='legacy'><i class="modus-icons" aria-hidden="true">master_data</i><code>master_data</code></span></div></td>
+        <td><div class='stack'><span class='chip'><i class="modus-icon-database"></i><code>database</code></span><span class='chip'><i class="modus-icon-database-fill"></i><code>fill</code></span><span class='chip'><i class="modus-icon-database-duotone"></i><code>duo</code></span></div></td>
+        <td><div class='stack'><span class='chip alt'><i class="modus-icon-stack"></i><code>stack</code></span><span class='chip alt'><i class="modus-icon-folder-simple"></i><code>folder-simple</code></span></div></td>
+        <td>Database is the universal data-source glyph.</td>
+      </tr>
+    
+      <tr>
+        <td><div>Open main menu</div><div class='count'>used 1x</div><ul class='files'><li>libs/fabui-design/shared/feature/src/lib/components/ui-components-demo/ui-components-demo.component.ts</li></ul></td>
+        <td><div><span class='legacy'><i class="modus-icons" aria-hidden="true">menu</i><code>menu</code></span></div></td>
+        <td><div class='stack'><span class='chip'><i class="modus-icon-hamburger"></i><code>hamburger</code></span><span class='chip'><i class="modus-icon-hamburger-fill"></i><code>fill</code></span><span class='chip'><i class="modus-icon-hamburger-duotone"></i><code>duo</code></span></div></td>
+        <td><div class='stack'><span class='chip alt'><i class="modus-icon-list"></i><code>list</code></span><span class='chip alt'><i class="modus-icon-dots-six-vertical"></i><code>dots-six-vertical</code></span></div></td>
+        <td>Menu action should use hamburger first; list is secondary.</td>
+      </tr>
+    
+      <tr>
+        <td><div>Open team/group context</div><div class='count'>used 1x</div><ul class='files'><li>libs/fabui-design/projects/feature/src/lib/components/project-details/project-dashboard/project-dashboard.component.ts</li></ul></td>
+        <td><div><span class='legacy'><i class="modus-icons" aria-hidden="true">people_group</i><code>people_group</code></span></div></td>
+        <td><div class='stack'><span class='chip'><i class="modus-icon-users-three"></i><code>users-three</code></span><span class='chip'><i class="modus-icon-users-three-fill"></i><code>fill</code></span><span class='chip'><i class="modus-icon-users-three-duotone"></i><code>duo</code></span></div></td>
+        <td><div class='stack'><span class='chip alt'><i class="modus-icon-users"></i><code>users</code></span><span class='chip alt'><i class="modus-icon-user-circle"></i><code>user-circle</code></span></div></td>
+        <td>Multi-person metaphor.</td>
+      </tr>
+    
+      <tr>
+        <td><div>Open user/profile context</div><div class='count'>used 1x</div><ul class='files'><li>libs/fabui-design/shared/feature/src/lib/components/ui-components-demo/ui-components-demo.component.ts</li></ul></td>
+        <td><div><span class='legacy'><i class="modus-icons" aria-hidden="true">person</i><code>person</code></span></div></td>
+        <td><div class='stack'><span class='chip'><i class="modus-icon-user"></i><code>user</code></span><span class='chip'><i class="modus-icon-user-fill"></i><code>fill</code></span><span class='chip'><i class="modus-icon-user-duotone"></i><code>duo</code></span></div></td>
+        <td><div class='stack'><span class='chip alt'><i class="modus-icon-user-circle"></i><code>user-circle</code></span><span class='chip alt'><i class="modus-icon-user-square"></i><code>user-square</code></span></div></td>
+        <td>New set uses `user` rather than `person`.</td>
+      </tr>
+    
+      <tr>
+        <td><div>Start/run action</div><div class='count'>used 1x</div><ul class='files'><li>libs/fabui-design/work-packages/data-access/src/lib/models/work-package.model.ts</li></ul></td>
+        <td><div><span class='legacy'><i class="modus-icons" aria-hidden="true">play_circle</i><code>play_circle</code></span></div></td>
+        <td><div class='stack'><span class='chip'><i class="modus-icon-play-circle"></i><code>play-circle</code></span><span class='chip'><i class="modus-icon-play-circle-fill"></i><code>fill</code></span><span class='chip'><i class="modus-icon-play-circle-duotone"></i><code>duo</code></span></div></td>
+        <td><div class='stack'><span class='chip alt'><i class="modus-icon-play"></i><code>play</code></span><span class='chip alt'><i class="modus-icon-play-pause"></i><code>play-pause</code></span></div></td>
+        <td>Direct equivalent.</td>
+      </tr>
+    
+      <tr>
+        <td><div>Search content</div><div class='count'>used 1x</div><ul class='files'><li>libs/fabui-design/shared/feature/src/lib/components/custom-panels/floating-toolbar/floating-toolbar.component.spec.ts</li></ul></td>
+        <td><div><span class='legacy'><i class="modus-icons" aria-hidden="true">search</i><code>search</code></span></div></td>
+        <td><div class='stack'><span class='chip'><i class="modus-icon-magnifying-glass"></i><code>magnifying-glass</code></span><span class='chip'><i class="modus-icon-magnifying-glass-fill"></i><code>fill</code></span><span class='chip'><i class="modus-icon-magnifying-glass-duotone"></i><code>duo</code></span></div></td>
+        <td><div class='stack'><span class='chip alt'><i class="modus-icon-magnifying-glass-plus"></i><code>magnifying-glass-plus</code></span><span class='chip alt'><i class="modus-icon-magnifying-glass-minus"></i><code>magnifying-glass-minus</code></span></div></td>
+        <td>New set uses `magnifying-glass` instead of `search`.</td>
+      </tr>
+    
+      <tr>
+        <td><div>Favorite/starred marker</div><div class='count'>used 1x</div><ul class='files'><li>libs/fabui-design/shared/feature/src/lib/components/ui-components-demo/ui-components-demo.component.html</li></ul></td>
+        <td><div><span class='legacy'><i class="modus-icons" aria-hidden="true">star</i><code>star</code></span></div></td>
+        <td><div class='stack'><span class='chip'><i class="modus-icon-star"></i><code>star</code></span><span class='chip'><i class="modus-icon-star-fill"></i><code>fill</code></span><span class='chip'><i class="modus-icon-star-duotone"></i><code>duo</code></span></div></td>
+        <td><div class='stack'><span class='chip alt'><i class="modus-icon-star-half"></i><code>star-half</code></span><span class='chip alt'><i class="modus-icon-star-four"></i><code>star-four</code></span></div></td>
+        <td>Direct equivalent.</td>
+      </tr>
+    
+      <tr>
+        <td><div>Open table/data-grid view</div><div class='count'>used 1x</div><ul class='files'><li>apps/fabui-design/src/app/module-services/navigation-state.service.ts</li></ul></td>
+        <td><div><span class='legacy'><i class="modus-icons" aria-hidden="true">table</i><code>table</code></span></div></td>
+        <td><div class='stack'><span class='chip'><i class="modus-icon-table"></i><code>table</code></span><span class='chip'><i class="modus-icon-table-fill"></i><code>fill</code></span><span class='chip'><i class="modus-icon-table-duotone"></i><code>duo</code></span></div></td>
+        <td><div class='stack'><span class='chip alt'><i class="modus-icon-rows"></i><code>rows</code></span><span class='chip alt'><i class="modus-icon-list-bullets"></i><code>list-bullets</code></span></div></td>
+        <td>For tabular/data-list actions, rows/list-bullets are better fallback semantics.</td>
+      </tr>
+    
+      <tr>
+        <td><div>Upload/import action</div><div class='count'>used 1x</div><ul class='files'><li>libs/fabui-design/home/feature/src/lib/components/dashboard-metrics/dashboard-metrics.component.ts</li></ul></td>
+        <td><div><span class='legacy'><i class="modus-icons" aria-hidden="true">upload</i><code>upload</code></span></div></td>
+        <td><div class='stack'><span class='chip'><i class="modus-icon-upload"></i><code>upload</code></span><span class='chip'><i class="modus-icon-upload-fill"></i><code>fill</code></span><span class='chip'><i class="modus-icon-upload-duotone"></i><code>duo</code></span></div></td>
+        <td><div class='stack'><span class='chip alt'><i class="modus-icon-upload-simple"></i><code>upload-simple</code></span><span class='chip alt'><i class="modus-icon-file-arrow-up"></i><code>file-arrow-up</code></span></div></td>
+        <td>Direct equivalent.</td>
+      </tr>
+    
+      <tr>
+        <td><div>Manage user permissions</div><div class='count'>used 1x</div><ul class='files'><li>libs/fabui-design/settings/feature/src/lib/settings.component.ts</li></ul></td>
+        <td><div><span class='legacy'><i class="modus-icons" aria-hidden="true">user_permissions</i><code>user_permissions</code></span></div></td>
+        <td><div class='stack'><span class='chip'><i class="modus-icon-shield-check"></i><code>shield-check</code></span><span class='chip'><i class="modus-icon-shield-check-fill"></i><code>fill</code></span><span class='chip'><i class="modus-icon-shield-check-duotone"></i><code>duo</code></span></div></td>
+        <td><div class='stack'><span class='chip alt'><i class="modus-icon-user-gear"></i><code>user-gear</code></span><span class='chip alt'><i class="modus-icon-lock-key"></i><code>lock-key</code></span></div></td>
+        <td>Permissions/authorization action maps best to shield-check.</td>
+      </tr>
+    
+    </tbody>
+  </table>
+  <script>
+    (function () {
+      const tables = Array.from(document.querySelectorAll('table'));
+      const decisions = [];
+      let rowCounter = 0;
+      const SELECT_OTHER = '__MODUS_OTHER__';
+
+      function normalizeIconSlug(raw) {
+        var s = String(raw || '').trim().toLowerCase();
+        if (s.indexOf('modus-icon-') === 0) {
+          s = s.slice('modus-icon-'.length);
+        }
+        s = s.replace(/\s+/g, '-');
+        return s;
+      }
+
+      function resolveEffectiveSlug(decision) {
+        if (decision.selectEl.value === SELECT_OTHER) {
+          return normalizeIconSlug(decision.customInput.value);
+        }
+        return decision.selectEl.value;
+      }
+
+      function setOtherInputVisible(decision) {
+        decision.customInput.hidden = decision.selectEl.value !== SELECT_OTHER;
+      }
+
+      function getModusIconSlug(chip) {
+        const icon = chip.querySelector('i');
+        if (!icon) return null;
+        const cls = Array.from(icon.classList).find((entry) => entry.startsWith('modus-icon-'));
+        return cls ? cls.replace('modus-icon-', '') : null;
+      }
+
+      function updateRowState(decision) {
+        decision.row.classList.toggle('accepted-row', decision.accepted);
+        var eff = resolveEffectiveSlug(decision);
+        if (decision.accepted) {
+          decision.statusEl.textContent = 'Accepted: ' + decision.selected;
+          decision.statusEl.classList.add('accepted');
+        } else {
+          decision.statusEl.classList.remove('accepted');
+          if (decision.selectEl.value === SELECT_OTHER) {
+            decision.statusEl.textContent = eff ? 'Other → ' + eff : 'Other… enter slug below';
+          } else {
+            decision.statusEl.textContent = 'Pending';
+          }
+        }
+      }
+
+      function updateSummary() {
+        const acceptedCount = decisions.filter((d) => d.accepted).length;
+        const summary = document.getElementById('decision-summary');
+        if (summary) {
+          summary.textContent = `Accepted ${acceptedCount} of ${decisions.length} rows`;
+        }
+      }
+
+      function createDecisionControls(row, cells, tableLabel) {
+        const functionality = (cells[0].querySelector('div')?.textContent || cells[0].textContent || '').trim();
+        const currentIcon = (cells[1].querySelector('code')?.textContent || '').trim();
+        if (!functionality || !currentIcon) return;
+
+        const options = [];
+        const seen = new Set();
+
+        function collectOptions(container, source) {
+          const chips = Array.from(container.querySelectorAll('.chip'));
+          chips.forEach((chip) => {
+            const slug = getModusIconSlug(chip);
+            if (!slug || seen.has(slug)) return;
+            seen.add(slug);
+            options.push({ slug, source });
+          });
+        }
+
+        collectOptions(cells[2], 'recommended');
+        collectOptions(cells[3], 'alternative');
+        if (!options.length) return;
+
+        const usage = (cells[0].querySelector('.count')?.textContent || '').trim();
+        const files = Array.from(cells[0].querySelectorAll('.files li')).map((item) => item.textContent.trim());
+        const notes = (cells[4].childNodes[0]?.textContent || cells[4].textContent || '').trim();
+
+        const panel = document.createElement('div');
+        panel.className = 'decision-panel';
+        panel.innerHTML = [
+          '<div class="decision-row">',
+          '  <label>Pick icon</label>',
+          '  <select class="decision-select" aria-label="Choose recommended, alternative, or other"></select>',
+          '  <input type="text" class="decision-custom-icon" hidden placeholder="e.g. browsers" maxlength="96" autocomplete="off" aria-label="Custom Modus CSS icon slug (kebab-case)" />',
+          '  <button type="button" class="decision-accept">Accept</button>',
+          '  <span class="decision-status">Pending</span>',
+          '</div>',
+        ].join('');
+
+        var selectEl = panel.querySelector('.decision-select');
+        var customInput = panel.querySelector('.decision-custom-icon');
+        var acceptBtn = panel.querySelector('.decision-accept');
+        var statusEl = panel.querySelector('.decision-status');
+
+        options.forEach(function (option, index) {
+          var selectOption = document.createElement('option');
+          selectOption.value = option.slug;
+          selectOption.textContent = option.slug + ' (' + option.source + ')';
+          if (index === 0) selectOption.selected = true;
+          selectEl.appendChild(selectOption);
+        });
+        var otherOpt = document.createElement('option');
+        otherOpt.value = SELECT_OTHER;
+        otherOpt.textContent = 'Other… (type icon slug)';
+        selectEl.appendChild(otherOpt);
+
+        var decision = {
+          id: 'decision-' + (++rowCounter),
+          tableLabel: tableLabel,
+          functionality: functionality,
+          currentIcon: currentIcon,
+          usage: usage,
+          files: files,
+          notes: notes,
+          options: options,
+          selected: options[0].slug,
+          chosenSource: '',
+          accepted: false,
+          row: row,
+          selectEl: selectEl,
+          customInput: customInput,
+          statusEl: statusEl,
+        };
+        decisions.push(decision);
+
+        setOtherInputVisible(decision);
+
+        selectEl.addEventListener('change', function () {
+          decision.accepted = false;
+          if (decision.selectEl.value === SELECT_OTHER) {
+            decision.customInput.focus();
+          }
+          decision.selected = resolveEffectiveSlug(decision);
+          setOtherInputVisible(decision);
+          updateRowState(decision);
+          updateSummary();
+        });
+
+        customInput.addEventListener('input', function () {
+          decision.accepted = false;
+          decision.selected = resolveEffectiveSlug(decision);
+          updateRowState(decision);
+          updateSummary();
+        });
+
+        acceptBtn.addEventListener('click', function () {
+          var eff = resolveEffectiveSlug(decision);
+          if (decision.selectEl.value === SELECT_OTHER && !eff) {
+            window.alert('Enter a Modus CSS icon slug (kebab-case). Example: browsers, camera-rotate.');
+            decision.customInput.focus();
+            return;
+          }
+          decision.selected = eff;
+          decision.chosenSource =
+            decision.selectEl.value === SELECT_OTHER
+              ? 'custom'
+              : (function () {
+                  var opt = decision.options.filter(function (o) {
+                    return o.slug === eff;
+                  })[0];
+                  return opt ? opt.source : 'listed';
+                })();
+          decision.accepted = true;
+          updateRowState(decision);
+          updateSummary();
+        });
+
+        cells[4].appendChild(panel);
+        updateRowState(decision);
+      }
+
+      tables.forEach((table) => {
+        const tableLabel = table.getAttribute('aria-label') || 'icons-table';
+        const rows = Array.from(table.querySelectorAll('tbody tr'));
+        rows.forEach((row) => {
+          const cells = row.querySelectorAll('td');
+          if (cells.length !== 5) return;
+          createDecisionControls(row, cells, tableLabel);
+        });
+      });
+
+      const acceptRecommendedBtn = document.getElementById('accept-recommended-decisions');
+      if (acceptRecommendedBtn) {
+        acceptRecommendedBtn.addEventListener('click', function () {
+          decisions.forEach(function (decision) {
+            var recommended = decision.options.filter(function (option) {
+              return option.source === 'recommended';
+            })[0];
+            if (recommended) {
+              decision.selected = recommended.slug;
+              decision.selectEl.value = recommended.slug;
+              decision.customInput.value = '';
+              decision.chosenSource = 'recommended';
+            }
+            decision.accepted = true;
+            setOtherInputVisible(decision);
+            updateRowState(decision);
+          });
+          updateSummary();
+        });
+      }
+
+      const clearAcceptedBtn = document.getElementById('clear-accepted-decisions');
+      if (clearAcceptedBtn) {
+        clearAcceptedBtn.addEventListener('click', function () {
+          decisions.forEach(function (decision) {
+            decision.accepted = false;
+            decision.chosenSource = '';
+            updateRowState(decision);
+          });
+          updateSummary();
+        });
+      }
+
+      const downloadBtn = document.getElementById('download-accepted-decisions');
+      if (downloadBtn) {
+        downloadBtn.addEventListener('click', function () {
+          const accepted = decisions.filter((decision) => decision.accepted);
+          if (!accepted.length) {
+            alert('No rows are accepted yet. Pick icons and click Accept first.');
+            return;
+          }
+
+          const payload = {
+            generatedAt: new Date().toISOString(),
+            source: 'apps/fabui-design/docs/reference/modus-icons-fabui-in-use.html',
+            acceptedCount: accepted.length,
+            totalRows: decisions.length,
+            decisions: accepted.map(function (decision) {
+              return {
+                table: decision.tableLabel,
+                functionality: decision.functionality,
+                currentIcon: decision.currentIcon,
+                selectedIcon: decision.selected,
+                selectedFrom: decision.chosenSource || 'unknown',
+                usage: decision.usage,
+                files: decision.files,
+                notes: decision.notes,
+              };
+            }),
+          };
+
+          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const anchor = document.createElement('a');
+          anchor.href = url;
+          anchor.download = 'accepted-icon-decisions.json';
+          document.body.appendChild(anchor);
+          anchor.click();
+          anchor.remove();
+          URL.revokeObjectURL(url);
+        });
+      }
+
+      updateSummary();
+    })();
+  </script>
+</body>
+</html>
