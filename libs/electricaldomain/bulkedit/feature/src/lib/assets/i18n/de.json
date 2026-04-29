@@ -5,12 +5,12 @@
         "applyingState": "Anwenden"
     },
     "protectiveDevice": {
-        "emptyState": "Keine Schutzgeraete fuer dieses Projekt gefunden.",
-        "loadingState": "Schutzgeraete werden geladen...",
+        "emptyState": "Keine Schutzgeräte für dieses Projekt gefunden.",
+        "loadingState": "Schutzgeräte werden geladen...",
         "fetchingState": "Daten werden abgerufen...",
         "columns": {
-            "ownerName": "Eigentuemername",
-            "protectedComponentName": "Name der geschuetzten Komponente",
+            "ownerName": "Eigentümername",
+            "protectedComponentName": "Name der geschützten Komponente",
             "ocpd": "OCPD",
             "rcd": "RCD",
             "afdd": "AFDD"
