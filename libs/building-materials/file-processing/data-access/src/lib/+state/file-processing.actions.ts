@@ -178,3 +178,15 @@ export const confirmComparisonFailure = createAction(
 export const comparisonApproved = createAction(
   '[FileProcessing Dashboard] Comparison Approved'
 );
+
+export const downloadTransformationErrorReport = createAction(
+  '[FileProcessing Transformation Step Page] Download Transformation Error Report',
+  props<{ fileId: string }>()
+);
+export const downloadTransformationErrorReportSuccess = createAction(
+  '[FileProcessing Transformation Step Page] Download Transformation Error Report Success'
+);
+export const downloadTransformationErrorReportFailure = createAction(
+  '[FileProcessing Transformation Step Page] Download Transformation Error Report Failure',
+  props<{ error: string }>()
+);

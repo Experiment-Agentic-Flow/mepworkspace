@@ -837,4 +837,197 @@ describe('FileProcessingEffects', () => {
       expect(result).toEqual(FileProcessingActions.confirmComparisonFailure({ error: 'Failed to confirm comparison' }));
     });
   });
+
+  describe('downloadTransformationErrorReport$', () => {
+    let createElementSpy: jest.SpyInstance;
+    let createObjectURLSpy: jest.SpyInstance;
+    let revokeObjectURLSpy: jest.SpyInstance;
+
+    beforeEach(() => {
+      createElementSpy = jest.spyOn(document, 'createElement');
+      
+      // Mock window.URL methods
+      if (!window.URL.createObjectURL) {
+        window.URL.createObjectURL = jest.fn();
+      }
+      if (!window.URL.revokeObjectURL) {
+        window.URL.revokeObjectURL = jest.fn();
+      }
+      
+      createObjectURLSpy = jest.spyOn(window.URL, 'createObjectURL').mockReturnValue('blob:mock-url');
+      revokeObjectURLSpy = jest.spyOn(window.URL, 'revokeObjectURL').mockImplementation(() => {});
+    });
+
+    afterEach(() => {
+      createElementSpy.mockRestore();
+      createObjectURLSpy.mockRestore();
+      revokeObjectURLSpy.mockRestore();
+    });
+
+    it('should download the file and dispatch downloadTransformationErrorReportSuccess', async () => {
+      const fileId = 'test-file-789';
+      const mockBlob = new Blob(['test data'], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const mockResponse = {
+        body: mockBlob,
+        headers: {
+          get: jest.fn().mockReturnValue("filename*=UTF-8''errors.xlsx"),
+        },
+      };
+
+      transformationService.downloadTransformationErrorReport.mockReturnValue(of(mockResponse as any));
+
+      const mockLink = {
+        href: '',
+        download: '',
+        click: jest.fn(),
+      };
+      createElementSpy.mockReturnValue(mockLink as any);
+
+      const resultPromise = firstValueFrom(effects.downloadTransformationErrorReport$);
+      actions$.next(FileProcessingActions.downloadTransformationErrorReport({ fileId }));
+      const result = await resultPromise;
+
+      expect(transformationService.downloadTransformationErrorReport).toHaveBeenCalledWith(fileId);
+      expect(createObjectURLSpy).toHaveBeenCalledWith(mockBlob);
+      expect(mockLink.download).toBe('errors.xlsx');
+      expect(mockLink.click).toHaveBeenCalled();
+      expect(revokeObjectURLSpy).toHaveBeenCalledWith('blob:mock-url');
+      expect(result).toEqual(FileProcessingActions.downloadTransformationErrorReportSuccess());
+    });
+
+    it('should use default filename when content-disposition header is not present', async () => {
+      const fileId = 'test-file-789';
+      const mockBlob = new Blob(['test data']);
+      const mockResponse = {
+        body: mockBlob,
+        headers: {
+          get: jest.fn().mockReturnValue(null),
+        },
+      };
+
+      transformationService.downloadTransformationErrorReport.mockReturnValue(of(mockResponse as any));
+
+      const mockLink = {
+        href: '',
+        download: '',
+        click: jest.fn(),
+      };
+      createElementSpy.mockReturnValue(mockLink as any);
+
+      const resultPromise = firstValueFrom(effects.downloadTransformationErrorReport$);
+      actions$.next(FileProcessingActions.downloadTransformationErrorReport({ fileId }));
+      await resultPromise;
+
+      expect(mockLink.download).toBe(`transformation-errors-${fileId}.xlsx`);
+    });
+
+    it('should decode UTF-8 encoded filename from content-disposition', async () => {
+      const fileId = 'test-file-789';
+      const mockBlob = new Blob(['test data']);
+      const mockResponse = {
+        body: mockBlob,
+        headers: {
+          get: jest.fn().mockReturnValue("filename*=UTF-8''test%20file%20errors.xlsx"),
+        },
+      };
+
+      transformationService.downloadTransformationErrorReport.mockReturnValue(of(mockResponse as any));
+
+      const mockLink = {
+        href: '',
+        download: '',
+        click: jest.fn(),
+      };
+      createElementSpy.mockReturnValue(mockLink as any);
+
+      const resultPromise = firstValueFrom(effects.downloadTransformationErrorReport$);
+      actions$.next(FileProcessingActions.downloadTransformationErrorReport({ fileId }));
+      await resultPromise;
+
+      expect(mockLink.download).toBe('test file errors.xlsx');
+    });
+
+    it('should use default filename when content-disposition has non-UTF-8 format', async () => {
+      const fileId = 'test-file-789';
+      const mockBlob = new Blob(['test data']);
+      const mockResponse = {
+        body: mockBlob,
+        headers: {
+          get: jest.fn().mockReturnValue('attachment; filename="errors.xlsx"'),
+        },
+      };
+
+      transformationService.downloadTransformationErrorReport.mockReturnValue(of(mockResponse as any));
+
+      const mockLink = {
+        href: '',
+        download: '',
+        click: jest.fn(),
+      };
+      createElementSpy.mockReturnValue(mockLink as any);
+
+      const resultPromise = firstValueFrom(effects.downloadTransformationErrorReport$);
+      actions$.next(FileProcessingActions.downloadTransformationErrorReport({ fileId }));
+      await resultPromise;
+
+      expect(mockLink.download).toBe(`transformation-errors-${fileId}.xlsx`);
+    });
+
+    it('should dispatch downloadTransformationErrorReportFailure when download fails', async () => {
+      const fileId = 'test-file-789';
+      transformationService.downloadTransformationErrorReport.mockReturnValue(
+        throwError(() => new Error('Download failed'))
+      );
+
+      const resultPromise = firstValueFrom(effects.downloadTransformationErrorReport$);
+      actions$.next(FileProcessingActions.downloadTransformationErrorReport({ fileId }));
+      const result = await resultPromise;
+
+      expect(result).toEqual(
+        FileProcessingActions.downloadTransformationErrorReportFailure({ error: 'Download failed' })
+      );
+    });
+
+    it('should dispatch downloadTransformationErrorReportFailure with fallback message when error has no message', async () => {
+      const fileId = 'test-file-789';
+      transformationService.downloadTransformationErrorReport.mockReturnValue(throwError(() => ({ code: 500 })));
+
+      const resultPromise = firstValueFrom(effects.downloadTransformationErrorReport$);
+      actions$.next(FileProcessingActions.downloadTransformationErrorReport({ fileId }));
+      const result = await resultPromise;
+
+      expect(result).toEqual(
+        FileProcessingActions.downloadTransformationErrorReportFailure({
+          error: 'Failed to download transformation error report',
+        })
+      );
+    });
+
+    it('should not download when response body is null', async () => {
+      const fileId = 'test-file-789';
+      const mockResponse = {
+        body: null,
+        headers: {
+          get: jest.fn(),
+        },
+      };
+
+      transformationService.downloadTransformationErrorReport.mockReturnValue(of(mockResponse as any));
+
+      const mockLink = {
+        href: '',
+        download: '',
+        click: jest.fn(),
+      };
+      createElementSpy.mockReturnValue(mockLink as any);
+
+      const resultPromise = firstValueFrom(effects.downloadTransformationErrorReport$);
+      actions$.next(FileProcessingActions.downloadTransformationErrorReport({ fileId }));
+      const result = await resultPromise;
+
+      expect(createObjectURLSpy).not.toHaveBeenCalled();
+      expect(mockLink.click).not.toHaveBeenCalled();
+      expect(result).toEqual(FileProcessingActions.downloadTransformationErrorReportSuccess());
+    });
+  });
 });
