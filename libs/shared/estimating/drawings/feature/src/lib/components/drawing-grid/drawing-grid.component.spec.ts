@@ -2272,6 +2272,19 @@ describe('DrawingGridComponent', () => {
       expect(drawingsFacade.drawingsPageInitialized).toHaveBeenCalledTimes(1);
       expect(drawingsFacade.drawingsPageInitialized).toHaveBeenCalledWith(mockEstimateId);
     });
+
+    it('should call versionDrawingsFacade.createVersionDrawingHub with the selected estimate ID', () => {
+      const mockEstimateId = 'mock-estimate-id';
+      const versionDrawingsFacade = TestBed.inject(VersionDrawingsFacade);
+      const estimatesApi = TestBed.inject(EstimatesApi);
+      jest.spyOn(versionDrawingsFacade, 'createVersionDrawingHub');
+      estimatesApi.selectedEstimate$ = of({ id: mockEstimateId } as Estimate);
+      createComponent();
+      fixture.detectChanges();
+
+      expect(versionDrawingsFacade.createVersionDrawingHub).toHaveBeenCalledTimes(1);
+      expect(versionDrawingsFacade.createVersionDrawingHub).toHaveBeenCalledWith(mockEstimateId);
+    });
   });
 
   describe('ngOnDestroy', () => {
@@ -2298,6 +2311,21 @@ describe('DrawingGridComponent', () => {
 
       expect(drawingsFacade.drawingsPageDestroyed).toHaveBeenCalledTimes(1);
       expect(drawingsFacade.drawingsPageDestroyed).toHaveBeenCalledWith(mockEstimateId);
+    });
+
+    it('should call versionDrawingsFacade.disconnectVersionDrawingHub with the selected estimate ID', () => {
+      const mockEstimateId = 'mock-estimate-id';
+      const versionDrawingsFacade = TestBed.inject(VersionDrawingsFacade);
+      const estimatesApi = TestBed.inject(EstimatesApi);
+      jest.spyOn(versionDrawingsFacade, 'disconnectVersionDrawingHub');
+      estimatesApi.selectedEstimate$ = of({ id: mockEstimateId } as Estimate);
+      createComponent();
+      fixture.detectChanges();
+
+      component.ngOnDestroy();
+
+      expect(versionDrawingsFacade.disconnectVersionDrawingHub).toHaveBeenCalledTimes(1);
+      expect(versionDrawingsFacade.disconnectVersionDrawingHub).toHaveBeenCalledWith(mockEstimateId);
     });
   });
 

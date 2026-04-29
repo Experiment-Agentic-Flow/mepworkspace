@@ -11,6 +11,7 @@ import { ManufacturersService } from '../services/manufacturers/manufacturers.se
 import { TargetFieldsService } from '../services/target-fields/target-fields.service';
 import { MapingsService } from '../services/mappings/mapings.service';
 import { CalculationsService } from '../services/calculations/calculations.service';
+import { TransformationService } from '../services/transformation/transformation.service';
 import * as FileProcessingActions from './file-processing.actions';
 import {
   FileJob,
@@ -31,6 +32,7 @@ describe('FileProcessingEffects', () => {
   let targetFieldsService: jest.Mocked<TargetFieldsService>;
   let mapingsService: jest.Mocked<MapingsService>;
   let calculationsService: jest.Mocked<CalculationsService>;
+  let transformationService: jest.Mocked<TransformationService>;
   let router: jest.Mocked<Router>;
 
   beforeEach(() => {
@@ -63,6 +65,11 @@ describe('FileProcessingEffects', () => {
       confirmCalculations: jest.fn(),
     };
 
+    const transformationServiceStub = {
+      confirmTransformation: jest.fn(),
+      downloadTransformationErrorReport: jest.fn(),
+    };
+
     const routerStub = {
       navigate: jest.fn(),
     };
@@ -75,6 +82,7 @@ describe('FileProcessingEffects', () => {
         { provide: TargetFieldsService, useValue: targetFieldsServiceStub },
         { provide: MapingsService, useValue: mapingsServiceStub },
         { provide: CalculationsService, useValue: calculationsServiceStub },
+        { provide: TransformationService, useValue: transformationServiceStub },
         { provide: Router, useValue: routerStub },
         provideMockActions(() => actions$),
         provideMockStore(),
@@ -87,6 +95,7 @@ describe('FileProcessingEffects', () => {
     targetFieldsService = TestBed.inject(TargetFieldsService) as jest.Mocked<TargetFieldsService>;
     mapingsService = TestBed.inject(MapingsService) as jest.Mocked<MapingsService>;
     calculationsService = TestBed.inject(CalculationsService) as jest.Mocked<CalculationsService>;
+    transformationService = TestBed.inject(TransformationService) as jest.Mocked<TransformationService>;
     router = TestBed.inject(Router) as jest.Mocked<Router>;
   });
 
@@ -735,6 +744,42 @@ describe('FileProcessingEffects', () => {
 
       expect(result).toEqual(FileProcessingActions.confirmCalculationsFailure({ error: 'Failed to confirm calculations' }));
       expect(router.navigate).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('confirmTransformation$', () => {
+    it('should dispatch confirmTransformationSuccess when confirm succeeds', async () => {
+      const fileId = 'test-file-456';
+      transformationService.confirmTransformation.mockReturnValue(of(undefined));
+
+      const resultPromise = firstValueFrom(effects.confirmTransformation$);
+      actions$.next(FileProcessingActions.confirmTransformation({ fileId }));
+      const result = await resultPromise;
+
+      expect(result).toEqual(FileProcessingActions.confirmTransformationSuccess());
+      expect(transformationService.confirmTransformation).toHaveBeenCalledWith(fileId);
+    });
+
+    it('should dispatch confirmTransformationFailure when confirm fails', async () => {
+      const fileId = 'test-file-456';
+      transformationService.confirmTransformation.mockReturnValue(throwError(() => new Error('Transformation confirmation failed')));
+
+      const resultPromise = firstValueFrom(effects.confirmTransformation$);
+      actions$.next(FileProcessingActions.confirmTransformation({ fileId }));
+      const result = await resultPromise;
+
+      expect(result).toEqual(FileProcessingActions.confirmTransformationFailure({ error: 'Transformation confirmation failed' }));
+    });
+
+    it('should dispatch confirmTransformationFailure with fallback message when error has no message', async () => {
+      const fileId = 'test-file-456';
+      transformationService.confirmTransformation.mockReturnValue(throwError(() => ({ code: 500 })));
+
+      const resultPromise = firstValueFrom(effects.confirmTransformation$);
+      actions$.next(FileProcessingActions.confirmTransformation({ fileId }));
+      const result = await resultPromise;
+
+      expect(result).toEqual(FileProcessingActions.confirmTransformationFailure({ error: 'Failed to confirm transformation' }));
     });
   });
 });

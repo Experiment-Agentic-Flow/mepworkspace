@@ -85,6 +85,7 @@ import { VersionDrawingsSelectionGridComponent } from './components/version-draw
 import { VersionDrawingsComponent } from './components/version-drawings/version-drawings.component';
 import { DrawingComponent } from './containers/drawing/drawing.component';
 import { featureScopeFactory } from './transloco.scope';
+import { RestoreDrawingComponent } from './components/restore-drawing/restore-drawing.component';
 
 export const drawingRoutes: Route[] = [
   { path: '', component: DrawingComponent, canActivate: [canActivateWithValidAuthentication] },
@@ -127,11 +128,11 @@ export const drawingRoutes: Route[] = [
     SharedPlatformProjectsFeatureModule,
     SharedEstimatingEstimatesFeatureModule,
     AngularSvgIconModule.forRoot({
-      loader: {
-        provide: SvgLoader,
-        useClass: SvgCustomLoader,
-        deps: [HttpClient],
-      },
+        loader: {
+            provide: SvgLoader,
+            useClass: SvgCustomLoader,
+            deps: [HttpClient],
+        },
     }),
     SharedUserInterfaceMepSpinnerModule,
     SharedPlatformProjectFilesFeatureModule,
@@ -146,7 +147,8 @@ export const drawingRoutes: Route[] = [
     DrawingFullNamePipe,
     ScaleSelectComponent,
     SearchTextPopupComponent,
-  ],
+    RestoreDrawingComponent,
+],
   declarations: [
     AddDrawingsComponent,
     AddDrawingsWithoutConnectComponent,

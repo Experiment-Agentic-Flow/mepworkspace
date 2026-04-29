@@ -7,7 +7,7 @@ describe('Company Setup Reducer', () => {
     it('should return the default state', () => {
       const action = { type: 'default' } as any;
       const result = companySetupReducer(undefined, action);
-      
+
       expect(result).toEqual(initialCompanySetupState);
     });
   });

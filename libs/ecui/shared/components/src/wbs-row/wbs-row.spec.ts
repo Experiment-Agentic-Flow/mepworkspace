@@ -30,7 +30,7 @@ describe(WbsRowComponent.name, () => {
       return of(undefined);
     },
 
-    get updateAssemblyError$(){
+    get updateAssemblyError$() {
       return of("")
     },
   };
@@ -49,7 +49,7 @@ describe(WbsRowComponent.name, () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
       ],
@@ -337,19 +337,19 @@ describe(WbsRowComponent.name, () => {
     expect(selectEmitterspy).toHaveBeenCalled();
     expect(comp.focusIsInList).toEqual(true);
 
-    comp.focusIsInList=false;
+    comp.focusIsInList = false;
     comp.initDropDown({ cancelBubble: false, stopPropagation: () => {} } as MouseEvent, '2');
     fixture.detectChanges();
     expect(helper.mustHaveIds([`droplist${comp.wbsItems[0].wbsType.id}`])).toEqual([]);
     expect(comp.focusIsInList).toEqual(true);
 
-    comp.focusIsInList=false;
+    comp.focusIsInList = false;
     comp.initDropDown({ cancelBubble: false, stopPropagation: () => {} } as MouseEvent, '3');
     fixture.detectChanges();
     expect(helper.mustHaveIds([`droplist${comp.wbsItems[1].wbsType.id}`])).toEqual([]);
     expect(comp.focusIsInList).toEqual(true);
 
-    comp.focusIsInList=false;
+    comp.focusIsInList = false;
     comp.isItemExplorer = true;
     comp.initDropDown({ cancelBubble: false, stopPropagation: () => {} } as MouseEvent, '4');
     fixture.detectChanges();
@@ -404,7 +404,7 @@ describe(WbsRowComponent.name, () => {
     data.id = '123';
     const assemblyFacade = TestBed.inject(AssembliesFacade);
     spyOnProperty(assemblyFacade, 'updatedAssembly$').and.returnValue(of(data));
-    comp.selectWbs('4', '222 Min 222');   
+    comp.selectWbs('4', '222 Min 222');
     fixture.detectChanges();
   });
 
@@ -416,7 +416,7 @@ describe(WbsRowComponent.name, () => {
     let data = new AssemblyDto();
     data.id = '123';
     const spy = spyOnProperty(assemblyFacade, 'updatedAssembly$').and.returnValue(of(data));
-    comp.selectWbs('4', '222 Min 222');   
+    comp.selectWbs('4', '222 Min 222');
     expect(spy).toHaveBeenCalled();
   });
 
@@ -493,7 +493,7 @@ describe(WbsRowComponent.name, () => {
     fixture.detectChanges();
     expect(helper.mustHaveIds([`droplist${comp.wbsItems[2].wbsType.id}`])).toEqual([]);
 
-    const event = { key: KeyboardEventKey.Escape, target:document.getElementById(`wbs2`) as EventTarget, preventDefault: () => {} } as KeyboardEvent;    
+    const event = { key: KeyboardEventKey.Escape, target:document.getElementById(`wbs2`) as EventTarget, preventDefault: () => {} } as KeyboardEvent;
     comp.isItemExplorer = true;
     comp.escKeyPressed = true;
     comp.onkeydown(event);
@@ -576,7 +576,7 @@ describe(WbsRowComponent.name, () => {
 
     fixture.detectChanges();
     comp.ngOnChanges({ item: new SimpleChange(undefined, true, undefined) });
-    
+
     comp.onkeydown(event);
     fixture.detectChanges();
     expect(comp.unassignText).toBeTruthy();
@@ -669,7 +669,7 @@ describe(WbsRowComponent.name, () => {
 
     comp.initDropDown({ cancelBubble: false, stopPropagation: () => {} } as MouseEvent, '2');
     comp.expandOrCollapse({ stopPropagation: () => {} } as MouseEvent, '2');
-    
+
     comp.collapseLists = undefined;
     const spy = spyOn(comp,'initDropDown');
     comp.initDropDown({ cancelBubble: false, stopPropagation: () => {} } as MouseEvent, '2');

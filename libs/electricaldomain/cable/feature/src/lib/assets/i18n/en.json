@@ -72,7 +72,7 @@
     },
     "grouping": {
         "parallelCables": "Parallel Cables",
-        "noOfParallelCables": "Numbers of cables in parallel (per phase)",
+        "noOfParallelCables": "Number of cables in parallel (per phase)",
         "spacedMoreThan": "Spaced more than two cable diameter (grouping not applied)",
         "noInGroup": "Grouped Cables",
         "totalNoGrpCkts": "Total number of grouped circuits",

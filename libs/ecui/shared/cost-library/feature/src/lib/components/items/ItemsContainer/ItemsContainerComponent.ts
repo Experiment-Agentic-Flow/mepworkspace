@@ -65,7 +65,9 @@ export class TestCollectionField<T> {
   public allThatMatch(value: string | number): T[] {
     const elements: T[] = [];
     for (const element of this.collection) {
-      if (this.match(element, value)) elements.push(element);
+      if (this.match(element, value)) {
+        elements.push(element);
+      }
     }
 
     return elements;
@@ -85,13 +87,14 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
   @Input()
   set library(lib: LibraryDataVM) {
     this._library = lib;
-    if (this._library.items)
+    if (this._library.items) {
       this.initializeForNewLibrary();
+    }
   }
   get library(): LibraryDataVM {
     return this._library;
   }
-  
+
   wbsHierarchies: WbsHierarchy[] = [];
   flatBrowserListWbsItems: BrowserListWbsItem[] = [];
   allWbsItems: WbsItem[] = [];
@@ -105,11 +108,12 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
     this.initializeFromWbsHierarchies(this.wbsHierarchies);
 
     if (this.browseByWbsHierarchyId != undefined) {
-      if (this.browseByWbsHierarchyId && !this.wbsHierarchiesAndNone.some((wh) => wh.id == this.browseByWbsHierarchyId))
+      if (this.browseByWbsHierarchyId && !this.wbsHierarchiesAndNone.some((wh) => wh.id == this.browseByWbsHierarchyId)) {
         this.browseByWbsHierarchyId = this.wbsHierarchiesAndNone[0].id;
+      }
 
       this.browseByWbsChanged(this.browseByWbsHierarchyId, true);
-      }
+    }
   };
 
   browseByWbsHierarchyId: string;
@@ -123,7 +127,7 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
     this.selectedWbsItemId = value;
     this.setSelectedWbsItemById(this.selectedWbsItemId);
   }
-  
+
   @Input("scrollTo") set setScrollTo(index: number) {
     if (index) {
       this.scrollTo(index);
@@ -146,7 +150,7 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
   @ViewChild(CdkVirtualScrollViewport) viewPort: CdkVirtualScrollViewport;
   @ViewChild("itemRowContainer") itemRowContainer: ItemRowContainerComponent;
 
-  
+
   public currentCostCentersSelected: CostCenter[] = [];
   public itemRows: ItemRow[] = [];
   public testItemUniqueItemCode: TestCollectionField<Item>;
@@ -196,14 +200,14 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
     this.rowHelper.reset();
     this.columnHeadersLogic = new SortingColumnHeadersLogic<ItemRow>();
     this.columnHeadersLogic.addSort(FieldPath.nameof<ItemRow>('code'), DataType.String, false);
-    
+
     let menuItem = new DropdownItem(this.translation.translate("duplicate"));
     menuItem.key = MoreKeys.Duplicate;
     this.menuItems.push(menuItem);
 
     menuItem = new DropdownItem(this.translation.translate("delete"));
     menuItem.key = MoreKeys.Delete;
-    this.menuItems.push(menuItem);    
+    this.menuItems.push(menuItem);
   }
 
   static generateElementId(itemRow: {id: string}): string {
@@ -213,18 +217,19 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
     }
 
     return "item-row:" + id;
-  }  
+  }
 
   ngOnDestroy() {
-    if (this.translationLanguageChanged)
+    if (this.translationLanguageChanged) {
       this.translationLanguageChanged.destroy();
+    }
   }
 
   languageChanged() {
     this.searchResultsLabel = this.translation.translate("itemsOrAssembliesBrowser.searchResultsLabel");
     this.itemListCountLabel = this.translation.translate("itemsOrAssembliesBrowser.itemCountLabel");
-    this.wbsItemsBrowser.languageChanged();    
-  }  
+    this.wbsItemsBrowser.languageChanged();
+  }
 
   initializeEmptyState() {
     this.emptyStateData = new EmptyStateData();
@@ -238,7 +243,7 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
     } else if (this.library.items.length == 0) {
       key = "itemsContainer.noItemsTitle";
       keyGuide = "itemsContainer.noItemsText";
-      icon = "empty-cl-item-asm.svg";          
+      icon = "empty-cl-item-asm.svg";
     } else if (this.itemRows.length == 0) {
       key = "itemsOrAssembliesBrowser.noItemsSelected";
       keyGuide = "itemsOrAssembliesBrowser.noItemsSelectedGuide";
@@ -246,7 +251,7 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
       if (this.showingSearchResults) {
         key = "itemsOrAssembliesBrowser.noItemsMatchSearch";
         keyGuide = "itemsOrAssembliesBrowser.noItemsMatchSearchGuide";
-        icon = "no-search-results.svg";          
+        icon = "no-search-results.svg";
       } else if (this.selectedWbsItem) {
         if (this.selectedWbsItem.isUnassigedWbsItem) {
           key = "itemsOrAssembliesBrowser.wbsItemNoneNoItems";
@@ -254,23 +259,23 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
           key = "itemsOrAssembliesBrowser.wbsItemHasNoAttachedItems";
         }
         keyGuide = "itemsOrAssembliesBrowser.wbsItemHasNoAttachedItemsGuide";
-        icon = "left-panel.svg";        
-      } 
+        icon = "left-panel.svg";
+      }
     }
 
     this.emptyStateData.title = key ? this.translation.translate(key) : "";
     this.emptyStateData.innerText = keyGuide ? this.translation.translate(keyGuide) : "";
-    this.emptyStateData.icon = icon;      
+    this.emptyStateData.icon = icon;
 
-    this.emptyStateDataForWbsItems = this.wbsItemsBrowser.initializeEmptyState(this.isLoading);   
-  }  
+    this.emptyStateDataForWbsItems = this.wbsItemsBrowser.initializeEmptyState(this.isLoading);
+  }
 
   setSelectedWbsItemById(wbsItemId: string) {
     const selectedWbsItem = this.flatBrowserListWbsItems.find(wi => wi.id == wbsItemId);
 
     this.wbsItemsBrowser.setSelectedWbsItemById(wbsItemId);
 
-    this.setSelectedWbsItem(selectedWbsItem);     
+    this.setSelectedWbsItem(selectedWbsItem);
   }
 
   get isBrowseByWbsNone(): boolean {
@@ -279,7 +284,7 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
 
   initializeFromWbsHierarchies(wbsHierarchies: WbsHierarchy[]) {
     this.wbsHierarchies = wbsHierarchies.filter(wh => (wh.wbsTypeClient === WbsTypeClients.system && wh.isOnline));
-    this.wbsHierarchiesAndNone = [...this.wbsHierarchies, this.wbsItemsBrowser.createNoneWbsHierarchy()];     
+    this.wbsHierarchiesAndNone = [...this.wbsHierarchies, this.wbsItemsBrowser.createNoneWbsHierarchy()];
   }
 
   // this is invoked by a user action
@@ -300,50 +305,51 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
     this.browseByWbsHierarchyId = wbsHierarchyId;
 
     this.browseByWbsHierarchy = this.wbsHierarchiesAndNone.find((wh) => wh.id === wbsHierarchyId);
-    
+
     if (this.browseByWbsHierarchy && this.browseByWbsHierarchy.wbsTypes.length) {
       this.leafWbsHierarchyId = this.browseByWbsHierarchy.wbsTypes.last().id;
     }
 
     this.flatBrowserListWbsItems = [];
 
-    if (this.isBrowseByWbsNone)
+    if (this.isBrowseByWbsNone) {
       this.buildItemRows(this.library.items);
-    else if (this.browseByWbsHierarchy) {
+    } else if (this.browseByWbsHierarchy) {
       let results = this.wbsItemsBrowser.setWbsHierarchy(this.browseByWbsHierarchy);
       this.displayedWbsItems = [...results];
       this.flatBrowserListWbsItems = this.wbsItemsBrowser.flatWbsItems;
 
       if (this.selectedWbsItemId) {
         this.setSelectedWbsItemById(this.selectedWbsItemId);
-      }   
+      }
     }
 
     this.formatListLabels();
-    this.initializeEmptyState();  
+    this.initializeEmptyState();
   }
 
   onBrowserWbsItemClicked(selectedWbsItem: BrowserListWbsItem) {
     this.selectedWbsItemId = selectedWbsItem.id;
     this.setSelectedWbsItem(selectedWbsItem);
     // tell the cost library component what the user selected (it will want to save settings)
-    this.browserWbsItemClicked.emit(selectedWbsItem.id);  
+    this.browserWbsItemClicked.emit(selectedWbsItem.id);
   }
 
   setSelectedWbsItem(selectedWbsItem: BrowserListWbsItem) {
     let matchedItems: Item[] = [];
 
-    this.showingSearchResults = false;    
-    if (this.browseByWbsHierarchy && selectedWbsItem)
+    this.showingSearchResults = false;
+    if (this.browseByWbsHierarchy && selectedWbsItem) {
       matchedItems = this.wbsItemsBrowser.filterToWbsItem(this.library.items, this.browseByWbsHierarchy, selectedWbsItem, (row: Item, code: string) => row.wbsItemsByCode[code]?.id) as Item[];
+    }
 
     this.selectedWbsItem = selectedWbsItem;
 
     this.buildItemRows(matchedItems);
     this.formatListLabels(selectedWbsItem);
-    this.initializeEmptyState();    
+    this.initializeEmptyState();
   }
-  
+
 
   moreClicked(itemRow: ItemRow, key: string) {
     if (key === MoreKeys.Duplicate) {
@@ -354,17 +360,18 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
     } else if (key === MoreKeys.Delete) {
       this.deleteItemRow(itemRow);
     }
-  }  
+  }
 
   private initializeForNewLibrary() {
     const jobCostCategoryWbsType = this.library.jobCostCategoryWbsTypes && this.library.jobCostCategoryWbsTypes.length > 0
       ? this.library.jobCostCategoryWbsTypes[0]
       : undefined;
 
-    if (jobCostCategoryWbsType) 
-        this.jobCostCategoryWbsItems = jobCostCategoryWbsType.wbsItems || [];
+    if (jobCostCategoryWbsType) {
+      this.jobCostCategoryWbsItems = jobCostCategoryWbsType.wbsItems || [];
+    }
 
-    this.keyQuantityTypes = this.library.keyQuantityTypes ?? [];        
+    this.keyQuantityTypes = this.library.keyQuantityTypes ?? [];
     this.costTypeIconUtil = new CostTypeIconUtils(this.library.systemCostTypes);
     this.buildItemRows(this.library.items);
     this.formatListLabels();
@@ -373,7 +380,7 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
     this.padContentWrapper();
     // Fix MEPTW-2472
     this.libraryLoaded(this.library);
-    this.initializeEmptyState();    
+    this.initializeEmptyState();
   }
 
   libraryLoaded(library: LibraryDataVM) {
@@ -382,7 +389,7 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
       this.currentCostCentersSelected = [...library.costCenters];
     }
 
-    this.isLoading = false    
+    this.isLoading = false
   }
 
   translate(key: string): string {
@@ -468,7 +475,7 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
       (item: Item, code: string) => item.code === code
     );
 
-    this.columnHeadersLogic.rows = this.itemRows;  
+    this.columnHeadersLogic.rows = this.itemRows;
     this.columnHeadersLogic.sortRows();
   }
 
@@ -478,7 +485,7 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
     if (this.itemRows.length === 0 && ofLength === 0) {
       keyCount = "itemsOrAssembliesBrowser.itemCountLabel";
     } else if (this.itemRows.length === ofLength) {
-      keyCount =  "itemsOrAssembliesBrowser.itemCountAllOfLabel";
+      keyCount = "itemsOrAssembliesBrowser.itemCountAllOfLabel";
     } else {
       keyCount = "itemsOrAssembliesBrowser.itemCountOfLabel";
     }
@@ -566,10 +573,11 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
   public deleteItemRow(itemIdOrRow: string | ItemRow) {
     let itemRow: ItemRow;
 
-    if (itemIdOrRow instanceof ItemRow) 
+    if (itemIdOrRow instanceof ItemRow) {
       itemRow = itemIdOrRow;
-    else 
+    } else {
       itemRow = this.itemRows.find((ir) => ir.id === itemIdOrRow);
+    }
 
     if (itemRow) {
       if (!itemRow.isNewRow) {
@@ -628,7 +636,9 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
     this.updateItemRows(undefined);
 
     // if the deleted row was the last row, we will put the focus on the previous row
-    if (index >= this.itemRows.length) index = this.itemRows.length - 1;
+    if (index >= this.itemRows.length) {
+      index = this.itemRows.length - 1;
+    }
 
     // if we have a legit new row index to focus on, proceed
     if (index >= 0 && index < this.itemRows.length) {
@@ -681,7 +691,7 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
     }
   }
 
-  public onItemEditingDone(done: { itemRow: ItemRow; lastTabIndex: number;  }) {
+  public onItemEditingDone(done: { itemRow: ItemRow; lastTabIndex: number; }) {
 
     if (done.itemRow) {
       this.setupCostTypesText (done.itemRow);
@@ -709,7 +719,7 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
         (error) => {
           this.setLoaderValue({ showLoader: false, isImageUploaded: false });
           console.log('Error downloading Image', error);
-          if(error) {
+          if (error) {
             this.showSnackbar(this.translation.translate('errorMessageForServiceFailures.downloadingImage'),SnackbarEntryMessageType.Error, SnackbarEntryActionType.None, undefined);
           }
         }
@@ -718,7 +728,7 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
   }
 
   public onItemDuplicated(itemRow: ItemRow) {
-      this.duplicateItemRow(itemRow);
+    this.duplicateItemRow(itemRow);
   }
 
   // Still need the string part?
@@ -727,10 +737,11 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
     this.imageLoaded = false;
     let itemRow: ItemRow;
 
-    if (itemIdOrRow instanceof ItemRow) 
+    if (itemIdOrRow instanceof ItemRow) {
       itemRow = itemIdOrRow;
-    else 
+    } else {
       itemRow = this.itemRows.find((ir) => ir.id === itemIdOrRow);
+    }
 
     if (itemRow) {
       //const cloneDto = new ItemDto();
@@ -856,36 +867,38 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
 
   setSearchState(searchState: SearchState) {
     if (searchState) {
-      this.showingSearchResults = true;      
+      this.showingSearchResults = true;
       this.setItemsSearchState(searchState);
       this.setWbsItemsSearchState(searchState);
       this.formatListLabels();
-      this.initializeEmptyState(); 
+      this.initializeEmptyState();
     }
   }
 
   private setItemsSearchState(searchState: SearchState) {
     if (searchState) {
       if (searchState.searchInputText) {
-          let matchedItems: Item[] = [];
-          let searchText = searchState.searchInputText;
-          const matchCase = searchState.matchCase;
-          const matchWholeWord = searchState.matchWholeWord;
-          
-          if ( ! searchState.matchCase)
-            searchText = FieldUtils.toLocaleLowerCase(searchText);    
+        let matchedItems: Item[] = [];
+        let searchText = searchState.searchInputText;
+        const matchCase = searchState.matchCase;
+        const matchWholeWord = searchState.matchWholeWord;
 
-          this.library.items.forEach((item) => {
-            if (
-              FieldUtils.findTextIn(item.description, searchText, matchCase, matchWholeWord) ||
+        if ( ! searchState.matchCase) {
+          searchText = FieldUtils.toLocaleLowerCase(searchText);
+        }
+
+        this.library.items.forEach((item) => {
+          if (
+            FieldUtils.findTextIn(item.description, searchText, matchCase, matchWholeWord) ||
               FieldUtils.findTextIn(item.partNumber, searchText, matchCase, matchWholeWord) ||
               FieldUtils.findTextIn(item.code, searchText, matchCase, matchWholeWord)
-            )
-              matchedItems.push(item);
-          });
+          ) {
+            matchedItems.push(item);
+          }
+        });
 
 
-          this.buildItemRows(matchedItems);
+        this.buildItemRows(matchedItems);
       } else {
         this.buildItemRows(this.library.items);
       }
@@ -908,7 +921,9 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
     this.currentCostCentersSelected.push(costCenter);
 
     this.itemRows.forEach((itemRow) => {
-      if (!itemRow.isNewRow) this.costCenterAddToItemRow(itemRow, costCenter);
+      if (!itemRow.isNewRow) {
+        this.costCenterAddToItemRow(itemRow, costCenter);
+      }
     });
   }
 
@@ -935,7 +950,9 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
   public costCenterDeleted(name: string) {
     if (name) {
       const costCenter = this.currentCostCentersSelected.find((ct) => ct.name === name);
-      if (costCenter) this.currentCostCentersSelected.remove(costCenter);
+      if (costCenter) {
+        this.currentCostCentersSelected.remove(costCenter);
+      }
     }
 
     this.itemRows.forEach((itemRow) => {
@@ -984,7 +1001,7 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
     const itemRow = new ItemRow(item, this.library, this.jobCostCategoryWbsItems);
     this.updateItemRows(itemRow);
 
-    // we will represent "restore" as when the toValue id and the fromValue id are truthy	
+    // we will represent "restore" as when the toValue id and the fromValue id are truthy
     const trackableChangeUpdate = new TrackableChangeUpdate(itemRow.id, itemRow.typeId, "id", item.id, item.id);
     // Tell others that the item is restored in DB. notice restored below
     this.fieldChanged.emit({
@@ -1112,9 +1129,9 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
 
 // this class helps build arrays of costtype icons (icon name strings, actually) in
 // a way helpful for displaying as "column array" images, so you will get something like
-// ["user", "", "", "", ""] or 
-// ["", "equipment_cost", "", "", ""] or 
-// ["", "", "material_cost", "", ""] or 
+// ["user", "", "", "", ""] or
+// ["", "equipment_cost", "", "", ""] or
+// ["", "", "material_cost", "", ""] or
 // ["user", "", "material_cost", "", ""]
 // where each cost category has a fixed slot
 export class CostTypeIconUtils {
@@ -1142,8 +1159,9 @@ export class CostTypeIconUtils {
       const parts = CostType.decomposeCostKey(key);
       const costCode = parts[0];
       const index = this.iconIndexesByCostTypeCode[costCode];
-      if (index >= 0)
+      if (index >= 0) {
         iconsInOrder[index] = this.iconsInOrder[index];
+      }
     });
 
     return iconsInOrder;
@@ -1157,8 +1175,9 @@ export class CostTypeIconUtils {
       const parts = CostType.decomposeCostKey(costItem.costType.code);
       const costCode = parts[0];
       const index = this.iconIndexesByCostTypeCode[costCode];
-      if (index >= 0)
+      if (index >= 0) {
         iconsInOrder[index] = this.iconsInOrder[index];
+      }
     });
 
     return iconsInOrder;

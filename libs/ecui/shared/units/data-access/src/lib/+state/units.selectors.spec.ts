@@ -1,7 +1,7 @@
 import { UnitDto } from '../models/dto/unit-dto';
 import { unitsQuery } from './units.selectors';
 
-describe('Units Selectors', () => {
+describe('unitsQuery', () => {
   const ERROR_MSG = { id: '', message: 'No Error Available', type: '' };
   let storeState;
 
@@ -45,9 +45,9 @@ describe('Units Selectors', () => {
       dimensionWeight,
       dimensionMoney,
       convertMultiply,
-      convertDivide, 
-      unitSystemIndex,    
-      aliasCodes, 
+      convertDivide,
+      unitSystemIndex,
+      aliasCodes,
       isDeleted,
       isBaseUnit
     });
@@ -69,55 +69,63 @@ describe('Units Selectors', () => {
     };
   });
 
-  it("getDeletedUnit() should return the current 'deletedUnitId' storeState", () => {
-    let result = unitsQuery.getDeletedUnit(storeState);
-    expect(result).toBeUndefined();
-    storeState = {
-      units: {
-        ...storeState.units,
-        deletedUnitId: '2'
-      }
-    };
-    result = unitsQuery.getDeletedUnit(storeState);
-    expect(result).toBe('2');
+  describe('getDeletedUnit', () => {
+    it("should return the current 'deletedUnitId' storeState", () => {
+      let result = unitsQuery.getDeletedUnit(storeState);
+      expect(result).toBeUndefined();
+      storeState = {
+        units: {
+          ...storeState.units,
+          deletedUnitId: '2'
+        }
+      };
+      result = unitsQuery.getDeletedUnit(storeState);
+      expect(result).toBe('2');
+    });
   });
 
-  it("getRestoredUnit() should return the current 'restoreUnitId' storeState", () => {
-    let result = unitsQuery.getRestoredUnit(storeState);
-    expect(result).toBeUndefined();
-    storeState = {
-      units: {
-        ...storeState.units,
-        restoredUnitId: '2'
-      }
-    };
-    result = unitsQuery.getRestoredUnit(storeState);
-    expect(result).toBe('2');
+  describe('getRestoredUnit', () => {
+    it("should return the current 'restoreUnitId' storeState", () => {
+      let result = unitsQuery.getRestoredUnit(storeState);
+      expect(result).toBeUndefined();
+      storeState = {
+        units: {
+          ...storeState.units,
+          restoredUnitId: '2'
+        }
+      };
+      result = unitsQuery.getRestoredUnit(storeState);
+      expect(result).toBe('2');
+    });
   });
 
-  it("getCreatedId() should return the current 'createdId' storeState", () => {
-    let result = unitsQuery.getCreatedId(storeState);
-    expect(result).toBeUndefined();
-    storeState = {
-      units: {
-        ...storeState.units,
-        createdId: storeState.units.unitsList[1].id
-      }
-    };
-    result = unitsQuery.getCreatedId(storeState);
-    expect(result).toBe('2');
+  describe('getCreatedId', () => {
+    it("should return the current 'createdId' storeState", () => {
+      let result = unitsQuery.getCreatedId(storeState);
+      expect(result).toBeUndefined();
+      storeState = {
+        units: {
+          ...storeState.units,
+          createdId: storeState.units.unitsList[1].id
+        }
+      };
+      result = unitsQuery.getCreatedId(storeState);
+      expect(result).toBe('2');
+    });
   });
 
-  it("getCreated() should return the current 'created' storeState", () => {
-    let result = unitsQuery.getCreated(storeState);
-    expect(result).toBeUndefined();
-    storeState = {
-      units: {
-        ...storeState.units,
-        created: storeState.units.unitsList[0]
-      }
-    };
-    result = unitsQuery.getCreated(storeState);
-    expect(result.id).toBe('1');
+  describe('getCreated', () => {
+    it("should return the current 'created' storeState", () => {
+      let result = unitsQuery.getCreated(storeState);
+      expect(result).toBeUndefined();
+      storeState = {
+        units: {
+          ...storeState.units,
+          created: storeState.units.unitsList[0]
+        }
+      };
+      result = unitsQuery.getCreated(storeState);
+      expect(result.id).toBe('1');
+    });
   });
 });

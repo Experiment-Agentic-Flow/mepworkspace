@@ -46,9 +46,9 @@ describe('EcuiSharedEstimatesStateService', () => {
     estimatesFacade = MockService(EstimatesFacade, {
       get selectedEstimateMeasurementSystem$() {
         return of(MeasurementSystem.UsScale);
-      },      
+      },
     });
-    
+
 
     annotationsFacade = MockService(AnnotationsFacade);
     spyOnAllFunctions(annotationsFacade);
@@ -105,5 +105,5 @@ describe('EcuiSharedEstimatesStateService', () => {
       expect(subject.getDrawingLengthUnit()).toBe("m");
       expect(subject.getDrawingCountUnit()).toBe("each");
     });
-  });  
+  });
 });

@@ -14,12 +14,12 @@ export class DuplicateEstimateData {
   includeTotalsPageItems = true;
   clearQuantities = false;
   includeWbses = true;
-  
+
   includeItemsFieldName = FieldPath.nameof<DuplicateEstimateData>("includeItems");
   clearQuantitiesFieldName = FieldPath.nameof<DuplicateEstimateData>("clearQuantities");
   includeWbsesFieldName = FieldPath.nameof<DuplicateEstimateData>("includeWbses");
   includeTotalsPageItemsFieldName = FieldPath.nameof<DuplicateEstimateData>("includeTotalsPageItems");
-  
+
   static readonly panelHeight = 340;
 
   get panelHeight() {
@@ -71,12 +71,12 @@ export class DuplicateEstimateComponent {
 
   get okDisabled() {
     return this.nameLogic.hasError || ! this.nameLogic.hasValue;
-  } 
+  }
 
   constructor(private readonly translation: TranslocoService) {
     this.copyOfTemplate = this.translation.translate("copyOf");
     this.copyCountOfTemplate = this.translation.translate("copyCountOf");
-    
+
     this.nameLogic.validatorKey = () => this.validateNameKey();
     this.nameLogic.validatorBlur = () => this.validateNameBlur();
   }
@@ -88,7 +88,7 @@ export class DuplicateEstimateComponent {
   init(data: DuplicateEstimateData, estimates: MEPEstimateDto[]) {
     this.data = data;
     this.estimates = estimates;
-    
+
     const newName = FieldUtils.getCopyOfName(this.data.sourceEstimate.name, this.estimates.map(e => e.name), MEPEstimateDto.constraints.name.maxLength, this.copyOfTemplate, this.copyCountOfTemplate);
 
     this.data.name = this.nameLogic.value = newName;
@@ -96,8 +96,9 @@ export class DuplicateEstimateComponent {
 
   checkBoxClicked(fieldName: string) {
     this.data[fieldName] = ! this.data[fieldName];
-    if (fieldName == this.data.includeItemsFieldName && ! this.data.includeItems) 
-        this.data.clearQuantities = false;
+    if (fieldName == this.data.includeItemsFieldName && ! this.data.includeItems) {
+      this.data.clearQuantities = false;
+    }
   }
 
   private validateNameKey(): boolean {

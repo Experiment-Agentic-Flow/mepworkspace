@@ -8,5 +8,5 @@ export class UndoRedoEvent {
     this.blockOp = false;
     this.changes = changes ?? [];
     this.uiContext = uiContext;
-  }  
+  }
 }

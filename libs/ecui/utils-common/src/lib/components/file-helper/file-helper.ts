@@ -5,11 +5,13 @@ export class FileHelper {
   private static readonly imageExts = ['png', 'jpg', 'jpeg', 'gif', 'bmp'];
   static readonly acceptImageExts = '.png, .jpg, .jpeg, .gif, .bmp';
   static readonly acceptCtsvExts = '.csv, .txt, .tab, .tsv';
-    
+
   static getFileExt(filename: string): string | undefined {
     // filename: model.skp
     let ext = filename.split('.').pop();
-    if (ext) ext = FieldUtils.toLocaleLowerCase(ext);
+    if (ext) {
+      ext = FieldUtils.toLocaleLowerCase(ext);
+    }
     return ext;
   }
 

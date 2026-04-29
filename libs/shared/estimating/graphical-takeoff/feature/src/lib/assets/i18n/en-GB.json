@@ -206,9 +206,13 @@
     "removeAndClear": "Remove selection area and clear associated results"
   },
   "endPoint": {
-    "endPointName": "Endpoint name",
+    "dialogTitle": "Endpoint",
+    "endpointNameLabel": "Endpoint name",
     "namePlaceholder": "Enter endpoint name",
     "nameRequired": "Endpoint name is required",
+    "includeAdder": "Include adder",
+    "includeAdderTooltip": "Adds a default adder to all lengths connected to this endpoint.",
+    "addAdder": "Add adder",
     "cancelButton": "Cancel",
     "confirmButton": "Confirm"
   },
