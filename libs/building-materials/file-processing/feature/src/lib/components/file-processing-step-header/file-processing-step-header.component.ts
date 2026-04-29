@@ -88,6 +88,8 @@ export class FileProcessingStepHeaderComponent implements OnInit {
   private readonly approveDropdown = viewChild<ElementRef>('approveDropdown');
   readonly showBackButton = computed(() => this.currentStep() !== ProcessingStep.Mapping);
   readonly showStatusButtons = computed(() => this.currentStep() === ProcessingStep.Mapping);
+  readonly showComparisonSummary = computed(() => this.currentStep() === ProcessingStep.MatchingComparison);
+  readonly comparisonSummary = toSignal(this.fileProcessingFacade.comparisonResults$);
   readonly continueButtonText = computed(() =>
     this.currentStep() === ProcessingStep.MatchingComparison ? 'Approve' : 'Continue'
   );
@@ -190,12 +192,10 @@ export class FileProcessingStepHeaderComponent implements OnInit {
       this.router.navigate(['/file-processing/dashboard']);
     });
 
-    this.fileProcessingFacade.confirmComparisonFailure$
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => {
-        this.isSaving.set(false);
-        this.showToast('Something went wrong.', ToastNotificationType.Error);
-      });
+    this.fileProcessingFacade.confirmComparisonFailure$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.isSaving.set(false);
+      this.showToast('Something went wrong.', ToastNotificationType.Error);
+    });
   }
 
   selectStep(step: ProcessingStep): void {
