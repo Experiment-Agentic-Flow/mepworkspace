@@ -9,7 +9,6 @@ import { MapingsService } from '../services/mappings/mapings.service';
 import { CalculationsService } from '../services/calculations/calculations.service';
 import { ComparisonResultsService } from '../services/comparison-results/comparison-results.service';
 import { TransformationService } from '../services/transformation/transformation.service';
-import { ComparisonService } from '../services/comparison/comparison.service';
 
 @Injectable()
 export class FileProcessingEffects {
@@ -21,7 +20,6 @@ export class FileProcessingEffects {
   private calculationsService = inject(CalculationsService);
   private comparisonResultsService = inject(ComparisonResultsService);
   private transformationService = inject(TransformationService);
-  private comparisonService = inject(ComparisonService);
 
   uploadFile$ = createEffect(() =>
     this.actions$.pipe(
@@ -290,7 +288,7 @@ export class FileProcessingEffects {
     this.actions$.pipe(
       ofType(FileProcessingActions.confirmComparison),
       exhaustMap(({ fileId }) =>
-        this.comparisonService.confirmComparison(fileId).pipe(
+        this.comparisonResultsService.confirmComparison(fileId).pipe(
           map(() => FileProcessingActions.confirmComparisonSuccess()),
           catchError((error) =>
             error?.status === 504

@@ -814,6 +814,54 @@ describe('FileProcessing Reducer', () => {
     });
   });
 
+  describe('getComparisonResultsSuccess', () => {
+    it('should set comparisonResults in state', () => {
+      const results = { fileId: 'file-123' } as any;
+      const action = FileProcessingActions.getComparisonResultsSuccess({ results });
+
+      const result = fileProcessingReducer(initialFileProcessingState, action);
+
+      expect(result.comparisonResults).toEqual(results);
+    });
+
+    it('should replace existing comparisonResults with new ones', () => {
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        comparisonResults: { fileId: 'old' } as any,
+      };
+      const results = { fileId: 'new' } as any;
+      const action = FileProcessingActions.getComparisonResultsSuccess({ results });
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result.comparisonResults).toEqual(results);
+    });
+  });
+
+  describe('getComparisonResultsFailure', () => {
+    it('should set error and reset comparisonResults to null', () => {
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        comparisonResults: { fileId: 'file-123' } as any,
+      };
+      const action = FileProcessingActions.getComparisonResultsFailure({ error: 'Failed to get comparison results' });
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result.comparisonResults).toBeNull();
+      expect(result.error).toBe('Failed to get comparison results');
+    });
+
+    it('should set error when comparisonResults is already null', () => {
+      const action = FileProcessingActions.getComparisonResultsFailure({ error: 'Network error' });
+
+      const result = fileProcessingReducer(initialFileProcessingState, action);
+
+      expect(result.comparisonResults).toBeNull();
+      expect(result.error).toBe('Network error');
+    });
+  });
+
   describe('confirmTransformation', () => {
     it('should not change state when confirmTransformation is dispatched', () => {
       const previousState: FileProcessingState = {
@@ -869,7 +917,9 @@ describe('FileProcessing Reducer', () => {
           transformationSummary: null,
         } as any,
       };
-      const action = FileProcessingActions.confirmTransformationFailure({ error: 'Transformation confirmation failed' });
+      const action = FileProcessingActions.confirmTransformationFailure({
+        error: 'Transformation confirmation failed',
+      });
 
       const result = fileProcessingReducer(previousState, action);
 
