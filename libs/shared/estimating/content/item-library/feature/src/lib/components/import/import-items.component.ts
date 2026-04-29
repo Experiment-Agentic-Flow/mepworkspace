@@ -47,6 +47,7 @@ export class ImportItemsComponent implements OnChanges {
   private allowedCsvImportFileTypes = ['text/csv'];
   pendingFile: File;
   showColumnsMapping = false;
+  invalidMappingKeys = new Set<string>();
   csvFileHeaderOptions: { label: string; value: string | null; isDefault: boolean; disabled: boolean }[] = [];
   readonly mepColumns: { key: string; required: boolean }[] = [
     { key: 'catalogueNumber', required: false },
@@ -172,13 +173,18 @@ export class ImportItemsComponent implements OnChanges {
     ];
     this.showColumnsMapping = true;
     this.columnMappings = {};
+    this.invalidMappingKeys = new Set<string>();
   }
 
-  onMappingChanged(fieldKey: string, event: { value: string }) {
+  onMappingChanged(column: { key: string; required: boolean }, event: { value: string }) {
     if (event.value) {
-      this.columnMappings[fieldKey] = event.value;
+      this.columnMappings[column.key] = event.value;
+      this.invalidMappingKeys.delete(column.key);
     } else {
-      delete this.columnMappings[fieldKey];
+      delete this.columnMappings[column.key];
+      if (column.required) {
+        this.invalidMappingKeys.add(column.key);
+      }
     }
     this.updateDisabledColumns();
   }
@@ -191,11 +197,13 @@ export class ImportItemsComponent implements OnChanges {
     }));
   }
 
-  isMappingValid(): boolean {
-    return this.mepColumns.filter((f) => f.required).every((f) => !!this.columnMappings[f.key]);
-  }
-
   onColumnsMappingConfirmed() {
+    this.invalidMappingKeys = new Set(
+      this.mepColumns.filter((c) => c.required && !this.columnMappings[c.key]).map((c) => c.key)
+    );
+    if (this.invalidMappingKeys.size > 0) {
+      return;
+    }
     this.showColumnsMapping = false;
     this.importItemFacade.startImport(this.pendingFile);
   }

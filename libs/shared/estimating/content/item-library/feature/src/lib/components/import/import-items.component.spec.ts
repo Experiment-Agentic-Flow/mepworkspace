@@ -979,7 +979,7 @@ describe('ImportItemsComponent', () => {
         { label: 'Description', value: 'Description', isDefault: false, disabled: false },
         { label: 'Supplier', value: 'Supplier', isDefault: false, disabled: false },
       ];
-      component.onMappingChanged('itemDescription', { value: 'Description' });
+      component.onMappingChanged({key: 'itemDescription', required: true}, { value: 'Description' });
       fixture.detectChanges();
 
       const descriptionOption = component.csvFileHeaderOptions.find((o) => o.value === 'Description');
@@ -992,21 +992,11 @@ describe('ImportItemsComponent', () => {
         { label: 'Description', value: 'Description', isDefault: false, disabled: true },
         { label: 'Supplier', value: 'Supplier', isDefault: false, disabled: false },
       ];
-      component.onMappingChanged('itemSupplier', { value: 'Supplier' });
+      component.onMappingChanged({key: 'itemSupplier', required: false}, { value: 'Supplier' });
       fixture.detectChanges();
 
       const descriptionOption = component.csvFileHeaderOptions.find((o) => o.value === 'Description');
       expect(descriptionOption?.disabled).toBe(false);
-    });
-
-    it('should enable continue button when columns mapping is completed', () => {
-      component.onMappingChanged('itemDescription', { value: 'Description' });
-      component.onMappingChanged('takeoffBase', { value: 'Total price' });
-      fixture.detectChanges();
-
-      const continueButton = fixture.debugElement.query(By.css(`[data-test-button='continue']`))
-        .nativeElement as HTMLButtonElement;
-      expect(continueButton.disabled).toBe(false);
     });
 
     it('should remove mapping if the user clears a mapped column', () => {
@@ -1018,14 +1008,46 @@ describe('ImportItemsComponent', () => {
       component.columnMappings = {
         itemDescription: 'Description',
       };
-      component.onMappingChanged('itemDescription', { value: '' });
+      component.onMappingChanged({key: 'itemDescription', required: true}, { value: '' });
       fixture.detectChanges();
       expect(component.columnMappings['itemDescription']).toBeUndefined();
     });
 
+    it('should show validation error if "dont import column" option is selected for a required column', () => {
+      component.showColumnsMapping = true;
+      component.invalidMappingKeys = new Set(['itemDescription']);
+      fixture.detectChanges();
+      const errorMessage = fixture.debugElement.query(By.css(`[data-test-text='mappingErrorMessage']`))
+        .nativeElement as HTMLDivElement;
+      expect(errorMessage.innerHTML).toContain('itemLibrary.importItems.columnsMapping.fieldRequired');
+    });
+
+    it('should record invalid mapping keys when no valid option is selected for a required column', () => {
+      component.onMappingChanged({key: 'itemDescription', required: true}, { value: null });
+      fixture.detectChanges();
+      expect(component.invalidMappingKeys.has('itemDescription')).toBe(true);
+    });
+
+    it('should record invalid mapping keys for all required columns that are not mapped when user clicks continue button', () => {
+      fixture.detectChanges();
+      component.onColumnsMappingConfirmed();
+
+      expect(component.invalidMappingKeys.has('itemDescription')).toBe(true);
+      expect(component.invalidMappingKeys.has('takeoffBase')).toBe(true);
+    });
+
+    it('should not emit start file import event when columns mapping is not completed and user clicks continue button', () => {
+      fixture.detectChanges();
+      const importItemsFacade = TestBed.inject(ImportItemsFacade);
+      jest.spyOn(importItemsFacade, 'startImport');
+
+      component.onColumnsMappingConfirmed();
+      expect(importItemsFacade.startImport).not.toHaveBeenCalled();
+    });
+
     it(`should emit start file import event when columns mapping is completed`, () => {
-      component.onMappingChanged('itemDescription', { value: 'Description' });
-      component.onMappingChanged('takeoffBase', { value: 'Total price' });
+      component.onMappingChanged({key: 'itemDescription', required: true}, { value: 'Description' });
+      component.onMappingChanged({key: 'takeoffBase', required: true}, { value: 'Total price' });
       fixture.detectChanges();
       const importItemsFacade = TestBed.inject(ImportItemsFacade);
       jest.spyOn(importItemsFacade, 'startImport');

@@ -198,6 +198,19 @@
     font-size: $font-size-12;
     font-weight: 600;
   }
+
+  .mapping-select {
+    padding-bottom: 8px;
+
+    &.error ::ng-deep .ng-select-container {
+      border: 2px solid $col_red;
+    }
+  }
+
+  i.ticons-info_outline {
+    font-size: 16px;
+    vertical-align: bottom;
+  }
 }
 
 ::ng-deep .mapping.ng-dropdown-panel {
