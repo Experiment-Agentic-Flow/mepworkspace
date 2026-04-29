@@ -163,3 +163,15 @@ export const confirmTransformationFailure = createAction(
   '[FileProcessing Transformation Step Page] Confirm Transformation Failure',
   props<{ error: string }>()
 );
+
+export const downloadTransformationErrorReport = createAction(
+  '[FileProcessing Transformation Step Page] Download Transformation Error Report',
+  props<{ fileId: string }>()
+);
+export const downloadTransformationErrorReportSuccess = createAction(
+  '[FileProcessing Transformation Step Page] Download Transformation Error Report Success'
+);
+export const downloadTransformationErrorReportFailure = createAction(
+  '[FileProcessing Transformation Step Page] Download Transformation Error Report Failure',
+  props<{ error: string }>()
+);

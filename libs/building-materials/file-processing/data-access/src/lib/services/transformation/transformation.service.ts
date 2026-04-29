@@ -14,4 +14,12 @@ export class TransformationService {
   confirmTransformation(fileId: string): Observable<void> {
     return this.httpClient.post<void>(`${this.baseUri}/TransformationErrors/Confirm`, { fileId });
   }
+
+  downloadTransformationErrorReport(fileId: string): Observable<HttpResponse<Blob>> {
+    return this.httpClient.get(`${this.baseUri}/TransformationErrors`, {
+      params: { fileId },
+      responseType: 'blob',
+      observe: 'response',
+    });
+  }
 }

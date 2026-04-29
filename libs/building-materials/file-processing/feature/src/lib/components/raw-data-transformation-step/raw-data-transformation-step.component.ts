@@ -48,6 +48,7 @@ export class RawDataTransformationStepComponent implements OnInit {
   ngOnInit(): void {
     this.fileId = this.route.parent?.snapshot.paramMap.get('fileId');
     this.setupJobStatusSubscription();
+    this.setupDownloadErrorSubscriptions();
   }
 
   private setupJobStatusSubscription(): void {
@@ -59,6 +60,21 @@ export class RawDataTransformationStepComponent implements OnInit {
       .subscribe((job) => {
         this.updateJobStatus(job);
       });
+  }
+
+  private setupDownloadErrorSubscriptions(): void {
+    this.fileProcessingFacade.downloadTransformationErrorReportFailure$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(({ error }) => {
+        this.toastService.show({
+          message: error,
+          type: ToastNotificationType.Error,
+        });
+      });
+  }
+
+  downloadErrorReport(): void {
+    this.fileProcessingFacade.downloadTransformationErrorReport(this.fileId);
   }
 
   private updateJobStatus(job: FileJob): void {

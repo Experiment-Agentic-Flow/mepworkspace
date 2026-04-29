@@ -38,6 +38,12 @@ export class FileProcessingFacade {
   confirmCalculationsFailure$ = this.actions$.pipe(ofType(FileProcessingActions.confirmCalculationsFailure));
   confirmTransformationSuccess$ = this.actions$.pipe(ofType(FileProcessingActions.confirmTransformationSuccess));
   confirmTransformationFailure$ = this.actions$.pipe(ofType(FileProcessingActions.confirmTransformationFailure));
+  downloadTransformationErrorReportSuccess$ = this.actions$.pipe(
+    ofType(FileProcessingActions.downloadTransformationErrorReportSuccess)
+  );
+  downloadTransformationErrorReportFailure$ = this.actions$.pipe(
+    ofType(FileProcessingActions.downloadTransformationErrorReportFailure)
+  );
 
   uploadFile(file: File, metadata: FileMetadata): void {
     this.store.dispatch(FileProcessingActions.uploadFile({ file, metadata }));
@@ -117,5 +123,9 @@ export class FileProcessingFacade {
 
   confirmTransformation(fileId: string): void {
     this.store.dispatch(FileProcessingActions.confirmTransformation({ fileId }));
+  }
+
+  downloadTransformationErrorReport(fileId: string): void {
+    this.store.dispatch(FileProcessingActions.downloadTransformationErrorReport({ fileId }));
   }
 }
