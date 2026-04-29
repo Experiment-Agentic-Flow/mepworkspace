@@ -4,14 +4,18 @@
     <dx-data-grid
       class="bm-grid file-processing-step-grid"
       [dataSource]="gridRows()"
-      [height]="'calc(100vh - 220px)'"
+      [height]="'calc(100vh - 240px)'"
       [repaintChangesOnly]="true"
       [showBorders]="false"
       [showColumnLines]="false"
       [showRowLines]="true"
       [columnAutoWidth]="true"
+      keyExpr="rowId"
+      [focusedRowEnabled]="true"
+      [focusedRowIndex]="selectedRowIndex() ?? -1"
       [scrolling]="{ useNative: false, showScrollbar: 'onHover' }"
       (onCellPrepared)="onCellPrepared($event)"
+      (onRowClick)="onRowClick($event)"
     >
       <dxo-sorting mode="none" />
 
@@ -38,4 +42,91 @@
       <dxo-pager [showNavigationButtons]="true" [visible]="true" />
     </dx-data-grid>
   </div>
+
+  <modus-wc-utility-panel [expanded]="panelOpen()" push-content="false">
+    <div slot="header" class="panel-header">
+      <span [class]="'panel-status ' + (selectedRow()?.status ?? '' | lowercase)">
+        {{ statusLabels[selectedRow()?.status ?? ''] ?? selectedRow()?.status }}
+        @if (selectedRow()?.status === ComparisonProductStatus.Updated) {
+          <span class="panel-changes-count">({{ selectedRow()?.changesCount }})</span>
+        }
+      </span>
+      <button class="panel-close-btn" (click)="onPanelClose()">
+        <modus-wc-icon name="close" decorative></modus-wc-icon>
+      </button>
+    </div>
+
+    <div slot="body" class="panel-body">
+      <div class="panel-nav">
+        <modus-wc-button
+          color="tertiary"
+          shape="rectangle"
+          size="md"
+          type="button"
+          variant="outlined"
+          [disabled]="!canGoPrev()"
+          (buttonClick)="onPanelNavigate('prev')"
+          ><modus-wc-icon name="arrow_back" size="xs"></modus-wc-icon>Prev</modus-wc-button
+        >
+        <modus-wc-button
+          color="tertiary"
+          shape="rectangle"
+          size="md"
+          type="button"
+          variant="outlined"
+          [disabled]="!canGoNext()"
+          (buttonClick)="onPanelNavigate('next')"
+          >Next <modus-wc-icon name="arrow_next" size="xs"></modus-wc-icon
+        ></modus-wc-button>
+      </div>
+
+      <dx-data-grid
+        class="bm-grid panel-changes-grid"
+        [dataSource]="panelChangeRows()"
+        [showBorders]="false"
+        [showColumnLines]="false"
+        [showRowLines]="true"
+      >
+        <dxo-sorting mode="none" />
+        <dxi-column caption="Column" dataField="column" [allowSorting]="false" [width]="130"></dxi-column>
+        <dxi-column
+          caption="Before"
+          dataField="before"
+          [allowSorting]="false"
+          [width]="200"
+          cellTemplate="beforeCellTemplate"
+        ></dxi-column>
+        <dxi-column
+          caption="After"
+          dataField="after"
+          [allowSorting]="false"
+          [width]="200"
+          cellTemplate="afterCellTemplate"
+        ></dxi-column>
+
+        <div *dxTemplate="let cell of 'beforeCellTemplate'" class="before-cell">
+          @if (cell.value) {
+            <modus-wc-tooltip [content]="cell.value" position="bottom">
+              <span class="value-tag before-tag"
+                ><span class="value-tag-text">{{ cell.value }}</span></span
+              >
+            </modus-wc-tooltip>
+            <modus-wc-icon name="arrow_next" size="xs"></modus-wc-icon>
+          }
+        </div>
+
+        <div *dxTemplate="let cell of 'afterCellTemplate'">
+          @if (cell.value) {
+            <modus-wc-tooltip [content]="cell.value" position="bottom">
+              <span class="value-tag after-tag"
+                ><span class="value-tag-text">{{ cell.value }}</span></span
+              >
+            </modus-wc-tooltip>
+          }
+        </div>
+
+        <dxo-paging [enabled]="false" />
+      </dx-data-grid>
+    </div>
+  </modus-wc-utility-panel>
 </div>
