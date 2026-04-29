@@ -163,3 +163,18 @@ export const confirmTransformationFailure = createAction(
   '[FileProcessing Transformation Step Page] Confirm Transformation Failure',
   props<{ error: string }>()
 );
+
+export const confirmComparison = createAction(
+  '[FileProcessing Comparison Step Page] Confirm Comparison',
+  props<{ fileId: string }>()
+);
+export const confirmComparisonSuccess = createAction(
+  '[FileProcessing Comparison Step Page] Confirm Comparison Success'
+);
+export const confirmComparisonFailure = createAction(
+  '[FileProcessing Comparison Step Page] Confirm Comparison Failure',
+  props<{ error: string }>()
+);
+export const comparisonApproved = createAction(
+  '[FileProcessing Dashboard] Comparison Approved'
+);

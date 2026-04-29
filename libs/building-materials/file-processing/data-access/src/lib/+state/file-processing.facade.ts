@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import { Actions, ofType } from '@ngrx/effects';
-import { take } from 'rxjs';
+import { BehaviorSubject, take } from 'rxjs';
 
 import * as FileProcessingActions from './file-processing.actions';
 import * as FileProcessingSelectors from './file-processing.selectors';
@@ -38,6 +38,19 @@ export class FileProcessingFacade {
   confirmCalculationsFailure$ = this.actions$.pipe(ofType(FileProcessingActions.confirmCalculationsFailure));
   confirmTransformationSuccess$ = this.actions$.pipe(ofType(FileProcessingActions.confirmTransformationSuccess));
   confirmTransformationFailure$ = this.actions$.pipe(ofType(FileProcessingActions.confirmTransformationFailure));
+  confirmComparisonSuccess$ = this.actions$.pipe(ofType(FileProcessingActions.confirmComparisonSuccess));
+  confirmComparisonFailure$ = this.actions$.pipe(ofType(FileProcessingActions.confirmComparisonFailure));
+
+  private readonly _comparisonApproved$ = new BehaviorSubject<boolean>(false);
+  readonly comparisonApproved$ = this._comparisonApproved$.asObservable();
+
+  dispatchComparisonApproved(): void {
+    this._comparisonApproved$.next(true);
+  }
+
+  clearComparisonApproved(): void {
+    this._comparisonApproved$.next(false);
+  }
 
   uploadFile(file: File, metadata: FileMetadata): void {
     this.store.dispatch(FileProcessingActions.uploadFile({ file, metadata }));
@@ -117,5 +130,9 @@ export class FileProcessingFacade {
 
   confirmTransformation(fileId: string): void {
     this.store.dispatch(FileProcessingActions.confirmTransformation({ fileId }));
+  }
+
+  confirmComparison(fileId: string): void {
+    this.store.dispatch(FileProcessingActions.confirmComparison({ fileId }));
   }
 }
