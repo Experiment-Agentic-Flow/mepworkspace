@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { VERSION_DRAWINGS_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/drawings/tokens';
 import { Store, StoreModule } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
+import { createSignalRHub, stopSignalRHub } from 'ngrx-signalr-core';
 import {
   orchestrateCopyAnnotationsCancelRequested,
   orchestrateCopyAnnotationsToNewDrawing,
@@ -11,7 +12,8 @@ import { VersionDrawingsFacade } from './version-drawings.facade';
 
 describe('VersionDrawingsFacade', () => {
   const versionDrawingsSagaHub = {
-    versionDrawingsSagaHubConfig: { hubName: undefined, url: 'undefined' },
+    hubName: 'VersionDrawingsHub',
+    url: 'http://drawings.service',
   };
 
   beforeEach(() => {
@@ -78,6 +80,41 @@ describe('VersionDrawingsFacade', () => {
       subject.orchestrateCopyAnnotationsToNewDrawingsCompleted();
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(orchestrateCopyAnnotationsToNewDrawingsCompleted());
+    });
+  });
+
+  describe('createVersionDrawingHub', () => {
+    it('should dispatch createSignalRHub with estimateId appended to url when called', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jest.fn().mockName('dispatch');
+      const subject = TestBed.inject(VersionDrawingsFacade);
+
+      subject.createVersionDrawingHub('estimate-123');
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(
+        createSignalRHub({
+          url: 'http://drawings.service?estimateId=estimate-123',
+          hubName: 'VersionDrawingsHub',
+          automaticReconnect: true,
+        })
+      );
+    });
+  });
+
+  describe('disconnectVersionDrawingHub', () => {
+    it('should dispatch stopSignalRHub with estimateId appended to url when called', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jest.fn().mockName('dispatch');
+      const subject = TestBed.inject(VersionDrawingsFacade);
+
+      subject.disconnectVersionDrawingHub('estimate-123');
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(
+        stopSignalRHub({
+          url: 'http://drawings.service?estimateId=estimate-123',
+          hubName: 'VersionDrawingsHub',
+        })
+      );
     });
   });
 });

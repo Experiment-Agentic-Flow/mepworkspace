@@ -1,9 +1,16 @@
+import { ExtractFieldEnum } from '../../models/admin-assist-service/enums/extract-field-type.enum';
 import { SearchDistributorBranches } from '../../models/admin-assist-service/requests/search-distributor-branches.model';
 import { CompanyDetail } from '../../models/admin-assist-service/responses/company-detail.model';
 import { CompanySearchResults } from '../../models/admin-assist-service/responses/company-search-results.model';
 import { CompanySummary } from '../../models/admin-assist-service/responses/company-summary.model';
 import { DistributorSummary } from '../../models/admin-assist-service/responses/distributor-summary.model';
+import { IntegratedDistributor } from '../../models/admin-assist-service/responses/integrated-distributor.model';
+import { ReportExtractField } from '../../models/admin-assist-service/responses/report-extract-field.model';
+import { ReportResultsSet } from '../../models/admin-assist-service/responses/report-results-set.model';
+import { ReportResults } from '../../models/admin-assist-service/responses/report-results.model';
 import { SummaryCounters } from '../../models/admin-assist-service/responses/summary-counters.model';
+import { IntegratedDistributorsFilterHelper } from '../../utils/integrated-distributors-filter-helper.util';
+import { ReportMapper } from '../../utils/report-mapper.util';
 import { AdminAssistState } from './admin-assist.reducer';
 import { adminAssistQuery } from './admin-assist.selector';
 
@@ -52,6 +59,80 @@ describe('AdminAssistSelectors', () => {
     companyWebsiteUrl: 'http://website.url',
     users: []
   } as CompanyDetail;
+
+  let mockReportResults = {
+    resultSets: [
+      {
+        fields: [
+          { name: 'CompanyName', type: ExtractFieldEnum.String },
+          { name: 'ParentCompanyName', type: ExtractFieldEnum.String },
+          { name: 'CompanyId', type: ExtractFieldEnum.Int },
+          { name: 'ParentCompanyId', type: ExtractFieldEnum.Int },
+          { name: 'IsIntegratedForPricing', type: ExtractFieldEnum.Boolean },
+          { name: 'IsIntegratedForProcuement', type: ExtractFieldEnum.Boolean },
+          { name: 'DirectConnectCheckDistributorItems', type: ExtractFieldEnum.Boolean },
+          { name: 'DirectConnectEnabled', type: ExtractFieldEnum.Boolean },
+          { name: 'DirectConnectUseBoomi', type: ExtractFieldEnum.Boolean },
+          { name: 'DirectConnectMethod', type: ExtractFieldEnum.String },
+          { name: 'DirectConnectUseParentProfile', type: ExtractFieldEnum.Boolean },
+          { name: 'DirectConnectRelationshipsCount', type: ExtractFieldEnum.Int },
+          { name: 'PriceFileRelationshipsCount', type: ExtractFieldEnum.Int },
+          { name: 'CheckParentDuringSXItemMatch', type: ExtractFieldEnum.Boolean },
+          { name: 'SXProEnabled', type: ExtractFieldEnum.Boolean },
+          { name: 'TransactionalBillingEnabled', type: ExtractFieldEnum.Boolean },
+          { name: 'DirectConnectUrl', type: ExtractFieldEnum.String },
+          { name: 'ItemConfigurationLastProcessedDateTimeUtc', type: ExtractFieldEnum.DateTime }
+        ] as ReportExtractField[],
+        rows: [[
+          "Test Company",
+          "Test Parent Company",
+          1234,
+          12345,
+          true,
+          true,
+          false,
+          true,
+          false,
+          "Direct Connect Method",
+          true,
+          10,
+          10,
+          false,
+          true,
+          false,
+          "https://test-url.com",
+          "2024-03-20T10:30:00Z"
+        ]]
+      } as ReportResultsSet
+    ]
+  } as ReportResults;
+
+  let mockIntegratedDistributorsResult = [
+    {
+      companyName: "Test Company",
+      parentCompanyName: "Test Parent Company",
+      companyId: 1234,
+      parentCompanyId: 12345,
+      isIntegratedForPricing: true,
+      isIntegratedForProcurement: true,
+      directConnectCheckDistributorItems: false,
+      directConnectEnabled: true,
+      directConnectUseBoomi: false,
+      directConnectMethod: "Direct Connect Method",
+      directConnectUseParentProfile: true,
+      directConnectRelationshipsCount: 10,
+      priceFileRelationshipsCount: 10,
+      checkParentDuringSXItemMatch: false,
+      sxProEnabled: true,
+      transactionalBillingEnabled: false,
+      directConnectUrl: "https://test-url.com",
+      itemConfigurationLastProcessedDateTimeUtc: "2024-03-20T10:30:00Z",
+    } as IntegratedDistributor,
+  ];
+
+  let mockIntegratedDistributorsFilters = {
+    companyFilter: 'Test Company'
+  };
 
   beforeEach(() => {
     storeState = {
@@ -132,6 +213,91 @@ describe('AdminAssistSelectors', () => {
 
         const result = adminAssistQuery.getCompanySearchRequest(storeState);
         expect(result).toEqual(value);
+      });
+    });
+  });
+
+  describe('getReportResults()', () => {
+    it('should return the reportResults object from store', () => {
+      storeState.adminAssist.reportResults = mockReportResults;
+
+      const result = adminAssistQuery.getReportResults(storeState);
+      expect(result).toEqual(mockReportResults);
+    });
+
+    [undefined, null].forEach((value) => {
+      it(`should return ${value} if reportResults is ${value} in store`, () => {
+        storeState.adminAssist.reportResults = value;
+
+        const result = adminAssistQuery.getReportResults(storeState);
+        expect(result).toEqual(value);
+      });
+    });
+  });
+
+  describe('getIntegratedDistributorsResult()', () => {
+    it('should return mapped integrated distributors from reportResults', () => {
+      storeState.adminAssist.reportResults = mockReportResults;
+      const mapperSpy = jest.spyOn(ReportMapper, 'mapResult');
+
+      const result = adminAssistQuery.getIntegratedDistributorsResult(storeState);
+
+      expect(mapperSpy).toHaveBeenCalledWith(mockReportResults, IntegratedDistributor);
+      expect(result).toEqual(mockIntegratedDistributorsResult);
+    });
+
+    [undefined, null].forEach((value) => {
+      it(`should return ${value} if reportResults is ${value}`, () => {
+        storeState.adminAssist.reportResults = value;
+        const result = adminAssistQuery.getIntegratedDistributorsResult(storeState);
+        expect(result).toEqual(ReportMapper.mapResult(value, IntegratedDistributor));
+      });
+    });
+  });
+
+  describe('getIntegratedDistributorsFilters()', () => {
+    it('should return the integratedDistributorsFilters object from store', () => {
+      storeState.adminAssist.integratedDistributorsFilters = mockIntegratedDistributorsFilters;
+
+      const result = adminAssistQuery.getIntegratedDistributorsFilters(storeState);
+      expect(result).toEqual(mockIntegratedDistributorsFilters);
+    });
+
+    [undefined, null].forEach((value) => {
+      it(`should return ${value} if integratedDistributorsFilters is ${value} in store`, () => {
+        storeState.adminAssist.integratedDistributorsFilters = value;
+
+        const result = adminAssistQuery.getIntegratedDistributorsFilters(storeState);
+        expect(result).toEqual(value);
+      });
+    });
+  });
+
+  describe('getFilteredIntegratedDistributors()', () => {
+    it('should return filtered integrated distributors from integratedDistributorsResult', () => {
+      storeState.adminAssist.reportResults = mockReportResults;
+      storeState.adminAssist.integratedDistributorsFilters = mockIntegratedDistributorsFilters;
+      const helperSpy = jest.spyOn(IntegratedDistributorsFilterHelper, 'filter');
+
+      const result = adminAssistQuery.getFilteredIntegratedDistributors(storeState);
+
+      expect(helperSpy).toHaveBeenCalledWith(mockIntegratedDistributorsResult, mockIntegratedDistributorsFilters);
+      expect(result).toEqual(mockIntegratedDistributorsResult);
+    });
+
+    [undefined, null].forEach((value) => {
+      it(`should return ${value} if reportResults is ${value}`, () => {
+        storeState.adminAssist.reportResults = value;
+        storeState.adminAssist.integratedDistributorsFilters = mockIntegratedDistributorsFilters;
+        const result = adminAssistQuery.getFilteredIntegratedDistributors(storeState);
+        expect(result).toEqual(IntegratedDistributorsFilterHelper.filter(value, mockIntegratedDistributorsFilters));
+      });
+
+      it(`should return all integrated distributors if reportResults is ${value}`, () => {
+        storeState.adminAssist.reportResults = mockReportResults;
+        storeState.adminAssist.integratedDistributorsFilters = value;
+        const result = adminAssistQuery.getFilteredIntegratedDistributors(storeState);
+        expect(result).toEqual(IntegratedDistributorsFilterHelper.filter(mockIntegratedDistributorsResult, value));
       });
     });
   });

@@ -57,7 +57,7 @@ export class AssembliesContainerComponent implements OnInit, OnDestroy {
   wbsListResultsLabel = "";
   assemblyListResultsLabel = "";
   searchResultsLabel = "";
-  
+
   @ViewChild('assemblyDeleteConfirmModal') assemblyDeleteConfirmModal: BsConfirmModalComponent;
   @Input() costLibraryId: string;
   @Input() library: LibraryDataVM;
@@ -68,18 +68,20 @@ export class AssembliesContainerComponent implements OnInit, OnDestroy {
     this.initializeFromWbsHierarchies(this.wbsHierarchies);
 
     if (this.browseByWbsHierarchyId != undefined) {
-      if (this.browseByWbsHierarchyId && !this.wbsHierarchiesAndNone.some((wh) => wh.id == this.browseByWbsHierarchyId))
+      if (this.browseByWbsHierarchyId && !this.wbsHierarchiesAndNone.some((wh) => wh.id == this.browseByWbsHierarchyId)) {
         this.browseByWbsHierarchyId = this.wbsHierarchiesAndNone[0].id;
+      }
 
       this.browseByWbsChanged(this.browseByWbsHierarchyId, true);
-      }
+    }
   };
 
   browseByWbsHierarchyId: string;
   @Input("browseByWbsHierarchyId") set set_browseByWbsHierarchyId(value: string) {
     this.browseByWbsHierarchyId = value ? value : WbsHierarchy.noneWbsId;
-    if (this.wbsHierarchiesAndNone.length === 0)
+    if (this.wbsHierarchiesAndNone.length === 0) {
       this.initializeFromWbsHierarchies(this.wbsHierarchies);
+    }
 
     this.browseByWbsChanged(this.browseByWbsHierarchyId, true);
   }
@@ -88,8 +90,9 @@ export class AssembliesContainerComponent implements OnInit, OnDestroy {
   @Input("selectedWbsItemId") set set_selectedWbsItemId(value: string) {
     this.selectedWbsItemId = value;
 
-    if (this.wbsHierarchiesAndNone.length === 0)
+    if (this.wbsHierarchiesAndNone.length === 0) {
       this.initializeFromWbsHierarchies(this.wbsHierarchies);
+    }
 
     this.setSelectedWbsItemById(this.selectedWbsItemId);
   }
@@ -97,7 +100,7 @@ export class AssembliesContainerComponent implements OnInit, OnDestroy {
 
   isLoading = true;
   assemblies: AssemblyDto[] = [];
-  assemblyRows: Assembly[] = [];  
+  assemblyRows: Assembly[] = [];
   columnHeadersLogic: SortingColumnHeadersLogic<Assembly>;
   menuItems: DropdownItem[] = [];
   idRemoving: string;
@@ -105,9 +108,9 @@ export class AssembliesContainerComponent implements OnInit, OnDestroy {
   unsubscribe = new Subject<void>();
   assembly: AssemblyDto;
   private translationLanguageChanged: TranslationLanguageChanged;
-  
-  @Output() browseByWbsHierarchyChanged = new EventEmitter<string>();  
-  @Output() browserWbsItemClicked = new EventEmitter<string>();  
+
+  @Output() browseByWbsHierarchyChanged = new EventEmitter<string>();
+  @Output() browserWbsItemClicked = new EventEmitter<string>();
   @Output() edit = new EventEmitter<Assembly>();
 
   constructor(
@@ -119,7 +122,7 @@ export class AssembliesContainerComponent implements OnInit, OnDestroy {
     this.wbsItemsBrowser = new WbsItemsBrowser(translation);
 
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
-        
+
     this.columnHeadersLogic = new SortingColumnHeadersLogic<Assembly>();
     this.columnHeadersLogic.addSort(FieldPath.nameof<AssemblyDto>('description'), DataType.String);
     this.languageChanged();
@@ -129,7 +132,7 @@ export class AssembliesContainerComponent implements OnInit, OnDestroy {
     this.searchResultsLabel = this.translation.translate("itemsOrAssembliesBrowser.searchResultsLabel");
     this.assemblyListCountLabel = this.translation.translate("itemsOrAssembliesBrowser.assemblyCountLabel");
     this.wbsItemsBrowser.languageChanged();
-  }  
+  }
 
 
   ngOnInit() {
@@ -169,7 +172,9 @@ export class AssembliesContainerComponent implements OnInit, OnDestroy {
     this.assembliesFacade.deletedAssemblyId$.pipe(takeUntil(this.unsubscribe)).subscribe(deletedAssemblyId => {
       if (deletedAssemblyId) {
         const assembly = this.assemblies.find(assembly => assembly.id === this.idRemoving);
-        if (assembly) this.assemblies.remove(assembly);
+        if (assembly) {
+          this.assemblies.remove(assembly);
+        }
 
         this.showSnackbar(
           this.translation.translate('costLibrary.assembliesContainer.deleteSuccess'),
@@ -236,7 +241,7 @@ export class AssembliesContainerComponent implements OnInit, OnDestroy {
 
     if (this.selectedWbsItemId) {
       this.setSelectedWbsItemById(this.selectedWbsItemId);
-    }    
+    }
   }
 
   buildAssemblyRows(assemblies: AssemblyDto[]) {
@@ -246,13 +251,13 @@ export class AssembliesContainerComponent implements OnInit, OnDestroy {
       return assembly;
     });
 
-    this.columnHeadersLogic.rows = this.assemblyRows;  
+    this.columnHeadersLogic.rows = this.assemblyRows;
     this.columnHeadersLogic.sortRows();
   }
 
   resortedRows(fieldName: string) {
-     // force angular to refresh with a new array
-     this.assemblyRows = [...this.columnHeadersLogic.rows];
+    // force angular to refresh with a new array
+    this.assemblyRows = [...this.columnHeadersLogic.rows];
   }
 
   navigateToAssembly(id: string) {
@@ -312,7 +317,7 @@ export class AssembliesContainerComponent implements OnInit, OnDestroy {
     if (key === MoreKeys.Duplicate) {
       const assembly = this.assemblies.find(a => a.id === assemblyId);
       const duplicateAssembly = this.cloneAssembly(assembly);
-      duplicateAssembly.description = FieldUtils.getCopyOfName(duplicateAssembly.description, this.assemblies.map(e => e.description), 
+      duplicateAssembly.description = FieldUtils.getCopyOfName(duplicateAssembly.description, this.assemblies.map(e => e.description),
         AssemblyDto.constraints.description.maxLength, this.translation.translate("copyOf"), this.translation.translate("copyCountOf"));
       this.assembly = new AssemblyDto();
       this.assembly = duplicateAssembly;
@@ -327,7 +332,7 @@ export class AssembliesContainerComponent implements OnInit, OnDestroy {
 
   initializeFromWbsHierarchies(wbsHierarchies: WbsHierarchy[]) {
     this.wbsHierarchies = wbsHierarchies.filter(wh => (wh.wbsTypeClient === WbsTypeClients.system && wh.isOnline));
-    this.wbsHierarchiesAndNone = [...this.wbsHierarchies, this.wbsItemsBrowser.createNoneWbsHierarchy()];     
+    this.wbsHierarchiesAndNone = [...this.wbsHierarchies, this.wbsItemsBrowser.createNoneWbsHierarchy()];
   }
 
   setSelectedWbsItemById(wbsItemId: string) {
@@ -336,8 +341,8 @@ export class AssembliesContainerComponent implements OnInit, OnDestroy {
     this.wbsItemsBrowser.setSelectedWbsItemById(wbsItemId);
     this.selectedWbsItemId = wbsItemId;
 
-    this.setSelectedWbsItem(selectedWbsItem);     
-  }  
+    this.setSelectedWbsItem(selectedWbsItem);
+  }
 
   // this is invoked by a user action
   onBrowseByWbsChanged(wbsHierarchyId: string) {
@@ -368,19 +373,19 @@ export class AssembliesContainerComponent implements OnInit, OnDestroy {
 
     this.flatBrowserListWbsItems = [];
 
-    if (this.isBrowseByWbsNone)
+    if (this.isBrowseByWbsNone) {
       this.buildAssemblyRows(this.assemblies);
-    else if (this.browseByWbsHierarchy) {
+    } else if (this.browseByWbsHierarchy) {
       let results = this.wbsItemsBrowser.setWbsHierarchy(this.browseByWbsHierarchy);
       this.displayedWbsItems = [...results];
       this.flatBrowserListWbsItems = this.wbsItemsBrowser.flatWbsItems;
       if (this.selectedWbsItemId) {
         this.setSelectedWbsItemById(this.selectedWbsItemId);
-      }   
+      }
     }
 
     this.formatListLabels();
-    this.initializeEmptyState();  
+    this.initializeEmptyState();
   }
 
   onBrowserWbsItemClicked(selectedWbsItem: BrowserListWbsItem) {
@@ -396,15 +401,16 @@ export class AssembliesContainerComponent implements OnInit, OnDestroy {
     //console.log("====================== setSelectedWbsItem id1 " + selectedWbsItem.id);
     //console.log("====================== setSelectedWbsItem browse 2 " + (this.browseByWbsHierarchy ? this.browseByWbsHierarchy.id : " undefined!!!"));
 
-    if (this.browseByWbsHierarchy && selectedWbsItem)
+    if (this.browseByWbsHierarchy && selectedWbsItem) {
       matchedAssemblies = this.wbsItemsBrowser.filterToWbsItem(this.assemblies, this.browseByWbsHierarchy, selectedWbsItem, (row: AssemblyDto, code: string) => row.workBreakDownIds[code]) as AssemblyDto[];
+    }
 
     this.showingSearchResults = false;
     this.selectedWbsItem = selectedWbsItem;
-    
+
     this.buildAssemblyRows(matchedAssemblies);
     this.formatListLabels(selectedWbsItem);
-    this.initializeEmptyState();    
+    this.initializeEmptyState();
   }
 
   formatListLabels(wbsItem?: WbsItem) {
@@ -413,7 +419,7 @@ export class AssembliesContainerComponent implements OnInit, OnDestroy {
     if (this.assemblyRows.length === 0 && ofLength === 0) {
       keyCount = "itemsOrAssembliesBrowser.assemblyCountLabel";
     } else if (this.assemblyRows.length === ofLength) {
-      keyCount =  "itemsOrAssembliesBrowser.assemblyCountAllOfLabel";
+      keyCount = "itemsOrAssembliesBrowser.assemblyCountAllOfLabel";
     } else {
       keyCount = "itemsOrAssembliesBrowser.assemblyCountOfLabel";
     }
@@ -442,7 +448,7 @@ export class AssembliesContainerComponent implements OnInit, OnDestroy {
     } else if (this.assemblies.length == 0) {
       key = "costLibrary.assembliesContainer.emptyStateNoRowsTitle";
       keyGuide = "costLibrary.assembliesContainer.emptyStateNoRowsText";
-      icon = "empty-cl-item-asm.svg";          
+      icon = "empty-cl-item-asm.svg";
     } else if (this.assemblyRows.length == 0) {
       key = "itemsOrAssembliesBrowser.noAssembliesSelected";
       keyGuide = "itemsOrAssembliesBrowser.noAssembliesSelectedGuide";
@@ -450,7 +456,7 @@ export class AssembliesContainerComponent implements OnInit, OnDestroy {
       if (this.showingSearchResults) {
         key = "itemsOrAssembliesBrowser.noAssembliesMatchSearch";
         keyGuide = "itemsOrAssembliesBrowser.noAssembliesMatchSearchGuide";
-        icon = "no-search-results.svg";          
+        icon = "no-search-results.svg";
       } else if (this.selectedWbsItem) {
         if (this.selectedWbsItem.isUnassigedWbsItem) {
           key = "itemsOrAssembliesBrowser.wbsItemNoneNoAssemblies";
@@ -459,8 +465,8 @@ export class AssembliesContainerComponent implements OnInit, OnDestroy {
         }
 
         keyGuide = "itemsOrAssembliesBrowser.wbsItemHasNoAttachedAssembliesGuide";
-        icon = "left-panel.svg";        
-      } 
+        icon = "left-panel.svg";
+      }
     }
 
     this.emptyStateData.icon = icon;
@@ -468,14 +474,14 @@ export class AssembliesContainerComponent implements OnInit, OnDestroy {
     this.emptyStateData.innerText = keyGuide ? this.translation.translate(keyGuide) : "";
 
     this.emptyStateDataForWbsItems = this.wbsItemsBrowser.initializeEmptyState(this.isLoading);
-  }    
+  }
 
   setSearchState(searchState: SearchState) {
     if (searchState) {
       this.setItemsSearchState(searchState);
       this.setWbsItemsSearchState(searchState);
       this.showingSearchResults = true;
-      this.initializeEmptyState(); 
+      this.initializeEmptyState();
       this.formatListLabels();
     }
   }
@@ -483,25 +489,27 @@ export class AssembliesContainerComponent implements OnInit, OnDestroy {
   private setItemsSearchState(searchState: SearchState) {
     if (searchState) {
       if (searchState.searchInputText) {
-          let matchedAssemblies: AssemblyDto[] = [];
-          let searchText = searchState.searchInputText;
-          const matchCase = searchState.matchCase;
-          const matchWholeWord = searchState.matchWholeWord;
-          
-          if ( ! searchState.matchCase)
-            searchText = FieldUtils.toLocaleLowerCase(searchText);    
+        let matchedAssemblies: AssemblyDto[] = [];
+        let searchText = searchState.searchInputText;
+        const matchCase = searchState.matchCase;
+        const matchWholeWord = searchState.matchWholeWord;
 
-          this.assemblies.forEach((item) => {
-            if (
-              FieldUtils.findTextIn(item.description, searchText, matchCase, matchWholeWord) ||
+        if ( ! searchState.matchCase) {
+          searchText = FieldUtils.toLocaleLowerCase(searchText);
+        }
+
+        this.assemblies.forEach((item) => {
+          if (
+            FieldUtils.findTextIn(item.description, searchText, matchCase, matchWholeWord) ||
               FieldUtils.findTextIn(item.partNumber, searchText, matchCase, matchWholeWord) ||
               FieldUtils.findTextIn(item.code, searchText, matchCase, matchWholeWord)
-            )
-              matchedAssemblies.push(item);
-          });
+          ) {
+            matchedAssemblies.push(item);
+          }
+        });
 
 
-          this.buildAssemblyRows(matchedAssemblies);
+        this.buildAssemblyRows(matchedAssemblies);
       } else {
         this.buildAssemblyRows(this.assemblies);
       }
@@ -544,7 +552,9 @@ export class AssembliesContainerComponent implements OnInit, OnDestroy {
 
   assemblyDeleteConfirmOk() {
     const assembly = this.assemblies.find(assembly => assembly.id === this.idRemoving);
-    if (assembly) this.assembliesFacade.deleteAssembly(assembly.id);
+    if (assembly) {
+      this.assembliesFacade.deleteAssembly(assembly.id);
+    }
   }
 
   assemblyDeleteConfirmCancel() {

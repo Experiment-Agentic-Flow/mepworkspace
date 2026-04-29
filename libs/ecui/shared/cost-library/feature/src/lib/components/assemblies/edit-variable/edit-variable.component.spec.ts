@@ -20,11 +20,11 @@ describe('EditVariableComponent', () => {
   let fixture: ComponentFixture<EditVariableComponent>;
   const units = new UnitOfMeasureAndMetadata();
   let unit = new UnitDto();
-  unit.code =  'sqft';
+  unit.code = 'sqft';
   units.uom = new Array<UnitDto>();
   units.uom.push(unit);
   unit = new UnitDto();
-  unit.code =  'meter';
+  unit.code = 'meter';
   units.uom.push(unit);
   const unitsFromUnitRepository = units.uom.map(dto => new UnitWithCode(dto.code, undefined));
 
@@ -32,7 +32,7 @@ describe('EditVariableComponent', () => {
   vc1.code = 1;
   vc1.name = "name 1";
   vc1.order = 1;
-  
+
   const vc2 = new VariableChoice();
 
   vc2.code = 2;
@@ -54,9 +54,9 @@ describe('EditVariableComponent', () => {
         EditVariableComponent,
       ],
       imports: [
-        TextInputComponent, 
-        AutoCompleteComponent, 
-        TabsComponent, 
+        TextInputComponent,
+        AutoCompleteComponent,
+        TabsComponent,
         TabComponent,
         InputLabelComponent,
         TextInputErrorComponent,
@@ -64,10 +64,10 @@ describe('EditVariableComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
-        TranslocoLocaleModule, FormsModule 
+        TranslocoLocaleModule, FormsModule
       ],
       providers: [
         //{ provide: UnitsFacade, useFactory: () => unitsFacadeStub },
@@ -85,7 +85,7 @@ describe('EditVariableComponent', () => {
     vc1.code = 1;
     vc1.name = "name 1";
     vc1.order = 1;
- 
+
     vc2.code = 2;
     vc2.name = "name 2";
     vc2.order = 2;
@@ -177,15 +177,15 @@ describe('EditVariableComponent', () => {
   it('on Suggestion Selected', () => {
     const u1 = new UnitDto();
     u1.name = 'sqft';
-    u1.code =  'sqft';
+    u1.code = 'sqft';
     const u2 = new UnitDto();
     u1.name = 'm2';
-    u2.code =  'm2';
+    u2.code = 'm2';
 
     const selection = new SuggestionSelection();
     const v = new UnitDto();
     v.name = 'sqft';
-    v.code =  'sqft';
+    v.code = 'sqft';
     selection.suggestion = new UnitSearchType(v, v.code);
     component.unitSearchProvider.setItems([u1, u2]);
 
@@ -197,9 +197,9 @@ describe('EditVariableComponent', () => {
 
   it('onUnitEntered', () => {
     const u1 = new UnitDto();
-    u1.code =  'sqft';
+    u1.code = 'sqft';
     const u2 = new UnitDto();
-    u2.code =  'm2';
+    u2.code = 'm2';
     component.unitSearchProvider.setItems([u1, u2]);
     component.onUnitEntered();
 
@@ -317,7 +317,7 @@ describe('EditVariableComponent', () => {
 
   it('Else part for Changes on name, max, initial', () => {
     const fieldChangedSpy = spyOn(component.fieldChanged, 'emit');
-    
+
     component.variable = new Variable();
     component.variable.name = 'old name';
     component.variableNameLogic = new TextInputLogic();
@@ -391,12 +391,12 @@ describe('EditVariableComponent', () => {
     const variable = new Variable("111", "name", "ft", [vc1, vc2]);
     component.variableToEdit = variable;
     component.allVariables = [variable];
-    
+
     component.variableChoiceRows = [vcRow1, vcRow2];
     component.selectedVariableChoiceRow = vcRow1;
     component.duplicateChoice(vcRow1);
     expect(component.selectedVariableChoiceRow.order).toBe(3);
-    
+
     // coverage
     component.invokeCommandOnChoice({ row: vcRow1, menuItem: MoreKeys.Duplicate });
   });
@@ -417,19 +417,19 @@ describe('EditVariableComponent', () => {
     vcRow2.code = 3;
 
     vcRow1.code = 1;
-    vcRow1.codeLogic.setValueDirect(2); 
+    vcRow1.codeLogic.setValueDirect(2);
     component.onChoiceTextEditChanged({ row: vcRow1, fieldName: 'code', newValueUnused: '' });
     expect(vcRow1.code).toBe(2);
 
-    vcRow1.codeLogic.setValueDirect(3); 
+    vcRow1.codeLogic.setValueDirect(3);
     component.onChoiceTextEditChanged({ row: vcRow1, fieldName: 'code', newValueUnused: '' });
     expect(vcRow1.code).toBe(2);
     expect(vcRow1.codeLogic.errorCode).toBe("codeAlreadyExists2");
 
-    vcRow1.nameLogic.setValueDirect("name 4 "); 
+    vcRow1.nameLogic.setValueDirect("name 4 ");
     component.onChoiceTextEditChanged({ row: vcRow1, fieldName: 'name', newValueUnused: '' });
     expect(vcRow1.name).toBe("name 4");
-    
+
   });
 
   it('should createVariableChoice', () => {
@@ -454,7 +454,7 @@ describe('EditVariableComponent', () => {
   it('should validateChoiceFieldChange', () => {
     const variable = new Variable("111", "name", "ft");
     const codeFieldName = FieldPath.nameof<VariableChoiceRow>("code");
-    
+
     variable.choices = [vc1, vc2];
     component.variableToEdit = variable;
     component.allVariables = [variable];
@@ -474,14 +474,14 @@ describe('EditVariableComponent', () => {
   it('should validateInitialValue', () => {
     const variable = new Variable("111", "name", "ft");
     const codeFieldName = FieldPath.nameof<VariableChoiceRow>("code");
-    
+
     variable.choices = [vc1, vc2];
     component.variableToEdit = variable;
     component.allVariables = [variable];
 
     component.variableChoiceRows = [vcRow1, vcRow2];
     component.selectedVariableChoiceRow = vcRow1;
-    
+
     component.variableToEdit.initialValue = 5;
     component.validateInitialValue();
     expect(component.variableToEdit.initialValue).toBe(0);
@@ -489,14 +489,14 @@ describe('EditVariableComponent', () => {
 
   it('should choiceOrderChange', () => {
     const variable = new Variable("111", "name", "ft");
-    
+
     variable.choices = [vc1, vc2];
     component.variableToEdit = variable;
     component.allVariables = [variable];
 
     component.variableChoiceRows = [vcRow1, vcRow2];
     component.selectedVariableChoiceRow = vcRow1;
-    
+
     component.choiceOrderChanged({previousIndex:0, currentIndex: 1, updatedTableRows: [vcRow2, vcRow1], })
 
     expect(component.selectedVariableChoiceRow).toBe(component.variableChoiceRows[1]);

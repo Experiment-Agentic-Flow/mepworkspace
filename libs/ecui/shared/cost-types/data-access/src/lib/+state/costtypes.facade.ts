@@ -77,11 +77,11 @@ export class CosttypesFacade {
     this.store.dispatch(new ClearDuplicatedCostType());
   }
 
-  clearCreatedCostType(){
+  clearCreatedCostType() {
     this.store.dispatch(new ClearCreatedCostType());
   }
 
-  clearUpdatedCostType(){
+  clearUpdatedCostType() {
     this.store.dispatch(new ClearUpdatedCostType());
   }
 

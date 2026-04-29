@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-inferrable-types */
 import { Component, Input, Output, EventEmitter, OnDestroy, ViewChild } from '@angular/core';
 import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
 import { FieldPath, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
@@ -90,9 +89,10 @@ export class ImportPopupComponent implements OnDestroy {
     let hasMapping = false;
     const keyPath = this.importOptions.keyPath;
     this.importOptions.mappedItems.forEach(mf => {
-      if (mf && mf[keyPath]) 
+      if (mf && mf[keyPath]) {
         hasMapping = true;
-      });
+      }
+    });
 
     return ! this.importOptions.filename || !hasMapping;
   }
@@ -105,19 +105,20 @@ export class ImportPopupComponent implements OnDestroy {
       this.importOptions.mandatoryFieldNames.forEach(fieldName => {
         if ( ! this.importOptions.mappedItems?.find(item => item && item[keyPath] === fieldName)) {
           const item = this.importOptions.availableItems.find(item => item[keyPath] === fieldName)
-          if (item)
+          if (item) {
             missingMandatoryFields.push(item[textPath]);
+          }
         }
       });
     }
-    
+
     return missingMandatoryFields;
   }
 
   onOk() {
-    if(!this.okDisabled) {
+    if (!this.okDisabled) {
       const missingMandatoryFields = this.getMissingMandatoryFields();
-      if(missingMandatoryFields.length === 0) {
+      if (missingMandatoryFields.length === 0) {
         this.showWarningMessage = false;
         this.close.emit(this.importOptions);
       } else {
@@ -134,7 +135,7 @@ export class ImportPopupComponent implements OnDestroy {
   onValidateMappedItems(mappedItems: object[]) {
     // We could start complaining about manadatory fields earlier on here.
   }
-  
+
   clickHasColumnHeadings(event: MouseEvent) {
     const element = event.target as HTMLInputElement;
     this.importOptions.hasColumnHeadings = element.checked;
@@ -150,18 +151,20 @@ export class ImportPopupComponent implements OnDestroy {
   }
 
   setImportColumns(text: string) {
-    if (!text)
+    if (!text) {
       return;
+    }
 
     var lines = text.split("\r\n");
     var headingstab = lines[0].split("\t");
     var headingscomma = lines[0].split(",");
     if (this.importOptions.hasColumnHeadings) {
       // the user says the file has column headers
-      if (headingstab.length > headingscomma.length)
+      if (headingstab.length > headingscomma.length) {
         this.importOptions.columnHeadings = headingstab;
-      else
+      } else {
         this.importOptions.columnHeadings = headingscomma;
+      }
     } else {
       // the user says the file does not have column headers
       const nColumns = Math.max(headingstab.length, headingscomma.length)
@@ -184,14 +187,16 @@ export class ImportPopupComponent implements OnDestroy {
 
       case "1": //set focus to list 1
         var element = document.getElementById(this.listManager.id + "-list1");
-        if (element)
+        if (element) {
           element.focus();
+        }
         break;
 
       case "2": //set focus to list 2
         var element = document.getElementById(this.listManager.id + "-list2");
-        if (element)
+        if (element) {
           element.focus();
+        }
         break;
     }
   }

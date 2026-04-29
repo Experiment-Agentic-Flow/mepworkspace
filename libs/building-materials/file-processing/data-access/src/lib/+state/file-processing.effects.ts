@@ -7,6 +7,7 @@ import { ManufacturersService } from '../services/manufacturers/manufacturers.se
 import { TargetFieldsService } from '../services/target-fields/target-fields.service';
 import { MapingsService } from '../services/mappings/mapings.service';
 import { CalculationsService } from '../services/calculations/calculations.service';
+import { TransformationService } from '../services/transformation/transformation.service';
 
 @Injectable()
 export class FileProcessingEffects {
@@ -16,6 +17,7 @@ export class FileProcessingEffects {
   private targetFieldsService = inject(TargetFieldsService);
   private mapingsService = inject(MapingsService);
   private calculationsService = inject(CalculationsService);
+  private transformationService = inject(TransformationService);
 
   uploadFile$ = createEffect(() =>
     this.actions$.pipe(
@@ -236,6 +238,24 @@ export class FileProcessingEffects {
             of(
               FileProcessingActions.confirmCalculationsFailure({
                 error: error?.message ?? 'Failed to confirm calculations',
+              })
+            )
+          )
+        )
+      )
+    )
+  );
+
+  confirmTransformation$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileProcessingActions.confirmTransformation),
+      exhaustMap(({ fileId }) =>
+        this.transformationService.confirmTransformation(fileId).pipe(
+          map(() => FileProcessingActions.confirmTransformationSuccess()),
+          catchError((error) =>
+            of(
+              FileProcessingActions.confirmTransformationFailure({
+                error: error?.message ?? 'Failed to confirm transformation',
               })
             )
           )

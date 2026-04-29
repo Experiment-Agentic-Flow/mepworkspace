@@ -103,6 +103,7 @@ describe('DrawingCompareAlignContainerComponent ', () => {
     });
 
     versionDrawingsApi = {
+      createVersionDrawingHub(estimateId: string) {},
       disconnectVersionDrawingHub(estimateId: string) {},
       orchestrateCopyAnnotations(versionDrawingRequests: VersionDrawingRequest[]) {},
       orchestrateCopyAnnotationsToNewDrawingsCompleted() {},
@@ -209,6 +210,18 @@ describe('DrawingCompareAlignContainerComponent ', () => {
     it('should set the drawing compare mode to automatic', () => {
       createComponent();
       expect(component.drawingCompareMode).toBe(DrawingCompareMode.auto);
+    });
+
+    it('should call versionDrawingsApi.createVersionDrawingHub with the selectedEstimateId when selectedEstimateId$ emits', () => {
+      const estimatesApi = TestBed.inject(EstimatesApi);
+      const mockEstimateId = 'mock-estimate-id';
+      estimatesApi.selectedEstimateId$ = of(mockEstimateId);
+      jest.spyOn(versionDrawingsApi, 'createVersionDrawingHub');
+
+      createComponent();
+
+      expect(versionDrawingsApi.createVersionDrawingHub).toHaveBeenCalledTimes(1);
+      expect(versionDrawingsApi.createVersionDrawingHub).toHaveBeenCalledWith(mockEstimateId);
     });
 
     it('should cancel manual align when cancel run success', () => {
@@ -1962,6 +1975,17 @@ describe('DrawingCompareAlignContainerComponent ', () => {
       const subSpy = jest.spyOn(component.unsubscribe$, 'next');
       component.ngOnDestroy();
       expect(subSpy).toHaveBeenCalled();
+    });
+
+    it('should call versionDrawingsApi.disconnectVersionDrawingHub with the current estimateId', () => {
+      createComponent();
+      component.estimateId = 'mock-estimate-id';
+      jest.spyOn(versionDrawingsApi, 'disconnectVersionDrawingHub');
+
+      component.ngOnDestroy();
+
+      expect(versionDrawingsApi.disconnectVersionDrawingHub).toHaveBeenCalledTimes(1);
+      expect(versionDrawingsApi.disconnectVersionDrawingHub).toHaveBeenCalledWith('mock-estimate-id');
     });
   });
 });

@@ -72,7 +72,7 @@ describe(CreateCostlibraryComponent.name, () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         TranslocoLocaleModule,
@@ -143,7 +143,7 @@ describe(CreateCostlibraryComponent.name, () => {
 
       const testFixture = TestBed.createComponent(CreateCostlibraryComponent);
       const subject = testFixture.componentInstance;
-      const spy= spyOn(costLibrariesFacadestub, 'clearCostLibraryError')
+      const spy = spyOn(costLibrariesFacadestub, 'clearCostLibraryError')
       testFixture.detectChanges();
 
       expect(subject.showSnackbar).toBeTruthy();

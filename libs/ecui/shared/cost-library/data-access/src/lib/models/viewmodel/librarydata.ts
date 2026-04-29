@@ -22,29 +22,29 @@ export class LibraryData {
   labEqLaborRateTables: LabEqRateTableDto[];
   labEqEquipmentRateTables: LabEqRateTableDto[];
 
-  // These are the available wbsTypes for this cost library, and do not include 
+  // These are the available wbsTypes for this cost library, and do not include
   // any isJobCostCategory wbsTypes (so we can stop filtering them everywhere).  Note that these
   // are proper WbsTypes and not the wbsHierarchy.  So these would be things like BNi Level 1, BNi Level 2, Uniformat Level 1, etc.
-  wbsTypes: WbsType[]; 
+  wbsTypes: WbsType[];
 
-  // These are the available wbsHierarchies for this cost library, and do not include 
+  // These are the available wbsHierarchies for this cost library, and do not include
   // any isJobCostCategory (so we can stop filtering them everywhere).  Note that these
   // are proper WbsHierarchies and not the WbsTypes.  So these would be things like BNi, Masterformat, etc.
   // The property wbsTypes[] of these WbsHierarchy objects will be populated with all the levels of the hierarchy, so you no longer have
   // worry about root ids and parentIds and such.  You can do things like wbsHierachy.wbsTypes.forEach() to go through
   // the level WbsTypes of that WbsHierachy.
   wbsHierarchies: WbsHierarchy[];
-  
+
   // these are the wbsTypes that are isJobCostCatagory - which we do not support yet anyway
   jobCostCategoryWbsTypes: WbsType[];
 
   // these are the wbsHierarchiesthat are isJobCostCatagory - which we do not support yet anyway
-  jobCostCategoryWbsHierarchies: WbsHierarchy[]; 
-  
+  jobCostCategoryWbsHierarchies: WbsHierarchy[];
+
   // This is all the (non-jobcostcategory) hierarchies that *can* be assigned to this cost library - so all the system hierachies.
-  // This is needed when allowing the user to add a new WbsHierachy to a cost library 
-  allSelectableWbsHierarchies: WbsHierarchy[]; 
-  
+  // This is needed when allowing the user to add a new WbsHierachy to a cost library
+  allSelectableWbsHierarchies: WbsHierarchy[];
+
   costCenters: CostCenterVM[];
   systemCostTypes: CostTypeVM[];
   formulas: Formula[]; // not sure it this will live here or not!
@@ -84,8 +84,9 @@ export class LibraryData {
     vm.created = dto.created;
     vm.createdBy = dto.createdBy;
 
-    if (!dto.costCenters) 
+    if (!dto.costCenters) {
       dto.costCenters = [];
+    }
 
     /* Remove test cost centers
     // temp code
@@ -132,8 +133,9 @@ export class LibraryData {
 
 
     vm.items = [];
-    if ( ! itemDtos && dto.items)
+    if ( ! itemDtos && dto.items) {
       itemDtos = dto.items;
+    }
 
     if (itemDtos) {
       itemDtos.forEach(itemdto => {
@@ -153,14 +155,15 @@ export class LibraryData {
 
     // TODO: remove this temp code when we have displayNameConversionUnit established
     vm.systemCostTypes.forEach(ct => {
-        if (ct.costCategory === "labor" || ct.costCategory === "equipment" || ct.costCategory === "subcontractor")
-            ct.displayNameConversionUnit = "Productivity Unit";
+      if (ct.costCategory === "labor" || ct.costCategory === "equipment" || ct.costCategory === "subcontractor") {
+        ct.displayNameConversionUnit = "Productivity Unit";
+      }
     })
 
     vm.wbsTypes = wbsTypeRepository.getAll().sort(wt => wt.order);
     vm.jobCostCategoryWbsTypes = vm.wbsTypes.filter(wt => wt.isJobCostCategory);
     vm.wbsTypes = vm.wbsTypes.filter(wt => ! wt.isJobCostCategory);
-  
+
     return vm;
   }
 
@@ -190,23 +193,23 @@ export class LibraryData {
     // handle it better at a later date.
     let duplicate: WbsHierarchy[];
     if (this.wbsHierarchies) {
-        duplicate = this.wbsHierarchies.slice();
-        duplicate.push(wbsHierarchy);
-        this.wbsHierarchies = duplicate.sort(wh => wh.order);
+      duplicate = this.wbsHierarchies.slice();
+      duplicate.push(wbsHierarchy);
+      this.wbsHierarchies = duplicate.sort(wh => wh.order);
     }
-    
+
     if (this.allSelectableWbsHierarchies) {
-        duplicate = this.allSelectableWbsHierarchies.slice();
-        duplicate.push(wbsHierarchy);
-        this.allSelectableWbsHierarchies = duplicate.sort(wh => wh.order);
+      duplicate = this.allSelectableWbsHierarchies.slice();
+      duplicate.push(wbsHierarchy);
+      this.allSelectableWbsHierarchies = duplicate.sort(wh => wh.order);
     }
     if (this.wbsTypes) {
-        const duplicateWbsTypes = this.wbsTypes.slice();
-        wbsHierarchy.wbsTypes.forEach(wt => {
-            duplicateWbsTypes.push(wt);
-        });
+      const duplicateWbsTypes = this.wbsTypes.slice();
+      wbsHierarchy.wbsTypes.forEach(wt => {
+        duplicateWbsTypes.push(wt);
+      });
 
-        this.wbsTypes = duplicateWbsTypes.sort(wt => wt.order);
+      this.wbsTypes = duplicateWbsTypes.sort(wt => wt.order);
     }
   }
 
