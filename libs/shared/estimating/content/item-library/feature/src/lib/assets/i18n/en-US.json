@@ -32,7 +32,8 @@
       "NECA 3": "NECA 3",
       "laborUnit": "Labor Unit",
       "takeoffBase": "Takeoff Base",
-      "priceCode": "Price Code"
+      "priceCode": "Price Code",
+      "fieldRequired": "{{field}} is required."
     },
     "uploadAreaDragFileHereMessage": "Drag a file here or ",
     "uploadAreaBrowseMessage": "browse",
