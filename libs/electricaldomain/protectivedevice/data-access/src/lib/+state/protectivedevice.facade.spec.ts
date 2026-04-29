@@ -36,6 +36,7 @@ describe('ProtectivedeviceFacade', () => {
   const projectId = 'projectId';
   const ownerId = 'ownerId';
   const locationId = 'locationId';
+  const testComponent = 'testComponent';
   aptrinsicService = {
       aptrinsicTrack: jest.fn(),
   } as unknown as jest.Mocked<AptrinsicService>;
@@ -94,13 +95,31 @@ describe('ProtectivedeviceFacade', () => {
       expect(navigationService.action).toBe(NavigationServiceAction.Cancel);
     });
 
-    it('should applyCombinationChanges', () => {
-      const dispatchSpy = jest.spyOn(store, 'dispatch');
+    describe.each([
+      {
+        desc: 'should applyCombinationChanges when triggeredFrom is not provided',
+        triggeredFrom: undefined,
+        expectedPayload: { projectId, ownerId, locationId }
+      },
+      {
+        desc: 'should applyCombinationChanges when triggeredFrom is provided',
+        triggeredFrom: testComponent,
+        expectedPayload: { projectId, ownerId, locationId, triggeredFrom: testComponent }
+      }
+    ])('$desc', ({ triggeredFrom, expectedPayload }) => {
+      it('$desc', () => {
+        const dispatchSpy = jest.spyOn(store, 'dispatch');
 
-      facade.applyCombinationChanges(projectId, ownerId, locationId);
+        if (triggeredFrom !== undefined) {
+          facade.applyCombinationChanges(projectId, ownerId, locationId, triggeredFrom);
+        } else {
+          facade.applyCombinationChanges(projectId, ownerId, locationId);
+        }
 
-      expect(dispatchSpy).toHaveBeenCalledWith(ProtectivedeviceActions.applyCombinationChanges(
-        { projectId, ownerId, locationId }));
+        expect(dispatchSpy).toHaveBeenCalledWith(
+          ProtectivedeviceActions.applyCombinationChanges(expectedPayload)
+        );
+      });
     });
 
     it('should changeDevice', () => {

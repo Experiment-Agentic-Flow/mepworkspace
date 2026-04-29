@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { BreadcrumbData } from '@hcworkspace/hcui/shared/ui';
+import { BreadcrumbData } from '@hcworkspace/shared/user-interface/breadcrumb-data';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';

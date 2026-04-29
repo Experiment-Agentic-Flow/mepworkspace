@@ -1,4 +1,4 @@
-import { Directive, Input, signal, provideZoneChangeDetection } from '@angular/core';
+import { Directive, Input, provideZoneChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
@@ -37,12 +37,12 @@ import { DrawingCompareSetupContainerComponent } from '@hcworkspace/shared/estim
 import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingViewsApi } from '@hcworkspace/shared/estimating/drawing-views/api';
 import { ViewsPanelComponent } from '@hcworkspace/shared/estimating/drawing-views/feature';
-import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import {
   DrawingTabComponent,
   FoundScaleAiNotificationComponent,
   RenameDrawingPopupComponent,
+  SearchTextPopupComponent,
 } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Drawing, RenameDrawingContext } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
@@ -65,7 +65,6 @@ import {
   CanvasLayoutComponent,
   CanvasNavigationToolbarComponent,
   CanvasWorkflowToolbarComponent,
-  DrawingCanvasSnackbarService,
   DrawingsListPanelComponent,
   GraphicalTakeoffKeyboardShortcutConfig,
   HoverPanelComponent,
@@ -103,10 +102,6 @@ import {
   SharedUserInterfaceMepInfographicModule,
 } from '@hcworkspace/shared/user-interface/mep-infographic';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
-import {
-  SharedUserInterfaceMepSnackbarModule,
-  SnackbarComponent,
-} from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -114,6 +109,7 @@ import { Store } from '@ngrx/store';
 import { MockComponent, MockDirective, MockModule, MockService } from 'ng-mocks';
 import { Message, MultiWindowModule, MultiWindowService } from 'ngx-multi-window';
 import { BehaviorSubject, EMPTY, Observable, Subject, firstValueFrom, of } from 'rxjs';
+import { MainGraphicalTakeoffSnackbarComponent } from '../../components/main-graphical-takeoff-snackbar/main-graphical-takeoff-snackbar.component';
 import { MainGraphicalTakeoffComponent } from './main-graphical-takeoff.component';
 
 describe('MainGraphicalTakeoffComponent', () => {
@@ -123,7 +119,6 @@ describe('MainGraphicalTakeoffComponent', () => {
   let authenticateApi: AuthenticateApi;
   let autocountApi: AutocountApi;
   let canvasManager: CanvasManager;
-  let drawingCanvasSnackbarService: DrawingCanvasSnackbarService;
   let drawingsApi: DrawingsApi;
   let estimatesApi: EstimatesApi;
   let keyboardShortcutConfig: GraphicalTakeoffKeyboardShortcutConfig;
@@ -289,7 +284,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     linkedViewService = MockService(LinkedViewService, {
       get linkingProgress$() {
-        return of(LinkedViewStep.notStarted);
+        return of(undefined);
       },
     });
     jest.spyOn(linkedViewService, 'getTemporaryLinksForDrawing').mockReturnValue([]);
@@ -316,6 +311,8 @@ describe('MainGraphicalTakeoffComponent', () => {
       canvasTool: signal<CanvasTool>(undefined),
       canvasTooltip: signal<CanvasTooltipInfo>(null),
       isSelectingEndpointOnDrawing: signal<boolean>(false),
+      isSearchTextVisible: signal<boolean>(false),
+      toggleSearchText: jest.fn(),
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
@@ -372,9 +369,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       loaded$: EMPTY,
       loadViewsForEstimate: () => {},
     });
-
-    drawingCanvasSnackbarService = MockService(DrawingCanvasSnackbarService);
-    spyOnAllFunctions(drawingCanvasSnackbarService);
 
     symbolPointsApi = MockService(SymbolPointsApi);
     spyOnAllFunctions(symbolPointsApi);
@@ -452,12 +446,13 @@ describe('MainGraphicalTakeoffComponent', () => {
         MockComponent(ManageAnnotationLayerComponent),
         MockComponent(MeasurementSummaryComponent),
         MockComponent(MepInfographicComponent),
+        MockComponent(SearchTextPopupComponent),
         MockComponent(RenameDrawingPopupComponent),
         MockComponent(SliderPanelComponent),
-        MockComponent(SnackbarComponent),
         MockComponent(SymbolPointCreateComponent),
         MockComponent(TakeoffInProgressComponent),
         MockComponent(ViewsPanelComponent),
+        MockComponent(MainGraphicalTakeoffSnackbarComponent),
         MockDirective(AutoSelectDirective),
         MockDirective(SpinnerDirective),
       ],
@@ -472,9 +467,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         MultiWindowModule,
         MockModule(SharedLegacyUiModule),
         RouterTestingModule,
-        MockModule(SharedUserInterfaceMepSnackbarModule),
         MockModule(SharedUserInterfaceMepInfographicModule),
-        //DevextremeTestDoublesModule,
         DxPopupTestDoubleComponent,
       ],
       providers: [
@@ -484,7 +477,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         { provide: AuthenticateApi, useValue: authenticateApi },
         { provide: AutocountApi, useValue: autocountApi },
         { provide: CanvasManager, useValue: canvasManager },
-        { provide: DrawingCanvasSnackbarService, useValue: drawingCanvasSnackbarService },
         { provide: DrawingsApi, useValue: drawingsApi },
         { provide: DrawingViewsApi, useValue: drawingViewsApi },
         { provide: EstimatesApi, useValue: estimatesApi },
@@ -500,7 +492,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         { provide: Store, useValue: { select: () => EMPTY, dispatch: () => {}, pipe: () => {} } },
         { provide: StylesFacade, useValue: stylesFacade },
         { provide: SymbolPointsApi, useValue: symbolPointsApi },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -530,19 +522,13 @@ describe('MainGraphicalTakeoffComponent', () => {
   });
 
   describe('signal effects', () => {
-    it('should call drawingCanvasSnackbarService.toggleManageSymbolPoints when symbolPoint context is set to drawing', () => {
+    it('should set tool when symbolPoint context is set to drawing', () => {
       symbolPointsApi.activeContext = signal<SymbolPointContext>({ type: SymbolPointContextType.none });
 
       createComponent();
-
-      const toggleManageSymbolPointsSpy = jest.spyOn(drawingCanvasSnackbarService, 'toggleManageSymbolPoints');
-
       symbolPointsApi.activeContext.set({ type: SymbolPointContextType.drawing });
-
       fixture.detectChanges();
 
-      expect(canvasManager.cancelRun).toHaveBeenCalled();
-      expect(toggleManageSymbolPointsSpy.mock.lastCall).toEqual([true]);
       expect(sharedGraphicalTakeoffApi.setCanvasTool).toHaveBeenCalledWith(
         {
           name: patternSearchToolName,
@@ -552,50 +538,18 @@ describe('MainGraphicalTakeoffComponent', () => {
       );
     });
 
-    it('should not call drawingCanvasSnackbarService.toggleManageSymbolPoints when symbolPoint context is set to defining', () => {
+    it('should cancel tool when symbolPoint context is set to defining', () => {
       symbolPointsApi.activeContext = signal<SymbolPointContext>({ type: SymbolPointContextType.drawing });
 
       createComponent();
-      const toggleManageSymbolPointsSpy = jest.spyOn(drawingCanvasSnackbarService, 'toggleManageSymbolPoints');
-
       symbolPointsApi.activeContext.set({
         type: SymbolPointContextType.defining,
         area: {} as PatternSearchArea,
         sourcePngUrl: '',
       });
-
       fixture.detectChanges();
 
       expect(canvasManager.cancelRun).toHaveBeenCalled();
-      expect(toggleManageSymbolPointsSpy.mock.lastCall).toEqual([false]);
-    });
-
-    it('should call snackbarService.toggleAnnotationMerge with true when mergeMode is true', () => {
-      const boolSignal = signal(false);
-      jest.spyOn(sharedGraphicalTakeoffApi, 'mergeMode').mockImplementation(boolSignal);
-
-      createComponent();
-
-      boolSignal.set(true);
-      jest.spyOn(sharedGraphicalTakeoffApi, 'mergeMode').mockImplementation(boolSignal);
-
-      fixture.detectChanges();
-
-      expect(drawingCanvasSnackbarService.toggleAnnotationMerge).toHaveBeenCalledWith(true);
-    });
-
-    it('should call snackbarService.toggleAnnotationSplit with true when SplitMode is true', () => {
-      let boolSignal = signal(false);
-      jest.spyOn(sharedGraphicalTakeoffApi, 'splitMode').mockImplementation(boolSignal);
-
-      createComponent();
-
-      boolSignal.set(true);
-      jest.spyOn(sharedGraphicalTakeoffApi, 'splitMode').mockImplementation(boolSignal);
-
-      fixture.detectChanges();
-
-      expect(drawingCanvasSnackbarService.toggleAnnotationSplit).toHaveBeenCalledWith(true);
     });
 
     it('should set isOpenAddImage = true when the tool name is image', () => {
@@ -635,35 +589,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       leftCanvasPanelContextSignal.set({ type: LeftCanvasPanelType.Debug });
       fixture.detectChanges();
       expect(component.leftCanvasPanelTitleText()).toBe('Debug');
-    });
-
-    it('should call snackbarService.toggleSelectEndpoint when isSelectingEndpointOnDrawing changes', () => {
-      const isSelectingEndpointSignal = signal(false);
-      jest
-        .spyOn(sharedGraphicalTakeoffApi, 'isSelectingEndpointOnDrawing')
-        .mockImplementation(isSelectingEndpointSignal);
-
-      createComponent();
-
-      expect(drawingCanvasSnackbarService.toggleSelectEndpoint).toHaveBeenCalledWith(false);
-
-      isSelectingEndpointSignal.set(true);
-      fixture.detectChanges();
-
-      expect(drawingCanvasSnackbarService.toggleSelectEndpoint).toHaveBeenCalledWith(true);
-    });
-
-    it('should call snackbarService.toggleCreateEndpointOnDrawing when isCreatingEndpointOnDrawing changes', () => {
-      const isCreatingEndpointSignal = signal(false);
-      jest.spyOn(sharedGraphicalTakeoffApi, 'isCreatingEndpointOnDrawing').mockImplementation(isCreatingEndpointSignal);
-      createComponent();
-
-      expect(drawingCanvasSnackbarService.toggleCreateEndpointOnDrawing).toHaveBeenCalledWith(false);
-
-      isCreatingEndpointSignal.set(true);
-      fixture.detectChanges();
-
-      expect(drawingCanvasSnackbarService.toggleCreateEndpointOnDrawing).toHaveBeenCalledWith(true);
     });
 
     describe('right canvas panel', () => {
@@ -957,97 +882,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         expect(disabled).toBe(true);
         done();
       });
-    });
-  });
-
-  describe('multipleAnnotationGroupsSelectedConfig$', () => {
-    it('should only emit snackbar config if there are 2 or more annotation groups selected', async () => {
-      const selectedAnnotationGroups$ = new BehaviorSubject<AnnotationGroup[]>([]);
-      annotationsFacade.selectedAnnotationGroups$ = selectedAnnotationGroups$;
-
-      createComponent();
-
-      // nothing selected, should NOT show snackbar
-      {
-        const result = await firstValueFrom(component.multipleAnnotationGroupsSelectedConfig$);
-        expect(result).toBeUndefined();
-      }
-
-      // single group selected, should NOT show snackbar
-      selectedAnnotationGroups$.next([{}] as AnnotationGroup[]);
-      {
-        const result = await firstValueFrom(component.multipleAnnotationGroupsSelectedConfig$);
-        expect(result).toBeUndefined();
-      }
-
-      // 2 groups selected, should show snackbar with "2"
-      selectedAnnotationGroups$.next([{}, {}] as AnnotationGroup[]);
-      {
-        const result = await firstValueFrom(component.multipleAnnotationGroupsSelectedConfig$);
-        expect(result.content).toEqual('2 sharedGraphicalTakeoffFeature.annotationGroupsSelected');
-      }
-
-      // 3 groups selected, should show snackbar with "3"
-      selectedAnnotationGroups$.next([{}, {}, {}] as AnnotationGroup[]);
-      {
-        const result = await firstValueFrom(component.multipleAnnotationGroupsSelectedConfig$);
-        expect(result.content).toEqual('3 sharedGraphicalTakeoffFeature.annotationGroupsSelected');
-      }
-    });
-  });
-
-  describe('linked view service linkingProgress$ 1', () => {
-    it('should display the linked view next snackbar if linkingProgress$ is not notStarted', () => {
-      jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(of(LinkedViewStep.started));
-
-      createComponent();
-
-      expect(drawingCanvasSnackbarService.toggleLinkedViewFirst).toHaveBeenCalledWith(true);
-    });
-
-    it('should NOT display the linked view next snackbar if linkingProgress$ is notStarted', () => {
-      jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(of(LinkedViewStep.notStarted));
-
-      createComponent();
-
-      expect(drawingCanvasSnackbarService.toggleLinkedViewFirst).toHaveBeenCalledWith(false);
-    });
-  });
-
-  describe('linked view service linkingProgress$ 2', () => {
-    it('should display the linked view next snackbar if linkingProgress$ is not notStarted', () => {
-      jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(of(LinkedViewStep.started));
-
-      createComponent();
-
-      expect(drawingCanvasSnackbarService.toggleLinkedViewFirst).toHaveBeenCalledWith(true);
-    });
-
-    it('should NOT display the linked view next snackbar if linkingProgress$ is notStarted', () => {
-      jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(of(LinkedViewStep.notStarted));
-
-      createComponent();
-
-      expect(drawingCanvasSnackbarService.toggleLinkedViewSecond).toHaveBeenCalledWith(false);
-    });
-  });
-
-  describe('onLinkedViewNextBtnClicked', () => {
-    it('Should resume the linked view process ', () => {
-      createComponent().onLinkedViewNextBtnClicked();
-
-      expect(canvasManager.resumeActiveTool).toHaveBeenCalled();
-    });
-  });
-
-  describe('onLinkedViewCancelled', () => {
-    it('Should cancel the linked view run ', () => {
-      jest.spyOn(linkedViewService, 'cancel');
-
-      createComponent();
-      component.onLinkedViewCancelled();
-
-      expect(linkedViewService.cancel).toHaveBeenCalled();
     });
   });
 
@@ -1424,35 +1258,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       expect(canvasManager.cancelRun).toHaveBeenCalled();
     });
 
-    it('should isMultiPageRunDrawingChanged true when drawing changed', () => {
-      jest.spyOn(sharedGraphicalTakeoffApi, 'multiPageRunInfo$', 'get').mockReturnValue(
-        of({
-          revisionId: 'some-id',
-        } as MultiPageRunInfo)
-      );
-      const selectedDrawingSubject = new BehaviorSubject(<any>{ id: 'some-id' });
-      drawingsApi.selectedDrawing$ = selectedDrawingSubject.asObservable();
-
-      createComponent();
-
-      selectedDrawingSubject.next(<any>{ id: 'new-drawing-id' });
-
-      expect(component.isMultiPageRunDrawingChanged).toBeTruthy();
-    });
-
-    it('should isMultiPageRunDrawingChanged false when drawing changed and it is same as previous', () => {
-      jest.spyOn(sharedGraphicalTakeoffApi, 'multiPageRunInfo$', 'get').mockReturnValue(
-        of({
-          revisionId: 'drawing-id',
-        } as MultiPageRunInfo)
-      );
-      drawingsApi.selectedDrawing$ = of(<any>{ id: 'drawing-id' });
-
-      createComponent();
-
-      expect(component.isMultiPageRunDrawingChanged).toBeFalsy();
-    });
-
     describe('drawing changed', () => {
       it('should call closeLeftCanvasPanel for physical drawings if filter and views panel is open', () => {
         const selectedDrawing$ = new BehaviorSubject<Drawing>({
@@ -1498,26 +1303,6 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
   });
 
-  describe('onMergeModeCancelled', () => {
-    it('should call cancelMerge', () => {
-      createComponent();
-
-      component.onMergeModeCancelled();
-
-      expect(sharedGraphicalTakeoffApi.setMergeMode).toHaveBeenCalledWith(false);
-    });
-  });
-
-  describe('onSplitModeCancelled', () => {
-    it('should call the cancelSplit method to cancel the split operation', () => {
-      createComponent();
-
-      component.onSplitModeCancelled();
-
-      expect(sharedGraphicalTakeoffApi.setSplitMode).toHaveBeenCalledWith(false);
-    });
-  });
-
   describe('isIsometricDrawingWithAnnotation$', () => {
     it('should only be true if the selected drawing has iso scale and there are annotations', async () => {
       const annotationGroups$ = new BehaviorSubject<AnnotationGroup[]>([{ annotations: [{}] }] as AnnotationGroup[]);
@@ -1547,58 +1332,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       createComponent();
 
       (component as any).isMultiPageRunInProgress$ = of(false);
-    });
-
-    it(`should display multiPageRun select snackbar when drawing has not changed`, () => {
-      jest.spyOn(sharedGraphicalTakeoffApi, 'multiPageRunInfo$', 'get').mockReturnValue(
-        of({
-          revisionId: 'mockDrawingId1',
-        } as MultiPageRunInfo)
-      );
-
-      createComponent();
-
-      expect(drawingCanvasSnackbarService.toggleMultiPageRunSelect).toHaveBeenCalledWith(true);
-      expect(drawingCanvasSnackbarService.toggleMultiPageRunInProgress).toHaveBeenCalledWith(false);
-      expect(drawingCanvasSnackbarService.toggleMultiPageRunNoScale).toHaveBeenCalledWith(false);
-    });
-
-    it(`should display multiPageRun in progress snackbar when drawing has changed to one with a set scale`, () => {
-      jest.spyOn(sharedGraphicalTakeoffApi, 'multiPageRunInfo$', 'get').mockReturnValue(
-        of({
-          revisionId: 'drawing-id-test',
-        } as MultiPageRunInfo)
-      );
-      drawingsApi.selectedDrawing$ = of(<any>{ scaleId: 'test' });
-
-      createComponent();
-
-      expect(drawingCanvasSnackbarService.toggleMultiPageRunInProgress).toHaveBeenCalledWith(true);
-      expect(drawingCanvasSnackbarService.toggleMultiPageRunSelect).toHaveBeenCalledWith(false);
-      expect(drawingCanvasSnackbarService.toggleMultiPageRunNoScale).toHaveBeenCalledWith(false);
-    });
-
-    it(`should display multiPageRun no scale snackbar when drawing has changed to one without a set scale`, () => {
-      jest
-        .spyOn(sharedGraphicalTakeoffApi, 'multiPageRunInfo$', 'get')
-        .mockReturnValue(of({ revisionId: 'drawing-id-test' } as MultiPageRunInfo));
-      drawingsApi.selectedDrawing$ = of(<any>{ scaleId: NOT_SET_SCALE_ID });
-
-      createComponent();
-
-      expect(drawingCanvasSnackbarService.toggleMultiPageRunNoScale).toHaveBeenCalledWith(true);
-      expect(drawingCanvasSnackbarService.toggleMultiPageRunSelect).toHaveBeenCalledWith(false);
-      expect(drawingCanvasSnackbarService.toggleMultiPageRunInProgress).toHaveBeenCalledWith(false);
-    });
-
-    it(`should hide all multiPageRun snack-bars when multi page run is not in progress`, () => {
-      jest.spyOn(sharedGraphicalTakeoffApi, 'multiPageRunInfo$', 'get').mockReturnValue(of(null));
-
-      createComponent();
-
-      expect(drawingCanvasSnackbarService.toggleMultiPageRunSelect).toHaveBeenCalledWith(false);
-      expect(drawingCanvasSnackbarService.toggleMultiPageRunInProgress).toHaveBeenCalledWith(false);
-      expect(drawingCanvasSnackbarService.toggleMultiPageRunNoScale).toHaveBeenCalledWith(false);
     });
 
     it('should toggle the drawing tab when multi-page run and drawing panel is not open', () => {
@@ -1645,17 +1378,6 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
   });
 
-  describe('onManageSymbolPointsCancelled', () => {
-    it('should set symbol point context to none', () => {
-      createComponent();
-      symbolPointsApi.activeContext = signal<SymbolPointContext>({ type: SymbolPointContextType.drawing });
-
-      component.onManageSymbolPointsCancelled();
-
-      expect(symbolPointsApi.activeContext()).toEqual({ type: SymbolPointContextType.none });
-    });
-  });
-
   describe('cancelRun', () => {
     it('should cancel the run', () => {
       createComponent().cancelRun();
@@ -1664,29 +1386,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
   });
 
-  describe('onCancelSelectEndpoint', () => {
-    it('should call cancelSelectEndpointMode on sharedGraphicalTakeoffApi', () => {
-      createComponent().onCancelSelectEndpoint();
-
-      expect(sharedGraphicalTakeoffApi.cancelSelectEndpointMode).toHaveBeenCalled();
-    });
-  });
-
-  describe('onCancelCreateEndpointOnDrawing', () => {
-    it('should call cancelSelectEndpointMode on sharedGraphicalTakeoffApi', () => {
-      createComponent().onCancelCreateEndpointOnDrawing();
-
-      expect(sharedGraphicalTakeoffApi.cancelCreateEndpointOnDrawing).toHaveBeenCalled();
-    });
-  });
-
   describe('ngOnInit()', () => {
-    it('should ensure all snack-bars are hidden', () => {
-      createComponent();
-
-      expect(drawingCanvasSnackbarService.hideAllSnackbars).toHaveBeenCalled();
-    });
-
     it('should call sharedGraphicalTakeoffApi.selectAnnotationsByTakeoffIds on init when takeoffIdToSelect has value', () => {
       fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
       component = fixture.componentInstance;
@@ -1801,6 +1501,25 @@ describe('MainGraphicalTakeoffComponent', () => {
       createComponent().ngOnDestroy();
 
       expect(sharedGraphicalTakeoffApi.closeRightCanvasPanel).toHaveBeenCalledWith();
+    });
+  });
+
+  describe('getScaleMultiplier', () => {
+    it('should return null when scale is null', () => {
+      createComponent();
+      expect(component.getScaleMultiplier(null)).toBeNull();
+    });
+
+    it('should apply metric conversion factor when drawingUoM is metric', () => {
+      createComponent();
+      const metricScale = {
+        drawingLength: 100,
+        screenLength: 1,
+        drawingUoM: { isMetric: true },
+      } as Scale;
+      const result = component.getScaleMultiplier(metricScale);
+      const expectedMultiplier = (100 / 1 / 96) * 2.54;
+      expect(result).toBeCloseTo(expectedMultiplier);
     });
   });
 });

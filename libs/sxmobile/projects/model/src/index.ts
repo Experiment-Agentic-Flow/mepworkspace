@@ -3,7 +3,6 @@ export * from './lib/models/purchase-list';
 export * from './lib/models/preset-list';
 export * from './lib/models/list-search-request.model';
 export * from './lib/models/industry-type.enum';
-export * from './lib/models/property.enum';
 export * from './lib/models/product-tile-types.enum';
 export * from './lib/models/facets.model';
 export * from './lib/models/facets-item.model';

@@ -21,6 +21,7 @@ import { map } from 'rxjs';
 import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
 import { ExportService } from '../services/export.service';
 import { SelectionRectangleService } from '../services/selection-rectangle.service';
+import { DrawingCompareManager } from '../framework/drawing-compare/drawing-compare.manager';
 
 /**
  * Implements the `SharedGraphicalTakeoffApi` interface that provides access to shared graphical takeoff related state
@@ -51,7 +52,10 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
     } else if (this.isMultiPageRunInProgress()) {
       const { multiPageId } = this.multiPageRunInfo();
       const pendingGroups = Object.values(this.pendingGroups());
-      group = pendingGroups.find((g) => 'multiPageId' in g && g.multiPageId === multiPageId);
+      const matchingGroups = pendingGroups.filter((g) => 'multiPageId' in g && g.multiPageId === multiPageId);
+      // Use the last matching group — it is the most recently added page and contains
+      // the up-to-date allCounts with accumulated quantities from all prior pages.
+      group = matchingGroups[matchingGroups.length - 1];
     }
 
     if (!group?.annotations) {
@@ -117,12 +121,15 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
 
   readonly isCreatingEndpointOnDrawing = this.sharedGraphicalTakeoffFacade.isCreatingEndpointOnDrawing;
 
+  readonly isSearchTextVisible = this.sharedGraphicalTakeoffFacade.isSearchTextVisible;
+
   constructor(
     private annotationsApi: AnnotationsApi,
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private exportService: ExportService,
-    private selectionRectangleService: SelectionRectangleService
+    private selectionRectangleService: SelectionRectangleService,
+    private drawingCompareManager: DrawingCompareManager
   ) {}
 
   setCanvasTool(tool: CanvasTool, isExternal: boolean): void {
@@ -245,4 +252,13 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
   cancelCreateEndpointOnDrawing() {
     this.sharedGraphicalTakeoffFacade.cancelCreateEndpointOnDrawing();
   }
+
+  toggleSearchText(): void {
+    this.sharedGraphicalTakeoffFacade.toggleSearchText();
+  }
+
+  removeOverlayImage(): void {
+    this.drawingCompareManager.removeOverlayImage();
+  }
+
 }

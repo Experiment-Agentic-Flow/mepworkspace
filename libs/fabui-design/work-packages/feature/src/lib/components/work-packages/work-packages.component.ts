@@ -1,32 +1,46 @@
 import {
+  ChangeDetectionStrategy,
   Component,
   OnInit,
   OnDestroy,
   signal,
   computed,
   inject,
+  input,
   DestroyRef,
+  ViewChild,
+  viewChild,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   WorkPackagesService,
   WorkPackageFilter,
   PaginationOptions,
+  CreateWorkPackagePayload,
 } from '@hcworkspace/fabui-design/work-packages/data-access';
 import {
   WorkPackage,
   WorkPackageStatus,
   Material,
+  isWorkPackagePendingModelDefinition,
 } from '@hcworkspace/fabui-design/work-packages/data-access';
 import { Project, Workshop } from '@hcworkspace/fabui-design/work-packages/data-access';
-import { MOBILE_BREAKPOINT, ModusWcButtonComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
+import { NavigationOriginService, WpCreationContextService } from '@hcworkspace/fabui-design/shared/data-access';
+import { ModusWcButtonComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
+import { MOBILE_BREAKPOINT, ModalComponent } from '@hcworkspace/fabui-design/shared/feature';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { WorkPackagesFilterBarComponent } from './filter-bar/work-packages-filter-bar.component';
-import { WorkPackagesModusTableComponent } from './table/work-packages-modus-table.component';
+import { WorkPackagesTableComponent } from './table/work-packages-table.component';
 import { WorkPackagesBoardComponent } from './board/work-packages-board.component';
 import { ReleaseToShopModalComponent } from './modals/release-to-shop-modal.component';
 import { WorkPackagesToolbarPanelComponent } from './toolbar-panel/work-packages-toolbar-panel.component';
+import {
+  WorkPackageCreateDropdownComponent,
+  CreateWorkPackageFormData,
+  CreatedFor3DEvent,
+} from './create-dropdown/work-package-create-dropdown.component';
 
 export type ViewMode = 'table' | 'board';
 
@@ -39,20 +53,44 @@ const TOOLBAR_WIDTH = 48;
   imports: [
     CommonModule,
     WorkPackagesFilterBarComponent,
-    WorkPackagesModusTableComponent,
+    WorkPackagesTableComponent,
     WorkPackagesBoardComponent,
     ReleaseToShopModalComponent,
     WorkPackagesToolbarPanelComponent,
+    WorkPackageCreateDropdownComponent,
+    ModalComponent,
     ModusWcButtonComponent,
     ModusWcIconComponent,
   ],
   templateUrl: './work-packages.component.html',
   styleUrls: ['./work-packages.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WorkPackagesComponent implements OnInit, OnDestroy {
+  @ViewChild(WorkPackagesTableComponent) private wpTable?: WorkPackagesTableComponent;
+  private boardRef = viewChild(WorkPackagesBoardComponent);
+
+  readonly canScrollBoardLeft = computed(() => this.boardRef()?.canScrollLeft() ?? false);
+  readonly canScrollBoardRight = computed(() => this.boardRef()?.canScrollRight() ?? false);
+
   private workPackagesService = inject(WorkPackagesService);
   private destroyRef = inject(DestroyRef);
   private toastService = inject(MepToastService);
+  private router = inject(Router);
+  private wpCreationContext = inject(WpCreationContextService);
+  private navigationOrigin = inject(NavigationOriginService);
+
+  /** When set, filters work packages to this project only */
+  readonly projectId = input<string | undefined>();
+
+  /** Optional Trimble Connect project ID for the 3D flow when projectId is an internal ID */
+  readonly trimbleConnectProjectId = input<string | undefined>();
+
+  /** When true, hides the page header and toolbar panel for embedding in another page */
+  readonly embedded = input<boolean>(false);
+
+  /** Initial filter to apply on load (e.g. from dashboard metric card navigation) */
+  readonly initialFilter = input<WorkPackageFilter | undefined>();
 
   // Toolbar panel state
   toolbarPanelOpen = signal(false);
@@ -96,6 +134,14 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
   selectedCount = computed(() => this.selectedIds().size);
   hasSelection = computed(() => this.selectedIds().size > 0);
 
+  // Create/edit dropdown state
+  showCreateDropdown = signal(false);
+  editingWorkPackage = signal<WorkPackage | null>(null);
+
+  // Delete confirmation
+  showDeleteModal = signal(false);
+  deleteTarget = signal<WorkPackage | null>(null);
+
   // Bulk action modals
   showReleaseModal = signal(false);
   releaseModalPackages = signal<WorkPackage[]>([]);
@@ -137,6 +183,10 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.initMobileDetection();
+    const initial = this.initialFilter();
+    if (initial) {
+      this.filter.set(initial);
+    }
     this.loadInitialData();
   }
 
@@ -187,6 +237,12 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
     this.loadWorkPackages();
   }
 
+  private buildFilter(): WorkPackageFilter {
+    const base = this.filter();
+    const pid = this.projectId();
+    return pid ? { ...base, projectId: pid } : base;
+  }
+
   private loadWorkPackages(): void {
     this.isLoading.set(true);
 
@@ -196,19 +252,47 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
     };
 
     this.workPackagesService
-      .getWorkPackagesPaginated(this.filter(), pagination)
+      .getWorkPackagesPaginated(this.buildFilter(), pagination)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((response) => {
-        this.workPackages.set(response.items);
-        this.totalCount.set(response.totalCount);
+        this.workPackages.set(response.data);
+        this.totalCount.set(response.pagination.totalItems);
         this.isLoading.set(false);
       });
   }
 
-  // Computed: Work packages filtered for board/Prioritize view (only released to shop)
-  boardWorkPackages = computed(() => {
-    return this.workPackages().filter(wp => wp.isReleasedToShop);
-  });
+  /**
+   * Quick client-side check: does a newly created WP pass the current filter criteria?
+   * Only checks the subset of filters that could realistically hide a freshly created WP.
+   */
+  private passesActiveFilters(wp: WorkPackage): boolean {
+    const f = this.filter();
+    const hasAnyFilter = f.projectIds?.length || f.statuses?.length || f.materials?.length ||
+      f.tags?.length || f.workshopSlugs?.length || f.workAreaSlugs?.length ||
+      f.searchTerm || f.packageIdSearch || f.dueDateRange ||
+      f.needByDateFrom || f.needByDateTo || f.isReleasedToShop !== undefined || f.isAssigned !== undefined;
+
+    if (!hasAnyFilter) return true;
+
+    if (f.projectIds?.length && !f.projectIds.includes(wp.projectId)) return false;
+    if (f.statuses?.length && !f.statuses.includes(wp.status)) return false;
+    if (f.materials?.length && !wp.materials.some((m) => f.materials!.includes(m))) return false;
+    if (f.tags?.length && !wp.tags.some((t) => f.tags!.includes(t))) return false;
+    if (f.workshopSlugs?.length && !wp.workshopAssignments.some((a) => f.workshopSlugs!.includes(a.workshopSlug))) return false;
+    if (f.workAreaSlugs?.length && !wp.workAreaSlugs?.some((s) => f.workAreaSlugs!.includes(s))) return false;
+    if (f.isReleasedToShop !== undefined && wp.isReleasedToShop !== f.isReleasedToShop) return false;
+    if (f.isAssigned !== undefined) {
+      const assigned = (wp.workAreaSlugs?.length ?? 0) > 0 || wp.workshopAssignments.length > 0;
+      if (f.isAssigned !== assigned) return false;
+    }
+
+    return true;
+  }
+
+  /** Board uses ALL released WPs from the service signal — always in sync, no pagination */
+  boardWorkPackages = computed(() =>
+    this.workPackagesService.workPackages().filter((wp) => wp.isReleasedToShop)
+  );
 
   // ============================================
   // VIEW MODE
@@ -222,6 +306,10 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
 
   toggleFilterPanel(): void {
     this.isFilterPanelOpen.update((open) => !open);
+  }
+
+  scrollBoard(direction: 'left' | 'right'): void {
+    this.boardRef()?.scrollBoard(direction);
   }
 
   // ============================================
@@ -291,30 +379,29 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
 
   onLoadMore(): void {
     if (this.isLoading() || this.isLoadingMore()) return;
-    
+
     // Check if there are more items to load
     if (this.workPackages().length >= this.totalCount()) return;
-    
+
     // Load next page and append to existing data
-    this.currentPage.update(p => p + 1);
+    this.currentPage.update((p) => p + 1);
     this.loadMoreWorkPackages();
   }
 
   private loadMoreWorkPackages(): void {
     this.isLoadingMore.set(true);
-    
+
     const pagination = {
       page: this.currentPage(),
       pageSize: this.pageSize(),
     };
 
     this.workPackagesService
-      .getWorkPackagesPaginated(this.filter(), pagination)
+      .getWorkPackagesPaginated(this.buildFilter(), pagination)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((response) => {
-        // Append new items to existing
-        this.workPackages.update(existing => [...existing, ...response.items]);
-        this.totalCount.set(response.totalCount);
+        this.workPackages.update((existing) => [...existing, ...response.data]);
+        this.totalCount.set(response.pagination.totalItems);
         this.isLoadingMore.set(false);
       });
   }
@@ -355,7 +442,7 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
 
   onConfirmRelease(ids: string[]): void {
     this.workPackagesService
-      .releaseToShop(ids)
+      .releaseToShopAndAutoAssign(ids)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((result) => {
         this.showReleaseModal.set(false);
@@ -363,11 +450,20 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
         this.loadWorkPackages();
 
         if (result.successCount > 0) {
-          this.toastService.success(`Released ${result.successCount} package(s) to shop${result.skippedCount > 0 ? `, ${result.skippedCount} skipped` : ''}`);
+          const parts: string[] = [
+            `Released ${result.successCount} package(s) to shop`,
+            `${result.autoAssignedCount} auto-assigned`,
+          ];
+          if (result.unassignedCount > 0) {
+            parts.push(`${result.unassignedCount} to Unassigned`);
+          }
+          if (result.skippedCount > 0) {
+            parts.push(`${result.skippedCount} skipped`);
+          }
+          this.toastService.success(parts.join(' · '));
         } else if (result.skippedCount > 0) {
           this.toastService.warning(`No packages released. ${result.skippedCount} package(s) skipped.`);
         }
-        console.log(`Released ${result.successCount} packages, skipped ${result.skippedCount}`);
       });
   }
 
@@ -388,7 +484,6 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
         if (result.successCount > 0) {
           this.toastService.success(`Put ${result.successCount} package(s) on hold`);
         }
-        console.log(`Put ${result.successCount} packages on hold`);
       });
   }
 
@@ -405,7 +500,6 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
         if (result.successCount > 0) {
           this.toastService.success(`Unreleased ${result.successCount} package(s) from shop`);
         }
-        console.log(`Unreleased ${result.successCount} packages from shop`);
       });
   }
 
@@ -440,26 +534,181 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
       });
   }
 
-  onAutoAssign(id: string): void {
+  onWorkAreaChange(event: { id: string; workAreaSlug: string }): void {
     this.workPackagesService
-      .autoAssign(id)
+      .assignToWorkArea(event.id, [event.workAreaSlug])
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => {
         this.loadWorkPackages();
       });
   }
 
-  onAutoAssignAll(): void {
+  onShowColumnChooser(): void {
+    this.wpTable?.showColumnChooser();
+  }
+
+  onCreateWorkPackage(): void {
+    this.editingWorkPackage.set(null);
+    this.showCreateDropdown.update((v) => !v);
+  }
+
+  onCreateDropdownCancelled(): void {
+    this.showCreateDropdown.set(false);
+    this.editingWorkPackage.set(null);
+  }
+
+  // ============================================
+  // EDIT / DELETE
+  // ============================================
+
+  onEditWorkPackage(wp: WorkPackage): void {
+    this.showCreateDropdown.set(false);
+    this.editingWorkPackage.set(wp);
+    this.showCreateDropdown.set(true);
+  }
+
+  onWorkPackageUpdated(event: { id: string; data: CreateWorkPackageFormData }): void {
     this.workPackagesService
-      .autoAssignAll()
+      .updateWorkPackage(event.id, {
+        name: event.data.name,
+        status: event.data.status,
+        dueDate: event.data.dueDate,
+        description: event.data.description,
+        tags: event.data.tags,
+        workshopSlug: event.data.workshopSlug,
+      })
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((result) => {
+      .subscribe((updated) => {
+        this.showCreateDropdown.set(false);
+        this.editingWorkPackage.set(null);
         this.loadWorkPackages();
 
-        if (result.successCount > 0) {
-          this.toastService.success(`Auto-assigned ${result.successCount} package(s)`);
+        if (updated) {
+          this.toastService.success(`Work package "${updated.name}" updated`);
         }
-        console.log(`Auto-assigned ${result.successCount} packages`);
+      });
+  }
+
+  readonly deleteHasRestrictions = computed(() => {
+    const wp = this.deleteTarget();
+    if (!wp) return false;
+    return wp.assemblyCount > 0 || wp.isReleasedToShop;
+  });
+
+  readonly deleteRestrictionMessage = computed(() => {
+    const wp = this.deleteTarget();
+    if (!wp) return '';
+    const reasons: string[] = [];
+    if (wp.assemblyCount > 0) {
+      reasons.push(`has ${wp.assemblyCount} assembly${wp.assemblyCount > 1 ? 'ies' : ''}`);
+    }
+    if (wp.isReleasedToShop) {
+      reasons.push('has been released to shop');
+    }
+    return reasons.length > 0
+      ? `This work package ${reasons.join(' and ')}. Deleting it may cause data inconsistencies.`
+      : '';
+  });
+
+  onDeleteWorkPackage(wp: WorkPackage): void {
+    this.deleteTarget.set(wp);
+    this.showDeleteModal.set(true);
+  }
+
+  onConfirmDelete(): void {
+    const wp = this.deleteTarget();
+    if (!wp) return;
+
+    this.workPackagesService
+      .deleteWorkPackage(wp.id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((success) => {
+        this.showDeleteModal.set(false);
+        this.deleteTarget.set(null);
+
+        if (success) {
+          this.workPackages.update((existing) => existing.filter((p) => p.id !== wp.id));
+          this.totalCount.update((n) => n - 1);
+          this.toastService.success(`Work package "${wp.name}" deleted`);
+        }
+      });
+  }
+
+  onCancelDelete(): void {
+    this.showDeleteModal.set(false);
+    this.deleteTarget.set(null);
+  }
+
+  onWorkPackageCreated(formData: CreateWorkPackageFormData): void {
+    const payload: CreateWorkPackagePayload = {
+      projectId: formData.projectId,
+      name: formData.name,
+      status: formData.status,
+      dueDate: formData.dueDate,
+      vdcDueDate: formData.vdcDueDate || undefined,
+      fabricationStartDate: formData.fabricationStartDate || undefined,
+      description: formData.description || undefined,
+      tags: formData.tags.length > 0 ? formData.tags : undefined,
+      workshopSlug: formData.workshopSlug || undefined,
+    };
+
+    this.workPackagesService
+      .createWorkPackage(payload)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((created) => {
+        this.showCreateDropdown.set(false);
+
+        if (this.passesActiveFilters(created)) {
+          this.toastService.success(`Work package "${created.name}" created`);
+          this.workPackages.update((existing) => [created, ...existing]);
+          this.totalCount.update((n) => n + 1);
+
+          requestAnimationFrame(() => {
+            setTimeout(() => this.wpTable?.scrollToWorkPackage(created.id));
+          });
+        } else {
+          this.toastService.success(`Work package "${created.name}" created but hidden by active filters`);
+          this.totalCount.update((n) => n + 1);
+        }
+      });
+  }
+
+  onWorkPackageCreatedFor3D(event: CreatedFor3DEvent): void {
+    const payload: CreateWorkPackagePayload = {
+      projectId: event.formData.projectId,
+      name: event.formData.name,
+      status: event.formData.status,
+      dueDate: event.formData.dueDate,
+      vdcDueDate: event.formData.vdcDueDate || undefined,
+      fabricationStartDate: event.formData.fabricationStartDate || undefined,
+      description: event.formData.description || undefined,
+      tags: event.formData.tags.length > 0 ? event.formData.tags : undefined,
+      workshopSlug: event.formData.workshopSlug || undefined,
+    };
+
+    this.workPackagesService
+      .createWorkPackage(payload)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((created) => {
+        this.showCreateDropdown.set(false);
+
+        this.wpCreationContext.setContext({
+          wpId: created.id,
+          wpName: created.name,
+          trimbleConnectProjectId: event.trimbleConnectProjectId,
+          modelId: event.modelId,
+          modelName: event.modelName,
+          dueDate: event.formData.dueDate,
+          description: event.formData.description,
+          status: event.formData.status,
+          tags: event.formData.tags,
+        });
+
+        this.navigationOrigin.setReturnTarget(['/work-packages']);
+
+        this.router.navigate(['/viewer-3d'], {
+          queryParams: { wpContext: 'true' },
+        });
       });
   }
 
@@ -473,7 +722,6 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
         if (splitWPs.length > 0) {
           this.toastService.success(`Split work package into ${splitWPs.length} portion(s)`);
         }
-        console.log(`Split work package into ${splitWPs.length} portions`);
       });
   }
 
@@ -486,8 +734,20 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
 
         if (mergedWP) {
           this.toastService.success(`Merged ${wpIds.length} work package(s) successfully`);
-          console.log(`Merged ${wpIds.length} work packages into ${mergedWP.id}`);
         }
       });
+  }
+
+  /**
+   * When the user focuses a work package that has no model-defined scope yet, explain that
+   * linking selections from the Work Packages page is not available until a later iteration.
+   */
+  onWorkPackagePrimaryActivate(wp: WorkPackage): void {
+    if (!isWorkPackagePendingModelDefinition(wp)) {
+      return;
+    }
+    this.toastService.info(
+      'No elements have been selected from a 3D model for this work package yet. Linking a model and defining the package from this page will be available in a future update.'
+    );
   }
 }

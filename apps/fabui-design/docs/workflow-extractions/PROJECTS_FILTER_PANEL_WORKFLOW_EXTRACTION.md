@@ -6,6 +6,7 @@
 **Source:** Derived from current implementation in `libs/fabui-design/projects/feature/src/lib/components/projects/projects-filter-panel`
 
 **Note:** This document describes how the Filter Panel component is used in the **Projects** context. The Projects Filter Panel uses the shared `FilterPanelComponent` from `@hcworkspace/fabui-design/shared/feature` with Projects-specific configuration. For general Filter Panel capabilities, see:
+
 - `FILTER_PANEL_WORKFLOW_EXTRACTION.md` - General Filter Panel component workflows
 
 ---
@@ -915,27 +916,27 @@ AND section headers show dot indicators where filters are active
 
 ## Summary
 
-| # | Workflow | Scenarios |
-|---|----------|-----------|
-| 1 | View Filter Panel | 4 |
-| 2 | Search Filters | 3 |
-| 3 | Filter by Status | 4 |
-| 4 | Filter by Priority | 3 |
-| 5 | Filter by Project Type | 3 |
-| 6 | Filter by Building Type | 3 |
-| 7 | Filter by Due Date Range | 6 |
-| 8 | Filter by Assigned Shop | 3 |
-| 9 | Filter by Company | 3 |
-| 10 | Filter by General Contractor | 3 |
-| 11 | Filter by Project Manager | 3 |
-| 12 | Filter by Shop Foreman | 3 |
-| 13 | Filter by Site Superintendent | 3 |
-| 14 | Cascading Filter Behavior | 4 |
-| 15 | Active Filters Bar | 5 |
-| 16 | Select All / Deselect All | 4 |
-| 17 | Clear All Filters | 3 |
-| 18 | Panel Operations | 4 |
-| **Total** | | **60 scenarios** |
+| #         | Workflow                      | Scenarios        |
+| --------- | ----------------------------- | ---------------- |
+| 1         | View Filter Panel             | 4                |
+| 2         | Search Filters                | 3                |
+| 3         | Filter by Status              | 4                |
+| 4         | Filter by Priority            | 3                |
+| 5         | Filter by Project Type        | 3                |
+| 6         | Filter by Building Type       | 3                |
+| 7         | Filter by Due Date Range      | 6                |
+| 8         | Filter by Assigned Shop       | 3                |
+| 9         | Filter by Company             | 3                |
+| 10        | Filter by General Contractor  | 3                |
+| 11        | Filter by Project Manager     | 3                |
+| 12        | Filter by Shop Foreman        | 3                |
+| 13        | Filter by Site Superintendent | 3                |
+| 14        | Cascading Filter Behavior     | 4                |
+| 15        | Active Filters Bar            | 5                |
+| 16        | Select All / Deselect All     | 4                |
+| 17        | Clear All Filters             | 3                |
+| 18        | Panel Operations              | 4                |
+| **Total** |                               | **60 scenarios** |
 
 ---
 
@@ -943,23 +944,23 @@ AND section headers show dot indicators where filters are active
 
 ### ProjectsFilterState Interface
 
-| Field | Type | Description |
-|-------|------|-------------|
-| `searchTerm` | `string` | Text search term for filtering projects by name/number |
-| `selectedStatus` | `string \| string[]` | Selected project status values (supports single or multi-select) |
-| `selectedPriority` | `string \| string[]` | Selected project priority values (supports single or multi-select) |
-| `selectedProjectType` | `string \| string[]` | Selected project type values (supports single or multi-select) |
-| `selectedBuildingType` | `string \| string[]` | Selected building type values (supports single or multi-select) |
-| `selectedDueDate` | `string \| string[]` | Selected due date range (array with [from, to] dates or "all") |
-| `selectedAssignedShop` | `string \| string[]` | Selected assigned shop values (supports single or multi-select) |
-| `selectedCompany` | `string \| string[]` | Selected company values (supports single or multi-select) |
-| `selectedGeneralContractor` | `string \| string[]` | Selected general contractor names (supports single or multi-select) |
-| `selectedProjectManager` | `string \| string[]` | Selected project manager names (supports single or multi-select) |
-| `selectedShopForeman` | `string \| string[]` | Selected shop foreman names (supports single or multi-select) |
+| Field                        | Type                 | Description                                                          |
+| ---------------------------- | -------------------- | -------------------------------------------------------------------- |
+| `searchTerm`                 | `string`             | Text search term for filtering projects by name/number               |
+| `selectedStatus`             | `string \| string[]` | Selected project status values (supports single or multi-select)     |
+| `selectedPriority`           | `string \| string[]` | Selected project priority values (supports single or multi-select)   |
+| `selectedProjectType`        | `string \| string[]` | Selected project type values (supports single or multi-select)       |
+| `selectedBuildingType`       | `string \| string[]` | Selected building type values (supports single or multi-select)      |
+| `selectedDueDate`            | `string \| string[]` | Selected due date range (array with [from, to] dates or "all")       |
+| `selectedAssignedShop`       | `string \| string[]` | Selected assigned shop values (supports single or multi-select)      |
+| `selectedCompany`            | `string \| string[]` | Selected company values (supports single or multi-select)            |
+| `selectedGeneralContractor`  | `string \| string[]` | Selected general contractor names (supports single or multi-select)  |
+| `selectedProjectManager`     | `string \| string[]` | Selected project manager names (supports single or multi-select)     |
+| `selectedShopForeman`        | `string \| string[]` | Selected shop foreman names (supports single or multi-select)        |
 | `selectedSiteSuperintendent` | `string \| string[]` | Selected site superintendent names (supports single or multi-select) |
-| `selectedTags` | `string[]` | Selected project tags (array of tag values) |
-| `hideCompleted` | `boolean` | Whether to hide completed projects |
-| `sortBy` | `string` | Sort field name (e.g., "number", "name", "dueDate", "projectType") |
+| `selectedTags`               | `string[]`           | Selected project tags (array of tag values)                          |
+| `hideCompleted`              | `boolean`            | Whether to hide completed projects                                   |
+| `sortBy`                     | `string`             | Sort field name (e.g., "number", "name", "dueDate", "projectType")   |
 
 ### ProjectStatus Enum Values
 
@@ -978,6 +979,7 @@ AND section headers show dot indicators where filters are active
 ### ProjectType Options
 
 Static options available in the Project Type filter:
+
 - `pipe` - Pipe projects
 - `mechanical` - Mechanical projects
 - `fire-protection` - Fire Protection projects
@@ -996,6 +998,7 @@ Static options available in the Project Type filter:
 ### BuildingType Options
 
 Static options available in the Building Type filter:
+
 - `Commercial` - Commercial buildings
 - `Industrial` - Industrial buildings
 - `Residential` - Residential buildings
@@ -1004,6 +1007,7 @@ Static options available in the Building Type filter:
 ### Dynamic Filter Options
 
 The following filter sections are populated dynamically from project data:
+
 - **Assigned Shop** - Extracted from `project.assignedShop` field, sorted alphabetically
 - **Company** - Extracted from `project.company` field, sorted alphabetically
 - **General Contractor** - Extracted from `project.generalContractor` field, sorted alphabetically
@@ -1013,20 +1017,20 @@ The following filter sections are populated dynamically from project data:
 
 ### ActiveFilterChip Interface
 
-| Field | Type | Description |
-|-------|------|-------------|
-| `id` | `string` | Unique identifier for the chip (e.g., "status-Active") |
-| `sectionId` | `string` | ID of the filter section (e.g., "status", "priority") |
-| `value` | `string` | The filter value (e.g., "Active", "High") |
-| `displayLabel` | `string` | Human-readable label for display (e.g., "Status: Active") |
-| `color` | `string` | Chip color theme (e.g., "primary", "secondary", "tertiary") |
+| Field          | Type     | Description                                                 |
+| -------------- | -------- | ----------------------------------------------------------- |
+| `id`           | `string` | Unique identifier for the chip (e.g., "status-Active")      |
+| `sectionId`    | `string` | ID of the filter section (e.g., "status", "priority")       |
+| `value`        | `string` | The filter value (e.g., "Active", "High")                   |
+| `displayLabel` | `string` | Human-readable label for display (e.g., "Status: Active")   |
+| `color`        | `string` | Chip color theme (e.g., "primary", "secondary", "tertiary") |
 
 ### FilterOption Interface
 
-| Field | Type | Description |
-|-------|------|-------------|
-| `value` | `string` | The filter option value |
-| `label` | `string` | Human-readable label |
+| Field   | Type     | Description                                               |
+| ------- | -------- | --------------------------------------------------------- |
+| `value` | `string` | The filter option value                                   |
+| `label` | `string` | Human-readable label                                      |
 | `count` | `number` | Number of projects matching this option (cascading count) |
 
 ---
@@ -1066,6 +1070,7 @@ The following filter sections are populated dynamically from project data:
 ### Cascading Filter Algorithm
 
 The cascading filter behavior works as follows:
+
 1. For each filter section, calculate available options by:
    - Getting all projects
    - Applying all OTHER active filters (excluding the current section)

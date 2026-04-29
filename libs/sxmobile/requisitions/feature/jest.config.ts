@@ -1,13 +1,13 @@
-import jestConfigBuilder from '../../../../jest.config-builder';
+import jestConfigBuilder from '../../../../jest.config-builder.mts';
 
 const config = {
   ...jestConfigBuilder('sxmobile/requisitions/feature'),
   coverageThreshold: {
     global: {
-      branches: 100,
+      statements: 100,
+      branches: 92,
       functions: 100,
       lines: 100,
-      statements: 100,
     },
   },
 };

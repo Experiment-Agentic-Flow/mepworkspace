@@ -14,13 +14,15 @@
     "lint": {
       "executor": "@nx/jest:jest",
       "options": {
-        "lintFilePatterns": ["libs/hcui/wbs/feature/**/*.ts", "libs/hcui/wbs/feature/**/*.html"]
+        "lintFilePatterns": ["libs/hcui/wbs/feature/**/*.ts", "libs/hcui/wbs/feature/**/*.html"],
+        "tsConfig": "libs/hcui/wbs/feature/tsconfig.spec.json"
       }
     },
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/hcui/wbs/feature/jest.config.ts"
+        "jestConfig": "libs/hcui/wbs/feature/jest.config.ts",
+        "tsConfig": "libs/hcui/wbs/feature/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/hcui-wbs-feature"]
     }

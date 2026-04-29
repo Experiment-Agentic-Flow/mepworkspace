@@ -10,11 +10,5 @@
   </div>
 }
 @if (state() === 'ready') {
-  <iframe
-    #viewerIframe
-    [src]="safeSrc"
-    class="viewer-iframe"
-    frameborder="0"
-    allow="fullscreen"
-  ></iframe>
+  <iframe #viewerIframe [src]="safeSrc" class="viewer-iframe" frameborder="0" allow="fullscreen"></iframe>
 }

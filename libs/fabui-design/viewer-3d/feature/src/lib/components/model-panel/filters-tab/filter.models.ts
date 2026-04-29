@@ -16,12 +16,12 @@ export type Discipline = 'Piping' | 'Structural' | 'Mechanical' | 'HVAC' | 'Elec
  * Used for coupled filtering: selecting a discipline auto-selects its categories
  */
 export const DISCIPLINE_CATEGORIES: Record<Discipline, BOMCategory[]> = {
-  'Piping': ['Pipe', 'Fitting', 'Valve', 'Flange'],
-  'Structural': ['Structural Column', 'Structural Framing', 'Structural Connection', 'Plate', 'Fastener', 'Weld'],
-  'Mechanical': ['Support', 'Equipment'],
-  'HVAC': ['Ductwork'],
-  'Electrical': ['Electrical'],
-  'Other': ['Insulation', 'Other']
+  Piping: ['Pipe', 'Fitting', 'Valve', 'Flange'],
+  Structural: ['Structural Column', 'Structural Framing', 'Structural Connection', 'Plate', 'Fastener', 'Weld'],
+  Mechanical: ['Support', 'Equipment'],
+  HVAC: ['Ductwork'],
+  Electrical: ['Electrical'],
+  Other: ['Insulation', 'Other'],
 };
 
 /**
@@ -48,26 +48,19 @@ export const ALL_CATEGORIES: BOMCategory[] = [
   'Insulation',
   'Ductwork',
   'Electrical',
-  'Other'
+  'Other',
 ];
 
 /**
  * All available BOM statuses
  */
-export const ALL_STATUSES: BOMItemStatus[] = [
-  'pending',
-  'validated',
-  'approved',
-  'fabricated',
-  'shipped',
-  'installed'
-];
+export const ALL_STATUSES: BOMItemStatus[] = ['pending', 'validated', 'approved', 'fabricated', 'shipped', 'installed'];
 
 // ============================================================================
 // System/Service Types
 // ============================================================================
 
-export type SystemService = 
+export type SystemService =
   | 'Hot Water'
   | 'Cold Water'
   | 'Chilled Water'
@@ -91,14 +84,14 @@ export const ALL_SYSTEM_SERVICES: SystemService[] = [
   'Storm Drainage',
   'Fire Protection',
   'Electrical Power',
-  'Electrical Data'
+  'Electrical Data',
 ];
 
 // ============================================================================
 // Material Types
 // ============================================================================
 
-export type MaterialType = 
+export type MaterialType =
   | 'Carbon Steel'
   | 'Stainless Steel'
   | 'Copper Type L'
@@ -120,21 +113,14 @@ export const ALL_MATERIAL_TYPES: MaterialType[] = [
   'CPVC',
   'Cast Iron',
   'Aluminum',
-  'Galvanized Steel'
+  'Galvanized Steel',
 ];
 
 // ============================================================================
 // Connection Types
 // ============================================================================
 
-export type ConnectionType = 
-  | 'Welded'
-  | 'Grooved'
-  | 'Threaded'
-  | 'Flanged'
-  | 'Press-fit'
-  | 'Soldered/Brazed'
-  | 'Glued';
+export type ConnectionType = 'Welded' | 'Grooved' | 'Threaded' | 'Flanged' | 'Press-fit' | 'Soldered/Brazed' | 'Glued';
 
 export const ALL_CONNECTION_TYPES: ConnectionType[] = [
   'Welded',
@@ -143,7 +129,7 @@ export const ALL_CONNECTION_TYPES: ConnectionType[] = [
   'Flanged',
   'Press-fit',
   'Soldered/Brazed',
-  'Glued'
+  'Glued',
 ];
 
 // ============================================================================
@@ -156,52 +142,52 @@ export const ALL_CONNECTION_TYPES: ConnectionType[] = [
 export interface ModelFilterState {
   // Discipline (coupled with categories)
   disciplines: Discipline[];
-  
+
   // Category (auto-updated when disciplines change, but can be manually overridden)
   categories: BOMCategory[];
-  
+
   // Status
   statuses: BOMItemStatus[];
-  
+
   // Work Packages (includes 'unassigned' as special value)
   workPackages: string[];
   includeUnassignedWorkPackage: boolean;
-  
+
   // Assemblies (includes 'unassigned' as special value)
   assemblies: string[];
   includeUnassignedAssembly: boolean;
-  
+
   // Location filters
   floors: string[];
   areas: string[];
   zones: string[];
-  
+
   // System/Service filter
   systems: SystemService[];
-  
+
   // Material filter
   materials: MaterialType[];
-  
+
   // Size filter (nominal sizes extracted from data)
   sizes: string[];
-  
+
   // Connection Type filter
   connectionTypes: ConnectionType[];
-  
+
   // Phase filter
   phases: string[];
-  
+
   // Spool filter
   spools: string[];
   includeUnassignedSpool: boolean;
-  
+
   // Length filter (numeric range in feet)
   lengthMin: number | null;
   lengthMax: number | null;
-  
+
   // Main search term (for finding filter sections)
   searchTerm: string;
-  
+
   // Hidden selections (preserved but not shown in UI when options become unavailable)
   _hiddenCategories?: BOMCategory[];
   _hiddenStatuses?: BOMItemStatus[];
@@ -241,7 +227,7 @@ export const DEFAULT_FILTER_STATE: ModelFilterState = {
   includeUnassignedSpool: false,
   lengthMin: null,
   lengthMax: null,
-  searchTerm: ''
+  searchTerm: '',
 };
 
 // ============================================================================
@@ -252,11 +238,11 @@ export const DEFAULT_FILTER_STATE: ModelFilterState = {
  * Represents an active filter displayed as a removable chip
  */
 export interface ActiveFilterChip {
-  id: string;           // Unique identifier (e.g., 'discipline-Piping')
-  category: string;     // Filter category (e.g., 'discipline', 'status', 'workPackage')
-  value: string;        // Filter value (e.g., 'Piping', 'pending', 'WP-001')
+  id: string; // Unique identifier (e.g., 'discipline-Piping')
+  category: string; // Filter category (e.g., 'discipline', 'status', 'workPackage')
+  value: string; // Filter value (e.g., 'Piping', 'pending', 'WP-001')
   displayLabel: string; // Display text (e.g., 'Piping', 'Pending', 'WP-001: Level 1')
-  color?: string;       // Optional chip color based on category
+  color?: string; // Optional chip color based on category
 }
 
 // ============================================================================
@@ -269,8 +255,8 @@ export interface ActiveFilterChip {
 export interface FilterOption {
   value: string;
   label: string;
-  count?: number;      // Number of items matching this filter
-  disabled?: boolean;  // Whether this option is disabled
+  count?: number; // Number of items matching this filter
+  disabled?: boolean; // Whether this option is disabled
 }
 
 // ============================================================================
@@ -321,7 +307,7 @@ export function hasActiveFilters(state: ModelFilterState): boolean {
  */
 export function countActiveFilterCategories(state: ModelFilterState): number {
   let count = 0;
-  
+
   if (state.disciplines.length > 0 && state.disciplines.length < ALL_DISCIPLINES.length) count++;
   if (state.categories.length > 0 && state.categories.length < ALL_CATEGORIES.length) count++;
   if (state.statuses.length > 0 && state.statuses.length < ALL_STATUSES.length) count++;
@@ -335,6 +321,6 @@ export function countActiveFilterCategories(state: ModelFilterState): number {
   if (state.phases.length > 0) count++;
   if (state.spools.length > 0 || state.includeUnassignedSpool) count++;
   if (state.lengthMin !== null || state.lengthMax !== null) count++;
-  
+
   return count;
 }

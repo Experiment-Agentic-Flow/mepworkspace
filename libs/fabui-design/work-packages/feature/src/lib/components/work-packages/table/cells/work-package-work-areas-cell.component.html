@@ -1,0 +1,11 @@
+<div class="work-areas-cell">
+  @for (slug of displaySlugs; track slug) {
+    <span class="work-area-chip">{{ getWorkAreaName(slug) }}</span>
+  }
+  @if (overflowCount > 0) {
+    <span class="overflow-chip">+{{ overflowCount }}</span>
+  }
+  @if (!workAreaSlugs().length) {
+    <span class="work-area-chip unassigned">Unassigned</span>
+  }
+</div>

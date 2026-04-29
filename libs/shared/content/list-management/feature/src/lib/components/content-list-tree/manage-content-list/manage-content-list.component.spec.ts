@@ -159,6 +159,19 @@ describe('ManageContentListComponent', () => {
       });
     });
 
+    it('should ignore second submit while submission is in progress', () => {
+      initializeComponent();
+
+      component.manageListForm.controls.listDescription.setValue('listName');
+      jest.spyOn(component.listAdded, 'emit');
+
+      component.onSubmit();
+      component.onSubmit();
+
+      expect(component.listAdded.emit).toHaveBeenCalledTimes(1);
+      expect(component.isSubmitting).toBe(true);
+    });
+
     it('should emit listEdited event with the list data if the form is valid and edit mode is enabled', () => {
       const mockListData = {
         description: 'listName',
@@ -223,6 +236,7 @@ describe('ManageContentListComponent', () => {
 
       expect(listNameControl.errors).toBeDefined();
       expect(listNameControl.errors.listExists).toBe(true);
+      expect(component.isSubmitting).toBe(false);
     });
 
     it('should reset duplication validation error when add top level list checkbox is changed', () => {

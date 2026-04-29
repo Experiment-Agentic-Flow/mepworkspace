@@ -88,8 +88,8 @@ export class SchedulesFacade {
     this.store.dispatch(stopSignalRHub(hub));
   }
 
-  createAiDesignationCancelled(drawingId: string, itemId: string) {
-    this.store.dispatch(SchedulesActions.createAiDesignationCancelled({ drawingId, itemId }));
+  deleteScannedSchedule(drawingId: string, itemId: string) {
+    this.store.dispatch(SchedulesActions.deleteScannedSchedule({ drawingId, itemId }));
   }
 
   createAiDesignationsAndContentList(
@@ -116,5 +116,9 @@ export class SchedulesFacade {
 
   createSchedulesComplete() {
     this.store.dispatch(SchedulesActions.createSchedulesComplete());
+  }
+
+  cancelAllScannedSchedules() {
+    this.store.dispatch(SchedulesActions.cancelAllScannedSchedules());
   }
 }

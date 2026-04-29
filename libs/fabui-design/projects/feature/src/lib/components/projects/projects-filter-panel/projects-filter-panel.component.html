@@ -1,4 +1,4 @@
-<modus-wc-side-panel
+<fabui-side-panel
   [mode]="'docked'"
   [position]="'left'"
   [isOpen]="isOpen()"
@@ -14,11 +14,13 @@
   [floatingOffsetY]="0"
   [panelId]="'projects-filter-panel'"
   (panelClose)="onPanelClosed()"
-  (resizeChanged)="onResizeChanged($event)">
+  (resizeChanged)="onResizeChanged($event)"
+>
   <fabui-projects-filter-panel-content
     #content
     [projects]="projects()"
     [currentFilterState]="currentFilterState()"
     (filterChange)="filterChange.emit($event)"
-    (closeRequested)="onCloseRequested()" />
-</modus-wc-side-panel>
+    (closeRequested)="onCloseRequested()"
+  />
+</fabui-side-panel>

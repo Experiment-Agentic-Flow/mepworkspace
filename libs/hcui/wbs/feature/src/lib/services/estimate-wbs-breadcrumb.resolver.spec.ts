@@ -1,4 +1,4 @@
-import { BreadcrumbData } from '@hcworkspace/hcui/shared/ui';
+import { BreadcrumbData } from '@hcworkspace/shared/user-interface/breadcrumb-data';
 import { of, Subject } from 'rxjs';
 import { EstimateWbsBreadcrumbResolver } from './estimate-wbs-breadcrumb.resolver';
 

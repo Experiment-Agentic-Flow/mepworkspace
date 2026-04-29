@@ -110,14 +110,6 @@ export function costLibrariesReducer(
       //console.log("CL created:", action.payload.id);
       break;
     }
-    case CostLibrariesActionTypes.GotLibraryForSpreadsheet: {
-      state = {
-        ...state,
-        spreadsheet: action.payload,
-      };
-      //console.log("SP recv", action);
-      break;
-    }
     case CostLibrariesActionTypes.CostLibraryDeleted: {
       const index = state.costLibraryList.findIndex((cl) => cl.id === action.id);
       const oldLibs = [...state.costLibraryList];

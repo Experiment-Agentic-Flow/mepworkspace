@@ -12,7 +12,7 @@ describe('AssemblyMemberItem', () => {
   it('should get and set', () => {
     subject.conversionInverted = 5;
     expect(subject.conversionInverted).toBe(5);
-    expect(subject.conversion).toBe(1/5);
+    expect(subject.conversion).toBe(1 / 5);
 
     subject.conversionByUnitIsInverted = false;
     subject.conversion = 6;
@@ -20,7 +20,7 @@ describe('AssemblyMemberItem', () => {
     subject.conversionByUnit = 5;
     expect(subject.conversionByUnit).toBe(5);
     subject.conversionByUnitIsInverted = true;
-    expect(subject.conversionByUnit).toBe(1/5);
+    expect(subject.conversionByUnit).toBe(1 / 5);
 
     subject.conversionUnit = ConversionUnitKey.QtyPerTime;
     expect(subject.conversionUnit).toBe(ConversionUnitKey.QtyPerTime);

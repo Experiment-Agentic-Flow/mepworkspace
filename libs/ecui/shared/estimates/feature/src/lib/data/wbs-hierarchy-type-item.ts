@@ -33,7 +33,7 @@ export class WbsHierarchy extends WbsHierarchyBase implements FieldValueRec, Vie
   static typeId = TypeId.WbsHierarchy;
   static nameof = (name: keyof WbsHierarchy) => name;
   // TODO: Remove?
-  static typeDisplayName = "Wbs Hierarchy";  // nomenclature (from ProjectSight?)
+  static typeDisplayName = "Wbs Hierarchy"; // nomenclature (from ProjectSight?)
 
   public wbsTypes: WbsType[];
 
@@ -51,6 +51,7 @@ export class WbsHierarchy extends WbsHierarchyBase implements FieldValueRec, Vie
     let parent: WbsType;
     this.wbsTypes.forEach((wt) => {
       wt.wbsHierarchy = this;
+      wt.wbsHierarchyId = this.id;
       wt.parentWbsType = parent;
       wt.parentWbsTypeId = parent ? parent.id : "";
 
@@ -90,22 +91,25 @@ export class WbsHierarchy extends WbsHierarchyBase implements FieldValueRec, Vie
   }
 
   static defaultRecord(): WbsHierarchy {
-    if (WbsHierarchy.defaultWbsHierarchy === undefined)
+    if (WbsHierarchy.defaultWbsHierarchy === undefined) {
       WbsHierarchy.setUpDefaults();
+    }
 
     return WbsHierarchy.defaultWbsHierarchy;
   }
 
   static defaultObject(): object {
-    if (WbsHierarchy.defaultWbsHierarchyObject === undefined)
+    if (WbsHierarchy.defaultWbsHierarchyObject === undefined) {
       WbsHierarchy.setUpDefaults();
+    }
 
     return WbsHierarchy.defaultWbsHierarchyObject;
   }
 
   static defaultObjectKeys(): string[] {
-    if (WbsHierarchy.defaultWbsHierarchyObject === undefined)
+    if (WbsHierarchy.defaultWbsHierarchyObject === undefined) {
       WbsHierarchy.setUpDefaults();
+    }
 
     return Object.keys(WbsHierarchy.defaultObject());
   }
@@ -118,10 +122,11 @@ export class WbsHierarchy extends WbsHierarchyBase implements FieldValueRec, Vie
     const dto: any = {};
     const defaultWbsHierarchy = WbsHierarchy.defaultRecord();
     this.defaultObjectKeys().forEach(key => {
-      if (this[key] !== undefined)
-          dto[key] = this[key];
-      else if (!sparse)
-          dto[key] = defaultWbsHierarchy[key];
+      if (this[key] !== undefined) {
+        dto[key] = this[key];
+      } else if (!sparse) {
+        dto[key] = defaultWbsHierarchy[key];
+      }
     });
 
     return dto;
@@ -132,10 +137,11 @@ export class WbsHierarchy extends WbsHierarchyBase implements FieldValueRec, Vie
     const defaultWbsHierarchyKeys = this.defaultObjectKeys();
 
     defaultWbsHierarchyKeys.forEach(key => {
-      if (dto[key] != undefined)
-          this[key] = dto[key];
-      else if (!sparse)
-          this[key] = defaultWbsHierarchy[key];
+      if (dto[key] != undefined) {
+        this[key] = dto[key];
+      } else if (!sparse) {
+        this[key] = defaultWbsHierarchy[key];
+      }
     });
   }
 
@@ -205,9 +211,9 @@ export class WbsType extends WbsTypeBase implements FieldValueRec, ViewRecParent
   ) {
     super(estimateOrEstimateId, WbsType.typeId, id);
 
-    if (typeof parentWbsTypeOrWbsTypeId === "string")
+    if (typeof parentWbsTypeOrWbsTypeId === "string") {
       this.parentWbsTypeId = parentWbsTypeOrWbsTypeId as string;
-    else if (parentWbsTypeOrWbsTypeId instanceof WbsType) {
+    } else if (parentWbsTypeOrWbsTypeId instanceof WbsType) {
       this.parentWbsType = parentWbsTypeOrWbsTypeId as WbsType;
       this.parentWbsTypeId = this.parentWbsType.id;
     }
@@ -277,22 +283,25 @@ export class WbsType extends WbsTypeBase implements FieldValueRec, ViewRecParent
   }
 
   static defaultRecord(): WbsType {
-    if (WbsType.defaultWbsType === undefined)
+    if (WbsType.defaultWbsType === undefined) {
       WbsType.setUpWbsTypeDefaults();
+    }
 
     return WbsType.defaultWbsType;
   }
 
   static defaultObject(): object {
-    if (WbsType.defaultWbsTypeObject === undefined)
+    if (WbsType.defaultWbsTypeObject === undefined) {
       WbsType.setUpWbsTypeDefaults();
+    }
 
     return WbsType.defaultWbsTypeObject;
   }
 
   static defaultObjectKeys(): string[] {
-    if (WbsType.defaultWbsTypeObject === undefined)
+    if (WbsType.defaultWbsTypeObject === undefined) {
       WbsType.setUpWbsTypeDefaults();
+    }
 
     return Object.keys(WbsType.defaultObject());
   }
@@ -307,10 +316,11 @@ export class WbsType extends WbsTypeBase implements FieldValueRec, ViewRecParent
     const defaultWbsTypeKeys = this.defaultObjectKeys();
 
     defaultWbsTypeKeys.forEach(key => {
-      if (this[key] !== undefined)
-          dto[key] = this[key];
-      else if (!sparse)
-          dto[key] = defaultWbsType[key];
+      if (this[key] !== undefined) {
+        dto[key] = this[key];
+      } else if (!sparse) {
+        dto[key] = defaultWbsType[key];
+      }
     });
 
     return dto;
@@ -321,10 +331,11 @@ export class WbsType extends WbsTypeBase implements FieldValueRec, ViewRecParent
     const defaultWbsTypeKeys = this.defaultObjectKeys();
 
     defaultWbsTypeKeys.forEach(key => {
-      if (dto[key] != undefined)
-          this[key] = dto[key];
-      else if (!sparse)
-          this[key] = defaultWbsType[key];
+      if (dto[key] != undefined) {
+        this[key] = dto[key];
+      } else if (!sparse) {
+        this[key] = defaultWbsType[key];
+      }
     });
   }
 
@@ -355,10 +366,11 @@ export class WbsType extends WbsTypeBase implements FieldValueRec, ViewRecParent
   }
 
   set isKeyType(value: boolean) {
-    if (value)
+    if (value) {
       this.wbsTypeFlags = FlagField.setFlag(this.wbsTypeFlags, WbsTypeFlags.IsDefaultWbsType);
-    else
+    } else {
       this.wbsTypeFlags = FlagField.clearFlag(this.wbsTypeFlags, WbsTypeFlags.IsDefaultWbsType);
+    }
   }
 
   get isJobCostCategory(): boolean {
@@ -376,8 +388,9 @@ export class WbsType extends WbsTypeBase implements FieldValueRec, ViewRecParent
   }
 
   public connectWbsItemToEstimateItem(estimateItem: EstimateItem, wbsItem: WbsItem) {
-    if (estimateItem.wbsItemsByCode === undefined)
+    if (estimateItem.wbsItemsByCode === undefined) {
       estimateItem.wbsItemsByCode = {};
+    }
 
     const code = this.code;
     estimateItem.wbsItemsByCode[code] = wbsItem;
@@ -398,10 +411,11 @@ export class WbsType extends WbsTypeBase implements FieldValueRec, ViewRecParent
 
   set wbsItemsHaveCodes(value: boolean) {
     const noCode = !value;
-    if (noCode)
+    if (noCode) {
       this.wbsTypeFlags = FlagField.setFlag(this.wbsTypeFlags, WbsTypeFlags.NoCodeField);
-    else
+    } else {
       this.wbsTypeFlags = FlagField.clearFlag(this.wbsTypeFlags, WbsTypeFlags.NoCodeField);
+    }
   }
 
   get codeIsKey(): boolean {
@@ -409,10 +423,11 @@ export class WbsType extends WbsTypeBase implements FieldValueRec, ViewRecParent
   }
 
   set codeIsKey(value: boolean) {
-    if (value)
+    if (value) {
       this.wbsTypeFlags = FlagField.setFlag(this.wbsTypeFlags, WbsTypeFlags.CodeKey);
-    else
+    } else {
       this.wbsTypeFlags = FlagField.clearFlag(this.wbsTypeFlags, WbsTypeFlags.CodeKey);
+    }
   }
 
   get nameIsKey(): boolean {
@@ -420,10 +435,11 @@ export class WbsType extends WbsTypeBase implements FieldValueRec, ViewRecParent
   }
 
   set nameIsKey(value: boolean) {
-    if (value)
+    if (value) {
       this.wbsTypeFlags = FlagField.setFlag(this.wbsTypeFlags, WbsTypeFlags.NameKey);
-    else
+    } else {
       this.wbsTypeFlags = FlagField.clearFlag(this.wbsTypeFlags, WbsTypeFlags.NameKey);
+    }
   }
 
   public getFieldValue(fieldName: string): any {
@@ -473,7 +489,7 @@ export class WbsItem extends WbsItemBase {
   get isAssigned(): boolean {
     return this.usedByCount > 0;
   }
-  
+
   get unitCost(): number {
     return this.quantity ? this.total / this.quantity : 0;
   }
@@ -494,10 +510,11 @@ export class WbsItem extends WbsItemBase {
   ) {
     super(estimateOrEstimateId, WbsItem.typeId, id);
 
-    this.code = code ? code :"";
-    this.name = name ? name :"";
-    if (typeof parentWbsItemId === "string")
-        this.parentWbsItemId = parentWbsItemId as string;
+    this.code = code ? code : "";
+    this.name = name ? name : "";
+    if (typeof parentWbsItemId === "string") {
+      this.parentWbsItemId = parentWbsItemId as string;
+    }
 
     if (typeof wbsTypeOrWbsTypeId === "string") {
       this.wbsTypeId = wbsTypeOrWbsTypeId as string;
@@ -505,8 +522,9 @@ export class WbsItem extends WbsItemBase {
       this.wbsType = wbsTypeOrWbsTypeId;
       this.wbsTypeId = this.wbsType.id;
 
-      if ( ! this.wbsType.wbsItemsHaveCodes)
+      if ( ! this.wbsType.wbsItemsHaveCodes) {
         this.code = "";
+      }
 
       this.wbsType.wbsItems.add(this);
     }
@@ -520,11 +538,13 @@ export class WbsItem extends WbsItemBase {
   }
 
   get alternateActiveIcon(): string {
-    if ( ! this.isAlternateActive)
+    if ( ! this.isAlternateActive) {
       return "";
+    }
 
-    if (this.parentWbsItem?.isAlternateChildrenExclusive)
+    if (this.parentWbsItem?.isAlternateChildrenExclusive) {
       return "radio";
+    }
 
     return "check";
   }
@@ -532,10 +552,11 @@ export class WbsItem extends WbsItemBase {
   private _level: number;
   get level(): number {
     if (this._level == undefined) {
-      if (this.wbsType?.wbsHierarchy?.wbsTypes)
+      if (this.wbsType?.wbsHierarchy?.wbsTypes) {
         this._level = this.wbsType.wbsHierarchy.wbsTypes.indexOf(this.wbsType);
-      else
+      } else {
         this._level = 0;
+      }
     }
     return this._level;
   }
@@ -564,11 +585,13 @@ export class WbsItem extends WbsItemBase {
   getChildItems(): WbsItem[] {
     const childLevel = this.level + 1;
 
-    if ( ! this.wbsType?.wbsHierarchy?.wbsTypes)
+    if ( ! this.wbsType?.wbsHierarchy?.wbsTypes) {
       return [];
+    }
 
-    if (childLevel >= this.wbsType.wbsHierarchy.wbsTypes.length)
+    if (childLevel >= this.wbsType.wbsHierarchy.wbsTypes.length) {
       return [];
+    }
 
     const childWbsType = this.wbsType.wbsHierarchy.wbsTypes[childLevel];
     const children = childWbsType.wbsItems.filter((wbsItem) => wbsItem.parentWbsItemId === this.id);
@@ -626,22 +649,25 @@ export class WbsItem extends WbsItemBase {
   }
 
   static defaultRecord(): WbsItem {
-    if (WbsItem.defaultWbsItem === undefined)
+    if (WbsItem.defaultWbsItem === undefined) {
       WbsItem.setUpWbsItemDefaults();
+    }
 
     return WbsItem.defaultWbsItem;
   }
 
   static defaultObject(): object {
-    if (WbsItem.defaultWbsItemObject === undefined)
+    if (WbsItem.defaultWbsItemObject === undefined) {
       WbsItem.setUpWbsItemDefaults();
+    }
 
     return WbsItem.defaultWbsItemObject;
   }
 
   static defaultObjectKeys(): string[] {
-    if (WbsItem.defaultWbsItemObject === undefined)
+    if (WbsItem.defaultWbsItemObject === undefined) {
       WbsItem.setUpWbsItemDefaults();
+    }
 
     return Object.keys(WbsItem.defaultObject());
   }
@@ -657,7 +683,7 @@ export class WbsItem extends WbsItemBase {
   copyToWbsEstimateIntersectDto(dto: WbsEstimateIntersectDto) {
     dto.estimateId = this.estimateId;
     dto.wbsTypeId = this.wbsTypeId;
-    dto.wbsId = this.isUnassignedWbsItem ? "" : this.id; // special case, unassigned wbs items don't exist in services, id is a temp dummy id
+    dto.wbsId = this.isUnassignedWbsItem ? null : this.id; // special case, unassigned wbs items don't exist in services, id is a temp dummy id
     dto.quantity = this.quantity ?? 0;
     dto.unit = this.unit ?? "";
     dto.keyQuantityType = this.keyQuantityType ?? "";
@@ -682,8 +708,9 @@ export class WbsItem extends WbsItemBase {
       const parentWbsType = this.wbsType.parentWbsType;
       if (parentWbsType) {
         const parentWbsItem = parentWbsType.wbsItems.find(wbsItem => wbsItem.id === parentWbsItemId);
-        if (parentWbsItem)
+        if (parentWbsItem) {
           this._parentWbsItem = parentWbsItem;
+        }
       }
     }
 
@@ -692,10 +719,11 @@ export class WbsItem extends WbsItemBase {
 
   set parentWbsItem(wbsItem: WbsItem | undefined) {
     this._parentWbsItem = wbsItem;
-    if (wbsItem)
+    if (wbsItem) {
       this.parentWbsItemId = wbsItem.id;
-    else
-      this.parentWbsItemId = "";
+    } else {
+      this.parentWbsItemId = undefined;
+    }
   }
 
   // this is just to paper over some differences between cost library WbsItem and estimate WbsItem
@@ -709,7 +737,7 @@ export class WbsItem extends WbsItemBase {
 
   set wbsType(value: WbsType) {
     this._wbsType = value;
-    this.wbsTypeId = value ? value.id : "";
+    this.wbsTypeId = value ? value.id : undefined;
   }
 
   get wbsType(): WbsType {
@@ -732,19 +760,21 @@ export class WbsItem extends WbsItemBase {
   get codeAndName(): string {
     let result = "";
 
-    if (this.code)
+    if (this.code) {
       result += this.code;
+    }
 
     result += "\t";
 
-    if (this.name)
+    if (this.name) {
       result += this.name;
+    }
 
     return result;
   }
 
   set codeAndName(value: string) {
-    if (value) {    // Filters out undef, null and ''
+    if (value) { // Filters out undef, null and ''
       const parts = value.split("\t");
       this.code = parts[0];
       if (parts.length > 1) {
@@ -816,8 +846,9 @@ export class WbsItem extends WbsItemBase {
 */
 
   public fieldChangeRequiresRecalc(fieldName: string): boolean {
-    if (fieldName === FieldPath.nameof<WbsItem>("code") || fieldName === FieldPath.nameof<WbsItem>("name"))
+    if (fieldName === FieldPath.nameof<WbsItem>("code") || fieldName === FieldPath.nameof<WbsItem>("name")) {
       return false;
+    }
 
     return true;
   }
@@ -832,13 +863,15 @@ export class WbsItem extends WbsItemBase {
     const defaultKeys = this.defaultObjectKeys();
     const copyFrom = this;
 
-    if ( ! copyTo)
+    if ( ! copyTo) {
       copyTo = new WbsItem(copyFrom.estimate, copyFrom.id);
+    }
 
     defaultKeys.forEach((propName) => {
       const fromVal = copyFrom[propName];
-          if (fromVal !== undefined)
-              copyTo[propName] = fromVal;
+      if (fromVal !== undefined) {
+        copyTo[propName] = fromVal;
+      }
     });
 
     return copyTo;
@@ -882,10 +915,11 @@ export class WbsItem extends WbsItemBase {
     const defaultWbsItemKeys = this.defaultObjectKeys();
 
     defaultWbsItemKeys.forEach(key => {
-      if (this[key] !== undefined)
+      if (this[key] !== undefined) {
         dto[key] = this[key];
-      else if (!sparse)
+      } else if (!sparse) {
         dto[key] = defaultWbsItem[key];
+      }
     });
 
     return dto;
@@ -895,9 +929,9 @@ export class WbsItem extends WbsItemBase {
     const parentWbsItemText = FieldPath.nameof<WbsItem>("parentWbsItem");
     let parentWbsItem: WbsItem | undefined;
 
-    if (fieldName === parentWbsItemText)
+    if (fieldName === parentWbsItemText) {
       parentWbsItem = this.parentWbsItem;
-    else {
+    } else {
       const wbsItemsDot = parentWbsItemText + ".";
       if (fieldName.startsWith(wbsItemsDot)) {
         if (fieldName.endsWith(parentWbsItemText)) {
@@ -905,16 +939,18 @@ export class WbsItem extends WbsItemBase {
         } else {
           const parts = fieldName.split(".");
           fieldName = "";
-          for (let ix = 0; ix < parts.length - 1; ++ix)
-              fieldName += parts[ix];
+          for (let ix = 0; ix < parts.length - 1; ++ix) {
+            fieldName += parts[ix];
+          }
 
           parentWbsItem = FieldPath.getValueFromPropertyPath(this, fieldName) as WbsItem;
         }
       }
     }
 
-    if (parentWbsItem === undefined || parentWbsItem.isUnassignedWbsItem)
+    if (parentWbsItem === undefined || parentWbsItem.isUnassignedWbsItem) {
       return true;
+    }
 
     return false;
   }
@@ -928,8 +964,9 @@ export class WbsItem extends WbsItemBase {
     }
 
     const value = entityFrom.getFieldValue(fieldName);
-    if (typeof value === "undefined")
+    if (typeof value === "undefined") {
       return value;
+    }
 
     return this.setFieldValue(fieldName, value);
   }
@@ -971,7 +1008,7 @@ export class WbsItem extends WbsItemBase {
 
     // remove any id fields (user should not see them), unless you want to do some testing in dev
     //if (environment.env !== "dev")
-      members = fields.filter(f => !(f.fieldName === "id" || f.fieldName.endsWith("Id")));
+    members = fields.filter(f => !(f.fieldName === "id" || f.fieldName.endsWith("Id")));
     // else
     //  members = fields;
 
@@ -979,8 +1016,8 @@ export class WbsItem extends WbsItemBase {
     displayCategories.push(category);
 
     displayCategories.forEach(dc => {
-        dc.memberNameProperty = FieldPath.nameof<FieldInfo>("fieldDisplayName");
-        dc.memberKeyProperty = FieldPath.nameof<FieldInfo>("fieldName");
+      dc.memberNameProperty = FieldPath.nameof<FieldInfo>("fieldDisplayName");
+      dc.memberKeyProperty = FieldPath.nameof<FieldInfo>("fieldName");
     });
 
     return displayCategories;

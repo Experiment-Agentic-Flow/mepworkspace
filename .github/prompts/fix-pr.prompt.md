@@ -1,6 +1,6 @@
 ---
 agent: 'Angular Reviewer'
-tools: ['read', 'edit', 'search', 'nx-mcp-server/*', 'agent', 'bitbucket/*']
+tools: ['read', 'edit', 'search', 'nx-mcp-server/*', 'agent', 'bitbucket/*', 'execute']
 description: 'Analyze and fix pull request feedback based on PR ID from Bitbucket'
 argument-hint: '<PR_ID> [--dry-run] [--skip-tests]'
 ---
@@ -153,7 +153,7 @@ export class ExampleComponent {
   }
 }
 
-// ✅ After: Modern Angular 20+ patterns
+// ✅ After: Modern Angular 21+ patterns
 @Component({
   selector: 'mep-example',
   templateUrl: './example.component.html',
@@ -332,7 +332,7 @@ git add .
 git commit -m "fix(pr-<PR_ID>): Address review feedback
 
 - Fix build failures in affected projects
-- Migrate to Angular 20+ patterns
+- Migrate to Angular 21+ patterns
 - Add missing tests
 - Apply code formatting
 

@@ -1,4 +1,11 @@
 {
+  "cancel": "Cancel",
+  "annotationMergeToast": {
+    "toastContent": "Select annotation to merge"
+  },
+  "annotationSplitToast": {
+    "toastContent": "Select section to keep linked to estimating"
+  },
   "contextMenu": {
     "addPoint": "Add Point",
     "split": "Split",
@@ -69,15 +76,8 @@
     "nameLabel": "Name"
   },
   "linkedView": {
-    "secondStepInstructions": {
-      "content": "Navigate to the drawing and area where you would like to place the second node. When ready, press the Next button and then place the second node.",
-      "nextButton": "Next",
-      "cancelButton": "Cancel"
-    },
-    "firstStepInstructions": {
-      "content": "Place the first node on the drawing.",
-      "cancelButton": "Cancel"
-    }
+    "secondStepInstructions": "Navigate to the drawing and area where you would like to place the second node.",
+    "firstStepInstructions": "Place the first node on the drawing."
   },
   "projectsWithoutConnect": {
     "title": "Add Image",
@@ -182,6 +182,12 @@
     "toggleAddersAndElevations": "Toggle Adders or Elevations",
     "showPointText": "Show Point Text",
     "hidePointText": "Hide Point Text",
+    "searchText": "Text search",
+    "close": "Close",
+    "previousResult": "Previous result",
+    "nextResult": "Next result",
+    "searchAllDrawings": "Search all drawings",
+    "of": "of",
     "toast": {
       "warning": {
         "mustBeSameType": "Merge cannot be completed. Select same annotation type to complete the merge.",
@@ -198,9 +204,13 @@
     "removeAndClear": "Remove selection area and clear associated results"
   },
   "endPoint": {
-    "endPointName": "Endpoint name",
+    "dialogTitle": "Endpoint",
+    "endpointNameLabel": "Endpoint name",
     "namePlaceholder": "Enter endpoint name",
     "nameRequired": "Endpoint name is required",
+    "includeAdder": "Include adder",
+    "includeAdderTooltip": "Adds a default adder to all lengths connected to this endpoint.",
+    "addAdder": "Add adder",
     "cancelButton": "Cancel",
     "confirmButton": "Confirm"
   },
@@ -214,7 +224,6 @@
     "orthogonalRoutes": "Orthogonal Routes",
     "snackbar": {
       "selectEndpoint": "Select the endpoint you want to connect to.",
-      "cancelButton": "Cancel",
       "createEndpointOnDrawing": "Draw and name the new endpoint you want to connect to."
     },
     "toast": {

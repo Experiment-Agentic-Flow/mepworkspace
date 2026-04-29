@@ -32,7 +32,7 @@ validateDevExtremeLicense();
 export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
   @ViewChild('toast') toastComponent!: CustomToastComponent;
 
-  private unsubscribe$ = new Subject<void>();
+  private readonly unsubscribe$ = new Subject<void>();
   private mobileView = window.innerWidth < DeviceWidth.cardViewMobileMaxWidth;
 
   tabletView = false;
@@ -44,17 +44,17 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
   windowRef = window;
 
   constructor(
-    private router: Router,
+    private readonly router: Router,
     public navigationStateService: NavigationStateService,
-    private mepAuthenticateFacade: MepAuthenticateFacade,
-    private projectsFacade: SxmobileProjectsFacade,
-    private projectsService: ProjectsService,
-    private aptrinsicService: AptrinsicService,
-    private activatedRoute: ActivatedRoute,
+    private readonly mepAuthenticateFacade: MepAuthenticateFacade,
+    private readonly projectsFacade: SxmobileProjectsFacade,
+    private readonly projectsService: ProjectsService,
+    private readonly aptrinsicService: AptrinsicService,
+    private readonly activatedRoute: ActivatedRoute,
     public navigationFacade: NavigationFacade,
-    private requisitionsFacade: SxmobileRequisitionsFacade,
-    private swUpdate: SwUpdate,
-    private customToastControlService: CustomToastControlService
+    private readonly requisitionsFacade: SxmobileRequisitionsFacade,
+    private readonly swUpdate: SwUpdate,
+    private readonly customToastControlService: CustomToastControlService
   ) {}
 
   ngOnInit() {

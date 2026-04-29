@@ -4,7 +4,7 @@ import { FiltersPopupContentComponent } from './filters-popup-content.component'
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
-import { FacetsItem, FilterConfig, FilterType, Property } from '@hcworkspace/sxmobile/projects/model';
+import { FacetsItem, FilterConfig, FilterType } from '@hcworkspace/sxmobile/projects/model';
 
 describe('FiltersPopupContentComponent', () => {
   let component: FiltersPopupContentComponent;
@@ -178,28 +178,28 @@ describe('FiltersPopupContentComponent', () => {
 
       expect(component.filterConfig).toEqual([
         {
-          text: Property.CAT,
+          text: FilterType.Commodity,
           id: FilterType.Commodity,
           items: [{ active: true }],
           listOpen: false,
           loading: false,
         },
         {
-          text: Property.M,
+          text: FilterType.Material,
           id: FilterType.Material,
           items: [{ active: false }],
           listOpen: false,
           loading: false,
         },
         {
-          text: Property.S,
+          text: FilterType.Size,
           id: FilterType.Size,
           items: [{ active: true }],
           listOpen: false,
           loading: false,
         },
         {
-          text: Property.MAN,
+          text: FilterType.Manufacturer,
           id: FilterType.Manufacturer,
           items: [{ active: false }],
           listOpen: false,

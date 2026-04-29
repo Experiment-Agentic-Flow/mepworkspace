@@ -47,9 +47,7 @@ describe('ToolbarTemplatesComponent', () => {
         }),
       ],
       declarations: [ToolbarTemplatesComponent, WrapperComponent],
-      providers: [provideNgReflectAttributes(),
-        provideZoneChangeDetection()
-      ],
+      providers: [provideNgReflectAttributes(), provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -575,7 +573,7 @@ describe('ToolbarTemplatesComponent', () => {
         const buttonTooltip = fixture.debugElement.nativeElement.querySelector(
           '#tooltip_customButtonId'
         ) as HTMLElement;
-        expect(buttonTooltip.textContent).toEqual('tooltip-text');
+        expect(buttonTooltip.textContent.trim()).toEqual('tooltip-text');
       });
 
       it('should display the tooltip text specified as an observable', () => {
@@ -585,7 +583,7 @@ describe('ToolbarTemplatesComponent', () => {
         const buttonTooltip = fixture.debugElement.nativeElement.querySelector(
           '#tooltip_customButtonId'
         ) as HTMLElement;
-        expect(buttonTooltip.textContent).toEqual('tooltip-text');
+        expect(buttonTooltip.textContent.trim()).toEqual('tooltip-text');
       });
 
       it('should display the tooltip text the first time its hovered over', () => {
@@ -634,6 +632,71 @@ describe('ToolbarTemplatesComponent', () => {
       expect(separator).toBeTruthy();
       const separatorLine = separator.querySelector('.separator-line') as HTMLElement;
       expect(separatorLine).toBeNull();
+    });
+  });
+
+  describe('getTooltipLines', () => {
+    beforeEach(() => {
+      fixture = TestBed.createComponent(WrapperComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+    });
+
+    it('should split text on newline characters', () => {
+      const result = component.targetComponent.getTooltipLines('line1\nline2\nline3');
+      expect(result).toEqual(['line1', 'line2', 'line3']);
+    });
+
+    it('should return single-element array for text without newlines', () => {
+      const result = component.targetComponent.getTooltipLines('single line');
+      expect(result).toEqual(['single line']);
+    });
+
+    it('should return an array with one empty string when text is null', () => {
+      const result = component.targetComponent.getTooltipLines(null);
+      expect(result).toEqual(['']);
+    });
+
+    it('should return an array with one empty string when text is undefined', () => {
+      const result = component.targetComponent.getTooltipLines(undefined);
+      expect(result).toEqual(['']);
+    });
+  });
+
+  describe('resolveTooltipTarget', () => {
+    it('should return element matching tooltipTargetSelector when it exists', () => {
+      fixture = TestBed.createComponent(WrapperComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const fallbackTarget = document.createElement('div');
+      const scopedTarget = document.createElement('button');
+      scopedTarget.id = 'tooltip-target';
+      document.body.appendChild(scopedTarget);
+
+      const resolved = component.targetComponent.resolveTooltipTarget(
+        { tooltipTargetSelector: '#tooltip-target' } as any,
+        fallbackTarget
+      );
+
+      expect(resolved).toBe(scopedTarget);
+
+      scopedTarget.remove();
+    });
+
+    it('should fall back to original target when tooltipTargetSelector does not match', () => {
+      fixture = TestBed.createComponent(WrapperComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const fallbackTarget = document.createElement('div');
+
+      const resolved = component.targetComponent.resolveTooltipTarget(
+        { tooltipTargetSelector: '#missing-tooltip-target' } as any,
+        fallbackTarget
+      );
+
+      expect(resolved).toBe(fallbackTarget);
     });
   });
 });

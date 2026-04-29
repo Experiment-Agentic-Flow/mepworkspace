@@ -1,9 +1,27 @@
-import { ChangeDetectionStrategy, Component, input, output, OnInit, inject, DestroyRef, computed, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  input,
+  output,
+  OnInit,
+  inject,
+  DestroyRef,
+  computed,
+  signal,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ModusWcBadgeComponent, ModusWcTextInputComponent, ModusWcSelectComponent, ModusWcTextareaComponent, ModusWcDateComponent, ModusWcInputLabelComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
-import { ModusWcDateFormatPipe } from '@hcworkspace/fabui-design/shared/util';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import {
+  ModusWcBadgeComponent,
+  ModusWcTextInputComponent,
+  ModusWcSelectComponent,
+  ModusWcTextareaComponent,
+  ModusWcDateComponent,
+  ModusWcInputLabelComponent,
+  ModusWcIconComponent,
+} from '@hcworkspace/fabui-design/ui-components';
+import { extractModusValue, ModusWcDateFormatPipe, getColorName } from '@hcworkspace/fabui-design/shared/util';
 
 export interface BasicsFormData {
   name: string;
@@ -70,10 +88,10 @@ export class Step2BasicsComponent implements OnInit {
   // Date picker config based on browser locale (navigator.language)
   // US locale uses mm/dd/yyyy and others use dd/mm/yyyy
   private readonly isUSLocale = typeof navigator !== 'undefined' && navigator.language?.startsWith('en-US');
-  readonly datePickerFormat = signal<'dd-mm-yyyy' | 'dd/mm/yyyy' | 'mm-dd-yyyy' | 'mm/dd/yyyy' | 'yyyy-mm-dd' | 'yyyy/mm/dd'>(
-    this.isUSLocale ? 'mm/dd/yyyy' : 'dd/mm/yyyy'
-  );
-  
+  readonly datePickerFormat = signal<
+    'dd-mm-yyyy' | 'dd/mm/yyyy' | 'mm-dd-yyyy' | 'mm/dd/yyyy' | 'yyyy-mm-dd' | 'yyyy/mm/dd'
+  >(this.isUSLocale ? 'mm/dd/yyyy' : 'dd/mm/yyyy');
+
   // Pipe instance for converting between picker format and ISO
   private modusWcDateFormatPipe = new ModusWcDateFormatPipe();
 
@@ -89,12 +107,14 @@ export class Step2BasicsComponent implements OnInit {
     description: [''],
   });
 
-  // Computed
+  private readonly formValues = toSignal(this.form.valueChanges, { initialValue: this.form.value });
+
   readonly projectNumber = computed(() => {
-    const prefix = this.form.get('prefix')?.value || '';
-    const sequence = this.form.get('sequence')?.value || '';
-    const suffix = this.form.get('suffix')?.value || '';
-    const parts = [prefix, sequence, suffix].filter(part => part.trim() !== '');
+    const values = this.formValues();
+    const prefix = values?.prefix || '';
+    const sequence = values?.sequence || '';
+    const suffix = values?.suffix || '';
+    const parts = [prefix, sequence, suffix].filter((part) => part.trim() !== '');
     return parts.length > 0 ? parts.join('-') : '';
   });
 
@@ -103,43 +123,45 @@ export class Step2BasicsComponent implements OnInit {
     if (!searchTerm) {
       return this.savedContacts().slice(0, 5); // Show top 5 when no search
     }
-    return this.savedContacts().filter(contact =>
-      contact.name.toLowerCase().includes(searchTerm) ||
-      (contact.email && contact.email.toLowerCase().includes(searchTerm))
-    ).slice(0, 5);
+    return this.savedContacts()
+      .filter(
+        (contact) =>
+          contact.name.toLowerCase().includes(searchTerm) ||
+          (contact.email && contact.email.toLowerCase().includes(searchTerm))
+      )
+      .slice(0, 5);
   });
 
   ngOnInit(): void {
     // Emit value changes to parent
-    this.form.valueChanges
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(values => {
-        this.emitFormData(values);
-      });
+    this.form.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((values) => {
+      this.emitFormData(values);
+    });
 
     // Emit validity changes to parent
-    this.form.statusChanges
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => {
-        this.validityChange.emit(this.form.valid);
-      });
+    this.form.statusChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.validityChange.emit(this.form.valid);
+    });
 
     // Initialize with data if provided
     if (this.initialData()) {
       const data = this.initialData()!;
       // Don't use empty strings for dates - they should remain empty for validation
-      this.form.patchValue({
-        name: data.name || '',
-        prefix: data.prefix || '',
-        sequence: data.sequence || '',
-        suffix: data.suffix || '',
-        startDate: data.startDate || '', // Empty string is falsy for required validation
-        estimatedCompletion: data.estimatedCompletion || '',
-        projectType: data.projectType || '',
-        description: data.description || '',
-      }, { emitEvent: true }); // Ensure events are emitted
+      this.form.patchValue(
+        {
+          name: data.name || '',
+          prefix: data.prefix || '',
+          sequence: data.sequence || '',
+          suffix: data.suffix || '',
+          startDate: data.startDate || '', // Empty string is falsy for required validation
+          estimatedCompletion: data.estimatedCompletion || '',
+          projectType: data.projectType || '',
+          description: data.description || '',
+        },
+        { emitEvent: true }
+      ); // Ensure events are emitted
     }
-    
+
     // Always emit initial state (whether we have data or not)
     // This ensures parent knows the current validity
     this.emitFormData(this.form.value);
@@ -163,52 +185,50 @@ export class Step2BasicsComponent implements OnInit {
   // Methods
   // Extract value from inputChange event
   // Modus 2.0 inputChange: event.target is the modus-wc-* element with .value property
-  private extractValue(event: any): string {
-    return event?.target?.value ?? '';
+  private extractValue(event: CustomEvent<string> | Event): string {
+    return extractModusValue(event);
   }
 
-  onNameChange(event: any): void {
+  onNameChange(event: CustomEvent<string> | Event): void {
     const value = this.extractValue(event);
     this.form.patchValue({ name: value });
   }
 
-  onPrefixChange(event: any): void {
+  onPrefixChange(event: CustomEvent<string> | Event): void {
     const value = this.extractValue(event);
     this.form.patchValue({ prefix: value });
   }
 
-  onSequenceChange(event: any): void {
+  onSequenceChange(event: CustomEvent<string> | Event): void {
     const value = this.extractValue(event);
     this.form.patchValue({ sequence: value });
   }
 
-  onSuffixChange(event: any): void {
+  onSuffixChange(event: CustomEvent<string> | Event): void {
     const value = this.extractValue(event);
     this.form.patchValue({ suffix: value });
   }
 
-  onStartDateChange(event: any): void {
-    // Modus 2.0 date picker returns value in event.target.value or event.detail
-    const pickerValue = event?.target?.value ?? event?.detail?.target?.value ?? event?.detail ?? '';
+  onStartDateChange(event: CustomEvent<string> | Event): void {
+    const pickerValue = this.extractValue(event);
     // Convert from picker format to ISO using the pipe
     const isoValue = this.modusWcDateFormatPipe.transform(pickerValue, this.datePickerFormat(), 'iso8601');
     this.form.patchValue({ startDate: isoValue || '' });
   }
 
-  onEndDateChange(event: any): void {
-    // Modus 2.0 date picker returns value in event.target.value or event.detail
-    const pickerValue = event?.target?.value ?? event?.detail?.target?.value ?? event?.detail ?? '';
+  onEndDateChange(event: CustomEvent<string> | Event): void {
+    const pickerValue = this.extractValue(event);
     // Convert from picker format to ISO using the pipe
     const isoValue = this.modusWcDateFormatPipe.transform(pickerValue, this.datePickerFormat(), 'iso8601');
     this.form.patchValue({ estimatedCompletion: isoValue || '' });
   }
 
-  onProjectTypeChange(event: any): void {
+  onProjectTypeChange(event: CustomEvent<string> | Event): void {
     const value = this.extractValue(event);
     this.form.patchValue({ projectType: value });
   }
 
-  onDescriptionChange(event: any): void {
+  onDescriptionChange(event: CustomEvent<string> | Event): void {
     const value = this.extractValue(event);
     this.form.patchValue({ description: value });
   }
@@ -230,7 +250,7 @@ export class Step2BasicsComponent implements OnInit {
     }
   }
 
-  onGeneralContractorInput(event: any): void {
+  onGeneralContractorInput(event: CustomEvent<string> | Event): void {
     const value = this.extractValue(event);
     this.generalContractor.set(value);
     this.showGCDropdown.set(true);
@@ -254,16 +274,5 @@ export class Step2BasicsComponent implements OnInit {
     this.generalContractorChange.emit(name);
   }
 
-  getColorName(color: string): string {
-    // Simple color name mapping - can be enhanced
-    const colorMap: Record<string, string> = {
-      '#E6194B': 'Red',
-      '#3CB44B': 'Green',
-      '#FFE119': 'Yellow',
-      '#4363D8': 'Blue',
-      '#F58231': 'Orange',
-      '#911EB4': 'Purple',
-    };
-    return colorMap[color] || 'Color';
-  }
+  getColorName = getColorName;
 }

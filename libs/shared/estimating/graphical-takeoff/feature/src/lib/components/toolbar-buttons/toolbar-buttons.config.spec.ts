@@ -65,6 +65,7 @@ describe('ToolbarButtonsConfig', () => {
       areAnnotationsHidden$: EMPTY,
       pointText$: EMPTY,
       pointText: signal(false),
+      isSearchTextVisible: signal(false),
       takeoffEditingDisabled: signal(false),
       leftCanvasPanelContext: signal({ type: LeftCanvasPanelType.None }),
     });
@@ -2117,7 +2118,7 @@ describe('ToolbarButtonsConfig', () => {
       sharedGraphicalTakeoffFacade.canvasTool$ = of({
         name: AnnotationGroupType.linkedView,
         paused: false,
-        currentStep: LinkedViewStep.started,
+        currentStep: LinkedViewStep.addingFirstLink,
       });
 
       const config = TestBed.inject(ToolbarButtonsConfig);
@@ -2982,7 +2983,7 @@ describe('ToolbarButtonsConfig', () => {
       config.measurementSummary.isActive$.subscribe((isActive) => {
         expect(isActive).toBeFalse();
         done();
-      });
+    });
     });
 
     it('should have the correct tooltip', async () => {
@@ -3234,6 +3235,60 @@ describe('ToolbarButtonsConfig', () => {
       expect(sharedGraphicalTakeoffFacade.toggleCanvasTool).toHaveBeenCalledWith({
         name: AnnotationGroupType.avoidanceArea,
       });
+    });
+  });
+
+  describe('searchText', () => {
+    it('should call toggleSearchText when clicked', () => {
+      const config = TestBed.inject(ToolbarButtonsConfig);
+
+      config.searchText.onClick();
+
+      expect(sharedGraphicalTakeoffFacade.toggleSearchText).toHaveBeenCalledTimes(1);
+    });
+
+    it('should be active when isSearchTextVisible is true', async () => {
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'isSearchTextVisible').mockReturnValue(true);
+
+      const config = TestBed.inject(ToolbarButtonsConfig);
+
+      expect(await firstValueFrom(config.searchText.isActive$)).toBeTrue();
+    });
+
+    it('should not be active when isSearchTextVisible is false', async () => {
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'isSearchTextVisible').mockReturnValue(false);
+
+      const config = TestBed.inject(ToolbarButtonsConfig);
+
+      expect(await firstValueFrom(config.searchText.isActive$)).toBeFalse();
+    });
+
+    it('should always be enabled', async () => {
+      const config = TestBed.inject(ToolbarButtonsConfig);
+
+      expect(await firstValueFrom(config.searchText.isDisabled$)).toBeFalse();
+    });
+
+    it('should have the correct tooltip', async () => {
+      const config = TestBed.inject(ToolbarButtonsConfig);
+
+      expect(await firstValueFrom(config.searchText.tooltipText$)).toBe(
+        'sharedGraphicalTakeoffFeature.canvas.searchText'
+      );
+    });
+
+    it('should have correct icon', async () => {
+      const config = TestBed.inject(ToolbarButtonsConfig);
+
+      expect(await firstValueFrom(config.searchText.icon$)).toEqual({
+        svgSrc: '/assets/estimation/images/search-text.svg',
+      });
+    });
+
+    it('should have correct dataTestId', () => {
+      const config = TestBed.inject(ToolbarButtonsConfig);
+
+      expect(config.searchText.dataTestId).toBe('canvasToolSearchText');
     });
   });
 });

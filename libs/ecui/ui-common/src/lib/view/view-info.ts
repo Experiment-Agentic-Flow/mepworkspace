@@ -121,11 +121,13 @@ export class GrandTotalRowInfo {
   // 1. Why does it use displayAs twice?
   // 2. The 1st use leave undefined/null to 2nd, causing bug to resolveFieldNameCurlyKeys
   getRowText(viewRec: ViewRec, valueGetter: FieldValueGetter): string {
-    if (this.displayAs) 
-    	return "Grand Total"; // TODO pull from preferences?
+    if (this.displayAs) {
+      return "Grand Total";
+    } // TODO pull from preferences?
 
-    if (this.displayAsIsCurlyKeys)
+    if (this.displayAsIsCurlyKeys) {
       return FieldUtils.resolveFieldNameCurlyKeys(viewRec, valueGetter, this.displayAs, DataType.String).toString();
+    }
 
     return this.displayAs;
   }
@@ -232,21 +234,27 @@ export class ViewSortInfo implements SortInfo {
   }
 
   static sortsMatch(sort1: ViewSortInfo, sort2: ViewSortInfo): boolean {
-    if (sort1.fieldName !== sort2.fieldName)
-        return false;
+    if (sort1.fieldName !== sort2.fieldName) {
+      return false;
+    }
 
-    if (sort1.descending !== sort2.descending)
-        return false;
-    if (sort1.dataType !== sort2.dataType)
-        return false;
-    if (sort1.separators !== sort2.separators)
-        return false;
+    if (sort1.descending !== sort2.descending) {
+      return false;
+    }
+    if (sort1.dataType !== sort2.dataType) {
+      return false;
+    }
+    if (sort1.separators !== sort2.separators) {
+      return false;
+    }
 
-    if (sort1.grouping !== sort2.grouping)
-        return false;
+    if (sort1.grouping !== sort2.grouping) {
+      return false;
+    }
 
-    if (sort1.compareMode !== sort2.compareMode)
-        return false;
+    if (sort1.compareMode !== sort2.compareMode) {
+      return false;
+    }
 
     return true;
   }
@@ -339,30 +347,39 @@ export class ViewConditionInfo implements ConditionInfo {
     }*/
 
   static conditionsMatch(cond1: ViewConditionInfo, cond2: ViewConditionInfo): boolean {
-    if (cond1.fieldName !== cond2.fieldName)
-        return false;
+    if (cond1.fieldName !== cond2.fieldName) {
+      return false;
+    }
 
-    if (cond1.fieldDisplayName !== cond2.fieldDisplayName)
-        return false;
-    if (cond1.dataType !== cond2.dataType)
-        return false;
-    if (cond1.criteria !== cond2.criteria)
-        return false;
+    if (cond1.fieldDisplayName !== cond2.fieldDisplayName) {
+      return false;
+    }
+    if (cond1.dataType !== cond2.dataType) {
+      return false;
+    }
+    if (cond1.criteria !== cond2.criteria) {
+      return false;
+    }
 
-    if (cond1.value !== cond2.value || cond1.value2 !== cond2.value2)
-        return false;
+    if (cond1.value !== cond2.value || cond1.value2 !== cond2.value2) {
+      return false;
+    }
 
-    if (cond1.matchCase !== cond2.matchCase)
-        return false;
+    if (cond1.matchCase !== cond2.matchCase) {
+      return false;
+    }
 
-    if (cond1.compareToOtherFieldName !== cond2.compareToOtherFieldName)
-        return false;
+    if (cond1.compareToOtherFieldName !== cond2.compareToOtherFieldName) {
+      return false;
+    }
 
-    if (cond1.booleanOr !== cond2.booleanOr)
-        return false;
+    if (cond1.booleanOr !== cond2.booleanOr) {
+      return false;
+    }
 
-    if (cond1.not !== cond2.not)
-        return false;
+    if (cond1.not !== cond2.not) {
+      return false;
+    }
 
     return true;
   }
@@ -370,35 +387,36 @@ export class ViewConditionInfo implements ConditionInfo {
   // Called by ECH only
   toString(isFirstCond: boolean, translation: { translate: (key: string) => string }): string {
     let valueTextMap: ValueToText[] = [
-          {value: ConditionCriteria.GreaterThan, text: "FTT_Greater"},
-          {value: ConditionCriteria.LessThan, text: "FTT_Less"},
-          {value: ConditionCriteria.GreaterThanOrEqualTo, text: "FTT_GreaterEqual"},
-          {value: ConditionCriteria.LessThanOrEqualTo, text: "FTT_LessEqual"},
-          {value: ConditionCriteria.EqualTo, text: "FTT_Equal"},
-          {value: ConditionCriteria.NotEqualTo, text: "FTT_NotEqual"},
-          {value: ConditionCriteria.Contains, text: "FTT_Contain"},
-          {value: ConditionCriteria.BeginsWith, text: "FTT_StartWith"},
-          {value: ConditionCriteria.EndsWith, text: "FTT_EndWith"},
-          {value: ConditionCriteria.Between, text: "FTT_Between"},
-          {value: ConditionCriteria.None, text: "FTT_None"},
+      {value: ConditionCriteria.GreaterThan, text: "FTT_Greater"},
+      {value: ConditionCriteria.LessThan, text: "FTT_Less"},
+      {value: ConditionCriteria.GreaterThanOrEqualTo, text: "FTT_GreaterEqual"},
+      {value: ConditionCriteria.LessThanOrEqualTo, text: "FTT_LessEqual"},
+      {value: ConditionCriteria.EqualTo, text: "FTT_Equal"},
+      {value: ConditionCriteria.NotEqualTo, text: "FTT_NotEqual"},
+      {value: ConditionCriteria.Contains, text: "FTT_Contain"},
+      {value: ConditionCriteria.BeginsWith, text: "FTT_StartWith"},
+      {value: ConditionCriteria.EndsWith, text: "FTT_EndWith"},
+      {value: ConditionCriteria.Between, text: "FTT_Between"},
+      {value: ConditionCriteria.None, text: "FTT_None"},
     ];
     let key = "";
     let text = isFirstCond ? "" : (this.booleanOr ? " OR " : " AND ");
 
-    if (this.criteria == ConditionCriteria.Contains && this.not)
-        key = "FTT_NotContain";
-    else if (this.criteria == ConditionCriteria.Between && this.not)
-        key = "FTT_NotBetween";
-    else if (this.criteria == ConditionCriteria.IsAssigned && !this.not)
-        key = "FTT_NotEmpty";
-    else if (this.criteria == ConditionCriteria.IsAssigned && this.not)
-        key = "FTT_Empty";
-    else if (this.criteria == ConditionCriteria.EqualTo && this.value === false)
-        key = "FTT_IsFalse";
-    else if (this.criteria == ConditionCriteria.EqualTo && this.value === true)
-        key = "FTT_IsTrue";
-    else 
-        key = ValueToText.lookupValueText(valueTextMap, this.criteria);
+    if (this.criteria == ConditionCriteria.Contains && this.not) {
+      key = "FTT_NotContain";
+    } else if (this.criteria == ConditionCriteria.Between && this.not) {
+      key = "FTT_NotBetween";
+    } else if (this.criteria == ConditionCriteria.IsAssigned && !this.not) {
+      key = "FTT_NotEmpty";
+    } else if (this.criteria == ConditionCriteria.IsAssigned && this.not) {
+      key = "FTT_Empty";
+    } else if (this.criteria == ConditionCriteria.EqualTo && this.value === false) {
+      key = "FTT_IsFalse";
+    } else if (this.criteria == ConditionCriteria.EqualTo && this.value === true) {
+      key = "FTT_IsTrue";
+    } else {
+      key = ValueToText.lookupValueText(valueTextMap, this.criteria);
+    }
 
     if (key && translation) {
       // format could be: "[[fieldName]] is between [[value]] and [[value2]]"
@@ -415,7 +433,9 @@ export class ViewConditionInfo implements ConditionInfo {
         value = "";
         if (this.setOfValues.length > 0) {
           for (let i = 0; i < this.setOfValues.length; i++) {
-            if (i > 0) value += ", ";
+            if (i > 0) {
+              value += ", ";
+            }
             value += this.setOfValues[i];
           }
         } else if (translation) {
@@ -608,31 +628,36 @@ export class ViewInfo {
 
     this.defaultNumberFormat = "V8"; // when we don't have a format to use, fall back on this.  Note that if using any local-specific formatting on columns, need to change this too
 
-    if (!this.descriptionOrNameFieldName)
-        this.descriptionOrNameFieldName = "description";
+    if (!this.descriptionOrNameFieldName) {
+      this.descriptionOrNameFieldName = "description";
+    }
 
     this.grandTotalRowInfo = grandTotalRowInfo;
   }
 
   static sortsMatch(sorts1: ViewSortInfo[], sorts2: ViewSortInfo[]): boolean {
-    if (sorts1.length !== sorts2.length)
-        return false;
+    if (sorts1.length !== sorts2.length) {
+      return false;
+    }
 
     for (let ix = 0; ix < sorts1.length; ++ix) {
-      if (!ViewSortInfo.sortsMatch(sorts1[ix], sorts2[ix]))
-          return false;
+      if (!ViewSortInfo.sortsMatch(sorts1[ix], sorts2[ix])) {
+        return false;
+      }
     }
 
     return true;
   }
 
   static conditionsMatch(conditions1: ViewConditionInfo[], conditions2: ViewConditionInfo[]): boolean {
-    if (conditions1.length !== conditions2.length)
-        return false;
+    if (conditions1.length !== conditions2.length) {
+      return false;
+    }
 
     for (let ix = 0; ix < conditions1.length; ++ix) {
-      if (!ViewConditionInfo.conditionsMatch(conditions1[ix], conditions2[ix]))
-          return false;
+      if (!ViewConditionInfo.conditionsMatch(conditions1[ix], conditions2[ix])) {
+        return false;
+      }
     }
 
     return true;
@@ -643,8 +668,9 @@ export class ViewInfo {
     vi.type = type;
     vi.name = name;
     vi.id = id;
-    if (key) 
-       vi.key = key;
+    if (key) {
+      vi.key = key;
+    }
 
     return vi;
   }
@@ -686,10 +712,12 @@ export class ViewInfo {
         const c3 = new ViewConditionInfo(t3.recTypeId, t3.fieldName, t3.fieldDisplayName, t3.dataType);
         Object.assign(c3, t3);
         // fix broken conditions
-        if (c3.setOfValues === undefined)
-            c3.setOfValues = [];
-        if (c3["setOfValuesSourceType"])
-            delete c3["setOfValuesSourceType"];
+        if (c3.setOfValues === undefined) {
+          c3.setOfValues = [];
+        }
+        if (c3["setOfValuesSourceType"]) {
+          delete c3["setOfValuesSourceType"];
+        }
 
         tmp3.push(c3);
       });
@@ -718,8 +746,9 @@ export class ViewInfo {
     let groupCount = 0;
 
     for (let ix = 0; ix < this.sorts.length; ++ix) {
-      if (this.sorts[ix].grouping !== GroupMode.None)
-          groupCount = ix + 1;
+      if (this.sorts[ix].grouping !== GroupMode.None) {
+        groupCount = ix + 1;
+      }
     }
 
     return groupCount;
@@ -729,8 +758,9 @@ export class ViewInfo {
     let groupCount = 0;
 
     for (const sort of this.sorts) {
-      if (sort.grouping !== GroupMode.None)
-          groupCount++;
+      if (sort.grouping !== GroupMode.None) {
+        groupCount++;
+      }
     }
 
     return groupCount;

@@ -1,0 +1,14 @@
+@if (isVisible()) {
+  <div class="focus-bar" [class.focus-mode]="isFocusMode()" [class.creation-mode]="isCreationMode()">
+    <span class="focus-label">
+      @if (hasSubFocus() && parentLabel()) {
+        <button class="breadcrumb-parent" (click)="onNavigateToParent()">{{ parentLabel() }}</button>
+        <span class="breadcrumb-separator">›</span>
+        <span class="breadcrumb-current">{{ barLabel() }}</span>
+      } @else {
+        {{ barLabel() }}
+      }
+    </span>
+    <button class="focus-close-btn" (click)="onClose()" aria-label="Exit focus mode">Close</button>
+  </div>
+}

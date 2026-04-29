@@ -1,19 +1,15 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import {
-  AnnotationGroup,
   AnnotationGroupType,
   DescriptionByTakeoffIds,
   TakeOffIdsByDrawingId,
   UnlinkTakeoffId,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { ANNOTATIONS_BASE_URI } from '@hcworkspace/shared/estimating/annotations/tokens';
-import { AnnotationsConfig } from '../config/annotations.config';
 import { AnnotationsService } from './annotations.service';
 
 describe('AnnotationsService', () => {
-  const config: AnnotationsConfig = <any>{};
-
   const annotationsBaseUri = 'http://annotations.service/annotationservice';
 
   beforeEach(() =>
@@ -22,7 +18,6 @@ describe('AnnotationsService', () => {
       providers: [
         AnnotationsService,
         { provide: ANNOTATIONS_BASE_URI, useValue: annotationsBaseUri },
-        { provide: AnnotationsConfig, useFactory: () => config },
       ],
     })
   );

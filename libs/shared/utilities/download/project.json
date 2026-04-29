@@ -10,7 +10,8 @@
       "executor": "@nx/jest:jest",
       "outputs": ["{workspaceRoot}/testreports/shared-utilities-download"],
       "options": {
-        "jestConfig": "libs/shared/utilities/download/jest.config.ts"
+        "jestConfig": "libs/shared/utilities/download/jest.config.ts",
+        "tsConfig": "libs/shared/utilities/download/tsconfig.spec.json"
       }
     }
   }

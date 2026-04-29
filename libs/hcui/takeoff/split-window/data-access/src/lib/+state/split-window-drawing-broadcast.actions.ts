@@ -7,6 +7,7 @@ import {
   TakeoffAnnotationGroup,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { createAction, props } from '@ngrx/store';
 import { UpdateTakeoffSagaRequest } from 'libs/hcui/takeoff/orchestrator/model/src/lib/models/update-takeoff-saga-request';
 
@@ -50,6 +51,7 @@ export const broadcastSetActiveTakeoff = createAction(
     itemDescription: string;
     isAssembly: boolean;
     mode: TakeoffMode;
+    isTwoStageCommit?: boolean;
   }) => ({ payload })
 );
 
@@ -168,17 +170,17 @@ export const broadcastDeleteTakeoffSuccess = createAction(
   props<{ annotationGroupIdList: string[] }>()
 );
 
-export const broadcastUpdateTakeoffByScaleChange = createAction(
-  '[Split Window Drawing Broadcast] Update Takeoff By Scale Change',
-  props<{ estimateId: string; scale: Scale; drawingId: string; scaleMultiplier: number }>()
+export const broadcastScaleChangeInProgress = createAction(
+  '[Split Window Drawing Broadcast] Scale Change In Progress',
+  props<{ newScale: Scale; drawing: Drawing; scaleMultiplierRatio: number }>()
 );
 
-export const broadcastUpdateTakeoffByScaleChangeSuccess = createAction(
+export const broadcastScaleChangeSuccess = createAction(
   '[Split Window Drawing Broadcast] Update Takeoff By Scale Change Success',
   props<{ drawingId: string; newScale: Scale }>()
 );
 
-export const broadcastUpdateTakeoffByScaleChangeFailed = createAction(
+export const broadcastScaleChangeFailed = createAction(
   '[Split Window Drawing Broadcast] Update Takeoff By Scale Change Failed',
   props<{ drawingId: string }>()
 );
@@ -224,10 +226,10 @@ export const SplitWindowBroadcastActions = {
   broadcastUnlinkLineItemAnnotationSuccess,
   broadcastLinkLineItemAnnotationSuccess,
   broadcastDeleteTakeoffSuccess,
-  broadcastUpdateTakeoffByScaleChange,
   broadcastUpdateTakeoffSuccess,
-  broadcastUpdateTakeoffByScaleChangeSuccess,
-  broadcastUpdateTakeoffByScaleChangeFailed,
   broadcastCommitGraphicalTakeoff,
   broadcastEditTypicalSuccess,
+  broadcastScaleChangeInProgress,
+  broadcastScaleChangeSuccess,
+  broadcastScaleChangeFailed,
 };

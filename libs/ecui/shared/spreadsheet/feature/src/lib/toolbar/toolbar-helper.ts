@@ -1,3 +1,4 @@
+import { signal } from "@angular/core";
 import { TranslocoService } from "@jsverse/transloco";
 import { CommandRouter, CommandState, FindCommandNames, ViewSelection } from "@hcworkspace/ecui/ui-common";
 import { UndoRedoStack } from "@hcworkspace/ecui/utils-common";
@@ -10,28 +11,45 @@ export class ToolbarItem {
   disabled: boolean = false;
   checked: boolean = false;
   toolTip: string = "";
+  readonly isSeparator = signal(false);
+  pressedIcon: string;
   constructor(
-    public id: string, 
-    public icon: string, 
-    public cmdName: string, 
+    public id: string,
+    public icon: string,
+    public cmdName: string,
     public isSvgIcon = false,
     public isCheckable = false) {
+  }
+
+  static createSeparator(id: string): ToolbarItem {
+    const toolbarItem = new ToolbarItem(id, '', '');
+    toolbarItem.isSeparator.set(true);
+    return toolbarItem;
+  }
+
+  withPressedIcon(pressedIcon: string): ToolbarItem {
+    this.pressedIcon = pressedIcon;
+    return this;
   }
 }
 
 export class ToolbarHelper {
-  protected readonly _items: ToolbarItem[];
+  protected readonly toolbarItems: ToolbarItem[];
   readonly findItems: ToolbarItem[];
   readonly findItem: ToolbarItem;
 
   findTextInputPlaceHolder: string;
 
-  get items() { return this._items.filter(it => it.visible) }
-  set items(elems: ToolbarItem[]) { this._items.clear(); elems.forEach(elem => this._items.push(elem)); }
+  get items() {
+    return this.toolbarItems.filter(it => it.visible)
+  }
+  set items(elems: ToolbarItem[]) {
+    this.toolbarItems.clear(); elems.forEach(elem => this.toolbarItems.push(elem));
+  }
 
   constructor(public translation: TranslocoService, items: ToolbarItem[] = []) {
 
-    this._items = items;
+    this.toolbarItems = items;
 
     this.findItem = new ToolbarItem('find', 'search', FindCommandNames.ToggleFind);
     this.findItem.toolTip = ToolbarHelper.commandToToolTip(this.translation, this.findItem.cmdName);
@@ -51,75 +69,82 @@ export class ToolbarHelper {
   }
 
   updateTooltips(selection: ViewSelection, clipboard: SpreadsheetClipboard, undoRedoStack: UndoRedoStack) {
-      this.findItem.toolTip = ToolbarHelper.commandToToolTip(this.translation, this.findItem.cmdName);
-      this.findTextInputPlaceHolder = this.translation.translate("commands.placeholders.find.FindTextInput");
+    this.findItem.toolTip = ToolbarHelper.commandToToolTip(this.translation, this.findItem.cmdName);
+    this.findTextInputPlaceHolder = this.translation.translate("commands.placeholders.find.FindTextInput");
 
-      this._items.forEach(item => item.toolTip = ToolbarHelper.commandToToolTip(this.translation, item.cmdName));
-      
-      if (!selection) {
-          return;
+    this.toolbarItems.forEach(item => {
+      if (item.isSeparator()) {
+        return;
       }
 
-      if (selection) {
-          const selectionCommands = ['cut', 'copy'];
-          selectionCommands.forEach(id => {
-              const item = this.getItem(id);
-              if (item) {
-                if (selection.isSingleCell || selection.isBlockSelection) {
-                    item.toolTip = ToolbarHelper.commandToToolTip(this.translation, item.cmdName, (selection.isSingleCell ? "Cell" : "Cells"));
-                } else if (selection.isRowSelection) {
-                    item.toolTip = ToolbarHelper.commandToToolTip(this.translation, item.cmdName, (selection.isSingleRowSelection ? "Row" : "Rows"));
-                }
-              }
-          });
-      }
+      item.toolTip = ToolbarHelper.commandToToolTip(this.translation, item.cmdName);
+    });
 
-      if (undoRedoStack) {
-          const undoRedoCommands = ['undo', 'redo'];
-          undoRedoCommands.forEach(id => {
-              const redo = id == "redo";
-              const item = this.getItem(id);
-              if (item) {
-                const tip = redo ? undoRedoStack.nextRedoActionToolTip : undoRedoStack.nextUndoActionToolTip;
-                item.toolTip = ToolbarHelper.commandToToolTip(this.translation, item.cmdName) + " " + tip;
-              }
-          });
-      }
+    if (!selection) {
+      return;
+    }
 
-      if (clipboard && ! clipboard.isEmpty) {
-          let id = "paste";
-          let cmdName = "spreadsheetRowCell.ClipboardPaste";
-          const item = this.getItem(id);
-          if (item) {
-            if (clipboard.containsRowData) {
-                const clipRows = clipboard.getRows();
-                item.toolTip = ToolbarHelper.commandToToolTip(this.translation, cmdName, (clipRows.length == 1 ? "Row" :"Rows"));      
-            } else if (clipboard.containsCellData || clipboard.containsRawText) {
-                const clipCells = clipboard.getCells();
-                item.toolTip = ToolbarHelper.commandToToolTip(this.translation, cmdName, "Cell");      
-            }
+    if (selection) {
+      const selectionCommands = ['cut', 'copy'];
+      selectionCommands.forEach(id => {
+        const item = this.getItem(id);
+        if (item) {
+          if (selection.isSingleCell || selection.isBlockSelection) {
+            item.toolTip = ToolbarHelper.commandToToolTip(this.translation, item.cmdName, (selection.isSingleCell ? "Cell" : "Cells"));
+          } else if (selection.isRowSelection) {
+            item.toolTip = ToolbarHelper.commandToToolTip(this.translation, item.cmdName, (selection.isSingleRowSelection ? "Row" : "Rows"));
           }
+        }
+      });
+    }
+
+    if (undoRedoStack) {
+      const undoRedoCommands = ['undo', 'redo'];
+      undoRedoCommands.forEach(id => {
+        const redo = id == "redo";
+        const item = this.getItem(id);
+        if (item) {
+          const tip = redo ? undoRedoStack.nextRedoActionToolTip : undoRedoStack.nextUndoActionToolTip;
+          item.toolTip = ToolbarHelper.commandToToolTip(this.translation, item.cmdName) + " " + tip;
+        }
+      });
+    }
+
+    if (clipboard && ! clipboard.isEmpty) {
+      let id = "paste";
+      let cmdName = "spreadsheetRowCell.ClipboardPaste";
+      const item = this.getItem(id);
+      if (item) {
+        if (clipboard.containsRowData) {
+          const clipRows = clipboard.getRows();
+          item.toolTip = ToolbarHelper.commandToToolTip(this.translation, cmdName, (clipRows.length == 1 ? "Row" : "Rows"));
+        } else if (clipboard.containsCellData || clipboard.containsRawText) {
+          const clipCells = clipboard.getCells();
+          item.toolTip = ToolbarHelper.commandToToolTip(this.translation, cmdName, "Cell");
+        }
       }
+    }
   }
 
   public getItem(id: string) {
-    return this._items.find(it => it.id === id);
+    return this.toolbarItems.find(it => it.id === id);
   }
 
   private getItemByCmdName(cmdName: string) {
-    return this._items.find(it => it.cmdName === cmdName);
+    return this.toolbarItems.find(it => it.cmdName === cmdName);
   }
 
   updateFromCommandState(cmdName: string, cmdState: CommandState) {
     const item = this.getItemByCmdName(cmdName);
     if (item) {
-      if (cmdState.toolTipOverride)
+      if (cmdState.toolTipOverride) {
         item.toolTip = cmdState.toolTipOverride;
+      }
 
       item.disabled = cmdState.isDisabled;
       // TODO
       //item.visible = ! cmdState.isHidden;
-      
+
       if (item.isCheckable) {
         item.checked = cmdState.isChecked;
       }
@@ -135,8 +160,9 @@ export class ToolbarHelper {
 
   static commandToLabel(translation: TranslocoService, cmdName: string, extra?: string): string {
     let tkey = "commands.labels." + cmdName;
-    if (extra)
+    if (extra) {
       tkey += "." + extra;
+    }
 
     let translated = translation.translate(tkey);
     let found = translated && translated != tkey;
@@ -150,8 +176,9 @@ export class ToolbarHelper {
 
   static commandToToolTip(translation: TranslocoService, cmdName: string, extra?: string): string {
     let tkey = "commands.labels." + cmdName;
-    if (extra)
+    if (extra) {
       tkey += "." + extra;
+    }
 
     let translated = translation.translate(tkey);
     let found = translated && translated != tkey;
@@ -180,78 +207,80 @@ export class ToolbarHelper {
     state.menuLabelOverride = ToolbarHelper.commandToLabel(translation, state.cmdName, extra);
   }
 
-  }
+}
 
 export class UndoRedoToolbarHelper extends ToolbarHelper {
 
-    //toolbarHelper: ToolbarHelper;
-    undoRedoStack: UndoRedoStack;
-    commandRouter: CommandRouter;
-    undoRedoActiveEntryChangedSubject: Subscription;
+  //toolbarHelper: ToolbarHelper;
+  undoRedoStack: UndoRedoStack;
+  commandRouter: CommandRouter;
+  undoRedoActiveEntryChangedSubject: Subscription;
 
-    constructor(public translation: TranslocoService, items: ToolbarItem[] = []) {
-        super(translation, items);
-        this._items.clear();
-        this._items.push(new ToolbarItem('undo', 'undo', SpreadsheetRowCellCommandNames.Undo));
-        this._items.push(new ToolbarItem('redo', 'redo', SpreadsheetRowCellCommandNames.Redo));        
+  constructor(public translation: TranslocoService, items: ToolbarItem[] = []) {
+    super(translation, items);
+    this.toolbarItems.clear();
+    this.toolbarItems.push(new ToolbarItem('undo', 'undo', SpreadsheetRowCellCommandNames.Undo));
+    this.toolbarItems.push(new ToolbarItem('redo', 'redo', SpreadsheetRowCellCommandNames.Redo));
+  }
+
+  destroy() {
+    if (this.undoRedoActiveEntryChangedSubject) {
+      this.undoRedoActiveEntryChangedSubject.unsubscribe();
+    }
+  }
+
+  setUndoRedoStack(undoRedoStack: UndoRedoStack) {
+    this.undoRedoStack = undoRedoStack;
+    if (undoRedoStack) {
+      this.undoRedoActiveEntryChangedSubject = this.undoRedoStack.activeEntryChanged.subscribe(() => this.refreshUndoRedoButtons());
+    }
+  }
+
+  setCommandRouter(commandRouter: CommandRouter) {
+    this.commandRouter = commandRouter;
+    this.refreshUndoRedoButtons();
+  }
+
+  private refreshUndoRedoButtons() {
+    this.queryUndoRedo(false);
+    this.queryUndoRedo(true);
+    this.updateToolbarButtonTooltips();
+  }
+
+  onToolbarButton(buttonId: string) {
+    switch (buttonId) {
+      case "undo":
+        this.executeUndoRedo(false);
+        break;
+      case "redo":
+        this.executeUndoRedo(true);
+        break;
+    }
+  }
+
+  executeUndoRedo(redo: boolean) {
+    let executed = false;
+    if (this.commandRouter && this.queryUndoRedo(redo)) {
+      executed = this.commandRouter.execute(redo ? SpreadsheetRowCellCommandNames.Redo : SpreadsheetRowCellCommandNames.Undo);
     }
 
-    destroy() {
-      if (this.undoRedoActiveEntryChangedSubject)
-          this.undoRedoActiveEntryChangedSubject.unsubscribe();
+    return executed;
+  }
+
+  queryUndoRedo(redo: boolean): boolean {
+    const cmdName = redo ? SpreadsheetRowCellCommandNames.Redo : SpreadsheetRowCellCommandNames.Undo
+    const commandState = new CommandState();
+    const canDo = this.commandRouter ? this.commandRouter.query(cmdName, commandState) : false;
+
+    if (commandState) {
+      commandState.isDisabled = ! canDo; // should not actually bneed this, but in case someone is sloppy in a query handler
+      this.updateFromCommandState(cmdName, commandState);
     }
 
-    setUndoRedoStack(undoRedoStack: UndoRedoStack) {
-      this.undoRedoStack = undoRedoStack;
-      if (undoRedoStack) {
-        this.undoRedoActiveEntryChangedSubject = this.undoRedoStack.activeEntryChanged.subscribe(() => this.refreshUndoRedoButtons());   
-      }
-    }
+    return canDo;
+  }
 
-    setCommandRouter(commandRouter: CommandRouter) {
-      this.commandRouter = commandRouter;
-      this.refreshUndoRedoButtons();
-    }
-
-    private refreshUndoRedoButtons() {
-      this.queryUndoRedo(false); 
-      this.queryUndoRedo(true);   
-      this.updateToolbarButtonTooltips(); 
-    }
-
-    onToolbarButton(buttonId: string) {
-      switch (buttonId) {
-        case "undo":
-          this.executeUndoRedo(false);
-          break;
-        case "redo":
-          this.executeUndoRedo(true);
-          break;
-      }
-    }
-
-    executeUndoRedo(redo: boolean) {
-      let executed = false;
-      if (this.commandRouter && this.queryUndoRedo(redo))
-        executed = this.commandRouter.execute(redo ? SpreadsheetRowCellCommandNames.Redo : SpreadsheetRowCellCommandNames.Undo);
-
-        return executed;
-    }
-
-    queryUndoRedo(redo: boolean): boolean {
-      const cmdName = redo ? SpreadsheetRowCellCommandNames.Redo: SpreadsheetRowCellCommandNames.Undo
-      const commandState = new CommandState();
-      const canDo = this.commandRouter ? this.commandRouter.query(cmdName, commandState) : false;
-      
-      if (commandState) {
-        commandState.isDisabled = ! canDo; // should not actually bneed this, but in case someone is sloppy in a query handler
-        this.updateFromCommandState(cmdName, commandState);
-      }
-
-      return canDo;
-    }
-
-    updateToolbarButtonTooltips() {
-      this.updateTooltips(undefined, undefined, this.undoRedoStack);
-    }
+  updateToolbarButtonTooltips() {
+    this.updateTooltips(undefined, undefined, this.undoRedoStack);
+  }
 }

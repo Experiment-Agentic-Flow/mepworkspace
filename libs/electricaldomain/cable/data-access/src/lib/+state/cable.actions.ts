@@ -3,10 +3,6 @@ import { ApplyResponse, ElectricalConnectionType, MaxDisconnectionTimeMode } fro
 import { AllowanceType, CableConfig, CableEntity, CableEuroClassification, CableEuroClassificationOptions, CableLength, CableType, ConduitTrunkingMaterial, Cpc, EuroClass, GenericCpcConductor, GroupingArrangement,
     InstallationMethod, ReducedNeutral, SeparateCpcConductor, ViewCable} from './cable.models';
 
-export const getBulkCables = createAction('[Get Bulk Cables]', props<{ projectId: string }>());
-export const getBulkCablesSuccess = createAction('[Get Bulk Cables] Success', props<{ cables: CableEntity[] }>());
-export const getBulkCablesFailure = createAction('[Get Bulk Cables] Failure', props<{ error: any }>());
-
 export const getCableOptions = createAction('[Get Cable Options]', props<{projectId: string, cableId: string}>());
 export const getCableOptionsSuccess = createAction('[Get Cable Options] Success', props<{projectId: string, cableId: string, cable: CableEntity}>());
 export const getCableOptionsFailure = createAction('[Get Cable Options] Failure', props<{error: any}>());

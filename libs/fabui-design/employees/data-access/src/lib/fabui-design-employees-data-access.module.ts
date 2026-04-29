@@ -12,21 +12,18 @@ import { EmployeesDataAccessConfig } from './config/employees.config';
 @NgModule({
   imports: [
     CommonModule,
-    StoreModule.forFeature(
-      fromEmployees.EMPLOYEES_FEATURE_KEY,
-      fromEmployees.employeesReducer
-    ),
+    StoreModule.forFeature(fromEmployees.EMPLOYEES_FEATURE_KEY, fromEmployees.employeesReducer),
     EffectsModule.forFeature([EmployeesEffects]),
     BrowserModule,
-    HttpClientModule
+    HttpClientModule,
   ],
   providers: [EmployeesFacade],
 })
 export class FabuiEmployeesDataAccessModule {
-    static forRoot(config: EmployeesDataAccessConfig): ModuleWithProviders<FabuiEmployeesDataAccessModule> {
-      return {
-        ngModule: FabuiEmployeesDataAccessModule,
-        providers: [{ provide: EmployeesDataAccessConfig, useValue: config }]
-      };
-    }
+  static forRoot(config: EmployeesDataAccessConfig): ModuleWithProviders<FabuiEmployeesDataAccessModule> {
+    return {
+      ngModule: FabuiEmployeesDataAccessModule,
+      providers: [{ provide: EmployeesDataAccessConfig, useValue: config }],
+    };
+  }
 }

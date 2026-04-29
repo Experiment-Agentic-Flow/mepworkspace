@@ -84,3 +84,19 @@
     (acceptAllClicked)="onAcceptAllSanitizedItemsClicked()"
   ></mep-sanitized-items-notification>
 </ng-template>
+
+<ng-template #importDropdownTemplate>
+  <dx-drop-down-button
+    id="importDropdownButton"
+    class="content-list-import-dropdown"
+    [items]="importDropdownItems()"
+    [text]="importDropdownButtonText"
+    [disabled]="isListManagementDisabledSignal()"
+    displayExpr="text"
+    keyExpr="id"
+    [showArrowIcon]="true"
+    [useSelectMode]="false"
+    [stylingMode]="'outlined'"
+    (onItemClick)="onImportOptionClicked($event.itemData)"
+  ></dx-drop-down-button>
+</ng-template>

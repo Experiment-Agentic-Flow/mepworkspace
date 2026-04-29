@@ -67,6 +67,7 @@ import {
   StateService as SharedAnnonationsDataAccessStateServiceInterface,
   SharedAnnotationsDataAccessModule,
 } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { SharedEstimatingDrawingCompareDataAccessModule } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
 import { StateService as SharedAnnotationsStateServiceInterface } from '@hcworkspace/shared/estimating/annotations/feature';
 import { SharedEstimatingAttachmentsFeatureModule } from '@hcworkspace/shared/estimating/attachments/feature';
 import { SharedAutocountDataAccessModule } from '@hcworkspace/shared/estimating/autocount/data-access';
@@ -101,6 +102,8 @@ import { SharedDrawingsDataAccessModule } from '@hcworkspace/shared/estimating/d
 import { provideIndustriesConfig } from '@hcworkspace/shared/estimating/industries/api';
 import { SharedSchedulesDataAccessModule } from '@hcworkspace/shared/estimating/schedules/data-access';
 import { SharedUserCompanySettingsDataAccessModule } from '@hcworkspace/shared/estimating/user-company-settings/data-access';
+import { SharedEstimatingGridViewsDataAccessModule, GRID_VIEWS_CONFIG, GridViewsConfig } from '@hcworkspace/shared/estimating/grid-views/data-access';
+import { ENVIRONMENT_APPLICATION_ID } from '@hcworkspace/shared/platform/tokens';
 
 import {
   StateService as FavoriteListsFeatureStateServiceInterface,
@@ -124,7 +127,7 @@ import {
   SharedLegacyUtilsCommonModule,
   StateService as UtilsCommonStateServiceInterface,
 } from '@hcworkspace/shared/legacy/utils-common';
-import { SharedPlatformGainsightUtilModule } from '@hcworkspace/shared/platform/gainsight/util';
+import { AptrinsicService, SharedPlatformGainsightUtilModule } from '@hcworkspace/shared/platform/gainsight/util';
 import { SharedPlatformLogrocketDataAccessModule } from '@hcworkspace/shared/platform/logrocket/data-access';
 import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { SharedMepLicenseFeatureModule } from '@hcworkspace/shared/platform/mep-license/feature';
@@ -145,8 +148,6 @@ import { SharedUserSettingsDataAccessModule } from '@hcworkspace/shared/platform
 import { LOGGER_CONFIG } from '@hcworkspace/shared/utilities/logger';
 import { HcuiTakeoffEstimateFeatureModule } from '@hcworkspace/takeoff/estimate/feature';
 
-import { featureScopeFactory as bidBreakdownFeatureScopeFactory } from '@hcworkspace/hcui/bid-breakdowns/feature';
-import { DrawingsEffects, handleScaleChangeRequested } from '@hcworkspace/hcui/drawings/data-access';
 import { HcuiTakeoffSummaryDataAccessModule } from '@hcworkspace/hcui/takeoff/summary/data-access';
 import { ConnectionInterruptedComponent } from '@hcworkspace/shared/application/network/feature';
 import { provideAssembliesListDeletionHandler } from '@hcworkspace/shared/estimating/content/assembly-library/feature';
@@ -160,11 +161,11 @@ import {
   HcuiTakeoffOrchestratorDataAccessModule,
   TakeoffOrchestratorDataAccessStateServiceInterface,
 } from '@hcworkspace/takeoff/orchestrator/data-access';
-import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoScope, provideTransloco } from '@jsverse/transloco';
+import { TranslocoModule, provideTransloco } from '@jsverse/transloco';
 import { TranslocoLocaleModule, provideTranslocoLocale } from '@jsverse/transloco-locale';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
-import { Action, Store, StoreModule } from '@ngrx/store';
+import { Action, StoreModule } from '@ngrx/store';
 import { provideStoreDevtools } from '@ngrx/store-devtools';
 import { DxMenuModule, DxPopoverModule, DxTooltipModule } from 'devextreme-angular';
 import LogRocket from 'logrocket';
@@ -182,7 +183,7 @@ import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { McaaUserSettingComponent } from './mcaa-user-setting/mcaa-user-setting.component';
 import { MenuConfigFactory } from './menu/menu-config-factory';
-import { annotationsConfig } from './module-configs/annotations.config';
+import { drawingCompareServiceConfig } from './module-configs/drawing-compare-service.config';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
 import { attachmentsConfig } from './module-configs/attachments.config';
 import { estimatesConfig } from './module-configs/estimates.config';
@@ -233,6 +234,7 @@ import { ViewsDataAccessStateService } from './module-services/views-data-access
 import { NavigationService } from './services/navigation.service';
 import { stateSanitizer } from './stateSanitizer';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
+import { provideUserProfileConfig, UserProfileConfig } from '@hcworkspace/shared/user-profile/api';
 
 const providers: EnvironmentProviders | Provider = [
   {
@@ -249,29 +251,34 @@ const providers: EnvironmentProviders | Provider = [
   },
   {
     provide: LOGGER_CONFIG,
-    useFactory: () => ({
-      error: (message: string, err?: any, extra?: Record<string, string | boolean | number>) => {
-        try {
-          if (err instanceof Error) {
-            err.name = message;
-          } else if (err) {
-            err = new Error(JSON.stringify(err));
-            err.name = message;
-          } else {
-            err = new Error(message);
+    useFactory: () => {
+      const aptrinsicService = inject(AptrinsicService);
+
+      return {
+        error: (message: string, err?: any, extra?: Record<string, string | boolean | number>) => {
+          try {
+            if (err instanceof Error) {
+              err.name = message;
+            } else if (err) {
+              err = new Error(JSON.stringify(err));
+              err.name = message;
+            } else {
+              err = new Error(message);
+            }
+
+            console.error(message, err, extra);
+
+            LogRocket.captureException(err, { extra });
+          } catch (e) {
+            console.error(e);
           }
-
-          console.error(message, err, extra);
-
-          LogRocket.captureException(err, { extra });
-        } catch (e) {
-          console.error(e);
-        }
-      },
-      track: (eventName: string, properties: Record<string, any>) => {
-        LogRocket.track(eventName, properties);
-      },
-    }),
+        },
+        track: (eventName: string, properties: Record<string, any>) => {
+          LogRocket.track(eventName, properties);
+          aptrinsicService.aptrinsicTrack(eventName, properties);
+        },
+      };
+    },
   },
   { provide: TakeoffFavoritesFeatureStateServiceInterface, useExisting: TakeoffFavoritesFeatureStateService },
   { provide: TakeoffEstimateAssembliesStateServiceInterface, useExisting: TakeoffEstimateAssembliesStateService },
@@ -327,8 +334,9 @@ const providers: EnvironmentProviders | Provider = [
       feature_ai_scales: computed(
         () => !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffScales')()
       ),
-      feature_ai_symbol_suggestion: computed(
-        () => !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AISymbolSuggestion')()
+      feature_ai_symbol_library: computed(
+        () =>
+          !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffCompanyAILibrary')()
       ),
       feature_ai_rename: computed(
         () => !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_ExtractDrawingTitleBlockInfo')()
@@ -343,19 +351,8 @@ const providers: EnvironmentProviders | Provider = [
   }),
 
   provideUserCompanySettingsConfig(() => {
-    const featureFlagsApi = inject(FeatureFlagsApi);
-    const licenseApi = inject(LicenseApi);
-
-    const disableAiSymbolLibrary = computed(() =>
-      ['SUB-ACEEST-D', 'SUB-TC1ACEEST-D', 'SUB-ACEEST-MIG-D', 'SUB-ACEST-EDU', 'BN-TRM-TC1EST-ACE'].includes(
-        licenseApi.productSku()
-      )
-    );
-
-    const aiSymbolLibraryFlag = featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffCompanyAILibrary');
     return {
       feature_companyDetails: signal(env.environment.featureCompanyDetails),
-      feature_aiSymbolLibrary: computed(() => !disableAiSymbolLibrary() && aiSymbolLibraryFlag()),
     };
   }),
   {
@@ -439,24 +436,23 @@ const providers: EnvironmentProviders | Provider = [
   },
   { provide: ItemLibraryFeatureStateServiceInterface, useExisting: ItemLibraryFeatureStateService },
   provideDrawingsConfig(() => {
-    const store = inject(Store);
-
+    // Presence of `delegateScaleChangeHandling` is used as a boolean flag by DrawingsConfigService.
+    // Provide a no-op to indicate delegation is configured without dispatching actions.
     return {
-      get handleScaleChange() {
-        return (scale, drawingId, estimateId, multiplier) => {
-          store.dispatch(
-            handleScaleChangeRequested({
-              newScale: scale,
-              drawingId: drawingId,
-              estimateId: estimateId,
-              scaleMultiplier: multiplier,
-            })
-          );
-        };
-      },
+      delegateScaleChangeHandling: true,
+      showSpinnerDuringScaleChange: true,
+    };
+  }),
+  provideUserProfileConfig((): UserProfileConfig => {
+    return {
+      networkUrl: signal('https://networkcommunity.trimble.com/estimation-mep-589'),
+      showMCAATokenLink: signal(true),
+      isNewUserProfileEnabled: signal(true),
     };
   }),
   provideAssembliesListDeletionHandler(),
+  { provide: GRID_VIEWS_CONFIG, useValue: { saveScope: 'user' } as GridViewsConfig },
+  { provide: ENVIRONMENT_APPLICATION_ID, useFactory: () => env.environment.applicationId },
 ];
 if (env.environment.type === 'dev') {
   providers.push(
@@ -501,6 +497,7 @@ if (env.environment.type === 'dev') {
     SharedEstimatingContentTopazDataAccessModule,
     SharedUserCompanySettingsDataAccessModule,
     HcuiBidBreakdownDataAccessModule,
+    SharedEstimatingGridViewsDataAccessModule,
     HcuiCloseoutDataAccessModule,
     HcuiCloseoutFeatureModule,
     HcuiEstimatesDataAccessModule,
@@ -521,7 +518,6 @@ if (env.environment.type === 'dev') {
       LoginOrchestrationEffects,
       MepAuthenticateEffects,
       ProjectsEffects,
-      DrawingsEffects,
     ]),
     SharedPlatformGainsightUtilModule,
     SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig),
@@ -544,7 +540,8 @@ if (env.environment.type === 'dev') {
     HcuiTakeoffSummaryDataAccessModule,
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
     SharedAutocountDataAccessModule,
-    SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),
+    SharedAnnotationsDataAccessModule,
+    SharedEstimatingDrawingCompareDataAccessModule.forRoot(drawingCompareServiceConfig),
     SharedScalesDataAccessModule.forRoot(scalesConfig),
     StoreModule.forFeature(fromOrchestration.ORCHESTRATION_FEATURE_KEY, fromOrchestration.reducer),
     SharedUserSettingsDataAccessModule.forRoot(userSettingsConfig),

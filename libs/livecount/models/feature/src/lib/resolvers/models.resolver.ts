@@ -1,11 +1,11 @@
 import { Injectable } from '@angular/core';
 import { ActivatedRouteSnapshot, Router, RouterStateSnapshot } from '@angular/router';
-import { Actions, ofType } from '@ngrx/effects';
-import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
-import { take, mapTo, filter, switchMapTo } from 'rxjs/operators';
 import * as ModelsActions from '@hcworkspace/livecount/models/data-access';
-import { merge, of, throwError, switchMap } from 'rxjs';
+import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { Actions, ofType } from '@ngrx/effects';
+import { merge, of, switchMap, throwError } from 'rxjs';
+import { filter, mapTo, switchMapTo, take } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root',
@@ -20,15 +20,12 @@ export class ModelsResolver {
 
   resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot) {
     const estimate = this.estimatesApi.selectedEstimate();
-    let includeFileDownloadURL = route.data.includeFileDownloadURL;
-    this.modelsFacade.loadModels(estimate.id, includeFileDownloadURL);
-
-    const { extras: { state: { waitForResolver } = { waitForResolver: false } } = {} } =
-      this.router.getCurrentNavigation();
-    if (!waitForResolver) return of(true);
+    const includeFileDownloadURL = route.data.includeFileDownloadURL;
+    const checkNewVersionAvailability = route.data.checkNewVersionAvailability;
+    this.modelsFacade.loadModels(estimate.id, includeFileDownloadURL, checkNewVersionAvailability);
 
     const success$ = this.actions$.pipe(
-      ofType(ModelsActions.modelsLoaded),
+      ofType(checkNewVersionAvailability ? ModelsActions.checkVersionAvailability : ModelsActions.modelsLoaded),
       switchMapTo(this.modelsFacade.modelsLoaded$),
       filter((loaded) => loaded === true),
       mapTo(true)

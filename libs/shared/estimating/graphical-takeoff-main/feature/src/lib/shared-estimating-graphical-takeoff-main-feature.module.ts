@@ -18,11 +18,11 @@ import { MeasurementSummaryComponent } from '@hcworkspace/shared/estimating/meas
 import { SharedEstimatingSymbolPointsFeatureModule } from '@hcworkspace/shared/estimating/symbol-points/feature';
 import { SharedUserInterfaceDirectivesModule } from '@hcworkspace/shared/user-interface/directives';
 import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/user-interface/mep-infographic';
-import { SharedUserInterfaceMepSnackbarModule } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { TranslocoModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { DxPopupModule } from 'devextreme-angular';
+import { MainGraphicalTakeoffSnackbarComponent } from './components/main-graphical-takeoff-snackbar/main-graphical-takeoff-snackbar.component';
 import { MainGraphicalTakeoffComponent } from './containers/main-graphical-takeoff/main-graphical-takeoff.component';
 
 @NgModule({
@@ -43,9 +43,9 @@ import { MainGraphicalTakeoffComponent } from './containers/main-graphical-takeo
     SharedUserInterfaceDirectivesModule,
     SharedViewsFeatureModule,
     SharedUserInterfaceMepInfographicModule,
-    SharedUserInterfaceMepSnackbarModule,
     SharedStylesFeatureModule,
     SharedEstimatingGraphicalTakeoffFeatureModule,
+    MainGraphicalTakeoffSnackbarComponent,
     MeasurementSummaryComponent,
     AddEndpointComponent,
     TakeoffInProgressComponent,

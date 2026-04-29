@@ -1,0 +1,24 @@
+{
+  "name": "shared-estimating-grid-views-model",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/shared/estimating/grid-views/model/src",
+  "prefix": "mep",
+  "tags": ["scope:estimating", "type:model"],
+  "projectType": "library",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/estimating/grid-views/model/**/*.ts",
+          "libs/shared/estimating/grid-views/model/**/*.html"
+        ]
+      }
+    },
+    "generators": {
+      "@nx/angular:component": {
+        "style": "scss"
+      }
+    }
+  }
+}

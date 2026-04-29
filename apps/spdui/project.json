@@ -182,7 +182,8 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "apps/spdui/jest.config.ts"
+        "jestConfig": "apps/spdui/jest.config.ts",
+        "tsConfig": "apps/spdui/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/spdui"]
     },

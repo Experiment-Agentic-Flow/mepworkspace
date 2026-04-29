@@ -1,9 +1,11 @@
 <div class="indirect-labor-content">
   <div id="add-button-container" *transloco="let t; read: 'closeout.laborTab'">
-    <mep-header-buttons 
+    <mep-header-buttons
       buttonId="btnAddLabor"
       [buttonText]="t('indirectLaborTab.addIndirectLabor')"
-      (buttonClick)="addLabor()">
+      (buttonClick)="addLabor()"
+      [costAllocationFilter]="costAllocationFilter"
+    >
     </mep-header-buttons>
   </div>
 
@@ -11,10 +13,10 @@
     <dx-data-grid
       id="gridIndirectLabor"
       #indirectLaborGrid
-      showRowLines="true"
+      [showRowLines]="true"
       [showBorders]="true"
       [allowColumnResizing]="true"
-      columnAutoWidth="true"
+      [columnAutoWidth]="true"
     >
       <dxo-load-panel [enabled]="false"></dxo-load-panel>
       <dxo-filter-row [visible]="false" [applyFilter]="currentFilter"></dxo-filter-row>
@@ -25,60 +27,136 @@
 
       <!--Column Definitions-->
 
-      <dxi-column dataField="description" headerCellTemplate="descriptionHeader" cellTemplate="descriptionCell"
-        [allowEditing]="true" [cssClass]="'editable-cell'" width="200"
-        [editorOptions]="{ placeholder: t('laborTab.indirectLaborTab.descriptionPlaceholder') }">
-        <dxi-validation-rule
-          type="required"
-          message="{{ t('laborTab.indirectLaborTab.descriptionRequired') }}">
+      <dxi-column
+        dataField="description"
+        headerCellTemplate="descriptionHeader"
+        cellTemplate="descriptionCell"
+        [allowEditing]="true"
+        [cssClass]="'editable-cell'"
+        width="200"
+        [editorOptions]="{ placeholder: t('laborTab.indirectLaborTab.descriptionPlaceholder') }"
+      >
+        <dxi-validation-rule type="required" message="{{ t('laborTab.indirectLaborTab.descriptionRequired') }}">
         </dxi-validation-rule>
       </dxi-column>
 
-      <dxi-column dataField="hours" headerCellTemplate="hoursHeader" cellTemplate="defaultCell"
-        [allowEditing]="true" [cssClass]="'editable-cell'" [width]="70" [editorOptions]="{ step:0 }">
-
-        <dxi-validation-rule type="range" min="0.000" max="10000.000" ignoreEmptyValue="false"
-          message="{{ t('laborTab.indirectLaborTab.hoursMessage') }}"></dxi-validation-rule>
-        <dxi-validation-rule type="required" message="{{ t('laborTab.indirectLaborTab.hoursRequired') }}"></dxi-validation-rule>
+      <dxi-column
+        dataField="hours"
+        headerCellTemplate="hoursHeader"
+        cellTemplate="defaultCell"
+        [allowEditing]="true"
+        [cssClass]="'editable-cell'"
+        [width]="70"
+        [editorOptions]="{ step: 0 }"
+      >
+        <dxi-validation-rule
+          type="range"
+          min="0.000"
+          max="10000.000"
+          [ignoreEmptyValue]="false"
+          message="{{ t('laborTab.indirectLaborTab.hoursMessage') }}"
+        ></dxi-validation-rule>
+        <dxi-validation-rule
+          type="required"
+          message="{{ t('laborTab.indirectLaborTab.hoursRequired') }}"
+        ></dxi-validation-rule>
       </dxi-column>
 
-      <dxi-column dataField="cost" headerCellTemplate="costHeader" cellTemplate="precisionTwoCell" [width]="85"
-        [allowEditing]="true" [cssClass]="'editable-cell'" [allowSearch]="false"
-        [editorOptions]="{ step:0 }">
-        <dxi-validation-rule type="range" min="0.00" max="1000000000.00" ignoreEmptyValue="false"
-          message="{{ t('laborTab.costMessage') }}"></dxi-validation-rule>
-        <dxi-validation-rule type="required" message="{{ t('laborTab.indirectLaborTab.costRequired') }}"></dxi-validation-rule>
+      <dxi-column
+        dataField="cost"
+        headerCellTemplate="costHeader"
+        cellTemplate="precisionTwoCell"
+        [width]="85"
+        [allowEditing]="true"
+        [cssClass]="'editable-cell'"
+        [allowSearch]="false"
+        [editorOptions]="{ step: 0 }"
+      >
+        <dxi-validation-rule
+          type="range"
+          min="0.00"
+          max="1000000000.00"
+          [ignoreEmptyValue]="false"
+          message="{{ t('laborTab.costMessage') }}"
+        ></dxi-validation-rule>
+        <dxi-validation-rule
+          type="required"
+          message="{{ t('laborTab.indirectLaborTab.costRequired') }}"
+        ></dxi-validation-rule>
       </dxi-column>
 
-      <dxi-column dataField="burden" headerCellTemplate="burdenHeader" cellTemplate="defaultCell" [width]="100"
-        [allowEditing]="true" [cssClass]="'editable-cell'" [editorOptions]="{ step:0 }">
-        <dxi-validation-rule type="range" min="0.000" max="100.000" ignoreEmptyValue="false"
-          message="{{ t('laborTab.burdenMessage') }}"></dxi-validation-rule>
+      <dxi-column
+        dataField="burden"
+        headerCellTemplate="burdenHeader"
+        cellTemplate="defaultCell"
+        [width]="100"
+        [allowEditing]="true"
+        [cssClass]="'editable-cell'"
+        [editorOptions]="{ step: 0 }"
+      >
+        <dxi-validation-rule
+          type="range"
+          min="0.000"
+          max="100.000"
+          [ignoreEmptyValue]="false"
+          message="{{ t('laborTab.burdenMessage') }}"
+        ></dxi-validation-rule>
         <dxi-validation-rule type="required" message="{{ t('laborTab.burdenRequired') }}"></dxi-validation-rule>
       </dxi-column>
 
-      <dxi-column dataField="fringe" headerCellTemplate="fringeHeader" cellTemplate="precisionTwoCell" width="100"
-        [allowEditing]="true" [cssClass]="'editable-cell'" [editorOptions]="{ step:0 }">
-        <dxi-validation-rule type="range" min="0.00" max="1000000000.00" ignoreEmptyValue="false"
-          message="{{ t('laborTab.fringeMessage') }}"></dxi-validation-rule>
+      <dxi-column
+        dataField="fringe"
+        headerCellTemplate="fringeHeader"
+        cellTemplate="precisionTwoCell"
+        width="100"
+        [allowEditing]="true"
+        [cssClass]="'editable-cell'"
+        [editorOptions]="{ step: 0 }"
+      >
+        <dxi-validation-rule
+          type="range"
+          min="0.00"
+          max="1000000000.00"
+          [ignoreEmptyValue]="false"
+          message="{{ t('laborTab.fringeMessage') }}"
+        ></dxi-validation-rule>
         <dxi-validation-rule type="required" message="{{ t('laborTab.fringeRequired') }}"></dxi-validation-rule>
       </dxi-column>
 
-      <dxi-column dataField="hourlyCost" headerCellTemplate="hourlyCostHeader" cellTemplate="precisionTwoCell" width="115"
-        [allowEditing]="false">
+      <dxi-column
+        dataField="hourlyCost"
+        headerCellTemplate="hourlyCostHeader"
+        cellTemplate="precisionTwoCell"
+        width="115"
+        [allowEditing]="false"
+      >
       </dxi-column>
 
-      <dxi-column dataField="total" headerCellTemplate="totalHeader" cellTemplate="totalCell"
-        [allowEditing]="false" alignment="right">
+      <dxi-column
+        dataField="total"
+        headerCellTemplate="totalHeader"
+        cellTemplate="totalCell"
+        [allowEditing]="false"
+        alignment="right"
+      >
       </dxi-column>
 
-      <dxi-column caption="" [allowFiltering]="false" [allowSorting]="false" cellTemplate="commandTemplate"
+      <dxi-column
+        caption=""
+        [allowFiltering]="false"
+        [allowSorting]="false"
+        cellTemplate="commandTemplate"
         [cssClass]="'editable-cell'"
-        editCellTemplate="commandEditTemplate" alignment="center" [width]="30">
+        editCellTemplate="commandEditTemplate"
+        alignment="center"
+        [width]="30"
+      >
         <div *dxTemplate="let data of 'commandTemplate'">
-          <span (click)="deleteIndirectLabor(data)" 
-            title="{{ t('laborTab.indirectLaborTab.deleteIndirectLabor') }}" 
-            class="btn deleteIndirectLaborIcon">
+          <span
+            (click)="deleteIndirectLabor(data)"
+            title="{{ t('laborTab.indirectLaborTab.deleteIndirectLabor') }}"
+            class="btn deleteIndirectLaborIcon"
+          >
             <i class="ticons ticons-trash_outline" id="deleteIndirectLaborImage"></i>
           </span>
         </div>
@@ -90,42 +168,58 @@
         {{ t('description') }}
       </div>
       <div *dxTemplate="let cell of 'hoursHeader'" [attr.data-test-header]="cell.column.dataField">
-          {{ t('laborTab.indirectLaborTab.hours') }}
+        {{ t('laborTab.indirectLaborTab.hours') }}
       </div>
-      <div *dxTemplate="let cell of 'costHeader'" [attr.data-test-header]="cell.column.dataField">{{ t('cost') }}
-        ({{currencySymbol$ | async}})
+      <div *dxTemplate="let cell of 'costHeader'" [attr.data-test-header]="cell.column.dataField">
+        {{ t('cost') }} ({{ currencySymbol$ | async }})
       </div>
-      <div *dxTemplate="let cell of 'fringeHeader'" [attr.data-test-header]="cell.column.dataField">{{ t('laborTab.fringe') }}
-        ({{currencySymbol$ | async}})
+      <div *dxTemplate="let cell of 'fringeHeader'" [attr.data-test-header]="cell.column.dataField">
+        {{ t('laborTab.fringe') }} ({{ currencySymbol$ | async }})
       </div>
-      <div *dxTemplate="let cell of 'hourlyCostHeader'" [attr.data-test-header]="cell.column.dataField">{{ t('laborTab.indirectLaborTab.hourlyCost') }}
-        ({{currencySymbol$ | async}})
+      <div *dxTemplate="let cell of 'hourlyCostHeader'" [attr.data-test-header]="cell.column.dataField">
+        {{ t('laborTab.indirectLaborTab.hourlyCost') }} ({{ currencySymbol$ | async }})
       </div>
-      <div *dxTemplate="let cell of 'burdenHeader'" [attr.data-test-header]="cell.column.dataField">{{ t('laborTab.burden') }} (%)</div>
-      <div *dxTemplate="let cell of 'totalHeader'" [attr.data-test-header]="cell.column.dataField">{{ 'total' | transloco }}
-        ({{currencySymbol$ | async}})
+      <div *dxTemplate="let cell of 'burdenHeader'" [attr.data-test-header]="cell.column.dataField">
+        {{ t('laborTab.burden') }} (%)
+      </div>
+      <div *dxTemplate="let cell of 'totalHeader'" [attr.data-test-header]="cell.column.dataField">
+        {{ 'total' | transloco }} ({{ currencySymbol$ | async }})
       </div>
 
       <!--Cell Templates-->
 
-      <div *dxTemplate="let cell of 'descriptionCell'" [attr.data-test-row]="cell.rowIndex"
-        [attr.data-test-field]="cell.column.dataField">
+      <div
+        *dxTemplate="let cell of 'descriptionCell'"
+        [attr.data-test-row]="cell.rowIndex"
+        [attr.data-test-field]="cell.column.dataField"
+      >
         {{ cell.text }}
       </div>
 
-      <div *dxTemplate="let cell of 'defaultCell'" [attr.data-test-row]="cell.rowIndex"
-        [attr.data-test-field]="cell.column.dataField">
-        {{ (cell.text) | translocoDecimal:{ minimumFractionDigits: 3, maximumFractionDigits: 3 } }}
+      <div
+        *dxTemplate="let cell of 'defaultCell'"
+        [attr.data-test-row]="cell.rowIndex"
+        [attr.data-test-field]="cell.column.dataField"
+      >
+        {{ cell.text | translocoDecimal: { minimumFractionDigits: 3, maximumFractionDigits: 3 } }}
       </div>
 
-      <div *dxTemplate="let cell of 'precisionTwoCell'" [attr.data-test-row]="cell.rowIndex"
-        [attr.data-test-field]="cell.column.dataField">
-        {{ (cell.text) | translocoDecimal:{ minimumFractionDigits: 2, maximumFractionDigits: 2 } }}
+      <div
+        *dxTemplate="let cell of 'precisionTwoCell'"
+        [attr.data-test-row]="cell.rowIndex"
+        [attr.data-test-field]="cell.column.dataField"
+      >
+        {{ cell.text | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 } }}
       </div>
 
-      <div *dxTemplate="let cell of 'totalCell'" [attr.data-test-row]="cell.rowIndex"
-        [attr.data-test-field]="cell.column.dataField">
-        <div style="font-weight: bold;">{{ (cell.text) | translocoDecimal:{ minimumFractionDigits: 2, maximumFractionDigits: 2 } }}</div>
+      <div
+        *dxTemplate="let cell of 'totalCell'"
+        [attr.data-test-row]="cell.rowIndex"
+        [attr.data-test-field]="cell.column.dataField"
+      >
+        <div style="font-weight: bold">
+          {{ cell.text | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 } }}
+        </div>
       </div>
     </dx-data-grid>
   </div>

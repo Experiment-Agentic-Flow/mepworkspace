@@ -10,6 +10,7 @@ import {
   computed,
   inject,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormControl, FormGroup, Validators } from '@angular/forms';
 import { LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
@@ -18,14 +19,13 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate, EstimateStatus, MeasurementSystem, NONE } from '@hcworkspace/shared/estimating/estimates/model';
 import { IndustriesApi } from '@hcworkspace/shared/estimating/industries/api';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
-import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { NO_PROJECT, Project } from '@hcworkspace/shared/platform/projects/model';
 import { hasInvalidCharactersInName } from '@hcworkspace/shared/platform/projects/utilities/connect-folder-name-validator';
 import { TranslocoService } from '@jsverse/transloco';
 import { cloneDeep } from 'lodash';
 import { take } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { EstimationStatusTypes } from '../../containers/jobs/configuration/project-jobs-page-config';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'mep-manage-job',
@@ -54,10 +54,10 @@ export class ManageJobComponent implements OnInit {
   isSubmitted = false;
   availableIndustries: { type: Industry; name: string }[] = [];
   currentIndustry: { type: Industry; name: string };
-  selectedProject: ProjectResponse;
+  selectedProject: Project;
   selectedProjectId: string;
-  createNewProjectOption: ProjectResponse;
-  projects: ProjectResponse[];
+  createNewProjectOption: Project;
+  projects: Project[];
 
   canSelectMeasurementUnits = computed(() => {
     const region = this.applicationSettingsApi.region();
@@ -160,9 +160,11 @@ export class ManageJobComponent implements OnInit {
 
   private populateFormForEdit() {
     this.jobForm.controls.name.setValue(this.selectedEstimate.name);
-  
-    const localisedIndustry = this.industriesApi.getIndustries().find(i => i.type === this.selectedEstimate.industry)?.name
-     
+
+    const localisedIndustry = this.industriesApi
+      .getIndustries()
+      .find((i) => i.type === this.selectedEstimate.industry)?.name;
+
     this.currentIndustry = { type: this.selectedEstimate.industry, name: localisedIndustry };
     this.availableIndustries = [{ type: this.selectedEstimate.industry, name: localisedIndustry }];
     this.jobForm.controls.measurementSystem.setValue(this.selectedEstimate.measurementSystem);
@@ -194,7 +196,7 @@ export class ManageJobComponent implements OnInit {
       this.selectedProject = {
         id: this.selectedProjectId,
         name: this.translocoService.translate('mepEstimates.notInvitedToProject'),
-      } as ProjectResponse;
+      } as Project;
     }
   }
 

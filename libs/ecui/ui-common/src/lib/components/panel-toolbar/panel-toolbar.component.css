@@ -7,7 +7,7 @@
 }
 
 .columnIcon {
-    padding: 8px 4px;
+    padding: 2px 4px;
     font-size: 24px;
     border-left: 4px solid #00000000;
     margin-right: 5px;
@@ -17,6 +17,14 @@
 
 .selected {
     border-left: 4px solid #009ad9;
+}
+
+.panel-toolbar-divider {
+  height: 1px;
+  background-color: #B7B9C3;
+  margin: 8px auto;
+  width: 50%;
+  min-width: 24px;
 }
 
 .panel-toolbar-text, .panel-toolbar-text-disabled {

@@ -87,7 +87,7 @@ namespace liveCount_e2e.Steps.Annotations.AutomatedTakeoff
       _graphicalTakeoffAutoCountPage.ClickReviewInGridButton();
       _automatedTakeoffHelper.RunSecondarySearchForAutomatedTakeoff(secondarySearchxyCoords, 6);
       _spinner.WaitForAiDetectionSpinnerToBeInvisible();
-      _assertHelper.AutomatedTakeoffResultsAssertHelper("SecondaryAI", "30/30", 1);
+      _assertHelper.AutomatedTakeoffResultsAssertHelper("SecondaryAI", "26/26", 1);
     }
 
     [When(@"the estimator adds missed symbols to the automated takeoff search")]

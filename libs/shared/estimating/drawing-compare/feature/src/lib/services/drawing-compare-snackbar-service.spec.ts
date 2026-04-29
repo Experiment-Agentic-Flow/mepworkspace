@@ -1,6 +1,5 @@
 import { TestBed } from '@angular/core/testing';
 import { SnackbarConfig } from '@hcworkspace/shared/user-interface/mep-snackbar';
-import { SnackbarNames } from '@hcworkspace/shared/estimating/annotations/model';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { DrawingCompareSnackbarService } from './drawing-compare-snackbar-service';
 
@@ -12,13 +11,11 @@ describe('DrawingCompareSnackbarService', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
-      providers: [
-        DrawingCompareSnackbarService,
-      ],
+      providers: [DrawingCompareSnackbarService],
     });
   });
 
@@ -30,7 +27,7 @@ describe('DrawingCompareSnackbarService', () => {
   describe('toggleManualAlignStepOne', () => {
     it(`should set the manual align step one config if argument is true`, () => {
       const expected: SnackbarConfig = {
-        id: SnackbarNames.ManualAlignStepOne,
+        id: 'manualAlignStepOne',
         content: 'translatedContent',
         type: 'snack-info',
         icon: 'fa fa-check-circle',
@@ -43,7 +40,7 @@ describe('DrawingCompareSnackbarService', () => {
       service.toggleManualAlignStepOne(true);
 
       expect(service.manualAlignStepOneConfig).toEqual(expected);
-      expect(translateSpy.mock.calls[0][0]).toEqual('sharedAnnotations.drawingCompare.firstManualAlignToastMsg');
+      expect(translateSpy.mock.calls[0][0]).toEqual('sharedDrawingCompareFeature.alignment.firstManualAlignToastMsg');
     });
 
     it(`should set the manual align step one config to null if argument is false`, () => {
@@ -61,7 +58,7 @@ describe('DrawingCompareSnackbarService', () => {
   describe('toggleManualAlignStepTwo', () => {
     it(`should set the manual align step two config if argument is true`, () => {
       const expected: SnackbarConfig = {
-        id: SnackbarNames.ManualAlignStepTwo,
+        id: 'manualAlignStepTwo',
         content: 'translatedContent',
         type: 'snack-info',
         icon: 'fa fa-check-circle',
@@ -74,7 +71,7 @@ describe('DrawingCompareSnackbarService', () => {
       service.toggleManualAlignStepTwo(true);
 
       expect(service.manualAlignStepTwoConfig).toEqual(expected);
-      expect(translateSpy.mock.calls[0][0]).toEqual('sharedAnnotations.drawingCompare.secondManualAlignToastMsg');
+      expect(translateSpy.mock.calls[0][0]).toEqual('sharedDrawingCompareFeature.alignment.secondManualAlignToastMsg');
     });
 
     it(`should set the manual align step two config to null if argument is false`, () => {
@@ -92,7 +89,7 @@ describe('DrawingCompareSnackbarService', () => {
   describe('toggleAutoAlignSuccess', () => {
     it(`should set the auto alignment success config if argument is true`, () => {
       const expected: SnackbarConfig = {
-        id: SnackbarNames.AutoAlignSuccess,
+        id: 'autoAlignSuccess',
         content: 'translatedContent',
         type: 'snack-success',
         icon: 'fa fa-check-circle',
@@ -105,7 +102,7 @@ describe('DrawingCompareSnackbarService', () => {
       service.toggleAutoAlignSuccess(true);
 
       expect(service.autoAlignSuccessConfig).toEqual(expected);
-      expect(translateSpy.mock.calls[0][0]).toEqual('sharedAnnotations.drawingCompare.autoAlignSuccessToastMsg');
+      expect(translateSpy.mock.calls[0][0]).toEqual('sharedDrawingCompareFeature.alignment.autoAlignSuccessToastMsg');
     });
 
     it(`should set the auto alignment success config to null if argument is false`, () => {
@@ -123,7 +120,7 @@ describe('DrawingCompareSnackbarService', () => {
   describe('toggleManualAlignSuccess', () => {
     it(`should set the manual alignment success config if argument is true`, () => {
       const expected: SnackbarConfig = {
-        id: SnackbarNames.ManualAlignmentSuccess,
+        id: 'manualAlignmentSuccess',
         content: 'translatedContent',
         type: 'snack-success',
         icon: 'fa fa-check-circle',
@@ -136,9 +133,7 @@ describe('DrawingCompareSnackbarService', () => {
       service.toggleManualAlignSuccess(true);
 
       expect(service.manualAlignSuccessConfig).toEqual(expected);
-      expect(translateSpy.mock.calls[0][0]).toEqual(
-        'sharedAnnotations.drawingCompare.manualAlignSuccessToastMsg'
-      );
+      expect(translateSpy.mock.calls[0][0]).toEqual('sharedDrawingCompareFeature.alignment.manualAlignSuccessToastMsg');
     });
 
     it(`should set the manual alignment success config to null if argument is false`, () => {
@@ -156,7 +151,7 @@ describe('DrawingCompareSnackbarService', () => {
   describe('toggleRealignSuccess', () => {
     it(`should set the realign success config if argument is true`, () => {
       const expected: SnackbarConfig = {
-        id: SnackbarNames.RealignSuccess,
+        id: 'realignSuccess',
         content: 'translatedContent',
         type: 'snack-success',
         icon: 'fa fa-check-circle',
@@ -169,9 +164,7 @@ describe('DrawingCompareSnackbarService', () => {
       service.toggleRealignSuccess(true);
 
       expect(service.realignSuccessConfig).toEqual(expected);
-      expect(translateSpy.mock.calls[0][0]).toEqual(
-        'sharedAnnotations.drawingCompare.realignSuccessToastMsg'
-      );
+      expect(translateSpy.mock.calls[0][0]).toEqual('sharedDrawingCompareFeature.alignment.realignSuccessToastMsg');
     });
 
     it(`should set the realign alignment success config to null if argument is false`, () => {

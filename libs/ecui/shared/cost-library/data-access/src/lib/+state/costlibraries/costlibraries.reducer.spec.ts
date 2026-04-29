@@ -2,9 +2,7 @@ import {
   CostLibrariesLoaded,
   CostLibraryCreated,
   CostLibraryCreateError,
-  GotLibraryForSpreadsheet,
   CostLibraryDeleted,
-  UpdateCostLibrary,
   ClearDeletedLibrary,
   CostLibraryUpdated,
   CostLibraryUpdateError,
@@ -13,8 +11,8 @@ import {
 } from './costlibraries.actions';
 import { CostLibrariesState, CostLibrary, initialState, costLibrariesReducer } from './costlibraries.reducer';
 import { LibraryDataDto } from '../../models/dto/costlibraries/librarydata';
-import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { CostLibrariesLoadError, LoadCostLibraries } from '../../..';
+
 describe('Costlibraries Reducer', () => {
   const getCostlibrariesId = (it) => it['id'];
   let createCostlibraries;
@@ -64,17 +62,6 @@ describe('Costlibraries Reducer', () => {
       const result: CostLibrariesState = costLibrariesReducer(initialState, action);
 
       expect(result.error).toBeTruthy();
-    });
-
-    it('should get library for spreadsheet', () => {
-      const libraryData = new LibraryDataDto();
-      libraryData.id = '54321';
-      libraryData.name = 'Simple Lib';
-
-      const action = new GotLibraryForSpreadsheet(libraryData);
-      const result: CostLibrariesState = costLibrariesReducer(initialState, action);
-
-      expect(result.spreadsheet).toBeDefined();
     });
 
     it('should delete cost library', () => {

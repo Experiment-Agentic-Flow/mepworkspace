@@ -29,12 +29,12 @@ AND [additional outcomes]
 
 ### Keywords
 
-| Keyword | Purpose | Usage |
-|---------|---------|-------|
-| `GIVEN` | Sets up preconditions/context | Describes the current state before the action |
-| `WHEN` | Describes the user action | The specific interaction the user performs |
-| `THEN` | Describes the expected outcome | What the user sees or experiences |
-| `AND` | Adds additional clauses | Can follow GIVEN, WHEN, or THEN |
+| Keyword | Purpose                        | Usage                                         |
+| ------- | ------------------------------ | --------------------------------------------- |
+| `GIVEN` | Sets up preconditions/context  | Describes the current state before the action |
+| `WHEN`  | Describes the user action      | The specific interaction the user performs    |
+| `THEN`  | Describes the expected outcome | What the user sees or experiences             |
+| `AND`   | Adds additional clauses        | Can follow GIVEN, WHEN, or THEN               |
 
 ---
 
@@ -177,6 +177,7 @@ THEN the grid shows filtered results
 - **Title** = Brief description of the action
 
 **Examples:**
+
 - `3.1 Filter by Category`
 - `6.4 Select All Items`
 - `7.2 Hide a Column`
@@ -292,11 +293,13 @@ AND the "Category: Pipe" chip disappears from the active filters bar
 ### Mistake 1: Vague Actions
 
 **Bad:**
+
 ```gherkin
 WHEN I filter the items
 ```
 
 **Good:**
+
 ```gherkin
 WHEN I click the close button (X) on the "Category: Pipe" filter chip
 ```
@@ -304,11 +307,13 @@ WHEN I click the close button (X) on the "Category: Pipe" filter chip
 ### Mistake 2: Missing Observable Outcomes
 
 **Bad:**
+
 ```gherkin
 THEN the filter is applied
 ```
 
 **Good:**
+
 ```gherkin
 THEN the grid filters to show only items with category "Pipe"
 AND a filter chip appears in the active filters bar showing "Category: Pipe"
@@ -318,6 +323,7 @@ AND the summary bar updates to reflect the filtered results
 ### Mistake 3: Too Many Actions in One Scenario
 
 **Bad:**
+
 ```gherkin
 GIVEN the BOM panel is open
 WHEN I filter by category "Pipe" and status "Approved" and search for "HSS"
@@ -325,6 +331,7 @@ THEN the grid shows filtered results
 ```
 
 **Good:**
+
 ```gherkin
 # Scenario 3.1: Apply Category Filter
 GIVEN the BOM panel is open with items loaded

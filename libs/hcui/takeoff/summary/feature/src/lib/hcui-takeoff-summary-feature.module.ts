@@ -48,6 +48,7 @@ import { featureScopeFactory } from './transloco.scope';
 import { SummaryBreadcrumbResolver } from './services/summary-breadcrumb.resolver';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { SummaryDescriptionCellTemplateComponent } from './components/summary-grid/templates/summary-description-template/summary-description-template.component';
+import { SharedUserInterfaceMepAlternateDialogModule } from '@hcworkspace/shared/user-interface/mep-alternate-dialog';
 import { SharedUserInterfaceMepItemInfoModule } from '@hcworkspace/shared/user-interface/mep-item-info';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { HcuiTakeoffSummaryDataAccessModule } from '@hcworkspace/hcui/takeoff/summary/data-access';
@@ -135,6 +136,7 @@ export const summaryRoutes: Route[] = [
     SharedPlatformProjectsFeatureModule,
     SharedUserInterfaceMepDialogModule,
     SharedUserInterfaceMepSpinnerModule,
+    SharedUserInterfaceMepAlternateDialogModule,
     SharedUserInterfaceMepItemInfoModule,
     SharedUserInterfaceMepToolbarModule,
     SharedUserInterfaceMepProgressDialogModule,

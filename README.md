@@ -69,8 +69,8 @@ The workspace follows a modular architecture based on NX best practices:
 
 ### Technologies Used
 
-- Angular (v20+)
-- NX for monorepo management
+- Angular (v21.1.6)
+- Nx (v22.3.3) for monorepo management
 - NgRx for state management
 - DevExtreme and Wijmo UI components
 - SCSS for styling
@@ -229,6 +229,19 @@ When working with Copilot, use these comment triggers:
 // @copilot suggest-facade - Generate facade pattern
 ```
 
+#### Slash Prompt Commands
+
+Use repository prompt commands for guided workflows:
+
+| Command | Purpose |
+| --- | --- |
+| `/create-impact-map <JIRA-EPIC-KEY>` | Build architecture impact map from Jira Epic requirements and child issues |
+| `/create-high-level-design <JIRA-EPIC-KEY>` | Create high-level design and ADRs aligned with existing impact map |
+| `/create-specs <JIRA-KEY>` | Generate Story/Epic/Spike specs via multi-agent workflow |
+| `/create-unit-tests [base-branch]` | Generate/update/delete unit tests from branch changes and validate affected Nx projects |
+| `/review pr <ID>` | Run PR review workflow |
+| `/fix pr <ID>` | Apply PR review fixes workflow |
+
 #### Customization
 
 To extend Copilot configurations:
@@ -295,7 +308,7 @@ If the MCP server is not responding, restart VS Code to ensure the configuration
 Once configured, you can use these commands in GitHub Copilot Chat:
 
 | Command | Purpose |
-|---------|---------|
+| --------- | --------- |
 | `/review pr <id>` | Full PR review with risk assessment |
 | `/review` | Review current file or staged changes |
 | `/review performance` | Performance-focused review |
@@ -310,15 +323,17 @@ Once configured, you can use these commands in GitHub Copilot Chat:
 The `/fix pr` command helps PR authors automatically apply fixes based on reviewer comments already published on their pull request.
 
 | Command | Purpose |
-|---------|---------|
+| --------- | --------- |
 | `/fix pr <id>` | Auto-fix reviewer comments already published on the PR |
 
 **Important Notes:**
+
 - **For PR Authors Only**: This command is intended for PR authors to fix their own PRs, not for reviewers to fix others' PRs
 - **Independent from `/review pr`**: This fixes human reviewer comments that are already on the PR, not AI-generated review output from `/review pr`
 - **Same Configuration**: Uses the same Bitbucket MCP server configuration (`MP`/`mepworkspace`) as review commands
 
 **Typical Workflow:**
+
 1. Create a pull request
 2. Human reviewers review and leave comments on the PR
 3. PR author runs `/fix pr <id>` to automatically apply fixes
@@ -488,9 +503,9 @@ Common development tasks and commands:
 4. **Generating Code**
 
    ```bash
-   npx nx g @nrwl/angular:lib {lib-name}         # New library
-   npx nx g @nrwl/angular:component {name}       # New component
-   npx nx g @nrwl/angular:service {name}         # New service
+   npx nx g @nx/angular:lib {lib-name}         # New library
+   npx nx g @nx/angular:component {name}       # New component
+   npx nx g @nx/angular:service {name}         # New service
    ```
 
 ### New Project
@@ -505,8 +520,8 @@ To start a new project in the monorepo:
 2. **Create Project Structure**
 
    ```bash
-   npx nx g @nrwl/angular:app my-app                # Create app
-   npx nx g @nrwl/angular:lib my-domain/my-feature  # Create lib
+   npx nx g @nx/angular:application my-app          # Create app
+   npx nx g @nx/angular:lib my-domain/my-feature    # Create lib
    ```
 
 3. **Configure Project**
@@ -539,10 +554,10 @@ When importing an existing project into the monorepo, follow these steps:
 
    ```bash
    # Create a new library
-   npx nx g @nrwl/angular:lib {domain}/{feature-name}/{type}
+   npx nx g @nx/angular:lib {domain}/{feature-name}/{type}
    
    # Create a component in a library
-   npx nx g @nrwl/angular:component {component-name} --project={domain}-{feature-name}-{type}
+   npx nx g @nx/angular:component {component-name} --project={domain}-{feature-name}-{type}
    ```
 
 4. **Create a branch**: Create a branch in the monorepo for your application.
@@ -586,6 +601,7 @@ If any line in your CODEOWNERS file contains invalid syntax, the file will not b
 
 The PACKAGEOWNERS file was introduced in an effort to increase security and maintainability.
 It works similarly to the CODEOWNERS file:
+
 1. The team(s) assigned as package owner(s) for a package will be responsible for reviewing changes to the package version and will be the main responsible for upgrading to a newer version. They are also expected to act if a mend vulnerability is discovered for that package.
 2. In case the team changes or is moved to another project the expectation is that another owner will be found or that the package and consuming code will be "retired" from the code base.
 3. Whenever a package is added or deleted it is expected that PACKAGEOWNERS is updated as well.
@@ -687,7 +703,7 @@ mepworkspace/
 The monorepo follows a standardized library pattern for better organization:
 
 | Library Type | Purpose | Path Pattern |
-|--------------|---------|--------------|
+| -------------- | --------- | -------------- |
 | **feature** | Smart components with business logic | `libs/{domain}/{feature-name}/feature` |
 | **ui** | Presentational components | `libs/{domain}/{feature-name}/ui` |
 | **data-access** | State management and API services | `libs/{domain}/{feature-name}/data-access` |
@@ -710,14 +726,14 @@ To maintain architectural integrity and avoid circular dependencies, follow thes
 The monorepo uses NX to manage its dependencies and provide an efficient development workflow:
 
 | Command | Description |
-|---------|-------------|
+| --------- | ------------- |
 | `npx nx serve [app-name]` | Serve a specific application |
 | `npx nx build [app-name]` | Build a specific application |
 | `npx nx test [project]` | Run tests for a specific project |
 | `npx nx affected:test` | Run tests affected by changes |
 | `npx nx affected:build` | Build projects affected by changes |
-| `npx nx g @nrwl/angular:lib {library-name}` | Generate a new Angular library |
-| `npx nx g @nrwl/angular:component {component-name} --project={project}` | Generate a new component |
+| `npx nx g @nx/angular:lib {library-name}` | Generate a new Angular library |
+| `npx nx g @nx/angular:component {component-name} --project={project}` | Generate a new component |
 
 ## Other Info
 

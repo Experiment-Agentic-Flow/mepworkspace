@@ -1,0 +1,32 @@
+{
+  "name": "building-materials-publications-file-generation-feature",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/building-materials-publications/file-generation/feature/src",
+  "prefix": "mep",
+  "tags": ["scope:building-materials-publications", "type:feature"],
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/building-materials-publications/file-generation/feature/**/*.ts",
+          "libs/building-materials-publications/file-generation/feature/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "libs/building-materials-publications/file-generation/feature/jest.config.ts",
+        "tsConfig": "libs/building-materials-publications/file-generation/feature/tsconfig.spec.json"
+      },
+      "outputs": ["{workspaceRoot}/testreports/building-materials-publications-file-generation-feature"]
+    }
+  }
+}

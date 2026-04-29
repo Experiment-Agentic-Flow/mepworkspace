@@ -4,25 +4,20 @@
   "sourceRoot": "libs/shared/user-profile/data-access/src",
   "prefix": "mep",
   "projectType": "library",
-  "tags": [
-    "domain:shared type:data-access scope:shared"
-  ],
+  "tags": ["domain:shared type:data-access scope:shared"],
   "targets": {
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/shared/user-profile/data-access/jest.config.ts"
+        "jestConfig": "libs/shared/user-profile/data-access/jest.config.ts",
+        "tsConfig": "libs/shared/user-profile/data-access/tsconfig.spec.json"
       },
-      "outputs": [
-        "{workspaceRoot}/testreports/shared-user-profile-data-access"
-      ]
+      "outputs": ["{workspaceRoot}/testreports/shared-user-profile-data-access"]
     },
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "shared/user-profile/data-access/**/*.ts"
-        ]
+        "lintFilePatterns": ["shared/user-profile/data-access/**/*.ts"]
       }
     }
   }

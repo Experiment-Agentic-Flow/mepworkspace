@@ -19,13 +19,13 @@ A reusable, configuration-based filter panel component that can be used in side 
 The component is part of the `@hcworkspace/fabui-design/shared/feature` library:
 
 ```typescript
-import { 
+import {
   FilterPanelComponent,
   FilterPanelConfig,
   FilterSectionConfig,
   FilterChangeEvent,
   FilterSelectAllEvent,
-  ActiveFilterChip
+  ActiveFilterChip,
 } from '@hcworkspace/fabui-design/shared/feature';
 ```
 
@@ -46,10 +46,11 @@ import { FilterPanelConfig, FilterSectionConfig } from '@hcworkspace/fabui-desig
         (filterChanged)="onFilterChange($event)"
         (selectAllChanged)="onSelectAll($event)"
         (chipRemoved)="onChipRemoved($event)"
-        (clearAll)="onClearAll()">
+        (clearAll)="onClearAll()"
+      >
       </fabui-filter-panel>
     </div>
-  `
+  `,
 })
 export class MyComponent {
   // Filter configuration
@@ -61,67 +62,67 @@ export class MyComponent {
         options: [
           { value: 'pipe', label: 'Pipe', count: 10 },
           { value: 'fitting', label: 'Fitting', count: 5 },
-          { value: 'valve', label: 'Valve', count: 3 }
+          { value: 'valve', label: 'Valve', count: 3 },
         ],
         selectedValues: [],
-        expanded: true
+        expanded: true,
       },
       {
         id: 'status',
         title: 'Status',
         options: [
           { value: 'pending', label: 'Pending', count: 8 },
-          { value: 'approved', label: 'Approved', count: 10 }
+          { value: 'approved', label: 'Approved', count: 10 },
         ],
-        selectedValues: []
-      }
+        selectedValues: [],
+      },
     ],
     showActiveFiltersBar: true,
     showMainSearch: true,
-    mainSearchPlaceholder: 'Search filters...'
+    mainSearchPlaceholder: 'Search filters...',
   });
-  
+
   // Event handlers
   onFilterChange(event: FilterChangeEvent): void {
     console.log('Filter changed:', event);
     // Update your filter state
     const config = this.filterConfig();
-    const section = config.sections.find(s => s.id === event.sectionId);
+    const section = config.sections.find((s) => s.id === event.sectionId);
     if (section) {
       if (event.selected) {
         section.selectedValues = [...section.selectedValues, event.value];
       } else {
-        section.selectedValues = section.selectedValues.filter(v => v !== event.value);
+        section.selectedValues = section.selectedValues.filter((v) => v !== event.value);
       }
       this.filterConfig.set({ ...config });
     }
   }
-  
+
   onSelectAll(event: FilterSelectAllEvent): void {
     const config = this.filterConfig();
-    const section = config.sections.find(s => s.id === event.sectionId);
+    const section = config.sections.find((s) => s.id === event.sectionId);
     if (section) {
       if (event.selectAll) {
-        section.selectedValues = section.options.map(opt => opt.value);
+        section.selectedValues = section.options.map((opt) => opt.value);
       } else {
         section.selectedValues = [];
       }
       this.filterConfig.set({ ...config });
     }
   }
-  
+
   onChipRemoved(chip: ActiveFilterChip): void {
     // Handle chip removal
     this.onFilterChange({
       sectionId: chip.sectionId,
       value: chip.value,
-      selected: false
+      selected: false,
     });
   }
-  
+
   onClearAll(): void {
     const config = this.filterConfig();
-    config.sections.forEach(section => {
+    config.sections.forEach((section) => {
       section.selectedValues = [];
     });
     this.filterConfig.set({ ...config });
@@ -169,13 +170,13 @@ const config: FilterPanelConfig = {
       title: 'Work Package',
       options: [
         { value: 'wp-1', label: 'Work Package 1', count: 5 },
-        { value: 'wp-2', label: 'Work Package 2', count: 3 }
+        { value: 'wp-2', label: 'Work Package 2', count: 3 },
       ],
       selectedValues: [],
       unassignedValue: '__unassigned__',
-      includeUnassigned: false
-    }
-  ]
+      includeUnassigned: false,
+    },
+  ],
 };
 ```
 
@@ -202,12 +203,12 @@ const config: FilterPanelConfig = {
 ```typescript
 interface FilterPanelConfig {
   sections: FilterSectionConfig[];
-  showActiveFiltersBar?: boolean;        // Default: true
-  showMainSearch?: boolean;               // Default: true
-  mainSearchPlaceholder?: string;        // Default: 'Search filters...'
-  emptyStateMessage?: string;            // Default: 'No filter data available'
-  emptyStateHint?: string;               // Optional hint text
-  chipColors?: Record<string, string>;  // Custom colors by section ID
+  showActiveFiltersBar?: boolean; // Default: true
+  showMainSearch?: boolean; // Default: true
+  mainSearchPlaceholder?: string; // Default: 'Search filters...'
+  emptyStateMessage?: string; // Default: 'No filter data available'
+  emptyStateHint?: string; // Optional hint text
+  chipColors?: Record<string, string>; // Custom colors by section ID
   labelFormatters?: Record<string, (value: string) => string>; // Custom formatters
 }
 ```
@@ -216,36 +217,36 @@ interface FilterPanelConfig {
 
 ```typescript
 interface FilterSectionConfig {
-  id: string;                    // Unique identifier
-  title: string;                 // Display title
+  id: string; // Unique identifier
+  title: string; // Display title
   sectionType?: 'checkbox' | 'range' | 'date' | 'chips'; // Section type (default: 'checkbox')
-  options: FilterOption[];       // Available options (for checkbox/chips)
-  selectedValues: string[];     // Currently selected values (for checkbox/chips)
-  showSearch?: boolean;          // Auto-enabled if > 8 options
-  expanded?: boolean;            // Default: true (false for range/date)
-  visible?: boolean;             // Default: true
-  unassignedValue?: string;      // Special unassigned value
-  includeUnassigned?: boolean;   // Whether unassigned is selected
-  
+  options: FilterOption[]; // Available options (for checkbox/chips)
+  selectedValues: string[]; // Currently selected values (for checkbox/chips)
+  showSearch?: boolean; // Auto-enabled if > 8 options
+  expanded?: boolean; // Default: true (false for range/date)
+  visible?: boolean; // Default: true
+  unassignedValue?: string; // Special unassigned value
+  includeUnassigned?: boolean; // Whether unassigned is selected
+
   // Range section properties
-  rangeMin?: number;             // Minimum boundary value
-  rangeMax?: number;             // Maximum boundary value
-  currentMin?: number | null;    // Current min filter value
-  currentMax?: number | null;    // Current max filter value
-  rangeUnit?: string;            // Unit label (e.g., "ft", "mm")
-  rangeStep?: number;            // Step value for inputs
+  rangeMin?: number; // Minimum boundary value
+  rangeMax?: number; // Maximum boundary value
+  currentMin?: number | null; // Current min filter value
+  currentMax?: number | null; // Current max filter value
+  rangeUnit?: string; // Unit label (e.g., "ft", "mm")
+  rangeStep?: number; // Step value for inputs
   rangeMode?: 'simple' | 'feet-inches'; // Input mode
-  
+
   // Date section properties
-  dateFrom?: string | null;      // Current "from" date (ISO string)
-  dateTo?: string | null;        // Current "to" date (ISO string)
-  dateFormat?: string;           // Date format (auto-detected by locale)
-  dateFromLabel?: string;        // Label for "from" input (default: 'From')
-  dateToLabel?: string;          // Label for "to" input (default: 'To')
-  
+  dateFrom?: string | null; // Current "from" date (ISO string)
+  dateTo?: string | null; // Current "to" date (ISO string)
+  dateFormat?: string; // Date format (auto-detected by locale)
+  dateFromLabel?: string; // Label for "from" input (default: 'From')
+  dateToLabel?: string; // Label for "to" input (default: 'To')
+
   // Chips section properties
   chipsMode?: 'single' | 'multi'; // Selection mode (default: 'multi')
-  chipsAllowDeselect?: boolean;  // Allow deselection (default: true)
+  chipsAllowDeselect?: boolean; // Allow deselection (default: true)
 }
 ```
 
@@ -316,6 +317,7 @@ Date range filter with From/To date pickers. Automatically detects locale for da
 ```
 
 **Features:**
+
 - Locale-aware date format (US: mm/dd/yyyy, others: dd/mm/yyyy)
 - Validation: "From" date cannot be after "To" date
 - "To" date minimum is automatically set to "From" date
@@ -342,6 +344,7 @@ Chip-based filter where chips can be highlighted/unhighlighted. Great for tags, 
 ```
 
 **Features:**
+
 - Multi-select or single-select mode
 - Select All / Clear controls
 - Optional search for many options
@@ -352,10 +355,10 @@ Chip-based filter where chips can be highlighted/unhighlighted. Great for tags, 
 
 ```typescript
 interface FilterOption {
-  value: string;        // Filter value
-  label: string;        // Display label
-  count?: number;       // Item count (optional)
-  disabled?: boolean;   // Whether disabled
+  value: string; // Filter value
+  label: string; // Display label
+  count?: number; // Item count (optional)
+  disabled?: boolean; // Whether disabled
 }
 ```
 
@@ -445,26 +448,26 @@ filterConfig = signal<FilterPanelConfig>({
     {
       id: 'status',
       title: 'Status',
-      options: projectStatuses.map(s => ({
+      options: projectStatuses.map((s) => ({
         value: s.id,
         label: s.name,
-        count: getProjectCountByStatus(s.id)
+        count: getProjectCountByStatus(s.id),
       })),
-      selectedValues: []
+      selectedValues: [],
     },
     {
       id: 'priority',
       title: 'Priority',
-      options: priorities.map(p => ({
+      options: priorities.map((p) => ({
         value: p.id,
         label: p.name,
-        count: getProjectCountByPriority(p.id)
+        count: getProjectCountByPriority(p.id),
       })),
-      selectedValues: []
-    }
+      selectedValues: [],
+    },
   ],
   showActiveFiltersBar: true,
-  showMainSearch: true
+  showMainSearch: true,
 });
 ```
 
@@ -477,25 +480,25 @@ filterConfig = signal<FilterPanelConfig>({
       id: 'discipline',
       title: 'Discipline',
       options: disciplineOptions(),
-      selectedValues: filterState().disciplines
+      selectedValues: filterState().disciplines,
     },
     {
       id: 'category',
       title: 'Category',
       options: categoryOptions(),
-      selectedValues: filterState().categories
+      selectedValues: filterState().categories,
     },
     {
       id: 'status',
       title: 'Status',
       options: statusOptions(),
-      selectedValues: filterState().statuses
-    }
+      selectedValues: filterState().statuses,
+    },
   ],
   chipColors: {
-    'status': 'primary',
-    'discipline': 'secondary'
-  }
+    status: 'primary',
+    discipline: 'secondary',
+  },
 });
 ```
 

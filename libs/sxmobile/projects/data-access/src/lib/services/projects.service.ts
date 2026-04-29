@@ -19,8 +19,8 @@ import { Observable } from 'rxjs';
 })
 export class SxmobileProjectsService {
   constructor(
-    @Inject(MOBILE_PROCUREMENT_BASE_URI) private baseUri: string,
-    private httpClient: HttpClient
+    @Inject(MOBILE_PROCUREMENT_BASE_URI) private readonly baseUri: string,
+    private readonly httpClient: HttpClient
   ) {}
 
   getProjects(pageNumber: number, pageSize: number): Observable<HttpResponse<Paginated<ProcurementProject>>> {

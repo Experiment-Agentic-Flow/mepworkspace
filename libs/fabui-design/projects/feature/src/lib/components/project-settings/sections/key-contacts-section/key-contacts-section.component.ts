@@ -1,8 +1,23 @@
-import { Component, computed, DestroyRef, effect, inject, input, OnInit, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  effect,
+  inject,
+  input,
+  OnInit,
+  output,
+} from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
-import { ModusWcBadgeComponent, ModusWcTextInputComponent, ModusWcInputLabelComponent } from '@hcworkspace/fabui-design/ui-components';
+import {
+  ModusWcBadgeComponent,
+  ModusWcTextInputComponent,
+  ModusWcInputLabelComponent,
+} from '@hcworkspace/fabui-design/ui-components';
+import { extractModusValue } from '@hcworkspace/fabui-design/shared/util';
 
 interface KeyContactsFormData {
   foreman: string;
@@ -26,9 +41,16 @@ type ContactRole = 'foreman' | 'pm' | 'architect' | 'cm' | 'superintendent' | 'e
 @Component({
   selector: 'fabui-key-contacts-section',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, ModusWcBadgeComponent, ModusWcTextInputComponent, ModusWcInputLabelComponent],
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    ModusWcBadgeComponent,
+    ModusWcTextInputComponent,
+    ModusWcInputLabelComponent,
+  ],
   templateUrl: './key-contacts-section.component.html',
   styleUrl: '../../project-settings.component.scss', // Shared stylesheet
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class KeyContactsSectionComponent implements OnInit {
   private fb = inject(FormBuilder);
@@ -145,8 +167,8 @@ export class KeyContactsSectionComponent implements OnInit {
   }
 
   // Modus Bridge Pattern handlers
-  onContactChange(role: ContactRole, event: any): void {
-    const value = event.detail?.target?.value ?? event.detail?.value ?? event.detail ?? '';
+  onContactChange(role: ContactRole, event: CustomEvent<string> | Event): void {
+    const value = extractModusValue(event);
     this.form.get(this.getFieldName(role))?.setValue(value);
     this.contactInputChange.emit({ role, value });
   }

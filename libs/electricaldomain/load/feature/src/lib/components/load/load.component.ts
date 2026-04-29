@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, Component, LOCALE_ID, Signal } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, LOCALE_ID, Signal, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatListModule } from '@angular/material/list';
@@ -13,6 +13,7 @@ import {
   applyLoadChanges,
   getLoadOptions,
 } from '@hcworkspace/electricaldomain/load/data-access';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@jsverse/transloco';
 import { Store } from '@ngrx/store';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
@@ -73,6 +74,8 @@ export class LoadComponent {
    isApplyEnabledSignal: Signal<boolean>;
    isApplying$: Observable<boolean>;
    subscriptions: Subscription[] = [];
+   
+  private readonly aptrinsicService: AptrinsicService = inject(AptrinsicService);
 
   constructor(
     private loadFacade: LoadFacade,
@@ -106,6 +109,7 @@ export class LoadComponent {
     if (configKey.length > 0) {
       this.uiConfigReaderService.setClientConfiguration(configKey);
     }
+    this.aptrinsicService.aptrinsicSetGlobalContext({ ProjectId: this.projectId });
   }
 
   private routeChangesHandler(routeParams: Params): void {

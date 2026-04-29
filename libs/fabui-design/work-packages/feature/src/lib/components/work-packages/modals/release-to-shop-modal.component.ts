@@ -1,63 +1,83 @@
-import {
-  Component,
-  Input,
-  Output,
-  EventEmitter,
-  computed,
-  AfterViewInit,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ModusWcButtonComponent, ModusWcIconComponent, ModusWcModalComponent } from '@hcworkspace/fabui-design/ui-components';
-import { WorkPackage } from '@hcworkspace/fabui-design/work-packages/data-access';
+import { ModusWcButtonComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
+import { ModalComponent } from '@hcworkspace/fabui-design/shared/feature';
+import { ShopStructureService, WorkPackage, WorkPackagesService } from '@hcworkspace/fabui-design/work-packages/data-access';
 
-const MODAL_ID = 'fabui-release-to-shop-modal';
+/** Per–work package preview of routing before confirming release */
+export interface ReleaseAssignmentPreviewRow {
+  id: string;
+  name: string;
+  packageId: string;
+  slugs: string[];
+  areas: Array<{ workAreaName: string; workshopName: string; waColor?: string }>;
+  isUnassigned: boolean;
+}
 
 @Component({
   selector: 'fabui-release-to-shop-modal',
   standalone: true,
-  imports: [CommonModule, ModusWcButtonComponent, ModusWcIconComponent, ModusWcModalComponent],
+  imports: [CommonModule, ModusWcButtonComponent, ModusWcIconComponent, ModalComponent],
   templateUrl: './release-to-shop-modal.component.html',
-  styleUrls: ['./release-to-shop-modal.component.scss']
+  styleUrls: ['./release-to-shop-modal.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ReleaseToShopModalComponent implements AfterViewInit {
-  @Input() workPackages: WorkPackage[] = [];
+export class ReleaseToShopModalComponent {
+  private readonly workPackagesService = inject(WorkPackagesService);
+  private readonly shopStructure = inject(ShopStructureService);
 
-  @Output() confirm = new EventEmitter<string[]>();
-  @Output() cancel = new EventEmitter<void>();
+  visible = input(false);
+  workPackages = input<WorkPackage[]>([]);
 
-  readonly modalId = MODAL_ID;
+  confirm = output<string[]>();
+  cancel = output<void>();
 
-  eligiblePackages = computed(() => this.workPackages.filter((p) => p.status === 'Draft'));
+  eligiblePackages = computed(() => this.workPackages().filter((p) => !p.isReleasedToShop && !!p.dueDate));
 
-  skippedPackages = computed(() => this.workPackages.filter((p) => p.status !== 'Draft'));
+  skippedPackages = computed(() => this.workPackages().filter((p) => p.isReleasedToShop || !p.dueDate));
 
   eligibleCount = computed(() => this.eligiblePackages().length);
 
   skippedCount = computed(() => this.skippedPackages().length);
 
-  ngAfterViewInit(): void {
-    // Component is only rendered when parent shows it (@if showReleaseModal)
-    // Defer to next tick so modus-wc-modal has rendered its inner dialog
-    setTimeout(() => this.getDialogEl()?.showModal(), 0);
-  }
+  assignmentPreview = computed((): ReleaseAssignmentPreviewRow[] => {
+    return this.eligiblePackages().map((wp) => {
+      const slugs = this.workPackagesService.calculateAutoWorkAreaAssignments(wp);
+      const isUnassigned = slugs.length === 0;
+      const areas = slugs.map((slug) => {
+        const wa = this.shopStructure.getWorkAreaBySlug(slug);
+        const ws = this.shopStructure.getWorkshopForWorkArea(slug);
+        return {
+          workAreaName: wa?.name ?? this.shopStructure.getWorkAreaName(slug),
+          workshopName: ws?.name ?? '',
+          waColor: wa?.color,
+        };
+      });
+      return {
+        id: wp.id,
+        name: wp.name,
+        packageId: wp.packageId,
+        slugs,
+        areas,
+        isUnassigned,
+      };
+    });
+  });
 
-  private getDialogEl(): HTMLDialogElement | null {
-    return document.getElementById(this.modalId) as HTMLDialogElement | null;
-  }
+  assignedPreviewRows = computed(() => this.assignmentPreview().filter((r) => !r.isUnassigned));
+
+  unassignedPreviewRows = computed(() => this.assignmentPreview().filter((r) => r.isUnassigned));
+
+  autoAssignPreviewCount = computed(() => this.assignedPreviewRows().length);
+
+  unassignedPreviewCount = computed(() => this.unassignedPreviewRows().length);
 
   onConfirm(): void {
     const ids = this.eligiblePackages().map((p) => p.id);
-    this.getDialogEl()?.close();
     this.confirm.emit(ids);
   }
 
   onCancel(): void {
-    this.getDialogEl()?.close();
-    this.cancel.emit();
-  }
-
-  onModalClose(): void {
-    // User closed via ESC or backdrop click
     this.cancel.emit();
   }
 }

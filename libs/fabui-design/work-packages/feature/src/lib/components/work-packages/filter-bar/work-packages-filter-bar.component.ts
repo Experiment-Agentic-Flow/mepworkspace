@@ -1,4 +1,14 @@
-import { Component, input, output, Input, Output, EventEmitter, AfterViewInit, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  input,
+  output,
+  Input,
+  Output,
+  EventEmitter,
+  AfterViewInit,
+  signal,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   ModusWcButtonComponent,
@@ -11,9 +21,16 @@ import { ViewMode } from '../work-packages.component';
 @Component({
   selector: 'fabui-work-packages-filter-bar',
   standalone: true,
-  imports: [CommonModule, ModusWcButtonComponent, ModusWcButtonGroupComponent, ModusWcIconComponent, ModusWcTextInputComponent],
+  imports: [
+    CommonModule,
+    ModusWcButtonComponent,
+    ModusWcButtonGroupComponent,
+    ModusWcIconComponent,
+    ModusWcTextInputComponent,
+  ],
   templateUrl: './work-packages-filter-bar.component.html',
   styleUrls: ['./work-packages-filter-bar.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WorkPackagesFilterBarComponent implements AfterViewInit {
   // Using signal inputs to prevent flickering on initial render
@@ -25,6 +42,7 @@ export class WorkPackagesFilterBarComponent implements AfterViewInit {
   readonly selectedReleasedCount = input<number>(0);
   readonly currentCount = input<number>(0);
   readonly totalCount = input<number>(0);
+  readonly showViewToggle = input<boolean>(true);
 
   // Keep outputs as EventEmitters for compatibility
   @Output() viewModeChange = new EventEmitter<ViewMode>();
@@ -33,10 +51,11 @@ export class WorkPackagesFilterBarComponent implements AfterViewInit {
   @Output() unreleaseFromShop = new EventEmitter<void>();
   @Output() putOnHold = new EventEmitter<void>();
   @Output() clearSelection = new EventEmitter<void>();
-  
+  @Output() showColumnChooser = new EventEmitter<void>();
+
   // View transitions
   transitionsEnabled = signal(false);
-  
+
   ngAfterViewInit(): void {
     // Enable transitions after initial render to prevent flicker
     // Slightly longer delay to ensure web components are fully initialized
@@ -66,5 +85,9 @@ export class WorkPackagesFilterBarComponent implements AfterViewInit {
 
   onClearSelection(): void {
     this.clearSelection.emit();
+  }
+
+  onShowColumnChooser(): void {
+    this.showColumnChooser.emit();
   }
 }

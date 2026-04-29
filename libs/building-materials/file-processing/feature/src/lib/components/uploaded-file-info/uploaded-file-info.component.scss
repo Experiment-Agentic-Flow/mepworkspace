@@ -1,0 +1,61 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+.uploaded-file-info-wrapper {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  padding: 12px 16px;
+
+  border: 1px solid $col_neutral_gray_0;
+  border-radius: 8px;
+
+  .upload-status-icon {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    margin-right: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .uploaded-file-name {
+    font-weight: 400;
+  }
+
+  .uploaded-file-info {
+    font-weight: 400;
+    color: $col_neutral_gray_6;
+
+    .uploaded-file-status {
+      font-weight: 400;
+
+      &.uploading {
+        color: $col_blue;
+      }
+
+      &.failed {
+        color: $col_red_dark;
+      }
+
+      &.done {
+        color: $col_green_dark;
+      }
+    }
+  }
+}
+
+::ng-deep {
+  .cancel-upload-file {
+    cursor: pointer;
+  }
+
+  .done-upload-file {
+    color: $col_green_dark;
+  }
+
+  .failed-upload-file {
+    color: $col_red_dark;
+  }
+}

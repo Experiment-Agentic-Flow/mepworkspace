@@ -28,12 +28,12 @@ describe('EditAssemblyMemberComponent', () => {
   unit.code = 'meter';
   units.uom.push(unit);
   const unitsFromUnitRepository = units.uom.map(dto => new UnitWithCode(dto.code, undefined));
-//   const unitsFacadeStub = <any>{
-//     get allUnitOfMeasureAndMetadata$() {
-//       return of(units);
-//     },
-//     loadAllUnitOfMeasureAndMetadata() {}
-//   };
+  //   const unitsFacadeStub = <any>{
+  //     get allUnitOfMeasureAndMetadata$() {
+  //       return of(units);
+  //     },
+  //     loadAllUnitOfMeasureAndMetadata() {}
+  //   };
 
   const unitRepositoryStub = <any>{
     getUnits: () => {
@@ -49,7 +49,7 @@ describe('EditAssemblyMemberComponent', () => {
       deleteAssembly(assembly: any) {
         return;
       },
-      deleteAssemblyMemberById(id: any){
+      deleteAssemblyMemberById(id: any) {
         return;
       }
     },
@@ -64,23 +64,23 @@ describe('EditAssemblyMemberComponent', () => {
   beforeEach(async() => {
     await TestBed.configureTestingModule({
       declarations: [
-        EditAssemblyMemberComponent, 
-        MockComponent(EditFormulaDefinitionComponent), 
+        EditAssemblyMemberComponent,
+        MockComponent(EditFormulaDefinitionComponent),
       ],
       imports: [
         AutoCompleteComponent,
-        TabComponent, 
-        TabsComponent, 
-        BsComponentModalComponent, 
-        TextInputComponent, 
+        TabComponent,
+        TabsComponent,
+        BsComponentModalComponent,
+        TextInputComponent,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
-        TranslocoLocaleModule, FormsModule 
+        TranslocoLocaleModule, FormsModule
       ],
       providers: [
         //{ provide: UnitsFacade, useFactory: () => unitsFacadeStub },
@@ -138,7 +138,7 @@ describe('EditAssemblyMemberComponent', () => {
   });
 
   it('onFormulaDefinitionChanged definition', () => {
-    const changes =  new FormulaDefinitionChanges('2');
+    const changes = new FormulaDefinitionChanges('2');
 
     component.assemblyMember.id = '100';
     component.assemblyMember.unit = 'acre'
@@ -173,7 +173,7 @@ describe('EditAssemblyMemberComponent', () => {
   });
 
   it('onFormulaDefinitionChanged unit', () => {
-    const changes =  new FormulaDefinitionChanges('2');
+    const changes = new FormulaDefinitionChanges('2');
 
     component.assemblyMember.id = '2';
     component.assemblyMember.unit = 'acre'

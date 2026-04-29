@@ -1,14 +1,23 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
 .filter-panel {
   display: flex;
   flex-direction: column;
-  height: 100%;
+  flex: 1;
+  min-height: 0;
   overflow: hidden;
-  
+
   .main-search {
     padding: 1rem;
     border-top: none;
   }
-  
+
   .filter-sections {
     flex: 1;
     overflow-y: auto;
@@ -16,23 +25,23 @@
     display: flex;
     flex-direction: column;
     gap: 0.25rem; // Reduced gap between accordion sections
-    
+
     // Style filter section components (accordions) for spacing
     fabui-filter-section {
       display: block;
-      
+
       // Add margin between accordions (backup if gap doesn't work)
       &:not(:last-child) {
         margin-bottom: 0;
       }
     }
-    
+
     // Reduce internal padding of modus-wc-collapse components
     // NOTE: width, display, margin-bottom are set globally in styles.scss
     modus-wc-collapse {
       --modus-wc-collapse-padding: 0.5rem;
     }
-    
+
     .empty-state {
       display: flex;
       flex-direction: column;
@@ -41,30 +50,28 @@
       padding: 3rem 1.5rem;
       text-align: center;
       color: var(--fab-color-text-secondary);
-      
+
       p {
         margin: 0 0 0.5rem 0;
         font-size: 0.875rem;
         font-weight: 500;
       }
-      
+
       .hint {
         font-size: 0.75rem;
         color: var(--fab-color-text-tertiary);
       }
     }
   }
-  
+
   .filter-panel-footer {
-    position: sticky;
-    bottom: 0;
+    flex-shrink: 0;
     display: flex;
     gap: 0.5rem;
     padding: 1rem;
     background: var(--fab-color-surface-primary);
     border-top: 1px solid var(--fab-color-border-default);
     justify-content: flex-end;
-    z-index: 10;
   }
 }
 

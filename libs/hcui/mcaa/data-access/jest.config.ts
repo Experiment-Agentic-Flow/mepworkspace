@@ -1,12 +1,12 @@
-import jestConfigBuilder from '../../../../jest.config-builder';
+import jestConfigBuilder from '../../../../jest.config-builder.mts';
 
 export default jestConfigBuilder('hcui/mcaa/data-access', {
-    coverageThreshold: {
-      global: {
-        statements: 100,
-        branches: 100,
-        functions: 100,
-        lines: 100,
-      },
+  coverageThreshold: {
+    global: {
+      statements: 100,
+      branches: 100,
+      functions: 100,
+      lines: 100,
     },
-  });
+  },
+});

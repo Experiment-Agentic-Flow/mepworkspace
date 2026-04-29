@@ -1,22 +1,23 @@
 <!-- Wrapper for dynamic sizing via CSS variables (targets .modus-wc-modal-box) -->
 <div
   class="fabui-modal-wrapper"
-  [style.--fabui-modal-width]="width"
-  [style.--fabui-modal-max-width]="maxWidth"
-  [style.--fabui-modal-max-height]="maxHeight">
+  [style.--fabui-modal-width]="width()"
+  [style.--fabui-modal-max-width]="maxWidth()"
+  [style.--fabui-modal-max-height]="maxHeight()"
+>
   <modus-wc-modal
     [modalId]="modalId"
-    [backdrop]="closeOnBackdropClick ? 'default' : 'static'"
+    [backdrop]="closeOnBackdropClick() ? 'default' : 'static'"
     custom-class="fabui-modal"
     [showClose]="false"
-    (close)="onModalClose()">
-    
+    (close)="onModalClose()"
+  >
     <!-- Header slot: title, subtitle, close button -->
     <div slot="header" class="modal-header">
       <div class="modal-header-content">
-        <h2 class="modal-title">{{ title }}</h2>
-        @if (subtitle) {
-          <p class="modal-subtitle">{{ subtitle }}</p>
+        <h2 class="modal-title">{{ title() }}</h2>
+        @if (subtitle()) {
+          <p class="modal-subtitle">{{ subtitle() }}</p>
         }
       </div>
       <modus-wc-button
@@ -25,7 +26,8 @@
         custom-class="modal-close-button"
         type="button"
         (buttonClick)="close()"
-        aria-label="Close modal">
+        aria-label="Close modal"
+      >
         <modus-wc-icon name="close" decorative size="sm"></modus-wc-icon>
       </modus-wc-button>
     </div>

@@ -22,7 +22,7 @@
   color: var(--modus-wc-color-danger, #da212c);
   font-size: 0.75rem;
   margin-top: 0.25rem;
-  
+
   i {
     font-size: 1rem;
   }
@@ -35,6 +35,7 @@
 }
 
 // DX DateBox styling to match Modus — uses shared mixin from _dx-datebox-theme.scss
+// TODO(modus-upstream): DevExtreme DateBox requires ::ng-deep for third-party component styling until DX provides theme API
 ::ng-deep {
   @include dx-datebox-modus-light;
 }
@@ -85,18 +86,18 @@
   // Interactive/clickable state
   &.clickable {
     cursor: pointer;
-    
+
     &:hover {
       .step-circle {
         transform: scale(1.05);
         box-shadow: 0 2px 8px rgba(0, 99, 163, 0.15);
       }
-      
+
       .step-label {
         color: var(--modus-wc-color-primary, #0063a3);
       }
     }
-    
+
     &:active {
       .step-circle {
         transform: scale(0.98);
@@ -235,23 +236,23 @@
   transition: all 0.3s ease;
   text-align: center;
   position: relative;
-  
+
   &:hover {
     border-color: var(--modus-wc-color-trimble-blue, #0063a3);
     box-shadow: var(--fab-shadow-lg);
     transform: translateY(-2px);
   }
-  
+
   &.selected {
     border-color: var(--modus-wc-color-trimble-blue, #0063a3);
     background-color: var(--modus-wc-color-blue-pale, #dcedf9);
     box-shadow: 0 4px 16px rgba(0, 99, 163, 0.2);
-    
+
     .card-icon-large i {
       color: var(--modus-wc-color-trimble-blue, #0063a3);
     }
   }
-  
+
   &:active {
     transform: translateY(0);
   }
@@ -267,16 +268,16 @@
   background-color: var(--fab-color-surface-tertiary);
   border-radius: 50%;
   transition: all 0.3s ease;
-  
+
   i {
     font-size: 2.5rem; // Reduced from 3rem
     color: var(--fab-color-text-secondary);
     transition: color 0.3s ease;
   }
-  
+
   .selection-card:hover & {
     background-color: var(--modus-wc-color-blue-pale, #dcedf9);
-    
+
     i {
       color: var(--modus-wc-color-primary, #0063a3);
     }
@@ -310,7 +311,7 @@
   gap: 0.5rem; // Reduced from 0.625rem
   font-size: 0.8125rem; // Reduced from 0.875rem
   color: var(--fab-color-text-secondary);
-  
+
   .feature-icon {
     font-size: 1rem; // Reduced from 1.125rem
     color: var(--modus-wc-color-success, #1e8a44);
@@ -372,22 +373,22 @@
   column-gap: 1.5rem; // Horizontal gap between columns
   row-gap: 1.25rem; // Vertical gap between rows
   min-width: 0;
-  
+
   .form-field {
     margin-bottom: 0; // Remove margin since gap handles spacing
   }
-  
+
   // Full-width fields that span both columns
   .form-field-full {
     grid-column: 1 / 3;
-    
+
     // Three-field row within full-width container
     .form-row-three-compact {
       display: grid;
       grid-template-columns: 1fr 1.5fr 1fr; // Prefix, Sequence (wider), Suffix
       gap: 0.75rem;
       margin-bottom: 0;
-      
+
       .form-field {
         margin-bottom: 0;
       }
@@ -471,7 +472,7 @@
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
-  
+
   .field-label {
     font-size: 0.8125rem; // Match Modus input labels (13px)
     font-weight: 600; // Match Modus input labels
@@ -495,7 +496,7 @@
 }
 
 .color-circle {
-  width: 32px;  // Reduced from 40px
+  width: 32px; // Reduced from 40px
   height: 32px; // Reduced from 40px
   border-radius: 50%;
   border: 2px solid transparent;
@@ -521,7 +522,9 @@
   &.selected {
     border-color: var(--modus-wc-color-gray-9, #353a40);
     border-width: 3px;
-    box-shadow: 0 0 0 2px var(--modus-wc-color-white, #fff), 0 0 0 4px var(--modus-wc-color-gray-9, #353a40);
+    box-shadow:
+      0 0 0 2px var(--modus-wc-color-white, #fff),
+      0 0 0 4px var(--modus-wc-color-gray-9, #353a40);
   }
 }
 
@@ -554,7 +557,7 @@
   .form-columns-new {
     gap: 1.5rem;
   }
-  
+
   .fields-column {
     column-gap: 1.25rem;
   }
@@ -566,18 +569,18 @@
     grid-template-columns: 200px 1fr; // Smaller visual column
     gap: 1.5rem;
   }
-  
+
   .visual-column {
     flex: 0 0 200px;
   }
-  
+
   .fields-column {
     grid-column: 2 / 3;
     grid-template-columns: 1fr 1fr; // Keep 2 columns with proper gap
     column-gap: 1.25rem; // Balanced gap between columns
     row-gap: 1.25rem;
   }
-  
+
   .photo-section-large .photo-dropzone {
     height: 160px; // Smaller photo
   }
@@ -595,13 +598,13 @@
     width: 100%;
     max-width: 400px;
     margin: 0 auto;
-    
+
     // Make photo and color side-by-side on tablets
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 1.5rem;
   }
-  
+
   .photo-section-large {
     .photo-dropzone {
       height: 160px;
@@ -634,11 +637,11 @@
     max-width: 100%;
     gap: 1.5rem;
   }
-  
+
   .photo-section-large .photo-dropzone {
     height: 200px; // Restore height for full width
   }
-  
+
   .color-circles {
     justify-content: start; // Align to start on very small screens
   }
@@ -698,6 +701,7 @@
 }
 
 // Modus Input Label Styling
+// TODO(modus-upstream): Request CSS custom properties for label/checkbox spacing (padding-bottom, margin-bottom, justify-content)
 ::ng-deep {
   // Host element padding
   modus-wc-input-label.modus-wc-input-label-host {
@@ -857,29 +861,29 @@
   background-color: var(--fab-color-surface-primary);
   border-radius: var(--fab-radius-lg);
   border: 1px solid var(--fab-color-border-default);
-  
+
   &:last-child {
     margin-bottom: 0;
   }
-  
+
   .integration-header {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
     margin-bottom: 0;
   }
-  
+
   .integration-info {
     flex: 1;
   }
-  
+
   .integration-title {
     font-size: 1.125rem;
     font-weight: 600;
     color: var(--fab-color-text-primary);
     margin: 0 0 0.25rem 0;
   }
-  
+
   .integration-description {
     font-size: 0.875rem;
     color: var(--fab-color-text-secondary);
@@ -898,12 +902,12 @@
       color: var(--fab-color-text-primary);
     }
   }
-  
+
   .integration-details {
     margin-top: 1rem;
     padding-top: 1rem;
     border-top: 1px solid var(--fab-color-border-default);
-    
+
     .radio-group {
       display: flex;
       flex-direction: column;
@@ -923,16 +927,16 @@
           cursor: not-allowed;
         }
 
-        input[type="radio"] {
+        input[type='radio'] {
           width: 16px;
           height: 16px;
           cursor: pointer;
-          
+
           &:disabled {
             cursor: not-allowed;
           }
         }
-        
+
         .radio-label-text {
           flex: 1;
         }
@@ -1161,7 +1165,7 @@
     width: 64px;
     height: 64px;
     margin-bottom: 1rem;
-    
+
     i {
       font-size: 2.5rem;
     }
@@ -1218,7 +1222,7 @@
       flex-shrink: 0;
     }
   }
-  
+
   // Contacts grid - single column on mobile
   .contacts-grid {
     grid-template-columns: 1fr; // Single column on mobile
@@ -1226,7 +1230,7 @@
     width: 100%;
     max-width: 100%;
   }
-  
+
   // Integration cards - ensure they stack properly and fill width
   .integration-cards {
     grid-template-columns: 1fr;
@@ -1235,12 +1239,12 @@
     margin-left: 0;
     margin-right: 0;
   }
-  
+
   .integration-card {
     width: 100%;
     box-sizing: border-box;
   }
-  
+
   // Form inputs use default md size (40px) on mobile
 }
 
@@ -1275,7 +1279,7 @@
 // Modal Warning Content Styles
 .modal-warning-content {
   padding: 1.5rem;
-  
+
   p {
     margin: 0;
     color: var(--modus-wc-color-gray-8, #464b52);
@@ -1407,11 +1411,11 @@
   font-size: 0.875rem;
   color: var(--fab-color-text-primary);
   box-sizing: border-box;
-  
+
   &:hover {
     border-color: var(--modus-wc-color-gray-4, #90939f);
   }
-  
+
   &:focus-visible {
     outline: 2px solid var(--modus-wc-color-trimble-blue, #0063a3);
     outline-offset: 2px;
@@ -1478,19 +1482,19 @@
   padding: 0;
   box-sizing: border-box;
   min-width: 0; // Allow shrinking
-  
+
   &:hover {
     border-color: var(--modus-wc-color-gray-6, #6a6e79);
     transform: scale(1.03);
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
     z-index: 1;
   }
-  
+
   &:focus-visible {
     outline: 2px solid var(--modus-wc-color-trimble-blue, #0063a3);
     outline-offset: 2px;
   }
-  
+
   &.selected {
     border-color: var(--modus-wc-color-trimble-blue, #0063a3);
     border-width: 2px; // Reduced from 3px for better proportion
@@ -1526,7 +1530,7 @@
   gap: 1.5rem;
   max-width: 100%;
   overflow: visible; // Allow dropdowns to show outside
-  
+
   // 2 columns only on larger screens
   @media (min-width: 768px) {
     grid-template-columns: repeat(2, 1fr);
@@ -1559,11 +1563,11 @@
   cursor: pointer;
   transition: background-color 0.15s ease;
   min-height: 48px; // Mobile-friendly tap target
-  
+
   &:hover {
     background-color: var(--modus-wc-color-gray-0, #e0e1e9);
   }
-  
+
   &:active {
     background-color: var(--modus-wc-color-blue-pale, #dcedf9);
   }
@@ -1573,7 +1577,11 @@
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--modus-wc-color-primary, #0063a3), var(--modus-wc-color-trimble-blue-dark, #0052cc));
+  background: linear-gradient(
+    135deg,
+    var(--modus-wc-color-primary, #0063a3),
+    var(--modus-wc-color-trimble-blue-dark, #0052cc)
+  );
   color: var(--modus-wc-color-white, #fff);
   display: flex;
   align-items: center;
@@ -1609,43 +1617,44 @@
 // Tags Step Styles
 .tags-input-container {
   margin-bottom: 1.5rem;
-  
+
   .tag-input-wrapper {
     position: relative;
-    
+
     // .field-label styling now handled by modus-wc-input-label
   }
-  
+
   .tag-input-row {
     display: flex;
     gap: 0;
     align-items: flex-start;
     position: relative; // For icon positioning
-    
+
     modus-wc-text-input {
       flex: 1 1 auto;
       min-width: 150px; // Prevent collapsing too small
       position: relative;
-      
+
+      // TODO(modus-upstream): Request CSS custom properties for text-input margin, label spacing, input padding
       // Remove space under input
       ::ng-deep .modus-wc-text-input {
         margin-bottom: 0 !important;
       }
-      
+
       ::ng-deep .modus-wc-input-label {
         margin-bottom: 0 !important;
       }
-      
+
       // Target the input container to position button relative to it
       ::ng-deep .modus-text-input-container {
         position: relative;
       }
-      
+
       ::ng-deep input {
         padding-right: 48px !important; // Make room for icon
       }
     }
-    
+
     // Icon button styled to appear inside input
     .input-action-icon {
       position: absolute;
@@ -1663,19 +1672,25 @@
       border-radius: var(--fab-radius-sm);
       transition: all 0.2s ease;
       z-index: 1;
-      
+
       &:hover {
         background-color: var(--modus-wc-color-blue-pale, #dcedf9);
       }
-      
+
       &:active {
         background-color: var(--modus-wc-color-blue-light, #b3d9f2);
       }
-      
+
       .modus-icons {
         font-size: var(--modus-wc-font-size-xl);
       }
     }
+  }
+
+  .char-counter {
+    margin: 0.25rem 0 0;
+    font-size: 0.75rem;
+    color: var(--fab-color-text-secondary);
   }
 }
 
@@ -1687,7 +1702,9 @@
   background: var(--fab-color-surface-primary);
   border: 1px solid var(--fab-color-border-default);
   border-radius: var(--fab-radius-md);
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  box-shadow:
+    0 4px 6px -1px rgba(0, 0, 0, 0.1),
+    0 2px 4px -1px rgba(0, 0, 0, 0.06);
   z-index: var(--fab-z-overlay);
   max-height: 200px;
   overflow-y: auto;
@@ -1700,15 +1717,15 @@
   color: var(--modus-wc-color-gray-10, #171c1e);
   cursor: pointer;
   transition: background-color 0.15s ease;
-  
+
   &:hover {
     background-color: var(--modus-wc-color-gray-0, #f1f1f6);
   }
-  
+
   &:first-child {
     border-radius: 0.375rem 0.375rem 0 0;
   }
-  
+
   &:last-child {
     border-radius: 0 0 0.375rem 0.375rem;
   }
@@ -1723,19 +1740,21 @@
   background: var(--fab-color-surface-primary);
   border: 1px solid var(--fab-color-border-default);
   border-radius: var(--fab-radius-md);
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15), 0 4px 10px rgba(0, 0, 0, 0.1);
+  box-shadow:
+    0 10px 25px rgba(0, 0, 0, 0.15),
+    0 4px 10px rgba(0, 0, 0, 0.1);
   z-index: var(--fab-z-modal);
   max-height: 300px;
   overflow-y: auto;
   color: var(--fab-color-text-primary);
-  
+
   .suggestions-section {
     padding: 0.25rem 0;
-    
+
     &:not(:last-child) {
       border-bottom: 1px solid var(--fab-color-border-default);
     }
-    
+
     .section-label {
       padding: 0.5rem 0.75rem 0.25rem;
       font-size: 0.75rem;
@@ -1745,7 +1764,7 @@
       letter-spacing: 0.05em;
     }
   }
-  
+
   .suggestion-item {
     display: flex;
     align-items: center;
@@ -1754,29 +1773,29 @@
     cursor: pointer;
     font-size: 0.875rem;
     color: var(--fab-color-text-primary);
-    
+
     modus-wc-icon {
       color: var(--fab-color-text-secondary);
     }
-    
+
     &:hover,
     &.highlighted {
       background-color: var(--fab-color-surface-secondary);
     }
-    
+
     &.create-new {
       color: var(--modus-wc-color-trimble-blue, #0063a3);
-      
+
       modus-wc-icon {
         color: var(--modus-wc-color-trimble-blue, #0063a3);
       }
-      
+
       strong {
         font-weight: 600;
       }
     }
   }
-  
+
   .no-suggestions {
     padding: 0.75rem;
     font-size: 0.875rem;
@@ -1809,7 +1828,7 @@
   font-weight: 500;
   line-height: 1;
   transition: all 0.2s ease;
-  
+
   &:hover {
     background-color: var(--modus-wc-color-gray-1, #cbcdd6);
   }
@@ -1831,11 +1850,11 @@
   font-size: 0.875rem;
   line-height: 1;
   transition: opacity 0.2s ease;
-  
+
   &:hover {
     color: var(--modus-wc-color-gray-9, #353a40);
   }
-  
+
   i {
     font-size: 0.875rem;
   }
@@ -1849,6 +1868,16 @@
   font-style: italic;
   background-color: var(--fab-color-surface-tertiary);
   border-radius: var(--fab-radius-md);
+}
+
+.tag-counter {
+  margin-top: 0.5rem;
+  font-size: 0.75rem;
+  color: var(--fab-color-text-secondary);
+
+  &.at-limit {
+    color: var(--modus-wc-color-warning, #e87722);
+  }
 }
 
 .section-title {
@@ -1870,24 +1899,52 @@
     modus-wc-text-input {
       width: 100%;
       min-width: 100%; // Ensure full width on mobile
-      
+
+      // TODO(modus-upstream): Request CSS custom property for input padding-right (icon overlay)
       ::ng-deep input {
         padding-right: 48px !important; // Keep room for icon
       }
     }
-    
+
     .input-action-icon {
       right: 8px; // Keep icon in place
     }
   }
-  
+
   .tag-chip {
     font-size: 0.8125rem;
     padding: 0.3125rem 0.625rem;
   }
 }
 
+// Info banner for disabled/read-only sections
+.info-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+  background-color: var(--modus-wc-color-info-bg, #e0f1ff);
+  border: 1px solid var(--modus-wc-color-info, #0063a3);
+  border-radius: 4px;
+  color: var(--modus-wc-color-info, #0063a3);
+  font-size: 0.875rem;
+  line-height: 1.4;
+
+  modus-wc-icon {
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+}
+
+// Disabled section overlay style
+.disabled-section {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
 // Dark mode support for DevExtreme DateBox — uses shared mixin from _dx-datebox-theme.scss
+// TODO(modus-upstream): DevExtreme DateBox requires ::ng-deep for dark theme until DX provides theme API
 :host-context([data-theme='modus-modern-dark']),
 :host-context([data-theme='modus-classic-dark']) {
   ::ng-deep {

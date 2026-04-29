@@ -6,7 +6,7 @@
     "declaration": true,
     "inlineSources": true,
     "types": [],
-    "lib": ["dom", "es2018"]
+    "lib": ["dom", "es2022"]
   },
   "angularCompilerOptions": {
     "annotateForClosureCompiler": true,
@@ -19,4 +19,3 @@
   "exclude": ["src/test.ts", "**/*.spec.ts"],
   "include": ["**\\*.ts"]
 }
-

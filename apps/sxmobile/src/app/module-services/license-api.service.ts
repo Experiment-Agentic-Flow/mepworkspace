@@ -15,7 +15,7 @@ import { SyncTSOAccountPayload } from '../+state/orchestration.model';
   providedIn: 'root',
 })
 export class LicenseApiService {
-  constructor(private httpClient: HttpClient) {}
+  constructor(private readonly httpClient: HttpClient) {}
 
   syncAccountInTSO(payload: SyncTSOAccountPayload, jwt: string): Observable<any> {
     let headers = new HttpHeaders();

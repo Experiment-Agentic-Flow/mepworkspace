@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { BOMItem } from '@hcworkspace/fabui/viewer3D/models';
+import { BOMItem } from '@hcworkspace/fabui/viewer3D/model';
 import { select, Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
 import * as Viewer3DActions from './viewer-3d.actions';

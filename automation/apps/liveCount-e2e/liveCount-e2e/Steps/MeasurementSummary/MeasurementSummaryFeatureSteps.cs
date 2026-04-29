@@ -1,11 +1,9 @@
-using DocumentFormat.OpenXml.Wordprocessing;
 using liveCount_e2e.Helper;
 using liveCount_e2e.Pages.Jobs;
 using MEP.automation.core.Helpers;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
-using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
@@ -21,6 +19,7 @@ namespace liveCount_e2e.Steps.MeasurementSummary
 
     private AreaHelper _areaHelper;
     private CanvasAnnotationHelper _canvasAnnotationHelper;
+    private CanvasContextMenuPage _canvasContextMenuPage;
     private CanvasContextMenuHelper _canvasContextMenuHelper;
     private CanvasLayerHelper _canvasLayerHelper;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
@@ -57,6 +56,7 @@ namespace liveCount_e2e.Steps.MeasurementSummary
      (
      AreaHelper areaHelper,
      CanvasAnnotationHelper canvasAnnotationHelper,
+     CanvasContextMenuPage canvasContextMenuPage,
      CanvasContextMenuHelper canvasContextMenuHelper,
      CanvasLayerHelper canvasLayerHelper,
      CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
@@ -84,6 +84,7 @@ namespace liveCount_e2e.Steps.MeasurementSummary
     {
       _areaHelper = areaHelper;
       _canvasAnnotationHelper = canvasAnnotationHelper;
+      _canvasContextMenuPage = canvasContextMenuPage;
       _canvasContextMenuHelper = canvasContextMenuHelper;
       _canvasLayerHelper = canvasLayerHelper;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
@@ -125,7 +126,8 @@ namespace liveCount_e2e.Steps.MeasurementSummary
     public void ThenTheEstimatorFindsItemInMeasurementSummary()
     {
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(300, 100, "findInMeasurementSummary");
-      Assert.True(_canvasMeasurementSummaryPage.IsRowSelected(2));
+      _canvasContextMenuPage.WaitForInvisibilityOfCanvasContextMenu();
+      Assert.True(_canvasMeasurementSummaryPage.IsRowSelected(3));
     }
 
     [Then(@"the estimator validates the excel file contents")]
@@ -153,8 +155,6 @@ namespace liveCount_e2e.Steps.MeasurementSummary
       _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", xyLengthCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
       _debugToolsSidePanelHelper.UpdateTakeoffItemDescription("ItemDescription");
-      _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
-      _graphicalTakeoffAnnotationSidePanelPage.WaitUntilSidePanelIsClosed();
 
       // draw unlinked count with Annotation Description
       _manualCountHelper.DrawUnlinkedManualCountAnnotation(xyCountCoords);
@@ -340,6 +340,7 @@ namespace liveCount_e2e.Steps.MeasurementSummary
         expectedLength = "94.79";
         expectedUOM = "Feet";
       }
+      _canvasMeasurementSummaryPage.GetRowByIndex(1);
       _canvasMeasurementSummaryHelper.ValidateAnnotationInMeasurementSummary
         (
           rowIndex: 1,
@@ -424,12 +425,12 @@ namespace liveCount_e2e.Steps.MeasurementSummary
 
       if (_isMetric)
       {
-        expectedLength = "109.38";
+        expectedLength = "26.72";
         expectedUOM = "Meter";
       }
       else
       {
-        expectedLength = "94.79";
+        expectedLength = "16.85";
         expectedUOM = "Feet";
       }
 
@@ -476,7 +477,7 @@ namespace liveCount_e2e.Steps.MeasurementSummary
 
       _canvasMeasurementSummaryHelper.ValidateAnnotationInMeasurementSummary
         (
-          rowIndex: 1,
+          rowIndex: 0,
           options: options,
           expectedCount: "5",
           expectedLength: expectedLength,
@@ -499,7 +500,7 @@ namespace liveCount_e2e.Steps.MeasurementSummary
     {
       var options = new MeasurementSummaryOptions { IncludeAnnotationDescription = true };
       _canvasMeasurementSummaryHelper.ValidateAnnotationInMeasurementSummary(
-          rowIndex: 1,
+          rowIndex: 0,
           options: options,
           expectedAnnotationDescription: "LCN_QA Annotation Description"
       );

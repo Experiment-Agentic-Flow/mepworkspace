@@ -1,7 +1,5 @@
 import { Component } from '@angular/core';
-import { setupZoneTestEnv } from 'jest-preset-angular/setup-env/zone';
-
-setupZoneTestEnv();
+import '@hcworkspace/shared/testing/utilities/jest-extensions';
 
 // Mock Typicals components used as direct class references in production code
 @Component({

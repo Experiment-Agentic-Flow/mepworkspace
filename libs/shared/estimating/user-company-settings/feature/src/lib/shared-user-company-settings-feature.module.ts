@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
+import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Route, RouterModule } from '@angular/router';
 import { SharedLayersFeatureModule } from '@hcworkspace/shared/estimating/annotation-layers/feature';
@@ -25,7 +25,9 @@ import {
   DxTooltipModule,
 } from 'devextreme-angular';
 import { ColorPickerModule } from 'ngx-color-picker';
+import { AISymbolsLibraryComponent } from './components/ai-symbols-library/ai-symbols-library.component';
 import { CanvasSettingsComponent } from './components/canvas-settings/canvas-settings.component';
+import { CompanyDetailsComponent } from './components/company-details/company-details.component';
 import { KeyboardShortcutsManagementComponent } from './components/keyboard-shortcuts-management/keyboard-shortcuts-management.component';
 import { MaximumZoomLevelComponent } from './components/maximum-zoom-level/maximum-zoom-level.component';
 import { PerformanceSettingsComponent } from './components/performance-settings/performance-settings.component';
@@ -34,7 +36,6 @@ import { SettingsManagementComponent } from './containers/settings-management/se
 import { SettingsToolbarComponent } from './containers/settings-toolbar/settings-toolbar.component';
 import { KeyValueOriginalOrderPipe } from './pipes/key-value-original-order.pipe';
 import { featureScopeFactory } from './transloco.scope';
-import { CompanyDetailsComponent } from './components/company-details/company-details.component';
 
 export const userCompanySettingsRoute: Route[] = [
   {
@@ -71,7 +72,8 @@ export const userCompanySettingsRoute: Route[] = [
     TranslocoLocaleModule,
     SharedUserInterfaceToggleButtonModule,
     SharedEstimatingSymbolPointsFeatureModule,
-    CompanyDetailsComponent
+    CompanyDetailsComponent,
+    AISymbolsLibraryComponent,
   ],
   declarations: [
     SettingsManagementComponent,
@@ -91,6 +93,5 @@ export const userCompanySettingsRoute: Route[] = [
       multi: true,
     },
   ],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class SharedUserCompanySettingsFeatureModule {}

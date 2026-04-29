@@ -1,4 +1,4 @@
-import { Component, computed, effect, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, input, output, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
 
@@ -15,6 +15,7 @@ export interface NavItem {
   imports: [CommonModule, ModusWcIconComponent],
   templateUrl: './mini-sidenav.component.html',
   styleUrls: ['./mini-sidenav.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MiniSidenavComponent {
   navItems = input.required<NavItem[]>();

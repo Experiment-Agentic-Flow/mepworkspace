@@ -1,5 +1,5 @@
 import { ContactsBreadcrumbResolver } from './contacts-breadcrumb.resolver';
-import { BreadcrumbData } from '@hcworkspace/hcui/shared/ui';
+import { BreadcrumbData } from '@hcworkspace/shared/user-interface/breadcrumb-data';
 import { of } from 'rxjs';
 import { featureScopeName } from '../transloco.scope';
 

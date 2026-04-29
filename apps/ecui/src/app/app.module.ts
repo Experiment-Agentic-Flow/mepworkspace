@@ -70,6 +70,7 @@ import {
   StateService as SharedAnnonationsDataAccessStateServiceInterface,
   SharedAnnotationsDataAccessModule,
 } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { SharedEstimatingDrawingCompareDataAccessModule } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
 import {
   SharedAnnotationsFeatureModule,
   StateService as SharedAnnotationsStateServiceInterface,
@@ -89,6 +90,7 @@ import {
 import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { EstimatesApiService } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { SharedEstimatesIndustriesDataAccessModule } from '@hcworkspace/shared/estimating/industries/data-access';
 import { SharedUserCompanySettingsDataAccessModule } from '@hcworkspace/shared/estimating/user-company-settings/data-access';
 import { StateService as SharedEstimatingGraphicalTakeoffDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { StateService as SharedGraphicalTakeoffFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
@@ -130,7 +132,7 @@ import { AppEndpointModule } from './app-endpoint.module';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { AccessForbiddenComponent } from './components/access-forbidden/access-forbidden.component';
-import { annotationsConfig } from './module-configs/annotations.config';
+import { drawingCompareServiceConfig } from './module-configs/drawing-compare-service.config';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
 import { costLibraryConfig } from './module-configs/cost-library.config';
 import { estimatesConfig } from './module-configs/estimates.config';
@@ -292,21 +294,23 @@ const env = browserWindow['__environment'] || {};
     SharedCostTypesDataAccessModule.forRoot(costLibraryConfig),
     SharedLabEqDbDataAccessModule.forRoot(laborEquipDatabasesConfig),
     SharedFormulaEngineDataAccessModule.forRoot(formulaEngineConfig),
-    SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),
+    SharedAnnotationsDataAccessModule,
+    SharedEstimatingDrawingCompareDataAccessModule.forRoot(drawingCompareServiceConfig),
     SharedAutocountDataAccessModule,
     SharedDrawingsDataAccessModule,
+    SharedEstimatesIndustriesDataAccessModule,
     SharedUserCompanySettingsDataAccessModule,
     SharedUserSettingsDataAccessModule.forRoot(userSettingsConfig),
     SharedLayersDataAccessModule.forRoot(layersConfig),
     SharedScalesDataAccessModule.forRoot(scalesConfig),
     SharedViewsDataAccessModule.forRoot(viewsConfig),
     MultiWindowModule.forRoot({
-        keyPrefix: 'ngxmw_',
-        heartbeat: 1000,
-        newWindowScan: 5000,
-        messageTimeout: 90000, // setInterval for inactive tabs will not actually execute on the heartbeat time, can actually go up to a minute, prevent the messages from being discarded
-        windowTimeout: 90000, // setInterval for inactive tabs will not actually execute on the heartbeat time, can actually go up to a minute, prevent the window from being discarded
-        windowSaveStrategy: WindowSaveStrategy.NONE,
+      keyPrefix: 'ngxmw_',
+      heartbeat: 1000,
+      newWindowScan: 5000,
+      messageTimeout: 90000, // setInterval for inactive tabs will not actually execute on the heartbeat time, can actually go up to a minute, prevent the messages from being discarded
+      windowTimeout: 90000, // setInterval for inactive tabs will not actually execute on the heartbeat time, can actually go up to a minute, prevent the window from being discarded
+      windowSaveStrategy: WindowSaveStrategy.NONE,
     }),
     UtilsCommonModule,
     SharedEstimatesFeatureModule,
@@ -317,13 +321,13 @@ const env = browserWindow['__environment'] || {};
     SharedUnitsDataAccessModule.forRoot(unitConfig),
     FormulasModule,
     StoreModule.forRoot(reducers, {
-        metaReducers,
-        runtimeChecks: {
-            strictStateImmutability: true,
-            strictActionImmutability: true,
-            strictStateSerializability: false,
-            strictActionSerializability: false,
-        },
+      metaReducers,
+      runtimeChecks: {
+        strictStateImmutability: true,
+        strictActionImmutability: true,
+        strictStateSerializability: false,
+        strictActionSerializability: false,
+      },
     }),
     StoreModule.forFeature(COMPANY_SETUP_FEATURE_KEY, companySetupReducer, { initialState: initialCompanySetupState }),
     StoreRouterConnectingModule.forRoot(),
@@ -364,7 +368,7 @@ const env = browserWindow['__environment'] || {};
     SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
     SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
     SharedPlatformProjectsDataAccessModule,
-],
+  ],
   bootstrap: [AppComponent],
 })
 

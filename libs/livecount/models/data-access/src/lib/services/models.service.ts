@@ -1,8 +1,11 @@
 import { Inject, Injectable } from '@angular/core';
-import { Observable, of } from 'rxjs';
+import { firstValueFrom, Observable, of } from 'rxjs';
 import {
   AddModelDetails,
+  AddModelVersionDetails,
   AdditionalPsets,
+  ConnectFileVersion,
+  FileProcessingStatus,
   Model3D,
   PresentationLayersPsetProperties,
   ProductPsetProperties,
@@ -10,12 +13,13 @@ import {
   PropertyType,
   ReferenceObjectPsetProperties,
   Update3DModelRequest,
+  UpdateModelVersionFieldRequest,
   Update3DModelRequestCollection,
-  add3DModelTakeoffItemsInput,
+  ValidFileProcessingFormats,
 } from '@hcworkspace/livecount/models/model';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Models3DConfig } from '../config/models.config';
-import { switchMap } from 'rxjs/operators';
+import { ProjectsConfig } from '@hcworkspace/shared/platform/projects/data-access';
+import { map, switchMap } from 'rxjs/operators';
 import { MODEL3D_QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/models/tokens';
 import { ModelsOrchestratorApi } from '@hcworkspace/livecount/models/api';
 
@@ -24,7 +28,7 @@ import { ModelsOrchestratorApi } from '@hcworkspace/livecount/models/api';
 })
 export class ModelsService {
   constructor(
-    @Inject(Models3DConfig) private models3DConfig: Models3DConfig,
+    @Inject(ProjectsConfig) private projectsConfig: ProjectsConfig,
     private httpClient: HttpClient,
     @Inject(MODEL3D_QUANTITY_TAKEOFF_BASE_URI) private model3DQuantityTakeoffBaseURI: string,
     private modelsOrchestratorApi: ModelsOrchestratorApi
@@ -50,42 +54,11 @@ export class ModelsService {
   }
 
   addModel(model3D: AddModelDetails): Observable<Model3D> {
-    return this.httpClient.post<Model3D>(
-      `${this.model3DQuantityTakeoffBaseURI}/Connect3DModel`,
-      this.add3DModelTakeoffItemsInput(model3D)
-    );
-  }
-
-  updateModels(updateModelsRequest: Update3DModelRequest[]): Observable<boolean> {
-    const updateModelsRequestCollection: Update3DModelRequestCollection = {
-      updates: updateModelsRequest,
-    };
-    return this.httpClient.patch<boolean>(
-      `${this.model3DQuantityTakeoffBaseURI}/Connect3DModel/3DModel`,
-      updateModelsRequestCollection
-    );
-  }
-
-  loadConnectFileThumbnail(fileId: string): Promise<Blob> {
-    return this.httpClient
-      .get<{ id: string; versionId: string; thumbnailUrl: string[] }>(
-        `${this.models3DConfig.connectURI}/files/${fileId}?tokenThumburl=true`
-      )
-      .pipe(
-        switchMap((file) => {
-          return fetch(file.thumbnailUrl[0]).then((response) => response.blob());
-        })
-      )
-      .toPromise();
-  }
-
-  private add3DModelTakeoffItemsInput(model3D: AddModelDetails): add3DModelTakeoffItemsInput {
-    let model3DInput: add3DModelTakeoffItemsInput = {
+    const request = {
       id: model3D.id,
       status: model3D.status,
       connectFileId: model3D.connectFileId,
-      referenceId: model3D.connectFileId,
-      modelVersionId: model3D.versionId,
+      versionId: model3D.versionId,
       estimateId: model3D.estimateId,
       name: model3D.name,
       groupProperties: model3D.groupingDefinition,
@@ -96,7 +69,83 @@ export class ModelsService {
       notificationGroupId: this.modelsOrchestratorApi.notificationGroupIdSignal(),
       transactionId: this.modelsOrchestratorApi.transactionIdSignal(),
     };
-    return model3DInput;
+
+    return this.httpClient.post<Model3D>(`${this.model3DQuantityTakeoffBaseURI}/Connect3DModel`, request);
+  }
+
+  addModelVersion(details: AddModelVersionDetails): Observable<Model3D> {
+    const request = {
+      connectFileId: details.connectFileId,
+      versionId: details.versionId,
+      name: details.name,
+      thumbnailPath: details.thumbnailPath,
+      notificationGroupId: this.modelsOrchestratorApi.notificationGroupIdSignal(),
+      transactionId: this.modelsOrchestratorApi.transactionIdSignal(),
+    };
+
+    return this.httpClient.post<Model3D>(
+      `${this.model3DQuantityTakeoffBaseURI}/Connect3DModel/${details.modelId}/version`,
+      request
+    );
+  }
+
+  /**
+   * Updates the active version for a single model.
+   * Used when switching model versions in the UI.
+   */
+  updateModelVersion(updateModelVersionRequest: UpdateModelVersionFieldRequest): Observable<boolean> {
+    const updateRequest = {
+      fieldName: updateModelVersionRequest.fieldName,
+      updatedValue: updateModelVersionRequest.updatedValue,
+      versionNumber: updateModelVersionRequest.versionNumber,
+    };
+
+    return this.httpClient.patch<boolean>(
+      `${this.model3DQuantityTakeoffBaseURI}/Connect3DModel/${updateModelVersionRequest.modelId}/version`,
+      updateRequest
+    );
+  }
+
+  /**
+   * Bulk update for multiple model fields (typically activeProperties).
+   * Used by manage properties dialog when activating/deactivating columns.
+   */
+  updateModels(updateModelsRequest: Update3DModelRequest[]): Observable<boolean> {
+    const updateModelsRequestCollection: Update3DModelRequestCollection = {
+      updates: updateModelsRequest,
+    };
+    return this.httpClient.patch<boolean>(
+      `${this.model3DQuantityTakeoffBaseURI}/Connect3DModel/3DModel`,
+      updateModelsRequestCollection
+    );
+  }
+
+  loadConnectFileThumbnail(fileId: string, versionId: string): Promise<Blob> {
+    return firstValueFrom(
+      this.httpClient
+        .get<{ thumbnailUrl: string[] }>(`${this.projectsConfig.connectURI}/files/${fileId}?versionId=${versionId}`)
+        .pipe(
+          switchMap((file) => {
+            return fetch(file.thumbnailUrl[0]).then((response) => response.blob());
+          })
+        )
+    );
+  }
+
+  getFileProcessingStatus(
+    fileId: string,
+    versionId: string,
+    format: ValidFileProcessingFormats
+  ): Observable<FileProcessingStatus> {
+    return this.httpClient
+      .get<{
+        status: number;
+      }>(`${this.projectsConfig.connectURI}/files/${fileId}/status?versionId=${versionId}&format=${format}`)
+      .pipe(map((res) => ({ fileId, status: res.status })));
+  }
+
+  getFileVersions(fileId: string): Observable<ConnectFileVersion[]> {
+    return this.httpClient.get<ConnectFileVersion[]>(`${this.projectsConfig.connectURI}/files/${fileId}/versions`);
   }
 }
 

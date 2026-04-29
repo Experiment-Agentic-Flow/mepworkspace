@@ -14,7 +14,7 @@ import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { ProjectFilesFacade } from '@hcworkspace/shared/platform/project-files/data-access';
 import { ProjectFilesSelectorComponent } from '@hcworkspace/shared/platform/project-files/feature';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
-import { NO_ACCESS, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { NO_ACCESS, Project } from '@hcworkspace/shared/platform/projects/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { ToggleButtonComponent } from '@hcworkspace/shared/user-interface/toggle-button';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -67,7 +67,7 @@ describe('AddDrawingsComponent', () => {
         id: 'selected_project_Id',
         name: 'selected_project_name',
         rootId: project_root_Id,
-      } as ProjectResponse),
+      } as Project),
       filesAndFolders$: EMPTY,
       getFilesAndFolders: () => {},
     });
@@ -895,7 +895,7 @@ describe('AddDrawingsComponent', () => {
         name: 'selected_project_name',
         rootId: project_root_Id,
         access: NO_ACCESS,
-      } as ProjectResponse);
+      } as Project);
 
       jest.spyOn(drawingsFacade, 'runTitleBlockExtraction').mockImplementation(signal(true));
 

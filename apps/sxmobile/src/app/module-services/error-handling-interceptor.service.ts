@@ -16,7 +16,7 @@ import { CustomToastTypesEnum } from '@hcworkspace/sxmobile/shared/model';
   providedIn: 'root',
 })
 export class ErrorHandlingInterceptorService implements HttpInterceptor {
-  constructor(private customToastControlService: CustomToastControlService) {}
+  constructor(private readonly customToastControlService: CustomToastControlService) {}
 
   intercept(request: HttpRequest<unknown>, next: HttpHandler): Observable<HttpEvent<HttpSentEvent>> {
     return next.handle(request).pipe(

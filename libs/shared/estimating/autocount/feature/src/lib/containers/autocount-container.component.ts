@@ -51,7 +51,6 @@ export class AutoCountContainerComponent implements OnDestroy {
   readonly autoCountReviewInGridPopupId = 'autoCountReviewInGridPopup';
   readonly autoCountSearchPatternPopupId = 'autoCountSearchPatternPopup';
   readonly autoCountRepeatSearchPopupId = 'autoCountRepeatSearchPopup';
-  readonly aiSymbolRequestPopupId = 'aiSymbolRequestPopupId';
   readonly AutocountContextType = AutocountContextType;
   readonly autocountContextType$ = this.autocountFacade.activeContext$.pipe(map((context) => context.type));
 
@@ -68,14 +67,6 @@ export class AutoCountContainerComponent implements OnDestroy {
             config: this.getAutoCountSnackbarConfig(
               'autoCountDrawSecondary',
               'autoCount.toast.toastContentDefineSecondarySearchArea'
-            ),
-            onCancel: () => this.autocountFacade.closeContext(),
-          };
-        case AutocountContextType.DrawingAISymbolRequest:
-          return {
-            config: this.getAutoCountSnackbarConfig(
-              'autoCountDrawAISymbolRequest',
-              'autoCount.toast.toastContentAISymbolRequest'
             ),
             onCancel: () => this.autocountFacade.closeContext(),
           };
@@ -191,7 +182,7 @@ export class AutoCountContainerComponent implements OnDestroy {
           e.stopPropagation();
         }
       };
-    } else if (e.element.id === this.autoCountSearchPatternPopupId || e.element.id === this.aiSymbolRequestPopupId) {
+    } else if (e.element.id === this.autoCountSearchPatternPopupId) {
       contentElement.style.padding = '0';
       contentElement.parentElement.style.overflow = 'visible';
       // by removing the 'dx-popup-normal' class we remove padding=16px on dx-popup container
@@ -354,16 +345,6 @@ export class AutoCountContainerComponent implements OnDestroy {
           );
           break;
         }
-        case AutocountContextType.DrawingAISymbolRequest: {
-          this.sharedGraphicalTakeoffApi.setCanvasTool(
-            {
-              name: patternSearchToolName,
-              source: CanvasToolSource.aiSymbolRequest,
-            },
-            false
-          );
-          break;
-        }
       }
     });
   }
@@ -410,14 +391,12 @@ export class AutoCountContainerComponent implements OnDestroy {
 
   private loadSearchResults() {
     const activeDrawingUrl = computed(() => this.drawingsApi.selectedDrawing()?.pngPath);
-    effect(
-      () => {
-        const url = activeDrawingUrl();
-        if (url) {
-          this.autocountFacade.loadSearchResults(url);
-        }
-      },
-    );
+    effect(() => {
+      const url = activeDrawingUrl();
+      if (url) {
+        this.autocountFacade.loadSearchResults(url);
+      }
+    });
 
     let reloadTimeoutId = -1;
 

@@ -9,12 +9,17 @@
   (closing)="onToolbarPanelClosing()"
   (closed)="onToolbarPanelClosed()"
   (filterChange)="onFilterPanelChange($event)"
-  (resizeChanged)="onToolbarPanelResizeChanged($event)" />
+  (resizeChanged)="onToolbarPanelResizeChanged($event)"
+/>
 
-<div class="page-container" 
-     [class.with-toolbar-panel]="toolbarPanelOpen() && !isMobileViewport()" 
-     [class.panel-closing]="toolbarPanelClosing() && !isMobileViewport()"
-     [style.margin-right.px]="isMobileViewport() ? 0 : (toolbarPanelOpen() ? toolbarPanelWidth() + toolbarWidth : toolbarWidth)">
+<div
+  class="page-container"
+  [class.with-toolbar-panel]="toolbarPanelOpen() && !isMobileViewport()"
+  [class.panel-closing]="toolbarPanelClosing() && !isMobileViewport()"
+  [style.margin-right.px]="
+    isMobileViewport() ? 0 : toolbarPanelOpen() ? toolbarPanelWidth() + toolbarWidth : toolbarWidth
+  "
+>
   <!-- Fixed Header Container -->
   <div class="fixed-header-container">
     <!-- Page Header -->
@@ -25,26 +30,16 @@
           <p class="subtitle">Manage your fabrication projects and track progress</p>
         </div>
         <div class="header-actions">
-          @if (showAdvancedModal) {
-            <!-- FAB_6_ADVANCED_MODAL: Enhanced "New Project" button -->
-            <modus-wc-button
-              class="new-project-btn"
-              color="primary"
-              size="md"
-              variant="fill"
-              (buttonClick)="openCreateModal()">
-              <modus-wc-icon name="add" decorative size="sm" class="button-icon"></modus-wc-icon>
-              <span class="button-text">New Project</span>
-            </modus-wc-button>
-          } @else {
-            <!-- Simple "Create Project" button (fallback) -->
-            <modus-wc-button
-              color="primary"
-              size="md"
-              (buttonClick)="openCreateModal()">
-              Create Project
-            </modus-wc-button>
-          }
+          <modus-wc-button
+            class="new-project-btn"
+            color="primary"
+            size="md"
+            variant="fill"
+            (buttonClick)="openCreateModal()"
+          >
+            <modus-wc-icon name="add" decorative size="sm" class="button-icon"></modus-wc-icon>
+            <span class="button-text">New Project</span>
+          </modus-wc-button>
         </div>
       </div>
     </div>
@@ -54,10 +49,16 @@
       @if (initialLoad() && loading()) {
         <!-- Skeleton Stats Cards -->
         <div class="stats-grid">
-          @for (skeleton of [1,2,3]; track skeleton) {
+          @for (skeleton of [1, 2, 3]; track skeleton) {
             <div class="stat-card-wrapper">
               <div class="stat-card">
-                <modus-wc-skeleton class="skeleton-stat-icon-fixed" shape="circle" height="2.5rem" width="2.5rem" aria-label="Loading stat icon"></modus-wc-skeleton>
+                <modus-wc-skeleton
+                  class="skeleton-stat-icon-fixed"
+                  shape="circle"
+                  height="2.5rem"
+                  width="2.5rem"
+                  aria-label="Loading stat icon"
+                ></modus-wc-skeleton>
                 <div class="stat-content">
                   <modus-wc-skeleton height="1.75rem" width="4rem" aria-label="Loading stat value"></modus-wc-skeleton>
                   <modus-wc-skeleton height="0.875rem" width="6rem" aria-label="Loading stat label"></modus-wc-skeleton>
@@ -121,7 +122,8 @@
         (filterChange)="onFilterChange($event)"
         (viewModeChange)="onViewModeChange($event)"
         (sortChange)="onSortChange($event)"
-        (filterPanelToggle)="onFilterPanelToggle()">
+        (filterPanelToggle)="onFilterPanelToggle()"
+      >
       </fabui-projects-filter>
     }
   </div>
@@ -129,142 +131,16 @@
 
   <!-- Scrollable Content Area -->
   <div class="scrollable-content">
-
-  <!-- Initial Loading with Skeleton -->
-  @if (initialLoad() && loading()) {
-    <!-- Grid View Skeleton -->
-    @if (viewMode() === 'grid') {
-      <div class="projects-grid">
-        @for (skeleton of [1,2,3,4,5,6,7,8]; track skeleton) {
-          <div class="enhanced-card skeleton-card-shell">
-            <!-- Thumbnail Skeleton -->
-            <modus-wc-skeleton height="5rem" width="100%" aria-label="Loading card thumbnail"></modus-wc-skeleton>
-            
-            <!-- Card Content Skeleton -->
-            <div class="skeleton-card-content-shell">
-              <!-- Header: Title and Badges -->
-              <div class="skeleton-row-between-top">
-                <modus-wc-skeleton height="1.5rem" width="60%" aria-label="Loading card title"></modus-wc-skeleton>
-                <div class="skeleton-badge-row">
-                  <modus-wc-skeleton height="1.5rem" width="3rem" aria-label="Loading badge"></modus-wc-skeleton>
-                  <modus-wc-skeleton height="1.5rem" width="3rem" aria-label="Loading badge"></modus-wc-skeleton>
-                </div>
-              </div>
-              
-              <!-- Description -->
-              <modus-wc-skeleton height="0.875rem" width="100%" aria-label="Loading description"></modus-wc-skeleton>
-              <modus-wc-skeleton height="0.875rem" width="80%" aria-label="Loading description"></modus-wc-skeleton>
-              
-              <!-- Details Section -->
-              <div class="skeleton-details-shell">
-                <modus-wc-skeleton height="1rem" width="70%" aria-label="Loading detail"></modus-wc-skeleton>
-                <modus-wc-skeleton height="1rem" width="60%" aria-label="Loading detail"></modus-wc-skeleton>
-                <modus-wc-skeleton height="1rem" width="50%" aria-label="Loading detail"></modus-wc-skeleton>
-              </div>
-              
-              <!-- Tags -->
-              <div class="skeleton-tags-row">
-                <modus-wc-skeleton height="1.25rem" width="4rem" aria-label="Loading tag"></modus-wc-skeleton>
-                <modus-wc-skeleton height="1.25rem" width="5rem" aria-label="Loading tag"></modus-wc-skeleton>
-                <modus-wc-skeleton height="1.25rem" width="3.5rem" aria-label="Loading tag"></modus-wc-skeleton>
-              </div>
-              
-              <!-- Progress Section -->
-              <div class="skeleton-progress-shell">
-                <div class="skeleton-row-between">
-                  <modus-wc-skeleton height="0.875rem" width="4rem" aria-label="Loading progress label"></modus-wc-skeleton>
-                  <modus-wc-skeleton height="0.875rem" width="3rem" aria-label="Loading progress percentage"></modus-wc-skeleton>
-                </div>
-                <modus-wc-skeleton height="0.5rem" width="100%" aria-label="Loading progress bar"></modus-wc-skeleton>
-              </div>
-            </div>
-          </div>
-        }
-      </div>
-    }
-
-    <!-- List View Skeleton -->
-    @if (viewMode() === 'list') {
-      <div class="projects-grid list-view">
-        @for (skeleton of [1,2,3,4,5,6,7,8]; track skeleton) {
-          <div class="project-card skeleton-list-shell">
-            <!-- Thumbnail Skeleton -->
-            <modus-wc-skeleton height="100%" width="120px" aria-label="Loading list thumbnail"></modus-wc-skeleton>
-            
-            <!-- Content Skeleton -->
-            <div class="skeleton-list-content-shell">
-              <!-- Header with title and badges -->
-              <div class="skeleton-row-between-top">
-                <modus-wc-skeleton height="1.25rem" width="40%" aria-label="Loading list title"></modus-wc-skeleton>
-                <div class="skeleton-badge-row">
-                  <modus-wc-skeleton height="1.5rem" width="3rem" aria-label="Loading badge"></modus-wc-skeleton>
-                  <modus-wc-skeleton height="1.5rem" width="3rem" aria-label="Loading badge"></modus-wc-skeleton>
-                </div>
-              </div>
-              
-              <!-- Description -->
-              <modus-wc-skeleton height="0.875rem" width="90%" aria-label="Loading description"></modus-wc-skeleton>
-              <modus-wc-skeleton height="0.875rem" width="70%" aria-label="Loading description"></modus-wc-skeleton>
-            </div>
-          </div>
-        }
-      </div>
-    }
-
-    <!-- Table View Skeleton -->
-    @if (viewMode() === 'table') {
-      <div class="skeleton-table-shell">
-        @for (skeleton of [1,2,3,4,5,6,7,8,9,10]; track skeleton) {
-          <div class="skeleton-table-row-shell">
-            <modus-wc-skeleton height="1rem" width="60px" aria-label="Loading table cell"></modus-wc-skeleton>
-            <modus-wc-skeleton height="1rem" width="120px" aria-label="Loading table cell"></modus-wc-skeleton>
-            <modus-wc-skeleton height="1rem" width="200px" aria-label="Loading table cell"></modus-wc-skeleton>
-            <modus-wc-skeleton height="1rem" width="100px" aria-label="Loading table cell"></modus-wc-skeleton>
-            <modus-wc-skeleton height="1rem" width="80px" aria-label="Loading table cell"></modus-wc-skeleton>
-            <modus-wc-skeleton height="1rem" width="80px" aria-label="Loading table cell"></modus-wc-skeleton>
-          </div>
-        }
-      </div>
-    }
-  }
-
-  <!-- Projects Grid/List/Table -->
-  @if (!initialLoad()) {
-    <div class="{{viewMode() === 'table' ? '' : 'projects-grid'}}" [class.list-view]="viewMode() === 'list'">
-      <fabui-card class="display-contents-host" [cards]="cards()" [viewMode]="viewMode()" [showEnhancedCards]="showEnhancedCards"
-        [projectSummaries]="projectSummaries()"
-        tableTitle="Project" (cardClicked)="onCardClick($event)" (settingsClicked)="onSettingsClick($event)" (quickViewClicked)="onQuickViewClick($event)" (imageError)="onImageError($event)" (imageLoad)="onImageLoad($event)">
-      </fabui-card>
-
-      <!-- Empty State -->
-      @if (filteredProjects().length === 0) {
-        <div class="empty-state">
-          <div class="empty-state-content">
-            <modus-wc-icon name="search" decorative size="lg" class="empty-state-icon"></modus-wc-icon>
-            <h3>No projects found</h3>
-            <p>Try reloading app or</p>
-            <modus-wc-button
-              color="primary"
-              size="sm"
-              variant="outlined"
-              (buttonClick)="openCreateModal()">
-              Create New Project
-            </modus-wc-button>
-          </div>
-        </div>
-      }
-    </div>
-
-    <!-- Loading More - Show skeleton cards for next page -->
-    @if (loadingMore() && !initialLoad()) {
+    <!-- Initial Loading with Skeleton -->
+    @if (initialLoad() && loading()) {
       <!-- Grid View Skeleton -->
       @if (viewMode() === 'grid') {
         <div class="projects-grid">
-          @for (skeleton of [1,2,3,4,5,6,7,8]; track skeleton) {
+          @for (skeleton of [1, 2, 3, 4, 5, 6, 7, 8]; track skeleton) {
             <div class="enhanced-card skeleton-card-shell">
               <!-- Thumbnail Skeleton -->
               <modus-wc-skeleton height="5rem" width="100%" aria-label="Loading card thumbnail"></modus-wc-skeleton>
-              
+
               <!-- Card Content Skeleton -->
               <div class="skeleton-card-content-shell">
                 <!-- Header: Title and Badges -->
@@ -275,30 +151,38 @@
                     <modus-wc-skeleton height="1.5rem" width="3rem" aria-label="Loading badge"></modus-wc-skeleton>
                   </div>
                 </div>
-                
+
                 <!-- Description -->
                 <modus-wc-skeleton height="0.875rem" width="100%" aria-label="Loading description"></modus-wc-skeleton>
                 <modus-wc-skeleton height="0.875rem" width="80%" aria-label="Loading description"></modus-wc-skeleton>
-                
+
                 <!-- Details Section -->
                 <div class="skeleton-details-shell">
                   <modus-wc-skeleton height="1rem" width="70%" aria-label="Loading detail"></modus-wc-skeleton>
                   <modus-wc-skeleton height="1rem" width="60%" aria-label="Loading detail"></modus-wc-skeleton>
                   <modus-wc-skeleton height="1rem" width="50%" aria-label="Loading detail"></modus-wc-skeleton>
                 </div>
-                
+
                 <!-- Tags -->
                 <div class="skeleton-tags-row">
                   <modus-wc-skeleton height="1.25rem" width="4rem" aria-label="Loading tag"></modus-wc-skeleton>
                   <modus-wc-skeleton height="1.25rem" width="5rem" aria-label="Loading tag"></modus-wc-skeleton>
                   <modus-wc-skeleton height="1.25rem" width="3.5rem" aria-label="Loading tag"></modus-wc-skeleton>
                 </div>
-                
+
                 <!-- Progress Section -->
                 <div class="skeleton-progress-shell">
                   <div class="skeleton-row-between">
-                    <modus-wc-skeleton height="0.875rem" width="4rem" aria-label="Loading progress label"></modus-wc-skeleton>
-                    <modus-wc-skeleton height="0.875rem" width="3rem" aria-label="Loading progress percentage"></modus-wc-skeleton>
+                    <modus-wc-skeleton
+                      height="0.875rem"
+                      width="4rem"
+                      aria-label="Loading progress label"
+                    ></modus-wc-skeleton>
+                    <modus-wc-skeleton
+                      height="0.875rem"
+                      width="3rem"
+                      aria-label="Loading progress percentage"
+                    ></modus-wc-skeleton>
                   </div>
                   <modus-wc-skeleton height="0.5rem" width="100%" aria-label="Loading progress bar"></modus-wc-skeleton>
                 </div>
@@ -311,11 +195,11 @@
       <!-- List View Skeleton -->
       @if (viewMode() === 'list') {
         <div class="projects-grid list-view">
-          @for (skeleton of [1,2,3,4,5,6,7,8]; track skeleton) {
+          @for (skeleton of [1, 2, 3, 4, 5, 6, 7, 8]; track skeleton) {
             <div class="project-card skeleton-list-shell">
               <!-- Thumbnail Skeleton -->
               <modus-wc-skeleton height="100%" width="120px" aria-label="Loading list thumbnail"></modus-wc-skeleton>
-              
+
               <!-- Content Skeleton -->
               <div class="skeleton-list-content-shell">
                 <!-- Header with title and badges -->
@@ -326,7 +210,7 @@
                     <modus-wc-skeleton height="1.5rem" width="3rem" aria-label="Loading badge"></modus-wc-skeleton>
                   </div>
                 </div>
-                
+
                 <!-- Description -->
                 <modus-wc-skeleton height="0.875rem" width="90%" aria-label="Loading description"></modus-wc-skeleton>
                 <modus-wc-skeleton height="0.875rem" width="70%" aria-label="Loading description"></modus-wc-skeleton>
@@ -339,7 +223,7 @@
       <!-- Table View Skeleton -->
       @if (viewMode() === 'table') {
         <div class="skeleton-table-shell">
-          @for (skeleton of [1,2,3,4,5,6,7,8,9,10]; track skeleton) {
+          @for (skeleton of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]; track skeleton) {
             <div class="skeleton-table-row-shell">
               <modus-wc-skeleton height="1rem" width="60px" aria-label="Loading table cell"></modus-wc-skeleton>
               <modus-wc-skeleton height="1rem" width="120px" aria-label="Loading table cell"></modus-wc-skeleton>
@@ -353,1014 +237,168 @@
       }
     }
 
-    <!-- All Loaded Message -->
-    @if (!hasMore() && projects().length > 0) {
-      <div class="all-loaded-message">
-        <span>All {{ totalProjects() }} projects loaded</span>
-      </div>
-    }
-  }
+    <!-- Projects Grid/List/Table -->
+    @if (!initialLoad()) {
+      <div class="{{ viewMode() === 'table' ? '' : 'projects-grid' }}" [class.list-view]="viewMode() === 'list'">
+        <fabui-card
+          class="display-contents-host"
+          [cards]="cards()"
+          [viewMode]="viewMode()"
+          [showEnhancedCards]="showEnhancedCards"
+          [projectSummaries]="projectSummaries()"
+          tableTitle="Project"
+          (cardClicked)="onCardClick($event)"
+          (settingsClicked)="onSettingsClick($event)"
+          (quickViewClicked)="onQuickViewClick($event)"
+          (imageError)="onImageError($event)"
+          (imageLoad)="onImageLoad($event)"
+        >
+        </fabui-card>
 
-  <!-- Trimble Connect Browser Section -->
-  <!-- TODO: Re-enable when TrimbleConnectService is available -->
-  <!-- <div class="trimble-connect-section">
+        <!-- Empty State -->
+        @if (filteredProjects().length === 0) {
+          <div class="empty-state">
+            <div class="empty-state-content">
+              <modus-wc-icon name="search" decorative size="lg" class="empty-state-icon"></modus-wc-icon>
+              <h3>No projects found</h3>
+              <p>Try reloading app or</p>
+              <modus-wc-button color="primary" size="sm" variant="outlined" (buttonClick)="openCreateModal()">
+                Create New Project
+              </modus-wc-button>
+            </div>
+          </div>
+        }
+      </div>
+
+      <!-- Loading More - Show skeleton cards for next page -->
+      @if (loadingMore() && !initialLoad()) {
+        <!-- Grid View Skeleton -->
+        @if (viewMode() === 'grid') {
+          <div class="projects-grid">
+            @for (skeleton of [1, 2, 3, 4, 5, 6, 7, 8]; track skeleton) {
+              <div class="enhanced-card skeleton-card-shell">
+                <!-- Thumbnail Skeleton -->
+                <modus-wc-skeleton height="5rem" width="100%" aria-label="Loading card thumbnail"></modus-wc-skeleton>
+
+                <!-- Card Content Skeleton -->
+                <div class="skeleton-card-content-shell">
+                  <!-- Header: Title and Badges -->
+                  <div class="skeleton-row-between-top">
+                    <modus-wc-skeleton height="1.5rem" width="60%" aria-label="Loading card title"></modus-wc-skeleton>
+                    <div class="skeleton-badge-row">
+                      <modus-wc-skeleton height="1.5rem" width="3rem" aria-label="Loading badge"></modus-wc-skeleton>
+                      <modus-wc-skeleton height="1.5rem" width="3rem" aria-label="Loading badge"></modus-wc-skeleton>
+                    </div>
+                  </div>
+
+                  <!-- Description -->
+                  <modus-wc-skeleton
+                    height="0.875rem"
+                    width="100%"
+                    aria-label="Loading description"
+                  ></modus-wc-skeleton>
+                  <modus-wc-skeleton height="0.875rem" width="80%" aria-label="Loading description"></modus-wc-skeleton>
+
+                  <!-- Details Section -->
+                  <div class="skeleton-details-shell">
+                    <modus-wc-skeleton height="1rem" width="70%" aria-label="Loading detail"></modus-wc-skeleton>
+                    <modus-wc-skeleton height="1rem" width="60%" aria-label="Loading detail"></modus-wc-skeleton>
+                    <modus-wc-skeleton height="1rem" width="50%" aria-label="Loading detail"></modus-wc-skeleton>
+                  </div>
+
+                  <!-- Tags -->
+                  <div class="skeleton-tags-row">
+                    <modus-wc-skeleton height="1.25rem" width="4rem" aria-label="Loading tag"></modus-wc-skeleton>
+                    <modus-wc-skeleton height="1.25rem" width="5rem" aria-label="Loading tag"></modus-wc-skeleton>
+                    <modus-wc-skeleton height="1.25rem" width="3.5rem" aria-label="Loading tag"></modus-wc-skeleton>
+                  </div>
+
+                  <!-- Progress Section -->
+                  <div class="skeleton-progress-shell">
+                    <div class="skeleton-row-between">
+                      <modus-wc-skeleton
+                        height="0.875rem"
+                        width="4rem"
+                        aria-label="Loading progress label"
+                      ></modus-wc-skeleton>
+                      <modus-wc-skeleton
+                        height="0.875rem"
+                        width="3rem"
+                        aria-label="Loading progress percentage"
+                      ></modus-wc-skeleton>
+                    </div>
+                    <modus-wc-skeleton
+                      height="0.5rem"
+                      width="100%"
+                      aria-label="Loading progress bar"
+                    ></modus-wc-skeleton>
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+        }
+
+        <!-- List View Skeleton -->
+        @if (viewMode() === 'list') {
+          <div class="projects-grid list-view">
+            @for (skeleton of [1, 2, 3, 4, 5, 6, 7, 8]; track skeleton) {
+              <div class="project-card skeleton-list-shell">
+                <!-- Thumbnail Skeleton -->
+                <modus-wc-skeleton height="100%" width="120px" aria-label="Loading list thumbnail"></modus-wc-skeleton>
+
+                <!-- Content Skeleton -->
+                <div class="skeleton-list-content-shell">
+                  <!-- Header with title and badges -->
+                  <div class="skeleton-row-between-top">
+                    <modus-wc-skeleton height="1.25rem" width="40%" aria-label="Loading list title"></modus-wc-skeleton>
+                    <div class="skeleton-badge-row">
+                      <modus-wc-skeleton height="1.5rem" width="3rem" aria-label="Loading badge"></modus-wc-skeleton>
+                      <modus-wc-skeleton height="1.5rem" width="3rem" aria-label="Loading badge"></modus-wc-skeleton>
+                    </div>
+                  </div>
+
+                  <!-- Description -->
+                  <modus-wc-skeleton height="0.875rem" width="90%" aria-label="Loading description"></modus-wc-skeleton>
+                  <modus-wc-skeleton height="0.875rem" width="70%" aria-label="Loading description"></modus-wc-skeleton>
+                </div>
+              </div>
+            }
+          </div>
+        }
+
+        <!-- Table View Skeleton -->
+        @if (viewMode() === 'table') {
+          <div class="skeleton-table-shell">
+            @for (skeleton of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]; track skeleton) {
+              <div class="skeleton-table-row-shell">
+                <modus-wc-skeleton height="1rem" width="60px" aria-label="Loading table cell"></modus-wc-skeleton>
+                <modus-wc-skeleton height="1rem" width="120px" aria-label="Loading table cell"></modus-wc-skeleton>
+                <modus-wc-skeleton height="1rem" width="200px" aria-label="Loading table cell"></modus-wc-skeleton>
+                <modus-wc-skeleton height="1rem" width="100px" aria-label="Loading table cell"></modus-wc-skeleton>
+                <modus-wc-skeleton height="1rem" width="80px" aria-label="Loading table cell"></modus-wc-skeleton>
+                <modus-wc-skeleton height="1rem" width="80px" aria-label="Loading table cell"></modus-wc-skeleton>
+              </div>
+            }
+          </div>
+        }
+      }
+
+      <!-- All Loaded Message -->
+      @if (!hasMore() && projects().length > 0) {
+        <div class="all-loaded-message">
+          <span>All {{ totalProjects() }} projects loaded</span>
+        </div>
+      }
+    }
+
+    <!-- Trimble Connect Browser Section -->
+    <!-- TODO: Re-enable when TrimbleConnectService is available -->
+    <!-- <div class="trimble-connect-section">
     <fabui-trimble-connect-browser></fabui-trimble-connect-browser>
   </div> -->
   </div>
   <!-- End Scrollable Content -->
 </div>
 
-<!-- FAB_6_ADVANCED_MODAL: Advanced Project Creation Modal -->
-@if (showAdvancedModal) {
-<!-- Create Project Modal - Custom Modus-style Modal -->
-<fabui-modal
-  [visible]="showCreateModal()"
-  title="Create New Project"
-  subtitle="Add a new fabrication project to your workspace"
-  width="900px"
-  (closed)="closeCreateModal()"
-  [closeOnBackdropClick]="false">
-
-  <!-- Modal Body Content -->
-  <div class="modal-body-content">
-      <!-- Tabs -->
-      <div class="modal-tabs">
-        <modus-wc-button
-          [variant]="activeTab() === 'quick' ? 'fill' : 'outlined'"
-          color="primary"
-          size="sm"
-          (buttonClick)="switchTab('quick')">
-          Quick Create
-        </modus-wc-button>
-        <modus-wc-button
-          [disabled]="!this.dataAccessFacade.sandboxMode()"
-          [variant]="activeTab() === 'advanced' ? 'fill' : 'outlined'"
-          color="primary"
-          size="sm"
-          (buttonClick)="switchTab('advanced')">
-          Advanced Settings
-        </modus-wc-button>
-      </div>
-
-      <!-- Tab Content -->
-          <!-- Quick Create Tab -->
-          @if (activeTab() === 'quick') {
-            <div class="tab-content quick-create-content">
-              <!-- General -->
-              <div class="form-section">
-                <h3 class="section-title">General</h3>
-                <div class="form-field">
-                  <modus-wc-text-input
-                    label="Project Name"
-                    placeholder="Enter project name"
-                    [value]="newProject().name"
-                    [required]="true"
-                    [feedback]="validationErrors().name ? { level: 'error', message: validationErrors().name } : null"
-                    (valueChange)="onModusInputChange('name', $event)"
-                  ></modus-wc-text-input>
-                </div>
-
-                <!-- Project Number Components -->
-                <div class="form-row form-row-three">
-                  <div class="form-field">
-                    <modus-wc-text-input
-                      label="Prefix"
-                      placeholder="Prefix"
-                      [value]="newProject().prefix || ''"
-                      (valueChange)="onModusInputChange('prefix', $event)"
-                    ></modus-wc-text-input>
-                  </div>
-                  <div class="form-field">
-                    <modus-wc-text-input
-                      label="Sequence"
-                      placeholder="Sequence"
-                      [value]="newProject().sequence || ''"
-                      [required]="true"
-                      [feedback]="validationErrors().sequence ? { level: 'error', message: validationErrors().sequence } : null"
-                      (valueChange)="onModusInputChange('sequence', $event)"
-                    ></modus-wc-text-input>
-                  </div>
-                  <div class="form-field">
-                    <modus-wc-text-input
-                      label="Suffix"
-                      placeholder="Suffix"
-                      [value]="newProject().suffix || ''"
-                      (valueChange)="onModusInputChange('suffix', $event)"
-                    ></modus-wc-text-input>
-                  </div>
-                </div>
-                <div class="form-field">
-                  <modus-wc-text-input
-                    class="project-number-field"
-                    label="Project Number"
-                    placeholder="Auto-generated from prefix-sequence-suffix"
-                    [value]="projectNumber()"
-                    [disabled]="true"
-                  ></modus-wc-text-input>
-                </div>
-
-                <!-- Project Photo -->
-                @if (dataAccessFacade.sandboxMode()) {
-                <div class="form-field">
-                  <modus-wc-input-label label-text="Project Photo" size="md"></modus-wc-input-label>
-                  <div class="photo-upload-container">
-                    <div class="photo-placeholder">
-                      @if (newProject().photoUrl) {
-                        <img [src]="newProject().photoUrl" alt="Project photo" class="photo-preview" />
-                      } @else {
-                        <svg class="photo-icon" width="48" height="48" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                          <path d="M19 3H5C3.9 3 3 3.9 3 5V19C3 20.1 3.9 21 5 21H19C20.1 21 21 20.1 21 19V5C21 3.9 20.1 3 19 3ZM19 19H5V5H19V19Z" fill="currentColor"/>
-                          <path d="M14.5 11L11 15.51L8.5 12.5L5 17H19L14.5 11Z" fill="currentColor"/>
-                        </svg>
-                      }
-                    </div>
-                    <input
-                      #photoFileInput
-                      type="file"
-                      accept="image/*"
-                      class="hidden-file-input"
-                      (change)="onPhotoSelected($event)" />
-                    <modus-wc-button
-                      type="button"
-                      variant="outlined"
-                      color="secondary"
-                      size="sm"
-                      custom-class="upload-button"
-                      (buttonClick)="photoFileInput.click()">
-                      Upload
-                    </modus-wc-button>
-                  </div>
-                  <p class="field-helper-text">A photo helps team members recognize the project</p>
-                </div>
-                }
-
-                <!-- Start Date & End Date (Two-Column Grid) -->
-                <div class="form-row form-row-two">
-                  <div class="form-field">
-                    <modus-wc-date
-                      label="Start Date"
-					  [format]="datePickerFormat()"
-					  [weekStartDay]="datePickerWeekStartDay()"
-                      [value]="newProject().startDate|modusWcDateFormat:datePickerFormat():'datepicker'"
-                      [required]="true"
-                      [feedback]="validationErrors().startDate ? { level: 'error', message: validationErrors().startDate } : null"
-                      (valueChange)="onModusDateChange('startDate', $event)"
-                    ></modus-wc-date>
-                  </div>
-                  <div class="form-field">
-                    <modus-wc-date
-                      label="End Date"
-					  [format]="datePickerFormat()"
-					  [weekStartDay]="datePickerWeekStartDay()"
-                      [value]="newProject().estimatedCompletion|modusWcDateFormat:datePickerFormat():'datepicker'"
-                      [required]="true"
-                      [feedback]="validationErrors().estimatedCompletion ? { level: 'error', message: validationErrors().estimatedCompletion } : null"
-                      (valueChange)="onModusDateChange('estimatedCompletion', $event)"
-                    ></modus-wc-date>
-                  </div>
-                </div>
-
-                <!-- Project Type -->
-                <div class="form-field">
-                  <modus-wc-select
-                    label="Project Type"
-                    placeholder="Please select"
-                    [options]="projectTypeSelectOptions"
-                    [value]="newProject().projectType || ''"
-                    [required]="true"
-                    [feedback]="validationErrors().projectType ? { level: 'error', message: validationErrors().projectType } : null"
-                    (valueChange)="onModusSelectChange('projectType', $event)"
-                  ></modus-wc-select>
-                </div>
-                
-                <!-- General Contractor -->
-                <div class="form-field">
-                  <modus-wc-text-input
-                    label="General Contractor"
-                    placeholder="Enter general contractor name"
-                    [value]="newProject().generalContractor || ''"
-                    [required]="true"
-                    [feedback]="validationErrors().generalContractor ? { level: 'error', message: validationErrors().generalContractor } : null"
-                    (valueChange)="onModusInputChange('generalContractor', $event)"
-                  ></modus-wc-text-input>
-                </div>
-              </div>
-
-              <!-- Project Location -->
-              <div class="form-section">
-                <h3 class="section-title">Project Location</h3>
-
-                <!-- Region / Location -->
-                <div class="form-field">
-                  <modus-wc-select
-                    label="Region / Location"
-                    placeholder="Please select"
-                    [options]="locationOptions"
-                    [value]="newProject().locationRegion || ''"
-                    [required]="true"
-                    [feedback]="validationErrors().locationRegion ? { level: 'error', message: validationErrors().locationRegion } : null"
-                    (valueChange)="onModusSelectChange('locationRegion', $event)"
-                  ></modus-wc-select>
-                </div>
-
-                <!-- Address Line 1 -->
-                <div class="form-field">
-                  <modus-wc-text-input
-                    label="Address Line 1"
-                    placeholder="Street address"
-                    [value]="newProject().addressLine1 || ''"
-                    (valueChange)="onModusTextInputChange('addressLine1', $event)"
-                  ></modus-wc-text-input>
-                </div>
-
-                <!-- Address Line 2 -->
-                <div class="form-field">
-                  <modus-wc-text-input
-                    label="Address Line 2"
-                    placeholder="Apartment, suite, unit, building, floor, etc."
-                    [value]="newProject().addressLine2 || ''"
-                    (valueChange)="onModusTextInputChange('addressLine2', $event)"
-                  ></modus-wc-text-input>
-                </div>
-
-                <!-- City and State (Two-Column Grid) -->
-                <div class="form-row form-row-two">
-                  <div class="form-field">
-                    <modus-wc-text-input
-                      label="City"
-                      placeholder="City"
-                      [value]="newProject().city || ''"
-                      (valueChange)="onModusTextInputChange('city', $event)"
-                    ></modus-wc-text-input>
-                  </div>
-                  <div class="form-field">
-                    <modus-wc-text-input
-                      label="State / Province"
-                      placeholder="State or Province"
-                      [value]="newProject().state || ''"
-                      (valueChange)="onModusTextInputChange('state', $event)"
-                    ></modus-wc-text-input>
-                  </div>
-                </div>
-
-                <!-- ZIP / Postal Code -->
-                <div class="form-field">
-                  <modus-wc-text-input
-                    label="ZIP / Postal Code"
-                    placeholder="ZIP or Postal Code"
-                    [value]="newProject().postalCode || ''"
-                    (valueChange)="onModusTextInputChange('postalCode', $event)"
-                  ></modus-wc-text-input>
-                </div>
-              </div>
-
-              <!-- External System Integration -->
-              <div class="form-section">
-                <h3 class="section-title">External System Integration</h3>
-
-                <!-- ProjectSight Container -->
-                <div class="integration-container">
-                  <div class="integration-group">
-                    <label class="field-label-bold">
-                      <svg class="integration-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/>
-                      </svg>
-                      Project Sight
-                    </label>
-                    <div class="radio-group">
-                      <modus-wc-radio
-                        label="Create new Project Sight project"
-                        name="projectSightMode"
-                        [disabled]="!this.dataAccessFacade.sandboxMode()"
-                        [value]="newProject().projectSightMode === 'create'"
-                        (radioClick)="onSelectChange('projectSightMode', { target: { value: 'create' } })">
-                      </modus-wc-radio>
-                      <modus-wc-radio
-                        label="Link to existing Project Sight project"
-                        name="projectSightMode"
-                        [disabled]="!this.dataAccessFacade.sandboxMode()"
-                        [value]="newProject().projectSightMode === 'link'"
-                        (radioClick)="onSelectChange('projectSightMode', { target: { value: 'link' } })">
-                      </modus-wc-radio>
-                    </div>
-
-                    <!-- Conditional: Portfolio input when Create is selected -->
-                    @if (newProject().projectSightMode === 'create') {
-                      <div class="form-field form-field-spaced">
-                        <modus-wc-text-input
-                          label="Portfolio"
-                          placeholder="Select or enter portfolio name"
-                          [value]="newProject().projectSightPortfolio || ''"
-                          [required]="true"
-                          helper-text="Projects will be grouped in this portfolio for administration"
-                          (valueChange)="onModusInputChange('projectSightPortfolio', $event)"
-                        ></modus-wc-text-input>
-                      </div>
-                    }
-
-                    <!-- Conditional: Project selector when Link is selected -->
-                    @if (newProject().projectSightMode === 'link') {
-                      <div class="conditional-field">
-                        <label class="field-label">Select Project</label>
-                        <div class="empty-state-box">
-                          <p class="empty-state-text">No Project Sight projects available</p>
-                        </div>
-                      </div>
-                    }
-                  </div>
-                </div>
-
-                <!-- Trimble Connect Container -->
-                <div class="integration-container">
-                  <div class="integration-group">
-                    <label class="field-label-bold">
-                      <svg class="integration-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M19.35 10.04C18.67 6.59 15.64 4 12 4c-1.48 0-2.85.43-4.01 1.17l1.46 1.46C10.21 6.23 11.08 6 12 6c3.04 0 5.5 2.46 5.5 5.5v.5H19c1.66 0 3 1.34 3 3s-1.34 3-3 3H6c-2.21 0-4-1.79-4-4s1.79-4 4-4h.71C7.37 7.69 9.48 6 12 6v2c-1.94 0-3.5 1.56-3.5 3.5h11c0-2.21-1.79-4-4-4h-.65zM19 20H6c-2.21 0-4-1.79-4-4h2c0 1.1.9 2 2 2h13c1.1 0 2-.9 2-2h2c0 2.21-1.79 4-4 4z"/>
-                      </svg>
-                      Trimble Connect
-                    </label>
-                    <div class="radio-group">
-                      <modus-wc-radio
-                        label="Create new Trimble Connect project"
-                        name="trimbleConnectMode"
-                        [disabled]="!this.dataAccessFacade.sandboxMode()"
-                        [value]="newProject().trimbleConnectMode === 'create'"
-                        (radioClick)="onSelectChange('trimbleConnectMode', { target: { value: 'create' } })">
-                      </modus-wc-radio>
-                      <modus-wc-radio
-                        label="Link to existing Trimble Connect project"
-                        name="trimbleConnectMode"
-                        [disabled]="!this.dataAccessFacade.sandboxMode()"
-                        [value]="newProject().trimbleConnectMode === 'link'"
-                        (radioClick)="onSelectChange('trimbleConnectMode', { target: { value: 'link' } })">
-                      </modus-wc-radio>
-                    </div>
-
-                    <!-- Conditional: Project selector when Link is selected -->
-                    @if (newProject().trimbleConnectMode === 'link') {
-                      <div class="conditional-field">
-                        <label class="field-label">Select Project</label>
-                        <div class="empty-state-box">
-                          <p class="empty-state-text">No Trimble Connect projects available</p>
-                        </div>
-                      </div>
-                    }
-                  </div>
-                </div>
-
-                <!-- Automatically sync user access -->
-                <div class="form-field">
-                  <modus-wc-checkbox
-                    label="Automatically sync user access"
-                    size="sm"
-                    [value]="newProject().autoSyncAccess"
-                    (checkboxClick)="onModusCheckboxChange('autoSyncAccess', $event)">
-                  </modus-wc-checkbox>
-                </div>
-              </div>
-            </div>
-      } @else if (activeTab() === 'advanced') {
-      <div class="tab-content advanced-content">
-              <modus-wc-accordion>
-                <modus-wc-collapse
-                  collapse-id="project-identification"
-                  [options]="{ title: 'Project Identification', icon: 'info' }"
-                  [expanded]="isAccordionOpen('project-identification')"
-                  (expandedChange)="onAccordionChange('project-identification', $event)">
-                  <div slot="content">
-                    <div class="form-field">
-                      <modus-wc-textarea
-                        label="Description"
-                        placeholder="Enter project description"
-                        [value]="newProject().description"
-                        rows="3"
-                        (valueChange)="onModusInputChange('description', $event)"
-                      ></modus-wc-textarea>
-                    </div>
-                    <div class="form-row">
-                      <div class="form-field">
-                        <modus-wc-select
-                          label="Status"
-                          [options]="statusOptions"
-                          [value]="newProject().status"
-                          (inputChange)="onModusSelectChange('status', $event)">
-                        </modus-wc-select>
-                      </div>
-                      <div class="form-field">
-                        <modus-wc-select
-                          label="Priority"
-                          [options]="priorityOptions"
-                          [value]="newProject().priority"
-                          (inputChange)="onModusSelectChange('priority', $event)">
-                        </modus-wc-select>
-                      </div>
-                    </div>
-                    <div class="form-field">
-                      <modus-wc-select
-                        label="Building Type"
-                        [options]="buildingTypeOptions"
-                        [value]="newProject().buildingType || ''"
-                        (inputChange)="onModusSelectChange('buildingType', $event)">
-                      </modus-wc-select>
-                    </div>
-                  </div>
-                </modus-wc-collapse>
-
-                <modus-wc-collapse
-                  collapse-id="tags"
-                  [options]="{ title: 'Tags', icon: 'label' }"
-                  [expanded]="isAccordionOpen('tags')"
-                  (expandedChange)="onAccordionChange('tags', $event)">
-                  <div slot="content">
-                    <p class="section-description">Add tags to help identify and categorize this project</p>
-                    
-                    <!-- Tags Display -->
-                    <div class="project-tags-display">
-                      @if (newProject().tags && newProject().tags!.length > 0) {
-                        <div class="tags-list">
-                          @for (tag of newProject().tags; track tag) {
-                            <modus-wc-chip
-                              [label]="tag"
-                              [showRemove]="true"
-                              size="md"
-                              (chipRemove)="removeTag(tag)">
-                            </modus-wc-chip>
-                          }
-                        </div>
-                      } @else {
-                        <span class="no-tags-message">No tags added yet</span>
-                      }
-                    </div>
-                    
-                    <!-- Tag Autocomplete -->
-                    <div class="tag-autocomplete">
-                      <modus-wc-text-input
-                        placeholder="Search or create a tag..."
-                        [value]="tagSearchInput()"
-                        [includeSearch]="true"
-                        [includeClear]="!!tagSearchInput()"
-                        size="md"
-                        (inputChange)="onTagSearchInputChange($event)"
-                        (inputFocus)="showTagSuggestions.set(true)"
-                        (keydown.enter)="onTagInputEnter()"
-                        (keydown.escape)="showTagSuggestions.set(false)"
-                        (keydown.arrowdown)="onTagArrowDown()"
-                        (keydown.arrowup)="onTagArrowUp()">
-                      </modus-wc-text-input>
-                      
-                      <!-- Suggestions Dropdown -->
-                      @if (showTagSuggestions() && tagSearchInput().trim()) {
-                        <div class="tag-suggestions-dropdown">
-                          @if (filteredAvailableTags().length > 0) {
-                            <div class="suggestions-section">
-                              <div class="section-label">Available Tags</div>
-                              @for (tag of filteredAvailableTags(); track tag; let i = $index) {
-                                <div 
-                                  class="suggestion-item"
-                                  [class.highlighted]="highlightedTagIndex() === i"
-                                  (click)="selectTag(tag)"
-                                  (mouseenter)="highlightedTagIndex.set(i)">
-                                  <modus-wc-icon name="label" decorative size="sm"></modus-wc-icon>
-                                  <span>{{ tag }}</span>
-                                </div>
-                              }
-                            </div>
-                          }
-                          
-                          @if (!tagExistsInAvailable()) {
-                            <div class="suggestions-section create-section">
-                              <div 
-                                class="suggestion-item create-new"
-                                [class.highlighted]="highlightedTagIndex() === filteredAvailableTags().length"
-                                (click)="createAndAddTag()">
-                                <modus-wc-icon name="add" decorative size="sm"></modus-wc-icon>
-                                <span>Create "<strong>{{ tagSearchInput().trim() }}</strong>"</span>
-                              </div>
-                            </div>
-                          }
-                          
-                          @if (filteredAvailableTags().length === 0 && tagExistsInAvailable()) {
-                            <div class="no-suggestions">
-                              <span>Tag already added to project</span>
-                            </div>
-                          }
-                        </div>
-                      }
-                    </div>
-                  </div>
-                </modus-wc-collapse>
-
-                <modus-wc-collapse
-                  collapse-id="materials-budget"
-                  [options]="{ title: 'Materials & Budget', icon: 'inventory' }"
-                  [expanded]="isAccordionOpen('materials-budget')"
-                  (expandedChange)="onAccordionChange('materials-budget', $event)">
-                  <div slot="content">
-                    <div class="form-row">
-                      <div class="form-field">
-                        <modus-wc-select
-                          label="Primary Material"
-                          [options]="materialOptions"
-                          [value]="newProject().primaryMaterial || ''"
-                          (inputChange)="onModusSelectChange('primaryMaterial', $event)">
-                        </modus-wc-select>
-                      </div>
-                      <div class="form-field">
-                        <modus-wc-select
-                          label="Material Type"
-                          [options]="materialTypeOptions"
-                          [value]="newProject().materialType"
-                          (inputChange)="onModusSelectChange('materialType', $event)">
-                        </modus-wc-select>
-                      </div>
-                    </div>
-                    <div class="form-row">
-                      <div class="form-field">
-                        <modus-wc-number-input
-                          label="Budget"
-                          placeholder="0"
-                          [value]="newProject().budget?.toString() || ''"
-                          [min]="0"
-                          [step]="1000"
-                          (valueChange)="onModusNumberChange('budget', $event)"
-                        ></modus-wc-number-input>
-                      </div>
-                      <div class="form-field">
-                        <modus-wc-number-input
-                          label="Team Size"
-                          placeholder="Team members"
-                          [value]="newProject().teamSize?.toString() || ''"
-                          [min]="1"
-                          (valueChange)="onModusNumberChange('teamSize', $event)"
-                        ></modus-wc-number-input>
-                      </div>
-                    </div>
-                    <div class="form-row">
-                      <div class="form-field">
-                        <modus-wc-date
-                          label="Estimated Completion"
-                          [value]="newProject().estimatedCompletion"
-                          (valueChange)="onModusDateChange('estimatedCompletion', $event)"
-                        ></modus-wc-date>
-                      </div>
-                      <div class="form-field">
-                        <modus-wc-date
-                          label="Actual Completion"
-                          [value]="newProject().actualCompletion || ''"
-                          (valueChange)="onModusDateChange('actualCompletion', $event)"
-                        >                      </modus-wc-date>
-                      </div>
-                    </div>
-                  </div>
-                </modus-wc-collapse>
-
-                <modus-wc-collapse
-                  collapse-id="key-contacts"
-                  [options]="{ title: 'Key Contacts', icon: 'contacts' }"
-                  [expanded]="isAccordionOpen('key-contacts')"
-                  (expandedChange)="onAccordionChange('key-contacts', $event)">
-                  <div slot="content">
-                    <div class="form-row">
-                      <div class="form-field">
-                        <modus-wc-text-input
-                          label="Foreman"
-                          placeholder="Foreman name"
-                          [value]="newProject().foreman || ''"
-                          (valueChange)="onModusInputChange('foreman', $event)"
-                        ></modus-wc-text-input>
-                      </div>
-                      <div class="form-field">
-                        <modus-wc-text-input
-                          label="Project Manager"
-                          placeholder="PM name"
-                          [value]="newProject().projectManager || ''"
-                          (valueChange)="onModusInputChange('projectManager', $event)"
-                        ></modus-wc-text-input>
-                      </div>
-                    </div>
-                    <div class="form-row">
-                      <div class="form-field">
-                        <modus-wc-text-input
-                          label="Architect"
-                          placeholder="Architect name"
-                          [value]="newProject().architect || ''"
-                          (valueChange)="onModusInputChange('architect', $event)"
-                        ></modus-wc-text-input>
-                      </div>
-                      <div class="form-field">
-                        <modus-wc-text-input
-                          label="Construction Manager"
-                          placeholder="CM name"
-                          [value]="newProject().constructionManager || ''"
-                          (valueChange)="onModusInputChange('constructionManager', $event)"
-                        ></modus-wc-text-input>
-                      </div>
-                    </div>
-                    <div class="form-row">
-                      <div class="form-field">
-                        <modus-wc-text-input
-                          label="Superintendent"
-                          placeholder="Superintendent name"
-                          [value]="newProject().superintendent || ''"
-                          (valueChange)="onModusInputChange('superintendent', $event)"
-                        ></modus-wc-text-input>
-                      </div>
-                      <div class="form-field">
-                        <modus-wc-text-input
-                          label="Field Engineer"
-                          placeholder="Engineer name"
-                          [value]="newProject().fieldEngineer || ''"
-                          (valueChange)="onModusInputChange('fieldEngineer', $event)">
-                        </modus-wc-text-input>
-                      </div>
-                    </div>
-                  </div>
-                </modus-wc-collapse>
-
-                <modus-wc-collapse
-                  collapse-id="customer-information"
-                  [options]="{ title: 'Customer Information', icon: 'person' }"
-                  [expanded]="isAccordionOpen('customer-information')"
-                  (expandedChange)="onAccordionChange('customer-information', $event)">
-                  <div slot="content">
-                    <div class="form-field">
-                      <modus-wc-text-input
-                        label="Contact Person"
-                        placeholder="Customer contact name"
-                        [value]="newProject().customerContactPerson || ''"
-                        (valueChange)="onModusInputChange('customerContactPerson', $event)"
-                      ></modus-wc-text-input>
-                    </div>
-                    <div class="form-row">
-                      <div class="form-field">
-                        <modus-wc-text-input
-                          label="Email"
-                          type="email"
-                          placeholder="customer@example.com"
-                          [value]="newProject().customerEmail || ''"
-                          (valueChange)="onModusInputChange('customerEmail', $event)"
-                        ></modus-wc-text-input>
-                      </div>
-                      <div class="form-field">
-                        <modus-wc-text-input
-                          label="Phone"
-                          type="tel"
-                          placeholder="(555) 555-5555"
-                          [value]="newProject().customerPhone || ''"
-                          (valueChange)="onModusInputChange('customerPhone', $event)"
-                        ></modus-wc-text-input>
-                      </div>
-                    </div>
-                  </div>
-                </modus-wc-collapse>
-
-              <!-- 5. Shipping Details -->
-              <div class="accordion-section">
-                <button
-                  class="accordion-header"
-                  [class.open]="isAccordionOpen('shipping-details')"
-                  (click)="toggleAccordion('shipping-details')">
-                  <span class="accordion-title">Shipping Details</span>
-                  <span class="accordion-icon">{{ isAccordionOpen('shipping-details') ? '−' : '+' }}</span>
-                </button>
-                @if (isAccordionOpen('shipping-details')) {
-                  <div class="accordion-content">
-                    <div class="form-field">
-                      <modus-wc-text-input
-                        label="Street Address"
-                        placeholder="123 Main St"
-                        [value]="newProject().shippingStreetAddress || ''"
-                        (valueChange)="onModusInputChange('shippingStreetAddress', $event)"
-                      ></modus-wc-text-input>
-                    </div>
-                    <div class="form-row">
-                      <div class="form-field">
-                        <modus-wc-text-input
-                          label="City"
-                          placeholder="City"
-                          [value]="newProject().shippingCity || ''"
-                          (valueChange)="onModusInputChange('shippingCity', $event)"
-                        ></modus-wc-text-input>
-                      </div>
-                      <div class="form-field">
-                        <modus-wc-text-input
-                          label="Province/State"
-                          placeholder="Province/State"
-                          [value]="newProject().shippingProvinceState || ''"
-                          (valueChange)="onModusInputChange('shippingProvinceState', $event)"
-                        ></modus-wc-text-input>
-                      </div>
-                    </div>
-                    <div class="form-row">
-                      <div class="form-field">
-                        <modus-wc-text-input
-                          label="Postal Code"
-                          placeholder="12345"
-                          [value]="newProject().shippingPostalCode || ''"
-                          (valueChange)="onModusInputChange('shippingPostalCode', $event)"
-                        ></modus-wc-text-input>
-                      </div>
-                      <div class="form-field">
-                        <modus-wc-select
-                          label="Country"
-                          [options]="countryOptions"
-                          [value]="newProject().shippingCountry || 'Canada'"
-                          (inputChange)="onModusSelectChange('shippingCountry', $event)">
-                        </modus-wc-select>
-                      </div>
-                    </div>
-                    <div class="form-row">
-                      <div class="form-field">
-                        <modus-wc-text-input
-                          label="Contact Person"
-                          placeholder="Contact name"
-                          [value]="newProject().shippingContactPerson || ''"
-                          (valueChange)="onModusInputChange('shippingContactPerson', $event)"
-                        ></modus-wc-text-input>
-                      </div>
-                      <div class="form-field">
-                        <modus-wc-text-input
-                          label="Contact Phone"
-                          type="tel"
-                          placeholder="(555) 555-5555"
-                          [value]="newProject().shippingContactPhone || ''"
-                          (valueChange)="onModusInputChange('shippingContactPhone', $event)"
-                        ></modus-wc-text-input>
-                      </div>
-                    </div>
-                    <div class="form-field">
-                      <modus-wc-textarea
-                        label="Special Instructions"
-                        placeholder="Enter special shipping instructions"
-                        rows="3"
-                        [value]="newProject().shippingSpecialInstructions || ''"
-                        (valueChange)="onModusInputChange('shippingSpecialInstructions', $event)"
-                      >                      </modus-wc-textarea>
-                    </div>
-                  </div>
-                }
-              </div>
-
-                <modus-wc-collapse
-                  collapse-id="contract-information"
-                  [options]="{ title: 'Contract Information', icon: 'description' }"
-                  [expanded]="isAccordionOpen('contract-information')"
-                  (expandedChange)="onAccordionChange('contract-information', $event)">
-                  <div slot="content">
-                    <div class="form-row">
-                      <div class="form-field">
-                        <modus-wc-date
-                          label="Contract Start Date"
-                          [value]="newProject().contractStartDate || ''"
-                          (valueChange)="onModusDateChange('contractStartDate', $event)"
-                        ></modus-wc-date>
-                      </div>
-                      <div class="form-field">
-                        <modus-wc-date
-                          label="Contract End Date"
-                          [value]="newProject().contractEndDate || ''"
-                          (valueChange)="onModusDateChange('contractEndDate', $event)"
-                        ></modus-wc-date>
-                      </div>
-                    </div>
-                    <div class="form-row">
-                      <div class="form-field">
-                        <modus-wc-number-input
-                          label="Contract Value"
-                          placeholder="0"
-                          [value]="newProject().contractValue?.toString() || '0'"
-                          [min]="0"
-                          [step]="1000"
-                          (valueChange)="onModusNumberChange('contractValue', $event)"
-                        ></modus-wc-number-input>
-                      </div>
-                      <div class="form-field">
-                        <modus-wc-select
-                          label="Contract Type"
-                          [options]="contractTypeOptions"
-                          [value]="newProject().contractType || ''"
-                          (inputChange)="onModusSelectChange('contractType', $event)">
-                        </modus-wc-select>
-                      </div>
-                    </div>
-                    <div class="form-field">
-                      <modus-wc-textarea
-                        label="Contract Details"
-                        placeholder="Enter contract details"
-                        rows="3"
-                        [value]="newProject().contractDetails || ''"
-                        (valueChange)="onModusInputChange('contractDetails', $event)"
-                      >                      </modus-wc-textarea>
-                    </div>
-                  </div>
-                </modus-wc-collapse>
-
-                <modus-wc-collapse
-                  collapse-id="schedule-breakdown"
-                  [options]="{ title: 'Schedule Breakdown', icon: 'schedule' }"
-                  [expanded]="isAccordionOpen('schedule-breakdown')"
-                  (expandedChange)="onAccordionChange('schedule-breakdown', $event)">
-                  <div slot="content">
-                    <div class="form-row">
-                      <div class="form-field">
-                        <modus-wc-date
-                          label="Fabrication Start"
-                          [format]="datePickerFormat()"
-                          [weekStartDay]="datePickerWeekStartDay()"
-                          [value]="(newProject().fabricationStart || '') | modusWcDateFormat:datePickerFormat():'datepicker'"
-                          (valueChange)="onModusDateChange('fabricationStart', $event)">
-                        </modus-wc-date>
-                      </div>
-                      <div class="form-field">
-                        <modus-wc-date
-                          label="Fabrication End"
-                          [format]="datePickerFormat()"
-                          [weekStartDay]="datePickerWeekStartDay()"
-                          [value]="(newProject().fabricationEnd || '') | modusWcDateFormat:datePickerFormat():'datepicker'"
-                          (valueChange)="onModusDateChange('fabricationEnd', $event)">
-                        </modus-wc-date>
-                      </div>
-                    </div>
-                    <div class="form-row">
-                      <div class="form-field">
-                        <modus-wc-date
-                          label="Assembly Start"
-                          [format]="datePickerFormat()"
-                          [weekStartDay]="datePickerWeekStartDay()"
-                          [value]="(newProject().assemblyStart || '') | modusWcDateFormat:datePickerFormat():'datepicker'"
-                          (valueChange)="onModusDateChange('assemblyStart', $event)">
-                        </modus-wc-date>
-                      </div>
-                      <div class="form-field">
-                        <modus-wc-date
-                          label="Assembly End"
-                          [format]="datePickerFormat()"
-                          [weekStartDay]="datePickerWeekStartDay()"
-                          [value]="(newProject().assemblyEnd || '') | modusWcDateFormat:datePickerFormat():'datepicker'"
-                          (valueChange)="onModusDateChange('assemblyEnd', $event)">
-                        </modus-wc-date>
-                      </div>
-                    </div>
-                    <div class="form-row">
-                      <div class="form-field">
-                        <modus-wc-date
-                          label="QA Start"
-                          [format]="datePickerFormat()"
-                          [weekStartDay]="datePickerWeekStartDay()"
-                          [value]="(newProject().qaStart || '') | modusWcDateFormat:datePickerFormat():'datepicker'"
-                          (valueChange)="onModusDateChange('qaStart', $event)">
-                        </modus-wc-date>
-                      </div>
-                      <div class="form-field">
-                        <modus-wc-date
-                          label="QA End"
-                          [format]="datePickerFormat()"
-                          [weekStartDay]="datePickerWeekStartDay()"
-                          [value]="(newProject().qaEnd || '') | modusWcDateFormat:datePickerFormat():'datepicker'"
-                          (valueChange)="onModusDateChange('qaEnd', $event)">
-                        </modus-wc-date>
-                      </div>
-                    </div>
-                    <div class="form-field">
-                      <modus-wc-date
-                        label="Target Shipping Date"
-                        [format]="datePickerFormat()"
-                        [weekStartDay]="datePickerWeekStartDay()"
-                        [value]="(newProject().targetShippingDate || '') | modusWcDateFormat:datePickerFormat():'datepicker'"
-                        (valueChange)="onModusDateChange('targetShippingDate', $event)">
-                      </modus-wc-date>
-                    </div>
-                  </div>
-                </modus-wc-collapse>
-
-                <modus-wc-collapse
-                  collapse-id="public-notary"
-                  [options]="{ title: 'Public Notary', icon: 'gavel' }"
-                  [expanded]="isAccordionOpen('public-notary')"
-                  (expandedChange)="onAccordionChange('public-notary', $event)">
-                  <div slot="content">
-                    <div class="form-field">
-                      <modus-wc-text-input
-                        label="Notary Name"
-                        placeholder="Notary name"
-                        [value]="newProject().notaryName || ''"
-                        (valueChange)="onModusInputChange('notaryName', $event)">
-                      </modus-wc-text-input>
-                    </div>
-                    <div class="form-row">
-                      <div class="form-field">
-                        <modus-wc-text-input
-                          label="State"
-                          placeholder="State"
-                          [value]="newProject().notaryState || ''"
-                          (valueChange)="onModusInputChange('notaryState', $event)">
-                        </modus-wc-text-input>
-                      </div>
-                      <div class="form-field">
-                        <modus-wc-text-input
-                          label="County"
-                          placeholder="County"
-                          [value]="newProject().notaryCounty || ''"
-                          (valueChange)="onModusInputChange('notaryCounty', $event)">
-                        </modus-wc-text-input>
-                      </div>
-                    </div>
-                    <div class="form-field">
-                      <modus-wc-date
-                        label="Commission Expires"
-                        [format]="datePickerFormat()"
-                        [weekStartDay]="datePickerWeekStartDay()"
-                        [value]="(newProject().notaryCommissionExpires || '') | modusWcDateFormat:datePickerFormat():'datepicker'"
-                        (valueChange)="onModusDateChange('notaryCommissionExpires', $event)">
-                      </modus-wc-date>
-                    </div>
-                  </div>
-                </modus-wc-collapse>
-
-                <modus-wc-collapse
-                  collapse-id="additional-locations"
-                  [options]="{ title: 'Additional Locations', icon: 'place' }"
-                  [expanded]="isAccordionOpen('additional-locations')"
-                  (expandedChange)="onAccordionChange('additional-locations', $event)">
-                  <div slot="content">
-                    <div class="form-row">
-                      <div class="form-field">
-                        <modus-wc-text-input
-                          label="Province/State"
-                          placeholder="Province/State"
-                          [value]="newProject().additionalProvinceState || ''"
-                          (valueChange)="onModusInputChange('additionalProvinceState', $event)">
-                        </modus-wc-text-input>
-                      </div>
-                      <div class="form-field">
-                        <modus-wc-text-input
-                          label="Territory"
-                          placeholder="Territory"
-                          [value]="newProject().additionalTerritory || ''"
-                          (valueChange)="onModusInputChange('additionalTerritory', $event)">
-                        </modus-wc-text-input>
-                      </div>
-                    </div>
-                    <div class="form-row">
-                      <div class="form-field">
-                        <modus-wc-text-input
-                          label="Region"
-                          placeholder="Region"
-                          [value]="newProject().additionalRegion || ''"
-                          (valueChange)="onModusInputChange('additionalRegion', $event)">
-                        </modus-wc-text-input>
-                      </div>
-                      <div class="form-field">
-                        <modus-wc-select
-                          label="Country"
-                          [options]="countryOptions"
-                          [value]="newProject().additionalCountry || 'Canada'"
-                          (inputChange)="onModusSelectChange('additionalCountry', $event)">
-                        </modus-wc-select>
-                      </div>
-                    </div>
-                  </div>
-                </modus-wc-collapse>
-
-                <modus-wc-collapse
-                  collapse-id="additional-notes"
-                  [options]="{ title: 'Additional Notes', icon: 'note' }"
-                  [expanded]="isAccordionOpen('additional-notes')"
-                  (expandedChange)="onAccordionChange('additional-notes', $event)">
-                  <div slot="content">
-                    <div class="form-field">
-                      <modus-wc-textarea
-                        label="Notes"
-                        placeholder="Enter any additional notes"
-                        rows="5"
-                        [value]="newProject().notes || ''"
-                        (valueChange)="onModusInputChange('notes', $event)">
-                      </modus-wc-textarea>
-                    </div>
-                  </div>
-                </modus-wc-collapse>
-
-              </modus-wc-accordion>
-            </div>
-      }
-  </div>
-
-  <!-- Footer Actions -->
-  <modus-wc-button
-    footer
-    color="secondary"
-    size="sm"
-    [full-width]="isMobileViewport()"
-    (buttonClick)="closeCreateModal()">
-    Cancel
-  </modus-wc-button>
-  <modus-wc-button
-    footer
-    color="primary"
-    size="sm"
-    [full-width]="isMobileViewport()"
-    (buttonClick)="createProject()">
-    Create Project
-  </modus-wc-button>
-</fabui-modal>
-}
+<!-- Project creation is handled by the wizard at /projects/create -->

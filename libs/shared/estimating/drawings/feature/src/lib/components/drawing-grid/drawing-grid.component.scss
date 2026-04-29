@@ -17,6 +17,9 @@
       // so grid still takes the full width after the user resizes columns manually
       max-width: none !important;
     }
+    ::ng-deep .dx-datagrid-headers:hover .dx-datagrid-table .dx-header-row > td {
+      border-right: 1px solid $col_neutral_gray_1 !important;
+    }
   }
 
   ::ng-deep {
@@ -300,12 +303,13 @@
   border: 1px solid;
   width: auto;
   font-size: $font-size-14;
+  padding: 4px 16px 4px 8px;
 
   &:not(:disabled) {
     color: #0063a3;
   }
 
-  svg {
+  svg-icon {
     padding-right: $spacing-02;
   }
 }

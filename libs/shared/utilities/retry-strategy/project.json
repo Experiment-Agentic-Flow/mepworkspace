@@ -4,6 +4,12 @@
   "projectType": "library",
   "sourceRoot": "libs/shared/utilities/retry-strategy/src",
   "prefix": "mep",
+  "tags": [],
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
@@ -17,15 +23,10 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/shared/utilities/retry-strategy/jest.config.ts"
+        "jestConfig": "libs/shared/utilities/retry-strategy/jest.config.ts",
+        "tsConfig": "libs/shared/utilities/retry-strategy/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-utilities-retry-strategy"]
     }
-  },
-  "generators": {
-    "@schematics/angular:component": {
-      "style": "scss"
-    }
-  },
-  "tags": []
+  }
 }

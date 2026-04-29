@@ -15,7 +15,8 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/shared/user-interface/auto-select/jest.config.ts"
+        "jestConfig": "libs/shared/user-interface/auto-select/jest.config.ts",
+        "tsConfig": "libs/shared/user-interface/auto-select/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-user-interface-auto-select"]
     }

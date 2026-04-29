@@ -15,7 +15,9 @@ describe(TradePieceListSidePanelComponent.name, () => {
   let component: TradePieceListSidePanelComponent;
   let fixture: ComponentFixture<TradePieceListSidePanelComponent>;
   const tradeDtos = MockLabEqTradeDto.getMockTrades();
-  const tradeCheckboxes = tradeDtos.map(t => {return {id: t.id, code: t.code, name: t.name, isChecked: false}});
+  const tradeCheckboxes = tradeDtos.map(t => {
+    return {id: t.id, code: t.code, name: t.name, isChecked: false}
+  });
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
@@ -28,7 +30,7 @@ describe(TradePieceListSidePanelComponent.name, () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         CustomCheckBoxComponent, TextInputComponent,
@@ -79,7 +81,7 @@ describe(TradePieceListSidePanelComponent.name, () => {
     component.checkBoxClicked(carp.id);
 
     expect(carpCheckBox.isChecked).toBe(true);
-    
+
     let label = component.checkBoxLabel(carpCheckBox);
     expect(label).toBe("CARP - Carpenter");
 

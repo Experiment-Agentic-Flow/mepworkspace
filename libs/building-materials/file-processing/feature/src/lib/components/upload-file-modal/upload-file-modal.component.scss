@@ -1,0 +1,85 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+:host ::ng-deep {
+  .upload-file-modal {
+    background-color: #0006;
+
+    .close-modal {
+      cursor: pointer;
+    }
+
+    .modus-wc-modal-box {
+      max-width: 634px;
+      background-color: $col_neutral_white;
+      overflow: visible;
+    }
+
+    .modus-wc-input-label {
+      .required-indicator {
+        display: inline;
+        padding: 0;
+      }
+    }
+
+    .modus-wc-file-dropzone {
+      .dropzone-content {
+        width: 100%;
+        height: auto;
+        padding: 0;
+        border-radius: 8px;
+        border: 2px dashed $col_neutral_gray_6;
+        background-color: $col_neutral_gray_light;
+
+        &.dragging-over {
+          border: 2px dashed $col_blue;
+          background-color: $col_blue_pale;
+          color: $col_neutral_gray_10;
+        }
+      }
+
+      .default-content > span {
+        display: none;
+      }
+
+      .default-content > div {
+        display: block !important;
+      }
+    }
+  }
+
+  .discard-upload-modal {
+    .modus-wc-modal-box {
+      max-width: 383px;
+      background-color: $col_neutral_white;
+    }
+  }
+}
+
+.file-upload-title {
+  font-weight: $font-weight-bold;
+  color: $col_neutral_gray_10;
+}
+
+.file-upload-content-label {
+  color: $col_neutral_gray_8;
+}
+
+.file-upload-dropzone {
+  font-size: $font-size-12;
+  padding: 22px 0;
+
+  .dropzone-title {
+    font-weight: $font-weight-semi-bold;
+    .dropzone-title-highlight {
+      color: $col_blue;
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+  }
+
+  .dropzone-subtitle {
+    font-weight: $font-weight-regular;
+    color: $col_neutral_gray_6;
+  }
+}

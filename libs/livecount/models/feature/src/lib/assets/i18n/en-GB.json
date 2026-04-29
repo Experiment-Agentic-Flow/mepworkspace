@@ -6,7 +6,15 @@
   "newModelList": {
     "name": "Name",
     "version": "Version",
+    "addNewVersionTooltip": "Add new version",
+    "newVersionAvailableTooltip": "New version available",
     "status": "Status",
+    "selectNewVersion": {
+      "title": "Select new version",
+      "description": "Select a new version for the model",
+      "cancel": "Cancel",
+      "addVersionBtn": "Add version"
+    },
     "dateFormat": "MM/dd/yyyy",
     "uploaded": "Uploaded",
     "modelStatus": {
@@ -22,9 +30,6 @@
     "addModelBtn": "Add Model",
     "close": "Close",
     "delete": "Delete",
-    "continue": "Continue",
-    "goBack": "Back",
-    "applyFields": "Apply Fields",
     "deleteModel": {
       "deleteModelAndTakeoffItems": "Delete Model and Takeoff Items",
       "deleteModelAndTakeoffItemsMessage": "Deleting a model will also delete all associated takeoff items in your project. <br/> <br/> Are you sure you want to delete the model and the takeoff items? This cannot be undone.<br/> <br/>",
@@ -35,91 +40,15 @@
       "title": "Select Item Types",
       "description": "Select the <b>Item Types</b> to use in your takeoff."
     },
-    "selectProperties": {
-      "title": "Select Properties",
-      "description": "Select the properties available from the previously selected item types to use in your takeoff. These properties will also be used to define your takeoff items. A maximum of <b>40 properties</b> can be selected.",
-      "search": "Search",
-      "numberOfPropertiesSelected": "properties selected",
-      "listHeaders": {
-        "name": "Name",
-        "propertySet": "Property Set",
-        "type": "Type"
-      }
-    },
-    "mapQuantities": {
-      "title": "Map Quantities",
-      "description": "Add the Takeoff Quantities that you want utilise for your model quantity data, then map the model quantity properties to the respective Takeoff Quantities. Only these mapped quantities will be available for takeoff.",
-      "message": "Add one or more Takeoff Quantities to begin.",
-      "header": "Takeoff Quantities",
-      "addTakeoffQuantity": "Add Takeoff Quantity"
-    },
-    "toiBuilder": {
-      "title": "TOI Builder",
-      "description": "Organise elements in your takeoff manager by choosing the properties and arranging them in your desired sequence. The sequence of property values will dictate how the takeoff elements are categorised into takeoff items in your takeoff manager.",
-      "warningMessage": "Please be aware that separate takeoff items will be created in cases where the underlying takeoff elements have different item types.",
-      "header": "Takeoff Item Builder",
-      "propertyStructure": "Property Structure",
-      "infoText": "You can drag the properties to reorder them.",
-      "selectProperty": "Select property..."
-    },
     "selectContextMenu": {
       "all": "All"
     },
     "modelConversion": {
       "processingModel": "Processing 3D model"
     },
-    "addModelTemplate": {
-      "templateDropdownLabel": "Template",
-      "savedTemplates": "Saved Templates",
-      "selectTemplate": "Select template...",
-      "templateEdited": "Edited"
-    },
-    "addModelSuccessMessage": "The Takeoff Items have successfully been created",
-    "addModelFailureMessage": "Failed to create Takeoff Items"
-  },
-  "saveTemplate": {
-    "title": "Save Template",
-    "description": "Would you like to save your selections as a template for future use?",
-    "textInputLabel": "Template name",
-    "continueWithoutSavingBtn": "Continue without saving",
-    "saveTemplateBtn": "Save template"
-  },
-  "deleteTemplate": {
-    "dialog": {
-      "title": "Delete Template",
-      "description": "Are you sure you wish to delete '{{templateName}}' template? This cannot be undone.",
-      "cancel": "Cancel",
-      "delete": "Delete template"
-    },
-    "deleteSuccess": "Your template '{{templateName}}' has been deleted.",
-    "deleteFail": "Failed to delete"
-  },
-  "templateOptions": {
-    "buttonText": "Template options",
-    "headerText": "Template Options",
-    "saveAs": "Save as new template",
-    "saveChanges": "Save changes",
-    "discardChanges": "Discard changes for all steps"
-  },
-  "discardChangesDialog": {
-    "title": "Discard Changes",
-    "message": "Are you sure you wish to discard changes made to {{templateName}} template? This cannot be undone.",
-    "cancel": "Cancel",
-    "discard": "Discard changes"
-  },
-
-  "saveAs": {
-    "copy": "Copy",
-    "label": "Enter a name for your new template",
-    "placeholder": "Enter template name",
-    "saveButton": "Save",
-    "cancelButton": "Cancel",
-    "successMessage": "Your template {{templateName}} has been saved",
-    "failMessage": "Failed to save"
-  },
-  "saveChanges": {
-    "successMessage": "Changes have been saved to {{templateName}} template",
-    "failMessage": "Failed to save"
+    "addModelSuccessMessage": "Model successfully added",
+    "addModelFailureMessage": "Failed to add model",
+    "addedLabel": "Added"
   },
   "validations": {
     "modelNameRequiredMessage": "Model name is required"

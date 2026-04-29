@@ -3,6 +3,7 @@
 :host {
   display: flex;
   gap: 60px;
+  align-items: flex-end;
 }
 
 #autoCountOptions {
@@ -38,8 +39,31 @@
   flex: 1;
   display: flex;
   justify-content: flex-end;
-  align-items: flex-end;
+  align-items: center;
   gap: $spacing-03;
+
+  .theme-checkbox-input {
+    display: flex;
+    align-items: center;
+    margin-right: 16px;
+
+    input {
+      bottom: 0px;
+      margin: 0px 8px 0px 0px;
+    }
+
+    label {
+      font-family: $sans-serif;
+      margin: 0px 8px 0px 0px;
+      display: flex;
+      align-items: center;
+    }
+
+    i {
+      font-size: $font-size-16;
+      margin: 0px;
+    }
+  }
 }
 
 :host ::ng-deep #searchConfidence {

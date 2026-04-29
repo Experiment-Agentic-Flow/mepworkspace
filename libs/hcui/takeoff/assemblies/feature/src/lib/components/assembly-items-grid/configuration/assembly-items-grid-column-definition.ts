@@ -58,7 +58,7 @@ export class AssemblyItemsGridDefinition {
     allowReordering: false,
     dataField: 'itemDescription',
     caption: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.gridColumnCaptions.description'),
-    width: '34%',
+    width: '36%',
   });
 
   sizeString = createColumnOptions({
@@ -69,7 +69,7 @@ export class AssemblyItemsGridDefinition {
     allowReordering: false,
     dataField: 'size',
     caption: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.gridColumnCaptions.size'),
-    width: '12%',
+    width: '14%',
   });
 
   base = createColumnOptions({
@@ -82,7 +82,7 @@ export class AssemblyItemsGridDefinition {
     columnHeaderTooltip: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.gridColumnTooltips.base'),
     dataField: 'calculationBase',
     calculateDisplayValue: this.baseCalculateDisplayValue.bind(this),
-    width: '12%',
+    width: '14%',
     lookup: {
       dataSource: (options: { data?: any; key?: any }) => {
         return {
@@ -107,7 +107,7 @@ export class AssemblyItemsGridDefinition {
       templateName: 'itemQuantityCellTemplate',
       component: AssemblyItemQuantityCellTemplateComponent,
     },
-    width: '15%',
+    width: '12%',
     editorOptions: { format: '#0.00', step: 0 },
     validationRules: [
       createRangeRule({
@@ -133,7 +133,7 @@ export class AssemblyItemsGridDefinition {
       templateName: 'itemFrequencyCellTemplate',
       component: AssemblyItemFrequencyCellTemplateComponent,
     },
-    width: '15%',
+    width: '12%',
     editorOptions: { format: '#0.00', step: 0 },
     validationRules: [
       createRangeRule({

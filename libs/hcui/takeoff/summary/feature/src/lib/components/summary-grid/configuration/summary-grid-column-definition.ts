@@ -1,5 +1,8 @@
 import { inject, Injectable, OnDestroy, Signal } from '@angular/core';
-import { DiscountMultiplierCellTemplateComponent, LaborCellTemplateComponent, NetPriceCellTemplateComponent} from '@hcworkspace/takeoff/shared/ui';
+import {
+  DiscountMultiplierCellTemplateComponent,
+  NetPriceCellTemplateComponent,
+} from '@hcworkspace/takeoff/shared/ui';
 import { SummaryPricePerUnitCellTemplateComponent } from '../templates/summary-price-per-unit-cell-template.component';
 import { createColumnOptions, createRangeRule, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@jsverse/transloco';
@@ -17,6 +20,10 @@ import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimat
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '../../../../../../summary-flags';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
+import {
+  LaborHoursCellTemplateComponent,
+  TotalLaborHoursCellTemplateComponent,
+} from '@hcworkspace/shared/estimating/user-interface/content';
 
 @Injectable()
 export class SummaryGridColumnDefinition implements OnDestroy {
@@ -214,6 +221,8 @@ export class SummaryGridColumnDefinition implements OnDestroy {
       caption: this.translocoService.translate('summary.grid.quoteRequest'),
       width: 200,
       allowFiltering: true,
+      filterOperations: ['=', '!=', 'contains', 'notcontains'],
+      allowSorting: false,
     });
   }
 
@@ -329,8 +338,8 @@ export class SummaryGridColumnDefinition implements OnDestroy {
         'summary.grid.hrs'
       )})`,
       customCellTemplate: {
-        templateName: 'laborCellTemplate',
-        component: LaborCellTemplateComponent,
+        templateName: 'mepLaborHoursCell',
+        component: LaborHoursCellTemplateComponent,
       },
       customizeText: (cellInfo: { value: number }) => this.localizeNumber(cellInfo.value, 3, 3),
       allowEditing: true,
@@ -398,25 +407,27 @@ export class SummaryGridColumnDefinition implements OnDestroy {
       caption: `${this.translocoService.translate('summary.grid.totalLabor')} (${this.translocoService.translate(
         'summary.grid.hrs'
       )})`,
-      cellTemplate: 'precisionThreeCell',
+      customCellTemplate: {
+        templateName: 'mepTotalLaborHoursCell',
+        component: TotalLaborHoursCellTemplateComponent,
+      },
       allowFiltering: true,
     });
   }
 
   get priceCode(): MEPColumnOptions {
-  const isUkRegion = this.contentViewType === ContentViewType.UK;
-  const fieldName = isUkRegion ? 'tsi' : 'upc';
-    
-  return createColumnOptions({
-    dataField: `componentProperties.${fieldName}`,
-    caption: this.translocoService.translate(`${featureScopeName}.grid.priceCode`),
-    allowEditing: false,
-    allowGrouping: false,
-    allowFiltering: true,
-    calculateCellValue: (rowData) => 
-      rowData.componentProperties?.[fieldName] ?? null,
-  });
-}
+    const isUkRegion = this.contentViewType === ContentViewType.UK;
+    const fieldName = isUkRegion ? 'tsi' : 'upc';
+
+    return createColumnOptions({
+      dataField: `componentProperties.${fieldName}`,
+      caption: this.translocoService.translate(`${featureScopeName}.grid.priceCode`),
+      allowEditing: false,
+      allowGrouping: false,
+      allowFiltering: true,
+      calculateCellValue: (rowData) => rowData.componentProperties?.[fieldName] ?? null,
+    });
+  }
 
   localizeNumber = (value: number, minimumFractionDigits: number, maximumFractionDigits: number) =>
     this.translocoLocaleService.localizeNumber(value, 'decimal', undefined, {
@@ -432,7 +443,7 @@ export class SummaryGridColumnDefinition implements OnDestroy {
 
   private isEditableDesignation = (data) => {
     return this.isDesignationsEditPriceLaborEnabled() && data.assemblyType === AssemblyType.Count;
-  }
+  };
 
   ngOnDestroy(): void {
     this.isAlive = false;

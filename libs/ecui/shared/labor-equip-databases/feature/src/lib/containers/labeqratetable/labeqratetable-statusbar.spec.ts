@@ -19,12 +19,12 @@ describe(LabEqRateTableStatusBar.name, () => {
     labEqStatusbar.labEqRateTable.name = "test";
 
     let columnInfo = { fieldName: labEqStatusbar.prefixLabEqRateTable + "." + "name", } as ViewColumnInfo;
-    
+
     let text = labEqStatusbar.statusbarEntryTextGetter(columnInfo);
     expect(text).toBe(labEqStatusbar.labEqRateTable.name);
 
     columnInfo = { fieldName: labEqStatusbar.prefixMember + "." + "junk", } as ViewColumnInfo;
-    
+
     text = labEqStatusbar.statusbarEntryTextGetter(columnInfo);
     expect(text).toBe("");
 

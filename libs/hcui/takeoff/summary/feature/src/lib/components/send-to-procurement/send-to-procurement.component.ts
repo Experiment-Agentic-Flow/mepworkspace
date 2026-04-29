@@ -1,22 +1,26 @@
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
-import { DialogRef } from '@ngneat/dialog';
-import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
+import { Project } from '@hcworkspace/shared/platform/projects/model';
+import { DialogRef } from '@ngneat/dialog';
 import { take } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-send-to-procurement',
   templateUrl: './send-to-procurement.component.html',
   styleUrls: ['./send-to-procurement.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class SendToProcurementComponent implements OnInit {
   selectProjectForm: FormGroup;
-  selectedProject: ProjectResponse;
-  currentProject: ProjectResponse;
+  selectedProject: Project;
+  currentProject: Project;
 
-  constructor(private projectsFacade: ProjectsFacade, private formBuilder: FormBuilder, private dialogRef: DialogRef) {}
+  constructor(
+    private projectsFacade: ProjectsFacade,
+    private formBuilder: FormBuilder,
+    private dialogRef: DialogRef
+  ) {}
 
   ngOnInit() {
     this.projectsFacade.selectedProject$.pipe(take(1)).subscribe((project) => {

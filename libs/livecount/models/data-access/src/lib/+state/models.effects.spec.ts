@@ -1,9 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { AddModelDetails, Model3D, Template } from '@hcworkspace/livecount/models/model';
-import {
-  ApplicationSettingsGroup,
-  ApplicationSettingsGroupService,
-} from '@hcworkspace/shared/platform/application-settings-group/data-access';
+import { AddModelDetails, AddModelVersionDetails, ConnectFileVersion, Model3D } from '@hcworkspace/livecount/models/model';
+import { ApplicationSettingsGroupService } from '@hcworkspace/shared/platform/application-settings-group/data-access';
 import { CustomerApi, LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { ENVIRONMENT_APPLICATION_ID } from '@hcworkspace/shared/platform/tokens';
 import { EffectsModule } from '@ngrx/effects';
@@ -13,8 +10,7 @@ import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of, ReplaySubject, throwError } from 'rxjs';
 import { ModelsService } from '../services/models.service';
 import * as ModelsActions from './models.actions';
-import { mapSettingsGroupToTemplate, mapTemplateToSettingsGroup, ModelsEffects, ngrxSignalr } from './models.effects';
-import { MODELS_TEMPLATE_APP_SETTING_KEY } from './models.reducer';
+import { ModelsEffects, ngrxSignalr } from './models.effects';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { MODEL3D_QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/models/tokens';
@@ -28,19 +24,22 @@ describe(ModelsEffects.name, () => {
   let licenseApi: LicenseApi;
   let model: Model3D = {
     id: 'id1',
-    name: '3DModel1',
-    thumbnailPath: 'mode1.png',
-    status: '1',
-    createdDate: '21/06/23',
     estimateId: 'estimateId',
-    projectId: 'projectId',
     customerId: 'customerId',
-    connectFileId: 'connectFileId',
+    status: '1',
     groupingDefinition: [],
     selectedItemTypes: [],
     activeProperties: [],
-    versionId: '1',
-    isModelConverted: false,
+    activeVersion: {
+      connectVersionId: '1',
+      connectFileId: 'connectFileId',
+      name: '3DModel1',
+      versionNumber: 1,
+      isModelConverted: false,
+      uploadedAt: '21/06/23',
+      thumbnailPath: 'mode1.png',
+    },
+    versions: [],
   };
   let addModel: AddModelDetails = {
     id: 'id1',
@@ -49,9 +48,9 @@ describe(ModelsEffects.name, () => {
     status: '1',
     createdDate: '21/06/23',
     estimateId: 'estimateId',
-    projectId: 'projectId',
     customerId: 'customerId',
     connectFileId: 'connectFileId',
+    versionId: '1',
     selectedItemTypes: ['other', 'beam', 'column'],
     groupingDefinition: ['Class,Tekla Common'],
     activeProperties: [],
@@ -98,32 +97,39 @@ describe(ModelsEffects.name, () => {
   });
 
   describe('loadModels$', () => {
-    it('should dispatch modelsLoaded', () => {
+    it('should dispatch modelsLoaded and checkVersionAvailability when models are returned', () => {
       const serviceStub = TestBed.inject(ModelsService);
+      const tcVersions: ConnectFileVersion[] = [
+        { id: 'fv1', versionId: 'v1', revision: 1 },
+        { id: 'fv2', versionId: 'v2', revision: 2 },
+      ];
       const modelList: Model3D[] = [
         {
           id: 'modelID',
           estimateId: '',
-          connectFileId: '',
-          name: '3D Model File Name',
-          thumbnailPath: '',
-          createdDate: '',
+          customerId: 'CustomerId',
           status: '',
           groupingDefinition: [],
           selectedItemTypes: [],
           activeProperties: [],
-          customerId: 'CustomerId',
-          projectId: 'ProjectId',
-          versionId: '1',
-          isModelConverted: false,
+          activeVersion: {
+            connectVersionId: '1',
+            connectFileId: 'connectFileId1',
+            name: '3D Model File Name',
+            versionNumber: 1,
+            isModelConverted: false,
+            uploadedAt: '',
+            thumbnailPath: '',
+          },
+          versions: [],
         },
       ];
       const serviceSpy = jest.spyOn(serviceStub, 'loadModels').mockReturnValue(of(modelList));
+      const getFileVersionsSpy = jest.spyOn(serviceStub, 'getFileVersions').mockReturnValue(of(tcVersions));
       const includeFileDownloadURL = true;
       actions$.next(
-        ModelsActions.loadModels({ estimateId: 'estimateId', includeFileDownloadURL: includeFileDownloadURL })
+        ModelsActions.loadModels({ estimateId: 'estimateId', includeFileDownloadURL: includeFileDownloadURL, checkNewVersionAvailability: true })
       );
-      const expected = ModelsActions.modelsLoaded({ models: modelList });
 
       const emits = [];
       const effects = TestBed.inject(ModelsEffects);
@@ -131,14 +137,249 @@ describe(ModelsEffects.name, () => {
         emits.push(result);
       });
 
-      expect(emits[0]).toEqual(expected);
+      expect(emits[0]).toEqual(ModelsActions.modelsLoaded({ models: modelList }));
+      expect(emits[1]).toEqual(
+        ModelsActions.checkVersionAvailability({
+          fileVersions: [{ modelId: 'modelID', tcVersions }],
+        })
+      );
       expect(serviceSpy).toHaveBeenCalledTimes(1);
+      expect(getFileVersionsSpy).toHaveBeenCalledWith('connectFileId1');
+    });
+
+    it('should dispatch modelsLoaded and checkVersionAvailability with empty fileVersions when no models', () => {
+      const serviceStub = TestBed.inject(ModelsService);
+      jest.spyOn(serviceStub, 'loadModels').mockReturnValue(of([]));
+
+      actions$.next(ModelsActions.loadModels({ estimateId: 'estimateId', includeFileDownloadURL: true, checkNewVersionAvailability: true }));
+
+      const emits = [];
+      const effects = TestBed.inject(ModelsEffects);
+      effects.loadModels$.subscribe((result) => {
+        emits.push(result);
+      });
+
+      expect(emits[0]).toEqual(ModelsActions.modelsLoaded({ models: [] }));
+      expect(emits[1]).toEqual(ModelsActions.checkVersionAvailability({ fileVersions: [] }));
+    });
+
+    it('should use lowest version connectFileId when model has versions array', () => {
+      const serviceStub = TestBed.inject(ModelsService);
+      const tcVersions: ConnectFileVersion[] = [{ id: 'fv1', versionId: 'v1', revision: 1 }];
+      const modelList: Model3D[] = [
+        {
+          id: 'modelID',
+          estimateId: '',
+          customerId: 'CustomerId',
+          status: '',
+          groupingDefinition: [],
+          selectedItemTypes: [],
+          activeProperties: [],
+          activeVersion: {
+            connectVersionId: '3',
+            connectFileId: 'activeConnectFileId',
+            name: 'Active Version',
+            versionNumber: 3,
+            isModelConverted: true,
+            uploadedAt: '',
+            thumbnailPath: '',
+          },
+          versions: [
+            {
+              connectVersionId: '3',
+              connectFileId: 'highConnectFileId',
+              name: 'Version 3',
+              versionNumber: 3,
+              isModelConverted: true,
+              uploadedAt: '',
+            },
+            {
+              connectVersionId: '1',
+              connectFileId: 'lowestConnectFileId',
+              name: 'Version 1',
+              versionNumber: 1,
+              isModelConverted: true,
+              uploadedAt: '',
+            },
+            {
+              connectVersionId: '2',
+              connectFileId: 'midConnectFileId',
+              name: 'Version 2',
+              versionNumber: 2,
+              isModelConverted: true,
+              uploadedAt: '',
+            },
+          ],
+        },
+      ];
+      jest.spyOn(serviceStub, 'loadModels').mockReturnValue(of(modelList));
+      const getFileVersionsSpy = jest.spyOn(serviceStub, 'getFileVersions').mockReturnValue(of(tcVersions));
+
+      actions$.next(ModelsActions.loadModels({ estimateId: 'estimateId', includeFileDownloadURL: true, checkNewVersionAvailability: true }));
+
+      const emits = [];
+      const effects = TestBed.inject(ModelsEffects);
+      effects.loadModels$.subscribe((result) => {
+        emits.push(result);
+      });
+
+      expect(getFileVersionsSpy).toHaveBeenCalledWith('lowestConnectFileId');
+    });
+
+    it('should filter out null results when getFileVersions fails for some models', () => {
+      const serviceStub = TestBed.inject(ModelsService);
+      const tcVersions: ConnectFileVersion[] = [
+        { id: 'fv1', versionId: 'v1', revision: 1 },
+        { id: 'fv2', versionId: 'v2', revision: 2 },
+      ];
+      const modelList: Model3D[] = [
+        {
+          id: 'model1',
+          estimateId: '',
+          customerId: 'CustomerId',
+          status: '',
+          groupingDefinition: [],
+          selectedItemTypes: [],
+          activeProperties: [],
+          activeVersion: {
+            connectVersionId: '1',
+            connectFileId: 'cf1',
+            name: 'Model 1',
+            versionNumber: 1,
+            isModelConverted: false,
+            uploadedAt: '',
+            thumbnailPath: '',
+          },
+          versions: [],
+        },
+        {
+          id: 'model2',
+          estimateId: '',
+          customerId: 'CustomerId',
+          status: '',
+          groupingDefinition: [],
+          selectedItemTypes: [],
+          activeProperties: [],
+          activeVersion: {
+            connectVersionId: '2',
+            connectFileId: 'cf2',
+            name: 'Model 2',
+            versionNumber: 1,
+            isModelConverted: false,
+            uploadedAt: '',
+            thumbnailPath: '',
+          },
+          versions: [],
+        },
+      ];
+      jest.spyOn(serviceStub, 'loadModels').mockReturnValue(of(modelList));
+      jest.spyOn(serviceStub, 'getFileVersions').mockImplementation((fileId: string) => {
+        if (fileId === 'cf1') return of(tcVersions);
+        return throwError('version-check-error');
+      });
+
+      actions$.next(ModelsActions.loadModels({ estimateId: 'estimateId', includeFileDownloadURL: true, checkNewVersionAvailability: true }));
+
+      const emits = [];
+      const effects = TestBed.inject(ModelsEffects);
+      effects.loadModels$.subscribe((result) => {
+        emits.push(result);
+      });
+
+      expect(emits[0]).toEqual(ModelsActions.modelsLoaded({ models: modelList }));
+      expect(emits[1]).toEqual(
+        ModelsActions.checkVersionAvailability({
+          fileVersions: [{ modelId: 'model1', tcVersions }],
+        })
+      );
+    });
+
+    it('should dispatch only modelsLoaded when checkNewVersionAvailability is false', () => {
+      const serviceStub = TestBed.inject(ModelsService);
+      const modelList: Model3D[] = [
+        {
+          id: 'modelID',
+          estimateId: '',
+          customerId: 'CustomerId',
+          status: '',
+          groupingDefinition: [],
+          selectedItemTypes: [],
+          activeProperties: [],
+          activeVersion: {
+            connectVersionId: '1',
+            connectFileId: 'connectFileId1',
+            name: '3D Model File Name',
+            versionNumber: 1,
+            isModelConverted: false,
+            uploadedAt: '',
+            thumbnailPath: '',
+          },
+          versions: [],
+        },
+      ];
+      jest.spyOn(serviceStub, 'loadModels').mockReturnValue(of(modelList));
+      const getFileVersionsSpy = jest.spyOn(serviceStub, 'getFileVersions');
+
+      actions$.next(
+        ModelsActions.loadModels({ estimateId: 'estimateId', includeFileDownloadURL: true, checkNewVersionAvailability: false })
+      );
+
+      const emits = [];
+      const effects = TestBed.inject(ModelsEffects);
+      effects.loadModels$.subscribe((result) => {
+        emits.push(result);
+      });
+
+      expect(emits[0]).toEqual(ModelsActions.modelsLoaded({ models: modelList }));
+      expect(emits.length).toBe(1);
+      expect(getFileVersionsSpy).not.toHaveBeenCalled();
+    });
+
+    it('should filter out models with only one TC version', () => {
+      const serviceStub = TestBed.inject(ModelsService);
+      const singleVersion: ConnectFileVersion[] = [{ id: 'fv1', versionId: 'v1', revision: 1 }];
+      const modelList: Model3D[] = [
+        {
+          id: 'modelID',
+          estimateId: '',
+          customerId: 'CustomerId',
+          status: '',
+          groupingDefinition: [],
+          selectedItemTypes: [],
+          activeProperties: [],
+          activeVersion: {
+            connectVersionId: '1',
+            connectFileId: 'connectFileId1',
+            name: '3D Model File Name',
+            versionNumber: 1,
+            isModelConverted: false,
+            uploadedAt: '',
+            thumbnailPath: '',
+          },
+          versions: [],
+        },
+      ];
+      jest.spyOn(serviceStub, 'loadModels').mockReturnValue(of(modelList));
+      jest.spyOn(serviceStub, 'getFileVersions').mockReturnValue(of(singleVersion));
+
+      actions$.next(ModelsActions.loadModels({ estimateId: 'estimateId', includeFileDownloadURL: true, checkNewVersionAvailability: true }));
+
+      const emits = [];
+      const effects = TestBed.inject(ModelsEffects);
+      effects.loadModels$.subscribe((result) => {
+        emits.push(result);
+      });
+
+      expect(emits[0]).toEqual(ModelsActions.modelsLoaded({ models: modelList }));
+      expect(emits[1]).toEqual(
+        ModelsActions.checkVersionAvailability({ fileVersions: [] })
+      );
     });
 
     it('should emit an error action when there has been error retrieving models', () => {
       const includeFileDownloadURL = true;
       actions$.next(
-        ModelsActions.loadModels({ estimateId: 'estimateId', includeFileDownloadURL: includeFileDownloadURL })
+        ModelsActions.loadModels({ estimateId: 'estimateId', includeFileDownloadURL: includeFileDownloadURL, checkNewVersionAvailability: true })
       );
 
       const serviceStub = TestBed.inject(ModelsService);
@@ -154,8 +395,11 @@ describe(ModelsEffects.name, () => {
       const serviceStub = TestBed.inject(ModelsService);
       const addModelResponse: Model3D = {
         ...model,
-        fileDownloadUrl: 'https://example.com/model-download',
-        isModelConverted: false,
+        activeVersion: {
+          ...model.activeVersion,
+          fileDownloadUrl: 'https://example.com/model-download',
+          isModelConverted: false,
+        },
       };
       const serviceSpy = jest.spyOn(serviceStub, 'addModel').mockReturnValue(of(addModelResponse));
       actions$.next(ModelsActions.addModel({ model: addModel }));
@@ -176,8 +420,11 @@ describe(ModelsEffects.name, () => {
       const serviceStub = TestBed.inject(ModelsService);
       const addModelResponse: Model3D = {
         ...model,
-        fileDownloadUrl: 'https://example.com/model-download',
-        isModelConverted: true,
+        activeVersion: {
+          ...model.activeVersion,
+          fileDownloadUrl: 'https://example.com/model-download',
+          isModelConverted: true,
+        },
       };
       const serviceSpy = jest.spyOn(serviceStub, 'addModel').mockReturnValue(of(addModelResponse));
       actions$.next(ModelsActions.addModel({ model: addModel }));
@@ -186,7 +433,7 @@ describe(ModelsEffects.name, () => {
       const effects = TestBed.inject(ModelsEffects);
       effects.add3DModelAndTakeoffItems$.subscribe((result) => {
         emits.push(result);
-        
+
         // After receiving both actions, verify
         if (emits.length === 2) {
           expect(emits[0]).toEqual(ModelsActions.addModelSuccess({ isSuccess: true, model: addModelResponse }));
@@ -227,72 +474,6 @@ describe(ModelsEffects.name, () => {
     });
   });
 
-  describe('saveTemplate$', () => {
-    it('should dispatch saveTemplateSuccess', () => {
-      const { template, appSetting: response } = getSampleTemplateAndAppSettingData();
-      const saveSpy = jest
-        .spyOn(applicationSettingsGroupService, 'saveApplicationSettingsGroup')
-        .mockReturnValue(of(response));
-
-      actions$.next(ModelsActions.saveTemplate({ template }));
-      const expected = ModelsActions.saveTemplateSuccess({ template: mapSettingsGroupToTemplate(response) });
-
-      const emits = [];
-      const effects = TestBed.inject(ModelsEffects);
-      effects.saveTemplate$.subscribe((result) => {
-        emits.push(result);
-      });
-      expect(emits[0]).toEqual(expected);
-      expect(saveSpy).toHaveBeenCalledWith(
-        `${customerId}.${applicationId}.${MODELS_TEMPLATE_APP_SETTING_KEY}`,
-        mapTemplateToSettingsGroup(template)
-      );
-    });
-
-    it('should dispatch saveTemplateFailure when api fails to save', () => {
-      const { template, appSetting: response } = getSampleTemplateAndAppSettingData();
-      const saveSpy = jest
-        .spyOn(applicationSettingsGroupService, 'saveApplicationSettingsGroup')
-        .mockReturnValueOnce(throwError(() => {}));
-
-      actions$.next(ModelsActions.saveTemplate({ template }));
-      const expected = ModelsActions.saveTemplateFailure({ template });
-
-      const emits = [];
-      const effects = TestBed.inject(ModelsEffects);
-      effects.saveTemplate$.subscribe((result) => {
-        emits.push(result);
-      });
-      expect(emits[0]).toEqual(expected);
-      expect(saveSpy).toHaveBeenCalledWith(
-        `${customerId}.${applicationId}.${MODELS_TEMPLATE_APP_SETTING_KEY}`,
-        mapTemplateToSettingsGroup(template)
-      );
-    });
-  });
-
-  describe('getAllTemplates$', () => {
-    it('should dispatch getAllTemplatesSuccess', () => {
-      const groupKey = `${customerId}.${applicationId}.${MODELS_TEMPLATE_APP_SETTING_KEY}`;
-      const { template, appSetting } = getSampleTemplateAndAppSettingData();
-      const response = [appSetting];
-
-      const getAllSpy = jest
-        .spyOn(applicationSettingsGroupService, 'getAllApplicationSettingsGroups')
-        .mockReturnValue(of(response));
-      actions$.next(ModelsActions.getAllTemplates());
-      const expected = ModelsActions.getAllTemplatesSuccess({ templates: [template] });
-
-      const emits = [];
-      const effects = TestBed.inject(ModelsEffects);
-      effects.getAllTemplates$.subscribe((result) => {
-        emits.push(result);
-      });
-      expect(emits[0]).toEqual(expected);
-      expect(getAllSpy).toHaveBeenCalledWith(groupKey);
-    });
-  });
-
   describe('deleteModels$', () => {
     it('should emit NO_ACTION when deleteModels is called', () => {
       const serviceStub = TestBed.inject(ModelsService);
@@ -310,7 +491,7 @@ describe(ModelsEffects.name, () => {
       expect(emits[0]).toEqual({ type: 'NO_ACTION' });
     });
 
-     it('should emit deleteModelsFailure when deleteModels fails', () => {
+    it('should emit deleteModelsFailure when deleteModels fails', () => {
       const serviceStub = TestBed.inject(ModelsService);
       const modelIds = ['model1', 'model2'];
       jest.spyOn(serviceStub, 'deleteModels').mockReturnValue(throwError('delete-error'));
@@ -339,8 +520,8 @@ describe(ModelsEffects.name, () => {
 
       // Assert
       effects.createDeleteModelsConnection$.subscribe((result) => {
-        expect(result.type).toContain('createSignalRHub');
-        expect(result.hubUrl).toBe(expectedHubUrl);
+        expect(result.type).toContain('createHub');
+        expect(result.url).toBe(expectedHubUrl);
         expect(result.hubName).toBe('DeleteModelsHub');
         expect(result.automaticReconnect).toBe(true);
       });
@@ -434,6 +615,80 @@ describe(ModelsEffects.name, () => {
     });
   });
 
+  describe('addModelVersion$', () => {
+    const versionDetails: AddModelVersionDetails = {
+      modelId: 'existing-model-id',
+      connectFileId: 'new-connect-file-id',
+      versionId: 'new-version-id',
+      name: 'updated_model.rvt',
+      thumbnailPath: 'data:image/png;base64,abc123',
+    };
+
+    it('should dispatch addModelVersionSuccess when service returns a response', () => {
+      const serviceStub = TestBed.inject(ModelsService);
+      const addModelVersionResponse: Model3D = {
+        ...model,
+        activeVersion: {
+          ...model.activeVersion,
+          versionNumber: 2,
+          isModelConverted: false,
+        },
+      };
+      const serviceSpy = jest.spyOn(serviceStub, 'addModelVersion').mockReturnValue(of(addModelVersionResponse));
+      actions$.next(ModelsActions.addModelVersion({ details: versionDetails }));
+      const expected = ModelsActions.addModelVersionSuccess({ model: addModelVersionResponse });
+
+      const emits = [];
+      const effects = TestBed.inject(ModelsEffects);
+      effects.addModelVersion$.subscribe((result) => {
+        emits.push(result);
+      });
+
+      expect(emits[0]).toEqual(expected);
+      expect(emits.length).toBe(1);
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should dispatch addModelVersionSuccess and updateModelConversionInProgress when model is already converted', (done) => {
+      const serviceStub = TestBed.inject(ModelsService);
+      const addModelVersionResponse: Model3D = {
+        ...model,
+        activeVersion: {
+          ...model.activeVersion,
+          versionNumber: 2,
+          isModelConverted: true,
+        },
+      };
+      jest.spyOn(serviceStub, 'addModelVersion').mockReturnValue(of(addModelVersionResponse));
+      actions$.next(ModelsActions.addModelVersion({ details: versionDetails }));
+
+      const emits = [];
+      const effects = TestBed.inject(ModelsEffects);
+      effects.addModelVersion$.subscribe((result) => {
+        emits.push(result);
+
+        if (emits.length === 2) {
+          expect(emits[0]).toEqual(ModelsActions.addModelVersionSuccess({ model: addModelVersionResponse }));
+          expect(emits[1]).toEqual(ModelsActions.updateModelConversionInProgress({ percentage: undefined }));
+          done();
+        }
+      });
+    });
+
+    it('should dispatch addModelVersionError when service throws an error', () => {
+      actions$.next(ModelsActions.addModelVersion({ details: versionDetails }));
+
+      const serviceStub = TestBed.inject(ModelsService);
+      jest.spyOn(serviceStub, 'addModelVersion').mockReturnValue(throwError('version-error'));
+
+      const effects = TestBed.inject(ModelsEffects);
+
+      effects.addModelVersion$.subscribe((result) =>
+        expect(result.type).toEqual(ModelsActions.addModelVersionError.type)
+      );
+    });
+  });
+
   describe('updateModel$', () => {
     it('should dispatch updateModelSuccess when updateModel endPoint returns true ', () => {
       const serviceStub = TestBed.inject(ModelsService);
@@ -448,6 +703,27 @@ describe(ModelsEffects.name, () => {
       });
 
       const emits = [];
+      const effects = TestBed.inject(ModelsEffects);
+      effects.updateModels$.subscribe((result) => {
+        emits.push(result);
+      });
+      expect(emits[0]).toEqual(expected);
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should dispatch updateModelsError when updateModel endPoint returns false', () => {
+      const serviceStub = TestBed.inject(ModelsService);
+      const serviceSpy = jest.spyOn(serviceStub, 'updateModels').mockReturnValue(of(false));
+      actions$.next(
+        ModelsActions.updateModels({
+          update3DModelsRequest: [{ id: '1', fieldName: 'name', updatedValue: 'updatedName' }],
+        })
+      );
+      const expected = ModelsActions.updateModelsError({
+        error: 'Update models request returned false',
+      });
+
+      const emits: any[] = [];
       const effects = TestBed.inject(ModelsEffects);
       effects.updateModels$.subscribe((result) => {
         emits.push(result);
@@ -471,159 +747,117 @@ describe(ModelsEffects.name, () => {
         expect(result.type).toEqual(ModelsActions.updateModelsError.type);
       });
     });
-  });
 
-  describe('deleteTemplate$', () => {
-    it('should dispatch deleteTemplateSuccess', () => {
-      const { template } = getSampleTemplateAndAppSettingData();
-      const deleteSpy = jest
-        .spyOn(applicationSettingsGroupService, 'deleteApplicationSettingById')
-        .mockReturnValue(of(true));
-
-      actions$.next(ModelsActions.deleteTemplate({ template }));
-      const expected = ModelsActions.deleteTemplateSuccess({ template });
-
-      const emits = [];
-      const effects = TestBed.inject(ModelsEffects);
-      effects.deleteTemplate$.subscribe((result) => {
-        emits.push(result);
-      });
-
-      expect(emits[0]).toEqual(expected);
-      expect(deleteSpy).toHaveBeenCalledWith(
-        `${customerId}.${applicationId}.${MODELS_TEMPLATE_APP_SETTING_KEY}`,
-        template.id
+    it('should return undefined when updateModel endPoint returns false', () => {
+      const serviceStub = TestBed.inject(ModelsService);
+      jest.spyOn(serviceStub, 'updateModels').mockReturnValue(of(false));
+      actions$.next(
+        ModelsActions.updateModels({
+          update3DModelsRequest: [{ id: '1', fieldName: 'name', updatedValue: 'updatedName' }],
+        })
       );
-    });
-
-    it('should dispatch deleteTemplateFailure when api fails to delete', () => {
-      const { template } = getSampleTemplateAndAppSettingData();
-      const deleteSpy = jest
-        .spyOn(applicationSettingsGroupService, 'deleteApplicationSettingById')
-        .mockReturnValueOnce(throwError(() => {}));
-
-      actions$.next(ModelsActions.deleteTemplate({ template }));
-      const expected = ModelsActions.deleteTemplateFailure({ template });
 
       const emits = [];
       const effects = TestBed.inject(ModelsEffects);
-      effects.deleteTemplate$.subscribe((result) => {
+      effects.updateModels$.subscribe((result) => {
         emits.push(result);
       });
-      expect(emits[0]).toEqual(expected);
-      expect(deleteSpy).toHaveBeenCalledWith(
-        `${customerId}.${applicationId}.${MODELS_TEMPLATE_APP_SETTING_KEY}`,
-        template.id
-      );
-    });
 
-    it('should dispatch deleteTemplateFailure when api returns false', () => {
-      const { template } = getSampleTemplateAndAppSettingData();
-      const deleteSpy = jest
-        .spyOn(applicationSettingsGroupService, 'deleteApplicationSettingById')
-        .mockReturnValue(of(false));
-
-      actions$.next(ModelsActions.deleteTemplate({ template }));
-      const expected = ModelsActions.deleteTemplateFailure({ template });
-
-      const emits = [];
-      const effects = TestBed.inject(ModelsEffects);
-      effects.deleteTemplate$.subscribe((result) => {
-        emits.push(result);
-      });
-      expect(emits[0]).toEqual(expected);
-      expect(deleteSpy).toHaveBeenCalledWith(
-        `${customerId}.${applicationId}.${MODELS_TEMPLATE_APP_SETTING_KEY}`,
-        template.id
+      expect(emits[0]).toEqual(
+        ModelsActions.updateModelsError({
+          error: 'Update models request returned false',
+        })
       );
     });
   });
 
-  describe('updateTemplate$', () => {
-    it('should dispatch updateTemplateSuccess', () => {
-      const { template, appSetting: response } = getSampleTemplateAndAppSettingData();
-      const updateSpy = jest
-        .spyOn(applicationSettingsGroupService, 'updateApplicationSettingById')
-        .mockReturnValue(of(response));
+  describe('reloadModelsOnConversionFailure$', () => {
+    it('should dispatch loadModels on handleModelConversionFailure', () => {
+      actions$.next(ModelsActions.handleModelConversionFailure({ jobModelId: 'model-123' }));
 
-      actions$.next(ModelsActions.updateTemplate({ template }));
-      const expected = ModelsActions.updateTemplateSuccess({
-        template: mapSettingsGroupToTemplate(response),
-      });
-
-      const emits = [];
       const effects = TestBed.inject(ModelsEffects);
-      effects.updateTemplate$.subscribe((result) => {
+      const emits = [];
+      effects.reloadModelsOnConversionFailure$.subscribe((result) => {
         emits.push(result);
       });
+
+      expect(emits.length).toBe(1);
+      expect(emits[0].type).toEqual(ModelsActions.loadModels.type);
+      expect(emits[0].estimateId).toBe('estimateId');
+      expect(emits[0].includeFileDownloadURL).toBe(false);
+      expect(emits[0].checkNewVersionAvailability).toBe(false);
+    });
+  });
+
+  describe('updateModelVersionField$', () => {
+    it('should dispatch updateModelVersionFieldSuccess when service returns true', () => {
+      const serviceStub = TestBed.inject(ModelsService);
+      const request = {
+        modelId: '1',
+        fieldName: 'name',
+        updatedValue: 'Updated Model Name',
+        versionNumber: 1,
+      };
+      const serviceSpy = jest.spyOn(serviceStub, 'updateModelVersion').mockReturnValue(of(true));
+
+      actions$.next(ModelsActions.updateModelVersionField({ request }));
+
+      const expected = ModelsActions.updateModelFieldSuccess({ request });
+
+      const emits: any[] = [];
+      const effects = TestBed.inject(ModelsEffects);
+      effects.updateModelVersionField$.subscribe((result) => {
+        emits.push(result);
+      });
+
       expect(emits[0]).toEqual(expected);
-      expect(updateSpy).toHaveBeenCalledWith(
-        `${customerId}.${applicationId}.${MODELS_TEMPLATE_APP_SETTING_KEY}`,
-        template.id,
-        'Value',
-        {
-          itemTypes: template.itemTypes,
-          modelProperties: template.modelProperties,
-          quantityMappings: template.quantityMappings,
-          groupProperties: template.groupProperties,
-        }
-      );
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+      expect(serviceSpy).toHaveBeenCalledWith(request);
     });
 
-    it('should dispatch updateTemplateFailure when api fails to update', () => {
-      const { template } = getSampleTemplateAndAppSettingData();
-      const updateSpy = jest
-        .spyOn(applicationSettingsGroupService, 'updateApplicationSettingById')
-        .mockReturnValueOnce(throwError(() => new Error('API Error')));
+    it('should dispatch updateModelVersionFieldError when service returns false', () => {
+      const serviceStub = TestBed.inject(ModelsService);
+      const request = {
+        modelId: '1',
+        fieldName: 'versionText',
+        updatedValue: 'v2',
+        versionNumber: 1,
+      };
+      jest.spyOn(serviceStub, 'updateModelVersion').mockReturnValue(of(false));
 
-      actions$.next(ModelsActions.updateTemplate({ template }));
-      const expected = ModelsActions.updateTemplateFailure({ template });
+      actions$.next(ModelsActions.updateModelVersionField({ request }));
 
-      const emits = [];
+      const expected = ModelsActions.updateModelFieldError({
+        error: 'Update model active version request returned false',
+      });
+
+      const emits: any[] = [];
       const effects = TestBed.inject(ModelsEffects);
-      effects.updateTemplate$.subscribe((result) => {
+      effects.updateModelVersionField$.subscribe((result) => {
         emits.push(result);
       });
+
       expect(emits[0]).toEqual(expected);
-      expect(updateSpy).toHaveBeenCalledWith(
-        `${customerId}.${applicationId}.${MODELS_TEMPLATE_APP_SETTING_KEY}`,
-        template.id,
-        'Value',
-        {
-          itemTypes: template.itemTypes,
-          modelProperties: template.modelProperties,
-          quantityMappings: template.quantityMappings,
-          groupProperties: template.groupProperties,
-        }
-      );
+    });
+
+    it('should emit an error action when there has been error updating model active version field', () => {
+      const request = {
+        modelId: '1',
+        fieldName: 'name',
+        updatedValue: 'Updated Name',
+        versionNumber: 1,
+      };
+
+      actions$.next(ModelsActions.updateModelVersionField({ request }));
+
+      const serviceStub = TestBed.inject(ModelsService);
+      jest.spyOn(serviceStub, 'updateModelVersion').mockReturnValue(throwError('test-error'));
+
+      const effects = TestBed.inject(ModelsEffects);
+
+      effects.updateModelVersionField$.subscribe((result) => {
+        expect(result.type).toEqual(ModelsActions.updateModelFieldError.type);
+      });
     });
   });
 });
-
-function getSampleTemplateAndAppSettingData(): { template: Template; appSetting: ApplicationSettingsGroup } {
-  const template: Template = {
-    id: 'templateId',
-    name: 'templateName',
-    itemTypes: ['wall'],
-    modelProperties: [
-      'Assembly Code,Identity Data',
-      'NetSurfaceArea,Trimble Connect Quantity Data',
-      'NetVolume,Trimble Connect Quantity Data',
-    ],
-    quantityMappings: [
-      {
-        quantityName: 'Net Volume' as any,
-        mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
-      },
-      {
-        quantityName: 'Bottom Surface Area',
-        mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
-      },
-    ],
-    groupProperties: ['Assembly Code,Identity Data'],
-  };
-
-  const appSetting = mapTemplateToSettingsGroup(template);
-
-  return { template, appSetting };
-}

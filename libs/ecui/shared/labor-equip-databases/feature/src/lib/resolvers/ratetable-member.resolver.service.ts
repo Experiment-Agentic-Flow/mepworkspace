@@ -10,7 +10,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
   providedIn: 'root',
 })
 
-export class RateTableMemberResolverService  {
+export class RateTableMemberResolverService {
 
   constructor(
     private labEqDbFacade: LabEqDbsFacade,
@@ -22,19 +22,20 @@ export class RateTableMemberResolverService  {
   resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot) {
     // let's see which labeq database we really are trying to load
     let rateTableId = "";
-    if (route?.params)
+    if (route?.params) {
       rateTableId = route.params["rateTableId"];
+    }
 
     this.labEqDbFacade.selectedRateTableId$.pipe(take(1)).subscribe((selectedRateTableId) => {
 
-      if ((selectedRateTableId && rateTableId === selectedRateTableId) || ! rateTableId){
+      if ((selectedRateTableId && rateTableId === selectedRateTableId) || ! rateTableId) {
         this.labEqDbFacade.loadAllRateTableMembers(selectedRateTableId);
       } else if (rateTableId) {
         // ...but not if user bookmarks a page and returns to the bookmark.
         // OK, likely this is a bookmarked direct URL.
-        // So we can make this the selectedRateTableId and try again 
+        // So we can make this the selectedRateTableId and try again
         this.labEqDbFacade.setSelectedRateTableId(rateTableId);
-        this.router.navigate(["labor/ratetable/" + rateTableId]);        
+        this.router.navigate(["labor/ratetable/" + rateTableId]);
       } else {
 
       }

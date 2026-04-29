@@ -1,6 +1,6 @@
 ---
 agent: 'Specs Workflow Orchestrator'
-tools: ['agent', 'read/readFile', 'edit/createFile', 'mcp-atlassian/jira_get_issue', 'mcp-atlassian/jira_add_comment', 'nx-mcp-server/*']
+tools: ['agent', 'read/readFile', 'edit/createFile', 'mcp-atlassian/jira_get_issue', 'nx-mcp-server/*', 'execute']
 description: 'Generate implementation-ready Specs from Jira tickets using the multi-agent orchestrator'
 ---
 
@@ -41,11 +41,13 @@ The orchestrator coordinates a team of specialized agents to transform a Jira ti
 └─────────────┘    └─────────────┘    └─────────────┘    └─────────────┘    └─────────────┘    └─────────────┘
        │                  │                  │                  │                  │                  │
        ▼                  ▼                  ▼                  ▼                  ▼                  ▼
-  Requirement        Issue Type         Technical            Spec File         Quality           Branch +
-    Brief              Routing           Context                               Score              Commit
+  Requirement        Issue Type         Technical            Spec File       Reviewer Decision   Branch +
+    Brief              Routing           Context                              + Score             Commit
 ```
 
-See [specs-workflow-orchestrator.agent.md](../agents/specs-workflow-orchestrator.agent.md) for detailed workflow implementation.
+**Documentation**:
+- Full workflow implementation: [specs-workflow-orchestrator.agent.md](../agents/specs-workflow-orchestrator.agent.md)
+- State machine & validation gates: [specs-workflow-state-machine/SKILL.md](../skills/specs-workflow-state-machine/SKILL.md)
 
 ## Flags & Options
 
@@ -55,25 +57,17 @@ See [specs-workflow-orchestrator.agent.md](../agents/specs-workflow-orchestrator
 | `--create-children` | (Epics only) Include machine-readable child ticket suggestions | `false` |
 | `--dry-run` | Generate spec locally, skip git and Jira operations | `false` |
 
-## Output Files
+## Output Files & Routing
 
-The workflow produces exactly **one Spec file** in the repository root:
+The workflow produces exactly one Spec file in repository root. Routing and filename mapping are canonical in:
 
-| Issue Type | Spec Filename | Template |
-|------------|---------------|----------|
-| Epic | `SPEC-{KEY}-Epic.md` | Epic roadmap with milestones |
-| Spike | `SPEC-{KEY}-Spike.md` | Research document with experiments |
-| Story/Task/Bug | `SPEC-{KEY}-Plan.md` | Implementation specification |
+- [specs-workflow-routing/SKILL.md](../skills/specs-workflow-routing/SKILL.md)
 
-## Routing
-
-Both `tech-researcher` and `specs-writer` agents are polymorphic — they automatically adapt based on the `issueType` detected in the Requirement Brief. No explicit variant routing is needed.
-
-See [specs-workflow-orchestrator.agent.md](../agents/specs-workflow-orchestrator.agent.md) for routing details and quality gate thresholds.
+Use this file for issue-type mapping and artifact naming instead of duplicating tables in prompt text.
 
 ## Expected Output
 
-On successful completion, the orchestrator produces a summary with ticket info, branch name, spec filename, quality score, complexity, and risk level. See [specs-workflow-orchestrator.agent.md](../agents/specs-workflow-orchestrator.agent.md) for the full output format.
+On successful completion, the orchestrator produces a summary with ticket info, branch name, spec filename, reviewer decision bucket, quality score, complexity, and risk level. See [specs-workflow-orchestrator.agent.md](../agents/specs-workflow-orchestrator.agent.md) for the full output format.
 
 ## Error Handling
 
@@ -86,7 +80,11 @@ The orchestrator handles errors at each step:
 - **File creation errors**: Check write permissions
 - **Git errors**: Resolve conflicts or stash unrelated changes
 
-See [error-handling-guidelines.md](../agents/_specs-workflow/error-handling-guidelines.md) for detailed error patterns.
+See [specs-error-handling/SKILL.md](../skills/specs-error-handling/SKILL.md) for detailed error patterns.
+
+Quality scoring and backend validation gate policy are canonical in:
+
+- [specs-validation/SKILL.md](../skills/specs-validation/SKILL.md)
 
 ## Workspace Policy References
 

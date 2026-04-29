@@ -188,7 +188,8 @@
       "executor": "@nx/jest:jest",
       "options": {
         "jestConfig": "apps/quick-adds-assistant/jest.config.ts",
-        "assets": ["apps/quick-adds-assistant/src/favicon.ico", "apps/quick-adds-assistant/src/assets"]
+        "assets": ["apps/quick-adds-assistant/src/favicon.ico", "apps/quick-adds-assistant/src/assets"],
+        "tsConfig": "apps/quick-adds-assistant/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/quick-adds-assistant"]
     },

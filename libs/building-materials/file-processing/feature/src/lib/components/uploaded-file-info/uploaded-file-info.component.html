@@ -1,0 +1,59 @@
+<div class="uploaded-file-info-wrapper">
+  <div class="d-flex">
+    <div class="upload-status-icon">
+      @switch (uploadStatus()) {
+        @case (uploadFileStatus.Done) {
+          <modus-wc-icon
+            name="check_circle"
+            size="sm"
+            custom-class="done-upload-file p-0 align-self-start"
+            variant="solid"
+          ></modus-wc-icon>
+        }
+        @case (uploadFileStatus.Uploading) {
+          <modus-wc-loader
+            color="primary"
+            size="sm"
+            variant="spinner"
+            custom-class="upload-file-loader p-0"
+          ></modus-wc-loader>
+        }
+        @case (uploadFileStatus.Failed) {
+          <modus-wc-icon
+            name="cancel_circle"
+            size="sm"
+            custom-class="failed-upload-file p-0 align-self-start"
+            variant="solid"
+          ></modus-wc-icon>
+        }
+      }
+    </div>
+    <div class="ms-1 flex-direction-column">
+      <h5 class="uploaded-file-name">{{ uploadedFile()?.name }}</h5>
+      <h6 class="uploaded-file-info d-flex">
+        {{ ((uploadedFile()?.size ?? 0) / 1048576).toFixed(2) }} MB •&nbsp;
+        <span
+          class="uploaded-file-status p-0"
+          [ngClass]="{
+            done: uploadStatus() === uploadFileStatus.Done,
+            uploading: uploadStatus() === uploadFileStatus.Uploading,
+            failed: uploadStatus() === uploadFileStatus.Failed,
+          }"
+        >
+          @if (uploadStatus() === uploadFileStatus.Failed) {
+            <modus-wc-tooltip [content]="uploadFileError()" position="bottom">
+              <div>{{ uploadStatus() }}</div>
+            </modus-wc-tooltip>
+          } @else {
+            {{ uploadStatus() }}
+          }
+        </span>
+      </h6>
+    </div>
+  </div>
+  @if (uploadStatus() === uploadFileStatus.Uploading) {
+    <modus-wc-icon name="close" size="sm" custom-class="cancel-upload-file" (click)="onCancelUpload()"></modus-wc-icon>
+  } @else {
+    <modus-wc-icon name="delete" size="sm" custom-class="cancel-upload-file" (click)="onFileDelete()"></modus-wc-icon>
+  }
+</div>

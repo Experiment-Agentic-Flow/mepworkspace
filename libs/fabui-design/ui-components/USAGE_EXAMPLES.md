@@ -10,18 +10,14 @@ import { ModusWcButton } from '@hcworkspace/fabui-design/ui-components';
 @Component({
   imports: [ModusWcButton],
   template: `
-    <modus-wc-button color="primary" variant="fill" size="md" (buttonClick)="onClick()">
-      Click Me
-    </modus-wc-button>
-    
-    <modus-wc-button color="secondary" variant="outlined" size="sm" [disabled]="true">
-      Disabled
-    </modus-wc-button>
-    
+    <modus-wc-button color="primary" variant="fill" size="md" (buttonClick)="onClick()"> Click Me </modus-wc-button>
+
+    <modus-wc-button color="secondary" variant="outlined" size="sm" [disabled]="true"> Disabled </modus-wc-button>
+
     <modus-wc-button color="danger" variant="text" iconOnly="true" ariaLabel="Delete">
       <i class="modus-icons">delete</i>
     </modus-wc-button>
-  `
+  `,
 })
 export class MyComponent {
   onClick() {
@@ -46,24 +42,21 @@ import { ModusWcTextInput } from '@hcworkspace/fabui-design/ui-components';
         placeholder="Enter your email"
         [required]="true"
         helperText="We'll never share your email"
-        errorText="{{ form.get('email')?.hasError('required') ? 'Email is required' : '' }}">
+        errorText="{{ form.get('email')?.hasError('required') ? 'Email is required' : '' }}"
+      >
       </modus-wc-text-input>
-      
-      <modus-wc-text-input
-        formControlName="search"
-        placeholder="Search..."
-        [includeSearchIcon]="true"
-        size="md">
+
+      <modus-wc-text-input formControlName="search" placeholder="Search..." [includeSearchIcon]="true" size="md">
       </modus-wc-text-input>
     </form>
-  `
+  `,
 })
 export class MyComponent {
   form = this.fb.group({
     email: ['', [Validators.required, Validators.email]],
-    search: ['']
+    search: [''],
   });
-  
+
   constructor(private fb: FormBuilder) {}
 }
 ```
@@ -83,19 +76,20 @@ import { SelectOption } from '@hcworkspace/fabui-design/ui-components';
       (valueChange)="onValueChange($event)"
       label="Choose option"
       placeholder="Select an option"
-      size="md">
+      size="md"
+    >
     </modus-wc-select>
-  `
+  `,
 })
 export class MyComponent {
   options: SelectOption[] = [
     { value: '1', label: 'Option 1' },
     { value: '2', label: 'Option 2' },
-    { value: '3', label: 'Option 3', disabled: true }
+    { value: '3', label: 'Option 3', disabled: true },
   ];
-  
+
   selectedValue = '1';
-  
+
   onValueChange(event: CustomEvent) {
     this.selectedValue = event.detail.value;
   }
@@ -110,16 +104,13 @@ import { ModusWcSwitch } from '@hcworkspace/fabui-design/ui-components';
 @Component({
   imports: [ModusWcSwitch],
   template: `
-    <modus-wc-switch
-      [checked]="isEnabled"
-      (switchClick)="onToggle($event)"
-      ariaLabel="Enable notifications">
+    <modus-wc-switch [checked]="isEnabled" (switchClick)="onToggle($event)" ariaLabel="Enable notifications">
     </modus-wc-switch>
-  `
+  `,
 })
 export class MyComponent {
   isEnabled = false;
-  
+
   onToggle(event: CustomEvent) {
     this.isEnabled = event.detail.checked;
   }
@@ -138,26 +129,28 @@ import { ModusWcCheckbox } from '@hcworkspace/fabui-design/ui-components';
       label="I agree to the terms"
       [checked]="agreed"
       (checkboxClick)="onCheckboxChange($event)"
-      size="md">
+      size="md"
+    >
     </modus-wc-checkbox>
-    
+
     <modus-wc-checkbox
       label="Select all"
       [indeterminate]="isIndeterminate"
       [checked]="allSelected"
-      (checkboxClick)="onSelectAll($event)">
+      (checkboxClick)="onSelectAll($event)"
+    >
     </modus-wc-checkbox>
-  `
+  `,
 })
 export class MyComponent {
   agreed = false;
   allSelected = false;
   isIndeterminate = false;
-  
+
   onCheckboxChange(event: CustomEvent) {
     this.agreed = event.detail.checked;
   }
-  
+
   onSelectAll(event: CustomEvent) {
     this.allSelected = event.detail.checked;
     this.isIndeterminate = false;
@@ -178,21 +171,23 @@ import { ModusWcRadio } from '@hcworkspace/fabui-design/ui-components';
       value="option1"
       [checked]="selectedValue === 'option1'"
       (radioClick)="onRadioChange($event)"
-      label="Option 1">
+      label="Option 1"
+    >
     </modus-wc-radio>
-    
+
     <modus-wc-radio
       name="choice"
       value="option2"
       [checked]="selectedValue === 'option2'"
       (radioClick)="onRadioChange($event)"
-      label="Option 2">
+      label="Option 2"
+    >
     </modus-wc-radio>
-  `
+  `,
 })
 export class MyComponent {
   selectedValue = 'option1';
-  
+
   onRadioChange(event: CustomEvent) {
     this.selectedValue = event.detail.value;
   }
@@ -215,13 +210,14 @@ import { ModusWcNumberInput } from '@hcworkspace/fabui-design/ui-components';
       label="Quantity"
       helperText="Enter a number between 0 and 100"
       (valueChange)="onQuantityChange($event)"
-      size="md">
+      size="md"
+    >
     </modus-wc-number-input>
-  `
+  `,
 })
 export class MyComponent {
   quantity = 10;
-  
+
   onQuantityChange(event: CustomEvent) {
     this.quantity = event.detail.value;
   }
@@ -242,9 +238,7 @@ The HTML templates remain exactly the same:
 
 ```html
 <!-- Works with both Modus 2.0 and custom components -->
-<modus-wc-button color="primary" (buttonClick)="onClick()">
-  Click Me
-</modus-wc-button>
+<modus-wc-button color="primary" (buttonClick)="onClick()"> Click Me </modus-wc-button>
 ```
 
 ### Step 3: Use formControlName Directly
@@ -263,6 +257,7 @@ The HTML templates remain exactly the same:
 ## Component API Reference
 
 All components match Modus 2.0 API exactly. See individual component files for detailed documentation:
+
 - `src/lib/components/button/button.component.ts`
 - `src/lib/components/text-input/text-input.component.ts`
 - `src/lib/components/select/select.component.ts`

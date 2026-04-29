@@ -17,7 +17,8 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/shared/estimating/graphical-takeoff/feature/jest.config.ts"
+        "jestConfig": "libs/shared/estimating/graphical-takeoff/feature/jest.config.ts",
+        "tsConfig": "libs/shared/estimating/graphical-takeoff/feature/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-estimating-graphical-takeoff-feature"]
     },

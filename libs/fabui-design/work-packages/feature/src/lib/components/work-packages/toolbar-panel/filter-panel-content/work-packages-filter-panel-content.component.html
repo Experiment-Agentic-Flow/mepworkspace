@@ -4,10 +4,11 @@
     <fabui-active-filters-bar
       [activeChips]="allActiveChips()"
       (chipRemoved)="onChipRemovedCustom($event)"
-      (clearAll)="onClearAll()">
+      (clearAll)="onClearAll()"
+    >
     </fabui-active-filters-bar>
   }
-  
+
   <!-- Main Search -->
   @if (filterConfig().showMainSearch !== false) {
     <div class="main-search">
@@ -17,20 +18,23 @@
         (inputChange)="mainSearchTerm.set($any($event).target?.value ?? '')"
         [includeSearch]="true"
         [includeClear]="true"
-        size="sm">
+        size="sm"
+      >
       </modus-wc-text-input>
     </div>
   }
-  
+
   <!-- Filter Sections -->
   <div class="filter-sections">
     <!-- Package ID Search -->
     @if (showPackageIdSection()) {
-      <modus-wc-collapse
-        [expanded]="false"
-        [bordered]="true">
+      <modus-wc-collapse [expanded]="false" [bordered]="true">
         <div slot="header" class="filter-section-header">
-          <modus-wc-input-label label-text="Package ID" size="md" custom-class="filter-section-title"></modus-wc-input-label>
+          <modus-wc-input-label
+            label-text="Package ID"
+            size="md"
+            custom-class="filter-section-title"
+          ></modus-wc-input-label>
           @if (packageIdSearch()) {
             <span class="filter-section-indicator">●</span>
           }
@@ -42,61 +46,82 @@
             (inputChange)="onPackageIdSearchChange($any($event).target?.value ?? '')"
             [includeSearch]="true"
             [includeClear]="true"
-            size="sm">
+            size="sm"
+          >
           </modus-wc-text-input>
         </div>
       </modus-wc-collapse>
     }
-    
+
     <!-- Project Filter -->
     @if (projectSection(); as project) {
       <fabui-filter-section
         [title]="project.title"
         [options]="project.options"
         [selectedValues]="project.selectedValues"
-        [showSearch]="project.showSearch ?? (project.options.length > 8)"
+        [showSearch]="project.showSearch ?? project.options.length > 8"
         [expanded]="project.expanded ?? false"
         (selectionChanged)="onFilterChange({ sectionId: 'project', value: $event.value, selected: $event.selected })"
         (selectAll)="onSelectAll({ sectionId: 'project', selectAll: true })"
-        (deselectAll)="onSelectAll({ sectionId: 'project', selectAll: false })">
+        (deselectAll)="onSelectAll({ sectionId: 'project', selectAll: false })"
+      >
       </fabui-filter-section>
     }
-    
+
     <!-- Workshop Filter -->
     @if (workshopSection(); as workshop) {
       <fabui-filter-section
         [title]="workshop.title"
         [options]="workshop.options"
         [selectedValues]="workshop.selectedValues"
-        [showSearch]="workshop.showSearch ?? (workshop.options.length > 8)"
+        [showSearch]="workshop.showSearch ?? workshop.options.length > 8"
         [expanded]="workshop.expanded ?? false"
         (selectionChanged)="onFilterChange({ sectionId: 'workshop', value: $event.value, selected: $event.selected })"
         (selectAll)="onSelectAll({ sectionId: 'workshop', selectAll: true })"
-        (deselectAll)="onSelectAll({ sectionId: 'workshop', selectAll: false })">
+        (deselectAll)="onSelectAll({ sectionId: 'workshop', selectAll: false })"
+      >
       </fabui-filter-section>
     }
-    
+
+    <!-- Work Area Filter -->
+    @if (workAreaSection(); as workArea) {
+      <fabui-filter-section
+        [title]="workArea.title"
+        [options]="workArea.options"
+        [selectedValues]="workArea.selectedValues"
+        [showSearch]="workArea.showSearch ?? workArea.options.length > 8"
+        [expanded]="workArea.expanded ?? false"
+        (selectionChanged)="onFilterChange({ sectionId: 'workArea', value: $event.value, selected: $event.selected })"
+        (selectAll)="onSelectAll({ sectionId: 'workArea', selectAll: true })"
+        (deselectAll)="onSelectAll({ sectionId: 'workArea', selectAll: false })"
+      >
+      </fabui-filter-section>
+    }
+
     <!-- Status Filter -->
     @if (statusSection(); as status) {
       <fabui-filter-section
         [title]="status.title"
         [options]="status.options"
         [selectedValues]="status.selectedValues"
-        [showSearch]="status.showSearch ?? (status.options.length > 8)"
+        [showSearch]="status.showSearch ?? status.options.length > 8"
         [expanded]="status.expanded ?? false"
         (selectionChanged)="onFilterChange({ sectionId: 'status', value: $event.value, selected: $event.selected })"
         (selectAll)="onSelectAll({ sectionId: 'status', selectAll: true })"
-        (deselectAll)="onSelectAll({ sectionId: 'status', selectAll: false })">
+        (deselectAll)="onSelectAll({ sectionId: 'status', selectAll: false })"
+      >
       </fabui-filter-section>
     }
-    
+
     <!-- Released to Shop Filter -->
     @if (showReleasedToShopSection()) {
-      <modus-wc-collapse
-        [expanded]="false"
-        [bordered]="true">
+      <modus-wc-collapse [expanded]="false" [bordered]="true">
         <div slot="header" class="filter-section-header">
-          <modus-wc-input-label label-text="Released to Shop" size="md" custom-class="filter-section-title"></modus-wc-input-label>
+          <modus-wc-input-label
+            label-text="Released to Shop"
+            size="md"
+            custom-class="filter-section-title"
+          ></modus-wc-input-label>
           @if (releasedToShopFilter() !== undefined) {
             <span class="filter-section-indicator">●</span>
           }
@@ -107,7 +132,8 @@
               name="releasedToShop"
               label="All"
               [value]="releasedToShopFilter() === undefined"
-              (radioClick)="onReleasedToShopChange('all')">
+              (radioClick)="onReleasedToShopChange('all')"
+            >
             </modus-wc-radio>
           </div>
           <div class="radio-option" [class.selected]="releasedToShopFilter() === 'yes'">
@@ -115,7 +141,8 @@
               name="releasedToShop"
               label="Released"
               [value]="releasedToShopFilter() === 'yes'"
-              (radioClick)="onReleasedToShopChange('yes')">
+              (radioClick)="onReleasedToShopChange('yes')"
+            >
             </modus-wc-radio>
           </div>
           <div class="radio-option" [class.selected]="releasedToShopFilter() === 'no'">
@@ -123,20 +150,23 @@
               name="releasedToShop"
               label="Not Released"
               [value]="releasedToShopFilter() === 'no'"
-              (radioClick)="onReleasedToShopChange('no')">
+              (radioClick)="onReleasedToShopChange('no')"
+            >
             </modus-wc-radio>
           </div>
         </div>
       </modus-wc-collapse>
     }
-    
+
     <!-- Assignment Status Filter -->
     @if (showAssignmentSection()) {
-      <modus-wc-collapse
-        [expanded]="false"
-        [bordered]="true">
+      <modus-wc-collapse [expanded]="false" [bordered]="true">
         <div slot="header" class="filter-section-header">
-          <modus-wc-input-label label-text="Assignment Status" size="md" custom-class="filter-section-title"></modus-wc-input-label>
+          <modus-wc-input-label
+            label-text="Assignment Status"
+            size="md"
+            custom-class="filter-section-title"
+          ></modus-wc-input-label>
           @if (assignmentFilter() !== undefined) {
             <span class="filter-section-indicator">●</span>
           }
@@ -147,7 +177,8 @@
               name="assignment"
               label="All"
               [value]="assignmentFilter() === undefined"
-              (radioClick)="onAssignmentChange('all')">
+              (radioClick)="onAssignmentChange('all')"
+            >
             </modus-wc-radio>
           </div>
           <div class="radio-option" [class.selected]="assignmentFilter() === 'assigned'">
@@ -155,7 +186,8 @@
               name="assignment"
               label="Assigned"
               [value]="assignmentFilter() === 'assigned'"
-              (radioClick)="onAssignmentChange('assigned')">
+              (radioClick)="onAssignmentChange('assigned')"
+            >
             </modus-wc-radio>
           </div>
           <div class="radio-option" [class.selected]="assignmentFilter() === 'unassigned'">
@@ -163,93 +195,148 @@
               name="assignment"
               label="Unassigned"
               [value]="assignmentFilter() === 'unassigned'"
-              (radioClick)="onAssignmentChange('unassigned')">
+              (radioClick)="onAssignmentChange('unassigned')"
+            >
             </modus-wc-radio>
           </div>
         </div>
       </modus-wc-collapse>
     }
-    
-    <!-- Need By Date Range Section -->
+
+    <!-- Due Date Range Section -->
     @if (showNeedByDateSection()) {
-      <modus-wc-collapse
-        [expanded]="false"
-        [bordered]="true">
-        <div slot="header" class="filter-section-header">
-          <modus-wc-input-label label-text="Need By Date" size="md" custom-class="filter-section-title"></modus-wc-input-label>
-          @if (hasDateRangeFilter()) {
-            <span class="filter-section-indicator">●</span>
-          }
-        </div>
-        <div slot="content" class="date-range-section">
-          <!-- Clear Button -->
-          <div class="select-controls">
-            <modus-wc-button
-              variant="outlined"
-              color="primary"
-              size="xs"
-              [disabled]="!hasDateRangeFilter()"
-              (buttonClick)="onClearNeedByDate()">
-              Clear
-            </modus-wc-button>
-          </div>
-          
-          <div class="date-inputs">
-            <modus-wc-date
-              label="From"
-              placeholder="Select start date"
-              [format]="datePickerFormat()"
-              [value]="needByDateFrom() | modusWcDateFormat:datePickerFormat():'datepicker'"
-              (inputChange)="onNeedByDateFromChange($event)"
-              size="sm">
-            </modus-wc-date>
-            
-            <modus-wc-date
-              label="To"
-              placeholder="Select end date"
-              [format]="datePickerFormat()"
-              [value]="needByDateTo() | modusWcDateFormat:datePickerFormat():'datepicker'"
-              [min]="needByDateFrom() | modusWcDateFormat:datePickerFormat():'datepicker'"
-              (inputChange)="onNeedByDateToChange($event)"
-              size="sm">
-            </modus-wc-date>
-          </div>
-          
-          @if (dateRangeError(); as error) {
-            <div class="validation-error">
-              <span class="validation-error-icon">!</span>
-              <span class="validation-error-text">{{ error }}</span>
-            </div>
-          }
-        </div>
-      </modus-wc-collapse>
+      <fabui-filter-date-section
+        title="Due Date"
+        [dateFrom]="needByDateFrom()"
+        [dateTo]="needByDateTo()"
+        (dateChanged)="onNeedByDateChanged($event)"
+        (clearDate)="onClearNeedByDate()"
+      >
+      </fabui-filter-date-section>
     }
-    
+
+    <!-- VDC Due Date Range Section -->
+    <fabui-filter-date-section
+      title="VDC Due Date"
+      [dateFrom]="vdcDueDateFrom()"
+      [dateTo]="vdcDueDateTo()"
+      (dateChanged)="onVdcDueDateChanged($event)"
+      (clearDate)="onClearVdcDueDate()"
+    >
+    </fabui-filter-date-section>
+
+    <!-- Fabrication Start Date Range Section -->
+    <fabui-filter-date-section
+      title="Fabrication Start"
+      [dateFrom]="fabStartDateFrom()"
+      [dateTo]="fabStartDateTo()"
+      (dateChanged)="onFabStartDateChanged($event)"
+      (clearDate)="onClearFabStartDate()"
+    >
+    </fabui-filter-date-section>
+
     <!-- Materials Filter -->
     @if (materialSection(); as material) {
       <fabui-filter-section
         [title]="material.title"
         [options]="material.options"
         [selectedValues]="material.selectedValues"
-        [showSearch]="material.showSearch ?? (material.options.length > 8)"
+        [showSearch]="material.showSearch ?? material.options.length > 8"
         [expanded]="material.expanded ?? false"
         (selectionChanged)="onFilterChange({ sectionId: 'material', value: $event.value, selected: $event.selected })"
         (selectAll)="onSelectAll({ sectionId: 'material', selectAll: true })"
-        (deselectAll)="onSelectAll({ sectionId: 'material', selectAll: false })">
+        (deselectAll)="onSelectAll({ sectionId: 'material', selectAll: false })"
+      >
       </fabui-filter-section>
     }
-    
+
     <!-- Tags Filter -->
     @if (tagsSection(); as tags) {
       <fabui-filter-section
         [title]="tags.title"
         [options]="tags.options"
         [selectedValues]="tags.selectedValues"
-        [showSearch]="tags.showSearch ?? (tags.options.length > 8)"
+        [showSearch]="tags.showSearch ?? tags.options.length > 8"
         [expanded]="tags.expanded ?? false"
         (selectionChanged)="onFilterChange({ sectionId: 'tags', value: $event.value, selected: $event.selected })"
         (selectAll)="onSelectAll({ sectionId: 'tags', selectAll: true })"
-        (deselectAll)="onSelectAll({ sectionId: 'tags', selectAll: false })">
+        (deselectAll)="onSelectAll({ sectionId: 'tags', selectAll: false })"
+      >
+      </fabui-filter-section>
+    }
+
+    <!-- Project Type Filter -->
+    @if (projectTypeSection(); as projectType) {
+      <fabui-filter-section
+        [title]="projectType.title"
+        [options]="projectType.options"
+        [selectedValues]="projectType.selectedValues"
+        [showSearch]="projectType.showSearch ?? projectType.options.length > 8"
+        [expanded]="projectType.expanded ?? false"
+        (selectionChanged)="onFilterChange({ sectionId: 'projectType', value: $event.value, selected: $event.selected })"
+        (selectAll)="onSelectAll({ sectionId: 'projectType', selectAll: true })"
+        (deselectAll)="onSelectAll({ sectionId: 'projectType', selectAll: false })"
+      >
+      </fabui-filter-section>
+    }
+
+    <!-- General Contractor Filter -->
+    @if (generalContractorSection(); as gc) {
+      <fabui-filter-section
+        [title]="gc.title"
+        [options]="gc.options"
+        [selectedValues]="gc.selectedValues"
+        [showSearch]="gc.showSearch ?? gc.options.length > 8"
+        [expanded]="gc.expanded ?? false"
+        (selectionChanged)="onFilterChange({ sectionId: 'generalContractor', value: $event.value, selected: $event.selected })"
+        (selectAll)="onSelectAll({ sectionId: 'generalContractor', selectAll: true })"
+        (deselectAll)="onSelectAll({ sectionId: 'generalContractor', selectAll: false })"
+      >
+      </fabui-filter-section>
+    }
+
+    <!-- Project Manager Filter -->
+    @if (projectManagerSection(); as pm) {
+      <fabui-filter-section
+        [title]="pm.title"
+        [options]="pm.options"
+        [selectedValues]="pm.selectedValues"
+        [showSearch]="pm.showSearch ?? pm.options.length > 8"
+        [expanded]="pm.expanded ?? false"
+        (selectionChanged)="onFilterChange({ sectionId: 'projectManager', value: $event.value, selected: $event.selected })"
+        (selectAll)="onSelectAll({ sectionId: 'projectManager', selectAll: true })"
+        (deselectAll)="onSelectAll({ sectionId: 'projectManager', selectAll: false })"
+      >
+      </fabui-filter-section>
+    }
+
+    <!-- Shop Foreman Filter -->
+    @if (foremanSection(); as foreman) {
+      <fabui-filter-section
+        [title]="foreman.title"
+        [options]="foreman.options"
+        [selectedValues]="foreman.selectedValues"
+        [showSearch]="foreman.showSearch ?? foreman.options.length > 8"
+        [expanded]="foreman.expanded ?? false"
+        (selectionChanged)="onFilterChange({ sectionId: 'foreman', value: $event.value, selected: $event.selected })"
+        (selectAll)="onSelectAll({ sectionId: 'foreman', selectAll: true })"
+        (deselectAll)="onSelectAll({ sectionId: 'foreman', selectAll: false })"
+      >
+      </fabui-filter-section>
+    }
+
+    <!-- Site Superintendent Filter -->
+    @if (superintendentSection(); as superintendent) {
+      <fabui-filter-section
+        [title]="superintendent.title"
+        [options]="superintendent.options"
+        [selectedValues]="superintendent.selectedValues"
+        [showSearch]="superintendent.showSearch ?? superintendent.options.length > 8"
+        [expanded]="superintendent.expanded ?? false"
+        (selectionChanged)="onFilterChange({ sectionId: 'superintendent', value: $event.value, selected: $event.selected })"
+        (selectAll)="onSelectAll({ sectionId: 'superintendent', selectAll: true })"
+        (deselectAll)="onSelectAll({ sectionId: 'superintendent', selectAll: false })"
+      >
       </fabui-filter-section>
     }
   </div>

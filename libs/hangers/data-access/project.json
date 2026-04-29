@@ -21,7 +21,8 @@
       "executor": "@nx/jest:jest",
       "options": {
         "main": "libs/hangers/data-access/src/test.ts",
-        "jestConfig": "libs/hangers/data-access/jest.config.ts"
+        "jestConfig": "libs/hangers/data-access/jest.config.ts",
+        "tsConfig": "libs/hangers/data-access/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/hangers-data-access"]
     }

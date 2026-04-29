@@ -20,7 +20,8 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/shared/legacy/util/jest.config.ts"
+        "jestConfig": "libs/shared/legacy/util/jest.config.ts",
+        "tsConfig": "libs/shared/legacy/util/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-legacy-util"]
     }

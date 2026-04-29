@@ -1,8 +1,5 @@
 @if (options().length > 0) {
-  <modus-wc-collapse
-    [expanded]="expanded()"
-    [bordered]="true"
-    (expandedChange)="onExpandedChange($event)">
+  <modus-wc-collapse [expanded]="expanded()" [bordered]="true" (expandedChange)="onExpandedChange($event)">
     <div slot="header" class="filter-section-header">
       <span class="filter-section-title">{{ title() }}</span>
       @if (hasActiveFilter()) {
@@ -19,33 +16,36 @@
             (inputChange)="onSearchChange($any($event).target?.value ?? '')"
             [includeSearch]="true"
             [includeClear]="true"
-            size="sm">
+            size="sm"
+          >
           </modus-wc-text-input>
         </div>
       }
-      
+
       <!-- Select All / Clear Controls (only in multi mode) -->
       @if (mode() === 'multi') {
         <div class="select-controls">
           <modus-wc-button
-            variant="borderless"
+            variant="outlined"
             color="primary"
             size="xs"
             [disabled]="allSelected()"
-            (buttonClick)="onSelectAll()">
+            (buttonClick)="onSelectAll()"
+          >
             Select All
           </modus-wc-button>
           <modus-wc-button
-            variant="borderless"
+            variant="outlined"
             color="primary"
             size="xs"
             [disabled]="noneSelected()"
-            (buttonClick)="onDeselectAll()">
+            (buttonClick)="onDeselectAll()"
+          >
             Clear
           </modus-wc-button>
         </div>
       }
-      
+
       <!-- Chips Grid -->
       <div class="chips-grid">
         @if (filteredOptions().length === 0) {
@@ -60,12 +60,13 @@
               [disabled]="option.disabled ?? false"
               [size]="chipSize()"
               [variant]="chipVariant()"
-              (chipClick)="onChipClick(option)">
+              (chipClick)="onChipClick(option)"
+            >
             </modus-wc-chip>
           }
         }
       </div>
-      
+
       <!-- Selection Summary -->
       <div class="selection-summary">
         <span class="summary-badge">{{ selectionSummary() }}</span>

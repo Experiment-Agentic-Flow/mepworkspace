@@ -1,4 +1,4 @@
-import jestConfigBuilder from '../../../../../jest.config-builder';
+import jestConfigBuilder from '../../../../../jest.config-builder.mts';
 
 export default jestConfigBuilder('shared/application/error/feature', {
   coverageThreshold: {
@@ -7,6 +7,6 @@ export default jestConfigBuilder('shared/application/error/feature', {
       branches: 100,
       functions: 75,
       lines: 100,
-    }
+    },
   },
 });

@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { QuotationBreadcrumbResolver } from './quotation-breadcrumb.resolver';
 import { ActivatedRouteSnapshot } from '@angular/router';
-import { BreadcrumbData } from '@hcworkspace/hcui/shared/ui';
+import { BreadcrumbData } from '@hcworkspace/shared/user-interface/breadcrumb-data';
 import { MainPageBreadcrumbResolver } from './main-page-breadcrumb.resolver';
 import { of } from 'rxjs';
 import { EstimateNameBreadcrumbResolver } from './estimate-name-breadcrumb.resolver';

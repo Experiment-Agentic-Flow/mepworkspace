@@ -1,5 +1,6 @@
 import { createAction, props } from '@ngrx/store';
-import { BulkEditEntity } from './bulkedit.models';
+import { BulkEditEntity, DisplayableViewCable, ViewCablePatch, BatchUpdateCablesResponse, ApplyResponseForMultipleCables, DisplayableDeviceCombination } from './bulkedit.models';
+import { ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
 
 export const initBulkEdit = createAction('[BulkEdit Page] Init');
 
@@ -9,3 +10,71 @@ export const loadBulkEditSuccess = createAction(
 );
 
 export const loadBulkEditFailure = createAction('[BulkEdit/API] Load BulkEdit Failure', props<{ error: any }>());
+
+export const waitForFilter = createAction('[BulkEdit] Wait For Filter');
+export const waitForFilterCompleted = createAction('[BulkEdit] Wait For Filter completed');
+
+// Bulk cables actions
+export const getBulkCables = createAction('[BulkEdit] Get Bulk Cables', props<{ projectId: string, cableIds: string[] | undefined }>());
+export const getBulkCablesSuccess = createAction('[BulkEdit] Get Bulk Cables Success', props<{ cables: DisplayableViewCable[] }>());
+export const getBulkCablesFailure = createAction('[BulkEdit] Get Bulk Cables Failure', props<{ error: any }>());
+
+// Row options actions
+export const getRowCableOptionsWithCurrentState = createAction(
+  '[BulkEdit] Get Row Cable Options With Current State',
+  props<{ projectId: string; cableId: string; stateHash: string; currentState: ViewCable }>()
+);
+export const getRowCableOptionsWithCurrentStateSuccess = createAction(
+  '[BulkEdit] Get Row Cable Options With Current State Success',
+  props<{ cableId: string; stateHash: string; options: any }>()
+);
+export const getRowCableOptionsWithCurrentStateFailure = createAction(
+  '[BulkEdit] Get Row Cable Options With Current State Failure',
+  props<{ cableId: string; error: any }>()
+);
+
+// Update a single cable row in the bulk cables list after cell edit
+export const updateBulkCableRow = createAction(
+  '[BulkEdit] Update Bulk Cable Row',
+  props<{ cableId: string; changes: Partial<DisplayableViewCable> }>()
+);
+
+// Batch update actions
+export const batchUpdateCables = createAction(
+  '[BulkEdit] Batch Update Cables',
+  props<{ projectId: string; cables: ViewCable[]; patch: ViewCablePatch }>()
+);
+export const batchUpdateCablesSuccess = createAction(
+  '[BulkEdit] Batch Update Cables Success',
+  props<{ response: BatchUpdateCablesResponse }>()
+);
+export const batchUpdateCablesFailure = createAction(
+  '[BulkEdit] Batch Update Cables Failure',
+  props<{ error: any }>()
+);
+
+// Batch apply actions
+export const batchApplyCables = createAction(
+  '[BulkEdit] Batch Apply Cables',
+  props<{ projectId: string; proposedStates: ViewCable[] }>()
+);
+export const batchApplyCablesSuccess = createAction(
+  '[BulkEdit] Batch Apply Cables Success',
+  props<{ response: ApplyResponseForMultipleCables }>()
+);
+export const batchApplyCablesFailure = createAction(
+  '[BulkEdit] Batch Apply Cables Failure',
+  props<{ error: any }>()
+);
+
+//#region Bulk protective devices actions
+
+export const getBulkProtectiveDevices = createAction('[BulkEdit] Get Bulk Protective Devices', props<{ projectId: string }>());
+export const getBulkProtectiveDevicesSuccess = createAction('[BulkEdit] Get Bulk Protective Devices Success', props<{ devices: DisplayableDeviceCombination[] }>());
+export const getBulkProtectiveDevicesFailure = createAction('[BulkEdit] Get Bulk Protective Devices Failure', props<{ error: any }>());
+export const updateBulkProtectiveDeviceRow = createAction(
+  '[BulkEdit] Update Bulk Protective Device Row',
+  props<{ ownerIds: string[]; changes: Partial<DisplayableDeviceCombination> }>()
+);
+
+//#endregion

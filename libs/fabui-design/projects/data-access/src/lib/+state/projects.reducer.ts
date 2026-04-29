@@ -1,4 +1,5 @@
-import { Project } from '@hcworkspace/fabui-design/projects/models';
+import { Project, ProjectAggregateStats } from '@hcworkspace/fabui-design/projects/models';
+import { PaginationMetadata } from '@hcworkspace/fabui-design/shared/util';
 import { createReducer, on } from '@ngrx/store';
 import * as ProjectsActions from './projects.actions';
 
@@ -6,18 +7,16 @@ export const PROJECTS_FEATURE_KEY = 'fabProjects';
 
 export interface ProjectsState {
   projects: Project[];
-  totalProjectCount: number;
-  totalActiveProjects: number;
-  totalAvgCompletion: number;
+  pagination: PaginationMetadata | null;
+  stats: ProjectAggregateStats | null;
   loading: boolean;
-  error: any;
+  error: unknown | null;
 }
 
 export const initialState: ProjectsState = {
   projects: [],
-  totalProjectCount: 0,
-  totalActiveProjects: 0,
-  totalAvgCompletion: 0,
+  pagination: null,
+  stats: null,
   loading: false,
   error: null,
 };
@@ -31,18 +30,14 @@ export const projectsReducer = createReducer(
     loading: true,
     error: null,
   })),
-  on(
-    ProjectsActions.getProjectsSuccess,
-    (state, { projects, totalCount, totalActiveProjects, totalAvgCompletion, append }) => ({
-      ...state,
-      projects: append ? [...state.projects, ...projects] : projects, // Append if loading more pages
-      totalProjectCount: totalCount,
-      totalActiveProjects: totalActiveProjects,
-      totalAvgCompletion: totalAvgCompletion,
-      loading: false,
-      error: null,
-    })
-  ),
+  on(ProjectsActions.getProjectsSuccess, (state, { response, append }) => ({
+    ...state,
+    projects: append ? [...state.projects, ...response.data] : response.data,
+    pagination: response.pagination,
+    stats: response.meta ?? null,
+    loading: false,
+    error: null,
+  })),
   on(ProjectsActions.getProjectsFailure, (state, { error }) => ({
     ...state,
     loading: false,
@@ -58,11 +53,31 @@ export const projectsReducer = createReducer(
   on(ProjectsActions.createProjectSuccess, (state, { project }) => ({
     ...state,
     projects: [...state.projects, project],
-    totalProjectCount: state.totalProjectCount + 1,
+    pagination: state.pagination
+      ? { ...state.pagination, totalItems: state.pagination.totalItems + 1 }
+      : null,
     loading: false,
     error: null,
   })),
   on(ProjectsActions.createProjectFailure, (state, { error }) => ({
+    ...state,
+    loading: false,
+    error,
+  })),
+
+  // Update Project
+  on(ProjectsActions.updateProject, (state) => ({
+    ...state,
+    loading: true,
+    error: null,
+  })),
+  on(ProjectsActions.updateProjectSuccess, (state, { project }) => ({
+    ...state,
+    projects: state.projects.map((p) => (p.id === project.id ? { ...p, ...project } : p)),
+    loading: false,
+    error: null,
+  })),
+  on(ProjectsActions.updateProjectFailure, (state, { error }) => ({
     ...state,
     loading: false,
     error,

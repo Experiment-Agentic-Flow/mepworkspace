@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 @Component({
@@ -6,18 +6,19 @@ import { CommonModule } from '@angular/common';
   standalone: true,
   imports: [CommonModule],
   templateUrl: './work-package-tags-cell.component.html',
-  styleUrls: ['./work-package-tags-cell.component.scss']
+  styleUrls: ['./work-package-tags-cell.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WorkPackageTagsCellComponent {
-  @Input() tags: string[] = [];
+  tags = input<string[]>([]);
 
   readonly maxDisplay = 2;
 
   get displayTags(): string[] {
-    return this.tags.slice(0, this.maxDisplay);
+    return this.tags().slice(0, this.maxDisplay);
   }
 
   get overflowCount(): number {
-    return Math.max(0, this.tags.length - this.maxDisplay);
+    return Math.max(0, this.tags().length - this.maxDisplay);
   }
 }

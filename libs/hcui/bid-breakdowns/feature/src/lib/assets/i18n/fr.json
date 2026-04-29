@@ -1,15 +1,43 @@
 {
   "bidBreakdowns": "Répartition des offres",
-  "bidBreakdownsGrid": {
+  "bidBreakdownDefinitionsGrid": {
     "columns": {
       "name": "Nom",
       "unallocatedCost": "Coût non attribué",
       "groupedBy": "Regroupé par",
       "roundTotal": "Total arrondi",
       "autoAllocationMethod": "Méthode d'attribution automatique"
-    }
+    },
+    "noRounding": "Pas d'arrondi",
+    "materialAndLabor": "Matériel et main-d'œuvre",
+    "material": "Matériel",
+    "labor": "Main-d'œuvre",
+    "workBreakdown2": "Système",
+    "unitPrice": "Prix unitaire",
+    "noDataTitle": "Pas de répartitions des offres",
+    "noDataMessage": "Actuellement, les répartitions des offres ne sont pas prises en charge dans cette offre."
   },
-  "bidBreakdownViewGrid": {
+  "bidBreakdownGrid": {
+    "noDataTitle": "Pas de données sur la répartition des offres",
+    "noDataMessagePart1": "Pour remplir cette vue, ajoutez des",
+    "noDataMessagePart2": "ou définissez des coûts (tels que",
+    "noDataMessagePart3": "ou",
+    "noDataMessagePart4": "). Une fois ces dépenses attribuées à une répartition des travaux, le total de votre offre apparaîtra ici.",
+    "links": {
+      "takeoff": "articles",
+      "indirectLabor": "la main-d'œuvre indirecte",
+      "rentalEquipment": "le matériel de location",
+      "generalExpenses": "les frais généraux",
+      "subContractors": "les sous-traitants",
+      "quotes": "les devis"
+    },
+    "allocateCost": "Allouer les coûts",
+    "allocateCostTooltip": "Allouer les coûts aux répartitions du travail",
+    "totals": {
+      "revisedTotals": "Totaux révisés",
+      "remainder": "Reste",
+      "finalPrice": "Prix final"
+    },
     "columns": {
       "description": "Description",
       "total": "Total",
@@ -42,6 +70,17 @@
       "overheadQty": "Frais généraux / Qté",
       "markupQty": "Supplément / Qté",
       "adjustmentsQty": "Ajustements / Qté"
-    }
+    },
+    "noSystem": "< Aucun système >"
+  },
+  "views": {
+    "allActiveProperties": "Toutes les propriétés actives"
+  },
+  "export": {
+    "downloadTooltip": "Télécharger la répartition des offres",
+    "failed": "Échec du téléchargement de la répartition des offres",
+    "exportToExcel": "Exporter vers Excel",
+    "generateReport": "Générer un rapport",
+    "report": "Rapport"
   }
 }

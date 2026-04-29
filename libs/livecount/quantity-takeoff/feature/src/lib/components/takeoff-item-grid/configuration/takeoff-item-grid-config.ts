@@ -17,7 +17,6 @@ import { StateService } from '../../../application-services/state.service';
 import { TranslocoService } from '@jsverse/transloco';
 import DataSource from 'devextreme/data/data_source';
 import {
-  QuantityTakeoffManagerState,
   getUnitForPropertyType,
   QuantityTakeoffManagerFacade,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';

@@ -5,8 +5,8 @@
  * tags, measurements and transparency settings.
  */
 
-/** Available color-by modes for the 3D viewer */
-export type ColorByMode = 'default' | 'assemblies' | 'workPackages' | 'status';
+/** Re-export the canonical ColorByMode from the data-access layer */
+export type { ColorByMode } from '@hcworkspace/fabui-design/shared/data-access';
 
 /** A single item in the color legend */
 export interface ColorLegendItem {

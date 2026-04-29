@@ -1,5 +1,5 @@
-@import 'trimbleThemes/theme.scss';
-@import '../../styles/profile-menu-item-button';
+@use 'trimbleThemes/theme.scss' as *;
+@use '../../styles/profile-menu-item-button';
 
 .profile-panel-overlay {
   position: fixed;

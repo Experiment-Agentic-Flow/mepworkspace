@@ -27,7 +27,7 @@ import { CustomToastControlService, PopupControlService, PopupTypes } from '@hcw
 export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
   @ViewChild('editNameInput') editNameInput!: ElementRef;
 
-  private unsubscribe$ = new Subject<void>();
+  private readonly unsubscribe$ = new Subject<void>();
   form: FormGroup;
   quickList: ProductItem[] = [];
   selectedProject: ProcurementProject;
@@ -50,14 +50,14 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   constructor(
-    private location: Location,
-    private fb: FormBuilder,
-    private router: Router,
-    private projectFacade: SxmobileProjectsFacade,
-    private quickListFacade: SxmobileQuickListFacade,
-    private breakpointObserver: BreakpointObserver,
-    private customToastControlService: CustomToastControlService,
-    private popupControlService: PopupControlService
+    private readonly location: Location,
+    private readonly fb: FormBuilder,
+    private readonly router: Router,
+    private readonly projectFacade: SxmobileProjectsFacade,
+    private readonly quickListFacade: SxmobileQuickListFacade,
+    private readonly breakpointObserver: BreakpointObserver,
+    private readonly customToastControlService: CustomToastControlService,
+    private readonly popupControlService: PopupControlService
   ) {}
 
   onCancelClick(): void {

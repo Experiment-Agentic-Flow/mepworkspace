@@ -5,13 +5,27 @@
   "avgCompletion": "Avg. Completion",
   "backToProjects": "Back to Projects",
   "createNewProject": "Create New Project",
-  "createNewProjectSubtitle": "Add a new fabrication project to your workspace",
   "createProject": "Create Project",
+  "from": "From",
+  "to": "To",
   "filter": {
     "dueDate": "Due Date",
     "projectName": "Project Name",
     "projectNumber": "Project Number",
-    "projectType": "Project Type"
+    "projectType": "Project Type",
+    "buildingType": "Building Type",
+    "assignedShop": "Assigned Shop",
+    "company": "Company",
+    "generalContractor": "General Contractor",
+    "projectManager": "Project Manager",
+    "shopForeman": "Shop Foreman",
+    "siteSuperintendent": "Site Superintendent",
+    "searchFiltersPlaceholder": "Search filters..."
+  },
+  "toolbar": {
+    "filters": "Filters",
+    "filtersActive": "filter(s) active",
+    "closePanel": "Close panel"
   },
   "hideCompleted": "Hide Completed",
   "launchWizard": "Launch Wizard",
@@ -44,8 +58,6 @@
       "industrial": "Industrial",
       "infrastructure": "Infrastructure",
       "ductwork": "Ductwork"
-
-
     },
     "buildingType": {
       "commercial": "Commercial",
@@ -53,27 +65,71 @@
       "residential": "Residential",
       "infrastructure": "Infrastructure"
     },
+    "status": {
+      "planning": "Pending",
+      "active": "In Progress",
+      "onHold": "On Hold",
+      "completed": "Completed"
+    },
+    "priority": {
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High",
+      "critical": "Critical"
+    },
     "sortOptions": {
+      "actualcompletion": "Actual Completion",
+      "assignedshop": "Assigned Shop",
+      "company": "Company",
+      "createdat": "Create Date",
+      "description": "Description",
+      "estimatedcompletion": "Estimated Completion",
+      "jobsitecity": "Jobsite City",
+      "jobsitecountry": "Jobsite Country",
+      "jobsitepostalcode": "Jobsite Postal Code",
+      "jobsitestateprovince": "Jobsite State/Province",
       "name": "Project Name",
+      "notes": "Notes",
       "number": "Project Number",
-      "duedate": "Due Date",
-      "projecttype": "Project Type"
+      "prefix": "Prefix",
+      "primarymaterial": "Primary Material",
+      "priority": "Priority",
+      "projectmaterialtype": "Project Material Type",
+      "projecttype": "Project Type",
+      "sequence": "Sequence",
+      "startdate": "Start Date",
+      "status": "Status",
+      "suffix": "Suffix",
+      "updatedat": "Update Date"
     }
   },
   "status": {
     "all": "All Status",
     "unknown": "Unknown",
-    "ACTIVE": "Active",
-    "COMPLETED": "Completed",
-    "ON_HOLD": "On Hold",
-    "PLANNING": "Planning"
+    "active": "Active",
+    "completed": "Completed",
+    "on-hold": "On Hold",
+    "planning": "Planning",
+    "pending": "Pending",
+    "in-progress": "In Progress"
   },
   "priority": {
     "all": "All Priority",
-    "CRITICAL": "Critical",
-    "HIGH": "High",
-    "MEDIUM": "Medium",
-    "LOW": "Low"
+    "critical": "Critical",
+    "high": "High",
+    "medium": "Medium",
+    "low": "Low"
+  },
+  "viewTable": {
+    "columns": {
+      "color": "Color",
+      "number": "Number",
+      "name": "Name",
+      "projectType": "Type",
+      "status": "Status",
+      "estimatedCompletion": "End Date",
+      "tags": "Tags"
+    }
   },
   "common": {
     "unassigned": "Unassigned",
@@ -97,6 +153,7 @@
     "location": "Location",
     "metadata": "Metadata",
     "models": "Models",
+    "priority": "Priority",
     "progress": "Progress",
     "projectDetails": "Project Details",
     "projectManager": "Project Manager",
@@ -104,7 +161,7 @@
     "tags": "Tags",
     "teamMembers": "Team Members",
     "workPackages": "Work Packages"
-   },
+  },
   "sortBy": "Sort by",
   "subtitle": "Manage your fabrication projects and track progress",
   "tableTitle": "Project",
@@ -115,13 +172,44 @@
     "projectNameRequired": "Project name is required",
     "projectTypeRequired": "Project type is required",
     "startDateRequired": "Start date is required",
-    "endDateRequired": "End date is required",
+    "estimatedCompletionRequired": "Estimated completion is required",
     "regionLocationRequired": "Region/Location is required",
     "sequenceRequired": "Sequence is required",
     "requiredFieldsIncomplete": "Please complete all required fields"
   },
   "service": {
     "noDescription": "No description"
+  },
+  "details": {
+    "title": "Project Details",
+    "subtitle": "Configure project information and preferences",
+    "edit": "Edit settings",
+    "loading": "Loading project details...",
+    "loadError": "Unable to load project details"
+  },
+  "editor": {
+    "title": "Project Details",
+    "subtitle": "Update project information and preferences",
+    "undo": "Undo Changes",
+    "save": "Save",
+    "update": "Update",
+    "saving": "Saving...",
+    "delete": "Delete",
+    "deleting": "Deleting...",
+    "deleteConfirm": {
+      "title": "Delete project?",
+      "message": "This will permanently delete the project and its data. This action cannot be undone.",
+      "cancel": "Cancel",
+      "confirm": "Delete"
+    },
+    "loadError": "Unable to load project data",
+    "menu": {
+      "title": "Project Details",
+      "basics": "Basics",
+      "siteAddress": "Site Address",
+      "integrations": "Integrations",
+      "tags": "Tags"
+    }
   },
   "wizard": {
     "back": "Back",
@@ -131,20 +219,39 @@
     "next": "Next",
     "progressLabel": "{{ completed }} of {{ total }} steps completed",
     "reset": "Reset",
-    "save": "Create Project",
-    "saving": "Creating...",
+    "cancel": "Cancel",
+    "saveAndContinue": "Save & Continue",
+    "save": "Save",
+    "saving": "Saving...",
+    "finish": "Finish",
+    "cancelCreateConfirm": {
+      "title": "New Project",
+      "subtitle": "Your project is not saved yet",
+      "message": "Are you sure you want to cancel? All the data you've filled in will be lost.",
+      "cancel": "Continue Editing",
+      "confirm": "Discard Changes"
+    },
+    "cancelUpdateConfirm": {
+      "title": "Existing Project",
+      "subtitle": "Your project was already created",
+      "message": "Are you sure you want to discard the latest changes? All unsaved changes you've made will be lost.",
+      "cancel": "Continue Editing",
+      "confirm": "Discard Changes"
+    },
     "steps": {
       "basics": {
-        "budget": "Budget (USD)",
-        "budgetPlaceholder": "250000",
+        "projectPhoto": "Project Photo",
+        "selectPlaceholder": "Select an option...",
         "classification": "Classification",
         "description": "Description",
-        "endDate": "End Date",
-        "generatedNumber": "Generated Number",
-        "generatedNumberPlaceholder": "Add a prefix, sequence, or suffix to generate",
+        "descriptionPlaceholder": "Add any relevant details or notes about the project",
+        "estimatedCompletion": "End Date",
+        "projectNumber": "Project Number",
+        "projectNumberPlaceholder": "Add a prefix, sequence, or suffix to generate",
         "label": "Basics",
         "overview": "Overview",
         "overviewPlaceholder": "Summarise the project scope",
+        "assignedShop": "Assigned Shop",
         "prefix": "Prefix",
         "prefixPlaceholder": "FAB",
         "primaryMaterial": "Primary Material",
@@ -162,36 +269,6 @@
         "suffix": "Suffix",
         "suffixPlaceholder": "NY",
         "timelineStatus": "Timeline & Status"
-      },
-      "contacts": {
-        "architect": "Architect",
-        "architectPlaceholder": "Architect",
-        "constructionManager": "Construction Manager",
-        "constructionManagerPlaceholder": "Construction manager",
-        "customerContact": "Customer Contact",
-        "customerContactPlaceholder": "Customer representative",
-        "customerEmail": "Customer Email",
-        "customerEmailPlaceholder": "contact@example.com",
-        "customerPhone": "Customer Phone",
-        "customerPhonePlaceholder": "(555) 123-4567",
-        "customerShippingContacts": "Customer & Shipping Contacts",
-        "description": "Assign project stakeholders and contacts.",
-        "fieldEngineer": "Field Engineer",
-        "fieldEngineerPlaceholder": "Field engineer",
-        "foreman": "Foreman",
-        "foremanPlaceholder": "Foreman name",
-        "generalContractor": "General Contractor",
-        "generalContractorPlaceholder": "Company name",
-        "label": "Contacts",
-        "projectManager": "Project Manager",
-        "projectManagerPlaceholder": "Project manager",
-        "projectTeam": "Project Team",
-        "shippingContact": "Shipping Contact",
-        "shippingContactPlaceholder": "Dock supervisor",
-        "shippingPhone": "Shipping Phone",
-        "shippingPhonePlaceholder": "(555) 777-8888",
-        "superintendent": "Superintendent",
-        "superintendentPlaceholder": "Superintendent"
       },
       "home": {
         "connectExistingDescription": "Link to Project Sight or Trimble Connect.",
@@ -211,13 +288,17 @@
       },
       "integrations": {
         "autoSyncAccessLabel": "Automatically sync access permissions when project members change",
+        "cancel": "Cancel",
+        "changeTrimbleConnectProject": "Change Trimble Connect Project",
+        "connectedProject": "Connected Project",
         "createNewProject": "Create new project",
-        "createNewWorkspace": "Create new workspace",
+        "createNewTCProject": "Create new Trimble Connect project",
         "description": "Connect external project systems.",
         "label": "Integrations",
-        "linkExistingProject": "Link existing project",
-        "linkExistingWorkspace": "Link existing workspace",
+        "linkExistingProject": "Link to existing project",
+        "linkExistingTCProject": "Link to existing Trimble Connect project",
         "mode": "Mode",
+        "noIntegration": "No integration",
         "projectSight": "ProjectSight",
         "projectSightModeAriaLabel": "ProjectSight mode",
         "projectSightPortfolioLabel": "ProjectSight portfolio",
@@ -225,44 +306,45 @@
         "projectToLink": "Project to link",
         "selectAnOption": "Select an option...",
         "trimbleConnect": "Trimble Connect",
+        "trimbleConnectDesc": "Cloud-based collaboration and model coordination",
         "trimbleConnectModeAriaLabel": "Trimble Connect mode",
-        "workspaceToLink": "Workspace to link"
+        "trimbleConnectProject": "Trimble Connect Project"
       },
       "location": {
         "addressLine1": "Address Line 1",
         "addressLine1Placeholder": "123 Industrial Way",
         "addressLine2": "Address Line 2",
+        "addressLine3": "Address Line 3",
         "addressLine2Placeholder": "Suite 400",
+        "addressLine3Placeholder": "Building A",
         "city": "City",
         "cityPlaceholder": "Denver",
         "country": "Country",
         "countryPlaceholder": "United States",
-        "description": "Specify location and shipping information.",
+        "description": "Specify jobsite location details.",
         "label": "Location",
-        "locationName": "Location Name",
-        "locationNamePlaceholder": "Headquarters",
         "postalCode": "Postal Code",
         "postalCodePlaceholder": "80203",
         "primaryLocation": "Primary Location",
         "region": "Region",
         "regionPlaceholder": "Northeast",
-        "shippingCityPlaceholder": "Aurora",
-        "shippingDestination": "Shipping Destination",
-        "shippingPostalCodePlaceholder": "80011",
-        "shippingStateProvincePlaceholder": "CO",
-        "specialInstructions": "Special Instructions",
-        "specialInstructionsPlaceholder": "Loading dock hours, delivery notes, access requirements",
         "stateProvince": "State / Province",
-        "stateProvincePlaceholder": "CO",
-        "streetAddress": "Street Address",
-        "streetAddressPlaceholder": "Warehouse dock"
+        "stateProvincePlaceholder": "CO"
       },
       "tags": {
         "add": "Add",
         "addTag": "Add Tag",
+        "create": "Create",
+        "createTag": "Create Tag",
+        "availableTags": "Available Tags",
+        "noAvailableTags": "No available tags",
+        "loadingTags": "Loading tags...",
         "addTagPlaceholder": "Example: healthcare, prefabrication, east-region",
+        "maxTagsPlaceholder": "Maximum of {{max}} tags reached. Remove a tag to add another.",
         "description": "Categorise the project for search and filtering.",
         "label": "Tags",
+        "of": "of",
+        "tags": "tags",
         "noTagsYet": "No tags yet. Add tags to improve searchability and filtering.",
         "removeTagAriaLabel": "Remove tag {{tag}}"
       }

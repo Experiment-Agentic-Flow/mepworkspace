@@ -10,7 +10,8 @@
       "executor": "@nx/jest:jest",
       "outputs": ["{workspaceRoot}/testreports/hcui-takeoff-typicals-data-access"],
       "options": {
-        "jestConfig": "libs/hcui/takeoff/typicals/data-access/jest.config.ts"
+        "jestConfig": "libs/hcui/takeoff/typicals/data-access/jest.config.ts",
+        "tsConfig": "libs/hcui/takeoff/typicals/data-access/tsconfig.spec.json"
       },
       "configurations": {
         "ci": {

@@ -14,17 +14,18 @@ export class ReportsEffects {
   private actions$ = inject(Actions);
   private reportsService = inject(ReportsService);
   private reportsFacade = inject(ReportsFacade);
+  private toastService = inject(MepToastService);
+  private translocoService = inject(TranslocoService);
 
-  getQuotationEmbedConfig$ = createEffect(() =>
+  getReportEmbedConfig$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ReportsActions.getQuotationEmbedConfig),
-      switchMap(() =>
-        this.reportsService.getQuotationEmbedConfig().pipe(
-          map((reportConfiguration) => {
-            return ReportsActions.getQuotationEmbedConfigSuccess({ reportConfiguration });
-          }),
+      ofType(ReportsActions.getReportEmbedConfig),
+      switchMap(({ endpoint }) =>
+        this.reportsService.getEmbedConfig(endpoint).pipe(
+          map((reportConfiguration) => ReportsActions.getReportEmbedConfigSuccess({ reportConfiguration })),
           catchError((error) => {
-            return of(ReportsActions.getQuotationEmbedConfigFailure({ error }));
+            this.toastService.error(this.translocoService.translate('quotation.createReportFailure'));
+            return of(ReportsActions.getReportEmbedConfigFailure({ error }));
           })
         )
       )
@@ -33,7 +34,7 @@ export class ReportsEffects {
 
   refreshToken$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ReportsActions.getQuotationEmbedConfigSuccess, ReportsActions.refreshTokenSuccess),
+      ofType(ReportsActions.getReportEmbedConfigSuccess, ReportsActions.refreshTokenSuccess),
       withLatestFrom(this.reportsFacade.embedToken$),
       filter(([action, embedToken]) => this.isValidAccessToken(embedToken)),
       switchMap(([action, embedToken]) => {

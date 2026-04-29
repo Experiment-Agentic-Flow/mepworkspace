@@ -8,7 +8,9 @@ describe('EcuiSharedTakeoffCalculatorFeatureModule', () => {
     }).compileComponents();
   });
 
-  it('should create', () => {
-    expect(EcuiSharedTakeoffCalculatorFeatureModule).toBeDefined();
+  describe('component creation', () => {
+    it('should create', () => { // COVERAGE_ONLY
+      expect(EcuiSharedTakeoffCalculatorFeatureModule).toBeDefined();
+    });
   });
 });

@@ -1,21 +1,308 @@
 import { Injectable, inject } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
-import { switchMap, catchError, of } from 'rxjs';
+import { switchMap, catchError, of, map, takeUntil, exhaustMap, concatMap } from 'rxjs';
 import * as FileProcessingActions from './file-processing.actions';
-import * as FileProcessingFeature from './file-processing.reducer';
+import { FilesService } from '../services/files/files.service';
+import { ManufacturersService } from '../services/manufacturers/manufacturers.service';
+import { TargetFieldsService } from '../services/target-fields/target-fields.service';
+import { MapingsService } from '../services/mappings/mapings.service';
+import { CalculationsService } from '../services/calculations/calculations.service';
+import { TransformationService } from '../services/transformation/transformation.service';
 
 @Injectable()
 export class FileProcessingEffects {
   private actions$ = inject(Actions);
+  private filesService = inject(FilesService);
+  private manufacturersService = inject(ManufacturersService);
+  private targetFieldsService = inject(TargetFieldsService);
+  private mapingsService = inject(MapingsService);
+  private calculationsService = inject(CalculationsService);
+  private transformationService = inject(TransformationService);
 
-  init$ = createEffect(() =>
+  uploadFile$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(FileProcessingActions.fileProcessingInit),
-      switchMap(() => of(FileProcessingActions.loadFileProcessingSuccess({ fileProcessing: [] }))),
-      catchError((error) => {
-        console.error('Error', error);
-        return of(FileProcessingActions.loadFileProcessingFailure({ error }));
+      ofType(FileProcessingActions.uploadFile),
+      switchMap(({ file, metadata }) => {
+        const formData = new FormData();
+        formData.append('Attachment', file);
+        formData.append('ManufacturerId', metadata.manufacturerId);
+        if (metadata.priceEffectiveAt) {
+          formData.append('PriceEffectiveAt', metadata.priceEffectiveAt);
+        }
+        if (metadata.currency) {
+          formData.append('Currency', metadata.currency);
+        }
+        metadata.countries.forEach((c) => formData.append('Countries', c));
+
+        return this.filesService.fileUpload(formData).pipe(
+          takeUntil(this.actions$.pipe(ofType(FileProcessingActions.cancelUpload))),
+          switchMap((response) =>
+            of(FileProcessingActions.uploadFileSuccess({ response }), FileProcessingActions.getFiles())
+          ),
+          catchError((error) => {
+            let errorMessage = 'Upload failed';
+            if (error?.status === 409) {
+              errorMessage = 'Failed to upload the file. \nFile already exist.';
+            }
+            return of(FileProcessingActions.uploadFileFailure({ error: errorMessage }));
+          })
+        );
       })
     )
   );
+
+  deleteFile$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileProcessingActions.deleteFile),
+      switchMap(({ id }) =>
+        this.filesService.fileDelete(id).pipe(
+          map(() => FileProcessingActions.deleteFileSuccess()),
+          catchError((error) =>
+            of(FileProcessingActions.deleteFileFailure({ error: error?.message ?? 'Delete failed' }))
+          )
+        )
+      )
+    )
+  );
+
+  loadManufacturers$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileProcessingActions.loadManufacturers),
+      switchMap(() =>
+        this.manufacturersService.getManufacturers().pipe(
+          map((response) => FileProcessingActions.loadManufacturersSuccess({ manufacturers: response })),
+          catchError((error) =>
+            of(
+              FileProcessingActions.loadManufacturersFailure({
+                error: error?.message ?? 'Failed to load manufacturers',
+              })
+            )
+          )
+        )
+      )
+    )
+  );
+
+  saveFileMetadata$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileProcessingActions.saveFileMetadata),
+      switchMap(({ fileId, metadata }) =>
+        this.filesService.saveFileMetadata(fileId, metadata).pipe(
+          switchMap((response) =>
+            of(FileProcessingActions.saveFileMetadataSuccess({ response }), FileProcessingActions.getFiles())
+          ),
+          catchError((error) =>
+            of(FileProcessingActions.saveFileMetadataFailure({ error: error?.message ?? 'Save file metadata failed' }))
+          )
+        )
+      )
+    )
+  );
+
+  getFiles$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileProcessingActions.getFiles),
+      switchMap(() =>
+        this.filesService.getFiles().pipe(
+          map((files) => FileProcessingActions.getFilesSuccess({ files })),
+          catchError((error) =>
+            of(FileProcessingActions.getFilesFailure({ error: error?.message ?? 'Failed to get files' }))
+          )
+        )
+      )
+    )
+  );
+
+  getFile$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileProcessingActions.getFile),
+      switchMap(({ fileId }) =>
+        this.filesService.getFile(fileId).pipe(
+          map((file) => FileProcessingActions.getFileSuccess({ file })),
+          catchError((error) =>
+            of(FileProcessingActions.getFileFailure({ error: error?.message ?? 'Failed to get file' }))
+          )
+        )
+      )
+    )
+  );
+
+  getTargetFields$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileProcessingActions.getTargetFields),
+      switchMap(() =>
+        this.targetFieldsService.getTargetFields().pipe(
+          map((targetFields) => FileProcessingActions.getTargetFieldsSuccess({ targetFields })),
+          catchError((error) =>
+            of(
+              FileProcessingActions.getTargetFieldsFailure({
+                error: error?.message ?? 'Failed to get target fields',
+              })
+            )
+          )
+        )
+      )
+    )
+  );
+
+  getMappingFiles$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileProcessingActions.getFileMapping),
+      switchMap(({ fileId }) =>
+        this.mapingsService.getFileMapping(fileId).pipe(
+          map((fileMapping) => FileProcessingActions.getFileMappingSuccess({ fileMapping })),
+          catchError((error) =>
+            of(
+              FileProcessingActions.getFileMappingFailure({
+                error: error?.message ?? 'Failed to get file mapping',
+              })
+            )
+          )
+        )
+      )
+    )
+  );
+
+  saveFileMapping$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileProcessingActions.saveFileMapping),
+      exhaustMap(({ fileMapping }) =>
+        this.mapingsService.saveMapping(fileMapping).pipe(
+          map((savedFileMapping) => FileProcessingActions.saveFileMappingSuccess({ fileMapping: savedFileMapping })),
+          catchError((error) =>
+            of(
+              FileProcessingActions.saveFileMappingFailure({
+                error: error?.error?.title ?? 'Save mapping failed',
+              })
+            )
+          )
+        )
+      )
+    )
+  );
+
+  saveAndConfirmFileMapping$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileProcessingActions.saveAndConfirmFileMapping),
+      exhaustMap(({ fileMapping }) =>
+        this.mapingsService.saveMapping(fileMapping).pipe(
+          concatMap((savedFileMapping) =>
+            this.mapingsService.confirmSaveMapping(savedFileMapping.fileId).pipe(
+              map(() => FileProcessingActions.confirmSaveFileMappingSuccess()),
+              catchError((error) =>
+                of(
+                  FileProcessingActions.confirmSaveFileMappingFailure({
+                    error: error?.error?.title ?? 'Confirm save failed',
+                  })
+                )
+              )
+            )
+          ),
+          catchError((error) =>
+            of(
+              FileProcessingActions.saveFileMappingFailure({
+                error: error?.error?.title ?? 'Save mapping failed',
+              })
+            )
+          )
+        )
+      )
+    )
+  );
+
+  getCalculations$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileProcessingActions.getCalculations),
+      switchMap(({ fileId }) =>
+        this.calculationsService.getCalculations(fileId).pipe(
+          map((response) => FileProcessingActions.getCalculationsSuccess({ calculations: response.calculations })),
+          catchError((error) =>
+            of(
+              FileProcessingActions.getCalculationsFailure({
+                error: error?.message ?? 'Failed to get calculations',
+              })
+            )
+          )
+        )
+      )
+    )
+  );
+
+  confirmCalculations$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileProcessingActions.confirmCalculations),
+      exhaustMap(({ fileId }) =>
+        this.calculationsService.confirmCalculations(fileId).pipe(
+          map(() => FileProcessingActions.confirmCalculationsSuccess()),
+          catchError((error) =>
+            of(
+              FileProcessingActions.confirmCalculationsFailure({
+                error: error?.message ?? 'Failed to confirm calculations',
+              })
+            )
+          )
+        )
+      )
+    )
+  );
+
+  confirmTransformation$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileProcessingActions.confirmTransformation),
+      exhaustMap(({ fileId }) =>
+        this.transformationService.confirmTransformation(fileId).pipe(
+          map(() => FileProcessingActions.confirmTransformationSuccess()),
+          catchError((error) =>
+            of(
+              FileProcessingActions.confirmTransformationFailure({
+                error: error?.message ?? 'Failed to confirm transformation',
+              })
+            )
+          )
+        )
+      )
+    )
+  );
+
+  downloadTransformationErrorReport$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileProcessingActions.downloadTransformationErrorReport),
+      exhaustMap(({ fileId }) =>
+        this.transformationService.downloadTransformationErrorReport(fileId).pipe(
+          map((response) => {
+            const blob = response.body;
+            if (blob) {
+              const contentDisposition = response.headers.get('content-disposition');
+              const filename = this.getFileNameFromDisposition(contentDisposition) ?? `transformation-errors-${fileId}.xlsx`;
+              const url = window.URL.createObjectURL(blob);
+              const link = document.createElement('a');
+              link.href = url;
+              link.download = filename;
+              link.click();
+              window.URL.revokeObjectURL(url);
+            }
+            return FileProcessingActions.downloadTransformationErrorReportSuccess();
+          }),
+          catchError((error) =>
+            of(
+              FileProcessingActions.downloadTransformationErrorReportFailure({
+                error: error?.message ?? 'Failed to download transformation error report',
+              })
+            )
+          )
+        )
+      )
+    )
+  );
+
+  getFileNameFromDisposition(disposition: string | null): string | null {
+    if (!disposition) {
+      return null;
+    }
+    const utf8Match = disposition.match(/filename\*\s*=\s*UTF-8''([^;]+)/i);
+    if (utf8Match?.[1]) {
+      return decodeURIComponent(utf8Match[1]);
+    }
+    return null;
+  }
 }

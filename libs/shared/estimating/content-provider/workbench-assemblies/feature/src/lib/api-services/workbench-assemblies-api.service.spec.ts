@@ -10,10 +10,10 @@ describe('WorkbenchAssembliesApiService  ', () => {
 
   beforeEach(() => {
     workbenchAssembliesSearchConfigFactory = MockService(WorkbenchAssembliesSearchConfigFactory);
-    
+
     TestBed.configureTestingModule({
       providers: [
-        WorkbenchAssembliesApiService , 
+        WorkbenchAssembliesApiService ,
         { provide: WorkbenchAssembliesSearchConfigFactory, useValue: workbenchAssembliesSearchConfigFactory }
       ],
     });
@@ -26,7 +26,7 @@ describe('WorkbenchAssembliesApiService  ', () => {
 
       service.getSearchConfig();
 
-      
+
       expect(workbenchAssembliesSearchConfigFactory.getSearchConfig).toHaveBeenCalled();
     });
   });
@@ -38,8 +38,20 @@ describe('WorkbenchAssembliesApiService  ', () => {
 
       service.getDesignationsSearchConfig();
 
-      
+
       expect(workbenchAssembliesSearchConfigFactory.getDesignationsSearchConfig).toHaveBeenCalled();
+    });
+  });
+
+  describe('getSpecializedAssembliesSearchConfig', () => {
+    it('should call getSpecializedAssembliesSearchConfig on the WorkbenchAssembliesSearchConfigFactory', () => {
+      jest.spyOn(workbenchAssembliesSearchConfigFactory, 'getSpecializedAssembliesSearchConfig').mockReturnValue(of(<any>{}));
+      const service = TestBed.inject(WorkbenchAssembliesApiService);
+
+      service.getSpecializedAssembliesSearchConfig();
+
+
+      expect(workbenchAssembliesSearchConfigFactory.getSpecializedAssembliesSearchConfig).toHaveBeenCalled();
     });
   });
 });

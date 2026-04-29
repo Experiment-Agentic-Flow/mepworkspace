@@ -26,40 +26,46 @@
 :root,
 :root[data-theme='modus-modern-light'],
 :root[data-theme='modus-classic-light'] {
-
   // ── Modus WC base color overrides ──
   --modus-wc-color-base-page: #f9fafb;
   --modus-wc-color-base-100: #fff;
   --modus-wc-color-base-200: #f1f1f6;
   --modus-wc-color-base-300: #e0e1e9;
 
+  // ── Modus WC primary tint overrides ──
+  // Used by toolbar active-state backgrounds, hover highlights, focused badges.
+  // Modus does not ship theme-aware fallbacks for these, so we define them here.
+  --modus-wc-color-primary-light: #e8f4fc;
+  --modus-wc-color-primary-light-hover: #d1e9f7;
+  --modus-wc-color-primary-dark: #004d7a;
+
   // ── Surface variables ──
   // Use for backgrounds of containers, cards, panels, pages
-  --fab-color-surface-page: #f9fafb;       // Main page background
-  --fab-color-surface-primary: #ffffff;     // Cards, panels, modals
-  --fab-color-surface-secondary: #f1f1f6;  // Hover states, secondary areas
-  --fab-color-surface-tertiary: #e0e1e9;   // Disabled backgrounds, dividers
+  --fab-color-surface-page: #f9fafb; // Main page background
+  --fab-color-surface-primary: #ffffff; // Cards, panels, modals
+  --fab-color-surface-secondary: #f1f1f6; // Hover states, secondary areas
+  --fab-color-surface-tertiary: #e0e1e9; // Disabled backgrounds, dividers
 
   // ── Text variables ──
   // Use for typography and icon colors
-  --fab-color-text-primary: #171c1e;       // Headings, primary text
-  --fab-color-text-secondary: #6a6e79;     // Labels, descriptions, captions
-  --fab-color-text-tertiary: #90939f;      // Placeholders, hints
-  --fab-color-text-disabled: #b7b9c3;      // Disabled text
-  --fab-color-text-inverse: #ffffff;       // Text on dark/colored backgrounds
+  --fab-color-text-primary: #171c1e; // Headings, primary text
+  --fab-color-text-secondary: #6a6e79; // Labels, descriptions, captions
+  --fab-color-text-tertiary: #90939f; // Placeholders, hints
+  --fab-color-text-disabled: #b7b9c3; // Disabled text
+  --fab-color-text-inverse: #ffffff; // Text on dark/colored backgrounds
 
   // ── Border variables ──
   // Use for borders, dividers, separators
-  --fab-color-border-default: #e0e1e9;     // Standard borders (cards, panels, dividers)
-  --fab-color-border-strong: #b7b9c3;      // Emphasized borders (inputs, active elements)
-  --fab-color-border-subtle: #f1f1f6;      // Very light borders (section separators)
+  --fab-color-border-default: #e0e1e9; // Standard borders (cards, panels, dividers)
+  --fab-color-border-strong: #b7b9c3; // Emphasized borders (inputs, active elements)
+  --fab-color-border-subtle: #f1f1f6; // Very light borders (section separators)
 
   // ── Interactive variables ──
   // Use for buttons, links, interactive elements
-  --fab-color-interactive-primary: #0063a3;  // Primary actions, links
-  --fab-color-interactive-hover: #004f83;    // Hover state for primary interactive
-  --fab-color-interactive-active: #0e416c;   // Active/pressed state
-  --fab-color-interactive-pale: #dcedf9;     // Primary pale background (hover rows, badges)
+  --fab-color-interactive-primary: #0063a3; // Primary actions, links
+  --fab-color-interactive-hover: #004f83; // Hover state for primary interactive
+  --fab-color-interactive-active: #0e416c; // Active/pressed state
+  --fab-color-interactive-pale: #dcedf9; // Primary pale background (hover rows, badges)
   --fab-color-row-alt: rgba(249, 250, 251, 0.5);
   --fab-color-selection-subtle: rgba(0, 99, 163, 0.04);
   --fab-color-selection: rgba(0, 99, 163, 0.08);
@@ -111,7 +117,6 @@
 
 :root[data-theme='modus-modern-dark'],
 :root[data-theme='modus-classic-dark'] {
-
   // ── Modus WC base color overrides ──
   --modus-wc-color-base-page: #171c1e;
   --modus-wc-color-base-100: #252a2e;
@@ -119,6 +124,14 @@
   --modus-wc-color-base-300: #464b52;
   --modus-wc-color-base-content: #f1f1f6;
   --modus-wc-color-base-content-secondary: #b7b9c3;
+
+  // ── Modus WC primary tint overrides (dark mode) ──
+  // Light-blue highlights from light mode are unusable on dark surfaces, so
+  // re-map them to a tinted translucent primary. The "dark" variant becomes
+  // lighter in dark mode so it remains visible on dark toolbars/badges.
+  --modus-wc-color-primary-light: rgba(77, 166, 255, 0.18);
+  --modus-wc-color-primary-light-hover: rgba(77, 166, 255, 0.28);
+  --modus-wc-color-primary-dark: #7abfff;
 
   // ── Surface variables ──
   --fab-color-surface-page: #171c1e;
@@ -196,7 +209,6 @@
 // ============================================================================
 
 :root {
-
   // ─── Layout Dimensions ───────────────────────────────────────────────────
 
   --fab-navbar-height: 56px;
@@ -234,11 +246,11 @@
 
   // ─── Border Radius Scale ─────────────────────────────────────────────────
 
-  --fab-radius-sm: 0.25rem;    // 4px — small elements, chips, tags
-  --fab-radius-md: 0.375rem;   // 6px — inputs, standard cards (Modus default)
-  --fab-radius-lg: 0.5rem;     // 8px — panels, larger cards
-  --fab-radius-xl: 0.75rem;    // 12px — modals, large containers
-  --fab-radius-full: 9999px;   // pills, fully rounded
+  --fab-radius-sm: 0.25rem; // 4px — small elements, chips, tags
+  --fab-radius-md: 0.375rem; // 6px — inputs, standard cards (Modus default)
+  --fab-radius-lg: 0.5rem; // 8px — panels, larger cards
+  --fab-radius-xl: 0.75rem; // 12px — modals, large containers
+  --fab-radius-full: 9999px; // pills, fully rounded
 
   // ─── Breakpoints (documentation + JS/CSS parity) ─────────────────────────
   // Note: CSS variables cannot be used directly in media query declarations.
@@ -248,13 +260,13 @@
   --fab-breakpoint-desktop: 1200px;
 
   // ─── Spacing Scale ────────────────────────────────────────────────────────
-  --fab-space-1: 0.25rem;   // 4px
-  --fab-space-2: 0.5rem;    // 8px
-  --fab-space-3: 0.75rem;   // 12px
-  --fab-space-4: 1rem;      // 16px
-  --fab-space-5: 1.25rem;   // 20px
-  --fab-space-6: 1.5rem;    // 24px
-  --fab-space-8: 2rem;      // 32px
+  --fab-space-1: 0.25rem; // 4px
+  --fab-space-2: 0.5rem; // 8px
+  --fab-space-3: 0.75rem; // 12px
+  --fab-space-4: 1rem; // 16px
+  --fab-space-5: 1.25rem; // 20px
+  --fab-space-6: 1.5rem; // 24px
+  --fab-space-8: 2rem; // 32px
 
   // ─── Opacity Primitives ─────────────────────────────────────────────────────
   --fab-opacity-disabled: 0.6;
@@ -263,9 +275,9 @@
   --fab-opacity-overlay-dark: 0.7;
 
   // ─── Typography Scale (for legacy one-offs) ──────────────────────────────
-  --fab-font-size-2xs: 0.625rem;   // 10px
-  --fab-font-size-xs: 0.6875rem;   // 11px
-  --fab-font-size-sm: 0.75rem;     // 12px
-  --fab-font-size-md: 0.8125rem;   // 13px
-  --fab-font-size-base: 0.875rem;  // 14px
+  --fab-font-size-2xs: 0.625rem; // 10px
+  --fab-font-size-xs: 0.6875rem; // 11px
+  --fab-font-size-sm: 0.75rem; // 12px
+  --fab-font-size-md: 0.8125rem; // 13px
+  --fab-font-size-base: 0.875rem; // 14px
 }

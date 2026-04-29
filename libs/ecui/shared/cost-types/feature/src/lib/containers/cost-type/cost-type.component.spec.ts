@@ -84,7 +84,7 @@ describe('CostTypeTableComponent', () => {
       get restoredCostTypeId$() {
         return of(undefined);
       },
-      
+
       clearCostTypeLoadError: () => {},
       editCostType: () => {},
       loadAllCostTypes: () => {},
@@ -121,7 +121,7 @@ describe('CostTypeTableComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         TranslocoLocaleModule,
@@ -144,7 +144,7 @@ describe('CostTypeTableComponent', () => {
         { provide: CosttypeService, useFactory: () => costTypeSerivceStub },
         provideZoneChangeDetection()
       ],
-}).compileComponents();
+    }).compileComponents();
   });
 
   beforeEach(() => {

@@ -72,6 +72,7 @@ import { CloseoutBreadcrumbResolver } from './services/closeout-breadcrumb.resol
 import { EquipmentResolverService } from './services/equipment-resolver.service';
 import { GeneralExpensesResolverService } from './services/general-expenses-resolver.service';
 import { LaborResolverService } from './services/labor-resolver.service';
+import { CostAllocationResolverService } from './services/cost-allocation-resolver.service';
 import { SubContractorsResolverService } from './services/sub-contractors-resolver.service';
 import { featureScopeFactory } from './transloco.scope';
 
@@ -261,6 +262,7 @@ export const estimateCloseoutRoutes = (menuType) => [
         },
         resolve: {
           breadcrumbData: CloseoutBreadcrumbResolver,
+          CostAllocationResolverService,
         },
       }
     ],

@@ -10,6 +10,7 @@ import { ProcurementProject } from '@hcworkspace/sxmobile/shared/model';
 import { StateRestoreService } from '@hcworkspace/sxmobile/shared/data-access';
 import { Action, Store } from '@ngrx/store';
 import { initialState, PROJECTS_FEATURE_KEY, SxmobileProjectsState } from './projects.reducer';
+import { getProjectsState } from './projects.selectors';
 
 const mockProjectsResponse = {
   items: [],
@@ -68,7 +69,7 @@ export class SxmobileProjectsEffects {
   initStateUpdate$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ProjectsActions.projectsStateUpdateInit),
-      withLatestFrom(this.store.select(PROJECTS_FEATURE_KEY)),
+      withLatestFrom(this.store.select(getProjectsState)),
       map(([_, currentState]) => {
         const restoredState = this.stateRestoreService.restoreState(currentState, initialState);
 

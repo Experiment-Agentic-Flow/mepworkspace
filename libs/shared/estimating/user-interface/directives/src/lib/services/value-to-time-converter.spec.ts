@@ -16,7 +16,7 @@ describe('ValueToTimeConverter', () => {
         default:
           return value;
       }
-    }
+    },
   };
 
   beforeEach(() => {
@@ -30,11 +30,8 @@ describe('ValueToTimeConverter', () => {
           },
         }),
       ],
-      providers: [
-        ValueToTimeConverter,
-        { provide: TranslocoService, useFactory: () => translocoService },
-      ],
-    })
+      providers: [ValueToTimeConverter, { provide: TranslocoService, useFactory: () => translocoService }],
+    });
 
     service = TestBed.inject(ValueToTimeConverter);
   });
@@ -45,13 +42,22 @@ describe('ValueToTimeConverter', () => {
 
   describe('getValueAsTime', () => {
     [
-      { value: 1.5, unit: 2, expectedTimeString: '1.500 (1 h 30 min) per 2\n0.750 (45 min) per 1' },
-      { value: 2.25, unit: 1, expectedTimeString: '2.250 (2 h 15 min) per 1' },
-      { value: 0.5, unit: 1, expectedTimeString: '0.500 (30 min) per 1' },
-      { value: 0, unit: 1, expectedTimeString: '0.000 per 1' },
-    ].forEach(testObject => {
+      {
+        value: 1.5,
+        unit: 2,
+        useUnit: true,
+        expectedTimeString: '1.500 (1 h 30 min) per 2\n0.750 (45 min) per 1',
+      },
+      { value: 2.25, unit: 1, useUnit: true, expectedTimeString: '2.250 (2 h 15 min) per 1' },
+      { value: 0.5, unit: 1, useUnit: true, expectedTimeString: '0.500 (30 min) per 1' },
+      { value: 0, unit: 1, useUnit: true, expectedTimeString: '0.000 per 1' },
+      { value: 0.5, unit: 1, useUnit: false, expectedTimeString: '0.500 (30 min)' },
+      { value: 2.25, unit: 1, useUnit: false, expectedTimeString: '2.250 (2 h 15 min)' },
+    ].forEach((testObject) => {
       it('should return a formatted tooltip string for unit > 1', () => {
-        expect(service.formatValueToHoursAndMinutes(testObject.value, testObject.unit)).toEqual(testObject.expectedTimeString);
+        expect(service.formatValueToHoursAndMinutes(testObject.value, testObject.unit, testObject.useUnit)).toEqual(
+          testObject.expectedTimeString
+        );
       });
     });
 
@@ -59,11 +65,11 @@ describe('ValueToTimeConverter', () => {
       const value = 2.25;
       const unit = 1;
       const formatValueToHoursAndMinutesSpy = jest.spyOn(service as any, 'formatValueWithTimeUnits');
-      const firstResult = service.formatValueToHoursAndMinutes(value, unit);
+      const firstResult = service.formatValueToHoursAndMinutes(value, unit, true);
       expect(formatValueToHoursAndMinutesSpy).toHaveBeenCalledTimes(1);
 
       formatValueToHoursAndMinutesSpy.mockClear();
-      const secondResult = service.formatValueToHoursAndMinutes(value, unit);
+      const secondResult = service.formatValueToHoursAndMinutes(value, unit, true);
 
       expect(firstResult).toEqual(secondResult);
       expect(formatValueToHoursAndMinutesSpy).not.toHaveBeenCalled();
@@ -75,7 +81,7 @@ describe('ValueToTimeConverter', () => {
       const number = 1.75;
       const result = (service as any).calculateValueAsTime(number);
       expect(result.hours).toBe(1);
-      expect(result.minutes).toBe(45.00);
+      expect(result.minutes).toBe(45.0);
       expect(result.value).toBe('1.750');
     });
 
@@ -83,7 +89,7 @@ describe('ValueToTimeConverter', () => {
       const number = 0;
       const result = (service as any).calculateValueAsTime(number);
       expect(result.hours).toBe(0);
-      expect(result.minutes).toBe(0.00);
+      expect(result.minutes).toBe(0.0);
       expect(result.value).toBe('0.000');
     });
 
@@ -91,15 +97,15 @@ describe('ValueToTimeConverter', () => {
       const number = 2;
       const result = (service as any).calculateValueAsTime(number);
       expect(result.hours).toBe(2);
-      expect(result.minutes).toBe(0.00);
+      expect(result.minutes).toBe(0.0);
       expect(result.value).toBe('2.000');
     });
 
-    [null, undefined, 'notNumber'].forEach(value => {
+    [null, undefined, 'notNumber'].forEach((value) => {
       it(`should handle ${value} value`, () => {
         const result = (service as any).calculateValueAsTime(value);
         expect(result.hours).toBe(0);
-        expect(result.minutes).toBe(0.00);
+        expect(result.minutes).toBe(0.0);
         expect(result.value).toBe('0.000');
       });
     });

@@ -1,0 +1,651 @@
+<div class="content-section">
+  <div class="section-title">
+    <div>
+      <h2>Tags</h2>
+      <p class="section-description">Organize and categorize workshop items with flexible tags</p>
+    </div>
+    <modus-wc-button color="primary" size="md" (buttonClick)="onCreateTag()"> Create Tag </modus-wc-button>
+  </div>
+  <div class="tags-panel">
+    <!-- Stats Cards -->
+    <div class="tags-stats">
+      <div class="stat-item">
+        <div class="stat-content">
+          <div class="stat-icon total">
+            <modus-wc-icon name="tag" decorative size="sm"></modus-wc-icon>
+          </div>
+          <div class="stat-text">
+            <span class="stat-value">{{ tags().length }}</span>
+            <span class="stat-label">Total Tags</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="stat-item">
+        <div class="stat-content">
+          <div class="stat-icon global">
+            <modus-wc-icon name="public" decorative size="sm"></modus-wc-icon>
+          </div>
+          <div class="stat-text">
+            <span class="stat-value">{{ getGlobalTagsCount() }}</span>
+            <span class="stat-label">Global Tags</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="stat-item">
+        <div class="stat-content">
+          <div class="stat-icon unused">
+            <modus-wc-icon name="remove_circle" decorative size="sm"></modus-wc-icon>
+          </div>
+          <div class="stat-text">
+            <span class="stat-value">{{ getUnusedTagsCount() }}</span>
+            <span class="stat-label">Unused Tags</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toolbar with Search, Filter, and Actions -->
+    <div class="tags-toolbar">
+      <div class="toolbar-left">
+        <modus-wc-text-input
+          class="search-box"
+          placeholder="Search tags..."
+          [value]="tagSearchQuery()"
+          (valueChange)="onTagSearchChange($event)"
+          [includeSearch]="true"
+          [includeClear]="!!tagSearchQuery()"
+          size="md"
+        >
+        </modus-wc-text-input>
+
+        <div class="custom-dropdown">
+          <modus-wc-button
+            class="filter-dropdown-trigger"
+            variant="outlined"
+            color="tertiary"
+            size="sm"
+            (buttonClick)="toggleTagCategoryDropdown()"
+          >
+            <modus-wc-icon name="category" size="sm"></modus-wc-icon>
+            {{ getTagCategoryLabel() }}
+            <modus-wc-icon [name]="showTagCategoryDropdown() ? 'expand_less' : 'expand_more'" size="sm"></modus-wc-icon>
+          </modus-wc-button>
+          @if (showTagCategoryDropdown()) {
+            <div class="dropdown-menu">
+              <div class="dropdown-item" [class.active]="categoryFilter() === 'all'" (click)="selectTagCategory('all')">
+                All Categories
+              </div>
+              @for (category of categoryOptions; track category) {
+                <div
+                  class="dropdown-item"
+                  [class.active]="categoryFilter() === category"
+                  (click)="selectTagCategory(category)"
+                >
+                  {{ formatTagCategory(category) }}
+                </div>
+              }
+            </div>
+          }
+        </div>
+
+        @if (hasActiveTagFilters()) {
+          <modus-wc-button variant="text" color="tertiary" size="sm" (buttonClick)="clearTagFilters()">
+            Clear All
+          </modus-wc-button>
+        }
+      </div>
+
+      <div class="toolbar-right">
+        <modus-wc-button variant="text" color="danger" size="sm" (buttonClick)="onCleanupUnusedTags()">
+          <modus-wc-icon name="delete_sweep" decorative size="sm" class="settings-status-icon"></modus-wc-icon>
+          Cleanup Unused
+        </modus-wc-button>
+      </div>
+    </div>
+
+    <!-- Tags by Category -->
+    @if (filteredTags().length > 0) {
+      @for (categoryGroup of groupedTags(); track categoryGroup.category) {
+        <div class="category-section">
+          <div class="category-header">
+            <h3>{{ formatTagCategory(categoryGroup.category) }}</h3>
+            <modus-wc-badge color="tertiary" size="md" variant="counter">{{
+              categoryGroup.tags.length
+            }}</modus-wc-badge>
+          </div>
+          <div class="tags-grid">
+            @for (tag of categoryGroup.tags; track tag.id) {
+              <div class="tag-card">
+                <div class="tag-header">
+                  <div class="tag-info">
+                    <div class="tag-preview">
+                      @if (!tag.tagType || tag.tagType === TagType.UserDefined) {
+                        <span class="tag-pill-preview" [style.background-color]="tag.color">
+                          {{ tag.name }}
+                        </span>
+                      } @else if (tag.tagType === TagType.Status || tag.tagType === TagType.Priority) {
+                        <span class="status-badge-preview" [style.background-color]="tag.color">
+                          {{ tag.name }}
+                        </span>
+                      } @else if (tag.tagType === TagType.Count) {
+                        <span class="count-badge-preview" [style.background-color]="tag.color">
+                          {{ tag.usageCount }}
+                        </span>
+                      } @else if (tag.tagType === TagType.Department) {
+                        <span class="department-tag" [style.--dept-color]="tag.color">
+                          <modus-wc-icon name="map_marker" size="12"></modus-wc-icon>
+                          {{ tag.name }}
+                        </span>
+                      } @else if (tag.tagType === TagType.Scope) {
+                        <span class="scope-badge" [style.border-color]="tag.color" [style.color]="tag.color">
+                          {{ tag.name }}
+                        </span>
+                      } @else if (tag.tagType === TagType.Action) {
+                        <span class="filter-chip">
+                          <modus-wc-icon name="filter_alt" size="12"></modus-wc-icon>
+                          {{ tag.name }}
+                        </span>
+                      } @else if (tag.tagType === TagType.User) {
+                        <div class="user-avatar-tag medium" [style.background-color]="tag.color">
+                          {{ tag.name.substring(0, 2).toUpperCase() }}
+                        </div>
+                      }
+                    </div>
+                    <div class="tag-name-section">
+                      <h4>{{ tag.name }}</h4>
+                      <span class="tag-category-label">{{ formatTagCategory(tag.category) }}</span>
+                    </div>
+                  </div>
+                  <div class="tag-badges-column">
+                    <fabui-usage-count-badge [count]="tag.usageCount"></fabui-usage-count-badge>
+                    <div class="tag-badges">
+                      @if (tag.scope === 'global') {
+                        <span class="scope-badge scope-global">Global</span>
+                      } @else if (tag.scope === 'workshop') {
+                        <span class="scope-badge scope-workshop">Workshop</span>
+                      } @else if (tag.scope === 'project') {
+                        <span class="scope-badge scope-project">Project</span>
+                      }
+                      @if (tag.parentTagId) {
+                        <modus-wc-badge size="md" color="tertiary" variant="counter"> Hierarchical </modus-wc-badge>
+                      }
+                    </div>
+                  </div>
+                </div>
+
+                @if (tag.description) {
+                  <p class="tag-description">{{ tag.description }}</p>
+                }
+
+                <div class="tag-applicability">
+                  <div class="applicability-label">
+                    <modus-wc-icon name="check_circle" decorative size="sm"></modus-wc-icon>
+                    <span>Applicable to:</span>
+                  </div>
+                  <div class="applicability-items">
+                    @for (entityType of tag.applicableTo; track entityType) {
+                      <modus-wc-badge color="tertiary" size="md" variant="counter">{{
+                        formatEntityType(entityType)
+                      }}</modus-wc-badge>
+                    }
+                  </div>
+                </div>
+
+                <div class="tag-metadata">
+                  <span class="metadata-item">
+                    <modus-wc-icon name="person" decorative size="sm"></modus-wc-icon>
+                    {{ tag.createdBy }}
+                  </span>
+                  <span class="metadata-item">
+                    <modus-wc-icon name="schedule" decorative size="sm"></modus-wc-icon>
+                    {{ formatDate(tag.createdAt) }}
+                  </span>
+                </div>
+
+                <div class="tag-actions">
+                  <modus-wc-button
+                    class="icon-button"
+                    variant="borderless"
+                    color="tertiary"
+                    size="xs"
+                    shape="square"
+                    aria-label="View Analytics"
+                    title="View Analytics"
+                    (buttonClick)="onViewTagAnalytics(tag)"
+                  >
+                    <modus-wc-icon name="line_graph" size="sm"></modus-wc-icon>
+                  </modus-wc-button>
+                  <modus-wc-button
+                    class="icon-button"
+                    variant="borderless"
+                    color="tertiary"
+                    size="xs"
+                    shape="square"
+                    aria-label="Edit"
+                    title="Edit"
+                    (buttonClick)="onEditTag(tag)"
+                  >
+                    <modus-wc-icon name="pencil" size="sm"></modus-wc-icon>
+                  </modus-wc-button>
+                  <modus-wc-button
+                    class="icon-button delete"
+                    variant="borderless"
+                    color="danger"
+                    size="xs"
+                    shape="square"
+                    aria-label="Delete"
+                    title="Delete"
+                    (buttonClick)="onDeleteTag(tag)"
+                  >
+                    <modus-wc-icon name="delete" size="sm"></modus-wc-icon>
+                  </modus-wc-button>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      }
+    } @else {
+      <div class="empty-state">
+        <modus-wc-icon name="local_offer" decorative size="sm"></modus-wc-icon>
+        <h3>No tags found</h3>
+        <p>
+          @if (hasActiveTagFilters()) {
+            Try adjusting your filters or search criteria
+          } @else {
+            Get started by creating your first tag
+          }
+        </p>
+        @if (!hasActiveTagFilters()) {
+          <modus-wc-button variant="solid" color="primary" size="md" (buttonClick)="onCreateTag()">
+            Create Tag
+          </modus-wc-button>
+        }
+      </div>
+    }
+  </div>
+</div>
+
+<!-- Tag Create/Edit Modal -->
+<fabui-modal
+  [visible]="showTagModal()"
+  [title]="editingTag() ? 'Edit Tag' : 'Create New Tag'"
+  width="700px"
+  (closed)="onCloseTagModal()"
+>
+  <div class="modal-body-content">
+    <div class="form-field">
+      <modus-wc-text-input
+        label="Tag Name"
+        [value]="tagModalForm().name"
+        (valueChange)="onTagFormFieldChange('name', $event.detail)"
+        placeholder="Enter tag name"
+        [required]="true"
+        [feedback]="tagValidationErrors().name ? { level: 'error', message: tagValidationErrors().name } : null"
+        size="md"
+      >
+      </modus-wc-text-input>
+    </div>
+
+    <div class="form-row form-row-two">
+      <div class="form-field">
+        <modus-wc-select
+          label="Category"
+          placeholder="Please select"
+          [options]="getCategorySelectOptions()"
+          [value]="tagModalForm().category"
+          (valueChange)="onTagFormFieldChange('category', $event.detail)"
+          [required]="true"
+          size="md"
+        >
+        </modus-wc-select>
+      </div>
+      @if (usesSemanticColors()) {
+        <div class="form-field">
+          <modus-wc-select
+            label="Color"
+            placeholder="Select semantic color"
+            [options]="getSemanticColorOptions()"
+            [value]="tagModalForm().color"
+            (valueChange)="onTagFormFieldChange('color', $event.detail)"
+            [required]="true"
+            helperText="Limited to Modus semantic colors for consistency"
+            size="md"
+          >
+          </modus-wc-select>
+        </div>
+      } @else {
+        <div class="form-field">
+          <modus-wc-input-label label-text="Color" size="md"></modus-wc-input-label>
+          <div class="color-picker-wrapper">
+            <input
+              type="color"
+              class="color-picker"
+              [value]="tagModalForm().color"
+              (change)="onTagFormFieldChange('color', $any($event.target).value)"
+            />
+            <span class="color-value">{{ tagModalForm().color }}</span>
+          </div>
+        </div>
+      }
+    </div>
+
+    <div class="form-field">
+      <modus-wc-textarea
+        label="Description (Optional)"
+        [value]="tagModalForm().description"
+        (valueChange)="onTagFormFieldChange('description', $event.detail)"
+        placeholder="Optional description"
+        [rows]="3"
+      >
+      </modus-wc-textarea>
+    </div>
+
+    <div class="form-field">
+      <modus-wc-input-label label-text="Scope" size="md"></modus-wc-input-label>
+      <div class="scope-options">
+        <div class="radio-option">
+          <modus-wc-radio
+            label="Global"
+            name="scope"
+            [value]="tagModalForm().scope === 'global'"
+            (radioClick)="onTagFormFieldChange('scope', 'global')"
+          >
+          </modus-wc-radio>
+          <small class="radio-helper">Available everywhere in the application</small>
+        </div>
+        <div class="radio-option">
+          <modus-wc-radio
+            label="Workshop"
+            name="scope"
+            [value]="tagModalForm().scope === 'workshop'"
+            (radioClick)="onTagFormFieldChange('scope', 'workshop')"
+          >
+          </modus-wc-radio>
+          <small class="radio-helper">Scoped to a specific workshop</small>
+        </div>
+        <div class="radio-option">
+          <modus-wc-radio
+            label="Project"
+            name="scope"
+            [value]="tagModalForm().scope === 'project'"
+            (radioClick)="onTagFormFieldChange('scope', 'project')"
+          >
+          </modus-wc-radio>
+          <small class="radio-helper">Scoped to a specific project</small>
+        </div>
+      </div>
+    </div>
+
+    @if (tagModalForm().scope === 'workshop') {
+      <div class="form-field">
+        <modus-wc-select
+          label="Workshop"
+          placeholder="Select a workshop..."
+          [options]="getWorkshopSelectOptions()"
+          [value]="tagModalForm().workshopId || ''"
+          (valueChange)="onWorkshopSelectChange($event.detail)"
+          [required]="true"
+          [feedback]="
+            tagValidationErrors().workshopId ? { level: 'error', message: tagValidationErrors().workshopId } : null
+          "
+          size="md"
+        >
+        </modus-wc-select>
+      </div>
+    }
+
+    @if (tagModalForm().scope === 'project') {
+      <div class="form-field">
+        <modus-wc-text-input
+          label="Project"
+          [value]="tagModalForm().projectId || ''"
+          (valueChange)="onTagFormFieldChange('projectId', $event.detail)"
+          placeholder="Enter project ID"
+          helperText="Project-scoped tags are for demo purposes"
+          [feedback]="
+            tagValidationErrors().projectId ? { level: 'error', message: tagValidationErrors().projectId } : null
+          "
+          size="md"
+        >
+        </modus-wc-text-input>
+      </div>
+    }
+
+    <div class="form-field">
+      <modus-wc-input-label label-text="Applicable To" size="md"></modus-wc-input-label>
+      <p class="field-helper-text">Select which entity types can use this tag</p>
+      @if (tagValidationErrors().applicableTo) {
+        <span class="field-error">{{ tagValidationErrors().applicableTo }}</span>
+      }
+      <div class="checkbox-grid">
+        @for (entityType of entityTypeOptions; track entityType) {
+          <label class="checkbox-option">
+            <modus-wc-checkbox
+              [attr.checked]="isEntityTypeSelected(entityType) ? true : null"
+              (checkboxClick)="toggleEntityTypeApplicability(entityType)"
+            >
+            </modus-wc-checkbox>
+            <span class="checkbox-label">{{ formatEntityType(entityType) }}</span>
+          </label>
+        }
+      </div>
+    </div>
+
+    @if (getAvailableParentTags().length > 0) {
+      <div class="form-field">
+        <modus-wc-input-label label-text="Parent Tag (Optional)" size="md"></modus-wc-input-label>
+        <p class="field-helper-text">Create a hierarchical relationship with another tag</p>
+        <modus-wc-select
+          placeholder="None (top-level tag)"
+          [options]="getParentTagSelectOptions()"
+          [value]="tagModalForm().parentTagId || ''"
+          (valueChange)="onParentTagSelectChange($event.detail)"
+          size="md"
+        >
+        </modus-wc-select>
+      </div>
+    }
+
+    <div class="tag-preview-section">
+      <modus-wc-input-label label-text="Preview" size="md"></modus-wc-input-label>
+      <p class="field-helper-text">How your tag will appear</p>
+      <div class="tag-preview-showcase">
+        @if (getCurrentTagType() === TagType.UserDefined) {
+          <span class="tag-pill-preview" [style.background-color]="tagModalForm().color">
+            {{ tagModalForm().name || 'Tag Name' }}
+          </span>
+        } @else if (getCurrentTagType() === TagType.Status || getCurrentTagType() === TagType.Priority) {
+          <span class="status-badge-preview" [style.background-color]="tagModalForm().color">
+            {{ tagModalForm().name || 'Tag Name' }}
+          </span>
+        } @else if (getCurrentTagType() === TagType.Count) {
+          <span class="count-badge-preview" [style.background-color]="tagModalForm().color">
+            {{ tagModalForm().name || '0' }}
+          </span>
+        } @else if (getCurrentTagType() === TagType.Department) {
+          <span class="department-tag" [style.--dept-color]="tagModalForm().color">
+            <modus-wc-icon name="map_marker" size="12"></modus-wc-icon>
+            {{ tagModalForm().name || 'Department' }}
+          </span>
+        } @else if (getCurrentTagType() === TagType.Action) {
+          <span class="filter-chip">
+            <modus-wc-icon name="filter_alt" size="12"></modus-wc-icon>
+            {{ tagModalForm().name || 'Filter' }}
+            <modus-wc-icon name="close" size="12"></modus-wc-icon>
+          </span>
+        } @else if (getCurrentTagType() === TagType.Scope) {
+          <span class="scope-badge" [style.border-color]="tagModalForm().color" [style.color]="tagModalForm().color">
+            {{ tagModalForm().name || 'Scope' }}
+          </span>
+        } @else if (getCurrentTagType() === TagType.User) {
+          <div class="user-avatar-tag medium" [style.background-color]="tagModalForm().color">
+            {{ (tagModalForm().name || 'UN').substring(0, 2).toUpperCase() }}
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+
+  <modus-wc-button footer color="secondary" size="sm" (buttonClick)="onCloseTagModal()"> Cancel </modus-wc-button>
+  <modus-wc-button footer color="primary" size="sm" (buttonClick)="onSaveTag()">
+    {{ editingTag() ? 'Update Tag' : 'Create Tag' }}
+  </modus-wc-button>
+</fabui-modal>
+
+<!-- Tag Analytics Modal -->
+@if (showTagAnalytics() && selectedTagForAnalytics()) {
+  <fabui-modal
+    [visible]="showTagAnalytics()"
+    [title]="'Tag Analytics: ' + selectedTagForAnalytics()!.name"
+    width="800px"
+    (closed)="onCloseTagAnalytics()"
+  >
+    <div class="modal-content tag-analytics-modal">
+      @if (selectedTagForAnalytics(); as tag) {
+        <div class="analytics-section">
+          <div class="analytics-header">
+            <div class="tag-color-large" [style.background-color]="tag.color"></div>
+            <div class="tag-summary-info">
+              <h3>{{ tag.name }}</h3>
+              <div class="tag-meta-badges">
+                <modus-wc-badge size="md" [color]="getTagScopeColor(tag)">
+                  {{ getTagScopeLabel(tag) }}
+                </modus-wc-badge>
+                <modus-wc-badge size="md" color="secondary">
+                  {{ tag.category }}
+                </modus-wc-badge>
+              </div>
+            </div>
+          </div>
+          @if (tag.description) {
+            <p class="tag-description-analytics">{{ tag.description }}</p>
+          }
+        </div>
+
+        <div class="analytics-section">
+          <h4 class="analytics-section-title">
+            <modus-wc-icon name="bar_chart" decorative size="md"></modus-wc-icon>
+            Usage Statistics
+          </h4>
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-value">{{ tag.usageCount }}</div>
+              <div class="stat-label">Total Uses</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value">{{ tag.applicableTo.length }}</div>
+              <div class="stat-label">Entity Types</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value">
+                @if (tag.lastUsedAt) {
+                  {{ formatDate(tag.lastUsedAt) }}
+                } @else {
+                  Never
+                }
+              </div>
+              <div class="stat-label">Last Used</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value">{{ formatDate(tag.createdAt) }}</div>
+              <div class="stat-label">Created</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="analytics-section">
+          <h4 class="analytics-section-title">
+            <modus-wc-icon name="category" decorative size="md"></modus-wc-icon>
+            Applicable To
+          </h4>
+          <div class="entity-type-list">
+            @for (entityType of tag.applicableTo; track entityType) {
+              <div class="entity-type-item">
+                <modus-wc-icon name="check_circle" decorative size="sm"></modus-wc-icon>
+                <span>{{ formatEntityType(entityType) }}</span>
+              </div>
+            }
+          </div>
+        </div>
+
+        @if (tag.parentTagId) {
+          <div class="analytics-section">
+            <h4 class="analytics-section-title">
+              <modus-wc-icon name="account_tree" decorative size="md"></modus-wc-icon>
+              Hierarchy
+            </h4>
+            <div class="hierarchy-info">
+              @if (getTagById(tag.parentTagId); as parentTag) {
+                <div class="parent-tag-display">
+                  <span class="hierarchy-label">Parent:</span>
+                  <span class="tag-preview-chip" [style.border-left-color]="parentTag.color">
+                    {{ parentTag.name }}
+                  </span>
+                </div>
+              }
+            </div>
+          </div>
+        }
+
+        <div class="analytics-section">
+          <h4 class="analytics-section-title">
+            <modus-wc-icon name="local_offer" decorative size="sm"></modus-wc-icon>
+            Related Tags ({{ tag.category }})
+          </h4>
+          <div class="related-tags">
+            @for (relatedTag of getRelatedTags(tag); track relatedTag.id) {
+              <span class="tag-preview-chip" [style.border-left-color]="relatedTag.color">
+                {{ relatedTag.name }}
+                <small>({{ relatedTag.usageCount }} uses)</small>
+              </span>
+            }
+          </div>
+        </div>
+
+        <div class="analytics-section">
+          <h4 class="analytics-section-title">
+            <modus-wc-icon name="info" decorative size="sm"></modus-wc-icon>
+            Metadata
+          </h4>
+          <div class="metadata-grid">
+            <div class="metadata-row">
+              <span class="metadata-key">Created By:</span>
+              <span class="metadata-value">{{ tag.createdBy }}</span>
+            </div>
+            <div class="metadata-row">
+              <span class="metadata-key">Created:</span>
+              <span class="metadata-value">{{ formatDate(tag.createdAt) }}</span>
+            </div>
+            <div class="metadata-row">
+              <span class="metadata-key">Last Updated:</span>
+              <span class="metadata-value">{{ formatDate(tag.updatedAt) }}</span>
+            </div>
+            <div class="metadata-row">
+              <span class="metadata-key">Color:</span>
+              <span class="metadata-value">
+                <span class="color-swatch" [style.background-color]="tag.color"></span>
+                {{ tag.color }}
+              </span>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+
+    <div slot="footer" class="modal-footer">
+      <modus-wc-button variant="outlined" color="secondary" (buttonClick)="onCloseTagAnalytics()">
+        Close
+      </modus-wc-button>
+      <modus-wc-button
+        variant="fill"
+        color="primary"
+        (buttonClick)="onEditTag(selectedTagForAnalytics()!); onCloseTagAnalytics()"
+      >
+        Edit Tag
+      </modus-wc-button>
+    </div>
+  </fabui-modal>
+}

@@ -1,20 +1,21 @@
 import {
+  ChangeDetectionStrategy,
   Component,
   ElementRef,
-  EventEmitter,
-  Input,
+  input,
+  output,
   OnDestroy,
   OnInit,
-  Output,
   signal,
   ViewChild,
   inject,
+  Inject,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { FABUI_DESIGN_3D_VIEWER_REMOTE_URL } from '@hcworkspace/fabui-design/shared/util';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { Subject, filter, takeUntil } from 'rxjs';
-import { environment } from 'apps/fabui-design/src/environments/environment';
 
 // ---------------------------------------------------------------------------
 // PostMessage protocol types (mirror of fab-viewer-host's protocol)
@@ -23,7 +24,7 @@ import { environment } from 'apps/fabui-design/src/environments/environment';
 /** Entity data from connectivity index scan (iframe -> parent). */
 export interface ConnectivityEntityData {
   entityId: number;
-  properties: any[];
+  properties: unknown[];
   bounds: { min: { x: number; y: number; z: number }; max: { x: number; y: number; z: number } } | null;
 }
 
@@ -81,24 +82,25 @@ interface Fab3dInboundMessage {
   standalone: true,
   imports: [CommonModule],
   templateUrl: './fab-viewer-iframe.component.html',
-  styleUrls: ['./fab-viewer-iframe.component.scss']
+  styleUrls: ['./fab-viewer-iframe.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FabViewerIframeComponent implements OnInit, OnDestroy {
   @ViewChild('viewerIframe', { static: false })
   iframeRef!: ElementRef<HTMLIFrameElement>;
 
   /** Whether the iframe has signaled fab3d:ready. */
-  @Input() initialTheme?: string;
-  @Input() initialProjectUnit?: string;
+  initialTheme = input<string | undefined>(undefined);
+  initialProjectUnit = input<string | undefined>(undefined);
 
   // Events emitted to the parent viewer-3d component
-  @Output() selectionChanged = new EventEmitter<string[]>();
-  @Output() modelLoaded = new EventEmitter<string>();
-  @Output() modelError = new EventEmitter<{ modelId: string; error: string }>();
-  @Output() loadingProgress = new EventEmitter<{ modelId: string; progress: number }>();
-  @Output() viewerReady = new EventEmitter<void>();
+  selectionChanged = output<string[]>();
+  modelLoaded = output<string>();
+  modelError = output<{ modelId: string; error: string }>();
+  loadingProgress = output<{ modelId: string; progress: number }>();
+  viewerReady = output<void>();
 
-  readonly remoteUrl = environment.fab3dViewerRemoteUrl ?? 'http://localhost:4202';
+  readonly remoteUrl: string;
   readonly state = signal<'loading' | 'ready' | 'error'>('loading');
 
   safeSrc: SafeResourceUrl | null = null;
@@ -117,6 +119,10 @@ export class FabViewerIframeComponent implements OnInit, OnDestroy {
     string,
     { resolve: (result: ConnectivityIndexResult) => void; reject: (err: Error) => void }
   >();
+
+  constructor(@Inject(FABUI_DESIGN_3D_VIEWER_REMOTE_URL) remoteUrl: string) {
+    this.remoteUrl = remoteUrl || 'http://localhost:4202';
+  }
 
   async ngOnInit(): Promise<void> {
     // Subscribe to token stream so we can forward to the iframe
@@ -143,7 +149,6 @@ export class FabViewerIframeComponent implements OnInit, OnDestroy {
       this.state.set('ready');
       window.addEventListener('message', this.messageHandler);
     } catch {
-      console.error('[FabViewerIframe] Remote unreachable:', this.remoteUrl);
       this.state.set('error');
     }
   }
@@ -190,7 +195,7 @@ export class FabViewerIframeComponent implements OnInit, OnDestroy {
 
   /** Fit the camera to the current selection. */
   fitToSelection(): void {
-    this.sendToIframe({ type: 'fab3d:fitToView', fitToSelection: true } as any);
+    this.sendToIframe({ type: 'fab3d:fitToView', fitToSelection: true });
   }
 
   /** Apply model-level visual overrides (opacity, selectability). */
@@ -218,18 +223,14 @@ export class FabViewerIframeComponent implements OnInit, OnDestroy {
    * Colorize specific entities in the 3D viewer with custom material properties.
    * Each entry targets a model and its entity IDs with color/opacity overrides.
    */
-  colorizeElements(
-    entries: { modelId: string; entityIds: number[]; color?: string; opacity?: number }[]
-  ): void {
+  colorizeElements(entries: { modelId: string; entityIds: number[]; color?: string; opacity?: number }[]): void {
     this.sendToIframe({ type: 'fab3d:colorizeElements', entries });
   }
 
   /**
    * Reset custom materials on specific entities back to their original appearance.
    */
-  resetElementColors(
-    entries: { modelId: string; entityIds: number[] }[]
-  ): void {
+  resetElementColors(entries: { modelId: string; entityIds: number[] }[]): void {
     this.sendToIframe({ type: 'fab3d:resetElementColors', entries });
   }
 
@@ -293,18 +294,19 @@ export class FabViewerIframeComponent implements OnInit, OnDestroy {
 
     switch (data.type) {
       case 'fab3d:ready':
-        console.info('[FabViewerIframe] Iframe ready.');
         this.iframeReady = true;
         // Send auth token
         if (this.currentToken) {
           this.sendToIframeImmediate({ type: 'fab3d:auth', authToken: this.currentToken });
         }
         // Send initial settings if provided
-        if (this.initialTheme || this.initialProjectUnit) {
+        const theme = this.initialTheme();
+        const projectUnit = this.initialProjectUnit();
+        if (theme || projectUnit) {
           this.sendToIframeImmediate({
             type: 'fab3d:settings',
-            theme: this.initialTheme,
-            projectUnit: this.initialProjectUnit,
+            theme,
+            projectUnit,
           });
         }
         // Drain pending queue

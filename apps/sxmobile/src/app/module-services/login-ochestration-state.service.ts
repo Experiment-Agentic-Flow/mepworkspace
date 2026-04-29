@@ -14,9 +14,9 @@ export class LoginOrchestrationStateService extends StateService {
   subscriptionIdSKU$: Observable<string>;
 
   constructor(
-    private customerFacade: CustomerFacade,
-    private appSettingsFacade: ApplicationSettingsFacade,
-    private licenseFacade: LicenseFacade
+    private readonly customerFacade: CustomerFacade,
+    private readonly appSettingsFacade: ApplicationSettingsFacade,
+    private readonly licenseFacade: LicenseFacade
   ) {
     super();
     this.customer$ = this.customerFacade.customer$;

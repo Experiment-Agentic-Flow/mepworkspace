@@ -2,7 +2,8 @@
   [expanded]="isExpanded()"
   [bordered]="true"
   collapseId="selection-section"
-  (expandedChange)="onCollapseExpandedChange($event)">
+  (expandedChange)="onCollapseExpandedChange($event)"
+>
   <!-- Custom Header -->
   <div slot="header" class="selection-header-content">
     <div class="header-left">
@@ -14,101 +15,89 @@
         </modus-wc-badge>
       }
     </div>
-    <div class="header-actions" (click)="$event.stopPropagation()">
-    </div>
+    <div class="header-actions" (click)="$event.stopPropagation()"></div>
   </div>
 
   <!-- Content -->
   <div slot="content" class="selection-content">
-      @if (selectedCount() === 0) {
-        <div class="empty-selection">
+    @if (selectedCount() === 0) {
+      <div class="empty-selection">
+        <div class="empty-icon-wrapper">
           <modus-wc-icon name="cursor" decorative size="lg"></modus-wc-icon>
-          <p>No elements selected</p>
-          <span class="hint">Click elements in the 3D viewer to select them</span>
         </div>
-      } @else {
-        <!-- Preview Stats -->
-        @if (preview()) {
-          <div class="preview-stats">
+        <p>Select parts in the 3D viewer</p>
+        <span class="hint">Click on elements to add them to this assembly</span>
+      </div>
+    } @else {
+      <!-- Preview Stats -->
+      @if (preview()) {
+        <div class="preview-stats">
+          <div class="stat">
+            <span class="stat-value">{{ preview()?.elementCount }}</span>
+            <span class="stat-label">Parts</span>
+          </div>
+          @if (preview()?.estimatedWeight) {
             <div class="stat">
-              <span class="stat-value">{{ preview()?.elementCount }}</span>
-              <span class="stat-label">Parts</span>
+              <span class="stat-value">{{ formatWeight(preview()?.estimatedWeight) }}</span>
+              <span class="stat-label">Est. Weight</span>
             </div>
-            @if (preview()?.estimatedWeight) {
-              <div class="stat">
-                <span class="stat-value">{{ formatWeight(preview()?.estimatedWeight) }}</span>
-                <span class="stat-label">Est. Weight</span>
-              </div>
-            }
-            @if (preview()?.dimensions) {
-              <div class="stat">
-                <span class="stat-value">{{ formatDimensions(preview()?.dimensions) }}</span>
-                <span class="stat-label">Size</span>
-              </div>
-            }
-          </div>
-        }
-
-        <!-- Element List -->
-        <div class="element-list">
-          <div class="list-header">
-            <span class="list-title">Selected Elements</span>
-            <div class="list-actions">
-              <modus-wc-button
-                variant="borderless"
-                color="primary"
-                size="xs"
-                (buttonClick)="selectAllRequested.emit()">
-                Select All
-              </modus-wc-button>
-              <modus-wc-button
-                variant="borderless"
-                color="secondary"
-                size="xs"
-                (buttonClick)="deselectAllRequested.emit()">
-                Deselect All
-              </modus-wc-button>
+          }
+          @if (preview()?.dimensions) {
+            <div class="stat">
+              <span class="stat-value">{{ formatDimensions(preview()?.dimensions) }}</span>
+              <span class="stat-label">Size</span>
             </div>
-          </div>
-          <div class="element-items" [style.max-height]="elementListMaxHeight()" [attr.data-count]="selectedCount()">
-            @for (element of elements(); track element.id) {
-              <div class="element-item" [class.checked]="element.checked">
-                <modus-wc-checkbox
-                  [value]="element.checked"
-                  (checkboxClick)="onElementToggle(element)">
-                </modus-wc-checkbox>
-                <div class="element-info">
-                  <span class="element-id">{{ element.externalId || element.id }}</span>
-                  @if (element.type) {
-                    <span class="element-type">{{ element.type }}</span>
-                  }
-                </div>
-              </div>
-            }
-          </div>
-        </div>
-
-        <!-- Add More Button -->
-        <div class="add-more-section">
-          <modus-wc-button
-            variant="outlined"
-            color="primary"
-            size="sm"
-            [class.active]="isAddingMore()"
-            (buttonClick)="onAddMoreClick()">
-            <modus-wc-icon [name]="isAddingMore() ? 'check' : 'add'" decorative size="sm"></modus-wc-icon>
-            {{ isAddingMore() ? 'Click elements to add' : 'Add More Elements' }}
-          </modus-wc-button>
-          @if (isAddingMore()) {
-            <modus-wc-button
-              variant="borderless"
-              color="secondary"
-              size="sm"
-              (buttonClick)="cancelAddMore()">
-              Done
-            </modus-wc-button>
           }
         </div>
       }
-    </div>
+
+      <!-- Element List -->
+      <div class="element-list">
+        <div class="list-header">
+          <span class="list-title">Selected Elements</span>
+        </div>
+        <div class="element-items" [style.max-height]="elementListMaxHeight()" [attr.data-count]="selectedCount()">
+          @for (element of elements(); track element.id) {
+            <div class="element-item">
+              <div class="element-info">
+                <!-- Primary: description when available, otherwise part type -->
+                <div class="element-line-primary">
+                  @if (element.description) {
+                    <span class="element-description">{{ element.description }}</span>
+                  } @else {
+                    <span class="element-description element-description--fallback">{{ element.partTypeLabel }}</span>
+                  }
+                </div>
+                <!-- Secondary: type tag + short id -->
+                <div class="element-line-meta">
+                  <span class="element-type-tag">{{ element.partTypeLabel }}</span>
+                  <span class="element-sep">·</span>
+                  <span class="element-id">{{ shortId(element.externalId || element.id) }}</span>
+                </div>
+                <!-- Tertiary: material chip + length -->
+                <div class="element-line-secondary">
+                  @if (element.corsaMaterial) {
+                    <span class="element-material-chip">{{ element.corsaMaterial }}</span>
+                  } @else if (element.rawMaterial) {
+                    <span class="element-material-chip element-material-chip--raw">{{ element.rawMaterial }}</span>
+                  }
+                  @if (element.lengthLabel) {
+                    <span class="element-length">{{ element.lengthLabel }}</span>
+                  }
+                </div>
+              </div>
+              <button
+                class="element-remove-btn"
+                type="button"
+                aria-label="Remove element"
+                (click)="onRemoveElement(element)"
+              >
+                <modus-wc-icon name="close" decorative size="xs"></modus-wc-icon>
+              </button>
+            </div>
+          }
+        </div>
+      </div>
+    }
+  </div>
 </modus-wc-collapse>

@@ -1,0 +1,9 @@
+{
+  "name": "fabui-shared-picklist-model",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/fabui/shared/picklist/model/src",
+  "prefix": "fabui",
+  "projectType": "library",
+  "tags": ["domain:fabui", "type:model", "scope:fabui-shared-picklist"],
+  "targets": {}
+}

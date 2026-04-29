@@ -1,6 +1,11 @@
 import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Annotation, CircleStyle } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  Annotation,
+  AnnotationGroupType,
+  AnnotationType,
+  CircleStyle,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { SymbolPointContextType } from '@hcworkspace/shared/estimating/symbol-points/model';
 import { TranslocoService } from '@jsverse/transloco';
@@ -86,10 +91,32 @@ export class SymbolPointSelectorComponent implements OnChanges {
       });
   }
 
+  private readonly circleStyleFilter = (annotation: Annotation): boolean => {
+    return (
+      'circleStyle' in annotation &&
+      [
+        AnnotationGroupType.manualCountTakeoff,
+        AnnotationGroupType.autoCountTakeoff,
+        AnnotationGroupType.lengthTakeoff,
+        AnnotationGroupType.arrow,
+      ].includes(annotation.groupType) &&
+      annotation.type === AnnotationType.circle
+    );
+  };
+
   ngOnChanges(changes: SimpleChanges): void {
     if (changes?.selectedAnnotations?.currentValue) {
-      const allSelectedAnnotations: Annotation[] = changes.selectedAnnotations.currentValue;
+      const allSelectedAnnotations: Annotation[] = changes.selectedAnnotations.currentValue.filter(
+        this.circleStyleFilter
+      );
+
       const selectedAnnotation = allSelectedAnnotations[0];
+
+      if (!selectedAnnotation) {
+        this.selectedPointStyle = null;
+        return;
+      }
+
       this.areDifferentValuesForCircleStyle = allSelectedAnnotations.some(
         (annotation) =>
           'circleStyle' in annotation &&

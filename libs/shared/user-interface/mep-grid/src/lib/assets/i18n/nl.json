@@ -27,5 +27,12 @@
     "lessThanOrEqual": "Kleiner dan of gelijk aan",
     "greaterThanOrEqual": "Groter dan of gelijk aan",
     "between": "Tussen"
+  },
+  "contextMenu": {
+    "sortAscending": "Sorteren oplopend",
+    "sortDescending": "Sorteren aflopend",
+    "clearSorting": "Sortering wissen",
+    "fitContent": "Auto aanpassen ",
+    "fitContentAllColumns": "Auto aanpassen (alle kolommen)"
   }
 }

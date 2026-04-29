@@ -6,51 +6,51 @@
   align-items: center;
   gap: 4px;
   padding: 6px;
-  background: var(--modus-wc-color-base-100, #fff);
-  border: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+  background: var(--fab-color-surface-primary);
+  border: 1px solid var(--fab-color-border-default, #e0e1e9);
   position: absolute;
   z-index: 100;
   box-sizing: border-box;
-  
+
   // Orientation
   &.orientation-horizontal {
     flex-direction: row;
   }
-  
+
   &.orientation-vertical {
     flex-direction: column;
   }
-  
+
   // Rounded corners
   &.rounded {
     border-radius: 8px;
   }
-  
+
   // Elevation/shadow
   &.elevated {
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    box-shadow: var(--fab-shadow-lg);
   }
-  
+
   // Compact mode
   &.compact {
     padding: 4px;
     gap: 2px;
-    
+
     .toolbar-item {
       padding: 4px;
       min-width: 28px;
       min-height: 28px;
     }
-    
+
     .toolbar-divider {
       margin: 0 2px;
-      
+
       &.orientation-vertical {
         margin: 2px 0;
       }
     }
   }
-  
+
   // With labels mode
   &.with-labels {
     .toolbar-item {
@@ -58,123 +58,123 @@
       gap: 2px;
       padding: 6px 10px;
     }
-    
+
     .item-label {
       font-size: 10px;
       line-height: 1.2;
-      color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+      color: var(--fab-color-text-secondary, #6a6e79);
       white-space: nowrap;
     }
   }
-  
+
   // Draggable cursor
   &.draggable {
     cursor: grab;
-    
+
     &:active,
     &.dragging {
       cursor: grabbing;
     }
   }
-  
+
   // Dragging state
   &.dragging {
     opacity: 0.9;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    box-shadow: var(--fab-shadow-xl);
   }
-  
+
   // Background variants
   &.variant-white {
-    background: var(--modus-wc-color-base-100, #fff);
+    background: var(--fab-color-surface-primary);
   }
-  
+
   &.variant-light-gray {
-    background: var(--modus-wc-color-base-100, #fff); // Same as stat-card-wrapper
-    border-color: var(--modus-wc-color-base-300, #b7b9c3);
-    
+    background: var(--fab-color-surface-primary); // Same as stat-card-wrapper
+    border-color: var(--fab-color-border-default, #b7b9c3);
+
     .toolbar-item {
-      color: var(--modus-wc-color-base-content, #252a2e);
-      
+      color: var(--fab-color-text-primary, #252a2e);
+
       &:hover:not(.disabled) {
-        background-color: var(--modus-wc-color-base-200, #f1f1f6);
+        background-color: var(--fab-color-surface-secondary, #f1f1f6);
       }
-      
+
       &:active:not(.disabled) {
-        background-color: var(--modus-wc-color-base-300, #e0e1e9);
+        background-color: var(--fab-color-border-default, #e0e1e9);
       }
-      
+
       &.active {
-        background-color: var(--modus-wc-color-primary-light, #e8f4fc);
-        color: var(--modus-wc-color-primary, #0063a3);
-        
+        background-color: var(--fab-color-interactive-pale, #e8f4fc);
+        color: var(--fab-color-interactive-primary);
+
         &:hover {
-          background-color: var(--modus-wc-color-primary-light-hover, #d1e9f7);
+          background-color: var(--fab-color-selection, #d1e9f7);
         }
       }
-      
+
       &.disabled {
-        color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+        color: var(--fab-color-text-secondary, #6a6e79);
         opacity: 0.5;
       }
     }
-    
+
     .toolbar-divider {
-      background-color: var(--modus-wc-color-base-300, #e0e1e9);
+      background-color: var(--fab-color-border-default, #e0e1e9);
     }
-    
+
     .item-label {
-      color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+      color: var(--fab-color-text-secondary, #6a6e79);
     }
   }
-  
+
   &.variant-gray {
-    background: var(--modus-wc-color-base-200, #f1f1f6);
+    background: var(--fab-color-surface-secondary, #f1f1f6);
   }
-  
+
   &.variant-light-blue {
-    background: #f0f7fc;
-    border-color: #d6e8f5;
+    background: var(--fab-color-interactive-pale);
+    border-color: var(--fab-color-border-default);
   }
-  
+
   &.variant-blue {
-    background: #fff; // White in light mode
-    border-color: var(--modus-wc-color-base-300, #e0e1e9);
-    
+    background: var(--fab-color-surface-primary);
+    border-color: var(--fab-color-border-default, #e0e1e9);
+
     .toolbar-item {
-      color: var(--modus-wc-color-base-content, #252a2e);
-      
+      color: var(--fab-color-text-primary, #252a2e);
+
       &:hover:not(.disabled) {
-        background-color: var(--modus-wc-color-base-200, #f1f1f6);
+        background-color: var(--fab-color-surface-secondary, #f1f1f6);
       }
-      
+
       &:active:not(.disabled) {
-        background-color: var(--modus-wc-color-base-300, #e0e1e9);
+        background-color: var(--fab-color-border-default, #e0e1e9);
       }
-      
+
       &.active {
-        background-color: var(--modus-wc-color-primary-light, #e8f4fc);
-        color: var(--modus-wc-color-primary, #0063a3);
-        
+        background-color: var(--fab-color-interactive-pale, #e8f4fc);
+        color: var(--fab-color-interactive-primary);
+
         &:hover {
-          background-color: var(--modus-wc-color-primary-light-hover, #d1e9f7);
+          background-color: var(--fab-color-selection, #d1e9f7);
         }
       }
-      
+
       &.disabled {
-        color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+        color: var(--fab-color-text-secondary, #6a6e79);
         opacity: 0.5;
       }
     }
-    
+
     .toolbar-divider {
-      background-color: var(--modus-wc-color-base-300, #e0e1e9);
+      background-color: var(--fab-color-border-default, #e0e1e9);
     }
-    
+
     .item-label {
-      color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+      color: var(--fab-color-text-secondary, #6a6e79);
     }
   }
-  
+
   // Docked mode - attached to edge of container
   &.docked {
     position: absolute;
@@ -182,46 +182,46 @@
     border-radius: 0;
     box-shadow: none;
     z-index: 10;
-    
+
     // Docked to LEFT edge (left-center or custom position with x=0)
     &.position-left-center,
     &.position-custom.orientation-vertical {
       border-radius: 0 8px 8px 0 !important; // Round only right side
       padding: 6px 6px 6px 6px !important; // Add padding on left side for spacing from edge
-      border-top: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
-      border-right: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
-      border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+      border-top: 1px solid var(--fab-color-border-default, #e0e1e9);
+      border-right: 1px solid var(--fab-color-border-default, #e0e1e9);
+      border-bottom: 1px solid var(--fab-color-border-default, #e0e1e9);
     }
-    
+
     // Docked to RIGHT edge
     &.position-right-center {
       border-radius: 8px 0 0 8px !important; // Round only left side
       padding: 6px 6px 6px 6px !important; // Add padding on right side for spacing from edge
-      border-top: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
-      border-left: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
-      border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+      border-top: 1px solid var(--fab-color-border-default, #e0e1e9);
+      border-left: 1px solid var(--fab-color-border-default, #e0e1e9);
+      border-bottom: 1px solid var(--fab-color-border-default, #e0e1e9);
     }
-    
+
     // Docked to TOP edge (any top position)
     &.position-top-left,
     &.position-top-center,
     &.position-top-right {
       border-radius: 0 0 8px 8px !important; // Round only bottom side
       padding: 6px 6px 6px 6px !important; // Add padding on top for spacing from edge
-      border-left: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
-      border-right: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
-      border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+      border-left: 1px solid var(--fab-color-border-default, #e0e1e9);
+      border-right: 1px solid var(--fab-color-border-default, #e0e1e9);
+      border-bottom: 1px solid var(--fab-color-border-default, #e0e1e9);
     }
-    
+
     // Docked to BOTTOM edge
     &.position-bottom-left,
     &.position-bottom-center,
     &.position-bottom-right {
       border-radius: 8px 8px 0 0 !important; // Round only top side
       padding: 6px 6px 6px 6px !important; // Add padding on bottom for spacing from edge
-      border-top: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
-      border-left: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
-      border-right: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+      border-top: 1px solid var(--fab-color-border-default, #e0e1e9);
+      border-left: 1px solid var(--fab-color-border-default, #e0e1e9);
+      border-right: 1px solid var(--fab-color-border-default, #e0e1e9);
     }
   }
 }
@@ -237,38 +237,38 @@
   border-radius: 4px;
   cursor: pointer;
   transition: background-color 0.15s ease, color 0.15s ease;
-  color: var(--modus-wc-color-base-content, #252a2e);
+  color: var(--fab-color-text-primary, #252a2e);
   background: transparent;
   border: none;
   outline: none;
-  
+
   &:hover:not(.disabled) {
-    background-color: var(--modus-wc-color-base-200, #f1f1f6);
+    background-color: var(--fab-color-surface-secondary, #f1f1f6);
   }
-  
+
   &:focus-visible {
-    box-shadow: 0 0 0 2px var(--modus-focus-ring, #0063a3);
+    box-shadow: 0 0 0 2px var(--fab-color-interactive-primary);
   }
-  
+
   &:active:not(.disabled) {
-    background-color: var(--modus-wc-color-base-300, #e0e1e9);
+    background-color: var(--fab-color-border-default, #e0e1e9);
   }
-  
+
   &.active {
-    background-color: var(--modus-wc-color-primary-light, #e8f4fc);
-    color: var(--modus-wc-color-primary, #0063a3);
-    
+    background-color: var(--fab-color-interactive-pale, #e8f4fc);
+    color: var(--fab-color-interactive-primary);
+
     &:hover {
-      background-color: var(--modus-wc-color-primary-light-hover, #d1e9f7);
+      background-color: var(--fab-color-selection, #d1e9f7);
     }
   }
-  
+
   &.disabled {
     opacity: 0.5;
     cursor: not-allowed;
     pointer-events: none;
   }
-  
+
   modus-wc-icon {
     display: flex;
     align-items: center;
@@ -278,13 +278,13 @@
 
 // Common styles for toolbar items (both button and div)
 .toolbar-item {
-  
+
   .icon-wrapper {
     position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
-    
+
     &.filter-has-active::after {
       content: '';
       position: absolute;
@@ -292,14 +292,14 @@
       right: -2px;
       width: 8px;
       height: 8px;
-      background-color: var(--modus-wc-color-success, #1e8e5e);
+      background-color: var(--fab-color-status-success, #1e8e5e);
       border-radius: 50%;
-      border: 0.5px solid var(--modus-wc-color-base-100, #fff);
+      border: 0.5px solid var(--fab-color-surface-primary);
       z-index: 2;
       pointer-events: none;
     }
   }
-  
+
   .toolbar-badge {
     position: absolute;
     top: -4px;
@@ -307,8 +307,8 @@
     min-width: 16px;
     height: 16px;
     padding: 0 4px;
-    background-color: var(--modus-wc-color-primary, #0063a3);
-    color: var(--modus-wc-color-base-100, #fff);
+    background-color: var(--fab-color-interactive-primary);
+    color: var(--fab-color-surface-primary);
     border-radius: 8px;
     font-size: 10px;
     font-weight: 600;
@@ -319,17 +319,17 @@
     justify-content: center;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
     z-index: 1;
-    
+
     // Ensure badge is visible even when item is active
     .toolbar-item.active & {
-      background-color: var(--modus-wc-color-primary-dark, #004d7a);
+      background-color: var(--fab-color-interactive-active, #004d7a);
     }
   }
-  
+
   // Filter indicator dot (green circle) - shown when filters are active
   .toolbar-item.filter-has-active {
     position: relative;
-    
+
     &::after {
       content: '';
       position: absolute;
@@ -337,9 +337,9 @@
       right: 4px;
       width: 8px;
       height: 8px;
-      background-color: var(--modus-wc-color-success, #1e8e5e);
+      background-color: var(--fab-color-status-success, #1e8e5e);
       border-radius: 50%;
-      border: 0.5px solid var(--modus-wc-color-base-100, #fff);
+      border: 0.5px solid var(--fab-color-surface-primary);
       z-index: 2;
     }
   }
@@ -348,7 +348,7 @@
 .toolbar-divider {
   width: 1px;
   height: 20px;
-  background-color: var(--modus-wc-color-base-300, #e0e1e9);
+  background-color: var(--fab-color-border-default, #e0e1e9);
   margin: 0 4px;
   flex-shrink: 0;
 }
@@ -378,13 +378,13 @@
   transition: transform 0.2s ease, opacity 0.2s ease;
   pointer-events: auto; // Ensure clicks work
   border: none !important; // Remove border for cleaner FAB look
-  
+
   // Override compact mode padding
   &.compact {
     padding: 6px !important;
     gap: 2px !important;
   }
-  
+
   // Larger touch targets in FAB mode
   .toolbar-item {
     min-width: 44px !important;
@@ -393,58 +393,38 @@
     border-radius: 50% !important;
     cursor: pointer;
     pointer-events: auto; // Ensure clicks work on items
-    
+
     &:hover:not(.disabled) {
-      background-color: var(--modus-wc-color-base-200, #f1f1f6);
+      background-color: var(--fab-color-surface-secondary, #f1f1f6);
     }
-    
+
     &:active:not(.disabled) {
-      background-color: var(--modus-wc-color-base-300, #e0e1e9);
+      background-color: var(--fab-color-border-default, #e0e1e9);
       transform: scale(0.95);
     }
-    
+
     &:focus-visible {
-      box-shadow: 0 0 0 3px var(--modus-focus-ring, #0063a3);
+      box-shadow: 0 0 0 3px var(--fab-color-interactive-primary);
     }
   }
-  
-  // FAB positioned at bottom-right corner
-  &.fab-bottom-right {
-    // Styles applied via inline styles for safe-area support
-  }
-  
-  // FAB positioned at bottom-left corner
-  &.fab-bottom-left {
-    // Styles applied via inline styles for safe-area support
-  }
-  
-  // FAB positioned at top-right corner
-  &.fab-top-right {
-    // Styles applied via inline styles for safe-area support
-  }
-  
-  // FAB positioned at top-left corner
-  &.fab-top-left {
-    // Styles applied via inline styles for safe-area support
-  }
-  
+
   // Collapsed FAB - shows only primary item
   &.fab-collapsed {
     .toolbar-item:not(:first-child) {
       display: none;
     }
-    
+
     .toolbar-divider {
       display: none;
     }
   }
-  
+
   // Dividers in FAB mode
   .toolbar-divider {
-    background-color: var(--modus-wc-color-base-300, #e0e1e9);
+    background-color: var(--fab-color-border-default, #e0e1e9);
     opacity: 0.5;
   }
-  
+
   // Active state animation
   .toolbar-item.active {
     transform: scale(1.05);
@@ -454,178 +434,178 @@
 // Dark mode support
 :host-context([data-theme='modus-modern-dark']) {
   .floating-toolbar {
-    background: var(--modus-wc-color-base-100, #1e1e1e);
-    border-color: var(--modus-wc-color-base-300, #3a3a3a);
+    background: var(--fab-color-surface-primary, #1e1e1e);
+    border-color: var(--fab-color-border-default, #3a3a3a);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
-    
+
     &.elevated {
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
     }
-    
+
     &.dragging {
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
     }
   }
-  
+
   // Dark mode for toolbar items
   .toolbar-item {
-    color: var(--modus-wc-color-base-content, #e8e8e8);
-    
+    color: var(--fab-color-text-primary, #e8e8e8);
+
     &:hover:not(.disabled) {
-      background-color: var(--modus-wc-color-base-200, #2a2a2a);
+      background-color: var(--fab-color-surface-secondary, #2a2a2a);
     }
-    
+
     &:active:not(.disabled) {
-      background-color: var(--modus-wc-color-base-300, #3a3a3a);
+      background-color: var(--fab-color-border-default, #3a3a3a);
     }
-    
+
     &.active {
-      background-color: var(--modus-wc-color-primary-dark, #1a4d73);
-      color: var(--modus-wc-color-primary-light, #4da6ff);
-      
+      background-color: var(--fab-color-interactive-active, #1a4d73);
+      color: var(--fab-color-interactive-pale, #4da6ff);
+
       &:hover {
-        background-color: var(--modus-wc-color-primary-dark-hover, #1f5a85);
+        background-color: var(--fab-color-interactive-hover, #1f5a85);
       }
     }
   }
-  
+
   .toolbar-divider {
-    background-color: var(--modus-wc-color-base-300, #3a3a3a);
+    background-color: var(--fab-color-border-default, #3a3a3a);
   }
-  
+
   .item-label {
-    color: var(--modus-wc-color-base-content-secondary, #b0b0b0);
+    color: var(--fab-color-text-secondary, #b0b0b0);
   }
-  
+
   .toolbar-badge {
-    background-color: var(--modus-wc-color-primary-light, #4da6ff);
-    color: var(--modus-wc-color-base-100, #fff);
-    
+    background-color: var(--fab-color-interactive-pale, #4da6ff);
+    color: var(--fab-color-surface-primary);
+
     .toolbar-item.active & {
-      background-color: var(--modus-wc-color-primary, #0063a3);
+      background-color: var(--fab-color-interactive-primary);
     }
   }
-  
+
   .icon-wrapper.filter-has-active::after {
     .toolbar-item.active & {
-      border-color: var(--modus-wc-color-base-page, #f9fafb);
+      border-color: var(--fab-color-surface-page, #f9fafb);
     }
   }
-  
+
   .floating-toolbar.docked {
     box-shadow: none;
   }
-  
+
   // Background variants for dark mode
   .floating-toolbar.variant-white {
-    background: var(--modus-wc-color-base-100, #1e1e1e);
+    background: var(--fab-color-surface-primary, #1e1e1e);
   }
-  
+
   .floating-toolbar.variant-light-gray {
-    background: var(--modus-wc-color-base-100, #1e293b); // Same as stat-card-wrapper in dark mode
-    border-color: var(--modus-wc-color-base-300, #3a3a3a);
-    
+    background: var(--fab-color-surface-primary, #1e293b); // Same as stat-card-wrapper in dark mode
+    border-color: var(--fab-color-border-default, #3a3a3a);
+
     .toolbar-item {
-      color: var(--modus-wc-color-base-content, #e8e8e8);
-      
+      color: var(--fab-color-text-primary, #e8e8e8);
+
       &:hover:not(.disabled) {
-        background-color: var(--modus-wc-color-base-200, #2a2a2a);
+        background-color: var(--fab-color-surface-secondary, #2a2a2a);
       }
-      
+
       &:active:not(.disabled) {
-        background-color: var(--modus-wc-color-base-300, #3a3a3a);
+        background-color: var(--fab-color-border-default, #3a3a3a);
       }
-      
+
       &.active {
         // Dark mode: use semi-transparent primary light blue for better visibility on dark background
         background-color: rgba(77, 166, 255, 0.2);
-        color: var(--modus-wc-color-primary-light, #4da6ff);
-        
+        color: var(--fab-color-interactive-pale, #4da6ff);
+
         &:hover {
           background-color: rgba(77, 166, 255, 0.3);
         }
       }
-      
+
       &.disabled {
-        color: var(--modus-wc-color-base-content-secondary, #b0b0b0);
+        color: var(--fab-color-text-secondary, #b0b0b0);
         opacity: 0.5;
       }
     }
-    
+
     .toolbar-divider {
-      background-color: var(--modus-wc-color-base-300, #3a3a3a);
+      background-color: var(--fab-color-border-default, #3a3a3a);
     }
-    
+
     .item-label {
-      color: var(--modus-wc-color-base-content-secondary, #b0b0b0);
+      color: var(--fab-color-text-secondary, #b0b0b0);
     }
   }
-  
+
   .floating-toolbar.variant-gray {
-    background: var(--modus-wc-color-base-200, #2a2a2a);
+    background: var(--fab-color-surface-secondary, #2a2a2a);
   }
-  
+
   .floating-toolbar.variant-light-blue {
-    background: var(--modus-wc-color-primary-dark, #1a4d73);
-    border-color: var(--modus-wc-color-primary, #0063a3);
+    background: var(--fab-color-interactive-active, #1a4d73);
+    border-color: var(--fab-color-interactive-primary);
   }
-  
+
   .floating-toolbar.variant-blue {
-    background: var(--modus-wc-color-base-100, #1e293b); // Same as stat-card-wrapper in dark mode
-    border-color: var(--modus-wc-color-base-300, #3a3a3a);
-    
+    background: var(--fab-color-surface-primary, #1e293b); // Same as stat-card-wrapper in dark mode
+    border-color: var(--fab-color-border-default, #3a3a3a);
+
     .toolbar-item {
-      color: var(--modus-wc-color-base-content, #e8e8e8);
-      
+      color: var(--fab-color-text-primary, #e8e8e8);
+
       &:hover:not(.disabled) {
-        background-color: var(--modus-wc-color-base-200, #2a2a2a);
+        background-color: var(--fab-color-surface-secondary, #2a2a2a);
       }
-      
+
       &:active:not(.disabled) {
-        background-color: var(--modus-wc-color-base-300, #3a3a3a);
+        background-color: var(--fab-color-border-default, #3a3a3a);
       }
-      
+
       &.active {
         // Dark mode: use semi-transparent primary light blue for better visibility on dark background
         background-color: rgba(77, 166, 255, 0.2);
-        color: var(--modus-wc-color-primary-light, #4da6ff);
-        
+        color: var(--fab-color-interactive-pale, #4da6ff);
+
         &:hover {
           background-color: rgba(77, 166, 255, 0.3);
         }
       }
-      
+
       &.disabled {
-        color: var(--modus-wc-color-base-content-secondary, #b0b0b0);
+        color: var(--fab-color-text-secondary, #b0b0b0);
         opacity: 0.5;
       }
     }
-    
+
     .toolbar-divider {
-      background-color: var(--modus-wc-color-base-300, #3a3a3a);
+      background-color: var(--fab-color-border-default, #3a3a3a);
     }
-    
+
     .item-label {
-      color: var(--modus-wc-color-base-content-secondary, #b0b0b0);
+      color: var(--fab-color-text-secondary, #b0b0b0);
     }
-    
+
   }
-  
+
   // FAB mode dark mode - use glow effect instead of drop shadow
   .floating-toolbar.fab-mode {
     // Subtle white glow effect for dark mode
-    box-shadow: 
+    box-shadow:
       0 0 16px rgba(255, 255, 255, 0.15),
       0 0 32px rgba(255, 255, 255, 0.08),
       0 4px 12px rgba(0, 0, 0, 0.3) !important;
-    
+
     .toolbar-divider {
-      background-color: var(--modus-wc-color-base-300, #3a3a3a);
+      background-color: var(--fab-color-border-default, #3a3a3a);
     }
-    
+
     // Enhanced glow on hover
     &:hover {
-      box-shadow: 
+      box-shadow:
         0 0 20px rgba(255, 255, 255, 0.2),
         0 0 40px rgba(255, 255, 255, 0.1),
         0 4px 16px rgba(0, 0, 0, 0.4) !important;

@@ -1,15 +1,43 @@
 {
   "bidBreakdowns": "Bid Breakdowns",
-  "bidBreakdownsGrid": {
+  "bidBreakdownDefinitionsGrid": {
     "columns": {
       "name": "Name",
       "unallocatedCost": "Unallocated Cost",
       "groupedBy": "Grouped By",
       "roundTotal": "Round Total",
       "autoAllocationMethod": "Auto Allocation Method"
-    }
+    },
+    "noRounding": "No rounding",
+    "materialAndLabor": "Material and labour",
+    "material": "Material",
+    "labor": "Labor",
+    "workBreakdown2": "System",
+    "unitPrice": "Unit Price",
+    "noDataTitle": "No Bid Breakdowns",
+    "noDataMessage": "Bid breakdowns are currently not supported within this estimate."
   },
-  "bidBreakdownViewGrid": {
+  "bidBreakdownGrid": {
+    "noDataTitle": "No Bid Breakdown Data",
+    "noDataMessagePart1": "To populate this view, add",
+    "noDataMessagePart2": "items or define costs (such as",
+    "noDataMessagePart3": "or",
+    "noDataMessagePart4": "). Once these expenses are assigned to a work breakdown, your bid totals will appear here.",
+    "links": {
+      "takeoff": "takeoff",
+      "indirectLabor": "Indirect Labor",
+      "rentalEquipment": "Rental Equipment",
+      "generalExpenses": "General Expenses",
+      "subContractors": "Sub-contractors",
+      "quotes": "Quotes"
+    },
+    "allocateCost": "Allocate Cost",
+    "allocateCostTooltip": "Allocate costs to work breakdowns",
+    "totals": {
+      "revisedTotals": "Revised totals",
+      "remainder": "Remainder",
+      "finalPrice": "Final price"
+    },
     "columns": {
       "description": "Description",
       "total": "Total",
@@ -42,6 +70,17 @@
       "overheadQty": "Overhead / Qty",
       "markupQty": "Markup / Qty",
       "adjustmentsQty": "Adjustments / Qty"
-    }
+    },
+    "noSystem": "< No system >"
+  },
+  "views": {
+    "allActiveProperties": "All active properties"
+  },
+  "export": {
+    "downloadTooltip": "Download bid breakdown",
+    "failed": "Failed to download the bid breakdown",
+    "exportToExcel": "Export to Excel",
+    "generateReport": "Generate report",
+    "report": "Report"
   }
 }

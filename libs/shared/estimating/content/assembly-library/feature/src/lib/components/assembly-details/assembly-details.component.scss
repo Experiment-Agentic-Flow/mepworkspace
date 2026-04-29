@@ -24,6 +24,22 @@
     padding-bottom: 8px;
   }
 
+  .designation-container {
+    display: flex;
+    flex-direction: row;
+    gap: 16px;
+
+    .designation-name {
+      flex: 5;
+      position: relative;
+    }
+
+    .designation-key {
+      flex: 1;
+      position: relative;
+    }
+  }
+
   .takeoff-types {
     padding-left: 4px;
   }

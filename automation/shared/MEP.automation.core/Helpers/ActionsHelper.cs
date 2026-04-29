@@ -424,17 +424,22 @@ namespace MEP.automation.core.Helpers
 
     public string ReturnAttributeValue(By locator, string attributeName, int? index = null, double maxWaitMs = Times.MINUTE)
     {
-      IWebElement element;
+      string attributeValue = null;
 
-      if (index.HasValue)
+      _waitHelper.WaitUntil(driver =>
       {
-        element = _waitHelper.WaitUntilAllElementsArePresent(locator, maxWaitMs).ElementAt(index.Value);
-      }
-      else
-      {
-        element = _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
-      }
-      return element.GetAttribute(attributeName);
+        var elements = ExpectedConditions.PresenceOfAllElementsLocatedBy(locator)(driver);
+        var element = elements.ElementAtOrDefault(index ?? 0);
+        if (element == null)
+        {
+          return false;
+        }
+
+        attributeValue = element.GetAttribute(attributeName);
+        return true;
+      }, maxWaitMs);
+
+      return attributeValue;
     }
 
     [Obsolete("Please use only By. No need to pass IWebElement")]
@@ -547,17 +552,21 @@ namespace MEP.automation.core.Helpers
     //example2: ActionsHelper.ReturnText(_byFolderName, index: index);
     public string ReturnText(By locator, int? index = null, double maxWaitMs = Times.MINUTE)
     {
-      IWebElement element;
+      string text = null;
+      _waitHelper.WaitUntil(driver =>
+      {
+        var elements = ExpectedConditions.PresenceOfAllElementsLocatedBy(locator)(driver);
+        var element = elements.ElementAtOrDefault(index ?? 0);
+        if (element == null)
+        {
+          return false;
+        }
 
-      if (index.HasValue)
-      {
-        element = _waitHelper.WaitUntilAllElementsArePresent(locator, maxWaitMs).ElementAt(index.Value);
-      }
-      else
-      {
-        element = _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
-      }
-      return element.Text;
+        text = element.Text;
+        return true;
+      }, maxWaitMs);
+
+      return text;
     }
 
     [Obsolete("Please use only By. No need to pass IWebElement")]

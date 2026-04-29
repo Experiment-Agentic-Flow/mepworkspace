@@ -80,3 +80,47 @@
   font-size: $font-size-small;
   color: $col_trimble_brand_neutral_gray;
 }
+
+::ng-deep .dx-context-menu.mep-grid-context-menu {
+  &,
+  * {
+    cursor: default !important;
+  }
+
+  .dx-submenu {
+    min-height: auto !important;
+    height: auto !important;
+  }
+
+  .dx-menu-item {
+    padding: 4px 0 4px 12px;
+    border-radius: 4px;
+
+    .dx-menu-item-text {
+      font-size: $font-size-14;
+    }
+
+    .dx-menu-item-content {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .dx-icon {
+      width: 14px;
+      height: 14px;
+    }
+
+    &.dx-state-disabled .dx-menu-item-text {
+      opacity: 0.5;
+    }
+
+    &:is(.dx-state-hover, :hover):not(.dx-menu-separator, .dx-state-disabled) {
+      background-color: $col_blue_pale !important;
+
+      :is(.dx-menu-item-content, .dx-menu-item-content *) {
+        cursor: pointer !important;
+      }
+    }
+  }
+}

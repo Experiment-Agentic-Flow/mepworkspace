@@ -6,8 +6,6 @@ import {
   ProjectUpdateError,
   ClearProject,
   GotProjectDetails,
-  GotFolderItems,
-  ItemDescriptionUpdated,
   CreateProjectError,
   GetProjectDetailsError,
   ConnectLicensesLoaded
@@ -26,7 +24,6 @@ describe('Projects Reducer', () => {
   let createProjectTypes;
   let createFolders;
   let getPojectDetails;
-  let getFolderItems;
 
   beforeEach(() => {
     createProjects = (id: string, name = ''): Entity => ({
@@ -56,13 +53,6 @@ describe('Projects Reducer', () => {
       project: {id: '1', name: 'project@'} as ProjectDto,
       userRole: undefined,
       items: createFolders('2', '', '', 6 )
-    });
-
-    getFolderItems = (items: ConnectFolderItem): FolderItems => ({
-      project: {id: '1', name: 'project@'} as ProjectDto,
-      parentFolders: undefined,
-      items: createFolders('2', '', '', 6 ),
-      connectFolder: undefined
     });
   });
 
@@ -122,19 +112,6 @@ describe('Projects Reducer', () => {
       const cetProjectDetailsErrorResult: ProjectsState = projectsReducer(initialProjectsState, cetProjectDetailsErrorAction);
 
       expect(cetProjectDetailsErrorResult.projectDetailsError.message).toBe('error');
-
-      //get folder items
-      const folderItems = getFolderItems(createFolders('2', 'name@', 'desc3', 6));
-      const folderItemAction = new GotFolderItems(folderItems);
-      const folerItemResult: ProjectsState = projectsReducer(initialProjectsState, folderItemAction);
-
-      expect(folerItemResult.folderItems).toBeDefined();
-
-      //update item desc
-      const itemDescLoaded = new ItemDescriptionUpdated(undefined);
-      const itemDescResult: ProjectsState = projectsReducer(initialProjectsState, itemDescLoaded);
-
-      expect(itemDescResult.getUpdatedItem).toBeUndefined();
 
       //create project error
       const createProjectErrorAction = new CreateProjectError({message: 'error'});

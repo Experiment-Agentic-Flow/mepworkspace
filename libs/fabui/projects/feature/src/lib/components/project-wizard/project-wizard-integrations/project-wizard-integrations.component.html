@@ -1,97 +1,159 @@
-<form [formGroup]="form" class="wizard-step-form" novalidate *transloco="let t; read: 'projects.wizard.steps.integrations'">
+<form
+  [formGroup]="form"
+  class="wizard-step-form"
+  novalidate
+  *transloco="let t; prefix: 'projects.wizard.steps.integrations'"
+>
   <fieldset class="wizard-step-form__fieldset">
-    <legend class="wizard-step-form__legend">{{ t('trimbleConnect') }}</legend>
-    <div class="wizard-step-form__grid">
-      <div class="wizard-step-form__field">
-        <span class="wizard-step-form__label">{{ t('mode') }}</span>
-        <div
-          class="wizard-step-form__radio-group"
-          role="radiogroup"
-          [attr.aria-label]="t('trimbleConnectModeAriaLabel')"
-        >
-          @for (mode of trimbleConnectModes; track mode) {
-            <modus-wc-radio
-              [name]="'trimbleConnectMode'"
-              [label]="connectModeLabel(mode)"
-              [required]="true"
-              [value]="form.controls.trimbleConnectMode.value === mode"
-              (inputChange)="onTrimbleConnectModeChange(mode, $event)"
-            ></modus-wc-radio>
-          }
-        </div>
-      </div>
-      @if (form.controls.trimbleConnectMode.value === 'link') {
-        <div class="wizard-step-form__field">
-          <modus-wc-select
-            [name]="'trimbleConnectLinkedWorkspaceId'"
-            [label]="t('workspaceToLink')"
-            [required]="true"
-            [options]="trimbleConnectSelectOptions"
-            [value]="form.controls.trimbleConnectLinkedWorkspaceId.value ?? ''"
-            (inputChange)="onTrimbleConnectLinkedWorkspaceChange($event)"
-            (inputBlur)="form.controls.trimbleConnectLinkedWorkspaceId.markAsTouched()"
-          ></modus-wc-select>
-        </div>
-      }
-      <div class="wizard-step-form__checkbox">
-        <modus-wc-checkbox
-          [name]="'autoSyncAccess'"
-          [label]="autoSyncAccessLabel"
-          [value]="form.controls.autoSyncAccess.value"
-          (inputChange)="onAutoSyncAccessChange($event)"
-          (inputBlur)="form.controls.autoSyncAccess.markAsTouched()"
-        ></modus-wc-checkbox>
-      </div>
+    <div class="connect-header">
+      <h4 class="connect-title">{{ t('trimbleConnect') }}</h4>
+      <div class="connect-description">{{ t('trimbleConnectDesc') }}</div>
     </div>
+    <hr />
+
+    @if (confirmedTrimbleProjectId() && !showTrimbleConnectChooser()) {
+      <h5 class="connected-project-title">{{ t('connectedProject') }}</h5>
+      <div class="connected-project-display">
+        <div class="connected-project-section">
+          <div class="connected-project-info">
+            <div class="project-name">{{ connectedTrimbleProjectName() }}</div>
+            <div class="project-id">ID: {{ confirmedTrimbleProjectId() }}</div>
+          </div>
+        </div>
+
+        <div class="auto-sync-section">
+          <modus-wc-checkbox
+            id="autoSyncAccessConfirmed"
+            name="autoSyncAccess"
+            [label]="t('autoSyncAccessLabel')"
+            size="md"
+            [value]="form.controls.autoSyncAccess.value"
+            (inputChange)="onAutoSyncAccessChange($event)"
+            (inputBlur)="form.controls.autoSyncAccess.markAsTouched()"
+          ></modus-wc-checkbox>
+        </div>
+
+        <div class="change-project-action">
+          <button
+            type="button"
+            class="modus-wc-btn modus-wc-btn-md modus-wc-btn-outlined change-project-btn"
+            (click)="changeTrimbleConnectProject()"
+          >
+            {{ t('changeTrimbleConnectProject') }}
+          </button>
+        </div>
+      </div>
+    }
+
+    @if (showTrimbleConnectChooser()) {
+      <fieldset>
+        <div class="wizard-step-form__grid">
+          <div class="wizard-step-form__field wizard-step-form__option-group">
+            @for (mode of trimbleConnectModes; track mode) {
+              <modus-wc-radio
+                name="trimbleConnectMode"
+                [label]="mode === 'create' ? t('createNewTCProject') : t('linkExistingTCProject')"
+                size="md"
+                [value]="form.controls.trimbleConnectMode.value === mode"
+                (inputChange)="onTrimbleConnectModeChange(mode, $event)"
+              ></modus-wc-radio>
+            }
+          </div>
+
+          <div class="wizard-step-form__field wizard-step-form__form-group">
+            @if (form.controls.trimbleConnectMode.value === 'link') {
+              <modus-wc-select
+                name="trimbleConnectLinkedProjectId"
+                [label]="t('trimbleConnectProject')"
+                size="md"
+                [required]="true"
+                [options]="buildSelectOptions(t('selectAnOption'))"
+                [value]="form.controls.trimbleConnectLinkedProjectId.value ?? ''"
+                (inputChange)="onTrimbleConnectLinkedProjectChange($event)"
+                (inputBlur)="form.controls.trimbleConnectLinkedProjectId.markAsTouched()"
+              ></modus-wc-select>
+            }
+
+            <div class="auto-sync-section">
+              <modus-wc-checkbox
+                id="autoSyncAccessChooser"
+                name="autoSyncAccess"
+                [label]="t('autoSyncAccessLabel')"
+                size="md"
+                [value]="form.controls.autoSyncAccess.value"
+                (inputChange)="onAutoSyncAccessChange($event)"
+                (inputBlur)="form.controls.autoSyncAccess.markAsTouched()"
+              ></modus-wc-checkbox>
+            </div>
+
+            @if (confirmedTrimbleProjectId()) {
+              <div class="chooser-cancel-action">
+                <button
+                  type="button"
+                  class="modus-wc-btn modus-wc-btn-md modus-wc-btn-secondary"
+                  (click)="cancelChangeTrimbleConnectProject()"
+                >
+                  {{ t('cancel') }}
+                </button>
+              </div>
+            }
+          </div>
+        </div>
+      </fieldset>
+    }
   </fieldset>
 
-  <fieldset class="wizard-step-form__fieldset">
-    <legend class="wizard-step-form__legend">{{ t('projectSight') }}</legend>
-    <div class="wizard-step-form__grid">
-      <div class="wizard-step-form__field">
-        <span class="wizard-step-form__label">{{ t('mode') }}</span>
-        <div
-          class="wizard-step-form__radio-group"
-          role="radiogroup"
-          [attr.aria-label]="t('projectSightModeAriaLabel')"
-        >
+  <!-- ProjectSight integration is currently on hold, so we hide it for now but keep the code in place for easy re-enabling later -->
+  @if (false) {
+    <fieldset class="wizard-step-form__fieldset">
+      <legend class="wizard-step-form__legend">{{ t('projectSight') }}</legend>
+      <div class="wizard-step-form__grid">
+        <div class="wizard-step-form__field wizard-step-form__option-group">
           @for (mode of projectSightModes; track mode) {
             <modus-wc-radio
-              [name]="'projectSightMode'"
-              [label]="integrationModeLabel(mode)"
+              name="projectSightMode"
+              [label]="
+                mode === 'none'
+                  ? t('noIntegration')
+                  : mode === 'create'
+                    ? t('createNewProject')
+                    : t('linkExistingProject')
+              "
+              size="md"
               [required]="true"
               [value]="form.controls.projectSightMode.value === mode"
               (inputChange)="onProjectSightModeChange(mode, $event)"
             ></modus-wc-radio>
           }
         </div>
+
+        <div class="wizard-step-form__field wizard-step-form__form-group">
+          @if (form.controls.projectSightMode.value === 'create') {
+            <modus-wc-text-input
+              name="projectSightPortfolio"
+              [label]="t('projectSightPortfolioLabel')"
+              [required]="true"
+              [value]="form.controls.projectSightPortfolio.value ?? ''"
+              [placeholder]="t('projectSightPortfolioPlaceholder')"
+              size="md"
+              (inputChange)="onProjectSightPortfolioChange($event)"
+              (inputBlur)="form.controls.projectSightPortfolio.markAsTouched()"
+            ></modus-wc-text-input>
+          }
+          @if (form.controls.projectSightMode.value === 'link') {
+            <modus-wc-select
+              name="projectSightLinkedProjectId"
+              [label]="t('projectToLink')"
+              size="md"
+              [required]="true"
+              [options]="buildProjectSightSelectOptions(t('selectAnOption'))"
+              [value]="form.controls.projectSightLinkedProjectId.value ?? ''"
+              (inputChange)="onProjectSightLinkedProjectChange($event)"
+              (inputBlur)="form.controls.projectSightLinkedProjectId.markAsTouched()"
+            ></modus-wc-select>
+          }
+        </div>
       </div>
-      @if (form.controls.projectSightMode.value === 'create') {
-        <div class="wizard-step-form__field">
-          <modus-wc-text-input
-            [name]="'projectSightPortfolio'"
-            [label]="projectSightPortfolioLabel"
-            [required]="true"
-            [value]="form.controls.projectSightPortfolio.value ?? ''"
-            [placeholder]="projectSightPortfolioPlaceholder"
-            (inputChange)="onProjectSightPortfolioChange($event)"
-            (inputBlur)="form.controls.projectSightPortfolio.markAsTouched()"
-          ></modus-wc-text-input>
-        </div>
-      }
-      @if (form.controls.projectSightMode.value === 'link') {
-        <div class="wizard-step-form__field">
-          <modus-wc-select
-            [name]="'projectSightLinkedProjectId'"
-            [label]="t('projectToLink')"
-            [required]="true"
-            [options]="projectSightSelectOptions"
-            [value]="form.controls.projectSightLinkedProjectId.value ?? ''"
-            (inputChange)="onProjectSightLinkedProjectChange($event)"
-            (inputBlur)="form.controls.projectSightLinkedProjectId.markAsTouched()"
-          ></modus-wc-select>
-        </div>
-      }
-    </div>
-  </fieldset>
+    </fieldset>
+  }
 </form>

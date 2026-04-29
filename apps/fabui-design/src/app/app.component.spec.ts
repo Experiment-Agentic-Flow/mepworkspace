@@ -1,7 +1,10 @@
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { AppComponent } from './app.component';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
-import { MepAuthenticateFacade, MepAuthenticateActionTypes } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import {
+  MepAuthenticateFacade,
+  MepAuthenticateActionTypes,
+} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { Store } from '@ngrx/store';
 import { Renderer2, NO_ERRORS_SCHEMA } from '@angular/core';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -25,7 +28,7 @@ describe('AppComponent', () => {
   beforeEach(async () => {
     Object.defineProperty(window, 'matchMedia', {
       writable: true,
-      value: jest.fn().mockImplementation(query => ({
+      value: jest.fn().mockImplementation((query) => ({
         matches: false,
         media: query,
         onchange: null,
@@ -41,7 +44,7 @@ describe('AppComponent', () => {
       isSidebarExpandedOverride$: new BehaviorSubject<boolean>(false),
       setIsSidebarExpanded: jest.fn(),
       setSupportsDarkMode: jest.fn(),
-      setUserSettings: jest.fn()
+      setUserSettings: jest.fn(),
     };
 
     mockMepAuthenticateFacade = {
@@ -49,7 +52,7 @@ describe('AppComponent', () => {
       logout: jest.fn(),
       isAuthenticated$: new BehaviorSubject<boolean>(true),
       userName$: new BehaviorSubject<string>('Test User'),
-      sessionToken$: new BehaviorSubject<string>('fake-token')
+      sessionToken$: new BehaviorSubject<string>('fake-token'),
     };
 
     mockToastService = {
@@ -57,29 +60,30 @@ describe('AppComponent', () => {
       info: jest.fn(),
       success: jest.fn(),
       warning: jest.fn(),
-      error: jest.fn()
+      error: jest.fn(),
     };
 
     mockRouter = {
       events: new Subject(),
       url: '/',
       navigate: jest.fn(),
-      navigateByUrl: jest.fn()
+      navigateByUrl: jest.fn(),
     };
 
     mockStore = {
       dispatch: jest.fn(),
-      select: () => of({})
-    };    mockRenderer = {
+      select: () => of({}),
+    };
+    mockRenderer = {
       listen: jest.fn().mockImplementation((obj, event, handler) => {
         // Save the handler for testing
         mockRenderer.storedHandler = handler;
         return () => {}; // Return the remove listener function
-      })
+      }),
     };
 
     mockActionsSubject = new Subject();
-    
+
     await TestBed.configureTestingModule({
       imports: [RouterTestingModule],
       declarations: [AppComponent],
@@ -92,16 +96,16 @@ describe('AppComponent', () => {
         { provide: MepToastService, useValue: mockToastService },
         { provide: Actions, useValue: mockActionsSubject },
         { provide: Router, useValue: mockRouter },
-        { 
-          provide: ActivatedRoute, 
-          useValue: { 
+        {
+          provide: ActivatedRoute,
+          useValue: {
             snapshot: { queryParams: {} },
-            queryParams: of({})
-          } 
-        }
-      ]
+            queryParams: of({}),
+          },
+        },
+      ],
     }).compileComponents();
-    
+
     fixture = TestBed.createComponent(AppComponent);
     component = fixture.componentInstance;
   });
@@ -122,33 +126,33 @@ describe('AppComponent', () => {
   it('should handle SetToken action', fakeAsync(() => {
     // First initialize the component
     fixture.detectChanges();
-    
+
     // Then emit the action
     mockActionsSubject.next({ type: MepAuthenticateActionTypes.SetToken });
-    
+
     // We need tick to process the async pipe
     tick();
-    
+
     expect(mockToastService.success).toHaveBeenCalled();
   }));
 
   it('should handle LogoutSuccess action', fakeAsync(() => {
     // First initialize the component
     fixture.detectChanges();
-    
+
     // Then emit the action
     mockActionsSubject.next({ type: MepAuthenticateActionTypes.LogoutSuccess });
-    
+
     // We need tick to process the async pipe
     tick();
-    
+
     expect(mockToastService.success).toHaveBeenCalled();
   }));
 
   it('should initialize user settings', () => {
     // First initialize the component
     fixture.detectChanges();
-    
+
     // User settings are set immediately on init now (no transloco)
     expect(mockNavigationFacade.setUserSettings).toHaveBeenCalled();
   });
@@ -157,10 +161,10 @@ describe('AppComponent', () => {
     // Set the component as initialized after detection changes
     fixture.detectChanges();
     component['initialized'] = true;
-    
+
     // Mock the authentication state change to logged out
     mockMepAuthenticateFacade.isAuthenticated$.next(false);
-    
+
     // Verify the toast service was called
     expect(mockToastService.info).toHaveBeenCalled();
   });
@@ -169,10 +173,10 @@ describe('AppComponent', () => {
     // Keep component not initialized
     fixture.detectChanges();
     component['initialized'] = false;
-    
+
     // Mock the authentication state change to logged out
     mockMepAuthenticateFacade.isAuthenticated$.next(false);
-    
+
     // No toast should be shown when not initialized
     expect(mockToastService.info).not.toHaveBeenCalled();
   });
@@ -181,26 +185,27 @@ describe('AppComponent', () => {
     // Create a spy on the unsubscribe$ subject's next and complete methods
     const nextSpy = jest.spyOn(component['unsubscribe$'], 'next');
     const completeSpy = jest.spyOn(component['unsubscribe$'], 'complete');
-    
+
     // Call ngOnDestroy
     component.ngOnDestroy();
-    
+
     // Verify that cleanup happened
     expect(nextSpy).toHaveBeenCalled();
-    expect(completeSpy).toHaveBeenCalled();  });
-  
+    expect(completeSpy).toHaveBeenCalled();
+  });
+
   it('should dispatch storage action when window storage event occurs', () => {
     // Since we can't easily test the renderer.listen handler directly,
     // let's test that the app component dispatches the Storage action
     // by directly invoking the handler that would have been called
-    
+
     // First, initialize the component
     fixture.detectChanges();
-    
+
     // Directly simulate what happens when a storage event occurs
     // by dispatching a Storage action
     mockStore.dispatch(new Storage('testKey'));
-    
+
     // Verify the dispatch was called (this is a bit of a simplified test)
     expect(mockStore.dispatch).toHaveBeenCalledWith(new Storage('testKey'));
   });
@@ -208,15 +213,15 @@ describe('AppComponent', () => {
   it('should show layout for normal routes', () => {
     // First initialize the component
     fixture.detectChanges();
-    
+
     // Set a normal route
     mockRouter.url = '/home';
-    
+
     // Emit a NavigationEnd event
     mockRouter.events.next(new NavigationEnd(1, '/home', '/home'));
-    
+
     // Check the showLayout$ stream value
-    component.showLayout$.subscribe(showLayout => {
+    component.showLayout$.subscribe((showLayout) => {
       expect(showLayout).toBeTruthy();
     });
   });
@@ -224,15 +229,15 @@ describe('AppComponent', () => {
   it('should hide layout for login route', () => {
     // First initialize the component
     fixture.detectChanges();
-    
+
     // Set a login route
     mockRouter.url = '/login';
-    
+
     // Emit a NavigationEnd event
     mockRouter.events.next(new NavigationEnd(1, '/login', '/login'));
-    
+
     // Check the showLayout$ stream value
-    component.showLayout$.subscribe(showLayout => {
+    component.showLayout$.subscribe((showLayout) => {
       expect(showLayout).toBeFalsy();
     });
   });
@@ -240,15 +245,15 @@ describe('AppComponent', () => {
   it('should hide layout for logout route', () => {
     // First initialize the component
     fixture.detectChanges();
-    
+
     // Set a logout route
     mockRouter.url = '/logout';
-    
+
     // Emit a NavigationEnd event
     mockRouter.events.next(new NavigationEnd(1, '/logout', '/logout'));
-    
+
     // Check the showLayout$ stream value
-    component.showLayout$.subscribe(showLayout => {
+    component.showLayout$.subscribe((showLayout) => {
       expect(showLayout).toBeFalsy();
     });
   });
@@ -256,15 +261,17 @@ describe('AppComponent', () => {
   it('should hide layout for external redirect route', () => {
     // First initialize the component
     fixture.detectChanges();
-    
+
     // Set an external redirect route
     mockRouter.url = '/externalRedirect?url=https://example.com';
-    
+
     // Emit a NavigationEnd event
-    mockRouter.events.next(new NavigationEnd(1, '/externalRedirect?url=https://example.com', '/externalRedirect?url=https://example.com'));
-    
+    mockRouter.events.next(
+      new NavigationEnd(1, '/externalRedirect?url=https://example.com', '/externalRedirect?url=https://example.com')
+    );
+
     // Check the showLayout$ stream value
-    component.showLayout$.subscribe(showLayout => {
+    component.showLayout$.subscribe((showLayout) => {
       expect(showLayout).toBeFalsy();
     });
   });
@@ -272,7 +279,7 @@ describe('AppComponent', () => {
   it('should set user settings with hardcoded values', () => {
     // First initialize the component
     fixture.detectChanges();
-    
+
     // Verify the navigation facade was called with the correct user settings
     expect(mockNavigationFacade.setUserSettings).toHaveBeenCalledWith([
       expect.objectContaining({
@@ -280,17 +287,17 @@ describe('AppComponent', () => {
         link: '/settings',
         description: 'User Settings',
         isVisible: true,
-      })
+      }),
     ]);
   });
-  
+
   it('should properly configure sidebar on initialization', () => {
     // Set up a spy for the setIsSidebarExpanded method
     const setIsSidebarExpandedSpy = jest.spyOn(mockNavigationFacade, 'setIsSidebarExpanded');
-    
+
     // First initialize the component - constructor will be called
     fixture.detectChanges();
-    
+
     // Verify that the sidebar expansion was properly set
     expect(setIsSidebarExpandedSpy).toHaveBeenCalledWith(false);
   });
@@ -300,23 +307,23 @@ describe('AppComponent', () => {
     expect(typeof component.ngOnInit).toBe('function');
     expect(typeof component.ngOnDestroy).toBe('function');
   });
-  
+
   it('should properly clean up resources on destroy', () => {
     // Initialize some subscriptions
     fixture.detectChanges();
-    
+
     // Create spies for the unsubscribe$ subject
     const nextSpy = jest.spyOn(component['unsubscribe$'], 'next');
     const completeSpy = jest.spyOn(component['unsubscribe$'], 'complete');
-    
+
     // Call ngOnDestroy
     component.ngOnDestroy();
-    
+
     // Verify that proper cleanup occurred
     expect(nextSpy).toHaveBeenCalled();
     expect(completeSpy).toHaveBeenCalled();
   });
-  
+
   it('should initialize all observable streams properly', () => {
     // Verify that the component has properly initialized observables
     expect(component.showLayout$).toBeDefined();
@@ -326,23 +333,23 @@ describe('AppComponent', () => {
   it('should properly set sidebar expanded state', () => {
     // Set up the component
     fixture.detectChanges();
-    
+
     // Verify sidebar was configured
     expect(mockNavigationFacade.setIsSidebarExpanded).toHaveBeenCalled();
   });
   it('should handle simultaneous navigation and authentication events', fakeAsync(() => {
     // Initialize the component
     fixture.detectChanges();
-    
+
     // Simulate a navigation end event and authentication token change simultaneously
     mockRouter.events.next(new NavigationEnd(1, '/home', '/home'));
     mockMepAuthenticateFacade.sessionToken$.next('new-test-token');
-    
+
     // Process all pending asynchronous operations
     tick();
-    
+
     // Verify both effects were processed correctly
-    component.showLayout$.subscribe(showLayout => {
+    component.showLayout$.subscribe((showLayout) => {
       expect(showLayout).toBeTruthy();
     });
   }));

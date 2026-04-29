@@ -142,6 +142,10 @@ describe('ResultsGridComponent', () => {
       expect(grid.gridOptions.loadPanel.enabled).toBeFalsy();
     });
 
+    it('should show context menu options', () => {
+      expect(grid.gridOptions.showContextMenu).toBeTruthy();
+    });
+
     it('should set the mode to multiple select if multi select is enabled', () => {
       const fixture = TestBed.createComponent(ResultsGridComponent);
       const component = fixture.componentInstance;
@@ -493,6 +497,17 @@ describe('ResultsGridComponent', () => {
   });
 
   describe('Set Search Results', () => {
+    beforeEach(() => {
+      component.resultsGrid = {
+        dxGrid: {
+          instance: {
+            option: jest.fn(),
+            clearFilter: jest.fn(),
+          },
+        },
+      } as any;
+    });
+
     it('should emit component is busy when search results are available', () => {
       component.showBeginYourSearchImage = false;
       const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
@@ -533,6 +548,7 @@ describe('ResultsGridComponent', () => {
         dxGrid: {
           instance: {
             option: () => {},
+            clearFilter: jest.fn(),
           },
         },
       } as any;
@@ -544,6 +560,44 @@ describe('ResultsGridComponent', () => {
         'noDataText',
         'contentSearch.defaultComponents.searchResults.noResultsText'
       );
+    });
+
+    it('should clear the grid filter when page number is 1', () => {
+      component.resultsGrid = {
+        dxGrid: {
+          instance: {
+            option: jest.fn(),
+            clearFilter: jest.fn(),
+          },
+        },
+      } as any;
+      const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      const gridDataSource = grid.gridOptions.dataSource as DataSource;
+      jest.spyOn(gridDataSource, 'reload');
+      jest.spyOn(gridDataSource, 'pageIndex').mockReturnValue(0 as any);
+
+      component.setPagedSearchResults([{ id: '1' }], 1, 1);
+
+      expect(component.resultsGrid.dxGrid.instance.clearFilter).toHaveBeenCalled();
+    });
+
+    it('should not clear the grid filter when page number is not 1', () => {
+      component.resultsGrid = {
+        dxGrid: {
+          instance: {
+            option: jest.fn(),
+            clearFilter: jest.fn(),
+          },
+        },
+      } as any;
+      const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      const gridDataSource = grid.gridOptions.dataSource as DataSource;
+      jest.spyOn(gridDataSource, 'reload');
+      jest.spyOn(gridDataSource, 'pageIndex').mockReturnValue(1 as any);
+
+      component.setPagedSearchResults([{ id: '1' }], 2, 2);
+
+      expect(component.resultsGrid.dxGrid.instance.clearFilter).not.toHaveBeenCalled();
     });
   });
 
@@ -734,6 +788,7 @@ describe('ResultsGridComponent', () => {
         dxGrid: {
           instance: {
             option: () => {},
+            clearFilter: jest.fn(),
           },
         },
       } as any;
@@ -744,6 +799,23 @@ describe('ResultsGridComponent', () => {
       component.clearSearchResults();
 
       expect(component.resultsGrid.dxGrid.instance.option).toHaveBeenCalledWith('noDataText', '');
+    });
+
+    it('should clear the grid filter when results are cleared', () => {
+      component.resultsGrid = {
+        dxGrid: {
+          instance: {
+            option: jest.fn(),
+            clearFilter: jest.fn(),
+          },
+        },
+      } as any;
+
+      jest.spyOn(component.resultsGrid.dxGrid.instance, 'clearFilter');
+
+      component.clearSearchResults();
+
+      expect(component.resultsGrid.dxGrid.instance.clearFilter).toHaveBeenCalled();
     });
 
     it('should clear the current page index', () => {
@@ -785,6 +857,10 @@ describe('ResultsGridComponent', () => {
         dxGrid: {
           pager: {
             visible: false,
+          },
+          instance: {
+            option: jest.fn(),
+            clearFilter: jest.fn(),
           },
         },
       } as any;
@@ -1244,6 +1320,7 @@ describe('ResultsGridComponent', () => {
         dxGrid: {
           instance: {
             option: () => {},
+            clearFilter: jest.fn(),
           },
         },
       } as any;
@@ -1254,6 +1331,23 @@ describe('ResultsGridComponent', () => {
       component.clearSearchResults();
 
       expect(component.resultsGrid.dxGrid.instance.option).toHaveBeenCalledWith('noDataText', '');
+    });
+
+    it('should clear the grid filter when results are cleared', () => {
+      component.resultsGrid = {
+        dxGrid: {
+          instance: {
+            option: jest.fn(),
+            clearFilter: jest.fn(),
+          },
+        },
+      } as any;
+
+      jest.spyOn(component.resultsGrid.dxGrid.instance, 'clearFilter');
+
+      component.clearSearchResults();
+
+      expect(component.resultsGrid.dxGrid.instance.clearFilter).toHaveBeenCalled();
     });
 
     it('should clear the current page index', () => {
@@ -1295,6 +1389,10 @@ describe('ResultsGridComponent', () => {
         dxGrid: {
           pager: {
             visible: false,
+          },
+          instance: {
+            option: jest.fn(),
+            clearFilter: jest.fn(),
           },
         },
       } as any;

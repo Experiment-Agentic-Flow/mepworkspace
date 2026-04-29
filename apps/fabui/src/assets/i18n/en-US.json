@@ -12,6 +12,15 @@
     "projectsDemo": "Projects Demo",
     "3Dviewer": "3D Viewer"
   },
+  "customer": {
+    "customerSelected": "Customer Selected",
+    "changeSelectedCustomer": "Change Selected Customer",
+    "customerRequired": "Customer is required",
+    "chooseYourCompany": "Choose Your Company",
+    "company": "Company",
+    "continue": "Continue",
+    "license": "License"
+  },
   "calendar": {
     "today": "Today"
   },

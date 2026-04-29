@@ -2,11 +2,15 @@ import { TestBed } from '@angular/core/testing';
 import {
   TrimbleLibraryAssembliesContentProvider,
   TrimbleLibraryContentProvider,
+  TrimbleLibrarySeededWorkbenchAssembliesContentProvider,
   TrimbleLibraryWorkbenchAssembliesContentProvider,
 } from '@hcworkspace/hcui/content-providers/feature';
 import { ItemLibraryContentProvider } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
 import { TOPAZ_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/model';
-import { WORKBENCH_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model';
+import {
+  SEEDED_WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
+  WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
+} from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { MockService } from 'ng-mocks';
@@ -19,7 +23,8 @@ describe('AssembliesContentProviderFactory', () => {
   let trimbleLibraryContentProvider: TrimbleLibraryContentProvider;
   let trimbleLibraryAssembliesContentProvider: TrimbleLibraryAssembliesContentProvider;
   let trimbleLibraryWorkbenchAssembliesContentProvider: TrimbleLibraryWorkbenchAssembliesContentProvider;
-  
+  let trimbleLibrarySeededWorkbenchAssembliesContentProvider: TrimbleLibrarySeededWorkbenchAssembliesContentProvider;
+
   beforeEach(() => {
     const itemLibraryContentProvider = {};
     const estimatesApi = {
@@ -28,6 +33,7 @@ describe('AssembliesContentProviderFactory', () => {
     trimbleLibraryContentProvider = MockService(TrimbleLibraryContentProvider);
     trimbleLibraryAssembliesContentProvider = MockService(TrimbleLibraryAssembliesContentProvider);
     trimbleLibraryWorkbenchAssembliesContentProvider = MockService(TrimbleLibraryWorkbenchAssembliesContentProvider);
+    trimbleLibrarySeededWorkbenchAssembliesContentProvider = MockService(TrimbleLibrarySeededWorkbenchAssembliesContentProvider);
 
     TestBed.configureTestingModule({
       providers: [
@@ -39,6 +45,10 @@ describe('AssembliesContentProviderFactory', () => {
         {
           provide: TrimbleLibraryWorkbenchAssembliesContentProvider,
           useValue: trimbleLibraryWorkbenchAssembliesContentProvider,
+        },
+        {
+          provide: TrimbleLibrarySeededWorkbenchAssembliesContentProvider,
+          useValue: trimbleLibrarySeededWorkbenchAssembliesContentProvider,
         },
       ],
     });
@@ -56,6 +66,7 @@ describe('AssembliesContentProviderFactory', () => {
     it(`should return single assemblies provider for any region: TrimbleLibraryAssembliesContentProvider type`, () => {
       trimbleLibraryAssembliesContentProvider.providerKey = TOPAZ_ASSEMBLIES_PROVIDER_KEY;
       trimbleLibraryWorkbenchAssembliesContentProvider.providerKey = WORKBENCH_ASSEMBLIES_PROVIDER_KEY;
+      trimbleLibrarySeededWorkbenchAssembliesContentProvider.providerKey = SEEDED_WORKBENCH_ASSEMBLIES_PROVIDER_KEY;
       const estimatesApi = TestBed.inject(EstimatesApi);
       estimatesApi.selectedEstimate$ = of({ industry: Industry.Electrical } as Estimate);
 
@@ -65,11 +76,13 @@ describe('AssembliesContentProviderFactory', () => {
 
       expect(assembliesProviders[0]).toEqual(trimbleLibraryAssembliesContentProvider);
       expect(assembliesProviders[1]).toEqual(trimbleLibraryWorkbenchAssembliesContentProvider);
+      expect(assembliesProviders[2]).toEqual(trimbleLibrarySeededWorkbenchAssembliesContentProvider);
     });
   });
 
   it(`should return single workbench assemblies provider for supported region: TrimbleLibraryWorkbenchAssembliesContentProvider type`, () => {
     trimbleLibraryWorkbenchAssembliesContentProvider.providerKey = WORKBENCH_ASSEMBLIES_PROVIDER_KEY;
+    trimbleLibrarySeededWorkbenchAssembliesContentProvider.providerKey = SEEDED_WORKBENCH_ASSEMBLIES_PROVIDER_KEY;
     const estimatesApi = TestBed.inject(EstimatesApi);
     estimatesApi.selectedEstimate$ = of({ industry: Industry.Electrical } as Estimate);
 
@@ -80,6 +93,7 @@ describe('AssembliesContentProviderFactory', () => {
     expect(assembliesProviders).toEqual([
       trimbleLibraryAssembliesContentProvider,
       trimbleLibraryWorkbenchAssembliesContentProvider,
+      trimbleLibrarySeededWorkbenchAssembliesContentProvider,
     ]);
   });
 

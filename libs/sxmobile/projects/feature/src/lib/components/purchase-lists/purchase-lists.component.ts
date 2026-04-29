@@ -29,9 +29,9 @@ export class PurchaseListsComponent implements OnInit, OnDestroy {
   resetSearchField: boolean;
 
   constructor(
-    private projectsFacade: SxmobileProjectsFacade,
-    private router: Router,
-    private popupControlService: PopupControlService
+    private readonly projectsFacade: SxmobileProjectsFacade,
+    private readonly router: Router,
+    private readonly popupControlService: PopupControlService
   ) {}
 
   ngOnInit() {

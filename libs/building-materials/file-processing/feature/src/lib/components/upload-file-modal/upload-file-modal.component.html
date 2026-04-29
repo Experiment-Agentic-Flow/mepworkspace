@@ -1,0 +1,91 @@
+<modus-wc-modal
+  aria-label="Example modal"
+  backdrop="static"
+  custom-class="upload-file-modal"
+  fullscreen="false"
+  modal-id="upload-file-modal"
+  backdrop="static"
+  position="center"
+  show-close="false"
+  show-fullscreen-toggle="false"
+>
+  <div slot="header" class="p-0 d-flex justify-content-between">
+    <h4 class="m-0 file-upload-title">Upload File</h4>
+    <modus-wc-icon name="close" size="sm" custom-class="close-modal p-0" (click)="closeModal()"></modus-wc-icon>
+  </div>
+  <span slot="content" class="p-0">
+    <modus-wc-input-label
+      label-text="File"
+      size="md"
+      required="true"
+      custom-class="file-upload-content-label"
+    ></modus-wc-input-label>
+    @if (selectedFile()) {
+      <mep-uploaded-file-info
+        [uploadedFile]="selectedFile()"
+        [uploadStatus]="fileInfoStatus()"
+        [uploadFileError]="uploadFileError()"
+        (cancelUpload)="onCancelUpload()"
+        (fileDelete)="onFileDelete()"
+      ></mep-uploaded-file-info>
+    } @else {
+      <modus-wc-file-dropzone
+        id="file-upload-dropzone"
+        include-state-icon="false"
+        file-dragged-over-instructions=""
+        (fileSelect)="onFileSelect($event)"
+      >
+        <span slot="dropzone" class="file-upload-dropzone d-flex flex-column align-items-center">
+          <modus-wc-icon name="cloud_upload" size="lg" custom-class="p-0 mb-2" variant="solid"></modus-wc-icon>
+          <p class="dropzone-title mb-1">
+            Drag files here or <span class="dropzone-title-highlight p-0 d-inline">browse</span> to upload
+          </p>
+          <p class="dropzone-subtitle">.xlsx up to 100MB</p>
+        </span>
+      </modus-wc-file-dropzone>
+    }
+
+    @if (showMetadata()) {
+      <mep-uploaded-file-metadata [manufacturers]="manufacturers()"></mep-uploaded-file-metadata>
+    }
+  </span>
+  <modus-wc-button slot="footer" color="tertiary" id="close-modal-btn" (buttonClick)="closeModal()"
+    >Cancel</modus-wc-button
+  >
+  <modus-wc-button
+    slot="footer"
+    color="primary"
+    id="save-modal-btn"
+    [disabled]="
+      !uploadedFileMetadataComponent()?.uploadFileMetadataForm?.valid ||
+      !selectedFile() ||
+      uploadFileStatus() === uploadFileStatusList.Uploading ||
+      uploadFileStatus() === uploadFileStatusList.Failed
+    "
+    (buttonClick)="onSave()"
+  >
+    @if (uploadFileStatus() === uploadFileStatusList.Uploading) {
+      <modus-wc-icon name="circle_notch" size="xs" custom-class="bm-btn-spinner"></modus-wc-icon>
+    }
+    {{ uploadFileStatus() === uploadFileStatusList.Uploading ? 'Saving...' : 'Save' }}
+  </modus-wc-button>
+</modus-wc-modal>
+
+<modus-wc-modal
+  aria-label="Discard changes modal"
+  custom-class="discard-upload-modal"
+  modal-id="discard-upload-modal"
+  backdrop="static"
+  position="center"
+  show-close="false"
+  show-fullscreen-toggle="false"
+>
+  <div slot="header" class="p-0">
+    <h4 class="m-0 file-upload-title">Discard Changes</h4>
+  </div>
+  <span slot="content" class="p-0">
+    <p class="">Are you sure you want to cancel? All entered metadata will be discarded.</p>
+  </span>
+  <modus-wc-button slot="footer" color="tertiary" (buttonClick)="closeDiscardModal()">Keep Editing</modus-wc-button>
+  <modus-wc-button slot="footer" color="danger" (buttonClick)="discardChanges()">Discard</modus-wc-button>
+</modus-wc-modal>

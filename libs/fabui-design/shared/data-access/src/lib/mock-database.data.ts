@@ -1,9 +1,9 @@
 /**
  * Mock Database
- * 
+ *
  * This file contains all mock data for development and testing.
  * Data is organized into separate arrays for each entity type.
- * 
+ *
  * Total Mock Data:
  * - 10 Workers
  * - 6 Projects (updated with extended fields)
@@ -16,6 +16,7 @@ import { Project, ProjectStatus, ProjectPriority } from './models/project.model'
 import { WorkPackage } from './models/work-package.model';
 import { Task } from './models/task.model';
 import { MockDatabase } from './models/mock-database.model';
+import { PROJECT_COLOR_PALETTE } from '@hcworkspace/fabui-design/shared/util';
 
 // ==================== WORKERS ====================
 
@@ -121,7 +122,8 @@ export const MOCK_PROJECTS: Project[] = [
     prefix: 'NYC',
     sequence: '2024',
     suffix: '001',
-    description: 'Complete MEP installation for new 12-story office building in downtown financial district. High-profile project requiring premium finishes and advanced HVAC systems.',
+    description:
+      'Complete MEP installation for new 12-story office building in downtown financial district. High-profile project requiring premium finishes and advanced HVAC systems.',
     location: 'Downtown, District 1',
     status: ProjectStatus.Active,
     priority: ProjectPriority.High,
@@ -134,9 +136,13 @@ export const MOCK_PROJECTS: Project[] = [
     teamSize: 24,
     projectManager: 'Amanda Brown',
     foreman: 'John Smith',
+    superintendent: 'Thomas Garcia',
     generalContractor: 'BuildTech Construction Inc.',
     projectPhoto: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=800&q=80',
-    color: '#0e416c',
+    color: PROJECT_COLOR_PALETTE[0],
+    trimbleConnectProjectId: 'TC-2024-001',
+    trimbleConnectProjectName: 'Downtown Office Complex',
+    trimbleConnectMode: 'link' as const,
     tags: ['Commercial', 'High Priority', 'Electrical', 'HVAC'],
     buildingType: 'commercial',
     projectType: 'Mechanical', // Office building with mechanical systems
@@ -156,7 +162,8 @@ export const MOCK_PROJECTS: Project[] = [
     prefix: 'CHI',
     sequence: '2024',
     suffix: '002',
-    description: 'Full MEP fit-out for 150,000 sq ft warehouse with specialized cooling systems for temperature-sensitive storage.',
+    description:
+      'Full MEP fit-out for 150,000 sq ft warehouse with specialized cooling systems for temperature-sensitive storage.',
     location: 'Industrial Park, Sector 7',
     status: ProjectStatus.Active,
     priority: ProjectPriority.Medium,
@@ -169,9 +176,10 @@ export const MOCK_PROJECTS: Project[] = [
     teamSize: 18,
     projectManager: 'David Wilson',
     foreman: 'Michael Chen',
+    superintendent: 'Richard Martinez',
     generalContractor: 'Industrial Builders LLC',
     projectPhoto: 'https://images.unsplash.com/photo-1541888946425-d81bb19240f5?w=800&q=80',
-    color: '#1565c0',
+    color: PROJECT_COLOR_PALETTE[1],
     tags: ['Industrial', 'Plumbing', 'Electrical', 'Steel Frame'],
     buildingType: 'industrial',
     projectType: 'HVAC', // Warehouse with specialized cooling - HVAC focused
@@ -191,7 +199,8 @@ export const MOCK_PROJECTS: Project[] = [
     prefix: 'BOS',
     sequence: '2024',
     suffix: '003',
-    description: 'Critical MEP systems for new hospital wing including emergency power, medical gas systems, and infection control HVAC.',
+    description:
+      'Critical MEP systems for new hospital wing including emergency power, medical gas systems, and infection control HVAC.',
     location: 'Medical District, Building C',
     status: ProjectStatus.Planning,
     priority: ProjectPriority.Critical,
@@ -204,9 +213,10 @@ export const MOCK_PROJECTS: Project[] = [
     teamSize: 32,
     projectManager: 'Amanda Brown',
     foreman: 'Robert Taylor',
+    superintendent: 'Thomas Garcia',
     generalContractor: 'MedBuild Construction Group',
     projectPhoto: 'https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?w=800&q=80',
-    color: '#6b46c1',
+    color: PROJECT_COLOR_PALETTE[2],
     tags: ['Healthcare', 'Critical', 'Emergency Power', 'Medical Gas'],
     buildingType: 'infrastructure',
     projectType: 'Fire Protection',
@@ -226,7 +236,8 @@ export const MOCK_PROJECTS: Project[] = [
     prefix: 'LAX',
     sequence: '2024',
     suffix: '004',
-    description: 'MEP infrastructure upgrade for 75-store shopping center including new HVAC zones, upgraded electrical service, and fire suppression.',
+    description:
+      'MEP infrastructure upgrade for 75-store shopping center including new HVAC zones, upgraded electrical service, and fire suppression.',
     location: 'Shopping District, Zone 5',
     status: ProjectStatus.OnHold,
     priority: ProjectPriority.Low,
@@ -239,8 +250,9 @@ export const MOCK_PROJECTS: Project[] = [
     teamSize: 14,
     projectManager: 'David Wilson',
     foreman: 'Sarah Johnson',
+    superintendent: 'Richard Martinez',
     generalContractor: 'Retail Development Co.',
-    color: '#f57c00',
+    color: PROJECT_COLOR_PALETTE[3],
     tags: ['Retail', 'Renovation', 'On Hold', 'HVAC Upgrade'],
     buildingType: 'commercial',
     projectType: 'HVAC', // Shopping center HVAC upgrade - another HVAC project
@@ -260,7 +272,8 @@ export const MOCK_PROJECTS: Project[] = [
     prefix: 'SEA',
     sequence: '2024',
     suffix: '005',
-    description: 'Complete MEP systems for 200-unit high-rise residential building with pool, fitness center, and parking garage.',
+    description:
+      'Complete MEP systems for 200-unit high-rise residential building with pool, fitness center, and parking garage.',
     location: 'Riverside District, Tower A',
     status: ProjectStatus.Active,
     priority: ProjectPriority.Medium,
@@ -273,9 +286,10 @@ export const MOCK_PROJECTS: Project[] = [
     teamSize: 21,
     projectManager: 'Amanda Brown',
     foreman: 'Christopher Lee',
+    superintendent: 'James Anderson',
     generalContractor: 'Residential Builders Corp.',
     projectPhoto: 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=800&q=80',
-    color: '#7b1fa2',
+    color: PROJECT_COLOR_PALETTE[4],
     tags: ['Residential', 'High-Rise', 'Plumbing', 'Pool Systems'],
     buildingType: 'residential',
     projectType: 'Plumbing', // Apartment complex with extensive plumbing
@@ -295,7 +309,8 @@ export const MOCK_PROJECTS: Project[] = [
     prefix: 'ATX',
     sequence: '2023',
     suffix: '006',
-    description: 'Specialized MEP for research laboratories including fume hoods, compressed air, vacuum systems, and precise temperature control.',
+    description:
+      'Specialized MEP for research laboratories including fume hoods, compressed air, vacuum systems, and precise temperature control.',
     location: 'University Campus, Building 7',
     status: ProjectStatus.Completed,
     priority: ProjectPriority.High,
@@ -309,9 +324,13 @@ export const MOCK_PROJECTS: Project[] = [
     teamSize: 28,
     projectManager: 'David Wilson',
     foreman: 'Emily Davis',
+    superintendent: 'Richard Martinez',
     generalContractor: 'University Construction Services',
     projectPhoto: 'https://images.unsplash.com/photo-1503594384566-461fe158e797?w=800&q=80',
-    color: '#0891b2',
+    color: PROJECT_COLOR_PALETTE[5],
+    trimbleConnectProjectId: 'TC-2023-006',
+    trimbleConnectProjectName: 'University Science Building',
+    trimbleConnectMode: 'link' as const,
     tags: ['Education', 'Laboratory', 'Specialized Systems', 'Completed'],
     buildingType: 'infrastructure',
     projectType: 'Mechanical',
@@ -334,7 +353,8 @@ export const MOCK_PROJECTS: Project[] = [
     prefix: 'GH',
     sequence: '2024',
     suffix: '007',
-    description: 'General Hospital HVAC and plumbing renovation. Major infrastructure upgrade including new mechanical systems, plumbing overhaul, and HVAC modernization.',
+    description:
+      'General Hospital HVAC and plumbing renovation. Major infrastructure upgrade including new mechanical systems, plumbing overhaul, and HVAC modernization.',
     location: 'Healthcare District, Building A',
     status: ProjectStatus.Active,
     priority: ProjectPriority.High,
@@ -347,9 +367,13 @@ export const MOCK_PROJECTS: Project[] = [
     teamSize: 35,
     projectManager: 'Amanda Brown',
     foreman: 'John Smith',
+    superintendent: 'Thomas Garcia',
     generalContractor: 'Healthcare Builders Inc.',
     projectPhoto: 'https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?w=800&q=80',
-    color: '#0063a3',
+    color: PROJECT_COLOR_PALETTE[6],
+    trimbleConnectProjectId: 'TC-2024-004',
+    trimbleConnectProjectName: 'Central Hospital Wing B',
+    trimbleConnectMode: 'link' as const,
     tags: ['Healthcare', 'HVAC', 'Plumbing', 'Renovation'],
     buildingType: 'infrastructure',
     projectType: 'Mechanical',
@@ -369,7 +393,8 @@ export const MOCK_PROJECTS: Project[] = [
     prefix: 'TCN',
     sequence: '2024',
     suffix: '008',
-    description: 'Tech Center North commercial building. Modern office complex with advanced HVAC systems, server room cooling, and sustainable energy solutions.',
+    description:
+      'Tech Center North commercial building. Modern office complex with advanced HVAC systems, server room cooling, and sustainable energy solutions.',
     location: 'Tech Park, Building 3',
     status: ProjectStatus.Active,
     priority: ProjectPriority.Medium,
@@ -382,9 +407,13 @@ export const MOCK_PROJECTS: Project[] = [
     teamSize: 22,
     projectManager: 'David Wilson',
     foreman: 'Michael Chen',
+    superintendent: 'Richard Martinez',
     generalContractor: 'TechBuild Solutions LLC',
     projectPhoto: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=800&q=80',
-    color: '#7c3aed',
+    color: PROJECT_COLOR_PALETTE[7],
+    trimbleConnectProjectId: 'TC-2024-008',
+    trimbleConnectProjectName: 'Tech Center North',
+    trimbleConnectMode: 'link' as const,
     tags: ['Commercial', 'Technology', 'HVAC', 'Data Center'],
     buildingType: 'commercial',
     projectType: 'HVAC',
@@ -404,7 +433,8 @@ export const MOCK_PROJECTS: Project[] = [
     prefix: 'MS4',
     sequence: '2024',
     suffix: '009',
-    description: 'Metro Station #4 infrastructure project. Underground transit station with complex ventilation, fire suppression, and electrical systems.',
+    description:
+      'Metro Station #4 infrastructure project. Underground transit station with complex ventilation, fire suppression, and electrical systems.',
     location: 'Downtown Transit Hub',
     status: ProjectStatus.Planning,
     priority: ProjectPriority.Critical,
@@ -417,9 +447,13 @@ export const MOCK_PROJECTS: Project[] = [
     teamSize: 45,
     projectManager: 'Amanda Brown',
     foreman: 'Robert Taylor',
+    superintendent: 'James Anderson',
     generalContractor: 'Metro Transit Construction',
     projectPhoto: 'https://images.unsplash.com/photo-1541888946425-d81bb19240f5?w=800&q=80',
-    color: '#059669',
+    color: PROJECT_COLOR_PALETTE[8],
+    trimbleConnectProjectId: 'TC-2024-003',
+    trimbleConnectProjectName: 'Metro Transit Hub Expansion',
+    trimbleConnectMode: 'link' as const,
     tags: ['Infrastructure', 'Transit', 'Municipal', 'Fire Protection'],
     buildingType: 'infrastructure',
     projectType: 'Fire Protection',
@@ -439,7 +473,8 @@ export const MOCK_PROJECTS: Project[] = [
     prefix: 'RTB',
     sequence: '2024',
     suffix: '010',
-    description: 'Residential Tower B MEP systems. 25-story luxury residential building with modern plumbing, HVAC, and electrical infrastructure.',
+    description:
+      'Residential Tower B MEP systems. 25-story luxury residential building with modern plumbing, HVAC, and electrical infrastructure.',
     location: 'Waterfront District, Tower B',
     status: ProjectStatus.Active,
     priority: ProjectPriority.Medium,
@@ -452,9 +487,13 @@ export const MOCK_PROJECTS: Project[] = [
     teamSize: 28,
     projectManager: 'David Wilson',
     foreman: 'Sarah Johnson',
+    superintendent: 'Thomas Garcia',
     generalContractor: 'Highrise Residential Corp.',
     projectPhoto: 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=800&q=80',
-    color: '#ea580c',
+    color: PROJECT_COLOR_PALETTE[9],
+    trimbleConnectProjectId: 'TC-2024-002',
+    trimbleConnectProjectName: 'Harbor View Residential Tower',
+    trimbleConnectMode: 'link' as const,
     tags: ['Residential', 'High-Rise', 'Plumbing', 'Luxury'],
     buildingType: 'residential',
     projectType: 'Plumbing',
@@ -474,7 +513,8 @@ export const MOCK_PROJECTS: Project[] = [
     prefix: 'DTP',
     sequence: '2024',
     suffix: '011',
-    description: 'Downtown Plaza commercial complex. Mixed-use development with retail, office, and parking facilities requiring comprehensive MEP systems.',
+    description:
+      'Downtown Plaza commercial complex. Mixed-use development with retail, office, and parking facilities requiring comprehensive MEP systems.',
     location: 'Central Business District',
     status: ProjectStatus.OnHold,
     priority: ProjectPriority.Low,
@@ -487,9 +527,13 @@ export const MOCK_PROJECTS: Project[] = [
     teamSize: 18,
     projectManager: 'Amanda Brown',
     foreman: 'Christopher Lee',
+    superintendent: 'James Anderson',
     generalContractor: 'Urban Development Partners',
     projectPhoto: 'https://images.unsplash.com/photo-1565008576549-57569a49371d?w=800&q=80',
-    color: '#dc2626',
+    color: PROJECT_COLOR_PALETTE[10],
+    trimbleConnectProjectId: 'TC-2024-011',
+    trimbleConnectProjectName: 'Downtown Plaza',
+    trimbleConnectMode: 'link' as const,
     tags: ['Commercial', 'Mixed-Use', 'Retail', 'On Hold'],
     buildingType: 'commercial',
     projectType: 'Electrical',
@@ -509,7 +553,8 @@ export const MOCK_PROJECTS: Project[] = [
     prefix: 'UC',
     sequence: '2024',
     suffix: '012',
-    description: 'University Campus expansion project. New academic buildings with specialized lab facilities, lecture halls, and research centers.',
+    description:
+      'University Campus expansion project. New academic buildings with specialized lab facilities, lecture halls, and research centers.',
     location: 'University District, West Campus',
     status: ProjectStatus.Active,
     priority: ProjectPriority.High,
@@ -522,9 +567,13 @@ export const MOCK_PROJECTS: Project[] = [
     teamSize: 38,
     projectManager: 'David Wilson',
     foreman: 'Emily Davis',
+    superintendent: 'Richard Martinez',
     generalContractor: 'Academic Builders Association',
     projectPhoto: 'https://images.unsplash.com/photo-1503594384566-461fe158e797?w=800&q=80',
-    color: '#0891b2',
+    color: PROJECT_COLOR_PALETTE[11],
+    trimbleConnectProjectId: 'TC-2024-007',
+    trimbleConnectProjectName: 'University Science Building',
+    trimbleConnectMode: 'link' as const,
     tags: ['Education', 'Campus', 'Laboratory', 'Research'],
     buildingType: 'infrastructure',
     projectType: 'Mechanical',
@@ -545,9 +594,20 @@ const generateTestProjects = (): Project[] => {
   const priorities = [ProjectPriority.Low, ProjectPriority.Medium, ProjectPriority.High, ProjectPriority.Critical];
   const projectTypes = ['Mechanical', 'HVAC', 'Plumbing', 'Electrical', 'Fire Protection'];
   const materialTypes = ['steel', 'piping', 'mechanical', 'mixed'];
-  const cities = ['New York', 'Chicago', 'Boston', 'Los Angeles', 'Seattle', 'Austin', 'Denver', 'Miami', 'Portland', 'Phoenix'];
+  const cities = [
+    'New York',
+    'Chicago',
+    'Boston',
+    'Los Angeles',
+    'Seattle',
+    'Austin',
+    'Denver',
+    'Miami',
+    'Portland',
+    'Phoenix',
+  ];
   const states = ['NY', 'IL', 'MA', 'CA', 'WA', 'TX', 'CO', 'FL', 'OR', 'AZ'];
-  
+
   // Pool of construction/building project photos from Unsplash
   const projectPhotos = [
     'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=800&q=80', // Office building
@@ -561,7 +621,7 @@ const generateTestProjects = (): Project[] => {
     'https://images.unsplash.com/photo-1529408632839-a54952c491e5?w=800&q=80', // Glass building
     'https://images.unsplash.com/photo-1582407947304-fd86f028f716?w=800&q=80', // High-rise construction
   ];
-  
+
   for (let i = 13; i <= 200; i++) {
     const paddedNum = String(i).padStart(3, '0');
     const statusIndex = i % statuses.length;
@@ -570,7 +630,7 @@ const generateTestProjects = (): Project[] => {
     const materialIndex = i % materialTypes.length;
     const cityIndex = i % cities.length;
     const photoIndex = i % projectPhotos.length;
-    
+
     testProjects.push({
       id: `PROJ-${paddedNum}`,
       name: `Test Project ${i}`,
@@ -585,15 +645,16 @@ const generateTestProjects = (): Project[] => {
       startDate: new Date(`2024-${String((i % 12) + 1).padStart(2, '0')}-01T00:00:00Z`),
       estimatedCompletion: new Date(`2025-${String((i % 12) + 1).padStart(2, '0')}-15T00:00:00Z`),
       materialType: materialTypes[materialIndex] as 'steel' | 'piping' | 'mechanical' | 'mixed',
-      budget: 500000 + (i * 10000),
-      spent: (500000 + (i * 10000)) * (0.2 + (i % 8) * 0.1),
+      budget: 500000 + i * 10000,
+      spent: (500000 + i * 10000) * (0.2 + (i % 8) * 0.1),
       completion: (i * 7) % 100,
       teamSize: 5 + (i % 15),
       projectManager: i % 2 === 0 ? 'Amanda Brown' : 'David Wilson',
       foreman: i % 3 === 0 ? 'John Smith' : 'Michael Chen',
+      superintendent: i % 3 === 0 ? 'Thomas Garcia' : i % 3 === 1 ? 'Richard Martinez' : 'James Anderson',
       generalContractor: `Test Contractor ${i % 5}`,
       projectPhoto: projectPhotos[photoIndex],
-      color: `#${Math.floor(Math.random() * 16777215).toString(16).padStart(6, '0')}`,
+      color: PROJECT_COLOR_PALETTE[i % PROJECT_COLOR_PALETTE.length],
       tags: [`Project-${i}`, projectTypes[typeIndex], materialTypes[materialIndex]],
       buildingType: i % 3 === 0 ? 'commercial' : i % 3 === 1 ? 'industrial' : 'residential',
       projectType: projectTypes[typeIndex],
@@ -606,7 +667,7 @@ const generateTestProjects = (): Project[] => {
       shippingCountry: 'United States',
     });
   }
-  
+
   return testProjects;
 };
 

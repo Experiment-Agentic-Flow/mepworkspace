@@ -1,4 +1,11 @@
 {
+  "cancel": "Annuler",
+  "annotationMergeToast": {
+    "toastContent": "Sélectionnez l'annotation pour fusionner"
+  },
+  "annotationSplitToast": {
+    "toastContent": "Sélectionnez la section pour rester lié à l'estimation"
+  },
   "contextMenu": {
     "addPoint": "Ajouter un point",
     "split": "Fractionner",
@@ -69,15 +76,8 @@
     "nameLabel": "Nom"
   },
   "linkedView": {
-    "secondStepInstructions": {
-      "content": "Accédez au dessin et à la zone dans laquelle vous souhaitez placer le deuxième nœud. Lorsque vous êtes prêt, appuyez sur le bouton Suivant puis placez le deuxième nœud.",
-      "nextButton": "Suivant",
-      "cancelButton": "Annuler"
-    },
-    "firstStepInstructions": {
-      "content": "Placez le premier nœud sur le dessin.",
-      "cancelButton": "Annuler"
-    }
+    "secondStepInstructions": "Accédez au dessin et à la zone dans laquelle vous souhaitez placer le deuxième nœud.",
+    "firstStepInstructions": "Placez le premier nœud sur le dessin."
   },
   "projectsWithoutConnect": {
     "title": "Ajouter une image",
@@ -182,6 +182,12 @@
     "toggleAddersAndElevations": "Basculer les additionneurs ou l'élévation",
     "showPointText": "Afficher le texte de puce",
     "hidePointText": "Masquer le texte de puce",
+    "searchText": "Recherche de texte",
+    "close": "Fermer",
+    "previousResult": "Résultat précédent",
+    "nextResult": "Résultat suivant",
+    "searchAllDrawings": "Rechercher tous les dessins",
+    "of": "sur",
     "toast": {
       "warning": {
         "mustBeSameType": "Impossible de terminer la fusion. Sélectionnez le même type d'annotation pour terminer la fusion.",
@@ -198,9 +204,13 @@
     "removeAndClear": "Supprimer la zone de sélection et effacer les résultats associés"
   },
   "endPoint": {
-    "endPointName": "Nom du point de terminaison",
+    "dialogTitle": "Point de terminaison",
+    "endpointNameLabel": "Nom du point de terminaison",
     "namePlaceholder": "Entrez le nom du point de terminaison",
     "nameRequired": "Le nom du point de terminaison est requis",
+    "includeAdder": "Inclure l'addon",
+    "includeAdderTooltip": "Ajoute un addon par défaut à toutes les longueurs connectées à ce point de terminaison.",
+    "addAdder": "Ajouter un addon",
     "cancelButton": "Annuler",
     "confirmButton": "Confirmer"
   },
@@ -214,7 +224,6 @@
     "orthogonalRoutes": "Voies orthogonales",
     "snackbar": {
       "selectEndpoint": "Sélectionnez le point de terminaison auquel vous souhaitez vous connecter.",
-      "cancelButton": "Annuler",
       "createEndpointOnDrawing": "Dessinez et nommez le nouveau point de terminaison auquel vous souhaitez vous connecter."
     },
     "toast": {

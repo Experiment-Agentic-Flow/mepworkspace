@@ -5,8 +5,9 @@
     "types": ["jest"],
     "target": "ES2022",
     "useDefineForClassFields": false,
-    "esModuleInterop": true
+    "esModuleInterop": true,
+    "isolatedModules": true
   },
   "files": ["src/test.ts", "src/polyfills.ts"],
-  "include": ["jest.config.ts","**/*.spec.ts", "**/*.d.ts"]
+  "include": ["jest.config.ts", "**/*.spec.ts", "**/*.d.ts"]
 }

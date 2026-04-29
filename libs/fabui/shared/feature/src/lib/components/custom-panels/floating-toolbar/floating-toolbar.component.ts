@@ -4,7 +4,8 @@ import { ModusWcIcon } from '@trimble-oss/moduswebcomponents-angular';
 import { FloatingToolbarItem, ToolbarPosition, ToolbarOrientation, ToolbarVariant, MOBILE_BREAKPOINT } from '../component-interfaces';
 
 // Re-export types for convenience
-export { FloatingToolbarItem, ToolbarPosition, ToolbarOrientation, ToolbarVariant, MOBILE_BREAKPOINT } from '../component-interfaces';
+export type { FloatingToolbarItem, ToolbarPosition, ToolbarOrientation, ToolbarVariant } from '../component-interfaces';
+export { MOBILE_BREAKPOINT } from '../component-interfaces';
 
 /**
  * Custom Modus Floating Toolbar Component

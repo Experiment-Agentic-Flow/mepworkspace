@@ -66,10 +66,10 @@ export class RepriceComponent implements OnInit, AfterViewChecked, OnChanges, On
 
   // this allows a modal adapter to load data rather than using @Input
   init(data: { repriceMode:RepriceMode, selectedFields: string[] }) {
-    this.repriceMode = data.repriceMode; 
-    this.selectedFields = data.selectedFields; 
+    this.repriceMode = data.repriceMode;
+    this.selectedFields = data.selectedFields;
     this.fieldNames = data.selectedFields;
-    this.selectedFields = [...this.selectedFields]; 
+    this.selectedFields = [...this.selectedFields];
   }
 
   ngOnChanges() {
@@ -125,14 +125,9 @@ export class RepriceComponent implements OnInit, AfterViewChecked, OnChanges, On
   }
 
   onApply() {
-    ////Mode Switching
-    // if (this.repriceMode === RepriceMode.RepiceEstimateItemsFromCLItems) {
     this.close.emit({
       repriceDetails: this.setToRepriceEstimateItemDetails(),
     });
-    // } else if (this.repriceMode === RepriceMode.RepiceCLItemsFromEstimateItems) {
-    //// TO DO
-    // }
   }
   onClose() {
     // emiting without an object is how we indicate that the panel is being cancelled
@@ -148,7 +143,9 @@ export class RepriceComponent implements OnInit, AfterViewChecked, OnChanges, On
 
   focusout() {
     const element = document.getElementById("estimateItemCostLibraries");
-    if (element) element.click();
+    if (element) {
+      element.click();
+    }
   }
 
   get displayCategories(): DisplayCategory[] {

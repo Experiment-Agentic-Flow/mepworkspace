@@ -64,10 +64,10 @@ describe('ComponentRegistryService', () => {
     subject.registerComponent('1', 'search-component-key', SearchBarComponent);
     subject.registerComponent('2', 'search-component-key', MockSearchBarComponent);
 
-    expect(() => subject.getComponentRegistration('3', 'search-component-key')).toThrowError(
+    expect(() => subject.getComponentRegistration('3', 'search-component-key')).toThrow(
       'No component has been registered for the specified key.'
     );
-    expect(() => subject.getComponentRegistration('1', 'unknown')).toThrowError(
+    expect(() => subject.getComponentRegistration('1', 'unknown')).toThrow(
       'No component has been registered for the specified key.'
     );
   });

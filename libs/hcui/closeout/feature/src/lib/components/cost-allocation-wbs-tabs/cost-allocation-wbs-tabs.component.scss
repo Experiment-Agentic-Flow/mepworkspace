@@ -4,7 +4,7 @@
   display: block;
   height: 100%;
   width: 100%;
-  max-width: 800px;
+  max-width: 850px;
 }
 
 .wbs-tabs-container {
@@ -25,6 +25,16 @@
       border-bottom: 3px solid $col_neutral_gray_2;
       cursor: pointer;
     }
+  }
+
+  .cost-allocation-header-text {
+    padding-top: 8px;
+    padding-bottom: 8px;
+    padding-left: $spacing-03;
+    font-size: 12px;
+    height: 16px;
+    color: $col_trimble_brand_neutral_gray;
+    font-weight: 600;
   }
 
   .tab-content {
@@ -49,32 +59,35 @@
 ::ng-deep #wbsCostAllocationGrid {
   position: relative;
 
+  .dx-datagrid-header-panel .dx-toolbar-after {
+    display: inline-flex !important;
+    flex-direction: row !important;
+    align-items: center;
+    gap: 4px;
+  }
+
   &:has(#noDataInfographic) {
     height: 300px;
   }
 
-  .dx-datagrid-headers {
-    border-top: 0 !important;
-    border-bottom: 0 !important;
-  }
+  .dx-data-row td:first-child,
+  .dx-header-row td:first-child {
+    padding: 0;
+    text-overflow: clip;
 
-  .dx-command-select {
-    width: 50px;
-    min-width: 50px;
-    max-width: 50px;
-  }
-
-  .dx-data-row td:first-child {
-    padding-right: 0;
+    &::before {
+      display: none;
+    }
   }
 
   .dx-scrollable-scrollbars-alwaysvisible > .dx-scrollable-wrapper > .dx-scrollable-container > .dx-scrollable-content {
     padding-bottom: 0;
   }
 
-  .dx-datagrid .dx-datagrid-content tr.dx-data-row td {
+  .dx-datagrid .dx-datagrid-content tr.dx-data-row td:not(:first-child) {
     height: 32px;
     line-height: 32px;
+    padding: 0 $spacing-03;
     vertical-align: middle;
 
     .dx-template-wrapper,
@@ -90,12 +103,10 @@
   }
 
   .dx-datagrid-headers .dx-header-row td,
-  .dx-datagrid-content .dx-data-row td.read-only-cell:not(:first-child),
   .dx-datagrid-content .dx-data-row td.dx-editor-cell:not(:first-child) {
     height: 32px;
     line-height: 32px;
-    padding-top: 0;
-    padding-bottom: 0;
+    padding: 0;
     vertical-align: middle;
 
     *:not(.dx-checkbox):not(.dx-checkbox-icon):not(.dx-checkbox-container):not(.dx-template-wrapper):not(
@@ -106,12 +117,35 @@
     }
   }
 
-  .dx-datagrid-content .dx-data-row:not(.dx-selection):not(.dx-state-hover) td.read-only-cell:not(:first-child),
-  .dx-datagrid-content .dx-data-row:not(.dx-selection):not(.dx-state-hover) td.dx-editor-cell:not(:first-child) {
+  .dx-datagrid-content .dx-data-row td.read-only-cell:not(:first-child) {
+    height: 32px;
+    line-height: 32px;
+    padding: 0 $spacing-03;
+    vertical-align: middle;
+
+    *:not(.dx-checkbox):not(.dx-checkbox-icon):not(.dx-checkbox-container):not(.dx-template-wrapper):not(
+        .text-truncate
+      ) {
+      height: 32px;
+      line-height: 32px;
+    }
+  }
+
+  .dx-datagrid-content
+    .dx-data-row:not(.dx-selection):not(.dx-state-hover):not(.dx-edit-row)
+    td.read-only-cell:not(:first-child) {
     background-color: $col_neutral_gray_light;
 
     *:not(.dx-checkbox):not(.dx-checkbox-icon):not(.dx-checkbox-container) {
       background-color: $col_neutral_gray_light;
+    }
+  }
+
+  .dx-datagrid-content .dx-data-row td.dx-editor-cell:not(:first-child) {
+    background-color: white;
+
+    *:not(.dx-checkbox):not(.dx-checkbox-icon):not(.dx-checkbox-container) {
+      background-color: white;
     }
   }
 
@@ -124,12 +158,22 @@
       height: 32px;
       line-height: 32px;
     }
+
+    .dx-invalid-message,
+    .dx-validation-message {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      white-space: nowrap;
+      z-index: 5;
+    }
   }
 
   .dx-datagrid-headers .dx-header-row td {
     .dx-datagrid-text-content {
       line-height: 32px;
       height: 32px;
+      padding: 0 $spacing-03 !important;
     }
   }
 
@@ -155,16 +199,16 @@
     .dx-checkbox {
       pointer-events: none;
     }
-  }
 
-  .dx-checkbox-checked .dx-checkbox-icon {
-    background-color: $col_green_dark;
-    border-color: $col_green_dark;
-  }
+    .dx-checkbox-checked .dx-checkbox-icon {
+      background-color: $col_green_dark;
+      border-color: $col_green_dark;
+    }
 
-  .dx-checkbox-checked:hover .dx-checkbox-icon {
-    background-color: $col_green_dark;
-    border-color: $col_green_dark;
+    .dx-checkbox-checked:hover .dx-checkbox-icon {
+      background-color: $col_green_dark;
+      border-color: $col_green_dark;
+    }
   }
 
   .dx-datagrid-total-footer > .dx-datagrid-content {
@@ -199,8 +243,7 @@
       max-height: 32px;
       min-height: 32px;
       line-height: 32px;
-      padding-top: 0;
-      padding-bottom: 0;
+      padding: 0 $spacing-03 !important;
       vertical-align: middle;
 
       * {
@@ -208,8 +251,7 @@
         max-height: 32px;
         min-height: 32px;
         line-height: 32px;
-        padding-top: 0;
-        padding-bottom: 0;
+        padding: 0 !important;
       }
 
       div,
@@ -228,18 +270,18 @@
       line-height: 32px;
       height: 32px;
       max-height: 32px;
-      padding-top: 0;
-      padding-bottom: 0;
+      font-size: $font-size-12 !important;
+      font-weight: 600 !important;
+      padding: 0 !important;
 
       &.overall-total {
-        padding-right: 0;
         margin-top: 0;
       }
     }
 
     .allocation-summary-text {
-      font-weight: 600;
       right: 16px;
+      margin-left: -30px !important;
       line-height: 32px;
       height: 32px;
     }
@@ -291,5 +333,45 @@
     .theme-button-primary-outline-small {
       padding-right: 8px !important;
     }
+  }
+
+  .dx-datagrid-header-panel {
+    .dx-toolbar {
+      height: 32px;
+      margin-bottom: 0;
+
+      border: solid $col_neutral_gray_2;
+      border-width: 1px 1px 0;
+      border-left: 0;
+      border-right: 0;
+
+      .dx-toolbar-items-container {
+        height: 32px;
+      }
+
+      .dx-toolbar-item {
+        padding-block: 0;
+        display: flex;
+        align-items: center;
+      }
+    }
+  }
+
+  #wbs-clear,
+  #wbs-fill-balance {
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #wbs-fill-balance {
+    padding-left: 8px;
+    padding-right: 8px;
+    text-align: center;
+  }
+
+  .dx-toolbar-label > div {
+    padding-right: 12px;
   }
 }

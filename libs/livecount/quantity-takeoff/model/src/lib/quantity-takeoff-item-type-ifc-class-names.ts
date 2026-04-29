@@ -28,6 +28,7 @@ const architecturalMap = new Map<ArchitecturalItemTypes, string[]>([
   [ArchitecturalItemTypes.room, ['IfcSpace']],
   [ArchitecturalItemTypes.slab, ['IfcSlab', 'IfcPlate', 'IfcRamp', 'IfcRampFlight']],
   [ArchitecturalItemTypes.stair, ['IfcStair', 'IfcStairFlight']],
+  [ArchitecturalItemTypes.rebar, ['IfcReinforcingBar']],
   [ArchitecturalItemTypes.surface, ['IfcGeographicElement', 'IfcSite']],
   [ArchitecturalItemTypes.wall, ['IfcWall', 'IfcWallStandardCase']],
   [ArchitecturalItemTypes.window, ['IfcWindow']],

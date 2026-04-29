@@ -1,0 +1,54 @@
+<dx-popup
+  *transloco="let t; read: 'modelsFeature'"
+  id="manageModelsModalId"
+  [visible]="true"
+  [width]="'1020px'"
+  [height]="'638px'"
+  [dragEnabled]="false"
+  [showCloseButton]="true"
+  [hideOnOutsideClick]="false"
+  [showTitle]="true"
+  [title]="isAddNewVersion ? t('newModelList.selectNewVersion.title') : t('newModelList.addModel')"
+  [wrapperAttr]="{ class: 'add-model-dialog' }"
+  (visibleChange)="close.emit()"
+>
+  <div class="add-model-dialog-content" *transloco="let t; read: 'modelsFeature'">
+    <div class="add-model-description">
+      <ng-container *ngIf="!isAddNewVersion">
+        {{ t('newModelList.addModelTo') }} <b>{{ selectedEstimateName }}</b
+        >{{ t('newModelList.canSelectMoreFiles') }}
+      </ng-container>
+      <ng-container *ngIf="isAddNewVersion">
+        {{ t('newModelList.selectNewVersion.description') }} <b>{{ modelName }}</b
+        >.
+      </ng-container>
+    </div>
+    <div class="model-selection-container">
+      <div class="model-browser-container">
+        <mep-model-file-version-selector
+          (modelFileVersionSelected)="onModelSelected($event)"
+        ></mep-model-file-version-selector>
+      </div>
+
+      @if (!isAddNewVersion && isModelSelected) {
+        <div class="item-types-selection-container">
+          <mep-select-model-item-types (itemTypeSelectionChanged)="onItemTypesSelected($event)">
+          </mep-select-model-item-types>
+        </div>
+      }
+    </div>
+    <div class="continue-buttons">
+      <button id="cancel-add-model" class="theme-button-outline" (click)="cancelAddModel()">
+        {{ t('newModelList.cancel') }}
+      </button>
+      <button
+        id="add-model-confirm"
+        class="theme-button-primary btn-primary"
+        [disabled]="!isModelSelected || (!isAddNewVersion && !selectedItemTypes.length)"
+        (click)="onConfirm()"
+      >
+        {{ isAddNewVersion ? t('newModelList.selectNewVersion.addVersionBtn') : t('newModelList.addModelBtn') }}
+      </button>
+    </div>
+  </div>
+</dx-popup>

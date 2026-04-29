@@ -20,7 +20,8 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/sxmobile/projects/feature/jest.config.ts"
+        "jestConfig": "libs/sxmobile/projects/feature/jest.config.ts",
+        "tsConfig": "libs/sxmobile/projects/feature/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/sxmobile-projects-feature"]
     }

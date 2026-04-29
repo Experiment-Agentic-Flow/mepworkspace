@@ -5,11 +5,19 @@
   "sourceRoot": "libs/ecui/shared/cost-library/model/src",
   "prefix": "twineworkspace",
   "tags": ["scope:ecui-shared", "type:model"],
+  "generators": {
+    "@nx/angular:component": {
+      "styleext": "scss"
+    }
+  },
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": ["libs/ecui/shared/cost-library/model/**/*.ts", "libs/ecui/shared/cost-library/model/**/*.html"]
+        "lintFilePatterns": [
+          "libs/ecui/shared/cost-library/model/**/*.ts",
+          "libs/ecui/shared/cost-library/model/**/*.html"
+        ]
       }
     },
     "test": {
@@ -18,11 +26,6 @@
       "options": {
         "jestConfig": "libs/ecui/shared/cost-library/model/jest.config.ts"
       }
-    }
-  },
-  "generators": {
-    "@nx/angular:component": {
-      "styleext": "scss"
     }
   }
 }

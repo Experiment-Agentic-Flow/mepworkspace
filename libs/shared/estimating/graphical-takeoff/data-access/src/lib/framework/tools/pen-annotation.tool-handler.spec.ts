@@ -12,7 +12,6 @@ import ActiveMode from '../+state/active-mode';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import Constants from '../config/constants';
-import { StyleConstants } from '../config/style-constants';
 import { AnnotationSaveProcessor } from '../core/annotation-save-processor';
 import { AnnotationObjectStyler } from '../core/annotation.object.styler';
 import { ObjectFactory } from '../core/object-factory';
@@ -20,6 +19,7 @@ import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
 import { FabricAnnotationUtils } from '../utils/fabric-annotation-utils';
 import { PenToolHandler } from './pen-annotation.tool-handler';
+import { StyleConstants } from '../config/style-constants';
 
 describe('PenToolHandler', () => {
   let annotationObjectStyler: AnnotationObjectStyler;
@@ -214,69 +214,12 @@ describe('PenToolHandler', () => {
     });
   });
 
-  describe('onMouseUp()', () => {
-    it('should set drawing mode = false on canvas', () => {
-      ActiveCanvas.foregroundCanvas.isDrawingMode = true;
-
-      tool.onMouseUp();
-
-      expect(ActiveCanvas.foregroundCanvas.isDrawingMode).toBe(false);
-    });
-
-    it('should do nothing on drawing mode = false', () => {
-      ActiveCanvas.foregroundCanvas.isDrawingMode = false;
-
-      tool.onMouseUp();
-
-      expect(ActiveCanvas.foregroundCanvas.isDrawingMode).toBe(false);
-    });
-  });
-
-  describe('onMouseMove()', () => {
-    describe('on canvas.isDrawingMode = false', () => {
-      beforeEach(() => {
-        ActiveCanvas.foregroundCanvas.isDrawingMode = false;
-        ActiveCanvas.foregroundCanvas.freeDrawingBrush = {} as fabric.BaseBrush;
-      });
-
-      afterEach(() => {
-        expect(ActiveCanvas.foregroundCanvas.isDrawingMode).toBe(true);
-      });
-
-      it('should set the color as style.highlighterColor on canvas.freeDrawingBrush', () => {
-        jest.spyOn(annotationStylesApi, 'activeStyle').mockImplementation(signal({ lineColor: '#abc123' } as Style));
-
-        tool.onMouseMove();
-
-        expect(ActiveCanvas.foregroundCanvas.freeDrawingBrush.color).toEqual(
-          `rgba(171, 193, 35, ${StyleConstants.STYLE_OPTIONS.penOpacity})`
-        );
-      });
-
-      it('should set the width as style.strokeWidth on canvas.freeDrawingBrush', () => {
-        jest
-          .spyOn(annotationStylesApi, 'activeStyle')
-          .mockImplementation(signal({ strokeWidth: 15, lineColor: '#FF5733' } as Style));
-
-        tool.onMouseMove();
-
-        expect(ActiveCanvas.foregroundCanvas.freeDrawingBrush.width).toEqual(15);
-      });
-    });
-
-    describe('on canvas.isDrawingMode = true', () => {
-      it('should no nothing', () => {
-        ActiveCanvas.foregroundCanvas.isDrawingMode = true;
-
-        tool.onMouseMove();
-
-        expect(ActiveCanvas.foregroundCanvas.isDrawingMode).toBe(true);
-      });
-    });
-  });
-
   describe('onPathCreated()', () => {
     it('should build the path', () => {
+      jest
+        .spyOn(annotationStylesApi, 'activeStyle')
+        .mockImplementation(signal({ lineColor: 'pink', highlighterColor: 'yellow' } as Style));
+
       const path = {
         type: 'path',
         groupType: AnnotationGroupType.pen,
@@ -286,6 +229,8 @@ describe('PenToolHandler', () => {
       expect(objectFactory.buildPenPath).toHaveBeenCalledWith(path, {
         groupId: 'newTestGuid',
         groupType: AnnotationGroupType.pen,
+        opacity: StyleConstants.STYLE_OPTIONS.penOpacity,
+        stroke: 'pink',
       });
 
       expect(path.dirty).toBe(true);

@@ -1094,6 +1094,49 @@ describe('Active Canvas', () => {
     });
   });
 
+  describe('setCanvasBackgroundColor()', () => {
+    it('should call setBackgroundColor with the given color', async () => {
+      const renderAll = jest.fn();
+      ActiveCanvas.backgroundCanvas = {
+        setBackgroundColor: jest.fn().mockImplementation((_color: string, callback: () => void) => {
+          callback();
+        }) as any,
+        renderAll,
+      } as unknown as MepCanvas;
+
+      await ActiveCanvas.setCanvasBackgroundColor('red');
+
+      expect(ActiveCanvas.backgroundCanvas.setBackgroundColor).toHaveBeenCalledWith('red', expect.any(Function));
+    });
+
+    it('should call renderAll after setting the background color', async () => {
+      const renderAll = jest.fn();
+      ActiveCanvas.backgroundCanvas = {
+        setBackgroundColor: jest.fn().mockImplementation((_color: string, callback: () => void) => {
+          callback();
+        }) as any,
+        renderAll,
+      } as unknown as MepCanvas;
+
+      await ActiveCanvas.setCanvasBackgroundColor('blue');
+
+      expect(renderAll).toHaveBeenCalled();
+    });
+
+    it('should resolve with true', async () => {
+      ActiveCanvas.backgroundCanvas = {
+        setBackgroundColor: jest.fn().mockImplementation((_color: string, callback: () => void) => {
+          callback();
+        }) as any,
+        renderAll: jest.fn(),
+      } as unknown as MepCanvas;
+
+      const result = await ActiveCanvas.setCanvasBackgroundColor('green');
+
+      expect(result).toBe(true);
+    });
+  });
+
   describe(`text objects' styles`, () => {
     Object.entries({
       fontSize: 14,

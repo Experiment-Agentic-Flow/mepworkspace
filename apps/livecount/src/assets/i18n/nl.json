@@ -60,14 +60,6 @@
       "meters": "Meter",
       "feet": "Voet"
     },
-    "annotationMergeToast": {
-      "toastContent": "Selecteer annotatie om samen te voegen",
-      "cancelButton": "Annuleren"
-    },
-    "annotationSplitToast": {
-      "toastContent": "Selecteer het gedeelte om gelinkt te houden aan de Estimating applicatie",
-      "cancelButton": "Annuleren"
-    },
     "split": {
       "success": "Annotatie is met succes gesplitst",
       "failure": "Annotatie is niet met succes gesplitst"
@@ -110,7 +102,7 @@
       "help": "Help",
       "profile": "Profiel",
       "mcaaTokenExpired": "MCAA token verlopen",
-      "trimbleAssistant":"Trimble Assistant"
+      "trimbleAssistant": "Trimble Assistant"
     },
     "companySettings": "Bedrijfsinstellingen",
     "inviteOthersToThisProject": "Anderen uitnodigen voor dit project",

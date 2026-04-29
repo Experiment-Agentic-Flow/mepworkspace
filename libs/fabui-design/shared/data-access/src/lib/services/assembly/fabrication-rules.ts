@@ -1,6 +1,6 @@
 /**
  * Fabrication Rules
- * 
+ *
  * Domain-specific rules for identifying natural assembly break points
  * based on industry best practices for MEP fabrication.
  */
@@ -8,7 +8,7 @@
 /**
  * Types of break points for assembly boundaries
  */
-export type BreakPointType = 
+export type BreakPointType =
   | 'flange'
   | 'valve'
   | 'equipment'
@@ -99,7 +99,7 @@ export const PIPE_RULES: DomainRuleSet = {
   ],
   keepTogetherKeywords: [
     ['elbow', 'pipe'], // Keep elbows with adjacent pipes
-    ['tee', 'pipe'],   // Keep tees with connected pipes (short branches)
+    ['tee', 'pipe'], // Keep tees with connected pipes (short branches)
     ['coupling', 'pipe'],
   ],
 };
@@ -142,9 +142,9 @@ export const CONDUIT_RULES: DomainRuleSet = {
     },
   ],
   keepTogetherKeywords: [
-    ['bend', 'conduit'],      // Keep bends with conduits
-    ['elbow', 'conduit'],     // Keep elbows with conduits
-    ['offset', 'conduit'],    // Keep offsets together
+    ['bend', 'conduit'], // Keep bends with conduits
+    ['elbow', 'conduit'], // Keep elbows with conduits
+    ['offset', 'conduit'], // Keep offsets together
   ],
 };
 
@@ -231,10 +231,10 @@ export function findMatchingBreakRule(
   rules: DomainRuleSet
 ): BreakPointRule | null {
   const searchText = `${category || ''} ${typeName || ''} ${familyName || ''}`.toLowerCase();
-  
+
   // Sort rules by priority (lower = higher priority)
   const sortedRules = [...rules.breakRules].sort((a, b) => a.priority - b.priority);
-  
+
   for (const rule of sortedRules) {
     for (const keyword of rule.keywords) {
       if (searchText.includes(keyword.toLowerCase())) {
@@ -242,21 +242,17 @@ export function findMatchingBreakRule(
       }
     }
   }
-  
+
   return null;
 }
 
 /**
  * Check if two elements should be kept together
  */
-export function shouldKeepTogether(
-  element1Text: string,
-  element2Text: string,
-  rules: DomainRuleSet
-): boolean {
+export function shouldKeepTogether(element1Text: string, element2Text: string, rules: DomainRuleSet): boolean {
   const text1 = element1Text.toLowerCase();
   const text2 = element2Text.toLowerCase();
-  
+
   for (const [keyword1, keyword2] of rules.keepTogetherKeywords) {
     if (
       (text1.includes(keyword1) && text2.includes(keyword2)) ||
@@ -265,6 +261,6 @@ export function shouldKeepTogether(
       return true;
     }
   }
-  
+
   return false;
 }

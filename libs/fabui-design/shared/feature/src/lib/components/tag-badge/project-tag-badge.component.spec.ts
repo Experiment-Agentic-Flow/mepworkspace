@@ -13,19 +13,22 @@ describe('ProjectTagBadgeComponent', () => {
   beforeEach(async () => {
     const tagStandardsServiceMock = {
       getTagTypeFromCategory: jest.fn(),
-      getModusColorFromHex: jest.fn()
+      getModusColorFromHex: jest.fn(),
     } as jest.Mocked<TagStandardsService>;
 
     await TestBed.configureTestingModule({
       imports: [ProjectTagBadgeComponent, TagBadgeComponent],
-      providers: [
-        { provide: TagStandardsService, useValue: tagStandardsServiceMock }
-      ]
+      providers: [{ provide: TagStandardsService, useValue: tagStandardsServiceMock }],
     }).compileComponents();
 
     tagStandardsService = TestBed.inject(TagStandardsService) as jest.Mocked<TagStandardsService>;
     tagStandardsService.getTagTypeFromCategory.mockReturnValue(TagType.UserDefined);
-    tagStandardsService.getModusColorFromHex.mockReturnValue({ modusProp: 'tertiary', value: '#6a6e79', label: 'Tertiary', token: '--modus-wc-color-tertiary' });
+    tagStandardsService.getModusColorFromHex.mockReturnValue({
+      modusProp: 'tertiary',
+      value: '#6a6e79',
+      label: 'Tertiary',
+      token: '--modus-wc-color-tertiary',
+    });
 
     fixture = TestBed.createComponent(ProjectTagBadgeComponent);
     component = fixture.componentInstance;
@@ -48,9 +51,7 @@ describe('ProjectTagBadgeComponent', () => {
     fixture.componentRef.setInput('tag', testTag);
     fixture.detectChanges();
 
-    const tagBadge: DebugElement = fixture.debugElement.query(
-      By.directive(TagBadgeComponent)
-    );
+    const tagBadge: DebugElement = fixture.debugElement.query(By.directive(TagBadgeComponent));
     expect(tagBadge).toBeTruthy();
     expect(tagBadge.componentInstance.name()).toBe(testTag);
   });
@@ -59,9 +60,7 @@ describe('ProjectTagBadgeComponent', () => {
     fixture.componentRef.setInput('tag', 'Any Tag');
     fixture.detectChanges();
 
-    const tagBadge: DebugElement = fixture.debugElement.query(
-      By.directive(TagBadgeComponent)
-    );
+    const tagBadge: DebugElement = fixture.debugElement.query(By.directive(TagBadgeComponent));
     expect(tagBadge.componentInstance.category()).toBe(TagCategory.Custom);
   });
 
@@ -69,9 +68,7 @@ describe('ProjectTagBadgeComponent', () => {
     fixture.componentRef.setInput('tag', 'Colored Tag');
     fixture.detectChanges();
 
-    const tagBadge: DebugElement = fixture.debugElement.query(
-      By.directive(TagBadgeComponent)
-    );
+    const tagBadge: DebugElement = fixture.debugElement.query(By.directive(TagBadgeComponent));
     expect(tagBadge.componentInstance.color()).toBe('#6a6e79');
   });
 
@@ -90,9 +87,7 @@ describe('ProjectTagBadgeComponent', () => {
     fixture.componentRef.setInput('tag', '');
     fixture.detectChanges();
 
-    const tagBadge: DebugElement = fixture.debugElement.query(
-      By.directive(TagBadgeComponent)
-    );
+    const tagBadge: DebugElement = fixture.debugElement.query(By.directive(TagBadgeComponent));
     expect(tagBadge.componentInstance.name()).toBe('');
   });
 
@@ -101,9 +96,7 @@ describe('ProjectTagBadgeComponent', () => {
     fixture.componentRef.setInput('tag', specialTag);
     fixture.detectChanges();
 
-    const tagBadge: DebugElement = fixture.debugElement.query(
-      By.directive(TagBadgeComponent)
-    );
+    const tagBadge: DebugElement = fixture.debugElement.query(By.directive(TagBadgeComponent));
     expect(tagBadge.componentInstance.name()).toBe(specialTag);
   });
 
@@ -111,9 +104,7 @@ describe('ProjectTagBadgeComponent', () => {
     fixture.componentRef.setInput('tag', 'Initial Tag');
     fixture.detectChanges();
 
-    let tagBadge: DebugElement = fixture.debugElement.query(
-      By.directive(TagBadgeComponent)
-    );
+    let tagBadge: DebugElement = fixture.debugElement.query(By.directive(TagBadgeComponent));
     expect(tagBadge.componentInstance.name()).toBe('Initial Tag');
 
     fixture.componentRef.setInput('tag', 'Updated Tag');
@@ -132,9 +123,7 @@ describe('ProjectTagBadgeComponent', () => {
     fixture.componentRef.setInput('tag', longTag);
     fixture.detectChanges();
 
-    const tagBadge: DebugElement = fixture.debugElement.query(
-      By.directive(TagBadgeComponent)
-    );
+    const tagBadge: DebugElement = fixture.debugElement.query(By.directive(TagBadgeComponent));
     expect(tagBadge.componentInstance.name()).toBe(longTag);
   });
 
@@ -142,22 +131,18 @@ describe('ProjectTagBadgeComponent', () => {
     fixture.componentRef.setInput('tag', 'null');
     fixture.detectChanges();
 
-    const tagBadge: DebugElement = fixture.debugElement.query(
-      By.directive(TagBadgeComponent)
-    );
+    const tagBadge: DebugElement = fixture.debugElement.query(By.directive(TagBadgeComponent));
     expect(tagBadge.componentInstance.name()).toBe('null');
   });
 
   it('should render without errors when tag changes multiple times', () => {
     const tags = ['Tag1', 'Tag2', 'Tag3', 'Tag4', 'Tag5'];
 
-    tags.forEach(tag => {
+    tags.forEach((tag) => {
       fixture.componentRef.setInput('tag', tag);
       fixture.detectChanges();
 
-      const tagBadge: DebugElement = fixture.debugElement.query(
-        By.directive(TagBadgeComponent)
-      );
+      const tagBadge: DebugElement = fixture.debugElement.query(By.directive(TagBadgeComponent));
       expect(tagBadge.componentInstance.name()).toBe(tag);
     });
   });

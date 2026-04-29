@@ -23,7 +23,8 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/quick-adds-assistant/uploads/data-access/jest.config.ts"
+        "jestConfig": "libs/quick-adds-assistant/uploads/data-access/jest.config.ts",
+        "tsConfig": "libs/quick-adds-assistant/uploads/data-access/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/quick-adds-assistant-uploads-data-access"]
     }

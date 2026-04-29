@@ -21,18 +21,22 @@
 
 // Content Container (controls visibility during loading)
 .content-container {
-  display: flex; // Create flex container for content-wrapper
+  display: flex;
   flex: 1;
-  min-height: 0; // Allow flex children to shrink
-  height: 100%; // Fill parent height
+  min-height: 0;
+  height: 100%;
   position: relative;
   transition: margin-right var(--fab-motion-duration-panel, 200ms) var(--fab-motion-ease-standard, ease-out);
-  overflow-y: auto; // Make this the scroll container
-  
+  overflow-y: auto;
+
+  &.no-scroll {
+    overflow-y: hidden;
+  }
+
   &.hidden {
     display: none; // Hide content during initial load
   }
-  
+
   &.with-toolbar-panel {
     // Margin will be set dynamically via inline style
   }
@@ -46,7 +50,13 @@
 .content-wrapper {
   flex: 1;
   max-width: 100%;
-  min-width: 0; // Allow flex item to shrink below content size
+  min-width: 0;
+
+  &.fill-height {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
 }
 
 .toolbar-spacer {
@@ -84,7 +94,7 @@
     opacity var(--fab-motion-duration-panel, 200ms) var(--fab-motion-ease-standard, ease-out),
     visibility 0s linear var(--fab-motion-duration-panel, 200ms);
   pointer-events: none;
-  
+
   &.visible {
     opacity: 1;
     visibility: visible;
@@ -92,6 +102,12 @@
       opacity var(--fab-motion-duration-panel, 200ms) var(--fab-motion-ease-standard, ease-out),
       visibility 0s linear 0s;
     pointer-events: auto;
+  }
+
+  p {
+    margin-top: 1rem;
+    color: var(--fab-color-text-secondary);
+    font-size: 1rem;
   }
 }
 
@@ -107,25 +123,12 @@
   justify-content: center;
   background-color: var(--fab-color-surface-page);
   z-index: var(--fab-z-navbar);
-  
-  .spinner {
-    width: 3rem; // 48px
-    height: 3rem;
-    border: 0.25rem solid var(--fab-color-border-default);
-    border-top-color: var(--modus-wc-color-primary, #0063a3);
-    border-radius: 50%;
-    animation: spin 1s linear infinite;
-  }
-  
+
   p {
     margin-top: 1rem;
     color: var(--fab-color-text-secondary);
     font-size: 1rem;
   }
-}
-
-@keyframes spin {
-  to { transform: rotate(360deg); }
 }
 
 // ============================================================
@@ -164,7 +167,7 @@
 .tabs {
   display: flex;
   gap: 0.5rem;
-  
+
   .tab {
     padding: 0.75rem 1.5rem;
     background: none;
@@ -176,12 +179,12 @@
     cursor: pointer;
     transition: all var(--fab-motion-duration-panel, 200ms) var(--fab-motion-ease-standard, ease-out);
     margin-bottom: -2px;
-    
+
     &:hover {
       color: var(--modus-wc-color-base-content, #353a40);
       background-color: var(--fab-color-surface-secondary);
     }
-    
+
     &.active {
       color: var(--modus-wc-color-trimble-blue, #0063a3);
       border-bottom-color: var(--modus-wc-color-trimble-blue, #0063a3);
@@ -201,14 +204,14 @@
   overflow: visible;
   width: 100%;
   box-sizing: border-box;
-  
+
   .filter-toolbar-main {
     display: flex;
     align-items: center;
     gap: 0.75rem;
     padding: 0.75rem 1rem;
     flex-wrap: wrap;
-    
+
     // Modus toolbar specific styles
     &.modus-toolbar {
       modus-wc-text-input {
@@ -216,23 +219,23 @@
         min-width: 200px;
         max-width: 300px;
       }
-      
+
       modus-wc-select {
         min-width: 140px;
         max-width: 160px;
       }
-      
+
       .results-count {
         margin-left: auto;
       }
     }
-    
+
     // Selection actions in toolbar (appears on the right)
     .selection-actions {
       display: flex;
       align-items: center;
       gap: 0.75rem;
-      
+
       .selection-count {
         display: flex;
         align-items: center;
@@ -240,22 +243,22 @@
         font-size: 0.9375rem;
         font-weight: 600;
         color: var(--modus-wc-color-trimble-blue, #0063a3);
-        
+
         i {
           font-size: 1.25rem;
           color: var(--modus-wc-color-success, #1e8a44);
         }
       }
-      
+
       modus-wc-button {
         white-space: nowrap;
       }
     }
   }
-  
+
   // View toggle group — uses modus-wc-button-group with selection-type="single"
   // Button-group handles selected/unselected styling natively
-  
+
   // Checkbox styling (matching Projects page)
   .checkbox-item {
     display: flex;
@@ -272,7 +275,7 @@
       background: var(--fab-color-surface-secondary);
     }
 
-    input[type="checkbox"] {
+    input[type='checkbox'] {
       width: 1rem;
       height: 1rem;
       cursor: pointer;
@@ -301,7 +304,7 @@
       line-height: 1;
     }
   }
-  
+
   .count-text {
     font-size: 0.875rem;
     color: var(--fab-color-text-secondary);
@@ -315,7 +318,7 @@
 .custom-dropdown {
   position: relative;
   display: inline-block;
-  
+
   .filter-dropdown-trigger {
     display: flex;
     align-items: center;
@@ -334,39 +337,39 @@
     text-align: left;
     outline: none;
     font-family: inherit;
-    
+
     .trigger-icon {
       font-size: 1.125rem;
       color: var(--fab-color-text-secondary);
       flex-shrink: 0;
     }
-    
+
     .trigger-label {
       flex: 1;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    
+
     .expand-icon {
       font-size: 1.125rem;
       color: var(--fab-color-text-secondary);
       flex-shrink: 0;
       transition: transform 0.2s ease;
     }
-    
+
     &:hover {
       border-color: var(--modus-wc-color-trimble-blue, #0063a3);
       background-color: var(--fab-color-surface-page);
     }
-    
+
     &:focus {
       outline: none;
       border-color: var(--modus-wc-color-trimble-blue, #0063a3);
       box-shadow: 0 0 0 2px rgba(0, 99, 163, 0.2);
     }
   }
-  
+
   .dropdown-menu {
     display: block !important; // Override global .dropdown-menu { display: none }
     position: absolute;
@@ -376,24 +379,26 @@
     background: var(--fab-color-surface-primary);
     border: 1px solid var(--fab-color-border-default);
     border-radius: var(--fab-radius-md);
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    box-shadow:
+      0 4px 6px -1px rgba(0, 0, 0, 0.1),
+      0 2px 4px -1px rgba(0, 0, 0, 0.06);
     z-index: var(--fab-z-overlay);
     padding: 0.25rem 0;
     max-height: 300px;
     overflow-y: auto;
   }
-  
+
   .dropdown-item {
     padding: 0.5rem 1rem;
     font-size: 0.875rem;
     cursor: pointer;
     transition: background-color 0.2s;
     color: var(--modus-wc-color-base-content, #353a40);
-    
+
     &:hover {
       background-color: var(--fab-color-surface-secondary);
     }
-    
+
     &.selected {
       background-color: var(--modus-wc-color-blue-pale, #dcedf9);
       color: var(--modus-wc-color-trimble-blue, #0063a3);
@@ -407,10 +412,32 @@
 // ============================================================
 .scrollable-content {
   padding: 0 2rem 3rem 2rem;
-  
-  // Ensures proper scroll behavior
-  overflow-y: auto;
-  overflow-x: hidden;
+
+  &.fill-height {
+    flex: 1;
+    min-height: 0;
+    padding-bottom: 0;
+    display: flex;
+    flex-direction: column;
+
+    fabui-work-packages {
+      flex: 1;
+      min-height: 0;
+    }
+
+    .dashboard-section {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+
+      fabui-project-dashboard {
+        flex: 1;
+        min-height: 0;
+        overflow: hidden;
+      }
+    }
+  }
 }
 
 // ============================================================
@@ -421,24 +448,24 @@
   align-items: center;
   justify-content: space-between;
   margin-bottom: 1rem;
-  
+
   .header-left {
     display: flex;
     align-items: center;
     gap: 0.75rem;
-    
+
     .section-icon {
       font-size: 1.5rem;
       color: var(--modus-wc-color-primary, #0063a3);
     }
-    
+
     .section-title {
       margin: 0;
       font-size: 1.125rem;
       font-weight: 600;
       color: var(--fab-color-text-primary);
     }
-    
+
     .section-count {
       display: inline-flex;
       align-items: center;
@@ -456,6 +483,12 @@
 }
 
 // ============================================================
+// Dashboard Section
+// ============================================================
+.dashboard-section {
+  padding: 0;
+}
+
 // Corsa Views Section
 // ============================================================
 .corsa-views-section {
@@ -483,19 +516,19 @@
   position: relative;
   box-sizing: border-box; // Include padding/border in width calculation
   color: var(--fab-color-text-primary); // Default text color for all card content
-  
+
   // Safari-specific fixes
   -webkit-backface-visibility: hidden; // Prevents rendering glitches
   -webkit-transform: translateZ(0); // Forces GPU acceleration
   transform: translateZ(0);
   will-change: transform; // Optimizes animations
-  
+
   &:hover {
     border-color: var(--modus-wc-color-primary, #0063a3);
     box-shadow: var(--fab-shadow-md);
     transform: translateY(-2px) translateZ(0); // Maintains GPU acceleration
   }
-  
+
   .view-badges {
     position: absolute;
     top: 0.75rem;
@@ -506,13 +539,13 @@
     align-items: flex-end;
     z-index: 1;
   }
-  
+
   .view-card-header {
     display: flex;
     align-items: center;
     margin-bottom: 0.75rem;
     padding-right: 6rem;
-    
+
     .view-name {
       margin: 0;
       font-size: 0.938rem;
@@ -521,7 +554,7 @@
       line-height: 1.3;
     }
   }
-  
+
   .view-thumbnails {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); // Flexible grid
@@ -529,28 +562,32 @@
     margin-bottom: 0.75rem;
     width: 100%; // Full card width
     max-width: 100%; // Prevent overflow
-    
+
     .thumbnail-item {
       display: flex;
       flex-direction: column;
       gap: 0.375rem;
-      
+
       .thumbnail-preview {
         aspect-ratio: 4/3;
-        background: linear-gradient(135deg, var(--modus-wc-color-base-200, #f3f4f6) 0%, var(--fab-color-border-default) 100%);
+        background: linear-gradient(
+          135deg,
+          var(--modus-wc-color-base-200, #f3f4f6) 0%,
+          var(--fab-color-border-default) 100%
+        );
         border-radius: var(--fab-radius-sm);
         display: flex;
         align-items: center;
         justify-content: center;
         overflow: hidden;
-        
+
         i {
           font-size: 2rem;
           color: var(--modus-wc-color-primary, rgba(0, 99, 163, 0.3));
           opacity: 0.3;
         }
       }
-      
+
       .thumbnail-label {
         font-size: 0.688rem;
         color: var(--fab-color-text-primary);
@@ -560,7 +597,7 @@
         white-space: nowrap;
         text-align: center;
       }
-      
+
       &.more-models {
         .thumbnail-preview {
           background: linear-gradient(
@@ -568,14 +605,14 @@
             var(--fab-color-status-info-bg) 0%,
             var(--fab-color-interactive-pale) 100%
           );
-          
+
           .more-count {
             font-size: 1.25rem;
             font-weight: 600;
             color: var(--modus-wc-color-primary, #0063a3);
           }
         }
-        
+
         .thumbnail-label {
           color: var(--modus-wc-color-primary, #0063a3);
           font-weight: 500;
@@ -583,12 +620,12 @@
       }
     }
   }
-  
+
   .view-footer {
     padding-top: 0.5rem;
     border-top: 1px solid var(--fab-color-border-default);
     margin-top: auto;
-    
+
     .view-date {
       font-size: 0.688rem;
       color: var(--fab-color-text-secondary);
@@ -624,7 +661,7 @@
 .skeleton-card {
   pointer-events: none; // Disable interactions on skeleton cards
   cursor: default;
-  
+
   &:hover {
     transform: none; // Disable hover effects on skeleton
     box-shadow: none;
@@ -677,11 +714,11 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   gap: 1.5rem;
-  
+
   &.list-view {
     grid-template-columns: 1fr;
     gap: 1rem;
-    
+
     .model-card {
       display: flex;
       flex-direction: row;
@@ -690,11 +727,11 @@
       min-height: 120px;
       padding: 1rem;
       position: relative;
-      
+
       &:hover {
         transform: translateY(0);
       }
-      
+
       .model-thumbnail {
         width: 120px;
         min-width: 120px;
@@ -702,74 +739,74 @@
         flex-shrink: 0;
         border-radius: var(--fab-radius-md);
         overflow: hidden;
-        
+
         .thumbnail-overlay {
           i {
             font-size: 40px;
           }
         }
-        
+
         .card-badges {
           position: static;
           display: none;
         }
-        
+
         .selection-indicator {
           top: 0.375rem;
           right: 0.375rem;
-          
+
           i {
             font-size: 1.25rem;
           }
         }
       }
-      
+
       .model-content {
         flex: 1;
         padding: 0 1.25rem;
         display: flex;
         flex-direction: column;
         gap: 0.5rem;
-        
+
         .model-title {
           font-size: 1rem;
           margin: 0;
           line-height: 1.4;
           -webkit-line-clamp: 1;
         }
-        
+
         .model-description {
           margin: 0;
           font-size: 0.875rem;
           color: var(--modus-wc-color-gray-6, #6a6e79);
           line-height: 1.4;
         }
-        
+
         .model-meta {
           flex-direction: row;
           flex-wrap: wrap;
           gap: 1.25rem;
           margin: 0;
-          
+
           .meta-item {
             flex-direction: row;
             gap: 0.375rem;
-            
+
             i {
               font-size: var(--modus-wc-font-size-sm);
             }
-            
+
             span {
               font-size: 0.813rem;
             }
           }
         }
-        
+
         .model-footer {
           display: none;
         }
       }
-      
+
       // Badges moved to right side in list view
       .list-badges {
         display: flex;
@@ -791,49 +828,53 @@
   transition: all 0.3s ease;
   position: relative;
   border: 2px solid transparent;
-  
+
   // Safari-specific fixes
   -webkit-backface-visibility: hidden; // Prevents rendering glitches
   -webkit-transform: translateZ(0); // Forces GPU acceleration
   transform: translateZ(0);
   will-change: transform; // Optimizes animations
-  
+
   &:hover {
     transform: translateY(-4px) translateZ(0); // Maintains GPU acceleration
     box-shadow: var(--fab-shadow-card-hover);
   }
-  
+
   &.selected {
     border-color: var(--modus-wc-color-primary, #0063a3);
     background: var(--modus-wc-color-blue-pale, #dcedf9);
     box-shadow: 0 2px 8px rgba(0, 99, 163, 0.2);
   }
-  
+
   // Hide list badges in grid view
   .list-badges {
     display: none;
   }
-  
+
   .model-thumbnail {
     position: relative;
     height: 11.25rem; // 180px
-    background: linear-gradient(135deg, var(--modus-wc-color-blue-pale, #dcedf9) 0%, var(--modus-wc-color-blue-light, #217cbb) 100%);
+    background: linear-gradient(
+      135deg,
+      var(--modus-wc-color-blue-pale, #dcedf9) 0%,
+      var(--modus-wc-color-blue-light, #217cbb) 100%
+    );
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    
+
     .thumbnail-overlay {
       display: flex;
       align-items: center;
       justify-content: center;
-      
+
       i {
         font-size: 4rem; // 64px
         color: rgba(0, 99, 163, 0.3);
       }
     }
-    
+
     .card-badges {
       position: absolute;
       top: 0.75rem;
@@ -843,7 +884,7 @@
       gap: 0.5rem;
       align-items: flex-start;
     }
-    
+
     .selection-indicator {
       position: absolute;
       top: 0.75rem;
@@ -851,18 +892,18 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      
+
       i {
         font-size: 1.75rem;
         color: var(--modus-wc-color-primary, #0063a3);
       }
     }
   }
-  
+
   .model-content {
     padding: 1.25rem;
   }
-  
+
   .model-title {
     margin: 0 0 0.5rem 0;
     font-size: 1rem;
@@ -874,41 +915,41 @@
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
-  
+
   .model-description {
     margin: 0 0 1rem 0;
     font-size: 0.875rem;
     color: var(--modus-wc-color-gray-6, #6a6e79);
     line-height: 1.5;
   }
-  
+
   .model-meta {
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
     margin-bottom: 1rem;
-    
+
     .meta-item {
       display: flex;
       align-items: center;
       gap: 0.5rem;
       font-size: 0.75rem;
       color: var(--modus-wc-color-gray-6, #6a6e79);
-      
+
       i {
         font-size: var(--modus-wc-font-size-md);
         color: var(--modus-wc-color-gray-4, #90939f);
       }
     }
   }
-  
+
   .model-footer {
     display: flex;
     align-items: center;
     gap: 0.5rem;
     padding-top: 0.75rem;
     border-top: 1px solid var(--fab-color-surface-secondary);
-    
+
     .footer-label {
       font-size: 0.75rem;
       color: var(--modus-wc-color-gray-6, #6a6e79);
@@ -931,20 +972,20 @@
   background: var(--fab-color-surface-primary);
   border-radius: var(--fab-radius-lg);
   border: 2px dashed var(--fab-color-border-default);
-  
+
   i {
     font-size: 4rem; // 64px
     color: var(--fab-color-text-secondary);
     margin-bottom: 1rem;
   }
-  
+
   h3 {
     font-size: 1.25rem;
     margin: 0 0 0.5rem 0;
     color: var(--fab-color-text-primary);
     font-weight: 600;
   }
-  
+
   p {
     margin: 0;
     font-size: 0.875rem;
@@ -962,17 +1003,17 @@
   border-radius: var(--fab-radius-lg);
   padding: 2rem;
   box-shadow: var(--fab-shadow-card);
-  
+
   .coming-soon {
     text-align: center;
     padding: 3rem 2rem;
-    
+
     i {
       font-size: 4rem; // 64px
       color: var(--fab-color-text-tertiary);
       margin-bottom: 1rem;
     }
-    
+
     h3 {
       margin: 0 0 0.5rem 0;
       font-size: 1.25rem;
@@ -980,7 +1021,7 @@
       color: var(--fab-color-text-primary);
     }
   }
-  
+
   // Fallback content for disabled features
   .fallback-content {
     display: flex;
@@ -989,24 +1030,24 @@
     min-height: 400px;
     padding: 3rem 2rem;
   }
-  
+
   .fallback-message {
     text-align: center;
     max-width: 400px;
-    
+
     .fallback-icon {
       font-size: 64px;
       color: var(--fab-color-border-default);
       margin-bottom: 1rem;
     }
-    
+
     h3 {
       margin: 0 0 0.5rem 0;
       font-size: 1.25rem;
       font-weight: 600;
       color: var(--fab-color-text-primary);
     }
-    
+
     p {
       margin: 0;
       color: var(--modus-wc-color-gray-6, #6a6e79);
@@ -1034,20 +1075,20 @@
     margin-bottom: 2rem;
     padding-bottom: 1.5rem;
     border-bottom: 2px solid var(--fab-color-border-default);
-    
+
     > i {
       font-size: 48px;
       color: var(--modus-wc-color-primary, #0063a3);
       flex-shrink: 0;
     }
-    
+
     h3 {
       font-size: 1.5rem;
       font-weight: 600;
       margin: 0 0 0.5rem 0;
       color: var(--fab-color-text-primary);
     }
-    
+
     p {
       font-size: 0.875rem;
       color: var(--fab-color-text-secondary);
@@ -1055,13 +1096,13 @@
       line-height: 1.5;
     }
   }
-  
+
   .settings-preview-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
     gap: 1.5rem;
     margin-bottom: 2rem;
-    
+
     .preview-card {
       background: var(--fab-color-surface-secondary);
       border: 1px solid var(--fab-color-border-default);
@@ -1069,36 +1110,36 @@
       padding: 1.5rem;
       transition: all 0.2s ease;
       color: var(--fab-color-text-primary); // Default text color
-      
+
       &:hover {
         background: var(--fab-color-surface-primary);
         box-shadow: var(--fab-shadow-lg, 0 4px 12px rgba(0, 0, 0, 0.1));
         transform: translateY(-2px);
       }
-      
+
       .preview-icon {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-      width: 3rem; // 48px
-      height: 3rem;
-      background: var(--fab-color-interactive-pale);
-      border-radius: 50%;
-      margin-bottom: 1rem;
-      
-      i {
-        font-size: 1.5rem; // 24px
-        color: var(--modus-wc-color-primary, #0063a3);
+        width: 3rem; // 48px
+        height: 3rem;
+        background: var(--fab-color-interactive-pale);
+        border-radius: 50%;
+        margin-bottom: 1rem;
+
+        i {
+          font-size: 1.5rem; // 24px
+          color: var(--modus-wc-color-primary, #0063a3);
         }
       }
-      
+
       h4 {
         font-size: 1rem;
         font-weight: 600;
         margin: 0 0 0.5rem 0;
         color: var(--fab-color-text-primary);
       }
-      
+
       p {
         font-size: 0.875rem;
         color: var(--fab-color-text-secondary);
@@ -1107,7 +1148,7 @@
       }
     }
   }
-  
+
   .placeholder-note {
     display: flex;
     align-items: center;
@@ -1116,13 +1157,13 @@
     background: var(--modus-wc-color-base-200, #fffbeb);
     border: 1px solid var(--modus-wc-color-warning, #fcd34d);
     border-radius: var(--fab-radius-lg);
-    
+
     i {
       font-size: 20px;
       color: var(--modus-wc-color-warning, #d97706);
       flex-shrink: 0;
     }
-    
+
     span {
       font-size: 0.875rem;
       color: var(--modus-wc-color-base-content, #78350f);
@@ -1150,89 +1191,89 @@ fabui-project-details-toolbar-panel {
   .project-details-container {
     flex-direction: column;
   }
-  
+
   .content-wrapper {
     max-width: 100%;
   }
-  
+
   .fixed-header-container {
     padding: 1rem 1rem 0.75rem 1rem;
   }
-  
+
   .scrollable-content {
     padding: 0 1rem 3rem 1rem;
   }
-  
+
   .page-header {
     h1 {
       font-size: 1.125rem;
       margin: 0 0 0.25rem 0;
     }
-    
+
     .subtitle {
       font-size: 0.75rem;
     }
   }
-  
+
   .tabs {
     .tab {
       padding: 0.5rem 0.75rem;
       font-size: 0.75rem;
     }
   }
-  
+
   .filter-toolbar {
     .filter-toolbar-main {
       gap: 0.75rem;
     }
   }
-  
+
   .models-grid {
     grid-template-columns: 1fr;
   }
-  
+
   // Corsa Views on mobile - single column grid
   .corsa-views-grid {
     grid-template-columns: 1fr; // Single column on mobile
     gap: 1rem;
   }
-  
+
   .corsa-view-card {
     padding: 0.625rem;
-    
+
     .view-badges {
       top: 0.5rem;
       right: 0.5rem;
       gap: 0.25rem;
     }
-    
+
     .view-card-header {
       margin-bottom: 0.5rem;
       padding-right: 5rem;
-      
+
       .view-name {
         font-size: 0.875rem;
       }
     }
-    
+
     .view-thumbnails {
       grid-template-columns: repeat(2, 1fr);
       gap: 0.375rem;
       margin-bottom: 0.5rem;
-      
+
       .thumbnail-item {
         gap: 0.25rem;
-        
+
         .thumbnail-preview {
           i {
             font-size: 1.5rem;
           }
         }
-        
+
         .thumbnail-label {
           font-size: 0.625rem;
         }
-        
+
         &.more-models {
           .thumbnail-preview {
             .more-count {
@@ -1242,57 +1283,57 @@ fabui-project-details-toolbar-panel {
         }
       }
     }
-    
+
     .view-footer {
       padding-top: 0.375rem;
-      
+
       .view-stats {
         gap: 0.5rem;
-        
+
         .stat-item {
           gap: 0.188rem;
-          
+
           .stat-icon {
             font-size: 0.813rem;
           }
-          
+
           .stat-label {
             font-size: 0.688rem;
           }
         }
       }
-      
+
       .view-date {
         font-size: 0.625rem;
       }
     }
   }
-  
+
   .section-header {
     flex-wrap: wrap;
     gap: 0.75rem;
-    
+
     .header-left {
       gap: 0.5rem;
-      
+
       .section-icon {
         font-size: 1.25rem;
       }
-      
+
       .section-title {
         font-size: 1rem;
       }
-      
+
       .section-count {
         min-width: 24px;
         height: 24px;
         font-size: 0.813rem;
       }
     }
-    
+
     // Buttons use size="xs" attribute for compact sizing — no font-size override needed
   }
-  
+
   // Docked panel handles its own mobile responsiveness via FAB mode
 }
 
@@ -1313,7 +1354,7 @@ fabui-project-details-toolbar-panel {
   .models-grid {
     grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   }
-  
+
   // Tablet: 2-column grid for Corsa Views
   .corsa-views-grid {
     grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
@@ -1335,7 +1376,7 @@ fabui-project-details-toolbar-panel {
   border: 1px solid var(--fab-color-border-default);
   border-radius: var(--fab-radius-lg);
   overflow: hidden;
-  
+
   .accordion-header {
     display: flex;
     justify-content: space-between;
@@ -1345,46 +1386,46 @@ fabui-project-details-toolbar-panel {
     transition: background-color 0.2s ease;
     background-color: var(--fab-color-surface-page);
     border-bottom: 1px solid var(--fab-color-border-default);
-    
+
     &:hover {
       background-color: var(--fab-color-surface-secondary);
     }
-    
+
     .accordion-header-left {
       display: flex;
       align-items: center;
       gap: 0.75rem;
       flex: 1;
-      
+
       .accordion-icon {
         font-size: 1.5rem;
         color: var(--fab-color-text-secondary);
         transition: transform 0.3s ease;
       }
-      
+
       .source-icon {
         font-size: 1.5rem;
         color: var(--modus-wc-color-trimble-blue, #0063a3);
       }
-      
+
       .source-brand-icon {
         font-size: 1.5rem;
         color: var(--modus-wc-color-trimble-blue, #0063a3);
       }
-      
+
       .accordion-title {
         font-size: 1.125rem;
         font-weight: 600;
         color: var(--modus-wc-color-base-content, #353a40);
         margin: 0;
       }
-      
+
       .item-count {
         font-size: 0.875rem;
         color: var(--fab-color-text-secondary);
       }
     }
-    
+
     .accordion-header-right {
       modus-wc-button {
         // Prevent button click from triggering accordion toggle
@@ -1392,7 +1433,7 @@ fabui-project-details-toolbar-panel {
       }
     }
   }
-  
+
   .accordion-content {
     background: var(--fab-color-surface-primary);
   }
@@ -1406,9 +1447,9 @@ fabui-project-details-toolbar-panel {
   padding: 1rem 1.5rem 0.5rem;
   border-bottom: 1px solid var(--fab-color-border-default);
   min-height: 3.5rem; // Ensure bar is always visible even without breadcrumbs
-  
+
   // View toggle group — modus-wc-button-group handles layout and selection styling
-  
+
   .breadcrumb-nav {
     display: flex;
     align-items: center;
@@ -1416,43 +1457,43 @@ fabui-project-details-toolbar-panel {
     padding: 0.25rem 0.5rem;
     background-color: var(--fab-color-surface-secondary);
     border-radius: var(--fab-radius-sm);
-    
-      .breadcrumb-item {
-        background: none;
-        border: none;
-        padding: 0.25rem 0.5rem;
-        font-size: 0.875rem;
-        line-height: 1.25rem; // 20px - matches icon height
-        min-height: 1.75rem; // 28px - consistent height for all items
-        color: var(--modus-wc-color-trimble-blue, #0063a3);
-        cursor: pointer;
-        border-radius: var(--fab-radius-sm);
-        transition: background-color 0.2s ease;
+
+    .breadcrumb-item {
+      background: none;
+      border: none;
+      padding: 0.25rem 0.5rem;
+      font-size: 0.875rem;
+      line-height: 1.25rem; // 20px - matches icon height
+      min-height: 1.75rem; // 28px - consistent height for all items
+      color: var(--modus-wc-color-trimble-blue, #0063a3);
+      cursor: pointer;
+      border-radius: var(--fab-radius-sm);
+      transition: background-color 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.25rem;
+
+      &:hover {
+        background-color: var(--fab-color-surface-secondary);
+      }
+
+      &.active {
+        background-color: var(--fab-color-surface-secondary);
+        color: var(--modus-wc-color-base-content, #353a40);
+        font-weight: 600;
+        cursor: default;
+      }
+
+      i {
+        font-size: 1rem; // 16px icon
+        line-height: 1; // Prevents icon from adding extra height
         display: flex;
         align-items: center;
         justify-content: center;
-        gap: 0.25rem;
-        
-        &:hover {
-          background-color: var(--fab-color-surface-secondary);
-        }
-        
-        &.active {
-          background-color: var(--fab-color-surface-secondary);
-          color: var(--modus-wc-color-base-content, #353a40);
-          font-weight: 600;
-          cursor: default;
-        }
-        
-        i {
-          font-size: 1rem; // 16px icon
-          line-height: 1; // Prevents icon from adding extra height
-          display: flex;
-          align-items: center;
-          justify-content: center;
-        }
       }
-    
+    }
+
     .breadcrumb-separator {
       font-size: 1rem;
       color: var(--fab-color-text-secondary);
@@ -1479,93 +1520,93 @@ fabui-project-details-toolbar-panel {
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   gap: 1.5rem;
   padding: 1.5rem;
-  
+
   // List View - Compact
   &.list-view {
     grid-template-columns: 1fr;
     gap: 0.5rem; // Reduced from 1rem
-    
+
     .file-card.model-card {
       flex-direction: row;
       height: auto;
       min-height: 60px; // Compact height
-      
+
       .model-thumbnail {
         width: 60px; // Reduced from 80px
         height: 60px; // Reduced from 80px
         flex-shrink: 0;
-        
+
         .thumbnail-overlay i {
           font-size: 1.75rem; // Smaller icon
         }
       }
-      
+
       .model-content {
         flex: 1;
         padding: 0.5rem 0.75rem; // Reduced from 1rem
         gap: 0.25rem; // Tighter vertical spacing
-        
+
         .model-title {
           font-size: 0.875rem; // Smaller title
           margin: 0;
           line-height: 1.3;
         }
-        
+
         .model-description {
           font-size: 0.75rem; // Smaller description
           line-height: 1.3;
           margin: 0;
           -webkit-line-clamp: 1; // Single line
         }
-        
+
         .model-meta {
           gap: 0.5rem;
           margin-top: 0.125rem;
-          
+
           .meta-item {
             font-size: 0.6875rem; // Even smaller meta text
-            
+
             i {
               font-size: 0.875rem; // Smaller icons
             }
           }
         }
       }
-      
+
       .list-badges {
         display: flex;
         align-items: center;
         padding-right: 0.75rem; // Reduced from 1rem
         gap: 0.375rem; // Tighter badge spacing
       }
-      
+
       .card-badges {
         display: none;
       }
     }
-    
+
     // Folders - More compact
     .folder-card {
       min-height: 50px; // More compact
       padding: 0.625rem 1rem; // Reduced vertical padding
-      
+
       .folder-icon i {
         font-size: 1.5rem; // Smaller folder icon
       }
-      
+
       .folder-info {
         gap: 0.125rem; // Tighter spacing
-        
+
         .folder-name {
           font-size: 0.875rem; // Smaller font
           line-height: 1.3;
         }
-        
+
         .folder-count {
           font-size: 0.6875rem; // Smaller count text
         }
       }
-      
+
       .folder-nav-arrow i {
         font-size: 1.25rem; // Smaller arrow
       }
@@ -1583,17 +1624,19 @@ fabui-project-details-toolbar-panel {
   display: flex;
   flex-direction: column;
   position: relative;
-  
+
   &:hover {
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    box-shadow:
+      0 4px 6px -1px rgba(0, 0, 0, 0.1),
+      0 2px 4px -1px rgba(0, 0, 0, 0.06);
     transform: translateY(-2px);
   }
-  
+
   &.selected {
     border-color: var(--modus-wc-color-trimble-blue, #0063a3);
     box-shadow: 0 0 0 2px var(--modus-wc-color-blue-light, #217cbb);
   }
-  
+
   &.folder-card {
     flex-direction: row;
     height: auto;
@@ -1610,40 +1653,40 @@ fabui-project-details-toolbar-panel {
       background-color: var(--modus-wc-color-blue-pale, #dcedf9);
       transform: translateX(4px); // Slide right on hover to indicate drill-down
       box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-      
+
       .folder-nav-arrow i {
         transform: translateX(4px);
         color: var(--modus-wc-color-trimble-blue, #0063a3);
       }
     }
-    
+
     .file-thumbnail {
       display: none; // Remove thumbnail for folders
     }
-    
+
     .file-content {
       display: none; // Hide default file content structure
     }
-    
+
     .folder-icon {
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      
+
       i {
         font-size: 1.75rem; // Reduced from 2.5rem (40px) to 1.75rem (28px)
         color: var(--fab-color-surface-secondary);
       }
     }
-    
+
     .folder-info {
       flex: 1;
       display: flex;
       flex-direction: column;
       gap: 0.25rem;
       min-width: 0; // Allow text truncation
-      
+
       .folder-name {
         font-size: 1rem;
         font-weight: 600;
@@ -1653,22 +1696,22 @@ fabui-project-details-toolbar-panel {
         text-overflow: ellipsis;
         white-space: nowrap;
       }
-      
+
       .folder-details {
         display: flex;
         align-items: center;
         gap: 0.5rem;
         font-size: 0.875rem;
         color: var(--fab-color-text-secondary);
-        
+
         .folder-count {
           font-weight: 500;
         }
-        
+
         .folder-separator {
           color: var(--modus-wc-color-base-content-secondary, #a3a6b1);
         }
-        
+
         .folder-date {
           overflow: hidden;
           text-overflow: ellipsis;
@@ -1676,7 +1719,7 @@ fabui-project-details-toolbar-panel {
         }
       }
     }
-    
+
     .folder-nav-arrow {
       display: flex;
       align-items: center;
@@ -1689,7 +1732,7 @@ fabui-project-details-toolbar-panel {
       }
     }
   }
-  
+
   // Model cards use gradient thumbnails like Models tab
   &.model-card {
     .model-thumbnail {
@@ -1700,19 +1743,19 @@ fabui-project-details-toolbar-panel {
       display: flex;
       align-items: center;
       justify-content: center;
-      
+
       .thumbnail-overlay {
         display: flex;
         align-items: center;
         justify-content: center;
-        
+
         i {
           font-size: 4rem;
           color: var(--fab-color-text-secondary); // Gray icon color
           opacity: 0.6;
         }
       }
-      
+
       .card-badges {
         position: absolute;
         top: 0.5rem;
@@ -1722,12 +1765,12 @@ fabui-project-details-toolbar-panel {
         flex-wrap: wrap;
         max-width: calc(100% - 3rem);
       }
-      
+
       .selection-indicator {
         position: absolute;
         top: 0.5rem;
         right: 0.5rem;
-        
+
         i {
           font-size: 1.5rem;
           color: var(--modus-wc-color-success, #1e8a44);
@@ -1735,13 +1778,13 @@ fabui-project-details-toolbar-panel {
         }
       }
     }
-    
+
     .model-content {
       padding: 1rem;
       flex: 1;
       display: flex;
       flex-direction: column;
-      
+
       .model-title {
         font-size: 0.9375rem;
         font-weight: 600;
@@ -1751,7 +1794,7 @@ fabui-project-details-toolbar-panel {
         text-overflow: ellipsis;
         white-space: nowrap;
       }
-      
+
       .model-description {
         font-size: 0.8125rem;
         color: var(--fab-color-text-secondary);
@@ -1760,24 +1803,24 @@ fabui-project-details-toolbar-panel {
         text-overflow: ellipsis;
         white-space: nowrap;
       }
-      
+
       .model-meta {
         display: flex;
         flex-direction: column;
         gap: 0.375rem;
-        
+
         .meta-item {
           display: flex;
           align-items: center;
           gap: 0.5rem;
           font-size: 0.8125rem;
           color: var(--fab-color-text-secondary);
-          
+
           i {
             font-size: 1rem;
             color: var(--fab-color-text-secondary);
           }
-          
+
           span {
             overflow: hidden;
             text-overflow: ellipsis;
@@ -1787,17 +1830,17 @@ fabui-project-details-toolbar-panel {
       }
     }
   }
-  
+
   .list-badges {
     display: none; // Hidden in grid view
   }
-  
+
   .folder-nav-arrow {
     position: absolute;
     top: 50%;
     right: 1rem;
     transform: translateY(-50%);
-    
+
     i {
       font-size: 2rem;
       color: var(--modus-wc-color-trimble-blue, #0063a3);
@@ -1812,13 +1855,13 @@ fabui-project-details-toolbar-panel {
   justify-content: center;
   padding: 3rem 1rem;
   text-align: center;
-  
+
   i {
     font-size: 3rem;
     color: var(--modus-wc-color-base-content-secondary, #a3a6b1);
     margin-bottom: 1rem;
   }
-  
+
   p {
     font-size: 0.9375rem;
     color: var(--fab-color-text-secondary);
@@ -1833,7 +1876,7 @@ fabui-project-details-toolbar-panel {
   min-width: 220px;
   max-height: 400px;
   overflow-y: auto;
-  
+
   .dropdown-checkbox-item {
     display: flex;
     align-items: center;
@@ -1841,18 +1884,18 @@ fabui-project-details-toolbar-panel {
     padding: 0.625rem 1rem;
     cursor: pointer;
     transition: background-color 0.2s ease;
-    
+
     &:hover {
       background-color: var(--fab-color-surface-secondary);
     }
-    
-    input[type="checkbox"] {
+
+    input[type='checkbox'] {
       cursor: pointer;
       width: 1rem;
       height: 1rem;
       accent-color: var(--modus-wc-color-trimble-blue, #0063a3);
     }
-    
+
     .checkbox-label {
       flex: 1;
       font-size: 0.875rem;
@@ -1861,13 +1904,13 @@ fabui-project-details-toolbar-panel {
       user-select: none;
     }
   }
-  
+
   .dropdown-divider {
     height: 1px;
     background-color: var(--fab-color-surface-secondary);
     margin: 0.5rem 0;
   }
-  
+
   .dropdown-action {
     width: 100%;
     padding: 0.625rem 1rem;
@@ -1879,7 +1922,7 @@ fabui-project-details-toolbar-panel {
     color: var(--modus-wc-color-trimble-blue, #0063a3);
     cursor: pointer;
     transition: background-color 0.2s ease;
-    
+
     &:hover {
       background-color: var(--fab-color-surface-secondary);
     }
@@ -1891,128 +1934,128 @@ fabui-project-details-toolbar-panel {
   .files-section {
     gap: 1rem;
   }
-  
+
   .filter-toolbar-main {
     flex-direction: column;
     align-items: stretch;
-    
+
     .selection-actions {
       width: 100%;
       justify-content: center;
       flex-wrap: wrap;
       padding-top: 0.5rem;
       border-top: 1px solid var(--fab-color-border-default);
-      
+
       .selection-count {
         font-size: 0.875rem;
         width: 100%;
         justify-content: center;
         margin-bottom: 0.5rem;
       }
-      
+
       modus-wc-button {
         flex: 1;
         min-width: 120px;
       }
     }
   }
-  
+
   .file-source-accordion {
     .accordion-header {
       padding: 0.75rem 1rem;
       flex-direction: column;
       gap: 0.75rem;
       align-items: flex-start;
-      
+
       .accordion-header-left {
         gap: 0.5rem;
-        
+
         .accordion-icon {
           font-size: 1.25rem;
         }
-        
+
         .source-icon {
           font-size: 1.25rem;
         }
-        
+
         .accordion-title {
           font-size: 1rem;
         }
-        
+
         .item-count {
           font-size: 0.75rem;
         }
       }
-      
+
       .accordion-header-right {
         width: 100%;
       }
     }
   }
-  
+
   .source-view-controls {
     padding: 0.75rem 1rem 0.5rem;
   }
-  
+
   .files-grid {
     grid-template-columns: 1fr; // Single column on mobile
     gap: 1rem;
     padding: 1rem;
-    
+
     &.list-view {
       .file-card {
         .file-thumbnail {
           width: 60px;
           height: 60px;
         }
-        
+
         .file-content {
           padding: 0.75rem;
         }
       }
     }
   }
-  
+
   .file-card.model-card {
     .model-thumbnail {
       height: 140px;
-      
+
       .thumbnail-overlay i {
         font-size: 3rem;
       }
-      
+
       .card-badges {
         top: 0.375rem;
         left: 0.375rem;
       }
-      
+
       .selection-indicator {
         top: 0.375rem;
         right: 0.375rem;
-        
+
         i {
           font-size: 1.25rem;
         }
       }
     }
-    
+
     .model-content {
       padding: 0.75rem;
-      
+
       .model-title {
         font-size: 0.875rem;
       }
-      
+
       .model-description {
         font-size: 0.75rem;
       }
-      
+
       .model-meta {
         gap: 0.25rem;
-        
+
         .meta-item {
           font-size: 0.75rem;
-          
+
           i {
             font-size: 0.875rem;
           }
@@ -2020,55 +2063,55 @@ fabui-project-details-toolbar-panel {
       }
     }
   }
-  
+
   // Folder cards on mobile
   .folder-card {
     min-height: 60px;
     padding: 0.75rem 1rem;
     gap: 0.75rem;
-    
+
     .folder-icon {
       i {
         font-size: 1.5rem; // Reduced from 2rem (32px) to 1.5rem (24px)
       }
     }
-    
+
     .folder-info {
       gap: 0.188rem;
-      
+
       .folder-name {
         font-size: 0.875rem;
       }
-      
+
       .folder-details {
         font-size: 0.75rem;
         gap: 0.375rem;
       }
     }
-    
+
     .folder-nav-arrow {
       i {
         font-size: 1.25rem;
       }
     }
   }
-  
+
   // Breadcrumbs on mobile (inside source-view-controls)
   .source-view-controls {
     flex-wrap: wrap;
-    
+
     .breadcrumb-nav {
       flex-wrap: wrap;
-      
+
       .breadcrumb-item {
         font-size: 0.75rem;
         padding: 0.188rem 0.375rem;
-        
+
         i {
           font-size: 0.875rem;
         }
       }
-      
+
       .breadcrumb-separator {
         font-size: 0.875rem;
       }
@@ -2106,12 +2149,12 @@ fabui-project-details-toolbar-panel {
   align-items: center;
   gap: 0.375rem; // Reduced from 0.5rem
   margin-bottom: 0.75rem; // Reduced from 1.25rem
-  
+
   i {
     font-size: 1.125rem; // Reduced from 1.25rem
     color: var(--modus-wc-color-trimble-blue, #0063a3);
   }
-  
+
   h3 {
     margin: 0;
     font-size: 1rem; // Reduced from 1.125rem
@@ -2211,7 +2254,7 @@ fabui-project-details-toolbar-panel {
 
 .breakdown-header {
   margin-bottom: 0.5rem; // Reduced from 0.75rem
-  
+
   .breakdown-label {
     font-size: 0.8125rem; // Reduced from 0.875rem
     font-weight: 600;
@@ -2223,7 +2266,7 @@ fabui-project-details-toolbar-panel {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-  
+
   // Status chip styling is handled by <fabui-status-chip> component (inline styles)
 }
 
@@ -2232,19 +2275,19 @@ fabui-project-details-toolbar-panel {
   .wp-summary-section {
     padding: 0.75rem; // More compact on mobile
   }
-  
+
   .summary-header {
     margin-bottom: 0.625rem;
-    
+
     i {
       font-size: 1rem;
     }
-    
+
     h3 {
       font-size: 0.9375rem;
     }
   }
-  
+
   .summary-grid,
   .stats-grid {
     grid-template-columns: repeat(5, 1fr); // Keep 5 columns on tablet
@@ -2272,19 +2315,19 @@ fabui-project-details-toolbar-panel {
     font-size: 0.5625rem; // Reduced from 0.625rem
     justify-content: center;
   }
-  
+
   .status-breakdown {
     padding-top: 0.625rem;
   }
-  
+
   .breakdown-header {
     margin-bottom: 0.375rem;
-    
+
     .breakdown-label {
       font-size: 0.75rem;
     }
   }
-  
+
   .status-chips {
     gap: 0.375rem;
   }
@@ -2295,15 +2338,15 @@ fabui-project-details-toolbar-panel {
   .stats-grid {
     grid-template-columns: repeat(5, 1fr); // Keep 5 columns even on mobile
     gap: 0.25rem;
-    
+
     .stat-card-wrapper {
       padding: 0.375rem;
     }
-    
+
     .stat-value {
       font-size: 1rem;
     }
-    
+
     .stat-label {
       font-size: 0.5625rem;
     }
@@ -2665,15 +2708,15 @@ fabui-project-details-toolbar-panel {
   gap: 0.25rem;
   font-size: 0.75rem;
   font-weight: 500;
-  
+
   &.priority-high {
     color: var(--modus-wc-color-error, #da212c);
   }
-  
+
   &.priority-medium {
     color: var(--modus-wc-color-warning, #fbad26);
   }
-  
+
   &.priority-low {
     color: var(--fab-color-text-secondary);
   }
@@ -2702,11 +2745,11 @@ fabui-project-details-toolbar-panel {
       .dx-datagrid-rowsview {
         .dx-row {
           &:hover {
-            background-color: var(--modus-wc-color-gray-light, #f1f1f6) !important;
+            background-color: var(--fab-color-selection-subtle) !important;
           }
 
           &.dx-row-alt {
-            background-color: var(--modus-wc-color-white, #fff);
+            background-color: var(--fab-color-row-alt) !important;
           }
         }
       }
@@ -2719,7 +2762,7 @@ fabui-project-details-toolbar-panel {
 
       // ✅ FIX: Ensure Modus icons render in DevExtreme grid headers
       .dx-datagrid-headers {
-          .modus-icons {
+        .modus-icons {
           font-family: 'modus-icons' !important;
           font-size: var(--modus-wc-font-size-lg);
           font-style: normal;
@@ -2731,17 +2774,17 @@ fabui-project-details-toolbar-panel {
           word-wrap: normal;
           white-space: nowrap;
           direction: ltr;
-          
+
           // Font smoothing
           -webkit-font-smoothing: antialiased;
           -moz-osx-font-smoothing: grayscale;
           text-rendering: optimizeLegibility;
-          
+
           // Enable ligatures for icon names
           font-feature-settings: 'liga';
           -webkit-font-feature-settings: 'liga';
           -moz-font-feature-settings: 'liga';
-          
+
           margin-right: 4px;
           vertical-align: middle;
         }
@@ -2806,5 +2849,3 @@ fabui-project-details-toolbar-panel {
     font-size: 1rem;
   }
 }
-
-

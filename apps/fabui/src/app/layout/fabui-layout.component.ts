@@ -1,11 +1,15 @@
-import { Component, OnDestroy, OnInit, signal, HostListener, inject } from '@angular/core';
-import { Router, RouterModule } from '@angular/router';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
+import { CommonModule } from '@angular/common';
+import { Component, HostListener, inject, OnDestroy, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, NavigationEnd, Router, RouterModule } from '@angular/router';
+import { ApiMessagesAlertComponent, ApiMessagesModalComponent } from '@hcworkspace/fabui/shared/api-messages/feature';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { NavigationStateService } from '../module-services/navigation-state.service';
-import { Subject } from 'rxjs';
+import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { TranslocoModule } from '@jsverse/transloco';
+import { filter, map, Subject, take } from 'rxjs';
+import { LayoutMenuFacade } from '../+state/layout-menu.facade';
+import { environment } from '../../environments/environment';
+import { NavigationStateService } from '../module-services/navigation-state.service';
 import { isNavLinkActive } from './navigation-helpers';
 
 interface MenuItem {
@@ -16,6 +20,12 @@ interface MenuItem {
   items?: MenuItem[];
 }
 
+const APPLICATION_SETTINGS_STORAGE_KEY = 'applicationSettings';
+const FABUI_SESSION_STORAGE_KEY = 'fabui_session_token';
+const RETURN_URL_STORAGE_KEY = 'fabui.returnUrl';
+const FABUI_SESSION_TOKEN_HANDOFF_STORAGE_KEY = 'fabui_session_token_handoff';
+const MEP_AUTHENTICATE_LOCAL_STORAGE_KEY = 'mepauthenticate';
+
 /**
  * FAB UI-specific layout component with custom navigation
  * Supports both top menu and bottom menu with expandable sub-menus
@@ -23,16 +33,18 @@ interface MenuItem {
 @Component({
   selector: 'fabui-layout',
   standalone: true,
-  imports: [RouterModule, TranslocoModule],
+  imports: [CommonModule, RouterModule, TranslocoModule, ApiMessagesModalComponent, ApiMessagesAlertComponent],
   templateUrl: './fabui-layout.component.html',
   styleUrls: ['./fabui-layout.component.scss'],
 })
 export class FabuiLayoutComponent implements OnInit, OnDestroy {
   private destroy$ = new Subject<void>();
+  private static readonly LOGOUT_FALLBACK_TIMEOUT_MS = 5000;
 
   private readonly navigationFacade = inject(NavigationFacade);
   private readonly authFacade = inject(MepAuthenticateFacade);
   private readonly navStateService = inject(NavigationStateService);
+  readonly layoutMenuFacade = inject(LayoutMenuFacade);
   private readonly router = inject(Router);
 
   // Responsive state
@@ -54,7 +66,20 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
   // Profile dropdown state
   showProfileDropdown = signal(false);
 
-  constructor() {
+  constructor(private activatedRoute: ActivatedRoute) {
+    toSignal(
+      this.router.events.pipe(
+        filter((event: any) => event instanceof NavigationEnd),
+        map(() => {
+          setTimeout(() => {
+            const child = this.activatedRoute.firstChild;
+            const isSidebarShown = child?.snapshot.data['isSidebarShown'];
+            this.layoutMenuFacade.setLayoutMenuVisibility(isSidebarShown);
+          });
+        })
+      )
+    );
+
     // Subscribe to user name
     this.authFacade.userName$.pipe(takeUntilDestroyed()).subscribe((name) => {
       this.userName.set(name || 'User');
@@ -204,7 +229,7 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
    */
   onSettings(): void {
     this.closeProfileDropdown();
-    // TODO: Navigate to settings when route exists
+    this.router.navigate(['/settings']);
   }
 
   /**
@@ -212,7 +237,45 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
    */
   onLogout(): void {
     this.closeProfileDropdown();
-    this.authFacade.logout();
+    this.clearFabuiAuthPersistence();
+
+    this.authFacade.sessionToken$.pipe(take(1)).subscribe((sessionToken) => {
+      const idToken = sessionToken?.idToken as string | undefined;
+
+      // Guard against shared logout flow stalls that can leave users on /logout indefinitely
+      window.setTimeout(() => {
+        if (window.location.pathname.includes('/logout')) {
+          window.location.href = this.buildLogoutUrl(idToken);
+        }
+      }, FabuiLayoutComponent.LOGOUT_FALLBACK_TIMEOUT_MS);
+
+      if (sessionToken?.uuid) {
+        this.authFacade.logout();
+        return;
+      }
+
+      window.location.href = this.buildLogoutUrl(idToken);
+    });
+  }
+
+  private buildLogoutUrl(idToken?: string): string {
+    const params = new URLSearchParams({
+      post_logout_redirect_uri: environment.redirectUrl,
+    });
+
+    if (idToken) {
+      params.set('id_token_hint', idToken);
+    }
+
+    return `${environment.logoutUrl}?${params.toString()}`;
+  }
+
+  private clearFabuiAuthPersistence(): void {
+    sessionStorage.removeItem(APPLICATION_SETTINGS_STORAGE_KEY);
+    sessionStorage.removeItem(FABUI_SESSION_STORAGE_KEY);
+    sessionStorage.removeItem(RETURN_URL_STORAGE_KEY);
+    localStorage.removeItem(FABUI_SESSION_TOKEN_HANDOFF_STORAGE_KEY);
+    localStorage.removeItem(MEP_AUTHENTICATE_LOCAL_STORAGE_KEY);
   }
 
   /**

@@ -12,7 +12,7 @@
     </EmbeddedResource>
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="Selenium.WebDriver.ChromeDriver" Version="134.0.6998.3500" />
+    <PackageReference Include="Selenium.WebDriver.ChromeDriver" Version="147.0.7727.5700" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\MEP.automation.core\MEP.automation.core.csproj" />
@@ -62,6 +62,9 @@
     </None>
     <None Update="DrawingFiles\SingleTifPage.tif">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="DrawingFiles\TrimbleWestminster.pdf">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
   </ItemGroup>
 </Project>

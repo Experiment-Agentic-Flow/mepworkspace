@@ -1,34 +1,26 @@
 <div class="appearance-tab">
-
   <!-- ========== COLOR BY ========== -->
   <div class="section">
     <modus-wc-input-label label-text="Color by" size="md"></modus-wc-input-label>
-    <modus-wc-button-group
-      selection-type="single"
-      variant="outlined"
-      color="primary">
-      <modus-wc-button
-        size="sm"
-        [pressed]="colorByMode() === 'default'"
-        (buttonClick)="onColorByChange('default')">
+    <modus-wc-button-group selection-type="single" variant="outlined" color="primary">
+      <modus-wc-button size="sm" [pressed]="colorByMode() === 'default'" (buttonClick)="onColorByChange('default')">
         Default
       </modus-wc-button>
       <modus-wc-button
         size="sm"
         [pressed]="colorByMode() === 'assemblies'"
-        (buttonClick)="onColorByChange('assemblies')">
+        (buttonClick)="onColorByChange('assemblies')"
+      >
         Assemblies
       </modus-wc-button>
       <modus-wc-button
         size="sm"
         [pressed]="colorByMode() === 'workPackages'"
-        (buttonClick)="onColorByChange('workPackages')">
+        (buttonClick)="onColorByChange('workPackages')"
+      >
         WP
       </modus-wc-button>
-      <modus-wc-button
-        size="sm"
-        [pressed]="colorByMode() === 'status'"
-        (buttonClick)="onColorByChange('status')">
+      <modus-wc-button size="sm" [pressed]="colorByMode() === 'status'" (buttonClick)="onColorByChange('status')">
         Status
       </modus-wc-button>
     </modus-wc-button-group>
@@ -53,7 +45,8 @@
       <modus-wc-switch
         size="sm"
         [value]="tagsSettings().showAssemblyName"
-        (inputChange)="onTagToggle('showAssemblyName', $event)">
+        (inputChange)="onTagToggle('showAssemblyName', $event)"
+      >
       </modus-wc-switch>
     </div>
     <div class="toggle-row">
@@ -61,7 +54,8 @@
       <modus-wc-switch
         size="sm"
         [value]="tagsSettings().showWorkPackage"
-        (inputChange)="onTagToggle('showWorkPackage', $event)">
+        (inputChange)="onTagToggle('showWorkPackage', $event)"
+      >
       </modus-wc-switch>
     </div>
     <div class="toggle-row">
@@ -69,7 +63,8 @@
       <modus-wc-switch
         size="sm"
         [value]="tagsSettings().showPartNumber"
-        (inputChange)="onTagToggle('showPartNumber', $event)">
+        (inputChange)="onTagToggle('showPartNumber', $event)"
+      >
       </modus-wc-switch>
     </div>
   </div>
@@ -86,7 +81,8 @@
       <modus-wc-switch
         size="sm"
         [value]="measurementsSettings().showMeasurements"
-        (inputChange)="onMeasurementsToggle($event)">
+        (inputChange)="onMeasurementsToggle($event)"
+      >
       </modus-wc-switch>
     </div>
   </div>
@@ -98,12 +94,26 @@
     <modus-wc-input-label label-text="Transparency" size="md">
       <modus-wc-icon name="visibility" decorative size="xs"></modus-wc-icon>
     </modus-wc-input-label>
+
+    <div class="opacity-row">
+      <modus-wc-input-label label-text="Reference Models" size="md"></modus-wc-input-label>
+      <div class="opacity-control">
+        <input
+          type="range"
+          class="opacity-slider"
+          min="0"
+          max="100"
+          step="5"
+          [value]="referenceOpacityPercent()"
+          (input)="onReferenceOpacityChange($event)"
+        />
+        <span class="opacity-value">{{ referenceOpacityPercent() }}%</span>
+      </div>
+    </div>
+
     <div class="toggle-row">
       <modus-wc-input-label label-text="Ghost Unassigned" size="md"></modus-wc-input-label>
-      <modus-wc-switch
-        size="sm"
-        [value]="transparencySettings().ghostUnassigned"
-        (inputChange)="onGhostToggle($event)">
+      <modus-wc-switch size="sm" [value]="transparencySettings().ghostUnassigned" (inputChange)="onGhostToggle($event)">
       </modus-wc-switch>
     </div>
     @if (transparencySettings().ghostUnassigned) {
@@ -117,7 +127,8 @@
             max="100"
             step="5"
             [value]="transparencySettings().ghostOpacity"
-            (input)="onOpacityChange($event)" />
+            (input)="onOpacityChange($event)"
+          />
           <span class="opacity-value">{{ transparencySettings().ghostOpacity }}%</span>
         </div>
       </div>

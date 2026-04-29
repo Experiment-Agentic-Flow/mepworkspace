@@ -1,0 +1,13 @@
+<div id="specializedTakeoffContainer">
+  <mep-takeoff-search
+    id="specializedTakeoffSearch"
+    data-test="specialized-search"
+    [providerConfigs]="searchProviderConfigs()"
+    (takeoffClicked)="onTakeoffClicked($event)"
+  ></mep-takeoff-search>
+  @if (isTakeoffPanelVisible()) {
+    <mep-specialized-takeoff-panel
+      [(visible)]="isTakeoffPanelVisible"
+    ></mep-specialized-takeoff-panel>
+  }
+</div>

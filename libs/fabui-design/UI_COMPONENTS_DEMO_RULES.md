@@ -14,6 +14,7 @@ All component behavior, styling, and functionality changes MUST be made in the *
 ### ❌ DON'T: Modify Demo Page CSS
 
 **NEVER** modify component-specific styling in the demo page's CSS file:
+
 - `libs/fabui-design/sandbox/feature/src/lib/components/ui-components-demo/ui-components-demo.component.scss`
 
 ### Demo Page CSS Usage
@@ -27,10 +28,12 @@ The demo page CSS (`ui-components-demo.component.scss`) should ONLY contain:
 ### Example: Filter Panel Component
 
 **✅ CORRECT Approach:**
+
 - Modify: `libs/fabui-design/shared/feature/src/lib/components/filter-panel/filter-panel.component.scss`
 - This ensures the component works correctly everywhere it's used
 
 **❌ INCORRECT Approach:**
+
 - Modifying: `libs/fabui-design/sandbox/feature/src/lib/components/ui-components-demo/ui-components-demo.component.scss` with filter-panel-specific styles
 - This breaks component reusability and creates maintenance issues
 

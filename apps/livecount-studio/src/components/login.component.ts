@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { setTidAccessToken } from '../utils/access';
+import { setMepSessionToken, setTidAccessToken, setTidIdToken } from '../utils/access';
 import {
   livecountInternalScopeName,
   mepAuthenticationUrl,
@@ -36,14 +36,14 @@ export class LoginComponent {
   private readonly redirectUri = `${window.location.origin}/login`;
 
   constructor() {
-    const { code } = inject(ActivatedRoute).snapshot.queryParams;
+    const { code, automation } = inject(ActivatedRoute).snapshot.queryParams;
     this.redirecting = !code;
 
     try {
       if (code) {
         this.setAccessTokenFromCode_redirectToHomepage(code).catch((err) => this.fail(err));
       } else {
-        this.redirectToTidAuthorizeWithCode();
+        this.redirectToTidAuthorizeWithCode({ isAutomation: automation != undefined });
       }
     } catch (err) {
       this.fail(err);
@@ -55,18 +55,25 @@ export class LoginComponent {
     url.searchParams.set('redirect_uri', this.redirectUri);
 
     const response = await fetch(url, { method: 'POST' });
-    const { accessToken } = await response.json();
+    const { accessToken, jwt, idToken } = await response.json();
 
     setTidAccessToken(accessToken);
+    setTidIdToken(idToken);
+    setMepSessionToken(jwt);
+
     window.location.href = '/';
   }
 
-  private redirectToTidAuthorizeWithCode() {
+  private redirectToTidAuthorizeWithCode(options: { isAutomation: boolean }) {
     const url = new URL(`${tidUrl()}/oauth/authorize`);
     url.searchParams.set('scope', `openid ${studioTidClientName()} ${livecountInternalScopeName()}`);
     url.searchParams.set('response_type', 'code');
     url.searchParams.set('redirect_uri', this.redirectUri);
     url.searchParams.set('client_id', studioTidClientId());
+    if (options.isAutomation) {
+      // https://docs.trimblecloud.com/trimble-identity/content/how-to-guides/tid-test-automation/
+      url.searchParams.set('identity_provider', 'trimble_automation');
+    }
 
     window.location.href = url.toString();
   }

@@ -41,6 +41,7 @@ import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
 import WorkspaceUtil from '../core/utilities.workspace';
 import { LegendProcessor } from '../legend/legend.processor';
+import { PolygonUtils } from '../utils/polygon-utils';
 
 @Injectable({
   providedIn: 'root',
@@ -63,6 +64,7 @@ export class ObjectEventsProcessor {
     private legendProcessor: LegendProcessor,
     private mepToastService: MepToastService,
     private pendingSelectionManager: PendingSelectionManager,
+    private polygonUtils: PolygonUtils,
     private selectionRectangleService: SelectionRectangleService,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private translocoService: TranslocoService,
@@ -182,8 +184,9 @@ export class ObjectEventsProcessor {
       case AnnotationGroupType.polygonWorkspace:
       case AnnotationGroupType.areaTakeoff:
       case AnnotationGroupType.avoidanceArea: {
-        this.setPointsAndPositionForPolygonOnCanvas(object);
+        this.polygonUtils.recalculateAndSetPolygonPositionBasedOnPoints(object);
 
+        this.buildPolygonCircles(object);
         ActiveCanvas.canvas.requestRenderAll();
 
         objectsToSave.add(object);
@@ -200,7 +203,6 @@ export class ObjectEventsProcessor {
           }
         }
 
-        this.clearObjectsToRemove();
         break;
       }
       case MiscFabricGroupType.selectionRectangle: {
@@ -477,7 +479,7 @@ export class ObjectEventsProcessor {
         fabricObject.polygon.points[fabricObject.id].x = centerCircle.x;
         fabricObject.polygon.points[fabricObject.id].y = centerCircle.y;
 
-        this.setPolygonPositionBasedOnPoints(fabricObject.polygon);
+        this.polygonUtils.setPolygonPositionBasedOnPoints(fabricObject.polygon);
 
         if (fabricObject.type === MiscFabricType.polygonCircle) {
           this.calculate.setAndRenderPolygonPerimeter(fabricObject.polygon);
@@ -488,6 +490,9 @@ export class ObjectEventsProcessor {
         break;
       }
       case AnnotationType.polygon:
+        this.calculate.setAndRenderPolygonArea(fabricObject);
+        this.calculate.setAndRenderPolygonPerimeter(fabricObject);
+        // intentional fallthrough
       case AnnotationType.polygonWorkspace:
       case AnnotationType.avoidanceArea: {
         this.clearObjectsToRemove();
@@ -683,65 +688,6 @@ export class ObjectEventsProcessor {
           scaleX: this.MIN_LEGEND_SCALE,
         })
         .setCoords();
-    }
-  }
-
-  private setPointsAndPositionForPolygonOnCanvas(
-    polygon:
-      | FabricPolygonAnnotation
-      | FabricAreaTakeoffAnnotation
-      | FabricPolygonWorkspaceAnnotation
-      | FabricAvoidanceAreaAnnotation
-  ) {
-    const transformedPoints = this.getTransformedPointsForPolygon(polygon);
-    polygon.points = transformedPoints;
-
-    this.setPolygonPositionBasedOnPoints(polygon);
-  }
-
-  private getTransformedPointsForPolygon(
-    polygon:
-      | FabricPolygonAnnotation
-      | FabricAreaTakeoffAnnotation
-      | FabricPolygonWorkspaceAnnotation
-      | FabricAvoidanceAreaAnnotation
-  ) {
-    const matrix = polygon.calcTransformMatrix();
-    const transformedPoints = polygon.points
-      .map((point) => {
-        return new fabric.Point(point.x - polygon.pathOffset.x, point.y - polygon.pathOffset.y);
-      })
-      .map((pct) => {
-        return fabric.util.transformPoint(pct, matrix);
-      });
-
-    return transformedPoints;
-  }
-
-  private setPolygonPositionBasedOnPoints(
-    polygon:
-      | FabricPolygonAnnotation
-      | FabricAreaTakeoffAnnotation
-      | FabricPolygonWorkspaceAnnotation
-      | FabricAvoidanceAreaAnnotation
-  ) {
-    // _calcDimensions() use the points of polygon to calculate the dimensions and position
-    const calcDimensions = polygon._calcDimensions();
-
-    polygon.width = calcDimensions.width;
-    polygon.height = calcDimensions.height;
-
-    // pathOffset is the center of the polygon
-    polygon.pathOffset = new fabric.Point(
-      calcDimensions.left + calcDimensions.width / 2,
-      calcDimensions.top + calcDimensions.height / 2
-    );
-
-    // if polygon is not in a group (multi-select), set the left and top properties
-    // otherwise, the left and top properties are relative to the group
-    if (!polygon.group) {
-      polygon.left = calcDimensions.left - polygon.strokeWidth / 2;
-      polygon.top = calcDimensions.top - polygon.strokeWidth / 2;
     }
   }
 

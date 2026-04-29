@@ -51,7 +51,7 @@ describe('AnnotationFlyoutComponent', () => {
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: AnnotationQuantityProcessor, useValue: annotationQuantityProcessor },
         { provide: StateService, useValue: stateService },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -74,16 +74,6 @@ describe('AnnotationFlyoutComponent', () => {
 
         expect(component.currentRunAnnotationGroup).toBeFalsy();
       });
-
-      it('should have default values for quantities', () => {
-        createComponent();
-
-        expect(component.countedCount).toEqual(0);
-        expect(component.countedLength).toEqual(0);
-        expect(component.countedSegments).toEqual(0);
-        expect(component.totalCount).toEqual(0);
-        expect(component.totalSegments).toEqual(0);
-      });
     });
 
     describe('defined annotationsFacade.currentAnnotation$', () => {
@@ -105,7 +95,7 @@ describe('AnnotationFlyoutComponent', () => {
           countedSegments: 6,
           totalLength: 22.35,
           countedLength: 45.68,
-          totalArea: 0,
+          totalArea: 13,
         });
 
         createComponent();
@@ -115,15 +105,16 @@ describe('AnnotationFlyoutComponent', () => {
         expect(component.countedSegments).toEqual(6);
         expect(component.totalCount).toEqual(10);
         expect(component.totalSegments).toEqual(7);
+        expect(component.totalArea).toEqual(13);
       });
     });
 
-    it('should set "annotationLengthUom"', () => {
+    it('should set "uom"', () => {
       stateService.selectedDrawing$ = of({ scale: { drawingUoM: { abbreviation: 'mm' } } } as Drawing);
 
       createComponent();
 
-      expect(component.annotationLengthUom).toEqual('mm');
+      expect(component.uom).toEqual('mm');
     });
 
     [true, false].forEach((showFlyoutForCurrentRun) => {
@@ -143,13 +134,13 @@ describe('AnnotationFlyoutComponent', () => {
 
   describe('setCanDisplayFlyoutForCurrentRunGroupType()', () => {
     [
+      { groupType: AnnotationGroupType.areaTakeoff, expected: true },
       { groupType: AnnotationGroupType.lengthTakeoff, expected: true },
       { groupType: AnnotationGroupType.manualCountTakeoff, expected: true },
       { groupType: AnnotationGroupType.autoCountTakeoff, expected: true },
 
       { groupType: AnnotationGroupType.rectangularWorkspace, expected: false },
       { groupType: AnnotationGroupType.polygonWorkspace, expected: false },
-      { groupType: AnnotationGroupType.areaTakeoff, expected: false },
       { groupType: AnnotationGroupType.rectangle, expected: false },
       { groupType: AnnotationGroupType.polygon, expected: false },
       { groupType: AnnotationGroupType.arrow, expected: false },

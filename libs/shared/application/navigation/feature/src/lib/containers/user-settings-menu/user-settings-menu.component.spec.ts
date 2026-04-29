@@ -7,14 +7,17 @@ import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { NAVIGATION_STATE_SERVICE } from '../../application-services/state.service';
 import { UserSettingsMenuComponent } from './user-settings-menu.component';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { ApplicationRef, provideZoneChangeDetection, signal } from '@angular/core';
+import { ApplicationRef, provideZoneChangeDetection, signal, WritableSignal } from '@angular/core';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { UserProfileConfigService } from '@hcworkspace/shared/user-profile/api';
 
 describe('UserSettingsMenuComponent', () => {
   let component: UserSettingsMenuComponent;
   let fixture: ComponentFixture<UserSettingsMenuComponent>;
   let navigationFacade: NavigationFacade;
   let mockFeatureFlagsApi: FeatureFlagsApi;
+  let mockUserProfileConfigService: UserProfileConfigService;
+  let isNewUserProfileEnabledSignal: WritableSignal<boolean>;
 
   beforeEach(() => {
     navigationFacade = MockService(NavigationFacade);
@@ -26,6 +29,11 @@ describe('UserSettingsMenuComponent', () => {
 
     mockFeatureFlagsApi = MockService(FeatureFlagsApi, {
       getFlagStatus: jest.fn().mockReturnValue(signal(false)),
+    });
+
+    isNewUserProfileEnabledSignal = signal(true);
+    mockUserProfileConfigService = MockService(UserProfileConfigService, {
+      isNewUserProfileEnabled: isNewUserProfileEnabledSignal,
     });
 
     TestBed.configureTestingModule({
@@ -54,6 +62,7 @@ describe('UserSettingsMenuComponent', () => {
         },
         { provide: NavigationFacade, useValue: navigationFacade },
         { provide: FeatureFlagsApi, useValue: mockFeatureFlagsApi },
+        { provide: UserProfileConfigService, useValue: mockUserProfileConfigService },
         provideZoneChangeDetection(),
       ],
     }).compileComponents();
@@ -111,6 +120,16 @@ describe('UserSettingsMenuComponent', () => {
         expect(signOut).toEqual(canSignOut);
         done();
       });
+    });
+  });
+
+  [true, false].forEach((isNewUserProfileEnabled) => {
+    it(`should set isNewUserProfileEnabled with value from signal = "${isNewUserProfileEnabled}"`, () => {
+      isNewUserProfileEnabledSignal.set(isNewUserProfileEnabled);
+
+      initComponent();
+
+      expect(component.isNewUserProfileEnabled()).toEqual(isNewUserProfileEnabled);
     });
   });
 
@@ -333,6 +352,30 @@ describe('UserSettingsMenuComponent', () => {
     describe('when feature flag is enabled', () => {
       beforeEach(() => {
         (mockFeatureFlagsApi.getFlagStatus as jest.Mock).mockReturnValue(signal(true));
+      });
+
+      it('should use old panel when isNewUserProfileEnabled signal is false', () => {
+        isNewUserProfileEnabledSignal.set(false);
+
+        initComponent();
+        component.togglePopover();
+
+        expect(component.isProfilePanelOpen()).toBe(false);
+        expect(navigationFacade.setGainsightPopover).toHaveBeenCalledWith(false);
+        expect(navigationFacade.toggleUserSettingsPopover).toHaveBeenCalled();
+      });
+
+      it('should open new profile panel when isNewUserProfileEnabled signal is true', () => {
+        isNewUserProfileEnabledSignal.set(true);
+
+        initComponent();
+        component.isProfilePanelOpen.set(false);
+
+        component.togglePopover();
+
+        expect(component.isProfilePanelOpen()).toBe(true);
+        expect(navigationFacade.setGainsightPopover).toHaveBeenCalledWith(false);
+        expect(navigationFacade.toggleUserSettingsPopover).not.toHaveBeenCalled();
       });
 
       it('should open profile panel when togglePopover is called and panel is closed', () => {

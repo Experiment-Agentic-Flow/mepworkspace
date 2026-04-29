@@ -16,9 +16,9 @@ export class ReportsService {
     this.requestOptions = { headers: { 'X-Application': this.defaultApplicationId } };
   }
 
-  getQuotationEmbedConfig(): Observable<ReportConfiguration> {
+  getEmbedConfig(endpoint: string): Observable<ReportConfiguration> {
     return this.httpClient.get<ReportConfiguration>(
-      this.reportsManagerServiceURI + `/quotation/quotationEmbedConfig`,
+      this.reportsManagerServiceURI + endpoint,
       this.requestOptions
     );
   }

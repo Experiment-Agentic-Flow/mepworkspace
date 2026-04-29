@@ -27,7 +27,7 @@ import { HttpClientModule } from '@angular/common/http';
 import { canActivateWithValidAuthentication } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import { TwineSharedComponentsModule } from '@hcworkspace/ecui/shared/components';
 import { SharedLabEqDbFeatureModule } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
-import { EcuiSharedTakeoffCalculatorFeatureModule } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
+import { AssembliesFormulaCalculatorComponent } from '@hcworkspace/ecui/shared/assemblies-formula-calculator/feature';
 import { EditFormulaDefinitionComponent } from './components/assemblies/edit-formula-definition/edit-formula-definition.component';
 
 const authGuards: any[] = [canActivateWithValidAuthentication];
@@ -55,7 +55,7 @@ export const librariesRoutes: Route[] = [
     HttpClientModule,
     SharedWorkBreakdownStructuresFeatureModule,
     TranslocoLocaleModule,
-    EcuiSharedTakeoffCalculatorFeatureModule,
+    AssembliesFormulaCalculatorComponent,
     TwineSharedComponentsModule,
     SharedLabEqDbFeatureModule,
   ],

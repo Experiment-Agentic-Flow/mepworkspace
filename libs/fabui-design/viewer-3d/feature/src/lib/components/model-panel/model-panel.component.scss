@@ -21,7 +21,7 @@
 }
 
 /* ── Fixed-toolbar layout ───────────────────────────── */
-.fixed-toolbar-layout {
+:host .fixed-toolbar-layout {
   display: flex;
   height: 100%;
   pointer-events: none;
@@ -31,18 +31,18 @@
 
 /* Right: toolbar at right edge, panel opens leftward
    DOM: [toolbar][panel-slider] → row-reverse so panel sits left of toolbar */
-.fixed-toolbar-layout.position-right {
+:host .fixed-toolbar-layout.position-right {
   flex-direction: row-reverse;
 }
 
 /* Left: toolbar at left edge, panel opens rightward
    DOM: [toolbar][panel-slider] → row (natural order) */
-.fixed-toolbar-layout.position-left {
+:host .fixed-toolbar-layout.position-left {
   flex-direction: row;
 }
 
 /* Toolbar wrapper — stays put, never translates */
-.toolbar-wrapper {
+:host .toolbar-wrapper {
   position: relative;
   height: 100%;
   flex-shrink: 0;
@@ -53,13 +53,19 @@
 }
 
 /* Toolbar shadow when panel is collapsed (matches sidenav) */
-.position-right .toolbar-wrapper { box-shadow: -1px 0 4px rgba(0, 0, 0, 0.08); }
-.position-left .toolbar-wrapper { box-shadow: 1px 0 4px rgba(0, 0, 0, 0.08); }
+:host .position-right .toolbar-wrapper {
+  box-shadow: -1px 0 4px rgba(0, 0, 0, 0.08);
+}
+:host .position-left .toolbar-wrapper {
+  box-shadow: 1px 0 4px rgba(0, 0, 0, 0.08);
+}
 /* Hide toolbar shadow when panel is open (panel takes over) */
-.panel-open .toolbar-wrapper { box-shadow: none; }
+:host .panel-open .toolbar-wrapper {
+  box-shadow: none;
+}
 
 /* Panel slider — animates width between 0 and panelWidth */
-.panel-slider {
+:host .panel-slider {
   height: 100%;
   flex-shrink: 0;
   overflow: hidden;
@@ -71,34 +77,34 @@
 
 /* Right-docked: panel content anchored to right edge (toolbar side),
    reveal expands leftward */
-.position-right .panel-slider {
+:host .position-right .panel-slider {
   justify-content: flex-end;
 }
 
 /* Left-docked: panel content anchored to left edge (toolbar side),
    reveal expands rightward (default) */
-.position-left .panel-slider {
+:host .position-left .panel-slider {
   justify-content: flex-start;
 }
 
-/* Panel shadow handled by modus-wc-side-panel component */
+/* Panel shadow handled by fabui-side-panel component */
 
-.panel-slider.animations-enabled {
+:host .panel-slider.animations-enabled {
   transition: width var(--fab-motion-duration-panel, 200ms) var(--fab-motion-ease-standard, ease-out);
 }
 
-.panel-slider.closing {
+:host .panel-slider.closing {
   transition: width var(--fab-motion-duration-panel, 200ms) var(--fab-motion-ease-exit, ease-in);
 }
 
 /* After open animation completes, allow overflow so resize handle is accessible
    and disable transitions so resize width changes apply instantly */
-.panel-slider.fully-open {
+:host .panel-slider.fully-open {
   overflow: visible;
   transition: none !important;
 }
 
-.panel-area {
+:host .panel-area {
   height: 100%;
   flex-shrink: 0;
   position: relative;
@@ -107,53 +113,41 @@
   min-width: inherit;
 }
 
-/* Desktop panel styles — host element (no ::ng-deep needed) */
-.panel-slider modus-wc-side-panel {
+/* Desktop panel styles */
+:host .panel-slider fabui-side-panel {
   position: relative !important;
   height: 100%;
 }
 
-/* Web component shadow DOM styling - ::ng-deep required
- * Target: .modus-side-panel (internal class in modus-wc-side-panel)
- * Reason: Shadow DOM boundary prevents normal CSS cascade
- * Alternative: None until Modus exposes CSS variables for these properties
- */
-.panel-slider ::ng-deep .modus-side-panel {
+/* Child component styling — ::ng-deep required to pierce into fabui-side-panel internals */
+:host ::ng-deep .panel-slider .fabui-side-panel {
   position: relative !important;
   animation: none !important;
   z-index: 1001 !important;
   height: 100% !important;
 }
 
-/* Mobile sheet mode styling - ::ng-deep required
- * Target: .modus-side-panel.mode-sheet (web component internal class)
- * Reason: Shadow DOM boundary prevents styling dynamic classes
- * Alternative: None - these are internal Shadow DOM classes
- */
-:host ::ng-deep .modus-side-panel.mode-sheet {
+/* Mobile sheet mode styling — ::ng-deep required to pierce into fabui-side-panel internals */
+:host ::ng-deep .fabui-side-panel.mode-sheet {
   position: fixed !important;
   animation: slideInSheet 0.35s cubic-bezier(0.32, 0.72, 0, 1) both !important;
-  
+
   &.closing {
     animation: slideOutSheet 0.25s cubic-bezier(0.32, 0.72, 0, 1) forwards !important;
   }
-  
+
   &.sheet-dragging {
     animation: none !important;
   }
 }
 
 /* Mobile FAB toolbar positioning */
-.mobile-fab-toolbar {
+:host .mobile-fab-toolbar {
   z-index: 1040;
   pointer-events: auto !important;
 }
 
-/* Mobile FAB toolbar styling - ::ng-deep required
- * Target: .mobile-fab-toolbar descendant selectors
- * Reason: Toolbar renders at different DOM level (not direct child)
- * TODO: Consider moving these styles to floating-toolbar.component.scss
- */
+/* Mobile FAB toolbar styling — ::ng-deep required to pierce into fabui-floating-toolbar internals */
 :host ::ng-deep .mobile-fab-toolbar .floating-toolbar {
   pointer-events: auto !important;
 }
@@ -163,8 +157,28 @@
   cursor: pointer;
 }
 
-:host ::ng-deep modus-wc-side-panel.mode-sheet {
+:host fabui-side-panel.mode-sheet {
   z-index: 1050;
+}
+
+/* Wrapper for panel content — positions the dropdown overlay.
+   overflow: hidden so the BOM grid's internal rowsview handles scrolling;
+   model-panel-content tabs that need scrolling set overflow-y on their own containers. */
+:host .panel-content-wrapper {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+
+  > fabui-bom-panel,
+  > fabui-model-panel-content {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
 }
 
 /* Sheet animation keyframes */

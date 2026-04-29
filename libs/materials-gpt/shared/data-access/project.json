@@ -23,7 +23,8 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/materials-gpt/shared/data-access/jest.config.ts"
+        "jestConfig": "libs/materials-gpt/shared/data-access/jest.config.ts",
+        "tsConfig": "libs/materials-gpt/shared/data-access/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/materials-gpt-shared-data-access"]
     }

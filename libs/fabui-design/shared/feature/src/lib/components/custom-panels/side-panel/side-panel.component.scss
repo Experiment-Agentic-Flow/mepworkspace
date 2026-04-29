@@ -1,7 +1,7 @@
 // Side Panel Component Styles
 // Supports both floating (absolute positioned) and docked (edge-attached) modes
 
-.modus-side-panel {
+.fabui-side-panel {
   position: absolute;
   display: flex;
   flex-direction: column;
@@ -9,7 +9,7 @@
   overflow: hidden;
   user-select: none;
   box-sizing: border-box;
-  
+
   // ============================================
   // FLOATING MODE
   // ============================================
@@ -20,13 +20,13 @@
     min-width: 300px;
     min-height: 200px;
   }
-  
+
   // ============================================
   // DOCKED MODE
   // ============================================
   &.mode-docked {
     z-index: 5; // Below side nav (z-index: 10) so nav shadow appears above
-    
+
     &.position-right {
       top: 0;
       right: 0;
@@ -34,7 +34,7 @@
       box-shadow: var(--fab-shadow-panel-docked);
       border-right: 0.5px solid var(--fab-color-border-default);
     }
-    
+
     &.position-left {
       top: 0;
       left: 0;
@@ -42,7 +42,7 @@
       box-shadow: var(--fab-shadow-panel-docked);
       border-left: 0.5px solid var(--fab-color-border-default);
     }
-    
+
     &.position-bottom {
       bottom: 0;
       left: 0;
@@ -50,7 +50,7 @@
       box-shadow: var(--fab-shadow-panel-docked);
       border-bottom: 0.5px solid var(--fab-color-border-default);
     }
-    
+
     &.position-top {
       top: 0;
       left: 0;
@@ -59,12 +59,6 @@
       border-top: 0.5px solid var(--fab-color-border-default);
     }
   }
-  
-  // ============================================
-  // RESIZE HANDLE OFFSET
-  // Applied to .panel-content only so the header remains symmetrically padded.
-  // The header's own padding (16px) already clears the 8px resize handle.
-  // ============================================
 
   // ============================================
   // RESIZE HANDLE
@@ -74,28 +68,28 @@
     background: var(--fab-color-surface-primary);
     z-index: 100;
     transition: background var(--fab-motion-duration-fast, 150ms) var(--fab-motion-ease-standard, ease-out);
-    
+
     .resize-indicator {
       position: absolute;
       background: var(--fab-color-border-default);
       border-radius: 1px;
       transition: background var(--fab-motion-duration-fast, 150ms) var(--fab-motion-ease-standard, ease-out);
     }
-    
+
     &:hover {
       .resize-indicator {
         background: var(--fab-color-interactive-primary);
       }
     }
-    
+
     &:active {
       background: var(--fab-color-interactive-pale);
-      
+
       .resize-indicator {
         background: var(--fab-color-interactive-primary);
       }
     }
-    
+
     // Right edge handle (for left position - both floating and docked)
     &.handle-right {
       top: 0;
@@ -106,7 +100,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      
+
       .resize-indicator {
         width: 3px;
         height: 40px;
@@ -114,7 +108,7 @@
         border-radius: 2px;
       }
     }
-    
+
     // Left edge handle (for right position - both floating and docked)
     &.handle-left {
       top: 0;
@@ -125,7 +119,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      
+
       .resize-indicator {
         width: 3px;
         height: 40px;
@@ -133,7 +127,7 @@
         border-radius: 2px;
       }
     }
-    
+
     // Top edge handle (for bottom position - both floating and docked)
     &.handle-top {
       top: 0;
@@ -144,7 +138,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      
+
       .resize-indicator {
         width: 40px;
         height: 3px;
@@ -152,7 +146,7 @@
         border-radius: 2px;
       }
     }
-    
+
     // Bottom edge handle (for top position - both floating and docked)
     &.handle-bottom {
       bottom: 0;
@@ -163,7 +157,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      
+
       .resize-indicator {
         width: 40px;
         height: 3px;
@@ -172,7 +166,7 @@
       }
     }
   }
-  
+
   // ============================================
   // PANEL HEADER
   // ============================================
@@ -181,18 +175,18 @@
     position: relative;
     background: var(--fab-color-surface-primary);
     border-bottom: 1px solid var(--fab-color-border-default);
-    
+
     &.draggable-header {
       cursor: move;
-      
+
       &:active {
         cursor: grabbing;
       }
     }
-    
+
     // Header action buttons use native variant="borderless" via side-panel-header component
   }
-  
+
   // ============================================
   // PANEL CONTENT
   // ============================================
@@ -202,13 +196,29 @@
     overflow-x: hidden;
     background: var(--fab-color-surface-primary);
     min-height: 0; // Allow flexbox to shrink below content size
+    box-sizing: border-box;
   }
-  
-  // Note: No resize-handle offset padding needed.
-  // The resize handle (.handle-left etc.) is position:absolute and only 8px wide.
-  // Both the header (16px padding) and content sections (16px+ internal padding)
-  // already provide sufficient clearance.
-  
+
+  // Inset scrollable content on the edge that has the resize handle (8px hit area + indicator)
+  // so full-bleed children (e.g. data grids) are not tucked under the handle.
+  &.resizable:not(.mode-sheet) {
+    &.position-right .panel-content {
+      padding-left: 12px;
+    }
+
+    &.position-left .panel-content {
+      padding-right: 12px;
+    }
+
+    &.position-bottom .panel-content {
+      padding-top: 12px;
+    }
+
+    &.position-top .panel-content {
+      padding-bottom: 12px;
+    }
+  }
+
   // ============================================
   // COLLAPSED STATE
   // ============================================
@@ -221,12 +231,12 @@
         max-height var(--fab-motion-duration-slow, 300ms) var(--fab-motion-ease-standard, ease-out),
         opacity var(--fab-motion-duration-slow, 300ms) var(--fab-motion-ease-standard, ease-out);
     }
-    
+
     .panel-header {
       border-bottom: none;
     }
   }
-  
+
   // Panel content transition for expand/collapse
   .panel-content {
     max-height: 1000px; // Large enough for most content
@@ -235,46 +245,46 @@
       max-height var(--fab-motion-duration-slow, 300ms) var(--fab-motion-ease-standard, ease-out),
       opacity var(--fab-motion-duration-slow, 300ms) var(--fab-motion-ease-standard, ease-out);
   }
-  
+
   // ============================================
   // ANIMATIONS
   // ============================================
   &.mode-floating {
     animation: slideInFloating var(--fab-motion-duration-slow, 300ms) var(--fab-motion-ease-standard, ease-out);
-    
+
     &.closing {
       animation: slideOutFloating var(--fab-motion-duration-panel, 200ms) var(--fab-motion-ease-exit, ease-in);
     }
   }
-  
+
   &.mode-docked {
     &.position-right {
       animation: slideInRight var(--fab-motion-duration-slow, 300ms) var(--fab-motion-ease-standard, ease-out);
-      
+
       &.closing {
         animation: slideOutRight var(--fab-motion-duration-panel, 200ms) var(--fab-motion-ease-exit, ease-in);
       }
     }
-    
+
     &.position-left {
       animation: slideInLeft var(--fab-motion-duration-slow, 300ms) var(--fab-motion-ease-standard, ease-out);
-      
+
       &.closing {
         animation: slideOutLeft var(--fab-motion-duration-panel, 200ms) var(--fab-motion-ease-exit, ease-in);
       }
     }
-    
+
     &.position-bottom {
       animation: slideInBottom var(--fab-motion-duration-slow, 300ms) var(--fab-motion-ease-standard, ease-out);
-      
+
       &.closing {
         animation: slideOutBottom var(--fab-motion-duration-panel, 200ms) var(--fab-motion-ease-exit, ease-in);
       }
     }
-    
+
     &.position-top {
       animation: slideInTop var(--fab-motion-duration-slow, 300ms) var(--fab-motion-ease-standard, ease-out);
-      
+
       &.closing {
         animation: slideOutTop var(--fab-motion-duration-panel, 200ms) var(--fab-motion-ease-exit, ease-in);
       }
@@ -386,19 +396,19 @@
 // MOBILE RESPONSIVE
 // ============================================
 @media (max-width: 768px) {
-  .modus-side-panel {
+  .fabui-side-panel {
     &.mode-floating {
       left: 0.5rem !important;
       right: 0.5rem !important;
       width: calc(100% - 1rem) !important;
       max-width: none !important;
     }
-    
+
     &.mode-docked {
       width: 100% !important;
       max-width: 100vw;
     }
-    
+
     .resize-handle {
       display: none; // Disable resize on mobile
     }
@@ -408,7 +418,7 @@
 // ============================================
 // SHEET MODE (Bottom Sheet for Mobile)
 // ============================================
-.modus-side-panel {
+.fabui-side-panel {
   &.mode-sheet {
     position: fixed !important;
     left: 0 !important;
@@ -424,22 +434,23 @@
     pointer-events: auto !important; // Ensure panel captures clicks, not backdrop
     background: var(--fab-color-surface-primary); // Ensure solid background
     // Entry animation - slides up from bottom (may be overridden by parent component)
-    animation: slideInSheet var(--fab-motion-duration-slow, 300ms) var(--fab-motion-ease-emphasized, cubic-bezier(0.2, 0, 0, 1)) both;
-    
+    animation: slideInSheet var(--fab-motion-duration-slow, 300ms)
+      var(--fab-motion-ease-emphasized, cubic-bezier(0.2, 0, 0, 1)) both;
+
     // Disable resize in sheet mode
     .resize-handle {
       display: none;
     }
-    
+
     // Sheet header styling - more compact for mobile
     .panel-header {
       border-bottom: 1px solid var(--fab-color-border-default);
       pointer-events: auto; // Ensure header is clickable
-      
+
       &.sheet-header {
         // Compact header for mobile sheet mode
       }
-      
+
       // Compact header for sheet mode — uses CSS custom properties on side-panel-header
       // (no ::ng-deep needed, custom properties inherit through the DOM)
       --panel-header-min-height: 44px;
@@ -447,7 +458,7 @@
       --panel-header-gap: 8px;
       --panel-header-title-font-size: 15px;
     }
-    
+
     // Sheet content area
     .panel-content {
       overflow-y: auto;
@@ -457,23 +468,24 @@
       padding-bottom: calc(80px + env(safe-area-inset-bottom));
       pointer-events: auto; // Ensure content is interactive
     }
-    
+
     // Closing animation
     &.closing {
-      animation: slideOutSheet var(--fab-motion-duration-panel, 200ms) var(--fab-motion-ease-emphasized, cubic-bezier(0.2, 0, 0, 1)) forwards;
+      animation: slideOutSheet var(--fab-motion-duration-panel, 200ms)
+        var(--fab-motion-ease-emphasized, cubic-bezier(0.2, 0, 0, 1)) forwards;
     }
-    
+
     // While dragging, disable animations for immediate feedback
     &.sheet-dragging {
       animation: none !important;
       transition: none !important;
     }
-    
+
     // Smooth height transition after initial animation (for resize dragging)
     &:not(.sheet-dragging) {
       transition: height var(--fab-motion-duration-fast, 150ms) var(--fab-motion-ease-standard, ease-out);
     }
-    
+
     // Ensure all interactive elements work
     * {
       pointer-events: auto;
@@ -490,7 +502,7 @@
   cursor: grab;
   touch-action: none; // Prevent browser handling of touch
   background: var(--fab-color-surface-primary);
-  
+
   &:active {
     cursor: grabbing;
   }
@@ -503,7 +515,7 @@
   background: var(--fab-color-text-tertiary);
   border-radius: 2px;
   transition: background var(--fab-motion-duration-fast, 150ms) var(--fab-motion-ease-standard, ease-out);
-  
+
   .sheet-drag-handle-container:hover & {
     background: var(--fab-color-text-secondary);
   }
@@ -519,13 +531,15 @@
   background: transparent;
   z-index: var(--fab-z-backdrop);
   pointer-events: none;
-  transition: background var(--fab-motion-duration-slow, 300ms) var(--fab-motion-ease-emphasized, cubic-bezier(0.2, 0, 0, 1));
+  transition: background var(--fab-motion-duration-slow, 300ms)
+    var(--fab-motion-ease-emphasized, cubic-bezier(0.2, 0, 0, 1));
   opacity: 0;
-  
+
   &.visible {
     background: var(--fab-overlay-backdrop);
     pointer-events: auto;
-    animation: fadeInBackdrop var(--fab-motion-duration-slow, 300ms) var(--fab-motion-ease-emphasized, cubic-bezier(0.2, 0, 0, 1)) forwards;
+    animation: fadeInBackdrop var(--fab-motion-duration-slow, 300ms)
+      var(--fab-motion-ease-emphasized, cubic-bezier(0.2, 0, 0, 1)) forwards;
   }
 }
 

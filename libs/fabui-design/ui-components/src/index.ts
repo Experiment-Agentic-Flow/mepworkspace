@@ -1,11 +1,11 @@
 /**
  * UI Components Library - Re-exports from Modus 2.0
- * 
- * This library now re-exports components from @trimble-oss/moduswebcomponents-angular
+ *
+ * This library re-exports components from @trimble-oss/moduswebcomponents-angular
  * with backward-compatible aliases for existing imports.
- * 
- * Custom components (side-panel, floating-toolbar, docked-panel-container) have been
- * moved to @hcworkspace/fabui-design/shared/feature
+ *
+ * Custom components (side-panel, floating-toolbar, docked-panel-container)
+ * live in @hcworkspace/fabui-design/shared/feature — import them directly.
  */
 
 // Re-export all Modus 2.0 components with both naming conventions
@@ -37,6 +37,8 @@ export {
   ModusWcInputLabel,
   ModusWcInputFeedback,
   ModusWcToast,
+  ModusWcCard,
+  ModusWcDivider,
   // Layout components
   ModusWcNavbar,
   ModusWcSideNavigation,
@@ -79,29 +81,12 @@ export { ModusWcMenu as ModusWcMenuComponent } from '@trimble-oss/moduswebcompon
 export { ModusWcMenuItem as ModusWcMenuItemComponent } from '@trimble-oss/moduswebcomponents-angular';
 export { ModusWcDropdownMenu as ModusWcDropdownMenuComponent } from '@trimble-oss/moduswebcomponents-angular';
 
+// Container & layout components
+export { ModusWcCard as ModusWcCardComponent } from '@trimble-oss/moduswebcomponents-angular';
+export { ModusWcDivider as ModusWcDividerComponent } from '@trimble-oss/moduswebcomponents-angular';
+
 // Skeleton component
 export { ModusWcSkeleton as ModusWcSkeletonComponent } from '@trimble-oss/moduswebcomponents-angular';
-
-// Custom components - re-export from shared/feature for backward compatibility
-export {
-  ModusWcSidePanelComponent,
-  ModusWcFloatingToolbarComponent,
-  ModusWcDockedPanelContainerComponent,
-  // Types
-  PanelMode,
-  PanelPosition,
-  PanelSize,
-  PanelPositionCoords,
-  MOBILE_BREAKPOINT,
-  FloatingToolbarItem,
-  ToolbarPosition,
-  ToolbarOrientation,
-  ToolbarVariant,
-  DockedPanelPosition,
-} from '@hcworkspace/fabui-design/shared/feature';
-
-// Type aliases for backward compatibility
-export type { SelectOption } from '@hcworkspace/fabui-design/shared/feature';
 
 // Tab interface for tabs component
 export interface Tab {

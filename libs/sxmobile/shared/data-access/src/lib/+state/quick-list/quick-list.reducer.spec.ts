@@ -217,6 +217,26 @@ describe('Quick List Reducer', () => {
 
         expect(result.quickLists).toEqual(initialStateWithProduct.quickLists);
       });
+
+      it('should keep quick lists unchanged when project does not exist', () => {
+        const initialStateWithProduct = {
+          ...initialState,
+          quickLists: {
+            otherProject: {
+              items: [{ ...mockProductItem, quantity: 1 }],
+            },
+          },
+        };
+
+        const action = QuickListActions.removeFromQuickList({
+          projectId: mockProjectId,
+          productId: mockProductItem.id,
+        });
+
+        const result = quickListReducer(initialStateWithProduct, action);
+
+        expect(result.quickLists).toEqual(initialStateWithProduct.quickLists);
+      });
     });
 
     describe('changeProductQuantity', () => {
@@ -296,6 +316,22 @@ describe('Quick List Reducer', () => {
 
         expect(result.quickLists).toEqual(initialStateWithProduct.quickLists);
       });
+
+      it('should initialize an empty quick list when project does not exist', () => {
+        const action = QuickListActions.changeProductQuantity({
+          projectId: mockProjectId,
+          productId: mockProductItem.id,
+          quantity: 5,
+        });
+
+        const result = quickListReducer(initialState, action);
+
+        expect(result.quickLists).toEqual({
+          [mockProjectId]: {
+            items: [],
+          },
+        });
+      });
     });
 
     describe('addQuickListItemComment', () => {
@@ -349,6 +385,22 @@ describe('Quick List Reducer', () => {
         };
 
         expect(result.quickLists).toEqual(expectedQuickList);
+      });
+
+      it('should initialize empty items when project does not exist', () => {
+        const action = QuickListActions.addQuickListItemComment({
+          projectId: mockProjectId,
+          productItem: mockProductItem,
+          comment: 'comment',
+        });
+
+        const result = quickListReducer(initialState, action);
+
+        expect(result.quickLists).toEqual({
+          [mockProjectId]: {
+            items: [],
+          },
+        });
       });
     });
 
@@ -458,6 +510,21 @@ describe('Quick List Reducer', () => {
 
         expect(result.quickLists).toEqual(expectedQuickList);
         expect(result.quickLists[mockProjectId].comment).toBeUndefined();
+      });
+
+      it('should initialize empty items when project does not exist', () => {
+        const action = QuickListActions.removeQuickListItemComment({
+          projectId: mockProjectId,
+          productItem: mockProductItem
+        });
+
+        const result = quickListReducer(initialState, action);
+
+        expect(result.quickLists).toEqual({
+          [mockProjectId]: {
+            items: [],
+          },
+        });
       });
     });
 
@@ -717,6 +784,22 @@ describe('Quick List Reducer', () => {
       };
 
       expect(result.quickLists).toEqual(expectedQuickList);
+    });
+
+    it('should initialize empty items when project does not exist', () => {
+      const action = QuickListActions.updateCustomQuickListItemDescription({
+        projectId: mockProjectId,
+        productItem: CUSTOM_ITEM,
+        description: 'description',
+      });
+
+      const result = quickListReducer(initialState, action);
+
+      expect(result.quickLists).toEqual({
+        [mockProjectId]: {
+          items: [],
+        },
+      });
     });
   });
 

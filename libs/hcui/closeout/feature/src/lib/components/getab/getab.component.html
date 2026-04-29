@@ -3,7 +3,9 @@
     <mep-header-buttons
       buttonId="btnAddGeneralExpense"
       [buttonText]="t('addGeneralExpense')"
-      (buttonClick)="addExepnse()">
+      (buttonClick)="addExpense()"
+      [costAllocationFilter]="costAllocationFilter"
+    >
     </mep-header-buttons>
   </div>
 

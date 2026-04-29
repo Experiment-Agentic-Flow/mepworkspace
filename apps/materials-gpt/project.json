@@ -193,7 +193,8 @@
       "executor": "@nx/jest:jest",
       "options": {
         "jestConfig": "apps/materials-gpt/jest.config.ts",
-        "assets": ["apps/materials-gpt/src/favicon.ico", "apps/materials-gpt/src/assets"]
+        "assets": ["apps/materials-gpt/src/favicon.ico", "apps/materials-gpt/src/assets"],
+        "tsConfig": "apps/materials-gpt/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/materials-gpt"]
     },

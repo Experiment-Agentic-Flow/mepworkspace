@@ -1,0 +1,215 @@
+{
+  "name": "building-materials-publications",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/building-materials-publications/src",
+  "projectType": "application",
+  "prefix": "mep",
+  "tags": [],
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "targets": {
+    "build": {
+      "executor": "@angular-devkit/build-angular:browser",
+      "options": {
+        "outputPath": "dist/apps/building-materials-publications",
+        "index": "apps/building-materials-publications/src/index.html",
+        "main": "apps/building-materials-publications/src/main.ts",
+        "polyfills": "apps/building-materials-publications/src/polyfills.ts",
+        "tsConfig": "apps/building-materials-publications/tsconfig.app.json",
+        "assets": [
+          "apps/building-materials-publications/src/favicon.ico",
+          "apps/building-materials-publications/src/assets",
+          "apps/building-materials-publications/src/index",
+          {
+            "glob": "**/*",
+            "input": "assets/estimation",
+            "output": "/assets/estimation"
+          },
+          {
+            "glob": "**/*",
+            "input": "assets/shared",
+            "output": "/assets/shared"
+          },
+          {
+            "glob": "**/*",
+            "input": "node_modules/ngx-extended-pdf-viewer/assets/",
+            "output": "/assets"
+          },
+          {
+            "glob": "**/*",
+            "input": "node_modules/ngx-extended-pdf-viewer/assets/locale",
+            "output": "/assets"
+          },
+          {
+            "glob": "**/*",
+            "input": "node_modules/ngx-extended-pdf-viewer/assets/images",
+            "output": "/assets"
+          },
+          {
+            "glob": "pdf.worker.js",
+            "input": "node_modules/ngx-extended-pdf-viewer/assets",
+            "output": "/assets/"
+          },
+          {
+            "glob": "**/*",
+            "input": "node_modules/@trimble-oss/moduswebcomponents/styles/assets",
+            "output": "dist/styles/assets"
+          }
+        ],
+        "styles": [
+          "node_modules/bootstrap/dist/css/bootstrap.min.css",
+          "node_modules/devextreme/dist/css/dx.common.css",
+          "node_modules/devextreme/dist/css/dx.light.css",
+          "node_modules/@fortawesome/fontawesome-free/css/all.min.css",
+          "node_modules/@ng-select/ng-select/themes/default.theme.css",
+          "node_modules/@trimble-oss/moduswebcomponents/modus-wc-styles.css",
+          "node_modules/@trimble-oss/moduswebcomponents/modus-icons.css",
+          "apps/building-materials-publications/src/styles.scss"
+        ],
+        "stylePreprocessorOptions": {
+          "includePaths": ["apps/building-materials-publications/src/styles"]
+        },
+        "scripts": [],
+        "vendorChunk": true,
+        "extractLicenses": false,
+        "buildOptimizer": false,
+        "sourceMap": true,
+        "optimization": false,
+        "namedChunks": true,
+        "serviceWorker": false
+      },
+      "configurations": {
+        "dev": {
+          "fileReplacements": [
+            {
+              "replace": "apps/building-materials-publications/src/environments/environment.ts",
+              "with": "apps/building-materials-publications/src/environments/environment.dev.ts"
+            }
+          ],
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "extractLicenses": true,
+          "vendorChunk": false,
+          "buildOptimizer": true
+        },
+        "stg": {
+          "budgets": [
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "6kb"
+            }
+          ],
+          "fileReplacements": [
+            {
+              "replace": "apps/building-materials-publications/src/environments/environment.ts",
+              "with": "apps/building-materials-publications/src/environments/environment.stg.ts"
+            }
+          ],
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "extractLicenses": true,
+          "vendorChunk": false,
+          "buildOptimizer": true
+        },
+        "prod-eu": {
+          "budgets": [
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "6kb"
+            }
+          ],
+          "fileReplacements": [
+            {
+              "replace": "apps/building-materials-publications/src/environments/environment.ts",
+              "with": "apps/building-materials-publications/src/environments/environment.prod-eu.ts"
+            }
+          ],
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "extractLicenses": true,
+          "vendorChunk": false,
+          "buildOptimizer": true
+        },
+        "prod": {
+          "budgets": [
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "6kb"
+            }
+          ],
+          "fileReplacements": [
+            {
+              "replace": "apps/building-materials-publications/src/environments/environment.ts",
+              "with": "apps/building-materials-publications/src/environments/environment.prod.ts"
+            }
+          ],
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "extractLicenses": true,
+          "vendorChunk": false,
+          "buildOptimizer": true
+        }
+      },
+      "outputs": ["{options.outputPath}"],
+      "defaultConfiguration": ""
+    },
+    "serve": {
+      "executor": "@angular-devkit/build-angular:dev-server",
+      "options": {
+        "buildTarget": "building-materials-publications:build"
+      },
+      "configurations": {
+        "dev": {
+          "buildTarget": "building-materials-publications:build:dev"
+        },
+        "stg": {
+          "buildTarget": "building-materials-publications:build:stg"
+        },
+        "prod-eu": {
+          "buildTarget": "building-materials-publications:build:prod-eu"
+        },
+        "prod": {
+          "buildTarget": "building-materials-publications:build:prod"
+        }
+      },
+      "continuous": true
+    },
+    "extract-i18n": {
+      "executor": "@angular-devkit/build-angular:extract-i18n",
+      "options": {
+        "buildTarget": "building-materials-publications:build"
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "apps/building-materials-publications/jest.config.ts",
+        "assets": [
+          "apps/building-materials-publications/src/favicon.ico",
+          "apps/building-materials-publications/src/assets"
+        ]
+      },
+      "outputs": ["{workspaceRoot}/testreports/building-materials-publications"]
+    },
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "apps/building-materials-publications/**/*.ts",
+          "apps/building-materials-publications/**/*.html"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,177 @@
+/* DEV EXTREME OVERRIDES*/
+
+@import 'trimbleThemes/libraries/devextreme-overrides/dxi-form-overrides.scss';
+@import 'trimbleThemes/libraries/devextreme-overrides/dxi-button-overrides.scss';
+@import 'trimbleThemes/libraries/devextreme-overrides/dxi-popup-overrides.scss';
+@import 'trimbleThemes/libraries/devextreme-overrides/dx-dialog-overrides.scss';
+@import 'trimbleThemes/libraries/devextreme-overrides/dx-list-overrides.scss';
+
+@import '../styles/variables.scss';
+
+.dx-datagrid {
+  color: $col_neutral_gray_10;
+
+  div.dx-datagrid-headers,
+  .dx-datagrid-table .dx-row > td,
+  &.dx-gridbase-container div.dx-datagrid-headers {
+    border: none !important;
+  }
+
+  &.dx-gridbase-container div.dx-datagrid-headers {
+    border-left: 1px solid $col_neutral_gray_0 !important;
+    border-right: 1px solid $col_neutral_gray_0 !important;
+  }
+
+  .dx-datagrid-headers .dx-header-row {
+    height: 48px;
+  }
+
+  tr.dx-row.dx-data-row {
+    border-color: $col_neutral_gray_0;
+  }
+
+  .dx-datagrid-headers .dx-datagrid-content .dx-datagrid-table .dx-header-row {
+    background: $col_neutral_gray_light;
+    border-top: 1px solid $col_neutral_gray_0;
+  }
+
+  .dx-datagrid-headers .dx-datagrid-content .dx-datagrid-table .dx-header-row td[role='gridcell'] {
+    border-left: 1px solid $col_neutral_gray_0;
+  }
+
+  .dx-datagrid-headers .dx-datagrid-content .dx-datagrid-table .dx-header-row td[role='columnheader'],
+  .dx-datagrid-headers .dx-datagrid-content .dx-datagrid-table .dx-header-row td[role='gridcell'] {
+    background: $col_neutral_gray_light;
+    border-top: none;
+  }
+
+  .dx-datagrid-headers
+    .dx-datagrid-content
+    .dx-datagrid-table
+    .dx-header-row
+    td[role='columnheader']
+    .dx-datagrid-text-content,
+  .dx-datagrid-headers
+    .dx-datagrid-content
+    .dx-datagrid-table
+    .dx-header-row
+    td[role='gridcell']
+    .dx-datagrid-text-content {
+    background: $col_neutral_gray_light;
+    color: $col_neutral_gray_10;
+    font-size: $font-size-14;
+    font-weight: 600;
+    margin-top: 0;
+    height: 100%;
+  }
+
+  .dx-datagrid-rowsview {
+    border-top: none;
+  }
+
+  .dx-datagrid-rowsview .dx-datagrid-content .dx-datagrid-table .dx-row.dx-data-row {
+    color: $col_neutral_gray_10;
+    border-bottom: 1px solid $col_neutral_gray_0;
+  }
+
+  .dx-datagrid-rowsview .dx-datagrid-content .dx-datagrid-table .dx-row.dx-data-row .dx-command-edit,
+  .dx-datagrid-headers .dx-datagrid-content .dx-datagrid-table .dx-header-row.dx-row > td.dx-command-edit {
+    border-left: 1px solid $col_neutral_gray_0 !important;
+  }
+
+  .dx-datagrid-rowsview .dx-datagrid-content .dx-datagrid-table .dx-selection.dx-row > td {
+    background-color: $col_blue_pale !important;
+    color: $col_neutral_gray_10 !important;
+  }
+
+  .dx-datagrid-rowsview .dx-datagrid-content .dx-datagrid-table tr.dx-data-row:hover > td {
+    div.dx-template-wrapper {
+      background-color: $col_neutral_gray_0;
+    }
+
+    background-color: $col_neutral_gray_0;
+  }
+
+  .dx-datagrid-pager {
+    border-top: 0;
+  }
+}
+
+.files-generation-grid {
+  .dx-gridbase-container > .dx-datagrid-rowsview,
+  .dx-datagrid-rowsview .dx-datagrid-content {
+    overflow: visible;
+    z-index: 5;
+  }
+}
+
+.manufacturers-grid {
+  .dx-datagrid {
+    .dx-datagrid-rowsview .dx-datagrid-content .dx-datagrid-table tr.dx-data-row:hover > td {
+      cursor: pointer;
+    }
+  }
+}
+
+.dx-tooltip-wrapper {
+  .dx-popover-arrow {
+    display: none;
+  }
+
+  .dx-overlay-content {
+    .dx-popup-content .dx-template-wrapper {
+      font-size: $font-size-14;
+      font-weight: $font-weight-regular;
+    }
+
+    &[role='tooltip'] {
+      border-radius: 16px;
+      border: 1px solid $col_neutral_gray_0;
+      color: $col_neutral_gray_10;
+      background: $col_neutral_white;
+      box-shadow:
+        0 4px 6px -1px rgba(0, 0, 0, 0.1),
+        0 2px 4px -2px rgba(0, 0, 0, 0.1);
+    }
+  }
+
+  &.file-changes-tooltip,
+  &.file-status-tooltip {
+    .dx-overlay-content .dx-popup-content {
+      margin: 0 !important;
+      padding: 0 !important;
+      width: 100%;
+    }
+
+    .dx-template-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 8px 16px;
+    }
+
+    .tooltip-title {
+      display: flex;
+      align-items: flex-start;
+      justify-content: flex-start;
+      font-weight: $font-weight-bold;
+    }
+
+    .tooltip-row {
+      display: flex;
+      justify-content: space-between;
+    }
+  }
+
+  &.file-status-tooltip {
+    .dx-overlay-content .dx-popup-content {
+      white-space: normal !important;
+      word-break: break-word;
+      overflow-wrap: break-word;
+    }
+
+    .tooltip-row {
+      text-align: justify;
+    }
+  }
+}

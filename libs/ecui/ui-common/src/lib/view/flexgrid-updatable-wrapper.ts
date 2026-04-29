@@ -21,8 +21,6 @@ import { ViewSelection } from './view-selection';
 import { CssStyleOverride } from './view-rec-manager';
 
 export class FlexGridUpdatableWrapper {
-  private _wijmoColumns: WijmoColumn[] = [];
-  private _columns: ColumnInfo[] = [];
   private itemStyleInitialValues = CssStyleOverride.initialValues();
   private readonly defaultNumberOfPaddingRows = 100;
   // Row height=38px doesn't change w/ zooming but rect.height decreases w/ zooming in
@@ -42,25 +40,28 @@ export class FlexGridUpdatableWrapper {
       _flexGrid.autoSizeMode = AutoSizeMode.Both;
 
       _flexGrid.draggedColumn.addHandler((s: FlexGrid, e: CellRangeEventArgs) => {
-        this.reloadColumnsFromGrid();
-        this._viewState.getViewStateColumns().reorderColumns(this.columns);
+        // The _flexGrid.columns array reflects the current visual order after a drag operation.
+        // Tell the viewState about the changed order via an array of column names in the new order
+        this._viewState.getViewStateColumns().reorderColumns(this._flexGrid.columns.map((c) => c.name));
       });
 
       _flexGrid.resizedColumn.addHandler((s: FlexGrid, e: CellRangeEventArgs) => {
-        this.reloadColumnsFromGrid();
-        this._viewState.getViewStateColumns().resizeColumns([this.columns[e.col]], [e.col]);
+        // Tell the viewState about the changed width
+        this._viewState.getViewStateColumns().resizedColumn(e.col, e.getColumn().width);
       });
 
       _flexGrid.selectionChanging.addHandler((s: FlexGrid, e: CellRangeEventArgs) => {
         const rowIndex = e.row;
         const row = s.rows[rowIndex];
-        if (row && ViewRow.isPaddingRow(row)) e.cancel = true;
+        if (row && ViewRow.isPaddingRow(row)) {
+          e.cancel = true;
+        }
       });
 
       _flexGrid.selectionChanged.addHandler((s: FlexGrid, e: CellRangeEventArgs) => {
         const newSelection = new ViewSelection();
         newSelection.fromWijmoCellRanges(s, s.selectedRanges);
-        
+
         this.currentSelection = newSelection;
         this._viewState.gridSelectionChangedHandler(this.currentSelection);
       });
@@ -106,9 +107,9 @@ export class FlexGridUpdatableWrapper {
         //don't edit dummy rows
         e.cancel = true;
         return;
-                    //}
+        //}
 
-                    /* Commented out for above
+        /* Commented out for above
                     const column = this._columns[e.col];
                     const viewRec = s.rows[e.row].dataItem as ViewRec;
 
@@ -119,7 +120,7 @@ export class FlexGridUpdatableWrapper {
                     //shift and ctrl still do the correct thing
                     if (evt && evt.code && evt.code !== "F2" &&
                                 (
-                                //     evt.code == "Enter" || 
+                                //     evt.code == "Enter" ||
                                 //     evt.code == "Escape" ||
                                 //     (evt.code.startsWith("F") && evt.code != "F2") ||
                                 //     evt.code.startsWith("Page") ||
@@ -156,20 +157,20 @@ export class FlexGridUpdatableWrapper {
                             }
                         }, 1);
                     }*/
-                    /*
+        /*
                     //for some reason e.data is now undefined, where it used to be a reference to the dom event object
                     if (!e.data)
                         e.data = window.event; //window.event is deprecated. Is there some other way?
 
                     const column = this._columns[e.col];
                     const viewRec = s.rows[e.row].dataItem as ViewRec;
-                     
+
                     // editing allowed?
                     e.cancel = this._viewState.getViewStateCellEdit().cellBeginningEdit(viewRec, column);
- 
+
                     if (!e.cancel) {
                         const evt = e.data;
-                        // it turns out that Key.Delete is not being sent here, but I am leaving this here in case rework on 
+                        // it turns out that Key.Delete is not being sent here, but I am leaving this here in case rework on
                         // keyboard interactions leads to Key.Delete getting here
                         if (evt && evt.keyCode == Key.Delete) {
                             // TODO: special handling of delete
@@ -181,7 +182,7 @@ export class FlexGridUpdatableWrapper {
                                 emptyValue = false;
                             else if (column.dataType == DataType.String)
                                 emptyValue = "";
-                            
+
                             this._viewState.setFieldValue(viewRec, column.fieldName, emptyValue);
                             // and don't open editor
                             e.cancel = true;
@@ -196,9 +197,9 @@ export class FlexGridUpdatableWrapper {
                                 textValue = String.fromCharCode(evt.keyCode);
                             else
                                 textValue = this._viewState.getViewStateCellEdit().getGridEditText(viewRec, column, true);
-                            
+
                             // pain in the butt wijmo editor mode, we have to wait for the active edito and load our own data into it.
-                            // We keep checking every 25 ms for up to 3 seconds, and if the editor has not come up, so be it  
+                            // We keep checking every 25 ms for up to 3 seconds, and if the editor has not come up, so be it
                             let intervalId = setInterval(() => {
                                 if (_flexGrid.activeEditor) {
                                     //getting focus to active editor cell without this so commented it
@@ -230,10 +231,12 @@ export class FlexGridUpdatableWrapper {
     col.align = infoFrom.align;
     col.format = infoFrom.format;
     col.visible = true;
-    if (infoFrom.hidden === true)
-        col.visible = false;
-    if (infoFrom.visible === false)
-        col.visible = false;
+    if (infoFrom.hidden === true) {
+      col.visible = false;
+    }
+    if (infoFrom.visible === false) {
+      col.visible = false;
+    }
 
     col.allowSorting = false;
     col.isReadOnly = infoFrom.readOnly || infoFrom.nonEditable;
@@ -241,15 +244,18 @@ export class FlexGridUpdatableWrapper {
 
   private contextMenuHitTest(hitTest: HitTestInfo) {
     if (hitTest.cellType == CellType.RowHeader) {
-      if (!this.getSelectedRowIndexes().includes(hitTest.row))
+      if (!this.getSelectedRowIndexes().includes(hitTest.row)) {
         this.setSelectionToRow(hitTest.row);
+      }
     } else if (hitTest.cellType == CellType.ColumnHeader) {
-      if (!this.getSelectedColumnIndexes().includes(hitTest.col))
+      if (!this.getSelectedColumnIndexes().includes(hitTest.col)) {
         this.setSelectionToColumn(hitTest.col);
+      }
     } else if (hitTest.cellType == CellType.Cell) {
       const cells = this.getSelectedCells();
-      if (!cells.some((cell) => cell.rowIndex === hitTest.row && cell.colIndex === hitTest.col))
+      if (!cells.some((cell) => cell.rowIndex === hitTest.row && cell.colIndex === hitTest.col)) {
         this.setSelectionToCell(hitTest.row, hitTest.col);
+      }
     }
   }
 
@@ -261,17 +267,10 @@ export class FlexGridUpdatableWrapper {
     this._flexGrid = flexGrid;
   }
 
-  get columns(): ColumnInfo[] {
-    return this._columns;
-  }
-
-  get wijmoColumns(): Array<WijmoColumn> {
-    return this._wijmoColumns;
-  }
-
   invalidate(fullUpdate?: boolean): void {
-    if (this._flexGrid)
-        this._flexGrid.invalidate(fullUpdate);
+    if (this._flexGrid) {
+      this._flexGrid.invalidate(fullUpdate);
+    }
   }
 
   isGroupRow(row: ViewRow) {
@@ -281,46 +280,13 @@ export class FlexGridUpdatableWrapper {
   // this does not include dummy rows
   get rowCount(): number {
     let count = 0;
-        this._flexGrid.rows.forEach(row => {
-            if (ViewRow.isDataItemRow(row))
-                ++count;
-    });
-
-    return count;
-  }
-
-  // this must be called when the grid columns are changed outside of
-  // our control (for example, when user uses grids native UI to reorder or resize columns)
-  private reloadColumnsFromGrid() {
-    const wijmoColumns = new Array<WijmoColumn>();
-    if (this._flexGrid)
-        this._flexGrid.columns.forEach((c) => wijmoColumns.push(c));
-    this._wijmoColumns = wijmoColumns;
-    const columns = new Array<ColumnInfo>();
-    wijmoColumns.forEach((wjColumn) => {
-      const match = this._columns.find((vc) => vc.fieldName === wjColumn.name);
-      if (match) {
-        match.width = wjColumn.width;
-        columns.push(match);
+    this._flexGrid.rows.forEach(row => {
+      if (ViewRow.isDataItemRow(row)) {
+        ++count;
       }
     });
 
-    this._columns = columns;
-  }
-
-  private getFlexGridColumns(viewColumns: ColumnInfo[]): WijmoColumn[] {
-    const wjColumns = new Array<WijmoColumn>();
-    let ix: number;
-
-    for (ix = 0; ix < viewColumns.length; ++ix) {
-      const wjColumn = new WijmoColumn();
-      const column = viewColumns[ix];
-      FlexGridUpdatableWrapper.loadFlexGridColumn(wjColumn, column);
-
-      wjColumns.push(wjColumn);
-    }
-
-    return wjColumns;
+    return count;
   }
 
   columnClicked(columnIndex: number, isShift: boolean, isCtrl: boolean) {
@@ -332,9 +298,27 @@ export class FlexGridUpdatableWrapper {
     }
   }
 
+  // In the event that a EstCon column property changed outside of the flexgid's control, then copy those changes over
+  // to the flexgrid's columns.  Note that we do *not* handle reordering here, only way to reorder columns at the moment is via flexgrid UI.
+  // In the unlikely event that we are out sync regarding order, the property updates will still happen.
   updateColumns(columns: ColumnInfo[]) {
-    this._columns = columns;
-    this._wijmoColumns = this.getFlexGridColumns(columns);
+    this._flexGrid.columns.beginUpdate();
+
+    columns.forEach((column, index) => {
+      // the ColumnInfo columns should in the same order as the wijmo columns
+      let wjColumn = this._flexGrid.columns[index];
+      if (!wjColumn || wjColumn.name != column.fieldName) {
+        // but if they are not, find by unique name/fieldName
+        wjColumn = this._flexGrid.columns.find((c) => c.name === column.fieldName)
+      }
+
+      // it is possible that the column is not found while the grid is getting set up, no worries
+      if (wjColumn) {
+        FlexGridUpdatableWrapper.loadFlexGridColumn(wjColumn, column);
+      }
+    });
+
+    this._flexGrid.columns.endUpdate();
   }
 
   updateRows(rows: Array<WijmoRow>) {
@@ -466,8 +450,6 @@ export class FlexGridUpdatableWrapper {
 
       this._flexGrid.rows.endUpdate();
     }
-
-    //this.invalidate(false);
   }
 
   updateFooterRow(row: WijmoRow) {
@@ -480,8 +462,9 @@ export class FlexGridUpdatableWrapper {
   }
 
   setFrozenColumns(count: number) {
-    if (this._flexGrid)
-        this._flexGrid.frozenColumns = count;
+    if (this._flexGrid) {
+      this._flexGrid.frozenColumns = count;
+    }
   }
 
   getFrozenColumns(): number {
@@ -507,14 +490,16 @@ export class FlexGridUpdatableWrapper {
 
   // collectionView is null for UT
   set currentItem(value: ViewRec) {
-    if (this._flexGrid)
-        this._flexGrid.collectionView.currentItem = value;
+    if (this._flexGrid) {
+      this._flexGrid.collectionView.currentItem = value;
+    }
   }
 
   getSelectedRows(): ViewRow[] {
     const rows: ViewRow[] = [];
-    if (!this._flexGrid)
-        return rows;
+    if (!this._flexGrid) {
+      return rows;
+    }
 
     this.grid.selectedRanges.forEach((range) => {
       for (let ix = range.topRow; ix <= range.bottomRow; ix++) {
@@ -527,14 +512,16 @@ export class FlexGridUpdatableWrapper {
 
   getSelectedCellRows(): ViewRow[] {
     const rows: ViewRow[] = [];
-    if (!this._flexGrid)
-        return rows;
+    if (!this._flexGrid) {
+      return rows;
+    }
 
     this.grid.selectedRanges.forEach((range) => {
       for (let ix = range.topRow; ix <= range.bottomRow; ix++) {
         const row = this.grid.rows[ix] as ViewRow;
-          if (rows.indexOf(row) < 0)
-            rows.push(this.grid.rows[ix] as ViewRow);  
+        if (rows.indexOf(row) < 0) {
+          rows.push(this.grid.rows[ix] as ViewRow);
+        }
       }
     });
 
@@ -547,8 +534,9 @@ export class FlexGridUpdatableWrapper {
 
   getSelectedColumns(): ViewColumn[] {
     const columns: WijmoColumn[] = [];
-    if (!this._flexGrid)
-        return columns;
+    if (!this._flexGrid) {
+      return columns;
+    }
 
     this._flexGrid.selectedRanges.forEach((range) => {
       for (let ix = range.leftCol; ix <= range.rightCol; ix++) {
@@ -587,14 +575,16 @@ export class FlexGridUpdatableWrapper {
 
       for (r = r1; r <= r2; r++) {
         const row = this.grid.rows[r];
-        if (!row || ViewRow.isPaddingRow(row))
+        if (!row || ViewRow.isPaddingRow(row)) {
           // we will include EmptyBottomRow cells, but not paddingrow cells
           continue;
+        }
 
         for (c = c1; c <= c2; c++) {
-          const column = this.columns[c];
-          if (!this.columns.length || (column && !column.hidden))
-              cells.push({ rowIndex: r, colIndex: c });
+          const column = this._flexGrid.columns[c];
+          if (!this._flexGrid.columns.length || (column && column.visible)) {
+            cells.push({ rowIndex: r, colIndex: c });
+          }
         }
       }
     });
@@ -613,8 +603,9 @@ export class FlexGridUpdatableWrapper {
     this.selectionChanging(range);
     if (this._flexGrid) {
       this._flexGrid.selectedRanges = [range];
-    if (scrollIntoView)
-      this._flexGrid.scrollIntoView(rowIndex, colIndex);
+      if (scrollIntoView) {
+        this._flexGrid.scrollIntoView(rowIndex, colIndex);
+      }
     }
   }
 
@@ -627,8 +618,9 @@ export class FlexGridUpdatableWrapper {
     if (this._flexGrid) {
       this._flexGrid.selectedRanges = [range];
 
-    if (scrollIntoView)
-      this._flexGrid.scrollIntoView(rowIndex, 0);
+      if (scrollIntoView) {
+        this._flexGrid.scrollIntoView(rowIndex, 0);
+      }
 
       this._flexGrid.scrollIntoView(-1, 0);
     }
@@ -640,8 +632,9 @@ export class FlexGridUpdatableWrapper {
     this.selectionChanging(range);
 
     this._flexGrid.selectedRanges = [range];
-    if (scrollIntoView)
+    if (scrollIntoView) {
       this._flexGrid.scrollIntoView(rowIndex, 0);
+    }
 
     this._flexGrid.scrollIntoView(-1, 0);
   }
@@ -653,28 +646,28 @@ export class FlexGridUpdatableWrapper {
 
     const columnCount = this._flexGrid.columns.length;
     const ranges: CellRange[] = [];
-    
+
     const sortedIndexes = [...rowIndexes].sort((a, b) => a - b);
-  
+
     let rangeStart = sortedIndexes[0];
     let rangeEnd = rangeStart;
-    
+
     // Consolidate adjacent indexes into single ranges
     for (let i = 1; i < sortedIndexes.length; i++) {
       const currentIndex = sortedIndexes[i];
-      
+
       if (currentIndex === rangeEnd + 1) {
         rangeEnd = currentIndex;
       } else {
         // Current index is not adjacent, create range for previous sequence
         const range = new CellRange(rangeStart, 0, rangeEnd, columnCount - 1);
         ranges.push(range);
-          
+
         // Start a new range
         rangeStart = rangeEnd = currentIndex;
       }
     }
-    
+
     // Add the final range
     const range = new CellRange(rangeStart, 0, rangeEnd, columnCount - 1);
     ranges.push(range);
@@ -687,7 +680,7 @@ export class FlexGridUpdatableWrapper {
       newSelection.fromWijmoCellRanges(this._flexGrid, ranges);
       this.currentSelection = newSelection;
       this._viewState.gridSelectionChangedHandler(this.currentSelection);
-      
+
       this._flexGrid.scrollIntoView(ranges[0].row, 0);
       this._flexGrid.scrollIntoView(-1, 0);
     }
@@ -704,8 +697,9 @@ export class FlexGridUpdatableWrapper {
     this.selectionChanging(range);
 
     this._flexGrid.selectedRanges = [range];
-    if (scrollIntoView)
+    if (scrollIntoView) {
       this._flexGrid.scrollIntoView(0, colIndex);
+    }
 
     this._flexGrid.scrollIntoView(0, -1);
   }
@@ -716,8 +710,9 @@ export class FlexGridUpdatableWrapper {
 
   autoSizeColumnHeaders() {
     // Don't use flexGrid.autoSizeColumn(pos) since column will be quite wide; use below, or better yet, wider width (> 40px)
-    if (this._flexGrid)
-        this._flexGrid.autoSizeRow(0, true);
+    if (this._flexGrid) {
+      this._flexGrid.autoSizeRow(0, true);
+    }
   }
 
   // only use this to set styles and indents etc.  Don't format the text here
@@ -750,8 +745,9 @@ export class FlexGridUpdatableWrapper {
             level = groupRow.level + 1;
           }
         } else if (viewState.itemsHaveLevels) {
-          if (typeof row.dataItem.level == "number")
+          if (typeof row.dataItem.level == "number") {
             level = row.dataItem.level;
+          }
         }
 
         const isGroupRow = row instanceof ViewGroupRow || row instanceof ViewGroupEndRow;
@@ -780,9 +776,9 @@ export class FlexGridUpdatableWrapper {
           //let increment = 10;
           const increment = 30 / viewState.getDetailItemLevel();
 
-                    const lightness = starting + (level * increment);
+          const lightness = starting + (level * increment);
           color = `hsl(240, 75%, ${lightness}%)`;
-                    weight = "bold";
+          weight = "bold";
         }
 
         cell.style.color = color;
@@ -791,11 +787,12 @@ export class FlexGridUpdatableWrapper {
 
         if (overrideStyle) {
           Object.keys(overrideStyle).forEach((key) => {
-            if (overrideStyle[key] != undefined)
+            if (overrideStyle[key] != undefined) {
               cell.style[key] = overrideStyle[key];
+            }
           });
 
-                    if (overrideStyle.fontStyle === "italic" && column.align === "right") {
+          if (overrideStyle.fontStyle === "italic" && column.align === "right") {
             if (cell.textContent && cell.textContent.trim()) {
               // TODO: someone who is good at CSS need sto figure out a way to fix clipping of right-justified italic text
               // https://stackoverflow.com/questions/26146549/chrome-cuts-off-parts-of-type-on-the-left-firefox-and-ie-display-fine-chrome-b/26147290#26147290

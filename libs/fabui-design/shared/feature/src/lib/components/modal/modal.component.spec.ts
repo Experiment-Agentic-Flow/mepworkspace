@@ -1,6 +1,6 @@
-import { ComponentFixture, TestBed, fakeAsync, tick, flush } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { ModalComponent } from './modal.component';
-import { Component, PLATFORM_ID, ViewChild, SimpleChange } from '@angular/core';
+import { Component, PLATFORM_ID, ViewChild } from '@angular/core';
 
 @Component({
   standalone: true,
@@ -14,7 +14,8 @@ import { Component, PLATFORM_ID, ViewChild, SimpleChange } from '@angular/core';
       [maxWidth]="maxWidth"
       [maxHeight]="maxHeight"
       [closeOnBackdropClick]="closeOnBackdropClick"
-      (closed)="onClosed()">
+      (closed)="onClosed()"
+    >
       <div class="modal-content">Test Content</div>
       <div footer class="modal-footer-content">
         <button>Cancel</button>
@@ -50,8 +51,7 @@ function installMockDialog(modalId: string): HTMLDialogElement {
 describe('ModalComponent', () => {
   afterEach(() => {
     document.body.style.overflow = '';
-    document.querySelectorAll('dialog').forEach(d => d.remove());
-    TestBed.resetTestingModule();
+    document.querySelectorAll('dialog').forEach((d) => d.remove());
   });
 
   describe('Component Initialization', () => {
@@ -73,13 +73,13 @@ describe('ModalComponent', () => {
     });
 
     it('should have default input values', () => {
-      expect(component.visible).toBe(false);
-      expect(component.title).toBe('');
-      expect(component.subtitle).toBe('');
-      expect(component.width).toBe('800px');
-      expect(component.maxWidth).toBe('90vw');
-      expect(component.maxHeight).toBe('90vh');
-      expect(component.closeOnBackdropClick).toBe(true);
+      expect(component.visible()).toBe(false);
+      expect(component.title()).toBe('');
+      expect(component.subtitle()).toBe('');
+      expect(component.width()).toBe('800px');
+      expect(component.maxWidth()).toBe('90vw');
+      expect(component.maxHeight()).toBe('90vh');
+      expect(component.closeOnBackdropClick()).toBe(true);
     });
 
     it('should initialize as standalone component', () => {
@@ -170,12 +170,12 @@ describe('ModalComponent', () => {
       hostComponent.closeOnBackdropClick = false;
       hostFixture.detectChanges();
 
-      expect(hostComponent.modalComponent.closeOnBackdropClick).toBe(false);
+      expect(hostComponent.modalComponent.closeOnBackdropClick()).toBe(false);
 
       hostComponent.closeOnBackdropClick = true;
       hostFixture.detectChanges();
 
-      expect(hostComponent.modalComponent.closeOnBackdropClick).toBe(true);
+      expect(hostComponent.modalComponent.closeOnBackdropClick()).toBe(true);
     });
   });
 
@@ -210,34 +210,29 @@ describe('ModalComponent', () => {
     });
 
     it('should prevent body scroll when modal opens', () => {
-      const modal = hostComponent.modalComponent;
-      modal.visible = true;
-      modal.ngOnChanges({ visible: new SimpleChange(false, true, false) });
+      hostComponent.visible = true;
+      hostFixture.detectChanges();
       jest.runAllTimers();
 
       expect(document.body.style.overflow).toBe('hidden');
     });
 
     it('should restore body scroll when modal closes', () => {
-      const modal = hostComponent.modalComponent;
-      modal.visible = true;
-      modal.ngOnChanges({ visible: new SimpleChange(false, true, false) });
+      hostComponent.visible = true;
+      hostFixture.detectChanges();
       jest.runAllTimers();
 
-      modal.visible = false;
-      modal.ngOnChanges({ visible: new SimpleChange(true, false, false) });
+      hostComponent.visible = false;
+      hostFixture.detectChanges();
       jest.runAllTimers();
 
       expect(document.body.style.overflow).toBe('');
     });
 
     it('should not modify overflow if visible property does not change', () => {
-      const changes = {
-        title: new SimpleChange('Old Title', 'New Title', false),
-      };
-
       const initialOverflow = document.body.style.overflow;
-      hostComponent.modalComponent.ngOnChanges(changes);
+      hostComponent.title = 'New Title';
+      hostFixture.detectChanges();
 
       expect(document.body.style.overflow).toBe(initialOverflow);
     });
@@ -382,8 +377,8 @@ describe('ModalComponent', () => {
 
     it('should restore body scroll on destroy', () => {
       jest.useFakeTimers();
-      modalComponent.visible = true;
-      modalComponent.ngOnChanges({ visible: new SimpleChange(false, true, false) });
+      hostComponent.visible = true;
+      hostFixture.detectChanges();
       jest.runAllTimers();
       expect(document.body.style.overflow).toBe('hidden');
 
@@ -418,10 +413,8 @@ describe('ModalComponent', () => {
     it('should not modify body overflow in server environment when visible becomes true', () => {
       const initialOverflow = document.body.style.overflow;
 
-      ssrComponent.visible = true;
-      ssrComponent.ngOnChanges({
-        visible: new SimpleChange(false, true, false),
-      });
+      ssrFixture.componentRef.setInput('visible', true);
+      ssrFixture.detectChanges();
 
       expect(document.body.style.overflow).toBe(initialOverflow);
     });
@@ -434,13 +427,10 @@ describe('ModalComponent', () => {
       expect(document.body.style.overflow).toBe(initialOverflow);
     });
 
-    it('should handle ngOnChanges without errors in server environment', () => {
-      ssrComponent.visible = true;
-
+    it('should handle visibility change without errors in server environment', () => {
       expect(() => {
-        ssrComponent.ngOnChanges({
-          visible: new SimpleChange(false, true, false),
-        });
+        ssrFixture.componentRef.setInput('visible', true);
+        ssrFixture.detectChanges();
       }).not.toThrow();
     });
   });
@@ -478,14 +468,12 @@ describe('ModalComponent', () => {
       expect(document.body.style.overflow).toBe('');
     }));
 
-    it('should handle ngOnChanges when visible becomes true without errors', () => {
-      const bareComponent = TestBed.createComponent(ModalComponent).componentInstance;
-      bareComponent.visible = true;
+    it('should handle visibility change without errors', () => {
+      const bareFixture = TestBed.createComponent(ModalComponent);
 
       expect(() => {
-        bareComponent.ngOnChanges({
-          visible: new SimpleChange(false, true, false),
-        });
+        bareFixture.componentRef.setInput('visible', true);
+        bareFixture.detectChanges();
       }).not.toThrow();
     });
 
@@ -493,16 +481,15 @@ describe('ModalComponent', () => {
       jest.useFakeTimers();
       document.body.style.backgroundColor = 'red';
 
-      const modal = hostComponent.modalComponent;
-      modal.visible = true;
-      modal.ngOnChanges({ visible: new SimpleChange(false, true, false) });
+      hostComponent.visible = true;
+      hostFixture.detectChanges();
       jest.runAllTimers();
 
       expect(document.body.style.backgroundColor).toBe('red');
       expect(document.body.style.overflow).toBe('hidden');
 
-      modal.visible = false;
-      modal.ngOnChanges({ visible: new SimpleChange(true, false, false) });
+      hostComponent.visible = false;
+      hostFixture.detectChanges();
       jest.runAllTimers();
 
       expect(document.body.style.backgroundColor).toBe('red');

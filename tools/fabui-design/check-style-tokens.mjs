@@ -48,10 +48,7 @@ function isAllowedFinding(checkName, line) {
 }
 
 function getDiffAddedScssLines() {
-  const diff = execSync(
-    'git diff --unified=0 -- apps/fabui-design/src libs/fabui-design',
-    { encoding: 'utf8' }
-  );
+  const diff = execSync('git diff --unified=0 -- apps/fabui-design/src libs/fabui-design', { encoding: 'utf8' });
   const lines = diff.split('\n');
   const added = [];
   let currentFile = null;
@@ -114,9 +111,7 @@ function main() {
 
   console.error(`fabui token guardrails: ${findings.length} violation(s) found`);
   for (const finding of findings.slice(0, 200)) {
-    console.error(
-      `- [${finding.check}] ${finding.file}:${finding.line} ${finding.message}\n  ${finding.snippet}`
-    );
+    console.error(`- [${finding.check}] ${finding.file}:${finding.line} ${finding.message}\n  ${finding.snippet}`);
   }
 
   if (findings.length > 200) {

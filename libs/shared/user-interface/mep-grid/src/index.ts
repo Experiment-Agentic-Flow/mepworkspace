@@ -3,6 +3,7 @@ export * from './lib/shared-user-interface-mep-grid-notifications.module';
 export * from './lib/components/column-picker/column-picker-item.model';
 export * from './lib/components/mep-grid/mep-grid.component';
 export * from './lib/components/mep-grid/options/grid-options';
+export * from './lib/services/mep-grid-column-context-menu.service';
 export * from './lib/components/mep-grid/options/column-options';
 export * from './lib/components/mep-grid/options/selection-options';
 export * from './lib/components/mep-grid/options/toolbar-options';
@@ -36,8 +37,5 @@ export {
   createLocalStorageSave,
   createLocalStorageLoad,
 } from './lib/utils/state-storing-helpers';
-export type {
-  GridStateStoringOptions,
-  GridLocalStorageOptions,
-} from './lib/utils/state-storing-helpers';
+export type { GridStateStoringOptions, GridLocalStorageOptions } from './lib/utils/state-storing-helpers';
 export * from './lib/components/mep-grid/templates/mep-grid-cell.component';

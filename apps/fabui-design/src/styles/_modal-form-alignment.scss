@@ -12,7 +12,7 @@
 @mixin modal-form-alignment {
   // Ensure proper box model
   box-sizing: border-box;
-  
+
   // Form field containers
   .form-field,
   .form-row,
@@ -34,11 +34,11 @@
     padding: 0;
     box-sizing: border-box;
     // Don't force width: 100% on checkboxes - let them size naturally
-    
+
     // Set CSS custom properties for Modus components
     --modus-checkbox-label-font-size: 0.9375rem; // 15px
     --modus-radio-label-font-size: 0.9375rem; // 15px
-    
+
     // Use ::part to style the label (pierces Shadow DOM)
     &::part(label) {
       font-size: 0.9375rem !important; // 15px
@@ -68,4 +68,3 @@
 .modal-form-grid {
   @include modal-form-grid-alignment;
 }
-

@@ -28,7 +28,6 @@ describe('DebugToolsPanelComponent', () => {
       annotationsSaved$: EMPTY,
       currentAdderOrElevationValue$: EMPTY,
       currentAnnotation$: EMPTY,
-      drawingCompareMatrix$: EMPTY,
       selectedAnnotationGroup$: EMPTY,
       selectedAnnotationId$: EMPTY,
     });

@@ -6,7 +6,15 @@
   "newModelList": {
     "name": "Nom",
     "version": "Version",
+    "addNewVersionTooltip": "Ajouter une nouvelle version",
+    "newVersionAvailableTooltip": "Nouvelle version disponible",
     "status": "Statut",
+    "selectNewVersion": {
+      "title": "Sélectionner une nouvelle version",
+      "description": "Sélectionner une nouvelle version pour le modèle",
+      "cancel": "Annuler",
+      "addVersionBtn": "Ajouter la version"
+    },
     "dateFormat": "jj/mm/aaaa",
     "uploaded": "Téléchargé",
     "modelStatus": {
@@ -22,9 +30,6 @@
     "addModelBtn": "Ajouter un modèle",
     "close": "Fermer",
     "delete": "Supprimer",
-    "continue": "Continuer",
-    "goBack": "Retour",
-    "applyFields": "Appliquer les champs",
     "deleteModel": {
       "deleteModelAndTakeoffItems": "Supprimer des éléments de modèle et de relevé",
       "deleteModelAndTakeoffItemsMessage": "La suppression d'un modèle supprimera également tous les éléments de relevé associés dans votre projet. <br/> <br/> Etes-vous sûr de vouloir supprimer le modèle et les éléments de relevé ? Ça ne peut pas être annulé. <br/> <br/>",
@@ -35,96 +40,18 @@
       "title": "Sélectionnez les types d'éléments",
       "description": "Sélectionnez <b>les types d'éléments</b> à utiliser dans votre métré."
     },
-    "selectProperties": {
-      "title": "Sélectionnez les propriétés",
-      "description": "Sélectionnez les propriétés disponibles parmi les types d'éléments précédemment sélectionnés à utiliser dans votre métré. Ces propriétés seront également utilisées pour définir vos éléments de relevé. Un maximum de <b>40 propriétés</b> peuvent être sélectionnées.",
-      "search": "Rechercher",
-      "numberOfPropertiesSelected": "propriétés sélectionnés",
-      "listHeaders": {
-        "name": "Nom",
-        "propertySet": "Ensemble de propriétés",
-        "type": "Type"
-      }
-    },
-    "mapQuantities": {
-      "title": "Associer des quantités",
-      "description": "Ajoutez les quantités de relevé que vous souhaitez utiliser pour vos données de quantité de modèle, puis associez les propriétés de quantités de modèle aux quantités de relevé respectives. Seules ces quantités associées seront disponibles au relevé.",
-      "message": "Ajoutez une ou plusieurs quantités de relevé pour commencer.",
-      "header": "Quantités de relevé",
-      "addTakeoffQuantity": "Ajouter quantité de relevé"
-    },
-    "toiBuilder": {
-      "title": "Constructeur de TOI",
-      "description": "Organisez les éléments dans votre gestionnaire de métrés en choisissant les propriétés et en les organisant dans l'ordre souhaité. La séquence des valeurs de propriété dictera la manière dont les composantes de relevé sont classés en éléments de relevé dans votre gestionnaire de relevé.",
-      "warningMessage": "Veuillez noter que des éléments de relevé distincts seront créés au cas où les éléments sous-jacents auraient des types d'éléments différents.",
-      "header": "Constructeur d'éléments de relevé",
-      "propertyStructure": "Propriété Structure",
-      "infoText": "You can drag the properties to reorder them.",
-      "selectProperty": "Sélectionnez une propriété..."
-    },
     "selectContextMenu": {
       "all": "Tous"
     },
     "modelConversion": {
       "processingModel": "Traitement du modèle 3D"
     },
-    "addModelTemplate": {
-      "templateDropdownLabel": "Modèle",
-      "savedTemplates": "Modèles enregistrés",
-      "selectTemplate": "Sélectionner le modèle...",
-      "templateEdited": "Édité"
-    },
-      "addModelSuccessMessage":"Les éléments de relevé ont été créés avec succès",
-      "addModelFailureMessage":"Échec de la création des éléments de relevé"
-    },
-    "saveTemplate": {
-      "title": "Enregistrer le modèle",
-      "description": "Souhaitez-vous enregistrer vos sélections en tant que modèle pour une utilisation future?",
-      "textInputLabel": "Nom du modèle",
-      "continueWithoutSavingBtn": "Continuer sans enregistrer",
-      "saveTemplateBtn": "Enregistrer le modèle"
-    },
-    "deleteTemplate": {
-    "dialog": {
-      "title": "Supprimer le modèle",
-      "description": "Êtes-vous sûr de vouloir supprimer le '{{templateName}}' modèle? Cela ne peut pas être annulé.",
-      "cancel": "Annuler",
-      "delete": "Supprimer le modèle"
-    },
-    "deleteSuccess": "Votre modèle '{{templateName}}' a été supprimé.",
-    "deleteFail": "Échec de la suppression"
+    "addModelSuccessMessage": "Modèle ajouté avec succès",
+    "addModelFailureMessage": "Échec de l'ajout du modèle",
+    "addedLabel": "Ajouté"
   },
-    "templateOptions": {
-      "buttonText": "Options de modèle",
-      "headerText": "Options de modèle",
-      "saveAs":"Enregistrer comme nouveau modèle",
-      "saveChanges":"Enregistrer les changements",
-      "discardChanges": "Annuler les modifications pour toutes les étapes"
-    },
-    "discardChangesDialog": {
-      "title": "Annuler les modifications pour toutes les étapes",
-      "message": "Êtes-vous sûr de vouloir annuler les modifications apportées au {{templateName}} modèle? Cela ne peut pas être annulé.",
-      "cancel": "Annuler",
-      "discard": "Annuler les modifications"
-    
-  },  
-    "saveAs": {
-      "copy": "Copie",
-      "label": "Entrez un nom pour votre nouveau modèle",
-      "placeholder": "Entrez le nom du modèle",
-      "saveButton": "Enregistrer",
-      "cancelButton": "Annuler",
-      "successMessage": "Votre modèle {{templateName}} a été enregistré",
-      "failMessage": "Échec de l'enregistrement"
-    },
-    "saveChanges": {
-    "successMessage": "Les modifications ont été enregistrées dans le modèle {{templateName}}",
-    "failMessage": "Échec de l'enregistrement"
-    },
-    
-    "validations": {
-      "modelNameRequiredMessage": "Le nom du modèle est requis"
-    },
-    "modelSelectionDisabledFileTooltip": "e fichier doit être converti au format TrimBIM avant de pouvoir être ajouté à un travail. Pour vérifier l'état ou initier la conversion, ouvrez ce fichier dans Trimble Connect ou dans le Gestionnaire de documents de LiveCount."
-  }
-  
+  "validations": {
+    "modelNameRequiredMessage": "Le nom du modèle est requis"
+  },
+  "modelSelectionDisabledFileTooltip": "e fichier doit être converti au format TrimBIM avant de pouvoir être ajouté, à un travail. Pour vérifier l'état ou initier la conversion, ouvrez ce fichier dans Trimble Connect ou dans le Gestionnaire de documents de LiveCount."
+}

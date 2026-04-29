@@ -1,3 +1,4 @@
+import { Project } from '@hcworkspace/shared/platform/projects/model';
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { ProjectsState } from './projects.reducer';
 
@@ -18,7 +19,29 @@ const getSelectedProjectId = createSelector(getProjectsState, (state: ProjectsSt
 
 const getFilesAndFolders = createSelector(getProjectsState, (state: ProjectsState) => state.filesAndFolders);
 
-const getSelectedProject = createSelector(getProjectsState, (state: ProjectsState) => state.selectedProject);
+const getSelectedProject = createSelector(
+  getAllProjects,
+  getSelectedProjectId,
+  (projects: Project[], selectedProjectId: string) => {
+    if (!selectedProjectId) {
+      return undefined;
+    }
+
+    const selectedProject = projects.find((project) => project.id === selectedProjectId);
+
+    if (!selectedProject) {
+      return {
+        id: selectedProjectId,
+        name: undefined,
+        rootId: undefined,
+        currentUserRole: undefined,
+        access: 'NO_ACCESS' as 'FULL_ACCESS' | 'NO_ACCESS',
+      };
+    }
+
+    return selectedProject;
+  }
+);
 
 const getSelectedProjectUsers = createSelector(getProjectsState, (state: ProjectsState) => state.selectedProjectUsers);
 

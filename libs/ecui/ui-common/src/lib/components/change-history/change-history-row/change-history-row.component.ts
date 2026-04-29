@@ -24,8 +24,7 @@ export class ChangeHistoryRowComponent {
 
     if (this.change.baseEntry && this.change.rowTitle) {
       this.expandPaddingTop = '22px';
-    }
-    else if (this.change.baseEntry || this.change.rowTitle) {
+    } else if (this.change.baseEntry || this.change.rowTitle) {
       this.expandPaddingTop = '12px';
     }
   }

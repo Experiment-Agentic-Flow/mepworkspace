@@ -4,7 +4,8 @@
   padding: 0;
   width: min(540px, 90vw);
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.2);
-  background: var(--modus-wc-color-base-page);
+  background: var(--fab-color-surface-page);
+  outline: none;
 }
 
 .api-messages-modal::backdrop {
@@ -19,21 +20,21 @@
 }
 
 .api-messages-modal__header {
-  border-bottom: 1px solid var(--modus-wc-color-base-200);
+  border-bottom: 1px solid var(--fab-color-surface-secondary);
   padding-bottom: 0.75rem;
 }
 
 .api-messages-modal__title {
   margin: 0;
   font-weight: 600;
-  color: var(--modus-wc-color-base-900);
+  color: var(--fab-color-text-primary);
 }
 
 .api-messages-modal__body {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
-  color: var(--modus-wc-color-base-900);
+  color: var(--fab-color-text-primary);
 }
 
 .api-messages-modal__message {
@@ -54,7 +55,7 @@
 
 .api-messages-modal__detail-key {
   display: block;
-  color: var(--modus-wc-color-base-900);
+  color: var(--fab-color-text-primary);
 }
 
 .api-messages-modal__detail-list {
@@ -66,7 +67,7 @@
 }
 
 .api-messages-modal__detail-text {
-  color: var(--modus-wc-color-base-900);
+  color: var(--fab-color-text-primary);
 }
 
 .api-messages-modal__footer {

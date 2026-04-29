@@ -6,7 +6,7 @@ import {
   DrawingsSelectionOptions,
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { PROJECTS_FEATURE_KEY, ProjectsState } from '@hcworkspace/shared/platform/projects/data-access';
-import { ProjectResponse, ProjectStatus } from '@hcworkspace/shared/platform/projects/model';
+import { Project, ProjectStatus } from '@hcworkspace/shared/platform/projects/model';
 import { FSObject } from 'trimble-connect-sdk';
 import { DRAWINGS_FEATURE_KEY, DrawingsState } from './drawings.reducer';
 import { drawingsQuery } from './drawings.selectors';
@@ -84,12 +84,11 @@ describe('Drawings Selectors', () => {
         projects: [
           { id: 'test1', name: 'Project 1' },
           { id: 'test2', name: 'Project 2' },
-        ] as ProjectResponse[],
+        ] as Project[],
         projectStatus: ProjectStatus.Undefined,
         selectedProjectId: undefined,
         connectLicenseId: '',
         selectedProjectUsers: undefined,
-        selectedProject: undefined,
         filesAndFolders: [],
         address: undefined,
       } as ProjectsState,
@@ -667,7 +666,8 @@ describe('Drawings Selectors', () => {
         { id: 'file3-id', pid: 'folder2-id', nm: 'file3', tp: 'FILE' },
       ] as FSObject[];
 
-      storeState[PROJECTS_FEATURE_KEY].selectedProject = { id: 'test', rootId: 'root1-id' } as ProjectResponse;
+      storeState[PROJECTS_FEATURE_KEY].projects = [{ id: 'test', rootId: 'root1-id', name: 'Test Project' } as Project];
+      storeState[PROJECTS_FEATURE_KEY].selectedProjectId = 'test';
 
       const result = drawingsQuery.getActiveDrawingsFilesAndFolders(storeState);
 
@@ -736,7 +736,7 @@ describe('Drawings Selectors', () => {
         { id: 'file3-id', pid: 'folder2-id', nm: 'file3', tp: 'FILE' },
       ] as FSObject[];
 
-      storeState[PROJECTS_FEATURE_KEY].selectedProject = { id: 'test', rootId: 'root1-id' } as ProjectResponse;
+      storeState[PROJECTS_FEATURE_KEY].selectedProjectId = 'test';
       storeState[DRAWINGS_FEATURE_KEY].currentDrawingsSelection = {
         type: DrawingsSelectionOptions.unmanaged,
       };
@@ -758,7 +758,7 @@ describe('Drawings Selectors', () => {
         { id: 'file3-id', pid: 'folder2-id', nm: 'file3', tp: 'FILE' },
       ] as FSObject[];
 
-      storeState[PROJECTS_FEATURE_KEY].selectedProject = { id: 'test', rootId: 'root1-id' } as ProjectResponse;
+      storeState[PROJECTS_FEATURE_KEY].selectedProjectId = 'test';
       storeState[DRAWINGS_FEATURE_KEY].currentDrawingsSelection = {
         type: DrawingsSelectionOptions.all,
       };
@@ -784,7 +784,8 @@ describe('Drawings Selectors', () => {
         { id: 'file3-id', pid: 'folder2-id', nm: 'file3', tp: 'FILE' },
       ] as FSObject[];
 
-      storeState[PROJECTS_FEATURE_KEY].selectedProject = { id: 'test', rootId: 'root1-id' } as ProjectResponse;
+      storeState[PROJECTS_FEATURE_KEY].projects = [{ id: 'test', rootId: 'root1-id', name: 'Test Project' } as Project];
+      storeState[PROJECTS_FEATURE_KEY].selectedProjectId = 'test';
       storeState[DRAWINGS_FEATURE_KEY].currentDrawingsSelection = {
         type: DrawingsSelectionOptions.folder,
         id: 'folder1-id',
@@ -814,7 +815,7 @@ describe('Drawings Selectors', () => {
         { id: 'file3-id', pid: 'folder2-id', nm: 'file3', tp: 'FILE' },
       ] as FSObject[];
 
-      storeState[PROJECTS_FEATURE_KEY].selectedProject = { id: 'test', rootId: 'root1-id' } as ProjectResponse;
+      storeState[PROJECTS_FEATURE_KEY].selectedProjectId = 'test';
       storeState[DRAWINGS_FEATURE_KEY].currentDrawingsSelection = {
         type: DrawingsSelectionOptions.unmanaged,
       };
@@ -839,7 +840,7 @@ describe('Drawings Selectors', () => {
         { id: 'file3-id', pid: 'folder2-id', nm: 'file3', tp: 'FILE' },
       ] as FSObject[];
 
-      storeState[PROJECTS_FEATURE_KEY].selectedProject = { id: 'test', rootId: 'root1-id' } as ProjectResponse;
+      storeState[PROJECTS_FEATURE_KEY].selectedProjectId = 'test';
       storeState[DRAWINGS_FEATURE_KEY].currentDrawingsSelection = {
         type: DrawingsSelectionOptions.all,
       };
@@ -866,7 +867,8 @@ describe('Drawings Selectors', () => {
         { id: 'file3-id', pid: 'folder2-id', nm: 'file3', tp: 'FILE' },
       ] as FSObject[];
 
-      storeState[PROJECTS_FEATURE_KEY].selectedProject = { id: 'test', rootId: 'root1-id' } as ProjectResponse;
+      storeState[PROJECTS_FEATURE_KEY].projects = [{ id: 'test', rootId: 'root1-id', name: 'Test Project' } as Project];
+      storeState[PROJECTS_FEATURE_KEY].selectedProjectId = 'test';
       storeState[DRAWINGS_FEATURE_KEY].currentDrawingsSelection = {
         type: DrawingsSelectionOptions.folder,
         id: 'folder1-id',
@@ -897,7 +899,8 @@ describe('Drawings Selectors', () => {
         { id: 'file4-id', pid: 'root1-id', nm: 'file4', tp: 'FILE' },
       ] as FSObject[];
 
-      storeState[PROJECTS_FEATURE_KEY].selectedProject = { id: 'test', rootId: 'root1-id' } as ProjectResponse;
+      storeState[PROJECTS_FEATURE_KEY].projects = [{ id: 'test', rootId: 'root1-id', name: 'Test Project' } as Project];
+      storeState[PROJECTS_FEATURE_KEY].selectedProjectId = 'test';
 
       const result = drawingsQuery.getUnmanagedActiveDrawings(storeState);
 
@@ -923,7 +926,8 @@ describe('Drawings Selectors', () => {
         { id: 'file4-id', pid: 'root1-id', nm: 'file4', tp: 'FILE' },
       ] as FSObject[];
 
-      storeState[PROJECTS_FEATURE_KEY].selectedProject = { id: 'test', rootId: 'root1-id' } as ProjectResponse;
+      storeState[PROJECTS_FEATURE_KEY].selectedProjectId = 'test';
+      storeState[PROJECTS_FEATURE_KEY].projects = [{ id: 'test', rootId: 'root1-id', name: 'Test Project' } as Project];
 
       const result = drawingsQuery.getUnmanagedActiveAndInactiveDrawings(storeState);
 

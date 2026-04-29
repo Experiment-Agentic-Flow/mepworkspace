@@ -35,7 +35,9 @@ export class ProjectComponent implements OnInit, OnDestroy {
 
   readonly breadcrumbItems: BreadcrumbItem[] = [];
   projectDetails: ProjectDetails;
-  get project(): ProjectDto { return this.projectDetails?.project; }
+  get project(): ProjectDto {
+    return this.projectDetails?.project;
+  }
 
   private ngUnSubscribe = new Subject<void>();
   showSettings = false;
@@ -126,7 +128,7 @@ export class ProjectComponent implements OnInit, OnDestroy {
     currentIframe.hidden = false;
 
     const tokenConfig = {
-        accessToken: this.accessToken,
+      accessToken: this.accessToken,
     };
 
     const projectId = this.project.connectId;
@@ -147,7 +149,7 @@ export class ProjectComponent implements OnInit, OnDestroy {
       await API.embed.initFileExplorer({ ...explorerConfig });
     });
   }
-  
+
   messageController(event) {
     if (event && event.data && event.action) {
       if (event.action === 'folder.selected') {
@@ -196,7 +198,9 @@ export class ProjectComponent implements OnInit, OnDestroy {
 
   onCloseSettings() {
     this.showSettings = false;
-    if (this.sidePanel) this.sidePanel.isVisible = false;
+    if (this.sidePanel) {
+      this.sidePanel.isVisible = false;
+    }
 
     if (!this.projectSettingsDataSaved) {
       this.projectSettingsDataSaved = false;

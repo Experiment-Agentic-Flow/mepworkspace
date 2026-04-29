@@ -470,4 +470,118 @@ describe('state-storing-helpers', () => {
       expect(result).toEqual([1, 2, 3]);
     });
   });
+
+  describe('stripFilterValues', () => {
+    describe('via createLocalStorageSave', () => {
+      let options: GridLocalStorageOptions;
+
+      beforeEach(() => {
+        options = { storageKey: 'testGridLocal', deleteFilterValues: true };
+        localStorage.clear();
+        jest.clearAllMocks();
+      });
+
+      it('should remove top-level filterValues and filterPanel', () => {
+        const state: any = {
+          columns: [],
+          filterValues: [['name', '=', 'test']],
+          filterPanel: { filterEnabled: true, text: 'name = test' },
+        };
+        createLocalStorageSave(options)(state);
+        const saved = JSON.parse(localStorage.getItem('testGridLocal')!);
+        expect(saved.filterValues).toBeUndefined();
+        expect(saved.filterPanel).toBeUndefined();
+      });
+
+      it('should strip all filter properties from columns while preserving others', () => {
+        const state = {
+          columns: [
+            {
+              dataField: 'name',
+              visibleIndex: 0,
+              visible: true,
+              width: 120,
+              filterValue: 'test',
+              filterValues: ['a', 'b'],
+              selectedFilterOperation: 'contains',
+            },
+            { dataField: 'age', filterValue: 42 },
+          ],
+        };
+        createLocalStorageSave(options)(state);
+        const saved = JSON.parse(localStorage.getItem('testGridLocal')!);
+        expect(saved.columns[0]).toEqual({ dataField: 'name', visibleIndex: 0, visible: true, width: 120 });
+        expect(saved.columns[1]).toEqual({ dataField: 'age' });
+      });
+
+      it('should strip top-level filter state when columns property is absent', () => {
+        const state: any = { filterValues: [['name', '=', 'x']], filterPanel: { filterEnabled: true } };
+        createLocalStorageSave(options)(state);
+        const saved = JSON.parse(localStorage.getItem('testGridLocal')!);
+        expect(saved.filterValues).toBeUndefined();
+        expect(saved.filterPanel).toBeUndefined();
+      });
+
+      it('should not strip filter state when deleteFilterValues is false', () => {
+        options.deleteFilterValues = false;
+        const state = {
+          columns: [{ dataField: 'name', filterValue: 'test' }],
+          filterValues: [['name', '=', 'test']],
+          filterPanel: { filterEnabled: true },
+        };
+        createLocalStorageSave(options)(state);
+        const saved = JSON.parse(localStorage.getItem('testGridLocal')!);
+        expect(saved.filterValues).toBeDefined();
+        expect(saved.filterPanel).toBeDefined();
+        expect(saved.columns[0].filterValue).toEqual('test');
+      });
+    });
+
+    describe('via createLocalStorageLoad', () => {
+      let options: GridLocalStorageOptions;
+
+      beforeEach(() => {
+        options = { storageKey: 'testGridLocal', deleteFilterValues: true };
+        localStorage.clear();
+        jest.clearAllMocks();
+      });
+
+      it('should remove top-level filterValues and filterPanel, and strip filter properties from columns', () => {
+        localStorage.setItem(
+          'testGridLocal',
+          JSON.stringify({
+            columns: [
+              { dataField: 'name', visibleIndex: 0, filterValue: 'foo', filterValues: ['a'], selectedFilterOperation: 'contains' },
+            ],
+            filterValues: [['name', '=', 'x']],
+            filterPanel: { filterEnabled: true },
+          }),
+        );
+        const result = createLocalStorageLoad(options)();
+        expect(result.filterValues).toBeUndefined();
+        expect(result.filterPanel).toBeUndefined();
+        expect(result.columns[0].filterValue).toBeUndefined();
+        expect(result.columns[0].filterValues).toBeUndefined();
+        expect(result.columns[0].selectedFilterOperation).toBeUndefined();
+        expect(result.columns[0].dataField).toEqual('name');
+        expect(result.columns[0].visibleIndex).toEqual(0);
+      });
+
+      it('should not strip filter state on load when deleteFilterValues is false', () => {
+        options.deleteFilterValues = false;
+        localStorage.setItem(
+          'testGridLocal',
+          JSON.stringify({
+            columns: [{ dataField: 'name', filterValue: 'foo' }],
+            filterValues: [['name', '=', 'foo']],
+            filterPanel: { filterEnabled: true },
+          }),
+        );
+        const result = createLocalStorageLoad(options)();
+        expect(result.filterValues).toBeDefined();
+        expect(result.filterPanel).toBeDefined();
+        expect(result.columns[0].filterValue).toEqual('foo');
+      });
+    });
+  });
 });

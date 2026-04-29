@@ -1,7 +1,6 @@
 import { Action } from '@ngrx/store';
-import { ProjectDto, UpdateItemDesc } from '../models/dto/project';
+import { ProjectDto } from '../models/dto/project';
 import { ProjectTypeDto } from '../models/dto/project-type';
-import { FolderItems } from '../models/dto/folder-items';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 
 export enum ProjectsActionTypes {
@@ -27,8 +26,6 @@ export enum ProjectsActionTypes {
   UpdateItemDescription = '[Projects] Update Item Description',
   ItemDescriptionUpdated = '[Projects] Item Description Updated',
   UpdateItemDescriptionError = '[Projects] Update Item Description Error',
-  GetFolderItems = '[Projects] Get Folder Items',
-  GotFolderItems = '[Projects] Got Folder Items'
 }
 
 export class LoadProjects implements Action {
@@ -121,31 +118,6 @@ export class GetProjectDetailsError implements Action {
   constructor(public payload: any) {}
 }
 
-export class GetFolderItems implements Action {
-  readonly type = ProjectsActionTypes.GetFolderItems;
-  constructor(public projectId: string, public itemId: string) {}
-}
-
-export class GotFolderItems implements Action {
-  readonly type = ProjectsActionTypes.GotFolderItems;
-  constructor(public payload: FolderItems) {}
-}
-
-export class UpdateItemDescription implements Action {
-  readonly type = ProjectsActionTypes.UpdateItemDescription;
-  constructor(public payload: UpdateItemDesc) {}
-}
-
-export class ItemDescriptionUpdated implements Action {
-  readonly type = ProjectsActionTypes.ItemDescriptionUpdated;
-  constructor(public payload: any) {}
-}
-
-export class UpdateItemDescriptionError implements Action {
-  readonly type = ProjectsActionTypes.UpdateItemDescriptionError;
-  constructor(public payload: any) {}
-}
-
 export type ProjectsAction =
   | LoadProjects
   | ProjectsLoaded
@@ -165,12 +137,7 @@ export type ProjectsAction =
   | SelectProject
   | GetProjectDetails
   | GotProjectDetails
-  | GetProjectDetailsError
-  | UpdateItemDescription
-  | ItemDescriptionUpdated
-  | UpdateItemDescriptionError
-  | GetFolderItems
-  | GotFolderItems;
+  | GetProjectDetailsError;
 
 export const fromProjectsActions = {
   LoadProjects,
@@ -189,9 +156,4 @@ export const fromProjectsActions = {
   SelectProject,
   GetProjectDetails,
   GotProjectDetails,
-  UpdateItemDescription,
-  ItemDescriptionUpdated,
-  UpdateItemDescriptionError,
-  GetFolderItems,
-  GotFolderItems
 };

@@ -315,6 +315,7 @@ describe('AssembliesOrchestratorEffects', () => {
       transactionId: '1098765',
       assemblyId: '1234567',
       name: 'Test 1234',
+      key: 'testKey',
       assemblyCategory: AssemblyCategory.Designation,
       assemblyType: AssemblyType.LengthAndCount,
       assemblyItems: <any>[assemblyItemUi],
@@ -342,6 +343,7 @@ describe('AssembliesOrchestratorEffects', () => {
       expect(serviceSpy).toHaveBeenCalledWith({
         transactionId: '1098765',
         description: 'Test 1234',
+        key: 'testKey',
         listId: '123',
         assemblyCategory: AssemblyCategory.Designation,
         items: [
@@ -385,6 +387,7 @@ describe('AssembliesOrchestratorEffects', () => {
       expect(serviceSpy).toHaveBeenCalledWith({
         transactionId: '1098765',
         description: 'Test 1234',
+        key: 'testKey',
         listId: '123',
         assemblyCategory: AssemblyCategory.Designation,
         items: [
@@ -433,6 +436,7 @@ describe('AssembliesOrchestratorEffects', () => {
       const assemblyId = '1234567';
       const assemblyCategory = 'Designation';
       const description = 'Test Designation';
+      const key = 'designationKey';
       const createdDate = new Date();
       const modifiedDate = new Date();
       const correlationId = Guid.create().toString();
@@ -450,6 +454,7 @@ describe('AssembliesOrchestratorEffects', () => {
               assemblyId,
               assemblyCategory,
               description,
+              key,
               createdDate,
               modifiedDate,
               assemblyType,
@@ -491,6 +496,7 @@ describe('AssembliesOrchestratorEffects', () => {
           assembly: {
             id: assemblyId,
             description,
+            key,
             assemblyType,
             category: assemblyCategory,
             created: createdDate,
@@ -513,6 +519,7 @@ describe('AssembliesOrchestratorEffects', () => {
       const assemblyId = '1234567';
       const assemblyCategory = AssemblyCategory.Assembly;
       const description = 'Test Assembly';
+      const key = 'assemblyKey';
       const createdDate = new Date();
       const modifiedDate = new Date();
       const correlationId = Guid.create().toString();
@@ -530,6 +537,7 @@ describe('AssembliesOrchestratorEffects', () => {
               assemblyId,
               assemblyCategory,
               description,
+              key,
               createdDate,
               modifiedDate,
               assemblyType,
@@ -571,6 +579,7 @@ describe('AssembliesOrchestratorEffects', () => {
           assembly: {
             id: assemblyId,
             description,
+            key,
             assemblyType,
             category: assemblyCategory,
             created: createdDate,
@@ -593,6 +602,7 @@ describe('AssembliesOrchestratorEffects', () => {
       const assemblyId = '1234567';
       const assemblyCategory = 'Designation';
       const description = 'Test Designation';
+      const key = 'designationKey';
       const createdDate = new Date();
       const modifiedDate = new Date();
       const correlationId = Guid.create().toString();
@@ -610,6 +620,7 @@ describe('AssembliesOrchestratorEffects', () => {
               assemblyId,
               assemblyCategory,
               description,
+              key,
               createdDate,
               modifiedDate,
               assemblyType,
@@ -651,6 +662,7 @@ describe('AssembliesOrchestratorEffects', () => {
           assembly: {
             id: assemblyId,
             description,
+            key,
             assemblyType,
             category: assemblyCategory,
             created: createdDate,
@@ -673,6 +685,7 @@ describe('AssembliesOrchestratorEffects', () => {
       const assemblyId = '1234567';
       const assemblyCategory = AssemblyCategory.Assembly;
       const description = 'Test Assembly';
+      const key = 'assemblyKey';
       const createdDate = new Date();
       const modifiedDate = new Date();
       const correlationId = Guid.create().toString();
@@ -690,6 +703,7 @@ describe('AssembliesOrchestratorEffects', () => {
               assemblyId,
               assemblyCategory,
               description,
+              key,
               createdDate,
               modifiedDate,
               assemblyType,
@@ -731,6 +745,7 @@ describe('AssembliesOrchestratorEffects', () => {
           assembly: {
             id: assemblyId,
             description,
+            key,
             assemblyType,
             category: assemblyCategory,
             created: createdDate,

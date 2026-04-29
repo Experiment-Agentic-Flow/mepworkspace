@@ -2,12 +2,19 @@ import { InjectionToken, inject } from '@angular/core';
 import {
   ENVIRONMENT_TYPE,
   ENVIRONMENT_REGION,
-  TRIMBLE_CLOUD_API_URI_FACTORY_STAGE_DEFAULT,
+  TRIMBLE_CLOUD_IAM_API_URI_FACTORY,
 } from '@hcworkspace/shared/platform/tokens';
 
 /**
  * Injection token for the Trimble Profile API base URL.
  * Automatically resolves based on ENVIRONMENT_TYPE and ENVIRONMENT_REGION.
+ *
+ * Region availability (managed by TRIMBLE_CLOUD_IAM_API_URI_FACTORY):
+ * - **NA** — available now.
+ * - **UK** — upcoming (`https://eu-gb.api.trimble.com/platform/iam/1.0`); falls back to NA until live.
+ * - **EU** — upcoming ('https://eu1.api.trimble.com/platform/iam/1.0'); falls back to NA until live.
+ *
+ * All regions use the `/platform/iam/1.0` path.
  *
  */
 export const PROFILE_API_URL = new InjectionToken<string>('PROFILE_API_URL', {
@@ -15,11 +22,11 @@ export const PROFILE_API_URL = new InjectionToken<string>('PROFILE_API_URL', {
   factory: () => {
     const env = inject(ENVIRONMENT_TYPE);
     const region = inject(ENVIRONMENT_REGION);
-    const uriFactory = inject(TRIMBLE_CLOUD_API_URI_FACTORY_STAGE_DEFAULT);
+    const uriFactory = inject(TRIMBLE_CLOUD_IAM_API_URI_FACTORY);
 
     const baseUri = uriFactory(env, region);
-    const path = region === 'EU' ? '/platform/iam-eu/1.0' : '/platform/iam/1.0';
-    return `${baseUri}${path}`;
+    
+    return `${baseUri}/platform/iam/1.0`;
   },
 });
 
@@ -72,4 +79,24 @@ export const TRIMBLE_PRIVACY_CHOICES_URL = new InjectionToken<string>('TRIMBLE_P
   providedIn: 'root',
   factory: () =>
     'https://www.trimble.com/en/our-commitment/responsible-business/data-privacy-and-security/data-privacy-center/your-privacy-choices',
+});
+
+/**
+ * Trimble My Products URL
+ */
+export const MY_TRIMBLE_PRODUCTS_URL = new InjectionToken<string>('MY_TRIMBLE_PRODUCTS_URL', {
+  providedIn: 'root',
+  factory: () => {
+    const env = inject(ENVIRONMENT_TYPE);
+    return env === 'prod' ? 'https://accounts.trimble.com/products' : 'https://stage.accounts.trimble.com/products';
+  },
+});
+
+/**
+ * Trimble Contact Support URL
+ */
+export const TRIMBLE_CONTACT_SUPPORT_URL = new InjectionToken<string>('TRIMBLE_CONTACT_SUPPORT_URL', {
+  providedIn: 'root',
+  factory: () =>
+    'https://my.trimble.com/s/contactsupport',
 });

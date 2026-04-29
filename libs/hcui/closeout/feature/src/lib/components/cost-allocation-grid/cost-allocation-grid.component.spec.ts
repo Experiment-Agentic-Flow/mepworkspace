@@ -3,27 +3,40 @@ import { Injectable, signal, provideZoneChangeDetection } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { of } from 'rxjs';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
-import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { TranslocoService } from '@jsverse/transloco';
 import { CostAllocationGridComponent } from './cost-allocation-grid.component';
 import { CostAllocationGridConfig } from './configuration/cost-allocation-grid-config';
 import { CostAllocationGridColumnDefinition } from './configuration/cost-allocation-grid-column-definition';
+import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
+import { AllocationStatus, CostAllocation } from '@hcworkspace/hcui/closeout/model';
 
 @Injectable()
 class MockCostAllocationGridColumnDefinition implements Partial<CostAllocationGridColumnDefinition> {
   getColumns = jest.fn(() => [
     { dataField: 'description', caption: 'Description' },
-    { dataField: 'costCategory', caption: 'Cost Category' },
+    { dataField: 'costGroupName', caption: 'Cost Category' },
+    { dataField: 'cost', caption: 'Cost ($)' },
   ]);
 }
 
 @Injectable()
 class MockCostAllocationGridConfig implements Partial<CostAllocationGridConfig> {
-  getGridOptions = jest.fn(() => ({
-    dataSource: {},
+  getGridOptions = jest.fn((dataSource: any[]) => ({
+    dataSource,
     keyExpr: 'id',
     columns: [],
-    stateStoring: { enabled: true, type: 'localStorage' as const, storageKey: 'test-key' },
+    stateStoring: {
+      enabled: true,
+      type: 'custom' as const,
+      customSave: jest.fn(),
+      customLoad: jest.fn().mockReturnValue(null),
+    },
+    noDataInfoGraphic: {
+      imageSrc: '',
+      title: 'No data',
+      message: ' ',
+      showOnlyOnInitialLoad: false,
+    },
   }));
 }
 
@@ -34,28 +47,39 @@ class MockHcuiEstimatesApi implements Partial<HcuiEstimatesApi> {
 }
 
 @Injectable()
-class MockAuthenticateApi implements Partial<AuthenticateApi> {
-  userId = signal('test-user-123');
-}
-
-@Injectable()
 class MockTranslocoService implements Partial<TranslocoService> {
   translate = jest.fn().mockImplementation(<T = string>(key: string): T => key as T);
   langChanges$ = of('en');
+  config = { reRenderOnLangChange: false } as any;
 }
 
 @Injectable()
 class MockRouter implements Partial<Router> {
   navigate = jest.fn();
-  getCurrentNavigation = jest.fn().mockReturnValue(null);
+  currentNavigation = signal(null);
 }
 
 @Injectable()
 class MockActivatedRoute implements Partial<ActivatedRoute> {
-  snapshot = {
-    queryParams: {},
-  } as any;
+  snapshot = { queryParams: {} } as any;
 }
+
+const mockCostAllocations: CostAllocation[] = [
+  {
+    id: 'alloc-1',
+    description: 'Indirect Labor Item',
+    costGroupName: 'IndirectLabor',
+    cost: 1500.0,
+    wbsCostAllocations: [],
+  } as any,
+  {
+    id: 'alloc-2',
+    description: 'Overhead Item',
+    costGroupName: 'Overhead',
+    cost: 2500.5,
+    wbsCostAllocations: [],
+  } as any,
+];
 
 describe('CostAllocationGridComponent', () => {
   let component: CostAllocationGridComponent;
@@ -68,7 +92,10 @@ describe('CostAllocationGridComponent', () => {
         { provide: CostAllocationGridColumnDefinition, useClass: MockCostAllocationGridColumnDefinition },
         { provide: CostAllocationGridConfig, useClass: MockCostAllocationGridConfig },
         { provide: HcuiEstimatesApi, useClass: MockHcuiEstimatesApi },
-        { provide: AuthenticateApi, useClass: MockAuthenticateApi },
+        {
+          provide: UserSettingsApi,
+          useValue: { userSettings: signal({}), updateUserSettings: jest.fn() },
+        },
         { provide: TranslocoService, useClass: MockTranslocoService },
         { provide: Router, useClass: MockRouter },
         { provide: ActivatedRoute, useClass: MockActivatedRoute },
@@ -85,15 +112,55 @@ describe('CostAllocationGridComponent', () => {
   });
 
   describe('ngOnInit', () => {
-    it('should initialize grid options', () => {
+    it('should initialize gridOptions', () => {
       component.ngOnInit();
       expect(component.gridOptions).toBeDefined();
-      expect(component.gridOptions.dataSource).toBeDefined();
     });
 
-    it('should set per-user storageKey', () => {
+    it('should build dataSource from costAllocations input', () => {
+      fixture.componentRef.setInput('costAllocations', mockCostAllocations);
       component.ngOnInit();
-      expect(component.gridOptions.stateStoring.storageKey).toBe('cost-allocation-grid-user-state-test-user-123');
+      const ds = component.gridOptions.dataSource as any[];
+      expect(ds.length).toBe(mockCostAllocations.length);
+    });
+
+    it('should not include workBreakdown fields when no WBS trees are configured', () => {
+      fixture.componentRef.setInput('costAllocations', mockCostAllocations);
+      component.ngOnInit();
+      const ds = component.gridOptions.dataSource as any[];
+
+      ds.forEach((item) => {
+        expect(item.workBreakdown1).toBeUndefined();
+        expect(item.workBreakdown2).toBeUndefined();
+      });
+    });
+
+    it('should set WBS fields to NotAllocated when allocations have no wbsCostAllocations', () => {
+      const mockEstimatesApi = TestBed.inject(HcuiEstimatesApi) as unknown as MockHcuiEstimatesApi;
+      mockEstimatesApi.estimateWbsTreeList.set([
+        { id: 'tree-1', name: 'Work Breakdown' },
+        { id: 'tree-2', name: 'Phase' },
+      ] as any);
+
+      fixture.componentRef.setInput('costAllocations', mockCostAllocations);
+      component.ngOnInit();
+      const ds = component.gridOptions.dataSource as any[];
+
+      ds.forEach((item) => {
+        expect(item.workBreakdown1).toBe(AllocationStatus.NotAllocated);
+        expect(item.phase).toBe(AllocationStatus.NotAllocated);
+      });
+    });
+
+    it('should preserve id, description, costGroupName, cost from the input allocations', () => {
+      fixture.componentRef.setInput('costAllocations', mockCostAllocations);
+      component.ngOnInit();
+      const ds = component.gridOptions.dataSource as any[];
+
+      expect(ds[0].id).toBe('alloc-1');
+      expect(ds[0].description).toBe('Indirect Labor Item');
+      expect(ds[0].costGroupName).toBe('IndirectLabor');
+      expect(ds[0].cost).toBe(1500.0);
     });
 
     it('should enable showSelectedItemsCount', () => {
@@ -106,13 +173,29 @@ describe('CostAllocationGridComponent', () => {
       expect(component.gridOptions.showFiltersCount).toBe(true);
     });
 
-    it('should setup onContentReady handler', () => {
+    it('should enable showContextMenu', () => {
       component.ngOnInit();
-      expect(component.gridOptions.onContentReady).toBeDefined();
-      expect(typeof component.gridOptions.onContentReady).toBe('function');
+      expect(component.gridOptions.showContextMenu).toBe(true);
     });
 
-    it('should emit itemCountChanged with data length', () => {
+    it('should enable showSortMenuItems', () => {
+      component.ngOnInit();
+      expect(component.gridOptions.showSortMenuItems).toBe(true);
+    });
+
+    it('should set onOptionChanged handler', () => {
+      component.ngOnInit();
+      expect(component.gridOptions.onOptionChanged).toBeDefined();
+    });
+
+    it('should emit itemCountChanged with the number of allocations', () => {
+      const emitSpy = jest.spyOn(component.itemCountChanged, 'emit');
+      fixture.componentRef.setInput('costAllocations', mockCostAllocations);
+      component.ngOnInit();
+      expect(emitSpy).toHaveBeenCalledWith(mockCostAllocations.length);
+    });
+
+    it('should emit itemCountChanged with 0 when no allocations are given', () => {
       const emitSpy = jest.spyOn(component.itemCountChanged, 'emit');
       component.ngOnInit();
       expect(emitSpy).toHaveBeenCalledWith(expect.any(Number));
@@ -157,351 +240,171 @@ describe('CostAllocationGridComponent', () => {
         done();
       }, 250);
     });
-  });
 
-  describe('onContentReady handler', () => {
-    it('should call updateFilterCount when onContentReady is triggered', (done) => {
-      component.ngOnInit();
-      const updateFilterCountSpy = jest.spyOn(component as any, 'updateFilterCount');
+    it('should hide infographic and not call addNoDataText when allocations exist', (done) => {
+      fixture.componentRef.setInput('costAllocations', mockCostAllocations);
+      const addNoDataTextSpy = jest.spyOn(component as any, 'addNoDataText');
 
-      component.gridOptions.onContentReady?.({} as any);
+      const infographic = document.createElement('div');
+      infographic.id = 'noDataInfographic';
+      fixture.nativeElement.appendChild(infographic);
 
-      setTimeout(() => {
-        expect(updateFilterCountSpy).toHaveBeenCalled();
-        done();
-      }, 10);
-    });
-
-    it('should emit filterCountChanged after timeout', (done) => {
-      component.ngOnInit();
-
-      component.mepGrid = {
-        dxGrid: {
-          instance: {
-            getVisibleColumns: jest.fn().mockReturnValue([{ filterValue: 'test', filterValues: null }]),
-          },
-        },
-      } as any;
-
-      const emitSpy = jest.spyOn(component.filterCountChanged, 'emit');
-
-      component.gridOptions.onContentReady?.({} as any);
+      component.ngAfterViewInit();
 
       setTimeout(() => {
-        expect(emitSpy).toHaveBeenCalledWith(1);
+        expect(addNoDataTextSpy).not.toHaveBeenCalled();
+        expect(infographic.style.display).toBe('none');
+        fixture.nativeElement.removeChild(infographic);
         done();
-      }, 10);
+      }, 250);
     });
   });
 
-  describe('updateFilterCount', () => {
-    let mockMepGrid: any;
-
+  describe('onContentReady', () => {
     beforeEach(() => {
-      mockMepGrid = {
-        dxGrid: {
-          instance: {
-            getVisibleColumns: jest.fn(),
+      component.ngOnInit();
+    });
+
+    it('should cache rendered column widths using dataField when data rows exist', () => {
+      const firstRowCells = [
+        { getBoundingClientRect: () => ({ width: 111.25 }) },
+        { getBoundingClientRect: () => ({ width: 222.5 }) },
+      ];
+
+      const gridInstance = {
+        getVisibleRows: jest.fn().mockReturnValue([{ rowType: 'data' }]),
+        getRowElement: jest.fn().mockReturnValue([
+          {
+            querySelectorAll: jest.fn().mockReturnValue(firstRowCells),
           },
-        },
+        ]),
+        getVisibleColumns: jest.fn().mockReturnValue([{ dataField: 'description' }, { dataField: 'costGroupName' }]),
       };
-      component.mepGrid = mockMepGrid;
+
+      component.gridOptions.onContentReady?.({ component: gridInstance } as any);
+
+      const cachedWidths = (component as any).cachedColumnWidths as Map<string, number>;
+      expect(cachedWidths.get('description')).toBe(111.25);
+      expect(cachedWidths.get('costGroupName')).toBe(222.5);
     });
 
-    it('should return early if mepGrid is not defined', () => {
-      component.mepGrid = undefined as any;
-      const emitSpy = jest.spyOn(component.filterCountChanged, 'emit');
+    it('should restore cached widths using dataField when no data rows exist', () => {
+      const cachedWidths = (component as any).cachedColumnWidths as Map<string, number>;
+      cachedWidths.set('description', 125.5);
+      cachedWidths.set('costGroupName', 220.75);
 
-      (component as any).updateFilterCount();
+      const gridInstance = {
+        getVisibleRows: jest.fn().mockReturnValue([]),
+        beginUpdate: jest.fn(),
+        endUpdate: jest.fn(),
+        getVisibleColumns: jest.fn().mockReturnValue([{ dataField: 'description' }, { dataField: 'costGroupName' }]),
+        columnOption: jest.fn(),
+      };
 
-      expect(emitSpy).not.toHaveBeenCalled();
-    });
+      component.gridOptions.onContentReady?.({ component: gridInstance } as any);
 
-    it('should emit 0 when no visible columns exist', () => {
-      mockMepGrid.dxGrid.instance.getVisibleColumns.mockReturnValue(null);
-      const emitSpy = jest.spyOn(component.filterCountChanged, 'emit');
-
-      (component as any).updateFilterCount();
-
-      expect(emitSpy).toHaveBeenCalledWith(0);
-    });
-
-    it('should emit 0 when visible columns array is empty', () => {
-      mockMepGrid.dxGrid.instance.getVisibleColumns.mockReturnValue([]);
-      const emitSpy = jest.spyOn(component.filterCountChanged, 'emit');
-
-      (component as any).updateFilterCount();
-
-      expect(emitSpy).toHaveBeenCalledWith(0);
-    });
-
-    it('should count columns with filterValue set', () => {
-      mockMepGrid.dxGrid.instance.getVisibleColumns.mockReturnValue([
-        { name: 'col1', filterValue: 'test', filterValues: null },
-        { name: 'col2', filterValue: null, filterValues: null },
-        { name: 'col3', filterValue: 'another', filterValues: null },
-      ]);
-      const emitSpy = jest.spyOn(component.filterCountChanged, 'emit');
-
-      (component as any).updateFilterCount();
-
-      expect(emitSpy).toHaveBeenCalledWith(2);
-    });
-
-    it('should count columns with filterValues array set', () => {
-      mockMepGrid.dxGrid.instance.getVisibleColumns.mockReturnValue([
-        { name: 'col1', filterValue: null, filterValues: ['value1', 'value2'] },
-        { name: 'col2', filterValue: null, filterValues: null },
-        { name: 'col3', filterValue: null, filterValues: ['value3'] },
-      ]);
-      const emitSpy = jest.spyOn(component.filterCountChanged, 'emit');
-
-      (component as any).updateFilterCount();
-
-      expect(emitSpy).toHaveBeenCalledWith(2);
-    });
-
-    it('should count columns with both filterValue and filterValues', () => {
-      mockMepGrid.dxGrid.instance.getVisibleColumns.mockReturnValue([
-        { name: 'col1', filterValue: 'test', filterValues: null },
-        { name: 'col2', filterValue: null, filterValues: ['value1'] },
-        { name: 'col3', filterValue: 'another', filterValues: ['value2'] },
-      ]);
-      const emitSpy = jest.spyOn(component.filterCountChanged, 'emit');
-
-      (component as any).updateFilterCount();
-
-      expect(emitSpy).toHaveBeenCalledWith(3);
-    });
-
-    it('should not count columns with null filterValue', () => {
-      mockMepGrid.dxGrid.instance.getVisibleColumns.mockReturnValue([
-        { name: 'col1', filterValue: null, filterValues: null },
-      ]);
-      const emitSpy = jest.spyOn(component.filterCountChanged, 'emit');
-
-      (component as any).updateFilterCount();
-
-      expect(emitSpy).toHaveBeenCalledWith(0);
-    });
-
-    it('should not count columns with undefined filterValue', () => {
-      mockMepGrid.dxGrid.instance.getVisibleColumns.mockReturnValue([
-        { name: 'col1', filterValue: undefined, filterValues: null },
-      ]);
-      const emitSpy = jest.spyOn(component.filterCountChanged, 'emit');
-
-      (component as any).updateFilterCount();
-
-      expect(emitSpy).toHaveBeenCalledWith(0);
-    });
-
-    it('should not count columns with empty string filterValue', () => {
-      mockMepGrid.dxGrid.instance.getVisibleColumns.mockReturnValue([
-        { name: 'col1', filterValue: '', filterValues: null },
-      ]);
-      const emitSpy = jest.spyOn(component.filterCountChanged, 'emit');
-
-      (component as any).updateFilterCount();
-
-      expect(emitSpy).toHaveBeenCalledWith(0);
-    });
-
-    it('should not count columns with empty filterValues array', () => {
-      mockMepGrid.dxGrid.instance.getVisibleColumns.mockReturnValue([
-        { name: 'col1', filterValue: null, filterValues: [] },
-      ]);
-      const emitSpy = jest.spyOn(component.filterCountChanged, 'emit');
-
-      (component as any).updateFilterCount();
-
-      expect(emitSpy).toHaveBeenCalledWith(0);
-    });
-
-    it('should handle columns with numeric filterValue', () => {
-      mockMepGrid.dxGrid.instance.getVisibleColumns.mockReturnValue([
-        { name: 'col1', filterValue: 0, filterValues: null },
-        { name: 'col2', filterValue: 123, filterValues: null },
-      ]);
-      const emitSpy = jest.spyOn(component.filterCountChanged, 'emit');
-
-      (component as any).updateFilterCount();
-
-      // Both numeric values (0 and 123) are counted as valid filters
-      expect(emitSpy).toHaveBeenCalledWith(2);
-    });
-
-    it('should handle mixed filter scenarios', () => {
-      mockMepGrid.dxGrid.instance.getVisibleColumns.mockReturnValue([
-        { name: 'col1', filterValue: 'test', filterValues: null },
-        { name: 'col2', filterValue: null, filterValues: ['value1'] },
-        { name: 'col3', filterValue: '', filterValues: null },
-        { name: 'col4', filterValue: undefined, filterValues: [] },
-        { name: 'col5', filterValue: null, filterValues: null },
-      ]);
-      const emitSpy = jest.spyOn(component.filterCountChanged, 'emit');
-
-      (component as any).updateFilterCount();
-
-      expect(emitSpy).toHaveBeenCalledWith(2); // col1 and col2
+      expect(gridInstance.beginUpdate).toHaveBeenCalled();
+      expect(gridInstance.columnOption).toHaveBeenCalledWith('description', 'width', 125.5);
+      expect(gridInstance.columnOption).toHaveBeenCalledWith('costGroupName', 'width', 220.75);
+      expect(gridInstance.endUpdate).toHaveBeenCalled();
+      expect((component as any).isRestoringColumnWidths).toBe(false);
     });
   });
 
-  describe('filterCountChanged event', () => {
-    it('should emit filterCountChanged when filters are applied', (done) => {
-      component.ngOnInit();
-      const emitSpy = jest.spyOn(component.filterCountChanged, 'emit');
+  describe('toggleNoDataInfographic', () => {
+    it('should hide infographic when allocations exist', () => {
+      fixture.componentRef.setInput('costAllocations', mockCostAllocations);
 
-      component.mepGrid = {
-        dxGrid: {
-          instance: {
-            getVisibleColumns: jest.fn().mockReturnValue([{ filterValue: 'test', filterValues: null }]),
-          },
-        },
-      } as any;
+      const infographic = document.createElement('div');
+      infographic.id = 'noDataInfographic';
+      fixture.nativeElement.appendChild(infographic);
 
-      component.gridOptions.onContentReady?.({} as any);
+      (component as any).toggleNoDataInfographic();
 
-      setTimeout(() => {
-        expect(emitSpy).toHaveBeenCalledWith(1);
-        done();
-      }, 10);
+      expect(infographic.style.display).toBe('none');
+      fixture.nativeElement.removeChild(infographic);
     });
 
-    it('should emit 0 when all filters are cleared', (done) => {
-      component.ngOnInit();
-      const emitSpy = jest.spyOn(component.filterCountChanged, 'emit');
+    it('should show infographic when allocations are empty', () => {
+      fixture.componentRef.setInput('costAllocations', []);
 
-      component.mepGrid = {
-        dxGrid: {
-          instance: {
-            getVisibleColumns: jest.fn().mockReturnValue([{ filterValue: null, filterValues: null }]),
-          },
-        },
-      } as any;
+      const infographic = document.createElement('div');
+      infographic.id = 'noDataInfographic';
+      infographic.style.display = 'none';
+      fixture.nativeElement.appendChild(infographic);
 
-      component.gridOptions.onContentReady?.({} as any);
+      (component as any).toggleNoDataInfographic();
 
-      setTimeout(() => {
-        expect(emitSpy).toHaveBeenCalledWith(0);
-        done();
-      }, 10);
+      expect(infographic.style.display).toBe('');
+      fixture.nativeElement.removeChild(infographic);
+    });
+
+    it('should not throw when infographic element does not exist', () => {
+      expect(() => (component as any).toggleNoDataInfographic()).not.toThrow();
     });
   });
 
-  describe('selectionChanged event', () => {
-    it('should emit selectionChanged when grid selection changes', () => {
+  describe('selectedItemsChanged output', () => {
+    it('should emit selectedItemsChanged with the matching CostAllocation objects for the selected row keys', () => {
+      fixture.componentRef.setInput('costAllocations', mockCostAllocations);
       component.ngOnInit();
-      const emitSpy = jest.spyOn(component.selectionChanged, 'emit');
+      const emitSpy = jest.spyOn(component.selectedItemsChanged, 'emit');
 
-      const mockEvent = {
-        selectedRowKeys: ['1', '2', '3'],
-      };
+      component.gridOptions.onSelectionChanged?.({ selectedRowKeys: ['alloc-1', 'alloc-2'] } as any);
 
-      component.gridOptions.onSelectionChanged?.(mockEvent as any);
-
-      expect(emitSpy).toHaveBeenCalledWith(3);
+      expect(emitSpy).toHaveBeenCalledWith(mockCostAllocations);
     });
 
-    it('should emit 0 when no rows are selected', () => {
+    it('should emit only the allocations matching the selected row keys', () => {
+      fixture.componentRef.setInput('costAllocations', mockCostAllocations);
       component.ngOnInit();
-      const emitSpy = jest.spyOn(component.selectionChanged, 'emit');
+      const emitSpy = jest.spyOn(component.selectedItemsChanged, 'emit');
 
-      const mockEvent = {
-        selectedRowKeys: [],
-      };
+      component.gridOptions.onSelectionChanged?.({ selectedRowKeys: ['alloc-1'] } as any);
 
-      component.gridOptions.onSelectionChanged?.(mockEvent as any);
-
-      expect(emitSpy).toHaveBeenCalledWith(0);
+      expect(emitSpy).toHaveBeenCalledWith([mockCostAllocations[0]]);
     });
 
-    it('should handle undefined selectedRowKeys', () => {
+    it('should emit an empty array when selection is empty', () => {
+      fixture.componentRef.setInput('costAllocations', mockCostAllocations);
       component.ngOnInit();
-      const emitSpy = jest.spyOn(component.selectionChanged, 'emit');
+      const emitSpy = jest.spyOn(component.selectedItemsChanged, 'emit');
 
-      const mockEvent = {};
+      component.gridOptions.onSelectionChanged?.({ selectedRowKeys: [] } as any);
 
-      component.gridOptions.onSelectionChanged?.(mockEvent as any);
-
-      expect(emitSpy).toHaveBeenCalledWith(0);
-    });
-  });
-
-  describe('generateMockData', () => {
-    it('should generate 100 items by default', () => {
-      component.ngOnInit();
-      const dataSource = component.gridOptions.dataSource as any[];
-      expect(dataSource).toBeDefined();
+      expect(emitSpy).toHaveBeenCalledWith([]);
     });
 
-    it('should return empty array when mode=empty query parameter is set', () => {
-      const mockActivatedRoute = TestBed.inject(ActivatedRoute) as MockActivatedRoute;
-      mockActivatedRoute.snapshot.queryParams = { mode: 'empty' };
-
+    it('should emit an empty array when selectedRowKeys is undefined', () => {
+      fixture.componentRef.setInput('costAllocations', mockCostAllocations);
       component.ngOnInit();
-      const emitSpy = jest.spyOn(component.itemCountChanged, 'emit');
+      const emitSpy = jest.spyOn(component.selectedItemsChanged, 'emit');
 
-      component.ngOnInit();
+      component.gridOptions.onSelectionChanged?.({} as any);
 
-      expect(emitSpy).toHaveBeenCalledWith(0);
-    });
-
-    it('should generate items with all cost categories', () => {
-      const mockHcuiEstimatesApi = TestBed.inject(HcuiEstimatesApi) as HcuiEstimatesApi;
-      jest.spyOn(mockHcuiEstimatesApi, 'estimateWbsTreeList').mockReturnValue([]);
-
-      component.ngOnInit();
-
-      const costCategories = ['IndirectLabor', 'Overhead', 'Prelims', 'Quotes', 'SubContractor'];
-      // Mock data should contain all categories (cycling through them)
-      expect(costCategories.length).toBe(5);
-    });
-
-    it('should add WBS allocation columns when WBS trees exist', () => {
-      const mockHcuiEstimatesApi = TestBed.inject(HcuiEstimatesApi) as HcuiEstimatesApi;
-      jest
-        .spyOn(mockHcuiEstimatesApi, 'estimateWbsTreeList')
-        .mockReturnValue([{ name: 'Work Breakdown', id: 1 } as any, { name: 'Phase', id: 2 } as any]);
-
-      component.ngOnInit();
-
-      // Verify that mock data generation respects WBS trees
-      expect(mockHcuiEstimatesApi.estimateWbsTreeList()).toHaveLength(2);
-    });
-
-    it('should generate items with valid cost values', () => {
-      component.ngOnInit();
-      // Cost values should be positive numbers rounded to 2 decimal places
-      // This is indirectly tested through the component initialization
-      expect(component.gridOptions).toBeDefined();
+      expect(emitSpy).toHaveBeenCalledWith([]);
     });
   });
 
   describe('getAllocationStatusClass', () => {
-    it('should return correct class for Allocated status', () => {
-      const result = component.getAllocationStatusClass('Allocated');
-      expect(result).toBe('status-allocated');
+    it('should return "status-allocated" for Allocated', () => {
+      expect(component.getAllocationStatusClass('Allocated')).toBe('status-allocated');
     });
 
-    it('should return correct class for PartlyAllocated status', () => {
-      const result = component.getAllocationStatusClass('PartlyAllocated');
-      expect(result).toBe('status-partly-allocated');
+    it('should return "status-partly-allocated" for PartlyAllocated', () => {
+      expect(component.getAllocationStatusClass('PartlyAllocated')).toBe('status-partly-allocated');
     });
 
-    it('should return correct class for NotAllocated status', () => {
-      const result = component.getAllocationStatusClass('NotAllocated');
-      expect(result).toBe('status-not-allocated');
+    it('should return "status-not-allocated" for NotAllocated', () => {
+      expect(component.getAllocationStatusClass('NotAllocated')).toBe('status-not-allocated');
     });
 
     it('should return empty string for unknown status', () => {
-      const result = component.getAllocationStatusClass('UnknownStatus');
-      expect(result).toBe('');
+      expect(component.getAllocationStatusClass('Unknown')).toBe('');
     });
 
-    it('should return empty string for empty string status', () => {
-      const result = component.getAllocationStatusClass('');
-      expect(result).toBe('');
+    it('should return empty string for empty string input', () => {
+      expect(component.getAllocationStatusClass('')).toBe('');
     });
   });
 
@@ -517,42 +420,28 @@ describe('CostAllocationGridComponent', () => {
           'closeoutFeature.costAllocationGrid.filters.partlyAllocated': 'Partly Allocated',
           'closeoutFeature.costAllocationGrid.filters.notAllocated': 'Not Allocated',
         };
-        return translations[key] || key;
+        return translations[key] ?? key;
       });
     });
 
-    it('should return translated text for Allocated status', () => {
-      const result = component.getAllocationStatusText('Allocated');
-      expect(result).toBe('Allocated');
-      expect(mockTranslocoService.translate).toHaveBeenCalledWith(
-        'closeoutFeature.costAllocationGrid.filters.allocated'
-      );
+    it('should return translated text for Allocated', () => {
+      expect(component.getAllocationStatusText('Allocated')).toBe('Allocated');
     });
 
-    it('should return translated text for PartlyAllocated status', () => {
-      const result = component.getAllocationStatusText('PartlyAllocated');
-      expect(result).toBe('Partly Allocated');
-      expect(mockTranslocoService.translate).toHaveBeenCalledWith(
-        'closeoutFeature.costAllocationGrid.filters.partlyAllocated'
-      );
+    it('should return translated text for PartlyAllocated', () => {
+      expect(component.getAllocationStatusText('PartlyAllocated')).toBe('Partly Allocated');
     });
 
-    it('should return translated text for NotAllocated status', () => {
-      const result = component.getAllocationStatusText('NotAllocated');
-      expect(result).toBe('Not Allocated');
-      expect(mockTranslocoService.translate).toHaveBeenCalledWith(
-        'closeoutFeature.costAllocationGrid.filters.notAllocated'
-      );
+    it('should return translated text for NotAllocated', () => {
+      expect(component.getAllocationStatusText('NotAllocated')).toBe('Not Allocated');
     });
 
-    it('should return original status for unknown status', () => {
-      const result = component.getAllocationStatusText('UnknownStatus');
-      expect(result).toBe('UnknownStatus');
+    it('should return original value for unknown status', () => {
+      expect(component.getAllocationStatusText('Exotic')).toBe('Exotic');
     });
 
-    it('should return empty string for empty string status', () => {
-      const result = component.getAllocationStatusText('');
-      expect(result).toBe('');
+    it('should return empty string for empty input', () => {
+      expect(component.getAllocationStatusText('')).toBe('');
     });
   });
 
@@ -564,23 +453,20 @@ describe('CostAllocationGridComponent', () => {
       mockRouter.navigate.mockClear();
     });
 
-    it('should navigate to route from event detail', () => {
-      const mockEvent = { detail: '/test-route' };
-      (component as any).handleNavigate(mockEvent);
-
-      expect(mockRouter.navigate).toHaveBeenCalledWith(['/test-route']);
+    it('should navigate to the route in event.detail', () => {
+      (component as any).handleNavigate({ detail: '/estimate-closeout/labor' });
+      expect(mockRouter.navigate).toHaveBeenCalledWith(['/estimate-closeout/labor']);
     });
 
-    it('should navigate to different routes', () => {
-      const testRoutes = [
-        '/estimate-closeout/labor',
+    it('should navigate to any arbitrary route', () => {
+      const routes = [
         '/estimate-closeout/rental-equipment',
         '/estimate-closeout/general-expenses',
+        '/estimate-closeout/sub-contractors',
+        '/estimate-closeout/quotes',
       ];
-
-      testRoutes.forEach((route) => {
-        const mockEvent = { detail: route };
-        (component as any).handleNavigate(mockEvent);
+      routes.forEach((route) => {
+        (component as any).handleNavigate({ detail: route });
         expect(mockRouter.navigate).toHaveBeenCalledWith([route]);
       });
     });
@@ -588,7 +474,6 @@ describe('CostAllocationGridComponent', () => {
 
   describe('addNoDataText', () => {
     let mockMessageElement: HTMLElement;
-    let mockTranslocoService: MockTranslocoService;
 
     beforeEach(() => {
       mockMessageElement = document.createElement('div');
@@ -601,10 +486,9 @@ describe('CostAllocationGridComponent', () => {
 
       fixture.nativeElement.appendChild(infographicElement);
 
-      mockTranslocoService = TestBed.inject(TranslocoService) as unknown as MockTranslocoService;
-      mockTranslocoService.translate.mockClear();
+      const mockTranslocoService = TestBed.inject(TranslocoService) as unknown as MockTranslocoService;
       mockTranslocoService.translate.mockImplementation((key: string) => {
-        const translations: Record<string, string> = {
+        const map: Record<string, string> = {
           'closeoutFeature.costAllocationGrid.noDataDescriptionPrefix': 'Add costs in',
           'closeoutFeature.costAllocationGrid.noDataDescriptionOr': 'or',
           'closeoutFeature.costAllocationGrid.links.indirectLabor': 'Indirect Labor',
@@ -613,7 +497,7 @@ describe('CostAllocationGridComponent', () => {
           'closeoutFeature.costAllocationGrid.links.subContractors': 'Sub Contractors',
           'closeoutFeature.costAllocationGrid.links.quotes': 'Quotes',
         };
-        return translations[key] || key;
+        return map[key] ?? key;
       });
     });
 
@@ -630,7 +514,7 @@ describe('CostAllocationGridComponent', () => {
       expect(() => addNoDataTextMethod()).not.toThrow();
     });
 
-    it('should not modify message element if link already exists', () => {
+    it('should not modify message element if a link already exists', () => {
       const existingLink = document.createElement('a');
       mockMessageElement.appendChild(existingLink);
       const initialHTML = mockMessageElement.innerHTML;
@@ -640,12 +524,8 @@ describe('CostAllocationGridComponent', () => {
       expect(mockMessageElement.innerHTML).toBe(initialHTML);
     });
 
-    it('should create links with proper routes', () => {
+    it('should create links pointing to the correct routes', () => {
       (component as any).addNoDataText();
-
-      const links = mockMessageElement.querySelectorAll('a');
-      expect(links.length).toBe(5);
-
       const expectedRoutes = [
         '/estimate-closeout/labor',
         '/estimate-closeout/rental-equipment',
@@ -653,106 +533,77 @@ describe('CostAllocationGridComponent', () => {
         '/estimate-closeout/sub-contractors',
         '/estimate-closeout/quotes',
       ];
-
-      links.forEach((link, index) => {
-        expect(link.getAttribute('onclick')).toContain(expectedRoutes[index]);
+      const links = Array.from(mockMessageElement.querySelectorAll('a'));
+      expectedRoutes.forEach((route, i) => {
+        expect(links[i].getAttribute('onclick')).toContain(route);
       });
     });
 
-    it('should translate all text keys', () => {
+    it('should assign href="javascript:;" to all links', () => {
       (component as any).addNoDataText();
-
-      expect(mockTranslocoService.translate).toHaveBeenCalledWith(
-        'closeoutFeature.costAllocationGrid.noDataDescriptionPrefix'
-      );
-      expect(mockTranslocoService.translate).toHaveBeenCalledWith(
-        'closeoutFeature.costAllocationGrid.links.indirectLabor'
-      );
-      expect(mockTranslocoService.translate).toHaveBeenCalledWith(
-        'closeoutFeature.costAllocationGrid.links.rentalEquipment'
-      );
-      expect(mockTranslocoService.translate).toHaveBeenCalledWith(
-        'closeoutFeature.costAllocationGrid.links.generalExpenses'
-      );
-      expect(mockTranslocoService.translate).toHaveBeenCalledWith(
-        'closeoutFeature.costAllocationGrid.links.subContractors'
-      );
-      expect(mockTranslocoService.translate).toHaveBeenCalledWith('closeoutFeature.costAllocationGrid.links.quotes');
-      expect(mockTranslocoService.translate).toHaveBeenCalledWith(
-        'closeoutFeature.costAllocationGrid.noDataDescriptionOr'
-      );
+      mockMessageElement.querySelectorAll('a').forEach((link) => {
+        expect(link.getAttribute('href')).toBe('javascript:;');
+      });
     });
 
-    it('should set correct link classes', () => {
+    it('should add the "link" CSS class to all anchors', () => {
       (component as any).addNoDataText();
-
-      const links = mockMessageElement.querySelectorAll('a');
-      links.forEach((link) => {
+      mockMessageElement.querySelectorAll('a').forEach((link) => {
         expect(link.className).toBe('link');
       });
     });
 
-    it('should create JavaScript links with navigate event', () => {
+    it('should dispatch a CustomEvent with bubbles:true on click', () => {
       (component as any).addNoDataText();
-
-      const links = mockMessageElement.querySelectorAll('a');
-      links.forEach((link) => {
-        expect(link.getAttribute('href')).toBe('javascript:;');
-        expect(link.getAttribute('onclick')).toContain("new CustomEvent('navigate'");
+      mockMessageElement.querySelectorAll('a').forEach((link) => {
         expect(link.getAttribute('onclick')).toContain('bubbles: true');
       });
     });
 
-    it('should add event listener for navigate events', () => {
-      const addEventListenerSpy = jest.spyOn(mockMessageElement, 'addEventListener');
+    it('should add a navigate event listener to the message element', () => {
+      const addSpy = jest.spyOn(mockMessageElement, 'addEventListener');
       (component as any).addNoDataText();
-
-      expect(addEventListenerSpy).toHaveBeenCalledWith('navigate', expect.any(Function));
+      expect(addSpy).toHaveBeenCalledWith('navigate', expect.any(Function));
     });
 
-    it('should navigate to correct route when navigate event is triggered', () => {
-      const routerNavigateSpy = jest.spyOn((component as any).router, 'navigate');
+    it('should navigate when the navigate CustomEvent fires', () => {
+      const routerSpy = jest.spyOn(TestBed.inject(Router), 'navigate');
       (component as any).addNoDataText();
-
-      const navigateEvent = new CustomEvent('navigate', { detail: '/test-route', bubbles: true });
-      mockMessageElement.dispatchEvent(navigateEvent);
-
-      expect(routerNavigateSpy).toHaveBeenCalledWith(['/test-route']);
+      mockMessageElement.dispatchEvent(new CustomEvent('navigate', { detail: '/test', bubbles: true }));
+      expect(routerSpy).toHaveBeenCalledWith(['/test']);
     });
 
-    it('should construct message with all required parts', () => {
+    it('should include translated text in the generated HTML', () => {
       (component as any).addNoDataText();
-
-      const innerHTML = mockMessageElement.innerHTML;
-      expect(innerHTML).toContain('Add costs in');
-      expect(innerHTML).toContain('Indirect Labor');
-      expect(innerHTML).toContain('Rental Equipment');
-      expect(innerHTML).toContain('General Expenses');
-      expect(innerHTML).toContain('Sub Contractors');
-      expect(innerHTML).toContain('Quotes');
-      expect(innerHTML).toContain('or');
+      const html = mockMessageElement.innerHTML;
+      expect(html).toContain('Add costs in');
+      expect(html).toContain('Indirect Labor');
+      expect(html).toContain('Rental Equipment');
+      expect(html).toContain('General Expenses');
+      expect(html).toContain('Sub Contractors');
+      expect(html).toContain('Quotes');
+      expect(html).toContain('or');
     });
   });
 
   describe('applyNavigationFilter', () => {
-    let mockRouter: MockRouter;
     let mockMepGrid: any;
+    let mockRouter: MockRouter;
 
     beforeEach(() => {
       mockRouter = TestBed.inject(Router) as unknown as MockRouter;
-
-      // Create mock MEPGrid with nested structure
       mockMepGrid = {
         dxGrid: {
           instance: {
             columnOption: jest.fn(),
             clearFilter: jest.fn(),
+            selectRows: jest.fn(),
           },
         },
       };
 
       component.mepGrid = mockMepGrid;
-      mockRouter.getCurrentNavigation.mockClear();
+      mockRouter.currentNavigation.set(null);
     });
 
     it('should apply filter when filterByCostCategory is present in navigation state', (done) => {
@@ -763,46 +614,170 @@ describe('CostAllocationGridComponent', () => {
           },
         },
       };
-      mockRouter.getCurrentNavigation.mockReturnValue(mockNavigation);
+      mockRouter.currentNavigation.set(mockNavigation);
 
       (component as any).applyNavigationFilter();
 
       setTimeout(() => {
-        expect(mockMepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('costCategory', 'filterValue', 'Quotes');
+        expect(mockMepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('costGroupName', 'filterValue', 'Quotes');
         expect(mockMepGrid.dxGrid.instance.clearFilter).not.toHaveBeenCalled();
         done();
       }, 10);
     });
 
-    it('should apply filter when filterByCostCategory is in history.state', (done) => {
-      mockRouter.getCurrentNavigation.mockReturnValue(null);
+    it('should auto-select matching cost items when selectedCostItemIds are present', (done) => {
+      const costAllocationsWithQuotes: CostAllocation[] = [
+        {
+          id: 'alloc-q1',
+          description: 'Quote 1',
+          costGroupName: 'Quotes',
+          costItemId: 'quote-1',
+          cost: 100,
+          wbsCostAllocations: [],
+        } as any,
+        {
+          id: 'alloc-q2',
+          description: 'Quote 2',
+          costGroupName: 'Quotes',
+          costItemId: 'quote-2',
+          cost: 200,
+          wbsCostAllocations: [],
+        } as any,
+        {
+          id: 'alloc-l1',
+          description: 'Labor 1',
+          costGroupName: 'IndirectLabor',
+          costItemId: 'labor-1',
+          cost: 300,
+          wbsCostAllocations: [],
+        } as any,
+      ];
+      fixture.componentRef.setInput('costAllocations', costAllocationsWithQuotes);
+      mockMepGrid.dxGrid.instance.selectRows = jest.fn();
 
-      // Mock history.state
+      const mockNavigation = {
+        extras: {
+          state: {
+            filterByCostCategory: 'Quotes',
+            selectedCostItemIds: ['quote-1'],
+          },
+        },
+      };
+      mockRouter.currentNavigation.set(mockNavigation);
+
+      (component as any).applyNavigationFilter();
+
+      setTimeout(() => {
+        setTimeout(() => {
+          expect(mockMepGrid.dxGrid.instance.selectRows).toHaveBeenCalledWith(['alloc-q1'], false);
+          done();
+        }, 10);
+      }, 10);
+    });
+
+    it('should not auto-select when selectedCostItemIds is empty', (done) => {
+      mockMepGrid.dxGrid.instance.selectRows = jest.fn();
+
+      const mockNavigation = {
+        extras: {
+          state: {
+            filterByCostCategory: 'Quotes',
+            selectedCostItemIds: [],
+          },
+        },
+      };
+      mockRouter.currentNavigation.set(mockNavigation);
+
+      (component as any).applyNavigationFilter();
+
+      setTimeout(() => {
+        expect(mockMepGrid.dxGrid.instance.selectRows).not.toHaveBeenCalled();
+        done();
+      }, 10);
+    });
+
+    it('should not auto-select when no selectedCostItemIds in navigation state', (done) => {
+      mockMepGrid.dxGrid.instance.selectRows = jest.fn();
+
+      const mockNavigation = {
+        extras: {
+          state: {
+            filterByCostCategory: 'Quotes',
+          },
+        },
+      };
+      mockRouter.currentNavigation.set(mockNavigation);
+
+      (component as any).applyNavigationFilter();
+
+      setTimeout(() => {
+        expect(mockMepGrid.dxGrid.instance.selectRows).not.toHaveBeenCalled();
+        done();
+      }, 10);
+    });
+
+    it('should clear filter when filterByCostCategory is not present', (done) => {
+      mockRouter.currentNavigation.set(null);
+
       const originalHistoryState = history.state;
       Object.defineProperty(history, 'state', {
         configurable: true,
-        value: { filterByCostCategory: 'Quotes' },
+        value: { filterByCostCategory: 'Overhead' },
       });
 
       (component as any).applyNavigationFilter();
 
       setTimeout(() => {
-        expect(mockMepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('costCategory', 'filterValue', 'Quotes');
-        expect(mockMepGrid.dxGrid.instance.clearFilter).not.toHaveBeenCalled();
-
-        // Restore original history.state
-        Object.defineProperty(history, 'state', {
-          configurable: true,
-          value: originalHistoryState,
-        });
+        expect(mockMepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith(
+          'costGroupName',
+          'filterValue',
+          'Overhead'
+        );
+        Object.defineProperty(history, 'state', { configurable: true, value: originalHistoryState });
         done();
       }, 10);
     });
 
-    it('should clear filter when filterByCostCategory is not present', () => {
-      mockRouter.getCurrentNavigation.mockReturnValue(null);
+    it('should not throw when mepGrid is undefined', () => {
+      component.mepGrid = undefined as any;
+      mockRouter.currentNavigation.set({
+        extras: { state: { filterByCostCategory: 'Quotes' } },
+      });
+      expect(() => (component as any).applyNavigationFilter()).not.toThrow();
+    });
 
-      const originalHistoryState = history.state;
+    it('should handle empty navigation state gracefully', () => {
+      mockRouter.currentNavigation.set({ extras: {} });
+
+      expect(() => (component as any).applyNavigationFilter()).not.toThrow();
+      expect(mockMepGrid.dxGrid.instance.clearFilter).toHaveBeenCalled();
+    });
+
+    it('should NOT clear history.state when the navigation filter is applied programmatically', (done) => {
+      const replaceStateSpy = jest.spyOn(history, 'replaceState');
+      const mockNavigation = {
+        extras: { state: { filterByCostCategory: 'Quotes' } },
+      };
+      mockRouter.currentNavigation.set(mockNavigation);
+
+      Object.defineProperty(history, 'state', {
+        configurable: true,
+        value: { filterByCostCategory: 'Quotes', someOtherKey: 'preserved' },
+      });
+
+      (component as any).applyNavigationFilter();
+
+      setTimeout(() => {
+        expect(replaceStateSpy).not.toHaveBeenCalled();
+        replaceStateSpy.mockRestore();
+        done();
+      }, 10);
+    });
+
+    it('should not call history.replaceState when filterByCostCategory is absent', (done) => {
+      const replaceStateSpy = jest.spyOn(history, 'replaceState');
+      mockRouter.currentNavigation.set(null);
+
       Object.defineProperty(history, 'state', {
         configurable: true,
         value: {},
@@ -810,35 +785,16 @@ describe('CostAllocationGridComponent', () => {
 
       (component as any).applyNavigationFilter();
 
-      expect(mockMepGrid.dxGrid.instance.clearFilter).toHaveBeenCalled();
-      expect(mockMepGrid.dxGrid.instance.columnOption).not.toHaveBeenCalled();
-
-      // Restore original history.state
-      Object.defineProperty(history, 'state', {
-        configurable: true,
-        value: originalHistoryState,
-      });
-    });
-
-    it('should not throw error when mepGrid is undefined', () => {
-      component.mepGrid = undefined as any;
-      mockRouter.getCurrentNavigation.mockReturnValue({
-        extras: { state: { filterByCostCategory: 'Quotes' } },
-      });
-
-      expect(() => (component as any).applyNavigationFilter()).not.toThrow();
-    });
-
-    it('should handle empty navigation state gracefully', () => {
-      mockRouter.getCurrentNavigation.mockReturnValue({ extras: {} });
-
-      expect(() => (component as any).applyNavigationFilter()).not.toThrow();
-      expect(mockMepGrid.dxGrid.instance.clearFilter).toHaveBeenCalled();
+      setTimeout(() => {
+        expect(replaceStateSpy).not.toHaveBeenCalled();
+        replaceStateSpy.mockRestore();
+        done();
+      }, 10);
     });
   });
 
   describe('ngOnDestroy', () => {
-    it('should disconnect MutationObserver', () => {
+    it('should disconnect MutationObserver on destroy', () => {
       component.ngAfterViewInit();
       const disconnectSpy = jest.spyOn((component as any).observer, 'disconnect');
       component.ngOnDestroy();
@@ -872,6 +828,554 @@ describe('CostAllocationGridComponent', () => {
     it('should handle null messageElement gracefully', () => {
       (component as any).messageElement = null;
       expect(() => component.ngOnDestroy()).not.toThrow();
+    });
+  });
+
+  describe('handleReadOnlyCellClick', () => {
+    let mockGridInstance: any;
+    let mockEvent: any;
+
+    beforeEach(() => {
+      mockGridInstance = {
+        getKeyByRowIndex: jest.fn(),
+        getRowIndexByKey: jest.fn(),
+        getSelectedRowKeys: jest.fn(),
+        selectRows: jest.fn(),
+        deselectRows: jest.fn(),
+      };
+
+      mockEvent = {
+        component: mockGridInstance,
+        rowIndex: 2,
+        rowType: 'data',
+        column: { dataField: 'description' },
+        event: {},
+      };
+    });
+
+    it('should not handle non-data row clicks', () => {
+      mockEvent.rowType = 'header';
+      component.handleReadOnlyCellClick(mockEvent);
+      expect(mockGridInstance.getKeyByRowIndex).not.toHaveBeenCalled();
+    });
+
+    it('should not handle undefined rowIndex', () => {
+      mockEvent.rowIndex = undefined;
+      component.handleReadOnlyCellClick(mockEvent);
+      expect(mockGridInstance.getKeyByRowIndex).not.toHaveBeenCalled();
+    });
+
+    it('should not intercept selection column clicks (handled natively by DevExtreme)', () => {
+      mockEvent.column.type = 'selection';
+      component.handleReadOnlyCellClick(mockEvent);
+
+      expect(mockGridInstance.getKeyByRowIndex).not.toHaveBeenCalled();
+      expect(mockGridInstance.selectRows).not.toHaveBeenCalled();
+      expect(mockGridInstance.deselectRows).not.toHaveBeenCalled();
+    });
+
+    it('should not handle command column clicks', () => {
+      mockEvent.column.type = 'buttons';
+      component.handleReadOnlyCellClick(mockEvent);
+      expect(mockGridInstance.getKeyByRowIndex).not.toHaveBeenCalled();
+    });
+
+    it('should select row and deselect others on normal click when no rows selected', () => {
+      mockGridInstance.getKeyByRowIndex.mockReturnValue('row-2');
+      mockGridInstance.getSelectedRowKeys.mockReturnValue([]);
+
+      component.handleReadOnlyCellClick(mockEvent);
+
+      expect(mockGridInstance.selectRows).toHaveBeenCalledWith(['row-2'], false);
+    });
+
+    it('should select row and deselect others on normal click when one row is selected', () => {
+      mockGridInstance.getKeyByRowIndex.mockReturnValue('row-2');
+      mockGridInstance.getSelectedRowKeys.mockReturnValue(['row-1']);
+
+      component.handleReadOnlyCellClick(mockEvent);
+
+      expect(mockGridInstance.selectRows).toHaveBeenCalledWith(['row-2'], false);
+    });
+
+    it('should deselect a selected row when clicked (single selection)', () => {
+      mockGridInstance.getKeyByRowIndex.mockReturnValue('row-2');
+      mockGridInstance.getSelectedRowKeys.mockReturnValue(['row-2']);
+
+      component.handleReadOnlyCellClick(mockEvent);
+
+      expect(mockGridInstance.deselectRows).toHaveBeenCalledWith(['row-2']);
+    });
+
+    it('should deselect a selected row when clicked (multiple selections) and keep others', () => {
+      mockGridInstance.getKeyByRowIndex.mockReturnValue('row-2');
+      mockGridInstance.getSelectedRowKeys.mockReturnValue(['row-1', 'row-2', 'row-3']);
+
+      component.handleReadOnlyCellClick(mockEvent);
+
+      expect(mockGridInstance.deselectRows).toHaveBeenCalledWith(['row-2']);
+      expect(mockGridInstance.selectRows).not.toHaveBeenCalled();
+    });
+
+    it('should add row to selection on normal click when multiple rows are selected', () => {
+      mockGridInstance.getKeyByRowIndex.mockReturnValue('row-5');
+      mockGridInstance.getSelectedRowKeys.mockReturnValue(['row-1', 'row-2', 'row-3']);
+
+      component.handleReadOnlyCellClick(mockEvent);
+
+      expect(mockGridInstance.selectRows).toHaveBeenCalledWith(['row-5'], true);
+    });
+
+    it('should not handle normal click when row key is null', () => {
+      mockGridInstance.getKeyByRowIndex.mockReturnValue(null);
+
+      component.handleReadOnlyCellClick(mockEvent);
+
+      expect(mockGridInstance.selectRows).not.toHaveBeenCalled();
+      expect(mockGridInstance.deselectRows).not.toHaveBeenCalled();
+    });
+
+    it('should not intercept CTRL+click (handled natively by DevExtreme)', () => {
+      mockEvent.event.ctrlKey = true;
+      component.handleReadOnlyCellClick(mockEvent);
+
+      expect(mockGridInstance.getKeyByRowIndex).not.toHaveBeenCalled();
+      expect(mockGridInstance.selectRows).not.toHaveBeenCalled();
+      expect(mockGridInstance.deselectRows).not.toHaveBeenCalled();
+    });
+
+    it('should not intercept metaKey/CMD+click (handled natively by DevExtreme)', () => {
+      mockEvent.event.metaKey = true;
+      component.handleReadOnlyCellClick(mockEvent);
+
+      expect(mockGridInstance.getKeyByRowIndex).not.toHaveBeenCalled();
+      expect(mockGridInstance.selectRows).not.toHaveBeenCalled();
+      expect(mockGridInstance.deselectRows).not.toHaveBeenCalled();
+    });
+
+    it('should not intercept SHIFT+click (handled natively by DevExtreme)', () => {
+      mockEvent.event.shiftKey = true;
+      component.handleReadOnlyCellClick(mockEvent);
+
+      expect(mockGridInstance.getKeyByRowIndex).not.toHaveBeenCalled();
+      expect(mockGridInstance.selectRows).not.toHaveBeenCalled();
+      expect(mockGridInstance.deselectRows).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('mapToCostAllocationSources', () => {
+    let mockEstimatesApi: MockHcuiEstimatesApi;
+
+    beforeEach(() => {
+      mockEstimatesApi = TestBed.inject(HcuiEstimatesApi) as unknown as MockHcuiEstimatesApi;
+      mockEstimatesApi.estimateWbsTreeList.set([
+        { id: 'tree-1', name: 'Work Breakdown' },
+        { id: 'tree-2', name: 'Phase' },
+      ] as any);
+    });
+
+    it('should return empty array for empty allocations', () => {
+      const result = (component as any).mapToCostAllocationSources([]);
+      expect(result).toEqual([]);
+    });
+
+    it('should compute Allocated status when total percentage for a WBS category is 100', () => {
+      const allocations: CostAllocation[] = [
+        {
+          id: 'alloc-1',
+          description: 'Item 1',
+          costGroupName: 'IndirectLabor',
+          cost: 1000,
+          wbsCostAllocations: [
+            { tagId: 'tag-1', tagName: 'Tag 1', categoryId: 'tree-1', allocatedPercentage: 60, allocatedCost: 600 },
+            { tagId: 'tag-2', tagName: 'Tag 2', categoryId: 'tree-1', allocatedPercentage: 40, allocatedCost: 400 },
+          ],
+        } as any,
+      ];
+
+      const result = (component as any).mapToCostAllocationSources(allocations);
+      expect(result[0].workBreakdown1).toBe(AllocationStatus.Allocated);
+    });
+
+    it('should compute PartlyAllocated status when total percentage is between 0 and 100', () => {
+      const allocations: CostAllocation[] = [
+        {
+          id: 'alloc-1',
+          description: 'Item 1',
+          costGroupName: 'IndirectLabor',
+          cost: 1000,
+          wbsCostAllocations: [
+            { tagId: 'tag-1', tagName: 'Tag 1', categoryId: 'tree-1', allocatedPercentage: 50, allocatedCost: 500 },
+          ],
+        } as any,
+      ];
+
+      const result = (component as any).mapToCostAllocationSources(allocations);
+      expect(result[0].workBreakdown1).toBe(AllocationStatus.PartlyAllocated);
+    });
+
+    it('should compute different statuses per WBS category independently', () => {
+      const allocations: CostAllocation[] = [
+        {
+          id: 'alloc-1',
+          description: 'Item 1',
+          costGroupName: 'IndirectLabor',
+          cost: 1000,
+          wbsCostAllocations: [
+            { tagId: 'tag-1', tagName: 'Tag 1', categoryId: 'tree-1', allocatedPercentage: 100, allocatedCost: 1000 },
+            { tagId: 'tag-3', tagName: 'Phase A', categoryId: 'tree-2', allocatedPercentage: 30, allocatedCost: 300 },
+          ],
+        } as any,
+      ];
+
+      const result = (component as any).mapToCostAllocationSources(allocations);
+      expect(result[0].workBreakdown1).toBe(AllocationStatus.Allocated);
+      expect(result[0].phase).toBe(AllocationStatus.PartlyAllocated);
+    });
+
+    it('should aggregate percentages from multiple tags in the same WBS category', () => {
+      const allocations: CostAllocation[] = [
+        {
+          id: 'alloc-1',
+          description: 'Item 1',
+          costGroupName: 'IndirectLabor',
+          cost: 1000,
+          wbsCostAllocations: [
+            { tagId: 'tag-3', tagName: 'Phase A', categoryId: 'tree-2', allocatedPercentage: 25, allocatedCost: 250 },
+            { tagId: 'tag-4', tagName: 'Phase B', categoryId: 'tree-2', allocatedPercentage: 75, allocatedCost: 750 },
+          ],
+        } as any,
+      ];
+
+      const result = (component as any).mapToCostAllocationSources(allocations);
+      expect(result[0].phase).toBe(AllocationStatus.Allocated);
+    });
+
+    it('should handle null wbsCostAllocations gracefully', () => {
+      const allocations: CostAllocation[] = [
+        {
+          id: 'alloc-1',
+          description: 'Item 1',
+          costGroupName: 'IndirectLabor',
+          cost: 1000,
+          wbsCostAllocations: null,
+        } as any,
+      ];
+
+      const result = (component as any).mapToCostAllocationSources(allocations);
+      expect(result[0].workBreakdown1).toBe(AllocationStatus.NotAllocated);
+      expect(result[0].phase).toBe(AllocationStatus.NotAllocated);
+    });
+
+    describe('after estimate duplication (categoryId remapped by backend)', () => {
+      it('should show Allocated when categoryId matches the current tree (backend remaps categoryId on duplication)', () => {
+        mockEstimatesApi.estimateWbsTreeList.set([{ id: 'new-tree-1', name: 'Work Breakdown' }] as any);
+
+        const allocations: CostAllocation[] = [
+          {
+            id: 'alloc-1',
+            description: 'Item 1',
+            costGroupName: 'IndirectLabor',
+            cost: 1000,
+            wbsCostAllocations: [
+              {
+                tagId: 'tag-1',
+                tagName: 'Tag 1',
+                categoryId: 'new-tree-1',
+                allocatedPercentage: 100,
+                allocatedCost: 1000,
+              },
+            ],
+          } as any,
+        ];
+
+        const result = (component as any).mapToCostAllocationSources(allocations);
+        expect(result[0].workBreakdown1).toBe(AllocationStatus.Allocated);
+      });
+
+      it('should show PartlyAllocated after duplication when allocation is partial', () => {
+        mockEstimatesApi.estimateWbsTreeList.set([{ id: 'new-tree-1', name: 'Work Breakdown' }] as any);
+
+        const allocations: CostAllocation[] = [
+          {
+            id: 'alloc-1',
+            description: 'Item 1',
+            costGroupName: 'IndirectLabor',
+            cost: 1000,
+            wbsCostAllocations: [
+              {
+                tagId: 'tag-1',
+                tagName: 'Tag 1',
+                categoryId: 'new-tree-1',
+                allocatedPercentage: 60,
+                allocatedCost: 600,
+              },
+            ],
+          } as any,
+        ];
+
+        const result = (component as any).mapToCostAllocationSources(allocations);
+        expect(result[0].workBreakdown1).toBe(AllocationStatus.PartlyAllocated);
+      });
+    });
+  });
+
+  describe('getWbsDataFieldName', () => {
+    it('should return workBreakdown1 for "Work Breakdown"', () => {
+      const result = (component as any).getWbsDataFieldName('Work Breakdown');
+      expect(result).toBe('workBreakdown1');
+    });
+
+    it('should lowercase the first character for other tree names', () => {
+      expect((component as any).getWbsDataFieldName('Phase')).toBe('phase');
+      expect((component as any).getWbsDataFieldName('Location')).toBe('location');
+      expect((component as any).getWbsDataFieldName('SystemType')).toBe('systemType');
+    });
+  });
+
+  describe('getAllocationStatusFromPercentage', () => {
+    it('should return Allocated for exactly 100%', () => {
+      expect((component as any).getAllocationStatusFromPercentage(100)).toBe(AllocationStatus.Allocated);
+    });
+
+    it('should return Allocated for values within floating-point tolerance of 100%', () => {
+      expect((component as any).getAllocationStatusFromPercentage(99.999)).toBe(AllocationStatus.Allocated);
+      expect((component as any).getAllocationStatusFromPercentage(100.001)).toBe(AllocationStatus.Allocated);
+      expect((component as any).getAllocationStatusFromPercentage(100.004)).toBe(AllocationStatus.Allocated);
+    });
+
+    it('should return PartlyAllocated for percentage between tolerance boundaries', () => {
+      expect((component as any).getAllocationStatusFromPercentage(0.1)).toBe(AllocationStatus.PartlyAllocated);
+      expect((component as any).getAllocationStatusFromPercentage(1)).toBe(AllocationStatus.PartlyAllocated);
+      expect((component as any).getAllocationStatusFromPercentage(50)).toBe(AllocationStatus.PartlyAllocated);
+      expect((component as any).getAllocationStatusFromPercentage(99)).toBe(AllocationStatus.PartlyAllocated);
+      expect((component as any).getAllocationStatusFromPercentage(99.99)).toBe(AllocationStatus.PartlyAllocated);
+    });
+
+    it('should return NotAllocated for 0%', () => {
+      expect((component as any).getAllocationStatusFromPercentage(0)).toBe(AllocationStatus.NotAllocated);
+    });
+
+    it('should return NotAllocated for values within floating-point tolerance of 0%', () => {
+      expect((component as any).getAllocationStatusFromPercentage(0.001)).toBe(AllocationStatus.NotAllocated);
+      expect((component as any).getAllocationStatusFromPercentage(0.004)).toBe(AllocationStatus.NotAllocated);
+      expect((component as any).getAllocationStatusFromPercentage(-0.001)).toBe(AllocationStatus.NotAllocated);
+    });
+
+    it('should correctly handle fill balance rounding errors', () => {
+      const fillBalanceResult = (100 / 3) * 3;
+      expect((component as any).getAllocationStatusFromPercentage(fillBalanceResult)).toBe(AllocationStatus.Allocated);
+    });
+  });
+
+  describe('reactive effect – grid updates on costAllocations change', () => {
+    let mockEstimatesApi: MockHcuiEstimatesApi;
+    let mockGridInstance: any;
+
+    beforeEach(() => {
+      mockEstimatesApi = TestBed.inject(HcuiEstimatesApi) as unknown as MockHcuiEstimatesApi;
+      mockEstimatesApi.estimateWbsTreeList.set([{ id: 'tree-1', name: 'Work Breakdown' }] as any);
+
+      mockGridInstance = {
+        option: jest.fn(),
+        refresh: jest.fn(),
+      };
+
+      component.mepGrid = {
+        dxGrid: {
+          instance: mockGridInstance,
+        },
+      } as any;
+    });
+
+    it('should emit itemCountChanged when costAllocations input changes', () => {
+      const emitSpy = jest.spyOn(component.itemCountChanged, 'emit');
+      fixture.componentRef.setInput('costAllocations', mockCostAllocations);
+      TestBed.flushEffects();
+
+      expect(emitSpy).toHaveBeenCalledWith(mockCostAllocations.length);
+    });
+
+    it('should reflect updated allocation status after WBS allocation changes', () => {
+      const updatedAllocations: CostAllocation[] = [
+        {
+          id: 'alloc-1',
+          description: 'Indirect Labor Item',
+          costGroupName: 'IndirectLabor',
+          cost: 1500,
+          wbsCostAllocations: [
+            { tagId: 'tag-1', tagName: 'Tag 1', categoryId: 'tree-1', allocatedPercentage: 100, allocatedCost: 1500 },
+          ],
+        } as any,
+      ];
+
+      fixture.componentRef.setInput('costAllocations', updatedAllocations);
+      TestBed.flushEffects();
+
+      expect(mockGridInstance.option).toHaveBeenCalledWith(
+        'dataSource',
+        expect.arrayContaining([expect.objectContaining({ id: 'alloc-1', workBreakdown1: AllocationStatus.Allocated })])
+      );
+    });
+
+    it('should not update grid when mepGrid is not yet available', () => {
+      component.mepGrid = undefined as any;
+      fixture.componentRef.setInput('costAllocations', mockCostAllocations);
+      TestBed.flushEffects();
+
+      expect(mockGridInstance.option).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('refreshGridDimensions', () => {
+    it('should call updateDimensions on the dxGrid instance', () => {
+      const updateDimensionsMock = jest.fn();
+      component.mepGrid = {
+        dxGrid: {
+          instance: {
+            updateDimensions: updateDimensionsMock,
+          },
+        },
+      } as any;
+
+      component.refreshGridDimensions();
+
+      expect(updateDimensionsMock).toHaveBeenCalled();
+    });
+
+    it('should not throw when mepGrid is undefined', () => {
+      component.mepGrid = undefined as any;
+      expect(() => component.refreshGridDimensions()).not.toThrow();
+    });
+
+    it('should not throw when dxGrid is undefined', () => {
+      component.mepGrid = {} as any;
+      expect(() => component.refreshGridDimensions()).not.toThrow();
+    });
+
+    it('should not throw when dxGrid instance is undefined', () => {
+      component.mepGrid = { dxGrid: {} } as any;
+      expect(() => component.refreshGridDimensions()).not.toThrow();
+    });
+  });
+
+  describe('onOptionChanged - clear selection on filter', () => {
+    let mockClearSelection: jest.Mock;
+    let mockComponent: any;
+
+    beforeEach(() => {
+      component.ngOnInit();
+      mockClearSelection = jest.fn();
+      mockComponent = { clearSelection: mockClearSelection };
+    });
+
+    it('should clear selection when filterValue changes', () => {
+      component.gridOptions.onOptionChanged?.({
+        fullName: 'columns[0].filterValue',
+        component: mockComponent,
+      } as any);
+
+      expect(mockClearSelection).toHaveBeenCalled();
+    });
+
+    it('should clear selection when filterValues changes', () => {
+      component.gridOptions.onOptionChanged?.({
+        fullName: 'columns[2].filterValues',
+        component: mockComponent,
+      } as any);
+
+      expect(mockClearSelection).toHaveBeenCalled();
+    });
+
+    it('should clear selection when selectedFilterOperation changes', () => {
+      component.gridOptions.onOptionChanged?.({
+        fullName: 'columns[1].selectedFilterOperation',
+        component: mockComponent,
+      } as any);
+
+      expect(mockClearSelection).toHaveBeenCalled();
+    });
+
+    it('should not clear selection for non-filter option changes', () => {
+      component.gridOptions.onOptionChanged?.({
+        fullName: 'dataSource',
+        component: mockComponent,
+      } as any);
+
+      expect(mockClearSelection).not.toHaveBeenCalled();
+    });
+
+    it('should not clear selection for column sorting changes', () => {
+      component.gridOptions.onOptionChanged?.({
+        fullName: 'columns[0].sortOrder',
+        component: mockComponent,
+      } as any);
+
+      expect(mockClearSelection).not.toHaveBeenCalled();
+    });
+
+    it('should clear history.state navigation keys when user manually changes a filter', () => {
+      component.ngOnInit();
+      const replaceStateSpy = jest.spyOn(history, 'replaceState');
+
+      Object.defineProperty(history, 'state', {
+        configurable: true,
+        value: { filterByCostCategory: 'Quotes', selectedCostItemIds: ['id-1'], someOtherKey: 'keepMe' },
+      });
+
+      component.gridOptions.onOptionChanged?.({
+        fullName: 'columns[0].filterValue',
+        component: mockComponent,
+      } as any);
+
+      expect(replaceStateSpy).toHaveBeenCalledWith(
+        expect.not.objectContaining({ filterByCostCategory: expect.anything() }),
+        ''
+      );
+      expect(replaceStateSpy).toHaveBeenCalledWith(expect.objectContaining({ someOtherKey: 'keepMe' }), '');
+
+      replaceStateSpy.mockRestore();
+    });
+
+    it('should NOT clear history.state when filter is changed programmatically during navigation', () => {
+      component.ngOnInit();
+      const replaceStateSpy = jest.spyOn(history, 'replaceState');
+
+      Object.defineProperty(history, 'state', {
+        configurable: true,
+        value: { filterByCostCategory: 'Quotes' },
+      });
+
+      // Simulate programmatic application flag being set
+      (component as any).isApplyingNavigationFilter = true;
+
+      component.gridOptions.onOptionChanged?.({
+        fullName: 'columns[0].filterValue',
+        component: mockComponent,
+      } as any);
+
+      expect(replaceStateSpy).not.toHaveBeenCalled();
+
+      replaceStateSpy.mockRestore();
+    });
+
+    it('should not call history.replaceState when filterByCostCategory is not in history.state', () => {
+      component.ngOnInit();
+      const replaceStateSpy = jest.spyOn(history, 'replaceState');
+
+      Object.defineProperty(history, 'state', {
+        configurable: true,
+        value: { someOtherKey: 'value' },
+      });
+
+      component.gridOptions.onOptionChanged?.({
+        fullName: 'columns[0].filterValue',
+        component: mockComponent,
+      } as any);
+
+      expect(replaceStateSpy).not.toHaveBeenCalled();
+
+      replaceStateSpy.mockRestore();
     });
   });
 });

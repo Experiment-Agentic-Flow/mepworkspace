@@ -13,7 +13,6 @@ import { Component, signal } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { ReportsApi } from '@hcworkspace/hcui/shared/reports/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { HcuiEstimateExportApi } from '@hcworkspace/hcui/estimate-export/api';
@@ -25,7 +24,6 @@ describe('EstimateCloseoutComponent', () => {
   let component: EstimateCloseoutComponent;
   let fixture: ComponentFixture<EstimateCloseoutComponent>;
   let closeoutFacade: CloseoutFacade;
-  let reportsApi: ReportsApi;
   let aptrinsicService: AptrinsicService;
   let router: Router;
   let routerEvents: Subject<NavigationEnd>;
@@ -39,11 +37,6 @@ describe('EstimateCloseoutComponent', () => {
     closeoutFacade.lineItemBreakdowns$ = NEVER;
     closeoutFacade.finalPricing$ = NEVER;
     closeoutFacade.loadedFinalPricing = signal(NEVER);
-
-    reportsApi = MockService(ReportsApi, {
-      setCloseoutFinalPrice: jest.fn(),
-    });
-    spyOnAllFunctions(reportsApi);
 
     const featureFlagsApiStub = MockService(FeatureFlagsApi, {
       getFlagStatus: () => signal(false),
@@ -71,7 +64,6 @@ describe('EstimateCloseoutComponent', () => {
         { provide: HcuiEstimateExportApi, useValue: hcuiEstimateExportApi },
         { provide: AptrinsicService, useValue: aptrinsicService },
         { provide: FeatureFlagsApi, useValue: featureFlagsApiStub },
-        { provide: ReportsApi, useValue: reportsApi },
         { provide: Router, useValue: router },
         provideZoneChangeDetection()
       ],
@@ -274,7 +266,7 @@ describe('EstimateCloseoutComponent', () => {
   });
 
   ['WorkBreakdown4', 'WorkBreakdown2'].forEach((element) => {
-    it('should navigate to /quotation and setCloseoutFinalPrice into reports state on generateQuotation call', () => {
+    it('should navigate to /quotation on generateQuotation call', () => {
       const model = { id: '1', footerProjectTotal: 10 } as FinalPricingPayloadModel;
       closeoutFacade.finalPricing$ = of(model);
       const wbsCategory = element;
@@ -282,8 +274,8 @@ describe('EstimateCloseoutComponent', () => {
 
       component.generateQuotation(wbsCategory);
 
+      expect(closeoutFacade.captureQuotationSnapshot).toHaveBeenCalled();
       expect(router.navigate).toHaveBeenCalledWith(['/quotation'], { queryParams: { type: wbsCategory } });
-      expect(reportsApi.setCloseoutFinalPrice).toHaveBeenCalledWith(10);
     });
   });
 

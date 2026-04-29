@@ -9,7 +9,8 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/fabui-design/work-packages/feature/jest.config.ts"
+        "jestConfig": "libs/fabui-design/work-packages/feature/jest.config.ts",
+        "tsConfig": "libs/fabui-design/work-packages/feature/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/fabui-design-work-packages-feature"]
     }

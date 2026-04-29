@@ -6,12 +6,15 @@ using MEP.automation.drawingUpload.Helper;
 using MEP.automation.drawingUpload.Pages;
 using MEP.automation.graphicalTakeoff.TestData.DrawingData;
 using MEP.automation.graphicalTakeoff.Pages;
+using MEP.automation.project.Helper;
+using MEP.automation.project.Pages;
 using Newtonsoft.Json;
 using OpenQA.Selenium;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Threading;
+
 
 namespace liveCount_e2e.Helper
 {
@@ -24,17 +27,22 @@ namespace liveCount_e2e.Helper
     private DrawingsHelper _drawingsHelper;
     private JobsPage _jobsPage;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
+    private ProjectHelper _projectHelper;
+    private ProjectsPage _projectsPage;
     private Spinners _spinners;
     private WaitHelper _waitHelper;
     private WebDriverManager _webDriverManager;
     private DrawingData drawings = JsonConvert.DeserializeObject<List<DrawingData>>(File.ReadAllText(@"TestData/DrawingData/DrawingData.json"))[0];
+    
 
-    public JobsHelper(WebDriverManager webDriverManager, Spinners spinners, LeftHandNavigationPanelPage leftHandNavigationPanelPage, DrawingsHelper drawingsHelper)
+    public JobsHelper(WebDriverManager webDriverManager, ProjectHelper projectHelper, ProjectsPage projectsPage, Spinners spinners, LeftHandNavigationPanelPage leftHandNavigationPanelPage, DrawingsHelper drawingsHelper)
     {
       _createJobPopUpPage = new CreateJobPopUpPage(webDriverManager);
       _deleteJobPopUpPage = new DeleteJobPopUpPage(webDriverManager);
       _drawingsHelper = new DrawingsHelper(webDriverManager);
       _jobsPage = new JobsPage(webDriverManager);
+      _projectHelper = projectHelper;
+      _projectsPage = projectsPage;
       _spinners = spinners;
       _waitHelper = new WaitHelper(webDriverManager);
       _webDriverManager = webDriverManager;
@@ -64,6 +72,16 @@ namespace liveCount_e2e.Helper
         DeleteAllJobs();
       }
 
+      _projectHelper.NavigateToProjects();
+
+      if (_projectsPage.IsFirstProjectDisplayed())
+      { 
+      _projectHelper.DeleteAllProjects();
+      }
+
+      _jobsPage.ClickAllJobsButton();
+      _jobsPage.IsCreateJobButtonDisplayed();
+      
       try
       {
         _jobsPage.ClickCreateJobButton();

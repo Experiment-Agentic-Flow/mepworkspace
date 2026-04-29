@@ -156,7 +156,8 @@ namespace liveCount_e2e.Hooks
       if (executionType.Equals("remote"))
       {
         bool isTestPassed = _scenarioContext.TestError == null;
-        SauceLabsWebDriverManager.ReportResultToSauceLabs(webDriverManager.WebDriver, isTestPassed);
+        string errorMessage = _scenarioContext.TestError?.Message;
+        SauceLabsWebDriverManager.ReportResultToSauceLabs(webDriverManager.WebDriver, isTestPassed, errorMessage);
       }
 
       if (executionType.Equals("remote"))

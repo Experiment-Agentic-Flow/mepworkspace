@@ -4,11 +4,13 @@
   "projectType": "library",
   "sourceRoot": "libs/shared/user-interface/mep-snackbar/src",
   "prefix": "mep",
+  "tags": ["scope:shared", "type:ui"],
   "targets": {
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/shared/user-interface/mep-snackbar/jest.config.ts"
+        "jestConfig": "libs/shared/user-interface/mep-snackbar/jest.config.ts",
+        "tsConfig": "libs/shared/user-interface/mep-snackbar/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-user-interface-mep-snackbar"]
     },
@@ -21,6 +23,5 @@
         ]
       }
     }
-  },
-  "tags": ["scope:shared", "type:ui"]
+  }
 }

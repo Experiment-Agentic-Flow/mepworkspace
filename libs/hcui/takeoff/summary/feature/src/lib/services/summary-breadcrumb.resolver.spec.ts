@@ -5,7 +5,7 @@ import { TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@jsve
 import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { BreadcrumbData } from '@hcworkspace/hcui/shared/ui';
+import { BreadcrumbData } from '@hcworkspace/shared/user-interface/breadcrumb-data';
 import { ActivatedRouteSnapshot } from '@angular/router';
 import {
   EstimateNameBreadcrumbResolver,

@@ -3,7 +3,7 @@ import {
   CloseoutFacade,
   ContractPayloadModel,
   NewContractPayloadModel,
-  SubContractorGroup
+  SubContractorGroup,
 } from '@hcworkspace/hcui/closeout/data-access';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
@@ -14,12 +14,13 @@ import { takeWhile } from 'rxjs/operators';
   selector: 'mep-subaddgroup',
   templateUrl: './subaddgroup.component.html',
   styleUrls: ['./subaddgroup.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class SubaddgroupComponent implements OnInit, OnDestroy {
   savingSub$ = this.closeoutFacade.savingSub$;
   savingSub = false;
   contractPayLoadModel$ = this.closeoutFacade.sub$;
+  readonly costAllocationFilter = { filterByCostCategory: 'Subcontractor' };
 
   contractPayloadModel: NewContractPayloadModel = new NewContractPayloadModel({
     id: null,
@@ -50,7 +51,7 @@ export class SubaddgroupComponent implements OnInit, OnDestroy {
     private closeoutFacade: CloseoutFacade,
     private translocoService: TranslocoService,
     private estimatesApi: EstimatesApi
-  ) { }
+  ) {}
 
   ngOnInit() {
     this.savingSub$.pipe(takeWhile(() => this.alive)).subscribe((savingSub) => (this.savingSub = savingSub));

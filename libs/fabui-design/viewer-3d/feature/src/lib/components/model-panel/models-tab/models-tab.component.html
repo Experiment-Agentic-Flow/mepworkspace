@@ -1,4 +1,4 @@
-<div class="tab-content">
+<div class="tab-content models-tab">
   <div class="content-header">
     <h4>Project Models</h4>
     <div class="content-actions">
@@ -8,7 +8,8 @@
         size="xs"
         attr.title="Refresh models"
         [disabled]="loadingTCFiles() || !selectedProjectName()"
-        (buttonClick)="refreshRequested.emit()">
+        (buttonClick)="refreshRequested.emit()"
+      >
         <modus-wc-icon name="refresh" decorative size="sm" [class.spinning]="loadingTCFiles()"></modus-wc-icon>
       </modus-wc-button>
       <modus-wc-button
@@ -16,120 +17,169 @@
         color="tertiary"
         size="xs"
         attr.title="Upload model"
-        (buttonClick)="uploadRequested.emit()">
+        (buttonClick)="uploadRequested.emit()"
+      >
         <modus-wc-icon name="upload" decorative size="sm"></modus-wc-icon>
       </modus-wc-button>
     </div>
   </div>
-  
+
   <div class="models-list">
-    <!-- Search bar -->
     <div class="search-bar">
       <modus-wc-text-input
         size="md"
         placeholder="Search models..."
-        [value]="searchTerm()"
-        (inputChange)="onSearchChange($event)">
+        [value]="searchQuery()"
+        (inputChange)="onSearchChange($event)"
+      >
       </modus-wc-text-input>
     </div>
-    
-    <!-- Loading state -->
+
     @if (loadingTCFiles()) {
       <div class="loading-state">
-        <div class="spinner-icon spinner-large"></div>
+        <modus-wc-loader variant="ring" color="primary" size="md" ariaLabel="Loading models"></modus-wc-loader>
         <p>Loading models from Trimble Connect...</p>
       </div>
     }
-    
-    <!-- Model items from Trimble Connect -->
-    @for (file of filteredModelFiles(); track file.id) {
-      <div class="model-item" [class.disabled]="!isValid3DModelFile(file)">
-        <div class="model-info">
-          <div class="model-icon" 
-               [class.has-thumbnail]="getThumbnailUrl(file.id) && !needsConversion(file)" 
-               [class.placeholder]="!getThumbnailUrl(file.id) || needsConversion(file)">
-            @if (getThumbnailUrl(file.id) && !needsConversion(file)) {
-              <img [src]="getThumbnailUrl(file.id)" [alt]="file.nm || 'Model thumbnail'" class="thumbnail-image" />
-            } @else {
-              <div class="thumbnail-placeholder">
-                <span class="file-extension">{{ getFileExtension(file.nm || '').toUpperCase() }}</span>
+
+    @if (!loadingTCFiles()) {
+      @if (filteredNewFiles().length > 0) {
+        <section class="models-section models-section-new">
+          <button type="button" class="models-section-toggle" (click)="toggleNewSection()">
+            <modus-wc-icon [name]="newSectionCollapsed() ? 'chevron_right' : 'expand_more'" decorative size="sm"></modus-wc-icon>
+            <span>New model ({{ filteredNewFiles().length }})</span>
+            <span class="new-count-badge">{{ filteredNewFiles().length }}</span>
+          </button>
+          @if (!newSectionCollapsed()) {
+            <p class="models-section-hint">New models — classify them to add to your Corsa project.</p>
+            @for (file of filteredNewFiles(); track file.id) {
+              <div
+                class="model-item model-item--triage"
+                [class.model-item--last-in-section]="$last"
+                [class.model-item--ingesting]="isIngesting(file.id)"
+              >
+                <div class="model-info">
+                  <div
+                    class="model-icon"
+                    [class.has-thumbnail]="getThumbnailUrl(file.id) && !needsConversion(file)"
+                    [class.placeholder]="!getThumbnailUrl(file.id) || needsConversion(file)"
+                  >
+                    @if (getThumbnailUrl(file.id) && !needsConversion(file)) {
+                      <img [src]="getThumbnailUrl(file.id)" [alt]="file.nm || 'Model thumbnail'" class="thumbnail-image" />
+                    } @else {
+                      <div class="thumbnail-placeholder">
+                        <span class="file-extension">{{ getFileExtension(file.nm || '').toUpperCase() }}</span>
+                      </div>
+                    }
+                  </div>
+                  <div class="model-details">
+                    <div class="model-name">
+                      {{ file.nm || 'Unnamed' }}
+                      @if (isIngesting(file.id)) {
+                        <span class="classification-badge badge-ingesting">INGESTING</span>
+                      }
+                    </div>
+                    <div class="model-meta">
+                      {{ getFileSize(file) }} • {{ getFileSource(file) }}
+                      @if (!isIngesting(file.id)) {
+                        <span class="triage-suggestion">• Suggested: {{ getSuggestionLabel(file) }}</span>
+                      }
+                    </div>
+                  </div>
+                </div>
+
+                @if (isIngesting(file.id)) {
+                  <div class="model-actions">
+                    <span
+                      class="ingest-spinner"
+                      role="status"
+                      aria-label="Ingesting model"
+                      title="Ingesting as Fab model"
+                    >
+                      <modus-wc-loader variant="ring" color="primary" size="xs" ariaLabel="Ingesting"></modus-wc-loader>
+                    </span>
+                  </div>
+                  <div class="triage-ingesting" role="status" aria-live="polite">
+                    <div class="triage-ingesting__text">
+                      Ingesting as Fab — analyzing geometry and extracting bill of materials…
+                    </div>
+                    <div
+                      class="triage-ingesting__bar"
+                      [style.--ingest-duration]="ingestionDurationMs() + 'ms'"
+                    >
+                      <span class="triage-ingesting__bar-fill"></span>
+                    </div>
+                  </div>
+                } @else {
+                  <div class="model-actions">
+                    <ng-container *ngTemplateOutlet="visibilityAction; context: { $implicit: file }"></ng-container>
+                    <ng-container *ngTemplateOutlet="moreMenu; context: { $implicit: file }"></ng-container>
+                  </div>
+                  <div class="triage-actions">
+                    <button
+                      type="button"
+                      class="triage-btn triage-btn--corsa"
+                      title="Ingest as Fab model (extracts bill of materials)"
+                      (click)="emitClassification(file, 'corsa', $event)"
+                    >Fab</button>
+                    <button
+                      type="button"
+                      class="triage-btn triage-btn--ref"
+                      title="Add as reference overlay"
+                      (click)="emitClassification(file, 'reference', $event)"
+                    >Ref</button>
+                    <button
+                      type="button"
+                      class="triage-btn triage-btn--other"
+                      title="Keep in other models"
+                      (click)="emitClassification(file, 'other', $event)"
+                    >Other</button>
+                  </div>
+                }
               </div>
             }
-          </div>
-          <div class="model-details">
-            <div class="model-name">
-              {{ file.nm || 'Unnamed' }}
-              @if (!isValid3DModelFile(file)) {
-                <span class="file-type-badge unsupported">{{ getFileExtension(file.nm || '').toUpperCase() }}</span>
-              }
-            </div>
-            <div class="model-meta">
-              {{ getFileSize(file) }} • {{ getFileSource(file) }}
-              @if (!isValid3DModelFile(file)) {
-                <span class="unsupported-text">• Not supported for 3D viewing</span>
-              }
-            </div>
-          </div>
-        </div>
-        <div class="model-actions">
-          @if (!isValid3DModelFile(file)) {
-            <!-- Unsupported file type - show disabled button -->
-            <modus-wc-button
-              variant="borderless"
-              color="tertiary"
-              size="xs"
-              [disabled]="true"
-              attr.title="File type not supported for 3D viewing">
-              <modus-wc-icon name="visibility_off" decorative size="sm"></modus-wc-icon>
-            </modus-wc-button>
-          } @else if (needsConversion(file) && !isFileConverted(file.id)) {
-            <!-- Conversion button for files that need conversion -->
-            <modus-wc-button
-              variant="borderless"
-              color="tertiary"
-              size="xs"
-              [disabled]="isFileConversionInProgress(file.id)"
-              [attr.title]="isFileConversionInProgress(file.id) ? 'Converting...' : 'Convert file to viewable format'"
-              (buttonClick)="conversionRequested.emit(file)">
-              @if (isFileConversionInProgress(file.id)) {
-                <div class="spinner-icon"></div>
-              } @else {
-                <modus-wc-icon name="update" decorative size="sm"></modus-wc-icon>
-              }
-            </modus-wc-button>
-          } @else {
-            <!-- Load/unload button (for TRB files or already-converted files) -->
-            <modus-wc-button
-              variant="borderless"
-              color="tertiary"
-              size="xs"
-              [class.active]="isModelVisible(file.id)"
-              [disabled]="isModelLoading(file.id)"
-              [attr.title]="isModelLoading(file.id) ? 'Loading...' : (isModelVisible(file.id) ? 'Unload model' : 'Load model')"
-              (buttonClick)="visibilityToggled.emit({ modelId: file.id, fileName: file.nm })">
-              @if (isModelLoading(file.id)) {
-                <div class="spinner-icon"></div>
-              } @else {
-                <modus-wc-icon [name]="isModelVisible(file.id) ? 'visibility_on' : 'visibility_off'" decorative size="sm"></modus-wc-icon>
-              }
-            </modus-wc-button>
           }
-          
-          <modus-wc-button
-            variant="borderless"
-            color="tertiary"
-            size="xs"
-            [disabled]="!isValid3DModelFile(file)"
-            attr.title="More options"
-            (buttonClick)="moreOptionsRequested.emit(file)">
-            <modus-wc-icon name="more_vertical" decorative size="sm"></modus-wc-icon>
-          </modus-wc-button>
-        </div>
-      </div>
+        </section>
+      }
+
+      <section class="models-section models-section-corsa">
+        <button type="button" class="models-section-toggle" (click)="toggleCorsaSection()">
+          <modus-wc-icon [name]="corsaSectionCollapsed() ? 'chevron_right' : 'expand_more'" decorative size="sm"></modus-wc-icon>
+          <span>Corsa models ({{ filteredCorsaFiles().length }})</span>
+        </button>
+        @if (!corsaSectionCollapsed()) {
+          <p class="models-section-hint">Fabrication and reference overlays</p>
+          @for (file of filteredCorsaFiles(); track file.id) {
+            <ng-container *ngTemplateOutlet="modelRow; context: { $implicit: file, lastInSection: $last }"></ng-container>
+          }
+          @if (filteredCorsaFiles().length === 0) {
+            <div class="empty-state-compact section-empty">
+              <span class="hint">No Fab or reference models in this search.</span>
+            </div>
+          }
+        }
+      </section>
+
+      <section class="models-section models-section-other">
+        <button type="button" class="models-section-toggle" (click)="toggleOtherSection()">
+          <modus-wc-icon [name]="otherSectionCollapsed() ? 'chevron_right' : 'expand_more'" decorative size="sm"></modus-wc-icon>
+          <span>Other models ({{ filteredOtherFiles().length }})</span>
+        </button>
+        @if (!otherSectionCollapsed()) {
+          <p class="models-section-hint">Preview-only until ingested as Fab or Reference.</p>
+          @for (file of filteredOtherFiles(); track file.id) {
+            <ng-container *ngTemplateOutlet="modelRow; context: { $implicit: file, lastInSection: $last }"></ng-container>
+          }
+          @if (filteredOtherFiles().length === 0) {
+            <div class="empty-state-compact section-empty">
+              <span class="hint">No other models in this search.</span>
+            </div>
+          }
+        }
+      </section>
     }
-    
-    <!-- Empty state -->
-    @if (!loadingTCFiles() && filteredModelFiles().length === 0) {
+
+    @if (!loadingTCFiles() && newSectionFiles().length === 0 && corsaSectionFiles().length === 0 && otherSectionFiles().length === 0) {
       <div class="empty-state-compact">
         <modus-wc-icon name="cloud_upload" decorative size="lg"></modus-wc-icon>
         <p>No models found</p>
@@ -138,3 +188,173 @@
     }
   </div>
 </div>
+
+<ng-template #modelRow let-file let-lastInSection="lastInSection">
+  <div
+    class="model-item"
+    [class.model-item--last-in-section]="lastInSection"
+    [class.disabled]="!isValid3DModelFile(file)"
+    [class.reference]="isReference(file)"
+    [class.model-item--ingesting]="isIngesting(file.id)"
+  >
+    <div class="model-info">
+      <div
+        class="model-icon"
+        [class.has-thumbnail]="getThumbnailUrl(file.id) && !needsConversion(file)"
+        [class.placeholder]="!getThumbnailUrl(file.id) || needsConversion(file)"
+      >
+        @if (getThumbnailUrl(file.id) && !needsConversion(file)) {
+          <img [src]="getThumbnailUrl(file.id)" [alt]="file.nm || 'Model thumbnail'" class="thumbnail-image" />
+        } @else {
+          <div class="thumbnail-placeholder">
+            <span class="file-extension">{{ getFileExtension(file.nm || '').toUpperCase() }}</span>
+          </div>
+        }
+      </div>
+      <div class="model-details">
+        <div class="model-name">
+          {{ file.nm || 'Unnamed' }}
+          @if (isIngesting(file.id)) {
+            <span class="classification-badge badge-ingesting">INGESTING</span>
+          } @else {
+            @switch (badgeLabel(file)) {
+              @case ('FAB') {
+                <span class="classification-badge badge-corsa">FAB</span>
+              }
+              @case ('REF') {
+                <span class="classification-badge badge-ref">REF</span>
+              }
+            }
+          }
+          @if (!isValid3DModelFile(file)) {
+            <span class="file-type-badge unsupported">{{ getFileExtension(file.nm || '').toUpperCase() }}</span>
+          }
+        </div>
+        <div class="model-meta">
+          {{ getFileSize(file) }} • {{ getFileSource(file) }}
+          @if (!isValid3DModelFile(file)) {
+            <span class="unsupported-text">• Not supported for 3D viewing</span>
+          }
+        </div>
+      </div>
+    </div>
+    @if (isIngesting(file.id)) {
+      <div class="model-actions">
+        <span
+          class="ingest-spinner"
+          role="status"
+          aria-label="Ingesting model"
+          title="Ingesting as Fab model"
+        >
+          <modus-wc-loader variant="ring" color="primary" size="xs" ariaLabel="Ingesting"></modus-wc-loader>
+        </span>
+      </div>
+      <div class="triage-ingesting" role="status" aria-live="polite">
+        <div class="triage-ingesting__text">
+          Ingesting as Fab — analyzing geometry and extracting bill of materials…
+        </div>
+        <div
+          class="triage-ingesting__bar"
+          [style.--ingest-duration]="ingestionDurationMs() + 'ms'"
+        >
+          <span class="triage-ingesting__bar-fill"></span>
+        </div>
+      </div>
+    } @else {
+      <div class="model-actions">
+        <ng-container *ngTemplateOutlet="visibilityAction; context: { $implicit: file }"></ng-container>
+        <ng-container *ngTemplateOutlet="moreMenu; context: { $implicit: file }"></ng-container>
+      </div>
+    }
+  </div>
+</ng-template>
+
+<ng-template #moreMenu let-file>
+  <div class="models-more-wrap" [class.models-more-wrap--open]="isMenuOpen(file)" [attr.data-file-id]="file.id">
+    <modus-wc-button
+      class="model-more-button"
+      variant="borderless"
+      color="tertiary"
+      size="xs"
+      [disabled]="!isValid3DModelFile(file)"
+      attr.title="Model actions"
+      (buttonClick)="toggleMenu(file, $event)"
+    >
+      <modus-wc-icon name="more_vertical" decorative size="sm"></modus-wc-icon>
+    </modus-wc-button>
+    @if (isMenuOpen(file)) {
+      <div class="models-more-menu" role="menu" (click)="$event.stopPropagation()">
+        @if (showMakeCorsaMenuItem(file)) {
+          <button type="button" role="menuitem" (click)="emitClassification(file, 'corsa', $event)">Ingest as Fab model</button>
+        }
+        @if (showMakeReferenceMenuItem(file)) {
+          <button type="button" role="menuitem" (click)="emitClassification(file, 'reference', $event)">
+            Make reference model
+          </button>
+        }
+        @if (showMoveToOtherMenuItem(file)) {
+          <button type="button" role="menuitem" (click)="emitClassification(file, 'other', $event)">Move to other models</button>
+        }
+        <button type="button" role="menuitem" class="menu-item-danger" (click)="emitClassification(file, 'remove', $event)">
+          Remove from project
+        </button>
+      </div>
+    }
+  </div>
+</ng-template>
+
+<ng-template #visibilityAction let-file>
+  @if (!isValid3DModelFile(file)) {
+    <modus-wc-button
+      class="model-action-button"
+      variant="borderless"
+      color="tertiary"
+      size="xs"
+      [disabled]="true"
+      attr.title="File type not supported for 3D viewing"
+    >
+      <modus-wc-icon name="visibility_off" decorative size="sm"></modus-wc-icon>
+    </modus-wc-button>
+  } @else if (needsConversion(file) && !isFileConverted(file.id)) {
+    <modus-wc-button
+      class="model-action-button"
+      variant="borderless"
+      color="tertiary"
+      size="xs"
+      [class.model-action-button--persistent]="isFileConversionInProgress(file.id)"
+      [disabled]="isFileConversionInProgress(file.id)"
+      [attr.title]="isFileConversionInProgress(file.id) ? 'Converting...' : 'Convert file to viewable format'"
+      (buttonClick)="conversionRequested.emit(file)"
+    >
+      @if (isFileConversionInProgress(file.id)) {
+        <modus-wc-loader variant="ring" color="primary" size="xs" ariaLabel="Converting"></modus-wc-loader>
+      } @else {
+        <modus-wc-icon name="update" decorative size="sm"></modus-wc-icon>
+      }
+    </modus-wc-button>
+  } @else {
+    <modus-wc-button
+      class="model-action-button"
+      variant="borderless"
+      color="tertiary"
+      size="xs"
+      [class.active]="isModelVisible(file.id)"
+      [class.model-action-button--persistent]="isModelVisible(file.id) || isModelLoading(file.id)"
+      [disabled]="isModelLoading(file.id)"
+      [attr.title]="
+        isModelLoading(file.id) ? 'Loading...' : isModelVisible(file.id) ? 'Unload model' : 'Load model'
+      "
+      (buttonClick)="visibilityToggled.emit({ modelId: file.id, fileName: file.nm })"
+    >
+      @if (isModelLoading(file.id)) {
+        <modus-wc-loader variant="ring" color="primary" size="xs" ariaLabel="Loading model"></modus-wc-loader>
+      } @else {
+        <modus-wc-icon
+          [name]="isModelVisible(file.id) ? 'visibility_on' : 'visibility_off'"
+          decorative
+          size="sm"
+        ></modus-wc-icon>
+      }
+    </modus-wc-button>
+  }
+</ng-template>

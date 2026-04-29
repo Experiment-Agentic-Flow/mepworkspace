@@ -6,7 +6,6 @@ import { costLibrariesQuery } from './costlibraries.selectors';
 import {
   LoadCostLibraries,
   CreateCostLibrary,
-  GetLibraryForSpreadsheet,
   DeleteCostLibrary,
   UpdateCostLibrary,
   LoadCostLibrariesWithCostCenters,
@@ -39,10 +38,6 @@ export class CostLibrariesFacade {
 
   createCostLibrary(costLibrary: CostLibraryCreateDto) {
     this.store.dispatch(new CreateCostLibrary(costLibrary));
-  }
-
-  getLibraryForSpreadsheet(id: string) {
-    this.store.dispatch(new GetLibraryForSpreadsheet(id));
   }
 
   deleteCostLibrary(id: string) {

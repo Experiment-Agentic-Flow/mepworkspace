@@ -14,199 +14,209 @@
     <!-- Stepper / Progress Indicator (hidden on step 0) -->
     @if (currentStep() > 0) {
       <div class="wizard-stepper">
-      <div class="stepper-steps">
-      <!-- For "Create New" mode: Show Integrations → Basics → Location → Contacts -->
-      @if (projectCreationMode() === 'new') {
-        <!-- Step 1: Integrations -->
-        <div 
-          class="stepper-step" 
-          [class.active]="currentStep() === 1" 
-          [class.complete]="currentStep() > 1"
-          [class.clickable]="isStepClickable(1)"
-          (click)="goToStep(1)">
-          <div class="step-circle">
-            @if (currentStep() > 1) {
-              <modus-wc-icon name="check" decorative size="sm"></modus-wc-icon>
-            } @else {
-              <span class="step-number">1</span>
-            }
-          </div>
-          <div class="step-label">Integrations</div>
+        <div class="stepper-steps">
+          <!-- For "Create New" mode: Show Integrations → Basics → Location → Contacts -->
+          @if (projectCreationMode() === 'new') {
+            <!-- Step 1: Integrations -->
+            <div
+              class="stepper-step"
+              [class.active]="currentStep() === 1"
+              [class.complete]="currentStep() > 1"
+              [class.clickable]="isStepClickable(1)"
+              (click)="goToStep(1)"
+            >
+              <div class="step-circle">
+                @if (currentStep() > 1) {
+                  <modus-wc-icon name="check" decorative size="sm"></modus-wc-icon>
+                } @else {
+                  <span class="step-number">1</span>
+                }
+              </div>
+              <div class="step-label">Integrations</div>
+            </div>
+
+            <!-- Step Connector -->
+            <div class="step-connector" [class.complete]="currentStep() > 1"></div>
+
+            <!-- Step 2: Basics -->
+            <div
+              class="stepper-step"
+              [class.active]="currentStep() === 2"
+              [class.complete]="currentStep() > 2"
+              [class.clickable]="isStepClickable(2)"
+              (click)="goToStep(2)"
+            >
+              <div class="step-circle">
+                @if (currentStep() > 2) {
+                  <modus-wc-icon name="check" decorative size="sm"></modus-wc-icon>
+                } @else {
+                  <span class="step-number">2</span>
+                }
+              </div>
+              <div class="step-label">Basics</div>
+            </div>
+
+            <!-- Step Connector -->
+            <div class="step-connector" [class.complete]="currentStep() > 2"></div>
+
+            <!-- Step 3: Tags -->
+            <div
+              class="stepper-step"
+              [class.active]="currentStep() === 3"
+              [class.complete]="currentStep() > 3"
+              [class.clickable]="isStepClickable(3)"
+              (click)="goToStep(3)"
+            >
+              <div class="step-circle">
+                @if (currentStep() > 3) {
+                  <modus-wc-icon name="check" decorative size="sm"></modus-wc-icon>
+                } @else {
+                  <span class="step-number">3</span>
+                }
+              </div>
+              <div class="step-label">Tags</div>
+            </div>
+
+            <!-- Step Connector -->
+            <div class="step-connector" [class.complete]="currentStep() > 3"></div>
+
+            <!-- Step 4: Location -->
+            <div
+              class="stepper-step"
+              [class.active]="currentStep() === 4"
+              [class.complete]="currentStep() > 4"
+              [class.clickable]="isStepClickable(4)"
+              (click)="goToStep(4)"
+            >
+              <div class="step-circle">
+                @if (currentStep() > 4) {
+                  <modus-wc-icon name="check" decorative size="sm"></modus-wc-icon>
+                } @else {
+                  <span class="step-number">4</span>
+                }
+              </div>
+              <div class="step-label">Site Address</div>
+            </div>
+
+            <!-- Step Connector -->
+            <div class="step-connector" [class.complete]="currentStep() > 4"></div>
+
+            <!-- Step 5: Contacts -->
+            <div
+              class="stepper-step"
+              [class.active]="currentStep() === 5"
+              [class.complete]="false"
+              [class.clickable]="isStepClickable(5)"
+              (click)="goToStep(5)"
+            >
+              <div class="step-circle">
+                <span class="step-number">5</span>
+              </div>
+              <div class="step-label">Contacts</div>
+            </div>
+          }
+
+          <!-- For "Connect Existing" mode: Show Integrations → Basics → Tags → Location → Contacts -->
+          @if (projectCreationMode() === 'existing') {
+            <!-- Step 1: Integrations -->
+            <div
+              class="stepper-step"
+              [class.active]="currentStep() === 1"
+              [class.complete]="currentStep() > 1"
+              [class.clickable]="isStepClickable(1)"
+              (click)="goToStep(1)"
+            >
+              <div class="step-circle">
+                @if (currentStep() > 1) {
+                  <modus-wc-icon name="check" decorative size="sm"></modus-wc-icon>
+                } @else {
+                  <span class="step-number">1</span>
+                }
+              </div>
+              <div class="step-label">Integrations</div>
+            </div>
+
+            <!-- Step Connector -->
+            <div class="step-connector" [class.complete]="currentStep() > 1"></div>
+
+            <!-- Step 2: Basics -->
+            <div
+              class="stepper-step"
+              [class.active]="currentStep() === 2"
+              [class.complete]="currentStep() > 2"
+              [class.clickable]="isStepClickable(2)"
+              (click)="goToStep(2)"
+            >
+              <div class="step-circle">
+                @if (currentStep() > 2) {
+                  <modus-wc-icon name="check" decorative size="sm"></modus-wc-icon>
+                } @else {
+                  <span class="step-number">2</span>
+                }
+              </div>
+              <div class="step-label">Basics</div>
+            </div>
+
+            <!-- Step Connector -->
+            <div class="step-connector" [class.complete]="currentStep() > 2"></div>
+
+            <!-- Step 3: Tags -->
+            <div
+              class="stepper-step"
+              [class.active]="currentStep() === 3"
+              [class.complete]="currentStep() > 3"
+              [class.clickable]="isStepClickable(3)"
+              (click)="goToStep(3)"
+            >
+              <div class="step-circle">
+                @if (currentStep() > 3) {
+                  <modus-wc-icon name="check" decorative size="sm"></modus-wc-icon>
+                } @else {
+                  <span class="step-number">3</span>
+                }
+              </div>
+              <div class="step-label">Tags</div>
+            </div>
+
+            <!-- Step Connector -->
+            <div class="step-connector" [class.complete]="currentStep() > 3"></div>
+
+            <!-- Step 4: Location -->
+            <div
+              class="stepper-step"
+              [class.active]="currentStep() === 4"
+              [class.complete]="currentStep() > 4"
+              [class.clickable]="isStepClickable(4)"
+              (click)="goToStep(4)"
+            >
+              <div class="step-circle">
+                @if (currentStep() > 4) {
+                  <modus-wc-icon name="check" decorative size="sm"></modus-wc-icon>
+                } @else {
+                  <span class="step-number">4</span>
+                }
+              </div>
+              <div class="step-label">Site Address</div>
+            </div>
+
+            <!-- Step Connector -->
+            <div class="step-connector" [class.complete]="currentStep() > 4"></div>
+
+            <!-- Step 5: Contacts -->
+            <div
+              class="stepper-step"
+              [class.active]="currentStep() === 5"
+              [class.complete]="false"
+              [class.clickable]="isStepClickable(5)"
+              (click)="goToStep(5)"
+            >
+              <div class="step-circle">
+                <span class="step-number">5</span>
+              </div>
+              <div class="step-label">Contacts</div>
+            </div>
+          }
         </div>
-        
-        <!-- Step Connector -->
-        <div class="step-connector" [class.complete]="currentStep() > 1"></div>
-        
-        <!-- Step 2: Basics -->
-        <div 
-          class="stepper-step" 
-          [class.active]="currentStep() === 2" 
-          [class.complete]="currentStep() > 2"
-          [class.clickable]="isStepClickable(2)"
-          (click)="goToStep(2)">
-          <div class="step-circle">
-            @if (currentStep() > 2) {
-              <modus-wc-icon name="check" decorative size="sm"></modus-wc-icon>
-            } @else {
-              <span class="step-number">2</span>
-            }
-          </div>
-          <div class="step-label">Basics</div>
-        </div>
-        
-        <!-- Step Connector -->
-        <div class="step-connector" [class.complete]="currentStep() > 2"></div>
-        
-        <!-- Step 3: Tags -->
-        <div 
-          class="stepper-step" 
-          [class.active]="currentStep() === 3" 
-          [class.complete]="currentStep() > 3"
-          [class.clickable]="isStepClickable(3)"
-          (click)="goToStep(3)">
-          <div class="step-circle">
-            @if (currentStep() > 3) {
-              <modus-wc-icon name="check" decorative size="sm"></modus-wc-icon>
-            } @else {
-              <span class="step-number">3</span>
-            }
-          </div>
-          <div class="step-label">Tags</div>
-        </div>
-        
-        <!-- Step Connector -->
-        <div class="step-connector" [class.complete]="currentStep() > 3"></div>
-        
-        <!-- Step 4: Location -->
-        <div 
-          class="stepper-step" 
-          [class.active]="currentStep() === 4" 
-          [class.complete]="currentStep() > 4"
-          [class.clickable]="isStepClickable(4)"
-          (click)="goToStep(4)">
-          <div class="step-circle">
-            @if (currentStep() > 4) {
-              <modus-wc-icon name="check" decorative size="sm"></modus-wc-icon>
-            } @else {
-              <span class="step-number">4</span>
-            }
-          </div>
-          <div class="step-label">Site Address</div>
-        </div>
-        
-        <!-- Step Connector -->
-        <div class="step-connector" [class.complete]="currentStep() > 4"></div>
-        
-        <!-- Step 5: Contacts -->
-        <div 
-          class="stepper-step" 
-          [class.active]="currentStep() === 5" 
-          [class.complete]="false"
-          [class.clickable]="isStepClickable(5)"
-          (click)="goToStep(5)">
-          <div class="step-circle">
-            <span class="step-number">5</span>
-          </div>
-          <div class="step-label">Contacts</div>
-        </div>
-      }
-      
-      <!-- For "Connect Existing" mode: Show Integrations → Basics → Tags → Location → Contacts -->
-      @if (projectCreationMode() === 'existing') {
-        <!-- Step 1: Integrations -->
-        <div 
-          class="stepper-step" 
-          [class.active]="currentStep() === 1" 
-          [class.complete]="currentStep() > 1"
-          [class.clickable]="isStepClickable(1)"
-          (click)="goToStep(1)">
-          <div class="step-circle">
-            @if (currentStep() > 1) {
-              <modus-wc-icon name="check" decorative size="sm"></modus-wc-icon>
-            } @else {
-              <span class="step-number">1</span>
-            }
-          </div>
-          <div class="step-label">Integrations</div>
-        </div>
-        
-        <!-- Step Connector -->
-        <div class="step-connector" [class.complete]="currentStep() > 1"></div>
-        
-        <!-- Step 2: Basics -->
-        <div 
-          class="stepper-step" 
-          [class.active]="currentStep() === 2" 
-          [class.complete]="currentStep() > 2"
-          [class.clickable]="isStepClickable(2)"
-          (click)="goToStep(2)">
-          <div class="step-circle">
-            @if (currentStep() > 2) {
-              <modus-wc-icon name="check" decorative size="sm"></modus-wc-icon>
-            } @else {
-              <span class="step-number">2</span>
-            }
-          </div>
-          <div class="step-label">Basics</div>
-        </div>
-        
-        <!-- Step Connector -->
-        <div class="step-connector" [class.complete]="currentStep() > 2"></div>
-        
-        <!-- Step 3: Tags -->
-        <div 
-          class="stepper-step" 
-          [class.active]="currentStep() === 3" 
-          [class.complete]="currentStep() > 3"
-          [class.clickable]="isStepClickable(3)"
-          (click)="goToStep(3)">
-          <div class="step-circle">
-            @if (currentStep() > 3) {
-              <modus-wc-icon name="check" decorative size="sm"></modus-wc-icon>
-            } @else {
-              <span class="step-number">3</span>
-            }
-          </div>
-          <div class="step-label">Tags</div>
-        </div>
-        
-        <!-- Step Connector -->
-        <div class="step-connector" [class.complete]="currentStep() > 3"></div>
-        
-        <!-- Step 4: Location -->
-        <div 
-          class="stepper-step" 
-          [class.active]="currentStep() === 4" 
-          [class.complete]="currentStep() > 4"
-          [class.clickable]="isStepClickable(4)"
-          (click)="goToStep(4)">
-          <div class="step-circle">
-            @if (currentStep() > 4) {
-              <modus-wc-icon name="check" decorative size="sm"></modus-wc-icon>
-            } @else {
-              <span class="step-number">4</span>
-            }
-          </div>
-          <div class="step-label">Site Address</div>
-        </div>
-        
-        <!-- Step Connector -->
-        <div class="step-connector" [class.complete]="currentStep() > 4"></div>
-        
-        <!-- Step 5: Contacts -->
-        <div 
-          class="stepper-step" 
-          [class.active]="currentStep() === 5" 
-          [class.complete]="false"
-          [class.clickable]="isStepClickable(5)"
-          (click)="goToStep(5)">
-          <div class="step-circle">
-            <span class="step-number">5</span>
-          </div>
-          <div class="step-label">Contacts</div>
-        </div>
-      }
-      </div>
       </div>
     }
   </div>
@@ -215,9 +225,7 @@
   <div class="wizard-content">
     <!-- Step 0: Project Type Selection -->
     @if (currentStep() === 0) {
-      <fabui-wizard-step0-selection
-        (modeSelected)="onStep0ModeSelected($event)">
-      </fabui-wizard-step0-selection>
+      <fabui-wizard-step0-selection (modeSelected)="onStep0ModeSelected($event)"> </fabui-wizard-step0-selection>
     }
 
     <!-- Step 1: Integrations -->
@@ -226,8 +234,10 @@
         [initialData]="getStep1InitialData()"
         [projectSightActive]="projectSightActive()"
         [isProjectSightDisabled]="isProjectSightCheckboxDisabled()"
+        [disabled]="projectCreated()"
         (valueChange)="onStep1ValueChange($event)"
-        (validityChange)="onStep1ValidityChange($event)">
+        (validityChange)="onStep1ValidityChange($event)"
+      >
       </fabui-wizard-step1-integrations>
     }
 
@@ -245,7 +255,8 @@
         (validityChange)="onStep2ValidityChange($event)"
         (colorChange)="onStep2ColorChange($event)"
         (photoChange)="onStep2PhotoChange($event)"
-        (generalContractorChange)="onStep2GeneralContractorChange($event)">
+        (generalContractorChange)="onStep2GeneralContractorChange($event)"
+      >
       </fabui-wizard-step2-basics>
     }
 
@@ -255,7 +266,8 @@
         [initialTags]="projectTags()"
         [availableTags]="availableTags()"
         (valueChange)="onStep3ValueChange($event)"
-        (validityChange)="onStep3ValidityChange($event)">
+        (validityChange)="onStep3ValidityChange($event)"
+      >
       </fabui-wizard-step3-tags>
     }
 
@@ -264,7 +276,8 @@
       <fabui-wizard-step4-location
         [initialData]="getStep4InitialData()"
         (valueChange)="onStep4ValueChange($event)"
-        (validityChange)="onStep4ValidityChange($event)">
+        (validityChange)="onStep4ValidityChange($event)"
+      >
       </fabui-wizard-step4-location>
     }
 
@@ -274,7 +287,8 @@
         [initialData]="getStep5InitialData()"
         [savedContacts]="savedContacts()"
         (valueChange)="onStep5ValueChange($event)"
-        (validityChange)="onStep5ValidityChange($event)">
+        (validityChange)="onStep5ValidityChange($event)"
+      >
       </fabui-wizard-step5-contacts>
     }
   </div>
@@ -283,50 +297,32 @@
   @if (currentStep() > 0) {
     <div class="wizard-actions">
       <!-- Cancel button on the left -->
-      <modus-wc-button
-        color="tertiary"
-        size="md"
-        variant="outlined"
-        (buttonClick)="cancel()">
-        Cancel
-      </modus-wc-button>
-      
+      <modus-wc-button color="tertiary" size="md" variant="outlined" (buttonClick)="cancel()"> Cancel </modus-wc-button>
+
       <!-- Back and Next buttons grouped on the right -->
       <div class="action-buttons-group">
         @if (canGoBack()) {
-          <modus-wc-button
-            color="secondary"
-            size="md"
-            variant="outlined"
-            (buttonClick)="previousStep()">
+          <modus-wc-button color="secondary" size="md" variant="outlined" (buttonClick)="previousStep()">
             Back
           </modus-wc-button>
         }
-        
+
         @if (isLastStep()) {
-          <modus-wc-button
-            color="primary"
-            size="md"
-            variant="fill"
-            (buttonClick)="createProject()">
+          <modus-wc-button color="primary" size="md" variant="fill" (buttonClick)="saveProject()">
             Save
           </modus-wc-button>
-        } @else if (currentStep() === 2) {
+        } @else if (currentStep() === 2 && !projectCreated()) {
           <modus-wc-button
             color="primary"
             size="md"
             variant="fill"
-            (buttonClick)="nextStep()">
+            [disabled]="isCreatingProject()"
+            (buttonClick)="createAndContinue()"
+          >
             Create & Continue
           </modus-wc-button>
         } @else {
-          <modus-wc-button
-            color="primary"
-            size="md"
-            variant="fill"
-            (buttonClick)="nextStep()">
-            Next
-          </modus-wc-button>
+          <modus-wc-button color="primary" size="md" variant="fill" (buttonClick)="nextStep()"> Next </modus-wc-button>
         }
       </div>
     </div>
@@ -334,32 +330,49 @@
 </div>
 
 <!-- Cancel Confirmation Modal -->
-<fabui-modal
-  [visible]="showCancelModal()"
-  title="Discard Changes?"
-  subtitle="You have unsaved changes that will be lost if you cancel."
-  width="500px"
-  (closed)="onModalClosed()">
-  
-  <div class="modal-warning-content">
-    <p>Are you sure you want to cancel? All the data you've filled in will be lost.</p>
-  </div>
+@if (projectCreated()) {
+  <fabui-modal
+    [visible]="showCancelModal()"
+    title="Leave Project Wizard?"
+    subtitle="Your project has already been saved."
+    width="500px"
+    (closed)="onModalClosed()"
+  >
+    <div class="modal-warning-content">
+      <p>
+        Project <strong>{{ newProject().name }}</strong> has been created.
+        Any additional changes made after the initial creation will not be saved.
+      </p>
+    </div>
 
-  <div footer class="modal-footer-actions">
-    <modus-wc-button
-      color="secondary"
-      size="md"
-      variant="outlined"
-      (buttonClick)="cancelCancel()">
-      Continue Editing
-    </modus-wc-button>
-    <modus-wc-button
-      color="danger"
-      size="md"
-      variant="fill"
-      (buttonClick)="confirmCancel()">
-      Discard Changes
-    </modus-wc-button>
-  </div>
-</fabui-modal>
+    <div footer class="modal-footer-actions">
+      <modus-wc-button color="secondary" size="md" variant="outlined" (buttonClick)="cancelCancel()">
+        Continue Editing
+      </modus-wc-button>
+      <modus-wc-button color="primary" size="md" variant="fill" (buttonClick)="confirmCancel()">
+        Leave
+      </modus-wc-button>
+    </div>
+  </fabui-modal>
+} @else {
+  <fabui-modal
+    [visible]="showCancelModal()"
+    title="Discard Changes?"
+    subtitle="You have unsaved changes that will be lost if you cancel."
+    width="500px"
+    (closed)="onModalClosed()"
+  >
+    <div class="modal-warning-content">
+      <p>Are you sure you want to cancel? All the data you've filled in will be lost.</p>
+    </div>
 
+    <div footer class="modal-footer-actions">
+      <modus-wc-button color="secondary" size="md" variant="outlined" (buttonClick)="cancelCancel()">
+        Continue Editing
+      </modus-wc-button>
+      <modus-wc-button color="danger" size="md" variant="fill" (buttonClick)="confirmCancel()">
+        Discard Changes
+      </modus-wc-button>
+    </div>
+  </fabui-modal>
+}

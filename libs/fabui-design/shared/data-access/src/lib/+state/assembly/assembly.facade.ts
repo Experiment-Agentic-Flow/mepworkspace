@@ -5,7 +5,7 @@
  * Following Mike Warden's Facade pattern for NgRx state management.
  */
 
-import { Injectable, signal } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import { Actions, ofType } from '@ngrx/effects';
 import { select, Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
@@ -23,6 +23,7 @@ import {
 } from '../../models/assembly.model';
 import * as AssemblyActions from './assembly.actions';
 import { assemblyQuery } from './assembly.selectors';
+import { ViewerStateMachineService } from '../../services/viewer/viewer-state-machine.service';
 
 @Injectable({ providedIn: 'root' })
 export class AssemblyFacade {
@@ -80,6 +81,8 @@ export class AssemblyFacade {
 
   public readonly createAssemblySuccess$: Observable<{ result: AssemblyCreateResult }>;
   public readonly createAssemblyFailure$: Observable<{ error: string }>;
+  public readonly updateAssemblySuccess$: Observable<{ assembly: IFabItem; previousId?: string }>;
+  public readonly updateAssemblyFailure$: Observable<{ error: string }>;
   public readonly deleteAssemblySuccess$: Observable<{ assemblyId: string }>;
   public readonly createWorkPackageSuccess$: Observable<{ workPackage: IFabItem }>;
   public readonly createWorkPackageFailure$: Observable<{ error: string }>;
@@ -95,6 +98,9 @@ export class AssemblyFacade {
   public readonly showDimensions = signal<boolean>(true);
   public readonly showPieceNumbers = signal<boolean>(true);
 
+  /** Viewer state machine — the single source of truth for viewer mode. */
+  public readonly viewerStateMachine = inject(ViewerStateMachineService);
+
   constructor(
     private store: Store,
     private actions$: Actions
@@ -108,80 +114,44 @@ export class AssemblyFacade {
     this.activeAssembly$ = this.store.pipe(select(assemblyQuery.selectActiveAssembly));
     this.assemblyCount$ = this.store.pipe(select(assemblyQuery.selectAssemblyCount));
 
-    this.selectedElementIds$ = this.store.pipe(
-      select(assemblyQuery.selectSelectedElementIds)
-    );
-    this.hasSelectedElements$ = this.store.pipe(
-      select(assemblyQuery.selectHasSelectedElements)
-    );
-    this.selectedElementCount$ = this.store.pipe(
-      select(assemblyQuery.selectSelectedElementCount)
-    );
+    this.selectedElementIds$ = this.store.pipe(select(assemblyQuery.selectSelectedElementIds));
+    this.hasSelectedElements$ = this.store.pipe(select(assemblyQuery.selectHasSelectedElements));
+    this.selectedElementCount$ = this.store.pipe(select(assemblyQuery.selectSelectedElementCount));
 
     this.currentPreview$ = this.store.pipe(select(assemblyQuery.selectCurrentPreview));
     this.previewLoading$ = this.store.pipe(select(assemblyQuery.selectPreviewLoading));
 
     this.suggestions$ = this.store.pipe(select(assemblyQuery.selectSuggestions));
-    this.suggestionsLoading$ = this.store.pipe(
-      select(assemblyQuery.selectSuggestionsLoading)
-    );
+    this.suggestionsLoading$ = this.store.pipe(select(assemblyQuery.selectSuggestionsLoading));
 
     this.viewMode$ = this.store.pipe(select(assemblyQuery.selectViewMode));
     this.panelType$ = this.store.pipe(select(assemblyQuery.selectPanelType));
-    this.pendingAssemblyName$ = this.store.pipe(
-      select(assemblyQuery.selectPendingAssemblyName)
-    );
+    this.pendingAssemblyName$ = this.store.pipe(select(assemblyQuery.selectPendingAssemblyName));
 
-    this.highlightedAssemblyId$ = this.store.pipe(
-      select(assemblyQuery.selectHighlightedAssemblyId)
-    );
+    this.highlightedAssemblyId$ = this.store.pipe(select(assemblyQuery.selectHighlightedAssemblyId));
     this.highlightColor$ = this.store.pipe(select(assemblyQuery.selectHighlightColor));
-    this.isolatedAssemblyId$ = this.store.pipe(
-      select(assemblyQuery.selectIsolatedAssemblyId)
-    );
+    this.isolatedAssemblyId$ = this.store.pipe(select(assemblyQuery.selectIsolatedAssemblyId));
 
     this.loading$ = this.store.pipe(select(assemblyQuery.selectLoading));
     this.error$ = this.store.pipe(select(assemblyQuery.selectError));
 
     this.canCreateAssembly$ = this.store.pipe(select(assemblyQuery.selectCanCreateAssembly));
-    this.assemblyStatusCounts$ = this.store.pipe(
-      select(assemblyQuery.selectAssemblyStatusCounts)
-    );
-    this.usedAssemblyColors$ = this.store.pipe(
-      select(assemblyQuery.selectUsedAssemblyColors)
-    );
-    this.usedWorkPackageColors$ = this.store.pipe(
-      select(assemblyQuery.selectUsedWorkPackageColors)
-    );
-    this.allLoosePartElementIds$ = this.store.pipe(
-      select(assemblyQuery.selectAllLoosePartElementIds)
-    );
-    this.loosePartToWorkPackageMap$ = this.store.pipe(
-      select(assemblyQuery.selectLoosePartToWorkPackageMap)
-    );
+    this.assemblyStatusCounts$ = this.store.pipe(select(assemblyQuery.selectAssemblyStatusCounts));
+    this.usedAssemblyColors$ = this.store.pipe(select(assemblyQuery.selectUsedAssemblyColors));
+    this.usedWorkPackageColors$ = this.store.pipe(select(assemblyQuery.selectUsedWorkPackageColors));
+    this.allLoosePartElementIds$ = this.store.pipe(select(assemblyQuery.selectAllLoosePartElementIds));
+    this.loosePartToWorkPackageMap$ = this.store.pipe(select(assemblyQuery.selectLoosePartToWorkPackageMap));
 
     // Action streams
-    this.createAssemblySuccess$ = this.actions$.pipe(
-      ofType(AssemblyActions.createAssemblySuccess)
-    );
-    this.createAssemblyFailure$ = this.actions$.pipe(
-      ofType(AssemblyActions.createAssemblyFailure)
-    );
-    this.deleteAssemblySuccess$ = this.actions$.pipe(
-      ofType(AssemblyActions.deleteAssemblySuccess)
-    );
-    this.createWorkPackageSuccess$ = this.actions$.pipe(
-      ofType(AssemblyActions.createWorkPackageSuccess)
-    );
-    this.createWorkPackageFailure$ = this.actions$.pipe(
-      ofType(AssemblyActions.createWorkPackageFailure)
-    );
-    this.updateWorkPackageSuccess$ = this.actions$.pipe(
-      ofType(AssemblyActions.updateWorkPackageSuccess)
-    );
-    this.deleteWorkPackageSuccess$ = this.actions$.pipe(
-      ofType(AssemblyActions.deleteWorkPackageSuccess)
-    );
+    this.createAssemblySuccess$ = this.actions$.pipe(ofType(AssemblyActions.createAssemblySuccess));
+    this.createAssemblyFailure$ = this.actions$.pipe(ofType(AssemblyActions.createAssemblyFailure));
+    this.updateAssemblySuccess$ = this.actions$.pipe(ofType(AssemblyActions.updateAssemblySuccess));
+    this.updateAssemblyFailure$ = this.actions$.pipe(ofType(AssemblyActions.updateAssemblyFailure));
+    this.deleteAssemblySuccess$ = this.actions$.pipe(ofType(AssemblyActions.deleteAssemblySuccess));
+    this.createWorkPackageSuccess$ = this.actions$.pipe(ofType(AssemblyActions.createWorkPackageSuccess));
+    this.createWorkPackageFailure$ = this.actions$.pipe(ofType(AssemblyActions.createWorkPackageFailure));
+    this.updateWorkPackageSuccess$ = this.actions$.pipe(ofType(AssemblyActions.updateWorkPackageSuccess));
+    this.deleteWorkPackageSuccess$ = this.actions$.pipe(ofType(AssemblyActions.deleteWorkPackageSuccess));
   }
 
   // ============================================
@@ -259,14 +229,8 @@ export class AssemblyFacade {
   // PREVIEW
   // ============================================
 
-  public generateAssemblyPreview(
-    elementIds: string[],
-    modelId: string,
-    domain: DomainType
-  ): void {
-    this.store.dispatch(
-      AssemblyActions.generateAssemblyPreview({ elementIds, modelId, domain })
-    );
+  public generateAssemblyPreview(elementIds: string[], modelId: string, domain: DomainType): void {
+    this.store.dispatch(AssemblyActions.generateAssemblyPreview({ elementIds, modelId, domain }));
   }
 
   public clearAssemblyPreview(): void {
@@ -329,6 +293,7 @@ export class AssemblyFacade {
   // UI STATE
   // ============================================
 
+  /** @deprecated Use viewerStateMachine transitions instead. */
   public setViewMode(mode: AssemblyActions.AssemblyViewMode): void {
     this.store.dispatch(AssemblyActions.setAssemblyViewMode({ mode }));
   }
@@ -350,9 +315,7 @@ export class AssemblyFacade {
   // ============================================
 
   public assignAssemblyToWorkPackage(assemblyId: string, workPackageId: string): void {
-    this.store.dispatch(
-      AssemblyActions.assignAssemblyToWorkPackage({ assemblyId, workPackageId })
-    );
+    this.store.dispatch(AssemblyActions.assignAssemblyToWorkPackage({ assemblyId, workPackageId }));
   }
 
   public removeAssemblyFromWorkPackage(assemblyId: string): void {
@@ -361,6 +324,16 @@ export class AssemblyFacade {
 
   public createWorkPackage(request: WorkPackageCreateRequest): void {
     this.store.dispatch(AssemblyActions.createWorkPackage({ request }));
+  }
+
+  /**
+   * Silently add a fully-formed work package to the store.
+   * Unlike createWorkPackage, this does NOT trigger createWorkPackageSuccess$
+   * subscriptions, avoiding viewer cleanup side effects during the
+   * "Create + Add 3D" flow.
+   */
+  public importExternalWorkPackage(wp: IFabItem): void {
+    this.store.dispatch(AssemblyActions.importExternalWorkPackage({ workPackage: wp }));
   }
 
   public updateWorkPackage(request: WorkPackageUpdateRequest): void {
@@ -462,4 +435,3 @@ export class AssemblyFacade {
     this.setEditingMode(false);
   }
 }
-

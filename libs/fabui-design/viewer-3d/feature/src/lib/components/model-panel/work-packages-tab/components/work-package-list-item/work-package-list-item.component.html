@@ -2,13 +2,12 @@
   class="wp-item"
   [class.active]="isActive()"
   [class.focused]="isFocused()"
-  (click)="onItemClick()">
-
+  [class.highlighted]="isHighlighted()"
+  [class.disabled]="disabled()"
+  (click)="onItemClick()"
+>
   <!-- Color indicator -->
-  <div
-    class="color-indicator"
-    [style.background-color]="workPackage().workPackageColor || '#6a6e79'">
-  </div>
+  <div class="color-indicator" [style.background-color]="workPackage().workPackageColor || '#6a6e79'"></div>
 
   <!-- WP info -->
   <div class="wp-info">
@@ -27,38 +26,140 @@
     </div>
   </div>
 
-  <!-- Actions (show on hover) -->
-  <div class="wp-actions">
-    <modus-wc-button
-      variant="borderless"
-      color="tertiary"
-      size="xs"
-      icon-only
-      aria-label="Edit work package"
-      title="Edit work package"
-      (buttonClick)="onEdit($event)">
-      <modus-wc-icon name="pencil" decorative size="sm"></modus-wc-icon>
-    </modus-wc-button>
-    <modus-wc-button
-      variant="borderless"
-      color="danger"
-      size="xs"
-      icon-only
-      aria-label="Delete work package"
-      title="Delete work package"
-      (buttonClick)="onDeleteClick($event)">
-      <modus-wc-icon name="delete" decorative size="sm"></modus-wc-icon>
-    </modus-wc-button>
-  </div>
+  <!-- Actions (show on hover, only when showActions is true and not disabled) -->
+  @if (showActions() && !disabled() && !(showInlineAssemblyForm() && isFocused())) {
+    <div class="wp-actions" (click)="$event.stopPropagation()">
+      <modus-wc-button
+        variant="borderless"
+        color="tertiary"
+        size="xs"
+        icon-only
+        aria-label="Open in Focus page"
+        title="Open in Focus page"
+        (buttonClick)="onOpenInFocus($event)"
+      >
+        <modus-wc-icon name="expand" decorative size="sm"></modus-wc-icon>
+      </modus-wc-button>
+      <modus-wc-button
+        variant="borderless"
+        color="tertiary"
+        size="xs"
+        icon-only
+        aria-label="Edit work package"
+        title="Edit work package"
+        (buttonClick)="onEdit($event)"
+      >
+        <modus-wc-icon name="pencil" decorative size="sm"></modus-wc-icon>
+      </modus-wc-button>
+      <modus-wc-button
+        variant="borderless"
+        color="danger"
+        size="xs"
+        icon-only
+        aria-label="Delete work package"
+        title="Delete work package"
+        (buttonClick)="onDeleteClick($event)"
+      >
+        <modus-wc-icon name="delete" decorative size="sm"></modus-wc-icon>
+      </modus-wc-button>
+    </div>
+  }
 </div>
 
+<!-- Expanded assemblies section (shown when isFocused=true, e.g. on the Focus page) -->
+@if (isFocused()) {
+  <div class="wp-assemblies-section">
+    @if (showInlineAssemblyForm()) {
+      <div class="creation-mode-header">
+        <span class="creation-mode-title">{{
+          assemblyFormEditingAssembly() ? 'Editing Assembly' : 'Creating Assembly'
+        }}</span>
+      </div>
+      <fabui-assembly-form
+        [selectedCount]="assemblyFormSelectedCount()"
+        [selectedElementIds]="assemblyFormSelectedElementIds()"
+        [loosePartToWpMap]="assemblyFormLoosePartToWpMap()"
+        [workPackages]="assemblyFormWorkPackages()"
+        [allAssemblies]="allAssemblies()"
+        [loading]="assemblyFormLoading()"
+        [editingAssembly]="assemblyFormEditingAssembly()"
+        (formSubmitted)="assemblyFormSubmitted.emit($event)"
+        (cancelRequested)="assemblyFormCancelRequested.emit()"
+      >
+      </fabui-assembly-form>
+    } @else {
+      @if (containedAssemblies().length > 0) {
+        <div class="wp-assemblies-list">
+          @for (assembly of containedAssemblies(); track assembly.id) {
+            <fabui-assembly-list-item
+              [assembly]="assembly"
+              [isActive]="!looseComponentsActive() && assemblySubFocusId() === assembly.id"
+              [showDeleteAction]="false"
+              [showOpenInFocusAction]="true"
+              (itemClicked)="onAssemblyClicked($event)"
+              (openInFocusRequested)="onAssemblyOpenInFocus($event)"
+              (editRequested)="onAssemblyEdit($event)"
+            >
+            </fabui-assembly-list-item>
+          }
+        </div>
+      } @else {
+        <div class="wp-assemblies-empty">
+          <span class="empty-label">No assemblies yet</span>
+        </div>
+      }
+      @if (looseRowVisible()) {
+        <div
+          class="loose-components-card"
+          [class.active]="looseComponentsActive()"
+          (click)="onLooseCardClick($event)"
+        >
+          <div class="color-indicator" [style.background-color]="looseComponentsColor"></div>
+          <div class="loose-info">
+            <div class="loose-name">Loose Components</div>
+            <div class="loose-meta">
+              <modus-wc-icon name="layer" decorative size="sm"></modus-wc-icon>
+              {{ loosePartCount() }} parts
+            </div>
+          </div>
+          @if (allowFabricationCreate()) {
+            <button
+              class="create-from-loose-btn"
+              type="button"
+              title="Create assembly from loose components"
+              aria-label="Create assembly from loose components"
+              (click)="onCreateAssemblyFromLoose(); $event.stopPropagation()"
+            >
+              <modus-wc-icon name="move_last_right" decorative size="sm"></modus-wc-icon>
+            </button>
+          }
+        </div>
+      }
+      @if (allowFabricationCreate()) {
+        <div class="wp-assemblies-footer">
+          <modus-wc-button
+            variant="outlined"
+            color="primary"
+            size="sm"
+            (buttonClick)="onCreateAssembly()"
+          >
+            <modus-wc-icon name="add" decorative size="sm"></modus-wc-icon>
+            Assembly
+          </modus-wc-button>
+        </div>
+      }
+    }
+  </div>
+}
+
 <!-- Delete confirmation modal -->
-<modus-wc-modal
-  [attr.modal-id]="'delete-wp-' + workPackage().id"
-  (close)="onDeleteModalClose()">
+<modus-wc-modal [attr.modal-id]="'delete-wp-' + workPackage().id" (close)="onDeleteModalClose()">
   <span slot="header">Delete Work Package</span>
   <div slot="content">
-    <p>Are you sure you want to delete <strong>{{ workPackage().name }}</strong>?</p>
+    <p>
+      Are you sure you want to delete <strong>{{ workPackage().name }}</strong
+      >?
+    </p>
     <p class="delete-warning">
       All {{ assemblyCount() }} assemblies will become unassigned.
       @if (loosePartCount() > 0) {
@@ -67,18 +168,10 @@
     </p>
   </div>
   <div slot="footer" class="modal-footer">
-    <modus-wc-button
-      color="secondary"
-      variant="outlined"
-      size="md"
-      (buttonClick)="onDeleteCancel()">
+    <modus-wc-button color="secondary" variant="outlined" size="md" (buttonClick)="onDeleteCancel()">
       Cancel
     </modus-wc-button>
-    <modus-wc-button
-      color="danger"
-      variant="filled"
-      size="md"
-      (buttonClick)="onDeleteConfirm()">
+    <modus-wc-button color="danger" variant="filled" size="md" (buttonClick)="onDeleteConfirm()">
       Delete
     </modus-wc-button>
   </div>

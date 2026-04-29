@@ -1,7 +1,7 @@
 <div class="wizard-step-content">
   <h3 class="section-title">Site Address</h3>
   <p class="section-description">Specify the site's address</p>
-  
+
   <div class="form-columns">
     <!-- Left Column -->
     <div class="form-column form-column-left">
@@ -12,7 +12,8 @@
             label="Address Line 1"
             placeholder="Street address"
             [value]="form.get('addressLine1')?.value || ''"
-            (valueChange)="onFieldChange('addressLine1', $event)">
+            (valueChange)="onFieldChange('addressLine1', $event)"
+          >
           </modus-wc-text-input>
         </div>
 
@@ -22,7 +23,8 @@
             label="Address Line 2"
             placeholder="Apartment, suite, unit, building, floor, etc."
             [value]="form.get('addressLine2')?.value || ''"
-            (valueChange)="onFieldChange('addressLine2', $event)">
+            (valueChange)="onFieldChange('addressLine2', $event)"
+          >
           </modus-wc-text-input>
         </div>
       </div>
@@ -37,7 +39,8 @@
             label="City"
             placeholder="City"
             [value]="form.get('city')?.value || ''"
-            (valueChange)="onFieldChange('city', $event)">
+            (valueChange)="onFieldChange('city', $event)"
+          >
           </modus-wc-text-input>
         </div>
 
@@ -47,7 +50,8 @@
             label="State / Province"
             placeholder="State or Province"
             [value]="form.get('state')?.value || ''"
-            (valueChange)="onFieldChange('state', $event)">
+            (valueChange)="onFieldChange('state', $event)"
+          >
           </modus-wc-text-input>
         </div>
 
@@ -57,7 +61,8 @@
             label="ZIP / Postal Code"
             placeholder="ZIP or Postal Code"
             [value]="form.get('postalCode')?.value || ''"
-            (valueChange)="onFieldChange('postalCode', $event)">
+            (valueChange)="onFieldChange('postalCode', $event)"
+          >
           </modus-wc-text-input>
         </div>
       </div>

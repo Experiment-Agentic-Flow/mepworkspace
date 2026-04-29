@@ -9,7 +9,7 @@ import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-a
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { ManageProjectComponent } from '@hcworkspace/shared/platform/projects/feature';
-import { ProjectResponse, ProjectStatus } from '@hcworkspace/shared/platform/projects/model';
+import { Project, ProjectStatus } from '@hcworkspace/shared/platform/projects/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
@@ -58,7 +58,7 @@ describe('SetProjectComponent', () => {
         { provide: ProjectsFacade, useValue: projectsFacade },
         { provide: EstimatesFacade, useValue: estimatesFacade },
         { provide: Router, useValue: router },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -107,7 +107,7 @@ describe('SetProjectComponent', () => {
           id: 'project-id-2',
           name: 'project-name-2',
         },
-      ] as ProjectResponse[];
+      ] as Project[];
       projectsFacade.allUserProjects$ = of(projectsList);
 
       createComponent();
@@ -139,7 +139,7 @@ describe('SetProjectComponent', () => {
           id: 'project-id-2',
           name: 'project-name-2',
         },
-      ] as ProjectResponse[];
+      ] as Project[];
       projectsFacade.allUserProjects$ = of(projectsList);
 
       createComponent();
@@ -156,7 +156,7 @@ describe('SetProjectComponent', () => {
           id: 'project-id-1-1',
           name: 'project-name-1-1',
         },
-      ] as ProjectResponse[]);
+      ] as Project[]);
     });
   });
 

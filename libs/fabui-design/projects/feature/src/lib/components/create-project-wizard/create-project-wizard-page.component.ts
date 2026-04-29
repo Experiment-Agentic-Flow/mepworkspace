@@ -1,4 +1,4 @@
-import { Component, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ViewChild } from '@angular/core';
 import { CreateProjectWizardComponent } from './create-project-wizard.component';
 import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
 import { Observable } from 'rxjs';
@@ -12,6 +12,7 @@ import { UrlTree } from '@angular/router';
   standalone: true,
   imports: [CreateProjectWizardComponent],
   templateUrl: './create-project-wizard-page.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CreateProjectWizardPageComponent implements CanComponentDeactivate {
   @ViewChild(CreateProjectWizardComponent) wizardComponent!: CreateProjectWizardComponent;
@@ -24,4 +25,3 @@ export class CreateProjectWizardPageComponent implements CanComponentDeactivate 
     return true;
   }
 }
-

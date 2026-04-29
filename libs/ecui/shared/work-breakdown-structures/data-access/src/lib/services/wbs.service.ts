@@ -43,7 +43,11 @@ export class WbsService extends CrudService {
   // // there is no intersect record yet for a given estimateId+wbsItemID, the service should add instead of update
   // updateWbsEstimateIntersects(records: WbsEstimateIntersectDto[]): Observable<WbsEstimateIntersectDto[]> {
   //   return this.postRequest<WbsEstimateIntersectDto[]>('addweis', records);
-  // }  
+  // }
+
+  batchAdd(wbsItems: WbsItemDto[]): Observable<WbsItemDto[]> {
+    return this.postRequest<WbsItemDto[]>('batchadd', wbsItems);
+  }
 
   addOrUpdateWbsEstimateIntersects(records: WbsEstimateIntersectDto[]): Observable<WbsEstimateIntersectDto[]> {
     return this.postRequest<WbsEstimateIntersectDto[]>('addweis', records);

@@ -2,10 +2,7 @@
   <div class="project-header">
     <h4 class="project-name">{{ projectName() }}</h4>
     @if (showPriorityBadge()) {
-      <fabui-label-badge
-        [label]="priority() | titlecase"
-        [color]="getPriorityColor()"
-        variant="outlined">
+      <fabui-label-badge [label]="priority() | titlecase" [color]="getPriorityColor()" variant="outlined">
       </fabui-label-badge>
     }
   </div>

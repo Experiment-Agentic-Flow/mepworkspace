@@ -286,7 +286,7 @@ describe('CreateCustomItemDetailComponent', () => {
       const editedDescription = 'description';
       component.takeoffForm.controls.description.setValue(editedDescription);
 
-      expect(customItemExistsSpy).toHaveBeenCalledWith('_', estimateId, editedDescription, '1x2x3');
+      expect(customItemExistsSpy).toHaveBeenCalledWith(estimateId, editedDescription, '1x2x3');
     });
 
     describe('Error Message', () => {

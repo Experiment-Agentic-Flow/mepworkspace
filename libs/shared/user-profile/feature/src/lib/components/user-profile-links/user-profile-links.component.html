@@ -1,0 +1,23 @@
+<div class="profile-links" *transloco="let t; read: 'userProfile'">
+  <button id="myProfile" class="profile-menu-item-button" data-test="my-profile-button" (click)="myProfile()">
+    <i class="modus-icons" aria-hidden="true">info</i>
+    {{ t('links.myProfile') }}
+  </button>
+  <button id="myProducts" class="profile-menu-item-button" data-test="my-products-button" (click)="myProducts()">
+    <i class="modus-icons" aria-hidden="true">home</i>
+    {{ t('links.myProducts') }}
+  </button>
+  <button id="theNetwork" class="profile-menu-item-button" data-test="the-network-button" (click)="theNetwork()">
+    <i class="modus-icons" aria-hidden="true">info</i>
+    {{ t('links.network') }}
+  </button>
+  <button
+    id="supportCenter"
+    class="profile-menu-item-button"
+    data-test="support-center-button"
+    (click)="supportCenter()"
+  >
+    <i class="modus-icons" aria-hidden="true">bar_graph_line</i>
+    {{ t('links.supportCenter') }}
+  </button>
+</div>

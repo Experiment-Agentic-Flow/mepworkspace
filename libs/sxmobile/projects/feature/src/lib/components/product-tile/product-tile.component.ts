@@ -25,11 +25,11 @@ export class ProductTileComponent implements OnInit, OnDestroy {
   isProductImageLoaded = false;
 
   constructor(
-    private projectsFacade: SxmobileProjectsFacade,
-    private quickListFacade: SxmobileQuickListFacade,
-    private popupControlService: PopupControlService,
-    private customToastControlService: CustomToastControlService,
-    private router: Router
+    private readonly projectsFacade: SxmobileProjectsFacade,
+    private readonly quickListFacade: SxmobileQuickListFacade,
+    private readonly popupControlService: PopupControlService,
+    private readonly customToastControlService: CustomToastControlService,
+    private readonly router: Router
   ) {}
 
   ngOnInit() {

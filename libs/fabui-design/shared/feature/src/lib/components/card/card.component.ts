@@ -1,8 +1,25 @@
-import { Component, input, output, signal, HostListener, ElementRef, ViewChild, AfterViewInit, OnDestroy } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  input,
+  output,
+  signal,
+  HostListener,
+  ElementRef,
+  ViewChild,
+  AfterViewInit,
+  OnDestroy,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ICard } from '@hcworkspace/fabui-design/shared/data-access';
-import { formatDateShortMonth } from '@hcworkspace/fabui-design/shared/util';
-import { ModusWcBadgeComponent, ModusWcProgressComponent, ModusWcButtonComponent, ModusWcIconComponent, ModusWcChipComponent } from '@hcworkspace/fabui-design/ui-components';
+import { formatDateShortMonth, getTextColor } from '@hcworkspace/fabui-design/shared/util';
+import {
+  ModusWcBadgeComponent,
+  ModusWcProgressComponent,
+  ModusWcButtonComponent,
+  ModusWcIconComponent,
+  ModusWcChipComponent,
+} from '@hcworkspace/fabui-design/ui-components';
 import { DxDataGridModule } from 'devextreme-angular';
 
 /**
@@ -20,7 +37,16 @@ export interface ProjectSummary {
   standalone: true,
   templateUrl: './card.component.html',
   styleUrls: ['./card.component.scss'],
-  imports: [CommonModule, ModusWcBadgeComponent, ModusWcProgressComponent, ModusWcButtonComponent, ModusWcIconComponent, ModusWcChipComponent, DxDataGridModule],
+  imports: [
+    CommonModule,
+    ModusWcBadgeComponent,
+    ModusWcProgressComponent,
+    ModusWcButtonComponent,
+    ModusWcIconComponent,
+    ModusWcChipComponent,
+    DxDataGridModule,
+  ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CardComponent implements AfterViewInit, OnDestroy {
   cards = input<ICard[]>([]);
@@ -39,7 +65,7 @@ export class CardComponent implements AfterViewInit, OnDestroy {
   openDropdownCardId = signal<string | null>(null);
 
   @ViewChild('dropdownContainer', { static: false }) dropdownContainer?: ElementRef<HTMLDivElement>;
-  
+
   private hoverTimeout?: ReturnType<typeof setTimeout>;
 
   // Format date using browser's locale settings
@@ -74,7 +100,7 @@ export class CardComponent implements AfterViewInit, OnDestroy {
   onDocumentClick(event: MouseEvent): void {
     if (this.openDropdownCardId()) {
       const target = event.target as HTMLElement;
-      
+
       // Check if click is on the quick view button for the open dropdown
       const quickViewBtn = target.closest('.card-quick-view-btn');
       if (quickViewBtn) {
@@ -84,12 +110,12 @@ export class CardComponent implements AfterViewInit, OnDestroy {
           return;
         }
       }
-      
+
       // Check if click is inside the dropdown
       if (this.dropdownContainer?.nativeElement.contains(target)) {
         return;
       }
-      
+
       // Click outside - close dropdown
       this.closeDropdown();
     }
@@ -125,12 +151,14 @@ export class CardComponent implements AfterViewInit, OnDestroy {
       this.hoverTimeout = setTimeout(() => {
         // Check if mouse is still not over button or dropdown
         const cardElement = document.querySelector(`[data-project-id="${card.id}"]`) as HTMLElement;
-        const dropdown = this.dropdownContainer?.nativeElement.querySelector(`[data-dropdown-for="${card.id}"]`) as HTMLElement;
+        const dropdown = this.dropdownContainer?.nativeElement.querySelector(
+          `[data-dropdown-for="${card.id}"]`
+        ) as HTMLElement;
         if (cardElement && dropdown) {
           const quickViewBtn = cardElement.querySelector('.card-quick-view-btn') as HTMLElement;
           const btnRect = quickViewBtn?.getBoundingClientRect();
           const dropdownRect = dropdown.getBoundingClientRect();
-          
+
           // Get current mouse position (if available from last mouse move)
           // If we can't determine mouse position, close the dropdown
           this.closeDropdown();
@@ -203,7 +231,7 @@ export class CardComponent implements AfterViewInit, OnDestroy {
 
   onQuickViewClick(event: Event, card: ICard): void {
     event.stopPropagation(); // Prevent card click from firing
-    
+
     // Toggle dropdown for this card
     if (this.openDropdownCardId() === card.id) {
       // Same card - close dropdown
@@ -237,7 +265,9 @@ export class CardComponent implements AfterViewInit, OnDestroy {
     const quickViewBtn = cardElement.querySelector('.card-quick-view-btn') as HTMLElement;
     if (!quickViewBtn) return;
 
-    const dropdown = this.dropdownContainer.nativeElement.querySelector(`[data-dropdown-for="${cardId}"]`) as HTMLElement;
+    const dropdown = this.dropdownContainer.nativeElement.querySelector(
+      `[data-dropdown-for="${cardId}"]`
+    ) as HTMLElement;
     if (!dropdown) return;
 
     // Keep dropdown in container but position it fixed relative to button
@@ -248,31 +278,31 @@ export class CardComponent implements AfterViewInit, OnDestroy {
 
     // Find the scrollable-content container
     const scrollableContent = cardElement.closest('.scrollable-content') as HTMLElement;
-    
+
     // Get button position
     const btnRect = quickViewBtn.getBoundingClientRect();
-    
+
     // Reset positioning to calculate properly
     dropdown.style.position = 'fixed';
     dropdown.style.top = 'auto';
     dropdown.style.left = 'auto';
     dropdown.style.right = 'auto';
     dropdown.style.bottom = 'auto';
-    
+
     // Force a reflow to get accurate dimensions
     dropdown.style.visibility = 'hidden';
     dropdown.style.display = 'block';
-    
+
     const dropdownRect = dropdown.getBoundingClientRect();
     const viewportWidth = window.innerWidth;
     const viewportHeight = window.innerHeight;
-    
+
     // Get scrollable container boundaries if it exists
     let containerTop = 0;
     let containerBottom = viewportHeight;
     let containerLeft = 0;
     let containerRight = viewportWidth;
-    
+
     if (scrollableContent) {
       const containerRect = scrollableContent.getBoundingClientRect();
       containerTop = containerRect.top;
@@ -280,11 +310,11 @@ export class CardComponent implements AfterViewInit, OnDestroy {
       containerLeft = containerRect.left;
       containerRight = containerRect.right;
     }
-    
+
     // Calculate initial position (below button, left-aligned)
     let top = btnRect.bottom + 4;
     let left = btnRect.left;
-    
+
     // Check if dropdown would overflow container bottom
     if (top + dropdownRect.height > containerBottom) {
       // Try positioning above button
@@ -300,12 +330,12 @@ export class CardComponent implements AfterViewInit, OnDestroy {
         }
       }
     }
-    
+
     // Check if dropdown would overflow container top
     if (top < containerTop) {
       top = containerTop + 8;
     }
-    
+
     // Check right edge - ensure dropdown doesn't go beyond viewport or container
     const maxRight = Math.min(viewportWidth, containerRight);
     if (left + dropdownRect.width > maxRight) {
@@ -321,18 +351,20 @@ export class CardComponent implements AfterViewInit, OnDestroy {
         left = minLeft;
       }
     }
-    
+
     // Check left edge (container)
     if (left < containerLeft) {
       left = containerLeft + 8;
     }
-    
+
     // Apply positioning
     dropdown.style.top = `${top}px`;
     dropdown.style.left = `${left}px`;
     dropdown.style.zIndex = '10050';
     dropdown.style.visibility = 'visible';
   }
+
+  getTextColor = getTextColor;
 
   getProjectSummary(cardId: string): ProjectSummary {
     const summary = this.projectSummaries()[cardId];

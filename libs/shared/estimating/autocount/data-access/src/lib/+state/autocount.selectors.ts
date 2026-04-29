@@ -128,3 +128,7 @@ export const getPendingMissedSymbolsData = createSelector(getAutocountState, (st
 export const getPendingAIDetections = createSelector(getAutocountState, (state) => state.pendingAIDetections);
 
 export const getDoneAIDetections = createSelector(getAutocountState, (state) => state.doneAIDetections);
+
+export const getAISymbols = createSelector(getAutocountState, (state) => state.AISymbols);
+
+export const getAISymbolCategories = createSelector(getAutocountState, (state) => state.AISymbolCategories);

@@ -1,6 +1,7 @@
 import { LocaleId } from "./localeid";
 
-  describe("Locale", () => {
+describe('LocaleId', () => {
+  describe('constructor', () => {
     it('should assign scripts and region based on the LocaleId ', () => {
 
       const localeId = new LocaleId('nl');
@@ -24,3 +25,4 @@ import { LocaleId } from "./localeid";
       expect(localeId5.region).toBe('US');
     });
   });
+});

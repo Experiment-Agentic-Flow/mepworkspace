@@ -24,7 +24,8 @@
       "executor": "@nx/jest:jest",
       "options": {
         "main": "libs/shared/platform/mep-authenticate/data-access/src/test.ts",
-        "jestConfig": "libs/shared/platform/mep-authenticate/data-access/jest.config.ts"
+        "jestConfig": "libs/shared/platform/mep-authenticate/data-access/jest.config.ts",
+        "tsConfig": "libs/shared/platform/mep-authenticate/data-access/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-platform-mep-authenticate-data-access"]
     }

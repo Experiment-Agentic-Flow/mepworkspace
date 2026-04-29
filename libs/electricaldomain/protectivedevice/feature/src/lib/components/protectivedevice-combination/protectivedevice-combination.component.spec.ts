@@ -166,6 +166,7 @@ describe('ProtectivedeviceCombinationComponent', () => {
 
   component.saveProtectionDevice(projectId, ownerId, locationId);
 
-  expect(dispatchSpy).toHaveBeenCalledWith(applyCombinationChanges({ projectId, ownerId, locationId }));
+  expect(dispatchSpy).toHaveBeenCalledWith(applyCombinationChanges({ projectId, ownerId, locationId, triggeredFrom: "Triggered from protective device combination UI" }));
   });
 });
+

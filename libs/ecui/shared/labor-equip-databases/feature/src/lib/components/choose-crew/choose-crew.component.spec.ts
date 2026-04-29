@@ -22,9 +22,9 @@ describe('ChooseCrewComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
-        })      
+        })
       ],
       providers: [
         provideZoneChangeDetection()
@@ -150,10 +150,10 @@ describe('ChooseCrewComponent', () => {
     suggestionSelection.suggestion = labEqDatabases[0] as any;
     component.crewSearchProvider.allItems = undefined;
     component.crewSearchProvider.suggestions = undefined;
- 
+
     component.rateTableSearchProvider.allItems = undefined;
     component.rateTableSearchProvider.suggestions = undefined;
-    
+
     component.rateTableColumnSearchProvider.allItems = undefined;
     component.rateTableColumnSearchProvider.suggestions = undefined;
 

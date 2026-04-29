@@ -1,7 +1,7 @@
 import { Signal } from '@angular/core';
 import { Observable } from 'rxjs';
 import { FSObject } from 'trimble-connect-sdk';
-import { FileProcessingStatus, ProjectResponse, ValidFileProcessingFormats } from '../../model/src';
+import { Project } from '@hcworkspace/shared/platform/projects/model';
 
 /**
  * `ProjectsApi` - Defines state and operations that are exposed as part of the libraries public interface
@@ -13,8 +13,8 @@ export abstract class ProjectsApi {
    */
   abstract deletedProjectsIds$: Observable<string[]>;
 
-  abstract selectedProject$: Observable<ProjectResponse>;
-  abstract selectedProject: Signal<ProjectResponse>;
+  abstract selectedProject$: Observable<Project>;
+  abstract selectedProject: Signal<Project>;
 
   abstract filesAndFolders$: Observable<FSObject[]>;
   abstract filesAndFolders: Signal<FSObject[]>;
@@ -34,8 +34,8 @@ export abstract class ProjectsApi {
 
   abstract readonly isProjectsLoaded$: Observable<boolean>;
 
-  abstract readonly allProjects$: Observable<ProjectResponse[]>;
-  abstract readonly allProjects: Signal<ProjectResponse[]>;
+  abstract readonly allProjects$: Observable<Project[]>;
+  abstract readonly allProjects: Signal<Project[]>;
 
   /**
    * Resets the objects related to the selected project in state to their default values
@@ -50,11 +50,6 @@ export abstract class ProjectsApi {
   abstract loadCustomerProjects(): void;
 
   abstract selectProject(projectId): void;
-
-  abstract getFileProcessingStatus(
-    fieldId: string,
-    format: ValidFileProcessingFormats
-  ): Observable<FileProcessingStatus>;
 
   abstract getFilesAndFolders(): void;
 }

@@ -171,7 +171,7 @@ describe('NavigationStateService', () => {
         expect(homeItem).toBeDefined();
         expect(homeItem?.text).toBe('Home');
         expect(homeItem?.link).toBe('/home');
-        expect(homeItem?.icon).toBe('home.svg');
+        expect(homeItem?.icon).toBe('home');
         expect(homeItem?.dataProductId).toBe('home');
         done();
       });
@@ -361,7 +361,7 @@ describe('NavigationStateService', () => {
   describe('Private Methods Coverage', () => {
     it('should call defaultMenu through menuOptions$ subscription', (done) => {
       service.menuOptions$.subscribe((menuOptions) => {
-        expect(menuOptions.menuTop.length).toBe(4);
+        expect(menuOptions.menuTop.length).toBe(3);
         expect(menuOptions.menuBottom.length).toBe(1);
         done();
       });

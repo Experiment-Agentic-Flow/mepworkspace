@@ -1,4 +1,4 @@
-import { signal, provideZoneChangeDetection } from '@angular/core';
+import { provideZoneChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { LayerSelectorComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
@@ -12,8 +12,7 @@ import {
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
-import { format } from 'date-fns';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { SearchResultService } from '../../application-services/search-result.service';
@@ -71,7 +70,7 @@ describe('AutoCountReviewInGridComponent', () => {
         { provide: AutocountFacade, useValue: autocountFacade },
         { provide: SearchResultService, useValue: searchResultService },
         { provide: MepDialogService, useValue: mepDialogService },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -373,6 +372,8 @@ describe('AutoCountReviewInGridComponent', () => {
         url: '_url_',
         name: '_name_',
         workspaceName: '_workspaceName_',
+        isAutomated: false,
+        isAutoScheduleDetection: false,
         isAbandoned: false,
         isDone: true,
         isRepeatable: true,
@@ -387,7 +388,6 @@ describe('AutoCountReviewInGridComponent', () => {
         layerId: 'layerId',
         subSearches: [],
         totalCounted: 0,
-        isAutomated: false,
       };
     });
 

@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
-import { environment } from 'apps/fabui-design/src/environments/environment';
+import { FABUI_DESIGN_CORSA_API_URI } from '@hcworkspace/fabui-design/shared/util';
 import { of, throwError } from 'rxjs';
 import { MOCK_TASKS, MOCK_WORKERS } from '../mock-database.data';
 import { Project, ProjectPriority, ProjectStatus } from '../models/project.model';
@@ -11,6 +11,7 @@ describe('DataAccessService', () => {
   let service: DataAccessService;
   let httpClient: jest.Mocked<HttpClient>;
   let facade: jest.Mocked<DataAccessFacade>;
+  const corsaApiUri = 'https://test-corsa-api.example.com/corsaservice';
 
   beforeEach(() => {
     const httpClientMock = {
@@ -28,6 +29,7 @@ describe('DataAccessService', () => {
     TestBed.configureTestingModule({
       providers: [
         DataAccessService,
+        { provide: FABUI_DESIGN_CORSA_API_URI, useValue: corsaApiUri },
         { provide: HttpClient, useValue: httpClientMock },
         { provide: DataAccessFacade, useValue: facadeMock },
       ],
@@ -80,7 +82,7 @@ describe('DataAccessService', () => {
       httpClient.get.mockReturnValue(of(mockApiResponse));
 
       service.getPicklists(['status', 'priority']).subscribe((result) => {
-        expect(httpClient.get).toHaveBeenCalledWith(`${environment.corsaURI}/picklists?list=status&list=priority`);
+        expect(httpClient.get).toHaveBeenCalledWith(`${corsaApiUri}/picklists?list=status&list=priority`);
         done();
       });
     });
@@ -144,7 +146,7 @@ describe('DataAccessService', () => {
       httpClient.get.mockReturnValue(of(mockApiResponse));
 
       service.getPicklists(['materialType']).subscribe((result) => {
-        expect(httpClient.get).toHaveBeenCalledWith(`${environment.corsaURI}/picklists?list=materialType`);
+        expect(httpClient.get).toHaveBeenCalledWith(`${corsaApiUri}/picklists?list=materialType`);
         expect(result).toHaveLength(1);
         expect(result[0].listName).toBe('materialType');
         expect(result[0].list).toHaveLength(2);
@@ -160,7 +162,7 @@ describe('DataAccessService', () => {
       httpClient.get.mockReturnValue(of(mockApiResponse));
 
       service.getPicklists([]).subscribe((result) => {
-        expect(httpClient.get).toHaveBeenCalledWith(`${environment.corsaURI}/picklists?`);
+        expect(httpClient.get).toHaveBeenCalledWith(`${corsaApiUri}/picklists?`);
         expect(result).toEqual([]);
         done();
       });
@@ -174,7 +176,7 @@ describe('DataAccessService', () => {
         next: () => fail('Should have errored'),
         error: (err) => {
           expect(err).toEqual(error);
-          expect(httpClient.get).toHaveBeenCalledWith(`${environment.corsaURI}/picklists?list=status`);
+          expect(httpClient.get).toHaveBeenCalledWith(`${corsaApiUri}/picklists?list=status`);
           done();
         },
       });
@@ -187,7 +189,7 @@ describe('DataAccessService', () => {
       const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
 
       service.getProjects().subscribe((result) => {
-        expect(result.projects.length).toEqual(100);
+        expect(result.data.length).toEqual(100);
         expect(httpClient.post).not.toHaveBeenCalled();
         consoleSpy.mockRestore();
         done();
@@ -215,8 +217,8 @@ describe('DataAccessService', () => {
         },
       };
       service.getProjects().subscribe((result) => {
-        expect(result.projects).toEqual(mockApiResponse.projects);
-        expect(httpClient.post).toHaveBeenCalledWith(`${environment.corsaURI}/project/search`, searchParams);
+        expect(result.data).toEqual(mockApiResponse.projects);
+        expect(httpClient.post).toHaveBeenCalledWith(`${corsaApiUri}/project/search`, searchParams);
         consoleSpy.mockRestore();
         done();
       });
@@ -388,7 +390,7 @@ describe('DataAccessService', () => {
         service.createProject(mockProjectData).subscribe((result) => {
           expect(result).toEqual(mockApiResponse);
           expect(httpClient.post).toHaveBeenCalledWith(
-            `${environment.corsaURI}/project`,
+            `${corsaApiUri}/project`,
             expect.objectContaining({
               name: mockProjectData.name,
               status: mockProjectData.status,
@@ -725,7 +727,7 @@ describe('DataAccessService', () => {
 
         service.deleteProject(mockProject).subscribe((result) => {
           expect(result).toEqual(mockApiResponse);
-          expect(httpClient.delete).toHaveBeenCalledWith(`${environment.corsaURI}/project/${mockProject.id}`);
+          expect(httpClient.delete).toHaveBeenCalledWith(`${corsaApiUri}/project/${mockProject.id}`);
           expect(httpClient.delete).toHaveBeenCalledTimes(1);
           consoleSpy.mockRestore();
           done();
@@ -744,7 +746,7 @@ describe('DataAccessService', () => {
 
           service.deleteProject(project).subscribe((result) => {
             expect(result).toEqual(project);
-            expect(httpClient.delete).toHaveBeenCalledWith(`${environment.corsaURI}/project/${project.id}`);
+            expect(httpClient.delete).toHaveBeenCalledWith(`${corsaApiUri}/project/${project.id}`);
 
             if (index === projects.length - 1) {
               done();
@@ -763,7 +765,7 @@ describe('DataAccessService', () => {
           next: () => fail('should have errored'),
           error: (error) => {
             expect(error).toBe(mockError);
-            expect(httpClient.delete).toHaveBeenCalledWith(`${environment.corsaURI}/project/${mockProject.id}`);
+            expect(httpClient.delete).toHaveBeenCalledWith(`${corsaApiUri}/project/${mockProject.id}`);
             done();
           },
         });
@@ -805,7 +807,7 @@ describe('DataAccessService', () => {
         httpClient.delete.mockReturnValue(of(projectWithSpecialId));
 
         service.deleteProject(projectWithSpecialId).subscribe(() => {
-          const expectedUrl = `${environment.corsaURI}/project/PROJ-XYZ-789`;
+          const expectedUrl = `${corsaApiUri}/project/PROJ-XYZ-789`;
           expect(httpClient.delete).toHaveBeenCalledWith(expectedUrl);
           done();
         });

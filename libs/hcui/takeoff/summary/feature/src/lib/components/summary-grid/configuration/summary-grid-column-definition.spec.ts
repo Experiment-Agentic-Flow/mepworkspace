@@ -1,15 +1,11 @@
 import { TestBed } from '@angular/core/testing';
-import {
-  DiscountMultiplierCellTemplateComponent,
-  LaborCellTemplateComponent,
-  NetPriceCellTemplateComponent,
-} from '@hcworkspace/takeoff/shared/ui';
+import { DiscountMultiplierCellTemplateComponent, NetPriceCellTemplateComponent } from '@hcworkspace/takeoff/shared/ui';
 import { SummaryPricePerUnitCellTemplateComponent } from '../templates/summary-price-per-unit-cell-template.component';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { SummaryGridColumnDefinition } from './summary-grid-column-definition';
 import { TranslocoLocaleModule, provideTranslocoLocale } from '@jsverse/transloco-locale';
 import { SummaryNotficationCellTemplateComponent } from '../templates/summary-notification-cell-template.component';
-import { EMPTY, of } from 'rxjs';
+import { EMPTY, filter, of } from 'rxjs';
 import { StateService } from '@hcworkspace/hcui/takeoff/summary/data-access';
 import { SummaryDrawingGroupingTemplateComponent } from '../templates/summary-drawing-grouping-template.component';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
@@ -23,6 +19,10 @@ import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '../../../../../../summary-flags';
 import { signal } from '@angular/core';
+import {
+  LaborHoursCellTemplateComponent,
+  TotalLaborHoursCellTemplateComponent,
+} from '@hcworkspace/shared/estimating/user-interface/content';
 
 describe('SummaryGridColumnDefinition', () => {
   let contentViewTypeSubject: BehaviorSubject<ContentViewType>;
@@ -177,8 +177,9 @@ describe('SummaryGridColumnDefinition', () => {
           cellTemplate: 'defaultCell',
           headerCellTemplate: 'defaultHeaderCell',
           width: 200,
-          allowSorting: true,
+          allowSorting: false,
           allowFiltering: true,
+          filterOperations: ['=', '!=', 'contains', 'notcontains'],
         },
       },
       {
@@ -289,8 +290,8 @@ describe('SummaryGridColumnDefinition', () => {
           dataField: 'labor',
           alignment: 'right',
           customCellTemplate: {
-            templateName: 'laborCellTemplate',
-            component: LaborCellTemplateComponent,
+            templateName: 'mepLaborHoursCell',
+            component: LaborHoursCellTemplateComponent,
           },
           headerCellTemplate: 'defaultHeaderCell',
           allowSorting: true,
@@ -349,7 +350,10 @@ describe('SummaryGridColumnDefinition', () => {
         expected: {
           dataField: 'laborTotal',
           alignment: 'right',
-          cellTemplate: 'precisionThreeCell',
+          customCellTemplate: {
+            templateName: 'mepTotalLaborHoursCell',
+            component: TotalLaborHoursCellTemplateComponent,
+          },
           headerCellTemplate: 'defaultHeaderCell',
           allowSorting: true,
           allowFiltering: true,

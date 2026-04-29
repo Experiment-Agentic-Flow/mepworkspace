@@ -1,5 +1,9 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import {
+  AISymbol,
+  AISymbolsPatch,
+  AutocountAICategory,
   AutocountContext,
   AutocountContextType,
   PatternSearchArea,
@@ -18,6 +22,7 @@ describe('AutocountApiService', () => {
       activeContext$: of({ type: AutocountContextType.None } as AutocountContext),
       pendingAIDetections$: of([{ drawingUrl: 'drawingUrl_1', categories: ['category1', 'category2'] }]),
       doneAIDetections$: of([{ drawingUrl: 'drawingUrl_2', categories: ['category3', 'category4'] }]),
+      AISymbols: signal<AISymbol[]>([]),
     });
     spyOnAllFunctions(autocountFacade);
 
@@ -46,17 +51,22 @@ describe('AutocountApiService', () => {
     });
   });
 
-   describe('runAIForSelectedDrawingsV2', () => {
+  describe('runAIForSelectedDrawingsV2', () => {
     it('should call runAIForSelectedDrawingsV2 on AutocountFacade', () => {
       const api = TestBed.inject(AutocountApiService);
       const estimateId = 'estimateId';
-      const drawingsUrls = [{ pngDrawingUrl: 'drawingsPngPath', pdfDrawingUrl: 'pdfDrawingPath'}];
+      const drawingsUrls = [{ pngDrawingUrl: 'drawingsPngPath', pdfDrawingUrl: 'pdfDrawingPath' }];
       const categories = ['categories1'];
-      const scheduleItems = [{key: 'schedule1', category: 'category1'}];
+      const scheduleItems = [{ key: 'schedule1', category: 'category1' }];
 
       api.runAIForSelectedDrawingsV2(estimateId, drawingsUrls, categories, scheduleItems);
 
-      expect(autocountFacade.runAIForSelectedDrawingsV2).toHaveBeenCalledWith(estimateId, drawingsUrls, categories, scheduleItems);
+      expect(autocountFacade.runAIForSelectedDrawingsV2).toHaveBeenCalledWith(
+        estimateId,
+        drawingsUrls,
+        categories,
+        scheduleItems
+      );
     });
   });
 
@@ -159,14 +169,56 @@ describe('AutocountApiService', () => {
     });
   });
 
-  describe('defineAISymbolRequest', () => {
-    it('should call defineAISymbolRequest on AutocountFacade', () => {
+  describe('AISymbols', () => {
+    it('should be AISymbols from AutocountFacade', () => {
+      const AISymbols: AISymbol[] = [
+        { id: 'symbol1', name: 'symbol1', category: AutocountAICategory.Communications, iconUrl: 'iconUrl1' },
+        { id: 'symbol2', name: 'symbol2', category: AutocountAICategory.FireAlarm, iconUrl: 'iconUrl2' },
+      ];
+
+      jest.spyOn(autocountFacade, 'AISymbols').mockImplementation(signal(AISymbols));
+
       const api = TestBed.inject(AutocountApiService);
-      const area = { patternHeight: 1, patternWidth: 2, patternX: 100, patternY: 200 } as PatternSearchArea;
+      expect(api.AISymbols()).toBe(autocountFacade.AISymbols());
+    });
+  });
 
-      api.defineAISymbolRequest(area);
+  describe('loadAISymbols', () => {
+    it('should call loadAISymbols on AutocountFacade', () => {
+      const api = TestBed.inject(AutocountApiService);
+      api.loadAISymbols();
+      expect(autocountFacade.loadAISymbols).toHaveBeenCalled();
+    });
+  });
 
-      expect(autocountFacade.defineAISymbolRequest).toHaveBeenCalledWith(area);
+  describe('deleteAISymbols', () => {
+    it('should call deleteAISymbols on AutocountFacade with symbolIds', () => {
+      const api = TestBed.inject(AutocountApiService);
+      const symbolIds = ['symbolId1', 'symbolId2'];
+      api.deleteAISymbols(symbolIds);
+      expect(autocountFacade.deleteAISymbols).toHaveBeenCalledWith(symbolIds);
+    });
+  });
+
+  describe('patchAISymbols', () => {
+    it('should call patchAISymbols on AutocountFacade with aiSymbolsPatch', () => {
+      const api = TestBed.inject(AutocountApiService);
+      const aiSymbolsPatch: AISymbolsPatch = {
+        symbolsIds: ['symbolId1', 'symbolId2'],
+        category: AutocountAICategory.FireAlarm,
+      };
+
+      api.patchAISymbols(aiSymbolsPatch);
+
+      expect(autocountFacade.patchAISymbols).toHaveBeenCalledWith(aiSymbolsPatch);
+    });
+  });
+
+  describe('loadAISymbolCategories', () => {
+    it('should call loadAISymbolCategories on AutocountFacade', () => {
+      const api = TestBed.inject(AutocountApiService);
+      api.loadAISymbolCategories();
+      expect(autocountFacade.loadAISymbolCategories).toHaveBeenCalled();
     });
   });
 });

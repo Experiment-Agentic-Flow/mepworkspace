@@ -111,6 +111,7 @@
   "assemblyDetails": {
     "assemblyNameLabel": "Nom de l'assemblage",
     "designationNameLabel": "Désignation Nom",
+    "keyLabel": "Identifiant",
     "takeoffTypeLabel": "Type de décollage",
     "countLabel": "Compter",
     "lengthLabel": "Longueur",

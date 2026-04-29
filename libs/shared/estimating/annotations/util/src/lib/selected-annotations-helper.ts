@@ -4,6 +4,10 @@ import {
   AnnotationGroup,
   AnnotationGroupType,
   AnnotationType,
+  ArrowAnnotation,
+  ArrowCircleAnnotation,
+  ArrowTriangleAnnotation,
+  LengthTakeoffCircleAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 
 @Injectable({
@@ -20,27 +24,86 @@ export class SelectedAnnotationsHelper {
     let selectedAnnotations = this.filterAnnotationsByIds(selectedAnnotationGroup, selectedAnnotationIds || []);
     let newSelectedAnnotationIds = [...(selectedAnnotationIds || [])];
 
-    if (this.areHighlighterAnnotations(selectedAnnotationGroup, selectedAnnotations)) {
-      const lineIds = this.getDistinctLineIds(selectedAnnotations);
-      if (lineIds.length > 0) {
-        newSelectedAnnotationIds = lineIds;
-        selectedAnnotations = this.filterAnnotationsByIds(selectedAnnotationGroup, lineIds);
+    const firstSelectedAnnotation = selectedAnnotations[0];
+
+    if (!firstSelectedAnnotation) {
+      return { selectedAnnotations: [], selectedAnnotationIds: [] };
+    }
+
+    const groupType = firstSelectedAnnotation.groupType;
+
+    switch (groupType) {
+      case AnnotationGroupType.dimension: {
+        const line = selectedAnnotationGroup?.annotations.find((annotation) => annotation.type === AnnotationType.line);
+
+        if (line && !newSelectedAnnotationIds.includes(line.id)) {
+          newSelectedAnnotationIds = [...selectedAnnotationIds, line.id];
+          selectedAnnotations = this.filterAnnotationsByIds(selectedAnnotationGroup, newSelectedAnnotationIds);
+        }
+        break;
       }
+      case AnnotationGroupType.lengthTakeoff: {
+        const lengthTakeoffAnnotations = selectedAnnotations as LengthTakeoffCircleAnnotation[];
+
+        const lineIds = new Set<string>();
+
+        for (let i = 0; i < lengthTakeoffAnnotations.length - 1; i++) {
+          const currentAnnotation = lengthTakeoffAnnotations[i];
+          const nextAnnotation = lengthTakeoffAnnotations[i + 1];
+
+          const { connectionIds } = currentAnnotation;
+          const { connectionIds: nextConnectionIds } = nextAnnotation;
+
+          connectionIds.forEach((connection) => {
+            if (
+              nextConnectionIds &&
+              nextConnectionIds.some((nextConnection) => nextConnection.lineId === connection.lineId)
+            ) {
+              lineIds.add(connection.lineId);
+            }
+          });
+        }
+
+        if (lineIds.size > 0) {
+          newSelectedAnnotationIds = [...selectedAnnotationIds, ...lineIds];
+          selectedAnnotations = this.filterAnnotationsByIds(selectedAnnotationGroup, newSelectedAnnotationIds);
+        }
+        break;
+      }
+      case AnnotationGroupType.lineHighlighter: {
+        if (firstSelectedAnnotation.type === AnnotationType.circle) {
+          const lineIds = this.getDistinctLineIds(selectedAnnotations);
+
+          if (lineIds.length > 0) {
+            newSelectedAnnotationIds = lineIds;
+            selectedAnnotations = this.filterAnnotationsByIds(selectedAnnotationGroup, lineIds);
+          }
+        }
+        break;
+      }
+      case AnnotationGroupType.arrow: {
+        const arrowAnnotations = selectedAnnotations as ArrowAnnotation[];
+
+        const lineIds = arrowAnnotations
+          .filter(
+            (annotation): annotation is ArrowTriangleAnnotation | ArrowCircleAnnotation => 'connectionIds' in annotation
+          )
+          .reduce((acc, annotation) => acc.concat(annotation.connectionIds), [])
+          .map((c) => c.lineId);
+
+        if (lineIds.length > 0) {
+          newSelectedAnnotationIds = [
+            ...new Set(selectedAnnotations.map((annotation) => annotation.id).concat(lineIds)).values(),
+          ];
+          selectedAnnotations = this.filterAnnotationsByIds(selectedAnnotationGroup, newSelectedAnnotationIds);
+        }
+        break;
+      }
+      default:
+        break;
     }
 
     return { selectedAnnotations, selectedAnnotationIds: newSelectedAnnotationIds };
-  }
-
-  private areHighlighterAnnotations(
-    selectedAnnotationGroup?: AnnotationGroup,
-    selectedAnnotations?: Annotation[]
-  ): boolean {
-    return (
-      selectedAnnotationGroup &&
-      selectedAnnotations.length > 0 &&
-      selectedAnnotations[0]?.type === AnnotationType.circle &&
-      selectedAnnotations[0]?.groupType === AnnotationGroupType.lineHighlighter
-    );
   }
 
   private getDistinctLineIds(selectedAnnotations: Annotation[]): string[] {

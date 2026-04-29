@@ -10,7 +10,8 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/ecui/utils-common/jest.config.ts"
+        "jestConfig": "libs/ecui/utils-common/jest.config.ts",
+        "tsConfig": "libs/ecui/utils-common/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/ecui-utils-common"]
     },

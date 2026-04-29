@@ -1,12 +1,12 @@
+import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
-import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
-import { NgSelectComponent } from '@ng-select/ng-select';
+import { Project } from '@hcworkspace/shared/platform/projects/model';
 import { TranslocoTestingModule } from '@jsverse/transloco';
+import { NgSelectComponent } from '@ng-select/ng-select';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { SelectProjectComponent } from './select-project.component';
-import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 
 describe('SelectProjectOptionComponent', () => {
   let component: SelectProjectComponent;
@@ -17,23 +17,21 @@ describe('SelectProjectOptionComponent', () => {
     projectsFacade.allUserProjects$ = of([
       { id: 'id-1', name: 'Westminster Building' },
       { id: 'id-2', name: 'Project' },
-    ] as ProjectResponse[]);
+    ] as Project[]);
 
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule.forRoot({
+      imports: [
+        TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
-        })
+          },
+        }),
       ],
       declarations: [SelectProjectComponent, MockComponent(NgSelectComponent)],
       schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA],
-      providers: [
-        { provide: ProjectsFacade, useFactory: () => projectsFacade },
-        provideZoneChangeDetection()
-      ],
+      providers: [{ provide: ProjectsFacade, useFactory: () => projectsFacade }, provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -51,7 +49,7 @@ describe('SelectProjectOptionComponent', () => {
     const expectedProjects = [
       { id: 'id-2', name: 'Project' },
       { id: 'id-1', name: 'Westminster Building' },
-    ] as ProjectResponse[];
+    ] as Project[];
 
     const fixture = TestBed.createComponent(SelectProjectComponent);
     const component = fixture.componentInstance;

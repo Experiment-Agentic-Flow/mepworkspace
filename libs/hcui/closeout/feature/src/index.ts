@@ -1,4 +1,5 @@
 export * from './lib/hcui-closeout-feature.module';
+export * from './lib/guards/quotation-reports.guard';
 export * from './lib/services/breakdown-resolver.service';
 export * from './lib/services/equipment-resolver.service';
 export * from './lib/services/sub-contractors-resolver.service';

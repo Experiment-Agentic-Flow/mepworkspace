@@ -173,7 +173,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
       get deleteErrorInformation$() {
         return EMPTY;
       },
-      updateTakeoffByScaleChangeSuccess$: EMPTY,
       startDeleteTakeoff() {},
       unlinkLineItemAnnotation() {},
       get isUnlinkedSuccessfully$() {
@@ -617,6 +616,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(mepGrid.gridOptions.filterRow).toBeDefined();
       expect(mepGrid.gridOptions.filterRow.visible).toBeTruthy();
       expect(mepGrid.gridOptions.filterRow.showOperationChooser).toEqual(true);
+      expect(mepGrid.gridOptions.showContextMenu).toBeTruthy();
       expect(mepGrid.gridOptions.allowColumnReordering).toBeTruthy();
       expect(mepGrid.gridOptions.selection.showRowSelector).toEqual(true);
       expect(mepGrid.gridOptions.showSelectedItemsCount).toEqual(true);
@@ -1308,6 +1308,30 @@ describe('TakeoffAuditTrailGridComponent', () => {
           expect(cellElement.classList.contains('read-only-cell')).toBe(true);
         });
       });
+
+      it('should add read-only-cell class for typical count and length cells', () => {
+        const quantityFields = ['count', 'length'];
+
+        quantityFields.forEach((dataField) => {
+          const cellElement = document.createElement('div');
+          const event = <any>{
+            rowType: 'data',
+            column: {
+              allowEditing: true,
+              dataField,
+            },
+            data: {
+              isAssembly: false,
+              catalog: Catalog.Typical,
+            },
+            cellElement,
+          };
+
+          mepGrid.gridOptions.onCellPrepared(event);
+
+          expect(cellElement.classList.contains('read-only-cell')).toBe(true);
+        });
+      });
     });
 
     describe('when cell should NOT be marked as read-only', () => {
@@ -1368,42 +1392,52 @@ describe('TakeoffAuditTrailGridComponent', () => {
         expect(cellElement.classList.contains('read-only-cell')).toBe(false);
       });
 
-      it('should NOT add read-only-cell class for assembly on non-restricted column (count)', () => {
-        const event = <any>{
-          rowType: 'data',
-          column: {
-            allowEditing: true,
-            dataField: 'count',
-          },
-          data: {
-            isAssembly: true,
-            catalog: Catalog.ItemLibrary,
-          },
-          cellElement,
-        };
+      it('should NOT add read-only-cell class for assembly on quantity fields (count, length)', () => {
+        const quantityFields = ['count', 'length'];
 
-        mepGrid.gridOptions.onCellPrepared(event);
+        quantityFields.forEach((dataField) => {
+          const cellElement = document.createElement('div');
+          const event = <any>{
+            rowType: 'data',
+            column: {
+              allowEditing: true,
+              dataField,
+            },
+            data: {
+              isAssembly: true,
+              catalog: Catalog.ItemLibrary,
+            },
+            cellElement,
+          };
 
-        expect(cellElement.classList.contains('read-only-cell')).toBe(false);
+          mepGrid.gridOptions.onCellPrepared(event);
+
+          expect(cellElement.classList.contains('read-only-cell')).toBe(false);
+        });
       });
 
-      it('should NOT add read-only-cell class for typical on non-restricted column (count)', () => {
-        const event = <any>{
-          rowType: 'data',
-          column: {
-            allowEditing: true,
-            dataField: 'count',
-          },
-          data: {
-            isAssembly: false,
-            catalog: Catalog.Typical,
-          },
-          cellElement,
-        };
+      it('should NOT add read-only-cell class for non-typical item on quantity fields (count, length)', () => {
+        const quantityFields = ['count', 'length'];
 
-        mepGrid.gridOptions.onCellPrepared(event);
+        quantityFields.forEach((dataField) => {
+          const cellElement = document.createElement('div');
+          const event = <any>{
+            rowType: 'data',
+            column: {
+              allowEditing: true,
+              dataField,
+            },
+            data: {
+              isAssembly: false,
+              catalog: Catalog.ItemLibrary,
+            },
+            cellElement,
+          };
 
-        expect(cellElement.classList.contains('read-only-cell')).toBe(false);
+          mepGrid.gridOptions.onCellPrepared(event);
+
+          expect(cellElement.classList.contains('read-only-cell')).toBe(false);
+        });
       });
 
       it('should NOT add read-only-cell class for regular item on restricted columns', () => {
@@ -2782,6 +2816,65 @@ describe('TakeoffAuditTrailGridComponent', () => {
       });
     });
 
+    [
+      { isAssembly: true, isUnlinkedSuccessfully: true, linkSuccessResult: null },
+      { isAssembly: true, isUnlinkedSuccessfully: true, linkSuccessResult: undefined },
+      {
+        isAssembly: true,
+        isUnlinkedSuccessfully: false,
+        linkSuccessResult: {
+          success: true,
+          estimateLineItemId: '',
+          measurementId: 'measurementId',
+          itemDescription: '',
+        },
+      },
+      { isAssembly: false, isUnlinkedSuccessfully: true, linkSuccessResult: null },
+      {
+        isAssembly: false,
+        isUnlinkedSuccessfully: false,
+        linkSuccessResult: {
+          success: true,
+          estimateLineItemId: '',
+          measurementId: 'measurementId',
+          itemDescription: '',
+        },
+      },
+    ].forEach((testcase) => {
+      it(`should ${testcase.isAssembly ? '' : 'NOT '}call auditTrailRowUpdated when selected row isAssembly is ${testcase.isAssembly}, isUnlinkedSuccessfully$ is ${testcase.isUnlinkedSuccessfully} and linkSuccessResult$ is ${JSON.stringify(testcase.linkSuccessResult)}`, () => {
+        const isUnlinkedSuccessfully$ = new Subject<boolean>();
+        const linkSuccessResult$ = new Subject<any>();
+        const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApi);
+        jest.spyOn(takeoffOrchestratorApi, 'isUnlinkedSuccessfully$', 'get').mockReturnValue(isUnlinkedSuccessfully$);
+        jest.spyOn(takeoffOrchestratorApi, 'linkSuccessResult$', 'get').mockReturnValue(linkSuccessResult$);
+
+        const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+        const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+        jest.spyOn(estimateTakeoffFacade, 'auditTrailRowUpdated');
+
+        const component = fixture.componentInstance;
+        component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
+        fixture.detectChanges();
+
+        const rowId = testcase.isAssembly ? 'assembly-row-id' : 'item-row-id';
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
+          .componentInstance as MEPGridComponent;
+        mepGrid.gridOptions.onSelectionChanged(<any>{
+          selectedRowsData: [{ id: rowId, isAssembly: testcase.isAssembly, annotationGroupId: 'groupId' }],
+        });
+
+        isUnlinkedSuccessfully$.next(testcase.isUnlinkedSuccessfully);
+        linkSuccessResult$.next(testcase.linkSuccessResult);
+        fixture.detectChanges();
+
+        if (testcase.isAssembly) {
+          expect(estimateTakeoffFacade.auditTrailRowUpdated).toHaveBeenCalledWith(rowId);
+        } else {
+          expect(estimateTakeoffFacade.auditTrailRowUpdated).not.toHaveBeenCalled();
+        }
+      });
+    });
+
     it('should stop the spinner when unlinkErrorInformation$ is not null', () => {
       const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApi);
       jest.spyOn(takeoffOrchestratorApi, 'unlinkErrorInformation$', 'get').mockReturnValue(of(undefined));
@@ -3152,7 +3245,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
           'description',
           AnnotationGroupType.manualCountTakeoff
         );
-        expect(estimateTakeoffFacade.linkAnnotation).toBeCalledTimes(1);
+        expect(estimateTakeoffFacade.linkAnnotation).toHaveBeenCalledTimes(1);
       });
 
       it(`should call linkAnnotation with Count Takeoff Annotation when the icon is clicked and
@@ -4165,115 +4258,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
   });
 
-  describe('updateTakeoffByScaleChangeSuccess$', () => {
-    it('should call reloadGrid when updateTakeoffByScaleChangeSuccess$ emits', () => {
-      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApi);
-      estimateTakeoffFacade.auditTrailExpandedRowDetails$ = of([]);
-      takeoffOrchestratorApi.updateTakeoffByScaleChangeSuccess$ = new BehaviorSubject({ drawingId: 'drawingId1' });
-
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;
-      component.reloadGrid = jest.fn();
-
-      fixture.detectChanges();
-
-      expect(component.reloadGrid).toHaveBeenCalled();
-    });
-
-    it('should call auditTrailRowUpdated when an expanded rows associated drawings scale is updated successfully', () => {
-      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApi);
-
-      const updateResult = { drawingId: 'draw-1' };
-      const auditTrailExpandedRowDetails = [
-        {
-          parentLineItemId: 'typical',
-          lineItems: [{ drawingId: 'draw-1' }],
-        },
-      ];
-
-      estimateTakeoffFacade.auditTrailExpandedRowDetails$ = of(<any>auditTrailExpandedRowDetails);
-      jest.spyOn(estimateTakeoffFacade, 'auditTrailRowUpdated');
-
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;
-      component.reloadGrid = jest.fn();
-
-      takeoffOrchestratorApi.updateTakeoffByScaleChangeSuccess$ = new BehaviorSubject(updateResult);
-
-      fixture.detectChanges();
-
-      expect(component.reloadGrid).toHaveBeenCalled();
-      expect(estimateTakeoffFacade.auditTrailRowUpdated).toHaveBeenCalledWith('typical');
-    });
-
-    it('should not call auditTrailRowUpdated when there are no expanded rows with matching drawingId', () => {
-      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApi);
-
-      const updateResult = { drawingId: 'draw-2' };
-      const auditTrailExpandedRowDetails = [
-        {
-          parentLineItemId: 'typical',
-          lineItems: [{ drawingId: 'draw-1' }],
-        },
-      ];
-
-      estimateTakeoffFacade.auditTrailExpandedRowDetails$ = of(<any>auditTrailExpandedRowDetails);
-      jest.spyOn(estimateTakeoffFacade, 'auditTrailRowUpdated');
-
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;
-      component.reloadGrid = jest.fn();
-
-      takeoffOrchestratorApi.updateTakeoffByScaleChangeSuccess$ = new BehaviorSubject(updateResult);
-
-      fixture.detectChanges();
-
-      expect(component.reloadGrid).toHaveBeenCalled();
-      expect(estimateTakeoffFacade.auditTrailRowUpdated).not.toHaveBeenCalled();
-    });
-
-    it('should call auditTrailRowUpdated for all expanded rows that match the drawingId', () => {
-      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApi);
-
-      const updateResult = { drawingId: 'draw-1' };
-      const auditTrailExpandedRowDetails = [
-        {
-          parentLineItemId: 'typical1',
-          lineItems: [{ drawingId: 'draw-1' }],
-        },
-        {
-          parentLineItemId: 'typical2',
-          lineItems: [{ drawingId: 'draw-1' }],
-        },
-        {
-          parentLineItemId: 'typical3',
-          lineItems: [{ drawingId: 'draw-2' }],
-        },
-      ];
-
-      estimateTakeoffFacade.auditTrailExpandedRowDetails$ = of(<any>auditTrailExpandedRowDetails);
-      jest.spyOn(estimateTakeoffFacade, 'auditTrailRowUpdated');
-
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;
-      component.reloadGrid = jest.fn();
-
-      takeoffOrchestratorApi.updateTakeoffByScaleChangeSuccess$ = new BehaviorSubject(updateResult);
-
-      fixture.detectChanges();
-
-      expect(component.reloadGrid).toHaveBeenCalled();
-      expect(estimateTakeoffFacade.auditTrailRowUpdated).toHaveBeenCalledWith('typical1');
-      expect(estimateTakeoffFacade.auditTrailRowUpdated).toHaveBeenCalledWith('typical2');
-      expect(estimateTakeoffFacade.auditTrailRowUpdated).not.toHaveBeenCalledWith('typical3');
-      expect(estimateTakeoffFacade.auditTrailRowUpdated).toHaveBeenCalledTimes(2);
-    });
-  });
-
   describe('onClearSelection', () => {
     it('should call clearRowSelection when onClearSelection is called', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
@@ -4343,9 +4327,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
-      jest.spyOn(component, 'refreshGrid');
+      jest.spyOn(component, 'reloadGrid');
       fixture.detectChanges();
-      expect(component.refreshGrid).not.toHaveBeenCalled();
+      expect(component.reloadGrid).not.toHaveBeenCalled();
       // this is already called once in the constructor
       expect(estimateTakeoffFacade.clearAuditTrailExpandedRowDetails).toHaveBeenCalledTimes(1);
 
@@ -4353,7 +4337,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       itemUpdates.next();
 
       // Assert
-      expect(component.refreshGrid).toHaveBeenCalled();
+      expect(component.reloadGrid).toHaveBeenCalled();
       expect(estimateTakeoffFacade.clearAuditTrailExpandedRowDetails).toHaveBeenCalledTimes(2);
     });
   });

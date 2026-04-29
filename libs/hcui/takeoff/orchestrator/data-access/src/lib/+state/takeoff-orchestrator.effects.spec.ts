@@ -14,7 +14,7 @@ import {
   CrudOperation,
   TakeoffAnnotationGroup,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
+import { DrawingCommands, DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
 import { SharedGraphicalTakeoffCommands } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
@@ -32,6 +32,7 @@ import { TakeoffOrchestratorService } from '../services/takeoff-orchestrator.ser
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
 import { TakeoffOrchestratorEffects, ngrxSignalr } from './takeoff-orchestrator.effects';
 import { TakeoffOrchestratorPartialState } from './takeoff-orchestrator.reducer';
+import { EstimateItemUpdateNotificationsService } from '@hcworkspace/hcui/takeoff/core/data-access';
 
 describe('TakeoffOrchestratorEffects', () => {
   let actions$: Observable<any>;
@@ -63,6 +64,10 @@ describe('TakeoffOrchestratorEffects', () => {
       userId: signal(''),
     });
 
+    const notifyServiceStub = MockService(EstimateItemUpdateNotificationsService, {
+      notifyEstimateItemUpdate: jest.fn(),
+    });
+
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -83,6 +88,7 @@ describe('TakeoffOrchestratorEffects', () => {
         { provide: TakeoffOrchestratorApi, useValue: takeoffOrchestratorApi },
         { provide: AuthenticateApi, useFactory: () => authenticateApiStub },
         { provide: TAKEOFF_SAGA_HUB_HOST_URI_BASE, useFactory: () => takeoffOrchestratorHubConfigStub },
+        { provide: EstimateItemUpdateNotificationsService, useFactory: () => notifyServiceStub },
       ],
     });
   });
@@ -1859,8 +1865,14 @@ describe('TakeoffOrchestratorEffects', () => {
       };
       const transactionId = 'transactionId';
 
+      const drawingsEvent = DrawingsEvents.externalScaleChangeRequested({
+        newScale: updateByScaleChange.newScale,
+        drawing: { id: updateByScaleChange.drawingId, estimateId: updateByScaleChange.estimateId } as any,
+        scaleMultiplierRatio: updateByScaleChange.scaleMultiplierRatio,
+      });
+
       actions$ = hot('a', {
-        a: TakeoffOrchestratorActions.updateTakeoffByScaleChange({ updateByScaleChange }),
+        a: drawingsEvent,
       });
 
       const takeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
@@ -1869,7 +1881,6 @@ describe('TakeoffOrchestratorEffects', () => {
       const serviceSpy = jest
 
         .spyOn(takeoffOrchestratorService, 'updateTakeoffByScaleChange')
-
         .mockReturnValue(of(<any>{}));
 
       const effect = TestBed.inject(TakeoffOrchestratorEffects);
@@ -1877,6 +1888,7 @@ describe('TakeoffOrchestratorEffects', () => {
       expect(effect.updateTakeoffByScaleChange$).toBeObservable(cold(''));
       expect(serviceSpy).toHaveBeenCalledTimes(1);
       expect(serviceSpy).toHaveBeenCalledWith(updateByScaleChange, transactionId);
+      expect(store.dispatch).toHaveBeenCalledWith(TakeoffOrchestratorEvents.scaleChangeInProgress(drawingsEvent));
     });
 
     it('should dispatch updateTakeoffByScaleChangeFailed when there is an error thrown by takeoffOrchestratorService.updateTakeoffByScaleChange()', () => {
@@ -1890,7 +1902,11 @@ describe('TakeoffOrchestratorEffects', () => {
       };
 
       actions$ = hot('a', {
-        a: TakeoffOrchestratorActions.updateTakeoffByScaleChange({ updateByScaleChange }),
+        a: DrawingsEvents.externalScaleChangeRequested({
+          newScale: updateByScaleChange.newScale,
+          drawing: { id: updateByScaleChange.drawingId, estimateId: updateByScaleChange.estimateId } as any,
+          scaleMultiplierRatio: updateByScaleChange.scaleMultiplierRatio,
+        }),
       });
 
       const takeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
@@ -1963,13 +1979,19 @@ describe('TakeoffOrchestratorEffects', () => {
         updateInformation: { drawingId, newScale },
       });
       const reloadAction = AnnotationCommands.reloadAnnotationGroups();
+      const syncAction = DrawingCommands.syncScaleChange({ drawingId, newScale });
       const successAction = TakeoffOrchestratorEvents.updateTakeoffByScaleChangeSuccess({ drawingId, newScale });
 
       actions$ = hot('-a', { a: action });
-      const expected = cold('-(bc)', { b: reloadAction, c: successAction });
+      const expected = cold('-(bcd)', { b: reloadAction, c: syncAction, d: successAction });
+
+      const notifyService = TestBed.inject(EstimateItemUpdateNotificationsService) as any;
+      const notifySpy = jest.spyOn(notifyService, 'notifyEstimateItemUpdate');
 
       const takeoffOrchestratorEffect = TestBed.inject(TakeoffOrchestratorEffects);
       expect(takeoffOrchestratorEffect.updateTakeoffByScaleChangeSuccess$).toBeObservable(expected);
+      getTestScheduler().flush();
+      expect(notifySpy).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -1978,10 +2000,11 @@ describe('TakeoffOrchestratorEffects', () => {
       const drawingId = 'drawing-123';
       const errorMessage = 'Scale change failed';
       const action = TakeoffOrchestratorActions.updateTakeoffByScaleChangeFailed({ drawingId, errorMessage });
+      const revertAction = DrawingCommands.revertScaleChange({ drawingId });
       const completion = TakeoffOrchestratorEvents.updateTakeoffByScaleChangeFailed({ drawingId });
 
       actions$ = hot('-a', { a: action });
-      const expected = cold('-b', { b: completion });
+      const expected = cold('-(bc)', { b: revertAction, c: completion });
 
       const takeoffOrchestratorEffect = TestBed.inject(TakeoffOrchestratorEffects);
       expect(takeoffOrchestratorEffect.updateTakeoffByScaleChangeFailed$).toBeObservable(expected);

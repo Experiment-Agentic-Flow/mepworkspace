@@ -11,7 +11,8 @@
       "executor": "@nx/jest:jest",
       "options": {
         "main": "libs/shared/legacy/utils-common/src/test.ts",
-        "jestConfig": "libs/shared/legacy/utils-common/jest.config.ts"
+        "jestConfig": "libs/shared/legacy/utils-common/jest.config.ts",
+        "tsConfig": "libs/shared/legacy/utils-common/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-legacy-utils-common"]
     },

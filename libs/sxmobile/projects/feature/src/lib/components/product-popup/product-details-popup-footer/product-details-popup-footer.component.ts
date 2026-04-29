@@ -24,12 +24,12 @@ export class ProductDetailsPopupFooterComponent implements OnInit, OnDestroy {
   isTablet: boolean = false;
 
   constructor(
-    private projectsFacade: SxmobileProjectsFacade,
-    private quickListFacade: SxmobileQuickListFacade,
-    private customToastControlService: CustomToastControlService,
-    private popupControlService: PopupControlService,
-    private router: Router,
-    private breakpointObserver: BreakpointObserver
+    private readonly projectsFacade: SxmobileProjectsFacade,
+    private readonly quickListFacade: SxmobileQuickListFacade,
+    private readonly customToastControlService: CustomToastControlService,
+    private readonly popupControlService: PopupControlService,
+    private readonly router: Router,
+    private readonly breakpointObserver: BreakpointObserver
   ) {}
 
   ngOnInit() {

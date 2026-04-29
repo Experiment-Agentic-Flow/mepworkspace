@@ -1,20 +1,20 @@
-import { OrdersFeatureStateService } from './orders-feature-state.service';
 import { TestBed } from '@angular/core/testing';
-import { EMPTY, of } from 'rxjs';
-import { MockService } from 'ng-mocks';
-import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
-import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { hot } from 'jasmine-marbles/es6';
 import { DistributorManagementFacade } from '@hcworkspace/shared/content/distributor/management/data-access';
 import { RelationshipStatus } from '@hcworkspace/shared/content/distributor/management/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
+import { Project } from '@hcworkspace/shared/platform/projects/model';
 import {
   ContentProcurementSignalrReceiverService,
   SxuiProjectsFacade,
 } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { UpdateBomLineRequest } from '@hcworkspace/sxui/procurement-projects/model';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { hot } from 'jasmine-marbles/es6';
+import { MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
+import { OrdersFeatureStateService } from './orders-feature-state.service';
 
 describe('Service: OrdersFeatureStateService', () => {
   beforeEach(() => {
@@ -74,7 +74,7 @@ describe('Service: OrdersFeatureStateService', () => {
   describe('selectedProject$', () => {
     it('should provide the selectedProject$', () => {
       const projectsFacadeStub = TestBed.inject(ProjectsFacade);
-      const project = <ProjectResponse>{ id: '1', name: 'project-test' };
+      const project = <Project>{ id: '1', name: 'project-test' };
 
       projectsFacadeStub.selectedProject$ = of(project);
 

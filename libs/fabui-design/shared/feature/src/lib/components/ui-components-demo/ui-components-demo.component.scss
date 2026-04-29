@@ -44,14 +44,16 @@
   position: sticky;
   top: var(--header-container-height, 125px); // Stick below the fixed header container (use actual height)
   align-self: flex-start;
-  max-height: calc(100vh - var(--fab-navbar-height) - var(--header-container-height, 125px)); // Viewport height minus navbar minus header container
+  max-height: calc(
+    100vh - var(--fab-navbar-height) - var(--header-container-height, 125px)
+  ); // Viewport height minus navbar minus header container
   overflow-y: auto;
   z-index: 4; // Above category headers (z-index: 3) but below fixed header (z-index: 5)
-  
+
   @media (max-width: 1200px) {
     width: 220px;
   }
-  
+
   @media (max-width: 1024px) {
     width: 200px;
   }
@@ -116,14 +118,14 @@
   padding: 1.5rem;
   margin-bottom: 2rem;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-  
+
   h2 {
     font-size: 1.5rem;
     font-weight: 600;
     color: var(--fab-color-text-primary);
     margin: 0 0 1.5rem 0;
   }
-  
+
   h3 {
     font-size: 1rem;
     font-weight: 500;
@@ -134,11 +136,11 @@
 
 .demo-group {
   margin-bottom: 1.5rem;
-  
+
   &:last-child {
     margin-bottom: 0;
   }
-  
+
   .progress-bars-container {
     display: flex;
     flex-direction: column;
@@ -152,7 +154,7 @@
   color: var(--fab-color-text-secondary);
   margin: 0 0 1rem 0;
   line-height: 1.6;
-  
+
   code {
     font-family: 'SF Mono', 'Consolas', 'Monaco', 'Menlo', monospace;
     font-size: 0.8125rem;
@@ -527,7 +529,7 @@
   font-family: 'SF Mono', 'Consolas', 'Monaco', 'Menlo', monospace;
   font-size: 0.8125rem;
   line-height: 1.5;
-  
+
   code {
     font-family: inherit;
   }
@@ -560,16 +562,16 @@
   padding: 1rem;
   background-color: var(--fab-color-surface-page);
   border-radius: var(--fab-radius-md);
-  
+
   p {
     margin: 0.5rem 0;
     font-size: 0.875rem;
     color: var(--fab-color-text-primary);
-    
+
     &:first-child {
       margin-top: 0;
     }
-    
+
     &:last-child {
       margin-bottom: 0;
     }
@@ -587,28 +589,28 @@
   .scrollable-content {
     padding: 0 1rem 2rem 1rem;
   }
-  
+
   .components-layout {
     flex-direction: column;
     gap: 1.5rem;
   }
-  
+
   .components-nav {
     width: 100%;
     order: -1; // Move nav to top on mobile
     position: relative; // Reset sticky on mobile
     max-height: none;
   }
-  
+
   .demo-section {
     padding: 1rem;
   }
-  
+
   .button-row {
     flex-direction: column;
     align-items: stretch;
   }
-  
+
   .form-actions {
     flex-direction: column;
   }
@@ -623,7 +625,7 @@
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  
+
   fabui-filter-panel {
     display: block;
     height: 100%;
@@ -636,14 +638,14 @@
   background-color: var(--fab-color-surface-page);
   border-radius: var(--fab-radius-md);
   border: 1px solid var(--fab-color-border-default);
-  
+
   p {
     margin: 0 0 0.5rem 0;
     font-size: 0.875rem;
     font-weight: 500;
     color: var(--fab-color-text-primary);
   }
-  
+
   pre {
     margin: 0;
     padding: 0.75rem;

@@ -82,7 +82,7 @@ describe('TrimbleContentExplorerHelperService', () => {
           laborHours: 30,
           laborType: LaborUnits.TrimbleLabor,
           netPrice: 50,
-          priceOrigin: PriceOrigin.None,
+          priceOrigin: PriceOrigin.NotSet,
           discountMultiplier: 1,
           laborOrigin: null,
           laborValues: {},
@@ -214,7 +214,7 @@ describe('TrimbleContentExplorerHelperService', () => {
           laborHours: 6,
           laborType: LaborUnits.TrimbleLabor,
           netPrice: 75,
-          priceOrigin: PriceOrigin.CompanyDefined,
+          priceOrigin: PriceOrigin.CompanyPriced,
           discountMultiplier: 1.5,
           laborOrigin: LaborOrigin.CompanyDefined,
           laborValues: { 'NECA Normal': 3, 'Custom Labor': 6, 'Labor 2': 7.5, 'Labor 3': 9 },
@@ -317,7 +317,7 @@ describe('TrimbleContentExplorerHelperService', () => {
             laborHours: laborHours,
             laborType: testLaborUnit,
             netPrice: 75,
-            priceOrigin: PriceOrigin.CompanyDefined,
+            priceOrigin: PriceOrigin.CompanyPriced,
             discountMultiplier: 1.5,
             laborOrigin: laborOrigin,
             laborValues: laborValues,
@@ -389,7 +389,7 @@ describe('TrimbleContentExplorerHelperService', () => {
             laborHours: 30,
             laborType: testLaborUnit,
             netPrice: 75,
-            priceOrigin: PriceOrigin.CompanyDefined,
+            priceOrigin: PriceOrigin.CompanyPriced,
             discountMultiplier: 1.5,
             laborOrigin: null,
             laborValues: laborValues,
@@ -505,7 +505,7 @@ describe('TrimbleContentExplorerHelperService', () => {
             laborHours: 23,
             laborType: LaborUnits.TrimbleLabor,
             netPrice: 200,
-            priceOrigin: PriceOrigin.CompanyDefined,
+            priceOrigin: PriceOrigin.CompanyPriced,
             discountMultiplier: 1,
             laborOrigin: null,
             laborValues: { 'NECA Normal': 33 },
@@ -554,7 +554,7 @@ describe('TrimbleContentExplorerHelperService', () => {
             laborHours: testValue,
             laborType: LaborUnits.TrimbleLabor,
             netPrice: testValue,
-            priceOrigin: PriceOrigin.None,
+            priceOrigin: PriceOrigin.NotSet,
             discountMultiplier: 1,
             laborOrigin: null,
             laborValues: { 'NECA Normal': 33 },
@@ -837,7 +837,7 @@ describe('TrimbleContentExplorerHelperService', () => {
     it('should throw an error if extended data has not been successfully loaded', () => {
       trimbleContentExplorerFacade.extendedDataLoadedSuccessfully$ = of(false);
 
-      expect(service.extendDiscoveryItemsWithCustomProperties([discoveryItem], false)).rejects.toThrowError(
+      expect(service.extendDiscoveryItemsWithCustomProperties([discoveryItem], false)).rejects.toThrow(
         'Unable to load extended data'
       );
     });

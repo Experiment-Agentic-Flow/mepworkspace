@@ -1,18 +1,19 @@
 <!-- Mobile: Floating FAB toolbar (separate from panel) -->
 @if (isMobileViewport()) {
-  <modus-wc-floating-toolbar
+  <fabui-floating-toolbar
     class="mobile-fab-toolbar"
     [items]="toolbarItems()"
     [fabMode]="true"
     [fabPosition]="'bottom-right'"
     [fabOffset]="16"
     [variant]="'light-gray'"
-    (itemClick)="onToolbarItemClick($event)">
-  </modus-wc-floating-toolbar>
-  
+    (itemClick)="onToolbarItemClick($event)"
+  >
+  </fabui-floating-toolbar>
+
   <!-- Mobile: Side Panel (will auto-switch to sheet mode) -->
   @if (shouldShowPanel()) {
-    <modus-wc-side-panel
+    <fabui-side-panel
       [mode]="mode()"
       [position]="position()"
       [isOpen]="isOpen"
@@ -27,63 +28,81 @@
       [panelId]="panelId() + '-mobile'"
       (panelClose)="onPanelClosed()"
       (layoutChanged)="onLayoutChanged($event)"
-      (resizeChanged)="onResizeChanged($event)">
-      @if (activeView() !== 'bom') {
-        <fabui-model-panel-content
-          #content
-          [activeView]="activeView()"
-          [modelVisibility]="modelVisibilityState()"
-          [modelLoading]="modelLoadingState()"
-          [filterStateInput]="filterState()"
-          [assemblyShowCreateFormInput]="assemblyShowCreateForm()"
-          [assemblyBatchModeEnabledInput]="assemblyBatchModeEnabled()"
-          (closeRequested)="onCloseRequested()"
-          (modelVisibilityChanged)="modelVisibilityChanged.emit($event)"
-          (modelVisibilityStateChanged)="modelVisibilityState.set($event)"
-          (modelLoadingStateChanged)="modelLoadingState.set($event)"
-          (projectSelected)="projectSelected.emit($event)"
-          (activeFilterCountChanged)="activeFilterCount.set($event)"
-          (filterStateChanged)="filterState.set($event)"
-          (assemblyShowCreateFormChanged)="assemblyShowCreateForm.set($event)"
-          (assemblyBatchModeEnabledChanged)="assemblyBatchModeEnabled.set($event)"
-          (colorByModeOutput)="onColorByModeChanged($event)" />
-      } @else {
-        <fabui-bom-panel
-          #bomPanel
-          [panelLayout]="'side'"
-          [showHeader]="false"
-          (panelDetached)="onBomDetached()"
-          (closeRequested)="onCloseRequested()" />
-      }
-    </modus-wc-side-panel>
+      (resizeChanged)="onResizeChanged($event)"
+    >
+      <div class="panel-content-wrapper">
+        <fabui-mode-settings-dropdown
+          [isOpen]="showModeSettings()"
+          [currentOverride]="currentModeOverride()"
+          [stateDefaults]="currentStateDefaults()"
+          (overrideChanged)="onModeSettingsChanged($event)"
+          (closed)="onModeSettingsClosed()"
+        />
+        @if (activeView() !== 'bom') {
+          <fabui-model-panel-content
+            #content
+            [activeView]="activeView()"
+            [modelVisibility]="modelVisibilityState()"
+            [modelLoading]="modelLoadingState()"
+            [filterStateInput]="filterState()"
+            [assemblyShowCreateFormInput]="assemblyShowCreateForm()"
+            [assemblyBatchModeEnabledInput]="assemblyBatchModeEnabled()"
+            (closeRequested)="onCloseRequested()"
+            (modelVisibilityChanged)="modelVisibilityChanged.emit($event)"
+            (modelVisibilityStateChanged)="modelVisibilityState.set($event)"
+            (modelLoadingStateChanged)="modelLoadingState.set($event)"
+            (projectSelected)="projectSelected.emit($event)"
+            (activeFilterCountChanged)="activeFilterCount.set($event)"
+            (filterStateChanged)="filterState.set($event)"
+            (assemblyShowCreateFormChanged)="assemblyShowCreateForm.set($event)"
+            (assemblyBatchModeEnabledChanged)="assemblyBatchModeEnabled.set($event)"
+            (colorByModeOutput)="onColorByModeChanged($event)"
+            (openInFocusRequested)="openInFocusRequested.emit($event)"
+            (looseComponentsClicked)="looseComponentsClicked.emit($event)"
+            (modelIngestionChanged)="modelIngestionChanged.emit($event)"
+          />
+        } @else {
+          <fabui-bom-panel
+            #bomPanel
+            [panelLayout]="'side'"
+            [showHeader]="false"
+            [modelVisibility]="modelVisibilityState()"
+            [externalFilterState]="filterState()"
+            (panelDetached)="onBomDetached()"
+            (closeRequested)="onCloseRequested()"
+          />
+        }
+      </div>
+    </fabui-side-panel>
   }
 } @else {
   <!-- Desktop: Fixed toolbar + sliding panel -->
-  <div class="fixed-toolbar-layout"
-       [class]="'position-' + position()"
-       [class.panel-open]="shouldShowPanel()">
+  <div class="fixed-toolbar-layout" [class]="'position-' + position()" [class.panel-open]="shouldShowPanel()">
     <!-- Static Toolbar — anchored, never moves -->
     <div class="toolbar-wrapper">
-      <modus-wc-static-toolbar
+      <fabui-static-toolbar
         [items]="toolbarItems()"
         [dockPosition]="toolbarDockPosition()"
         [compact]="true"
         [spacious]="true"
         [showLabels]="false"
         [variant]="'light-gray'"
-        (itemClick)="onToolbarItemClick($event)">
-      </modus-wc-static-toolbar>
+        (itemClick)="onToolbarItemClick($event)"
+      >
+      </fabui-static-toolbar>
     </div>
 
     <!-- Panel slider — animates width to reveal/hide panel -->
-    <div class="panel-slider"
-         [class.animations-enabled]="animationsEnabled() || isClosing()"
-         [class.closing]="isClosing()"
-         [class.fully-open]="panelFullyOpen()"
-         [ngStyle]="panelSliderStyle()">
+    <div
+      class="panel-slider"
+      [class.animations-enabled]="animationsEnabled() || isClosing()"
+      [class.closing]="isClosing()"
+      [class.fully-open]="panelFullyOpen()"
+      [ngStyle]="panelSliderStyle()"
+    >
       <div class="panel-area" [style.width.px]="panelWidth()">
         @if (shouldShowPanel()) {
-          <modus-wc-side-panel
+          <fabui-side-panel
             [mode]="mode()"
             [position]="position()"
             [isOpen]="isOpen"
@@ -101,35 +120,52 @@
             [panelId]="panelId()"
             (panelClose)="onPanelClosed()"
             (layoutChanged)="onLayoutChanged($event)"
-            (resizeChanged)="onResizeChanged($event)">
-            @if (activeView() !== 'bom') {
-              <fabui-model-panel-content
-                #content
-                [activeView]="activeView()"
-                [modelVisibility]="modelVisibilityState()"
-                [modelLoading]="modelLoadingState()"
-                [filterStateInput]="filterState()"
-                [assemblyShowCreateFormInput]="assemblyShowCreateForm()"
-                [assemblyBatchModeEnabledInput]="assemblyBatchModeEnabled()"
-                (closeRequested)="onCloseRequested()"
-                (modelVisibilityChanged)="modelVisibilityChanged.emit($event)"
-                (modelVisibilityStateChanged)="modelVisibilityState.set($event)"
-                (modelLoadingStateChanged)="modelLoadingState.set($event)"
-                (projectSelected)="projectSelected.emit($event)"
-                (activeFilterCountChanged)="activeFilterCount.set($event)"
-                (filterStateChanged)="filterState.set($event)"
-                (assemblyShowCreateFormChanged)="assemblyShowCreateForm.set($event)"
-                (assemblyBatchModeEnabledChanged)="assemblyBatchModeEnabled.set($event)"
-                (colorByModeOutput)="onColorByModeChanged($event)" />
-            } @else {
-              <fabui-bom-panel
-                #bomPanel
-                [panelLayout]="'side'"
-                [showHeader]="false"
-                (panelDetached)="onBomDetached()"
-                (closeRequested)="onCloseRequested()" />
-            }
-          </modus-wc-side-panel>
+            (resizeChanged)="onResizeChanged($event)"
+          >
+            <div class="panel-content-wrapper">
+              <fabui-mode-settings-dropdown
+                [isOpen]="showModeSettings()"
+                [currentOverride]="currentModeOverride()"
+                [stateDefaults]="currentStateDefaults()"
+                (overrideChanged)="onModeSettingsChanged($event)"
+                (closed)="onModeSettingsClosed()"
+              />
+              @if (activeView() !== 'bom') {
+                <fabui-model-panel-content
+                  #content
+                  [activeView]="activeView()"
+                  [modelVisibility]="modelVisibilityState()"
+                  [modelLoading]="modelLoadingState()"
+                  [filterStateInput]="filterState()"
+                  [assemblyShowCreateFormInput]="assemblyShowCreateForm()"
+                  [assemblyBatchModeEnabledInput]="assemblyBatchModeEnabled()"
+                  (closeRequested)="onCloseRequested()"
+                  (modelVisibilityChanged)="modelVisibilityChanged.emit($event)"
+                  (modelVisibilityStateChanged)="modelVisibilityState.set($event)"
+                  (modelLoadingStateChanged)="modelLoadingState.set($event)"
+                  (projectSelected)="projectSelected.emit($event)"
+                  (activeFilterCountChanged)="activeFilterCount.set($event)"
+                  (filterStateChanged)="filterState.set($event)"
+                  (assemblyShowCreateFormChanged)="assemblyShowCreateForm.set($event)"
+                  (assemblyBatchModeEnabledChanged)="assemblyBatchModeEnabled.set($event)"
+                  (colorByModeOutput)="onColorByModeChanged($event)"
+                  (openInFocusRequested)="openInFocusRequested.emit($event)"
+                  (looseComponentsClicked)="looseComponentsClicked.emit($event)"
+                  (modelIngestionChanged)="modelIngestionChanged.emit($event)"
+                />
+              } @else {
+                <fabui-bom-panel
+                  #bomPanel
+                  [panelLayout]="'side'"
+                  [showHeader]="false"
+                  [modelVisibility]="modelVisibilityState()"
+                  [externalFilterState]="filterState()"
+                  (panelDetached)="onBomDetached()"
+                  (closeRequested)="onCloseRequested()"
+                />
+              }
+            </div>
+          </fabui-side-panel>
         }
       </div>
     </div>

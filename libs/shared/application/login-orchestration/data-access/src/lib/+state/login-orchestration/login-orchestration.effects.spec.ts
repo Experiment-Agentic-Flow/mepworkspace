@@ -1,17 +1,21 @@
 import { TestBed } from '@angular/core/testing';
+import { signal, WritableSignal } from '@angular/core';
 import { Router } from '@angular/router';
 import * as MepAuthenticateActions from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import {
   MepAuthenticateFacade,
+  SessionToken,
   SetToken,
   TokenParserService,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MepFeatureService } from '@hcworkspace/shared/feature-flags/data-access';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { CustomerActions, LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Customer, TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
 import { TermsOfServiceEvents } from '@hcworkspace/shared/platform/terms-of-service/api';
+import { UserProfileCommands, UserProfileConfigService } from '@hcworkspace/shared/user-profile/api';
 import { getBrowserCultureLang } from '@jsverse/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { getTestScheduler, hot } from 'jasmine-marbles';
@@ -19,11 +23,19 @@ import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import * as LoginOrchestrationActions from './login-orchestration.actions';
 import { LoginOrchestrationEffects } from './login-orchestration.effects';
+import { MockService } from 'ng-mocks';
 
 describe('LoginOrchestrationEffects', () => {
   let actions$;
+  let isNewUserProfileFFEnabledSignal: WritableSignal<boolean>;
+  let isNewUserProfileEnabledSignal: WritableSignal<boolean>;
+  let featureFlagsApi: FeatureFlagsApi;
+  let userProfileConfigService: UserProfileConfigService;
 
   beforeEach(() => {
+    isNewUserProfileFFEnabledSignal = signal(true);
+    isNewUserProfileEnabledSignal = signal(true);
+
     const router: Router = {
       navigate: () => {},
     } as any;
@@ -54,6 +66,16 @@ describe('LoginOrchestrationEffects', () => {
       isAvailableFeatureFlag: () => {},
     };
 
+    featureFlagsApi = MockService(FeatureFlagsApi);
+    featureFlagsApi.getFlagStatus = jest.fn().mockReturnValue(isNewUserProfileFFEnabledSignal);
+    featureFlagsApi.flagsByGroupLoaded$ = of(true);
+
+    userProfileConfigService = MockService(UserProfileConfigService);
+    Object.defineProperty(userProfileConfigService, 'isNewUserProfileEnabled', {
+      get: () => isNewUserProfileEnabledSignal,
+      configurable: true,
+    });
+
     TestBed.configureTestingModule({
       providers: [
         LoginOrchestrationEffects,
@@ -63,6 +85,8 @@ describe('LoginOrchestrationEffects', () => {
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: MepAuthenticateFacade, useValue: {} as any },
         { provide: MepFeatureService, useFactory: () => mepFeatureServiceStub },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
+        { provide: UserProfileConfigService, useValue: userProfileConfigService },
         provideMockActions(() => actions$),
       ],
     });
@@ -75,11 +99,155 @@ describe('LoginOrchestrationEffects', () => {
   });
 
   it('should dispatch a ClearCustomerState and ClearLicenseState action after the token has been set', () => {
-    actions$ = hot('a', { a: new SetToken({} as any) });
+    actions$ = hot('a', {
+      a: new SetToken({
+        uuid: '',
+        expires: '',
+        accessToken: '',
+        name: '',
+        email: '',
+        roles: [],
+        jwt: '',
+      } as SessionToken),
+    });
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
     expect(subject.setToken$).toBeObservable(
       hot('(ab)', { a: CustomerActions.ClearCustomerState(), b: LicenseActions.clearLicenseState() })
     );
+  });
+
+  describe('loadProfileAfterAuthentication$', () => {
+    describe('when both feature flag and config are enabled', () => {
+      it('should dispatch loadUserProfile action after AuthenticatedLogin', () => {
+        actions$ = hot('a', {
+          a: {
+            type: MepAuthenticateActions.MepAuthenticateActionTypes.AuthenticatedLogin,
+            payload: {
+              uuid: '',
+              expires: '',
+              accessToken: '',
+              name: '',
+              email: '',
+              roles: [],
+              jwt: '',
+            } as SessionToken,
+          },
+        });
+        const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+        expect(subject.loadProfileAfterAuthentication$).toBeObservable(
+          hot('a', { a: UserProfileCommands.loadUserProfile() })
+        );
+      });
+    });
+
+    describe('when shouldLoadUserProfile is false', () => {
+      const authActions = [
+        {
+          label: 'AuthenticatedLogin',
+          action: () => ({
+            type: MepAuthenticateActions.MepAuthenticateActionTypes.AuthenticatedLogin,
+            payload: {
+              uuid: '',
+              expires: '',
+              accessToken: '',
+              name: '',
+              email: '',
+              roles: [],
+              jwt: '',
+            } as SessionToken,
+          }),
+        },
+      ];
+
+      authActions.forEach(({ label, action }) => {
+        it(`should not dispatch loadUserProfile on ${label} when feature flag is disabled`, () => {
+          isNewUserProfileFFEnabledSignal.set(false);
+          actions$ = hot('a', { a: action() });
+          const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+          expect(subject.loadProfileAfterAuthentication$).toBeObservable(hot('-'));
+        });
+
+        it(`should not dispatch loadUserProfile on ${label} when config signal is disabled`, () => {
+          isNewUserProfileEnabledSignal.set(false);
+          actions$ = hot('a', { a: action() });
+          const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+          expect(subject.loadProfileAfterAuthentication$).toBeObservable(hot('-'));
+        });
+
+        it(`should not dispatch loadUserProfile on ${label} when both are disabled`, () => {
+          isNewUserProfileFFEnabledSignal.set(false);
+          isNewUserProfileEnabledSignal.set(false);
+          actions$ = hot('a', { a: action() });
+          const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+          expect(subject.loadProfileAfterAuthentication$).toBeObservable(hot('-'));
+        });
+      });
+    });
+
+    describe('when flagsByGroupLoaded$ has not emitted true yet', () => {
+      it('should not dispatch loadUserProfile when flagsByGroupLoaded$ emits only false', () => {
+        featureFlagsApi.flagsByGroupLoaded$ = hot('a', { a: false });
+        actions$ = hot('a', {
+          a: {
+            type: MepAuthenticateActions.MepAuthenticateActionTypes.AuthenticatedLogin,
+            payload: {
+              uuid: '',
+              expires: '',
+              accessToken: '',
+              name: '',
+              email: '',
+              roles: [],
+              jwt: '',
+            } as SessionToken,
+          },
+        });
+        const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+        expect(subject.loadProfileAfterAuthentication$).toBeObservable(hot('-'));
+      });
+
+      it('should dispatch loadUserProfile once flagsByGroupLoaded$ emits true', () => {
+        featureFlagsApi.flagsByGroupLoaded$ = hot('--b', { b: true });
+        actions$ = hot('a', {
+          a: {
+            type: MepAuthenticateActions.MepAuthenticateActionTypes.AuthenticatedLogin,
+            payload: {
+              uuid: '',
+              expires: '',
+              accessToken: '',
+              name: '',
+              email: '',
+              roles: [],
+              jwt: '',
+            } as SessionToken,
+          },
+        });
+        const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+        expect(subject.loadProfileAfterAuthentication$).toBeObservable(
+          hot('--b', { b: UserProfileCommands.loadUserProfile() })
+        );
+      });
+
+      it('should not dispatch loadUserProfile when flagsByGroupLoaded$ emits true but shouldLoadUserProfile is false', () => {
+        isNewUserProfileFFEnabledSignal.set(false);
+        featureFlagsApi.flagsByGroupLoaded$ = hot('--b', { b: true });
+        actions$ = hot('a', {
+          a: {
+            type: MepAuthenticateActions.MepAuthenticateActionTypes.AuthenticatedLogin,
+            payload: {
+              uuid: '',
+              expires: '',
+              accessToken: '',
+              name: '',
+              email: '',
+              roles: [],
+              jwt: '',
+            } as SessionToken,
+          },
+        });
+        const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+        expect(subject.loadProfileAfterAuthentication$).toBeObservable(hot('-'));
+      });
+    });
   });
 
   it('should dispatch a checkFlagAvailability action after the customer state has been cleared', () => {

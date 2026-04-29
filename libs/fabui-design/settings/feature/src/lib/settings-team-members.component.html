@@ -1,0 +1,268 @@
+<div class="content-section">
+  <div class="section-title">
+    <div>
+      <h2>Team Members</h2>
+      <p class="section-description">Manage workshop personnel and their assignments</p>
+    </div>
+    <modus-wc-button color="primary" (buttonClick)="onCreateTeamMember()"> Add Team Member </modus-wc-button>
+  </div>
+  <div class="team-member-list-container">
+    <div class="filters-section">
+      <div class="search-box">
+        <modus-wc-text-input
+          [value]="teamSearchQuery()"
+          (valueChange)="onTeamSearchChange($event)"
+          placeholder="Search by name or email..."
+          size="md"
+          [includeSearch]="true"
+        >
+        </modus-wc-text-input>
+      </div>
+
+      <div class="filter-dropdowns">
+        <div class="custom-dropdown">
+          <modus-wc-button variant="outlined" color="tertiary" size="md" (buttonClick)="toggleWorkshopFilter()">
+            {{ getWorkshopFilterLabel() }}
+            <modus-wc-icon
+              [name]="showWorkshopDropdown() ? 'expand_less' : 'expand_more'"
+              decorative
+              size="sm"
+              class="settings-icon-left-sm"
+            ></modus-wc-icon>
+          </modus-wc-button>
+          @if (showWorkshopDropdown()) {
+            <div class="dropdown-menu">
+              <div
+                class="dropdown-item"
+                [class.active]="selectedWorkshopFilter() === 'all'"
+                (click)="selectWorkshopFilter('all')"
+              >
+                All Workshops
+              </div>
+              @for (workshop of workshops(); track workshop.id) {
+                <div
+                  class="dropdown-item"
+                  [class.active]="selectedWorkshopFilter() === workshop.id"
+                  (click)="selectWorkshopFilter(workshop.id)"
+                >
+                  {{ workshop.name }}
+                </div>
+              }
+            </div>
+          }
+        </div>
+
+        <div class="custom-dropdown">
+          <modus-wc-button variant="outlined" color="tertiary" size="md" (buttonClick)="toggleRoleFilter()">
+            {{ getRoleFilterLabel() }}
+            <modus-wc-icon
+              [name]="showRoleDropdown() ? 'expand_less' : 'expand_more'"
+              decorative
+              size="sm"
+              class="settings-icon-left-sm"
+            ></modus-wc-icon>
+          </modus-wc-button>
+          @if (showRoleDropdown()) {
+            <div class="dropdown-menu">
+              <div class="dropdown-item" [class.active]="roleFilter() === 'all'" (click)="selectRoleFilter('all')">
+                All Roles
+              </div>
+              @for (role of roleOptions; track role) {
+                <div class="dropdown-item" [class.active]="roleFilter() === role" (click)="selectRoleFilter(role)">
+                  {{ role }}
+                </div>
+              }
+            </div>
+          }
+        </div>
+
+        <div class="custom-dropdown">
+          <modus-wc-button variant="outlined" color="tertiary" size="md" (buttonClick)="toggleStatusFilter()">
+            {{ getStatusFilterLabel() }}
+            <modus-wc-icon
+              [name]="showStatusDropdown() ? 'expand_less' : 'expand_more'"
+              decorative
+              size="sm"
+              class="settings-icon-left-sm"
+            ></modus-wc-icon>
+          </modus-wc-button>
+          @if (showStatusDropdown()) {
+            <div class="dropdown-menu">
+              <div class="dropdown-item" [class.active]="statusFilter() === 'all'" (click)="selectStatusFilter('all')">
+                All Statuses
+              </div>
+              @for (status of statusOptions; track status) {
+                <div
+                  class="dropdown-item"
+                  [class.active]="statusFilter() === status"
+                  (click)="selectStatusFilter(status)"
+                >
+                  {{ status }}
+                </div>
+              }
+            </div>
+          }
+        </div>
+
+        @if (hasActiveTeamFilters()) {
+          <modus-wc-button variant="text" color="tertiary" size="md" (buttonClick)="clearTeamFilters()">
+            Clear All
+          </modus-wc-button>
+        }
+      </div>
+    </div>
+
+    @if (hasActiveTeamFilters()) {
+      <div class="active-filters">
+        <span class="filters-label">Active Filters:</span>
+        <div class="filter-chips">
+          @if (teamSearchQuery()) {
+            <modus-wc-badge color="primary" size="md">Search: {{ teamSearchQuery() }}</modus-wc-badge>
+          }
+          @if (selectedWorkshopFilter() !== 'all') {
+            <modus-wc-badge color="primary" size="md">Workshop: {{ getWorkshopFilterLabel() }}</modus-wc-badge>
+          }
+          @if (roleFilter() !== 'all') {
+            <modus-wc-badge color="primary" size="md">Role: {{ roleFilter() }}</modus-wc-badge>
+          }
+          @if (statusFilter() !== 'all') {
+            <modus-wc-badge color="primary" size="md">Status: {{ statusFilter() }}</modus-wc-badge>
+          }
+        </div>
+      </div>
+    }
+
+    <div class="results-info">
+      Showing {{ filteredTeamMembers().length }} of {{ teamMembers().length }} team members
+    </div>
+
+    @if (teamLoading()) {
+      <div class="loading-state">
+        <modus-wc-loader variant="ring" color="primary" size="md" ariaLabel="Loading team members"></modus-wc-loader>
+        <p>Loading team members...</p>
+      </div>
+    }
+
+    @if (!teamLoading() && filteredTeamMembers().length > 0) {
+      <div class="team-members-grid">
+        @for (member of filteredTeamMembers(); track member.id) {
+          <div class="team-member-card">
+            <div class="card-header">
+              <div class="avatar-section">
+                <div class="avatar" [style.background-color]="getTeamMemberAvatarColor(member)">
+                  {{ getTeamMemberInitials(member) }}
+                </div>
+                <div class="header-info">
+                  <h3>{{ member.firstName }} {{ member.lastName }}</h3>
+                  <p class="role">{{ member.role }}</p>
+                </div>
+              </div>
+              <fabui-label-badge [label]="member.status" [color]="getTeamMemberStatusColor(member.status)">
+              </fabui-label-badge>
+            </div>
+
+            <div class="card-section">
+              <div class="info-row">
+                <modus-wc-icon name="email" decorative size="sm"></modus-wc-icon>
+                <span class="info-value">{{ member.email }}</span>
+              </div>
+              @if (member.phone) {
+                <div class="info-row">
+                  <modus-wc-icon name="phone" decorative size="sm"></modus-wc-icon>
+                  <span class="info-value">{{ member.phone }}</span>
+                </div>
+              }
+            </div>
+
+            @if (member.certifications && member.certifications.length > 0) {
+              <div class="card-section">
+                <div class="certifications">
+                  <modus-wc-icon name="badge" decorative size="sm"></modus-wc-icon>
+                  <div class="cert-list">
+                    @for (cert of member.certifications; track cert.id) {
+                      <fabui-label-badge [label]="cert.name" color="secondary"></fabui-label-badge>
+                    }
+                  </div>
+                </div>
+              </div>
+            }
+
+            @if (member.skills && member.skills.length > 0) {
+              <div class="card-section">
+                <div class="skills-label">
+                  <modus-wc-icon name="build" decorative size="sm"></modus-wc-icon>
+                  <span>Skills</span>
+                </div>
+                <div class="skills-list">
+                  @for (skill of member.skills; track skill.id) {
+                    <fabui-label-badge [label]="skill.name" color="primary" variant="counter"></fabui-label-badge>
+                  }
+                </div>
+              </div>
+            }
+
+            <div class="card-section">
+              <div class="info-row">
+                <modus-wc-icon name="factory" decorative size="sm"></modus-wc-icon>
+                <span class="info-label">{{ member.workshopIds.length > 1 ? 'Workshops:' : 'Workshop:' }}</span>
+                <span class="info-value">{{ getAllWorkshopNames(member) }}</span>
+              </div>
+            </div>
+
+            @if (member.currentStationId) {
+              <div class="card-section assignment-section">
+                <modus-wc-icon name="work" decorative size="sm"></modus-wc-icon>
+                <span class="info-label">Current Station:</span>
+                <span class="info-value">{{ member.currentStationId }}</span>
+              </div>
+            }
+
+            @if (!member.availability.isAvailable) {
+              <div class="card-section">
+                @if (member.availability.availableFrom) {
+                  <div class="info-row">
+                    <modus-wc-icon name="schedule" decorative size="sm"></modus-wc-icon>
+                    <span class="info-label">Available From:</span>
+                    <span class="info-value">{{ formatDate(member.availability.availableFrom) }}</span>
+                  </div>
+                }
+                @if (member.availability.unavailableReason) {
+                  <div class="info-row">
+                    <modus-wc-icon name="info" decorative size="sm"></modus-wc-icon>
+                    <span class="info-label">Status:</span>
+                    <span class="info-value">{{ member.availability.unavailableReason }}</span>
+                  </div>
+                }
+              </div>
+            }
+
+            <div class="card-actions">
+              <modus-wc-button variant="outlined" color="tertiary" size="md" (buttonClick)="onEditTeamMember(member)">
+                Edit
+              </modus-wc-button>
+            </div>
+          </div>
+        }
+      </div>
+    }
+
+    @if (!teamLoading() && filteredTeamMembers().length === 0) {
+      <div class="empty-state">
+        <modus-wc-icon name="people" decorative size="sm"></modus-wc-icon>
+        <h3>No team members found</h3>
+        <p>
+          @if (hasActiveTeamFilters()) {
+            Try adjusting your filters or search criteria
+          } @else {
+            Get started by adding your first team member
+          }
+        </p>
+        @if (!hasActiveTeamFilters()) {
+          <modus-wc-button variant="solid" color="primary" size="md" (buttonClick)="onCreateTeamMember()">
+            Add Team Member
+          </modus-wc-button>
+        }
+      </div>
+    }
+  </div>
+</div>

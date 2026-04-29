@@ -1,0 +1,10 @@
+/**
+ * Breakpoint Constants
+ *
+ * Use in media queries for consistent responsive behavior.
+ * Example: @media (max-width: $breakpoint-mobile) { ... }
+ */
+
+$breakpoint-mobile: 768px;
+$breakpoint-tablet: 1024px;
+$breakpoint-desktop: 1280px;

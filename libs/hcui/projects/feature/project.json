@@ -16,7 +16,8 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/hcui/projects/feature/jest.config.ts"
+        "jestConfig": "libs/hcui/projects/feature/jest.config.ts",
+        "tsConfig": "libs/hcui/projects/feature/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/hcui-projects-feature"]
     }

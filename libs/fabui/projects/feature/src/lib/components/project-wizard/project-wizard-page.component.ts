@@ -1,11 +1,11 @@
 import { Component } from '@angular/core';
-import { ProjectWizardComponent } from './project-wizard.component';
-
+import { ProjectWizardComponent } from './project-wizard/project-wizard.component';
 
 @Component({
   selector: 'fabui-project-wizard-page',
   standalone: true,
   imports: [ProjectWizardComponent],
-  template: `<fabui-project-wizard></fabui-project-wizard>`,
+  templateUrl: './project-wizard-page.component.html',
+  styleUrls: ['./project-wizard-page.component.scss'],
 })
 export class ProjectWizardPageComponent {}

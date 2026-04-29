@@ -1,0 +1,195 @@
+<div class="file-processing-header-container">
+  @if (isFileLoading()) {
+    <div [mepSpinner]="true" mepSpinnerSize="large"></div>
+  } @else {
+    <div class="header">
+      <div class="header-top">
+        <modus-wc-tooltip [content]="file()?.fileName ?? ''" position="bottom">
+          <div class="file-name">{{ file()?.fileName }}</div>
+        </modus-wc-tooltip>
+
+        <modus-wc-dropdown-menu
+          [class]="'step-dropdown status-content-dropdown ' + currentStepStatusClass()"
+          button-aria-label="Step selection"
+          button-color="primary"
+          button-size="xs"
+          button-variant="outlined"
+          menu-bordered
+          menu-offset="14"
+          menu-placement="bottom-start"
+          menu-size="md"
+        >
+          <div slot="button" class="dropdown-button-content">
+            <modus-wc-icon size="xs" [name]="fileJobStepStatusIcon[currentStepStatus()]"></modus-wc-icon>
+            {{ processingStepLabels[currentStep()] }}
+            <modus-wc-icon name="expand_more" size="xs"></modus-wc-icon>
+          </div>
+
+          <div slot="menu">
+            @if (file()) {
+              <mep-file-status-popup-content [file]="file()!"></mep-file-status-popup-content>
+            }
+          </div>
+        </modus-wc-dropdown-menu>
+
+        @if (showStatusButtons()) {
+          <div class="status-buttons">
+            <modus-wc-tooltip content="Mapped Source Fields" position="bottom">
+              <button class="status-btn status-success">
+                <modus-wc-icon name="check_circle" size="xs"></modus-wc-icon>
+                <span>{{ mappingStatusCounts()?.mapped }}</span>
+              </button>
+            </modus-wc-tooltip>
+
+            <modus-wc-tooltip content="Unmapped Source Fields" position="bottom">
+              <button class="status-btn status-danger">
+                <modus-wc-icon name="cancel_circle_outline" size="xs"></modus-wc-icon>
+                <span>{{ mappingStatusCounts()?.unmapped }}</span>
+              </button>
+            </modus-wc-tooltip>
+
+            <modus-wc-tooltip content="Ignored Source Fields" position="bottom">
+              <button class="status-btn status-ignored">
+                <img
+                  src="/assets/images/icons/circle-ignore-outline-icon.svg"
+                  alt="Ignored"
+                  class="custom-icon ignored-icon-default"
+                />
+                <img
+                  src="/assets/images/icons/circle-ignore-outline-white-icon.svg"
+                  alt="Ignored"
+                  class="custom-icon ignored-icon-hover"
+                />
+                <span>{{ mappingStatusCounts()?.ignored }}</span>
+              </button>
+            </modus-wc-tooltip>
+
+            @if (unmappedRequiredCount() > 0) {
+              <div
+                class="required-fields-wrapper"
+                (mouseenter)="showRequiredFieldsPopup()"
+                (mouseleave)="hideRequiredFieldsPopup()"
+              >
+                <button class="status-btn status-warning">
+                  <modus-wc-icon name="alert" size="xs"></modus-wc-icon>
+                  <span>{{ unmappedRequiredCount() }} required field(s) unmapped</span>
+                </button>
+
+                @if (isRequiredFieldsPopupOpen()) {
+                  <div class="popup-content">
+                    <div class="popup-body">
+                      <div class="popup-title">Required EDMS Fields Unmapped:</div>
+                      @for (field of unmappedRequiredFields(); track field.name) {
+                        <div class="popup-subtitle">{{ field.name }}<span class="required-asterisk">*</span></div>
+                      }
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        }
+
+        <div class="header-actions">
+          @if (hasMappingChanged()) {
+            <modus-wc-dropdown-menu
+              #discardDropdown
+              button-color="tertiary"
+              button-size="sm"
+              button-variant="borderless"
+              menu-placement="bottom-start"
+            >
+              <div slot="button">Cancel</div>
+              <div slot="menu" class="discard-confirmation">
+                <div class="discard-confirmation-title">Discard changes</div>
+                <div class="discard-confirmation-body">
+                  Are you sure you want to cancel? All entered data will be discarded.
+                </div>
+                <div class="discard-confirmation-actions">
+                  <modus-wc-button color="tertiary" size="sm" (buttonClick)="onKeepEditing()">
+                    Keep editing
+                  </modus-wc-button>
+                  <modus-wc-button color="danger" size="sm" (buttonClick)="onDiscard()">Discard</modus-wc-button>
+                </div>
+              </div>
+            </modus-wc-dropdown-menu>
+          } @else {
+            <modus-wc-button color="tertiary" size="sm" variant="borderless" (buttonClick)="onDiscard()"
+              >Cancel</modus-wc-button
+            >
+          }
+
+          @if (showBackButton()) {
+            <modus-wc-button
+              color="tertiary"
+              custom-class="back-btn"
+              size="sm"
+              variant="outlined"
+              (buttonClick)="onBack()"
+            >
+              <modus-wc-icon name="arrow_back" size="xs"></modus-wc-icon>
+              Back
+            </modus-wc-button>
+          }
+
+          <modus-wc-button
+            color="primary"
+            custom-class="continue-btn"
+            size="sm"
+            [disabled]="isContinueDisabled()"
+            (buttonClick)="onContinue()"
+          >
+            @if (isSaving()) {
+              <modus-wc-icon name="circle_notch" size="xs" custom-class="bm-btn-spinner"></modus-wc-icon>
+            }
+            Continue
+
+            <modus-wc-icon name="arrow_next" size="xs"></modus-wc-icon>
+          </modus-wc-button>
+
+          <modus-wc-dropdown-menu
+            button-color="tertiary"
+            button-size="xs"
+            button-variant="borderless"
+            custom-class="options-dropdown"
+            menu-placement="bottom-start"
+            menu-size="md"
+          >
+            <div slot="button">
+              <modus-wc-icon name="more_vertical" size="sm"></modus-wc-icon>
+            </div>
+            <div slot="menu">
+              <modus-wc-menu-item label="Save" [disabled]="isSaveDisabled()" (click)="onSaveDraft()">
+                <modus-wc-icon slot="start-icon" name="save_disk" size="xs" variant="outlined"></modus-wc-icon>
+              </modus-wc-menu-item>
+            </div>
+          </modus-wc-dropdown-menu>
+        </div>
+      </div>
+
+      <div class="file-metadata">
+        <span>{{ file()?.fileNo }}</span>
+        <span>•</span>
+        <span>{{ file()?.manufacturerName }}</span>
+        @if (file()?.priceEffectiveAt) {
+          <span>•</span>
+          <span>Effective date: {{ file()?.priceEffectiveAt | date: 'dd/MM/yy' }}</span>
+        }
+      </div>
+    </div>
+
+    <router-outlet></router-outlet>
+  }
+</div>
+
+@if (toastService.isVisible()) {
+  <modus-wc-toast position="bottom-center" custom-class="bm-toast" [delay]="toastService.DISMISS_DELAY">
+    <modus-wc-alert
+      [alertTitle]="toastService.toast()?.message"
+      custom-class="bm-alert"
+      [variant]="toastService.toast()?.type"
+      dismissible="true"
+      (dismissClick)="toastService.dismiss()"
+    ></modus-wc-alert>
+  </modus-wc-toast>
+}

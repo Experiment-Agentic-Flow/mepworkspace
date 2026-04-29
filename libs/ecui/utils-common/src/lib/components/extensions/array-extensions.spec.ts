@@ -9,78 +9,99 @@ describe('ArrayExtensions.ts tests', () => {
     subject = [1, 3, 2];
   });
 
-  // Test cases/methods
-  it('any() success', () => {
-    expect(subject.some(a => a === 3)).toBe(true);
+  describe('clear', () => {
+    it('clear() success and set length to 0', () => {
+      subject.clear();
+      expect(subject.length).toEqual(0);
+    });
   });
 
-  it('any() failure', () => {
-    expect(subject.some(a => a === 0)).toBe(false);
+  describe('mustFind', () => {
+    it('mustFind() success finding a > 2', () => {
+      expect(subject.mustFind(a => a > 2)).toEqual(3);
+    });
+
+    it('mustFind() failure finding a < 1', () => {
+      // Must use ()=> for toThrow
+      expect(() => subject.mustFind(a => a < 1)).toThrow();
+    });
   });
 
-  it('any() failure on empty array', () => {
-    expect([].some(a => a == 3)).toBe(false);
+  describe('last', () => {
+    it('last() succcess', () => {
+      expect(subject.last()).toEqual(2);
+    });
+
+    it('last() succcess on empty array', () => {
+      subject.clear();
+      expect(subject.last()).toBeUndefined();
+    });
   });
 
-  it('clear() success and set length to 0', () => {
-    subject.clear();
-    expect(subject.length).toEqual(0);
+  describe('max', () => {
+    it('max() success', () => {
+      expect(subject.max()).toEqual(3);
+      expect(subject.max((a, b) => 2)).toEqual(2);
+
+      subject.clear();
+      expect(subject.max()).toEqual(null);
+    });
   });
 
-  it('mustFind() success finding a > 2', () => {
-    expect(subject.mustFind(a => a > 2)).toEqual(3);
+  describe('findAndRemove', () => {
+    it('findAndRemove() success', () => {
+      expect(subject.findAndRemove(a => a === 2)).toEqual(2);
+
+      // Not found
+      expect(subject.findAndRemove(a => a === 7)).toEqual(undefined);
+    });
   });
 
-  it('mustFind() failure finding a < 1', () => {
-    // Must use ()=> for toThrowError
-    expect(() => subject.mustFind(a => a < 1)).toThrow();
+  describe('replace', () => {
+    it('replace() success', () => {
+      expect(subject.replace(2, 7)).toEqual(true);
+
+      // Else part
+      expect(subject.replace(6, 7)).toEqual(false);
+    });
   });
 
-  it('last() succcess', () => {
-    expect(subject.last()).toEqual(2);
+  describe('remove', () => {
+    it('remove() success', () => {
+      expect(subject.remove(2)).toEqual(true);
+
+      // Else part
+      expect(subject.remove(6)).toEqual(false);
+    });
   });
 
-  it('last() succcess on empty array', () => {
-    subject.clear();
-    expect(subject.last()).toBeUndefined();
+  describe('removeAtIndex', () => {
+    it('removeAtIndex() success', () => {
+      expect(subject.removeAtIndex(1)).toEqual(true);
+
+      expect(subject.removeAtIndex(-1)).toEqual(false);
+    });
   });
 
-  it('max() success', () => {
-    expect(subject.max()).toEqual(3);
-    expect(subject.max((a, b) => 2)).toEqual(2);
-
-    subject.clear();
-    expect(subject.max()).toEqual(null);
+  describe('min', () => {
+    it('min() success', () => {
+      expect(subject.min((a, b) => null)).toEqual(1);
+      expect(subject.min(null)).toEqual(1);
+    });
   });
 
-  it('findAndRemove() success', () => {
-    expect(subject.findAndRemove(a => a === 2)).toEqual(2);
+  // Tests that don't map to the extensions in this file
+  describe('general', () => {
+    it('any() success', () => {
+      expect(subject.some(a => a === 3)).toBe(true);
+    });
 
-    // Not found
-    expect(subject.findAndRemove(a => a === 7)).toEqual(undefined);
-  });
+    it('any() failure', () => {
+      expect(subject.some(a => a === 0)).toBe(false);
+    });
 
-  it('replace() success', () => {
-    expect(subject.replace(2, 7)).toEqual(true);
-
-    // Else part
-    expect(subject.replace(6, 7)).toEqual(false);
-  });
-
-  it('remove() success', () => {
-    expect(subject.remove(2)).toEqual(true);
-
-    // Else part
-    expect(subject.remove(6)).toEqual(false);
-  });
-  it('removeAtIndex() success', () => {
-    expect(subject.removeAtIndex(1)).toEqual(true);
-
-    expect(subject.removeAtIndex(-1)).toEqual(false);
-  });
-
-  it('min() success', () => {
-    expect(subject.min((a, b) => null)).toEqual(1);
-    expect(subject.min(null)).toEqual(1);
+    it('any() failure on empty array', () => {
+      expect([].some(a => a == 3)).toBe(false);
+    });
   });
 });

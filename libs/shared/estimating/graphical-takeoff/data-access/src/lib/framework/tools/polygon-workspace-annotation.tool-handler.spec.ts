@@ -83,11 +83,10 @@ describe('PolygonWorkspaceAnnotationToolHandler', () => {
       setCoords: jest.fn().mockName('obj.setCoords'),
       ...options,
     }));
-    (objectFactory.buildPolyVertex as jest.Mock).mockImplementation((options, left, top, radius) => ({
+    (objectFactory.buildPolyVertex as jest.Mock).mockImplementation((left, top) => ({
       type: 'polyVertex',
       left: left,
       top: top,
-      radius: radius,
       set: jest
         .fn()
         .mockName('obj.set')
@@ -96,7 +95,6 @@ describe('PolygonWorkspaceAnnotationToolHandler', () => {
           return this;
         }),
       setCoords: jest.fn().mockName('obj.setCoords'),
-      ...options,
     }));
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {

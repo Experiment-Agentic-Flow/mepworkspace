@@ -25,9 +25,7 @@ describe('DrawingScaleSelectComponent', () => {
         }),
         MockModule(NgSelectModule),
       ],
-      providers: [
-        provideZoneChangeDetection()
-      ],
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     component = undefined;
@@ -93,11 +91,11 @@ describe('DrawingScaleSelectComponent', () => {
   describe('open', () => {
     it('should open the ngSelect', () => {
       createComponent();
-      jest.spyOn(component.ngSelect, 'open');
+      jest.spyOn(component.ngSelect(), 'open');
 
       component.open();
 
-      expect(component.ngSelect.open).toHaveBeenCalled();
+      expect(component.ngSelect().open).toHaveBeenCalled();
     });
   });
 
@@ -120,23 +118,23 @@ describe('DrawingScaleSelectComponent', () => {
   describe('onClose', () => {
     it('should blur the ngSelect', () => {
       createComponent();
-      jest.spyOn(component.ngSelect, 'blur');
+      jest.spyOn(component.ngSelect(), 'blur');
 
       component.onClose();
 
-      expect(component.ngSelect.blur).toHaveBeenCalled();
+      expect(component.ngSelect().blur).toHaveBeenCalled();
     });
   });
 
   describe('onCalibrate', () => {
     it('should close the ngSelect and emit calibrate event', () => {
       createComponent();
-      jest.spyOn(component.ngSelect, 'close');
+      jest.spyOn(component.ngSelect(), 'close');
       jest.spyOn(component.calibrate, 'emit');
 
       component.onCalibrate();
 
-      expect(component.ngSelect.close).toHaveBeenCalled();
+      expect(component.ngSelect().close).toHaveBeenCalled();
       expect(component.calibrate.emit).toHaveBeenCalled();
     });
   });

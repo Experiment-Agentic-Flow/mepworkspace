@@ -3,42 +3,48 @@
   <nav class="settings-nav">
     <div class="settings-menu-wrapper">
       <modus-wc-menu size="md" class="settings-menu">
-      @for (item of navItems(); track item.id) {
-        @if (item.children && item.children.length > 0) {
-          <!-- Parent menu item with children -->
-          <modus-wc-menu-item
-            [label]="item.label"
-            [value]="item.id"
-            [attr.start-icon]="item.icon"
-            (click)="toggleMenu(item.id); $event.stopPropagation()">
-            <modus-wc-icon slot="start-icon" [name]="item.icon"></modus-wc-icon>
-            <modus-wc-icon slot="end-icon" [name]="isMenuExpanded()(item.id) ? 'expand_less' : 'expand_more'"></modus-wc-icon>
-          </modus-wc-menu-item>
-          
-          @if (isMenuExpanded()(item.id)) {
-            <!-- Child menu items -->
-            @for (child of item.children; track child.id) {
-              <modus-wc-menu-item
-                class="child-menu-item"
-                [label]="child.label"
-                [value]="child.id"
-                [selected]="activeSection() === child.id"
-                (itemSelect)="setActiveSection(child.id)">
-              </modus-wc-menu-item>
+        @for (item of navItems(); track item.id) {
+          @if (item.children && item.children.length > 0) {
+            <!-- Parent menu item with children -->
+            <modus-wc-menu-item
+              [label]="item.label"
+              [value]="item.id"
+              [attr.start-icon]="item.icon"
+              (click)="toggleMenu(item.id); $event.stopPropagation()"
+            >
+              <modus-wc-icon slot="start-icon" [name]="item.icon"></modus-wc-icon>
+              <modus-wc-icon
+                slot="end-icon"
+                [name]="isMenuExpanded()(item.id) ? 'expand_less' : 'expand_more'"
+              ></modus-wc-icon>
+            </modus-wc-menu-item>
+
+            @if (isMenuExpanded()(item.id)) {
+              <!-- Child menu items -->
+              @for (child of item.children; track child.id) {
+                <modus-wc-menu-item
+                  class="child-menu-item"
+                  [label]="child.label"
+                  [value]="child.id"
+                  [selected]="activeSection() === child.id"
+                  (itemSelect)="setActiveSection(child.id)"
+                >
+                </modus-wc-menu-item>
+              }
             }
+          } @else {
+            <!-- Regular menu item without children -->
+            <modus-wc-menu-item
+              [label]="item.label"
+              [value]="item.id"
+              [selected]="activeSection() === item.id"
+              (itemSelect)="setActiveSection(item.id)"
+            >
+              <modus-wc-icon slot="start-icon" [name]="item.icon"></modus-wc-icon>
+            </modus-wc-menu-item>
           }
-        } @else {
-          <!-- Regular menu item without children -->
-          <modus-wc-menu-item
-            [label]="item.label"
-            [value]="item.id"
-            [selected]="activeSection() === item.id"
-            (itemSelect)="setActiveSection(item.id)">
-            <modus-wc-icon slot="start-icon" [name]="item.icon"></modus-wc-icon>
-          </modus-wc-menu-item>
         }
-      }
-    </modus-wc-menu>
+      </modus-wc-menu>
     </div>
   </nav>
 
@@ -47,4 +53,3 @@
     <ng-content></ng-content>
   </main>
 </div>
-

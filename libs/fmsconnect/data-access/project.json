@@ -6,11 +6,10 @@
   "prefix": "mep",
   "targets": {
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/fmsconnect/data-access/src/test.ts",
-        "tsConfig": "libs/fmsconnect/data-access/tsconfig.spec.json",
-        "karmaConfig": "libs/fmsconnect/data-access/karma.conf.js"
+        "jestConfig": "libs/fmsconnect/data-access/jest.config.ts",
+        "tsConfig": "libs/fmsconnect/data-access/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/fmsconnect-data-access"]
     }

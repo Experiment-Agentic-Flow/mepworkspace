@@ -517,26 +517,21 @@ describe('Assemblies Reducer', () => {
     });
   });
 
-  describe('createAiDesignationCancelled', () => {
+  describe('deleteScannedSchedule', () => {
     it('should remove the schedule with the passed drawing id and the drawingId from the list of drawings in progress', () => {
       initialState.aiSchedulesPending = <any>[
         { id: '1', scheduleName: 'Schedule 1', drawingId: 'drawing-123' },
         { id: '9', scheduleName: 'Schedule 9', drawingId: 'drawing-456' },
       ];
       initialState.currentSchedule = <any>{ id: '9', scheduleName: 'Schedule 9', drawingId: 'drawing-456' };
-      initialState.aiSchedulesInProgress = [
-        { drawingId: 'drawing-456', listCategories: [] }, 
-        {drawingId: 'drawing-789', listCategories: []}
-      ];
-
-      const action = SchedulesActions.createAiDesignationCancelled({ drawingId: 'drawing-456', itemId: '9' });
+    
+      const action = SchedulesActions.deleteScannedSchedule({ drawingId: 'drawing-456', itemId: '9' });
       const result: SchedulesState = reducer(initialState, action);
 
       expect(result.aiSchedulesPending.length).toBe(1);
       expect(result.aiSchedulesPending).toEqual([{ id: '1', scheduleName: 'Schedule 1', drawingId: 'drawing-123' }]);
       expect(result.showAISchedulesPreviewPanel).toBe(false);
       expect(result.currentSchedule).toBeNull();
-      expect(result.aiSchedulesInProgress).toEqual([{drawingId: 'drawing-789', listCategories: []}]);
     });
   });
 
@@ -703,6 +698,23 @@ describe('Assemblies Reducer', () => {
         schedulesLoaded: false,
         loadingInProgress: true,
       });
+    });
+  });
+
+  describe('cancelAllScannedSchedules', () => {
+    it('should clear the list of schedules in pending and close the preview panel', () => {
+      initialState.aiSchedulesPending = <any>[
+        { id: '1', scheduleName: 'Schedule 1', drawingId: 'drawing-123' },
+        { id: '9', scheduleName: 'Schedule 9', drawingId: 'drawing-456' },
+      ];
+      initialState.currentSchedule = <any>{ id: '9', scheduleName: 'Schedule 9', drawingId: 'drawing-456' };
+
+      const action = SchedulesActions.cancelAllScannedSchedules();
+      const result: SchedulesState = reducer(initialState, action);
+      
+      expect(result.aiSchedulesPending.length).toBe(0);
+      expect(result.aiSchedulesPending).toEqual([]);
+      expect(result.showAISchedulesPreviewPanel).toBe(false);
     });
   });
 });

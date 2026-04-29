@@ -6,7 +6,7 @@ import { Observable, of } from 'rxjs';
 @Injectable({
   providedIn: 'root',
 })
-export class UnitsResolver  {
+export class UnitsResolver {
   constructor(public unitRepository: UnitRepository) {}
 
   resolve(): Observable<boolean> {

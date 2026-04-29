@@ -6,7 +6,7 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
-import { languageEnglish } from '../../../../../../common/data-access/src/lib/common.constants';
+import { EVENT_ED_PD_SELECTOR, languageEnglish } from '../../../../../../common/data-access/src/lib/common.constants';
 import { DeviceDataId, NavigationServiceAction } from '../../../../../../common/data-access/src/lib/common.models';
 import { LocaleService } from '../../../../../../common/data-access/src/lib/i18n/locale.service';
 import { ProtectivedeviceSelectorNavigationService } from '../../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
@@ -329,11 +329,8 @@ describe('ProtectivedeviceSelectorComponent', () => {
     expect(selectedOpts[1]).toBe("3rd option");
   });
 
-  it('should select', () => {
-    navigationService.action = NavigationServiceAction.Cancel;
-
-    let selectionDevice = {
-      deviceData: {
+ describe('select', () => {
+    const baseDeviceData = {
         id: {
           manufacturer: "m1",
           family: "f1",
@@ -346,23 +343,160 @@ describe('ProtectivedeviceSelectorComponent', () => {
         type: "t1 display",
         protection: "p1 display",
         ratings: [6, 10, 15, 42]
+    };
+
+    beforeEach(() => {
+      navigationService.action = NavigationServiceAction.Cancel;
+      navigationService.selectedDevice = undefined;
+      navigationService.deviceCallerPath = '';
+    });
+
+    it('should set navigationService.action to Select and set deviceDataId when id is not null', () => {
+      const selectionDevice = { deviceData: { ...baseDeviceData }, rating: 42 } as SelectionDevice;
+
+      component.select(selectionDevice);
+
+      expect(navigationService.action).toBe(NavigationServiceAction.Select);
+      expect(navigationService.deviceDataId).toBe(selectionDevice.deviceData.id);
+    });
+
+    it('should NOT set deviceDataId when id is null', () => {
+      const selectionDevice = { deviceData: { ...baseDeviceData, id: null }, rating: 42 } as SelectionDevice;
+      navigationService.deviceDataId = { manufacturer: 'old', family: 'old', type: 'old', protection: 'old' };
+
+      component.select(selectionDevice);
+
+      expect(navigationService.deviceDataId).toEqual({ manufacturer: 'old', family: 'old', type: 'old', protection: 'old' });
+    });
+
+    const isAutoRatingCases = [
+      { desc: 'should set isAutoRating to true when rating is -1', rating: -1, expectedIsAutoRating: true },
+      { desc: 'should set isAutoRating to false when rating is not -1', rating: 42, expectedIsAutoRating: false },
+    ];
+
+    it.each(isAutoRatingCases)('$desc', ({ rating, expectedIsAutoRating }) => {
+      const selectionDevice = { deviceData: { ...baseDeviceData }, rating } as SelectionDevice;
+
+      component.select(selectionDevice);
+
+      expect(navigationService.isAutoRating).toBe(expectedIsAutoRating);
+      expect(navigationService.rating).toBe(rating);
+    });
+
+    const oldRatingCases = [
+      { desc: 'OldRating should be "Auto" when previousRating is undefined', previousRating: undefined, expectedOldRating: 'Auto' },
+      { desc: 'OldRating should be "Auto" when previousRating is -1', previousRating: -1, expectedOldRating: 'Auto' },
+      { desc: 'OldRating should be rating string when previousRating is a positive number', previousRating: 16, expectedOldRating: '16 A' },
+    ];
+
+    it.each(oldRatingCases)('$desc', ({ previousRating, expectedOldRating }) => {
+      navigationService.selectedDevice = previousRating !== undefined
+        ? { rating: previousRating } as any
+        : undefined;
+      const selectionDevice = { deviceData: { ...baseDeviceData }, rating: 42 } as SelectionDevice;
+
+      component.select(selectionDevice);
+
+      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(
+        EVENT_ED_PD_SELECTOR,
+        expect.objectContaining({ OldRating: expectedOldRating })
+      );
+    });
+
+    const newRatingCases = [
+      { desc: 'NewRating should be "Auto" when currentRating is -1', rating: -1, expectedNewRating: 'Auto' },
+      { desc: 'NewRating should be rating string when currentRating is not -1', rating: 25, expectedNewRating: '25 A' },
+    ];
+
+    it.each(newRatingCases)('$desc', ({ rating, expectedNewRating }) => {
+      const selectionDevice = { deviceData: { ...baseDeviceData }, rating } as SelectionDevice;
+
+      component.select(selectionDevice);
+
+      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(
+        EVENT_ED_PD_SELECTOR,
+        expect.objectContaining({ NewRating: expectedNewRating })
+      );
+    });
+
+    const componentIdCases = [
+      {
+        desc: 'ComponentId should be extracted from cable path',
+        path: '/cable/proj1/comp1/protection',
+        expectedComponentId: 'comp1',
+        expectedContext: 'Select command has been called for Protective Device (Cable)',
       },
-      rating: 42,
-    } as SelectionDevice;
+      {
+        desc: 'ComponentId should be extracted from db incomerprotection path',
+        path: '/db/proj1/comp1/incomerprotection',
+        expectedComponentId: 'comp1',
+        expectedContext: 'Select command has been called for Protective Device (Distribution Board)',
+      },
+      {
+        desc: 'ComponentId should be extracted from supply path',
+        path: '/supply/proj1/comp1/protection',
+        expectedComponentId: 'comp1',
+        expectedContext: 'Select command has been called for Protective Device (Supply)',
+      },
+      {
+        desc: 'ComponentId should be extracted from pd/combination path',
+        path: '/pd/combination/proj1/comp1/loc1',
+        expectedComponentId: 'comp1',
+        expectedContext: 'Select command has been called for Protective Device (Combination)',
+      },
+      {
+        desc: 'ComponentId should be extracted from pd/ocpd path',
+        path: '/pd/ocpd/proj1/comp1/loc1',
+        expectedComponentId: 'comp1',
+        expectedContext: 'Select command has been called for Protective Device (OCPD)',
+      },
+      {
+        desc: 'ComponentId should be extracted from pd/addonrcd path',
+        path: '/pd/addonrcd/proj1/comp1/loc1',
+        expectedComponentId: 'comp1',
+        expectedContext: 'Select command has been called for Protective Device (RCD)',
+      },
+      {
+        desc: 'ComponentId should be extracted from pd/addonafdd path',
+        path: '/pd/addonafdd/proj1/comp1/loc1',
+        expectedComponentId: 'comp1',
+        expectedContext: 'Select command has been called for Protective Device (AFDD)',
+      },
+      {
+        desc: 'ComponentId should be "UNKNOWN" when path does not match any pattern',
+        path: '/unknown/path',
+        expectedComponentId: 'UNKNOWN',
+        expectedContext: null,
+      },
+    ];
 
-    component.select(selectionDevice);
+    it.each(componentIdCases)('$desc', ({ path, expectedComponentId, expectedContext }) => {
+      navigationService.deviceCallerPath = path;
+      const selectionDevice = { deviceData: { ...baseDeviceData }, rating: 42 } as SelectionDevice;
 
-    console.log("navigationService.action: " + navigationService.action);
-    expect(navigationService.action).toBe(NavigationServiceAction.Select);
-    expect(navigationService.deviceDataId).toBe(selectionDevice.deviceData.id);
-    expect(navigationService.isAutoRating).toBe(false);
-    expect(navigationService.rating).toBe(selectionDevice.rating);
+      component.select(selectionDevice);
 
-    selectionDevice.rating = -1;
-    component.select(selectionDevice);
+      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(
+        EVENT_ED_PD_SELECTOR,
+        expect.objectContaining({
+          ComponentId: expectedComponentId,
+          TriggeredFrom: expectedContext,
+        })
+      );
+    });
 
-    expect(navigationService.isAutoRating).toBe(true);
-    expect(navigationService.rating).toBe(selectionDevice.rating);
+    it('should call router.navigate with the deviceCallerPath', () => {
+      const routerSpy = jest.spyOn((component as any).router, 'navigate');
+      navigationService.deviceCallerPath = '/cable/proj1/comp1/protection';
+      const selectionDevice = { deviceData: { ...baseDeviceData }, rating: 42 } as SelectionDevice;
+
+      component.select(selectionDevice);
+
+      expect(routerSpy).toHaveBeenCalledWith(
+        ['/cable/proj1/comp1/protection'],
+        expect.objectContaining({ state: expect.any(Object) })
+      );
+    });
   });
 
   it('should isCancelButtonVisible', () => {
@@ -489,4 +623,46 @@ describe('ProtectivedeviceSelectorComponent', () => {
 
     expect(component.selectedProtectionOpts!.length).toBe(0);
   })
+
+  describe('setListLayout', () => {
+    it('should set isLayoutListMode to true and track ShowList true', () => {
+      component['isLayoutListMode'] = false;
+      component.setListLayout();
+      expect(component['isLayoutListMode']).toBe(true);
+      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(
+        EVENT_ED_PD_SELECTOR,
+        { ShowList: true }
+      );
+    });
+  });
+
+  describe('setGridLayout', () => {
+    it('should set isLayoutListMode to false and track ShowList false', () => {
+      component['isLayoutListMode'] = true;
+      component.setGridLayout();
+      expect(component['isLayoutListMode']).toBe(false);
+      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(
+        EVENT_ED_PD_SELECTOR,
+        { ShowList: false }
+      );
+    });
+  });
+
+  describe('onRatingChanged', () => {
+    it('should track "Auto" when rating is -1', () => {
+      component.onRatingChanged(-1);
+      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(
+        EVENT_ED_PD_SELECTOR,
+        { SelectedRating: 'Auto' }
+      );
+    });
+
+    it('should track rating string when rating is not -1', () => {
+      component.onRatingChanged(25);
+      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(
+        EVENT_ED_PD_SELECTOR,
+        { SelectedRating: '25 A' }
+      );
+    });
+  });
 });

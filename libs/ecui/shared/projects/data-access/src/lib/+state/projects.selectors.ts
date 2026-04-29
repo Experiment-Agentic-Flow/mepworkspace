@@ -61,16 +61,6 @@ const getProjectDetailsError = createSelector(
   (state: ProjectsState) => state.projectDetailsError
 )
 
-const getFolderItems = createSelector(
-  getProjectsState,
-  (state: ProjectsState) => state.folderItems
-)
-
-const getUpdatedItem = createSelector(
-  getProjectsState,
-  (state: ProjectsState) => state.getUpdatedItem
-)
-
 const getProjectUpdated = createSelector(getProjectsState,
   (state: ProjectsState) => state.projectUpdated);
 
@@ -94,8 +84,6 @@ export const projectsQuery = {
   getCreatedProject,
   getProjectDetails,
   getProjectDetailsError,
-  getFolderItems,
-  getUpdatedItem,
   getProjectUpdated,
   getProjectUpdateError,
   getCreateProjectError

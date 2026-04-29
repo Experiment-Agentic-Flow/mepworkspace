@@ -42,7 +42,11 @@
   align-items: center;
   justify-content: space-between;
   padding: 12px 16px;
-  background: linear-gradient(135deg, var(--modus-wc-color-primary) 0%, var(--modus-wc-color-primary-dark, #004d7a) 100%);
+  background: linear-gradient(
+    135deg,
+    var(--modus-wc-color-primary) 0%,
+    var(--modus-wc-color-primary-dark, #004d7a) 100%
+  );
   color: var(--modus-wc-color-white);
 
   .header-title {

@@ -22,7 +22,8 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/shared/user-interface/directives/jest.config.ts"
+        "jestConfig": "libs/shared/user-interface/directives/jest.config.ts",
+        "tsConfig": "libs/shared/user-interface/directives/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-user-interface-directives"]
     }

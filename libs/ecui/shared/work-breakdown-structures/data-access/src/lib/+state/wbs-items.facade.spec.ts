@@ -61,34 +61,32 @@ describe('WbsItemsFacade', () => {
       lastModifiedBy: null,
       rootWorkBreakDownTypeId,
     });
+
+    @NgModule({
+      imports: [
+        StoreModule.forFeature('wbsItems', wbsItemsReducer, { initialState: initialStateWbsItems }),
+        EffectsModule.forFeature([WbsItemsEffects]),
+        HttpClientModule,
+      ],
+      providers: [
+        WbsItemsFacade,
+        Store,
+        { provide: WorkBreakdownStructuresConfig, useValue: { wbsURI: 'http://localhost:60888/workbreakdowns' } },
+      ],
+    })
+    class CustomFeatureModule {}
+
+    @NgModule({
+      imports: [StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule],
+    })
+    class RootModule {}
+    TestBed.configureTestingModule({ imports: [RootModule, RouterTestingModule] });
+
+    store = TestBed.inject(Store);
+    facade = TestBed.inject(WbsItemsFacade);
   });
 
-  describe('used in NgModule', () => {
-    beforeEach(() => {
-      @NgModule({
-        imports: [
-          StoreModule.forFeature('wbsItems', wbsItemsReducer, { initialState: initialStateWbsItems }),
-          EffectsModule.forFeature([WbsItemsEffects]),
-          HttpClientModule,
-        ],
-        providers: [
-          WbsItemsFacade,
-          Store,
-          { provide: WorkBreakdownStructuresConfig, useValue: { wbsURI: 'http://localhost:60888/workbreakdowns' } },
-        ],
-      })
-      class CustomFeatureModule {}
-
-      @NgModule({
-        imports: [StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule],
-      })
-      class RootModule {}
-      TestBed.configureTestingModule({ imports: [RootModule, RouterTestingModule] });
-
-      store = TestBed.inject(Store);
-      facade = TestBed.inject(WbsItemsFacade);
-    });
-
+  describe('loaded$', () => {
     /**
      * The initially generated facade::loadAll() returns empty array
      */
@@ -110,7 +108,9 @@ describe('WbsItemsFacade', () => {
         expect(list.length).toBe(0);
       }
     });
+  });
 
+  describe('allWbsItems$', () => {
     /**
      * Use `WbsItemsLoaded` to manually submit list for state management
      */
@@ -133,20 +133,19 @@ describe('WbsItemsFacade', () => {
       }
       expect(isLoaded).toBe(true);
     });
-    it('ClearCreatedWbsItem should dispatch appropriate action', () => {
+  });
+
+  describe('loadAll', () => {
+    it('loadAll should dispatch appropriate action', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
-      facade.clearCreatedWbsItem();
-      expect(dispatchSpy).toHaveBeenCalledWith(new ClearCreatedWbsItem());
+      facade.loadAll();
+      expect(dispatchSpy).toHaveBeenCalledWith(new LoadWbsItems());
     });
-    it('clearUpdatedWbsItem should dispatch appropriate action', () => {
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
+  });
 
-      facade.clearUpdatedWbsItem();
-      expect(dispatchSpy).toHaveBeenCalledWith(new ClearUpdatedWbsItem());
-    });
+  describe('createWbsItem', () => {
     it('CreateWbsItem should dispatch appropriate action', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
@@ -155,6 +154,9 @@ describe('WbsItemsFacade', () => {
       facade.createWbsItem(wbsItem);
       expect(dispatchSpy).toHaveBeenCalledWith(new CreateWbsItem(wbsItem));
     });
+  });
+
+  describe('editWbsItem', () => {
     it('editWbsItem should dispatch appropriate action', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
@@ -164,6 +166,9 @@ describe('WbsItemsFacade', () => {
       facade.editWbsItem(wbsItem, patch);
       expect(dispatchSpy).toHaveBeenCalledWith(new WbsItemEdit(wbsItem, patch));
     });
+  });
+
+  describe('deleteWbsItem', () => {
     it('deleteWbsItem should dispatch appropriate action', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
@@ -171,19 +176,35 @@ describe('WbsItemsFacade', () => {
       facade.deleteWbsItem('2');
       expect(dispatchSpy).toHaveBeenCalledWith(new WbsItemDelete('2'));
     });
-    it('loadAll should dispatch appropriate action', () => {
+  });
+
+  describe('clearCreatedWbsItem', () => {
+    it('ClearCreatedWbsItem should dispatch appropriate action', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
-      facade.loadAll();
-      expect(dispatchSpy).toHaveBeenCalledWith(new LoadWbsItems());
-    });    
+      facade.clearCreatedWbsItem();
+      expect(dispatchSpy).toHaveBeenCalledWith(new ClearCreatedWbsItem());
+    });
+  });
+
+  describe('clearUpdatedWbsItem', () => {
+    it('clearUpdatedWbsItem should dispatch appropriate action', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
+
+      facade.clearUpdatedWbsItem();
+      expect(dispatchSpy).toHaveBeenCalledWith(new ClearUpdatedWbsItem());
+    });
+  });
+
+  describe('clearWbsItemsState', () => {
     it('clearWbsItemsState should dispatch appropriate action', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
       facade.clearWbsItemsState();
       expect(dispatchSpy).toHaveBeenCalledWith(new ClearWbsItemsState());
-    });    
+    });
   });
 });

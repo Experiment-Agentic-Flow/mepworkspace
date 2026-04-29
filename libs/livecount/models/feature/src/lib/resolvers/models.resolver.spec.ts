@@ -1,14 +1,15 @@
-import { BehaviorSubject, EMPTY, Observable, of } from 'rxjs';
-import { ModelsResolver } from './models.resolver';
-import { ModelsFacade, modelsLoaded } from '@hcworkspace/livecount/models/data-access';
-import { TestBed, fakeAsync } from '@angular/core/testing';
-import { provideMockActions } from '@ngrx/effects/testing';
-import { MockService } from 'ng-mocks';
-import { hot } from 'jasmine-marbles';
+import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, Router } from '@angular/router';
 import * as ModelsActions from '@hcworkspace/livecount/models/data-access';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { ModelsFacade, modelsLoaded } from '@hcworkspace/livecount/models/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { hot } from 'jasmine-marbles';
+import { MockService } from 'ng-mocks';
+import { BehaviorSubject, Observable, of } from 'rxjs';
+import { ModelsResolver } from './models.resolver';
 
 describe('ModelsResolver', () => {
   let subject: ModelsResolver;
@@ -34,7 +35,7 @@ describe('ModelsResolver', () => {
 
     router = MockService(Router, {
       navigate: jest.fn() as any,
-      getCurrentNavigation: jest.fn(() => ({})) as any,
+      currentNavigation: signal(null),
     });
 
     TestBed.configureTestingModule({
@@ -61,11 +62,11 @@ describe('ModelsResolver', () => {
 
     const route: ActivatedRouteSnapshot = <any>{
       pathFromRoot: [{}, { url: [{ path: 'models' }] }],
-      data: { includeFileDownloadURL: true },
+      data: { includeFileDownloadURL: true, checkNewVersionAvailability: true },
     };
 
     subject.resolve(route, <any>{});
-    expect(modelsFacade.loadModels).toHaveBeenCalledWith('estimateId', true);
+    expect(modelsFacade.loadModels).toHaveBeenCalledWith('estimateId', true, true);
   });
 
   it('should load models with isModelsPage=false when top-level route segment is "quantity-takeoff"', () => {
@@ -76,15 +77,17 @@ describe('ModelsResolver', () => {
 
     const route: ActivatedRouteSnapshot = <any>{
       pathFromRoot: [{}, { url: [{ path: 'quantity-takeoff' }] }],
-      data: { includeFileDownloadURL: false },
+      data: { includeFileDownloadURL: false, checkNewVersionAvailability: false },
     };
 
     subject.resolve(route, <any>{});
-    expect(modelsFacade.loadModels).toHaveBeenCalledWith('estimateId', false);
+    expect(modelsFacade.loadModels).toHaveBeenCalledWith('estimateId', false, false);
   });
 
   it('should NOT perform any redirects when there is an error loading models ', () => {
-    (router.getCurrentNavigation as jest.Mock).mockReturnValue(<any>{ extras: { state: { waitForResolver: true } } });
+    jest
+      .spyOn(router, 'currentNavigation')
+      .mockImplementation(signal({ extras: { state: { waitForResolver: true } } } as any));
     const loadError = ModelsActions.modelsLoadError({ error: Error('error') });
     actions$ = hot('a', { a: loadError });
 
@@ -94,16 +97,16 @@ describe('ModelsResolver', () => {
     (estimatesApiMock.selectedEstimate as unknown as jest.Mock).mockReturnValue({ id: 'estimateId' } as Estimate);
 
     const route: ActivatedRouteSnapshot = <any>{
-      data: { includeFileDownloadURL: false },
+      data: { includeFileDownloadURL: false, checkNewVersionAvailability: false },
     };
     const expected$ = hot('#', null, loadError);
     expect(subject.resolve(route, <any>{})).toBeObservable(expected$);
   });
 
   it('should NOT perform any redirects when the router state has specified not to wait for the resolver', () => {
-    (router.getCurrentNavigation as jest.Mock).mockReturnValue(<any>{
-      extras: { state: { waitForResolver: false } },
-    });
+    jest
+      .spyOn(router, 'currentNavigation')
+      .mockImplementation(signal({ extras: { state: { waitForResolver: false } } } as any));
 
     const modelsLoaded$ = new BehaviorSubject(true);
     modelsFacadeStub.modelsLoaded$ = modelsLoaded$;
@@ -113,31 +116,54 @@ describe('ModelsResolver', () => {
     (estimatesApiMock.selectedEstimate as unknown as jest.Mock).mockReturnValue({ id: 'estimateId' } as Estimate);
 
     const route: ActivatedRouteSnapshot = <any>{
-      data: { includeFileDownloadURL: false },
+      data: { includeFileDownloadURL: false, checkNewVersionAvailability: false },
     };
     subject.resolve(route, <any>{});
     expect(router.navigate).not.toHaveBeenCalled();
   });
 
-  it('resolves true when a modelsLoaded action is dispatched and modelsLoaded$ becomes true', () => {
-  (router.getCurrentNavigation as jest.Mock).mockReturnValue(<any>{ extras: { state: { waitForResolver: true } } });
+  it('resolves true when a modelsLoaded action is dispatched and checkNewVersionAvailability is false', () => {
+    jest
+      .spyOn(router, 'currentNavigation')
+      .mockImplementation(signal({ extras: { state: { waitForResolver: true } } } as any));
 
-  const modelsLoadedAction = modelsLoaded({ models: [] });
-  actions$ = hot('a', { a: modelsLoadedAction });
+    const modelsLoadedAction = modelsLoaded({ models: [] });
+    actions$ = hot('a', { a: modelsLoadedAction });
 
-  const facade = TestBed.inject(ModelsFacade);
-  jest.spyOn(facade, 'loadModels').mockImplementation(() => {});
-  (estimatesApiMock.selectedEstimate as unknown as jest.Mock).mockReturnValue({ id: 'estimateId' } as Estimate);
+    const facade = TestBed.inject(ModelsFacade);
+    jest.spyOn(facade, 'loadModels').mockImplementation(() => {});
+    (estimatesApiMock.selectedEstimate as unknown as jest.Mock).mockReturnValue({ id: 'estimateId' } as Estimate);
 
-  // modelsLoaded$ will emit `true` shortly after the action
-  (facade as any).modelsLoaded$ = hot('-a', { a: true });
+    // modelsLoaded$ will emit `true` shortly after the action
+    (facade as any).modelsLoaded$ = hot('-a', { a: true });
 
-  const route: ActivatedRouteSnapshot = <any>{
-      data: { includeFileDownloadURL: false },
+    const route: ActivatedRouteSnapshot = <any>{
+      data: { includeFileDownloadURL: false, checkNewVersionAvailability: false },
     };
-  const expected$ = hot('-(a|)', { a: true });
+    const expected$ = hot('-(a|)', { a: true });
 
-  expect(subject.resolve(route, <any>{})).toBeObservable(expected$);
-});
-});
+    expect(subject.resolve(route, <any>{})).toBeObservable(expected$);
+  });
 
+  it('resolves true when a checkVersionAvailability action is dispatched and checkNewVersionAvailability is true', () => {
+    jest
+      .spyOn(router, 'currentNavigation')
+      .mockImplementation(signal({ extras: { state: { waitForResolver: true } } } as any));
+
+    const checkVersionAvailabilityAction = ModelsActions.checkVersionAvailability({ fileVersions: [] });
+    actions$ = hot('a', { a: checkVersionAvailabilityAction });
+
+    const facade = TestBed.inject(ModelsFacade);
+    jest.spyOn(facade, 'loadModels').mockImplementation(() => {});
+    (estimatesApiMock.selectedEstimate as unknown as jest.Mock).mockReturnValue({ id: 'estimateId' } as Estimate);
+
+    (facade as any).modelsLoaded$ = hot('-a', { a: true });
+
+    const route: ActivatedRouteSnapshot = <any>{
+      data: { includeFileDownloadURL: true, checkNewVersionAvailability: true },
+    };
+    const expected$ = hot('-(a|)', { a: true });
+
+    expect(subject.resolve(route, <any>{})).toBeObservable(expected$);
+  });
+});

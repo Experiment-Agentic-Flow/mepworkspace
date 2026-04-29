@@ -1,13 +1,25 @@
-import { Component, computed, effect, EventEmitter, Output, signal } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  ElementRef,
+  EventEmitter,
+  HostBinding,
+  Output,
+  QueryList,
+  ViewChildren,
+  computed,
+  effect,
+  signal,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { AutocountAICategory, SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { ScheduleCategory } from '@hcworkspace/shared/estimating/schedules/model';
+import { SessionStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { TranslocoService } from '@jsverse/transloco';
 import { AutocountImageService } from '../../application-services/autocount-image.service';
 import { featureScopeName } from '../../transloco.scope';
-import { ScheduleCategory } from '@hcworkspace/shared/estimating/schedules/model';
 
 @Component({
   selector: 'mep-autocount-side-panel',
@@ -15,13 +27,46 @@ import { ScheduleCategory } from '@hcworkspace/shared/estimating/schedules/model
   styleUrls: ['./autocount-side-panel.component.scss'],
   standalone: false,
 })
-export class AutoCountSidePanelComponent {
+export class AutoCountSidePanelComponent implements AfterViewInit {
   @Output() autoCountPanelCancelled = new EventEmitter();
   @Output() showAutoCountSearchResult = new EventEmitter<{ searchId: string; subSearchId?: string }>();
   @Output() newSearchClicked = new EventEmitter();
   @Output() repeatSearchClicked = new EventEmitter();
+  @ViewChildren('displayGrid') private displayGrids!: QueryList<ElementRef<HTMLElement>>;
+  @HostBinding('style.--autocount-side-panel-display-grid-width.px') displayGridWidthPx: number | undefined;
 
   readonly currentlyEditingSearchId = signal<string>(undefined);
+
+  public static readonly COLLAPSED_STORAGE_KEY = 'autocount-panel-collapsed-categories';
+
+  private loadCollapsedCategories(): Set<string> {
+    try {
+      const stored = this.sessionStorageService.get<string[]>(AutoCountSidePanelComponent.COLLAPSED_STORAGE_KEY);
+      return stored ? new Set<string>(stored) : new Set<string>();
+    } catch {
+      return new Set<string>();
+    }
+  }
+
+  private readonly collapsedCategories = signal<Set<string>>(this.loadCollapsedCategories());
+
+  toggleCategoryCollapsed(category: string): void {
+    this.collapsedCategories.update((set) => {
+      const newSet = new Set(set);
+
+      if (newSet.has(category)) {
+        newSet.delete(category);
+      } else {
+        newSet.add(category);
+      }
+      try {
+        this.sessionStorageService.set(AutoCountSidePanelComponent.COLLAPSED_STORAGE_KEY, Array.from(newSet));
+      } catch {
+        // sessionStorage unavailable
+      }
+      return newSet;
+    });
+  }
 
   patternDataUrls = [];
 
@@ -66,34 +111,34 @@ export class AutoCountSidePanelComponent {
   );
 
   readonly automatedSearchResults = computed(() => {
-    const groups = (this.searches()?.filter((search) => Boolean(search.isAutomated)) || [])
-      .reduce((groups, search) => {
-        let category = search.autoDetectionCategory || AutocountAICategory.OldAutomatedSearch;
+    const groups = (this.searches()?.filter((search) => Boolean(search.isAutomated)) || []).reduce((groups, search) => {
+      let category = search.autoDetectionCategory || AutocountAICategory.OldAutomatedSearch;
 
-        // SwitchesAndSensors and OutletsAndReceptacles have different enum values between ScheduleCategory and AutocountAICategory
-        // Squash here for grouping purposes while maintaining compatibility with both enums
-        if (category === ScheduleCategory.SwitchesAndSensors) {
-          category = AutocountAICategory.SwitchesAndSensors;
-        }
+      // SwitchesAndSensors and OutletsAndReceptacles have different enum values between ScheduleCategory and AutocountAICategory
+      // Squash here for grouping purposes while maintaining compatibility with both enums
+      if (category === ScheduleCategory.SwitchesAndSensors) {
+        category = AutocountAICategory.SwitchesAndSensors;
+      }
 
-        if (category === ScheduleCategory.OutletsAndReceptacles) {
-          category = AutocountAICategory.OutletsAndReceptacles;
-        }
+      if (category === ScheduleCategory.OutletsAndReceptacles) {
+        category = AutocountAICategory.OutletsAndReceptacles;
+      }
 
-        let existingGroup = groups.find((group) => group.category === category);
-        if (!existingGroup) {
-          existingGroup = {
-            category: category,
-            categoryLabel: this.translateCategory(category),
-            searches: [],
-          };
-          groups.push(existingGroup);
-        }
+      let existingGroup = groups.find((group) => group.category === category);
+      if (!existingGroup) {
+        existingGroup = {
+          category: category,
+          categoryLabel: this.translateCategory(category),
+          collapsed: this.collapsedCategories().has(category),
+          searches: [],
+        };
+        groups.push(existingGroup);
+      }
 
-        existingGroup.searches.push(search);
+      existingGroup.searches.push(search);
 
-        return groups;
-      }, [] as SearchGroup[]);
+      return groups;
+    }, [] as SearchGroup[]);
 
     // Sort searches alphabetically by name within each group
     groups.forEach((group) => {
@@ -123,6 +168,7 @@ export class AutoCountSidePanelComponent {
       {
         category: AutocountAICategory.Undefined,
         categoryLabel: this.translocoService.translate(`${featureScopeName}.panel.customAutoCounts`),
+        collapsed: this.collapsedCategories().has(AutocountAICategory.Undefined),
         searches: customSearches,
       },
     ];
@@ -141,14 +187,12 @@ export class AutoCountSidePanelComponent {
     return this.allActiveDrawings().filter((d) => d.isDigitalDrawing && d.id !== selectedDrawingId);
   });
 
-  readonly enableAISymbolSuggestion = this.sharedGraphicalTakeoffFeatures.aiSymbolSuggestion();
-
   constructor(
     private autocountFacade: AutocountFacade,
     private autoCountImageService: AutocountImageService,
     private drawingsApi: DrawingsApi,
-    private translocoService: TranslocoService,
-    private sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures
+    private sessionStorageService: SessionStorageService,
+    private translocoService: TranslocoService
   ) {
     effect(() => {
       const searches = this.searches();
@@ -164,6 +208,10 @@ export class AutoCountSidePanelComponent {
         });
       }
     });
+  }
+
+  ngAfterViewInit() {
+    queueMicrotask(() => this.updateDisplayGridWidth());
   }
 
   onPanelClosed() {
@@ -210,34 +258,35 @@ export class AutoCountSidePanelComponent {
     );
   }
 
-  onSuggestSymbolClicked() {
-    this.autocountFacade.drawAISymbolRequest();
-  }
-
   onToggleEditingSearchName(isEditing: boolean, searchId: string) {
     this.currentlyEditingSearchId.set(isEditing ? searchId : undefined);
+  }
+
+  private updateDisplayGridWidth() {
+    const maxWidth = Math.max(...this.displayGrids.map((grid) => Math.ceil(grid.nativeElement.scrollWidth)), 0);
+    this.displayGridWidthPx = maxWidth > 0 ? maxWidth : undefined;
   }
 
   private translateCategory(category: AutocountAICategory | ScheduleCategory): string {
     switch (category) {
       case AutocountAICategory.OutletsAndReceptacles:
-        return this.translocoService.translate(`${featureScopeName}.aiSymbolRequest.OutletsAndReceptacles`);
+        return this.translocoService.translate(`${featureScopeName}.aiSymbol.OutletsAndReceptacles`);
       case AutocountAICategory.SwitchesAndSensors:
-        return this.translocoService.translate(`${featureScopeName}.aiSymbolRequest.SwitchesAndSensors`);
+        return this.translocoService.translate(`${featureScopeName}.aiSymbol.SwitchesAndSensors`);
       case AutocountAICategory.OldAutomatedSearch:
         return this.translocoService.translate(`${featureScopeName}.panel.AISymbolRecognition`);
       case AutocountAICategory.Communications:
-        return this.translocoService.translate(`${featureScopeName}.aiSymbolRequest.Communications`);
+        return this.translocoService.translate(`${featureScopeName}.aiSymbol.Communications`);
       case AutocountAICategory.FireAlarm:
-        return this.translocoService.translate(`${featureScopeName}.aiSymbolRequest.FireAlarm`);
+        return this.translocoService.translate(`${featureScopeName}.aiSymbol.FireAlarm`);
       case AutocountAICategory.LightingFixtures:
-        return this.translocoService.translate(`${featureScopeName}.aiSymbolRequest.LightingFixtures`);
+        return this.translocoService.translate(`${featureScopeName}.aiSymbol.LightingFixtures`);
       case AutocountAICategory.MotorizedAndHVACEquipment:
-        return this.translocoService.translate(`${featureScopeName}.aiSymbolRequest.MotorizedAndHVACEquipment`);
+        return this.translocoService.translate(`${featureScopeName}.aiSymbol.MotorizedAndHVACEquipment`);
       case AutocountAICategory.MotorsAndControls:
-        return this.translocoService.translate(`${featureScopeName}.aiSymbolRequest.MotorsAndControls`);
+        return this.translocoService.translate(`${featureScopeName}.aiSymbol.MotorsAndControls`);
       case AutocountAICategory.PowerDistributionEquipment:
-        return this.translocoService.translate(`${featureScopeName}.aiSymbolRequest.PowerDistributionEquipment`);
+        return this.translocoService.translate(`${featureScopeName}.aiSymbol.PowerDistributionEquipment`);
       case AutocountAICategory.Undefined:
         return '';
     }
@@ -249,5 +298,6 @@ export class AutoCountSidePanelComponent {
 class SearchGroup {
   category: AutocountAICategory | ScheduleCategory;
   categoryLabel: string;
+  collapsed: boolean;
   searches: SearchResult[];
 }

@@ -5,10 +5,10 @@ import { AssemblyFacade, AssemblyItemsFacade } from '@hcworkspace/hcui/takeoff/a
 import { AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { MEPGridComponent, MEPGridHelperService } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MEPGridComponent, MEPGridHelperService, SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockModule, MockService } from 'ng-mocks';
 import { BehaviorSubject, of, Subject } from 'rxjs';
 import { skip, take } from 'rxjs/operators';
 import { AssemblyItemsGridComponent } from './assembly-items-grid.component';
@@ -92,8 +92,8 @@ describe('AssemblyItemsGridComponent', () => {
           },
         }),
         TranslocoLocaleModule,
+        AssemblyItemsGridComponent,
       ],
-      declarations: [AssemblyItemsGridComponent, MockComponent(MEPGridComponent)],
       providers: [
         { provide: AssemblyFacade, useValue: assemblyFacadeStub },
         { provide: AssemblyItemsFacade, useValue: itemsFacadeStub },
@@ -108,16 +108,22 @@ describe('AssemblyItemsGridComponent', () => {
       ],
     })
       .overrideComponent(AssemblyItemsGridComponent, {
-        set: {
-          providers: [
-            {
-              provide: AssemblyItemsFacade,
-              useFactory: () => itemsFacadeStub,
-            },
-          ],
+        remove: {
+          imports: [SharedUserInterfaceMepGridModule],
         },
-      })
-      .compileComponents();
+        add: {
+          imports: [MockModule(SharedUserInterfaceMepGridModule)],
+        },
+      });
+
+    TestBed.overrideProvider(AssemblyItemsFacade, {
+      useFactory: () => itemsFacadeStub,
+    });
+    TestBed.overrideProvider(AssemblyFacade, {
+      useFactory: () => assemblyFacadeStub,
+    });
+
+    await TestBed.compileComponents();
   });
 
   it('should create', () => {
@@ -429,7 +435,7 @@ describe('AssemblyItemsGridComponent', () => {
       fixture = TestBed.createComponent(AssemblyItemsGridComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
-  
+
       expect(component.gridOptions.columns).toBeTruthy();
       expect(component.gridOptions.columns.length).toBe(6);
       expect(component.gridOptions.columns[0].dataField).toEqual('itemDescription');
@@ -444,7 +450,7 @@ describe('AssemblyItemsGridComponent', () => {
       fixture = TestBed.createComponent(AssemblyItemsGridComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
-  
+
       expect(component.gridOptions.columns).toBeTruthy();
       expect(component.gridOptions.columns.length).toBe(6);
       expect(component.gridOptions.columns[2].dataField).toEqual('calculationBase');
@@ -460,9 +466,9 @@ describe('AssemblyItemsGridComponent', () => {
       component = fixture.componentInstance;
       component.assemblyCategory = AssemblyCategory.Designation;
       fixture.detectChanges();
-      
+
       component.ngOnInit();
-  
+
       expect(component.gridOptions.columns).toBeTruthy();
       expect(component.gridOptions.columns.length).toBe(6);
       expect(component.gridOptions.columns[2].dataField).toEqual('calculationBase');
@@ -487,7 +493,7 @@ describe('AssemblyItemsGridComponent', () => {
       fixture = TestBed.createComponent(AssemblyItemsGridComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
-  
+
       expect(component.gridOptions.editing.mode).toEqual('cell');
       expect(component.gridOptions.scrolling.showScrollbar).toEqual('onHover');
       expect(component.gridOptions.noDataText).toEqual('No assembly items found.');
@@ -505,7 +511,7 @@ describe('AssemblyItemsGridComponent', () => {
       fixture.detectChanges();
 
       component.ngOnInit();
-      
+
       expect(component.gridOptions.toolbarOptions.visible).toEqual(false);
     });
 
@@ -525,9 +531,9 @@ describe('AssemblyItemsGridComponent', () => {
       component = fixture.componentInstance;
       component.assemblyCategory = AssemblyCategory.Designation;
       fixture.detectChanges();
-      
+
       component.ngOnInit();
-  
+
       expect(component.gridOptions.noDataText).toEqual('No designation items found.');
     });
 
@@ -897,7 +903,7 @@ describe('AssemblyItemsGridComponent', () => {
         }
       });
     });
-   
+
     it(`should add "read-only-cell" class to cell element on all datafields, when is a designation and row type is data`, () => {
       const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
       const component = fixture.componentInstance;
@@ -907,7 +913,7 @@ describe('AssemblyItemsGridComponent', () => {
         rowType: 'data',
         column: {
           dataField: 'test',
-        },        
+        },
         cellElement: {
           classList: {
             add: jest.fn().mockName('add'),
@@ -917,7 +923,7 @@ describe('AssemblyItemsGridComponent', () => {
       };
 
       component.onCellPrepared(event);
-     
+
       expect(event.cellElement.classList.add).toHaveBeenCalledWith('read-only-cell');
       expect(event.cellElement.classList.remove).not.toHaveBeenCalled();
     });
@@ -932,7 +938,7 @@ describe('AssemblyItemsGridComponent', () => {
         rowType: 'not data',
         column: {
           dataField: 'test',
-        },        
+        },
         cellElement: {
           classList: {
             add: jest.fn().mockName('add'),
@@ -942,7 +948,7 @@ describe('AssemblyItemsGridComponent', () => {
       };
 
       component.onCellPrepared(event);
-     
+
       expect(event.cellElement.classList.add).not.toHaveBeenCalled();
       expect(event.cellElement.classList.remove).not.toHaveBeenCalled();
     });

@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideZoneChangeDetection } from '@angular/core';
+import { provideZoneChangeDetection, signal } from '@angular/core';
 import { of } from 'rxjs';
 
 import { HttpClientModule } from '@angular/common/http';
@@ -16,11 +16,12 @@ import { ChipComponent, ChipItem, ChipWbsBoxComponent, InputLabelComponent, Keyb
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { Store, StoreModule } from '@ngrx/store';
-import { MockComponent } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { TestScheduler } from 'rxjs/testing';
 import { CostLibraryComponent } from '../../../containers/cost-library/cost-library.component';
 import { CreateCostlibraryComponent } from './createcostlibrary.component';
 import { WbsLoadSaveServiceStub, WbsLoadSaveService } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe(CreateCostlibraryComponent.name, () => {
   let component: CreateCostlibraryComponent;
@@ -31,7 +32,13 @@ describe(CreateCostlibraryComponent.name, () => {
     expect(actual).toEqual(expected);
   });
 
+  let featureFlagsApi: FeatureFlagsApi;
+  let mockFeatureFlagSignal = signal(false);
+
   beforeEach(async() => {
+    featureFlagsApi = MockService(FeatureFlagsApi, {
+      getFlagStatus: () => mockFeatureFlagSignal,
+    });
 
     const costLibraryServiceStub = <any>{
       createCostLibrary(costLibrary: any) {
@@ -65,7 +72,7 @@ describe(CreateCostlibraryComponent.name, () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         TranslocoLocaleModule,
@@ -81,6 +88,7 @@ describe(CreateCostlibraryComponent.name, () => {
         { provide: Store },
         { provide: CostLibraryService, useFactory: () => costLibraryServiceStub },
         { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadestub },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         WbsLoadSaveServiceStub.provide(),
         provideZoneChangeDetection()
       ]
@@ -135,10 +143,24 @@ describe(CreateCostlibraryComponent.name, () => {
 
       const testFixture = TestBed.createComponent(CreateCostlibraryComponent);
       const subject = testFixture.componentInstance;
-      const spy= spyOn(costLibrariesFacadestub, 'clearCostLibraryError')
+      const spy = spyOn(costLibrariesFacadestub, 'clearCostLibraryError')
       testFixture.detectChanges();
 
       expect(subject.showSnackbar).toBeTruthy();
+    });
+  });
+
+  describe('Cost Centers feature flag', () => {
+    it('should hide cost center related UI when feature flag is disabled', () => {
+      mockFeatureFlagSignal.set(false);
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('#cost-center-toggle-button')).toBeNull();
+    });
+
+    it('should show cost center related UI when feature flag is enabled', () => {
+      mockFeatureFlagSignal.set(true);
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('#cost-center-toggle-button')).not.toBeNull();
     });
   });
 

@@ -1,8 +1,4 @@
-<div
-  [class]="toolbarClasses()"
-  [attr.aria-label]="ariaLabel()"
-  role="toolbar">
-
+<div [class]="toolbarClasses()" [attr.aria-label]="ariaLabel()" role="toolbar">
   @for (item of items(); track item.id) {
     <modus-wc-tooltip [content]="item.tooltip || item.label">
       <div
@@ -13,9 +9,12 @@
         tabindex="0"
         role="button"
         (click)="onItemClick(item)"
-        (keydown)="onKeyDown($event, item)">
-
-        <div class="icon-wrapper" [class.filter-has-active]="item.id === 'filters' && item.badge !== undefined && item.badge > 0">
+        (keydown)="onKeyDown($event, item)"
+      >
+        <div
+          class="icon-wrapper"
+          [class.filter-has-active]="item.id === 'filters' && item.badge !== undefined && item.badge > 0"
+        >
           <modus-wc-icon [name]="item.icon" [size]="compact() ? 'sm' : 'md'"></modus-wc-icon>
 
           @if (item.badge !== undefined && item.badge > 0 && item.id !== 'filters') {

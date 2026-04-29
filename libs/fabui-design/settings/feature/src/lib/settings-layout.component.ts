@@ -1,4 +1,4 @@
-import { Component, input, output, signal, computed, effect, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output, signal, computed, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   ModusWcMenuComponent,
@@ -16,32 +16,27 @@ export interface NavItem {
 @Component({
   selector: 'fabui-settings-layout',
   standalone: true,
-  imports: [
-    CommonModule,
-    ModusWcMenuComponent,
-    ModusWcMenuItemComponent,
-    ModusWcIconComponent,
-  ],
+  imports: [CommonModule, ModusWcMenuComponent, ModusWcMenuItemComponent, ModusWcIconComponent],
   templateUrl: './settings-layout.component.html',
   styleUrls: ['./settings-layout.component.scss'],
-  encapsulation: ViewEncapsulation.None,
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SettingsLayoutComponent {
   // Navigation configuration
   navItems = input.required<NavItem[]>();
-  
+
   // Active section
   activeSection = input.required<string>();
-  
+
   // Event emitted when section changes
   activeSectionChange = output<string>();
-  
+
   // Initial expanded menus (optional)
   initialExpandedMenus = input<string[]>([]);
-  
+
   // Expanded menus state
   expandedMenus = signal<Set<string>>(new Set());
-  
+
   constructor() {
     // Initialize expanded menus from input
     effect(() => {
@@ -51,13 +46,13 @@ export class SettingsLayoutComponent {
       }
     });
   }
-  
+
   // Computed: Check if a menu is expanded
   isMenuExpanded = computed(() => {
     const expanded = this.expandedMenus();
     return (menuId: string) => expanded.has(menuId);
   });
-  
+
   // Toggle menu expansion
   toggleMenu(menuId: string): void {
     const expanded = new Set(this.expandedMenus());
@@ -68,10 +63,9 @@ export class SettingsLayoutComponent {
     }
     this.expandedMenus.set(expanded);
   }
-  
+
   // Set active section
   setActiveSection(sectionId: string): void {
     this.activeSectionChange.emit(sectionId);
   }
 }
-

@@ -40,6 +40,9 @@ import { AdminAssistPortalConstants } from "../settings/admin-assist-portal-cons
 import { AdminAssistPortalSharedFeatureModule } from "@hcworkspace/admin-assist-portal/shared/feature";
 import { erpRegistrationReducer } from "./+state/erp-registration/erp-registration.reducer";
 import { ErpRegistrationEffects } from "./+state/erp-registration/erp-registration.effects";
+import { distributorOnboardingReducer } from "./+state/distributor-onboarding/distributor-onboarding.reducer";
+import { DistributorOnboardingEffects } from "./+state/distributor-onboarding/distributor-onboarding.effects";
+import { IntegratedDistributorsStateServiceInterface } from "@hcworkspace/admin-assist-portal/integrated-distributors/feature";
 
 @NgModule({
   declarations: [AppComponent],
@@ -81,6 +84,10 @@ import { ErpRegistrationEffects } from "./+state/erp-registration/erp-registrati
     {
       provide: BranchConfigStateServiceInterface,
       useExisting: AdminAssistPortalStateService
+    },
+    {
+      provide: IntegratedDistributorsStateServiceInterface,
+      useExisting: AdminAssistPortalStateService
     }
   ],
   imports: [
@@ -104,7 +111,8 @@ import { ErpRegistrationEffects } from "./+state/erp-registration/erp-registrati
     StoreModule.forFeature(AdminAssistPortalConstants.SPINNER_FEATURE_KEY, spinnerReducer.spinnerReducer),
     StoreModule.forFeature(AdminAssistPortalConstants.TOAST_MESSAGE_FEATURE_KEY, toastMessageReducer.toastMessageReducer),
     StoreModule.forFeature(AdminAssistPortalConstants.ERP_REGISTRATION_FEATURE_KEY, erpRegistrationReducer),
-    EffectsModule.forRoot([LoginOrchestrationEffects, MepAuthenticateEffects, AdminAssistEffects, ErpRegistrationEffects]),
+    StoreModule.forFeature(AdminAssistPortalConstants.DISTRIBUTOR_ONBOARDING_FEATURE_KEY, distributorOnboardingReducer),
+    EffectsModule.forRoot([LoginOrchestrationEffects, MepAuthenticateEffects, AdminAssistEffects, ErpRegistrationEffects, DistributorOnboardingEffects]),
     !env.environment.production ? StoreDevtoolsModule.instrument({connectInZone: true}) : [],
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
     TranslocoModule,

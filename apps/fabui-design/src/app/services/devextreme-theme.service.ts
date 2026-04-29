@@ -8,10 +8,10 @@ export class DevExtremeThemeService {
 
   constructor() {
     // Subscribe to theme changes and load appropriate DevExtreme theme
-    this.themeService.observeTheme().subscribe(theme => {
+    this.themeService.observeTheme().subscribe((theme) => {
       this.loadDevExtremeTheme(theme.includes('dark'));
     });
-    
+
     // Load initial theme
     this.loadDevExtremeTheme(this.themeService.isDarkMode());
   }
@@ -33,13 +33,13 @@ export class DevExtremeThemeService {
     link.id = this.THEME_LINK_ID;
     link.rel = 'stylesheet';
     link.type = 'text/css';
-    
+
     // Load the appropriate theme CSS file from assets
     // Use absolute path for consistency
-    link.href = isDark 
+    link.href = isDark
       ? '/assets/devextreme/dx.material.blue.dark.css'
       : '/assets/devextreme/dx.material.blue.light.css';
-    
+
     // Wait for the link to load before continuing
     link.onload = () => {
       // Force DevExtreme to reapply theme
@@ -47,7 +47,7 @@ export class DevExtremeThemeService {
       requestAnimationFrame(() => {
         // Trigger resize to force DataGrid to re-render with new theme
         window.dispatchEvent(new Event('resize'));
-        
+
         // Also try to find and refresh any DataGrid instances
         const dataGrids = document.querySelectorAll('dx-data-grid, .dx-datagrid');
         dataGrids.forEach((grid: any) => {
@@ -58,7 +58,7 @@ export class DevExtremeThemeService {
         });
       });
     };
-    
+
     // Insert into head - insert after dx.common.css if it exists
     const dxCommonLink = document.querySelector('link[href*="dx.common.css"]');
     if (dxCommonLink && dxCommonLink.nextSibling) {
@@ -71,4 +71,3 @@ export class DevExtremeThemeService {
     }
   }
 }
-

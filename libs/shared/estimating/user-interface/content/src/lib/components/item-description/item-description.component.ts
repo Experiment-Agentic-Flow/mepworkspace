@@ -1,3 +1,4 @@
+import { CommonModule } from '@angular/common';
 import { AfterViewInit, Component, ElementRef, forwardRef, Input, ViewChild } from '@angular/core';
 import {
   AbstractControl,
@@ -7,6 +8,7 @@ import {
   ValidationErrors,
   Validator,
 } from '@angular/forms';
+import { TranslocoModule } from '@jsverse/transloco';
 
 @Component({
   selector: 'mep-item-description',
@@ -24,7 +26,8 @@ import {
       multi: true,
     },
   ],
-  standalone: false
+  imports: [CommonModule, TranslocoModule],
+  standalone: true
 })
 export class ItemDescriptionComponent implements ControlValueAccessor, Validator, AfterViewInit {
   @Input() description: string;

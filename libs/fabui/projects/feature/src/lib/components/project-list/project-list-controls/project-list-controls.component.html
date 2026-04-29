@@ -1,0 +1,113 @@
+<div class="project-list__layout--widget-controls-container PROJECTS__PROJECT-LIST--TOOLBAR">
+  <div class="project-list__layout--widget">
+    <div class="project-list__controls">
+
+      <div class="project-list__control-group view-mode-group">
+        <modus-wc-button-group [color]="'primary'" [variant]="'outlined'" selection-type="'single'">
+          <modus-wc-button [size]="'md'" [color]="'primary'" [variant]="'outlined'" (click)="onViewModeChange('grid')" [pressed]="viewMode() === 'grid'">
+            <modus-wc-icon name="view_grid"></modus-wc-icon>
+          </modus-wc-button>
+          <modus-wc-button [size]="'md'" [color]="'primary'" [variant]="'outlined'" (click)="onViewModeChange('list')" [pressed]="viewMode() === 'list'">
+            <modus-wc-icon name="view_list"></modus-wc-icon>
+          </modus-wc-button>
+          <modus-wc-button [size]="'md'" [color]="'primary'" [variant]="'outlined'" (click)="onViewModeChange('table')" [pressed]="viewMode() === 'table'">
+            <modus-wc-icon name="view_table"></modus-wc-icon>
+          </modus-wc-button>
+        </modus-wc-button-group>
+      </div>
+
+      <div class="project-list__control-group search-group">
+        <!-- this select allows us to specify the search fields for the project list, keep hidden - pm/ux request -->
+        <select [style.display]="'none'"
+          class="modus-wc-select modus-wc-w-full modus-wc-select-md"
+          id="projectSearchFields"
+          name="projectSearchFields"
+          [size]="searchFieldOptions().length"
+          multiple
+          (change)="onSearchFieldsSelectChange($event)"
+        >
+          @for (option of searchFieldOptions(); track option.value) {
+            <option [value]="option.value" [selected]="searchFields().includes(option.value)">
+              {{ option.label }}
+            </option>
+          }
+        </select>
+        <modus-wc-text-input
+          [size]="'md'"
+          [includeSearch]="true"
+          [includeClear]="true"
+          [bordered]="true"
+          id="projectSearch"
+          [style.width.%]="100"
+          type="search"
+          name="projectSearch"
+          placeholder="search..."
+          [value]="searchTerm()"
+          (inputChange)="onSearchTermChange($any($event.target).value)"
+          (clearClick)="onSearchTermChange('')"
+        ></modus-wc-text-input>
+      </div>
+
+      <!-- this input allows us to specify the search tags for the project list,
+       keep hidden until we decide how we want to handle tag-based searches -->
+      <div class="project-list__control-group" [style.display]="'none'">
+        <modus-wc-text-input
+          [size]="'md'"
+          [includeSearch]="false"
+          [includeClear]="true"
+          [bordered]="true"
+          id="projectSearchTags"
+          [style.width.%]="100"
+          class=""
+          type="text"
+          name="projectSearchTags"
+          placeholder="Search by tags (comma separated)"
+          [value]="searchTags().join(', ')"
+          (inputChange)="onSearchTagsChange($any($event.target).value)"
+          (clearClick)="onSearchTagsChange('')"
+        ></modus-wc-text-input>
+      </div>
+
+      <div class="project-list__control-group sort-group">
+        <modus-wc-button
+          [size]="'sm'"
+          [color]="'tertiary'"
+          [variant]="'borderless'"
+          [title]="sortOrder() === 'desc' ? 'Sort ascending' : 'Sort descending'"
+          (click)="onSortOrderChange(sortOrder() === 'desc' ? 'asc' : 'desc')">
+          <modus-wc-icon [name]="sortOrder() === 'desc' ? 'sort_down' : 'sort_up'"></modus-wc-icon>
+        </modus-wc-button>
+        <modus-wc-select
+          [style.fontWeight]="'500'"
+          [style.width.%]="100"
+          [style.maxWidth.rem]="12"
+          [size]="'md'"
+          [bordered]="true"
+          id="projectSort"
+          name="projectSort"
+          [options]="sortOptions()"
+          [value]="sortField()"
+          (change)="onSortFieldChange($any($event.target).value)"
+        >
+        </modus-wc-select>
+      </div>
+
+      <!-- these buttons allow us to clear/default the project list controls and refresh list, keep hidden - pm/ux request -->
+      <div class="project-list__control-group" [style.display]="'none'">
+        <modus-wc-button [size]="'md'" [color]="'tertiary'" [variant]="'borderless'" (click)="onClear()">
+          <modus-wc-icon name="eraser"></modus-wc-icon>
+        </modus-wc-button>
+        <modus-wc-button [size]="'md'" [color]="'tertiary'" [variant]="'borderless'" (click)="onRefresh()">
+          <modus-wc-icon name="sync"></modus-wc-icon>
+        </modus-wc-button>
+      </div>
+
+      <div class="project-list__control-group pagination-group">
+        <!-- pagination details for infinite scroll lists... weird, we shouldn't display this -->
+        <!-- this kind of translations require a more complex setup - translation templates!!! -->
+        <span class="pagination-details">Loaded {{ paginationLoaded() }} of {{ paginationTotal() }} projects</span>
+      </div>
+
+    </div>
+  </div>
+</div>

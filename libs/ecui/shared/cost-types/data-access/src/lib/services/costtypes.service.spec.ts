@@ -8,7 +8,7 @@ import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service
 const config: CostLibraryConfig = <any>{ costLibraryURI: 'https://dev-costlibraryTest' };
 describe(CosttypeService.name, () => {
   const costtypes = (
-    id: string, 
+    id: string,
     name: string = '',
     datemodified: Date = undefined,
     iconName: string = '',
@@ -18,12 +18,12 @@ describe(CosttypeService.name, () => {
     quantityAdjustmentMethod: number = undefined,
     costAdjustmentMethod: number = undefined,
     displayNameCode: string = '',
-    displayNameLabEqDatabaseName: string = '',
-    displayNameLabEqRateTableName: string = '',
-    displayNameLabEqRateTableColumnName: string = '',
+    displayNameRateTableDatabaseName: string = '',
+    displayNameRateTableName: string = '',
+    displayNameRateTableColumnName: string = '',
     displayNameConversion: string = '',
     displayNameConversionAdjusted: string = '',
-    displayNameConversionUnit: string = '',    
+    displayNameConversionUnit: string = '',
     displayNameQuantity: string = '',
     displayNameQuantityAdjustment: string = '',
     displayNameQuantityAdjustmentMethod: string = '',
@@ -50,9 +50,9 @@ describe(CosttypeService.name, () => {
     quantityAdjustmentMethod,
     costAdjustmentMethod,
     displayNameCode,
-    displayNameLabEqDatabaseName,
-    displayNameLabEqRateTableName,
-    displayNameLabEqRateTableColumnName,
+    displayNameRateTableDatabaseName,
+    displayNameRateTableName,
+    displayNameRateTableColumnName,
     displayNameConversion,
     displayNameConversionAdjusted,
     displayNameConversionUnit: displayNameConversionUnit,
@@ -72,7 +72,7 @@ describe(CosttypeService.name, () => {
     displayNameUnitCost,
     displayNameUnitCostAdjusted,
     conversionFlags
-    
+
   });
 
   beforeEach(() => TestBed.configureTestingModule({

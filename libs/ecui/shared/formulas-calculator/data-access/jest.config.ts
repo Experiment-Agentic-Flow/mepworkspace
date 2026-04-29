@@ -1,4 +1,4 @@
-import jestConfigBuilder from '../../../../../jest.config-builder';
+import jestConfigBuilder from '../../../../../jest.config-builder.mts';
 
 export default jestConfigBuilder('ecui/shared/formulas-calculator/data-access', {
   coverageThreshold: {

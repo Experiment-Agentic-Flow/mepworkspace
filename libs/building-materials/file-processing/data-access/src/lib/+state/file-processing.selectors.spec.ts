@@ -1,4 +1,10 @@
-import { FileProcessingEntity } from '@hcworkspace/building-materials/file-processing/model';
+import {
+  FileProcessingEntity,
+  MappingField,
+  MappingOrigin,
+  TargetField,
+  UploadFileStatus,
+} from '@hcworkspace/building-materials/file-processing/model';
 import {
   fileProcessingAdapter,
   FileProcessingPartialState,
@@ -115,6 +121,476 @@ describe('FileProcessing Selectors', () => {
       const result = FileProcessingSelectors.selectFileProcessingError(stateWithoutError);
 
       expect(result).toBeNull();
+    });
+
+    it('selectUploadFileStatus() should return null when not set', () => {
+      const stateWithNullStatus: FileProcessingPartialState = {
+        fileProcessing: {
+          ...state.fileProcessing,
+          uploadFileStatus: null,
+        },
+      };
+
+      const result = FileProcessingSelectors.selectUploadFileStatus(stateWithNullStatus);
+
+      expect(result).toBeNull();
+    });
+
+    it('selectUploadFileStatus() should return Uploading status', () => {
+      const stateWithStatus: FileProcessingPartialState = {
+        fileProcessing: {
+          ...state.fileProcessing,
+          uploadFileStatus: UploadFileStatus.Uploading,
+        },
+      };
+
+      const result = FileProcessingSelectors.selectUploadFileStatus(stateWithStatus);
+
+      expect(result).toBe(UploadFileStatus.Uploading);
+    });
+
+    it('selectUploadFileStatus() should return Done status', () => {
+      const stateWithStatus: FileProcessingPartialState = {
+        fileProcessing: {
+          ...state.fileProcessing,
+          uploadFileStatus: UploadFileStatus.Done,
+        },
+      };
+
+      const result = FileProcessingSelectors.selectUploadFileStatus(stateWithStatus);
+
+      expect(result).toBe(UploadFileStatus.Done);
+    });
+
+    it('selectUploadFileStatus() should return Failed status', () => {
+      const stateWithStatus: FileProcessingPartialState = {
+        fileProcessing: {
+          ...state.fileProcessing,
+          uploadFileStatus: UploadFileStatus.Failed,
+        },
+      };
+
+      const result = FileProcessingSelectors.selectUploadFileStatus(stateWithStatus);
+
+      expect(result).toBe(UploadFileStatus.Failed);
+    });
+
+    it('selectManufacturers() should return empty array initially', () => {
+      const stateWithNoManufacturers: FileProcessingPartialState = {
+        fileProcessing: { ...state.fileProcessing, manufacturers: [] },
+      };
+
+      const result = FileProcessingSelectors.selectManufacturers(stateWithNoManufacturers);
+
+      expect(result).toEqual([]);
+    });
+
+    it('selectManufacturers() should return the manufacturers list', () => {
+      const manufacturers = [
+        { id: '1', name: 'Acme' },
+        { id: '2', name: 'Beta' },
+      ];
+      const stateWithManufacturers: FileProcessingPartialState = {
+        fileProcessing: { ...state.fileProcessing, manufacturers },
+      };
+
+      const result = FileProcessingSelectors.selectManufacturers(stateWithManufacturers);
+
+      expect(result).toEqual(manufacturers);
+    });
+
+    it('selectFileProcessingJobs() should return null when no jobs are loaded', () => {
+      const stateWithNullJobs: FileProcessingPartialState = {
+        fileProcessing: { ...state.fileProcessing, fileProcessingJobs: null },
+      };
+
+      const result = FileProcessingSelectors.selectFileProcessingJobs(stateWithNullJobs);
+
+      expect(result).toBeNull();
+    });
+
+    it('selectFileProcessingJobs() should return the jobs array when loaded', () => {
+      const fileProcessingJobs = [{ id: '1' }, { id: '2' }] as any[];
+      const stateWithJobs: FileProcessingPartialState = {
+        fileProcessing: { ...state.fileProcessing, fileProcessingJobs },
+      };
+
+      const result = FileProcessingSelectors.selectFileProcessingJobs(stateWithJobs);
+
+      expect(result).toEqual(fileProcessingJobs);
+    });
+
+    it('selectUploadFileError() should return null when no error exists', () => {
+      const stateWithNoError: FileProcessingPartialState = {
+        fileProcessing: { ...state.fileProcessing, uploadFileError: null },
+      };
+
+      const result = FileProcessingSelectors.selectUploadFileError(stateWithNoError);
+
+      expect(result).toBeNull();
+    });
+
+    it('selectUploadFileError() should return the upload error message', () => {
+      const stateWithError: FileProcessingPartialState = {
+        fileProcessing: { ...state.fileProcessing, uploadFileError: 'Upload failed' },
+      };
+
+      const result = FileProcessingSelectors.selectUploadFileError(stateWithError);
+
+      expect(result).toBe('Upload failed');
+    });
+
+    it('selectUploadedFileId() should return null when not set', () => {
+      const stateWithNullId: FileProcessingPartialState = {
+        fileProcessing: { ...state.fileProcessing, uploadedFileId: null },
+      };
+
+      const result = FileProcessingSelectors.selectUploadedFileId(stateWithNullId);
+
+      expect(result).toBeNull();
+    });
+
+    it('selectUploadedFileId() should return the uploaded file id', () => {
+      const stateWithId: FileProcessingPartialState = {
+        fileProcessing: { ...state.fileProcessing, uploadedFileId: 'file-abc-123' },
+      };
+
+      const result = FileProcessingSelectors.selectUploadedFileId(stateWithId);
+
+      expect(result).toBe('file-abc-123');
+    });
+
+    it('selectTargetFields() should return empty array initially', () => {
+      const stateWithNoFields: FileProcessingPartialState = {
+        fileProcessing: { ...state.fileProcessing, targetFields: [] },
+      };
+
+      const result = FileProcessingSelectors.selectTargetFields(stateWithNoFields);
+
+      expect(result).toEqual([]);
+    });
+
+    it('selectTargetFields() should return the target fields', () => {
+      const targetFields: TargetField[] = [
+        { name: 'ProductName', dataType: 'string', required: true },
+        { name: 'Price', dataType: 'number', required: false },
+      ];
+      const stateWithFields: FileProcessingPartialState = {
+        fileProcessing: { ...state.fileProcessing, targetFields },
+      };
+
+      const result = FileProcessingSelectors.selectTargetFields(stateWithFields);
+
+      expect(result).toEqual(targetFields);
+    });
+
+    it('selectFileMapping() should return null initially', () => {
+      const stateWithNullMapping: FileProcessingPartialState = {
+        fileProcessing: { ...state.fileProcessing, fileMapping: null },
+      };
+
+      const result = FileProcessingSelectors.selectFileMapping(stateWithNullMapping);
+    });
+    it('selectCalculations() should return the calculations', () => {
+      const calculations = [
+        {
+          targetField: 'UPC',
+          dataType: 'String',
+          formula: null,
+          sourceFields: [{ name: 'UPC', sampleValues: ['123', '456'] }],
+        },
+        {
+          targetField: 'Price',
+          dataType: 'Number',
+          formula: 'MULTIPLY(Quantity, UnitPrice)',
+          sourceFields: [
+            { name: 'Quantity', sampleValues: ['10'] },
+            { name: 'UnitPrice', sampleValues: ['5.99'] },
+          ],
+        },
+      ];
+      const stateWithCalculations: FileProcessingPartialState = {
+        fileProcessing: { ...state.fileProcessing, calculations },
+      };
+
+      const result = FileProcessingSelectors.selectCalculations(stateWithCalculations);
+
+      expect(result).toEqual(calculations);
+    });
+
+    it('selectCalculations() should return empty array when calculations is null', () => {
+      const stateWithNullCalculations: FileProcessingPartialState = {
+        fileProcessing: { ...state.fileProcessing, calculations: null },
+      };
+
+      const result = FileProcessingSelectors.selectCalculations(stateWithNullCalculations);
+
+      expect(result).toEqual([]);
+    });
+
+    it('selectFileProcessingJob() should return null initially', () => {
+      const stateWithNoJob: FileProcessingPartialState = {
+        fileProcessing: { ...state.fileProcessing, fileProcessingJob: null },
+      };
+
+      const result = FileProcessingSelectors.selectFileProcessingJob(stateWithNoJob);
+
+      expect(result).toBeNull();
+    });
+
+    it('selectFileMapping() should return the file mapping', () => {
+      const fileMapping = { fileId: 'f1', fieldMappings: [] } as any;
+      const stateWithMapping: FileProcessingPartialState = {
+        fileProcessing: { ...state.fileProcessing, fileMapping },
+      };
+
+      const result = FileProcessingSelectors.selectFileMapping(stateWithMapping);
+
+      expect(result).toEqual(fileMapping);
+    });
+
+    it('selectMappingStatusCounts() should return zero counts when fileMapping is null', () => {
+      const stateWithNullMapping: FileProcessingPartialState = {
+        fileProcessing: { ...state.fileProcessing, fileMapping: null },
+      };
+
+      const result = FileProcessingSelectors.selectMappingStatusCounts(stateWithNullMapping);
+
+      expect(result).toEqual({ mapped: 0, unmapped: 0, ignored: 0 });
+    });
+
+    it('selectMappingStatusCounts() should count mapped, unmapped and ignored from fileMapping.mappings', () => {
+      const makeRow = (overrides?: Partial<MappingField>): MappingField => ({
+        sourceField: 'S',
+        sampleValues: [],
+        targetFields: [],
+        ignored: false,
+        origin: MappingOrigin.Manual,
+        suggestedTargetFields: [],
+        ...overrides,
+      });
+      const stateWithMapping: FileProcessingPartialState = {
+        fileProcessing: {
+          ...state.fileProcessing,
+          fileMapping: {
+            fileId: 'f1',
+            mappings: [
+              makeRow({ targetFields: ['FieldA'] }),
+              makeRow({ targetFields: [] }),
+              makeRow({ ignored: true }),
+              makeRow({ targetFields: ['Ignore field'] }),
+            ],
+          },
+        },
+      };
+
+      const result = FileProcessingSelectors.selectMappingStatusCounts(stateWithMapping);
+
+      expect(result).toEqual({ mapped: 1, unmapped: 1, ignored: 2 });
+    });
+
+    it('selectOriginalFileMapping() should return null initially', () => {
+      const stateWithNull: FileProcessingPartialState = {
+        fileProcessing: { ...state.fileProcessing, originalFileMapping: null },
+      };
+
+      const result = FileProcessingSelectors.selectOriginalFileMapping(stateWithNull);
+
+      expect(result).toBeNull();
+    });
+
+    it('selectOriginalFileMapping() should return the original file mapping snapshot', () => {
+      const originalFileMapping = { fileId: 'f1', mappings: [] } as any;
+      const stateWithMapping: FileProcessingPartialState = {
+        fileProcessing: { ...state.fileProcessing, originalFileMapping },
+      };
+
+      const result = FileProcessingSelectors.selectOriginalFileMapping(stateWithMapping);
+
+      expect(result).toEqual(originalFileMapping);
+    });
+
+    it('selectActiveMappings() should return empty array when fileMapping is null', () => {
+      const stateWithNull: FileProcessingPartialState = {
+        fileProcessing: { ...state.fileProcessing, fileMapping: null },
+      };
+
+      const result = FileProcessingSelectors.selectActiveMappings(stateWithNull);
+
+      expect(result).toEqual([]);
+    });
+
+    it('selectActiveMappings() should return fileMapping.mappings', () => {
+      const mappings = [{ sourceField: 'S', targetFields: ['F'], ignored: false } as any];
+      const stateWithMapping: FileProcessingPartialState = {
+        fileProcessing: { ...state.fileProcessing, fileMapping: { fileId: 'f1', mappings } },
+      };
+
+      const result = FileProcessingSelectors.selectActiveMappings(stateWithMapping);
+
+      expect(result).toEqual(mappings);
+    });
+
+    it('selectRequiredTargetFields() should return only fields with required: true', () => {
+      const targetFields: TargetField[] = [
+        { name: 'ProductName', required: true },
+        { name: 'Price', required: false },
+        { name: 'Category', required: true },
+      ];
+      const stateWithFields: FileProcessingPartialState = {
+        fileProcessing: { ...state.fileProcessing, targetFields },
+      };
+
+      const result = FileProcessingSelectors.selectRequiredTargetFields(stateWithFields);
+
+      expect(result).toEqual([
+        { name: 'ProductName', required: true },
+        { name: 'Category', required: true },
+      ]);
+    });
+
+    it('selectUnmappedRequiredFields() should return required fields not present in any non-ignored mapping', () => {
+      const targetFields: TargetField[] = [
+        { name: 'ProductName', required: true },
+        { name: 'Category', required: true },
+      ];
+      const mappings: MappingField[] = [
+        {
+          sourceField: 'S1',
+          sampleValues: [],
+          targetFields: ['ProductName'],
+          ignored: false,
+          origin: null,
+          suggestedTargetFields: [],
+        },
+        {
+          sourceField: 'S2',
+          sampleValues: [],
+          targetFields: [],
+          ignored: false,
+          origin: null,
+          suggestedTargetFields: [],
+        },
+      ];
+      const stateWithData: FileProcessingPartialState = {
+        fileProcessing: {
+          ...state.fileProcessing,
+          targetFields,
+          fileMapping: { fileId: 'f1', mappings },
+        },
+      };
+
+      const result = FileProcessingSelectors.selectUnmappedRequiredFields(stateWithData);
+
+      expect(result).toEqual([{ name: 'Category', required: true }]);
+    });
+
+    it('selectUnmappedRequiredFields() should return empty array when all required fields are mapped', () => {
+      const targetFields: TargetField[] = [{ name: 'ProductName', required: true }];
+      const mappings: MappingField[] = [
+        {
+          sourceField: 'S1',
+          sampleValues: [],
+          targetFields: ['ProductName'],
+          ignored: false,
+          origin: null,
+          suggestedTargetFields: [],
+        },
+      ];
+      const stateWithData: FileProcessingPartialState = {
+        fileProcessing: {
+          ...state.fileProcessing,
+          targetFields,
+          fileMapping: { fileId: 'f1', mappings },
+        },
+      };
+
+      const result = FileProcessingSelectors.selectUnmappedRequiredFields(stateWithData);
+
+      expect(result).toEqual([]);
+    });
+
+    it('selectUnmappedRequiredFields() should treat ignored rows as not mapped', () => {
+      const targetFields: TargetField[] = [{ name: 'ProductName', required: true }];
+      const mappings: MappingField[] = [
+        {
+          sourceField: 'S1',
+          sampleValues: [],
+          targetFields: ['ProductName'],
+          ignored: true,
+          origin: null,
+          suggestedTargetFields: [],
+        },
+      ];
+      const stateWithData: FileProcessingPartialState = {
+        fileProcessing: {
+          ...state.fileProcessing,
+          targetFields,
+          fileMapping: { fileId: 'f1', mappings },
+        },
+      };
+
+      const result = FileProcessingSelectors.selectUnmappedRequiredFields(stateWithData);
+
+      expect(result).toEqual([{ name: 'ProductName', required: true }]);
+    });
+
+    it('selectFileProcessingJob() should return the file processing job', () => {
+      const fileJob = {
+        fileId: 'file-123',
+        fileNo: 1,
+        fileName: 'test.csv',
+        manufacturerName: 'Test Manufacturer',
+        status: 'InProgress' as any,
+        steps: [],
+        priority: 'Medium' as any,
+        updatedAt: '2026-01-01',
+        uploadedBy: 'testuser',
+        countries: [],
+        manufacturerUccNumber: '12345',
+        assignedTo: 'testuser',
+        uploadedAt: '2026-01-01',
+      };
+      const stateWithJob: FileProcessingPartialState = {
+        fileProcessing: { ...state.fileProcessing, fileProcessingJob: fileJob },
+      };
+
+      const result = FileProcessingSelectors.selectFileProcessingJob(stateWithJob);
+
+      expect(result).toEqual(fileJob);
+    });
+
+    it('selectHasMappingChanged() should return false when fileMapping and originalFileMapping are both null', () => {
+      const stateWithNull: FileProcessingPartialState = {
+        fileProcessing: { ...state.fileProcessing, fileMapping: null, originalFileMapping: null },
+      };
+
+      const result = FileProcessingSelectors.selectHasMappingChanged(stateWithNull);
+
+      expect(result).toBe(false);
+    });
+
+    it('selectHasMappingChanged() should return false when fileMapping and originalFileMapping are the same reference', () => {
+      const fileMapping = { fileId: 'f1', mappings: [] } as any;
+      const stateWithSame: FileProcessingPartialState = {
+        fileProcessing: { ...state.fileProcessing, fileMapping, originalFileMapping: fileMapping },
+      };
+
+      const result = FileProcessingSelectors.selectHasMappingChanged(stateWithSame);
+
+      expect(result).toBe(false);
+    });
+
+    it('selectHasMappingChanged() should return true when fileMapping and originalFileMapping are different references', () => {
+      const original = { fileId: 'f1', mappings: [] } as any;
+      const changed = { fileId: 'f1', mappings: [{ sourceField: 'S', targetFields: ['F'] }] } as any;
+      const stateWithChanged: FileProcessingPartialState = {
+        fileProcessing: { ...state.fileProcessing, fileMapping: changed, originalFileMapping: original },
+      };
+
+      const result = FileProcessingSelectors.selectHasMappingChanged(stateWithChanged);
+
+      expect(result).toBe(true);
     });
   });
 });

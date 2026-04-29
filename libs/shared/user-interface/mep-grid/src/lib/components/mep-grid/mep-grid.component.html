@@ -61,6 +61,7 @@
     id="noDataInfographic"
     [title]="gridOptions.noDataInfoGraphic.title"
     [message]="gridOptions.noDataInfoGraphic.message"
+    [messageTemplate]="gridOptions.noDataInfoGraphic.messageTemplate"
     [imageSrc]="gridOptions.noDataInfoGraphic.imageSrc"
     [buttonText]="gridOptions.noDataInfoGraphic.buttonText"
     [buttonAction]="gridOptions.noDataInfoGraphic.buttonAction"
@@ -91,7 +92,7 @@
 
 <ng-template #itemsCountTemplate>
   <mep-grid-items-count
-    [totalItemsCount]="totalItemsCount()"
+    [totalItemsCount]="itemCount()"
     [selectedItemsCount]="selectedItemsCount()"
     (clearSelectionClicked)="onClearGridSelection()"
   >

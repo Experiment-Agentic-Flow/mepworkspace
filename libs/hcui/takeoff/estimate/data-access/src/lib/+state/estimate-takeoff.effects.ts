@@ -3,13 +3,14 @@ import { Router } from '@angular/router';
 import { AssembliesTakeoffApi } from '@hcworkspace/hcui/takeoff/assemblies/api';
 import { NewAssemblyComponent } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { TypicalsApi } from '@hcworkspace/hcui/takeoff/typicals/api';
+import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { ReplaceAssemblyRequest } from '@hcworkspace/takeoff/estimate/model';
 import { EstimateLineItemMapper } from '@hcworkspace/takeoff/estimate/util';
 import { TranslocoService } from '@jsverse/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { EMPTY, of, zip } from 'rxjs';
-import { catchError, concatMap, map, switchMap } from 'rxjs/operators';
+import { catchError, concatMap, filter, map, switchMap, tap } from 'rxjs/operators';
 import { EstimateLineItemService } from '../services/estimate-line-item.service';
 import { SelectedItemsSignalService } from '../services/selected-items-signal.service';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
@@ -19,7 +20,9 @@ import { DescriptionByTakeoffIds } from '@hcworkspace/shared/estimating/annotati
 @Injectable()
 export class EstimateTakeoffEffects {
   constructor(
-    private actions$: Actions<EstimateTakeoffActions.EstimateTakeoffActionsUnion>,
+    private actions$: Actions<
+      EstimateTakeoffActions.EstimateTakeoffActionsUnion | ReturnType<typeof CoreTakeoffAction.takeoffEditSuccess>
+    >,
     private estimateItemService: EstimateLineItemService,
     private toastService: ToastService,
     private translocoService: TranslocoService,
@@ -34,8 +37,9 @@ export class EstimateTakeoffEffects {
   createEstimateLineItem$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.createLineItem),
-      concatMap((action) =>
-        this.estimateItemService.createComponentLineItem(action.item).pipe(
+      concatMap((action) => {
+        const createLineItemRequest = this.estimateLineItemMapper.mapToCreateComponentLineItemRequest(action.item);
+        return this.estimateItemService.createComponentLineItem(createLineItemRequest).pipe(
           map((item) => {
             const itemDescription = item.itemDescription;
             this.toastService.success(
@@ -50,8 +54,8 @@ export class EstimateTakeoffEffects {
               ? of(EstimateTakeoffActions.setIsLineItemDescriptionUniqueError({ isError: true }))
               : of(EstimateTakeoffActions.estimateTakeoffError());
           })
-        )
-      )
+        );
+      })
     )
   );
 
@@ -189,12 +193,11 @@ export class EstimateTakeoffEffects {
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.replaceEstimateLineItem),
       concatMap((action) => {
-        const selectedItemUpdate = this.estimateLineItemMapper.mapEstimateLineItemToComponentDefinition({
+        const selectedItemUpdate = this.estimateLineItemMapper.mapToComponentDefinition({
           ...action.selectedLineItem,
         });
 
         const requestData = {
-          estimateId: action.estimateId,
           isReplaceAllInstances: action.isReplaceAllEnabled,
           existingItemId: action.itemToReplace.itemId,
           estimateLineItemId: action.itemToReplace.id,
@@ -202,7 +205,7 @@ export class EstimateTakeoffEffects {
           replacementComponent: selectedItemUpdate,
         };
 
-        return this.estimateItemService.replaceEstimateLineItem(requestData).pipe(
+        return this.estimateItemService.replaceEstimateLineItem(action.estimateId, requestData).pipe(
           map(() => {
             this.toastService.success(
               this.translocoService.translate('estimateTakeoffFeature.replaceItem.successReplace')
@@ -228,7 +231,7 @@ export class EstimateTakeoffEffects {
         const originalAssembly = action.assemblyToReplace;
 
         const replaceAssemblyComponents: NewAssemblyComponent[] = selectedAssemblyUpdate.children.map((item) =>
-          this.estimateLineItemMapper.mapEstimateLineItemToNewAssemblyComponent(item)
+          this.estimateLineItemMapper.mapToNewAssemblyComponent(item)
         );
 
         const replaceAssemblyRequest: ReplaceAssemblyRequest = {
@@ -281,6 +284,25 @@ export class EstimateTakeoffEffects {
           ];
           this.annotationsApi.updateDescriptionsByTakeoffIds(descriptionsByTakeoffIds);
           return EMPTY;
+        })
+      ),
+    { dispatch: false }
+  );
+
+  syncAnnotationDescriptionOnAssemblyEditSuccess$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(CoreTakeoffAction.takeoffEditSuccess),
+        filter((action) => !!action.id && !!action.description.trim()),
+        tap((action) => {
+          const descriptionsByTakeoffIds: DescriptionByTakeoffIds[] = [
+            {
+              takeoffIds: [action.id],
+              description: action.description,
+            },
+          ];
+
+          this.annotationsApi.updateDescriptionsByTakeoffIds(descriptionsByTakeoffIds);
         })
       ),
     { dispatch: false }

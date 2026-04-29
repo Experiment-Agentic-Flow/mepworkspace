@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output, signal, provideZoneChangeDetection } from '@angular/core';
+import { Component, EventEmitter, Input, Output, provideZoneChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
@@ -15,7 +15,7 @@ import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/g
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
-import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { NO_PROJECT, Project } from '@hcworkspace/shared/platform/projects/model';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
@@ -239,7 +239,7 @@ describe('DrawingGridComponent', () => {
           useFactory: () => configFactory(),
         },
         provideTranslocoLocale(),
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -364,7 +364,7 @@ describe('DrawingGridComponent', () => {
     });
 
     it('should set add drawing mode to add drawing if there is a selected project', () => {
-      const projectResponse = { id: 'test' } as ProjectResponse;
+      const projectResponse = { id: 'test' } as Project;
       const estimate = { projectId: '123' } as Estimate;
       TestBed.inject(SHARED_ESTIMATING_DRAWINGS_CONFIG).enableTrimbleConnectProjects$ = of(true);
       projectsApi.selectedProject$ = of(projectResponse);
@@ -408,7 +408,7 @@ describe('DrawingGridComponent', () => {
         if (shouldShow) {
           expect(mepGrid.gridOptions.toolbarOptions.items).toEqual(
             expect.arrayContaining([expect.objectContaining({ id: 'runAIForDrawingsMenuButton' })]) &&
-              expect.arrayContaining([expect.objectContaining({ text: 'drawingsFeature.runAIOnDrawings.runAI' })])
+              expect.arrayContaining([expect.objectContaining({ text: 'drawingsFeature.runAIOnDrawings.autoTakeoff' })])
           );
         } else {
           expect(mepGrid.gridOptions.toolbarOptions.items).not.toEqual(
@@ -1788,7 +1788,7 @@ describe('DrawingGridComponent', () => {
       it('should disable the button when the user cannot add drawings to Trimble Connect', async () => {
         const enableTrimbleConnectProjects$ = new BehaviorSubject(false);
         TestBed.inject(SHARED_ESTIMATING_DRAWINGS_CONFIG).enableTrimbleConnectProjects$ = enableTrimbleConnectProjects$;
-        projectsApi.selectedProject$ = of({ id: 'test' } as ProjectResponse);
+        projectsApi.selectedProject$ = of({ id: 'test' } as Project);
         estimatesApi.selectedEstimate$ = of({ projectId: '123' } as Estimate);
 
         createComponent();
@@ -2272,6 +2272,19 @@ describe('DrawingGridComponent', () => {
       expect(drawingsFacade.drawingsPageInitialized).toHaveBeenCalledTimes(1);
       expect(drawingsFacade.drawingsPageInitialized).toHaveBeenCalledWith(mockEstimateId);
     });
+
+    it('should call versionDrawingsFacade.createVersionDrawingHub with the selected estimate ID', () => {
+      const mockEstimateId = 'mock-estimate-id';
+      const versionDrawingsFacade = TestBed.inject(VersionDrawingsFacade);
+      const estimatesApi = TestBed.inject(EstimatesApi);
+      jest.spyOn(versionDrawingsFacade, 'createVersionDrawingHub');
+      estimatesApi.selectedEstimate$ = of({ id: mockEstimateId } as Estimate);
+      createComponent();
+      fixture.detectChanges();
+
+      expect(versionDrawingsFacade.createVersionDrawingHub).toHaveBeenCalledTimes(1);
+      expect(versionDrawingsFacade.createVersionDrawingHub).toHaveBeenCalledWith(mockEstimateId);
+    });
   });
 
   describe('ngOnDestroy', () => {
@@ -2298,6 +2311,21 @@ describe('DrawingGridComponent', () => {
 
       expect(drawingsFacade.drawingsPageDestroyed).toHaveBeenCalledTimes(1);
       expect(drawingsFacade.drawingsPageDestroyed).toHaveBeenCalledWith(mockEstimateId);
+    });
+
+    it('should call versionDrawingsFacade.disconnectVersionDrawingHub with the selected estimate ID', () => {
+      const mockEstimateId = 'mock-estimate-id';
+      const versionDrawingsFacade = TestBed.inject(VersionDrawingsFacade);
+      const estimatesApi = TestBed.inject(EstimatesApi);
+      jest.spyOn(versionDrawingsFacade, 'disconnectVersionDrawingHub');
+      estimatesApi.selectedEstimate$ = of({ id: mockEstimateId } as Estimate);
+      createComponent();
+      fixture.detectChanges();
+
+      component.ngOnDestroy();
+
+      expect(versionDrawingsFacade.disconnectVersionDrawingHub).toHaveBeenCalledTimes(1);
+      expect(versionDrawingsFacade.disconnectVersionDrawingHub).toHaveBeenCalledWith(mockEstimateId);
     });
   });
 
@@ -2764,6 +2792,15 @@ describe('DrawingGridComponent', () => {
 
     it('should be false when all observables are false', () => {
       createComponent();
+      expect(component.isBusy()).toBe(false);
+    });
+
+    it('should be false when scale change is in progress but spinner during scale change is disabled', () => {
+      jest.replaceProperty(drawingsFacade, 'showSpinnerDuringScaleChange', false);
+      jest.spyOn(drawingsFacade, 'isScaleChangeInProgress').mockImplementation(signal(true));
+
+      createComponent();
+
       expect(component.isBusy()).toBe(false);
     });
 

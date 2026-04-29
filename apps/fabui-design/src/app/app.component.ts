@@ -1,6 +1,9 @@
 import { Component, OnDestroy, OnInit, Renderer2 } from '@angular/core';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
-import { MepAuthenticateActionTypes, MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import {
+  MepAuthenticateActionTypes,
+  MepAuthenticateFacade,
+} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { Actions, ofType } from '@ngrx/effects';
@@ -23,7 +26,7 @@ export class AppComponent implements OnInit, OnDestroy {
   title = 'fabui-design';
   private initialized = false;
   showLayout$: Observable<boolean>;
-  
+
   constructor(
     private navigationFacade: NavigationFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
@@ -48,15 +51,15 @@ export class AppComponent implements OnInit, OnDestroy {
     // when opening a new window directly to a route
     const browserUrl = window.location.pathname;
     const routerUrl = this.router.url;
-    
+
     // Routes that should NOT show the main layout
     const noLayoutRoutes = ['/login', '/logout', '/externalRedirect', '/bom-detached'];
-    const shouldHideLayout = (url: string) => noLayoutRoutes.some(route => url.includes(route));
-    
+    const shouldHideLayout = (url: string) => noLayoutRoutes.some((route) => url.includes(route));
+
     const initialShowLayout = !shouldHideLayout(routerUrl) && !shouldHideLayout(browserUrl);
-    
+
     this.showLayout$ = this.router.events.pipe(
-      filter(event => event instanceof NavigationEnd),
+      filter((event) => event instanceof NavigationEnd),
       map(() => {
         const currentUrl = this.router.url;
         // Hide layout for login, logout, external redirect, and detached BOM routes
@@ -70,47 +73,36 @@ export class AppComponent implements OnInit, OnDestroy {
     this.renderer.listen('window', 'storage', (event) => {
       this.store.dispatch(new Storage(event.key));
     });
-    
+
     // Track authentication state changes to detect logouts
-    this.mepAuthenticateFacade.isAuthenticated$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(isAuthenticated => {
-        if (!isAuthenticated && this.initialized) {
-          // We'll show an info message for logout events
-          this.toastService.info(
-            'You have been logged out',
-            'logoutStateChange',
-            5000
-          );
-        }
-      });
-      
-    // Set initialized flag after initial authentication check
-    setTimeout(() => this.initialized = true, 1000);
-    
-    // Listen specifically for auth actions to show appropriate messages
-    this.actions$.pipe(
-      ofType(
-        MepAuthenticateActionTypes.LogoutSuccess,
-        MepAuthenticateActionTypes.SetToken
-      ),
-      takeUntil(this.unsubscribe$)
-    ).subscribe((action: { type: string }) => {
-      if (action.type === MepAuthenticateActionTypes.LogoutSuccess) {
-        this.toastService.success(
-          'You have been successfully logged out from the application',
-          'logoutActionSuccess',
-          5000
-        );
-        // No need to redirect here as the LogoutComponent will handle the navigation
-      } else if (action.type === MepAuthenticateActionTypes.SetToken) {
-        this.toastService.success(
-          'Authentication successful! Welcome to Corsa.',
-          'loginActionSuccess',
-          5000
-        );
+    this.mepAuthenticateFacade.isAuthenticated$.pipe(takeUntil(this.unsubscribe$)).subscribe((isAuthenticated) => {
+      if (!isAuthenticated && this.initialized) {
+        // We'll show an info message for logout events
+        this.toastService.info('You have been logged out', 'logoutStateChange', 5000);
       }
     });
+
+    // Set initialized flag after initial authentication check
+    setTimeout(() => (this.initialized = true), 1000);
+
+    // Listen specifically for auth actions to show appropriate messages
+    this.actions$
+      .pipe(
+        ofType(MepAuthenticateActionTypes.LogoutSuccess, MepAuthenticateActionTypes.SetToken),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe((action: { type: string }) => {
+        if (action.type === MepAuthenticateActionTypes.LogoutSuccess) {
+          this.toastService.success(
+            'You have been successfully logged out from the application',
+            'logoutActionSuccess',
+            5000
+          );
+          // No need to redirect here as the LogoutComponent will handle the navigation
+        } else if (action.type === MepAuthenticateActionTypes.SetToken) {
+          this.toastService.success('Authentication successful! Welcome to Corsa.', 'loginActionSuccess', 5000);
+        }
+      });
 
     // Set up user settings menu
     this.navigationFacade.setUserSettings([
@@ -119,7 +111,7 @@ export class AppComponent implements OnInit, OnDestroy {
         link: '/settings',
         description: 'User Settings',
         isVisible: true,
-      }
+      },
     ]);
 
     // Initialize authentication session (login message handled by action handler above)

@@ -7,6 +7,7 @@ Custom Angular component library that replicates Modus 2.0 Web Components functi
 ### Available Components (23 Total)
 
 #### Form Controls
+
 - **Button** (`modus-wc-button`) - All variants, colors, and sizes
 - **Text Input** (`modus-wc-text-input`) - With label, helper text, error states
 - **Textarea** (`modus-wc-textarea`) - Multi-line text input
@@ -18,6 +19,7 @@ Custom Angular component library that replicates Modus 2.0 Web Components functi
 - **Date** (`modus-wc-date`) - Date picker input
 
 #### Display Components
+
 - **Badge** (`modus-wc-badge`) - Status badges with colors and variants
 - **Chip** (`modus-wc-chip`) - Removable chips with icons
 - **Icon** (`modus-wc-icon`) - Icon component with Modus icon set
@@ -27,12 +29,14 @@ Custom Angular component library that replicates Modus 2.0 Web Components functi
 - **Alert** (`modus-wc-alert`) - Alert messages with types
 
 #### Navigation & Layout
+
 - **Tabs** (`modus-wc-tabs`) - Tab navigation component
 - **Accordion** (`modus-wc-accordion`) - Expandable accordion sections
 - **Collapse** (`modus-wc-collapse`) - Collapsible content sections
 - **Side Panel** (`modus-wc-side-panel`) - Resizable, draggable panel with floating or docked modes
 
 #### Overlays & Modals
+
 - **Modal** (`modus-wc-modal`) - Modal dialog component
 - **Tooltip** (`modus-wc-tooltip`) - Tooltip popover component
 
@@ -49,13 +53,7 @@ import { ModusWcButton, ModusWcTextInput } from '@hcworkspace/fabui-design/ui-co
 ### Button
 
 ```html
-<modus-wc-button 
-  color="primary" 
-  variant="fill" 
-  size="md"
-  (buttonClick)="onClick()">
-  Click Me
-</modus-wc-button>
+<modus-wc-button color="primary" variant="fill" size="md" (buttonClick)="onClick()"> Click Me </modus-wc-button>
 ```
 
 ### Text Input with Reactive Forms
@@ -67,7 +65,7 @@ import { ModusWcTextInput } from '@hcworkspace/fabui-design/ui-components';
 
 export class MyComponent {
   form = this.fb.group({
-    name: ['', Validators.required]
+    name: ['', Validators.required],
   });
 }
 ```
@@ -75,11 +73,7 @@ export class MyComponent {
 ```html
 <!-- Component Template -->
 <form [formGroup]="form">
-  <modus-wc-text-input 
-    formControlName="name"
-    label="Name"
-    placeholder="Enter your name"
-    [required]="true">
+  <modus-wc-text-input formControlName="name" label="Name" placeholder="Enter your name" [required]="true">
   </modus-wc-text-input>
 </form>
 ```
@@ -94,28 +88,21 @@ export class MyComponent {
   ]"
   [value]="selectedValue"
   (valueChange)="onValueChange($event)"
-  label="Choose option">
+  label="Choose option"
+>
 </modus-wc-select>
 ```
 
 ### Switch
 
 ```html
-<modus-wc-switch
-  [checked]="isEnabled"
-  (switchClick)="onToggle($event)"
-  ariaLabel="Enable feature">
-</modus-wc-switch>
+<modus-wc-switch [checked]="isEnabled" (switchClick)="onToggle($event)" ariaLabel="Enable feature"> </modus-wc-switch>
 ```
 
 ### Date
 
 ```html
-<modus-wc-date
-  [value]="selectedDate"
-  (valueChange)="onDateChange($event)"
-  label="Select date"
-  placeholder="MM/DD/YYYY">
+<modus-wc-date [value]="selectedDate" (valueChange)="onDateChange($event)" label="Select date" placeholder="MM/DD/YYYY">
 </modus-wc-date>
 ```
 
@@ -129,10 +116,7 @@ export class MyComponent {
 ### Chip
 
 ```html
-<modus-wc-chip
-  [value]="chipValue"
-  (chipClick)="onChipClick($event)"
-  (remove)="onRemove($event)">
+<modus-wc-chip [value]="chipValue" (chipClick)="onChipClick($event)" (remove)="onRemove($event)">
   Label Text
 </modus-wc-chip>
 ```
@@ -164,9 +148,7 @@ export class MyComponent {
 ### Alert
 
 ```html
-<modus-wc-alert type="info" dismissible="true">
-  This is an informational message
-</modus-wc-alert>
+<modus-wc-alert type="info" dismissible="true"> This is an informational message </modus-wc-alert>
 ```
 
 ### Tabs
@@ -178,7 +160,8 @@ export class MyComponent {
     { id: 'tab2', label: 'Tab 2' }
   ]"
   [activeTabId]="activeTab"
-  (tabChange)="onTabChange($event)">
+  (tabChange)="onTabChange($event)"
+>
 </modus-wc-tabs>
 ```
 
@@ -186,12 +169,8 @@ export class MyComponent {
 
 ```html
 <modus-wc-accordion>
-  <modus-wc-accordion-item header="Section 1" expanded="true">
-    Content for section 1
-  </modus-wc-accordion-item>
-  <modus-wc-accordion-item header="Section 2">
-    Content for section 2
-  </modus-wc-accordion-item>
+  <modus-wc-accordion-item header="Section 1" expanded="true"> Content for section 1 </modus-wc-accordion-item>
+  <modus-wc-accordion-item header="Section 2"> Content for section 2 </modus-wc-accordion-item>
 </modus-wc-accordion>
 ```
 
@@ -207,10 +186,7 @@ export class MyComponent {
 ### Modal
 
 ```html
-<modus-wc-modal
-  [visible]="showModal"
-  (close)="onModalClose()"
-  header-text="Modal Title">
+<modus-wc-modal [visible]="showModal" (close)="onModalClose()" header-text="Modal Title">
   <div slot="body">Modal content</div>
   <div slot="footer">
     <modus-wc-button (buttonClick)="onModalClose()">Close</modus-wc-button>
@@ -238,7 +214,8 @@ export class MyComponent {
   [resizable]="true"
   [draggable]="true"
   [collapsible]="true"
-  (panelClose)="onClose()">
+  (panelClose)="onClose()"
+>
   <div>Panel content here</div>
 </modus-wc-side-panel>
 
@@ -255,7 +232,8 @@ export class MyComponent {
   (layoutChanged)="onLayoutChange($event)"
   (resizeChanged)="onResizeChange($event)"
   (panelDetached)="onDetached()"
-  (panelAttached)="onAttached()">
+  (panelAttached)="onAttached()"
+>
   <div>BOM content here</div>
 </modus-wc-side-panel>
 ```
@@ -263,6 +241,7 @@ export class MyComponent {
 **Migration from ResizableSidePanel:**
 
 The Side Panel component is a drop-in replacement for `ResizableSidePanelComponent`. Simply change:
+
 - `fabui-resizable-side-panel` → `modus-wc-side-panel`
 - `panelLayout` → `position`
 - Add `mode="docked"` (default for docked behavior)
@@ -296,6 +275,7 @@ All components automatically support dark mode via CSS variables and `:host-cont
 ### Modus 2.0 API Compatibility
 
 Components match Modus 2.0 API exactly:
+
 - Same input/output names
 - Same CustomEvent structure
 - Same HTML tag names (`modus-wc-*`)
@@ -306,6 +286,7 @@ Components match Modus 2.0 API exactly:
 To migrate from Modus 2.0 Web Components:
 
 1. Update imports:
+
    ```typescript
    import { ModusWcButton } from '@hcworkspace/fabui-design/ui-components';
    ```
@@ -317,6 +298,7 @@ To migrate from Modus 2.0 Web Components:
 ## Component API Reference
 
 See individual component files for detailed API documentation:
+
 - `src/lib/components/button/button.component.ts`
 - `src/lib/components/text-input/text-input.component.ts`
 - etc.

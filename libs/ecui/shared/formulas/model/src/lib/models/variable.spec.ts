@@ -65,7 +65,7 @@ describe('variable', () => {
 
     let vv = new VariableValue("name", 2, "unit", "vname", "dId", "aId");
     vv = Variable.toVariableValue(variable);
-    expect(vv.name).toBe(variable.name);    
+    expect(vv.name).toBe(variable.name);
   });
 
   it('should check getChoiceByRoundingOption', () => {
@@ -89,32 +89,32 @@ describe('variable', () => {
     expect(choice).toBeUndefined();
 
     choice = Variable.getChoiceByRoundingOption(variableChoices, RoundingOption.RoundToNearest, variableChoice1.code);
-    expect(choice).toBe(variableChoice1);    
+    expect(choice).toBe(variableChoice1);
 
     variableChoices.push(variableChoice3);
 
     choice = Variable.getChoiceByRoundingOption(variableChoices, RoundingOption.MustBeExact, variableChoice3.code);
-    expect(choice).toBe(variableChoice3);    
+    expect(choice).toBe(variableChoice3);
 
     variableChoices.push(variableChoice10);
 
     choice = Variable.getChoiceByRoundingOption(variableChoices, RoundingOption.RoundToNearest, 7);
-    expect(choice).toBe(variableChoice10);    
-    
+    expect(choice).toBe(variableChoice10);
+
     choice = Variable.getChoiceByRoundingOption(variableChoices, RoundingOption.RoundToNearest, 6);
-    expect(choice).toBe(variableChoice3);  
+    expect(choice).toBe(variableChoice3);
 
     choice = Variable.getChoiceByRoundingOption(variableChoices, RoundingOption.RoundDown, 7);
-    expect(choice).toBe(variableChoice3);    
-    
+    expect(choice).toBe(variableChoice3);
+
     choice = Variable.getChoiceByRoundingOption(variableChoices, RoundingOption.RoundDown, 0);
-    expect(choice).toBe(variableChoice1);    
+    expect(choice).toBe(variableChoice1);
 
     choice = Variable.getChoiceByRoundingOption(variableChoices, RoundingOption.RoundUp, 100);
-    expect(choice).toBe(variableChoice10);    
-    
+    expect(choice).toBe(variableChoice10);
+
     choice = Variable.getChoiceByRoundingOption(variableChoices, RoundingOption.RoundUp, 1.00001);
-    expect(choice).toBe(variableChoice3);    
+    expect(choice).toBe(variableChoice3);
 
   });
 
@@ -126,7 +126,7 @@ describe('variable', () => {
 
     val2.drawingId = "A";
     expect(VariableValue.same(val1, val2)).toBe(false);
-    
+
     val2.drawingId = "1";
     val2.annotationId = "B";
     expect(VariableValue.same(val1, val2)).toBe(false);
@@ -148,6 +148,6 @@ describe('variable', () => {
 
     expect(VariableValue.same(val1undef, val2undef)).toBe(true);
 
-  });  
+  });
 
 });

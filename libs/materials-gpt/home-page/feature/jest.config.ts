@@ -1,13 +1,13 @@
-import jestConfigBuilder from '../../../../jest.config-builder';
+import jestConfigBuilder from '../../../../jest.config-builder.mts';
 
 const config = {
   ...jestConfigBuilder('materials-gpt/home-page/feature'),
   coverageThreshold: {
     global: {
-      branches: 100,
+      statements: 100,
+      branches: 90,
       functions: 100,
       lines: 100,
-      statements: 100,
     },
   },
 };

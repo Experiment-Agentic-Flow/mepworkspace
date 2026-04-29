@@ -1,0 +1,327 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+.file-processing-header-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+
+  .header {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 16px 24px 16px 16px;
+    border-bottom: 1px solid $col_neutral_gray_0;
+    background: $col_neutral_white;
+
+    ::ng-deep.header-top {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+
+      .file-name {
+        font-size: $font-size-20;
+        line-height: 32px;
+        color: $col_neutral_gray_8;
+        max-width: 270px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      modus-wc-dropdown-menu.step-dropdown {
+        .modus-wc-btn-outline.modus-wc-btn-primary {
+          border-radius: 1000px;
+          background: $col_blue_pale;
+          &:hover,
+          &:active,
+          &[aria-expanded='true'] {
+            background: $col_blue;
+            color: $col_neutral_white;
+          }
+        }
+
+        &.processing .modus-wc-btn-outline.modus-wc-btn-primary,
+        &.inprogress .modus-wc-btn-outline.modus-wc-btn-primary {
+          background: $col_blue_pale;
+          color: $col_trimble_brand_blue_dark;
+          border-color: $col_trimble_brand_blue_dark;
+          &:hover,
+          &:active,
+          &[aria-expanded='true'] {
+            background: $col_trimble_brand_blue_dark;
+            color: $col_neutral_white;
+            border-color: $col_trimble_brand_blue_dark;
+          }
+        }
+
+        &.completed .modus-wc-btn-outline.modus-wc-btn-primary {
+          background: $col_green_pale;
+          color: $col_green_dark;
+          border-color: $col_green_dark;
+          &:hover,
+          &:active,
+          &[aria-expanded='true'] {
+            background: $col_green_dark;
+            color: $col_neutral_white;
+            border-color: $col_green_dark;
+          }
+        }
+        &.failed .modus-wc-btn-outline.modus-wc-btn-primary {
+          background: $col_red_pale;
+          color: $col_red_dark;
+          border-color: $col_red_dark;
+          &:hover,
+          &:active,
+          &[aria-expanded='true'] {
+            background: $col_red_dark;
+            color: $col_neutral_white;
+            border-color: $col_red_dark;
+          }
+        }
+        &.terminated .modus-wc-btn-outline.modus-wc-btn-primary {
+          background: $col_neutral_gray_light;
+          color: $col_neutral_gray_6;
+          border-color: $col_neutral_gray_6;
+          &:hover,
+          &:active,
+          &[aria-expanded='true'] {
+            background: $col_neutral_gray_6;
+            color: $col_neutral_white;
+            border-color: $col_neutral_gray_6;
+          }
+        }
+        &.warning .modus-wc-btn-outline.modus-wc-btn-primary {
+          background: $col_yellow_pale;
+          color: $col_yellow_dark;
+          border-color: $col_yellow_dark;
+          &:hover,
+          &:active,
+          &[aria-expanded='true'] {
+            background: $col_yellow_dark;
+            color: $col_neutral_white;
+            border-color: $col_yellow_dark;
+          }
+        }
+
+        .modus-wc-menu {
+          border: 1px solid $col_neutral_gray_0;
+          border-radius: 8px;
+          box-shadow:
+            0 4px 6px -1px rgba(0, 0, 0, 0.1),
+            0 2px 4px -2px rgba(0, 0, 0, 0.1);
+          min-width: 280px;
+          padding: 8px 16px;
+          background: $col_neutral_white;
+        }
+      }
+
+      .dropdown-button-content {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        font-size: $font-size-12;
+
+        modus-wc-icon .modus-icons.modus-wc-icon--xs {
+          font-size: $font-size-12 !important;
+        }
+      }
+
+      .status-buttons {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+
+        -wc-icon .modus-icons.modus-wc-icon--xs {
+          font-size: $font-size-12 !important;
+        }
+
+        .status-btn {
+          display: inline-flex;
+          align-items: center;
+          gap: 4px;
+          padding: 4px 8px;
+          border-radius: 8px;
+          font-size: $font-size-12;
+          font-weight: $font_weight_semi_bold;
+          cursor: pointer;
+          transition: all 0.2s ease;
+
+          &.status-success {
+            background: $col_green_pale;
+            color: $col_green_dark;
+
+            &:hover {
+              background: $col_green_dark;
+              color: $col_neutral_white;
+              modus-wc-icon {
+                color: $col_neutral_white;
+              }
+            }
+          }
+
+          &.status-danger {
+            background: $col_red_pale;
+            color: $col_red_dark;
+
+            &:hover {
+              background: $col_red_dark;
+              color: $col_neutral_white;
+              modus-wc-icon {
+                color: $col_neutral_white;
+              }
+            }
+          }
+
+          &.status-ignored {
+            background: $col_neutral_gray_light;
+            color: $col_neutral_gray_6;
+
+            .ignored-icon-hover {
+              display: none;
+            }
+
+            &:hover {
+              background: $col_neutral_gray_6;
+              color: $col_neutral_white;
+              modus-wc-icon {
+                color: $col_neutral_white;
+              }
+
+              .ignored-icon-default {
+                display: none;
+              }
+
+              .ignored-icon-hover {
+                display: inline-block;
+              }
+            }
+          }
+
+          &.status-warning {
+            background: $col_yellow_pale;
+            color: $col_yellow_dark;
+
+            &:hover {
+              background: $col_yellow_dark;
+              color: $col_neutral_white;
+              modus-wc-icon {
+                color: $col_neutral_white;
+              }
+            }
+          }
+
+          modus-wc-icon .modus-icons.modus-wc-icon--xs {
+            font-size: $font-size-12 !important;
+          }
+        }
+      }
+
+      .required-fields-wrapper {
+        position: relative;
+        display: inline-block;
+
+        .popup-content {
+          position: absolute;
+          top: calc(100% + 4px);
+          left: 70%;
+          transform: translateX(-50%);
+          background: $col_neutral_white;
+          border-radius: 8px;
+          box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
+          width: 260px;
+          overflow: hidden;
+          z-index: 1000;
+          animation: slideDown 0.2s ease-out;
+
+          .popup-body {
+            padding: 16px;
+
+            .popup-title {
+              font-size: $font-size-14;
+              font-weight: $font-weight-bold;
+              color: $col_neutral_gray_10;
+              margin-bottom: 5px;
+            }
+
+            .popup-subtitle {
+              font-size: $font-size-14;
+              color: $col_neutral_gray_10;
+
+              .required-asterisk {
+                color: $col_red_dark;
+                font-weight: $font_weight_bold;
+              }
+            }
+          }
+        }
+      }
+
+      .header-actions {
+        margin-left: auto;
+        display: inline-flex;
+        align-items: center;
+        gap: 16px;
+
+        ::ng-deep {
+          modus-wc-button .modus-wc-btn {
+            height: 40px;
+            padding: 0 16px;
+            font-size: $font-size-16;
+          }
+
+          .options-dropdown modus-wc-button .modus-wc-btn {
+            max-width: 40px;
+          }
+        }
+      }
+
+      @keyframes slideDown {
+        from {
+          opacity: 0;
+          transform: translateX(-50%) translateY(-8px);
+        }
+        to {
+          opacity: 1;
+          transform: translateX(-50%) translateY(0);
+        }
+      }
+    }
+
+    .discard-confirmation {
+      padding: 24px;
+      width: 380px;
+
+      &-title {
+        font-size: $font-size-20;
+        font-weight: $font-weight-bold;
+        line-height: 32px;
+        color: $col_neutral_gray_10;
+        margin-bottom: 16px;
+      }
+
+      &-body {
+        font-size: $font-size-14;
+        font-weight: $font-weight-regular;
+        line-height: 24px;
+        color: $col_neutral_gray_10;
+        margin-bottom: 32px;
+      }
+
+      &-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+      }
+    }
+  }
+
+  .file-metadata {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: $font-size-10;
+    font-weight: $font_weight_semi_bold;
+    color: $col_neutral_gray_6;
+    line-height: 16px;
+  }
+}

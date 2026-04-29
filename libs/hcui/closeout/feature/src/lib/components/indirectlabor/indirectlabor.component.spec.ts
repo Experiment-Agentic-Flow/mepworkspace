@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { provideZoneChangeDetection } from '@angular/core';
+import { provideZoneChangeDetection, signal } from '@angular/core';
 import { IndirectlaborComponent } from './indirectlabor.component';
 import { CloseoutFacade, IndirectLaborCrewItemModel, LaborPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
 import { NEVER, of, ReplaySubject } from 'rxjs';
@@ -23,9 +23,10 @@ describe('IndirectlaborComponent', () => {
     closeoutFacade.LaborLandingShow = jest.fn();
     closeoutFacade.DirectLaborTotalsShow = jest.fn();
     spyOnAllFunctions(closeoutFacade);
-   
+
     featureFlagsApi = MockService(FeatureFlagsApi);
     featureFlagsApi.isUkLicenseFlag$ = of(false);
+    featureFlagsApi.getFlagStatus = jest.fn().mockReturnValue(signal(false));
 
     gridServiceStub = MockService(GridRowManagerService);
 
@@ -55,7 +56,7 @@ describe('IndirectlaborComponent', () => {
         { provide: CloseoutFacade, useValue: closeoutFacade },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: GridRowManagerService, useValue: gridServiceStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });

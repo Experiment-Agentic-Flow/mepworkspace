@@ -26,28 +26,40 @@ export interface AssemblyTakeoffState {
   contentCatalog: string;
   assemblyType: AssemblyType | undefined;
   assemblyCategory: AssemblyCategory | undefined;
+  specializedAssemblyDescription: string | undefined;
   assemblyItems: AssemblyItem[] | undefined;
+  previewItems: AssemblyItem[];
+  previewTotalPrice: number;
+  previewTotalLabor: number;
   assemblyCount: number;
   assemblyLength: number;
+  assemblyParallelRuns: number;
   annotationGroupId: string;
   isExistingAssembly: boolean;
   isAllAbsoluteAssembly: boolean; // Prevents saving all absolute assemblies in the db until proper support is added
   assemblyChanges: AssemblyChangeTracking;
   originalAssembly: EstimateLineItem | undefined;
+  key: string;
 }
 
 export const initialState: AssemblyTakeoffState = {
   contentCatalog: undefined,
   assemblyType: undefined,
   assemblyCategory: undefined,
+  specializedAssemblyDescription: undefined,
   assemblyItems: undefined,
+  previewItems: [],
+  previewTotalPrice: undefined,
+  previewTotalLabor: undefined,
   assemblyCount: undefined,
   assemblyLength: undefined,
+  assemblyParallelRuns: 1,
   annotationGroupId: undefined,
   isExistingAssembly: false,
   isAllAbsoluteAssembly: false,
   assemblyChanges: undefined,
   originalAssembly: undefined,
+  key: undefined,
 };
 
 export interface AssemblyTakeoffPartialState {
@@ -60,6 +72,9 @@ export const assemblyTakeoffReducer = createReducer(
     ...state,
     contentCatalog: action.catalog,
     isExistingAssembly: false,
+    previewItems: [],
+    previewTotalPrice: 0,
+    previewTotalLabor: 0,
   })),
   on(SharedAssemblyTakeoffAction.assemblySelectedForEdit, (state, action) => {
     return {
@@ -75,39 +90,24 @@ export const assemblyTakeoffReducer = createReducer(
     contentCatalog: action.assembly.catalog,
     assemblyCount: action.assembly.count,
     assemblyLength: action.assembly.length,
+    assemblyParallelRuns: action.assembly.parallelRuns ?? 1,
     assemblyType: action.assembly.assemblyType,
+    specializedAssemblyDescription:
+      action.assembly.assemblyCategory === AssemblyCategory.Specialized ? action.assembly.description : undefined,
     assemblyCategory: action.assembly.assemblyCategory,
     annotationGroupId: action.assembly.annotationGroupId,
-    assemblyItems: action.assembly.items.map((item) => {
-      let totalQuantity = item.totalQuantity ?? 0;
-
-      if (item.calculationBase === CalculationBaseType.Count) {
-        if (typeof action.assembly.count === 'number' && !Number.isNaN(action.assembly.count)) {
-          totalQuantity = (item.quantity * action.assembly.count) / item.frequency;
-        } else {
-          totalQuantity = 0;
-        }
-      }
-
-      if (item.calculationBase === CalculationBaseType.Length) {
-        if (typeof action.assembly.length === 'number' && !Number.isNaN(action.assembly.length)) {
-          totalQuantity = (item.quantity * action.assembly.length) / item.frequency;
-        } else {
-          totalQuantity = 0;
-        }
-      }
-
-      if (item.calculationBase === CalculationBaseType.Absolute) {
-        totalQuantity = item.quantity;
-      }
-
-      return {
-        ...item,
-        totalQuantity: totalQuantity,
-        priceQuantity: !isNaN(item.priceQuantity) && item.priceQuantity ? item.priceQuantity : 1,
-        laborQuantity: !isNaN(item.laborQuantity) && item.laborQuantity ? item.laborQuantity : 1,
-      };
-    }),
+    key: action.assembly.key,
+    assemblyItems: action.assembly.items.map((item) => ({
+      ...item,
+      totalQuantity: calculateAssemblyItemTotalQuantity(
+        item,
+        action.assembly.count,
+        action.assembly.length,
+        action.assembly.parallelRuns ?? 1
+      ),
+      priceQuantity: !isNaN(item.priceQuantity) && item.priceQuantity ? item.priceQuantity : 1,
+      laborQuantity: !isNaN(item.laborQuantity) && item.laborQuantity ? item.laborQuantity : 1,
+    })),
   })),
   on(AssemblyAction.assemblyCountChanged, (state, action) => {
     var assemblyChanges = trackHeaderUpdated(state.assemblyChanges, { count: action.count });
@@ -117,17 +117,19 @@ export const assemblyTakeoffReducer = createReducer(
       assemblyChanges,
       assemblyCount: action.count,
       assemblyItems: (state.assemblyItems ?? []).map((item) => {
-        let totalQuantity = item.totalQuantity ?? 0;
-
-        if (item.calculationBase === CalculationBaseType.Count) {
-          if (typeof action.count === 'number' && !Number.isNaN(action.count)) {
-            totalQuantity = (item.quantity * action.count) / item.frequency;
-          } else {
-            totalQuantity = 0;
-          }
+        if (item.calculationBase !== CalculationBaseType.Count) {
+          return { ...item, totalQuantity: item.totalQuantity ?? 0 };
         }
 
-        return { ...item, totalQuantity: totalQuantity };
+        return {
+          ...item,
+          totalQuantity: calculateAssemblyItemTotalQuantity(
+            item,
+            action.count,
+            state.assemblyLength,
+            state.assemblyParallelRuns
+          ),
+        };
       }),
     };
   }),
@@ -139,41 +141,48 @@ export const assemblyTakeoffReducer = createReducer(
       assemblyChanges: assemblyChanges,
       assemblyLength: action.length,
       assemblyItems: (state.assemblyItems ?? []).map((item) => {
-        let totalQuantity = item.totalQuantity ?? 0;
-
-        if (item.calculationBase === CalculationBaseType.Length) {
-          if (typeof action.length === 'number' && !Number.isNaN(action.length)) {
-            totalQuantity = (item.quantity * action.length) / item.frequency;
-          } else {
-            totalQuantity = 0;
-          }
+        if (item.calculationBase !== CalculationBaseType.Length) {
+          return { ...item, totalQuantity: item.totalQuantity ?? 0 };
         }
 
-        return { ...item, totalQuantity: totalQuantity };
+        return {
+          ...item,
+          totalQuantity: calculateAssemblyItemTotalQuantity(
+            item,
+            state.assemblyCount,
+            action.length,
+            state.assemblyParallelRuns
+          ),
+        };
       }),
+    };
+  }),
+  on(AssemblyAction.assemblyParallelRunsChanged, (state, action) => {
+    return {
+      ...state,
+      assemblyParallelRuns: action.parallelRuns,
+      assemblyItems: (state.assemblyItems ?? []).map((item) => ({
+        ...item,
+        totalQuantity: calculateAssemblyItemTotalQuantity(
+          item,
+          state.assemblyCount,
+          state.assemblyLength,
+          action.parallelRuns
+        ),
+      })),
     };
   }),
   on(AssemblyItemsAction.assemblyItemHowManyChanged, (state, action) => {
     const items: AssemblyItem[] = cloneDeep(state.assemblyItems);
     const item = items.find((item) => item.assemblyItemId === action.assemblyItemId);
 
-    if (item.calculationBase === CalculationBaseType.Count) {
-      item.totalQuantity = AssemblyCalc.calculateCountBasedTotalQuantity(
-        action.count,
-        state.assemblyCount,
-        item.frequency
-      );
-    } else if (item.calculationBase === CalculationBaseType.Length) {
-      item.totalQuantity = AssemblyCalc.calculateLengthBasedTotalQuantity(
-        action.count,
-        state.assemblyLength,
-        item.frequency
-      );
-    } else if (item.calculationBase == CalculationBaseType.Absolute) {
-      item.totalQuantity = action.count;
-    }
-
     item.quantity = action.count;
+    item.totalQuantity = calculateAssemblyItemTotalQuantity(
+      item,
+      state.assemblyCount,
+      state.assemblyLength,
+      state.assemblyParallelRuns
+    );
     item.quantityManuallyChanged = true;
 
     var assemblyChanges = trackComponentUpdated(state.assemblyChanges, {
@@ -194,17 +203,12 @@ export const assemblyTakeoffReducer = createReducer(
     item.frequency = action.frequency;
     item.frequencyManuallyChanged = true;
 
-    if (item.calculationBase === CalculationBaseType.Length) {
-      item.totalQuantity = AssemblyCalc.calculateLengthBasedTotalQuantity(
-        item.quantity,
-        state.assemblyLength,
-        action.frequency
-      );
-    } else if (item.calculationBase === CalculationBaseType.Count) {
-      item.totalQuantity = AssemblyCalc.calculateCountBasedTotalQuantity(
-        item.quantity,
+    if (item.calculationBase === CalculationBaseType.Count || item.calculationBase === CalculationBaseType.Length) {
+      item.totalQuantity = calculateAssemblyItemTotalQuantity(
+        item,
         state.assemblyCount,
-        action.frequency
+        state.assemblyLength,
+        state.assemblyParallelRuns
       );
     }
 
@@ -223,26 +227,20 @@ export const assemblyTakeoffReducer = createReducer(
     const items: AssemblyItem[] = cloneDeep(state.assemblyItems);
     const item = items.find((item) => item.assemblyItemId === action.assemblyItemId);
 
-    //Handle the case where the assembly only contains Absolute items ?
-    let totalQuantity = 0;
+    item.calculationBase = action.calculationBase;
 
-    if (action.calculationBase === CalculationBaseType.Count) {
-      totalQuantity = AssemblyCalc.calculateCountBasedTotalQuantity(item.quantity, state.assemblyCount, item.frequency);
-    } else if (action.calculationBase === CalculationBaseType.Length) {
-      totalQuantity = AssemblyCalc.calculateLengthBasedTotalQuantity(
-        item.quantity,
-        state.assemblyLength,
-        item.frequency
-      );
-    } else if (action.calculationBase === CalculationBaseType.Absolute) {
-      //Set the frequency to 1 and reset the manually changed flag
+    if (action.calculationBase === CalculationBaseType.Absolute) {
+      // Absolute items always reset to 1 frequency when selected.
       item.frequency = 1;
       item.frequencyManuallyChanged = false;
-      totalQuantity = item.quantity;
     }
 
-    item.calculationBase = action.calculationBase;
-    item.totalQuantity = totalQuantity;
+    item.totalQuantity = calculateAssemblyItemTotalQuantity(
+      item,
+      state.assemblyCount,
+      state.assemblyLength,
+      state.assemblyParallelRuns
+    );
 
     var assemblyChanges = trackComponentUpdated(state.assemblyChanges, {
       lineItemId: item.assemblyItemId,
@@ -259,28 +257,31 @@ export const assemblyTakeoffReducer = createReducer(
   }),
   on(AssemblyItemsAction.addedAssemblyItemDetailsLoaded, (state, action) => {
     const items: AssemblyItem[] = cloneDeep(state.assemblyItems);
-    action.item.calculationBase = getCalculationBase(action.item);
-    alignCalculationBase(action.item, state.assemblyType, state.annotationGroupId, state.isExistingAssembly);
+    let addedItems: AssemblyItem[] = cloneDeep(action.item);
+    let assemblyChanges: AssemblyChangeTracking = state.assemblyChanges;
+    addedItems.forEach((item) => {
+      item.calculationBase = getCalculationBase(item);
+      alignCalculationBase(item, state.assemblyType, state.annotationGroupId, state.isExistingAssembly);
 
-    const assemblyItem: AssemblyItem = {
-      ...action.item,
-      totalQuantity: 0,
-      priceQuantity: action.item.priceQuantity ?? 1,
-      laborQuantity: action.item.laborQuantity ?? 1,
-      frequency: 1,
-      quantity: action.item.quantity ?? 1,
-    };
-    const quantityScalingValue = getQuantityScalingValue(assemblyItem, state);
-    assemblyItem.totalQuantity = AssemblyCalc.calculateCountBasedTotalQuantity(
-      assemblyItem.quantity,
-      quantityScalingValue,
-      assemblyItem.frequency
-    );
+      const assemblyItem: AssemblyItem = {
+        ...item,
+        totalQuantity: 0,
+        priceQuantity: item.priceQuantity ?? 1,
+        laborQuantity: item.laborQuantity ?? 1,
+        frequency: 1,
+        quantity: item.quantity ?? 1,
+      };
+      assemblyItem.totalQuantity = calculateAssemblyItemTotalQuantity(
+        assemblyItem,
+        state.assemblyCount,
+        state.assemblyLength,
+        state.assemblyParallelRuns
+      );
 
-    items.unshift(assemblyItem);
+      items.unshift(assemblyItem);
 
-    var assemblyChanges = trackComponentAdded(state.assemblyChanges, assemblyItem);
-
+      assemblyChanges = trackComponentAdded(assemblyChanges, assemblyItem);
+    });
     return {
       ...state,
       assemblyChanges,
@@ -299,11 +300,11 @@ export const assemblyTakeoffReducer = createReducer(
     assemblyItem.frequency = 1;
     assemblyItem.quantity = 1;
 
-    const quantityScalingValue = getQuantityScalingValue(assemblyItem, state);
-    assemblyItem.totalQuantity = AssemblyCalc.calculateCountBasedTotalQuantity(
-      assemblyItem.quantity,
-      quantityScalingValue,
-      assemblyItem.frequency
+    assemblyItem.totalQuantity = calculateAssemblyItemTotalQuantity(
+      assemblyItem,
+      state.assemblyCount,
+      state.assemblyLength,
+      state.assemblyParallelRuns
     );
     items.unshift(assemblyItem);
 
@@ -331,6 +332,19 @@ export const assemblyTakeoffReducer = createReducer(
       isAllAbsoluteAssembly: AssemblyCalc.isAllAbsoluteAssembly(items),
     };
   }),
+  on(AssemblyAction.specializedAssemblyDescriptionChanged, (state, action) => ({
+    ...state,
+    specializedAssemblyDescription: action.description,
+  })),
+  on(AssemblyAction.assemblyItemsAddedToPreview, (state) => ({
+    ...state,
+    previewItems: cloneDeep(state.previewItems.concat(state.assemblyItems)),
+  })),
+  on(AssemblyAction.previewPriceAndLaborCalculated, (state, action) => ({
+    ...state,
+    previewTotalPrice: action.totalPrice,
+    previewTotalLabor: action.totalLabor,
+  })),
   on(CoreTakeoffAction.descriptionUpdated, (state, action) => {
     const assemblyChanges = trackHeaderUpdated(state.assemblyChanges, { description: action.description });
     return {
@@ -379,10 +393,30 @@ const getCalculationBase = (assemblyItem: AssemblyItem): CalculationBaseType => 
   return calculationBase;
 };
 
-/**
- * If the items calculation base is count, returns the assembly count, otherwise the assembly length
- */
-const getQuantityScalingValue = (assemblyItem: AssemblyItem, state: AssemblyTakeoffState): number => {
-  
-  return assemblyItem.calculationBase === CalculationBaseType.Count ? state.assemblyCount : state.assemblyLength;
-}
+const calculateAssemblyItemTotalQuantity = (
+  item: AssemblyItem,
+  assemblyCount: number,
+  assemblyLength: number,
+  parallelRuns: number
+) => {
+  const safeParallelRuns = parallelRuns > 0 ? parallelRuns : 1;
+  const safeFrequency = item.frequency > 0 ? item.frequency : 1;
+  const ratio = (item.quantity ?? 0) / safeFrequency;
+
+  if (item.calculationBase === CalculationBaseType.Count) {
+    const safeCount = typeof assemblyCount === 'number' && !Number.isNaN(assemblyCount) ? assemblyCount : 0;
+    return safeCount * ratio * safeParallelRuns;
+  }
+
+  if (item.calculationBase === CalculationBaseType.Length) {
+    const safeLength = typeof assemblyLength === 'number' && !Number.isNaN(assemblyLength) ? assemblyLength : 0;
+    return safeLength * ratio * safeParallelRuns;
+  }
+
+  if (item.calculationBase === CalculationBaseType.Absolute) {
+    return ratio * safeParallelRuns;
+  }
+
+  // Preserve existing behavior for legacy items that do not expose a calculation base.
+  return item.totalQuantity ?? 0;
+};

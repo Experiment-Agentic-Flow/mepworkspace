@@ -22,11 +22,6 @@ export class CostLibraryService extends CrudService {
     return this.postRequest<CostLibraryCreateDto>('create', costLibrary);
   }
 
-  // TODO: Return Spreadsheet
-  getLibraryForSpreadsheet(id: string): Observable<LibraryDataDto> {
-    return this.getRequest<any>(`${id}/spreadsheet`);
-  }
-
   // Somehow, CostLibrariesEffects doesn't like get<T>
   getCostLibraries(): Observable<CostLibraryDto[]> {
     return this.get<CostLibraryDto[]>();
@@ -55,7 +50,7 @@ export class CostLibraryService extends CrudService {
   importItems(id: string, formData: FormData): Observable<LibraryDataDto> {
     return this.postForm<LibraryDataDto>(`${id}/import`, formData);
   }
-  removeWbs (id:string, input : string[]): Observable<LibraryDataDto>{
+  removeWbs (id:string, input : string[]): Observable<LibraryDataDto> {
     return this.patch<LibraryDataDto>(`wbs/${id}`,input);
   }
 

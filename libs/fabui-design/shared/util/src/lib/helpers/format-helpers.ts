@@ -1,6 +1,10 @@
-import { Project } from '@hcworkspace/fabui-design/shared/data-access';
+export interface ProjectAddressLike {
+  shippingStreetAddress?: string | null;
+  shippingCity?: string | null;
+  shippingProvinceState?: string | null;
+}
 
-export function getProjectAddress(project: Project): string {
+export function getProjectAddress(project: ProjectAddressLike): string {
   // Build address from shipping fields (excluding zip code and country)
   const parts: string[] = [];
 
@@ -25,4 +29,34 @@ export function formatDateShortMonth(date: string | Date | null | undefined): st
         day: 'numeric',
       }).format(new Date(date))
     : 'N/A';
+}
+
+/** Format date with month abbreviation and year (e.g., "Mar 6, 2026") */
+export function formatDate(date: Date | string | null | undefined): string {
+  if (!date) return '';
+  const d = typeof date === 'string' ? new Date(date) : date;
+  return d.toLocaleDateString(navigator.language, { month: 'short', day: 'numeric', year: 'numeric' });
+}
+
+/** Format date without year (e.g., "Mar 6") */
+export function formatDateCompact(date: Date | string | null | undefined): string {
+  if (!date) return '';
+  const d = typeof date === 'string' ? new Date(date) : date;
+  return d.toLocaleDateString(navigator.language, { month: 'short', day: 'numeric' });
+}
+
+/** Check if a date is in the past */
+export function isPastDue(date: Date | string | null | undefined): boolean {
+  if (!date) return false;
+  const d = typeof date === 'string' ? new Date(date) : date;
+  return d < new Date();
+}
+
+/** Generate initials from a name (e.g., "John Doe" -> "JD") */
+export function generateInitials(name: string): string {
+  const parts = name.trim().split(' ');
+  if (parts.length >= 2) {
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  }
+  return name.substring(0, 2).toUpperCase();
 }

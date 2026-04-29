@@ -6,19 +6,19 @@ import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
 import { WbsUpdate } from '@hcworkspace/hcui/wbs/model';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api'; //accessToken?
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { CreateComponentLineItemRequest, EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TranslocoService } from '@jsverse/transloco';
 import { Store } from '@ngrx/store';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
+import CustomStore from 'devextreme/data/custom_store';
 import DataSource from 'devextreme/data/data_source';
-import { Observable } from 'rxjs';
 import { take, tap } from 'rxjs/operators';
+import { Observable } from 'rxjs';
 import { auditTrailLoadedSuccess } from '../+state/estimate-takeoff.actions';
 import { EstimateTakeoffPartialState } from '../+state/estimate-takeoff.reducer';
 import { FilterOptions } from '../models/filter-options';
 import { RequestOptions } from '../models/request-options';
 import { AssemblyCalculationService } from './assembly-calculation.service';
-import { AuditTrailLoadService } from './audit-trail-load.service';
 
 @Injectable({
   providedIn: 'root',
@@ -29,7 +29,6 @@ export class EstimateLineItemService {
 
   constructor(
     @Inject(ESTIMATE_LINE_ITEM_BASE_URI) private estimateLineItemBaseURI,
-    private auditTrailLoadService: AuditTrailLoadService,
     private httpClient: HttpClient,
     private toastService: ToastService,
     private translocoService: TranslocoService,
@@ -49,10 +48,10 @@ export class EstimateLineItemService {
     );
   }
 
-  createComponentLineItem(estimateLineItem: EstimateLineItem) {
+  createComponentLineItem(createComponentLineItemRequest: CreateComponentLineItemRequest) {
     return this.httpClient.post<EstimateLineItem>(
-      `${this.estimateLineItemBaseURI}/v2/estimatelineitem/createcomponentlineitem`,
-      estimateLineItem
+      `${this.estimateLineItemBaseURI}/v1/${createComponentLineItemRequest.estimateId}/components/create`,
+      createComponentLineItemRequest
     );
   }
 
@@ -65,8 +64,8 @@ export class EstimateLineItemService {
     return this.httpClient.put(`${this.estimateLineItemBaseURI}/v2/estimatelineitem/records`, formData);
   }
 
-  replaceEstimateLineItem(request) {
-    return this.httpClient.post(`${this.estimateLineItemBaseURI}/v2/estimatelineitem/components/replace`, request).pipe(
+  replaceEstimateLineItem(estimateId: string, request) {
+    return this.httpClient.post(`${this.estimateLineItemBaseURI}/v1/${estimateId}/components/replace`, request).pipe(
       tap(() => {
         // Notify when an item was replaced
         if (request && request.existingItemId) {
@@ -106,7 +105,7 @@ export class EstimateLineItemService {
     let loadUrl: string;
 
     if (requestOptions.filterOptions.catalog === Catalog.Custom) {
-      loadUrl = `${this.estimateLineItemBaseURI}/customlineitem/records/custom-items`;
+      loadUrl = `${this.estimateLineItemBaseURI}/v1/${requestOptions.filterOptions.estimateId}/components`;
     } else {
       loadUrl = `${this.estimateLineItemBaseURI}/v2/estimatelineitem/records`;
     }
@@ -146,18 +145,29 @@ export class EstimateLineItemService {
     };
 
     options.loadParams = {
+      requireTotalCount: true,
       distinctBy: requestOptions.distinctBy,
       estimateId: requestOptions.filterOptions.estimateId,
     };
     const store = AspNetData.createStore(options);
-    const loadFunction = this.auditTrailLoadService.getLoadFunction();
 
-    if (loadFunction !== undefined) {
-      store.load = loadFunction;
-    }
+    const wrappedStore = new CustomStore({
+      key: 'id',
+      load: (loadOptions) =>
+        new Promise((resolve, reject) => {
+          const loadPromise = store.load(loadOptions as any) as any;
+          loadPromise
+            .done((data: any, extra: any) => {
+              resolve({ data, totalCount: extra?.totalCount });
+            })
+            .fail(reject);
+        }),
+      byKey: (key) => store.byKey(key),
+      update: (key, values) => store.update(key, values),
+    });
 
     datasource = new DataSource({
-      store: store,
+      store: wrappedStore,
       filter: this.buildFilter(requestOptions.filterOptions),
       onChanged: () => this.store.dispatch(auditTrailLoadedSuccess()),
       reshapeOnPush: true,
@@ -168,11 +178,11 @@ export class EstimateLineItemService {
     return datasource;
   }
 
-  getAuditTrailDataSourceConfiguration(datasource: DataSource, estimateId: string) {
-    if (!estimateId)
-      throw new Error('Invalid options provided: estimate id was not provided!');
+  getAuditTrailDataSource(estimateId: string) {
+    if (!estimateId) throw new Error('Invalid options provided: estimate id was not provided!');
 
     let errorHandler: (error) => void;
+    let datasource: DataSource;
     const options: AspNetData.Options = {
       key: 'id',
       onBeforeSend: (method: any, options: any) => {
@@ -201,7 +211,7 @@ export class EstimateLineItemService {
           )
           .toPromise();
       },
-      loadUrl: `${this.estimateLineItemBaseURI}/v2/estimatelineitem/audittrail`,
+      loadUrl: `${this.estimateLineItemBaseURI}/v1/${estimateId}/view/audit-trail`,
       updateUrl: `${this.estimateLineItemBaseURI}/v2/estimatelineitem/records`,
       errorHandler: (error) => errorHandler(error),
     };
@@ -210,14 +220,24 @@ export class EstimateLineItemService {
       estimateId: estimateId,
     };
     const store = AspNetData.createStore(options);
-    const loadFunction = this.auditTrailLoadService.getLoadFunction();
 
-    if (loadFunction !== undefined) {
-      store.load = loadFunction;
-    }
+    const wrappedStore = new CustomStore({
+      key: 'id',
+      load: (loadOptions) =>
+        new Promise((resolve, reject) => {
+          const loadPromise = store.load(loadOptions as any) as any;
+          loadPromise
+            .done((data: any, extra: any) => {
+              resolve({ data, totalCount: extra?.totalCount });
+            })
+            .fail(reject);
+        }),
+      byKey: (key) => store.byKey(key),
+      update: (key, values) => store.update(key, values),
+    });
 
     datasource = new DataSource({
-      store: store,
+      store: wrappedStore,
       onChanged: () => this.store.dispatch(auditTrailLoadedSuccess()),
       reshapeOnPush: true,
     });
@@ -305,8 +325,8 @@ export class EstimateLineItemService {
     } else {
       this.toastService.error(error.message);
     }
-    }
-    
+  }
+
   private buildFilter(filterOptions: FilterOptions) {
     const filter = [['estimateId', '=', filterOptions.estimateId]];
     if (filterOptions.catalog) {

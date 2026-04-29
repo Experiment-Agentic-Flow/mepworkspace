@@ -547,6 +547,19 @@ describe('EstimateTakeoff Reducer', () => {
       expect(resultState.isDuplicatedSuccessfully).toBe(false);
     });
   });
+  
+  describe('updateLineItemsQuantities', () => {
+    it('updateLineItemsQuantities should reset the isEstimateItemError flag when called', () => {
+      const currentState: EstimateTakeoffState = {
+        ...initialState,
+       isEstimateItemError: true,
+      };
+      const action = EstimateTakeoffActions.updateLineItemsQuantities({ quantityUpdates: [{ itemId: '123', count: 5, length: 2 }] });
+      const result: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
+
+      expect(result.isEstimateItemError).toBe(false);
+    });
+  });
 
   describe('updateLineItemsQuantitiesSuccess', () => {
     it('should set the rowUpdated flag to true if the expanded row details exists in the auditTrailExpandedRowDetails array ', () => {

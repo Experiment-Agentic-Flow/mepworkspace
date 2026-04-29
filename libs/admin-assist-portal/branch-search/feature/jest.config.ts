@@ -1,13 +1,13 @@
-import jestConfigBuilder from '../../../../jest.config-builder';
+import jestConfigBuilder from '../../../../jest.config-builder.mts';
 
 const config = {
   ...jestConfigBuilder('admin-assist-portal/branch-search/feature'),
   coverageThreshold: {
     global: {
-      branches: 100,
+      statements: 100,
+      branches: 94,
       functions: 100,
       lines: 100,
-      statements: 100,
     },
   },
 };

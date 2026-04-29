@@ -6,6 +6,10 @@
 
 @use './generic-styles/dropdown.scss' as *;
 
+@use "devextreme/dist/css/dx.light.css" as *;
+
+@use "./generic-styles/bulk-edit.scss" as *;
+
 :root {
   --modus-input-disabled-color: rgb(80, 80, 80);
 }
@@ -20,7 +24,7 @@
   margin: 5px 0;
   align-items: flex-start;
 }
-  
+
 .mat-radio-outer-circle {
   border-color: gray;
 }
@@ -31,15 +35,15 @@
 
 .mat-radio-button.mat-accent .mat-radio-ripple .mat-ripple-element {
   opacity: 0 !important; /*click effect color change*/
-  background-color: #2A79FF !important;  
+  background-color: #2A79FF !important;
 }
-  
+
 .mat-radio-button.mat-accent .mat-radio-inner-circle {
-  background-color: #2A79FF !important; /*inner circle color change*/  
+  background-color: #2A79FF !important; /*inner circle color change*/
 }
 
 .mat-radio-button.mat-accent.mat-radio-checked .mat-radio-outer-circle {
-  border-color: #2A79FF !important; /*outer ring color change*/  
+  border-color: #2A79FF !important; /*outer ring color change*/
 }
 
 .mat-radio-button.mat-accent.mat-radio-button.mat-accent.mat-radio-unchecked .mat-radio-outer-circle {
@@ -75,6 +79,12 @@ body {
   white-space: pre-line;
 }
 
+.medium-tooltip .mdc-tooltip__surface {
+  max-width: 350px !important;
+  max-height: fit-content !important;
+  white-space: pre-line;
+}
+
 *::-webkit-scrollbar {
   display: flex;
   padding: 20px 2px;
@@ -89,4 +99,9 @@ body {
 *::-webkit-scrollbar-thumb {
   border-radius: 8px;
   background: var(--neutral-gray-2, #B7B9C3);
+}
+.mat-mdc-standard-chip .mdc-evolution-chip__cell--primary,
+.mat-mdc-standard-chip .mdc-evolution-chip__action--primary,
+.mat-mdc-standard-chip .mat-mdc-chip-action-label {
+  overflow: hidden;
 }

@@ -4,14 +4,12 @@
   [class.focused]="isFocused()"
   [class.model-sourced]="isModelSourced()"
   [class.colorized]="assembly().isColorized === true"
+  [class.highlighted]="isHighlighted()"
   [class.disabled]="disabled()"
-  (click)="onItemClick()">
-
+  (click)="onItemClick()"
+>
   <!-- Color indicator -->
-  <div
-    class="color-indicator"
-    [style.background-color]="assembly().assemblyColor || '#6a6e79'">
-  </div>
+  <div class="color-indicator" [style.background-color]="assembly().assemblyColor || '#6a6e79'"></div>
 
   <!-- Assembly info -->
   <div class="assembly-info">
@@ -21,20 +19,38 @@
         <modus-wc-icon name="layer" decorative size="sm"></modus-wc-icon>
         {{ assembly().itemIds?.length || 0 }} parts
       </span>
-      @if (isModelSourced()) {
-        <modus-wc-badge variant="text" color="tertiary" size="sm">Revit</modus-wc-badge>
-      }
-      <modus-wc-badge
-        [color]="getStatusBadgeColor()"
-        size="sm">
+      <modus-wc-badge [color]="getStatusBadgeColor()" size="sm">
         {{ getStatusLabel() }}
       </modus-wc-badge>
+      @if (isModelSourced()) {
+        <modus-wc-badge variant="outline" color="secondary" size="sm">Revit</modus-wc-badge>
+      }
     </div>
+    @if (assembly().materials?.length) {
+      <div class="assembly-materials">
+        @for (mat of assembly().materials || []; track mat) {
+          <span class="material-chip" [style.border-color]="getMaterialColor(mat)" [style.color]="getMaterialColor(mat)">{{ mat }}</span>
+        }
+      </div>
+    }
   </div>
 
-  <!-- Quick actions (hidden when disabled or model-sourced) -->
-  @if (!disabled() && !isModelSourced()) {
-    <div class="assembly-actions">
+  <!-- Quick actions -->
+  @if (!disabled()) {
+    <div class="assembly-actions" (click)="$event.stopPropagation()">
+      @if (showOpenInFocusAction()) {
+        <modus-wc-button
+          variant="borderless"
+          color="tertiary"
+          size="xs"
+          icon-only
+          aria-label="Open in Focus page"
+          title="Open in Focus page"
+          (buttonClick)="onOpenInFocus($event)"
+        >
+          <modus-wc-icon name="expand" decorative size="sm"></modus-wc-icon>
+        </modus-wc-button>
+      }
       <modus-wc-button
         variant="borderless"
         color="tertiary"
@@ -42,46 +58,45 @@
         icon-only
         aria-label="Edit assembly"
         title="Edit assembly"
-        (buttonClick)="onEdit($event)">
+        (buttonClick)="onEdit($event)"
+      >
         <modus-wc-icon name="pencil" decorative size="sm"></modus-wc-icon>
       </modus-wc-button>
-      <modus-wc-button
-        variant="borderless"
-        color="danger"
-        size="xs"
-        icon-only
-        aria-label="Delete assembly"
-        title="Delete assembly"
-        (buttonClick)="onDeleteClick($event)">
-        <modus-wc-icon name="delete" decorative size="sm"></modus-wc-icon>
-      </modus-wc-button>
+      @if (showDeleteAction()) {
+        <modus-wc-button
+          variant="borderless"
+          color="danger"
+          size="xs"
+          icon-only
+          aria-label="Delete assembly"
+          title="Delete assembly"
+          (buttonClick)="onDeleteClick($event)"
+        >
+          <modus-wc-icon name="delete" decorative size="sm"></modus-wc-icon>
+        </modus-wc-button>
+      }
     </div>
   }
 </div>
 
-<!-- Delete confirmation modal (only for non-model-sourced assemblies) -->
-@if (!isModelSourced()) {
-  <modus-wc-modal
-    [attr.modal-id]="'delete-assembly-' + assembly().id"
-    (close)="onDeleteModalClose()">
+<!-- Delete confirmation modal -->
+@if (showDeleteAction()) {
+  <modus-wc-modal [attr.modal-id]="'delete-assembly-' + assembly().id" (close)="onDeleteModalClose()">
     <span slot="header">Delete Assembly</span>
     <div slot="content">
-      <p>Are you sure you want to delete <strong>{{ assembly().name }}</strong>?</p>
-      <p class="delete-warning">This action cannot be undone. All {{ assembly().itemIds?.length || 0 }} parts will be unassigned.</p>
+      <p>
+        Are you sure you want to delete <strong>{{ assembly().name }}</strong
+        >?
+      </p>
+      <p class="delete-warning">
+        This action cannot be undone. All {{ assembly().itemIds?.length || 0 }} parts will be unassigned.
+      </p>
     </div>
     <div slot="footer" class="modal-footer">
-      <modus-wc-button
-        color="secondary"
-        variant="outlined"
-        size="md"
-        (buttonClick)="onDeleteCancel()">
+      <modus-wc-button color="secondary" variant="outlined" size="md" (buttonClick)="onDeleteCancel()">
         Cancel
       </modus-wc-button>
-      <modus-wc-button
-        color="danger"
-        variant="filled"
-        size="md"
-        (buttonClick)="onDeleteConfirm()">
+      <modus-wc-button color="danger" variant="filled" size="md" (buttonClick)="onDeleteConfirm()">
         Delete
       </modus-wc-button>
     </div>

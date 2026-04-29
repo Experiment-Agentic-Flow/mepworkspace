@@ -80,6 +80,11 @@
     "Unauthorized": "License - Something Went Wrong! Try Again",
     "default": "License Not Found!"
   },
+  "invalidLicense": {
+    "title": "Uh-oh. No license was found.",
+    "message": "No Estimation Construct license associated with this email was found. Don’t let your time with Estimation Construct end! Contact your system administrator today to renew your license.",
+    "logOut": "Log out"
+  },
   "listManager": {
     "assign": "Assign",
     "remove": "Remove",
@@ -546,10 +551,11 @@
     "maximumBelowInitialValue": "Maximum must not be less than Initial value.",
     "maximumBelowMinimum": "Maximum is less than Minumum.",
     "formulaVariableNameInvalid": "Must start with a letter and not contain the '.' character.",
-    "valueBelowMin": "The value must not be less than the Minimum of {{minimum}}",
-    "valueAboveMax": "The value must not be greater than the Maximum of {{maximum}}",
-    "valueBelowMinWarn": "The value should not be less than the Minimum of {{minimum}}",
-    "valueAboveMaxWarn": "The value should not be greater than the Maximum of {{maximum}}",
+    "valueNotANumber": "This value must be a number",
+    "valueBelowMin": "This value must not be less than the Minimum of {{minimum}}",
+    "valueAboveMax": "This value must not be greater than the Maximum of {{maximum}}",
+    "valueBelowMinWarn": "This value should not be less than the Minimum of {{minimum}}",
+    "valueAboveMaxWarn": "This value should not be greater than the Maximum of {{maximum}}",
     "linkedValueDifferent": "Linked value is different",
     "failedToLoadAutoComplete": "Data for this field failed to load",
     "viewAlreadyExists": "Duplicate View names not permitted",
@@ -925,7 +931,7 @@
       "estimateItem": "by editing in Edit Estimate Item",
       "estimate": "by editing Estimate Info",
       "totalsPageItem": "by editing in Manage Totals Page"
-    }, 
+    },
     "initialize": "by initializing",
     "reprice": "by repricing",
     "referencedItemDeleted": "Referenced item deleted",
@@ -974,10 +980,12 @@
     "autoLinkVariableNoToolPlaceholder": "Choose a Tool... ",
     "autoLinkCheckboxLabel": "Auto-Link",
     "linked": "Linked",
+    "autoLinkAnnotationInProgressSwitched": "Creation of an annotation ({{type}}) is in progress, so Auto-linking has switched to the newly selected variable",
+    "autoLinkAnnotationInProgressCancelled": "Creation of an annotation ({{type}}) was in progress but has been cancelled.",
     "emptyStateNoItemTitle": "No Estimate Item is selected",
     "emptyStateNoItemInnerText": "The Takeoff Calculator has nothing to display",
     "emptyStateCombinedTotalItemTitle": "A Combined Total Estimate Item is selected",
-    "emptyStateCombinedTotalItemInnerText": "The Takeoff Caclulator cannot be used for this type of Estimate Item",    
+    "emptyStateCombinedTotalItemInnerText": "The Takeoff Caclulator cannot be used for this type of Estimate Item",
     "emptyStateLoadingTitle": "The Takeoff Calculator is loading",
     "emptyStateLoadingInnerText": "Variables associated with the selected estimate item will be shown here."
   },
@@ -1246,31 +1254,31 @@
       "saveViewTitle": "Confirm Save View",
       "saveViewPara": "Do you want to save the changes you made to \"{{name}}\"?",
       "panelToolbar": {
-        "expand": "Expand Toolbar",
-        "collapse": "Collapse Toolbar",
+        "expand": "Expand toolbar",
+        "collapse": "Collapse toolbar",
         "estimateInfo": {
-          "itemCaption": "Estimate Info",
-          "panelTitle": "Estimate Info"
+          "itemCaption": "Estimate info",
+          "panelTitle": "Estimate info"
         },
         "estimateWbs": {
-          "itemCaption": "Estimate-Level WBS",
-          "panelTitle": "Estimate-Level WBS"
+          "itemCaption": "Define WBS",
+          "panelTitle": "Define WBS"
         },
         "groupSort": {
-          "itemCaption": "Sort/Group",
-          "panelTitle": "Manage View Sorting"
+          "itemCaption": "Manage view sorting",
+          "panelTitle": "Manage view sorting"
         },
         "filter": {
-          "itemCaption": "Filter",
-          "panelTitle": "Manage View Filtering"
+          "itemCaption": "Manage view filtering",
+          "panelTitle": "Manage view filtering"
         },
         "takeoffCalculator": {
-          "itemCaption": "Takeoff Calculator",
-          "panelTitle": "Takeoff Calculator"
+          "itemCaption": "Takeoff calculator",
+          "panelTitle": "Takeoff calculator"
         },
         "changeHistory": {
-          "itemCaption": "History of Changes",
-          "panelTitle": "History of Changes"
+          "itemCaption": "Change history",
+          "panelTitle": "Change history"
         },
         "alternate": {
           "itemCaption": "Alternate",
@@ -1462,12 +1470,12 @@
         "institutional": "Institutional",
         "other": "Other",
         "residential": "Residential"
-      }        
+      }
     },
     "tabName": {
-      "jobEstimate": "Job/Estimate",  
-      "client": "Client",  
-      "custom": "Custom"  
+      "jobEstimate": "Job/Estimate",
+      "client": "Client",
+      "custom": "Custom"
     },
     "errorMessage": {
       "updateFailedSectionFieldName": "Update to \"{{section}} {{fieldDisplayName}}\" failed."
@@ -1475,6 +1483,7 @@
   },
 
   "fieldDisplayNames": {
+    "rowNumber": "Row Number",
     "labEqRateTable": {
       "totalRate": "Totals - [[baseRateColumnName]]",
       "baseRate": "Base Rate [[index]]",
@@ -1529,13 +1538,13 @@
       "name": "Name",
       "estimateInfo": {
         "sectionNames": {
-          "jobEstimate": "Job/Estimate",  
-          "client": "Client",  
+          "jobEstimate": "Job/Estimate",
+          "client": "Client",
           "wbs": "WBS",
           "misc": "Miscellaneous"
-        }, 
+        },
         "sections": {
-          "jobEstimate" :  {
+          "jobEstimate": {
             "jobSize": "Job Size",
             "jobUnit": "Job Unit",
             "jobCode": "Job Code",
@@ -1561,7 +1570,7 @@
             "websiteAddress": "Website Address",
             "faxNumber": "Fax Number"
           },
-          "wbs" : {
+          "wbs": {
             "attributeWbsTypeIds": "Add Items WBS Attributes",
             "alternateWbsTypeIds": "Alternate WBS",
             "alternateBaseEstimateName": "Alternate Base Estimate Name"
@@ -1577,6 +1586,7 @@
       "assemblyHeaderId": "Assembly Header Id",
       "assemblyMemberId": "Assembly Member Id",
       "isActive": "Active",
+      "takeoffIndex": "Takeoff View Item Index",
       "order": "Takeoff Order",
       "createdOn": "Created",
       "createdBy": "Created By",
@@ -1587,7 +1597,7 @@
       "takeoffQuantityMultiplier": "Takeoff Multiplier",
       "takeoffUnit": "Takeoff Unit",
       "numberOfPasses": "Number of Passes",
-      "isLinkedToCanvas": "Is Linked To 2DTO",
+      "isLinkedTo2DTO": "Is Linked To 2DTO",
       "keyQuantityType": "Key Quantity Type",
       "isTaxable": "Taxable",
       "partNumber": "Part Number",
@@ -1598,15 +1608,15 @@
       "grossUnitCost": "Gross Unit Cost",
       "grossTotal": "Gross Total",
       "costItem_labor_code": "[[costTypeName]] [[displayNameCode]]",
-      "costItem_labor_labEqCrewName": "[[costTypeName]] [[displayNameCode]] Name",
-      "costItem_labor_labEqDatabaseName": "[[costTypeName]] [[displayNameLabEqDatabaseName]]",
-      "costItem_labor_labEqRateTableName": "[[costTypeName]] [[displayNameLabEqRateTableName]]",
-      "costItem_labor_labEqRateTableColumnName": "[[costTypeName]] [[displayNameLabEqRateTableColumnName]]",
+      "costItem_labor_nameFromCode": "[[costTypeName]] [[displayNameCode]] Name",
+      "costItem_labor_rateTableDatabaseName": "[[costTypeName]] [[displayNameRateTableDatabaseName]]",
+      "costItem_labor_rateTableName": "[[costTypeName]] [[displayNameRateTableName]]",
+      "costItem_labor_rateTableColumnName": "[[costTypeName]] [[displayNameRateTableColumnName]]",
       "costItem_equipment_code": "[[costTypeName]] [[displayNameCode]]",
-      "costItem_equipment_labEqCrewName": "[[costTypeName]] [[displayNameCode]] Name",
-      "costItem_equipment_labEqDatabaseName": "[[costTypeName]] [[displayNameLabEqDatabaseName]]",
-      "costItem_equipment_labEqRateTableName": "[[costTypeName]] [[displayNameLabEqRateTableName]]",
-      "costItem_equipment_labEqRateTableColumnName": "[[costTypeName]] [[displayNameLabEqRateTableColumnName]]",
+      "costItem_equipment_nameFromCode": "[[costTypeName]] [[displayNameCode]] Name",
+      "costItem_equipment_rateTableDatabaseName": "[[costTypeName]] [[displayNameRateTableDatabaseName]]",
+      "costItem_equipment_rateTableName": "[[costTypeName]] [[displayNameRateTableName]]",
+      "costItem_equipment_rateTableColumnName": "[[costTypeName]] [[displayNameRateTableColumnName]]",
       "costItem_material_conversion": "[[costTypeName]] [[displayNameConversion]]",
       "costItem_conversion": "[[costTypeName]] [[displayNameConversion]] (Time/Qty)",
       "costItem_conversionInverted": "[[costTypeName]] [[displayNameConversion]] (Qty/Time)",
@@ -1642,9 +1652,9 @@
     },
     "costType": {
       "laborCode": "Crew",
-      "laborLabEqDatabaseName": "Database",
-      "laborLabEqRateTableName": "Rate Table",
-      "laborLabEqRateTableColumnName": "Rate Table Column",
+      "laborRateTableDatabaseName": "Rate Table Database Name",
+      "laborRateTableName": "Rate Table Name",
+      "laborRateTableColumnName": "Rate Table Column Name",
       "laborConversion": "Productivity",
       "laborQuantity": "Hours",
       "laborRate": "Rate",
@@ -1682,9 +1692,9 @@
       "materialTotalAdjusted": "Total - Adjusted",
 
       "equipmentCode": "Fleet",
-      "equipmentLabEqDatabaseName": "Database",
-      "equipmentLabEqRateTableName": "Rate Table",
-      "equipmentLabEqRateTableColumnName": "Rate Table Column",
+      "equipmentRateTableDatabaseName": "Rate Table Database Name",
+      "equipmentRateTableName": "Rate Table Name",
+      "equipmentRateTableColumnName": "Rate Table Column Name",
       "equipmentConversion": "Productivity",
       "equipmentQuantity": "Hours",
       "equipmentRate": "Rate",
@@ -1740,7 +1750,6 @@
     "location": "Location",
     "locationPlaceholder": "Optional",
     "accessDenied": "Access Denied",
-    "administration": "Administration",
     "gridView": "Grid View",
     "listView": "List View",
     "createProject": {
@@ -1817,16 +1826,6 @@
       "removePara": "Are you sure you want to remove the user from the project?",
       "removeLabel": "Type \"{{keywordToType}}\" to confirm",
       "keywordToType": "remove"
-    },
-    "admin": {
-      "title": "Project Administration",
-      "numberOfProjects": "Number of Projects",
-      "architects": "Project Architects",
-      "clients": "Project Clients",
-      "name": "Name",
-      "address": "Address",
-      "softDeletedProjects": "Recently Deleted Projects",
-      "hardDelete": "Hard Delete"
     }
   },
   "drawings": {
@@ -1922,31 +1921,32 @@
       "spreadsheetRowCell.ClipboardPaste.Cell": "Paste Cell",
       "spreadsheetRowCell.ClipboardPaste.Cells": "Paste Cells",
       "spreadsheetRowCell.ClipboardPasteInsert": "Paste Insert",
-      "spreadsheetRowCell.AddNew": "Add New Item",
+      "spreadsheetRowCell.AddNew": "Add new",
       "spreadsheetRowCell.Delete": "Delete",
       "spreadsheetRowCell.Filldown": "Fill Down",
-      "spreadsheetRowCell.ModifyCells": "Modify Cells...",
-      "spreadsheetRowCell.CombineLikeItems": "Combine Like Items",
-      "spreadsheetRowCell.Refresh": "Refresh",
-      "spreadsheetRowCell.ExportView": "Export View",
-      "spreadsheetRowCell.PrintView": "Print View...",
+      "spreadsheetRowCell.ModifyCells": "Modify cells",
+      "spreadsheetRowCell.CombineLikeItems": "Combine like items",
+      "spreadsheetRowCell.Refresh": "Rebuild Current View",
+      "spreadsheetRowCell.ExportView": "Export view",
+      "spreadsheetRowCell.PrintView": "Print view",
       "spreadsheetRowCell.Undo": "Undo",
       "spreadsheetRowCell.Redo": "Redo",
       "estimateItem.EstimateItemExplorer": "Edit Estimate Item...",
-      "estimateItem.RepriceEstimateItem": "Reprice Estimate Items from Cost Library...",
+      "estimateItem.RepriceEstimateItem": "Reprice from cost library",
       "estimateItem.RepriceCostLibraryItem": "Update Cost Library Items from Estimate...",
-      "estimateItem.UpdateEstimateItemsFromLinkedMeasurements": "Update from Linked Annotations",
+      "estimateItem.UpdateEstimateItemsFromLinkedMeasurements": "Update from linked annotations",
       "spreadsheetRowCell.ExpandAllRows": "Expand All Rows",
       "spreadsheetRowCell.CollapseAllRows": "Collapse All Rows",
       "spreadsheetRowCell.ExpandRow": "Expand Row",
       "spreadsheetRowCell.CollapseRow": "Collapse Row",
-      "estimate.AddEstimateItems": "Add Items from Cost Library...",
+      "estimate.AddEstimateItems": "Add items",
+      "estimate.settings": "Grid settings",
       "estimate.ManageTotalsPageItems": "Manage",
-      "find.ToggleFind": "Find",
-      "find.FindPrevious": "Find Previous",
-      "find.FindNext": "Find Next",
-      "find.MatchCase": "Match Case",
-      "find.MatchWholeWord": "Match Whole Word"
+      "find.ToggleFind": "Find in estimate",
+      "find.FindPrevious": "Previous entry",
+      "find.FindNext": "Next entry",
+      "find.MatchCase": "Match case",
+      "find.MatchWholeWord": "Match whole word"
     },
 
     "tooltips": {
@@ -2043,6 +2043,12 @@
       "message": "If you copy text from a different program, Firefox won't let you paste it into Estimation Construct unless you enable a special Firefox setting.",
       "buttonText": "Resolve..."
     },
+    "clipboardErrors": {
+      "pasteCompletedButWithSomeIssuesTitle": "The Paste completed but with some issues",
+      "wbsItemsSkippedOnPaste": "WBS Items from one or more Estimate-specific WBS Hierarchies could not be merged on paste because the source Estimate and destination Estimate WBS hierarchies have different numbers of levels:",
+      "pasteFailedCreatingWbsHierarchies": "Paste failed, because creating estimate-specific WBS Hierarchy failed",
+      "pasteFailedCreatingWbsItems": "Paste failed, because creating estimate-specific WBS Item failed"
+    },
     "clipboardInstruction": {
       "title": "Instructions",
       "line1": "1) Open a new Tab or new Window in FireFox",
@@ -2126,6 +2132,8 @@
     "updatingItems": "Failed to update items",
     "creatingItems": "Failed to create items",
     "deletingItems": "Failed to delete items",
+    "creatingWbsItems": "Failed to create {{count}} WBS items",
+    "creatingWbsHierarchies": "Failed to create {{count}} WBS Hierarchies",
     "createUpdateDeleteItems": "Failed to create, update, and or delete items",
     "restoringItem": "Failed to restore item",
     "manipulateData": "Failed to manipulate assembly data",
@@ -2159,14 +2167,6 @@
       "isometricScaleName": "Not To Scale",
       "meters": "Meter",
       "feet": "Feet"
-    },
-    "annotationMergeToast": {
-      "toastContent": "Select annotation to merge",
-      "cancelButton": "Cancel"
-    },
-    "annotationSplitToast": {
-      "toastContent": "Select section to keep linked to estimating",
-      "cancelButton": "Cancel"
     },
     "split": {
       "success": "Annotation was successfully split",

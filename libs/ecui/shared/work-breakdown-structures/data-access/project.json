@@ -5,6 +5,7 @@
   "sourceRoot": "libs/ecui/shared/work-breakdown-structures/data-access/src",
   "prefix": "twineworkspace",
   "tags": ["scope:ecui-shared", "type:data-access"],
+  "generators": {},
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
@@ -18,10 +19,10 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/ecui/shared/work-breakdown-structures/data-access/jest.config.ts"
+        "jestConfig": "libs/ecui/shared/work-breakdown-structures/data-access/jest.config.ts",
+        "tsConfig": "libs/ecui/shared/work-breakdown-structures/data-access/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/ecui-shared-work-breakdown-structures-data-access"]
     }
-  },
-  "generators": {}
+  }
 }

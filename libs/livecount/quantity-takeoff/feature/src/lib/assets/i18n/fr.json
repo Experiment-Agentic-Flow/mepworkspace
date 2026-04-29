@@ -38,6 +38,7 @@
     "securityAndFireAlarm": "Sécurité et Alarme incendie",
     "slab": "Dalle",
     "stair": "Escalier",
+    "rebar": "Armature",
     "surface": "Surface",
     "switchesAndSensors": "Interrupteurs et capteurs",
     "tanksAndStorage": "Réservoirs et stockage",
@@ -75,7 +76,8 @@
       "addTakeoff": "Ajouter le décollage"
     },
     "addTakeoffElement": {
-      "addTakeoffElementToolTipText": "Ajouter un nouvel composante de relevé à l'élément de relevé sélectionné",
+      "addTakeoffElementToolTipTextEnabled": "Ajouter la composante à l'élément de relevé",
+      "addTakeoffElementToolTipTextDisabled": "Sélectionnez un élément pour ajouter un nouvel composante",
       "addTakeoffElement": "Ajouter un composante de relevé"
     }
   },
@@ -88,7 +90,8 @@
     "warningMessage": "At least one property must be selected"
   },
   "deleteTakeoff": {
-    "deleteItem": "Effacer l'article",
+    "deleteEnabled": "Supprimer les composantes ou éléments",
+    "deleteDisabled": "Sélectionnez les composantes ou éléments à supprimer",
     "deleteSuccessful": "Supprimé avec succès",
     "deleteFailed": "Erreur lors de la suppression",
     "deleteTakeoffHeader": "Supprimer définitivement l'article?",

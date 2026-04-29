@@ -1,14 +1,14 @@
 /* eslint-disable */
-import jestConfigBuilder from '../../jest.config-builder';
+import jestConfigBuilder from '../../jest.config-builder.mts';
 
 const config = {
   ...jestConfigBuilder('vendorweb3d'),
   coverageThreshold: {
     global: {
-      branches: 85,
-      functions: 85,
-      lines: 85,
-      statements: 85,
+      statements: 96,
+      branches: 90,
+      functions: 88,
+      lines: 96,
     },
   },
 };

@@ -1,30 +1,30 @@
 export class CrewMember {
-    static constraints = {name: {minLength: 1, maxLength: 40}};
-    tradeId: string;
-    quantity: number;
+  static constraints = {name: {minLength: 1, maxLength: 40}};
+  tradeId: string;
+  quantity: number;
 }
 
 export class LabEqCrewDto {
-    static constraints = {code: {minLength: 1, maxLength: 40}, name: {minLength: 0, maxLength: 80}};
-    id: string;
-    databaseId: string;
-    code: string;
-    name: string;
-    crewMembers: CrewMember[];
-    isDeleted: boolean;
-    lastModified: Date;
+  static constraints = {code: {minLength: 1, maxLength: 40}, name: {minLength: 0, maxLength: 80}};
+  id: string;
+  databaseId: string;
+  code: string;
+  name: string;
+  crewMembers: CrewMember[];
+  isDeleted: boolean;
+  lastModified: Date;
 
-    constructor() {
-      this.id = "";
-      this.databaseId = "";
-      this.code = "";
-      this.name = "";
-      this.isDeleted = false;
-      this.crewMembers = [];
-    }
+  constructor() {
+    this.id = null;
+    this.databaseId = "";
+    this.code = "";
+    this.name = "";
+    this.isDeleted = false;
+    this.crewMembers = [];
+  }
 }
 
-// This mock data is constructed to work with the other LabEq mock datas.  Do not edit it 
+// This mock data is constructed to work with the other LabEq mock datas.  Do not edit it
 // in a way that would break the other mock data.  Don't remove it either.
 export class MockLabEqCrewDto {
   static getMockCrews(): LabEqCrewDto[] {

@@ -1,0 +1,55 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+#specializedTakeoffContainer {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+
+  #specializedTakeoffSearch {
+    flex: 1;
+    overflow: hidden;
+  }
+}
+
+// When the specialized panel is active in graphical mode, position absolutely
+// to cover the entire mep-takeoff-container (including toolbar) so only the
+// takeoff panel form is visible.
+:host.overlay-parent {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1050;
+
+  // overflow: visible is required so the absolutely-positioned child takeoff panel
+  // can break out of this container's clipping boundary to fill the parent.
+  #specializedTakeoffContainer {
+    overflow: visible;
+  }
+
+  ::ng-deep {
+    mep-specialized-takeoff-panel,
+    mep-takeoff-panel,
+    mep-slider-panel {
+      display: block;
+      height: 100%;
+      width: 100%;
+    }
+
+    #sharedTakeoffPanel {
+      .side-panel {
+        position: relative !important;
+        width: 100% !important;
+        height: 100% !important;
+        top: 0 !important;
+        right: 0 !important;
+        margin-top: 0 !important;
+        z-index: auto !important;
+        border: none;
+      }
+    }
+  }
+}

@@ -1,7 +1,7 @@
 import {
   AddressRequest,
   AddressResponse,
-  ProjectResponse,
+  Project,
   SaveProjectConfig,
   UserDetailsResponse,
 } from '@hcworkspace/shared/platform/projects/model';
@@ -14,7 +14,7 @@ export const loadProjects = createAction('[Projects] Load Customer Projects');
 
 export const loadProjectsSuccess = createAction(
   '[Projects] Load Customer Projects Success',
-  props<{ projects: ProjectResponse[] }>()
+  props<{ projects: Project[] }>()
 );
 
 export const loadProjectsFailure = createAction(
@@ -24,7 +24,7 @@ export const loadProjectsFailure = createAction(
 
 export const loadFullyLoadedProjectsSuccess = createAction(
   '[Projects] Load Fully Loaded Projects Success',
-  props<{ projects: ProjectResponse[] }>()
+  props<{ projects: Project[] }>()
 );
 
 export const loadFullyLoadedProjectsFailure = createAction(
@@ -49,7 +49,7 @@ export const setCustomersConnectLicenseIdFailure = createAction(
 
 export const createProject = createAction('[Projects] Create Project', (payload: SaveProjectConfig) => ({ payload }));
 
-export const createProjectSuccess = createAction('[Projects] Create Project Success', (payload: ProjectResponse) => ({
+export const createProjectSuccess = createAction('[Projects] Create Project Success', (payload: Project) => ({
   payload,
 }));
 
@@ -57,7 +57,7 @@ export const createProjectError = createAction('[Projects] Create Project Error'
 
 export const editProject = createAction('[Projects] Edit Project', (payload: SaveProjectConfig) => ({ payload }));
 
-export const editProjectSuccess = createAction('[Projects] Edit Project Success', (payload: ProjectResponse) => ({
+export const editProjectSuccess = createAction('[Projects] Edit Project Success', (payload: Project) => ({
   payload,
 }));
 
@@ -109,7 +109,7 @@ export const clearSelectedProjectUsers = createAction('[Projects] Clear Selected
 
 export const getProject = createAction('[Projects] Get Project', (projectId: string) => ({ projectId }));
 
-export const getProjectSuccess = createAction('[Projects] Get Project Success', props<{ project: ProjectResponse }>());
+export const getProjectSuccess = createAction('[Projects] Get Project Success', props<{ project: Project }>());
 
 export const getProjectFailure = createAction(
   '[Projects] Get Project Failure',

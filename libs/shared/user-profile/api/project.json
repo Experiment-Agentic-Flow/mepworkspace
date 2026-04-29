@@ -1,0 +1,16 @@
+{
+  "name": "shared-user-profile-api",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/shared/user-profile/api/src",
+  "prefix": "mep",
+  "projectType": "library",
+  "tags": ["domain:shared", "type:api", "scope:shared"],
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["libs/shared/user-profile/api/**/*.ts"]
+      }
+    }
+  }
+}

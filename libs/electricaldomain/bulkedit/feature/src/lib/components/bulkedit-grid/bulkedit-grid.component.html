@@ -1,0 +1,98 @@
+<div class="bulkedit-grid">
+  <dx-data-grid
+  bulkeditFilterHeaderBtn
+  [dataSource]="dataSource()"
+  [keyExpr]="gridOptions().keyExpr ?? 'id'"
+  [columns]="columns()"
+  [showBorders]="gridOptions().showBorders ?? true"
+  [showColumnLines]="gridOptions().showColumnLines ?? true"
+  [showRowLines]="gridOptions().showRowLines ?? true"
+  [rowAlternationEnabled]="gridOptions().rowAlternationEnabled ?? false"
+  [allowColumnResizing]="gridOptions().allowColumnResizing ?? true"
+  [allowColumnReordering]="gridOptions().allowColumnReordering ?? true"
+  [columnMinWidth]="gridOptions().columnMinWidth ?? 130"
+
+  [columnAutoWidth]="gridOptions().columnAutoWidth ?? true"
+  [wordWrapEnabled]="gridOptions().wordWrapEnabled ?? false"
+  [height]="gridOptions().height ?? 'auto'"
+  [width]="gridOptions().width ?? '100%'"
+  (onEditingStart)="handleEditingStart($event)"
+  (onEditorPreparing)="handleEditorPreparing($event)"
+  (onRowUpdating)="handleRowUpdating($event)"
+  (onRowClick)="handleRowClick($event)"
+  (onSelectionChanged)="handleSelectionChanged($event)"
+  (onContentReady)="handleContentReady($event)"
+  (onOptionChanged)="handleOptionChanged($event)"
+  (onSaved)="handleSaved($event)"
+ >
+  <dxo-editing
+    [mode]="gridOptions().editing?.mode ?? 'cell'"
+    [allowUpdating]="gridOptions().editing?.allowUpdating ?? true"
+    [allowAdding]="gridOptions().editing?.allowAdding ?? false"
+    [allowDeleting]="gridOptions().editing?.allowDeleting ?? false"
+  ></dxo-editing>
+
+  <dxo-selection
+    [mode]="gridOptions().selection?.mode ?? 'multiple'"
+    [showCheckBoxesMode]="gridOptions().selection?.showCheckBoxesMode ?? 'always'"
+    [allowSelectAll]="gridOptions().selection?.allowSelectAll ?? true"
+  ></dxo-selection>
+
+  <dxo-scrolling
+    [mode]="gridOptions().scrolling?.mode ?? 'standard'"
+    [showScrollbar]="gridOptions().scrolling?.showScrollbar ?? 'onHover'"
+    [rowRenderingMode]="gridOptions().scrolling?.rowRenderingMode ?? 'standard'"
+  ></dxo-scrolling>
+
+  <dxo-filter-row
+    [visible]="gridOptions().filterRow?.visible ?? true"
+    [showOperationChooser]="gridOptions().filterRow?.showOperationChooser ?? true"
+  ></dxo-filter-row>
+
+  <dxo-header-filter
+    [visible]="gridOptions().headerFilter?.visible ?? true"
+  >
+    <dxo-search [enabled]="true"></dxo-search>
+  </dxo-header-filter>
+
+  <dxo-paging
+    [enabled]="false"
+    [pageSize]="gridOptions().paging?.pageSize ?? 50"
+  ></dxo-paging>
+
+  <dxo-pager
+    [visible]="false"
+    [showPageSizeSelector]="gridOptions().pager?.showPageSizeSelector ?? true"
+    [allowedPageSizes]="gridOptions().pager?.allowedPageSizes ?? [5, 10, 25]"
+    [showNavigationButtons]="gridOptions().pager?.showNavigationButtons ?? true"
+    [showInfo]="gridOptions().pager?.showInfo ?? true"
+  ></dxo-pager>
+
+  <dxo-sorting
+    [mode]="gridOptions().sorting?.mode ?? 'multiple'"
+  ></dxo-sorting>
+
+  <dxo-column-chooser
+    [enabled]="gridOptions().columnChooser?.enabled ?? false"
+    [mode]="gridOptions().columnChooser?.mode ?? 'select'"
+    [title]="gridOptions().columnChooser?.title ?? 'Columns'"
+    [width]="gridOptions().columnChooser?.width ?? 250"
+    [height]="gridOptions().columnChooser?.height ?? 260"
+  ></dxo-column-chooser>
+
+  <dxo-load-panel
+    [enabled]="true"
+    [text]="'Loading…'"
+  ></dxo-load-panel>
+
+  <div #customCellTemplate *dxTemplate="let cellInfo of 'euroClassCellTemplate'">
+    <custom-euro-class-editor
+      [cellInfoIp]="cellInfo"
+      [ecIp]="cellInfo.data.euroClassification"
+      [ecInitDisplayValueIp]="cellInfo.data.euroClassificationDisplay">
+    </custom-euro-class-editor>
+  </div>
+
+  <ng-content></ng-content>
+  </dx-data-grid>
+</div>

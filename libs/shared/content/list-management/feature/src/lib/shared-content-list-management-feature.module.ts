@@ -4,7 +4,7 @@ import { ContentListTreeComponent } from './components/content-list-tree/content
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { featureScopeFactory } from './transloco.scope';
-import { DxPopupModule, DxToolbarModule, DxTooltipModule, DxTreeListModule } from 'devextreme-angular';
+import { DxDropDownButtonModule, DxPopupModule, DxToolbarModule, DxTooltipModule, DxTreeListModule } from 'devextreme-angular';
 import { SharedContentListManagementDataAccessModule } from '@hcworkspace/shared/content/list-management/data-access';
 import { ContentListContainerComponent } from './containers/content-list-container.component';
 import { ContentListItemsGridComponent } from './components/content-list-items-grid/content-list-items-grid.component';
@@ -31,6 +31,7 @@ import { SanitizedItemsNotificationComponent } from './components/sanitized-item
     SharedContentListManagementDataAccessModule,
     TranslocoModule,
     TranslocoLocaleModule,
+    DxDropDownButtonModule,
     DxTreeListModule,
     DxPopupModule,
     DxTooltipModule,

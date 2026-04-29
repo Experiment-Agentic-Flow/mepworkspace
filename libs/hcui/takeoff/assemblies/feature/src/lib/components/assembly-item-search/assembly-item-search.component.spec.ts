@@ -1,43 +1,58 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { CommonModule } from '@angular/common';
 import { By } from '@angular/platform-browser';
 import { AssemblyItemsFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { AssemblyMapperService } from '@hcworkspace/hcui/takeoff/assemblies/util';
-import { CustomItemGridComponent } from '@hcworkspace/hcui/takeoff/custom-items/feature';
-import { ContentSearchComponent } from '@hcworkspace/shared/content/unified-search/feature';
+import { HcuiTakeoffCustomItemsFeatureModule } from '@hcworkspace/hcui/takeoff/custom-items/feature';
+import { SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
 import {
   SliderPanelComponent,
   SliderPanelTestDoubleComponent,
+  SharedUserInterfaceMepSliderPanelModule,
 } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
+import { HcuiTakeoffEstimateUiModule, TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockModule, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { AssemblyItemSearchComponent } from './assembly-item-search.component';
 import { LibraryTakeoffSearchConfigFactoryService } from '../../services/library-takeoff-search-config-factory.service';
 import { FavoriteListsSearchConfigFactoryService } from '../../services/favorite-lists-search-config-factory.service';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { signal, provideZoneChangeDetection } from '@angular/core';
+import { NgModule, signal, provideZoneChangeDetection } from '@angular/core';
+import { AssembliesTakeoffSearchConfigFactoryService } from '../../services/assemblies-takeoff-search-config-factory.service';
+import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
+
+@NgModule({
+  imports: [CommonModule],
+  declarations: [SliderPanelTestDoubleComponent],
+  exports: [SliderPanelTestDoubleComponent],
+})
+class SliderPanelTestDoubleModule {}
 
 describe('AssemblyTakeoffItemSearchComponent', () => {
   let libraryTakeoffSearchConfigFactoryServiceStub = MockService(LibraryTakeoffSearchConfigFactoryService);
   let favoriteListsSearchConfigFactoryServiceStub = MockService(FavoriteListsSearchConfigFactoryService);
+  let assembliesTakeoffSearchConfigFactoryServiceStub = MockService(AssembliesTakeoffSearchConfigFactoryService);
   let authenticateApi: AuthenticateApi;
-  
+  const itemsFacadeStub = MockService(AssemblyItemsFacade);
+
   beforeEach(async () => {
     const toastServiceStub = MockService(MepToastService);
-    const itemsFacadeStub = MockService(AssemblyItemsFacade);
+    itemsFacadeStub.assemblyCategory = signal(AssemblyCategory.Assembly);
 
-    libraryTakeoffSearchConfigFactoryServiceStub.librarySearchProviderConfigs$ = of(
-      <any>[{ provideName: 'library' }]
-    );
-    favoriteListsSearchConfigFactoryServiceStub.favoritesSearchProviderConfigs$ = of(
-      <any>[{ provideName: 'library' }, { provideName: 'topaz' }]
-    );
+    libraryTakeoffSearchConfigFactoryServiceStub.librarySearchProviderConfigs$ = of(<any>[{ provideName: 'library' }]);
+    favoriteListsSearchConfigFactoryServiceStub.favoritesSearchProviderConfigs$ = of(<any>[
+      { provideName: 'library' },
+      { provideName: 'topaz' },
+    ]);
+    assembliesTakeoffSearchConfigFactoryServiceStub.assembliesContentSearchProvidersConfigs$ = of(<any>[
+      { provideName: 'assemblies' },
+    ]);
     authenticateApi = MockService(AuthenticateApi, {
       get userId() {
         return signal('test-user-id');
-      }
+      },
     });
 
     await TestBed.configureTestingModule({
@@ -49,34 +64,50 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
             defaultLang: 'en',
           },
         }),
-      ],
-      declarations: [
         AssemblyItemSearchComponent,
-        SliderPanelTestDoubleComponent,
-        MockComponent(TakeoffToolbarComponent),
-        MockComponent(ContentSearchComponent),
-        MockComponent(CustomItemGridComponent),
       ],
       providers: [
-        {provide: LibraryTakeoffSearchConfigFactoryService, useFactory: () => libraryTakeoffSearchConfigFactoryServiceStub },
-        {provide: FavoriteListsSearchConfigFactoryService, useFactory: () => favoriteListsSearchConfigFactoryServiceStub },
+        {
+          provide: LibraryTakeoffSearchConfigFactoryService,
+          useFactory: () => libraryTakeoffSearchConfigFactoryServiceStub,
+        },
+        {
+          provide: FavoriteListsSearchConfigFactoryService,
+          useFactory: () => favoriteListsSearchConfigFactoryServiceStub,
+        },
+        {
+          provide: AssembliesTakeoffSearchConfigFactoryService,
+          useFactory: () => assembliesTakeoffSearchConfigFactoryServiceStub,
+        },
         { provide: MepToastService, useFactory: () => toastServiceStub },
         { provide: AssemblyItemsFacade, useFactory: () => itemsFacadeStub },
         { provide: AuthenticateApi, useValue: authenticateApi },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
-    })
-      .overrideComponent(AssemblyItemSearchComponent, {
-        set: {
-          providers: [
-            {
-              provide: AssemblyItemsFacade,
-              useFactory: () => itemsFacadeStub,
-            },
-          ],
-        },
-      })
-      .compileComponents();
+    }).overrideComponent(AssemblyItemSearchComponent, {
+      remove: {
+        imports: [
+          SharedUserInterfaceMepSliderPanelModule,
+          SharedContentUnifiedSearchFeatureModule,
+          HcuiTakeoffEstimateUiModule,
+          HcuiTakeoffCustomItemsFeatureModule,
+        ],
+      },
+      add: {
+        imports: [
+          SliderPanelTestDoubleModule,
+          MockModule(SharedContentUnifiedSearchFeatureModule),
+          MockModule(HcuiTakeoffEstimateUiModule),
+          MockModule(HcuiTakeoffCustomItemsFeatureModule),
+        ],
+      },
+    });
+
+    TestBed.overrideProvider(AssemblyItemsFacade, {
+      useFactory: () => itemsFacadeStub,
+    });
+
+    await TestBed.compileComponents();
   });
 
   it('should create', () => {
@@ -218,7 +249,7 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
   });
 
   describe('addCustomItemToAssembly', () => {
-    it('should add custom item, show a succesful toast message and clear the current selected result', () => {
+    it('should add custom item, show a successful toast message and clear the current selected result', () => {
       const toastService = TestBed.inject(MepToastService);
       const successSpy = jest.spyOn(toastService, 'success').mockImplementation();
       const translocoService = TestBed.inject(TranslocoService);
@@ -275,7 +306,7 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
   });
 
   describe('onLibraryContentSearchReady', () => {
-    it('should add library item to the assembly, show a succesful toast message and clear the current selected result', () => {
+    it('should add library item to the assembly, show a successful toast message and clear the current selected result', () => {
       const toastService = TestBed.inject(MepToastService);
       const successSpy = jest.spyOn(toastService, 'success');
       const translocoService = TestBed.inject(TranslocoService);
@@ -339,7 +370,7 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
   });
 
   describe('onFavoritesContentSearchReady', () => {
-    it('should add favorite item to the assembly, show a succesful toast message and clear the current selected result', () => {
+    it('should add favorite item to the assembly, show a successful toast message and clear the current selected result', () => {
       const toastService = TestBed.inject(MepToastService);
       const successSpy = jest.spyOn(toastService, 'success');
       const translocoService = TestBed.inject(TranslocoService);
@@ -358,13 +389,11 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
         },
       };
       jest.spyOn(contentSearchOptions.api, 'clearSelectedResults').mockImplementation();
-      jest
-        .spyOn(translocoService, 'translate')
-        .mockImplementation((key)=>{
-          if(key === 'assembliesTakeoffFeature.assemblyItemSearch.assemblyAddItemSuccess'){
-            return 'Successfully added item to the assembly';
-          }
-        })
+      jest.spyOn(translocoService, 'translate').mockImplementation((key) => {
+        if (key === 'assembliesTakeoffFeature.assemblyItemSearch.assemblyAddItemSuccess') {
+          return 'Successfully added item to the assembly';
+        }
+      });
 
       component.onFavoritesContentSearchReady(contentSearchOptions);
 
@@ -464,6 +493,58 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
       sliderPanelComponent.click();
 
       expect(fixture.componentInstance.closeAssemblyItemSearch.emit).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('onAssembliesContentSearchReady', () => {
+    it('should show the assemblies content search and set the providers for assembliesContentSearchOptions', () => {
+      const fixture = TestBed.createComponent(AssemblyItemSearchComponent);
+      const component = fixture.componentInstance;
+      const contentSearchOptions = <any>{
+        api: <any>{
+          events: <any>{
+            searchItemsAdded$: EMPTY,
+          },
+        },
+      };
+      itemsFacadeStub.assemblyCategory = signal(AssemblyCategory.Specialized);
+
+      component.onAssembliesContentSearchReady(contentSearchOptions);
+
+      expect(component.isSpecializedTakeoff()).toBeTruthy();
+      expect(component.assembliesContentSearchOptions.providers).toBeDefined();
+    });
+
+    it('should add assembly child items to the assembly, show a successful toast message and clear the current selected result', () => {
+      const toastService = TestBed.inject(MepToastService);
+      const successSpy = jest.spyOn(toastService, 'success');
+      const translocoService = TestBed.inject(TranslocoService);
+      const itemsFacade = TestBed.inject(AssemblyItemsFacade);
+      jest.spyOn(itemsFacade, 'assemblyAdded').mockImplementation();
+
+      const fixture = TestBed.createComponent(AssemblyItemSearchComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      const contentSearchOptions = <any>{
+        api: <any>{
+          events: <any>{
+            searchItemsAdded$: of({ data: [{ id: 'abc456', source: 'cat' }], providerKey: 'key' }),
+          },
+          clearSelectedResults() {},
+        },
+      };
+      jest.spyOn(contentSearchOptions.api, 'clearSelectedResults').mockImplementation();
+      jest.spyOn(translocoService, 'translate').mockImplementation((key) => {
+        if (key === 'assembliesTakeoffFeature.assemblyItemSearch.assemblyAddItemSuccess') {
+          return 'Successfully added item to the assembly';
+        }
+      });
+
+      component.onAssembliesContentSearchReady(contentSearchOptions);
+
+      expect(contentSearchOptions.api.clearSelectedResults).toHaveBeenCalled();
+      expect(successSpy).toHaveBeenCalledWith('Successfully added item to the assembly');
+      expect(itemsFacade.assemblyAdded).toHaveBeenCalledWith('abc456', 'key');
     });
   });
 });

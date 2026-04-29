@@ -1,0 +1,58 @@
+<div class="select-manufacturer-container">
+  <h2 class="select-manufacturer-title">{{ title }}</h2>
+  <div class="select-manufacturer-content" [mepSpinner]="loading()" mepSpinnerSize="large">
+    @if (!loading() && manufacturers()) {
+      <div id="grid" class="grid-table">
+        <dx-data-grid
+          #dataGrid
+          id="manufacturers-grid-container"
+          class="manufacturers-grid"
+          noDataText="No results found"
+          keyExpr="docSelectKey"
+          [dataSource]="manufacturers()"
+          [columnAutoWidth]="true"
+          [showBorders]="true"
+          [scrolling]="{ useNative: false, showScrollbar: 'onHover' }"
+          [selectedRowKeys]="[selectedValue()?.docSelectKey]"
+          (onSelectionChanged)="manufacturerChanged($event)"
+        >
+          <dxo-paging [pageSize]="gridPageSize" />
+          <dxo-scrolling mode="virtual"></dxo-scrolling>
+          <dxo-selection mode="single"></dxo-selection>
+          <dxi-column
+            dataField="publicationType"
+            caption="Publication Type"
+            alignment="left"
+            [allowSorting]="false"
+          ></dxi-column>
+          <dxi-column dataField="formatName" caption="Format" alignment="left" [allowSorting]="false"></dxi-column>
+          <dxi-column dataField="fieldSetName" caption="Field Set" alignment="left" [allowSorting]="false"></dxi-column>
+          <dxi-column dataField="section" caption="Section" alignment="left" [allowSorting]="false"></dxi-column>
+          <dxi-column dataField="page" caption="Page" alignment="left" [allowSorting]="false"></dxi-column>
+          <dxi-column
+            dataField="manufacturerName"
+            caption="Manufacturer Name"
+            alignment="left"
+            [allowSorting]="false"
+          ></dxi-column>
+          <dxi-column dataField="subtitle" caption="Subtitle" alignment="left" [allowSorting]="false"></dxi-column>
+          <dxi-column
+            dataField="manufacturerUCC"
+            caption="UCC Number"
+            alignment="left"
+            [allowSorting]="false"
+          ></dxi-column>
+          <dxi-column dataField="tscZone" caption="TSC Zone" alignment="left" [allowSorting]="false"></dxi-column>
+          <dxi-column
+            dataField="manufacturerZone"
+            caption="Manufacturer Zone"
+            alignment="left"
+            minWidth="150"
+            [allowSorting]="false"
+          ></dxi-column>
+          <dxi-column dataField="issueDate" caption="Issue Date" alignment="left" [allowSorting]="false"></dxi-column>
+        </dx-data-grid>
+      </div>
+    }
+  </div>
+</div>

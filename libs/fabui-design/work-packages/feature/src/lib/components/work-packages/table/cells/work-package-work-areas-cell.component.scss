@@ -1,0 +1,39 @@
+:host {
+  display: block;
+}
+
+.work-areas-cell {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.work-area-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.125rem 0.375rem;
+  border-radius: 2px;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1;
+  background-color: var(--modus-wc-color-base-200, #f1f1f6);
+  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+  white-space: nowrap;
+
+  &.unassigned {
+    background-color: var(--modus-wc-color-danger-pale, #fdecea);
+    color: var(--modus-wc-color-error);
+  }
+}
+
+.overflow-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.125rem 0.375rem;
+  border-radius: 2px;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1;
+  background-color: var(--modus-wc-color-base-300, #e0e1e9);
+  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+}

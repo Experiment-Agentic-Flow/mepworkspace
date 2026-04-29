@@ -16,6 +16,17 @@ describe('AssemblyMember', () => {
     expect(constructed.id).toBe("1");
   });
 
+  it('should get title', () => {
+    let member = new AssemblyMember();
+    member.costLibraryItemCode = "A";
+    member.costLibraryItemDescription = "";
+    expect(member.title).toBe("A");
+    member.costLibraryItemDescription = "B";
+    expect(member.title).toBe("A   B");
+    member.costLibraryItemCode = "";
+    expect(member.title).toBe("B");
+  });
+
   it('should loadFromDto', () => {
     let dto = new AssemblyMemberDto();
     dto.id = "1";
@@ -30,7 +41,7 @@ describe('AssemblyMember', () => {
     subject.loadFromDto(dto, [ {id: "1", description: "desc1", code: "code1"}]);
     expect(subject.costLibraryItemDescription).toBe("desc1");
     expect(subject.costLibraryItemCode).toBe("code1");
-    expect(subject.items.length).toBe(1);  
+    expect(subject.items.length).toBe(1);
   });
 
   it('should toDto', () => {

@@ -1,0 +1,89 @@
+<form [formGroup]="uploadFileMetadataForm" autocomplete="off">
+  <div class="uploaded-file-metadata mt-4">
+    <modus-wc-autocomplete
+      custom-class="manufacturer-autocomplete"
+      include-clear="true"
+      include-search="true"
+      label="Manufacturer"
+      min-chars="2"
+      name="manufacturer"
+      placeholder="Search for manufacturer"
+      required="true"
+      size="sm"
+      [items]="manufacturerItems()"
+      (clearClick)="onManufacturerClear()"
+      (itemSelect)="onManufacturerSelect($event)"
+    ></modus-wc-autocomplete>
+
+    <modus-wc-autocomplete
+      custom-class="country-autocomplete"
+      label="Country"
+      leave-menu-open="true"
+      max-chips="2"
+      multi-select="true"
+      name="country"
+      placeholder="Select country"
+      required="true"
+      show-menu-on-focus="true"
+      size="sm"
+      [items]="countryItems"
+      [placeholder]="!uploadFileMetadataForm.controls.countries.value.length ? 'Select country' : ''"
+      (chipRemove)="onCountryChipRemove($event)"
+      (itemSelect)="onCountrySelect($event)"
+    >
+      <modus-wc-icon slot="custom-icon" name="caret_down" size="sm"></modus-wc-icon>
+    </modus-wc-autocomplete>
+
+    <div class="radio-group" role="group" aria-labelledby="pricing-label">
+      <modus-wc-input-label
+        id="pricing-label"
+        label-text="Does this file contain Pricing?"
+        size="md"
+        required="true"
+        custom-class="m-0"
+      ></modus-wc-input-label>
+      <modus-wc-radio
+        label="Yes"
+        name="hasPricing"
+        size="sm"
+        [value]="uploadFileMetadataForm.controls.hasPricing.value === true"
+        (inputChange)="onHasPricingChange(true)"
+      ></modus-wc-radio>
+      <modus-wc-radio
+        label="No"
+        name="hasPricing"
+        size="sm"
+        [value]="uploadFileMetadataForm.controls.hasPricing.value === false"
+        (inputChange)="onHasPricingChange(false)"
+      ></modus-wc-radio>
+    </div>
+    @if (!!uploadFileMetadataForm.controls.hasPricing.value) {
+      <modus-wc-date
+        custom-class="text-uppercase fst-normal"
+        format="mm/dd/yyyy"
+        label="Price Effective Date"
+        placeholder="MM/DD/YYYY"
+        required="true"
+        size="sm"
+        week-start-day="sunday"
+        (inputChange)="onPriceEffectiveAtChange($event)"
+      ></modus-wc-date>
+
+      <modus-wc-autocomplete
+        custom-class="currency-autocomplete"
+        label="Currency"
+        name="currency"
+        placeholder="Search for currency"
+        required="true"
+        show-menu-on-focus="true"
+        size="sm"
+        [items]="currencyItems"
+        [value]="currencyValue()"
+        (clearClick)="onCurrencyClear()"
+        (itemSelect)="onCurrencySelect($event)"
+      >
+        <modus-wc-icon slot="custom-icon" name="caret_down" size="sm"></modus-wc-icon
+      ></modus-wc-autocomplete>
+    }
+  </div>
+</form>

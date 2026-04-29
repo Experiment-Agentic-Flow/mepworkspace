@@ -50,28 +50,30 @@ import Utilities from '../core/utilities';
 import { UncountUtils } from '../core/utilities.uncount';
 import WorkspaceUtil from '../core/utilities.workspace';
 import { LegendProcessor } from '../legend/legend.processor';
+import { PolygonUtils } from '../utils/polygon-utils';
 import { ObjectEventsProcessor } from './object-events.processor';
 
 describe('ObjectEventsProcessor', () => {
   let annotationDeleteProcessor: AnnotationDeleteProcessor;
+  let annotationObjectInfo: AnnotationObjectInfo;
   let annotationObjectStyler: AnnotationObjectStyler;
   let annotationOutlineManager: AnnotationOutlineManager;
+  let annotationsApi: AnnotationsApi;
+  let annotationSaveProcessor: AnnotationSaveProcessor;
   let autoBranchingManager: AutoBranchingManager;
   let autocountApi: AutocountApi;
   let calculate: Calculate;
-  let annotationSaveProcessor: AnnotationSaveProcessor;
+  let fabricAnnotationConverter: FabricAnnotationConverter;
   let legendProcessor: LegendProcessor;
   let mepToastService: MepToastService;
   let objectEventsProcessor: ObjectEventsProcessor;
   let pendingSelectionManager: PendingSelectionManager;
+  let polygonUtils: PolygonUtils;
+  let selectionRectangleService: SelectionRectangleService;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let translocoService: TranslocoService;
   let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
-  let selectionRectangleService: SelectionRectangleService;
-  let annotationObjectInfo: AnnotationObjectInfo;
-  let annotationsApi: AnnotationsApi;
-  let fabricAnnotationConverter: FabricAnnotationConverter;
 
   beforeEach(() => {
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
@@ -174,6 +176,11 @@ describe('ObjectEventsProcessor', () => {
       completeSelection: jest.fn().mockName('completeSelection').mockImplementation(),
     });
 
+    polygonUtils = MockService(PolygonUtils, {
+      recalculateAndSetPolygonPositionBasedOnPoints: jest.fn(),
+      setPolygonPositionBasedOnPoints: jest.fn(),
+    });
+
     annotationOutlineManager = MockService(AnnotationOutlineManager);
     spyOnAllFunctions(annotationOutlineManager);
 
@@ -206,6 +213,7 @@ describe('ObjectEventsProcessor', () => {
         { provide: LegendProcessor, useValue: legendProcessor },
         { provide: MepToastService, useValue: mepToastService },
         { provide: PendingSelectionManager, useValue: pendingSelectionManager },
+        { provide: PolygonUtils, useValue: polygonUtils },
         { provide: SelectionRectangleService, useValue: selectionRectangleService },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: TranslocoService, useValue: translocoService },
@@ -459,62 +467,37 @@ describe('ObjectEventsProcessor', () => {
       });
     });
 
-    describe('when polygon is not in group', () => {
-      [
-        { type: AnnotationType.polygon, groupType: AnnotationGroupType.polygon },
-        { type: AnnotationType.polygon, groupType: AnnotationGroupType.areaTakeoff },
-        { type: AnnotationType.polygonWorkspace, groupType: AnnotationGroupType.polygonWorkspace },
-      ].forEach(({ type, groupType }) => {
-        it(`should update points and position when move an annotation with groupType=${groupType}`, () => {
-          const initialPolygonPoints = [
+    [
+      { type: AnnotationType.polygon, groupType: AnnotationGroupType.polygon, polygonCircleType: MiscFabricGroupType.polygonCircle },
+      { type: AnnotationType.polygon, groupType: AnnotationGroupType.areaTakeoff, polygonCircleType: MiscFabricGroupType.polygonCircle },
+      { type: AnnotationType.polygonWorkspace, groupType: AnnotationGroupType.polygonWorkspace, polygonCircleType: MiscFabricGroupType.polygonWorkspaceCircle },
+    ].forEach(({ type, groupType, polygonCircleType }) => {
+      it(`should update points and position when move an annotation with groupType=${groupType}`, () => {
+        const polygon = {
+          id: 'test-id',
+          type: type,
+          points: [
             { x: 100, y: 100 },
             { x: 200, y: 200 },
             { x: 100, y: 300 },
-          ];
-          const newDimensionsPolygon = { left: 10, top: 10, width: 20, height: 30 };
-          const polygon = {
-            id: 'test-id',
-            type: type,
-            points: initialPolygonPoints,
-            pathOffset: { x: 1, y: 1 },
-            left: 2,
-            top: 2,
-            groupType,
-            strokeWidth: 2,
-            _calcDimensions: () => ({ left: 1, top: 1, width: 1, height: 1 }),
-            calcTransformMatrix: () => [],
-            canvas: {},
-            resizeToScale: () => {},
-          };
-          const calcDimensionsSpy = jest.spyOn(polygon, '_calcDimensions').mockReturnValue(newDimensionsPolygon);
-          const calcTransformMatrixSpy = jest.spyOn(polygon, 'calcTransformMatrix').mockReturnValue([1, 2]);
+          ],
+          pathOffset: { x: 1, y: 1 },
+          left: 2,
+          top: 2,
+          groupType,
+          strokeWidth: 2,
+          _calcDimensions: () => ({ left: 1, top: 1, width: 1, height: 1 }),
+          calcTransformMatrix: () => [],
+          canvas: {},
+          resizeToScale: () => {},
+          selectable: true,
+        };
 
-          const transformPointSpy = jest
-            .spyOn(fabric.util, 'transformPoint')
-            .mockImplementation((point, matrix) => point)
-            .mockClear();
+        objectEventsProcessor.onObjectsModified({ target: polygon });
 
-          objectEventsProcessor.onObjectsModified({ target: polygon });
+        expect(polygonUtils.recalculateAndSetPolygonPositionBasedOnPoints).toHaveBeenCalledWith(polygon);
 
-          expect(calcTransformMatrixSpy).toHaveBeenCalled();
-          expect(transformPointSpy).toHaveBeenCalledTimes(polygon.points.length);
-          expect(polygon.points).toEqual([
-            new fabric.Point(99, 99),
-            new fabric.Point(199, 199),
-            new fabric.Point(99, 299),
-          ]);
-          expect(calcDimensionsSpy).toHaveBeenCalled();
-          expect(polygon.pathOffset).toEqual(
-            new fabric.Point(
-              newDimensionsPolygon.left + newDimensionsPolygon.width / 2,
-              newDimensionsPolygon.top + newDimensionsPolygon.height / 2
-            )
-          );
-
-          // left and top are updated because polygon is not in group
-          expect(polygon.left).toEqual(newDimensionsPolygon.left - polygon.strokeWidth / 2);
-          expect(polygon.top).toEqual(newDimensionsPolygon.top - polygon.strokeWidth / 2);
-        });
+        checkPolygonCircleAreBuiltAndAddedToCanvas(polygon, polygonCircleType);
       });
     });
 
@@ -616,66 +599,6 @@ describe('ObjectEventsProcessor', () => {
         expect(annotationsApi.updateLinkedViewAnnotation).toHaveBeenCalledWith(expectedAnnotationGroups[0], viewport);
         expect(annotationSaveProcessor.saveAnnotationObjects).toHaveBeenCalledExactlyOnceWith([], {
           actionType: ActionType.modifyAnnotations,
-        });
-      });
-    });
-
-    describe('when polygon is in group', () => {
-      [
-        { type: AnnotationType.polygon, groupType: AnnotationGroupType.polygon },
-        { type: AnnotationType.polygon, groupType: AnnotationGroupType.areaTakeoff },
-        { type: AnnotationType.polygonWorkspace, groupType: AnnotationGroupType.polygonWorkspace },
-      ].forEach(({ type, groupType }) => {
-        it(`should update points when move an annotation with groupType=${groupType}`, () => {
-          const initialPolygonPoints = [
-            { x: 100, y: 100 },
-            { x: 200, y: 200 },
-            { x: 100, y: 300 },
-          ];
-          const newDimensionsPolygon = { left: 10, top: 10, width: 20, height: 30 };
-          const polygon = {
-            id: 'test-id',
-            type: type,
-            points: initialPolygonPoints,
-            pathOffset: { x: 1, y: 1 },
-            left: 2,
-            top: 2,
-            groupType,
-            group: {},
-            strokeWidth: 2,
-            _calcDimensions: () => ({ left: 1, top: 1, width: 1, height: 1 }),
-            calcTransformMatrix: () => [],
-            canvas: {},
-            resizeToScale: () => {},
-          };
-          const calcDimensionsSpy = jest.spyOn(polygon, '_calcDimensions').mockReturnValue(newDimensionsPolygon);
-          const calcTransformMatrixSpy = jest.spyOn(polygon, 'calcTransformMatrix').mockReturnValue([1, 2]);
-
-          const transformPointSpy = jest
-            .spyOn(fabric.util, 'transformPoint')
-            .mockImplementation((point, matrix) => point)
-            .mockClear();
-
-          objectEventsProcessor.onObjectsModified({ target: polygon });
-
-          expect(calcTransformMatrixSpy).toHaveBeenCalled();
-          expect(transformPointSpy).toHaveBeenCalledTimes(polygon.points.length);
-          expect(polygon.points).toEqual([
-            new fabric.Point(99, 99),
-            new fabric.Point(199, 199),
-            new fabric.Point(99, 299),
-          ]);
-          expect(calcDimensionsSpy).toHaveBeenCalled();
-          expect(polygon.pathOffset).toEqual(
-            new fabric.Point(
-              newDimensionsPolygon.left + newDimensionsPolygon.width / 2,
-              newDimensionsPolygon.top + newDimensionsPolygon.height / 2
-            )
-          );
-
-          // left and top are not updated because polygon is  in group
-          expect(polygon.left).toEqual(2);
-          expect(polygon.top).toEqual(2);
         });
       });
     });
@@ -845,30 +768,7 @@ describe('ObjectEventsProcessor', () => {
 
       objectEventsProcessor.onObjectSelected(event);
 
-      expect(ActiveCanvas.canvas.add).toHaveBeenCalled();
-
-      const addedCirclesOnCanvas = jest
-        .spyOn(ActiveCanvas.canvas, 'add')
-        .mock.calls.map((obj) => obj[0] as FabricPolygonCircle);
-      expect(addedCirclesOnCanvas.length).toEqual(polygon.points.length);
-
-      addedCirclesOnCanvas.forEach((circle, index) => {
-        expect(circle.polygon).toBe(polygon);
-        expect(circle.type).toEqual(MiscFabricType.polygonCircle);
-        expect(circle.groupType).toEqual(MiscFabricGroupType.polygonCircle);
-        expect(circle.left).toEqual(polygon.points[index].x);
-        expect(circle.top).toEqual(polygon.points[index].y);
-        expect(circle.originX).toEqual('center');
-        expect(circle.originY).toEqual('center');
-        expect(circle.radius).toEqual(5);
-        expect(circle.objectCaching).toEqual(false);
-        expect(circle.hasBorders).toEqual(false);
-        expect(circle.hasControls).toEqual(false);
-      });
-
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
-      // set active object the first point of polygon workspace
-      expect(ActiveCanvas.canvas.setActiveObject).toHaveBeenCalledWith(addedCirclesOnCanvas[0]);
+      checkPolygonCircleAreBuiltAndAddedToCanvas(polygon, MiscFabricGroupType.polygonCircle);
     });
   });
 
@@ -993,75 +893,69 @@ describe('ObjectEventsProcessor', () => {
         );
 
         expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalledTimes(2);
+
+        // Verify that the area and perimeter are calculated only for polygon circles (e.g. for area and polygon annotations)
+        if (circleType === MiscFabricGroupType.polygonCircle) {
+          expect(calculate.setAndRenderPolygonArea).toHaveBeenCalled();
+          expect(calculate.setAndRenderPolygonPerimeter).toHaveBeenCalled();
+        } else {
+          expect(calculate.setAndRenderPolygonArea).not.toHaveBeenCalled();
+          expect(calculate.setAndRenderPolygonPerimeter).not.toHaveBeenCalled();
+        }
       });
     });
 
-    describe('when polygon is not in group', () => {
-      [
-        { type: AnnotationType.polygon, groupType: AnnotationGroupType.polygon },
-        { type: AnnotationType.polygon, groupType: AnnotationGroupType.areaTakeoff },
-        { type: AnnotationType.polygonWorkspace, groupType: AnnotationGroupType.polygonWorkspace },
-        { type: AnnotationType.avoidanceArea, groupType: AnnotationGroupType.avoidanceArea },
-      ].forEach(({ type, groupType }) => {
-        it(`should update polygon's points and position when a polygon's circle is moved for annotationType=${type} and groupType=${groupType}`, () => {
-          const polygonPoints = [
+    [
+      { type: AnnotationType.polygon, groupType: AnnotationGroupType.polygon },
+      { type: AnnotationType.polygon, groupType: AnnotationGroupType.areaTakeoff },
+      { type: AnnotationType.polygonWorkspace, groupType: AnnotationGroupType.polygonWorkspace },
+      { type: AnnotationType.avoidanceArea, groupType: AnnotationGroupType.avoidanceArea },
+    ].forEach(({ type, groupType }) => {
+      it(`should update polygon's points and position when a polygon's circle is moved for annotationType=${type} and groupType=${groupType}`, () => {
+        const polygon = {
+          type: type,
+          points: [
             { x: 100, y: 100 },
             { x: 200, y: 200 },
             { x: 100, y: 300 },
-          ];
-          const newDimensionsPolygon = { left: 10, top: 10, width: 20, height: 30 };
-          const polygon = {
-            type: type,
-            points: polygonPoints,
-            pathOffset: { x: 1, y: 1 },
-            left: 2,
-            top: 2,
-            groupType,
-            strokeWidth: 2,
-            _calcDimensions: () => ({ left: 1, top: 1, width: 1, height: 1 }),
-          };
-          const calcDimensionsSpy = jest.spyOn(polygon, '_calcDimensions').mockReturnValue(newDimensionsPolygon);
-          const circleType =
-            type === AnnotationType.polygonWorkspace
-              ? MiscFabricGroupType.polygonWorkspaceCircle
-              : type === AnnotationType.avoidanceArea
-                ? MiscFabricGroupType.avoidanceAreaCircle
-                : MiscFabricGroupType.polygonCircle;
-          const circleIndex = 2;
-          const circlePolygon = {
-            id: circleIndex,
-            type: circleType,
-            polygon: polygon,
-            canvas: {},
-            getCenterPoint: () => ({ x: 1, y: 1 }),
-          };
-          const circleCenter = { x: 150, y: 250 };
-          const getCenterPointSpy = jest.spyOn(circlePolygon, 'getCenterPoint').mockReturnValue(circleCenter);
+          ],
+          pathOffset: { x: 1, y: 1 },
+          left: 2,
+          top: 2,
+          groupType,
+          strokeWidth: 2,
+          _calcDimensions: () => ({ left: 1, top: 1, width: 1, height: 1 }),
+        };
+        const circleType =
+          type === AnnotationType.polygonWorkspace
+            ? MiscFabricGroupType.polygonWorkspaceCircle
+            : type === AnnotationType.avoidanceArea
+              ? MiscFabricGroupType.avoidanceAreaCircle
+              : MiscFabricGroupType.polygonCircle;
+        const circleIndex = 2;
+        const circlePolygon = {
+          id: circleIndex,
+          type: circleType,
+          polygon: polygon,
+          canvas: {},
+          getCenterPoint: () => ({ x: 1, y: 1 }),
+        };
+        const circleCenter = { x: 150, y: 250 };
+        const getCenterPointSpy = jest.spyOn(circlePolygon, 'getCenterPoint').mockReturnValue(circleCenter);
 
-          objectEventsProcessor.onObjectsMoving({ target: circlePolygon });
+        objectEventsProcessor.onObjectsMoving({ target: circlePolygon });
 
-          expect(getCenterPointSpy).toHaveBeenCalled();
-          expect(polygon.points[circleIndex]).toEqual(circleCenter);
-          expect(calcDimensionsSpy).toHaveBeenCalled();
-          expect(polygon.pathOffset).toEqual(
-            new fabric.Point(
-              newDimensionsPolygon.left + newDimensionsPolygon.width / 2,
-              newDimensionsPolygon.top + newDimensionsPolygon.height / 2
-            )
-          );
+        expect(getCenterPointSpy).toHaveBeenCalled();
+        expect(polygon.points[circleIndex]).toEqual(circleCenter);
+        expect(polygonUtils.setPolygonPositionBasedOnPoints).toHaveBeenCalledWith(circlePolygon.polygon);
 
-          // left and top are updated because polygon is not in group
-          expect(polygon.left).toEqual(newDimensionsPolygon.left - polygon.strokeWidth / 2);
-          expect(polygon.top).toEqual(newDimensionsPolygon.top - polygon.strokeWidth / 2);
-
-          if (circleType === MiscFabricGroupType.polygonCircle) {
-            expect(calculate.setAndRenderPolygonArea).toHaveBeenCalled();
-            expect(calculate.setAndRenderPolygonPerimeter).toHaveBeenCalled();
-          } else {
-            expect(calculate.setAndRenderPolygonArea).not.toHaveBeenCalled();
-            expect(calculate.setAndRenderPolygonPerimeter).not.toHaveBeenCalled();
-          }
-        });
+        if (circleType === MiscFabricGroupType.polygonCircle) {
+          expect(calculate.setAndRenderPolygonArea).toHaveBeenCalled();
+          expect(calculate.setAndRenderPolygonPerimeter).toHaveBeenCalled();
+        } else {
+          expect(calculate.setAndRenderPolygonArea).not.toHaveBeenCalled();
+          expect(calculate.setAndRenderPolygonPerimeter).not.toHaveBeenCalled();
+        }
       });
     });
   });
@@ -1362,8 +1256,8 @@ describe('ObjectEventsProcessor', () => {
       } as MepCanvas;
 
       const e = Object.create(MouseEvent.prototype);
-      e.offsetX = 10;
-      e.offsetY = 15;
+      Object.defineProperty(e, 'offsetX', { value: 10 });
+      Object.defineProperty(e, 'offsetY', { value: 15 });
 
       const event = {
         selected: [annotationGroup],
@@ -1666,3 +1560,32 @@ describe('ObjectEventsProcessor', () => {
     });
   });
 });
+
+function checkPolygonCircleAreBuiltAndAddedToCanvas(polygon: any, polygonCircleType: MiscFabricGroupType)
+{
+  // Check that the polygon circles are built and added to canvas
+  expect(ActiveCanvas.canvas.add).toHaveBeenCalled();
+
+  const addedCirclesOnCanvas = jest
+    .spyOn(ActiveCanvas.canvas, 'add')
+    .mock.calls.map((obj) => obj[0] as FabricPolygonCircle);
+  expect(addedCirclesOnCanvas.length).toEqual(polygon.points.length);
+
+  addedCirclesOnCanvas.forEach((circle, index) => {
+    expect(circle.polygon).toBe(polygon);
+    expect(circle.type).toEqual(polygonCircleType);
+    expect(circle.groupType).toEqual(polygonCircleType);
+    expect(circle.left).toEqual(polygon.points[index].x);
+    expect(circle.top).toEqual(polygon.points[index].y);
+    expect(circle.originX).toEqual('center');
+    expect(circle.originY).toEqual('center');
+    expect(circle.radius).toEqual(5);
+    expect(circle.objectCaching).toEqual(false);
+    expect(circle.hasBorders).toEqual(false);
+    expect(circle.hasControls).toEqual(false);
+  });
+
+  expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+  // set active object the first point of polygon workspace
+  expect(ActiveCanvas.canvas.setActiveObject).toHaveBeenCalledWith(addedCirclesOnCanvas[0]);
+}

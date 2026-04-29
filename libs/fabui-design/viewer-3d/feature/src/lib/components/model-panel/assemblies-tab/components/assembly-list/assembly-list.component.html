@@ -8,7 +8,8 @@
         size="md"
         include-search
         include-clear
-        (inputChange)="onSearchChange($event)">
+        (inputChange)="onSearchChange($event)"
+      >
       </modus-wc-text-input>
     </div>
   }
@@ -34,11 +35,13 @@
         <fabui-assembly-list-item
           [assembly]="assembly"
           [isActive]="activeAssemblyId() === assembly.id"
-          [isFocused]="focusedIndex() === i"
+          [isHighlighted]="highlightedAssemblyId() === assembly.id"
           [disabled]="disabled()"
           (itemClicked)="assemblyClicked.emit($event)"
           (editRequested)="editRequested.emit($event)"
-          (deleteRequested)="deleteRequested.emit($event)">
+          (deleteRequested)="deleteRequested.emit($event)"
+          (openInFocusRequested)="openInFocusRequested.emit($event)"
+        >
         </fabui-assembly-list-item>
       }
     }

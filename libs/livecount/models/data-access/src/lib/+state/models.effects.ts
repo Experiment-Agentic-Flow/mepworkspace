@@ -2,16 +2,10 @@ import { Inject, Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import * as ModelsActions from './models.actions';
 import { ModelsService } from '../services/models.service';
-import { catchError, concatMap, delay, filter, map, switchMap, tap, withLatestFrom } from 'rxjs/operators';
-import { concat, merge, Observable, of } from 'rxjs';
-import { Model3D, Template } from '@hcworkspace/livecount/models/model';
-import {
-  ApplicationSettingsGroup,
-  ApplicationSettingsGroupService,
-} from '@hcworkspace/shared/platform/application-settings-group/data-access';
-import { MODELS_TEMPLATE_APP_SETTING_KEY } from './models.reducer';
-import { CustomerApi, LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
-import { ENVIRONMENT_APPLICATION_ID } from '@hcworkspace/shared/platform/tokens';
+import { catchError, concatMap, delay, filter, map, switchMap } from 'rxjs/operators';
+import { concat, forkJoin, merge, of } from 'rxjs';
+import { AddModelVersionDetails, ConnectFileVersion, Model3D } from '@hcworkspace/livecount/models/model';
+import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { MODEL3D_QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/models/tokens';
@@ -37,9 +31,6 @@ export class ModelsEffects {
   constructor(
     private actions$: Actions,
     private modelsService: ModelsService,
-    private applicationSettingsGroupService: ApplicationSettingsGroupService,
-    @Inject(ENVIRONMENT_APPLICATION_ID) private applicationId: string,
-    private readonly licenseApi: LicenseApi,
     private readonly estimatesApi: EstimatesApi,
     private readonly authenticateApi: AuthenticateApi,
     private readonly customerApi: CustomerApi,
@@ -63,12 +54,44 @@ export class ModelsEffects {
       ofType(ModelsActions.loadModels),
       switchMap((_action) => {
         return this.modelsService.loadModels(_action.estimateId, _action.includeFileDownloadURL).pipe(
-          map((models) => {
-            return ModelsActions.modelsLoaded({ models });
+          switchMap((models) => {
+            const modelsLoadedAction = of(ModelsActions.modelsLoaded({ models }));
+
+            if (!_action.checkNewVersionAvailability) {
+              return modelsLoadedAction;
+            }
+
+            if (!models.length) {
+              return concat(
+                modelsLoadedAction,
+                of(ModelsActions.checkVersionAvailability({ fileVersions: [] }))
+              );
+            }
+
+            const checks$ = models.map((model) => {
+              const resolvedConnectFileId = (
+                model.versions?.length
+                  ? model.versions.reduce((lowest, v) => (v.versionNumber < lowest.versionNumber ? v : lowest))
+                  : model.activeVersion
+              ).connectFileId;
+
+              return this.modelsService.getFileVersions(resolvedConnectFileId).pipe(
+                map((tcVersions) => ({ modelId: model.id, tcVersions })),
+                catchError(() => of(null))
+              );
+            });
+
+            return concat(
+              modelsLoadedAction,
+              forkJoin(checks$).pipe(
+                map((results) =>
+                  results.filter((r) => r != null && r.tcVersions.length > 1)
+                ),
+                map((fileVersions) => ModelsActions.checkVersionAvailability({ fileVersions }))
+              )
+            );
           }),
-          catchError((error) => {
-            return of(ModelsActions.modelsLoadError(error));
-          })
+          catchError((error) => of(ModelsActions.modelsLoadError(error)))
         );
       })
     )
@@ -135,32 +158,58 @@ export class ModelsEffects {
   );
 
   add3DModelAndTakeoffItems$ = createEffect(() =>
-  this.actions$.pipe(
-    ofType(ModelsActions.addModel),
-    concatMap((_action) => {
-      const model = _action.model;
-      return this.modelsService.addModel(model).pipe(
-        concatMap((addModelResponse) => {
-          const isSuccess = addModelResponse != null;
-          const addSuccessAction = ModelsActions.addModelSuccess({ isSuccess, model: addModelResponse });
-          
-          // If model already converted, clear progress after showing 100%
-          if (addModelResponse?.isModelConverted === true) {
-            return concat(
-              of(addSuccessAction),
-              of(ModelsActions.updateModelConversionInProgress({ percentage: undefined })).pipe(delay(50))
-            );
-          }
-          
-          return of(addSuccessAction);
-        }),
-        catchError((error) => {
-          return of(ModelsActions.addModelError(error));
-        })
-      );
-    })
-  )
-);
+    this.actions$.pipe(
+      ofType(ModelsActions.addModel),
+      concatMap((_action) => {
+        const model = _action.model;
+        return this.modelsService.addModel(model).pipe(
+          concatMap((addModelResponse) => {
+            const isSuccess = addModelResponse != null;
+            const addSuccessAction = ModelsActions.addModelSuccess({ isSuccess, model: addModelResponse });
+
+            // If model already converted, clear progress after showing 100%
+            if (addModelResponse?.activeVersion?.isModelConverted === true) {
+              return concat(
+                of(addSuccessAction),
+                of(ModelsActions.updateModelConversionInProgress({ percentage: undefined })).pipe(delay(50))
+              );
+            }
+
+            return of(addSuccessAction);
+          }),
+          catchError((error) => {
+            return of(ModelsActions.addModelError(error));
+          })
+        );
+      })
+    )
+  );
+
+  addModelVersion$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ModelsActions.addModelVersion),
+      concatMap((_action) => {
+        return this.modelsService.addModelVersion(_action.details).pipe(
+          concatMap((response) => {
+            const successAction = ModelsActions.addModelVersionSuccess({ model: response });
+
+            // If model already converted, clear progress after showing 100%
+            if (response?.activeVersion?.isModelConverted === true) {
+              return concat(
+                of(successAction),
+                of(ModelsActions.updateModelConversionInProgress({ percentage: undefined })).pipe(delay(50))
+              );
+            }
+
+            return of(successAction);
+          }),
+          catchError((error) => {
+            return of(ModelsActions.addModelVersionError(error));
+          })
+        );
+      })
+    )
+  );
 
   updateModels$ = createEffect(() =>
     this.actions$.pipe(
@@ -171,106 +220,54 @@ export class ModelsEffects {
             if (isSuccess) {
               return ModelsActions.updateModelsSuccess({ update3DModelsRequest: _action.update3DModelsRequest });
             }
+            return ModelsActions.updateModelsError({ error: 'Update models request returned false' });
           }),
           catchError((error) => {
-            return of(ModelsActions.updateModelsError(error));
+            return of(ModelsActions.updateModelsError({ error }));
           })
         );
       })
     )
   );
 
-  private readonly templateGroupKey$: Observable<string> = this.licenseApi.licenseAccountId$.pipe(
-    filter((customerId) => Boolean(customerId)),
-    map((customerId) => `${customerId}.${this.applicationId}.${MODELS_TEMPLATE_APP_SETTING_KEY}`)
-  );
-
-  saveTemplate$ = createEffect(() =>
+  updateModelVersionField$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ModelsActions.saveTemplate),
-      withLatestFrom(this.templateGroupKey$),
-      switchMap(([action, groupKey]) =>
-        this.applicationSettingsGroupService
-          .saveApplicationSettingsGroup(groupKey, mapTemplateToSettingsGroup(action.template))
-          .pipe(
-            map((response) => ModelsActions.saveTemplateSuccess({ template: mapSettingsGroupToTemplate(response) })),
-            catchError(() => of(ModelsActions.saveTemplateFailure({ template: action.template })))
-          )
-      )
-    )
-  );
-
-  deleteTemplate$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(ModelsActions.deleteTemplate),
-      withLatestFrom(this.templateGroupKey$),
-      concatMap(([action, groupKey]) =>
-        this.applicationSettingsGroupService.deleteApplicationSettingById(groupKey, action.template.id).pipe(
-          map((response) => {
-            if (response) {
-              return ModelsActions.deleteTemplateSuccess({ template: action.template });
+      ofType(ModelsActions.updateModelVersionField),
+      concatMap((_action) => {
+        return this.modelsService.updateModelVersion(_action.request).pipe(
+          map((isSuccess) => {
+            if (isSuccess) {
+              return ModelsActions.updateModelFieldSuccess({
+                request: _action.request,
+              });
             }
-            return ModelsActions.deleteTemplateFailure({ template: action.template });
+            return ModelsActions.updateModelFieldError({
+              error: 'Update model active version request returned false',
+            });
           }),
-          catchError(() => of(ModelsActions.deleteTemplateFailure({ template: action.template })))
-        )
-      )
-    )
-  );
-
-  updateTemplate$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(ModelsActions.updateTemplate),
-      withLatestFrom(this.templateGroupKey$),
-      concatMap(([action, groupKey]) => {
-        const templateValue = mapTemplateToSettingsGroup(action.template).value;
-
-        return this.applicationSettingsGroupService
-          .updateApplicationSettingById(groupKey, action.template.id, 'Value', templateValue)
-          .pipe(
-            map((response) =>
-              ModelsActions.updateTemplateSuccess({
-                template: mapSettingsGroupToTemplate(response),
-              })
-            ),
-            catchError(() => of(ModelsActions.updateTemplateFailure({ template: action.template })))
-          );
+          catchError((error) => {
+            return of(ModelsActions.updateModelFieldError({ error }));
+          })
+        );
       })
     )
   );
 
-  getAllTemplates$ = createEffect(() =>
+  /**
+   * On any model conversion failure, reload models from the server to get
+   * the authoritative state. For versioned models the backend reverts the
+   * failed version; for new models the backend never persisted it.
+   */
+  reloadModelsOnConversionFailure$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ModelsActions.getAllTemplates),
-      withLatestFrom(this.templateGroupKey$),
-      switchMap(([_, groupKey]) => this.applicationSettingsGroupService.getAllApplicationSettingsGroups(groupKey)),
-      map((response) => ModelsActions.getAllTemplatesSuccess({ templates: response.map(mapSettingsGroupToTemplate) }))
+      ofType(ModelsActions.handleModelConversionFailure),
+      map(() =>
+        ModelsActions.loadModels({
+          estimateId: this.estimatesApi.selectedEstimateId(),
+          includeFileDownloadURL: false,
+          checkNewVersionAvailability: false,
+        })
+      )
     )
   );
 }
-
-//#region Helper Functions
-export function mapSettingsGroupToTemplate(settingsGroup: ApplicationSettingsGroup): Template {
-  return {
-    id: settingsGroup.id,
-    name: settingsGroup.settingName,
-    itemTypes: settingsGroup.value.itemTypes,
-    modelProperties: settingsGroup.value.modelProperties,
-    quantityMappings: settingsGroup.value.quantityMappings,
-    groupProperties: settingsGroup.value.groupProperties,
-  };
-}
-
-export function mapTemplateToSettingsGroup(template: Template): ApplicationSettingsGroup {
-  return {
-    id: template.id,
-    settingName: template.name,
-    value: {
-      itemTypes: template.itemTypes,
-      modelProperties: template.modelProperties,
-      quantityMappings: template.quantityMappings,
-      groupProperties: template.groupProperties,
-    },
-  };
-}
-//#endregion

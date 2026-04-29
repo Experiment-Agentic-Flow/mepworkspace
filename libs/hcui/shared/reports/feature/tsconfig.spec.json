@@ -6,8 +6,9 @@
     "target": "ES2022",
     "useDefineForClassFields": false,
     "esModuleInterop": true,
-    "lib": ["es2018", "dom", "esnext.intl", "esnext"]
+    "lib": ["es2018", "dom", "esnext.intl", "esnext"],
+    "isolatedModules": true
   },
   "files": ["src/test.ts"],
-  "include": ["**/*.spec.ts", "**/*.test.ts", "**/*.d.ts"]
+  "include": ["**/*.spec.ts", "**/*.test.ts", "**/*.d.ts", "../../../closeout/feature/src/lib/guards/reports.guard.spec.ts"]
 }

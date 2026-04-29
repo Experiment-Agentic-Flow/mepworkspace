@@ -12,6 +12,7 @@
  */
 
 import {
+  ChangeDetectionStrategy,
   Component,
   computed,
   effect,
@@ -35,6 +36,7 @@ import {
   ModusWcChipComponent,
   ModusWcInputLabelComponent,
 } from '@hcworkspace/fabui-design/ui-components';
+import { extractModusValue } from '@hcworkspace/fabui-design/shared/util';
 import {
   AssemblyFacade,
   AssemblyPanelType,
@@ -46,6 +48,11 @@ import {
   AssemblyCreateRequest,
   getNextAssemblyColor,
 } from '@hcworkspace/fabui-design/shared/data-access';
+
+interface AssemblyAutocompleteItem {
+  value?: string;
+  label?: string;
+}
 
 @Component({
   selector: 'fabui-assembly-panel',
@@ -65,6 +72,7 @@ import {
   ],
   templateUrl: './assembly-panel.component.html',
   styleUrl: './assembly-panel.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AssemblyPanelComponent implements OnInit, OnDestroy {
   private assemblyFacade = inject(AssemblyFacade);
@@ -175,30 +183,24 @@ export class AssemblyPanelComponent implements OnInit, OnDestroy {
       .pipe(takeUntilDestroyed())
       .subscribe((ids) => this.selectedElementIds.set(ids));
 
-    this.assemblyFacade.currentPreview$
-      .pipe(takeUntilDestroyed())
-      .subscribe((preview) => {
-        this.currentPreview.set(preview);
-        if (preview?.suggestedName) {
-          this.initFromAssemblyName(preview.suggestedName);
-        }
-      });
+    this.assemblyFacade.currentPreview$.pipe(takeUntilDestroyed()).subscribe((preview) => {
+      this.currentPreview.set(preview);
+      if (preview?.suggestedName) {
+        this.initFromAssemblyName(preview.suggestedName);
+      }
+    });
 
-    this.assemblyFacade.loading$
-      .pipe(takeUntilDestroyed())
-      .subscribe((loading) => this.loading.set(loading));
+    this.assemblyFacade.loading$.pipe(takeUntilDestroyed()).subscribe((loading) => this.loading.set(loading));
 
     this.assemblyFacade.previewLoading$
       .pipe(takeUntilDestroyed())
       .subscribe((loading) => this.previewLoading.set(loading));
 
     // Listen for create success
-    this.assemblyFacade.createAssemblySuccess$
-      .pipe(takeUntilDestroyed())
-      .subscribe(() => {
-        this.resetCreateForm();
-        this.activeTab.set('list');
-      });
+    this.assemblyFacade.createAssemblySuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.resetCreateForm();
+      this.activeTab.set('list');
+    });
   }
 
   ngOnInit(): void {
@@ -265,14 +267,14 @@ export class AssemblyPanelComponent implements OnInit, OnDestroy {
   // ASSEMBLY CREATION
   // ============================================
 
-  onPrefixInputChange(event: any): void {
-    const value = event?.detail?.target?.value ?? event?.target?.value ?? '';
+  onPrefixInputChange(event: CustomEvent<string> | Event): void {
+    const value = extractModusValue(event);
     this.prefix.set(value);
     this.userSetNumber = false; // reset so auto-increment kicks in
     this.assemblyFacade.setAssemblyName(this.assemblyName());
   }
 
-  onPrefixItemSelect(event: any): void {
+  onPrefixItemSelect(event: CustomEvent<AssemblyAutocompleteItem> | AssemblyAutocompleteItem): void {
     const item = event?.detail ?? event;
     const value = item?.value ?? item?.label ?? '';
     this.prefix.set(value);
@@ -280,8 +282,8 @@ export class AssemblyPanelComponent implements OnInit, OnDestroy {
     this.assemblyFacade.setAssemblyName(this.assemblyName());
   }
 
-  onNumberChange(event: any): void {
-    const raw = event?.target?.value ?? event?.detail?.target?.value ?? '';
+  onNumberChange(event: CustomEvent<string> | Event): void {
+    const raw = extractModusValue(event);
     this.numberSuffix.set(raw);
     this.userSetNumber = true;
     this.assemblyFacade.setAssemblyName(this.assemblyName());
@@ -376,7 +378,7 @@ export class AssemblyPanelComponent implements OnInit, OnDestroy {
     const inches = mm / 25.4;
     const feet = Math.floor(inches / 12);
     const remainingInches = Math.round(inches % 12);
-    
+
     if (feet > 0) {
       return `${feet}' ${remainingInches}"`;
     }
@@ -428,4 +430,3 @@ export class AssemblyPanelComponent implements OnInit, OnDestroy {
     return { next: maxNumber + 1, padding: detectedPadding };
   }
 }
-

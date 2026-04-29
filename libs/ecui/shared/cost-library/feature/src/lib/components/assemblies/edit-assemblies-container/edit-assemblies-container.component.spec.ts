@@ -69,7 +69,7 @@ describe(EditAssembliesContainerComponent.name, () => {
     deleteAssembly(assembly: any) {
       return;
     },
-    deleteAssemblyMemberById(id: any){
+    deleteAssemblyMemberById(id: any) {
       return;
     }
   };
@@ -82,7 +82,9 @@ describe(EditAssembliesContainerComponent.name, () => {
 
   const routerStub = <any>{
     navigate() {},
-    get queryParams() { return of({ isNotFound: false }) },
+    get queryParams() {
+      return of({ isNotFound: false })
+    },
   };
 
   beforeEach(async() => {
@@ -92,7 +94,7 @@ describe(EditAssembliesContainerComponent.name, () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         HttpClientModule,
@@ -210,7 +212,7 @@ describe(EditAssembliesContainerComponent.name, () => {
     // else part
     wbsHierarchy = WbsHierarchy.createSimpleHierarchy("Test 1", 2);
     component.library.wbsHierarchies.push(wbsHierarchy);
-    
+
     expect(component.selectedFlatWbsTypes.length).toBe(0);
 
     component.library.wbsHierarchies = undefined;
@@ -311,7 +313,7 @@ describe(EditAssembliesContainerComponent.name, () => {
     component.assemblyMember.formulaMetaData = new FormulaMetaData();
     component.assemblyMember.formulaMetaData.hasDefinitionError = true;
     component.assemblyMember.formulaMetaData.variablesUsed = ["old"];
-    component.assemblyMember.formulaDefinition =  'old * 2';
+    component.assemblyMember.formulaDefinition = 'old * 2';
 
     component.assemblyMembers = [component.assemblyMember];
     component.assembly.formulaMetaData = new FormulaMetaData();
@@ -322,7 +324,7 @@ describe(EditAssembliesContainerComponent.name, () => {
 
     component.assemblyMembers = [component.assemblyMember];
     component.assembly.formulaMetaData = new FormulaMetaData();
-    component.assembly.formulaMetaData.variablesUsed = ["old"];    
+    component.assembly.formulaMetaData.variablesUsed = ["old"];
     component.onChangedVariable({ fieldName: FieldPath.nameof<Variable>('name'), oldValue: 'old', newValue: 'variable' });
     expect(component.assemblyVariable.name).toBe('variable');
   });
@@ -411,7 +413,7 @@ describe(EditAssembliesContainerComponent.name, () => {
     assembly.formulaDefinition = '10 * 2';
     assembly.formulaMetaData = new FormulaMetaData();
     assembly.variables = undefined;
-    
+
     component.setAssembly = assembly;
     expect(component.assembly).toBeDefined();
 
@@ -471,10 +473,10 @@ describe(EditAssembliesContainerComponent.name, () => {
     //expect(component.membersColumnHeadersLogic.rows.length).toBe(0);
 
     component.assembly = assembly;
-    expect(component.assemblyData).toBe(assembly);
+    expect(component.assemblyToEdit).toBe(assembly);
 
     component.assembly = undefined;
-    expect(component.assemblyData).toBe(undefined);
+    expect(component.assemblyToEdit).toBe(undefined);
   });
 
   it('else part with showAssemblyMemberDeleteConfirmModal', () => {
@@ -575,7 +577,7 @@ describe(EditAssembliesContainerComponent.name, () => {
     component.assemblyVariableDeleteConfirmOk();
     expect(component.assemblyVariable).toBeUndefined();
     //expect(component.variablesColumnHeadersLogic.rows.length).toBe(0);
-/*
+    /*
     const variable1 = new Variable();
     variable1.id = '1';
     variable1.name = 'name';
@@ -654,7 +656,7 @@ describe(EditAssembliesContainerComponent.name, () => {
     component.assemblyMember = member;
     component.assembly.members = [member, member1];
     component.assemblyMembers = [member, member1];
-    
+
     component.moreMenuItemSelectedOnMember({ row: member1, menuItem: MoreKeys.Duplicate });
 
     component.moreMenuItemSelectedOnMember({ row: member1, menuItem: MoreKeys.Delete });
@@ -781,7 +783,7 @@ describe(EditAssembliesContainerComponent.name, () => {
 
   //TODO: fix it
   it('should validate error', () => {
-    spyOnProperty(assembliesFacadeStub, 'createAssemblyError$').and.returnValue(of(undefined));    
+    spyOnProperty(assembliesFacadeStub, 'createAssemblyError$').and.returnValue(of(undefined));
     component.ngOnInit();
     expect(component.showSnackbar).toBeTruthy();
   })
@@ -808,7 +810,7 @@ describe(EditAssembliesContainerComponent.name, () => {
     expect(component.selectedVariableRow).toBeDefined();
   });
 
-  it('should remove deleted wbses', () => {  
+  it('should remove deleted wbses', () => {
     component.removeWbsHierarchyIds = undefined;
 
     let wbsItem = new WbsItem();
@@ -864,14 +866,14 @@ describe(EditAssembliesContainerComponent.name, () => {
     component.assemblyMemberDeleteConfirmOk();
     expect(component.assemblyMembers.length).toEqual(1)
   })
-  
+
   it('should initialize Assembly Members', () => {
 
     component.assemblyMembers = undefined;
     component.doAssemblyValidate(new Assembly());
     component.assembly = undefined;
     component.initializeAssemblyMembers();
-    
+
     component.assembly = new Assembly();
     component.assembly.id = '1234';
     component.assembly.formulaMetaData = new FormulaMetaData();

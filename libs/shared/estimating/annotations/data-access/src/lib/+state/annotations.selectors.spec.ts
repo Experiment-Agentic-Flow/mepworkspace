@@ -53,11 +53,8 @@ describe('AnnotationsSelectors', () => {
           drawingId: '',
           correlationId: '',
         },
-        currentDrawingCompareMatrix: null,
         isEstimatingFilteringEnabled: false,
         currentAdderOrElevationValue: 37.25,
-        isAutoAlignComplete: false,
-        isDrawingAlignError: false,
         promptDeleteLinkedGroupId: '',
         filterTakeoffIds: [],
         baseFilters: {} as AnnotationFilterState,
@@ -118,20 +115,6 @@ describe('AnnotationsSelectors', () => {
     it('should return isAnnotationGroupDeleted value', () => {
       const result = annotationsSelectors.getIsAnnotationGroupDeleted(state);
       expect(result).toBe(true);
-    });
-  });
-
-  describe('getDrawingCompareMatrix', () => {
-    it('should return current drawing compare matrix value', () => {
-      state = {
-        [ANNOTATIONS_FEATURE_KEY]: {
-          ...state[ANNOTATIONS_FEATURE_KEY],
-          currentDrawingCompareMatrix: { a: 1, b: 2, c: 4, d: 5, tx: 3, ty: 6 },
-        },
-      };
-
-      const result = annotationsSelectors.getDrawingCompareMatrix(state);
-      expect(result).toEqual({ a: 1, b: 2, c: 4, d: 5, tx: 3, ty: 6 });
     });
   });
 
@@ -1456,20 +1439,6 @@ describe('AnnotationsSelectors', () => {
 
       const result = annotationsSelectors.getSelectedAnnotationSegmentDetails(state);
       expect(result).toBeUndefined();
-    });
-  });
-
-  describe('getIsAutoAlignComplete', () => {
-    it('should return getIsAutoAlignComplete value', () => {
-      const result = annotationsSelectors.getIsAutoAlignComplete(state);
-      expect(result).toBe(false);
-    });
-  });
-
-  describe('getIsDrawingAlignError', () => {
-    it('should return isDrawingAlignError value', () => {
-      const result = annotationsSelectors.getIsDrawingAlignError(state);
-      expect(result).toBe(false);
     });
   });
 

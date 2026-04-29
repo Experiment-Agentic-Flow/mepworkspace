@@ -8,10 +8,7 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
-import {
-  CanvasManager,
-  SharedGraphicalTakeoffFacade,
-} from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { map, Subject } from 'rxjs';
 
 @Injectable({
@@ -27,8 +24,7 @@ export class LinkedViewService implements OnDestroy {
 
   constructor(
     private annotationsFacade: AnnotationsFacade,
-    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
-    private canvasManager: CanvasManager
+    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
   ) {
     effect(() => {
       if (this.sharedGraphicalTakeoffFacade.canvasTool()?.name !== AnnotationGroupType.linkedView) {
@@ -37,43 +33,22 @@ export class LinkedViewService implements OnDestroy {
     });
   }
 
-  setCurrentStep() {
-    const canvasTool = this.sharedGraphicalTakeoffFacade.canvasTool();
-    if (canvasTool?.name !== AnnotationGroupType.linkedView) {
-      return;
-    }
-
-    let currentStep = canvasTool.currentStep;
-    if (!currentStep || currentStep === LinkedViewStep.notStarted) {
-      currentStep = LinkedViewStep.started;
-    } else if (currentStep === LinkedViewStep.started) {
-      currentStep = LinkedViewStep.firstLinkAdded;
-    } else if (currentStep === LinkedViewStep.firstLinkAdded) {
-      currentStep = LinkedViewStep.secondLinkAdded;
-    } else {
-      currentStep = LinkedViewStep.notStarted;
-    }
-
-    this.sharedGraphicalTakeoffFacade.setCanvasTool({ ...canvasTool, currentStep }, false);
-  }
-
   linkAdded(linkedViewAnnotationGroup: LinkedViewAnnotationGroup, viewport: TransformMatrix) {
-    this.temporaryLinks.push({ linkedViewAnnotationGroup, viewport });
-    this.setCurrentStep();
-
     const canvasTool = this.sharedGraphicalTakeoffFacade.canvasTool();
     if (canvasTool?.name !== AnnotationGroupType.linkedView) {
       return;
     }
 
-    const currentStep = canvasTool.currentStep;
-    if (currentStep === LinkedViewStep.firstLinkAdded) {
-      this.canvasManager.pauseActiveTool();
-    }
+    this.temporaryLinks.push({ linkedViewAnnotationGroup, viewport });
 
-    if (currentStep === LinkedViewStep.secondLinkAdded) {
+    if (canvasTool.currentStep === LinkedViewStep.addingFirstLink) {
+      this.sharedGraphicalTakeoffFacade.setCanvasTool(
+        { ...canvasTool, currentStep: LinkedViewStep.addingSecondLink },
+        false
+      );
+    } else {
       this.saveLinkedView();
-      this.canvasManager.endRun(false);
+      this.sharedGraphicalTakeoffFacade.endRun();
     }
   }
 
@@ -88,26 +63,15 @@ export class LinkedViewService implements OnDestroy {
     this.sharedGraphicalTakeoffFacade.setCanvasTool(
       {
         name: AnnotationGroupType.linkedView,
-        paused: false,
-        currentStep: LinkedViewStep.started,
+        currentStep: LinkedViewStep.addingFirstLink,
       },
       false
     );
   }
 
-  cancel() {
-    this.temporaryLinks = [];
-    this.sharedGraphicalTakeoffFacade.cancelRun(false);
-  }
-
   isLinkingInProgress(): boolean {
     const canvasTool = this.sharedGraphicalTakeoffFacade.canvasTool();
-    if (canvasTool?.name !== AnnotationGroupType.linkedView) {
-      return false;
-    }
-
-    const currentStep = canvasTool.currentStep;
-    return currentStep === LinkedViewStep.started || currentStep === LinkedViewStep.firstLinkAdded;
+    return canvasTool?.name === AnnotationGroupType.linkedView;
   }
 
   saveLinkedView() {

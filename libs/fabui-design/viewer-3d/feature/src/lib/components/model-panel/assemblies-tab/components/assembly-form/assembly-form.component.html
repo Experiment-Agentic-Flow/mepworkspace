@@ -12,7 +12,8 @@
           debounce-ms="0"
           [items]="autocompleteItems()"
           (inputChange)="onPrefixInputChange($event)"
-          (itemSelect)="onPrefixItemSelect($event)">
+          (itemSelect)="onPrefixItemSelect($event)"
+        >
         </modus-wc-autocomplete>
       </div>
 
@@ -23,40 +24,25 @@
           placeholder="001"
           size="md"
           [disabled]="!canCreate()"
-          (inputChange)="onNumberChange($event)">
+          (inputChange)="onNumberChange($event)"
+        >
         </modus-wc-text-input>
       </div>
     </div>
     <!-- Preview of full name -->
     @if (prefix() && numberSuffix()) {
       <div class="name-preview">
-        <modus-wc-chip
-          [label]="assembledName()"
-          variant="outlined"
-          size="sm">
+        <modus-wc-chip [label]="assembledName()" variant="outlined" size="sm">
           <modus-wc-icon name="label" decorative size="xs"></modus-wc-icon>
         </modus-wc-chip>
       </div>
     }
-  </div>
-
-  <!-- Domain Selection -->
-  <div class="form-group">
-    <modus-wc-input-label label-text="Domain" size="md"></modus-wc-input-label>
-    <div class="domain-buttons">
-      @for (option of domainOptions; track option.value) {
-        <modus-wc-button
-          type="button"
-          [variant]="selectedDomain() === option.value ? 'fill' : 'outlined'"
-          color="primary"
-          size="md"
-          custom-class="domain-btn"
-          [disabled]="!canCreate()"
-          (buttonClick)="onDomainSelect(option.value)">
-          {{ option.label }}
-        </modus-wc-button>
-      }
-    </div>
+    @if (nameValidationError(); as error) {
+      <div class="validation-error">
+        <modus-wc-icon name="warning" decorative size="xs"></modus-wc-icon>
+        <span>{{ error }}</span>
+      </div>
+    }
   </div>
 
   <!-- Work Package (Optional) -->
@@ -68,30 +54,15 @@
         [options]="workPackageOptions()"
         size="md"
         [disabled]="!canCreate()"
-        (inputChange)="onWorkPackageChange($event)">
+        (inputChange)="onWorkPackageChange($event)"
+      >
       </modus-wc-select>
     </div>
   }
 
-  <!-- Color Preview -->
-  <div class="form-group color-preview-group">
-    <modus-wc-input-label label-text="Assembly Color" size="md"></modus-wc-input-label>
-    <div class="color-preview">
-      <div
-        class="color-swatch"
-        [style.background-color]="effectiveColor()">
-      </div>
-      <span class="color-label">{{ isEditMode() ? 'Current color' : 'Auto-assigned' }}</span>
-    </div>
-  </div>
-
   <!-- Action Buttons -->
   <div class="form-actions">
-    <modus-wc-button
-      variant="outlined"
-      color="secondary"
-      size="md"
-      (buttonClick)="cancelRequested.emit()">
+    <modus-wc-button variant="outlined" color="secondary" size="md" (buttonClick)="cancelRequested.emit()">
       Cancel
     </modus-wc-button>
     <modus-wc-button
@@ -99,7 +70,8 @@
       color="primary"
       size="md"
       [disabled]="!isFormValid() || loading()"
-      (buttonClick)="onSubmit()">
+      (buttonClick)="onSubmit()"
+    >
       @if (loading()) {
         <modus-wc-icon name="sync" decorative size="md" class="spinning"></modus-wc-icon>
         {{ isEditMode() ? 'Saving...' : 'Creating...' }}

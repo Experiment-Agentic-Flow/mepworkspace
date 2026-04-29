@@ -1,6 +1,7 @@
 import { ApplicationRef, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
+import { LinePatternType, Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import {
   ActionType,
@@ -11,20 +12,23 @@ import {
   CalibrationKnownLength,
   CircleStyle,
   ImageName,
+  LengthTakeoffAnnotation,
+  LengthTakeoffAnnotationGroup,
   OriginalImageConfig,
   RevisedImageConfig,
   SCALE_TO_BE_CALIBRATED_ID,
   WorkspaceDetailScale,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
-import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { ManualAlignStep } from '@hcworkspace/shared/estimating/drawing-compare/model';
 import { getDefaultScale, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
-import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import {
+  SharedGraphicalTakeoffFeatures,
+  TakeoffInProgress,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   CanvasTool,
   CanvasToolSource,
@@ -56,10 +60,8 @@ import ActiveUser from './+state/active-user';
 import { CanvasManager } from './canvas-manager';
 import Config from './config/config';
 import Constants, { REVIEW_COLOR } from './config/constants';
-import { AnnotationMergeProcessor } from './core/annotation-merge.processor';
 import { AnnotationObjectLoader } from './core/annotation-object.loader';
 import { AnnotationSaveProcessor } from './core/annotation-save-processor';
-import { AnnotationSplitProcessor } from './core/annotation-split.processor';
 import Calculate from './core/calculate';
 import { CanvasBackgroundManager } from './core/canvas-background.manager';
 import Connection from './core/connection';
@@ -75,8 +77,11 @@ import { PolarUtils } from './core/utilities.polar';
 import WorkspaceUtil from './core/utilities.workspace';
 import CursorEventsHandler from './events/cursor-events.handler';
 import { KeyboardEventsHandler } from './events/keyboard-events.handler';
+import { ManualAlignKeyboardEventsHandler } from './events/manual-align-keyboard-events.handler';
 import ObjectEventsHandler from './events/object-events.handler';
 import PanZoomEventsHandler from './events/pan-zoom-events.handler';
+import { TouchEventsHandler } from './events/touch-events.handler';
+import { TouchPanZoomEventsHandler } from './events/touch-pan-zoom-events.handler';
 import { FabricExtensionsService } from './extensions/fabric.extensions.service';
 import { CanvasToolHandlersProvider } from './tools/canvas-tool-handlers.provider';
 import { CanvasToolHandler } from './tools/tool.handler';
@@ -84,12 +89,11 @@ import { CanvasToolsHandler } from './tools/tools.handler';
 import { RequestUtils } from './utils/request-utils';
 
 describe('CanvasManager', () => {
-  let annotationMergeProcessor: AnnotationMergeProcessor;
   let annotationObjectInfo: AnnotationObjectInfo;
   let annotationObjectLoader: AnnotationObjectLoader;
   let annotationsApi: AnnotationsApi;
   let annotationSaveProcessor: AnnotationSaveProcessor;
-  let annotationSplitProcessor: AnnotationSplitProcessor;
+  let annotationStylesApi: AnnotationStylesApi;
   let calculate: Calculate;
   let canvasBackgroundManager: CanvasBackgroundManager;
   let canvasToolHandlersProvider: CanvasToolHandlersProvider;
@@ -103,12 +107,16 @@ describe('CanvasManager', () => {
   let fabricAnnotationConverter: FabricAnnotationConverter;
   let fabricExtensionsService: FabricExtensionsService;
   let keyboardEventsHandler: KeyboardEventsHandler;
+  let manualAlignKeyboardEventsHandler: ManualAlignKeyboardEventsHandler;
   let objectEventsHandler: ObjectEventsHandler;
   let objectFactory: ObjectFactory;
   let panZoomEventsHandler: PanZoomEventsHandler;
   let patternUtils: PatternUtils;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
+  let sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures;
   let sharedUserCompanySettingsApi: SharedUserCompanySettingsApi;
+  let touchEventsHandler: TouchEventsHandler;
+  let touchPanZoomEventsHandler: TouchPanZoomEventsHandler;
   let translocoService: TranslocoService;
   let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
@@ -121,14 +129,12 @@ describe('CanvasManager', () => {
       resetCurrentAnnotationGroup: jest.fn().mockName('resetCurrentAnnotationGroup'),
     });
 
-    annotationMergeProcessor = MockService(AnnotationMergeProcessor);
-    spyOnAllFunctions(annotationMergeProcessor);
-
     annotationObjectInfo = MockService(AnnotationObjectInfo);
     spyOnAllFunctions(annotationObjectInfo);
 
-    annotationSplitProcessor = MockService(AnnotationSplitProcessor);
-    spyOnAllFunctions(annotationSplitProcessor);
+    annotationStylesApi = MockService(AnnotationStylesApi, {
+      activeStyle: signal({ lineColor: 'pink', highlighterColor: 'yellow' } as Style),
+    });
 
     canvasToolsHandler = MockService(CanvasToolsHandler);
     spyOnAllFunctions(canvasToolsHandler);
@@ -178,6 +184,9 @@ describe('CanvasManager', () => {
     keyboardEventsHandler = MockService(KeyboardEventsHandler);
     spyOnAllFunctions(keyboardEventsHandler);
 
+    manualAlignKeyboardEventsHandler = MockService(ManualAlignKeyboardEventsHandler);
+    spyOnAllFunctions(manualAlignKeyboardEventsHandler);
+
     objectEventsHandler = MockService(ObjectEventsHandler);
     spyOnAllFunctions(objectEventsHandler);
 
@@ -190,6 +199,7 @@ describe('CanvasManager', () => {
     patternUtils = MockService(PatternUtils);
     spyOnAllFunctions(patternUtils);
 
+    const isInitializedCanvasManager = signal(false);
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       get canvasMode() {
         return signal(MODES.select);
@@ -200,6 +210,7 @@ describe('CanvasManager', () => {
       get loadedDrawingId() {
         return signal('drawing-id-1');
       },
+      loadedDrawingId$: of('drawing-id-1'),
       get loadedDrawingScale() {
         return signal({ scaleType: ScaleType.Imperial } as Scale);
       },
@@ -218,12 +229,20 @@ describe('CanvasManager', () => {
       get pointText() {
         return signal(false);
       },
+      isInitializedCanvasManager,
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
     (sharedGraphicalTakeoffFacade.waitDrawingLoadedForAnnotations as jest.Mock).mockImplementation(() => {
       return new Promise<boolean>((resolve) => {
         resolve(true);
       });
+    });
+    jest.spyOn(sharedGraphicalTakeoffFacade, 'toggleIsInitializedCanvasManager').mockImplementation((initialized) => {
+      isInitializedCanvasManager.set(initialized);
+    });
+
+    sharedGraphicalTakeoffFeatures = MockService(SharedGraphicalTakeoffFeatures, {
+      touch: signal(false),
     });
 
     utilities = MockService(Utilities);
@@ -274,7 +293,7 @@ describe('CanvasManager', () => {
     jest.spyOn(ActiveCanvas, 'setOverlayImageAsync').mockReturnValue(Promise.resolve());
     jest.spyOn(ActiveCanvas, 'setCanvasTextureSize');
     jest.spyOn(ActiveCanvas, 'removeImageColorFilters');
-    jest.spyOn(ActiveCanvas, 'applyColorToImage');
+    jest.spyOn(ActiveCanvas, 'applyColorToImage').mockImplementation(jest.fn());
     jest.spyOn(ActiveCanvas, 'applyOverlayImageOptions').mockReturnValue(undefined);
     jest.spyOn(ActiveCanvas, 'resetTransform');
     jest.spyOn(ActiveCanvas, 'invertTransformMatrix');
@@ -324,12 +343,11 @@ describe('CanvasManager', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        { provide: AnnotationMergeProcessor, useValue: annotationMergeProcessor },
         { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
         { provide: AnnotationObjectLoader, useValue: annotationObjectLoader },
         { provide: AnnotationsApi, useValue: annotationsApi },
         { provide: AnnotationSaveProcessor, useValue: annotationSaveProcessor },
-        { provide: AnnotationSplitProcessor, useValue: annotationSplitProcessor },
+        { provide: AnnotationStylesApi, useValue: annotationStylesApi },
         { provide: Calculate, useValue: calculate },
         { provide: CanvasBackgroundManager, useValue: canvasBackgroundManager },
         { provide: CanvasToolHandlersProvider, useValue: canvasToolHandlersProvider },
@@ -337,25 +355,26 @@ describe('CanvasManager', () => {
         { provide: Connection, useValue: connection },
         { provide: CursorEventsHandler, useValue: cursorEventsHandler },
         { provide: Decoration, useValue: decoration },
+        { provide: MepDialogService, useValue: dialogService },
         { provide: DrawingCompareProcessor, useValue: drawingCompareProcessor },
         { provide: DrawingsApi, useValue: drawingsApi },
         { provide: FabricAnnotationConverter, useValue: fabricAnnotationConverter },
         { provide: FabricExtensionsService, useValue: fabricExtensionsService },
         { provide: KeyboardEventsHandler, useValue: keyboardEventsHandler },
-        { provide: MepDialogService, useValue: dialogService },
+        { provide: ManualAlignKeyboardEventsHandler, useValue: manualAlignKeyboardEventsHandler },
         { provide: ObjectEventsHandler, useValue: objectEventsHandler },
         { provide: ObjectFactory, useValue: objectFactory },
         { provide: PanZoomEventsHandler, useValue: panZoomEventsHandler },
         { provide: PatternUtils, useValue: patternUtils },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
+        { provide: SharedGraphicalTakeoffFeatures, useValue: sharedGraphicalTakeoffFeatures },
         { provide: SharedUserCompanySettingsApi, useValue: sharedUserCompanySettingsApi },
+        { provide: TouchEventsHandler, useValue: touchEventsHandler },
+        { provide: TouchPanZoomEventsHandler, useValue: touchPanZoomEventsHandler },
         { provide: TranslocoService, useValue: translocoService },
         { provide: Utilities, useValue: utilities },
         { provide: WorkspaceUtil, useValue: workspaceUtil },
         // using actual implementation of RequestUtils
-
-        // injected by tool classes (which are not mocked) with injector
-        { provide: AutocountApi, useValue: {} },
       ],
     });
   });
@@ -491,6 +510,69 @@ describe('CanvasManager', () => {
       await TestBed.inject(ApplicationRef).whenStable(); // effect is executed after microtask
       expect(decoration.bindObjectDecorations).toHaveBeenCalledWith(objects, scale);
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+    });
+
+    it('should enable drawing mode on foreground canvas for pen and freehand highlighter', async () => {
+      const canvasTool = signal<CanvasTool>(undefined);
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(canvasTool);
+
+      const canvasMode = signal<MODES>(MODES.select);
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasMode').mockImplementation(canvasMode);
+
+      const canvasManager = TestBed.inject(CanvasManager);
+      canvasManager.init(initOptions);
+
+      await TestBed.inject(ApplicationRef).whenStable(); // effect is executed after microtask
+      expect(ActiveCanvas.foregroundCanvas.isDrawingMode).toBeFalsy();
+
+      canvasTool.set({ name: AnnotationGroupType.pen });
+      await TestBed.inject(ApplicationRef).whenStable(); // effect is executed after microtask
+      expect(ActiveCanvas.foregroundCanvas.isDrawingMode).toBeTruthy();
+
+      canvasMode.set(MODES.pan);
+      await TestBed.inject(ApplicationRef).whenStable(); // effect is executed after microtask
+      expect(ActiveCanvas.foregroundCanvas.isDrawingMode).toBeFalsy();
+
+      canvasTool.set({ name: AnnotationGroupType.freehandHighlighter });
+      await TestBed.inject(ApplicationRef).whenStable(); // effect is executed after microtask
+      expect(ActiveCanvas.foregroundCanvas.isDrawingMode).toBeFalsy();
+
+      canvasMode.set(MODES.select);
+      await TestBed.inject(ApplicationRef).whenStable(); // effect is executed after microtask
+      expect(ActiveCanvas.foregroundCanvas.isDrawingMode).toBeTruthy();
+
+      canvasTool.set({ name: AnnotationGroupType.note });
+      await TestBed.inject(ApplicationRef).whenStable(); // effect is executed after microtask
+      expect(ActiveCanvas.foregroundCanvas.isDrawingMode).toBeFalsy();
+    });
+
+    it('should set freeDrawingBrush props on foreground canvas to have correct style for pen or freehand highlighter', async () => {
+      const activeStyle = signal({
+        lineColor: '#000000',
+        highlighterColor: '#ffffff',
+        strokeWidth: 2,
+        highlighterWidth: 4,
+      } as Style);
+      jest.spyOn(annotationStylesApi, 'activeStyle').mockImplementation(activeStyle);
+
+      const canvasTool = signal<CanvasTool>(undefined);
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(canvasTool);
+
+      const canvasMode = signal<MODES>(MODES.select);
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasMode').mockImplementation(canvasMode);
+
+      const canvasManager = TestBed.inject(CanvasManager);
+      canvasManager.init(initOptions);
+
+      canvasTool.set({ name: AnnotationGroupType.pen });
+      await TestBed.inject(ApplicationRef).whenStable(); // effect is executed after microtask
+      expect(ActiveCanvas.foregroundCanvas.freeDrawingBrush.color).toEqual('rgba(0, 0, 0, 1)');
+      expect(ActiveCanvas.foregroundCanvas.freeDrawingBrush.width).toEqual(2);
+
+      canvasTool.set({ name: AnnotationGroupType.freehandHighlighter });
+      await TestBed.inject(ApplicationRef).whenStable(); // effect is executed after microtask
+      expect(ActiveCanvas.foregroundCanvas.freeDrawingBrush.color).toEqual('rgba(255, 255, 255, 0.4)');
+      expect(ActiveCanvas.foregroundCanvas.freeDrawingBrush.width).toEqual(4);
     });
   });
 
@@ -630,40 +712,6 @@ describe('CanvasManager', () => {
       canvasManager.bindConnectedObjects(objects);
 
       expect(connection.bindConnectedObjects).toHaveBeenCalledWith(objects);
-    });
-  });
-
-  describe('pauseActiveTool()', () => {
-    it('should set the ActiveTool.tool.paused property to true', () => {
-      jest
-        .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
-        .mockImplementation(
-          signal({ name: AnnotationGroupType.linkedView, currentStep: LinkedViewStep.firstLinkAdded, paused: false })
-        );
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.pauseActiveTool();
-
-      expect(sharedGraphicalTakeoffFacade.setCanvasTool).toHaveBeenCalledWith(
-        { name: AnnotationGroupType.linkedView, currentStep: LinkedViewStep.firstLinkAdded, paused: true },
-        false
-      );
-    });
-  });
-
-  describe('resumeActiveTool()', () => {
-    it('should set the ActiveTool.tool.paused property to false', () => {
-      jest
-        .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
-        .mockImplementation(
-          signal({ name: AnnotationGroupType.linkedView, currentStep: LinkedViewStep.firstLinkAdded, paused: true })
-        );
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.resumeActiveTool();
-
-      expect(sharedGraphicalTakeoffFacade.setCanvasTool).toHaveBeenCalledWith(
-        { name: AnnotationGroupType.linkedView, currentStep: LinkedViewStep.firstLinkAdded, paused: false },
-        false
-      );
     });
   });
 
@@ -858,274 +906,6 @@ describe('CanvasManager', () => {
     });
   });
 
-  describe('setOverlayImage', () => {
-    beforeEach(() => {
-      jest.clearAllMocks();
-      jest.spyOn(ActiveCanvas, 'removeImageColorFilters').mockImplementation();
-      jest.spyOn(ActiveCanvas, 'applyColorToImage').mockImplementation();
-    });
-
-    it('should load the overlay image', async () => {
-      const backgroundImage = {
-        left: 150,
-        top: 75,
-        width: 4032,
-        height: 2880,
-        originX: 'center',
-        originY: 'center',
-      } as fabric.Image;
-
-      const overlayImage = {
-        left: 200,
-        top: 150,
-        width: 2048,
-        height: 4096,
-        originX: 'center',
-        originY: 'center',
-        dispose: jest.fn().mockName('overlayImage.dispose') as any,
-      } as fabric.Image;
-
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.init(initOptions);
-      ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
-      ActiveCanvas.backgroundCanvas.overlayImage = overlayImage;
-
-      await canvasManager.setOverlayImage({
-        invertOverlayMatrix: false,
-        overlayDrawingPath: 'revised.image.url',
-        overlayMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
-        activeColor: '#id8946',
-        overlayColor: '#rd1234',
-        overlayRotation: -90,
-      });
-
-      expect(ActiveCanvas.setOverlayImageAsync).toHaveBeenCalledWith('revised.image.url', {
-        crossOrigin: 'anonymous',
-        globalCompositeOperation: 'multiply',
-      });
-      expect(ActiveCanvas.setCanvasTextureSize).toHaveBeenCalledWith([backgroundImage, overlayImage]);
-      expect(ActiveCanvas.applyOverlayImageOptions).toHaveBeenCalledWith(
-        { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
-        -90,
-        '#rd1234',
-        1
-      );
-
-      const afterImageLoadedCallback = await canvasBackgroundManager.afterDefaultImageLoadedCallback$
-        .pipe(take(1))
-        .toPromise();
-      afterImageLoadedCallback(backgroundImage);
-      expect(ActiveCanvas.removeImageColorFilters).toHaveBeenCalledWith(backgroundImage);
-      expect(ActiveCanvas.applyColorToImage).toHaveBeenCalledWith(backgroundImage, '#id8946');
-    });
-
-    it('should load the overlay image but set the rotation to 0 if overlayRotation is falsy', async () => {
-      const backgroundImage = {
-        left: 150,
-        top: 75,
-        width: 4032,
-        height: 2880,
-        originX: 'center',
-        originY: 'center',
-      } as fabric.Image;
-
-      const overlayImage = {
-        left: 200,
-        top: 150,
-        width: 2048,
-        height: 4096,
-        originX: 'center',
-        originY: 'center',
-        dispose: jest.fn().mockName('overlayImage.dispose') as any,
-      } as fabric.Image;
-
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.init(initOptions);
-      ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
-      ActiveCanvas.backgroundCanvas.overlayImage = overlayImage;
-
-      await canvasManager.setOverlayImage({
-        invertOverlayMatrix: false,
-        overlayDrawingPath: 'revised.image.url',
-        overlayMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
-        activeColor: '#id8946',
-        overlayColor: '#rd1234',
-        overlayRotation: null,
-      });
-
-      expect(ActiveCanvas.setOverlayImageAsync).toHaveBeenCalledWith('revised.image.url', {
-        crossOrigin: 'anonymous',
-        globalCompositeOperation: 'multiply',
-      });
-      expect(ActiveCanvas.setCanvasTextureSize).toHaveBeenCalledWith([backgroundImage, overlayImage]);
-      expect(ActiveCanvas.applyOverlayImageOptions).toHaveBeenCalledWith(
-        { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
-        0,
-        '#rd1234',
-        1
-      );
-
-      const afterImageLoadedCallback = await canvasBackgroundManager.afterDefaultImageLoadedCallback$
-        .pipe(take(1))
-        .toPromise();
-      afterImageLoadedCallback(backgroundImage);
-      expect(ActiveCanvas.removeImageColorFilters).toHaveBeenCalledWith(backgroundImage);
-      expect(ActiveCanvas.applyColorToImage).toHaveBeenCalledWith(backgroundImage, '#id8946');
-    });
-
-    it('should load overlay with inverted matrix if requested', async () => {
-      const backgroundImage = {
-        left: 150,
-        top: 75,
-        width: 4032,
-        height: 2880,
-        originX: 'center',
-        originY: 'center',
-      } as fabric.Image;
-
-      const overlayImage = {
-        left: 200,
-        top: 150,
-        width: 2048,
-        height: 4096,
-        originX: 'center',
-        originY: 'center',
-        dispose: jest.fn().mockName('overlayImage.dispose') as any,
-      } as fabric.Image;
-
-      (ActiveCanvas.invertTransformMatrix as jest.Mock).mockImplementation((m: TransformMatrix) => ({
-        a: m.d,
-        b: m.c,
-        c: m.b,
-        d: m.a,
-        tx: m.ty,
-        ty: m.tx,
-      }));
-
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.init(initOptions);
-      ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
-      ActiveCanvas.backgroundCanvas.overlayImage = overlayImage;
-
-      await canvasManager.setOverlayImage({
-        invertOverlayMatrix: true,
-        overlayDrawingPath: 'revised.image.url',
-        overlayMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
-        activeColor: '#id8946',
-        overlayColor: '#rd1234',
-        activeOpacity: 0.88,
-        overlayOpacity: 0.77,
-      });
-
-      expect(overlayImage.dispose).toHaveBeenCalledBefore(jest.spyOn(ActiveCanvas, 'setOverlayImageAsync'));
-      expect(ActiveCanvas.setOverlayImageAsync).toHaveBeenCalledWith('revised.image.url', {
-        crossOrigin: 'anonymous',
-        globalCompositeOperation: 'multiply',
-      });
-      expect(ActiveCanvas.setCanvasTextureSize).toHaveBeenCalledWith([backgroundImage, overlayImage]);
-      expect(ActiveCanvas.applyOverlayImageOptions).toHaveBeenCalledWith(
-        { a: 4, b: 3, c: 2, d: 1, tx: 6, ty: 5 },
-        0,
-        '#rd1234',
-        0.77
-      );
-
-      const afterImageLoadedCallback = await canvasBackgroundManager.afterDefaultImageLoadedCallback$
-        .pipe(take(1))
-        .toPromise();
-      afterImageLoadedCallback(backgroundImage);
-      expect(ActiveCanvas.removeImageColorFilters).toHaveBeenCalledWith(backgroundImage);
-      expect(ActiveCanvas.applyColorToImage).toHaveBeenCalledWith(backgroundImage, '#id8946');
-    });
-
-    it('should load the overlay image but use the default colors if colors arent set', async () => {
-      const backgroundImage = {
-        left: 150,
-        top: 75,
-        width: 4032,
-        height: 2880,
-        originX: 'center',
-        originY: 'center',
-      } as fabric.Image;
-
-      const overlayImage = {
-        left: 200,
-        top: 150,
-        width: 2048,
-        height: 4096,
-        originX: 'center',
-        originY: 'center',
-        dispose: jest.fn().mockName('overlayImage.dispose') as any,
-      } as fabric.Image;
-
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.init(initOptions);
-      ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
-      ActiveCanvas.backgroundCanvas.overlayImage = overlayImage;
-
-      await canvasManager.setOverlayImage({
-        invertOverlayMatrix: false,
-        overlayDrawingPath: 'overlay.image.url',
-        overlayMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
-      });
-
-      expect(ActiveCanvas.applyOverlayImageOptions).toHaveBeenCalledWith(
-        { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
-        0,
-        '#012394',
-        1
-      );
-
-      const afterImageLoadedCallback = await canvasBackgroundManager.afterDefaultImageLoadedCallback$
-        .pipe(take(1))
-        .toPromise();
-      afterImageLoadedCallback(backgroundImage);
-      expect(ActiveCanvas.applyColorToImage).toHaveBeenCalledWith(backgroundImage, '#A10000');
-    });
-  });
-
-  describe('removeOverlayImage', () => {
-    it('should remove the overlay image from the background canvas and reset background manager observables', async () => {
-      jest.spyOn(ActiveCanvas, 'removeImageColorFilters').mockImplementation();
-      jest.spyOn(ActiveCanvas, 'applyColorToImage').mockClear();
-      const overlayImage = {
-        left: 150,
-        top: 75,
-        width: 4032,
-        height: 2880,
-        originX: 'center',
-        originY: 'center',
-        dispose: jest.fn().mockName('overlayImage.dispose') as any,
-      } as fabric.Image;
-
-      const canvasManager = TestBed.inject(CanvasManager);
-      jest.spyOn(canvasManager, 'loadDrawing').mockImplementation(() => {
-        return new Promise((resolve) => {
-          resolve();
-        });
-      });
-
-      ActiveCanvas.zoom$ = of(5); // zoom > 1, should prefer pdf if overlay is off
-      canvasManager.init(initOptions);
-
-      ActiveCanvas.backgroundCanvas.overlayImage = overlayImage;
-      await canvasManager.removeOverlayImage();
-
-      expect(overlayImage.dispose).toHaveBeenCalled();
-      expect(ActiveCanvas.backgroundCanvas.overlayImage).toBeNull();
-
-      const preferredRenderingMode = await canvasBackgroundManager.preferredRenderingMode$.pipe(take(1)).toPromise();
-      expect(preferredRenderingMode).toBe('pdf');
-
-      const afterImageLoadedCallback = await canvasBackgroundManager.afterDefaultImageLoadedCallback$
-        .pipe(take(1))
-        .toPromise();
-      afterImageLoadedCallback({} as fabric.Image);
-      expect(ActiveCanvas.removeImageColorFilters).toHaveBeenCalled();
-      expect(ActiveCanvas.applyColorToImage).not.toHaveBeenCalled();
-    });
-  });
-
   describe('cancelRun()', () => {
     [true, false].forEach((value) =>
       it(`it should fire cancel run for each canvas with isExternal ${value}`, () => {
@@ -1152,7 +932,6 @@ describe('CanvasManager', () => {
     [true, false].forEach((continueRun) =>
       it(`it should fire end run for each canvas with continueRun ${continueRun}`, () => {
         const canvasManager = TestBed.inject(CanvasManager);
-        jest.spyOn(canvasManager, 'resumeActiveTool');
         canvasManager.endRun(continueRun);
 
         const args = {
@@ -1160,7 +939,6 @@ describe('CanvasManager', () => {
         };
         expect(ActiveCanvas.canvas.fire).toHaveBeenCalledWith(Constants.EVENTS.endRun, args);
         expect(ActiveCanvas.foregroundCanvas.fire).toHaveBeenCalledWith(Constants.EVENTS.endRun, args);
-        expect(canvasManager.resumeActiveTool).toHaveBeenCalled();
       })
     );
 
@@ -3022,6 +2800,20 @@ describe('CanvasManager', () => {
     });
   });
 
+  describe('setCanvasTextureSize()', () => {
+    it('should call ActiveCanvas.setCanvasTextureSize with the background image', () => {
+      const backgroundImage = { width: 4032, height: 2880 } as fabric.Image;
+      ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
+
+      const canvasManager = TestBed.inject(CanvasManager);
+      canvasManager.setCanvasTextureSize();
+
+      expect(ActiveCanvas.setCanvasTextureSize).toHaveBeenCalledWith([backgroundImage]);
+    });
+  }); 
+
+  
+
   it('getViewportTransform should return ActiveCanvas.canvas.viewportTransform', () => {
     ActiveCanvas.canvas.viewportTransform = [1, 2, 4, 5];
     const canvasManager = TestBed.inject(CanvasManager);
@@ -3055,7 +2847,7 @@ describe('CanvasManager', () => {
         {
           id: objects[0].groupId || 'ng',
           drawingId: 'drawingId',
-          annotations: objects,
+          annotations: objects as LengthTakeoffAnnotation[],
         },
       ];
       (fabricAnnotationConverter.fromAnnotationGroups as jest.Mock).mockReturnValue(canvasObjectsToAdd);
@@ -3093,7 +2885,7 @@ describe('CanvasManager', () => {
         {
           id: objects[0].groupId || 'ng',
           drawingId: 'drawingId',
-          annotations: objects,
+          annotations: objects as LengthTakeoffAnnotation[],
         },
       ];
       (fabricAnnotationConverter.fromAnnotationGroups as jest.Mock).mockReturnValue(canvasObjectsToAdd);
@@ -3136,7 +2928,7 @@ describe('CanvasManager', () => {
         {
           id: objects[0].groupId || 'ng',
           drawingId: 'drawingId',
-          annotations: objects,
+          annotations: objects as LengthTakeoffAnnotation[],
         },
       ];
       (fabricAnnotationConverter.fromAnnotationGroups as jest.Mock).mockReturnValue(canvasObjectsToAdd);
@@ -3624,12 +3416,12 @@ describe('CanvasManager', () => {
       jest.spyOn(canvasManager, 'bindObjectDecorations').mockClear();
       jest.spyOn(canvasManager, 'bindConnectedObjects');
 
-      const annotationGroups = <AnnotationGroup[]>[
+      const annotationGroups = [
         {
           id: objects[0].groupId || 'ng',
           drawingId: 'drawingId',
-          annotations: objects,
-        },
+          annotations: objects as LengthTakeoffAnnotation[],
+        } as LengthTakeoffAnnotationGroup,
       ];
       (fabricAnnotationConverter.fromAnnotationGroups as jest.Mock).mockReturnValue([]);
       await canvasManager.loadAnnotations(annotationGroups);

@@ -5,15 +5,11 @@
         <modus-wc-icon name="filter" decorative size="sm"></modus-wc-icon>
         <span>Active Filters</span>
       </div>
-      <modus-wc-button
-        variant="text"
-        color="primary"
-        size="sm"
-        (buttonClick)="onClearAll()">
+      <modus-wc-button variant="text" color="primary" size="sm" (buttonClick)="onClearAll()">
         Clear All
       </modus-wc-button>
     </div>
-    
+
     <div class="filter-chips">
       @for (chip of activeChips(); track chip.id) {
         <modus-wc-chip
@@ -21,7 +17,8 @@
           [showRemove]="true"
           size="sm"
           variant="filled"
-          (chipRemove)="onChipRemove(chip)">
+          (chipRemove)="onChipRemove(chip)"
+        >
         </modus-wc-chip>
       }
     </div>

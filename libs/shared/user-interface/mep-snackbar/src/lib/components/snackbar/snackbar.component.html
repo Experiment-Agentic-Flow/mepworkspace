@@ -1,28 +1,28 @@
 <div class="snackbar-container">
-  <div #snackbar [id]="config.id + 'Snackbar'" class="snackbar show" ngClass="{{ config.type }}">
+  <div #snackbar [id]="config().id + 'Snackbar'" class="snackbar show" ngClass="{{ config().type }}">
     <div class="snackbar-content">
-      @if (config.icon) {
+      @if (config().icon) {
         <div class="icon">
-          <i ngClass="{{ config.icon }}" aria-hidden="true"></i>
+          <i ngClass="{{ config().icon }}" aria-hidden="true"></i>
         </div>
       }
-      <div>{{ config.content }}</div>
+      <div>{{ config().content }}</div>
     </div>
 
     <div class="snackbar-buttons">
-      @if (config.cancelBtnText) {
-        <button id="snackbarCancelButton" type="button" [disabled]="isCancelBtnDisabled" (click)="onCancelClicked()">
-          {{ config.cancelBtnText }}
+      @if (config().cancelBtnText; as cancelBtnText) {
+        <button id="snackbarCancelButton" type="button" (click)="onCancelClicked()">
+          {{ cancelBtnText }}
         </button>
       }
-      @if (config.okBtnText) {
-        <button id="snackbarOkButton" type="button" [disabled]="isOkBtnDisabled" (click)="onOkClicked()">
-          {{ config.okBtnText }}
+      @if (config().okBtnText; as okBtnText) {
+        <button id="snackbarOkButton" type="button" (click)="onOkClicked()">
+          {{ okBtnText }}
         </button>
       }
     </div>
     <div>
-      @if (config.showCloseBtn) {
+      @if (config().showCloseBtn) {
         <button class="snack-close-button" (click)="onCloseClicked()">
           <i class="ticons ticons-content_close" tabindex="0"></i>
         </button>

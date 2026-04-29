@@ -16,8 +16,8 @@ export const environment: IEnvironment = {
   redirectUrl: 'https://trimble-building-materials.trimbleplatform.net/login',
   region: 'NA',
   termsCommonTag: 'MEP-COMMON',
-  tpaasUrl: 
-    'https://id.trimble.com/oauth/authorize?scope=openid%20agents%20mep_buildingmaterials_prod&response_type=code&redirect_uri=',
+  tpaasUrl:
+    'https://id.trimble.com/oauth/authorize?scope=openid%20agents%20mep_buildingmaterials_prod%20Building-Materials-Sourcing&response_type=code&redirect_uri=',
   type: 'prod',
   features: {
     showBreadcrumbs: false,

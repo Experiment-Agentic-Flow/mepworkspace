@@ -1,0 +1,55 @@
+<div class="section-card">
+  <div class="section-header">
+    <div class="section-title-group">
+      <h2 class="section-title">Active Projects</h2>
+      <modus-wc-badge color="primary" variant="counter" size="sm">
+        {{ totalCount() }}
+      </modus-wc-badge>
+    </div>
+    <div class="section-actions">
+      <modus-wc-button variant="outlined" color="primary" size="sm" (buttonClick)="navigateToProjects()">
+        View All
+      </modus-wc-button>
+    </div>
+  </div>
+
+  <div class="project-list">
+    @for (project of projects(); track project.id) {
+      <div class="project-card" (click)="navigateToProject(project)">
+        <div class="card-color-bar" [style.background-color]="project.color"></div>
+
+        <div class="card-body">
+          <div class="card-header">
+            @if (project.number) {
+              <span class="card-number" [style.background-color]="project.color" [style.color]="getTextColor(project.color)">{{ project.number }}</span>
+            }
+            <h3 class="card-name">{{ project.name }}</h3>
+          </div>
+
+          <div class="card-progress">
+            <div class="progress-info">
+              <span class="progress-label"
+                >{{ project.completedWorkPackages }} / {{ project.totalWorkPackages }} WPs</span
+              >
+              <span class="progress-percentage">{{ project.completion }}%</span>
+            </div>
+            <div class="progress-bar-track">
+              <div
+                class="progress-bar-fill"
+                [style.width.%]="project.completion"
+                [style.background-color]="project.color"
+              ></div>
+            </div>
+          </div>
+        </div>
+
+        <modus-wc-icon name="chevron_right" decorative size="sm" class="card-chevron"></modus-wc-icon>
+      </div>
+    } @empty {
+      <div class="empty-state">
+        <modus-wc-icon name="folder_open" decorative size="lg"></modus-wc-icon>
+        <p>No active projects</p>
+      </div>
+    }
+  </div>
+</div>

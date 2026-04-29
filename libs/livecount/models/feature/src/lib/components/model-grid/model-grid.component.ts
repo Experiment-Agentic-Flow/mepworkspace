@@ -4,14 +4,15 @@ import { ModelGridConfig } from './configuration/model-grid.config';
 import { TranslocoService } from '@jsverse/transloco';
 import { featureScopeName } from '../../transloco.scope';
 import { ModelsFacade, ModelsOrchestratorFacade } from '@hcworkspace/livecount/models/data-access';
-import { Model3D, Update3DModelRequest } from '@hcworkspace/livecount/models/model';
+import { Model3D, Update3DModelRequest, UpdateModelVersionFieldRequest } from '@hcworkspace/livecount/models/model';
 import { Router } from '@angular/router';
 import { defaultCreateToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { BehaviorSubject, Observable, Subject, of } from 'rxjs';
+import { BehaviorSubject, Subject } from 'rxjs';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { filter, take, takeUntil } from 'rxjs/operators';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { ModelActionsService } from '../../services/model-actions.service';
 
 @Component({
   selector: 'mep-model-grid',
@@ -27,12 +28,15 @@ export class ModelGridComponent implements OnInit, AfterViewInit, OnDestroy {
   models: Model3D[];
   private readonly addModelsButtonId = 'add-models-button';
   private readonly deleteModelsButtonId = 'delete-models-button';
-  isAddModelsModalVisible = false;
+  private readonly activeVersionPropertyName = 'activeVersion';
+  isAddNewVersion = false;
+  selectedModelForVersioning: Model3D;
   disableDeleteModelsButton$ = new BehaviorSubject(true);
   private unsubscribe$ = new Subject<void>();
   isModelsOperationInProgress: Signal<boolean>;
   selectedEstimateId: string;
   isHubConnected: boolean;
+  isManageModalVisible = false;
 
   constructor(
     private newModelListGridConfig: ModelGridConfig,
@@ -42,7 +46,8 @@ export class ModelGridComponent implements OnInit, AfterViewInit, OnDestroy {
     private dialogService: MepDialogService,
     private toastService: MepToastService,
     private estimatesApi: EstimatesApi,
-    private modelsOrchestratorFacade: ModelsOrchestratorFacade
+    private modelsOrchestratorFacade: ModelsOrchestratorFacade,
+    private modelActionsService: ModelActionsService
   ) {
     this.configureGridOptions();
     this.modelsOrchestratorFacade.resetHubConnection();
@@ -59,6 +64,11 @@ export class ModelGridComponent implements OnInit, AfterViewInit, OnDestroy {
   ngOnInit(): void {
     this.isModelsOperationInProgress = this.modelsFacade.isModelsOperationInProgress;
 
+    // Subscribe to add version button clicks from version cell template
+    this.modelActionsService.addVersionClicked$.pipe(takeUntil(this.unsubscribe$)).subscribe((model) => {
+      this.onAddNewVersion(model);
+    });
+
     // Get the selected estimate ID
     this.estimatesApi.selectedEstimateId$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedEstimateId) => {
       this.selectedEstimateId = selectedEstimateId;
@@ -67,7 +77,11 @@ export class ModelGridComponent implements OnInit, AfterViewInit, OnDestroy {
     // Handle models data with proper memory management
     this.modelsFacade.models$.pipe(takeUntil(this.unsubscribe$)).subscribe((models) => {
       // Create a new array reference with immutable copies of each model
-      this.models = models?.map((model) => ({ ...model })) ?? [];
+      this.models =
+        models?.map((model) => ({
+          ...model,
+          activeVersion: { ...model.activeVersion }, // Deep copy activeVersion
+        })) ?? [];
 
       // Update grid data source
       this.gridOptions.dataSource = this.models;
@@ -143,7 +157,7 @@ export class ModelGridComponent implements OnInit, AfterViewInit, OnDestroy {
         ...defaultCreateToolbarItem,
         id: this.addModelsButtonId,
         text: this.translocoService.translate(`${featureScopeName}.newModelList.addModel`),
-        itemClicked: () => this.openAdddModal(),
+        itemClicked: () => this.onAddNewModel(),
       },
     ];
 
@@ -151,29 +165,86 @@ export class ModelGridComponent implements OnInit, AfterViewInit, OnDestroy {
     this.gridOptions.onCellClick = (event) => this.onCellClick(event);
   }
 
-  openAdddModal() {
-    this.toggleAddModelModal();
+  onAddNewModel(): void {
+    this.isManageModalVisible = true;
+    this.isAddNewVersion = false;
     if (!this.isHubConnected) {
       this.modelsFacade.addModelsButtonClicked();
     }
   }
 
-  toggleAddModelModal() {
-    this.isAddModelsModalVisible = !this.isAddModelsModalVisible;
-    this.modelsFacade.addModelsButtonClicked();
+  onAddNewVersion(model: Model3D): void {
+    this.isManageModalVisible = true;
+    this.isAddNewVersion = true;
+    this.selectedModelForVersioning = model;
+    if (!this.isHubConnected) {
+      this.modelsFacade.addModelsButtonClicked();
+    }
   }
 
-  onRowUpdating = (event) => {
-    const updatePropertyName = Object.keys(event.newData)[0];
-    let updateModelRequest: Update3DModelRequest[] = [
+  onManageModelClose(): void {
+    this.isManageModalVisible = false;
+    this.isAddNewVersion = false;
+    this.selectedModelForVersioning = null;
+  }
+
+  onRowUpdating = (event: any): void => {
+    const [propertyName, updatedValue] = this.getUpdatedProperty(event.newData);
+    const modelId = event.key;
+
+    if (propertyName === this.activeVersionPropertyName) {
+      this.handleActiveVersionFieldChange(event, modelId, updatedValue);
+    } else {
+      this.handleDirectModelFieldUpdate(modelId, propertyName, updatedValue);
+    }
+  };
+
+  private getUpdatedProperty(newData: any): [string, any] {
+    const propertyName = Object.keys(newData)[0];
+    return [propertyName, newData[propertyName]];
+  }
+
+  private handleActiveVersionFieldChange(event: any, modelId: string, updatedValue: any): void {
+    const [fieldName, fieldValue] = this.getUpdatedProperty(updatedValue);
+
+    // Validate the updated value - reject null, undefined, or empty strings
+    if (fieldValue == null || (typeof fieldValue === 'string' && fieldValue.trim() === '')) {
+      event.cancel = true;
+      this.mepGrid.dxGrid.instance.cancelEditData();
+      // Restore to default value: v{versionNumber}
+      const defaultValue = `v${event.oldData.activeVersion.versionNumber}`;
+      
+      // Update the model in the data source
+      const model = this.models.find(m => m.id === modelId);
+      if (model && model.activeVersion) {
+        (model.activeVersion as any)[fieldName] = defaultValue;
+      }
+      
+      // Refresh the grid to display the updated value
+      this.mepGrid.dxGrid.instance.refresh();
+    }
+
+    const request: UpdateModelVersionFieldRequest = {
+      modelId,
+      fieldName,
+      updatedValue: String(fieldValue),
+      versionNumber: event.oldData.activeVersion.versionNumber,
+    };
+
+    this.modelsFacade.updateModelVersionField(request);
+  }
+
+  private handleDirectModelFieldUpdate(modelId: string, fieldName: string, updatedValue: any): void {
+    const updateRequest: Update3DModelRequest[] = [
       {
-        id: event.key,
-        fieldName: updatePropertyName,
-        updatedValue: event.newData[updatePropertyName],
+        id: modelId,
+        fieldName,
+        updatedValue,
       },
     ];
-    this.modelsFacade.updateModels(updateModelRequest);
-  };
+
+    this.modelsFacade.updateModels(updateRequest);
+  }
 
   //Emits when the header checkbox's value is changed.
   onHeaderCheckboxSelectionValueChanged({ value: selectAllChecked }: any) {
@@ -227,9 +298,9 @@ export class ModelGridComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   onCellClick(e: any) {
-    if (e.rowType === 'data' && e.column.dataField === 'thumbnailPath') {
+    if (e.rowType === 'data' && e.column.dataField === 'activeVersion.thumbnailPath') {
       const model: Model3D = e.data;
-      this.modelsFacade.selectedModel(model.connectFileId);
+      this.modelsFacade.selectedModel(model.activeVersion.connectFileId);
       this.router.navigate(['/quantity-takeoff']);
     }
   }

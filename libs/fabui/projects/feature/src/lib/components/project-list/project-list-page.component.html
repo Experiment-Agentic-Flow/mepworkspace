@@ -1,0 +1,65 @@
+<div class="project-list__layout">
+  <div class="project-list__layout--header">
+    <div class="project-list__layout--header-top">
+      <h1>{{ 'projects.title' | transloco }}</h1>
+      <a
+        [routerLink]="['/projects/new/wizard']"
+        [queryParams]="{ returnUrl: router.url }"
+        class="modus-wc-btn modus-wc-btn-primary modus-wc-btn-md modus-wc-btn-filled"
+      >
+        <span class="modus-icons">add</span>
+        <span>{{ 'projects.newProject' | transloco }}</span>
+      </a>
+    </div>
+    <div class="project-list__layout--widget-container">
+      <fabui-project-list-stats></fabui-project-list-stats>
+    </div>
+    <div class="project-list__layout--widget-container">
+      <fabui-project-list-controls
+        [viewMode]="viewMode()"
+        [searchTerm]="searchTerm()"
+        [searchFields]="searchFields()"
+        [searchTags]="searchTags()"
+        [sortField]="sortField()"
+        [sortOrder]="sortOrder()"
+        [paginationLoaded]="paginationLoaded()"
+        [paginationTotal]="paginationTotal()"
+        (viewModeChange)="viewMode.set($event)"
+        (searchTermChange)="searchTerm.set($event)"
+        (searchFieldsChange)="searchFields.set($event)"
+        (searchTagsChange)="searchTags.set($event)"
+        (sortFieldChange)="sortField.set($event)"
+        (sortOrderChange)="sortOrder.set($event)"
+        (clearRequested)="resetControls()"
+        (refreshRequested)="refreshControls()"
+      ></fabui-project-list-controls>
+    </div>
+  </div>
+  <div class="project-list__layout--content-container">
+    <div class="project-list__layout--content project-list__layout--content--{{ viewMode() }}">
+      <fabui-project-list
+        [viewMode]="viewMode()"
+        [searchTerm]="debouncedSearchTerm()"
+        [searchFields]="searchFields()"
+        [searchTags]="debouncedSearchTags()"
+        [sortField]="sortField()"
+        [sortOrder]="sortOrder()"
+        [filterState]="currentFilterState()"
+        (searchTagsChange)="searchTags.set($event)"
+        (paginationLoadedChange)="paginationLoaded.set($event)"
+        (paginationTotalChange)="paginationTotal.set($event)"
+      ></fabui-project-list>
+    </div>
+  </div>
+  <fabui-projects-toolbar-panel
+    class="project-list__side-panel"
+    [projects]="filterPanelProjects()"
+    [loading]="filterPanelLoading()"
+    [errorMessage]="filterPanelError()"
+    [currentFilterState]="currentFilterState()"
+    [activeFilterCount]="activeFilterCount()"
+    (filterChange)="onFilterPanelChange($event)"
+    (retryRequested)="onFilterPanelRetry()"
+  ></fabui-projects-toolbar-panel>
+</div>
+

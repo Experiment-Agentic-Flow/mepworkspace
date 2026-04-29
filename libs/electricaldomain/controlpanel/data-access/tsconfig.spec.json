@@ -6,7 +6,8 @@
     "module": "preserve",
     "strict": false,
     "target": "ES2022",
-    "useDefineForClassFields": false
+    "useDefineForClassFields": false,
+    "isolatedModules": true
   },
   "include": ["src/**/*.spec.ts", "src/**/*.test.ts", "src/**/*.d.ts", "jest.config.ts"],
   "files": ["src/test-setup.ts"]

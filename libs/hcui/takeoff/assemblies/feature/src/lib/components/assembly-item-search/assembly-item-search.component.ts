@@ -1,9 +1,13 @@
-import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { Component, EventEmitter, OnDestroy, OnInit, Output, computed} from '@angular/core';
+import { HcuiTakeoffCustomItemsFeatureModule } from '@hcworkspace/hcui/takeoff/custom-items/feature';
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
-import { ContentSearchOptions } from '@hcworkspace/shared/content/unified-search/feature';
+import { ContentSearchOptions, ContentSearchProviderConfig, SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
+import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { TranslocoService } from '@jsverse/transloco';
-import { BehaviorSubject, Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { TranslocoModule } from '@jsverse/transloco';
+import { BehaviorSubject, Observable, Subject } from 'rxjs';
+import { take, takeUntil } from 'rxjs/operators';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { AssemblyItemsFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -11,13 +15,24 @@ import { AssemblyMapperService } from '@hcworkspace/hcui/takeoff/assemblies/util
 import { LibraryTakeoffSearchConfigFactoryService } from '../../services/library-takeoff-search-config-factory.service';
 import { FavoriteListsSearchConfigFactoryService } from '../../services/favorite-lists-search-config-factory.service';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { HcuiTakeoffEstimateUiModule } from '@hcworkspace/takeoff/estimate/ui';
+import { AssembliesTakeoffSearchConfigFactoryService } from '../../services/assemblies-takeoff-search-config-factory.service';
+import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-assembly-item-search',
   templateUrl: './assembly-item-search.component.html',
   styleUrls: ['./assembly-item-search.component.scss'],
   providers: [AssemblyItemsFacade],
-  standalone: false
+  imports: [
+    CommonModule,
+    TranslocoModule,
+    SharedUserInterfaceMepSliderPanelModule,
+    SharedContentUnifiedSearchFeatureModule,
+    HcuiTakeoffEstimateUiModule,
+    HcuiTakeoffCustomItemsFeatureModule,
+  ],
+  standalone: true,
 })
 export class AssemblyItemSearchComponent implements OnInit, OnDestroy {
   selectedCustomItems: EstimateLineItem[] = [];
@@ -32,6 +47,9 @@ export class AssemblyItemSearchComponent implements OnInit, OnDestroy {
   shouldDeselectRow = new BehaviorSubject(false);
   libraryContentSearchOptions = new ContentSearchOptions();
   favoritesContentSearchOptions = new ContentSearchOptions();
+  assembliesContentSearchOptions = new ContentSearchOptions();
+  private assembliesProviderConfig$: Observable<ContentSearchProviderConfig[]>;
+  isSpecializedTakeoff = computed(() => this.assemblyItemsFacade.assemblyCategory() === AssemblyCategory.Specialized);
 
   get toolbarOptions() {
     return ToolbarOptions;
@@ -41,6 +59,7 @@ export class AssemblyItemSearchComponent implements OnInit, OnDestroy {
     private assemblyItemsFacade: AssemblyItemsFacade,
     private libraryTakeoffSearchConfigFactoryService: LibraryTakeoffSearchConfigFactoryService,
     private favoriteListsSearchConfigFactoryService: FavoriteListsSearchConfigFactoryService,
+    private assembliesTakeoffSearchConfigFactoryService: AssembliesTakeoffSearchConfigFactoryService,
     private translocoService: TranslocoService,
     private toastService: MepToastService,
     private assemblyMapper: AssemblyMapperService,
@@ -54,12 +73,29 @@ export class AssemblyItemSearchComponent implements OnInit, OnDestroy {
     this.libraryContentSearchOptions.search.rememberLastUsedProvider = true;
     this.libraryContentSearchOptions.search.lastUsedProviderLocalStorageKey = `last-used-provider-assemblyitems-library-${this.authenticateApi.userId()}`;
 
-    this.libraryTakeoffSearchConfigFactoryService.librarySearchProviderConfigs$.pipe(takeUntil(this.unsubscribe$)).subscribe((providers) => {
-      this.libraryContentSearchOptions.providers = providers;
-    });
+    this.assembliesContentSearchOptions.actions.addSearchItem.text = this.translocoService.translate(
+      'assembliesTakeoffFeature.assemblyItemSearch.add'
+    );
+    this.assembliesContentSearchOptions.search.rememberLastUsedProvider = true;
+    this.assembliesContentSearchOptions.search.lastUsedProviderLocalStorageKey = `last-used-provider-assembly-assemblies-${this.authenticateApi.userId()}`;
+    this.assembliesContentSearchOptions.searchResults.pageSize = 50;
 
-    this.favoriteListsSearchConfigFactoryService.favoritesSearchProviderConfigs$.pipe(takeUntil(this.unsubscribe$)).subscribe((providers) => {
-      this.favoritesContentSearchOptions.providers = providers;
+    this.libraryTakeoffSearchConfigFactoryService.librarySearchProviderConfigs$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((providers) => {
+        this.libraryContentSearchOptions.providers = providers;
+      });
+
+    this.favoriteListsSearchConfigFactoryService.favoritesSearchProviderConfigs$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((providers) => {
+        this.favoritesContentSearchOptions.providers = providers;
+      });
+
+    this.assembliesProviderConfig$ =
+      this.assembliesTakeoffSearchConfigFactoryService.assembliesContentSearchProvidersConfigs$.pipe(take(1));
+    this.assembliesProviderConfig$.pipe(takeUntil(this.unsubscribe$)).subscribe((providers) => {
+      this.assembliesContentSearchOptions.providers.push(...providers);
     });
   }
 
@@ -97,7 +133,7 @@ export class AssemblyItemSearchComponent implements OnInit, OnDestroy {
     options?.api?.events.searchItemsAdded$.pipe(takeUntil(this.unsubscribe$)).subscribe((e) => {
       this.isSpinnerVisible = true;
       const content = e.data[0] as any;
-      const itemId =  content?.sourceIdentifier;
+      const itemId = content?.sourceIdentifier;
       const catalog = content?.source;
       this.assemblyItemsFacade.favoriteItemAdded(itemId, catalog);
       this.toastService.success(
@@ -122,6 +158,19 @@ export class AssemblyItemSearchComponent implements OnInit, OnDestroy {
 
   onCustomItemSelectionChanged(selectedItems: EstimateLineItem[]) {
     this.selectedCustomItems = selectedItems;
+  }
+
+  onAssembliesContentSearchReady(options: ContentSearchOptions) {
+    options.api.events.searchItemsAdded$.pipe(takeUntil(this.unsubscribe$)).subscribe((item) => {
+      // Get the single item selected from the search result, as the API returns an array of items, but we have configured the search to only allow single selection.
+      const content = item.data[0] as any;
+      const catalog = item.providerKey;
+      this.assemblyItemsFacade.assemblyAdded(content.id, catalog);
+      this.toastService.success(
+        this.translocoService.translate('assembliesTakeoffFeature.assemblyItemSearch.assemblyAddItemSuccess')
+      );
+      options.api.clearSelectedResults();
+    });
   }
 
   ngOnDestroy(): void {

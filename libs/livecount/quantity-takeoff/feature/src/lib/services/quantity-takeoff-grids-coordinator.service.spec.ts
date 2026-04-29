@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { QuantityTakeoffGridsCoordinatorService } from './quantity-takeoff-grids-coordinator.service';
 import { AddTakeoffWorkflow } from '../models/add-takeoff-workflow.enum';
 import { take } from 'rxjs/operators';
+import { ItemSelection } from '../models/item-selection.model';
 
 describe('QuantityTakeoffGridsCoordinatorService', () => {
   let service: QuantityTakeoffGridsCoordinatorService;
@@ -331,6 +332,61 @@ describe('QuantityTakeoffGridsCoordinatorService', () => {
       service.makeCellsReadOnlyIfAnnotated(event);
 
       expect(mockClassList.add).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('itemsSelected$', () => {
+    it('should emit the items passed to itemsSelected()', (done) => {
+      const items: ItemSelection[] = [
+        { itemId: 'item-1', isSelected: true },
+        { itemId: 'item-2', isSelected: false },
+      ];
+
+      service.itemsSelected$.pipe(take(1)).subscribe((emitted) => {
+        expect(emitted).toEqual(items);
+        done();
+      });
+
+      service.itemsSelected(items);
+    });
+
+    it('should not emit before itemsSelected() is called', () => {
+      let emitted = false;
+
+      const subscription = service.itemsSelected$.subscribe(() => {
+        emitted = true;
+      });
+
+      expect(emitted).toBe(false);
+      subscription.unsubscribe();
+    });
+
+    it('should emit an empty array when called with no items', (done) => {
+      service.itemsSelected$.pipe(take(1)).subscribe((emitted) => {
+        expect(emitted).toEqual([]);
+        done();
+      });
+
+      service.itemsSelected([]);
+    });
+
+    it('should emit multiple times in sequence', () => {
+      const results: Array<ItemSelection[]> = [];
+      const batch1: ItemSelection[] = [{ itemId: 'item-1', isSelected: true }];
+      const batch2: ItemSelection[] = [
+        { itemId: 'item-2', isSelected: false },
+        { itemId: 'item-3', isSelected: true },
+      ];
+
+      const subscription = service.itemsSelected$.subscribe((items) => {
+        results.push(items);
+      });
+
+      service.itemsSelected(batch1);
+      service.itemsSelected(batch2);
+
+      expect(results).toEqual([batch1, batch2]);
+      subscription.unsubscribe();
     });
   });
 });

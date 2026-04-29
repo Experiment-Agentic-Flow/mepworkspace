@@ -133,7 +133,7 @@ export class CableLengthUi implements OnInit {
     if (previousDesignAllowanceValue !== undefined && previousDesignAllowanceValue !== cableLength.overrideDesignAllowance) {
       this.aptrinsicService.aptrinsicTrack(EVENT_ED_COMPONENT_CHANGE_CABLE,
         {
-          CableId: this.cableFacade.cableIdSignal(),
+          ComponentId: this.cableFacade.cableIdSignal(),
           PreviousValue: previousDesignAllowanceValue,
           CurrentValue: cableLength.overrideDesignAllowance,
         });
@@ -150,7 +150,7 @@ export class CableLengthUi implements OnInit {
     this.calculateLengths(cableLength);
     this.aptrinsicService.aptrinsicTrack(EVENT_ED_COMPONENT_CHANGE_CABLE, 
       { ComponentId: this.cableFacade.cableIdSignal(), 
-        ShouldOverride: overrideVal 
+        IsDesignAllowanceManual: overrideVal 
       });
   }
 

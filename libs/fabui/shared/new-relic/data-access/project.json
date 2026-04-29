@@ -9,13 +9,17 @@
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": ["libs/fabui/shared/new-relic/data-access/**/*.ts", "libs/fabui/shared/new-relic/data-access/**/*.html"]
+        "lintFilePatterns": [
+          "libs/fabui/shared/new-relic/data-access/**/*.ts",
+          "libs/fabui/shared/new-relic/data-access/**/*.html"
+        ]
       }
     },
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/fabui/shared/new-relic/data-access/jest.config.ts"
+        "jestConfig": "libs/fabui/shared/new-relic/data-access/jest.config.ts",
+        "tsConfig": "libs/fabui/shared/new-relic/data-access/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/fabui-shared-new-relic-data-access"]
     }

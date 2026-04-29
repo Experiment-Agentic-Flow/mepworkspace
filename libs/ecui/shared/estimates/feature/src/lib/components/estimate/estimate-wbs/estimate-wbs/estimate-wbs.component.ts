@@ -5,7 +5,7 @@ import { Subject } from 'rxjs';
 import { WbsLoadSaveService, WbsTypeClients } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { TrackableChange, TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
 import { BsConfirmModalComponent, ConfirmModalData, DropdownItem, MoreKeys, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService } from '@hcworkspace/ecui/ui-common';
-import { ChangeMethod } from  '@hcworkspace/ecui/utils-common-model';
+import { ChangeMethod } from '@hcworkspace/ecui/utils-common-model';
 import { Estimate } from '../../../../data/Estimate';
 import { EstimateDataAccess } from '../../../../services/EstimateDataAccess';
 import { WbsHierarchy } from '../../../../data/WbsHierarchy';
@@ -27,12 +27,14 @@ export class EstimateWbsComponent implements OnInit, OnDestroy {
   @Input() set estimate(value: Estimate) {
     this._estimate = value;
   }
-    
-  get estimate() { return this._estimate; }
+
+  get estimate() {
+    return this._estimate;
+  }
   private _estimate: Estimate;
 
   @Input() estimateDataAccess: EstimateDataAccess;
-  
+
 
   @Output() createPanelView = new EventEmitter<{caller: string, wbsType: WbsTypeClients}>();
   @Output() openWbsItems = new EventEmitter<{wbsTypeId: string, caller: string}>();
@@ -40,7 +42,7 @@ export class EstimateWbsComponent implements OnInit, OnDestroy {
 
   private unsubscribe = new Subject<void>();
   private translationLanguageChanged: TranslationLanguageChanged;
-  
+
   constructor(
     private translation: TranslocoService,
     private wbsLoadSave: WbsLoadSaveService,
@@ -55,7 +57,7 @@ export class EstimateWbsComponent implements OnInit, OnDestroy {
   languageChanged() {
     this.loadMoreMenu();
     this.changeHelper.languageChanged();
-  }  
+  }
 
   ngOnInit() {
 
@@ -64,7 +66,7 @@ export class EstimateWbsComponent implements OnInit, OnDestroy {
       if (deletedId) {
         if (deletedId === this.wbsHierarchyToDelete.id) {
           this.wbsHierarchyWasDeleted(this.estimate, this.wbsHierarchyToDelete, this.estimateDataAccess);
-          //this.wbsHierarchies = this.getEstimateHierarchies(this._estimate); 
+          //this.wbsHierarchies = this.getEstimateHierarchies(this._estimate);
           this.showSnackbar(this.translation.translate('libraries.systemLevelTables.snackBar.deleteSuccess'));
           this.wbsHierarchyToDelete = undefined;
         }
@@ -77,8 +79,8 @@ export class EstimateWbsComponent implements OnInit, OnDestroy {
           this.showSnackbar(this.translation.translate('libraries.systemLevelTables.snackBar.deleteFailed'));
           this.wbsHierarchyToDelete = undefined;
         }
-        
-        this.wbsLoadSave.clearDeleteWbsHierarchyFailed();        
+
+        this.wbsLoadSave.clearDeleteWbsHierarchyFailed();
       }
 
     });
@@ -107,9 +109,9 @@ export class EstimateWbsComponent implements OnInit, OnDestroy {
   }
 
   moreClicked(key: string, wbsHierarchy: WbsHierarchy) {
-    if (key === MoreKeys.Delete &&  wbsHierarchy) {
+    if (key === MoreKeys.Delete && wbsHierarchy) {
       const inUse = this.checkWbsHierarchyIsInUse(wbsHierarchy);
-      
+
       this.wbsHierarchyToDelete = wbsHierarchy;
       this.deleteLowestWbsTypeId = wbsHierarchy.wbsTypes.last().id;
 
@@ -166,47 +168,47 @@ export class EstimateWbsComponent implements OnInit, OnDestroy {
 
 
   wbsHierarchyWasDeleted(estimate: Estimate, wbsHierarchy: WbsHierarchy, estimateDataAccess: EstimateDataAccess) {
-      let wbsTypeCodeBottom = wbsHierarchy.wbsTypes.last().code;
+    let wbsTypeCodeBottom = wbsHierarchy.wbsTypes.last().code;
+
+    try {
+      estimateDataAccess.batchUpdateBegin();
+      estimate.estimateItems.forEach(ei => {
+        let wbsItem = ei.wbsItemsByCode[wbsTypeCodeBottom];
+        if (wbsItem && ! wbsItem.isUnassignedWbsItem) {
+          let trackableChangeUpdate = ei.assignWbsItemByWbsTypeCode(wbsItem.wbsType.code, wbsItem.wbsType.unassignedWbsItem);
+          trackableChangeUpdate.changeMethod = ChangeMethod.ReferencedItemDeleted;
+          estimateDataAccess.updateItem(ei.typeId, ei, trackableChangeUpdate.baseChangeFieldName, trackableChangeUpdate, ChangeMethod.ReferencedItemDeleted);
+          this.trackableChangeHappened(trackableChangeUpdate);
+        }
+      });
+    } catch {
+      this.showSnackbar(this.translation.translate("wbs.itemRowHeader.wbsItemDeleteEstimateItemUpdateFailed"), SnackbarEntryMessageType.Error);
+    } finally {
+      estimateDataAccess.batchUpdateEnd();
 
       try {
-          estimateDataAccess.batchUpdateBegin();
-          estimate.estimateItems.forEach(ei => {
-              let wbsItem = ei.wbsItemsByCode[wbsTypeCodeBottom];
-              if (wbsItem && ! wbsItem.isUnassignedWbsItem) {
-                  let trackableChangeUpdate = ei.assignWbsItemByWbsTypeCode(wbsItem.wbsType.code, wbsItem.wbsType.unassignedWbsItem);
-                  trackableChangeUpdate.changeMethod = ChangeMethod.ReferencedItemDeleted;
-                  estimateDataAccess.updateItem(ei.typeId, ei, trackableChangeUpdate.baseChangeFieldName, trackableChangeUpdate, ChangeMethod.ReferencedItemDeleted);
-                  this.trackableChangeHappened(trackableChangeUpdate);
-              }
+        estimateDataAccess.batchUpdateBegin();
+        wbsHierarchy.wbsTypes.forEach(wt => {
+          wt.wbsItems.forEach(wi => {
+            estimateDataAccess.deleteItem(wi.typeId, wi, ChangeMethod.ReferencedItemDeleted);
           });
+        });
+
       } catch {
-          this.showSnackbar(this.translation.translate("wbs.itemRowHeader.wbsItemDeleteEstimateItemUpdateFailed"), SnackbarEntryMessageType.Error);
+        // this.showSnackbar(
+        // this.translation.translate("wbs.itemRowHeader.wbsItemDeleteWbsItemUpdateFailed"),
+        // SnackbarEntryMessageType.Error
+        // );
       } finally {
-          estimateDataAccess.batchUpdateEnd();
+        estimateDataAccess.batchUpdateEnd();
 
-          try {
-            estimateDataAccess.batchUpdateBegin();
-            wbsHierarchy.wbsTypes.forEach(wt => {
-                wt.wbsItems.forEach(wi => {
-                  estimateDataAccess.deleteItem(wi.typeId, wi, ChangeMethod.ReferencedItemDeleted);
-                });
-            });
+        wbsHierarchy.wbsTypes.forEach(wt => {
+          estimate.wbsTypes.removeById(wt.id);
+        });
 
-          } catch {
-                // this.showSnackbar(
-                // this.translation.translate("wbs.itemRowHeader.wbsItemDeleteWbsItemUpdateFailed"),
-                // SnackbarEntryMessageType.Error
-                // );
-          } finally {
-              estimateDataAccess.batchUpdateEnd();
-
-              wbsHierarchy.wbsTypes.forEach(wt => {
-                estimate.wbsTypes.removeById(wt.id);
-              });
-
-              estimate.wbsHierarchies.removeById(wbsHierarchy.id);
-          }
+        estimate.wbsHierarchies.removeById(wbsHierarchy.id);
       }
+    }
   }
 
   trackableChangeHappened(change: TrackableChange) {
@@ -214,6 +216,6 @@ export class EstimateWbsComponent implements OnInit, OnDestroy {
       const cm = this.changeHelper.toChangeModel(localStorage.getItem('userId'), localStorage.getItem('userName'), change);
       this.changeHelper.receiveChange(cm);
     }
-  }  
+  }
 
 }

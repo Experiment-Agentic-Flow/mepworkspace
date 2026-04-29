@@ -1,19 +1,22 @@
-import { signal, provideZoneChangeDetection } from '@angular/core';
+import { Component, EventEmitter, Output, signal, provideZoneChangeDetection } from '@angular/core';
+import { provideZoneChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
+import { TakeoffOrchestratorApi } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 import { UpdateTakeoffSagaRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
 import { AnnotationPersistencePreparationService } from '@hcworkspace/hcui/takeoff/shared/util';
 import {
   PRIMARY_APPLICATION_WINDOW_NAME,
   SplitWindowDrawingFacade,
 } from '@hcworkspace/hcui/takeoff/split-window/data-access';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { AnnotationGroupPersistenceData, AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import {
   ActionType,
   AnnotationGroup,
   AnnotationGroupType,
-  CountTakeoffAnnotationGroup,
   CrudOperation,
   ManualCountTakeoffAnnotationGroup,
   TakeoffAnnotationGroup,
@@ -24,6 +27,7 @@ import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MainGraphicalTakeoffComponent } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import {
   CancelRunData,
   SharedGraphicalTakeoffApi,
@@ -40,6 +44,18 @@ import { BehaviorSubject, EMPTY, Subject, of } from 'rxjs';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
 import { SplitWindowDrawingComponent } from './split-window-drawing.component';
 
+@Component({ selector: 'mep-drawing-compare-align-v2-container', template: '', standalone: false })
+class DrawingCompareAlignV2ContainerStubComponent {
+  @Output() deactivateDrawingCompare = new EventEmitter();
+  @Output() toggleSpinner = new EventEmitter();
+}
+
+@Component({ selector: 'mep-drawing-compare-align-container', template: '', standalone: false })
+class DrawingCompareAlignContainerStubComponent {
+  @Output() deactivateDrawingCompare = new EventEmitter();
+  @Output() toggleSpinner = new EventEmitter();
+}
+
 describe('SplitWindowDrawingComponent', () => {
   let component: SplitWindowDrawingComponent;
   let fixture: ComponentFixture<SplitWindowDrawingComponent>;
@@ -48,6 +64,7 @@ describe('SplitWindowDrawingComponent', () => {
   let annotationsApi: AnnotationsApi;
   let drawingCompareApi: DrawingCompareApi;
   let drawingsApi: DrawingsApi;
+  let featureFlagsApi: FeatureFlagsApi;
   let mepDialogService: MepDialogService;
   let primaryDrawingStateService: PrimaryDrawingStateService;
   let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
@@ -55,6 +72,8 @@ describe('SplitWindowDrawingComponent', () => {
   let takeoffAutomaticFittingService: TakeoffAutomaticFittingService;
   let annotationPersistencePreparationService: AnnotationPersistencePreparationService;
   let estimatesApi: EstimatesApi;
+  let authenticateApi: AuthenticateApi;
+  let takeoffOrchestratorApi: TakeoffOrchestratorApi;
 
   beforeEach(() => {
     splitWindowDrawingFacade = MockService(SplitWindowDrawingFacade, {
@@ -82,6 +101,7 @@ describe('SplitWindowDrawingComponent', () => {
       broadcastedSetIsWindowDrawingDisabled$: new Subject<{ isWindowDrawingDisabled: boolean }>(),
       broadcastedSetIsWindowDrawingLoaded$: new Subject<{ isWindowDrawingLoaded: boolean }>(),
       takeoffQuantityCleared$: new Subject<void>(),
+      isTwoStageCommit$: new BehaviorSubject<boolean>(false),
       broadcastCommitGraphicalTakeoff$: new Subject<Action<any>>(),
       cancelLinkAnnotation: jest.fn(),
       cancelTakeoff: jest.fn(),
@@ -99,6 +119,11 @@ describe('SplitWindowDrawingComponent', () => {
     });
     spyOnAllFunctions(drawingCompareApi);
 
+    featureFlagsApi = MockService(FeatureFlagsApi, {
+      getFlagStatus: () => signal(false),
+    });
+    spyOnAllFunctions(featureFlagsApi);
+
     primaryDrawingStateService = MockService(PrimaryDrawingStateService);
     spyOnAllFunctions(primaryDrawingStateService);
     primaryDrawingStateService.selectedEstimateId$ = new Subject<string>();
@@ -114,6 +139,7 @@ describe('SplitWindowDrawingComponent', () => {
     });
 
     sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
+      isSearchTextVisible: signal(false),
       get cancelRunSuccess$() {
         return EMPTY;
       },
@@ -126,6 +152,7 @@ describe('SplitWindowDrawingComponent', () => {
       clearTakeoffInProgress: jest.fn(),
       cancelRun: jest.fn(),
       commitTakeoff: jest.fn(),
+      toggleSearchText: jest.fn(),
     });
 
     takeoffAutomaticFittingService = MockService(TakeoffAutomaticFittingService);
@@ -146,16 +173,28 @@ describe('SplitWindowDrawingComponent', () => {
 
     estimatesApi = MockService(EstimatesApi);
 
+    authenticateApi = MockService(AuthenticateApi, {
+      userId$: new Subject<string>(),
+    });
+
+    takeoffOrchestratorApi = MockService(TakeoffOrchestratorApi, {
+      createTakeoffHubConnection: jest.fn(),
+      disconnectTakeoffHub: jest.fn(),
+    });
+
     TestBed.configureTestingModule({
       declarations: [
         SplitWindowDrawingComponent,
         MockDirective(SpinnerDirective),
         MockComponent(MainGraphicalTakeoffComponent),
+        DrawingCompareAlignV2ContainerStubComponent,
+        DrawingCompareAlignContainerStubComponent,
       ],
       providers: [
         { provide: AnnotationQuantityProcessor, useValue: annotationQuantityProcessor },
         { provide: AnnotationsApi, useValue: annotationsApi },
         { provide: DrawingCompareApi, useValue: drawingCompareApi },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: MepDialogService, useValue: mepDialogService },
         { provide: PrimaryDrawingStateService, useValue: primaryDrawingStateService },
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
@@ -163,6 +202,8 @@ describe('SplitWindowDrawingComponent', () => {
         { provide: DrawingsApi, useValue: drawingsApi },
         { provide: AnnotationPersistencePreparationService, useValue: annotationPersistencePreparationService },
         { provide: EstimatesApi, useValue: estimatesApi },
+        { provide: AuthenticateApi, useValue: authenticateApi },
+        { provide: TakeoffOrchestratorApi, useValue: takeoffOrchestratorApi },
         provideZoneChangeDetection(),
       ],
     })
@@ -235,6 +276,26 @@ describe('SplitWindowDrawingComponent', () => {
       delete window['stateOptions'];
     });
 
+    it('should call toggleSearchText when window.stateOptions contains a different isSearchTextVisible value', () => {
+      window['stateOptions'] = { isSearchTextVisible: true };
+
+      initComponent();
+
+      expect(sharedGraphicalTakeoffApi.toggleSearchText).toHaveBeenCalledTimes(1);
+
+      delete window['stateOptions'];
+    });
+
+    it('should not call toggleSearchText when window.stateOptions has the same isSearchTextVisible value', () => {
+      window['stateOptions'] = { isSearchTextVisible: false };
+
+      initComponent();
+
+      expect(sharedGraphicalTakeoffApi.toggleSearchText).not.toHaveBeenCalled();
+
+      delete window['stateOptions'];
+    });
+
     it('should call window.self.close when isWindowDrawingDetached$ emits false and focus window opened with PRIMARY_APPLICATION_WINDOW_NAME', () => {
       splitWindowDrawingFacade.isWindowDrawingDetached$ = of(false);
       const windowCloseSpy = jest.spyOn(window.self, 'close').mockReturnValue(null);
@@ -245,6 +306,30 @@ describe('SplitWindowDrawingComponent', () => {
 
       expect(windowCloseSpy).toHaveBeenCalled();
       expect(window.open).toHaveBeenCalledWith('', PRIMARY_APPLICATION_WINDOW_NAME);
+    });
+
+    it('should write isSearchTextVisible to returnStateOptions on main window when isWindowDrawingDetached$ emits false', () => {
+      splitWindowDrawingFacade.isWindowDrawingDetached$ = of(false);
+      jest.spyOn(window.self, 'close').mockReturnValue(null);
+      const mainWindow: any = { focus: jest.fn(), returnStateOptions: undefined };
+      jest.spyOn(window, 'open').mockReturnValue(mainWindow as unknown as Window);
+      jest.spyOn(sharedGraphicalTakeoffApi, 'isSearchTextVisible').mockReturnValue(true);
+
+      initComponent();
+
+      expect(mainWindow.returnStateOptions).toEqual({ isSearchTextVisible: true });
+    });
+
+    it('should write isSearchTextVisible false to returnStateOptions on main window when search text is not visible', () => {
+      splitWindowDrawingFacade.isWindowDrawingDetached$ = of(false);
+      jest.spyOn(window.self, 'close').mockReturnValue(null);
+      const mainWindow: any = { focus: jest.fn(), returnStateOptions: undefined };
+      jest.spyOn(window, 'open').mockReturnValue(mainWindow as unknown as Window);
+      jest.spyOn(sharedGraphicalTakeoffApi, 'isSearchTextVisible').mockReturnValue(false);
+
+      initComponent();
+
+      expect(mainWindow.returnStateOptions).toEqual({ isSearchTextVisible: false });
     });
 
     it(`should not call window.self.close when isWindowDrawingDetached$ emits true and don't call focus window opened with PRIMARY_APPLICATION_WINDOW_NAME`, () => {
@@ -759,7 +844,6 @@ describe('SplitWindowDrawingComponent', () => {
         expect(sharedGraphicalTakeoffApi.startTakeoff).not.toHaveBeenCalled();
         expect(takeoffAutomaticFittingService.clearSolutions).toHaveBeenCalled();
       });
-    });
 
     describe('handleCancelRunSuccess', () => {
       it('should cancel takeoff when cancel from context menu', () => {
@@ -1423,6 +1507,55 @@ describe('SplitWindowDrawingComponent', () => {
       );
       expect(component.isSpinnerVisible).toEqual(true);
     });
+
+    it('should not delete when dialog is dismissed', () => {
+      const annotationGroupToDelete = {
+        id: 'annotationGroupId',
+        estimateId: 'estimateId',
+        estimateLineItemId: 'estimateLineItemId',
+      } as ManualCountTakeoffAnnotationGroup;
+
+      const linkedAnnotationGroupsDeletionRequiresHandling$ =
+        annotationsApi.linkedAnnotationGroupsDeletionRequiresHandling$ as Subject<AnnotationGroup>;
+      jest.spyOn(mepDialogService, 'deleteConfirmation').mockReturnValue({ afterClosed$: of(false) });
+
+      initComponent();
+
+      linkedAnnotationGroupsDeletionRequiresHandling$.next(annotationGroupToDelete as AnnotationGroup);
+
+      expect(splitWindowDrawingFacade.startDeleteTakeoff).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('drawing compare container rendering', () => {
+    it('should not render either drawing compare container when alignment is not in progress', () => {
+      (drawingCompareApi as any).isAlignmentInProgress = signal(false);
+
+      initComponent();
+
+      expect(fixture.debugElement.query(By.css('mep-drawing-compare-align-v2-container'))).toBeNull();
+      expect(fixture.debugElement.query(By.css('mep-drawing-compare-align-container'))).toBeNull();
+    });
+
+    it('should render mep-drawing-compare-align-v2-container when alignment is in progress and the feature flag is enabled', () => {
+      (drawingCompareApi as any).isAlignmentInProgress = signal(true);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
+
+      initComponent();
+
+      expect(fixture.debugElement.query(By.css('mep-drawing-compare-align-v2-container'))).not.toBeNull();
+      expect(fixture.debugElement.query(By.css('mep-drawing-compare-align-container'))).toBeNull();
+    });
+
+    it('should render mep-drawing-compare-align-container when alignment is in progress and the feature flag is disabled', () => {
+      (drawingCompareApi as any).isAlignmentInProgress = signal(true);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(false));
+
+      initComponent();
+
+      expect(fixture.debugElement.query(By.css('mep-drawing-compare-align-v2-container'))).toBeNull();
+      expect(fixture.debugElement.query(By.css('mep-drawing-compare-align-container'))).not.toBeNull();
+    });
   });
 
   describe('onActivateDrawingCompareMode', () => {
@@ -1464,6 +1597,28 @@ describe('SplitWindowDrawingComponent', () => {
       component.beforeUnloadHandler();
 
       expect(splitWindowDrawingFacade.combineWindowDrawing).toHaveBeenCalled();
+    });
+
+    it('should write isSearchTextVisible to returnStateOptions on main window', () => {
+      initComponent();
+      const mainWindow: any = { focus: jest.fn(), returnStateOptions: undefined };
+      jest.spyOn(window, 'open').mockReturnValue(mainWindow as unknown as Window);
+      jest.spyOn(sharedGraphicalTakeoffApi, 'isSearchTextVisible').mockReturnValue(true);
+
+      component.beforeUnloadHandler();
+
+      expect(mainWindow.returnStateOptions).toEqual({ isSearchTextVisible: true });
+    });
+
+    it('should write isSearchTextVisible false to returnStateOptions on main window when search text is not visible', () => {
+      initComponent();
+      const mainWindow: any = { focus: jest.fn(), returnStateOptions: undefined };
+      jest.spyOn(window, 'open').mockReturnValue(mainWindow as unknown as Window);
+      jest.spyOn(sharedGraphicalTakeoffApi, 'isSearchTextVisible').mockReturnValue(false);
+
+      component.beforeUnloadHandler();
+
+      expect(mainWindow.returnStateOptions).toEqual({ isSearchTextVisible: false });
     });
   });
 
@@ -1539,6 +1694,37 @@ describe('SplitWindowDrawingComponent', () => {
       ).next({ isWindowDrawingLoaded: true });
 
       expect(component.isPrimaryDrawingDisabled).toBe(false);
+    });
+  });
+
+  describe('ngOnInit', () => {
+    it('should create takeoff hub connection when selected estimate id and user id are emitted', () => {
+      initComponent();
+      const transactionId = component['transactionId'];
+
+      (primaryDrawingStateService.selectedEstimateId$ as Subject<string>).next('estimate-id');
+      (authenticateApi.userId$ as Subject<string>).next('user-id');
+
+      expect(takeoffOrchestratorApi.createTakeoffHubConnection).toHaveBeenCalledWith(
+        'estimate-id',
+        'user-id',
+        transactionId
+      );
+    });
+  });
+
+  describe('ngOnDestroy', () => {
+    it('should disconnect takeoff hub and combine split window drawing', () => {
+      initComponent();
+      const transactionId = component['transactionId'];
+
+      (primaryDrawingStateService.selectedEstimateId$ as Subject<string>).next('estimate-id');
+      (authenticateApi.userId$ as Subject<string>).next('user-id');
+
+      component.ngOnDestroy();
+
+      expect(takeoffOrchestratorApi.disconnectTakeoffHub).toHaveBeenCalledWith('estimate-id', 'user-id', transactionId);
+      expect(splitWindowDrawingFacade.combineWindowDrawing).toHaveBeenCalled();
     });
   });
 

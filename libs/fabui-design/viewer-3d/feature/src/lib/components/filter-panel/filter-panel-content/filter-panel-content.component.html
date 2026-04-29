@@ -8,7 +8,8 @@
           <modus-wc-checkbox
             [label]="option.label"
             [value]="isSelected(selectedStatus(), option.value)"
-            (checkboxClick)="onStatusChange(option.value, $event.detail.checked)">
+            (checkboxClick)="onStatusChange(option.value, $event.detail.checked)"
+          >
           </modus-wc-checkbox>
         }
       </div>
@@ -22,7 +23,8 @@
           <modus-wc-checkbox
             [label]="option.label"
             [value]="isSelected(selectedPriority(), option.value)"
-            (checkboxClick)="onPriorityChange(option.value, $event.detail.checked)">
+            (checkboxClick)="onPriorityChange(option.value, $event.detail.checked)"
+          >
           </modus-wc-checkbox>
         }
       </div>
@@ -36,7 +38,8 @@
           <modus-wc-checkbox
             [label]="option.label"
             [value]="isSelected(selectedProjectType(), option.value)"
-            (checkboxClick)="onProjectTypeChange(option.value, $event.detail.checked)">
+            (checkboxClick)="onProjectTypeChange(option.value, $event.detail.checked)"
+          >
           </modus-wc-checkbox>
         }
       </div>
@@ -50,7 +53,8 @@
           <modus-wc-checkbox
             [label]="option.label"
             [value]="isSelected(selectedDueDate(), option.value)"
-            (checkboxClick)="onDueDateChange(option.value, $event.detail.checked)">
+            (checkboxClick)="onDueDateChange(option.value, $event.detail.checked)"
+          >
           </modus-wc-checkbox>
         }
       </div>
@@ -65,7 +69,8 @@
             <modus-wc-checkbox
               [label]="option.label"
               [value]="isSelected(selectedGeneralContractor(), option.value)"
-              (checkboxClick)="onGeneralContractorChange(option.value, $event.detail.checked)">
+              (checkboxClick)="onGeneralContractorChange(option.value, $event.detail.checked)"
+            >
             </modus-wc-checkbox>
           }
         </div>
@@ -81,7 +86,8 @@
             <modus-wc-checkbox
               [label]="option.label"
               [value]="isSelected(selectedProjectManager(), option.value)"
-              (checkboxClick)="onProjectManagerChange(option.value, $event.detail.checked)">
+              (checkboxClick)="onProjectManagerChange(option.value, $event.detail.checked)"
+            >
             </modus-wc-checkbox>
           }
         </div>
@@ -97,7 +103,8 @@
             <modus-wc-checkbox
               [label]="option.label"
               [value]="isSelected(selectedShopForeman(), option.value)"
-              (checkboxClick)="onShopForemanChange(option.value, $event.detail.checked)">
+              (checkboxClick)="onShopForemanChange(option.value, $event.detail.checked)"
+            >
             </modus-wc-checkbox>
           }
         </div>
@@ -113,7 +120,8 @@
             <modus-wc-checkbox
               [label]="option.label"
               [value]="isSelected(selectedSiteSuperintendent(), option.value)"
-              (checkboxClick)="onSiteSuperintendentChange(option.value, $event.detail.checked)">
+              (checkboxClick)="onSiteSuperintendentChange(option.value, $event.detail.checked)"
+            >
             </modus-wc-checkbox>
           }
         </div>
@@ -123,11 +131,7 @@
 
   <!-- Clear All Button -->
   <div class="filter-actions">
-    <modus-wc-button
-      variant="outlined"
-      color="secondary"
-      size="sm"
-      (buttonClick)="clearAllFilters()">
+    <modus-wc-button variant="outlined" color="secondary" size="sm" (buttonClick)="clearAllFilters()">
       Clear All Filters
     </modus-wc-button>
   </div>

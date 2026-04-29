@@ -12,6 +12,7 @@ import {
   REQUISITIONS_FEATURE_KEY,
   SxmobileRequisitionsState,
 } from '@hcworkspace/sxmobile/requisitions/data-access';
+import { getRequisitionsState } from './requisitions.selectors';
 
 const emptyRequisitionResponse = {
   items: [],
@@ -28,7 +29,7 @@ export class SxmobileRequisitionsEffects {
     protected actions$: Actions,
     protected requisitionsService: SxmobileRequisitionsService,
     protected stateRestoreService: StateRestoreService,
-    private store: Store<{ [REQUISITIONS_FEATURE_KEY]: SxmobileRequisitionsState }>
+    private readonly store: Store<{ [REQUISITIONS_FEATURE_KEY]: SxmobileRequisitionsState }>
   ) {}
 
   ngrxOnInitEffects(): Action {
@@ -38,7 +39,7 @@ export class SxmobileRequisitionsEffects {
   initStateUpdate$ = createEffect(() =>
     this.actions$.pipe(
       ofType(RequisitionsActions.requisitionStateUpdateInit),
-      withLatestFrom(this.store.select(REQUISITIONS_FEATURE_KEY)),
+      withLatestFrom(this.store.select(getRequisitionsState)),
       map(([_, currentState]) => {
         const restoredState = this.stateRestoreService.restoreState(currentState, initialState);
 

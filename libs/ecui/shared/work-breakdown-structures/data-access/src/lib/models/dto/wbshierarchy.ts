@@ -1,4 +1,5 @@
-import { WbsTypeDto } from '../dto/wbstype';
+import { WbsTypeClients, WbsTypeDto } from '../dto/wbstype';
+import { WbsItemDto } from './wbsitem';
 
 export class WbsHierarchyDto {
   static constraints = {
@@ -12,5 +13,23 @@ export class WbsHierarchyDto {
   name: string;
   order: number;
 
-  wbsTypes: WbsTypeDto[];
+  isJobCostCategory: boolean;
+  isOnline: boolean;
+  isDefault: boolean;
+
+  createdBy: string;
+  createdById: string;
+  created: Date;
+  lastModifiedBy: string;
+  lastModifiedById: string;
+  lastModified: Date;
+
+  wbsTypeClient: WbsTypeClients;
+  clientId: string;
+
+  wbsTypes: {
+    id: string;
+    code: string;
+    name: string;
+  }[];
 }

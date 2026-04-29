@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { MyDistributorsBreadcrumbResolver } from './my-distributors-breadcrumb.resolver';
-import { BreadcrumbData } from '@hcworkspace/hcui/shared/ui';
+import { BreadcrumbData } from '@hcworkspace/shared/user-interface/breadcrumb-data';
 import { TranslocoService } from '@jsverse/transloco';
 import { Observable, of, firstValueFrom } from 'rxjs';
 import { ActivatedRouteSnapshot } from '@angular/router';

@@ -1,8 +1,9 @@
-import { provideZoneChangeDetection, QueryList, signal } from '@angular/core';
+import { Component, EventEmitter, Output, provideZoneChangeDetection, QueryList, signal } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { NavigationStart, Router, UrlTree } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { CoreTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { GridRefreshService } from '@hcworkspace/hcui/takeoff/core/feature';
@@ -55,6 +56,18 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, firstValueFrom, of, Subject } from 'rxjs';
+
+@Component({ selector: 'mep-drawing-compare-align-v2-container', template: '', standalone: false })
+class DrawingCompareAlignV2ContainerStubComponent {
+  @Output() deactivateDrawingCompare = new EventEmitter();
+  @Output() toggleSpinner = new EventEmitter();
+}
+
+@Component({ selector: 'mep-drawing-compare-align-container', template: '', standalone: false })
+class DrawingCompareAlignContainerStubComponent {
+  @Output() deactivateDrawingCompare = new EventEmitter();
+  @Output() toggleSpinner = new EventEmitter();
+}
 import { GRAPHICAL_CONTAINERS_STORAGE_KEY, GraphicalTakeoffComponent } from './graphical-takeoff.component';
 
 describe('GraphicalTakeoffComponent', () => {
@@ -75,6 +88,7 @@ describe('GraphicalTakeoffComponent', () => {
   let customItemsTakeoffFacade: CustomItemsTakeoffFacade;
   let drawingCompareApi: DrawingCompareApi;
   let estimatesApi: EstimatesApi;
+  let featureFlagsApi: FeatureFlagsApi;
   let graphicalTakeoffFacade: GraphicalTakeoffFacade;
   let linkedViewService: LinkedViewService;
   let mepDialogService: MepDialogService;
@@ -109,6 +123,7 @@ describe('GraphicalTakeoffComponent', () => {
       takeoffStarted$: takeoffSubject.asObservable(),
       measureTypeChanged$: measureTypeChangedSubject.asObservable(),
       panelCommitted$: EMPTY,
+      linkedMeasureCommitRequested$: EMPTY,
       takeoffQuantityCleared$: takeoffQtyClearedSubject.asObservable(),
       takeoffFinished$: takeoffFinishedSubject.asObservable(),
     });
@@ -164,6 +179,11 @@ describe('GraphicalTakeoffComponent', () => {
     });
     spyOnAllFunctions(drawingCompareApi);
 
+    featureFlagsApi = MockService(FeatureFlagsApi, {
+      getFlagStatus: () => signal(false),
+    });
+    spyOnAllFunctions(featureFlagsApi);
+
     estimatesApi = MockService(EstimatesApi, {
       selectedEstimateId: signal(null),
     });
@@ -176,7 +196,7 @@ describe('GraphicalTakeoffComponent', () => {
 
     linkedViewService = MockService(LinkedViewService, {
       get linkingProgress$() {
-        return of(LinkedViewStep.notStarted);
+        return of(undefined);
       },
     });
     spyOnAllFunctions(linkedViewService);
@@ -191,6 +211,7 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
+      isSearchTextVisible: signal(false),
       get takeoffInProgress() {
         return signal(undefined);
       },
@@ -217,6 +238,7 @@ describe('GraphicalTakeoffComponent', () => {
       get mergeMode() {
         return signal(false);
       },
+      toggleSearchText: jest.fn(),
     });
 
     takeoffOrchestratorApi = MockService(TakeoffOrchestratorApi, {
@@ -272,6 +294,8 @@ describe('GraphicalTakeoffComponent', () => {
         MockDirective(SplitAreaDirective),
         MockDirective(SpinnerDirective),
         MockComponent(TakeoffReplaceItemComponent),
+        DrawingCompareAlignV2ContainerStubComponent,
+        DrawingCompareAlignContainerStubComponent,
       ],
       providers: [
         { provide: AnnotationQuantityProcessor, useValue: annotationQuantityProcessor },
@@ -283,6 +307,7 @@ describe('GraphicalTakeoffComponent', () => {
         { provide: CustomItemsTakeoffFacade, useValue: customItemsTakeoffFacade },
         { provide: DrawingCompareApi, useValue: drawingCompareApi },
         { provide: EstimatesApi, useValue: estimatesApi },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: GraphicalTakeoffFacade, useValue: graphicalTakeoffFacade },
         { provide: LinkedViewService, useValue: linkedViewService },
         { provide: LocalStorageService, useValue: localStorageService },
@@ -594,6 +619,22 @@ describe('GraphicalTakeoffComponent', () => {
 
         expect(sharedGraphicalTakeoffApi.startTakeoff).not.toHaveBeenCalled();
       });
+
+      it('should not close the bottom panel when activeContainer is Specialized', () => {
+        fixture.detectChanges();
+
+        component.setActiveContainer(TakeoffContainerType.Specialized);
+        jest.spyOn(component, 'closeAndDisableBottomPanel');
+
+        takeoffStartedSubject.next({
+          id: 'test-takeoff-id',
+          measureType: ItemMeasureType.Count,
+          description: 'test description',
+          mode: TakeoffMode.Add,
+        } as ActiveTakeoff);
+
+        expect(component.closeAndDisableBottomPanel).not.toHaveBeenCalled();
+      });
     });
 
     describe('takeoffFinished$', () => {
@@ -684,58 +725,42 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     describe('endRun', () => {
-      let panelCommittedSubject: Subject<void>;
+      let linkedMeasureCommitRequestedSubject: Subject<void>;
       let activeTakeoffSubject: Subject<ActiveTakeoff>;
 
       beforeEach(() => {
-        panelCommittedSubject = new Subject<void>();
+        linkedMeasureCommitRequestedSubject = new Subject<void>();
         activeTakeoffSubject = new Subject<ActiveTakeoff>();
 
         const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-        coreTakeoffFacade.panelCommitted$ = panelCommittedSubject.asObservable();
+        coreTakeoffFacade.linkedMeasureCommitRequested$ = linkedMeasureCommitRequestedSubject.asObservable();
         coreTakeoffFacade.activeTakeoff$ = activeTakeoffSubject.asObservable();
-        jest.spyOn(coreTakeoffFacade, 'commitTakeoff');
 
         createComponent();
       });
 
-      it('should commit graphical takeoff when takeoff is linked and in add mode', () => {
+      it('should commit graphical takeoff when in add mode', () => {
         const activeTakeoff = {
           isLinked: true,
           mode: TakeoffMode.Add,
         } as ActiveTakeoff;
 
         activeTakeoffSubject.next(activeTakeoff);
-        panelCommittedSubject.next();
+        linkedMeasureCommitRequestedSubject.next();
 
         expect(sharedGraphicalTakeoffApi.commitTakeoff).toHaveBeenCalled();
-        expect(coreTakeoffFacade.commitTakeoff).not.toHaveBeenCalled();
       });
 
-      it('should commit hcui takeoff when takeoff is not linked', () => {
-        const activeTakeoff = {
-          isLinked: false,
-          mode: TakeoffMode.Add,
-        } as ActiveTakeoff;
-
-        activeTakeoffSubject.next(activeTakeoff);
-        panelCommittedSubject.next();
-
-        expect(sharedGraphicalTakeoffApi.commitTakeoff).not.toHaveBeenCalled();
-        expect(coreTakeoffFacade.commitTakeoff).toHaveBeenCalled();
-      });
-
-      it('should commit hcui takeoff when takeoff is not in add mode', () => {
+      it('should NOT commit graphical takeoff when not in add mode', () => {
         const activeTakeoff = {
           isLinked: true,
           mode: TakeoffMode.Edit,
         } as ActiveTakeoff;
 
         activeTakeoffSubject.next(activeTakeoff);
-        panelCommittedSubject.next();
+        linkedMeasureCommitRequestedSubject.next();
 
         expect(sharedGraphicalTakeoffApi.commitTakeoff).not.toHaveBeenCalled();
-        expect(coreTakeoffFacade.commitTakeoff).toHaveBeenCalled();
       });
     });
   });
@@ -748,7 +773,7 @@ describe('GraphicalTakeoffComponent', () => {
         name: 'name',
       } as Drawing;
       drawingsApi.selectedDrawing$ = of(drawing);
-      jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(of(LinkedViewStep.notStarted));
+      jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(of(undefined));
 
       createComponent();
 
@@ -789,7 +814,7 @@ describe('GraphicalTakeoffComponent', () => {
         scaleId: 'scaleId',
       } as Drawing;
       drawingsApi.selectedDrawing$ = of(drawing);
-      jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(of(LinkedViewStep.notStarted));
+      jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(of(undefined));
 
       createComponent();
 
@@ -803,7 +828,7 @@ describe('GraphicalTakeoffComponent', () => {
           isDigitalDrawing: true,
         } as Drawing);
         drawingsApi.selectedDrawing$ = selectedDrawingSubject;
-        jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(of(LinkedViewStep.notStarted));
+        jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(of(undefined));
 
         createComponent();
         component.isScaleSet = true;
@@ -830,7 +855,7 @@ describe('GraphicalTakeoffComponent', () => {
         scaleId: 'scaleId',
       } as Drawing;
       drawingsApi.selectedDrawing$ = of(drawing);
-      jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(of(LinkedViewStep.notStarted));
+      jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(of(undefined));
 
       createComponent();
 
@@ -855,7 +880,7 @@ describe('GraphicalTakeoffComponent', () => {
     it('should close the bottom panel for drawing without scale', () => {
       const selectedDrawingSubject = new BehaviorSubject<Drawing>({} as Drawing);
       drawingsApi.selectedDrawing$ = selectedDrawingSubject;
-      jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(of(LinkedViewStep.notStarted));
+      jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(of(undefined));
 
       createComponent();
       component.isBottomPanelOpen = true;
@@ -874,44 +899,38 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     [
-      { scaleId: 'scaleId', isDigitalDrawing: true, linkingProgress: LinkedViewStep.notStarted, expectedResult: true },
-      { scaleId: 'scaleId', isDigitalDrawing: false, linkingProgress: LinkedViewStep.notStarted, expectedResult: true },
-      { scaleId: '', isDigitalDrawing: true, linkingProgress: LinkedViewStep.notStarted, expectedResult: false },
-      { scaleId: '', isDigitalDrawing: false, linkingProgress: LinkedViewStep.notStarted, expectedResult: true },
-      {
-        scaleId: 'scaleId',
-        isDigitalDrawing: true,
-        linkingProgress: LinkedViewStep.secondLinkAdded,
-        expectedResult: true,
-      },
-      {
-        scaleId: 'scaleId',
-        isDigitalDrawing: false,
-        linkingProgress: LinkedViewStep.secondLinkAdded,
-        expectedResult: true,
-      },
-      { scaleId: '', isDigitalDrawing: true, linkingProgress: LinkedViewStep.secondLinkAdded, expectedResult: false },
-      { scaleId: '', isDigitalDrawing: false, linkingProgress: LinkedViewStep.secondLinkAdded, expectedResult: true },
-      { scaleId: 'scaleId', isDigitalDrawing: true, linkingProgress: LinkedViewStep.started, expectedResult: false },
-      { scaleId: 'scaleId', isDigitalDrawing: false, linkingProgress: LinkedViewStep.started, expectedResult: false },
-      { scaleId: '', isDigitalDrawing: true, linkingProgress: LinkedViewStep.started, expectedResult: false },
-      { scaleId: '', isDigitalDrawing: false, linkingProgress: LinkedViewStep.started, expectedResult: false },
-      {
-        scaleId: 'scaleId',
-        isDigitalDrawing: true,
-        linkingProgress: LinkedViewStep.firstLinkAdded,
-        expectedResult: false,
-      },
-      {
-        scaleId: 'scaleId',
-        isDigitalDrawing: false,
-        linkingProgress: LinkedViewStep.firstLinkAdded,
-        expectedResult: false,
-      },
-      { scaleId: '', isDigitalDrawing: true, linkingProgress: LinkedViewStep.firstLinkAdded, expectedResult: false },
-      { scaleId: '', isDigitalDrawing: false, linkingProgress: LinkedViewStep.firstLinkAdded, expectedResult: false },
       { scaleId: 'scaleId', isDigitalDrawing: true, linkingProgress: undefined, expectedResult: true },
+      { scaleId: 'scaleId', isDigitalDrawing: false, linkingProgress: undefined, expectedResult: true },
+      { scaleId: '', isDigitalDrawing: true, linkingProgress: undefined, expectedResult: false },
       { scaleId: '', isDigitalDrawing: false, linkingProgress: undefined, expectedResult: true },
+      {
+        scaleId: 'scaleId',
+        isDigitalDrawing: true,
+        linkingProgress: LinkedViewStep.addingFirstLink,
+        expectedResult: false,
+      },
+      {
+        scaleId: 'scaleId',
+        isDigitalDrawing: false,
+        linkingProgress: LinkedViewStep.addingFirstLink,
+        expectedResult: false,
+      },
+      { scaleId: '', isDigitalDrawing: true, linkingProgress: LinkedViewStep.addingFirstLink, expectedResult: false },
+      { scaleId: '', isDigitalDrawing: false, linkingProgress: LinkedViewStep.addingFirstLink, expectedResult: false },
+      {
+        scaleId: 'scaleId',
+        isDigitalDrawing: true,
+        linkingProgress: LinkedViewStep.addingSecondLink,
+        expectedResult: false,
+      },
+      {
+        scaleId: 'scaleId',
+        isDigitalDrawing: false,
+        linkingProgress: LinkedViewStep.addingSecondLink,
+        expectedResult: false,
+      },
+      { scaleId: '', isDigitalDrawing: true, linkingProgress: LinkedViewStep.addingSecondLink, expectedResult: false },
+      { scaleId: '', isDigitalDrawing: false, linkingProgress: LinkedViewStep.addingSecondLink, expectedResult: false },
     ].forEach((testCase) => {
       it(`should ${testCase.expectedResult ? 'open and enable' : 'close and disable'} the bottom panel when is scale is set is ${!!testCase.scaleId}
         and is digital drawing is ${testCase.isDigitalDrawing} and linkingProgress is ${testCase.linkingProgress}`, () => {
@@ -1107,6 +1126,22 @@ describe('GraphicalTakeoffComponent', () => {
       expect(component.takeoffContainer.activeContainer).toEqual(TakeoffContainerType.Assemblies);
     });
 
+    it('should show designations takeoff component on bottom panel when Designations tab is clicked', () => {
+      component.setActiveContainer(TakeoffContainerType.Designations);
+      fixture.detectChanges();
+
+      expect(component.takeoffContainer.isPanelOpen).toBeTruthy();
+      expect(component.takeoffContainer.activeContainer).toEqual(TakeoffContainerType.Designations);
+    });
+
+    it('should show specialized takeoff component on bottom panel when Specialized tab is clicked', () => {
+      component.setActiveContainer(TakeoffContainerType.Specialized);
+      fixture.detectChanges();
+
+      expect(component.takeoffContainer.isPanelOpen).toBeTruthy();
+      expect(component.takeoffContainer.activeContainer).toEqual(TakeoffContainerType.Specialized);
+    });
+
     it('should set isBottomPanelVisible on true when toolbar item changes and isBottomPanelVisible is false', () => {
       component.isBottomPanelVisible.set(false);
       component.closeAndDisableBottomPanel();
@@ -1140,8 +1175,11 @@ describe('GraphicalTakeoffComponent', () => {
       { containerType: TakeoffContainerType.Library, toolbarOption: ToolbarOptions.Search },
       { containerType: TakeoffContainerType.Favorites, toolbarOption: ToolbarOptions.Favorites },
       { containerType: TakeoffContainerType.CustomItem, toolbarOption: ToolbarOptions.CustomItem },
+      { containerType: TakeoffContainerType.Assemblies, toolbarOption: ToolbarOptions.Assemblies },
       { containerType: TakeoffContainerType.EstimateAssemblies, toolbarOption: ToolbarOptions.EstimateAssemblies },
       { containerType: TakeoffContainerType.Recommended, toolbarOption: ToolbarOptions.Recommended },
+      { containerType: TakeoffContainerType.Designations, toolbarOption: ToolbarOptions.Designations },
+      { containerType: TakeoffContainerType.Specialized, toolbarOption: ToolbarOptions.Specialized },
     ].forEach(({ containerType, toolbarOption }) => {
       it('should set the activeContainer correctly when calling openAndEnableBottomPanel', () => {
         createComponent();
@@ -1313,6 +1351,37 @@ describe('GraphicalTakeoffComponent', () => {
 
       expect(navigationFacade.setIsSidebarShown).toHaveBeenCalledWith(false);
       expect(component.onToggleSpinner).toHaveBeenCalledWith(true);
+    });
+  });
+
+  describe('drawing compare container rendering', () => {
+    it('should not render either drawing compare container when alignment is not in progress', () => {
+      (drawingCompareApi as any).isAlignmentInProgress = signal(false);
+
+      createComponent();
+
+      expect(fixture.debugElement.query(By.css('mep-drawing-compare-align-v2-container'))).toBeNull();
+      expect(fixture.debugElement.query(By.css('mep-drawing-compare-align-container'))).toBeNull();
+    });
+
+    it('should render mep-drawing-compare-align-v2-container when alignment is in progress and the feature flag is enabled', () => {
+      (drawingCompareApi as any).isAlignmentInProgress = signal(true);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
+
+      createComponent();
+
+      expect(fixture.debugElement.query(By.css('mep-drawing-compare-align-v2-container'))).not.toBeNull();
+      expect(fixture.debugElement.query(By.css('mep-drawing-compare-align-container'))).toBeNull();
+    });
+
+    it('should render mep-drawing-compare-align-container when alignment is in progress and the feature flag is disabled', () => {
+      (drawingCompareApi as any).isAlignmentInProgress = signal(true);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(false));
+
+      createComponent();
+
+      expect(fixture.debugElement.query(By.css('mep-drawing-compare-align-v2-container'))).toBeNull();
+      expect(fixture.debugElement.query(By.css('mep-drawing-compare-align-container'))).not.toBeNull();
     });
   });
 
@@ -2003,6 +2072,26 @@ describe('GraphicalTakeoffComponent', () => {
 
         expect(results[0]).toBe(false);
       });
+
+      it('should not close the bottom panel when activeContainer is Specialized and takeoff is in progress', () => {
+        const takeoffInProgressSubject = new Subject<TakeoffInProgress>();
+        jest
+          .spyOn(sharedGraphicalTakeoffApi, 'takeoffInProgress$', 'get')
+          .mockReturnValue(takeoffInProgressSubject.asObservable());
+
+        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        component.setActiveContainer(TakeoffContainerType.Specialized);
+        jest.spyOn(component, 'closeAndDisableBottomPanel');
+
+        takeoffInProgressSubject.next({
+          takeoffId: 'takeoffId',
+        } as TakeoffInProgress);
+
+        expect(component.closeAndDisableBottomPanel).not.toHaveBeenCalled();
+      });
     });
 
     describe('showBottomPanel$', () => {
@@ -2025,14 +2114,12 @@ describe('GraphicalTakeoffComponent', () => {
 
     describe('closeAndOpenBottomPanelDuringLinkedView()', () => {
       [
-        { linkedViewStep: LinkedViewStep.started, expectedResults: [true, false] },
-        { linkedViewStep: LinkedViewStep.firstLinkAdded, expectedResults: [true, false] },
-        { linkedViewStep: LinkedViewStep.secondLinkAdded, expectedResults: [false, true] },
-        { linkedViewStep: LinkedViewStep.notStarted, expectedResults: [false, true] },
+        { linkedViewStep: LinkedViewStep.addingFirstLink, expectedResults: [true, false] },
+        { linkedViewStep: LinkedViewStep.addingSecondLink, expectedResults: [true, false] },
         { linkedViewStep: undefined, expectedResults: [false, true] },
       ].forEach((testCase) => {
         it(`should ${testCase.expectedResults[0] ? 'close and disable' : 'open and enable'} the bottom panel when the LinkedView is ${testCase.linkedViewStep}`, () => {
-          const linkingProgress$ = new BehaviorSubject(LinkedViewStep.notStarted);
+          const linkingProgress$ = new BehaviorSubject(undefined);
           jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(linkingProgress$);
 
           createComponent();
@@ -2173,6 +2260,45 @@ describe('GraphicalTakeoffComponent', () => {
         expect(spy).toHaveBeenCalledTimes(1);
         expect(spy).toHaveBeenCalledWith(['split-window-takeoff']);
         expect(mockWindow.stateOptions).toHaveProperty('selectedDrawingId', testDrawingId);
+        expect(mockWindow.stateOptions).toHaveProperty('isSearchTextVisible', false);
+      });
+    });
+
+    describe('returnStateOptions', () => {
+      it('should call toggleSearchText when returnStateOptions.isSearchTextVisible differs from current state', () => {
+        window['returnStateOptions'] = { isSearchTextVisible: true };
+
+        createComponent();
+
+        expect(sharedGraphicalTakeoffApi.toggleSearchText).toHaveBeenCalledTimes(1);
+
+        delete window['returnStateOptions'];
+      });
+
+      it('should not call toggleSearchText when returnStateOptions.isSearchTextVisible matches current state', () => {
+        window['returnStateOptions'] = { isSearchTextVisible: false };
+
+        createComponent();
+
+        expect(sharedGraphicalTakeoffApi.toggleSearchText).not.toHaveBeenCalled();
+
+        delete window['returnStateOptions'];
+      });
+
+      it('should delete returnStateOptions from window after construction', () => {
+        window['returnStateOptions'] = { isSearchTextVisible: true };
+
+        createComponent();
+
+        expect(window['returnStateOptions']).toBeUndefined();
+      });
+
+      it('should not call toggleSearchText when returnStateOptions is not set', () => {
+        delete window['returnStateOptions'];
+
+        createComponent();
+
+        expect(sharedGraphicalTakeoffApi.toggleSearchText).not.toHaveBeenCalled();
       });
     });
 
@@ -2298,11 +2424,13 @@ describe('GraphicalTakeoffComponent', () => {
         TakeoffContainerType.Assemblies,
         TakeoffContainerType.AuditTrail,
         TakeoffContainerType.CustomItem,
+        TakeoffContainerType.Designations,
         TakeoffContainerType.EstimateAssemblies,
         TakeoffContainerType.Favorites,
         TakeoffContainerType.HVAC,
         TakeoffContainerType.Library,
         TakeoffContainerType.Recommended,
+        TakeoffContainerType.Specialized,
       ].forEach((testCase) => {
         it(`should set the ${testCase} container`, () => {
           createComponent();

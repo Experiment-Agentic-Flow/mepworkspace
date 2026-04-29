@@ -67,13 +67,13 @@ describe('ProjectsComponent', () => {
             langs: { en: {} },
             translocoConfig: {
               availableLangs: ['en'],
-               defaultLang: 'en',
+              defaultLang: 'en',
             }
           }),
           TranslocoLocaleModule,
           FormatDatePipe,
         ],
-        declarations: [          
+        declarations: [
           ProjectsComponent,
           NonDeletedPipe,
           MockComponent(PrimaryButtonComponent),
@@ -84,7 +84,7 @@ describe('ProjectsComponent', () => {
           MockComponent(BsConfirmModalComponent),
         ],
         providers: [
-            { provide: MepAuthenticateFacade, useFactory: () => authFacadeStub },
+          { provide: MepAuthenticateFacade, useFactory: () => authFacadeStub },
           { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
           {
             provide: ProjectConfig,
@@ -151,8 +151,6 @@ describe('ProjectsComponent', () => {
 
     component.navToCreate();
     expect(routerSpy).toHaveBeenCalledWith(['/projects/create']);
-    component.navToAdmin();
-    expect(routerSpy).toHaveBeenCalledWith(['/projects/admin']);
   });
 
   // it('on KeyUp ColumnHeader', () => {

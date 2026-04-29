@@ -2,11 +2,13 @@ import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 import {
-  BidBreakdownsComponent,
-  BidBreakdownViewComponent,
+  BidBreakdownDefinitionsComponent,
+  BidBreakdownComponent,
   bidBreakdownBreadcrumbResolver,
+  BidBreakdownViewGuard,
+  BID_BREAKDOWN_ROUTE_PATHS,
 } from '@hcworkspace/hcui/bid-breakdowns/feature';
-import { estimateCloseoutRoutes } from '@hcworkspace/hcui/closeout/feature';
+import { estimateCloseoutRoutes, QuotationReportsGuard } from '@hcworkspace/hcui/closeout/feature';
 import {
   AllEstimatesBreadcrumbResolver,
   AllEstimatesComponent,
@@ -18,7 +20,9 @@ import {
 } from '@hcworkspace/hcui/estimates/feature';
 import { McaaAuthenticationComponent } from '@hcworkspace/hcui/mcaa/feature';
 import { ProjectsBreadcrumbResolver, ProjectsComponent } from '@hcworkspace/hcui/projects/feature';
-import { ReportsComponent, ReportsGuard } from '@hcworkspace/hcui/shared/reports/feature';
+import { ReportsComponent } from '@hcworkspace/hcui/shared/reports/feature';
+import { ReportEmbedSetupService } from '@hcworkspace/hcui/shared/reports/data-access';
+import { QuotationReportSetupService } from '@hcworkspace/hcui/closeout/data-access';
 import {
   DesignationsBreadcrumbResolver,
   MainPageBreadcrumbResolver,
@@ -82,6 +86,7 @@ import { McaaUserSettingComponent } from './mcaa-user-setting/mcaa-user-setting.
 import { menuType } from './menu/menu-type';
 import { BreadcrumbRoutingResolver } from './services/breadcrumb-resolvers/breadcrumb-routing.resolver';
 import { WbsNodesLazyResolver } from './services/wbs-nodes-lazy-resolver';
+import { BidBreakdownReportSetupService } from '@hcworkspace/hcui/bid-breakdowns/data-access';
 
 export const appRoutes: Routes = [
   {
@@ -768,10 +773,13 @@ export const appRoutes: Routes = [
   {
     path: 'quotation',
     component: ReportsComponent,
+    providers: [
+      { provide: ReportEmbedSetupService, useClass: QuotationReportSetupService },
+    ],
     canActivate: [
       canActivateWithValidAuthentication,
       canActivateWithValidSelectedCustomerRegionAndAcceptedTerms,
-      ReportsGuard,
+      QuotationReportsGuard,
     ],
     data: {
       reportsGuard: { redirectTo: 'estimate-closeout/final-pricing' },
@@ -785,8 +793,8 @@ export const appRoutes: Routes = [
     resolve: { breadcrumbData: QuotationBreadcrumbResolver },
   },
   {
-    path: 'bid-breakdowns',
-    component: BidBreakdownsComponent,
+    path: BID_BREAKDOWN_ROUTE_PATHS.LIST,
+    component: BidBreakdownDefinitionsComponent,
     canActivate: [
       canActivateWithValidAuthentication,
       canActivateWithValidSelectedCustomerRegionAndAcceptedTerms,
@@ -813,14 +821,14 @@ export const appRoutes: Routes = [
     },
   },
   {
-    path: 'bid-breakdown-view',
-    component: BidBreakdownViewComponent,
-    canDeactivate: [canDeactivate],
+    path: BID_BREAKDOWN_ROUTE_PATHS.VIEW,
+    component: BidBreakdownComponent,
     canActivate: [
       canActivateWithValidAuthentication,
       canActivateWithValidSelectedCustomerRegionAndAcceptedTerms,
       canActivateWithSelectedEstimate,
       canActivateWithFeatureFlag,
+      BidBreakdownViewGuard,
     ],
     data: {
       breadcrumb: {
@@ -836,6 +844,39 @@ export const appRoutes: Routes = [
         redirectTo: '',
         useDefaultRedirect: false,
       },
+      bidBreakdownGuard: { redirectTo: BID_BREAKDOWN_ROUTE_PATHS.LIST },
+    },
+    resolve: {
+      breadcrumbData: bidBreakdownBreadcrumbResolver,
+    },
+  },
+  {
+    path: BID_BREAKDOWN_ROUTE_PATHS.REPORT,
+    component: ReportsComponent,
+    providers: [
+      { provide: ReportEmbedSetupService, useClass: BidBreakdownReportSetupService },
+    ],
+    canActivate: [
+      canActivateWithValidAuthentication,
+      canActivateWithValidSelectedCustomerRegionAndAcceptedTerms,
+      canActivateWithSelectedEstimate,
+      canActivateWithFeatureFlag,
+      BidBreakdownViewGuard,
+    ],
+    data: {
+      estimatesGuard: { redirectTo: APP_ROUTE_PATHS.HOME_PAGE },
+      menuType: menuType.estimates,
+      breadcrumb: {
+        label: (_breadcrumb, activatedRouteSnapshot) => {
+          return activatedRouteSnapshot.data.breadcrumbData;
+        },
+      },
+      featureFlagGuard: {
+        name: 'TruEst_BidBreakdown',
+        redirectTo: '',
+        useDefaultRedirect: false,
+      },
+      bidBreakdownGuard: { redirectTo: BID_BREAKDOWN_ROUTE_PATHS.LIST },
     },
     resolve: {
       breadcrumbData: bidBreakdownBreadcrumbResolver,

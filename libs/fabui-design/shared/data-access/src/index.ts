@@ -16,14 +16,21 @@ export * from './lib/services/fabui-3d-viewer.service';
 export * from './lib/services/model-cache.service';
 export * from './lib/services/assembly';
 export * from './lib/services/bom';
+export * from './lib/services/viewer';
 export * from './lib/services/tag-standards.service';
 export * from './lib/services/trimble-materials.service';
 export * from './lib/services/panel-coordination.service';
+export * from './lib/services/wp-creation-context.service';
+export * from './lib/services/dashboard-model-context.service';
+export * from './lib/services/focus-navigation-context.service';
+export * from './lib/services/navigation-origin.service';
+export * from './lib/services/model-classification';
 
 // Models
 export * from './lib/models/project.model';
 export * from './lib/models/card.model';
 export * from './lib/models/assembly.model';
+export * from './lib/models/viewer-state.model';
 
 // Utilities (Geometry, Math)
 export * from './lib/util';

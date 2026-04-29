@@ -1,6 +1,10 @@
-import { Component, input, output, signal, effect, computed } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output, signal, effect, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ModusWcButtonComponent, ModusWcIconComponent, ModusWcSelectComponent } from '@hcworkspace/fabui-design/ui-components';
+import {
+  ModusWcButtonComponent,
+  ModusWcIconComponent,
+  ModusWcSelectComponent,
+} from '@hcworkspace/fabui-design/ui-components';
 
 export interface FilterPreset {
   id: string;
@@ -18,18 +22,19 @@ export interface FilterPreset {
   imports: [CommonModule, ModusWcButtonComponent, ModusWcSelectComponent, ModusWcIconComponent],
   templateUrl: './filter-presets.component.html',
   styleUrl: './filter-presets.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FilterPresetsComponent {
   readonly currentFilterState = input.required<Record<string, any>>();
   readonly storageKey = input<string>('filter-presets');
-  
+
   readonly presetLoaded = output<Record<string, any>>();
   readonly presetSaved = output<{ name: string; filterState: Record<string, any> }>();
   readonly presetDeleted = output<string>();
-  
+
   readonly presets = signal<FilterPreset[]>([]);
   readonly selectedPresetId = signal<string>('');
-  
+
   constructor() {
     // Load presets from localStorage on init
     effect(() => {
@@ -37,18 +42,18 @@ export class FilterPresetsComponent {
       this.loadPresetsFromStorage(key);
     });
   }
-  
+
   readonly presetOptions = computed(() => {
-    return this.presets().map(p => ({
+    return this.presets().map((p) => ({
       value: p.id,
-      label: p.name
+      label: p.name,
     }));
   });
-  
+
   readonly canSave = computed(() => {
     const state = this.currentFilterState();
     // Can save if there are active filters (check common filter properties)
-    const hasActiveFilters = 
+    const hasActiveFilters =
       (Array.isArray(state.disciplines) && state.disciplines.length > 0) ||
       (Array.isArray(state.categories) && state.categories.length > 0) ||
       (Array.isArray(state.statuses) && state.statuses.length > 0) ||
@@ -66,57 +71,57 @@ export class FilterPresetsComponent {
       (Array.isArray(state.phases) && state.phases.length > 0) ||
       (Array.isArray(state.spools) && state.spools.length > 0) ||
       state.includeUnassignedSpool === true;
-    
+
     return hasActiveFilters;
   });
-  
+
   onPresetSelected(presetId: string): void {
     if (!presetId) {
       this.selectedPresetId.set('');
       return;
     }
-    
-    const preset = this.presets().find(p => p.id === presetId);
+
+    const preset = this.presets().find((p) => p.id === presetId);
     if (preset) {
       this.selectedPresetId.set(presetId);
       this.presetLoaded.emit(preset.filterState);
     }
   }
-  
+
   onSavePreset(): void {
     const state = this.currentFilterState();
     const name = prompt('Enter a name for this filter preset:');
-    
+
     if (!name || !name.trim()) {
       return;
     }
-    
+
     const preset: FilterPreset = {
       id: `preset-${Date.now()}`,
       name: name.trim(),
-      filterState: { ...state }
+      filterState: { ...state },
     };
-    
+
     const updatedPresets = [...this.presets(), preset];
     this.presets.set(updatedPresets);
     this.savePresetsToStorage();
     this.selectedPresetId.set(preset.id);
     this.presetSaved.emit({ name: preset.name, filterState: preset.filterState });
   }
-  
+
   onDeletePreset(): void {
     const presetId = this.selectedPresetId();
     if (!presetId) return;
-    
+
     if (confirm('Delete this preset?')) {
-      const updatedPresets = this.presets().filter(p => p.id !== presetId);
+      const updatedPresets = this.presets().filter((p) => p.id !== presetId);
       this.presets.set(updatedPresets);
       this.savePresetsToStorage();
       this.selectedPresetId.set('');
       this.presetDeleted.emit(presetId);
     }
   }
-  
+
   private loadPresetsFromStorage(key: string): void {
     try {
       const stored = localStorage.getItem(key);
@@ -128,7 +133,7 @@ export class FilterPresetsComponent {
       console.error('Failed to load presets from storage:', error);
     }
   }
-  
+
   private savePresetsToStorage(): void {
     try {
       const key = this.storageKey();

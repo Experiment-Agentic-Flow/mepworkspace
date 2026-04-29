@@ -1,0 +1,714 @@
+---
+alwaysApply: true
+---
+# Testing Standards
+
+## Testing Strategy
+
+### Test Pyramid
+```
+      /\
+     /E2E\      ← Few (Critical user journeys)
+    /------\
+   /  Integ \   ← Some (Component + Service)
+  /----------\
+ /   Unit     \ ← Many (Pure functions, services)
+/--------------\
+```
+
+### Test Coverage Goals
+- **Unit Tests**: 80%+ coverage
+- **Integration Tests**: Critical paths
+- **E2E Tests**: Core user flows
+
+## Unit Testing
+
+### Component Tests (Angular)
+
+#### Basic Component Test
+```typescript
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ProjectCardComponent } from './project-card.component';
+
+describe('ProjectCardComponent', () => {
+  let component: ProjectCardComponent;
+  let fixture: ComponentFixture<ProjectCardComponent>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [ProjectCardComponent] // Standalone component
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(ProjectCardComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  it('should display project name', () => {
+    component.project = {
+      id: '1',
+      name: 'Test Project',
+      status: 'active'
+    };
+    fixture.detectChanges();
+
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.textContent).toContain('Test Project');
+  });
+
+  it('should emit event on click', () => {
+    const project = { id: '1', name: 'Test' };
+    component.project = project;
+    
+    spyOn(component.cardClick, 'emit');
+    component.onCardClick();
+    
+    expect(component.cardClick.emit).toHaveBeenCalledWith(project);
+  });
+});
+```
+
+#### Testing with Signals
+```typescript
+it('should update signal value', () => {
+  component.count.set(5);
+  expect(component.count()).toBe(5);
+  expect(component.doubleCount()).toBe(10);
+});
+
+it('should trigger effect', () => {
+  const spy = jasmine.createSpy('effect');
+  TestBed.runInInjectionContext(() => {
+    effect(() => spy(component.count()));
+  });
+  
+  component.count.set(5);
+  expect(spy).toHaveBeenCalledWith(5);
+});
+```
+
+#### Testing with Dependencies
+```typescript
+describe('ProjectsPageComponent', () => {
+  let component: ProjectsPageComponent;
+  let fixture: ComponentFixture<ProjectsPageComponent>;
+  let projectService: jasmine.SpyObj<ProjectsService>;
+
+  beforeEach(async () => {
+    const spy = jasmine.createSpyObj('ProjectsService', ['getProjects']);
+
+    await TestBed.configureTestingModule({
+      imports: [ProjectsPageComponent],
+      providers: [
+        { provide: ProjectsService, useValue: spy }
+      ]
+    }).compileComponents();
+
+    projectService = TestBed.inject(ProjectsService) as jasmine.SpyObj<ProjectsService>;
+    fixture = TestBed.createComponent(ProjectsPageComponent);
+    component = fixture.componentInstance();
+  });
+
+  it('should load projects on init', () => {
+    const mockProjects = [{ id: '1', name: 'Test' }];
+    projectService.getProjects.and.returnValue(of(mockProjects));
+
+    component.ngOnInit();
+
+    expect(projectService.getProjects).toHaveBeenCalled();
+    expect(component.projects()).toEqual(mockProjects);
+  });
+});
+```
+
+### Service Tests
+
+#### Basic Service Test
+```typescript
+import { TestBed } from '@angular/core/testing';
+import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { ProjectsService } from './projects.service';
+
+describe('ProjectsService', () => {
+  let service: ProjectsService;
+  let httpMock: HttpTestingController;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [HttpClientTestingModule],
+      providers: [ProjectsService]
+    });
+
+    service = TestBed.inject(ProjectsService);
+    httpMock = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => {
+    httpMock.verify(); // Verify no outstanding requests
+  });
+
+  it('should be created', () => {
+    expect(service).toBeTruthy();
+  });
+
+  it('should fetch projects', () => {
+    const mockProjects = [
+      { id: '1', name: 'Project A' },
+      { id: '2', name: 'Project B' }
+    ];
+
+    service.getProjects().subscribe(projects => {
+      expect(projects).toEqual(mockProjects);
+    });
+
+    const req = httpMock.expectOne('/api/projects');
+    expect(req.request.method).toBe('GET');
+    req.flush(mockProjects);
+  });
+
+  it('should handle errors', () => {
+    service.getProjects().subscribe({
+      next: () => fail('Should have failed'),
+      error: (error) => {
+        expect(error.message).toContain('Failed');
+      }
+    });
+
+    const req = httpMock.expectOne('/api/projects');
+    req.error(new ErrorEvent('Network error'));
+  });
+});
+```
+
+### Pipe Tests
+
+```typescript
+import { FormatCurrencyPipe } from './format-currency.pipe';
+
+describe('FormatCurrencyPipe', () => {
+  let pipe: FormatCurrencyPipe;
+
+  beforeEach(() => {
+    pipe = new FormatCurrencyPipe();
+  });
+
+  it('should format number as currency', () => {
+    expect(pipe.transform(1000)).toBe('$1,000.00');
+  });
+
+  it('should handle zero', () => {
+    expect(pipe.transform(0)).toBe('$0.00');
+  });
+
+  it('should handle negative numbers', () => {
+    expect(pipe.transform(-500)).toBe('-$500.00');
+  });
+});
+```
+
+### Utility Function Tests
+
+```typescript
+import { calculateTotal, formatDate } from './utils';
+
+describe('Utils', () => {
+  describe('calculateTotal', () => {
+    it('should calculate total correctly', () => {
+      expect(calculateTotal(100, 5)).toBe(500);
+    });
+
+    it('should handle zero quantity', () => {
+      expect(calculateTotal(100, 0)).toBe(0);
+    });
+
+    it('should handle decimal prices', () => {
+      expect(calculateTotal(10.50, 3)).toBe(31.50);
+    });
+  });
+
+  describe('formatDate', () => {
+    it('should format date correctly', () => {
+      const date = new Date('2025-01-15');
+      expect(formatDate(date)).toBe('Jan 15, 2025');
+    });
+  });
+});
+```
+
+## Integration Testing
+
+### Component + Service Integration
+```typescript
+describe('ProjectsPage Integration', () => {
+  let component: ProjectsPageComponent;
+  let fixture: ComponentFixture<ProjectsPageComponent>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [
+        ProjectsPageComponent,
+        HttpClientTestingModule
+      ],
+      providers: [ProjectsService]
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(ProjectsPageComponent);
+    component = fixture.componentInstance;
+  });
+
+  it('should load and display projects', fakeAsync(() => {
+    const httpMock = TestBed.inject(HttpTestingController);
+
+    fixture.detectChanges();
+    tick();
+
+    const req = httpMock.expectOne('/api/projects');
+    req.flush([{ id: '1', name: 'Test Project' }]);
+
+    tick();
+    fixture.detectChanges();
+
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.textContent).toContain('Test Project');
+
+    httpMock.verify();
+  }));
+});
+```
+
+## E2E Testing (Playwright)
+
+### Basic E2E Test
+```typescript
+import { test, expect } from '@playwright/test';
+
+test.describe('Projects Page', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/projects');
+  });
+
+  test('should display projects list', async ({ page }) => {
+    await expect(page.locator('h1')).toHaveText('Projects');
+    await expect(page.locator('.project-card')).toHaveCount(6);
+  });
+
+  test('should filter projects by status', async ({ page }) => {
+    await page.selectOption('[name="statusFilter"]', 'completed');
+    await expect(page.locator('.project-card')).toHaveCount(1);
+  });
+
+  test('should navigate to project details', async ({ page }) => {
+    await page.click('.project-card:first-child');
+    await expect(page).toHaveURL(/\/projects\/[^/]+$/);
+  });
+});
+```
+
+### Authentication E2E
+```typescript
+test.describe('Authenticated Flow', () => {
+  test.use({ storageState: 'auth.json' });
+
+  test('should access protected route', async ({ page }) => {
+    await page.goto('/projects');
+    await expect(page).toHaveURL('/projects');
+  });
+});
+```
+
+## Test Utilities
+
+### Test Helpers
+```typescript
+// test-helpers.ts
+export function createMockProject(overrides?: Partial<Project>): Project {
+  return {
+    id: '1',
+    name: 'Test Project',
+    status: 'active',
+    priority: 'medium',
+    completion: 50,
+    budget: 100000,
+    spent: 50000,
+    teamSize: 5,
+    estimatedCompletion: new Date(),
+    ...overrides
+  };
+}
+
+export function waitForAsync() {
+  return new Promise(resolve => setTimeout(resolve, 0));
+}
+```
+
+### Custom Matchers
+```typescript
+// custom-matchers.ts
+export const customMatchers = {
+  toBeValidProject(): jasmine.CustomMatcher {
+    return {
+      compare(actual: any) {
+        const pass = 
+          typeof actual.id === 'string' &&
+          typeof actual.name === 'string' &&
+          ['active', 'completed', 'pending'].includes(actual.status);
+
+        return {
+          pass,
+          message: `Expected ${JSON.stringify(actual)} to be a valid project`
+        };
+      }
+    };
+  }
+};
+
+// In test file
+beforeEach(() => {
+  jasmine.addMatchers(customMatchers);
+});
+
+it('should return valid project', () => {
+  const project = service.getProject('1');
+  expect(project).toBeValidProject();
+});
+```
+
+## Test Best Practices
+
+### 1. AAA Pattern
+```typescript
+it('should calculate total with tax', () => {
+  // Arrange
+  const price = 100;
+  const quantity = 5;
+  const taxRate = 0.13;
+
+  // Act
+  const total = calculateTotal(price, quantity, taxRate);
+
+  // Assert
+  expect(total).toBe(565);
+});
+```
+
+### 2. Descriptive Test Names
+```typescript
+// ✅ CORRECT: Clear and specific
+it('should display error message when API call fails', () => {});
+
+// ❌ WRONG: Vague
+it('should work', () => {});
+```
+
+### 3. One Assertion Per Test (Generally)
+```typescript
+// ✅ CORRECT
+it('should set loading state', () => {
+  component.load();
+  expect(component.loading).toBe(true);
+});
+
+it('should fetch data', () => {
+  component.load();
+  expect(service.getData).toHaveBeenCalled();
+});
+
+// ⚠️ ACCEPTABLE: Related assertions
+it('should initialize component state', () => {
+  expect(component.items).toEqual([]);
+  expect(component.loading).toBe(false);
+  expect(component.error).toBeNull();
+});
+```
+
+### 4. Don't Test Implementation Details
+```typescript
+// ❌ WRONG: Testing private method
+it('should call private method', () => {
+  spyOn(component as any, 'privateMethod');
+  component.publicMethod();
+  expect((component as any).privateMethod).toHaveBeenCalled();
+});
+
+// ✅ CORRECT: Test public behavior
+it('should display formatted result', () => {
+  component.publicMethod();
+  expect(component.result).toBe('Formatted');
+});
+```
+
+### 5. Use Test Doubles Appropriately
+
+#### Mocks
+For verifying interactions:
+```typescript
+it('should call service method', () => {
+  spyOn(service, 'save');
+  component.saveProject();
+  expect(service.save).toHaveBeenCalledWith(component.project);
+});
+```
+
+#### Stubs
+For providing controlled responses:
+```typescript
+it('should handle service response', () => {
+  spyOn(service, 'getProjects').and.returnValue(of([mockProject]));
+  component.loadProjects();
+  expect(component.projects).toEqual([mockProject]);
+});
+```
+
+#### Fakes
+For simpler test implementations:
+```typescript
+class FakeProjectService {
+  projects = [mockProject];
+  
+  getProjects() {
+    return of(this.projects);
+  }
+}
+```
+
+### 6. Avoid Test Interdependence
+```typescript
+// ❌ WRONG: Tests depend on order
+describe('Counter', () => {
+  let count = 0;
+  
+  it('should increment', () => {
+    count++;
+    expect(count).toBe(1);
+  });
+  
+  it('should increment again', () => {
+    count++;
+    expect(count).toBe(2); // Fails if run alone
+  });
+});
+
+// ✅ CORRECT: Independent tests
+describe('Counter', () => {
+  let counter: Counter;
+  
+  beforeEach(() => {
+    counter = new Counter();
+  });
+  
+  it('should increment from zero', () => {
+    counter.increment();
+    expect(counter.value).toBe(1);
+  });
+  
+  it('should decrement from zero', () => {
+    counter.decrement();
+    expect(counter.value).toBe(-1);
+  });
+});
+```
+
+## Code Coverage
+
+### Running Coverage
+```bash
+# Run tests with coverage
+npx nx test fabui --code-coverage
+
+# View coverage report
+open coverage/fabui/index.html
+```
+
+### Coverage Thresholds
+```json
+// jest.config.ts
+{
+  "coverageThreshold": {
+    "global": {
+      "branches": 80,
+      "functions": 80,
+      "lines": 80,
+      "statements": 80
+    }
+  }
+}
+```
+
+### Excluding from Coverage
+```typescript
+/* istanbul ignore next */
+function debugOnly() {
+  // Development-only code
+}
+```
+
+## Performance Testing
+
+### Testing Performance
+```typescript
+it('should render large list efficiently', () => {
+  const startTime = performance.now();
+  
+  component.items = Array.from({ length: 1000 }, (_, i) => ({
+    id: String(i),
+    name: `Item ${i}`
+  }));
+  
+  fixture.detectChanges();
+  
+  const endTime = performance.now();
+  expect(endTime - startTime).toBeLessThan(100); // 100ms threshold
+});
+```
+
+## Accessibility Testing
+
+### Basic A11y Tests
+```typescript
+it('should have proper ARIA labels', () => {
+  const button = fixture.nativeElement.querySelector('button');
+  expect(button.getAttribute('aria-label')).toBeTruthy();
+});
+
+it('should support keyboard navigation', () => {
+  const button = fixture.nativeElement.querySelector('button');
+  const event = new KeyboardEvent('keydown', { key: 'Enter' });
+  
+  button.dispatchEvent(event);
+  
+  expect(component.handleClick).toHaveBeenCalled();
+});
+```
+
+## Common Testing Patterns
+
+### Testing Observables
+```typescript
+it('should emit values over time', fakeAsync(() => {
+  const values: number[] = [];
+  
+  component.values$.subscribe(v => values.push(v));
+  
+  tick(1000);
+  expect(values).toEqual([1]);
+  
+  tick(1000);
+  expect(values).toEqual([1, 2]);
+  
+  tick(1000);
+  expect(values).toEqual([1, 2, 3]);
+}));
+```
+
+### Testing Async/Await
+```typescript
+it('should fetch data asynchronously', async () => {
+  const data = await service.getData();
+  expect(data).toBeDefined();
+});
+```
+
+### Testing Error Scenarios
+```typescript
+it('should handle errors gracefully', () => {
+  spyOn(service, 'getProjects').and.returnValue(
+    throwError(() => new Error('API Error'))
+  );
+
+  component.loadProjects();
+
+  expect(component.error).toBe('Failed to load projects');
+  expect(component.loading).toBe(false);
+});
+```
+
+## CI/CD Integration
+
+### Running Tests in CI
+```yaml
+# .github/workflows/test.yml
+- name: Run unit tests
+  run: npx nx affected --target=test --parallel=3 --code-coverage
+
+- name: Run e2e tests
+  run: npx nx affected --target=e2e --parallel=2
+```
+
+## Test Documentation
+
+### Document Complex Test Setups
+```typescript
+describe('Complex Feature', () => {
+  /**
+   * Test setup creates:
+   * - Authenticated user with admin role
+   * - 3 mock projects (active, completed, pending)
+   * - Mock API responses for all endpoints
+   */
+  beforeEach(() => {
+    // Setup code
+  });
+});
+```
+
+## fabui-design Specific Patterns
+
+### Environment imports
+
+Some services import from `apps/fabui/src/environments/environment` (legacy path). Jest configs must map **both** paths:
+
+```typescript
+// jest.config.ts moduleNameMapper
+'^apps/fabui-design/src/environments/environment$': '<rootDir>/../../../../apps/fabui-design/src/environments/environment.ts',
+'^apps/fabui/src/environments/environment$': '<rootDir>/../../../../apps/fabui/src/environments/environment.ts',
+```
+
+### JSDOM mocks
+
+- **`window.matchMedia`** is not implemented in JSDOM. Place the mock in the project's `src/test.ts` setup file (not in individual specs) so every suite gets it.
+- **`localStorage`** persists across tests. Always `localStorage.clear()` in `beforeEach` when the code under test reads from storage.
+
+### Jest, not Jasmine
+
+Use `jest.spyOn(obj, 'method')` — never bare `spyOn(...)` (Jasmine global, unavailable in Jest).
+
+### Angular signal inputs
+
+For components that declare `input()` or `input.required()`, set values via `fixture.componentRef.setInput('name', value)` — not by direct property assignment, which replaces the input signal itself.
+
+### Modus Web Components in JSDOM
+
+- `modus-wc-icon`: icons are set via the `name` attribute, **not** text content. Assert with `getAttribute('name')`.
+- `modus-wc-button`: `custom-class` is an input property, not a DOM class. Query with `modus-wc-button[aria-label="..."]` or `modus-wc-button[custom-class="..."]` instead of `.my-class`.
+- `modus-wc-modal`: the inner `<dialog>` element doesn't exist in JSDOM. To test body-overflow behavior driven by `setTimeout(0)`, use `jest.useFakeTimers()` + `jest.runAllTimers()` and inject a mock dialog via `document.body.appendChild(...)`.
+
+### Empty projects
+
+Projects without `.spec.ts` files need a `placeholder.spec.ts` with a trivial `expect(true).toBe(true)` test. `passWithNoTests` is a **CLI flag only** — it is not a valid Jest config property.
+
+### Test setup files (`test.ts`)
+
+Use the modern setup:
+
+```typescript
+import { setupZoneTestEnv } from 'jest-preset-angular/setup-env/zone';
+setupZoneTestEnv();
+```
+
+Avoid the deprecated `import 'jest-preset-angular/setup-jest'` and the old Karma-style `import 'zone.js/testing'` pattern.
+
+### HttpClient mocks
+
+When a service is refactored from a third-party SDK to `HttpClient`, update the spec's mocks **and** assertions to use `httpClient.post.mockReturnValue(of(...))` / `httpClient.get.mockReturnValue(of(...))` — stale SDK spies silently return `undefined`, causing `subscribe` errors.
+
+## Resources
+
+- [Angular Testing Guide](https://angular.dev/guide/testing)
+- [Jest Documentation](https://jestjs.io/docs/getting-started)
+- [Playwright Documentation](https://playwright.dev)
+- [Testing Library](https://testing-library.com/docs/angular-testing-library/intro/)
+

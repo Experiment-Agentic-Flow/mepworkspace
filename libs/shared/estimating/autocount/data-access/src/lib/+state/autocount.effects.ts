@@ -1,11 +1,16 @@
 import { Injectable } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { AiScheduleItem, AutocountContextType, RepeatSearchSource } from '@hcworkspace/shared/estimating/autocount/model';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import {
+  AiScheduleItem,
+  AutocountContextType,
+  RepeatSearchSource,
+} from '@hcworkspace/shared/estimating/autocount/model';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@jsverse/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { EMPTY, of } from 'rxjs';
 import { catchError, concatMap, filter, map, take, withLatestFrom } from 'rxjs/operators';
+import { AISymbolService } from '../services/ai-symbol.service';
 import { AutocountService } from '../services/autocount.service';
 import * as AutocountActions from './autocount.actions';
 import { AutocountFacade } from './autocount.facade';
@@ -14,9 +19,10 @@ import { AutocountFacade } from './autocount.facade';
 export class AutocountEffects {
   constructor(
     private actions$: Actions,
+    private AISymbolService: AISymbolService,
     private autoCountFacade: AutocountFacade,
     private autocountService: AutocountService,
-    private toastService: ToastService,
+    private mepToastService: MepToastService,
     private translocoService: TranslocoService
   ) {
     this.savePendingMissedSymbolsOnContextChange();
@@ -58,7 +64,7 @@ export class AutocountEffects {
         return this.autocountService.createPatternSearch(action.template).pipe(
           map(() => {
             const message = this.translocoService.translate('autoCount.action.createSearchSuccess');
-            this.toastService.success(message);
+            this.mepToastService.success(message);
 
             return AutocountActions.loadSearches(drawingUrl);
           }),
@@ -78,7 +84,7 @@ export class AutocountEffects {
         return this.autocountService.deletePatternSearchResult(searchId).pipe(
           map(() => {
             const message = this.translocoService.translate('autoCount.action.deleteSearchSuccess');
-            this.toastService.success(message);
+            this.mepToastService.success(message);
 
             return AutocountActions.deletePatternSearchSuccess(searchId);
           }),
@@ -99,7 +105,7 @@ export class AutocountEffects {
         return this.autocountService.deletePatternSubSearchResult(searchId, subSearchId).pipe(
           map(() => {
             const message = this.translocoService.translate('autoCount.action.deleteSearchSuccess');
-            this.toastService.success(message);
+            this.mepToastService.success(message);
 
             return AutocountActions.deletePatternSubSearchSuccess(searchId, subSearchId);
           }),
@@ -117,7 +123,7 @@ export class AutocountEffects {
       withLatestFrom(this.autoCountFacade.activeDrawingUrl$),
       map(([_, activeDrawingUrl]) => {
         const message = this.translocoService.translate('autoCount.action.deleteSearchFailed');
-        this.toastService.error(message);
+        this.mepToastService.error(message);
 
         return AutocountActions.loadSearches(activeDrawingUrl);
       })
@@ -129,7 +135,7 @@ export class AutocountEffects {
       withLatestFrom(this.autoCountFacade.activeDrawingUrl$),
       map(([_, activeDrawingUrl]) => {
         const message = this.translocoService.translate('autoCount.action.deleteSearchFailed');
-        this.toastService.error(message);
+        this.mepToastService.error(message);
 
         return AutocountActions.loadSearches(activeDrawingUrl);
       })
@@ -141,7 +147,7 @@ export class AutocountEffects {
       withLatestFrom(this.autoCountFacade.activeDrawingUrl$),
       map(([_, activeDrawingUrl]) => {
         const message = this.translocoService.translate('autoCount.action.deleteSearchFailed');
-        this.toastService.error(message);
+        this.mepToastService.error(message);
 
         return AutocountActions.loadSearches(activeDrawingUrl);
       })
@@ -158,7 +164,7 @@ export class AutocountEffects {
         return this.autocountService.deletePatternMatchResult(searchId, matches).pipe(
           map(() => {
             const message = this.translocoService.translate('autoCount.action.oneOrMoreResultsDeleted');
-            this.toastService.success(message);
+            this.mepToastService.success(message);
             return AutocountActions.deletePatternSearchMatchesSuccess(searchId, matches);
           }),
           catchError((error) => {
@@ -224,7 +230,7 @@ export class AutocountEffects {
         return this.autocountService.repeatSearches(repeatSearchSources, targets).pipe(
           map(() => {
             const message = this.translocoService.translate('autoCount.repeatSearch.repeatSearchesToaster');
-            this.toastService.success(message);
+            this.mepToastService.success(message);
 
             return AutocountActions.repeatSearchesSuccess(searchIds, targets);
           }),
@@ -251,7 +257,7 @@ export class AutocountEffects {
         return this.autocountService.repeatSearches([repeatSearchSource], targets, options).pipe(
           map(() => {
             const message = this.translocoService.translate('autoCount.action.createSearchSuccess');
-            this.toastService.success(message);
+            this.mepToastService.success(message);
 
             return AutocountActions.rerunSearchSuccess(repeatSearchSource.searchId, fileUrl);
           }),
@@ -316,7 +322,7 @@ export class AutocountEffects {
           )
           .pipe(
             map(() => {
-              this.toastService.success(
+              this.mepToastService.success(
                 this.translocoService.translate('autoCount.action.commitPendingMissedSymbolsSuccess', {
                   symbolCount: action.addMatchesRequest.matchesToAdd.length,
                   searchName: action.pendingMissedSymbols.searchName,
@@ -326,7 +332,7 @@ export class AutocountEffects {
               return AutocountActions.commitPendingMissedSymbolsSuccess();
             }),
             catchError((error) => {
-              this.toastService.error(
+              this.mepToastService.error(
                 this.translocoService.translate('autoCount.action.commitPendingMissedSymbolsFailed')
               );
 
@@ -423,14 +429,24 @@ export class AutocountEffects {
       ofType(AutocountActions.runAIForSelectedDrawingsV2),
       withLatestFrom(this.autoCountFacade.pendingAIDetections$, this.autoCountFacade.doneAIDetections$),
       concatMap(([action, pendingAIDetection, doneAIDetections]) => {
-        const filteredDrawings: { drawingUrl: string; pdfDrawingUrl: string, categories: string[], scheduleItems: AiScheduleItem[] }[] = [];
+        const filteredDrawings: {
+          drawingUrl: string;
+          pdfDrawingUrl: string;
+          categories: string[];
+          scheduleItems: AiScheduleItem[];
+        }[] = [];
 
-       action.drawingsUrls.forEach((drawingUrl) => {
+        action.drawingsUrls.forEach((drawingUrl) => {
           const existPendingAIDetection = pendingAIDetection.find((x) => x.drawingUrl === drawingUrl.pngDrawingUrl);
           const existDoneAIDetection = doneAIDetections.find((x) => x.drawingUrl === drawingUrl.pngDrawingUrl);
 
           if (!existPendingAIDetection && !existDoneAIDetection) {
-           filteredDrawings.push({ drawingUrl: drawingUrl.pngDrawingUrl, pdfDrawingUrl: drawingUrl.pdfDrawingUrl, categories: action.categories, scheduleItems: action.scheduleItems } );
+            filteredDrawings.push({
+              drawingUrl: drawingUrl.pngDrawingUrl,
+              pdfDrawingUrl: drawingUrl.pdfDrawingUrl,
+              categories: action.categories,
+              scheduleItems: action.scheduleItems,
+            });
           } else {
             let added = false;
 
@@ -444,7 +460,12 @@ export class AutocountEffects {
               );
 
               if (differentCategories.length > 0 || differentSchedules.length > 0) {
-                filteredDrawings.push({ drawingUrl: drawingUrl.pngDrawingUrl, pdfDrawingUrl: drawingUrl.pdfDrawingUrl, categories: differentCategories, scheduleItems: differentSchedules } );
+                filteredDrawings.push({
+                  drawingUrl: drawingUrl.pngDrawingUrl,
+                  pdfDrawingUrl: drawingUrl.pdfDrawingUrl,
+                  categories: differentCategories,
+                  scheduleItems: differentSchedules,
+                });
                 added = true;
               }
             }
@@ -459,7 +480,12 @@ export class AutocountEffects {
               );
 
               if (differentCategories.length > 0 || differentSchedules.length > 0) {
-                filteredDrawings.push({ drawingUrl: drawingUrl.pngDrawingUrl, pdfDrawingUrl: drawingUrl.pdfDrawingUrl, categories: differentCategories, scheduleItems: differentSchedules} );
+                filteredDrawings.push({
+                  drawingUrl: drawingUrl.pngDrawingUrl,
+                  pdfDrawingUrl: drawingUrl.pdfDrawingUrl,
+                  categories: differentCategories,
+                  scheduleItems: differentSchedules,
+                });
               }
             }
           }
@@ -473,7 +499,7 @@ export class AutocountEffects {
           map((result) => {
             if (result.data) {
               return AutocountActions.runAIForSelectedDrawingsSuccess({
-                drawings: filteredDrawings.map(d => {
+                drawings: filteredDrawings.map((d) => {
                   return { drawingUrl: d.drawingUrl, categories: d.categories, scheduleItems: d.scheduleItems };
                 }),
               });
@@ -501,6 +527,90 @@ export class AutocountEffects {
           }),
           catchError((error) => {
             return of(AutocountActions.loadDoneAIDetectionsForEstimateFailure(error));
+          })
+        );
+      })
+    )
+  );
+
+  createAISymbols$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutocountActions.createAISymbols),
+      concatMap((action) => {
+        return this.AISymbolService.createAISymbols(action.createAISymbolsRequest).pipe(
+          map(() => {
+            return AutocountActions.createAISymbolsSuccess();
+          }),
+          catchError((error) => {
+            return of(AutocountActions.createAISymbolsFailure({ error }));
+          })
+        );
+      })
+    )
+  );
+
+  loadAISymbols$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutocountActions.loadAISymbols),
+      concatMap(() => {
+        return this.AISymbolService.loadAISymbols().pipe(
+          map((result) => {
+            return AutocountActions.loadAISymbolsSuccess({
+              aiSymbols: result,
+            });
+          }),
+          catchError((error) => {
+            return of(AutocountActions.loadAISymbolsFailure({ error }));
+          })
+        );
+      })
+    )
+  );
+
+  loadAISymbolCategories$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutocountActions.loadAISymbolCategories),
+      concatMap(() => {
+        return this.AISymbolService.loadAISymbolCategories().pipe(
+          map((result) => {
+            return AutocountActions.loadAISymbolCategoriesSuccess({
+              aiSymbolCategories: result,
+            });
+          }),
+          catchError((error) => {
+            return of(AutocountActions.loadAISymbolCategoriesFailure({ error }));
+          })
+        );
+      })
+    )
+  );
+
+  deleteAISymbols$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutocountActions.deleteAISymbols),
+      concatMap((action) => {
+        return this.AISymbolService.deleteAISymbols(action.symbolIds).pipe(
+          map(() => {
+            return AutocountActions.deleteAISymbolsSuccess({ symbolIds: action.symbolIds });
+          }),
+          catchError((error) => {
+            return of(AutocountActions.deleteAISymbolsFailure({ error }));
+          })
+        );
+      })
+    )
+  );
+
+  patchAISymbols$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutocountActions.patchAISymbols),
+      concatMap((action) => {
+        return this.AISymbolService.patchAISymbols(action.aiSymbolsPatch).pipe(
+          map((result) => {
+            return AutocountActions.patchAISymbolsSuccess({ updatedAISymbols: result });
+          }),
+          catchError((error) => {
+            return of(AutocountActions.patchAISymbolsFailure({ error }));
           })
         );
       })

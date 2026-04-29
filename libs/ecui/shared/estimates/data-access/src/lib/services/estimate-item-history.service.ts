@@ -9,7 +9,7 @@ import { PaginatedRequestHandler } from '@hcworkspace/ecui/utils-common';
 @Injectable({ providedIn: 'root' })
 export class EstimateItemHistoryService {
   public concurrencyLimit: number = 5; // Define how many HTTP requests to run concurrently
-  
+
   private headers = new HttpHeaders({ 'Content-Type': 'application/json', 'Accept-Language': 'en-US', 'X-Application': 'EstimationConstruct' });
   private readonly apiUriItem : string;
   constructor(protected client: HttpClient, @Inject(EstimatesConfig) public env: EstimatesConfig) {
@@ -18,7 +18,7 @@ export class EstimateItemHistoryService {
 
   private get getHeaders(): HttpHeaders {
     const languageId = localStorage.getItem('languageId');
-    this.headers = this.headers.set('Accept-Language', languageId? languageId :'en-US');
+    this.headers = this.headers.set('Accept-Language', languageId ? languageId : 'en-US');
     return this.headers;
   }
 
@@ -42,9 +42,9 @@ export class EstimateItemHistoryService {
     params = params.append('pageNumber', pageNumber.toString());
     params = params.append('pageSize', pageSize.toString());
 
-    return this.client.get<PageResponse<TrackableChangeDto>>(`${this.apiUriItem}/history`, { 
+    return this.client.get<PageResponse<TrackableChangeDto>>(`${this.apiUriItem}/history`, {
       headers: this.getHeaders,
-      params: params 
+      params: params
     });
   }
 }

@@ -31,7 +31,6 @@ describe('TakeoffOrchestratorApiService', () => {
     actions$ = new Subject<any>();
 
     takeoffOrchestratorFacade = MockService(TakeoffOrchestratorFacade, {
-      isChangeScaleInProgress: signal(false),
       get linkErrorInformation$() {
         return EMPTY;
       },
@@ -49,28 +48,6 @@ describe('TakeoffOrchestratorApiService', () => {
         { provide: TAKEOFF_SAGA_HUB_HOST_URI_BASE, useFactory: () => takeoffOrchestratorHubConfigStub },
         { provide: TakeoffOrchestratorFacade, useValue: takeoffOrchestratorFacade },
       ],
-    });
-  });
-
-  describe('isChangeScaleInProgress', () => {
-    it('should expose isChangeScaleInProgress from the facade', () => {
-      const isChangeScaleInProgress = signal(false);
-
-      jest.spyOn(takeoffOrchestratorFacade, 'isChangeScaleInProgress').mockImplementation(isChangeScaleInProgress);
-
-      const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApiService);
-
-      expect(takeoffOrchestratorApi.isChangeScaleInProgress()).toEqual(false);
-
-      isChangeScaleInProgress.set(true);
-      expect(takeoffOrchestratorApi.isChangeScaleInProgress()).toEqual(true);
-    });
-
-    it('should reflect the same observable instance from the facade', () => {
-      const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApiService);
-      const facade = TestBed.inject(TakeoffOrchestratorFacade);
-
-      expect(takeoffOrchestratorApi.isChangeScaleInProgress).toBe(facade.isChangeScaleInProgress);
     });
   });
 
@@ -190,27 +167,6 @@ describe('TakeoffOrchestratorApiService', () => {
       takeoffOrchestratorApi.setTakeoffAnnotationGroups(annotationGroups);
 
       expect(takeoffOrchestratorFacade.setTakeoffAnnotationGroups).toHaveBeenCalledWith(annotationGroups);
-    });
-  });
-
-  describe('updateTakeoffByScaleChangeSuccess$', () => {
-    it('should map updateTakeoffByScaleChangeSuccess action to drawingId', (done) => {
-      const api = TestBed.inject(TakeoffOrchestratorApiService);
-      const mockDrawingId = 'mockDrawing123';
-
-      api.updateTakeoffByScaleChangeSuccess$.subscribe((result) => {
-        expect(result).toEqual({ drawingId: mockDrawingId });
-        done();
-      });
-
-      actions$.next(
-        TakeoffOrchestratorActions.updateTakeoffByScaleChangeSuccess({
-          updateInformation: {
-            drawingId: mockDrawingId,
-            newScale: null,
-          },
-        })
-      );
     });
   });
 

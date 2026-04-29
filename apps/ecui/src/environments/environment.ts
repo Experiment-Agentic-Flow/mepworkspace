@@ -17,8 +17,8 @@ export const environment = {
   productId: '0c86d31b-6538-431b-9593-cf572b555f8d',
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
-  projectURI: 'https://dev-services.mepdevelopment.net/projects', // 'https://localhost:2016/projects'
-  costLibraryURI: 'https://dev-services.trimbleplatform.ninja/costlibraries', // 'https://localhost:38035/costlibraries'
+  projectURI: 'https://dev-services.mepdevelopment.net/projects', // 'https://localhost:2016/projects',
+  costLibraryURI: 'https://dev-services.trimbleplatform.ninja/costlibraries', // 'https://localhost:38035/costlibraries',
   laborEquipDatabasesURI: 'https://dev-services.mepdevelopment.net/ratestable', // 'https://localhost:30402/ratestable',
   unitURI: 'https://dev-services.mepdevelopment.net/units', // 'https://localhost:49991/units',
   wbsURI: 'https://dev-services.mepdevelopment.net/workbreakdowns', // wbsURI: 'https://localhost:60888/workbreakdowns',

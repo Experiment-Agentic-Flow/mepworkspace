@@ -1,0 +1,21 @@
+<div class="file-generation-container">
+  <router-outlet></router-outlet>
+
+  @if (toastConfig()?.visible) {
+    <modus-wc-toast position="bottom-center" custom-class="notification-toast">
+      <modus-wc-alert
+        custom-class="notification-toast-alert"
+        [variant]="toastConfig().type"
+        [dismissible]="true"
+        (dismissClick)="dismissToast()"
+      >
+        <div class="toast-message" slot="content">
+          @if (toastConfig().title) {
+            <span class="title">{{ toastConfig().title }}&nbsp;</span>
+          }
+          <span class="message">{{ toastConfig().message }}</span>
+        </div>
+      </modus-wc-alert>
+    </modus-wc-toast>
+  }
+</div>

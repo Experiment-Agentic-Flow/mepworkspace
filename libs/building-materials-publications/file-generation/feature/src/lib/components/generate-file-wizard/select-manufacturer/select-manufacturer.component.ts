@@ -1,0 +1,39 @@
+import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, effect, inject, input, output } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { FileGenerationFacade } from '@hcworkspace/building-materials-publications/file-generation/data-access';
+import { Manufacturer, WIZARD_STEPS_TITLE } from '@hcworkspace/building-materials-publications/file-generation/model';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { DxDataGridModule, DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
+
+@Component({
+  selector: 'mep-select-manufacturer',
+  imports: [DxDataGridModule, SharedUserInterfaceMepSpinnerModule],
+  templateUrl: './select-manufacturer.component.html',
+  styleUrls: ['./select-manufacturer.component.scss'],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+})
+export class SelectManufacturerComponent {
+  private readonly fileGenerationFacade = inject(FileGenerationFacade);
+
+  protected readonly title = WIZARD_STEPS_TITLE.manufacturer;
+  protected readonly gridPageSize = 10;
+
+  readonly selectedValue = input<Manufacturer>(null);
+  readonly publicationKey = input<number>();
+  readonly manufacturerSelected = output<Manufacturer>();
+
+  readonly manufacturers = toSignal<Manufacturer[]>(this.fileGenerationFacade.manufacturers$, { initialValue: null });
+  readonly loading = computed(() => !this.manufacturers());
+
+  constructor() {
+    effect(() => {
+      if (this.publicationKey()) {
+        this.fileGenerationFacade.getManufacturers(this.publicationKey());
+      }
+    });
+  }
+
+  manufacturerChanged(event: DxDataGridTypes.SelectionChangedEvent): void {
+    this.manufacturerSelected.emit(event.selectedRowsData[0]);
+  }
+}

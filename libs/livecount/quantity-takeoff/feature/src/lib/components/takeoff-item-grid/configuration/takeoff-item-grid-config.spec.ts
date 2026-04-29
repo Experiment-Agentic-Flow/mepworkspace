@@ -5,7 +5,6 @@ import { TakeoffItemGridConfig, ValidEditOperations } from './takeoff-item-grid-
 import {
   OriginTypeTranslated,
   PsetDefinition,
-  QuantityTakeoffItem,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { StateService } from '../../../application-services/state.service';
 import { of, Subject } from 'rxjs';
@@ -50,7 +49,6 @@ describe('TakeoffItemGridConfig', () => {
     show3DView$: new Subject<boolean>(),
     getFieldsToProject$: of([]),
     isPropertyChangesetRemoved$: new Subject<boolean>(),
-    selectedRowItem$: new Subject<QuantityTakeoffItem>()
   });
 
   const storeMock = {

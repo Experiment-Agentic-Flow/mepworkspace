@@ -3944,57 +3944,6 @@ describe('Annotations Reducer', () => {
     });
   });
 
-  describe('manuallyAlignDrawingsSuccess', () => {
-    it('should set currentDrawingCompareMatrix', () => {
-      const state = <any>{ ...initialState, currentDrawingCompareMatrix: null };
-      const action = annotationsActions.manuallyAlignDrawingsSuccess([1, 2, 3, 4, 5, 6]);
-      const result: AnnotationsState = annotationsReducer(state, action);
-
-      expect(result.currentDrawingCompareMatrix).toEqual(<any>{ a: 1, b: 2, c: 4, d: 5, tx: 3, ty: 6 });
-      expect(result.isDrawingAlignError).toBeFalse();
-    });
-  });
-
-  describe('automaticallyAlignDrawingsSuccess', () => {
-    it('should set currentDrawingCompareMatrix', () => {
-      const state = <any>{ ...initialState, currentDrawingCompareMatrix: null, isAutoAlignComplete: false };
-      const action = annotationsActions.automaticallyAlignDrawingsSuccess([1, 2, 3, 4, 5, 6]);
-      const result: AnnotationsState = annotationsReducer(state, action);
-
-      expect(result.currentDrawingCompareMatrix).toEqual(<any>{ a: 1, b: 4, c: 2, d: 5, tx: 3, ty: 6 });
-      expect(result.isAutoAlignComplete).toBeTrue();
-      expect(result.isDrawingAlignError).toBeFalse();
-    });
-  });
-
-  describe('resetDrawingCompareMatrix', () => {
-    it('should reset the DrawingCompareMatrix to null', () => {
-      const state = <any>{
-        ...initialState,
-        currentDrawingCompareMatrix: { a: 1, b: 2, c: 4, d: 5, tx: 3, ty: 6 },
-        isAutoAlignComplete: true,
-      };
-      const action = annotationsActions.resetDrawingCompareMatrix();
-      const result: AnnotationsState = annotationsReducer(state, action);
-
-      expect(result.currentDrawingCompareMatrix).toBeNull();
-      expect(result.isAutoAlignComplete).toBeFalse();
-    });
-
-    it('should reset isDrawingAlignError to false', () => {
-      const state = <any>{
-        ...initialState,
-        currentDrawingCompareMatrix: {},
-        isDrawingAlignError: true,
-      };
-      const action = annotationsActions.resetDrawingCompareMatrix();
-      const result: AnnotationsState = annotationsReducer(state, action);
-
-      expect(result.currentDrawingCompareMatrix).toBeNull();
-      expect(result.isDrawingAlignError).toBeFalse();
-    });
-  });
-
   describe('unlinkTakeoffsSuccess', () => {
     let state: AnnotationsState;
 
@@ -4106,28 +4055,6 @@ describe('Annotations Reducer', () => {
       groups[2].annotations.forEach((annotation) => {
         expect(annotation.takeoffId).toEqual(null);
       });
-    });
-  });
-
-  describe('automaticallyAlignDrawingsError', () => {
-    it('should set currentDrawingCompareMatrix to a blank object', () => {
-      const state = <any>{ ...initialState, currentDrawingCompareMatrix: null };
-      const action = annotationsActions.automaticallyAlignDrawingsError();
-      const result: AnnotationsState = annotationsReducer(state, action);
-      expect(result).toBeDefined();
-      expect(result.currentDrawingCompareMatrix).toEqual({});
-      expect(result.isDrawingAlignError).toBeTrue();
-    });
-  });
-
-  describe('manuallyAlignDrawingsError', () => {
-    it('should set currentDrawingCompareMatrix to a blank object', () => {
-      const state = <any>{ ...initialState, currentDrawingCompareMatrix: null };
-      const action = annotationsActions.manuallyAlignDrawingsError();
-      const result: AnnotationsState = annotationsReducer(state, action);
-      expect(result).toBeDefined();
-      expect(result.currentDrawingCompareMatrix).toEqual({});
-      expect(result.isDrawingAlignError).toBeTrue();
     });
   });
 

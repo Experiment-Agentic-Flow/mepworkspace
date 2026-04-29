@@ -1,12 +1,17 @@
-import { Component, input, output, computed } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ModusWcChipComponent, ModusWcButtonComponent, ModusWcCollapseComponent, ModusWcTextInputComponent } from '@hcworkspace/fabui-design/ui-components';
+import {
+  ModusWcChipComponent,
+  ModusWcButtonComponent,
+  ModusWcCollapseComponent,
+  ModusWcTextInputComponent,
+} from '@hcworkspace/fabui-design/ui-components';
 import { FilterOption } from '../filter-panel.models';
 
 /**
  * Reusable filter chips section component
  * Displays a collapsible section with selectable chips for filtering
- * 
+ *
  * Features:
  * - Chips can be highlighted (active) or unhighlighted
  * - Supports single-select or multi-select mode
@@ -18,14 +23,15 @@ import { FilterOption } from '../filter-panel.models';
   selector: 'fabui-filter-chips-section',
   standalone: true,
   imports: [
-    CommonModule, 
-    ModusWcChipComponent, 
-    ModusWcButtonComponent, 
+    CommonModule,
+    ModusWcChipComponent,
+    ModusWcButtonComponent,
     ModusWcCollapseComponent,
-    ModusWcTextInputComponent
+    ModusWcTextInputComponent,
   ],
   templateUrl: './filter-chips-section.component.html',
-  styleUrls: ['./filter-chips-section.component.scss']
+  styleUrls: ['./filter-chips-section.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FilterChipsSectionComponent {
   // Inputs
@@ -38,84 +44,81 @@ export class FilterChipsSectionComponent {
   readonly allowDeselect = input<boolean>(true);
   readonly chipSize = input<'sm' | 'md' | 'lg'>('sm');
   readonly chipVariant = input<'filled' | 'outline'>('outline');
-  
+
   // Outputs
   readonly selectionChanged = output<{ value: string; selected: boolean }>();
   readonly selectAll = output<void>();
   readonly deselectAll = output<void>();
-  
+
   // Internal state
   private searchTermValue = '';
-  
+
   // Computed: has active filter
   readonly hasActiveFilter = computed(() => {
     return this.selectedValues().length > 0;
   });
-  
+
   // Computed: filtered options based on search
   readonly filteredOptions = computed(() => {
     const opts = this.options();
     const search = this.searchTermValue.toLowerCase().trim();
-    
+
     if (!search) {
       return opts;
     }
-    
-    return opts.filter(opt => 
-      opt.label.toLowerCase().includes(search) ||
-      opt.value.toLowerCase().includes(search)
-    );
+
+    return opts.filter((opt) => opt.label.toLowerCase().includes(search) || opt.value.toLowerCase().includes(search));
   });
-  
+
   // Computed: all selected (in filtered options)
   readonly allSelected = computed(() => {
     const filtered = this.filteredOptions();
     const selected = this.selectedValues();
-    
+
     if (filtered.length === 0) return false;
-    
-    return filtered.every(opt => selected.includes(opt.value));
+
+    return filtered.every((opt) => selected.includes(opt.value));
   });
-  
+
   // Computed: some selected (but not all, in filtered options)
   readonly someSelected = computed(() => {
     const filtered = this.filteredOptions();
     const selected = this.selectedValues();
-    
+
     if (filtered.length === 0) return false;
-    
-    const selectedCount = filtered.filter(opt => selected.includes(opt.value)).length;
+
+    const selectedCount = filtered.filter((opt) => selected.includes(opt.value)).length;
     return selectedCount > 0 && selectedCount < filtered.length;
   });
-  
+
   // Computed: none selected
   readonly noneSelected = computed(() => {
     return this.selectedValues().length === 0;
   });
-  
+
   // Computed: selection summary text
   readonly selectionSummary = computed(() => {
     const count = this.selectedValues().length;
     const total = this.options().length;
-    
+
     if (count === 0) {
       return 'None selected';
     }
-    
+
     if (count === total) {
       return 'All selected';
     }
-    
+
     return `${count} of ${total} selected`;
   });
-  
+
   /**
    * Check if an option is selected
    */
   isSelected(value: string): boolean {
     return this.selectedValues().includes(value);
   }
-  
+
   /**
    * Get display label for chip (with optional count)
    */
@@ -125,7 +128,7 @@ export class FilterChipsSectionComponent {
     }
     return option.label;
   }
-  
+
   /**
    * Handle chip click - toggle selection
    */
@@ -133,57 +136,57 @@ export class FilterChipsSectionComponent {
     if (option.disabled) {
       return;
     }
-    
+
     const isCurrentlySelected = this.isSelected(option.value);
-    
+
     // In single mode, deselect all others first
     if (this.mode() === 'single' && !isCurrentlySelected) {
       // Deselect all currently selected
-      this.selectedValues().forEach(val => {
+      this.selectedValues().forEach((val) => {
         this.selectionChanged.emit({ value: val, selected: false });
       });
     }
-    
+
     // Check if deselection is allowed
     if (isCurrentlySelected && !this.allowDeselect()) {
       return;
     }
-    
+
     // Toggle the clicked chip
     this.selectionChanged.emit({
       value: option.value,
-      selected: !isCurrentlySelected
+      selected: !isCurrentlySelected,
     });
   }
-  
+
   /**
    * Handle select all click
    */
   onSelectAll(): void {
     this.selectAll.emit();
   }
-  
+
   /**
    * Handle deselect all (clear) click
    */
   onDeselectAll(): void {
     this.deselectAll.emit();
   }
-  
+
   /**
    * Handle search input change
    */
   onSearchChange(value: string): void {
     this.searchTermValue = value;
   }
-  
+
   /**
    * Handle collapse expanded change
    */
   onExpandedChange(event: CustomEvent<{ expanded: boolean }>): void {
     // The collapse component handles its own state
   }
-  
+
   /**
    * Get search term for template
    */

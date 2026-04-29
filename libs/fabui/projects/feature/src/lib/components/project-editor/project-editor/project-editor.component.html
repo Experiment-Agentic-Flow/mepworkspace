@@ -1,0 +1,139 @@
+<div class="project-editor">
+  <div class="project-editor__header">
+    <div class="project-editor__header-left">
+      <a class="project-editor__header-back" [routerLink]="backLink()">
+        <modus-wc-button
+          [size]="'md'"
+          [variant]="'borderless'"
+          [color]="'primary'">
+            <modus-wc-icon name="arrow_back" size="md"></modus-wc-icon>
+            <span>BACK</span>
+        </modus-wc-button>
+      </a>
+      <h1>{{ project()?.name || ('projects.editor.title' | transloco) }}</h1>
+    </div>
+    <div class="project-editor__header-right">
+      <modus-wc-button
+        [size]="'md'"
+        [variant]="'outlined'"
+        [color]="'secondary'"
+        full-width="true"
+        title="{{ 'projects.editor.undo' | transloco }}"
+        [disabled]="!hasChanges() || loading()"
+        (click)="resetDraft()">
+          <modus-wc-icon name="undo" size="md"></modus-wc-icon>
+      </modus-wc-button>
+      <modus-wc-button
+        [size]="'md'"
+        [variant]="'filled'"
+        [color]="'primary'"
+        full-width="true"
+        [disabled]="!canSave() || loading()"
+        (click)="saveProject()">
+          <!--<modus-wc-icon name="save_disk" size="md"></modus-wc-icon>-->
+          <span>{{ saving() ? ('projects.editor.saving' | transloco) : ('projects.editor.update' | transloco) }}</span>
+      </modus-wc-button>
+    </div>
+  </div>
+
+  <!-- handled by interceptor -->
+  @if (error()) {}
+
+  <div class="project-editor__body">
+    <div class="project-editor__body--menu">
+      <div class="project-editor__body--menu-top">
+        <fabui-project-editor-menu
+          [tabs]="tabs"
+          [activeTab]="activeTab()"
+          (tabChange)="onTabChange($event)"
+        ></fabui-project-editor-menu>
+      </div>
+      <div class="project-editor__body--menu-bottom">
+        <modus-wc-button
+          [size]="'md'"
+          [variant]="'borderless'"
+          [color]="'danger'"
+          full-width="true"
+          [disabled]="!canDelete() || loading()"
+          (click)="requestDelete()">
+            <!--<modus-wc-icon name="eraser" size="md"></modus-wc-icon>-->
+            <span>{{ loading() ? ('...') : ('projects.editor.delete' | transloco) }}</span>
+        </modus-wc-button>
+      </div>
+    </div>
+    <div class="project-editor__body--content">
+      @if (activeTab() === 'basics') {
+        <fabui-project-editor-basics
+          [project]="draft()"
+          (valueChange)="onDraftChange($event)"
+          (validityChange)="onValidityChange('basics', $event)"
+        ></fabui-project-editor-basics>
+      }
+
+      @if (activeTab() === 'siteAddress') {
+        <fabui-project-editor-site-address
+          [project]="draft()"
+          (valueChange)="onDraftChange($event)"
+          (validityChange)="onValidityChange('siteAddress', $event)"
+        ></fabui-project-editor-site-address>
+      }
+
+      @if (activeTab() === 'integrations') {
+        <fabui-project-editor-integrations
+          [project]="draft()"
+          (valueChange)="onDraftChange($event)"
+          (validityChange)="onValidityChange('integrations', $event)"
+        ></fabui-project-editor-integrations>
+      }
+
+      @if (activeTab() === 'tags') {
+        <fabui-project-editor-tags
+          [project]="draft()"
+          (valueChange)="onDraftChange($event)"
+          (validityChange)="onValidityChange('tags', $event)"
+        ></fabui-project-editor-tags>
+      }
+    </div>
+  </div>
+  <fabui-modal
+    [horizontalPosition]="'center'"
+    [verticalPosition]="'center'"
+    [fullscreen]="false"
+    [open]="deleteConfirmOpen()"
+    (openChange)="deleteConfirmOpen.set($event)"
+    [closeOnBackdrop]="false"
+    (canceled)="cancelDelete()"
+    (closed)="cancelDelete()"
+  >
+    
+
+    <div fabui-modal-title>
+      <h2 class="project-editor__delete-confirm modal-title">{{ 'projects.editor.deleteConfirm.title' | transloco }}</h2>
+    </div>
+
+    <div class="project-editor__delete-confirm modal-body">
+      {{ 'projects.editor.deleteConfirm.message' | transloco }}
+    </div>
+
+    <div fabui-modal-actions>
+      <div class="project-editor__delete-confirm modal-actions">
+        <modus-wc-button
+          [size]="'md'"
+          [variant]="'borderless'"
+          [color]="'tertiary'"
+          (click)="cancelDelete()"
+        >
+          <span>{{ 'projects.editor.deleteConfirm.cancel' | transloco }}</span>
+        </modus-wc-button>
+        <modus-wc-button
+          [size]="'md'"
+          [variant]="'filled'"
+          [color]="'danger'"
+          (click)="confirmDelete()"
+        >
+          <span>{{ 'projects.editor.deleteConfirm.confirm' | transloco }}</span>
+        </modus-wc-button>
+      </div>
+    </div>
+  </fabui-modal>
+</div>

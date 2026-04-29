@@ -1,7 +1,7 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { API_SERVICE_BASE_URI } from '@hcworkspace/fabui/shared/data-access';
-import { BOMItem } from '@hcworkspace/fabui/viewer3D/models';
+import { BOMItem } from '@hcworkspace/fabui/viewer3D/model';
 import { firstValueFrom } from 'rxjs';
 import { Viewer3DService } from './viewer-3d.service';
 

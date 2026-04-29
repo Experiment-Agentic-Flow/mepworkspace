@@ -13,6 +13,7 @@ export class ApiMessagesPresenterService {
   private readonly translocoService = inject(TranslocoService);
 
   readonly activeModal = signal<ApiMessage | null>(null);
+  readonly activeAlert = signal<ApiMessage | null>(null);
 
   private readonly handledIds = new Set<string>();
 
@@ -41,6 +42,13 @@ export class ApiMessagesPresenterService {
         if (delivery === 'modal') {
           if (!this.activeModal()) {
             this.activeModal.set(message);
+            this.handledIds.add(message.id);
+          }
+        }
+
+        if (delivery === 'alert') {
+          if (!this.activeAlert()) {
+            this.activeAlert.set(message);
             this.handledIds.add(message.id);
           }
         }
@@ -79,6 +87,17 @@ export class ApiMessagesPresenterService {
     this.openNextModal();
   }
 
+  closeAlert(): void {
+    const message = this.activeAlert();
+    if (!message) {
+      return;
+    }
+
+    this.facade.dismiss(message.id);
+    this.activeAlert.set(null);
+    this.openNextAlert();
+  }
+
   private openNextModal(): void {
     const nextMessage = this.facade
       .messages()
@@ -90,8 +109,19 @@ export class ApiMessagesPresenterService {
     }
   }
 
+  private openNextAlert(): void {
+    const nextMessage = this.facade
+      .messages()
+      .find((message) => (message.options?.delivery ?? 'toast') === 'alert' && !this.handledIds.has(message.id));
+
+    if (nextMessage) {
+      this.activeAlert.set(nextMessage);
+      this.handledIds.add(nextMessage.id);
+    }
+  }
+
   private showToast(message: ApiMessage): void {
-    const text = this.resolveMessageText(message);
+    const text = this.getMessageText(message);
     const duration = message.options?.toastDurationMs ?? 4000;
 
     switch (message.kind) {
@@ -111,7 +141,7 @@ export class ApiMessagesPresenterService {
     }
   }
 
-  private resolveMessageText(message: ApiMessage): string {
+  getMessageText(message: ApiMessage): string {
     if (message.title) {
       return message.title;
     }

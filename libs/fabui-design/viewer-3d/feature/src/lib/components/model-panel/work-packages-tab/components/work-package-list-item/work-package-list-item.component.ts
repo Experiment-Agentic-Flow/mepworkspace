@@ -1,11 +1,17 @@
-import { Component, computed, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   ModusWcButtonComponent,
   ModusWcIconComponent,
   ModusWcModalComponent,
 } from '@hcworkspace/fabui-design/ui-components';
-import { IFabItem } from '@hcworkspace/fabui-design/shared/data-access';
+import { formatDate as formatDateHelper } from '@hcworkspace/fabui-design/shared/util';
+import { IFabItem, LOOSE_COMPONENTS_COLOR } from '@hcworkspace/fabui-design/shared/data-access';
+import { AssemblyListItemComponent } from '../../../assemblies-tab/components/assembly-list/assembly-list-item.component';
+import {
+  AssemblyFormComponent,
+  AssemblyFormData,
+} from '../../../assemblies-tab/components/assembly-form/assembly-form.component';
 
 @Component({
   selector: 'fabui-work-package-list-item',
@@ -15,29 +21,76 @@ import { IFabItem } from '@hcworkspace/fabui-design/shared/data-access';
     ModusWcButtonComponent,
     ModusWcIconComponent,
     ModusWcModalComponent,
+    AssemblyListItemComponent,
+    AssemblyFormComponent,
   ],
   templateUrl: './work-package-list-item.component.html',
   styleUrl: './work-package-list-item.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WorkPackageListItemComponent {
   // Inputs
   readonly workPackage = input.required<IFabItem>();
   readonly isActive = input<boolean>(false);
+  readonly isHighlighted = input<boolean>(false);
+  readonly disabled = input<boolean>(false);
   readonly isFocused = input<boolean>(false);
+  readonly showActions = input<boolean>(true);
   readonly assemblyCount = input<number>(0);
+  readonly allAssemblies = input<IFabItem[]>([]);
+  readonly assemblySubFocusId = input<string | null>(null);
+  readonly looseComponentsActive = input<boolean>(false);
+  readonly allowFabricationCreate = input<boolean>(true);
+  readonly showInlineAssemblyForm = input<boolean>(false);
+  readonly assemblyFormSelectedCount = input<number>(0);
+  readonly assemblyFormSelectedElementIds = input<string[]>([]);
+  readonly assemblyFormLoosePartToWpMap = input<Record<string, string>>({});
+  readonly assemblyFormWorkPackages = input<IFabItem[]>([]);
+  readonly assemblyFormLoading = input<boolean>(false);
+  readonly assemblyFormEditingAssembly = input<IFabItem | null>(null);
+
+  /** Bar color for the Loose Components row (WP Focus). */
+  readonly looseComponentsColor = LOOSE_COMPONENTS_COLOR;
 
   // Outputs
   readonly itemClicked = output<IFabItem>();
+  readonly openInFocusRequested = output<IFabItem>();
   readonly editRequested = output<IFabItem>();
   readonly deleteRequested = output<IFabItem>();
+  readonly assemblyClicked = output<IFabItem>();
+  readonly assemblySelected = output<IFabItem>();
+  readonly assemblyEditRequested = output<IFabItem>();
+  readonly assemblyDeleteRequested = output<IFabItem>();
+  readonly assemblyOpenInFocusRequested = output<IFabItem>();
+  readonly createAssemblyRequested = output<string>();
+  readonly looseComponentsClicked = output<{ workPackageId: string; elementIds: string[] }>();
+  readonly createAssemblyFromLooseRequested = output<string>();
+  readonly assemblyFormSubmitted = output<AssemblyFormData>();
+  readonly assemblyFormCancelRequested = output<void>();
 
   // Computed
-  readonly loosePartCount = computed(() => {
+  readonly loosePartIds = computed(() => {
     const wp = this.workPackage();
-    if (!wp.children) return 0;
-    const looseContainer = wp.children.find((c) => c.fabItemType === 'loose');
-    return looseContainer?.children?.length || 0;
+    const ids: string[] = [];
+    if (wp.children) {
+      const looseContainer = wp.children.find((c) => c.fabItemType === 'loose');
+      if (looseContainer?.children) {
+        for (const lc of looseContainer.children) {
+          if (lc.itemIds) ids.push(...lc.itemIds);
+        }
+      }
+    }
+    return ids;
   });
+
+  readonly loosePartCount = computed(() => this.loosePartIds().length);
+
+  readonly containedAssemblies = computed(() => {
+    const wpId = this.workPackage().id;
+    return this.allAssemblies().filter((a) => a.workPackageId === wpId);
+  });
+
+  readonly looseRowVisible = computed(() => this.loosePartCount() > 0);
 
   private get modalId(): string {
     return 'delete-wp-' + this.workPackage().id;
@@ -49,23 +102,23 @@ export class WorkPackageListItemComponent {
 
   formatDateRange(): string {
     const wp = this.workPackage();
-    const start = this.formatDate(wp.startDate);
-    const end = this.formatDate(wp.deliveryDate);
+    const start = formatDateHelper(wp.startDate);
+    const end = formatDateHelper(wp.deliveryDate);
     if (start && end) return `${start} - ${end}`;
     if (start) return `From ${start}`;
     if (end) return `Due ${end}`;
     return 'No dates set';
   }
 
-  private formatDate(date: Date | undefined | null): string {
-    if (!date) return '';
-    const d = new Date(date);
-    if (isNaN(d.getTime())) return '';
-    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  onItemClick(): void {
+    if (!this.disabled()) {
+      this.itemClicked.emit(this.workPackage());
+    }
   }
 
-  onItemClick(): void {
-    this.itemClicked.emit(this.workPackage());
+  onOpenInFocus(event: Event): void {
+    event.stopPropagation();
+    this.openInFocusRequested.emit(this.workPackage());
   }
 
   onEdit(event: Event): void {
@@ -89,5 +142,46 @@ export class WorkPackageListItemComponent {
 
   onDeleteModalClose(): void {
     // Modal closed via ESC or backdrop click — no action needed
+  }
+
+  onAssemblyClicked(assembly: IFabItem): void {
+    this.assemblyClicked.emit(assembly);
+    this.assemblySelected.emit(assembly);
+  }
+
+  onAssemblySelected(assembly: IFabItem): void {
+    this.assemblySelected.emit(assembly);
+  }
+
+  onAssemblyEdit(assembly: IFabItem): void {
+    this.assemblyEditRequested.emit(assembly);
+  }
+
+  onAssemblyDelete(assembly: IFabItem): void {
+    this.assemblyDeleteRequested.emit(assembly);
+  }
+
+  onAssemblyOpenInFocus(assembly: IFabItem): void {
+    this.assemblyOpenInFocusRequested.emit(assembly);
+  }
+
+  onCreateAssembly(): void {
+    this.createAssemblyRequested.emit(this.workPackage().id);
+  }
+
+  onLooseComponentsClicked(event: Event): void {
+    event.stopPropagation();
+    const elementIds = this.loosePartIds();
+    if (elementIds.length === 0) return;
+    this.looseComponentsClicked.emit({ workPackageId: this.workPackage().id, elementIds });
+  }
+
+  onLooseCardClick(event: Event): void {
+    if (this.loosePartCount() === 0) return;
+    this.onLooseComponentsClicked(event);
+  }
+
+  onCreateAssemblyFromLoose(): void {
+    this.createAssemblyFromLooseRequested.emit(this.workPackage().id);
   }
 }

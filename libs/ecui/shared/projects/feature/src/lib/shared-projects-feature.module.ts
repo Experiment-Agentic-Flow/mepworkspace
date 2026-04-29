@@ -13,8 +13,6 @@ import { ProjectMemberComponent } from './components/project/project-settings/pr
 import { estimatingRoutes } from '@hcworkspace/ecui/shared/estimates/feature';
 import { InvitePersonsComponent } from './components/create-project/InvitePersonsComponent';
 import { SearchPersonComponent } from './components/create-project/SearchPersonComponent';
-import { ProjectsAdminComponent } from './components/admin/projects-admin.component';
-
 import { UtilsCommonModule, ModalUrlService } from '@hcworkspace/ecui/utils-common';
 import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { canActivateWithValidAuthentication } from '@hcworkspace/shared-platform-mep-authenticate-feature';
@@ -24,7 +22,6 @@ const authGuards: any[] = [canActivateWithValidAuthentication];
 export const projectsRoutes: Route[] = [
   { path: '', component: ProjectsComponent, canActivate: [...authGuards] },
   { path: 'create', component: CreateProjectComponent, canActivate: [...authGuards] },
-  { path: 'admin', component: ProjectsAdminComponent, canActivate: [...authGuards] },
   { path: ':projectId', component: ProjectComponent, canActivate: [...authGuards] },
   { path: ':projectId/estimates', children: [...estimatingRoutes], canActivate: [...authGuards] },
 ];
@@ -48,7 +45,6 @@ export const projectsRoutes: Route[] = [
     InvitePersonsComponent,
     SearchPersonComponent,
     ProjectMemberComponent,
-    ProjectsAdminComponent,
   ],
 })
 export class SharedProjectsFeatureModule {

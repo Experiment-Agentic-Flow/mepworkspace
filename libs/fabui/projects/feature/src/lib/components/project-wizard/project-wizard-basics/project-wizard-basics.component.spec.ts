@@ -1,121 +1,393 @@
-import { TestBed } from '@angular/core/testing';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
+import { TCProject } from '@hcworkspace/fabui/projects/model';
+import { PickListFacade } from '@hcworkspace/fabui/shared/picklist/data-access';
+import { PickListItem } from '@hcworkspace/fabui/shared/picklist/model';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { provideZoneChangeDetection } from '@angular/core';
+import { BehaviorSubject, Subject } from 'rxjs';
 import { ProjectWizardBasicsComponent } from './project-wizard-basics.component';
-import { ProjectPriority, ProjectStatus, Project, TDateISO } from '@hcworkspace/fabui/projects/models';
-
-const BASE_PROJECT: Partial<Project> = Object.freeze({});
-
-function iso(date: string): TDateISO {
-  return date as TDateISO;
-}
 
 describe('ProjectWizardBasicsComponent', () => {
-  async function setup(initialProject: Partial<Project> = BASE_PROJECT) {
+  let component: ProjectWizardBasicsComponent;
+  let fixture: ComponentFixture<ProjectWizardBasicsComponent>;
+  let picklist$: BehaviorSubject<any[]>;
+  let tcProjects$: BehaviorSubject<TCProject[]>;
+  let latestProjectColor$: Subject<string | null>;
+  let projectsFacadeMock: {
+    tcProjects$: ReturnType<BehaviorSubject<TCProject[]>['asObservable']>;
+    latestProjectColor$: ReturnType<BehaviorSubject<string | null>['asObservable']>;
+    getLatestProjectColor: jest.Mock;
+  };
+
+  beforeEach(async () => {
+    picklist$ = new BehaviorSubject<any[]>([]);
+    tcProjects$ = new BehaviorSubject<TCProject[]>([]);
+    latestProjectColor$ = new Subject<string | null>();
+    projectsFacadeMock = {
+      tcProjects$: tcProjects$.asObservable(),
+      latestProjectColor$: latestProjectColor$.asObservable(),
+      getLatestProjectColor: jest.fn(),
+    };
+
     await TestBed.configureTestingModule({
       imports: [
         ProjectWizardBasicsComponent,
         TranslocoTestingModule.forRoot({
-          langs: { 'en-US': {} },
-          translocoConfig: {
-            availableLangs: ['en-US'],
-            defaultLang: 'en-US',
-          },
+          langs: { en: {} },
+          translocoConfig: { availableLangs: ['en'], defaultLang: 'en' },
         }),
       ],
       providers: [
-        provideZoneChangeDetection()
-      ]
+        provideZoneChangeDetection(),
+        {
+          provide: PickListFacade,
+          useValue: {
+            getPickList: jest.fn(),
+            picklist$: picklist$.asObservable(),
+          },
+        },
+        {
+          provide: ProjectsFacade,
+          useValue: projectsFacadeMock,
+        },
+      ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
 
-    const fixture = TestBed.createComponent(ProjectWizardBasicsComponent);
-    const component = fixture.componentInstance;
-
-    const valueSpy = jest.fn<void, [Partial<Project>]>();
-    const validitySpy = jest.fn<void, [boolean]>();
-    component.valueChange.subscribe(valueSpy);
-    component.validityChange.subscribe(validitySpy);
-
-    fixture.componentRef.setInput('project', initialProject);
+    fixture = TestBed.createComponent(ProjectWizardBasicsComponent);
+    fixture.componentRef.setInput('project', {});
+    component = fixture.componentInstance;
     fixture.detectChanges();
-
-    return { fixture, component, valueSpy, validitySpy };
-  }
-
-  it('starts with defaults and reports invalid form', async () => {
-    const { component, validitySpy } = await setup();
-
-    expect(component.form.controls.name.value).toBe('');
-    expect(component.form.controls.startDate.value).toBeNull();
-    expect(component.projectNumber()).toBeUndefined();
-    expect(validitySpy).toHaveBeenLastCalledWith(false);
   });
 
-  it('patches provided project data', async () => {
-    const hydratedProject: Partial<Project> = {
-      name: 'Falcon Heights',
-      prefix: 'FAB',
-      sequence: '0001',
-      suffix: 'MN',
-      description: 'High rise fabrication',
-      status: ProjectStatus.Active,
-      priority: ProjectPriority.High,
-      startDate: iso('2025-01-15'),
-      endDate: iso('2025-12-20'),
-      projectType: 'Mechanical',
-      materialType: 'Stainless',
-      budget: 1250000,
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  it('should request latest project color on init', () => {
+    expect(projectsFacadeMock.getLatestProjectColor).toHaveBeenCalledTimes(1);
+  });
+
+  it('should default to the next sequential palette color after latest color emission', () => {
+    latestProjectColor$.next('#E6194B');
+    fixture.detectChanges();
+
+    expect(component.form.controls.color.value).toBe('#2E7D32');
+  });
+
+  it('should wrap sequential color to first palette color when latest is final palette entry', () => {
+    latestProjectColor$.next('#707070');
+    fixture.detectChanges();
+
+    expect(component.form.controls.color.value).toBe('#E6194B');
+  });
+
+  it('should compose project number from prefix, sequence, and suffix', () => {
+    component.form.controls.prefix.setValue('ab');
+    component.form.controls.sequence.setValue('12');
+    component.form.controls.suffix.setValue('cd');
+
+    expect(component.form.controls.number.value).toBe('AB-12-CD');
+  });
+
+  it('should compose project number using current form value by default', () => {
+    component.form.controls.prefix.setValue('xy');
+    component.form.controls.sequence.setValue('34');
+
+    const result = (component as unknown as { composeProjectNumber: () => string | null }).composeProjectNumber();
+
+    expect(result).toBe('XY-34');
+  });
+
+  it('should return null project number when all parts are empty', () => {
+    component.form.controls.prefix.setValue('   ');
+    component.form.controls.sequence.setValue(null);
+    component.form.controls.suffix.setValue('');
+
+    const result = (component as unknown as { composeProjectNumber: () => string | null }).composeProjectNumber();
+
+    expect(result).toBeNull();
+  });
+
+  it('should format date to yyyy-mm-dd', () => {
+    const result = component.inputValueFromDateObject(new Date(2024, 0, 5));
+
+    expect(result).toBe('2024-01-05');
+  });
+
+  it('should clear projectPhoto for non-image files', () => {
+    const file = new File(['data'], 'notes.txt', { type: 'text/plain' });
+    const fileList = {
+      0: file,
+      length: 1,
+      item: (index: number) => (index === 0 ? file : null),
+    } as unknown as FileList;
+
+    component.form.controls.projectPhoto.setValue('existing');
+    component.onPhotoChange({ detail: fileList } as CustomEvent<FileList>);
+
+    expect(component.form.controls.projectPhoto.value).toBeNull();
+  });
+
+  it('should clear projectPhoto on delete click', () => {
+    component.form.controls.projectPhoto.setValue('data:image/png;base64,abc');
+
+    component.onPhotoDeleteClick(new Event('click'));
+
+    expect(component.form.controls.projectPhoto.value).toBeNull();
+  });
+
+  it('should use status fallback options when picklists are empty', () => {
+    const options = component.statusOptions();
+
+    expect(options).toEqual([]);
+  });
+
+  it('should return fallback options when a picklist is empty', () => {
+    const fallback: PickListItem[] = [{ value: 'Fallback' } as PickListItem];
+
+    const options = (
+      component as unknown as {
+        buildOptions: (name: 'status', fallback: PickListItem[]) => PickListItem[];
+      }
+    ).buildOptions('status', fallback);
+
+    expect(options).toEqual(fallback);
+  });
+
+  it('should use picklist items when provided', () => {
+    const items: PickListItem[] = [{ value: 'Custom' } as PickListItem];
+    component.picklists.set({ status: items });
+
+    expect(component.statusOptions()).toEqual(items);
+  });
+
+  it('should map picklist stream values for all option groups', () => {
+    const priorityItems: PickListItem[] = [{ value: 'High' } as PickListItem];
+    const projectTypeItems: PickListItem[] = [{ value: 'Fabrication' } as PickListItem];
+    const materialTypeItems: PickListItem[] = [{ value: 'Steel' } as PickListItem];
+    const shopItems: PickListItem[] = [{ value: 'Shop A' } as PickListItem];
+
+    picklist$.next([
+      { name: 'priority', items: priorityItems },
+      { name: 'projectType', items: projectTypeItems },
+      { name: 'materialType', items: materialTypeItems },
+      { name: 'shopOption', items: shopItems },
+      { name: undefined, items: [{ value: 'ignored' }] },
+    ]);
+
+    expect(component.priorityOptions()).toEqual(priorityItems);
+    expect(component.projectTypeOptions()).toEqual(projectTypeItems);
+    expect(component.materialTypeOptions()).toEqual(materialTypeItems);
+    expect(component.shopOptions()).toEqual(shopItems);
+  });
+
+  it('should map draft ISO dates to local Date values when project input changes', () => {
+    fixture.componentRef.setInput('project', {
+      name: 'Project B',
+      prefix: 'zz',
+      sequence: '9',
+      suffix: 'x',
+      startDate: '2024-02-10T00:00:00.000Z',
+      estimatedCompletion: '2024-03-01T00:00:00.000Z',
+    });
+    fixture.detectChanges();
+
+    expect(component.form.controls.number.value).toBe('ZZ-9-X');
+    expect(component.form.controls.startDate.value).toEqual(new Date(2024, 1, 10));
+    expect(component.form.controls.estimatedCompletion.value).toEqual(new Date(2024, 2, 1));
+  });
+
+  it('should default start date when draft startDate is missing', () => {
+    const draft: any = { name: 'No start date' };
+
+    fixture.componentRef.setInput('project', draft);
+    fixture.detectChanges();
+
+    expect(typeof draft.startDate).toBe('string');
+    expect(draft.startDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(component.form.controls.startDate.value).toBeInstanceOf(Date);
+  });
+
+  it('should sync Corsa fields from selected TC project and preserve explicit draft dates', () => {
+    tcProjects$.next([
+      {
+        id: 'tc-1',
+        name: 'TC Name',
+        description: 'TC Desc',
+        thumbnailUrl: 'thumb.png',
+        startDate: '2024-01-01T00:00:00.000Z',
+        endDate: '2024-12-31T00:00:00.000Z',
+      } as TCProject,
+    ]);
+
+    const draft: any = {
+      trimbleConnectLinkedProjectId: 'tc-1',
+      startDate: '2025-01-15T00:00:00.000Z',
+      estimatedCompletion: '2025-02-20T00:00:00.000Z',
     };
 
-    const { component, fixture } = await setup();
+    const syncFixture = TestBed.createComponent(ProjectWizardBasicsComponent);
+    syncFixture.componentRef.setInput('project', draft);
+    syncFixture.detectChanges();
 
-    fixture.componentRef.setInput('project', hydratedProject);
-    fixture.detectChanges();
-    expect(component.form.value).toEqual({
-      name: 'Falcon Heights',
-      prefix: 'FAB',
-      sequence: '0001',
-      suffix: 'MN',
-      description: 'High rise fabrication',
-      status: ProjectStatus.Active,
-      priority: ProjectPriority.High,
-      startDate: iso('2025-01-15'),
-      endDate: iso('2025-12-20'),
-      projectType: 'Mechanical',
-      materialType: 'Stainless',
-      budget: 1250000,
-    });
-    const projectNumber = (component as any).composeProjectNumber(component.form.value);
-    expect(projectNumber).toBe('FAB-0001-MN');
+    expect(draft.name).toBe('TC Name');
+    expect(draft.description).toBe('TC Desc');
+    expect(draft.projectPhoto).toBe('thumb.png');
+    expect(draft.startDate).toBe('2025-01-15T00:00:00.000Z');
+    expect(draft.estimatedCompletion).toBe('2025-02-20T00:00:00.000Z');
   });
 
-  it('emits mapped payload when fields change', async () => {
-    const { component, fixture, valueSpy } = await setup();
+  it('should normalize color changes', () => {
+    component.onColorChange('  #fff  ');
+    expect(component.form.controls.color.value).toBe('#fff');
+
+    component.onColorChange('   ');
+    expect(component.form.controls.color.value).toBeNull();
+
+    (component as unknown as { onColorChange: (color: string | null) => void }).onColorChange(null);
+    expect(component.form.controls.color.value).toBeNull();
+  });
+
+  it('should clear projectPhoto when no file is provided', () => {
+    const fileList = { length: 0, item: () => null } as unknown as FileList;
+    component.form.controls.projectPhoto.setValue('existing');
+
+    component.onPhotoChange({ detail: fileList } as CustomEvent<FileList>);
+
+    expect(component.form.controls.projectPhoto.value).toBeNull();
+  });
+
+  it('should set projectPhoto to null when file reader result is not a string', () => {
+    const originalFileReader = globalThis.FileReader;
+    class MockFileReader {
+      result: string | ArrayBuffer | null = null;
+      onload: ((this: FileReader, ev: ProgressEvent<FileReader>) => any) | null = null;
+      onerror: ((this: FileReader, ev: ProgressEvent<FileReader>) => any) | null = null;
+      readAsDataURL = () => {
+        this.result = new ArrayBuffer(8);
+        this.onload?.call(this as unknown as FileReader, new ProgressEvent('load') as ProgressEvent<FileReader>);
+      };
+    }
+    globalThis.FileReader = MockFileReader as unknown as typeof FileReader;
+
+    const file = new File(['data'], 'image.png', { type: 'image/png' });
+    const fileList = {
+      0: file,
+      length: 1,
+      item: (index: number) => (index === 0 ? file : null),
+    } as unknown as FileList;
+
+    component.form.controls.projectPhoto.setValue('existing');
+    component.onPhotoChange({ detail: fileList } as CustomEvent<FileList>);
+
+    expect(component.form.controls.projectPhoto.value).toBeNull();
+
+    globalThis.FileReader = originalFileReader;
+  });
+
+  it('should no-op on photo preview click', () => {
+    component.form.controls.projectPhoto.setValue('data:image/png;base64,abc');
+
+    component.onPhotoPreviewClick(new Event('click'));
+
+    expect(component.form.controls.projectPhoto.value).toBe('data:image/png;base64,abc');
+  });
+
+  it('should set projectPhoto when a valid image is provided', () => {
+    const originalFileReader = globalThis.FileReader;
+    class MockFileReader {
+      result: string | ArrayBuffer | null = null;
+      onload: ((this: FileReader, ev: ProgressEvent<FileReader>) => any) | null = null;
+      onerror: ((this: FileReader, ev: ProgressEvent<FileReader>) => any) | null = null;
+      readAsDataURL = () => {
+        this.result = 'data:image/png;base64,abc';
+        this.onload?.call(this as unknown as FileReader, new ProgressEvent('load') as ProgressEvent<FileReader>);
+      };
+    }
+    globalThis.FileReader = MockFileReader as unknown as typeof FileReader;
+
+    const file = new File(['data'], 'image.png', { type: 'image/png' });
+    const fileList = {
+      0: file,
+      length: 1,
+      item: (index: number) => (index === 0 ? file : null),
+    } as unknown as FileList;
+
+    component.form.controls.projectPhoto.setValue(null);
+    component.onPhotoChange({ detail: fileList } as CustomEvent<FileList>);
+
+    expect(component.form.controls.projectPhoto.value).toBe('data:image/png;base64,abc');
+
+    globalThis.FileReader = originalFileReader;
+  });
+
+  it('should clear projectPhoto when FileReader errors', () => {
+    const originalFileReader = globalThis.FileReader;
+    class MockFileReader {
+      result: string | ArrayBuffer | null = null;
+      onload: ((this: FileReader, ev: ProgressEvent<FileReader>) => any) | null = null;
+      onerror: ((this: FileReader, ev: ProgressEvent<FileReader>) => any) | null = null;
+      readAsDataURL = () => {
+        this.onerror?.call(this as unknown as FileReader, new ProgressEvent('error') as ProgressEvent<FileReader>);
+      };
+    }
+    globalThis.FileReader = MockFileReader as unknown as typeof FileReader;
+
+    const file = new File(['data'], 'image.png', { type: 'image/png' });
+    const fileList = {
+      0: file,
+      length: 1,
+      item: (index: number) => (index === 0 ? file : null),
+    } as unknown as FileList;
+
+    component.form.controls.projectPhoto.setValue('existing');
+    component.onPhotoChange({ detail: fileList } as CustomEvent<FileList>);
+
+    expect(component.form.controls.projectPhoto.value).toBeNull();
+
+    globalThis.FileReader = originalFileReader;
+  });
+
+  it('should emit mapped dates and project number on value change', () => {
+    const emitSpy = jest.spyOn(component.valueChange, 'emit');
 
     component.form.patchValue({
-      name: 'Sky Tower',
-      prefix: 'ST',
-      sequence: '42',
-      suffix: 'NY',
-      startDate: iso('2024-03-01'),
-      priority: ProjectPriority.Critical,
-      budget: 980000,
+      name: 'Project A',
+      description: 'Desc',
+      projectType: 'Type',
+      materialType: 'Steel',
+      prefix: 'ab',
+      sequence: '12',
+      startDate: new Date(2024, 1, 10),
+      estimatedCompletion: new Date(2024, 2, 1),
     });
 
-    expect(valueSpy).toHaveBeenLastCalledWith({
-      name: 'Sky Tower',
-      prefix: 'ST',
-      sequence: '42',
-      suffix: 'NY',
-      number: 'ST-42-NY',
-      description: undefined,
-      status: ProjectStatus.Planning,
-      priority: ProjectPriority.Critical,
-      startDate: iso('2024-03-01'),
-      endDate: undefined,
-      projectType: undefined,
-      materialType: undefined,
-      budget: 980000,
+    const lastCall = emitSpy.mock.calls[emitSpy.mock.calls.length - 1]?.[0];
+    expect(lastCall?.number).toBe('AB-12');
+    expect(lastCall?.startDate).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+    expect(lastCall?.estimatedCompletion).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+  });
+
+  it('should emit null mapped dates when date fields are not set', () => {
+    const emitSpy = jest.spyOn(component.valueChange, 'emit');
+
+    component.form.patchValue({
+      name: 'Project C',
+      description: 'Desc',
+      projectType: 'Type',
+      materialType: 'Steel',
+      startDate: null,
+      estimatedCompletion: null,
+      prefix: null,
+      sequence: null,
+      suffix: null,
     });
+
+    const lastCall = emitSpy.mock.calls[emitSpy.mock.calls.length - 1]?.[0];
+    expect(lastCall?.number).toBeNull();
+    expect(lastCall?.startDate).toBeNull();
+    expect(lastCall?.estimatedCompletion).toBeNull();
   });
 });

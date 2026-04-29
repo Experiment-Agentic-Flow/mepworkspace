@@ -1,27 +1,23 @@
-import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
+import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
-import { MEPGridComponent, MEPToolbarOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
-import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { BomItemGridComponent } from './bom-item-grid.component';
-import { StateService } from '../../application-services/state.service';
-import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
-import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { PricingStatusComponent, PricingStatusService } from '@hcworkspace/shared/content/distributor/pricing/feature';
 import { IdentifierSource } from '@hcworkspace/shared/content/distributor/pricing/model';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { Project } from '@hcworkspace/shared/platform/projects/model';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { MEPGridComponent, MEPToolbarOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
+import { Pricing as OrderPricing, PhaseTypeEnum } from '@hcworkspace/sxui/orders/model';
 import {
   BomService,
   SxuiProjectsActions,
-  SxuiProjectsFacade
+  SxuiProjectsFacade,
 } from '@hcworkspace/sxui/procurement-projects/data-access';
-import { provideTranslocoLocale, TranslocoLocaleModule } from '@jsverse/transloco-locale';
-import { BomGridColumnDefinition } from './configuration/bom-item-grid-column-definition';
-import { PricingStatusComponent, PricingStatusService } from '@hcworkspace/shared/content/distributor/pricing/feature';
-import { BomItemGridConfig } from './configuration/bom-item-grid.config';
 import {
   BomItemDeleteModalEnum,
   BomLineResponse,
@@ -34,19 +30,23 @@ import {
   RefreshItemPricesRequest,
   RefreshItemPriceView,
   Supplier,
-  WorkBreakDown
+  WorkBreakDown,
 } from '@hcworkspace/sxui/procurement-projects/model';
-import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
-import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { BomOrderCalculationService } from '../../services/bom-order-calculation.service';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
+import { provideTranslocoLocale, TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { PhaseTypeEnum, Pricing as OrderPricing } from '@hcworkspace/sxui/orders/model';
-import { EditBomLineDialogComponent } from '../edit-bom-line-dialog/edit-bom-line-dialog.component';
-import { GENERAL_CONSTANTS } from '../../assets/constants/create-bom-constants';
-import { AssignProjectPopupComponent } from '../assign-project-dialog/assign-project-popup.component';
 import { DxTooltipModule } from 'devextreme-angular';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
+import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
+import { GENERAL_CONSTANTS } from '../../assets/constants/create-bom-constants';
+import { BomOrderCalculationService } from '../../services/bom-order-calculation.service';
+import { AssignProjectPopupComponent } from '../assign-project-dialog/assign-project-popup.component';
 import { CopyItemsDialogComponent } from '../copy-items-dialog/copy-items-dialog.component';
-import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
+import { EditBomLineDialogComponent } from '../edit-bom-line-dialog/edit-bom-line-dialog.component';
+import { BomItemGridComponent } from './bom-item-grid.component';
+import { BomGridColumnDefinition } from './configuration/bom-item-grid-column-definition';
+import { BomItemGridConfig } from './configuration/bom-item-grid.config';
 
 describe('BomGridComponent', () => {
   let actions$: Subject<any>;
@@ -145,7 +145,7 @@ describe('BomGridComponent', () => {
     paramsSubject = new BehaviorSubject<any>({});
 
     const activatedRouteStub = {
-      params: paramsSubject.asObservable()
+      params: paramsSubject.asObservable(),
     };
 
     const stateServiceStub = MockService(StateService, {
@@ -157,10 +157,10 @@ describe('BomGridComponent', () => {
       sessionToken$: EMPTY,
       userId$: EMPTY,
       isDigitalOrdersEnabled$: of(false),
-      createOrders: () => { },
-      publishItemsForDistributorPricing: () => { },
-      createHubConnection: () => { },
-      stopExistingHubConnection: () => { }
+      createOrders: () => {},
+      publishItemsForDistributorPricing: () => {},
+      createHubConnection: () => {},
+      stopExistingHubConnection: () => {},
     });
 
     dialogServiceStub = MockService(MepDialogService, {
@@ -183,7 +183,7 @@ describe('BomGridComponent', () => {
       isDeleteBomLinesSuccess$: EMPTY,
       isDeleteBomLinesFailure$: EMPTY,
       isRefreshPricesSuccess$: EMPTY,
-      isRefreshPricesFailure$: EMPTY
+      isRefreshPricesFailure$: EMPTY,
     });
 
     const ordersFacadeStub = MockService(OrdersFacade, {
@@ -191,7 +191,7 @@ describe('BomGridComponent', () => {
     });
 
     const bomServiceStub = {
-      getDataSourceConfiguration: () => { },
+      getDataSourceConfiguration: () => {},
     } as any;
 
     const bomGridColumnDefinitionStub = MockService(BomGridColumnDefinition, {
@@ -223,10 +223,10 @@ describe('BomGridComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
         TranslocoLocaleModule,
-        DxTooltipModule
+        DxTooltipModule,
       ],
       declarations: [
         BomItemGridComponent,
@@ -235,7 +235,7 @@ describe('BomGridComponent', () => {
         MockComponent(PricingStatusComponent),
         MockComponent(EditBomLineDialogComponent),
         MockComponent(CopyItemsDialogComponent),
-        MockComponent(AssignProjectPopupComponent)
+        MockComponent(AssignProjectPopupComponent),
       ],
       providers: [
         { provide: Router, useFactory: () => routerStub },
@@ -251,7 +251,7 @@ describe('BomGridComponent', () => {
         { provide: PricingStatusService, useFactory: () => MockService(PricingStatusService) },
         provideMockActions(() => actions$),
         provideTranslocoLocale(),
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   }));
@@ -260,7 +260,7 @@ describe('BomGridComponent', () => {
     fixture = TestBed.createComponent(BomItemGridComponent);
     component = fixture.componentInstance;
     component.selectedBom = { name: 'BomName', id: 'BomId' } as BomModel;
-    paramsSubject.next({ 'bomId': '1' });
+    paramsSubject.next({ bomId: '1' });
     fixture.detectChanges();
   });
 
@@ -461,7 +461,9 @@ describe('BomGridComponent', () => {
     it('should not disable delete BOM item button if there is a row selected in the grid', () => {
       let emit: boolean;
       deleteBomLine.disableItem$.subscribe((result) => (emit = result));
-      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: 1, componentId: 'componentId' }] } as any);
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({
+        selectedRowsData: [{ id: 1, componentId: 'componentId' }],
+      } as any);
 
       expect(emit).toEqual(false);
     });
@@ -472,20 +474,18 @@ describe('BomGridComponent', () => {
       deleteBomLine.tooltipText$.subscribe();
       fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: undefined } as any);
 
-      expect(translocoService.translate).toHaveBeenCalledWith(
-        `${deleteBomLinesButton}.tooltipForNoItemSelected`
-      );
+      expect(translocoService.translate).toHaveBeenCalledWith(`${deleteBomLinesButton}.tooltipForNoItemSelected`);
     });
 
     it('should show enabled tooltip text of delete BOM item button if there is a row selected from the grid', () => {
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translate');
       deleteBomLine.tooltipText$.subscribe();
-      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: 1, componentId: 'componentId' }] } as any);
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({
+        selectedRowsData: [{ id: 1, componentId: 'componentId' }],
+      } as any);
 
-      expect(translocoService.translate).toHaveBeenCalledWith(
-        `${deleteBomLinesButton}.text`
-      );
+      expect(translocoService.translate).toHaveBeenCalledWith(`${deleteBomLinesButton}.text`);
     });
   });
 
@@ -506,7 +506,7 @@ describe('BomGridComponent', () => {
 
       translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translate');
-      spyOn((component as any), 'displayDialog');
+      spyOn(component as any, 'displayDialog');
     });
 
     it(`should show Cannot delete modal (when only items associated with quote or order are selected) - ${BomItemDeleteModalEnum.Forbidden}`, () => {
@@ -543,11 +543,11 @@ describe('BomGridComponent', () => {
       const allowedItems = [
         {
           id: 'bom-line-id-1',
-          orders: []
+          orders: [],
         },
         {
           id: 'bom-line-id-2',
-          orders: []
+          orders: [],
         },
       ];
       (component as any).canDeleteBomLines = BomItemDeleteModalEnum.Allowed;
@@ -574,48 +574,48 @@ describe('BomGridComponent', () => {
         id: 'bom-line-id-1',
         orders: [
           {
-            "bomLineId": "bom-line-id-1",
-            "id": null,
-            "isDeleted": false,
-            "orderId": "order-id-1",
-            "quantity": 0,
-            "phaseType": "Order"
+            bomLineId: 'bom-line-id-1',
+            id: null,
+            isDeleted: false,
+            orderId: 'order-id-1',
+            quantity: 0,
+            phaseType: 'Order',
           },
           {
-            "bomLineId": "bom-line-id-1",
-            "id": null,
-            "isDeleted": false,
-            "orderId": "order-id-2",
-            "quantity": 0,
-            "phaseType": "Quote"
-          }
-        ]
+            bomLineId: 'bom-line-id-1',
+            id: null,
+            isDeleted: false,
+            orderId: 'order-id-2',
+            quantity: 0,
+            phaseType: 'Quote',
+          },
+        ],
       },
       {
         id: 'bom-line-id-2',
         orders: [
           {
-            "bomLineId": "bom-line-id-2",
-            "id": null,
-            "isDeleted": false,
-            "orderId": "order-id-2",
-            "quantity": 0,
-            "phaseType": "Order"
-          }
-        ]
+            bomLineId: 'bom-line-id-2',
+            id: null,
+            isDeleted: false,
+            orderId: 'order-id-2',
+            quantity: 0,
+            phaseType: 'Order',
+          },
+        ],
       },
       {
         id: 'bom-line-id-3',
         orders: [
           {
-            "bomLineId": "bom-line-id-3",
-            "id": null,
-            "isDeleted": false,
-            "orderId": "order-id-3",
-            "quantity": 0,
-            "phaseType": "Order"
-          }
-        ]
+            bomLineId: 'bom-line-id-3',
+            id: null,
+            isDeleted: false,
+            orderId: 'order-id-3',
+            quantity: 0,
+            phaseType: 'Order',
+          },
+        ],
       },
     ];
     const restrictedItems = [
@@ -623,36 +623,36 @@ describe('BomGridComponent', () => {
         id: 'bom-line-id-1',
         orders: [
           {
-            "bomLineId": "bom-line-id-1",
-            "id": null,
-            "isDeleted": false,
-            "orderId": "order-id-1",
-            "quantity": 0,
-            "phaseType": "Order"
+            bomLineId: 'bom-line-id-1',
+            id: null,
+            isDeleted: false,
+            orderId: 'order-id-1',
+            quantity: 0,
+            phaseType: 'Order',
           },
           {
-            "bomLineId": "bom-line-id-1",
-            "id": null,
-            "isDeleted": false,
-            "orderId": "order-id-2",
-            "quantity": 0,
-            "phaseType": "Quote"
-          }
-        ]
+            bomLineId: 'bom-line-id-1',
+            id: null,
+            isDeleted: false,
+            orderId: 'order-id-2',
+            quantity: 0,
+            phaseType: 'Quote',
+          },
+        ],
       },
       {
         id: 'bom-line-id-2',
-        orders: []
+        orders: [],
       },
     ];
     const allowedItems = [
       {
         id: 'bom-line-id-1',
-        orders: []
+        orders: [],
       },
       {
         id: 'bom-line-id-2',
-        orders: []
+        orders: [],
       },
     ];
 
@@ -672,7 +672,7 @@ describe('BomGridComponent', () => {
     });
 
     it('should not delete any items (when only items associated with quote or order are selected)', fakeAsync(() => {
-      spyOn((component as any), 'deleteBomLines');
+      spyOn(component as any, 'deleteBomLines');
       spyOn(dialogServiceStub, 'customDialog').and.returnValue({
         afterClosed$: of(true),
       });
@@ -687,7 +687,7 @@ describe('BomGridComponent', () => {
     }));
 
     it('should delete only items with no quote or order associated (when a mix of items are selected)', fakeAsync(() => {
-      spyOn((component as any), 'deleteBomLines');
+      spyOn(component as any, 'deleteBomLines');
       spyOn(dialogServiceStub, 'customDialog').and.returnValue({
         afterClosed$: of(true),
       });
@@ -702,7 +702,7 @@ describe('BomGridComponent', () => {
     }));
 
     it('should delete specified items (when items selected can all be deleted)', fakeAsync(() => {
-      spyOn((component as any), 'deleteBomLines');
+      spyOn(component as any, 'deleteBomLines');
       spyOn(dialogServiceStub, 'customDialog').and.returnValue({
         afterClosed$: of(true),
       });
@@ -748,9 +748,9 @@ describe('BomGridComponent', () => {
     }));
 
     it('should handle delete bom lines subscriptions', fakeAsync(() => {
-      spyOn((component as any), "loadAllBomLines").and.returnValue(Promise.resolve([]));
-      spyOn((component as any), 'displaySuccessMessage');
-      spyOn((component as any), 'displayErrorMessage');
+      spyOn(component as any, 'loadAllBomLines').and.returnValue(Promise.resolve([]));
+      spyOn(component as any, 'displaySuccessMessage');
+      spyOn(component as any, 'displayErrorMessage');
 
       const bomLineIds = ['bom-line-id-1', 'bom-line-id-2'];
 
@@ -762,7 +762,7 @@ describe('BomGridComponent', () => {
       fixture.detectChanges();
       tick();
 
-      expect(projectsFacade.deleteBomLines).toHaveBeenCalledWith({Ids: bomLineIds});
+      expect(projectsFacade.deleteBomLines).toHaveBeenCalledWith({ Ids: bomLineIds });
       expect((component as any).loadAllBomLines).toHaveBeenCalled();
       expect((component as any).displaySuccessMessage).toHaveBeenCalled();
       expect((component as any).displayErrorMessage).not.toHaveBeenCalled();
@@ -792,20 +792,20 @@ describe('BomGridComponent', () => {
 
       projectsFacade.isDeleteBomSuccess$ = isDeleteBomSuccess.asObservable();
       projectsFacade.isDeleteBomFailure$ = isDeleteBomFailure.asObservable();
-      projectsFacade.selectedProject$ = of(<ProjectResponse>{ id: 'project-id-1', name: 'project-name-1' });
+      projectsFacade.selectedProject$ = of(<Project>{ id: 'project-id-1', name: 'project-name-1' });
       projectsFacade.isDeleteBomLinesSuccess$ = of(bomLineIds);
       projectsFacade.bomLines$ = of({
         ...mockBomLines,
-        items: []
+        items: [],
       });
 
       component['deleteBom']('1');
     });
 
     it('should call displaySuccessMessage', fakeAsync(() => {
-      spyOn((component as any), "loadAllBomLines").and.returnValue(Promise.resolve([]));
-      spyOn((component as any), 'displaySuccessMessage');
-      spyOn((component as any), 'displayErrorMessage');
+      spyOn(component as any, 'loadAllBomLines').and.returnValue(Promise.resolve([]));
+      spyOn(component as any, 'displaySuccessMessage');
+      spyOn(component as any, 'displayErrorMessage');
       spyOn(projectsFacade, 'deleteBomLines');
 
       (component as any).deleteBomLines(bomLineIds);
@@ -813,7 +813,7 @@ describe('BomGridComponent', () => {
       fixture.detectChanges();
       tick();
 
-      expect(projectsFacade.deleteBomLines).toHaveBeenCalledWith({Ids: bomLineIds});
+      expect(projectsFacade.deleteBomLines).toHaveBeenCalledWith({ Ids: bomLineIds });
       expect((component as any).loadAllBomLines).toHaveBeenCalled();
       expect((component as any).displaySuccessMessage).toHaveBeenCalled();
       expect((component as any).displayErrorMessage).not.toHaveBeenCalled();
@@ -823,11 +823,11 @@ describe('BomGridComponent', () => {
       const deleteBomLine = fixture.componentInstance.mepGrid.gridOptions.toolbarOptions.items.find(
         (i) => i.id === 'bom-delete-item'
       );
-      spyOn((component as any), 'mapResponse');
-      spyOn((component as any), 'displaySuccessMessage');
-      spyOn((component as any), 'displayErrorMessage');
-      spyOn((component as any), 'deleteBom');
-      spyOn((component as any), 'displayDeleteBomDialog');
+      spyOn(component as any, 'mapResponse');
+      spyOn(component as any, 'displaySuccessMessage');
+      spyOn(component as any, 'displayErrorMessage');
+      spyOn(component as any, 'deleteBom');
+      spyOn(component as any, 'displayDeleteBomDialog');
       spyOn(projectsFacade, 'deleteBomLines');
 
       spyOn(dialogServiceStub, 'customDialog').and.returnValue({
@@ -844,7 +844,7 @@ describe('BomGridComponent', () => {
     });
 
     it('should update breadcrumbs after success delete BOM and delete BOM lines', () => {
-      spyOn((component as any), 'setBreadcrumbsAfterBomDelete');
+      spyOn(component as any, 'setBreadcrumbsAfterBomDelete');
 
       isDeleteBomSuccess.next(true);
 
@@ -852,8 +852,8 @@ describe('BomGridComponent', () => {
     });
 
     it('should delete BOM and delete BOM lines', () => {
-      spyOn((component as any), 'deleteBomLines');
-      spyOn((component as any), 'deleteBom');
+      spyOn(component as any, 'deleteBomLines');
+      spyOn(component as any, 'deleteBom');
       spyOn(dialogServiceStub, 'customDialog').and.returnValue({
         afterClosed$: of(true),
       });
@@ -861,11 +861,11 @@ describe('BomGridComponent', () => {
       const allowedItems = [
         {
           id: 'bom-line-id-1',
-          orders: []
+          orders: [],
         },
         {
           id: 'bom-line-id-2',
-          orders: []
+          orders: [],
         },
       ];
       fixture.componentInstance.selectedRows$.next(allowedItems);
@@ -887,9 +887,7 @@ describe('BomGridComponent', () => {
     });
 
     it(`should display an error toast message when BOM was not successfully deleted`, () => {
-      translocoService.translateObject = jasmine
-        .createSpy('translateObject')
-        .and.returnValue(`Error deleting BOM`);
+      translocoService.translateObject = jasmine.createSpy('translateObject').and.returnValue(`Error deleting BOM`);
 
       isDeleteBomFailure.next(true);
 
@@ -899,8 +897,8 @@ describe('BomGridComponent', () => {
     it(`should display an error toast message when BOM line was not successfully deleted`, fakeAsync(() => {
       projectsFacade = TestBed.inject(SxuiProjectsFacade);
       spyOn(projectsFacade, 'deleteBomLines');
-      spyOn((component as any), 'displayErrorMessage');
-      spyOn((component as any), "loadAllBomLines").and.returnValue(Promise.resolve([]));
+      spyOn(component as any, 'displayErrorMessage');
+      spyOn(component as any, 'loadAllBomLines').and.returnValue(Promise.resolve([]));
       spyOn(projectsFacade.isDeleteBomLinesFailure$, 'pipe').and.returnValue(of({ errorMessage: 'error' }));
 
       (component as any).deleteBomLines(['bom-line-id-1', 'bom-line-id-2']);
@@ -961,12 +959,7 @@ describe('BomGridComponent', () => {
       expect(emit).toEqual(false);
     });
 
-    [
-      "MISSING",
-      "",
-      undefined,
-      null
-    ].forEach((componentId) => {
+    ['MISSING', '', undefined, null].forEach((componentId) => {
       it(`should disable get prices button if all the selected items are custom items and have componentId = ${componentId} in the grid`, () => {
         let emit: boolean;
         getPricesToolbarItem.disableItem$.subscribe((result) => (emit = result));
@@ -1002,12 +995,11 @@ describe('BomGridComponent', () => {
       );
     });
 
-
     it(`should show disabled tooltip text and disable button of get prices button if over ${GENERAL_CONSTANTS.LIMIT_ITEMS} rows are selected from the grid`, () => {
       let emit: boolean;
-      const rows: { id: number, componentId: string }[] = [];
+      const rows: { id: number; componentId: string }[] = [];
       for (let index = 0; index <= GENERAL_CONSTANTS.LIMIT_ITEMS; index++) {
-        rows.push({ id: index, componentId: `componentId-${index}` })
+        rows.push({ id: index, componentId: `componentId-${index}` });
       }
 
       getPricesToolbarItem.disableItem$.subscribe((result) => (emit = result));
@@ -1015,7 +1007,7 @@ describe('BomGridComponent', () => {
       spyOn(translocoService, 'translate');
       getPricesToolbarItem.tooltipText$.subscribe();
       fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({
-        selectedRowsData: rows
+        selectedRowsData: rows,
       } as any);
 
       expect(emit).toEqual(true);
@@ -1024,17 +1016,14 @@ describe('BomGridComponent', () => {
       );
     });
 
-    [
-      "MISSING",
-      "",
-      undefined,
-      null
-    ].forEach((componentId) => {
+    ['MISSING', '', undefined, null].forEach((componentId) => {
       it(`should show disabled tooltip text of get prices button if every rows selected from the grid have componentId = ${componentId}`, () => {
         const translocoService = TestBed.inject(TranslocoService);
         spyOn(translocoService, 'translate');
         getPricesToolbarItem.tooltipText$.subscribe();
-        fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: 1, componentId: componentId, catalog: 'Luckins' }] } as any);
+        fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({
+          selectedRowsData: [{ id: 1, componentId: componentId, catalog: 'Luckins' }],
+        } as any);
 
         expect(translocoService.translate).toHaveBeenCalledWith(
           'procurementProjects.projectDetails.bomGrid.operationNotAllowed'
@@ -1101,12 +1090,7 @@ describe('BomGridComponent', () => {
       expect(router.navigate).toHaveBeenCalledWith(['/pricing']);
     });
 
-    [
-      "MISSING",
-      "",
-      undefined,
-      null
-    ].forEach((componentId) => {
+    ['MISSING', '', undefined, null].forEach((componentId) => {
       it('should show dialog if there are selected rows without componentId', () => {
         const stateService = TestBed.inject(StateService);
 
@@ -1126,7 +1110,7 @@ describe('BomGridComponent', () => {
 
         expect(stateService.publishItemsForDistributorPricing).toHaveBeenCalledTimes(1);
       });
-    })
+    });
 
     it('should show error toast if publish items for distributor pricing is failure', () => {
       const toastService = TestBed.inject(ToastService);
@@ -1198,9 +1182,7 @@ describe('BomGridComponent', () => {
         ])
       );
       fixture.componentInstance.gridOptions.onSelectionChanged({
-        selectedRowsData: [
-          { componentId: 'item-id', bomId: '123', catalog: Catalog.ItemLibrary },
-        ],
+        selectedRowsData: [{ componentId: 'item-id', bomId: '123', catalog: Catalog.ItemLibrary }],
       } as any);
 
       component = fixture.componentInstance;
@@ -1281,9 +1263,7 @@ describe('BomGridComponent', () => {
 
     it('should show spinner while clicking get prices button', () => {
       fixture.componentInstance.gridOptions.onSelectionChanged({
-        selectedRowsData: [
-          { componentId: 'item-id', bomId: '123', catalog: Catalog.TopazNaElectrical },
-        ],
+        selectedRowsData: [{ componentId: 'item-id', bomId: '123', catalog: Catalog.TopazNaElectrical }],
       } as any);
 
       component = fixture.componentInstance;
@@ -1302,9 +1282,7 @@ describe('BomGridComponent', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isPublishItemsForDistributorPricingSuccess$ = of(true);
       fixture.componentInstance.gridOptions.onSelectionChanged({
-        selectedRowsData: [
-          { componentId: 'item-id', bomId: '123', catalog: Catalog.TopazNaElectrical },
-        ],
+        selectedRowsData: [{ componentId: 'item-id', bomId: '123', catalog: Catalog.TopazNaElectrical }],
       } as any);
 
       component = fixture.componentInstance;
@@ -1399,9 +1377,7 @@ describe('BomGridComponent', () => {
       spyOn(stateService, 'publishItemsForDistributorPricing');
 
       fixture.componentInstance.gridOptions.onSelectionChanged({
-        selectedRowsData: [
-          { componentId: 'item-id1', bomId: '123', catalog: Catalog.ItemLibrary },
-        ],
+        selectedRowsData: [{ componentId: 'item-id1', bomId: '123', catalog: Catalog.ItemLibrary }],
       } as any);
 
       component = fixture.componentInstance;
@@ -1462,9 +1438,7 @@ describe('BomGridComponent', () => {
       spyOn(stateService, 'publishItemsForDistributorPricing');
 
       fixture.componentInstance.gridOptions.onSelectionChanged({
-        selectedRowsData: [
-          { componentId: 'item-id1', bomId: '123', catalog: Catalog.ItemLibrary },
-        ],
+        selectedRowsData: [{ componentId: 'item-id1', bomId: '123', catalog: Catalog.ItemLibrary }],
       } as any);
 
       component = fixture.componentInstance;
@@ -1492,7 +1466,7 @@ describe('BomGridComponent', () => {
       spyOn(projectsFacade, 'selectedBomLines');
 
       projectsFacade.selectedBom$ = of(<BomModel>{ id: '123', name: 'bom-name-1' });
-      projectsFacade.selectedBomLines$ = of([{ id: 'id-1'}] as BomLineResponse[]);;
+      projectsFacade.selectedBomLines$ = of([{ id: 'id-1' }] as BomLineResponse[]);
 
       fixture = TestBed.createComponent(BomItemGridComponent);
       component = fixture.componentInstance;
@@ -1569,7 +1543,7 @@ describe('BomGridComponent', () => {
     fixture.detectChanges();
     component.mepGrid.dxGrid = {
       instance: {
-        refresh: () => { },
+        refresh: () => {},
       },
     } as any;
 
@@ -1628,34 +1602,37 @@ describe('BomGridComponent', () => {
   });
 
   describe('Item Selection Count', () => {
-    it('should display \'item selected\'', () => {
+    it("should display 'item selected'", () => {
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translate');
 
-      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: 1, compnentId: "componentId-1" }] } as any);
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({
+        selectedRowsData: [{ id: 1, compnentId: 'componentId-1' }],
+      } as any);
       component.setSelectedItemsText();
 
       expect(translocoService.translate).toHaveBeenCalledWith(
         'procurementProjects.projectDetails.bomGrid.selectedItem'
       );
-    })
+    });
 
-    it('should display \'items selected\'', () => {
+    it("should display 'items selected'", () => {
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translate');
 
       fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({
         selectedRowsData: [
-          { id: 1, compnentId: "componentId-1" },
-          { id: 2, compnentId: "componentId-2" }]
+          { id: 1, compnentId: 'componentId-1' },
+          { id: 2, compnentId: 'componentId-2' },
+        ],
       } as any);
       component.setSelectedItemsText();
 
       expect(translocoService.translate).toHaveBeenCalledWith(
         'procurementProjects.projectDetails.bomGrid.selectedItems'
       );
-    })
-  })
+    });
+  });
 
   describe('On row prepared', () => {
     let fixture: ComponentFixture<BomItemGridComponent>;
@@ -1744,7 +1721,7 @@ describe('BomGridComponent', () => {
 
       projectsFacade = TestBed.inject(SxuiProjectsFacade);
       projectsFacade.selectedBom$ = of(<BomModel>{ id: 'bom-id-1', name: 'bom-name-1' });
-      projectsFacade.selectedProject$ = of(<ProjectResponse>{ id: 'project-id-1', name: 'project-name-1' });
+      projectsFacade.selectedProject$ = of(<Project>{ id: 'project-id-1', name: 'project-name-1' });
       spyOn(projectsFacade, 'loadBomLines');
       spyOn(projectsFacade, 'loadErpRegistrations');
 
@@ -1871,7 +1848,9 @@ describe('BomGridComponent', () => {
     });
 
     it('should enable Quote button if a row is selected', () => {
-      component.selectedRows$.next([{ id: 1, supplierId: '1234', supplierName: 'supplier-name-1', componentId: '123' }]);
+      component.selectedRows$.next([
+        { id: 1, supplierId: '1234', supplierName: 'supplier-name-1', componentId: '123' },
+      ]);
 
       expect(component.quoteButtonDisabled()).toEqual(false);
     });
@@ -2127,7 +2106,7 @@ describe('BomGridComponent', () => {
           orders: [],
           catalog: 'catalog-test',
           isAlternate: false,
-          originalItem: undefined
+          originalItem: undefined,
         },
       ];
 
@@ -2177,7 +2156,7 @@ describe('BomGridComponent', () => {
             } as OrderPricing,
             catalog: 'catalog-test',
             isAlternate: false,
-            originalItem: undefined
+            originalItem: undefined,
           },
         ],
       });
@@ -2202,7 +2181,7 @@ describe('BomGridComponent', () => {
           orders: [],
           catalog: 'catalog-1',
           isAlternate: false,
-          originalItem: undefined
+          originalItem: undefined,
         },
         {
           id: 'bom-line-id-2',
@@ -2221,7 +2200,7 @@ describe('BomGridComponent', () => {
           orders: [],
           catalog: 'catalog-2',
           isAlternate: false,
-          originalItem: undefined
+          originalItem: undefined,
         },
       ];
       const bomOrderCalculationService = TestBed.inject(BomOrderCalculationService);
@@ -2276,7 +2255,7 @@ describe('BomGridComponent', () => {
             } as OrderPricing,
             catalog: 'catalog-1',
             isAlternate: false,
-            originalItem: undefined
+            originalItem: undefined,
           },
           {
             bomLineId: 'bom-line-id-2',
@@ -2297,18 +2276,13 @@ describe('BomGridComponent', () => {
             } as OrderPricing,
             catalog: 'catalog-2',
             isAlternate: false,
-            originalItem: undefined
+            originalItem: undefined,
           },
         ],
       });
     }));
 
-    [
-      "MISSING",
-      "",
-      undefined,
-      null
-    ].forEach((componentId) => {
+    ['MISSING', '', undefined, null].forEach((componentId) => {
       it('should show dialog if there are selected rows without componentId', () => {
         spyOn(dialogServiceStub, 'customDialog').and.returnValue({
           afterClosed$: of(true),
@@ -2349,7 +2323,7 @@ describe('BomGridComponent', () => {
 
       projectsFacade = TestBed.inject(SxuiProjectsFacade);
       projectsFacade.selectedBom$ = of(<BomModel>{ id: 'bom-id-1', name: 'bom-name-1' });
-      projectsFacade.selectedProject$ = of(<ProjectResponse>{ id: 'project-id-1', name: 'project-name-1' });
+      projectsFacade.selectedProject$ = of(<Project>{ id: 'project-id-1', name: 'project-name-1' });
       spyOn(projectsFacade, 'loadBomLines');
       spyOn(projectsFacade, 'loadErpRegistrations');
 
@@ -2546,8 +2520,8 @@ describe('BomGridComponent', () => {
       spyOn(translocoService, 'translate');
       let selectedRows = [];
 
-      for(let index = 0; index < 101; index++) {
-        selectedRows.push({id: `id-${index}`});
+      for (let index = 0; index < 101; index++) {
+        selectedRows.push({ id: `id-${index}` });
       }
 
       component.selectedRows$.next(selectedRows);
@@ -2577,7 +2551,7 @@ describe('BomGridComponent', () => {
           orders: [],
           catalog: 'catalog-test',
           isAlternate: false,
-          originalItem: undefined
+          originalItem: undefined,
         },
       ];
 
@@ -2623,7 +2597,7 @@ describe('BomGridComponent', () => {
             } as OrderPricing,
             catalog: 'catalog-test',
             isAlternate: false,
-            originalItem: undefined
+            originalItem: undefined,
           },
         ],
       });
@@ -2648,7 +2622,7 @@ describe('BomGridComponent', () => {
           orders: [],
           catalog: 'catalog-1',
           isAlternate: false,
-          originalItem: undefined
+          originalItem: undefined,
         },
         {
           id: 'bom-line-id-2',
@@ -2667,7 +2641,7 @@ describe('BomGridComponent', () => {
           orders: [],
           catalog: 'catalog-2',
           isAlternate: false,
-          originalItem: undefined
+          originalItem: undefined,
         },
       ];
       const bomOrderCalculationService = TestBed.inject(BomOrderCalculationService);
@@ -2718,7 +2692,7 @@ describe('BomGridComponent', () => {
             } as OrderPricing,
             catalog: 'catalog-1',
             isAlternate: false,
-            originalItem: undefined
+            originalItem: undefined,
           },
           {
             bomLineId: 'bom-line-id-2',
@@ -2739,7 +2713,7 @@ describe('BomGridComponent', () => {
             } as OrderPricing,
             catalog: 'catalog-2',
             isAlternate: false,
-            originalItem: undefined
+            originalItem: undefined,
           },
         ],
       });
@@ -3064,8 +3038,7 @@ describe('BomGridComponent', () => {
       expect(component.isBusy).toEqual(false);
     });
 
-
-    ["Topaz", "UpcCode", "Luckins"].forEach((source) => {
+    ['Topaz', 'UpcCode', 'Luckins'].forEach((source) => {
       it(`should get bomLines with ${source} reference and populate grid`, () => {
         const fixture = TestBed.createComponent(BomItemGridComponent);
         const component = fixture.componentInstance;
@@ -3207,7 +3180,7 @@ describe('BomGridComponent', () => {
       spyOn(projectsFacade, 'loadBomLinesBatch');
 
       projectsFacade.bomLines$ = of(mockBomLines);
-      projectsFacade.selectedBomLines$ = of([{ id: 'id-1'}, {id: 'id-2'}] as BomLineResponse[]);
+      projectsFacade.selectedBomLines$ = of([{ id: 'id-1' }, { id: 'id-2' }] as BomLineResponse[]);
       projectsFacade.isLoadBomLinesBatchSuccess$ = isLoadBomLinesBatchSuccessSubject.asObservable();
       projectsFacade.isLoadBomLinesBatchFailure$ = isLoadBomLinesBatchFailureSubject.asObservable();
     });
@@ -3249,7 +3222,6 @@ describe('BomGridComponent', () => {
   });
 
   describe('assignProjectPopupVisible', () => {
-
     beforeEach(() => {
       const fixture = TestBed.createComponent(BomItemGridComponent);
       const component = fixture.componentInstance;
@@ -3308,116 +3280,119 @@ describe('BomGridComponent', () => {
     });
 
     describe('refreshButtonTooltip', () => {
-    it('should return tooltip for no supplier if any selected row has no supplier name', () => {
-      component.selectedRows$.next([
-        { supplierName: 'Supplier 1', supplierId: '1' },
-        { supplierName: '', supplierId: '2' }]);
+      it('should return tooltip for no supplier if any selected row has no supplier name', () => {
+        component.selectedRows$.next([
+          { supplierName: 'Supplier 1', supplierId: '1' },
+          { supplierName: '', supplierId: '2' },
+        ]);
 
-      const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate');
+        const translocoService = TestBed.inject(TranslocoService);
+        spyOn(translocoService, 'translate');
 
-      component.refreshButtonTooltip();
-      expect(translocoService.translate).toHaveBeenCalledWith('procurementProjects.projectDetails.bomGrid.refreshPrices.tooltipForNoSupplier');
-    });
+        component.refreshButtonTooltip();
+        expect(translocoService.translate).toHaveBeenCalledWith(
+          'procurementProjects.projectDetails.bomGrid.refreshPrices.tooltipForNoSupplier'
+        );
+      });
 
-    it('should return default tooltip if all selected rows have supplier name', () => {
-      component.selectedRows$.next([
-        { supplierName: 'Supplier 1', supplierId: '1' },
-        { supplierName: 'Supplier 2', supplierId: '2' },
-      ]) ;
+      it('should return default tooltip if all selected rows have supplier name', () => {
+        component.selectedRows$.next([
+          { supplierName: 'Supplier 1', supplierId: '1' },
+          { supplierName: 'Supplier 2', supplierId: '2' },
+        ]);
 
-      const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate');
+        const translocoService = TestBed.inject(TranslocoService);
+        spyOn(translocoService, 'translate');
 
-      component.refreshButtonTooltip();
-      expect(translocoService.translate).toHaveBeenCalledWith('procurementProjects.projectDetails.bomGrid.refreshPrices.text');
+        component.refreshButtonTooltip();
+        expect(translocoService.translate).toHaveBeenCalledWith(
+          'procurementProjects.projectDetails.bomGrid.refreshPrices.text'
+        );
+      });
     });
   });
-});
 
   describe('refreshBtnClick', () => {
-  let isRefreshPricesSuccessSubject: Subject<any>;
-  let isRefreshPricesFailureSubject: Subject<any>;
-  let mockRefreshRequest: RefreshItemPricesRequest;
-  let mockRefreshPricesItems: RefreshItemPriceView;
-  let mockSelectedBomLine: any;
-  let projectsFacade: SxuiProjectsFacade;
-  let stateService: StateService;
+    let isRefreshPricesSuccessSubject: Subject<any>;
+    let isRefreshPricesFailureSubject: Subject<any>;
+    let mockRefreshRequest: RefreshItemPricesRequest;
+    let mockRefreshPricesItems: RefreshItemPriceView;
+    let mockSelectedBomLine: any;
+    let projectsFacade: SxuiProjectsFacade;
+    let stateService: StateService;
 
-  beforeEach(() => {
-    projectsFacade = TestBed.inject(SxuiProjectsFacade);
-    stateService = TestBed.inject(StateService);
+    beforeEach(() => {
+      projectsFacade = TestBed.inject(SxuiProjectsFacade);
+      stateService = TestBed.inject(StateService);
 
-    isRefreshPricesSuccessSubject = new Subject();
-    isRefreshPricesFailureSubject = new Subject();
+      isRefreshPricesSuccessSubject = new Subject();
+      isRefreshPricesFailureSubject = new Subject();
 
-    projectsFacade.isRefreshPricesSuccess$ = isRefreshPricesSuccessSubject.asObservable();
-    projectsFacade.isRefreshPricesFailure$ = isRefreshPricesFailureSubject.asObservable();
-  });
+      projectsFacade.isRefreshPricesSuccess$ = isRefreshPricesSuccessSubject.asObservable();
+      projectsFacade.isRefreshPricesFailure$ = isRefreshPricesFailureSubject.asObservable();
+    });
 
-  it('should call refreshPrices with correct parameters', () => {
-    component.selectedBom = { name: 'BomName', id: 'mockAggregateId' } as BomModel;
+    it('should call refreshPrices with correct parameters', () => {
+      component.selectedBom = { name: 'BomName', id: 'mockAggregateId' } as BomModel;
 
-    mockSelectedBomLine = {
-      id: 'mockComponentId',
-      catalog: 'mockSource',
-      componentId: 'mockIdentifier',
-      description: 'mockItemDescription',
-      size: 'mockSize',
-      requiredQuantity: 1,
-      priceQuantity: 1,
-      supplierId: 'mockDistributorId',
-      supplierName: 'mockDistributorName',
-    };
+      mockSelectedBomLine = {
+        id: 'mockComponentId',
+        catalog: 'mockSource',
+        componentId: 'mockIdentifier',
+        description: 'mockItemDescription',
+        size: 'mockSize',
+        requiredQuantity: 1,
+        priceQuantity: 1,
+        supplierId: 'mockDistributorId',
+        supplierName: 'mockDistributorName',
+      };
 
-    mockRefreshPricesItems = {
-      componentId: 'mockComponentId',
-      source: 'mockSource',
-      identifier: 'mockIdentifier',
-      itemDescription: 'mockItemDescription',
-      size: 'mockSize',
-      quantity: 1,
-      uom: 1,
-      distributorId: 'mockDistributorId',
-      distributorName: 'mockDistributorName',
-    };
+      mockRefreshPricesItems = {
+        componentId: 'mockComponentId',
+        source: 'mockSource',
+        identifier: 'mockIdentifier',
+        itemDescription: 'mockItemDescription',
+        size: 'mockSize',
+        quantity: 1,
+        uom: 1,
+        distributorId: 'mockDistributorId',
+        distributorName: 'mockDistributorName',
+      };
 
-    mockRefreshRequest = {
-      aggregateId: 'mockAggregateId',
-      applicationId: 'SupplierXchange',
-      items: [mockRefreshPricesItems],
-    };
+      mockRefreshRequest = {
+        aggregateId: 'mockAggregateId',
+        applicationId: 'SupplierXchange',
+        items: [mockRefreshPricesItems],
+      };
 
-    const refreshPricesSpy = spyOn(projectsFacade, 'refreshPrices');
-    const stateServiceSpy = spyOn(stateService, 'createHubConnection');
-    spyOn(projectsFacade.selectedBomLines$, 'pipe').and.returnValue(of([mockSelectedBomLine]));
+      const refreshPricesSpy = spyOn(projectsFacade, 'refreshPrices');
+      const stateServiceSpy = spyOn(stateService, 'createHubConnection');
+      spyOn(projectsFacade.selectedBomLines$, 'pipe').and.returnValue(of([mockSelectedBomLine]));
 
-    component.refreshBtnClick();
-    isRefreshPricesSuccessSubject.next({ pricingRequestId: 'mockPricingRequestId' });
-    fixture.detectChanges();
+      component.refreshBtnClick();
+      isRefreshPricesSuccessSubject.next({ pricingRequestId: 'mockPricingRequestId' });
+      fixture.detectChanges();
 
-    expect(component.isBusy).toEqual(true);
-    expect(stateServiceSpy).toHaveBeenCalledWith('mockPricingRequestId', true);
-    expect(refreshPricesSpy).toHaveBeenCalledWith(mockRefreshRequest);
-  });
+      expect(component.isBusy).toEqual(true);
+      expect(stateServiceSpy).toHaveBeenCalledWith('mockPricingRequestId', true);
+      expect(refreshPricesSpy).toHaveBeenCalledWith(mockRefreshRequest);
+    });
 
-  it('should call refreshPrices with correct parameters when it is failing to refresh the prices', () => {
-    const stateServiceSpy = spyOn(stateService, 'createHubConnection');
-    const toastService = TestBed.inject(ToastService);
-    spyOn(toastService, 'error');
+    it('should call refreshPrices with correct parameters when it is failing to refresh the prices', () => {
+      const stateServiceSpy = spyOn(stateService, 'createHubConnection');
+      const toastService = TestBed.inject(ToastService);
+      spyOn(toastService, 'error');
 
-    const transloco = TestBed.inject(TranslocoService);
-    transloco.translateObject = jasmine
-    .createSpy('translateObject')
-    .and.returnValue('Failed to refresh the prices');
+      const transloco = TestBed.inject(TranslocoService);
+      transloco.translateObject = jasmine.createSpy('translateObject').and.returnValue('Failed to refresh the prices');
 
-    component.refreshBtnClick();
-    isRefreshPricesFailureSubject.next(true);
-    fixture.detectChanges();
+      component.refreshBtnClick();
+      isRefreshPricesFailureSubject.next(true);
+      fixture.detectChanges();
 
-    expect(component.isBusy).toEqual(false);
-    expect(stateServiceSpy).not.toHaveBeenCalled();
-    expect(toastService.error).toHaveBeenCalledWith('Failed to refresh the prices', null, 1000);
-  });
+      expect(component.isBusy).toEqual(false);
+      expect(stateServiceSpy).not.toHaveBeenCalled();
+      expect(toastService.error).toHaveBeenCalledWith('Failed to refresh the prices', null, 1000);
+    });
   });
 });

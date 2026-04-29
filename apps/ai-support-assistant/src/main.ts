@@ -18,7 +18,7 @@ import { mepChatBotDataAccessConfig } from './app/module-configs/mep-chat-bot-da
 import { mepAuthenticateDataAccessConfig } from './app/module-configs/mep-authenticate-data-access.config';
 import { HttpInterceptService } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { SharedMepChatBotDataAccessModule } from '@hcworkspace/shared-platform-mep-chat-bot-data-access';
-import { importProvidersFrom } from '@angular/core';
+import { importProvidersFrom, provideZoneChangeDetection } from '@angular/core';
 
 import { SharedMepChatBotFeatureModule } from '@hcworkspace/shared-platform-mep-chat-bot-feature';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
@@ -31,7 +31,7 @@ import { LoginOrchestrationStateService } from './app/module-services/login-oche
 
 bootstrapApplication(AppComponent, {
   providers: [
-    provideHttpClient(withInterceptorsFromDi()),  // Replaces HttpClientModule
+    provideZoneChangeDetection(),provideHttpClient(withInterceptorsFromDi()),  // Replaces HttpClientModule
     importProvidersFrom(
     BrowserModule,
     HttpClientModule,
