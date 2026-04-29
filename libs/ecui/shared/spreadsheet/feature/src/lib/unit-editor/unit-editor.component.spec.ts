@@ -6,7 +6,7 @@ import { UnitEditorComponent, UnitCustomEditor } from './unit-editor.component';
 import { UiCommonModule, UnitSearchProvider, SuggestionSelection, UnitSearchType, StateService } from '@hcworkspace/ecui/ui-common';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 
-describe(UnitEditorComponent.name, () => {
+describe('UnitEditorComponent', () => {
   let component: UnitEditorComponent;
   let fixture: ComponentFixture<UnitEditorComponent>;
 
@@ -66,34 +66,40 @@ describe(UnitEditorComponent.name, () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-    expect(component.unitLogic.value).toBe('sqft');
+  describe('component creation', () => {
+    it('should create', () => {
+      expect(component).toBeTruthy();
+      expect(component.unitLogic.value).toBe('sqft');
+    });
   });
 
-  it('should not allow undefined values', () => {
-    component.customEditor = undefined;
-    expect(component.customEditor).toBeUndefined();
+  describe('placeHolder', () => {
+    it('should not allow undefined values', () => {
+      component.customEditor = undefined;
+      expect(component.customEditor).toBeUndefined();
 
-    expect(component.placeHolder).toBeUndefined();
-  })
+      expect(component.placeHolder).toBeUndefined();
+    });
+  });
 
-  it('should handle unit', () => {
-    const selected = new SuggestionSelection();
-    const v = {code: 'sqft'};
-    selected.suggestion = new UnitSearchType(v, v.code);
-    component.onSuggestionSelected(selected);
+  describe('general', () => {
+    it('should handle unit', () => {
+      const selected = new SuggestionSelection();
+      const v = {code: 'sqft'};
+      selected.suggestion = new UnitSearchType(v, v.code);
+      component.onSuggestionSelected(selected);
 
-    fixture.detectChanges();
-    expect(component.unitLogic.value).toBe('sqft');
+      fixture.detectChanges();
+      expect(component.unitLogic.value).toBe('sqft');
 
-    component.unitLogic.value = '';
-    component.onSuggestionEntered(undefined);
-    fixture.detectChanges();
+      component.unitLogic.value = '';
+      component.onSuggestionEntered(undefined);
+      fixture.detectChanges();
 
-    component.unitLogic.value = 'sqftt';
-    component.onSuggestionEntered(undefined);
-    fixture.detectChanges();
-    expect(component.unitLogic.hasError).toBeTruthy();
+      component.unitLogic.value = 'sqftt';
+      component.onSuggestionEntered(undefined);
+      fixture.detectChanges();
+      expect(component.unitLogic.hasError).toBeTruthy();
+    });
   });
 });

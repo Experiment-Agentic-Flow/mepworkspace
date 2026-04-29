@@ -170,595 +170,648 @@ describe('CreateProjectComponent', () => {
     TestBed.resetTestingModule();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  describe('component creation', () => {
+    it('should create', () => { // COVERAGE_ONLY
+      expect(component).toBeTruthy();
+    });
   });
 
-  it('ngOninit', () => {
-    const projectTypes = new ProjectTypeDto();
-    projectTypes.name = 'new';
-    projectTypes.id = '1';
-    const projectTypesArray = [];
-    projectTypesArray.push(projectTypes);
-    const projectsFacadeStub = TestBed.inject(ProjectsFacade);
-    spyOnProperty(projectsFacadeStub, 'allProjectTypes$').and.returnValue(
-      of([projectTypes]) as Observable<ProjectTypeDto[]>
-    );
-    spyOnProperty(projectsFacadeStub, 'connectLicenses$').and.returnValue(of([]) as any);
+  describe('ngOnInit', () => {
+    it('ngOninit', () => {
+      const projectTypes = new ProjectTypeDto();
+      projectTypes.name = 'new';
+      projectTypes.id = '1';
+      const projectTypesArray = [];
+      projectTypesArray.push(projectTypes);
+      const projectsFacadeStub = TestBed.inject(ProjectsFacade);
+      spyOnProperty(projectsFacadeStub, 'allProjectTypes$').and.returnValue(
+        of([projectTypes]) as Observable<ProjectTypeDto[]>
+      );
+      spyOnProperty(projectsFacadeStub, 'connectLicenses$').and.returnValue(of([]) as any);
 
-    const project = new ProjectDto();
-    project.id = '1';
-    const createProj = spyOnProperty(projectsFacadeStub, 'createdProject$');
-    createProj.and.returnValue(of(project) as Observable<ProjectDto>);
+      const project = new ProjectDto();
+      project.id = '1';
+      const createProj = spyOnProperty(projectsFacadeStub, 'createdProject$');
+      createProj.and.returnValue(of(project) as Observable<ProjectDto>);
 
-    const architect = new ProjectArchitectDto();
-    architect.id = '1';
-    architect.name = 'new';
-    const projectArchitectStub = TestBed.inject(ProjectArchitectService);
-    const architecture = spyOn(projectArchitectStub, 'get');
-    architecture.and.returnValue(of([architect]) as Observable<ProjectArchitectDto[]>);
-    const client = new ProjectClientDto();
-    client.id = '1';
-    client.name = 'client';
-    const projectClientStub = TestBed.inject(ProjectClientService);
-    const clientSpy = spyOn(projectClientStub, 'get');
-    clientSpy.and.returnValue(of([client]) as Observable<ProjectClientDto[]>);
+      const architect = new ProjectArchitectDto();
+      architect.id = '1';
+      architect.name = 'new';
+      const projectArchitectStub = TestBed.inject(ProjectArchitectService);
+      const architecture = spyOn(projectArchitectStub, 'get');
+      architecture.and.returnValue(of([architect]) as Observable<ProjectArchitectDto[]>);
+      const client = new ProjectClientDto();
+      client.id = '1';
+      client.name = 'client';
+      const projectClientStub = TestBed.inject(ProjectClientService);
+      const clientSpy = spyOn(projectClientStub, 'get');
+      clientSpy.and.returnValue(of([client]) as Observable<ProjectClientDto[]>);
 
-    const routerStub = TestBed.inject(Router);
-    spyOn(routerStub, 'navigate');
+      const routerStub = TestBed.inject(Router);
+      spyOn(routerStub, 'navigate');
 
-    // const unitsFacadeStub = TestBed.inject(UnitsFacade);
-    // const unitsSpy = spyOnProperty(unitsFacadeStub, 'allUnitOfMeasureAndMetadata$');
-    // unitsSpy.and.returnValue(of(units));
+      // const unitsFacadeStub = TestBed.inject(UnitsFacade);
+      // const unitsSpy = spyOnProperty(unitsFacadeStub, 'allUnitOfMeasureAndMetadata$');
+      // unitsSpy.and.returnValue(of(units));
 
-    component.ngOnInit();
-    expect(component.projectTypes).toBeDefined();
-    expect(component.connectLicenses).toBeDefined();
-    //expect(component.unitSearchProvider.hasItems).toBeTruthy();
+      component.ngOnInit();
+      expect(component.projectTypes).toBeDefined();
+      expect(component.connectLicenses).toBeDefined();
+      //expect(component.unitSearchProvider.hasItems).toBeTruthy();
 
-    architecture.and.returnValue(throwError('error') as any);
-    clientSpy.and.returnValue(throwError('error') as any);
+      architecture.and.returnValue(throwError('error') as any);
+      clientSpy.and.returnValue(throwError('error') as any);
 
-    component.ngOnInit();
-    expect(component.architectSearchProvider.hasItems).toBeTruthy();
-    expect(component.clientSearchProvider.hasItems).toBeTruthy();
+      component.ngOnInit();
+      expect(component.architectSearchProvider.hasItems).toBeTruthy();
+      expect(component.clientSearchProvider.hasItems).toBeTruthy();
+    });
+
+    it('should show the error snackbar when project creation failed', fakeAsync(() => {
+      const projectsFacadeStub = TestBed.inject(ProjectsFacade);
+      spyOnProperty(projectsFacadeStub, 'getCreateProjectError$').and.returnValue(of({ message: 'error' }) as any);
+
+      const routerStub = TestBed.inject(Router);
+      const navigateSpy = spyOn(routerStub, 'navigate');
+
+      component.ngOnInit();
+      tick(1200);
+      expect(component.showSnackbar).toBeTruthy();
+      expect(component.creating).toBeFalsy();
+      expect(navigateSpy).toHaveBeenCalledWith([`/projects`]);
+    }));
   });
 
-  it('on Suggestion Selected', () => {
-    const selection = new SuggestionSelection();
-    const v = new UnitDto();
-    v.name = 'sqft';
-    v.code = 'sqft';
-    selection.suggestion = new UnitSearchType(v, v.code);
-    component.unitSearchProvider.setItems([u1, u2]);
+  describe('onSuggestionSelected', () => {
+    it('on Suggestion Selected', () => {
+      const selection = new SuggestionSelection();
+      const v = new UnitDto();
+      v.name = 'sqft';
+      v.code = 'sqft';
+      selection.suggestion = new UnitSearchType(v, v.code);
+      component.unitSearchProvider.setItems([u1, u2]);
 
-    component.onSuggestionSelected(selection);
-    expect(component.unitLogic.hasError).toBeFalsy();
+      component.onSuggestionSelected(selection);
+      expect(component.unitLogic.hasError).toBeFalsy();
+    });
   });
 
-  it('on Suggestion Entered - Simple coverage', () => {
-    component.architectLogic.value = 'arch1';
-    const dto1 = new ProjectArchitectDto();
-    dto1.name = component.architectLogic.value;
+  describe('onSuggestionEntered', () => {
+    it('on Suggestion Entered - Simple coverage', () => {
+      component.architectLogic.value = 'arch1';
+      const dto1 = new ProjectArchitectDto();
+      dto1.name = component.architectLogic.value;
 
-    const stub1 = TestBed.inject(ProjectArchitectService);
-    spyOn(stub1, 'add').and.returnValue(of(dto1) as Observable<ProjectArchitectDto>);
+      const stub1 = TestBed.inject(ProjectArchitectService);
+      spyOn(stub1, 'add').and.returnValue(of(dto1) as Observable<ProjectArchitectDto>);
 
-    component.onSuggestionEntered(component.autoCompleteIds.architect);
-    expect(component.architect).toBeDefined();
+      component.onSuggestionEntered(component.autoCompleteIds.architect);
+      expect(component.architect).toBeDefined();
 
-    component.clientNameLogic.value = 'client1';
-    const dto2 = new ProjectClientDto();
-    dto2.name = component.clientNameLogic.value;
-    dto2.id = '1';
+      component.clientNameLogic.value = 'client1';
+      const dto2 = new ProjectClientDto();
+      dto2.name = component.clientNameLogic.value;
+      dto2.id = '1';
 
-    const stub2 = TestBed.inject(ProjectClientService);
-    spyOn(stub2, 'add').and.returnValue(of(dto2) as Observable<ProjectClientDto>);
+      const stub2 = TestBed.inject(ProjectClientService);
+      spyOn(stub2, 'add').and.returnValue(of(dto2) as Observable<ProjectClientDto>);
 
-    component.onSuggestionEntered(component.autoCompleteIds.clientName);
-    expect(component.client).toBeDefined();
+      component.onSuggestionEntered(component.autoCompleteIds.clientName);
+      expect(component.client).toBeDefined();
 
-    expect(component.tooltipAddress).toBe('');
-    component.clientAddressLogic.value = 'address1';
-    component.onSuggestionEntered(component.autoCompleteIds.clientAddress);
-    expect(component.tooltipAddress).toBe(component.clientAddressLogic.value);
+      expect(component.tooltipAddress).toBe('');
+      component.clientAddressLogic.value = 'address1';
+      component.onSuggestionEntered(component.autoCompleteIds.clientAddress);
+      expect(component.tooltipAddress).toBe(component.clientAddressLogic.value);
 
-    component.unitLogic.value = 'sqft';
-    component.onSuggestionEntered(component.autoCompleteIds.units);
+      component.unitLogic.value = 'sqft';
+      component.onSuggestionEntered(component.autoCompleteIds.units);
+    });
+
+    it('on Suggestion Entered - Errors', () => {
+      component.architectLogic.value = 'arch1';
+      const stub1 = TestBed.inject(ProjectArchitectService);
+      spyOn(stub1, 'add').and.returnValue(throwError(new HttpErrorResponse({ status: 401 })) as any);
+
+      component.onSuggestionEntered(component.autoCompleteIds.architect);
+      expect(component.architect).toBeDefined();
+
+      component.clientNameLogic.value = 'client1';
+      const stub2 = TestBed.inject(ProjectClientService);
+      spyOn(stub2, 'add').and.returnValue(throwError(new HttpErrorResponse({ status: 401 })) as any);
+
+      component.onSuggestionEntered(component.autoCompleteIds.clientName);
+      expect(component.client).toBeDefined();
+
+      spyOn(stub2, 'update').and.returnValue(throwError(new HttpErrorResponse({ status: 401 })) as any);
+      component.clientAddressLogic.value = 'address1';
+      component.client = new ProjectClientDto();
+      component.client.id = '1';
+
+      component.onSuggestionEntered(component.autoCompleteIds.clientAddress);
+    });
+
+    xit('on Suggestion Entered', () => {
+      component.onSuggestionEntered(undefined);
+      component.onSuggestionEntered(component.autoCompleteIds.clientName);
+      component.onSuggestionEntered(component.autoCompleteIds.clientAddress);
+      component.onSuggestionEntered(component.autoCompleteIds.units);
+
+      const architect = new ProjectArchitectDto();
+      architect.id = '1';
+      const projectArchitectStub = TestBed.inject(ProjectArchitectService);
+      const architectspy = spyOn(projectArchitectStub, 'add');
+      architectspy.and.returnValue(of(architect) as Observable<ProjectArchitectDto>);
+      const architectUpdate = spyOn(projectArchitectStub, 'update');
+      architectUpdate.and.returnValue(of(architect) as Observable<ProjectArchitectDto>);
+
+      const client = new ProjectClientDto();
+      client.id = '1';
+      const projectClientStub = TestBed.inject(ProjectClientService);
+      const clientadd = spyOn(projectClientStub, 'add');
+      clientadd.and.returnValue(of(client) as Observable<ProjectClientDto>);
+      const clientUpdate = spyOn(projectClientStub, 'update');
+      clientUpdate.and.returnValue(of(client) as Observable<ProjectClientDto>);
+
+      const clientData = new ProjectClientDto();
+      clientData.id = '1';
+      clientData.name = 'client1';
+
+      const architectData = new ProjectArchitectDto();
+      architectData.id = '1';
+      architectData.name = 'architect1';
+
+      component.architect = new ProjectArchitectDto();
+      component.architect.id = '1';
+      component.architect.name = 'name';
+      component.architectSearchProvider.addItem(architectData);
+      architectspy.and.returnValue(throwError(new HttpErrorResponse({ status: 401 })) as any);
+
+      component.architectLogic.value = 'architect1';
+      component.architectSearchProvider.addItem(architectData);
+      architectUpdate.and.returnValue(throwError(new HttpErrorResponse({ status: 401 })) as any);
+      component.onSuggestionEntered(component.autoCompleteIds.architect);
+
+      component.client = new ProjectClientDto();
+      component.client.id = '1';
+      component.client.name = 'clientname1';
+      clientadd.and.returnValue(throwError(new HttpErrorResponse({ status: 401 })) as any);
+      component.clientNameLogic.value = 'client1';
+      component.clientSearchProvider.addItem(clientData);
+      component.onSuggestionEntered(component.autoCompleteIds.clientName);
+
+      component.clientNameLogic.value = 'client';
+      clientUpdate.and.returnValue(throwError(new HttpErrorResponse({ status: 401 })) as any);
+      component.clientSearchProvider.addItem(clientData);
+      component.onSuggestionEntered(component.autoCompleteIds.clientName);
+
+      component.clientAddressLogic.value = 'clientName';
+      component.client = new ProjectClientDto();
+      component.client.id = '1';
+      component.client.name = 'clientname1';
+      const tooltip = component.tooltipAddress;
+      component.onSuggestionEntered(component.autoCompleteIds.clientAddress);
+
+      component.unitSearchProvider.setItems([u1, u2]);
+
+      component.unitLogic.value = 'clientName';
+      component.onSuggestionEntered(component.autoCompleteIds.units);
+      expect(component.unitLogic.hasError).toBeTruthy();
+
+      component.unitSearchProvider.setItems([u1, u2]);
+      component.unitLogic.value = 'sqft';
+      component.onSuggestionEntered(component.autoCompleteIds.units);
+      expect(component.unitLogic.hasError).toBeFalsy();
+    });
   });
 
-  it('on Suggestion Entered - Errors', () => {
-    component.architectLogic.value = 'arch1';
-    const stub1 = TestBed.inject(ProjectArchitectService);
-    spyOn(stub1, 'add').and.returnValue(throwError(new HttpErrorResponse({ status: 401 })) as any);
+  describe('next', () => {
+    it('on next', () => {
+      component.step = 0;
+      const isdisabled = component.disabled;
+      component.invitePersonsLogic.addPerson('user2@example.com', true);
+      component.invitePersonsLogic.addPerson('user3@example.com', true);
+      component.step = 1;
+      component.next();
+      expect(component.step).toBe(2);
 
-    component.onSuggestionEntered(component.autoCompleteIds.architect);
-    expect(component.architect).toBeDefined();
+      component.name.value = 'new';
+      const name = component.toolTipProjectName;
+      component.next();
 
-    component.clientNameLogic.value = 'client1';
-    const stub2 = TestBed.inject(ProjectClientService);
-    spyOn(stub2, 'add').and.returnValue(throwError(new HttpErrorResponse({ status: 401 })) as any);
+      component.name.value = 'project';
+      component.code.value = '101';
+      component.file = new File(new Array('new'), 'file.png');
+      component.selectedProjectType = new ProjectTypeDto();
+      component.selectedProjectType.id = '1';
+      component.selectedLicense = new ConnectLicense('1', 'Trimble');
 
-    component.onSuggestionEntered(component.autoCompleteIds.clientName);
-    expect(component.client).toBeDefined();
+      component.locationLogic.value = 'india';
+      component.architect = new ProjectArchitectDto();
+      component.architect.id = '1';
+      component.startDate = new Date();
+      component.durationLogic.value = '12';
+      component.client = new ProjectClientDto();
+      component.client.id = '1';
+      component.sizeLogic.value = '10';
+      component.unitLogic.value = 'sqft';
 
-    spyOn(stub2, 'update').and.returnValue(throwError(new HttpErrorResponse({ status: 401 })) as any);
-    component.clientAddressLogic.value = 'address1';
-    component.client = new ProjectClientDto();
-    component.client.id = '1';
+      const projectsFacadeStub = TestBed.inject(ProjectsFacade);
+      const spy = spyOn(projectsFacadeStub, 'createProject');
+      component.next();
 
-    component.onSuggestionEntered(component.autoCompleteIds.clientAddress);
+      component.name.value = 'project new';
+      component.code.value = '1011';
+      component.file = new File(new Array('new'), 'file1.png');
+      component.startDate = undefined;
+      component.durationLogic.value = '';
+      component.unitLogic = undefined;
+
+      component.next();
+
+      expect(spy).toHaveBeenCalled();
+    });
   });
 
-  // TODO: Fix - Returning error status using throwError cause unhandled exception
-  xit('on Suggestion Entered', () => {
-    component.onSuggestionEntered(undefined);
-    component.onSuggestionEntered(component.autoCompleteIds.clientName);
-    component.onSuggestionEntered(component.autoCompleteIds.clientAddress);
-    component.onSuggestionEntered(component.autoCompleteIds.units);
+  describe('onLocationSelected', () => {
+    it('on Location Selected', () => {
+      component.unitSearchProvider.setItems([u1, u2]);
+      const selection = new SuggestionSelection();
+      const v = new UnitDto();
+      v.code = 'india';
+      selection.suggestion = new UnitSearchType(v, v.code);
 
-    const architect = new ProjectArchitectDto();
-    architect.id = '1';
-    const projectArchitectStub = TestBed.inject(ProjectArchitectService);
-    const architectspy = spyOn(projectArchitectStub, 'add');
-    architectspy.and.returnValue(of(architect) as Observable<ProjectArchitectDto>);
-    const architectUpdate = spyOn(projectArchitectStub, 'update');
-    architectUpdate.and.returnValue(of(architect) as Observable<ProjectArchitectDto>);
-
-    const client = new ProjectClientDto();
-    client.id = '1';
-    const projectClientStub = TestBed.inject(ProjectClientService);
-    const clientadd = spyOn(projectClientStub, 'add');
-    clientadd.and.returnValue(of(client) as Observable<ProjectClientDto>);
-    const clientUpdate = spyOn(projectClientStub, 'update');
-    clientUpdate.and.returnValue(of(client) as Observable<ProjectClientDto>);
-
-    const clientData = new ProjectClientDto();
-    clientData.id = '1';
-    clientData.name = 'client1';
-
-    const architectData = new ProjectArchitectDto();
-    architectData.id = '1';
-    architectData.name = 'architect1';
-
-    component.architect = new ProjectArchitectDto();
-    component.architect.id = '1';
-    component.architect.name = 'name';
-    component.architectSearchProvider.addItem(architectData);
-    architectspy.and.returnValue(throwError(new HttpErrorResponse({ status: 401 })) as any);
-
-    component.architectLogic.value = 'architect1';
-    component.architectSearchProvider.addItem(architectData);
-    architectUpdate.and.returnValue(throwError(new HttpErrorResponse({ status: 401 })) as any);
-    component.onSuggestionEntered(component.autoCompleteIds.architect);
-
-    component.client = new ProjectClientDto();
-    component.client.id = '1';
-    component.client.name = 'clientname1';
-    clientadd.and.returnValue(throwError(new HttpErrorResponse({ status: 401 })) as any);
-    component.clientNameLogic.value = 'client1';
-    component.clientSearchProvider.addItem(clientData);
-    component.onSuggestionEntered(component.autoCompleteIds.clientName);
-
-    component.clientNameLogic.value = 'client';
-    clientUpdate.and.returnValue(throwError(new HttpErrorResponse({ status: 401 })) as any);
-    component.clientSearchProvider.addItem(clientData);
-    component.onSuggestionEntered(component.autoCompleteIds.clientName);
-
-    component.clientAddressLogic.value = 'clientName';
-    component.client = new ProjectClientDto();
-    component.client.id = '1';
-    component.client.name = 'clientname1';
-    const tooltip = component.tooltipAddress;
-    component.onSuggestionEntered(component.autoCompleteIds.clientAddress);
-
-    component.unitSearchProvider.setItems([u1, u2]);
-
-    component.unitLogic.value = 'clientName';
-    component.onSuggestionEntered(component.autoCompleteIds.units);
-    expect(component.unitLogic.hasError).toBeTruthy();
-
-    component.unitSearchProvider.setItems([u1, u2]);
-    component.unitLogic.value = 'sqft';
-    component.onSuggestionEntered(component.autoCompleteIds.units);
-    expect(component.unitLogic.hasError).toBeFalsy();
+      component.onLocationSelected(selection);
+      expect(component.locationLogic.value).toBe('india');
+    });
   });
 
-  it('on next', () => {
-    component.step = 0;
-    const isdisabled = component.disabled;
-    component.invitePersonsLogic.addPerson('user2@example.com', true);
-    component.invitePersonsLogic.addPerson('user3@example.com', true);
-    component.step = 1;
-    component.next();
-    expect(component.step).toBe(2);
+  describe('onArchitectSelected', () => {
+    it('on Architect Selected', () => {
+      //component.onArchitectSelected(undefined);
 
-    component.name.value = 'new';
-    const name = component.toolTipProjectName;
-    component.next();
+      const selection = new SuggestionSelection();
+      const v = new ProjectArchitectDto();
+      v.name = 'architect1';
+      selection.suggestion = new NameSearchType(v);
 
-    component.name.value = 'project';
-    component.code.value = '101';
-    component.file = new File(new Array('new'), 'file.png');
-    component.selectedProjectType = new ProjectTypeDto();
-    component.selectedProjectType.id = '1';
-    component.selectedLicense = new ConnectLicense('1', 'Trimble');
-
-    component.locationLogic.value = 'india';
-    component.architect = new ProjectArchitectDto();
-    component.architect.id = '1';
-    component.startDate = new Date();
-    component.durationLogic.value = '12';
-    component.client = new ProjectClientDto();
-    component.client.id = '1';
-    component.sizeLogic.value = '10';
-    component.unitLogic.value = 'sqft';
-
-    const projectsFacadeStub = TestBed.inject(ProjectsFacade);
-    const spy = spyOn(projectsFacadeStub, 'createProject');
-    component.next();
-
-    component.name.value = 'project new';
-    component.code.value = '1011';
-    component.file = new File(new Array('new'), 'file1.png');
-    component.startDate = undefined;
-    component.durationLogic.value = '';
-    component.unitLogic = undefined;
-
-    component.next();
-
-    expect(spy).toHaveBeenCalled();
+      component.onArchitectSelected(selection);
+      expect(component.architectLogic.value).toBe('architect1');
+    });
   });
 
-  it('on Location Selected', () => {
-    component.unitSearchProvider.setItems([u1, u2]);
-    const selection = new SuggestionSelection();
-    const v = new UnitDto();
-    v.code = 'india';
-    selection.suggestion = new UnitSearchType(v, v.code);
+  describe('onClientNameSelected', () => {
+    it('on Client Name Selected', () => {
+      const selection = new SuggestionSelection();
+      let client = new ProjectClientDto();
+      client.name = 'client1';
+      selection.suggestion = new NameSearchType(client);
 
-    component.onLocationSelected(selection);
-    expect(component.locationLogic.value).toBe('india');
+      component.onClientNameSelected(selection);
+      expect(component.clientNameLogic.value).toBe('client1');
+      expect(component.clientAddressLogic.value).toBe('');
+
+      client.address = 'new address';
+      selection.suggestion = new NameSearchType(client);
+
+      component.onClientNameSelected(selection);
+      expect(component.clientAddressLogic.value).toBe(client.address);
+    });
   });
 
-  it('on Architect Selected', () => {
-    //component.onArchitectSelected(undefined);
+  describe('onClientAddress', () => {
+    it('on Client Address', () => {
+      const selection = new SuggestionSelection();
+      const name = 'addr1';
+      selection.suggestion = new PlaceSearchType(name);
+      selection.sender = component.autoCompleteIds.clientAddress;
+      component.onClientAddress(selection);
 
-    const selection = new SuggestionSelection();
-    const v = new ProjectArchitectDto();
-    v.name = 'architect1';
-    selection.suggestion = new NameSearchType(v);
-
-    component.onArchitectSelected(selection);
-    expect(component.architectLogic.value).toBe('architect1');
+      component.client = new ProjectClientDto();
+      component.client.id = '1';
+      component.onClientAddress(selection);
+      expect(component.clientAddressLogic.value).toBe('addr1');
+    });
   });
 
-  it('on Client Name Selected', () => {
-    const selection = new SuggestionSelection();
-    let client = new ProjectClientDto();
-    client.name = 'client1';
-    selection.suggestion = new NameSearchType(client);
+  describe('validateArchitectKey', () => {
+    it('validateArchitectKey', () => {
+      component.architectLogic = new TextInputLogic();
+      component.architectLogic.value = 'architect 1';
+      expect(component.validateArchitectKey()).toBeTruthy();
 
-    component.onClientNameSelected(selection);
-    expect(component.clientNameLogic.value).toBe('client1');
-    expect(component.clientAddressLogic.value).toBe('');
+      // component.architectLogic.value = '{hi}';
+      // expect(component.validateArchitectKey()).toBeFalsy();
+      // expect(component.architectLogic.errorCode).toBe('fieldMustBeSpecial1');
 
-    client.address = 'new address';
-    selection.suggestion = new NameSearchType(client);
-
-    component.onClientNameSelected(selection);
-    expect(component.clientAddressLogic.value).toBe(client.address);
+      component.architectLogic.value =
+        'abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz';
+      expect(component.validateArchitectKey()).toBeFalsy();
+      expect(component.architectLogic.errorCode).toBe('fieldMustBeFewerChars');
+    });
   });
 
-  it('on Client Address', () => {
-    const selection = new SuggestionSelection();
-    const name = 'addr1';
-    selection.suggestion = new PlaceSearchType(name);
-    selection.sender = component.autoCompleteIds.clientAddress;
-    component.onClientAddress(selection);
-
-    component.client = new ProjectClientDto();
-    component.client.id = '1';
-    component.onClientAddress(selection);
-    expect(component.clientAddressLogic.value).toBe('addr1');
+  describe('previous', () => {
+    it('on previous', () => {
+      component.step = 1;
+      component.previous();
+      expect(component.step).toBe(0);
+    });
   });
 
-  it('validateArchitectKey', () => {
-    component.architectLogic = new TextInputLogic();
-    component.architectLogic.value = 'architect 1';
-    expect(component.validateArchitectKey()).toBeTruthy();
+  describe('setFile', () => {
+    it('on set File', () => {
+      component.setFile({ target: {} });
 
-    // component.architectLogic.value = '{hi}';
-    // expect(component.validateArchitectKey()).toBeFalsy();
-    // expect(component.architectLogic.errorCode).toBe('fieldMustBeSpecial1');
-
-    component.architectLogic.value =
-      'abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz';
-    expect(component.validateArchitectKey()).toBeFalsy();
-    expect(component.architectLogic.errorCode).toBe('fieldMustBeFewerChars');
+      component.file = 'file';
+      const file: FileList = { [0]: new File(new Array('hi'), 'NewFile.png'), length: 1, item: null };
+      component.setFile({ target: { files: file } });
+      expect(component.file).toBeDefined();
+    });
   });
 
-  it('on previous', () => {
-    component.step = 1;
-    component.previous();
-    expect(component.step).toBe(0);
+  describe('onDragOver', () => {
+    it('on drag over', () => {
+      const event = { dataTransfer: { dropEffect: '' }, preventDefault: () => {} } as unknown as DragEvent;
+      component.onDragOver(event);
+      expect(event.dataTransfer.dropEffect).toBe('copy');
+    });
   });
 
-  it('on set File', () => {
-    component.setFile({ target: {} });
+  describe('onDrop', () => {
+    it('on Drop', () => {
+      const file: FileList = { [0]: new File(new Array('hi'), 'NewFile.png'), length: 1, item: null };
+      const event = { dataTransfer: { dropEffect: '', files: file }, preventDefault: () => {} } as unknown as DragEvent;
+      component.file = undefined;
+      component.onDrop(event);
+      expect(component.file).toBe(file[0]);
+      expect(component.unSupportedFile).toBeFalsy();
 
-    component.file = 'file';
-    const file: FileList = { [0]: new File(new Array('hi'), 'NewFile.png'), length: 1, item: null };
-    component.setFile({ target: { files: file } });
-    expect(component.file).toBeDefined();
+      const file1: FileList = { [0]: new File(new Array('hi'), 'NewFile.doc'), length: 1, item: null };
+      const event1 = { dataTransfer: { dropEffect: '', files: file1 }, preventDefault: () => {} } as unknown as DragEvent;
+      component.file = 'file';
+      component.onDrop(event1);
+      expect(component.unSupportedFile).toBeTruthy();
+    });
   });
 
-  it('on drag over', () => {
-    const event = { dataTransfer: { dropEffect: '' }, preventDefault: () => {} } as unknown as DragEvent;
-    component.onDragOver(event);
-    expect(event.dataTransfer.dropEffect).toBe('copy');
+  describe('setImageFile', () => {
+    it('set Image file', () => {
+      component.setImageFile({ target: {} });
+      expect(component.file).toBeNull();
+
+      const file: FileList = { [0]: new File(new Array('hi'), 'NewFile.png'), length: 1, item: null };
+      component.setImageFile({ target: { files: file } });
+      expect(component.file).toBe(file[0]);
+      expect(component.unSupportedFile).toBeFalsy();
+
+      const file1: FileList = { [0]: new File(new Array('hi'), 'NewFile.doc'), length: 1, item: null };
+      component.setImageFile({ target: { files: file1 } });
+      expect(component.unSupportedFile).toBeTruthy();
+    });
   });
 
-  it('on Drop', () => {
-    const file: FileList = { [0]: new File(new Array('hi'), 'NewFile.png'), length: 1, item: null };
-    const event = { dataTransfer: { dropEffect: '', files: file }, preventDefault: () => {} } as unknown as DragEvent;
-    component.file = undefined;
-    component.onDrop(event);
-    expect(component.file).toBe(file[0]);
-    expect(component.unSupportedFile).toBeFalsy();
+  describe('projectTypeChanged', () => {
+    it('on project type change', () => {
+      component.projectTypeChanged(undefined);
 
-    const file1: FileList = { [0]: new File(new Array('hi'), 'NewFile.doc'), length: 1, item: null };
-    const event1 = { dataTransfer: { dropEffect: '', files: file1 }, preventDefault: () => {} } as unknown as DragEvent;
-    component.file = 'file';
-    component.onDrop(event1);
-    expect(component.unSupportedFile).toBeTruthy();
+      const projectType = new ProjectTypeDto();
+      projectType.name = 'new';
+      projectType.id = '1';
+      component.projectTypes = [];
+      component.projectTypes.push(projectType);
+
+      component.projectTypeChanged('2');
+
+      component.projectTypeChanged('1');
+      expect(component.selectedProjectType).toBe(projectType);
+    });
   });
 
-  it('File browse and remove', () => {
-    component.fileBrowse();
-    expect(component.file).toBeUndefined();
+  describe('licenseChanged', () => {
+    it('on license change', () => {
+      component.licenseChanged(undefined);
 
-    component.file = {};
-    component.fileRemove();
-    expect(component.file).toBeNull();
-    expect(component.imgSrc).toBe('');
+      const l1 = new ConnectLicense('2', 'MX Cloud', 5);
+      const l2 = new ConnectLicense('1', 'Trimble', 9999);
+
+      const projectsFacadeStub = TestBed.inject(ProjectsFacade);
+      spyOnProperty(projectsFacadeStub, 'connectLicenses$').and.returnValue(of([l1, l2]) as any);
+      component.ngOnInit();
+
+      expect(component.selectedLicense.id).toBe(l2.id);
+      component.licenseChanged('2');
+      expect(component.selectedLicense.id).toBe(l1.id);
+    });
   });
 
-  it('set Image file', () => {
-    component.setImageFile({ target: {} });
-    expect(component.file).toBeNull();
+  describe('name', () => {
+    it('validateNameKey', () => {
+      component.name.value = 'name';
+      expect(WizardHelper.validateProjectNameKey(component.name)).toBeTruthy();
+      expect(component.name.errorCode).toBe('');
 
-    const file: FileList = { [0]: new File(new Array('hi'), 'NewFile.png'), length: 1, item: null };
-    component.setImageFile({ target: { files: file } });
-    expect(component.file).toBe(file[0]);
-    expect(component.unSupportedFile).toBeFalsy();
+      component.name.value =
+        'This is a largest name to validate the maximum length allowed for name which is 150 characters. the length is not enough so adding some more to test that';
+      expect(WizardHelper.validateProjectNameKey(component.name)).toBeFalsy();
+      expect(component.name.errorCode).toBe('fieldMustBeFewerChars');
 
-    const file1: FileList = { [0]: new File(new Array('hi'), 'NewFile.doc'), length: 1, item: null };
-    component.setImageFile({ target: { files: file1 } });
-    expect(component.unSupportedFile).toBeTruthy();
+      component.name.value = 'name*?"<';
+      expect(WizardHelper.validateProjectNameKey(component.name)).toBeFalsy();
+      expect(component.name.errorCode).toBe('fieldMustBeSpecial3');
+
+      component.name.value = 'name.';
+      expect(WizardHelper.validateProjectNameKey(component.name)).toBeFalsy();
+      expect(component.name.errorCode).toBe('fieldEndsWithDot');
+    });
+
+    it('validateNameBlur', () => {
+      component.name.validateBlur();
+      const projectTypes = new ProjectTypeDto();
+      projectTypes.name = 'new';
+      projectTypes.id = '1';
+      const projectTypesArray = [];
+      projectTypesArray.push(projectTypes);
+
+      component.name.value = '';
+      expect(WizardHelper.validateProjectNameBlur(component.name)).toBeFalsy();
+      expect(component.name.errorCode).toBe('fieldIsRequired');
+
+      component.name.value = 'hiii';
+      component.name.dirty = false;
+      WizardHelper.validateProjectNameBlur(component.name);
+
+      component.name.value = 'name ';
+      expect(WizardHelper.validateProjectNameBlur(component.name)).toBeTruthy();
+      expect(component.name.errorCode).toBe('');
+
+      component.name.value =
+        'This is a largest name to validate the maximum length allowed for name which is 150 characters. the length is not enough so adding some more to test that';
+      expect(WizardHelper.validateProjectNameBlur(component.name)).toBeFalsy();
+      expect(component.name.errorCode).toBe('fieldMustBeFewerChars');
+
+      component.name.value = 'hi';
+      expect(WizardHelper.validateProjectNameBlur(component.name)).toBeFalsy();
+      expect(component.name.errorCode).toBe('fieldMustBeMoreChars');
+
+      component.name.value = 'name*?"<';
+      expect(WizardHelper.validateProjectNameBlur(component.name)).toBeFalsy();
+      expect(component.name.errorCode).toBe('fieldMustBeSpecial3');
+
+      component.name.value = 'new';
+      component.name.errorCode = 'fieldMustBeSpecial3';
+      expect(WizardHelper.validateProjectNameBlur(component.name)).toBeFalsy();
+      expect(component.name.errorCode).toBe('fieldMustBeSpecial3');
+
+      component.projects = [];
+      const project = new ProjectDto();
+      project.id = '1';
+      project.name = 'project1';
+      component.projects.push(project);
+      component.name.value = 'project11';
+      expect(WizardHelper.validateProjectNameBlur(component.name)).toBeTruthy();
+
+      component.name.value = 'project1';
+      expect(
+        WizardHelper.validateProjectNameBlur(
+          component.name,
+          component.projects.map((p) => p.name)
+        )
+      ).toBeTruthy();
+      expect(component.name.errorCode).toBe('projectNameAlreadyExists');
+
+      component.name.value = 'Test.';
+      expect(
+        WizardHelper.validateProjectNameBlur(
+          component.name,
+          component.projects.map((p) => p.name)
+        )
+      ).toBeFalsy();
+      expect(component.name.errorCode).toBe('fieldEndsWithDot');
+
+      component.name.value = '  Sample  ';
+      expect(WizardHelper.validateProjectNameBlur(component.name)).toBeTruthy();
+      expect(component.name.value).toBe('Sample');
+    });
   });
 
-  it('on project type change', () => {
-    component.projectTypeChanged(undefined);
+  describe('code', () => {
+    it('validateCodeKey', () => {
+      component.code.value = 'name';
+      expect(WizardHelper.validateProjectCodeKey(component.code)).toBeTruthy();
+      expect(component.code.errorCode).toBe('');
 
-    const projectType = new ProjectTypeDto();
-    projectType.name = 'new';
-    projectType.id = '1';
-    component.projectTypes = [];
-    component.projectTypes.push(projectType);
+      component.code.value =
+        'This is a largest code to validate the maximum length allowed for code which is 150 characters. the length is not enough so adding some more to test that';
+      expect(WizardHelper.validateProjectCodeKey(component.code)).toBeFalsy();
+      expect(component.code.errorCode).toBe('fieldMustBeFewerChars');
 
-    component.projectTypeChanged('2');
-
-    component.projectTypeChanged('1');
-    expect(component.selectedProjectType).toBe(projectType);
+      component.code.value = 'name{}';
+      expect(WizardHelper.validateProjectCodeKey(component.code)).toBeFalsy();
+      expect(component.code.errorCode).toBe('fieldMustBeSpecial3');
+    });
   });
 
-  it('on license change', () => {
-    component.licenseChanged(undefined);
+  describe('locationLogic', () => {
+    it('validateLocationKey', () => {
+      component.locationLogic.value = 'location';
+      expect(WizardHelper.validateLocationKey(component.locationLogic)).toBeTruthy();
+      expect(component.locationLogic.errorCode).toBe('');
 
-    const l1 = new ConnectLicense('2', 'MX Cloud', 5);
-    const l2 = new ConnectLicense('1', 'Trimble', 9999);
-
-    const projectsFacadeStub = TestBed.inject(ProjectsFacade);
-    spyOnProperty(projectsFacadeStub, 'connectLicenses$').and.returnValue(of([l1, l2]) as any);
-    component.ngOnInit();
-
-    expect(component.selectedLicense.id).toBe(l2.id);
-    component.licenseChanged('2');
-    expect(component.selectedLicense.id).toBe(l1.id);
+      component.locationLogic.value =
+        'This is a largest locationLogic to validate the maximum length allowed for locationLogic which is 256 characters. the length is not enough so adding some more to test that. still thia is not enough for the validation so added some more words to get the total length';
+      expect(WizardHelper.validateLocationKey(component.locationLogic)).toBeFalsy();
+      expect(component.locationLogic.errorCode).toBe('fieldMustBeFewerChars');
+    });
   });
 
-  it('validateNameKey', () => {
-    component.name.value = 'name';
-    expect(WizardHelper.validateProjectNameKey(component.name)).toBeTruthy();
-    expect(component.name.errorCode).toBe('');
+  describe('validateArchitectBlur', () => {
+    it('validateArchitectBlur', () => {
+      component.architectLogic.value = 'architect';
+      expect(component.architectLogic.validatorBlur()).toBeTruthy();
 
-    component.name.value =
-      'This is a largest name to validate the maximum length allowed for name which is 150 characters. the length is not enough so adding some more to test that';
-    expect(WizardHelper.validateProjectNameKey(component.name)).toBeFalsy();
-    expect(component.name.errorCode).toBe('fieldMustBeFewerChars');
+      component.architectLogic.value = 'hi';
+      expect(component.validateArchitectBlur()).toBeFalsy();
 
-    component.name.value = 'name*?"<';
-    expect(WizardHelper.validateProjectNameKey(component.name)).toBeFalsy();
-    expect(component.name.errorCode).toBe('fieldMustBeSpecial3');
+      component.architectLogic.value =
+        'Largest name value to test Maximum length validation abcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdef';
+      expect(component.architectLogic.validateBlur()).toBeFalsy();
 
-    component.name.value = 'name.';
-    expect(WizardHelper.validateProjectNameKey(component.name)).toBeFalsy();
-    expect(component.name.errorCode).toBe('fieldEndsWithDot');
+      component.architectLogic.value = 'hi';
+      component.validateArchitect(false);
+      expect(component.validateArchitectBlur()).toBeFalsy();
+    });
   });
 
-  it('validateNameBlur', () => {
-    component.name.validateBlur();
-    const projectTypes = new ProjectTypeDto();
-    projectTypes.name = 'new';
-    projectTypes.id = '1';
-    const projectTypesArray = [];
-    projectTypesArray.push(projectTypes);
+  describe('getInnerTextById', () => {
+    it('on getInnerTextById', () => {
+      const dummyElement = document.createElement('id');
+      expect(component.getInnerTextById('id')).toBe('???');
 
-    component.name.value = '';
-    expect(WizardHelper.validateProjectNameBlur(component.name)).toBeFalsy();
-    expect(component.name.errorCode).toBe('fieldIsRequired');
-
-    component.name.value = 'hiii';
-    component.name.dirty = false;
-    WizardHelper.validateProjectNameBlur(component.name);
-
-    component.name.value = 'name ';
-    expect(WizardHelper.validateProjectNameBlur(component.name)).toBeTruthy();
-    expect(component.name.errorCode).toBe('');
-
-    component.name.value =
-      'This is a largest name to validate the maximum length allowed for name which is 150 characters. the length is not enough so adding some more to test that';
-    expect(WizardHelper.validateProjectNameBlur(component.name)).toBeFalsy();
-    expect(component.name.errorCode).toBe('fieldMustBeFewerChars');
-
-    component.name.value = 'hi';
-    expect(WizardHelper.validateProjectNameBlur(component.name)).toBeFalsy();
-    expect(component.name.errorCode).toBe('fieldMustBeMoreChars');
-
-    component.name.value = 'name*?"<';
-    expect(WizardHelper.validateProjectNameBlur(component.name)).toBeFalsy();
-    expect(component.name.errorCode).toBe('fieldMustBeSpecial3');
-
-    component.name.value = 'new';
-    component.name.errorCode = 'fieldMustBeSpecial3';
-    expect(WizardHelper.validateProjectNameBlur(component.name)).toBeFalsy();
-    expect(component.name.errorCode).toBe('fieldMustBeSpecial3');
-
-    component.projects = [];
-    const project = new ProjectDto();
-    project.id = '1';
-    project.name = 'project1';
-    component.projects.push(project);
-    component.name.value = 'project11';
-    expect(WizardHelper.validateProjectNameBlur(component.name)).toBeTruthy();
-
-    component.name.value = 'project1';
-    expect(
-      WizardHelper.validateProjectNameBlur(
-        component.name,
-        component.projects.map((p) => p.name)
-      )
-    ).toBeTruthy();
-    expect(component.name.errorCode).toBe('projectNameAlreadyExists');
-
-    component.name.value = 'Test.';
-    expect(
-      WizardHelper.validateProjectNameBlur(
-        component.name,
-        component.projects.map((p) => p.name)
-      )
-    ).toBeFalsy();
-    expect(component.name.errorCode).toBe('fieldEndsWithDot');
-
-    component.name.value = '  Sample  ';
-    expect(WizardHelper.validateProjectNameBlur(component.name)).toBeTruthy();
-    expect(component.name.value).toBe('Sample');
+      document.getElementById = jasmine.createSpy('HTML Element').and.returnValue(dummyElement as any);
+      expect(component.getInnerTextById('id')).toBe('');
+    });
   });
 
-  it('validateCodeKey', () => {
-    component.code.value = 'name';
-    expect(WizardHelper.validateProjectCodeKey(component.code)).toBeTruthy();
-    expect(component.code.errorCode).toBe('');
+  describe('tooltipArchitectCombo', () => {
+    it('tooltipArchitectCombo', () => {
+      expect(component.tooltipArchitectCombo('noItems')).toBe('noItems');
 
-    component.code.value =
-      'This is a largest code to validate the maximum length allowed for code which is 150 characters. the length is not enough so adding some more to test that';
-    expect(WizardHelper.validateProjectCodeKey(component.code)).toBeFalsy();
-    expect(component.code.errorCode).toBe('fieldMustBeFewerChars');
+      component.architectSearchProvider.addItem(new ProjectArchitectDto());
+      expect(component.tooltipArchitectCombo('noItems')).toBe('');
 
-    component.code.value = 'name{}';
-    expect(WizardHelper.validateProjectCodeKey(component.code)).toBeFalsy();
-    expect(component.code.errorCode).toBe('fieldMustBeSpecial3');
+      component.architectSearchProvider.addItem(new ProjectArchitectDto());
+      component.architectLogic.value = 'architect';
+      expect(component.tooltipArchitectCombo('noItems')).toBe('architect');
+    });
   });
 
-  it('validateLocationKey', () => {
-    component.locationLogic.value = 'location';
-    expect(WizardHelper.validateLocationKey(component.locationLogic)).toBeTruthy();
-    expect(component.locationLogic.errorCode).toBe('');
+  describe('validateClientNameBlur', () => {
+    it('validateClientNameBlur', () => {
+      component.clientNameLogic.value = 'name';
+      expect(component.clientNameLogic.validateBlur()).toBeTruthy();
 
-    component.locationLogic.value =
-      'This is a largest locationLogic to validate the maximum length allowed for locationLogic which is 256 characters. the length is not enough so adding some more to test that. still thia is not enough for the validation so added some more words to get the total length';
-    expect(WizardHelper.validateLocationKey(component.locationLogic)).toBeFalsy();
-    expect(component.locationLogic.errorCode).toBe('fieldMustBeFewerChars');
+      component.clientNameLogic.value =
+        'Largest name value to test Maximum length validation abcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdef';
+      expect(component.clientNameLogic.validateBlur()).toBeFalsy();
+
+      component.clientNameLogic.value = 'Te';
+      component.validateClient(false);
+      expect(component.clientNameLogic.validateBlur()).toBeFalsy();
+    });
   });
 
-  it('validateArchitectBlur', () => {
-    component.architectLogic.value = 'architect';
-    expect(component.architectLogic.validatorBlur()).toBeTruthy();
+  describe('tooltipClientCombo', () => {
+    it('tooltipClientCombo', () => {
+      expect(component.tooltipClientCombo('noItems')).toBe('noItems');
 
-    component.architectLogic.value = 'hi';
-    expect(component.validateArchitectBlur()).toBeFalsy();
+      component.clientSearchProvider.addItem(new ProjectClientDto());
+      expect(component.tooltipClientCombo('noItems')).toBe('');
 
-    component.architectLogic.value =
-      'Largest name value to test Maximum length validation abcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdef';
-    expect(component.architectLogic.validateBlur()).toBeFalsy();
-
-    component.architectLogic.value = 'hi';
-    component.validateArchitect(false);
-    expect(component.validateArchitectBlur()).toBeFalsy();
+      component.clientSearchProvider.addItem(new ProjectClientDto());
+      component.clientNameLogic.value = 'client';
+      expect(component.tooltipClientCombo('noItems')).toBe('client');
+    });
   });
 
-  it('on getInnerTextById', () => {
-    const dummyElement = document.createElement('id');
-    expect(component.getInnerTextById('id')).toBe('???');
-
-    document.getElementById = jasmine.createSpy('HTML Element').and.returnValue(dummyElement as any);
-    expect(component.getInnerTextById('id')).toBe('');
+  describe('clickMinusEvent', () => {
+    it('should validate project duration on minus click', () => {
+      component.durationLogic.errorCode = "fieldMustBeNumericInRange";
+      component.clickMinusEvent();
+      expect(component.durationLogic.errorCode).toBe('');
+      expect(component.durationLogic.validatorKey()).toBeFalsy();
+    });
   });
 
-  it('tooltipArchitectCombo', () => {
-    expect(component.tooltipArchitectCombo('noItems')).toBe('noItems');
+  describe('general', () => {
+    it('File browse and remove', () => {
+      component.fileBrowse();
+      expect(component.file).toBeUndefined();
 
-    component.architectSearchProvider.addItem(new ProjectArchitectDto());
-    expect(component.tooltipArchitectCombo('noItems')).toBe('');
-
-    component.architectSearchProvider.addItem(new ProjectArchitectDto());
-    component.architectLogic.value = 'architect';
-    expect(component.tooltipArchitectCombo('noItems')).toBe('architect');
-  });
-
-  it('validateClientNameBlur', () => {
-    component.clientNameLogic.value = 'name';
-    expect(component.clientNameLogic.validateBlur()).toBeTruthy();
-
-    component.clientNameLogic.value =
-      'Largest name value to test Maximum length validation abcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdef';
-    expect(component.clientNameLogic.validateBlur()).toBeFalsy();
-
-    component.clientNameLogic.value = 'Te';
-    component.validateClient(false);
-    expect(component.clientNameLogic.validateBlur()).toBeFalsy();
-  });
-
-  it('tooltipClientCombo', () => {
-    expect(component.tooltipClientCombo('noItems')).toBe('noItems');
-
-    component.clientSearchProvider.addItem(new ProjectClientDto());
-    expect(component.tooltipClientCombo('noItems')).toBe('');
-
-    component.clientSearchProvider.addItem(new ProjectClientDto());
-    component.clientNameLogic.value = 'client';
-    expect(component.tooltipClientCombo('noItems')).toBe('client');
-  });
-
-  it('should show the error snackbar when project creation failed', fakeAsync(() => {
-    const projectsFacadeStub = TestBed.inject(ProjectsFacade);
-    spyOnProperty(projectsFacadeStub, 'getCreateProjectError$').and.returnValue(of({ message: 'error' }) as any);
-
-    const routerStub = TestBed.inject(Router);
-    const navigateSpy = spyOn(routerStub, 'navigate');
-
-    component.ngOnInit();
-    tick(1200);
-    expect(component.showSnackbar).toBeTruthy();
-    expect(component.creating).toBeFalsy();
-    expect(navigateSpy).toHaveBeenCalledWith([`/projects`]);
-  }));
-
-  it('should validate project duration on minus click', () => {
-    component.durationLogic.errorCode = "fieldMustBeNumericInRange";
-    component.clickMinusEvent();
-    expect(component.durationLogic.errorCode).toBe('');
-    expect(component.durationLogic.validatorKey()).toBeFalsy();
+      component.file = {};
+      component.fileRemove();
+      expect(component.file).toBeNull();
+      expect(component.imgSrc).toBe('');
+    });
   });
 });

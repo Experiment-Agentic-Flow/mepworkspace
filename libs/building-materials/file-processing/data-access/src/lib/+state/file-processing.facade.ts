@@ -40,6 +40,12 @@ export class FileProcessingFacade {
   confirmTransformationFailure$ = this.actions$.pipe(ofType(FileProcessingActions.confirmTransformationFailure));
   confirmComparisonSuccess$ = this.actions$.pipe(ofType(FileProcessingActions.confirmComparisonSuccess));
   confirmComparisonFailure$ = this.actions$.pipe(ofType(FileProcessingActions.confirmComparisonFailure));
+  downloadTransformationErrorReportSuccess$ = this.actions$.pipe(
+    ofType(FileProcessingActions.downloadTransformationErrorReportSuccess)
+  );
+  downloadTransformationErrorReportFailure$ = this.actions$.pipe(
+    ofType(FileProcessingActions.downloadTransformationErrorReportFailure)
+  );
 
   private readonly _comparisonApproved$ = new BehaviorSubject<boolean>(false);
   readonly comparisonApproved$ = this._comparisonApproved$.asObservable();
@@ -134,5 +140,9 @@ export class FileProcessingFacade {
 
   confirmComparison(fileId: string): void {
     this.store.dispatch(FileProcessingActions.confirmComparison({ fileId }));
+  }
+
+  downloadTransformationErrorReport(fileId: string): void {
+    this.store.dispatch(FileProcessingActions.downloadTransformationErrorReport({ fileId }));
   }
 }

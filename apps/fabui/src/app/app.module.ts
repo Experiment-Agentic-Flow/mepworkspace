@@ -72,6 +72,9 @@ import { AuthCallbackErrorInterceptor } from './interceptors/auth-callback-error
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
 import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
 import { API_SERVICE_BASE_URI } from './tokens';
+import {
+  WorkPackagesDataAccessConfig,
+} from '@hcworkspace/fabui/work-packages/data-access';
 
 @NgModule({
   declarations: [AppComponent],
@@ -157,6 +160,11 @@ import { API_SERVICE_BASE_URI } from './tokens';
     {
       provide: Viewer3DDataAccessConfig,
       useFactory: (corsaApiUrl: string): Viewer3DDataAccessConfig => ({ corsaApiUrl }),
+      deps: [API_SERVICE_BASE_URI],
+    },
+    {
+      provide: WorkPackagesDataAccessConfig,
+      useFactory: (corsaApiUrl: string): WorkPackagesDataAccessConfig => ({ corsaApiUrl }),
       deps: [API_SERVICE_BASE_URI],
     },
     provideWebStorage(webStorageConfig),

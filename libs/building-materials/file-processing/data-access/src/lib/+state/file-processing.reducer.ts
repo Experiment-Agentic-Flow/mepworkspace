@@ -195,7 +195,7 @@ const reducer = createReducer(
   })),
   on(FileProcessingActions.confirmTransformationSuccess, (state) => ({
     ...state,
-  })),  
+  })),
   on(FileProcessingActions.confirmTransformationFailure, (state, { error }) => ({
     ...state,
     error,
@@ -207,6 +207,16 @@ const reducer = createReducer(
     ...state,
   })),
   on(FileProcessingActions.confirmComparisonFailure, (state, { error }) => ({
+    ...state,
+    error,
+  })),
+  on(FileProcessingActions.downloadTransformationErrorReport, (state) => ({
+    ...state,
+  })),
+  on(FileProcessingActions.downloadTransformationErrorReportSuccess, (state) => ({
+    ...state,
+  })),
+  on(FileProcessingActions.downloadTransformationErrorReportFailure, (state, { error }) => ({
     ...state,
     error,
   }))

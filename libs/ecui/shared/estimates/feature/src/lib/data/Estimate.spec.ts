@@ -242,7 +242,7 @@ describe('Estimate', () => {
   });
 
   describe('retotalWbsItemsFromDelta', () => {
-    it('grid Group Row Factory', () => {
+    it('should retotal Wbs items from delta', () => {
       const recs = estimate.estimateItems.getAll();
       const item = recs[0];
 
@@ -257,8 +257,20 @@ describe('Estimate', () => {
     });
   });
 
+  describe('copyFieldValue', () => {
+    it('get/set/copy Field Value', () => {
+      estimate.setFieldValue('projectId', '101');
+      estimate.setFieldValue('Test.projectId', '101');
+
+      const projectId = estimate.getFieldValue('projectId');
+      expect(projectId).toBe('101');
+
+      expect(estimate.copyFieldValue(estimate, 'projectId').projectId).toContain(projectId);
+    });
+  });
+
   describe('general', () => {
-    xit('can recalc', () => {
+    xit('can recalc', () => { // COVERAGE_ONLY
       const viewState: ViewState = new ViewState();
 
       EstimateDataSource.buildMockEstimate(estimate);
@@ -295,16 +307,6 @@ describe('Estimate', () => {
       //viewState.userChangedField(item, FieldPath.nameof<EstimateItem>("takeoffQuantity"), 2000);
 
       //expect(item.total).toBeGreaterThan(0);
-    });
-
-    it('get/set/copy Field Value', () => {
-      estimate.setFieldValue('projectId', '101');
-      estimate.setFieldValue('Test.projectId', '101');
-
-      const projectId = estimate.getFieldValue('projectId');
-      expect(projectId).toBe('101');
-
-      expect(estimate.copyFieldValue(estimate, 'projectId').projectId).toContain(projectId);
     });
 
     it('To cover Estimate Data source', () => { // COVERAGE_ONLY

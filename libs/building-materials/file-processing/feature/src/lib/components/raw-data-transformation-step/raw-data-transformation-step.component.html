@@ -13,7 +13,13 @@
           be included in further processing.
         </div>
         <div slot="button">
-          <modus-wc-button color="tertiary" custom-class="cancel-btn" size="md" variant="outlined">
+          <modus-wc-button
+            color="tertiary"
+            custom-class="cancel-btn"
+            size="md"
+            variant="outlined"
+            (buttonClick)="downloadErrorReport()"
+          >
             <modus-wc-icon decorative="" size="sm" name="download"></modus-wc-icon>
             Download Failed Report (.xlsx)
           </modus-wc-button>

@@ -57,7 +57,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
     private readonly multiEditColumns = ['name', 'description', 'cableTypeId', 'installationMethodId', 'euroClassification', 'connectionType',
     'cableNeutralSettingValue', 'length', 'temperature', 'distance', 'ciMode', 'ciOverride', 'sizeValue', 'earthFaultValue',
     'compliesTo5226201Or5226204', 'compliesTo5226202Or5226203', 'compliesTo5226204', 'depthOfLay', 'soilThermalResistivityValue',
-    'configurationValue', 'conduitTrunkingMaterialValue', 'noInParallel', 'isSpacedMoreThanTwo', 'noInGroup'] as const;
+    'configurationValue', 'conduitTrunkingMaterialValue', 'noInParallel', 'isSpacedMoreThanTwo', 'noInGroup', 'groupingArrangementValue'] as const;
 
   /**
    * Observable of rowOptions — only needed for the CustomStore's async load().
@@ -273,6 +273,11 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
 
       // Grouped Cables Settings
       noInGroup: cable.groupedCablesSettings?.noInGroup ?? null,
+      groupingArrangementValue: (cable.displayableGroupedCablesSettings?.groupingArrangementAvailable ?? false)
+        ? (cable.groupedCablesSettings?.groupingArrangement ?? null)
+        : null,
+      groupingArrangementDisplay: cable.displayableGroupedCablesSettings?.groupingArrangementDisplayName ?? '',
+      groupingArrangementAvailable: cable.displayableGroupedCablesSettings?.groupingArrangementAvailable ?? false,
     }))
   );
 
@@ -660,6 +665,19 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         minWidth: 120,
         editorOptions: { showSpinButtons: true, step: 1, min: 1 },
       },
+      {
+        dataField: 'groupingArrangementValue',
+        caption: 'Grouping Arrangement',
+        allowEditing: true,
+        width: 180,
+        minWidth: 150,
+        lookup: {
+          dataSource: [],
+          valueExpr: 'value',
+          displayExpr: 'description',
+        },
+        calculateDisplayValue: (rowData: any) => this.resolveGroupingArrangementDisplayText(rowData)
+      },
     ],
     paging: {
       enabled: true,
@@ -992,6 +1010,20 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       event.cancel = true;
       return;
     }
+
+    if (event.dataField === 'groupingArrangementValue') {
+      if (!event.row?.data?.groupingArrangementAvailable) {
+        event.cancel = true;
+        return;
+      }
+      const currentValue = event.row?.data?.groupingArrangementValue as number | null;
+      const currentDisplayText = this.resolveGroupingArrangementDisplayText(event.row?.data);
+      event.editorOptions = {
+        ...event.editorOptions,
+        dataSource: this.createGroupingArrangementCustomStore(cableId, currentValue, currentDisplayText),
+        searchEnabled: true,
+      };
+    }
   }
 
   /**
@@ -1195,6 +1227,11 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       patch.groupedCablesSettings = { ...patch.groupedCablesSettings, noInGroup: newData.noInGroup };
     }
 
+    // Grouping Arrangement
+    if ('groupingArrangementValue' in newData) {
+      patch.groupedCablesSettings = { ...patch.groupedCablesSettings, groupingArrangement: newData.groupingArrangementValue };
+    }
+
     // Step 2. Determine which multi-edit column was changed
     const changedMultiEditColumn = this.multiEditColumns.find((col) => col in newData);
     const selectedKeys = this.selectedRowKeys();
@@ -1244,6 +1281,9 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
           // Skip rows where isSpacedMoreThanTwo is not available
           if ('isSpacedMoreThanTwo' in newData && !otherCable.displayableParallelCablesSettings?.isSpacedMoreThanTwoAvailable) continue;
 
+          // Skip rows where Grouping Arrangement is not available
+          if ('groupingArrangementValue' in newData && !otherCable.displayableGroupedCablesSettings?.groupingArrangementAvailable) continue;
+          
           // Capture pre-edit state before optimistic update
           const otherPreEdit = this.stripDisplayProperties(otherCable);
           if (otherPreEdit) {
@@ -1350,6 +1390,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       noInParallel: rowData['noInParallel'] ?? null,
       isSpacedMoreThanTwo: rowData['isSpacedMoreThanTwo'] ?? null,
       noInGroup: rowData['noInGroup'] ?? null,
+      groupingArrangementValue: rowData['groupingArrangementValue'] ?? null,
     };
     return JSON.stringify(relevantFields);
   }
@@ -1577,10 +1618,11 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
           ...(rowData['isSpacedMoreThanTwo'] != null && { isSpacedMoreThanTwo: rowData['isSpacedMoreThanTwo'] }),
         }
         : originalCable?.parallelCablesSettings,
-      groupedCablesSettings: rowData['noInGroup'] != null
+      groupedCablesSettings: (rowData['noInGroup'] != null || rowData['groupingArrangementValue'] != null)
         ? {
           ...originalCable?.groupedCablesSettings,
-          noInGroup: rowData['noInGroup'],
+          ...(rowData['noInGroup'] != null && { noInGroup: rowData['noInGroup'] }),
+          ...(rowData['groupingArrangementValue'] != null && { groupingArrangement: rowData['groupingArrangementValue'] }),
         }
         : originalCable?.groupedCablesSettings,
       cpc: originalCable?.cpc,
@@ -1606,7 +1648,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       euroClassificationDisplayName,
       earthFaultDisconnectionTimeDisplayName,
       cableNeutralSettingDisplayName,
-      groupedCablesSettingsDisplayName,
       cpcDisplayName,
       lastVerifiedDateTimeUtcDisplayName,
       isCableThermalInsulationAvailable,
@@ -1616,6 +1657,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       displayableConfiguration,
       displayableConduitTrunkingMaterial,
       displayableParallelCablesSettings,
+      displayableGroupedCablesSettings,
       ...viewCable
     } = cable;
 
@@ -1834,6 +1876,19 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
     if (!rowData?.conduitTrunkingMaterialAvailable) return '';
 
     return rowData.conduitTrunkingMaterialDisplay ?? '';
+  }
+
+  //
+  // Grouped Cables Settings helpers
+  //
+  
+  /**
+   * Resolves the display text for the grouping arrangement value.
+   */
+  private resolveGroupingArrangementDisplayText(rowData: any): string {
+    if (!rowData?.groupingArrangementAvailable) return '';
+
+    return rowData.groupingArrangementDisplay ?? '';
   }
 
   //
@@ -2358,6 +2413,43 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
             map((opts) => opts[cableId]),
             filter((rowOpt) => !!rowOpt?.options?.conduitTrunkingMaterial?.conduitTrunkingMaterial?.availableOptions && !rowOpt.loading),
             map((rowOpt) => this.mapOptions(rowOpt!.options!.conduitTrunkingMaterial!.conduitTrunkingMaterial!.availableOptions))
+          )
+        ).catch(() => stubItem);
+      },
+      byKey: (key: number) => {
+        if (key === currentValue && currentDisplayText) {
+          return Promise.resolve({ value: currentValue, description: currentDisplayText });
+        }
+        return Promise.resolve(null);
+      },
+    });
+  }
+
+  //
+  // Grouping Arrangement CustomStore
+  //
+
+  private createGroupingArrangementCustomStore(
+    cableId: string,
+    currentValue: number | null,
+    currentDisplayText: string
+  ): CustomStore {
+    return new CustomStore({
+      key: 'value',
+      loadMode: 'raw',
+      load: () => {
+        const cached = this.bulkEditFacade.rowOptionsSignal()[cableId];
+        if (cached?.options?.groupedCablesSettings?.groupingArrangement?.availableOptions) {
+          return Promise.resolve(this.mapOptions(cached.options.groupedCablesSettings.groupingArrangement.availableOptions));
+        }
+        const stubItem = currentValue != null && currentDisplayText
+          ? [{ value: currentValue, description: currentDisplayText }]
+          : [];
+        return firstValueFrom(
+          this.rowOptions$.pipe(
+            map((opts) => opts[cableId]),
+            filter((rowOpt) => !!rowOpt?.options?.groupedCablesSettings?.groupingArrangement?.availableOptions && !rowOpt.loading),
+            map((rowOpt) => this.mapOptions(rowOpt!.options!.groupedCablesSettings!.groupingArrangement!.availableOptions))
           )
         ).catch(() => stubItem);
       },

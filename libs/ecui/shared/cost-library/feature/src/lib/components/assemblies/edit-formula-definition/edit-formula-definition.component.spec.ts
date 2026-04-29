@@ -103,204 +103,269 @@ describe('EditFormulaDefinitionComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  describe('component creation', () => {
+    it('should create the component', () => { // COVERAGE_ONLY
+      expect(component).toBeTruthy();
+    });
   });
 
-  it('onUnitSelected', () => {
-    const u1 = new UnitDto();
-    u1.name = 'sqft';
-    u1.code = 'sqft';
-    const u2 = new UnitDto();
-    u1.name = 'm2';
-    u2.code = 'm2';
+  describe('setId', () => {
+    it('should split the element id when a suffix is provided', () => {
+      component.setId = '1@formulaID';
+      expect(component.id).toBe('1');
+      expect(component.elementID).toBe('1@formulaID');
 
-    const selection = new SuggestionSelection();
-    const v = new UnitDto();
-    v.name = 'sqft';
-    v.code = 'sqft';
-
-    selection.suggestion = new UnitSearchType(v, undefined);
-    component.onUnitSelected(selection);
-
-    selection.suggestion = new UnitSearchType(v, v.code);
-    component.unitSearchProvider.setItems([u1, u2]);
-    component.onUnitSelected(selection);
-    expect(component.unitLogic.hasError).toBeFalsy();
-
-    component.unitLogic.value = 'sqft';
-    component.onUnitSelected(selection);
-    expect(component.unitLogic.value).toBe('sqft');
+      component.setId = '1';
+      expect(component.id).toBe('1');
+      expect(component.elementID).toBe('1');
+    });
   });
 
-  it('onUnitEntered', () => {
-    const u1 = new UnitDto();
-    u1.code = 'sqft';
-    const u2 = new UnitDto();
-    u2.code = 'm2';
-    component.unitSearchProvider.setItems([u1, u2]);
-    component.unitLogic.value = '';
-    component.onUnitEntered();
-
-    component.unitLogic.value = 'cm';
-    component.onUnitEntered();
-
-    component.unitLogic.value = 'sqft';
-    component.onUnitEntered();
-    expect(component.unitLogic.hasError).toBeFalsy();
-
-    component.unitLogic.value = 'aaa';
-    component.onUnitEntered();
-    expect(component.unitLogic.hasError).toBeTruthy();
+  describe('setDefinition', () => {
+    it('should trim and update the formula definition logic when a definition is provided', () => {
+      component.setDefinition = 'X + Y';
+      expect(component.formulaDefinitionLogic.value).toEqual('X + Y');
+    });
   });
 
+  describe('setUnit', () => {
+    it('should trim and update the unit logic when a unit is provided', () => {
+      component.setUnit = undefined;
 
-  it('get tooltip', () => {
-    component.unitLogic.value = 'sqft';
-    expect(component.toolTipFormulaUnitLogic).toEqual('sqft');
+      component.setUnit = 'sqft';
+      expect(component.unitLogic.value).toEqual('sqft');
+    });
   });
 
-  it('get extractAndReplaceVariable', () => {
-    const formulaDefinitionLogic = new TextInputLogic();
-    const variables = [new Variable('id1', 'test1', 'ft'), new Variable('id2', 'test2', 'ft')];
-    formulaDefinitionLogic.setInitialValue('abc $1 def3 b');
+  describe('setMetaData', () => {
+    it('should update the error message when metadata errors are present', () => {
+      const formulaMetadata = new FormulaMetaData();
+      component.setMetaData = formulaMetadata;
+      expect(component.errorMessage).toEqual('');
 
-    let newPos = component.extractAndReplaceVariable(formulaDefinitionLogic, variables, 99);
-    expect(newPos).toEqual(-1);
-
-    newPos = component.extractAndReplaceVariable(formulaDefinitionLogic, variables, -1);
-    expect(newPos).toEqual(-1);
-
-    newPos = component.extractAndReplaceVariable(formulaDefinitionLogic, variables, 1);
-    expect(newPos).toEqual(-1);
-
-    newPos = component.extractAndReplaceVariable(formulaDefinitionLogic, variables, 11);
-    expect(newPos).toEqual(-1);
-
-    newPos = component.extractAndReplaceVariable(formulaDefinitionLogic, variables, 7);
-    expect(newPos).toEqual(7 - '$1'.length + variables[0].name.length);
+      formulaMetadata.errors = ['error'];
+      component.setMetaData = formulaMetadata;
+      expect(component.errorMessage).toEqual('error');
+    });
   });
 
-  it('should onDefinitionFocusOut', () => {
-    spyOn(component.onChanges, 'emit');
+  describe('setVariables', () => {
+    it('should clone variables when variables are provided', () => {
+      component.setVariables = undefined;
 
-    component.formulaDefinition = '';
-    component.formulaDefinitionLogic.setInitialValue('');
-    component.onDefinitionFocusOut();
-
-    expect(component.onChanges.emit).toHaveBeenCalledTimes(0);
+      const variable1 = new Variable();
+      variable1.id = 'var1';
+      variable1.name = 'Var 1';
+      variable1.unit = 'sqft';
+      component.setVariables = [variable1];
+      expect(component.variables.length).toEqual(1);
+    });
   });
 
-  it('should onDefinitionFocusOut 2', () => {
-    spyOn(component.onChanges, 'emit');
-
-    component.formulaDefinition = 'hello';
-    component.formulaDefinitionLogic.setInitialValue('hello violet');
-    component.onDefinitionFocusOut();
-
-    expect(component.onChanges.emit).toHaveBeenCalled();
+  describe('toolTipFormulaUnitLogic', () => {
+    it('should return the current unit value when a unit exists', () => {
+      component.unitLogic.value = 'sqft';
+      expect(component.toolTipFormulaUnitLogic).toEqual('sqft');
+    });
   });
 
-  it('should  check for NonDigit Character Key', () => {
-    let result: boolean;
-    let eventDown = new KeyboardEvent('keydown', { key: 'ArrowUp' });
-    result = component.isNonDigitCharacterKey(eventDown);
-    expect(result).toBe(false);
+  describe('extractAndReplaceVariable', () => {
+    it('should replace the variable reference when the caret is on a variable token', () => {
+      const formulaDefinitionLogic = new TextInputLogic();
+      const variables = [new Variable('id1', 'test1', 'ft'), new Variable('id2', 'test2', 'ft')];
+      formulaDefinitionLogic.setInitialValue('abc $1 def3 b');
 
-    eventDown = new KeyboardEvent('keydown', { key: '2' });
-    result = component.isNonDigitCharacterKey(eventDown);
-    expect(result).toBe(false);
+      let newPos = component.extractAndReplaceVariable(formulaDefinitionLogic, variables, 99);
+      expect(newPos).toEqual(-1);
 
-    eventDown = new KeyboardEvent('keydown', { key: 'A', ctrlKey: true });
-    result = component.isNonDigitCharacterKey(eventDown);
-    expect(result).toBe(false);
+      newPos = component.extractAndReplaceVariable(formulaDefinitionLogic, variables, -1);
+      expect(newPos).toEqual(-1);
 
-    eventDown = new KeyboardEvent('keydown', { key: 'A', altKey: true });
-    result = component.isNonDigitCharacterKey(eventDown);
-    expect(result).toBe(false);
+      newPos = component.extractAndReplaceVariable(formulaDefinitionLogic, variables, 1);
+      expect(newPos).toEqual(-1);
 
-    eventDown = new KeyboardEvent('keydown', { key: 'A' });
-    result = component.isNonDigitCharacterKey(eventDown);
-    expect(result).toBe(true);
+      newPos = component.extractAndReplaceVariable(formulaDefinitionLogic, variables, 11);
+      expect(newPos).toEqual(-1);
+
+      newPos = component.extractAndReplaceVariable(formulaDefinitionLogic, variables, 7);
+      expect(newPos).toEqual(7 - '$1'.length + variables[0].name.length);
+    });
   });
 
-  it('get element id', () => {
-    component.setId = '1@formulaID';
-    expect(component.id).toBe('1');
-    expect(component.elementID).toBe('1@formulaID');
+  describe('onDefinitionFocusOut', () => {
+    it('should not emit changes when the definition is unchanged', () => {
+      spyOn(component.onChanges, 'emit');
 
-    component.setId = '1';
-    expect(component.id).toBe('1');
-    expect(component.elementID).toBe('1');
+      component.formulaDefinition = '';
+      component.formulaDefinitionLogic.setInitialValue('');
+      component.onDefinitionFocusOut();
+
+      expect(component.onChanges.emit).toHaveBeenCalledTimes(0);
+    });
+
+    it('should emit changes when the definition changes', () => {
+      spyOn(component.onChanges, 'emit');
+
+      component.formulaDefinition = 'hello';
+      component.formulaDefinitionLogic.setInitialValue('hello violet');
+      component.onDefinitionFocusOut();
+
+      expect(component.onChanges.emit).toHaveBeenCalled();
+    });
   });
 
-  it('set component values', () => {
-    component.setDefinition = undefined;
+  describe('isNonDigitCharacterKey', () => {
+    it('should return true for non-digit character keys', () => {
+      let result: boolean;
+      let eventDown = new KeyboardEvent('keydown', { key: 'ArrowUp' });
+      result = component.isNonDigitCharacterKey(eventDown);
+      expect(result).toBe(false);
 
-    component.setDefinition = 'X + Y';
-    expect(component.formulaDefinitionLogic.value).toEqual('X + Y');
+      eventDown = new KeyboardEvent('keydown', { key: '2' });
+      result = component.isNonDigitCharacterKey(eventDown);
+      expect(result).toBe(false);
 
-    component.setUnit = undefined;
+      eventDown = new KeyboardEvent('keydown', { key: 'A', ctrlKey: true });
+      result = component.isNonDigitCharacterKey(eventDown);
+      expect(result).toBe(false);
 
-    component.setUnit = 'sqft';
-    expect(component.unitLogic.value).toEqual('sqft');
+      eventDown = new KeyboardEvent('keydown', { key: 'A', altKey: true });
+      result = component.isNonDigitCharacterKey(eventDown);
+      expect(result).toBe(false);
 
-    const formulaMetadata = new FormulaMetaData();
-    component.setMetaData = formulaMetadata;
-    expect(component.errorMessage).toEqual('');
-
-    formulaMetadata.errors = ['error'];
-    component.setMetaData = formulaMetadata;
-    expect(component.errorMessage).toEqual('error');
-
-    component.setVariables = undefined;
-
-    const variable1 = new Variable();
-    variable1.id = 'var1';
-    variable1.name = 'Var 1';
-    variable1.unit = 'sqft';
-    component.setVariables = [variable1];
-    expect(component.variables.length).toEqual(1);
+      eventDown = new KeyboardEvent('keydown', { key: 'A' });
+      result = component.isNonDigitCharacterKey(eventDown);
+      expect(result).toBe(true);
+    });
   });
 
-  it('on dropdown Focus',()=>{
-    const spy = spyOn(component.onSelect,'emit');
-    const reloadSuggestionsSpy = spyOn(component.unitSearchProvider,'reloadSuggestions');
-    component.onFocusDefinition();
-    expect(spy).toHaveBeenCalled();
-    expect(reloadSuggestionsSpy).toHaveBeenCalled();
+  describe('onUnitSelected', () => {
+    it('should update the unit logic when a suggestion is selected', () => {
+      const u1 = new UnitDto();
+      u1.name = 'sqft';
+      u1.code = 'sqft';
+      const u2 = new UnitDto();
+      u1.name = 'm2';
+      u2.code = 'm2';
 
-    component.onFocusUnit();
+      const selection = new SuggestionSelection();
+      const v = new UnitDto();
+      v.name = 'sqft';
+      v.code = 'sqft';
+
+      selection.suggestion = new UnitSearchType(v, undefined);
+      component.onUnitSelected(selection);
+
+      selection.suggestion = new UnitSearchType(v, v.code);
+      component.unitSearchProvider.setItems([u1, u2]);
+      component.onUnitSelected(selection);
+      expect(component.unitLogic.hasError).toBeFalsy();
+
+      component.unitLogic.value = 'sqft';
+      component.onUnitSelected(selection);
+      expect(component.unitLogic.value).toBe('sqft');
+    });
   });
 
-  it('set Caret Position for the input',()=>{
-    const input = document.createElement('input') as HTMLInputElement;
-    input.selectionStart = undefined;
-    input.selectionEnd = undefined;
+  describe('onUnitEntered', () => {
+    it('should validate entered units when a value is provided', () => {
+      const u1 = new UnitDto();
+      u1.code = 'sqft';
+      const u2 = new UnitDto();
+      u2.code = 'm2';
+      component.unitSearchProvider.setItems([u1, u2]);
+      component.unitLogic.value = '';
+      component.onUnitEntered();
 
-    expect(component.getCaretPosition(input)).toEqual({start: 0, end: 0});
-    component.setCaretPosition(input,1,2);
-    expect(input.selectionStart).toEqual(0);
+      component.unitLogic.value = 'cm';
+      component.onUnitEntered();
+
+      component.unitLogic.value = 'sqft';
+      component.onUnitEntered();
+      expect(component.unitLogic.hasError).toBeFalsy();
+
+      component.unitLogic.value = 'aaa';
+      component.onUnitEntered();
+      expect(component.unitLogic.hasError).toBeTruthy();
+    });
   });
 
-  it('on Definition Key down',()=>{
-    component.formulaDefinitionLogic.setInitialValue('test');
-    expect(component.onDefinitionKeydown({key: "A"} as KeyboardEvent)).toBeTruthy();
-    expect(component.onDefinitionKeydown({key: KeyboardEventKey.ArrowLeft} as KeyboardEvent)).toBeTruthy();
+  describe('onFocusDefinition', () => {
+    it('should emit and reload suggestions when the definition gains focus', () => {
+      const spy = spyOn(component.onSelect, 'emit');
+      const reloadSuggestionsSpy = spyOn(component.unitSearchProvider, 'reloadSuggestions');
+      component.onFocusDefinition();
+      expect(spy).toHaveBeenCalled();
+      expect(reloadSuggestionsSpy).toHaveBeenCalled();
 
+      component.onFocusUnit();
+    });
   });
 
-  it('on unit Change',()=>{
+  describe('onDefinitionKeydown', () => {
+    it('should return true for handled keydown events', () => { // COVERAGE_ONLY
+      component.formulaDefinitionLogic.setInitialValue('test');
+      expect(component.onDefinitionKeydown({key: "A"} as KeyboardEvent)).toBeTruthy();
+      expect(component.onDefinitionKeydown({key: KeyboardEventKey.ArrowLeft} as KeyboardEvent)).toBeTruthy();
 
-    component.unit = 'unit';
-    component.unitChanged('unit');
+    });
+  });
 
-    component.unit = '';
-    const spy = spyOn(component.onChanges,'emit');
-    component.unitChanged('test');
+  describe('unitChanged', () => {
+    it('should emit changes when the unit value changes', () => {
+      component.unit = 'unit';
+      component.unitChanged('unit');
 
-    expect(spy).toHaveBeenCalled();
-  })
+      component.unit = '';
+      const spy = spyOn(component.onChanges,'emit');
+      component.unitChanged('test');
+
+      expect(spy).toHaveBeenCalled();
+    });
+  });
+
+  describe('getCaretPosition', () => {
+    it('should update the caret position helpers when an input selection is missing', () => {
+      const input = document.createElement('input') as HTMLInputElement;
+      input.selectionStart = undefined;
+      input.selectionEnd = undefined;
+
+      expect(component.getCaretPosition(input)).toEqual({start: 0, end: 0});
+      component.setCaretPosition(input,1,2);
+      expect(input.selectionStart).toEqual(0);
+    });
+  });
+
+  describe('general', () => {
+    it('should update multiple form values when their inputs change', () => {
+      component.setDefinition = undefined;
+
+      component.setDefinition = 'X + Y';
+      expect(component.formulaDefinitionLogic.value).toEqual('X + Y');
+
+      component.setUnit = undefined;
+
+      component.setUnit = 'sqft';
+      expect(component.unitLogic.value).toEqual('sqft');
+
+      const formulaMetadata = new FormulaMetaData();
+      component.setMetaData = formulaMetadata;
+      expect(component.errorMessage).toEqual('');
+
+      formulaMetadata.errors = ['error'];
+      component.setMetaData = formulaMetadata;
+      expect(component.errorMessage).toEqual('error');
+
+      component.setVariables = undefined;
+
+      const variable1 = new Variable();
+      variable1.id = 'var1';
+      variable1.name = 'Var 1';
+      variable1.unit = 'sqft';
+      component.setVariables = [variable1];
+      expect(component.variables.length).toEqual(1);
+    });
+  });
 
   afterAll(() => {
     TestBed.resetTestingModule();

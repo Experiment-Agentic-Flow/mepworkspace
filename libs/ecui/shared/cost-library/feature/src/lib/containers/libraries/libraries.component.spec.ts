@@ -27,10 +27,10 @@ describe(LibrariesComponent.name, () => {
 
   const licenseFacadeStub = {
     get featureFlagData$() {
-      return of()
+      return of();
     },
     get flagsLoaded$() {
-      return of(true)
+      return of(true);
     }
   };
 
@@ -81,13 +81,16 @@ describe(LibrariesComponent.name, () => {
     fixture.detectChanges();
   });
 
-  //comment for checkin
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  describe('component creation', () => {
+    it('should create', () => { // COVERAGE_ONLY
+      expect(component).toBeTruthy();
+    });
   });
 
-  it('verify ngOnInit', () => {
-    component.ngOnInit();
-    expect(component.showLoader).toBeTruthy();
-  })
+  describe('ngOnInit', () => {
+    it('should set showLoader to true when ngOnInit runs', () => {
+      component.ngOnInit();
+      expect(component.showLoader).toBeTruthy();
+    });
+  });
 });

@@ -45,7 +45,7 @@ describe('WbsService', () => {
     })
   );
 
-  describe('service creation', () => {
+  describe('component creation', () => {
     it('should be created', () => { // COVERAGE_ONLY
       const service: WbsService = TestBed.inject(WbsService);
       expect(service).toBeTruthy();
