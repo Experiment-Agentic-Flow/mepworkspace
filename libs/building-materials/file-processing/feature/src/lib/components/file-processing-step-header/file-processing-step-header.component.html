@@ -90,6 +90,17 @@
           </div>
         }
 
+        @if (showComparisonSummary()) {
+          <div class="status-buttons">
+            <span class="summary-tag total-tag">Total: {{ comparisonSummary()?.summary?.totalProducts }}</span>
+            <span class="summary-tag new-tag">New: {{ comparisonSummary()?.summary?.newProducts }}</span>
+            <span class="summary-tag updated-tag">Updated: {{ comparisonSummary()?.summary?.updatedProducts }}</span>
+            <span class="summary-tag unchanged-tag"
+              >Unchanged: {{ comparisonSummary()?.summary?.unchangedProducts }}</span
+            >
+          </div>
+        }
+
         <div class="header-actions">
           @if (hasMappingChanged()) {
             <modus-wc-dropdown-menu
