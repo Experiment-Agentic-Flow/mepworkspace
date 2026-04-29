@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, Component, Signal, inject } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, Signal, inject, input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatSelectChange, MatSelectModule } from '@angular/material/select';
 import { CableFacade, SeparateCpcConductor, SeparateCpcConductorOptions } from '@hcworkspace/electricaldomain/cable/data-access';
@@ -22,38 +22,38 @@ defineCustomElements();
 })
 export class BulkEditSeparateCpcComponent {
 
-  separateCpc$ : Observable<SeparateCpcConductor|undefined>;
-  separateCpcOpts$ : Observable<SeparateCpcConductorOptions | undefined>;
+  separateCpc = input.required<SeparateCpcConductor | undefined>();
+  separateCpcOpts = input.required<SeparateCpcConductorOptions | undefined>();
   isInputEnabledSignal: Signal<boolean>;
   
   private readonly aptrinsicService: AptrinsicService = inject(AptrinsicService);
   private readonly cableFacade: CableFacade = inject(CableFacade);
 
   constructor() {
-    this.separateCpc$ = this.cableFacade.separateCpc$;
-    this.separateCpcOpts$ = this.cableFacade.separateCpcOpts$;
-    this.isInputEnabledSignal = this.cableFacade.inputEnabledSignal;
+    // this.separateCpc$ = this.cableFacade.separateCpc$;
+    // this.separateCpcOpts$ = this.cableFacade.separateCpcOpts$;
+    // this.isInputEnabledSignal = this.cableFacade.inputEnabledSignal;
   }
 
   onUpdateIsChecked(cpc: SeparateCpcConductor, checked: boolean){
     cpc.isUsed = checked;
-    this.cableFacade.updateSeparateCpc(cpc);
-    this.aptrinsicService.aptrinsicTrack(EVENT_ED_COMPONENT_CHANGE_CABLE, { 
-      ComponentId: this.cableFacade.cableIdSignal(),
-      IsSeparateConductorSelected: checked });
+    // this.cableFacade.updateSeparateCpc(cpc);
+    // this.aptrinsicService.aptrinsicTrack(EVENT_ED_COMPONENT_CHANGE_CABLE, { 
+    //   ComponentId: this.cableFacade.cableIdSignal(),
+    //   IsSeparateConductorSelected: checked });
   }
 
   onUpdateIsAuto(cpc: SeparateCpcConductor, isAuto: boolean){
     cpc.isAuto = !isAuto;
-    this.cableFacade.updateSeparateCpc(cpc);
-    this.aptrinsicService.aptrinsicTrack(EVENT_ED_COMPONENT_CHANGE_CABLE, { 
-      ComponentId: this.cableFacade.cableIdSignal(),
-      IsAuto: isAuto });
+    // this.cableFacade.updateSeparateCpc(cpc);
+    // this.aptrinsicService.aptrinsicTrack(EVENT_ED_COMPONENT_CHANGE_CABLE, { 
+    //   ComponentId: this.cableFacade.cableIdSignal(),
+    //   IsAuto: isAuto });
   }
 
   onUpdateSizeId(cpc: SeparateCpcConductor, event: MatSelectChange){
     cpc.sizeId = event.value;
-    this.cableFacade.updateSeparateCpc(cpc);
+    //this.cableFacade.updateSeparateCpc(cpc);
   }
 
   getDisplayedSize(settings: SeparateCpcConductor | undefined, options: SeparateCpcConductorOptions | undefined): number {

@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component, Signal } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, Signal, input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslocoDirective } from '@jsverse/transloco';
@@ -13,18 +13,18 @@ import { Observable } from 'rxjs';
     schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class BulkEditMetallicTrunkingCpcComponent {
-  metallicTrunkingCpc$: Observable<GenericCpcConductor | undefined>;
-  metallicTrunkingCpcOpts$: Observable<GenericCpcConductorOptions | undefined>;
+  metallicTrunkingCpc = input.required<GenericCpcConductor | undefined>();
+  metallicTrunkingCpcOpts = input.required<GenericCpcConductorOptions | undefined>();
   isInputEnabledSignal: Signal<boolean>; 
 
   constructor(private cableFacade: CableFacade) {
-    this.metallicTrunkingCpc$ = cableFacade.metallicTrunkingCpc$;
-    this.metallicTrunkingCpcOpts$ = cableFacade.metallicTrunkingCpcOpts$;
-    this.isInputEnabledSignal = cableFacade.inputEnabledSignal;
+    // this.metallicTrunkingCpc$ = cableFacade.metallicTrunkingCpc$;
+    // this.metallicTrunkingCpcOpts$ = cableFacade.metallicTrunkingCpcOpts$;
+    // this.isInputEnabledSignal = cableFacade.inputEnabledSignal;
   }
 
   updateMetallicTrunkingCpc(metallicTrunkingCpc: GenericCpcConductor, isChecked: boolean) : void {
     metallicTrunkingCpc.isUsed = isChecked;
-    this.cableFacade.updateMetallicTrunkingCpc(metallicTrunkingCpc);
+    //this.cableFacade.updateMetallicTrunkingCpc(metallicTrunkingCpc);
   }
 }

@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component, Signal } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, Signal, input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Observable } from 'rxjs';
 import { CableFacade, GenericCpcConductor, GenericCpcConductorOptions } from '@hcworkspace/electricaldomain/cable/data-access';
@@ -16,19 +16,19 @@ defineCustomElements();
 })
 export class BulkEditSheathedCpcComponent {
 
-  sheathedCpc$: Observable<GenericCpcConductor | undefined>;
-  sheathedCpcOpts$: Observable<GenericCpcConductorOptions | undefined>;
+  sheathedCpc = input.required<GenericCpcConductor | undefined>();
+  sheathedCpcOpts = input.required<GenericCpcConductorOptions | undefined>();
   isInputEnabledSignal: Signal<boolean>; 
 
   constructor(private cableFacade: CableFacade) {
-    this.sheathedCpc$ = cableFacade.sheathedCpc$;
-    this.sheathedCpcOpts$ = cableFacade.sheathedCpcOpts$;
-    this.isInputEnabledSignal = cableFacade.inputEnabledSignal;
+    // this.sheathedCpc$ = cableFacade.sheathedCpc$;
+    // this.sheathedCpcOpts$ = cableFacade.sheathedCpcOpts$;
+    // this.isInputEnabledSignal = cableFacade.inputEnabledSignal;
   }
 
   updateSheathedCpc(sheathedCpc: GenericCpcConductor, isChecked: boolean) : void {
     sheathedCpc.isUsed = isChecked;
-    this.cableFacade.updateSheathedCpc(sheathedCpc);
+    //this.cableFacade.updateSheathedCpc(sheathedCpc);
   }
 
 }

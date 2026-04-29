@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, input, OnInit, Signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { CableFacade, Cpc, CpcOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { Observable } from 'rxjs';
@@ -12,6 +12,7 @@ import { BulkEditIntegralCpcComponent } from '../bulkedit-integral-cpc/bulkedit-
 import { BulkEditMetallicTrunkingCpcComponent } from '../bulkedit-metallic-trunking-cpc/bulkedit-metallic-trunking-cpc.component';
 import { BulkEditSeparateCpcComponent } from '../bulkedit-separate-cpc/bulkedit-separate-cpc.component';
 import { BulkEditSheathedCpcComponent } from '../bulkedit-sheathed-cpc/bulkedit-sheathed-cpc.component';
+import { BulkEditFacade } from '@hcworkspace/electricaldomain/bulkedit/data-access';
 
 @Component({
   selector: 'bulkedit-cpc',
@@ -29,34 +30,37 @@ import { BulkEditSheathedCpcComponent } from '../bulkedit-sheathed-cpc/bulkedit-
     templateUrl: './bulkedit-cpc.component.html',
     styleUrls: ['./bulkedit-cpc.component.scss']
 })
-export class BulkEditCpcComponent {
+export class BulkEditCpcComponent implements OnInit {
 
-  cpc$: Observable<Cpc | undefined>;
-  cpcOpts$: Observable<CpcOptions | undefined>;
-
-  cpc: Cpc | null = null;
-  cpcOpts: CpcOptions | null = null;
-
+  cpc = input.required<Cpc | undefined>();
+  cpcOpts = input.required<CpcOptions | null | undefined>();
+ 
   isSepAndIntChecked: boolean = false;
   areNoneCheckedVar: boolean = false;
 
-  constructor(private cableFacade: CableFacade) {
-    this.cpc$ = cableFacade.cpc$;
-    this.cpcOpts$ = cableFacade.cpcOpts$;
+  constructor(private cableFacade: CableFacade, private bulkEditFacade: BulkEditFacade) {
+    
+    //this.cpc$ = cableFacade.cpc$;
 
-    cableFacade.cpcOpts$.pipe(takeUntilDestroyed()).subscribe(opts => this.cpcOpts = opts ?? null);
 
-    cableFacade.cpc$.pipe(takeUntilDestroyed()).subscribe(cpc => {
-      this.cpc = cpc ?? null;
+    // cableFacade.cpcOpts$.pipe(takeUntilDestroyed()).subscribe(opts => this.cpcOpts = opts ?? null);
 
-      let isValid: boolean = true;
+    // cableFacade.cpc$.pipe(takeUntilDestroyed()).subscribe(cpc => {
+    //   this.cpc = cpc ?? null;
 
-      if (this.cpc && this.cpcOpts) {
-        isValid = !(this.isSepIntError(this.cpc, this.cpcOpts) || this.areNoneCheckedError(this.cpc, this.cpcOpts));
-      }
+    //   let isValid: boolean = true;
 
-      cableFacade.updateCpcValidationErrors(isValid, "CPC", "cpc");
-    });
+    //   if (this.cpc && this.cpcOpts) {
+    //     isValid = !(this.isSepIntError(this.cpc, this.cpcOpts) || this.areNoneCheckedError(this.cpc, this.cpcOpts));
+    //   }
+
+    //   //cableFacade.updateCpcValidationErrors(isValid, "CPC", "cpc");
+    // });
+  }
+  ngOnInit(): void {
+    if(!this.cpc() || !this.cpcOpts()) {
+      
+    }
   }
  
   isSepIntError(cpc: Cpc, cpcOpts: CpcOptions) : boolean {

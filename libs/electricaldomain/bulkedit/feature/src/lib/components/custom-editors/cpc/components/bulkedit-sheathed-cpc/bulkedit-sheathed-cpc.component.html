@@ -1,11 +1,10 @@
-@let shCpc = {val: sheathedCpc$ | async, opts: sheathedCpcOpts$ | async };
-
-@if (shCpc.val  && shCpc.opts && shCpc.opts.isUsed.available) {
+@if (sheathedCpc() && sheathedCpcOpts() && sheathedCpcOpts().isUsed.available) {
     <div *transloco="let t" class="cpc-switch">
         <modus-switch id="sheathedCpcId" #sheathedCpcVar
-            [label]="t('cable.cpc.sheathedConductor')"
-            [checked]="shCpc.val.isUsed"
-            (switchClick)="updateSheathedCpc(shCpc.val, sheathedCpcVar.checked)"
+            [xlabel]="t('cable.cpc.sheathedConductor')"
+            [label]="'Sheathed Conductor'"
+            [checked]="sheathedCpc().isUsed"
+            (switchClick)="updateSheathedCpc(sheathedCpc(), sheathedCpcVar.checked)"
             [disabled]="!isInputEnabledSignal()">
         </modus-switch>
     </div>

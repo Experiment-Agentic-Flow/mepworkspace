@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component, Signal } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, Signal, input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { GenericCpcConductor, GenericCpcConductorOptions, CableFacade } from '@hcworkspace/electricaldomain/cable/data-access';
 import { Observable } from 'rxjs';
@@ -17,18 +17,18 @@ defineCustomElements();
 
 
 export class BulkEditMetallicConduitCpcComponent {
-  metallicConduitCpc$: Observable<GenericCpcConductor | undefined>;
-  metallicConduitCpcOpts$: Observable<GenericCpcConductorOptions | undefined>;
+  metallicConduitCpc = input.required<GenericCpcConductor | undefined>();
+  metallicConduitCpcOpts = input.required<GenericCpcConductorOptions | undefined>();
   isInputEnabledSignal: Signal<boolean>; 
 
   constructor(private cableFacade: CableFacade) {
-    this.metallicConduitCpc$ = cableFacade.metallicConduitCpc$;
-    this.metallicConduitCpcOpts$ = cableFacade.metallicConduitCpcOpts$;
-    this.isInputEnabledSignal = cableFacade.inputEnabledSignal;
+    // this.metallicConduitCpc$ = cableFacade.metallicConduitCpc$;
+    // this.metallicConduitCpcOpts$ = cableFacade.metallicConduitCpcOpts$;
+    // this.isInputEnabledSignal = cableFacade.inputEnabledSignal;
   }
 
   updateMetallicConduitCpc(metallicConduitCpc: GenericCpcConductor, isChecked: boolean) : void {
     metallicConduitCpc.isUsed = isChecked;
-    this.cableFacade.updateMetallicConduitCpc(metallicConduitCpc);
+    //this.cableFacade.updateMetallicConduitCpc(metallicConduitCpc);
   }
 }

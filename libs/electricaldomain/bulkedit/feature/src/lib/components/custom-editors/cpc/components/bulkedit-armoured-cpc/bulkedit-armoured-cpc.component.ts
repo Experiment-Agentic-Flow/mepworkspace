@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, Component, Signal, inject } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, Signal, inject, input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CableFacade, GenericCpcConductor, GenericCpcConductorOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
@@ -18,24 +18,24 @@ defineCustomElements();
     schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class BulkEditArmouredCpcComponent {
-  armouredCpc$: Observable<GenericCpcConductor | undefined>;
-  armouredCpcOpts$: Observable<GenericCpcConductorOptions | undefined>;
+  armouredCpc = input.required<GenericCpcConductor | undefined>();
+  armouredCpcOpts = input.required<GenericCpcConductorOptions | undefined>();
   isInputEnabledSignal: Signal<boolean>;
 
   private readonly aptrinsicService: AptrinsicService = inject(AptrinsicService);
   private readonly cableFacade: CableFacade = inject(CableFacade);
 
   constructor() {
-    this.armouredCpc$ = this.cableFacade.armouredCpc$;
-    this.armouredCpcOpts$ = this.cableFacade.armouredCpcOpts$;
-    this.isInputEnabledSignal = this.cableFacade.inputEnabledSignal;
+    // this.armouredCpc = this.cableFacade.armouredCpc$;
+    // this.armouredCpcOpts = this.cableFacade.armouredCpcOpts$;
+    // this.isInputEnabledSignal = this.cableFacade.inputEnabledSignal;
   }
 
   updateArmouredCpc(armouredCpc: GenericCpcConductor, isChecked: boolean) : void {
     armouredCpc.isUsed = isChecked;
-    this.cableFacade.updateArmouredCpc(armouredCpc);
-    this.aptrinsicService.aptrinsicTrack(EVENT_ED_COMPONENT_CHANGE_CABLE, {
-      ComponentId: this.cableFacade.cableIdSignal(),
-      IsArmouredSelected : isChecked });
+    // this.cableFacade.updateArmouredCpc(armouredCpc);
+    // this.aptrinsicService.aptrinsicTrack(EVENT_ED_COMPONENT_CHANGE_CABLE, {
+    //   ComponentId: this.cableFacade.cableIdSignal(),
+    //   IsArmouredSelected : isChecked });
   }
 }
