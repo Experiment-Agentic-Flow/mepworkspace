@@ -44,6 +44,18 @@ const VIEWER_DATACY_OVERRIDES: ReadonlyMap<string, string> = new Map([
 ]);
 
 /**
+ * Force the underlying `modus-wc-icon` `name` to a different Modus icon-font glyph, keyed by
+ * the nearest `[data-cy]` ancestor. Unlike `VIEWER_DATACY_OVERRIDES` (which paints a CSS mask
+ * over the host in `new` mode), this rewrites the legacy font icon itself so legacy mode keeps
+ * a consistent line-drawn look across the viewer toolbar — e.g. the @trimble/fab-3d-viewer
+ * pan button ships `name="pan"` (4-arrow) or `name="tc-icon-hand"` (custom Connect glyph),
+ * but we always want Modus' `hand` glyph for visual parity with surrounding tools.
+ */
+const VIEWER_DATACY_FORCE_NAME: ReadonlyMap<string, string> = new Map([
+  ['pan', 'hand'],
+]);
+
+/**
  * URLs are served from `/assets/modus-icons-css/` (copied via project.json `assets`).
  * MUST be absolute — relative `assets/...` resolves against the current route and falls
  * through to the SPA `index.html`, which the browser refuses as text/html stylesheet.
@@ -146,8 +158,10 @@ export class IconModeService implements OnDestroy {
   private readonly afterRenderCleanup = afterEveryRender(
     {
       write: () => {
+        // Always run host sync so `data-cy` name rewrites (e.g. viewer pan → hand) apply in
+        // both icon modes; navbar overlays remain Modus-CSS-only and stay gated on `new` mode.
+        this.syncAllHosts();
         if (this.modeSubject.value === 'new') {
-          this.syncAllHosts();
           this.syncAllNavbars();
         }
       },
@@ -332,8 +346,6 @@ export class IconModeService implements OnDestroy {
     map: ReadonlyMap<string, string>,
     doc: Document,
   ): void {
-    const legacyName = legacyIconName(host);
-    const mappedSlug = legacyName ? map.get(legacyName) : undefined;
     /**
      * Walk up to the nearest `[data-cy]` ancestor — the 3D viewer toolbar tags every button
      * with `data-cy={id}` (e.g. `orbit`, `pan`). Lets us override generic legacy names
@@ -341,6 +353,27 @@ export class IconModeService implements OnDestroy {
      */
     const cyAncestor = host.closest<HTMLElement>('[data-cy]');
     const cy = cyAncestor?.getAttribute('data-cy') ?? '';
+
+    /**
+     * Force-rename the underlying icon `name` so the legacy Modus icon font itself renders the
+     * desired glyph. Runs in both modes so the swap is visible without flipping the user-level
+     * "Modus icons set" toggle. Setting the attribute reaches Stencil's `attributeChangedCallback`
+     * which mirrors it to the prop, triggering a re-render of the shadow `<i>` content.
+     */
+    const forcedName = cy ? VIEWER_DATACY_FORCE_NAME.get(cy) : undefined;
+    if (forcedName && legacyIconName(host) !== forcedName) {
+      try {
+        (host as HTMLElement & { name?: unknown }).name = forcedName;
+      } catch {
+        /* name property not exposed — attribute write below is sufficient */
+      }
+      if (host.getAttribute('name') !== forcedName) {
+        host.setAttribute('name', forcedName);
+      }
+    }
+
+    const legacyName = legacyIconName(host);
+    const mappedSlug = legacyName ? map.get(legacyName) : undefined;
     const overrideSlug = cy ? VIEWER_DATACY_OVERRIDES.get(cy) : undefined;
     const newSlug = overrideSlug ?? mappedSlug;
 
