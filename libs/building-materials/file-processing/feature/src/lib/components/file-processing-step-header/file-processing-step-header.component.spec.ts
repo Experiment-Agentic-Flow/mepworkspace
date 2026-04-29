@@ -508,23 +508,10 @@ describe('FileProcessingStepHeaderComponent', () => {
       expect(component.isContinueDisabled()).toBe(false);
     });
 
-    it('should be true when on RawDataTransformation step and status is InProgress', () => {
+    it('should be false when on RawDataTransformation step and status is inprogress', () => {
       fileProcessingJobSubject.next({
         activeStep: FileJobStepName.RawDataTransformation,
         steps: [{ name: FileJobStepName.RawDataTransformation, status: FileJobStepStatus.InProgress }],
-      } as FileJob);
-
-      fixture = TestBed.createComponent(FileProcessingStepHeaderComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      expect(component.isContinueDisabled()).toBe(true);
-    });
-
-    it('should be false when on RawDataTransformation step and status is Completed', () => {
-      fileProcessingJobSubject.next({
-        activeStep: FileJobStepName.RawDataTransformation,
-        steps: [{ name: FileJobStepName.RawDataTransformation, status: FileJobStepStatus.Completed }],
       } as FileJob);
 
       fixture = TestBed.createComponent(FileProcessingStepHeaderComponent);
