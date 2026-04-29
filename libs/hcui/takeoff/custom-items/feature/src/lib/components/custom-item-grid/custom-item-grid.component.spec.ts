@@ -1,43 +1,58 @@
-import { TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffFacade, EstimateItemUpdateNotificationsService } from '@hcworkspace/hcui/takeoff/core/data-access';
 import {
   CustomItemDataSourceBuilderService,
   CustomItemGridFacade,
 } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MEPGridComponent, MEPGridOptions, MEPToolbarOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MepNoDataPlaceholderComponent } from '@hcworkspace/shared/user-interface/mep-no-data-placeholder';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { DxDataGridComponent } from 'devextreme-angular';
 import DataSource from 'devextreme/data/data_source';
 import { MockComponent, MockService } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, Observable, Subject, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { CustomItemGridConfigFactory } from './configuration/custom-item-grid-config-factory';
 import { CustomItemGridComponent } from './custom-item-grid.component';
-import { MepNoDataPlaceholderComponent } from '@hcworkspace/shared/user-interface/mep-no-data-placeholder';
 
 describe('CustomItemGridComponent', () => {
-  let customItemDataSourceBuilderService = MockService(CustomItemDataSourceBuilderService);
-  spyOnAllFunctions(customItemDataSourceBuilderService);
+  const mockDataSource = { on: jest.fn(), load: jest.fn(), items: jest.fn() };
+  let customItemDataSourceBuilderService: CustomItemDataSourceBuilderService;
+  let toastServiceMock: MepToastService;
+  let itemUpdateNotificationsServiceMock: EstimateItemUpdateNotificationsService;
+  let coreTakeoffFacade: CoreTakeoffFacade;
 
   let customItemGridFacade: CustomItemGridFacade;
-  let stateService = {
-    contentViewType$: EMPTY as Observable<ContentViewType>,
-    userId$: EMPTY,
-    get isDeleteTakeoffSuccessfully$() {
-      return EMPTY;
-    },
-    get deleteErrorInformation$() {
-      return EMPTY;
-    },
-  };
+  let stateService: StateService;
 
   beforeEach(() => {
+    jest.resetAllMocks();
+
+    customItemDataSourceBuilderService = MockService(CustomItemDataSourceBuilderService, {
+      getDataSource: jest.fn().mockReturnValue(mockDataSource)
+    });
+    toastServiceMock = MockService(MepToastService);
+    spyOnAllFunctions(toastServiceMock);
+    
+    itemUpdateNotificationsServiceMock = MockService(EstimateItemUpdateNotificationsService);
+    spyOnAllFunctions(itemUpdateNotificationsServiceMock);
+
+    coreTakeoffFacade = MockService(CoreTakeoffFacade);
+
+    stateService = MockService(StateService, {
+      contentViewType$: of(ContentViewType.UK),
+      userId$: of(''),
+      isDeleteTakeoffSuccessfully$: of(undefined),
+      deleteErrorInformation$: of(undefined),
+    });    
+
     const mockGridOptions = (): Partial<MEPGridOptions> => {
       return {
         columns: [],
@@ -56,14 +71,12 @@ describe('CustomItemGridComponent', () => {
     const gridConfigFactoryStub = MockService(CustomItemGridConfigFactory, {
       getGridOptions: () => <any>mockGridOptions(),
     });
+    coreTakeoffFacade.takeoffCreated$ = EMPTY;
 
-    const coreTakeoffFacade = {
-      takeoffCreated$: EMPTY,
-    };
-
-    customItemGridFacade = MockService(CustomItemGridFacade);
+    customItemGridFacade = MockService(CustomItemGridFacade, {
+      refreshCustomItems$: of()
+    });
     spyOnAllFunctions(customItemGridFacade);
-    customItemGridFacade.refreshCustomItems$ = new Subject<void>();
 
     TestBed.configureTestingModule({
       imports: [
@@ -85,6 +98,8 @@ describe('CustomItemGridComponent', () => {
         { provide: CustomItemGridConfigFactory, useFactory: () => gridConfigFactoryStub },
         { provide: StateService, useFactory: () => stateService },
         { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
+        { provide: MepToastService, useFactory: () => toastServiceMock },
+        { provide: EstimateItemUpdateNotificationsService, useFactory: () => itemUpdateNotificationsServiceMock },
         provideZoneChangeDetection(),
       ],
     }).compileComponents();
@@ -96,18 +111,13 @@ describe('CustomItemGridComponent', () => {
   });
 
   function createComponent() {
-    const stateservice = TestBed.inject(StateService);
-    stateservice.contentViewType$ = of(ContentViewType.UK);
     const fixture = TestBed.createComponent(CustomItemGridComponent);
     const component = fixture.componentInstance;
-    component.dataSource = {} as DataSource;
     component.deselectRow = of(false);
     return { fixture, component };
   }
 
   it('should create', () => {
-    const stateservice = TestBed.inject(StateService);
-    stateservice.contentViewType$ = of(ContentViewType.UK);
     const fixture = TestBed.createComponent(CustomItemGridComponent);
     const component = fixture.componentInstance;
     component.dataSource = <any>{};
@@ -122,8 +132,7 @@ describe('CustomItemGridComponent', () => {
     it('should use the CustomItemDataSourceBuilderService to get the data source', () => {
       const customItemDataSourceBuilderService = TestBed.inject(CustomItemDataSourceBuilderService);
       jest.spyOn(customItemDataSourceBuilderService, 'getDataSource');
-      const stateservice = TestBed.inject(StateService);
-      stateservice.contentViewType$ = of(ContentViewType.UK);
+
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
       component.dataSource = {} as DataSource;
@@ -136,10 +145,8 @@ describe('CustomItemGridComponent', () => {
     it('should refresh grid when the takeoffSuccess$ emits a value', () => {
       const customItemDataSourceBuilderService = TestBed.inject(CustomItemDataSourceBuilderService);
       jest.spyOn(customItemDataSourceBuilderService, 'getDataSource');
-      const facade = TestBed.inject(CoreTakeoffFacade);
-      facade.takeoffCreated$ = new BehaviorSubject(undefined);
-      const stateservice = TestBed.inject(StateService);
-      stateservice.contentViewType$ = of(ContentViewType.UK);
+      coreTakeoffFacade.takeoffCreated$ = of({} as any);
+
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
       component.mepGrid = <MEPGridComponent>{ dxGrid: <DxDataGridComponent>{ instance: { refresh() {} } } };
@@ -156,8 +163,7 @@ describe('CustomItemGridComponent', () => {
       jest.spyOn(customItemDataSourceBuilderService, 'getDataSource');
       const facade = TestBed.inject(CustomItemGridFacade);
       facade.refreshCustomItems$ = new BehaviorSubject(undefined);
-      const stateservice = TestBed.inject(StateService);
-      stateservice.contentViewType$ = of(ContentViewType.UK);
+
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
       component.mepGrid = <MEPGridComponent>{ dxGrid: <DxDataGridComponent>{ instance: { refresh() {} } } };
@@ -170,10 +176,7 @@ describe('CustomItemGridComponent', () => {
     });
 
     it('should call refreshGrid when isDeleteTakeoffSuccessfully$ is true', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.contentViewType$ = of(ContentViewType.UK);
-      jest.spyOn(stateService, 'isDeleteTakeoffSuccessfully$', 'get').mockReturnValue(of(true));
-      jest.spyOn(stateService, 'deleteErrorInformation$', 'get').mockReturnValue(of(undefined));
+      stateService.isDeleteTakeoffSuccessfully$ = of(true);
 
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
@@ -186,10 +189,7 @@ describe('CustomItemGridComponent', () => {
     });
 
     it('should not call refreshGrid when isDeleteTakeoffSuccessfully$ is false', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.contentViewType$ = of(ContentViewType.UK);
-      jest.spyOn(stateService, 'isDeleteTakeoffSuccessfully$', 'get').mockReturnValue(of(false));
-      jest.spyOn(stateService, 'deleteErrorInformation$', 'get').mockReturnValue(of(undefined));
+      stateService.isDeleteTakeoffSuccessfully$ = of(false);
 
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
@@ -202,12 +202,7 @@ describe('CustomItemGridComponent', () => {
     });
 
     it('should call refreshGrid and stop the spinner when deleteErrorInformation$ is defined', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.contentViewType$ = of(ContentViewType.UK);
-      jest.spyOn(stateService, 'isDeleteTakeoffSuccessfully$', 'get').mockReturnValue(of(undefined));
-      jest
-        .spyOn(stateService, 'deleteErrorInformation$', 'get')
-        .mockReturnValue(of({ errorMessage: 'error on delete' }));
+      stateService.deleteErrorInformation$ = of({ errorMessage: 'error on delete' });
 
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
@@ -225,12 +220,9 @@ describe('CustomItemGridComponent', () => {
       { deleteErrorInformation: undefined },
       { deleteErrorInformation: null },
       { deleteErrorInformation: { errorMessage: undefined } },
-    ].forEach((item) => {
+    ].forEach((testData) => {
       it(`should not call refreshGrid when deleteErrorInformation$ is undefined`, () => {
-        const stateService = TestBed.inject(StateService);
-        stateService.contentViewType$ = of(ContentViewType.UK);
-        jest.spyOn(stateService, 'isDeleteTakeoffSuccessfully$', 'get').mockReturnValue(of(undefined));
-        jest.spyOn(stateService, 'deleteErrorInformation$', 'get').mockReturnValue(of(item.deleteErrorInformation));
+        stateService.deleteErrorInformation$ = of(testData.deleteErrorInformation);
 
         const fixture = TestBed.createComponent(CustomItemGridComponent);
         const component = fixture.componentInstance;
@@ -242,12 +234,38 @@ describe('CustomItemGridComponent', () => {
         expect(refreshGridSpy).not.toHaveBeenCalled();
       });
     });
+
+    it('should show error toast when dataSource load fails', () => {
+      const { fixture } = createComponent();
+      fixture.detectChanges();
+
+      const loadErrorCallback = mockDataSource.on.mock.calls.find(([event]: [string]) => event === 'loadError')[1];
+      loadErrorCallback({ message: 'Failed to load data' });
+
+      expect(toastServiceMock.error).toHaveBeenCalledWith('Failed to load data');
+    });
+
+    it('should show error toast when row update fails', () => {
+      const { fixture, component } = createComponent();
+      fixture.detectChanges();
+
+      component.gridOptions.onRowUpdated({ error: new Error('update failed') } as any);
+
+      expect(toastServiceMock.error).toHaveBeenCalledWith('takeoffCustomItemsFeature.changeNotSavedMessage');
+    });
+
+    it('should notify estimate item update on successful row update', () => {
+      const { fixture, component } = createComponent();
+      fixture.detectChanges();
+
+      component.gridOptions.onRowUpdated({ error: undefined } as any);
+
+      expect(itemUpdateNotificationsServiceMock.notifyEstimateItemUpdate).toHaveBeenCalled();
+    });
   });
 
   describe('Custom Grid Configuration', () => {
     it('should allow grid to get data from server side', () => {
-      const stateservice = TestBed.inject(StateService);
-      stateservice.contentViewType$ = of(ContentViewType.UK);
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
       component.dataSource = {} as DataSource;
@@ -258,8 +276,6 @@ describe('CustomItemGridComponent', () => {
     });
 
     it('should allow cell level editing', () => {
-      const stateservice = TestBed.inject(StateService);
-      stateservice.contentViewType$ = of(ContentViewType.UK);
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
       component.dataSource = {} as DataSource;
@@ -270,8 +286,6 @@ describe('CustomItemGridComponent', () => {
     });
 
     it('should select the whole text of cell when starting to edit', () => {
-      const stateservice = TestBed.inject(StateService);
-      stateservice.contentViewType$ = of(ContentViewType.UK);
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
       component.dataSource = {} as DataSource;
@@ -282,8 +296,6 @@ describe('CustomItemGridComponent', () => {
     });
 
     it('should show row selector to select the row', () => {
-      const stateservice = TestBed.inject(StateService);
-      stateservice.contentViewType$ = of(ContentViewType.UK);
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
       component.dataSource = {} as DataSource;
@@ -294,8 +306,6 @@ describe('CustomItemGridComponent', () => {
     });
 
     it('should show the scroll bar when hover on the grid', () => {
-      const stateservice = TestBed.inject(StateService);
-      stateservice.contentViewType$ = of(ContentViewType.UK);
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
       component.dataSource = {} as DataSource;
@@ -306,8 +316,6 @@ describe('CustomItemGridComponent', () => {
     });
 
     it('should allow on demand data loading', () => {
-      const stateservice = TestBed.inject(StateService);
-      stateservice.contentViewType$ = of(ContentViewType.UK);
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
       component.dataSource = {} as DataSource;
@@ -319,8 +327,6 @@ describe('CustomItemGridComponent', () => {
     });
 
     it('should allow grid load 100 data at a time', () => {
-      const stateservice = TestBed.inject(StateService);
-      stateservice.contentViewType$ = of(ContentViewType.UK);
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
       component.dataSource = {} as DataSource;
@@ -331,8 +337,6 @@ describe('CustomItemGridComponent', () => {
     });
 
     it('should allow editing on keyboard navigation', () => {
-      const stateservice = TestBed.inject(StateService);
-      stateservice.contentViewType$ = of(ContentViewType.UK);
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
       component.dataSource = {} as DataSource;
@@ -343,8 +347,6 @@ describe('CustomItemGridComponent', () => {
     });
 
     it('should allow grid to show toolbar on the top', () => {
-      const stateservice = TestBed.inject(StateService);
-      stateservice.contentViewType$ = of(ContentViewType.UK);
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
       component.dataSource = {} as DataSource;
@@ -356,9 +358,7 @@ describe('CustomItemGridComponent', () => {
     });
 
     it('should provide a storage key for saving grid state that is unique for the user and the custom item grid', () => {
-      const stateservice = TestBed.inject(StateService);
-      stateservice.contentViewType$ = of(ContentViewType.UK);
-      stateservice.userId$ = of('user-id-1');
+      stateService.userId$ = of('user-id-1');
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
       component.dataSource = {} as DataSource;
@@ -370,8 +370,6 @@ describe('CustomItemGridComponent', () => {
     });
 
     it('should set grid editing refresh mode to repaint', () => {
-      const stateservice = TestBed.inject(StateService);
-      stateservice.contentViewType$ = of(ContentViewType.UK);
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
       component.dataSource = {} as DataSource;
@@ -382,9 +380,7 @@ describe('CustomItemGridComponent', () => {
     });
 
     it('should generate a storage key from gridStoreKey input and userid for saving the custom item grid state ', () => {
-      const stateservice = TestBed.inject(StateService);
-      stateservice.contentViewType$ = of(ContentViewType.UK);
-      stateservice.userId$ = of('user-id-1');
+      stateService.userId$ = of('user-id-1');
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
       component.dataSource = {} as DataSource;
@@ -397,8 +393,6 @@ describe('CustomItemGridComponent', () => {
     });
 
     it('should set repaintChangesOnly on true', () => {
-      const stateservice = TestBed.inject(StateService);
-      stateservice.contentViewType$ = of(ContentViewType.UK);
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
       component.dataSource = {} as DataSource;
@@ -410,8 +404,6 @@ describe('CustomItemGridComponent', () => {
   });
 
   it('should deselect the row when deselectRow is true', () => {
-    const stateservice = TestBed.inject(StateService);
-    stateservice.contentViewType$ = of(ContentViewType.UK);
     const fixture = TestBed.createComponent(CustomItemGridComponent);
     const component = fixture.componentInstance;
     component.dataSource = {} as DataSource;
@@ -425,8 +417,6 @@ describe('CustomItemGridComponent', () => {
   });
 
   it('should NOT call deselect row when deselectRow input is not supplied', () => {
-    const stateservice = TestBed.inject(StateService);
-    stateservice.contentViewType$ = of(ContentViewType.UK);
     const fixture = TestBed.createComponent(CustomItemGridComponent);
     const component = fixture.componentInstance;
     component.dataSource = {} as DataSource;
@@ -439,8 +429,6 @@ describe('CustomItemGridComponent', () => {
   });
 
   it('should hide the error row message on grid', () => {
-    const stateservice = TestBed.inject(StateService);
-    stateservice.contentViewType$ = of(ContentViewType.UK);
     const fixture = TestBed.createComponent(CustomItemGridComponent);
     const component = fixture.componentInstance;
     component.dataSource = {} as DataSource;
@@ -452,8 +440,6 @@ describe('CustomItemGridComponent', () => {
   });
 
   it('should change cell to previous value when error occurs', () => {
-    const stateservice = TestBed.inject(StateService);
-    stateservice.contentViewType$ = of(ContentViewType.UK);
     const fixture = TestBed.createComponent(CustomItemGridComponent);
     const component = fixture.componentInstance;
     component.dataSource = {} as DataSource;
@@ -466,8 +452,6 @@ describe('CustomItemGridComponent', () => {
   });
 
   it('should emit selectionChanged when  grid row selection changed', () => {
-    const stateservice = TestBed.inject(StateService);
-    stateservice.contentViewType$ = of(ContentViewType.UK);
     const fixture = TestBed.createComponent(CustomItemGridComponent);
     const component = fixture.componentInstance;
     component.dataSource = {} as DataSource;
@@ -482,8 +466,6 @@ describe('CustomItemGridComponent', () => {
 
   describe('Grid toolbar items', () => {
     it('should be visible while isToolbarVisible is true ', () => {
-      const stateservice = TestBed.inject(StateService);
-      stateservice.contentViewType$ = of(ContentViewType.UK);
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
       component.dataSource = {} as DataSource;
@@ -495,8 +477,6 @@ describe('CustomItemGridComponent', () => {
     });
 
     it('should NOT be visible while isToolbarVisible is false ', () => {
-      const stateservice = TestBed.inject(StateService);
-      stateservice.contentViewType$ = of(ContentViewType.UK);
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
       component.dataSource = {} as DataSource;
@@ -508,8 +488,6 @@ describe('CustomItemGridComponent', () => {
     });
 
     it('should create custom item on toolbar button click', () => {
-      const stateservice = TestBed.inject(StateService);
-      stateservice.contentViewType$ = of(ContentViewType.UK);
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
       component.dataSource = {} as DataSource;
@@ -523,8 +501,6 @@ describe('CustomItemGridComponent', () => {
     });
 
     it('should not enable takeoff toolbar button if grid row not selected', () => {
-      const stateservice = TestBed.inject(StateService);
-      stateservice.contentViewType$ = of(ContentViewType.UK);
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
       component.dataSource = {} as DataSource;
@@ -539,8 +515,6 @@ describe('CustomItemGridComponent', () => {
     });
 
     it('should enable takeoff toolbar button on grid row selection', () => {
-      const stateservice = TestBed.inject(StateService);
-      stateservice.contentViewType$ = of(ContentViewType.UK);
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
       component.dataSource = {} as DataSource;
@@ -555,8 +529,6 @@ describe('CustomItemGridComponent', () => {
     });
 
     it('should takeoff selected custom grid row', () => {
-      const stateservice = TestBed.inject(StateService);
-      stateservice.contentViewType$ = of(ContentViewType.UK);
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
       component.dataSource = {} as DataSource;
@@ -571,8 +543,7 @@ describe('CustomItemGridComponent', () => {
     });
 
     it('should NOT clear selected custom grid row price and labor quantity values', () => {
-      const stateservice = TestBed.inject(StateService);
-      stateservice.contentViewType$ = of(ContentViewType.NAElectrical);
+      stateService.contentViewType$ = of(ContentViewType.NAElectrical);
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
       component.dataSource = {} as DataSource;
@@ -649,14 +620,12 @@ describe('CustomItemGridComponent', () => {
           dataField: 'size',
         },
       ];
-      const stateservice = TestBed.inject(StateService);
-      stateservice.contentViewType$ = of(ContentViewType.UK);
+
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
       component.dataSource = {} as DataSource;
       component.deselectRow = of(false);
       component.isGridEditingDisabled = false;
-      stateservice.userId$ = of('user1');
       component.gridOptions.columns = columnList;
       fixture.detectChanges();
 
@@ -680,8 +649,7 @@ describe('CustomItemGridComponent', () => {
           dataField: 'size',
         },
       ];
-      const stateservice = TestBed.inject(StateService);
-      stateservice.contentViewType$ = of(ContentViewType.UK);
+
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
       component.dataSource = {} as DataSource;
@@ -706,8 +674,6 @@ describe('CustomItemGridComponent', () => {
       { tooltip: 'takeoffCustomItemsFeature.disabledReplaceButtonTooltip', state: 'disabled', selectedRowsData: [] },
     ].forEach((testcase) => {
       it(`should provide a translated tooltip of replace button if button is ${testcase.state} `, () => {
-        const stateService = TestBed.inject(StateService);
-        stateService.contentViewType$ = of(ContentViewType.UK);
         const fixture = TestBed.createComponent(CustomItemGridComponent);
         fixture.detectChanges();
         const translateService = TestBed.inject(TranslocoService);
@@ -727,8 +693,6 @@ describe('CustomItemGridComponent', () => {
     });
 
     it('should be disabled if row has NOT been selected', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.contentViewType$ = of(ContentViewType.UK);
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       fixture.detectChanges();
 
@@ -744,8 +708,6 @@ describe('CustomItemGridComponent', () => {
     });
 
     it('should be enabled if row has been selected', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.contentViewType$ = of(ContentViewType.UK);
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       fixture.detectChanges();
 
@@ -761,8 +723,6 @@ describe('CustomItemGridComponent', () => {
     });
 
     it('should always be visible', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.contentViewType$ = of(ContentViewType.UK);
       const fixture = TestBed.createComponent(CustomItemGridComponent);
 
       fixture.detectChanges();
@@ -774,8 +734,6 @@ describe('CustomItemGridComponent', () => {
     });
 
     it('should emit the selected rows when replaceButton is clicked', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.contentViewType$ = of(ContentViewType.UK);
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
       const mockData = [{ id: '1', quantity: 10 }, <any>{ id: '2', quantity: 10 }];
@@ -802,8 +760,6 @@ describe('CustomItemGridComponent', () => {
   });
 
   it('should clear the selection while clearRowSelection is called', () => {
-    const stateService = TestBed.inject(StateService);
-    stateService.contentViewType$ = of(ContentViewType.UK);
     const fixture = TestBed.createComponent(CustomItemGridComponent);
     const component = fixture.componentInstance;
     component.dataSource = new DataSource({
@@ -826,7 +782,8 @@ describe('CustomItemGridComponent', () => {
   describe('OnContentReady', () => {
     it('should prepare no data text on content ready using requestAnimationFrame', () => {
       jest.useFakeTimers();
-      stateService.contentViewType$ = of(ContentViewType.UK);
+      mockDataSource.items = jest.fn().mockReturnValue([]); // Empty data source to satisfy no data text
+      
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const grid = document.createElement('div');
       const noDataDiv = document.createElement('div');
@@ -854,7 +811,7 @@ describe('CustomItemGridComponent', () => {
     });
 
     it('should not show the no data text when the grid has items', () => {
-      stateService.contentViewType$ = of(ContentViewType.UK);
+      
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       fixture.detectChanges();
 
@@ -881,16 +838,8 @@ describe('CustomItemGridComponent', () => {
 
     it('should replace dx-datagrid-nodata with mep-no-data-placeholder when the datasource of grid is empty array', () => {
       jest.useFakeTimers();
-      const mockDataSource = {
-        items: jest.fn().mockReturnValue([]),
-        store: jest.fn().mockReturnValue({
-          key: jest.fn().mockReturnValue('id'),
-        }),
-        load: jest.fn().mockResolvedValue([]),
-      } as unknown as DataSource;
-      jest.spyOn(customItemDataSourceBuilderService, 'getDataSource').mockReturnValue(mockDataSource);
-
-      stateService.contentViewType$ = of(ContentViewType.UK);
+      mockDataSource.items = jest.fn().mockReturnValue([]); // Empty data source to satisfy no data text
+      
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       fixture.detectChanges();
 
@@ -922,7 +871,7 @@ describe('CustomItemGridComponent', () => {
 
     it('should use ViewContainerRef to create embedded view for no data text when datasource is empty', () => {
       jest.useFakeTimers();
-      stateService.contentViewType$ = of(ContentViewType.UK);
+      
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
       const grid = document.createElement('div');
@@ -961,7 +910,7 @@ describe('CustomItemGridComponent', () => {
 
   describe('Window Resize', () => {
     it('should prepare no data text on window resize when datasource is empty', () => {
-      stateService.contentViewType$ = of(ContentViewType.UK);
+      
       const grid = document.createElement('div');
       const noDataDiv = document.createElement('div');
       noDataDiv.className = 'dx-datagrid-nodata';
@@ -990,7 +939,7 @@ describe('CustomItemGridComponent', () => {
     });
 
     it('should not show no data text on resize when datasource has items', () => {
-      stateService.contentViewType$ = of(ContentViewType.UK);
+      
       const grid = document.createElement('div');
       const noDataDiv = document.createElement('div');
       noDataDiv.className = 'dx-datagrid-nodata';
@@ -1019,7 +968,7 @@ describe('CustomItemGridComponent', () => {
     });
 
     it('should stop listening for resize events when component is destroyed', () => {
-      stateService.contentViewType$ = of(ContentViewType.UK);
+      
       const grid = document.createElement('div');
       const noDataDiv = document.createElement('div');
       noDataDiv.className = 'dx-datagrid-nodata';
