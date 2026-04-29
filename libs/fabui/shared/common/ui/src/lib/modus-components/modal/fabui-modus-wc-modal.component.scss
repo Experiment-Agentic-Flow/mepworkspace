@@ -1,0 +1,26 @@
+// =============================================================================
+// FabuiModusWcModal — Style Overrides
+// =============================================================================
+// modus-wc-modal renders a <dialog> and a .modus-wc-modal-box inside the
+// web component. The inner DOM is created at runtime, so use ::ng-deep in the
+// consuming component (or a global stylesheet) to reach it.
+//
+// Tip: use the `customClass` input on <fabui-modus-wc-modal> to scope overrides
+// to a specific instance.
+//
+// Example (in consuming component scss):
+// :host {
+//   ::ng-deep .my-modal-class .modus-wc-modal-box {
+//     max-width: 640px;
+//   }
+//
+//   ::ng-deep .my-modal-class dialog {
+//     padding: 0;
+//   }
+// }
+//
+// Modus design tokens (override on a parent element):
+//   --modus-wc-color-primary
+//   --modus-wc-color-base-100
+//   --modus-wc-color-base-200
+// =============================================================================
