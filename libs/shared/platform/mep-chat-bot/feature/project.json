@@ -17,14 +17,16 @@
         "lintFilePatterns": [
           "libs/shared/platform/mep-chat-bot/feature/**/*.ts",
           "libs/shared/platform/mep-chat-bot/feature/**/*.html"
-        ]
+        ],
+        "tsConfig": "libs/shared/platform/mep-chat-bot/feature/tsconfig.spec.json"
       }
     },
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
         "main": "libs/shared/platform/mep-chat-bot/feature/src/test.ts",
-        "jestConfig": "libs/shared/platform/mep-chat-bot/feature/jest.config.ts"
+        "jestConfig": "libs/shared/platform/mep-chat-bot/feature/jest.config.ts",
+        "tsConfig": "libs/shared/platform/mep-chat-bot/feature/tsconfig.spec.json"
       },
       "codeCoverageExclude": [],
       "stylePreprocessorOptions": {

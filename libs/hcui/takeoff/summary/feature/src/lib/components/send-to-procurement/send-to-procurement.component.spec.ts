@@ -3,7 +3,7 @@ import { provideZoneChangeDetection } from '@angular/core';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { SelectProjectComponent } from '@hcworkspace/shared/platform/projects/feature';
-import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { Project } from '@hcworkspace/shared/platform/projects/model';
 import { DialogRef } from '@ngneat/dialog';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent } from 'ng-mocks';
@@ -44,7 +44,7 @@ describe('SendToProcurementComponent', () => {
         { provide: FormBuilder, useFactory: () => formBuilder },
         { provide: DialogRef, useFactory: () => dialogRefStub },
         { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -60,7 +60,7 @@ describe('SendToProcurementComponent', () => {
   });
 
   it('should set the selected project to the current project', () => {
-    const expectedSelectedProject = { id: 'project-id', name: 'Project Name' } as ProjectResponse;
+    const expectedSelectedProject = { id: 'project-id', name: 'Project Name' } as Project;
     const projectsFacade = TestBed.inject(ProjectsFacade);
     projectsFacade.selectedProject$ = of(expectedSelectedProject);
 
@@ -72,7 +72,7 @@ describe('SendToProcurementComponent', () => {
   });
 
   it('should set the current project with the currently selected one', () => {
-    const expectedProject = { id: 'project-id', name: 'Project Name' } as ProjectResponse;
+    const expectedProject = { id: 'project-id', name: 'Project Name' } as Project;
     const projectsFacade = TestBed.inject(ProjectsFacade);
     projectsFacade.selectedProject$ = of(expectedProject);
 
@@ -87,7 +87,7 @@ describe('SendToProcurementComponent', () => {
   });
 
   it('should change the current selected project when the user selects a project from dropdown', () => {
-    const expectedSelectedProject = { id: 'project-id', name: 'Project Name' } as ProjectResponse;
+    const expectedSelectedProject = { id: 'project-id', name: 'Project Name' } as Project;
 
     component.onSelectedProjectChanged(expectedSelectedProject);
 

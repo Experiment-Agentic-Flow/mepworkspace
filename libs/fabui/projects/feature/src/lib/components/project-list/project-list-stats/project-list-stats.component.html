@@ -1,0 +1,31 @@
+<div class="project-list__layout--widget-stats-container">
+  <div class="project-list__layout--widget">
+    <div class="project-list__layout--widget-icon wg-icon-c1">
+      <modus-wc-icon [name]="'stop_circle'" [size]="'md'" [variant]="'outlined'"></modus-wc-icon>
+    </div>
+    <div class="project-list__layout--widget-content">
+      <div class="project-list__layout--widget-content-value">
+        {{ ProjectListStats().activeProjects.value }}<span class="wg-content-value-secondary">/{{ ProjectListStats().totalProjectCount.value }}</span>
+      </div>
+      <div class="project-list__layout--widget-content-label">{{ ProjectListStats().activeProjects.label }}</div>
+    </div>
+  </div>
+  <div class="project-list__layout--widget">
+    <div class="project-list__layout--widget-icon wg-icon-c2">
+      <modus-wc-icon [name]="'menu_circle'" [size]="'md'" [variant]="'outlined'"></modus-wc-icon>
+    </div>
+    <div class="project-list__layout--widget-content">
+      <div class="project-list__layout--widget-content-value">{{ ProjectListStats().totalAssemblies.value }}</div>
+      <div class="project-list__layout--widget-content-label">{{ ProjectListStats().totalAssemblies.label }}</div>
+    </div>
+  </div>
+  <div class="project-list__layout--widget">
+    <div class="project-list__layout--widget-icon wg-icon-c3">
+      <modus-wc-icon [name]="'check_circle'" [size]="'md'" [variant]="'outlined'"></modus-wc-icon>
+    </div>
+    <div class="project-list__layout--widget-content">
+      <div class="project-list__layout--widget-content-value">{{ ProjectListStats().avgCompletion.value }}%</div>
+      <div class="project-list__layout--widget-content-label">{{ ProjectListStats().avgCompletion.label }}</div>
+    </div>
+  </div>
+</div>

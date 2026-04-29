@@ -136,5 +136,28 @@
     "holdKeys": "Toetsen vasthouden",
     "pressKeys": "Toetsen indrukken"
   },
-  "takeoff": "2D Hoeveelheden bepalen"
+  "takeoff": "2D Hoeveelheden bepalen",
+  "symbolsLibrary": {
+    "editSymbols": "Bewerk symbolen",
+    "editing": "Bewerken",
+    "symbols": "symbolen",
+    "cancel": "Annuleren",
+    "saveChanges": "Wijzigingen opslaan",
+    "searchPlaceholder": "Zoeken",
+    "deleteTooltip": "Verwijderen",
+    "moveTo": "Verplaatsen naar...",
+    "moveToCategoryEnabledTooltip": "Verplaats klassen naar een andere categorie",
+    "moveToCategoryDisabledTooltip": "Selecteer een of meer klassen om naar een andere categorie te verplaatsen",
+    "enterDescription": "Beschrijving invoeren",
+    "mergeClassesEnabledTooltip": "Klassen samenvoegen",
+    "mergeClassesDisabledTooltip": "Selecteer twee of meer klassen uit dezelfde categorie die u wilt samenvoegen",
+    "mergeClasses": {
+      "title": "Klassen samenvoegen",
+      "description": "Het samenvoegen van klassen combineert alle bijbehorende symbolen. Dit kan niet ongedaan worden gemaakt.",
+      "mergedClassName": "Gecombineerde klassenaam",
+      "other": "Ander",
+      "merge": "Samenvoegen",
+      "cancel": "Annuleren"
+    }
+  }
 }

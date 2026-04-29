@@ -12,7 +12,7 @@ import {
   SnackbarEntryMessageType,
   SnackbarEntryActionType,
   BaseModalData,
-  SortingColumnHeadersLogic,  
+  SortingColumnHeadersLogic,
   BreadcrumbItem,
   TitleBarService,
   TitleBarMode,
@@ -45,7 +45,7 @@ export class UnitComponent implements OnInit, OnDestroy {
   @ViewChild('unitCantDeleteModal') unitCantDeleteModal: BsSimpleModalComponent;
   readonly breadcrumbItems: BreadcrumbItem[] = [];
   allUnitRows: EditingUnitRow[] = [];
-  displayedUnitRows: EditingUnitRow[] = [];    
+  displayedUnitRows: EditingUnitRow[] = [];
   allUnitsDto: UnitDto[] = [];
   unitTypes: UnitTypeVM[] = [];
   unitSystems: UnitSystemVM[] = [];
@@ -54,11 +54,10 @@ export class UnitComponent implements OnInit, OnDestroy {
   unsubscribe = new Subject<void>();
   customTypeString = 'custom';
   showSpace = false;
-  showTitleInTitleBar = true;
   public searchState = new SearchState();
-  public columnHeadersLogic: SortingColumnHeadersLogic<EditingUnitRow>;  
+  public columnHeadersLogic: SortingColumnHeadersLogic<EditingUnitRow>;
   private translationLanguageChanged: TranslationLanguageChanged;
-  
+
   constructor(
     public unitsFacade: UnitsFacade,
     private unitRepository: UnitRepository,
@@ -67,17 +66,15 @@ export class UnitComponent implements OnInit, OnDestroy {
     private translation: TranslocoService
   ) {
     this.columnHeadersLogic = new SortingColumnHeadersLogic<EditingUnitRow>();
-    this.columnHeadersLogic.addSort(FieldPath.nameof<EditingUnitRow>("unitCode"), DataType.String, false);    
+    this.columnHeadersLogic.addSort(FieldPath.nameof<EditingUnitRow>("unitCode"), DataType.String, false);
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
     this.languageChanged();
   }
 
   setupTitleBarItem() {
-    if (this.showTitleInTitleBar) {
-      const title = this.translation.translate("units.title");
-      this.titleBarService.titleBarMode = TitleBarMode.Name;
-      this.titleBarService.setTitleBarItem({name: title, id: ""});
-    }
+    const title = this.translation.translate("units.title");
+    this.titleBarService.titleBarMode = TitleBarMode.Name;
+    this.titleBarService.setTitleBarItem({name: title, id: ""});
   }
 
 
@@ -107,8 +104,8 @@ export class UnitComponent implements OnInit, OnDestroy {
         this.allUnitsDto = [...results.uom];
 
         this.displayedUnitRows = [...this.allUnitRows];
-        this.columnHeadersLogic.rows = this.displayedUnitRows;  
-        this.columnHeadersLogic.sortRows();      
+        this.columnHeadersLogic.rows = this.displayedUnitRows;
+        this.columnHeadersLogic.sortRows();
       }
     });
 
@@ -117,11 +114,11 @@ export class UnitComponent implements OnInit, OnDestroy {
         if (createdRecord) {
           const unitRow = this.allUnitRows.find(unit => unit.unit.id === createdRecord.id);
           if (unitRow) {
-            UnitVM.copyConvertAndDimension(unitRow.unit, createdRecord);   
-            this.showSnackbar(this.translation.translate('units.addSuccess'));                             
+            UnitVM.copyConvertAndDimension(unitRow.unit, createdRecord);
+            this.showSnackbar(this.translation.translate('units.addSuccess'));
           }
         }
-        this.unitsFacade.clearCreatedUnit();        
+        this.unitsFacade.clearCreatedUnit();
       });
 
     this.setBreadcrumbs(this.translation.translate('units.breadcrumbTableName'));
@@ -150,14 +147,14 @@ export class UnitComponent implements OnInit, OnDestroy {
     this.unitsFacade.getUpdated$.pipe(takeUntil(this.unsubscribe)).subscribe(
       (unit: UnitDto) => {
         if (unit) {
-            const unitRow = this.allUnitRows.find(ur => ur.unit.id === unit.id)
-            if (unitRow) {
-              UnitVM.copyConvertAndDimension(unitRow.unit, unit); 
-            }
+          const unitRow = this.allUnitRows.find(ur => ur.unit.id === unit.id)
+          if (unitRow) {
+            UnitVM.copyConvertAndDimension(unitRow.unit, unit);
+          }
         }
         this.unitsFacade.clearUpdatedUnit();
       });
-      
+
 
     this.unitsFacade.unitOfMeasureAndMetadataError$
       .pipe(takeUntil(this.unsubscribe))
@@ -168,7 +165,7 @@ export class UnitComponent implements OnInit, OnDestroy {
               this.translation.translate('units.loadFailed'),
               SnackbarEntryMessageType.Error
             );
-            this.unitsLoadFailed = true;           
+            this.unitsLoadFailed = true;
           } else if (error.id && error.message) {
             const unitRow = this.allUnitRows.find(unit => unit.unit.id === error.id);
             if (unitRow) {
@@ -181,7 +178,7 @@ export class UnitComponent implements OnInit, OnDestroy {
               } else if (error.type === 'restore') {
                 unitRow.unit.isDeleted = true;
                 unitRow.pendingRestore = false;
-              }  else if (error.type === 'create') {
+              } else if (error.type === 'create') {
                 this.showSnackbar(
                   this.translation.translate('units.saveFailed'),
                   SnackbarEntryMessageType.Error
@@ -190,8 +187,8 @@ export class UnitComponent implements OnInit, OnDestroy {
                 this.showSnackbar(
                   this.translation.translate('units.updateFailed'),
                   SnackbarEntryMessageType.Error
-                );              
-              } 
+                );
+              }
             }
           }
 
@@ -229,14 +226,14 @@ export class UnitComponent implements OnInit, OnDestroy {
     if (this.unitsLoaded) {
       this.unitsFacade.loadAllUnitOfMeasureAndMetadata();
     }
-  
+
     this.setupTitleBarItem();
   }
 
   ngOnDestroy() {
     this._snackbarService.clearEntry();
     this.translationLanguageChanged.destroy();
-    this.titleBarService.clear();    
+    this.titleBarService.clear();
     this.unitsFacade.clearUnits();
     this.unitRepository.reset();
     this.unsubscribe.next();
@@ -349,11 +346,13 @@ export class UnitComponent implements OnInit, OnDestroy {
           .sort((a, b) => {
             let cmp = Number(!a.isBaseUnit) - Number(!b.isBaseUnit);
 
-            if (cmp === 0)
+            if (cmp === 0) {
               cmp = Number(!a.isDefault) - Number(!b.isDefault);
+            }
 
-            if (cmp === 0)
+            if (cmp === 0) {
               cmp = FieldUtils.compareStrings(a.code, b.code);
+            }
 
             return cmp;
           })
@@ -428,7 +427,7 @@ export class UnitComponent implements OnInit, OnDestroy {
   showSpaceOnNewRowError(event: boolean) {
     this.showSpace = event;
     const divUnitRow = this.allUnitRows[this.allUnitRows.length - 1].divUnitRow;
-    if(this.showSpace) {
+    if (this.showSpace) {
       setTimeout(() => {
         if (divUnitRow && Object.keys(divUnitRow).length > 0) {
           divUnitRow.scrollIntoView();
@@ -447,16 +446,17 @@ export class UnitComponent implements OnInit, OnDestroy {
   onSearchClear() {
     this.searchState.searchInputText = "";
     this.displayedUnitRows = [...this.allUnitRows];
-    this.columnHeadersLogic.rows = this.displayedUnitRows;  
-    this.columnHeadersLogic.sortRows();          
+    this.columnHeadersLogic.rows = this.displayedUnitRows;
+    this.columnHeadersLogic.sortRows();
   }
 
   onSearchGo() {
     if (this.searchState.searchInputText) {
       let searchText = this.searchState.searchInputText;
-      if ( ! this.searchState.matchCase)
-        searchText = FieldUtils.toLocaleLowerCase(searchText);    
-      
+      if ( ! this.searchState.matchCase) {
+        searchText = FieldUtils.toLocaleLowerCase(searchText);
+      }
+
       this.searchState.addToRecentText(this.searchState.searchInputText);
       this.displayedUnitRows = [];
       this.allUnitRows.forEach((unit) => {
@@ -464,12 +464,13 @@ export class UnitComponent implements OnInit, OnDestroy {
           FieldUtils.findTextIn(unit.name, searchText, this.searchState.matchCase, this.searchState.matchWholeWord) ||
           FieldUtils.findTextIn(unit.unitCode, searchText, this.searchState.matchCase, this.searchState.matchWholeWord) ||
           FieldUtils.findTextIn(unit.aliasCodes, searchText, this.searchState.matchCase, this.searchState.matchWholeWord)
-        )
-        this.displayedUnitRows.push(unit);
+        ) {
+          this.displayedUnitRows.push(unit);
+        }
       });
 
-      this.columnHeadersLogic.rows = this.displayedUnitRows;  
-      this.columnHeadersLogic.sortRows();          
-    }      
+      this.columnHeadersLogic.rows = this.displayedUnitRows;
+      this.columnHeadersLogic.sortRows();
+    }
   }
 }

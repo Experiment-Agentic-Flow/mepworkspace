@@ -6,7 +6,7 @@
 /**
  * BOM Category types (matching bom.models.ts)
  */
-export type BOMCategory = 
+export type BOMCategory =
   | 'Pipe'
   | 'Fitting'
   | 'Valve'
@@ -27,13 +27,7 @@ export type BOMCategory =
 /**
  * BOM Item Status types (matching bom.models.ts)
  */
-export type BOMItemStatus = 
-  | 'pending'
-  | 'validated'
-  | 'approved'
-  | 'fabricated'
-  | 'shipped'
-  | 'installed';
+export type BOMItemStatus = 'pending' | 'validated' | 'approved' | 'fabricated' | 'shipped' | 'installed';
 
 /**
  * Grid filter and sort state (minimal - filters + sorting only)
@@ -62,12 +56,13 @@ export interface BOMStateSnapshot {
 /**
  * BroadcastChannel message types
  */
-export type BOMSyncMessageType = 
-  | 'STATE_UPDATE'        // Grid state changed (filters/sort)
-  | 'SELECTION_UPDATE'    // BOM selection changed
-  | 'VIEWER_SELECTION'    // 3D viewer selection changed
-  | 'REQUEST_STATE'       // Request current state from other windows
-  | 'FULL_STATE_SYNC';    // Complete state sync (on window open)
+export type BOMSyncMessageType =
+  | 'STATE_UPDATE' // Grid state changed (filters/sort)
+  | 'SELECTION_UPDATE' // BOM selection changed
+  | 'VIEWER_SELECTION' // 3D viewer selection changed
+  | 'SELECT_IN_VIEWER' // Detached BOM requests main window to select/highlight elements in 3D
+  | 'REQUEST_STATE' // Request current state from other windows
+  | 'FULL_STATE_SYNC'; // Complete state sync (on window open)
 
 /**
  * BroadcastChannel message structure

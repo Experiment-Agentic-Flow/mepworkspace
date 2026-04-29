@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
-import { environment } from 'apps/fabui-design/src/environments/environment';
+import { Inject, Injectable } from '@angular/core';
+import { FABUI_DESIGN_CORSA_API_URI, mockSearchResponse, SearchResponse } from '@hcworkspace/fabui-design/shared/util';
 import { delay, map, Observable, of } from 'rxjs';
 import { MOCK_PROJECTS, MOCK_TASKS, MOCK_WORKERS } from '../mock-database.data';
 import { Project, ProjectPriority, ProjectStatus } from '../models/project.model';
@@ -15,9 +15,49 @@ export interface ProjectAggregateStats {
   totalAvgCompletion: number;
 }
 
+interface PicklistItemDto {
+  value: string;
+  displayName: string;
+}
+
+interface PicklistTypeDto {
+  name: string;
+  items: PicklistItemDto[];
+}
+
+interface PicklistsResponseDto {
+  picklistTypes: PicklistTypeDto[];
+}
+
+interface ProjectsSearchResponseDto {
+  projects: Project[];
+  pagination: {
+    totalCount: number;
+  };
+  stats?: ProjectAggregateStats;
+}
+
+type ProjectDateField =
+  | 'startDate'
+  | 'endDate'
+  | 'estimatedCompletion'
+  | 'actualCompletion'
+  | 'contractStartDate'
+  | 'contractEndDate'
+  | 'fabricationStart'
+  | 'fabricationEnd'
+  | 'assemblyStart'
+  | 'assemblyEnd'
+  | 'qaStart'
+  | 'qaEnd'
+  | 'targetShippingDate'
+  | 'createdAt'
+  | 'lastModifiedAt';
+
 @Injectable({ providedIn: 'root' })
 export class DataAccessService {
   constructor(
+    @Inject(FABUI_DESIGN_CORSA_API_URI) private corsaApiUri: string,
     private dataAccessFacade: DataAccessFacade,
     private httpClient: HttpClient
   ) {}
@@ -30,13 +70,13 @@ export class DataAccessService {
   > {
     const params = new URLSearchParams();
     listNames.forEach((name) => params.append('list', name));
-    const url = `${environment.corsaURI}/picklists?${params.toString()}`;
-    return this.httpClient.get<any>(url).pipe(
+    const url = `${this.corsaApiUri}/picklists?${params.toString()}`;
+    return this.httpClient.get<PicklistsResponseDto>(url).pipe(
       map((result) => {
         const picklistTypes = result.picklistTypes;
-        const lists = picklistTypes.map((type: any) => ({
+        const lists = picklistTypes.map((type) => ({
           listName: type.name,
-          list: type.items.map((item: any) => ({
+          list: type.items.map((item) => ({
             key: item.value,
             value: item.displayName,
           })),
@@ -57,38 +97,21 @@ export class DataAccessService {
   getProjects(
     page: number = 1,
     pageSize: number = 100
-  ): Observable<{ projects: Project[]; totalCount: number; stats: ProjectAggregateStats }> {
+  ): Observable<SearchResponse<Project, ProjectAggregateStats>> {
     if (this.dataAccessFacade.mockDataMode()) {
-      // Simulate pagination with mock data
-      const startIndex = (page - 1) * pageSize;
-      const endIndex = startIndex + pageSize;
-      const paginatedProjects = MOCK_PROJECTS.slice(startIndex, endIndex);
+      const pageIndex = Math.max(0, page - 1);
 
-      // Calculate aggregate stats from ALL mock projects (not just this page)
       const totalActiveProjects = MOCK_PROJECTS.filter((p) => p.status === ProjectStatus.Active).length;
       const totalCompletion = MOCK_PROJECTS.reduce((sum, p) => sum + p.completion, 0);
       const totalAvgCompletion = MOCK_PROJECTS.length > 0 ? Math.round(totalCompletion / MOCK_PROJECTS.length) : 0;
 
-      // Simulate API call with slight delay
-      // console.log(`\nMockDataMode mode enabled - returning mock projects (page ${page}, pageSize ${pageSize})`);
-      return of({
-        projects: paginatedProjects,
-        totalCount: MOCK_PROJECTS.length,
-        stats: {
-          totalActiveProjects,
-          totalAvgCompletion,
-        },
-      }).pipe(delay(3000)); // 3 second delay to see skeleton screens
+      const response = mockSearchResponse<Project, ProjectAggregateStats>(MOCK_PROJECTS, pageIndex, pageSize, {
+        meta: { totalActiveProjects, totalAvgCompletion },
+      });
+
+      return of(response).pipe(delay(3000));
     } else {
-      // console.log(`\nMockDataMode mode disabled - calling real project/search endpoint (page ${page}, pageSize ${pageSize})`);
       const searchParams = {
-        // Optional params:
-        // status: undefined,
-        // priority: undefined,
-        // projectType: undefined,
-        // materialType: undefined,
-        // location: undefined,
-        // searchTerm: undefined,
         pagination: {
           page: page,
           pageSize: pageSize,
@@ -96,17 +119,23 @@ export class DataAccessService {
           sortOrder: 'asc',
         },
       };
-      return this.httpClient.post<any>(`${environment.corsaURI}/project/search`, searchParams).pipe(
+      return this.httpClient.post<ProjectsSearchResponseDto>(`${this.corsaApiUri}/project/search`, searchParams).pipe(
         map((result) => {
-          const pagination = result.pagination;
+          const totalCount = result.pagination.totalCount;
+          const totalPages = pageSize > 0 ? Math.ceil(totalCount / pageSize) : 0;
+          const pageIndex = Math.max(0, page - 1);
           return {
-            projects: result.projects as Project[],
-            totalCount: pagination.totalCount,
-            stats: result.stats || {
-              totalActiveProjects: 0,
-              totalAvgCompletion: 0,
+            data: result.projects,
+            pagination: {
+              pageIndex,
+              pageSize,
+              totalItems: totalCount,
+              totalPages,
+              hasPrevious: pageIndex > 0,
+              hasNext: pageIndex < totalPages - 1,
             },
-          };
+            meta: result.stats || { totalActiveProjects: 0, totalAvgCompletion: 0 },
+          } as SearchResponse<Project, ProjectAggregateStats>;
         })
       );
     }
@@ -217,7 +246,22 @@ export class DataAccessService {
       // console.log('\nMockDataMode mode disabled - calling real create endpoint');
       // console.log('projectData =', projectData);
       // console.log('project =', validProject);
-      return this.httpClient.post<Project>(`${environment.corsaURI}/project`, validProject);
+      return this.httpClient.post<Project>(`${this.corsaApiUri}/project`, validProject);
+    }
+  }
+
+  updateProject(id: string, projectData: Partial<Project>): Observable<Project> {
+    if (this.dataAccessFacade.mockDataMode()) {
+      const updatedProject: Project = {
+        ...projectData,
+        id,
+        lastModifiedAt: new Date(),
+        lastModifiedBy: 'current-user',
+      } as Project;
+      return of(updatedProject).pipe(delay(500));
+    } else {
+      const validProject = this.validateProjectData({ ...projectData });
+      return this.httpClient.patch<Project>(`${this.corsaApiUri}/project/${id}`, validProject);
     }
   }
 
@@ -230,7 +274,7 @@ export class DataAccessService {
     } else {
       // console.log('\nMockDataMode mode disabled - calling real delete endpoint');
       // console.log('project =', project);
-      return this.httpClient.delete<Project>(`${environment.corsaURI}/project/${project.id}`);
+      return this.httpClient.delete<Project>(`${this.corsaApiUri}/project/${project.id}`);
     }
   }
 
@@ -245,7 +289,7 @@ export class DataAccessService {
     delete projectData.locationRegion;
 
     // Ensure all date fields are in ISO 8601 format for API consistency
-    const dateFields: (keyof Project)[] = [
+    const dateFields: ProjectDateField[] = [
       'startDate',
       'endDate',
       'estimatedCompletion',
@@ -262,22 +306,23 @@ export class DataAccessService {
       'createdAt',
       'lastModifiedAt',
     ];
+    const dateProjectData = projectData as Partial<Record<ProjectDateField, string | Date>>;
 
     dateFields.forEach((field) => {
-      const value = projectData[field];
+      const value = dateProjectData[field];
       if (value) {
         // If it's a Date object, convert to ISO string
         if (value instanceof Date) {
-          (projectData[field] as any) = value.toISOString();
+          dateProjectData[field] = value.toISOString();
         }
         // If it's a string, validate and normalize to ISO format
         else if (typeof value === 'string') {
           const parsed = new Date(value);
           if (!isNaN(parsed.getTime())) {
-            (projectData[field] as any) = parsed.toISOString();
+            dateProjectData[field] = parsed.toISOString();
           } else {
             console.warn(`Invalid date value for ${field}:`, value);
-            delete projectData[field];
+            delete dateProjectData[field];
           }
         }
       }

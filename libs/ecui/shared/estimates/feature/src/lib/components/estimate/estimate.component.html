@@ -22,7 +22,6 @@
     </div>
   }
 
-  <!-- <div *ngIf="!deleted && !showManageTotalsPage" class="col row-header h-100" > -->
   <div [ngClass]="[displayingSpreadsheetAndToolbarAndSidePanel ? 'showComponent' : 'hideComponent', 'col', 'row-header', 'h-100']" >
     <div class="row p-2 align-items-center" style="border: 0.5px solid #E2E2E7;">
       <!-- Button is 2/3 of menu width -->
@@ -49,18 +48,7 @@
           >
         </view-manager>
       </div>
-      @if (viewTypeIsEstimateItem) {
-        <div id="add-item-button" class="col-auto pl-3 pr-4">
-          <primary-button
-            text="{{ tl('commands.labels.estimate.AddEstimateItems') }}"
-            title="{{ tl('commands.tooltips.estimate.AddEstimateItems') }}"
-            [rightIcon]="false"
-            [isButtonMedium]="true"
-            height="2.5em"
-            (onButton)="showEstimateAddItemPopup()"
-          ></primary-button>
-        </div>
-      }
+      
       @if (viewTypeIsTotalsPageItem) {
         <div id="totalspage-manage-button" class="col-auto pl-3 pr-4">
           <primary-button
@@ -96,54 +84,85 @@
           </bs-combo-box>
         </div>
       }
-      @for (item of toolbarHelper.items; track item) {
-        <icon-button
-          [icon]="item.icon" [id]="item.id" [title]="item.toolTip" [isSvgIcon]="item.isSvgIcon" [disabled]="item.disabled" [pressed]="item.checked"
-          (onButton)="onToolbarButton(item.id)">
-        </icon-button>
-      }
-      <icon-button
-        [icon]="findState.toggleToolbarItem.icon" [id]="findState.toggleToolbarItem.id" [title]="findState.toggleToolbarItem.toolTip"
-        [disabled]="findState.toggleToolbarItem.disabled"
-        (onButton)="executeCommand(findState.toggleToolbarItem.cmdName)" [pressed]="findState.isPressed(findState.toggleToolbarItem.cmdName)">
-      </icon-button>
-      @if (findState.findIsExpanded) {
-        <div style.margin-right="20px">
-          <text-input
-            #findTextInput
-            [id]="'find-text-input'"
-            [textInput]="findState.findLogic"
-            [placeHolder]="findState.textInputPlaceHolder"
-            [isCssMedium]="true"
-            [inheritBackground]="false"
-            [isCssNoBorder]="false"
-            [dontCompleteWhenLoseFocus]="true"
-            (onKey)="findState.findTextOnKeyDown($event)"
-            (escape)="findState.findTextInputEscaped()"
-            (initialized)="findTextInput.autoFocus(false)"
-            [isBubbleErrorToolTip]="true"
-            [maxLength]="undefined"
-            [restoreFocusOnError]="false"
-            [simulateNextInputControlOnEnter]="false"
-            [escapeKeyReverts]="false"
-            backgroundColor="white"
-            divWidth="300px"
-            leftIcon="search"
-          ></text-input>
-        </div>
-        @for (item of findState.toolbarItems; track item) {
-          <icon-button
-            [isSvgIcon]="item.isSvgIcon" [icon]="item.icon" [id]="item.id" [title]="item.toolTip" [disabled]="item.disabled"
-            (onButton)="executeCommand(item.cmdName)" [pressed]="findState.isPressed(item.cmdName)">
-          </icon-button>
+      <div class="col d-flex flex-row align-items-center toolbar-buttons toolbar-section">
+        <!-- Left toolbar items -->
+        @for (item of toolbarHelper.items; track item.id) {
+          @if (item.isSeparator()) {
+            <div class="toolbar-divider"></div>
+          } @else {
+            <icon-button
+              [icon]="item.icon" [id]="item.id" [title]="item.toolTip" [isSvgIcon]="item.isSvgIcon" [disabled]="item.disabled" [pressed]="item.checked"
+              [pressedIcon]="item.pressedIcon" [useDxTooltip]="true"
+              (onButton)="onToolbarButton(item.id)">
+            </icon-button>
+          }
         }
-      }
-      <div class="row" style="position: absolute; right: 5px;">
+        <!-- Spacer to push right-side icons to the end -->
+        <div class="flex-grow-1"></div>
+        <!-- Right toolbar: search, print, export, settings -->
+         @if (findState.findIsExpanded) {
+          <div class="find-input-wrapper">
+            <text-input
+              #findTextInput
+              [id]="'find-text-input'"
+              [textInput]="findState.findLogic"
+              [isCssMedium]="true"
+              [inheritBackground]="false"
+              [isCssNoBorder]="false"
+              [dontCompleteWhenLoseFocus]="true"
+              (onKey)="findState.findTextOnKeyDown($event)"
+              (escape)="findState.findTextInputEscaped()"
+              (initialized)="findTextInput.autoFocus(false)"
+              [isBubbleErrorToolTip]="true"
+              [restoreFocusOnError]="false"
+              [simulateNextInputControlOnEnter]="false"
+              [escapeKeyReverts]="false"
+              backgroundColor="white"
+              divWidth="300px"
+              leftIcon="search"
+              [leftIconFontSize]="16"
+            ></text-input>
+          </div>
+          @for (item of findState.toolbarItems; track item.id) {
+            <icon-button
+              [isSvgIcon]="item.isSvgIcon" [icon]="item.icon" [id]="item.id" [title]="item.toolTip" [disabled]="item.disabled" [pressedColor]="'#df1010'" [useDxTooltip]="true"
+              (onButton)="executeCommand(item.cmdName)" [pressed]="findState.isPressed(item.cmdName)">
+            </icon-button>
+          }
+          <div class="toolbar-divider"></div>
+        }
         <icon-button
-          [isSvgIcon]="false" [icon]="'settings'" [id]="settings" [title]="tl('settings')" [disabled]="false"
+          [icon]="findState.toggleToolbarItem.icon" [id]="findState.toggleToolbarItem.id" [title]="findState.toggleToolbarItem.toolTip"
+          [disabled]="findState.toggleToolbarItem.disabled" [useDxTooltip]="true"
+          (onButton)="executeCommand(findState.toggleToolbarItem.cmdName)" [pressed]="findState.isPressed(findState.toggleToolbarItem.cmdName)">
+        </icon-button>
+        <div class="toolbar-divider"></div>
+        <icon-button
+          [isSvgIcon]="true" [icon]="'spreadsheet-settings.svg'" [id]="'settings'" [title]="tl('commands.labels.estimate.settings')" [disabled]="false" [useDxTooltip]="true"
           (onButton)="onToolbarButton('settings')" [pressed]="false">
         </icon-button>
+        <div class="toolbar-divider"></div>
+        <icon-button
+          [isSvgIcon]="true" [icon]="'print.svg'" [id]="'print'" [title]="tl('commands.labels.spreadsheetRowCell.PrintView')" [disabled]="false" [useDxTooltip]="true"
+          (onButton)="onToolbarButton('print')" [pressed]="false">
+        </icon-button>
+        <icon-button
+          [isSvgIcon]="true" [icon]="'export.svg'" [id]="'export'" [title]="tl('commands.labels.spreadsheetRowCell.ExportView')" [disabled]="false" [useDxTooltip]="true"
+          (onButton)="onToolbarButton('export')" [pressed]="false">
+        </icon-button>
       </div>
+      @if (viewTypeIsEstimateItem) {
+        <div id="add-item-button" class="col-auto pl-3 pr-4">
+          <primary-button
+            text="{{ tl('commands.labels.estimate.AddEstimateItems') }}"
+            title="{{ tl('commands.tooltips.estimate.AddEstimateItems') }}"
+            [rightIcon]="false"
+            [isButtonMedium]="true"
+            height="2.5em"
+            (onButton)="showEstimateAddItemPopup()"
+          ></primary-button>
+        </div>
+      }
     </div>
 
     <!-- Chip Lists like CL's chip panels. If needed, make it a component -->
@@ -208,7 +227,6 @@
     <!-- calculateHeight sets grid height -->
     <div #gridDiv id="gridDiv" class="row">
       <div class="col h-100" style="overflow-x: auto; overflow-y: hidden;">
-        <!-- [commandExecuter]="commandExecuter" -->
         <twine-spreadsheet
           #spreadsheet
           [customUnitEditor]="customUnitEditor"
@@ -314,6 +332,14 @@
                 }
                 @case ('takeoffCalculator') {
                   <div>
+                    @if (featureTakeoffCalculatorRefactoring()) {
+                      <twineworkspace-takeoff-calculator-new-spreadsheetview
+                        [estimateItem]="takeoffCalculatorEstimateItem"
+                        [containerHeight]="sidePanelHeight()"
+                        [heightWithoutVariables]="370"
+                        [titleHeight]="60"
+                      ></twineworkspace-takeoff-calculator-new-spreadsheetview>
+                    } @else {
                     <twineworkspace-takeoff-calculator
                       #takeoffCalculator
                       [isActive]="!activeSidePanelIsTakeoffCalc"
@@ -334,6 +360,7 @@
                       [enableTakeoff2D]="featureEnableTakeoff2D"
                       (takeoff2DButtonClicked)="navigateToDrawingsPage()"
                     ></twineworkspace-takeoff-calculator>
+                    }
                   </div>
                 }
                 @case ('changeHistory') {
@@ -367,24 +394,17 @@
           </div>
           <div class="col-auto">
             <panel-toolbar
+              id="panelToolbar"
               [sidePanelVisible]="sidePanel.isVisible"
               [items]="panelToolbarHelper.items"
               [expandCollapseTitles]="expandCollapseTitles"
+              [useDxTooltip]="true"
+              [tooltipPosition]="'left'"
               (itemClicked)="onPanelTooblarItem($event)"
             ></panel-toolbar>
           </div>
         </div>
       }
-      <!-- <div *ngIf="estimateWbsHierarchyId" class="col h-100 wbs-popup">
-      <twineworkspace-wbs
-        [wbsHierarchyId]="estimateWbsHierarchyId"
-        [wbsCreateCaller]="wbsCreateCaller"
-        [estimateDataAccess]="estimateDataAccess"
-        (close)="onCloseWbsItemsTable($event)"
-        >
-        Loading WBS...
-      </twineworkspace-wbs>
-    </div> -->
   </div>
 
   <statusbar [columnInfos]="statusbarEntries" [entryTextGetter]="statusbarEntryTextGetter"></statusbar>

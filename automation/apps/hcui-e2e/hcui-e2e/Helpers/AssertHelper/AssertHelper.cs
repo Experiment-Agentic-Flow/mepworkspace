@@ -25,7 +25,7 @@ namespace hcui_e2e.Helpers.AssertHelper
     private ContentSearchPage _contentSearchPage;
     private DrawingsPage _drawingsPage;
     private EstimatesPage _estimatesPage;
-    private int[] xyCoords = { 0, 0, 500, 0 };
+    private int[] xyCoords = { 0, 0, 560, 0 };
     private ItemsPage _itemsPage;
     private NavigationMenuPage _navigationMenuPage;
     private ProjectFields projectFields = JsonConvert.DeserializeObject<List<ProjectFields>>(File.ReadAllText(@"../../../TestData/ProjectData.json"))[0];
@@ -102,6 +102,11 @@ namespace hcui_e2e.Helpers.AssertHelper
 
       AssertEqual("Drawing", estimateLineItemData.Drawing, _auditTrailPage.ReturnTextForDrawing(lineItemRowIndex));
 
+      if (!string.IsNullOrEmpty(estimateLineItemData.Manufacturer))
+      {
+        AssertEqual("Manufacturer", estimateLineItemData.Manufacturer, _auditTrailPage.ReturnTextForManufacturer(lineItemRowIndex));
+      }
+
       if (scrollRequired)
       {
         _auditTrailPage.ClickScrollBar(index);
@@ -132,12 +137,6 @@ namespace hcui_e2e.Helpers.AssertHelper
       {
         AssertEqual("Area", estimateLineItemData.Area, _auditTrailPage.ReturnTextForArea(lineItemRowIndex));
       }
-
-      if (!string.IsNullOrEmpty(estimateLineItemData.Manufacturer))
-      {
-        AssertEqual("Manufacturer", estimateLineItemData.Manufacturer, _auditTrailPage.ReturnTextForManufacturer(lineItemRowIndex));
-      }
-
       if (companyWBS)
       {
         AssertEqual("WBS", wbsTag, _auditTrailPage.ReturnTextForArea(lineItemRowIndex));

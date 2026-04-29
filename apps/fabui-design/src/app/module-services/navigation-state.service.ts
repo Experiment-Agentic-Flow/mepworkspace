@@ -54,9 +54,17 @@ export class NavigationStateService implements StateService {
           id: 'home',
           text: 'Home',
           link: '/home',
-          icon: 'home.svg',
+          icon: 'home',
           items: [],
           dataProductId: 'home',
+        },
+        {
+          id: 'projects',
+          text: 'Projects',
+          link: '/projects',
+          icon: 'folder_project',
+          items: [],
+          dataProductId: 'projects',
         },
         {
           id: 'workPackages',
@@ -66,22 +74,6 @@ export class NavigationStateService implements StateService {
           items: [],
           dataProductId: 'workPackages',
         },
-        {
-          id: 'projects',
-          text: 'Projects',
-          link: '/projects',
-          icon: 'icon-project.svg',
-          items: [],
-          dataProductId: 'projects',
-        },
-        {
-          id: 'viewer3d',
-          text: '3D Viewer',
-          link: '/viewer-3d',
-          icon: 'cube',
-          items: [],
-          dataProductId: 'viewer3d',
-        },
       ],
       menuBottom: [
         {
@@ -89,16 +81,12 @@ export class NavigationStateService implements StateService {
           text: 'Developer Tools',
           link: undefined, // No direct link when it has sub-items - only expandable
           icon: 'labs.svg',
-          items: [
-            this.settingsMenu(),
-            this.uiComponentsDemo(),
-          ],
+          items: [this.settingsMenu()],
           dataProductId: 'developerTools',
         },
       ],
     };
   }
-
 
   private settingsMenu(): Menu {
     return {

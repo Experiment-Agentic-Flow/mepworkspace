@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { provideZoneChangeDetection } from '@angular/core';
+import { provideZoneChangeDetection, signal } from '@angular/core';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { EquipmenttabComponent } from './equipmenttab.component';
 import { of, ReplaySubject, NEVER } from 'rxjs';
@@ -21,6 +21,7 @@ describe('EquipmenttabComponent', () => {
   beforeEach(() => {
     featureFlagsApi = MockService(FeatureFlagsApi);
     featureFlagsApi.isUkLicenseFlag$ = of(true);
+    featureFlagsApi.getFlagStatus = jest.fn().mockReturnValue(signal(false));
 
     closeoutFacade = MockService(CloseoutFacade);
     closeoutFacade.equipment$ = NEVER;
@@ -51,7 +52,7 @@ describe('EquipmenttabComponent', () => {
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: GridRowManagerService, useValue: gridServiceStub },
         provideTranslocoLocale(),
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -276,7 +277,7 @@ describe('EquipmenttabComponent', () => {
     });
 
     it('should NOT hide `overhead` and `tax` columns for US license', () => {
-      featureFlagsApi.isUkLicenseFlag$ = of(false)
+      featureFlagsApi.isUkLicenseFlag$ = of(false);
 
       const fixture = TestBed.createComponent(EquipmenttabComponent);
       const subject = fixture.componentInstance;

@@ -92,20 +92,20 @@ interface IFabItem {
   fabItemType: 'model' | 'domain' | 'category' | 'assembly' | 'wp' | 'loose' | 'lc';
   id: string;
   name: string;
-  
+
   // Hierarchy
   children?: IFabItem[];
   parent?: IFabItem;
-  
+
   // Assembly-specific
   domain?: DomainType;
-  itemIds?: string[];        // Element IDs in assembly
+  itemIds?: string[]; // Element IDs in assembly
   assemblyColor?: string;
   fabDataAssembly?: {
     ready: boolean;
     assemblyStatus?: AssemblyStatusType;
   };
-  
+
   // Metadata
   workPackageId?: string;
   totalWeight?: number;
@@ -124,7 +124,7 @@ enum AssemblyStatusType {
   Fabricated = 'Fabricated',
   Shipped = 'Shipped',
   Installed = 'Installed',
-  Mixed = 'Mixed'
+  Mixed = 'Mixed',
 }
 ```
 
@@ -136,20 +136,20 @@ The main API for components to interact with assembly state.
 
 ```typescript
 // Observables
-facade.allAssemblies$         // All assemblies
-facade.activeAssembly$        // Currently active assembly
-facade.selectedElementIds$ // Selected elements
-facade.currentPreview$     // Preview of pending assembly
-facade.loading$            // Loading state
+facade.allAssemblies$; // All assemblies
+facade.activeAssembly$; // Currently active assembly
+facade.selectedElementIds$; // Selected elements
+facade.currentPreview$; // Preview of pending assembly
+facade.loading$; // Loading state
 
 // Actions
-facade.loadAssemblyData(modelId)
-facade.createAssembly(request)
-facade.updateAssembly(request)
-facade.deleteAssembly(assemblyId)
-facade.setSelectedElements(elementIds)
-facade.highlightAssembly(assemblyId, color)
-facade.isolateAssembly(assemblyId)
+facade.loadAssemblyData(modelId);
+facade.createAssembly(request);
+facade.updateAssembly(request);
+facade.deleteAssembly(assemblyId);
+facade.setSelectedElements(elementIds);
+facade.highlightAssembly(assemblyId, color);
+facade.isolateAssembly(assemblyId);
 ```
 
 ### AssemblyCreationService
@@ -188,12 +188,14 @@ analyzeRuns(parts: PartInfo[]): RunAnalysisResult {
 ```
 
 **Supported Part Types:**
+
 - straight, transition, elbow, tee, wye, cross
 - takeoff, union, cap, flange, valve
 - Cable tray components
 - Hangers and supports
 
 **Algorithm:**
+
 1. Convert parts to RunPartInfo with connection data
 2. Group elements by connectivity (traverse connections)
 3. Identify main runs vs branches (parallel/perpendicular analysis)
@@ -233,11 +235,11 @@ zoomToAssembly(assembly)
 Precision-aware mathematical operations:
 
 ```typescript
-BaseMath.isEquals(a, b, digits)      // Equality within precision
-BaseMath.round(value, digits)        // Round to decimal places
-BaseMath.convertDegreesToRadians(deg)
-BaseMath.convertInchesToMM(inches)
-BaseMath.convertMMToFeet(mm)
+BaseMath.isEquals(a, b, digits); // Equality within precision
+BaseMath.round(value, digits); // Round to decimal places
+BaseMath.convertDegreesToRadians(deg);
+BaseMath.convertInchesToMM(inches);
+BaseMath.convertMMToFeet(mm);
 ```
 
 ### AlgXYZ
@@ -245,16 +247,16 @@ BaseMath.convertMMToFeet(mm)
 3D vector algebra operations:
 
 ```typescript
-AlgXYZ.getLength(vector)                    // Magnitude
-AlgXYZ.normalize(vector)                    // Unit vector
-AlgXYZ.crossProduct(v1, v2)                 // Cross product
-AlgXYZ.dotProduct(v1, v2)                   // Dot product
-AlgXYZ.getAngle(v1, v2)                     // Angle between vectors
-AlgXYZ.distanceTo(from, to)                 // Distance
-AlgXYZ.isParallel(v1, v2)                   // Parallelism check
-AlgXYZ.isPerpendicular(v1, v2)              // Perpendicularity check
-AlgXYZ.transformBy(point, matrix)           // Matrix transformation
-AlgXYZ.intersectWithPlane(point, dir, plane) // Ray-plane intersection
+AlgXYZ.getLength(vector); // Magnitude
+AlgXYZ.normalize(vector); // Unit vector
+AlgXYZ.crossProduct(v1, v2); // Cross product
+AlgXYZ.dotProduct(v1, v2); // Dot product
+AlgXYZ.getAngle(v1, v2); // Angle between vectors
+AlgXYZ.distanceTo(from, to); // Distance
+AlgXYZ.isParallel(v1, v2); // Parallelism check
+AlgXYZ.isPerpendicular(v1, v2); // Perpendicularity check
+AlgXYZ.transformBy(point, matrix); // Matrix transformation
+AlgXYZ.intersectWithPlane(point, dir, plane); // Ray-plane intersection
 ```
 
 ### Other Geometry Classes
@@ -271,7 +273,7 @@ AlgXYZ.intersectWithPlane(point, dir, plane) // Ray-plane intersection
 // In a component
 constructor() {
   private assemblyFacade = inject(AssemblyFacade);
-  
+
   // Subscribe to state
   this.assemblyFacade.selectedElementCount$
     .pipe(takeUntilDestroyed())
@@ -301,7 +303,7 @@ onCreateClick() {
     domain: DomainType.Pipe,
     workPackageId: 'wp-456'
   };
-  
+
   this.assemblyFacade.createAssembly(request);
 }
 ```
@@ -356,23 +358,23 @@ onGetSuggestionsClick() {
 ```typescript
 describe('AssemblyCreationService', () => {
   let service: AssemblyCreationService;
-  
+
   beforeEach(() => {
     service = TestBed.inject(AssemblyCreationService);
   });
-  
+
   it('should generate preview', () => {
     const elements = [mockElement1, mockElement2];
     const preview = service.generatePreview(elements, DomainType.Pipe);
-    
+
     expect(preview.elementCount).toBe(2);
     expect(preview.suggestedName).toContain('PIPE-');
   });
-  
+
   it('should validate assembly creation', () => {
     const request = { name: 'TEST-001', elementIds: ['e1'], ... };
     const result = service.validateAssemblyCreation(request, [], [mockElement]);
-    
+
     expect(result.valid).toBe(true);
     expect(result.errors).toHaveLength(0);
   });
@@ -385,21 +387,21 @@ describe('AssemblyCreationService', () => {
 describe('Assembly Creation Flow', () => {
   let facade: AssemblyFacade;
   let store: MockStore;
-  
+
   beforeEach(() => {
     store = TestBed.inject(MockStore);
     facade = TestBed.inject(AssemblyFacade);
   });
-  
+
   it('should create assembly from selection', (done) => {
     facade.setSelectedElements(['e1', 'e2']);
     facade.createAssembly({
       name: 'TEST-001',
       elementIds: ['e1', 'e2'],
       modelId: 'm1',
-      domain: DomainType.Pipe
+      domain: DomainType.Pipe,
     });
-    
+
     facade.createAssemblySuccess$.subscribe(() => {
       done();
     });
@@ -417,6 +419,7 @@ describe('Assembly Creation Flow', () => {
 ## Future Enhancements
 
 ### Phase 2 - Markup & Dimensions
+
 - Port `MarkupAssemblyBuilder` from C2F
 - Add dimension lines in 3D viewer
 - Piece numbering display
@@ -424,12 +427,14 @@ describe('Assembly Creation Flow', () => {
 - QA/QC annotations
 
 ### Phase 3 - Data Persistence
+
 - Connect to Corsa backend API
 - Store assemblys as Trimble Connect property sets
 - Sync with work packages
 - Export to fabrication systems
 
 ### Phase 4 - Advanced Features
+
 - Assembly splitting/merging
 - Collision detection
 - Weight/material calculations
@@ -441,16 +446,19 @@ describe('Assembly Creation Flow', () => {
 ### Common Issues
 
 **Selection not updating:**
+
 - Verify `ViewerIntegrationService.setViewerInstance()` was called
 - Check viewer event listeners are properly attached
 - Look for errors in browser console
 
 **Assemblies not displaying:**
+
 - Ensure `AssemblyEffects` is registered in module providers
 - Check state in Redux DevTools
 - Verify `assemblyReducer` is added to store
 
 **Geometry calculations incorrect:**
+
 - Check unit system (imperial vs metric)
 - Verify precision settings in `BaseMath`
 - Review bounding box calculations
@@ -466,14 +474,15 @@ export const environment = {
   debug: {
     assemblyCreation: true,
     viewerIntegration: true,
-    runBuilder: true
-  }
+    runBuilder: true,
+  },
 };
 ```
 
 ## Credits
 
 This implementation adapts proven patterns from:
+
 - **Connect2Fab** (Trimble) - Core assembly management concepts
 - **Mike Warden** - NgRx Facade pattern
 - **Corsa Team** - Viewer integration and UI patterns
@@ -481,4 +490,3 @@ This implementation adapts proven patterns from:
 ## License
 
 Copyright © Trimble Inc. All rights reserved.
-

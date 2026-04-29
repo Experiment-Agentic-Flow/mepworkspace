@@ -367,5 +367,5 @@ this.http.get('/api/estimates'); // Returns all; filter in UI
 ## Related References
 
 - `.github/instructions/security.instructions.md` – Detailed security reference
-- `.github/instructions/workspace-context.instructions.md` – Monorepo structure
+- `.github/copilot-instructions.md` – Monorepo structure and conventions
 - OWASP Top 10: https://owasp.org/www-project-top-ten/

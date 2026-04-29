@@ -4,10 +4,10 @@ import { TranslocoService } from '@jsverse/transloco';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { createColumnOptions, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
-  CostCategory,
+  CostGroupType,
   AllocationStatus,
   CostCategoryFilterOption,
-  AllocationStatusFilterOption
+  AllocationStatusFilterOption,
 } from '@hcworkspace/hcui/closeout/model';
 
 @Injectable()
@@ -26,36 +26,54 @@ export class CostAllocationGridColumnDefinition {
   }
 
   private setupSubscriptions(): void {
-    this.translocoService.langChanges$
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => {
-        this.updateTranslations();
-      });
+    this.translocoService.langChanges$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.updateTranslations();
+    });
 
-    this.hcuiEstimatesApi.currencySymbol$
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((symbol) => {
-        this.currencySymbol = symbol;
-      });
+    this.hcuiEstimatesApi.currencySymbol$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((symbol) => {
+      this.currencySymbol = symbol;
+    });
   }
 
   private updateTranslations(): void {
     const scope = 'closeoutFeature';
 
     this.costCategoryFilterOptions = [
-      { value: CostCategory.All, text: this.translocoService.translate(`${scope}.costAllocationGrid.filters.all`) },
-      { value: CostCategory.IndirectLabor, text: this.translocoService.translate(`${scope}.costAllocationGrid.costCategories.indirectLabor`) },
-      { value: CostCategory.Overhead, text: this.translocoService.translate(`${scope}.costAllocationGrid.costCategories.overhead`) },
-      { value: CostCategory.Prelims, text: this.translocoService.translate(`${scope}.costAllocationGrid.costCategories.prelims`) },
-      { value: CostCategory.Quotes, text: this.translocoService.translate(`${scope}.costAllocationGrid.costCategories.quotes`) },
-      { value: CostCategory.SubContractor, text: this.translocoService.translate(`${scope}.costAllocationGrid.costCategories.subContractors`) }
+      {
+        value: CostGroupType.IndirectLabor,
+        text: this.translocoService.translate(`${scope}.costAllocationGrid.costCategories.indirectLabor`),
+      },
+      {
+        value: CostGroupType.Overhead,
+        text: this.translocoService.translate(`${scope}.costAllocationGrid.costCategories.overhead`),
+      },
+      {
+        value: CostGroupType.Prelims,
+        text: this.translocoService.translate(`${scope}.costAllocationGrid.costCategories.prelims`),
+      },
+      {
+        value: CostGroupType.Quotes,
+        text: this.translocoService.translate(`${scope}.costAllocationGrid.costCategories.quotes`),
+      },
+      {
+        value: CostGroupType.SubContractor,
+        text: this.translocoService.translate(`${scope}.costAllocationGrid.costCategories.subContractors`),
+      },
     ];
 
     this.allocationStatusFilterOptions = [
-      { value: AllocationStatus.All, text: this.translocoService.translate(`${scope}.costAllocationGrid.filters.all`) },
-      { value: AllocationStatus.Allocated, text: this.translocoService.translate(`${scope}.costAllocationGrid.filters.allocated`) },
-      { value: AllocationStatus.PartlyAllocated, text: this.translocoService.translate(`${scope}.costAllocationGrid.filters.partlyAllocated`) },
-      { value: AllocationStatus.NotAllocated, text: this.translocoService.translate(`${scope}.costAllocationGrid.filters.notAllocated`) }
+      {
+        value: AllocationStatus.Allocated,
+        text: this.translocoService.translate(`${scope}.costAllocationGrid.filters.allocated`),
+      },
+      {
+        value: AllocationStatus.PartlyAllocated,
+        text: this.translocoService.translate(`${scope}.costAllocationGrid.filters.partlyAllocated`),
+      },
+      {
+        value: AllocationStatus.NotAllocated,
+        text: this.translocoService.translate(`${scope}.costAllocationGrid.filters.notAllocated`),
+      },
     ];
   }
 
@@ -65,7 +83,7 @@ export class CostAllocationGridColumnDefinition {
       this.getDescriptionColumn(),
       this.getCostCategoryColumn(),
       this.getCostColumn(),
-      ...this.getWbsColumns()
+      ...this.getWbsColumns(),
     ];
 
     return columns;
@@ -74,9 +92,11 @@ export class CostAllocationGridColumnDefinition {
   private getSelectionColumn(): MEPColumnOptions {
     return {
       type: 'selection',
-      width: 50,
+      width: 40,
       allowFiltering: false,
-      allowSorting: false
+      allowSorting: false,
+      allowResizing: false,
+      allowReordering: false,
     } as MEPColumnOptions;
   }
 
@@ -86,13 +106,13 @@ export class CostAllocationGridColumnDefinition {
       caption: this.translocoService.translate('closeoutFeature.costAllocationGrid.columns.description'),
       dataType: 'string',
       allowSorting: true,
-      allowFiltering: true
+      allowFiltering: true,
     });
   }
 
   private getCostCategoryColumn(): MEPColumnOptions {
     return createColumnOptions({
-      dataField: 'costCategory',
+      dataField: 'costGroupName',
       caption: this.translocoService.translate('closeoutFeature.costAllocationGrid.columns.costCategory'),
       dataType: 'string',
       allowSorting: true,
@@ -100,8 +120,8 @@ export class CostAllocationGridColumnDefinition {
       lookup: {
         dataSource: this.costCategoryFilterOptions,
         valueExpr: 'value',
-        displayExpr: 'text'
-      }
+        displayExpr: 'text',
+      },
     });
   }
 
@@ -114,10 +134,10 @@ export class CostAllocationGridColumnDefinition {
       alignment: 'right',
       format: {
         type: 'fixedPoint',
-        precision: 2
+        precision: 2,
       },
       allowSorting: true,
-      allowFiltering: true
+      allowFiltering: true,
     });
   }
 
@@ -140,8 +160,8 @@ export class CostAllocationGridColumnDefinition {
           lookup: {
             dataSource: this.allocationStatusFilterOptions,
             valueExpr: 'value',
-            displayExpr: 'text'
-          }
+            displayExpr: 'text',
+          },
         });
         return { ...columnOptions, cellTemplate: 'allocationStatusChipTemplate' };
       });

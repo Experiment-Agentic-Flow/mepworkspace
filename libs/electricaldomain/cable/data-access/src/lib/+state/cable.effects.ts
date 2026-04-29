@@ -26,22 +26,6 @@ export class CableEffects {
   private applyService = inject(ApplyStateService);
   private uiConfigReaderService = inject(UiConfigReaderService);
 
-getBulkCables$ = createEffect(() =>
-  this.actions$.pipe(
-    ofType(CableActions.getBulkCables),
-    switchMap(
-      action => {
-        return this.cableService$.getBulkCables(action.projectId).pipe(
-          map(
-            (response: CableEntity[]) => CableActions.getBulkCablesSuccess({ cables: response })
-          ),
-          catchError((error) => of(CableActions.getBulkCablesFailure({ error })))
-        );
-      }
-    )
-  )
-);
-
 getCableOptions$ = createEffect(() =>
 this.actions$.pipe(
   ofType(CableActions.getCableOptions),

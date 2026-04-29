@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { TRANSLOCO_SCOPE, ProviderScope } from '@jsverse/transloco';
-import { BreadcrumbData } from '@hcworkspace/hcui/shared/ui';
+import { BreadcrumbData } from '@hcworkspace/shared/user-interface/breadcrumb-data';
 import { HcuiWbsFeatureModule, companyWbsRoutes, estimateWbsRoutes } from './hcui-wbs-feature.module';
 import { provideMockStore } from '@ngrx/store/testing';
 

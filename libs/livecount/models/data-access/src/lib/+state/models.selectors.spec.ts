@@ -1,7 +1,6 @@
 import { cloneDeep } from 'lodash';
 import { MODELS_FEATURE_KEY, ModelsState, initialState } from './models.reducer';
 import { ModelsQuery } from './models.selectors';
-import { PropertyType } from '@hcworkspace/livecount/models/model';
 
 describe('models selectors', () => {
   let modelsState: ModelsState;
@@ -18,51 +17,36 @@ describe('models selectors', () => {
     modelsState.modelsList = [
       {
         id: 'id1',
-        name: '3DModel1',
-        thumbnailPath: 'model1.png',
-        status: '1',
-        createdDate: '21/06/23',
         estimateId: 'estimateid',
-        connectFileId: 'connectFileId',
+        customerId: 'CustomerId',
+        status: '1',
         groupingDefinition: [],
         selectedItemTypes: [],
         activeProperties: [],
-        customerId: 'CustomerId',
-        projectId: 'ProjectId',
-        versionId: '1',
-        isModelConverted: false,
+        activeVersion: { connectFileId: 'connectFileId', connectVersionId: '1', name: '3DModel1', versionNumber: 1, isModelConverted: false, uploadedAt: '21/06/23', thumbnailPath: 'model1.png' },
+        versions: [],
       },
       {
         id: 'id2',
-        name: '3DModel2',
-        thumbnailPath: 'model2.png',
-        status: '2',
-        createdDate: '21/06/23',
         estimateId: 'estimateid',
-        connectFileId: 'connectFileId',
+        customerId: 'CustomerId',
+        status: '2',
         groupingDefinition: [],
         selectedItemTypes: [],
         activeProperties: [],
-        customerId: 'CustomerId',
-        projectId: 'ProjectId',
-        versionId: '1',
-        isModelConverted: false,
+        activeVersion: { connectFileId: 'connectFileId', connectVersionId: '1', name: '3DModel2', versionNumber: 1, isModelConverted: false, uploadedAt: '21/06/23', thumbnailPath: 'model2.png' },
+        versions: [],
       },
       {
         id: 'id3',
-        name: '3DModel3',
-        thumbnailPath: 'model3.png',
-        status: '0',
-        createdDate: '21/06/23',
         estimateId: 'estimateid',
-        connectFileId: 'connectFileId',
+        customerId: 'CustomerId',
+        status: '0',
         groupingDefinition: [],
         selectedItemTypes: [],
         activeProperties: [],
-        customerId: 'CustomerId',
-        projectId: 'ProjectId',
-        versionId: '1',
-        isModelConverted: false,
+        activeVersion: { connectFileId: 'connectFileId', connectVersionId: '1', name: '3DModel3', versionNumber: 1, isModelConverted: false, uploadedAt: '21/06/23', thumbnailPath: 'model3.png' },
+        versions: [],
       },
     ];
     const results = ModelsQuery.getAllModels(storeState);
@@ -92,69 +76,6 @@ describe('models selectors', () => {
   it('getIsModelsOperationInProgress() should return the isModelsOperationInProgress', () => {
     modelsState.isModelsOperationInProgress = true;
     const results = ModelsQuery.getIsModelsOperationInProgress(storeState);
-    expect(results).toBe(true);
-  });
-  it('getModel3DProperties() should return the model3DProperties', () => {
-    modelsState.properties = [
-      { id: 'Class,Tekla Common', name: 'Class', setName: 'Tekla Common', type: PropertyType.StringValue },
-      { id: 'Weight,Tekla Quantity', name: 'Weight', setName: 'Tekla Quantity', type: PropertyType.IntValue },
-    ];
-    const results = ModelsQuery.getModel3DProperties(storeState);
-    expect(results).toEqual(modelsState.properties);
-  });
-  it('getTemplates() should return the list of templates', () => {
-    modelsState.templates = [
-      {
-        id: 'templateId1',
-        name: 'templateName1',
-        itemTypes: ['wall'],
-        modelProperties: [
-          'Assembly Code,Identity Data',
-          'NetSurfaceArea,Trimble Connect Quantity Data',
-          'NetVolume,Trimble Connect Quantity Data',
-        ],
-        quantityMappings: [
-          {
-            quantityName: 'Net Volume' as any,
-            mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
-          },
-          {
-            quantityName: 'Bottom Surface Area',
-            mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
-          },
-        ],
-        groupProperties: ['Assembly Code,Identity Data'],
-      },
-      {
-        id: 'templateId2',
-        name: 'templateName2',
-        itemTypes: ['floor'],
-        modelProperties: [
-          'Assembly Code,Identity Data',
-          'NetSurfaceArea,Trimble Connect Quantity Data',
-          'NetVolume,Trimble Connect Quantity Data',
-        ],
-        quantityMappings: [
-          {
-            quantityName: 'Net Volume',
-            mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
-          },
-          {
-            quantityName: 'Bottom Surface Area',
-            mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
-          },
-        ],
-        groupProperties: ['Assembly Code,Identity Data'],
-      },
-    ];
-    const results = ModelsQuery.getTemplates(storeState);
-    expect(results.length).toBe(2);
-    expect(results).toEqual(modelsState.templates);
-  });
-
-  it('getTemplatesLoaded() should return the templates load status', () => {
-    modelsState.templatesLoaded = true;
-    const results = ModelsQuery.getTemplatesLoaded(storeState);
     expect(results).toBe(true);
   });
 

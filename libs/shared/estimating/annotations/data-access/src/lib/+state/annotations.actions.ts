@@ -221,27 +221,6 @@ export const setAnnotationsVisibilityByGroupIdsSuccess = createAction(
 
 export const setAnnotationsVisibilityByGroupIdsError = createAction('[Annotations] Set Visibility By Group Ids Error');
 
-export const automaticallyAlignDrawings = createAction(
-  '[Annotations] Automatic Align Drawings',
-  (
-    image1Url: string,
-    image2Url: string,
-    features: number,
-    percent: number,
-    baseMatrix: string = null,
-    rotation: number = 0
-  ) => ({ image1Url, image2Url, features, percent, baseMatrix, rotation })
-);
-
-export const automaticallyAlignDrawingsSuccess = createAction(
-  '[Annotations] Automatic Align Drawings Success',
-  (matrix: Array<number>) => ({ matrix })
-);
-
-export const automaticallyAlignDrawingsError = createAction('[Annotations] Automatic Align Drawings Error');
-
-export const resetDrawingCompareMatrix = createAction('[Annotations] Reset Drawing Compare Matrix');
-
 export const linkAnnotationGroup = createAction(
   '[Annotations] Link Annotation Group',
   (payload: { groupId: string; takeoffId: string }) => payload
@@ -316,18 +295,6 @@ export const updateAnnotationBaseFilters = createAction(
   '[Annotations] Update Annotation Base Filters',
   (baseFilters: AnnotationFilterState) => ({ baseFilters })
 );
-
-export const manuallyAlignDrawings = createAction(
-  '[Annotations] Manual Align Drawings',
-  (drawingPoints: Array<{ key: string; value: number }>) => ({ drawingPoints })
-);
-
-export const manuallyAlignDrawingsSuccess = createAction(
-  '[Annotations] Manual Align Drawings Success',
-  (matrix: Array<number>) => ({ matrix })
-);
-
-export const manuallyAlignDrawingsError = createAction('[Annotations] Manual Align Drawings Error');
 
 export const updateCurrentAdderOrElevationValue = createAction(
   '[Annotations] Update Current Adder and Elevation Value',
@@ -414,13 +381,6 @@ const allAnnotationActions = union({
   setAnnotationsVisibilityByGroupIds,
   setAnnotationsVisibilityByGroupIdsSuccess,
   setAnnotationsVisibilityByGroupIdsError,
-  manuallyAlignDrawings,
-  manuallyAlignDrawingsSuccess,
-  manuallyAlignDrawingsError,
-  resetDrawingCompareMatrix,
-  automaticallyAlignDrawings,
-  automaticallyAlignDrawingsSuccess,
-  automaticallyAlignDrawingsError,
   linkAnnotationGroup,
   unlinkTakeoffs,
   unlinkTakeoffsSuccess,

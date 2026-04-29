@@ -106,8 +106,8 @@ namespace MEP.automation.core.SauceLabs
     /// Reports the test result to Sauce Labs dashboard.
     /// Should be called in AfterScenario hook.
     /// </summary>
-  
-    public static void ReportResultToSauceLabs(IWebDriver webDriver, bool isPassed)
+
+    public static void ReportResultToSauceLabs(IWebDriver webDriver, bool isPassed, string errorMessage = null)
     {
       if (webDriver is RemoteWebDriver remoteDriver)
       {
@@ -115,13 +115,19 @@ namespace MEP.automation.core.SauceLabs
         {
           var jsExecutor = (IJavaScriptExecutor)remoteDriver;
           jsExecutor.ExecuteScript($"sauce:job-result={((isPassed ? "passed" : "failed"))}");
+
+          // Attach the error so it's visible in Sauce Labs → DOMO
+          if (!isPassed && !string.IsNullOrEmpty(errorMessage))
+          {
+            var sanitized = errorMessage.Replace("'", "\\'").Replace("\n", " ").Replace("\r", "");
+            if (sanitized.Length > 500) sanitized = sanitized.Substring(0, 500);
+            jsExecutor.ExecuteScript($"sauce:context=ERROR: {sanitized}");
+          }
         }
         catch (Exception)
         {
-          // Suppress exceptions during result reporting
-          // This is non-critical and should not fail the test
         }
       }
     }
   }
-}
+  }

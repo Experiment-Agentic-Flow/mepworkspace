@@ -7,5 +7,6 @@ export enum TakeoffContainerType {
   Assemblies = 'Assemblies',
   EstimateAssemblies = 'EstimateAssemblies',
   Recommended = 'Recommended',
-  Designations = 'Designations'
+  Designations = 'Designations',
+  Specialized = 'Specialized'
 }

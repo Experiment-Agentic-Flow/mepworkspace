@@ -23,7 +23,8 @@
         "jestConfig": "libs/hcui/closeout/feature/jest.config.ts",
         "stylePreprocessorOptions": {
           "includePaths": ["apps/hcui/src/styles", "trimbleThemes"]
-        }
+        },
+        "tsConfig": "libs/hcui/closeout/feature/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/hcui-closeout-feature"]
     }

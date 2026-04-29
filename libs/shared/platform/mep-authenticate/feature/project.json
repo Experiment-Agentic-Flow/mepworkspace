@@ -17,14 +17,16 @@
         "lintFilePatterns": [
           "libs/shared/platform/mep-authenticate/feature/**/*.ts",
           "libs/shared/platform/mep-authenticate/feature/**/*.html"
-        ]
+        ],
+        "tsConfig": "libs/shared/platform/mep-authenticate/feature/tsconfig.spec.json"
       }
     },
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
         "main": "libs/shared/platform/mep-authenticate/feature/src/test.ts",
-        "jestConfig": "libs/shared/platform/mep-authenticate/feature/jest.config.ts"
+        "jestConfig": "libs/shared/platform/mep-authenticate/feature/jest.config.ts",
+        "tsConfig": "libs/shared/platform/mep-authenticate/feature/tsconfig.spec.json"
       },
       "codeCoverageExclude": [],
       "stylePreprocessorOptions": {

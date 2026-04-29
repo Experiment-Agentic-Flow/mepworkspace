@@ -11,7 +11,7 @@ import {
   mapToConnectFileOrFolderItems,
 } from '@hcworkspace/shared/platform/project-files/util';
 import { projectsQuery } from '@hcworkspace/shared/platform/projects/data-access';
-import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { Project } from '@hcworkspace/shared/platform/projects/model';
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { FSObject } from 'trimble-connect-sdk';
 import { DRAWINGS_FEATURE_KEY, DrawingsState } from './drawings.reducer';
@@ -133,11 +133,7 @@ const getCurrentDrawingsSelection = createSelector(getDrawingsState, (state) => 
 
 const getIsAutoRenameEnabled = createSelector(getDrawingsState, (state) => state.isAutoRenameEnabled);
 
-const getDrawingsFilesAndFolders = (
-  filesAndFolders: FSObject[],
-  selectedProject: ProjectResponse,
-  allDrawings: Drawing[]
-) => {
+const getDrawingsFilesAndFolders = (filesAndFolders: FSObject[], selectedProject: Project, allDrawings: Drawing[]) => {
   const drawingsConnectFileIds = allDrawings.map((drawing) => drawing.connectFileId).filter(Boolean);
   const drawingsFilesOrFolders: ConnectFileOrFolderItem[] = mapToConnectFileOrFolderItems(
     filesAndFolders,

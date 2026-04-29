@@ -45,6 +45,7 @@ describe('UpdateAssemblyHelperService', () => {
     request = {
       transactionId: '123',
       name: 'Update Assembly Test',
+      key: 'assembly-key-123',
       assemblyId: 'assembly-123',
       assemblyType: AssemblyType.LengthAndCount,
       assemblyItems: [
@@ -210,7 +211,7 @@ describe('UpdateAssemblyHelperService', () => {
         },
         laborType: LaborUnits.TrimbleLabor,
         laborOrigin: LaborOrigin.CompanyDefined,
-        priceOrigin: PriceOrigin.CompanyDefined,
+        priceOrigin: PriceOrigin.CompanyPriced,
         discountMultiplier: 1,
       },
       {
@@ -239,7 +240,7 @@ describe('UpdateAssemblyHelperService', () => {
         },
         laborType: LaborUnits.TrimbleLabor,
         laborOrigin: LaborOrigin.CompanyDefined,
-        priceOrigin: PriceOrigin.CompanyDefined,
+        priceOrigin: PriceOrigin.CompanyPriced,
         discountMultiplier: 1,
       },
       {
@@ -270,7 +271,7 @@ describe('UpdateAssemblyHelperService', () => {
         },
         laborType: LaborUnits.TrimbleLabor,
         laborOrigin: LaborOrigin.CompanyDefined,
-        priceOrigin: PriceOrigin.CompanyDefined,
+        priceOrigin: PriceOrigin.CompanyPriced,
         discountMultiplier: 1,
       },
     ];
@@ -323,6 +324,10 @@ describe('UpdateAssemblyHelperService', () => {
 
     it('should create update assembly request with the transaction ID', () => {
       expect(updateAssemblyRequest.transactionId).toEqual('123');
+    });
+
+    it('should create update assembly request with the key', () => {
+      expect(updateAssemblyRequest.key).toEqual('assembly-key-123');
     });
 
     it('should create update assembly request with the selected list ID', () => {
@@ -389,6 +394,10 @@ describe('UpdateAssemblyHelperService', () => {
       expect(updateAssemblyRequest.estimateId).toEqual('estimateId');
     });
 
+    it('should create update assembly request with the key', () => {
+      expect(updateAssemblyRequest.key).toEqual('assembly-key-123');
+    });
+
     it('should create update assembly request with the transaction ID', () => {
       expect(updateAssemblyRequest.transactionId).toEqual('123');
     });
@@ -437,7 +446,7 @@ describe('UpdateAssemblyHelperService', () => {
           discountMultiplier: 1,
           sizeString: 'No Size',
           installationType: 'installation-type-4',
-          priceOrigin: PriceOrigin.CompanyDefined,
+          priceOrigin: PriceOrigin.CompanyPriced,
           laborType: LaborUnits.TrimbleLabor,
           laborOrigin: LaborOrigin.CompanyDefined,
           itemType: 'product-class-4',
@@ -519,7 +528,7 @@ describe('UpdateAssemblyHelperService', () => {
           discountMultiplier: 1,
           sizeString: 'size-1',
           installationType: 'installation-type-1',
-          priceOrigin: PriceOrigin.CompanyDefined,
+          priceOrigin: PriceOrigin.CompanyPriced,
           laborType: LaborUnits.TrimbleLabor,
           laborOrigin: LaborOrigin.CompanyDefined,
           itemType: 'product-class-1',

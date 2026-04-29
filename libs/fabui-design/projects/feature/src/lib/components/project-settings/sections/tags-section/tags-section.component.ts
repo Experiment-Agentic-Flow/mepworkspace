@@ -1,16 +1,43 @@
-import { Component, computed, HostListener, ElementRef, inject, input, output, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  HostListener,
+  ElementRef,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ModusWcTextInputComponent, ModusWcChipComponent, ModusWcIconComponent, ModusWcInputLabelComponent } from '@hcworkspace/fabui-design/ui-components';
+import {
+  ModusWcTextInputComponent,
+  ModusWcChipComponent,
+  ModusWcIconComponent,
+  ModusWcInputLabelComponent,
+} from '@hcworkspace/fabui-design/ui-components';
+import { extractModusValue } from '@hcworkspace/fabui-design/shared/util';
+import { PROJECT_MAX_TAG_LENGTH, PROJECT_MAX_TAGS } from '../../../../constants/project-tag-limits';
 
 @Component({
   selector: 'fabui-tags-section',
   standalone: true,
-  imports: [CommonModule, ModusWcTextInputComponent, ModusWcChipComponent, ModusWcIconComponent, ModusWcInputLabelComponent],
+  imports: [
+    CommonModule,
+    ModusWcTextInputComponent,
+    ModusWcChipComponent,
+    ModusWcIconComponent,
+    ModusWcInputLabelComponent,
+  ],
   templateUrl: './tags-section.component.html',
   styleUrl: '../../project-settings.component.scss', // Shared stylesheet
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TagsSectionComponent {
   private elementRef = inject(ElementRef);
+
+  readonly MAX_TAGS = PROJECT_MAX_TAGS;
+  readonly MAX_TAG_LENGTH = PROJECT_MAX_TAG_LENGTH;
 
   // Inputs from parent
   readonly projectTags = input.required<string[]>();
@@ -35,6 +62,7 @@ export class TagsSectionComponent {
   readonly highlightedSuggestionIndex = input<number>(0);
   readonly newTagInput = input<string>('');
   readonly showDropdown = signal(false);
+  readonly tagInputFocused = signal(false);
 
   // Computed filtered tags
   readonly filteredAvailableTags = computed(() => {
@@ -42,10 +70,7 @@ export class TagsSectionComponent {
     if (!query) return [];
     const available = this.availableTags();
     const currentTags = this.projectTags();
-    return available.filter(
-      (tag) =>
-        tag.toLowerCase().includes(query) && !currentTags.includes(tag)
-    ).slice(0, 10);
+    return available.filter((tag) => tag.toLowerCase().includes(query) && !currentTags.includes(tag)).slice(0, 10);
   });
 
   readonly tagExistsInAvailable = computed(() => {
@@ -61,6 +86,20 @@ export class TagsSectionComponent {
     return this.projectTags().some((tag) => tag.toLowerCase() === query);
   });
 
+  readonly tagCount = computed(() => this.projectTags().length);
+
+  readonly isAtMaxTags = computed(() => this.projectTags().length >= PROJECT_MAX_TAGS);
+
+  readonly tagInputPlaceholder = computed(() =>
+    this.isAtMaxTags()
+      ? 'Maximum tags reached. Remove a tag to add another.'
+      : 'Type a tag and press Enter...',
+  );
+
+  readonly showCharCounter = computed(
+    () => !this.isAtMaxTags() && (this.tagInputFocused() || this.newTagInput().length > 0),
+  );
+
   // Click outside handler
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent): void {
@@ -72,20 +111,30 @@ export class TagsSectionComponent {
   }
 
   // Event handlers - Updated for Modus 2.0
-  onTagInputChange(event: any): void {
-    const value = event?.target?.value ?? '';
+  onTagInputChange(event: CustomEvent<string> | Event): void {
+    const value = extractModusValue(event);
     this.tagInputChange.emit(value);
+    if (this.isAtMaxTags()) {
+      this.showDropdown.set(false);
+      return;
+    }
     this.showDropdown.set(value.trim().length > 0);
   }
 
   onTagInputFocus(): void {
+    this.tagInputFocused.set(true);
     this.tagInputFocus.emit();
+    if (this.isAtMaxTags()) {
+      this.showDropdown.set(false);
+      return;
+    }
     if (this.newTagInput().trim().length > 0) {
       this.showDropdown.set(true);
     }
   }
 
   onTagInputBlur(): void {
+    this.tagInputFocused.set(false);
     // Delay to allow click events on dropdown items
     setTimeout(() => {
       this.showDropdown.set(false);

@@ -3,8 +3,8 @@
   "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/shared/user-interface/mep-tile/src",
   "prefix": "mep",
-  "tags": ["domain:shared", "type:ui", "scope:lib"],
   "projectType": "library",
+  "tags": ["domain:shared", "type:ui", "scope:lib"],
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
@@ -18,7 +18,8 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/shared/user-interface/mep-tile/jest.config.ts"
+        "jestConfig": "libs/shared/user-interface/mep-tile/jest.config.ts",
+        "tsConfig": "libs/shared/user-interface/mep-tile/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-user-interface-mep-tile"],
       "configurations": {

@@ -1,17 +1,24 @@
-import { Observable } from 'rxjs';
-import { StateService } from '@hcworkspace/sxui/orders/feature';
 import { Injectable } from '@angular/core';
-import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
-import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
-import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { map } from 'rxjs/operators';
 import { DistributorManagementFacade } from '@hcworkspace/shared/content/distributor/management/data-access';
-import { ContentProcurementSignalrReceiverService, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
-import { UpdateBomLineRequest } from '@hcworkspace/sxui/procurement-projects/model';
-import { ContactResponse, Paginated, RelationshipResponse } from '@hcworkspace/shared/content/distributor/management/model';
+import {
+  ContactResponse,
+  Paginated,
+  RelationshipResponse,
+} from '@hcworkspace/shared/content/distributor/management/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
+import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
+import { Project } from '@hcworkspace/shared/platform/projects/model';
+import { StateService } from '@hcworkspace/sxui/orders/feature';
+import {
+  ContentProcurementSignalrReceiverService,
+  SxuiProjectsFacade,
+} from '@hcworkspace/sxui/procurement-projects/data-access';
+import { UpdateBomLineRequest } from '@hcworkspace/sxui/procurement-projects/model';
+import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root',
@@ -19,7 +26,7 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 export class OrdersFeatureStateService extends StateService {
   customer$: Observable<Customer>;
   sessionToken$: Observable<SessionToken>;
-  selectedProject$: Observable<ProjectResponse>;
+  selectedProject$: Observable<Project>;
   isSendToERPEnabled$: Observable<boolean>;
   isDigitalOrdersEnabled$: Observable<boolean>;
   relationships$: Observable<Paginated<RelationshipResponse>>;
@@ -42,7 +49,9 @@ export class OrdersFeatureStateService extends StateService {
     this.relationships$ = this.distributorManagementFacade.relationships$;
     this.contacts$ = this.distributorManagementFacade.contacts$;
     this.isSendToERPEnabled$ = this.featureFlagsApi.featureFlagData$.pipe(map((data) => data.SX_DEV_SendERP));
-    this.isDigitalOrdersEnabled$ = this.featureFlagsApi.featureFlagData$.pipe(map((data) => data.SX_DEV_Digital_Orders));
+    this.isDigitalOrdersEnabled$ = this.featureFlagsApi.featureFlagData$.pipe(
+      map((data) => data.SX_DEV_Digital_Orders)
+    );
     this.deleteOrderCompleted$ = this.signalR.deleteOrderCompleted$;
   }
 

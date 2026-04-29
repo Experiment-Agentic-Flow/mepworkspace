@@ -1,0 +1,38 @@
+# Pre-Commit Quality Checklist
+
+> Based on Mike Warden's code review standards. Use as a final check before every commit.
+
+## Feature Flags
+- [ ] All flags default to `false` in `initialFeatureData` → see `@feature-flag-workflow`
+- [ ] Flags initialized in constructor (not inline)
+- [ ] Flag signals properly typed and declared
+
+## Code Quality
+- [ ] No `console.log`, `console.warn`, `console.error` → see `@no-console-log`
+- [ ] No `::ng-deep` directives → see `@no-ng-deep`
+- [ ] No commented-out code (unless documenting debugging approach)
+- [ ] No `any` types → see `@typescript-standards`
+
+## Angular Patterns
+- [ ] Standalone components with direct imports → see `@angular-patterns`
+- [ ] NgRx Facade pattern (not direct Store injection) → see `@ngrx-state-management`
+- [ ] `takeUntilDestroyed()` for subscriptions
+- [ ] Modus 2.0 wrappers (not CUSTOM_ELEMENTS_SCHEMA) → see `@modus-components`
+
+## Styling
+- [ ] Colors use CSS variables (no hex codes) → see `@component-styling-principles`
+- [ ] Dimensions use rem (except 1px borders) → see `@css-conventions`
+- [ ] Dark mode tested in both themes → see `@dark-mode-requirements`
+
+## Testing
+- [ ] All tests pass: `npx nx test fabui`
+- [ ] Affected tests pass: `npx nx affected --target=test`
+- [ ] No skipped tests without good reason
+
+## Commit Message
+- [ ] Follows conventional commit format → see `@commit-conventions`
+- [ ] Explains what and why (not just what)
+
+---
+
+**Guiding principle:** "Leave the codebase better than you found it." Fix related issues proactively when you find them.

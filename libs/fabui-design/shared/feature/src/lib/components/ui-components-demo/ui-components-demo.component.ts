@@ -1,4 +1,4 @@
-import { Component, signal, ViewChild, OnInit, OnDestroy } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal, ViewChild, OnInit, OnDestroy } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 // Standard Modus 2.0 components
@@ -56,19 +56,19 @@ import {
   ModusWcMenu,
   ModusWcMenuItem,
 } from '@trimble-oss/moduswebcomponents-angular';
-import { 
-  FilterPanelComponent, 
-  FilterPanelConfig, 
+import { FilterPanelComponent } from '../filter-panel/filter-panel.component';
+import {
+  FilterPanelConfig,
   FilterChangeEvent,
   FilterSelectAllEvent,
   ActiveFilterChip,
   BatchFilterApplyEvent,
   DateFilterChangeEvent,
   RangeFilterChangeEvent,
-  SidePanelHeaderComponent,
-  CardComponent,
-  MOBILE_BREAKPOINT
-} from '@hcworkspace/fabui-design/shared/feature';
+} from '../filter-panel/filter-panel.models';
+import { SidePanelHeaderComponent } from '../side-panel-header/side-panel-header.component';
+import { CardComponent } from '../card/card.component';
+import { MOBILE_BREAKPOINT } from '../custom-panels/component-interfaces';
 import { MiniSidenavComponent, NavItem } from '../mini-sidenav/mini-sidenav.component';
 
 @Component({
@@ -117,6 +117,7 @@ import { MiniSidenavComponent, NavItem } from '../mini-sidenav/mini-sidenav.comp
   ],
   templateUrl: './ui-components-demo.component.html',
   styleUrls: ['./ui-components-demo.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UiComponentsDemoComponent implements OnInit, OnDestroy {
   // Mobile viewport detection (for full-width buttons on mobile)
@@ -185,9 +186,7 @@ export class UiComponentsDemoComponent implements OnInit, OnDestroy {
       id: 'patterns',
       label: 'Patterns',
       icon: 'code',
-      children: [
-        { id: 'reactive-forms', label: 'Reactive Forms', icon: '' },
-      ],
+      children: [{ id: 'reactive-forms', label: 'Reactive Forms', icon: '' }],
     },
   ];
 
@@ -230,13 +229,13 @@ export class UiComponentsDemoComponent implements OnInit, OnDestroy {
     // Patterns - Integration examples
     { id: 'reactive-forms', name: 'Reactive Forms', category: 'pattern' },
   ];
-  
+
   // Navigation demo state
   navbarDemoExpanded = signal(true);
   navbarUserCard = signal({
     name: 'John Doe',
     email: 'john.doe@example.com',
-    avatarSrc: undefined
+    avatarSrc: undefined,
   });
   navbarVisibility = {
     mainMenu: true,
@@ -246,22 +245,22 @@ export class UiComponentsDemoComponent implements OnInit, OnDestroy {
     search: true,
     searchInput: false,
     help: true,
-    ai: false
+    ai: false,
   };
-  
+
   sideNavDemoMenuItems = signal([
     { id: 'home', label: 'Home', icon: 'home', href: '#' },
     { id: 'projects', label: 'Projects', icon: 'folder_project', href: '#' },
     { id: 'reports', label: 'Reports', icon: 'bar_graph', href: '#' },
     { id: 'settings', label: 'Settings', icon: 'settings', href: '#' },
   ]);
-  
+
   sideNavDemoSelectedItem = signal('home');
-  
+
   onNavbarHamburgerClick(): void {
-    this.navbarDemoExpanded.update(v => !v);
+    this.navbarDemoExpanded.update((v) => !v);
   }
-  
+
   onSideNavDemoItemSelect(item: { id: string; label: string; icon: string; href: string }): void {
     this.sideNavDemoSelectedItem.set(item.id);
   }
@@ -272,7 +271,7 @@ export class UiComponentsDemoComponent implements OnInit, OnDestroy {
   }
 
   private getComponentCategory(componentId: string): 'atom' | 'navigation' | 'molecule' | 'pattern' | null {
-    const component = this.components.find(c => c.id === componentId);
+    const component = this.components.find((c) => c.id === componentId);
     return component ? component.category : null;
   }
 
@@ -288,24 +287,24 @@ export class UiComponentsDemoComponent implements OnInit, OnDestroy {
   }
 
   getCategoryComponentCount(category: 'atom' | 'navigation' | 'molecule' | 'pattern'): number {
-    return this.components.filter(c => c.category === category).length;
+    return this.components.filter((c) => c.category === category).length;
   }
 
   isComponentVisible(componentId: string): boolean {
     const activeSection = this.activeComponentSection();
     const componentCategory = this.getComponentCategory(componentId);
-    
+
     // If a category is selected, show all components in that category
     if (activeSection === 'atoms' || activeSection === 'molecules' || activeSection === 'patterns') {
       const categoryMap: Record<string, 'atom' | 'molecule' | 'pattern'> = {
-        'atoms': 'atom',
-        'molecules': 'molecule',
-        'patterns': 'pattern'
+        atoms: 'atom',
+        molecules: 'molecule',
+        patterns: 'pattern',
       };
       const targetCategory = categoryMap[activeSection];
       return componentCategory === targetCategory;
     }
-    
+
     // If a specific component is selected, show only that component
     return componentId === activeSection;
   }
@@ -389,7 +388,7 @@ export class UiComponentsDemoComponent implements OnInit, OnDestroy {
   }
 
   onButtonClick() {
-    this.buttonClickCount.update(count => count + 1);
+    this.buttonClickCount.update((count) => count + 1);
   }
 
   onSwitchChange(_event: CustomEvent) {
@@ -484,10 +483,10 @@ export class UiComponentsDemoComponent implements OnInit, OnDestroy {
           { value: 'fitting', label: 'Fitting', count: 5 },
           { value: 'valve', label: 'Valve', count: 3 },
           { value: 'flange', label: 'Flange', count: 2 },
-          { value: 'support', label: 'Support', count: 8 }
+          { value: 'support', label: 'Support', count: 8 },
         ],
         selectedValues: [],
-        expanded: true
+        expanded: true,
       },
       {
         id: 'status',
@@ -498,10 +497,10 @@ export class UiComponentsDemoComponent implements OnInit, OnDestroy {
           { value: 'approved', label: 'Approved', count: 10 },
           { value: 'fabricated', label: 'Fabricated', count: 3 },
           { value: 'shipped', label: 'Shipped', count: 2 },
-          { value: 'installed', label: 'Installed', count: 1 }
+          { value: 'installed', label: 'Installed', count: 1 },
         ],
         selectedValues: [],
-        expanded: true
+        expanded: true,
       },
       {
         id: 'workPackage',
@@ -510,12 +509,12 @@ export class UiComponentsDemoComponent implements OnInit, OnDestroy {
           { value: 'wp-001', label: 'Work Package 001', count: 15 },
           { value: 'wp-002', label: 'Work Package 002', count: 12 },
           { value: 'wp-003', label: 'Work Package 003', count: 8 },
-          { value: '__unassigned__', label: 'Unassigned', count: 5 }
+          { value: '__unassigned__', label: 'Unassigned', count: 5 },
         ],
         selectedValues: [],
         unassignedValue: '__unassigned__',
         includeUnassigned: false,
-        expanded: false
+        expanded: false,
       },
       {
         id: 'location',
@@ -527,24 +526,24 @@ export class UiComponentsDemoComponent implements OnInit, OnDestroy {
           { value: 'area-a', label: 'Area A', count: 12 },
           { value: 'area-b', label: 'Area B', count: 18 },
           { value: 'zone-1', label: 'Zone 1', count: 8 },
-          { value: 'zone-2', label: 'Zone 2', count: 5 }
+          { value: 'zone-2', label: 'Zone 2', count: 5 },
         ],
         selectedValues: [],
-        expanded: false
-      }
+        expanded: false,
+      },
     ],
     showActiveFiltersBar: true,
     showMainSearch: true,
     mainSearchPlaceholder: 'Search filters...',
     chipColors: {
-      'status': 'primary',
-      'category': 'secondary',
-      'workPackage': 'tertiary',
-      'location': 'tertiary'
+      status: 'primary',
+      category: 'secondary',
+      workPackage: 'tertiary',
+      location: 'tertiary',
     },
     labelFormatters: {
-      'status': (value: string) => value.charAt(0).toUpperCase() + value.slice(1)
-    }
+      status: (value: string) => value.charAt(0).toUpperCase() + value.slice(1),
+    },
   });
 
   // Batch Mode Filter Panel Demo
@@ -558,10 +557,10 @@ export class UiComponentsDemoComponent implements OnInit, OnDestroy {
           { value: 'fitting', label: 'Fitting', count: 5 },
           { value: 'valve', label: 'Valve', count: 3 },
           { value: 'flange', label: 'Flange', count: 2 },
-          { value: 'support', label: 'Support', count: 8 }
+          { value: 'support', label: 'Support', count: 8 },
         ],
         selectedValues: [],
-        expanded: true
+        expanded: true,
       },
       {
         id: 'status',
@@ -572,10 +571,10 @@ export class UiComponentsDemoComponent implements OnInit, OnDestroy {
           { value: 'approved', label: 'Approved', count: 10 },
           { value: 'fabricated', label: 'Fabricated', count: 3 },
           { value: 'shipped', label: 'Shipped', count: 2 },
-          { value: 'installed', label: 'Installed', count: 1 }
+          { value: 'installed', label: 'Installed', count: 1 },
         ],
         selectedValues: [],
-        expanded: true
+        expanded: true,
       },
       {
         id: 'workPackage',
@@ -583,11 +582,11 @@ export class UiComponentsDemoComponent implements OnInit, OnDestroy {
         options: [
           { value: 'wp-001', label: 'Work Package 001', count: 15 },
           { value: 'wp-002', label: 'Work Package 002', count: 12 },
-          { value: 'wp-003', label: 'Work Package 003', count: 8 }
+          { value: 'wp-003', label: 'Work Package 003', count: 8 },
         ],
         selectedValues: [],
-        expanded: false
-      }
+        expanded: false,
+      },
     ],
     showActiveFiltersBar: true,
     showMainSearch: true,
@@ -596,13 +595,13 @@ export class UiComponentsDemoComponent implements OnInit, OnDestroy {
     applyButtonLabel: 'Apply Filters',
     cancelButtonLabel: 'Cancel',
     chipColors: {
-      'status': 'primary',
-      'category': 'secondary',
-      'workPackage': 'tertiary'
+      status: 'primary',
+      category: 'secondary',
+      workPackage: 'tertiary',
     },
     labelFormatters: {
-      'status': (value: string) => value.charAt(0).toUpperCase() + value.slice(1)
-    }
+      status: (value: string) => value.charAt(0).toUpperCase() + value.slice(1),
+    },
   });
 
   // Advanced Section Types Filter Panel Demo (Date, Chips, Range)
@@ -618,7 +617,7 @@ export class UiComponentsDemoComponent implements OnInit, OnDestroy {
         dateTo: null,
         dateFromLabel: 'From',
         dateToLabel: 'To',
-        expanded: true
+        expanded: true,
       },
       {
         id: 'tags',
@@ -630,12 +629,12 @@ export class UiComponentsDemoComponent implements OnInit, OnDestroy {
           { value: 'blocked', label: 'Blocked', count: 2 },
           { value: 'approved', label: 'Approved', count: 8 },
           { value: 'fabrication', label: 'Fabrication', count: 4 },
-          { value: 'design', label: 'Design', count: 6 }
+          { value: 'design', label: 'Design', count: 6 },
         ],
         selectedValues: [],
         chipsMode: 'multi',
         chipsAllowDeselect: true,
-        expanded: true
+        expanded: true,
       },
       {
         id: 'priority',
@@ -645,12 +644,12 @@ export class UiComponentsDemoComponent implements OnInit, OnDestroy {
           { value: 'critical', label: 'Critical' },
           { value: 'high', label: 'High' },
           { value: 'medium', label: 'Medium' },
-          { value: 'low', label: 'Low' }
+          { value: 'low', label: 'Low' },
         ],
         selectedValues: [],
         chipsMode: 'single',
         chipsAllowDeselect: true,
-        expanded: true
+        expanded: true,
       },
       {
         id: 'length',
@@ -663,7 +662,7 @@ export class UiComponentsDemoComponent implements OnInit, OnDestroy {
         currentMin: null,
         currentMax: null,
         rangeMode: 'feet-inches',
-        expanded: false
+        expanded: false,
       },
       {
         id: 'price',
@@ -677,28 +676,28 @@ export class UiComponentsDemoComponent implements OnInit, OnDestroy {
         currentMax: null,
         rangeUnit: '$',
         rangeStep: 100,
-        expanded: false
-      }
+        expanded: false,
+      },
     ],
     showActiveFiltersBar: true,
     showMainSearch: false,
     chipColors: {
-      'dueDate': 'primary',
-      'tags': 'secondary',
-      'priority': 'tertiary',
-      'length': 'tertiary',
-      'price': 'primary'
-    }
+      dueDate: 'primary',
+      tags: 'secondary',
+      priority: 'tertiary',
+      length: 'tertiary',
+      price: 'primary',
+    },
   });
 
   onFilterChange(event: FilterChangeEvent): void {
     const config = this.filterConfig();
-    const section = config.sections.find(s => s.id === event.sectionId);
+    const section = config.sections.find((s) => s.id === event.sectionId);
     if (section) {
       if (event.selected) {
         section.selectedValues = [...section.selectedValues, event.value];
       } else {
-        section.selectedValues = section.selectedValues.filter(v => v !== event.value);
+        section.selectedValues = section.selectedValues.filter((v) => v !== event.value);
       }
       this.filterConfig.set({ ...config });
     }
@@ -706,10 +705,10 @@ export class UiComponentsDemoComponent implements OnInit, OnDestroy {
 
   onSelectAll(event: FilterSelectAllEvent): void {
     const config = this.filterConfig();
-    const section = config.sections.find(s => s.id === event.sectionId);
+    const section = config.sections.find((s) => s.id === event.sectionId);
     if (section) {
       if (event.selectAll) {
-        section.selectedValues = section.options.map(opt => opt.value);
+        section.selectedValues = section.options.map((opt) => opt.value);
       } else {
         section.selectedValues = [];
       }
@@ -721,13 +720,13 @@ export class UiComponentsDemoComponent implements OnInit, OnDestroy {
     this.onFilterChange({
       sectionId: chip.sectionId,
       value: chip.value,
-      selected: false
+      selected: false,
     });
   }
 
   onClearAllFilters(): void {
     const config = this.filterConfig();
-    config.sections.forEach(section => {
+    config.sections.forEach((section) => {
       section.selectedValues = [];
       section.includeUnassigned = false;
     });
@@ -737,49 +736,48 @@ export class UiComponentsDemoComponent implements OnInit, OnDestroy {
   // Batch Mode Filter Panel Handlers
   onBatchFiltersApplied(event: BatchFilterApplyEvent): void {
     const config = this.batchFilterConfig();
-    
+
     // Apply all filter changes
-    event.filterChanges.forEach(change => {
-      const section = config.sections.find(s => s.id === change.sectionId);
+    event.filterChanges.forEach((change) => {
+      const section = config.sections.find((s) => s.id === change.sectionId);
       if (section) {
         if (change.selected) {
           section.selectedValues = [...new Set([...section.selectedValues, change.value])];
         } else {
-          section.selectedValues = section.selectedValues.filter(v => v !== change.value);
+          section.selectedValues = section.selectedValues.filter((v) => v !== change.value);
         }
       }
     });
-    
+
     // Apply all select all changes
-    event.selectAllChanges.forEach(change => {
-      const section = config.sections.find(s => s.id === change.sectionId);
+    event.selectAllChanges.forEach((change) => {
+      const section = config.sections.find((s) => s.id === change.sectionId);
       if (section) {
         if (change.selectAll) {
-          section.selectedValues = section.options.map(opt => opt.value);
+          section.selectedValues = section.options.map((opt) => opt.value);
         } else {
           section.selectedValues = [];
         }
       }
     });
-    
+
     this.batchFilterConfig.set({ ...config });
   }
 
   onBatchFiltersCancelled(): void {
     // Reset to original state - in a real app, you might reload from a saved state
     // For demo purposes, we'll just keep the current config
-    console.log('Batch filters cancelled');
   }
 
   // Advanced Filter Panel Handlers (Date, Chips, Range)
   onAdvancedFilterChange(event: FilterChangeEvent): void {
     const config = this.advancedFilterConfig();
-    const section = config.sections.find(s => s.id === event.sectionId);
+    const section = config.sections.find((s) => s.id === event.sectionId);
     if (section) {
       if (event.selected) {
         section.selectedValues = [...section.selectedValues, event.value];
       } else {
-        section.selectedValues = section.selectedValues.filter(v => v !== event.value);
+        section.selectedValues = section.selectedValues.filter((v) => v !== event.value);
       }
       this.advancedFilterConfig.set({ ...config });
     }
@@ -787,10 +785,10 @@ export class UiComponentsDemoComponent implements OnInit, OnDestroy {
 
   onAdvancedSelectAll(event: FilterSelectAllEvent): void {
     const config = this.advancedFilterConfig();
-    const section = config.sections.find(s => s.id === event.sectionId);
+    const section = config.sections.find((s) => s.id === event.sectionId);
     if (section) {
       if (event.selectAll) {
-        section.selectedValues = section.options.map(opt => opt.value);
+        section.selectedValues = section.options.map((opt) => opt.value);
       } else {
         section.selectedValues = [];
       }
@@ -800,7 +798,7 @@ export class UiComponentsDemoComponent implements OnInit, OnDestroy {
 
   onAdvancedDateChange(event: DateFilterChangeEvent): void {
     const config = this.advancedFilterConfig();
-    const section = config.sections.find(s => s.id === event.sectionId);
+    const section = config.sections.find((s) => s.id === event.sectionId);
     if (section) {
       section.dateFrom = event.dateFrom;
       section.dateTo = event.dateTo;
@@ -810,7 +808,7 @@ export class UiComponentsDemoComponent implements OnInit, OnDestroy {
 
   onAdvancedRangeChange(event: RangeFilterChangeEvent): void {
     const config = this.advancedFilterConfig();
-    const section = config.sections.find(s => s.id === event.sectionId);
+    const section = config.sections.find((s) => s.id === event.sectionId);
     if (section) {
       section.currentMin = event.minValue;
       section.currentMax = event.maxValue;
@@ -824,26 +822,26 @@ export class UiComponentsDemoComponent implements OnInit, OnDestroy {
       this.onAdvancedDateChange({
         sectionId: chip.sectionId,
         dateFrom: null,
-        dateTo: null
+        dateTo: null,
       });
     } else if (chip.id.endsWith('-range')) {
       this.onAdvancedRangeChange({
         sectionId: chip.sectionId,
         minValue: null,
-        maxValue: null
+        maxValue: null,
       });
     } else {
       this.onAdvancedFilterChange({
         sectionId: chip.sectionId,
         value: chip.value,
-        selected: false
+        selected: false,
       });
     }
   }
 
   onAdvancedClearAll(): void {
     const config = this.advancedFilterConfig();
-    config.sections.forEach(section => {
+    config.sections.forEach((section) => {
       section.selectedValues = [];
       section.dateFrom = null;
       section.dateTo = null;
@@ -856,11 +854,11 @@ export class UiComponentsDemoComponent implements OnInit, OnDestroy {
   // Side Panel Header actions
   sidePanelHeaderActions = [
     { icon: 'refresh', title: 'Refresh', action: () => this.onSidePanelHeaderRefresh() },
-    { icon: 'close', title: 'Close', action: () => this.onSidePanelHeaderClose() }
+    { icon: 'close', title: 'Close', action: () => this.onSidePanelHeaderClose() },
   ];
 
   sidePanelHeaderActionsNoBadge = [
-    { icon: 'settings', title: 'Settings', action: () => this.onSidePanelHeaderSettings() }
+    { icon: 'settings', title: 'Settings', action: () => this.onSidePanelHeaderSettings() },
   ];
 
   onSidePanelHeaderRefresh(): void {
@@ -993,11 +991,11 @@ export class UiComponentsDemoComponent implements OnInit, OnDestroy {
       activeItems.add(item.id);
     }
     this.floatingToolbarActiveItems.set(activeItems);
-    
+
     // Update toolbar items with new active states
-    this.floatingToolbarItems = this.floatingToolbarItems.map(i => ({
+    this.floatingToolbarItems = this.floatingToolbarItems.map((i) => ({
       ...i,
-      active: activeItems.has(i.id)
+      active: activeItems.has(i.id),
     }));
   }
 
@@ -1030,7 +1028,7 @@ export class UiComponentsDemoComponent implements OnInit, OnDestroy {
     }
     this.staticToolbarActiveItems.set(activeItems);
 
-    this.staticToolbarItems = this.staticToolbarItems.map(i => ({
+    this.staticToolbarItems = this.staticToolbarItems.map((i) => ({
       ...i,
       active: activeItems.has(i.id),
     }));
@@ -1040,7 +1038,7 @@ export class UiComponentsDemoComponent implements OnInit, OnDestroy {
   dockedPanelOpen = signal(false);
   dockedPanelPosition = signal<DockedPanelPosition>('right');
   dockedPanelSize = signal(300);
-  
+
   dockedPanelToolbarItems: FloatingToolbarItem[] = [
     { id: 'layers', icon: 'layers', label: 'Layers', tooltip: 'Toggle layers' },
     { id: 'filter', icon: 'filter', label: 'Filter', tooltip: 'Open filters' },
@@ -1058,15 +1056,20 @@ export class UiComponentsDemoComponent implements OnInit, OnDestroy {
   onDockedPanelToolbarClick(item: FloatingToolbarItem): void {
     this.dockedPanelOpen.set(true);
   }
-  
+
   // Get the correct toolbar position styling based on panel position
   getDockedToolbarPosition(): ToolbarPosition {
     switch (this.dockedPanelPosition()) {
-      case 'left': return 'left-center';   // Toolbar on right of panel, rounded on right
-      case 'right': return 'right-center'; // Toolbar on left of panel, rounded on left
-      case 'top': return 'top-center';     // Toolbar below panel, rounded on bottom
-      case 'bottom': return 'bottom-center'; // Toolbar above panel, rounded on top
-      default: return 'right-center';
+      case 'left':
+        return 'left-center'; // Toolbar on right of panel, rounded on right
+      case 'right':
+        return 'right-center'; // Toolbar on left of panel, rounded on left
+      case 'top':
+        return 'top-center'; // Toolbar below panel, rounded on bottom
+      case 'bottom':
+        return 'bottom-center'; // Toolbar above panel, rounded on top
+      default:
+        return 'right-center';
     }
   }
 

@@ -35,19 +35,17 @@ $transition-easing: var(--fab-motion-ease-standard, ease-out);
   transition:
     margin-left var(--fab-motion-duration-panel, 200ms) var(--fab-motion-ease-standard, ease-out),
     margin-right var(--fab-motion-duration-panel, 200ms) var(--fab-motion-ease-standard, ease-out);
-  
+
   &.filter-panel-open {
     // Margin will be set dynamically via inline style
   }
-  
+
   &.with-toolbar-panel {
     // Right margin set dynamically via inline style for toolbar panel
   }
 
   &.panel-closing {
-    transition-timing-function:
-      var(--fab-motion-ease-exit, ease-in),
-      var(--fab-motion-ease-exit, ease-in);
+    transition-timing-function: var(--fab-motion-ease-exit, ease-in), var(--fab-motion-ease-exit, ease-in);
   }
 }
 
@@ -354,8 +352,7 @@ $transition-easing: var(--fab-motion-ease-standard, ease-out);
       background: var(--modus-wc-color-base-100, #fff);
       border: 1px solid var(--modus-wc-color-base-300, #b7b9c3);
       border-radius: var(--fab-radius-md);
-      box-shadow:
-        var(--fab-shadow-dropdown);
+      box-shadow: var(--fab-shadow-dropdown);
       z-index: var(--fab-z-overlay);
       padding: 0.25rem 0;
       animation: slideDown var(--fab-motion-duration-fast, 150ms) var(--fab-motion-ease-standard, ease-out);
@@ -436,7 +433,7 @@ $transition-easing: var(--fab-motion-ease-standard, ease-out);
   padding: 1.5rem 2rem;
   margin: 0;
   animation: slideDown 0.2s ease-out;
-  
+
   @keyframes slideDown {
     from {
       opacity: 0;
@@ -453,7 +450,7 @@ $transition-easing: var(--fab-motion-ease-standard, ease-out);
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 1rem;
-  
+
   @media (min-width: 768px) {
     grid-template-columns: repeat(4, 1fr);
   }
@@ -483,11 +480,11 @@ $transition-easing: var(--fab-motion-ease-standard, ease-out);
   color: var(--modus-wc-color-base-content, #171c1e);
   cursor: pointer;
   transition: all 0.2s ease;
-  
+
   &:hover {
     border-color: var(--modus-wc-color-primary, #0063a3);
   }
-  
+
   &:focus {
     outline: none;
     border-color: var(--modus-wc-color-primary, #0063a3);
@@ -500,11 +497,11 @@ $transition-easing: var(--fab-motion-ease-standard, ease-out);
   height: 36px;
   padding: 0 0.75rem;
   font-size: 0.875rem;
-  
+
   .trigger-label-compact {
     font-size: 0.875rem;
   }
-  
+
   .expand-icon-compact {
     font-size: 1.125rem;
   }
@@ -833,7 +830,6 @@ $transition-easing: var(--fab-motion-ease-standard, ease-out);
     z-index: 2;
     font-weight: 600;
     font-size: 0.75rem;
-    color: white;
     padding: 0.25rem 0.625rem;
     border-radius: var(--fab-radius-sm);
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
@@ -2181,7 +2177,12 @@ modus-wc-input-label .integration-icon {
   .skeleton-thumbnail {
     width: 100%;
     height: 180px;
-    background: linear-gradient(90deg, var(--fab-color-surface-secondary) 25%, var(--modus-wc-color-base-300, #e0e0e0) 50%, var(--fab-color-surface-secondary) 75%);
+    background: linear-gradient(
+      90deg,
+      var(--fab-color-surface-secondary) 25%,
+      var(--modus-wc-color-base-300, #e0e0e0) 50%,
+      var(--fab-color-surface-secondary) 75%
+    );
     background-size: 200% 100%;
     animation: shimmer 1.5s ease-in-out infinite;
   }
@@ -2212,7 +2213,12 @@ modus-wc-input-label .integration-icon {
 
         .skeleton-title {
           height: 20px;
-          background: linear-gradient(90deg, var(--fab-color-surface-secondary) 25%, var(--modus-wc-color-base-300, #e0e0e0) 50%, var(--fab-color-surface-secondary) 75%);
+          background: linear-gradient(
+            90deg,
+            var(--fab-color-surface-secondary) 25%,
+            var(--modus-wc-color-base-300, #e0e0e0) 50%,
+            var(--fab-color-surface-secondary) 75%
+          );
           background-size: 200% 100%;
           animation: shimmer 1.5s ease-in-out infinite;
           border-radius: var(--fab-radius-sm);
@@ -2222,7 +2228,12 @@ modus-wc-input-label .integration-icon {
 
         .skeleton-text {
           height: 14px;
-          background: linear-gradient(90deg, var(--fab-color-surface-secondary) 25%, var(--modus-wc-color-base-300, #e0e0e0) 50%, var(--fab-color-surface-secondary) 75%);
+          background: linear-gradient(
+            90deg,
+            var(--fab-color-surface-secondary) 25%,
+            var(--modus-wc-color-base-300, #e0e0e0) 50%,
+            var(--fab-color-surface-secondary) 75%
+          );
           background-size: 200% 100%;
           animation: shimmer 1.5s ease-in-out infinite;
           border-radius: var(--fab-radius-sm);
@@ -2241,7 +2252,12 @@ modus-wc-input-label .integration-icon {
           .skeleton-badge {
             height: 24px;
             width: 60px;
-            background: linear-gradient(90deg, var(--fab-color-surface-secondary) 25%, var(--modus-wc-color-base-300, #e0e0e0) 50%, var(--fab-color-surface-secondary) 75%);
+            background: linear-gradient(
+              90deg,
+              var(--fab-color-surface-secondary) 25%,
+              var(--modus-wc-color-base-300, #e0e0e0) 50%,
+              var(--fab-color-surface-secondary) 75%
+            );
             background-size: 200% 100%;
             animation: shimmer 1.5s ease-in-out infinite;
             border-radius: 12px;
@@ -2270,7 +2286,12 @@ modus-wc-input-label .integration-icon {
         width: 48px;
         height: 48px;
         border-radius: var(--fab-radius-lg);
-        background: linear-gradient(90deg, var(--fab-color-surface-secondary) 25%, var(--modus-wc-color-base-300, #e0e0e0) 50%, var(--fab-color-surface-secondary) 75%);
+        background: linear-gradient(
+          90deg,
+          var(--fab-color-surface-secondary) 25%,
+          var(--modus-wc-color-base-300, #e0e0e0) 50%,
+          var(--fab-color-surface-secondary) 75%
+        );
         background-size: 200% 100%;
         animation: shimmer 1.5s ease-in-out infinite;
       }
@@ -2278,7 +2299,12 @@ modus-wc-input-label .integration-icon {
       .skeleton-stat-value {
         height: 32px;
         width: 60px;
-        background: linear-gradient(90deg, var(--fab-color-surface-secondary) 25%, var(--modus-wc-color-base-300, #e0e0e0) 50%, var(--fab-color-surface-secondary) 75%);
+        background: linear-gradient(
+          90deg,
+          var(--fab-color-surface-secondary) 25%,
+          var(--modus-wc-color-base-300, #e0e0e0) 50%,
+          var(--fab-color-surface-secondary) 75%
+        );
         background-size: 200% 100%;
         animation: shimmer 1.5s ease-in-out infinite;
         border-radius: var(--fab-radius-sm);
@@ -2288,7 +2314,12 @@ modus-wc-input-label .integration-icon {
       .skeleton-stat-label {
         height: 14px;
         width: 100px;
-        background: linear-gradient(90deg, var(--fab-color-surface-secondary) 25%, var(--modus-wc-color-base-300, #e0e0e0) 50%, var(--fab-color-surface-secondary) 75%);
+        background: linear-gradient(
+          90deg,
+          var(--fab-color-surface-secondary) 25%,
+          var(--modus-wc-color-base-300, #e0e0e0) 50%,
+          var(--fab-color-surface-secondary) 75%
+        );
         background-size: 200% 100%;
         animation: shimmer 1.5s ease-in-out infinite;
         border-radius: var(--fab-radius-sm);
@@ -2342,7 +2373,12 @@ modus-wc-input-label .integration-icon {
         width: 120px;
         height: 100px;
         flex-shrink: 0;
-        background: linear-gradient(90deg, var(--fab-color-surface-secondary) 25%, var(--modus-wc-color-base-300, #e0e0e0) 50%, var(--fab-color-surface-secondary) 75%);
+        background: linear-gradient(
+          90deg,
+          var(--fab-color-surface-secondary) 25%,
+          var(--modus-wc-color-base-300, #e0e0e0) 50%,
+          var(--fab-color-surface-secondary) 75%
+        );
         background-size: 200% 100%;
         animation: shimmer 1.5s ease-in-out infinite;
         border-radius: var(--fab-radius-sm);
@@ -2358,7 +2394,12 @@ modus-wc-input-label .integration-icon {
         .skeleton-list-title {
           height: 20px;
           width: 60%;
-          background: linear-gradient(90deg, var(--fab-color-surface-secondary) 25%, var(--modus-wc-color-base-300, #e0e0e0) 50%, var(--fab-color-surface-secondary) 75%);
+          background: linear-gradient(
+            90deg,
+            var(--fab-color-surface-secondary) 25%,
+            var(--modus-wc-color-base-300, #e0e0e0) 50%,
+            var(--fab-color-surface-secondary) 75%
+          );
           background-size: 200% 100%;
           animation: shimmer 1.5s ease-in-out infinite;
           border-radius: var(--fab-radius-sm);
@@ -2367,7 +2408,12 @@ modus-wc-input-label .integration-icon {
         .skeleton-list-text {
           height: 14px;
           width: 80%;
-          background: linear-gradient(90deg, var(--fab-color-surface-secondary) 25%, var(--modus-wc-color-base-300, #e0e0e0) 50%, var(--fab-color-surface-secondary) 75%);
+          background: linear-gradient(
+            90deg,
+            var(--fab-color-surface-secondary) 25%,
+            var(--modus-wc-color-base-300, #e0e0e0) 50%,
+            var(--fab-color-surface-secondary) 75%
+          );
           background-size: 200% 100%;
           animation: shimmer 1.5s ease-in-out infinite;
           border-radius: var(--fab-radius-sm);
@@ -2381,7 +2427,12 @@ modus-wc-input-label .integration-icon {
           .skeleton-badge {
             height: 24px;
             width: 60px;
-            background: linear-gradient(90deg, var(--fab-color-surface-secondary) 25%, var(--modus-wc-color-base-300, #e0e0e0) 50%, var(--fab-color-surface-secondary) 75%);
+            background: linear-gradient(
+              90deg,
+              var(--fab-color-surface-secondary) 25%,
+              var(--modus-wc-color-base-300, #e0e0e0) 50%,
+              var(--fab-color-surface-secondary) 75%
+            );
             background-size: 200% 100%;
             animation: shimmer 1.5s ease-in-out infinite;
             border-radius: 12px;
@@ -2410,7 +2461,12 @@ modus-wc-input-label .integration-icon {
 
         .skeleton-table-cell {
           height: 16px;
-          background: linear-gradient(90deg, var(--fab-color-surface-secondary) 25%, var(--modus-wc-color-base-300, #e0e0e0) 50%, var(--fab-color-surface-secondary) 75%);
+          background: linear-gradient(
+            90deg,
+            var(--fab-color-surface-secondary) 25%,
+            var(--modus-wc-color-base-300, #e0e0e0) 50%,
+            var(--fab-color-surface-secondary) 75%
+          );
           background-size: 200% 100%;
           animation: shimmer 1.5s ease-in-out infinite;
           border-radius: var(--fab-radius-sm);
@@ -2522,7 +2578,7 @@ modus-wc-input-label .integration-icon {
   box-shadow: var(--fab-shadow-panel-docked);
   z-index: 20; // Above content, below modals
   overflow: hidden;
-  
+
   // Mobile: Bottom sheet
   @media (max-width: 767px) {
     bottom: 0;
@@ -2534,7 +2590,7 @@ modus-wc-input-label .integration-icon {
     border-radius: 1rem 1rem 0 0;
     animation: slideInUp 0.3s ease-out;
   }
-  
+
   // Medium+ screens: Side panel
   @media (min-width: 768px) {
     top: var(--fab-navbar-height); // Below navbar
@@ -2544,7 +2600,7 @@ modus-wc-input-label .integration-icon {
     border-left: 1px solid var(--fab-color-border-default);
     animation: slideInRight 0.3s ease-out;
   }
-  
+
   .close-sidebar-btn {
     position: absolute;
     top: 1rem;
@@ -2560,15 +2616,15 @@ modus-wc-input-label .integration-icon {
     justify-content: center;
     color: var(--fab-color-text-secondary);
     z-index: 10; // Above sidebar content
-    
+
     i {
       font-size: 1.25rem;
     }
-    
+
     &:hover {
       background: var(--fab-color-surface-secondary);
     }
-    
+
     &:active {
       background: var(--fab-color-surface-tertiary);
     }

@@ -11,8 +11,8 @@ import {
 } from '@angular/core';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import {
-  WbsItem, 
-  WbsType,  
+  WbsItem,
+  WbsType,
   WbsTypeClients,
   WbsItemDto,
   WbsLoadSaveService
@@ -59,8 +59,12 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
   // Also used as snackbar id
   static readonly constRouter = 'WBS Items';
 
-  get wbsTypeClient() { return this.wbsTypes?.length ? this.wbsTypes[0].wbsTypeClient : WbsTypeClients.system; };
-  set wbsTypeClient(value: WbsTypeClients) { this.wbsTypes?.forEach((wt) => wt.wbsTypeClient = value); };
+  get wbsTypeClient() {
+    return this.wbsTypes?.length ? this.wbsTypes[0].wbsTypeClient : WbsTypeClients.system;
+  };
+  set wbsTypeClient(value: WbsTypeClients) {
+    this.wbsTypes?.forEach((wt) => wt.wbsTypeClient = value);
+  };
 
   @Input() wbsTypes: WbsType[] = [];
 
@@ -195,14 +199,17 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
   }
 
   get nameCssColClass(): string {
-    if (this.showUnit && this.showKeyQuantityType)
+    if (this.showUnit && this.showKeyQuantityType) {
       return "col-4";
+    }
 
-    if (this.showUnit && ! this.showKeyQuantityType)
+    if (this.showUnit && ! this.showKeyQuantityType) {
       return "col-6";
+    }
 
-    if ( ! this.showUnit && this.showKeyQuantityType)
+    if ( ! this.showUnit && this.showKeyQuantityType) {
       return "col-5";
+    }
 
     return "col-7";
   }
@@ -213,7 +220,7 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
       this.wbsRow.nameLogic.errorCode = '';
       this.focusHelper.requestFocusOnElement(element);
     }
-    
+
     this.wbsLoadSave.wbsItemCreated$.pipe(takeUntil(this.unsubscribe)).subscribe((createdRecord) => {
       if (createdRecord) {
         this.wbsItemCreateSucceeded(createdRecord);
@@ -222,7 +229,7 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
 
     this.wbsLoadSave.wbsItemCreateFailed$.pipe(takeUntil(this.unsubscribe)).subscribe((error) => {
       if (error) {
-        if (error.id == this.wbsRow.wbs.id) {        
+        if (error.wbsItem.id == this.wbsRow.wbs.id) {
           this.showSnackbar(this.translation.translate('wbs.itemsContainer.createFailed'));
           this.wbsLoadSave.clearCreateWbsItemFailed();
         }
@@ -246,14 +253,15 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
 
     this.wbsLoadSave.wbsItemDeleted$.pipe(takeUntil(this.unsubscribe)).subscribe((deleted) => {
       if (deleted) {
-        if (deleted.wbsItemId === this.deleteWbsItemId)
+        if (deleted.wbsItemId === this.deleteWbsItemId) {
           this.wbsLoadSave.clearDeletedWbsItem();
+        }
       }
     });
 
     this.wbsLoadSave.wbsItemDeleteFailed$.pipe(takeUntil(this.unsubscribe)).subscribe((failure) => {
       if (failure) {
-        if (failure.id == this.wbsRow.wbs.id) {        
+        if (failure.id == this.wbsRow.wbs.id) {
           this.showSnackbar(this.translation.translate('wbs.itemsContainer.deleteFailed'));
           this.wbsLoadSave.clearDeleteWbsItemFailed();
         }
@@ -309,11 +317,11 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
     this.unsubscribe.next();
     this.unsubscribe.complete();
     this.wbsLoadSave.clearCreatedWbsItem();
-    this.wbsLoadSave.clearUpdatedWbsItem();    
-    this.wbsLoadSave.clearDeletedWbsItem();      
+    this.wbsLoadSave.clearUpdatedWbsItem();
+    this.wbsLoadSave.clearDeletedWbsItem();
     this.wbsLoadSave.clearCreateWbsItemFailed();
     this.wbsLoadSave.clearUpdateWbsItemFailed();
-    this.wbsLoadSave.clearDeleteWbsItemFailed();      
+    this.wbsLoadSave.clearDeleteWbsItemFailed();
   }
 
   ngAfterViewChecked() {
@@ -345,8 +353,9 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
   }
 
   saveOrUpdate(wbsRow: EditingWbsRow) {
-    if (!wbsRow.code && !wbsRow.name)
+    if (!wbsRow.code && !wbsRow.name) {
       return;
+    }
 
     wbsRow.applyChanges();
     if (wbsRow.isNewWbsRow && !wbsRow.wbsHasError) {
@@ -434,8 +443,9 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
         this.wbsRow.unitLogic.errorCode = "noMatchesFound";
       }
     } else {
-      if (this.wbsRow.wbs.unit)
+      if (this.wbsRow.wbs.unit) {
         this.wbsRow.unitLogic.dirty = true;
+      }
     }
 
     if (!this.wbsRow.unitLogic.errorCode) {
@@ -460,8 +470,9 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
         this.wbsRow.keyQuantityTypeLogic.errorCode = "noMatchesFound";
       }
     } else {
-      if (this.wbsRow.wbs.keyQuantityType)
+      if (this.wbsRow.wbs.keyQuantityType) {
         this.wbsRow.keyQuantityTypeLogic.dirty = true;
+      }
     }
 
     if (!this.wbsRow.keyQuantityTypeLogic.errorCode) {
@@ -471,8 +482,9 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
   }
 
   codeEditComplete(event: boolean): boolean {
-    if ( ! event)
+    if ( ! event) {
       return false;
+    }
 
     const valid = this.validateCodeBlur();
     if (valid) {
@@ -496,8 +508,9 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
   }
 
   nameEditComplete(event: boolean): boolean {
-    if ( ! event)
+    if ( ! event) {
       return false;
+    }
 
     const valid = this.validateNameBlur();
     if (valid) {
@@ -522,8 +535,9 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
 
   hasDuplication(): boolean {
     const siblingWbses: EditingWbsRow[] = this.getSiblingWbses();
-    if (siblingWbses)
+    if (siblingWbses) {
       return siblingWbses.filter((wbs) => wbs.wbs.id !== this.wbsRow.wbs.id).some((wbs) => this.checkDuplication(wbs));
+    }
 
     return false;
   }
@@ -575,8 +589,9 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
   }
 
   addChildLevels() {
-    if (this.wbsRow.isNewWbsRow || this.wbsRow.wbsHasError || this.isDisabled) 
+    if (this.wbsRow.isNewWbsRow || this.wbsRow.wbsHasError || this.isDisabled) {
       return;
+    }
 
     this.wbsRow.children.forEach((wbs) => {
       wbs.isExpanded = false;
@@ -738,7 +753,7 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
 
   get isCodeOrDescriptionHasError(): boolean {
     const errorRow = this.allWbsRows.find((row) => row.wbsHasError);
-    if (errorRow) { 
+    if (errorRow) {
       return true;
     }
 

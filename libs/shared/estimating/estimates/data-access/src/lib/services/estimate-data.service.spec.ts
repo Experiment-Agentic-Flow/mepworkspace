@@ -1,23 +1,30 @@
+import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { signal } from '@angular/core';
 import { inject, TestBed } from '@angular/core/testing';
-import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { DRAFT, Estimate, EstimateInfo, EstimateWithCustomerId } from '@hcworkspace/shared/estimating/estimates/model';
-import { Currency } from '@hcworkspace/shared/utilities/region';
+import { COPYJOB_ORCHESTRATOR_URI_BASE, ESTIMATE_DATA_BASE_URI } from '@hcworkspace/shared/estimating/estimates/tokens';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
+import { Currency } from '@hcworkspace/shared/utilities/region';
+import { MockService } from 'ng-mocks';
 import { EstimatesConfig } from '../config/estimates.config';
 import { EstimateDataService } from './estimate-data.service';
-import { COPYJOB_ORCHESTRATOR_URI_BASE, ESTIMATE_DATA_BASE_URI } from '@hcworkspace/shared/estimating/estimates/tokens';
-import { provideHttpClient } from '@angular/common/http';
-import { MockService } from 'ng-mocks';
 
 describe('EstimateDataService', () => {
   let httpTestingController: HttpTestingController;
   let config: EstimatesConfig;
+  let featureFlagsApi: FeatureFlagsApi;
 
   beforeEach(() => {
     config = MockService(EstimatesConfig, {
       applicationId: 'testAppId',
       licenseFeatures: [],
+    });
+
+    featureFlagsApi = MockService(FeatureFlagsApi, {
+      getFlagStatus: () => signal(false),
     });
 
     TestBed.configureTestingModule({
@@ -27,6 +34,7 @@ describe('EstimateDataService', () => {
         provideHttpClientTesting(),
         EstimateDataService,
         { provide: EstimatesConfig, useFactory: () => config },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: COPYJOB_ORCHESTRATOR_URI_BASE, useFactory: () => 'http://service/copyjoborchestrator' },
         { provide: ESTIMATE_DATA_BASE_URI, useFactory: () => 'http://service/estimatedata' },
       ],
@@ -448,6 +456,24 @@ describe('EstimateDataService', () => {
       expect(requestResult.request.body.projectId).toEqual(projectInfo.projectId);
       expect(requestResult.request.body.projectName).toEqual(projectInfo.projectName);
       expect(requestResult.request.body.trimbleConnectLicenseId).toEqual(projectInfo.trimbleConnectLicenseId);
+      expect(requestResult.request.body.options).toBeDefined();
+      expect(requestResult.request.body.options.bidBreakdownsFeatureFlag).toEqual(false);
+    });
+
+    it('should include bidBreakdownsFeatureFlag as true when feature flag is enabled', () => {
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject = TestBed.inject(EstimateDataService);
+      const estimateDataUri = TestBed.inject(ESTIMATE_DATA_BASE_URI);
+
+      const estimate = { id: 'estimateId', name: 'estimateName' } as Estimate;
+      const projectInfo = { projectId: '112', projectName: 'proj1' };
+
+      subject.createEstimateByOrchestrator(estimate, true, projectInfo).subscribe();
+
+      const requestResult = httpTestingController.expectOne(estimateDataUri + '/estimateorchestrator/estimate');
+      expect(requestResult.request.body.options.bidBreakdownsFeatureFlag).toEqual(true);
     });
   });
 });

@@ -1,4 +1,4 @@
-import { Component, input, output, inject, computed, signal, effect } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output, inject, computed, signal, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   ModusWcButtonGroup,
@@ -12,7 +12,9 @@ import {
   IFabItem,
   AssemblyStatusType,
   STATUS_COLORS,
+  ModelClassificationService,
 } from '@hcworkspace/fabui-design/shared/data-access';
+import { extractModusBooleanValue } from '@hcworkspace/fabui-design/shared/util';
 import { ColorLegendComponent } from './color-legend/color-legend.component';
 import {
   ColorByMode,
@@ -40,6 +42,7 @@ import {
   ],
   templateUrl: './appearance-tab.component.html',
   styleUrl: './appearance-tab.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AppearanceTabComponent {
   // ============================================
@@ -62,6 +65,7 @@ export class AppearanceTabComponent {
   // INTERNAL STATE
   // ============================================
   private viewerIntegration = inject(ViewerIntegrationService);
+  private modelClassification = inject(ModelClassificationService);
   private lastAppliedMode: ColorByMode | null = null;
 
   readonly tagsSettings = signal<TagsSettings>({ ...DEFAULT_TAGS_SETTINGS });
@@ -84,12 +88,12 @@ export class AppearanceTabComponent {
     switch (mode) {
       case 'assemblies':
         return this.assemblies()
-          .filter(a => a.assemblyColor && a.itemIds?.length)
-          .map(a => ({ name: a.name, color: a.assemblyColor! }));
+          .filter((a) => a.assemblyColor && a.itemIds?.length)
+          .map((a) => ({ name: a.name, color: a.assemblyColor! }));
       case 'workPackages':
         return this.workPackages()
-          .filter(wp => wp.workPackageColor)
-          .map(wp => ({ name: wp.name, color: wp.workPackageColor! }));
+          .filter((wp) => wp.workPackageColor)
+          .map((wp) => ({ name: wp.name, color: wp.workPackageColor! }));
       case 'status':
         return Object.entries(STATUS_COLORS).map(([status, color]) => ({
           name: status,
@@ -109,8 +113,8 @@ export class AppearanceTabComponent {
     const assemblies = this.assemblies();
     const wps = this.workPackages();
 
-    const assembly = assemblies.find(a => a.itemIds?.includes(firstId));
-    const wp = wps.find(w => w.itemIds?.includes(firstId));
+    const assembly = assemblies.find((a) => a.itemIds?.includes(firstId));
+    const wp = wps.find((w) => w.itemIds?.includes(firstId));
 
     return {
       assemblyName: assembly?.name ?? null,
@@ -151,8 +155,8 @@ export class AppearanceTabComponent {
   // TAG HANDLERS
   // ============================================
 
-  onTagToggle(key: keyof TagsSettings, event: Event): void {
-    const checked = (event.target as any)?.value ?? (event as any)?.detail;
+  onTagToggle(key: keyof TagsSettings, event: CustomEvent<boolean> | Event): void {
+    const checked = extractModusBooleanValue(event);
     const updated = { ...this.tagsSettings(), [key]: !!checked };
     this.tagsSettings.set(updated);
     this.tagsChanged.emit(updated);
@@ -162,19 +166,31 @@ export class AppearanceTabComponent {
   // MEASUREMENTS HANDLERS
   // ============================================
 
-  onMeasurementsToggle(event: Event): void {
-    const checked = (event.target as any)?.value ?? (event as any)?.detail;
+  onMeasurementsToggle(event: CustomEvent<boolean> | Event): void {
+    const checked = extractModusBooleanValue(event);
     const updated: MeasurementsSettings = { showMeasurements: !!checked };
     this.measurementsSettings.set(updated);
     this.measurementsChanged.emit(updated);
   }
 
   // ============================================
+  // REFERENCE MODEL OPACITY
+  // ============================================
+
+  /** Reads the live reference opacity (0–1) from the service, scaled to 0–100 for the slider. */
+  readonly referenceOpacityPercent = computed(() => Math.round(this.modelClassification.referenceOpacity() * 100));
+
+  onReferenceOpacityChange(event: Event): void {
+    const percent = parseInt((event.target as HTMLInputElement).value, 10);
+    this.modelClassification.setReferenceOpacity(percent / 100);
+  }
+
+  // ============================================
   // TRANSPARENCY HANDLERS
   // ============================================
 
-  onGhostToggle(event: Event): void {
-    const checked = (event.target as any)?.value ?? (event as any)?.detail;
+  onGhostToggle(event: CustomEvent<boolean> | Event): void {
+    const checked = extractModusBooleanValue(event);
     const updated = { ...this.transparencySettings(), ghostUnassigned: !!checked };
     this.transparencySettings.set(updated);
     this.transparencyChanged.emit(updated);

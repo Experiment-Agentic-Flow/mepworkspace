@@ -7,6 +7,7 @@ import {
   Output,
   WritableSignal,
   effect,
+  inject,
   signal,
   untracked,
 } from '@angular/core';
@@ -14,9 +15,10 @@ import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { Router } from '@angular/router';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@jsverse/transloco';
 import { timer } from 'rxjs';
-import { getDeviceName, provideUiConfig } from '../../../../../data-access/src/lib/common.functions';
+import { formatDeviceRating, getDeviceName, getDeviceUITypeName, provideUiConfig } from '../../../../../data-access/src/lib/common.functions';
 import {
   CircuitProtectionDeviceType,
   DefaultRegulation,
@@ -26,6 +28,7 @@ import {
 } from '../../../../../data-access/src/lib/common.models';
 import { ProtectivedeviceSelectorNavigationService } from '../../../../../data-access/src/lib/services/protectivedevice-selector-navigation-service';
 import { componentSpecificLoader, providerUiConfig } from '../../../../transloco.scope';
+import { EVENT_ED_PD_EDITOR } from '../../../../../data-access/src/lib/common.constants';
 
 @Component({
   selector: 'mep-electricaldomain-device',
@@ -75,6 +78,7 @@ export class DeviceComponent implements OnInit {
   CircuitProtectionDeviceType = CircuitProtectionDeviceType;
 
   private readonly SPINNER_DELAY = 150;
+  private readonly aptrinsicService: AptrinsicService = inject(AptrinsicService);
   showSpinner: boolean = false;
 
   constructor(
@@ -102,11 +106,18 @@ export class DeviceComponent implements OnInit {
 
   switchClickOnOff(onOff: boolean): void {
     this.isDeviceAdded.set(onOff);
+    const aptrinsicObject = {
+      IsProtectiveDeviceOn: onOff,
+      DeviceUIType: getDeviceUITypeName(this.deviceType)
+    };
 
     if (onOff) {
       this.addDevice.emit(this.deviceType);
-    } else {
+      this.aptrinsicService.aptrinsicTrack(EVENT_ED_PD_EDITOR, aptrinsicObject);
+    }
+    else {
       this.removeDevice.emit(this.deviceType);
+      this.aptrinsicService.aptrinsicTrack(EVENT_ED_PD_EDITOR, aptrinsicObject);
     }
   }
 
@@ -177,6 +188,9 @@ export class DeviceComponent implements OnInit {
     this.navigationService.deviceUseCase = this.useCase === undefined ? null : this.useCase;
     this.router.navigate(['/pd/selector'], { queryParams: { reg: this.regulation }, queryParamsHandling: 'merge' });
     this.navigationService.selectedDevice = this.deviceValue;
+    this.aptrinsicService.aptrinsicTrack(EVENT_ED_PD_EDITOR, {
+      ChangeDeviceClicked: 'Clicked',
+    });
   }
 
   showMsgWhenCheckHidden(): boolean {
@@ -197,6 +211,25 @@ export class DeviceComponent implements OnInit {
   }
 
   onUpdateIsExemptFromEarthFaultSelectivityChecks(isChecked: boolean): void {
+    if (!this.deviceValue) {
+      return;
+    }
+    const formattedRating = formatDeviceRating(
+      this.deviceValue,
+      this.translocoService.translate('common.device.auto'),
+      this.deviceValue.isAutoRating ? this.calculatedNominalRating : this.deviceValue.rating
+    );
+    const aptrinsicObject = {
+      SelectedRCD: [
+        this.deviceValue.manufacturer,
+        this.deviceValue.family,
+        this.deviceValue.type,
+        this.deviceValue.protection,
+        formattedRating
+      ].join(' '),
+      IsExemptedFromEarthFaultSelectivityChecks: isChecked,
+    };
     this.updateIsExemptFromEarthFaultSelectivityChecks.emit({ isExempt: isChecked, deviceType: this.deviceType });
+    this.aptrinsicService.aptrinsicTrack(EVENT_ED_PD_EDITOR, aptrinsicObject);
   }
 }

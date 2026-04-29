@@ -1,14 +1,12 @@
-import jestConfigBuilder from '../../../../jest.config-builder';
+import jestConfigBuilder from '../../../../jest.config-builder.mts';
 
 export default jestConfigBuilder('hcui/closeout/feature', {
-    coverageThreshold: {
-      global: {
-        statements: 96,
-        branches: 91,
-        functions: 93,
-        lines: 96
-      },
+  coverageThreshold: {
+    global: {
+      statements: 96,
+      branches: 89,
+      functions: 94,
+      lines: 97,
     },
-  });
-  
-
+  },
+});

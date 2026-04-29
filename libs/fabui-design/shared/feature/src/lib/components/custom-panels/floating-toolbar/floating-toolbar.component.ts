@@ -1,15 +1,27 @@
-import { Component, input, output, computed, signal, OnInit, OnDestroy } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output, computed, signal, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ModusWcTooltip, ModusWcIcon } from '@trimble-oss/moduswebcomponents-angular';
-import { FloatingToolbarItem, ToolbarPosition, ToolbarOrientation, ToolbarVariant, MOBILE_BREAKPOINT } from '../component-interfaces';
+import {
+  FloatingToolbarItem,
+  ToolbarPosition,
+  ToolbarOrientation,
+  ToolbarVariant,
+  MOBILE_BREAKPOINT,
+} from '../component-interfaces';
 
 // Re-export types for convenience
-export { FloatingToolbarItem, ToolbarPosition, ToolbarOrientation, ToolbarVariant, MOBILE_BREAKPOINT } from '../component-interfaces';
+export {
+  FloatingToolbarItem,
+  ToolbarPosition,
+  ToolbarOrientation,
+  ToolbarVariant,
+  MOBILE_BREAKPOINT,
+} from '../component-interfaces';
 
 /**
  * Custom Modus Floating Toolbar Component
  * A floating toolbar that can be positioned anywhere on the screen
- * 
+ *
  * Features:
  * - Multiple positioning options (top-left, top-right, bottom-left, bottom-right, center positions, custom)
  * - Horizontal or vertical orientation
@@ -20,19 +32,19 @@ export { FloatingToolbarItem, ToolbarPosition, ToolbarOrientation, ToolbarVarian
  * - Elevated shadow (optional)
  * - Docked mode (attaches to container edge like side panel toolbar)
  * - Background variants (white, light-gray, light-blue, gray)
- * 
+ *
  * Usage:
  * ```html
  * <!-- Standard Floating Toolbar -->
- * <modus-wc-floating-toolbar
+ * <fabui-floating-toolbar
  *   [items]="toolbarItems"
  *   position="top-left"
  *   orientation="horizontal"
  *   (itemClick)="onToolbarItemClick($event)">
- * </modus-wc-floating-toolbar>
- * 
+ * </fabui-floating-toolbar>
+ *
  * <!-- Docked Toolbar (attached to container edge) -->
- * <modus-wc-floating-toolbar
+ * <fabui-floating-toolbar
  *   [items]="toolbarItems"
  *   position="custom"
  *   orientation="vertical"
@@ -42,15 +54,16 @@ export { FloatingToolbarItem, ToolbarPosition, ToolbarOrientation, ToolbarVarian
  *   [customY]="null"
  *   [compact]="true"
  *   (itemClick)="onToolbarItemClick($event)">
- * </modus-wc-floating-toolbar>
+ * </fabui-floating-toolbar>
  * ```
  */
 @Component({
-  selector: 'modus-wc-floating-toolbar',
+  selector: 'fabui-floating-toolbar',
   standalone: true,
   imports: [CommonModule, ModusWcTooltip, ModusWcIcon],
   templateUrl: './floating-toolbar.component.html',
-  styleUrls: ['./floating-toolbar.component.scss']
+  styleUrls: ['./floating-toolbar.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ModusWcFloatingToolbarComponent implements OnInit, OnDestroy {
   // Inputs
@@ -69,7 +82,7 @@ export class ModusWcFloatingToolbarComponent implements OnInit, OnDestroy {
   docked = input<boolean>(false);
   variant = input<'white' | 'light-gray' | 'light-blue' | 'blue' | 'gray'>('white');
   ariaLabel = input<string>('Floating toolbar');
-  
+
   // FAB mode inputs - for mobile floating action button behavior
   /** Enable FAB (Floating Action Button) mode - renders as compact floating cluster */
   fabMode = input<boolean>(false);
@@ -79,7 +92,7 @@ export class ModusWcFloatingToolbarComponent implements OnInit, OnDestroy {
   fabOffset = input<number>(16);
   /** Whether FAB is currently expanded to show all items */
   fabExpanded = input<boolean>(true);
-  
+
   // Outputs
   itemClick = output<FloatingToolbarItem>();
   positionChange = output<{ x: number; y: number }>();
@@ -99,7 +112,7 @@ export class ModusWcFloatingToolbarComponent implements OnInit, OnDestroy {
   // Computed classes
   toolbarClasses = computed(() => {
     const classes: string[] = ['floating-toolbar'];
-    
+
     // FAB mode overrides many other settings
     if (this.fabMode()) {
       classes.push('fab-mode');
@@ -124,54 +137,54 @@ export class ModusWcFloatingToolbarComponent implements OnInit, OnDestroy {
       classes.push(`position-${this.position()}`);
       classes.push(`orientation-${this.orientation()}`);
       classes.push(`variant-${this.variant()}`);
-      
+
       if (this.compact()) {
         classes.push('compact');
       }
-      
+
       if (this.showLabels()) {
         classes.push('with-labels');
       }
-      
+
       if (this.rounded()) {
         classes.push('rounded');
       }
-      
+
       if (this.elevated()) {
         classes.push('elevated');
       }
-      
+
       if (this.docked()) {
         classes.push('docked');
       }
-      
+
       if (this.draggable()) {
         classes.push('draggable');
       }
     }
-    
+
     if (this.isDragging) {
       classes.push('dragging');
     }
-    
+
     return classes.join(' ');
   });
 
   // Computed styles for positioning
   toolbarStyles = computed(() => {
     const styles: { [key: string]: string } = {};
-    
+
     // When docked (embedded in parent layout), skip all inline positioning —
     // let CSS handle it via position: relative and the parent's flex layout.
     if (this.docked()) {
       return styles;
     }
-    
+
     // FAB mode positioning
     if (this.fabMode()) {
       const fabPos = this.fabPosition();
       const offset = this.fabOffset();
-      
+
       // Use CSS env() for safe area on devices with notches/home indicators
       switch (fabPos) {
         case 'bottom-right':
@@ -203,15 +216,15 @@ export class ModusWcFloatingToolbarComponent implements OnInit, OnDestroy {
           styles['bottom'] = 'auto';
           break;
       }
-      
+
       return styles;
     }
-    
+
     // Standard toolbar positioning
     const pos = this.position();
     const offsetX = this.offsetX();
     const offsetY = this.offsetY();
-    
+
     // If custom position is set and we have custom coordinates
     if (pos === 'custom' && this.customX() !== null) {
       styles['left'] = `${this.customX()}px`;
@@ -224,7 +237,7 @@ export class ModusWcFloatingToolbarComponent implements OnInit, OnDestroy {
       }
       return styles;
     }
-    
+
     // If dragging is enabled and position has been changed
     if (this.draggable() && (this.currentX() !== 0 || this.currentY() !== 0)) {
       styles['left'] = `${this.currentX()}px`;
@@ -233,7 +246,7 @@ export class ModusWcFloatingToolbarComponent implements OnInit, OnDestroy {
       styles['bottom'] = 'auto';
       return styles;
     }
-    
+
     // Predefined positions
     switch (pos) {
       case 'top-left':
@@ -273,7 +286,7 @@ export class ModusWcFloatingToolbarComponent implements OnInit, OnDestroy {
         styles['transform'] = 'translateY(-50%)';
         break;
     }
-    
+
     return styles;
   });
 
@@ -298,25 +311,25 @@ export class ModusWcFloatingToolbarComponent implements OnInit, OnDestroy {
 
   getItemClasses(item: FloatingToolbarItem): string {
     const classes: string[] = ['toolbar-item'];
-    
+
     if (item.active) {
       classes.push('active');
     }
-    
+
     if (item.disabled) {
       classes.push('disabled');
     }
-    
+
     if (item.divider) {
       classes.push('has-divider');
     }
-    
+
     // Add filter indicator class if filters are active (badge > 0 means filters active)
     // Note: badge is used as a flag (0 = no filters, >0 = filters active) for the indicator
     if (item.id === 'filters' && item.badge !== undefined && item.badge > 0) {
       classes.push('filter-has-active');
     }
-    
+
     return classes.join(' ');
   }
 
@@ -325,20 +338,20 @@ export class ModusWcFloatingToolbarComponent implements OnInit, OnDestroy {
     if (!this.draggable()) {
       return;
     }
-    
+
     // Don't start dragging if clicking on a toolbar item
     const target = event.target as HTMLElement;
     if (target.closest('.toolbar-item')) {
       return;
     }
-    
+
     event.preventDefault();
     event.stopPropagation();
-    
+
     this.isDragging = true;
     this.dragStartX = event.clientX;
     this.dragStartY = event.clientY;
-    
+
     // Get current element position
     const element = (event.target as HTMLElement).closest('.floating-toolbar') as HTMLElement;
     if (element) {
@@ -346,7 +359,7 @@ export class ModusWcFloatingToolbarComponent implements OnInit, OnDestroy {
       this.initialX = rect.left;
       this.initialY = rect.top;
     }
-    
+
     document.addEventListener('mousemove', this.mouseMoveBound);
     document.addEventListener('mouseup', this.mouseUpBound);
     document.body.style.userSelect = 'none';
@@ -357,24 +370,24 @@ export class ModusWcFloatingToolbarComponent implements OnInit, OnDestroy {
     if (!this.isDragging) {
       return;
     }
-    
+
     const deltaX = event.clientX - this.dragStartX;
     const deltaY = event.clientY - this.dragStartY;
-    
+
     const newX = this.initialX + deltaX;
     const newY = this.initialY + deltaY;
-    
+
     // Constrain to viewport
     const maxX = window.innerWidth - 50;
     const maxY = window.innerHeight - 50;
-    
+
     this.currentX.set(Math.max(0, Math.min(maxX, newX)));
     this.currentY.set(Math.max(0, Math.min(maxY, newY)));
   }
 
   private onMouseUp(): void {
     this.stopDrag();
-    
+
     // Emit position change
     if (this.draggable() && (this.currentX() !== 0 || this.currentY() !== 0)) {
       this.positionChange.emit({ x: this.currentX(), y: this.currentY() });

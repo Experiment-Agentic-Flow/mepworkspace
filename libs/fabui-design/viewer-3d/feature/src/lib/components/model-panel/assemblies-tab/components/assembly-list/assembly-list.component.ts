@@ -1,5 +1,15 @@
-import { Component, input, output, signal, computed, HostListener, effect } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  input,
+  output,
+  signal,
+  computed,
+  HostListener,
+  effect,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { extractModusValue } from '@hcworkspace/fabui-design/shared/util';
 import { ModusWcTextInputComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
 import { IFabItem } from '@hcworkspace/fabui-design/shared/data-access';
 import { AssemblyListItemComponent } from './assembly-list-item.component';
@@ -10,18 +20,21 @@ import { AssemblyListItemComponent } from './assembly-list-item.component';
   imports: [CommonModule, ModusWcTextInputComponent, ModusWcIconComponent, AssemblyListItemComponent],
   templateUrl: './assembly-list.component.html',
   styleUrl: './assembly-list.component.scss',
-  host: { 'tabindex': '0', 'class': 'keyboard-navigable-list' },
+  host: { tabindex: '0', class: 'keyboard-navigable-list' },
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AssemblyListComponent {
   // Inputs
   readonly assemblies = input<IFabItem[]>([]);
   readonly activeAssemblyId = input<string | null>(null);
+  readonly highlightedAssemblyId = input<string | null>(null);
   readonly disabled = input<boolean>(false);
 
   // Outputs
   readonly assemblyClicked = output<IFabItem>();
   readonly editRequested = output<IFabItem>();
   readonly deleteRequested = output<IFabItem>();
+  readonly openInFocusRequested = output<IFabItem>();
   readonly showAllRequested = output<void>();
   readonly colorizeAllRequested = output<void>();
 
@@ -33,11 +46,8 @@ export class AssemblyListComponent {
   readonly filteredAssemblies = computed(() => {
     const term = this.searchTerm().toLowerCase().trim();
     if (!term) return this.assemblies();
-    
-    return this.assemblies().filter(a => 
-      a.name.toLowerCase().includes(term) ||
-      a.id.toLowerCase().includes(term)
-    );
+
+    return this.assemblies().filter((a) => a.name.toLowerCase().includes(term) || a.id.toLowerCase().includes(term));
   });
 
   constructor() {
@@ -45,7 +55,7 @@ export class AssemblyListComponent {
     effect(() => {
       const activeId = this.activeAssemblyId();
       if (activeId) {
-        const idx = this.filteredAssemblies().findIndex(a => a.id === activeId);
+        const idx = this.filteredAssemblies().findIndex((a) => a.id === activeId);
         if (idx >= 0) this.focusedIndex.set(idx);
       }
     });
@@ -83,10 +93,8 @@ export class AssemblyListComponent {
     });
   }
 
-  onSearchChange(event: any): void {
-    const value = typeof event === 'string' 
-      ? event 
-      : (event.target?.value ?? event.detail?.value ?? event.detail ?? '');
+  onSearchChange(event: CustomEvent<string> | Event): void {
+    const value = extractModusValue(event);
     this.searchTerm.set(value);
     this.focusedIndex.set(-1);
   }

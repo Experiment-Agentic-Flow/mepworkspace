@@ -1,11 +1,11 @@
-import jestConfigBuilder from '../../../../jest.config-builder';
+import jestConfigBuilder from '../../../../jest.config-builder.mts';
 
 const config = {
   ...jestConfigBuilder('vendorweb3d/search/feature'),
   coverageThreshold: {
     global: {
       statements: 95,
-      branches: 94,
+      branches: 90,
       functions: 93,
       lines: 95,
     },

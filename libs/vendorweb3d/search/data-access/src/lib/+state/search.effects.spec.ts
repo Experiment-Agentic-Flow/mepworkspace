@@ -176,6 +176,8 @@ describe('SearchEffects', () => {
           filters: {
             categories: [],
             manufacturers: [],
+            alternateManufacturers: [],
+            brands: [],
             materials: [],
             installTypes: [],
             productTypes: [],
@@ -228,6 +230,8 @@ describe('SearchEffects', () => {
           filters: {
             categories: [],
             manufacturers: [],
+            alternateManufacturers: [],
+            brands: [],
             materials: [],
             installTypes: [],
             productTypes: [],

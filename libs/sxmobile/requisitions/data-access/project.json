@@ -23,7 +23,8 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/sxmobile/requisitions/data-access/jest.config.ts"
+        "jestConfig": "libs/sxmobile/requisitions/data-access/jest.config.ts",
+        "tsConfig": "libs/sxmobile/requisitions/data-access/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/sxmobile-requisitions-data-access"]
     }

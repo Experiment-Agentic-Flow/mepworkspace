@@ -4,13 +4,17 @@
     "trimbleRecommendations": "Trimble Recommendations",
     "toolbar": {
       "addListTooltip": "Add a list",
+      "accubidClassic": "Accubid Classic",
+      "csv": "CSV",
       "deleteListTooltip": "Delete List",
       "deleteListTooltipDisabled": "Select a list to be deleted",
       "editListTooltip": "Rename List",
       "editListTooltipDisabled": "Select a list to rename",
+      "import": "Import",
       "seededListTooltipDisabled": "Trimble Recommendations lists cannot be modified",
       "importItems": "Import Items",
-      "sanitizedItems": "Notification: items with out of range data"
+      "sanitizedItems": "Notification: items with out of range data",
+      "createList": "Create list"
     },
     "deleteListDialogTitle": "Delete List?",
     "deleteListDialogDescription": "This will permanently delete this list and any child lists.",

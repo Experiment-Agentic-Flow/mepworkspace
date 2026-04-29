@@ -2,11 +2,21 @@
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "outDir": "../../../dist/out-tsc",
+    "target": "es2015",
     "declaration": true,
-    "declarationMap": true,
     "inlineSources": true,
-    "types": []
+    "types": [],
+    "lib": ["dom", "es2018"],
+    "sourceMap": true
   },
-  "exclude": ["src/**/*.spec.ts", "jest.config.ts", "src/**/*.test.ts"],
-  "include": ["src/**/*.ts"]
+  "angularCompilerOptions": {
+    "annotateForClosureCompiler": true,
+    "skipTemplateCodegen": true,
+    "strictMetadataEmit": true,
+    "strictTemplates": true,
+    "strictInjectionParameters": true,
+    "enableResourceInlining": true
+  },
+  "exclude": ["src/**/*spec.ts", "jest.config.ts", "src/**/*.test.ts"],
+  "include": ["**\\*.ts"]
 }

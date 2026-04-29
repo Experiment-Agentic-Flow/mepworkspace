@@ -3,8 +3,9 @@
   "compilerOptions": {
     "outDir": "../out-tsc/spec",
     "target": "ES2022",
-    "types": ["jest" ]
+    "types": ["jest"],
+    "isolatedModules": true
   },
-  "files": ["src/test.ts","src/polyfills.ts" ],
-  "include": ["src/**/*.spec.ts","src/**/*.d.ts" ]
+  "files": ["src/test.ts", "src/polyfills.ts"],
+  "include": ["src/**/*.spec.ts", "src/**/*.d.ts"]
 }

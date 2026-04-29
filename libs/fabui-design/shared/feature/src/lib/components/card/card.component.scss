@@ -217,7 +217,6 @@
           // These will be shown for grid view, hidden by the @if in HTML
         }
       }
-
     }
   }
 }
@@ -247,7 +246,7 @@
       .thumbnail-image {
         filter: saturate(1);
       }
-      
+
       // Show action buttons on card hover
       .card-quick-view-btn,
       .card-settings-btn {
@@ -269,11 +268,11 @@ modus-wc-button.card-quick-view-btn {
   position: absolute;
   top: 0.5rem;
   z-index: 10;
-  
+
   // Dimensions
   width: 32px;
   height: 32px;
-  
+
   // Visual styles - hidden by default, shown on card hover
   background: var(--fab-color-surface-primary);
   border-radius: var(--fab-radius-sm);
@@ -311,7 +310,6 @@ modus-wc-button.card-quick-view-btn {
 }
 
 // Dark mode handled automatically via --fab-* global variables
-
 
 .card-color-bar {
   position: absolute;
@@ -365,7 +363,6 @@ modus-wc-button.card-quick-view-btn {
     z-index: 2;
     font-weight: 600;
     font-size: 0.75rem;
-    color: white;
     padding: 0.25rem 0.625rem;
     border-radius: var(--fab-radius-sm);
     box-shadow: var(--fab-shadow-card);
@@ -575,7 +572,7 @@ modus-wc-icon.detail-icon {
     font-size: 1.25rem;
     flex-shrink: 0;
   }
-  
+
   modus-wc-icon {
     --modus-wc-icon-color: var(--fab-color-status-success);
   }
@@ -618,8 +615,6 @@ modus-wc-icon.detail-icon {
 .card:hover .card-footer {
   opacity: 1;
 }
-
-
 
 // ============================================================================
 // Table View Styles (DevExtreme DataGrid)
@@ -712,12 +707,12 @@ modus-wc-icon.detail-icon {
             align-items: center !important;
             padding-left: 0.25rem;
             vertical-align: middle;
-            
+
             .dx-sort {
               color: var(--modus-wc-color-primary, #0063a3);
               opacity: 1;
               font-size: 0.875rem;
-              
+
               &.dx-sort-up,
               &.dx-sort-down {
                 display: inline-block;
@@ -731,7 +726,7 @@ modus-wc-icon.detail-icon {
       // Row styling
       .dx-datagrid-rowsview {
         background-color: var(--modus-wc-color-base-100, #fff);
-        
+
         .dx-row {
           border-bottom: 1px solid var(--fab-color-border-default);
           cursor: pointer;
@@ -796,12 +791,12 @@ modus-wc-icon.detail-icon {
         margin-left: 0.25rem !important;
         width: 1rem !important;
         height: 1rem !important;
-        
+
         &::before {
           display: none !important; // Hide DevExtreme default icon
         }
       }
-      
+
       // Add arrow icons using Material Icons font
       .dx-sort-up::after {
         content: 'arrow_upward';
@@ -810,7 +805,7 @@ modus-wc-icon.detail-icon {
         color: var(--modus-wc-color-primary, #0063a3);
         display: inline-block;
       }
-      
+
       .dx-sort-down::after {
         content: 'arrow_downward';
         font-family: 'modus-icons';
@@ -818,14 +813,14 @@ modus-wc-icon.detail-icon {
         color: var(--modus-wc-color-primary, #0063a3);
         display: inline-block;
       }
-      
+
       .dx-sort-indicator {
         color: var(--modus-wc-color-primary, #0063a3) !important;
         opacity: 1 !important;
         visibility: visible !important;
         display: inline-flex !important;
       }
-      
+
       // Make sortable headers show pointer cursor
       .dx-datagrid-headers .dx-datagrid-action {
         cursor: pointer;
@@ -935,7 +930,7 @@ modus-wc-icon.detail-icon {
   display: flex;
   flex-direction: column;
   gap: 0.5rem; // Spacing between stat cards
-  
+
   .dropdown-item {
     // Match sidebar-stat-card-wrapper styling but more compact
     background: var(--fab-color-surface-primary);
@@ -948,15 +943,15 @@ modus-wc-icon.detail-icon {
     align-items: center;
     gap: 0.625rem;
     margin-bottom: 0.375rem; // Add spacing between items
-    
+
     &:last-child {
       margin-bottom: 0; // Remove margin from last item
     }
-    
+
     &:hover {
       box-shadow: var(--fab-shadow-card-hover);
     }
-    
+
     // Icon wrapper - similar to detail-icon-wrapper but more compact
     .dropdown-icon-wrapper {
       display: flex;
@@ -967,17 +962,17 @@ modus-wc-icon.detail-icon {
       border-radius: var(--fab-radius-md);
       background-color: var(--modus-wc-color-blue-pale, #dcedf9);
       flex-shrink: 0;
-      
+
       modus-wc-icon {
         font-size: 0.875rem;
         color: var(--modus-wc-color-trimble-blue, #0063a3);
       }
-      
+
       modus-wc-icon {
         --modus-wc-icon-color: var(--modus-wc-color-trimble-blue, #0063a3);
       }
     }
-    
+
     .dropdown-content {
       display: flex;
       flex-direction: column;
@@ -985,7 +980,7 @@ modus-wc-icon.detail-icon {
       flex: 1;
       min-width: 0;
     }
-    
+
     .dropdown-label {
       font-size: 0.6875rem;
       font-weight: 500;
@@ -994,7 +989,7 @@ modus-wc-icon.detail-icon {
       letter-spacing: 0.4px;
       line-height: 1.2;
     }
-    
+
     .dropdown-value {
       font-size: 1rem; // Slightly smaller than sidebar (1.25rem) for compactness
       font-weight: 700;
@@ -1009,9 +1004,8 @@ modus-wc-button.card-quick-view-btn.active {
   --modus-wc-button-background-color: var(--modus-wc-color-primary);
   --modus-wc-button-text-color: var(--fab-color-text-inverse);
   opacity: 1;
-  
+
   &:hover {
     --modus-wc-button-background-color: var(--modus-wc-color-primary-dark, #004d7a);
   }
 }
-

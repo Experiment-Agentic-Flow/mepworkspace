@@ -22,8 +22,8 @@ describe('AssemblyFacade', () => {
     expect(subject).toBeTruthy();
   });
 
-  describe('assemblyType$', () => {
-    it('should provide the current assembly type from state', () => {
+  describe('assemblyType', () => {
+    it('should provide the current assembly type from state as observable and signal', () => {
       const expectedAssemblyType = AssemblyType.LengthAndCount;
       const storeMock = TestBed.inject(MockStore);
       storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyType, expectedAssemblyType);
@@ -31,8 +31,10 @@ describe('AssemblyFacade', () => {
       const subject = TestBed.inject(AssemblyFacade);
       let actualAssemblyType;
       subject.assemblyType$.subscribe((assemblyType) => (actualAssemblyType = assemblyType));
+      const actualAssemblyTypeFromSignal = subject.assemblyType()
 
       expect(actualAssemblyType).toEqual(expectedAssemblyType);
+      expect(actualAssemblyTypeFromSignal).toEqual(expectedAssemblyType);
     });
   });
 
@@ -45,11 +47,11 @@ describe('AssemblyFacade', () => {
       var actualChanged;
       subject.isAssemblyDefinitionChanged$.subscribe((changed) => (actualChanged = changed));
 
-      expect(actualChanged).toBeTruthy()
+      expect(actualChanged).toBeTruthy();
     });
   });
 
-   describe('hasUnsavedChanged$', () => {
+  describe('hasUnsavedChanged$', () => {
     it('should provide the assembly changed flag', () => {
       const storeMock = TestBed.inject(MockStore);
       storeMock.overrideSelector(AssemblyTakeoffQuery.getHasUnsavedChanges, true);
@@ -58,7 +60,7 @@ describe('AssemblyFacade', () => {
       var actualChanges;
       subject.hasUnsavedChanges$.subscribe((changes) => (actualChanges = changes));
 
-      expect(actualChanges).toBeTruthy()
+      expect(actualChanges).toBeTruthy();
     });
   });
 
@@ -136,7 +138,93 @@ describe('AssemblyFacade', () => {
       const subject = TestBed.inject(AssemblyFacade);
       subject.takeoffEdited(undefined);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(AssemblyAction.takeoffEdited({ drawingId: undefined }));
+      expect(dispatchSpy).toHaveBeenCalledWith(AssemblyAction.takeoffEdited({ drawingId: undefined as any }));
+    });
+  });
+
+  describe('parallelRunsChanged', () => {
+    it('should dispatch the assemblyParallelRunsChanged action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch').mockImplementation();
+
+      const subject = TestBed.inject(AssemblyFacade);
+      subject.parallelRunsChanged(5);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(AssemblyAction.assemblyParallelRunsChanged({ parallelRuns: 5 }));
+    });
+  });
+
+  describe('specializedAssemblyDescriptionChanged', () => {
+    it('should dispatch the specializedAssemblyDescriptionChanged action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch').mockImplementation();
+
+      const subject = TestBed.inject(AssemblyFacade);
+      subject.specializedAssemblyDescriptionChanged('My description');
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        AssemblyAction.specializedAssemblyDescriptionChanged({ description: 'My description' })
+      );
+    });
+  });
+
+  describe('assemblyItemsAddedToPreview', () => {
+    it('should dispatch the assemblyItemsAddedToPreview action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch').mockImplementation();
+
+      const subject = TestBed.inject(AssemblyFacade);
+      subject.assemblyItemsAddedToPreview();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(AssemblyAction.assemblyItemsAddedToPreview());
+    });
+  });
+
+  describe('previewAssemblyItems', () => {
+    it('should provide the preview assembly items signal from state', () => {
+      const previewItems = <any>[{ assemblyItemId: 'item-1' }];
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.overrideSelector(AssemblyTakeoffQuery.getPreviewAssemblyItems, previewItems);
+
+      const subject = TestBed.inject(AssemblyFacade);
+
+      expect(subject.previewAssemblyItems()).toEqual(previewItems);
+    });
+  });
+
+  describe('previewTotalPrice', () => {
+    it('should provide the preview total price signal from state', () => {
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.overrideSelector(AssemblyTakeoffQuery.getPreviewTotalPrice, 123.45);
+
+      const subject = TestBed.inject(AssemblyFacade);
+
+      expect(subject.previewTotalPrice()).toEqual(123.45);
+    });
+  });
+
+  describe('previewTotalLabor', () => {
+    it('should provide the preview total labor signal from state', () => {
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.overrideSelector(AssemblyTakeoffQuery.getPreviewTotalLabor, 5.5);
+
+      const subject = TestBed.inject(AssemblyFacade);
+
+      expect(subject.previewTotalLabor()).toEqual(5.5);
+    });
+  });
+
+  describe('assemblyKey$', () => {
+    it('should provide the current assembly key from state', () => {
+      const expectedAssemblyKey = 'assembly-key-1';
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyKey, expectedAssemblyKey);
+
+      const subject = TestBed.inject(AssemblyFacade);
+      let actualAssemblyKey;
+      subject.assemblyKey$.subscribe((assemblyKey) => (actualAssemblyKey = assemblyKey));
+
+      expect(actualAssemblyKey).toEqual(expectedAssemblyKey);
     });
   });
 });

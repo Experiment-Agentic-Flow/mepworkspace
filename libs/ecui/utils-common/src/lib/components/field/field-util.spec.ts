@@ -3,7 +3,9 @@ import { FieldUtils } from './field-utils';
 import { FieldInfo, ValueToText, ColumnInfo, SortCompareMode } from '@hcworkspace/ecui/utils-common-model';
 
 class WithGetter {
-  get getter(): boolean { return false};
+  get getter(): boolean {
+    return false
+  };
   prop = true;
 }
 
@@ -349,7 +351,7 @@ describe('FieldUtils', () => {
     result = FieldUtils.toLocaleUpperCase("a");
     expect(result).toEqual("A");
   });
-  
+
   it('should findTextIn', () => {
     let found = FieldUtils.findTextIn("hello", "hell", false, false);
     expect(found).toBe(true);
@@ -380,7 +382,7 @@ describe('FieldUtils', () => {
     expect(FieldUtils.createGuidString().length).toBeGreaterThan(20);
   });
 
-  it('should hasOwnPropertyOrGetter', () =>   {
+  it('should hasOwnPropertyOrGetter', () => {
     let obj = new WithGetter();
     expect(FieldUtils.hasOwnPropertyOrGetter(obj, "getter")).toBe(true);
     expect(FieldUtils.hasOwnPropertyOrGetter(obj, "getterz")).toBe(false);
@@ -389,6 +391,6 @@ describe('FieldUtils', () => {
 
 
 
-  
+
 });
 

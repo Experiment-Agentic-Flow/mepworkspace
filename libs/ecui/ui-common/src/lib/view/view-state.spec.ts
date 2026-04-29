@@ -31,13 +31,14 @@ class SimpleRec implements ViewRec {
   ) {}
 
   static recalcOnFieldChange(dataItem: SimpleRec, fieldName: string, oldValue: any, newValue: any): object {
-    if (fieldName === FieldPath.nameof<SimpleRec>('quantity') || fieldName === FieldPath.nameof<SimpleRec>('unitCost'))
+    if (fieldName === FieldPath.nameof<SimpleRec>('quantity') || fieldName === FieldPath.nameof<SimpleRec>('unitCost')) {
       dataItem.total = dataItem.quantity * dataItem.unitCost;
-    else if (
+    } else if (
       fieldName === FieldPath.nameof<SimpleRec>('quantity') ||
       fieldName === FieldPath.nameof<SimpleRec>('unitCost')
-    )
+    ) {
       dataItem.unitCost = dataItem.quantity ? dataItem.unitCost / dataItem.quantity : 0;
+    }
 
     return {};
   }
@@ -69,318 +70,375 @@ describe('ViewState', () => {
     sorts = [];
   });
 
-  it('should be created', () => {
-    expect(viewState).toBeTruthy();
-    expect(viewState.getViewStateCellEdit()).toBeTruthy();
-    expect(viewState.getViewStateColumns()).toBeTruthy();
-    expect(viewState.getInsertColumnManager()).toBeTruthy();
-    expect(viewState.getViewTable()).toBeTruthy();
+  describe('component creation', () => {
+    it('should be created', () => { // COVERAGE_ONLY
+      expect(viewState).toBeTruthy();
+      expect(viewState.getViewStateCellEdit()).toBeTruthy();
+      expect(viewState.getViewStateColumns()).toBeTruthy();
+      expect(viewState.getInsertColumnManager()).toBeTruthy();
+      expect(viewState.getViewTable()).toBeTruthy();
 
-    // Just for coverage
-    expect(viewState.getSelection()).toBeDefined();
-    viewState.viewRecManager.fieldValueGetter = undefined;
-    viewState.getFieldValue({id: 1}, 'id');
+      // Just for coverage
+      expect(viewState.getSelection()).toBeDefined();
+      viewState.viewRecManager.fieldValueGetter = undefined;
+      viewState.getFieldValue({id: 1}, 'id');
 
-    viewState.initialize(undefined);
-    viewState.viewRecFieldInfos = undefined;
-    viewState.gridSelectionChangedHandler(undefined);
-    viewState.gridSelectedItemChangedHandler();
-    viewState.getSelectedRows();
-    viewState.getSelectedCellIndexes();
+      viewState.initialize(undefined);
+      viewState.viewRecFieldInfos = undefined;
+      viewState.gridSelectionChangedHandler(undefined);
+      viewState.gridSelectedItemChangedHandler();
+      viewState.getSelectedRows();
+      viewState.getSelectedCellIndexes();
 
-    viewState.viewRecManager.fieldValueSetter = (dataItem: object, fieldName: string, value: any) => {};
-    viewState.setFieldValue(undefined, undefined, undefined);
+      viewState.viewRecManager.fieldValueSetter = (dataItem: object, fieldName: string, value: any) => {};
+      viewState.setFieldValue(undefined, undefined, undefined);
 
-    viewState.viewRecManager.fieldValueGetter = (dataItem: object, fieldName: string) => {};
-    viewState.getFieldValue(undefined, undefined);
+      viewState.viewRecManager.fieldValueGetter = (dataItem: object, fieldName: string) => {};
+      viewState.getFieldValue(undefined, undefined);
 
-    viewState.viewRecManager.fieldValueCopier = (dataItemDst: object, dataItemSrc: object, fieldName: string) => {};
-    viewState.copyFieldValue(undefined, undefined, undefined);
+      viewState.viewRecManager.fieldValueCopier = (dataItemDst: object, dataItemSrc: object, fieldName: string) => {};
+      viewState.copyFieldValue(undefined, undefined, undefined);
 
-    viewState.fieldChangeRequiresRetotal(undefined, undefined);
-    viewState.viewRecManager.fieldChangeCheckerRequiresRetotal = (dataItem: object, fieldName: string) => false;
-    viewState.fieldChangeRequiresRetotal(undefined, undefined);
+      viewState.fieldChangeRequiresRetotal(undefined, undefined);
+      viewState.viewRecManager.fieldChangeCheckerRequiresRetotal = (dataItem: object, fieldName: string) => false;
+      viewState.fieldChangeRequiresRetotal(undefined, undefined);
 
-    viewState.viewRecManager.fieldChangeCheckerAllowed = (dataItem: object, fieldName: string) => false;
-    viewState.fieldChangeAllowed(undefined, undefined, ChangeMethod.CellEdit);
+      viewState.viewRecManager.fieldChangeCheckerAllowed = (dataItem: object, fieldName: string) => false;
+      viewState.fieldChangeAllowed(undefined, undefined, ChangeMethod.CellEdit);
 
-    viewState.viewRecManager.recordDeleteCheckerAllowed = (dataItem: object, changeMethod: ChangeMethod) => false;
-    viewState.recordDeleteAllowed(undefined, ChangeMethod.RowDelete);
+      viewState.viewRecManager.recordDeleteCheckerAllowed = (dataItem: object, changeMethod: ChangeMethod) => false;
+      viewState.recordDeleteAllowed(undefined, ChangeMethod.RowDelete);
 
-    const dummy = viewState.viewHasBeenEdited;
-    viewState.nonViewInfoConditions = undefined;
-    viewState.getRowCount();
-    viewState.getRowAtIndex(0);
-    viewState.getCellData(0,1);
+      const dummy = viewState.viewHasBeenEdited;
+      viewState.nonViewInfoConditions = undefined;
+      viewState.getRowCount();
+      viewState.getRowAtIndex(0);
+      viewState.getCellData(0,1);
 
-    viewState.getRecTypeId({typeId: 'typeId'});
-    viewState.getRecTypeId({id: 'id'});
+      viewState.getRecTypeId({typeId: 'typeId'});
+      viewState.getRecTypeId({id: 'id'});
 
-    viewState.initialize(<any>{ getSelectedRows: () => [] });
-    viewState.getSelectedRows();
+      viewState.initialize(<any>{ getSelectedRows: () => [] });
+      viewState.getSelectedRows();
+    });
   });
 
-  it('setViewInfo', () => {
-    const vrm = new DefaultViewRecManager('dummy');
-    vrm.getViewRecs = () => recs;
+  describe('setViewInfo', () => {
+    it('setViewInfo', () => {
+      const vrm = new DefaultViewRecManager('dummy');
+      vrm.getViewRecs = () => recs;
 
-    viewState.viewRecManager = vrm;
+      viewState.viewRecManager = vrm;
 
-    const viewInfo = new ViewInfo('test', 'test', 'test', undefined, [new ViewColumnInfo('code', 'Code', DataType.String)]);
-    const refresh = viewState.setViewInfo(viewInfo);
+      const viewInfo = new ViewInfo('test', 'test', 'test', undefined, [new ViewColumnInfo('code', 'Code', DataType.String)]);
+      const refresh = viewState.setViewInfo(viewInfo);
 
-    expect(refresh).toBeTruthy();
-    expect(viewState.getColumns()).toBeDefined();
+      expect(refresh).toBeTruthy();
+      expect(viewState.getColumns()).toBeDefined();
 
-    condQty10.booleanOr = true;
-    sortName.grouping = GroupMode.Headings;
-    viewState.sorts = [sortName, sortQuantity];
-    viewState.conditions = [condQty10];
+      condQty10.booleanOr = true;
+      sortName.grouping = GroupMode.Headings;
+      viewState.sorts = [sortName, sortQuantity];
+      viewState.conditions = [condQty10];
 
-    viewState.invokeColumnInsert(1, true);
-    viewState.getDetailItemLevel();
+      viewState.invokeColumnInsert(1, true);
+      viewState.getDetailItemLevel();
+    });
   });
 
-  it('viewHasGrouping', () => {
-    const vrm = new DefaultViewRecManager('dummy');
-    vrm.getViewRecs = () => recs;
-    viewState.viewRecManager = vrm;
+  describe('viewHasGrouping', () => {
+    it('viewHasGrouping', () => {
+      const vrm = new DefaultViewRecManager('dummy');
+      vrm.getViewRecs = () => recs;
+      viewState.viewRecManager = vrm;
 
-    let viewInfo = new ViewInfo('test', 'test', 'test', undefined, [], [sortName, sortQuantity], [condQty10]);
-    viewState.setViewInfo(viewInfo);
+      let viewInfo = new ViewInfo('test', 'test', 'test', undefined, [], [sortName, sortQuantity], [condQty10]);
+      viewState.setViewInfo(viewInfo);
 
-    expect(viewState.viewHasGrouping).toBeFalsy();
+      expect(viewState.viewHasGrouping).toBeFalsy();
 
-    viewInfo = new ViewInfo('test', 'test', 'test', undefined, [], [sortName, sortQuantityHeadTotals], [condQty10]);
-    viewState.setViewInfo(viewInfo);
+      viewInfo = new ViewInfo('test', 'test', 'test', undefined, [], [sortName, sortQuantityHeadTotals], [condQty10]);
+      viewState.setViewInfo(viewInfo);
 
-    expect(viewState.viewHasGrouping).toBeTruthy();
+      expect(viewState.viewHasGrouping).toBeTruthy();
+    });
   });
 
-  it('getFormattedText', () => {
-    const vrm = new DefaultViewRecManager('dummy');
-    vrm.getViewRecs = () => recs;
+  describe('getFormattedGridText', () => {
+    const column = new ViewColumnInfo("#", "Row Number", DataType.Number);
 
-    viewState.viewRecManager = vrm;
-    viewState.setFieldValue(recs[0], FieldPath.nameof<SimpleRec>('quantity'), 88);
+    it('getFormattedGridText should return row number (index + 1) with fieldname of "#"', () => {
+      const viewRow = { dataItem: { id: "1"}, index: 10} as ViewRow;
+      const column = new ViewColumnInfo("#", "Row Number", DataType.Number);
 
-    let value = viewState.getFormattedText(recs[0], FieldPath.nameof<SimpleRec>('quantity'), DataType.Number, 'N0', undefined);
-    expect(value).toBe('88');
+      const text = viewState.getFormattedGridText(viewRow, column);
+      expect(text).toBe('11');
+    });
 
-    viewState.viewRecManager.fieldValueFormatter = FormatValue.format;
-    value = viewState.getFormattedText(recs[0], FieldPath.nameof<SimpleRec>('quantity'), DataType.Number, 'N0', undefined);
-    expect(value).toBe('88');
+    it('getFormattedGridText with fieldname of "#" should return blank on bad row number', () => {
+      const viewRow = { dataItem: { id: "1"}, index: undefined } as ViewRow;
+      const text = viewState.getFormattedGridText(viewRow, column);
+      expect(text).toBe('');
+    });
   });
 
-  it('getFormattedGridFooterText', () => {
-    const vrm = new DefaultViewRecManager('dummy');
-    vrm.getViewRecs = () => recs;
-    vrm.totalingFieldNames = [FieldPath.nameof<SimpleRec>('quantity')];
-    viewState.viewRecManager = vrm;
+  describe('getFormattedText', () => {
+    it('getFormattedText', () => {
+      const vrm = new DefaultViewRecManager('dummy');
+      vrm.getViewRecs = () => recs;
 
-    recs[0].name = 'Earl';
-    recs[0].quantity = 88;
+      viewState.viewRecManager = vrm;
+      viewState.setFieldValue(recs[0], FieldPath.nameof<SimpleRec>('quantity'), 88);
 
-    const value1 = viewState.getFormattedGridFooterText({ dataItem: recs[0] }, undefined);
-    expect(value1).toBe('');
+      let value = viewState.getFormattedText(recs[0], FieldPath.nameof<SimpleRec>('quantity'), DataType.Number, 'N0', undefined);
+      expect(value).toBe('88');
 
-    const columnQty = new ViewColumnInfo(
-      FieldPath.nameof<SimpleRec>('quantity'),
-      'Quantity',
-      DataType.Number,
-      20,
-      '',
-      'N0'
-    );
-    const value2 = viewState.getFormattedGridFooterText({ dataItem: recs[0] }, columnQty);
-    expect(value2).toBe('88');
-
-    const columnName = new ViewColumnInfo(FieldPath.nameof<SimpleRec>('name'), 'Name', DataType.String);
-    viewState.viewRecManager.descriptionOrNameFieldName = FieldPath.nameof<SimpleRec>('name');
-    const value3 = viewState.getFormattedGridFooterText({ dataItem: recs[0] }, columnName);
-    expect(value3).toBe('Earl');
-
-    viewState.viewRecManager.descriptionOrNameFieldName = undefined;
-    viewState.viewRecManager.totalingFieldNames.clear();
-    viewState.viewRecManager.totalsBarAdditionalFieldNames = [FieldPath.nameof<SimpleRec>('quantity')];
-    const value4 = viewState.getFormattedGridFooterText({ dataItem: recs[0] }, columnQty);
-    expect(value4).toBe('88');
-
-    const desc = viewState.getDescriptionOrNameFieldName();
-    expect(desc).toBeUndefined();
+      viewState.viewRecManager.fieldValueFormatter = FormatValue.format;
+      value = viewState.getFormattedText(recs[0], FieldPath.nameof<SimpleRec>('quantity'), DataType.Number, 'N0', undefined);
+      expect(value).toBe('88');
+    });
   });
 
-  it('can handle filter', () => {
-    viewState.conditionUpdated();
+  describe('getFormattedGridFooterText', () => {
+    it('getFormattedGridFooterText', () => {
+      const vrm = new DefaultViewRecManager('dummy');
+      vrm.getViewRecs = () => recs;
+      vrm.totalingFieldNames = [FieldPath.nameof<SimpleRec>('quantity')];
+      viewState.viewRecManager = vrm;
 
-    const vci = new ViewConditionInfo('typeId', undefined, undefined, DataType.String);
-    let view = viewState.getViewInfo();
-    view.conditions = [vci];
-    view.changedByUser = false;
-    const data = { fieldName: vci.fieldName, changeType: FilterChangeTypes.ItemChecked, changedByUser: false};
-    viewState.filterChanged(data);
-    data.changeType = FilterChangeTypes.ItemUnchecked;
-    viewState.filterChanged(data);
+      recs[0].name = 'Earl';
+      recs[0].quantity = 88;
 
-    data.changeType = FilterChangeTypes.ConditionChanged;
-    viewState.filterChanged(data);
-    data.changeType = FilterChangeTypes.ConditionInputChanged;
-    data.changedByUser = true;
-    viewState.filterChanged(data);
-    expect(view.changedByUser).toBeTruthy();
+      const value1 = viewState.getFormattedGridFooterText({ dataItem: recs[0] }, undefined);
+      expect(value1).toBe('');
+
+      const columnQty = new ViewColumnInfo(
+        FieldPath.nameof<SimpleRec>('quantity'),
+        'Quantity',
+        DataType.Number,
+        20,
+        '',
+        'N0'
+      );
+      const value2 = viewState.getFormattedGridFooterText({ dataItem: recs[0] }, columnQty);
+      expect(value2).toBe('88');
+
+      const columnName = new ViewColumnInfo(FieldPath.nameof<SimpleRec>('name'), 'Name', DataType.String);
+      viewState.viewRecManager.descriptionOrNameFieldName = FieldPath.nameof<SimpleRec>('name');
+      const value3 = viewState.getFormattedGridFooterText({ dataItem: recs[0] }, columnName);
+      expect(value3).toBe('Earl');
+
+      viewState.viewRecManager.descriptionOrNameFieldName = undefined;
+      viewState.viewRecManager.totalingFieldNames.clear();
+      viewState.viewRecManager.totalsBarAdditionalFieldNames = [FieldPath.nameof<SimpleRec>('quantity')];
+      const value4 = viewState.getFormattedGridFooterText({ dataItem: recs[0] }, columnQty);
+      expect(value4).toBe('88');
+
+      const desc = viewState.getDescriptionOrNameFieldName();
+      expect(desc).toBeUndefined();
+    });
   });
 
-  it('To cover ViewStateRows', () => {
-    const viewStateRows = new ViewStateRows(new ViewState());
-    const rowCount = viewStateRows.rowCount;
-    expect(rowCount).toEqual(0);
+  describe('filterChanged', () => {
+    it('can handle filter', () => {
+      viewState.conditionUpdated();
+
+      const vci = new ViewConditionInfo('typeId', undefined, undefined, DataType.String);
+      let view = viewState.getViewInfo();
+      view.conditions = [vci];
+      view.changedByUser = false;
+      const data = { fieldName: vci.fieldName, changeType: FilterChangeTypes.ItemChecked, changedByUser: false};
+      viewState.filterChanged(data);
+      data.changeType = FilterChangeTypes.ItemUnchecked;
+      viewState.filterChanged(data);
+
+      data.changeType = FilterChangeTypes.ConditionChanged;
+      viewState.filterChanged(data);
+      data.changeType = FilterChangeTypes.ConditionInputChanged;
+      data.changedByUser = true;
+      viewState.filterChanged(data);
+      expect(view.changedByUser).toBeTruthy();
+    });
   });
 
-  it('To cover DefaultViewRecManager - createBlankItem', () => {
-    const vrm = new DefaultViewRecManager('dummy');
-    const isFieldChanged = vrm.fieldWasChanged(undefined, 'name', undefined, ChangeMethod.Initialize);
-    expect(isFieldChanged).toBeFalsy();
+  describe('rowCount', () => {
+    it('To cover ViewStateRows', () => { // COVERAGE_ONLY
+      const viewStateRows = new ViewStateRows(new ViewState());
+      const rowCount = viewStateRows.rowCount;
+      expect(rowCount).toEqual(0);
+    });
   });
 
-  it('To cover DefaultViewRecManager - resolveToRecsAndField', () => {
-    const vrm = new DefaultViewRecManager('dummy');
-    const isFieldChanged = vrm.resolveToRecsAndField(undefined, 'name', undefined);
-    expect(isFieldChanged).toEqual(Object({ viewRecs: [undefined], fieldName: 'name' }));
+  describe('DefaultViewRecManager', () => {
+    describe('fieldWasChanged', () => {
+      it('createBlankItem', () => {
+        const vrm = new DefaultViewRecManager('dummy');
+        const isFieldChanged = vrm.fieldWasChanged(undefined, 'name', undefined, ChangeMethod.Initialize);
+        expect(isFieldChanged).toBeFalsy();
+      });
+    });
+
+    describe('resolveToRecsAndField', () => {
+      it('resolveToRecsAndField', () => {
+        const vrm = new DefaultViewRecManager('dummy');
+        const isFieldChanged = vrm.resolveToRecsAndField(undefined, 'name', undefined);
+        expect(isFieldChanged).toEqual(Object({ viewRecs: [undefined], fieldName: 'name' }));
+      });
+    });
+
+    describe('rowWasDeleted', () => {
+      it('rowWasDeleted', () => {
+        const vrm = new DefaultViewRecManager('dummy');
+        const rowWasDeleted = vrm.rowWasDeleted(undefined, ChangeMethod.RowDelete);
+        expect(rowWasDeleted).toBeTruthy();
+      });
+    });
   });
 
-  it('To cover DefaultViewRecManager - rowWasDeleted', () => {
-    const vrm = new DefaultViewRecManager('dummy');
-    const rowWasDeleted = vrm.rowWasDeleted(undefined, ChangeMethod.RowDelete);
-    expect(rowWasDeleted).toBeTruthy();
+  describe('copyFieldValue', () => {
+    it('copyFieldValue', () => { // COVERAGE_ONLY
+      const copyField = viewState.copyFieldValue(undefined, undefined, '');
+      expect(copyField).toBeUndefined();
+    });
   });
 
-  it('copyFieldValue', () => {
-    const copyField = viewState.copyFieldValue(undefined, undefined, '');
-    expect(copyField).toBeUndefined();
+  describe('recordDeleteAllowed', () => {
+    it('recordDeleteAllowed', () => { // COVERAGE_ONLY
+      const result = viewState.recordDeleteAllowed(undefined);
+      viewState.viewStateColumns.setFrozenColumnByFieldName("");
+      expect(result).toBeTruthy();
+    });
   });
 
-  it('recordDeleteAllowed', () => {
-    const result = viewState.recordDeleteAllowed(undefined);
-    viewState.viewStateColumns.setFrozenColumnByFieldName("");
-    expect(result).toBeTruthy();
+  describe('setSelectionToRowsByIndexes', () => {
+    it('should call setSelectionToRowsByIndexes on grid when provided with row indexes', () => {
+      // Using Jest's mock function instead of Jasmine spy
+      const setSelectionToRowsByIndexes = jest.fn();
+      const mockGrid = {
+        setSelectionToRowsByIndexes
+      };
+
+      viewState.initialize(mockGrid as any);
+
+      const rowIndexes = [1, 3, 5];
+      viewState.setSelectionToRowsByIndexes(rowIndexes);
+
+      expect(setSelectionToRowsByIndexes).toHaveBeenCalledWith(rowIndexes);
+    });
   });
 
-  it('should call setSelectionToRowsByIndexes on grid when provided with row indexes', () => {
-    // Using Jest's mock function instead of Jasmine spy
-    const setSelectionToRowsByIndexes = jest.fn();
-    const mockGrid = {
-      setSelectionToRowsByIndexes
-    };
-    
-    viewState.initialize(mockGrid as any);
-    
-    const rowIndexes = [1, 3, 5];
-    viewState.setSelectionToRowsByIndexes(rowIndexes);
-    
-    expect(setSelectionToRowsByIndexes).toHaveBeenCalledWith(rowIndexes);
+  describe('deleteSelection', () => {
+    it('deleteSelection', () => { // COVERAGE_ONLY
+      viewState.deleteSelection();
+      expect(viewState.columnToLeftIsHidden(1)).toBeFalsy();
+      expect(viewState.columnToRightIsHidden(0)).toBeFalsy();
+      expect(viewState.getRowHeaderText(undefined)).toEqual('');
+
+      const vgr = new ViewGroupRow();
+      viewState.getRowHeaderText(vgr);
+      vgr.isCollapsed = true;
+      viewState.getRowHeaderText(vgr);
+    });
   });
 
-  it('invoke column', () => {
-    viewState.invokeEditColumnFormat(1);
-    viewState.invokeEditColumnLabel(1);
-    viewState.invokeColumnInsert(1, true);
-
-    viewState.viewRecFieldInfos = [new ViewColumnInfo('code', 'Code', DataType.String)];
-    viewState.onInsertColumn(['code']);
-    expect(viewState).toBeTruthy();
-  })
-
-  it('deleteSelection', () => {
-    viewState.deleteSelection();
-    expect(viewState.columnToLeftIsHidden(1)).toBeFalsy();
-    expect(viewState.columnToRightIsHidden(0)).toBeFalsy();
-    expect(viewState.getRowHeaderText(undefined)).toEqual('');
-
-    const vgr = new ViewGroupRow();
-    viewState.getRowHeaderText(vgr);
-    vgr.isCollapsed = true;
-    viewState.getRowHeaderText(vgr);
+  describe('updateCssStyleForCell', () => {
+    it('should updateCssStyleForCell and userChangedField',()=>{
+      let viewRow = new ViewRow({});
+      let column = new ViewColumnInfo("name", "Name", DataType.String);
+      let style = {} as CSSStyleDeclaration;
+      viewState.updateCssStyleForCell(style, GridCellType.Cell, viewRow, column);
+      expect(viewState.userChangedField(recs[0],'formulaId',false, false)).toBeFalsy();
+    });
   });
 
-  //TODO: fix this test
-  xit('batchGridOp', () => {
-    viewState.batchGridOpBegin();
-    let found = false;
+  describe('general', () => {
+    it('invoke column', () => { // COVERAGE_ONLY
+      viewState.invokeEditColumnFormat(1);
+      viewState.invokeEditColumnLabel(1);
+      viewState.invokeColumnInsert(1, true);
 
-    const vrm = new DefaultViewRecManager('dummy');
-    vrm.totalingFieldNames = [FieldPath.nameof<SimpleRec>("total")];
-    vrm.getViewRecs = () => recs;
-    viewState.viewRecManager = vrm;
-    const viewInfo = new ViewInfo('test', 'test', 'test', undefined, [new ViewColumnInfo('code', 'Code', DataType.String)]);
-    viewState.setViewInfo(viewInfo);
-
-    expect(viewState.batchGridOpActive()).toBeTruthy();
-    viewState.batchGridOpEnd();
-    expect(viewState.batchGridOpActive()).toBeFalsy();
-
-    viewState.totalizeTable(vrm.totalingFieldNames);
-    viewState.totalizeTable([]);
-  
-    viewState.setSelectionByRowIdAndFieldName("1", "name");
-    viewState.batchGridOpBegin();
-    viewState.setSelectionByRowIdAndFieldName("2", "name");
-    expect(viewState.batchGridOpActive()).toBeTruthy();
-    viewState.batchGridOpEnd();
-
-    viewState.setSelectionByRowIdAndFieldName("1", undefined);
-
-    viewState.setSelectionByRow("1");
-    viewState.batchGridOpBegin();
-    viewState.setSelectionByRow("2");
-    viewState.batchGridOpEnd();
-    found = viewState.setSelectionByRow("111");
-    expect(found).toBeFalsy();
-
-    let tcu = new TrackableChangeUpdate("1", "1", "name", "1hello", "1goodbye");
-    tcu.changeMethod = ChangeMethod.CellEdit;
-    viewState.applyUserTrackableChange(recs[0], tcu, false, {});
-
-    viewState.setSelectionByRowIdAndFieldName("1", "name");
-    viewState.queryFilldown(false);
-    //viewState.filldown();
-    viewState.setSelectionByRowIdAndFieldName("1", "name");
-    viewState.queryDeleteSelection(false);
-    //viewState.deleteSelection();
-
-  });
-  
-  it('should updateCssStyleForCell',()=>{
-    let viewRow = new ViewRow({});
-    let column = new ViewColumnInfo("name", "Name", DataType.String);
-    let style = {} as CSSStyleDeclaration;
-    viewState.updateCssStyleForCell(style, GridCellType.Cell, viewRow, column);
-    expect(viewState.userChangedField(recs[0],'formulaId',false, false)).toBeFalsy();
+      viewState.viewRecFieldInfos = [new ViewColumnInfo('code', 'Code', DataType.String)];
+      viewState.onInsertColumn(['code']);
+      expect(viewState).toBeTruthy();
+    });
   });
 
-  it('Formula should be nullable',()=>{
-    
-    const vrm = new DefaultViewRecManager('dummy');
-    //vrm.setViewRecs(recs);
-    vrm.getViewRecs = () => recs;
+  describe('general', () => {
+    //TODO: fix this test
+    xit('batchGridOp', () => { // COVERAGE_ONLY
+      viewState.batchGridOpBegin();
+      let found = false;
 
-    viewState.viewRecManager = vrm;
-    //set formula value
-    recs[0].name = 'Formula1';
-    recs[0].formulaId = '1';
-    recs[0].formulaName = 'formula';
+      const vrm = new DefaultViewRecManager('dummy');
+      vrm.totalingFieldNames = [FieldPath.nameof<SimpleRec>("total")];
+      vrm.getViewRecs = () => recs;
+      viewState.viewRecManager = vrm;
+      const viewInfo = new ViewInfo('test', 'test', 'test', undefined, [new ViewColumnInfo('code', 'Code', DataType.String)]);
+      viewState.setViewInfo(viewInfo);
 
-    expect(viewState.userChangedField(recs[0],'formulaId','0', '1')).toBeTruthy();
-    expect(viewState.userChangedField(recs[0],'formulaId','1', undefined)).toBeTruthy();
+      expect(viewState.batchGridOpActive()).toBeTruthy();
+      viewState.batchGridOpEnd();
+      expect(viewState.batchGridOpActive()).toBeFalsy();
 
-    //empty the formula value
-    const isChanged = viewState.userChangedField(recs[0],'formulaId',undefined,'');
-    const changeApplied = viewState.applyUserChange(recs[0],'formulaId','',ChangeMethod.SelectFromList);
-    expect(isChanged).toBeFalsy();
-    expect(changeApplied).toBeTruthy();
+      viewState.totalizeTable(vrm.totalingFieldNames);
+      viewState.totalizeTable([]);
 
-    recs[0].formulaId = undefined;
-    expect(viewState.userChangedField(recs[0],'formulaId',false, false)).toBeFalsy();
+      viewState.setSelectionByRowIdAndFieldName("1", "name");
+      viewState.batchGridOpBegin();
+      viewState.setSelectionByRowIdAndFieldName("2", "name");
+      expect(viewState.batchGridOpActive()).toBeTruthy();
+      viewState.batchGridOpEnd();
+
+      viewState.setSelectionByRowIdAndFieldName("1", undefined);
+
+      viewState.setSelectionByRow("1");
+      viewState.batchGridOpBegin();
+      viewState.setSelectionByRow("2");
+      viewState.batchGridOpEnd();
+      found = viewState.setSelectionByRow("111");
+      expect(found).toBeFalsy();
+
+      let tcu = new TrackableChangeUpdate("1", "1", "name", "1hello", "1goodbye");
+      tcu.changeMethod = ChangeMethod.CellEdit;
+      viewState.applyUserTrackableChange(recs[0], tcu, false, {});
+
+      viewState.setSelectionByRowIdAndFieldName("1", "name");
+      viewState.queryFilldown(false);
+      //viewState.filldown();
+      viewState.setSelectionByRowIdAndFieldName("1", "name");
+      viewState.queryDeleteSelection(false);
+      //viewState.deleteSelection();
+
+    });
   });
+
+  describe('general', () => {
+    it('Formula should be nullable',()=>{
+
+      const vrm = new DefaultViewRecManager('dummy');
+      //vrm.setViewRecs(recs);
+      vrm.getViewRecs = () => recs;
+
+      viewState.viewRecManager = vrm;
+      //set formula value
+      recs[0].name = 'Formula1';
+      recs[0].formulaId = '1';
+      recs[0].formulaName = 'formula';
+
+      expect(viewState.userChangedField(recs[0],'formulaId','0', '1')).toBeTruthy();
+      expect(viewState.userChangedField(recs[0],'formulaId','1', undefined)).toBeTruthy();
+
+      //empty the formula value
+      const isChanged = viewState.userChangedField(recs[0],'formulaId',undefined,'');
+      const changeApplied = viewState.applyUserChange(recs[0],'formulaId','',ChangeMethod.SelectFromList);
+      expect(isChanged).toBeFalsy();
+      expect(changeApplied).toBeTruthy();
+
+      recs[0].formulaId = undefined;
+      expect(viewState.userChangedField(recs[0],'formulaId',false, false)).toBeFalsy();
+    });
+  });
+
 
   afterAll(() => {
     TestBed.resetTestingModule();

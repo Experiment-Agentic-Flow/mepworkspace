@@ -1,19 +1,131 @@
 import { Injectable, inject } from '@angular/core';
-import { select, Store, Action } from '@ngrx/store';
+import { select, Store } from '@ngrx/store';
+import { Actions, ofType } from '@ngrx/effects';
+import { take } from 'rxjs';
 
 import * as FileProcessingActions from './file-processing.actions';
-import * as FileProcessingFeature from './file-processing.reducer';
 import * as FileProcessingSelectors from './file-processing.selectors';
+import { FileMetadata, MappingField } from '@hcworkspace/building-materials/file-processing/model';
 
 @Injectable()
 export class FileProcessingFacade {
   private readonly store = inject(Store);
+  private readonly actions$ = inject(Actions);
 
   loaded$ = this.store.pipe(select(FileProcessingSelectors.selectFileProcessingLoaded));
   allFileProcessing$ = this.store.pipe(select(FileProcessingSelectors.selectAllFileProcessing));
   selectedFileProcessing$ = this.store.pipe(select(FileProcessingSelectors.selectEntity));
+  uploadFileStatus$ = this.store.pipe(select(FileProcessingSelectors.selectUploadFileStatus));
+  uploadedFileId$ = this.store.pipe(select(FileProcessingSelectors.selectUploadedFileId));
+  manufacturers$ = this.store.pipe(select(FileProcessingSelectors.selectManufacturers));
+  fileProcessingJobs$ = this.store.pipe(select(FileProcessingSelectors.selectFileProcessingJobs));
+  fileProcessingJob$ = this.store.pipe(select(FileProcessingSelectors.selectFileProcessingJob));
+  calculations$ = this.store.pipe(select(FileProcessingSelectors.selectCalculations));
 
-  init() {
-    this.store.dispatch(FileProcessingActions.fileProcessingInit());
+  uploadFileSuccess$ = this.actions$.pipe(ofType(FileProcessingActions.uploadFileSuccess));
+  uploadFileError$ = this.store.pipe(select(FileProcessingSelectors.selectUploadFileError));
+  targetFields$ = this.store.pipe(select(FileProcessingSelectors.selectTargetFields));
+  fileMapping$ = this.store.pipe(select(FileProcessingSelectors.selectFileMapping));
+  originalFileMapping$ = this.store.pipe(select(FileProcessingSelectors.selectOriginalFileMapping));
+  mappingStatusCounts$ = this.store.pipe(select(FileProcessingSelectors.selectMappingStatusCounts));
+  unmappedRequiredFields$ = this.store.pipe(select(FileProcessingSelectors.selectUnmappedRequiredFields));
+  hasMappingChanged$ = this.store.pipe(select(FileProcessingSelectors.selectHasMappingChanged));
+  saveFileMappingSuccess$ = this.actions$.pipe(ofType(FileProcessingActions.saveFileMappingSuccess));
+  saveFileMappingFailure$ = this.actions$.pipe(ofType(FileProcessingActions.saveFileMappingFailure));
+  confirmSaveFileMappingSuccess$ = this.actions$.pipe(ofType(FileProcessingActions.confirmSaveFileMappingSuccess));
+  confirmSaveFileMappingFailure$ = this.actions$.pipe(ofType(FileProcessingActions.confirmSaveFileMappingFailure));
+  confirmCalculationsSuccess$ = this.actions$.pipe(ofType(FileProcessingActions.confirmCalculationsSuccess));
+  confirmCalculationsFailure$ = this.actions$.pipe(ofType(FileProcessingActions.confirmCalculationsFailure));
+  confirmTransformationSuccess$ = this.actions$.pipe(ofType(FileProcessingActions.confirmTransformationSuccess));
+  confirmTransformationFailure$ = this.actions$.pipe(ofType(FileProcessingActions.confirmTransformationFailure));
+  downloadTransformationErrorReportSuccess$ = this.actions$.pipe(
+    ofType(FileProcessingActions.downloadTransformationErrorReportSuccess)
+  );
+  downloadTransformationErrorReportFailure$ = this.actions$.pipe(
+    ofType(FileProcessingActions.downloadTransformationErrorReportFailure)
+  );
+
+  uploadFile(file: File, metadata: FileMetadata): void {
+    this.store.dispatch(FileProcessingActions.uploadFile({ file, metadata }));
+  }
+
+  cancelUpload(): void {
+    this.store.dispatch(FileProcessingActions.cancelUpload());
+  }
+
+  deleteFile(): void {
+    this.uploadedFileId$.pipe(take(1)).subscribe((id) => {
+      if (id) {
+        this.store.dispatch(FileProcessingActions.deleteFile({ id }));
+      }
+    });
+  }
+
+  getManufacturers(): void {
+    this.store.dispatch(FileProcessingActions.loadManufacturers());
+  }
+
+  saveFileMetadata(metadata: FileMetadata): void {
+    this.uploadedFileId$.pipe(take(1)).subscribe((fileId) => {
+      if (fileId) {
+        this.store.dispatch(FileProcessingActions.saveFileMetadata({ fileId, metadata }));
+      }
+    });
+  }
+
+  getFiles(): void {
+    this.store.dispatch(FileProcessingActions.getFiles());
+  }
+
+  getFile(fileId: string): void {
+    this.store.dispatch(FileProcessingActions.getFile({ fileId }));
+  }
+
+  getTargetFields(): void {
+    this.store.dispatch(FileProcessingActions.getTargetFields());
+  }
+
+  getFileMapping(fileId: string): void {
+    this.store.dispatch(FileProcessingActions.getFileMapping({ fileId }));
+  }
+
+  clearFileMapping(): void {
+    this.store.dispatch(FileProcessingActions.clearFileMapping());
+  }
+
+  updateMappingRow(index: number, changes: Partial<MappingField>): void {
+    this.store.dispatch(FileProcessingActions.updateMappingRow({ index, changes }));
+  }
+
+  saveFileMapping(): void {
+    this.fileMapping$.pipe(take(1)).subscribe((fileMapping) => {
+      if (fileMapping) {
+        this.store.dispatch(FileProcessingActions.saveFileMapping({ fileMapping }));
+      }
+    });
+  }
+
+  saveAndConfirmFileMapping(): void {
+    this.fileMapping$.pipe(take(1)).subscribe((fileMapping) => {
+      if (fileMapping) {
+        this.store.dispatch(FileProcessingActions.saveAndConfirmFileMapping({ fileMapping }));
+      }
+    });
+  }
+
+  getCalculations(fileId: string): void {
+    this.store.dispatch(FileProcessingActions.getCalculations({ fileId }));
+  }
+
+  confirmCalculations(fileId: string): void {
+    this.store.dispatch(FileProcessingActions.confirmCalculations({ fileId }));
+  }
+
+  confirmTransformation(fileId: string): void {
+    this.store.dispatch(FileProcessingActions.confirmTransformation({ fileId }));
+  }
+
+  downloadTransformationErrorReport(fileId: string): void {
+    this.store.dispatch(FileProcessingActions.downloadTransformationErrorReport({ fileId }));
   }
 }

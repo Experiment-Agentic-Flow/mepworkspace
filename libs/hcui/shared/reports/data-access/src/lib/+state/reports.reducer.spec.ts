@@ -8,15 +8,14 @@ describe('ReportsReducer', () => {
   beforeEach(() => {
     initialState = {
       reportConfiguration: null,
-      closeoutFinalPrice: null,
     };
   });
 
-  describe('getQuotationEmbedConfigSuccess', () => {
+  describe('getReportEmbedConfigSuccess', () => {
     it('should set reportConfiguration', () => {
       const state = Object.freeze({ ...initialState, reportConfiguration: null });
 
-      const action = ReportsActions.getQuotationEmbedConfigSuccess({
+      const action = ReportsActions.getReportEmbedConfigSuccess({
         reportConfiguration: {
           id: '123',
           embedUrl: 'testUrl',
@@ -73,16 +72,5 @@ describe('ReportsReducer', () => {
     });
   });
 
-  describe('setCloseoutFinalPrice', () => {
-    it('should set closeoutFinalPrice', () => {
-      const state = Object.freeze({ ...initialState, closeoutFinalPrice: null });
-
-      const action = ReportsActions.setCloseoutFinalPrice({ closeoutFinalPrice: 10 });
-      const result = reportsReducer(initialState, action);
-      expect(result).toEqual({
-        ...state,
-        closeoutFinalPrice: 10,
-      });
-    });
-  });
 });
+

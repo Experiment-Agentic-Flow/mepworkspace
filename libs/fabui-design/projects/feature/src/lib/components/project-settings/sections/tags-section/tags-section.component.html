@@ -9,10 +9,12 @@
       <div class="tag-autocomplete">
         <div class="tag-input-row">
           <modus-wc-text-input
-            placeholder="Type a tag and press Enter..."
+            [placeholder]="tagInputPlaceholder()"
             [value]="newTagInput()"
             [includeSearch]="true"
-            [includeClear]="!!newTagInput()"
+            [includeClear]="!!newTagInput() && !isAtMaxTags()"
+            [maxLength]="MAX_TAG_LENGTH"
+            [disabled]="isAtMaxTags()"
             size="md"
             (inputChange)="onTagInputChange($event)"
             (inputFocus)="onTagInputFocus()"
@@ -20,12 +22,18 @@
             (keydown.enter)="onTagInputEnter()"
             (keydown.escape)="onTagInputEscape()"
             (keydown.arrowdown)="onTagInputArrowDown()"
-            (keydown.arrowup)="onTagInputArrowUp()">
+            (keydown.arrowup)="onTagInputArrowUp()"
+          >
           </modus-wc-text-input>
         </div>
+        @if (showCharCounter()) {
+          <p class="char-counter" aria-live="polite">
+            {{ newTagInput().length }} / {{ MAX_TAG_LENGTH }}
+          </p>
+        }
 
         <!-- Suggestions Dropdown -->
-        @if (showDropdown() && newTagInput().trim()) {
+        @if (!isAtMaxTags() && showDropdown() && newTagInput().trim()) {
           <div class="tag-suggestions-dropdown">
             @if (filteredAvailableTags().length > 0) {
               <div class="suggestions-section">
@@ -35,7 +43,8 @@
                     class="suggestion-item"
                     [class.highlighted]="highlightedSuggestionIndex() === i"
                     (click)="onTagSelect(tag)"
-                    (mouseenter)="tagHighlightIndex.emit(i)">
+                    (mouseenter)="tagHighlightIndex.emit(i)"
+                  >
                     <modus-wc-icon name="tag" size="sm"></modus-wc-icon>
                     <span>{{ tag }}</span>
                   </div>
@@ -48,9 +57,13 @@
                 <div
                   class="suggestion-item create-new"
                   [class.highlighted]="highlightedSuggestionIndex() === filteredAvailableTags().length"
-                  (click)="onTagCreate()">
+                  (click)="onTagCreate()"
+                >
                   <modus-wc-icon name="add" size="sm"></modus-wc-icon>
-                  <span>Create "<strong>{{ newTagInput().trim() }}</strong>"</span>
+                  <span
+                    >Create "<strong>{{ newTagInput().trim() }}</strong
+                    >"</span
+                  >
                 </div>
               </div>
             }
@@ -68,12 +81,7 @@
       <div class="tags-display">
         @if (projectTags() && projectTags().length > 0) {
           @for (tag of projectTags(); track tag) {
-            <modus-wc-chip
-              [label]="tag"
-              [showRemove]="true"
-              size="md"
-              (chipRemove)="onChipClose(tag)">
-            </modus-wc-chip>
+            <modus-wc-chip [label]="tag" [showRemove]="true" size="md" (chipRemove)="onChipClose(tag)"> </modus-wc-chip>
           }
         } @else {
           <p class="tags-empty-state">
@@ -82,6 +90,9 @@
           </p>
         }
       </div>
+      <p class="tag-counter" [class.at-limit]="isAtMaxTags()" aria-live="polite">
+        {{ tagCount() }} of {{ MAX_TAGS }} tags
+      </p>
     </div>
   </div>
 </div>

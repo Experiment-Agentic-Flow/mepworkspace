@@ -2,7 +2,6 @@ import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { BreakdownType, CloseoutFacade, FinalPricingPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
 import { HcuiEstimateExportApi } from '@hcworkspace/hcui/estimate-export/api';
-import { ReportsApi } from '@hcworkspace/hcui/shared/reports/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { diff } from 'deep-object-diff';
@@ -21,10 +20,9 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 export class EstimateCloseoutComponent implements OnInit, OnDestroy {
   private readonly aptrinsic = inject(AptrinsicService);
   private readonly router = inject(Router);
-  private readonly reportsApi = inject(ReportsApi);
   private readonly estimatesApi = inject(EstimatesApi);
   private readonly hcuiEstimateExportApi = inject(HcuiEstimateExportApi);
-  public readonly closeoutFacade = inject(CloseoutFacade);
+  private readonly closeoutFacade = inject(CloseoutFacade);
 
   isBusy$: Observable<boolean>;
   labor$ = this.closeoutFacade.labor$;
@@ -88,9 +86,7 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
   }
 
   generateQuotation(wbsCategory: string) {
-    // this is done because the final pricing payload model gets reset in state when the user navigates to the reports page
-    this.reportsApi.setCloseoutFinalPrice(this.finalPricingPayloadModel.footerProjectTotal);
-
+    this.closeoutFacade.captureQuotationSnapshot();
     this.router.navigate(['/quotation'], { queryParams: { type: wbsCategory } });
   }
 

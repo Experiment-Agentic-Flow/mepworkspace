@@ -4,8 +4,9 @@
     "outDir": "../../dist/out-tsc/apps/admin-assist-portal",
     "types": ["jest"],
     "target": "ES2022",
-    "useDefineForClassFields": false
+    "useDefineForClassFields": false,
+    "isolatedModules": true
   },
   "files": ["src/test.ts", "src/polyfills.ts"],
-  "include": ["jest.config.ts","**/*.spec.ts", "**/*.d.ts"]
+  "include": ["jest.config.ts", "**/*.spec.ts", "**/*.d.ts"]
 }

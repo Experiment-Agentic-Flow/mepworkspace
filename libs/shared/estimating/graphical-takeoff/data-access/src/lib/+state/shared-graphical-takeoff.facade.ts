@@ -229,6 +229,8 @@ export class SharedGraphicalTakeoffFacade {
   readonly isCreatingEndpointOnDrawing = signal(false);
   readonly startPointsForConnection = signal<string[]>([]);
 
+  readonly isSearchTextVisible = signal<boolean>(false);
+
   toggleAddImageNoProjectPopup(showAddImageNoProjectPopup: boolean) {
     this.store.dispatch(SharedGraphicalTakeoffActions.toggleAddImageNoProjectPopup(showAddImageNoProjectPopup));
   }
@@ -757,5 +759,9 @@ export class SharedGraphicalTakeoffFacade {
 
   resetStartPointsForConnection() {
     this.startPointsForConnection.set([]);
+  }
+
+  toggleSearchText() {
+    this.isSearchTextVisible.set(!this.isSearchTextVisible());
   }
 }

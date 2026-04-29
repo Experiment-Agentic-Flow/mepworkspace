@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 import { fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
 import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { DrawingsConfigService, DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
+import { DrawingCommands, DrawingsConfigService, DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
 import {
   ConnectFileOrFolderItem,
   DocumentToConvert,
@@ -55,8 +55,6 @@ import {
   saveDrawingOverlay,
   saveLegend,
   scaleChange,
-  scaleChangeFailed,
-  scaleChangeSuccess,
   selectDrawing,
   selectDrawingIds,
   selectNextSelectedDrawing,
@@ -1219,7 +1217,7 @@ describe('DrawingsFacade', () => {
       expect(facade.isScaleChangeInProgress()).toEqual(true);
     }));
 
-    it('should emit false when scaleChangeSuccess action is dispatched', fakeAsync(() => {
+    it('should emit false when DrawingCommands.syncScaleChange action is dispatched', fakeAsync(() => {
       const facade = TestBed.inject(DrawingsFacade);
 
       actions$.next(
@@ -1234,7 +1232,7 @@ describe('DrawingsFacade', () => {
       expect(facade.isScaleChangeInProgress()).toEqual(true);
 
       actions$.next(
-        scaleChangeSuccess({
+        DrawingCommands.syncScaleChange({
           drawingId: 'drawing-1',
           newScale: {} as Scale,
         })
@@ -1243,7 +1241,7 @@ describe('DrawingsFacade', () => {
       expect(facade.isScaleChangeInProgress()).toEqual(false);
     }));
 
-    it('should emit false when scaleChangeFailed action is dispatched', fakeAsync(() => {
+    it('should emit false when DrawingCommands.revertScaleChange action is dispatched', fakeAsync(() => {
       const facade = TestBed.inject(DrawingsFacade);
 
       actions$.next(
@@ -1258,7 +1256,7 @@ describe('DrawingsFacade', () => {
       expect(facade.isScaleChangeInProgress()).toEqual(true);
 
       actions$.next(
-        scaleChangeFailed({
+        DrawingCommands.revertScaleChange({
           drawingId: 'drawing-1',
         })
       );

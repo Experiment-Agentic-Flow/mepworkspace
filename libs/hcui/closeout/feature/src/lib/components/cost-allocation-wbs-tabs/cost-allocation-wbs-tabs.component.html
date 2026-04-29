@@ -18,9 +18,9 @@
   <div class="tab-content">
     <div class="tab-panel">
       <mep-grid
+        class="mep-grid-compact mep-grid-compact-selector"
         id="wbsCostAllocationGrid"
         [gridOptions]="gridOptions"
-        (onSelectionChanged)="onSelectionChanged($event)"
       >
       </mep-grid>
     </div>
@@ -34,3 +34,9 @@
     ></mep-create-wbs-tag>
   }
 </div>
+
+<ng-template #costAllocationHeaderText>
+  <div class="cost-allocation-header-text">
+    {{ headerText() }}
+  </div>
+</ng-template>

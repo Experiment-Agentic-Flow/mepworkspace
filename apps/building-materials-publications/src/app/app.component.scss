@@ -1,0 +1,71 @@
+@use 'trimbleThemes/core/colors.scss' as *;
+@use 'trimbleThemes/theme.scss' as *;
+
+.layout-with-navbar {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow-y: auto;
+
+  .custom-user-icon {
+    cursor: pointer;
+  }
+
+  .page-content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  .custom-user-menu {
+    position: absolute;
+    right: 0px;
+    top: 56px;
+    z-index: 1000;
+
+    &.hidden {
+      display: none;
+    }
+  }
+
+  .user-name {
+    font-size: $font-size-14;
+    line-height: 24px;
+    font-weight: $font-weight-bold;
+  }
+
+  .user-email {
+    word-break: break-word;
+    font-size: $font-size-12;
+  }
+
+  .truncate-text {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 200px;
+  }
+
+  .custom-user-menu-header {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .logout-menu-item {
+    cursor: pointer;
+    gap: 8px;
+    display: flex;
+    color: $col_blue;
+    margin-top: 16px;
+  }
+
+  .logout-label {
+    cursor: pointer;
+    font-size: $font-size-14;
+    font-weight: $font-weight-semi_bold;
+  }
+
+  label {
+    margin-bottom: 0px;
+  }
+}

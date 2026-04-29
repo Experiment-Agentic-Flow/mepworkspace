@@ -15,9 +15,6 @@ import {
   CreateCostLibrary,
   CostLibraryCreated,
   CostLibraryCreateError,
-  GetLibraryForSpreadsheet,
-  GotLibraryForSpreadsheet,
-  GetLibraryForSpreadsheetError,
   DeleteCostLibrary,
   CostLibraryUpdated,
   UpdateCostLibrary,
@@ -123,7 +120,9 @@ describe(CostLibrariesEffects.name, () => {
 
       const createdCostLibraryResponse = cold('a', { a: <any>{ id: 'costLibrary-id' } });
       jest.spyOn(serviceStub, 'createCostLibrary').mockImplementation((costLibrary) => {
-        if (costLibrary.id === 'costLibrary-id') return createdCostLibraryResponse as Observable<CostLibraryCreateDto>;
+        if (costLibrary.id === 'costLibrary-id') {
+          return createdCostLibraryResponse as Observable<CostLibraryCreateDto>;
+        }
       });
 
       actions = hot('-a', { a: new CreateCostLibrary(<any>{ id: 'costLibrary-id' }) });
@@ -144,61 +143,6 @@ describe(CostLibrariesEffects.name, () => {
       actions = hot('-a', { a: new CreateCostLibrary(<any>{ id: 'costLibrary-id' }) });
 
       expect(effects.createCostlibraries$).toBeObservable(hot('-a', { a: new CostLibraryCreateError('error') }));
-    });
-  });
-
-  describe('getLibraryForSpreadsheet$', () => {
-    beforeEach(() => {
-      const serviceStub: CostLibraryService = <any>{
-        getLibraryForSpreadsheet() {},
-      };
-
-      TestBed.configureTestingModule({
-        imports: [
-          HttpClientModule,
-          StoreModule.forRoot({}),
-          EffectsModule.forRoot([]),
-          HttpClientTestingModule,
-        ],
-        providers: [
-          CostLibrariesEffects,
-          provideMockActions(() => actions),
-          { provide: CostLibraryService, useFactory: () => serviceStub },
-        ],
-      });
-
-      effects = TestBed.inject(CostLibrariesEffects);
-    });
-
-    it('should emit actions for get library for spreadsheet, with the payload of the got library for spreadsheet', () => {
-      const serviceStub = TestBed.inject(CostLibraryService);
-
-      const gotCostLibraryForSpreadSheetResponse = cold('a', { a: <any>{ id: 'costLibrary-id', items: [] } });
-      jest.spyOn(serviceStub, 'getLibraryForSpreadsheet').mockImplementation((costLibraryId) => {
-        if (costLibraryId === 'costLibrary-id')
-          return gotCostLibraryForSpreadSheetResponse as Observable<LibraryDataDto>;
-      });
-
-      actions = hot('-a', { a: new GetLibraryForSpreadsheet('costLibrary-id') });
-
-      expect(effects.getLibraryForSpreadsheet$).toBeObservable(
-        hot('-a', { a: new GotLibraryForSpreadsheet(<any>{ id: 'costLibrary-id', items: [] }) })
-      );
-    });
-
-    it('should emit an error action when there has been error getting cost library for spreadsheet', () => {
-      const serviceStub = TestBed.inject(CostLibraryService);
-
-      const getCostLibraryForSpreadSheetResponse = cold('#', null, 'error');
-      jest.spyOn(serviceStub, 'getLibraryForSpreadsheet').mockReturnValue(
-        getCostLibraryForSpreadSheetResponse as Observable<LibraryDataDto>
-      );
-
-      actions = hot('-a', { a: new GetLibraryForSpreadsheet(<any>{ id: 'costLibrary-id' }) });
-
-      expect(effects.getLibraryForSpreadsheet$).toBeObservable(
-        hot('-a', { a: new GetLibraryForSpreadsheetError('error') })
-      );
     });
   });
 

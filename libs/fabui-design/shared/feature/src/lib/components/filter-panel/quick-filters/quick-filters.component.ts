@@ -1,4 +1,4 @@
-import { Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ModusWcButtonComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
 
@@ -17,12 +17,13 @@ export interface QuickFilter {
   standalone: true,
   imports: [CommonModule, ModusWcButtonComponent],
   templateUrl: './quick-filters.component.html',
-  styleUrls: ['./quick-filters.component.scss']
+  styleUrls: ['./quick-filters.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class QuickFiltersComponent {
   readonly filters = input<QuickFilter[]>([]);
   readonly quickFilterClicked = output<string>();
-  
+
   onQuickFilterClick(filterId: string): void {
     this.quickFilterClicked.emit(filterId);
   }

@@ -14,7 +14,6 @@ import {
   TakeoffAnnotationGroup,
   UNKNOWN_USER,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { MeasurementsEvents } from '@hcworkspace/shared/estimating/measurements/api';
 import { MeasurementPatch } from '@hcworkspace/shared/estimating/measurements/model';
 import { union } from '@ngrx/store';
@@ -23,8 +22,6 @@ import { cloneDeep } from 'lodash';
 import {
   AnnotationActionsUnion,
   annotationsError,
-  automaticallyAlignDrawingsError,
-  automaticallyAlignDrawingsSuccess,
   clearSelectedAnnotations,
   commitPendingAnnotationGroups,
   commitPendingAnnotationGroupsSuccess,
@@ -39,11 +36,8 @@ import {
   discardPendingAnnotationGroupsByMultiPageId,
   loadDrawingAnnotations,
   loadDrawingAnnotationsSuccess,
-  manuallyAlignDrawingsError,
-  manuallyAlignDrawingsSuccess,
   mergeSaveAnnotationGroupsSuccess,
   resetCurrentAnnotationGroup,
-  resetDrawingCompareMatrix,
   saveAnnotationGroupsSuccess,
   saveLinkedViewAnnotationsSuccess,
   setAnnotationsVisibilityByGroupIdsSuccess,
@@ -109,13 +103,10 @@ export interface AnnotationsState {
     drawingId: string;
     correlationId: string;
   };
-  currentDrawingCompareMatrix: TransformMatrix | {};
   isEstimatingFilteringEnabled: boolean;
   filterTakeoffIds: string[];
   baseFilters: AnnotationFilterState;
   currentAdderOrElevationValue?: number;
-  isAutoAlignComplete: boolean;
-  isDrawingAlignError: boolean;
 }
 
 export const initialState: AnnotationsState = {
@@ -141,13 +132,10 @@ export const initialState: AnnotationsState = {
     drawingId: '',
     correlationId: '',
   },
-  currentDrawingCompareMatrix: null,
   isEstimatingFilteringEnabled: true,
   filterTakeoffIds: [],
   baseFilters: new AnnotationFilterState(),
   currentAdderOrElevationValue: null,
-  isAutoAlignComplete: false,
-  isDrawingAlignError: false,
 };
 
 export interface AnnotationsPartialState {
@@ -653,66 +641,6 @@ export function annotationsReducer(
         annotationGroups,
         annotationsDeleted,
         annotationsSaved,
-      };
-      break;
-    }
-    case manuallyAlignDrawingsSuccess.type: {
-      const [a, b, tx, c, d, ty] = action.matrix;
-      const matrix = {
-        a: a,
-        b: b,
-        c: c,
-        d: d,
-        tx: tx,
-        ty: ty,
-      };
-      state = {
-        ...state,
-        currentDrawingCompareMatrix: matrix,
-        isDrawingAlignError: false,
-      };
-      break;
-    }
-    case automaticallyAlignDrawingsSuccess.type: {
-      const [a, b, tx, c, d, ty] = action.matrix;
-      const matrix = {
-        a: a,
-        b: c,
-        c: b,
-        d: d,
-        tx: tx,
-        ty: ty,
-      };
-      state = {
-        ...state,
-        currentDrawingCompareMatrix: matrix,
-        isAutoAlignComplete: true,
-        isDrawingAlignError: false,
-      };
-      break;
-    }
-    case automaticallyAlignDrawingsError.type: {
-      state = {
-        ...state,
-        currentDrawingCompareMatrix: {},
-        isDrawingAlignError: true,
-      };
-      break;
-    }
-    case manuallyAlignDrawingsError.type: {
-      state = {
-        ...state,
-        currentDrawingCompareMatrix: {},
-        isDrawingAlignError: true,
-      };
-      break;
-    }
-    case resetDrawingCompareMatrix.type: {
-      state = {
-        ...state,
-        currentDrawingCompareMatrix: null,
-        isAutoAlignComplete: false,
-        isDrawingAlignError: false,
       };
       break;
     }

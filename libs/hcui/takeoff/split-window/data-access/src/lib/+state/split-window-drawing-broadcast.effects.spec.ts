@@ -8,7 +8,6 @@ import {
   CrudOperation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
-import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingCommands } from '@hcworkspace/shared/estimating/drawings/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -310,7 +309,22 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
 
   describe('broadcastCommitTakeoff$', () => {
     it('should publish setTakeoffAnnotationGroups and broadcastCommitTakeoffFromSplitDrawing actions when commitTakeoff action has been dispatched', () => {
-      const annotationGroups = [{ id: 'test_id' }] as AnnotationGroup[];
+      const annotationGroups = [
+        {
+          id: 'test_id',
+          drawingId: 'test-drawing-id',
+          estimateId: 'test-estimate-id',
+          estimateLineItemId: 'test-line-item-id',
+          order: 1,
+          annotations: [
+            {
+              id: 'test-annotation-id',
+              ordinal: 1,
+              groupType: 2,
+            },
+          ],
+        },
+      ] as any;
       actions$ = hot('-a', { a: SplitWindowDrawingActions.commitTakeoff({ annotationGroups }) });
 
       effects.broadcastCommitTakeoff$.subscribe();
@@ -514,38 +528,6 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
       expect(actions$).toSatisfyOnFlush(() => {
         expect(broadcastService.publish).toHaveBeenCalledWith(
           SplitWindowDrawingBroadcastActions.broadcastSelectAnnotationByEstimateLineItemId({ selectedLineItemId })
-        );
-      });
-    });
-  });
-
-  describe('updateTakeoffByScaleChange$', () => {
-    it('should publish broadcastUpdateTakeoffByScaleChange via broadcastService', () => {
-      const scaleInfo = {
-        scale: (<any>{ id: 'scaleId' }) as Scale,
-        drawingId: 'drawingId',
-        scaleMultiplier: 1.4,
-      };
-      const estimateId = 'estimateId';
-
-      actions$ = hot('a', {
-        a: SplitWindowDrawingActions.updateTakeoffByScaleChange({
-          estimateId: estimateId,
-          scale: scaleInfo.scale,
-          drawingId: scaleInfo.drawingId,
-          scaleMultiplier: scaleInfo.scaleMultiplier,
-        }),
-      });
-
-      effects.updateTakeoffByScaleChange$.subscribe();
-      expect(actions$).toSatisfyOnFlush(() => {
-        expect(broadcastService.publish).toHaveBeenCalledWith(
-          SplitWindowDrawingBroadcastActions.broadcastUpdateTakeoffByScaleChange({
-            estimateId: estimateId,
-            scale: scaleInfo.scale,
-            drawingId: scaleInfo.drawingId,
-            scaleMultiplier: scaleInfo.scaleMultiplier,
-          })
         );
       });
     });

@@ -2,10 +2,10 @@ import { Injectable } from '@angular/core';
 
 /**
  * Model Cache Service
- * 
+ *
  * Provides IndexedDB-based caching for 3D model files downloaded from Trimble Connect.
  * This significantly speeds up model loading for previously viewed models.
- * 
+ *
  * Cache is keyed by fileId + versionId to ensure we always have the correct version.
  */
 @Injectable({ providedIn: 'root' })
@@ -32,25 +32,22 @@ export class ModelCacheService {
       const request = indexedDB.open(this.DB_NAME, this.DB_VERSION);
 
       request.onerror = () => {
-        console.warn('[ModelCache] Failed to open IndexedDB:', request.error);
         reject(request.error);
       };
 
       request.onsuccess = () => {
         this.db = request.result;
-        console.log('[ModelCache] IndexedDB initialized');
         resolve(this.db);
       };
 
       request.onupgradeneeded = (event) => {
         const db = (event.target as IDBOpenDBRequest).result;
-        
+
         // Create the models object store
         if (!db.objectStoreNames.contains(this.STORE_NAME)) {
           const store = db.createObjectStore(this.STORE_NAME, { keyPath: 'cacheKey' });
           store.createIndex('fileId', 'fileId', { unique: false });
           store.createIndex('timestamp', 'timestamp', { unique: false });
-          console.log('[ModelCache] Object store created');
         }
       };
     });
@@ -84,21 +81,17 @@ export class ModelCacheService {
         request.onsuccess = () => {
           const result = request.result;
           if (result && result.data) {
-            console.log(`[ModelCache] Cache HIT for ${fileId} (${(result.data.byteLength / 1024 / 1024).toFixed(1)} MB)`);
             resolve(result.data);
           } else {
-            console.log(`[ModelCache] Cache MISS for ${fileId}`);
             resolve(null);
           }
         };
 
         request.onerror = () => {
-          console.warn('[ModelCache] Error reading from cache:', request.error);
           resolve(null);
         };
       });
     } catch (error) {
-      console.warn('[ModelCache] Error accessing cache:', error);
       return null;
     }
   }
@@ -132,17 +125,15 @@ export class ModelCacheService {
         const request = store.put(cacheEntry);
 
         request.onsuccess = () => {
-          console.log(`[ModelCache] Cached ${fileId} (${(data.byteLength / 1024 / 1024).toFixed(1)} MB)`);
           resolve();
         };
 
         request.onerror = () => {
-          console.warn('[ModelCache] Error writing to cache:', request.error);
           reject(request.error);
         };
       });
     } catch (error) {
-      console.warn('[ModelCache] Error storing in cache:', error);
+      // Swallow error - cache write failure is non-critical
     }
   }
 
@@ -162,17 +153,15 @@ export class ModelCacheService {
         const request = store.delete(cacheKey);
 
         request.onsuccess = () => {
-          console.log(`[ModelCache] Removed ${fileId} from cache`);
           resolve();
         };
 
         request.onerror = () => {
-          console.warn('[ModelCache] Error removing from cache:', request.error);
           resolve();
         };
       });
     } catch (error) {
-      console.warn('[ModelCache] Error removing from cache:', error);
+      // Swallow error - cache removal failure is non-critical
     }
   }
 
@@ -189,17 +178,15 @@ export class ModelCacheService {
         const request = store.clear();
 
         request.onsuccess = () => {
-          console.log('[ModelCache] Cache cleared');
           resolve();
         };
 
         request.onerror = () => {
-          console.warn('[ModelCache] Error clearing cache:', request.error);
           resolve();
         };
       });
     } catch (error) {
-      console.warn('[ModelCache] Error clearing cache:', error);
+      // Swallow error - cache clear failure is non-critical
     }
   }
 
@@ -207,7 +194,11 @@ export class ModelCacheService {
    * Get cache statistics
    * @returns Object with cache statistics
    */
-  async getStats(): Promise<{ count: number; totalSize: number; entries: Array<{ fileId: string; fileName?: string; size: number; timestamp: number }> }> {
+  async getStats(): Promise<{
+    count: number;
+    totalSize: number;
+    entries: Array<{ fileId: string; fileName?: string; size: number; timestamp: number }>;
+  }> {
     try {
       const db = await this.getDB();
 
@@ -219,11 +210,11 @@ export class ModelCacheService {
         request.onsuccess = () => {
           const entries = request.result || [];
           const totalSize = entries.reduce((sum, entry) => sum + (entry.size || 0), 0);
-          
+
           resolve({
             count: entries.length,
             totalSize,
-            entries: entries.map(e => ({
+            entries: entries.map((e) => ({
               fileId: e.fileId,
               fileName: e.fileName,
               size: e.size,
@@ -233,12 +224,10 @@ export class ModelCacheService {
         };
 
         request.onerror = () => {
-          console.warn('[ModelCache] Error getting stats:', request.error);
           resolve({ count: 0, totalSize: 0, entries: [] });
         };
       });
     } catch (error) {
-      console.warn('[ModelCache] Error getting stats:', error);
       return { count: 0, totalSize: 0, entries: [] };
     }
   }

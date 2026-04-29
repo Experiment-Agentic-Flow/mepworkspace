@@ -49,7 +49,7 @@
             "output": "/assets"
           },
           {
- 	          "glob": "**/*",
+            "glob": "**/*",
             "input": "libs/shared/platform/mep-chat-bot/feature/src/lib/assets/images",
             "output": "assets/mep-chat-bot"
           }
@@ -247,7 +247,8 @@
           "includePaths": ["apps/livecount/src/styles"]
         },
         "assets": ["apps/livecount/src/favicon.ico", "apps/livecount/src/assets"],
-        "webWorkerTsConfig": "apps/livecount/tsconfig.worker.json"
+        "webWorkerTsConfig": "apps/livecount/tsconfig.worker.json",
+        "tsConfig": "apps/livecount/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/livecount"]
     },

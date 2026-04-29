@@ -1,9 +1,29 @@
-import { Component, DestroyRef, effect, inject, input, OnInit, output, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  effect,
+  inject,
+  input,
+  OnInit,
+  output,
+  signal,
+} from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
-import { ModusWcTextInputComponent, ModusWcSelectComponent, ModusWcTextareaComponent, ModusWcNumberInputComponent, ModusWcDateComponent } from '@hcworkspace/fabui-design/ui-components';
-import { ModusWcDateFormatPipe } from '@hcworkspace/fabui-design/shared/util';
+import {
+  ModusWcTextInputComponent,
+  ModusWcSelectComponent,
+  ModusWcTextareaComponent,
+  ModusWcNumberInputComponent,
+  ModusWcDateComponent,
+} from '@hcworkspace/fabui-design/ui-components';
+import {
+  ModusWcDateFormatPipe,
+  extractModusNumberValue,
+  extractModusValue,
+} from '@hcworkspace/fabui-design/shared/util';
 
 interface SelectOption {
   value: string;
@@ -50,6 +70,7 @@ interface MoreDetailsFormData {
   ],
   templateUrl: './more-details-section.component.html',
   styleUrl: '../../project-settings.component.scss', // Shared stylesheet
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MoreDetailsSectionComponent implements OnInit {
   private fb = inject(FormBuilder);
@@ -58,10 +79,10 @@ export class MoreDetailsSectionComponent implements OnInit {
   // Date picker config based on browser locale (navigator.language)
   // US locale uses mm/dd/yyyy and others use dd/mm/yyyy
   private readonly isUSLocale = typeof navigator !== 'undefined' && navigator.language?.startsWith('en-US');
-  readonly datePickerFormat = signal<'dd-mm-yyyy' | 'dd/mm/yyyy' | 'mm-dd-yyyy' | 'mm/dd/yyyy' | 'yyyy-mm-dd' | 'yyyy/mm/dd'>(
-    this.isUSLocale ? 'mm/dd/yyyy' : 'dd/mm/yyyy'
-  );
-  
+  readonly datePickerFormat = signal<
+    'dd-mm-yyyy' | 'dd/mm/yyyy' | 'mm-dd-yyyy' | 'mm/dd/yyyy' | 'yyyy-mm-dd' | 'yyyy/mm/dd'
+  >(this.isUSLocale ? 'mm/dd/yyyy' : 'dd/mm/yyyy');
+
   // Pipe instance for converting between picker format and ISO
   private modusWcDateFormatPipe = new ModusWcDateFormatPipe();
 
@@ -177,122 +198,122 @@ export class MoreDetailsSectionComponent implements OnInit {
     }
   }
 
+  private getEventValue(event: CustomEvent<string> | Event): string {
+    return extractModusValue(event);
+  }
+
   // Modus Bridge Pattern handlers
-  onDescriptionChange(event: any): void {
-    const value = event.detail?.target?.value ?? event.detail?.value ?? event.detail ?? '';
+  onDescriptionChange(event: CustomEvent<string> | Event): void {
+    const value = this.getEventValue(event);
     this.form.get('description')?.setValue(value);
   }
 
-  onStatusChange(event: any): void {
-    const value = event.detail?.target?.value ?? event.target?.value ?? event.detail ?? event;
+  onStatusChange(event: CustomEvent<string> | Event): void {
+    const value = this.getEventValue(event);
     this.form.get('status')?.setValue(value);
   }
 
-  onPriorityChange(event: any): void {
-    const value = event.detail?.target?.value ?? event.target?.value ?? event.detail ?? event;
+  onPriorityChange(event: CustomEvent<string> | Event): void {
+    const value = this.getEventValue(event);
     this.form.get('priority')?.setValue(value);
   }
 
-  onBuildingTypeChange(event: any): void {
-    const value = event.detail?.target?.value ?? event.target?.value ?? event.detail ?? event;
+  onBuildingTypeChange(event: CustomEvent<string> | Event): void {
+    const value = this.getEventValue(event);
     this.form.get('buildingType')?.setValue(value);
   }
 
-  onPrimaryMaterialChange(event: any): void {
-    const value = event.detail?.target?.value ?? event.target?.value ?? event.detail ?? event;
+  onPrimaryMaterialChange(event: CustomEvent<string> | Event): void {
+    const value = this.getEventValue(event);
     this.form.get('primaryMaterial')?.setValue(value);
   }
 
-  onMaterialTypeChange(event: any): void {
-    const value = event.detail?.target?.value ?? event.target?.value ?? event.detail ?? event;
+  onMaterialTypeChange(event: CustomEvent<string> | Event): void {
+    const value = this.getEventValue(event);
     this.form.get('materialType')?.setValue(value);
   }
 
-  onBudgetChange(event: any): void {
-    const value = event.detail ?? '';
-    const numValue = value ? parseFloat(value.toString()) : 0;
+  onBudgetChange(event: CustomEvent<number | string> | Event): void {
+    const numValue = extractModusNumberValue(event);
     this.form.get('budget')?.setValue(numValue);
   }
 
-  onTeamSizeChange(event: any): void {
-    const value = event.detail ?? '';
-    const numValue = value ? parseFloat(value.toString()) : 0;
+  onTeamSizeChange(event: CustomEvent<number | string> | Event): void {
+    const numValue = extractModusNumberValue(event);
     this.form.get('teamSize')?.setValue(numValue);
   }
 
-  onEstimatedCompletionChange(event: any): void {
-    // Modus 2.0 date picker returns value in event.target.value or event.detail
-    const pickerValue = event?.target?.value ?? event?.detail?.target?.value ?? event?.detail ?? '';
+  onEstimatedCompletionChange(event: CustomEvent<string> | Event): void {
+    const pickerValue = this.getEventValue(event);
     // Convert from picker format to ISO using the pipe
     const isoValue = this.modusWcDateFormatPipe.transform(pickerValue, this.datePickerFormat(), 'iso8601');
     this.form.get('estimatedCompletion')?.setValue(isoValue || '');
   }
 
-  onActualCompletionChange(event: any): void {
-    // Modus 2.0 date picker returns value in event.target.value or event.detail
-    const pickerValue = event?.target?.value ?? event?.detail?.target?.value ?? event?.detail ?? '';
+  onActualCompletionChange(event: CustomEvent<string> | Event): void {
+    const pickerValue = this.getEventValue(event);
     // Convert from picker format to ISO using the pipe
     const isoValue = this.modusWcDateFormatPipe.transform(pickerValue, this.datePickerFormat(), 'iso8601');
     this.form.get('actualCompletion')?.setValue(isoValue || '');
   }
 
-  onCustomerContactPersonChange(event: any): void {
-    const value = event.detail?.target?.value ?? event.detail?.value ?? event.detail ?? '';
+  onCustomerContactPersonChange(event: CustomEvent<string> | Event): void {
+    const value = this.getEventValue(event);
     this.form.get('customerContactPerson')?.setValue(value);
   }
 
-  onCustomerEmailChange(event: any): void {
-    const value = event.detail?.target?.value ?? event.detail?.value ?? event.detail ?? '';
+  onCustomerEmailChange(event: CustomEvent<string> | Event): void {
+    const value = this.getEventValue(event);
     this.form.get('customerEmail')?.setValue(value);
   }
 
-  onCustomerPhoneChange(event: any): void {
-    const value = event.detail?.target?.value ?? event.detail?.value ?? event.detail ?? '';
+  onCustomerPhoneChange(event: CustomEvent<string> | Event): void {
+    const value = this.getEventValue(event);
     this.form.get('customerPhone')?.setValue(value);
   }
 
-  onShippingStreetAddressChange(event: any): void {
-    const value = event.detail?.target?.value ?? event.detail?.value ?? event.detail ?? '';
+  onShippingStreetAddressChange(event: CustomEvent<string> | Event): void {
+    const value = this.getEventValue(event);
     this.form.get('shippingStreetAddress')?.setValue(value);
   }
 
-  onShippingCityChange(event: any): void {
-    const value = event.detail?.target?.value ?? event.detail?.value ?? event.detail ?? '';
+  onShippingCityChange(event: CustomEvent<string> | Event): void {
+    const value = this.getEventValue(event);
     this.form.get('shippingCity')?.setValue(value);
   }
 
-  onShippingProvinceStateChange(event: any): void {
-    const value = event.detail?.target?.value ?? event.detail?.value ?? event.detail ?? '';
+  onShippingProvinceStateChange(event: CustomEvent<string> | Event): void {
+    const value = this.getEventValue(event);
     this.form.get('shippingProvinceState')?.setValue(value);
   }
 
-  onShippingPostalCodeChange(event: any): void {
-    const value = event.detail?.target?.value ?? event.detail?.value ?? event.detail ?? '';
+  onShippingPostalCodeChange(event: CustomEvent<string> | Event): void {
+    const value = this.getEventValue(event);
     this.form.get('shippingPostalCode')?.setValue(value);
   }
 
-  onShippingCountryChange(event: any): void {
-    const value = event.detail?.target?.value ?? event.target?.value ?? event.detail ?? event;
+  onShippingCountryChange(event: CustomEvent<string> | Event): void {
+    const value = this.getEventValue(event);
     this.form.get('shippingCountry')?.setValue(value);
   }
 
-  onShippingContactPersonChange(event: any): void {
-    const value = event.detail?.target?.value ?? event.detail?.value ?? event.detail ?? '';
+  onShippingContactPersonChange(event: CustomEvent<string> | Event): void {
+    const value = this.getEventValue(event);
     this.form.get('shippingContactPerson')?.setValue(value);
   }
 
-  onShippingContactPhoneChange(event: any): void {
-    const value = event.detail?.target?.value ?? event.detail?.value ?? event.detail ?? '';
+  onShippingContactPhoneChange(event: CustomEvent<string> | Event): void {
+    const value = this.getEventValue(event);
     this.form.get('shippingContactPhone')?.setValue(value);
   }
 
-  onShippingSpecialInstructionsChange(event: any): void {
-    const value = event.detail?.target?.value ?? event.detail?.value ?? event.detail ?? '';
+  onShippingSpecialInstructionsChange(event: CustomEvent<string> | Event): void {
+    const value = this.getEventValue(event);
     this.form.get('shippingSpecialInstructions')?.setValue(value);
   }
 
-  onNotesChange(event: any): void {
-    const value = event.detail?.target?.value ?? event.detail?.value ?? event.detail ?? '';
+  onNotesChange(event: CustomEvent<string> | Event): void {
+    const value = this.getEventValue(event);
     this.form.get('notes')?.setValue(value);
   }
 }

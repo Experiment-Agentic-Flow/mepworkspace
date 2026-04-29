@@ -1,0 +1,75 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+// Mixins for common patterns
+@mixin flex-centered($gap: 0, $align: center) {
+  display: flex;
+  gap: $gap;
+  align-items: $align;
+}
+
+@mixin full-width-important {
+  width: 100% !important;
+}
+
+// Container layout
+.specialized-takeoff-container {
+  height: 100%;
+
+  .left-panel {
+    @include contentStack;
+    padding-bottom: 16px !important;
+  }
+
+  .right-panel {
+    @include contentStack;
+    padding: 8px 16px;
+    flex: 1;
+  }
+}
+
+// Deep selectors for shared takeoff panel customization
+:host ::ng-deep #specializedTakeoffPanel #sharedTakeoffPanel {
+  .header,
+  .panel-footer {
+    @include full-width-important;
+  }
+
+  .header {
+    background-color: $col_neutral_white;
+    border-bottom: 1px solid $col_neutral_gray_2;
+  }
+
+  #takeoffPanelForm,
+  #detailsSection {
+    height: 100%;
+
+    > :first-child {
+      height: 100%;
+    }
+  }
+
+  .footer-summary {
+    @include flex-centered(16px);
+    font-family: $primary-font;
+    justify-content: flex-end;
+    margin-right: 20px;
+    font-size: 14px;
+    color: $col_neutral_gray_8;
+  }
+
+  .footer-summary-item {
+    @include flex-centered(6px, baseline);
+  }
+
+  .footer-summary-value {
+    font-weight: 600;
+    color: $col_neutral_gray_10;
+  }
+}
+
+.add-button-container {
+  margin-top: 10px;
+  @include flex-centered;
+  justify-content: flex-end;
+  width: 100%;
+}

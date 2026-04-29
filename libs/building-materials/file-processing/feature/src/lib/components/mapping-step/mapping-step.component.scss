@@ -1,0 +1,358 @@
+@use 'trimbleThemes/core/colors.scss' as *;
+@use 'trimbleThemes/core/font.scss' as *;
+
+.source-field-cell {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 72px;
+
+  .source-field-name {
+    font-size: $font-size-14;
+    font-weight: $font-weight-regular;
+    line-height: 24px;
+  }
+
+  .sample-values {
+    color: $col_neutral_gray_6;
+    font-size: $font-size-12;
+    font-weight: $font-weight-regular;
+    line-height: 20px;
+
+    > div {
+      align-items: center;
+      display: flex;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    .sample-values-more {
+      color: $col_neutral_gray_6;
+      cursor: pointer;
+      margin-left: 2px;
+    }
+  }
+}
+
+.target-field-cell {
+  display: flex;
+  flex-direction: column;
+
+  ::ng-deep {
+    .target-multiselect {
+      border: 1px solid $col_neutral_gray_6;
+      border-radius: 4px;
+      color: $col_neutral_gray_10;
+      min-height: 48px;
+      margin: 12px 0;
+
+      .dx-texteditor-container {
+        min-height: 48px;
+        .dx-tag-container {
+          padding-bottom: 8px;
+
+          .dx-tag {
+            align-self: center;
+            height: 32px;
+            margin: 8px 0 0 4px;
+
+            .dx-tag-content.dx-template-wrapper {
+              align-items: center;
+              background-color: $col_neutral_gray_light;
+              border-radius: 8px;
+              display: flex;
+              font-size: $font-size-14;
+              font-weight: $font-weight-semi-bold;
+              height: 32px;
+              line-height: 14px;
+              margin: 0;
+              padding: 8px 12px;
+
+              .dx-tag-remove-button {
+                display: none;
+              }
+
+              .ignore-field-icon {
+                flex-shrink: 0;
+                margin-right: 4px;
+              }
+
+              .tag-close-icon {
+                cursor: pointer;
+                display: inline-flex;
+                flex-shrink: 0;
+                margin-left: 6px;
+              }
+
+              .required-asterisk {
+                color: $col_red_dark;
+                font-weight: $font-weight-bold;
+              }
+
+              .confidence-chip {
+                align-items: center;
+                border-radius: 4px;
+                display: flex;
+                font-size: $font-size-12;
+                gap: 2px;
+                height: 24px;
+                margin-left: 4px;
+                padding: 0 8px;
+
+                &.high {
+                  background-color: #{$col_green_pale}cc;
+                  color: $col_green_dark;
+                }
+
+                &.medium {
+                  background-color: #{$col_yellow_pale}99;
+                  color: $col_yellow_dark;
+                }
+
+                &.low {
+                  background-color: $col_neutral_gray_light;
+                  color: $col_neutral_gray_6;
+                }
+
+                modus-wc-icon .modus-wc-icon--xs {
+                  font-size: $font-size-12;
+                }
+              }
+            }
+          }
+        }
+        .dx-placeholder::before {
+          color: $col_neutral_gray_2;
+          font-size: $font-size-14;
+          font-weight: $font-weight-regular;
+        }
+
+        .dx-tag-more-button {
+          display: none;
+        }
+        .dx-texteditor-buttons-container {
+          height: 48px;
+
+          .dx-dropdowneditor-button {
+            align-self: center;
+            width: 32px;
+
+            .dx-dropdowneditor-icon {
+              &::before {
+                align-items: center;
+                color: $col_neutral_gray_8;
+                content: 'caret_down';
+                display: flex;
+                font-family: 'modus-icons';
+                font-size: $font-size-16;
+                justify-content: center;
+              }
+            }
+          }
+        }
+      }
+
+      &.dx-dropdowneditor.dx-dropdowneditor-active .dx-dropdowneditor-button .dx-dropdowneditor-icon {
+        background-color: transparent;
+      }
+    }
+  }
+}
+
+::ng-deep {
+  .dx-overlay-wrapper {
+    .dx-overlay-content {
+      padding: 0;
+
+      .dx-popup-content {
+        padding: 0;
+      }
+    }
+
+    .dx-list-group {
+      .dx-list-group-body {
+        border-bottom: 1px solid $col_neutral_gray_0;
+
+        .dx-item {
+          &.dx-list-item-selected {
+            background-color: $col_blue_pale;
+
+            &:hover {
+              background-color: $col_neutral_gray_0;
+            }
+          }
+
+          &:hover {
+            background-color: $col_neutral_gray_0;
+          }
+        }
+      }
+    }
+
+    .dx-list-group-header {
+      border: none;
+      margin-left: 14px;
+      min-height: 0;
+      padding: 0;
+
+      .tag-box-group-label {
+        color: $col_neutral_gray_6;
+        display: inline-block;
+        font-size: $font-size-14;
+        font-weight: $font-weight-regular;
+        line-height: 24px;
+        padding: 8px 0;
+      }
+    }
+
+    .tag-box-item {
+      align-items: center;
+      display: flex;
+      flex-direction: row;
+      gap: 6px;
+      height: 40px;
+
+      .item-name {
+        margin-right: -6px;
+      }
+
+      .ignore-field-icon {
+        background-color: $col_neutral_gray_10;
+        display: inline-block;
+        flex-shrink: 0;
+        height: 15px;
+        mask-image: url('/assets/images/icons/circle-ignore-outline-icon.svg');
+        mask-position: center;
+        mask-repeat: no-repeat;
+        mask-size: contain;
+        width: 15px;
+      }
+
+      .required-asterisk {
+        color: $col_red_dark;
+        font-weight: $font-weight-bold;
+      }
+
+      .confidence-chip {
+        align-items: center;
+        border-radius: 4px;
+        display: flex;
+        font-size: $font-size-12;
+        font-weight: $font-weight-semi-bold;
+        gap: 2px;
+        height: 24px;
+        margin-left: auto;
+        padding: 0 8px;
+
+        &.high {
+          background-color: #{$col_green_pale}cc;
+          color: $col_green_dark;
+        }
+
+        &.medium {
+          background-color: #{$col_yellow_pale}99;
+          color: $col_yellow_dark;
+        }
+
+        &.low {
+          background-color: $col_neutral_gray_light;
+          color: $col_neutral_gray_6;
+        }
+
+        modus-wc-icon .modus-wc-icon--xs {
+          font-size: $font-size-12;
+        }
+      }
+    }
+  }
+
+  .mapping-step-grid {
+    .bm-grid.file-processing-step-grid {
+      .dx-datagrid.dx-gridbase-container {
+        .dx-datagrid-content tr.dx-data-row {
+          td {
+            vertical-align: top;
+            div.dx-template-wrapper:not(.dx-tag-content) {
+              height: auto;
+
+              &:has(.source-field-cell),
+              &:has(.status-chip),
+              &:has(.origin-cell) {
+                align-items: center;
+                display: flex;
+                height: 72px;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+.status-chip {
+  align-items: center;
+  border-radius: 8px;
+  display: inline-flex;
+  font-size: $font-size-12;
+  font-weight: $font-weight-semi-bold;
+  gap: 4px;
+  height: 24px;
+  line-height: 16px;
+  padding: 4px 10px;
+  width: fit-content;
+
+  &.mapped {
+    background-color: #{$col_green_pale}cc;
+    color: $col_green_dark;
+  }
+
+  &.unmapped {
+    background-color: #{$col_red_pale}cc;
+    color: $col_red_dark;
+  }
+
+  &.ignored {
+    background-color: $col_neutral_gray_light;
+    color: $col_neutral_gray_6;
+
+    .status-chip-ignore-icon {
+      background-color: $col_neutral_gray_6;
+      display: inline-block;
+      flex-shrink: 0;
+      height: 12px;
+      mask-image: url('/assets/images/icons/circle-ignore-outline-icon.svg');
+      mask-position: center;
+      mask-repeat: no-repeat;
+      mask-size: contain;
+      width: 12px;
+    }
+  }
+}
+
+.origin-cell {
+  align-items: center;
+  display: flex;
+
+  .origin-label {
+    font-size: $font-size-12;
+    font-weight: $font-weight-semi-bold;
+    line-height: 16px;
+  }
+
+  .origin-icon {
+    font-size: $font-size-12;
+  }
+
+  &.ai {
+    color: $col_trimble_brand_blue_dark;
+  }
+
+  &.dictionary {
+    color: $col_neutral_gray_6;
+  }
+
+  &.manual {
+    color: $col_yellow_dark;
+  }
+}

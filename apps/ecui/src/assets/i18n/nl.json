@@ -49,7 +49,7 @@
   "no": "nl - No",
   "emptyArray": "nl - (None)",
   "noneItem": "nl - (None)",
-  "codeAndDescriptionSeparator": " - ",  
+  "codeAndDescriptionSeparator": " - ",
   "copyOf": "nl - Copy of [[name]]",
   "copyCountOf": "nl - Copy [[count]] of [[name]]",
   "loadingProgressText": "nl - Loading...",
@@ -79,6 +79,11 @@
     "serviceUnavailable": "nl - License - Service Unavailable",
     "Unauthorized": "nl - License - Something Went Wrong! Try Again",
     "default": "nl - License Not Found!"
+  },
+  "invalidLicense": {
+    "title": "nl - Uh-oh. No license was found.",
+    "message": "nl - No Estimation Construct license associated with this email was found. Don’t let your time with Estimation Construct end! Contact your system administrator today to renew your license.",
+    "logOut": "nl - Log out"
   },
   "listManager": {
     "assign": "nl - Assign",
@@ -547,10 +552,11 @@
     "maximumBelowInitialValue": "nl - Maximum must not be less than Initial value.",
     "maximumBelowMinimum": "nl - Maximum is less than Minumum.",
     "formulaVariableNameInvalid": "nl - Must start with a letter and not contain the '.' character.",
-    "valueBelowMin": "nl - The value must not be less than the Minimum of {{minimum}}",
-    "valueAboveMax": "nl - The value must not be greater than the Maximum of {{maximum}}",
-    "valueBelowMinWarn": "nl - The value should not be less than the Minimum of {{minimum}}",
-    "valueAboveMaxWarn": "nl - The value should not be greater than the Maximum of {{maximum}}",
+    "valueNotANumber": "nl - This value must be a number",
+    "valueBelowMin": "nl - This value must not be less than the Minimum of {{minimum}}",
+    "valueAboveMax": "nl - This value must not be greater than the Maximum of {{maximum}}",
+    "valueBelowMinWarn": "nl - This value should not be less than the Minimum of {{minimum}}",
+    "valueAboveMaxWarn": "nl - This value should not be greater than the Maximum of {{maximum}}",
     "linkedValueDifferent": "nl - Linked value is different",
     "failedToLoadAutoComplete": "Data for this field failed to load",
     "viewAlreadyExists": "nl - Duplicate View names not permitted",
@@ -921,7 +927,7 @@
       "estimateItem": "nl - by editing in Edit Estimate Item",
       "estimate": "nl - by editing Estimate Info",
       "totalsPageItem": "nl - by editing in Manage Totals Page"
-    },     
+    },
     "initialize": "nl - by initializing",
     "reprice": "nl - by repricing",
     "referencedItemDeleted": "nl - Referenced item deleted",
@@ -962,18 +968,20 @@
     "clickToLink": "nl - Click to link",
     "clickToUnlink": "nl - Click to unlink",
     "showLink": "nl - Show linked Annotation",
-    "autoUpdateCheckboxLabel": "nl - Auto-Update Linked Items",    
+    "autoUpdateCheckboxLabel": "nl - Auto-Update Linked Items",
     "autoLinkCountVariablePlaceholder": "nl - Auto-Link Count... ",
     "autoLinkLengthVariablePlaceholder": "nl - Auto-Link Length... ",
     "autoLinkAreaVariablePlaceholder": "nl - Auto-Link Area... ",
     "autoLinkVariableMismatchToolPlaceholder": "nl - Choose other Tool... ",
-    "autoLinkVariableNoToolPlaceholder": "nl - Choose a Tool... ",    
+    "autoLinkVariableNoToolPlaceholder": "nl - Choose a Tool... ",
     "autoLinkCheckboxLabel": "Auto-Link",
     "linked": "nl - Linked",
+    "autoLinkAnnotationInProgressSwitched": "nl - Creation of an annotation ({{type}}) is in progress, so Auto-linking has switched to the newly selected variable",
+    "autoLinkAnnotationInProgressCancelled": "nl - Creation of an annotation ({{type}}) was in progress but has been cancelled.",
     "emptyStateNoItemTitle": "nl - No Estimate Item is selected",
     "emptyStateNoItemInnerText": "nl - The Takeoff Calculator has nothing to display",
     "emptyStateCombinedTotalItemTitle": "nl - A Combined Total Estimate Item is selected",
-    "emptyStateCombinedTotalItemInnerText": "nl - The Takeoff Caclulator cannot be used for this type of Estimate Item",     
+    "emptyStateCombinedTotalItemInnerText": "nl - The Takeoff Caclulator cannot be used for this type of Estimate Item",
     "emptyStateLoadingTitle": "nl - The Takeoff Calculator is loading",
     "emptyStateLoadingInnerText": "nl - Variables associated with the selected estimate item will be shown here."
   },
@@ -1239,32 +1247,31 @@
       "saveViewTitle": "nl - Confirm Save View",
       "saveViewPara": "nl - Do you want to save the changes you made to \"{{name}}\"?",
       "panelToolbar": {
-        "expand": "nl - Expand Toolbar",
-        "collapse": "nl - Collapse Toolbar",
+        "expand": "nl - Expand toolbar",
+        "collapse": "nl - Collapse toolbar",
         "estimateInfo": {
-          "itemCaption": "nl - Estimate Info",
-          "panelTitle": "nl - Estimate Info"
+          "itemCaption": "nl - Estimate info",
+          "panelTitle": "nl - Estimate info"
         },
-
         "estimateWbs": {
-          "itemCaption": "nl - Estimate-Level WBS",
-          "panelTitle": "nl - Estimate-Level WBS"
+          "itemCaption": "nl - Define WBS",
+          "panelTitle": "nl - Define WBS"
         },
         "groupSort": {
-          "itemCaption": "nl - Sort/Group",
-          "panelTitle": "nl - Manage View Sorting/Grouping"
+          "itemCaption": "nl - Manage view sorting",
+          "panelTitle": "nl - Manage view sorting"
         },
         "filter": {
-          "itemCaption": "nl - Filter",
-          "panelTitle": "nl - Manage View Filters"
+          "itemCaption": "nl - Manage view filtering",
+          "panelTitle": "nl - Manage view filtering"
         },
         "takeoffCalculator": {
-          "itemCaption": "nl - Takeoff Calculator",
-          "panelTitle": "nl - Takeoff Calculator"
+          "itemCaption": "nl - Takeoff calculator",
+          "panelTitle": "nl - Takeoff calculator"
         },
         "changeHistory": {
-          "itemCaption": "nl - History of Changes",
-          "panelTitle": "nl - History of Changes"
+          "itemCaption": "nl - Change history",
+          "panelTitle": "nl - Change history"
         },
         "alternate": {
           "itemCaption": "nl - Alternate",
@@ -1455,19 +1462,20 @@
         "industrial": "nl - Industrial",
         "government": "nl - Government",
         "other": "nl - Other"
-      }        
+      }
     },
     "tabName": {
-      "jobEstimate": "nl - Job/Estimate",  
-      "client": "nl - Client",  
-      "custom": "nl - Custom"  
+      "jobEstimate": "nl - Job/Estimate",
+      "client": "nl - Client",
+      "custom": "nl - Custom"
     },
     "errorMessage": {
       "updateFailedSectionFieldName": "nl - Update to \"{{section}} {{fieldName}}\" failed."
-    }    
+    }
   },
 
   "fieldDisplayNames": {
+    "rowNumber": "nl - Row Number",
     "labEqRateTable": {
       "totalRate": "nl - Totals - [[baseRateColumnName]]",
       "baseRate": "nl - Base Rate [[index]]",
@@ -1527,7 +1535,7 @@
           "client": "nl - Client",
           "wbs": "nl - WBS",
           "misc": "nl - Miscellaneous"
-        },            
+        },
         "sections": {
           "jobEstimate": {
             "name": "nl - Name",
@@ -1556,14 +1564,14 @@
             "websiteAddress": "nl - Website Address",
             "faxNumber": "nl - Fax Number"
           },
-          "wbs" : {
+          "wbs": {
             "attributeWbsTypeIds": "nl - Add Items WBS Attributes",
             "alternateWbsTypeIds": "nl - Alternate WBS",
             "alternateBaseEstimateName": "nl - Alternate Base Estimate Name"
-          }          
+          }
         }
       }
-    },    
+    },
     "estimateItem": {
       "id": "nl - Id",
       "parentItemId": "nl - Parent Id",
@@ -1572,6 +1580,7 @@
       "assemblyHeaderId": "nl - Assembly Header Id",
       "assemblyMemberId": "nl - Assembly Member Id",
       "isActive": "nl - Active",
+      "takeoffIndex": "nl - Takeoff View Item Index",
       "order": "nl - Takeoff Order",
       "createdOn": "Aanmaakdatum",
       "createdBy": "nl - Created By",
@@ -1582,7 +1591,7 @@
       "takeoffQuantityAdjusted": "nl - Takeoff Quantity - Adjusted",
       "takeoffUnit": "nl - Takeoff Unit",
       "numberOfPasses": "nl - Number of Passes",
-      "isLinkedToCanvas": "nl - Is Linked To 2DTO",
+      "isLinkedTo2DTO": "nl - Is Linked To 2DTO",
       "keyQuantityType": "nl - Key Quantity Type",
       "isTaxable": "nl - Taxable",
       "partNumber": "nl - Part Number",
@@ -1593,15 +1602,15 @@
       "grossUnitCost": "nl - Gross Unit Cost",
       "grossTotal": "nl - Gross Total",
       "costItem_labor_code": "nl - [[costTypeName]] [[displayNameCode]]",
-      "costItem_labor_labEqCrewName": "nl - [[costTypeName]] [[displayNameCode]] Name",
-      "costItem_labor_labEqDatabaseName": "nl - [[costTypeName]] [[displayNameLabEqDatabaseName]]",
-      "costItem_labor_labEqRateTableName": "nl - [[costTypeName]] [[displayNameLabEqRateTableName]]",
-      "costItem_labor_labEqRateTableColumnName": "nl - [[costTypeName]] [[displayNameLabEqRateTableColumnName]]",
+      "costItem_labor_nameFromCode": "nl - [[costTypeName]] [[displayNameCode]] Name",
+      "costItem_labor_rateTableDatabaseName": "nl - [[costTypeName]] [[displayNameRateTableDatabaseName]]",
+      "costItem_labor_rateTableName": "nl - [[costTypeName]] [[displayNameRateTableName]]",
+      "costItem_labor_rateTableColumnName": "nl - [[costTypeName]] [[displayNameRateTableColumnName]]",
       "costItem_equipment_code": "nl - [[costTypeName]] [[displayNameCode]]",
-      "costItem_equipment_labEqCrewName": "nl - [[costTypeName]] [[displayNameCode]] Name",
-      "costItem_equipment_labEqDatabaseName": "nl - [[costTypeName]] [[displayNameLabEqDatabaseName]]",
-      "costItem_equipment_labEqRateTableName": "nl - [[costTypeName]] [[displayNameLabEqRateTableName]]",
-      "costItem_equipment_labEqRateTableColumnName": "nl - [[costTypeName]] [[displayNameLabEqRateTableColumnName]]",
+      "costItem_equipment_nameFromCode": "nl - [[costTypeName]] [[displayNameCode]] Name",
+      "costItem_equipment_rateTableDatabaseName": "nl - [[costTypeName]] [[displayNameRateTableDatabaseName]]",
+      "costItem_equipment_rateTableName": "nl - [[costTypeName]] [[displayNameRateTableName]]",
+      "costItem_equipment_rateTableColumnName": "nl - [[costTypeName]] [[displayNameRateTableColumnName]]",
       "costItem_material_conversion": "nl - [[costTypeName]] [[displayNameConversion]]",
       "costItem_conversion": "nl - [[costTypeName]] [[displayNameConversion]] (Time/Qty)",
       "costItem_conversionInverted": "nl - [[costTypeName]] [[displayNameConversion]] (Qty/Time)",
@@ -1638,9 +1647,9 @@
     },
     "costType": {
       "laborCode": "nl - Crew",
-      "laborLabEqDatabaseName": "nl - Database",
-      "laborLabEqRateTableName": "nl - Rate Table",
-      "laborLabEqRateTableColumnName": "nl - Rate Table Column",
+      "laborRateTableDatabaseName": "nl - Rate Table Database Name",
+      "laborRateTableName": "nl - Rate Table Name",
+      "laborRateTableColumnName": "nl - Rate Table Column Name",
       "laborConversion": "nl - Productivity",
       "laborQuantity": "nl - Hours",
       "laborRate": "nl - Rate",
@@ -1678,9 +1687,9 @@
       "materialTotalAdjusted": "nl - Total - Adjusted",
 
       "equipmentCode": "nl - Fleet",
-      "equipmentLabEqDatabaseName": "nl - Database",
-      "equipmentLabEqRateTableName": "nl - Rate Table",
-      "equipmentLabEqRateTableColumnName": "nl - Rate Table Column",
+      "equipmentRateTableDatabaseName": "nl - Rate Table Database Name",
+      "equipmentRateTableName": "nl - Rate Table Name",
+      "equipmentRateTableColumnName": "nl - Rate Table Column Name",
       "equipmentConversion": "nl - Productivity",
       "equipmentQuantity": "nl - Hours",
       "equipmentRate": "nl - Rate",
@@ -1736,7 +1745,6 @@
     "location": "nl - Location",
     "locationPlaceholder": "nl - Optional",
     "accessDenied": "nl - Access Denied",
-    "administration": "nl - Administration",
     "gridView": "nl - Grid View",
     "listView": "nl - List View",
     "createProject": {
@@ -1813,16 +1821,6 @@
       "removePara": "nl - Are you sure you want to remove the user from the project?",
       "removeLabel": "Typ \"{{keywordToType}}\" om te bevestigen",
       "keywordToType": "nl - remove"
-    },
-    "admin": {
-      "title": "nl - Project Administration",
-      "numberOfProjects": "nl - Number of Projects",
-      "architects": "nl - Project Architects",
-      "clients": "nl - Project Clients",
-      "name": "nl - Name",
-      "address": "nl - Address",
-      "softDeletedProjects": "nl - Recently Deleted Projects",
-      "hardDelete": "nl - Hard Delete"
     }
   },
   "drawings": {
@@ -1917,31 +1915,32 @@
       "spreadsheetRowCell.ClipboardPaste.Cell": "nl - Paste Cell",
       "spreadsheetRowCell.ClipboardPaste.Cells": "nl - Paste Cells",
       "spreadsheetRowCell.ClipboardPasteInsert": "nl - Paste Insert",
-      "spreadsheetRowCell.AddNew": "nl - Add New Item",
+      "spreadsheetRowCell.AddNew": "nl -Add new",
       "spreadsheetRowCell.Delete": "nl - Delete",
       "spreadsheetRowCell.Filldown": "nl - Fill Down",
-      "spreadsheetRowCell.ModifyCells": "nl - Modify Cells...",
-      "spreadsheetRowCell.CombineLikeItems": "nl - Combine Like Items",
-      "spreadsheetRowCell.Refresh": "nl - Refresh",
-      "spreadsheetRowCell.ExportView": "nl - Export View",
-      "spreadsheetRowCell.PrintView": "nl - Print View...",
+      "spreadsheetRowCell.ModifyCells": "nl - Modify cells",
+      "spreadsheetRowCell.CombineLikeItems": "nl - Combine like items",
+      "spreadsheetRowCell.Refresh": "nl - Rebuild Current View",
+      "spreadsheetRowCell.ExportView": "nl - Export view",
+      "spreadsheetRowCell.PrintView": "nl - Print view",
       "spreadsheetRowCell.Undo": "nl - Undo",
       "spreadsheetRowCell.Redo": "nl - Redo",
       "estimateItem.EstimateItemExplorer": "nl - Edit Estimate Item...",
-      "estimateItem.RepriceEstimateItem": "nl - Reprice Estimate Items from Cost Library...",
+      "estimateItem.RepriceEstimateItem": "nl - Reprice from cost library",
       "estimateItem.RepriceCostLibraryItem": "nl - Update Cost Library Items from Estimate...",
-      "estimateItem.UpdateEstimateItemsFromLinkedMeasurements": "nl - Update from Linked Annotations",
+      "estimateItem.UpdateEstimateItemsFromLinkedMeasurements": "nl - Update from linked annotations",
       "spreadsheetRowCell.ExpandAllRows": "nl - Expand All Rows",
       "spreadsheetRowCell.CollapseAllRows": "nl - Collapse All Rows",
-      "spreadsheetRowCell.CollapseRow": "nl - Collapse Row",
       "spreadsheetRowCell.ExpandRow": "nl - Expand Row",
-      "estimate.AddEstimateItems": "nl - Add Items from Cost Library...",
+      "spreadsheetRowCell.CollapseRow": "nl - Collapse Row",
+      "estimate.AddEstimateItems": "nl - Add items",
+      "estimate.settings": "nl - Grid settings",
       "estimate.ManageTotalsPageItems": "nl - Manage",
-      "find.ToggleFind": "nl - Find",
-      "find.FindPrevious": "nl - Find Previous",
-      "find.FindNext": "nl - Find Next",
-      "find.MatchCase": "nl - Match Case",
-      "find.MatchWholeWord": "nl - Match Whole Word"
+      "find.ToggleFind": "nl - Find in estimate",
+      "find.FindPrevious": "nl - Previous entry",
+      "find.FindNext": "nl - Next entry",
+      "find.MatchCase": "nl - Match case",
+      "find.MatchWholeWord": "nl - Match whole word"
     },
     "tooltips": {
       "spreadsheetRowCell.Delete": "nl - Delete selected cells or rows",
@@ -1974,18 +1973,18 @@
         "notAllowedForSelectedCells": "nl - Modify cells is not allowed for the currently selected cells.",
         "disallowedCell": "nl - The '{{fieldName}}' cell on row {{rowNumber}} is not changeable by Modify Cells.",
         "mixedDataTypes1": "nl - All selected cells must be of the same data type (text or number).  The '{{fieldName}}' cell on row {{rowNumber}} is text and the '{{fieldName2}}' cell on row {{rowNumber2}} is a number",
-        "mixedDataTypes2": "nl - All selected cells must be of the same data type (text or number).  The '{{fieldName}}' cell on row {{rowNumber}} is a number and the '{{fieldName2}}' cell on row {{rowNumber2}} is text",        
+        "mixedDataTypes2": "nl - All selected cells must be of the same data type (text or number).  The '{{fieldName}}' cell on row {{rowNumber}} is a number and the '{{fieldName2}}' cell on row {{rowNumber2}} is text",
         "mixedDataTypesUnit": "nl - If any Unit fields are selected, then all the selected fields must be Units.  The '{{fieldName}}' cell on row {{rowNumber}} is a Unit and the '{{fieldName2}}' cell on row {{rowNumber2}} is not a Unit",
         "noModifiableCells": "nl - There are no modifiable cells.",
         "readonlyCell": "nl - The '{{fieldName}}' cell on row {{rowNumber}} is read-only.",
         "nonEditableCell": "nl - The '{{fieldName}}' cell on row {{rowNumber}} is not directly editable.",
         "lockedColumn": "nl - The '{{fieldName}}' cell on row {{rowNumber}} is in a locked column.",
-        "textIsTooLong": "The '{{fieldName}}' cell on row {{rowNumber}} will become longer than is allowed if this modification is applied.",        
+        "textIsTooLong": "The '{{fieldName}}' cell on row {{rowNumber}} will become longer than is allowed if this modification is applied.",
         "isNanResult": "nl - The '{{fieldName}}' cell on row {{rowNumber}} would become an invalid number if the specified change were applied.  Enter a new Value.",
         "greaterThanMaxResult": "nl - The '{{fieldName}}' cell on row {{rowNumber}} would become too large (greater than {{limitValue}}) if the specified change were applied.  Enter a new Value.",
         "lessThanMinResult": "nl - The '{{fieldName}}' cell on row {{rowNumber}} would become too small (less than {{limitValue}}) if the specified change were applied.  Enter a new Value."
       }
-    },    
+    },
     "columnPopup": {
       "formatDateType": "nl - Date Format",
       "formatTimeType": "nl - Time Format",
@@ -2031,6 +2030,12 @@
     "banner": {
       "message": "nl - If you copy text from a different program, Firefox won't let you paste it into Estimation Construct unless you enable a special Firefox setting.",
       "buttonText": "nl - Resolve..."
+    },
+    "clipboardErrors": {
+      "pasteCompletedButWithSomeIssuesTitle": "nl - The Paste completed but with some issues",
+      "wbsItemsSkippedOnPaste": "nl - WBS Items from one or more Estimate-specific WBS Hierarchies could not be merged on paste because the source Estimate and destination Estimate WBS hierarchies have different numbers of levels:",
+      "pasteFailedCreatingWbsHierarchies": "nl - Paste failed, because creating estimate-specific WBS Hierarchy failed",
+      "pasteFailedCreatingWbsItems": "nl - Paste failed, because creating estimate-specific WBS Item failed"
     },
     "clipboardInstruction": {
       "title": "nl - Instructions",
@@ -2106,12 +2111,18 @@
     "creatingAssembly": "nl - Failed to create/update/delete assembly data",
     "updatingAssembly": "nl - Failed to update assembly data",
     "updatingItem": "nl - Failed to update item",
-    "updatingByMethod": "nl - Updates ({{count}}) made {{method}} were not successfully saved",    
+    "updatingByMethod": "nl - Updates ({{count}}) made {{method}} were not successfully saved",
     "creatingItem": "nl - Failed to create item",
     "deletingItem": "nl - Failed to delete item",
+    "updatingItems": "nl - Failed to update items",
+    "creatingItems": "nl - Failed to create items",
+    "deletingItems": "nl - Failed to delete items",
+    "creatingWbsItems": "nl - Failed to create {{count}} WBS items",
+    "creatingWbsHierarchies": "nl - Failed to create {{count}} WBS Hierarchies",
+    "createUpdateDeleteItems": "nl - Failed to create, update, and or delete items",
     "restoringItem": "nl - Failed to restore item",
     "manipulateData": "nl - Failed to manipulate assembly data",
-    "fileNameMax": " nl- Filename must be no more than 165 characters long",
+    "fileNameMax": "nl -  Filename must be no more than 165 characters long",
     "projects": "nl - Failed to get the list of projects",
     "projectDetatils": "nl - Failed to get the project details"
   },
@@ -2141,14 +2152,6 @@
       "isometricScaleName": "nl - Not To Scale",
       "meters": "nl - Meter",
       "feet": "nl - Feet"
-    },
-    "annotationMergeToast": {
-      "toastContent": "nl - Select annotation to merge",
-      "cancelButton": "nl - Cancel"
-    },
-    "annotationSplitToast": {
-      "toastContent": "nl - Select section to keep linked to estimating",
-      "cancelButton": "nl - Cancel"
     },
     "split": {
       "success": "nl - Annotation was successfully split",

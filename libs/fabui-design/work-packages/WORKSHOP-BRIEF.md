@@ -41,55 +41,63 @@ For the workshop, it’s useful to be explicit: **the Work Packages page** = the
 
 - **Work package:** id, name, description, projectId, status, priority, needByDate, progress (completedItems/totalItems), tags, materials, workshopAssignments, isReleasedToShop, releasedAt/releasedBy, isSplit/splitFromId, etc.
 - **Status:** `Draft` → `Ready` → `In Progress` → `At Risk` | `Complete` | `Hold`.
-- **Workshops:** Slug + name (e.g. copper, threaded, welded, pvc, hangers, duct). “Unassigned” is a **column** on the board, not a workshop.
+- **Workshops:** Slug + name (e.g. copper, carbon-steel, pvc, hangers, duct). “Unassigned” is a **column** on the board, not a workshop.
 
 ### 3.2 Two main views
 
-| View | Purpose | Data shown |
-|------|--------|------------|
-| **Table** | List and manage all WPs (filtered). Select rows, bulk actions, inline status/workshop. | All WPs matching current filters (paginated). |
-| **Prioritize (board)** | Assign and order work by workshop (kanban-style). Drag between columns. | **Only WPs that are “released to shop”** (`isReleasedToShop === true`). |
+| View                   | Purpose                                                                                | Data shown                                                              |
+| ---------------------- | -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| **Table**              | List and manage all WPs (filtered). Select rows, bulk actions, inline status/workshop. | All WPs matching current filters (paginated).                           |
+| **Prioritize (board)** | Assign and order work by workshop (kanban-style). Drag between columns.                | **Only WPs that are “released to shop”** (`isReleasedToShop === true`). |
 
 So: **Table** = full list (released and not). **Board** = only released work, organized by workshop (plus “Unassigned”).
 
 ### 3.3 Main workflows (as implemented)
 
-1. **Release to shop**  
-   - User selects WPs in **table** view.  
-   - Clicks “Release to Shop”.  
-   - Modal: only WPs in **Draft** are eligible; others are listed as “skipped”.  
-   - On confirm: eligible WPs get `isReleasedToShop = true`, and Draft → Ready.  
+1. **Release to shop**
+
+   - User selects WPs in **table** view.
+   - Clicks “Release to Shop”.
+   - Modal: only WPs in **Draft** are eligible; others are listed as “skipped”.
+   - On confirm: eligible WPs get `isReleasedToShop = true`, and Draft → Ready.
    - Released WPs then appear on the **Prioritize** board.
 
-2. **Unrelease from shop**  
-   - Select released WPs in table → “Unrelease from Shop”.  
-   - Clears `isReleasedToShop` (and releasedAt/releasedBy).  
+2. **Unrelease from shop**
+
+   - Select released WPs in table → “Unrelease from Shop”.
+   - Clears `isReleasedToShop` (and releasedAt/releasedBy).
    - They disappear from the board.
 
-3. **Put on hold**  
-   - Select WPs in table → “Put on Hold”.  
+3. **Put on hold**
+
+   - Select WPs in table → “Put on Hold”.
    - Status set to `Hold`.
 
-4. **Status changes**  
-   - In table or on cards: user can change status (e.g. Draft, Ready, In Progress, At Risk, Complete, Hold).  
+4. **Status changes**
+
+   - In table or on cards: user can change status (e.g. Draft, Ready, In Progress, At Risk, Complete, Hold).
    - No strict state machine is enforced in the UI (e.g. can you go from Complete back to In Progress?).
 
-5. **Workshop assignment**  
-   - **Table:** Change workshop per WP (e.g. dropdown).  
-   - **Board:** Drag card to a workshop column (or to Unassigned).  
+5. **Workshop assignment**
+
+   - **Table:** Change workshop per WP (e.g. dropdown).
+   - **Board:** Drag card to a workshop column (or to Unassigned).
    - A WP can be assigned to **multiple workshops** (same WP can appear in multiple columns).
 
-6. **Priority**  
-   - In table: sort/order implies priority.  
+6. **Priority**
+
+   - In table: sort/order implies priority.
    - On board: order within a column = priority (drag to reorder).
 
-7. **Split**  
+7. **Split**
+
    - For **unassigned** WPs on the board: “split” creates multiple copies (e.g. 2) for different workshops; they are linked via `splitFromId`.
 
-8. **Merge**  
+8. **Merge**
+
    - Merge split WPs (same `splitFromId`) back into one.
 
-9. **Auto-assign**  
+9. **Auto-assign**
    - “Auto-assign” (single or “all”): assigns unassigned WPs to workshops based on tags (e.g. workshop-related tags).
 
 ### 3.4 Filtering and toolbar

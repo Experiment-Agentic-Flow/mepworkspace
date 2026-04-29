@@ -1,3 +1,4 @@
+import { provideZoneChangeDetection } from "@angular/core";
 import { platformBrowserDynamic } from '@angular/platform-browser-dynamic';
 import { defineCustomElements } from '@trimble-oss/moduswebcomponents/loader';
 import '@trimble/fab-3d-viewer'; // Import fab-3d-viewer - it auto-registers the web component on import
@@ -12,7 +13,7 @@ defineCustomElements();
 locale(navigator.language);
 
 platformBrowserDynamic()
-  .bootstrapModule(AppModule)
+  .bootstrapModule(AppModule, { applicationProviders: [provideZoneChangeDetection()], })
   .catch((err) => {
     // Log bootstrap errors using Logger utility
     // In production, this would be sent to error tracking service

@@ -1,0 +1,10 @@
+<div
+  class="bid-breakdown-definitions-container hasBreadcrumbs mep-grid mep-grid-list"
+  [mepSpinner]="!bidBreakdownDefinitionsLoaded()"
+  mepSpinnerSize="large"
+  mepSpinnerPosition="centre"
+>
+  @if (bidBreakdownDefinitionsLoaded()) {
+    <mep-bid-breakdown-definitions-grid [data]="bidBreakdownDefinitions()"></mep-bid-breakdown-definitions-grid>
+  }
+</div>

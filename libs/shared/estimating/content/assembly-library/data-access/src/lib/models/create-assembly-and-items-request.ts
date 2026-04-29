@@ -3,6 +3,7 @@ import { ItemRequest } from '@hcworkspace/shared/estimating/content/assembly-lib
 export interface CreateAssemblyAndItemsRequest {
   description: string;
   listId: string;
+  key?: string;
   assemblyCategory?: string;
   items?: ItemRequest[];
   correlationId?: string;

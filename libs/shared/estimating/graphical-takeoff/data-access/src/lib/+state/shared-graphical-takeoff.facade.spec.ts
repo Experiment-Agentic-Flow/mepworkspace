@@ -818,13 +818,13 @@ describe('SharedGraphicalTakeoffFacade', () => {
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
       subject.canvasTool = signal({
         name: AnnotationGroupType.linkedView,
-        currentStep: LinkedViewStep.firstLinkAdded,
+        currentStep: LinkedViewStep.addingSecondLink,
         paused: false,
       });
       jest.spyOn(subject, 'cancelRun');
 
       subject.setCanvasTool(
-        { name: AnnotationGroupType.linkedView, currentStep: LinkedViewStep.firstLinkAdded, paused: true },
+        { name: AnnotationGroupType.linkedView, currentStep: LinkedViewStep.addingSecondLink },
         false
       );
 
@@ -833,8 +833,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
         SharedGraphicalTakeoffActions.setCanvasTool({
           canvasTool: {
             name: AnnotationGroupType.linkedView,
-            currentStep: LinkedViewStep.firstLinkAdded,
-            paused: true,
+            currentStep: LinkedViewStep.addingSecondLink,
           },
         })
       );
@@ -2314,6 +2313,22 @@ describe('SharedGraphicalTakeoffFacade', () => {
       expect(facade.isCreatingEndpointOnDrawing()).toBe(false);
       expect(facade.startPointsForConnection()).toEqual([]);
       expect(facade.resetActiveTool).toHaveBeenCalled();
+    });
+  });
+
+  describe('toggleSearchText()', () => {
+    it('should start as false', () => {
+      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      expect(facade.isSearchTextVisible()).toBe(false);
+    });
+
+    it('should set isSearchTextVisible to true', () => {
+      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      facade.toggleSearchText();
+
+      expect(facade.isSearchTextVisible()).toBe(true);
     });
   });
 });

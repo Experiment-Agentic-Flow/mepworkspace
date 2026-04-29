@@ -18,7 +18,8 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/shared/user-interface/mep-civic-address/jest.config.ts"
+        "jestConfig": "libs/shared/user-interface/mep-civic-address/jest.config.ts",
+        "tsConfig": "libs/shared/user-interface/mep-civic-address/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-user-interface-mep-civic-address"]
     }

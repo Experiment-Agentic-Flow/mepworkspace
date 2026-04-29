@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { Project } from '@hcworkspace/shared/platform/projects/model';
 import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@jsverse/transloco';
 
@@ -91,12 +91,12 @@ export class ProjectsGridColumnDefinition {
   });
 
   modifyByDisplayValue(rowData) {
-    const project = rowData as ProjectResponse;
+    const project = rowData as Project;
     return [project.modifiedBy.firstName, project.modifiedBy.lastName].join(' ').trim();
   }
 
   projectOwnershipDisplayValue(rowData) {
-    const project = rowData as ProjectResponse;
+    const project = rowData as Project;
     const account = project.license?.accounts?.[0];
     if (!account) {
       return '';

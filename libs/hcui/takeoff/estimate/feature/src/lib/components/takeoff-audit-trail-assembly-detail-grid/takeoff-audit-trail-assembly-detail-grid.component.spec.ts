@@ -39,7 +39,7 @@ describe('TakeoffAuditTrailAssemblyDetailGridComponent ', () => {
       providers: [
         { provide: EstimateTakeoffFacade, useValue: estimateTakeoffFacade },
         { provide: TakeoffAuditTrailAssemblyDetailGridConfig, useValue: takeoffAuditTrailAssemblyDetailGridConfig },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -90,7 +90,7 @@ describe('TakeoffAuditTrailAssemblyDetailGridComponent ', () => {
           {
             parentLineItemId: '123456',
             lineItems: [
-              { id: '1', priceOrigin: PriceOrigin.CompanyDefined },
+              { id: '1', priceOrigin: PriceOrigin.CompanyPriced },
               { id: '2', priceOrigin: PriceOrigin.Quoted },
             ],
             rowUpdated: false,
@@ -109,7 +109,7 @@ describe('TakeoffAuditTrailAssemblyDetailGridComponent ', () => {
 
         expect(component.gridOptions.dataSource).toEqual([
           { id: '2', priceOrigin: PriceOrigin.Quoted },
-          { id: '1', priceOrigin: PriceOrigin.CompanyDefined },
+          { id: '1', priceOrigin: PriceOrigin.CompanyPriced },
         ]);
       });
 

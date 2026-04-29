@@ -428,12 +428,12 @@ export interface AutoProposeConfig {
 export const DEFAULT_AUTO_PROPOSE_CONFIG: AutoProposeConfig = {
   sizePreset: 'small',
   maxElements: 30,
-  maxLength: 3000,   // ~10ft
-  maxWidth: 1200,    // ~4ft
-  maxHeight: 1200,   // ~4ft
+  maxLength: 3000, // ~10ft
+  maxWidth: 1200, // ~4ft
+  maxHeight: 1200, // ~4ft
   respectBreakPoints: true,
-  growthDirection: 'auto',      // Auto-detect best direction
-  stopAtBranches: true,         // Stop at Tees for linear selection
+  growthDirection: 'auto', // Auto-detect best direction
+  stopAtBranches: true, // Stop at Tees for linear selection
 };
 
 /**
@@ -474,6 +474,6 @@ export const LARGE_SPOOL_AUTO_PROPOSE: AutoProposeConfig = {
   maxWidth: 2500,
   maxHeight: 2700,
   respectBreakPoints: false,
-  growthDirection: 'bidirectional',  // Large assemblies can span branches
+  growthDirection: 'bidirectional', // Large assemblies can span branches
   stopAtBranches: false,
 };

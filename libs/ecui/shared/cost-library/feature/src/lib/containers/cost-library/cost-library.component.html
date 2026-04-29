@@ -30,6 +30,7 @@
                       [placeholder]="tl('searchPlaceholder')"
                       (onItem)="searchState.onSearchedTextChanged($event)"
                       (editTextChanged)="searchState.onSearchedTextChanged($event)"
+                      (enterKeyPressed)="onSearchGo()"
                       height="32px"
                       width="100%"
                       menuWidth="100%"
@@ -135,16 +136,16 @@
                   </div>
                 </div>
                 <secondary-button id="merge" text="{{tl('costLibrary.mergeLibrary.merge')}}"
-                  title="{{tl('costLibrary.mergeLibrary.merge')}}" [rightIcon]="false" [darkGreyBgColor]="true"
+                  title="{{tl('costLibrary.mergeLibrary.merge')}}" [darkGreyBgColor]="true"
                   height="2.5em" style="margin-left: 10px;" (onButton)="onMerge()">
                 </secondary-button>
                 <tertiary-button id="import" text="{{tl('importButton')}}"
-                  title="{{tl('importButton')}}" [rightIcon]="false" height="2.5em" style="margin-left: 10px;"
+                  title="{{tl('importButton')}}" height="2.5em" style="margin-left: 10px;"
                   (onButton)="showCostLibraryItemsImportModal()" [disabled]="!itemSelected">
                 </tertiary-button>
                 <primary-button id="add-item" [dataTestField]="'cost-libary-create-item-button'" class="section-action" height="2.5em" style="margin-left: 10px;" text="{{ tl('create') }}"
                   title="{{ tl('create') }}" [disabled]="!library" borderRadius="2px"
-                  (onButton)="createItem()">
+                  (onButton)="createItemOrAssembly()">
                 </primary-button>
               </div>
               <!--<input type="file" id="fileImport" [accept]="accept" hidden="hidden" (change)="setFile($event)" (click)="$event.target.value=null" *ngIf="itemSelected"/>-->
@@ -174,7 +175,7 @@
                       [getSuggestions]="getAddWbsHierarchySuggestions.bind(this)"
                       [formatter]="wbsTypeToStringFormatter"
                       (optionSelected)="onWbsHierarchyAdd($event)"
-                      isFloating="true"
+                      [isFloating]="true"
                       (keydown)="onKeyDown($event)"
                       [error]="translate('noMatchesFound')"
                       [placeHolder]="translate('noWbsFound')"
@@ -253,9 +254,9 @@
             <!-- Create assembly -->
             <edit-assemblies-header
               [library]="library"
-              [assembly]="assemblyData"
+              [assembly]="assemblyToEdit"
               (assemblyNameError)="assemblyNameError($event)"
-              (assemblyData)="assemblyList($event)"
+              (assemblyChanged)="assemblyChanged($event)"
               (assemblyToggle)="assemblyToggle($event)"
               (itemsLoaded)="busy = $event.showLoader"
             ></edit-assemblies-header>
@@ -306,7 +307,7 @@
               [assemblyToggleItem]="assemblyToggleItem"
               [library]="library"
               [isDisableButton]="assemblyNameHasError"
-              [(assembly)]="assemblyData"
+              [(assembly)]="assemblyToEdit"
               [removeWbsHierarchyIds]= "removeWbsHierarchyIds"
             ></edit-assemblies-container>
           </div>
@@ -317,7 +318,7 @@
       <side-panel
         #settingsPanel
         id="settingsPanel"
-        width="360"
+        [width]="360"
         class="drop-shadow-left"
         style="top: 0; right: 0;"
         [title]="'settings' | transloco"
@@ -373,7 +374,7 @@
 
     <div id="buttons" class="modal-footer flex-row d-flex">
       <primary-button text="{{tl('cancelButton')}}" title="{{tl('cancelButton')}}" (onButton)="onMergeCancel()" [isButtonMedium]="true" width="77px"
-      height="32px" borderRadius="2px" isColorChanged="true" [id]="'cancel'"></primary-button>
+      height="32px" borderRadius="2px" [isColorChanged]="true" [id]="'cancel'"></primary-button>
 
       <primary-button text="{{tl('costLibrary.mergeLibrary.merge')}}" title="{{tl('costLibrary.mergeLibrary.merge')}}" [disabled]="!selectedItem"  (onButton)="onMergeConfirm()" [isButtonMedium]="true"
       width="77px" height="32px" style="margin-left: 10px;" borderRadius="2px" [id]="'ok'"></primary-button>

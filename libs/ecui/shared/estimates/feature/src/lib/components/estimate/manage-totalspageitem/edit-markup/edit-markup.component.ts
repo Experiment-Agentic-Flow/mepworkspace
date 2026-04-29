@@ -96,8 +96,9 @@ export class EditMarkupComponent implements OnInit, OnChanges, AfterViewChecked 
         if (
           this.markup.totalsPageItem.restrictToCostTypes &&
           this.markup.totalsPageItem.restrictToCostTypes.some((ctcode) => ctcode === costType.code)
-        )
+        ) {
           this._costTypes.push(costType);
+        }
       }
     });
   }
@@ -211,7 +212,9 @@ export class EditMarkupComponent implements OnInit, OnChanges, AfterViewChecked 
 
     calcTypeMap.forEach((entry) => {
       const item = this.calcTypes.find((ct) => ct.id === entry.calcType.toString());
-      if (item) item.name = this.translate('typeLabels.' + entry.labelKey);
+      if (item) {
+        item.name = this.translate('typeLabels.' + entry.labelKey);
+      }
     });
 
     this.calcTypes = [...this.calcTypes];
@@ -244,11 +247,13 @@ export class EditMarkupComponent implements OnInit, OnChanges, AfterViewChecked 
     let focusByFieldName: string;
 
     keys.forEach((key) => {
-      if (key === FieldPath.nameof<EditMarkupComponent>('focusByFieldName'))
+      if (key === FieldPath.nameof<EditMarkupComponent>('focusByFieldName')) {
         focusByFieldName = changes[key].currentValue;
+      }
 
-      if (key === FieldPath.nameof<EditMarkupComponent>('totalsPageItemList'))
+      if (key === FieldPath.nameof<EditMarkupComponent>('totalsPageItemList')) {
         totalsPageItemList = changes[key].currentValue;
+      }
     });
     if (focusByFieldName !== undefined) {
       this.focusByFieldName = focusByFieldName;
@@ -271,13 +276,14 @@ export class EditMarkupComponent implements OnInit, OnChanges, AfterViewChecked 
     const oldValue = this._markup.totalsPageItem[fieldName];
     this._markup.totalsPageItem[fieldName] = newValue;
 
-    if (oldValue !== newValue)
+    if (oldValue !== newValue) {
       this.fieldChanged.emit({
         id: this._markup.totalsPageItem.id,
         fieldName: fieldName,
         oldValue: oldValue,
         newValue: newValue,
       });
+    }
   }
 
   ngAfterViewChecked() {
@@ -312,7 +318,9 @@ export class EditMarkupComponent implements OnInit, OnChanges, AfterViewChecked 
 
   setFocusToFieldByFieldName(fieldName: string) {
     const elementId = this.fieldNameToElementId(fieldName);
-    if (elementId) this.focusHelper.requestFocusAndSelectOnId(elementId);
+    if (elementId) {
+      this.focusHelper.requestFocusAndSelectOnId(elementId);
+    }
   }
 
   private updateRestrictToCostTypes(totalsPageItem: TotalsPageItem) {
@@ -358,7 +366,9 @@ export class EditMarkupComponent implements OnInit, OnChanges, AfterViewChecked 
     this.valueLogic.setInitialValue(event.totalsPageItem.value, true);
 
     this.checkboxInfo.forEach((item) => {
-      if (event.totalsPageItem.getFieldValue(item.fieldName)) this.checkedCheckboxes.push(item.key);
+      if (event.totalsPageItem.getFieldValue(item.fieldName)) {
+        this.checkedCheckboxes.push(item.key);
+      }
     });
   }
 
@@ -385,7 +395,9 @@ export class EditMarkupComponent implements OnInit, OnChanges, AfterViewChecked 
 
     if (applyToIds && applyToIds.length) {
       const tpei = this.totalsPageItemList.find((tpei) => tpei.totalsPageItem.id === applyToIds[0]);
-      if (tpei) name = TotalsPageEditItem.nameToSearchEntry(tpei, this.totalsPageItemList);
+      if (tpei) {
+        name = TotalsPageEditItem.nameToSearchEntry(tpei, this.totalsPageItemList);
+      }
     }
 
     this.markupApplyToLogic.setInitialValue(name);
@@ -416,11 +428,15 @@ export class EditMarkupComponent implements OnInit, OnChanges, AfterViewChecked 
   // }
 
   onNameChange() {
-    if (!this.nameLogic.hasError) this.onChange(FieldPath.nameof<TotalsPageItem>('name'), this.nameLogic.value);
+    if (!this.nameLogic.hasError) {
+      this.onChange(FieldPath.nameof<TotalsPageItem>('name'), this.nameLogic.value);
+    }
   }
 
   onTagChange() {
-    if (!this.tagLogic.hasError) this.onChange(FieldPath.nameof<TotalsPageItem>('tag'), this.tagLogic.value);
+    if (!this.tagLogic.hasError) {
+      this.onChange(FieldPath.nameof<TotalsPageItem>('tag'), this.tagLogic.value);
+    }
   }
 
   // get toolTipValue() {
@@ -442,7 +458,9 @@ export class EditMarkupComponent implements OnInit, OnChanges, AfterViewChecked 
 
   //Type stuff
   calcTypeChanged(key: string) {
-    if (key === undefined) return;
+    if (key === undefined) {
+      return;
+    }
 
     const typeEntry = this.calcTypes.find((x) => x.id === key);
     if (typeEntry) {
@@ -463,8 +481,11 @@ export class EditMarkupComponent implements OnInit, OnChanges, AfterViewChecked 
 
   private updateCheckbox(key: string) {
     const index = this.checkedCheckboxes.indexOf(key);
-    if (index < 0) this.checkedCheckboxes.push(key);
-    else this.checkedCheckboxes.splice(index, 1);
+    if (index < 0) {
+      this.checkedCheckboxes.push(key);
+    } else {
+      this.checkedCheckboxes.splice(index, 1);
+    }
   }
 
   checkboxClicked(key: string) {
@@ -516,7 +537,9 @@ export class EditMarkupComponent implements OnInit, OnChanges, AfterViewChecked 
       item.totalsPageItem.applyToMarkupsAndTotals.length
     ) {
       item = this.totalsPageItemList.find((m) => m.totalsPageItem.id == item.totalsPageItem.applyToMarkupsAndTotals[0]);
-      if (!item) break;
+      if (!item) {
+        break;
+      }
 
       if (visited.find((m) => m === item)) {
         circular = true;
@@ -556,7 +579,9 @@ export class EditMarkupComponent implements OnInit, OnChanges, AfterViewChecked 
   private markupApplyToChanged(oldValue: string, newValue: string) {
     const changed = oldValue !== newValue;
     if (changed) {
-      if (this._markup) this._markup.totalsPageItem.applyToMarkupsAndTotals = [newValue];
+      if (this._markup) {
+        this._markup.totalsPageItem.applyToMarkupsAndTotals = [newValue];
+      }
 
       this.fieldChanged.emit({
         id: this._markup.totalsPageItem.id,

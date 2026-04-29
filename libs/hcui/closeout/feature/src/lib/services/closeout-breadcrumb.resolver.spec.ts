@@ -2,7 +2,7 @@ import { of } from 'rxjs';
 import { TestBed } from '@angular/core/testing';
 import { TRANSLOCO_SCOPE, TranslocoService } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
-import { BreadcrumbData } from '@hcworkspace/hcui/shared/ui';
+import { BreadcrumbData } from '@hcworkspace/shared/user-interface/breadcrumb-data';
 import { ActivatedRouteSnapshot } from '@angular/router';
 import { EstimateNameBreadcrumbResolver, MainPageBreadcrumbResolver } from '@hcworkspace/hcui/shared/util/breadcrumbs';
 import { CloseoutBreadcrumbResolver } from './closeout-breadcrumb.resolver';

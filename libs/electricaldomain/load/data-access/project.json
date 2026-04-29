@@ -3,8 +3,8 @@
   "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/electricaldomain/load/data-access/src",
   "prefix": "lib",
-  "tags": [],
   "projectType": "library",
+  "tags": [],
   "targets": {
     "lint": {
       "executor": "@nx/eslint:lint"
@@ -12,11 +12,10 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/electricaldomain/load/data-access/jest.config.ts"
+        "jestConfig": "libs/electricaldomain/load/data-access/jest.config.ts",
+        "tsConfig": "libs/electricaldomain/load/data-access/tsconfig.spec.json"
       },
-      "outputs": [
-        "{workspaceRoot}/coverage/{projectRoot}"
-      ]
+      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"]
     }
   }
 }

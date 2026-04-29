@@ -23,10 +23,7 @@ import {
 // ASSEMBLY DATA LOADING
 // ============================================
 
-export const loadAssemblyData = createAction(
-  '[Assembly] Load Assembly Data',
-  props<{ modelId: string }>()
-);
+export const loadAssemblyData = createAction('[Assembly] Load Assembly Data', props<{ modelId: string }>());
 
 export const loadAssemblyDataSuccess = createAction(
   '[Assembly] Load Assembly Data Success',
@@ -38,10 +35,7 @@ export const loadAssemblyDataFailure = createAction(
   props<{ error: string }>()
 );
 
-export const loadWorkPackageData = createAction(
-  '[Assembly] Load Work Package Data',
-  props<{ modelId: string }>()
-);
+export const loadWorkPackageData = createAction('[Assembly] Load Work Package Data', props<{ modelId: string }>());
 
 export const loadWorkPackageDataSuccess = createAction(
   '[Assembly] Load Work Package Data Success',
@@ -53,42 +47,23 @@ export const loadWorkPackageDataFailure = createAction(
   props<{ error: string }>()
 );
 
-export const clearModelData = createAction(
-  '[Assembly] Clear Model Data'
-);
+export const clearModelData = createAction('[Assembly] Clear Model Data');
 
-export const unloadModelData = createAction(
-  '[Assembly] Unload Model Data',
-  props<{ modelId: string }>()
-);
+export const unloadModelData = createAction('[Assembly] Unload Model Data', props<{ modelId: string }>());
 
 // ============================================
 // ASSEMBLY SELECTION
 // ============================================
 
-export const setSelectedElements = createAction(
-  '[Assembly] Set Selected Elements',
-  props<{ elementIds: string[] }>()
-);
+export const setSelectedElements = createAction('[Assembly] Set Selected Elements', props<{ elementIds: string[] }>());
 
-export const addToSelection = createAction(
-  '[Assembly] Add To Selection',
-  props<{ elementIds: string[] }>()
-);
+export const addToSelection = createAction('[Assembly] Add To Selection', props<{ elementIds: string[] }>());
 
-export const removeFromSelection = createAction(
-  '[Assembly] Remove From Selection',
-  props<{ elementIds: string[] }>()
-);
+export const removeFromSelection = createAction('[Assembly] Remove From Selection', props<{ elementIds: string[] }>());
 
-export const clearSelectedElements = createAction(
-  '[Assembly] Clear Selected Elements'
-);
+export const clearSelectedElements = createAction('[Assembly] Clear Selected Elements');
 
-export const setActiveAssembly = createAction(
-  '[Assembly] Set Active Assembly',
-  props<{ assemblyId: string | null }>()
-);
+export const setActiveAssembly = createAction('[Assembly] Set Active Assembly', props<{ assemblyId: string | null }>());
 
 // ============================================
 // ASSEMBLY PREVIEW
@@ -109,47 +84,33 @@ export const generateAssemblyPreviewFailure = createAction(
   props<{ error: string }>()
 );
 
-export const clearAssemblyPreview = createAction(
-  '[Assembly] Clear Assembly Preview'
-);
+export const clearAssemblyPreview = createAction('[Assembly] Clear Assembly Preview');
 
 // ============================================
 // ASSEMBLY CREATION
 // ============================================
 
-export const createAssembly = createAction(
-  '[Assembly] Create Assembly',
-  props<{ request: AssemblyCreateRequest }>()
-);
+export const createAssembly = createAction('[Assembly] Create Assembly', props<{ request: AssemblyCreateRequest }>());
 
 export const createAssemblySuccess = createAction(
   '[Assembly] Create Assembly Success',
   props<{ result: AssemblyCreateResult }>()
 );
 
-export const createAssemblyFailure = createAction(
-  '[Assembly] Create Assembly Failure',
-  props<{ error: string }>()
-);
+export const createAssemblyFailure = createAction('[Assembly] Create Assembly Failure', props<{ error: string }>());
 
 // ============================================
 // ASSEMBLY MODIFICATION
 // ============================================
 
-export const updateAssembly = createAction(
-  '[Assembly] Update Assembly',
-  props<{ request: AssemblyUpdateRequest }>()
-);
+export const updateAssembly = createAction('[Assembly] Update Assembly', props<{ request: AssemblyUpdateRequest }>());
 
 export const updateAssemblySuccess = createAction(
   '[Assembly] Update Assembly Success',
-  props<{ assembly: IFabItem }>()
+  props<{ assembly: IFabItem; previousId?: string }>()
 );
 
-export const updateAssemblyFailure = createAction(
-  '[Assembly] Update Assembly Failure',
-  props<{ error: string }>()
-);
+export const updateAssemblyFailure = createAction('[Assembly] Update Assembly Failure', props<{ error: string }>());
 
 export const updateAssemblyStatus = createAction(
   '[Assembly] Update Assembly Status',
@@ -170,20 +131,14 @@ export const updateAssemblyStatusFailure = createAction(
 // ASSEMBLY DELETION
 // ============================================
 
-export const deleteAssembly = createAction(
-  '[Assembly] Delete Assembly',
-  props<{ assemblyId: string }>()
-);
+export const deleteAssembly = createAction('[Assembly] Delete Assembly', props<{ assemblyId: string }>());
 
 export const deleteAssemblySuccess = createAction(
   '[Assembly] Delete Assembly Success',
   props<{ assemblyId: string }>()
 );
 
-export const deleteAssemblyFailure = createAction(
-  '[Assembly] Delete Assembly Failure',
-  props<{ error: string }>()
-);
+export const deleteAssemblyFailure = createAction('[Assembly] Delete Assembly Failure', props<{ error: string }>());
 
 // ============================================
 // ASSEMBLY SUGGESTIONS (AUTO-DETECTION)
@@ -204,9 +159,7 @@ export const getSuggestedAssembliesFailure = createAction(
   props<{ error: string }>()
 );
 
-export const clearSuggestedAssemblies = createAction(
-  '[Assembly] Clear Suggested Assemblies'
-);
+export const clearSuggestedAssemblies = createAction('[Assembly] Clear Suggested Assemblies');
 
 // ============================================
 // ASSEMBLY VISUALIZATION
@@ -217,18 +170,11 @@ export const highlightAssembly = createAction(
   props<{ assemblyId: string; color?: string }>()
 );
 
-export const clearHighlight = createAction(
-  '[Assembly] Clear Highlight'
-);
+export const clearHighlight = createAction('[Assembly] Clear Highlight');
 
-export const isolateAssembly = createAction(
-  '[Assembly] Isolate Assembly',
-  props<{ assemblyId: string }>()
-);
+export const isolateAssembly = createAction('[Assembly] Isolate Assembly', props<{ assemblyId: string }>());
 
-export const showAllAssemblies = createAction(
-  '[Assembly] Show All Assemblies'
-);
+export const showAllAssemblies = createAction('[Assembly] Show All Assemblies');
 
 // ============================================
 // ASSEMBLY VIEW MODE
@@ -256,10 +202,7 @@ export const setAssemblyPanelType = createAction(
 // ASSEMBLY NAMING
 // ============================================
 
-export const setAssemblyName = createAction(
-  '[Assembly] Set Assembly Name',
-  props<{ name: string }>()
-);
+export const setAssemblyName = createAction('[Assembly] Set Assembly Name', props<{ name: string }>());
 
 export const generateAssemblyName = createAction(
   '[Assembly] Generate Assembly Name',
@@ -324,6 +267,11 @@ export const createWorkPackageFailure = createAction(
   props<{ error: string }>()
 );
 
+export const importExternalWorkPackage = createAction(
+  '[Assembly] Import External Work Package',
+  props<{ workPackage: IFabItem }>()
+);
+
 export const updateWorkPackage = createAction(
   '[Assembly] Update Work Package',
   props<{ request: WorkPackageUpdateRequest }>()
@@ -339,10 +287,7 @@ export const updateWorkPackageFailure = createAction(
   props<{ error: string }>()
 );
 
-export const deleteWorkPackage = createAction(
-  '[Assembly] Delete Work Package',
-  props<{ workPackageId: string }>()
-);
+export const deleteWorkPackage = createAction('[Assembly] Delete Work Package', props<{ workPackageId: string }>());
 
 export const deleteWorkPackageSuccess = createAction(
   '[Assembly] Delete Work Package Success',

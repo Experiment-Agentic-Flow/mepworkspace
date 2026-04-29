@@ -413,6 +413,56 @@ describe('TakeoffItemGridColumnDefinition', () => {
       const result = (definitions.documentName.calculateDisplayValue as Function)(rowData);
       expect(result).toBeUndefined();
     });
+
+    it('should return document name for parent item using sourceFileId', () => {
+      const definitions = TestBed.inject(TakeoffItemGridColumnDefinition);
+      const rowData = {
+        origin: OriginType.manual,
+        sourceFileId: 'drawing-file-001',
+        itemDescription: 'Parent Item with Drawing Source',
+      };
+
+      stateService.getAllDocumentNames = () => {
+        return [{ id: 'drawing-file-001', name: 'Plumbing Plan' }];
+      };
+
+      const result = (definitions.documentName.calculateDisplayValue as Function)(rowData);
+      expect(result).toEqual('Plumbing Plan');
+    });
+
+    it('should return translated "Varies" when sourceFileId is varies', () => {
+      const definitions = TestBed.inject(TakeoffItemGridColumnDefinition);
+      const translocoService = TestBed.inject(TranslocoService);
+      jest.spyOn(translocoService, 'translate').mockReturnValue('Varies');
+
+      const rowData = {
+        origin: OriginType.manual,
+        sourceFileId: OriginType.varies,
+        itemDescription: 'Parent with Mixed Sources',
+      };
+
+      stateService.getAllDocumentNames = () => [];
+
+      const result = (definitions.documentName.calculateDisplayValue as Function)(rowData);
+      expect(result).toEqual('Varies');
+      expect(translocoService.translate).toHaveBeenCalledWith('quantityTakeoffFeature.varies');
+    });
+
+    it('should return undefined when sourceFileId does not match any document', () => {
+      const definitions = TestBed.inject(TakeoffItemGridColumnDefinition);
+      const rowData = {
+        origin: OriginType.manual,
+        sourceFileId: 'non-existent-drawing',
+        itemDescription: 'Parent with Unknown Source',
+      };
+
+      stateService.getAllDocumentNames = () => {
+        return [{ id: 'different-drawing', name: 'Some Other Drawing' }];
+      };
+
+      const result = (definitions.documentName.calculateDisplayValue as Function)(rowData);
+      expect(result).toBeUndefined();
+    });
   });
 
   describe('itemDescription calculateDisplayValue', () => {

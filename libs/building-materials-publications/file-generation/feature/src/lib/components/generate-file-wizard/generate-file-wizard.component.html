@@ -1,0 +1,97 @@
+<div class="generate-file-wizard-container">
+  <div class="generate-file-wizard-header">
+    <h1 class="generate-file-wizard-title">Generate New File</h1>
+    <div class="generate-file-wizard-stepper">
+      <modus-wc-stepper orientation="horizontal" [steps]="stepperConfig"></modus-wc-stepper>
+    </div>
+    <div class="generate-file-wizard-actions">
+      <modus-wc-button
+        #cancelButtonElement
+        class="cancel-button"
+        variant="borderless"
+        color="tertiary"
+        size="md"
+        (buttonClick)="showCancelConfirmation()"
+        >Cancel</modus-wc-button
+      >
+      <modus-wc-button
+        class="previous-button"
+        color="tertiary"
+        variant="outlined"
+        size="md"
+        [hidden]="currentStepIndex === 0"
+        (buttonClick)="goToPreviousStep()"
+      >
+        <modus-wc-icon name="chevron_left" size="xs"></modus-wc-icon>Back
+      </modus-wc-button>
+      @if (isShowGenerateButton()) {
+        <modus-wc-button
+          class="generate-button"
+          color="primary"
+          size="md"
+          [disabled]="isGenerateButtonDisabled()"
+          (buttonClick)="generateFile()"
+          >Generate File
+          <modus-wc-icon name="chevron_right" size="xs"></modus-wc-icon>
+        </modus-wc-button>
+      } @else {
+        <modus-wc-button
+          class="next-button"
+          color="primary"
+          size="md"
+          [disabled]="isNextButtonDisabled()"
+          (buttonClick)="goToNextStep()"
+          >Next
+          <modus-wc-icon name="chevron_right" size="xs"></modus-wc-icon>
+        </modus-wc-button>
+      }
+    </div>
+  </div>
+
+  <mep-cancel-confirmation-modal
+    [(open)]="isShowCancelConfirmationModal"
+    [stickToElement]="cancelButtonElement"
+    (canceled)="cancelWizard($event)"
+  ></mep-cancel-confirmation-modal>
+
+  <hr class="generate-file-wizard-divider" />
+
+  <div class="generate-file-wizard-content" [mepSpinner]="loading()" mepSpinnerSize="large">
+    <dx-multi-view
+      height="100%"
+      [animationEnabled]="true"
+      [focusStateEnabled]="false"
+      [swipeEnabled]="false"
+      [deferRendering]="true"
+      [selectedIndex]="currentStepIndex"
+    >
+      <dxi-item>
+        <div *dxTemplate>
+          <mep-select-publication-type
+            [selectedValue]="wizardModel().publicationType"
+            (publicationTypeSelected)="handlePublicationTypeSelected($event)"
+          ></mep-select-publication-type>
+        </div>
+      </dxi-item>
+
+      <dxi-item>
+        <div *dxTemplate>
+          <mep-select-manufacturer
+            [selectedValue]="wizardModel().manufacturer"
+            [publicationKey]="wizardModel().publicationType?.publicationKey"
+            (manufacturerSelected)="handleManufacturerSelected($event)"
+          ></mep-select-manufacturer>
+        </div>
+      </dxi-item>
+
+      <dxi-item>
+        <div *dxTemplate>
+          <mep-export-parameters
+            [value]="wizardModel().exportParameters"
+            (exportParametersChanged)="handleExportParametersChanged($event)"
+          ></mep-export-parameters>
+        </div>
+      </dxi-item>
+    </dx-multi-view>
+  </div>
+</div>

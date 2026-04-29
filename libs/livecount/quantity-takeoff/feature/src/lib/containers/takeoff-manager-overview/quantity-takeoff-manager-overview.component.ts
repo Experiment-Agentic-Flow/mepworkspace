@@ -3,7 +3,7 @@ import { FilterOptions, QuantityTakeoffManagerFacade } from '@hcworkspace/liveco
 import { Observable } from 'rxjs';
 import { TakeoffItemGridComponent } from '../../components/takeoff-item-grid/quantity-takeoff-item-grid.component';
 import { StateService } from '../../application-services/state.service';
-import { MepGridViewsApi } from '@hcworkspace/livecount/mep-grid-views/api';
+import { GridViewsApi } from '@hcworkspace/shared/estimating/grid-views/api';
 
 @Component({
   selector: 'mep-quantity-takeoff-manager-overview',
@@ -17,13 +17,12 @@ export class TakeoffManagerOverviewComponent implements OnInit, OnDestroy {
   filter: FilterOptions;
   @Output() takeoffIdToSelect: EventEmitter<string> = new EventEmitter();
   currentGridState$: Observable<any>;
-  groupInfo: string[];
   inactiveColumnsInfo: string[];
 
   constructor(
     private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade,
     private stateService: StateService,
-    private mepGridViewsApiService: MepGridViewsApi
+    private mepGridViewsApiService: GridViewsApi
   ) {
     this.mepGridViewsApiService.checkApplicationSettingsGroupExists();
   }
@@ -32,15 +31,17 @@ export class TakeoffManagerOverviewComponent implements OnInit, OnDestroy {
     this.stateService.showCreateViewDialog(false);
     this.currentGridState$ = this.quantityTakeoffManagerFacade.getCurrentGridState$;
     this.quantityTakeoffManagerFacade.createDeleteTakeoffEntrySignalRConnection();
+    this.quantityTakeoffManagerFacade.createSaveTakeoffWithAnnotationsSignalRConnection();
   }
 
   ngOnDestroy(): void {
     this.quantityTakeoffManagerFacade.disconnectDeleteTakeoffEntrySignalR();
+    this.quantityTakeoffManagerFacade.disconnectSaveTakeoffWithAnnotationsSignalR();
   }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.resizedGridHeight) {
-      this.takeoffItemGrid?.mepGrid.dxGrid.instance.updateDimensions();
+      this.takeoffItemGrid?.itemsGrid.dxGrid.instance.updateDimensions();
     }
   }
 

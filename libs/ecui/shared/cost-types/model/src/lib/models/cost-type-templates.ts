@@ -18,15 +18,15 @@ export class CostTypeTemplates {
       costAdjustmentMethod: AdjustmentMethod.Multiply,
       conversionFlags: CostTypeFlags.HasRate,
       displayNameCode: 'Crew',
-      displayNameLabEqDatabaseName: 'Labor Database',
-      displayNameLabEqRateTableName: 'Rate Table',
-      displayNameLabEqRateTableColumnName: 'Rate Table Column',
+      displayNameRateTableDatabaseName: 'Rate Table Database',
+      displayNameRateTableName: 'Rate Table Name',
+      displayNameRateTableColumnName: 'Rate Table Column',
       displayNameConversion: 'Productivity',
       displayNameConversionAdjusted: 'Productivity - Factored',
       displayNameConversionUnit: 'Productivity Unit',
       displayNameQuantity: 'Hours',
       displayNameQuantityAdjustment: 'Factor',
-      displayNameQuantityAdjustmentMethod: '',
+      displayNameQuantityAdjustmentMethod: '', // Factor is always AdjustmentMethod.Multiply
       displayNameQuantityAdjusted: 'Hours - Factored',
       displayNameUnit: '',
       displayNameRate: 'Rate',
@@ -56,9 +56,9 @@ export class CostTypeTemplates {
         CostTypeFlags.QuantityIsNotTotalizable |
         CostTypeFlags.HasUnit,
       displayNameCode: 'Price Link',
-      displayNameLabEqDatabaseName: '',
-      displayNameLabEqRateTableName: '',
-      displayNameLabEqRateTableColumnName: '',
+      displayNameRateTableDatabaseName: '',
+      displayNameRateTableName: '',
+      displayNameRateTableColumnName: '',
       displayNameConversion: 'Conversion',
       displayNameConversionAdjusted: 'Conversion with Waste',
       displayNameConversionUnit: '',
@@ -89,21 +89,21 @@ export class CostTypeTemplates {
       quantityAdjustmentMethod: AdjustmentMethod.Multiply,
       costAdjustmentMethod: AdjustmentMethod.Multiply,
       conversionFlags: CostTypeFlags.HasRate,
-      displayNameCode: 'Equipment',
-      displayNameLabEqDatabaseName: 'Equipment Database',
-      displayNameLabEqRateTableName: 'Rate Table',
-      displayNameLabEqRateTableColumnName: 'Rate Table Column',
+      displayNameCode: 'Fleet',
+      displayNameRateTableDatabaseName: 'Rate Table Database',
+      displayNameRateTableName: 'Rate Table Name',
+      displayNameRateTableColumnName: 'Rate Table Column',
       displayNameConversion: 'Productivity',
       displayNameConversionAdjusted: 'Productivity - Factored',
       displayNameConversionUnit: 'Productivity Unit',
       displayNameQuantity: 'Hours',
       displayNameQuantityAdjustment: 'Factor',
-      displayNameQuantityAdjustmentMethod: 'Adjustment Method',
+      displayNameQuantityAdjustmentMethod: '', // Factor is always AdjustmentMethod.Multiply
       displayNameQuantityAdjusted: 'Hours - Factored',
       displayNameUnit: '',
       displayNameRate: 'Rate',
       displayNameCostAdjustment: 'Cost Adjustment',
-      displayNameCostAdjustmentMethod: '',
+      displayNameCostAdjustmentMethod: 'Adjustment Method',
       displayNameRateAdjusted: 'Rate - Adjusted',
       displayNameUnitCost: 'Unit Cost',
       displayNameUnitCostAdjusted: 'Unit Cost - Adjusted',
@@ -124,9 +124,9 @@ export class CostTypeTemplates {
       costAdjustmentMethod: AdjustmentMethod.Multiply,
       conversionFlags: CostTypeFlags.None,
       displayNameCode: '',
-      displayNameLabEqDatabaseName: '',
-      displayNameLabEqRateTableName: '',
-      displayNameLabEqRateTableColumnName: '',
+      displayNameRateTableDatabaseName: '',
+      displayNameRateTableName: '',
+      displayNameRateTableColumnName: '',
       displayNameConversion: 'Productivity',
       displayNameConversionAdjusted: 'Productivity - Factored',
       displayNameConversionUnit: 'Productivity Unit',
@@ -158,9 +158,9 @@ export class CostTypeTemplates {
       costAdjustmentMethod: AdjustmentMethod.Multiply,
       conversionFlags: CostTypeFlags.IsDefaultCostType,
       displayNameCode: '',
-      displayNameLabEqDatabaseName: '',
-      displayNameLabEqRateTableName: '',
-      displayNameLabEqRateTableColumnName: '',
+      displayNameRateTableDatabaseName: '',
+      displayNameRateTableName: '',
+      displayNameRateTableColumnName: '',
       displayNameConversion: '',
       displayNameConversionAdjusted: '',
       displayNameConversionUnit: '',
@@ -223,13 +223,18 @@ export class CostTypeTemplates {
     Object.keys(costTypeTemplate).forEach(key => {
       const value = costTypeTemplate[key];
       let copy = true;
-      if (dontCopy.includes(key)) copy = false;
-      else {
+      if (dontCopy.includes(key)) {
+        copy = false;
+      } else {
         const type = typeof value;
-        if (!(type === 'number' || type === 'boolean' || type === 'string')) copy = false;
+        if (!(type === 'number' || type === 'boolean' || type === 'string')) {
+          copy = false;
+        }
       }
 
-      if (copy) costType[key] = value;
+      if (copy) {
+        costType[key] = value;
+      }
     });
   }
 }

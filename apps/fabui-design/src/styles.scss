@@ -5,13 +5,18 @@
 // This is the SINGLE SOURCE OF TRUTH for all theme-aware values (light + dark).
 @use 'global-variables';
 
+// Breakpoint constants for responsive design
+@use 'breakpoints';
+
+// Shared form layout and typography patterns
+@use 'shared-form-styles';
+
 // DevExtreme calendar popup overrides (Modus styling)
 @use 'dx-calendar-overrides';
 
 // Note: DevExtreme themes are loaded dynamically by DevExtremeThemeService
 // The service injects the appropriate theme CSS file based on the current theme
 // Modus Web Components CSS is loaded via project.json styles array
-
 
 /* You can add global styles to this file, and also import other style files */
 
@@ -26,10 +31,10 @@ body,
   // Font smoothing for macOS/iOS (Safari, Chrome)
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  
+
   // Text rendering optimization
   text-rendering: optimizeLegibility;
-  
+
   // Better sub-pixel rendering
   font-feature-settings: 'kern' 1;
   font-kerning: normal;
@@ -37,9 +42,18 @@ body,
 
 // Ensure consistent system font stack
 body {
-  font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', 
-               Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 
-               'Segoe UI Emoji', 'Segoe UI Symbol';
+  font-family:
+    'Open Sans',
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Roboto,
+    Helvetica,
+    Arial,
+    sans-serif,
+    'Apple Color Emoji',
+    'Segoe UI Emoji',
+    'Segoe UI Symbol';
   font-weight: 400; // Explicit normal weight
   line-height: 1.5; // Consistent line height
 }
@@ -153,6 +167,32 @@ modus-wc-side-navigation .modus-wc-menu-item button {
   border-radius: 12px !important;
 }
 
+// Force theme-aware icon/text color on non-selected sidenav items.
+// Modus WC hard-codes the li element color to var(--modus-wc-color-gray-light)
+// in dark mode, but the ::before pseudo (actual glyph) on some browsers
+// disregards that value and falls back to the button's computed text color.
+// Override at the li, button, content, and icon levels so the glyph always
+// inherits our theme-aware --fab-color-text-primary (light in dark mode,
+// dark in light mode).
+modus-wc-side-navigation
+  .modus-wc-menu-item:not(.modus-wc-menu-item-selected),
+modus-wc-side-navigation
+  .modus-wc-menu-item:not(.modus-wc-menu-item-selected) button,
+modus-wc-side-navigation
+  .modus-wc-menu-item:not(.modus-wc-menu-item-selected)
+  .modus-wc-menu-item-content,
+modus-wc-side-navigation
+  .modus-wc-menu-item:not(.modus-wc-menu-item-selected)
+  modus-wc-icon,
+modus-wc-side-navigation
+  .modus-wc-menu-item:not(.modus-wc-menu-item-selected)
+  i.modus-wc-icon,
+modus-wc-side-navigation
+  .modus-wc-menu-item:not(.modus-wc-menu-item-selected)
+  i.modus-wc-icon::before {
+  color: var(--fab-color-text-primary) !important;
+}
+
 // Keep sidenav icon visual size consistent across expanded/collapsed states.
 modus-wc-side-navigation .modus-wc-menu-item-content modus-wc-icon {
   width: 20px !important;
@@ -219,7 +259,6 @@ modus-wc-side-navigation:not([expanded]) .modus-wc-menu-item-labels {
   margin: 2px 0 !important;
 }
 
-
 /* ========================================
    🎛️ MODUS WEB COMPONENT SPACING OVERRIDES
    ======================================== */
@@ -232,6 +271,16 @@ fabui-model-panel-project-selector modus-wc-select.project-select modus-wc-input
   padding-bottom: 4px;
 }
 
+// DaisyUI sets `overflow: hidden` on the collapse grid container, which the
+// browser can programmatically scroll horizontally when Tab-focusing inputs.
+// Override to `clip` (non-scrollable) on the details element AND its content
+// wrapper. The !important is needed because DaisyUI's compiled Tailwind rules
+// can match with equal or higher specificity depending on load order.
+.fab-no-hscroll.modus-wc-collapse,
+.fab-no-hscroll .modus-wc-collapse-content {
+  overflow-x: clip !important;
+}
+
 // Shared template cleanup utilities
 .visually-hidden-input {
   display: none;
@@ -239,4 +288,9 @@ fabui-model-panel-project-selector modus-wc-select.project-select modus-wc-input
 
 .field-mt-md {
   margin-top: 1rem;
+}
+
+// Corsa: user profile dropdown in modus navbar — theme-aware elevation (matches notifications popover)
+modus-wc-navbar .modus-wc-navbar [slot='end'] .user modus-wc-card article.modus-wc-card {
+  box-shadow: var(--fab-shadow-md, 0 4px 6px -1px rgba(0, 0, 0, 0.1));
 }

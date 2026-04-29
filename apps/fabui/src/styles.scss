@@ -1,5 +1,12 @@
 @use '@trimble-oss/moduswebcomponents/modus-wc-styles.css';
 @use '@trimble-oss/moduswebcomponents/modus-icons.css';
 
-@import './styles/theme.scss';
-@import './styles/viewer3d-side-panel-overrides.scss';
+@use './styles/theme.scss' as *;
+@use './styles/viewer3d-side-panel-overrides.scss' as *;
+
+/*--- overrides (use strong encapsulation) ---*/
+@use './styles/_global-variables.scss' as *;
+@use './styles/_global-mixins.scss' as *;
+@use './styles/_page-header.scss' as *;
+@use './styles/projects-overrides.scss' as *;
+@use './styles/shared-components-overrides.scss' as *;

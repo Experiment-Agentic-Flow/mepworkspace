@@ -24,9 +24,6 @@ export enum AutocountContextType {
   ReviewingOnDrawing = 'Reviewing On Drawing',
   ReviewingInGrid = 'Reviewing In Grid',
   AddingMissedSymbols = 'Adding Missed Symbols',
-
-  DrawingAISymbolRequest = 'Drawing AI Symbol Request',
-  DefiningAISymbolRequest = 'Defining AI Symbol Request',
 }
 
 export type AutocountContext =
@@ -69,11 +66,4 @@ export type AutocountContext =
   | {
       type: AutocountContextType.AddingMissedSymbols;
       radius: number;
-    }
-  | {
-      type: AutocountContextType.DrawingAISymbolRequest;
-    }
-  | {
-      type: AutocountContextType.DefiningAISymbolRequest;
-      area: PatternSearchArea;
     };

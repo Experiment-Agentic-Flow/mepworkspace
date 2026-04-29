@@ -1,0 +1,91 @@
+@if (isSearchTextVisible()) {
+  <div class="search-text-popup-dropdown">
+    <div class="search-text-section">
+      <div class="search-input-wrapper">
+        <input
+          #searchInput
+          type="text"
+          class="search-text-input"
+          [ngModel]="searchText()"
+          (ngModelChange)="searchText.set($event)"
+          (keyup.enter)="performSearch()"
+          autofocus
+        />
+        <svg-icon
+          src="/assets/estimation/images/search.svg"
+          class="search-text-icon"
+          aria-hidden="true"
+        ></svg-icon>
+        @if (searchText()) {
+          <button
+            id="btnClear"
+            class="theme-input-icon clear ticons ticons-clear"
+            (click)="clearSearch(); $event.stopPropagation()"
+          >
+          </button>
+        }
+      </div>
+    </div>
+
+    <div class="search-text-section search-text-navigation-section">
+      @if (hasSearchBeenPerformed()) {
+        <span class="search-result-count">{{ currentResultIndex() }} {{ 'sharedGraphicalTakeoffFeature.canvas.of' | transloco }} {{ searchResultsTotal() }}</span>
+      }
+      <button
+        type="button"
+        class="search-text-nav-btn"
+        [title]="'sharedGraphicalTakeoffFeature.canvas.previousResult' | transloco"
+        [disabled]="!hasSearchResults()"
+        (click)="navigatePrevious()"
+      >
+        <svg-icon
+          src="/assets/estimation/images/chevron-left.svg"
+          class="search-text-nav-icon"
+          aria-hidden="true"
+        ></svg-icon>
+      </button>
+
+      <button
+        type="button"
+        class="search-text-nav-btn"
+        [title]="'sharedGraphicalTakeoffFeature.canvas.nextResult' | transloco"
+        [disabled]="!hasSearchResults()"
+        (click)="navigateNext()"
+      >
+        <svg-icon
+          src="/assets/estimation/images/chevron-right.svg"
+          class="search-text-nav-icon"
+          aria-hidden="true"
+        ></svg-icon>
+      </button>
+    </div>
+
+    <div class="search-text-divider"></div>
+
+    <div class="search-text-section">
+      <button
+        type="button"
+        class="search-text-nav-btn search-all-drawings-btn"
+        [title]="'sharedGraphicalTakeoffFeature.canvas.searchAllDrawings' | transloco"
+        [disabled]="!hasSearchBeenPerformed()"
+      >
+        <svg-icon
+          src="/assets/estimation/images/all-drawings-search.svg"
+          class="search-all-drawings-icon"
+          aria-hidden="true"
+        ></svg-icon>
+      </button>
+    </div>
+
+    <div class="search-text-divider"></div>
+
+    <button
+      id="closeSearchTextContainerBtn"
+      type="button"
+      class="search-text-close-btn ticons ticons-clear"
+      [title]="'sharedGraphicalTakeoffFeature.canvas.close' | transloco"
+      (click)="closeSearchTextContainer(); $event.stopPropagation()"
+    >
+    </button>
+  </div>
+}

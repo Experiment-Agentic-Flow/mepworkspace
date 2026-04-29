@@ -163,7 +163,8 @@ export interface IFabItem {
   isTagged?: true | false | 'some';
   tagHangers?: boolean;
   fabDataAssembly?: FabDataAssembly;
-  
+  materials?: string[];
+
   // Work package-specific data
   workPackageColor?: string; // Display color for work package colorization
   fabDataWorkPackage?: FabDataWorkPackage;
@@ -179,7 +180,7 @@ export interface IFabItem {
   createdBy?: string;
   createdDate?: Date;
   sxExportDate?: Date; // SupplierXchange export date
-  
+
   // Optional description (used for work packages and other items)
   description?: string;
 
@@ -255,10 +256,16 @@ export interface AssemblySuggestion {
  */
 export interface WorkPackageCreateRequest {
   name: string;
-  startDate: Date;
-  endDate: Date;
+  startDate?: Date;
+  endDate?: Date;
   color?: string;
   description?: string;
+  status?: string;
+  tags?: string[];
+  workshopSlug?: string;
+  workAreaSlug?: string;
+  vdcDueDate?: Date | string;
+  fabricationStartDate?: Date | string;
 }
 
 /**
@@ -278,47 +285,57 @@ export interface WorkPackageUpdateRequest {
 // ============================================
 
 /**
- * Default assembly colors for visual differentiation.
+ * Shared palette for assemblies and work packages (30 colors).
  *
- * ORDERING: Optimized for sequential auto-assignment —
- * consecutive colors are maximally distinct (CIELAB ΔE ≥ 27).
- * All pairs in palette differ by ΔE ≥ 20.
+ * ORDERING: Alternates saturated/dark tones with light tones from
+ * opposing hue families so that every consecutive pair is maximally
+ * distinct — whether read forwards (assemblies) or backwards (WPs).
  *
  * VISIBILITY: All colors work on both light and dark
- * 3D viewer backgrounds (HSL L: 32-69%, S ≥ 65%).
+ * 3D viewer backgrounds.
+ *
+ * Layout: assemblies pick forward (0, 1, 2 …), work packages pick backward
+ * (29, 28, 27 …). Every consecutive pair from either end alternates across
+ * the hue wheel and varies in lightness so the first 10+ picks in each
+ * direction are immediately distinguishable.
  */
 export const ASSEMBLY_COLORS: string[] = [
-  '#aa1818', //  1. Dark Red
-  '#12e212', //  2. Green
-  '#4612e2', //  3. Indigo
-  '#d6d61f', //  4. Yellow
-  '#c71fd6', //  5. Purple
-  '#0fb30f', //  6. Dark Green
-  '#1824aa', //  7. Dark Blue
-  '#d64d1f', //  8. Vermilion
-  '#1fa8d6', //  9. Sky Blue
-  '#99d61f', // 10. Chartreuse
-  '#6c44e4', // 11. Light Indigo
-  '#d67a1f', // 12. Orange
-  '#1f6bd6', // 13. Blue
-  '#99eb70', // 14. Light Lime
-  '#aa1885', // 15. Dark Magenta
-  '#18aa55', // 16. Dark Emerald
-  '#b870eb', // 17. Light Violet
-  '#aaaa18', // 18. Dark Yellow
-  '#d61f6b', // 19. Rose
-  '#70eba3', // 20. Light Emerald
-  '#eb70cc', // 21. Light Magenta
-  '#79aa18', // 22. Dark Chartreuse
-  '#70a3eb', // 23. Light Blue
-  '#ebeb70', // 24. Light Yellow
-  '#eb70a3', // 25. Light Rose
-  '#18aa91', // 26. Dark Teal
-  '#eb8f70', // 27. Light Vermilion
-  '#70ebd6', // 28. Light Teal
-  '#aa8518', // 29. Dark Amber
-  '#ebcc70', // 30. Light Amber
+  // --- Assemblies pick forward from here ---
+  '#E63946', //  1  Vivid Red
+  '#2196F3', //  2  Bright Blue
+  '#2ECC71', //  3  Emerald
+  '#F39C12', //  4  Sunflower
+  '#9B59B6', //  5  Amethyst
+  '#00BCD4', //  6  Cyan
+  '#E84393', //  7  Hot Pink
+  '#1ABC9C', //  8  Turquoise
+  '#E67E22', //  9  Carrot
+  '#3F51B5', // 10  Indigo
+  '#27AE60', // 11  Nephritis
+  '#D63031', // 12  Pomegranate
+  '#6C5CE7', // 13  Soft Purple
+  '#FDCB6E', // 14  Golden Yellow
+  '#E17055', // 15  Burnt Sienna
+  // --- Work Packages pick backward from here ---
+  '#00B894', // 16  Mint
+  '#6AB04C', // 17  Apple Green
+  '#EB4D4B', // 18  Watermelon
+  '#4834D4', // 19  Royal Blue
+  '#F9CA24', // 20  Vibrant Yellow
+  '#30336B', // 21  Navy
+  '#6D214F', // 22  Deep Rose
+  '#1289A7', // 23  Teal Blue
+  '#B53471', // 24  Magenta          ← WP-007
+  '#0984E3', // 25  Ocean Blue       ← WP-006
+  '#A3CB38', // 26  Lime             ← WP-005
+  '#6F1E51', // 27  Dark Plum        ← WP-004
+  '#00CEC9', // 28  Robin Egg        ← WP-003
+  '#D35400', // 29  Pumpkin          ← WP-002
+  '#2C3E8C', // 30  Midnight Blue    ← WP-001
 ];
+
+/** Neutral secondary tone for loose (non-assembly) parts in WP Focus assembly coloring — Modus gray-6 */
+export const LOOSE_COMPONENTS_COLOR = '#90939F';
 
 /**
  * Status colors for visual workflow indication
@@ -346,14 +363,16 @@ export function getNextAssemblyColor(usedColors: string[]): string {
 }
 
 /**
- * Get next available work package color (reuses ASSEMBLY_COLORS palette)
+ * Get next available work package color.
+ * Uses the same ASSEMBLY_COLORS palette but picks from the end,
+ * so WPs and assemblies diverge from opposite ends and stay distinct.
  */
 export function getNextWorkPackageColor(usedColors: string[]): string {
-  const available = ASSEMBLY_COLORS.filter((c) => !usedColors.includes(c));
+  const reversed = [...ASSEMBLY_COLORS].reverse();
+  const available = reversed.filter((c) => !usedColors.includes(c));
   if (available.length > 0) {
     return available[0];
   }
-  // If all colors used, return random one
   return ASSEMBLY_COLORS[Math.floor(Math.random() * ASSEMBLY_COLORS.length)];
 }
 
@@ -396,10 +415,5 @@ export function isCategory(item: IFabItem): boolean {
  * Check if item can contain assemblies
  */
 export function canContainAssemblies(item: IFabItem): boolean {
-  return (
-    item?.fabItemType === 'category' ||
-    item?.fabItemType === 'domain' ||
-    item?.fabItemType === 'model'
-  );
+  return item?.fabItemType === 'category' || item?.fabItemType === 'domain' || item?.fabItemType === 'model';
 }
-

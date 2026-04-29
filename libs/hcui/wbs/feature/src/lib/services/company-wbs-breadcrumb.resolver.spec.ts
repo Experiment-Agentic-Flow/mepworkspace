@@ -1,5 +1,5 @@
 import { CompanyWbsBreadcrumbResolver } from './company-wbs-breadcrumb.resolver';
-import { BreadcrumbData } from '@hcworkspace/hcui/shared/ui';
+import { BreadcrumbData } from '@hcworkspace/shared/user-interface/breadcrumb-data';
 import { of, Subject } from 'rxjs';
 
 class WbsFacadeMock {

@@ -4,21 +4,27 @@
  * When modus-wc-stepper supports a stepClick/step-click event (or similar), this can be migrated.
  */
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, computed, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, UrlTree } from '@angular/router';
 import { Observable, Subject } from 'rxjs';
 import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
-import { STORAGE_KEYS } from '@hcworkspace/fabui-design/shared/util';
+import {
+  STORAGE_KEYS,
+  PROJECT_COLOR_PALETTE,
+  getColorName,
+  generateInitials as generateInitialsHelper,
+  extractModusValue,
+} from '@hcworkspace/fabui-design/shared/util';
 import {
   DataAccessFacade,
   Project,
   ProjectPriority,
   ProjectStatus,
 } from '@hcworkspace/fabui-design/shared/data-access';
+import { ModalComponent } from '@hcworkspace/fabui-design/shared/feature';
 import { ModusWcButtonComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
-import { ModusWcDateFormatPipe } from '../../../../../../shared/util/src/lib/pipes/modus-wc-date.pipe';
-import { ModalComponent } from '../../../../../../shared/feature/src/lib/components/modal/modal.component';
+import { ModusWcDateFormatPipe } from '@hcworkspace/fabui-design/shared/util';
 import {
   Step0SelectionComponent,
   Step1IntegrationsComponent,
@@ -66,15 +72,16 @@ interface SavedContact {
   providers: [ModusWcDateFormatPipe],
   templateUrl: './create-project-wizard.component.html',
   styleUrls: ['./create-project-wizard.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CreateProjectWizardComponent implements OnInit, CanComponentDeactivate {
   // Wizard step management - Step 0 is the new initial selection step
   // Step 1: Integrations, Step 2: Basics, Step 3: Location, Step 4: Key Contacts
   currentStep = signal<0 | 1 | 2 | 3 | 4 | 5>(0);
-  
+
   // Project creation mode - tracks if user wants to create new or connect to existing
   projectCreationMode = signal<'new' | 'existing' | null>(null);
-  
+
   // Key Contacts management
   // Enhanced contact structure with roles and metadata
   savedContacts = signal<SavedContact[]>([]);
@@ -82,16 +89,16 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
   projectManager = signal<string>('');
   shopForeman = signal<string>('');
   siteSuperintendent = signal<string>('');
-  
+
   // Show "Copy from project" dropdown
   showCopyFromProject = signal(false);
-  
+
   // Contact dropdown states
   showGCDropdown = signal(false);
   showPMDropdown = signal(false);
   showForemanDropdown = signal(false);
   showSuperintendentDropdown = signal(false);
-  
+
   // Form state - single object maintained across all steps
   newProject = signal<Partial<Project>>({
     name: '',
@@ -120,7 +127,7 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
     autoSyncAccess: true,
     tags: [], // Initialize tags as empty array
   });
-  
+
   // Tags step state
   projectTags = signal<string[]>([]);
   currentTagInput = signal<string>('');
@@ -128,12 +135,28 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
   filteredTagSuggestions = signal<string[]>([]);
   // Default tags that are always available
   availableTags = signal<string[]>([
-    'Commercial', 'Residential', 'Industrial', 'Infrastructure',
-    'High Priority', 'Low Priority', 'Urgent',
-    'HVAC', 'Electrical', 'Plumbing', 'Mechanical', 'Fire Protection',
-    'Steel', 'Piping', 'Ductwork', 'Sheet Metal',
-    'New Construction', 'Renovation', 'Maintenance',
-    'Phase 1', 'Phase 2', 'Phase 3'
+    'Commercial',
+    'Residential',
+    'Industrial',
+    'Infrastructure',
+    'High Priority',
+    'Low Priority',
+    'Urgent',
+    'HVAC',
+    'Electrical',
+    'Plumbing',
+    'Mechanical',
+    'Fire Protection',
+    'Steel',
+    'Piping',
+    'Ductwork',
+    'Sheet Metal',
+    'New Construction',
+    'Renovation',
+    'Maintenance',
+    'Phase 1',
+    'Phase 2',
+    'Phase 3',
   ]);
 
   // Integration card states
@@ -142,18 +165,21 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
 
   // Cancel confirmation modal
   showCancelModal = signal(false);
-  
-  // Track if project is being created or was successfully created
-  // This prevents the discard changes modal from showing when navigating after successful creation
+
+  // Track if project is being created (API call in-flight)
   isCreatingProject = signal(false);
-  
+
+  // Track if the project was successfully created in the backend (after step 2)
+  projectCreated = signal(false);
+  createdProjectId = signal<string | null>(null);
+
   // Track if the modal was triggered by Cancel button (vs navigation guard)
   // This determines where to navigate when user confirms "Discard Changes"
   private cancelFromButton = false;
-  
+
   // Track if we're in the process of discarding changes (to prevent guard from re-triggering)
   private isDiscardingChanges = false;
-  
+
   // Navigation guard subject - resolves when user confirms or cancels navigation
   private navigationDecision$ = new Subject<boolean>();
 
@@ -228,29 +254,8 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
     { value: 'africa', label: 'Africa' },
   ];
 
-  // Project color palette - predefined colors for project cards
-  projectColorPalette: string[] = [
-    '#E6194B',
-    '#3CB44B',
-    '#FFE119',
-    '#4363D8',
-    '#F58231',
-    '#911EB4',
-    '#42D4F4',
-    '#F032E6',
-    '#BFEF45',
-    '#FABED4',
-    '#469990',
-    '#DCBEFF',
-    '#9A6324',
-    '#FFFAC8',
-    '#800000',
-    '#AAFFC3',
-    '#808000',
-    '#FFD8B1',
-    '#000075',
-    '#A9A9A9',
-  ];
+  // Project color palette - shared constant
+  projectColorPalette = PROJECT_COLOR_PALETTE;
 
   // Color dropdown state
   showColorDropdown = signal(false);
@@ -264,50 +269,53 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
 
     // Load projects to check for used colors
     this.dataAccessFacade.getProjects();
-    
+
     // Load saved contacts from localStorage
     this.loadSavedContacts();
 
     // Subscribe to projects to initialize color when projects are loaded
-    this.dataAccessFacade.projects$.pipe(takeUntilDestroyed()).subscribe(projects => {
+    this.dataAccessFacade.projects$.pipe(takeUntilDestroyed()).subscribe((projects) => {
       // Initialize color after projects are loaded (only once)
       const currentProject = this.newProject();
       if (!currentProject.color) {
         const usedColors = new Set<string>();
-        projects.forEach(project => {
+        projects.forEach((project) => {
           if (project.color) {
             usedColors.add(project.color.toLowerCase());
           }
         });
-        
-        const unusedColors = this.projectColorPalette.filter(
-          color => !usedColors.has(color.toLowerCase())
-        );
+
+        const unusedColors = this.projectColorPalette.filter((color) => !usedColors.has(color.toLowerCase()));
         const availableColors = unusedColors.length > 0 ? unusedColors : this.projectColorPalette;
         const randomIndex = Math.floor(Math.random() * availableColors.length);
-        
+
         this.updateProjectField('color', availableColors[randomIndex]);
       }
-      
+
       // Load existing tags from all projects and merge with defaults
       const allTags = new Set<string>(this.availableTags()); // Start with defaults
-      projects.forEach(project => {
+      projects.forEach((project) => {
         if (project.tags && Array.isArray(project.tags)) {
-          project.tags.forEach(tag => allTags.add(tag));
+          project.tags.forEach((tag) => allTags.add(tag));
         }
       });
       this.availableTags.set(Array.from(allTags).sort());
     });
 
-    // Subscribe to project creation success to navigate back
+    // Subscribe to project creation success -- mark as created and advance to step 3
     this.dataAccessFacade.createProjectSuccess$.pipe(takeUntilDestroyed()).subscribe(({ project }) => {
-      // Mark project as successfully created to allow navigation without discard modal
-      this.isCreatingProject.set(true);
-      // Clear validation errors
+      this.isCreatingProject.set(false);
+      this.projectCreated.set(true);
+      this.createdProjectId.set(project.id);
       this.validationErrors.set({});
-      // Navigate back to projects page with the new project ID
+      this.currentStep.set(3);
+    });
+
+    // Subscribe to project update success -- navigate to projects list
+    this.dataAccessFacade.updateProjectSuccess$.pipe(takeUntilDestroyed()).subscribe(({ project }) => {
+      this.isDiscardingChanges = true;
       this.router.navigate(['/projects'], {
-        state: { scrollToProjectId: project.id }
+        state: { scrollToProjectId: project.id },
       });
     });
   }
@@ -315,7 +323,6 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
   ngOnInit(): void {
     // Component initialization - color is set in constructor subscription
   }
-
 
   // Step navigation with custom flow based on creation mode
   nextStep(): void {
@@ -394,10 +401,10 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
   // Select project creation mode and advance to next step
   selectCreationMode(mode: 'new' | 'existing'): void {
     this.projectCreationMode.set(mode);
-    
+
     // Trimble Connect is always required for both modes
     this.trimbleConnectActive.set(true);
-    
+
     // Pre-set the integration modes and navigation based on project creation mode
     if (mode === 'new') {
       // For new projects:
@@ -414,18 +421,18 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
       this.updateProjectField('tags', []);
       this.generalContractor.set('');
       this.updateProjectField('generalContractor', '');
-      
+
       // Clear step data signals so child components re-initialize with empty data
       this.step1IntegrationsData.set(null);
       this.step2BasicsData.set(null);
       this.step3TagsData.set(null);
       this.step4LocationData.set(null);
       this.step5ContactsData.set(null);
-      
+
       // Default to "create" mode for integrations
       this.updateProjectField('projectSightMode', 'create');
       this.updateProjectField('trimbleConnectMode', 'create');
-      
+
       // Skip directly to Basics (step 2)
       // Integrations step is still accessible via stepper
       this.currentStep.set(2);
@@ -433,13 +440,13 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
       // For existing projects:
       // - Go to Integrations (step 1) - required step
       this.currentStep.set(1);
-      
+
       // Default to "link" mode for Trimble Connect (user can change to "create")
       this.updateProjectField('trimbleConnectMode', 'link');
-      
+
       // Project Sight remains optional and editable
       this.updateProjectField('projectSightMode', 'link');
-      
+
       // Prefill form with data from Trimble Connect when mode is "link"
       // Use setTimeout to ensure components are rendered before setting values
       setTimeout(() => {
@@ -455,26 +462,32 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
 
   onStep1ValueChange(data: IntegrationsFormData): void {
     const previousMode = this.step1IntegrationsData()?.trimbleConnectMode;
+    const previousTcProjectId = this.step1IntegrationsData()?.trimbleConnectProjectId;
     this.step1IntegrationsData.set(data);
-    
+
     // Update project with integration data
     this.updateProjectField('trimbleConnectMode', data.trimbleConnectMode);
+    this.updateProjectField('trimbleConnectProjectId', data.trimbleConnectProjectId);
+    this.updateProjectField('trimbleConnectProjectName', data.trimbleConnectProjectName);
     this.updateProjectField('autoSyncAccess', data.autoSyncAccess);
     this.updateProjectField('projectSightMode', data.projectSightMode);
     if (data.projectSightPortfolio) {
       this.updateProjectField('projectSightPortfolio', data.projectSightPortfolio);
     }
     this.projectSightActive.set(data.projectSightActive);
-    
+
     // Handle Trimble Connect mode changes
-    if (data.trimbleConnectMode === 'link' && previousMode !== 'link') {
-      // User switched to "Link to existing" - prefill data
-      this.prefillFromTrimbleConnect();
+    if (data.trimbleConnectMode === 'link') {
+      if (data.trimbleConnectProjectId && data.trimbleConnectProjectId !== previousTcProjectId) {
+        this.prefillFromTrimbleConnect(data.trimbleConnectProjectName);
+      } else if (previousMode !== 'link') {
+        this.prefillFromTrimbleConnect();
+      }
     } else if (data.trimbleConnectMode === 'create' && previousMode === 'link') {
-      // User switched from "Link" to "Create" - clear prefilled data
       this.updateProjectField('name', '');
       this.updateProjectField('projectPhoto', undefined);
-      // Clear step 2 data so it re-initializes
+      this.updateProjectField('trimbleConnectProjectId', undefined);
+      this.updateProjectField('trimbleConnectProjectName', undefined);
       this.step2BasicsData.set(null);
     }
   }
@@ -494,12 +507,12 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
     this.updateProjectField('estimatedCompletion', data.estimatedCompletion);
     this.updateProjectField('projectType', data.projectType);
     this.updateProjectField('description', data.description);
-    
+
     // Clear validation errors for fields that now have values
     // This provides immediate feedback as user fills in required fields
     const errors = { ...this.validationErrors() };
     let hasChanges = false;
-    
+
     if (data.name && data.name.trim().length > 0 && errors['name']) {
       delete errors['name'];
       hasChanges = true;
@@ -520,7 +533,7 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
       delete errors['projectType'];
       hasChanges = true;
     }
-    
+
     if (hasChanges) {
       this.validationErrors.set(errors);
     }
@@ -528,7 +541,7 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
 
   onStep2ValidityChange(valid: boolean): void {
     this.step2Valid.set(valid);
-    
+
     if (valid) {
       // Form is valid - clear ALL step 2 errors
       const errors = { ...this.validationErrors() };
@@ -543,7 +556,7 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
       // This prevents showing errors for fields that have values
       const data = this.step2BasicsData();
       const errors = { ...this.validationErrors() };
-      
+
       // Clear error for each field that has a value
       if (data?.name && data.name.trim().length > 0) {
         delete errors['name'];
@@ -560,7 +573,7 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
       if (data?.projectType && data.projectType.trim().length > 0) {
         delete errors['projectType'];
       }
-      
+
       this.validationErrors.set(errors);
     }
   }
@@ -617,9 +630,11 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
     const project = this.newProject();
     const existing = this.step1IntegrationsData();
     if (existing) return existing;
-    
+
     return {
       trimbleConnectMode: (project.trimbleConnectMode as 'create' | 'link') || 'create',
+      trimbleConnectProjectId: project.trimbleConnectProjectId,
+      trimbleConnectProjectName: project.trimbleConnectProjectName,
       autoSyncAccess: project.autoSyncAccess ?? true,
       projectSightActive: this.projectSightActive(),
       projectSightMode: (project.projectSightMode as 'create' | 'link') || 'create',
@@ -631,7 +646,7 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
     const project = this.newProject();
     const existing = this.step2BasicsData();
     if (existing) return existing;
-    
+
     // Convert Date objects or ISO strings to YYYY-MM-DD format for the date picker
     const formatDate = (date: Date | string | undefined): string | undefined => {
       if (!date) return undefined;
@@ -645,7 +660,7 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
       // Already in correct format
       return date;
     };
-    
+
     return {
       name: project.name || '',
       prefix: project.prefix,
@@ -662,7 +677,7 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
     const project = this.newProject();
     const existing = this.step4LocationData();
     if (existing) return existing;
-    
+
     return {
       addressLine1: project.addressLine1,
       addressLine2: project.addressLine2,
@@ -675,7 +690,7 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
   getStep5InitialData(): ContactsFormData | null {
     const existing = this.step5ContactsData();
     if (existing) return existing;
-    
+
     return {
       projectManager: this.projectManager(),
       shopForeman: this.shopForeman(),
@@ -684,26 +699,15 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
   }
 
   /**
-   * Prefill form with data from Trimble Connect
-   * ONLY prefills: Project Name and Project Photo (as per requirements)
-   * All other fields remain empty for user to fill
+   * Prefill form with data from Trimble Connect.
+   * Prefills: Project Name (from selected TC project, or fallback).
+   * All other fields remain empty for user to fill.
    */
-  private prefillFromTrimbleConnect(): void {
-    // ONLY prefill Project Name and Project Photo from Trimble Connect
-    this.updateProjectField('name', 'Downtown Office Complex');
-    // TODO: Add actual project photo URL when available from Trimble Connect API
-    // this.updateProjectField('projectPhoto', 'https://example.com/project-photo.jpg');
-    
-    // All other fields remain empty for user to fill:
-    // - Prefix, Sequence, Suffix (Project Number components)
-    // - Start Date, End Date
-    // - Project Type
-    // - Description
-    // - Tags
-    // - Location/Address
-    // - Contacts
+  private prefillFromTrimbleConnect(tcProjectName?: string): void {
+    const name = tcProjectName || 'Downtown Office Complex';
+    this.updateProjectField('name', name);
+    this.step2BasicsData.set(null);
   }
-
 
   /**
    * Navigate to a specific step via stepper click
@@ -730,7 +734,7 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
 
     // Going forward - need to validate all steps in between
     let canProceed = true;
-    
+
     // Validate each step from current to target-1
     for (let s = this.currentStep(); s < step; s++) {
       this.currentStep.set(s as 0 | 1 | 2 | 3 | 4 | 5);
@@ -772,14 +776,14 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
       // Updated via updateProjectField when form values change
       const project = this.newProject();
       const errors: Record<string, string> = {};
-      
+
       // Check each required field against the project data (source of truth)
       const hasName = project?.name && String(project.name).trim().length > 0;
       const hasSequence = project?.sequence && String(project.sequence).trim().length > 0;
       const hasStartDate = project?.startDate && String(project.startDate).trim().length > 0;
       const hasEndDate = project?.estimatedCompletion && String(project.estimatedCompletion).trim().length > 0;
       const hasProjectType = project?.projectType && String(project.projectType).trim().length > 0;
-      
+
       // Only add errors for fields that are actually missing
       if (!hasName) {
         errors['name'] = 'Project name is required';
@@ -796,13 +800,13 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
       if (!hasProjectType) {
         errors['projectType'] = 'Project type is required';
       }
-      
+
       // If any errors, set them and return false
       if (Object.keys(errors).length > 0) {
         this.validationErrors.set(errors);
         return false;
       }
-      
+
       // All required fields have values - clear errors and return true
       const currentErrors = { ...this.validationErrors() };
       delete currentErrors['name'];
@@ -844,21 +848,17 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
   }
 
   // Event handlers for form inputs
-  private extractEventValue(event: any): string {
-    if (event?.detail !== undefined) {
-      return String(event.detail ?? '');
-    }
-    return event?.target?.value ?? '';
+  private extractEventValue(event: CustomEvent<string> | Event): string {
+    return extractModusValue(event);
   }
 
-  onModusInputChange(field: string, event: any): void {
+  onModusInputChange(field: string, event: CustomEvent<string> | Event): void {
     const value = this.extractEventValue(event);
     this.updateProjectField(field, value);
   }
 
-  onModusSelectChange(field: string, event: any): void {
+  onModusSelectChange(field: string, event: CustomEvent<string> | Event): void {
     const value = this.extractEventValue(event);
-    console.log(`Select change - field: ${field}, value: "${value}"`);
     this.updateProjectField(field, value);
   }
 
@@ -867,24 +867,22 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
     this.updateProjectField(field, checked);
   }
 
-  onModusDateChange(field: string, event: any): void {
-    // Get the picker value (in display format like dd/mm/yyyy)
-    const pickerValue: string = event.detail?.target?.value ?? event.target?.value ?? '';
+  onModusDateChange(field: string, event: CustomEvent<string> | Event): void {
+    const pickerValue = this.extractEventValue(event);
     // Convert to ISO format for storage
-    const isoValue: string = this.modusWcDateFormatPipe.transform(pickerValue, this.datePickerFormat(), 'iso8601');
-    console.log(`Date change - field: ${field}, picker: "${pickerValue}", iso: "${isoValue}"`);
+    const isoValue = this.modusWcDateFormatPipe.transform(pickerValue, this.datePickerFormat(), 'iso8601');
     // If the date is cleared (empty string), set to undefined
     this.updateProjectField(field, isoValue || undefined);
   }
 
-  onModusTextInputChange(field: string, event: any): void {
-    const value = event.detail?.target?.value ?? event.target?.value ?? '';
+  onModusTextInputChange(field: string, event: CustomEvent<string> | Event): void {
+    const value = this.extractEventValue(event);
     this.updateProjectField(field, value);
   }
 
   // Toggle color dropdown
   toggleColorDropdown(): void {
-    this.showColorDropdown.update(value => !value);
+    this.showColorDropdown.update((value) => !value);
   }
 
   // Select a color from the dropdown
@@ -896,44 +894,30 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
   // Tags management
   addTag(): void {
     const tagInput = this.currentTagInput().trim();
-    console.log('Add tag called with input:', tagInput);
-    console.log('Current tags:', this.projectTags());
-    
+
     if (tagInput && !this.projectTags().includes(tagInput)) {
-      this.projectTags.update(tags => [...tags, tagInput]);
+      this.projectTags.update((tags) => [...tags, tagInput]);
       this.updateProjectField('tags', this.projectTags());
       this.currentTagInput.set('');
       this.showTagDropdown.set(false);
-      console.log('Tag added successfully. New tags:', this.projectTags());
-    } else {
-      console.log('Tag not added - either empty or duplicate');
     }
   }
 
   removeTag(tagToRemove: string): void {
-    this.projectTags.update(tags => tags.filter(tag => tag !== tagToRemove));
+    this.projectTags.update((tags) => tags.filter((tag) => tag !== tagToRemove));
     this.updateProjectField('tags', this.projectTags());
   }
 
-  onTagInputChange(event: any): void {
-    // Handle both inputChange event format (like other modus inputs)
-    const value = event.detail?.target?.value ?? event.detail?.value ?? event.target?.value ?? '';
+  onTagInputChange(event: CustomEvent<string> | Event): void {
+    const value = this.extractEventValue(event);
     this.currentTagInput.set(value);
-    
-    console.log('Tag input changed:', value);
-    console.log('Available tags:', this.availableTags());
-    console.log('Current project tags:', this.projectTags());
-    
+
     // Show dropdown with filtered suggestions if there's input
     if (value.trim().length > 0) {
       const filtered = this.availableTags()
-        .filter(tag => 
-          tag.toLowerCase().includes(value.toLowerCase()) && 
-          !this.projectTags().includes(tag)
-        )
+        .filter((tag) => tag.toLowerCase().includes(value.toLowerCase()) && !this.projectTags().includes(tag))
         .slice(0, 5); // Limit to 5 suggestions
-      
-      console.log('Filtered suggestions:', filtered);
+
       this.filteredTagSuggestions.set(filtered);
       this.showTagDropdown.set(filtered.length > 0);
     } else {
@@ -952,16 +936,16 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
       this.addTag();
     }
   }
-  
+
   selectTagSuggestion(tag: string): void {
     if (!this.projectTags().includes(tag)) {
-      this.projectTags.update(tags => [...tags, tag]);
+      this.projectTags.update((tags) => [...tags, tag]);
       this.updateProjectField('tags', this.projectTags());
     }
     this.currentTagInput.set('');
     this.showTagDropdown.set(false);
   }
-  
+
   onTagInputBlur(): void {
     // Delay to allow click on dropdown item
     setTimeout(() => {
@@ -978,32 +962,7 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
     return undefined;
   }
 
-  // Get color name for accessibility
-  getColorName(color: string): string {
-    const colorNames: Record<string, string> = {
-      '#e6194b': 'Crimson',
-      '#3cb44b': 'Green',
-      '#ffe119': 'Yellow',
-      '#4363d8': 'Blue',
-      '#f58231': 'Orange',
-      '#911eb4': 'Purple',
-      '#42d4f4': 'Cyan',
-      '#f032e6': 'Magenta',
-      '#bfef45': 'Lime',
-      '#fabed4': 'Pink',
-      '#469990': 'Teal',
-      '#dcbeff': 'Lavender',
-      '#9a6324': 'Brown',
-      '#fffac8': 'Beige',
-      '#800000': 'Maroon',
-      '#aaffc3': 'Mint',
-      '#808000': 'Olive',
-      '#ffd8b1': 'Apricot',
-      '#000075': 'Navy',
-      '#a9a9a9': 'Grey',
-    };
-    return colorNames[color.toLowerCase()] || color;
-  }
+  getColorName = getColorName;
 
   onPhotoSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
@@ -1012,8 +971,8 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
     if (file) {
       const reader = new FileReader();
       reader.onload = (e) => {
-      const photoUrl = e.target?.result as string;
-      this.updateProjectField('projectPhoto', photoUrl);
+        const photoUrl = e.target?.result as string;
+        this.updateProjectField('projectPhoto', photoUrl);
       };
       reader.readAsDataURL(file);
     }
@@ -1022,7 +981,7 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
   // Integration card handlers
   toggleProjectSight(): void {
     // Project Sight is always editable
-    this.projectSightActive.update(value => !value);
+    this.projectSightActive.update((value) => !value);
     if (!this.projectSightActive()) {
       // Clear project sight fields when deactivated
       this.updateProjectField('projectSightMode', undefined);
@@ -1039,8 +998,8 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
     if (this.isTrimbleConnectCheckboxDisabled()) {
       return;
     }
-    
-    this.trimbleConnectActive.update(value => !value);
+
+    this.trimbleConnectActive.update((value) => !value);
     if (!this.trimbleConnectActive()) {
       // Clear trimble connect fields when deactivated
       this.updateProjectField('trimbleConnectMode', undefined);
@@ -1055,66 +1014,88 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
     this.updateProjectField(field, value);
   }
 
-  // Create project
-  createProject(): void {
-    // Validate all steps before creating
+  // Create project at step 2 and continue to step 3
+  createAndContinue(): void {
     if (!this.validateCurrentStep()) {
       return;
     }
 
-    // Mark that we're creating a project to prevent discard modal on navigation
     this.isCreatingProject.set(true);
-    
+
     const formData = this.newProject();
-    
-    // Get contact values from signals
+    const gcValue = this.generalContractor();
+
+    const project: Partial<Project> = {
+      name: formData.name,
+      prefix: formData.prefix,
+      sequence: formData.sequence,
+      suffix: formData.suffix,
+      number: this.projectNumber(),
+      projectType: formData.projectType,
+      description: formData.description,
+      color: formData.color,
+      projectPhoto: formData.projectPhoto,
+      generalContractor: gcValue,
+      startDate: formData.startDate ? new Date(formData.startDate) : undefined,
+      endDate: formData.endDate ? new Date(formData.endDate) : undefined,
+      estimatedCompletion: formData.endDate ? new Date(formData.endDate) : undefined,
+      status: formData.status,
+      priority: formData.priority,
+      materialType: formData.materialType,
+      trimbleConnectMode: formData.trimbleConnectMode,
+      trimbleConnectProjectId: formData.trimbleConnectProjectId,
+      autoSyncAccess: formData.autoSyncAccess,
+      projectSightMode: formData.projectSightMode,
+      projectSightPortfolio: formData.projectSightPortfolio,
+    };
+
+    this.dataAccessFacade.createProject(project);
+  }
+
+  // Save project -- updates the already-created project with steps 3-5 data
+  saveProject(): void {
+    if (!this.validateCurrentStep()) {
+      return;
+    }
+
+    const id = this.createdProjectId();
+    if (!id) {
+      return;
+    }
+
+    const formData = this.newProject();
     const gcValue = this.generalContractor();
     const pmValue = this.projectManager();
     const foremanValue = this.shopForeman();
     const superintendentValue = this.siteSuperintendent();
-    
-    console.log('=== CREATE PROJECT DEBUG ===');
-    console.log('generalContractor signal:', gcValue);
-    console.log('projectManager signal:', pmValue);
-    console.log('shopForeman signal:', foremanValue);
-    console.log('siteSuperintendent signal:', superintendentValue);
-    
-    // Map wizard fields to Project interface fields
+
     const project: Partial<Project> = {
       ...formData,
-      // Override with explicit values AFTER spread to ensure they take precedence
-      number: this.projectNumber(), // Use computed projectNumber signal
-      foreman: foremanValue, // Map shopForeman to foreman
-      superintendent: superintendentValue, // Map siteSuperintendent to superintendent
-      projectManager: pmValue, // Override projectManager
-      generalContractor: gcValue, // Override generalContractor - MUST be set
-      tags: this.projectTags(), // Include tags
-      // Convert date strings to Date objects
+      number: this.projectNumber(),
+      foreman: foremanValue,
+      superintendent: superintendentValue,
+      projectManager: pmValue,
+      generalContractor: gcValue,
+      tags: this.projectTags(),
       startDate: formData.startDate ? new Date(formData.startDate) : undefined,
       endDate: formData.endDate ? new Date(formData.endDate) : undefined,
       estimatedCompletion: formData.endDate ? new Date(formData.endDate) : undefined,
-      // Ensure projectPhoto is mapped correctly
       projectPhoto: formData.projectPhoto,
-      // Map address fields to shipping fields (used by card display)
       shippingStreetAddress: formData.addressLine1,
       shippingCity: formData.city,
       shippingProvinceState: formData.state,
       shippingPostalCode: formData.postalCode,
-      shippingCountry: formData.locationRegion, // Map region to country for now
-      // Keep the location field as well
+      shippingCountry: formData.locationRegion,
       location: formData.addressLine1 || formData.city || '',
     };
-    
-    console.log('generalContractor in final object:', project.generalContractor);
-    console.log('Full project being sent:', project);
-    
-    this.dataAccessFacade.createProject(project);
+
+    this.dataAccessFacade.updateProject(id, project);
   }
 
   // Check if form has any data filled in
   hasFormData(): boolean {
     const project = this.newProject();
-    
+
     // Check if any field has been filled in
     return !!(
       project.name?.trim() ||
@@ -1161,7 +1142,7 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
   // Confirm cancel - user wants to discard changes
   confirmCancel(): void {
     this.showCancelModal.set(false);
-    
+
     // If this was triggered by Cancel button, navigate to projects page
     if (this.cancelFromButton) {
       this.cancelFromButton = false;
@@ -1172,13 +1153,16 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
         this.navigationDecision$.complete();
       }
       // Navigate to projects page
-      this.router.navigate(['/projects']).then(() => {
-        // Reset flag after navigation completes
-        this.isDiscardingChanges = false;
-      }).catch(() => {
-        // Reset flag even if navigation fails
-        this.isDiscardingChanges = false;
-      });
+      this.router
+        .navigate(['/projects'])
+        .then(() => {
+          // Reset flag after navigation completes
+          this.isDiscardingChanges = false;
+        })
+        .catch(() => {
+          // Reset flag even if navigation fails
+          this.isDiscardingChanges = false;
+        });
     } else {
       // This was triggered by navigation guard (user navigating to another page)
       // Set flag to prevent guard from re-triggering
@@ -1219,15 +1203,18 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
       return true;
     }
 
-    // If project is being created or was successfully created, allow navigation without modal
+    // If an API call is in-flight (creating or updating), allow navigation
     if (this.isCreatingProject()) {
       return true;
     }
 
-    // If no form data, allow navigation immediately
-    if (!this.hasFormData()) {
+    // If no form data and project hasn't been created yet, allow navigation immediately
+    if (!this.projectCreated() && !this.hasFormData()) {
       return true;
     }
+
+    // If project was created, always show the modal (even if no additional form data)
+    // so user is informed the project exists
 
     // If modal is already showing, return the existing observable
     if (this.showCancelModal()) {
@@ -1236,13 +1223,13 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
 
     // Mark that this is from navigation guard (not Cancel button)
     this.cancelFromButton = false;
-    
+
     // Create new subject for this navigation attempt
     this.navigationDecision$ = new Subject<boolean>();
-    
+
     // Show the modal
     this.showCancelModal.set(true);
-    
+
     // Return observable that resolves when user makes a decision
     return this.navigationDecision$.asObservable();
   }
@@ -1257,8 +1244,10 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
       case 2:
         return 'Basics';
       case 3:
-        return 'Location';
+        return 'Tags';
       case 4:
+        return 'Location';
+      case 5:
         return 'Key Contacts';
       default:
         return '';
@@ -1311,7 +1300,7 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
             name,
             roles: [],
             lastUsed: Date.now(),
-            initials: this.generateInitials(name)
+            initials: this.generateInitials(name),
           }));
           this.savedContacts.set(migrated);
           localStorage.setItem(STORAGE_KEYS.savedContacts, JSON.stringify(migrated));
@@ -1341,11 +1330,11 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
     if (!contact || contact.trim().length === 0) {
       return;
     }
-    
+
     const trimmed = contact.trim();
     const current = this.savedContacts();
-    const existing = current.find(c => c.name.toLowerCase() === trimmed.toLowerCase());
-    
+    const existing = current.find((c) => c.name.toLowerCase() === trimmed.toLowerCase());
+
     if (existing) {
       // Update existing contact - add role if not present, update lastUsed
       if (!existing.roles.includes(role)) {
@@ -1359,22 +1348,16 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
         name: trimmed,
         roles: [role],
         lastUsed: Date.now(),
-        initials: this.generateInitials(trimmed)
+        initials: this.generateInitials(trimmed),
       };
       const updated = [...current, newContact];
       this.savedContacts.set(updated);
     }
-    
+
     localStorage.setItem(STORAGE_KEYS.savedContacts, JSON.stringify(this.savedContacts()));
   }
-  
-  generateInitials(name: string): string {
-    const parts = name.trim().split(' ');
-    if (parts.length >= 2) {
-      return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
-    }
-    return name.substring(0, 2).toUpperCase();
-  }
+
+  generateInitials = generateInitialsHelper;
 
   selectContact(role: 'gc' | 'pm' | 'foreman' | 'superintendent', contactName: string): void {
     if (role === 'gc') {
@@ -1390,14 +1373,14 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
       this.siteSuperintendent.set(contactName);
       this.showSuperintendentDropdown.set(false);
     }
-    
+
     // Save the contact for future use with role
     this.saveContact(contactName, role);
   }
 
-  onContactInputChange(role: 'gc' | 'pm' | 'foreman' | 'superintendent', event: any): void {
-    const value = event.detail?.target?.value ?? event.target?.value ?? '';
-    
+  onContactInputChange(role: 'gc' | 'pm' | 'foreman' | 'superintendent', event: CustomEvent<string> | Event): void {
+    const value = this.extractEventValue(event);
+
     if (role === 'gc') {
       this.generalContractor.set(value);
       this.updateProjectField('generalContractor', value); // Save to project object
@@ -1441,7 +1424,7 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
     } else if (role === 'superintendent') {
       contact = this.siteSuperintendent();
     }
-    
+
     if (contact && contact.trim().length > 0) {
       this.saveContact(contact, role);
     }
@@ -1483,31 +1466,30 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
     } else if (role === 'superintendent') {
       searchTerm = this.siteSuperintendent();
     }
-    
+
     let filtered = this.savedContacts();
-    
+
     // Role-based filtering: prioritize contacts who have been used in this role before
     filtered = [...filtered].sort((a, b) => {
       const aHasRole = a.roles.includes(role);
       const bHasRole = b.roles.includes(role);
-      
+
       if (aHasRole && !bHasRole) return -1;
       if (!aHasRole && bHasRole) return 1;
-      
+
       // If both have or don't have the role, sort by most recently used
       return b.lastUsed - a.lastUsed;
     });
-    
+
     // Apply search filter if there's a search term
     if (searchTerm && searchTerm.trim().length > 0) {
       const term = searchTerm.toLowerCase();
-      filtered = filtered.filter(contact => 
-        contact.name.toLowerCase().includes(term) ||
-        (contact.email && contact.email.toLowerCase().includes(term))
+      filtered = filtered.filter(
+        (contact) =>
+          contact.name.toLowerCase().includes(term) || (contact.email && contact.email.toLowerCase().includes(term))
       );
     }
-    
+
     return filtered;
   }
 }
-

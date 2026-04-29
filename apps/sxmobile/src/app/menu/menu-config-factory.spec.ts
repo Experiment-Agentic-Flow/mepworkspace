@@ -38,4 +38,12 @@ describe('MenuConfigFactory', () => {
 
     expect(emit[0]).toEqual(menuOptions);
   });
+
+  it('should return undefined when menu type is not Home', () => {
+    const subject = TestBed.inject(MenuConfigFactory);
+
+    const result = subject.getMenuOptions('details');
+
+    expect(result).toBeUndefined();
+  });
 });

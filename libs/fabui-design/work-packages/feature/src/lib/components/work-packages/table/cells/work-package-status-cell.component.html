@@ -1,27 +1,23 @@
-<div class="status-cell" [class.editing]="isEditing">
+<div class="status-cell" [class.editing]="isEditing()">
   <div
     class="status-badge"
-    [style.--status-bg]="getStatusConfig(status).bgColor"
-    [style.--status-color]="getStatusConfig(status).textColor"
+    [style.--status-bg]="getStatusConfig(status()).bgColor"
+    [style.--status-color]="getStatusConfig(status()).textColor"
   >
-    <modus-wc-icon [name]="getStatusConfig(status).icon" decorative size="sm" class="notranslate"></modus-wc-icon>
-    <span>{{ getStatusConfig(status).label }}</span>
+    <modus-wc-icon [name]="getStatusConfig(status()).icon" decorative size="sm" class="notranslate"></modus-wc-icon>
+    <span>{{ getStatusConfig(status()).label }}</span>
     <modus-wc-icon name="expand_more" decorative size="sm" class="notranslate dropdown-icon"></modus-wc-icon>
   </div>
 
-  @if (isEditing) {
+  @if (isEditing()) {
     <div class="status-dropdown">
       @for (option of statusOptions; track option.value) {
         <div
           class="status-option"
-          [class.selected]="option.value === status"
+          [class.selected]="option.value === status()"
           (click)="onOptionClick(option.value); $event.stopPropagation()"
         >
-          <div
-            class="status-badge"
-            [style.--status-bg]="option.bgColor"
-            [style.--status-color]="option.textColor"
-          >
+          <div class="status-badge" [style.--status-bg]="option.bgColor" [style.--status-color]="option.textColor">
             <modus-wc-icon [name]="option.icon" decorative size="sm" class="notranslate"></modus-wc-icon>
             <span>{{ option.label }}</span>
           </div>

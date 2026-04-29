@@ -42,7 +42,7 @@ export class SubheaderComponent implements OnInit, OnChanges {
   searchControl = new FormControl('');
   showCancelBtn: boolean;
 
-  constructor(private router: Router) {}
+  constructor(private readonly router: Router) {}
 
   get infoName(): string {
     return this.data && this.nameProperty ? this.data[this.nameProperty] : this.subheaderTitle;

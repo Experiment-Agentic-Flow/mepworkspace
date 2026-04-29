@@ -1188,10 +1188,77 @@ export class CloseoutEffects {
   );
   //END CLOSEOUT USING LINE ITEM DATA
 
+  loadCostAllocation$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(CloseoutActions.loadCostAllocation),
+      switchMap((action) => {
+        return this.closeoutService.getCostAllocation(action.estimateId).pipe(
+          map((data) => {
+            this.closeoutFacade.takeoffTagIds.set(data.takeoffTagIds);
+            return CloseoutActions.costAllocationLoaded({
+              payload: data.costAllocations
+            });
+          }),
+          catchError((error) => {
+            console.error('Error loading cost allocation', error);
+            this.apiErrorRaise(error, 'LoadCostAllocation');
+            this.closeoutFacade.takeoffTagIds.set([]);
+            return of(CloseoutActions.costAllocationLoadError({ error }));
+          })
+        );
+      })
+    )
+  );
+
+  updateCostAllocation$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(CloseoutActions.updateCostAllocation),
+      switchMap((action) => {
+        return this.closeoutService.updateCostAllocation(action.updates).pipe(
+          map((data) => {
+            return CloseoutActions.updateCostAllocationSuccess({ payload: data });
+          }),
+          catchError((error) => {
+            console.error('Error updating cost allocation', error);
+            this.apiErrorRaise(error, 'UpdateCostAllocation');
+            return of(CloseoutActions.updateCostAllocationError({ error }));
+          })
+        );
+      })
+    )
+  );
+
+  deleteWbsCostAllocation$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(CloseoutActions.deleteWbsCostAllocation),
+      switchMap((action) =>
+        this.closeoutService.deleteCostAllocation(action.request).pipe(
+          map(() =>
+            CloseoutActions.deleteWbsCostAllocationSuccess({
+              costAllocationIdsAffected: action.request.costAllocationIds,
+              wbsCostAllocationTagIdsDeleted: action.request.tagIds,
+            })
+          ),
+          catchError((error) => {
+            this.apiErrorRaise(error, 'DeleteWbsCostAllocation');
+            return of(CloseoutActions.deleteWbsCostAllocationFailure({ error }));
+          })
+        )
+      )
+    )
+  );
+
   errorMessage = { customText: '', error: '' };
+
+  private isValidationError(error: HttpErrorResponse): boolean {
+    return error.status === 400 || error.status === 422;
+  }
 
   private apiErrorRaise(error: any, action: string) {
     if (error instanceof HttpErrorResponse) {
+      if (this.isValidationError(error)) {
+        return;
+      }
       //Backend returns unsuccessful response codes such as 404, 500 etc.
       console.error('Backend returned status code: ', error.status);
       console.error('Response body:', error.message);

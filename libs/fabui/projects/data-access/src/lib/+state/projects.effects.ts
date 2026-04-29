@@ -1,25 +1,41 @@
-import { Injectable } from '@angular/core';
-import { ProjectsService } from '@hcworkspace/fabui/projects/data-access';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TranslocoService } from '@jsverse/transloco';
+import { Injectable, inject } from '@angular/core';
+import { SearchProjectsRequest, SortField } from '@hcworkspace/fabui/projects/model';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { catchError, map, mergeMap, of } from 'rxjs';
+import { catchError, map, mergeMap, of, switchMap } from 'rxjs';
+import { ProjectsService } from '../services/projects.service';
 import * as ProjectsActions from './projects.actions';
 
 @Injectable()
 export class ProjectsEffects {
+  private readonly actions$ = inject(Actions);
+  private readonly projectsService = inject(ProjectsService);
+
+  getTCProjects$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProjectsActions.getTCProjects),
+      mergeMap(() =>
+        this.projectsService.getTCProjects().pipe(
+          map((tcProjects) => ProjectsActions.getTCProjectsSuccess({ tcProjects })),
+          catchError((error) => of(ProjectsActions.getTCProjectsFailure({ error })))
+        )
+      )
+    )
+  );
+
   getProjects$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ProjectsActions.getProjects),
       mergeMap((action) =>
-        this.projectsService.getProjects(action.page, action.pageSize).pipe(
+        this.projectsService.searchProjects(this.buildSearchRequest(action), action.apiMessagesContext).pipe(
           map((response) => {
             return ProjectsActions.getProjectsSuccess({
-              projects: response.projects,
-              totalCount: response.totalCount,
-              totalActiveProjects: response.stats.totalActiveProjects,
-              totalAvgCompletion: response.stats.totalAvgCompletion,
-              append: (action.page || 1) > 1, // Append if not first page
+              projects: response.data ?? [],
+              pagination: response.pagination || {},
+              append: (action.request?.pagination?.pageIndex ?? this.getPageIndex(action)) > 0,
+              totalProjectCount: response.totalProjectCount ?? 0,
+              totalAssembliesCount: response.totalAssembliesCount ?? 0,
+              totalActiveProjects: response.totalActiveProjects ?? 0,
+              totalAvgCompletion: response.totalAvgCompletion ?? 0,
             });
           }),
           catchError((error) => {
@@ -33,13 +49,56 @@ export class ProjectsEffects {
     )
   );
 
+  getLatestProjectColor$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProjectsActions.getLatestProjectColor),
+      switchMap((action) =>
+        this.projectsService
+          .searchProjects(
+            {
+              sort: [
+                {
+                  field: 'createdat',
+                  order: 'desc',
+                },
+              ],
+              pagination: {
+                type: 'offset',
+                pageIndex: 0,
+                pageSize: 1,
+              },
+            },
+            action.apiMessagesContext
+          )
+          .pipe(
+            map((response) => {
+              const color = response.data?.[0]?.color?.trim() || null;
+              return ProjectsActions.getLatestProjectColorSuccess({ color });
+            }),
+            catchError((error) => of(ProjectsActions.getLatestProjectColorFailure({ error })))
+          )
+      )
+    )
+  );
+
+  getProjectById$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProjectsActions.getProjectById),
+      mergeMap((action) =>
+        this.projectsService.getProjectById(action.id, action.apiMessagesContext).pipe(
+          map((project) => ProjectsActions.getProjectByIdSuccess({ project })),
+          catchError((error) => of(ProjectsActions.getProjectByIdFailure({ error })))
+        )
+      )
+    )
+  );
+
   createProject$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ProjectsActions.createProject),
       mergeMap((action) =>
-        this.projectsService.createProject(action.project).pipe(
+        this.projectsService.createProject(action.project, action.apiMessagesContext).pipe(
           map((project) => {
-            this.mepToastService.success(this.translocoService.translate('projects-data-access.success.projectCreated'));
             return ProjectsActions.createProjectSuccess({ project });
           }),
           catchError((error) => {
@@ -53,15 +112,29 @@ export class ProjectsEffects {
     )
   );
 
+  updateProject$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProjectsActions.updateProject),
+      mergeMap((action) =>
+        this.projectsService.updateProject(action.id, action.project, action.apiMessagesContext).pipe(
+          map((project) => {
+            return ProjectsActions.updateProjectSuccess({ project });
+          }),
+          catchError((error) => {
+            return of(ProjectsActions.updateProjectFailure({ error }));
+          })
+        )
+      )
+    )
+  );
+
   deleteProject$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ProjectsActions.deleteProject),
-      mergeMap((action) => {
-        const projectClone = { ...action.project };
-        return this.projectsService.deleteProject(action.project).pipe(
-          map((_) => {
-            this.mepToastService.success(this.translocoService.translate('projects-data-access.success.projectDeleted'));
-            return ProjectsActions.deleteProjectSuccess({ project: projectClone });
+      mergeMap((action) =>
+        this.projectsService.deleteProject(action.id, action.apiMessagesContext).pipe(
+          map(() => {
+            return ProjectsActions.deleteProjectSuccess({ id: action.id });
           }),
           catchError((error) => {
             // Note: API errors now handled by ErrorHandlingInterceptorService
@@ -69,15 +142,81 @@ export class ProjectsEffects {
             // this.mepToastService.error(userMsg, 'toastError-deleteProject', 5000);
             return of(ProjectsActions.deleteProjectFailure({ error }));
           })
-        );
-      })
+        )
+      )
     )
   );
 
-  constructor(
-    private actions$: Actions,
-    private projectsService: ProjectsService,
-    private mepToastService: MepToastService,
-    private translocoService: TranslocoService
-  ) {}
+  private buildSearchRequest(action: {
+    page?: number;
+    pageSize?: number;
+    request?: Partial<SearchProjectsRequest>;
+  }): SearchProjectsRequest {
+    const pagination = action.request?.pagination;
+    const pageIndex = this.getPageIndex(action);
+    const pageSize = this.getPageSize(action);
+    const type = this.normalizePaginationType(pagination?.type);
+    const sort: SortField[] | null | undefined = action.request?.sort ?? [
+      {
+        field: 'name',
+        order: 'asc',
+      },
+    ];
+
+    return {
+      search: action.request?.search,
+      sort,
+      pagination: {
+        type,
+        pageIndex,
+        pageSize,
+        totalItems: pagination?.totalItems,
+      },
+    };
+  }
+
+  private normalizePaginationType(type?: string): string {
+    if (!type) {
+      return 'offset';
+    }
+
+    const normalized = type.toLowerCase();
+    if (normalized === 'offset' || normalized === 'cursor') {
+      return normalized;
+    }
+
+    return 'offset';
+  }
+
+  private getPageSize(action: { pageSize?: number; request?: Partial<SearchProjectsRequest> }): number {
+    const requestSize = action.request?.pagination?.pageSize;
+    if (requestSize !== undefined && requestSize !== null) {
+      return this.clampPageSize(requestSize);
+    }
+
+    return this.clampPageSize(action.pageSize ?? 100);
+  }
+
+  private clampPageSize(pageSize: number): number {
+    if (!Number.isFinite(pageSize)) {
+      return 100;
+    }
+
+    const safe = Math.trunc(pageSize);
+    if (safe <= 0) {
+      return 100;
+    }
+
+    return Math.min(safe, 500);
+  }
+
+  private getPageIndex(action: { page?: number; request?: Partial<SearchProjectsRequest> }): number {
+    const requestIndex = action.request?.pagination?.pageIndex;
+    if (requestIndex !== undefined && requestIndex !== null) {
+      return Math.max(0, requestIndex);
+    }
+
+    const page = action.page ?? 1;
+    return Math.max(0, page - 1);
+  }
 }

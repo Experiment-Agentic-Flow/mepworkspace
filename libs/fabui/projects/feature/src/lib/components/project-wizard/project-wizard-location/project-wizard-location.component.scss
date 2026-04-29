@@ -1,49 +1,66 @@
 .wizard-step-form {
   display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
+  flex-direction: row;
+  gap: 1rem;
+  @media (max-width: 768px) {
+    flex-direction: column;
+  }
 }
 
 .wizard-step-form__fieldset {
   margin: 0;
   padding: 1rem;
-  border-radius: 0.75rem;
-  border: 1px solid #e5e7eb;
-  background-color: #f9fafb;
+  width: 100%;
+  border-radius: var(--rounded-box);
+  background-color: var(--fab-color-surface-primary);
+  border: 0px solid var(--fab-color-surface-secondary);
+  @media (max-width: 768px) {
+    padding: 0.5rem;
+  }
 }
 
 .wizard-step-form__legend {
   font-weight: 600;
-  margin-bottom: 0.75rem;
+	font-size: 1.1rem;
+  width: auto;
+  padding: 0 0.5rem;
+  display: none;
 }
 
 .wizard-step-form__grid {
-  display: grid;
-  gap: 1rem;
-  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
-}
-
-.wizard-step-form__field {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
-}
+  gap: 1rem;
 
-.wizard-step-form__field--full {
-  grid-column: 1 / -1;
-}
+  & .wizard-step-form__field-group {
+    display: flex;
+    flex-direction: row;
+    gap: 1rem;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
 
-.wizard-step-form__label {
-  font-size: 0.875rem;
-  color: #4b5563;
-}
+    & .wizard-step-form__field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      width: 100%;
 
-.wizard-step-form__field > input,
-.wizard-step-form__field > textarea {
-  width: 100%;
-  padding: 0.6rem 0.75rem;
-  border-radius: 0.5rem;
-  border: 1px solid #d1d5db;
-  background-color: #ffffff;
-  resize: vertical;
+      & .wizard-step-form__label {
+        font-weight: 500;
+        font-size: 0.9rem;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        overflow: hidden;
+      }
+      & input[type="text"],
+      & select, & textarea {
+        width: 100%;
+      }
+    }
+  }
+
+  @media (max-width: 768px) {
+    flex-direction: column;
+  }
 }

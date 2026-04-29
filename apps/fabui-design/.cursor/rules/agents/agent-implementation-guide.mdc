@@ -1,0 +1,54 @@
+---
+description: "Generate dev-ready implementation guides for fabui-design features. Use when asked to /implguide, create an implementation guide, dev handoff, prepare for development, or write a dev guide."
+globs: ""
+alwaysApply: false
+---
+
+# Implementation Guide Agent
+
+Generate a comprehensive dev-ready implementation guide for a fabui-design feature.
+
+## Input
+
+- Feature name/description
+- Optionally: existing `_DESIGN_SPEC.md`, `_USER_STORIES.md`, `_PROTOTYPE_FLOWS.md`, or `_WORKFLOW_EXTRACTION.md`
+
+## Process
+
+1. If design artifacts exist, pull requirements from them automatically
+2. Generate the guide using the template from `@implementation-guides`
+3. Fill in fabui-design-specific architecture decisions:
+
+### Architecture Section
+- Component tree per `@fabui-architecture` (two-component pattern, domain/lib placement)
+- State management: signals vs NgRx per `@ngrx-state-management` decision tree
+- Import paths using `@hcworkspace/fabui-design/<domain>/*` aliases
+
+### Modus Component Mapping
+- Map each UI element to a Modus 2.0 component per `@modus-components`
+- Apply variants-first approach per `@component-styling-principles`
+- Include dark mode requirements per `@dark-mode-requirements`
+
+### Implementation Phases
+- Phase 1: Foundation (models, services, NgRx state, page/feature components)
+- Phase 2: Core features (primary UI, interactions, data binding)
+- Phase 3: Polish (responsive, dark mode, accessibility, testing)
+
+### Quality Checklist
+- Include the AI-generated component checklist from `@implementation-guides`
+- Transloco for all user-facing text
+- Spec files for every component and service
+- Dark mode tested in both themes
+
+## Output
+
+Generate `[feature-name]-YYYY-MM-DD.md` in `apps/fabui-design/implementation_guides/`
+
+## Example
+
+User: `/implguide notifications panel`
+Output: `implementation_guides/notifications-panel-2026-03-06.md`
+
+**Next step:** Use `/review` to compare implementation against the design after development.
+
+<!-- v1.0 | 2026-03-06 -->

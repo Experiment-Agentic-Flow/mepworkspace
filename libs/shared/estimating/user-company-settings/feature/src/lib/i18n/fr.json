@@ -137,5 +137,28 @@
     "holdKeys": "Maintenir les touches",
     "pressKeys": "Appuyez sur les touches"
   },
-  "takeoff": "Métré 2D"
+  "takeoff": "Métré 2D",
+  "symbolsLibrary": {
+    "editSymbols": "Modifier les symboles",
+    "editing": "Modifier",
+    "symbols": "symboles",
+    "cancel": "Annuler",
+    "saveChanges": "Enregistrer les modifications",
+    "searchPlaceholder": "Rechercher",
+    "deleteTooltip": "Supprimer",
+    "moveTo": "Passer à...",
+    "moveToCategoryEnabledTooltip": "Déplacer les classes dans une autre catégorie",
+    "moveToCategoryDisabledTooltip": "Sélectionnez une ou plusieurs classes à déplacer dans une autre catégorie",
+    "enterDescription": "Entrer une description",
+    "mergeClassesEnabledTooltip": "Fusionner les classes",
+    "mergeClassesDisabledTooltip": "Sélectionnez deux classes ou plus de la même catégorie à fusionner",
+    "mergeClasses": {
+      "title": "Fusionner les classes",
+      "description": "La fusion des classes combinera tous les symboles associés. Cette opération est irréversible.",
+      "mergedClassName": "Nom de classe combiné",
+      "other": "Autre",
+      "merge": "Fusionner",
+      "cancel": "Annuler"
+    }
+  }
 }

@@ -15,9 +15,13 @@
     <option selected value="Supply">Supply</option>
     <option value="Cable">Cable</option>
     <option value="DistributionBoard">Distribution Board</option>
-    <option value="Load">Load</option></select
-  >&nbsp;
-  <button (click)="add(addComponentType.value)">Add</button>
+    <option value="Load">Load</option></select>&nbsp;
+  <button (click)="add(addComponentType.value)"  style="margin-bottom: 5px;">Add</button><br>
+  <button (click)="navigateToBulkEdit('cable')">Bulk Edit Cables</button>&nbsp;
+  <button (click)="navigateToBulkEdit('load')">Bulk Edit Loads</button>&nbsp;
+  <button (click)="navigateToBulkEdit('supply')">Bulk Edit Supply</button>&nbsp;
+  <button (click)="navigateToBulkEdit('db')">Bulk Edit DBs</button>&nbsp;
+  <button (click)="navigateToBulkEdit('pd')">Bulk Edit Devices</button>&nbsp;
 
   @if (errorMessage()) {
     <div class="errorMsgBlock">

@@ -21,6 +21,7 @@ export interface MEPToolbarItem extends dxToolbarItem {
   tooltipText$?: Observable<string>;
   tooltipText?: string;
   tooltip?: Signal<string>;
+  tooltipTargetSelector?: string;
   templateCssClass?: string;
   items?: DropDownButtonItem[];
   id?: string;

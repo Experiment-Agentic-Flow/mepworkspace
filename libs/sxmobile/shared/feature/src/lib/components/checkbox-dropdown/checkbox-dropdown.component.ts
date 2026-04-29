@@ -54,8 +54,8 @@ get selectedItemsText() {
   }
 
   constructor(
-    private renderer: Renderer2,
-    private eRef: ElementRef
+    private readonly renderer: Renderer2,
+    private readonly eRef: ElementRef
   ) {
     this.onClickOutside();
   }

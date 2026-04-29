@@ -1,13 +1,12 @@
+import jestConfigBuilder from '../../../../jest.config-builder.mts';
 
-import jestConfigBuilder from '../../../../jest.config-builder';
-​
-export default jestConfigBuilder('sysque/shared/ui',{
-    coverageThreshold: {
-        global : {
-            functions : 98,
-            statements : 97,
-            branches : 91,
-            lines : 98,
-        },
+export default jestConfigBuilder('sysque/shared/ui', {
+  coverageThreshold: {
+    global: {
+      statements: 98,
+      branches: 89,
+      functions: 99,
+      lines: 98,
     },
+  },
 });

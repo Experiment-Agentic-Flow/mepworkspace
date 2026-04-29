@@ -1,4 +1,4 @@
-import { Inject, Injectable, signal, Signal } from '@angular/core';
+import { inject, Injectable, signal, Signal } from '@angular/core';
 import { TAKEOFF_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
 import { TakeoffAnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { TakeoffOrchestratorApi, TakeoffOrchestratorEvents } from '@hcworkspace/takeoff/orchestrator/api';
@@ -6,7 +6,6 @@ import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { createSignalRHub, stopSignalRHub } from 'ngrx-signalr-core';
 import { map } from 'rxjs';
-import * as TakeoffOrchestratorActions from '../+state/takeoff-orchestrator.actions';
 import { TakeoffOrchestratorFacade } from '../+state/takeoff-orchestrator.facade';
 import { TakeoffOrchestratorPartialState } from '../+state/takeoff-orchestrator.reducer';
 import { takeoffOrchestratorQuery } from '../+state/takeoff-orchestrator.selectors';
@@ -21,14 +20,11 @@ import { takeoffOrchestratorQuery } from '../+state/takeoff-orchestrator.selecto
 })
 export class TakeoffOrchestratorApiService implements TakeoffOrchestratorApi {
   transactionIdSignal: Signal<string>;
-  readonly isChangeScaleInProgress = this.takeoffOrchestratorFacade.isChangeScaleInProgress;
 
-  constructor(
-    @Inject(TAKEOFF_SAGA_HUB_HOST_URI_BASE) private takeoffSagaHub: { url: string; hubName: string },
-    private store: Store<TakeoffOrchestratorPartialState>,
-    private takeoffOrchestratorFacade: TakeoffOrchestratorFacade,
-    private actions$: Actions
-  ) {}
+  private takeoffSagaHub = inject(TAKEOFF_SAGA_HUB_HOST_URI_BASE) as { url: string; hubName: string };
+  private store = inject(Store) as Store<TakeoffOrchestratorPartialState>;
+  private takeoffOrchestratorFacade = inject(TakeoffOrchestratorFacade);
+  private actions$ = inject(Actions);
 
   linkSuccessResult$ = this.store.select(takeoffOrchestratorQuery.getLinkSuccessResult);
   isDeleteTakeoffSuccessfully$ = this.store.select(takeoffOrchestratorQuery.getDeleteTakeoffSuccessResult);
@@ -36,12 +32,6 @@ export class TakeoffOrchestratorApiService implements TakeoffOrchestratorApi {
   linkErrorInformation$ = this.takeoffOrchestratorFacade.linkErrorInformation$.pipe(map(() => {}));
   unlinkErrorInformation$ = this.takeoffOrchestratorFacade.unlinkErrorInformation$.pipe(map(() => {}));
   isUnlinkedSuccessfully$ = this.store.select(takeoffOrchestratorQuery.getUnlinkSuccessResult);
-  updateTakeoffByScaleChangeSuccess$ = this.actions$.pipe(
-    ofType(TakeoffOrchestratorActions.updateTakeoffByScaleChangeSuccess),
-    map((action) => ({
-      drawingId: action.updateInformation.drawingId,
-    }))
-  );
   updateTakeoffSuccess$ = this.actions$.pipe(
     ofType(TakeoffOrchestratorEvents.updateTakeoffSuccess),
     map((action) => ({ estimateLineItemIds: action.estimateLineItemIds }))

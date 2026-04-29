@@ -8,7 +8,7 @@ describe('ModusWcSidePanelComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ModusWcSidePanelComponent]
+      imports: [ModusWcSidePanelComponent],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ModusWcSidePanelComponent);

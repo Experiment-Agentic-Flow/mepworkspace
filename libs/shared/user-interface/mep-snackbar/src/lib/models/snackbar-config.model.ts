@@ -3,7 +3,9 @@ export interface SnackbarConfig {
   content: string;
   type: 'snack-info' | 'snack-success' | 'snack-warning';
   icon?: string;
-  okBtnText?: string,
-  cancelBtnText?: string
+  okBtnText?: string;
+  onOk?: () => void;
+  cancelBtnText?: string;
+  onCancel?: () => void;
   showCloseBtn?: boolean;
 }

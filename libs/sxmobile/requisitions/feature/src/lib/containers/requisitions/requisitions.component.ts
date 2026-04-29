@@ -13,7 +13,7 @@ import { ProcurementProject, requisitionTabsConst, allProjectConst} from '@hcwor
   standalone: false,
 })
 export class RequisitionsComponent implements OnDestroy, OnInit {
-  private unsubscribe$ = new Subject<void>();
+  private readonly unsubscribe$ = new Subject<void>();
   protected readonly RequisitionStatuses = RequisitionStatuses;
   showSpinner: boolean;
   showSmallSpinner: boolean;
@@ -54,9 +54,9 @@ export class RequisitionsComponent implements OnDestroy, OnInit {
   windowRef = window;
 
   constructor(
-    private requisitionsFacade: SxmobileRequisitionsFacade,
-    private projectFacade: SxmobileProjectsFacade,
-    private router: Router
+    private readonly requisitionsFacade: SxmobileRequisitionsFacade,
+    private readonly projectFacade: SxmobileProjectsFacade,
+    private readonly router: Router
   ) {
   }
 

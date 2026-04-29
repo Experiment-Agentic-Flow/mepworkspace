@@ -1,0 +1,85 @@
+<div class="filter-panel-content">
+  @if (config().showActiveFiltersBar !== false) {
+    <fabui-active-filters-bar [activeChips]="activeChips()" (chipRemoved)="chipRemoved.emit($event)" (clearAll)="clearAll.emit()">
+    </fabui-active-filters-bar>
+  }
+
+  @if (config().showMainSearch !== false) {
+    <div class="main-search">
+      <modus-wc-text-input
+        [placeholder]="config().mainSearchPlaceholder || 'Search filters'"
+        [value]="localSearchTerm()"
+        (inputChange)="onSearchTermChanged($any($event).target?.value ?? '')"
+        [includeSearch]="true"
+        [includeClear]="true"
+        size="md"
+      >
+      </modus-wc-text-input>
+    </div>
+  }
+
+  <div class="filter-sections">
+    @for (section of renderedSections(); track section.id) {
+      @switch (section.sectionType) {
+        @case ('range') {
+          <fabui-filter-range-section
+            [title]="section.title"
+            [rangeMin]="section.rangeMin ?? 0"
+            [rangeMax]="section.rangeMax ?? 100"
+            [currentMin]="section.currentMin ?? null"
+            [currentMax]="section.currentMax ?? null"
+            [unit]="section.rangeUnit ?? ''"
+            [step]="section.rangeStep ?? 1"
+            [mode]="section.rangeMode ?? 'simple'"
+            [expanded]="section.expanded ?? false"
+            (rangeChanged)="onRangeChanged(section.id, $event)"
+            (clearRange)="onRangeCleared(section.id)"
+          >
+          </fabui-filter-range-section>
+        }
+        @case ('date') {
+          <fabui-filter-date-section
+            [title]="section.title"
+            [dateFrom]="section.dateFrom || null"
+            [dateTo]="section.dateTo || null"
+            [dateFormat]="section.dateFormat || null"
+            [dateFromLabel]="section.dateFromLabel ?? ''"
+            [dateToLabel]="section.dateToLabel ?? ''"
+            [expanded]="section.expanded ?? false"
+            (dateChanged)="onDateChanged(section.id, $event)"
+            (clearDate)="onDateCleared(section.id)"
+          >
+          </fabui-filter-date-section>
+        }
+        @case ('chips') {
+          <fabui-filter-chips-section
+            [title]="section.title"
+            [options]="section.options"
+            [selectedValues]="section.selectedValues"
+            [showSearch]="section.showSearch ?? section.options.length > 8"
+            [expanded]="section.expanded ?? false"
+            [mode]="section.chipsMode ?? 'multi'"
+            [allowDeselect]="section.chipsAllowDeselect ?? true"
+            (selectionChanged)="onSelectionChanged(section.id, $event)"
+            (selectAll)="onSelectAll(section.id, true)"
+            (deselectAll)="onSelectAll(section.id, false)"
+          >
+          </fabui-filter-chips-section>
+        }
+        @default {
+          <fabui-filter-section
+            [title]="section.title"
+            [options]="section.options"
+            [selectedValues]="section.selectedValues"
+            [showSearch]="section.showSearch ?? section.options.length > 8"
+            [expanded]="section.expanded ?? false"
+            (selectionChanged)="onSelectionChanged(section.id, $event)"
+            (selectAll)="onSelectAll(section.id, true)"
+            (deselectAll)="onSelectAll(section.id, false)"
+          >
+          </fabui-filter-section>
+        }
+      }
+    }
+  </div>
+</div>

@@ -16,7 +16,7 @@
   </select>
   <button (click)="createJob()">Create job</button>
 
-  <dialog #jsonLegacyDrawingsDialog>
+  <dialog #jsonLegacyDrawingsDialog closedBy="any">
     <button type="button" (click)="jsonLegacyDrawingsDialog.close()">X</button>
     @if (getLegacyDrawingsRequest(); as req) {
       @if (req.status === 'success') {
@@ -66,7 +66,7 @@
   <h5>Jobs</h5>
   <button (click)="showJobsDialog()">Get jobs</button>
 
-  <dialog #jsonJobsDialog>
+  <dialog #jsonJobsDialog closedBy="any">
     <button type="button" (click)="jsonJobsDialog.close()">X</button>
     <lcs-paginated-request [initialRequest]="jobsInitialRequest"></lcs-paginated-request>
   </dialog>
@@ -74,7 +74,7 @@
   <h5>Models</h5>
   <button (click)="showModelsDialog()">Get Models</button>
 
-  <dialog #jsonModelsDialog>
+  <dialog #jsonModelsDialog closedBy="any">
     <button type="button" (click)="jsonModelsDialog.close()">X</button>
     <lcs-paginated-request [initialRequest]="modelsInitialRequest"></lcs-paginated-request>
   </dialog>
@@ -84,7 +84,7 @@
     Get Measurements for selected JobId
   </button>
 
-  <dialog #jsonMeasurementsDialog>
+  <dialog #jsonMeasurementsDialog closedBy="any">
     <button type="button" (click)="jsonMeasurementsDialog.close()">X</button>
     @if (getMeasurementsRequest(); as req) {
       @if (req.status === 'success') {
@@ -102,10 +102,14 @@
   <input type="text" [(ngModel)]="modelId" placeholder="Model ID" name="modelId" autocomplete="on" />
   <button (click)="showTakeoffItemsDialog()">Get Takeoff Items</button>
 
-  <dialog #jsonTakeoffItemsDialog>
+  <dialog #jsonTakeoffItemsDialog closedBy="any">
     <button type="button" (click)="jsonTakeoffItemsDialog.close()">X</button>
     <lcs-paginated-request [initialRequest]="takeoffItemsInitialRequest"></lcs-paginated-request>
   </dialog>
+
+  <hr />
+
+  <lcs-customer-data />
 </aside>
 
 <main>
@@ -124,6 +128,8 @@
         }
       </select>
     </label>
+
+    <lcs-navigation-dropdown style="float: right" />
   </header>
 
   @if (lcMessageProtocol() === 'SignalR' && messageApi.signalrApi.error()) {

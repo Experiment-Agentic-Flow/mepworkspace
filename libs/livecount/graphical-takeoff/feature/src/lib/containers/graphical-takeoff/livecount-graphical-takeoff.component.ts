@@ -1,4 +1,4 @@
-import { Component, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, Signal } from '@angular/core';
 import { LiveCountMessageApi } from '@hcworkspace/livecount/message/api';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
@@ -7,6 +7,8 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@jsverse/transloco';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { FeatureFlags } from '../../../../../livecount-graphical-flags';
 
 @Component({
   selector: 'mep-lc-graphical-takeoff',
@@ -17,6 +19,7 @@ import { takeUntil } from 'rxjs/operators';
 export class LiveCountGraphicalTakeoffComponent implements OnDestroy {
   readonly unsubscribe = new Subject<void>();
   readonly isDrawingCompareAlignmentInProgress = this.drawingCompareApi.isAlignmentInProgress;
+  readonly newManualDrawingAlignmentEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_LC_2DCanvas_ManualDrawingAlignment);
   isSpinnerVisible: boolean;
 
   constructor(
@@ -25,7 +28,8 @@ export class LiveCountGraphicalTakeoffComponent implements OnDestroy {
     private livecountMessageApi: LiveCountMessageApi,
     private navigationFacade: NavigationFacade,
     private toastService: MepToastService,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private featureFlagsApi: FeatureFlagsApi
   ) {
     this.annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$
       .pipe(takeUntil(this.unsubscribe))

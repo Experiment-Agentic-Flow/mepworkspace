@@ -354,21 +354,21 @@ namespace hcui_e2e.Steps.SummarySteps
     [Then(@"the correct Summary grid data and footer Price shown after editing net price for a count based trade service item")]
     public void ThenTheSummaryItemDetailsAfterEditingNetPriceForACountBasedTradeServiceItem()
     {
-      _assertHelper.AssertHelper_SummaryGrid(EditNetPrice, 0);
+      _assertHelper.AssertHelper_SummaryGrid(EditNetPrice, 0, true);
       _summaryHelper.VerifySummaryFooterPriceAndLabor(EditNetPrice.TotalLabor, EditNetPrice.TotalPriceInFooter, false);
     }
 
     [Then(@"the correct Summary grid data and footer Price shown after editing discount multiplier for a count based trade service item")]
     public void ThenTheSummaryItemDetailsAfterEditingDiscountMultiplierForACountBasedTradeServiceItem()
     {
-      _assertHelper.AssertHelper_SummaryGrid(EditDiscountMultiplier, 0);
+      _assertHelper.AssertHelper_SummaryGrid(EditDiscountMultiplier, 0, true);
       _summaryHelper.VerifySummaryFooterPriceAndLabor(EditDiscountMultiplier.TotalLabor, EditDiscountMultiplier.TotalPriceInFooter, false);
     }
 
     [Then(@"the correct Summary grid data and footer labor shown after editing labor for a count based trade service item")]
     public void ThenTheSummaryItemDetailsAfterEditingLaborForACountBasedTradeServiceItem()
     {
-      _assertHelper.AssertHelper_SummaryGrid(EditLabor, 0);
+      _assertHelper.AssertHelper_SummaryGrid(EditLabor, 0, true);
       _summaryHelper.VerifySummaryFooterPriceAndLabor(EditLabor.TotalLabor, EditLabor.TotalPriceInFooter, false);
     }
 

@@ -1,8 +1,15 @@
 import { createAction, props } from '@ngrx/store';
 import { FileProcessingState } from './file-processing.reducer';
-import { FileProcessingEntity } from '@hcworkspace/building-materials/file-processing/model';
-
-export const fileProcessingInit = createAction('[FileProcessing Page] Init');
+import {
+  FileProcessingEntity,
+  FileJob,
+  Manufacturer,
+  FileMetadata,
+  TargetField,
+  FileMapping,
+  MappingField,
+  FileCalculation,
+} from '@hcworkspace/building-materials/file-processing/model';
 
 export const updateFileProcessingState = createAction(
   '[FileProcessing Page] Update State',
@@ -16,5 +23,155 @@ export const loadFileProcessingSuccess = createAction(
 );
 export const loadFileProcessingFailure = createAction(
   '[FileProcessing Page] Load FileProcessing Failure',
+  props<{ error: string }>()
+);
+
+export const uploadFile = createAction(
+  '[FileProcessing Page] Upload File',
+  props<{ file: File; metadata: FileMetadata }>()
+);
+export const uploadFileSuccess = createAction(
+  '[FileProcessing Page] Upload File Success',
+  props<{ response: FileJob }>()
+);
+export const uploadFileFailure = createAction('[FileProcessing Page] Upload File Failure', props<{ error: string }>());
+export const cancelUpload = createAction('[FileProcessing Page] Cancel Upload');
+
+export const deleteFile = createAction('[FileProcessing Page] Delete File', props<{ id: string }>());
+export const deleteFileSuccess = createAction('[FileProcessing Page] Delete File Success');
+export const deleteFileFailure = createAction('[FileProcessing Page] Delete File Failure', props<{ error: string }>());
+
+export const loadManufacturers = createAction('[FileProcessing Page] Load Manufacturers');
+export const loadManufacturersSuccess = createAction(
+  '[FileProcessing Page] Load Manufacturers Success',
+  props<{ manufacturers: Manufacturer[] }>()
+);
+export const loadManufacturersFailure = createAction(
+  '[FileProcessing Page] Load Manufacturers Failure',
+  props<{ error: string }>()
+);
+
+export const saveFileMetadata = createAction(
+  '[FileProcessing Page] Save File Metadata',
+  props<{ fileId: string; metadata: FileMetadata }>()
+);
+export const saveFileMetadataSuccess = createAction(
+  '[FileProcessing Page] Save File Metadata Success',
+  props<{ response: FileJob }>()
+);
+export const saveFileMetadataFailure = createAction(
+  '[FileProcessing Page] Save File Metadata Failure',
+  props<{ error: string }>()
+);
+
+export const getFiles = createAction('[FileProcessing Page] Get Files');
+export const getFilesSuccess = createAction('[FileProcessing Page] Get Files Success', props<{ files: FileJob[] }>());
+export const getFilesFailure = createAction('[FileProcessing Page] Get Files Failure', props<{ error: string }>());
+
+export const getFile = createAction('[FileProcessing Page] Get File', props<{ fileId: string }>());
+export const getFileSuccess = createAction('[FileProcessing Page] Get File Success', props<{ file: FileJob }>());
+export const getFileFailure = createAction('[FileProcessing Page] Get File Failure', props<{ error: string }>());
+
+export const getTargetFields = createAction('[FileProcessing Mapping Step Page] Get Target Fields');
+export const getTargetFieldsSuccess = createAction(
+  '[FileProcessing Mapping Step Page] Get Target Fields Success',
+  props<{ targetFields: TargetField[] }>()
+);
+export const getTargetFieldsFailure = createAction(
+  '[FileProcessing Mapping Step Page] Get Target Fields Failure',
+  props<{ error: string }>()
+);
+
+export const getFileMapping = createAction(
+  '[FileProcessing Mapping Step Page] Get File Mapping',
+  props<{ fileId: string }>()
+);
+export const getFileMappingSuccess = createAction(
+  '[FileProcessing Mapping Step Page] Get File Mapping Success',
+  props<{ fileMapping: FileMapping }>()
+);
+export const getFileMappingFailure = createAction(
+  '[FileProcessing Mapping Step Page] Get File Mapping Failure',
+  props<{ error: string }>()
+);
+
+export const clearFileMapping = createAction('[FileProcessing Mapping Step Page] Clear File Mapping');
+
+export const updateMappingRow = createAction(
+  '[FileProcessing Mapping Step Page] Update Mapping Row',
+  props<{ index: number; changes: Partial<MappingField> }>()
+);
+
+export const saveFileMapping = createAction(
+  '[FileProcessing Mapping Step Page] Save File Mapping',
+  props<{ fileMapping: FileMapping }>()
+);
+export const saveFileMappingSuccess = createAction(
+  '[FileProcessing Mapping Step Page] Save File Mapping Success',
+  props<{ fileMapping: FileMapping }>()
+);
+export const saveFileMappingFailure = createAction(
+  '[FileProcessing Mapping Step Page] Save File Mapping Failure',
+  props<{ error: string }>()
+);
+
+export const saveAndConfirmFileMapping = createAction(
+  '[FileProcessing Mapping Step Page] Save And Confirm File Mapping',
+  props<{ fileMapping: FileMapping }>()
+);
+export const confirmSaveFileMappingSuccess = createAction(
+  '[FileProcessing Mapping Step Page] Confirm Save File Mapping Success'
+);
+export const confirmSaveFileMappingFailure = createAction(
+  '[FileProcessing Mapping Step Page] Confirm Save File Mapping Failure',
+  props<{ error: string }>()
+);
+
+export const getCalculations = createAction(
+  '[FileProcessing Calculations Step Page] Get Calculations',
+  props<{ fileId: string }>()
+);
+export const getCalculationsSuccess = createAction(
+  '[FileProcessing Calculations Step Page] Get Calculations Success',
+  props<{ calculations: FileCalculation[] }>()
+);
+export const getCalculationsFailure = createAction(
+  '[FileProcessing Calculations Step Page] Get Calculations Failure',
+  props<{ error: string }>()
+);
+
+export const confirmCalculations = createAction(
+  '[FileProcessing Calculations Step Page] Confirm Calculations',
+  props<{ fileId: string }>()
+);
+export const confirmCalculationsSuccess = createAction(
+  '[FileProcessing Calculations Step Page] Confirm Calculations Success'
+);
+export const confirmCalculationsFailure = createAction(
+  '[FileProcessing Calculations Step Page] Confirm Calculations Failure',
+  props<{ error: string }>()
+);
+
+export const confirmTransformation = createAction(
+  '[FileProcessing Transformation Step Page] Confirm Transformation',
+  props<{ fileId: string }>()
+);
+export const confirmTransformationSuccess = createAction(
+  '[FileProcessing Transformation Step Page] Confirm Transformation Success'
+);
+export const confirmTransformationFailure = createAction(
+  '[FileProcessing Transformation Step Page] Confirm Transformation Failure',
+  props<{ error: string }>()
+);
+
+export const downloadTransformationErrorReport = createAction(
+  '[FileProcessing Transformation Step Page] Download Transformation Error Report',
+  props<{ fileId: string }>()
+);
+export const downloadTransformationErrorReportSuccess = createAction(
+  '[FileProcessing Transformation Step Page] Download Transformation Error Report Success'
+);
+export const downloadTransformationErrorReportFailure = createAction(
+  '[FileProcessing Transformation Step Page] Download Transformation Error Report Failure',
   props<{ error: string }>()
 );

@@ -1,0 +1,44 @@
+<div class="file-processing-dashboard-container">
+  <div class="file-processing-dashboard-header">
+    <h2 class="file-processing-dashboard-title">File Processing</h2>
+    @if (files()?.length) {
+      <div class="button-container">
+        <modus-wc-button
+          color="tertiary"
+          id="expand-all-btn"
+          custom-class="mr-4"
+          variant="outlined"
+          (click)="allExpanded() ? collapseAll() : expandAll()"
+        >
+          <modus-wc-icon [name]="allExpanded() ? 'collapse' : 'expand'" size="xs"></modus-wc-icon>
+          {{ allExpanded() ? 'Collapse all' : 'Expand all' }}</modus-wc-button
+        >
+        <modus-wc-button id="open-modal-btn" (click)="openModal()">
+          <modus-wc-icon name="upload" size="xs"></modus-wc-icon>Upload file</modus-wc-button
+        >
+      </div>
+    }
+  </div>
+  <div [mepSpinner]="!files()" mepSpinnerSize="large">
+    @if (files()) {
+      @if (files().length) {
+        <mep-file-processing-dashboard-grid [files]="files()!"></mep-file-processing-dashboard-grid>
+      } @else {
+        <mep-empty-file-processing-screen (uploadClicked)="openModal()"></mep-empty-file-processing-screen>
+      }
+    }
+  </div>
+  <mep-upload-file-modal></mep-upload-file-modal>
+</div>
+
+@if (toastService.isVisible()) {
+  <modus-wc-toast position="bottom-center" custom-class="bm-toast" [delay]="toastService.DISMISS_DELAY">
+    <modus-wc-alert
+      [alertTitle]="toastService.toast()?.message"
+      custom-class="bm-alert"
+      [variant]="toastService.toast()?.type"
+      dismissible="true"
+      (dismissClick)="toastService.dismiss()"
+    ></modus-wc-alert>
+  </modus-wc-toast>
+}

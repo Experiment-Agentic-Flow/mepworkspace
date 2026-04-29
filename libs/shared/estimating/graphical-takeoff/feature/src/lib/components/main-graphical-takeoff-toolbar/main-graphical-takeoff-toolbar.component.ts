@@ -1,4 +1,4 @@
-import { Component, computed, EventEmitter, input, OnDestroy, Output, ViewChild } from '@angular/core';
+import { Component, computed, ElementRef, EventEmitter, input, OnDestroy, Output, ViewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { LayerSelectorComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
@@ -26,6 +26,8 @@ export class MainGraphicalTakeoffToolbarComponent implements OnDestroy {
   @ViewChild('styleSelector') styleSelector: StyleSelectorComponent;
   @ViewChild('layerSelector') layerSelector: LayerSelectorComponent;
 
+  readonly isSearchTextVisible = this.sharedGraphicalTakeoffFacade.isSearchTextVisible;
+
   readonly activeDrawing = input<Drawing>(undefined);
   readonly availableScales = input<Scale[]>(undefined);
   readonly isScaleSelectorDisabled = input(false);
@@ -40,6 +42,7 @@ export class MainGraphicalTakeoffToolbarComponent implements OnDestroy {
   readonly takeoffEditingDisabled = this.sharedGraphicalTakeoffFacade.takeoffEditingDisabled;
 
   readonly enableAutoCountTool = this.featureFlagsApi.getFlagStatus('TruEst_LC_AutoCount');
+  readonly enableTextSearchTool = this.featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_TextSearch');
 
   readonly workspacesButtonsDataSource = [
     this.toolbarButtonsConfig.rectangularWorkspace,
@@ -80,13 +83,18 @@ export class MainGraphicalTakeoffToolbarComponent implements OnDestroy {
     this.toolbarButtonsConfig.image,
   ];
 
-  readonly modeButtonsDataSource = [
-    this.toolbarButtonsConfig.legend,
-    this.toolbarButtonsConfig.toggleAnnotations,
-    this.toolbarButtonsConfig.pointText,
-    this.toolbarButtonsConfig.crosshair,
-    this.toolbarButtonsConfig.polar,
-  ];
+  readonly modeButtonsDataSource = computed(() => {
+    const data: ToolbarButtonData[] = [];
+    data.push(this.toolbarButtonsConfig.legend);
+    data.push(this.toolbarButtonsConfig.toggleAnnotations);
+    data.push(this.toolbarButtonsConfig.pointText);
+    if (this.enableTextSearchTool()) {
+      data.push(this.toolbarButtonsConfig.searchText);
+    }
+    data.push(this.toolbarButtonsConfig.crosshair);
+    data.push(this.toolbarButtonsConfig.polar);
+    return data;
+  });
 
   readonly drawingUtilitySettingsDataSource = [
     this.toolbarButtonsConfig.measurementSummary,
@@ -108,7 +116,8 @@ export class MainGraphicalTakeoffToolbarComponent implements OnDestroy {
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures,
     private toolbarButtonsConfig: ToolbarButtonsConfig,
-    protected stateService: StateService
+    protected stateService: StateService,
+    private elementRef: ElementRef
   ) {
     this.sharedGraphicalTakeoffFacade.openLayerSelector$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.openLayerSelector();
@@ -120,6 +129,11 @@ export class MainGraphicalTakeoffToolbarComponent implements OnDestroy {
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
+  }
+
+  getSearchTextButtonRect(): DOMRect | null {
+    const btn = this.elementRef.nativeElement.querySelector('[data-test-id="canvasToolSearchText"]');
+    return btn ? (btn as HTMLElement).getBoundingClientRect() : null;
   }
 
   onScaleChanged($event: { newScale: Scale; previousScale: Scale }) {

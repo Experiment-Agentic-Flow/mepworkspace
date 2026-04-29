@@ -4,7 +4,8 @@
     "takeoffDesignation": "Takeoff Designation",
     "priceColumnCaption": "Price per Unit",
     "laborColumnCaption": "Labour per Unit",
-    "assemblyDescriptionNotUnique": "Assembly Description must be unique"
+    "assemblyDescriptionNotUnique": "Assembly Description must be unique",
+    "key": "Key"
   },
   "editAssemblyPanel": {
     "editAssembly": "Edit Takeoff Assembly",
@@ -24,7 +25,8 @@
       "base": "Base",
       "howMany": "How Many",
       "howOften": "How Often",
-      "quantity": "Quantity"
+      "quantity": "Quantity",
+      "price": "Price"
     },
     "gridColumnTooltips": {
       "base": "Which takeoff value (Length or Count) will the \"Quantity\" calculation be based on for each item",
@@ -45,5 +47,17 @@
     "title": "Add Item to Assembly",
     "add": "Add",
     "assemblyAddItemSuccess": "Successfully added item to the assembly"
+  },
+  "baseAssemblyStage": {
+    "parallelRuns": "Parallel Runs"
+  },
+  "specializedTakeoffPanel": {
+    "accessoriesTitle": "Accessories",
+    "add": "Add",
+    "footerLabor": "Labour (Hrs)",
+    "footerMaterial": "Material",
+    "includedItems": "Included Items",
+    "panelTitle": "Takeoff Specialized Assembly",
+    "workBreakdownTitle": "Work Breakdowns"
   }
 }

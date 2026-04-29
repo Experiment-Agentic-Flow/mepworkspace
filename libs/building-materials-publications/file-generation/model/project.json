@@ -1,0 +1,24 @@
+{
+  "name": "building-materials-publications-file-generation-model",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/building-materials-publications/file-generation/model/src",
+  "prefix": "mep",
+  "projectType": "library",
+  "tags": ["scope:=building-materials-publications", "type:model"],
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/building-materials-publications/file-generation/model/**/*.ts",
+          "libs/building-materials-publications/file-generation/model/**/*.html"
+        ]
+      }
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  }
+}

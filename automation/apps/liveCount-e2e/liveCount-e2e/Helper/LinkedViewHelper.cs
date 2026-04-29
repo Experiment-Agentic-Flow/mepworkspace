@@ -62,7 +62,6 @@ namespace liveCount_e2e.Helper
       _canvasDrawingDropdownPage.ClickDrawingDropdown();
       _canvasDrawingDropdownPage.ClickCanvasDrawingByIndex(1);
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      _canvasSnackbarPage.ClickSnackbarNextButton();
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(linkedView2);
     }
 
@@ -72,7 +71,6 @@ namespace liveCount_e2e.Helper
       PointCoords[] linkedView2 = { new(200, 200) };
 
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("LinkedView", linkedView1);
-      _canvasSnackbarPage.ClickSnackbarNextButton();
       _canvasLeftHandNavigationToolbarPage.ClickFitToWindowButton();
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(linkedView2);
     }

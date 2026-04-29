@@ -1,11 +1,22 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy, OnInit, signal, HostListener, computed } from '@angular/core';
-import { Router, RouterModule } from '@angular/router';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import {
+  Component,
+  inject,
+  OnDestroy,
+  OnInit,
+  signal,
+  HostListener,
+  computed,
+  ElementRef,
+  ViewChild,
+} from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, NavigationEnd, Router, RouterModule } from '@angular/router';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { filter, map, Subject } from 'rxjs';
+import { LayoutMenuFacade } from '../+state/layout-menu.facade';
 import { NavigationStateService } from '../module-services/navigation-state.service';
-import { Subject } from 'rxjs';
 
 // Modus 2.0 Components
 import {
@@ -42,10 +53,16 @@ interface MenuItem {
     ModusWcIconComponent,
   ],
   templateUrl: './fabui-layout.component.html',
-  styleUrls: ['./fabui-layout.component.scss']
+  styleUrls: ['./fabui-layout.component.scss'],
 })
 export class FabuiLayoutComponent implements OnInit, OnDestroy {
   private destroy$ = new Subject<void>();
+
+  /** modus-wc-navbar host — used to locate the notifications bell + panel (may be inside shadow roots). */
+  @ViewChild('fabNavbar', { read: ElementRef }) private navbarRef?: ElementRef<HTMLElement>;
+
+  /** Tracks Modus notifications dropdown open state for resize re-positioning. */
+  notificationsMenuOpen = signal(false);
 
   // Responsive state - mobile (≤768px) uses overlay, desktop uses push
   isMobileView = signal(false);
@@ -54,15 +71,17 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
   sideNavExpanded = signal(false);
   userName = signal('');
   userInitials = signal('');
-  
+
   // Separate top and bottom menu items
   topMenuItems = signal<MenuItem[]>([]);
   bottomMenuItems = signal<MenuItem[]>([]);
-  
+
   // Flattened menu items (all items at same level, no nesting)
   flattenedTopMenuItems = computed(() => this.flattenMenuItems(this.topMenuItems()));
   flattenedBottomMenuItems = computed(() => this.flattenMenuItems(this.bottomMenuItems()));
-  
+
+  readonly layoutMenuFacade = inject(LayoutMenuFacade);
+
   // Profile dropdown state (kept for compatibility)
   showProfileDropdown = signal(false);
 
@@ -70,82 +89,97 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
   userCard = computed(() => ({
     name: this.userName(),
     email: '',
-    avatarSrc: undefined
+    avatarSrc: undefined,
   }));
 
   navbarVisibility = {
     mainMenu: true,
     user: true,
     apps: false,
-    notifications: false,
+    notifications: true,
     search: false,
     searchInput: false,
     help: false,
-    ai: false
+    ai: false,
   };
 
   constructor(
     private navigationFacade: NavigationFacade,
     private authFacade: MepAuthenticateFacade,
     private navStateService: NavigationStateService,
-    private router: Router
+    private router: Router,
+    private activatedRoute: ActivatedRoute
   ) {
+    toSignal(
+      this.router.events.pipe(
+        filter((event: any) => event instanceof NavigationEnd),
+        map(() => {
+          setTimeout(() => {
+            const child = this.activatedRoute.firstChild;
+            const isSidebarShown = child?.snapshot.data['isSidebarShown'];
+            this.layoutMenuFacade.setLayoutMenuVisibility(isSidebarShown);
+          });
+        })
+      )
+    );
     // Subscribe to user name
-    this.authFacade.userName$
-      .pipe(takeUntilDestroyed())
-      .subscribe(name => {
-        this.userName.set(name || 'User');
-        // Generate initials from name
-        const initials = name
-          ? name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2)
-          : 'U';
-        this.userInitials.set(initials);
-      });
+    this.authFacade.userName$.pipe(takeUntilDestroyed()).subscribe((name) => {
+      this.userName.set(name || 'User');
+      // Generate initials from name
+      const initials = name
+        ? name
+            .split(' ')
+            .map((n) => n[0])
+            .join('')
+            .toUpperCase()
+            .slice(0, 2)
+        : 'U';
+      this.userInitials.set(initials);
+    });
 
     // Subscribe to sidebar expanded state
-    this.navigationFacade.isSidebarExpanded$
-      .pipe(takeUntilDestroyed())
-      .subscribe(expanded => {
-        this.sideNavExpanded.set(expanded);
-      });
+    this.navigationFacade.isSidebarExpanded$.pipe(takeUntilDestroyed()).subscribe((expanded) => {
+      this.sideNavExpanded.set(expanded);
+    });
 
     // Subscribe to menu options - now separate top and bottom menus
-    this.navStateService.menuOptions$
-      .pipe(takeUntilDestroyed())
-      .subscribe(menuOptions => {
-        // Transform menu format for side navigation with sub-menus
-        const transformMenuItem = (item: any): MenuItem => ({
-            id: item.id,
-            label: item.text,
-            href: item.items && item.items.length > 0 ? '#' : (item.link || '#'),
-          icon: this.getModusIconName(item.icon),
-          items: item.items && item.items.length > 0
+    this.navStateService.menuOptions$.pipe(takeUntilDestroyed()).subscribe((menuOptions) => {
+      // Transform menu format for side navigation with sub-menus
+      const transformMenuItem = (item: any): MenuItem => ({
+        id: item.id,
+        label: item.text,
+        href: item.items && item.items.length > 0 ? '#' : item.link || '#',
+        icon: this.getModusIconName(item.icon),
+        items:
+          item.items && item.items.length > 0
             ? item.items.map((subItem: any) => transformMenuItem(subItem))
-            : undefined
-        });
-
-        const topItems = menuOptions.menuTop.map(transformMenuItem);
-        const bottomItems = menuOptions.menuBottom.map(transformMenuItem);
-        
-        this.topMenuItems.set(topItems);
-        this.bottomMenuItems.set(bottomItems);
+            : undefined,
       });
-      
+
+      const topItems = menuOptions.menuTop.map(transformMenuItem);
+      const bottomItems = menuOptions.menuBottom.map(transformMenuItem);
+
+      this.topMenuItems.set(topItems);
+      this.bottomMenuItems.set(bottomItems);
+    });
   }
 
   ngOnInit(): void {
     // Check initial screen size and set mobile view
     this.checkScreenSize();
   }
-  
+
   /**
    * Listen for window resize events to detect mobile/desktop transitions
    */
   @HostListener('window:resize')
   onResize(): void {
     this.checkScreenSize();
+    if (this.notificationsMenuOpen()) {
+      this.scheduleAlignNotificationsDropdown();
+    }
   }
-  
+
   /**
    * Check screen size for mobile/desktop mode
    * Mobile (≤768px): overlay mode, auto-collapse when entering
@@ -154,9 +188,9 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
   private checkScreenSize(): void {
     const wasMobile = this.isMobileView();
     const width = window.innerWidth;
-    
+
     this.isMobileView.set(width <= 768);
-    
+
     // Auto-collapse only when switching TO mobile view (to hide the overlay)
     if (!wasMobile && this.isMobileView()) {
       this.sideNavExpanded.set(false);
@@ -171,6 +205,109 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
   }
 
   /**
+   * Modus anchors `.notifications` with a fixed `right` offset meant for a dense Trimble toolbar.
+   * That does not match Corsa (bell + profile), so we re-anchor with `position: fixed` to the bell.
+   */
+  onNotificationsMenuOpenChange(event: Event): void {
+    const open = (event as CustomEvent<boolean>).detail;
+    this.notificationsMenuOpen.set(open);
+    if (open) {
+      this.scheduleAlignNotificationsDropdown();
+    } else {
+      this.clearNotificationsDropdownPosition();
+    }
+  }
+
+  private scheduleAlignNotificationsDropdown(): void {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => this.alignNotificationsDropdownToBell());
+    });
+  }
+
+  private alignNotificationsDropdownToBell(): void {
+    if (!this.notificationsMenuOpen()) {
+      return;
+    }
+
+    const bell =
+      this.findInNavbar('modus-wc-button[aria-label="Notifications"]') ??
+      this.findInNavbar('button[aria-label="Notifications"]');
+    const panel = this.findInNavbar('.notifications');
+
+    if (!bell || !panel || !(panel instanceof HTMLElement)) {
+      return;
+    }
+
+    const bellRect = bell.getBoundingClientRect();
+    const panelEl = panel;
+    const panelWidth = panelEl.getBoundingClientRect().width || panelEl.offsetWidth;
+    const margin = 4;
+    const viewportPad = 8;
+
+    // Align panel right edge with bell right edge (dropdown under trigger).
+    let left = bellRect.right - panelWidth;
+    const top = bellRect.bottom + margin;
+
+    if (left + panelWidth > window.innerWidth - viewportPad) {
+      left = window.innerWidth - panelWidth - viewportPad;
+    }
+    left = Math.max(viewportPad, left);
+
+    panelEl.style.position = 'fixed';
+    panelEl.style.left = `${left}px`;
+    panelEl.style.top = `${top}px`;
+    panelEl.style.right = 'auto';
+    panelEl.style.zIndex = '1003';
+  }
+
+  private clearNotificationsDropdownPosition(): void {
+    const panel = this.findInNavbar('.notifications');
+    if (!panel || !(panel instanceof HTMLElement)) {
+      return;
+    }
+    panel.style.position = '';
+    panel.style.left = '';
+    panel.style.top = '';
+    panel.style.right = '';
+    panel.style.zIndex = '';
+  }
+
+  /**
+   * Query within modus-wc-navbar including nested shadow roots (toolbar, etc.).
+   */
+  private findInNavbar(selector: string): Element | null {
+    const host = this.navbarRef?.nativeElement;
+    if (!host) {
+      return null;
+    }
+    if (host.shadowRoot) {
+      const hit = this.queryDeep(host.shadowRoot, selector);
+      if (hit) {
+        return hit;
+      }
+    }
+    return this.queryDeep(host, selector);
+  }
+
+  private queryDeep(root: Document | Element | ShadowRoot, selector: string): Element | null {
+    const direct = root.querySelector(selector);
+    if (direct) {
+      return direct;
+    }
+    const descendants = root.querySelectorAll('*');
+    for (let i = 0; i < descendants.length; i++) {
+      const el = descendants[i];
+      if (el.shadowRoot) {
+        const inner = this.queryDeep(el.shadowRoot, selector);
+        if (inner) {
+          return inner;
+        }
+      }
+    }
+    return null;
+  }
+
+  /**
    * Toggle hamburger menu (mobile/tablet/desktop)
    */
   onHamburgerClick(): void {
@@ -178,7 +315,7 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
     this.sideNavExpanded.set(newState);
     this.navigationFacade.setIsSidebarExpanded(newState);
   }
-  
+
   /**
    * Handle mobile backdrop click to close nav
    */
@@ -195,14 +332,14 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
     this.sideNavExpanded.set(expanded);
     this.navigationFacade.setIsSidebarExpanded(expanded);
   }
-  
+
   /**
    * Flatten menu items - extracts all nested items to top level
    * Parent items with children are replaced by their children
    */
   private flattenMenuItems(items: MenuItem[]): MenuItem[] {
     const result: MenuItem[] = [];
-    
+
     for (const item of items) {
       if (item.items && item.items.length > 0) {
         // If item has children, add the children instead of the parent
@@ -214,7 +351,7 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
         }
       }
     }
-    
+
     return result;
   }
 
@@ -229,16 +366,16 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
    * Handle user profile menu click
    */
   onProfileClick(): void {
-    this.showProfileDropdown.update(show => !show);
+    this.showProfileDropdown.update((show) => !show);
   }
-  
+
   /**
    * Close profile dropdown
    */
   closeProfileDropdown(): void {
     this.showProfileDropdown.set(false);
   }
-  
+
   /**
    * Navigate to settings
    */
@@ -261,19 +398,19 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
   onMenuItemClick(event: Event, item: MenuItem): void {
     // Prevent event from bubbling
     event.stopPropagation();
-    
+
     // Navigate to the item's route
     if (item.href && item.href !== '#') {
       this.router.navigate([item.href]);
     }
-    
+
     // Close nav after navigation on mobile view
     if (this.isMobileView()) {
       this.sideNavExpanded.set(false);
       this.navigationFacade.setIsSidebarExpanded(false);
     }
   }
-  
+
   /**
    * Handle click on main content - collapses sidenav when expanded
    */
@@ -283,33 +420,24 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
       this.navigationFacade.setIsSidebarExpanded(false);
     }
   }
-  
+
   /**
    * Check if a navigation item is active (including child routes)
    * For example, /projects/:id should keep the /projects tab active
    */
   isLinkActive(href: string): boolean {
     if (!href || href === '#') return false;
-    
-    const currentUrl = this.router.url;
-    
-    // Special handling for root route "/" to prevent it from matching everything
-    if (href === '/' || href === '/home') {
-      // Only match exactly / or /home (with optional query params)
-      const urlWithoutQuery = currentUrl.split('?')[0];
-      return urlWithoutQuery === '/' || urlWithoutQuery === '/home';
-    }
-    
-    // Exact match
-    if (currentUrl === href) return true;
-    
-    // Child route match: /projects should be active for /projects/123
-    // Remove trailing slashes for comparison
+
+    const currentPath = this.router.url.split('?')[0].replace(/\/$/, '');
     const normalizedHref = href.replace(/\/$/, '');
-    const normalizedUrl = currentUrl.split('?')[0].replace(/\/$/, ''); // Remove query params and trailing slash
-    
-    // Check if current URL starts with the href (child route)
-    return normalizedUrl.startsWith(normalizedHref + '/');
+
+    // Special handling for root route "/" to prevent it from matching everything
+    if (normalizedHref === '' || normalizedHref === '/home') {
+      return currentPath === '' || currentPath === '/' || currentPath === '/home';
+    }
+
+    // Exact match or child route match (e.g. /projects matches /projects/123)
+    return currentPath === normalizedHref || currentPath.startsWith(normalizedHref + '/');
   }
 
   /**
@@ -317,12 +445,12 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
    */
   private getModusIconName(svgIcon?: string): string {
     if (!svgIcon) return 'dashboard';
-    
+
     // If it's already a Modus icon name (no .svg extension), return it directly
     if (!svgIcon.endsWith('.svg')) {
       return svgIcon;
     }
-    
+
     // Otherwise, map SVG file names to Modus icon names
     const iconMap: Record<string, string> = {
       'home.svg': 'home',
@@ -341,4 +469,3 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
     return iconMap[svgIcon] || 'circle';
   }
 }
-

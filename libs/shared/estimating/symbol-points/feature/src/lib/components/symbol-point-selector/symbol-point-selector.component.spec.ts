@@ -1,17 +1,22 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { signal, provideZoneChangeDetection } from '@angular/core';
+import { provideZoneChangeDetection, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { PointStyleViewerComponent } from '@hcworkspace/shared/canvas-framework/feature';
-import { Annotation, CircleStyle } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  Annotation,
+  AnnotationGroupType,
+  AnnotationType,
+  CircleStyle,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import {
   SymbolPoint,
   SymbolPointContext,
   SymbolPointContextType,
 } from '@hcworkspace/shared/estimating/symbol-points/model';
-import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoTestingModule } from '@jsverse/transloco';
+import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { SymbolPointSelectorComponent } from './symbol-point-selector.component';
@@ -63,9 +68,7 @@ describe('SymbolPointSelectorComponent', () => {
         MockComponent(PointStyleViewerComponent),
         MockComponent(NgSelectComponent),
       ],
-      providers: [{ provide: SymbolPointsFacade, useValue: symbolPointsFacade },
-        provideZoneChangeDetection()
-      ],
+      providers: [{ provide: SymbolPointsFacade, useValue: symbolPointsFacade }, provideZoneChangeDetection()],
     });
   });
 
@@ -112,6 +115,43 @@ describe('SymbolPointSelectorComponent', () => {
     it('should have set the selected point style for selected annotation', () => {
       createComponent();
 
+      [
+        AnnotationGroupType.manualCountTakeoff,
+        AnnotationGroupType.autoCountTakeoff,
+        AnnotationGroupType.lengthTakeoff,
+        AnnotationGroupType.arrow,
+      ].forEach((groupType) => {
+        component.ngOnChanges({
+          selectedAnnotations: {
+            previousValue: null,
+            currentValue: [
+              {
+                id: 'id_1',
+                pointText: 'Text',
+                radius: 5,
+                opacity: 0.7,
+                strokeWidth: 8,
+                circleStyle: CircleStyle.crossDiagonal,
+                type: AnnotationType.circle,
+                groupType,
+              } as Annotation,
+            ],
+            firstChange: false,
+            isFirstChange: () => false,
+          },
+        });
+
+        expect(component.selectedPointStyle).toEqual({
+          label: 'stylesFeature.style.diagonalCross',
+          circleStyle: CircleStyle.crossDiagonal,
+          symbolPointId: null,
+        });
+      });
+    });
+
+    it('should have set the selected point style as null if it is not applicable for selected annotation', () => {
+      createComponent();
+
       component.ngOnChanges({
         selectedAnnotations: {
           previousValue: null,
@@ -123,6 +163,8 @@ describe('SymbolPointSelectorComponent', () => {
               opacity: 0.7,
               strokeWidth: 8,
               circleStyle: CircleStyle.crossDiagonal,
+              type: AnnotationType.circle,
+              groupType: 'another' as AnnotationGroupType,
             } as Annotation,
           ],
           firstChange: false,
@@ -130,11 +172,7 @@ describe('SymbolPointSelectorComponent', () => {
         },
       });
 
-      expect(component.selectedPointStyle).toEqual({
-        label: 'stylesFeature.style.diagonalCross',
-        circleStyle: CircleStyle.crossDiagonal,
-        symbolPointId: null,
-      });
+      expect(component.selectedPointStyle).toBeNull();
     });
 
     it('should have set the selected point style as symbol point for selected annotation', () => {
@@ -152,6 +190,8 @@ describe('SymbolPointSelectorComponent', () => {
               strokeWidth: 8,
               circleStyle: CircleStyle.symbolPoint,
               symbolPointId: 'mock-symbol2',
+              groupType: AnnotationGroupType.manualCountTakeoff,
+              type: AnnotationType.circle,
             } as Annotation,
           ],
           firstChange: false,

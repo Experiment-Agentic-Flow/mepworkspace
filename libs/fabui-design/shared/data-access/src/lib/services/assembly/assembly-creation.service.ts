@@ -10,14 +10,7 @@
  */
 
 import { Injectable, inject } from '@angular/core';
-import {
-  AlgXYZ,
-  Bound3d,
-  getBound3d,
-  getBoundCenter,
-  getBoundDimensions,
-  XYZ,
-} from '../../util/geometry';
+import { AlgXYZ, Bound3d, getBound3d, getBoundCenter, getBoundDimensions, XYZ } from '../../util/geometry';
 import { BaseMath } from '../../util/geometry/base-math';
 import {
   DomainType,
@@ -76,10 +69,7 @@ export class AssemblyCreationService {
   /**
    * Generate a preview of what a assembly would look like from selected elements
    */
-  generatePreview(
-    elements: ElementInfo[],
-    domain: DomainType
-  ): AssemblyPreview {
+  generatePreview(elements: ElementInfo[], domain: DomainType): AssemblyPreview {
     if (elements.length === 0) {
       return {
         elementIds: [],
@@ -103,10 +93,7 @@ export class AssemblyCreationService {
     const dimensions = getBound3d(allPoints);
 
     // Calculate estimated weight
-    const estimatedWeight = elements.reduce(
-      (sum, e) => sum + (e.weight || 0),
-      0
-    );
+    const estimatedWeight = elements.reduce((sum, e) => sum + (e.weight || 0), 0);
 
     // Convert to PartInfo for the preview
     const parts: PartInfo[] = elements.map((e) => ({
@@ -125,6 +112,7 @@ export class AssemblyCreationService {
           height: c.height,
         })) || [],
       boundingBox: e.boundingBox,
+      properties: e.properties,
     }));
 
     // Generate suggested name
@@ -153,11 +141,7 @@ export class AssemblyCreationService {
     elements: ElementInfo[]
   ): AssemblyCreateResult {
     // Validate the request
-    const validation = this.validateAssemblyCreation(
-      request,
-      existingAssemblies,
-      elements
-    );
+    const validation = this.validateAssemblyCreation(request, existingAssemblies, elements);
     if (!validation.valid) {
       return {
         success: false,
@@ -169,9 +153,7 @@ export class AssemblyCreationService {
     const assemblyId = FabItemHelper.generateId();
 
     // Get a color for the new assembly
-    const usedColors = existingAssemblies
-      .map((s) => s.assemblyColor)
-      .filter((c): c is string => !!c);
+    const usedColors = existingAssemblies.map((s) => s.assemblyColor).filter((c): c is string => !!c);
     const assemblyColor = request.color || getNextAssemblyColor(usedColors);
 
     // Calculate dimensions
@@ -236,9 +218,7 @@ export class AssemblyCreationService {
     }
 
     // Check for duplicate names
-    const nameExists = existingAssemblies.some(
-      (s) => s.name.toLowerCase() === request.name.toLowerCase()
-    );
+    const nameExists = existingAssemblies.some((s) => s.name.toLowerCase() === request.name.toLowerCase());
     if (nameExists) {
       errors.push(`An assembly named "${request.name}" already exists`);
     }
@@ -249,22 +229,14 @@ export class AssemblyCreationService {
     }
 
     // Check if elements are already in other assemblies
-    const elementsInOtherAssemblies = this.findElementsInAssemblies(
-      request.elementIds,
-      existingAssemblies
-    );
+    const elementsInOtherAssemblies = this.findElementsInAssemblies(request.elementIds, existingAssemblies);
     if (elementsInOtherAssemblies.length > 0) {
-      warnings.push(
-        `${elementsInOtherAssemblies.length} element(s) are already assigned to other assemblies`
-      );
+      warnings.push(`${elementsInOtherAssemblies.length} element(s) are already assigned to other assemblies`);
     }
 
     // Check cross-work-package constraint:
     // Assembly creation must be restricted to components within a single Work Package boundary
-    const workPackageIds = this.findWorkPackagesForElements(
-      request.elementIds,
-      existingAssemblies
-    );
+    const workPackageIds = this.findWorkPackagesForElements(request.elementIds, existingAssemblies);
     if (workPackageIds.size > 1) {
       errors.push(
         'Selected elements belong to different Work Packages. Assembly creation must be restricted to a single Work Package boundary.'
@@ -291,9 +263,7 @@ export class AssemblyCreationService {
     // Check connectivity (should all be connected)
     // This is a simplified check - full check would use RunBuilder
     if (elements.length > 1) {
-      const hasConnections = elements.some(
-        (e) => e.connections && e.connections.length > 0
-      );
+      const hasConnections = elements.some((e) => e.connections && e.connections.length > 0);
       if (!hasConnections) {
         warnings.push('Elements may not be connected');
       }
@@ -309,10 +279,7 @@ export class AssemblyCreationService {
   /**
    * Find which elements are already in existing assemblies
    */
-  private findElementsInAssemblies(
-    elementIds: string[],
-    existingAssemblies: IFabItem[]
-  ): string[] {
+  private findElementsInAssemblies(elementIds: string[], existingAssemblies: IFabItem[]): string[] {
     const result: string[] = [];
     const existingElementIds = new Set<string>();
 
@@ -334,10 +301,7 @@ export class AssemblyCreationService {
    * which assemblies they belong to and collecting the non-null workPackageIds.
    * Returns only distinct, non-null work package IDs.
    */
-  private findWorkPackagesForElements(
-    elementIds: string[],
-    existingAssemblies: IFabItem[]
-  ): Set<string> {
+  private findWorkPackagesForElements(elementIds: string[], existingAssemblies: IFabItem[]): Set<string> {
     const wpIds = new Set<string>();
     const elementIdSet = new Set(elementIds);
 
@@ -370,11 +334,7 @@ export class AssemblyCreationService {
   /**
    * Generate a sequential assembly name
    */
-  generateSequentialName(
-    domain: DomainType,
-    existingAssemblies: IFabItem[],
-    path?: string[]
-  ): string {
+  generateSequentialName(domain: DomainType, existingAssemblies: IFabItem[], path?: string[]): string {
     const prefix = this.getDomainPrefix(domain);
     const pathPrefix = path && path.length > 0 ? `${path.join('-')}-` : '';
 
@@ -432,9 +392,7 @@ export class AssemblyCreationService {
     });
 
     // Filter to available elements
-    const availableElements = elements.filter(
-      (e) => !existingElementIds.has(e.externalId)
-    );
+    const availableElements = elements.filter((e) => !existingElementIds.has(e.externalId));
 
     if (availableElements.length === 0) {
       return [];
@@ -466,9 +424,7 @@ export class AssemblyCreationService {
       .filter((group) => group.length > 0)
       .map((group, index) => {
         const groupElements = group
-          .map((part) =>
-            availableElements.find((e) => e.externalId === part.externalId)
-          )
+          .map((part) => availableElements.find((e) => e.externalId === part.externalId))
           .filter((e): e is ElementInfo => !!e);
 
         const preview = this.generatePreview(groupElements, domain);
@@ -496,11 +452,7 @@ export class AssemblyCreationService {
     confidence += Math.min(group.length * 5, 30);
 
     // Check connectivity
-    const connectedParts = group.filter(
-      (p) =>
-        p.connections.length > 0 &&
-        p.connections.some((c) => c.connectedId)
-    );
+    const connectedParts = group.filter((p) => p.connections.length > 0 && p.connections.some((c) => c.connectedId));
     const connectivityRatio = connectedParts.length / group.length;
     confidence += connectivityRatio * 20;
 
@@ -518,9 +470,7 @@ export class AssemblyCreationService {
     }
 
     // Check if it's a straight run
-    const straightCount = group.filter(
-      (p) => p.partType === 'straight'
-    ).length;
+    const straightCount = group.filter((p) => p.partType === 'straight').length;
     if (straightCount > group.length * 0.7) {
       return 'Straight pipe run';
     }
@@ -590,4 +540,3 @@ export class AssemblyCreationService {
     return `${BaseMath.round(mmValue, 1)} mm`;
   }
 }
-

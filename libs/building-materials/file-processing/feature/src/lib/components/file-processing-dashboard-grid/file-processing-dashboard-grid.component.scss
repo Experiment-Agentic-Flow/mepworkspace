@@ -1,0 +1,158 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+.file-processing-dashboard-grid-container {
+  .file-number {
+    font-weight: $font-weight-semi-bold;
+    font-size: $font-size-12;
+    color: $col_neutral_gray_6;
+    margin-bottom: 6px;
+  }
+
+  .manufacturer-group-template {
+    height: 48px;
+  }
+}
+
+::ng-deep {
+  .file-processing-dashboard-grid {
+    .dx-datagrid {
+      .dx-datagrid-rowsview {
+        .dx-datagrid-content {
+          .dx-datagrid-table {
+            .dx-row {
+              &.dx-group-row {
+                td[aria-colindex='5'],
+                td[aria-colindex='10'] {
+                  .dx-datagrid-summary-item {
+                    font-weight: $font-weight-regular;
+                    padding-left: 16px;
+                  }
+                }
+
+                .dx-command-edit {
+                  .open-btn {
+                    display: none;
+                  }
+                }
+              }
+
+              &.dx-data-row {
+                .dx-command-edit {
+                  .open-btn {
+                    display: flex;
+                    flex-direction: row-reverse;
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+
+    .status-cell {
+      display: flex;
+      align-items: center;
+
+      .status-label {
+        font-weight: $font-weight-semi-bold;
+      }
+
+      &.inprogress .status-label,
+      &.inprogress .status-icon,
+      &.processing .status-label,
+      &.processing .status-icon {
+        color: $col_trimble_brand_blue_dark;
+      }
+
+      &.completed .status-label,
+      &.completed .status-icon {
+        color: $col_green_dark;
+      }
+
+      &.failed .status-label,
+      &.failed .status-icon {
+        color: $col_red_dark;
+      }
+
+      &.terminated .status-label,
+      &.terminated .status-icon {
+        color: $col_neutral_gray_6;
+      }
+
+      &.warning .status-label,
+      &.warning .status-icon {
+        color: $col_yellow_dark;
+      }
+    }
+
+    .priority-cell {
+      display: flex;
+      align-items: center;
+
+      &.urgent .priority-label,
+      &.urgent .priority-icon {
+        color: $col_red_dark;
+      }
+
+      &.high .priority-label,
+      &.high .priority-icon {
+        color: $col_red_dark;
+      }
+
+      &.medium .priority-label,
+      &.medium .priority-icon {
+        color: $col_yellow_dark;
+      }
+
+      &.low .priority-label,
+      &.low .priority-icon {
+        color: $col_trimble_brand_blue_dark;
+      }
+    }
+  }
+
+  .dx-overlay-content[role='tooltip'] {
+    border-radius: 8px;
+    border: 1px solid $col_neutral_gray_0;
+    background-color: $col_neutral_white;
+
+    box-shadow:
+      0 4px 6px -1px rgba(0, 0, 0, 0.1),
+      0 2px 4px -2px rgba(0, 0, 0, 0.1);
+
+    .dx-popover-arrow {
+      display: none;
+    }
+
+    .dx-popup-content {
+      .step-row {
+        font-weight: $font-weight-semi-bold;
+        line-height: 24px;
+        font-size: $font-size-14;
+
+        &.notstarted {
+          color: $col_neutral_gray_6;
+        }
+        &.processing {
+          color: $col_trimble_brand_blue_dark;
+        }
+        &.inprogress {
+          color: $col_trimble_brand_blue_dark;
+        }
+        &.completed {
+          color: $col_green_dark;
+        }
+        &.failed {
+          color: $col_red_dark;
+        }
+        &.terminated {
+          color: $col_neutral_gray_6;
+        }
+        &.warning {
+          color: $col_yellow_dark;
+        }
+      }
+    }
+  }
+}

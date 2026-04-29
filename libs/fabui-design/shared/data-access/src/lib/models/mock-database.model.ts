@@ -14,4 +14,3 @@ export interface MockDatabase {
   workPackages: WorkPackage[];
   tasks: Task[];
 }
-

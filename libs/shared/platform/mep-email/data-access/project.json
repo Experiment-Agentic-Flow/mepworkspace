@@ -18,7 +18,8 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/shared/platform/mep-email/data-access/jest.config.ts"
+        "jestConfig": "libs/shared/platform/mep-email/data-access/jest.config.ts",
+        "tsConfig": "libs/shared/platform/mep-email/data-access/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-platform-mep-email-data-access"]
     }

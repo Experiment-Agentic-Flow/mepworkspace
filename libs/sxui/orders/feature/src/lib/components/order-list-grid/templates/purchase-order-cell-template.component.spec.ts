@@ -10,7 +10,7 @@ import { TestBed, fakeAsync, tick, flush } from '@angular/core/testing';
 import { waitForAsync } from '@angular/core/testing';
 import { Component, provideZoneChangeDetection } from '@angular/core';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_TRANSPILER } from '@jsverse/transloco';
-import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { Project } from '@hcworkspace/shared/platform/projects/model';
 import { validateDevExtremeLicense } from 'devextreme-validator';
 
 validateDevExtremeLicense();
@@ -20,7 +20,7 @@ validateDevExtremeLicense();
     <dxi-column dataField="purchaseOrderNo" caption="PO" cellTemplate="purchaseOrderTemplate"></dxi-column>
     <mep-purchase-order-cell-template></mep-purchase-order-cell-template>
   </dx-data-grid>`,
-  standalone: false
+  standalone: false,
 })
 class WrapperComponent {
   dataSource = [
@@ -39,19 +39,20 @@ describe('PurchaseOrderCellTemplateComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [DxDataGridModule, DxTemplateModule, RouterTestingModule,
+      imports: [
+        DxDataGridModule,
+        DxTemplateModule,
+        RouterTestingModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       declarations: [PurchaseOrderCellTemplateComponent, WrapperComponent],
-      providers: [{ provide: StateService, useFactory: () => stateServiceStub },
-        provideZoneChangeDetection()
-      ],
+      providers: [{ provide: StateService, useFactory: () => stateServiceStub }, provideZoneChangeDetection()],
     }).compileComponents();
   }));
 
@@ -90,7 +91,7 @@ describe('PurchaseOrderCellTemplateComponent', () => {
     const router = TestBed.inject(Router);
 
     const stateService = TestBed.inject(StateService);
-    stateService.selectedProject$ = of(<ProjectResponse>{ id: '1', name: 'test' });
+    stateService.selectedProject$ = of(<Project>{ id: '1', name: 'test' });
 
     const translocoService = TestBed.inject(TranslocoService);
     spyOn(translocoService, 'translateObject').and.callFake((key) => {
@@ -133,7 +134,7 @@ describe('PurchaseOrderCellTemplateComponent', () => {
     const router = TestBed.inject(Router);
 
     const stateService = TestBed.inject(StateService);
-    stateService.selectedProject$ = of(<ProjectResponse>{ id: '1', name: 'test' });
+    stateService.selectedProject$ = of(<Project>{ id: '1', name: 'test' });
 
     const translocoService = TestBed.inject(TranslocoService);
     spyOn(translocoService, 'translateObject').and.callFake((key) => {
@@ -169,7 +170,7 @@ describe('PurchaseOrderCellTemplateComponent', () => {
     const router = TestBed.inject(Router);
 
     const stateService = TestBed.inject(StateService);
-    stateService.selectedProject$ = of(<ProjectResponse>{ id: '1', name: 'test' });
+    stateService.selectedProject$ = of(<Project>{ id: '1', name: 'test' });
 
     const translocoService = TestBed.inject(TranslocoService);
     spyOn(translocoService, 'translateObject').and.callFake((key) => {
@@ -196,7 +197,7 @@ describe('PurchaseOrderCellTemplateComponent', () => {
       state: {
         breadCrumbs: [
           { name: 'projects', path: '/projects' },
-          { name: 'test', path: '/projects/1' }
+          { name: 'test', path: '/projects/1' },
         ],
       },
     });

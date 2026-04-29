@@ -1942,7 +1942,7 @@ describe('WbsExtendedSelectionComponent', () => {
   });
 
   it('should set the manage panel width', () => {
-    component.managePanelWidth = '581';
+    component.managePanelWidth = '581px';
     component.onManageWbsClicked();
     fixture.detectChanges();
 
@@ -1950,6 +1950,6 @@ describe('WbsExtendedSelectionComponent', () => {
       .query(By.directive(ManageExtendedWbsComponent))
       .injector.get(ManageExtendedWbsComponent);
 
-    expect(manageExtendedWbsComponent.panelWidth).toEqual('581');
+    expect(manageExtendedWbsComponent.panelWidth).toEqual('581px');
   });
 });

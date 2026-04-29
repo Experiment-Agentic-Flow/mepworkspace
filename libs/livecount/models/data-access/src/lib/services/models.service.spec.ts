@@ -1,38 +1,54 @@
 import { Store } from '@ngrx/store';
 import { getPropertiesForAdditionalPSet, ModelsService } from './models.service';
-import { TestBed, fakeAsync, tick } from '@angular/core/testing';
-import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { Models3DConfig } from '../config/models.config';
-import { AdditionalPsets, AddModelDetails, Model3D, PresentationLayersPsetProperties, ProductPsetProperties, PropertyInfo, PropertyType, ReferenceObjectPsetProperties, Update3DModelRequest } from '@hcworkspace/livecount/models/model';
+import { TestBed } from '@angular/core/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import {
+  AdditionalPsets,
+  AddModelDetails,
+  ConnectFileVersion,
+  FileProcessingStatus,
+  Model3D,
+  PresentationLayersPsetProperties,
+  ProductPsetProperties,
+  PropertyInfo,
+  PropertyType,
+  ReferenceObjectPsetProperties,
+  Update3DModelRequest,
+  ValidFileProcessingFormats,
+} from '@hcworkspace/livecount/models/model';
+import { ProjectsConfig } from '@hcworkspace/shared/platform/projects/data-access';
 import { MODEL3D_QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/models/tokens';
 import { ModelsOrchestratorApi } from '@hcworkspace/livecount/models/api';
 import { MockService } from 'ng-mocks';
 import { signal } from '@angular/core';
 
 describe('ModelsService', () => {
+  const modelsOrchestratorApi = MockService(ModelsOrchestratorApi, {
+    transactionIdSignal: signal(''),
+    notificationGroupIdSignal: signal(''),
+    createHubConnection: jest.fn(),
+    disconnectHub: jest.fn(),
+  });
   const models3DConfig: Models3DConfig = <any>{
     psetsURI: 'https://pset-test.uri.comlibs/',
   };
 
-   const modelsOrchestratorApi = MockService(ModelsOrchestratorApi, {
-      transactionIdSignal: signal(''),
-      notificationGroupIdSignal: signal(''),
-      createHubConnection: jest.fn(),
-      disconnectHub: jest.fn(),
-    });
+  const projectsConfig: ProjectsConfig = <any>{
+    connectURI: 'https://connect-test.uri.com',
+  };
 
   beforeEach(() => {
     const store: Store<any> = <any>{
       select: () => {},
     };
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule],
       providers: [
         ModelsService,
+        provideHttpClientTesting(),
         { provide: Store, useFactory: () => store },
-        { provide: Models3DConfig, useFactory: () => models3DConfig },
         { provide: MODEL3D_QUANTITY_TAKEOFF_BASE_URI, useFactory: () => ({}) },
         { provide: ModelsOrchestratorApi, useValue: modelsOrchestratorApi },
+        { provide: ProjectsConfig, useFactory: () => projectsConfig },
       ],
     });
   });
@@ -61,9 +77,9 @@ describe('ModelsService', () => {
         status: '1',
         createdDate: '21/06/23',
         estimateId: 'estimateId',
-        projectId: 'projectId',
         customerId: 'customerId',
         connectFileId: 'connectFileId',
+        versionId: '1',
         selectedItemTypes: ['other', 'beam', 'column'],
         groupingDefinition: ['Class,Tekla Common'],
         activeProperties: [],
@@ -74,76 +90,66 @@ describe('ModelsService', () => {
       const request = httpTestingController.expectOne(`${model3DQuantityTakeoffURI}/Connect3DModel`);
       expect(request.request.method).toEqual('POST');
       expect(request.request.body).toMatchObject({
-        referenceId: 'connectFileId',
-        modelVersionId: undefined,
+        id: 'id1',
+        status: '1',
+        connectFileId: 'connectFileId',
+        versionId: '1',
         estimateId: 'estimateId',
         name: '3DModel1',
         groupProperties: ['Class,Tekla Common'],
         selectedItemTypes: ['other', 'beam', 'column'],
+        activeProperties: [],
         thumbnailPath: 'mode1.png',
         createdDate: '21/06/23',
-        id: 'id1',
-        status: '1',
-        connectFileId: 'connectFileId',
-        activeProperties: [],
+        notificationGroupId: '',
+        transactionId: '',
       });
     });
   });
 
-  describe('loadConnectFileThumbnail()', () => {
-    it('should load file thumbnail from Trimble Connect', fakeAsync(() => {
-      const okResponse = { status: 200, statusText: 'OK', blob: jest.fn() };
-      const fetchMock = jest.fn().mockResolvedValue(okResponse as any);
-      window.fetch = fetchMock;
+  describe('getFileVersions', () => {
+    it('should return file versions for a given fileId', () => {
+      const subject: ModelsService = TestBed.inject(ModelsService);
+      const fileId = 'test-file-id';
+      const mockVersions: ConnectFileVersion[] = [
+        { id: 'fv1', versionId: 'v1', revision: 1 },
+        { id: 'fv2', versionId: 'v2', revision: 2 },
+      ];
 
-      const fileId = 'file-Id';
-      const mockFile = {
-        id: fileId,
-        version: '1.0',
-        thumbnailUrl: ['thumbnail-url'],
-      };
+      subject.getFileVersions(fileId).subscribe((versions: ConnectFileVersion[]) => {
+        expect(versions).toEqual(mockVersions);
+      });
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject: ModelsService = TestBed.inject(ModelsService);
+      const request = httpTestingController.expectOne(`${projectsConfig.connectURI}/files/${fileId}/versions`);
 
-      subject.loadConnectFileThumbnail(fileId);
-
-      const req = httpTestingController.expectOne(`${models3DConfig.connectURI}/files/${fileId}?tokenThumburl=true`);
-
-      expect(req.request.method).toBe('GET');
-      expect(req.request.url).toEqual(`${models3DConfig.connectURI}/files/${fileId}?tokenThumburl=true`);
-
-      req.flush(mockFile);
-
-      tick();
-
-      expect(window.fetch).toHaveBeenCalledExactlyOnceWith('thumbnail-url');
-      expect(okResponse.blob).toHaveBeenCalled();
-    }));
+      expect(request.request.method).toEqual('GET');
+      request.flush(mockVersions);
+    });
   });
 
   describe('deleteModels', () => {
-  it('should delete multiple models with query parameters', () => {
-    const subject: ModelsService = TestBed.inject(ModelsService);
-    const jobId = 'jobID123';
-    const groupId = 'groupID456';
-    const modelIds = ['modelID1', 'modelID2', 'modelID3'];
+    it('should delete multiple models with query parameters', () => {
+      const subject: ModelsService = TestBed.inject(ModelsService);
+      const jobId = 'jobID123';
+      const groupId = 'groupID456';
+      const modelIds = ['modelID1', 'modelID2', 'modelID3'];
 
-    subject.deleteModels(jobId, groupId, modelIds).subscribe();
+      subject.deleteModels(jobId, groupId, modelIds).subscribe();
 
-    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-    const model3DQuantityTakeoffURI = TestBed.inject(MODEL3D_QUANTITY_TAKEOFF_BASE_URI);
-    
-    const request = httpTestingController.expectOne(
-      (req) => req.url === `${model3DQuantityTakeoffURI}/Connect3DModel`
-    );
-    
-    expect(request.request.method).toEqual('DELETE');
-    expect(request.request.params.getAll('modelIds')).toEqual(modelIds);
-    expect(request.request.params.get('jobId')).toEqual(jobId);
-    expect(request.request.params.get('groupId')).toEqual(groupId);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const model3DQuantityTakeoffURI = TestBed.inject(MODEL3D_QUANTITY_TAKEOFF_BASE_URI);
+
+      const request = httpTestingController.expectOne(
+        (req) => req.url === `${model3DQuantityTakeoffURI}/Connect3DModel`
+      );
+
+      expect(request.request.method).toEqual('DELETE');
+      expect(request.request.params.getAll('modelIds')).toEqual(modelIds);
+      expect(request.request.params.get('jobId')).toEqual(jobId);
+      expect(request.request.params.get('groupId')).toEqual(groupId);
+    });
   });
-});
 
   describe('add3DModelTakeoffItems', () => {
     it('should add 3DModelTakeoffItems', () => {
@@ -155,9 +161,9 @@ describe('ModelsService', () => {
         status: '1',
         createdDate: '21/06/23',
         estimateId: 'estimateId',
-        projectId: 'projectId',
         customerId: 'customerId',
         connectFileId: 'connectFileId',
+        versionId: '1',
         selectedItemTypes: ['other', 'beam', 'column'],
         groupingDefinition: ['Class,Tekla Common'],
         activeProperties: [],
@@ -167,6 +173,36 @@ describe('ModelsService', () => {
       const model3DQuantityTakeoffURI = TestBed.inject(MODEL3D_QUANTITY_TAKEOFF_BASE_URI);
       const request = httpTestingController.expectOne(`${model3DQuantityTakeoffURI}/Connect3DModel`);
       expect(request.request.method).toEqual('POST');
+    });
+  });
+
+  describe('addModelVersion', () => {
+    it('should POST to Connect3DModel/{modelId}/version with correct body', () => {
+      const subject: ModelsService = TestBed.inject(ModelsService);
+      const details: AddModelVersionDetails = {
+        modelId: 'existing-model-id',
+        connectFileId: 'new-connect-file-id',
+        versionId: 'new-version-id',
+        name: 'updated_model.rvt',
+        thumbnailPath: 'data:image/png;base64,abc123',
+      };
+
+      subject.addModelVersion(details).subscribe();
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const model3DQuantityTakeoffURI = TestBed.inject(MODEL3D_QUANTITY_TAKEOFF_BASE_URI);
+      const request = httpTestingController.expectOne(
+        `${model3DQuantityTakeoffURI}/Connect3DModel/existing-model-id/version`
+      );
+      expect(request.request.method).toEqual('POST');
+      expect(request.request.body).toMatchObject({
+        connectFileId: 'new-connect-file-id',
+        versionId: 'new-version-id',
+        name: 'updated_model.rvt',
+        thumbnailPath: 'data:image/png;base64,abc123',
+        notificationGroupId: '',
+        transactionId: '',
+      });
     });
   });
 
@@ -195,8 +231,146 @@ describe('ModelsService', () => {
       expect(request.request.method).toEqual('PATCH');
       // Verify the request body is now wrapped in an UpdateModelRequestCollection object
       expect(request.request.body).toEqual({
-        updates: update3DModelRequests
+        updates: update3DModelRequests,
       });
+    });
+  });
+
+  describe('updateModelVersion', () => {
+    it('should call the update active version PATCH API with correct request body and URL', () => {
+      const subject: ModelsService = TestBed.inject(ModelsService);
+      const updateRequest = {
+        modelId: 'model123',
+        fieldName: 'name',
+        updatedValue: 'Updated Model Name',
+        versionNumber: 1,
+      };
+
+      subject.updateModelVersion(updateRequest).subscribe();
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const model3DQuantityTakeoffURI = TestBed.inject(MODEL3D_QUANTITY_TAKEOFF_BASE_URI);
+      const request = httpTestingController.expectOne(
+        `${model3DQuantityTakeoffURI}/Connect3DModel/${updateRequest.modelId}/version`
+      );
+
+      expect(request.request.method).toEqual('PATCH');
+      expect(request.request.body).toEqual({
+        fieldName: updateRequest.fieldName,
+        updatedValue: updateRequest.updatedValue,
+        versionNumber: updateRequest.versionNumber,
+      });
+    });
+
+    it('should propagate HTTP error when server returns 400 for invalid request', (done) => {
+      const subject: ModelsService = TestBed.inject(ModelsService);
+      const updateRequest = {
+        modelId: 'model123',
+        fieldName: 'invalidField',
+        updatedValue: 'value',
+        versionNumber: 1,
+      };
+
+      subject.updateModelVersion(updateRequest).subscribe({
+        next: () => fail('Should have failed with 400 error'),
+        error: (error) => {
+          expect(error.status).toBe(400);
+          done();
+        },
+      });
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const model3DQuantityTakeoffURI = TestBed.inject(MODEL3D_QUANTITY_TAKEOFF_BASE_URI);
+      const request = httpTestingController.expectOne(
+        `${model3DQuantityTakeoffURI}/Connect3DModel/${updateRequest.modelId}/version`
+      );
+
+      request.flush('Invalid field name', { status: 400, statusText: 'Bad Request' });
+    });
+  });
+
+  describe('loadConnectFileThumbnail', () => {
+    it('should fetch the thumbnail blob when given a fileId and versionId', async () => {
+      const subject: ModelsService = TestBed.inject(ModelsService);
+      const projectsConfig = TestBed.inject(ProjectsConfig);
+      projectsConfig.connectURI = 'https://connect.example.com';
+
+      const mockBlob = new Blob(['image data'], { type: 'image/png' });
+      const originalFetch = window.fetch;
+      const fetchMock = jest.fn().mockResolvedValue({
+        blob: () => Promise.resolve(mockBlob),
+      } as Response);
+      window.fetch = fetchMock;
+
+      const fileId = 'file-123';
+      const versionId = 'version-456';
+      const thumbnailUrl = 'https://cdn.example.com/thumbnail.png';
+
+      const resultPromise = subject.loadConnectFileThumbnail(fileId, versionId);
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const req = httpTestingController.expectOne(
+        `${projectsConfig.connectURI}/files/${fileId}?versionId=${versionId}`
+      );
+      expect(req.request.method).toEqual('GET');
+      req.flush({ thumbnailUrl: [thumbnailUrl] });
+
+      const result = await resultPromise;
+      expect(result).toEqual(mockBlob);
+      expect(fetchMock).toHaveBeenCalledWith(thumbnailUrl);
+      window.fetch = originalFetch;
+    });
+  });
+
+  describe('getFileProcessingStatus', () => {
+    it('should return FileProcessingStatus with mapped fileId and status', () => {
+      const subject: ModelsService = TestBed.inject(ModelsService);
+      const projectsConfig = TestBed.inject(ProjectsConfig);
+      projectsConfig.connectURI = 'https://connect.example.com';
+
+      const fileId = 'file-123';
+      const versionId = 'version-456';
+      const format: ValidFileProcessingFormats = 'thumbnail';
+
+      let result: FileProcessingStatus | undefined;
+      subject.getFileProcessingStatus(fileId, versionId, format).subscribe((status) => {
+        result = status;
+      });
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const req = httpTestingController.expectOne(
+        `${projectsConfig.connectURI}/files/${fileId}/status?versionId=${versionId}&format=${format}`
+      );
+      expect(req.request.method).toEqual('GET');
+      req.flush({ status: 100 });
+
+      expect(result).toEqual({ fileId, status: 100 });
+    });
+  });
+
+  describe('getFileVersions', () => {
+    it('should return an array of ConnectFileVersion for the given fileId', () => {
+      const subject: ModelsService = TestBed.inject(ModelsService);
+      const projectsConfig = TestBed.inject(ProjectsConfig);
+      projectsConfig.connectURI = 'https://connect.example.com';
+
+      const fileId = 'file-123';
+      const mockVersions: ConnectFileVersion[] = [
+        { id: fileId, versionId: 'v1', name: 'model-v1.rvt', revision: 2 },
+        { id: fileId, versionId: 'v2', name: 'model-v2.rvt', revision: 1 },
+      ];
+
+      let result: ConnectFileVersion[] | undefined;
+      subject.getFileVersions(fileId).subscribe((versions) => {
+        result = versions;
+      });
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const req = httpTestingController.expectOne(`${projectsConfig.connectURI}/files/${fileId}/versions`);
+      expect(req.request.method).toEqual('GET');
+      req.flush(mockVersions);
+
+      expect(result).toEqual(mockVersions);
     });
   });
 });

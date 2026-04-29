@@ -1,70 +1,74 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
-import { Project, ProjectAggregateStats, ProjectPriority, ProjectStatus } from '@hcworkspace/fabui/projects/models';
-import { API_SERVICE_BASE_URI } from '@hcworkspace/fabui/shared/data-access';
-import { map, Observable } from 'rxjs';
+import { inject, Injectable } from '@angular/core';
+import {
+  CreateProjectRequest,
+  Project,
+  SearchProjectsRequest,
+  SearchProjectsResponse,
+  UpdateProjectRequest,
+} from '@hcworkspace/fabui/projects/model';
+import { withApiMessagesContext } from '@hcworkspace/fabui/shared/api-messages/data-access';
+import { EMPTY, map, Observable, of } from 'rxjs';
+import { ProjectsDataAccessConfig } from '../config/projects.config';
 
 @Injectable({ providedIn: 'root' })
 export class ProjectsService {
-  private readonly API_SERVICE_BASE_URI = inject(API_SERVICE_BASE_URI);
+  private readonly httpClient = inject(HttpClient);
+  private dataAccessConfig: ProjectsDataAccessConfig = inject(ProjectsDataAccessConfig);
 
-  constructor(private httpClient: HttpClient) {}
-
-  getProjects(
-    page: number = 1,
-    pageSize: number = 100
-  ): Observable<{ projects: Project[]; totalCount: number; stats: ProjectAggregateStats }> {
-    const searchParams = {
-      // Optional search param:
-      // search: {
-      //   keyword: '',
-      //   fields: [],
-      // },
-      sort: [{ field: 'name', order: 'asc' }],
-      pagination: {
-        // type: 'offset',  // Default is 'offset'
-        pageIndex: page - 1, // Convert to 0-based index
-        pageSize: pageSize,
-      },
-    };
-    return this.httpClient.post<any>(`${this.API_SERVICE_BASE_URI}/project/search`, searchParams).pipe(
-      map((result) => {
-        const pagination = result.pagination;
-        return {
-          projects: result.data as Project[],
-          totalCount: pagination.totalCount,
-          stats: result.stats || {
-            totalActiveProjects: 0,
-            totalAvgCompletion: 0,
-          },
-        };
-      })
+  // Get Trimble Connect projects
+  getTCProjects(): Observable<{ id: string; name: string }[]> {
+    return this.httpClient.get<{ id: string; name: string }[]>(
+      `${this.dataAccessConfig.corsaApiUrl}/project/connectProjects`
     );
   }
 
-  createProject(projectData: Partial<Project>): Observable<Project> {
-    const validProject = this.validateProjectData({ ...projectData });
-    return this.httpClient.post<Project>(`${this.API_SERVICE_BASE_URI}/project`, validProject);
+  // Get Corsa projects
+  searchProjects(request: SearchProjectsRequest, apiMessagesContext?: string): Observable<SearchProjectsResponse> {
+    const options = this.buildContextOptions(apiMessagesContext);
+
+    return this.httpClient
+      .post<SearchProjectsResponse>(`${this.dataAccessConfig.corsaApiUrl}/project/search`, request, options)
+      .pipe(
+        map((result) => ({
+          ...result,
+          data: result.data ?? [],
+          pagination: result.pagination ?? {},
+          totalProjectCount: result.pagination?.totalItems ?? 0, //available in pagination metadata
+          totalAssembliesCount: result.totalAssembliesCount ?? 0,
+          totalActiveProjects: result.totalActiveProjects ?? 0,
+          totalAvgCompletion: result.totalAvgCompletion ?? 0,
+        }))
+      );
   }
 
-  deleteProject(project: Project): Observable<Project> {
-    return this.httpClient.delete<Project>(`${this.API_SERVICE_BASE_URI}/project/${project.id}`);
+  getProjectById(id: string, apiMessagesContext?: string): Observable<Project> {
+    const options = this.buildContextOptions(apiMessagesContext);
+    return this.httpClient.get<Project>(`${this.dataAccessConfig.corsaApiUrl}/project/${id}`, options);
   }
 
-  private validateProjectData(projectData: Partial<Project>): Partial<Project> {
-    projectData.description = projectData.description || 'No description';
-    projectData.status = projectData.status || ProjectStatus.Planning;
-    projectData.priority = projectData.priority || ProjectPriority.Medium;
-    projectData.materialType = projectData.materialType || 'mixed';
-    projectData.shippingCity = projectData.city;
-    projectData.shippingStreetAddress = [projectData.addressLine1, projectData.addressLine2].filter(Boolean).join(' ');
-    projectData.shippingProvinceState = projectData.state;
-    projectData.shippingPostalCode = projectData.postalCode;
+  createProject(request: CreateProjectRequest, apiMessagesContext?: string): Observable<Project> {
+    const options = this.buildContextOptions(apiMessagesContext);
+    return this.httpClient.post<Project>(`${this.dataAccessConfig.corsaApiUrl}/project`, request, options);
+  }
 
-    // Delete unneeded fields
-    projectData.location = projectData.locationRegion;
-    delete projectData.locationRegion;
+  updateProject(id: string, request: UpdateProjectRequest, apiMessagesContext?: string): Observable<Project> {
+    const options = this.buildContextOptions(apiMessagesContext);
+    return this.httpClient.put<Project>(`${this.dataAccessConfig.corsaApiUrl}/project/${id}`, request, options);
+  }
 
-    return projectData;
+  deleteProject(id: string, apiMessagesContext?: string): Observable<void> {
+    const options = this.buildContextOptions(apiMessagesContext);
+    return this.httpClient.delete<void>(`${this.dataAccessConfig.corsaApiUrl}/project/${id}`, options);
+  }
+
+  private buildContextOptions(apiMessagesContext?: string): { context?: ReturnType<typeof withApiMessagesContext> } {
+    if (!apiMessagesContext) {
+      return {};
+    }
+
+    return {
+      context: withApiMessagesContext(apiMessagesContext),
+    };
   }
 }

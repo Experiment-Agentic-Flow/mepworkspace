@@ -4,9 +4,10 @@
     "outDir": "../../../../../dist/out-tsc",
     "types": ["jest"],
     "target": "ES2022",
-	"esModuleInterop": true,
+    "esModuleInterop": true,
     "strictPropertyInitialization": false,
-    "useDefineForClassFields": false
+    "useDefineForClassFields": false,
+    "isolatedModules": true
   },
   "files": ["src/test.ts"],
   "include": ["**/*.spec.ts", "**/*.d.ts"]

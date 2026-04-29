@@ -6,8 +6,8 @@
 }
 
 .snackbar-container {
-  position: fixed;
-  bottom: 48px;
+  position: absolute;
+  bottom: 32px;
 
   & .snackbar {
     z-index: 9999;

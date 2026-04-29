@@ -1,16 +1,16 @@
 import { Component, EventEmitter, Input, OnDestroy, Output } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
+import { Project } from '@hcworkspace/shared/platform/projects/model';
+import { BomModel } from '@hcworkspace/sxui/search/model';
 import { Observable, Subject } from 'rxjs';
 import { take, takeUntil } from 'rxjs/operators';
-import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
-import { BomModel } from '@hcworkspace/sxui/search/model';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-add-item-to-bom-popup',
   templateUrl: './add-item-to-bom-popup.component.html',
   styleUrls: ['./add-item-to-bom-popup.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class AddItemToBomPopupComponent implements OnDestroy {
   @Input() popupVisible: boolean;
@@ -32,8 +32,8 @@ export class AddItemToBomPopupComponent implements OnDestroy {
 
   constructor(
     private formBuilder: FormBuilder,
-    private stateService: StateService) {
-  }
+    private stateService: StateService
+  ) {}
 
   get submitDisabled() {
     return this.addBomItemsForm.invalid;
@@ -56,7 +56,7 @@ export class AddItemToBomPopupComponent implements OnDestroy {
 
     this.stateService.allUserProjects$.pipe(take(1)).subscribe((projects) => {
       this.projectList = projects;
-      this.projectDisplayList = projects.map((x: ProjectResponse) => x.name);
+      this.projectDisplayList = projects.map((x: Project) => x.name);
     });
 
     this.stateService.boms$.pipe(takeUntil(this.unsubscribe$)).subscribe((response) => {

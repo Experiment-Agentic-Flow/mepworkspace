@@ -1,5 +1,6 @@
 import { AnnotationGroupSaveObject } from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { createAction, props, union } from '@ngrx/store';
 
 export const updateTakeoffSuccess = createAction(
@@ -32,6 +33,11 @@ export const editTypicalFailed = createAction(
   props<{ errorMessage: string }>()
 );
 
+export const scaleChangeInProgress = createAction(
+  '[TakeoffOrchestrator API] Scale Change In Progress',
+  props<{ newScale: Scale; drawing: Drawing; scaleMultiplierRatio: number }>()
+);
+
 export const TakeoffOrchestratorEvents = {
   updateTakeoffSuccess,
   updateTakeoffFailed,
@@ -39,4 +45,5 @@ export const TakeoffOrchestratorEvents = {
   updateTakeoffByScaleChangeFailed,
   editTypicalSuccess,
   editTypicalFailed,
+  scaleChangeInProgress,
 };

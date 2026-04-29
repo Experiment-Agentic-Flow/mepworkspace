@@ -1,0 +1,49 @@
+<modus-wc-modal
+  *transloco="let t; read: 'branchSearch.newIntegrationModal'"
+  modal-id="newIntegrationModal"
+  layout="vertical"
+  padding="normal"
+  fullscreen="false"
+  backdrop="false"
+  position="center"
+  show-close="true"
+  show-fullscreen-toggle="false"
+>
+  <span slot="header" class="title">{{ t('title') }}</span>
+  <span slot="content" class="modal-container">
+    <div *ngIf="isBusy" class="spinner-container">
+      <modus-wc-loader aria-label="Loading spinner" color="primary" size="lg" variant="bars"> </modus-wc-loader>
+    </div>
+
+    <p class="subtitle">{{ t('subtitle') }}</p>
+
+    <div class="flex-column">
+      <label id="distributorNameLabel" class="info-title">{{ t('distributorName') }}</label>
+      <modus-wc-tooltip [content]="company?.companyName" position="bottom">
+        <label id="distributorNameValue" class="info-value text-ellipsis">{{ company?.companyName }}</label>
+      </modus-wc-tooltip>
+    </div>
+
+    <div class="flex-column">
+      <label id="companyIdLabel" class="info-title">{{ t('companyId') }}</label>
+      <label id="companyIdValue" class="info-value">{{ company?.tsoCompanyId }}</label>
+    </div>
+
+    <div class="flex-column">
+      <label id="integrationTypeLabel" class="info-title required-asterisk">{{ t('integrationType') }}</label>
+      
+      <div class="radio-btns-container">
+        <modus-wc-radio name="radio-group" input-id="pricingRadioBtn" [label]="t('pricing')" size="md" (inputChange)="radioBtnChanged($event)"></modus-wc-radio>
+        <modus-wc-radio name="radio-group" input-id="procurementRadioBtn" [label]="t('procurement')" size="md" (inputChange)="radioBtnChanged($event)"></modus-wc-radio>
+        <modus-wc-radio name="radio-group" input-id="manualRadioBtn" [label]="t('manual')" size="md" (inputChange)="radioBtnChanged($event)"></modus-wc-radio>
+      </div>
+
+      <p *ngIf='showErrorMsg' class="error">{{ t('errorMessage') }}</p>
+    </div>
+  </span>
+
+  <div slot="footer" class="buttons-container">
+    <modus-wc-button id="cancelBtn" (click)="cancelBtnClick()" color="tertiary" shape="rectangle" size="md" variant="outlined">{{ t('cancel') }}</modus-wc-button>
+    <modus-wc-button id="startBtn" (click)="startBtnClick()" color="primary" shape="rectangle" size="md" variant="filled">{{ t('start') }}</modus-wc-button>
+  </div>
+</modus-wc-modal>

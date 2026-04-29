@@ -13,5 +13,4 @@ export const environment: IEnvironment = {
   featureFlagURI: 'https://stg-services.trimbleplatform.ninja/featureflags',
   connectURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
   connectLicensesURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
-  corsaURI: 'https://stg-corsaapi.mepdevelopment.net',
 };

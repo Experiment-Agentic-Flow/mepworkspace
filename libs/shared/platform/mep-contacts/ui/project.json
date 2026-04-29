@@ -17,14 +17,16 @@
         "lintFilePatterns": [
           "libs/shared/platform/mep-contacts/ui/**/*.ts",
           "libs/shared/platform/mep-contacts/ui/**/*.html"
-        ]
+        ],
+        "tsConfig": "libs/shared/platform/mep-contacts/ui/tsconfig.spec.json"
       }
     },
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
         "jestConfig": "libs/shared/platform/mep-contacts/ui/jest.config.ts",
-        "passWithNoTests": true
+        "passWithNoTests": true,
+        "tsConfig": "libs/shared/platform/mep-contacts/ui/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-platform-mep-contacts-ui"],
       "configurations": {

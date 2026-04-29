@@ -4,7 +4,8 @@
     "takeoffDesignation": "Désignation de décollage",
     "priceColumnCaption": "Prix par unité",
     "laborColumnCaption": "Main d'œuvre par unité",
-    "assemblyDescriptionNotUnique": "La description de l'assemblage doit être unique"
+    "assemblyDescriptionNotUnique": "La description de l'assemblage doit être unique",
+    "key": "Identifiant"
   },
   "editAssemblyPanel": {
     "editAssembly": "Modifier un assemblage de métré",
@@ -24,7 +25,8 @@
       "base": "Base",
       "howMany": "Combien",
       "howOften": "Fréquence",
-      "quantity": "Quantité"
+      "quantity": "Quantité",
+      "price": "Prix"
     },
     "gridColumnTooltips": {
       "base": "Valeur de saisie (longueur ou nombre) sur lequel le calcul de la «quantité» sera basé pour chaque article",
@@ -44,5 +46,17 @@
     "title": "Ajouter l'article dans l'assemblage",
     "add": "Ajouter",
     "assemblyAddItemSuccess": "Article ajouté avec succès dans l'assemblage"
-  }
+  },
+  "baseAssemblyStage": {
+    "parallelRuns": "Runs parallèles"
+  },
+   "specializedTakeoffPanel": {
+    "accessoriesTitle": "Accessoires",
+    "add": "Ajouter",
+    "footerLabor": "Main d'œuvre (h)",
+    "footerMaterial": "Matériel",
+    "includedItems": "Articles inclus",
+    "panelTitle": "Takeoff Specialized Assembly",
+    "workBreakdownTitle": "Subdivisions"
+   }
 }

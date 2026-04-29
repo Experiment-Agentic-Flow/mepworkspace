@@ -1,4 +1,4 @@
-import { signal, provideZoneChangeDetection } from '@angular/core';
+import { provideZoneChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { LayerSelectorComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
@@ -11,19 +11,20 @@ import { DrawingScaleSelectComponent } from '@hcworkspace/shared/estimating/draw
 import { Drawing, RenameDrawingContext } from '@hcworkspace/shared/estimating/drawings/model';
 import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { CanvasTool, scaleCalibrationToolName } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import {
+  CanvasTool,
+  scaleCalibrationToolName,
+  ToolbarButtonData,
+  ToolbarButtonDataGroup,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, Subject, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 import { ScalesService } from '../../../../../../annotations/feature/src/lib/services/scales.service';
 import { StateService } from '../../application-services/state.service';
-import {
-  ToolbarButtonData,
-  ToolbarButtonDataGroup,
-  ToolbarButtonsComponent,
-} from '../toolbar-buttons/toolbar-buttons.component';
+import { ToolbarButtonsComponent } from '../toolbar-buttons/toolbar-buttons.component';
 import { ToolbarButtonsConfig } from '../toolbar-buttons/toolbar-buttons.config';
 import { MainGraphicalTakeoffToolbarComponent } from './main-graphical-takeoff-toolbar.component';
 
@@ -135,6 +136,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
       legend: { dataTestId: 'canvasToolLegend' } as ToolbarButtonData,
       toggleAnnotations: { dataTestId: 'canvasToolToggleAnnotations' } as ToolbarButtonData,
       pointText: { dataTestId: 'canvasToolPointText' } as ToolbarButtonData,
+      searchText: { dataTestId: 'canvasToolSearchText' } as ToolbarButtonData,
       crosshair: { dataTestId: 'canvasToolCrosshair' } as ToolbarButtonData,
       polar: { dataTestId: 'canvasToolPolar' } as ToolbarButtonData,
       pathway: { dataTestId: 'canvasToolPathway' } as ToolbarButtonData,
@@ -169,7 +171,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: SharedGraphicalTakeoffFeatures, useValue: sharedGraphicalTakeoffFeatures },
         { provide: StateService, useValue: stateService },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -303,10 +305,26 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
 
   it('should define dataSource for mode toolbar buttons', () => {
     createComponent();
-    expect(component.modeButtonsDataSource).toEqual([
+    expect(component.modeButtonsDataSource()).toEqual([
       toolbarButtonsConfig.legend,
       toolbarButtonsConfig.toggleAnnotations,
       toolbarButtonsConfig.pointText,
+      toolbarButtonsConfig.crosshair,
+      toolbarButtonsConfig.polar,
+    ]);
+  });
+
+  it('should define dataSource for mode toolbar buttons with search text when enabled', () => {
+    jest
+      .spyOn(featureFlagsApi, 'getFlagStatus')
+      .mockImplementation((flag) => signal(flag === 'TruEst_LC_2DCanvas_TextSearch'));
+
+    createComponent();
+    expect(component.modeButtonsDataSource()).toEqual([
+      toolbarButtonsConfig.legend,
+      toolbarButtonsConfig.toggleAnnotations,
+      toolbarButtonsConfig.pointText,
+      toolbarButtonsConfig.searchText,
       toolbarButtonsConfig.crosshair,
       toolbarButtonsConfig.polar,
     ]);

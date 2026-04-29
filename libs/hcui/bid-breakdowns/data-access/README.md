@@ -86,9 +86,9 @@ export class BidBreakdownsComponent implements OnInit {
 
 ## Actions
 
-- `loadBidBreakdowns` - Initiates data load
-- `bidBreakdownsLoaded` - Success action with payload
-- `bidBreakdownsLoadError` - Error action with error payload
+- `loadBidBreakdownDefinitions` - Initiates data load
+- `bidBreakdownDefinitionsLoaded` - Success action with payload
+- `bidBreakdownDefinitionsLoadError` - Error action with error payload
 
 ## State Shape
 

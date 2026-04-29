@@ -7,7 +7,7 @@ import { getBrowserCultureLang } from '@jsverse/transloco';
   templateUrl: './toolbar-templates.component.html',
   styleUrls: ['./toolbar-templates.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false
+  standalone: false,
 })
 export class ToolbarTemplatesComponent {
   @Input() itemSelected = false;
@@ -49,4 +49,17 @@ export class ToolbarTemplatesComponent {
   onShowing(e) {
     //Do not remove, added so the tooltip text appears first time its hovered over
   }
+
+  getTooltipLines(text: string): string[] {
+    return (text ?? '').split('\n');
+  }
+
+  resolveTooltipTarget(action: MEPToolbarItem, fallbackTarget: Element | string): Element | string {
+    if (!action?.tooltipTargetSelector || typeof document === 'undefined') {
+      return fallbackTarget;
+    }
+
+    return document.querySelector(action.tooltipTargetSelector) ?? fallbackTarget;
+  }
+
 }

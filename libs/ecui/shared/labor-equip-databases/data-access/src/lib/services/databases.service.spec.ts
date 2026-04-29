@@ -32,9 +32,9 @@ describe('DatabaseService', () => {
     const stub = new DatabaseServiceStub();
     const provide = DatabaseServiceStub.provide();
     provide.useFactory();
-    
+
     expect(stub.getRateTableDbs()).toBeTruthy();
-  });    
+  });
 
   describe('getRateTableDbs', () => {
     it('should make a request to get all databases', () => {

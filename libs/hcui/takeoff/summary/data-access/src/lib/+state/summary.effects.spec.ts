@@ -136,13 +136,17 @@ describe('SummaryEffects', () => {
 
   describe('getReplacedItemDetail$', () => {
     it('should dispatch a GetReplacedItemDetailSuccess action when replaced item detail got success on alternate item selected', () => {
+      const estimatesApi = TestBed.inject(EstimatesApi);
+      estimatesApi.selectedEstimate$ = of({
+        id: 'estimate-id',
+      } as any);
       const replacedId = '1';
       const replacedItemDetail = {} as ReplacedItemDetail;
       const storeMock = TestBed.inject(MockStore);
       storeMock.overrideSelector(summaryQuery.getReplacedItemDetails, []);
       const lineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
-      jest.spyOn(lineItemSummaryService, 'getReplacedItemDetail').mockImplementation((arg) => {
-        if (arg === replacedId) {
+      jest.spyOn(lineItemSummaryService, 'getReplacedItemDetail').mockImplementation((estimateId: string, replacedId: string) => {
+        if (estimateId === 'estimate-id' && replacedId === '1') {
           return of(replacedItemDetail);
         }
       });
@@ -160,6 +164,10 @@ describe('SummaryEffects', () => {
     });
 
     it('should dispatch a GetReplacedItemDetailSuccess action when previous selected alternate item is selected', () => {
+      const estimatesApi = TestBed.inject(EstimatesApi);
+      estimatesApi.selectedEstimate$ = of({
+        id: 'estimate-id',
+      } as any);
       const replacedId = '1';
       const replacedItemDetail = { id: replacedId } as ReplacedItemDetail;
       const storeMock = TestBed.inject(MockStore);
@@ -178,12 +186,16 @@ describe('SummaryEffects', () => {
     });
 
     it('should dispatch a GetReplacedItemDetailError action when replaced item detail got failure on alternate item selected', () => {
+      const estimatesApi = TestBed.inject(EstimatesApi);
+      estimatesApi.selectedEstimate$ = of({
+        id: 'estimate-id',
+      } as any);
       const replacedId = '1';
       const storeMock = TestBed.inject(MockStore);
       storeMock.overrideSelector(summaryQuery.getReplacedItemDetails, []);
       const lineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
-      jest.spyOn(lineItemSummaryService, 'getReplacedItemDetail').mockImplementation((arg) => {
-        if (arg === replacedId) {
+      jest.spyOn(lineItemSummaryService, 'getReplacedItemDetail').mockImplementation((estimateId: string, replacedId: string) => {
+        if (estimateId === 'estimate-id' && replacedId === '1') {
           return throwError('error');
         }
       });

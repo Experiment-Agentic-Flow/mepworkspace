@@ -1,29 +1,33 @@
 
-import { ExplorerConfig, TokenConfig } from "@hcworkspace/fmsconnect/model";
+import { ExplorerConfig } from "@hcworkspace/fmsconnect/model";
 import * as fromSelectors from "./fmsconnect.selectors";
-import {  FmsconnectState } from "./fmsconnect.reducer";
+import { FmsconnectState, FMSCONNECT_FEATURE_KEY } from "./fmsconnect.reducer";
 
 describe('Fmsconnect Selectors', () => {
-  let state: FmsconnectState = null;
   const explorerConfig: ExplorerConfig = {
     projectId: 'Test Prj',
-    folderId: 'unknown'
-  };    
-  beforeEach(() => {
-    state = {
-      explorerConfig: explorerConfig
-    }
-  });
-  it('should define selectFmsconnectState',()=> {
-    const result = fromSelectors.selectFmsconnectState.projector(state);
-    expect(result).toBeDefined();
-    expect(result).toEqual(state);
-  });
-  describe('getExplorerConfig Selectors', () => {
-    it('getExplorerConfig() should get the current ExplorerConfig', () => {
-      const result = fromSelectors.fmsconnectQuery.getExplorerConfig.projector(state);
+    folderId: 'unknown',
+  };
+
+  const populatedState: FmsconnectState = { explorerConfig };
+  const emptyState: FmsconnectState = { explorerConfig: undefined };
+
+  describe('getExplorerConfig', () => {
+    it('should return the explorerConfig when set', () => {
+      const result = fromSelectors.fmsconnectQuery.getExplorerConfig.projector(populatedState);
       expect(result).toEqual(explorerConfig);
-    })
-  })
+    });
+
+    it('should return undefined when explorerConfig is not set', () => {
+      const result = fromSelectors.fmsconnectQuery.getExplorerConfig.projector(emptyState);
+      expect(result).toBeUndefined();
+    });
+
+    it('should return only the projectId when folderId is absent', () => {
+      const state: FmsconnectState = { explorerConfig: { projectId: 'No-Folder' } };
+      const result = fromSelectors.fmsconnectQuery.getExplorerConfig.projector(state);
+      expect(result).toEqual({ projectId: 'No-Folder' });
+    });
+  });
 });
 

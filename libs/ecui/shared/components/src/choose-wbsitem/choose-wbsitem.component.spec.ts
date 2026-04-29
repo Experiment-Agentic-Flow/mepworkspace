@@ -8,7 +8,7 @@ import {
   WbsItemDto,
   WbsLoadSaveService,
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import { UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
+import { UserAppChooseWbsItem, UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
 import { KeyboardEventKey, SearchState, UiCommonModule } from "@hcworkspace/ecui/ui-common";
 import { WbsLoadSaveServiceStub } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { WbsHierarchy, WbsItem, BrowserListWbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
@@ -27,14 +27,10 @@ describe("ChooseWbsItemComponent", () => {
   beforeEach(async() => {
     const userAppSettingManagerStub = <any>{
       getSettingByKeys(key) {
-        return of({});
+        return of({ search: { recentTexts: ["concrete"], matchCase: false, matchWholeWord: false }});
       },
 
       setSettingByKeys(value, key) {},
-
-      getSettings() {
-        return of({ chooseWbsItem: { search: { recentTexts: ["concrete"], matchCase: false, matchWholeWord: false }}});
-      },
     };
 
     await TestBed.configureTestingModule({
@@ -47,7 +43,7 @@ describe("ChooseWbsItemComponent", () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ["en"],
-             defaultLang: "en",
+            defaultLang: "en",
           }
         }),
       ],
@@ -77,7 +73,9 @@ describe("ChooseWbsItemComponent", () => {
 
 
   it("should check ngOnInit - ", () => {
+    const spy = spyOn(component, "loadAppDataSettings").and.callThrough();
     component.ngOnInit();
+    expect(spy).toHaveBeenCalled();
     expect(component.searchState.recentTexts.length).toBeTruthy();
   });
 
@@ -96,13 +94,13 @@ describe("ChooseWbsItemComponent", () => {
     component.loading = true;
     component.initSucceeded(wbsHierarchy);
     expect(component.loading).toBe(false);
-  });  
+  });
 
   it("should initFailed", () => {
     component.loading = true;
     component.initFailed({error: {}} as HttpErrorResponse);
     expect(component.loading).toBe(false);
-  });  
+  });
 
   it("should wbsHierarchyUpdated$", () => {
     const spy = spyOn(component, "wbsHierarchyChangeNotified").and.callThrough();
@@ -119,7 +117,7 @@ describe("ChooseWbsItemComponent", () => {
 
   it("should wbsTypeUpdated$", () => {
     const spy = spyOn(component, "wbsTypeChangeNotified").and.callThrough();
-    component.wbsHierarchy = WbsHierarchy.createSimpleHierarchy("code test");    
+    component.wbsHierarchy = WbsHierarchy.createSimpleHierarchy("code test");
     const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
     const update = {wbsType: component.wbsHierarchy.wbsTypes[0], patch: new JsonPatch()};
     update.patch.replace("name", "hello");
@@ -131,7 +129,7 @@ describe("ChooseWbsItemComponent", () => {
 
   it("should wbsItemUpdated$", () => {
     const spy = spyOn(component, "wbsItemChangeNotified").and.callThrough();
-    component.wbsHierarchy = WbsHierarchy.createSimpleHierarchy("code test");    
+    component.wbsHierarchy = WbsHierarchy.createSimpleHierarchy("code test");
     const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
     const update = {wbsItem: component.wbsHierarchy.wbsTypes[0].wbsItems[0], patch: new JsonPatch()};
     update.patch.replace("name", "hello");
@@ -143,7 +141,7 @@ describe("ChooseWbsItemComponent", () => {
 
   it("should wbsHierarchyDeleted$", () => {
     const spy = spyOn(component, "wbsHierarchyChangeNotified").and.callThrough();
-    component.wbsHierarchy = WbsHierarchy.createSimpleHierarchy("code test");    
+    component.wbsHierarchy = WbsHierarchy.createSimpleHierarchy("code test");
     const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
     const deletedId = component.wbsHierarchy.id;
 
@@ -154,17 +152,17 @@ describe("ChooseWbsItemComponent", () => {
 
   it("should wbsItemDeleted$", () => {
     const spy = spyOn(component, "wbsItemChangeNotified").and.callThrough();
-    component.wbsHierarchy = WbsHierarchy.createSimpleHierarchy("code test");    
+    component.wbsHierarchy = WbsHierarchy.createSimpleHierarchy("code test");
     const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
     const deleted = { wbsTypeId: component.wbsHierarchy.wbsTypes[0].id, wbsItemId: component.wbsHierarchy.wbsTypes[0].wbsItems[0].id };
 
     spyOnProperty(wbsLoadSaveStub, "wbsItemDeleted$", "get").and.returnValue(of(deleted) as any);
     component.wbsLoadSaveSetup();
     expect(spy).toHaveBeenCalled();
-  });  
+  });
 
   it("should loadAppDataSettings", () => {
-    const value = {} as UserDataModelValue;
+    const value = {} as UserAppChooseWbsItem;
     component.searchState.matchCase = true;
     component.loadAppDataSettings(value);
     expect(component.searchState.matchCase).toBeFalsy();
@@ -222,7 +220,7 @@ describe("ChooseWbsItemComponent", () => {
     component.initializeFromWbsHierarchy();
     expect(component.allWbsItems.length).toBe(2);
   });
-  
+
   it("should onCancelDialog", () => {
     const spy = spyOn(component.cancelClicked, "emit");
     component.onCancelDialog();
@@ -269,7 +267,7 @@ describe("ChooseWbsItemComponent", () => {
 
 
   it("should write AppData Settings", () => {
-    component.loadAppDataSettings({} as UserDataModelValue);
+    component.loadAppDataSettings({} as UserAppChooseWbsItem);
     component.writeAppDataSettings();
   });
 
@@ -329,7 +327,7 @@ describe("ChooseWbsItemComponent", () => {
     let browserListWbsItem = new BrowserListWbsItem();
     component.wbsHierarchy = WbsHierarchy.createSimpleHierarchy("test");
     component.onWbsItemClicked(browserListWbsItem);
-    expect(spy).toHaveBeenCalled();    
+    expect(spy).toHaveBeenCalled();
   });
 
   it("should onWbsItemDoubleClicked", () => {
@@ -337,15 +335,15 @@ describe("ChooseWbsItemComponent", () => {
     let browserListWbsItem = new BrowserListWbsItem();
     component.wbsHierarchy = WbsHierarchy.createSimpleHierarchy("test");
     component.onWbsItemDoubleClicked(browserListWbsItem);
-    expect(spy).toHaveBeenCalled();    
-  });  
+    expect(spy).toHaveBeenCalled();
+  });
 
   it("should searchWbsItem", () => {
     let children = [
-      new BrowserListWbsItem(new WbsItem({id: "test1", code: "test1-code", name: "test1-name"} as WbsItemDto)), 
-      new BrowserListWbsItem(new WbsItem({id: "test2", code: "test2-code", name: "test2-name"} as WbsItemDto))    
+      new BrowserListWbsItem(new WbsItem({id: "test1", code: "test1-code", name: "test1-name"} as WbsItemDto)),
+      new BrowserListWbsItem(new WbsItem({id: "test2", code: "test2-code", name: "test2-name"} as WbsItemDto))
     ];
-    let wbs = new BrowserListWbsItem(new WbsItem({id: "test0", code: "test0-code", name: "test0-name"} as WbsItemDto)); 
+    let wbs = new BrowserListWbsItem(new WbsItem({id: "test0", code: "test0-code", name: "test0-name"} as WbsItemDto));
     wbs.children = children;
 
     component.flatWbsItems = [wbs];
@@ -359,13 +357,13 @@ describe("ChooseWbsItemComponent", () => {
 
     searchState.searchInputText = "test";
     result = component.wbsItemsBrowser.searchWbsItems(searchState);
-    
+
     expect(component.wbsItemsBrowser.displayedWbsItems[0].children.length).toBe(2);
 
     searchState.searchInputText = "test1";
     result = component.wbsItemsBrowser.searchWbsItems(searchState);
-    expect(component.wbsItemsBrowser.displayedWbsItems[0].children.length).toBe(1);    
-  });  
+    expect(component.wbsItemsBrowser.displayedWbsItems[0].children.length).toBe(1);
+  });
 
   afterAll(() => {
     TestBed.resetTestingModule();

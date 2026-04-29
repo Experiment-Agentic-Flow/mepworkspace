@@ -12,7 +12,6 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
-import { SnackbarNames } from '@hcworkspace/shared/estimating/annotations/model';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AIDetectionStatus } from '@hcworkspace/shared/estimating/autocount/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
@@ -28,6 +27,7 @@ import {
 import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
@@ -49,12 +49,11 @@ import ScrollView from 'devextreme/ui/scroll_view';
 import { Guid } from 'guid-typescript';
 import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
 import { distinctUntilChanged, map, take, takeUntil } from 'rxjs/operators';
+import { FeatureFlags } from '../../../../../drawings-flags';
 import { ScalesService } from '../../services/scales.service';
 import { featureScopeName } from '../../transloco.scope';
 import { DrawingGridColumnDefinition } from './configuration/drawing-grid-column-definition';
 import { DrawingGridConfig } from './configuration/drawing-grid.config';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { FeatureFlags } from '../../../../../drawings-flags';
 
 export const AUTOCOUNT_AI_DETECTION_POLL_INTERVAL_MS = 4000;
 
@@ -156,10 +155,12 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
 
   private readonly drawingsBusy = toSignal(this.drawingsFacade.busy$);
   readonly isBusy = computed(() => {
-    return (
-      this.drawingsBusy() ||
-      (this.drawingsFacade.isScaleChangeInProgress() && this.drawingsFacade.showSpinnerDuringScaleChange)
-    );
+    let isBusy = this.drawingsBusy();
+
+    let isScaleChangeInProgress =
+      this.drawingsFacade.isScaleChangeInProgress() && this.drawingsFacade.showSpinnerDuringScaleChange;
+
+    return isBusy || isScaleChangeInProgress;
   });
 
   isDialogVisible = false;
@@ -262,6 +263,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
 
     this.estimatesApi.selectedEstimate$.pipe(take(1)).subscribe((selectedEstimate) => {
       this.selectedEstimateId = selectedEstimate.id;
+      this.versionDrawingsFacade.createVersionDrawingHub(this.selectedEstimateId);
     });
 
     this.versionDrawingsFacade.requestsInProgress$
@@ -524,7 +526,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
           id: 'runAIForDrawingsMenuButton',
           dataProductId: 'runAiForDrawingsGridToolbarButton',
           disableItem$: this.noDigitalDrawingsSelected$,
-          imageSrc: 'assets/shared/images/stars.svg',
+          imageSrc: 'assets/shared/images/ai-stars.svg',
           tooltipText$: this.noDigitalDrawingsSelected$.pipe(
             takeUntil(this.unsubscribe$),
             map((noDigitalDrawingsSelected) =>
@@ -533,7 +535,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
                 : ''
             )
           ),
-          text: this.translocoService.translate(`${featureScopeName}.runAIOnDrawings.runAI`),
+          text: this.translocoService.translate(`${featureScopeName}.runAIOnDrawings.autoTakeoff`),
           itemClicked: () => {
             this.isRunAIForSelectedDrawingsShowPopup = !this.isRunAIForSelectedDrawingsShowPopup;
           },
@@ -831,6 +833,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     this.unsubscribe$.next();
     this.drawingsFacade.drawingsPageDestroyed(this.selectedEstimateId);
     this.drawingsFacade.resetTotalDrawingsToConvert();
+    this.versionDrawingsFacade.disconnectVersionDrawingHub(this.selectedEstimateId);
   }
 
   uploadChunk = (file: File) => {
@@ -924,7 +927,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     if (results.length > 0) {
       if (this.drawingVersioningResults.totalSuccesses === results.length) {
         this.drawingVersioningSuccessSnackbarConfig = {
-          id: SnackbarNames.DrawingVersioningSuccess,
+          id: 'drawingVersioningSuccess',
           content: this.translocoService.translate('drawingsFeature.batchDrawingVersioning.drawingVersioningSuccess', {
             totalDrawings: this.drawingVersioningResults.totalSuccesses,
           }),

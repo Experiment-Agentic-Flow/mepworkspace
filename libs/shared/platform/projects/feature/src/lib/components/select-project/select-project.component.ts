@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
-import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { Project } from '@hcworkspace/shared/platform/projects/model';
 import { NgSelectComponent } from '@ng-select/ng-select';
 import { cloneDeep } from 'lodash';
 
@@ -9,16 +9,16 @@ import { cloneDeep } from 'lodash';
   selector: 'mep-select-project',
   templateUrl: './select-project.component.html',
   styleUrls: ['./select-project.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class SelectProjectComponent {
   @ViewChild('projectSelector') projectSelector: NgSelectComponent;
 
-  @Input() selectedProject: ProjectResponse;
+  @Input() selectedProject: Project;
   @Input() dropdownPosition: string = 'auto';
   @Output() newProjectOptionClicked: EventEmitter<boolean> = new EventEmitter();
-  @Output() selectionChanged: EventEmitter<ProjectResponse> = new EventEmitter();
-  projects: ProjectResponse[];
+  @Output() selectionChanged: EventEmitter<Project> = new EventEmitter();
+  projects: Project[];
 
   constructor(private projectsFacade: ProjectsFacade) {
     this.projectsFacade.allUserProjects$.pipe(takeUntilDestroyed()).subscribe((projects) => {

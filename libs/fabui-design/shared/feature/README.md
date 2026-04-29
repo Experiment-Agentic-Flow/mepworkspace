@@ -9,47 +9,52 @@ This library contains custom Angular components built specifically for the FAB U
 A reusable header component for side panels with title, badge, and action buttons.
 
 **Import:**
+
 ```typescript
 import { SidePanelHeaderComponent, SidePanelHeaderAction } from '@hcworkspace/fabui-design/shared/feature';
 ```
 
 **Usage:**
+
 ```html
 <fabui-side-panel-header
   title="Panel Title"
   [badgeText]="'1,000 items'"
   [showBadge]="true"
   [actions]="panelActions"
-  (close)="onClose()">
+  (close)="onClose()"
+>
 </fabui-side-panel-header>
 ```
 
 **TypeScript:**
+
 ```typescript
 import { Component } from '@angular/core';
 import { SidePanelHeaderAction } from '@hcworkspace/fabui-design/shared/feature';
 
 @Component({
   selector: 'my-component',
-  template: `...`
+  template: `...`,
 })
 export class MyComponent {
   panelActions: SidePanelHeaderAction[] = [
     {
       icon: 'refresh',
       title: 'Refresh',
-      action: () => this.refresh()
+      action: () => this.refresh(),
     },
     {
       icon: 'close',
       title: 'Close',
-      action: () => this.close()
-    }
+      action: () => this.close(),
+    },
   ];
 }
 ```
 
 **API:**
+
 - `@Input() title: string` - Panel title text
 - `@Input() badgeText?: string` - Optional badge text (e.g., item count)
 - `@Input() showBadge: boolean` - Control badge visibility (default: true)
@@ -62,12 +67,13 @@ export class MyComponent {
 - `@Output() close` - Emitted when close is clicked
 
 **SidePanelHeaderAction Interface:**
+
 ```typescript
 interface SidePanelHeaderAction {
-  icon: string;              // Modus icon name
-  title: string;             // Tooltip text
-  action: () => void;        // Action handler
-  show?: () => boolean;     // Optional visibility function
+  icon: string; // Modus icon name
+  title: string; // Tooltip text
+  action: () => void; // Action handler
+  show?: () => boolean; // Optional visibility function
 }
 ```
 
@@ -78,6 +84,7 @@ interface SidePanelHeaderAction {
 A comprehensive, configuration-based filter panel component. See the [Filter Panel README](./src/lib/components/filter-panel/README.md) for complete documentation.
 
 **Quick Example:**
+
 ```typescript
 import { FilterPanelComponent, FilterPanelConfig } from '@hcworkspace/fabui-design/shared/feature';
 
@@ -88,13 +95,13 @@ filterConfig = signal<FilterPanelConfig>({
       title: 'Status',
       options: [
         { value: 'active', label: 'Active', count: 10 },
-        { value: 'inactive', label: 'Inactive', count: 5 }
+        { value: 'inactive', label: 'Inactive', count: 5 },
       ],
-      selectedValues: []
-    }
+      selectedValues: [],
+    },
   ],
   showActiveFiltersBar: true,
-  showMainSearch: true
+  showMainSearch: true,
 });
 ```
 
@@ -104,11 +111,13 @@ filterConfig = signal<FilterPanelConfig>({
   (filterChanged)="onFilterChange($event)"
   (selectAllChanged)="onSelectAll($event)"
   (chipRemoved)="onChipRemoved($event)"
-  (clearAll)="onClearAll()">
+  (clearAll)="onClearAll()"
+>
 </fabui-filter-panel>
 ```
 
 **Features:**
+
 - Configuration-based filter sections
 - Active filters bar with removable chips
 - Built-in search functionality
@@ -125,12 +134,14 @@ filterConfig = signal<FilterPanelConfig>({
 A flexible card component that displays content in grid, list, or table view modes. Supports enhanced cards with thumbnails, progress bars, and action buttons.
 
 **Import:**
+
 ```typescript
 import { CardComponent } from '@hcworkspace/fabui-design/shared/feature';
 import { ICard } from '@hcworkspace/fabui-design/shared/data-access';
 ```
 
 **Usage:**
+
 ```html
 <fabui-card
   [cards]="projectCards()"
@@ -139,16 +150,19 @@ import { ICard } from '@hcworkspace/fabui-design/shared/data-access';
   [tableTitle]="'Project'"
   (cardClicked)="onCardClick($event)"
   (settingsClicked)="onSettingsClick($event)"
-  (quickViewClicked)="onQuickViewClick($event)">
+  (quickViewClicked)="onQuickViewClick($event)"
+>
 </fabui-card>
 ```
 
 **View Modes:**
+
 - `'grid'` - Grid layout with enhanced card styling
 - `'list'` - List layout with compact cards
 - `'table'` - DataGrid table view
 
 **API:**
+
 - `@Input() cards: ICard[]` - Array of card data
 - `@Input() viewMode: string` - View mode: 'grid', 'list', or 'table'
 - `@Input() showEnhancedCards: boolean` - Enable enhanced card styling
@@ -160,6 +174,7 @@ import { ICard } from '@hcworkspace/fabui-design/shared/data-access';
 - `@Output() quickViewClicked` - Emitted when quick view button is clicked
 
 **ICard Interface:**
+
 ```typescript
 interface ICard {
   id: string;
@@ -184,6 +199,7 @@ interface ICard {
 ```
 
 **Enhanced Card Features:**
+
 - Color accent bar
 - Thumbnail with placeholder pattern
 - Card number badge
@@ -201,11 +217,13 @@ interface ICard {
 A full-featured modal component using Angular CDK Portal for body-level rendering. Provides backdrop, header, body, and footer sections.
 
 **Import:**
+
 ```typescript
 import { ModalComponent } from '@hcworkspace/fabui-design/shared/feature';
 ```
 
 **Usage:**
+
 ```html
 <fabui-modal
   [visible]="showModal()"
@@ -215,11 +233,11 @@ import { ModalComponent } from '@hcworkspace/fabui-design/shared/feature';
   [maxWidth]="'90vw'"
   [maxHeight]="'90vh'"
   [closeOnBackdropClick]="true"
-  (closed)="onModalClose()">
-  
+  (closed)="onModalClose()"
+>
   <!-- Body content -->
   <div>Modal body content goes here</div>
-  
+
   <!-- Footer actions -->
   <div footer>
     <modus-wc-button (buttonClick)="onModalClose()">Close</modus-wc-button>
@@ -229,6 +247,7 @@ import { ModalComponent } from '@hcworkspace/fabui-design/shared/feature';
 ```
 
 **API:**
+
 - `@Input() visible: boolean` - Controls modal visibility
 - `@Input() title: string` - Modal title
 - `@Input() subtitle: string` - Optional subtitle text
@@ -239,6 +258,7 @@ import { ModalComponent } from '@hcworkspace/fabui-design/shared/feature';
 - `@Output() closed` - Emitted when modal closes
 
 **Features:**
+
 - Rendered at document.body level using Angular CDK Portal
 - Prevents body scroll when open
 - Backdrop overlay with click-to-close
@@ -255,26 +275,26 @@ import { ModalComponent } from '@hcworkspace/fabui-design/shared/feature';
 An automatic tag badge component that applies correct styling based on tag category. Handles Status, Priority, Department, Scope, Count, and Custom tag types.
 
 **Import:**
+
 ```typescript
 import { TagBadgeComponent } from '@hcworkspace/fabui-design/shared/feature';
 import { TagCategory } from '@hcworkspace/fabui-design/shared/data-access';
 ```
 
 **Usage:**
+
 ```html
-<fabui-tag-badge
-  [name]="tag.name"
-  [category]="TagCategory.Status"
-  [color]="tag.color">
-</fabui-tag-badge>
+<fabui-tag-badge [name]="tag.name" [category]="TagCategory.Status" [color]="tag.color"> </fabui-tag-badge>
 ```
 
 **API:**
+
 - `@Input() name: string` - Tag name (required)
 - `@Input() category: TagCategory` - Tag category (required)
 - `@Input() color: string` - Tag color hex (default: '#6a6e79')
 
 **Tag Types:**
+
 - **Status** - Uses Modus badge with semantic color
 - **Priority** - Uses Modus badge with semantic color
 - **Department** - Custom styled badge with map_marker icon
@@ -283,6 +303,7 @@ import { TagCategory } from '@hcworkspace/fabui-design/shared/data-access';
 - **Custom** - Default tertiary counter badge
 
 **TagCategory Values:**
+
 ```typescript
 enum TagCategory {
   Status = 'status',
@@ -290,7 +311,7 @@ enum TagCategory {
   Department = 'department',
   Scope = 'scope',
   Count = 'count',
-  Custom = 'custom'
+  Custom = 'custom',
 }
 ```
 
@@ -301,11 +322,13 @@ enum TagCategory {
 A simple badge component for displaying text labels with Modus badge styling.
 
 **Import:**
+
 ```typescript
 import { LabelBadgeComponent } from '@hcworkspace/fabui-design/shared/feature';
 ```
 
 **Usage:**
+
 ```html
 <fabui-label-badge label="PDF" color="primary"></fabui-label-badge>
 <fabui-label-badge label="IFC" color="secondary" variant="outlined"></fabui-label-badge>
@@ -313,6 +336,7 @@ import { LabelBadgeComponent } from '@hcworkspace/fabui-design/shared/feature';
 ```
 
 **API:**
+
 - `@Input() label: string` - Badge label text (required)
 - `@Input() color: BadgeColor` - Badge color (default: 'primary')
 - `@Input() variant: BadgeVariant` - Badge variant (optional)
@@ -328,20 +352,23 @@ import { LabelBadgeComponent } from '@hcworkspace/fabui-design/shared/feature';
 A convenience component for displaying project tags (strings) with default Custom category styling.
 
 **Import:**
+
 ```typescript
 import { ProjectTagBadgeComponent } from '@hcworkspace/fabui-design/shared/feature';
 ```
 
 **Usage:**
+
 ```html
 <fabui-project-tag-badge [tag]="tagName"></fabui-project-tag-badge>
 
 @for (tag of projectTags(); track tag) {
-  <fabui-project-tag-badge [tag]="tag"></fabui-project-tag-badge>
+<fabui-project-tag-badge [tag]="tag"></fabui-project-tag-badge>
 }
 ```
 
 **API:**
+
 - `@Input() tag: string` - Tag name (required)
 
 **Note:** This component wraps `fabui-tag-badge` with `TagCategory.Custom` and default color. Use this for simple string tags without category information.
@@ -360,13 +387,14 @@ import {
   ModalComponent,
   TagBadgeComponent,
   LabelBadgeComponent,
-  ProjectTagBadgeComponent
+  ProjectTagBadgeComponent,
 } from '@hcworkspace/fabui-design/shared/feature';
 ```
 
 ## Dependencies
 
 These components depend on:
+
 - `@hcworkspace/fabui-design/ui-components` - Modusy component library
 - `@hcworkspace/fabui-design/shared/data-access` - Data access interfaces
 - `@hcworkspace/fabui-design/shared/util` - Utility functions
@@ -378,6 +406,7 @@ These components depend on:
 All components support dark mode automatically via `--fab-*` global variables defined in `apps/fabui-design/src/styles/_global-variables.scss`. Components should never need `:host-context([data-theme='...'])` blocks for color/shadow theming.
 
 Components use these CSS custom property families:
+
 - `--fab-color-surface-*` - Surface/background colors
 - `--fab-color-text-*` - Text and icon colors
 - `--fab-color-border-*` - Border and divider colors

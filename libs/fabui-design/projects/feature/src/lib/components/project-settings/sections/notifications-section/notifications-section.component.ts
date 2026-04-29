@@ -1,6 +1,24 @@
-import { Component, HostListener, ElementRef, inject, input, output, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  HostListener,
+  ElementRef,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcSelectComponent, ModusWcCheckboxComponent, ModusWcSwitchComponent, ModusWcInputLabelComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
+import {
+  ModusWcButtonComponent,
+  ModusWcTextInputComponent,
+  ModusWcSelectComponent,
+  ModusWcCheckboxComponent,
+  ModusWcSwitchComponent,
+  ModusWcInputLabelComponent,
+  ModusWcIconComponent,
+} from '@hcworkspace/fabui-design/ui-components';
+import { extractModusValue } from '@hcworkspace/fabui-design/shared/util';
 
 interface NotificationEvent {
   id: string;
@@ -31,6 +49,7 @@ interface DigestSettings {
   ],
   templateUrl: './notifications-section.component.html',
   styleUrl: '../../project-settings.component.scss', // Shared stylesheet
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NotificationsSectionComponent {
   private elementRef = inject(ElementRef);
@@ -84,13 +103,13 @@ export class NotificationsSectionComponent {
     this.digestFrequencySelected.emit(frequency);
   }
 
-  onDigestTimeChange(event: any): void {
-    const value = event.detail?.target?.value ?? event.detail?.value ?? event.detail ?? '';
+  onDigestTimeChange(event: CustomEvent<string> | Event): void {
+    const value = extractModusValue(event);
     this.digestTimeChange.emit(value);
   }
 
-  onDigestDayOfWeekChange(event: any): void {
-    const value = event.detail?.target?.value ?? event.target?.value ?? event.detail ?? event;
+  onDigestDayOfWeekChange(event: CustomEvent<string> | Event): void {
+    const value = extractModusValue(event);
     this.digestDayOfWeekChange.emit(value);
   }
 }

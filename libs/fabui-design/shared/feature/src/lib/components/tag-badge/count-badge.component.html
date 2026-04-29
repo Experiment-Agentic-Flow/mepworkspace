@@ -1,3 +1,6 @@
 <modus-wc-badge [color]="color()" size="md" variant="counter">
-  {{ count() }}@if (suffix()) { {{ suffix() }}}
+  {{ count() }}
+  @if (suffix()) {
+    {{ suffix() }}
+  }
 </modus-wc-badge>

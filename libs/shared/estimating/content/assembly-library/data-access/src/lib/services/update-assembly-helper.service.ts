@@ -45,6 +45,7 @@ export class UpdateAssemblyHelperService {
     const updateAssemblyRequest: UpdateAssemblyRequest = {
       transactionId: assemblyRequest.transactionId,
       description: assemblyRequest.name,
+      key: assemblyRequest.key,
       listId: selectedList.id,
       assemblyCategory: assemblyRequest.assemblyCategory,
       assemblyId: assemblyRequest.assemblyId,

@@ -40,7 +40,7 @@ export class CableSeparateCpcComponent {
     this.cableFacade.updateSeparateCpc(cpc);
     this.aptrinsicService.aptrinsicTrack(EVENT_ED_COMPONENT_CHANGE_CABLE, { 
       ComponentId: this.cableFacade.cableIdSignal(),
-      IsChecked: checked });
+      IsSeparateConductorSelected: checked });
   }
 
   onUpdateIsAuto(cpc: SeparateCpcConductor, isAuto: boolean){

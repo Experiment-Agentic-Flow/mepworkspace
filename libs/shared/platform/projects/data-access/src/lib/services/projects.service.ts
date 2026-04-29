@@ -2,11 +2,8 @@ import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
 import {
   ConnectLicense,
-  FileProcessingStatus,
   ProjectResponse,
-  ValidFileProcessingFormats,
 } from '@hcworkspace/shared/platform/projects/model';
-import { map, Observable } from 'rxjs';
 import { FSObject } from 'trimble-connect-sdk';
 import { ProjectsConfig } from './../config/projectsConfig';
 
@@ -34,18 +31,18 @@ export class ProjectsService {
   }
 
   createProject(project) {
-    return this.httpClient.post<any>(`${this.projectConfig.connectURI}/projects`, project);
+    return this.httpClient.post<ProjectResponse>(`${this.projectConfig.connectURI}/projects`, project);
   }
 
   // this endpoint is not used for the SDK implementation, but it's required to be implemented
   // because this service is the interface that is used also for procurement project
   // where this method is needed in order to fetch the project with the pset from the backend
   getProject(projectId) {
-    return this.httpClient.get<any>(`${this.projectConfig.connectURI}/projects/${projectId}`);
+    return this.httpClient.get<ProjectResponse>(`${this.projectConfig.connectURI}/projects/${projectId}`);
   }
 
   editProject(project) {
-    return this.httpClient.patch<any>(`${this.projectConfig.connectURI}/projects/${project.id}`, project);
+    return this.httpClient.patch<ProjectResponse>(`${this.projectConfig.connectURI}/projects/${project.id}`, project);
   }
 
   addUsersToProject(projectId, user) {
@@ -68,12 +65,6 @@ export class ProjectsService {
     return this.httpClient.get<{ items: FSObject[] }>(
       `${this.projectConfig.connectURI}/files/fs/snapshot?projectId=${projectId}`
     );
-  }
-
-  public getFileProcessingStatus(fileId: string, format: ValidFileProcessingFormats): Observable<FileProcessingStatus> {
-    return this.httpClient
-      .get<{ status: number }>(`${this.projectConfig.connectURI}/files/${fileId}/status?format=${format}`)
-      .pipe(map((res) => ({ fileId, status: res.status })));
   }
 
   getConnectLicenses() {

@@ -6,22 +6,22 @@
   #additionalButton
   [style.margin-top]="panelTopPosition ? panelTopPosition : null"
   class="additional-button-area"
-  [style.right]="slideDirection === 'right' ? (isOpen ? panelWidth + 'px' : 0) : 'unset'"
-  [style.left]="slideDirection === 'left' ? (isOpen ? panelWidth + 'px' : 0) : 'unset'"
+  [style.right]="slideDirection === 'right' ? (isOpen ? panelWidth : 0) : 'unset'"
+  [style.left]="slideDirection === 'left' ? (isOpen ? panelWidth : 0) : 'unset'"
 >
   <ng-template [ngTemplateOutlet]="additionalButtonTemplate"></ng-template>
 </div>
 <div
   #panel
   id="sidePanel"
-  [style.width]="panelWidth + 'px'"
+  [style.width]="panelWidth"
   [style.height]="panelHeight ? panelHeight : null"
   [style.margin-top]="panelTopPosition ? panelTopPosition : null"
-  [style.right]="slideDirection === 'right' && !isOpen ? '-' + panelWidth + 'px' : null"
+  [style.right]="slideDirection === 'right' && !isOpen ? '-' + panelWidth : null"
   [class]="slideDirectionClassCss"
   [cdkTrapFocus]="isOpen && canTrapFocus"
 >
-  <div class="header" [hidden]="isHeaderHidden" [style.width]="panelWidth + 'px'">
+  <div class="header" [hidden]="isHeaderHidden" [style.width]="panelWidth">
     <div class="side-panel-title">
       <ng-template [ngTemplateOutlet]="headerTitleTemplate"></ng-template>
     </div>
@@ -50,7 +50,7 @@
   </div>
 
   @if (panelFooter) {
-    <div [style.width]="panelWidth + 'px'" class="panel-footer" [hidden]="isFooterHidden">
+    <div [style.width]="panelWidth" class="panel-footer" [hidden]="isFooterHidden">
       <ng-template [ngTemplateOutlet]="panelFooter"></ng-template>
     </div>
   }

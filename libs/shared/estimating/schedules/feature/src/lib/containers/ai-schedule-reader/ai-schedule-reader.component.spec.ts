@@ -746,19 +746,18 @@ describe('AiScheduleReaderComponent ', () => {
   });
 
   describe('onCancelButtonClicked', () => {
-    it('should emit cancelButtonClicked event and reset the reader state when called', () => {
+    it('should collect pending schedule IDs for the selected drawing and call facade.createAiDesignationCancelled', () => {
       initComponent();
+      
+      jest.spyOn(schedulesFacade, 'cancelAllScannedSchedules');
       jest.spyOn(component, 'resetReader').mockReturnValue();
-
-      // Spy on the output event
       jest.spyOn(component.cancelButtonClicked, 'emit');
 
-      // Call the method with a mock event
       component.onCancelButtonClicked(new Event('click'));
-
-      // Verify the event was emitted
-      expect(component.cancelButtonClicked.emit).toHaveBeenCalled();
+      
+      expect(schedulesFacade.cancelAllScannedSchedules).toHaveBeenCalled();
       expect(component.resetReader).toHaveBeenCalled();
+      expect(component.cancelButtonClicked.emit).toHaveBeenCalled();
     });
   });
 
@@ -825,19 +824,19 @@ describe('AiScheduleReaderComponent ', () => {
   });
 
   describe('onSelectionRectangleCancel', () => {
-    it('should call createAiDesignationCancelled if itemId provided', () => {
+    it('should call deleteScannedSchedule if itemId provided', () => {
       const schedulesFacade = TestBed.inject(SchedulesFacade);
       schedulesFacade.aiSelectedDrawing = signal({
         id: '123',
         name: 'Test Drawing',
         isDigitalDrawing: true,
       } as Drawing);
-      jest.spyOn(schedulesFacade, 'createAiDesignationCancelled');
+      jest.spyOn(schedulesFacade, 'deleteScannedSchedule');
       initComponent();
 
       component.onSelectionRectangleCancel('item-id');
 
-      expect(schedulesFacade.createAiDesignationCancelled).toHaveBeenCalledWith('123', 'item-id');
+      expect(schedulesFacade.deleteScannedSchedule).toHaveBeenCalledWith('123', 'item-id');
     });
   });
 

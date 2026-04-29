@@ -23,7 +23,8 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/shared/estimating/content-provider/topaz-assemblies/feature/jest.config.ts"
+        "jestConfig": "libs/shared/estimating/content-provider/topaz-assemblies/feature/jest.config.ts",
+        "tsConfig": "libs/shared/estimating/content-provider/topaz-assemblies/feature/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-estimating-content-provider-topaz-assemblies-feature"]
     }

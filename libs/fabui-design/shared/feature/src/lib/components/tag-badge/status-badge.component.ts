@@ -7,7 +7,7 @@ type StatusType = 'connected' | 'disconnected' | 'active' | 'inactive' | 'pendin
 /**
  * Automatic status badge component
  * Displays connection/status with correct styling
- * 
+ *
  * Usage:
  *   <fabui-status-badge status="connected"></fabui-status-badge>
  *   <fabui-status-badge status="disconnected"></fabui-status-badge>
@@ -19,15 +19,15 @@ type StatusType = 'connected' | 'disconnected' | 'active' | 'inactive' | 'pendin
   imports: [CommonModule, ModusWcBadgeComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './status-badge.component.html',
-  styleUrls: ['./status-badge.component.scss']
+  styleUrls: ['./status-badge.component.scss'],
 })
 export class StatusBadgeComponent {
   // Option 1: Use status string
   status = input<StatusType>();
-  
+
   // Option 2: Use boolean for connected/disconnected
   isConnected = input<boolean>();
-  
+
   // Custom label override
   customLabel = input<string>();
 
@@ -36,7 +36,7 @@ export class StatusBadgeComponent {
     if (this.isConnected() !== undefined) {
       return this.isConnected() ? 'success' : 'tertiary';
     }
-    
+
     // Otherwise use status string
     switch (this.status()) {
       case 'connected':
@@ -60,12 +60,12 @@ export class StatusBadgeComponent {
     if (this.customLabel()) {
       return this.customLabel();
     }
-    
+
     // If isConnected is provided, use it
     if (this.isConnected() !== undefined) {
       return this.isConnected() ? 'Connected' : 'Not Connected';
     }
-    
+
     // Otherwise use status string
     switch (this.status()) {
       case 'connected':
@@ -89,4 +89,3 @@ export class StatusBadgeComponent {
     }
   });
 }
-

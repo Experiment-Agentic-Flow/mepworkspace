@@ -117,7 +117,7 @@ describe('SizeEditTemplateComponent', () => {
     expect(cellInfo.data.sizeString).toEqual('1x2');
   });
 
-  it('onKeyDown() Escape should reset sizes and sizeString to previous value', () => {
+  it('onKeyDown() Escape should reset sizes and sizeString to original value', () => {
     const fixture = TestBed.createComponent(SizeEditCellTemplateComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
@@ -125,7 +125,7 @@ describe('SizeEditTemplateComponent', () => {
     const event: any = { key: 'Escape', cancelBubble: true, shiftKey: false };
     const cellInfo: any = {
       value: ['1', '2', '3'],
-      data: { sizes: ['1', '2', '3'], previousSize: ['11', '12', '13'] },
+      data: { sizes: ['1', '2', '3'], sizesOriginal: ['11', '12', '13'] },
       setValue: () => {},
     };
 

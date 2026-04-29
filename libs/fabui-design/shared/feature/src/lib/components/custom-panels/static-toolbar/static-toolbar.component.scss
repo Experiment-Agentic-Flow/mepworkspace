@@ -3,6 +3,11 @@
 // A full-length toolbar docked to one edge of a container.
 // =============================================================================
 
+:host {
+  display: block;
+  height: 100%;
+}
+
 .static-toolbar {
   display: flex;
   gap: 6px;

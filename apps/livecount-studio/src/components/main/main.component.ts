@@ -30,11 +30,20 @@ import {
   loginEnvironment,
   loginEnvironments,
 } from '../../utils/studio-env';
+import { CustomerDataComponent } from '../customer-data.component';
 import { JsonTableComponent } from '../json-table.component';
 import { PaginatedRequestComponent } from '../paginated-request.component';
+import { NavigationDropdownComponent } from '../navigation-dropdown.component';
 
 @Component({
-  imports: [RouterModule, FormsModule, JsonTableComponent, PaginatedRequestComponent],
+  imports: [
+    CustomerDataComponent,
+    FormsModule,
+    JsonTableComponent,
+    NavigationDropdownComponent,
+    PaginatedRequestComponent,
+    RouterModule,
+  ],
   selector: 'lcs-main',
   templateUrl: './main.component.html',
   styleUrl: './main.component.scss',

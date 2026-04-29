@@ -141,10 +141,10 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   private environmentInjector = inject(EnvironmentInjector);
   private contextMenuComponentRef?: ComponentRef<MepGridContextMenuComponent<TakeoffContextMenuAction>>;
   private readonly userSettingsApi = inject(UserSettingsApi);
-
   selectedItemIds: string[] = [];
   injector = inject(Injector);
   @Input() dataSource: DataSource;
+
 
   @Input() hasGraphicalTakeoff: boolean = false;
   @Output() selectedItemId = new EventEmitter<string>();
@@ -187,8 +187,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     });
 
     this.itemUpdates$.pipe(takeUntilDestroyed()).subscribe(() => {
-      // Refresh the audit trail when an estimate item is updated
-      this.refreshGrid();
+      // Reload the audit trail when an estimate item is updated
+      this.reloadGrid();
       // Clear expanded rows to force assemblies and typicals to reload
       this.estimateTakeoffFacade.clearAuditTrailExpandedRowDetails();
     });
@@ -238,6 +238,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.gridOptions.scrolling.mode = 'infinite';
     this.gridOptions.paging.pageSize = 100;
     this.gridOptions.allowColumnReordering = true;
+    this.gridOptions.showContextMenu = true;
     this.gridOptions.onKeyDown = () => this.onCtrlAShortcut();
     this.gridOptions.filterRow.showOperationChooser = true;
 
@@ -578,6 +579,11 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       .subscribe(([isUnlinkedSuccessfully, linkSuccessResult]) => {
         this.onToggleSpinner(false);
         this.refreshGrid();
+
+        if (this.selectedRows.value[0]?.isAssembly) {
+          this.onRowUpdated({ key: this.selectedRows.value[0].id });
+        }
+
         if (isUnlinkedSuccessfully) {
           const unlinkedLineItem: EstimateLineItem = {
             ...this.selectedRows.value[0],
@@ -637,17 +643,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       )
       .subscribe(() => {
         this.refreshGrid();
-      });
-
-    this.takeoffOrchestratorApi.updateTakeoffByScaleChangeSuccess$
-      .pipe(withLatestFrom(this.estimateTakeoffFacade.auditTrailExpandedRowDetails$), takeUntil(this.unsubscribe$))
-      .subscribe(([result, auditTrailExpandedRowDetails]) => {
-        auditTrailExpandedRowDetails.forEach((item) => {
-          if (item.lineItems.some((lineItem) => lineItem.drawingId === result.drawingId)) {
-            this.estimateTakeoffFacade.auditTrailRowUpdated(item.parentLineItemId);
-          }
-        });
-        this.reloadGrid();
       });
   }
 
@@ -772,15 +767,23 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     const { data, column, rowType, cellElement } = event;
     const { dataField } = column;
 
-    if (
-      rowType === 'data' &&
-      column.allowEditing &&
-      (data.isAssembly || data.catalog === Catalog.Typical) &&
-      (dataField == this.columnDefinitions.discountMultiplier.dataField ||
-        dataField === this.columnDefinitions.netPrice.dataField ||
-        dataField === this.columnDefinitions.labor.dataField)
-    ) {
-      cellElement.classList.add('read-only-cell');
+    const isPricingField = [
+      this.columnDefinitions.discountMultiplier.dataField,
+      this.columnDefinitions.netPrice.dataField,
+      this.columnDefinitions.labor.dataField,
+    ].includes(dataField);
+
+    const isQuantityField = [
+      this.columnDefinitions.count.dataField,
+      this.columnDefinitions.length.dataField,
+    ].includes(dataField);
+
+    if (rowType === 'data' && column.allowEditing) {
+      const isTypical = data.catalog === Catalog.Typical;
+
+      if (((data.isAssembly || isTypical) && isPricingField) || (isTypical && isQuantityField)) {
+        cellElement.classList.add('read-only-cell');
+      }
     }
   };
 

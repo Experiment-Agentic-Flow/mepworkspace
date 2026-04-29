@@ -5,7 +5,10 @@ import { initialState, SIDEBAR_FEATURE_KEY, SidebarState } from './sidebar.reduc
 import * as SidebarActions from './sidebar.actions';
 import { Action, Store } from '@ngrx/store';
 import { StateRestoreService } from '../../services/state-restore/state-restore.service';
-import { AgenticPlatformSdk } from '@trimble-agentic-external-npm-local/agentic-platform-sdk-ts';
+import {
+  AgenticPlatformSdk,
+  createAuthProvider,
+} from '@trimble-agentic-external-npm-local/agentic-platform-sdk-ts';
 import { environment } from '../../../../../../../../apps/materials-gpt/src/environments/environment';
 import { from, of } from 'rxjs';
 import { catchError, switchMap } from 'rxjs/operators';
@@ -14,14 +17,19 @@ import { AgentThread } from '@hcworkspace/materials-gpt/shared/model';
 
 @Injectable()
 export class SidebarEffects {
-  private platformSdk: AgenticPlatformSdk;
-
   constructor(
     protected actions$: Actions,
     protected stateRestoreService: StateRestoreService,
     private store: Store<{ sidebar: SidebarState }>,
     private mepAuthenticateFacade: MepAuthenticateFacade
   ) {}
+
+  private createPlatformSdk(accessToken: string): AgenticPlatformSdk {
+    return new AgenticPlatformSdk({
+      environment: environment.agentChatFeatures.chatEnv,
+      authProvider: createAuthProvider(() => Promise.resolve(accessToken)),
+    });
+  }
 
   ngrxOnInitEffects(): Action {
     return { type: SidebarActions.sidebarEffectsInit.type };
@@ -45,11 +53,9 @@ export class SidebarEffects {
       switchMap(() =>
         this.mepAuthenticateFacade.sessionToken$.pipe(
           switchMap((sessionToken) => {
-            this.platformSdk = new AgenticPlatformSdk(environment.agentChatFeatures.chatEnv, () =>
-              Promise.resolve(sessionToken.accessToken)
-            );
+            const platformSdk = this.createPlatformSdk(sessionToken.accessToken);
             return from(
-              this.platformSdk.agents.threads.list({
+              platformSdk.agents.listThreads({
                 agents: [environment.agentChatFeatures.chatAgentId],
               })
             ).pipe(
@@ -81,12 +87,8 @@ export class SidebarEffects {
       switchMap((action) =>
         this.mepAuthenticateFacade.sessionToken$.pipe(
           switchMap((sessionToken) => {
-            this.platformSdk = new AgenticPlatformSdk(environment.agentChatFeatures.chatEnv, () =>
-              Promise.resolve(sessionToken.accessToken)
-            );
-            return from(
-              this.platformSdk.agents.threads.delete(action.id)
-            ).pipe(
+            const platformSdk = this.createPlatformSdk(sessionToken.accessToken);
+            return from(platformSdk.agents.deleteThread(action.id)).pipe(
               map(() => SidebarActions.loadThreads()),
               catchError((error) =>
                 of(

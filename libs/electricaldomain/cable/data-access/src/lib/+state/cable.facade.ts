@@ -343,10 +343,6 @@ export class CableFacade {
     );
   }
 
-  getBulkCables(projectId: string): void {
-    this.store.dispatch(CableActions.getBulkCables({ projectId }));
-  }
-
   isSepAndIntChecked(cpc: Cpc, cpcOpts: CpcOptions) : boolean {
     return (cpcOpts.separateConductor?.isUsed.available ? cpc.separateConductor?.isUsed! : false) &&
           (cpcOpts.integralConductor?.isUsed.available ? cpc.integralConductor?.isUsed! : false) ;

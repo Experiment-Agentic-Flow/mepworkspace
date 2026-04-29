@@ -1,15 +1,15 @@
 <!-- Backdrop overlay for sheet mode -->
 @if (showBackdrop()) {
-  <div 
+  <div
     class="sheet-backdrop"
     (click)="onBackdropClick()"
     [class.visible]="isOpen()() && !isClosing()"
-    aria-hidden="true">
-  </div>
+    aria-hidden="true"
+  ></div>
 }
 
 @if (shouldShowPanel()) {
-  <div 
+  <div
     #panelElement
     class="modus-side-panel"
     [ngClass]="panelClasses()"
@@ -17,47 +17,47 @@
     [class.resizable]="resizable() && effectiveMode() !== 'sheet'"
     [class.draggable]="draggable() && effectiveMode() === 'floating'"
     [class.collapsed]="isCollapsed()"
-    (click)="$event.stopPropagation()">
-    
+    (click)="$event.stopPropagation()"
+  >
     <!-- Sheet Drag Handle (for resize and swipe-to-dismiss) -->
     @if (showSheetDragHandle()) {
-      <div 
+      <div
         class="sheet-drag-handle-container"
         (touchstart)="onSheetDragStart($event)"
         (mousedown)="onSheetMouseDragStart($event)"
-        aria-label="Drag to resize">
+        aria-label="Drag to resize"
+      >
         <div class="sheet-drag-handle"></div>
       </div>
     }
-    
+
     <!-- Resize Handle (not shown in sheet mode) -->
     @if (showResizeHandle()) {
-      <div 
+      <div
         class="resize-handle"
         [class.handle-right]="resizeHandlePosition() === 'right'"
         [class.handle-left]="resizeHandlePosition() === 'left'"
         [class.handle-top]="resizeHandlePosition() === 'top'"
         [class.handle-bottom]="resizeHandlePosition() === 'bottom'"
         (mousedown)="onResizeStart($event)"
-        [attr.aria-label]="'Resize panel'">
+        [attr.aria-label]="'Resize panel'"
+      >
         <div class="resize-indicator"></div>
       </div>
     }
-    
+
     <!-- Panel Header (only show if title is provided) -->
     @if (title()) {
-      <div 
+      <div
         class="panel-header"
         [class.draggable-header]="showDragHandle()"
         [class.sheet-header]="effectiveMode() === 'sheet'"
-        (mousedown)="onDragStart($event)">
-        <fabui-side-panel-header
-          [title]="title()"
-          [actions]="computedHeaderActions()">
-        </fabui-side-panel-header>
+        (mousedown)="onDragStart($event)"
+      >
+        <fabui-side-panel-header [title]="title()" [actions]="computedHeaderActions()"> </fabui-side-panel-header>
       </div>
     }
-    
+
     <!-- Panel Content -->
     <div class="panel-content" [class.collapsed]="isCollapsed()">
       <ng-content></ng-content>

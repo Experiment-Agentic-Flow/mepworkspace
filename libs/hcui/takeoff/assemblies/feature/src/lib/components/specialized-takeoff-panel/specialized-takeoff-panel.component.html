@@ -1,0 +1,114 @@
+<mep-takeoff-panel
+  id="specializedTakeoffPanel"
+  data-test="specializedTakeoffPanel"
+  data-product-id="specializedTakeoffPanel"
+  [title]="`${featureScope}.specializedTakeoffPanel.panelTitle` | transloco"
+  [showCloseBtn]="false"
+  [confirmCancelEnabled]="true"
+  (committed)="onTakeoffCommitted()"
+  [panelWidth]="panelWidth()"
+  [(visible)]="visible"
+>
+  <div *mepFormTemplate="let form of 'details'">
+    <div class="specialized-takeoff-container">
+      <as-split direction="horizontal" class="horizontal-splitter-container">
+        <as-split-area [size]="40" [minSize]="30">
+          <as-split direction="vertical">
+            <as-split-area>
+              <div class="left-panel">
+                <dx-accordion
+                  class="mep-collapsible"
+                  [keyExpr]="'key'"
+                  [collapsible]="true"
+                  [dataSource]="takeoffStages()"
+                  [selectedIndex]="selectedStageIndex"
+                >
+                  <div *dxTemplate="let item of 'title'">
+                    {{ item.title }}
+                  </div>
+                  <div *dxTemplate="let item of 'item'">
+                    <!-- Base Assembly Stage-->
+                    @if (item.key === TakeoffStage.BaseAssembly) {
+                      <mep-base-assembly [takeoffForm]="form"> </mep-base-assembly>
+
+                      <div class="add-button-container">
+                        <button
+                          id="addAssemblyButton"
+                          class="theme-button-primary-outline"
+                          type="button"
+                          (click)="onAddBaseAssemblyClicked()"
+                          [disabled]="!form.controls.takeoffMeasure?.valid"
+                        >
+                          {{ `${featureScope}.specializedTakeoffPanel.add` | transloco }}
+                        </button>
+                      </div>
+                    }
+                    <!-- Accessories Stage -->
+                    @else if (item.key === TakeoffStage.Accessories) {
+                      Accessory assembly content goes here
+                    }
+                  </div>
+                </dx-accordion>
+              </div>
+            </as-split-area>
+          </as-split>
+        </as-split-area>
+
+        <as-split-area [size]="60" [minSize]="30">
+          <as-split direction="vertical">
+            <as-split-area>
+              <div class="right-panel">
+                <mep-item-description
+                  [formControl]="getAssemblyDescriptionControl(form)"
+                  [isEditable]="true"
+                  [isMultiLine]="false"
+                  [isRequired]="true"
+                ></mep-item-description>
+
+                <dx-accordion
+                  id="wbsAccordion"
+                  class="mep-collapsible"
+                  [collapsible]="true"
+                  [dataSource]="wbsAccordionItems"
+                  [(selectedIndex)]="selectedWbsAccordianIndex"
+                >
+                  <div *dxTemplate="let item of 'title'">
+                    {{ item.title }}
+                  </div>
+                  <div *dxTemplate="let item of 'item'">
+                    <mep-wbs-select [form]="form" [isTitleVisible]="false" [useSuggestedTags]="true"></mep-wbs-select>
+                  </div>
+                </dx-accordion>
+
+                <!-- Pull content back up because the wbs dropdown component is too tall when expanded (due to size ng-select wrapper) -->
+                <div id="itemPreview" [style.margin-top.px]="selectedWbsAccordianIndex == 0 ? -25 : 0">
+                  <label class="theme-input-label" data-test-label="includedItems">
+                    {{ `${featureScope}.specializedTakeoffPanel.includedItems` | transloco }}
+                  </label>
+                  <mep-item-preview-grid></mep-item-preview-grid>
+                </div>
+              </div>
+            </as-split-area>
+          </as-split>
+        </as-split-area>
+      </as-split>
+    </div>
+  </div>
+
+  <ng-template mepFormTemplate [mepFormTemplateOf]="'footer'">
+    <div class="footer-summary">
+      <div class="footer-summary-item">
+        <span class="footer-summary-label">
+          {{ `${featureScope}.specializedTakeoffPanel.footerLabor` | transloco }}
+        </span>
+        <span class="footer-summary-value">{{ footerLaborValue() | number: '1.3-3' }}</span>
+      </div>
+      <div class="footer-summary-item">
+        <span class="footer-summary-label">
+          {{ `${featureScope}.specializedTakeoffPanel.footerMaterial` | transloco }}({{ currencySymbol() }})
+        </span>
+        <span class="footer-summary-value">{{ footerMaterialValue() | number: '1.2-2' }}</span>
+      </div>
+    </div>
+  </ng-template>
+</mep-takeoff-panel>

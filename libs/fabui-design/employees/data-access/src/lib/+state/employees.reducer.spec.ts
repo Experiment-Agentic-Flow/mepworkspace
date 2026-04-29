@@ -37,10 +37,7 @@ describe('EmployeesReducer', () => {
   it('stores error and turns off loading on getEmployeesFailure', () => {
     const error = new Error('network');
 
-    const state = employeesReducer(
-      { ...initialState, loading: true },
-      EmployeesActions.getEmployeesFailure({ error })
-    );
+    const state = employeesReducer({ ...initialState, loading: true }, EmployeesActions.getEmployeesFailure({ error }));
 
     expect(state.loading).toBe(false);
     expect(state.error).toBe(error);

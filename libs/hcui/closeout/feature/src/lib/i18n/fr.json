@@ -9,6 +9,12 @@
   "breakdownFactoring": "Facteurs de groupe",
   "indirectLabor": "Main d'œuvre indirecte",
   "costAllocation": "Allocation des coûts",
+  "allocateCost": "Allouer les coûts",
+  "allocateQuotesTooltip": "Allouer les devis aux répartitions du travail",
+  "allocatePrelimsTooltip": "Allouer le matériel de location aux répartitions du travail",
+  "allocateOverheadTooltip": "Allouer les frais généraux entre les différentes tâches",
+  "allocateIndirectLaborTooltip": "Allouer la main-d'œuvre indirecte aux répartitions du travail",
+  "allocateSubContractorsTooltip": "Allouer les sous-traitants aux répartitions du travail",
   "quotesGrid": {
     "columns": {
       "description": "Description",
@@ -38,9 +44,7 @@
     "deleteQuote": "Supprimer le devis",
     "deleteQuoteDisabled": "Une citation doit être sélectionnée pour être supprimée",
     "quoteGridTotal": "Totale",
-    "quoteSaveFailureToast": "Échec de l'enregistrement des données, veuillez réessayer",
-    "allocateCost": "Allouer les coûts",
-    "allocateCostTooltip": "Allouer les devis aux répartitions du travail"
+    "quoteSaveFailureToast": "Échec de l'enregistrement des données, veuillez réessayer"
   },
   "costAllocationGrid": {
     "tabs": {
@@ -64,7 +68,6 @@
       "subContractors": "Sous-traitants"
     },
     "filters": {
-      "all": "Tout",
       "allocated": "Alloué",
       "partlyAllocated": "Partiellement alloué",
       "notAllocated": "Non alloué"
@@ -89,6 +92,18 @@
     "columns": {
       "breakdown": "Subdivision",
       "containsTakeoffs": "Contient des saisies"
-    }
+    },
+    "validationPercent": "La valeur doit être comprise entre 0.000 et 100.000",
+    "validationCostAmount": "La valeur doit être comprise entre 0,00 et {{max}}",
+    "validationTotalExceeds100": "La part totale allouée doit être de 100 % ou moins",
+    "clear": "Supprimer",
+    "clearValuesTooltip": "Effacer les valeurs des ventilations sélectionnées",
+    "clearValuesTooltipDisabled": "Pour effacer les valeurs, sélectionnez une ou plusieurs ventilations",
+    "multipleValues": "< Valeurs multiples >",
+    "costAllocationHeader": "Allocation des coûts",
+    "amountDistributed": "Montant distribué",
+    "fillBalance": "Solde de remplissage",
+    "fillBalanceTooltipEnabled": "Répartir le coût restant de manière égale entre les éléments sélectionnés",
+    "fillBalanceTooltipDisabled": "Sélectionnez les lignes pour répartir le coût restant de manière égale"
   }
 }

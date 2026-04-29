@@ -38,6 +38,7 @@ export class QuantityColumnFactory {
       alignment: 'right',
       caption: this.translocoService.translate(caption),
       dataField: type,
+      dataType: 'number',
       name: type,
       width: 95,
       customCellTemplate: cellTemplate,

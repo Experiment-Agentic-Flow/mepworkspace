@@ -6,7 +6,7 @@
 // Import type declarations for the FileSystem Access API
 import { Injectable } from '@angular/core';
 import { ConnectFileItem } from '../models/connect-file-data.interface';
-import { ConnectFilePsetDefinition, PsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { ConnectFilePsetDefinition, ConnectFileVersion, PsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { ChangeSetDetails } from '../models/change-set-details';
 import { ProcessingMetadata } from '../models/processing-metadata.interface';
 
@@ -77,66 +77,85 @@ export class OPFSService {
 
   /**
    * Save connect file data to a JSON file using SyncAccessHandle for better performance
-   * Data is saved in a subdirectory structure: connect-files/{connectFileId}/data.json
+   * Data is saved in a subdirectory structure: connect-files/{connectFileId}/{versionId}/data.json
+   * @param connectFileId The Trimble Connect file ID
+   * @param versionId The Trimble Connect version ID
+   * @param data The connect file data to save
    * @returns Promise<boolean> indicating whether the save operation was successful
    */
-  async saveConnectFileData(connectFileId: string, data: ConnectFileItem[]): Promise<boolean> {
+  async saveConnectFileData(connectFileId: string, versionId: string, data: ConnectFileItem[]): Promise<boolean> {
     try {
-      const connectFilesDirHandle = await this.getConnectFilesDirectory();
+      const versionDirHandle = await this.getConnectFileVersionDirectory(connectFileId, versionId, true);
 
-      // Get or create the specific connect file subdirectory
-      const connectFileSubDirHandle = await connectFilesDirHandle.getDirectoryHandle(connectFileId, { create: true });
-
-      // Create or get the data file within the connect file's subfolder
-      const fileHandle = await connectFileSubDirHandle.getFileHandle(`data.json`, { create: true });
+      // Create or get the data file within the version's subfolder
+      const fileHandle = await versionDirHandle.getFileHandle(`data.json`, { create: true });
 
       // Use the common file writing helper
-      return this.writeJsonToFile(fileHandle, data, `connect file ${connectFileId}`);
+      return this.writeJsonToFile(fileHandle, data, `connect file ${connectFileId}/${versionId}`);
     } catch (err) {
-      console.error(`Failed to save connect file data for ${connectFileId}:`, err);
+      console.error(`Failed to save connect file data for ${connectFileId}/${versionId}:`, err);
       return false; // Operation failed
     }
   }
 
   /**
    * Load connect file data from a JSON file
-   * Reads from subdirectory structure: connect-files/{connectFileId}/data.json
+   * Reads from subdirectory structure: connect-files/{connectFileId}/{versionId}/data.json
+   * @param connectFileId The Trimble Connect file ID
+   * @param versionId The Trimble Connect version ID
    */
-  async loadConnectFileData(connectFileId: string): Promise<ConnectFileItem[]> {
+  async loadConnectFileData(connectFileId: string, versionId: string): Promise<ConnectFileItem[]> {
     try {
-      const connectFilesDirHandle = await this.getConnectFilesDirectory();
-
-      // Get the connect file subdirectory
-      const connectFileSubDirHandle = await connectFilesDirHandle.getDirectoryHandle(connectFileId);
+      const versionDirHandle = await this.getConnectFileVersionDirectory(connectFileId, versionId, false);
 
       // Get the data file handle
-      const fileHandle = await connectFileSubDirHandle.getFileHandle(`data.json`);
+      const fileHandle = await versionDirHandle.getFileHandle(`data.json`);
 
       // Use the common file reading helper
-      return await this.readJsonFromFile<ConnectFileItem[]>(fileHandle, `connect file ${connectFileId}`, []);
+      return await this.readJsonFromFile<ConnectFileItem[]>(fileHandle, `connect file ${connectFileId}/${versionId}`, []);
     } catch (err) {
-      throw new Error(`Connect file ${connectFileId} not found or corrupted: ${err.message}`);
+      throw new Error(`Connect file ${connectFileId}/${versionId} not found or corrupted: ${err.message}`);
     }
   }
 
   /**
-   * Check if a connect file exists
-   * Checks for subdirectory structure: connect-files/{connectFileId}/data.json
-   * Returns true if both the directory and file exist, false otherwise
+   * Check if a connect file version exists
+   * Checks for subdirectory structure: connect-files/{connectFileId}/{versionId}/data.json
+   * @param connectFileId The Trimble Connect file ID
+   * @param versionId The Trimble Connect version ID
+   * @returns true if both the directory and file exist, false otherwise
    */
-  async connectFileExists(connectFileId: string): Promise<boolean> {
-    const connectFilesDirHandle = await this.getConnectFilesDirectory();
-
+  async connectFileExists(connectFileId: string, versionId: string): Promise<boolean> {
     try {
-      // Check if the subdirectory exists
-      const connectFileSubDirHandle = await connectFilesDirHandle.getDirectoryHandle(connectFileId);
+      const versionDirHandle = await this.getConnectFileVersionDirectory(connectFileId, versionId, false);
 
       // Check if the data file exists
-      await connectFileSubDirHandle.getFileHandle(`data.json`);
+      await versionDirHandle.getFileHandle(`data.json`);
       return true;
     } catch (err) {
       return false; // Directory or file does not exist
     }
+  }
+
+  /**
+   * Get the directory handle for a specific connect file version
+   * @param connectFileId The Trimble Connect file ID
+   * @param versionId The Trimble Connect version ID
+   * @param create Whether to create the directory if it doesn't exist
+   * @returns Promise<FileSystemDirectoryHandle> for the version directory
+   */
+  private async getConnectFileVersionDirectory(
+    connectFileId: string,
+    versionId: string,
+    create: boolean
+  ): Promise<FileSystemDirectoryHandle> {
+    const connectFilesDirHandle = await this.getConnectFilesDirectory();
+
+    // Get or create the connect file subdirectory
+    const connectFileSubDirHandle = await connectFilesDirHandle.getDirectoryHandle(connectFileId, { create });
+
+    // Get or create the version subdirectory
+    return await connectFileSubDirHandle.getDirectoryHandle(versionId, { create });
   }
 
   /**
@@ -722,71 +741,67 @@ export class OPFSService {
   }
 
   /**
-   * Save PSet definition data for a connect file
-   * Data is saved in a subdirectory structure: connect-files/{connectFileId}/pSetDef.json
+   * Save PSet definition data for a connect file version
+   * Data is saved in a subdirectory structure: connect-files/{connectFileId}/{versionId}/pSetDef.json
    * @param connectFileId The connect file ID
+   * @param versionId The Trimble Connect version ID
    * @param pSetDefData The PSet definition data to save
    * @returns Promise<boolean> indicating whether the save operation was successful
    */
-  async savePSetDefinition(connectFileId: string, pSetDefData: PsetDefinition[]): Promise<boolean> {
+  async savePSetDefinition(connectFileId: string, versionId: string, pSetDefData: PsetDefinition[]): Promise<boolean> {
     try {
-      const connectFilesDirHandle = await this.getConnectFilesDirectory();
+      const versionDirHandle = await this.getConnectFileVersionDirectory(connectFileId, versionId, true);
 
-      // Get or create the specific connect file subdirectory
-      const connectFileSubDirHandle = await connectFilesDirHandle.getDirectoryHandle(connectFileId, { create: true });
-
-      // Create or get the pSetDef file within the connect file's subfolder
-      const fileHandle = await connectFileSubDirHandle.getFileHandle('pSetDef.json', { create: true });
+      // Create or get the pSetDef file within the version's subfolder
+      const fileHandle = await versionDirHandle.getFileHandle('pSetDef.json', { create: true });
 
       // Use the common file writing helper
-      return this.writeJsonToFile(fileHandle, pSetDefData, `pSetDef for connect file ${connectFileId}`);
+      return this.writeJsonToFile(fileHandle, pSetDefData, `pSetDef for connect file ${connectFileId}/${versionId}`);
     } catch (err) {
-      console.error(`Failed to save pSetDef data for ${connectFileId}:`, err);
+      console.error(`Failed to save pSetDef data for ${connectFileId}/${versionId}:`, err);
       return false; // Operation failed
     }
   }
 
   /**
-   * Load PSet definition data for a connect file
-   * Reads from subdirectory structure: connect-files/{connectFileId}/pSetDef.json
+   * Load PSet definition data for a connect file version
+   * Reads from subdirectory structure: connect-files/{connectFileId}/{versionId}/pSetDef.json
    * @param connectFileId The connect file ID
+   * @param versionId The Trimble Connect version ID
    * @returns Promise resolving to the PSet definition data or null if not found
    */
-  async loadPSetDefinition(connectFileId: string): Promise<PsetDefinition[] | null> {
+  async loadPSetDefinition(connectFileId: string, versionId: string): Promise<PsetDefinition[] | null> {
     try {
-      const connectFilesDirHandle = await this.getConnectFilesDirectory();
-
-      // Get the connect file subdirectory
-      const connectFileSubDirHandle = await connectFilesDirHandle.getDirectoryHandle(connectFileId);
+      const versionDirHandle = await this.getConnectFileVersionDirectory(connectFileId, versionId, false);
 
       // Get the pSetDef file handle
-      const fileHandle = await connectFileSubDirHandle.getFileHandle('pSetDef.json');
+      const fileHandle = await versionDirHandle.getFileHandle('pSetDef.json');
 
       // Use the common file reading helper
       return await this.readJsonFromFile<PsetDefinition[]>(
         fileHandle,
-        `pSetDef for connect file ${connectFileId}`,
+        `pSetDef for connect file ${connectFileId}/${versionId}`,
         null
       );
     } catch (err) {
-      console.warn(`PSet definition for connect file ${connectFileId} not found or corrupted: ${err.message}`);
+      console.warn(`PSet definition for connect file ${connectFileId}/${versionId} not found or corrupted: ${err.message}`);
       return null;
     }
   }
 
   /**
-   * Load PSet definitions for multiple connect files
-   * @param connectFileIds Array of connect file IDs
+   * Load PSet definitions for multiple connect file versions
+   * @param connectFileVersions Array of ConnectFileVersion objects
    * @returns Promise resolving to an array of PSet definition data with their connect file IDs
    */
-  async loadPSetDefinitions(connectFileIds: string[]): Promise<ConnectFilePsetDefinition[]> {
-    const loadPromises = connectFileIds.map(async (connectFileId) => {
+  async loadPSetDefinitions(connectFileVersions: ConnectFileVersion[]): Promise<ConnectFilePsetDefinition[]> {
+    const loadPromises = connectFileVersions.map(async ({ connectFileId, versionId }) => {
       try {
-        const pSetDefinitions = await this.loadPSetDefinition(connectFileId);
-        return { connectFileId, pSetDefinitions };
+        const pSetDefinitions = await this.loadPSetDefinition(connectFileId, versionId);
+        return { connectFileId, connectVersionId: versionId, pSetDefinitions };
       } catch (error) {
-        console.warn(`Failed to load PSet definition for ${connectFileId}:`, error);
-        return { connectFileId, pSetDefinitions: null };
+        console.warn(`Failed to load PSet definition for ${connectFileId}/${versionId}:`, error);
+        return { connectFileId, connectVersionId: versionId, pSetDefinitions: null };
       }
     });
 
@@ -796,11 +811,11 @@ export class OPFSService {
   /**
    * Save PSet definitions for multiple connect files
    * More efficient than calling savePSetDefinition multiple times
-   * @param pSetDefsWithConnectFileIds Array of ConnectFilePsetDefinition objects
+   * @param pSetDefsWithConnectVersionIds Array of ConnectFilePsetDefinition objects
    * @returns Promise<boolean> indicating whether all save operations were successful
    */
-  async savePSetDefinitions(pSetDefsWithConnectFileIds: ConnectFilePsetDefinition[]): Promise<boolean> {
-    if (!pSetDefsWithConnectFileIds?.length) {
+  async savePSetDefinitions(pSetDefsWithConnectVersionIds: ConnectFilePsetDefinition[]): Promise<boolean> {
+    if (!pSetDefsWithConnectVersionIds?.length) {
       console.warn('No PSet definitions provided to save');
       return true; // No work to do is considered a success
     }
@@ -808,8 +823,8 @@ export class OPFSService {
     try {
       // Process all saves in parallel for better performance
       const saveResults = await Promise.all(
-        pSetDefsWithConnectFileIds.map(({ connectFileId, pSetDefinitions }) =>
-          this.savePSetDefinition(connectFileId, pSetDefinitions)
+        pSetDefsWithConnectVersionIds.map(({ connectFileId, connectVersionId, pSetDefinitions }) =>
+          this.savePSetDefinition(connectFileId, connectVersionId, pSetDefinitions)
         )
       );
 

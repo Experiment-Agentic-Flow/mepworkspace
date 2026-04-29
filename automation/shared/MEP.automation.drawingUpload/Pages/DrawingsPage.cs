@@ -7,6 +7,9 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using OpenQA.Selenium.Interactions;
+using OpenQA.Selenium.Support.UI;
+using System;
+using System.Text.RegularExpressions;
 
 namespace MEP.automation.drawingUpload.Pages
 {
@@ -33,7 +36,7 @@ namespace MEP.automation.drawingUpload.Pages
     private By _byAiScaleDetectionSpinner = By.CssSelector("[class=\"ai-detection-cell-spinner\"]");
     private By _byAssignedDrawingScale = By.CssSelector("[class=\"ng-select-container ng-has-value\"]");
     private By _byAutomatedTakeoffButton = By.Id("runAIForDrawingsMenuButton");
-    private By _byAutomatedTakeoffCompleteIcon = By.Id("ai-detection-icon-0");
+    private By _byAutomatedTakeoffCompleteIcon = By.CssSelector("[class=\"ai-detection-cell-done-icon\"]");
     private By _byCheckedDrawing = By.CssSelector("[aria-colindex=\"1\"] [aria-checked=\"true\"]");
     private By _byConfirmDrawingDeleteButton = By.CssSelector("[class=\"btn btn-primary modal-button\"]");
     private By _byCurrentDrawingVersion = By.CssSelector("[aria-colindex=\"5\"] .dx-texteditor-input");
@@ -58,7 +61,7 @@ namespace MEP.automation.drawingUpload.Pages
     private By _byNonActivatedStatusComboBox = By.CssSelector("td:nth-child(9) .dx-selectbox-container .dx-texteditor-input");
     private By _byPreviousDrawingVersion = By.CssSelector("[aria-colindex=\"5\"] .dx-texteditor-input");
     private By _byPreviousVersionedDrawingNameTextBox = By.CssSelector("[aria-colindex=\"4\"] .dx-texteditor-input");
-    private By _byRunAutomatedTakeoffButton = By.CssSelector("[class=\"theme-button-primary btn-primary\"]");
+    private By _byRunAutomatedTakeoffButton = By.CssSelector(".buttons-section [data-product-id='runAiProcessesButton']");
     private By _byScaleDropdown = By.CssSelector("[class=\"scaleSelectionDropdownWrapper dx-template-wrapper\"]");
     private By _byScalesCombobox = By.CssSelector("[class=\"ng-option-label\"]");
     private By _byScalesFlyout = By.CssSelector("[class=\"dx-template-wrapper dx-item-content dx-menu-item-content\"]");
@@ -82,6 +85,14 @@ namespace MEP.automation.drawingUpload.Pages
     private By _byPreviousVersionSubDrawingName = By.CssSelector(".dx-master-detail-row input[name='drawingName']");
     private By _byPreviousVersionSubDrawingVersion = By.CssSelector(".dx-master-detail-row input[name='drawingVersionText']");
     private By _byDownloadDrawingWithOptionsButton = By.CssSelector("[class=\"theme-button-primary btn-primary\"]");
+    private By _byTrimbleConnectButton = By.Id("connectDrawingsSyncMenuButtonContainer");
+    private By _bySyncDrawingsNameToTrimbleConnect = By.CssSelector("[data-test-id=\"syncDrawingsNameToTrimbleConnect\"]");
+    private By _byPublishWithAnnotationsToTrimbleConnect = By.CssSelector("[data-test-id=\"publishWithAnnotationsToConnect\"]");
+    private By _byPublishButton = By.CssSelector(".dx-popup-content [data-test-id='submitExportDrawings']");
+    private By _byUploadIndividualDrawingsToConnect = By.CssSelector("[data-test-id=\"uploadIndividualDrawingsToConnect\"]");
+    private By _byDrawingCheckbox = By.CssSelector("[class=\"dx-checkbox-container\"]");
+    private By _byDrawingSyncToaster = By.CssSelector("div.dx-toast-message[role='alert']");
+   
 
     public IList<IWebElement> ScaleOptions => WebDriver.FindElements(_byScaleOptions).ToList();
 
@@ -154,7 +165,7 @@ namespace MEP.automation.drawingUpload.Pages
 
     public void ClickRootFolder(int index) => ActionsHelper.Click(_byDocumentManagerRootFolder, index: index);
 
-    public void ClickRunAutomatedTakeoffButton() => ActionsHelper.Click(_byRunAutomatedTakeoffButton);
+    public void ClickRunAutomatedTakeoffButton() => ActionsHelper.ClickWithOffset(_byRunAutomatedTakeoffButton, 0, 15);
 
     public void ClickSelectAllDrawingsCheckBox() => ActionsHelper.Click(_bySelectAllDrawingsCheckBox);
 
@@ -299,7 +310,7 @@ namespace MEP.automation.drawingUpload.Pages
       UploadDrawingInputField.SendKeys(drawingPath);
     }
 
-    public void WaitForAutomatedTakeoffCompleteIcon() => WaitHelper.WaitUntilElementIsVisible(_byAutomatedTakeoffCompleteIcon);
+    public void WaitForAutomatedTakeoffCompleteIcon() => WaitHelper.WaitUntilElementIsVisible(_byAutomatedTakeoffCompleteIcon, 600000);
 
     public void WaitForDrawingNameToBeVisible(string drawingName)
     {
@@ -383,5 +394,51 @@ namespace MEP.automation.drawingUpload.Pages
       // If it does not contain both, just wrap the text in the other type of quote to avoid concat.
       return text.Contains('\'') ? $"\"{text}\"" : $"'{text}'";
     }
+
+    public void WaitForDrawingRowsToReachCount(int expectedCount)
+    {
+      var wait = new WebDriverWait(WebDriver, TimeSpan.FromSeconds(300));
+      wait.PollingInterval = TimeSpan.FromMilliseconds(500);
+      wait.IgnoreExceptionTypes(typeof(StaleElementReferenceException));
+
+      wait.Until(driver =>
+      {
+        var totalEl = driver.FindElement(By.CssSelector("#total-drawings div"));
+
+        var text = totalEl.Text; // e.g. "15 Drawings"
+        if (string.IsNullOrEmpty(text)) return false;
+
+        var match = Regex.Match(text, @"(\d+) Drawings");
+        if (!match.Success) return false;
+
+        var actualCount = int.Parse(match.Groups[1].Value);
+        return actualCount >= expectedCount;
+      });
+    }
+
+    public void IsVisibleRunAutomatedTakeoffButton() => WaitHelper.WaitUntilElementIsClickable(_byRunAutomatedTakeoffButton);
+    public void IsInvisibleRunAutomatedTakeoffButton() => WaitHelper.WaitUntilElementIsInvisible(_byRunAutomatedTakeoffButton);
+
+    public void ClickTrimbleConnectButton() => ActionsHelper.Click(_byTrimbleConnectButton);
+
+    public void ClickSyncDrawingsNameToTrimbleConnect() => ActionsHelper.Click(_bySyncDrawingsNameToTrimbleConnect);
+
+    public void WaitForSyncDrawingsNameToTrimbleConnectButton() => WaitHelper.WaitUntilElementIsClickable(_bySyncDrawingsNameToTrimbleConnect);
+
+    public void ClickPublishWithAnnotationsToTrimbleConnect() => ActionsHelper.Click(_byPublishWithAnnotationsToTrimbleConnect);
+
+    public void WaitForPublishWithAnnotationsToTrimbleConnectButton() => WaitHelper.WaitUntilElementIsClickable(_byPublishWithAnnotationsToTrimbleConnect);
+
+    public void ClickPublishButton() => ActionsHelper.Click(_byPublishButton);
+
+    public void WaitForPublishButtonClickable() => WaitHelper.WaitUntilElementIsClickable(_byPublishButton);
+
+    public void ClickUploadIndividualDrawingsToConnect() => ActionsHelper.Click(_byUploadIndividualDrawingsToConnect);
+
+    public void WaitForUploadIndividualDrawingsClickable() => WaitHelper.WaitUntilElementIsClickable(_byUploadIndividualDrawingsToConnect);
+
+    public void ClickDrawingCheckboxByindex(int index) => ActionsHelper.Click(_byDrawingCheckbox, index: index);
+
+    public void WaitForDrawingSyncToasterText(string text) => WaitHelper.WaitUntilTextIsPresentInElementLocated(_byDrawingSyncToaster, text);
   }
 }

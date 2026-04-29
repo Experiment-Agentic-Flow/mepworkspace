@@ -321,6 +321,21 @@ export abstract class SharedGraphicalTakeoffApi {
   abstract cancelSelectEndpointMode(): void;
 
   abstract cancelCreateEndpointOnDrawing(): void;
+
+  /**
+   * The value indicating if the search text popup is visible.
+   */
+  abstract isSearchTextVisible: Signal<boolean>;
+
+  /**
+   * Toggles the visibility of the search text popup.
+   */
+  abstract toggleSearchText(): void;
+
+  /**
+   * Removes the overlay image from the canvas, if it exists.
+   */
+  abstract removeOverlayImage(): void;
 }
 
 /**

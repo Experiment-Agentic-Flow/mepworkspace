@@ -1,7 +1,4 @@
-<modus-wc-collapse
-  [expanded]="actualExpanded()"
-  [bordered]="true"
-  (expandedChange)="onExpandedChange($event)">
+<modus-wc-collapse [expanded]="actualExpanded()" [bordered]="true" (expandedChange)="onExpandedChange($event)">
   <div slot="header" class="filter-section-header">
     <span class="filter-section-title">{{ displayTitle() }}</span>
     @if (hasActiveFilter()) {
@@ -16,11 +13,12 @@
         color="primary"
         size="xs"
         [disabled]="!canClear()"
-        (buttonClick)="onClearRange()">
+        (buttonClick)="onClearRange()"
+      >
         Clear
       </modus-wc-button>
     </div>
-    
+
     @if (mode() === 'feet-inches') {
       <!-- Feet-Inches Mode: 4 inputs -->
       <div class="feet-inches-inputs">
@@ -33,7 +31,8 @@
               [min]="0"
               [step]="1"
               size="md"
-              (inputChange)="onMinFeetChange($event)">
+              (inputChange)="onMinFeetChange($event)"
+            >
             </modus-wc-number-input>
             <span class="unit-label">'</span>
             <modus-wc-number-input
@@ -43,7 +42,8 @@
               [max]="11"
               [step]="1"
               size="md"
-              (inputChange)="onMinInchesChange($event)">
+              (inputChange)="onMinInchesChange($event)"
+            >
             </modus-wc-number-input>
             <span class="unit-label">"</span>
           </div>
@@ -57,7 +57,8 @@
               [min]="0"
               [step]="1"
               size="md"
-              (inputChange)="onMaxFeetChange($event)">
+              (inputChange)="onMaxFeetChange($event)"
+            >
             </modus-wc-number-input>
             <span class="unit-label">'</span>
             <modus-wc-number-input
@@ -67,7 +68,8 @@
               [max]="11"
               [step]="1"
               size="md"
-              (inputChange)="onMaxInchesChange($event)">
+              (inputChange)="onMaxInchesChange($event)"
+            >
             </modus-wc-number-input>
             <span class="unit-label">"</span>
           </div>
@@ -84,7 +86,8 @@
             [max]="currentMax() ?? rangeMax()"
             [step]="step()"
             size="md"
-            (inputChange)="onMinChange($event)">
+            (inputChange)="onMinChange($event)"
+          >
           </modus-wc-number-input>
         </div>
         <span class="range-separator">to</span>
@@ -96,13 +99,14 @@
             [max]="rangeMax()"
             [step]="step()"
             size="md"
-            (inputChange)="onMaxChange($event)">
+            (inputChange)="onMaxChange($event)"
+          >
           </modus-wc-number-input>
         </div>
       </div>
     }
     <span class="range-hint-badge">{{ rangeHint() }}</span>
-    
+
     @if (validationError(); as error) {
       <div class="validation-error">
         <span class="validation-error-icon">!</span>

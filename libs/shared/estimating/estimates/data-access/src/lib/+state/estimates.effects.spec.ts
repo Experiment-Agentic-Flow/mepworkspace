@@ -15,7 +15,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
-import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { NO_PROJECT, Project } from '@hcworkspace/shared/platform/projects/model';
 import { Action } from '@ngrx/store';
 import { EstimateDataService } from './../services/estimate-data.service';
 import * as EstimateActions from './estimates.actions';
@@ -58,7 +58,7 @@ describe('EstimatesEffects', () => {
     };
 
     projectsFacade = MockService(ProjectsFacade);
-    projectsFacade.allUserProjects$ = of([] as ProjectResponse[]);
+    projectsFacade.allUserProjects$ = of([] as Project[]);
 
     projectsApi = MockService(ProjectsApi, {
       deletedProjectsIds$: of([]),
@@ -158,7 +158,7 @@ describe('EstimatesEffects', () => {
 
   describe('loadAllEstimatesInfo$', () => {
     it('should call EstimateDataService', () => {
-      actions$ = of(EstimateActions.loadAllEstimatesInfo({ userProjects: [] as ProjectResponse[] }));
+      actions$ = of(EstimateActions.loadAllEstimatesInfo({ userProjects: [] as Project[] }));
       jest.spyOn(estimateDataService, 'loadCustomerEstimates').mockReturnValue(of([]));
       effects = TestBed.inject(EstimatesEffects);
 
@@ -198,7 +198,7 @@ describe('EstimatesEffects', () => {
           id: 'project-id2',
           name: 'project2',
         },
-      ] as ProjectResponse[];
+      ] as Project[];
       const estimatesExpected = [
         {
           id: 'id1',
@@ -272,7 +272,7 @@ describe('EstimatesEffects', () => {
           id: 'project-id2',
           name: 'project2',
         },
-      ] as ProjectResponse[];
+      ] as Project[];
       const estimatesExpected = [
         {
           id: 'id1',
@@ -326,7 +326,7 @@ describe('EstimatesEffects', () => {
       jest.spyOn(estimateDataService, 'loadCustomerEstimates').mockReturnValue(createEstimateResponse);
       effects = TestBed.inject(EstimatesEffects);
 
-      actions$ = hot('-a', { a: EstimateActions.loadAllEstimatesInfo({ userProjects: [] as ProjectResponse[] }) });
+      actions$ = hot('-a', { a: EstimateActions.loadAllEstimatesInfo({ userProjects: [] as Project[] }) });
 
       const expectedObservable = hot('-a', { a: EstimateActions.loadAllEstimatesInfoFailure({ error: 'error' }) });
       expect(effects.loadAllEstimatesInfo$).toBeObservable(expectedObservable);
@@ -503,8 +503,8 @@ describe('EstimatesEffects', () => {
         {
           id: 'project-id-1',
           name: 'projectName',
-        } as ProjectResponse,
-      ] as ProjectResponse[]);
+        } as Project,
+      ] as Project[]);
       estimatesFacade.selectedEstimate$ = of({ projectId: 'project-id-1' } as Estimate);
 
       effects = TestBed.inject(EstimatesEffects);
@@ -552,7 +552,7 @@ describe('EstimatesEffects', () => {
           id: 'project-id-2',
           name: 'project-name-2',
         },
-      ] as ProjectResponse[]);
+      ] as Project[]);
       estimatesFacade.selectedEstimate$ = of({ projectId: 'selected-project-id' } as Estimate);
 
       effects = TestBed.inject(EstimatesEffects);
@@ -594,7 +594,7 @@ describe('EstimatesEffects', () => {
           id: 'project-id-2',
           name: 'project-name-2',
         },
-      ] as ProjectResponse[]);
+      ] as Project[]);
       estimatesFacade.selectedEstimate$ = of({ projectId: 'selected-project-id' } as Estimate);
       effects = TestBed.inject(EstimatesEffects);
       const translocoService = TestBed.inject(TranslocoService);

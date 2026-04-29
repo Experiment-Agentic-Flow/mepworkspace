@@ -6,9 +6,8 @@
       [selectedDrawing]="activeDrawing"
       (selectedDrawingChanged)="onSelectedDrawingChanged($event)"
       [isMultiPageRunPanelOpen]="isMultiPageRunInProgress()"
-    >
-    </mep-drawing-tab>
-    <router-outlet name="mep-split-window-drawing"></router-outlet>
+    />
+    <router-outlet name="mep-split-window-drawing" />
   </div>
 
   <div id="canvas-toolbar" *transloco="let t; read: 'takeoff'">
@@ -22,8 +21,7 @@
       [isMultiPageRunPanelOpen]="isMultiPageRunInProgress()"
       [mepSpinner]="isMeasurementSummaryDownloadInProgress() || (isMigratingCompanyStylesInProgress$ | async)"
       mepSpinnerSize="large"
-    >
-    </mep-main-graphical-takeoff-toolbar>
+    />
   </div>
 
   <mep-canvas-layout
@@ -33,18 +31,19 @@
     (rightPanelClose)="closeRightCanvasPanel()"
     [isBottomPanelOpen]="isMeasurementSummaryOpen()"
   >
-    @if (leftCanvasPanelContext().type === LeftCanvasPanelType.Drawings) {
-      <mep-drawings-list-panel leftCanvasPanel [activeDrawing]="activeDrawing"></mep-drawings-list-panel>
-    }
-    @if (leftCanvasPanelContext().type === LeftCanvasPanelType.AnnotationFilters) {
-      <mep-annotation-filters-panel leftCanvasPanel> </mep-annotation-filters-panel>
-    }
-    @if (leftCanvasPanelContext().type === LeftCanvasPanelType.Views) {
-      <mep-views-panel leftCanvasPanel [drawingId]="activeDrawing.id" [estimateJobId]="selectedEstimateId">
-      </mep-views-panel>
-    }
-    @if (leftCanvasPanelContext().type === LeftCanvasPanelType.Debug) {
-      <mep-debug-tool-panel leftCanvasPanel></mep-debug-tool-panel>
+    @switch (leftCanvasPanelContext().type) {
+      @case (LeftCanvasPanelType.Drawings) {
+        <mep-drawings-list-panel leftCanvasPanel [activeDrawing]="activeDrawing" />
+      }
+      @case (LeftCanvasPanelType.AnnotationFilters) {
+        <mep-annotation-filters-panel leftCanvasPanel />
+      }
+      @case (LeftCanvasPanelType.Views) {
+        <mep-views-panel leftCanvasPanel [drawingId]="activeDrawing.id" [estimateJobId]="selectedEstimateId" />
+      }
+      @case (LeftCanvasPanelType.Debug) {
+        <mep-debug-tool-panel leftCanvasPanel />
+      }
     }
 
     <ng-container
@@ -56,29 +55,28 @@
       ngProjectAs="[rightCanvasPanelHeader]"
     ></ng-container>
 
-    <mep-found-scale-ai-notification [activeDrawing]="activeDrawing"> </mep-found-scale-ai-notification>
+    <mep-found-scale-ai-notification [activeDrawing]="activeDrawing" />
 
-    <mep-calibrate-scale
-      #calibratePane
-      (scaleChangeCancelled)="onCalibrateScaleChangeCancelled()"
-    ></mep-calibrate-scale>
+    <mep-calibrate-scale #calibratePane (scaleChangeCancelled)="onCalibrateScaleChangeCancelled()" />
 
-    <mep-adder-elevation-pane> </mep-adder-elevation-pane>
+    <mep-search-text-popup />
 
-    <div *transloco="let d; read: 'sharedAnnotations.alert'" class="canvas-alert-container">
-      @if (takeoffEditingDisabled()) {
-        <mep-canvas-alert message="{{ d('canvasDisabled') }}"></mep-canvas-alert>
-      }
-    </div>
+    <mep-adder-elevation-pane />
+
+    @if (takeoffEditingDisabled()) {
+      <div class="canvas-alert-container">
+        <mep-canvas-alert [message]="'sharedAnnotations.alert.canvasDisabled' | transloco" />
+      </div>
+    }
 
     @if (isManualDrawingRenamePopupOpen()) {
-      <mep-rename-drawing></mep-rename-drawing>
+      <mep-rename-drawing />
     }
 
     <mep-takeoff-in-progress />
 
     <div id="annotation-flyout-container">
-      <mep-annotation-flyout></mep-annotation-flyout>
+      <mep-annotation-flyout />
     </div>
 
     @if (!isPhysicalDrawing) {
@@ -87,14 +85,13 @@
         [activeDrawing]="activeDrawing$ | async"
         [userSettings]="this.defaultUserSettings"
         [annotationGroups]="filteredAnnotationGroups()"
-      >
-      </mep-canvas>
+      />
     }
 
     <mep-auto-branching-route-selector />
 
     @if (isMeasurementSummaryOpen()) {
-      <mep-measurement-summary bottomCanvasPanel></mep-measurement-summary>
+      <mep-measurement-summary bottomCanvasPanel />
     }
 
     @if (isPhysicalDrawing) {
@@ -105,141 +102,63 @@
         imageSrc="assets/estimation/images/physical-drawing.svg"
         imageHeight="124"
         imageWidth="100"
-      >
-      </mep-infographic>
+      />
     }
 
-    <mep-canvas-navigation-toolbar id="canvasNavigationToolbar"></mep-canvas-navigation-toolbar>
-    <mep-canvas-workflow-toolbar id="canvasWorkflowToolbar"></mep-canvas-workflow-toolbar>
+    <mep-canvas-navigation-toolbar id="canvasNavigationToolbar" />
+    <mep-canvas-workflow-toolbar id="canvasWorkflowToolbar" />
 
-    <mep-hover-panel> </mep-hover-panel>
+    <mep-hover-panel />
 
-    <mep-autocount-container></mep-autocount-container>
+    <mep-autocount-container />
 
-    <mep-drawing-compare-setup-container
-      (activateDrawingCompareMode)="activateDrawingCompareMode.emit()"
-    ></mep-drawing-compare-setup-container>
+    <mep-drawing-compare-setup-container (activateDrawingCompareMode)="activateDrawingCompareMode.emit()" />
+    <mep-gt-keyboard-shortcuts [dataSource]="keyboardShortcutsDataSource()" />
+
+    <mep-annotation-properties
+      [showAddersElevation]="selectedAddersElevation()?.length > 0 && enableAddersElevation()"
+      [showPointText]="showPointText$ | async"
+      [isIsometric]="isIsometric"
+    />
+
+    <ng-template #manageLayersPanelTemplate>
+      <mep-manage-annotation-layer></mep-manage-annotation-layer>
+    </ng-template>
+
+    <mep-rename-drawing-popup
+      containerElement="mep-toolbar-buttons button[data-test-id='canvasRenameCurrentDrawing']"
+    />
+
+    <mep-create-workspace-popup />
+
+    <mep-symbol-point-create />
+
+    <mep-auto-rename-drawings-container />
+
+    <mep-main-graphical-takeoff-snackbar />
+
+    <mep-iso-quantity-popup />
+
+    @if (isCreateStylePopupVisible$ | async) {
+      <dx-popup
+        [width]="450"
+        [height]="'auto'"
+        [showTitle]="true"
+        title="Create Style"
+        [dragEnabled]="false"
+        [hideOnOutsideClick]="false"
+        [showCloseButton]="true"
+        (onHiding)="onCreateStyleCanceled()"
+        [visible]="true"
+        [mepSpinner]="isStyleSaving$ | async"
+        mepSpinnerSize="large"
+      >
+        <mep-new-style [styleLevel]="styleLevel" />
+      </dx-popup>
+    }
+
+    <mep-add-image [isOpen]="isOpenAddImage" (onClose)="isOpenAddImage = false" />
+
+    <mep-add-endpoint />
   </mep-canvas-layout>
 </div>
-
-<!--
-  The elements in the following container are not positioned relative to the canvas and can sit anywhere in the DOM
-  (popups, dx side panels, snackbars, etc.).
--->
-<ng-container>
-  <mep-gt-keyboard-shortcuts [dataSource]="keyboardShortcutsDataSource()"></mep-gt-keyboard-shortcuts>
-
-  <mep-annotation-properties
-    [showAddersElevation]="selectedAddersElevation()?.length > 0 && enableAddersElevation()"
-    [showPointText]="showPointText$ | async"
-    [isIsometric]="isIsometric"
-  >
-  </mep-annotation-properties>
-
-  <ng-template #manageLayersPanelTemplate>
-    <mep-manage-annotation-layer></mep-manage-annotation-layer>
-  </ng-template>
-
-  <mep-rename-drawing-popup
-    containerElement="mep-toolbar-buttons button[data-test-id='canvasRenameCurrentDrawing']"
-  ></mep-rename-drawing-popup>
-
-  <mep-create-workspace-popup></mep-create-workspace-popup>
-
-  <mep-symbol-point-create> </mep-symbol-point-create>
-
-  <mep-auto-rename-drawings-container></mep-auto-rename-drawings-container>
-
-  @if (snackbarService.multiPageRunSelectConfig) {
-    <mep-snackbar (snackbarCancel)="cancelRun()" [config]="snackbarService.multiPageRunSelectConfig"></mep-snackbar>
-  }
-
-  @if (snackbarService.multiPageRunInProgressConfig) {
-    <mep-snackbar (snackbarCancel)="cancelRun()" [config]="snackbarService.multiPageRunInProgressConfig"></mep-snackbar>
-  }
-
-  @if (snackbarService.multiPageRunNoScaleConfig) {
-    <mep-snackbar (snackbarCancel)="cancelRun()" [config]="snackbarService.multiPageRunNoScaleConfig"></mep-snackbar>
-  }
-
-  @if (snackbarService.annotationMergeConfig) {
-    <mep-snackbar
-      (snackbarCancel)="onMergeModeCancelled()"
-      [config]="snackbarService.annotationMergeConfig"
-    ></mep-snackbar>
-  }
-
-  @if (snackbarService.annotationSplitConfig) {
-    <mep-snackbar
-      (snackbarCancel)="onSplitModeCancelled()"
-      [config]="snackbarService.annotationSplitConfig"
-    ></mep-snackbar>
-  }
-
-  <mep-iso-quantity-popup></mep-iso-quantity-popup>
-
-  @if (isCreateStylePopupVisible$ | async) {
-    <dx-popup
-      [width]="450"
-      [height]="'auto'"
-      [showTitle]="true"
-      title="Create Style"
-      [dragEnabled]="false"
-      [hideOnOutsideClick]="false"
-      [showCloseButton]="true"
-      (onHiding)="onCreateStyleCanceled()"
-      [visible]="isCreateStylePopupVisible$ | async"
-      [mepSpinner]="isStyleSaving$ | async"
-      mepSpinnerSize="large"
-    >
-      <mep-new-style [styleLevel]="styleLevel"></mep-new-style>
-    </dx-popup>
-  }
-
-  @if (snackbarService.linkedViewFirstConfig) {
-    <mep-snackbar
-      (snackbarCancel)="onLinkedViewCancelled()"
-      [config]="snackbarService.linkedViewFirstConfig"
-    ></mep-snackbar>
-  }
-
-  @if (snackbarService.linkedViewSecondConfig) {
-    <mep-snackbar
-      (snackbarOk)="onLinkedViewNextBtnClicked()"
-      (snackbarCancel)="onLinkedViewCancelled()"
-      [config]="snackbarService.linkedViewSecondConfig"
-    ></mep-snackbar>
-  }
-
-  @if (snackbarService.createEndpointOnDrawingSnackbarConfig) {
-    <mep-snackbar
-      (snackbarCancel)="onCancelCreateEndpointOnDrawing()"
-      [config]="snackbarService.createEndpointOnDrawingSnackbarConfig"
-    ></mep-snackbar>
-  }
-  @if (snackbarService.selectEndpointSnackbarConfig) {
-    <mep-snackbar
-      (snackbarCancel)="onCancelSelectEndpoint()"
-      [config]="snackbarService.selectEndpointSnackbarConfig"
-    ></mep-snackbar>
-  }
-
-  @if (
-    !snackbarService.selectEndpointSnackbarConfig &&
-    !snackbarService.createEndpointOnDrawingSnackbarConfig &&
-    (multipleAnnotationGroupsSelectedConfig$ | async)
-  ) {
-    <mep-snackbar [config]="multipleAnnotationGroupsSelectedConfig$ | async"></mep-snackbar>
-  }
-
-  @if (snackbarService.manageSymbolPointsConfig) {
-    <mep-snackbar
-      (snackbarCancel)="onManageSymbolPointsCancelled()"
-      [config]="snackbarService.manageSymbolPointsConfig"
-    ></mep-snackbar>
-  }
-
-  <mep-add-image [isOpen]="isOpenAddImage" (onClose)="isOpenAddImage = false"></mep-add-image>
-
-  <mep-add-endpoint />
-</ng-container>

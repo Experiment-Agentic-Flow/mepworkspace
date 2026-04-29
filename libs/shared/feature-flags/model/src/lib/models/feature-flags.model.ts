@@ -36,6 +36,7 @@ export interface IFeatureToggle {
   TruEst_SupplierPricing_CustomItems: boolean;
   TruEst_CostAllocation: boolean;
   TruEst_LC_ProfilePanelUpdate: boolean;
+  TruEst_LC_2DCanvas_ManualDrawingAlignment: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -83,6 +84,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_SupplierPricing_CustomItems: boolean;
   TruEst_CostAllocation: boolean;
   TruEst_LC_ProfilePanelUpdate: boolean;
+  TruEst_LC_2DCanvas_ManualDrawingAlignment: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -129,4 +131,5 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_SupplierPricing_CustomItems: false,
   TruEst_CostAllocation: false,
   TruEst_LC_ProfilePanelUpdate: false,
+  TruEst_LC_2DCanvas_ManualDrawingAlignment: false,
 };

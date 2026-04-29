@@ -2,6 +2,9 @@ jest.mock('@angular/core', () => ({
   ...jest.requireActual('@angular/core'),
   NgModule: () => (target: unknown) => target,
 }));
+import { BID_BREAKDOWN_ROUTE_PATHS, BidBreakdownViewGuard } from '@hcworkspace/hcui/bid-breakdowns/feature';
+import { BidBreakdownReportSetupService } from '@hcworkspace/hcui/bid-breakdowns/data-access';
+import { ReportEmbedSetupService } from '@hcworkspace/hcui/shared/reports/data-access';
 import { appRoutes } from './app-routing.module';
 
 describe('Route Configuration', () => {
@@ -30,7 +33,7 @@ describe('Authentication Guards', () => {
     expect(projectsRoute?.canActivate).toBeDefined();
   });
 
-  it('should require authentication and selected customer for mycontent routes', () => {
+  it('should require authentication and selected customer for my-content routes', () => {
     const itemLibraryRoute = appRoutes.find((r) => r.path === 'mycontent/item-library');
 
     expect(itemLibraryRoute).toBeDefined();
@@ -263,8 +266,9 @@ describe('Breadcrumb Label Functions', () => {
     { path: 'contacts', breadcrumbData: 'Contacts Breadcrumb' },
     { path: 'all-estimates', breadcrumbData: 'All Estimates Breadcrumb' },
     { path: 'quotation', breadcrumbData: 'Quotation Breadcrumb' },
-    { path: 'bid-breakdowns', breadcrumbData: 'Bid Breakdown Breadcrumb' },
-    { path: 'bid-breakdown-view', breadcrumbData: 'Bid Breakdown View Breadcrumb' },
+    { path: BID_BREAKDOWN_ROUTE_PATHS.LIST, breadcrumbData: 'Bid Breakdown Breadcrumb' },
+    { path: BID_BREAKDOWN_ROUTE_PATHS.VIEW, breadcrumbData: 'Bid Breakdown View Breadcrumb' },
+    { path: BID_BREAKDOWN_ROUTE_PATHS.REPORT, breadcrumbData: 'Bid Breakdown Report Breadcrumb' },
   ];
 
   it.each(breadcrumbLabelRoutes)(
@@ -347,6 +351,94 @@ describe('Breadcrumb Configuration', () => {
       } else {
         expect(route?.data?.breadcrumb?.showBreadcrumb).toBe(true);
       }
+    });
+  });
+});
+
+describe('Bid Breakdown Routes', () => {
+  describe(BID_BREAKDOWN_ROUTE_PATHS.LIST, () => {
+    let route: (typeof appRoutes)[number] | undefined;
+
+    beforeEach(() => {
+      route = appRoutes.find((r) => r.path === BID_BREAKDOWN_ROUTE_PATHS.LIST);
+    });
+
+    it('should be defined', () => {
+      expect(route).toBeDefined();
+    });
+
+    it('should require TruEst_BidBreakdown feature flag', () => {
+      expect(route?.data?.featureFlagGuard?.name).toBe('TruEst_BidBreakdown');
+    });
+
+    it('should configure breadcrumb resolver', () => {
+      const resolvers = route?.resolve as Record<string, unknown>;
+      expect(resolvers?.breadcrumbData).toBeDefined();
+    });
+  });
+
+  describe(BID_BREAKDOWN_ROUTE_PATHS.VIEW, () => {
+    let route: (typeof appRoutes)[number] | undefined;
+
+    beforeEach(() => {
+      route = appRoutes.find((r) => r.path === BID_BREAKDOWN_ROUTE_PATHS.VIEW);
+    });
+
+    it('should be defined', () => {
+      expect(route).toBeDefined();
+    });
+
+    it('should require TruEst_BidBreakdown feature flag', () => {
+      expect(route?.data?.featureFlagGuard?.name).toBe('TruEst_BidBreakdown');
+    });
+
+    it('should configure breadcrumb resolver', () => {
+      const resolvers = route?.resolve as Record<string, unknown>;
+      expect(resolvers?.breadcrumbData).toBeDefined();
+    });
+
+    it('should include BidBreakdownViewGuard', () => {
+      expect(route?.canActivate).toContain(BidBreakdownViewGuard);
+    });
+
+    it(`should redirect to ${BID_BREAKDOWN_ROUTE_PATHS.LIST} from bidBreakdownGuard`, () => {
+      expect(route?.data?.bidBreakdownGuard?.redirectTo).toBe(BID_BREAKDOWN_ROUTE_PATHS.LIST);
+    });
+  });
+
+  describe(BID_BREAKDOWN_ROUTE_PATHS.REPORT, () => {
+    let route: (typeof appRoutes)[number] | undefined;
+
+    beforeEach(() => {
+      route = appRoutes.find((r) => r.path === BID_BREAKDOWN_ROUTE_PATHS.REPORT);
+    });
+
+    it('should be defined', () => {
+      expect(route).toBeDefined();
+    });
+
+    it('should require TruEst_BidBreakdown feature flag', () => {
+      expect(route?.data?.featureFlagGuard?.name).toBe('TruEst_BidBreakdown');
+    });
+
+    it('should configure breadcrumb resolver', () => {
+      const resolvers = route?.resolve as Record<string, unknown>;
+      expect(resolvers?.breadcrumbData).toBeDefined();
+    });
+
+    it('should include BidBreakdownViewGuard', () => {
+      expect(route?.canActivate).toContain(BidBreakdownViewGuard);
+    });
+
+    it(`should redirect to ${BID_BREAKDOWN_ROUTE_PATHS.LIST} from bidBreakdownGuard`, () => {
+      expect(route?.data?.bidBreakdownGuard?.redirectTo).toBe(BID_BREAKDOWN_ROUTE_PATHS.LIST);
+    });
+
+    it('should provide BidBreakdownReportSetupService for ReportEmbedSetupService', () => {
+      const providers = route?.providers as Array<{ provide: unknown; useClass: unknown }> | undefined;
+      const reportProvider = providers?.find((p) => p.provide === ReportEmbedSetupService);
+      expect(reportProvider).toBeDefined();
+      expect(reportProvider?.useClass).toBe(BidBreakdownReportSetupService);
     });
   });
 });

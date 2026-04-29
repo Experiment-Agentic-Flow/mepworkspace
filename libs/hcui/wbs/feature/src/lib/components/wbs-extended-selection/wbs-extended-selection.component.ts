@@ -24,7 +24,7 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
   @Input() isSimpleMode = false;
   @Input() selectedKeys: string[];
   @Input() form: FormGroup = null;
-  @Input('managePanelWidth') managePanelWidth: string = '382';
+  @Input('managePanelWidth') managePanelWidth: string = '382px';
 
   @Output() itemSelected = new EventEmitter();
 

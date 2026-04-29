@@ -11,8 +11,8 @@ import { ProjectsService } from '@hcworkspace/sxmobile/projects/feature';
 })
 export class QuickListProjectResolverService {
   constructor(
-    private actions$: Actions,
-    private projectsService: ProjectsService
+    private readonly actions$: Actions,
+    private readonly projectsService: ProjectsService
   ) {}
 
   resolve(route: ActivatedRouteSnapshot): Observable<boolean> {

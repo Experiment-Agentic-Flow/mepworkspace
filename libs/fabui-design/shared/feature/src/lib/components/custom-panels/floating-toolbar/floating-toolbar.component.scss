@@ -15,46 +15,46 @@
   position: absolute;
   z-index: var(--fab-z-navbar);
   box-sizing: border-box;
-  
+
   // Orientation
   &.orientation-horizontal {
     flex-direction: row;
   }
-  
+
   &.orientation-vertical {
     flex-direction: column;
   }
-  
+
   // Rounded corners
   &.rounded {
     border-radius: var(--fab-radius-lg);
   }
-  
+
   // Elevation/shadow
   &.elevated {
     box-shadow: var(--fab-shadow-toolbar);
   }
-  
+
   // Compact mode
   &.compact {
     padding: 4px;
     gap: 2px;
-    
+
     .toolbar-item {
       padding: 4px;
       min-width: 28px;
       min-height: 28px;
     }
-    
+
     .toolbar-divider {
       margin: 0 2px;
-      
+
       &.orientation-vertical {
         margin: 2px 0;
       }
     }
   }
-  
+
   // With labels mode
   &.with-labels {
     .toolbar-item {
@@ -62,7 +62,7 @@
       gap: 2px;
       padding: 6px 10px;
     }
-    
+
     .item-label {
       font-size: 10px;
       line-height: 1.2;
@@ -70,115 +70,115 @@
       white-space: nowrap;
     }
   }
-  
+
   // Draggable cursor
   &.draggable {
     cursor: grab;
-    
+
     &:active,
     &.dragging {
       cursor: grabbing;
     }
   }
-  
+
   // Dragging state
   &.dragging {
     opacity: 0.9;
     box-shadow: var(--fab-shadow-panel-floating);
   }
-  
+
   // Background variants
   &.variant-white {
     background: var(--fab-color-surface-primary);
   }
-  
+
   &.variant-light-gray {
     background: var(--fab-color-surface-primary); // Same as stat-card-wrapper
     border-color: var(--fab-color-border-strong);
-    
+
     .toolbar-item {
       color: var(--fab-color-text-primary);
-      
+
       &:hover:not(.disabled) {
         background-color: var(--fab-color-surface-secondary);
       }
-      
+
       &:active:not(.disabled) {
         background-color: var(--fab-color-border-default);
       }
-      
+
       &.active {
         background-color: var(--modus-wc-color-primary-light, #e8f4fc);
         color: var(--fab-color-interactive-primary);
-        
+
         &:hover {
           background-color: var(--modus-wc-color-primary-light-hover, #d1e9f7);
         }
       }
-      
+
       &.disabled {
         color: var(--fab-color-text-secondary);
         opacity: 0.5;
       }
     }
-    
+
     .toolbar-divider {
       background-color: var(--fab-color-border-default);
     }
-    
+
     .item-label {
       color: var(--fab-color-text-secondary);
     }
   }
-  
+
   &.variant-gray {
     background: var(--fab-color-surface-secondary);
   }
-  
+
   &.variant-light-blue {
     background: var(--fab-color-interactive-pale);
     border-color: var(--fab-color-border-default);
   }
-  
+
   &.variant-blue {
     background: var(--fab-color-surface-primary); // White in light mode
     border-color: var(--fab-color-border-default);
-    
+
     .toolbar-item {
       color: var(--fab-color-text-primary);
-      
+
       &:hover:not(.disabled) {
         background-color: var(--fab-color-surface-secondary);
       }
-      
+
       &:active:not(.disabled) {
         background-color: var(--fab-color-border-default);
       }
-      
+
       &.active {
         background-color: var(--modus-wc-color-primary-light, #e8f4fc);
         color: var(--fab-color-interactive-primary);
-        
+
         &:hover {
           background-color: var(--modus-wc-color-primary-light-hover, #d1e9f7);
         }
       }
-      
+
       &.disabled {
         color: var(--fab-color-text-secondary);
         opacity: 0.5;
       }
     }
-    
+
     .toolbar-divider {
       background-color: var(--fab-color-border-default);
     }
-    
+
     .item-label {
       color: var(--fab-color-text-secondary);
     }
   }
-  
+
   // Docked mode - embedded in parent flex layout (no absolute positioning)
   // When docked, the component skips inline positioning styles, so CSS custom properties
   // and the parent's flex layout control placement.
@@ -197,63 +197,51 @@
     border-radius: 0;
     box-shadow: none;
     z-index: var(--fab-z-navbar);
-    
+
     // Docked to LEFT edge (left-center or custom position with x=0)
     // Default: rounds RIGHT side, borders on top/right/bottom
     &.position-left-center,
     &.position-custom.orientation-vertical {
-      border-radius:
-        var(--toolbar-border-top-left-radius, 0)
-        var(--toolbar-border-top-right-radius, 8px)
-        var(--toolbar-border-bottom-right-radius, 8px)
-        var(--toolbar-border-bottom-left-radius, 0) !important;
+      border-radius: var(--toolbar-border-top-left-radius, 0) var(--toolbar-border-top-right-radius, 8px)
+        var(--toolbar-border-bottom-right-radius, 8px) var(--toolbar-border-bottom-left-radius, 0) !important;
       padding: 6px !important;
       border-top: var(--toolbar-border-top, 1px solid var(--fab-color-border-default));
       border-right: var(--toolbar-border-right, 1px solid var(--fab-color-border-default));
       border-bottom: var(--toolbar-border-bottom, 1px solid var(--fab-color-border-default));
     }
-    
+
     // Docked to RIGHT edge
     // Default: rounds LEFT side, borders on top/left/bottom
     &.position-right-center {
-      border-radius:
-        var(--toolbar-border-top-left-radius, 8px)
-        var(--toolbar-border-top-right-radius, 0)
-        var(--toolbar-border-bottom-right-radius, 0)
-        var(--toolbar-border-bottom-left-radius, 8px) !important;
+      border-radius: var(--toolbar-border-top-left-radius, 8px) var(--toolbar-border-top-right-radius, 0)
+        var(--toolbar-border-bottom-right-radius, 0) var(--toolbar-border-bottom-left-radius, 8px) !important;
       padding: 6px !important;
       border-top: var(--toolbar-border-top, 1px solid var(--fab-color-border-default));
       // Side toolbars should not render a left edge stroke.
       border-left: var(--toolbar-border-left, none);
       border-bottom: var(--toolbar-border-bottom, 1px solid var(--fab-color-border-default));
     }
-    
+
     // Docked to TOP edge (any top position)
     // Default: rounds BOTTOM side, borders on left/right/bottom
     &.position-top-left,
     &.position-top-center,
     &.position-top-right {
-      border-radius:
-        var(--toolbar-border-top-left-radius, 0)
-        var(--toolbar-border-top-right-radius, 0)
-        var(--toolbar-border-bottom-right-radius, 8px)
-        var(--toolbar-border-bottom-left-radius, 8px) !important;
+      border-radius: var(--toolbar-border-top-left-radius, 0) var(--toolbar-border-top-right-radius, 0)
+        var(--toolbar-border-bottom-right-radius, 8px) var(--toolbar-border-bottom-left-radius, 8px) !important;
       padding: 6px !important;
       border-left: var(--toolbar-border-left, 1px solid var(--fab-color-border-default));
       border-right: var(--toolbar-border-right, 1px solid var(--fab-color-border-default));
       border-bottom: var(--toolbar-border-bottom, 1px solid var(--fab-color-border-default));
     }
-    
+
     // Docked to BOTTOM edge
     // Default: rounds TOP side, borders on top/left/right
     &.position-bottom-left,
     &.position-bottom-center,
     &.position-bottom-right {
-      border-radius:
-        var(--toolbar-border-top-left-radius, 8px)
-        var(--toolbar-border-top-right-radius, 8px)
-        var(--toolbar-border-bottom-right-radius, 0)
-        var(--toolbar-border-bottom-left-radius, 0) !important;
+      border-radius: var(--toolbar-border-top-left-radius, 8px) var(--toolbar-border-top-right-radius, 8px)
+        var(--toolbar-border-bottom-right-radius, 0) var(--toolbar-border-bottom-left-radius, 0) !important;
       padding: 6px !important;
       border-top: var(--toolbar-border-top, 1px solid var(--fab-color-border-default));
       border-left: var(--toolbar-border-left, 1px solid var(--fab-color-border-default));
@@ -279,34 +267,34 @@
   background: transparent;
   border: none;
   outline: none;
-  
+
   &:hover:not(.disabled) {
     background-color: var(--fab-color-surface-secondary);
   }
-  
+
   &:focus-visible {
     box-shadow: var(--fab-shadow-focus-ring);
   }
-  
+
   &:active:not(.disabled) {
     background-color: var(--fab-color-border-default);
   }
-  
+
   &.active {
     background-color: var(--modus-wc-color-primary-light, #e8f4fc);
     color: var(--fab-color-interactive-primary);
-    
+
     &:hover {
       background-color: var(--modus-wc-color-primary-light-hover, #d1e9f7);
     }
   }
-  
+
   &.disabled {
     opacity: 0.5;
     cursor: not-allowed;
     pointer-events: none;
   }
-  
+
   modus-wc-icon {
     display: flex;
     align-items: center;
@@ -316,13 +304,12 @@
 
 // Common styles for toolbar items (both button and div)
 .toolbar-item {
-  
   .icon-wrapper {
     position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
-    
+
     &.filter-has-active::after {
       content: '';
       position: absolute;
@@ -337,7 +324,7 @@
       pointer-events: none;
     }
   }
-  
+
   .toolbar-badge {
     position: absolute;
     top: -4px;
@@ -357,17 +344,17 @@
     justify-content: center;
     box-shadow: var(--fab-shadow-toolbar);
     z-index: 1;
-    
+
     // Ensure badge is visible even when item is active
     .toolbar-item.active & {
       background-color: var(--modus-wc-color-primary-dark, #004d7a);
     }
   }
-  
+
   // Filter indicator dot (green circle) - shown when filters are active
   .toolbar-item.filter-has-active {
     position: relative;
-    
+
     &::after {
       content: '';
       position: absolute;
@@ -418,13 +405,13 @@
     opacity var(--fab-motion-duration-fast, 150ms) var(--fab-motion-ease-standard, ease-out);
   pointer-events: auto; // Ensure clicks work
   border: none !important; // Remove border for cleaner FAB look
-  
+
   // Override compact mode padding
   &.compact {
     padding: 6px !important;
     gap: 2px !important;
   }
-  
+
   // Larger touch targets in FAB mode
   .toolbar-item {
     min-width: 44px !important;
@@ -433,58 +420,58 @@
     border-radius: 50% !important;
     cursor: pointer;
     pointer-events: auto; // Ensure clicks work on items
-    
+
     &:hover:not(.disabled) {
       background-color: var(--fab-color-surface-secondary);
     }
-    
+
     &:active:not(.disabled) {
       background-color: var(--fab-color-border-default);
       transform: scale(0.95);
     }
-    
+
     &:focus-visible {
       box-shadow: var(--fab-shadow-focus-ring);
     }
   }
-  
+
   // FAB positioned at bottom-right corner
   &.fab-bottom-right {
     // Styles applied via inline styles for safe-area support
   }
-  
+
   // FAB positioned at bottom-left corner
   &.fab-bottom-left {
     // Styles applied via inline styles for safe-area support
   }
-  
+
   // FAB positioned at top-right corner
   &.fab-top-right {
     // Styles applied via inline styles for safe-area support
   }
-  
+
   // FAB positioned at top-left corner
   &.fab-top-left {
     // Styles applied via inline styles for safe-area support
   }
-  
+
   // Collapsed FAB - shows only primary item
   &.fab-collapsed {
     .toolbar-item:not(:first-child) {
       display: none;
     }
-    
+
     .toolbar-divider {
       display: none;
     }
   }
-  
+
   // Dividers in FAB mode
   .toolbar-divider {
     background-color: var(--fab-color-border-default);
     opacity: 0.5;
   }
-  
+
   // Active state animation
   .toolbar-item.active {
     transform: scale(1.05);

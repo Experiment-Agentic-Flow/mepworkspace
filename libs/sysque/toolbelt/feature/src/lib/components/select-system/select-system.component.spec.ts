@@ -71,7 +71,7 @@ describe('SelectSystemComponent', () => {
   it('should emit a value', () => {
     const spy = jest.spyOn(component.valueChanged, 'emit');
     component.onValueChanged(null);
-    expect(spy).lastCalledWith(null);
+    expect(spy).toHaveBeenLastCalledWith(null);
   });
 
   it('should initialize and set properties correctly', () => {

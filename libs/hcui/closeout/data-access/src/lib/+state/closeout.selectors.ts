@@ -107,6 +107,10 @@ const getFinalPricing = createSelector(
     return isLoaded ? state.finalPricing : null;
   });
 
+const getQuotationReportFinalPricingTotal = createSelector(
+  getCloseoutState,
+  (state: CloseoutState) => state.quotationReport?.closeoutFinalPricingTotal ?? null);
+
 const getMaterialPricing = createSelector(
   getCloseoutState,
   getLoadedFinalPricing,
@@ -200,6 +204,11 @@ const getLineItemTotalLaborAndPrice = createSelector(
 );
 //end line item data
 
+const getCostAllocations = createSelector(
+  getCloseoutState,
+  (state: CloseoutState) => state.costAllocations
+);
+
 const getStatus = createSelector(getCloseoutState, (state) => state.isBusy);
 
 export const closeoutQuery = {
@@ -218,6 +227,7 @@ export const closeoutQuery = {
   getSubGroup,
   getLoadedFinalPricing,
   getFinalPricing,
+  getQuotationReportFinalPricingTotal,
   getMaterialPricing,
   getLaborPricing,
   getRentalEquipmentPricing,
@@ -234,4 +244,5 @@ export const closeoutQuery = {
   getStatus,
   getLineItemBreakdowns,
   getLineItemTotalLaborAndPrice,
+  getCostAllocations
 };

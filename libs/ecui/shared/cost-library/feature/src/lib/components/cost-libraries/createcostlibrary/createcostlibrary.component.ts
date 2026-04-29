@@ -1,4 +1,4 @@
-import { Component, OnInit, AfterViewChecked } from '@angular/core';
+import { Component, OnInit, AfterViewChecked, Signal, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { Guid } from 'guid-typescript';
 import { CostCenterBasicDetails, CostLibrariesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
@@ -25,6 +25,8 @@ import {
 import { FocusHelper, FieldUtils } from '@hcworkspace/ecui/utils-common';
 import { takeUntil } from 'rxjs/operators';
 import { Subject } from 'rxjs';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { FeatureFlags } from '../../../feature-flags';
 
 //
 export const CostLibraryCreationComponentConsts = {
@@ -74,6 +76,11 @@ export class CreateCostlibraryComponent implements OnInit, AfterViewChecked {
   private Id: number;
   placeholder: string;
   private unsubscribe = new Subject<void>();
+
+  private readonly featureFlagsApi = inject(FeatureFlagsApi);
+  readonly enableCostCenters: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.Twine_CostCenters
+  );
 
   nomenclature = {
     wizard1Title: 'CREATE NEW COST LIBRARY',
@@ -402,14 +409,15 @@ export class CreateCostlibraryComponent implements OnInit, AfterViewChecked {
   }
 
   selectedWbsChip(chipItem: ChipItem) {
-    if (chipItem.isSelected)
-        this.selectedWbsIds.push(chipItem.id);
-    else
-        this.selectedWbsIds.remove(chipItem.id);
+    if (chipItem.isSelected) {
+      this.selectedWbsIds.push(chipItem.id);
+    } else {
+      this.selectedWbsIds.remove(chipItem.id);
+    }
   }
 
   onTogglePlaceholder(items: ChipItem[]): string {
-    if(items?.length > 0 ) {
+    if (items?.length > 0 ) {
       return this.placeholder = '';
     } else {
       return this.placeholder = this.translation.translate('createCostLibrary.costCenterPlaceholder', { value: this.Id });

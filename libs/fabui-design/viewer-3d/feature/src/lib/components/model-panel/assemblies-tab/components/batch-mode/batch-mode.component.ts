@@ -1,6 +1,14 @@
-import { Component, input, output, signal, computed } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcCheckboxComponent, ModusWcBadgeComponent, ModusWcIconComponent, ModusWcInputLabelComponent } from '@hcworkspace/fabui-design/ui-components';
+import {
+  ModusWcButtonComponent,
+  ModusWcTextInputComponent,
+  ModusWcCheckboxComponent,
+  ModusWcBadgeComponent,
+  ModusWcIconComponent,
+  ModusWcInputLabelComponent,
+} from '@hcworkspace/fabui-design/ui-components';
+import { extractModusValue } from '@hcworkspace/fabui-design/shared/util';
 import { DomainType, getNextAssemblyColor, ASSEMBLY_COLORS } from '@hcworkspace/fabui-design/shared/data-access';
 import { AssemblyFormData } from '../assembly-form/assembly-form.component';
 
@@ -16,9 +24,18 @@ export interface BatchAssemblyGroup {
 @Component({
   selector: 'fabui-batch-mode',
   standalone: true,
-  imports: [CommonModule, ModusWcButtonComponent, ModusWcBadgeComponent, ModusWcTextInputComponent, ModusWcCheckboxComponent, ModusWcIconComponent, ModusWcInputLabelComponent],
+  imports: [
+    CommonModule,
+    ModusWcButtonComponent,
+    ModusWcBadgeComponent,
+    ModusWcTextInputComponent,
+    ModusWcCheckboxComponent,
+    ModusWcIconComponent,
+    ModusWcInputLabelComponent,
+  ],
   templateUrl: './batch-mode.component.html',
   styleUrl: './batch-mode.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BatchModeComponent {
   // Inputs
@@ -40,30 +57,25 @@ export class BatchModeComponent {
     [DomainType.None]: 'None',
     [DomainType.Pipe]: 'Piping',
     [DomainType.Duct]: 'Ductwork',
-    [DomainType.Electrical]: 'Electrical'
+    [DomainType.Electrical]: 'Electrical',
   };
 
   // Computed
-  readonly validGroupCount = computed(() => 
-    this.groups().filter(g => g.isValid).length
-  );
+  readonly validGroupCount = computed(() => this.groups().filter((g) => g.isValid).length);
 
-  readonly canCreateAll = computed(() => 
-    this.groups().length > 0 && 
-    this.groups().every(g => g.isValid)
-  );
+  readonly canCreateAll = computed(() => this.groups().length > 0 && this.groups().every((g) => g.isValid));
 
   toggleBatchMode(): void {
     const newValue = !this.batchModeEnabled();
     this.batchModeEnabled.set(newValue);
-    
+
     if (newValue) {
       // Initialize groups from selection
       this.initializeGroups();
     } else {
       this.groups.set([]);
     }
-    
+
     this.batchModeToggled.emit(newValue);
   }
 
@@ -72,15 +84,13 @@ export class BatchModeComponent {
     this.initializeGroups();
   }
 
-  onGroupNameChange(index: number, event: any): void {
-    const value = typeof event === 'string' 
-      ? event 
-      : (event.target?.value ?? event.detail?.value ?? event.detail ?? '');
+  onGroupNameChange(index: number, event: CustomEvent<string> | Event): void {
+    const value = extractModusValue(event);
     const updatedGroups = [...this.groups()];
     updatedGroups[index] = {
       ...updatedGroups[index],
       name: value,
-      isValid: value.trim().length > 0
+      isValid: value.trim().length > 0,
     };
     this.groups.set(updatedGroups);
   }
@@ -97,16 +107,16 @@ export class BatchModeComponent {
   }
 
   createAllAssemblies(): void {
-    const validGroups = this.groups().filter(g => g.isValid);
-    const formDataList: AssemblyFormData[] = validGroups.map(group => ({
+    const validGroups = this.groups().filter((g) => g.isValid);
+    const formDataList: AssemblyFormData[] = validGroups.map((group) => ({
       name: group.name,
       domain: group.domain,
       workPackageId: null,
-      color: group.color
+      color: group.color,
     }));
-    
+
     this.groupsCreated.emit(formDataList);
-    
+
     // Reset batch mode
     this.batchModeEnabled.set(false);
     this.groups.set([]);
@@ -127,9 +137,9 @@ export class BatchModeComponent {
     // In a full implementation, this would analyze element connectivity
     const splitBy = this.splitBy();
     const usedColors = this.usedColors();
-    
+
     let newGroups: BatchAssemblyGroup[];
-    
+
     switch (splitBy) {
       case 'run':
         // Split by continuous runs (simplified: just split into chunks)
@@ -137,55 +147,55 @@ export class BatchModeComponent {
         break;
       case 'system':
         // Split by system (simplified: just one group)
-        newGroups = [{
-          id: `group-${Date.now()}`,
-          name: `Assembly ${Date.now().toString().slice(-4)}`,
-          elementIds: elementIds,
-          domain: DomainType.Pipe,
-          color: getNextAssemblyColor(usedColors),
-          isValid: true
-        }];
+        newGroups = [
+          {
+            id: `group-${Date.now()}`,
+            name: `Assembly ${Date.now().toString().slice(-4)}`,
+            elementIds: elementIds,
+            domain: DomainType.Pipe,
+            color: getNextAssemblyColor(usedColors),
+            isValid: true,
+          },
+        ];
         break;
       case 'selection':
       default:
         // One group for entire selection
-        newGroups = [{
-          id: `group-${Date.now()}`,
-          name: `Assembly ${Date.now().toString().slice(-4)}`,
-          elementIds: elementIds,
-          domain: DomainType.Pipe,
-          color: getNextAssemblyColor(usedColors),
-          isValid: true
-        }];
+        newGroups = [
+          {
+            id: `group-${Date.now()}`,
+            name: `Assembly ${Date.now().toString().slice(-4)}`,
+            elementIds: elementIds,
+            domain: DomainType.Pipe,
+            color: getNextAssemblyColor(usedColors),
+            isValid: true,
+          },
+        ];
         break;
     }
-    
+
     this.groups.set(newGroups);
   }
 
-  private splitIntoChunks(
-    elementIds: string[], 
-    chunkSize: number,
-    usedColors: string[]
-  ): BatchAssemblyGroup[] {
+  private splitIntoChunks(elementIds: string[], chunkSize: number, usedColors: string[]): BatchAssemblyGroup[] {
     const chunks: BatchAssemblyGroup[] = [];
     let colorIndex = 0;
-    
+
     for (let i = 0; i < elementIds.length; i += chunkSize) {
       const chunkElements = elementIds.slice(i, i + chunkSize);
       const color = ASSEMBLY_COLORS[colorIndex % ASSEMBLY_COLORS.length];
       colorIndex++;
-      
+
       chunks.push({
         id: `group-${Date.now()}-${i}`,
         name: `Assembly-${chunks.length + 1}`,
         elementIds: chunkElements,
         domain: DomainType.Pipe,
         color,
-        isValid: true
+        isValid: true,
       });
     }
-    
+
     return chunks;
   }
 }

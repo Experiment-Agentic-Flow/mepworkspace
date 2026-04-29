@@ -13,6 +13,7 @@ import { CloseoutFacade } from './closeout.facade';
 import { closeoutReducer, CloseoutState, initialCloseoutState } from './closeout.reducer';
 import { closeoutQuery } from './closeout.selectors';
 import { provideMockActions } from '@ngrx/effects/testing';
+import { DeleteWbsCostAllocationRequest } from '@hcworkspace/hcui/closeout/model';
 
 interface TestSchema {
   closeouts: CloseoutState;
@@ -549,9 +550,7 @@ describe('CloseoutFacade', () => {
     const spy = jest.spyOn(store, 'dispatch');
     const quotesPayload = <any>{};
     facade.updateQuotesPricingModelUsingLineItemData(quotesPayload);
-    expect(spy).toHaveBeenCalledWith(
-      CloseoutActions.updateQuotesPricingModelUsingLineItem({ data: quotesPayload })
-    );
+    expect(spy).toHaveBeenCalledWith(CloseoutActions.updateQuotesPricingModelUsingLineItem({ data: quotesPayload }));
   });
 
   it('updateTotalsUsingLineItemData() should dispatch updateTotalsUsingLineItem', () => {
@@ -559,6 +558,18 @@ describe('CloseoutFacade', () => {
     const finalPricingPayload = <any>{};
     facade.updateTotalsUsingLineItemData(finalPricingPayload);
     expect(spy).toHaveBeenCalledWith(CloseoutActions.updateTotalsUsingLineItem({ data: finalPricingPayload }));
+  });
+
+  it('discardQuotationSnapshot() should dispatch DiscardQuotationSnapshot', () => {
+    const spy = jest.spyOn(store, 'dispatch');
+    facade.discardQuotationSnapshot();
+    expect(spy).toHaveBeenCalledWith(new CloseoutActions.DiscardQuotationSnapshot());
+  });
+
+  it('captureQuotationSnapshot() should dispatch CaptureQuotationSnapshot', () => {
+    const spy = jest.spyOn(store, 'dispatch');
+    facade.captureQuotationSnapshot();
+    expect(spy).toHaveBeenCalledWith(new CloseoutActions.CaptureQuotationSnapshot());
   });
 
   it('sectionStartedUsingLineItemData() should dispatch startLaborUsingLineItem', () => {
@@ -591,5 +602,70 @@ describe('CloseoutFacade', () => {
     const contractPayloadModel = <any>{};
     facade.saveSubUsingLineItemData(contractPayloadModel);
     expect(spy).toHaveBeenCalledWith(CloseoutActions.saveSubPayloadModelUsingLineItem({ data: contractPayloadModel }));
+  });
+
+  it('loadCostAllocation() should dispatch loadCostAllocation action', () => {
+    const spy = jest.spyOn(store, 'dispatch');
+    facade.loadCostAllocation(estimateId);
+    expect(spy).toHaveBeenCalledWith(CloseoutActions.loadCostAllocation({ estimateId }));
+  });
+
+  it('costAllocations signal should select costAllocations from store', () => {
+    expect(facade.costAllocations).toBeDefined();
+  });
+
+  it('updateCostAllocation() should dispatch updateCostAllocation action', () => {
+    const spy = jest.spyOn(store, 'dispatch');
+    const updates = <any>[{ wbsId: 'wbs-1', amount: 500 }];
+    facade.updateCostAllocation(updates);
+    expect(spy).toHaveBeenCalledWith(CloseoutActions.updateCostAllocation({ updates }));
+  });
+
+  it('deleteWbsCostAllocation() should dispatch deleteWbsCostAllocation action', () => {
+    const request: DeleteWbsCostAllocationRequest = {
+      estimateId: estimateId,
+      costAllocationIds: ['a1'],
+      tagIds: ['t1'],
+    };
+    const spy = jest.spyOn(store, 'dispatch');
+    facade.deleteWbsCostAllocation(request);
+    expect(spy).toHaveBeenCalledWith(CloseoutActions.deleteWbsCostAllocation({ request }));
+    expect(spy).toHaveBeenCalledTimes(1);
+  });
+
+  it('deleteWbsCostAllocation() should call store.dispatch with correct payload when using injected store mock', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jest.fn();
+    const subject = TestBed.inject(CloseoutFacade);
+    const request: DeleteWbsCostAllocationRequest = {
+      estimateId: estimateId,
+      costAllocationIds: ['a2'],
+      tagIds: ['t2'],
+    };
+
+    subject.deleteWbsCostAllocation(request);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(CloseoutActions.deleteWbsCostAllocation({ request }));
+  });
+
+  it('deleteWbsCostAllocation() called multiple times should dispatch each payload', () => {
+    const req1: DeleteWbsCostAllocationRequest = {
+      estimateId: estimateId,
+      costAllocationIds: ['a3'],
+      tagIds: ['t3'],
+    };
+    const req2: DeleteWbsCostAllocationRequest = {
+      estimateId: estimateId,
+      costAllocationIds: ['a4'],
+      tagIds: ['t4'],
+    };
+    const spy = jest.spyOn(store, 'dispatch');
+
+    facade.deleteWbsCostAllocation(req1);
+    facade.deleteWbsCostAllocation(req2);
+
+    expect(spy).toHaveBeenCalledWith(CloseoutActions.deleteWbsCostAllocation({ request: req1 }));
+    expect(spy).toHaveBeenCalledWith(CloseoutActions.deleteWbsCostAllocation({ request: req2 }));
+    expect(spy).toHaveBeenCalledTimes(2);
   });
 });

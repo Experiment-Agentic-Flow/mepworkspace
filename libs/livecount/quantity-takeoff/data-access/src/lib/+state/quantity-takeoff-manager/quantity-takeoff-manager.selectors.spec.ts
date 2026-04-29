@@ -27,29 +27,26 @@ describe('Takeoff Labor Selectors', () => {
 
   describe('getquantityTakeoffManagerState', () => {
     it('should return the takeoff quantity state', () => {
-      quantityTakeoffManagerState.selectedRowTakeoffItem = {
-        id: '1',
-        itemDescription: 'item',
-        itemType: ArchitecturalItemTypes.objectType,
-      } as QuantityTakeoffItem;
-
       const result = quantityTakeoffManagerQuery.getQuantityTakeoffManagerState(storeState);
 
       expect(result).toEqual(quantityTakeoffManagerState);
     });
   });
 
-  describe('getQuantityTakeoffItemQuantities', () => {
-    it('should return the takeoff quantities from state', () => {
-      quantityTakeoffManagerState.selectedRowTakeoffItem = {
-        id: '1',
-        itemDescription: 'item',
-        itemType: ArchitecturalItemTypes.objectType,
-      } as QuantityTakeoffItem;
+  describe('getSelectedRows', () => {
+    it('should return selected rows from state', () => {
+      const rows = [
+        {
+          id: '1',
+          itemDescription: 'item',
+          itemType: ArchitecturalItemTypes.objectType,
+        } as QuantityTakeoffItem,
+      ];
+      quantityTakeoffManagerState.selectedRows = rows;
 
-      const result = quantityTakeoffManagerQuery.getSelectedRowItem(storeState);
+      const result = quantityTakeoffManagerQuery.getSelectedRows(storeState);
 
-      expect(result).toEqual(quantityTakeoffManagerState.selectedRowTakeoffItem);
+      expect(result).toEqual(rows);
     });
   });
 
@@ -69,19 +66,11 @@ describe('Takeoff Labor Selectors', () => {
     });
   });
 
-  describe('getIsGridEdited', () => {
-    it('should return is grid edited from state', () => {
-      const result = quantityTakeoffManagerQuery.getIsGridEdited(storeState);
+  describe('getObjects3DIdentifiers', () => {
+    it('should return 3D objects identifiers from state', () => {
+      const result = quantityTakeoffManagerQuery.getObjects3DIdentifiers(storeState);
 
-      expect(result).toEqual(quantityTakeoffManagerState.isGridEdited);
-    });
-  });
-
-  describe('getObjects3DToHighlight', () => {
-    it('should return 3D objects to highlight from state', () => {
-      const result = quantityTakeoffManagerQuery.getObjects3DToHighlight(storeState);
-
-      expect(result).toEqual(quantityTakeoffManagerState.objects3DToBeHighlighted);
+      expect(result).toEqual(quantityTakeoffManagerState.objects3DIdentifiers);
     });
   });
   describe('getPropertyCellDataToReset', () => {

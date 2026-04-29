@@ -6,7 +6,7 @@
   flex-direction: column;
   height: 100vh;
   overflow: hidden;
-  
+
   // Prevent bounce/overscroll for entire app
   overscroll-behavior: contain;
 }
@@ -49,27 +49,27 @@ modus-wc-side-navigation {
   flex-shrink: 0;
   height: 100%;
   z-index: var(--fab-z-sidenav);
-  
+
   // Keep a single consistent shadow source on the host in both states.
   // Avoid per-state visual drift from inner-element rendering differences.
   box-shadow: var(--fab-shadow-panel-docked);
-  
+
   // Collapsed width
   width: var(--fab-sidenav-collapsed-width);
-  
+
   // Shared motion token for sidenav desktop width animation.
   transition: width var(--fab-motion-duration-sidenav) var(--fab-motion-ease-standard);
-  
+
   // Expanded state
   &.is-expanded {
     width: var(--fab-sidenav-width);
   }
-  
+
   // Ensure menu and items are clickable
   modus-wc-menu {
     pointer-events: auto !important;
   }
-  
+
   // Fix menu item text wrapping and ensure clickable
   modus-wc-menu-item {
     white-space: nowrap;
@@ -77,12 +77,12 @@ modus-wc-side-navigation {
     pointer-events: auto !important;
     cursor: pointer;
   }
-  
+
   // Clip any text bleeding through when collapsed
   &:not(.is-expanded) {
     overflow: hidden;
   }
-  
+
   // Reduce icon sizes and ensure clicks pass through to parent
   modus-wc-icon {
     font-size: 20px !important;
@@ -99,14 +99,14 @@ modus-wc-side-navigation.is-mobile {
   bottom: 0;
   height: auto;
   z-index: var(--fab-z-panel);
-  
+
   // Default: hidden off-screen
   width: var(--fab-sidenav-width);
   transform: translateX(-100%);
-  
+
   // Shared motion token for sidenav mobile slide animation.
   transition: transform var(--fab-motion-duration-sidenav) var(--fab-motion-ease-standard);
-  
+
   // Expanded state: slide into view
   &.is-expanded {
     transform: translateX(0);
@@ -130,6 +130,8 @@ modus-wc-side-navigation.is-mobile {
 // shadow is painted behind the page and never visible.
 .main-content {
   flex: 1;
+  display: flex;
+  flex-direction: column;
   overflow-y: auto;
   overflow-x: hidden;
   background-color: var(--fab-color-surface-page);
@@ -144,13 +146,67 @@ modus-wc-side-navigation.is-mobile {
   overscroll-behavior-y: contain;
 }
 
+// ===== Navbar notifications dropdown (slot content for modus-wc-navbar) =====
+// Visual parity with toolbar side-panel placeholders — see work-packages-toolbar-panel `.coming-soon-content`.
+.navbar-notifications-panel {
+  min-width: 17.5rem;
+  max-width: 22rem;
+  margin: 0;
+  box-sizing: border-box;
+  color: var(--modus-wc-color-base-content, #171c1e);
+  background-color: var(--modus-wc-color-base-100, #fff);
+  border: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+  border-radius: 0.5rem;
+  box-shadow: var(--fab-shadow-md, 0 4px 6px -1px rgba(0, 0, 0, 0.1));
+}
+
+.navbar-notifications-coming-soon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+
+  .navbar-notifications-coming-soon-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: var(--modus-wc-color-primary-light, #dcedf9);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1.5rem;
+
+    .modus-icons {
+      font-size: 32px;
+      color: var(--modus-wc-color-primary, #0063a3);
+    }
+  }
+
+  h3 {
+    margin: 0 0 0.75rem 0;
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--modus-wc-color-base-content, #252a2e);
+  }
+
+  p {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+    line-height: 1.5;
+    max-width: 280px;
+  }
+}
+
 // ===== Navbar Brand (Logo + App Name) =====
 .navbar-brand {
   display: flex;
   align-items: center;
   gap: 0.5rem;
   cursor: pointer;
-  
+
   .app-logo {
     height: 24px;
     width: auto;

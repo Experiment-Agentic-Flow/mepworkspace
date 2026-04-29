@@ -1,23 +1,22 @@
 <div class="filter-toolbar">
   <div class="filter-toolbar-main">
     <!-- View Toggle - wrapped to prevent initial flicker -->
-    @if (viewMode(); as vm) {
+    @if (showViewToggle() && viewMode(); as vm) {
       <modus-wc-button-group
         [class.view-toggle-group]="true"
         [class.transitions-enabled]="transitionsEnabled()"
         selection-type="single"
         variant="outlined"
-        color="primary">
-        <modus-wc-button
-          [pressed]="vm === 'table'"
-          ariaLabel="Table view"
-          (buttonClick)="onViewModeClick('table')">
+        color="primary"
+      >
+        <modus-wc-button [pressed]="vm === 'table'" ariaLabel="Table view" (buttonClick)="onViewModeClick('table')">
           <modus-wc-icon name="view_list" decorative></modus-wc-icon>
         </modus-wc-button>
         <modus-wc-button
           [pressed]="vm === 'board'"
           ariaLabel="Prioritize view"
-          (buttonClick)="onViewModeClick('board')">
+          (buttonClick)="onViewModeClick('board')"
+        >
           <modus-wc-icon name="dashboard" decorative></modus-wc-icon>
         </modus-wc-button>
       </modus-wc-button-group>
@@ -31,7 +30,8 @@
         include-search
         include-clear
         size="md"
-        (inputChange)="onSearchInput($event)">
+        (inputChange)="onSearchInput($event)"
+      >
       </modus-wc-text-input>
     </div>
 
@@ -44,41 +44,39 @@
       }
     </span>
 
+    <!-- Column Chooser Button -->
+    @if (viewMode() === 'table') {
+      <modus-wc-button
+        variant="borderless"
+        color="primary"
+        size="sm"
+        shape="square"
+        ariaLabel="Show/Hide Columns"
+        title="Show/Hide Columns"
+        (buttonClick)="onShowColumnChooser()"
+      >
+        <modus-wc-icon name="columns" decorative size="sm"></modus-wc-icon>
+      </modus-wc-button>
+    }
+
     <!-- Bulk Actions (when items selected) -->
     @if (selectedCount() > 0) {
       <div class="selection-actions">
         <span class="selection-count">{{ selectedCount() }} selected</span>
-        <modus-wc-button
-          variant="borderless"
-          size="sm"
-          (buttonClick)="onClearSelection()">
-          Clear
-        </modus-wc-button>
+        <modus-wc-button variant="borderless" size="sm" (buttonClick)="onClearSelection()"> Clear </modus-wc-button>
         <!-- Release/Unrelease buttons only in Table view (not in Prioritize/board view) -->
         @if (viewMode() === 'table') {
           @if (selectedReleasableCount() > 0) {
-            <modus-wc-button
-              variant="fill"
-              color="primary"
-              size="sm"
-              (buttonClick)="onReleaseToShop()">
+            <modus-wc-button variant="fill" color="primary" size="sm" (buttonClick)="onReleaseToShop()">
               Release to Shop
             </modus-wc-button>
           }
           @if (selectedReleasedCount() > 0) {
-            <modus-wc-button
-              variant="outlined"
-              size="sm"
-              (buttonClick)="onUnreleaseFromShop()">
+            <modus-wc-button variant="outlined" size="sm" (buttonClick)="onUnreleaseFromShop()">
               Unrelease from Shop
             </modus-wc-button>
           }
-          <modus-wc-button
-            variant="outlined"
-            size="sm"
-            (buttonClick)="onPutOnHold()">
-            Put on Hold
-          </modus-wc-button>
+          <modus-wc-button variant="outlined" size="sm" (buttonClick)="onPutOnHold()"> Put on Hold </modus-wc-button>
         }
       </div>
     }

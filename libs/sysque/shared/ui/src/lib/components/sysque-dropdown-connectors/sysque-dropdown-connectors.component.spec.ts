@@ -72,7 +72,7 @@ describe('SysqueDropdownConnectorsComponent', () => {
   it('should emit onValueChanged', () => {
     const spy = jest.spyOn(component.valueChanged, 'emit');
     component.onValueChanged('test', 'test', 0);
-    expect(spy).lastCalledWith({"label": 'test', "value": 'test', "index": 0});
+    expect(spy).toHaveBeenLastCalledWith({"label": 'test', "value": 'test', "index": 0});
   });
 
   it('should emit onClick', () => {

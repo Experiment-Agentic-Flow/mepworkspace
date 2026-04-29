@@ -33,14 +33,14 @@ export enum TagCategory {
 }
 
 export enum TagType {
-  UserDefined = 'User Defined',     // Pills - Modus WC preferred
-  Status = 'Status',                 // Modus WC preferred
-  Priority = 'Priority',             // Modus WC preferred
-  Count = 'Count & Metric',          // Modus WC preferred
-  Department = 'Department',         // Custom CSS with custom colors
-  Action = 'Action',                 // Custom CSS (filter/action chips)
-  Scope = 'Scope & Metadata',        // Custom CSS (outlined)
-  User = 'User Avatar',              // Custom CSS with avatar
+  UserDefined = 'User Defined', // Pills - Modus WC preferred
+  Status = 'Status', // Modus WC preferred
+  Priority = 'Priority', // Modus WC preferred
+  Count = 'Count & Metric', // Modus WC preferred
+  Department = 'Department', // Custom CSS with custom colors
+  Action = 'Action', // Custom CSS (filter/action chips)
+  Scope = 'Scope & Metadata', // Custom CSS (outlined)
+  User = 'User Avatar', // Custom CSS with avatar
 }
 
 // ============================================================
@@ -68,10 +68,9 @@ export const MODUS_SEMANTIC_COLORS: SemanticColor[] = [
 // ============================================================
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class TagStandardsService {
-
   /**
    * Map TagCategory to TagType
    * This determines which visual implementation to use
@@ -119,6 +118,6 @@ export class TagStandardsService {
    * Get Modus color property from hex value
    */
   getModusColorFromHex(hex: string): SemanticColor | undefined {
-    return MODUS_SEMANTIC_COLORS.find(c => c.value.toLowerCase() === hex.toLowerCase());
+    return MODUS_SEMANTIC_COLORS.find((c) => c.value.toLowerCase() === hex.toLowerCase());
   }
 }

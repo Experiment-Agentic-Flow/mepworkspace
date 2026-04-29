@@ -18,44 +18,44 @@ The FAB UI Design application uses two main component libraries:
 
 ### Form Controls (9 components)
 
-| Component | Selector | Description |
-|-----------|----------|-------------|
-| **Button** | `modus-wc-button` | All variants, colors, and sizes |
-| **Text Input** | `modus-wc-text-input` | With label, helper text, error states |
-| **Textarea** | `modus-wc-textarea` | Multi-line text input |
-| **Number Input** | `modus-wc-number-input` | With increment/decrement buttons |
-| **Select** | `modus-wc-select` | Dropdown with keyboard navigation |
-| **Checkbox** | `modus-wc-checkbox` | With indeterminate state |
-| **Radio** | `modus-wc-radio` | Radio button with group support |
-| **Switch** | `modus-wc-switch` | Toggle switch |
-| **Date** | `modus-wc-date` | Date picker input |
+| Component        | Selector                | Description                           |
+| ---------------- | ----------------------- | ------------------------------------- |
+| **Button**       | `modus-wc-button`       | All variants, colors, and sizes       |
+| **Text Input**   | `modus-wc-text-input`   | With label, helper text, error states |
+| **Textarea**     | `modus-wc-textarea`     | Multi-line text input                 |
+| **Number Input** | `modus-wc-number-input` | With increment/decrement buttons      |
+| **Select**       | `modus-wc-select`       | Dropdown with keyboard navigation     |
+| **Checkbox**     | `modus-wc-checkbox`     | With indeterminate state              |
+| **Radio**        | `modus-wc-radio`        | Radio button with group support       |
+| **Switch**       | `modus-wc-switch`       | Toggle switch                         |
+| **Date**         | `modus-wc-date`         | Date picker input                     |
 
 ### Display Components (7 components)
 
-| Component | Selector | Description |
-|-----------|----------|-------------|
-| **Badge** | `modus-wc-badge` | Status badges with colors and variants |
-| **Chip** | `modus-wc-chip` | Removable chips with icons |
-| **Icon** | `modus-wc-icon` | Icon component with Modus icon set |
-| **Progress** | `modus-wc-progress` | Progress bars and indicators |
-| **Skeleton** | `modus-wc-skeleton` | Loading placeholders |
-| **Loader** | `modus-wc-loader` | Spinner/loading indicator |
-| **Alert** | `modus-wc-alert` | Alert messages with types |
+| Component    | Selector            | Description                            |
+| ------------ | ------------------- | -------------------------------------- |
+| **Badge**    | `modus-wc-badge`    | Status badges with colors and variants |
+| **Chip**     | `modus-wc-chip`     | Removable chips with icons             |
+| **Icon**     | `modus-wc-icon`     | Icon component with Modus icon set     |
+| **Progress** | `modus-wc-progress` | Progress bars and indicators           |
+| **Skeleton** | `modus-wc-skeleton` | Loading placeholders                   |
+| **Loader**   | `modus-wc-loader`   | Spinner/loading indicator              |
+| **Alert**    | `modus-wc-alert`    | Alert messages with types              |
 
 ### Navigation & Layout (4 components)
 
-| Component | Selector | Description |
-|-----------|----------|-------------|
-| **Tabs** | `modus-wc-tabs` | Tab navigation component |
-| **Accordion** | `modus-wc-accordion` | Expandable accordion sections |
-| **Collapse** | `modus-wc-collapse` | Collapsible content sections |
+| Component            | Selector                    | Description                                    |
+| -------------------- | --------------------------- | ---------------------------------------------- |
+| **Tabs**             | `modus-wc-tabs`             | Tab navigation component                       |
+| **Accordion**        | `modus-wc-accordion`        | Expandable accordion sections                  |
+| **Collapse**         | `modus-wc-collapse`         | Collapsible content sections                   |
 | **Floating Toolbar** | `modus-wc-floating-toolbar` | Floating toolbar with customizable positioning |
 
 ### Overlays & Modals (2 components)
 
-| Component | Selector | Description |
-|-----------|----------|-------------|
-| **Modal** | `modus-wc-modal` | Modal dialog component |
+| Component   | Selector           | Description               |
+| ----------- | ------------------ | ------------------------- |
+| **Modal**   | `modus-wc-modal`   | Modal dialog component    |
 | **Tooltip** | `modus-wc-tooltip` | Tooltip popover component |
 
 **Note:** Modusy components are drop-in replacements for Modus 2.0 Web Components with native Angular `ControlValueAccessor` support.
@@ -67,15 +67,15 @@ The FAB UI Design application uses two main component libraries:
 **Library:** `@hcworkspace/fabui-design/shared/feature`  
 **Documentation:** [shared/feature/README.md](./shared/feature/README.md)
 
-| Component | Selector | Description |
-|-----------|----------|-------------|
-| **Side Panel Header** | `fabui-side-panel-header` | Reusable header for side panels with title, badge, and actions |
-| **Filter Panel** | `fabui-filter-panel` | Configuration-based filter panel with search and active filters |
-| **Card** | `fabui-card` | Flexible card component (grid/list/table views) |
-| **Modal** | `fabui-modal` | Full-featured modal with CDK Portal (body-level rendering) |
-| **Tag Badge** | `fabui-tag-badge` | Automatic tag badge with category-based styling |
-| **Label Badge** | `fabui-label-badge` | Simple badge for text labels |
-| **Project Tag Badge** | `fabui-project-tag-badge` | Convenience component for project tags |
+| Component             | Selector                  | Description                                                     |
+| --------------------- | ------------------------- | --------------------------------------------------------------- |
+| **Side Panel Header** | `fabui-side-panel-header` | Reusable header for side panels with title, badge, and actions  |
+| **Filter Panel**      | `fabui-filter-panel`      | Configuration-based filter panel with search and active filters |
+| **Card**              | `fabui-card`              | Flexible card component (grid/list/table views)                 |
+| **Modal**             | `fabui-modal`             | Full-featured modal with CDK Portal (body-level rendering)      |
+| **Tag Badge**         | `fabui-tag-badge`         | Automatic tag badge with category-based styling                 |
+| **Label Badge**       | `fabui-label-badge`       | Simple badge for text labels                                    |
+| **Project Tag Badge** | `fabui-project-tag-badge` | Convenience component for project tags                          |
 
 ---
 
@@ -106,7 +106,7 @@ import {
   ModusWcModalComponent,
   ModusWcAccordionComponent,
   ModusWcCollapseComponent,
-  ModusWcFloatingToolbarComponent
+  ModusWcFloatingToolbarComponent,
 } from '@hcworkspace/fabui-design/ui-components';
 ```
 
@@ -120,7 +120,7 @@ import {
   ModalComponent,
   TagBadgeComponent,
   LabelBadgeComponent,
-  ProjectTagBadgeComponent
+  ProjectTagBadgeComponent,
 } from '@hcworkspace/fabui-design/shared/feature';
 ```
 
@@ -129,6 +129,7 @@ import {
 ## Component Usage by Category
 
 ### Forms & Inputs
+
 - `modus-wc-text-input` - Single-line text input
 - `modus-wc-textarea` - Multi-line text input
 - `modus-wc-number-input` - Numeric input with controls
@@ -140,6 +141,7 @@ import {
 - `modus-wc-button` - Action buttons
 
 ### Data Display
+
 - `fabui-card` - Card layouts (grid/list/table)
 - `modus-wc-badge` - Status badges
 - `fabui-tag-badge` - Category-based tag badges
@@ -152,6 +154,7 @@ import {
 - `modus-wc-alert` - Alert messages
 
 ### Navigation & Layout
+
 - `modus-wc-tabs` - Tab navigation
 - `modus-wc-accordion` - Accordion sections
 - `modus-wc-collapse` - Collapsible content
@@ -159,14 +162,17 @@ import {
 - `fabui-side-panel-header` - Side panel headers
 
 ### Overlays & Modals
+
 - `fabui-modal` - Full-featured modal (CDK Portal)
 - `modus-wc-modal` - Simple modal (inline)
 - `modus-wc-tooltip` - Tooltip popovers
 
 ### Filtering & Search
+
 - `fabui-filter-panel` - Comprehensive filter panel
 
 ### Icons & Graphics
+
 - `modus-wc-icon` - Icon component
 
 ---
@@ -198,19 +204,19 @@ import {
 
 ### Modal Components
 
-| Component | Use Case | Rendering |
-|-----------|----------|-----------|
-| `modus-wc-modal` | Simple inline modals | Inline in component tree |
-| `fabui-modal` | Full-featured modals | Body-level via CDK Portal |
+| Component        | Use Case             | Rendering                 |
+| ---------------- | -------------------- | ------------------------- |
+| `modus-wc-modal` | Simple inline modals | Inline in component tree  |
+| `fabui-modal`    | Full-featured modals | Body-level via CDK Portal |
 
 ### Badge Components
 
-| Component | Use Case | Styling |
-|-----------|----------|---------|
-| `modus-wc-badge` | Generic badges | Manual color selection |
-| `fabui-tag-badge` | Category-based tags | Automatic based on category |
-| `fabui-label-badge` | Simple labels | Manual color/variant |
-| `fabui-project-tag-badge` | Project tags | Default Custom category |
+| Component                 | Use Case            | Styling                     |
+| ------------------------- | ------------------- | --------------------------- |
+| `modus-wc-badge`          | Generic badges      | Manual color selection      |
+| `fabui-tag-badge`         | Category-based tags | Automatic based on category |
+| `fabui-label-badge`       | Simple labels       | Manual color/variant        |
+| `fabui-project-tag-badge` | Project tags        | Default Custom category     |
 
 ---
 
@@ -226,6 +232,7 @@ import {
 ## Live Examples
 
 See all components in action at the UI Components Demo page:
+
 - Location: `libs/fabui-design/sandbox/feature/src/lib/components/ui-components-demo/`
 - Run: `npx nx serve fabui-design` and navigate to the demo page
 
@@ -234,10 +241,12 @@ See all components in action at the UI Components Demo page:
 ## Summary
 
 **Total Components:** 30
+
 - **Modusy Components:** 23 (pure Angular, Modus 2.0 API compatible)
 - **Shared Feature Components:** 7 (custom domain components)
 
 All components support:
+
 - ✅ Dark mode
 - ✅ Accessibility (ARIA attributes, keyboard navigation)
 - ✅ TypeScript type safety

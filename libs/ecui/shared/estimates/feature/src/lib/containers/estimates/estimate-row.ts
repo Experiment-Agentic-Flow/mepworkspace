@@ -8,7 +8,7 @@ export class EstimateRow extends MEPEstimateDto {
   notInvitedToProject: boolean;
   constructor() {
     super();
-    this.focused = false;  
+    this.focused = false;
     this.loadingProjectName = false;
     this.notInvitedToProject = false;
   }

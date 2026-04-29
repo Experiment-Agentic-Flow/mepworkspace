@@ -23,56 +23,88 @@ describe(PanelToolbarComponent.name, () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  describe('component creation', () => {
+    it('should create', () => { // COVERAGE_ONLY
+      expect(component).toBeTruthy();
+    });
   });
 
-  it('toolbarClick', () => {
-    setupItems();
-    expect(component.expanded).toBeFalsy();
-    expect(component.visibleItems.length).toBeTruthy();
+  describe('tooltipPosition', () => {
+    it('should default to bottom', () => {
+      expect(component.tooltipPosition()).toBe('bottom');
+    });
 
-    component.toolbarClick('toggle');
-    expect(component.expanded).toBeTruthy();
+    it('should accept custom value', () => {
+      fixture.componentRef.setInput('tooltipPosition', 'left');
+      fixture.detectChanges();
 
-    const spy = jest.spyOn(component.itemClicked, 'emit');
-    component.toolbarClick(component.items[0].name);
-    expect(spy).toHaveBeenCalled();
-    component.sidePanelVisible = false;
-
-    component.toolbarClick('toggle');
-    expect(component.expanded).toBeFalsy();
-
-    component.toolbarClick(component.items[0].name);
-    expect(spy).toHaveBeenCalled();
-    component.sidePanelVisible = true;
-
-    component.items[0].disabled = true;
-    component.toolbarClick(component.items[0].name);
-    expect(spy).toHaveBeenCalled();
+      expect(component.tooltipPosition()).toBe('left');
+    });
   });
 
-  it('onKeyUpItem', () => {
-    setupItems();
-    const spy = jest.spyOn(component.itemClicked, 'emit');
-    component.onKeyUpItem(
-      { key: KeyboardEventKey.Enter, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent,
-      component.items[0].name
-    );
-    expect(spy).toHaveBeenCalled();
+  describe('toolbarClick', () => {
+    it('should toggle expanded and emit itemClicked appropriately', () => {
+      setupItems();
+      expect(component.expanded).toBeFalsy();
+      expect(component.visibleItems.length).toBeTruthy();
 
-    component.onKeyUpItem(
-      { key: KeyboardEventKey.ArrowDown, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent,
-      component.items[0].name
-    );
+      component.toolbarClick('toggle');
+      expect(component.expanded).toBeTruthy();
 
-    component.onKeyUpItem(
-      { key: KeyboardEventKey.Space, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent,
-      component.items[0].name
-    );
-    expect(spy).toHaveBeenCalled();
+      const spy = jest.spyOn(component.itemClicked, 'emit');
+      component.toolbarClick(component.items[0].name);
+      expect(spy).toHaveBeenCalled();
+      component.sidePanelVisible = false;
+
+      component.toolbarClick('toggle');
+      expect(component.expanded).toBeFalsy();
+
+      component.toolbarClick(component.items[0].name);
+      expect(spy).toHaveBeenCalled();
+      component.sidePanelVisible = true;
+
+      component.items[0].disabled = true;
+      component.toolbarClick(component.items[0].name);
+      expect(spy).toHaveBeenCalled();
+    });
+
+    it('should ignore separator items', () => {
+      const separator = new PanelToolbarItem();
+      separator.name = 'separator';
+      separator.isSeparator.set(true);
+      component.items = [separator];
+
+      const spy = jest.spyOn(component.itemClicked, 'emit');
+      component.toolbarClick(separator.name);
+
+      expect(spy).not.toHaveBeenCalled();
+    });
   });
 
+  describe('onKeyUpItem', () => {
+    it('should call toolbarClick on Enter and Space keys', () => {
+      setupItems();
+      const spy = jest.spyOn(component.itemClicked, 'emit');
+      component.onKeyUpItem(
+        { key: KeyboardEventKey.Enter, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent,
+        component.items[0].name
+      );
+      expect(spy).toHaveBeenCalled();
+
+      component.onKeyUpItem(
+        { key: KeyboardEventKey.ArrowDown, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent,
+        component.items[0].name
+      );
+
+      component.onKeyUpItem(
+        { key: KeyboardEventKey.Space, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent,
+        component.items[0].name
+      );
+      expect(spy).toHaveBeenCalled();
+    });
+  });
+
+  // Helper
   function setupItems() {
     let item = new PanelToolbarItem();
     item.name = 'estimateInfo';

@@ -1,69 +1,82 @@
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
-import { BOMItem } from '@hcworkspace/fabui/viewer3D/models';
-import { TranslocoTestingModule } from '@jsverse/transloco';
-import { TranslocoLocaleModule, provideTranslocoLocale } from '@jsverse/transloco-locale';
+import { Router } from '@angular/router';
+import { SimpleChange } from '@angular/core';
+import { BOMItem } from '@hcworkspace/fabui/viewer3D/model';
+import { DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
 import { SidePanelComponent } from './side-panel.component';
 
-// Mock modules at the top level
-jest.mock('devextreme/excel_exporter', () => ({
-  exportDataGrid: jest.fn().mockResolvedValue(undefined),
-}));
+class BroadcastChannelMock {
+  static instances: BroadcastChannelMock[] = [];
 
-jest.mock('file-saver', () => ({
-  default: jest.fn(),
-}));
+  private messageHandler?: (event: MessageEvent<unknown>) => void;
+  readonly postMessage = jest.fn();
+  readonly close = jest.fn();
 
-jest.mock('exceljs', () => ({
-  Workbook: jest.fn(),
-}));
+  constructor(public readonly name: string) {
+    BroadcastChannelMock.instances.push(this);
+  }
+
+  addEventListener(event: string, handler: (event: MessageEvent<unknown>) => void): void {
+    if (event === 'message') {
+      this.messageHandler = handler;
+    }
+  }
+
+  emitMessage(data: unknown): void {
+    this.messageHandler?.({ data } as MessageEvent<unknown>);
+  }
+}
 
 describe('SidePanelComponent', () => {
-  let component: SidePanelComponent;
   let fixture: ComponentFixture<SidePanelComponent>;
+  let component: SidePanelComponent;
 
-  const mockBOMItems: BOMItem[] = [
+  const mockItems: BOMItem[] = [
     {
       id: '1',
-      partNumber: 'PART-001',
-      name: 'Sample Part',
+      partNumber: 'PN-1',
+      name: 'Pipe',
       category: 'Pipe',
-      quantity: 10,
-      length: 5.5,
-      totalWeight: 100.25,
-      status: 'approved',
-      weight: 10.025,
-      size: '2 inch',
-    },
-    {
-      id: '2',
-      partNumber: 'PART-002',
-      name: 'Another Part',
-      category: 'Fitting',
-      quantity: 20,
-      totalWeight: 50.75,
-      status: 'pending',
+      quantity: 2,
+      length: 10,
+      totalWeight: 15,
+      status: 'active',
+      weight: 7.5,
+      size: '2"',
     },
   ];
 
+  const routerMock = {
+    createUrlTree: jest.fn().mockReturnValue('/detached-bom'),
+  };
+
+  const originalBroadcastChannel = globalThis.BroadcastChannel;
+
+  beforeAll(() => {
+    (globalThis as unknown as { BroadcastChannel: typeof BroadcastChannelMock }).BroadcastChannel =
+      BroadcastChannelMock;
+  });
+
+  afterAll(() => {
+    (globalThis as unknown as { BroadcastChannel: typeof originalBroadcastChannel }).BroadcastChannel =
+      originalBroadcastChannel;
+  });
+
   beforeEach(async () => {
-    // Clear localStorage before each test
+    BroadcastChannelMock.instances = [];
+    jest.clearAllMocks();
     localStorage.clear();
 
     await TestBed.configureTestingModule({
-      imports: [
-        SidePanelComponent,
-        TranslocoTestingModule.forRoot({
-          langs: { en: {} },
-          translocoConfig: {
-            availableLangs: ['en'],
-            defaultLang: 'en',
-          },
-        }),
-        TranslocoLocaleModule,
-      ],
-      providers: [provideTranslocoLocale()],
-    }).compileComponents();
+      imports: [SidePanelComponent],
+      providers: [{ provide: Router, useValue: routerMock }],
+    })
+      .overrideComponent(SidePanelComponent, {
+        set: {
+          template: '<div></div>',
+        },
+      })
+      .compileComponents();
 
     fixture = TestBed.createComponent(SidePanelComponent);
     component = fixture.componentInstance;
@@ -78,594 +91,436 @@ describe('SidePanelComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('Initialization', () => {
-    it('should initialize with default values', () => {
-      expect(component.items).toEqual([]);
-      expect(component.loading).toBe(false);
-      expect(component.error).toBeNull();
-    });
+  it('should initialize panel width to default when storage is invalid', () => {
+    localStorage.setItem('bom-panel-width', 'invalid');
+    const newFixture = TestBed.createComponent(SidePanelComponent);
+    const newComponent = newFixture.componentInstance;
 
-    it('should initialize toolbarCollapsed from localStorage when true', () => {
-      localStorage.setItem('bom-panel-collapsed', 'true');
-      const newFixture = TestBed.createComponent(SidePanelComponent);
-      const newComponent = newFixture.componentInstance;
-      expect(newComponent.toolbarCollapsed()).toBe(true);
-    });
-
-    it('should initialize toolbarCollapsed from localStorage when false', () => {
-      localStorage.setItem('bom-panel-collapsed', 'false');
-      const newFixture = TestBed.createComponent(SidePanelComponent);
-      const newComponent = newFixture.componentInstance;
-      expect(newComponent.toolbarCollapsed()).toBe(false);
-    });
-
-    it('should initialize toolbarCollapsed to false by default', () => {
-      const newFixture = TestBed.createComponent(SidePanelComponent);
-      const newComponent = newFixture.componentInstance;
-      expect(newComponent.toolbarCollapsed()).toBe(false);
-    });
+    expect(newComponent.panelWidth()).toBe(600);
   });
 
-  describe('close()', () => {
-    it('should set toolbarCollapsed to true', () => {
-      component.toolbarCollapsed.set(false);
-      component.close();
-      expect(component.toolbarCollapsed()).toBe(true);
-    });
+  it('should initialize detached window state from storage', () => {
+    localStorage.setItem('bom-panel-is-detached', 'true');
+    const newFixture = TestBed.createComponent(SidePanelComponent);
+    const newComponent = newFixture.componentInstance;
 
-    it('should emit isOpen event with false', (done) => {
-      component.isOpen.subscribe((value) => {
-        expect(value).toBe(false);
-        done();
-      });
-      component.close();
-    });
+    newComponent.ngOnInit();
 
-    it('should set collapsed state and emit', (done) => {
-      component.toolbarCollapsed.set(false);
-      component.isOpen.subscribe((value) => {
-        expect(component.toolbarCollapsed()).toBe(true);
-        expect(value).toBe(false);
-        done();
-      });
-      component.close();
-    });
+    expect(newComponent.detachedWindowOpen()).toBe(true);
   });
 
-  describe('toggleToolbar()', () => {
-    it('should toggle toolbarCollapsed state from false to true', () => {
-      component.toolbarCollapsed.set(false);
-      component.toggleToolbar();
-      expect(component.toolbarCollapsed()).toBe(true);
-    });
+  it('should skip broadcast channel setup when BroadcastChannel is unavailable', () => {
+    const original = globalThis.BroadcastChannel;
+    (globalThis as unknown as { BroadcastChannel?: typeof BroadcastChannel }).BroadcastChannel = undefined;
 
-    it('should toggle toolbarCollapsed state from true to false', () => {
-      component.toolbarCollapsed.set(true);
-      component.toggleToolbar();
-      expect(component.toolbarCollapsed()).toBe(false);
-    });
+    const newFixture = TestBed.createComponent(SidePanelComponent);
+    const newComponent = newFixture.componentInstance;
 
-    it('should save collapsed state to localStorage', () => {
-      component.toolbarCollapsed.set(false);
-      component.toggleToolbar();
-      expect(localStorage.getItem('bom-panel-collapsed')).toBe('true');
-    });
+    expect(() => newFixture.detectChanges()).not.toThrow();
+    expect((newComponent as unknown as { broadcastChannel?: BroadcastChannel }).broadcastChannel).toBeUndefined();
 
-    it('should emit inverted collapsed state', (done) => {
-      component.toolbarCollapsed.set(false);
-      component.isOpen.subscribe((value) => {
-        expect(value).toBe(false); // After toggle, collapsed=true means isOpen=false
-        done();
-      });
-      component.toggleToolbar();
-    });
-
-    it('should emit correct values when toggling twice', (done) => {
-      component.toolbarCollapsed.set(false);
-      let emitCount = 0;
-      component.isOpen.subscribe((value) => {
-        emitCount++;
-        if (emitCount === 1) {
-          expect(value).toBe(false); // First toggle: false→true, emit false
-          component.toggleToolbar();
-        } else if (emitCount === 2) {
-          expect(value).toBe(true); // Second toggle: true→false, emit true
-          done();
-        }
-      });
-      component.toggleToolbar();
-    });
-
-    it('should update localStorage on each toggle', () => {
-      component.toolbarCollapsed.set(false);
-      component.toggleToolbar();
-      expect(localStorage.getItem('bom-panel-collapsed')).toBe('true');
-      component.toggleToolbar();
-      expect(localStorage.getItem('bom-panel-collapsed')).toBe('false');
-    });
+    (globalThis as unknown as { BroadcastChannel?: typeof BroadcastChannel }).BroadcastChannel = original;
   });
 
-  describe('ngOnInit()', () => {
-    it('should clamp panel width to max 1200px', () => {
-      localStorage.setItem('bom-panel-width', '1500');
-      const newFixture = TestBed.createComponent(SidePanelComponent);
-      const newComponent = newFixture.componentInstance;
-      newComponent.ngOnInit();
-      expect(newComponent.panelWidth()).toBe(1200);
-    });
+  it('should clamp width to max value in ngOnInit', () => {
+    localStorage.setItem('bom-panel-width', '5000');
+    const newFixture = TestBed.createComponent(SidePanelComponent);
+    const newComponent = newFixture.componentInstance;
 
-    it('should keep panel width if within bounds', () => {
-      localStorage.setItem('bom-panel-width', '800');
-      const newFixture = TestBed.createComponent(SidePanelComponent);
-      const newComponent = newFixture.componentInstance;
-      newComponent.ngOnInit();
-      expect(newComponent.panelWidth()).toBe(800);
-    });
+    newComponent.ngOnInit();
 
-    it('should save clamped width to localStorage', () => {
-      localStorage.setItem('bom-panel-width', '1500');
-      const newFixture = TestBed.createComponent(SidePanelComponent);
-      const newComponent = newFixture.componentInstance;
-      newComponent.ngOnInit();
-      expect(localStorage.getItem('bom-panel-width')).toBe('1200');
-    });
+    expect(newComponent.panelWidth()).toBe(1200);
+    expect(localStorage.getItem('bom-panel-width')).toBe('1200');
   });
 
-  describe('onPanelResize()', () => {
-    it('should update panel width', () => {
-      component.panelWidth.set(500);
-      component.onPanelResize({ width: 700 });
-      expect(component.panelWidth()).toBe(700);
-    });
+  it('should emit retry when refreshData is called', () => {
+    const emitSpy = jest.spyOn(component.retry, 'emit');
 
-    it('should clamp width to max 1200px', () => {
-      component.onPanelResize({ width: 1500 });
-      expect(component.panelWidth()).toBe(1200);
-    });
+    component.refreshData();
 
-    it('should save width to localStorage', () => {
-      component.onPanelResize({ width: 800 });
-      expect(localStorage.getItem('bom-panel-width')).toBe('800');
-    });
-
-    it('should not update if width is undefined', () => {
-      component.panelWidth.set(600);
-      component.onPanelResize({});
-      expect(component.panelWidth()).toBe(600);
-    });
-
-    it('should not update if width is zero (falsy)', () => {
-      const initialWidth = component.panelWidth();
-      component.onPanelResize({ width: 0 });
-      expect(component.panelWidth()).toBe(initialWidth);
-      expect(localStorage.getItem('bom-panel-width')).not.toBe('0');
-    });
-
-    it('should handle missing panel element in onPanelResize', () => {
-      // Temporarily remove the panel element
-      const panelElement = fixture.debugElement.query(By.css('.side-panel'));
-      if (panelElement) {
-        panelElement.nativeElement.remove();
-      }
-
-      expect(() => {
-        component.onPanelResize({ width: 400 });
-      }).not.toThrow();
-    });
+    expect(emitSpy).toHaveBeenCalled();
   });
 
-  describe('loadBOM()', () => {
-    it('should emit retry event', (done) => {
-      component.retry.subscribe(() => {
-        done();
-      });
+  it('should update width only for positive numeric values', () => {
+    const initialWidth = component.panelWidth();
 
-      component.loadBOM();
-    });
+    component.onPanelResized({ size: Number.NaN });
+    component.onPanelResized({ size: 0 });
+    component.onPanelResized({ size: -50 });
+    expect(component.panelWidth()).toBe(initialWidth);
 
-    it('should not mutate error input', () => {
-      component.error = 'Some error message';
-      component.loadBOM();
-      expect(component.error).toBe('Some error message');
-    });
-
-    it('should handle localStorage errors gracefully in loadBOM', () => {
-      const originalGetItem = Storage.prototype.getItem;
-      Storage.prototype.getItem = jest.fn().mockImplementation(() => {
-        throw new Error('localStorage not available');
-      });
-
-      expect(() => {
-        component.loadBOM();
-      }).not.toThrow();
-
-      Storage.prototype.getItem = originalGetItem;
-    });
-
-    it('should handle invalid JSON in localStorage for loadBOM', () => {
-      const getItemSpy = jest.spyOn(Storage.prototype, 'getItem');
-      getItemSpy.mockReturnValue('invalid json string');
-
-      expect(() => {
-        component.loadBOM();
-      }).not.toThrow();
-
-      getItemSpy.mockRestore();
-    });
+    component.onPanelResized({ size: 700 });
+    expect(component.panelWidth()).toBe(700);
   });
 
-  describe('formatWeight()', () => {
-    it('should format weight with 2 decimal places and lb suffix', () => {
-      const result = component.formatWeight(10.025);
-      expect(result).toBe('10.03 lb');
-    });
+  it('should not emit panelResized while resizing', () => {
+    const emitSpy = jest.spyOn(component.panelResized, 'emit');
 
-    it('should handle whole numbers', () => {
-      const result = component.formatWeight(50);
-      expect(result).toBe('50.00 lb');
-    });
+    component.onPanelResizing({ size: 700 });
 
-    it('should format large numbers with thousand separators', () => {
-      const result = component.formatWeight(1250.5);
-      expect(result).toBe('1,250.50 lb');
-    });
-
-    it('should return dash for undefined', () => {
-      const result = component.formatWeight(undefined);
-      expect(result).toBe('-');
-    });
-
-    it('should return dash for null', () => {
-      const result = component.formatWeight(null as any);
-      expect(result).toBe('-');
-    });
-
-    it('should handle zero', () => {
-      const result = component.formatWeight(0);
-      expect(result).toBe('0.00 lb');
-    });
-
-    it('should handle very small numbers', () => {
-      const result = component.formatWeight(0.001);
-      expect(result).toBe('0.00 lb');
-    });
+    expect(component.panelWidth()).toBe(700);
+    expect(emitSpy).not.toHaveBeenCalled();
   });
 
-  describe('formatLength()', () => {
-    it('should format length with 2 decimal places and ft suffix', () => {
-      const result = component.formatLength(5.5);
-      expect(result).toBe('5.50 ft');
+  it('should respond to DATA_UPDATE request from broadcast channel', () => {
+    const channel = BroadcastChannelMock.instances[0];
+    component.items = mockItems;
+
+    channel.emitMessage({
+      type: 'DATA_UPDATE',
+      payload: { request: 'current-data' },
+      timestamp: Date.now(),
     });
 
-    it('should handle whole numbers', () => {
-      const result = component.formatLength(10);
-      expect(result).toBe('10.00 ft');
-    });
-
-    it('should format large numbers with thousand separators', () => {
-      const result = component.formatLength(1500.75);
-      expect(result).toBe('1,500.75 ft');
-    });
-
-    it('should return dash for undefined', () => {
-      const result = component.formatLength(undefined);
-      expect(result).toBe('-');
-    });
-
-    it('should return dash for null', () => {
-      const result = component.formatLength(null as any);
-      expect(result).toBe('-');
-    });
-
-    it('should handle zero', () => {
-      const result = component.formatLength(0);
-      expect(result).toBe('0.00 ft');
-    });
-
-    it('should handle decimal precision', () => {
-      const result = component.formatLength(3.14159);
-      expect(result).toBe('3.14 ft');
-    });
+    expect(channel.postMessage).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'DATA_UPDATE',
+        payload: mockItems,
+      })
+    );
   });
 
-  describe('Input Properties', () => {
-    it('should accept and store items', () => {
-      component.items = mockBOMItems;
-      expect(component.items).toEqual(mockBOMItems);
-      expect(component.items.length).toBe(2);
+  it('should ignore DATA_UPDATE messages without request payload', () => {
+    const channel = BroadcastChannelMock.instances[0];
+
+    channel.emitMessage({
+      type: 'DATA_UPDATE',
+      payload: mockItems,
+      timestamp: Date.now(),
     });
 
-    it('should accept loading state', () => {
-      component.loading = true;
-      expect(component.loading).toBe(true);
-    });
-
-    it('should accept error message', () => {
-      const errorMsg = 'Failed to load BOM data';
-      component.error = errorMsg;
-      expect(component.error).toBe(errorMsg);
-    });
+    expect(channel.postMessage).not.toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'DATA_UPDATE',
+      })
+    );
   });
 
-  describe('Output Events', () => {
-    it('should emit isOpen event', (done) => {
-      component.isOpen.subscribe((isOpen) => {
-        expect(isOpen).toBe(true);
-        done();
-      });
-      component.isOpen.emit(true);
+  it('should broadcast items on ngOnChanges only when detached window is open', () => {
+    const channel = BroadcastChannelMock.instances[0];
+    component.items = mockItems;
+    (component as unknown as { detachedWindow: Window | null }).detachedWindow = {
+      closed: false,
+      close: jest.fn(),
+    } as unknown as Window;
+
+    component.ngOnChanges({
+      items: new SimpleChange([], mockItems, false),
     });
 
-    it('should emit retry event', (done) => {
-      component.retry.subscribe(() => {
-        done();
-      });
-      component.retry.emit();
-    });
+    expect(channel.postMessage).toHaveBeenCalledWith(
+      expect.objectContaining({ type: 'DATA_UPDATE', payload: mockItems })
+    );
   });
 
-  describe('onExportGrid()', () => {
-    let mockWorkbook: any;
+  it('should not broadcast items on ngOnChanges when detached window is missing', () => {
+    const channel = BroadcastChannelMock.instances[0];
+    component.items = mockItems;
 
-    beforeEach(() => {
-      // Reset all mocks
-      jest.clearAllMocks();
-
-      // Setup mock workbook
-      mockWorkbook = {
-        addWorksheet: jest.fn().mockReturnValue({}),
-        csv: {
-          writeBuffer: jest.fn().mockResolvedValue(new ArrayBuffer(8)),
-        },
-      };
-
-      // Mock the Workbook constructor
-      const { Workbook } = require('exceljs');
-      (Workbook as jest.Mock).mockImplementation(() => mockWorkbook);
-
-      // Mock exportDataGrid
-      const { exportDataGrid } = require('devextreme/excel_exporter');
-      (exportDataGrid as jest.Mock).mockResolvedValue(undefined);
-
-      // Mock saveAs
-      const saveAs = require('file-saver').default;
-      (saveAs as jest.Mock).mockImplementation(() => {});
+    component.ngOnChanges({
+      items: new SimpleChange([], mockItems, false),
     });
 
-    it('should create a new workbook and worksheet', async () => {
-      await component.onExportGrid();
-
-      expect(mockWorkbook.addWorksheet).toHaveBeenCalled();
-    });
-
-    it('should call exportDataGrid with correct parameters', async () => {
-      const { exportDataGrid } = require('devextreme/excel_exporter');
-
-      await component.onExportGrid();
-
-      expect(exportDataGrid).toHaveBeenCalled();
-      const callArgs = (exportDataGrid as jest.Mock).mock.calls[0][0];
-      expect(callArgs).toHaveProperty('component');
-      expect(callArgs).toHaveProperty('worksheet');
-      expect(callArgs.autoFilterEnabled).toBe(true);
-    });
-
-    it('should write workbook as CSV buffer', async () => {
-      await component.onExportGrid();
-
-      expect(mockWorkbook.csv.writeBuffer).toHaveBeenCalled();
-    });
-
-    it('should save file with correct filename format', async () => {
-      const saveAs = require('file-saver').default;
-
-      // Mock current date
-      const mockDate = new Date('2024-03-15T10:30:00Z');
-      jest.useFakeTimers();
-      jest.setSystemTime(mockDate);
-
-      await component.onExportGrid();
-
-      expect(saveAs).toHaveBeenCalled();
-      const callArgs = (saveAs as jest.Mock).mock.calls[0];
-      const blob = callArgs[0];
-      const filename = callArgs[1];
-
-      expect(blob instanceof Blob).toBe(true);
-      expect(blob.type).toBe('application/octet-stream');
-      expect(filename).toBe('bom-export-2024-03-15.csv');
-
-      jest.useRealTimers();
-    });
-
-    it('should save file with current date in filename', async () => {
-      const saveAs = require('file-saver').default;
-
-      // Mock a different date
-      const mockDate = new Date('2025-12-25T15:45:00Z');
-      jest.useFakeTimers();
-      jest.setSystemTime(mockDate);
-
-      await component.onExportGrid();
-
-      const filename = (saveAs as jest.Mock).mock.calls[0][1];
-      expect(filename).toBe('bom-export-2025-12-25.csv');
-
-      jest.useRealTimers();
-    });
-
-    it('should create blob with correct buffer content', async () => {
-      const saveAs = require('file-saver').default;
-      const mockBuffer = new ArrayBuffer(16);
-      mockWorkbook.csv.writeBuffer.mockResolvedValue(mockBuffer);
-
-      await component.onExportGrid();
-
-      const blob = (saveAs as jest.Mock).mock.calls[0][0];
-      expect(blob instanceof Blob).toBe(true);
-      expect(blob.size).toBeGreaterThan(0);
-    });
-
-    it('should handle export process in correct sequence', async () => {
-      const callOrder: string[] = [];
-      const { exportDataGrid } = require('devextreme/excel_exporter');
-      const saveAs = require('file-saver').default;
-
-      mockWorkbook.addWorksheet.mockImplementation(() => {
-        callOrder.push('addWorksheet');
-        return {};
-      });
-
-      (exportDataGrid as jest.Mock).mockImplementation(() => {
-        callOrder.push('exportDataGrid');
-        return Promise.resolve();
-      });
-
-      mockWorkbook.csv.writeBuffer.mockImplementation(() => {
-        callOrder.push('writeBuffer');
-        return Promise.resolve(new ArrayBuffer(8));
-      });
-
-      (saveAs as jest.Mock).mockImplementation(() => {
-        callOrder.push('saveAs');
-      });
-
-      await component.onExportGrid();
-
-      expect(callOrder).toEqual(['addWorksheet', 'exportDataGrid', 'writeBuffer', 'saveAs']);
-    });
+    expect(channel.postMessage).not.toHaveBeenCalledWith(
+      expect.objectContaining({ type: 'DATA_UPDATE', payload: mockItems })
+    );
   });
 
-  describe('Integration Tests', () => {
-    it('should handle full open-close cycle', () => {
-      // Start closed
-      component.toolbarCollapsed.set(true);
-      expect(component.toolbarCollapsed()).toBe(true);
-      expect(localStorage.getItem('bom-panel-collapsed')).toBeNull();
+  it('should apply incoming GRID_STATE_CHANGE to bomGrid', fakeAsync(() => {
+    const channel = BroadcastChannelMock.instances[0];
+    const applyGridState = jest.fn();
+    (component as unknown as { bomGrid: unknown }).bomGrid = { applyGridState, hideColumnChooser: jest.fn() };
+    const incomingState = { columns: [{ dataField: 'name', visible: false }] };
 
-      // Open
-      component.toggleToolbar();
-      expect(component.toolbarCollapsed()).toBe(false);
-      expect(localStorage.getItem('bom-panel-collapsed')).toBe('false');
-
-      // Close via toggle
-      component.toggleToolbar();
-      expect(component.toolbarCollapsed()).toBe(true);
-      expect(localStorage.getItem('bom-panel-collapsed')).toBe('true');
-
-      // Close via close() method
-      component.toolbarCollapsed.set(false);
-      component.close();
-      expect(component.toolbarCollapsed()).toBe(true);
-      expect(localStorage.getItem('bom-panel-collapsed')).toBe('true');
+    channel.emitMessage({
+      type: 'GRID_STATE_CHANGE',
+      payload: incomingState,
+      timestamp: Date.now(),
     });
+    tick();
 
-    it('should handle error state and retry', () => {
-      component.error = 'Network error';
-      expect(component.error).toBe('Network error');
-
-      component.loadBOM();
-      expect(component.error).toBe('Network error');
-    });
-  });
-
-  describe('toggleColumnChooser', () => {
-    let mockDataGrid: any;
-
-    beforeEach(() => {
-      // Mock the dataGrid and its instance
-      mockDataGrid = {
-        instance: {
-          showColumnChooser: jest.fn(),
-          hideColumnChooser: jest.fn(),
-          getView: jest.fn()
-        }
-      };
-      component.dataGrid = mockDataGrid;
-    });
-
-    it('should call showColumnChooser when dataGrid is available', () => {
-      component.toggleColumnChooser();
-
-      expect(component.dataGrid.instance.showColumnChooser).toHaveBeenCalled();
-    });
-
-    it('should not execute if dataGrid instance is not available', () => {
-      component.dataGrid = undefined as any;
-
-      // Should not throw error
-      expect(() => component.toggleColumnChooser()).not.toThrow();
-    });
-  });
-
-  it('should clear timeout when component is destroyed during ensureColumnChooserCloseButton', fakeAsync(() => {
-    fixture.detectChanges();
-
-    component.toggleColumnChooser(); // This starts the timeout
-
-    // Destroy the component before timeout completes
-    fixture.destroy();
-    tick(100);
-
-    // Should not throw any errors
+    expect(applyGridState).toHaveBeenCalledWith(incomingState);
   }));
 
-  describe('ensureColumnChooserCloseButton', () => {
-    let mockDataGrid: any;
+  it('should clear previous remote-state reset timer on consecutive GRID_STATE_CHANGE messages', fakeAsync(() => {
+    const channel = BroadcastChannelMock.instances[0];
+    const applyGridState = jest.fn();
+    const clearTimeoutSpy = jest.spyOn(globalThis, 'clearTimeout');
+    (component as unknown as { bomGrid: unknown }).bomGrid = { applyGridState, hideColumnChooser: jest.fn() };
 
-    beforeEach(() => {
-      mockDataGrid = {
-        instance: {
-          showColumnChooser: jest.fn(),
-          hideColumnChooser: jest.fn(),
-          getView: jest.fn()
-        }
-      };
-      component.dataGrid = mockDataGrid;
+    channel.emitMessage({
+      type: 'GRID_STATE_CHANGE',
+      payload: { columns: [{ dataField: 'name', visible: false }] },
+      timestamp: Date.now(),
     });
 
-    
+    channel.emitMessage({
+      type: 'GRID_STATE_CHANGE',
+      payload: { columns: [{ dataField: 'name', visible: true }] },
+      timestamp: Date.now(),
+    });
 
-    it('should handle case when column chooser popup content is not available', fakeAsync(() => {
-      fixture.detectChanges();
+    expect(clearTimeoutSpy).toHaveBeenCalled();
+    tick();
+  }));
 
-      mockDataGrid.instance.getView = jest.fn().mockReturnValue({
-        columnHeadersView: {
-          getColumnChooser: jest.fn().mockReturnValue({
-            content: () => null
-          })
-        }
-      });
+  it('should clear pending remote-state reset timer on destroy', () => {
+    const channel = BroadcastChannelMock.instances[0];
+    const applyGridState = jest.fn();
+    const clearTimeoutSpy = jest.spyOn(globalThis, 'clearTimeout');
+    (component as unknown as { bomGrid: unknown }).bomGrid = { applyGridState, hideColumnChooser: jest.fn() };
 
-      expect(() => {
-        component.toggleColumnChooser();
-        tick(100);
-      }).not.toThrow();
-    }));
+    channel.emitMessage({
+      type: 'GRID_STATE_CHANGE',
+      payload: { columns: [{ dataField: 'name', visible: false }] },
+      timestamp: Date.now(),
+    });
 
-    it('should not add duplicate close button if one already exists', fakeAsync(() => {
-      fixture.detectChanges();
+    fixture.destroy();
 
-      const existingCloseButton = document.createElement('button');
-      const mockColumnChooserPopup = {
-        content: () => ({
-          querySelector: jest.fn().mockReturnValue({
-            querySelector: jest.fn().mockReturnValue(existingCloseButton), // Existing close button
-            insertAdjacentHTML: jest.fn()
-          })
-        })
-      };
+    expect(clearTimeoutSpy).toHaveBeenCalled();
+  });
 
-      mockDataGrid.instance.getView = jest.fn().mockReturnValue({
-        columnHeadersView: {
-          getColumnChooser: jest.fn().mockReturnValue(mockColumnChooserPopup)
-        }
-      });
+  it('should broadcast grid state for relevant option changes', fakeAsync(() => {
+    const channel = BroadcastChannelMock.instances[0];
+    const state = { columns: [{ dataField: 'status', visible: true }] };
+    (component as unknown as { bomGrid: unknown }).bomGrid = {
+      getGridState: jest.fn().mockReturnValue(state),
+      hideColumnChooser: jest.fn(),
+    };
 
-      component.toggleColumnChooser();
-      tick(100);
+    const event = { fullName: 'columns[0].visible' } as DxDataGridTypes.OptionChangedEvent;
+    component.onGridOptionChanged(event);
+    tick();
 
-      expect(mockColumnChooserPopup.content().querySelector().insertAdjacentHTML).not.toHaveBeenCalled();
-    }));
+    expect(channel.postMessage).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'GRID_STATE_CHANGE',
+        payload: state,
+      })
+    );
+  }));
+
+  it('should broadcast grid state when selectedRowKeys changes', fakeAsync(() => {
+    const channel = BroadcastChannelMock.instances[0];
+    const state = { selectedRowKeys: ['1', '2'] };
+    (component as unknown as { bomGrid: unknown }).bomGrid = {
+      getGridState: jest.fn().mockReturnValue(state),
+      hideColumnChooser: jest.fn(),
+    };
+
+    component.onGridOptionChanged({ fullName: 'selectedRowKeys' } as DxDataGridTypes.OptionChangedEvent);
+    tick();
+
+    expect(channel.postMessage).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'GRID_STATE_CHANGE',
+        payload: state,
+      })
+    );
+  }));
+
+  it('should not broadcast grid state for irrelevant option changes', fakeAsync(() => {
+    const channel = BroadcastChannelMock.instances[0];
+    (component as unknown as { bomGrid: unknown }).bomGrid = {
+      getGridState: jest.fn(),
+      hideColumnChooser: jest.fn(),
+    };
+
+    const event = { fullName: 'focusedRowKey' } as DxDataGridTypes.OptionChangedEvent;
+    component.onGridOptionChanged(event);
+    tick();
+
+    expect(channel.postMessage).not.toHaveBeenCalledWith(
+      expect.objectContaining({ type: 'GRID_STATE_CHANGE' })
+    );
+  }));
+
+  it('should not broadcast grid state while applying remote state', fakeAsync(() => {
+    const channel = BroadcastChannelMock.instances[0];
+    (component as unknown as { isApplyingRemoteState: boolean }).isApplyingRemoteState = true;
+    (component as unknown as { bomGrid: unknown }).bomGrid = {
+      getGridState: jest.fn(),
+      hideColumnChooser: jest.fn(),
+    };
+
+    const event = { fullName: 'columns[0].visible' } as DxDataGridTypes.OptionChangedEvent;
+    component.onGridOptionChanged(event);
+    tick();
+
+    expect(channel.postMessage).not.toHaveBeenCalledWith(expect.objectContaining({ type: 'GRID_STATE_CHANGE' }));
+  }));
+
+  it('should not broadcast grid state when event fullName is missing', fakeAsync(() => {
+    const channel = BroadcastChannelMock.instances[0];
+    (component as unknown as { bomGrid: unknown }).bomGrid = {
+      getGridState: jest.fn(),
+      hideColumnChooser: jest.fn(),
+    };
+
+    component.onGridOptionChanged({} as DxDataGridTypes.OptionChangedEvent);
+    tick();
+
+    expect(channel.postMessage).not.toHaveBeenCalledWith(expect.objectContaining({ type: 'GRID_STATE_CHANGE' }));
+  }));
+
+  it('should handle PANEL_CLOSED and PANEL_ATTACHED messages', () => {
+    const channel = BroadcastChannelMock.instances[0];
+    const isOpenSpy = jest.spyOn(component.isOpen, 'emit');
+    component.detachedWindowOpen.set(true);
+    component.panelCollapsed.set(true);
+
+    channel.emitMessage({ type: 'PANEL_CLOSED', timestamp: Date.now() });
+    expect(component.detachedWindowOpen()).toBe(false);
+    expect(localStorage.getItem('bom-panel-is-detached')).toBe('false');
+
+    channel.emitMessage({ type: 'PANEL_ATTACHED', timestamp: Date.now() });
+    expect(component.panelCollapsed()).toBe(false);
+    expect(localStorage.getItem('bom-panel-is-detached')).toBe('false');
+    expect(isOpenSpy).toHaveBeenCalledWith(true);
+  });
+
+  it('should detach, persist grid state, and emit detached event', fakeAsync(() => {
+    sessionStorage.setItem('fabui_session_token', 'token-123');
+
+    const closeSpy = jest.spyOn(component, 'close').mockImplementation(() => undefined);
+    const detachedSpy = jest.spyOn(component.detached, 'emit');
+    const detachedWindowMock = { closed: false, close: jest.fn(), postMessage: jest.fn() } as unknown as Window;
+    const openSpy = jest.spyOn(window, 'open').mockReturnValue(detachedWindowMock);
+    const channel = BroadcastChannelMock.instances[0];
+    const gridState = { columns: [{ dataField: 'partNumber', visible: true }] };
+    (component as unknown as { bomGrid: unknown }).bomGrid = {
+      getGridState: jest.fn().mockReturnValue(gridState),
+      hideColumnChooser: jest.fn(),
+    };
+    component.items = mockItems;
+
+    component.detach();
+
+    expect(openSpy).toHaveBeenCalled();
+    expect(localStorage.getItem('dataGridStorage')).toBe(JSON.stringify(gridState));
+    expect(localStorage.getItem('bom-panel-is-detached')).toBe('true');
+    expect((detachedWindowMock as unknown as { postMessage: jest.Mock }).postMessage).toHaveBeenCalledWith(
+      expect.objectContaining({ type: 'FABUI_SESSION_TOKEN' }),
+      window.location.origin
+    );
+    expect(closeSpy).toHaveBeenCalled();
+    expect(detachedSpy).toHaveBeenCalled();
+    expect(channel.postMessage).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'DATA_UPDATE',
+        payload: mockItems,
+      })
+    );
+  }));
+
+  it('should not force-close detached window when component is destroyed', () => {
+    const detachedWindowMock = { closed: false, close: jest.fn(), postMessage: jest.fn() } as unknown as Window;
+    (component as unknown as { detachedWindow: Window | null }).detachedWindow = detachedWindowMock;
+
+    fixture.destroy();
+
+    expect(detachedWindowMock.close).not.toHaveBeenCalled();
+  });
+
+  it('should not close or emit detached if popup window fails to open', () => {
+    const closeSpy = jest.spyOn(component, 'close').mockImplementation(() => undefined);
+    const detachedSpy = jest.spyOn(component.detached, 'emit');
+    jest.spyOn(window, 'open').mockReturnValue(null);
+
+    component.detach();
+
+    expect(closeSpy).not.toHaveBeenCalled();
+    expect(detachedSpy).not.toHaveBeenCalled();
+  });
+
+  it('should clear detached state when popup closes before broadcast initialization', fakeAsync(() => {
+    const closeSpy = jest.spyOn(component, 'close').mockImplementation(() => undefined);
+    const detachedWindowMock = { closed: false, close: jest.fn(), postMessage: jest.fn() } as unknown as Window;
+    jest.spyOn(window, 'open').mockReturnValue(detachedWindowMock);
+    (component as unknown as { bomGrid: unknown }).bomGrid = {
+      getGridState: jest.fn().mockReturnValue({ columns: [] }),
+      hideColumnChooser: jest.fn(),
+    };
+
+    component.detach();
+
+    expect(component.detachedWindowOpen()).toBe(true);
+    expect(localStorage.getItem('bom-panel-is-detached')).toBe('true');
+
+    (detachedWindowMock as unknown as { closed: boolean }).closed = true;
+    tick(500);
+
+    expect(component.detachedWindowOpen()).toBe(false);
+    expect(localStorage.getItem('bom-panel-is-detached')).toBe('false');
+    expect(closeSpy).toHaveBeenCalled();
+  }));
+
+  it('should hide column chooser when close collapses panel', () => {
+    const hideColumnChooser = jest.fn();
+    (component as unknown as { bomGrid: unknown }).bomGrid = { hideColumnChooser };
+
+    component.panelCollapsed.set(false);
+    component.close();
+
+    expect(component.panelCollapsed()).toBe(true);
+    expect(hideColumnChooser).toHaveBeenCalled();
+  });
+
+  it('should skip broadcast when channel is unavailable', () => {
+    (component as unknown as { broadcastChannel?: BroadcastChannel }).broadcastChannel = undefined;
+
+    expect(() =>
+      (component as unknown as { sendBroadcastMessage: (message: unknown) => void }).sendBroadcastMessage({
+        type: 'DATA_UPDATE',
+        timestamp: Date.now(),
+      })
+    ).not.toThrow();
+  });
+
+  it('should ignore GRID_STATE_CHANGE when payload is missing', () => {
+    const channel = BroadcastChannelMock.instances[0];
+    const applyGridState = jest.fn();
+    (component as unknown as { bomGrid: unknown }).bomGrid = { applyGridState, hideColumnChooser: jest.fn() };
+
+    channel.emitMessage({
+      type: 'GRID_STATE_CHANGE',
+      timestamp: Date.now(),
+    });
+
+    expect(applyGridState).not.toHaveBeenCalled();
+  });
+
+  it('should not schedule grid state broadcast when bomGrid is unavailable', () => {
+    (component as unknown as { bomGrid?: unknown }).bomGrid = undefined;
+
+    expect(() =>
+      (component as unknown as { scheduleGridStateBroadcast: () => void }).scheduleGridStateBroadcast()
+    ).not.toThrow();
+  });
+
+  it('should clear pending grid state broadcast timeout before scheduling new one', () => {
+    const clearTimeoutSpy = jest.spyOn(globalThis, 'clearTimeout');
+    (component as unknown as { bomGrid: unknown }).bomGrid = {
+      getGridState: jest.fn().mockReturnValue({ columns: [] }),
+      hideColumnChooser: jest.fn(),
+    };
+    (component as unknown as { pendingStateBroadcastId: number | null }).pendingStateBroadcastId = 123;
+
+    (component as unknown as { scheduleGridStateBroadcast: () => void }).scheduleGridStateBroadcast();
+
+    expect(clearTimeoutSpy).toHaveBeenCalledWith(123);
+  });
+
+  it('should handle detach errors without throwing', () => {
+    const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    routerMock.createUrlTree.mockImplementationOnce(() => {
+      throw new Error('route failed');
+    });
+
+    expect(() => component.detach()).not.toThrow();
+    expect(errorSpy).toHaveBeenCalled();
+
+    errorSpy.mockRestore();
   });
 });

@@ -24,6 +24,7 @@ export class ManageContentListComponent implements OnInit {
     addTopLevelList: [false],
   });
   isSubmitted = false;
+  isSubmitting = false;
   selectedListName = '';
   constructor(
     private formBuilder: FormBuilder,
@@ -32,6 +33,7 @@ export class ManageContentListComponent implements OnInit {
   ) {
     this.contentListFacade.isListNotUnique$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.manageListForm.controls.listDescription.setErrors({ listExists: true });
+      this.isSubmitting = false;
     });
   }
 
@@ -47,11 +49,17 @@ export class ManageContentListComponent implements OnInit {
   }
 
   onSubmit(): void {
+    if (this.isSubmitting) {
+      return;
+    }
+
     this.isSubmitted = true;
 
     if (this.manageListForm.invalid) {
       return;
     }
+
+    this.isSubmitting = true;
 
     if (this.isEditModeEnabled) {
       this.editSelectedList();
@@ -71,6 +79,7 @@ export class ManageContentListComponent implements OnInit {
 
   onClosedPopup() {
     this.isSubmitted = false;
+    this.isSubmitting = false;
     this.manageListForm.reset();
     this.closePopup.emit();
   }

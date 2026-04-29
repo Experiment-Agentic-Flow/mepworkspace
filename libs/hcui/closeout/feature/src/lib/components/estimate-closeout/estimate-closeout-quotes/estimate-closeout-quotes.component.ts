@@ -1,9 +1,17 @@
 import { Component, computed, effect, OnDestroy, OnInit, Signal, signal, ViewChild } from '@angular/core';
 import { MepGridApi, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { EstimateCloseoutQuotesGridConfig } from './configuration/estimate-closeout-quotes-grid-config';
-import { defaultCreateToolbarItem, defaultCustomButtonToolbarItem, getDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import {
+  defaultCreateToolbarItem,
+  defaultCustomButtonToolbarItem,
+  getDeleteToolbarItem,
+} from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@jsverse/transloco';
-import { CloseoutQuote, CloseoutQuotesFacade, CustomStoreProviderService } from '@hcworkspace/hcui/closeout/data-access';
+import {
+  CloseoutQuote,
+  CloseoutQuotesFacade,
+  CustomStoreProviderService,
+} from '@hcworkspace/hcui/closeout/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { EstimateCloseoutQuotesGridColumnDefinition } from './configuration/estimate-closeout-quotes-grid-column-definition';
 import { TranslocoLocaleService } from '@jsverse/transloco-locale';
@@ -40,9 +48,7 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
   gridDisabled: boolean = false;
   focusedCell: { rowKey: string; dataField: string };
 
-  costAllocationEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
-    FeatureFlags.TruEst_CostAllocation
-  );
+  costAllocationEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_CostAllocation);
 
   constructor(
     private customStoreProviderService: CustomStoreProviderService,
@@ -146,8 +152,8 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
         ...defaultCustomButtonToolbarItem,
         visible: this.costAllocationEnabled(),
         id: 'allocateCost',
-        text: this.translocoService.translate('closeoutFeature.quotesGrid.allocateCost'),
-        tooltipText: this.translocoService.translate('closeoutFeature.quotesGrid.allocateCostTooltip'),
+        text: this.translocoService.translate('closeoutFeature.allocateCost'),
+        tooltipText: this.translocoService.translate('closeoutFeature.allocateQuotesTooltip'),
         templateCssClass: 'theme-button-primary-outline',
         itemClicked: () => {
           this.onAllocateCostClicked();
@@ -164,8 +170,7 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
     this.gridOptions.noDataInfoGraphic = {
       imageSrc: '',
       title: this.translocoService.translate(`closeoutFeature.quotesGrid.noQuotesPlaceholderTitle`),
-      message: this.translocoService.translate(`closeoutFeature.quotesGrid.noQuotesPlaceholderMessage`, {
-      }),
+      message: this.translocoService.translate(`closeoutFeature.quotesGrid.noQuotesPlaceholderMessage`, {}),
       showOnlyOnInitialLoad: false,
     };
 
@@ -186,7 +191,7 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
         tax: null,
         overhead: null,
         markup: null,
-        total: null
+        total: null,
       } as CloseoutQuote;
     };
 
@@ -204,8 +209,12 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
   }
 
   private onAllocateCostClicked() {
+    const selectedQuoteIds = this.mepGrid.dxGrid.instance.getSelectedRowKeys();
     this.router.navigate(['/estimate-closeout/cost-allocation'], {
-      state: { filterByCostCategory: 'Quotes' }
+      state: {
+        filterByCostCategory: 'Quotes',
+        ...(selectedQuoteIds.length > 0 && { selectedCostItemIds: selectedQuoteIds }),
+      },
     });
   }
 
@@ -372,18 +381,62 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
       };
     }, 100);
   }
-
+  
   // immediately validate and save the row when a cell edit is completed
   onEditorPreparing(event) {
-    if (event.row.isNewRow) {
-      this.focusedCell = { rowKey: event.row.data?.id, dataField: event.dataField };
-    }
     if (event.parentType === 'dataRow' && event.row.isNewRow) {
+      this.focusedCell = { rowKey: event.row.data?.id, dataField: event.dataField };
+
+      const originalKeyDown = event.editorOptions.onKeyDown;
+      const firstField = this.columnDefinitions.description.dataField;
+      const lastField = this.columnDefinitions.markup.dataField;
+
+      event.editorOptions.onKeyDown = (e) => {
+        const visibleRows = this.mepGrid.dxGrid.instance.getVisibleRows();
+        const newRowIndex = visibleRows.findIndex((row) => row.isNewRow);
+
+        if (e.event.key === 'Enter') {
+          //If negative value, block the grid from closing/saving
+          // Merge stale row data with the live in-editor value for the current field
+          const inputEl = e.event.target as HTMLInputElement;
+          const currentValue = inputEl ? parseFloat(inputEl.value) : e.component.option('value');
+          const rowData = newRowIndex >= 0
+            ? { ...visibleRows[newRowIndex].data, [event.dataField]: currentValue }
+            : { [event.dataField]: currentValue };
+          if (this.newRowHasNegativeValue(rowData)) {
+            e.event.stopPropagation();
+            e.event.preventDefault();
+            return;
+          }
+        }
+
+        if (originalKeyDown) originalKeyDown(e);
+
+        // Handle first and last cell looping if it's a new row
+        if (e.event.key === 'Tab' && !e.event.shiftKey && event.dataField === lastField) {
+          e.event.preventDefault();
+          this.mepGrid.dxGrid.instance.editCell(newRowIndex, firstField);
+        }
+
+        if (e.event.key === 'Tab' && e.event.shiftKey && event.dataField === firstField) {
+          e.event.preventDefault();
+          this.mepGrid.dxGrid.instance.editCell(newRowIndex, lastField);
+        }
+      };
+
       const originalValueChange = event.editorOptions.onValueChanged;
 
       event.editorOptions.onValueChanged = (args: any) => {
         // Call the original value change handler to update the grid's value
-        originalValueChange.call(this, args);
+        if (originalValueChange) originalValueChange.call(this, args);
+
+        // Before saving, check if there are any new negative values.
+        // Merge stale row data with the live in-editor value for the current field
+        const newRow = this.mepGrid.dxGrid.instance.getVisibleRows().find((row) => row.isNewRow);
+        const mergedData = newRow ? { ...newRow.data, [event.dataField]: args.value } : { [event.dataField]: args.value };
+        if (this.newRowHasNegativeValue(mergedData)) {
+          return;
+        }
 
         // Manually save the row to trigger onRowUpdating, focus on correct edit field after redraw
         this.mepGrid.dxGrid.instance.saveEditData().then(() => {
@@ -399,6 +452,21 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
       // Re-open the editor after the content is ready if necessary
       this.resetFocusedEditCell();
     }
+  }
+
+  private newRowHasNegativeValue(data: Partial<CloseoutQuote>): boolean {
+    const validatedFields = [
+      this.columnDefinitions.cost.dataField,
+      this.columnDefinitions.costAdjPercent.dataField,
+      this.columnDefinitions.costAdjAmount.dataField,
+      this.columnDefinitions.tax.dataField,
+      this.columnDefinitions.overhead.dataField,
+      this.columnDefinitions.markup.dataField,
+    ];
+    return validatedFields.some((field) => {
+      const value = data[field as keyof CloseoutQuote];
+      return typeof value === 'number' && value < 0;
+    });
   }
 
   private resetFocusedEditCell() {

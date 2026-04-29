@@ -8,3 +8,8 @@ export const selectShowSpinner = createSelector(
   selectCompanySetupState,
   (state: CompanySetupState) => state.showSpinner
 );
+
+export const selectImportCompleted = createSelector(
+  selectCompanySetupState,
+  (state: CompanySetupState) => state.importCompleted
+);

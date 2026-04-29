@@ -124,16 +124,9 @@ export class QuantityTakeoffGridsNewRowManagementService {
     this.removeNewRowPendingAnnotationCellData();
     this.sharedGraphicalTakeoffApi.cancelRun(true);
 
-    if (this.annotationGroups.length > 0) {
-      this.annotationsApi.discardPendingAnnotationGroups(this.annotationGroups.map((group) => group.id));
-      this.annotationsApi.persistGroups({
-        groupsToSave: this.annotationGroups,
-        groupIdsToDelete: [],
-      } as AnnotationGroupPersistenceData);
-
-      // Clear the annotation groups after persisting
-      this.annotationGroups = [];
-    }
+    // Clear local annotation groups array
+    // Note: Pending annotation groups remain in state until API confirms save success 
+    this.annotationGroups = [];
 
     this.newRowGridInstance.saveEditData();
   }

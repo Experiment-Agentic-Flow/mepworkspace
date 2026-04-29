@@ -8,22 +8,28 @@
   "targets": {
     "build": {
       "executor": "@angular-devkit/build-angular:application",
-      "outputs": [
-        "{options.outputPath}"
-      ],
+      "outputs": ["{options.outputPath}"],
       "options": {
         "outputPath": "dist/apps/fabui-design",
         "index": "apps/fabui-design/src/index.html",
         "browser": "apps/fabui-design/src/main.ts",
-        "polyfills": [
-          "zone.js"
-        ],
+        "polyfills": ["zone.js"],
         "tsConfig": "apps/fabui-design/tsconfig.app.json",
         "inlineStyleLanguage": "scss",
         "assets": [
           {
             "glob": "**/*",
             "input": "apps/fabui-design/public"
+          },
+          {
+            "glob": "**/*",
+            "input": "node_modules/@trimble-oss/modus-icons/dist/modus-outlined/fonts",
+            "output": "/assets/modus-icons/outlined"
+          },
+          {
+            "glob": "**/*",
+            "input": "node_modules/@trimble-oss/modus-icons/dist/modus-solid/fonts",
+            "output": "/assets/modus-icons/solid"
           },
           {
             "glob": "*.*",
@@ -87,20 +93,16 @@
           }
         ],
         "styles": [
+          "apps/fabui-design/src/modus-icons-font-faces.scss",
           "node_modules/devextreme/dist/css/dx.common.css",
           "node_modules/@fortawesome/fontawesome-free/css/all.min.css",
           "node_modules/@ng-select/ng-select/themes/default.theme.css",
           "node_modules/@trimble-oss/moduswebcomponents/modus-wc-styles.css",
-          "node_modules/@trimble-oss/moduswebcomponents/modus-icons.css",
           "apps/fabui-design/src/styles.scss"
         ],
-        "scripts": [
-          "node_modules/@iconfu/svg-inject/dist/svg-inject.min.js"
-        ],
+        "scripts": ["node_modules/@iconfu/svg-inject/dist/svg-inject.min.js"],
         "stylePreprocessorOptions": {
-          "includePaths": [
-            "apps/fabui-design/src/styles"
-          ]
+          "includePaths": ["apps/fabui-design/src/styles"]
         },
         "allowedCommonJsDependencies": [
           "lodash",
@@ -154,6 +156,11 @@
     },
     "serve": {
       "executor": "@angular-devkit/build-angular:dev-server",
+      "options": {
+        "prebundle": {
+          "exclude": ["@trimble-oss/moduswebcomponents", "@trimble-oss/moduswebcomponents-angular"]
+        }
+      },
       "configurations": {
         "prod": {
           "buildTarget": "fabui-design:build:prod"
@@ -165,7 +172,8 @@
           "buildTarget": "fabui-design:build:dev"
         },
         "local": {
-          "buildTarget": "fabui-design:build:local"
+          "buildTarget": "fabui-design:build:local",
+          "port": 4201
         }
       },
       "defaultConfiguration": "local",
@@ -187,36 +195,22 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "polyfills": [
-          "zone.js",
-          "zone.js/testing"
-        ],
+        "polyfills": ["zone.js", "zone.js/testing"],
         "tsConfig": "apps/fabui-design/tsconfig.spec.json",
         "jestConfig": "apps/fabui-design/jest.config.ts",
-        "styles": [
-          "apps/fabui-design/src/styles.scss"
-        ],
+        "styles": ["apps/fabui-design/src/styles.scss"],
         "scripts": [],
-        "assets": [
-          "apps/fabui-design/src/assets"
-        ],
+        "assets": ["apps/fabui-design/src/assets"],
         "stylePreprocessorOptions": {
-          "includePaths": [
-            "apps/fabui-design/src/styles"
-          ]
+          "includePaths": ["apps/fabui-design/src/styles"]
         }
       },
-      "outputs": [
-        "{workspaceRoot}/testreports/fabui-design"
-      ]
+      "outputs": ["{workspaceRoot}/testreports/fabui-design"]
     },
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "apps/fabui-design/**/*.ts",
-          "apps/fabui-design/**/*.html"
-        ]
+        "lintFilePatterns": ["apps/fabui-design/**/*.ts", "apps/fabui-design/**/*.html"]
       }
     }
   }

@@ -8,9 +8,9 @@ import * as ModelsAction from './models.actions';
 import * as ModelsOrchestratorActions from './models-orchestrator/models-orchestrator.actions';
 import {
   AddModelDetails,
+  AddModelVersionDetails,
   Model3D,
   PropertyType,
-  Template,
   Update3DModelRequest,
 } from '@hcworkspace/livecount/models/model';
 
@@ -33,18 +33,21 @@ describe('ModelsFacade', () => {
         {
           id: 'modelID',
           estimateId: '',
-          connectFileId: '',
-          name: '3D Model File Name',
-          thumbnailPath: '',
-          createdDate: '',
           status: '',
           groupingDefinition: [],
           selectedItemTypes: [],
           activeProperties: [],
           customerId: 'CustomerId',
-          projectId: 'ProjectId',
-          versionId: '1',
-          isModelConverted: false,
+          activeVersion: {
+            connectFileId: '',
+            connectVersionId: '1',
+            name: '3D Model File Name',
+            thumbnailPath: '',
+            uploadedAt: '',
+            versionNumber: 1,
+            isModelConverted: false,
+          },
+          versions: [],
         },
       ];
       const storeMock = TestBed.inject(MockStore);
@@ -99,10 +102,10 @@ describe('ModelsFacade', () => {
       const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
       const subject = TestBed.inject(ModelsFacade);
 
-      subject.loadModels('estimateId', true);
+      subject.loadModels('estimateId', true, true);
 
       const action = dispatchSpy.mock.calls[0][0];
-      expect(action).toEqual(ModelsAction.loadModels({ estimateId: 'estimateId', includeFileDownloadURL: true }));
+      expect(action).toEqual(ModelsAction.loadModels({ estimateId: 'estimateId', includeFileDownloadURL: true, checkNewVersionAvailability: true }));
     });
   });
 
@@ -119,8 +122,8 @@ describe('ModelsFacade', () => {
         estimateId: '1',
         thumbnailPath: '',
         customerId: '1',
-        projectId: '1',
         connectFileId: '1',
+        versionId: '1',
         selectedItemTypes: ['other', 'beam', 'column'],
         groupingDefinition: ['Class,Tekla Common'],
         activeProperties: [],
@@ -128,6 +131,25 @@ describe('ModelsFacade', () => {
       subject.addModel(model);
       const action = dispatchSpy.mock.calls[0][0];
       expect(action).toEqual(ModelsAction.addModel({ model }));
+    });
+  });
+
+  describe('addModelVersion', () => {
+    it('should dispatch an addModelVersion action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
+      const subject = TestBed.inject(ModelsFacade);
+      const details: AddModelVersionDetails = {
+        modelId: 'existing-model-id',
+        connectFileId: 'new-connect-file-id',
+        versionId: 'new-version-id',
+        name: 'updated_model.rvt',
+        thumbnailPath: 'data:image/png;base64,abc123',
+      };
+
+      subject.addModelVersion(details);
+      const action = dispatchSpy.mock.calls[0][0];
+      expect(action).toEqual(ModelsAction.addModelVersion({ details }));
     });
   });
 
@@ -142,12 +164,12 @@ describe('ModelsFacade', () => {
     });
   });
 
-  describe('CancelAddModel', () => {
+  describe('cancelAddModel', () => {
     it('should dispatch a disconnectHubConnection action', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
       const subject = TestBed.inject(ModelsFacade);
-      subject.CancelAddModel();
+      subject.cancelAddModel();
       const action = dispatchSpy.mock.calls[0][0];
       expect(action).toEqual(ModelsOrchestratorActions.disconnectHubConnection());
     });
@@ -166,8 +188,8 @@ describe('ModelsFacade', () => {
         estimateId: '1',
         thumbnailPath: '',
         customerId: '1',
-        projectId: '1',
         connectFileId: '1',
+        versionId: '1',
         selectedItemTypes: ['other', 'beam', 'column'],
         groupingDefinition: ['Class,Tekla Common'],
         activeProperties: [],
@@ -189,22 +211,25 @@ describe('ModelsFacade', () => {
       let model: Model3D = {
         id: 'modelID',
         estimateId: '',
-        connectFileId: '',
-        name: '3D Model File Name',
-        thumbnailPath: '',
-        createdDate: '',
         status: '',
         groupingDefinition: [],
         selectedItemTypes: [],
         activeProperties: [],
         customerId: 'CustomerId',
-        projectId: 'ProjectId',
-        versionId: '1',
-        isModelConverted: false,
+        activeVersion: {
+          connectFileId: '',
+          connectVersionId: '1',
+          name: '3D Model File Name',
+          thumbnailPath: '',
+          uploadedAt: '',
+          versionNumber: 1,
+          isModelConverted: false,
+        },
+        versions: [],
       };
-      subject.selectedModel(model.connectFileId);
+      subject.selectedModel(model.activeVersion.connectFileId);
       const action = dispatchSpy.mock.calls[0][0];
-      expect(action).toEqual(ModelsAction.selectedModel({ connectFileId: model.connectFileId }));
+      expect(action).toEqual(ModelsAction.selectedModel({ connectFileId: model.activeVersion.connectFileId }));
     });
   });
 
@@ -220,21 +245,6 @@ describe('ModelsFacade', () => {
     });
   });
 
-  describe('model3DProperties$', () => {
-    it('should fetch the model3DProperties from state', () => {
-      const expectedModelProperties = [
-        { id: 'Class,Tekla Common', name: 'Class', setName: 'Tekla Common', type: PropertyType.StringValue },
-        { id: 'Weight,Tekla Quantity', name: 'Weight', setName: 'Tekla Quantity', type: PropertyType.IntValue },
-      ];
-      const storeMock = TestBed.inject(MockStore);
-      storeMock.overrideSelector(ModelsSelector.ModelsQuery.getModel3DProperties, expectedModelProperties);
-      const subject = TestBed.inject(ModelsFacade);
-      let actualModelProperties;
-      subject.model3DProperties$.subscribe((properties) => (actualModelProperties = properties));
-
-      expect(actualModelProperties).toEqual(expectedModelProperties);
-    });
-  });
   describe('resetModel3DTakeoffItemsAdded', () => {
     it('should dispatch a resetModel3DTakeoffItemsAdded action', () => {
       const storeMock = TestBed.inject(MockStore);
@@ -243,176 +253,6 @@ describe('ModelsFacade', () => {
       subject.resetModel3DTakeoffItemsAdded();
       const action = dispatchSpy.mock.calls[0][0];
       expect(action).toEqual(ModelsAction.resetModel3DTakeoffItemsAdded());
-    });
-  });
-
-  describe('saveTemplate', () => {
-    it('should dispatch a saveTemplate action', () => {
-      const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
-      const subject = TestBed.inject(ModelsFacade);
-      const template: Template = {
-        id: 'templateId',
-        name: 'templateName',
-        itemTypes: ['wall'],
-        modelProperties: [
-          'Assembly Code,Identity Data',
-          'NetSurfaceArea,Trimble Connect Quantity Data',
-          'NetVolume,Trimble Connect Quantity Data',
-        ],
-        quantityMappings: [
-          {
-            quantityName: 'Net Volume' as any,
-            mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
-          },
-          {
-            quantityName: 'Bottom Surface Area',
-            mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
-          },
-        ],
-        groupProperties: ['Assembly Code,Identity Data'],
-      };
-      subject.saveTemplate(template);
-      const action = dispatchSpy.mock.calls[0][0];
-      expect(action).toEqual(ModelsAction.saveTemplate({ template }));
-    });
-  });
-
-  describe('deleteTemplate', () => {
-    it('should dispatch a deleteTemplate action', () => {
-      const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
-      const subject = TestBed.inject(ModelsFacade);
-      const template = {
-        id: 'templateId',
-      } as Template;
-
-      subject.deleteTemplate(template);
-
-      const action = dispatchSpy.mock.calls[0][0];
-      expect(action).toEqual(ModelsAction.deleteTemplate({ template }));
-    });
-  });
-
-  describe('updateTemplate', () => {
-    it('should dispatch a updateTemplate action', () => {
-      const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
-      const subject = TestBed.inject(ModelsFacade);
-      const template: Template = {
-        id: 'templateId',
-        name: 'templateName',
-        itemTypes: ['wall'],
-        modelProperties: [
-          'Assembly Code,Identity Data',
-          'NetSurfaceArea,Trimble Connect Quantity Data',
-          'NetVolume,Trimble Connect Quantity Data',
-        ],
-        quantityMappings: [
-          {
-            quantityName: 'Net Volume' as any,
-            mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
-          },
-          {
-            quantityName: 'Bottom Surface Area',
-            mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
-          },
-        ],
-        groupProperties: ['Assembly Code,Identity Data'],
-      };
-      subject.updateTemplate(template);
-      const action = dispatchSpy.mock.calls[0][0];
-      expect(action).toEqual(ModelsAction.updateTemplate({ template }));
-    });
-  });
-
-  describe('getAllTemplates', () => {
-    it('should dispatch a getAllTemplates action', () => {
-      const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
-      const subject = TestBed.inject(ModelsFacade);
-
-      subject.getAllTemplates();
-      const action = dispatchSpy.mock.calls[0][0];
-      expect(action).toEqual(ModelsAction.getAllTemplates());
-    });
-  });
-
-  describe('templateSaveResponse$', () => {
-    it('should emit true for success in addition to the template', (done) => {
-      const subject = TestBed.inject(ModelsFacade);
-      const template = { id: 'success' } as Template;
-
-      subject.templateSaveResponse$.subscribe((value) => {
-        expect(value).toEqual({ template, isSuccess: true });
-        done();
-      });
-
-      actions$.next(ModelsAction.saveTemplateSuccess({ template }));
-    });
-
-    it('should emit false for failure in addition to the template', (done) => {
-      const subject = TestBed.inject(ModelsFacade);
-      const template = { id: 'success' } as Template;
-
-      subject.templateSaveResponse$.subscribe((value) => {
-        expect(value).toEqual({ template, isSuccess: false });
-        done();
-      });
-
-      actions$.next(ModelsAction.saveTemplateFailure({ template }));
-    });
-  });
-
-  describe('templateDeleteResponse$', () => {
-    it('should emit true for success in addition to the template', (done) => {
-      const subject = TestBed.inject(ModelsFacade);
-      const template = { id: 'success' } as Template;
-
-      subject.templateDeleteResponse$.pipe().subscribe((value) => {
-        expect(value).toEqual({ template, isSuccess: true });
-        done();
-      });
-
-      actions$.next(ModelsAction.deleteTemplateSuccess({ template }));
-    });
-
-    it('should emit false for failure in addition to the template', (done) => {
-      const subject = TestBed.inject(ModelsFacade);
-      const template = { id: 'failure' } as Template;
-
-      subject.templateDeleteResponse$.pipe().subscribe((value) => {
-        expect(value).toEqual({ template, isSuccess: false });
-        done();
-      });
-
-      actions$.next(ModelsAction.deleteTemplateFailure({ template }));
-    });
-  });
-
-  describe('templateSaveChangesResponse$', () => {
-    it('should emit true for success in addition to the template', (done) => {
-      const subject = TestBed.inject(ModelsFacade);
-      const template = { id: 'success' } as Template;
-
-      subject.templateUpdateResponse$.pipe().subscribe((value) => {
-        expect(value).toEqual({ template, isSuccess: true });
-        done();
-      });
-
-      actions$.next(ModelsAction.updateTemplateSuccess({ template }));
-    });
-
-    it('should emit false for failure in addition to the template', (done) => {
-      const subject = TestBed.inject(ModelsFacade);
-      const template = { id: 'failure' } as Template;
-
-      subject.templateUpdateResponse$.pipe().subscribe((value) => {
-        expect(value).toEqual({ template, isSuccess: false });
-        done();
-      });
-
-      actions$.next(ModelsAction.updateTemplateFailure({ template }));
     });
   });
 
@@ -466,17 +306,36 @@ describe('ModelsFacade', () => {
     });
   });
 
-  describe('updateJobModelFileDownloadUrl', () => {
-    it('should dispatch a updateJobModelFileDownloadUrl action', () => {
+   describe('updateVersionField', () => {
+    it('should dispatch a updateModelVersionField action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
+      const subject = TestBed.inject(ModelsFacade);
+
+      const request = {
+        modelId: '1',
+        fieldName: 'name',
+        updatedValue: 'Updated Model Name',
+        versionNumber: 1,
+      };
+
+      subject.updateModelVersionField(request);
+
+      const action = dispatchSpy.mock.calls[0][0];
+      expect(action).toEqual(ModelsAction.updateModelVersionField({ request }));
+    });
+  });
+
+  describe('handleModelConversionSuccess', () => {
+    it('should dispatch a handleModelConversionSuccess action', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
       const subject = TestBed.inject(ModelsFacade);
       const jobModelId = 'jobModelId';
-      const downloadUrl = 'https://download.url.com/file';
 
-      subject.updateJobModelFileDownloadUrl(jobModelId, downloadUrl);
+      subject.handleModelConversionSuccess(jobModelId);
       const action = dispatchSpy.mock.calls[0][0];
-      expect(action).toEqual(ModelsAction.updateJobModelFileDownloadUrl({ jobModelId, downloadUrl }));
+      expect(action).toEqual(ModelsAction.handleModelConversionSuccess({ jobModelId }));
     });
   });
 

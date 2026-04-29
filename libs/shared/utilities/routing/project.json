@@ -15,7 +15,8 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/shared/utilities/routing/jest.config.ts"
+        "jestConfig": "libs/shared/utilities/routing/jest.config.ts",
+        "tsConfig": "libs/shared/utilities/routing/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-utilities-routing"]
     },

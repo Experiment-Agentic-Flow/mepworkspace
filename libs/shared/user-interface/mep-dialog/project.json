@@ -23,7 +23,8 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/shared/user-interface/mep-dialog/jest.config.ts"
+        "jestConfig": "libs/shared/user-interface/mep-dialog/jest.config.ts",
+        "tsConfig": "libs/shared/user-interface/mep-dialog/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-user-interface-mep-dialog"]
     }

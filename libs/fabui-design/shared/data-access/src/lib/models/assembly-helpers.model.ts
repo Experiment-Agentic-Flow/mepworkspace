@@ -71,10 +71,7 @@ export class FabItemHelper {
    * Get path from node to root as array of names
    */
   static getPath(node: IFabItem | undefined): string[] {
-    if (
-      node &&
-      (node.fabItemType === 'assembly' || node.fabItemType === 'category')
-    ) {
+    if (node && (node.fabItemType === 'assembly' || node.fabItemType === 'category')) {
       const parentPath = this.getPath(node.parent);
       parentPath.push(node.name);
       return parentPath;
@@ -122,17 +119,12 @@ export class FabItemHelper {
   /**
    * Get all nodes including children (flattened)
    */
-  static getNodeWithChildren(
-    node: IFabItem | undefined,
-    sorted = false
-  ): IFabItem[] {
+  static getNodeWithChildren(node: IFabItem | undefined, sorted = false): IFabItem[] {
     const result: IFabItem[] = [];
     if (node) {
       result.push(node);
       if (node.children) {
-        const children = sorted
-          ? this.getSortedNodes(node.children)
-          : node.children;
+        const children = sorted ? this.getSortedNodes(node.children) : node.children;
         for (const child of children) {
           result.push(...this.getNodeWithChildren(child, sorted));
         }
@@ -145,18 +137,14 @@ export class FabItemHelper {
    * Get all assemblies under a node
    */
   static getAssemblies(node: IFabItem | undefined, sorted = false): IFabItem[] {
-    return this.getNodeWithChildren(node, sorted).filter(
-      (n) => n.fabItemType === 'assembly'
-    );
+    return this.getNodeWithChildren(node, sorted).filter((n) => n.fabItemType === 'assembly');
   }
 
   /**
    * Get all work packages under a node
    */
   static getWorkPackages(node: IFabItem | undefined): IFabItem[] {
-    return this.getNodeWithChildren(node).filter(
-      (n) => n.fabItemType === 'wp'
-    );
+    return this.getNodeWithChildren(node).filter((n) => n.fabItemType === 'wp');
   }
 
   /**
@@ -280,11 +268,7 @@ export class FabItemHelper {
   /**
    * Clone a FabItem (deep for children)
    */
-  static cloneFabItem(x: {
-    item: IFabItem;
-    parent?: IFabItem;
-    withChildren: boolean;
-  }): IFabItem {
+  static cloneFabItem(x: { item: IFabItem; parent?: IFabItem; withChildren: boolean }): IFabItem {
     const clone: IFabItem = {
       fabItemType: x.item.fabItemType,
       id: x.item.id,
@@ -323,9 +307,7 @@ export class FabItemHelper {
       clone.itemIds = [...(x.item.itemIds || [])];
     }
     if (Object.prototype.hasOwnProperty.call(x.item, 'fabDataAssembly')) {
-      clone.fabDataAssembly = x.item.fabDataAssembly
-        ? { ...x.item.fabDataAssembly }
-        : undefined;
+      clone.fabDataAssembly = x.item.fabDataAssembly ? { ...x.item.fabDataAssembly } : undefined;
     }
     if (x.withChildren && Object.prototype.hasOwnProperty.call(x.item, 'children')) {
       clone.children = this.cloneFabItems({
@@ -340,11 +322,7 @@ export class FabItemHelper {
   /**
    * Clone array of FabItems
    */
-  static cloneFabItems(x: {
-    items: IFabItem[];
-    parent?: IFabItem;
-    withChildren: boolean;
-  }): IFabItem[] {
+  static cloneFabItems(x: { items: IFabItem[]; parent?: IFabItem; withChildren: boolean }): IFabItem[] {
     return x.items.map((item) =>
       this.cloneFabItem({
         item,
@@ -420,4 +398,3 @@ export class FabItemHelper {
     }
   }
 }
-

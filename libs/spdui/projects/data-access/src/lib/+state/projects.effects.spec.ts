@@ -1,13 +1,14 @@
 import { TestBed } from '@angular/core/testing';
-import { SelectedProject } from '@hcworkspace/spdui/projects/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { ProfilesService, ProjectsActions, ProjectsService } from '@hcworkspace/shared/platform/projects/data-access';
-import { SaveProjectConfig } from '@hcworkspace/shared/platform/projects/model';
+import { ProjectResponse, SaveProjectConfig } from '@hcworkspace/shared/platform/projects/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { SelectedProject } from '@hcworkspace/spdui/projects/model';
 import { TranslocoService } from '@jsverse/transloco';
+import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockService } from 'ng-mocks';
 import { of, ReplaySubject, throwError } from 'rxjs';
-import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { SharedProjectsDesktopUiProjectsEffects } from './projects.effects';
 import { SharedProjectsDesktopUiProjectsFacade } from './projects.facade';
 
@@ -15,9 +16,14 @@ describe('ProjectsEffects', () => {
   let actions$: ReplaySubject<any>;
   let effects: SharedProjectsDesktopUiProjectsEffects;
 
+  let projectsService: ProjectsService;
+
   beforeEach(() => {
+    projectsService = MockService(ProjectsService);
+    spyOnAllFunctions(projectsService);
+
     const translocoServiceStub: TranslocoService = {
-      translate: () => { },
+      translate: () => {},
       config: {
         availableLangs: ['en-GB', 'en-US'],
         defaultLang: 'en-US',
@@ -25,17 +31,20 @@ describe('ProjectsEffects', () => {
       },
       langChanges$: of(),
     } as any;
+
     const SharedProjectsDesktopUiProjectsFacadeStub = {
       connectLicenseId$: of('LIC_123456'),
       selectedProjectEvent$: of({ event: 'OnTest', projectId: 'PRJ_123456' }),
-      setSelectedProjectEvent(selectedProject: SelectedProject) { },
+      setSelectedProjectEvent(selectedProject: SelectedProject) {},
     } as any;
+
     actions$ = new ReplaySubject(1);
+
     TestBed.configureTestingModule({
       imports: [],
       providers: [
         SharedProjectsDesktopUiProjectsEffects,
-        { provide: ProjectsService, useFactory: () => MockService(ProjectsService) },
+        { provide: ProjectsService, useValue: projectsService },
         { provide: ProfilesService, useFactory: () => MockService(ProfilesService) },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: ToastService, useFactory: () => MockService(ToastService) },
@@ -55,9 +64,8 @@ describe('ProjectsEffects', () => {
 
   describe('createProject$', () => {
     it('should call createProject() method and dispatch createProjectSuccess action with the created project when service responds', () => {
-      const service = TestBed.inject(ProjectsService);
-      const projectCreated = { id: '123456', name: 'Project 1' };
-      jest.spyOn(service, 'createProject').mockReturnValue(of(projectCreated));
+      const projectCreated = { id: '123456', name: 'Project 1' } as ProjectResponse;
+      jest.spyOn(projectsService, 'createProject').mockReturnValue(of(projectCreated));
 
       let result;
       effects.createProject$.subscribe((action) => (result = action));
@@ -70,15 +78,14 @@ describe('ProjectsEffects', () => {
       actions$.next(ProjectsActions.createProject(saveConfig));
 
       //Assert
-      expect(service.createProject).toHaveBeenCalledTimes(1);
-      expect(result).toEqual(ProjectsActions.createProjectSuccess(<any>projectCreated));
+      expect(projectsService.createProject).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(ProjectsActions.createProjectSuccess({ ...projectCreated, currentUserRole: 'ADMIN' }));
     });
 
     it('should call createProject() method and send a message through the web-browser-bridge containing the newly created projectId', () => {
-      const service = TestBed.inject(ProjectsService);
       const messageService = TestBed.inject(DotNetRequestMessageService);
-      const projectCreated = { id: '123456', name: 'Project 1' };
-      jest.spyOn(service, 'createProject').mockReturnValue(of(projectCreated));
+      const projectCreated = { id: '123456', name: 'Project 1' } as ProjectResponse;
+      jest.spyOn(projectsService, 'createProject').mockReturnValue(of(projectCreated));
       const sendSpy = jest.spyOn(messageService, 'sendRequest');
       let result;
       effects.createProject$.subscribe((action) => (result = action));
@@ -95,9 +102,8 @@ describe('ProjectsEffects', () => {
     });
 
     it('should call createProject() method and set currentUserRole to ADMIN', () => {
-      const service = TestBed.inject(ProjectsService);
-      const projectCreated = { id: '123456', name: 'Project 1' };
-      jest.spyOn(service, 'createProject').mockReturnValue(of(projectCreated));
+      const projectCreated = { id: '123456', name: 'Project 1' } as ProjectResponse;
+      jest.spyOn(projectsService, 'createProject').mockReturnValue(of(projectCreated));
       let result;
       effects.createProject$.subscribe((action) => (result = action));
       const saveConfig: SaveProjectConfig = {
@@ -109,15 +115,14 @@ describe('ProjectsEffects', () => {
       actions$.next(ProjectsActions.createProject(saveConfig));
 
       //Assert
-      expect(service.createProject).toHaveBeenCalledTimes(1);
+      expect(projectsService.createProject).toHaveBeenCalledTimes(1);
       expect(result.payload.currentUserRole).toEqual('ADMIN');
     });
 
     it('should call addUsersToProject on the service if the project has users and dispatch createProjectSuccess action with the created project when service responds', () => {
-      const service = TestBed.inject(ProjectsService);
-      const projectCreated = { id: '123456', name: 'Project 1' };
-      jest.spyOn(service, 'createProject').mockReturnValue(of(projectCreated));
-      jest.spyOn(service, 'addUsersToProject').mockReturnValue(of('user created'));
+      const projectCreated = { id: '123456', name: 'Project 1' } as ProjectResponse;
+      jest.spyOn(projectsService, 'createProject').mockReturnValue(of(projectCreated));
+      jest.spyOn(projectsService, 'addUsersToProject').mockReturnValue(of('user created'));
       let result;
       effects.createProject$.subscribe((action) => (result = action));
       const saveConfig: SaveProjectConfig = {
@@ -132,23 +137,21 @@ describe('ProjectsEffects', () => {
       actions$.next(ProjectsActions.createProject(saveConfig));
 
       //Assert
-      expect(service.createProject).toHaveBeenCalledTimes(1);
-      expect(service.addUsersToProject).toHaveBeenCalledTimes(2);
-      expect(result).toEqual(ProjectsActions.createProjectSuccess(<any>projectCreated));
+      expect(projectsService.createProject).toHaveBeenCalledTimes(1);
+      expect(projectsService.addUsersToProject).toHaveBeenCalledTimes(2);
+      expect(result).toEqual(ProjectsActions.createProjectSuccess({ ...projectCreated, currentUserRole: 'ADMIN' }));
     });
 
     it('should show a toast error for 5 seconds with the user if the user failed to be invited to the project and error to the console but still return project created success', () => {
-      const service = TestBed.inject(ProjectsService);
-      const projectCreated = { id: '123456', name: 'Project 1' };
-      jest.spyOn(service, 'createProject').mockReturnValue(of(projectCreated));
-      jest.spyOn(service, 'addUsersToProject').mockReturnValue(throwError('error'));
+      const projectCreated = { id: '123456', name: 'Project 1' } as ProjectResponse;
+      jest.spyOn(projectsService, 'createProject').mockReturnValue(of(projectCreated));
+      jest.spyOn(projectsService, 'addUsersToProject').mockReturnValue(throwError('error'));
 
       const toastService = TestBed.inject(ToastService);
       jest.spyOn(toastService, 'error');
 
       const translocoService = TestBed.inject(TranslocoService);
-      jest.spyOn(translocoService, 'translate')
-        .mockReturnValue('Failed to invite people to project: ');
+      jest.spyOn(translocoService, 'translate').mockReturnValue('Failed to invite people to project: ');
 
       let result;
       effects.createProject$.subscribe((action) => (result = action));
@@ -161,9 +164,9 @@ describe('ProjectsEffects', () => {
       actions$.next(ProjectsActions.createProject(saveConfig));
 
       //Assert
-      expect(service.createProject).toHaveBeenCalledTimes(1);
-      expect(service.addUsersToProject).toHaveBeenCalledTimes(1);
-      expect(result).toEqual(ProjectsActions.createProjectSuccess(<any>projectCreated));
+      expect(projectsService.createProject).toHaveBeenCalledTimes(1);
+      expect(projectsService.addUsersToProject).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(ProjectsActions.createProjectSuccess({ ...projectCreated, currentUserRole: 'ADMIN' }));
       expect(toastService.error).toHaveBeenCalledWith(
         'Failed to invite people to project: lumbergh@innitech.com',
         '',
@@ -172,8 +175,7 @@ describe('ProjectsEffects', () => {
     });
 
     it('should dispatch createProjectError action when error is thrown from service', () => {
-      const service = TestBed.inject(ProjectsService);
-      jest.spyOn(service, 'createProject').mockReturnValue(throwError('error'));
+      jest.spyOn(projectsService, 'createProject').mockReturnValue(throwError('error'));
       let result;
       effects.createProject$.subscribe((action) => (result = action));
       const saveConfig: SaveProjectConfig = {
@@ -185,15 +187,13 @@ describe('ProjectsEffects', () => {
       actions$.next(ProjectsActions.createProject(saveConfig));
 
       //Assert
-      expect(service.createProject).toHaveBeenCalledTimes(1);
+      expect(projectsService.createProject).toHaveBeenCalledTimes(1);
       expect(result).toEqual(ProjectsActions.createProjectError());
     });
 
     it('should send OnError message when error is thrown from service', () => {
-      const service = TestBed.inject(ProjectsService);
       const messageHandler = TestBed.inject(DotNetRequestMessageService);
-      const projectsData = [{ name: 'Project 1' }];
-      jest.spyOn(service, 'createProject').mockReturnValue(throwError({ message: 'error' }));
+      jest.spyOn(projectsService, 'createProject').mockReturnValue(throwError({ message: 'error' }));
       const onErrorSpy = jest.spyOn(messageHandler, 'sendRequest');
       let result;
       effects.createProject$.subscribe((action) => (result = action));
@@ -206,16 +206,15 @@ describe('ProjectsEffects', () => {
       actions$.next(ProjectsActions.createProject(saveConfig));
 
       //Assert
-      expect(service.createProject).toHaveBeenCalledTimes(1);
+      expect(projectsService.createProject).toHaveBeenCalledTimes(1);
       expect(onErrorSpy).toHaveBeenCalledWith('OnError', ['error']);
     });
   });
 
   describe('editProject$', () => {
     it('should call editProject() method and dispatch editProjectSuccess action with the edited project when service responds', () => {
-      const service = TestBed.inject(ProjectsService);
-      const projectCreated = { id: '123456', name: 'Project 1' };
-      jest.spyOn(service, 'editProject').mockReturnValue(of(projectCreated));
+      const projectCreated = { id: '123456', name: 'Project 1' } as ProjectResponse;
+      jest.spyOn(projectsService, 'editProject').mockReturnValue(of(projectCreated));
       let result;
       effects.editProject$.subscribe((action) => (result = action));
       const saveConfig: SaveProjectConfig = {
@@ -228,14 +227,13 @@ describe('ProjectsEffects', () => {
       actions$.next(ProjectsActions.editProject(saveConfig));
 
       //Assert
-      expect(service.editProject).toHaveBeenCalledTimes(1);
+      expect(projectsService.editProject).toHaveBeenCalledTimes(1);
       expect(result).toEqual(ProjectsActions.editProjectSuccess(<any>projectCreated));
     });
 
     it('should set the currentUserRole after the service has returned the saved project ', () => {
-      const service = TestBed.inject(ProjectsService);
-      const projectCreated = { id: '123456', name: 'Project 1' };
-      jest.spyOn(service, 'editProject').mockReturnValue(of(projectCreated));
+      const projectCreated = { id: '123456', name: 'Project 1' } as ProjectResponse;
+      jest.spyOn(projectsService, 'editProject').mockReturnValue(of(projectCreated));
       let result;
       effects.editProject$.subscribe((action) => (result = action));
       const saveConfig: SaveProjectConfig = {
@@ -250,15 +248,14 @@ describe('ProjectsEffects', () => {
       actions$.next(ProjectsActions.editProject(saveConfig));
 
       //Assert
-      expect(service.editProject).toHaveBeenCalledTimes(1);
+      expect(projectsService.editProject).toHaveBeenCalledTimes(1);
       expect(result).toEqual(ProjectsActions.editProjectSuccess(<any>expectedResult));
     });
 
     it('should call addUsersToProject on the service if the project has users to add and dispatch editProjectSuccess action with the edited project when service responds', () => {
-      const service = TestBed.inject(ProjectsService);
-      const projectEdited = { id: '123456', name: 'Project 1' };
-      jest.spyOn(service, 'editProject').mockReturnValue(of(projectEdited));
-      jest.spyOn(service, 'addUsersToProject').mockReturnValue(of({ id: 'asdf' }));
+      const projectEdited = { id: '123456', name: 'Project 1' } as ProjectResponse;
+      jest.spyOn(projectsService, 'editProject').mockReturnValue(of(projectEdited));
+      jest.spyOn(projectsService, 'addUsersToProject').mockReturnValue(of({ id: 'asdf' }));
       let result;
       effects.editProject$.subscribe((action) => (result = action));
       const saveConfig: SaveProjectConfig = {
@@ -274,23 +271,21 @@ describe('ProjectsEffects', () => {
       actions$.next(ProjectsActions.editProject(saveConfig));
 
       //Assert
-      expect(service.editProject).toHaveBeenCalledTimes(1);
-      expect(service.addUsersToProject).toHaveBeenCalledTimes(2);
+      expect(projectsService.editProject).toHaveBeenCalledTimes(1);
+      expect(projectsService.addUsersToProject).toHaveBeenCalledTimes(2);
       expect(result).toEqual(ProjectsActions.editProjectSuccess(<any>projectEdited));
     });
 
     it('should show a toast error message with failed user info if adding users failed AND return project edited success', () => {
-      const service = TestBed.inject(ProjectsService);
-      const projectEdited = { id: '123456', name: 'Project 1' };
-      jest.spyOn(service, 'editProject').mockReturnValue(of(projectEdited));
-      jest.spyOn(service, 'addUsersToProject').mockReturnValue(throwError('error'));
+      const projectEdited = { id: '123456', name: 'Project 1' } as ProjectResponse;
+      jest.spyOn(projectsService, 'editProject').mockReturnValue(of(projectEdited));
+      jest.spyOn(projectsService, 'addUsersToProject').mockReturnValue(throwError('error'));
 
       const toastService = TestBed.inject(ToastService);
       jest.spyOn(toastService, 'error');
 
       const translocoService = TestBed.inject(TranslocoService);
-      jest.spyOn(translocoService, 'translate')
-        .mockReturnValue('Failed to invite people to project: ');
+      jest.spyOn(translocoService, 'translate').mockReturnValue('Failed to invite people to project: ');
 
       let result;
       effects.editProject$.subscribe((action) => (result = action));
@@ -308,18 +303,21 @@ describe('ProjectsEffects', () => {
       actions$.next(ProjectsActions.editProject(saveConfig));
 
       //Assert
-      expect(service.editProject).toHaveBeenCalledTimes(1);
-      expect(service.addUsersToProject).toHaveBeenCalledTimes(2);
+      expect(projectsService.editProject).toHaveBeenCalledTimes(1);
+      expect(projectsService.addUsersToProject).toHaveBeenCalledTimes(2);
       expect(result).toEqual(ProjectsActions.editProjectSuccess(<any>projectEdited));
       expect(toastService.error).toHaveBeenCalledWith('', '', 5000, expectedErrors);
     });
 
     it('should show a toast error message with combined error messages with user info if adding users failed AND removing users failed AND return project edited success', () => {
-      const service = TestBed.inject(ProjectsService);
-      const projectEdited = { id: '123456', name: 'Project 1' };
-      const editProjectSpy = jest.spyOn(service, 'editProject').mockReturnValue(of(projectEdited));
-      const addUsersToProjectSpy = jest.spyOn(service, 'addUsersToProject').mockReturnValue(throwError('error'));
-      const removeUserFromProjectSpy = jest.spyOn(service, 'removeUserFromProject').mockReturnValue(throwError('error'));
+      const projectEdited = { id: '123456', name: 'Project 1' } as ProjectResponse;
+      const editProjectSpy = jest.spyOn(projectsService, 'editProject').mockReturnValue(of(projectEdited));
+      const addUsersToProjectSpy = jest
+        .spyOn(projectsService, 'addUsersToProject')
+        .mockReturnValue(throwError('error'));
+      const removeUserFromProjectSpy = jest
+        .spyOn(projectsService, 'removeUserFromProject')
+        .mockReturnValue(throwError('error'));
 
       const toastService = TestBed.inject(ToastService);
       jest.spyOn(toastService, 'error');
@@ -359,10 +357,9 @@ describe('ProjectsEffects', () => {
     });
 
     it('should dispatch editProjectError action when error is thrown from service and not make calls to add or remove users', () => {
-      const service = TestBed.inject(ProjectsService);
-      const editProjectSpy = jest.spyOn(service, 'editProject').mockReturnValue(throwError('error'));
-      const addUsersToProjectSpy = jest.spyOn(service, 'addUsersToProject').mockReturnValue(of({ id: 'asdf' }));
-      const removeUserFromProjectSpy = jest.spyOn(service, 'removeUserFromProject').mockReturnValue(of(null));
+      const editProjectSpy = jest.spyOn(projectsService, 'editProject').mockReturnValue(throwError('error'));
+      const addUsersToProjectSpy = jest.spyOn(projectsService, 'addUsersToProject').mockReturnValue(of({ id: 'asdf' }));
+      const removeUserFromProjectSpy = jest.spyOn(projectsService, 'removeUserFromProject').mockReturnValue(of(null));
 
       let result;
       effects.editProject$.subscribe((action) => (result = action));
@@ -383,11 +380,10 @@ describe('ProjectsEffects', () => {
     });
 
     it('should send OnError message when error is thrown from service', () => {
-      const service = TestBed.inject(ProjectsService);
       const messageHandler = TestBed.inject(DotNetRequestMessageService);
-      jest.spyOn(service, 'editProject').mockReturnValue(throwError({ message: 'error' }));
-      jest.spyOn(service, 'addUsersToProject').mockReturnValue(of({ id: 'asdf' }));
-      jest.spyOn(service, 'addUsersToProject').mockReturnValue(of(null));
+      jest.spyOn(projectsService, 'editProject').mockReturnValue(throwError({ message: 'error' }));
+      jest.spyOn(projectsService, 'addUsersToProject').mockReturnValue(of({ id: 'asdf' }));
+      jest.spyOn(projectsService, 'addUsersToProject').mockReturnValue(of(null));
       const onErrorSpy = jest.spyOn(messageHandler, 'sendRequest');
 
       let result;

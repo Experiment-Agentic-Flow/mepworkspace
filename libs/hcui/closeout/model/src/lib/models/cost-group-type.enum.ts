@@ -1,0 +1,7 @@
+export enum CostGroupType {
+  IndirectLabor = 'IndirectLabor',
+  Overhead = 'Overhead',
+  Prelims = 'Prelims',
+  Quotes = 'Quotes',
+  SubContractor = 'Subcontractor',
+}

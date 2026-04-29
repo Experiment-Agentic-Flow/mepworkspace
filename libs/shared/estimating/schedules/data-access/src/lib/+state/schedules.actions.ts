@@ -71,8 +71,8 @@ export const createAiDesignationsFailed = createAction(
   props<{ correlationId: string, description: string, errorMessage: string }>()
 );
 
-export const createAiDesignationCancelled = createAction(
-  '[AI Designations] Create AI Designation Cancelled',
+export const deleteScannedSchedule = createAction(
+  '[AI Designations] Delete Scanned Schedule',
   props<{ drawingId: string; itemId: string }>()
 );
 
@@ -99,4 +99,8 @@ export const loadSchedulesFailed = createAction(
 
 export const createSchedulesComplete = createAction(
   '[AI Designations] Create Schedules Complete'
+);
+
+export const cancelAllScannedSchedules = createAction(
+  '[AI Designations] Cancel All Scanned Schedules',
 );

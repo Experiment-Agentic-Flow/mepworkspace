@@ -1,0 +1,33 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+
+.step-row {
+  font-weight: $font_weight_semi_bold;
+  line-height: 24px;
+  font-size: $font-size-14;
+
+  &.notstarted {
+    color: $col_neutral_gray_6;
+  }
+
+  &.processing,
+  &.inprogress {
+    color: $col_trimble_brand_blue_dark;
+  }
+
+  &.completed {
+    color: $col_green_dark;
+  }
+
+  &.failed {
+    color: $col_red_dark;
+  }
+
+  &.terminated {
+    color: $col_neutral_gray_6;
+  }
+
+  &.warning {
+    color: $col_yellow_dark;
+  }
+}

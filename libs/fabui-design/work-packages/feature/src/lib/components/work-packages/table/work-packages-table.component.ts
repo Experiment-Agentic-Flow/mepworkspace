@@ -1,25 +1,35 @@
 import {
+  AfterViewInit,
+  ChangeDetectionStrategy,
   Component,
-  Input,
-  Output,
-  EventEmitter,
+  DestroyRef,
+  ElementRef,
+  inject,
+  input,
+  output,
   ViewChild,
-  signal,
+  computed,
+  NgZone,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DxDataGridModule, DxDataGridComponent } from 'devextreme-angular';
 import {
   WorkPackage,
   WorkPackageStatus,
-  STATUS_CONFIG,
+  ShopStructureService,
 } from '@hcworkspace/fabui-design/work-packages/data-access';
-import { Project, Workshop } from '@hcworkspace/fabui-design/work-packages/data-access';
-import { WorkPackageStatusCellComponent } from './cells/work-package-status-cell.component';
+import { Project, Workshop, WorkArea } from '@hcworkspace/fabui-design/work-packages/data-access';
+import {
+  ModusWcIconComponent,
+  ModusWcButtonComponent,
+  ModusWcBadgeComponent,
+} from '@hcworkspace/fabui-design/ui-components';
 import { WorkPackageProjectCellComponent } from './cells/work-package-project-cell.component';
 import { WorkPackageProgressCellComponent } from './cells/work-package-progress-cell.component';
 import { WorkPackageMaterialsCellComponent } from './cells/work-package-materials-cell.component';
 import { WorkPackageTagsCellComponent } from './cells/work-package-tags-cell.component';
 import { WorkPackageWorkshopsCellComponent } from './cells/work-package-workshops-cell.component';
+import { WorkPackageWorkAreasCellComponent } from './cells/work-package-work-areas-cell.component';
 
 @Component({
   selector: 'fabui-work-packages-table',
@@ -27,72 +37,174 @@ import { WorkPackageWorkshopsCellComponent } from './cells/work-package-workshop
   imports: [
     CommonModule,
     DxDataGridModule,
-    WorkPackageStatusCellComponent,
+    ModusWcIconComponent,
+    ModusWcButtonComponent,
+    ModusWcBadgeComponent,
     WorkPackageProjectCellComponent,
     WorkPackageProgressCellComponent,
     WorkPackageMaterialsCellComponent,
     WorkPackageTagsCellComponent,
     WorkPackageWorkshopsCellComponent,
+    WorkPackageWorkAreasCellComponent,
   ],
   templateUrl: './work-packages-table.component.html',
   styleUrls: ['./work-packages-table.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class WorkPackagesTableComponent {
+export class WorkPackagesTableComponent implements AfterViewInit {
+  private shopStructure = inject(ShopStructureService);
+  private elRef = inject(ElementRef);
+  private ngZone = inject(NgZone);
+  private destroyRef = inject(DestroyRef);
+
   @ViewChild('dataGrid', { static: false }) dataGrid!: DxDataGridComponent;
 
-  @Input() workPackages: WorkPackage[] = [];
-  @Input() projects: Project[] = [];
-  @Input() workshops: Workshop[] = [];
-  @Input() selectedIds: Set<string> = new Set();
-  @Input() currentPage = 1;
-  @Input() pageSize = 25;
-  @Input() totalCount = 0;
+  // Data inputs
+  readonly workPackages = input<WorkPackage[]>([]);
+  readonly projects = input<Project[]>([]);
+  readonly workshops = input<Workshop[]>([]);
+  readonly workAreas = input<WorkArea[]>(this.shopStructure.allWorkAreas());
+  readonly selectedIds = input<Set<string>>(new Set());
+  readonly currentPage = input(1);
+  readonly pageSize = input(25);
+  readonly totalCount = input(0);
 
-  @Output() selectionChange = new EventEmitter<Set<string>>();
-  @Output() statusChange = new EventEmitter<{ id: string; status: WorkPackageStatus }>();
-  @Output() priorityChange = new EventEmitter<{ id: string; priority: number }>();
-  @Output() workshopChange = new EventEmitter<{ id: string; workshopSlug: string }>();
-  @Output() pageChange = new EventEmitter<number>();
-  @Output() pageSizeChange = new EventEmitter<number>();
+  // Display inputs
+  readonly loading = input<boolean>(false);
+  readonly loadingMore = input<boolean>(false);
+  readonly hideProjectColumn = input<boolean>(false);
+
+  // Outputs matching the Modus table API
+  readonly selectionChange = output<Set<string>>();
+  readonly statusChange = output<{ id: string; status: WorkPackageStatus }>();
+  readonly priorityChange = output<{ id: string; priority: number }>();
+  readonly workshopChange = output<{ id: string; workshopSlug: string }>();
+  readonly pageChange = output<number>();
+  readonly pageSizeChange = output<number>();
+  readonly rowClick = output<WorkPackage>();
+  readonly editClick = output<WorkPackage>();
+  readonly deleteClick = output<WorkPackage>();
+  readonly createClick = output<void>();
 
   readonly pageSizes = [25, 50, 100];
-  readonly statusOptions = Object.entries(STATUS_CONFIG).map(([value, config]) => ({
-    value,
-    label: config.label,
-  }));
+  readonly skeletonRows = Array.from({ length: 10 }, (_, i) => i);
 
-  // Track which row is being edited
-  editingRowId = signal<string | null>(null);
+  // Bump version when column defs/layout change or saved state becomes corrupt (e.g. 0-width scroll pane).
+  readonly gridStorageKey = computed(() =>
+    this.hideProjectColumn() ? 'wp-grid-project-v5' : 'wp-grid-master-v5'
+  );
+
+  // Highlighted row for scroll-to animation
+  private highlightedWpId: string | null = null;
+  private highlightTimer: ReturnType<typeof setTimeout> | null = null;
+
+  // Project lookup map for fast access
+  private projectsMap = computed(() => {
+    const map = new Map<string, Project>();
+    for (const p of this.projects()) {
+      map.set(p.id, p);
+    }
+    return map;
+  });
+
+  ngAfterViewInit(): void {
+    this.ngZone.runOutsideAngular(() => {
+      setTimeout(() => this.setupHeaderHorizontalScroll(), 500);
+    });
+  }
+
+  /**
+   * Forwards horizontal wheel events from the header area to the grid's
+   * scrollable content so users can scroll sideways while hovering the header.
+   */
+  private setupHeaderHorizontalScroll(): void {
+    const host = this.elRef.nativeElement as HTMLElement;
+    const header = host.querySelector('.dx-datagrid-headers') as HTMLElement;
+    const scrollable = host.querySelector('.dx-datagrid-rowsview .dx-scrollable-container') as HTMLElement;
+    if (!header || !scrollable) return;
+
+    const onWheel = (e: WheelEvent) => {
+      const delta = e.deltaX || e.deltaY;
+      if (delta !== 0) {
+        scrollable.scrollLeft += delta;
+        e.preventDefault();
+      }
+    };
+
+    header.addEventListener('wheel', onWheel, { passive: false });
+    this.destroyRef.onDestroy(() => header.removeEventListener('wheel', onWheel));
+  }
 
   getProject(projectId: string): Project | undefined {
-    return this.projects.find((p) => p.id === projectId);
+    return this.projectsMap().get(projectId);
+  }
+
+  getProjectColor(projectId: string): string {
+    return this.getProject(projectId)?.color || '#6b7280';
   }
 
   getWorkshop(slug: string): Workshop | undefined {
-    return this.workshops.find((w) => w.slug === slug);
+    return this.workshops().find((w) => w.slug === slug);
   }
 
+  getStatusBadgeColor(status: WorkPackageStatus): string {
+    switch (status) {
+      case 'Complete':
+        return 'success';
+      case 'In Progress':
+        return 'primary';
+      case 'Ready':
+        return 'tertiary';
+      case 'At Risk':
+        return 'warning';
+      case 'Hold':
+        return 'danger';
+      case 'Draft':
+      default:
+        return 'secondary';
+    }
+  }
+
+  // DX event handlers
   onSelectionChanged(e: { selectedRowKeys: string[] }): void {
     this.selectionChange.emit(new Set(e.selectedRowKeys));
   }
 
-  onStatusCellClick(workPackage: WorkPackage): void {
-    this.editingRowId.set(workPackage.id);
-  }
-
-  onStatusSelect(workPackage: WorkPackage, status: WorkPackageStatus): void {
-    this.editingRowId.set(null);
-    if (workPackage.status !== status) {
-      this.statusChange.emit({ id: workPackage.id, status });
+  onRowClicked(e: { data?: WorkPackage; event?: Event }): void {
+    const target = e.event?.target as HTMLElement | undefined;
+    if (target?.closest('.dx-command-select') || target?.closest('.dx-select-checkbox')) {
+      return;
+    }
+    if (e.data) {
+      this.rowClick.emit(e.data);
     }
   }
 
+  onEditClick(wp: WorkPackage): void {
+    this.editClick.emit(wp);
+  }
+
+  onDeleteClick(wp: WorkPackage): void {
+    this.deleteClick.emit(wp);
+  }
+
+  onCreateClick(): void {
+    this.createClick.emit();
+  }
+
   onPageIndexChange(pageIndex: number): void {
-    this.pageChange.emit(pageIndex + 1); // Convert to 1-based
+    this.pageChange.emit(pageIndex + 1);
   }
 
   onPageSizeChange(size: number): void {
     this.pageSizeChange.emit(size);
+  }
+
+  // Row prepared handler for highlight animation
+  onRowPrepared(e: { rowType?: string; data?: WorkPackage; rowElement?: HTMLElement }): void {
+    if (e.rowType === 'data' && e.data && e.data.id === this.highlightedWpId && e.rowElement) {
+      e.rowElement.classList.add('highlight-new');
+    }
   }
 
   formatDate(date: Date | string | undefined): string {
@@ -105,5 +217,32 @@ export class WorkPackagesTableComponent {
     if (!dueDate) return false;
     const d = typeof dueDate === 'string' ? new Date(dueDate) : dueDate;
     return d < new Date();
+  }
+
+  /**
+   * Scrolls the grid to a specific work package row and briefly highlights it.
+   */
+  scrollToWorkPackage(wpId: string): void {
+    if (this.highlightTimer) {
+      clearTimeout(this.highlightTimer);
+    }
+
+    this.highlightedWpId = wpId;
+
+    if (this.dataGrid?.instance) {
+      this.dataGrid.instance.navigateToRow(wpId);
+    }
+
+    this.highlightTimer = setTimeout(() => {
+      this.highlightedWpId = null;
+      this.highlightTimer = null;
+    }, 2500);
+  }
+
+  /**
+   * Opens the DX built-in column chooser.
+   */
+  showColumnChooser(): void {
+    this.dataGrid?.instance?.showColumnChooser();
   }
 }

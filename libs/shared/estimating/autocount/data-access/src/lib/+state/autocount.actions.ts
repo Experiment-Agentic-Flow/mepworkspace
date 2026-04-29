@@ -2,7 +2,11 @@ import {
   AIDetectionStatus,
   AiDrawing,
   AiScheduleItem,
+  AISymbol,
+  AISymbolsPatch,
+  AutocountAICategory,
   Count,
+  CreateAISymbolsRequest,
   MatchSelection,
   PatternSearchArea,
   PendingMissedSymbolsData,
@@ -15,7 +19,6 @@ import {
   SearchTemplate,
   SecondarySearchArea,
   SubSearchPatch,
-  UpdateSubSearchModel,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { createAction, props } from '@ngrx/store';
 import { AddMatchesRequest } from '../services/autocount.service';
@@ -35,13 +38,6 @@ export const drawSecondarySearch = createAction(
 export const defineSecondarySearch = createAction('[Autocount] Define Secondary Search', (area: PatternSearchArea) => ({
   area,
 }));
-
-export const defineAISymbolRequest = createAction(
-  '[Autocount] Define AI Symbol Request',
-  (area: PatternSearchArea) => ({ area })
-);
-
-export const drawAISymbolRequest = createAction('[Autocount] Draw AI Symbol Request');
 
 export const defineRepeatSearch = createAction('[Autocount] Define Repeat Search');
 export const editSearch = createAction('[Autocount] Edit Search');
@@ -236,7 +232,8 @@ export const runAIForSelectedDrawings = createAction(
 
 export const runAIForSelectedDrawingsV2 = createAction(
   '[AutoCount] Run AI For Selected Drawings v2',
-  (payload: { estimateId: string; drawingsUrls: AiDrawing[]; categories: string[], scheduleItems: AiScheduleItem[] }) => payload
+  (payload: { estimateId: string; drawingsUrls: AiDrawing[]; categories: string[]; scheduleItems: AiScheduleItem[] }) =>
+    payload
 );
 
 export const runAIForSelectedDrawingsSuccess = createAction(
@@ -261,5 +258,62 @@ export const loadDoneAIDetectionsForEstimateSuccess = createAction(
 
 export const loadDoneAIDetectionsForEstimateFailure = createAction(
   '[AutoCount] Load Done AI Detections For Estimate Failure',
+  (payload: { error: any }) => payload
+);
+
+export const createAISymbols = createAction(
+  '[AutoCount] Create AI Symbols',
+  (payload: { createAISymbolsRequest: CreateAISymbolsRequest }) => payload
+);
+export const createAISymbolsSuccess = createAction('[AutoCount] Create AI Symbols Success');
+
+export const createAISymbolsFailure = createAction(
+  '[AutoCount] Create AI Symbols Failure',
+  (payload: { error: any }) => payload
+);
+
+export const loadAISymbols = createAction('[AutoCount] Load AI Symbols');
+export const loadAISymbolsSuccess = createAction(
+  '[AutoCount] Load AI Symbols Success',
+  (payload: { aiSymbols: AISymbol[] }) => payload
+);
+export const loadAISymbolsFailure = createAction(
+  '[AutoCount] Load AI Symbols Failure',
+  (payload: { error: any }) => payload
+);
+
+export const loadAISymbolCategories = createAction('[AutoCount] Load AI Symbol Categories');
+export const loadAISymbolCategoriesSuccess = createAction(
+  '[AutoCount] Load AI Symbol Categories Success',
+  (payload: { aiSymbolCategories: AutocountAICategory[] }) => payload
+);
+export const loadAISymbolCategoriesFailure = createAction(
+  '[AutoCount] Load AI Symbol Categories Failure',
+  (payload: { error: any }) => payload
+);
+
+export const deleteAISymbols = createAction(
+  '[AutoCount] Delete AI Symbols',
+  (payload: { symbolIds: string[] }) => payload
+);
+export const deleteAISymbolsSuccess = createAction(
+  '[AutoCount] Delete AI Symbols Success',
+  (payload: { symbolIds: string[] }) => payload
+);
+export const deleteAISymbolsFailure = createAction(
+  '[AutoCount] Delete AI Symbols Failure',
+  (payload: { error: any }) => payload
+);
+
+export const patchAISymbols = createAction(
+  '[AutoCount] Patch AI Symbols',
+  (payload: { aiSymbolsPatch: AISymbolsPatch }) => payload
+);
+export const patchAISymbolsSuccess = createAction(
+  '[AutoCount] Patch AI Symbols Success',
+  (payload: { updatedAISymbols: AISymbol[] }) => payload
+);
+export const patchAISymbolsFailure = createAction(
+  '[AutoCount] Patch AI Symbols Failure',
   (payload: { error: any }) => payload
 );

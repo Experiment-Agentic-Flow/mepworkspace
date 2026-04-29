@@ -71,12 +71,12 @@
     "QuoteRequest": "",
     "Length": "10.00",
     "Price": "1,279.62",
-    "DiscountMultiplier": "0.533",
-    "NetPrice": "681.97",
+    "DiscountMultiplier": "1.000",
+    "NetPrice": "1,279.62",
     "Labor": "11.200",
     "PriceUnit": "1,000",
     "LaborUnit": "1,000",
-    "TotalPrice": "6.82",
+    "TotalPrice": "12.80",
     "TotalLabor": "0.112"
   },
   // 4
@@ -415,7 +415,7 @@
   {
     // Summary Edit Item details for NetPrice
     // USElec Trade Service
-    "ItemType": "",
+    "ItemType": "Diecast Aluminum Device Box",
     "CatalogNumber": "TP7102",
     "ItemDescription": "Device Box 2-Gang 5-Hub 2@Top+2@Bottom+Back - Diecast Aluminum Gray",
     "Size": "2\" D x 1/2\"",
@@ -440,7 +440,7 @@
   {
     //Summary Edit Item details for DiscountMultiplier
     // USElec Trade Service
-    "ItemType": "",
+    "ItemType": "Diecast Aluminum Device Box",
     "CatalogNumber": "TP7102",
     "ItemDescription": "Device Box 2-Gang 5-Hub 2@Top+2@Bottom+Back - Diecast Aluminum Gray",
     "Size": "2\" D x 1/2\"",
@@ -463,7 +463,7 @@
   {
     // Summary Edit Item details for Labor
     // USElec Trade Service
-    "ItemType": "",
+    "ItemType": "Diecast Aluminum Device Box",
     "CatalogNumber": "TP7102",
     "ItemDescription": "Device Box 2-Gang 5-Hub 2@Top+2@Bottom+Back - Diecast Aluminum Gray",
     "Size": "2\" D x 1/2\"",
@@ -901,21 +901,21 @@
   // 62
   // *********************** Count based Luckins Item after Supplier Priced in the DEV Environment ***********************
   {
-    "ItemType": "Consumer Unit Components",
-    "CatalogNumber": "IKL1",
+    "ItemType": "Accessories",
+    "CatalogNumber": "VZ313",
     "ItemDescription": "Lock, c/w 2 Keys",
     "Size": "No Size",
     "Manufacturer": "Hager Ltd - Energy Distribution",
     "Supplier": "UK Test Distributor 1",
     "QuoteRequest": "",
     "Count": "10.00",
-    "Price": "20.07",
+    "Price": "11.66",
     "DiscountMultiplier": "1.000",
-    "NetPrice": "20.07",
+    "NetPrice": "11.66",
     "Labor": "0.000",
     "PriceUnit": "1",
     "LaborUnit": "1",
-    "TotalPrice": "200.70",
+    "TotalPrice": "116.58",
     "TotalLabor": "0.000",
     "Notification": "Net Price set by Supplier Pricing"
   },

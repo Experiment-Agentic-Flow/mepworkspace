@@ -10,7 +10,8 @@
       "executor": "@nx/jest:jest",
       "outputs": ["{workspaceRoot}/testreports/shared-utilities-sorting"],
       "options": {
-        "jestConfig": "libs/shared/utilities/sorting/jest.config.ts"
+        "jestConfig": "libs/shared/utilities/sorting/jest.config.ts",
+        "tsConfig": "libs/shared/utilities/sorting/tsconfig.spec.json"
       }
     }
   }

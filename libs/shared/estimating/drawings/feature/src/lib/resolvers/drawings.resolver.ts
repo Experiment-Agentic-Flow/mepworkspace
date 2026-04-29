@@ -19,7 +19,7 @@ export const drawingsResolver: ResolveFn<boolean> = () => {
     autocountApi.loadDoneAIDetectionsForEstimate(estimateId);
   });
 
-  const currentNav: Navigation | null = router.getCurrentNavigation();
+  const currentNav: Navigation | null = router.currentNavigation();
   const waitForResolver = currentNav?.extras?.state?.waitForResolver ?? false;
 
   if (!waitForResolver) {

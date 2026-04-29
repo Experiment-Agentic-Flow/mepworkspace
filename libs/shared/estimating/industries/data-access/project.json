@@ -4,19 +4,20 @@
   "projectType": "library",
   "sourceRoot": "libs/shared/estimating/industries/data-access/src",
   "prefix": "mep",
-  "targets": {
-    "test": {
-      "executor": "@nx/jest:jest",
-      "options": {
-        "jestConfig": "libs/shared/estimating/industries/data-access/jest.config.ts"
-      },
-      "outputs": ["{workspaceRoot}/testreports/shared-estimating-industries-data-access"]
-    }
-  },
+  "tags": ["scope:estimating", "type:data-access"],
   "generators": {
     "@schematics/angular:component": {
       "style": "scss"
     }
   },
-  "tags": ["scope:estimating", "type:data-access"]
+  "targets": {
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "libs/shared/estimating/industries/data-access/jest.config.ts",
+        "tsConfig": "libs/shared/estimating/industries/data-access/tsconfig.spec.json"
+      },
+      "outputs": ["{workspaceRoot}/testreports/shared-estimating-industries-data-access"]
+    }
+  }
 }

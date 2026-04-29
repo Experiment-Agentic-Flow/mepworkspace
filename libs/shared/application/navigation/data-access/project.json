@@ -17,14 +17,16 @@
         "lintFilePatterns": [
           "libs/shared/application/navigation/data-access/**/*.ts",
           "libs/shared/application/navigation/data-access/**/*.html"
-        ]
+        ],
+        "tsConfig": "libs/shared/application/navigation/data-access/tsconfig.spec.json"
       }
     },
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
         "jestConfig": "libs/shared/application/navigation/data-access/jest.config.ts",
-        "passWithNoTests": true
+        "passWithNoTests": true,
+        "tsConfig": "libs/shared/application/navigation/data-access/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-application-navigation-data-access"],
       "configurations": {

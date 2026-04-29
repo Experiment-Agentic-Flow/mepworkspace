@@ -5,7 +5,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { LinkEstimateWithoutProjectComponent } from '@hcworkspace/shared/estimating/estimates/feature';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
-import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { NO_PROJECT, Project } from '@hcworkspace/shared/platform/projects/model';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject, firstValueFrom, of } from 'rxjs';
@@ -70,7 +70,7 @@ describe('AttachmentsComponent', () => {
         { provide: AuthenticateApi, useValue: authenticateApi },
         { provide: ProjectsApi, useValue: projectsApi },
         { provide: EstimatesApi, useValue: estimatesApiStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -161,7 +161,7 @@ describe('AttachmentsComponent', () => {
         name: undefined,
         rootId: undefined,
         access: 'NO_ACCESS',
-      } as ProjectResponse;
+      } as Project;
       projectsApi.selectedProject$ = of(connectProject);
       trimbleWorkspaceAPI.embed.initFileExplorer = jest.fn().mockRejectedValue(false);
 
@@ -174,7 +174,7 @@ describe('AttachmentsComponent', () => {
     });
 
     it('should retry connection on failure if connectProject is a project with access', async () => {
-      const connectProject = { id: 'idProject', name: '', rootId: '', access: 'FULL_ACCESS' } as ProjectResponse;
+      const connectProject = { id: 'idProject', name: '', rootId: '', access: 'FULL_ACCESS' } as Project;
       projectsApi.selectedProject$ = of(connectProject);
       trimbleWorkspaceAPI.embed.initFileExplorer = jest.fn().mockRejectedValue(false);
 
@@ -264,7 +264,7 @@ describe('AttachmentsComponent', () => {
     });
 
     it('should update value after selecting or creating a project and initialize file explorer', async () => {
-      const connectProject$ = new BehaviorSubject({ id: NO_PROJECT, name: '', rootId: '' } as ProjectResponse);
+      const connectProject$ = new BehaviorSubject({ id: NO_PROJECT, name: '', rootId: '' } as Project);
       projectsApi.selectedProject$ = connectProject$;
 
       const selectedEstimate$ = new BehaviorSubject({
@@ -284,7 +284,7 @@ describe('AttachmentsComponent', () => {
         id: 'connectProjectId',
         name: 'connectProjectName',
         rootId: 'connectProjectRootId',
-      } as ProjectResponse);
+      } as Project);
       selectedEstimate$.next({
         id: 'id',
         name: 'name',

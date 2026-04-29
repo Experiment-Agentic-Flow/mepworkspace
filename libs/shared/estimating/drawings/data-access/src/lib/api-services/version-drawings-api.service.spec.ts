@@ -73,4 +73,28 @@ describe('VersionDrawingsApiService', () => {
       );
     });
   });
+
+  describe('createVersionDrawingHub()', () => {
+    it('should call createVersionDrawingHub on the version drawings facade when called with an estimateId', () => {
+      const versionDrawingFacade = TestBed.inject(VersionDrawingsFacade);
+      jest.spyOn(versionDrawingFacade, 'createVersionDrawingHub').mockImplementation();
+
+      const subject = TestBed.inject(VersionDrawingsApiService);
+      subject.createVersionDrawingHub('estimate-123');
+
+      expect(versionDrawingFacade.createVersionDrawingHub).toHaveBeenCalledWith('estimate-123');
+    });
+  });
+
+  describe('disconnectVersionDrawingHub()', () => {
+    it('should call disconnectVersionDrawingHub on the version drawings facade when called with an estimateId', () => {
+      const versionDrawingFacade = TestBed.inject(VersionDrawingsFacade);
+      jest.spyOn(versionDrawingFacade, 'disconnectVersionDrawingHub').mockImplementation();
+
+      const subject = TestBed.inject(VersionDrawingsApiService);
+      subject.disconnectVersionDrawingHub('estimate-123');
+
+      expect(versionDrawingFacade.disconnectVersionDrawingHub).toHaveBeenCalledWith('estimate-123');
+    });
+  });
 });

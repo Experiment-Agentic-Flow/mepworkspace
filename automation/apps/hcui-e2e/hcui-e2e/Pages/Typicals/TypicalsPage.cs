@@ -43,7 +43,7 @@ namespace hcui_e2e.Pages.Typicals
     private By _byWbsTagQuantity = By.CssSelector("[data-test-field=\"quantity\"]");
     private By _byWbsGrid = By.Id("typicalWbsGrid");
     public By _byQuantityInputBox = By.CssSelector(".dx-bordered-bottom-view .dx-texteditor-input");
-    public By _byExistingTypicals = By.CssSelector(".dx-list-items .typicalItem");
+    public By _byExistingTypicals = By.CssSelector(".dx-list-items");
     public By _byEditTypicalIcon = By.Id("editAssemblyDesignationOrTypical");
     private By _byItemsGrid = By.Id("typicalItemsGrid");
     private By _byScrollBar = By.CssSelector("#typicalItemsGrid .dx-scrollable-scrollbar.dx-widget.dx-scrollbar-horizontal.dx-scrollbar-hoverable .dx-scrollable-scroll-content");

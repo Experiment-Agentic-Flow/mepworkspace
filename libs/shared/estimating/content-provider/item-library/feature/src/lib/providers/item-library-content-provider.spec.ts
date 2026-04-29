@@ -90,7 +90,7 @@ describe('Item Library Content Provider', () => {
           item = content;
 
           expect(item).toEqual({
-            priceOrigin: PriceOrigin.CompanyDefined,
+            priceOrigin: PriceOrigin.CompanyPriced,
             catalog: Catalog.ItemLibrary,
             catalogNumber: 'catalog-number',
             itemDescription: 'item-description',
@@ -148,7 +148,7 @@ describe('Item Library Content Provider', () => {
           item = content;
 
           expect(item).toEqual({
-            priceOrigin: PriceOrigin.CompanyDefined,
+            priceOrigin: PriceOrigin.CompanyPriced,
             catalog: Catalog.ItemLibrary,
             catalogNumber: 'catalog-number',
             itemDescription: 'item-description',
@@ -218,7 +218,7 @@ describe('Item Library Content Provider', () => {
             item = content;
 
             expect(item).toEqual({
-              priceOrigin: PriceOrigin.CompanyDefined,
+              priceOrigin: PriceOrigin.CompanyPriced,
               catalog: Catalog.ItemLibrary,
               catalogNumber: 'catalog-number',
               itemDescription: 'item-description',
@@ -279,7 +279,7 @@ describe('Item Library Content Provider', () => {
           item = content;
 
           expect(item).toEqual({
-            priceOrigin: PriceOrigin.CompanyDefined,
+            priceOrigin: PriceOrigin.CompanyPriced,
             catalog: Catalog.ItemLibrary,
             catalogNumber: 'catalog-number',
             itemDescription: 'item-description',
@@ -332,7 +332,7 @@ describe('Item Library Content Provider', () => {
           item = content;
 
           expect(item).toEqual({
-            priceOrigin: PriceOrigin.CompanyDefined,
+            priceOrigin: PriceOrigin.CompanyPriced,
             catalog: Catalog.ItemLibrary,
             catalogNumber: 'catalog-number',
             itemDescription: 'item-description',

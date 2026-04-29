@@ -1,4 +1,4 @@
-import { Component, input, output, signal, computed, OnInit, effect } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output, signal, computed, OnInit, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   ModusWcButtonComponent,
@@ -9,7 +9,8 @@ import {
   ModusWcChipComponent,
   ModusWcInputLabelComponent,
 } from '@hcworkspace/fabui-design/ui-components';
-import { DomainType, IFabItem } from '@hcworkspace/fabui-design/shared/data-access';
+import { extractModusValue } from '@hcworkspace/fabui-design/shared/util';
+import { DomainType, IFabItem, AssemblyPreview } from '@hcworkspace/fabui-design/shared/data-access';
 
 export interface AssemblyFormData {
   name: string;
@@ -33,6 +34,7 @@ export interface AssemblyFormData {
   ],
   templateUrl: './assembly-form.component.html',
   styleUrl: './assembly-form.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AssemblyFormComponent implements OnInit {
   // Inputs
@@ -41,9 +43,9 @@ export class AssemblyFormComponent implements OnInit {
   readonly loosePartToWpMap = input<Record<string, string>>({});
   readonly workPackages = input<IFabItem[]>([]);
   readonly allAssemblies = input<IFabItem[]>([]);
-  readonly nextColor = input<string>('#0063a3');
   readonly loading = input<boolean>(false);
   readonly suggestedName = input<string>('');
+  readonly preview = input<AssemblyPreview | null>(null);
   /** When set, the form is in edit mode — pre-populates and uses "Save" instead of "Create" */
   readonly editingAssembly = input<IFabItem | null>(null);
 
@@ -52,8 +54,25 @@ export class AssemblyFormComponent implements OnInit {
   readonly cancelRequested = output<void>();
   readonly formChanged = output<AssemblyFormData>();
 
-  // Form state signals (replacing FormGroup for simplicity)
-  readonly selectedDomain = signal<DomainType>(DomainType.Pipe);
+  // Form state signals
+  /** Domain auto-detected from the majority domain of the preview's parts */
+  readonly detectedDomain = computed(() => {
+    const p = this.preview();
+    if (!p?.parts?.length) return DomainType.Pipe;
+    const counts = new Map<DomainType, number>();
+    for (const part of p.parts) {
+      counts.set(part.domain, (counts.get(part.domain) || 0) + 1);
+    }
+    let best = DomainType.Pipe;
+    let max = 0;
+    for (const [domain, count] of counts) {
+      if (count > max) {
+        max = count;
+        best = domain;
+      }
+    }
+    return best;
+  });
   readonly selectedWorkPackageId = signal<string>('');
   readonly selectedColor = signal<string | null>(null);
 
@@ -79,18 +98,37 @@ export class AssemblyFormComponent implements OnInit {
     return `${p}-${n}`;
   });
 
-  readonly isFormValid = computed(
-    () => this.prefix().trim().length > 0 && this.numberSuffix().trim().length > 0 && this.numberValue() >= 1 && this.canCreate()
-  );
+  private readonly MAX_NAME_LENGTH = 100;
 
-  /** Resolved color for display: editing assembly's color in edit mode, nextColor in create mode */
-  readonly effectiveColor = computed(() => {
-    const editing = this.editingAssembly();
-    if (editing?.assemblyColor) {
-      return editing.assemblyColor;
+  /** Validation error for the assembled name, or null if valid */
+  readonly nameValidationError = computed<string | null>(() => {
+    const name = this.assembledName();
+    if (!name) return null;
+
+    if (name.length > this.MAX_NAME_LENGTH) {
+      return `Assembly name is too long (max ${this.MAX_NAME_LENGTH} characters)`;
     }
-    return this.nextColor();
+
+    const lowerName = name.toLowerCase();
+    const editingId = this.editingAssembly()?.id;
+    const duplicate = this.allAssemblies().find(
+      (a) => a.name.toLowerCase() === lowerName && a.id !== editingId
+    );
+    if (duplicate) {
+      return `An assembly named "${duplicate.name}" already exists`;
+    }
+
+    return null;
   });
+
+  readonly isFormValid = computed(
+    () =>
+      this.prefix().trim().length > 0 &&
+      this.numberSuffix().trim().length > 0 &&
+      this.numberValue() >= 1 &&
+      this.canCreate() &&
+      this.nameValidationError() === null
+  );
 
   /** Extract unique prefixes from existing assembly names (everything before the last dash) */
   readonly existingPrefixes = computed(() => {
@@ -117,9 +155,7 @@ export class AssemblyFormComponent implements OnInit {
   });
 
   /** Whether the WP was auto-assigned (not manually picked by user) */
-  readonly isAutoAssignedWp = computed(() =>
-    !this.userSetWorkPackage && this.selectedWorkPackageId() !== ''
-  );
+  readonly isAutoAssignedWp = computed(() => !this.userSetWorkPackage && this.selectedWorkPackageId() !== '');
 
   /** Options array for the work package modus-wc-select */
   readonly workPackageOptions = computed(() => {
@@ -131,13 +167,6 @@ export class AssemblyFormComponent implements OnInit {
     }
     return opts;
   });
-
-  // Domain options
-  readonly domainOptions = [
-    { value: DomainType.Pipe, label: 'Piping' },
-    { value: DomainType.Duct, label: 'Ductwork' },
-    { value: DomainType.Electrical, label: 'Electrical' },
-  ];
 
   /** Tracks whether the user manually picked a WP — don't override their choice */
   private userSetWorkPackage = false;
@@ -254,16 +283,14 @@ export class AssemblyFormComponent implements OnInit {
   // PREFIX HANDLERS (modus-wc-autocomplete)
   // ============================================
 
-  onPrefixInputChange(event: any): void {
-    // inputChange from modus-wc-autocomplete: extract current text value
-    const value = event?.detail?.target?.value ?? event?.target?.value ?? '';
+  onPrefixInputChange(event: CustomEvent<string> | Event): void {
+    const value = extractModusValue(event);
     this.prefix.set(value);
     this.userSetNumber = false; // reset so auto-increment kicks in
   }
 
-  onPrefixItemSelect(event: any): void {
-    // itemSelect from modus-wc-autocomplete: { label, value, ... }
-    const item = event?.detail ?? event;
+  onPrefixItemSelect(event: CustomEvent<{ value?: string; label?: string }>): void {
+    const item = event.detail;
     const value = item?.value ?? item?.label ?? '';
     this.prefix.set(value);
     this.userSetNumber = false; // trigger auto-increment for this prefix
@@ -273,8 +300,8 @@ export class AssemblyFormComponent implements OnInit {
   // NUMBER HANDLER (modus-wc-text-input)
   // ============================================
 
-  onNumberChange(event: any): void {
-    const raw = event?.target?.value ?? event?.detail?.target?.value ?? '';
+  onNumberChange(event: CustomEvent<string> | Event): void {
+    const raw = extractModusValue(event);
     this.numberSuffix.set(raw);
     this.userSetNumber = true;
   }
@@ -283,12 +310,8 @@ export class AssemblyFormComponent implements OnInit {
   // FORM HANDLERS
   // ============================================
 
-  onDomainSelect(domain: DomainType): void {
-    this.selectedDomain.set(domain);
-  }
-
-  onWorkPackageChange(event: any): void {
-    const value = event?.target?.value ?? event?.detail?.target?.value ?? '';
+  onWorkPackageChange(event: CustomEvent<string> | Event): void {
+    const value = extractModusValue(event);
     this.selectedWorkPackageId.set(value || '');
     this.userSetWorkPackage = true; // user explicitly chose — don't override
   }
@@ -297,7 +320,7 @@ export class AssemblyFormComponent implements OnInit {
     if (this.isFormValid()) {
       const data: AssemblyFormData = {
         name: this.assembledName(),
-        domain: this.selectedDomain(),
+        domain: this.detectedDomain(),
         workPackageId: this.selectedWorkPackageId() || null,
         color: this.selectedColor(),
       };
@@ -315,7 +338,6 @@ export class AssemblyFormComponent implements OnInit {
   }
 
   reset(): void {
-    this.selectedDomain.set(DomainType.Pipe);
     this.selectedWorkPackageId.set('');
     this.selectedColor.set(null);
     // Keep prefix, reset number suffix to auto

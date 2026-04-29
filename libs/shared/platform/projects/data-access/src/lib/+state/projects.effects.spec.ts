@@ -1,4 +1,5 @@
 import { HttpEventType, HttpResponse } from '@angular/common/http';
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
@@ -8,7 +9,7 @@ import {
   FULL_ACCESS,
   NO_ACCESS,
   NO_PROJECT,
-  ProjectResponse,
+  Project,
   SaveProjectConfig,
 } from '@hcworkspace/shared/platform/projects/model';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
@@ -47,6 +48,7 @@ describe('ProjectsEffects', () => {
       get allUserProjects$() {
         return of([]);
       },
+      allUserProjects: signal([]),
     });
 
     TestBed.configureTestingModule({
@@ -91,10 +93,10 @@ describe('ProjectsEffects', () => {
         { id: 'proj1', name: 'Project 1', license: { accounts: [{ accountId: 'abc42' }] }, currentUserRole: 'ADMIN' },
         { id: 'proj2', name: 'Project 2', license: { accounts: [{ accountId: 'abc43' }] }, currentUserRole: 'USER' },
         { id: 'proj3', name: 'Project 3', license: { accounts: [{ accountId: 'abc42' }] }, currentUserRole: 'USER' },
-      ] as ProjectResponse[];
+      ] as Project[];
       projectsService.getAllProjects = jest
         .fn()
-        .mockReturnValue(of([mockProject1, mockProject2, mockProject3] as ProjectResponse[]));
+        .mockReturnValue(of([mockProject1, mockProject2, mockProject3] as Project[]));
       projectsService.getCurrentUserRoleForAllProjects = jest.fn().mockReturnValue(
         of([
           { id: 'proj1', role: 'ADMIN' },
@@ -120,10 +122,10 @@ describe('ProjectsEffects', () => {
         { id: 'proj1', name: 'Project 1', license: { accounts: [{ accountId: 'abc42' }] }, currentUserRole: 'ADMIN' },
         { id: 'proj2', name: 'Project 2', license: { accounts: [{ accountId: 'abc43' }] }, currentUserRole: 'USER' },
         { id: 'proj3', name: 'Project 3', license: { accounts: [{ accountId: 'abc42' }] }, currentUserRole: undefined },
-      ] as ProjectResponse[];
+      ] as Project[];
       projectsService.getAllProjects = jest
         .fn()
-        .mockReturnValue(of([mockProject1, mockProject2, mockProject3] as ProjectResponse[]));
+        .mockReturnValue(of([mockProject1, mockProject2, mockProject3] as Project[]));
       projectsService.getCurrentUserRoleForAllProjects = jest.fn().mockReturnValue(
         of([
           { id: 'proj1', role: 'ADMIN' },
@@ -167,7 +169,7 @@ describe('ProjectsEffects', () => {
     it('should dispatch loadProjectsError action when error is thrown from getCurrentUserRoleForAllProjects on the service ', () => {
       projectsService.getAllProjects = jest
         .fn()
-        .mockReturnValue(of([mockProject1, mockProject2, mockProject3] as ProjectResponse[]));
+        .mockReturnValue(of([mockProject1, mockProject2, mockProject3] as Project[]));
       projectsService.getCurrentUserRoleForAllProjects = jest.fn().mockReturnValue(throwError('error'));
 
       let result;
@@ -202,14 +204,14 @@ describe('ProjectsEffects', () => {
       const existingProjects = [
         { id: 'test-project-id1', name: 'P1', license: { id: 'test-license-id1' }, currentUserRole: 'ADMIN' },
         { id: 'test-project-id2', name: 'P2', license: { id: 'test-license-id2' }, currentUserRole: 'TEST' },
-      ] as ProjectResponse[];
+      ] as Project[];
       jest.spyOn(projectsFacade, 'allUserProjects$', 'get').mockReturnValue(of(existingProjects));
 
       const loadedProjects = [
         { id: 'test-project-id1', name: 'P1' },
         { id: 'test-project-id2', name: 'P2' },
         { id: 'test-project-id3', name: 'P3' },
-      ] as ProjectResponse[];
+      ] as Project[];
       jest.spyOn(projectsService, 'getAllProjects').mockReturnValue(of(loadedProjects));
 
       projectsService.getCurrentUserRoleForAllProjects = jest.fn().mockReturnValue(
@@ -227,7 +229,7 @@ describe('ProjectsEffects', () => {
           { id: 'test-project-id1', name: 'P1', license: { id: 'test-license-id1' }, currentUserRole: 'ADMIN' },
           { id: 'test-project-id2', name: 'P2', license: { id: 'test-license-id2' }, currentUserRole: 'USER' },
           { id: 'test-project-id3', name: 'P3', currentUserRole: 'USER' },
-        ] as ProjectResponse[];
+        ] as Project[];
         expect(result).toEqual(ProjectsActions.loadProjectsSuccess({ projects: expectedProjects }));
         done();
       });
@@ -241,20 +243,20 @@ describe('ProjectsEffects', () => {
       const existingProjects = [
         { id: 'test-project-id1', name: 'P1', currentUserRole: 'ADMIN' },
         { id: 'test-project-id2', name: 'P2', currentUserRole: 'TEST' },
-      ] as ProjectResponse[];
+      ] as Project[];
       jest.spyOn(projectsFacade, 'allUserProjects$', 'get').mockReturnValue(of(existingProjects));
 
       const fullyLoadedProjects = [
         { id: 'test-project-id1', name: 'P1', license: { id: 'test-license-id1' } },
         { id: 'test-project-id2', name: 'P2', license: { id: 'test-license-id2' } },
-      ] as ProjectResponse[];
+      ] as Project[];
       jest.spyOn(projectsService, 'getFullyLoadedProjects').mockReturnValue(of(fullyLoadedProjects));
 
       effects.loadFullyLoadedProjects$.subscribe((action) => {
         const expectedProjects = [
           { id: 'test-project-id1', name: 'P1', license: { id: 'test-license-id1' }, currentUserRole: 'ADMIN' },
           { id: 'test-project-id2', name: 'P2', license: { id: 'test-license-id2' }, currentUserRole: 'TEST' },
-        ] as ProjectResponse[];
+        ] as Project[];
         expect(action).toEqual(ProjectsActions.loadFullyLoadedProjectsSuccess({ projects: expectedProjects }));
         done();
       });
@@ -266,7 +268,7 @@ describe('ProjectsEffects', () => {
       const existingProjects = [
         { id: 'test-project-id1', name: 'P1', license: { id: 'test-license-id1' }, currentUserRole: 'ADMIN' },
         { id: 'test-project-id2', name: 'P2', license: { id: 'test-license-id2' }, currentUserRole: 'TEST' },
-      ] as ProjectResponse[];
+      ] as Project[];
       jest.spyOn(projectsFacade, 'allUserProjects$', 'get').mockReturnValue(of(existingProjects));
 
       let actionDispatched = false;
@@ -284,7 +286,7 @@ describe('ProjectsEffects', () => {
       const existingProjects = [
         { id: 'test-project-id1', name: 'P1', currentUserRole: 'ADMIN' },
         { id: 'test-project-id2', name: 'P2', currentUserRole: 'TEST' },
-      ] as ProjectResponse[];
+      ] as Project[];
       jest.spyOn(projectsFacade, 'allUserProjects$', 'get').mockReturnValue(of(existingProjects));
 
       delete projectsService.getFullyLoadedProjects;
@@ -302,7 +304,7 @@ describe('ProjectsEffects', () => {
       const existingProjects = [
         { id: 'test-project-id1', name: 'P1', currentUserRole: 'ADMIN' },
         { id: 'test-project-id2', name: 'P2', currentUserRole: 'TEST' },
-      ] as ProjectResponse[];
+      ] as Project[];
       jest.spyOn(projectsFacade, 'allUserProjects$', 'get').mockReturnValue(of(existingProjects));
 
       jest.spyOn(projectsService, 'getFullyLoadedProjects').mockReturnValue(throwError(() => '😥'));
@@ -422,7 +424,9 @@ describe('ProjectsEffects', () => {
 
       //Assert
       expect(projectsService.createProject).toHaveBeenCalledTimes(1);
-      expect(result).toEqual(ProjectsActions.createProjectSuccess(<any>projectCreated));
+      expect(result).toEqual(
+        ProjectsActions.createProjectSuccess({ ...projectCreated, currentUserRole: 'ADMIN' } as Project)
+      );
     });
 
     it('should call createProject() method and set currentUserRole to ADMIN', () => {
@@ -463,7 +467,9 @@ describe('ProjectsEffects', () => {
       //Assert
       expect(projectsService.createProject).toHaveBeenCalledTimes(1);
       expect(projectsService.addUsersToProject).toHaveBeenCalledTimes(2);
-      expect(result).toEqual(ProjectsActions.createProjectSuccess(<any>projectCreated));
+      expect(result).toEqual(
+        ProjectsActions.createProjectSuccess({ ...projectCreated, currentUserRole: 'ADMIN' } as Project)
+      );
     });
 
     it('should show a toast error for 5 seconds with the user if the user failed to be invited to the project and error to the console but still return project created success', () => {
@@ -492,7 +498,9 @@ describe('ProjectsEffects', () => {
       //Assert
       expect(projectsService.createProject).toHaveBeenCalledTimes(1);
       expect(projectsService.addUsersToProject).toHaveBeenCalledTimes(1);
-      expect(result).toEqual(ProjectsActions.createProjectSuccess(<any>projectCreated));
+      expect(result).toEqual(
+        ProjectsActions.createProjectSuccess({ ...projectCreated, currentUserRole: 'ADMIN' } as Project)
+      );
       expect(toastService.error).toHaveBeenCalledWith(
         'Failed to invite people to project: lumbergh@innitech.com',
         '',
@@ -535,7 +543,7 @@ describe('ProjectsEffects', () => {
 
       //Assert
       expect(projectsService.editProject).toHaveBeenCalledTimes(1);
-      expect(result).toEqual(ProjectsActions.editProjectSuccess(<any>projectCreated));
+      expect(result).toEqual(ProjectsActions.editProjectSuccess(projectCreated as Project));
     });
 
     it('should set the currentUserRole after the service has returned the saved project ', () => {
@@ -740,60 +748,122 @@ describe('ProjectsEffects', () => {
   });
 
   describe('getProject$', () => {
-    it('should get the project and dispatch a getProjectSucess action', () => {
-      const mockProject1 = { id: 'proj1', name: 'Project 1', license: { accounts: [{ accountId: 'abc42' }] } };
+    it('should get the project and dispatch a getProjectSuccess action', () => {
+      const mockProject1: Project = {
+        id: 'proj1',
+        name: 'Project 1',
+        license: { accounts: [{ accountId: 'abc42' }] },
+      } as Project;
 
-      projectsService.getProject = jest.fn().mockReturnValue(of(mockProject1));
+      jest.spyOn(projectsService, 'getProject').mockReturnValue(of(mockProject1));
+      jest
+        .spyOn(projectsService, 'getCurrentUserRoleForAllProjects')
+        .mockReturnValue(of([{ id: 'proj1', role: 'ADMIN' }]));
 
       let result;
       effects.getProject$.subscribe((action) => (result = action));
       actions$.next(ProjectsActions.getProject('proj1'));
 
-      expect(projectsService.getProject).toHaveBeenCalledTimes(1);
-      expect(result).toEqual(ProjectsActions.getProjectSuccess({ project: <any>mockProject1 }));
+      expect(projectsService.getProject).toHaveBeenCalledExactlyOnceWith('proj1');
+      expect(projectsService.getCurrentUserRoleForAllProjects).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(
+        ProjectsActions.getProjectSuccess({ project: { ...mockProject1, currentUserRole: 'ADMIN' } })
+      );
     });
 
-    it('should dispatch getProjectFailure action when error is thrown', () => {
-      effects = TestBed.inject(ProjectsEffects);
-      const service = TestBed.inject(ProjectsService);
-      const error = { error: { errorcode: '' } };
+    it('should dispatch getProjectSuccess from store without calling service when project already exists', () => {
+      const existingProject: Project = {
+        id: 'proj1',
+        name: 'Project 1',
+        currentUserRole: 'ADMIN',
+        license: { accounts: [{ accountId: 'abc42' }] },
+      } as Project;
 
-      service.getProject = jest.fn().mockReturnValue(throwError(error));
+      jest.spyOn(projectsFacade, 'allUserProjects').mockImplementation(signal([existingProject]));
+      projectsService.getProject = jest.fn();
+      jest
+        .spyOn(projectsService, 'getCurrentUserRoleForAllProjects')
+        .mockReturnValue(of([{ id: 'proj1', role: 'ADMIN' }]));
 
       let result;
       effects.getProject$.subscribe((action) => (result = action));
       actions$.next(ProjectsActions.getProject('proj1'));
 
-      expect(service.getProject).toHaveBeenCalledTimes(1);
+      expect(projectsService.getProject).not.toHaveBeenCalled();
+      expect(projectsService.getCurrentUserRoleForAllProjects).not.toHaveBeenCalled();
+      expect(result).toEqual(ProjectsActions.getProjectSuccess({ project: existingProject }));
+    });
+
+    it('should dispatch getProjectFailure action when projectsService.getProject throws an error', () => {
+      const error = { error: { errorcode: '' } };
+
+      projectsService.getProject = jest.fn().mockReturnValue(throwError(error));
+
+      jest
+        .spyOn(projectsService, 'getCurrentUserRoleForAllProjects')
+        .mockReturnValue(of([{ id: 'proj1', role: 'ADMIN' }]));
+
+      let result;
+      effects.getProject$.subscribe((action) => (result = action));
+      actions$.next(ProjectsActions.getProject('proj1'));
+
+      expect(projectsService.getProject).toHaveBeenCalledExactlyOnceWith('proj1');
+      expect(projectsService.getCurrentUserRoleForAllProjects).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(ProjectsActions.getProjectFailure({ errorMessage: error, projectId: 'proj1' }));
+    });
+
+    it('should dispatch getProjectFailure action when projectsService.getCurrentUserRoleForAllProjects throws an error', () => {
+      const mockProject1: Project = {
+        id: 'proj1',
+        name: 'Project 1',
+        license: { accounts: [{ accountId: 'abc42' }] },
+      } as Project;
+
+      jest.spyOn(projectsService, 'getProject').mockReturnValue(of(mockProject1));
+
+      const error = { error: {} };
+      jest.spyOn(projectsService, 'getCurrentUserRoleForAllProjects').mockReturnValue(throwError(error));
+
+      let result;
+      effects.getProject$.subscribe((action) => (result = action));
+      actions$.next(ProjectsActions.getProject('proj1'));
+
+      expect(projectsService.getProject).toHaveBeenCalledExactlyOnceWith('proj1');
+      expect(projectsService.getCurrentUserRoleForAllProjects).toHaveBeenCalledTimes(1);
       expect(result).toEqual(ProjectsActions.getProjectFailure({ errorMessage: error, projectId: 'proj1' }));
     });
 
     it('should dispatch setProjectWithoutAccess action when the error indicates that the user is not in project', () => {
-      effects = TestBed.inject(ProjectsEffects);
-      const service = TestBed.inject(ProjectsService);
       const error = { error: { errorcode: 'USER_NOT_IN_PROJECT' } };
 
-      service.getProject = jest.fn().mockReturnValue(throwError(error));
+      projectsService.getProject = jest.fn().mockReturnValue(throwError(error));
+      jest
+        .spyOn(projectsService, 'getCurrentUserRoleForAllProjects')
+        .mockReturnValue(of([{ id: 'proj1', role: 'ADMIN' }]));
 
       let result;
       effects.getProject$.subscribe((action) => (result = action));
       actions$.next(ProjectsActions.getProject('proj1'));
 
-      expect(service.getProject).toHaveBeenCalledTimes(1);
+      expect(projectsService.getProject).toHaveBeenCalledExactlyOnceWith('proj1');
+      expect(projectsService.getCurrentUserRoleForAllProjects).toHaveBeenCalledTimes(1);
       expect(result).toEqual(ProjectsActions.setProjectWithoutAccess('proj1'));
     });
 
     it('should dispatch handleDeletedProject when the error indicates that the project has been deleted in Connect', () => {
-      effects = TestBed.inject(ProjectsEffects);
-      const service = TestBed.inject(ProjectsService);
       const error = { error: { errorcode: 'PROJECT_DELETED' } };
-      service.getProject = jest.fn().mockReturnValue(throwError(error));
+      projectsService.getProject = jest.fn().mockReturnValue(throwError(error));
+
+      jest
+        .spyOn(projectsService, 'getCurrentUserRoleForAllProjects')
+        .mockReturnValue(of([{ id: 'proj1', role: 'ADMIN' }]));
 
       let result;
       effects.getProject$.subscribe((action) => (result = action));
       actions$.next(ProjectsActions.getProject('proj1'));
 
-      expect(service.getProject).toHaveBeenCalledTimes(1);
+      expect(projectsService.getProject).toHaveBeenCalledExactlyOnceWith('proj1');
+      expect(projectsService.getCurrentUserRoleForAllProjects).toHaveBeenCalledTimes(1);
       expect(result).toEqual(ProjectsActions.handleDeletedProject('proj1'));
     });
   });
@@ -804,7 +874,7 @@ describe('ProjectsEffects', () => {
         name: 'test-project',
         id: 'selected-project-id',
         access: FULL_ACCESS,
-      } as ProjectResponse);
+      } as Project);
 
       projectsService.getFilesAndFolders = jest.fn().mockReturnValue(
         of({
@@ -833,7 +903,7 @@ describe('ProjectsEffects', () => {
     });
 
     it('should not get files and folders if the user has no access to the project', () => {
-      projectsFacade.selectedProject$ = of(<ProjectResponse>{
+      projectsFacade.selectedProject$ = of(<Project>{
         name: 'test-project',
         id: 'selected-project-id',
         access: NO_ACCESS,
@@ -852,7 +922,7 @@ describe('ProjectsEffects', () => {
     });
 
     it('should not get files and folders if the project id is noproject', () => {
-      projectsFacade.selectedProject$ = of(<ProjectResponse>{
+      projectsFacade.selectedProject$ = of(<Project>{
         name: 'test-project',
         id: NO_PROJECT,
       });
@@ -870,7 +940,7 @@ describe('ProjectsEffects', () => {
     });
 
     it('should not get files and folders if selected project id is unset', (done) => {
-      const selectedProjectSubject = new BehaviorSubject<ProjectResponse>(undefined);
+      const selectedProjectSubject = new BehaviorSubject<Project>(undefined);
 
       projectsFacade.selectedProject$ = selectedProjectSubject;
 
@@ -889,14 +959,14 @@ describe('ProjectsEffects', () => {
       });
 
       actions$.next(ProjectsActions.getFilesAndFolders());
-      selectedProjectSubject.next(<ProjectResponse>{
+      selectedProjectSubject.next(<Project>{
         name: 'test-project',
         id: 'selected-project-id',
       });
     });
 
     it('should dispatch getFilesAndFoldersFailure action when error is thrown', (done) => {
-      projectsFacade.selectedProject$ = of(<ProjectResponse>{
+      projectsFacade.selectedProject$ = of(<Project>{
         name: 'test-project',
         id: 'selected-project-id',
         access: FULL_ACCESS,

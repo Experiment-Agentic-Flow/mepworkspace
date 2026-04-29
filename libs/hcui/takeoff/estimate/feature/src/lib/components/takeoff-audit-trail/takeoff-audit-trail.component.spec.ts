@@ -52,7 +52,7 @@ describe('TakeoffAuditTrailComponent', () => {
 
   const estimateItemServiceStub: EstimateLineItemService = <any>{
     getDataSourceConfiguration() { },
-    getAuditTrailDataSourceConfiguration() { },
+    getAuditTrailDataSource() { },
   };
 
   const featureFlagsApiStub = MockService(FeatureFlagsApi, {
@@ -137,22 +137,25 @@ describe('TakeoffAuditTrailComponent', () => {
 
     const estimateLineItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
     const getDataSourceConfigurationSpy = jest.spyOn(estimateLineItemService, 'getDataSourceConfiguration');
+    const getAuditTrailDataSourceSpy = jest.spyOn(estimateLineItemService, 'getAuditTrailDataSource');
 
     const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+    const testComponent = fixture.componentInstance;
     fixture.detectChanges();
 
     expect(getDataSourceConfigurationSpy).toHaveBeenCalledTimes(1);
+    expect(getAuditTrailDataSourceSpy).not.toHaveBeenCalled();
 
     const expectedRequestOptions = {
       filterOptions: {
         estimateId: estimateId,
       },
     };
-    expect(getDataSourceConfigurationSpy).toHaveBeenCalledWith(component.auditTrail, expectedRequestOptions);
+    expect(getDataSourceConfigurationSpy).toHaveBeenCalledWith(testComponent.auditTrail, expectedRequestOptions);
   });
 
   describe('Feature Flag: TruEst_DxLoaderReplacement', () => {
-    it('should call getAuditTrailDataSourceConfiguration when isDxLoaderReplacementEnabled flag is true', () => {
+    it('should call getAuditTrailDataSource when isDxLoaderReplacementEnabled flag is true', () => {
       jest.clearAllMocks();
 
       const estimatesApi: EstimatesApi = TestBed.inject(EstimatesApi);
@@ -167,7 +170,7 @@ describe('TakeoffAuditTrailComponent', () => {
       const estimateLineItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
       const getAuditTrailDataSourceConfigurationSpy = jest.spyOn(
         estimateLineItemService,
-        'getAuditTrailDataSourceConfiguration'
+        'getAuditTrailDataSource'
       );
       const getDataSourceConfigurationSpy = jest.spyOn(estimateLineItemService, 'getDataSourceConfiguration');
 
@@ -179,7 +182,6 @@ describe('TakeoffAuditTrailComponent', () => {
       expect(getDataSourceConfigurationSpy).not.toHaveBeenCalled();
 
       expect(getAuditTrailDataSourceConfigurationSpy).toHaveBeenCalledWith(
-        testComponent.auditTrail,
         estimateId
       );
     });

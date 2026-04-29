@@ -9,7 +9,7 @@
   align-items: center;
   justify-content: space-between;
   margin-bottom: 0.5rem;
-  
+
   .filters-label {
     display: flex;
     align-items: center;
@@ -19,7 +19,7 @@
     color: var(--modus-wc-color-base-700, #252a2e);
     text-transform: uppercase;
     letter-spacing: 0.025em;
-    
+
     .modus-icons {
       font-size: 0.875rem;
       color: var(--modus-primary, #0063a3);
@@ -31,7 +31,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-  
+
   modus-wc-chip {
     display: inline-block;
   }

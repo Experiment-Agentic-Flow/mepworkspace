@@ -116,5 +116,28 @@
     "holdKeys": "Hold Keys",
     "pressKeys": "Press Keys"
   },
-  "takeoff": "2D-Mengenermittlung"
+  "takeoff": "2D-Mengenermittlung",
+  "symbolsLibrary": {
+    "editSymbols": "[Edit symbols]",
+    "editing": "[Editing]",
+    "symbols": "[symbols]",
+    "cancel": "[Cancel]",
+    "saveChanges": "[Save changes]",
+    "searchPlaceholder": "[Search]",
+    "deleteTooltip": "[Delete]",
+    "moveTo": "[Move to...]",
+    "moveToCategoryEnabledTooltip": "[Move classes to a different category]",
+    "moveToCategoryDisabledTooltip": "[Select one or more classes to move to a different category]",
+    "enterDescription": "[Enter description]",
+    "mergeClassesEnabledTooltip": "[Merge classes]",
+    "mergeClassesDisabledTooltip": "[Select two or more classes from the same category to be merged]",
+    "mergeClasses": {
+      "title": "[Merge classes]",
+      "description": "[Merging classes will combine all associated symbols. This cannot be undone.]",
+      "mergedClassName": "[Combined category name]",
+      "other": "[Other]",
+      "merge": "[Merge]",
+      "cancel": "[Cancel]"
+    }
+  }
 }

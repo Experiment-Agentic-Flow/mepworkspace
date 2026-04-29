@@ -78,6 +78,54 @@ export class AnnotationStyleInputsComponent implements OnDestroy, AfterViewInit 
     { value: 'bold', label: this.transLoco.translate('stylesFeature.style.fontWeightBold') },
   ];
 
+  private readonly groupTypesWithAngle: AnnotationGroupType[] = [
+    AnnotationGroupType.manualCountTakeoff,
+    AnnotationGroupType.autoCountTakeoff,
+  ];
+
+  private readonly groupTypesWithRadius: AnnotationGroupType[] = [
+    AnnotationGroupType.manualCountTakeoff,
+    AnnotationGroupType.autoCountTakeoff,
+    AnnotationGroupType.lengthTakeoff,
+    AnnotationGroupType.arrow,
+    AnnotationGroupType.pathway,
+  ];
+
+  private readonly groupTypesWithPointText: AnnotationGroupType[] = [
+    AnnotationGroupType.manualCountTakeoff,
+    AnnotationGroupType.autoCountTakeoff,
+    AnnotationGroupType.lengthTakeoff,
+  ];
+
+  private readonly groupTypesWithLinePattern: AnnotationGroupType[] = [
+    AnnotationGroupType.areaTakeoff,
+    AnnotationGroupType.avoidanceArea,
+
+    AnnotationGroupType.polygon,
+    AnnotationGroupType.polygonWorkspace,
+    AnnotationGroupType.rectangle,
+    AnnotationGroupType.rectangularWorkspace,
+  ];
+
+  private readonly groupTypesWithStrokeWidth: (AnnotationGroupType | MiscFabricGroupType)[] = [
+    AnnotationGroupType.areaTakeoff,
+    AnnotationGroupType.arrow,
+    AnnotationGroupType.autoCountTakeoff,
+    AnnotationGroupType.avoidanceArea,
+    AnnotationGroupType.circle,
+    AnnotationGroupType.freehandHighlighter,
+    AnnotationGroupType.lengthTakeoff,
+    AnnotationGroupType.lineHighlighter,
+    AnnotationGroupType.manualCountTakeoff,
+    AnnotationGroupType.pathway,
+    AnnotationGroupType.pen,
+    AnnotationGroupType.polygon,
+    AnnotationGroupType.polygonWorkspace,
+    AnnotationGroupType.rectangle,
+    AnnotationGroupType.rectangularWorkspace,
+    MiscFabricGroupType.polygonCircle,
+  ];
+
   defaultPointTextColor = DEFAULT_POINT_TEXT_COLOR;
   defaultPointTextBackground = DEFAULT_POINT_TEXT_BACKGROUND;
 
@@ -91,6 +139,7 @@ export class AnnotationStyleInputsComponent implements OnDestroy, AfterViewInit 
         initialSelectedAnnotationIds
       );
       this.selectedAnnotationIds = selectedAnnotationIds;
+
       return selectedAnnotations;
     })
   );
@@ -106,9 +155,7 @@ export class AnnotationStyleInputsComponent implements OnDestroy, AfterViewInit 
       return Boolean(selectedAnnotations);
     }),
     map(([annotationGroupType, selectedAnnotations]) => {
-      return [AnnotationGroupType.manualCountTakeoff, AnnotationGroupType.autoCountTakeoff].includes(
-        annotationGroupType
-      );
+      return this.groupTypesWithAngle.includes(annotationGroupType);
     })
   );
 
@@ -123,7 +170,8 @@ export class AnnotationStyleInputsComponent implements OnDestroy, AfterViewInit 
           AnnotationGroupType.autoCountTakeoff,
           AnnotationGroupType.lengthTakeoff,
           AnnotationGroupType.arrow,
-        ].includes(annotationGroupType) && selectedAnnotations[0]?.type === AnnotationType.circle
+        ].includes(annotationGroupType) &&
+        selectedAnnotations.some((annotation) => annotation.type === AnnotationType.circle)
       );
     })
   );
@@ -134,13 +182,8 @@ export class AnnotationStyleInputsComponent implements OnDestroy, AfterViewInit 
     }),
     map(([annotationGroupType, selectedAnnotations]) => {
       return (
-        [
-          AnnotationGroupType.manualCountTakeoff,
-          AnnotationGroupType.autoCountTakeoff,
-          AnnotationGroupType.lengthTakeoff,
-          AnnotationGroupType.arrow,
-          AnnotationGroupType.pathway,
-        ].includes(annotationGroupType) && selectedAnnotations[0]?.type === AnnotationType.circle
+        this.groupTypesWithRadius.includes(annotationGroupType) &&
+        selectedAnnotations.some((annotation) => annotation.type === AnnotationType.circle)
       );
     })
   );
@@ -151,29 +194,17 @@ export class AnnotationStyleInputsComponent implements OnDestroy, AfterViewInit 
     }),
     map(([annotationGroupType, selectedAnnotations]) => {
       return (
-        [
-          AnnotationGroupType.manualCountTakeoff,
-          AnnotationGroupType.autoCountTakeoff,
-          AnnotationGroupType.lengthTakeoff,
-        ].includes(annotationGroupType) && selectedAnnotations[0]?.type === AnnotationType.circle
+        this.groupTypesWithPointText.includes(annotationGroupType) &&
+        selectedAnnotations.some((annotation) => annotation.type === AnnotationType.circle)
       );
     })
   );
 
-  // Line pattern only applies on
   canApplyLinePattern$ = this.annotationsFacade.annotationGroupType$.pipe(
     map((groupType) => {
-      return [
-        AnnotationGroupType.rectangularWorkspace,
-        AnnotationGroupType.polygonWorkspace,
-        AnnotationGroupType.areaTakeoff,
-        AnnotationGroupType.polygon,
-        AnnotationGroupType.avoidanceArea,
-        AnnotationGroupType.rectangle,
-        AnnotationGroupType.lengthTakeoff,
-        AnnotationGroupType.arrow,
-        AnnotationGroupType.dimension,
-      ].includes(groupType);
+      return this.groupTypesWithLinePattern
+        .concat([AnnotationGroupType.lengthTakeoff, AnnotationGroupType.arrow, AnnotationGroupType.dimension])
+        .includes(groupType);
     })
   );
 
@@ -201,25 +232,9 @@ export class AnnotationStyleInputsComponent implements OnDestroy, AfterViewInit 
     }),
     map(([annotationGroupType, selectedAnnotations]) => {
       return (
-        [
-          AnnotationGroupType.polygonWorkspace,
-          AnnotationGroupType.rectangularWorkspace,
-          AnnotationGroupType.areaTakeoff,
-          MiscFabricGroupType.polygonCircle,
-          AnnotationGroupType.polygon,
-          AnnotationGroupType.avoidanceArea,
-          AnnotationGroupType.rectangle,
-          AnnotationGroupType.circle,
-          AnnotationGroupType.manualCountTakeoff,
-          AnnotationGroupType.autoCountTakeoff,
-          AnnotationGroupType.lengthTakeoff,
-          AnnotationGroupType.arrow,
-          AnnotationGroupType.freehandHighlighter,
-          AnnotationGroupType.lineHighlighter,
-          AnnotationGroupType.pen,
-          AnnotationGroupType.pathway,
-        ].includes(annotationGroupType) ||
-        (AnnotationGroupType.dimension === annotationGroupType && selectedAnnotations[0]?.type === AnnotationType.line)
+        this.groupTypesWithStrokeWidth.includes(annotationGroupType) ||
+        (AnnotationGroupType.dimension === annotationGroupType &&
+          selectedAnnotations.some((annotation) => annotation.type === AnnotationType.line))
       );
     })
   );
@@ -289,6 +304,49 @@ export class AnnotationStyleInputsComponent implements OnDestroy, AfterViewInit 
 
   linePatterns: LinePattern[];
 
+  private readonly angleFilter = (annotation: Annotation): boolean => {
+    return (
+      'angle' in annotation &&
+      this.groupTypesWithAngle.includes(annotation.groupType) &&
+      annotation.type === AnnotationType.circle
+    );
+  };
+
+  private readonly radiusFilter = (annotation: Annotation): boolean => {
+    return (
+      'radius' in annotation &&
+      this.groupTypesWithRadius.includes(annotation.groupType) &&
+      annotation.type === AnnotationType.circle
+    );
+  };
+
+  private readonly pointTextFilter = (annotation: Annotation): boolean => {
+    return (
+      'pointText' in annotation &&
+      this.groupTypesWithPointText.includes(annotation.groupType) &&
+      annotation.type === AnnotationType.circle
+    );
+  };
+
+  private readonly linePatternFilter = (annotation: Annotation): boolean => {
+    return (
+      'baseStrokeDashArray' in annotation &&
+      (this.groupTypesWithLinePattern.includes(annotation.groupType) ||
+        ([AnnotationGroupType.lengthTakeoff, AnnotationGroupType.dimension].includes(annotation.groupType) &&
+          annotation.type === AnnotationType.line) ||
+        (AnnotationGroupType.arrow === annotation.groupType &&
+          [AnnotationType.line, AnnotationType.triangle].includes(annotation.type)))
+    );
+  };
+
+  private readonly strokeWidthFilter = (annotation: Annotation): boolean => {
+    return (
+      'strokeWidth' in annotation &&
+      (this.groupTypesWithStrokeWidth.includes(annotation.groupType) ||
+        (AnnotationGroupType.dimension === annotation.groupType && annotation.type === AnnotationType.line))
+    );
+  };
+
   constructor(
     private annotationsFacade: AnnotationsFacade,
     private selectedAnnotationsHelper: SelectedAnnotationsHelper,
@@ -338,27 +396,22 @@ export class AnnotationStyleInputsComponent implements OnDestroy, AfterViewInit 
           //reset the form to clear the previous values -- see the bug HON-21887
           this.updateAnnotationStyleForm.reset(
             {
-              radius:
-                'radius' in this.selectedAnnotation && !this.differentValues.areDifferentValuesForRadius
-                  ? this.selectedAnnotation.radius
-                  : null,
-              angle:
-                'angle' in this.selectedAnnotation && !this.differentValues.areDifferentValuesForAngle
-                  ? this.selectedAnnotation.angle
-                  : null,
-              pointText:
-                'pointText' in this.selectedAnnotation && !this.differentValues.areDifferentValuesForPointText
-                  ? this.selectedAnnotation.pointText
-                  : null,
+              radius: !this.differentValues.areDifferentValuesForRadius
+                ? (selectedAnnotations.filter(this.radiusFilter)[0] as any)?.radius
+                : null,
+              angle: !this.differentValues.areDifferentValuesForAngle
+                ? (selectedAnnotations.filter(this.angleFilter)[0] as any)?.angle
+                : null,
+              pointText: !this.differentValues.areDifferentValuesForPointText
+                ? (selectedAnnotations.filter(this.pointTextFilter)[0] as any)?.pointText
+                : null,
               linePattern: !this.differentValues.areDifferentValuesForLinePattern
                 ? LinePatternProvider.getLinePatternTypeFromStrokeDashArray(
-                    'baseStrokeDashArray' in this.selectedAnnotation
-                      ? this.selectedAnnotation.baseStrokeDashArray
-                      : null
+                    this.getBaseStrokeDashArrayFromAnnotations(selectedAnnotations)
                   )
                 : null,
               strokeWidth: !this.differentValues.areDifferentValuesForStrokeWidth
-                ? this.selectedAnnotation.strokeWidth
+                ? (selectedAnnotations.filter(this.strokeWidthFilter)[0] as any)?.strokeWidth
                 : null,
               transparency: this.opacityToTransparency(this.selectedAnnotation.opacity),
               fontFamily: 'fontFamily' in this.selectedAnnotation ? this.selectedAnnotation.fontFamily : null,
@@ -451,27 +504,55 @@ export class AnnotationStyleInputsComponent implements OnDestroy, AfterViewInit 
     areDifferentValuesForStrokeWidth: boolean;
   } {
     return {
-      areDifferentValuesForAngle: this.areDifferentValueForProperty(selectedAnnotations, 'angle'),
-      areDifferentValuesForPointText: this.areDifferentValueForProperty(selectedAnnotations, 'pointText'),
-      areDifferentValuesForRadius: this.areDifferentValueForProperty(selectedAnnotations, 'radius'),
-      areDifferentValuesForLinePattern: this.areDifferentValueForProperty(selectedAnnotations, 'linePattern.name'),
-      areDifferentValuesForStrokeWidth: this.areDifferentValueForProperty(selectedAnnotations, 'strokeWidth'),
+      areDifferentValuesForAngle: this.areDifferentValueForProperty(
+        selectedAnnotations.filter(this.angleFilter),
+        'angle'
+      ),
+      areDifferentValuesForPointText: this.areDifferentValueForProperty(
+        selectedAnnotations.filter(this.pointTextFilter),
+        'pointText'
+      ),
+      areDifferentValuesForRadius: this.areDifferentValueForProperty(
+        selectedAnnotations.filter(this.radiusFilter),
+        'radius'
+      ),
+      areDifferentValuesForLinePattern: this.areDifferentValueForProperty(
+        selectedAnnotations.filter(this.linePatternFilter),
+        'baseStrokeDashArray'
+      ),
+      areDifferentValuesForStrokeWidth: this.areDifferentValueForProperty(
+        selectedAnnotations.filter(this.strokeWidthFilter),
+        'strokeWidth'
+      ),
     };
   }
 
   private areDifferentValueForProperty(selectedAnnotations: Annotation[], path: string): boolean {
+    if (!(selectedAnnotations.length > 1)) {
+      return false;
+    }
+
     const keys = path.split('.');
 
-    return selectedAnnotations.some(
-      (annotation) =>
-        this.getDeepValueByKeys(annotation, keys) !== this.getDeepValueByKeys(selectedAnnotations[0], keys)
-    );
+    const firstValue = this.getDeepValueByKeys(selectedAnnotations[0], keys);
+
+    return selectedAnnotations.some((annotation) => this.getDeepValueByKeys(annotation, keys) !== firstValue);
   }
 
   private getDeepValueByKeys(annotation: Annotation, keys: string[]): any {
     return keys.reduce((acc, key) => {
       return acc && key in acc ? acc[key] : undefined;
     }, annotation);
+  }
+
+  private getBaseStrokeDashArrayFromAnnotations(annotations: Annotation[]): number[] {
+    const annotationsWithBaseStrokeDashArray = annotations.filter(this.linePatternFilter);
+
+    if (annotationsWithBaseStrokeDashArray.length > 0) {
+      return (annotationsWithBaseStrokeDashArray[0] as any).baseStrokeDashArray;
+    }
+
+    return null;
   }
 
   ngOnDestroy() {

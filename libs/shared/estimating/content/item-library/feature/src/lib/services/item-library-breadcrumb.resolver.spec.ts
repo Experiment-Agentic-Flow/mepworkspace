@@ -1,5 +1,5 @@
 import { ItemLibraryBreadcrumbResolver } from './item-library-breadcrumb.resolver';
-import { BreadcrumbData } from '@hcworkspace/hcui/shared/ui';
+import { BreadcrumbData } from '@hcworkspace/shared/user-interface/breadcrumb-data';
 import { of } from 'rxjs';
 
 // Jest-style mock similar to the Company WBS resolver spec approach

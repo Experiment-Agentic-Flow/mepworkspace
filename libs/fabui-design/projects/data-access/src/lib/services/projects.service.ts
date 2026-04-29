@@ -1,25 +1,34 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
-import { Project, ProjectAggregateStats, ProjectPriority, ProjectStatus } from '@hcworkspace/fabui-design/projects/models';
-import { environment } from 'apps/fabui-design/src/environments/environment';
+import { Inject, Injectable } from '@angular/core';
+import {
+  Project,
+  ProjectAggregateStats,
+  ProjectPriority,
+  ProjectStatus,
+} from '@hcworkspace/fabui-design/projects/models';
+import { FABUI_DESIGN_CORSA_API_URI, SearchResponse } from '@hcworkspace/fabui-design/shared/util';
 import { map, Observable } from 'rxjs';
+
+interface ProjectsSearchResponseDto {
+  projects: Project[];
+  pagination: {
+    totalCount: number;
+  };
+  stats?: ProjectAggregateStats;
+}
 
 @Injectable({ providedIn: 'root' })
 export class ProjectsService {
-  constructor(private httpClient: HttpClient) {}
+  constructor(
+    @Inject(FABUI_DESIGN_CORSA_API_URI) private corsaApiUri: string,
+    private httpClient: HttpClient
+  ) {}
 
   getProjects(
     page: number = 1,
     pageSize: number = 100
-  ): Observable<{ projects: Project[]; totalCount: number; stats: ProjectAggregateStats }> {
+  ): Observable<SearchResponse<Project, ProjectAggregateStats>> {
     const searchParams = {
-      // Optional params:
-      // status: undefined,
-      // priority: undefined,
-      // projectType: undefined,
-      // materialType: undefined,
-      // location: undefined,
-      // searchTerm: undefined,
       pagination: {
         page: page,
         pageSize: pageSize,
@@ -27,28 +36,39 @@ export class ProjectsService {
         sortOrder: 'asc',
       },
     };
-    return this.httpClient.post<any>(`${environment.corsaURI}/project/search`, searchParams).pipe(
+    return this.httpClient.post<ProjectsSearchResponseDto>(`${this.corsaApiUri}/project/search`, searchParams).pipe(
       map((result) => {
-        const pagination = result.pagination;
+        const totalCount = result.pagination.totalCount;
+        const totalPages = pageSize > 0 ? Math.ceil(totalCount / pageSize) : 0;
+        const pageIndex = Math.max(0, page - 1);
         return {
-          projects: result.projects as Project[],
-          totalCount: pagination.totalCount,
-          stats: result.stats || {
-            totalActiveProjects: 0,
-            totalAvgCompletion: 0,
+          data: result.projects,
+          pagination: {
+            pageIndex,
+            pageSize,
+            totalItems: totalCount,
+            totalPages,
+            hasPrevious: pageIndex > 0,
+            hasNext: pageIndex < totalPages - 1,
           },
-        };
+          meta: result.stats || { totalActiveProjects: 0, totalAvgCompletion: 0 },
+        } as SearchResponse<Project, ProjectAggregateStats>;
       })
     );
   }
 
   createProject(projectData: Partial<Project>): Observable<Project> {
     const validProject = this.validateProjectData({ ...projectData });
-    return this.httpClient.post<Project>(`${environment.corsaURI}/project`, validProject);
+    return this.httpClient.post<Project>(`${this.corsaApiUri}/project`, validProject);
+  }
+
+  updateProject(id: string, projectData: Partial<Project>): Observable<Project> {
+    const validProject = this.validateProjectData({ ...projectData });
+    return this.httpClient.patch<Project>(`${this.corsaApiUri}/project/${id}`, validProject);
   }
 
   deleteProject(project: Project): Observable<Project> {
-    return this.httpClient.delete<Project>(`${environment.corsaURI}/project/${project.id}`);
+    return this.httpClient.delete<Project>(`${this.corsaApiUri}/project/${project.id}`);
   }
 
   private validateProjectData(projectData: Partial<Project>): Partial<Project> {

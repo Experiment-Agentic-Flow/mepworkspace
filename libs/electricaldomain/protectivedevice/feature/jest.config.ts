@@ -26,11 +26,11 @@ module.exports = {
     coverageDirectory: '<rootDir>/../../../../testreports/electricaldomain-protectivedevice-feature/coverage',
     coverageThreshold: {
       global: {
-        branches: 1,
-        functions: 1,
-        lines: 1,
-        statements: 1
-      }
+        statements: 83,
+        branches: 56,
+        functions: 75,
+        lines: 82,
+      },
     },
     moduleNameMapper: {
       "^@/(.*)$": "<rootDir>/src/$1",

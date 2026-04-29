@@ -20,7 +20,8 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/sxmobile/quick-list/feature/jest.config.ts"
+        "jestConfig": "libs/sxmobile/quick-list/feature/jest.config.ts",
+        "tsConfig": "libs/sxmobile/quick-list/feature/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/sxmobile-quick-list-feature"]
     }

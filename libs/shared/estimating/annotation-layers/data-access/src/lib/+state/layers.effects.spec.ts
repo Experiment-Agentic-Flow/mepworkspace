@@ -10,6 +10,8 @@ import {
   LayerTemplateToUpdate,
   LayerToImport,
 } from '@hcworkspace/shared/estimating/annotation-layers/model';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -24,8 +26,6 @@ import { LayersOrganizerService } from '../services/layers-organizer.service';
 import * as LayersActions from './layers.actions';
 import { LayersEffects } from './layers.effects';
 import { LayersFacade } from './layers.facade';
-import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 describe('LayersEffects', () => {
   let actions: Observable<any>;
@@ -54,7 +54,6 @@ describe('LayersEffects', () => {
   ];
 
   beforeEach(() => {
-
     customerApi = MockService(CustomerApi, {
       customerId$: of('customerId'),
     });
@@ -170,13 +169,47 @@ describe('LayersEffects', () => {
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     }));
 
-    it('should dispatch checkAndCreateLayersTreeFailure a HTTP Error', fakeAsync(() => {
+    it('should dispatch checkAndCreateLayersTreeFailure on generic HTTP Error', fakeAsync(() => {
       const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
       jest.spyOn(service, 'getTree').mockReturnValue(throwError(new HttpErrorResponse({ error: <any>{} })));
+
       actions = hot('-a-|', { a: LayersActions.checkAndCreateLayersTree({ forestId: 'forestId', treeId: 'treeId' }) });
-      effects.checkAndCreateLayersTree$.subscribe((result) =>
-        expect(result.type).toEqual(LayersActions.checkAndCreateLayersTreeFailure.type)
-      );
+
+      const expected = hot('-a-|', { a: LayersActions.checkAndCreateLayersTreeFailure({ error: expect.anything() }) });
+      expect(effects.checkAndCreateLayersTree$).toBeObservable(expected);
+      expect(toastService.error).toHaveBeenCalledWith('Something went wrong. Please try again later.');
+    }));
+
+    it('should dispatch restoreLayerTree when API errorCode is DELETED', fakeAsync(() => {
+      const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
+      const serviceSpy = jest.spyOn(service, 'getTree').mockReturnValue(throwError(<any>{ errorCode: 'DELETED' }));
+
+      actions = hot('-a-|', { a: LayersActions.checkAndCreateLayersTree({ forestId: 'forestId', treeId: 'treeId' }) });
+
+      const expected = hot('-a-|', {
+        a: LayersActions.restoreLayerTree({ forestId: 'forestId', treeId: 'treeId' }),
+      });
+
+      expect(effects.checkAndCreateLayersTree$).toBeObservable(expected);
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    }));
+
+    it('should dispatch createLayerTree when API error response status is 404', fakeAsync(() => {
+      const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
+      const serviceSpy = jest.spyOn(service, 'getTree').mockReturnValue(throwError(<any>{ response: { status: 404 } }));
+
+      actions = hot('-a-|', { a: LayersActions.checkAndCreateLayersTree({ forestId: 'forestId', treeId: 'treeId' }) });
+
+      const expected = hot('-a-|', {
+        a: LayersActions.createLayerTree({
+          forestId: 'forestId',
+          treeId: 'treeId',
+          customerId: 'customerId',
+        }),
+      });
+
+      expect(effects.checkAndCreateLayersTree$).toBeObservable(expected);
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
     }));
 
     it('should dispatch createLayerTree when HTTP status is 404', fakeAsync(() => {
@@ -272,6 +305,49 @@ describe('LayersEffects', () => {
       });
 
       effects.createLayerTree$.subscribe((result) => expect(result.type).toEqual('[Layers] Create Layer Tree Failure'));
+    }));
+  });
+
+  describe('restoreLayerTree$', () => {
+    it('should dispatch restoreLayerTreeSuccess when tree is restored', fakeAsync(() => {
+      const treeResponse: TC.TreeResponse = <any>{
+        id: 'tree-id',
+        forestId: 'forest-id',
+      };
+
+      const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
+      const restoreTreeSpy = jest.spyOn(service, 'restoreTree').mockReturnValue(of(treeResponse));
+
+      actions = hot('-a-|', { a: LayersActions.restoreLayerTree({ forestId: 'forest-id', treeId: 'tree-id' }) });
+
+      const expected = hot('-a-|', { a: LayersActions.restoreLayerTreeSuccess({ treeDetail: treeResponse }) });
+
+      expect(effects.restoreLayerTree$).toBeObservable(expected);
+      expect(restoreTreeSpy).toHaveBeenCalledWith('forest-id', 'tree-id');
+    }));
+
+    it('should dispatch restoreLayerTreeFailure when tree is not found', fakeAsync(() => {
+      const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
+      const restoreTreeSpy = jest.spyOn(service, 'restoreTree').mockReturnValue(of(null));
+
+      actions = hot('-a-|', { a: LayersActions.restoreLayerTree({ forestId: 'forest-id', treeId: 'tree-id' }) });
+
+      const expected = hot('-a-|', { a: LayersActions.restoreLayerTreeFailure({ error: 'Tree not found' }) });
+
+      expect(effects.restoreLayerTree$).toBeObservable(expected);
+      expect(restoreTreeSpy).toHaveBeenCalledWith('forest-id', 'tree-id');
+    }));
+
+    it('should dispatch restoreLayerTreeFailure on API error', fakeAsync(() => {
+      const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
+      const restoreTreeSpy = jest.spyOn(service, 'restoreTree').mockReturnValue(throwError('API Error'));
+
+      actions = hot('-a-|', { a: LayersActions.restoreLayerTree({ forestId: 'forest-id', treeId: 'tree-id' }) });
+
+      const expected = hot('-a-|', { a: LayersActions.restoreLayerTreeFailure({ error: 'API Error' }) });
+
+      expect(effects.restoreLayerTree$).toBeObservable(expected);
+      expect(restoreTreeSpy).toHaveBeenCalledWith('forest-id', 'tree-id');
     }));
   });
 
@@ -954,12 +1030,33 @@ describe('LayersEffects', () => {
   });
 
   describe('bulkUpdateLayerNodesStylesSuccess$', () => {
-    it('should dispatch an action to load layer nodes', () => {
-      actions = hot('-a-|', { a: LayersActions.bulkUpdateLayerNodesStylesSuccess({ layerNodes: [] }) });
+    it('should dispatch an action to load layer nodes if layer nodes are updated', () => {
+      actions = hot('-a-|', {
+        a: LayersActions.bulkUpdateLayerNodesStylesSuccess({
+          layerNodes: [
+            {
+              id: 'layer-1',
+              forestId: 'forest-id',
+              nodeName: 'node-name',
+              treeId: 'tree-id',
+              metadata: <LayerMetadata>{ styleReferenceId: 'new-style-1' },
+            },
+          ],
+        }),
+      });
       const expected = hot('-a-|', {
         a: LayersActions.loadLayerNodes(),
       });
       expect(effects.bulkUpdateLayerNodesStylesSuccess$).toBeObservable(expected);
+    });
+
+    it('should not dispatch an action to load layer nodes if no layer nodes are updated', () => {
+      actions = hot('-a-|', {
+        a: LayersActions.bulkUpdateLayerNodesStylesSuccess({
+          layerNodes: [],
+        }),
+      });
+      expect(effects.bulkUpdateLayerNodesStylesSuccess$).toBeObservable(cold('---|'));
     });
   });
 

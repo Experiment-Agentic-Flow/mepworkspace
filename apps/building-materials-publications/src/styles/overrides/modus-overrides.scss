@@ -1,0 +1,300 @@
+/* MODUS OVERRIDES*/
+
+@import 'trimbleThemes/theme.scss';
+
+.modus-wc-btn {
+  &.modus-wc-btn-primary {
+    &.modus-wc-btn-filled {
+      position: relative;
+      overflow: hidden;
+      background-color: $col_blue;
+      color: $col_neutral_white;
+      border-color: $col_blue;
+
+      &:disabled {
+        opacity: 0.3;
+      }
+
+      &:hover::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background-color: rgba(255, 255, 255, 0.15);
+        pointer-events: none;
+      }
+
+      &:active::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background-color: rgba(0, 0, 0, 0.15);
+        pointer-events: none;
+      }
+    }
+  }
+
+  &.modus-wc-btn-error {
+    &.modus-wc-btn-filled {
+      position: relative;
+      overflow: hidden;
+      background-color: $col_red_dark;
+      border-color: $col_red_dark;
+
+      &:hover::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background-color: rgba(255, 255, 255, 0.15);
+        pointer-events: none;
+      }
+
+      &:active::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background-color: rgba(0, 0, 0, 0.15);
+        pointer-events: none;
+      }
+    }
+  }
+
+  &.modus-wc-btn-neutral {
+    &.modus-wc-btn-filled {
+      position: relative;
+      overflow: hidden;
+      background-color: $col_neutral_gray_light;
+      border-color: $col_neutral_gray_light;
+
+      &:hover::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background-color: rgba(0, 0, 0, 0.15);
+        pointer-events: none;
+      }
+
+      &:active::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background-color: rgba(0, 0, 0, 0.15);
+        pointer-events: none;
+      }
+    }
+  }
+}
+
+modus-wc-card .modus-wc-card {
+  background-color: $col_neutral_white;
+  border-color: transparent;
+  box-shadow: 0px 4px 20px 0px #0000001a;
+
+  .modus-wc-card-body {
+    padding: 24px;
+  }
+}
+
+.modus-wc-navbar {
+  z-index: 100;
+  border-bottom: 1px solid $col_neutral_gray_0;
+}
+
+.modus-wc-text-input,
+.modus-wc-autocomplete .modus-wc-autocomplete-multi-select.modus-wc-input,
+.modus-wc-date-input,
+.modus-wc-select {
+  border-color: $col_neutral_gray_6;
+  border-radius: 4px;
+
+  input::placeholder {
+    color: $col_neutral_gray_6;
+  }
+
+  &:focus-within {
+    border-color: $col_blue_light;
+    outline: none;
+  }
+}
+
+.modus-wc-text-input {
+  input {
+    font-size: $font-size-16;
+    font-weight: $font-weight-regular;
+    color: $col_neutral_gray_10;
+    line-height: 24px;
+    border-radius: 0;
+    min-width: 0;
+  }
+}
+
+modus-wc-input-label {
+  .modus-wc-input-label {
+    &.modus-wc-input-label-size-md {
+      font-size: $font-size-16;
+      font-weight: $font-weight-bold;
+    }
+  }
+}
+
+modus-wc-select {
+  .modus-wc-select {
+    font-size: $font-size-16;
+    font-weight: $font-weight-regular;
+    line-height: 24px;
+
+    &:disabled {
+      color: $col_neutral_gray_10;
+    }
+  }
+}
+
+modus-wc-stepper {
+  width: 100%;
+
+  .modus-wc-steps {
+    width: 100%;
+
+    .modus-wc-step {
+      font-size: $font-size-16;
+      font-weight: $font-weight-bold;
+
+      &::after {
+        font-size: $font-size-16;
+        font-weight: $font-weight-regular;
+      }
+
+      &.active {
+        &::after {
+          background-color: $col_blue;
+          color: $col_neutral_white;
+        }
+
+        & ~ .modus-wc-step::after,
+        & ~ .modus-wc-step::before {
+          background-color: $col_neutral_gray_0;
+          color: $col_neutral_gray_10;
+        }
+
+        & + .modus-wc-step::before {
+          background-color: $col_blue;
+        }
+      }
+
+      &.completed::after {
+        font-family: 'modus-icons';
+        content: 'check';
+      }
+    }
+  }
+}
+
+modus-wc-radio {
+  input:focus {
+    outline: none !important;
+  }
+
+  .modus-wc-input-label {
+    color: $col_neutral_gray_10;
+    margin: 0;
+  }
+
+  .modus-wc-radio:checked {
+    background-color: $col_blue;
+  }
+}
+
+modus-wc-dropdown-menu {
+  font-size: $font-size-14;
+  font-weight: $font-weight-regular;
+
+  modus-wc-button {
+    display: flex;
+
+    .modus-wc-btn-borderless.modus-wc-btn-neutral:hover {
+      background-color: transparent;
+    }
+
+    .modus-wc-btn:disabled {
+      background-color: transparent;
+      opacity: 0.3;
+    }
+  }
+
+  .menu-wrapper {
+    .modus-wc-menu {
+      border-radius: 16px;
+      width: 180px;
+      min-width: 180px;
+      background: $col_neutral_white;
+      box-shadow:
+        0 4px 6px -1px rgba(0, 0, 0, 0.1),
+        0 2px 4px -2px rgba(0, 0, 0, 0.1);
+    }
+
+    modus-wc-menu-item {
+      .modus-wc-menu-item {
+        &:not(.modus-wc-menu-item-disabled):not(:has(.modus-wc-menu-dropdown)):hover {
+          background-color: transparent;
+        }
+
+        &.modus-wc-menu-item-selected {
+          background-color: inherit;
+          color: inherit;
+        }
+
+        .modus-wc-menu-item-content {
+          modus-wc-icon {
+            padding-right: 4px;
+          }
+        }
+      }
+    }
+  }
+}
+
+modus-wc-toast {
+  modus-wc-alert {
+    .modus-wc-alert {
+      height: 56px;
+    }
+
+    .modus-wc-alert-success,
+    .modus-wc-alert-info {
+      modus-wc-icon {
+        .modus-wc-icon {
+          font-family: 'modus-icons-solid';
+        }
+      }
+    }
+
+    modus-wc-button {
+      .modus-wc-btn.modus-wc-btn-borderless.modus-wc-btn-neutral {
+        modus-wc-icon {
+          .modus-wc-icon {
+            font-size: $font-size-18;
+          }
+        }
+
+        &:hover {
+          background-color: transparent;
+        }
+      }
+    }
+  }
+
+  .notification-toast {
+    .notification-toast-alert {
+      .toast-message {
+        .title {
+          font-size: $font-size-16;
+          font-weight: $font-weight-semi-bold;
+        }
+
+        .message {
+          font-size: $font-size-16;
+          font-weight: $font-weight-regular;
+        }
+      }
+    }
+  }
+}

@@ -108,6 +108,16 @@ describe('LibraryTakeoffReducer', () => {
       expect(result.material).toEqual(material);
     });
 
+    it('should fall back to materialName when material is not provided', () => {
+      const materialName = 'material';
+      const result = libraryTakeoffReducer(
+        state,
+        LibraryTakeoffAction.contentDetailsLoaded({ content: { material: materialName } } as any)
+      );
+
+      expect(result.material).toEqual(materialName);
+    });
+
     it('should set the color', () => {
       const color = 'color';
       const result = libraryTakeoffReducer(
@@ -169,11 +179,11 @@ describe('LibraryTakeoffReducer', () => {
     });
 
     it('should set priceOrigin', () => {
-      const content = { priceOrigin: PriceOrigin.CompanyDefined } as ContentItem;
+      const content = { priceOrigin: PriceOrigin.CompanyPriced } as ContentItem;
 
       const result = libraryTakeoffReducer(state, LibraryTakeoffAction.contentDetailsLoaded({ content }));
 
-      expect(result.priceOrigin).toEqual(PriceOrigin.CompanyDefined);
+      expect(result.priceOrigin).toEqual(PriceOrigin.CompanyPriced);
     });
 
     it('should set unitPrice', () => {

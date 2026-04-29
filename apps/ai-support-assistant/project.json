@@ -15,12 +15,15 @@
         "polyfills": ["zone.js"],
         "tsConfig": "apps/ai-support-assistant/tsconfig.app.json",
         "inlineStyleLanguage": "scss",
-        "assets": ["apps/ai-support-assistant/src/favicon.ico", "apps/ai-support-assistant/src/assets",
-                    {
-                      "glob": "**/*",
-                      "input": "libs/shared/platform/mep-chat-bot/feature/src/lib/assets/images",
-                      "output": "assets/mep-chat-bot"
-                    }],
+        "assets": [
+          "apps/ai-support-assistant/src/favicon.ico",
+          "apps/ai-support-assistant/src/assets",
+          {
+            "glob": "**/*",
+            "input": "libs/shared/platform/mep-chat-bot/feature/src/lib/assets/images",
+            "output": "assets/mep-chat-bot"
+          }
+        ],
         "styles": ["apps/ai-support-assistant/src/styles.scss"],
         "scripts": []
       },
@@ -50,7 +53,6 @@
           "optimization": true,
           "outputHashing": "all",
           "sourceMap": false,
-          
           "extractLicenses": true
         },
         "prod-eu": {
@@ -78,7 +80,6 @@
           "optimization": true,
           "outputHashing": "all",
           "sourceMap": false,
-          
           "extractLicenses": true
         },
         "stg": {
@@ -101,7 +102,6 @@
           "optimization": true,
           "outputHashing": "all",
           "sourceMap": false,
-          
           "extractLicenses": true
         },
         "dev": {
@@ -115,11 +115,8 @@
             "input": "apps/ai-support-assistant/src/index/dev/index.dev.html",
             "output": "index.html"
           },
-
           "optimization": false,
-          
           "extractLicenses": false,
-         
           "namedChunks": true
         }
       },
@@ -154,7 +151,8 @@
       "outputs": ["{workspaceRoot}/testreports/ai-support-assistant"],
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "apps/ai-support-assistant/jest.config.ts"
+        "jestConfig": "apps/ai-support-assistant/jest.config.ts",
+        "tsConfig": "apps/ai-support-assistant/tsconfig.spec.json"
       }
     },
     "lint": {

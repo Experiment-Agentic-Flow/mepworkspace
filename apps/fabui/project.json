@@ -62,9 +62,7 @@
             "output": "/assets/fab-3d-viewer"
           }
         ],
-        "styles": [
-          "apps/fabui/src/styles.scss"
-        ],
+        "styles": ["apps/fabui/src/styles.scss"],
         "scripts": [],
         "stylePreprocessorOptions": {
           "includePaths": ["apps/fabui/src/styles"]
@@ -78,9 +76,7 @@
               "with": "apps/fabui/src/environments/environment.prod.ts"
             }
           ],
-          "scripts": [
-            "apps/fabui/src/assets/scripts/new-relic.prod.js"
-          ],
+          "scripts": ["apps/fabui/src/assets/scripts/new-relic.prod.js"],
           "optimization": true,
           "outputHashing": "all"
         },
@@ -91,9 +87,7 @@
               "with": "apps/fabui/src/environments/environment.stg.ts"
             }
           ],
-          "scripts": [
-            "apps/fabui/src/assets/scripts/new-relic.stg.js"
-          ],
+          "scripts": ["apps/fabui/src/assets/scripts/new-relic.stg.js"],
           "optimization": false,
           "extractLicenses": false,
           "sourceMap": true
@@ -105,20 +99,15 @@
               "with": "apps/fabui/src/environments/environment.dev.ts"
             }
           ],
-          "scripts": [
-            "apps/fabui/src/assets/scripts/new-relic.dev.js"
-          ],
+          "scripts": ["apps/fabui/src/assets/scripts/new-relic.dev.js"],
           "optimization": false,
           "extractLicenses": false,
           "sourceMap": true
         },
         "local": {
-          "scripts": [
-            "apps/fabui/src/assets/scripts/new-relic.dev.js"
-          ],
+          "scripts": ["apps/fabui/src/assets/scripts/new-relic.dev.js"],
           "optimization": false,
           "sourceMap": true
-
         }
       },
       "defaultConfiguration": ""

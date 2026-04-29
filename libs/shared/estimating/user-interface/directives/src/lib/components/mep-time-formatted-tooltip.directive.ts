@@ -13,6 +13,7 @@ export class MEPTimeFormattedTooltipDirective implements OnInit, OnChanges {
   readonly cellValue = input<string>(undefined);
   readonly unitPropertyPath = input<string>(undefined);
   readonly gridRowData = input<any>(undefined);
+  readonly useUnit = input<boolean>(true);
 
   ngOnInit() {
     this.updateTooltip();
@@ -24,9 +25,8 @@ export class MEPTimeFormattedTooltipDirective implements OnInit, OnChanges {
 
   private updateTooltip() {
     if (this.cellValue() == null) return;
-
     const value = parseFloat(this.cellValue());
-    if (value == 0 || !this.unitPropertyPath() || !this.gridRowData()) {
+    if (this.useUnit() && (value == 0 || !this.unitPropertyPath() || !this.gridRowData())) {
       this.element.nativeElement.setAttribute('title', value.toFixed(3));
       return;
     }
@@ -41,14 +41,18 @@ export class MEPTimeFormattedTooltipDirective implements OnInit, OnChanges {
       return;
     }
 
-    const tooltipText = this.valueToTimeConverter.formatValueToHoursAndMinutes(value, unit ?? 1);
+    const tooltipText = this.valueToTimeConverter.formatValueToHoursAndMinutes(
+      value,
+      unit ?? 1,
+      this.useUnit()
+    );
     this.element.nativeElement.setAttribute('title', tooltipText);
   }
 
   // Helper method to get a value from a nested object path (e.g., "itemProps.laborQuantity")
   private getValueFromPropertyPath(rowDataObject: any, path: string): any {
     return path.split('.').reduce((obj, splitPathPart) => {
-      return (obj && obj.hasOwnProperty(splitPathPart)) ? obj[splitPathPart] : this.PROPERTY_NOT_FOUND;
+      return obj && obj.hasOwnProperty(splitPathPart) ? obj[splitPathPart] : this.PROPERTY_NOT_FOUND;
     }, rowDataObject);
   }
 }

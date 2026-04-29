@@ -317,7 +317,8 @@
         "assets": ["apps/hcui/src/favicon.ico", "apps/hcui/src/assets"],
         "stylePreprocessorOptions": {
           "includePaths": ["apps/hcui/src/styles"]
-        }
+        },
+        "tsConfig": "apps/hcui/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/hcui"]
     },

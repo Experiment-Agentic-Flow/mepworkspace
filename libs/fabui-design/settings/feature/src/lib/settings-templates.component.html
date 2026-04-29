@@ -1,0 +1,152 @@
+<div class="content-section">
+  <div class="section-title">
+    <div>
+      <h2>Templates</h2>
+      <p class="section-description">Manage reusable templates for consistent workflows</p>
+    </div>
+    <modus-wc-button color="primary" (buttonClick)="onCreateTemplate()"> Create Template </modus-wc-button>
+  </div>
+  <div class="templates-panel">
+    <div class="templates-filters-row">
+      <div class="search-box">
+        <modus-wc-text-input
+          [value]="templateSearchQuery()"
+          (valueChange)="onTemplateSearchChange($event)"
+          placeholder="Search templates..."
+          size="md"
+          [includeSearch]="true"
+        >
+        </modus-wc-text-input>
+      </div>
+      <div class="filter-dropdowns">
+        <div class="custom-dropdown">
+          <modus-wc-button variant="outlined" color="tertiary" size="md" (buttonClick)="toggleTemplateTypeDropdown()">
+            {{ getTemplateTypeLabel() }}
+            <modus-wc-icon
+              [name]="showTemplateTypeDropdown() ? 'expand_less' : 'expand_more'"
+              decorative
+              size="sm"
+              class="settings-icon-left-sm"
+            ></modus-wc-icon>
+          </modus-wc-button>
+          @if (showTemplateTypeDropdown()) {
+            <div class="dropdown-menu">
+              <div
+                class="dropdown-item"
+                [class.active]="templateTypeFilter() === 'all'"
+                (click)="selectTemplateType('all')"
+              >
+                All Types
+              </div>
+              @for (type of templateTypeOptions; track type) {
+                <div
+                  class="dropdown-item"
+                  [class.active]="templateTypeFilter() === type"
+                  (click)="selectTemplateType(type)"
+                >
+                  {{ type }}
+                </div>
+              }
+            </div>
+          }
+        </div>
+        @if (hasActiveTemplateFilters()) {
+          <modus-wc-button variant="text" color="tertiary" size="md" (buttonClick)="clearTemplateFilters()">
+            Clear All
+          </modus-wc-button>
+        }
+      </div>
+    </div>
+
+    <div class="results-info">Showing {{ filteredTemplates().length }} of {{ templates().length }} templates</div>
+
+    @if (filteredTemplates().length > 0) {
+      @for (typeGroup of groupedTemplates(); track typeGroup.type) {
+        <div class="category-section">
+          <div class="category-header">
+            <h3>{{ typeGroup.type }}</h3>
+            <modus-wc-badge color="tertiary" size="md" variant="counter">{{
+              typeGroup.templates.length
+            }}</modus-wc-badge>
+          </div>
+          <div class="templates-grid">
+            @for (template of typeGroup.templates; track template.id) {
+              <div class="template-card">
+                <div class="template-header">
+                  <div class="template-icon-circle">
+                    <modus-wc-icon name="description" decorative size="sm"></modus-wc-icon>
+                  </div>
+                  <div class="template-info">
+                    <h4>{{ template.name }}</h4>
+                    <modus-wc-badge color="tertiary" size="md" variant="filled">
+                      Used {{ template.usageCount }} times
+                    </modus-wc-badge>
+                  </div>
+                </div>
+
+                <p class="template-description">{{ template.description }}</p>
+
+                <div class="template-meta">
+                  <span class="meta-item">
+                    <modus-wc-icon name="person" decorative size="sm"></modus-wc-icon>
+                    {{ template.createdBy }}
+                  </span>
+                  @if (template.lastUsedAt) {
+                    <span class="meta-item">
+                      <modus-wc-icon name="schedule" decorative size="sm"></modus-wc-icon>
+                      Last used: {{ formatDate(template.lastUsedAt) }}
+                    </span>
+                  }
+                </div>
+
+                <div class="template-actions">
+                  <modus-wc-button
+                    variant="outlined"
+                    color="secondary"
+                    size="sm"
+                    (buttonClick)="onDuplicateTemplate(template)"
+                  >
+                    Duplicate
+                  </modus-wc-button>
+                  <modus-wc-button
+                    variant="outlined"
+                    color="secondary"
+                    size="sm"
+                    (buttonClick)="onEditTemplate(template)"
+                  >
+                    Edit
+                  </modus-wc-button>
+                  <modus-wc-button
+                    variant="outlined"
+                    color="danger"
+                    size="sm"
+                    (buttonClick)="onDeleteTemplate(template)"
+                  >
+                    Delete
+                  </modus-wc-button>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      }
+    } @else {
+      <div class="empty-state">
+        <modus-wc-icon name="description" decorative size="sm"></modus-wc-icon>
+        <h3>No templates found</h3>
+        <p>
+          @if (hasActiveTemplateFilters()) {
+            Try adjusting your filters or search criteria
+          } @else {
+            Get started by creating your first template
+          }
+        </p>
+        @if (!hasActiveTemplateFilters()) {
+          <modus-wc-button variant="solid" color="primary" size="md" (buttonClick)="onCreateTemplate()">
+            Create Template
+          </modus-wc-button>
+        }
+      </div>
+    }
+  </div>
+</div>

@@ -23,7 +23,8 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/admin-assist-portal/home/feature/jest.config.ts"
+        "jestConfig": "libs/admin-assist-portal/home/feature/jest.config.ts",
+        "tsConfig": "libs/admin-assist-portal/home/feature/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/admin-assist-portal-home-feature"]
     }

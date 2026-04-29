@@ -20,14 +20,30 @@ import {
   ProjectStatus,
   projectNameToSlug,
 } from '@hcworkspace/fabui-design/shared/data-access';
-import { CardComponent, ModalComponent } from '@hcworkspace/fabui-design/shared/feature';
+import { CardComponent, ModalComponent, MOBILE_BREAKPOINT } from '@hcworkspace/fabui-design/shared/feature';
 import { getProjectAddress, STORAGE_KEYS } from '@hcworkspace/fabui-design/shared/util';
 import { ProjectsFilterComponent, ProjectsFilterState } from './projects-filter/projects-filter.component';
 import { ProjectsToolbarPanelComponent } from './projects-toolbar-panel/projects-toolbar-panel.component';
-import { ModusWcAccordionComponent, ModusWcButtonComponent, ModusWcCollapseComponent, ModusWcTextInputComponent, ModusWcSelectComponent, ModusWcCheckboxComponent, ModusWcTextareaComponent, ModusWcNumberInputComponent, ModusWcBadgeComponent, ModusWcDateComponent, ModusWcSkeletonComponent, ModusWcRadioComponent, ModusWcChipComponent, ModusWcIconComponent, ModusWcInputLabelComponent, MOBILE_BREAKPOINT } from '@hcworkspace/fabui-design/ui-components';
+import {
+  ModusWcAccordionComponent,
+  ModusWcButtonComponent,
+  ModusWcCollapseComponent,
+  ModusWcTextInputComponent,
+  ModusWcSelectComponent,
+  ModusWcCheckboxComponent,
+  ModusWcTextareaComponent,
+  ModusWcNumberInputComponent,
+  ModusWcBadgeComponent,
+  ModusWcDateComponent,
+  ModusWcSkeletonComponent,
+  ModusWcRadioComponent,
+  ModusWcChipComponent,
+  ModusWcIconComponent,
+  ModusWcInputLabelComponent,
+} from '@hcworkspace/fabui-design/ui-components';
 import { DxDataGridModule } from 'devextreme-angular';
 import { combineLatest } from 'rxjs';
-import { ModusWcDateFormatPipe } from '../../../../../../shared/util/src/lib/pipes/modus-wc-date.pipe';
+import { ModusWcDateFormatPipe } from '@hcworkspace/fabui-design/shared/util';
 
 // Select options interfaces
 interface SelectOption {
@@ -86,7 +102,7 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
   loading = signal(false);
   viewMode = signal<'grid' | 'list' | 'table'>(this.loadViewMode());
   showArchived = signal(false);
-  
+
   // Current filter state (managed by child component)
   currentFilterState = signal<ProjectsFilterState>({
     searchTerm: '',
@@ -105,25 +121,24 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
     hideCompleted: false,
     sortBy: 'number',
   });
-  
-  
+
   // Filter panel state (left side - legacy)
   filterPanelOpen = signal<boolean>(false);
   filterPanelWidth = signal<number>(320);
-  
+
   // Toolbar panel state (right side - new)
   toolbarPanelOpen = signal<boolean>(false);
   toolbarPanelClosing = signal<boolean>(false);
   toolbarPanelWidth = signal<number>(340);
-  
+
   // Toolbar width (always visible) - compact static toolbar is 48px
   readonly toolbarWidth = 48;
-  
+
   // Mobile viewport detection (for conditional margin application)
   isMobileViewport = signal<boolean>(false);
   private mediaQuery?: MediaQueryList;
   private mediaQueryHandler?: (event: MediaQueryListEvent) => void;
-  
+
   // Computed active filter count from current filter state
   activeFilterCount = computed(() => {
     const state = this.currentFilterState();
@@ -175,21 +190,23 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
 
   // Project summaries for dropdown (models, work packages, team members)
   // Calculate counts based on project properties for realistic mock data
-  projectSummaries = computed<Record<string, { modelsCount: number; workPackagesCount: number; teamMembersCount: number }>>(() => {
+  projectSummaries = computed<
+    Record<string, { modelsCount: number; workPackagesCount: number; teamMembersCount: number }>
+  >(() => {
     const summaries: Record<string, { modelsCount: number; workPackagesCount: number; teamMembersCount: number }> = {};
-    this.filteredProjects().forEach(project => {
+    this.filteredProjects().forEach((project) => {
       // Calculate models count based on project size and type
       // Larger projects (higher budget) typically have more models
       const baseModels = Math.max(3, Math.floor(project.budget / 100000)); // ~1 model per $100k budget
       const modelsVariation = project.id.charCodeAt(project.id.length - 1) % 10; // Use last char of ID for variation
       const modelsCount = baseModels + modelsVariation;
-      
+
       // Calculate work packages count based on team size and project complexity
       // More team members = more work packages, also factor in completion
       const baseWorkPackages = Math.max(5, Math.floor((project.teamSize || 1) * 2.5));
       const wpVariation = (project.completion || 0) % 15; // Use completion % for variation
       const workPackagesCount = baseWorkPackages + wpVariation;
-      
+
       summaries[project.id] = {
         modelsCount: Math.min(modelsCount, 50), // Cap at 50
         workPackagesCount: Math.min(workPackagesCount, 100), // Cap at 100
@@ -198,7 +215,7 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
     });
     return summaries;
   });
-  
+
   // Dropdown visibility signals for custom dropdowns (if needed for modal)
   showStatusDropdown = signal(false);
   showPriorityDropdown = signal(false);
@@ -236,28 +253,51 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
   tagSearchInput = signal<string>('');
   showTagSuggestions = signal(false);
   highlightedTagIndex = signal(0);
-  
+
   // Available tags pool
   availableTags = signal<string[]>([
-    'Commercial', 'Residential', 'Industrial', 'Healthcare', 'Education',
-    'Retail', 'Hospitality', 'Mixed-Use', 'Renovation', 'New Construction',
-    'LEED Certified', 'Green Building', 'High Priority', 'Rush', 'On Hold',
-    'Phase 1', 'Phase 2', 'Phase 3', 'Structural', 'MEP', 'Architectural',
-    'Interior', 'Exterior', 'Foundation', 'Roofing', 'HVAC', 'Electrical',
-    'Plumbing', 'Fire Protection', 'Steel', 'Concrete', 'Wood Frame'
+    'Commercial',
+    'Residential',
+    'Industrial',
+    'Healthcare',
+    'Education',
+    'Retail',
+    'Hospitality',
+    'Mixed-Use',
+    'Renovation',
+    'New Construction',
+    'LEED Certified',
+    'Green Building',
+    'High Priority',
+    'Rush',
+    'On Hold',
+    'Phase 1',
+    'Phase 2',
+    'Phase 3',
+    'Structural',
+    'MEP',
+    'Architectural',
+    'Interior',
+    'Exterior',
+    'Foundation',
+    'Roofing',
+    'HVAC',
+    'Electrical',
+    'Plumbing',
+    'Fire Protection',
+    'Steel',
+    'Concrete',
+    'Wood Frame',
   ]);
 
   // Filter available tags based on search input
   filteredAvailableTags = computed(() => {
     const query = this.tagSearchInput().toLowerCase().trim();
     if (!query) return [];
-    
+
     const currentTags = this.newProject().tags || [];
     return this.availableTags()
-      .filter(tag => 
-        tag.toLowerCase().includes(query) && 
-        !currentTags.includes(tag)
-      )
+      .filter((tag) => tag.toLowerCase().includes(query) && !currentTags.includes(tag))
       .slice(0, 8);
   });
 
@@ -265,8 +305,10 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
   tagExistsInAvailable = computed(() => {
     const query = this.tagSearchInput().toLowerCase().trim();
     const currentTags = this.newProject().tags || [];
-    return this.availableTags().some(tag => tag.toLowerCase() === query) ||
-           currentTags.some(tag => tag.toLowerCase() === query);
+    return (
+      this.availableTags().some((tag) => tag.toLowerCase() === query) ||
+      currentTags.some((tag) => tag.toLowerCase() === query)
+    );
   });
 
   newProject = signal<Partial<Project>>({
@@ -417,42 +459,26 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
     // Use combineLatest to ensure all data is available together
     combineLatest({
       projects: this.dataAccessFacade.projects$,
-      totalCount: this.dataAccessFacade.totalProjectCount$,
-      totalActive: this.dataAccessFacade.totalActiveProjects$,
-      totalAvg: this.dataAccessFacade.totalAvgCompletion$,
+      pagination: this.dataAccessFacade.pagination$,
+      stats: this.dataAccessFacade.stats$,
     })
       .pipe(takeUntilDestroyed())
-      .subscribe(({ projects, totalCount, totalActive, totalAvg }) => {
-        // console.log('📦 Projects + Stats updated:', {
-        //   projectCount: projects.length,
-        //   totalCount: totalCount,
-        //   totalActive: totalActive,
-        //   totalAvg: totalAvg,
-        //   currentPage: this.currentPage(),
-        //   initialLoad: this.initialLoad(),
-        // });
-
-        // Update signals
-        this.projects.set(projects);
-        this.totalProjects.set(totalCount);
-        this.totalActiveProjects.set(totalActive);
-        this.totalAvgCompletion.set(totalAvg);
+      .subscribe(({ projects, pagination, stats }) => {
+        const safeProjects = Array.isArray(projects) ? projects : [];
+        this.projects.set(safeProjects);
+        this.totalProjects.set(pagination?.totalItems ?? 0);
+        this.totalActiveProjects.set(stats?.totalActiveProjects ?? 0);
+        this.totalAvgCompletion.set(stats?.totalAvgCompletion ?? 0);
         this.applyFilters();
 
-        // Update pagination state - only clear initialLoad when we have projects
-        if (this.initialLoad() && projects.length > 0) {
+        if (this.initialLoad() && safeProjects.length > 0) {
           this.initialLoad.set(false);
           this.loading.set(false);
         }
         this.loadingMore.set(false);
 
-        // Check if there are more pages to load
-        const hasMorePages = projects.length < totalCount;
-        // console.log('🔍 Checking hasMore:', {
-        //   loadedCount: projects.length,
-        //   totalCount,
-        //   hasMorePages,
-        // });
+        const totalCount = pagination?.totalItems ?? 0;
+        const hasMorePages = safeProjects.length < totalCount;
         this.hasMore.set(hasMorePages);
       });
 
@@ -474,23 +500,23 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
   ngOnInit(): void {
     // Initialize mobile viewport detection
     this.initMobileDetection();
-    
+
     // Load first page of projects
     this.loading.set(true); // Set loading state for skeleton display
     this.loadingMore.set(true);
     this.dataAccessFacade.getProjects(this.currentPage(), this.pageSize());
   }
-  
+
   private initMobileDetection(): void {
     // Check initial state
     this.isMobileViewport.set(window.innerWidth <= MOBILE_BREAKPOINT);
-    
+
     // Set up media query listener for responsive updates
     this.mediaQuery = window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT}px)`);
     this.mediaQueryHandler = (event: MediaQueryListEvent) => {
       this.isMobileViewport.set(event.matches);
     };
-    
+
     // Use addEventListener for better browser support
     if (this.mediaQuery.addEventListener) {
       this.mediaQuery.addEventListener('change', this.mediaQueryHandler);
@@ -525,7 +551,7 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
     }
 
     // Check if we need to scroll to a newly created project
-    const navigation = this.router.getCurrentNavigation();
+    const navigation = this.router.currentNavigation();
     const state = navigation?.extras?.state || (window.history.state as any);
     if (state?.scrollToProjectId) {
       this.scrollToProject(state.scrollToProjectId);
@@ -536,7 +562,7 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
     if (this.scrollContainer && this.scrollHandler) {
       this.scrollContainer.removeEventListener('scroll', this.scrollHandler);
     }
-    
+
     // Clean up media query listener
     if (this.mediaQuery && this.mediaQueryHandler) {
       if (this.mediaQuery.removeEventListener) {
@@ -635,7 +661,7 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
 
   // Filter methods moved to ProjectsFilterComponent
   // onViewModeChange, onSortChange, and onFilterChange are the new handlers
-  
+
   // Filter change methods moved to ProjectsFilterComponent
 
   onShowArchivedChange(event: Event): void {
@@ -676,42 +702,46 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
     if (filterState.selectedPriority !== 'all') {
       filtered = filtered.filter((p) => matchesFilter(p.priority, filterState.selectedPriority));
     }
-    
+
     // Apply project type filter
     if (filterState.selectedProjectType !== 'all') {
       filtered = filtered.filter((p) => matchesFilter(p.projectType, filterState.selectedProjectType));
     }
-    
+
     // Apply building type filter
     if (filterState.selectedBuildingType !== 'all') {
       filtered = filtered.filter((p) => matchesFilter(p.buildingType, filterState.selectedBuildingType));
     }
-    
+
     // Apply assigned shop filter
     if (filterState.selectedAssignedShop !== 'all') {
       filtered = filtered.filter((p) => matchesFilter(p.assignedShop, filterState.selectedAssignedShop));
     }
-    
+
     // Apply company filter
     if (filterState.selectedCompany !== 'all') {
       filtered = filtered.filter((p) => matchesFilter(p.company, filterState.selectedCompany));
     }
-    
+
     // Apply due date filter - handle date range (from/to dates)
-    if (filterState.selectedDueDate !== 'all' && Array.isArray(filterState.selectedDueDate) && filterState.selectedDueDate.length > 0) {
+    if (
+      filterState.selectedDueDate !== 'all' &&
+      Array.isArray(filterState.selectedDueDate) &&
+      filterState.selectedDueDate.length > 0
+    ) {
       const dateRange = filterState.selectedDueDate as string[];
       const fromDate = dateRange[0] ? new Date(dateRange[0]) : null;
       const toDate = dateRange[1] ? new Date(dateRange[1]) : null;
-      
+
       // Only apply filter if at least one date is set
       if (fromDate || toDate) {
         filtered = filtered.filter((p) => {
           if (!p.estimatedCompletion) return false;
           const dueDate = new Date(p.estimatedCompletion);
-          
+
           // Set time to start of day for proper comparison
           const dueDateStart = new Date(dueDate.getFullYear(), dueDate.getMonth(), dueDate.getDate());
-          
+
           if (fromDate && toDate) {
             // Both dates specified - range filter
             const fromDateStart = new Date(fromDate.getFullYear(), fromDate.getMonth(), fromDate.getDate());
@@ -728,37 +758,37 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
             toDateEnd.setHours(23, 59, 59, 999); // End of day
             return dueDateStart <= toDateEnd;
           }
-          
+
           return true;
         });
       }
     }
-    
+
     // Apply general contractor filter
     if (filterState.selectedGeneralContractor !== 'all') {
       filtered = filtered.filter((p) => matchesFilter(p.generalContractor, filterState.selectedGeneralContractor));
     }
-    
+
     // Apply project manager filter
     if (filterState.selectedProjectManager !== 'all') {
       filtered = filtered.filter((p) => matchesFilter(p.projectManager, filterState.selectedProjectManager));
     }
-    
+
     // Apply shop foreman filter
     if (filterState.selectedShopForeman !== 'all') {
       filtered = filtered.filter((p) => matchesFilter(p.foreman, filterState.selectedShopForeman));
     }
-    
+
     // Apply site superintendent filter
     if (filterState.selectedSiteSuperintendent !== 'all') {
       filtered = filtered.filter((p) => matchesFilter(p.superintendent, filterState.selectedSiteSuperintendent));
     }
-    
+
     // Apply tags filter
     if (filterState.selectedTags.length > 0) {
       filtered = filtered.filter((p) => {
         if (!p.tags || !Array.isArray(p.tags)) return false;
-        return filterState.selectedTags.every(tag => p.tags!.includes(tag));
+        return filterState.selectedTags.every((tag) => p.tags!.includes(tag));
       });
     }
 
@@ -801,8 +831,7 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
           (p.suffix && p.suffix.toLowerCase().includes(search));
 
         // Search through tags
-        const matchesTags =
-          p.tags && Array.isArray(p.tags) && p.tags.some(tag => tag.toLowerCase().includes(search));
+        const matchesTags = p.tags && Array.isArray(p.tags) && p.tags.some((tag) => tag.toLowerCase().includes(search));
 
         return (
           matchesBasic ||
@@ -836,7 +865,7 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
     this.filteredProjects.set(filtered);
     this.filteredCount.set(filtered.length);
   }
-  
+
   // Handler for filter changes from child component
   // Filter panel toggle - now opens the right-side toolbar panel
   onFilterPanelToggle(): void {
@@ -845,20 +874,20 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
       this.toolbarPanel.openFilters();
     }
   }
-  
+
   // Filter panel change handler
   onFilterPanelChange(filterState: ProjectsFilterState): void {
     this.currentFilterState.set(filterState);
     this.applyFilters();
   }
-  
+
   // Filter panel resize handler (left side - legacy)
   onFilterPanelResizeChanged(event: { width?: number; height?: number; layout: any }): void {
     if (event.width !== undefined) {
       this.filterPanelWidth.set(event.width);
     }
   }
-  
+
   // Toolbar panel handlers (right side - new)
   onToolbarPanelOpened(): void {
     this.toolbarPanelClosing.set(false);
@@ -869,34 +898,34 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
     this.toolbarPanelClosing.set(true);
     this.toolbarPanelOpen.set(false);
   }
-  
+
   onToolbarPanelClosed(): void {
     this.toolbarPanelClosing.set(false);
     this.toolbarPanelOpen.set(false);
   }
-  
+
   onToolbarPanelResizeChanged(event: { width?: number; height?: number; layout: any }): void {
     if (event.width !== undefined) {
       this.toolbarPanelWidth.set(event.width);
     }
   }
-  
+
   // Open filters in the toolbar panel
   openToolbarFilters(): void {
     this.toolbarPanel?.openFilters();
   }
-  
+
   onFilterChange(filterState: ProjectsFilterState): void {
     this.currentFilterState.set(filterState);
     this.applyFilters();
   }
-  
+
   // Handler for view mode changes from child component
   onViewModeChange(mode: 'grid' | 'list' | 'table'): void {
     this.viewMode.set(mode);
     this.saveViewMode(mode);
   }
-  
+
   // Handler for sort changes from child component
   onSortChange(sortBy: string): void {
     const currentState = this.currentFilterState();
@@ -1098,7 +1127,6 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
     this.activeTab.set(tab);
   }
 
-
   // Accordion handlers (modus-wc-collapse expandedChange sync)
   onAccordionChange(sectionId: string, event: CustomEvent<{ expanded: boolean }>): void {
     const expanded = event?.detail?.expanded ?? false;
@@ -1132,9 +1160,9 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
   selectTag(tagName: string): void {
     const currentTags = this.newProject().tags || [];
     if (!currentTags.includes(tagName)) {
-      this.newProject.update(p => ({
+      this.newProject.update((p) => ({
         ...p,
-        tags: [...currentTags, tagName]
+        tags: [...currentTags, tagName],
       }));
     }
     this.tagSearchInput.set('');
@@ -1144,15 +1172,15 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
   createAndAddTag(): void {
     const tagName = this.tagSearchInput().trim();
     if (!tagName) return;
-    
+
     const currentTags = this.newProject().tags || [];
     if (!currentTags.includes(tagName)) {
-      this.newProject.update(p => ({
+      this.newProject.update((p) => ({
         ...p,
-        tags: [...currentTags, tagName]
+        tags: [...currentTags, tagName],
       }));
       if (!this.availableTags().includes(tagName)) {
-        this.availableTags.update(tags => [...tags, tagName]);
+        this.availableTags.update((tags) => [...tags, tagName]);
       }
     }
     this.tagSearchInput.set('');
@@ -1162,7 +1190,7 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
   onTagInputEnter(): void {
     const suggestions = this.filteredAvailableTags();
     const index = this.highlightedTagIndex();
-    
+
     if (suggestions.length > 0 && index < suggestions.length) {
       this.selectTag(suggestions[index]);
     } else if (!this.tagExistsInAvailable()) {
@@ -1172,18 +1200,18 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
 
   onTagArrowDown(): void {
     const maxIndex = this.filteredAvailableTags().length + (this.tagExistsInAvailable() ? 0 : 1) - 1;
-    this.highlightedTagIndex.update(i => Math.min(i + 1, maxIndex));
+    this.highlightedTagIndex.update((i) => Math.min(i + 1, maxIndex));
   }
 
   onTagArrowUp(): void {
-    this.highlightedTagIndex.update(i => Math.max(i - 1, 0));
+    this.highlightedTagIndex.update((i) => Math.max(i - 1, 0));
   }
 
   removeTag(tagName: string): void {
     const currentTags = this.newProject().tags || [];
-    this.newProject.update(p => ({
+    this.newProject.update((p) => ({
       ...p,
-      tags: currentTags.filter(t => t !== tagName)
+      tags: currentTags.filter((t) => t !== tagName),
     }));
   }
 
@@ -1410,7 +1438,7 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
     const project = this.projects().find((p) => p.id === card.id);
     this.onProjectClick(project);
   }
-  
+
   onSettingsClick(card: ICard): void {
     const project = this.projects().find((p) => p.id === card.id);
     if (project) {
@@ -1419,7 +1447,7 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
       this.router.navigate(['/projects', slug, 'settings']);
     }
   }
-  
+
   onQuickViewClick(card: ICard): void {
     // Quick view now handled by dropdown in card component
     // This method is kept for compatibility but does nothing

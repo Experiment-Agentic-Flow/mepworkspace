@@ -1,4 +1,4 @@
-import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { Project'@hcworkspace/shared/platform/projects/model';
 import { provideZoneChangeDetection } from '@angular/core';
 import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
@@ -32,10 +32,10 @@ describe('QuoteAndOrderListComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
       declarations: [
         QuoteAndOrderListComponent,
@@ -46,7 +46,7 @@ describe('QuoteAndOrderListComponent', () => {
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -80,7 +80,7 @@ describe('QuoteAndOrderListComponent', () => {
       spyOn(ordersFacade, 'addNewBreadcrumb');
 
       fixture = TestBed.createComponent(QuoteAndOrderListComponent);
-      
+
       fixture.detectChanges();
 
       expect(ordersFacade.addNewBreadcrumb).toHaveBeenCalled();
@@ -90,16 +90,18 @@ describe('QuoteAndOrderListComponent', () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
       mockTranslateObject('orders.quotesAndOrders', 'Quotes & Orders');
 
-      ordersFacade.ordersBreadcrumbs$ = of([{name: 'Orders', path: '/orders'}, 
-                  {name: 'Quotes & Orders', path: "/orders/quoteandorderlist"}]);
+      ordersFacade.ordersBreadcrumbs$ = of([
+        { name: 'Orders', path: '/orders' },
+        { name: 'Quotes & Orders', path: '/orders/quoteandorderlist' },
+      ]);
 
       fixture = TestBed.createComponent(QuoteAndOrderListComponent);
 
       fixture.detectChanges();
 
       const breadCrumbComponent = fixture.debugElement
-      .query(By.directive(MepBreadcrumbComponent))
-      .injector.get(MepBreadcrumbComponent);
+        .query(By.directive(MepBreadcrumbComponent))
+        .injector.get(MepBreadcrumbComponent);
 
       expect(breadCrumbComponent.breadcrumbList.length).toEqual(2);
     });

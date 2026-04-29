@@ -11,6 +11,8 @@ export interface GridLocalStorageOptions {
   storageKey: string;
   /** Delete pageSize in addition to pageIndex */
   deletePageSize?: boolean;
+  /** Delete filter values to prevent filter persistence */
+  deleteFilterValues?: boolean;
 }
 
 /**
@@ -103,6 +105,9 @@ export function createLocalStorageSave(options: GridLocalStorageOptions) {
   return (state: any) => {
     // Empties selected row keys before state is saved
     state.selectedRowKeys = [];
+    if (options.deleteFilterValues) {
+      stripFilterValues(state);
+    }
     localStorage.setItem(options.storageKey, JSON.stringify(state));
   };
 }
@@ -127,6 +132,27 @@ export function createLocalStorageLoad(options: GridLocalStorageOptions) {
     if (options.deletePageSize && 'pageSize' in state) {
       delete state.pageSize;
     }
+    // Delete filter values to prevent filter persistence across navigation and login/logout
+    if (options.deleteFilterValues) {
+      stripFilterValues(state);
+    }
     return state;
   };
+}
+
+/**
+ * Removes all filter-related state from a grid state object.
+ * Clears top-level filterValues and filterPanel, and strips filterValue,
+ * filterValues, and selectedFilterOperation from each column.
+ */
+function stripFilterValues(state: any): void {
+  delete state.filterValues;
+  delete state.filterPanel;
+  if (Array.isArray(state.columns)) {
+    state.columns.forEach((col: any) => {
+      delete col.filterValue;
+      delete col.filterValues;
+      delete col.selectedFilterOperation;
+    });
+  }
 }

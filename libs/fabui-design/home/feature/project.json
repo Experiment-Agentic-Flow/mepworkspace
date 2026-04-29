@@ -1,0 +1,10 @@
+{
+  "name": "fabui-design-home-feature",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/fabui-design/home/feature/src",
+  "prefix": "fabui",
+  "tags": ["domain:fabui-design", "type:feature", "scope:lib"],
+  "projectType": "library",
+  "// targets": "to see all targets run: nx show project fabui-design-home-feature --web",
+  "targets": {}
+}

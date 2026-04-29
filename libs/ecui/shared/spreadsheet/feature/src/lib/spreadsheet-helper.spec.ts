@@ -11,19 +11,21 @@ import { ViewTableRowsChangedReason } from '@hcworkspace/ecui/ui-common';
 describe('SpreadsheetHelper', () => {
   let column = new ViewColumnInfo("name", "Name", DataType.String, 10, "left");
   let viewState = new ViewState()
-  viewState.viewRecManager.getViewRecs = () => { return [{ id: '1', name: "hello"}]};
+  viewState.viewRecManager.getViewRecs = () => {
+    return [{ id: '1', name: "hello"}]
+  };
   let spreadsheet = { viewState: viewState, gridColumns: [column]} as unknown as SpreadsheetComponent;
   let panel = { columns : [ { renderSize: 10} as Column], cellType: GridCellType.Cell} as GridPanel;
 
   beforeEach(() => {
-    
+
   });
 
   it('call main functions minimally', () => {
-      let spreadsheetHelper = new SpreadsheetHelper(spreadsheet);
+    let spreadsheetHelper = new SpreadsheetHelper(spreadsheet);
 
-      spreadsheetHelper.print("hello");
-      spreadsheetHelper.export("goodbye");
+    spreadsheetHelper.print("hello");
+    spreadsheetHelper.export("goodbye");
   });
 
   it('should call isSeparatorRow', () => {
@@ -36,7 +38,7 @@ describe('SpreadsheetHelper', () => {
 
   it('should renderStyles', () => {
     let spreadsheetHelper = new SpreadsheetHelper(spreadsheet);
-    let styleName = spreadsheetHelper.styleNameTemplate+"0";
+    let styleName = spreadsheetHelper.styleNameTemplate + "0";
     let styles = {};
     styles[styleName] = {color: "red"};
     let stylesTag = spreadsheetHelper.renderStyles(styles);
@@ -52,8 +54,8 @@ describe('SpreadsheetHelper', () => {
 
     spreadsheetHelper.initForDoc();
 
-    let styleName0 = spreadsheetHelper.styleNameTemplate+"0";
-    let styleName1 = spreadsheetHelper.styleNameTemplate+"1";
+    let styleName0 = spreadsheetHelper.styleNameTemplate + "0";
+    let styleName1 = spreadsheetHelper.styleNameTemplate + "1";
     let style0 = {color: "red"} as CssStyleOverride;
     let style1 = {color: "green"} as CssStyleOverride;
     let styleName = spreadsheetHelper.findOrAddStyleName(style0);
@@ -62,39 +64,39 @@ describe('SpreadsheetHelper', () => {
     expect(styleName).toBe(styleName1);
     styleName = spreadsheetHelper.findOrAddStyleName(style0);
     expect(styleName).toBe(styleName0);
-  });  
+  });
 
   it('should render row', () => {
     let spreadsheetHelper = new SpreadsheetHelper(spreadsheet);
-    
+
     viewState.gridDataHasChanged();
     viewState.viewTableRowsChangedSync(ViewTableRowsChangedReason.refreshSynchronous);
     spreadsheetHelper.initForDoc();
 
     let viewRow = spreadsheet.viewState.viewTable.getRowByIndex(0);
     let result = spreadsheetHelper.renderRow(panel, viewRow);
-    expect(result).toContain(">hello</td>"); //hello cell 
+    expect(result).toContain(">hello</td>"); //hello cell
 
     // blank row
     result = spreadsheetHelper.renderRow(panel, undefined);
-    expect(result).toContain("></td>"); //blank cell 
+    expect(result).toContain("></td>"); //blank cell
 
     result = spreadsheetHelper.renderRow(panel, viewRow, true);
     expect(result).toContain("></td>");
 
-  }); 
+  });
 
   it('should render header', () => {
     let spreadsheetHelper = new SpreadsheetHelper(spreadsheet);
-    
+
     viewState.gridDataHasChanged();
     viewState.viewTableRowsChangedSync(ViewTableRowsChangedReason.refreshSynchronous);
     spreadsheetHelper.initForDoc();
 
     let result = spreadsheetHelper.renderHeader(panel);
-    expect(result).toContain(">Name</th>"); //column header cell 
+    expect(result).toContain(">Name</th>"); //column header cell
 
-  }); 
+  });
   // it("should styleTextFromStyle", () => {
   //   let spreadsheetHelper = new SpreadsheetHelper(undefined);
   //   const cssStyle = { fontStyle: "italic", fontWeight: "300"} as CSSStyleDeclaration;

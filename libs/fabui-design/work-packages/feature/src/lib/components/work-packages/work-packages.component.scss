@@ -10,9 +10,9 @@
 
 .page-container {
   background-color: var(--fab-color-surface-page);
-  padding: 0; // Remove default padding - moved to child containers
-  height: 100%; // Fill parent height instead of min-height: 100vh
-  overflow: hidden; // Prevent page scroll - table scrolls internally
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
   position: relative;
   transition:
     margin-left var(--fab-motion-duration-panel, 200ms) var(--fab-motion-ease-standard, ease-out),
@@ -23,9 +23,16 @@
   }
 
   &.panel-closing {
-    transition-timing-function:
-      var(--fab-motion-ease-exit, ease-in),
-      var(--fab-motion-ease-exit, ease-in);
+    transition-timing-function: var(--fab-motion-ease-exit, ease-in), var(--fab-motion-ease-exit, ease-in);
+  }
+
+  &.embedded {
+    background-color: transparent;
+    margin-right: 0 !important;
+    transition: none;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
   }
 }
 
@@ -33,10 +40,16 @@
 .fixed-header-container {
   position: sticky;
   top: 0;
-  z-index: var(--fab-z-fixed-header); // Above toolbar panel so header stays on top when scrolling
+  z-index: var(--fab-z-fixed-header);
   background-color: var(--fab-color-surface-page);
   padding: 1.5rem 2rem 1rem 2rem;
   margin: 0;
+
+  .embedded & {
+    position: relative;
+    padding: 0 0 0.75rem 0;
+    background-color: transparent;
+  }
 }
 
 // Scrollable Content Area
@@ -44,6 +57,13 @@
   padding: 0 2rem 3rem 2rem;
   position: relative;
   z-index: 1;
+
+  .embedded & {
+    padding: 0;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+  }
 }
 
 .page-header {
@@ -74,8 +94,17 @@
       display: flex;
       gap: 0.5rem;
       flex-shrink: 0;
+      position: relative;
     }
   }
+}
+
+// Embedded actions row (shown when WP is embedded in another page, e.g. project details)
+.embedded-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding-bottom: 0.75rem;
+  position: relative;
 }
 
 // Responsive adjustments
@@ -89,6 +118,10 @@
   }
 }
 
+.main-content-wrapper {
+  position: relative;
+}
+
 .main-content {
   display: flex;
   flex-direction: column;
@@ -100,6 +133,52 @@
   border-radius: var(--fab-radius-lg);
   border: 1px solid var(--fab-color-border-default);
   overflow: hidden;
+}
+
+.board-edge-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--fab-color-border-default);
+  border-radius: var(--fab-radius-full);
+  background-color: var(--fab-color-surface-primary);
+  color: var(--fab-color-text-secondary);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  cursor: pointer;
+  opacity: 1;
+  transition:
+    opacity 200ms ease-out,
+    background-color 150ms ease-out,
+    color 150ms ease-out;
+
+  &:hover {
+    background-color: var(--fab-color-surface-secondary);
+    color: var(--fab-color-text-primary);
+  }
+
+  &:active {
+    transform: translateY(-50%) scale(0.94);
+  }
+
+  &.hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  &.board-edge-left {
+    left: -18px;
+  }
+
+  &.board-edge-right {
+    right: -18px;
+  }
 }
 
 .loading-state {
@@ -146,6 +225,45 @@
     font-size: var(--modus-wc-font-size-sm);
     color: var(--fab-color-text-secondary);
     max-width: 300px;
+  }
+}
+
+// Delete confirmation modal
+.delete-modal-content {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.5rem 0;
+
+  .delete-warning-icon {
+    color: var(--modus-wc-color-warning);
+    flex-shrink: 0;
+  }
+
+  p {
+    margin: 0;
+    font-size: var(--modus-wc-font-size-sm);
+    color: var(--fab-color-text-primary);
+    line-height: 1.5;
+  }
+
+  .delete-restriction-warning {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+    padding: 0.5rem 0.75rem;
+    background: rgba(218, 33, 44, 0.08);
+    border: 1px solid rgba(218, 33, 44, 0.2);
+    border-radius: 4px;
+    font-size: 0.75rem;
+    color: #da212c;
+    line-height: 1.4;
+
+    modus-wc-icon {
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
   }
 }
 

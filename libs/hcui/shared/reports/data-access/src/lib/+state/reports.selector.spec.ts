@@ -46,12 +46,19 @@ describe('Reports Selectors', () => {
     expect(result).toEqual(embedToken);
   });
 
-  it('getCloseoutFinalPrice should return the closeoutFinalPrice from current state', () => {
-    const closeoutFinalPrice = 10;
-    reportsInitialState.closeoutFinalPrice = closeoutFinalPrice;
+  it('getReportId() should return undefined when report configuration is null', () => {
+    reportsInitialState.reportConfiguration = null;
 
-    const result = reportsQuery.getCloseoutFinalPrice(storeState);
+    const result = reportsQuery.getReportId(storeState);
 
-    expect(result).toEqual(closeoutFinalPrice);
+    expect(result).toBeUndefined();
+  });
+
+  it('getEmbedToken() should return undefined when report configuration is null', () => {
+    reportsInitialState.reportConfiguration = null;
+
+    const result = reportsQuery.getEmbedToken(storeState);
+
+    expect(result).toBeUndefined();
   });
 });

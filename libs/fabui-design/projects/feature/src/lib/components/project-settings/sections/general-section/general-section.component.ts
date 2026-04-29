@@ -1,9 +1,34 @@
-import { Component, computed, DestroyRef, effect, inject, input, OnInit, output, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  effect,
+  inject,
+  input,
+  OnInit,
+  output,
+  signal,
+} from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
-import { ModusWcBadgeComponent, ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcSelectComponent, ModusWcTextareaComponent, ModusWcDateComponent, ModusWcInputLabelComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
-import { ModusWcDateFormatPipe } from '@hcworkspace/fabui-design/shared/util';
+import {
+  ModusWcBadgeComponent,
+  ModusWcButtonComponent,
+  ModusWcTextInputComponent,
+  ModusWcSelectComponent,
+  ModusWcTextareaComponent,
+  ModusWcDateComponent,
+  ModusWcInputLabelComponent,
+  ModusWcIconComponent,
+} from '@hcworkspace/fabui-design/ui-components';
+import {
+  extractModusValue,
+  extractModusDateValue,
+  ModusWcDateFormatPipe,
+  generateInitials,
+} from '@hcworkspace/fabui-design/shared/util';
 
 interface GeneralFormData {
   name: string;
@@ -50,6 +75,7 @@ interface SavedContact {
   ],
   templateUrl: './general-section.component.html',
   styleUrl: '../../project-settings.component.scss', // Shared stylesheet
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GeneralSectionComponent implements OnInit {
   private fb = inject(FormBuilder);
@@ -58,10 +84,10 @@ export class GeneralSectionComponent implements OnInit {
   // Date picker config based on browser locale (navigator.language)
   // US locale uses mm/dd/yyyy and others use dd/mm/yyyy
   private readonly isUSLocale = typeof navigator !== 'undefined' && navigator.language?.startsWith('en-US');
-  readonly datePickerFormat = signal<'dd-mm-yyyy' | 'dd/mm/yyyy' | 'mm-dd-yyyy' | 'mm/dd/yyyy' | 'yyyy-mm-dd' | 'yyyy/mm/dd'>(
-    this.isUSLocale ? 'mm/dd/yyyy' : 'dd/mm/yyyy'
-  );
-  
+  readonly datePickerFormat = signal<
+    'dd-mm-yyyy' | 'dd/mm/yyyy' | 'mm-dd-yyyy' | 'mm/dd/yyyy' | 'yyyy-mm-dd' | 'yyyy/mm/dd'
+  >(this.isUSLocale ? 'mm/dd/yyyy' : 'dd/mm/yyyy');
+
   // Pipe instance for converting between picker format and ISO
   private modusWcDateFormatPipe = new ModusWcDateFormatPipe();
 
@@ -115,8 +141,7 @@ export class GeneralSectionComponent implements OnInit {
     const gcValue = this.form.get('generalContractor')?.value?.toLowerCase() || '';
     if (!gcValue) return contacts.filter((c) => c.roles.includes('gc'));
     return contacts.filter(
-      (c) =>
-        c.name.toLowerCase().includes(gcValue) && (gcValue.length > 0 || c.roles.includes('gc'))
+      (c) => c.name.toLowerCase().includes(gcValue) && (gcValue.length > 0 || c.roles.includes('gc'))
     );
   });
 
@@ -173,55 +198,51 @@ export class GeneralSectionComponent implements OnInit {
   }
 
   // Modus Bridge Pattern handlers
-  onNameChange(event: any): void {
-    const value = event.detail?.target?.value ?? event.detail?.value ?? event.detail ?? '';
+  onNameChange(event: CustomEvent<string> | Event): void {
+    const value = extractModusValue(event);
     this.form.get('name')?.setValue(value);
   }
 
-  onPrefixChange(event: any): void {
-    const value = event.detail?.target?.value ?? event.detail?.value ?? event.detail ?? '';
+  onPrefixChange(event: CustomEvent<string> | Event): void {
+    const value = extractModusValue(event);
     this.form.get('prefix')?.setValue(value);
   }
 
-  onSequenceChange(event: any): void {
-    const value = event.detail?.target?.value ?? event.detail?.value ?? event.detail ?? '';
+  onSequenceChange(event: CustomEvent<string> | Event): void {
+    const value = extractModusValue(event);
     this.form.get('sequence')?.setValue(value);
   }
 
-  onSuffixChange(event: any): void {
-    const value = event.detail?.target?.value ?? event.detail?.value ?? event.detail ?? '';
+  onSuffixChange(event: CustomEvent<string> | Event): void {
+    const value = extractModusValue(event);
     this.form.get('suffix')?.setValue(value);
   }
 
-  onStartDateChange(event: any): void {
-    // Modus 2.0 date picker returns value in event.target.value or event.detail
-    const pickerValue = event?.target?.value ?? event?.detail?.target?.value ?? event?.detail ?? '';
-    // Convert from picker format to ISO using the pipe
+  onStartDateChange(event: CustomEvent<string> | Event): void {
+    const pickerValue = extractModusDateValue(event);
     const isoValue = this.modusWcDateFormatPipe.transform(pickerValue, this.datePickerFormat(), 'iso8601');
     this.form.get('startDate')?.setValue(isoValue || '');
   }
 
-  onEndDateChange(event: any): void {
-    // Modus 2.0 date picker returns value in event.target.value or event.detail
-    const pickerValue = event?.target?.value ?? event?.detail?.target?.value ?? event?.detail ?? '';
-    // Convert from picker format to ISO using the pipe
+  onEndDateChange(event: CustomEvent<string> | Event): void {
+    const pickerValue = extractModusDateValue(event);
     const isoValue = this.modusWcDateFormatPipe.transform(pickerValue, this.datePickerFormat(), 'iso8601');
     this.form.get('estimatedCompletion')?.setValue(isoValue || '');
   }
 
-  onProjectTypeChange(event: any): void {
-    const value = event.detail?.target?.value ?? event.target?.value ?? event.detail ?? event;
+  onProjectTypeChange(event: CustomEvent<string> | Event): void {
+    const value = extractModusValue(event);
     this.form.get('projectType')?.setValue(value);
   }
 
-  onGeneralContractorChange(event: any): void {
-    const value = event.detail?.target?.value ?? event.detail?.value ?? event.detail ?? '';
+  onGeneralContractorChange(event: CustomEvent<string> | Event): void {
+    const value = extractModusValue(event);
     this.form.get('generalContractor')?.setValue(value);
-    this.gcInputChange.emit(value); // Emit for parent to handle contact filtering
+    this.gcInputChange.emit(value);
   }
 
-  onDescriptionChange(event: any): void {
-    const value = event.detail?.target?.value ?? event.detail?.value ?? event.detail ?? '';
+  onDescriptionChange(event: CustomEvent<string> | Event): void {
+    const value = extractModusValue(event);
     this.form.get('description')?.setValue(value);
   }
 
@@ -261,13 +282,5 @@ export class GeneralSectionComponent implements OnInit {
     this.gcBlur.emit();
   }
 
-  // Generate initials for contact avatar
-  generateInitials(name: string): string {
-    return name
-      .split(' ')
-      .map((n) => n[0])
-      .join('')
-      .toUpperCase()
-      .slice(0, 2);
-  }
+  generateInitials = generateInitials;
 }

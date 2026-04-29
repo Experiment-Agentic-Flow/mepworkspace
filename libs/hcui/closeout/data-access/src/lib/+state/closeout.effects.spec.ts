@@ -8,6 +8,7 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { cold, hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import { Observable, of, throwError } from 'rxjs';
+import { signal } from '@angular/core';
 import {
   AllLaborPayloadModel,
   BreakdownsPayload,
@@ -19,18 +20,20 @@ import {
   LaborPricingModel,
   MaterialPricingModel,
   RentalEquipmentPricingModel,
-  SubContractorsPricingModel
+  SubContractorsPricingModel,
 } from '../models';
 import { CloseoutService } from '../services/closeout.service';
 import * as CloseoutActions from './closeout.actions';
 import { CloseoutEffects } from './closeout.effects';
 import { CloseoutFacade } from './closeout.facade';
 import { LaborSection } from './closeout.reducer';
+import { DeleteWbsCostAllocationRequest, CostAllocationResponse } from '@hcworkspace/hcui/closeout/model';
 
 describe('CloseoutEffects', () => {
   let actions: Observable<any>;
   let effects: CloseoutEffects;
   let closeoutService: CloseoutService;
+  let closeoutFacade: CloseoutFacade;
 
   beforeEach(() => {
     const fp: FinalPricingPayloadModel = <any>{
@@ -76,10 +79,11 @@ describe('CloseoutEffects', () => {
 
     const closeoutFacadeStub: CloseoutFacade = <any>{
       closeoutState$: of(<any>{}),
-      raiseApiError: function () {},
+      raiseApiError: jest.fn(),
       breakdown$: of(<any>{}),
       finalPricing$: of(<any>{}),
       labor$: of(<any>{}),
+      takeoffTagIds: signal<string[]>([]),
 
       get lineItemBreakdowns$() {
         return of({});
@@ -96,10 +100,7 @@ describe('CloseoutEffects', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [
-        StoreModule.forRoot({}),
-        EffectsModule.forRoot([])
-      ],
+      imports: [StoreModule.forRoot({}), EffectsModule.forRoot([])],
       providers: [
         CloseoutEffects,
         { provide: CloseoutService, useValue: closeoutService },
@@ -110,6 +111,7 @@ describe('CloseoutEffects', () => {
     });
 
     effects = TestBed.inject(CloseoutEffects);
+    closeoutFacade = TestBed.inject(CloseoutFacade);
     jest.spyOn(console, 'error').mockImplementation(() => {});
   });
 
@@ -389,8 +391,8 @@ describe('CloseoutEffects', () => {
         totalLabor: 0,
         totalPrice: 0,
       };
-
-      actions = hot('-a-|', { a: new CloseoutActions.LoadTotalLaborUsingLineItemData(payload) });
+      const estimateId = '123456';
+      actions = hot('-a-|', { a: new CloseoutActions.LoadTotalLaborUsingLineItemData(estimateId, payload) });
       expect(effects.loadTotalLaborUsingLineItemData$).toBeObservable(
         hot('-a-|', { a: new CloseoutActions.TotalLaborLoaded(response) })
       );
@@ -408,7 +410,8 @@ describe('CloseoutEffects', () => {
         totalPrice: 0,
       };
 
-      actions = hot('-a-|', { a: new CloseoutActions.LoadTotalLaborUsingLineItemData(payload) });
+      const estimateId = '123456';
+      actions = hot('-a-|', { a: new CloseoutActions.LoadTotalLaborUsingLineItemData(estimateId, payload) });
 
       expect(effects.loadTotalLaborUsingLineItemData$).toBeObservable(
         hot('-a-|', { a: new CloseoutActions.LaborLoadError(error) })
@@ -1705,7 +1708,32 @@ describe('CloseoutEffects', () => {
     setTimeout(() => {
       expect(effects.errorMessage.error).toBe('"Http failure response for (unknown url): 404 Not Found"');
       expect(effects.errorMessage.customText).toBe('Backend returned error message in action: StartLabor.');
+      expect(closeoutFacade.raiseApiError).toHaveBeenCalled();
     }, 0);
+  });
+
+  [
+    { status: 400, statusText: 'Bad Request' },
+    { status: 422, statusText: 'Unprocessable Entity' },
+  ].forEach(({ status, statusText }) => {
+    it(`should not raise global api error for validation HttpErrorResponse status ${status}`, () => {
+      const errorResponse = new HttpErrorResponse({
+        error: 'validation error',
+        status,
+        statusText,
+      });
+      closeoutService.saveLabor = () => throwError(() => errorResponse);
+
+      actions = hot('-a-|', { a: new CloseoutActions.StartLabor(LaborSection.Breakdown) });
+
+      expect(effects.startReview$).toBeObservable(
+        hot('-a-|', { a: new CloseoutActions.LaborStartedError(errorResponse) })
+      );
+
+      setTimeout(() => {
+        expect(closeoutFacade.raiseApiError).not.toHaveBeenCalled();
+      }, 0);
+    });
   });
 
   it('should log error in apiErrorRaise method for NOT HttpErrorResponse instance', () => {
@@ -1721,5 +1749,177 @@ describe('CloseoutEffects', () => {
       expect(effects.errorMessage.error).toBe('"error message"');
       expect(effects.errorMessage.customText).toBe('A client-side or network error occurred in action: StartLabor.');
     }, 0);
+  });
+
+  describe('loadCostAllocation$', () => {
+    it('should dispatch costAllocationLoaded with data from service on success', () => {
+      const costAllocations = [
+        {
+          id: 'ca-1',
+          estimateId: 'est-1',
+          description: 'Labor',
+          costGroupName: 'Labor',
+          costGroupId: 'cg-1',
+          costItemId: 'ci-1',
+          cost: 100,
+          wbsCostAllocations: [],
+        },
+      ];
+      const takeoffTagIds = ['tag-1', 'tag-2', 'tag-3'];
+      const response: CostAllocationResponse = {
+        costAllocations,
+        takeoffTagIds,
+      };
+      jest.spyOn(closeoutService, 'getCostAllocation').mockReturnValue(of(response as any));
+
+      actions = hot('-a-|', { a: CloseoutActions.loadCostAllocation({ estimateId: 'est-1' }) });
+
+      expect(effects.loadCostAllocation$).toBeObservable(
+        hot('-a-|', { a: CloseoutActions.costAllocationLoaded({ payload: costAllocations as any }) })
+      );
+    });
+
+    it('should set takeoffTagIds on facade when cost allocation loads successfully', () => {
+      const costAllocations = [
+        {
+          id: 'ca-1',
+          estimateId: 'est-1',
+          description: 'Labor',
+          costGroupName: 'Labor',
+          costGroupId: 'cg-1',
+          costItemId: 'ci-1',
+          cost: 100,
+          wbsCostAllocations: [],
+        },
+      ];
+      const takeoffTagIds = ['tag-1', 'tag-2', 'tag-3'];
+      const response: CostAllocationResponse = {
+        costAllocations,
+        takeoffTagIds,
+      };
+      jest.spyOn(closeoutService, 'getCostAllocation').mockReturnValue(of(response as any));
+      const facadeSetSpy = jest.spyOn(closeoutFacade.takeoffTagIds, 'set');
+
+      actions = hot('-a-|', { a: CloseoutActions.loadCostAllocation({ estimateId: 'est-1' }) });
+
+      expect(effects.loadCostAllocation$).toBeObservable(
+        hot('-a-|', { a: CloseoutActions.costAllocationLoaded({ payload: costAllocations as any }) })
+      );
+      
+      setTimeout(() => {
+        expect(facadeSetSpy).toHaveBeenCalledWith(takeoffTagIds);
+      }, 0);
+    });
+
+    it('should dispatch costAllocationLoadError on service error', () => {
+      const error = new Error('cost allocation error');
+      jest.spyOn(closeoutService, 'getCostAllocation').mockReturnValue(throwError(() => error));
+
+      actions = hot('-a-|', { a: CloseoutActions.loadCostAllocation({ estimateId: 'est-1' }) });
+
+      expect(effects.loadCostAllocation$).toBeObservable(
+        hot('-a-|', { a: CloseoutActions.costAllocationLoadError({ error }) })
+      );
+    });
+
+    it('should reset takeoffTagIds to empty array when cost allocation load fails', () => {
+      const error = new Error('cost allocation error');
+      jest.spyOn(closeoutService, 'getCostAllocation').mockReturnValue(throwError(() => error));
+      const facadeSetSpy = jest.spyOn(closeoutFacade.takeoffTagIds, 'set');
+
+      actions = hot('-a-|', { a: CloseoutActions.loadCostAllocation({ estimateId: 'est-1' }) });
+
+      expect(effects.loadCostAllocation$).toBeObservable(
+        hot('-a-|', { a: CloseoutActions.costAllocationLoadError({ error }) })
+      );
+      
+      setTimeout(() => {
+        expect(facadeSetSpy).toHaveBeenCalledWith([]);
+      }, 0);
+    });
+  });
+
+  describe('updateCostAllocation$', () => {
+    it('should dispatch updateCostAllocationSuccess with data from service on success', () => {
+      const updates = [{ wbsId: 'wbs-1', amount: 500 }];
+      const updatedAllocations = [
+        {
+          id: 'ca-1',
+          estimateId: 'est-1',
+          description: 'Labor',
+          costGroupName: 'Labor',
+          costGroupId: 'cg-1',
+          costItemId: 'ci-1',
+          cost: 500,
+          wbsCostAllocations: [],
+        },
+      ];
+      jest.spyOn(closeoutService, 'updateCostAllocation').mockReturnValue(of(updatedAllocations as any));
+
+      actions = hot('-a-|', {
+        a: CloseoutActions.updateCostAllocation({ updates: updates as any }),
+      });
+
+      expect(effects.updateCostAllocation$).toBeObservable(
+        hot('-a-|', { a: CloseoutActions.updateCostAllocationSuccess({ payload: updatedAllocations }) })
+      );
+    });
+
+    it('should dispatch updateCostAllocationError on service error', () => {
+      const updates = [{ wbsId: 'wbs-1', amount: 500 }];
+      const error = new Error('update cost allocation error');
+      jest.spyOn(closeoutService, 'updateCostAllocation').mockReturnValue(throwError(() => error));
+      actions = hot('-a-|', {
+        a: CloseoutActions.updateCostAllocation({ updates: updates as any }),
+      });
+
+      expect(effects.updateCostAllocation$).toBeObservable(
+        hot('-a-|', { a: CloseoutActions.updateCostAllocationError({ error }) })
+      );
+    });
+  });
+
+  describe('deleteWbsCostAllocation$', () => {
+    it('should dispatch deleteWbsCostAllocationSuccess on success', () => {
+      const request: DeleteWbsCostAllocationRequest = {
+        estimateId: 'est-1',
+        costAllocationIds: ['ca-1', 'ca-2'],
+        tagIds: ['t1', 't2'],
+      };
+      jest.spyOn(closeoutService, 'deleteCostAllocation').mockReturnValue(of(true));
+
+      actions = hot('-a-|', { a: CloseoutActions.deleteWbsCostAllocation({ request }) });
+
+      expect(effects.deleteWbsCostAllocation$).toBeObservable(
+        hot('-a-|', {
+          a: CloseoutActions.deleteWbsCostAllocationSuccess({
+            costAllocationIdsAffected: request.costAllocationIds,
+            wbsCostAllocationTagIdsDeleted: request.tagIds,
+          }),
+        })
+      );
+    });
+
+    it('should dispatch deleteWbsCostAllocationFailure and raise api error on service error', () => {
+      const request: DeleteWbsCostAllocationRequest = {
+        estimateId: 'est-1',
+        costAllocationIds: ['ca-1'],
+        tagIds: ['t1'],
+      };
+      const error = new Error('delete error');
+      jest.spyOn(closeoutService, 'deleteCostAllocation').mockReturnValue(throwError(() => error));
+      const facade = TestBed.inject(CloseoutFacade) as any;
+      const raiseSpy = jest.spyOn(facade, 'raiseApiError');
+
+      actions = hot('-a-|', { a: CloseoutActions.deleteWbsCostAllocation({ request }) });
+
+      expect(effects.deleteWbsCostAllocation$).toBeObservable(
+        hot('-a-|', { a: CloseoutActions.deleteWbsCostAllocationFailure({ error }) })
+      );
+
+      setTimeout(() => {
+        expect(raiseSpy).toHaveBeenCalled();
+      }, 0);
+    });
   });
 });

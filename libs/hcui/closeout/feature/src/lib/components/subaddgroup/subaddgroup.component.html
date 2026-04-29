@@ -3,7 +3,9 @@
     <mep-header-buttons
       buttonId="btnAddSubContractorGroup"
       [buttonText]="t('subcontractorsTab.addSubcontractorGroup')"
-      (buttonClick)="addSubContractorGroupClick()">
+      (buttonClick)="addSubContractorGroupClick()"
+      [costAllocationFilter]="costAllocationFilter"
+    >
     </mep-header-buttons>
   </div>
 </div>

@@ -251,6 +251,24 @@ describe('Closeout Selectors', () => {
     });
   });
 
+  describe('getQuotationReportFinalPricingTotal()', () => {
+    it('should return closeoutFinalPricingTotal from quotationReport', () => {
+      storeState.closeout.quotationReport = { closeoutFinalPricingTotal: 4500 };
+
+      const result = closeoutQuery.getQuotationReportFinalPricingTotal(storeState);
+
+      expect(result).toEqual(4500);
+    });
+
+    it('should return null when quotationReport is not defined', () => {
+      storeState.closeout.quotationReport = undefined;
+
+      const result = closeoutQuery.getQuotationReportFinalPricingTotal(storeState);
+
+      expect(result).toBeNull();
+    });
+  });
+
   describe('getMaterialPricing()', () => {
     it('should return material pricing', () => {
       storeState.closeout.finalPricingLoaded = true;
@@ -476,6 +494,43 @@ describe('Closeout Selectors', () => {
       const result = closeoutQuery.getLineItemBreakdowns(storeState);
 
       expect(result).toEqual(lineItemBreakdowns);
+    });
+  });
+
+  describe('getCostAllocations()', () => {
+    it('should return costAllocations from state', () => {
+      const costAllocations = [
+        {
+          id: 'ca-1',
+          estimateId: 'est-1',
+          description: 'Labor',
+          costGroupName: 'Labor',
+          costGroupId: 'cg-1',
+          costItemId: 'ci-1',
+          cost: 100,
+          wbsCostAllocations: [],
+        },
+        {
+          id: 'ca-2',
+          estimateId: 'est-1',
+          description: 'Material',
+          costGroupName: 'Material',
+          costGroupId: 'cg-2',
+          costItemId: 'ci-2',
+          cost: 200,
+          wbsCostAllocations: [],
+        },
+      ];
+      storeState.closeout.costAllocations = costAllocations;
+      const result = closeoutQuery.getCostAllocations(storeState);
+      expect(result).toEqual(costAllocations);
+      expect(result.length).toEqual(2);
+    });
+
+    it('should return empty array when no cost allocations', () => {
+      storeState.closeout.costAllocations = [];
+      const result = closeoutQuery.getCostAllocations(storeState);
+      expect(result).toEqual([]);
     });
   });
 });

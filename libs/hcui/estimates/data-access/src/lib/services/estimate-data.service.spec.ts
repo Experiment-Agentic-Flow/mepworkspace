@@ -131,6 +131,7 @@ describe('HcuiEstimateDataService', () => {
           region: 'US',
           workBreakdownTreeList: [{ id: '1', name: 'Phase' }],
           physicalDrawings: [{ id: 'drawing1', name: 'Drawing 1' }],
+          estimatorName: 'estimatorName',
         } as HcuiEstimate,
         customerForest: 'customerForestId',
         duplicateOptions: duplicateOptions,
@@ -150,6 +151,7 @@ describe('HcuiEstimateDataService', () => {
         name: 'copy estimate',
         industry: 'Electrical',
         region: 'US',
+        estimatorName: 'estimatorName',
       });
       expect(requestResult.request.body.options.withTakeoffs).toEqual(true);
       expect(requestResult.request.body.workBreakdownTreeList).toEqual([{ id: '1', name: 'Phase' }]);

@@ -24,7 +24,8 @@
       "executor": "@nx/jest:jest",
       "options": {
         "main": "libs/hcui/takeoff/library/data-access/src/test.ts",
-        "jestConfig": "libs/hcui/takeoff/library/data-access/jest.config.ts"
+        "jestConfig": "libs/hcui/takeoff/library/data-access/jest.config.ts",
+        "tsConfig": "libs/hcui/takeoff/library/data-access/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/hcui-takeoff-library-data-access"]
     }

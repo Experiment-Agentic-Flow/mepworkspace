@@ -6,11 +6,7 @@
  */
 
 import { createReducer, on } from '@ngrx/store';
-import {
-  IFabItem,
-  AssemblyPreview,
-  AssemblySuggestion,
-} from '../../models/assembly.model';
+import { IFabItem, AssemblyPreview, AssemblySuggestion } from '../../models/assembly.model';
 import * as AssemblyActions from './assembly.actions';
 
 // ============================================
@@ -165,10 +161,7 @@ function updateAssemblyInHierarchy(
 /**
  * Remove a assembly from the hierarchy
  */
-function removeAssemblyFromHierarchy(
-  items: IFabItem[],
-  assemblyId: string
-): IFabItem[] {
+function removeAssemblyFromHierarchy(items: IFabItem[], assemblyId: string): IFabItem[] {
   return items
     .filter((item) => !(item.id === assemblyId && item.fabItemType === 'assembly'))
     .map((item) => {
@@ -200,9 +193,7 @@ export const assemblyReducer = createReducer(
 
   on(AssemblyActions.loadAssemblyDataSuccess, (state, { modelId, items }) => {
     // Keep items from other models, replace items for this model
-    const otherModelItems = state.modelItems.filter(
-      item => item.modelInfo?.modelId !== modelId
-    );
+    const otherModelItems = state.modelItems.filter((item) => item.modelInfo?.modelId !== modelId);
     const mergedItems = [...otherModelItems, ...items];
 
     // Merge assemblyMap: keep entries from other models + user-created, add new model's entries
@@ -236,9 +227,7 @@ export const assemblyReducer = createReducer(
   })),
 
   on(AssemblyActions.unloadModelData, (state, { modelId }) => {
-    const modelItems = state.modelItems.filter(
-      item => item.modelInfo?.modelId !== modelId
-    );
+    const modelItems = state.modelItems.filter((item) => item.modelInfo?.modelId !== modelId);
 
     const assemblyMap: Record<string, IFabItem> = {};
     for (const [id, assembly] of Object.entries(state.assemblyMap)) {
@@ -277,7 +266,7 @@ export const assemblyReducer = createReducer(
 
   on(AssemblyActions.removeFromSelection, (state, { elementIds }) => ({
     ...state,
-    selectedElementIds: state.selectedElementIds.filter(id => !elementIds.includes(id)),
+    selectedElementIds: state.selectedElementIds.filter((id) => !elementIds.includes(id)),
   })),
 
   on(AssemblyActions.clearSelectedElements, (state) => ({
@@ -361,15 +350,32 @@ export const assemblyReducer = createReducer(
     error: null,
   })),
 
-  on(AssemblyActions.updateAssemblySuccess, (state, { assembly }) => {
+  on(AssemblyActions.updateAssemblySuccess, (state, { assembly, previousId }) => {
     // Merge updated fields onto the existing assembly to preserve properties
     // (like assemblyColor, domain, fabDataAssembly) that weren't part of the update.
-    const existing = state.assemblyMap[assembly.id];
+    const lookupId = previousId ?? assembly.id;
+    const existing = state.assemblyMap[lookupId];
     const merged = existing ? { ...existing, ...assembly } : assembly;
+
+    let assemblyMap: Record<string, IFabItem> = { ...state.assemblyMap };
+    if (previousId && previousId !== assembly.id) {
+      const { [previousId]: _removed, ...rest } = assemblyMap;
+      assemblyMap = { ...rest, [assembly.id]: merged };
+    } else {
+      assemblyMap = { ...assemblyMap, [assembly.id]: merged };
+    }
+
+    const hierarchyKey = previousId && previousId !== assembly.id ? previousId : assembly.id;
+    const modelItems = updateAssemblyInHierarchy(state.modelItems, hierarchyKey, () => merged);
+
     return {
       ...state,
-      modelItems: updateAssemblyInHierarchy(state.modelItems, assembly.id, () => merged),
-      assemblyMap: { ...state.assemblyMap, [assembly.id]: merged },
+      modelItems,
+      assemblyMap,
+      activeAssemblyId: state.activeAssemblyId === previousId ? assembly.id : state.activeAssemblyId,
+      highlightedAssemblyId:
+        state.highlightedAssemblyId === previousId ? assembly.id : state.highlightedAssemblyId,
+      isolatedAssemblyId: state.isolatedAssemblyId === previousId ? assembly.id : state.isolatedAssemblyId,
       loading: false,
       error: null,
     };
@@ -418,8 +424,7 @@ export const assemblyReducer = createReducer(
       ...state,
       modelItems: removeAssemblyFromHierarchy(state.modelItems, assemblyId),
       assemblyMap: remainingAssemblyMap,
-      activeAssemblyId:
-        state.activeAssemblyId === assemblyId ? null : state.activeAssemblyId,
+      activeAssemblyId: state.activeAssemblyId === assemblyId ? null : state.activeAssemblyId,
       loading: false,
       error: null,
     };
@@ -551,48 +556,40 @@ export const assemblyReducer = createReducer(
   // ----------------------------------------
   // WORK PACKAGE ASSOCIATION
   // ----------------------------------------
-  on(
-    AssemblyActions.assignAssemblyToWorkPackageSuccess,
-    (state, { assemblyId, workPackageId }) => {
-      const existing = findAssembly(state, assemblyId);
-      const updated = existing
-        ? { ...existing, workPackageId }
-        : { id: assemblyId, name: assemblyId, fabItemType: 'assembly' as const, workPackageId } as IFabItem;
-      return {
-        ...state,
-        modelItems: updateAssemblyInHierarchy(state.modelItems, assemblyId, (assembly) => ({
-          ...assembly,
-          workPackageId,
-        })),
-        assemblyMap: {
-          ...state.assemblyMap,
-          [assemblyId]: updated,
-        },
-      };
-    }
-  ),
+  on(AssemblyActions.assignAssemblyToWorkPackageSuccess, (state, { assemblyId, workPackageId }) => {
+    const existing = findAssembly(state, assemblyId);
+    const updated = existing
+      ? { ...existing, workPackageId }
+      : ({ id: assemblyId, name: assemblyId, fabItemType: 'assembly' as const, workPackageId } as IFabItem);
+    return {
+      ...state,
+      modelItems: updateAssemblyInHierarchy(state.modelItems, assemblyId, (assembly) => ({
+        ...assembly,
+        workPackageId,
+      })),
+      assemblyMap: {
+        ...state.assemblyMap,
+        [assemblyId]: updated,
+      },
+    };
+  }),
 
-  on(
-    AssemblyActions.removeAssemblyFromWorkPackageSuccess,
-    (state, { assemblyId }) => {
-      const existing = findAssembly(state, assemblyId);
-      const updated = existing
-        ? { ...existing, workPackageId: undefined }
-        : undefined;
-      const newMap = { ...state.assemblyMap };
-      if (updated) {
-        newMap[assemblyId] = updated;
-      }
-      return {
-        ...state,
-        modelItems: updateAssemblyInHierarchy(state.modelItems, assemblyId, (assembly) => ({
-          ...assembly,
-          workPackageId: undefined,
-        })),
-        assemblyMap: newMap,
-      };
+  on(AssemblyActions.removeAssemblyFromWorkPackageSuccess, (state, { assemblyId }) => {
+    const existing = findAssembly(state, assemblyId);
+    const updated = existing ? { ...existing, workPackageId: undefined } : undefined;
+    const newMap = { ...state.assemblyMap };
+    if (updated) {
+      newMap[assemblyId] = updated;
     }
-  ),
+    return {
+      ...state,
+      modelItems: updateAssemblyInHierarchy(state.modelItems, assemblyId, (assembly) => ({
+        ...assembly,
+        workPackageId: undefined,
+      })),
+      assemblyMap: newMap,
+    };
+  }),
 
   // ----------------------------------------
   // WORK PACKAGE CRUD
@@ -614,6 +611,11 @@ export const assemblyReducer = createReducer(
     ...state,
     workPackageLoading: false,
     workPackageError: error,
+  })),
+
+  on(AssemblyActions.importExternalWorkPackage, (state, { workPackage }) => ({
+    ...state,
+    workPackageMap: { ...state.workPackageMap, [workPackage.id]: workPackage },
   })),
 
   on(AssemblyActions.updateWorkPackage, (state) => ({
@@ -682,9 +684,9 @@ export const assemblyReducer = createReducer(
 
     // Find or create the 'loose' container child
     const existingChildren = wp.children || [];
-    let looseContainer = existingChildren.find(c => c.fabItemType === 'loose');
+    let looseContainer = existingChildren.find((c) => c.fabItemType === 'loose');
 
-    const newLooseItems: IFabItem[] = elementIds.map(eid => ({
+    const newLooseItems: IFabItem[] = elementIds.map((eid) => ({
       fabItemType: 'lc' as const,
       id: `lc-${workPackageId}-${eid}`,
       name: eid,
@@ -697,9 +699,7 @@ export const assemblyReducer = createReducer(
         ...looseContainer,
         children: [...(looseContainer.children || []), ...newLooseItems],
       };
-      const updatedChildren = existingChildren.map(c =>
-        c.fabItemType === 'loose' ? looseContainer! : c
-      );
+      const updatedChildren = existingChildren.map((c) => (c.fabItemType === 'loose' ? looseContainer! : c));
       return {
         ...state,
         workPackageMap: {
@@ -730,13 +730,11 @@ export const assemblyReducer = createReducer(
     if (!wp) return state;
 
     const existingChildren = wp.children || [];
-    const updatedChildren = existingChildren.map(child => {
+    const updatedChildren = existingChildren.map((child) => {
       if (child.fabItemType === 'loose') {
         return {
           ...child,
-          children: (child.children || []).filter(
-            lc => !elementIds.some(eid => lc.itemIds?.includes(eid))
-          ),
+          children: (child.children || []).filter((lc) => !elementIds.some((eid) => lc.itemIds?.includes(eid))),
         };
       }
       return child;
@@ -751,4 +749,3 @@ export const assemblyReducer = createReducer(
     };
   })
 );
-

@@ -73,7 +73,6 @@ export class LoadEffects {
             const aptrinsicParams = {
               AppName: getClientApplicationName(this.uiConfigReaderService.getClientConfiguration()),
               Activity: "Apply command has been called for load",
-              ProjectId: action.projectId,
               ComponentId: action.loadId,
               ComponentType: "Load"
             };

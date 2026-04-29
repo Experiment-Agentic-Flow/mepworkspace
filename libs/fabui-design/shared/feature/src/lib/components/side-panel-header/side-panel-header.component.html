@@ -8,15 +8,16 @@
   <div class="header-actions">
     @for (action of actions; track action.icon) {
       @if (shouldShowAction(action)) {
-        <modus-wc-button 
-          class="header-btn" 
+        <modus-wc-button
+          class="header-btn"
           size="xs"
           variant="borderless"
           color="primary"
           icon-only
           [attr.aria-label]="action.title"
           [title]="action.title"
-          (buttonClick)="onActionClick(action)">
+          (buttonClick)="onActionClick(action)"
+        >
           <modus-wc-icon [name]="action.icon" size="sm"></modus-wc-icon>
         </modus-wc-button>
       }

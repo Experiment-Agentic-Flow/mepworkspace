@@ -12,9 +12,7 @@ describe('SnackbarComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [SnackbarComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -30,7 +28,7 @@ describe('SnackbarComponent', () => {
 
     fixture = TestBed.createComponent(SnackbarComponent);
     component = fixture.componentInstance;
-    component.config = mockConfig;
+    fixture.componentRef.setInput('config', mockConfig);
     fixture.detectChanges();
   });
 
@@ -82,18 +80,18 @@ describe('SnackbarComponent', () => {
     it('should show the close button when true', () => {
       expect(fixture.debugElement.query(By.css('.snack-close-button'))).toBeNull();
 
-      mockConfig.showCloseBtn = true;
+      fixture.componentRef.setInput('config', { ...mockConfig, showCloseBtn: true });
       fixture.detectChanges();
 
       expect(fixture.debugElement.query(By.css('.snack-close-button'))).not.toBeNull();
     });
 
     it('should hide the close button when false', () => {
-      mockConfig.showCloseBtn = true;
+      fixture.componentRef.setInput('config', { ...mockConfig, showCloseBtn: true });
       fixture.detectChanges();
       expect(fixture.debugElement.query(By.css('.snack-close-button'))).not.toBeNull();
 
-      mockConfig.showCloseBtn = false;
+      fixture.componentRef.setInput('config', { ...mockConfig, showCloseBtn: false });
       fixture.detectChanges();
 
       expect(fixture.debugElement.query(By.css('.snack-close-button'))).toBeNull();
@@ -103,7 +101,7 @@ describe('SnackbarComponent', () => {
   describe('onCloseClicked', () => {
     it('should be called when the close button is clicked', () => {
       jest.spyOn(component, 'onCloseClicked').mockImplementation();
-      mockConfig.showCloseBtn = true;
+      fixture.componentRef.setInput('config', { ...mockConfig, showCloseBtn: true });
       fixture.detectChanges();
 
       const buttonElement = fixture.debugElement.query(By.css('.snack-close-button')).nativeElement;

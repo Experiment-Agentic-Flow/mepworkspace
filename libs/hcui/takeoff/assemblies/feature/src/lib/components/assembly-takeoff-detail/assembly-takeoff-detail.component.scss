@@ -1,1 +1,19 @@
 @use 'trimbleThemes/theme.scss' as *;
+
+.parallel-runs-div {
+  margin-top: 10px;
+}
+
+#descriptionSection {
+  display: flex;
+  flex-direction: row;
+}
+
+.key-section {
+  flex-grow: 0;
+  margin-right: 16px;
+}
+
+.description-section {
+  flex-grow: 1;
+}

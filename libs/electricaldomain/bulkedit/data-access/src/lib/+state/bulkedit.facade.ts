@@ -1,9 +1,10 @@
 import { Injectable, inject } from '@angular/core';
-import { select, Store, Action } from '@ngrx/store';
+import { select, Store } from '@ngrx/store';
 
 import * as BulkEditActions from './bulkedit.actions';
-import * as BulkEditFeature from './bulkedit.reducer';
 import * as BulkEditSelectors from './bulkedit.selectors';
+import { DisplayableDeviceCombination, DisplayableViewCable, ViewCablePatch } from './bulkedit.models';
+import { ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
 
 @Injectable()
 export class BulkEditFacade {
@@ -17,6 +18,29 @@ export class BulkEditFacade {
   allBulkEdit$ = this.store.pipe(select(BulkEditSelectors.selectAllBulkEdit));
   selectedBulkEdit$ = this.store.pipe(select(BulkEditSelectors.selectEntity));
 
+  isWaitingForFilterSignal = this.store.selectSignal(BulkEditSelectors.selectWaitForFilter);
+
+  // Bulk cables
+  bulkCablesSignal = this.store.selectSignal(BulkEditSelectors.selectBulkCables);
+  bulkCablesLoadedSignal = this.store.selectSignal(BulkEditSelectors.selectBulkCablesLoaded);
+
+  // Row options
+  rowOptionsSignal = this.store.selectSignal(BulkEditSelectors.selectRowOptions);
+
+  // Batch update
+  batchUpdatingSignal = this.store.selectSignal(BulkEditSelectors.selectBatchUpdating);
+
+  // Batch apply
+  batchApplyingSignal = this.store.selectSignal(BulkEditSelectors.selectBatchApplying);
+  batchApplyResponseSignal = this.store.selectSignal(BulkEditSelectors.selectBatchApplyResponse);
+  batchApplyErrorSignal = this.store.selectSignal(BulkEditSelectors.selectBatchApplyError);
+  modifiedCableIdsSignal = this.store.selectSignal(BulkEditSelectors.selectModifiedCableIds);
+
+  // Bulk protective devices
+  bulkProtectiveDevicesSignal = this.store.selectSignal(BulkEditSelectors.selectBulkProtectiveDevices);
+  bulkProtectiveDevicesLoadedSignal = this.store.selectSignal(BulkEditSelectors.selectBulkProtectiveDevicesLoaded);
+  protectiveDeviceRowOptionsSignal = this.store.selectSignal(BulkEditSelectors.selectProtectiveDeviceRowOptions);
+
   /**
    * Use the initialization action to perform one
    * or more tasks in your Effects.
@@ -24,4 +48,62 @@ export class BulkEditFacade {
   init() {
     this.store.dispatch(BulkEditActions.initBulkEdit());
   }
+
+  getBulkCables(projectId: string, cableIds?: string[] | undefined) {
+    this.store.dispatch(BulkEditActions.getBulkCables({ projectId, cableIds }));
+  }
+
+  /**
+   * Request cable options for a specific row using its current state.
+   * The stateHash ensures we only call the API when the row state actually changed.
+   */
+  getRowCableOptionsWithCurrentState(projectId: string, cableId: string, stateHash: string, currentState: ViewCable) {
+    this.store.dispatch(BulkEditActions.getRowCableOptionsWithCurrentState({ projectId, cableId, stateHash, currentState }));
+  }
+
+  getRowOptionsForCable(cableId: string) {
+    return this.store.selectSignal(BulkEditSelectors.selectRowOptionsForCable(cableId));
+  }
+
+  waitForFilter() { this.store.dispatch(BulkEditActions.waitForFilter()); }
+
+  waitForFilterCompleted() { this.store.dispatch(BulkEditActions.waitForFilterCompleted()); }
+
+  /**
+   * Updates a single cable row in the NgRx state after a cell edit.
+   */
+  updateBulkCableRow(cableId: string, changes: Partial<DisplayableViewCable>): void {
+    this.store.dispatch(BulkEditActions.updateBulkCableRow({ cableId, changes }));
+  }
+
+  /**
+   * Sends a batch-update PATCH for the given cables with the specified patch.
+   * @param cables The pre-edit ViewCable bodies (before the user's change).
+   */
+  batchUpdateCables(projectId: string, cables: ViewCable[], patch: ViewCablePatch): void {
+    this.store.dispatch(BulkEditActions.batchUpdateCables({ projectId, cables, patch }));
+  }
+
+  /**
+   * Sends all proposed cable states to the batch-apply endpoint.
+   */
+  batchApplyCables(projectId: string, proposedStates: ViewCable[]): void {
+    this.store.dispatch(BulkEditActions.batchApplyCables({ projectId, proposedStates }));
+  }
+
+  //#region Bulk protective devices methods
+
+  getBulkProtectiveDevices(projectId: string) {
+    this.store.dispatch(BulkEditActions.getBulkProtectiveDevices({ projectId }));
+  }
+
+  getRowOptionsForProtectiveDevice(ownerId: string) {
+    return this.store.selectSignal(BulkEditSelectors.selectRowOptionsForProtectiveDevice(ownerId));
+  }
+
+  updateBulkProtectiveDeviceRow(ownerIds: string[], changes: Partial<DisplayableDeviceCombination>): void {
+    this.store.dispatch(BulkEditActions.updateBulkProtectiveDeviceRow({ ownerIds, changes }));
+  }
+  
+  //#endregion
 }

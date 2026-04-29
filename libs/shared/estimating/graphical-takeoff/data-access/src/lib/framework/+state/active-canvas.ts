@@ -163,6 +163,16 @@ export default class ActiveCanvas {
     ActiveCanvas.setZoom(zoom);
   }
 
+  static setCanvasBackgroundColor(color: string) {
+    return new Promise<boolean>((resolve) => {
+      ActiveCanvas.backgroundCanvas.setBackgroundColor(color, () => {
+        ActiveCanvas.backgroundCanvas.renderAll();
+          resolve(true);
+        },
+      );
+    });
+  }
+
   private static determineZoom(height: number, width: number, viewport: any, zoom: number) {
     const isPortrait = height > width;
     if (isPortrait) {

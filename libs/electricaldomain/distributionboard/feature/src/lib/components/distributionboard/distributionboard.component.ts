@@ -1,17 +1,18 @@
 import { CommonModule } from '@angular/common';
-import { Component, CUSTOM_ELEMENTS_SCHEMA, Signal } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, inject, Signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatListModule } from '@angular/material/list';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { ActivatedRoute, Params, RouterModule } from '@angular/router';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import { Observable, switchMap, tap } from 'rxjs';
+import { Observable, switchMap } from 'rxjs';
 
 import {
   DistributionBoardFacade,
   ViewDistributionBoard,
 } from '@hcworkspace/electricaldomain/distributionboard/data-access';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
 import { UiconfigDirective } from 'electricaldomain-common-directives';
 import { customerConfigRoute } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
@@ -60,6 +61,8 @@ export class DistributionBoardComponent {
   hasBoardLoadingMethodValidationErrorsSignal: Signal<boolean>;
 
   isApplyEnabledSignal: Signal<boolean>;
+  
+  private readonly aptrinsicService: AptrinsicService = inject(AptrinsicService);
 
   /**
    *
@@ -114,6 +117,7 @@ export class DistributionBoardComponent {
           this.gainsightHelperService.prepareGainsightWhenAccessModeExternal();
         }
       });
+      this.aptrinsicService.aptrinsicSetGlobalContext({ ProjectId: this.projectId });
   }
 
   saveDb(db: ViewDistributionBoard): void {

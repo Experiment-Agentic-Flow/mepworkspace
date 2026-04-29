@@ -21,8 +21,8 @@ export class RequisitionDetailsComponent implements OnInit, OnDestroy {
   windowRef = window;
 
   constructor(
-    private requisitionsFacade: SxmobileRequisitionsFacade,
-    private route: ActivatedRoute
+    private readonly requisitionsFacade: SxmobileRequisitionsFacade,
+    private readonly route: ActivatedRoute
   ) {}
 
   ngOnInit() {
@@ -66,11 +66,7 @@ export class RequisitionDetailsComponent implements OnInit, OnDestroy {
   }
 
   getFormattedRequisitionName(): string {
-    if (!this.selectedRequisition || !this.selectedRequisition.requisitionName) {
-      return '';
-    }
-
-    return this.selectedRequisition.requisitionName.replace(/,/g, '');
+    return this.selectedRequisition?.requisitionName?.replace(/,/g, '') ?? '';
   }
 
   setImageLoadedState(id: string): void {

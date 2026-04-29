@@ -163,6 +163,8 @@ namespace liveCount_e2e.Steps.Settings
     [Then(@"the estimator validates the imported layer template")]
     public void ThenTheEstimatorValidatesTheImportedLayerTemplate()
     {
+      _canvasLayerPage.WaitUntilLayerByIndexIsVisible(0);
+      _canvasLayerPage.WaitUntilLayerByIndexIsVisible(1);
       Assert.Equal(LayerTemplateProperties.layer1, _canvasLayerPage.ReturnTextFromLayerList(1));
       Assert.Equal(LayerTemplateProperties.layer2, _canvasLayerPage.ReturnTextFromLayerList(2));
     }

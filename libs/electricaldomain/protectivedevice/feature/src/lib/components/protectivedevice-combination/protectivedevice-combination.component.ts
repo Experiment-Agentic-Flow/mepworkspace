@@ -53,7 +53,7 @@ export class ProtectivedeviceCombinationComponent implements OnInit, OnDestroy {
     private gainsightHelperService: GainsightHelperService,
     private uiConfigReaderService: UiConfigReaderService,
   ) {
-    this.noExternalNavRequired = this.router.getCurrentNavigation()?.extras?.state?.[noExternalNavRequired] ?? false;
+    this.noExternalNavRequired = this.router.currentNavigation()?.extras?.state?.[noExternalNavRequired] ?? false;
     this.projectId = route.snapshot.paramMap.get('projectId') ?? '';
     this.ownerId = route.snapshot.paramMap.get('ownerId') ?? '';
     this.locationId = route.snapshot.paramMap.get('locationId') ?? '';
@@ -118,6 +118,6 @@ export class ProtectivedeviceCombinationComponent implements OnInit, OnDestroy {
   } 
   
   saveProtectionDevice(projectId: string, protectiveDeviceId: string, locationId: string): void {
-    this.store.dispatch(applyCombinationChanges({ projectId: projectId, ownerId: protectiveDeviceId, locationId: locationId }));
+    this.store.dispatch(applyCombinationChanges({ projectId: projectId, ownerId: protectiveDeviceId, locationId: locationId, triggeredFrom:  "Triggered from protective device combination UI" }));
   }
 }

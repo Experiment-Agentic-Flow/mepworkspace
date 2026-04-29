@@ -9,7 +9,8 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/fabui-design/users/data-access/jest.config.ts"
+        "jestConfig": "libs/fabui-design/users/data-access/jest.config.ts",
+        "tsConfig": "libs/fabui-design/users/data-access/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/fabui-design-users-data-access"]
     }

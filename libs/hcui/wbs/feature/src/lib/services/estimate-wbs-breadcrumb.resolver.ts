@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { ActivatedRouteSnapshot } from '@angular/router';
-import { BreadcrumbData } from '@hcworkspace/hcui/shared/ui';
+import { BreadcrumbData } from '@hcworkspace/shared/user-interface/breadcrumb-data';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { TranslocoService } from '@jsverse/transloco';
 import { combineLatest, filter, map, switchMap, take } from 'rxjs';

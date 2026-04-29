@@ -1,0 +1,77 @@
+.modal-container {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.radio-btns-container {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.buttons-container {
+  display: flex;
+  flex-direction: row;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+.spinner-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #FFFFFFE5;
+  z-index: 1000;
+}
+
+.flex-column {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.info-title {
+  font-weight: 700;
+  color: #6A6E79;
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.subtitle, .info-value {
+  font-weight: 400;
+  color: #171C1E;
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.text-ellipsis {
+  max-width: 100%;
+  white-space: nowrap;       
+  overflow: hidden;         
+  text-overflow: ellipsis;  
+}
+
+.error {
+  font-weight: 400;
+  color: #AB1F26;
+  font-size: 12px;
+  line-height: 20px;
+}
+
+label {
+  margin: 0px !important;
+}
+
+:host ::ng-deep {
+  .modus-wc-input-label {
+    margin-bottom: 0px !important;
+    margin-left: 0px !important;
+    color: black !important;
+  }
+}

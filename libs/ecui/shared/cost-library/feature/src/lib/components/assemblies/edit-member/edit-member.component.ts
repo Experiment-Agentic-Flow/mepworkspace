@@ -8,7 +8,6 @@ import { BsComponentModalComponent, TextInputLogic } from '@hcworkspace/ecui/ui-
 import { TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
-import { TakeoffCalculatorComponent } from "@hcworkspace/ecui/shared/takeoff-calculator/feature";
 import { FormulaEngineManager } from '@hcworkspace/ecui/shared/formulas/data-access';
 
 @Component({
@@ -19,14 +18,13 @@ import { FormulaEngineManager } from '@hcworkspace/ecui/shared/formulas/data-acc
 })
 export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterViewChecked {
   @ViewChild("changeMemberBrowserPopup") changeMemberBrowserPopup: BsComponentModalComponent;
-  @ViewChild('takeoffCalculator') takeoffCalculator: TakeoffCalculatorComponent;  
   @Input() id: string;
   @Input("assemblyMember") set setAssemblyMember(event: AssemblyMember) {
     this.initializeFromAssemblyMember(event);
   }
   @Input("variables") set set_variables(event: Variable[]) {
     this.variables = event;
-    this.formulaForCalculator = this.getFormulaForCalculator();    
+    this.formulaForCalculator = this.getFormulaForCalculator();
   }
   @Input() library: LibraryData;
   @Input("selectGeneralTab") set autoSelectGeneralTab(event: boolean) {
@@ -43,7 +41,7 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterView
   itemLogic: TextInputLogic = new TextInputLogic();
   itemDescriptionLogic: TextInputLogic = new TextInputLogic();
   formulaForCalculator: Formula;
-  
+
   showingChangeMemberBrowserPopup: boolean;
   attributeWbsTypeIds: string[] = [];
 
@@ -56,19 +54,18 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterView
   private _warningMessage: string;
 
   addItemFromDialog: boolean = false;
-  
+
   @Output() itemAdd = new EventEmitter<BrowserListItem>();
   @Output() fieldChanged = new EventEmitter<{ fieldName: string, value: string | number | boolean | object, isAddItem?: boolean }>();
   @Output() tabSelectionReset = new EventEmitter<boolean>();
   private translationLanguageChanged: TranslationLanguageChanged;
-  private testCalculationLabel = "";
   public chooseItemDialogLabel = "";
 
   constructor(
     private translation: TranslocoService,
     private formulaEngineManager: FormulaEngineManager,
     private readonly unitRepository: UnitRepository
-    ) {
+  ) {
 
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
     this.itemDescriptionLogic.validatorBlur = () => this.validateItemDescriptionBlur();
@@ -77,7 +74,6 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterView
   }
 
   languageChanged() {
-    this.testCalculationLabel = this.translation.translate("editFormula.testCalculation");
     this.chooseItemDialogLabel = this.translation.translate("addFromCostLibraryBrowser.chooseItemToUpdateForAssembly");
   }
 
@@ -104,12 +100,10 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterView
       formulaForCalculator.formulaMetaData = new FormulaMetaData(this.assemblyMember.formulaMetaData);
       formulaForCalculator.unit = this.assemblyMember.unit;
       formulaForCalculator.variables = this.variables ? [...this.variables] : [];
-      
-      formulaForCalculator.name = this.testCalculationLabel;
     }
     return formulaForCalculator;
   }
- 
+
   initializeFromAssemblyMember(assemblyMember: AssemblyMember) {
     this.assemblyMember = assemblyMember;
     this.itemLogic.value = assemblyMember.title;
@@ -118,7 +112,6 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterView
     this.itemDescriptionLogic.setInitialValue(assemblyMember.description);
     this.formulaForCalculator = this.getFormulaForCalculator();
   }
-
 
   private onChange(fieldName: string, value: string | number) {
     this.fieldChanged.emit({ fieldName: fieldName, value: value });
@@ -137,7 +130,7 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterView
       } else {
         this.attributeWbsTypeIds = [];
       }
-     
+
       this.changeMemberBrowserPopup.show();
     }
   }
@@ -218,19 +211,20 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterView
     formula.variables = this.variables;
 
     this.formulaEngineManager.validateFormula(formula).subscribe(result => {
-      let formulaMetaData = new FormulaMetaData(this.assemblyMember.formulaMetaData);     
+      let formulaMetaData = new FormulaMetaData(this.assemblyMember.formulaMetaData);
       formulaMetaData.isProcedure = result.isProcedure;
       formulaMetaData.variablesUsed = result.variablesReferenced;
       formulaMetaData.hasDefinitionError = result.errors?.length > 0;
       formulaMetaData.errors = result.errors?.map(e => FormulaEngineManager.errorMessagesToString(e, this.translation));
-      if (formulaMetaData.variablesUsed?.length === 0 && !formulaMetaData.hasDefinitionError)
+      if (formulaMetaData.variablesUsed?.length === 0 && !formulaMetaData.hasDefinitionError) {
         formulaMetaData = null;
+      }
 
       const oldMetaData = this.assemblyMember.formulaMetaData;
       const newMetaData = new FormulaMetaData(formulaMetaData);
       if (!newMetaData.isSame(oldMetaData)) {
         this.assemblyMember.formulaMetaData = newMetaData;
-        this.formulaForCalculator = this.getFormulaForCalculator();    
+        this.formulaForCalculator = this.getFormulaForCalculator();
         this.fieldChanged.emit({ fieldName: FieldPath.nameof<AssemblyMember>("formulaMetaData"), value: newMetaData });
       }
     });
@@ -270,5 +264,5 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterView
       return this._warningMessage;
     }
     return "";
- }
+  }
 }

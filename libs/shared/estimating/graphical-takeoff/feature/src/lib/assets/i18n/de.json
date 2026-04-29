@@ -1,4 +1,11 @@
 {
+  "cancel": "Abbrechen",
+  "annotationMergeToast": {
+    "toastContent": "Zusammenzuführende Anmerkung auswählen"
+  },
+  "annotationSplitToast": {
+    "toastContent": "Wählen Sie den Abschnitt, der mit dem Kostenvoranschlag verknüpft bleiben soll"
+  },
   "contextMenu": {
     "addPoint": "Punkt hinzufügen",
     "split": "Teilen",
@@ -40,8 +47,7 @@
   "annotationGroupsSelected": "[annotation groups selected.]",
   "annotationLinkToast": {
     "toastContent": "Wählen Sie eine Anmerkung zur Verknüpfung mit Ihrem Stücklistenartikel aus",
-    "linkButton": "Verknüpfen",
-    "cancelButton": "Abbrechen"
+    "linkButton": "Verknüpfen"
   },
   "linkTakeoff": {
     "drawNewAnnotation": "[Draw new]",
@@ -67,15 +73,8 @@
     }
   },
   "linkedView": {
-    "secondStepInstructions": {
-      "content": "Navigieren Sie zu der Zeichnung und dem Bereich, in dem Sie den zweiten Knoten platzieren möchten. Wenn Sie fertig sind, drücken Sie die Schaltfläche Weiter und platzieren Sie den zweiten Knoten.",
-      "nextButton": "Weiter",
-      "cancelButton": "Abbrechen"
-    },
-    "firstStepInstructions": {
-      "content": "Platzieren Sie den ersten Knoten auf der Zeichnung.",
-      "cancelButton": "Abbrechen"
-    }
+    "secondStepInstructions": "Navigieren Sie zu der Zeichnung und dem Bereich, in dem Sie den zweiten Knoten platzieren möchten.",
+    "firstStepInstructions": "Platzieren Sie den ersten Knoten auf der Zeichnung."
   },
   "projectsWithoutConnect": {
     "title": "[Add Image]",
@@ -175,6 +174,9 @@
     "toggleAddersAndElevations": "Toggle Adders or Elevations",
     "showPointText": "Punkttext anzeigen",
     "hidePointText": "Punkttext ausblenden",
+    "searchText": "[Text search]",
+    "close": "[Close]",
+    "of": "[of]",
     "toast": {
       "warning": {
         "mustBeSameType": "Die Zusammenführung kann nicht abgeschlossen werden. Wählen Sie denselben Anmerkungstyp, um die Zusammenführung abzuschliessen.",
@@ -195,7 +197,6 @@
     "orthogonalRoutes": "[Orthogonal Routes]",
     "snackbar": {
       "selectEndpoint": "[Select the endpoint you want to connect to.]",
-      "cancelButton": "[Cancel]",
       "createEndpointOnDrawing": "[Draw and name the new endpoint you want to connect to.]"
     },
     "toast": {

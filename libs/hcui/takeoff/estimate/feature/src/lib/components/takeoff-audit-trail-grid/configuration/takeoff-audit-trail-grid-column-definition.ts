@@ -5,16 +5,20 @@ import { WbsColumnFactory } from '@hcworkspace/hcui/wbs/feature';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { createColumnOptions, createRangeRule, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { Origin } from '@hcworkspace/takeoff/estimate/model';
-import { DiscountMultiplierCellTemplateComponent, LaborCellTemplateComponent, NetPriceCellTemplateComponent} from '@hcworkspace/takeoff/shared/ui';
+import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
+import { DiscountMultiplierCellTemplateComponent, NetPriceCellTemplateComponent } from '@hcworkspace/takeoff/shared/ui';
 import { TranslocoService } from '@jsverse/transloco';
 import { QuantityColumnFactory } from '@hcworkspace/hcui/takeoff/shared/util';
-import { SourceCellTemplateComponent } from '../../templates/source-cell-template/source-cell-template.component';
+import { SourceCellTemplateComponent } from '@hcworkspace/hcui/takeoff/shared/ui';
 import {
   CountLengthCellTemplateComponent,
   CountLengthEditCellTemplateComponent,
 } from '@hcworkspace/hcui/takeoff/shared/ui';
 import { TranslocoLocaleService } from '@jsverse/transloco-locale';
+import {
+  LaborHoursCellTemplateComponent,
+  TotalLaborHoursCellTemplateComponent,
+} from '@hcworkspace/shared/estimating/user-interface/content';
 
 @Injectable()
 export class TakeoffAuditTrailGridColumnDefinition {
@@ -25,8 +29,10 @@ export class TakeoffAuditTrailGridColumnDefinition {
   private readonly drawingsApi = inject(DrawingsApi);
   private readonly quantityColumnFactory = inject(QuantityColumnFactory);
   private readonly wbsColumnFactory = inject(WbsColumnFactory);
-
-  constructor(private translocoService: TranslocoService, private translocoLocaleService: TranslocoLocaleService) {
+  constructor(
+    private translocoService: TranslocoService,
+    private translocoLocaleService: TranslocoLocaleService
+  ) {
     this.workBreakdownColumns = this.wbsColumnFactory.createColumns({ allowFiltering: true, allowEditing: true });
 
     this.drawing = computed(() => {
@@ -170,7 +176,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
       component: DiscountMultiplierCellTemplateComponent,
     },
     allowEditing: true,
-    editorOptions: { format: '#0.000', step: 0},
+    editorOptions: { format: '#0.000', step: 0 },
     validationRules: [
       createRangeRule({
         min: 0.0,
@@ -213,12 +219,12 @@ export class TakeoffAuditTrailGridColumnDefinition {
       'estimateTakeoffFeature.grid.hrs'
     )})`,
     customCellTemplate: {
-      templateName: 'laborCellTemplate',
-      component: LaborCellTemplateComponent,
+      templateName: 'mepLaborHoursCell',
+      component: LaborHoursCellTemplateComponent,
     },
     customizeText: (cellInfo: { value: number }) => this.localizeNumber(cellInfo.value, 3, 3),
     allowEditing: true,
-    editorOptions: { format: '#0.000', step: 0},
+    editorOptions: { format: '#0.000', step: 0 },
     validationRules: [
       createRangeRule({
         min: 0.0,
@@ -265,7 +271,10 @@ export class TakeoffAuditTrailGridColumnDefinition {
     caption: `${this.translocoService.translate('estimateTakeoffFeature.grid.totalLabor')} (${this.translocoService.translate(
       'estimateTakeoffFeature.grid.hrs'
     )})`,
-    cellTemplate: 'precisionThreeCell',
+    customCellTemplate: {
+      templateName: 'mepTotalLaborHoursCell',
+      component: TotalLaborHoursCellTemplateComponent,
+    },
     width: 50,
     allowSorting: false,
     allowFiltering: true,
@@ -295,7 +304,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
       minimumFractionDigits,
       maximumFractionDigits,
     });
-    
+
   validateAssemblyQuantity(eventArg) {
     if (eventArg.data.isAssembly && eventArg.value === 0 && !eventArg.data.assemblyType) {
       return false;

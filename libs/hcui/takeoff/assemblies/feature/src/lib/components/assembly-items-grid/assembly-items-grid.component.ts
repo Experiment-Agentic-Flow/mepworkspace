@@ -2,12 +2,14 @@ import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, TemplateRef,
 import { AssemblyFacade, AssemblyItemsFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { DataLoadErrorComponent } from '@hcworkspace/shared/user-interface/error-templates';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import {
   MEPColumnOptions,
   MEPGridComponent,
   MEPGridHelperService,
   MEPGridOptions,
+  SharedUserInterfaceMepGridModule,
   createGridOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { defaultAddToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
@@ -26,7 +28,7 @@ enum AssemblyItemDeleteDisableReason {
   NoItemSelected,
   NotEnoughItems,
   LastNonAbsoluteItem,
-  LastItemOfItsType,  
+  LastItemOfItsType,
 };
 
 @Component({
@@ -34,7 +36,8 @@ enum AssemblyItemDeleteDisableReason {
   templateUrl: './assembly-items-grid.component.html',
   styleUrls: ['./assembly-items-grid.component.scss'],
   providers: [AssemblyItemsFacade, AssemblyFacade],
-  standalone: false
+  imports: [SharedUserInterfaceMepGridModule, DataLoadErrorComponent],
+  standalone: true
 })
 export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
@@ -58,7 +61,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
   // Used to:
   // 1. determine if the grid needs to be refreshed when an item property is changed
   // 2. determine the available values for the Calculation Base column for the currently edited assembly item
-  itemsPropertiesCache = { 
+  itemsPropertiesCache = {
     items: [],
     hasAllCountItems: false,
     hasAllLengthItems: false,
@@ -126,7 +129,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
       withLatestFrom(this.assemblyFacade.assemblyType$),
       takeUntil(this.unsubscribe$))
       .subscribe(([
-        items, 
+        items,
         assemblyType,
       ]) => {
         this.configureGridFromAssemblyData(assemblyType, items);
@@ -139,7 +142,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
       takeUntil(this.unsubscribe$))
       .subscribe(([
         isMeasureLinked,
-        assemblyType, 
+        assemblyType,
         items,
       ]) => {
         this.isLinked = isMeasureLinked;
@@ -156,7 +159,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
 
   initFromAssemblyType(assemblyType: AssemblyType) {
     if (this.calculationBaseIsNotEditable()) { // Otherwise the user can change the calculation base to any value
-      if (assemblyType === AssemblyType.Count) {      
+      if (assemblyType === AssemblyType.Count) {
         this.defaultAllowedBaseValues = CalculationBaseTypeCombination.CountAndAbsolute;
       } else if (assemblyType === AssemblyType.Length) {
         this.defaultAllowedBaseValues = CalculationBaseTypeCombination.LengthAndAbsolute;
@@ -168,7 +171,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
 
   initFromAssemblyItems(stateItems: AssemblyItem[], assemblyType: AssemblyType) {
     const clonedItems = stateItems ? cloneDeep(stateItems) : [];
-  
+
     let absoluteItemsCount = 0;
     const countItemsIndices = [];
     const lengthItemsIndices = [];
@@ -195,7 +198,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
       hasAllCountItems = true;
     } else if (lengthItemsIndices.length === arrayLength || lengthItemsIndices.length + absoluteItemsCount === arrayLength) {
       hasAllLengthItems = true;
-    } 
+    }
 
     const singleCountItemIndex = countItemsIndices.length === 1 ? countItemsIndices[0] : -1;
     const singleLengthItemIndex = lengthItemsIndices.length === 1 ? lengthItemsIndices[0] : -1;
@@ -214,8 +217,8 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
       this.gridOptions.dataSource = clonedItems;
     }
 
-    // It is tricky to get the MEP grid to refresh lines that have not changed, which 
-    // is needed here. So we determinine these cases ourselves and manually refesh.
+    // It is tricky to get the MEP grid to refresh lines that have not changed, which
+    // is needed here. So we determine these cases ourselves and manually refesh.
     // If any property changes, we need to refresh the grid
     const gridNeedsRefresh = this.itemsPropertiesCache.items.length != clonedItems.length ||
       singleCountItemIndex != this.itemsPropertiesCache.singleCountItemIndex ||
@@ -224,7 +227,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
       hasAllLengthItems != this.itemsPropertiesCache.hasAllLengthItems;
 
     // Update the cache
-    this.itemsPropertiesCache = {  
+    this.itemsPropertiesCache = {
       singleCountItemIndex: singleCountItemIndex,
       singleLengthItemIndex: singleLengthItemIndex,
       hasAllCountItems: hasAllCountItems,
@@ -248,7 +251,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
     }
   }
 
-  calculationBaseIsNotEditable() { 
+  calculationBaseIsNotEditable() {
     return (this.isInEditMode && this.isLinked) || this.isInLinkingMode;
   }
 
@@ -263,15 +266,15 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.editing.refreshMode = 'repaint';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
-    this.gridOptions.noDataText = this.assemblyCategory !== AssemblyCategory.Designation ? 
-      this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.noItems') : 
+    this.gridOptions.noDataText = this.assemblyCategory !== AssemblyCategory.Designation ?
+      this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.noItems') :
       this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.noDesignationItems');
     this.gridOptions.selection.showRowSelector = true;
     this.gridOptions.repaintChangesOnly = true;
     this.gridOptions.allowColumnReordering = false;
     this.gridOptions.onSaving = this.onSaving.bind(this);
     this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
-    
+
     this.gridOptions.toolbarOptions.visible = this.assemblyCategory !== AssemblyCategory.Designation;
     this.gridOptions.toolbarOptions.elementAttr = { id: 'assemblyItemsGridToolbar', class: 'mep-toolbar-compact' };
     this.gridOptions.toolbarOptions.items = [
@@ -307,7 +310,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
   onLookupBaseValues(options: { data?: any; key?: any }) : CalculationBaseTypeCombination {
     if (options.key && (options.key.assemblyItemId === this.itemsPropertiesCache.idOfLastRemainingLengthOrCountItem)) {
       // If this is the last remaining length or count item,
-      // we need to disallow the user from changing the calculation base to Absolute 
+      // we need to disallow the user from changing the calculation base to Absolute
       return CalculationBaseTypeCombination.CountAndLength;
     }
     return this.defaultAllowedBaseValues;
@@ -411,7 +414,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
     this.deleteIsDisabled$ = this.selectedRow$.pipe(
       takeUntil(this.unsubscribe$),
       distinctUntilChanged(),
-      map((row) => {        
+      map((row) => {
         const allItems = this.getAllAssemblyItems();
         return this.getItemDeleteIsDisabled(row, allItems);
       })

@@ -378,18 +378,6 @@ describe('AnnotationsFacade', () => {
     });
   });
 
-  describe('drawingCompareMatrix$', () => {
-    it('should return the current drawing compare matrix', () => {
-      fakeSelector(annotationsSelectors.getDrawingCompareMatrix, of({ a: 1, b: 2, c: 4, d: 5, tx: 3, ty: 6 }));
-
-      const subject = TestBed.inject(AnnotationsFacade);
-
-      const emits: (TransformMatrix | {})[] = [];
-      subject.drawingCompareMatrix$.subscribe((result) => emits.push(result));
-      expect(emits[0]).toEqual({ a: 1, b: 2, c: 4, d: 5, tx: 3, ty: 6 });
-    });
-  });
-
   describe('currentAdderOrElevationValue$', () => {
     it('should return the current adder or elevation value for that estimate', () => {
       fakeSelector(annotationsSelectors.getCurrentAdderOrElevationValue, of(789.12));
@@ -1009,54 +997,6 @@ describe('AnnotationsFacade', () => {
 
       facade.setAnnotationsVisibilityByGroupIds(groupIds, false);
       expect(dispatchSpy.mock.lastCall[0]).toEqual(annotationsActions.setAnnotationsVisibilityByGroupIds(payload));
-    });
-  });
-
-  describe('manuallyAlignDrawings', () => {
-    it('should dispatch a manuallyAlignDrawings action', () => {
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
-      const facade = TestBed.inject(AnnotationsFacade);
-
-      facade.manuallyAlignDrawings([{ key: 'a', value: 456 }]);
-      expect(dispatchSpy.mock.lastCall[0]).toEqual(
-        annotationsActions.manuallyAlignDrawings([{ key: 'a', value: 456 }])
-      );
-    });
-  });
-
-  describe('automaticallyAlignDrawings', () => {
-    it('should dispatch a automaticallyAlignDrawings action', () => {
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
-      const facade = TestBed.inject(AnnotationsFacade);
-
-      facade.automaticallyAlignDrawings('a', 'b', 1, 2, '[1,2,3,4,5]', -90);
-      expect(dispatchSpy.mock.lastCall[0]).toEqual(
-        annotationsActions.automaticallyAlignDrawings('a', 'b', 1, 2, '[1,2,3,4,5]', -90)
-      );
-    });
-
-    it('should dispatch a automaticallyAlignDrawings action and set the matrix and rotation to default values if not set', () => {
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
-      const facade = TestBed.inject(AnnotationsFacade);
-
-      facade.automaticallyAlignDrawings('a', 'b', 1, 2);
-      expect(dispatchSpy.mock.lastCall[0]).toEqual(
-        annotationsActions.automaticallyAlignDrawings('a', 'b', 1, 2, null, 0)
-      );
-    });
-  });
-
-  describe('resetDrawingCompareMatrix', () => {
-    it('should dispatch a resetDrawingCompareMatrix action', () => {
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
-      const facade = TestBed.inject(AnnotationsFacade);
-
-      facade.resetDrawingCompareMatrix();
-      expect(dispatchSpy.mock.lastCall[0]).toEqual(annotationsActions.resetDrawingCompareMatrix());
     });
   });
 

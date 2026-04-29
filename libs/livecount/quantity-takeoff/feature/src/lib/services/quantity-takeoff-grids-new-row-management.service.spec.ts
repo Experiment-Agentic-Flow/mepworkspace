@@ -466,7 +466,7 @@ describe('QuantityTakeoffGridsNewRowManagementService', () => {
   });
 
   describe('commitNewRowChanges', () => {
-    it('should new row pending annotation groups when committing new row changes', () => {
+    it('should remove new row pending annotation cell data when committing new row changes', () => {
       service.linkAnnotationToField('count', QuantityAnnotationType.count);
 
       service.commitNewRowChanges();
@@ -482,29 +482,27 @@ describe('QuantityTakeoffGridsNewRowManagementService', () => {
       expect(sharedGraphicalTakeoffApi.cancelRun).toHaveBeenCalledWith(true);
     });
 
-    it('should save linked annotation groups and clear local state when committing new row changes', () => {
-      const annotationsApi = TestBed.inject(AnnotationsApi);
-      service.linkAnnotationToField('count', QuantityAnnotationType.count);
+    it('should clear local annotation groups array when committing new row changes', () => {
+      const annotationsApi = TestBed.inject(AnnotationsApi);
+      service.linkAnnotationToField('count', QuantityAnnotationType.count);
       
       // Simulate linking an annotation so that annotationGroups has data
-      linkedAnnotationGroupsPersistenceRequiresHandlingSubject.next({
-        groupsToSave: [{ id: 'group-id-1', drawingId: 'drawing-id-1' }],
-      } as AnnotationGroupPersistenceData);
+      linkedAnnotationGroupsPersistenceRequiresHandlingSubject.next({
+        groupsToSave: [{ id: 'group-id-1', drawingId: 'drawing-id-1' }],
+      } as AnnotationGroupPersistenceData);
 
-      service.commitNewRowChanges();
-
-      // Verify persistence was called
-      expect(annotationsApi.persistGroups).toHaveBeenCalledWith({
-        groupsToSave: [{ id: 'group-id-1', drawingId: 'drawing-id-1' }],
-        groupIdsToDelete: [],
-      });
-
-      // To verify this.annotationGroups = [], we check if a subsequent commit 
-      // DOES NOT call persistGroups again (or calls it with empty array if logic allowed)
-      // because the internal array was cleared.
-      jest.clearAllMocks();
       service.commitNewRowChanges();
+
+      // Note: Pending annotation groups remain in state until API confirms save success
+      // They are NOT discarded here, they will be handled by effects when grid saves
+      expect(annotationsApi.discardPendingAnnotationGroups).not.toHaveBeenCalled();
       expect(annotationsApi.persistGroups).not.toHaveBeenCalled();
+      
+      // Verify local array was cleared by calling cancel again
+      // If local array is cleared, discardPendingAnnotationGroups should not be called
+      jest.clearAllMocks();
+      service.cancelNewRowChanges();
+      expect(annotationsApi.discardPendingAnnotationGroups).not.toHaveBeenCalled();
     });
 
     it('should save grid new row changes when committing new row changes', () => {
@@ -513,38 +511,6 @@ describe('QuantityTakeoffGridsNewRowManagementService', () => {
       expect(newRowGridInstance.saveEditData).toHaveBeenCalled();
     });
 
-    it('should discard pending annotation groups when committing new row changes', () => {
-      const annotationsApi = TestBed.inject(AnnotationsApi);
-      service.linkAnnotationToField('count', QuantityAnnotationType.count);
-      linkedAnnotationGroupsPersistenceRequiresHandlingSubject.next({
-        groupsToSave: [{ id: 'group-id-1', drawingId: 'drawing-id-1' }],
-      } as AnnotationGroupPersistenceData);
-
-      service.commitNewRowChanges();
-
-      expect(annotationsApi.discardPendingAnnotationGroups).toHaveBeenCalledWith(['group-id-1']);
-    });
-
-    it('should save linked annotation groups when committing new row changes', () => {
-      const annotationsApi = TestBed.inject(AnnotationsApi);
-      service.linkAnnotationToField('count', QuantityAnnotationType.count);
-      linkedAnnotationGroupsPersistenceRequiresHandlingSubject.next({
-        groupsToSave: [{ id: 'group-id-1', drawingId: 'drawing-id-1' }],
-      } as AnnotationGroupPersistenceData);
-
-      service.commitNewRowChanges();
-
-      expect(annotationsApi.persistGroups).toHaveBeenCalledWith({
-        groupsToSave: [{ id: 'group-id-1', drawingId: 'drawing-id-1' }],
-        groupIdsToDelete: [],
-      });
-    });
-
-    it('should save grid new row changes when committing new row changes', () => {
-      service.commitNewRowChanges();
-
-      expect(newRowGridInstance.saveEditData).toHaveBeenCalled();
-    });
   });
   describe('cancelNewRowChanges', () => {
     it('should cancel annotation linking when cancelling new row changes', () => {

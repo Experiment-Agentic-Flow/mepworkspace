@@ -1750,7 +1750,7 @@ it('should handle "remove default"', () => {
     component.handleStorageEvent(event);
 
     // Assert
-    expect(facade.createAddFamilyInformationBasedOnItemType).toBeCalledWith(response.DialogType);
+    expect(facade.createAddFamilyInformationBasedOnItemType).toHaveBeenCalledWith(response.DialogType);
   });
 
   it('should not handle FAMILY_INFORMATION_RESPONSE event if new value is empty ', () => {

@@ -25,20 +25,23 @@ export const createMEPCellNotification = (
   return cloneDeep({ ...defaultMEPCellNotificationOptions, ...options });
 };
 
-export const amberCellNotificationOption = () => createMEPCellNotification({
-  iconMode: 'image',
-  iconImageUrl: 'assets/shared/images/priority-amber.svg',
-  notificationCssClass: 'notification amber-notification',
-});
+export const amberCellNotificationOption = () =>
+  createMEPCellNotification({
+    iconMode: 'image',
+    iconImageUrl: 'assets/shared/images/priority-amber.svg',
+    notificationCssClass: 'notification',
+  });
 
-export const greenCellNotificationOption = () => createMEPCellNotification({
-  iconMode: 'image',
-  iconImageUrl: './assets/images/priority-green.svg',
-  notificationCssClass: 'notification green-notification',
-});
+export const greenCellNotificationOption = () =>
+  createMEPCellNotification({
+    iconMode: 'image',
+    iconImageUrl: './assets/images/priority-green.svg',
+    notificationCssClass: 'notification green-notification',
+  });
 
-export const redCellNotificationOptions = () => createMEPCellNotification({
-  iconMode: 'image',
-  iconImageUrl: 'assets/shared/images/priority-red.svg',
-  notificationCssClass: 'notification',
-});
+export const redCellNotificationOptions = () =>
+  createMEPCellNotification({
+    iconMode: 'image',
+    iconImageUrl: 'assets/shared/images/priority-red.svg',
+    notificationCssClass: 'notification',
+  });

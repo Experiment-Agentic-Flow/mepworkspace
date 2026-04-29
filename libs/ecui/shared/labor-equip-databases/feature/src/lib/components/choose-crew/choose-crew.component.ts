@@ -73,14 +73,14 @@ export class ChooseCrewComponent implements OnInit, ModalAdapterComponent {
   ngOnInit() {
   }
 
-  init(costItem: { code: string, labEqDatabaseId: string, labEqRateTableName: string, labEqRateTableColumnName: string}) {
-    this.select(costItem?.code, costItem?.labEqDatabaseId, costItem?.labEqRateTableName, costItem?.labEqRateTableColumnName);
+  init(costItem: { code: string, rateTableDatabaseId: string, rateTableName: string, rateTableColumnName: string}) {
+    this.select(costItem?.code, costItem?.rateTableDatabaseId, costItem?.rateTableName, costItem?.rateTableColumnName);
   }
 
   set isCostLibraryAssignment(value: boolean) {
     const key = value ? "labor.chooseCrew" : "labor.chooseLabEqLabor";
     this.titleText = this.translation.translate(key);
-    
+
     this._isCostLibraryAssignment = value;
   }
 
@@ -95,20 +95,21 @@ export class ChooseCrewComponent implements OnInit, ModalAdapterComponent {
     this.showSelectedValues();
   }
 
-  loadData(labEqDatabases: LabEqDbDto[], 
-      labEqTrades: LabEqTradeDto[], 
-      labEqCrews: LabEqCrewDto[], 
-      labEqLaborRateTables: LabEqRateTableDto[], 
-      labEqLaborRateTableMembers: LabEqRateTableMemberDto[],
-      crewCode?: string) {
-  
+  loadData(labEqDatabases: LabEqDbDto[],
+    labEqTrades: LabEqTradeDto[],
+    labEqCrews: LabEqCrewDto[],
+    labEqLaborRateTables: LabEqRateTableDto[],
+    labEqLaborRateTableMembers: LabEqRateTableMemberDto[],
+    crewCode?: string) {
+
     this.state.loadData(labEqDatabases ?? [], labEqTrades ?? [], labEqCrews ?? [], labEqLaborRateTables ?? [], labEqLaborRateTableMembers ?? []);
 
-    if (crewCode != undefined)
+    if (crewCode != undefined) {
       this.crewCode = crewCode;
-    else
+    } else {
       this.crewCode = this.state.selectedCrew ? this.state.selectedCrew.code : "";
-      
+    }
+
     this.databaseName = this.state.selectedDatabase ? this.state.selectedDatabase.name : "";
     this.rateTableName = this.state.selectedRateTable ? this.state.selectedRateTable.name : "";
     this.columnName = this.state.selectedColumn ? this.state.selectedColumn.name : "";
@@ -119,7 +120,7 @@ export class ChooseCrewComponent implements OnInit, ModalAdapterComponent {
 
     this.databaseSearchProvider.allItems = this.state.allDatabases;
     this.databaseSearchProvider.suggestions = this.state.allDatabases;
-    
+
     this.databaseTextInputLogic.value = this.databaseName ?? "";
 
     this.rateTableSearchProvider.allItems = this.state.rateTables;
@@ -129,14 +130,14 @@ export class ChooseCrewComponent implements OnInit, ModalAdapterComponent {
     this.rateTableColumnSearchProvider.allItems = this.state.selectedRateTable?.baseRateColumns ?? [];
     this.rateTableColumnSearchProvider.suggestions = this.state.selectedRateTable?.baseRateColumns ?? [];
     this.rateTableColumnTextInputLogic.value = this.columnName ?? "";
-    this.getSessionDataAndLoadDialog();   
+    this.getSessionDataAndLoadDialog();
   }
 
-  getSessionDataAndLoadDialog(){
+  getSessionDataAndLoadDialog() {
     const chooseCrewSelections:ChooseCrewResult = JSON.parse(sessionStorage.getItem("chooseCrewSelections"));
     if (chooseCrewSelections) {
       // we should not get the code
-      chooseCrewSelections.crewCode = this.crewCode;      
+      chooseCrewSelections.crewCode = this.crewCode;
       this.select(chooseCrewSelections.crewCode, chooseCrewSelections.databaseId, chooseCrewSelections.rateTableName, chooseCrewSelections.rateTableColumnName);
     }
   }
@@ -154,7 +155,7 @@ export class ChooseCrewComponent implements OnInit, ModalAdapterComponent {
 
   onClickedCancel() {
     this.cancelClicked.emit();
-    this.getSessionDataAndLoadDialog();   
+    this.getSessionDataAndLoadDialog();
   }
 
   onClickedClearAllFields() {
@@ -169,7 +170,7 @@ export class ChooseCrewComponent implements OnInit, ModalAdapterComponent {
 
     this.rateTableSearchProvider.allItems = this.state.rateTables;
     this.rateTableSearchProvider.suggestions = this.state.rateTables;
-    
+
     this.rateTableColumnSearchProvider.allItems = this.state.rateTableColumns;
     this.rateTableColumnSearchProvider.suggestions = this.state.rateTableColumns;
   }
@@ -187,9 +188,9 @@ export class ChooseCrewComponent implements OnInit, ModalAdapterComponent {
 
     this.rateTableSearchProvider.allItems = this.state.rateTables;
     this.rateTableSearchProvider.suggestions = this.state.rateTables;
-    
+
     this.rateTableColumnSearchProvider.allItems = this.state.rateTableColumns;
-    this.rateTableColumnSearchProvider.suggestions = this.state.rateTableColumns;    
+    this.rateTableColumnSearchProvider.suggestions = this.state.rateTableColumns;
 
     this.crewTextInputLogic.value = crewValue;
     this.databaseTextInputLogic.value = this.state.selectedDatabase ? this.state.selectedDatabase.name : "";
@@ -211,7 +212,7 @@ export class ChooseCrewComponent implements OnInit, ModalAdapterComponent {
 
     this.rateTableSearchProvider.allItems = this.state.rateTables;
     this.rateTableSearchProvider.suggestions = this.state.rateTables;
-    
+
     this.rateTableColumnSearchProvider.allItems = this.state.rateTableColumns;
     this.rateTableColumnSearchProvider.suggestions = this.state.rateTableColumns;
 

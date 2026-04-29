@@ -1,0 +1,508 @@
+//--- LIST MODE specific styles ---
+.project-list__list-item {
+  display: flex;
+  flex-direction: row;
+  gap: 0rem;
+  align-items: top;
+
+  @media (max-width: 768px) {
+    gap: 0rem;
+  }
+}
+
+.project-list__list-color-bar {
+  flex-grow: 0;
+  width: 4px;
+  background-color: var(--fab-color-interactive-primary);
+}
+
+.project-list__list-picture {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-basis: 7rem;
+  flex-grow: 0;
+  flex-shrink: 0;
+  position: relative;
+  background-color: var(--fab-color-surface-primary);
+  @media (max-width: 768px) {
+    flex-basis: 6rem;
+  }
+}
+.project-list__list-picture img {
+  width: 100%;
+  height: 7rem; /*keep column heights constant*/
+  object-fit: cover;
+  @media (max-width: 768px) {
+    height: 6rem; /*keep column heights constant*/
+  }
+}
+.project-list__list-picture-pn {
+  position: absolute;
+  /* small negative offset for effect, padding on dx row is 10px */
+  top: 0.5rem;
+  left: 0.5rem;
+  & .pn-txt-ellipsis {
+    display: inline-block;
+    max-width: 5rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  & .project-color {
+    border: none;
+    box-shadow: none;
+    background-color: var(--fab-color-interactive-primary); /* default color if item.color is not provided */
+    color: var(--fab-color-text-inverse); /* always white text, project color should always be a solid color */
+    @media (prefers-color-scheme: dark) {
+      background-color: var(--fab-color-interactive-active); /* default color if item.color is not provided */
+    }
+  }
+  @media (max-width: 768px) {
+    & .pn-txt-ellipsis {
+      max-width: 4rem;
+    }
+  }
+}
+.project-list__list-picture-paction {
+  position: absolute;
+  bottom: 0.5rem;
+  left: 0.5rem;
+  display: flex;
+  flex-direction: row;
+  gap: 0.25rem;
+
+  & a.modus-wc-btn {
+    background-color: var(--fab-color-surface-primary);
+    color: var(--fab-color-text-primary);
+    border: none;
+    box-shadow: none;
+    outline: none;
+    transition: background-color 0.2s ease, box-shadow 0.2s ease;
+    &:hover {
+      background-color: var(--fab-color-interactive-pale);
+      color: var(--fab-color-interactive-primary);
+      box-shadow: var(--fab-shadow-md);
+    }
+  }
+
+  @media (hover: hover) {
+    display: none;
+  }
+}
+
+.project-list__list-main {
+  flex-grow: 1;
+  overflow: hidden;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.5rem;
+
+  padding: 1rem;
+  @media (max-width: 768px) {
+    padding: 0.5rem;
+  }
+
+  & .project-list__list-main--top {
+
+    & .project-list__list-name {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--fab-color-text-primary);
+      line-height: 1.3;
+      max-width: 100%;
+      overflow: hidden;
+      & a {
+        color: var(--fab-color-text-primary);
+        &:hover {
+          text-decoration: underline;
+        }
+        &:focus {
+          text-decoration: underline;
+          outline: none;
+        }
+      }
+    }
+
+    & .project-list__list-description {
+      font-size: 0.8125rem;
+      color: var(--fab-color-text-secondary);
+      line-height: 1.4;
+      max-width: 100%;
+      overflow: hidden;
+    }
+
+    & .pn-txt-ellipsis {
+      display: inline-block;
+      max-width: 100%;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+  }
+
+  & .project-list__list-main--bottom {
+    display: flex;
+    flex-direction: row;
+    gap: 0.5rem;
+
+    & .project-list__list-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      list-style: none;
+    }
+
+    & .pn-txt-ellipsis {
+      display: inline-block;
+      max-width: 4rem;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    @media (max-width: 992px) {
+      .pn-txt-ellipsis {
+        max-width: 2.5rem;
+      }
+      .pn-txt-xs-hide {
+        display: none;
+      }
+    }
+  }
+}
+
+.project-list__list-actions {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.5rem;
+
+  //flex-basis: 6rem;
+  flex-grow: 0;
+  flex-shrink: 0;
+
+  padding: 1rem;
+  @media (max-width: 768px) {
+    padding: 0.5rem;
+  }
+
+}
+.project-list__list-actions--top {
+  display: flex;
+  flex-direction: row;
+  gap: 0.25rem;
+  justify-content: flex-start;
+}
+
+
+//--- CARDS (GRID) MODE specific styles ---
+.project-list__card-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  width: 100%;
+  height: 100%;
+  align-items: flex-start;
+}
+
+.project-list__card-color-bar {
+  width: 100%;
+  height: 4px;
+  background-color: var(--fab-color-interactive-primary);
+}
+
+.project-list__card-picture {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  position: relative;
+  background-color: var(--fab-color-surface-primary);
+}
+.project-list__card-picture img {
+  width: 100%;
+  height: 7rem; /*keep column heights constant*/
+  border-radius: inherit;
+  object-fit: cover;
+  @media (max-width: 768px) {
+    height: 6rem; /*keep column heights constant*/
+  }
+}
+.project-list__card-picture-pn {
+  position: absolute;
+  /* small negative offset for effect, padding on dx row is 10px */
+  top: 0.5rem;
+  left: 0.5rem;
+  & .pn-txt-ellipsis {
+    display: inline-block;
+    max-width: 6rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  & .project-color {
+    border: none;
+    box-shadow: none;
+    background-color: var(--fab-color-interactive-primary); /* default color if item.color is not provided */
+    color: var(--fab-color-text-inverse); /* always white text, project color should always be a solid color */
+    @media (prefers-color-scheme: dark) {
+      background-color: var(--fab-color-interactive-active); /* default color if item.color is not provided */
+    }
+  }
+  @media (max-width: 768px) {
+    & .pn-txt-ellipsis {
+      max-width: 4rem;
+    }
+  }
+}
+.project-list__card-picture-paction {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  display: flex;
+  flex-direction: row;
+  gap: 0.25rem;
+
+  & a.modus-wc-btn {
+    background-color: var(--fab-color-surface-primary);
+    color: var(--fab-color-text-primary);
+    border: none;
+    box-shadow: none;
+    outline: none;
+    transition: background-color 0.2s ease, box-shadow 0.2s ease;
+    &:hover {
+      background-color: var(--fab-color-interactive-pale);
+      color: var(--fab-color-interactive-primary);
+      box-shadow: var(--fab-shadow-md);
+    }
+  }
+
+  @media (hover: hover) {
+    display: none;
+  }
+}
+
+.project-list__card-main {
+  flex-grow: 1;
+  overflow: hidden;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0rem;
+  padding: 1rem;
+
+  & .project-list__card-main--top {
+
+    display: flex;
+    flex-direction: row;
+    gap: 0.5rem;
+    align-items: center;
+    justify-content: center;
+
+    & .project-list__card-name {
+      flex-grow: 1;
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--fab-color-text-primary);
+      line-height: 1.3;
+      max-width: 100%;
+      overflow: hidden;
+      & a {
+        color: var(--fab-color-text-primary);
+        &:hover {
+          text-decoration: underline;
+        }
+        &:focus {
+          text-decoration: underline;
+          outline: none;
+        }
+      }
+    }
+    .project-list__card-actions {
+      flex-grow: 0;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 0.25rem;
+    }
+    & .pn-txt-ellipsis {
+      display: inline-block;
+      max-width: 100%;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+  }
+
+  & .project-list__card-main--middle {
+
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+
+    & .project-list__card-description {
+      max-width: 100%;
+      overflow: hidden;
+      font-size: 0.8125rem;
+      color: var(--fab-color-text-secondary);
+      line-height: 1.4;
+      min-height: 2.8em; /* to keep card heights consistent even if description is missing or very short */
+    }
+    & .project-list__card-summary {
+      flex-grow: 1;
+      padding: 0.5rem;
+      max-width: 100%;
+      overflow: hidden;
+
+      border: 1px solid var(--fab-color-border-default);
+      border-radius: var(--fab-radius-sm);
+
+      & .project-list__card-summary--summary-item {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        gap: 0.5rem;
+
+        color: var(--fab-color-text-primary);
+        font-size: 0.8125rem;
+        font-weight: 600;
+        line-height: 1.4;
+
+        & .summary-item-icon {
+          color: var(--fab-color-text-secondary);
+        }
+      }
+
+    }
+    & .project-list__card-tags {
+
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      list-style: none;
+
+      /*--- replaced with modus chip ---
+      & .tag-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 0rem;
+
+        & .tag-item-txt {
+          max-width: 9rem;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+      }
+      */
+    }
+    & .project-list__card-progress {
+      max-width: 100%;
+      overflow: hidden;
+      color: var(--fab-color-text-primary);
+      & .progress-bar-details {
+        display: flex;
+        flex-direction: row;
+        justify-content: space-between;
+        gap: 0.5rem;
+        font-size: 0.75rem;
+      }
+    }
+    & .pn-txt-ellipsis {
+      display: inline-block;
+      max-width: 100%;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    & .pn-txt-nl2br {
+      /*--- nl2br ---*/
+      display: block;
+      white-space: pre-wrap;
+      overflow: hidden;
+      word-break: break-all;
+      word-wrap: normal;
+      /*--- overwrite nl2br max lines ---*/
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+              line-clamp: 2;
+      -webkit-box-orient: vertical;
+    }
+  }
+
+  & .project-list__card-main--bottom {
+    border-radius: var(--rounded-box);
+    background-color: var(--fab-color-surface-primary);
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.25rem 0.5rem;
+    gap: 0.5rem;
+    & .pn-txt-ellipsis {
+      display: inline-block;
+      max-width: 4rem;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    @media (max-width: 992px) {
+      .pn-txt-ellipsis {
+        max-width: 2.5rem;
+      }
+      .pn-txt-xs-hide {
+        display: none;
+      }
+    }
+  }
+}
+
+
+
+
+
+//--- TABLE MODE specific styles ---
+.PROJECTS__PROJECT-LIST--TABLE {
+  & .color-cell {
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--fab-color-interactive-primary); /* default color */
+    box-shadow: var(--fab-shadow-card);
+    color: var(--fab-color-text-primary);
+    font-weight: bold;
+  }
+
+  & .project-list__table-tags {
+
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    list-style: none;
+
+    /*--- replaced with modus chip ---
+    & .tag-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0rem;
+
+      & .tag-item-txt {
+        max-width: 9rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+    }
+    */
+  }
+
+}

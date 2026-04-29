@@ -4,6 +4,7 @@
   "projectType": "library",
   "sourceRoot": "libs/hcui/takeoff/orchestrator/util/src",
   "prefix": "hcworkspace",
+  "tags": ["scope:hcui", "type:util"],
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
@@ -18,7 +19,8 @@
       "executor": "@nx/jest:jest",
       "options": {
         "jestConfig": "libs/hcui/takeoff/orchestrator/util/jest.config.ts",
-        "passWithNoTests": true
+        "passWithNoTests": true,
+        "tsConfig": "libs/hcui/takeoff/orchestrator/util/tsconfig.spec.json"
       },
       "configurations": {
         "ci": {
@@ -28,6 +30,5 @@
       },
       "outputs": ["{workspaceRoot}/testreports/hcui-takeoff-orchestrator-util"]
     }
-  },
-  "tags": ["scope:hcui", "type:util"]
+  }
 }

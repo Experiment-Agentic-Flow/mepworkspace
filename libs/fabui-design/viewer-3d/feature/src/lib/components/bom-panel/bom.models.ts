@@ -10,67 +10,67 @@
 export interface BOMItem {
   // Unique Identifiers
   id: string;
-  globalId: string;              // Unique across all models (Change Integrity requirement)
-  
+  globalId: string; // Unique across all models (Change Integrity requirement)
+
   // Basic Information
   partNumber: string;
   name: string;
   description?: string;
   category: BOMCategory;
   familyName: string;
-  
+
   // Quantities & Dimensions
   quantity: number;
-  length?: number;               // In project units
-  diameter?: number;             // In project units
-  size?: string;                 // Display size (e.g., "6\"", "W12x26")
-  weight?: number;               // Unit weight in lb
-  angle?: number;                // For elbows/fittings (degrees)
-  
+  length?: number; // In project units
+  diameter?: number; // In project units
+  size?: string; // Display size (e.g., "6\"", "W12x26")
+  weight?: number; // Unit weight in lb
+  angle?: number; // For elbows/fittings (degrees)
+
   // Position & Connections (Revit extraction)
   position?: XYZPosition;
   connectionInfo?: ConnectionData[];
-  
+
   // Flexible Properties (airflow for MEP, grade for steel, etc.)
   properties: Record<string, PropertyValue>;
-  
+
   // Procurement & Material Reporting
-  upcCode?: string;              // UPC (Universal Product Code) for Trimble Tracer integration
-  alpriserCode?: string;         // Alpriser code for Trimble Materials integration
+  upcCode?: string; // UPC (Universal Product Code) for Trimble Tracer integration
+  alpriserCode?: string; // Alpriser code for Trimble Materials integration
   materialSpecification?: string; // Full material spec (e.g., "schedule 40 carbon steel", "type L copper")
-  tapDimensioning?: number;      // Tap distance from pipe end to hole center (in)
-  
+  tapDimensioning?: number; // Tap distance from pipe end to hole center (in)
+
   // Logistics & Site Organization
-  phase?: string;                // Project phase
-  area?: string;                 // Work area/location
-  floor?: string;                // Building floor level
-  zone?: string;                 // Zone within floor
-  suite?: string;                // Suite/room identifier
-  
+  phase?: string; // Project phase
+  area?: string; // Work area/location
+  floor?: string; // Building floor level
+  zone?: string; // Zone within floor
+  suite?: string; // Suite/room identifier
+
   // Organization & Hierarchy
-  parentId?: string;             // For assembly hierarchy
-  childIds?: string[];           // Child item IDs
+  parentId?: string; // For assembly hierarchy
+  childIds?: string[]; // Child item IDs
   assemblyId?: string;
   assemblyName?: string;
   workPackageId?: string;
   workPackageName?: string;
   spoolId?: string;
   spoolName?: string;
-  level?: number;                // Hierarchy level (0 = root)
-  
+  level?: number; // Hierarchy level (0 = root)
+
   // Source Tracking (Change Integrity)
   sourceModels: ModelReference[];
-  revitElementIds?: string[];    // Original Revit element IDs
-  
+  revitElementIds?: string[]; // Original Revit element IDs
+
   // Linked Resources
   fabricationDrawingUrl?: string;
   standardDrawingUrl?: string;
-  
+
   // Computed Fields
-  totalWeight?: number;          // weight * quantity
-  totalCost?: number;            // cost * quantity
-  cost?: number;                 // Unit cost
-  
+  totalWeight?: number; // weight * quantity
+  totalCost?: number; // cost * quantity
+  cost?: number; // Unit cost
+
   // Status & Metadata
   status: BOMItemStatus;
   lastModified?: Date;
@@ -83,7 +83,7 @@ export interface BOMItem {
 // Supporting Types
 // ============================================================================
 
-export type BOMCategory = 
+export type BOMCategory =
   | 'Pipe'
   | 'Fitting'
   | 'Valve'
@@ -101,13 +101,7 @@ export type BOMCategory =
   | 'Electrical'
   | 'Other';
 
-export type BOMItemStatus = 
-  | 'pending'
-  | 'validated'
-  | 'approved'
-  | 'fabricated'
-  | 'shipped'
-  | 'installed';
+export type BOMItemStatus = 'pending' | 'validated' | 'approved' | 'fabricated' | 'shipped' | 'installed';
 
 export interface XYZPosition {
   x: number;
@@ -120,7 +114,7 @@ export interface ConnectionData {
   connectedToId: string;
   connectionType: 'welded' | 'bolted' | 'threaded' | 'flanged' | 'grooved' | 'other';
   connectionPoint: XYZPosition;
-  tapDistance?: number;          // For tap connections: distance from pipe end to hole center
+  tapDistance?: number; // For tap connections: distance from pipe end to hole center
 }
 
 export type ConnectionType = 'welded' | 'bolted' | 'threaded' | 'flanged' | 'grooved' | 'other';
@@ -201,8 +195,8 @@ export interface BOMColumnConfig {
   format?: string;
   cellTemplate?: string;
   headerTemplate?: string;
-  calculateCellValue?: (rowData: BOMItem) => any;
-  customizeText?: (cellInfo: any) => string;
+  calculateCellValue?: (rowData: BOMItem) => unknown;
+  customizeText?: (cellInfo: unknown) => string;
 }
 
 export interface BOMFilterState {
@@ -251,7 +245,7 @@ export interface BOMImportConfig {
 export interface ColumnMapping {
   sourceColumn: string;
   targetField: keyof BOMItem;
-  transform?: (value: any) => any;
+  transform?: (value: unknown) => unknown;
 }
 
 export interface ImportOptions {
@@ -272,7 +266,7 @@ export interface ImportValidationResult {
 export interface ImportRowError {
   row: number;
   column?: string;
-  value?: any;
+  value?: unknown;
   message: string;
   severity: 'error' | 'warning';
 }
@@ -307,14 +301,14 @@ export interface SelectionSyncEvent {
 // ============================================================================
 
 export interface MaterialTotalBySize {
-  size: string;                  // e.g., "2\"", "4\"", "6\""
-  category: BOMCategory;         // e.g., "Pipe", "Fitting"
-  materialSpec: string;          // e.g., "schedule 40 carbon steel", "type L copper"
-  totalLength: number;           // Total length in feet (for pipe/duct)
-  totalQuantity: number;         // Total piece count
-  totalWeight: number;           // Total weight in lb
-  fullLengths: number;           // Number of full-length pieces (based on standard pipe lengths)
-  standardLength?: number;       // Standard pipe length used for calculation (e.g., 20', 21')
+  size: string; // e.g., "2\"", "4\"", "6\""
+  category: BOMCategory; // e.g., "Pipe", "Fitting"
+  materialSpec: string; // e.g., "schedule 40 carbon steel", "type L copper"
+  totalLength: number; // Total length in feet (for pipe/duct)
+  totalQuantity: number; // Total piece count
+  totalWeight: number; // Total weight in lb
+  fullLengths: number; // Number of full-length pieces (based on standard pipe lengths)
+  standardLength?: number; // Standard pipe length used for calculation (e.g., 20', 21')
 }
 
 export interface BOMSummary {
@@ -327,4 +321,3 @@ export interface BOMSummary {
   workPackageCounts: Record<string, number>;
   materialTotalsBySize?: MaterialTotalBySize[]; // Grouped totals for procurement
 }
-

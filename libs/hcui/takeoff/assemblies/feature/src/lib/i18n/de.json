@@ -4,7 +4,8 @@
     "takeoffDesignation": "[Takeoff Designation]",
     "priceColumnCaption": "Preis pro Einheit",
     "laborColumnCaption": "Arbeitsleistung pro Einheit",
-    "assemblyDescriptionNotUnique": "Baugruppenbezeichnung muss eindeutig sein"
+    "assemblyDescriptionNotUnique": "Baugruppenbezeichnung muss eindeutig sein",
+    "key": "Key"
   },
   "assemblyItems": {
     "header": "Details",
@@ -20,7 +21,8 @@
       "base": "Basis",
       "howMany": "Wie viele",
       "howOften": "Wie oft",
-      "quantity": "Menge"
+      "quantity": "Menge",
+      "price": "Preis"
     },
     "gridColumnTooltips": {
       "base": "Auf welcher Mengenermittlung (Länge oder Anzahl) basiert die Berechnung der „Menge“ für jeden Artikel",
@@ -40,5 +42,17 @@
     "title": "Element zur Baugruppe hinzufügen",
     "add": "Hinzufügen",
     "assemblyAddItemSuccess": "Element erfolgreich zur Baugruppe hinzugefügt"
+  },
+  "baseAssemblyStage": {
+    "parallelRuns": "Parallelläufe"
+  },
+  "specializedTakeoffPanel": {
+    "accessoriesTitle": "Zubehör",
+    "add": "Hinzufügen",
+    "footerLabor": "Arbeitsleistung (Std)",
+    "footerMaterial": "Material",
+    "includedItems": "Enthaltene Artikel",
+    "panelTitle": "[Takeoff Specialized Assembly]",
+    "workBreakdownTitle": "Arbeitsstrukturen"
   }
 }

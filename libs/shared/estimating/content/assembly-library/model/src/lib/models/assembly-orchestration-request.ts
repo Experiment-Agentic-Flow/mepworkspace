@@ -6,6 +6,7 @@ export class AssemblyOrchestrationRequest {
   assemblyId?: string;
   assemblyItems: AssemblyItemUi[];
   name: string;
+  key?: string;
   assemblyCategory: string;
   assemblyType: AssemblyType;
   toCreate?: boolean;

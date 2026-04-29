@@ -7,6 +7,7 @@ import {
   inject,
   OnInit,
   Output,
+  signal,
   Signal,
   TemplateRef,
   ViewChild,
@@ -27,7 +28,7 @@ import {
   SummaryFacade,
   SummaryRequestOptions,
   StateService,
-  ManufacturerPriceUpdateFacade,
+  PricingUpdateFacade,
 } from '@hcworkspace/hcui/takeoff/summary/data-access';
 import { TranslocoService } from '@jsverse/transloco';
 import { filter, map, startWith, switchMap, take, withLatestFrom } from 'rxjs/operators';
@@ -101,6 +102,7 @@ export class SummaryGridComponent implements OnInit {
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
   @ViewChild('notificationsTemplate', { static: true }) notificationsTemplate: TemplateRef<any>;
   @ViewChild('notificationsFilterApplied', { static: true }) notificationsFilterApplied: TemplateRef<any>;
+  @ViewChild('downloadBomTemplate', { static: true }) downloadBomTemplate: TemplateRef<void>;
 
   private readonly featureFlagsApi = inject(FeatureFlagsApi);
   private readonly distributorManagementApi = inject(DistributorManagementApi);
@@ -109,6 +111,9 @@ export class SummaryGridComponent implements OnInit {
   );
   private readonly isDesignationsEditPriceLaborEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
     FeatureFlags.TruEst_Designations_EditPriceLabor
+  );
+  private readonly isDxLoaderReplacementEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_DxLoaderReplacement
   );
 
   gridOptions: MEPGridOptions;
@@ -164,6 +169,7 @@ export class SummaryGridComponent implements OnInit {
     : [Catalog.Custom, Catalog.BuildingData, Catalog.ItemLibrary, Catalog.Luckins, Catalog.LuckinsIGH];
 
   private contentViewType: string;
+  private activeGroupKeys = signal<string[]>([]);
 
   constructor(
     private stateService: StateService,
@@ -178,7 +184,7 @@ export class SummaryGridComponent implements OnInit {
     private toastService: MepToastService,
     private cd: ChangeDetectorRef,
     private notificationService: NotificationService,
-    private manufacturerPriceUpdateFacade: ManufacturerPriceUpdateFacade,
+    private pricingUpdateFacade: PricingUpdateFacade,
     private readonly dialogService: MepDialogService,
     private readonly userSettingsApi: UserSettingsApi
   ) {
@@ -218,8 +224,10 @@ export class SummaryGridComponent implements OnInit {
       .subscribe(([selectedEstimateId, sessionToken]) => {
         this.requestOptions.estimateId = selectedEstimateId;
         this.requestOptions.authorizationToken = sessionToken.accessToken;
-        const dataSourceConfig = this.estimateLineItemSummaryService.getDataSourceConfiguration(this.requestOptions);
-        this.gridOptions.dataSource = dataSourceConfig.dataSource;
+
+        this.gridOptions.dataSource = this.isDxLoaderReplacementEnabled()
+            ? this.estimateLineItemSummaryService.getSummaryDataSource(selectedEstimateId, this.activeGroupKeys)
+            : this.estimateLineItemSummaryService.getDataSourceConfiguration(this.requestOptions).dataSource;
       });
 
     this.summaryFacade.priceUpdateEstimateLineItems$
@@ -262,7 +270,7 @@ export class SummaryGridComponent implements OnInit {
       this.workBreakdownTrees = wbsTreeList;
     });
 
-    this.manufacturerPriceUpdateFacade.pricingUpdateStatus$
+    this.pricingUpdateFacade.pricingUpdateStatus$
       .pipe(
         filter((status) => status?.progress == 100),
         takeUntilDestroyed(this.destroyRef)
@@ -299,11 +307,11 @@ export class SummaryGridComponent implements OnInit {
     }
   };
 
-  private downloadBom() {
+  protected downloadBom() {
     this.exportDataGrid(this.selectedRows$.value.length > 0);
   }
 
-  exportDataGrid(areSelectedRows: boolean) {
+  private exportDataGrid(areSelectedRows: boolean) {
     /*https://jira.trimble.tools/browse/HON-23579 workaround to solve the issue.
     Temporarily disabling remoteOperations for filtering.*/
     (this.mepGrid.dxGrid.remoteOperations as any).filtering = !areSelectedRows;
@@ -437,7 +445,8 @@ export class SummaryGridComponent implements OnInit {
       event.column.allowEditing &&
       event.data.isDesignation &&
       event.column.dataField !== 'supplier' &&
-      ((event.column.dataField !== 'netPrice' && event.column.dataField !== 'labor') || !this.isEditableDesignation(event.data))
+      ((event.column.dataField !== 'netPrice' && event.column.dataField !== 'labor') ||
+        !this.isEditableDesignation(event.data))
     ) {
       event.cellElement.classList.add('read-only-cell');
     }
@@ -577,15 +586,56 @@ export class SummaryGridComponent implements OnInit {
   }
 
   private customLoad(gridStoreKey: string): any {
-    return this.userSettingsApi.userSettings()?.[gridStoreKey];
+    const globalSettings = this.userSettingsApi.userSettings()?.[gridStoreKey];
+    if (!globalSettings?.columns || !this.estimate?.id) {
+      return globalSettings;
+    }
+
+    // Read per-estimate grouping stored inside the global settings
+    const estimateGrouping: Record<string, number> | undefined =
+      globalSettings.estimateGroupings?.[this.estimate.id];
+
+    if (estimateGrouping) {
+      const columns = globalSettings.columns.map((col) => {
+        const groupIndex = estimateGrouping[col.dataField];
+        return groupIndex !== undefined ? { ...col, groupIndex } : col;
+      });
+      return { ...globalSettings, columns };
+    }
+
+    return globalSettings;
   }
 
   private customSave(state: any, gridStoreKey: string) {
-    // Store only column settings and exclude estimate-specific data
+    // Extract per-estimate grouping from column state
+    const grouping: Record<string, number> = {};
+    let hasGrouping = false;
+    state.columns?.forEach((col) => {
+      if (col.dataField && col.groupIndex >= 0) {
+        grouping[col.dataField] = col.groupIndex;
+        hasGrouping = true;
+      }
+    });
+
+    // Strip groupIndex from columns settings are shared across estimates
+    const columns = state.columns?.map(({ groupIndex, ...rest }) => rest);
+
+    // Preserve per-estimate groupings from other estimates
+    const existingSettings = this.userSettingsApi.userSettings()?.[gridStoreKey];
+    const estimateGroupings = { ...(existingSettings?.estimateGroupings || {}) };
+    if (this.estimate?.id) {
+      if (hasGrouping) {
+        estimateGroupings[this.estimate.id] = grouping;
+      } else {
+        delete estimateGroupings[this.estimate.id];
+      }
+    }
+
     const settingsToStore = {
-      columns: state.columns, // Stores visibility, width and order
+      columns,
       filterValues: state.filterValues,
       filterPanel: state.filterPanel,
+      estimateGroupings: Object.keys(estimateGroupings).length > 0 ? estimateGroupings : undefined,
     };
     this.userSettingsApi.updateUserSettings(gridStoreKey, settingsToStore);
   }
@@ -601,6 +651,8 @@ export class SummaryGridComponent implements OnInit {
       sorting: true,
       summary: true,
     };
+    this.gridOptions.showContextMenu = true;
+    this.gridOptions.showSortMenuItems = true;
 
     // Add state storing configuration to persist column settings
 
@@ -648,14 +700,10 @@ export class SummaryGridComponent implements OnInit {
     this.gridOptions.toolbarOptions.showColumnGrouping = true;
     this.gridOptions.toolbarOptions.items = [
       {
-        ...defaultCustomButtonToolbarItem,
+        ...defaultCustomHtmlToolbarItem,
         id: 'summary-download-bom',
         dataProductId: 'downloadBomButton',
-        itemClicked: () => {
-          this.downloadBom();
-        },
-        iconOnly: true,
-        templateCssClass: 'ticons ticons-file_download',
+        htmlTemplateRef: this.downloadBomTemplate,
         tooltipText: this.translocoService.translate('summary.footer.downloadBom'),
       },
       {
@@ -755,13 +803,9 @@ export class SummaryGridComponent implements OnInit {
 
     const items = <PricingItem[]>(
       this.filterSupplierPricingItems(this.selectedRows$.value).map(this.mapDistributorPricingItem.bind(this))
-    )
-
-    this.stateService.publishItemsForDistributorPricing(
-      this.applicationId,
-      this.estimate?.id,
-      items
     );
+
+    this.stateService.publishItemsForDistributorPricing(this.applicationId, this.estimate?.id, items);
 
     this.stateService.isPublishItemsForDistributorPricingSuccess$.pipe(take(1)).subscribe(() => {
       this.router.navigate(['/summary/pricing']);
@@ -899,6 +943,7 @@ export class SummaryGridComponent implements OnInit {
   }
 
   private onGroupingSelectionChanged(groupKeys: string[]) {
+    this.activeGroupKeys.set([...groupKeys]);
     this.requestOptions.groupKeys = [...groupKeys];
   }
 
@@ -942,9 +987,10 @@ export class SummaryGridComponent implements OnInit {
 
   private isUnsupportedItemForSupplierPricing(item: EstimateLineItem): boolean {
     if (this.isSupplierPricingEnabled()) {
-
-      return this.unsupportedSupplierPricingCatalogs.includes(item.catalog) ||
-        (item.catalog === Catalog.ItemLibrary && !this.checkPriceCode(item));
+      return (
+        this.unsupportedSupplierPricingCatalogs.includes(item.catalog) ||
+        (item.catalog === Catalog.ItemLibrary && !this.checkPriceCode(item))
+      );
     } else {
       const unsupportedSupplierPricingCatalogs: Catalog[] = this.unsupportedSupplierPricingCatalogs.filter(
         (catalog) => catalog !== Catalog.ItemLibrary

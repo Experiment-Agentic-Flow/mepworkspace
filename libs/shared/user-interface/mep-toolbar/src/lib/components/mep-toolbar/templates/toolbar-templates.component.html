@@ -302,14 +302,23 @@
   @if (action.useSignals ? action.tooltip() : action.tooltipText || !!(action.tooltipText$ | async)) {
     <dx-tooltip
       id="tooltip_{{ action.id }}"
-      [target]="tooltipTarget"
+      [target]="resolveTooltipTarget(action, tooltipTarget)"
       showEvent="dxhoverstart"
       hideEvent="dxhoverend"
       (onShowing)="onShowing($event)"
     >
-      <span>{{ action.useSignals ? action.tooltip() : action.tooltipText || (action.tooltipText$ | async) }}</span>
+      @let tooltipText = action.useSignals ? action.tooltip() : action.tooltipText || (action.tooltipText$ | async);
+      <span class="tooltip-text">
+        @for (line of getTooltipLines(tooltipText); track $index) {
+          {{ line }}@if (!$last) {<br>}
+        }
+      </span>
       <div *dxTemplate="let data of 'content'">
-        <span>{{ action.useSignals ? action.tooltip() : action.tooltipText || (action.tooltipText$ | async) }}</span>
+        <span class="tooltip-text">
+          @for (line of getTooltipLines(tooltipText); track $index) {
+            {{ line }}@if (!$last) {<br>}
+          }
+        </span>
       </div>
     </dx-tooltip>
   }
@@ -318,7 +327,7 @@
 <ng-template #tooltipDefaultContent let-tooltipTarget="target" let-action="action">
   <dx-tooltip
     id="tooltip_{{ action.id }}"
-    [target]="tooltipTarget"
+    [target]="resolveTooltipTarget(action, tooltipTarget)"
     showEvent="dxhoverstart"
     hideEvent="dxhoverend"
     (onShowing)="onShowing($event)"

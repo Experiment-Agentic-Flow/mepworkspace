@@ -1,8 +1,3 @@
-.resizable {
-  resize: vertical;
-  overflow: hidden;
-}
-
 .section-header {
   margin: 16px 16px 0px 16px;
 }
@@ -14,13 +9,8 @@
   cursor: default;
 }
 
-.card-border {
-  border: 1px solid #d8d8d8;
-}
-
 .parent-style {
   max-width: none !important;
-  //border-left: 5px solid #009ad9;
 }
 
 .table-style {
@@ -49,26 +39,6 @@ tbody tr {
   table-layout: fixed; /* even columns width, fix width of table too*/
 }
 
-/* Animation for drag and drop */
-.cdk-drag-preview {
-  box-sizing: border-box;
-  border-radius: 4px;
-  box-shadow: 0 5px 5px -3px rgba(0, 0, 0, 0.2), 0 8px 10px 1px rgba(0, 0, 0, 0.14), 0 3px 14px 2px rgba(0, 0, 0, 0.12);
-  display: inline-table;
-}
-
-.cdk-drag-placeholder {
-  opacity: 0;
-}
-
-.cdk-drag-animating {
-  transition: transform 250ms cubic-bezier(0, 0, 0.2, 1);
-}
-
-.cdk-drop-list-dragging {
-  transition: transform 250ms cubic-bezier(0, 0, 0.2, 1);
-}
-
 .more-menu {
   outline: none !important;
   line-height: normal;
@@ -81,71 +51,9 @@ tbody tr {
   vertical-align: middle;
 }
 
-.empty-mat-icon {
-  margin-right: 5px;
-  width: 120px !important;
-  height: 100px !important;
-  vertical-align: middle;
-}
-
-.empty-message {
-  vertical-align: middle;
-  border-bottom: 0px;
-  border-top: 0px;
-  padding-right: 161px;
-}
-
-.empty-icon {
-  vertical-align: middle;
-  border-bottom: 0px;
-  border-top: 0px;
-  text-align: end;
-  width: 35%;
-}
-
-.empty-table-title {
-  font-family: 'Open Sans', sans-serif;
-  font-size: 20px;
-  color: #9b9b9b;
-  line-height: 27px;
-  display: flex;
-  align-items: center;
-}
-
-.section-message {
-  font-family: 'Open Sans', sans-serif;
-  font-size: 12px;
-  color: #9b9b9b;
-  line-height: 17px;
-  font-weight: 300;
-}
-
-.empty-text-width{
-  width: 266px;
-  padding-bottom: 150px;
-}
-
 .overflowCss {
   overflow-y: auto;
   overflow-x: hidden;
-}
-
-
-.button-container {
-  display: inline-block;
-}
-
-.toolbar-button {
-  position: relative;
-  top: 5px;
-  width: 32px;
-  height: 32px;
-  display: inline-block;
-  margin-right: 16px;
-}
-
-.button-wrapper {
-  display: inline-block;
 }
 
 .text-input-wrapper {

@@ -14,9 +14,7 @@
             <!-- [disabled]="databaseNameLogic.hasError || ! databaseNameLogic.hasValue"          -->
             <twineworkspace-table [id]="'table-' + table.id"
               [isDisableButton]="disableCreateButton"
-              [emptyStateData]="emptyStateData"
               [tableTitle]="table.title"
-              [tableType]="table.tableType"
               [columnInfos]="table.columnInfos"
               [rowCollection]="table.items"
               [textInputFieldNames]="table.textInputFieldNames"

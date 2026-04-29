@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
-import { FolderResponse, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { FolderResponse, Project } from '@hcworkspace/shared/platform/projects/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -103,7 +103,7 @@ describe('ProjectFilesFacade', () => {
       const folderName = 'test-folder-name';
       const projectId = 'test-project-id';
       const parentId = 'test-root-id';
-      projectsFacade.selectedProject$ = of({ id: projectId, rootId: parentId } as ProjectResponse);
+      projectsFacade.selectedProject$ = of({ id: projectId, rootId: parentId } as Project);
       jest
         .spyOn(projectFilesService, 'getOrCreateFolder')
         .mockResolvedValue(Promise.resolve({ id: 'test-folder-id' } as FolderResponse));
@@ -125,7 +125,7 @@ describe('ProjectFilesFacade', () => {
       const folderName = 'test-folder-name';
       const projectId = 'test-project-id';
       const parentId = 'test-root-id';
-      projectsFacade.selectedProject$ = of({ id: projectId, rootId: parentId } as ProjectResponse);
+      projectsFacade.selectedProject$ = of({ id: projectId, rootId: parentId } as Project);
       jest.spyOn(projectFilesService, 'getOrCreateFolder').mockRejectedValue(Promise.reject('test-error'));
       jest.spyOn(projectFilesService, 'uploadFileToConnect').mockResolvedValue(Promise.resolve('test-upload-id'));
       jest
@@ -146,7 +146,7 @@ describe('ProjectFilesFacade', () => {
       const folderName = 'test-folder-name';
       const projectId = 'test-project-id';
       const parentId = 'test-root-id';
-      projectsFacade.selectedProject$ = of({ id: projectId, rootId: parentId } as ProjectResponse);
+      projectsFacade.selectedProject$ = of({ id: projectId, rootId: parentId } as Project);
 
       jest
         .spyOn(projectFilesService, 'getOrCreateFolder')
@@ -165,7 +165,7 @@ describe('ProjectFilesFacade', () => {
       const projectId = 'test-project-id';
       const parentId = 'test-root-id';
 
-      projectsFacade.selectedProject$ = of({ id: projectId, rootId: parentId } as ProjectResponse);
+      projectsFacade.selectedProject$ = of({ id: projectId, rootId: parentId } as Project);
 
       jest.spyOn(projectFilesService, 'getOrCreateFolder').mockRejectedValue(Promise.reject('test-error'));
 

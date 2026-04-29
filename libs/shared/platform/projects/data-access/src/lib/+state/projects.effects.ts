@@ -3,6 +3,7 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import {
   NO_ACCESS,
   NO_PROJECT,
+  Project,
   ProjectResponse,
   UserDetailsResponse,
 } from '@hcworkspace/shared/platform/projects/model';
@@ -40,16 +41,18 @@ export class ProjectsEffects implements OnInitEffects {
           this.projectsService.getCurrentUserRoleForAllProjects(),
         ]).pipe(
           withLatestFrom(this.projectsFacade.allUserProjects$),
-          map(([[projects, roles], existingProjects]) => {
-            projects.forEach((project) => {
-              const role = roles.find((r) => r.id === project.id);
-              project.currentUserRole = role?.role;
+          map(([[projectsResponse, roles], existingProjects]) => {
+            const projects: Project[] = projectsResponse.map((projectResponse) => {
+              const role = roles.find((r) => r.id === projectResponse.id);
 
-              if (!project.license) {
+              const project: Project = { ...projectResponse, currentUserRole: role?.role };
+
+              if (!projectResponse.license) {
                 // if we did not load licenses, use existing license info
-                const existingProject = existingProjects.find((p) => p.id === project.id);
+                const existingProject = existingProjects.find((p) => p.id === projectResponse.id);
                 project.license = existingProject?.license;
               }
+              return project;
             });
 
             return ProjectsActions.loadProjectsSuccess({ projects });
@@ -81,12 +84,15 @@ export class ProjectsEffects implements OnInitEffects {
         return this.projectsService.getFullyLoadedProjects().pipe(
           withLatestFrom(this.projectsFacade.allUserProjects$),
           map(([fullyLoadedProjects, existingProjects]) => {
-            fullyLoadedProjects.forEach((project) => {
-              const existingProject = existingProjects.find((r) => r.id === project.id);
-              project.currentUserRole = existingProject?.currentUserRole;
+            const projects: Project[] = fullyLoadedProjects.map((projectResponse) => {
+              const existingProject = existingProjects.find((p) => p.id === projectResponse.id);
+
+              const project: Project = { ...projectResponse, currentUserRole: existingProject?.currentUserRole };
+
+              return project;
             });
 
-            return ProjectsActions.loadFullyLoadedProjectsSuccess({ projects: fullyLoadedProjects });
+            return ProjectsActions.loadFullyLoadedProjectsSuccess({ projects });
           }),
           catchError((error) => {
             return of(ProjectsActions.loadFullyLoadedProjectsFailure({ error }));
@@ -158,8 +164,9 @@ export class ProjectsEffects implements OnInitEffects {
       ofType(ProjectsActions.createProject),
       concatMap((action) => {
         return this.projectsService.createProject(action.payload.project).pipe(
-          concatMap((project: ProjectResponse) => {
-            project.currentUserRole = 'ADMIN';
+          concatMap((projectResponse: ProjectResponse) => {
+            const project: Project = { ...projectResponse, currentUserRole: 'ADMIN' };
+
             if (!action.payload.usersToAdd || action.payload.usersToAdd.length < 1) {
               return of(ProjectsActions.createProjectSuccess(project));
             } else {
@@ -206,9 +213,8 @@ export class ProjectsEffects implements OnInitEffects {
         const usersToRemove = action.payload.usersToRemove;
 
         return this.projectsService.editProject(action.payload.project).pipe(
-          concatMap((project: ProjectResponse) => {
-            //Set the current user role as this isnt returned in the project response.
-            project.currentUserRole = action.payload.currentUserRole;
+          concatMap((projectResponse: ProjectResponse) => {
+            const project: Project = { ...projectResponse, currentUserRole: action.payload.currentUserRole };
 
             if (usersToAdd.length === 0 && usersToRemove.length === 0) {
               return of(ProjectsActions.editProjectSuccess(project));
@@ -289,17 +295,39 @@ export class ProjectsEffects implements OnInitEffects {
     this.actions$.pipe(
       ofType(ProjectsActions.getProject),
       switchMap((action) => {
-        return this.projectsService.getProject(action.projectId).pipe(
-          map((project) => {
+        const existingProject = this.projectsFacade.allUserProjects().find((p) => p.id === action.projectId);
+
+        if (existingProject) {
+          return of(ProjectsActions.getProjectSuccess({ project: existingProject }));
+        }
+
+        return forkJoin([
+          this.projectsService.getProject(action.projectId).pipe(
+            catchError((error) => {
+              if (error.error.errorcode === 'USER_NOT_IN_PROJECT') {
+                return of(ProjectsActions.setProjectWithoutAccess(action.projectId));
+              }
+              if (error.error.errorcode === 'PROJECT_DELETED') {
+                return of(ProjectsActions.handleDeletedProject(action.projectId));
+              }
+              return of(ProjectsActions.getProjectFailure({ errorMessage: error, projectId: action.projectId }));
+            })
+          ),
+          this.projectsService.getCurrentUserRoleForAllProjects(),
+        ]).pipe(
+          map(([projectResponseOrAction, roles]) => {
+            // if the first call returned an action, return it instead of mapping the response
+            if ('type' in projectResponseOrAction) {
+              // action
+              return projectResponseOrAction;
+            }
+
+            const role = roles.find((r) => r.id === projectResponseOrAction.id);
+            const project: Project = { ...projectResponseOrAction, currentUserRole: role?.role };
+
             return ProjectsActions.getProjectSuccess({ project });
           }),
           catchError((error) => {
-            if (error.error.errorcode === 'USER_NOT_IN_PROJECT') {
-              return of(ProjectsActions.setProjectWithoutAccess(action.projectId));
-            }
-            if (error.error.errorcode === 'PROJECT_DELETED') {
-              return of(ProjectsActions.handleDeletedProject(action.projectId));
-            }
             return of(ProjectsActions.getProjectFailure({ errorMessage: error, projectId: action.projectId }));
           })
         );

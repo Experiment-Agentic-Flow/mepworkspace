@@ -29,6 +29,7 @@ For information on how to create workflow extractions, see:
 - User stories: `[FEATURE]_USER_STORIES.md`
 
 Examples:
+
 - `BOM_WORKFLOW_EXTRACTION.md`
 - `ASSEMBLY_CREATION_WORKFLOW_EXTRACTION.md`
 - `WORK_PACKAGE_MANAGEMENT_WORKFLOW_EXTRACTION.md`

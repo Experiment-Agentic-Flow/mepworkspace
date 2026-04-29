@@ -7,16 +7,6 @@
         <modus-wc-icon name="account_tree" decorative size="sm"></modus-wc-icon>
         <span>Assembly Manager</span>
       </div>
-      <modus-wc-button
-        variant="borderless"
-        color="tertiary"
-        size="sm"
-        shape="square"
-        aria-label="Close panel"
-        title="Close panel"
-        (buttonClick)="close()">
-        <modus-wc-icon name="close" size="sm"></modus-wc-icon>
-      </modus-wc-button>
     </div>
 
     <!-- Tab Navigation -->
@@ -25,7 +15,8 @@
       size="sm"
       [activeTabIndex]="activeTabIndex()"
       [tabs]="tabConfig()"
-      (tabChange)="onTabChange($event)">
+      (tabChange)="onTabChange($event)"
+    >
       <!-- Tab 0: Assemblies List -->
       <div slot="tab-0" class="panel-content">
         <div class="assembly-list-tab">
@@ -38,11 +29,7 @@
           } @else {
             <!-- Show All Button -->
             <div class="list-actions">
-              <modus-wc-button 
-                variant="outlined" 
-                color="secondary" 
-                size="sm"
-                (buttonClick)="onShowAll()">
+              <modus-wc-button variant="outlined" color="secondary" size="sm" (buttonClick)="onShowAll()">
                 <modus-wc-icon name="visibility" decorative size="sm" class="icon-gap-sm"></modus-wc-icon>
                 Show All
               </modus-wc-button>
@@ -51,25 +38,20 @@
             <!-- Assembly List -->
             <div class="assembly-list">
               @for (assembly of allAssemblies(); track assembly.id) {
-                <div 
+                <div
                   class="assembly-item"
                   [class.active]="activeAssembly()?.id === assembly.id"
-                  (click)="onAssemblyClick(assembly)">
-                  
+                  (click)="onAssemblyClick(assembly)"
+                >
                   <!-- Color indicator -->
-                  <div 
-                    class="color-indicator"
-                    [style.background-color]="assembly.assemblyColor || '#6a6e79'">
-                  </div>
+                  <div class="color-indicator" [style.background-color]="assembly.assemblyColor || '#6a6e79'"></div>
 
                   <!-- Assembly info -->
                   <div class="assembly-info">
                     <div class="assembly-name">{{ assembly.name }}</div>
                     <div class="assembly-meta">
                       <span class="part-count">{{ assembly.itemIds?.length || 0 }} parts</span>
-                      <modus-wc-badge 
-                        [color]="getAssemblyStatusBadgeColor(assembly)" 
-                        size="sm">
+                      <modus-wc-badge [color]="getAssemblyStatusBadgeColor(assembly)" size="sm">
                         {{ getAssemblyStatusLabel(assembly) }}
                       </modus-wc-badge>
                     </div>
@@ -84,7 +66,8 @@
                       shape="square"
                       aria-label="Highlight assembly"
                       title="Highlight assembly"
-                      (buttonClick)="onAssemblyHighlight(assembly); $event.stopPropagation()">
+                      (buttonClick)="onAssemblyHighlight(assembly); $event.stopPropagation()"
+                    >
                       <modus-wc-icon name="highlight" size="sm"></modus-wc-icon>
                     </modus-wc-button>
                     <modus-wc-button
@@ -94,7 +77,8 @@
                       shape="square"
                       aria-label="Isolate assembly"
                       title="Isolate assembly"
-                      (buttonClick)="onAssemblyIsolate(assembly); $event.stopPropagation()">
+                      (buttonClick)="onAssemblyIsolate(assembly); $event.stopPropagation()"
+                    >
                       <modus-wc-icon name="filter_center_focus" size="sm"></modus-wc-icon>
                     </modus-wc-button>
                   </div>
@@ -133,14 +117,14 @@
                   @if (currentPreview()?.estimatedWeight) {
                     <div class="stat">
                       <span class="stat-label">Est. Weight</span>
-                      <span class="stat-value">{{ currentPreview()?.estimatedWeight | number:'1.1-1' }} kg</span>
+                      <span class="stat-value">{{ currentPreview()?.estimatedWeight | number: '1.1-1' }} kg</span>
                     </div>
                   }
                   @if (currentPreview()?.dimensions) {
                     <div class="stat">
                       <span class="stat-label">Dimensions</span>
                       <span class="stat-value">
-                        {{ formatDimension(currentPreview()!.dimensions.max.x - currentPreview()!.dimensions.min.x) }} × 
+                        {{ formatDimension(currentPreview()!.dimensions.max.x - currentPreview()!.dimensions.min.x) }} ×
                         {{ formatDimension(currentPreview()!.dimensions.max.y - currentPreview()!.dimensions.min.y) }}
                       </span>
                     </div>
@@ -163,7 +147,8 @@
                       debounce-ms="0"
                       [items]="autocompleteItems()"
                       (inputChange)="onPrefixInputChange($event)"
-                      (itemSelect)="onPrefixItemSelect($event)">
+                      (itemSelect)="onPrefixItemSelect($event)"
+                    >
                     </modus-wc-autocomplete>
                   </div>
 
@@ -173,17 +158,15 @@
                       [value]="numberSuffix()"
                       placeholder="001"
                       size="md"
-                      (inputChange)="onNumberChange($event)">
+                      (inputChange)="onNumberChange($event)"
+                    >
                     </modus-wc-text-input>
                   </div>
                 </div>
                 <!-- Preview of full name -->
                 @if (prefix() && numberSuffix()) {
                   <div class="name-preview">
-                    <modus-wc-chip
-                      [label]="assemblyName()"
-                      variant="outlined"
-                      size="sm">
+                    <modus-wc-chip [label]="assemblyName()" variant="outlined" size="sm">
                       <modus-wc-icon name="label" decorative size="xs"></modus-wc-icon>
                     </modus-wc-chip>
                   </div>
@@ -200,7 +183,8 @@
                       [variant]="selectedDomain() === option.value ? 'filled' : 'outlined'"
                       [color]="selectedDomain() === option.value ? 'primary' : 'tertiary'"
                       size="sm"
-                      (buttonClick)="selectedDomain.set(option.value)">
+                      (buttonClick)="selectedDomain.set(option.value)"
+                    >
                       {{ option.label }}
                     </modus-wc-button>
                   }
@@ -210,17 +194,15 @@
 
             <!-- Action buttons -->
             <div class="form-actions">
-              <modus-wc-button 
-                variant="outlined" 
-                color="secondary"
-                (buttonClick)="cancelCreate()">
+              <modus-wc-button variant="outlined" color="secondary" (buttonClick)="cancelCreate()">
                 Cancel
               </modus-wc-button>
-              <modus-wc-button 
-                variant="filled" 
+              <modus-wc-button
+                variant="filled"
                 color="primary"
                 [disabled]="!assemblyName() || loading()"
-                (buttonClick)="createAssembly()">
+                (buttonClick)="createAssembly()"
+              >
                 @if (loading()) {
                   Creating...
                 } @else {
@@ -234,4 +216,3 @@
     </modus-wc-tabs>
   </div>
 }
-

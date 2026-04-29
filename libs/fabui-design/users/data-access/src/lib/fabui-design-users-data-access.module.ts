@@ -12,21 +12,18 @@ import { UsersDataAccessConfig } from './config/users.config';
 @NgModule({
   imports: [
     CommonModule,
-    StoreModule.forFeature(
-      fromUsers.USERS_FEATURE_KEY,
-      fromUsers.usersReducer
-    ),
+    StoreModule.forFeature(fromUsers.USERS_FEATURE_KEY, fromUsers.usersReducer),
     EffectsModule.forFeature([UsersEffects]),
     BrowserModule,
-    HttpClientModule
+    HttpClientModule,
   ],
   providers: [UsersFacade],
 })
 export class FabuiUsersDataAccessModule {
-    static forRoot(config: UsersDataAccessConfig): ModuleWithProviders<FabuiUsersDataAccessModule> {
-      return {
-        ngModule: FabuiUsersDataAccessModule,
-        providers: [{ provide: UsersDataAccessConfig, useValue: config }]
-      };
-    }
+  static forRoot(config: UsersDataAccessConfig): ModuleWithProviders<FabuiUsersDataAccessModule> {
+    return {
+      ngModule: FabuiUsersDataAccessModule,
+      providers: [{ provide: UsersDataAccessConfig, useValue: config }],
+    };
+  }
 }

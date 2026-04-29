@@ -38,43 +38,43 @@ modus-wc-select.project-select {
   border-radius: var(--fab-radius-md);
   cursor: pointer;
   transition: all var(--fab-motion-duration-panel, 200ms) var(--fab-motion-ease-standard, ease-out);
-  
+
   &:hover {
     border-color: var(--modus-wc-color-primary);
     background: var(--fab-color-surface-page);
   }
-  
+
   &:active {
     background: var(--fab-color-surface-secondary);
   }
-  
+
   .selected-project {
     flex: 1;
     overflow: hidden;
-    
+
     .project-info {
       &.loading {
         display: flex;
         align-items: center;
         gap: 0.5rem;
         color: var(--modus-wc-color-gray-6);
-        
+
         .spinning {
           animation: spin 1s linear infinite;
         }
-        
+
         span {
           font-size: 0.875rem;
         }
       }
-      
+
       &.placeholder {
         .project-name {
           color: var(--modus-wc-color-gray-5);
           font-weight: 500;
         }
       }
-      
+
       .project-name {
         font-size: 0.875rem;
         font-weight: 600;
@@ -84,7 +84,7 @@ modus-wc-select.project-select {
         text-overflow: ellipsis;
         line-height: 1.3;
       }
-      
+
       .project-meta {
         display: flex;
         align-items: center;
@@ -92,11 +92,11 @@ modus-wc-select.project-select {
         font-size: 0.75rem;
         color: var(--modus-wc-color-gray-6);
         margin-top: 0.25rem;
-        
+
         .meta-icon {
           font-size: 0.875rem;
         }
-        
+
         span {
           white-space: nowrap;
           overflow: hidden;
@@ -105,7 +105,7 @@ modus-wc-select.project-select {
       }
     }
   }
-  
+
   .dropdown-icon {
     font-size: 1.25rem;
     color: var(--modus-wc-color-gray-6);
@@ -128,7 +128,7 @@ modus-wc-select.project-select {
   max-height: 300px;
   overflow-y: auto;
   animation: dropdownFadeIn var(--fab-motion-duration-panel, 200ms) var(--fab-motion-ease-standard, ease-out);
-  
+
   .project-dropdown-item {
     display: flex;
     align-items: center;
@@ -137,28 +137,28 @@ modus-wc-select.project-select {
     cursor: pointer;
     transition: background var(--fab-motion-duration-fast, 150ms) var(--fab-motion-ease-standard, ease-out);
     border-bottom: 1px solid var(--fab-color-border-default);
-    
+
     &:last-child {
       border-bottom: none;
     }
-    
+
     &:hover {
       background: var(--fab-color-surface-page);
     }
-    
+
     &.selected {
       background: var(--modus-wc-color-primary-light, #eff6ff);
-      
+
       .project-item-name {
         color: var(--modus-wc-color-primary);
         font-weight: 600;
       }
     }
-    
+
     .project-item-content {
       flex: 1;
       overflow: hidden;
-      
+
       .project-item-name {
         font-size: 0.875rem;
         font-weight: 500;
@@ -168,7 +168,7 @@ modus-wc-select.project-select {
         text-overflow: ellipsis;
         line-height: 1.3;
       }
-      
+
       .project-item-meta {
         display: flex;
         align-items: center;
@@ -176,19 +176,19 @@ modus-wc-select.project-select {
         font-size: 0.75rem;
         color: var(--modus-wc-color-gray-6);
         margin-top: 0.25rem;
-        
+
         .meta-icon {
           font-size: 0.875rem;
           flex-shrink: 0;
         }
-        
+
         span {
           white-space: nowrap;
           overflow: hidden;
           text-overflow: ellipsis;
         }
       }
-      
+
       .project-item-description {
         font-size: 0.6875rem;
         color: var(--modus-wc-color-gray-5);
@@ -199,15 +199,15 @@ modus-wc-select.project-select {
         font-style: italic;
       }
     }
-    
+
     .check-icon {
       font-size: 1.125rem;
-        color: var(--modus-wc-color-primary);
+      color: var(--modus-wc-color-primary);
       margin-left: 0.5rem;
       flex-shrink: 0;
     }
   }
-  
+
   .project-dropdown-empty {
     display: flex;
     flex-direction: column;
@@ -217,13 +217,13 @@ modus-wc-select.project-select {
     padding: 2rem 1rem;
     text-align: center;
     color: var(--modus-wc-color-gray-5);
-    
+
     i {
       font-size: 2.5rem;
       color: var(--modus-wc-color-base-300);
       margin-bottom: 0.5rem;
     }
-    
+
     p {
       margin: 0;
       font-size: 0.875rem;
@@ -254,14 +254,14 @@ modus-wc-tabs.full-width-tabs,
 modus-wc-tabs {
   width: 100% !important;
   display: block !important;
-  
+
   /* TODO(modus-upstream): Need equal-width-tabs attribute or ::part(tablist)/::part(tab) on modus-wc-tabs */
   ::ng-deep {
     // Target tablist container - try all possible selectors
-    [role="tablist"],
-    nav[role="tablist"],
-    div[role="tablist"],
-    ul[role="tablist"],
+    [role='tablist'],
+    nav[role='tablist'],
+    div[role='tablist'],
+    ul[role='tablist'],
     .tabs-container,
     .modus-wc-tabs-container,
     .tabs,
@@ -272,16 +272,16 @@ modus-wc-tabs {
       flex-wrap: nowrap !important;
       gap: 0 !important; // No spacing between tabs
     }
-    
+
     // Target all possible tab selectors with flex to fill space
-    button[role="tab"],
-    [role="tab"],
+    button[role='tab'],
+    [role='tab'],
     .modus-tab,
     .tab,
     .tab-button,
     .tab-item,
-    li[role="tab"],
-    a[role="tab"],
+    li[role='tab'],
+    a[role='tab'],
     button.tab,
     div.tab {
       flex: 1 1 0% !important;
@@ -300,10 +300,16 @@ modus-wc-tabs {
   }
 }
 
-// Panel content area (scrollable)
+// Panel content area — flex column so tab components can fill the available
+// height and manage their own internal scrolling.  overflow-y: auto is kept
+// as a fallback for tabs that grow beyond the viewport (e.g. models list).
+// Tabs that need fixed footers (e.g. filters) use overflow: hidden on their
+// own :host to opt out of the parent scroll.
 .panel-content {
   flex: 1;
   min-height: 0;
+  display: flex;
+  flex-direction: column;
   overflow-y: auto;
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
@@ -327,7 +333,7 @@ modus-wc-tabs {
   position: sticky;
   top: 0;
   z-index: 1;
-  
+
   h4 {
     margin: 0;
     font-size: 0.875rem;
@@ -336,16 +342,16 @@ modus-wc-tabs {
     text-transform: uppercase;
     letter-spacing: 0.05em;
   }
-  
+
   .content-actions {
     display: flex;
     gap: 0.5rem;
     align-items: center;
-    
+
     // Icon-only action buttons use size="xs" attribute — no size token overrides needed
-    
+
     // Regular buttons (like Create) use normal Modus styling — no overrides needed
-    modus-wc-button:not([variant="icon"]):not([variant="borderless"]) {
+    modus-wc-button:not([variant='icon']):not([variant='borderless']) {
     }
   }
 }
@@ -366,18 +372,18 @@ modus-wc-tabs {
     gap: 0.5rem;
     padding: 0.75rem 1rem;
     border-bottom: 1px solid var(--fab-color-border-default);
-    
+
     modus-wc-text-input {
       flex: 1;
       width: 100%;
       min-width: 0;
     }
-    
+
     .modus-icons {
       font-size: 1.125rem;
       color: var(--modus-wc-color-gray-6);
     }
-    
+
     input {
       flex: 1;
       border: none;
@@ -385,13 +391,13 @@ modus-wc-tabs {
       font-size: 0.875rem;
       color: var(--fab-color-text-primary);
       background: transparent;
-      
+
       &::placeholder {
         color: var(--fab-color-text-tertiary);
       }
     }
   }
-  
+
   .model-item {
     display: flex;
     align-items: center;
@@ -399,39 +405,40 @@ modus-wc-tabs {
     padding: 0.75rem 1rem;
     border-bottom: 1px solid var(--fab-color-border-default);
     transition: background 0.2s ease;
-    
+
     &:hover {
       background: var(--fab-color-surface-secondary);
     }
-    
+
     &.loaded {
       .model-icon {
         color: var(--modus-wc-color-primary);
         background: var(--modus-wc-color-primary-light, #e6f2f9);
       }
     }
-    
+
     &.disabled {
       opacity: 0.5;
       pointer-events: none;
-      
+
       .model-icon {
         background: var(--fab-color-surface-secondary);
         color: #90939e;
       }
-      
-      .model-name, .model-meta {
+
+      .model-name,
+      .model-meta {
         color: #90939e;
       }
     }
-    
+
     .model-info {
       display: flex;
       align-items: center;
       gap: 0.75rem;
       flex: 1;
       min-width: 0;
-      
+
       .model-icon {
         display: flex;
         align-items: center;
@@ -443,21 +450,25 @@ modus-wc-tabs {
         color: var(--modus-wc-color-gray-6);
         flex-shrink: 0;
         overflow: hidden;
-        
+
         .modus-icons {
           font-size: 1.25rem;
         }
-        
+
         &.has-thumbnail {
           background: transparent;
           padding: 0;
         }
-        
+
         &.placeholder {
-        background: linear-gradient(135deg, var(--modus-wc-color-primary-light) 0%, var(--modus-wc-color-primary-lighter, #c7d2fe) 100%);
-        border: 1px solid var(--modus-wc-color-primary-border, #a5b4fc);
+          background: linear-gradient(
+            135deg,
+            var(--modus-wc-color-primary-light) 0%,
+            var(--modus-wc-color-primary-lighter, #c7d2fe) 100%
+          );
+          border: 1px solid var(--modus-wc-color-primary-border, #a5b4fc);
         }
-        
+
         .thumbnail-image {
           width: 100%;
           height: 100%;
@@ -465,14 +476,14 @@ modus-wc-tabs {
           border-radius: var(--fab-radius-md);
           border: 1px solid var(--fab-color-border-default);
         }
-        
+
         .thumbnail-placeholder {
           display: flex;
           align-items: center;
           justify-content: center;
           width: 100%;
           height: 100%;
-          
+
           .file-extension {
             font-size: 0.625rem;
             font-weight: 700;
@@ -482,11 +493,11 @@ modus-wc-tabs {
           }
         }
       }
-      
+
       .model-details {
         flex: 1;
         min-width: 0;
-        
+
         .model-name {
           font-size: 0.875rem;
           font-weight: 500;
@@ -495,7 +506,7 @@ modus-wc-tabs {
           overflow: hidden;
           text-overflow: ellipsis;
         }
-        
+
         .model-meta {
           font-size: 0.75rem;
           color: var(--fab-color-text-tertiary);
@@ -503,26 +514,26 @@ modus-wc-tabs {
         }
       }
     }
-    
+
     .model-actions {
       display: flex;
       gap: 0.25rem;
       flex-shrink: 0;
-      
+
       // Icon-only action buttons use size="xs" attribute — no size token overrides needed
-      
+
       .visibility-toggle {
         &.active {
           color: var(--modus-wc-color-primary);
-          
+
           &:hover {
             color: var(--modus-wc-color-primary-hover);
           }
         }
-        
+
         &:not(.active) {
           color: var(--modus-wc-color-gray-4);
-          
+
           &:hover {
             color: var(--modus-wc-color-gray-6);
           }
@@ -541,20 +552,20 @@ modus-wc-tabs {
   padding: 3rem 1rem;
   text-align: center;
   color: var(--modus-wc-color-gray-6);
-  
+
   .modus-icons {
     font-size: 3rem;
     color: var(--modus-wc-color-gray-4);
     margin-bottom: 1rem;
   }
-  
+
   p {
     margin: 0 0 0.5rem 0;
     font-size: 0.9375rem;
     font-weight: 500;
     color: var(--modus-wc-color-base-content, #474655);
   }
-  
+
   .hint {
     font-size: 0.8125rem;
     color: var(--fab-color-text-tertiary);
@@ -571,20 +582,20 @@ modus-wc-tabs {
   color: var(--modus-wc-color-gray-6);
   background: var(--fab-color-surface-primary);
   margin-top: 0.5rem;
-  
+
   .modus-icons {
     font-size: 2rem;
     color: var(--modus-wc-color-gray-4);
     margin-bottom: 0.75rem;
   }
-  
+
   p {
     margin: 0 0 0.375rem 0;
     font-size: 0.875rem;
     font-weight: 500;
     color: var(--modus-wc-color-base-content, #474655);
   }
-  
+
   .hint {
     font-size: 0.75rem;
     color: var(--fab-color-text-tertiary);
@@ -615,11 +626,11 @@ modus-wc-tabs {
   padding: 2rem 1rem;
   gap: 0.75rem;
   color: var(--fab-color-text-secondary);
-  
+
   i {
     font-size: 2rem;
   }
-  
+
   p {
     font-size: 0.875rem;
     margin: 0;
@@ -631,32 +642,14 @@ modus-wc-tabs {
   animation: spin 1s linear infinite;
 }
 
-// Simple CSS spinner for loading states
-.spinner-icon {
-  width: 16px;
-  height: 16px;
-  border: 2px solid var(--modus-wc-color-base-300);
-  border-top-color: var(--modus-wc-color-primary);
-  border-radius: 50%;
-  animation: spin 0.8s linear infinite;
-  display: inline-block;
-  flex-shrink: 0;
-  
-  &.spinner-large {
-    width: 32px;
-    height: 32px;
-    border-width: 3px;
-  }
-}
-
 // Convert button styling
 .convert-btn {
   color: var(--modus-wc-color-primary) !important;
-  
+
   &:hover:not(:disabled) {
     background-color: rgba(0, 99, 163, 0.1);
   }
-  
+
   &:disabled {
     opacity: 0.6;
     cursor: not-allowed;
@@ -674,7 +667,7 @@ modus-wc-tabs {
   color: var(--modus-wc-color-base-content);
   border-radius: 3px;
   vertical-align: middle;
-  
+
   &.unsupported {
     background-color: var(--modus-wc-color-base-300);
     color: var(--modus-wc-color-gray-6);
@@ -921,12 +914,12 @@ modus-wc-tabs {
   margin-bottom: 16px;
   border: 1px solid var(--fab-color-border-default);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
-  
+
   .summary-item {
     display: flex;
     flex-direction: column;
     gap: 6px;
-    
+
     .summary-label {
       font-size: 11px;
       color: var(--modus-wc-color-gray-6);
@@ -934,7 +927,7 @@ modus-wc-tabs {
       letter-spacing: 0.5px;
       font-weight: 600;
     }
-    
+
     .summary-value {
       font-size: 24px;
       font-weight: 700;
@@ -952,22 +945,22 @@ modus-wc-tabs {
   border: 1px solid var(--fab-color-border-default);
   background: var(--fab-color-surface-primary);
   box-shadow: var(--fab-shadow-card);
-  
+
   // Custom scrollbar styling
   &::-webkit-scrollbar {
     width: 8px;
     height: 8px;
   }
-  
+
   &::-webkit-scrollbar-track {
     background: var(--fab-color-surface-page);
     border-radius: var(--fab-radius-sm);
   }
-  
+
   &::-webkit-scrollbar-thumb {
     background: var(--modus-wc-color-base-300);
     border-radius: var(--fab-radius-sm);
-    
+
     &:hover {
       background: var(--modus-wc-color-gray-5);
     }
@@ -980,14 +973,14 @@ modus-wc-tabs {
   border-spacing: 0;
   background: var(--fab-color-surface-primary);
   font-size: 13px;
-  
+
   thead {
     background: linear-gradient(to bottom, var(--modus-wc-color-base-page) 0%, var(--modus-wc-color-base-200) 100%);
     position: sticky;
     top: 0;
     z-index: 10;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-    
+
     th {
       padding: 12px 16px;
       text-align: left;
@@ -999,17 +992,17 @@ modus-wc-tabs {
       border-bottom: 2px solid var(--modus-wc-color-base-300);
       white-space: nowrap;
       position: relative;
-      
+
       &:first-child {
         padding-left: 20px;
         border-top-left-radius: 8px;
       }
-      
+
       &:last-child {
         padding-right: 20px;
         border-top-right-radius: 8px;
       }
-      
+
       &:not(:last-child)::after {
         content: '';
         position: absolute;
@@ -1021,53 +1014,53 @@ modus-wc-tabs {
       }
     }
   }
-  
+
   tbody {
     tr {
       border-bottom: 1px solid var(--fab-color-border-default);
       transition: all 0.15s ease;
       background: var(--fab-color-surface-primary);
-      
+
       &:hover {
         background-color: var(--fab-color-surface-page);
         box-shadow: 0 1px 3px rgba(0, 99, 163, 0.1);
       }
-      
+
       &:last-child {
         border-bottom: none;
       }
-      
+
       // Alternating row colors for better readability
       &:nth-child(even) {
         background-color: var(--fab-color-surface-secondary);
-        
+
         &:hover {
           background-color: var(--fab-color-surface-secondary);
         }
       }
     }
-    
+
     td {
       padding: 14px 16px;
       color: var(--modus-wc-color-base-content);
       vertical-align: middle;
       border-right: 1px solid var(--fab-color-border-default);
-      
+
       &:first-child {
         padding-left: 20px;
       }
-      
+
       &:last-child {
         padding-right: 20px;
         border-right: none;
       }
     }
   }
-  
+
   .part-number-cell {
     width: 120px;
     min-width: 120px;
-    
+
     .part-number-value {
       font-weight: 600;
       color: var(--modus-wc-color-primary);
@@ -1078,18 +1071,18 @@ modus-wc-tabs {
       border-radius: var(--fab-radius-sm);
       display: inline-block;
     }
-    
+
     .part-number-empty {
       color: var(--modus-wc-color-gray-5);
       font-style: italic;
       font-size: 12px;
     }
   }
-  
+
   .name-cell {
     max-width: 280px;
     min-width: 200px;
-    
+
     .part-name {
       font-weight: 500;
       color: var(--modus-wc-color-base-content);
@@ -1100,11 +1093,11 @@ modus-wc-tabs {
       line-height: 1.5;
     }
   }
-  
+
   .family-cell {
     max-width: 180px;
     min-width: 120px;
-    
+
     .family-name {
       font-weight: 500;
       color: var(--modus-wc-color-gray-7);
@@ -1121,12 +1114,12 @@ modus-wc-tabs {
       letter-spacing: 0.3px;
     }
   }
-  
+
   .dimensions-cell {
     width: 140px;
     min-width: 140px;
     text-align: left;
-    
+
     .dimensions-value {
       color: var(--modus-wc-color-base-content-secondary);
       font-family: 'SF Mono', 'Monaco', 'Courier New', monospace;
@@ -1137,18 +1130,18 @@ modus-wc-tabs {
       border-radius: var(--fab-radius-sm);
       display: inline-block;
     }
-    
+
     .dimensions-empty {
       color: var(--modus-wc-color-gray-5);
       font-style: italic;
       font-size: 12px;
     }
   }
-  
+
   .material-cell {
     max-width: 180px;
     min-width: 120px;
-    
+
     .material-value {
       color: var(--modus-wc-color-gray-7);
       overflow: hidden;
@@ -1157,7 +1150,7 @@ modus-wc-tabs {
       font-size: 12px;
       display: block;
     }
-    
+
     .material-empty {
       color: var(--modus-wc-color-gray-5);
       font-style: italic;
@@ -1166,11 +1159,52 @@ modus-wc-tabs {
   }
 }
 
+// Corsa classification confirmation modal
+.corsa-confirm-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.875rem;
+  padding: 0.25rem 0;
+
+  .corsa-confirm-icon {
+    color: var(--modus-wc-color-primary, #0063a3);
+    flex-shrink: 0;
+    margin-top: 0.125rem;
+  }
+
+  .corsa-confirm-text {
+    flex: 1;
+    min-width: 0;
+
+    p {
+      margin: 0 0 0.5rem 0;
+      font-size: 0.875rem;
+      line-height: 1.4;
+      color: var(--modus-wc-color-base-content, #474655);
+
+      &:last-child {
+        margin-bottom: 0;
+      }
+    }
+
+    .corsa-confirm-hint {
+      color: var(--modus-wc-color-gray-6, #6a6e79);
+      font-style: italic;
+    }
+  }
+}
+
+.corsa-confirm-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
 // Mobile responsive
 @media (max-width: 768px) {
   .content-header {
     padding: 0.75rem;
-    
+
     h4 {
       font-size: 0.8125rem;
     }

@@ -38,7 +38,7 @@ describe('EstimateGridComponent', () => {
       providers: [
         { provide: MepDialogService, useValue: dialogService },
         { provide: EstimatesFacade, useValue: estimatesFacade },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     });
   });
@@ -211,10 +211,12 @@ describe('EstimateGridComponent', () => {
   });
 
   describe('copyEstimateWithTakeoff', () => {
-    it('should call copyEstimateWithTakeoffEvent', () => {
+    it('should call copyEstimateWithTakeoffEvent with fresh estimate from grid datasource when available', () => {
       createComponent();
 
       const copyEstimateWithTakeoffEventSpy = jest.spyOn(component.copyEstimateWithTakeoffEvent, 'emit');
+      const selectedEstimate: Estimate = { id: '1', name: 'test estimate' } as Estimate;
+      const freshEstimate: Estimate = { id: '1', name: 'test estimate', updated: 'new data' } as any;
 
       component.gridOptions = { scrolling: {}, editing: {}, toolbarOptions: {}, paging: {} } as any;
       const simpleChanges: SimpleChanges = {
@@ -222,9 +224,49 @@ describe('EstimateGridComponent', () => {
       };
       component.ngOnChanges(simpleChanges);
 
+      // Mock the mepGrid with datasource that returns fresh data
+      const mockDataSource = {
+        items: jest.fn().mockReturnValue([freshEstimate]),
+      };
+      component.mepGrid = {
+        dxGrid: {
+          instance: {
+            getDataSource: jest.fn().mockReturnValue(mockDataSource),
+          },
+        },
+      } as any;
+
+      // Select an estimate
+      component.gridOptions.onSelectionChanged({ selectedRowsData: [selectedEstimate] } as any);
+
+      // Click copyEstimateWithTakeoff button (item 0)
       component.gridOptions.toolbarOptions.items[0].itemClicked({} as MEPToolbarItem);
 
-      expect(copyEstimateWithTakeoffEventSpy).toHaveBeenCalled();
+      expect(copyEstimateWithTakeoffEventSpy).toHaveBeenCalledWith(freshEstimate);
+    });
+
+    it('should call copyEstimateWithTakeoffEvent with selected estimate as fallback when grid datasource unavailable', () => {
+      createComponent();
+
+      const copyEstimateWithTakeoffEventSpy = jest.spyOn(component.copyEstimateWithTakeoffEvent, 'emit');
+      const estimate: Estimate = { id: '1', name: 'test estimate' } as Estimate;
+
+      component.gridOptions = { scrolling: {}, editing: {}, toolbarOptions: {}, paging: {} } as any;
+      const simpleChanges: SimpleChanges = {
+        gridOptions: new SimpleChange([], {}, false),
+      };
+      component.ngOnChanges(simpleChanges);
+
+      // No mepGrid mock - datasource will be undefined
+      // Select an estimate
+      component.gridOptions.onSelectionChanged({ selectedRowsData: [estimate] } as any);
+
+      // Click copyEstimateWithTakeoff button (item 0)
+      component.gridOptions.toolbarOptions.items[0].itemClicked({} as MEPToolbarItem);
+
+      expect(copyEstimateWithTakeoffEventSpy).toHaveBeenCalledWith(
+        expect.objectContaining({ id: '1', name: 'test estimate' })
+      );
     });
   });
 
@@ -333,6 +375,42 @@ describe('EstimateGridComponent', () => {
   });
 
   describe('onSelectionChanged', () => {
+    it('should update selectedRowsBehavior with selected rows data', () => {
+      createComponent();
+
+      const estimate: Estimate = { id: '1', name: 'test estimate' } as Estimate;
+
+      component.gridOptions = { scrolling: {}, editing: {}, toolbarOptions: {}, paging: {} } as any;
+      const simpleChanges: SimpleChanges = {
+        gridOptions: new SimpleChange([], {}, false),
+      };
+      component.ngOnChanges(simpleChanges);
+
+      // Trigger selection changed
+      component.gridOptions.onSelectionChanged({ selectedRowsData: [estimate] } as any);
+
+      // Verify that selectedRowsBehavior is updated with the passed data
+      const selectedEstimates = (component as any).selectedRowsBehavior.getValue();
+      expect(selectedEstimates[0]).toEqual(estimate);
+      expect(selectedEstimates[0].name).toBe('test estimate');
+    });
+
+    it('should fallback to empty array if no selectedRowsData provided', () => {
+      createComponent();
+      component.gridOptions = { scrolling: {}, editing: {}, toolbarOptions: {}, paging: {} } as any;
+      const simpleChanges: SimpleChanges = {
+        gridOptions: new SimpleChange([], {}, false),
+      };
+      component.ngOnChanges(simpleChanges);
+
+      // Trigger selection changed with no data
+      component.gridOptions.onSelectionChanged({} as any);
+
+      // Should fallback to empty array
+      const selectedEstimates = (component as any).selectedRowsBehavior.getValue();
+      expect(selectedEstimates).toEqual([]);
+    });
+
     it('should enable copy, edit and delete buttons if there is a selection', () => {
       createComponent();
 

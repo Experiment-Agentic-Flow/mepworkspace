@@ -194,6 +194,10 @@ $tb_button_text_primary_active_border_color: colors.$col_blue;
   }
 }
 
+button {
+  color: black;
+}
+
 //Theme button
 .theme-button {
   font-size: $tb_button_font_size;
@@ -504,4 +508,50 @@ $tb_button_text_primary_active_border_color: colors.$col_blue;
 
 .hide-button {
   display: none;
+}
+
+/* Download outlined icon button */
+.theme-download-outlined-button {
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  box-sizing: border-box;
+  background-color: transparent;
+  cursor: pointer;
+
+  // SVG icon from modus Download line
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath fill='%23474747' fill-opacity='0.8' d='M18 18.5H6c-.55 0-1 .45-1 1s.45 1 1 1h12c.55 0 1-.45 1-1s-.45-1-1-1m-6.71-2.71c.39.39 1.02.39 1.41 0l4.59-4.59c.63-.63.18-1.71-.71-1.71h-1.59v-5c0-.55-.45-1-1-1h-4c-.55 0-1 .45-1 1v5H7.4c-.89 0-1.34 1.08-.71 1.71l4.59 4.59ZM10.5 11V5h3v6h1.88L12 14.38 8.62 11z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 24px 24px;
+
+  vertical-align: middle;
+  margin-right: 4px;
+
+  &:hover:not(:active):not(:disabled) {
+    background-color: colors.$col_neutral_gray_0;
+  }
+
+  &:active {
+    outline: none;
+    border: 2px solid colors.$col_blue_pale;
+    background-color: colors.$col_blue_pale;
+    padding: 0;
+  }
+
+  &:focus-visible,
+  &:focus {
+    outline: none;
+    border-color: colors.$col_blue_pale;
+    border-width: 3px;
+    border-style: solid;
+  }
+
+  &:disabled {
+    cursor: default;
+  }
 }

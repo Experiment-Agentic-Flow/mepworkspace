@@ -61,14 +61,6 @@
       "meters": "Mètre",
       "feet": "Pieds"
     },
-    "annotationMergeToast": {
-      "toastContent": "Sélectionnez l'annotation pour fusionner",
-      "cancelButton": "Annuler"
-    },
-    "annotationSplitToast": {
-      "toastContent": "Sélectionnez la section pour rester lié à l'estimation",
-      "cancelButton": "Annuler"
-    },
     "split": {
       "success": "L'annotation a été divisée avec succès",
       "failure": "L'annotation n'a pas été divisée avec succès"
@@ -110,7 +102,7 @@
       "help": "Aide",
       "profile": "Profil",
       "mcaaTokenExpired": "Le jeton MCAA a expiré. Cliquez",
-       "trimbleAssistant":"Trimble Assistant"
+      "trimbleAssistant": "Trimble Assistant"
     },
     "companySettings": "Paramètres de la société",
     "inviteOthersToThisProject": "Invitez les autres à ce projet",

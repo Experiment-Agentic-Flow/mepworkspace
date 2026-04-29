@@ -3,8 +3,8 @@
   [ngClass]="fullSize ? 'overflowCss' : ''"
   [ngStyle]="{ 'border-left': border ? 'none' : '5px solid #009ad9' }"
   >
-  <div class="row d-flex flex-row justify-content-between w-100 section-header">
-    <div class="col" style="margin-right: 40px">
+  <div class="row d-flex flex-row justify-content-between section-header">
+    <div class="col">
       <section-header>
         <!-- Title -->
         @if ( ! (breadcrumbItems && breadcrumbItems.length)) {
@@ -138,7 +138,7 @@
         style="overflow:auto;"
         [ngStyle]="{ height: fullSize ? '' : 'calc(100% - 65px)', 'min-height': fullSize ? '150px' : ''}"
         >
-        @for (row of columnHeadersLogic.rows; track row; let rowIndex = $index) {
+        @for (row of columnHeadersLogic.rows; track row.id; let rowIndex = $index) {
           <tr
             [id]="'table-row:' + row.id"
             tabindex="0"
@@ -154,13 +154,6 @@
             class="ellipses"
             cdkDragLockAxis="y"
             >
-            <!--
-            (click)="onRowClick($event, row, rowIndex)"
-            (dblclick)="onDoubleClick($event, row, rowIndex)"
-            (keyup)="onRowKeyUp($event, row)"
-            (keydown)="onRowKeyDown($event, row,rowIndex)"
-            (keypress)="onKeyPress($event)"
-            -->
             @if (showDragVertIcon) {
               <td [style.width]="'20px'" [style.cursor]="getDragCursor(rowIndex)">
                 @if (isDraggable(rowIndex)) {

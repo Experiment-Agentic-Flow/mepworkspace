@@ -62,34 +62,6 @@ describe('ConsumeTakeoffOrchestratorCommandsEffects', () => {
     });
   });
 
-  describe('updateTakeoffByScaleChange$', () => {
-    it('should should dispatch TakeoffOrchestratorActions.updateTakeoffByScaleChange', () => {
-      const drawingId = 'drawingId';
-      const scaleMultiplierRatio = 1;
-      const newScale = <Scale>{
-        id: 'scaleId',
-      };
-      const estimateId = 'estimateId';
-
-      actions$ = hot('a', {
-        a: TakeoffOrchestratorCommands.updateTakeoffByScaleChange({
-          estimateId,
-          newScale,
-          drawingId,
-          scaleMultiplierRatio,
-        }),
-      });
-
-      expect(effects.updateTakeoffByScaleChange$).toBeObservable(
-        hot('a', {
-          a: TakeoffOrchestratorActions.updateTakeoffByScaleChange({
-            updateByScaleChange: { estimateId, newScale, drawingId, scaleMultiplierRatio },
-          }),
-        })
-      );
-    });
-  });
-
   describe('editTypical$', () => {
     it('should should dispatch TakeoffOrchestratorActions.editTypical', () => {
       const typicalData: TypicalDefinition = <any>{

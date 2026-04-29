@@ -4,7 +4,8 @@
     [projects]="tcProjects()"
     [selectedProject]="selectedProject()"
     [loadingProjects]="loadingProjects()"
-    (projectSelected)="onProjectSelected($event)">
+    (projectSelected)="onProjectSelected($event)"
+  >
   </fabui-model-panel-project-selector>
 }
 
@@ -13,7 +14,10 @@
   @switch (activeView()) {
     @case ('models') {
       <fabui-models-tab
-        [modelFiles]="getModelFiles()"
+        [projectId]="selectedProject()?.id ?? null"
+        [newSectionFiles]="modelsTabSections().newSection"
+        [corsaSectionFiles]="modelsTabSections().corsaSection"
+        [otherSectionFiles]="modelsTabSections().otherSection"
         [loadingTCFiles]="loadingTCFiles()"
         [selectedProjectName]="selectedProject()?.name || null"
         [fileThumbnails]="fileThumbnails()"
@@ -21,14 +25,17 @@
         [fileConversionInProgress]="fileConversionInProgress()"
         [modelVisibility]="modelVisibility()"
         [modelLoading]="modelLoading()"
+        [ingestingFileIds]="modelIngestionInProgress()"
+        [ingestionDurationMs]="ingestionSimulationMs"
         (refreshRequested)="selectedProject() && loadProjectFiles(selectedProject()!.id)"
         (uploadRequested)="onUploadRequested()"
         (visibilityToggled)="onModelVisibilityToggled($event)"
         (conversionRequested)="triggerFileConversion($event)"
-        (moreOptionsRequested)="onModelMoreOptions($event)">
+        (classificationAction)="onModelClassificationAction($event.file, $event.action)"
+      >
       </fabui-models-tab>
     }
-    
+
     @case ('assemblies') {
       <fabui-assemblies-tab
         [allAssemblies]="allAssemblies()"
@@ -38,6 +45,8 @@
         [assemblyLoading]="assemblyLoading()"
         [allWorkPackages]="allWorkPackages()"
         [colorByMode]="colorByMode()"
+        [hasLoadedModels]="hasVisibleModels()"
+        [allowFabricationCreate]="fabricationBomAllowed()"
         [showCreateFormInput]="assemblyShowCreateForm()"
         [batchModeEnabledInput]="assemblyBatchModeEnabled()"
         (createRequested)="onAssemblyCreateRequest($event)"
@@ -47,10 +56,12 @@
         (showAllRequested)="onShowAllAssemblies()"
         (deleteRequested)="onAssemblyDelete($event)"
         (showCreateFormChanged)="onAssemblyShowCreateFormChanged($event)"
-        (batchModeEnabledChanged)="onAssemblyBatchModeEnabledChanged($event)">
+        (batchModeEnabledChanged)="onAssemblyBatchModeEnabledChanged($event)"
+        (openInFocusRequested)="openInFocusRequested.emit($event)"
+      >
       </fabui-assemblies-tab>
     }
-    
+
     @case ('workPackages') {
       <fabui-work-packages-tab
         [workPackages]="allWorkPackages()"
@@ -59,25 +70,34 @@
         [error]="workPackageError()"
         [selectedElementIds]="selectedElementIds()"
         [colorByMode]="colorByMode()"
+        [editWorkPackageId]="editWorkPackageId()"
+        [hasLoadedModels]="hasVisibleModels()"
+        [allowFabricationCreate]="fabricationBomAllowed()"
         (createRequested)="onWorkPackageCreateRequested()"
-        (workPackageClicked)="onWorkPackageClick($event)">
+        (workPackageClicked)="onWorkPackageClick($event)"
+        (openInFocusRequested)="openInFocusRequested.emit($event)"
+        (looseComponentsClicked)="looseComponentsClicked.emit($event)"
+        (editWorkPackageIdHandled)="editWorkPackageId.set(undefined)"
+      >
       </fabui-work-packages-tab>
     }
-    
+
     @case ('filters') {
       <fabui-filters-tab
+        [fabricationBomAllowed]="fabricationBomAllowed()"
         [bomParts]="bomParts()"
-        [workPackages]="allWorkPackages()"
-        [assemblies]="allAssemblies()"
+        [workPackages]="filtersTabWorkPackages()"
+        [assemblies]="filtersTabAssemblies()"
         [filterState]="filterState()"
-        (filterChanged)="onFilterChanged($event)">
+        (filterChanged)="onFilterChanged($event)"
+      >
       </fabui-filters-tab>
     }
-    
+
     @case ('bom') {
       <!-- BOM is handled directly in model-panel component, not here -->
     }
-    
+
     @case ('appearance') {
       <fabui-appearance-tab
         [assemblies]="allAssemblies()"
@@ -87,7 +107,45 @@
         (colorByModeChanged)="onColorByModeChanged($event)"
         (tagsChanged)="onTagsChanged($event)"
         (measurementsChanged)="onMeasurementsChanged($event)"
-        (transparencyChanged)="onTransparencyChanged($event)" />
+        (transparencyChanged)="onTransparencyChanged($event)"
+      />
     }
   }
 </div>
+
+<!-- Confirmation modal shown before ingesting a model as Fab (corsa) -->
+@let pendingFile = pendingCorsaClassification();
+@if (pendingFile) {
+  <fabui-modal
+    [visible]="true"
+    title="Ingest as Fab model"
+    subtitle="We'll read the geometry and pull in the bill of materials"
+    width="480px"
+    (closed)="cancelCorsaClassification()"
+  >
+    <div class="corsa-confirm-body">
+      <modus-wc-icon name="info" size="lg" class="corsa-confirm-icon"></modus-wc-icon>
+      <div class="corsa-confirm-text">
+        <p>
+          Ingest <strong>{{ pendingFile.nm || 'this model' }}</strong> as a Fab model?
+        </p>
+        <p>
+          We'll analyze its geometry and bring the full bill of materials into your project
+          so it can drive assemblies, work packages, and fabrication workflows.
+        </p>
+        <p class="corsa-confirm-hint">
+          Ingestion runs in the background and can take a few moments depending on model size.
+        </p>
+      </div>
+    </div>
+
+    <div footer class="corsa-confirm-footer">
+      <modus-wc-button variant="outlined" color="secondary" (buttonClick)="cancelCorsaClassification()">
+        Cancel
+      </modus-wc-button>
+      <modus-wc-button color="primary" (buttonClick)="confirmCorsaClassification()">
+        Ingest model
+      </modus-wc-button>
+    </div>
+  </fabui-modal>
+}

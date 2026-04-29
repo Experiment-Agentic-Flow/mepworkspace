@@ -15,23 +15,23 @@ describe('BlendsService', () => {
     rateTableBlends: RateTableBlend[] = [],
     isDeleted: boolean = false,
     lastModified: Date = new Date()
-    ): LabEqBlendedRateTableDto => ({
-      id,
-      databaseId,
-      name,
-      rateTableBlends,
-      isDeleted,
-      lastModified
+  ): LabEqBlendedRateTableDto => ({
+    id,
+    databaseId,
+    name,
+    rateTableBlends,
+    isDeleted,
+    lastModified
   });
-  
+
   const config: LaborEquipDatabasesConfig = <any>{ laborEquipDatabasesURI: 'https://dev-labeqCrewsTest' };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [{ provide: LaborEquipDatabasesConfig, useFactory: () => config }]     
+      providers: [{ provide: LaborEquipDatabasesConfig, useFactory: () => config }]
     });
-  });   
+  });
 
   it('should be created', () => {
     const service = TestBed.inject(BlendedRateTableService);
@@ -43,9 +43,9 @@ describe('BlendsService', () => {
     const stub = new BlendedRateTableServiceStub();
     const provide = BlendedRateTableServiceStub.provide();
     provide.useFactory();
-       
+
     expect(stub.getAllBlendedRateTables()).toBeTruthy();
-  });    
+  });
 
   it('should check getDbBlendedRateTable', () => {
     const service: BlendedRateTableService = TestBed.inject(BlendedRateTableService);
@@ -121,7 +121,7 @@ describe('BlendsService', () => {
       results = result;
     });
 
-    const testRequest = httpTestingController.expectOne(`${config.laborEquipDatabasesURI}/blendedratetable/1`);    
+    const testRequest = httpTestingController.expectOne(`${config.laborEquipDatabasesURI}/blendedratetable/1`);
     testRequest.flush(true);
 
     expect(results).toBeTruthy();

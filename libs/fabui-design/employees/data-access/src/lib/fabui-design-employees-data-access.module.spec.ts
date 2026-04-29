@@ -13,9 +13,7 @@ describe('FabuiEmployeesDataAccessModule', () => {
 
     expect(moduleWithProviders.ngModule).toBe(FabuiEmployeesDataAccessModule);
     expect(moduleWithProviders.providers).toEqual(
-      expect.arrayContaining([
-        { provide: EmployeesDataAccessConfig, useValue: config },
-      ])
+      expect.arrayContaining([{ provide: EmployeesDataAccessConfig, useValue: config }])
     );
   });
 
@@ -24,11 +22,7 @@ describe('FabuiEmployeesDataAccessModule', () => {
     config.apiUrl = 'https://example.com/api';
 
     TestBed.configureTestingModule({
-      imports: [
-        StoreModule.forRoot({}),
-        EffectsModule.forRoot([]),
-        FabuiEmployeesDataAccessModule.forRoot(config),
-      ],
+      imports: [StoreModule.forRoot({}), EffectsModule.forRoot([]), FabuiEmployeesDataAccessModule.forRoot(config)],
     });
 
     expect(TestBed.inject(EmployeesDataAccessConfig)).toBe(config);

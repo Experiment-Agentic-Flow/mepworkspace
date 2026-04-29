@@ -10,7 +10,8 @@
       "executor": "@nx/jest:jest",
       "outputs": ["{workspaceRoot}/testreports/shared-platform-project-files-data-access"],
       "options": {
-        "jestConfig": "libs/shared/platform/project-files/data-access/jest.config.ts"
+        "jestConfig": "libs/shared/platform/project-files/data-access/jest.config.ts",
+        "tsConfig": "libs/shared/platform/project-files/data-access/tsconfig.spec.json"
       }
     },
     "lint": {

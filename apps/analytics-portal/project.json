@@ -201,7 +201,8 @@
           "./node_modules/ngx-bootstrap/datepicker/bs-datepicker.css",
           "apps/analytics-portal/src/styles.scss"
         ],
-        "fileReplacements": []
+        "fileReplacements": [],
+        "tsConfig": "apps/analytics-portal/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/analytics-portal"],
       "stylePreprocessorOptions": {

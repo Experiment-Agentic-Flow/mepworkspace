@@ -1,0 +1,264 @@
+<div class="focus-container" #focusContainer>
+  @if (isResizing()) {
+    <div class="resize-overlay"></div>
+  }
+
+  <div class="viewer-panel" [style.width.%]="horizontalSplit()">
+    @if (hasContext()) {
+      <div class="focus-viewer-back-toolbar">
+        @if (focusType() === 'workPackage' && focusLevel() === 'assembly') {
+          <modus-wc-button
+            type="button"
+            variant="outlined"
+            color="primary"
+            shape="square"
+            size="sm"
+            icon-only
+            aria-label="Back to Work Package"
+            (buttonClick)="backToWpLevel()"
+          >
+            <modus-wc-icon name="arrow_back" decorative size="sm"></modus-wc-icon>
+          </modus-wc-button>
+        } @else {
+          <modus-wc-button
+            type="button"
+            variant="outlined"
+            color="primary"
+            shape="square"
+            size="sm"
+            icon-only
+            aria-label="Back to previous page"
+            (buttonClick)="navigateBack()"
+          >
+            <modus-wc-icon name="arrow_back" decorative size="sm"></modus-wc-icon>
+          </modus-wc-button>
+        }
+      </div>
+    }
+    <fabui-viewer-3d [embedded]="true" [focusPage]="true" />
+  </div>
+
+  <div
+    class="splitter-vertical"
+    (mousedown)="onSplitterDown($event, 'x')"
+    (touchstart)="onSplitterTouchDown($event, 'x')"
+  ></div>
+
+  <div class="details-column" [style.width.%]="100 - horizontalSplit()">
+    <!-- Details Panel -->
+    <div class="wp-panel" [style.height.%]="verticalSplit()">
+      <!-- Panel Header -->
+      <div class="panel-header">
+        @if (focusType() === 'workPackage' && focusLevel() === 'wp') {
+          <span class="panel-title">Work Package Focus</span>
+        } @else {
+          <span class="panel-title">Assembly Focus</span>
+        }
+
+        <div class="header-settings-anchor" (click)="$event.stopPropagation()">
+          <modus-wc-button
+            variant="borderless"
+            color="primary"
+            size="xs"
+            icon-only
+            aria-label="View Settings"
+            (buttonClick)="toggleModeSettings()"
+          >
+            <modus-wc-icon name="settings" decorative size="sm"></modus-wc-icon>
+          </modus-wc-button>
+
+          <fabui-mode-settings-dropdown
+            style="top: 100%; left: auto; right: 0"
+            [isOpen]="showModeSettings()"
+            [currentOverride]="currentModeOverride()"
+            [stateDefaults]="currentStateDefaults()"
+            (overrideChanged)="onModeSettingsChanged($event)"
+            (closed)="onModeSettingsClosed()"
+          />
+        </div>
+      </div>
+
+      <!-- Panel Body -->
+      <div class="panel-body details-body">
+        @if (showAssemblyForm()) {
+          <!-- ===== ASSEMBLY CREATION FORM ===== -->
+          <div class="creation-mode-header">
+            <span class="creation-mode-title">Creating Assembly</span>
+          </div>
+          <fabui-assembly-form
+            [selectedCount]="selectedElementIds().length"
+            [selectedElementIds]="selectedElementIds()"
+            [workPackages]="storeWorkPackages()"
+            [allAssemblies]="storeAssemblies()"
+            [nextColor]="nextAssemblyColor()"
+            (formSubmitted)="onAssemblyFormSubmitted($event)"
+            (cancelRequested)="onCancelAssemblyForm()"
+          >
+          </fabui-assembly-form>
+        } @else if (hasContext()) {
+          <!-- ===== WORK PACKAGE LEVEL ===== -->
+          @if (focusType() === 'workPackage' && focusLevel() === 'wp') {
+            @if (focusedWorkPackage(); as wp) {
+              <div class="focus-item-container">
+                <fabui-work-package-list-item
+                  [workPackage]="wp"
+                  [isActive]="true"
+                  [isFocused]="true"
+                  [showActions]="false"
+                  [assemblyCount]="wpAssemblyCount()"
+                  [allAssemblies]="storeAssemblies()"
+                  [assemblySubFocusId]="viewerSelectedAssemblyId()"
+                  [looseComponentsActive]="looseComponentsPanelActive()"
+                  (assemblyClicked)="onAssemblySelected($event)"
+                  (assemblySelected)="onAssemblySelected($event)"
+                  (assemblyOpenInFocusRequested)="onAssemblyDrillDown($event)"
+                  (looseComponentsClicked)="onLooseComponentsClicked($event)"
+                  (createAssemblyRequested)="onCreateAssemblyInWp($event)"
+                >
+                </fabui-work-package-list-item>
+              </div>
+            } @else {
+              <div class="focus-loading">
+                <modus-wc-loader variant="ring" color="primary" size="md" ariaLabel="Loading work package"></modus-wc-loader>
+                <span class="placeholder-label">Loading work package "{{ wpName() }}"...</span>
+              </div>
+            }
+
+            <!-- ===== ASSEMBLY LEVEL (drilled from WP) ===== -->
+          } @else if (focusType() === 'workPackage' && drilledAssemblyId()) {
+            <div class="drill-breadcrumb">
+              <modus-wc-icon
+                name="chevron_left"
+                decorative
+                size="sm"
+                class="drill-breadcrumb-lead-icon"
+              ></modus-wc-icon>
+              <button type="button" class="breadcrumb-link" (click)="backToWpLevel()">{{ wpName() }}</button>
+              @if (focusedAssembly(); as asm) {
+                <span class="breadcrumb-sep" aria-hidden="true">/</span>
+                <span class="breadcrumb-current">{{ asm.name }}</span>
+              }
+            </div>
+            @for (asm of storeAssemblies(); track asm.id) {
+              @if (asm.id === drilledAssemblyId()) {
+                <div class="focus-item-container">
+                  <fabui-assembly-list-item
+                    [assembly]="asm"
+                    [isActive]="true"
+                    [isFocused]="false"
+                    [showFocusAction]="false"
+                    [showOpenInFocusAction]="false"
+                    [showDeleteAction]="false"
+                  >
+                  </fabui-assembly-list-item>
+                </div>
+              }
+            }
+
+            <!-- ===== DIRECT ASSEMBLY FOCUS ===== -->
+          } @else {
+            @if (focusedAssembly(); as asm) {
+              <div class="focus-item-container">
+                <fabui-assembly-list-item
+                  [assembly]="asm"
+                  [isActive]="true"
+                  [isFocused]="false"
+                  [showFocusAction]="false"
+                  [showOpenInFocusAction]="false"
+                  [showDeleteAction]="false"
+                >
+                </fabui-assembly-list-item>
+              </div>
+            } @else {
+              <div class="focus-loading">
+                <modus-wc-loader variant="ring" color="primary" size="md" ariaLabel="Loading assembly"></modus-wc-loader>
+                <span class="placeholder-label">Loading assembly...</span>
+              </div>
+            }
+          }
+        } @else {
+          <div class="empty-state">
+            <div class="empty-state-icon">
+              <modus-wc-icon name="bolt" decorative size="lg"></modus-wc-icon>
+            </div>
+            <span class="empty-state-title">No item selected</span>
+            <span class="empty-state-description"
+              >Select a work package or assembly from the 3D viewer to see its details here.</span
+            >
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Splitter -->
+    <div class="splitter-horizontal-wrapper">
+      <div
+        class="splitter-corner"
+        aria-label="Resize panels"
+        title="Resize panels"
+        (mousedown)="onSplitterDown($event, 'both')"
+        (touchstart)="onSplitterTouchDown($event, 'both')"
+      >
+        <span class="corner-indicator-circle">
+          <svg
+            class="corner-indicator"
+            width="14"
+            height="14"
+            viewBox="0 0 16 16"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path
+              d="M10.54 12.209C10.971 12.209 11.1968 12.7382 10.8838 13.0518L8.25781 15.6777C8.06196 15.8731 7.7583 15.8732 7.5625 15.6777L4.93555 13.0518C4.63283 12.7383 4.84893 12.2095 5.2793 12.209H10.54ZM12.209 5.28613C12.2092 4.85522 12.7383 4.63003 13.0518 4.94336L15.6777 7.56836C15.8732 7.76414 15.873 8.0678 15.6777 8.26367L13.0518 10.8906C12.7384 11.1936 12.2098 10.9781 12.209 10.5479V5.28613ZM2.77246 4.93359C3.08578 4.63061 3.61438 4.84613 3.61523 5.27637V10.5381C3.61505 10.969 3.08594 11.1942 2.77246 10.8809L0.146484 8.25586C-0.0489771 8.06008 -0.0488198 7.75641 0.146484 7.56055L2.77246 4.93359ZM7.91309 5.32031C9.34247 5.32053 10.501 6.47974 10.501 7.90918C10.5008 9.33843 9.34234 10.4969 7.91309 10.4971C6.48365 10.4971 5.32444 9.33857 5.32422 7.90918C5.32422 6.47961 6.48352 5.32031 7.91309 5.32031ZM7.56641 0.146484C7.76219 -0.0489771 8.06585 -0.0488198 8.26172 0.146484L10.8887 2.77246C11.1917 3.08578 10.9761 3.61438 10.5459 3.61523H5.28418C4.85327 3.61505 4.62807 3.08594 4.94141 2.77246L7.56641 0.146484Z"
+              fill="currentColor"
+            />
+          </svg>
+        </span>
+      </div>
+      <div
+        class="splitter-horizontal"
+        (mousedown)="onSplitterDown($event, 'y')"
+        (touchstart)="onSplitterTouchDown($event, 'y')"
+      ></div>
+    </div>
+
+    <!-- BOM Panel -->
+    <div class="bom-panel" [style.height.%]="100 - verticalSplit()">
+      <div class="panel-header">
+        <span class="panel-title">BOM</span>
+        @if (focusLevel() === 'assembly' && focusedAssembly(); as asm) {
+          <modus-wc-badge color="secondary" size="sm">
+            {{ asm.name }}
+          </modus-wc-badge>
+        } @else if (focusLevel() === 'wp' && wpName()) {
+          <modus-wc-badge color="secondary" size="sm">
+            {{ wpName() }}
+          </modus-wc-badge>
+        }
+      </div>
+      <div class="panel-body bom-body">
+        @if (hasContext() && bomReady()) {
+          <fabui-bom-panel
+            [showHeader]="false"
+            [panelLayout]="'side'"
+            [scheduleModelsForBom]="bomScheduleSnapshot()"
+            [filterElementIds]="bomFilterElementIds()"
+          >
+          </fabui-bom-panel>
+        } @else {
+          <div class="empty-state">
+            <div class="empty-state-icon">
+              <modus-wc-icon name="clipboard_planning" decorative size="lg"></modus-wc-icon>
+            </div>
+            <span class="empty-state-title">No BOM loaded</span>
+            <span class="empty-state-description"
+              >Focus on a work package or assembly to view its bill of materials.</span
+            >
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</div>

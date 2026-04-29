@@ -1,13 +1,29 @@
 <div class="filters-tab">
-  <fabui-filter-panel
-    [config]="filterPanelConfig()"
-    [appliedActiveChips]="appliedActiveChipsForConfig()"
-    (filterChanged)="onFilterPanelChange($event)"
-    (selectAllChanged)="onFilterPanelSelectAll($event)"
-    (rangeChanged)="onFilterPanelRangeChange($event)"
-    (chipRemoved)="onFilterPanelChipRemoved($event)"
-    (clearAll)="onFilterPanelClearAll()"
-    (filtersApplied)="onBatchFiltersApplied($event)"
-    (filtersCancelled)="onBatchFiltersCancelled()">
-  </fabui-filter-panel>
+  @if (!fabricationBomAllowed()) {
+    <div class="filters-fabrication-gated" role="status">
+      <div class="filters-fabrication-gated__body">
+        <div class="empty-state">
+          <modus-wc-icon name="filter_list" decorative size="lg"></modus-wc-icon>
+          <p>No fabrication schedule loaded</p>
+          <span class="hint">
+            Reference and preview models do not include schedule data. Use a Corsa fabrication model to filter parts,
+            work packages, and assemblies in the 3D viewer.
+          </span>
+        </div>
+      </div>
+    </div>
+  } @else {
+    <fabui-filter-panel
+      [config]="filterPanelConfig()"
+      [appliedActiveChips]="appliedActiveChipsForConfig()"
+      (filterChanged)="onFilterPanelChange($event)"
+      (selectAllChanged)="onFilterPanelSelectAll($event)"
+      (rangeChanged)="onFilterPanelRangeChange($event)"
+      (chipRemoved)="onFilterPanelChipRemoved($event)"
+      (clearAll)="onFilterPanelClearAll()"
+      (filtersApplied)="onBatchFiltersApplied($event)"
+      (filtersCancelled)="onBatchFiltersCancelled()"
+    >
+    </fabui-filter-panel>
+  }
 </div>

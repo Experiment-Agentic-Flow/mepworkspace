@@ -11,10 +11,7 @@
             <div class="event-description">{{ event.description }}</div>
           </div>
           <div class="event-control">
-            <modus-wc-switch
-              [value]="event.emailEnabled"
-              size="sm"
-              (inputChange)="onEmailNotificationToggle(event.id)">
+            <modus-wc-switch [value]="event.emailEnabled" size="sm" (inputChange)="onEmailNotificationToggle(event.id)">
             </modus-wc-switch>
           </div>
         </div>
@@ -36,10 +33,7 @@
             <div class="event-description">{{ event.description }}</div>
           </div>
           <div class="event-control">
-            <modus-wc-switch
-              [value]="event.inAppEnabled"
-              size="sm"
-              (inputChange)="onInAppNotificationToggle(event.id)">
+            <modus-wc-switch [value]="event.inAppEnabled" size="sm" (inputChange)="onInAppNotificationToggle(event.id)">
             </modus-wc-switch>
           </div>
         </div>
@@ -62,7 +56,8 @@
           color="secondary"
           size="sm"
           custom-class="filter-dropdown-trigger"
-          (buttonClick)="onDigestFrequencyToggle($event)">
+          (buttonClick)="onDigestFrequencyToggle($event)"
+        >
           {{ digestFrequencyLabel() }}
           @if (showDigestFrequencyDropdown()) {
             <modus-wc-icon name="expand_less" decorative size="sm"></modus-wc-icon>
@@ -75,25 +70,29 @@
             <div
               class="dropdown-item"
               [class.selected]="digestSettings().frequency === 'never'"
-              (click)="onDigestFrequencySelect('never')">
+              (click)="onDigestFrequencySelect('never')"
+            >
               Never
             </div>
             <div
               class="dropdown-item"
               [class.selected]="digestSettings().frequency === 'daily'"
-              (click)="onDigestFrequencySelect('daily')">
+              (click)="onDigestFrequencySelect('daily')"
+            >
               Daily
             </div>
             <div
               class="dropdown-item"
               [class.selected]="digestSettings().frequency === 'weekly'"
-              (click)="onDigestFrequencySelect('weekly')">
+              (click)="onDigestFrequencySelect('weekly')"
+            >
               Weekly
             </div>
             <div
               class="dropdown-item"
               [class.selected]="digestSettings().frequency === 'monthly'"
-              (click)="onDigestFrequencySelect('monthly')">
+              (click)="onDigestFrequencySelect('monthly')"
+            >
               Monthly
             </div>
           </div>
@@ -107,7 +106,8 @@
           type="time"
           label="Delivery Time"
           [value]="digestSettings().time || ''"
-          (valueChange)="onDigestTimeChange($event)">
+          (valueChange)="onDigestTimeChange($event)"
+        >
         </modus-wc-text-input>
       </div>
     }
@@ -122,10 +122,11 @@
             { value: 'tuesday', label: 'Tuesday' },
             { value: 'wednesday', label: 'Wednesday' },
             { value: 'thursday', label: 'Thursday' },
-            { value: 'friday', label: 'Friday' }
+            { value: 'friday', label: 'Friday' },
           ]"
           [value]="digestSettings().dayOfWeek || ''"
-          (valueChange)="onDigestDayOfWeekChange($event)">
+          (valueChange)="onDigestDayOfWeekChange($event)"
+        >
         </modus-wc-select>
       </div>
     }
@@ -138,9 +139,7 @@
     <h3 class="subsection-title">Per-User Preferences</h3>
     <p class="subsection-description">Allow team members to customize their own notification settings</p>
     <div class="form-field">
-      <modus-wc-checkbox
-        label="Allow users to override project notification settings"
-        [attr.checked]="'checked'">
+      <modus-wc-checkbox label="Allow users to override project notification settings" [attr.checked]="'checked'">
       </modus-wc-checkbox>
       <p class="field-helper-text">
         When enabled, team members can customize which notifications they receive, overriding the project defaults.
@@ -148,23 +147,15 @@
     </div>
 
     <div class="form-field">
-      <modus-wc-checkbox
-        label="Require minimum notification level"
-        [attr.checked]="null">
-      </modus-wc-checkbox>
+      <modus-wc-checkbox label="Require minimum notification level" [attr.checked]="null"> </modus-wc-checkbox>
       <p class="field-helper-text">
         Enforce that all users receive critical notifications regardless of their preferences.
       </p>
     </div>
 
     <div class="form-field">
-      <modus-wc-checkbox
-        label="Allow users to mute all notifications"
-        [attr.checked]="null">
-      </modus-wc-checkbox>
-      <p class="field-helper-text">
-        Let users completely disable notifications for this project (not recommended).
-      </p>
+      <modus-wc-checkbox label="Allow users to mute all notifications" [attr.checked]="null"> </modus-wc-checkbox>
+      <p class="field-helper-text">Let users completely disable notifications for this project (not recommended).</p>
     </div>
   </div>
 </div>

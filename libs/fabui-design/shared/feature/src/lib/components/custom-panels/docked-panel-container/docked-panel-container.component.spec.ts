@@ -4,28 +4,29 @@ import { ModusWcDockedPanelContainerComponent, DockedPanelPosition } from './doc
 
 @Component({
   template: `
-    <modus-wc-docked-panel-container
+    <fabui-docked-panel-container
       [position]="position"
       [panelSize]="panelSize"
       [isOpen]="isOpen"
-      (openChange)="onOpenChange($event)">
+      (openChange)="onOpenChange($event)"
+    >
       <ng-template #toolbar>
         <div class="test-toolbar">Toolbar</div>
       </ng-template>
       <ng-template #panel>
         <div class="test-panel">Panel Content</div>
       </ng-template>
-    </modus-wc-docked-panel-container>
+    </fabui-docked-panel-container>
   `,
   standalone: true,
-  imports: [ModusWcDockedPanelContainerComponent]
+  imports: [ModusWcDockedPanelContainerComponent],
 })
 class TestHostComponent {
   position: DockedPanelPosition = 'right';
   panelSize = 374;
   isOpen = false;
   openChangeValue: boolean | null = null;
-  
+
   onOpenChange(value: boolean): void {
     this.openChangeValue = value;
   }
@@ -39,7 +40,7 @@ describe('ModusWcDockedPanelContainerComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ModusWcDockedPanelContainerComponent, TestHostComponent]
+      imports: [ModusWcDockedPanelContainerComponent, TestHostComponent],
     }).compileComponents();
   });
 
@@ -95,21 +96,21 @@ describe('ModusWcDockedPanelContainerComponent', () => {
     it('should render panel when open', () => {
       hostComponent.isOpen = true;
       hostFixture.detectChanges();
-      
+
       const panelEl = hostFixture.nativeElement.querySelector('.test-panel');
       expect(panelEl).toBeTruthy();
     });
 
     it('should apply position class to host', () => {
-      const hostEl = hostFixture.nativeElement.querySelector('modus-wc-docked-panel-container');
+      const hostEl = hostFixture.nativeElement.querySelector('fabui-docked-panel-container');
       expect(hostEl.classList.contains('position-right')).toBe(true);
     });
 
     it('should change position class when position changes', () => {
       hostComponent.position = 'left';
       hostFixture.detectChanges();
-      
-      const hostEl = hostFixture.nativeElement.querySelector('modus-wc-docked-panel-container');
+
+      const hostEl = hostFixture.nativeElement.querySelector('fabui-docked-panel-container');
       expect(hostEl.classList.contains('position-left')).toBe(true);
       expect(hostEl.classList.contains('position-right')).toBe(false);
     });
@@ -125,7 +126,7 @@ describe('ModusWcDockedPanelContainerComponent', () => {
     it('should return 0 transform when open', () => {
       fixture.componentRef.setInput('isOpen', true);
       fixture.detectChanges();
-      
+
       expect(component.slideTransform()).toBe('translate(0, 0)');
     });
 
@@ -134,7 +135,7 @@ describe('ModusWcDockedPanelContainerComponent', () => {
       fixture.componentRef.setInput('panelSize', 400);
       fixture.componentRef.setInput('isOpen', false);
       fixture.detectChanges();
-      
+
       expect(component.slideTransform()).toBe('translateX(400px)');
     });
 
@@ -143,7 +144,7 @@ describe('ModusWcDockedPanelContainerComponent', () => {
       fixture.componentRef.setInput('panelSize', 400);
       fixture.componentRef.setInput('isOpen', false);
       fixture.detectChanges();
-      
+
       expect(component.slideTransform()).toBe('translateX(-400px)');
     });
 
@@ -152,7 +153,7 @@ describe('ModusWcDockedPanelContainerComponent', () => {
       fixture.componentRef.setInput('panelSize', 200);
       fixture.componentRef.setInput('isOpen', false);
       fixture.detectChanges();
-      
+
       expect(component.slideTransform()).toBe('translateY(-200px)');
     });
 
@@ -161,7 +162,7 @@ describe('ModusWcDockedPanelContainerComponent', () => {
       fixture.componentRef.setInput('panelSize', 200);
       fixture.componentRef.setInput('isOpen', false);
       fixture.detectChanges();
-      
+
       expect(component.slideTransform()).toBe('translateY(200px)');
     });
   });

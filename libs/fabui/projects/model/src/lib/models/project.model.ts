@@ -1,120 +1,34 @@
-import { ProjectPriority } from './project-priority.model';
-import { ProjectSettings } from './project-settings.model';
-import { ProjectStatus } from './project-status.model';
-import { TDateISO } from './tdate-iso.model';
+import { AuditInfo } from './audit-info.model';
+import { Location } from './location.model';
+import { ProjectManagementInfo } from './project-management-info.model';
+import { TrimbleConnectInfo } from './trimble-connect-info.model';
 
 export interface Project {
-  // Basic Info (Quick Create)
-  id: string;
-  name: string;
-  prefix?: string;
-  sequence?: string;
-  suffix?: string;
-  number?: string;
-  company?: string;
-  projectPhoto?: string;
-  assignedShop?: string;
-  startDate: TDateISO; // ISO 8601 string
-  endDate?: TDateISO; // ISO 8601 string
-
-  // External System Integration
-  projectSightMode?: 'create' | 'link';
-  projectSightPortfolio?: string;
-  projectSightLinkedProjectId?: string;
-  trimbleConnectMode?: 'create' | 'link';
-  trimbleConnectLinkedWorkspaceId?: string;
-  autoSyncAccess?: boolean;
-
-  // Project Identification
-  location: string;
-  locationRegion?: string; // North America, Europe, Asia, Australia
-  addressLine1?: string; // Street address
-  addressLine2?: string; // Apartment, suite, unit, building, floor, etc.
-  city?: string;
-  state?: string; // State, province, region
-  postalCode?: string; // ZIP or postal code
-  status: ProjectStatus;
-  priority: ProjectPriority;
-  description: string;
-
-  // Materials & Budget
-  primaryMaterial?: string;
-  materialType: string;
-  budget: number;
-  spent: number;
-  estimatedCompletion: TDateISO; // ISO 8601 string
-  actualCompletion?: TDateISO; // ISO 8601 string
-  buildingType?: string; // Commercial, Industrial, Residential, Infrastructure
-  projectType?: string; // Pipe, Mechanical, Fire Protection, HVAC, Plumbing, Electrical, etc.
-  tags?: string[];
-
-  // Key Contacts
-  foreman?: string;
-  projectManager?: string;
-  architect?: string;
-  generalContractor?: string; // General contractor company
-  constructionManager?: string;
-  superintendent?: string;
-  fieldEngineer?: string;
-
-  // Customer Information
-  customerContactPerson?: string;
-  customerEmail?: string;
-  customerPhone?: string;
-
-  // Shipping Details
-  shippingStreetAddress?: string;
-  shippingCity?: string;
-  shippingProvinceState?: string;
-  shippingPostalCode?: string;
-  shippingCountry?: string;
-  shippingContactPerson?: string;
-  shippingContactPhone?: string;
-  shippingSpecialInstructions?: string;
-
-  // Contract Information
-  contractStartDate?: TDateISO; // ISO 8601 string
-  contractEndDate?: TDateISO; // ISO 8601 string
-  contractValue?: number;
-  contractType?: string;
-  contractDetails?: string;
-
-  // Schedule Breakdown
-  fabricationStart?: TDateISO; // ISO 8601 string
-  fabricationEnd?: TDateISO; // ISO 8601 string
-  assemblyStart?: TDateISO; // ISO 8601 string
-  assemblyEnd?: TDateISO; // ISO 8601 string
-  qaStart?: TDateISO; // ISO 8601 string
-  qaEnd?: TDateISO; // ISO 8601 string
-  targetShippingDate?: TDateISO; // ISO 8601 string
-
-  // Public Notary
-  notaryName?: string;
-  notaryState?: string;
-  notaryCounty?: string;
-  notaryCommissionExpires?: string;
-
-  // Additional Locations
-  additionalProvinceState?: string;
-  additionalTerritory?: string;
-  additionalRegion?: string;
-  additionalCountry?: string;
-
-  // Additional Notes
-  notes?: string;
-
-  // Display/UI fields
-  completion: number;
-  teamSize: number;
-  color?: string;
-
-  // Settings & Permissions
-  settings?: ProjectSettings;
-  //permissions?: ProjectPermissions; //this is user-specific, maybe it should not be set in the project model
-
-  // Metadata
-  createdAt?: TDateISO; // ISO 8601 string
-  createdBy?: string;
-  lastModifiedAt?: TDateISO; // ISO 8601 string
-  lastModifiedBy?: string;
+  id?: string | null;
+  assignedShop?: string | null;
+  color?: string | null;
+  company?: string | null;
+  description?: string | null;
+  errors?: string[] | null;
+  jobsiteAddress?: Location;
+  materialType?: string | null;
+  name?: string | null;
+  notes?: string | null;
+  number?: string | null;
+  prefix?: string | null;
+  primaryMaterial?: string | null;
+  priority?: string | null;
+  projectPhoto?: string | null;
+  projectType?: string | null;
+  sequence?: string | null;
+  startDate?: string | null;
+  estimatedCompletion?: string | null;
+  actualCompletion?: string | null;
+  status?: string | null;
+  suffix?: string | null;
+  tags?: string[] | null;
+  trimbleConnect?: TrimbleConnectInfo | null;
+  projectManagement?: ProjectManagementInfo;
+  createInfo?: AuditInfo;
+  updateInfo?: AuditInfo;
 }

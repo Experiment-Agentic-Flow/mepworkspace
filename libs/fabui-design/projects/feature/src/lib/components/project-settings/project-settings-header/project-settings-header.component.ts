@@ -1,4 +1,4 @@
-import { Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { ModusWcButtonComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
 
 @Component({
@@ -7,6 +7,7 @@ import { ModusWcButtonComponent, ModusWcIconComponent } from '@hcworkspace/fabui
   imports: [ModusWcButtonComponent, ModusWcIconComponent],
   templateUrl: './project-settings-header.component.html',
   styleUrl: '../project-settings.component.scss', // Shared stylesheet
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProjectSettingsHeaderComponent {
   // Inputs from parent

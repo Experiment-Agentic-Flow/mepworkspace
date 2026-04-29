@@ -1,7 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ICard } from '@hcworkspace/fabui-design/shared/data-access';
 import { provideMockStore } from '@ngrx/store/testing';
-import { ModusWcBadgeComponent, ModusWcButtonComponent, ModusWcProgressComponent } from '@hcworkspace/fabui-design/ui-components';
+import {
+  ModusWcBadgeComponent,
+  ModusWcButtonComponent,
+  ModusWcProgressComponent,
+} from '@hcworkspace/fabui-design/ui-components';
 import { CardComponent } from './card.component';
 
 describe('CardComponent', () => {

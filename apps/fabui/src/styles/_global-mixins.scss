@@ -1,0 +1,211 @@
+// ============================================================================
+// FAB UI Shared Mixins
+// ============================================================================
+//
+// Reusable visual pattern mixins that eliminate duplication across components.
+// These use the --fab-* global variables from _global-variables.scss so they
+// automatically adapt to light/dark themes.
+//
+// Usage in components:
+//   @use 'mixins' as mix;
+//   .my-element { @include mix.panel-border; }
+//
+// ============================================================================
+
+// ─── Breakpoint Constants (must stay aligned with _global-variables.scss) ───
+$fab-breakpoint-mobile: 768px;
+$fab-breakpoint-tablet: 1024px;
+$fab-breakpoint-desktop: 1200px;
+
+// ─── Responsive Helpers ──────────────────────────────────────────────────────
+@mixin media-max-mobile {
+  @media (max-width: $fab-breakpoint-mobile) {
+    @content;
+  }
+}
+
+@mixin media-max-tablet {
+  @media (max-width: $fab-breakpoint-tablet) {
+    @content;
+  }
+}
+
+@mixin media-max-desktop {
+  @media (max-width: $fab-breakpoint-desktop) {
+    @content;
+  }
+}
+
+// ─── Token Helpers ───────────────────────────────────────────────────────────
+@mixin font-size-token($token) {
+  font-size: var(#{$token});
+}
+
+@mixin space-gap($token) {
+  gap: var(#{$token});
+}
+
+// ─── BORDER PATTERNS ───────────────────────────────────────────────────────
+
+/// Standard border on one side (most commonly bottom for section separators)
+@mixin panel-border($side: bottom) {
+  border-#{$side}: 1px solid var(--fab-color-border-default);
+}
+
+/// Standard full border (for cards, containers, input groups)
+@mixin container-border {
+  border: 1px solid var(--fab-color-border-default);
+}
+
+/// Strong/emphasized border (for inputs, active elements)
+@mixin input-border {
+  border: 1px solid var(--fab-color-border-strong);
+}
+
+// ─── SURFACE PATTERNS ──────────────────────────────────────────────────────
+
+/// Card surface with border, radius, and shadow
+@mixin card-surface {
+  background: var(--fab-color-surface-primary);
+  border: 1px solid var(--fab-color-border-default);
+  border-radius: 0.375rem;
+  box-shadow: var(--fab-shadow-card);
+}
+
+/// Card hover elevation
+@mixin card-surface-hover {
+  box-shadow: var(--fab-shadow-card-hover);
+}
+
+/// Panel surface (side panels, filter panels, detail panels)
+@mixin panel-surface {
+  background: var(--fab-color-surface-primary);
+}
+
+/// Page-level background
+@mixin page-surface {
+  background: var(--fab-color-surface-page);
+}
+
+/// Secondary surface (hover states, subtle containers)
+@mixin secondary-surface {
+  background: var(--fab-color-surface-secondary);
+}
+
+// ─── SCROLLABLE CONTAINERS ─────────────────────────────────────────────────
+
+/// Scrollable panel content area
+@mixin scrollable-panel {
+  overflow-y: auto;
+  overflow-x: hidden;
+  min-height: 0;
+  background: var(--fab-color-surface-page);
+}
+
+/// Scrollable with iOS momentum scrolling (for mobile)
+@mixin scrollable-panel-touch {
+  @include scrollable-panel;
+  -webkit-overflow-scrolling: touch;
+}
+
+// ─── TYPOGRAPHY PATTERNS ───────────────────────────────────────────────────
+
+/// Primary text color (for headings and main content)
+@mixin text-primary {
+  color: var(--fab-color-text-primary);
+}
+
+/// Secondary text color (for labels, captions, descriptions)
+@mixin text-secondary {
+  color: var(--fab-color-text-secondary);
+}
+
+/// Disabled text appearance
+@mixin text-disabled {
+  color: var(--fab-color-text-disabled);
+}
+
+/// Text truncation with ellipsis
+@mixin text-truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/// Multi-line text clamp
+@mixin text-clamp($lines: 2) {
+  display: -webkit-box;
+  -webkit-line-clamp: $lines;
+  line-clamp: $lines;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+// ─── SHADOW PATTERNS ───────────────────────────────────────────────────────
+
+/// Floating panel shadow (for side panels, dropdowns, popovers)
+@mixin shadow-floating {
+  box-shadow: var(--fab-shadow-panel-floating);
+}
+
+/// Docked panel shadow (for edge-attached panels)
+@mixin shadow-docked {
+  box-shadow: var(--fab-shadow-panel-docked);
+}
+
+/// Navbar shadow
+@mixin shadow-navbar {
+  box-shadow: var(--fab-shadow-navbar);
+}
+
+// ─── INTERACTIVE PATTERNS ──────────────────────────────────────────────────
+
+/// Hover background for list items, rows, cards
+@mixin hover-highlight {
+  &:hover {
+    background-color: var(--fab-color-surface-secondary);
+  }
+}
+
+/// Active/selected highlight
+@mixin active-highlight {
+  background-color: var(--fab-color-interactive-pale);
+}
+
+// ─── OVERLAY PATTERNS ──────────────────────────────────────────────────────
+
+/// Modal/sheet backdrop overlay
+@mixin backdrop-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--fab-overlay-backdrop);
+  z-index: 1049;
+}
+
+// ─── DISABLED STATE ────────────────────────────────────────────────────────
+
+/// Standard disabled appearance
+@mixin disabled-state($opacity: 0.5) {
+  opacity: $opacity;
+  pointer-events: none;
+  cursor: default;
+}
+
+// ─── LAYOUT HELPERS ────────────────────────────────────────────────────────
+
+/// Flex row with gap (common for button groups, action bars)
+@mixin flex-row($gap: 0.5rem) {
+  display: flex;
+  align-items: center;
+  gap: $gap;
+}
+
+/// Flex column with gap
+@mixin flex-column($gap: 0.75rem) {
+  display: flex;
+  flex-direction: column;
+  gap: $gap;
+}

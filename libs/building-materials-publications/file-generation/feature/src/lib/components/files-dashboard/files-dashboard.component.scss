@@ -1,0 +1,76 @@
+@use 'trimbleThemes/core/colors.scss' as *;
+@use 'trimbleThemes/theme.scss' as *;
+
+:host {
+  height: 100%;
+}
+
+.dashboard-container {
+  $container-padding: 24px;
+  $main-navbar-height: 56px;
+
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+
+  .dashboard-header {
+    display: flex;
+    align-items: center;
+
+    .dashboard-titles {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+
+      .title {
+        font-size: $font-size-20;
+        font-weight: $font-weight-regular;
+        margin: 0;
+        color: $col_neutral_gray_10;
+      }
+
+      .subtitle {
+        font-size: $font-size-14;
+        font-weight: $font-weight-regular;
+        color: $col_neutral_gray_6;
+      }
+    }
+
+    .dashboard-actions {
+      display: flex;
+      flex: 1;
+      justify-content: flex-end;
+    }
+  }
+
+  .dashboard-content {
+    height: 100%;
+    margin-top: 16px;
+  }
+
+  .no-files-message {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 24px;
+    min-height: calc(100% - #{$main-navbar-height + $container-padding * 2});
+
+    &-titles {
+      display: flex;
+      align-items: center;
+      flex-direction: column;
+      font-weight: $font-weight-regular;
+
+      .title {
+        font-size: $font-size-24;
+        color: $col_trimble_brand_neutral_gray;
+      }
+
+      .subtitle {
+        font-size: $font-size-14;
+        color: $col_neutral_gray_8;
+      }
+    }
+  }
+}

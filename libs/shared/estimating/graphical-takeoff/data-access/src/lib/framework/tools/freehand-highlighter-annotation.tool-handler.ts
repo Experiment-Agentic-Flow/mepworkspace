@@ -1,9 +1,7 @@
 import { inject, Injectable } from '@angular/core';
-import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
 import { ActionType, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { FabricFreehandHighlighterAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { ColorUtilities } from '../../utils/color-utilities';
 import Constants from '../config/constants';
 import { StyleConstants } from '../config/style-constants';
 import { AnnotationSaveProcessor } from '../core/annotation-save-processor';
@@ -21,7 +19,6 @@ import { CanvasToolHandler } from './tool.handler';
 })
 export class FreehandHighlighterAnnotationToolHandler extends CanvasToolHandler {
   private readonly annotationSaveProcessor = inject(AnnotationSaveProcessor);
-  private readonly annotationStylesApi = inject(AnnotationStylesApi);
   private readonly fabricAnnotationUtils = inject(FabricAnnotationUtils);
   private readonly objectFactory = inject(ObjectFactory);
   private readonly utilities = inject(Utilities);
@@ -41,26 +38,6 @@ export class FreehandHighlighterAnnotationToolHandler extends CanvasToolHandler 
       groupType: AnnotationGroupType.freehandHighlighter,
       opacity: StyleConstants.STYLE_OPTIONS.highlighterOpacity,
     };
-  }
-
-  onMouseUp() {
-    if (this.canvas.isDrawingMode === true) {
-      this.canvas.isDrawingMode = false;
-    }
-  }
-
-  onMouseMove() {
-    if (this.canvas.isDrawingMode === false) {
-      this.canvas.isDrawingMode = true;
-
-      const style = this.annotationStylesApi.activeStyle();
-
-      this.canvas.freeDrawingBrush.color = ColorUtilities.convertHexToRGBA(
-        style.highlighterColor,
-        StyleConstants.STYLE_OPTIONS.highlighterOpacity
-      );
-      this.canvas.freeDrawingBrush.width = style.highlighterWidth;
-    }
   }
 
   onPathCreated(args: { path: fabric.Path }) {
@@ -126,8 +103,6 @@ export class FreehandHighlighterAnnotationToolHandler extends CanvasToolHandler 
 
   resetToolState() {
     this.objectsToSave.length = 0;
-
-    this.canvas.isDrawingMode = false;
 
     super.resetToolState();
   }

@@ -7,7 +7,13 @@
     "cancel": "Annuler",
     "commit": "Valider",
     "saveChanges": "Sauvegarder les modifications",
-    "sizeRequired": "Veuillez entrer une dimension"
+    "sizeRequired": "Veuillez entrer une dimension",
+    "cancelConfirmation": {
+      "title": "Quitter?",
+      "message": "Votre travail ne sera pas enregistré",
+      "leave": "Oui, quitter",
+      "stay": "Rester"
+    }
   },
   "takeoffPricingAndLabor": {
     "pricingAndLabor": "Prix et Main-d'œuvre"

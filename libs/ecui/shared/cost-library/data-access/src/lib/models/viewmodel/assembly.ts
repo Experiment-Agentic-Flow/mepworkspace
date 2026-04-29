@@ -16,8 +16,10 @@ export class Assembly {
   members: AssemblyMember[];
   variables: Variable[];
   formulaDefinition: string;
-  formulaMetaData: FormulaMetaData;    
+  formulaMetaData: FormulaMetaData;
   wbsItemsByCode: { [wbsTypeCode: string]: WbsItem };
+
+  focused = false;
 
   constructor() {
     this.members = [];
@@ -52,19 +54,23 @@ export class Assembly {
     this.note = dto.note ?? "";
     this.imageId = dto.imageId;
     this.imageName = dto.imageName;
-    this.members = dto.members ? dto.members.map((member) => { return new AssemblyMember(member, costLibraryItems)}) : [];
+    this.members = dto.members ? dto.members.map((member) => {
+      return new AssemblyMember(member, costLibraryItems)
+    }) : [];
     this.variables = dto.variables;
     this.formulaDefinition = dto.formulaDefinition;
     this.formulaMetaData = FormulaMetaData.fromDto(dto.formulaMetaData);
 
     this.wbsItemsByCode = {};
     let workBreakDownIds = dto.workBreakDownIds;
-    if (workBreakDownIds) {
+    if (workBreakDownIds && systemWbsItems.length) {
       Object.keys(workBreakDownIds).forEach(key => {
         const wbsid = workBreakDownIds[key];
         if (wbsid) {
           const wbsItem = systemWbsItems.find(w => w.id === wbsid);
-          this.wbsItemsByCode[key] = wbsItem;
+          if (wbsItem) {
+            this.wbsItemsByCode[key] = wbsItem;
+          }
         }
       });
     }
@@ -80,17 +86,20 @@ export class Assembly {
     dto.note = this.note ?? "";
     dto.imageId = this.imageId;
     dto.imageName = this.imageName;
-    dto.members = this.members ? this.members.map((member) => { return member.toDto()}) : [];
+    dto.members = this.members ? this.members.map((member) => {
+      return member.toDto()
+    }) : [];
     dto.variables = this.variables;
     dto.formulaDefinition = this.formulaDefinition;
     dto.formulaMetaData = FormulaMetaData.toDto(this.formulaMetaData);
-      
+
     dto.workBreakDownIds = {};
     if (this.wbsItemsByCode) {
       Object.keys(this.wbsItemsByCode).forEach(key => {
         const wbsItem = this.wbsItemsByCode[key];
-        if (wbsItem)
+        if (wbsItem) {
           dto.workBreakDownIds[key] = wbsItem.id;
+        }
       });
     }
 
@@ -102,10 +111,11 @@ export class Assembly {
   }
 
   assignWbsItemByWbsTypeCode(wbsTypeCode: string, wbs: WbsItem) {
-    if (wbs) 
+    if (wbs) {
       this.wbsItemsByCode[wbsTypeCode] = wbs;
-    else 
+    } else {
       delete this.wbsItemsByCode[wbsTypeCode];
+    }
   }
 
   getWbsItemByWbsTypeCode(wbsTypeCode: string): WbsItem {

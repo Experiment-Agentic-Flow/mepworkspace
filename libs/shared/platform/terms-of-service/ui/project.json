@@ -23,7 +23,8 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/shared/platform/terms-of-service/ui/jest.config.ts"
+        "jestConfig": "libs/shared/platform/terms-of-service/ui/jest.config.ts",
+        "tsConfig": "libs/shared/platform/terms-of-service/ui/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-platform-terms-of-service-ui"]
     }

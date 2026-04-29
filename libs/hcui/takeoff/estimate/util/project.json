@@ -4,7 +4,7 @@
   "projectType": "library",
   "sourceRoot": "libs/hcui/takeoff/estimate/util/src",
   "prefix": "mep",
- "tags": ["scope:hcui", "type:util"],
+  "tags": ["scope:hcui", "type:util"],
   "generators": {
     "@nx/angular:component": {
       "styleext": "scss"
@@ -20,7 +20,8 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/hcui/takeoff/estimate/util/jest.config.ts"
+        "jestConfig": "libs/hcui/takeoff/estimate/util/jest.config.ts",
+        "tsConfig": "libs/hcui/takeoff/estimate/util/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/hcui-takeoff-estimate-util"]
     }

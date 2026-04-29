@@ -1,74 +1,53 @@
 import '@angular/compiler';
 import { TestBed } from '@angular/core/testing';
+import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { ReplaySubject, firstValueFrom, of, throwError } from 'rxjs';
 import { Action } from '@ngrx/store';
-import { TranslocoTestingModule } from '@jsverse/transloco';
+import { ReplaySubject, firstValueFrom, of, throwError } from 'rxjs';
 
+import { ProjectsService } from '../services/projects.service';
 import * as ProjectsActions from './projects.actions';
 import { ProjectsEffects } from './projects.effects';
-import { ProjectsService } from '@hcworkspace/fabui/projects/data-access';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TranslocoService } from '@jsverse/transloco';
-import enUS from '../assets/i18n/en-US.json';
 
 describe('ProjectsEffects', () => {
   let actions$: ReplaySubject<Action>;
   let effects: ProjectsEffects;
   let projectsService: {
-    getProjects: jest.Mock;
+    getTCProjects: jest.Mock;
+    searchProjects: jest.Mock;
     createProject: jest.Mock;
+    updateProject: jest.Mock;
     deleteProject: jest.Mock;
   };
-  let toastService: { success: jest.Mock; error: jest.Mock };
-  let translocoService: TranslocoService;
 
   beforeEach(() => {
     actions$ = new ReplaySubject<Action>(1);
 
     projectsService = {
-      getProjects: jest.fn(),
+      getTCProjects: jest.fn(),
+      searchProjects: jest.fn(),
       createProject: jest.fn(),
+      updateProject: jest.fn(),
       deleteProject: jest.fn(),
     };
 
-    toastService = {
-      success: jest.fn(),
-      error: jest.fn(),
-    };
-
     TestBed.configureTestingModule({
-      imports: [
-        TranslocoTestingModule.forRoot({
-          langs: { 'en-US': { 'projects-data-access': enUS } },
-          translocoConfig: {
-            availableLangs: ['en-US'],
-            defaultLang: 'en-US',
-          },
-        }),
-      ],
+      imports: [],
       providers: [
         ProjectsEffects,
         provideMockActions(() => actions$),
         { provide: ProjectsService, useValue: projectsService },
-        { provide: MepToastService, useValue: toastService },
       ],
     });
-
-    translocoService = TestBed.inject(TranslocoService);
     effects = TestBed.inject(ProjectsEffects);
   });
 
   it('should dispatch getProjectsSuccess when getProjects succeeds', async () => {
     const response = {
-      projects: [{ id: '1' }],
-      totalCount: 1,
-      stats: {
-        totalActiveProjects: 1,
-        totalAvgCompletion: 80,
-      },
+      data: [{ id: '1' }],
+      pagination: { totalItems: 1, pageIndex: 1 },
     };
-    projectsService.getProjects.mockReturnValue(of(response as any));
+    projectsService.searchProjects.mockReturnValue(of(response as any));
 
     const resultPromise = firstValueFrom(effects.getProjects$);
     actions$.next(ProjectsActions.getProjects({ page: 2, pageSize: 25 }));
@@ -76,20 +55,44 @@ describe('ProjectsEffects', () => {
 
     expect(result).toEqual(
       ProjectsActions.getProjectsSuccess({
-        projects: response.projects as any,
-        totalCount: 1,
-        totalActiveProjects: 1,
-        totalAvgCompletion: 80,
+        projects: response.data as any,
+        pagination: response.pagination as any,
+        totalProjectCount: 0,
+        totalAssembliesCount: 0,
+        totalActiveProjects: 0,
+        totalAvgCompletion: 0,
         append: true,
       })
     );
-    expect(projectsService.getProjects).toHaveBeenCalledWith(2, 25);
-    expect(toastService.error).not.toHaveBeenCalled();
+    expect(projectsService.searchProjects).toHaveBeenCalled();
+  });
+
+  it('should dispatch getTCProjectsSuccess when getTCProjects succeeds', async () => {
+    const tcProjects = [{ id: 'tc-1', name: 'TC Project 1' }] as any;
+    projectsService.getTCProjects.mockReturnValue(of(tcProjects));
+
+    const resultPromise = firstValueFrom(effects.getTCProjects$);
+    actions$.next(ProjectsActions.getTCProjects({}));
+    const result = await resultPromise;
+
+    expect(result).toEqual(ProjectsActions.getTCProjectsSuccess({ tcProjects }));
+    expect(projectsService.getTCProjects).toHaveBeenCalled();
+  });
+
+  it('should dispatch getTCProjectsFailure when getTCProjects fails', async () => {
+    const error = { error: { title: 'TC failed' } };
+    projectsService.getTCProjects.mockReturnValue(throwError(() => error));
+
+    const resultPromise = firstValueFrom(effects.getTCProjects$);
+    actions$.next(ProjectsActions.getTCProjects({}));
+    const result = await resultPromise;
+
+    expect(result).toEqual(ProjectsActions.getTCProjectsFailure({ error }));
   });
 
   it('should dispatch getProjectsFailure and show toast on getProjects error', async () => {
     const error = { error: { title: 'Boom' } };
-    projectsService.getProjects.mockReturnValue(throwError(() => error));
+    projectsService.searchProjects.mockReturnValue(throwError(() => error));
 
     const resultPromise = firstValueFrom(effects.getProjects$);
     actions$.next(ProjectsActions.getProjects({ page: 1, pageSize: 10 }));
@@ -101,14 +104,10 @@ describe('ProjectsEffects', () => {
 
   it('should flag append as false when requesting the first page', async () => {
     const response = {
-      projects: [{ id: '42' }],
-      totalCount: 1,
-      stats: {
-        totalActiveProjects: 1,
-        totalAvgCompletion: 50,
-      },
+      data: [{ id: '42' }],
+      pagination: { totalItems: 1, pageIndex: 0 },
     };
-    projectsService.getProjects.mockReturnValue(of(response as any));
+    projectsService.searchProjects.mockReturnValue(of(response as any));
 
     const resultPromise = firstValueFrom(effects.getProjects$);
     actions$.next(ProjectsActions.getProjects({ pageSize: 10 }));
@@ -116,14 +115,16 @@ describe('ProjectsEffects', () => {
 
     expect(result).toEqual(
       ProjectsActions.getProjectsSuccess({
-        projects: response.projects as any,
-        totalCount: 1,
-        totalActiveProjects: 1,
-        totalAvgCompletion: 50,
+        projects: response.data as any,
+        pagination: response.pagination as any,
+        totalProjectCount: 0,
+        totalAssembliesCount: 0,
+        totalActiveProjects: 0,
+        totalAvgCompletion: 0,
         append: false,
       })
     );
-    expect(projectsService.getProjects).toHaveBeenCalledWith(undefined, 10);
+    expect(projectsService.searchProjects).toHaveBeenCalled();
   });
 
   it('should dispatch createProjectSuccess and toast success', async () => {
@@ -135,8 +136,6 @@ describe('ProjectsEffects', () => {
     const result = await resultPromise;
 
     expect(result).toEqual(ProjectsActions.createProjectSuccess({ project }));
-    // In test environment, translocoService.translate returns the key
-    expect(toastService.success).toHaveBeenCalledWith('projects-data-access.success.projectCreated');
   });
 
   it('should dispatch createProjectFailure and toast error', async () => {
@@ -144,11 +143,45 @@ describe('ProjectsEffects', () => {
     projectsService.createProject.mockReturnValue(throwError(() => error));
 
     const resultPromise = firstValueFrom(effects.createProject$);
-    actions$.next(ProjectsActions.createProject({ project: { name: 'test' } }));
+    actions$.next(
+      ProjectsActions.createProject({
+        project: {
+          name: 'test',
+          description: 'Test',
+          status: 'pending',
+          priority: 'medium',
+          materialType: 'steel',
+          projectType: 'HVAC',
+          startDate: '2024-01-01T00:00:00Z',
+        },
+      })
+    );
     const result = await resultPromise;
 
     expect(result).toEqual(ProjectsActions.createProjectFailure({ error }));
     // expect(toastService.error).toHaveBeenCalledWith('Error creating project - Fail', 'toastError-createProject', 5000);
+  });
+
+  it('should dispatch updateProjectSuccess and toast success', async () => {
+    const project = { id: '9', name: 'Updated' } as any;
+    projectsService.updateProject.mockReturnValue(of(project));
+
+    const resultPromise = firstValueFrom(effects.updateProject$);
+    actions$.next(ProjectsActions.updateProject({ id: '9', project }));
+    const result = await resultPromise;
+
+    expect(result).toEqual(ProjectsActions.updateProjectSuccess({ project }));
+  });
+
+  it('should dispatch updateProjectFailure and toast error', async () => {
+    const error = { error: { title: 'UpdateFail' } };
+    projectsService.updateProject.mockReturnValue(throwError(() => error));
+
+    const resultPromise = firstValueFrom(effects.updateProject$);
+    actions$.next(ProjectsActions.updateProject({ id: '9', project: { name: 'Updated' } as any }));
+    const result = await resultPromise;
+
+    expect(result).toEqual(ProjectsActions.updateProjectFailure({ error }));
   });
 
   it('should dispatch deleteProjectSuccess and toast success', async () => {
@@ -156,12 +189,10 @@ describe('ProjectsEffects', () => {
     projectsService.deleteProject.mockReturnValue(of(void 0));
 
     const resultPromise = firstValueFrom(effects.deleteProject$);
-    actions$.next(ProjectsActions.deleteProject({ project }));
+    actions$.next(ProjectsActions.deleteProject({ id: project.id }));
     const result = await resultPromise;
 
-    expect(result).toEqual(ProjectsActions.deleteProjectSuccess({ project: { ...project } }));
-    // In test environment, translocoService.translate returns the key
-    expect(toastService.success).toHaveBeenCalledWith('projects-data-access.success.projectDeleted');
+    expect(result).toEqual(ProjectsActions.deleteProjectSuccess({ id: project.id }));
   });
 
   it('should dispatch deleteProjectFailure and toast error', async () => {
@@ -170,10 +201,378 @@ describe('ProjectsEffects', () => {
     projectsService.deleteProject.mockReturnValue(throwError(() => error));
 
     const resultPromise = firstValueFrom(effects.deleteProject$);
-    actions$.next(ProjectsActions.deleteProject({ project }));
+    actions$.next(ProjectsActions.deleteProject({ id: project.id }));
     const result = await resultPromise;
 
     expect(result).toEqual(ProjectsActions.deleteProjectFailure({ error }));
     // expect(toastService.error).toHaveBeenCalledWith('Error deleting project - DeleteFail', 'toastError-deleteProject', 5000);
+  });
+
+  it('should normalize pagination type to offset when invalid', async () => {
+    const response = {
+      data: [{ id: '1' }],
+      pagination: { totalItems: 1, pageIndex: 0 },
+    };
+    projectsService.searchProjects.mockReturnValue(of(response as any));
+
+    const resultPromise = firstValueFrom(effects.getProjects$);
+    actions$.next(
+      ProjectsActions.getProjects({
+        request: {
+          pagination: {
+            type: 'page' as any,
+            pageIndex: 0,
+            pageSize: 25,
+          },
+        } as any,
+      })
+    );
+    await resultPromise;
+
+    expect(projectsService.searchProjects).toHaveBeenCalledWith(
+      expect.objectContaining({
+        pagination: expect.objectContaining({
+          type: 'offset',
+          pageIndex: 0,
+          pageSize: 25,
+        }),
+      }),
+      undefined
+    );
+  });
+
+  it('should clamp pagination pageSize to max of 500', async () => {
+    const response = {
+      data: [{ id: '1' }],
+      pagination: { totalItems: 1, pageIndex: 0 },
+    };
+    projectsService.searchProjects.mockReturnValue(of(response as any));
+
+    const resultPromise = firstValueFrom(effects.getProjects$);
+    actions$.next(
+      ProjectsActions.getProjects({
+        request: {
+          pagination: {
+            type: 'offset',
+            pageIndex: 0,
+            pageSize: 999,
+          },
+        } as any,
+      })
+    );
+    await resultPromise;
+
+    expect(projectsService.searchProjects).toHaveBeenCalledWith(
+      expect.objectContaining({
+        pagination: expect.objectContaining({
+          type: 'offset',
+          pageSize: 500,
+        }),
+      }),
+      undefined
+    );
+  });
+
+  it('should keep pagination type cursor when provided', async () => {
+    const response = {
+      data: [{ id: '1' }],
+      pagination: { totalItems: 1, pageIndex: 0 },
+    };
+    projectsService.searchProjects.mockReturnValue(of(response as any));
+
+    const resultPromise = firstValueFrom(effects.getProjects$);
+    actions$.next(
+      ProjectsActions.getProjects({
+        request: {
+          pagination: {
+            type: 'cursor',
+            pageIndex: 0,
+            pageSize: 25,
+          },
+        } as any,
+      })
+    );
+    await resultPromise;
+
+    expect(projectsService.searchProjects).toHaveBeenCalledWith(
+      expect.objectContaining({
+        pagination: expect.objectContaining({
+          type: 'cursor',
+          pageIndex: 0,
+          pageSize: 25,
+        }),
+      }),
+      undefined
+    );
+  });
+
+  it('should default pagination type and pageSize when omitted', async () => {
+    const response = {
+      data: [{ id: '1' }],
+      pagination: { totalItems: 1, pageIndex: 0 },
+    };
+    projectsService.searchProjects.mockReturnValue(of(response as any));
+
+    const resultPromise = firstValueFrom(effects.getProjects$);
+    actions$.next(ProjectsActions.getProjects({}));
+    await resultPromise;
+
+    expect(projectsService.searchProjects).toHaveBeenCalledWith(
+      expect.objectContaining({
+        pagination: expect.objectContaining({
+          type: 'offset',
+          pageIndex: 0,
+          pageSize: 100,
+        }),
+      }),
+      undefined
+    );
+  });
+
+  it('should use provided sort when request includes sort', async () => {
+    const response = {
+      data: [{ id: '1' }],
+      pagination: { totalItems: 1, pageIndex: 0 },
+    };
+    const sort = [{ field: 'status', order: 'desc' }] as any;
+    projectsService.searchProjects.mockReturnValue(of(response as any));
+
+    const resultPromise = firstValueFrom(effects.getProjects$);
+    actions$.next(
+      ProjectsActions.getProjects({
+        request: {
+          sort,
+          pagination: {
+            type: 'offset',
+            pageIndex: 0,
+            pageSize: 25,
+          },
+        } as any,
+      })
+    );
+    await resultPromise;
+
+    expect(projectsService.searchProjects).toHaveBeenCalledWith(expect.objectContaining({ sort }), undefined);
+  });
+
+  it('should clamp pagination pageSize when zero or negative', async () => {
+    const response = {
+      data: [{ id: '1' }],
+      pagination: { totalItems: 1, pageIndex: 0 },
+    };
+    projectsService.searchProjects.mockReturnValue(of(response as any));
+
+    const resultPromise = firstValueFrom(effects.getProjects$);
+    actions$.next(
+      ProjectsActions.getProjects({
+        request: {
+          pagination: {
+            type: 'offset',
+            pageIndex: 0,
+            pageSize: 0,
+          },
+        } as any,
+      })
+    );
+    await resultPromise;
+
+    expect(projectsService.searchProjects).toHaveBeenCalledWith(
+      expect.objectContaining({
+        pagination: expect.objectContaining({
+          pageSize: 100,
+        }),
+      }),
+      undefined
+    );
+
+    const secondPromise = firstValueFrom(effects.getProjects$);
+    actions$.next(
+      ProjectsActions.getProjects({
+        request: {
+          pagination: {
+            type: 'offset',
+            pageIndex: 0,
+            pageSize: -5,
+          },
+        } as any,
+      })
+    );
+    await secondPromise;
+
+    expect(projectsService.searchProjects).toHaveBeenCalledWith(
+      expect.objectContaining({
+        pagination: expect.objectContaining({
+          pageSize: 100,
+        }),
+      }),
+      undefined
+    );
+  });
+
+  it('should clamp negative pageIndex to zero', async () => {
+    const response = {
+      data: [{ id: '1' }],
+      pagination: { totalItems: 1, pageIndex: 0 },
+    };
+    projectsService.searchProjects.mockReturnValue(of(response as any));
+
+    const resultPromise = firstValueFrom(effects.getProjects$);
+    actions$.next(
+      ProjectsActions.getProjects({
+        request: {
+          pagination: {
+            type: 'offset',
+            pageIndex: -4,
+            pageSize: 25,
+          },
+        } as any,
+      })
+    );
+    await resultPromise;
+
+    expect(projectsService.searchProjects).toHaveBeenCalledWith(
+      expect.objectContaining({
+        pagination: expect.objectContaining({
+          pageIndex: 0,
+        }),
+      }),
+      undefined
+    );
+  });
+
+  it('should clamp negative page to zero when request pageIndex missing', async () => {
+    const response = {
+      data: [{ id: '1' }],
+      pagination: { totalItems: 1, pageIndex: 0 },
+    };
+    projectsService.searchProjects.mockReturnValue(of(response as any));
+
+    const resultPromise = firstValueFrom(effects.getProjects$);
+    actions$.next(ProjectsActions.getProjects({ page: -2 }));
+    await resultPromise;
+
+    expect(projectsService.searchProjects).toHaveBeenCalledWith(
+      expect.objectContaining({
+        pagination: expect.objectContaining({
+          pageIndex: 0,
+        }),
+      }),
+      undefined
+    );
+  });
+
+  it('should default pageSize when non-finite', async () => {
+    const response = {
+      data: [{ id: '1' }],
+      pagination: { totalItems: 1, pageIndex: 0 },
+    };
+    projectsService.searchProjects.mockReturnValue(of(response as any));
+
+    const resultPromise = firstValueFrom(effects.getProjects$);
+    actions$.next(
+      ProjectsActions.getProjects({
+        request: {
+          pagination: {
+            type: 'offset',
+            pageIndex: 0,
+            pageSize: Number.POSITIVE_INFINITY,
+          },
+        } as any,
+      })
+    );
+    await resultPromise;
+
+    expect(projectsService.searchProjects).toHaveBeenCalledWith(
+      expect.objectContaining({
+        pagination: expect.objectContaining({
+          pageSize: 100,
+        }),
+      }),
+      undefined
+    );
+  });
+
+  it('should fall back to action pageSize when pagination pageSize is null', async () => {
+    const response = {
+      data: [{ id: '1' }],
+      pagination: { totalItems: 1, pageIndex: 0 },
+    };
+    projectsService.searchProjects.mockReturnValue(of(response as any));
+
+    const resultPromise = firstValueFrom(effects.getProjects$);
+    actions$.next(
+      ProjectsActions.getProjects({
+        pageSize: 250,
+        request: {
+          pagination: {
+            type: 'offset',
+            pageIndex: 0,
+            pageSize: null as any,
+          },
+        } as any,
+      })
+    );
+    await resultPromise;
+
+    expect(projectsService.searchProjects).toHaveBeenCalledWith(
+      expect.objectContaining({
+        pagination: expect.objectContaining({
+          pageSize: 250,
+        }),
+      }),
+      undefined
+    );
+  });
+
+  it('should dispatch getLatestProjectColorSuccess with trimmed color when lookup succeeds', async () => {
+    projectsService.searchProjects.mockReturnValue(
+      of({
+        data: [{ id: '1', color: '  #E6194B  ' }],
+        pagination: { totalItems: 1, pageIndex: 0, pageSize: 1 },
+      } as any)
+    );
+
+    const resultPromise = firstValueFrom(effects.getLatestProjectColor$);
+    actions$.next(ProjectsActions.getLatestProjectColor({ apiMessagesContext: 'wizard-basics' }));
+    const result = await resultPromise;
+
+    expect(result).toEqual(ProjectsActions.getLatestProjectColorSuccess({ color: '#E6194B' }));
+    expect(projectsService.searchProjects).toHaveBeenCalledWith(
+      {
+        sort: [{ field: 'createdat', order: 'desc' }],
+        pagination: {
+          type: 'offset',
+          pageIndex: 0,
+          pageSize: 1,
+        },
+      },
+      'wizard-basics'
+    );
+  });
+
+  it('should dispatch getLatestProjectColorSuccess with null when latest project has no color', async () => {
+    projectsService.searchProjects.mockReturnValue(
+      of({
+        data: [{ id: '1', color: '   ' }],
+        pagination: { totalItems: 1, pageIndex: 0, pageSize: 1 },
+      } as any)
+    );
+
+    const resultPromise = firstValueFrom(effects.getLatestProjectColor$);
+    actions$.next(ProjectsActions.getLatestProjectColor({}));
+    const result = await resultPromise;
+
+    expect(result).toEqual(ProjectsActions.getLatestProjectColorSuccess({ color: null }));
+  });
+
+  it('should dispatch getLatestProjectColorFailure when lookup fails', async () => {
+    const error = { message: 'lookup failed' };
+    projectsService.searchProjects.mockReturnValue(throwError(() => error));
+
+    const resultPromise = firstValueFrom(effects.getLatestProjectColor$);
+    actions$.next(ProjectsActions.getLatestProjectColor({}));
+    const result = await resultPromise;
+
+    expect(result).toEqual(ProjectsActions.getLatestProjectColorFailure({ error }));
   });
 });

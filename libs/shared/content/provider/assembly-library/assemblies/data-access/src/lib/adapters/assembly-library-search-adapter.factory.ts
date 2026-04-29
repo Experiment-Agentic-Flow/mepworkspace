@@ -4,6 +4,7 @@ import { SharedContentProviderAssemblyLibraryAssembliesDataAccessModule } from '
 import { AssemblyLibrarySearchService } from '../services/assembly-library-search.service';
 import { AssemblyLibrarySearchAdapter } from './assembly-library-search.adapter';
 import { DesignationsSearchAdapter } from './designations-search.adapter';
+import { SpecializedAssembliesSearchAdapter } from './specialized-assemblies-search.adapter';
 import { TranslocoService } from '@jsverse/transloco';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { TrimbleAssemblySearchAdapter } from './trimble-assembly-search.adapter';
@@ -39,7 +40,23 @@ export class AssemblyLibrarySearchAdapterFactory {
   }
 
   createTrimbleAssemblyAdapter(region: string, orderBy?: string) {
-    const adapter = new TrimbleAssemblySearchAdapter(this.assemblyLibrarySearchService, this.toastService, this.translocoService, region, orderBy);
+    const adapter = new TrimbleAssemblySearchAdapter(
+      this.assemblyLibrarySearchService,
+      this.toastService,
+      this.translocoService,
+      region,
+      orderBy
+    );
+    return adapter;
+  }
+
+  createSpecializedAssemblyAdapter(orderBy?: string) {
+    const adapter = new SpecializedAssembliesSearchAdapter(
+      this.assemblyLibrarySearchService,
+      this.toastService,
+      this.translocoService,
+      orderBy
+    );
     return adapter;
   }
 }

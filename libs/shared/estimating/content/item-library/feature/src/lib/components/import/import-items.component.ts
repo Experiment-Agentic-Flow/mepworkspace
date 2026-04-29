@@ -4,6 +4,7 @@ import {
   EventEmitter,
   Inject,
   Input,
+  input,
   OnChanges,
   Output,
   Signal,
@@ -17,6 +18,7 @@ import {
 import { IMPORT_ITEMS_EXPORT_TOOL_LINK } from '@hcworkspace/shared/estimating/content/item-library/tokens';
 import { TranslocoService } from '@jsverse/transloco';
 import { featureScopeName } from '../../transloco.scope';
+import { ImportOption } from '@hcworkspace/shared/content/list-management/model';
 
 @Component({
   selector: 'mep-import-items',
@@ -26,6 +28,7 @@ import { featureScopeName } from '../../transloco.scope';
 })
 export class ImportItemsComponent implements OnChanges {
   @Input() isPopupVisible: boolean;
+  importOptionSelected = input.required<ImportOption>();
   @Output() cancelClicked: EventEmitter<void> = new EventEmitter();
   @Output() importClicked: EventEmitter<void> = new EventEmitter();
 
@@ -39,7 +42,9 @@ export class ImportItemsComponent implements OnChanges {
   isImportEnabled: Signal<boolean>;
   ImportStatus = ImportItemsStatus;
   importStatusMessage: Signal<string>;
-  private allowedFileTypes = ['application/x-zip-compressed', 'application/zip'];
+  ImportOptions = ImportOption;
+  private allowedAccubidClassicImportFileTypes = ['application/x-zip-compressed', 'application/zip'];
+  private allowedCsvImportFileTypes = ['text/csv'];
 
   constructor(
     private importItemFacade: ImportItemsFacade,
@@ -107,7 +112,11 @@ export class ImportItemsComponent implements OnChanges {
   onFileUploadValueChanged(event) {
     if (event.value.length === 0) return;
 
-    this.invalidFileFormat = !this.allowedFileTypes.some((allowedType) => allowedType === event.value[0].type);
+    const allowedFileTypes =
+      this.importOptionSelected() === ImportOption.accubidClassicImport
+        ? this.allowedAccubidClassicImportFileTypes
+        : this.allowedCsvImportFileTypes;
+    this.invalidFileFormat = !allowedFileTypes.some((allowedType) => allowedType === event.value[0].type);
     if (this.invalidFileFormat) return;
 
     this.importItemFacade.startImport(event.value[0]);
@@ -138,5 +147,9 @@ export class ImportItemsComponent implements OnChanges {
 
   onExportToolDownloadClicked() {
     window.open(this.exportToolLink, '_blank');
+  }
+
+  onDownloadCsvTemplateClicked() {
+   //TODO: Replace with actual CSV template download link when available
   }
 }

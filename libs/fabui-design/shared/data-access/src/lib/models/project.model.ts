@@ -45,6 +45,8 @@ export interface Project {
   projectSightMode?: 'create' | 'link';
   projectSightPortfolio?: string;
   trimbleConnectMode?: 'create' | 'link';
+  trimbleConnectProjectId?: string;
+  trimbleConnectProjectName?: string;
   autoSyncAccess?: boolean;
 
   // Project Identification

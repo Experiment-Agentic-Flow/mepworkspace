@@ -1,35 +1,24 @@
-@if (!bulkCablesLoadedSignal()) {
-  <p class="loading-message">Loading cables...</p>
-} @else if (bulkCablesSignal().length === 0) {
-  <p class="empty-message">No cables found for this project.</p>
-} @else {
-  <h3>Cables ({{ bulkCablesSignal().length }})</h3>
-  <table class="cable-table">
-    <thead>
-      <tr>
-        <th>ID</th>
-        <th>Name</th>
-        <th>Description</th>
-        <th>Cable Type</th>
-        <th>Installation Method</th>
-        <th>Length</th>
-        <th>Temperature</th>
-        <th>Size (Auto)</th>
-      </tr>
-    </thead>
-    <tbody>
-      @for (cable of bulkCablesSignal(); track cable.currentState?.id) {
-        <tr>
-          <td>{{ cable.currentState?.id }}</td>
-          <td>{{ cable.currentState?.name }}</td>
-          <td>{{ cable.currentState?.description }}</td>
-          <td>{{ cable.currentState?.cableType?.id }}</td>
-          <td>{{ cable.currentState?.installationMethod?.id }}</td>
-          <td>{{ cable.currentState?.cableLength?.length }}</td>
-          <td>{{ cable.currentState?.cableThermalSettings?.temperature }}</td>
-          <td>{{ cable.currentState?.size?.isAuto ? 'Auto' : 'Manual' }}</td>
-        </tr>
-      }
-    </tbody>
-  </table>
+<div *transloco="let t">
+  @if(isWaitingForFilterSignal()) {
+    <p>Waiting for filter...</p>
+  } @else {  
+  @defer (when bulkCablesLoadedSignal()) {
+    @if (bulkCablesSignal().length === 0) {
+    <p>No cables found for this project.</p>
+    } @else {
+      <bulkedit-grid
+        [dataSource]="gridDataSource()"
+        [gridOptions]="gridOptions"
+        [loading]="gridLoadingMessage()"
+        >
+      </bulkedit-grid>
+    }
+  } @loading {
+    <div>
+      <p>Loading cables...</p>
+    </div>
+  } @placeholder {
+    <p>Fetching data...</p>
+  }
 }
+</div>

@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { take, map, filter, withLatestFrom } from 'rxjs/operators';
-import { BreadcrumbData } from '@hcworkspace/hcui/shared/ui';
+import { BreadcrumbData } from '@hcworkspace/shared/user-interface/breadcrumb-data';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 

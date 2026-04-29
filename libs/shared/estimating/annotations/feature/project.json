@@ -18,7 +18,8 @@
         "lintFilePatterns": [
           "libs/shared/estimating/annotations/feature/**/*.ts",
           "libs/shared/estimating/annotations/feature/**/*.html"
-        ]
+        ],
+        "tsConfig": "libs/shared/estimating/annotations/feature/tsconfig.spec.json"
       }
     },
     "test": {
@@ -28,7 +29,8 @@
         "codeCoverageExclude": ["**/debug-tools-panel/**"],
         "stylePreprocessorOptions": {
           "includePaths": ["trimbleThemes"]
-        }
+        },
+        "tsConfig": "libs/shared/estimating/annotations/feature/tsconfig.spec.json"
       },
       "configurations": {
         "ci": {

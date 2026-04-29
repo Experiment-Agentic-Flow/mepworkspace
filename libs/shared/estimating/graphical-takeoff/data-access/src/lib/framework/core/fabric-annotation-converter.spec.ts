@@ -3336,6 +3336,7 @@ describe('FabricAnnotationConverter', () => {
         expect(group.sourceName).toBeUndefined();
         expect(group.order).toBeUndefined();
         expect(group.multiPageId).toBeUndefined();
+        expect(group.totalIsoLength).toBeUndefined();
         expect(group.workspaceId).toBe('workspace-length-rev');
 
         const startAnn = group.annotations.find((a) => a.id === startCircleId)! as LengthTakeoffCircleAnnotation;

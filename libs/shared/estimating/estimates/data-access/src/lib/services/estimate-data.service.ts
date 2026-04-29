@@ -1,11 +1,13 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Inject, Injectable } from '@angular/core';
+import { inject, Inject, Injectable, Signal } from '@angular/core';
 import { Estimate, EstimateInfo, EstimateWithCustomerId } from '@hcworkspace/shared/estimating/estimates/model';
-import { LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
-import { Observable } from 'rxjs';
-import { EstimatesConfig } from '../config/estimates.config';
-import { Guid } from 'guid-typescript';
 import { COPYJOB_ORCHESTRATOR_URI_BASE, ESTIMATE_DATA_BASE_URI } from '@hcworkspace/shared/estimating/estimates/tokens';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
+import { Guid } from 'guid-typescript';
+import { Observable } from 'rxjs';
+import { FeatureFlags } from '../../../../shared-estimates-flags';
+import { EstimatesConfig } from '../config/estimates.config';
 
 @Injectable({
   providedIn: 'root',
@@ -14,6 +16,7 @@ export class EstimateDataService {
   private requestOptions = { headers: {} };
   private estimateDataV2 = 'v2/estimate';
   readonly defaultApplicationId = 'mep';
+  protected readonly featureFlagsApi = inject(FeatureFlagsApi);
 
   constructor(
     @Inject(EstimatesConfig) private env: EstimatesConfig,
@@ -23,6 +26,8 @@ export class EstimateDataService {
   ) {
     this.requestOptions = { headers: { 'X-Application': env.applicationId ?? this.defaultApplicationId } };
   }
+
+  readonly bidBreakdownEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_BidBreakdown);
 
   getEstimates(): Observable<Estimate[]> {
     return this.httpClient.get<Estimate[]>(this.estimateDataURI + '/estimate/list', this.requestOptions);
@@ -74,7 +79,7 @@ export class EstimateDataService {
     projectInfo: { projectId?: string; projectName?: string; trimbleConnectLicenseId?: string },
     templateEstimateId?: string,
     customerForestId?: string,
-    transactionId?: string,
+    transactionId?: string
   ): Observable<any> {
     const request = {
       transactionId: transactionId,
@@ -86,6 +91,10 @@ export class EstimateDataService {
       projectName: projectInfo.projectName,
       trimbleConnectLicenseId: projectInfo.trimbleConnectLicenseId,
       customerForestId: customerForestId,
+      //TODO: To be removed with the 'TruEst_BidBreakdown' Feature Flag. Also remove from the Estimate Data service.
+      options: {
+        bidBreakdownsFeatureFlag: this.bidBreakdownEnabled(),
+      },
     };
 
     return this.httpClient.post<any>(`${this.estimateDataURI}/estimateorchestrator/estimate`, request);

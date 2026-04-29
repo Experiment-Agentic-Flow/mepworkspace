@@ -1,0 +1,30 @@
+<div class="dashboard-container">
+  <div class="dashboard-header">
+    <div class="dashboard-titles">
+      <h1 class="title">List of Files</h1>
+      @if (!loading() && totalFileItems() > 0) {
+        <p class="subtitle">{{ totalFileItems() | i18nPlural: totalItemsMessageMapping }}</p>
+      }
+    </div>
+    @if (!loading() && totalFileItems() > 0) {
+      <div class="dashboard-actions">
+        <mep-generate-file-button></mep-generate-file-button>
+      </div>
+    }
+  </div>
+
+  <div class="dashboard-content" [mepSpinner]="loading()" mepSpinnerSize="large">
+    @if (!loading() && totalFileItems() === 0) {
+      <div class="no-files-message">
+        <img class="no-files-message-image" src="assets/images/files.svg" alt="No Files" />
+        <div class="no-files-message-titles">
+          <p class="title">No files yet</p>
+          <p class="subtitle">Please generate new file</p>
+        </div>
+        <mep-generate-file-button></mep-generate-file-button>
+      </div>
+    } @else if (!loading()) {
+      <mep-files-grid [files]="exportFiles()"></mep-files-grid>
+    }
+  </div>
+</div>

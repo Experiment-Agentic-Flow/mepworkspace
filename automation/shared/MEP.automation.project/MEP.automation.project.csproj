@@ -4,7 +4,7 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Selenium.WebDriver.ChromeDriver" Version="134.0.6998.3500" />
+    <PackageReference Include="Selenium.WebDriver.ChromeDriver" Version="147.0.7727.5700" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\MEP.automation.authentication\MEP.automation.authentication.csproj" />

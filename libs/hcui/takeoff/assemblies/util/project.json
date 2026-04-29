@@ -20,7 +20,8 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/hcui/takeoff/assemblies/util/jest.config.ts"
+        "jestConfig": "libs/hcui/takeoff/assemblies/util/jest.config.ts",
+        "tsConfig": "libs/hcui/takeoff/assemblies/util/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/hcui-takeoff-assemblies-util"]
     }

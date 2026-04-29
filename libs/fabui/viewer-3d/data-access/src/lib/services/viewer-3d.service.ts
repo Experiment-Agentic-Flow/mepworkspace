@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { BOMItem } from '@hcworkspace/fabui/viewer3D/models';
+import { BOMItem } from '@hcworkspace/fabui/viewer3D/model';
 import { delay, map, Observable, of } from 'rxjs';
 import { API_SERVICE_BASE_URI } from '@hcworkspace/fabui/shared/data-access';
 

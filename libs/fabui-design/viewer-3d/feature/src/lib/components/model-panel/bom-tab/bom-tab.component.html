@@ -7,17 +7,18 @@
         color="secondary"
         size="sm"
         (buttonClick)="refreshRequested.emit()"
-        [disabled]="loading()">
+        [disabled]="loading()"
+      >
         <modus-wc-icon name="refresh" decorative size="sm"></modus-wc-icon>
         <span>Refresh</span>
       </modus-wc-button>
     </div>
   </div>
-  
+
   <div class="bom-list">
     @if (loading()) {
       <div class="loading-state">
-        <modus-wc-progress [value]="50" [indeterminate]="true"></modus-wc-progress>
+        <modus-wc-loader variant="ring" color="primary" size="md" ariaLabel="Loading BOM"></modus-wc-loader>
         <p>Loading BOM...</p>
       </div>
     } @else if (error()) {
@@ -40,7 +41,7 @@
           <span class="summary-value">{{ parts().length }}</span>
         </div>
       </div>
-      
+
       <!-- BOM Table -->
       <div class="bom-table-container">
         <table class="bom-table">

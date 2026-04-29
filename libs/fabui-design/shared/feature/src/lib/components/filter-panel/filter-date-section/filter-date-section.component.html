@@ -1,7 +1,4 @@
-<modus-wc-collapse
-  [expanded]="actualExpanded()"
-  [bordered]="true"
-  (expandedChange)="onExpandedChange($event)">
+<modus-wc-collapse [expanded]="actualExpanded()" [bordered]="true" (expandedChange)="onExpandedChange($event)">
   <div slot="header" class="filter-section-header">
     <span class="filter-section-title">{{ title() }}</span>
     @if (hasActiveFilter()) {
@@ -12,46 +9,51 @@
     <!-- Clear Button -->
     <div class="clear-button-row">
       <modus-wc-button
-        variant="borderless"
+        variant="outlined"
         color="primary"
         size="xs"
         [disabled]="!canClear()"
-        (buttonClick)="onClearDate()">
+        (buttonClick)="onClearDate()"
+      >
         Clear
       </modus-wc-button>
     </div>
-    
+
     <!-- Date Inputs -->
     <div class="date-inputs">
       <!-- From Date -->
       <div class="date-field">
         <modus-wc-input-label [labelText]="dateFromLabel()" size="md"></modus-wc-input-label>
         <modus-wc-date
-          [value]="currentDateFrom() ?? ''"
+          [value]="displayDateFrom()"
           [format]="detectedDateFormat()"
-          (valueChange)="onDateFromChange($event)">
+          (inputChange)="onDateFromChange($event)"
+          (inputBlur)="onDateFromChange($event)"
+        >
         </modus-wc-date>
       </div>
-      
+
       <!-- To Date -->
       <div class="date-field">
         <modus-wc-input-label [labelText]="dateToLabel()" size="md"></modus-wc-input-label>
         <modus-wc-date
-          [value]="currentDateTo() ?? ''"
+          [value]="displayDateTo()"
           [format]="detectedDateFormat()"
           [min]="minDateTo()"
-          (valueChange)="onDateToChange($event)">
+          (inputChange)="onDateToChange($event)"
+          (inputBlur)="onDateToChange($event)"
+        >
         </modus-wc-date>
       </div>
     </div>
-    
+
     <!-- Validation Error -->
     @if (isInvalid()) {
       <div class="validation-error">
         {{ validationError() }}
       </div>
     }
-    
+
     <!-- Date Hint Badge -->
     <div class="date-hint">
       <modus-wc-badge variant="text" color="secondary" size="sm">{{ dateHint() }}</modus-wc-badge>

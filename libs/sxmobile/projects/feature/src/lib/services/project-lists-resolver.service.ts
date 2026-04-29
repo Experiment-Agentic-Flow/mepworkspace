@@ -10,8 +10,8 @@ import { map, take } from 'rxjs/operators';
 })
 export class ProjectListsResolverService {
   constructor(
-    private actions$: Actions,
-    private projectsService: ProjectsService
+    private readonly actions$: Actions,
+    private readonly projectsService: ProjectsService
   ) {}
 
   resolve() {

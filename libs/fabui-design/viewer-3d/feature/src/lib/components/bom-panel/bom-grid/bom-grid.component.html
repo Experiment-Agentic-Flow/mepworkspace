@@ -11,9 +11,10 @@
         (inputChange)="onSearchChange($event)"
         [includeSearch]="true"
         [includeClear]="true"
-        size="sm">
+        size="sm"
+      >
       </modus-wc-text-input>
-      
+
       <!-- Quick action buttons -->
       <div class="quick-actions">
         <!-- Column Chooser Button -->
@@ -23,10 +24,11 @@
           size="sm"
           shape="square"
           [attr.aria-label]="'Show/Hide Columns'"
-          (buttonClick)="toggleColumnChooser()">
+          (buttonClick)="toggleColumnChooser()"
+        >
           <modus-wc-icon name="columns" decorative size="sm"></modus-wc-icon>
         </modus-wc-button>
-        
+
         <!-- Export Button -->
         <modus-wc-button
           variant="borderless"
@@ -34,31 +36,27 @@
           size="sm"
           shape="square"
           [attr.aria-label]="'Export to CSV'"
-          (buttonClick)="exportToCSV()">
+          (buttonClick)="exportToCSV()"
+        >
           <modus-wc-icon name="download" decorative size="sm"></modus-wc-icon>
         </modus-wc-button>
       </div>
     </div>
-    
+
     <!-- Options Row -->
     <div class="options-row">
       <!-- Link to 3D Toggle -->
       <div class="option-group">
-        <div 
-          class="link-to-3d-content"
-          (mouseenter)="onLinkTo3DMouseEnter()"
-          (mouseleave)="onLinkTo3DMouseLeave()">
-          <modus-wc-tooltip 
+        <div class="link-to-3d-content" (mouseenter)="onLinkTo3DMouseEnter()" (mouseleave)="onLinkTo3DMouseLeave()">
+          <modus-wc-tooltip
             #linkTo3DTooltip
-            content="Link the selection to the 3d object selection"
+            content="When on, the BOM shows only items in the 3D model, respects the viewer filter panel, and selection syncs between BOM and viewer. When off, all BOM items are shown unfiltered with no 3D interaction."
             position="right"
-            [forceOpen]="linkTo3DTooltipVisible()">
+            [forceOpen]="linkTo3DTooltipVisible()"
+          >
             <div class="link-to-3d-content">
               <modus-wc-input-label label-text="Link to 3D" size="md"></modus-wc-input-label>
-              <modus-wc-switch
-                size="sm"
-                [value]="autoSelectEnabled"
-                (switchClick)="onAutoSelectToggle($event)">
+              <modus-wc-switch size="sm" [value]="autoSelectEnabled()" (inputChange)="onAutoSelectToggle()">
               </modus-wc-switch>
             </div>
           </modus-wc-tooltip>
@@ -66,7 +64,7 @@
       </div>
     </div>
   </div>
-  
+
   <!-- Active Filters Chips -->
   @if (hasActiveFilters()) {
     <div class="active-filters-bar">
@@ -76,42 +74,27 @@
       </div>
       <div class="filter-chips">
         @if (searchTerm()) {
-          <modus-wc-chip
-            [showClose]="true"
-            size="sm"
-            (closeClick)="onSearchChange('')">
+          <modus-wc-chip [showClose]="true" size="sm" (closeClick)="onSearchChange('')">
             Search: "{{ searchTerm() }}"
           </modus-wc-chip>
         }
         @if (filterCategory() !== 'all') {
-          <modus-wc-chip
-            [showClose]="true"
-            size="sm"
-            (closeClick)="onCategoryFilterChange('all')">
+          <modus-wc-chip [showClose]="true" size="sm" (closeClick)="onCategoryFilterChange('all')">
             Category: {{ filterCategory() }}
           </modus-wc-chip>
         }
         @if (filterWorkPackage() !== 'all') {
-          <modus-wc-chip
-            [showClose]="true"
-            size="sm"
-            (closeClick)="onWorkPackageFilterChange('all')">
+          <modus-wc-chip [showClose]="true" size="sm" (closeClick)="onWorkPackageFilterChange('all')">
             Work Package: {{ getWorkPackageName(filterWorkPackage()) }}
           </modus-wc-chip>
         }
         @if (filterSpool() !== 'all') {
-          <modus-wc-chip
-            [showClose]="true"
-            size="sm"
-            (closeClick)="onSpoolFilterChange('all')">
+          <modus-wc-chip [showClose]="true" size="sm" (closeClick)="onSpoolFilterChange('all')">
             Assembly: {{ getSpoolName(filterSpool()) }}
           </modus-wc-chip>
         }
         @if (filterStatus() !== 'all') {
-          <modus-wc-chip
-            [showClose]="true"
-            size="sm"
-            (closeClick)="onStatusFilterChange('all')">
+          <modus-wc-chip [showClose]="true" size="sm" (closeClick)="onStatusFilterChange('all')">
             Status: {{ filterStatus() }}
           </modus-wc-chip>
         }
@@ -121,12 +104,13 @@
         color="tertiary"
         size="xs"
         [attr.aria-label]="'Clear All Filters'"
-        (buttonClick)="clearFilters()">
+        (buttonClick)="clearFilters()"
+      >
         <modus-wc-icon name="close" decorative size="sm"></modus-wc-icon>
       </modus-wc-button>
     </div>
   }
-  
+
   <!-- Summary Bar -->
   <div class="summary-bar">
     <div class="summary-item">
@@ -143,7 +127,7 @@
       <span class="summary-value">{{ formatWeight(summary().totalWeight) }}</span>
       <span class="summary-label">Total Weight</span>
     </div>
-    
+
     @if (selectedItems().length > 0) {
       <div class="summary-divider"></div>
       <div class="summary-item selected">
@@ -156,7 +140,8 @@
           color="primary"
           size="sm"
           title="Create Assembly from Selected"
-          (buttonClick)="createAssembly()">
+          (buttonClick)="createAssembly()"
+        >
           <modus-wc-icon name="add_circle" size="sm"></modus-wc-icon>
           <span>Create Assembly</span>
         </modus-wc-button>
@@ -165,22 +150,24 @@
           color="primary"
           size="sm"
           title="Create Work Package from Selected"
-          (buttonClick)="createWorkPackage()">
+          (buttonClick)="createWorkPackage()"
+        >
           <modus-wc-icon name="folder_new" size="sm"></modus-wc-icon>
           <span>Create Work Package</span>
         </modus-wc-button>
       </div>
     }
   </div>
-  
+
   <!-- Data Grid -->
   <div class="grid-wrapper">
     <dx-data-grid
-      [dataSource]="filteredItems()"
+      [dataSource]="gridDataSourceForView()"
+      [remoteOperations]="false"
       [showBorders]="true"
       [hoverStateEnabled]="true"
       [rowAlternationEnabled]="true"
-      [columnAutoWidth]="true"
+      [columnAutoWidth]="false"
       [allowColumnResizing]="true"
       [allowColumnReordering]="true"
       [wordWrapEnabled]="false"
@@ -191,336 +178,288 @@
       (onSelectionChanged)="onSelectionChanged($event)"
       (onRowPrepared)="onRowPrepared($event)"
       (onOptionChanged)="onGridOptionChanged($event)"
-      (onContentReady)="onContentReady($event)">
-      
-      <!-- Scrolling - Virtual Mode for large datasets -->
-      <dxo-scrolling mode="virtual" rowRenderingMode="virtual"></dxo-scrolling>
-      
+      (onContentReady)="onContentReady($event)"
+    >
+      <!-- Scrolling: standard mode avoids DevExtreme's virtual-scroll infinite
+           render loop that fires onContentReady 500+ times with mode="virtual". -->
+      <dxo-scrolling mode="standard" [useNative]="true"></dxo-scrolling>
+
       <!-- Selection -->
-      <dxo-selection mode="multiple" selectAllMode="allPages" showCheckBoxesMode="always" [allowSelectAll]="true"></dxo-selection>
-      
+      <dxo-selection
+        mode="multiple"
+        selectAllMode="allPages"
+        showCheckBoxesMode="always"
+        [allowSelectAll]="true"
+      ></dxo-selection>
+
       <!-- Sorting -->
       <dxo-sorting mode="multiple" [showSortIndexes]="true"></dxo-sorting>
-      
+
       <!-- Filter Row - Disabled -->
       <dxo-filter-row [visible]="false"></dxo-filter-row>
-      
-      <!-- Header Filter -->
-      <dxo-header-filter [visible]="true"></dxo-header-filter>
-      
-      <!-- Grouping -->
+
+      <!-- Header Filter: off for large BOMs (distinct-value scan is expensive on ~4k rows) -->
+      <dxo-header-filter [visible]="false"></dxo-header-filter>
+
+      <!-- Grouping: disabled for large BOMs (paged CustomStore cannot drive grouped remote loads) -->
       <dxo-grouping [autoExpandAll]="false"></dxo-grouping>
-      <dxo-group-panel 
-        [visible]="true"
-        [allowColumnDragging]="true">
-      </dxo-group-panel>
-      
+      <dxo-group-panel [visible]="true" [allowColumnDragging]="true"> </dxo-group-panel>
+
       <!-- Paging -->
       <dxo-paging [pageSize]="pageSize"></dxo-paging>
       <dxo-pager
+        [visible]="'auto'"
         [showPageSizeSelector]="true"
         [allowedPageSizes]="allowedPageSizes"
         [showInfo]="true"
-        [showNavigationButtons]="true">
+        [showNavigationButtons]="true"
+      >
       </dxo-pager>
-      
+
       <!-- Column Chooser - Enabled but button hidden, using custom Modus button -->
-      <dxo-column-chooser 
-        [enabled]="true" 
+      <dxo-column-chooser
+        [enabled]="true"
         mode="dragAndDrop"
         [width]="300"
         [height]="350"
         title="Column Chooser"
         [position]="{ my: 'right top', at: 'right top', of: '.grid-wrapper', offset: '-10 100' }"
-        (onInitialized)="onColumnChooserInitialized($event)">
+        (onInitialized)="onColumnChooserInitialized($event)"
+      >
         <dxo-search [enabled]="true"></dxo-search>
         <!-- Custom header with close button will be added via CSS -->
       </dxo-column-chooser>
-      
+
       <!-- Export - Disabled, using custom button -->
       <dxo-export [enabled]="false"></dxo-export>
-      
-      <!-- Summary -->
-      <dxo-summary>
-        <!-- Total items (grand total at bottom) -->
-        <dxi-total-item column="quantity" summaryType="sum" displayFormat="Qty: {0}"></dxi-total-item>
-        <dxi-total-item column="totalWeight" summaryType="sum" displayFormat="Weight: {0} lb" valueFormat="#,##0.00"></dxi-total-item>
-        
-        <!-- Group totals (inline in group rows) -->
-        <dxi-group-item 
-          column="quantity" 
-          summaryType="sum" 
-          [showInGroupFooter]="false"
-          [alignByColumn]="true"
-          [showInColumn]="'quantity'"
-          [customizeText]="formatGroupQuantity">
-        </dxi-group-item>
-        
-        <dxi-group-item 
-          column="totalWeight" 
-          summaryType="sum" 
-          [showInGroupFooter]="false"
-          [alignByColumn]="true"
-          [showInColumn]="'totalWeight'"
-          [customizeText]="formatGroupWeight">
-        </dxi-group-item>
-        
-        <!-- Count of items in group -->
-        <dxi-group-item 
-          summaryType="count"
-          [showInGroupFooter]="false"
-          [alignByColumn]="true"
-          [showInColumn]="'partNumber'"
-          [customizeText]="formatGroupCount">
-        </dxi-group-item>
-      </dxo-summary>
-      
+
+      <!-- Built-in grid summaries removed for large BOMs: DevExtreme scans all rows. Totals are in the summary bar above. -->
+
       <!-- Columns -->
-      <dxi-column 
-        dataField="partNumber" 
-        caption="Part #" 
+      <dxi-column
+        dataField="partNumber"
+        caption="Part #"
         [width]="120"
         [minWidth]="100"
         [allowGrouping]="false"
-        sortOrder="asc">
+        [sortOrder]="partNumberInitialSort()"
+      >
       </dxi-column>
-      
-      <dxi-column 
-        dataField="name" 
-        caption="Name" 
-        [width]="180"
-        [minWidth]="120">
-      </dxi-column>
-      
-      <dxi-column 
-        dataField="category" 
-        caption="Category" 
+
+      <dxi-column dataField="name" caption="Name" [width]="180" [minWidth]="120"> </dxi-column>
+
+      <dxi-column
+        dataField="category"
+        caption="Category"
         [width]="140"
         [minWidth]="120"
         [allowGrouping]="true"
-        cellTemplate="categoryTemplate">
+        cellTemplate="categoryTemplate"
+      >
       </dxi-column>
-      
-      <dxi-column 
-        dataField="quantity" 
-        caption="Qty" 
-        dataType="number"
-        [width]="80"
-        [minWidth]="70"
-        alignment="right">
+
+      <dxi-column dataField="quantity" caption="Qty" dataType="number" [width]="80" [minWidth]="70" alignment="right">
       </dxi-column>
-      
-      <dxi-column 
-        dataField="size" 
-        caption="Size" 
-        [width]="100"
-        [minWidth]="75">
-      </dxi-column>
-      
-      <dxi-column 
-        dataField="length" 
-        caption="Length" 
+
+      <dxi-column dataField="size" caption="Size" [width]="100" [minWidth]="75"> </dxi-column>
+
+      <dxi-column
+        dataField="length"
+        caption="Length"
         dataType="number"
         [width]="110"
         [minWidth]="100"
         alignment="right"
-        cellTemplate="lengthTemplate">
+        cellTemplate="lengthTemplate"
+      >
       </dxi-column>
-      
-      <dxi-column 
-        dataField="diameter" 
-        caption="Dia." 
+
+      <dxi-column
+        dataField="diameter"
+        caption="Dia."
         dataType="number"
         [width]="70"
         [minWidth]="60"
         [visible]="false"
-        alignment="right">
+        alignment="right"
+      >
       </dxi-column>
-      
-      <dxi-column 
-        dataField="angle" 
-        caption="Angle" 
+
+      <dxi-column
+        dataField="angle"
+        caption="Angle"
         dataType="number"
         [width]="80"
         [minWidth]="70"
         [visible]="false"
         alignment="right"
-        cellTemplate="angleTemplate">
+        cellTemplate="angleTemplate"
+      >
       </dxi-column>
-      
-      <dxi-column 
-        dataField="weight" 
-        caption="Unit Wt" 
+
+      <dxi-column
+        dataField="weight"
+        caption="Unit Wt"
         dataType="number"
         [width]="90"
         [minWidth]="80"
         [visible]="false"
         alignment="right"
-        cellTemplate="weightTemplate">
+        cellTemplate="weightTemplate"
+      >
       </dxi-column>
-      
-      <dxi-column 
-        dataField="totalWeight" 
-        caption="Total Wt" 
+
+      <dxi-column
+        dataField="totalWeight"
+        caption="Total Wt"
         dataType="number"
         [width]="120"
         [minWidth]="115"
         alignment="right"
-        cellTemplate="totalWeightTemplate">
+        cellTemplate="totalWeightTemplate"
+      >
       </dxi-column>
-      
-      
-      <dxi-column 
-        dataField="familyName" 
-        caption="Family" 
-        [width]="120"
-        [minWidth]="100"
-        [visible]="false">
+
+      <dxi-column dataField="familyName" caption="Family" [width]="120" [minWidth]="100" [visible]="false">
       </dxi-column>
-      
-      <dxi-column 
-        dataField="workPackageName" 
-        caption="Work Package" 
+
+      <dxi-column
+        dataField="workPackageName"
+        caption="Work Package"
         [width]="180"
         [minWidth]="160"
-        [allowGrouping]="true">
+        [allowGrouping]="true"
+      >
       </dxi-column>
-      
-      <dxi-column 
-        dataField="spoolName" 
-        caption="Assembly" 
-        [width]="130"
-        [minWidth]="120"
-        [allowGrouping]="true">
+
+      <dxi-column dataField="spoolName" caption="Assembly" [width]="130" [minWidth]="120" [allowGrouping]="true">
       </dxi-column>
-      
-      <dxi-column 
-        dataField="assemblyName" 
-        caption="Sub-Assembly" 
+
+      <dxi-column
+        dataField="assemblyName"
+        caption="Sub-Assembly"
         [width]="150"
         [minWidth]="130"
         [visible]="false"
-        [allowGrouping]="true">
+        [allowGrouping]="true"
+      >
       </dxi-column>
-      
-      <dxi-column 
-        dataField="status" 
-        caption="Status" 
+
+      <dxi-column
+        dataField="status"
+        caption="Status"
         [width]="110"
         [minWidth]="90"
         [allowGrouping]="true"
-        cellTemplate="statusTemplate">
+        cellTemplate="statusTemplate"
+      >
       </dxi-column>
-      
-      <dxi-column 
-        dataField="properties.material" 
-        caption="Material" 
+
+      <dxi-column
+        dataField="properties.material"
+        caption="Material"
         [width]="120"
         [minWidth]="75"
         [visible]="false"
-        [calculateCellValue]="getMaterial">
+        [calculateCellValue]="getMaterial"
+      >
       </dxi-column>
-      
+
       <!-- Procurement Fields -->
-      <dxi-column 
-        dataField="materialSpecification" 
-        caption="Material Spec" 
+      <dxi-column
+        dataField="materialSpecification"
+        caption="Material Spec"
         [width]="180"
         [minWidth]="150"
-        [visible]="false">
+        [visible]="false"
+      >
       </dxi-column>
-      
-      <dxi-column 
-        dataField="upcCode" 
-        caption="UPC Code" 
-        [width]="140"
-        [minWidth]="120"
-        [visible]="false">
+
+      <dxi-column dataField="upcCode" caption="UPC Code" [width]="140" [minWidth]="120" [visible]="false"> </dxi-column>
+
+      <dxi-column dataField="alpriserCode" caption="Alpriser Code" [width]="140" [minWidth]="120" [visible]="false">
       </dxi-column>
-      
-      <dxi-column 
-        dataField="alpriserCode" 
-        caption="Alpriser Code" 
-        [width]="140"
-        [minWidth]="120"
-        [visible]="false">
-      </dxi-column>
-      
-      <dxi-column 
-        dataField="tapDimensioning" 
-        caption="Tap Dist." 
+
+      <dxi-column
+        dataField="tapDimensioning"
+        caption="Tap Dist."
         dataType="number"
         [width]="90"
         [minWidth]="75"
         [visible]="false"
         alignment="right"
-        cellTemplate="tapTemplate">
+        cellTemplate="tapTemplate"
+      >
       </dxi-column>
-      
+
       <!-- Logistics & Site Organization Fields -->
-      <dxi-column 
-        dataField="phase" 
-        caption="Phase" 
+      <dxi-column
+        dataField="phase"
+        caption="Phase"
         [width]="100"
         [minWidth]="85"
         [visible]="false"
-        [allowGrouping]="true">
+        [allowGrouping]="true"
+      >
       </dxi-column>
-      
-      <dxi-column 
-        dataField="area" 
-        caption="Area" 
+
+      <dxi-column
+        dataField="area"
+        caption="Area"
         [width]="100"
         [minWidth]="85"
         [visible]="false"
-        [allowGrouping]="true">
+        [allowGrouping]="true"
+      >
       </dxi-column>
-      
-      <dxi-column 
-        dataField="floor" 
-        caption="Floor" 
+
+      <dxi-column
+        dataField="floor"
+        caption="Floor"
         [width]="80"
         [minWidth]="70"
         [visible]="false"
-        [allowGrouping]="true">
+        [allowGrouping]="true"
+      >
       </dxi-column>
-      
-      <dxi-column 
-        dataField="zone" 
-        caption="Zone" 
-        [width]="80"
-        [minWidth]="70"
-        [visible]="false"
-        [allowGrouping]="true">
+
+      <dxi-column dataField="zone" caption="Zone" [width]="80" [minWidth]="70" [visible]="false" [allowGrouping]="true">
       </dxi-column>
-      
-      <dxi-column 
-        dataField="suite" 
-        caption="Suite" 
+
+      <dxi-column
+        dataField="suite"
+        caption="Suite"
         [width]="100"
         [minWidth]="85"
         [visible]="false"
-        [allowGrouping]="true">
+        [allowGrouping]="true"
+      >
       </dxi-column>
-      
+
       <!-- Actions Column -->
-      <dxi-column 
-        caption="" 
+      <dxi-column
+        caption=""
         [width]="70"
         [minWidth]="55"
         [allowSorting]="false"
         [allowFiltering]="false"
         [allowGrouping]="false"
         [allowResizing]="false"
-        cellTemplate="actionsTemplate">
+        cellTemplate="actionsTemplate"
+      >
       </dxi-column>
-      
+
       <!-- Cell Templates -->
       <div *dxTemplate="let cell of 'categoryTemplate'" class="category-cell">
-        <modus-wc-icon [name]="getCategoryIcon(cell.data.category)" decorative size="sm" class="category-icon"></modus-wc-icon>
+        <modus-wc-icon
+          [name]="getCategoryIcon(cell.data.category)"
+          decorative
+          size="sm"
+          class="category-icon"
+        ></modus-wc-icon>
         <span>{{ cell.data.category }}</span>
       </div>
-      
+
       <div *dxTemplate="let cell of 'lengthTemplate'" class="length-cell">
         @if (cell.data.length) {
           {{ cell.data.length }}'
@@ -528,7 +467,7 @@
           -
         }
       </div>
-      
+
       <div *dxTemplate="let cell of 'angleTemplate'" class="angle-cell">
         @if (cell.data.angle) {
           {{ cell.data.angle }}°
@@ -536,15 +475,15 @@
           -
         }
       </div>
-      
+
       <div *dxTemplate="let cell of 'weightTemplate'" class="weight-cell">
         {{ formatWeight(cell.data.weight) }}
       </div>
-      
+
       <div *dxTemplate="let cell of 'totalWeightTemplate'" class="weight-cell">
         {{ formatWeight(cell.data.totalWeight) }}
       </div>
-      
+
       <div *dxTemplate="let cell of 'tapTemplate'" class="tap-cell">
         @if (cell.data.tapDimensioning) {
           {{ cell.data.tapDimensioning }}"
@@ -552,15 +491,13 @@
           -
         }
       </div>
-      
+
       <div *dxTemplate="let cell of 'statusTemplate'" class="status-cell">
-        <modus-wc-badge 
-          [color]="getStatusBadgeColor(cell.data.status)"
-          size="sm">
+        <modus-wc-badge [color]="getStatusBadgeColor(cell.data.status)" size="sm">
           {{ cell.data.status }}
         </modus-wc-badge>
       </div>
-      
+
       <div *dxTemplate="let cell of 'actionsTemplate'" class="actions-cell">
         @if (cell.data.fabricationDrawingUrl) {
           <modus-wc-button
@@ -570,7 +507,8 @@
             shape="square"
             aria-label="View Drawing"
             title="View Drawing"
-            (buttonClick)="$event.stopPropagation()">
+            (buttonClick)="$event.stopPropagation()"
+          >
             <modus-wc-icon name="description" size="sm"></modus-wc-icon>
           </modus-wc-button>
         }
@@ -581,30 +519,40 @@
           shape="square"
           aria-label="View in 3D"
           title="View in 3D"
-          (buttonClick)="$event.stopPropagation()">
+          (buttonClick)="$event.stopPropagation()"
+        >
           <modus-wc-icon name="visibility" size="sm"></modus-wc-icon>
         </modus-wc-button>
       </div>
-      
+
       <!-- Selection Checkbox Template -->
-      <div *dxTemplate="let cell of 'selectionCheckboxTemplate'" class="selection-checkbox-cell" (click)="$event.stopPropagation()">
+      <div
+        *dxTemplate="let cell of 'selectionCheckboxTemplate'"
+        class="selection-checkbox-cell"
+        (click)="$event.stopPropagation()"
+      >
         <modus-wc-checkbox
           size="sm"
           [value]="isRowSelected(cell.key)"
-          (checkboxClick)="onSelectionCheckboxClick(cell, $event)">
+          (checkboxClick)="onSelectionCheckboxClick(cell, $event)"
+        >
         </modus-wc-checkbox>
       </div>
-      
+
       <!-- Selection Header Template (Select All) -->
-      <div *dxTemplate="let cell of 'selectionHeaderTemplate'" class="selection-header-cell" (click)="$event.stopPropagation()">
+      <div
+        *dxTemplate="let cell of 'selectionHeaderTemplate'"
+        class="selection-header-cell"
+        (click)="$event.stopPropagation()"
+      >
         <modus-wc-checkbox
           size="sm"
           [value]="isAllSelected()"
           [indeterminate]="isIndeterminate()"
-          (checkboxClick)="onSelectAllClick($event)">
+          (checkboxClick)="onSelectAllClick($event)"
+        >
         </modus-wc-checkbox>
       </div>
     </dx-data-grid>
   </div>
 </div>
-

@@ -1,6 +1,25 @@
-import { Component, signal, output, input, computed, AfterViewInit, OnDestroy } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  signal,
+  output,
+  input,
+  computed,
+  AfterViewInit,
+  OnDestroy,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ModusWcSidePanelComponent, ModusWcFloatingToolbarComponent, ModusWcStaticToolbarComponent, FloatingToolbarItem, PanelMode, MOBILE_BREAKPOINT, PanelPosition, SidePanelHeaderAction, StaticToolbarDockPosition } from '@hcworkspace/fabui-design/shared/feature';
+import {
+  ModusWcSidePanelComponent,
+  ModusWcFloatingToolbarComponent,
+  ModusWcStaticToolbarComponent,
+  FloatingToolbarItem,
+  PanelMode,
+  MOBILE_BREAKPOINT,
+  PanelPosition,
+  SidePanelHeaderAction,
+  StaticToolbarDockPosition,
+} from '@hcworkspace/fabui-design/shared/feature';
 import { Project } from '@hcworkspace/fabui-design/shared/data-access';
 import { ProjectDetailsSidebarComponent } from '../../project-details-sidebar/project-details-sidebar.component';
 
@@ -19,14 +38,15 @@ export type ProjectDetailsToolbarView = 'info' | 'settings';
     ModusWcSidePanelComponent,
     ModusWcFloatingToolbarComponent,
     ModusWcStaticToolbarComponent,
-    ProjectDetailsSidebarComponent
+    ProjectDetailsSidebarComponent,
   ],
   templateUrl: './project-details-toolbar-panel.component.html',
   styleUrls: ['./project-details-toolbar-panel.component.scss'],
   host: {
     '[class.position-left]': 'position() === "left"',
     '[class.position-right]': 'position() === "right"',
-  }
+  },
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProjectDetailsToolbarPanelComponent implements AfterViewInit, OnDestroy {
   private readonly panelAnimationMs = 200;
@@ -34,7 +54,7 @@ export class ProjectDetailsToolbarPanelComponent implements AfterViewInit, OnDes
 
   // Animation flag - disabled on initial load, enabled after first render
   animationsEnabled = signal<boolean>(false);
-  
+
   // Mobile viewport detection
   isMobileViewport = signal<boolean>(false);
 
@@ -44,26 +64,29 @@ export class ProjectDetailsToolbarPanelComponent implements AfterViewInit, OnDes
 
   private mediaQuery: MediaQueryList | null = null;
   private mediaQueryHandler: ((e: MediaQueryListEvent) => void) | null = null;
-  
+
   ngAfterViewInit(): void {
     // Enable animations after initial render to prevent slide-in on page load
     requestAnimationFrame(() => {
       this.animationsEnabled.set(true);
     });
-    
+
     // Initialize mobile detection
     this.initMobileDetection();
   }
-  
+
   ngOnDestroy(): void {
-    if (this.openAnimationTimer) { clearTimeout(this.openAnimationTimer); this.openAnimationTimer = null; }
+    if (this.openAnimationTimer) {
+      clearTimeout(this.openAnimationTimer);
+      this.openAnimationTimer = null;
+    }
     if (this.mediaQuery && this.mediaQueryHandler) {
       this.mediaQuery.removeEventListener('change', this.mediaQueryHandler);
       this.mediaQuery = null;
       this.mediaQueryHandler = null;
     }
   }
-  
+
   /**
    * Initialize mobile viewport detection
    */
@@ -71,21 +94,21 @@ export class ProjectDetailsToolbarPanelComponent implements AfterViewInit, OnDes
     if (typeof window === 'undefined') {
       return;
     }
-    
+
     this.mediaQuery = window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT}px)`);
     this.isMobileViewport.set(this.mediaQuery.matches);
-    
+
     this.mediaQueryHandler = (e: MediaQueryListEvent) => {
       this.isMobileViewport.set(e.matches);
     };
-    
+
     this.mediaQuery.addEventListener('change', this.mediaQueryHandler);
   }
-  
+
   // Inputs
   mode = input<PanelMode>('docked');
   position = input<PanelPosition>('right');
-  
+
   // Project data inputs (passed through to sidebar)
   project = input.required<Project>();
   totalModels = input<number>(0);
@@ -100,17 +123,17 @@ export class ProjectDetailsToolbarPanelComponent implements AfterViewInit, OnDes
   projectTags = input<string[]>([]);
   createdDate = input<string>('Not available');
   lastModifiedDate = input<string>('Not available');
-  
+
   // Signal to control panel visibility
   isOpen = signal<boolean>(false);
   isClosing = signal<boolean>(false);
-  
+
   // Active view state
   activeView = signal<ProjectDetailsToolbarView>('info');
-  
+
   // Track panel width for dynamic sliding transform
   panelWidth = signal<number>(320);
-  
+
   // Computed panel slider style for width animation
   panelSliderStyle = computed(() => {
     const width = this.isOpen() && !this.isClosing() ? this.panelWidth() : 0;
@@ -124,12 +147,12 @@ export class ProjectDetailsToolbarPanelComponent implements AfterViewInit, OnDes
 
   // Tracks when the open animation has completed so overflow can be set to visible
   panelFullyOpenComputed = computed(() => this.panelFullyOpen());
-  
+
   // Show panel if open OR closing (to allow closing animation)
   shouldShowPanel = computed(() => {
     return this.isOpen() || this.isClosing();
   });
-  
+
   // Output events
   opened = output<void>();
   closing = output<void>();
@@ -139,8 +162,10 @@ export class ProjectDetailsToolbarPanelComponent implements AfterViewInit, OnDes
   // Panel title based on active view
   panelTitle = computed(() => {
     switch (this.activeView()) {
-      case 'info': return 'Project Info';
-      default: return 'Panel';
+      case 'info':
+        return 'Project Info';
+      default:
+        return 'Panel';
     }
   });
 
@@ -151,19 +176,13 @@ export class ProjectDetailsToolbarPanelComponent implements AfterViewInit, OnDes
       icon: 'info',
       label: 'Project Info',
       tooltip: 'Project Info',
-      active: this.isOpen() && this.activeView() === 'info'
-    }
+      active: this.isOpen() && this.activeView() === 'info',
+    },
   ]);
 
   // Header actions for SidePanel
   headerActions = computed<SidePanelHeaderAction[]>(() => {
-    return [
-      {
-        icon: 'close',
-        title: 'Close panel',
-        action: () => this.close()
-      }
-    ];
+    return [];
   });
 
   /**
@@ -184,7 +203,9 @@ export class ProjectDetailsToolbarPanelComponent implements AfterViewInit, OnDes
     this.isOpen.set(true);
     this.opened.emit();
     // After open animation completes, allow overflow for resize handle
-    if (this.openAnimationTimer) { clearTimeout(this.openAnimationTimer); }
+    if (this.openAnimationTimer) {
+      clearTimeout(this.openAnimationTimer);
+    }
     this.openAnimationTimer = setTimeout(() => {
       this.panelFullyOpen.set(true);
       this.openAnimationTimer = null;
@@ -196,7 +217,10 @@ export class ProjectDetailsToolbarPanelComponent implements AfterViewInit, OnDes
    */
   close(): void {
     // Re-enable clipping before starting close animation
-    if (this.openAnimationTimer) { clearTimeout(this.openAnimationTimer); this.openAnimationTimer = null; }
+    if (this.openAnimationTimer) {
+      clearTimeout(this.openAnimationTimer);
+      this.openAnimationTimer = null;
+    }
     this.panelFullyOpen.set(false);
 
     this.closing.emit();
@@ -204,7 +228,9 @@ export class ProjectDetailsToolbarPanelComponent implements AfterViewInit, OnDes
     // For mobile sheet mode, set isOpen to false immediately
     if (this.isMobileViewport()) {
       this.isOpen.set(false);
-      setTimeout(() => { this.closed.emit(); }, this.panelAnimationMs);
+      setTimeout(() => {
+        this.closed.emit();
+      }, this.panelAnimationMs);
     } else {
       // Desktop mode: use existing animation flow via panel-slider width transition
       this.isClosing.set(true);
@@ -220,7 +246,10 @@ export class ProjectDetailsToolbarPanelComponent implements AfterViewInit, OnDes
    * Handle panel closed event from SidePanel
    */
   onPanelClosed(): void {
-    if (this.openAnimationTimer) { clearTimeout(this.openAnimationTimer); this.openAnimationTimer = null; }
+    if (this.openAnimationTimer) {
+      clearTimeout(this.openAnimationTimer);
+      this.openAnimationTimer = null;
+    }
     this.panelFullyOpen.set(false);
 
     this.closing.emit();

@@ -1,6 +1,20 @@
-import { Component, signal, output, input, ViewChild, computed, AfterViewInit, WritableSignal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  signal,
+  output,
+  input,
+  ViewChild,
+  computed,
+  AfterViewInit,
+  WritableSignal,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ModusWcSidePanelComponent, PanelPosition, SidePanelHeaderAction } from '@hcworkspace/fabui-design/shared/feature';
+import {
+  ModusWcSidePanelComponent,
+  PanelPosition,
+  SidePanelHeaderAction,
+} from '@hcworkspace/fabui-design/shared/feature';
 import { ProjectsFilterPanelContentComponent } from './projects-filter-panel-content/projects-filter-panel-content.component';
 import { Project } from '@hcworkspace/fabui-design/shared/data-access';
 import { ProjectsFilterState } from '../projects-filter/projects-filter.component';
@@ -12,45 +26,36 @@ import { ProjectsFilterState } from '../projects-filter/projects-filter.componen
 @Component({
   selector: 'fabui-projects-filter-panel',
   standalone: true,
-  imports: [
-    CommonModule,
-    ModusWcSidePanelComponent,
-    ProjectsFilterPanelContentComponent
-  ],
+  imports: [CommonModule, ModusWcSidePanelComponent, ProjectsFilterPanelContentComponent],
   templateUrl: './projects-filter-panel.component.html',
   styleUrls: ['./projects-filter-panel.component.scss'],
   host: {
-    '[style.width.px]': 'hostWidth()'
-  }
+    '[style.width.px]': 'hostWidth()',
+  },
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProjectsFilterPanelComponent implements AfterViewInit {
   @ViewChild(ProjectsFilterPanelContentComponent) contentComponent?: ProjectsFilterPanelContentComponent;
-  
+
   // Inputs
   readonly isOpen = input.required<WritableSignal<boolean>>();
   readonly projects = input<Project[]>([]);
   readonly currentFilterState = input<ProjectsFilterState>();
-  
+
   // Outputs
-  readonly filterChange = output<any>();
+  readonly filterChange = output<ProjectsFilterState>();
   readonly closed = output<void>();
   readonly resizeChanged = output<{ width?: number; height?: number; layout: PanelPosition }>();
 
   // Track panel width for dynamic sizing
   panelWidth = signal<number>(320);
-  
+
   // Computed host width (panel width + padding)
   hostWidth = computed(() => this.panelWidth() + 16); // 16px = 1rem padding-right
 
   // Header actions for SidePanel
   headerActions = computed<SidePanelHeaderAction[]>(() => {
-    return [
-      {
-        icon: 'close',
-        title: 'Close panel',
-        action: () => this.onPanelClosed()
-      }
-    ];
+    return [];
   });
 
   ngAfterViewInit(): void {

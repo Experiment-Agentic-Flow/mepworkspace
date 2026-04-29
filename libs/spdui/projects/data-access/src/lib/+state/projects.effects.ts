@@ -1,13 +1,18 @@
 import { Injectable } from '@angular/core';
-import { ProfilesService, ProjectsActions, ProjectsEffects, ProjectsService } from '@hcworkspace/shared/platform/projects/data-access';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import {
+  ProfilesService,
+  ProjectsActions,
+  ProjectsEffects,
+  ProjectsService,
+} from '@hcworkspace/shared/platform/projects/data-access';
+import { Project, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { TranslocoService } from '@jsverse/transloco';
-import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { SharedProjectsDesktopUiProjectsFacade } from './projects.facade';
-import { forkJoin, Observable, of } from 'rxjs';
-import { catchError, map, concatMap } from 'rxjs/operators';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
-import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { forkJoin, Observable, of } from 'rxjs';
+import { catchError, concatMap, map } from 'rxjs/operators';
+import { SharedProjectsDesktopUiProjectsFacade } from './projects.facade';
 
 @Injectable()
 export class SharedProjectsDesktopUiProjectsEffects extends ProjectsEffects {
@@ -28,8 +33,9 @@ export class SharedProjectsDesktopUiProjectsEffects extends ProjectsEffects {
       ofType(ProjectsActions.createProject),
       concatMap((action) => {
         return this.projectsService.createProject(action.payload.project).pipe(
-          concatMap((project: ProjectResponse) => {
-            project.currentUserRole = 'ADMIN';
+          concatMap((projectResponse: ProjectResponse) => {
+            const project: Project = { ...projectResponse, currentUserRole: 'ADMIN' };
+
             this.messageHandler.sendRequest('OnProjectCreated', [project.id]);
             this.projectsFacade.setSelectedProjectEvent({ event: 'OnProjectCreated', projectId: project.id });
             if (!action.payload.usersToAdd || action.payload.usersToAdd.length < 1) {
@@ -79,9 +85,8 @@ export class SharedProjectsDesktopUiProjectsEffects extends ProjectsEffects {
         const usersToRemove = action.payload.usersToRemove;
 
         return this.projectsService.editProject(action.payload.project).pipe(
-          concatMap((project: ProjectResponse) => {
-            //Set the current user role as this isnt returned in the project response.
-            project.currentUserRole = action.payload.currentUserRole;
+          concatMap((projectResponse: ProjectResponse) => {
+            const project: Project = { ...projectResponse, currentUserRole: action.payload.currentUserRole };
 
             if (usersToAdd.length === 0 && usersToRemove.length === 0) {
               return of(ProjectsActions.editProjectSuccess(project));

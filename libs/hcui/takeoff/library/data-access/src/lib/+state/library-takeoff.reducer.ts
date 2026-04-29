@@ -72,7 +72,7 @@ export const libraryTakeoffReducer = createReducer(
       availableSizes: availableSizes,
       itemSize: availableSizes.length === 1 ? availableSizes[0].size : undefined,
       installationType: action.content.installationType,
-      material: action.content.material,
+      material: action.content.material ?? action.content.materialName,
       color: action.content.color,
       finish: action.content.finish,
       upc: action.content.itemProps?.upc,

@@ -78,7 +78,7 @@ export class CableComponent {
   constructor(private cableFacade: CableFacade, private readonly store: Store<CableEntity>, route: ActivatedRoute, private translocoService: TranslocoService,
     private saveService: ProtectivedeviceSaveService, private uiConfigReaderService: UiConfigReaderService,
     private protectivedDeviceFacade: ProtectivedeviceFacade, private router: Router, private applyService: ApplyStateService) {
-    this.noExternalNavRequired = this.router.getCurrentNavigation()?.extras?.state?.[noExternalNavRequired] ?? false;
+    this.noExternalNavRequired = this.router.currentNavigation()?.extras?.state?.[noExternalNavRequired] ?? false;
     this.cable$ = this.cableFacade.fetchedCable$;
     this.isApplying$ = cableFacade.applying$;
 

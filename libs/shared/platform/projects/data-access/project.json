@@ -24,7 +24,8 @@
       "executor": "@nx/jest:jest",
       "options": {
         "jestConfig": "libs/shared/platform/projects/data-access/jest.config.ts",
-        "passWithNoTests": true
+        "passWithNoTests": true,
+        "tsConfig": "libs/shared/platform/projects/data-access/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-platform-projects-data-access"],
       "configurations": {

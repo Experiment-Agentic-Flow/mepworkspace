@@ -1,5 +1,7 @@
 import {
   AIDetectionStatus,
+  AISymbol,
+  AutocountAICategory,
   AutocountContext,
   AutocountContextType,
   MatchExtended,
@@ -12,11 +14,13 @@ import { cloneDeep } from 'lodash';
 import { AUTOCOUNT_FEATURE_KEY, AutocountPartialState, initialState } from './autocount.reducer';
 import {
   areAllUncountedMatchesSelected,
+  getActiveContextRequiresCanvas,
   getActiveDrawingSearches,
   getActiveDrawingUrl,
+  getAISymbolCategories,
+  getAISymbols,
   getDoneAIDetections,
   getExtendedMatches,
-  getActiveContextRequiresCanvas,
   getMatchSelections,
   getPendingAIDetections,
   getPendingMissedSymbolsData,
@@ -949,6 +953,53 @@ describe('Autocount Selectors', () => {
       const result = getPendingMissedSymbolsData(state);
 
       expect(result).toEqual(pendingMissedSymbolsData);
+    });
+  });
+
+  describe('getAISymbols', () => {
+    it('should return AISymbols from state', () => {
+      const aiSymbols: AISymbol[] = [
+        {
+          id: 'id1',
+          name: 'symbol1',
+          category: AutocountAICategory.Communications,
+          iconUrl: 'url1',
+        },
+        {
+          id: 'id2',
+          name: 'symbol2',
+          category: AutocountAICategory.FireAlarm,
+          iconUrl: 'url2',
+        },
+      ];
+
+      state[AUTOCOUNT_FEATURE_KEY].AISymbols = aiSymbols;
+
+      const result = getAISymbols(state);
+
+      expect(result).toEqual(aiSymbols);
+    });
+  });
+
+  describe('getAISymbolCategories', () => {
+    it('should return AISymbolCategories from state', () => {
+      const categories: AutocountAICategory[] = [
+        AutocountAICategory.Communications,
+        AutocountAICategory.FireAlarm,
+        AutocountAICategory.LightingFixtures,
+      ];
+
+      state[AUTOCOUNT_FEATURE_KEY].AISymbolCategories = categories;
+
+      const result = getAISymbolCategories(state);
+
+      expect(result).toEqual(categories);
+    });
+
+    it('should return empty array when no categories are set', () => {
+      const result = getAISymbolCategories(state);
+
+      expect(result).toEqual([]);
     });
   });
 });

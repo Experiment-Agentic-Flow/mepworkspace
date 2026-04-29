@@ -1,7 +1,7 @@
 <!-- Table View with DataGrid -->
 @if (viewMode() === 'table') {
   <div class="table-view-container">
-   <dx-data-grid
+    <dx-data-grid
       [dataSource]="cards()"
       [showBorders]="true"
       [hoverStateEnabled]="true"
@@ -9,8 +9,8 @@
       [columnAutoWidth]="false"
       [allowColumnResizing]="true"
       width="100%"
-      (onRowClick)="onCardClick($event.data)">
-
+      (onRowClick)="onCardClick($event.data)"
+    >
       <!-- Disable selection -->
       <dxo-selection mode="none"></dxo-selection>
 
@@ -24,7 +24,8 @@
         [allowSorting]="false"
         [allowResizing]="false"
         width="50"
-        cellTemplate="colorTemplate">
+        cellTemplate="colorTemplate"
+      >
       </dxi-column>
 
       <!-- Card Number Column -->
@@ -34,16 +35,12 @@
         [allowSorting]="true"
         width="10%"
         minWidth="150"
-        sortOrder="asc">
+        sortOrder="asc"
+      >
       </dxi-column>
 
       <!-- Card Name Column -->
-      <dxi-column
-        dataField="name"
-        [caption]="tableTitle() + ' Name'"
-        [allowSorting]="true"
-        width="15%"
-        minWidth="200">
+      <dxi-column dataField="name" [caption]="tableTitle() + ' Name'" [allowSorting]="true" width="15%" minWidth="200">
       </dxi-column>
 
       <!-- General Contractor Column -->
@@ -52,7 +49,8 @@
         caption="General Contractor"
         [allowSorting]="true"
         width="200"
-        minWidth="200">
+        minWidth="200"
+      >
       </dxi-column>
 
       <!-- Card Type Column -->
@@ -62,7 +60,8 @@
         [allowSorting]="true"
         width="12%"
         minWidth="140"
-        cellTemplate="typeTemplate">
+        cellTemplate="typeTemplate"
+      >
       </dxi-column>
 
       <!-- Status Column -->
@@ -72,7 +71,8 @@
         [allowSorting]="true"
         width="10%"
         minWidth="120"
-        cellTemplate="statusTemplate">
+        cellTemplate="statusTemplate"
+      >
       </dxi-column>
 
       <!-- Due Date Column -->
@@ -83,7 +83,8 @@
         [allowSorting]="true"
         width="10%"
         minWidth="110"
-        format="shortDate">
+        format="shortDate"
+      >
       </dxi-column>
 
       <!-- Tags Column -->
@@ -93,22 +94,18 @@
         [allowSorting]="false"
         width="28%"
         minWidth="250"
-        cellTemplate="tagsTemplate">
+        cellTemplate="tagsTemplate"
+      >
       </dxi-column>
 
       <!-- Color Cell Template -->
       <div *dxTemplate="let cell of 'colorTemplate'" class="transparent-cell-wrapper">
-        <div
-          class="card-color-circle"
-          [style.background-color]="cell.data.color">
-        </div>
+        <div class="card-color-circle" [style.background-color]="cell.data.color"></div>
       </div>
 
       <!-- Status Cell Template -->
       <div *dxTemplate="let cell of 'statusTemplate'" class="transparent-cell-wrapper">
-        <modus-wc-badge
-          [color]="getStatusBadgeColor(cell.data.statusText)"
-          size="sm">
+        <modus-wc-badge [color]="getStatusBadgeColor(cell.data.statusText)" size="sm">
           {{ cell.data.statusText }}
         </modus-wc-badge>
       </div>
@@ -129,165 +126,164 @@
 
       <!-- Virtual Scrolling for Lazy Loading (no pagination) -->
       <dxo-scrolling mode="virtual"></dxo-scrolling>
-      
+
       <!-- Disable Paging (using lazy loading instead) -->
       <dxo-paging [enabled]="false"></dxo-paging>
 
       <!-- Sorting -->
       <dxo-sorting mode="single"></dxo-sorting>
-
     </dx-data-grid>
   </div>
 }
-@if(viewMode() === 'grid' || viewMode() === 'list') {
+@if (viewMode() === 'grid' || viewMode() === 'list') {
   <!-- Cards Grid/List Views -->
   @for (card of cards(); track card.id) {
     <div class="cards-grid" [class.list-view]="viewMode() === 'list'">
       @if (showEnhancedCards()) {
         <div class="enhanced-card" [attr.data-project-id]="card.id" (click)="onCardClick(card)">
-        <!-- Color Accent Bar -->
-        @if (card.color) {
-          <div class="card-color-bar" [style.background-color]="card.color"></div>
-        }
-        <!-- Card Thumbnail -->
-        <div class="card-thumbnail" [style.background]="card.cardThumbnail">
-          @if (card.cardPhoto) {
-            <img
-              [src]="card.cardPhoto"
-              [alt]="card.name + ' thumbnail'"
-              class="thumbnail-image"
-              (error)="onImageError($event)"
-              (load)="onImageLoad($event)" />
-          } @else {
-            <!-- Diagonal line pattern placeholder when no image -->
-            <svg class="placeholder-pattern" viewBox="0 0 200 80" preserveAspectRatio="none">
-              <defs>
-                <pattern id="diagonalLines-{{ card.id }}" x="0" y="0" width="8" height="8" patternUnits="userSpaceOnUse">
-                  <line x1="0" y1="0" x2="8" y2="8" stroke="black" stroke-width="0.3" opacity="0.12"/>
-                </pattern>
-              </defs>
-              <rect width="200" height="80" [attr.fill]="'url(#diagonalLines-' + card.id + ')'"/>
-            </svg>
+          <!-- Color Accent Bar -->
+          @if (card.color) {
+            <div class="card-color-bar" [style.background-color]="card.color"></div>
           }
-          <!-- Card Number Badge -->
-          @if (card.number) {
-            <span
-              class="card-number-badge"
-              [style.background-color]="card.color">
-              {{ card.number }}
-            </span>
-          }
-          
-          <!-- Quick View Icon Button in Thumbnail -->
-          <modus-wc-button
-            class="card-quick-view-btn"
-            [class.active]="openDropdownCardId() === card.id"
-            variant="borderless"
-            shape="square"
-            size="sm"
-            color="tertiary"
-            [attr.aria-label]="'Quick View'"
-            (click)="$event.stopPropagation()"
-            (buttonClick)="onQuickViewClick($event, card)"
-            (mouseenter)="onQuickViewMouseEnter(card)"
-            (mouseleave)="onQuickViewMouseLeave(card)"
-            [attr.title]="'Quick View'">
-            <modus-wc-icon name="visibility_on" decorative size="sm"></modus-wc-icon>
-          </modus-wc-button>
-          
-          <!-- Settings Icon Button in Thumbnail -->
-          <modus-wc-button
-            class="card-settings-btn"
-            variant="borderless"
-            shape="square"
-            size="sm"
-            color="tertiary"
-            [attr.aria-label]="'Project Settings'"
-            (click)="$event.stopPropagation()"
-            (buttonClick)="onSettingsClick($event, card)"
-            [attr.title]="'Project Settings'">
-            <modus-wc-icon name="settings" decorative size="sm"></modus-wc-icon>
-          </modus-wc-button>
-        </div>
-        <div class="card-content">
-          <!-- Card Header -->
-          <div class="card-header">
-            <h3 class="card-name">{{ card.name }}</h3>
-            @if (viewMode() === 'list') {
-              <!-- Badges in header for list view -->
-              <div class="list-view-badges">
-                <modus-wc-badge
-                  [color]="getStatusBadgeColor(card.statusText)"
-                  size="sm">
-                  {{ card.statusText }}
-                </modus-wc-badge>
-                <modus-wc-badge
-                  [color]="getPriorityBadgeColor(card.priorityText)"
-                  variant="text"
-                  size="sm">
-                  {{ card.priorityText }}
-                </modus-wc-badge>
-              </div>
+          <!-- Card Thumbnail -->
+          <div class="card-thumbnail" [style.background]="card.cardThumbnail">
+            @if (card.cardPhoto) {
+              <img
+                [src]="card.cardPhoto"
+                [alt]="card.name + ' thumbnail'"
+                class="thumbnail-image"
+                (error)="onImageError($event)"
+                (load)="onImageLoad($event)"
+              />
             } @else {
-              <!-- Badges in header for grid view -->
-              <div class="card-badges">
-                <modus-wc-badge
-                  [color]="getStatusBadgeColor(card.statusText)"
-                  size="sm">
-                  {{ card.statusText }}
-                </modus-wc-badge>
-                <modus-wc-badge
-                  [color]="getPriorityBadgeColor(card.priorityText)"
-                  variant="text"
-                  size="sm">
-                  {{ card.priorityText }}
-                </modus-wc-badge>
-              </div>
+              <!-- Diagonal line pattern placeholder when no image -->
+              <svg class="placeholder-pattern" viewBox="0 0 200 80" preserveAspectRatio="none">
+                <defs>
+                  <pattern
+                    id="diagonalLines-{{ card.id }}"
+                    x="0"
+                    y="0"
+                    width="8"
+                    height="8"
+                    patternUnits="userSpaceOnUse"
+                  >
+                    <line x1="0" y1="0" x2="8" y2="8" stroke="black" stroke-width="0.3" opacity="0.12" />
+                  </pattern>
+                </defs>
+                <rect width="200" height="80" [attr.fill]="'url(#diagonalLines-' + card.id + ')'" />
+              </svg>
             }
-              </div>
-
-          <!-- Card Description -->
-          <p class="card-description">{{ card.description }}</p>
-
-          <!-- Grid View: Details and tags only shown in grid view -->
-          @if (viewMode() !== 'list') {
-          <div class="card-details">
-            <div class="detail-row">
-              <modus-wc-icon name="map_marker" size="sm" class="detail-icon"></modus-wc-icon>
-              <span class="detail-value">{{ card.location }}</span>
-            </div>
-            <div class="detail-row">
-              <modus-wc-icon name="calendar_clock" size="sm" class="detail-icon"></modus-wc-icon>
-              <span class="detail-value">{{ formatDate(card.estimatedCompletion) }}
+            <!-- Card Number Badge -->
+            @if (card.number) {
+              <span class="card-number-badge" [style.background-color]="card.color" [style.color]="getTextColor(card.color)">
+                {{ card.number }}
               </span>
-            </div>
-            @if (card.generalContractor) {
-                <div class="detail-row">
-                  <modus-wc-icon name="hard_hat" size="sm" class="detail-icon"></modus-wc-icon>
-                  <span class="detail-value">{{ card.generalContractor }}</span>
+            }
+
+            <!-- Quick View Icon Button in Thumbnail -->
+            <modus-wc-button
+              class="card-quick-view-btn"
+              [class.active]="openDropdownCardId() === card.id"
+              variant="borderless"
+              shape="square"
+              size="sm"
+              color="tertiary"
+              [attr.aria-label]="'Quick View'"
+              (click)="$event.stopPropagation()"
+              (buttonClick)="onQuickViewClick($event, card)"
+              (mouseenter)="onQuickViewMouseEnter(card)"
+              (mouseleave)="onQuickViewMouseLeave(card)"
+              [attr.title]="'Quick View'"
+            >
+              <modus-wc-icon name="visibility_on" decorative size="sm"></modus-wc-icon>
+            </modus-wc-button>
+
+            <!-- Settings Icon Button in Thumbnail -->
+            <modus-wc-button
+              class="card-settings-btn"
+              variant="borderless"
+              shape="square"
+              size="sm"
+              color="tertiary"
+              [attr.aria-label]="'Project Settings'"
+              (click)="$event.stopPropagation()"
+              (buttonClick)="onSettingsClick($event, card)"
+              [attr.title]="'Project Settings'"
+            >
+              <modus-wc-icon name="pencil" decorative size="sm"></modus-wc-icon>
+            </modus-wc-button>
+          </div>
+          <div class="card-content">
+            <!-- Card Header -->
+            <div class="card-header">
+              <h3 class="card-name">{{ card.name }}</h3>
+              @if (viewMode() === 'list') {
+                <!-- Badges in header for list view -->
+                <div class="list-view-badges">
+                  <modus-wc-badge [color]="getStatusBadgeColor(card.statusText)" size="sm">
+                    {{ card.statusText }}
+                  </modus-wc-badge>
+                  <modus-wc-badge [color]="getPriorityBadgeColor(card.priorityText)" variant="text" size="sm">
+                    {{ card.priorityText }}
+                  </modus-wc-badge>
                 </div>
+              } @else {
+                <!-- Badges in header for grid view -->
+                <div class="card-badges">
+                  <modus-wc-badge [color]="getStatusBadgeColor(card.statusText)" size="sm">
+                    {{ card.statusText }}
+                  </modus-wc-badge>
+                  <modus-wc-badge [color]="getPriorityBadgeColor(card.priorityText)" variant="text" size="sm">
+                    {{ card.priorityText }}
+                  </modus-wc-badge>
+                </div>
+              }
+            </div>
+
+            <!-- Card Description -->
+            <p class="card-description">{{ card.description }}</p>
+
+            <!-- Grid View: Details and tags only shown in grid view -->
+            @if (viewMode() !== 'list') {
+              <div class="card-details">
+                <div class="detail-row">
+                  <modus-wc-icon name="map_marker" size="sm" class="detail-icon"></modus-wc-icon>
+                  <span class="detail-value">{{ card.location }}</span>
+                </div>
+                <div class="detail-row">
+                  <modus-wc-icon name="calendar_clock" size="sm" class="detail-icon"></modus-wc-icon>
+                  <span class="detail-value">{{ formatDate(card.estimatedCompletion) }} </span>
+                </div>
+                @if (card.generalContractor) {
+                  <div class="detail-row">
+                    <modus-wc-icon name="hard_hat" size="sm" class="detail-icon"></modus-wc-icon>
+                    <span class="detail-value">{{ card.generalContractor }}</span>
+                  </div>
                 }
                 @if (card.type) {
-                <div class="detail-row">
-                  <span class="detail-label">Type:</span>
-                  <span class="detail-value">{{ card.type }}</span>
-                </div>
-                }
-          </div>
-          <!-- Cards Tags -->
-            @if (card.tags && card.tags.length > 0) {
-              <div class="card-tags">
-                @for (tag of card.tags; track tag) {
-                  <modus-wc-chip size="sm">{{ tag }}</modus-wc-chip>
+                  <div class="detail-row">
+                    <span class="detail-label">Type:</span>
+                    <span class="detail-value">{{ card.type }}</span>
+                  </div>
                 }
               </div>
-            }
+              <!-- Cards Tags -->
+              @if (card.tags && card.tags.length > 0) {
+                <div class="card-tags">
+                  @for (tag of card.tags; track tag) {
+                    <modus-wc-chip size="sm">{{ tag }}</modus-wc-chip>
+                  }
+                </div>
+              }
 
-            <!-- Progress Section -->
-          @if (card.statusText === 'Completed') {
+              <!-- Progress Section -->
+              @if (card.statusText === 'Completed') {
                 <div class="delivery-badge">
                   <modus-wc-icon name="check_circle" size="sm"></modus-wc-icon>
-                  <span>{{ tableTitle() }} delivered on {{ formatDate(card.actualCompletion || card.estimatedCompletion) }}</span>
+                  <span
+                    >{{ tableTitle() }} delivered on
+                    {{ formatDate(card.actualCompletion || card.estimatedCompletion) }}</span
+                  >
                 </div>
               } @else {
                 <div class="progress-section">
@@ -295,42 +291,39 @@
                     <span class="progress-label">Progress</span>
                     <span class="progress-percentage">{{ card.completion }}%</span>
                   </div>
-                  <modus-wc-progress
-                    [minValue]="0"
-                    [maxValue]="100"
-                    [value]="card.completion"
-                    size="default">
+                  <modus-wc-progress [minValue]="0" [maxValue]="100" [value]="card.completion" size="default">
                   </modus-wc-progress>
                 </div>
               }
-              }
-            </div>
+            }
           </div>
-    } @else {
-      <!-- Simple card (fallback when FAB_6_ENHANCED_CARDS is disabled) -->
-      <div class="card-simple">
-        <h3>{{ card.name }}</h3>
-        <p>{{ card.location }}</p>
-        <modus-wc-badge [color]="getStatusBadgeColor(card.statusText)" size="sm">
-          {{ card.statusText }}
-        </modus-wc-badge>
-      </div>
-    }
-  </div>
-    }
+        </div>
+      } @else {
+        <!-- Simple card (fallback when FAB_6_ENHANCED_CARDS is disabled) -->
+        <div class="card-simple">
+          <h3>{{ card.name }}</h3>
+          <p>{{ card.location }}</p>
+          <modus-wc-badge [color]="getStatusBadgeColor(card.statusText)" size="sm">
+            {{ card.statusText }}
+          </modus-wc-badge>
+        </div>
+      }
+    </div>
+  }
 }
 
 <!-- Quick View Dropdown Container - positioned relative to cards -->
 <div #dropdownContainer class="quick-view-dropdown-container">
   @for (card of cards(); track card.id) {
     @if (openDropdownCardId() === card.id) {
-      <div 
+      <div
         class="quick-view-dropdown"
         [attr.data-dropdown-for]="card.id"
         [attr.data-card-id]="card.id"
         (click)="$event.stopPropagation()"
         (mouseenter)="onDropdownMouseEnter(card.id)"
-        (mouseleave)="onDropdownMouseLeave(card.id)">
+        (mouseleave)="onDropdownMouseLeave(card.id)"
+      >
         @if (getProjectSummary(card.id); as summary) {
           <div class="dropdown-item">
             <div class="dropdown-icon-wrapper">
@@ -364,4 +357,3 @@
     }
   }
 </div>
-

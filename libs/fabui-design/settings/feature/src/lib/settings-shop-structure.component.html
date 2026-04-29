@@ -1,0 +1,336 @@
+<div class="content-section">
+  <div class="section-title">
+    <div>
+      <h2>Shop Structure</h2>
+      <p class="section-description">
+        Configure your workshop hierarchy: workshops and work areas. Drag to reorder.
+      </p>
+    </div>
+    <modus-wc-button color="primary" [fullWidth]="isMobileViewport()" (buttonClick)="onAddWorkshop()">
+      Add Workshop
+    </modus-wc-button>
+  </div>
+
+  <div class="shop-structure">
+    <!-- Workshop list (CDK drop list for reordering) -->
+    <div
+      cdkDropList
+      [cdkDropListData]="treeData()"
+      (cdkDropListDropped)="onWorkshopDrop($event)"
+      class="workshop-list"
+    >
+      @for (workshopNode of treeData(); track workshopNode.workshop.id; let wsIdx = $index) {
+        <div cdkDrag class="workshop-drag-wrapper">
+          <!-- Drag preview placeholder -->
+          <div class="drag-placeholder" *cdkDragPlaceholder></div>
+
+          <modus-wc-collapse
+            [collapseId]="workshopNode.workshop.id"
+            [bordered]="true"
+            [expanded]="workshopNode.isExpanded"
+            (expandedChange)="onExpandedChange(workshopNode.workshop.id, $event)"
+          >
+            <!-- Custom header slot -->
+            <div slot="header" class="workshop-header">
+              <div class="workshop-header-left">
+                <modus-wc-icon
+                  cdkDragHandle
+                  name="drag_indicator"
+                  size="sm"
+                  class="drag-handle"
+                  (click)="$event.stopPropagation()"
+                ></modus-wc-icon>
+                <modus-wc-icon name="warehouse" size="sm" class="workshop-icon"></modus-wc-icon>
+
+                @if (workshopNode.isEditing) {
+                  <modus-wc-text-input
+                    class="inline-name-input"
+                    [value]="workshopNode.workshop.name"
+                    size="sm"
+                    (click)="$event.stopPropagation()"
+                    (valueChange)="onNameInputChange(workshopNode.workshop.id, $event)"
+                    (keydown.enter)="onSaveWorkshop(workshopNode, $event)"
+                    (keydown.escape)="onCancelWorkshop(workshopNode, $event)"
+                  >
+                  </modus-wc-text-input>
+                } @else {
+                  <modus-wc-tooltip content="Click to edit">
+                    <span
+                      class="workshop-name editable"
+                      (click)="onEditWorkshop(workshopNode, $event)"
+                    >{{ workshopNode.workshop.name }}</span>
+                  </modus-wc-tooltip>
+                }
+
+                <modus-wc-badge color="primary" size="sm" variant="counter">
+                  {{ workshopNode.workshop.workAreas.length }}
+                </modus-wc-badge>
+
+                @if (!workshopNode.isEditing) {
+                  <modus-wc-tooltip [content]="workshopNode.workshop.status === 'active'
+                    ? 'Visible on the prioritize board'
+                    : 'Not visible on the prioritize board'">
+                    <modus-wc-chip
+                      [label]="getStatusText(workshopNode.workshop.status)"
+                      variant="outline"
+                      size="sm"
+                      [class]="'status-chip status-' + workshopNode.workshop.status"
+                    ></modus-wc-chip>
+                  </modus-wc-tooltip>
+                }
+              </div>
+
+              <div class="workshop-header-actions" (click)="$event.stopPropagation()">
+                @if (workshopNode.isEditing) {
+                  <modus-wc-select
+                    class="status-select"
+                    [value]="workshopNode.workshop.status"
+                    [options]="statusOptions"
+                    size="sm"
+                    (click)="$event.stopPropagation()"
+                    (inputChange)="onWorkshopStatusChange(workshopNode.workshop.id, $event)"
+                  >
+                  </modus-wc-select>
+                  <modus-wc-button
+                    variant="borderless"
+                    color="success"
+                    size="xs"
+                    shape="square"
+                    aria-label="Save"
+                    (click)="$event.stopPropagation()"
+                    (buttonClick)="onSaveWorkshop(workshopNode)"
+                  >
+                    <modus-wc-icon name="check" size="sm"></modus-wc-icon>
+                  </modus-wc-button>
+                  <modus-wc-button
+                    variant="borderless"
+                    color="tertiary"
+                    size="xs"
+                    shape="square"
+                    aria-label="Cancel"
+                    (click)="$event.stopPropagation()"
+                    (buttonClick)="onCancelWorkshop(workshopNode)"
+                  >
+                    <modus-wc-icon name="close" size="sm"></modus-wc-icon>
+                  </modus-wc-button>
+                } @else {
+                  <modus-wc-tooltip content="Add Work Area">
+                    <modus-wc-button
+                      variant="borderless"
+                      color="tertiary"
+                      size="xs"
+                      shape="square"
+                      aria-label="Add Work Area"
+                      (buttonClick)="onAddWorkArea(workshopNode.workshop, $event)"
+                    >
+                      <modus-wc-icon name="add" size="sm"></modus-wc-icon>
+                    </modus-wc-button>
+                  </modus-wc-tooltip>
+                  <modus-wc-tooltip content="Delete Workshop">
+                    <modus-wc-button
+                      variant="borderless"
+                      color="danger"
+                      size="xs"
+                      shape="square"
+                      aria-label="Delete Workshop"
+                      (buttonClick)="onDeleteWorkshop(workshopNode.workshop, $event)"
+                    >
+                      <modus-wc-icon name="delete" size="sm"></modus-wc-icon>
+                    </modus-wc-button>
+                  </modus-wc-tooltip>
+                }
+              </div>
+            </div>
+
+            <!-- Collapse content: work areas -->
+            <div slot="content" class="work-areas-content">
+              @if (workshopNode.workAreaNodes.length === 0) {
+                <div class="empty-work-areas">
+                  <modus-wc-icon name="category" size="md"></modus-wc-icon>
+                  <p>No work areas configured.</p>
+                  <modus-wc-button
+                    variant="outlined"
+                    color="primary"
+                    size="sm"
+                    (buttonClick)="onAddWorkArea(workshopNode.workshop, $event)"
+                  >
+                    Add Work Area
+                  </modus-wc-button>
+                </div>
+              } @else {
+                <div
+                  cdkDropList
+                  [cdkDropListData]="workshopNode.workAreaNodes"
+                  (cdkDropListDropped)="onWorkAreaDrop(workshopNode.workshop.id, $event)"
+                  class="work-area-list"
+                >
+                  @for (waNode of workshopNode.workAreaNodes; track waNode.workArea.id) {
+                    <div cdkDrag class="work-area-drag-wrapper">
+                      <div class="drag-placeholder" *cdkDragPlaceholder></div>
+
+                      <modus-wc-card [bordered]="true" padding="compact" class="work-area-card">
+                        <div class="work-area-row">
+                          <div class="work-area-left">
+                            <modus-wc-icon
+                              cdkDragHandle
+                              name="drag_indicator"
+                              size="xs"
+                              class="drag-handle"
+                            ></modus-wc-icon>
+
+                            <!-- Color swatch & palette -->
+                            <div class="color-swatch-wrapper">
+                              <div
+                                class="color-swatch"
+                                [style.background-color]="waNode.workArea.color"
+                                (click)="toggleColorPicker(waNode.workArea.id, $event)"
+                              ></div>
+                              @if (colorPickerOpenFor() === waNode.workArea.id) {
+                                <div class="color-palette-popup">
+                                  <div class="palette-grid">
+                                    @for (color of colorPalette; track color) {
+                                      <button
+                                        class="palette-swatch"
+                                        [class.selected]="color === waNode.workArea.color"
+                                        [style.background-color]="color"
+                                        (click)="selectColor(waNode.workArea.id, color)"
+                                        [attr.aria-label]="'Select color ' + color"
+                                      ></button>
+                                    }
+                                  </div>
+                                  <button class="custom-color-btn" (click)="openNativeColorPicker(waNode.workArea.id)">
+                                    <modus-wc-icon name="color_palette" size="xs"></modus-wc-icon>
+                                    Custom...
+                                  </button>
+                                  <input
+                                    type="color"
+                                    class="native-color-hidden"
+                                    [id]="'native-color-' + waNode.workArea.id"
+                                    [value]="waNode.workArea.color"
+                                    (change)="onCustomColorChange(waNode.workArea.id, $event)"
+                                  />
+                                </div>
+                              }
+                            </div>
+
+                            @if (waNode.isEditing) {
+                              <modus-wc-text-input
+                                class="inline-name-input"
+                                [value]="waNode.workArea.name"
+                                size="sm"
+                                (valueChange)="onNameInputChange(waNode.workArea.id, $event)"
+                                (keydown.enter)="onSaveWorkArea(waNode)"
+                                (keydown.escape)="onCancelWorkArea(waNode)"
+                              >
+                              </modus-wc-text-input>
+                            } @else {
+                              <modus-wc-tooltip content="Click to edit">
+                                <span class="work-area-name" (click)="onEditWorkArea(waNode)">
+                                  {{ waNode.workArea.name }}
+                                </span>
+                              </modus-wc-tooltip>
+                            }
+                          </div>
+
+                          @if (getWpCountForWorkArea(waNode.workArea.slug); as wpCount) {
+                            <modus-wc-tooltip [content]="wpCount + ' released WP' + (wpCount > 1 ? 's' : '') + ' assigned'">
+                              <modus-wc-badge color="secondary" size="sm" variant="counter" class="wp-count-badge">
+                                {{ wpCount }}
+                              </modus-wc-badge>
+                            </modus-wc-tooltip>
+                          }
+
+                          <div class="work-area-actions">
+                            @if (waNode.isEditing) {
+                              <modus-wc-button
+                                variant="borderless"
+                                color="success"
+                                size="xs"
+                                shape="square"
+                                aria-label="Save"
+                                (buttonClick)="onSaveWorkArea(waNode)"
+                              >
+                                <modus-wc-icon name="check" size="sm"></modus-wc-icon>
+                              </modus-wc-button>
+                              <modus-wc-button
+                                variant="borderless"
+                                color="tertiary"
+                                size="xs"
+                                shape="square"
+                                aria-label="Cancel"
+                                (buttonClick)="onCancelWorkArea(waNode)"
+                              >
+                                <modus-wc-icon name="close" size="sm"></modus-wc-icon>
+                              </modus-wc-button>
+                            } @else {
+                              <modus-wc-tooltip content="Delete Work Area">
+                                <modus-wc-button
+                                  variant="borderless"
+                                  color="danger"
+                                  size="xs"
+                                  shape="square"
+                                  aria-label="Delete Work Area"
+                                  (buttonClick)="onDeleteWorkArea(waNode.workArea)"
+                                >
+                                  <modus-wc-icon name="delete" size="sm"></modus-wc-icon>
+                                </modus-wc-button>
+                              </modus-wc-tooltip>
+                            }
+                          </div>
+                        </div>
+                      </modus-wc-card>
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          </modus-wc-collapse>
+        </div>
+      }
+    </div>
+
+    <!-- Empty state when no workshops -->
+    @if (treeData().length === 0) {
+      <div class="empty-state">
+        <modus-wc-icon name="warehouse" size="lg"></modus-wc-icon>
+        <h3>No workshops configured</h3>
+        <p>Add a workshop to start organizing your shop floor.</p>
+        <modus-wc-button color="primary" (buttonClick)="onAddWorkshop()">
+          Add Workshop
+        </modus-wc-button>
+      </div>
+    }
+  </div>
+</div>
+
+<!-- Delete confirmation modal -->
+@if (deleteConfirmation(); as dc) {
+  <fabui-modal
+    [visible]="true"
+    [title]="dc.type === 'workshop' ? 'Delete Workshop' : 'Delete Work Area'"
+    width="440px"
+    (closed)="onCancelDelete()"
+  >
+    <div class="delete-confirm-body">
+      <modus-wc-icon name="warning" size="lg" class="delete-warning-icon"></modus-wc-icon>
+      <p>
+        Are you sure you want to delete <strong>{{ dc.name }}</strong>?
+      </p>
+      @if (dc.type === 'workshop' && dc.workAreaCount) {
+        <p class="delete-impact">
+          This will also remove {{ dc.workAreaCount }} work area{{ dc.workAreaCount > 1 ? 's' : '' }}.
+        </p>
+      }
+      <p class="delete-warning">This action cannot be undone.</p>
+    </div>
+
+    <div footer class="delete-confirm-footer">
+      <modus-wc-button variant="outlined" color="secondary" (buttonClick)="onCancelDelete()">
+        Cancel
+      </modus-wc-button>
+      <modus-wc-button color="danger" (buttonClick)="onConfirmDelete()">
+        Delete
+      </modus-wc-button>
+    </div>
+  </fabui-modal>
+}

@@ -45,6 +45,23 @@ export const lcInternalApiUrls = isProdEnv()
 
 export const lcInternalApiUrl = storedSignalOption('lcInternalApiUrl', lcInternalApiUrls);
 
+export const deleteServiceRootUrls = isProdEnv()
+  ? (['http://localhost:60088/autocount'] as const)
+  : ([
+      'http://localhost:60088/autocount',
+      'https://dev-services.trimbleplatform.ninja/autocount',
+      'http://localhost:7966/symbolpoint',
+      'https://dev-services.trimbleplatform.ninja/symbolpoint',
+      'http://localhost:12485/annotations',
+      'https://dev-services.trimbleplatform.ninja/annotations',
+      'http://localhost:47162/conversion',
+      'https://dev-services.trimbleplatform.ninja/conversion',
+      'http://localhost:29791/drawings',
+      'https://dev-services.trimbleplatform.ninja/drawings',
+    ] as const);
+
+export const deleteServiceRootUrl = storedSignalOption('deleteServiceRootUrl', deleteServiceRootUrls);
+
 export const mepAuthenticationUrl = computed(() =>
   isProdEnv()
     ? 'https://services.trimbleplatform.com/authentications'

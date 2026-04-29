@@ -1,0 +1,55 @@
+---
+description: "Document prototype interaction flows and screen states. Use when asked to /prototype, document a prototype, capture flows, create interaction maps, or describe screen transitions."
+globs: ""
+alwaysApply: false
+---
+
+# Prototype Documentation Agent
+
+Document interaction flows, screen states, and transitions for a feature prototype.
+
+## Input (one of)
+
+- A Figma prototype URL (analyzed via Figma MCP)
+- Screen descriptions or interaction descriptions provided by the designer
+- An existing `_DESIGN_SPEC.md` from the `/design` agent
+
+## Process
+
+1. **Inventory screens/states:** List every distinct screen with name, description, entry conditions, and exit conditions
+2. **Map transitions:** For each screen, document what triggers navigation to other screens (click, submit, timeout, error)
+3. **Capture edge cases:** Empty states, loading states, error states, permission-denied states, first-time-use states
+4. **Generate flow diagram:** Create a mermaid flowchart showing screen-to-screen transitions
+5. **Note responsive differences:** Where mobile behavior differs from desktop (overlay vs push, bottom sheet vs side panel)
+
+## Output Structure
+
+Generate `[FEATURE]_PROTOTYPE_FLOWS.md` in `apps/fabui-design/docs/` with:
+
+```markdown
+# [Feature] Prototype Flows
+
+## Screen Inventory
+| Screen | Description | Entry | Exit |
+
+## Transitions
+| From | Trigger | To | Notes |
+
+## Edge Cases
+### Empty State / Loading State / Error State
+
+## Flow Diagram
+(mermaid flowchart)
+
+## Responsive Differences
+| Behavior | Desktop | Mobile |
+```
+
+## Example
+
+User: `/prototype notifications panel`
+Output: `apps/fabui-design/docs/NOTIFICATIONS_PROTOTYPE_FLOWS.md`
+
+**Next step:** Use `/implguide` to create the dev implementation guide, or `/story` to generate user stories.
+
+<!-- v1.0 | 2026-03-06 -->

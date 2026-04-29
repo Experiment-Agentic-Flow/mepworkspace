@@ -1,18 +1,18 @@
 <div class="tab-content">
   @if (showForm()) {
-    <!-- Create / Edit header -->
+    <!-- Create / Edit WP header -->
     <div class="creation-mode-header">
       <span class="creation-mode-title">
-        {{ editingWorkPackage() ? 'Edit Work Package' : 'Create Work Package' }}
+        {{ editingWorkPackage() ? 'Editing Work Package' : 'Creating Work Packages' }}
       </span>
-      <modus-wc-button
-        variant="outlined"
-        color="primary"
-        size="sm"
-        (buttonClick)="onCancelForm()">
-        {{ editingWorkPackage() ? 'Done' : 'Cancel' }}
-      </modus-wc-button>
     </div>
+
+    @if (showSuccessToast() && lastCreatedName()) {
+      <div class="inline-success">
+        <modus-wc-alert variant="success" [alertTitle]="lastCreatedName() + ' created'" icon="check_circle">
+        </modus-wc-alert>
+      </div>
+    }
 
     <fabui-work-package-form
       [nextColor]="editingWorkPackage()?.workPackageColor || nextWpColor()"
@@ -23,29 +23,39 @@
       [allWorkPackages]="workPackages()"
       [selectedElementIds]="selectedElementIds()"
       [loosePartToWpMap]="loosePartToWpMap()"
+      [workshops]="availableWorkshops()"
       (formCreated)="onFormCreated($event)"
       (detailsSubmitted)="onDetailsSubmitted($event)"
       (assembliesSubmitted)="onAssembliesSubmitted($event)"
       (looseElementsSubmitted)="onLooseElementsSubmitted($event)"
       (cancelRequested)="onCancelForm()"
       (clearSelectionRequested)="onClearSelection()"
-      (removeElementRequested)="onRemoveElement($event)">
+      (removeElementRequested)="onRemoveElement($event)"
+      (selectionSyncRequested)="onSelectionSync($event)"
+    >
     </fabui-work-package-form>
   } @else {
-    <!-- Create button (visible when form is not active) -->
+    <!-- Create button -->
     <div class="create-button-section">
       <modus-wc-button
-        variant="filled" color="primary" size="md" [fullWidth]="true"
-        (buttonClick)="onShowCreateForm()">
+        variant="filled"
+        color="primary"
+        size="md"
+        [disabled]="!allowFabricationCreate()"
+        (buttonClick)="onShowCreateForm()"
+      >
         <modus-wc-icon name="add" decorative size="sm"></modus-wc-icon>
-        Create New Work Package
+        Work Package
       </modus-wc-button>
+      @if (!allowFabricationCreate()) {
+        <span class="no-model-hint">Classify a Corsa fabrication model to create work packages</span>
+      }
     </div>
   }
 
-  @if (loading()) {
+  @if (hasLoadedModels() && workPackages().length === 0 && loading() && !error()) {
     <div class="loading-state">
-      <modus-wc-progress [value]="50" [indeterminate]="true"></modus-wc-progress>
+      <modus-wc-loader variant="ring" color="primary" size="md" ariaLabel="Loading work packages"></modus-wc-loader>
       <p>Loading work packages...</p>
     </div>
   } @else if (error()) {
@@ -59,9 +69,34 @@
     [workPackages]="workPackages()"
     [allAssemblies]="allAssemblies()"
     [activeWorkPackageId]="editingWorkPackage()?.id || selectedWorkPackageId()"
+    [highlightedWpId]="lastCreatedWpId()"
+    [expandedWpId]="expandedWpId()"
+    [assemblySubFocusId]="viewerAssemblySubFocusId()"
+    [looseComponentsActive]="looseComponentsPanelActive()"
+    [showInlineAssemblyForm]="showAssemblyForm()"
+    [assemblyFormExpandedWpId]="expandedWpId()"
+    [assemblyFormSelectedCount]="selectedElementIds().length"
+    [assemblyFormSelectedElementIds]="selectedElementIds()"
+    [assemblyFormLoosePartToWpMap]="loosePartToWpMap()"
+    [assemblyFormWorkPackages]="workPackages()"
+    [assemblyFormLoading]="loading()"
+    [assemblyFormEditingAssembly]="editingAssemblyInWp()"
     [disabled]="showForm()"
+    [assemblyFormLocksSiblingRows]="showAssemblyForm()"
+    [allowFabricationCreate]="allowFabricationCreate()"
     (workPackageClicked)="onWorkPackageClick($event)"
+    (openInFocusRequested)="openInFocusRequested.emit($event)"
     (editRequested)="onEditWorkPackage($event)"
-    (deleteRequested)="onDeleteWorkPackage($event)">
+    (deleteRequested)="onDeleteWorkPackage($event)"
+    (assemblySelected)="onAssemblySelectedInWp($event)"
+    (assemblyOpenInFocusRequested)="openInFocusRequested.emit($event)"
+    (assemblyEditRequested)="onAssemblyEditInWp($event)"
+    (assemblyDeleteRequested)="onAssemblyDeleteInWp($event)"
+    (createAssemblyInWpRequested)="onCreateAssemblyInWp($event)"
+    (looseComponentsClicked)="onLooseComponentsClicked($event)"
+    (createAssemblyFromLooseRequested)="onCreateAssemblyFromLoose($event)"
+    (assemblyFormSubmitted)="onAssemblyFormSubmitted($event)"
+    (assemblyFormCancelRequested)="onCancelAssemblyForm()"
+  >
   </fabui-work-package-list>
 </div>

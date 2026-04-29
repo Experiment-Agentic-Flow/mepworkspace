@@ -6,7 +6,15 @@
   "newModelList": {
     "name": "Naam",
     "version": "Versie",
+    "addNewVersionTooltip": "Nieuwe versie toevoegen",
+    "newVersionAvailableTooltip": "Nieuwe versie beschikbaar",
     "status": "Status",
+    "selectNewVersion": {
+      "title": "Nieuwe versie selecteren",
+      "description": "Selecteer een nieuwe versie voor model",
+      "cancel": "Annuleren",
+      "addVersionBtn": "Versie toevoegen"
+    },
     "dateFormat": "dd/mm/jjjj",
     "uploaded": "Geüpload",
     "modelStatus": {
@@ -22,9 +30,6 @@
     "addModelBtn": "Model toevoegen",
     "close": "Sluiten",
     "delete": "Verwijderen",
-    "continue": "Doorgaan",
-    "goBack": "Terug",
-    "applyFields": "Velden toepassen",
     "deleteModel": {
       "deleteModelAndTakeoffItems": "Model en items verwijderen",
       "deleteModelAndTakeoffItemsMessage": "Als u een model verwijdert, worden ook alle bijbehorende items met hoeveelheden in uw project verwijderd. <br/> <br/> Weet u zeker dat u het model wilt verwijderen? Dit kan niet ongedaan gemaakt worden. <br/> <br/>",
@@ -35,90 +40,15 @@
       "title": "Selecteer itemtypen",
       "description": "Selecteer de <b>itemtypen</b> die u bij het bepalen van hoeveelheden wilt gebruiken."
     },
-    "selectProperties": {
-      "title": "Selecteer eigenschappen",
-      "description": "Selecteer de eigenschappen uit de eerder geselecteerde itemtypen om te gebruiken tijdens het kwantificeren. Deze eigenschappen worden ook gebruikt om uw items met hoeveelheden te definiëren. Er kunnen maximaal <b>40 eigenschappen</b> worden geselecteerd.",
-      "search": "Zoeken",
-      "numberOfPropertiesSelected": "eigenschappen geselecteerd",
-      "listHeaders": {
-        "name": "Naam",
-        "propertySet": "Eigenschappenset",
-        "type": "Type"
-      }
-    },
-    "mapQuantities": {
-      "title": "Hoeveelheden toewijzen",
-      "description": "Voeg de hoeveelheden toe die u wilt gebruiken voor de hoeveelheidsgegevens uit uw model en wijs vervolgens de hoeveelheidseigenschappen uit het model toe aan de respectievelijke hoeveelheden. Alleen deze toegewezen hoeveelheden zullen beschikbaar zijn tijdens het kwantificatieproces.",
-      "message": "Voeg één of meerdere hoeveelheden toe om te beginnen.",
-      "header": "Hoeveelheden",
-      "addTakeoffQuantity": "Hoeveelheid toevoegen"
-    },
-    "toiBuilder": {
-      "title": "Items definiëren",
-      "description": "Organiseer elementen in uw Kwantificatietabel door de eigenschappen te kiezen en ze in de gewenste volgorde te rangschikken. De volgorde van de eigenschapswaarden bepaalt hoe de elementen worden gecategoriseerd als items in de Kwantificatietabel.",
-      "warningMessage": "Houd er rekening mee dat er afzonderlijke items worden gemaakt als de onderliggende elementen verschillende itemtypen hebben.",
-      "header": "Items definiëren",
-      "propertyStructure": "Eigenschappen structuur",
-      "infoText": "You can drag the properties to reorder them.",
-      "selectProperty": "Selecteer eigenschap..."
-    },
     "selectContextMenu": {
       "all": "Alle"
     },
     "modelConversion": {
       "processingModel": "3D-model verwerken"
     },
-    "addModelTemplate": {
-      "templateDropdownLabel": "Template",
-      "savedTemplates": "Opgeslagen templates",
-      "selectTemplate": "Selecteer template...",
-      "templateEdited": "Bewerkt"
-    },
-    "addModelSuccessMessage": "De items met hoeveelheden zijn succesvol aangemaakt",
-    "addModelFailureMessage": "Het is niet gelukt om de items met hoeveelheden aan te maken"
-  },
-  "saveTemplate": {
-    "title": "Template opslaan",
-    "description": "Wilt u uw selecties opslaan als template voor toekomstig gebruik?",
-    "textInputLabel": "Template naam",
-    "continueWithoutSavingBtn": "Doorgaan zonder op te slaan",
-    "saveTemplateBtn": "Template opslaan"
-  },
-  "deleteTemplate": {
-    "dialog": {
-      "title": "Template verwijderen",
-      "description": "Weet u zeker dat u de '{{templateName}}' template wilt verwijderen? Dit kan niet ongedaan worden gemaakt.",
-      "cancel": "Annuleren",
-      "delete": "Template verwijderen"
-    },
-    "deleteSuccess": "Uw template '{{templateName}}' is verwijderd.",
-    "deleteFail": "Kon niet worden verwijderd"
-  },
-  "templateOptions": {
-    "buttonText": "Template opties",
-    "headerText": "Template opties",
-    "saveAs":"Opslaan als nieuwe templates",
-    "saveChanges":"Wijzigingen opslaan",
-    "discardChanges": "Wijzigingen voor alle stappen negeren"
-  },
-  "discardChangesDialog": {
-    "title": "Wijzigingen voor alle stappen negeren",
-    "message": "Weet u zeker dat u de wijzigingen in de weergave {{templateName}} wilt negeren? Dit kan niet ongedaan worden gemaakt.",
-    "cancel": "Annuleren",
-    "discard": "Wijzigingen ongedaan maken"
-  },
-  "saveAs": {
-    "copy": "Kopie",
-    "label": "Voer een naam in voor uw nieuwe template",
-    "placeholder": "Voer template naam in",
-    "saveButton": "Opslaan",
-    "cancelButton": "Annuleren",
-    "successMessage": "Uw template {{templateName}} is opgeslagen",
-    "failMessage": "Kon niet worden opgeslagen"
-  },
-  "saveChanges": {
-    "successMessage": "Wijzigingen zijn opgeslagen in template {{templateName}}",
-    "failMessage": "Kon niet worden opgeslagen"
+    "addModelSuccessMessage": "Model succesvol toegevoegd",
+    "addModelFailureMessage": "Model kon niet worden toegevoegd",
+    "addedLabel": "Toegevoegd"
   },
   "validations": {
     "modelNameRequiredMessage": "Modelnaam is vereist"

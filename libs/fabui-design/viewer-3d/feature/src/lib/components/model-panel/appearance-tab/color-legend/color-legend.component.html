@@ -1,10 +1,7 @@
 <div class="color-legend">
   @for (item of items(); track item.name) {
     <div class="legend-item">
-      <span
-        class="legend-swatch"
-        [style.background-color]="item.color">
-      </span>
+      <span class="legend-swatch" [style.background-color]="item.color"> </span>
       <span class="legend-label">{{ item.name }}</span>
     </div>
   }
