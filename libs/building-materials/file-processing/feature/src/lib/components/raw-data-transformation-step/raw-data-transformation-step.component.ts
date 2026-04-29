@@ -1,7 +1,7 @@
 import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { interval, filter, switchMap, Subscription, tap, takeUntil, Subject } from 'rxjs';
+import { interval, filter, tap, takeUntil, Subject } from 'rxjs';
 import { FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
 import {
   FileJob,
@@ -48,6 +48,7 @@ export class RawDataTransformationStepComponent implements OnInit {
   ngOnInit(): void {
     this.fileId = this.route.parent?.snapshot.paramMap.get('fileId');
     this.setupJobStatusSubscription();
+    this.setupDownloadErrorSubscriptions();
   }
 
   private setupJobStatusSubscription(): void {
@@ -61,6 +62,21 @@ export class RawDataTransformationStepComponent implements OnInit {
       });
   }
 
+  private setupDownloadErrorSubscriptions(): void {
+    this.fileProcessingFacade.downloadTransformationErrorReportFailure$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(({ error }) => {
+        this.toastService.show({
+          message: error,
+          type: ToastNotificationType.Error,
+        });
+      });
+  }
+
+  downloadErrorReport(): void {
+    this.fileProcessingFacade.downloadTransformationErrorReport(this.fileId);
+  }
+
   private updateJobStatus(job: FileJob): void {
     const transformationStep = job.steps.find((step) => step.name === FileJobStepName.RawDataTransformation);
     const stepStatus = transformationStep?.status;
@@ -69,7 +85,7 @@ export class RawDataTransformationStepComponent implements OnInit {
       this.transformationSummary.set(job.transformationSummary);
     }
 
-    const isProcessing = stepStatus === FileJobStepStatus.Processing || stepStatus === FileJobStepStatus.InProgress;
+    const isProcessing = stepStatus === FileJobStepStatus.Processing;
 
     if (isProcessing) {
       this.isLoading.set(true);

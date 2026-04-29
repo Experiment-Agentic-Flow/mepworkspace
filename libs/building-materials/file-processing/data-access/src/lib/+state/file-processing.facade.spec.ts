@@ -754,6 +754,30 @@ describe('FileProcessingFacade', () => {
     });
   });
 
+  describe('confirmTransformation()', () => {
+    it('should dispatch confirmTransformation action with the provided fileId', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const fileId = 'test-file-789';
+
+      facade.confirmTransformation(fileId);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(FileProcessingActions.confirmTransformation({ fileId }));
+    });
+
+    it('should dispatch confirmTransformation action when called multiple times', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const fileId1 = 'file-1';
+      const fileId2 = 'file-2';
+
+      facade.confirmTransformation(fileId1);
+      facade.confirmTransformation(fileId2);
+
+      expect(dispatchSpy).toHaveBeenCalledTimes(2);
+      expect(dispatchSpy).toHaveBeenNthCalledWith(1, FileProcessingActions.confirmTransformation({ fileId: fileId1 }));
+      expect(dispatchSpy).toHaveBeenNthCalledWith(2, FileProcessingActions.confirmTransformation({ fileId: fileId2 }));
+    });
+  });
+
   describe('fileProcessingJob$', () => {
     it('should emit null initially', async () => {
       const job = await firstValueFrom(facade.fileProcessingJob$);
@@ -898,6 +922,59 @@ describe('FileProcessingFacade', () => {
 
       expect(result.type).toBe(FileProcessingActions.confirmSaveFileMappingFailure.type);
       expect(result.error).toBe('Confirm failed');
+    });
+  });
+
+  describe('downloadTransformationErrorReport()', () => {
+    it('should dispatch downloadTransformationErrorReport action with the provided fileId', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const fileId = 'test-file-456';
+
+      facade.downloadTransformationErrorReport(fileId);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(FileProcessingActions.downloadTransformationErrorReport({ fileId }));
+    });
+
+    it('should dispatch downloadTransformationErrorReport action when called multiple times', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const fileId1 = 'file-1';
+      const fileId2 = 'file-2';
+
+      facade.downloadTransformationErrorReport(fileId1);
+      facade.downloadTransformationErrorReport(fileId2);
+
+      expect(dispatchSpy).toHaveBeenCalledTimes(2);
+      expect(dispatchSpy).toHaveBeenNthCalledWith(
+        1,
+        FileProcessingActions.downloadTransformationErrorReport({ fileId: fileId1 })
+      );
+      expect(dispatchSpy).toHaveBeenNthCalledWith(
+        2,
+        FileProcessingActions.downloadTransformationErrorReport({ fileId: fileId2 })
+      );
+    });
+  });
+
+  describe('downloadTransformationErrorReportSuccess$', () => {
+    it('should emit when downloadTransformationErrorReportSuccess action is dispatched', async () => {
+      const emitPromise = firstValueFrom(facade.downloadTransformationErrorReportSuccess$);
+
+      store.dispatch(FileProcessingActions.downloadTransformationErrorReportSuccess());
+      const result = await emitPromise;
+
+      expect(result.type).toBe(FileProcessingActions.downloadTransformationErrorReportSuccess.type);
+    });
+  });
+
+  describe('downloadTransformationErrorReportFailure$', () => {
+    it('should emit when downloadTransformationErrorReportFailure action is dispatched', async () => {
+      const emitPromise = firstValueFrom(facade.downloadTransformationErrorReportFailure$);
+
+      store.dispatch(FileProcessingActions.downloadTransformationErrorReportFailure({ error: 'Download failed' }));
+      const result = await emitPromise;
+
+      expect(result.type).toBe(FileProcessingActions.downloadTransformationErrorReportFailure.type);
+      expect(result.error).toBe('Download failed');
     });
   });
 });

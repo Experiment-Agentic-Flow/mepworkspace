@@ -189,6 +189,26 @@ const reducer = createReducer(
   on(FileProcessingActions.confirmCalculationsFailure, (state, { error }) => ({
     ...state,
     error,
+  })),
+  on(FileProcessingActions.confirmTransformation, (state) => ({
+    ...state,
+  })),
+  on(FileProcessingActions.confirmTransformationSuccess, (state) => ({
+    ...state,
+  })),  
+  on(FileProcessingActions.confirmTransformationFailure, (state, { error }) => ({
+    ...state,
+    error,
+  })),
+  on(FileProcessingActions.downloadTransformationErrorReport, (state) => ({
+    ...state,
+  })),
+  on(FileProcessingActions.downloadTransformationErrorReportSuccess, (state) => ({
+    ...state,
+  })),
+  on(FileProcessingActions.downloadTransformationErrorReportFailure, (state, { error }) => ({
+    ...state,
+    error,
   }))
 );
 

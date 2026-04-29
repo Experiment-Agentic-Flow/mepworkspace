@@ -37,7 +37,7 @@ describe('WbsCreateComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         TranslocoLocaleModule,
@@ -102,11 +102,11 @@ describe('WbsCreateComponent', () => {
       //expect(spy).toHaveBeenCalled();
 
       const wbsType = new WbsTypeDto();
-          wbsType.id= '1',
-          wbsType.name= 'wbs@3',
-          wbsType.code= '001',
-          wbsType.wbsTypeClient = WbsTypeClients.estimate,
-          wbsType.clientId= '2'
+      wbsType.id = '1',
+      wbsType.name = 'wbs@3',
+      wbsType.code = '001',
+      wbsType.wbsTypeClient = WbsTypeClients.estimate,
+      wbsType.clientId = '2'
 
       component.wbsClientInfo = new WbsClientInfo(WbsTypeClients.estimate, '2', 'estimate-wbs');
       component.allEstimateHierarchyNames = [wbsType.name];
@@ -162,7 +162,7 @@ describe('WbsCreateComponent', () => {
       component.wbsClientInfo = new WbsClientInfo(WbsTypeClients.system, "","");
 
       //component.createDefaultWbsHierarchyName();
-      
+
       component.nameLogic.value = "Work Breakdown Structure [1]";
 
       component.allWbsHierarchyNames = ["Work Breakdown Structure [1]"];
@@ -189,13 +189,14 @@ describe('WbsCreateComponent', () => {
     it('should not create wbs with more than max chars length', () => {
       let maxLength = WbsHierarchyDto.constraints.name.maxLength;
       let maxText = 'A';
-      while (--maxLength) 
+      while (--maxLength) {
         maxText += 'A';
+      }
 
       // one more
       maxText += 'A';
       component.nameLogic.value = maxText;
-      
+
       component.validateNameBlur();
 
       expect(component.nameLogic.errorCode).toBeTruthy();

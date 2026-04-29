@@ -26,8 +26,12 @@ describe(LibrariesComponent.name, () => {
   let fixture: ComponentFixture<LibrariesComponent>;
 
   const licenseFacadeStub = {
-    get featureFlagData$() { return of() },
-    get flagsLoaded$() { return of(true) }
+    get featureFlagData$() {
+      return of()
+    },
+    get flagsLoaded$() {
+      return of(true)
+    }
   };
 
   beforeEach(async() => {
@@ -54,7 +58,7 @@ describe(LibrariesComponent.name, () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         TranslocoLocaleModule,

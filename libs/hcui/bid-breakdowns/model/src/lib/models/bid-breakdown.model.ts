@@ -14,7 +14,7 @@ export interface BidBreakdown {
   equipmentCost: number;
   generalExpensesCost: number;
   quotesCost: number;
-  adjustementsCost: number;
+  adjustmentsCost: number;
   overheadCost: number;
   markupCost: number;
   totalCost: number;

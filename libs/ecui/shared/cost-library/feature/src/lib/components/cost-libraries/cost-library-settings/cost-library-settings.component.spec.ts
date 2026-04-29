@@ -52,7 +52,7 @@ describe(CostLibrarySettingsComponent.name, () => {
     featureFlagsApi = MockService(FeatureFlagsApi, {
       getFlagStatus: () => mockFeatureFlagSignal,
     });
-    
+
     const costCenterServiceStub = <any>{
       update(id, patch) {
         return of([]);
@@ -69,7 +69,7 @@ describe(CostLibrarySettingsComponent.name, () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         FormatDatePipe,

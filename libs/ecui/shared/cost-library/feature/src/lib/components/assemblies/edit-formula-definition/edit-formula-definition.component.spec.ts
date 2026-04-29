@@ -80,7 +80,7 @@ describe('EditFormulaDefinitionComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         TranslocoLocaleModule
@@ -110,15 +110,15 @@ describe('EditFormulaDefinitionComponent', () => {
   it('onUnitSelected', () => {
     const u1 = new UnitDto();
     u1.name = 'sqft';
-    u1.code =  'sqft';
+    u1.code = 'sqft';
     const u2 = new UnitDto();
     u1.name = 'm2';
-    u2.code =  'm2';
+    u2.code = 'm2';
 
     const selection = new SuggestionSelection();
     const v = new UnitDto();
     v.name = 'sqft';
-    v.code =  'sqft';
+    v.code = 'sqft';
 
     selection.suggestion = new UnitSearchType(v, undefined);
     component.onUnitSelected(selection);
@@ -135,9 +135,9 @@ describe('EditFormulaDefinitionComponent', () => {
 
   it('onUnitEntered', () => {
     const u1 = new UnitDto();
-    u1.code =  'sqft';
+    u1.code = 'sqft';
     const u2 = new UnitDto();
-    u2.code =  'm2';
+    u2.code = 'm2';
     component.unitSearchProvider.setItems([u1, u2]);
     component.unitLogic.value = '';
     component.onUnitEntered();

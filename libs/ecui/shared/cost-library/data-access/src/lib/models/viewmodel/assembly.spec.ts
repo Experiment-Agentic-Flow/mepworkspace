@@ -25,7 +25,7 @@ describe('Assembly', () => {
     wbsItem.id = "123";
     dto.workBreakDownIds = { wbsTypeCode: wbsItem.id };
     subject.loadFromDto(dto, [wbsItem], [ {id: "1", description: "desc1", code: "code1"}]);
-    
+
     expect(Object.keys(dto.workBreakDownIds).length).toBe(Object.keys(subject.wbsItemsByCode).length);
   });
 
@@ -41,7 +41,7 @@ describe('Assembly', () => {
 
     subject.id = "1";
     Assembly.loadAssemblyFormulaIntoDto(subject, dto);
-    
+
     expect(dto.id).toBe(subject.id);
   });
 
@@ -51,7 +51,7 @@ describe('Assembly', () => {
 
     member.id = "1";
     Assembly.loadAssemblyMemberFormulaIntoDto(member, subject, dto);
-    
+
     expect(dto.id).toBe(member.id);
   });
 
@@ -59,7 +59,7 @@ describe('Assembly', () => {
     let wbsItem = new WbsItem();
     wbsItem.id = "id1";
     wbsItem.name = "name1";
-    
+
     subject.wbsItemsByCode = {};
     expect(subject.hasWbsItemByWbsTypeCode("CSI")).toBe(false);
 
@@ -67,7 +67,7 @@ describe('Assembly', () => {
     let result = subject.getWbsItemByWbsTypeCode("CSI");
     expect(result.id).toBe(wbsItem.id);
 
-    expect(subject.hasWbsItemByWbsTypeCode("CSI")).toBe(true);    
+    expect(subject.hasWbsItemByWbsTypeCode("CSI")).toBe(true);
   });
- 
+
 });

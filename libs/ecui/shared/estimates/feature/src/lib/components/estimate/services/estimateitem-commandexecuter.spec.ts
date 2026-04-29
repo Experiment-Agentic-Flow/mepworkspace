@@ -44,52 +44,80 @@ describe('EstimateItemCommandExecuter', () => {
 
   const esSvc = <any> {
     update: (value: MEPEstimateDto) => of(value)
-  };    
+  };
   const eiSvc = <any>{
     // batchdelete(request: any) { return of(request) },
-      delete: (id: any) => of(true),
+    delete: (id: any) => of(true),
     // batchaddOldTakeoffService(request: any) { return of(request) },
-      add: (dto: any) => of(dto),
-      addEstimateItems: (value: string[]) => of([])
+    add: (dto: any) => of(dto),
+    addEstimateItems: (value: string[]) => of([])
   };
   const totalSvc = <any>{
-      updateEstimateTotalsById(item: any) { return of(true); },
-      createEstimateTotals(item: any) { return of(item); },
-      deleteEstimateTotalsById(id: string) { return of(true); }
+    updateEstimateTotalsById(item: any) {
+      return of(true);
+    },
+    createEstimateTotals(item: any) {
+      return of(item);
+    },
+    deleteEstimateTotalsById(id: string) {
+      return of(true);
+    }
   };
   const wbsLoadSave = <any>{
-      updateWbsEstimateIntersects(item: any) { return of(true); },
-      addOrUpdateWbsEstimateIntersects(item: any) { return of(item); },
-      deleteWbsEstimateIntersects(id: string) { return of(true); },
-      get wbsItemIntersectsUpdated$() {return of(undefined)},
-      get wbsItemIntersectsUpdateFailed$() {return of(undefined)},
-      get wbsItemIntersectsDeleted$() {return of(undefined)},
-      get wbsItemIntersectsDeleteFailed$() {return of(undefined)}
+    updateWbsEstimateIntersects(item: any) {
+      return of(true);
+    },
+    addOrUpdateWbsEstimateIntersects(item: any) {
+      return of(item);
+    },
+    deleteWbsEstimateIntersects(id: string) {
+      return of(true);
+    },
+    get wbsItemIntersectsUpdated$() {
+      return of(undefined)
+    },
+    get wbsItemIntersectsUpdateFailed$() {
+      return of(undefined)
+    },
+    get wbsItemIntersectsDeleted$() {
+      return of(undefined)
+    },
+    get wbsItemIntersectsDeleteFailed$() {
+      return of(undefined)
+    }
   };
   const ecNotifier = new EstimateChangeNotifier();
 
   const costLibraryItemServiceStub = <any>{
     uploadImage(formData: FormData) { },
     downloadImage(id: string) { },
-    update(id: string, patch: JsonPatch) { return of(undefined) },
-    getItemsByIds() { return of([new ItemDto()]) }
+    update(id: string, patch: JsonPatch) {
+      return of(undefined)
+    },
+    getItemsByIds() {
+      return of([new ItemDto()])
+    }
   };
 
   const costTypeServiceStub = <any>{
-    getAllCostTypes() { return of([]) },
+    getAllCostTypes() {
+      return of([])
+    },
   };
 
   const costLibraryFacadeStub = <any>{
-    loadAll() { return of([]) },
+    loadAll() {
+      return of([])
+    },
   };
 
   const stateServiceMockStub = <any>{
     get userSettings$() {
       return of({
-          addItemsToEstimateBrowser: { selectedCostLibraryId: '1', selectedCostCenterId: '1', selectedWbsHierarchyId: '1' },
-          application: { dontAskClipboardFireFox: false},
-          views: { pinnedViews: [], userViews: [], defaultViewId: "" },
-          itemsOrAssembliesSelections: [{ selectedCostLibraryId: '1', itemsSelected: true }],
+        addItemsToEstimateBrowser: { selectedCostLibraryId: '1', selectedCostCenterId: '1', selectedWbsHierarchyId: '1' },
+        application: { dontAskClipboardFireFox: false},
+        views: { pinnedViews: [], userViews: [], defaultViewId: "" },
+        itemsOrAssembliesSelections: [{ selectedCostLibraryId: '1', itemsSelected: true }],
       });
     },
     saveUserSettings: (value: any) => { },
@@ -107,7 +135,7 @@ describe('EstimateItemCommandExecuter', () => {
       return of({});
     },
   };
-  
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [
@@ -115,7 +143,7 @@ describe('EstimateItemCommandExecuter', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         TranslocoLocaleModule
@@ -132,7 +160,7 @@ describe('EstimateItemCommandExecuter', () => {
 
   beforeEach(() => {
     translation = TestBed.inject(TranslocoService);
-    
+
     viewState = new ViewState();
     //viewState.initialize(new FlexGridUpdatableWrapper(new FlexGrid(null), new ViewState()));
     viewState.columns[0] = new ViewColumnInfo('', '', DataType.Boolean);
@@ -171,231 +199,256 @@ describe('EstimateItemCommandExecuter', () => {
     });
   });
 
-  it("should create", () => {
-    expect(subject).toBeDefined();
-  });
-
-  it("should cover command names", () => {
-    expect(EstimateItemCommandNames.EstimateItemExplorer).toContain("estimateItem.");
-    expect(EstimateItemCommandNames.ChooseBox).toContain("estimateItem.");
-    expect(EstimateItemCommandNames.ChooseCrew).toContain("estimateItem.");
-    expect(EstimateItemCommandNames.RepriceEstimateItem).toContain("estimateItem.");
-    expect(EstimateItemCommandNames.RepriceCostLibraryItem).toContain("estimateItem.");
-    expect(EstimateItemCommandNames.UpdateEstimateItemsFromLinkedMeasurements).toContain("estimateItem.");
-  });
-
-  it("should query and execute Estimate Item Explorer", () => {
-    expect(subject.executeEstimateItemExplorer('test')).toBeFalsy();
-
-    let row = new ViewRow();
-    row.dataItem = new EstimateItem(new Estimate('1', 'est'), '2');
-    const spy = spyOn(subject.viewState, 'getActiveRow').and.returnValue(row);
-    viewStateSpy = spyOn(subject.viewState, 'getSelection').and.returnValue({ isSingleRowSelection: false, isSingleCell: true } as any);
-
-    let recs = [];
-    const estimate = new Estimate('eid');
-    recs.push({ id: '1', name: 'hello5', quantity: 10, unitCost: 5 });
-
-    const vrm = new EstimateViewRecManager(viewState, '1', translation, undefined, undoRedoStack);
-    vrm.getViewRecs = () => recs;
-    vrm.estimateDataAccess = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
-    spyOn(vrm, 'calculateTotalsPage').and.callThrough();
-
-    subject.viewState.viewRecManager = vrm;
-    expect(subject.executeEstimateItemExplorer('')).toBeTruthy();
-
-    let hideSpy = spyOn(adapters[0], 'hide');
-    let estimateItem = new EstimateItem(new Estimate('1', 'new'), '2');
-    estimateItem.description = 'edited';
-
-    adapters[0].confirmClicked(estimateItem);
-    adapters[0].cancelClicked();
-    expect(hideSpy).toHaveBeenCalled();
-
-    let state = new CommandState(true);
-    expect(subject.queryEstimateItemExplorer(state, 2)).toBeTruthy();
-    expect(subject.executeEstimateItemExplorer(2)).toBeTruthy();
-
-    row.dataItem = new EstimateItemGroupRow(new Estimate('1', 'est'), '2');
-    spy.and.returnValue(row);
-    expect(subject.queryEstimateItemExplorer(state, 2)).toBeFalsy();
-
-    row.dataItem = new EstimateItem(new Estimate('1', 'est'), '2');
-    spy.and.returnValue(row);
-    const snackbarService = TestBed.inject(SnackbarService);
-    const takeoffCalculatorService = TestBed.inject(TakeoffCalculatorService);
-    adapters = [new ModalAdapter('repriceModal', new BsComponentModalComponent(), new SelectDialogComponent(null))];
-    let newSubject: EstimateItemCommandExecuter;
-    TestBed.runInInjectionContext(() => {
-      newSubject = new EstimateItemCommandExecuter(
-        commandRouter,
-        viewState,
-        undoRedoStack,
-        snackbarService,
-        takeoffCalculatorService,
-        translation,
-        adapters,
-        userAppSettingManagerStub,
-        itemService,
-        ctSvc,
-        costLibrariesFacadestub,
-      );
+  describe('component creation', () => {
+    it("should create", () => { // COVERAGE_ONLY
+      expect(subject).toBeDefined();
     });
-    expect(newSubject.executeEstimateItemExplorer(2)).toBeFalsy();
   });
 
-  it("should query and execute Reprice Estimate Item", () => {
-    let row = new ViewRow();
-    row.dataItem = new EstimateItem(new Estimate('1', 'est'), '2');
-    const selectedRowsSpy = spyOn(subject.viewState, 'getSelectedRows').and.returnValue([row]);
-    viewStateSpy = spyOn(subject.viewState, 'getSelection').and.returnValue({ isSingleRowSelection: true, isRowSelection: true } as any);
-    let recs = [];
-    const estimate = new Estimate('eid');
-    recs.push({ id: '1', name: 'hello5', quantity: 10, unitCost: 5 });
-    const vrm = new EstimateViewRecManager(viewState, '1', translation, undefined, undoRedoStack);
-    vrm.getViewRecs = () => recs;
-    vrm.estimateDataAccess = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
-    vrm.calculateTotalsPage = () => { };
-
-    subject.viewState.viewRecManager = vrm;
-    const repriceDetails = new RepriceDetails();
-    repriceDetails.fieldNames = ['test'];
-    repriceDetails.repricedItemIds = ['1','2'];
-    repriceDetails.toShowSnackBar = true;
-    const estimateItem = new EstimateItem('1', '1');
-    estimateItem.id = '1';
-
-    repriceDetails.estimateItems = [estimateItem, new EstimateItem('1', '1')];
-    repriceDetails.selectedItemIds = [];
-
-    expect(subject.executeRepriceEstimateItem('')).toBeTruthy();
-
-    let hideSpy = spyOn(adapters[1], 'hide');
-
-    let applyRepricingSpy = spyOn(RepriceEstimateItem.prototype, 'applyRepricing').and.returnValue(of(repriceDetails));
-    adapters[1].confirmClicked({ repriceDetails: repriceDetails });
-    expect(hideSpy).toHaveBeenCalled();
-
-    repriceDetails.toShowSnackBar = false;
-    adapters[1].confirmClicked({ repriceDetails: repriceDetails });
-
-    applyRepricingSpy.and.returnValue(of(undefined));
-    adapters[1].confirmClicked({ repriceDetails: repriceDetails });
-    
-    adapters[1].cancelClicked();
-    expect(hideSpy).toHaveBeenCalledTimes(4);
-
-    let state = new CommandState(true);
-    expect(subject.queryRepriceEstimateItem(state, 2)).toBeTruthy();
-    expect(subject.executeRepriceEstimateItem(2)).toBeTruthy();
-
-    viewStateSpy.and.returnValue({ isSingleRowSelection: false, isRowSelection: true } as any);
-    state = new CommandState(true,undefined,true);
-    const viewInfo = new ViewInfo();
-    viewInfo.key = ViewInfoKeys.TotalsPage;
-    subject.viewState.setViewInfo(viewInfo);
-    expect(subject.queryRepriceEstimateItem(state, 2)).toBeFalsy();
-    expect(viewStateSpy).toHaveBeenCalled();
-    expect(state.isHidden).toBeTruthy();
-    
-    row.dataItem = new EstimateItemGroupRow(new Estimate('1', 'est'), '2');
-    selectedRowsSpy.and.returnValue([row]);
-    expect(subject.queryRepriceEstimateItem(state, 2)).toBeFalsy();
-
-    viewStateSpy.and.returnValue({ isSingleRowSelection: true, isRowSelection: false } as any);
-    expect(subject.queryRepriceEstimateItem(state, 2)).toBeFalsy();
-
-    spyOn(subject,'queryRepriceEstimateItem').and.returnValue(false);
-    expect(subject.executeRepriceEstimateItem(2)).toBeFalsy();
-  });
-
-  it("should query and execute Reprice CL Item", () => {
-    let row = new ViewRow();
-    row.dataItem = new EstimateItem(new Estimate('1', 'est'), '2');
-    const selectedRowsSpy = spyOn(subject.viewState, 'getSelectedRows').and.returnValue([row]);
-    viewStateSpy = spyOn(subject.viewState, 'getSelection').and.returnValue({ isSingleRowSelection: true, isRowSelection: true } as any);
-    let recs = [];
-    const estimate = new Estimate('eid');
-    recs.push({ id: '1', name: 'hello5', quantity: 10, unitCost: 5 });
-    const vrm = new EstimateViewRecManager(viewState, '1', translation, undefined, undoRedoStack);
-    vrm.getViewRecs = () => recs;
-    vrm.estimateDataAccess = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
-    vrm.calculateTotalsPage = () => { };
-
-    subject.viewState.viewRecManager = vrm;
-    const repriceDetails = new RepriceDetails();
-    repriceDetails.fieldNames = ['test'];
-    repriceDetails.costTypesToAdd = { '1': [] };
-    repriceDetails.repricedItemIds = [];
-    repriceDetails.selectedItemIds = [];
-    repriceDetails.estimateItems = [];
-
-    expect(subject.executeRepriceCostLibraryItem('')).toBeTruthy();
-
-    let hideSpy = spyOn(adapters[1], 'hide');
-
-    let spy = spyOn(RepriceCostLibraryItem.prototype, 'repriceCostLibraryItem').and.callFake(()=>{
-      RepriceCostLibraryItem.prototype.getRepricedCLItemsSubject = new Subject<any>();
-      RepriceCostLibraryItem.prototype.getRepricedCLItemsSubject.next(repriceDetails);
+  describe('general', () => {
+    it("should cover command names", () => { // COVERAGE_ONLY
+      expect(EstimateItemCommandNames.EstimateItemExplorer).toContain("estimateItem.");
+      expect(EstimateItemCommandNames.ChooseBox).toContain("estimateItem.");
+      expect(EstimateItemCommandNames.ChooseCrew).toContain("estimateItem.");
+      expect(EstimateItemCommandNames.RepriceEstimateItem).toContain("estimateItem.");
+      expect(EstimateItemCommandNames.RepriceCostLibraryItem).toContain("estimateItem.");
+      expect(EstimateItemCommandNames.UpdateEstimateItemsFromLinkedMeasurements).toContain("estimateItem.");
     });
-    //spyOnProperty(RepriceCostLibraryItem.prototype, 'getRepricedCLItemsObservable$').and.returnValue(of(repriceDetails));
-
-    adapters[1].confirmClicked({ repriceDetails: repriceDetails });
-    expect(spy).toHaveBeenCalled();
-    RepriceCostLibraryItem.prototype.getRepricedCLItemsObservable$ = of(repriceDetails);
-    expect(hideSpy).toHaveBeenCalled();
-
-    adapters[1].cancelClicked();
-    expect(hideSpy).toHaveBeenCalledTimes(2);
-
-    let state = new CommandState(true);
-    expect(subject.queryRepriceCostLibraryItem(state, 2)).toBeTruthy();
-    expect(subject.executeRepriceCostLibraryItem(2)).toBeTruthy();
-
-    viewStateSpy.and.returnValue({ isSingleRowSelection: false, isRowSelection: true } as any);
-    state = new CommandState(true,undefined,true);
-    const viewInfo = new ViewInfo();
-    viewInfo.key = ViewInfoKeys.TotalsPage;
-    subject.viewState.setViewInfo(viewInfo);
-    expect(subject.queryRepriceCostLibraryItem(state, 2)).toBeTruthy();
-    expect(viewStateSpy).toHaveBeenCalled();
-    expect(state.isHidden).toBeTruthy();
-
-    row.dataItem = new EstimateItemGroupRow(new Estimate('1', 'est'), '2');
-    selectedRowsSpy.and.returnValue([row]);
-    expect(subject.queryRepriceCostLibraryItem(state, 2)).toBeFalsy();
-
-    viewStateSpy.and.returnValue({ isSingleRowSelection: true, isRowSelection: false } as any);
-    expect(subject.queryRepriceCostLibraryItem(state, 2)).toBeFalsy();
-    
-    spyOn(subject,'queryRepriceCostLibraryItem').and.returnValue(false);
-    expect(subject.executeRepriceCostLibraryItem(2)).toBeFalsy();
   });
 
-  it('queryUpdateEstimateItemsFromLinkedMeasurements', () => {
-    let row = new ViewRow();
-    const estimateItem = new EstimateItem(new Estimate('1', 'est'), '2');
-    row.dataItem = estimateItem;
-    const selectedRowsSpy = spyOn(subject.viewState, 'getSelectedRows').and.returnValue([row]);
-    viewStateSpy = spyOn(subject.viewState, 'getSelection').and.returnValue({ isSingleRowSelection: true, isRowSelection: true } as any);
-    const state = new CommandState(undefined,undefined,true)
+  describe('executeEstimateItemExplorer', () => {
+    it("should query and execute Estimate Item Explorer", () => {
+      expect(subject.executeEstimateItemExplorer('test')).toBeFalsy();
 
-    expect(subject.queryUpdateEstimateItemsFromLinkedMeasurements(state, '')).toBe(true); 
-    expect(selectedRowsSpy).toHaveBeenCalled();
-    expect(viewStateSpy).toHaveBeenCalled();
+      let row = new ViewRow();
+      row.dataItem = new EstimateItem(new Estimate('1', 'est'), '2');
+      const spy = spyOn(subject.viewState, 'getActiveRow').and.returnValue(row);
+      viewStateSpy = spyOn(subject.viewState, 'getSelection').and.returnValue({ isSingleRowSelection: false, isSingleCell: true } as any);
+
+      let recs = [];
+      const estimate = new Estimate('eid');
+      recs.push({ id: '1', name: 'hello5', quantity: 10, unitCost: 5 });
+
+      const vrm = new EstimateViewRecManager(viewState, '1', translation, undefined, undoRedoStack);
+      vrm.getViewRecs = () => recs;
+      vrm.estimateDataAccess = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
+      spyOn(vrm, 'calculateTotalsPage').and.callThrough();
+
+      subject.viewState.viewRecManager = vrm;
+      expect(subject.executeEstimateItemExplorer('')).toBeTruthy();
+
+      let hideSpy = spyOn(adapters[0], 'hide');
+      let estimateItem = new EstimateItem(new Estimate('1', 'new'), '2');
+      estimateItem.description = 'edited';
+
+      adapters[0].confirmClicked(estimateItem);
+      adapters[0].cancelClicked();
+      expect(hideSpy).toHaveBeenCalled();
+
+      let state = new CommandState(true);
+      expect(subject.queryEstimateItemExplorer(state, 2)).toBeTruthy();
+      expect(subject.executeEstimateItemExplorer(2)).toBeTruthy();
+
+      row.dataItem = new EstimateItemGroupRow(new Estimate('1', 'est'), '2');
+      spy.and.returnValue(row);
+      expect(subject.queryEstimateItemExplorer(state, 2)).toBeFalsy();
+
+      row.dataItem = new EstimateItem(new Estimate('1', 'est'), '2');
+      spy.and.returnValue(row);
+      const snackbarService = TestBed.inject(SnackbarService);
+      const takeoffCalculatorService = TestBed.inject(TakeoffCalculatorService);
+      adapters = [new ModalAdapter('repriceModal', new BsComponentModalComponent(), new SelectDialogComponent(null))];
+      let newSubject: EstimateItemCommandExecuter;
+      TestBed.runInInjectionContext(() => {
+        newSubject = new EstimateItemCommandExecuter(
+          commandRouter,
+          viewState,
+          undoRedoStack,
+          snackbarService,
+          takeoffCalculatorService,
+          translation,
+          adapters,
+          userAppSettingManagerStub,
+          itemService,
+          ctSvc,
+          costLibrariesFacadestub,
+        );
+      });
+      expect(newSubject.executeEstimateItemExplorer(2)).toBeFalsy();
+    });
   });
 
-  it('executeUpdateEstimateItemsFromLinkedMeasurements', () => {
-    let row = new ViewRow();
-    const estimateItem = new EstimateItem(new Estimate('1', 'est'), '2');
-    row.dataItem = estimateItem;
-    const selectedRowsSpy = spyOn(subject.viewState, 'getSelectedRows').and.returnValue([row]);
-    viewStateSpy = spyOn(subject.viewState, 'getSelection').and.returnValue({ isSingleRowSelection: true, isRowSelection: true } as any);
+  describe('queryEstimateItemExplorer', () => {
+    it('should hide EstimateItemExplorer in totals view', () => {
+      const viewInfo = new ViewInfo();
+      viewInfo.key = ViewInfoKeys.TotalsPage;
+      const state = new CommandState(undefined,undefined,true)
+      subject.viewState.setViewInfo(viewInfo);
+      expect(subject.queryEstimateItemExplorer(state, 2)).toBeFalsy();
+      expect(state.isHidden).toBeTruthy();
+    });
+  });
 
-    // No linked measurements, so it will return early. It would fail otherwise since the full dependencies are not provided
-    expect(subject.executeUpdateEstimateItemsFromLinkedMeasurements({spinnerController: new EstimateCommandSpinnerController()})).toBe(false); 
-    expect(selectedRowsSpy).toHaveBeenCalled();
-    expect(viewStateSpy).toHaveBeenCalled();
+  describe('executeRepriceEstimateItem', () => {
+    it("should query and execute Reprice Estimate Item", () => {
+      let row = new ViewRow();
+      row.dataItem = new EstimateItem(new Estimate('1', 'est'), '2');
+      const selectedRowsSpy = spyOn(subject.viewState, 'getSelectedRows').and.returnValue([row]);
+      viewStateSpy = spyOn(subject.viewState, 'getSelection').and.returnValue({ isSingleRowSelection: true, isRowSelection: true } as any);
+      let recs = [];
+      const estimate = new Estimate('eid');
+      recs.push({ id: '1', name: 'hello5', quantity: 10, unitCost: 5 });
+      const vrm = new EstimateViewRecManager(viewState, '1', translation, undefined, undoRedoStack);
+      vrm.getViewRecs = () => recs;
+      vrm.estimateDataAccess = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
+      vrm.calculateTotalsPage = () => { };
+
+      subject.viewState.viewRecManager = vrm;
+      const repriceDetails = new RepriceDetails();
+      repriceDetails.fieldNames = ['test'];
+      repriceDetails.repricedItemIds = ['1','2'];
+      repriceDetails.toShowSnackBar = true;
+      const estimateItem = new EstimateItem('1', '1');
+      estimateItem.id = '1';
+
+      repriceDetails.estimateItems = [estimateItem, new EstimateItem('1', '1')];
+      repriceDetails.selectedItemIds = [];
+
+      expect(subject.executeRepriceEstimateItem('')).toBeTruthy();
+
+      let hideSpy = spyOn(adapters[1], 'hide');
+
+      let applyRepricingSpy = spyOn(RepriceEstimateItem.prototype, 'applyRepricing').and.returnValue(of(repriceDetails));
+      adapters[1].confirmClicked({ repriceDetails: repriceDetails });
+      expect(hideSpy).toHaveBeenCalled();
+
+      repriceDetails.toShowSnackBar = false;
+      adapters[1].confirmClicked({ repriceDetails: repriceDetails });
+
+      applyRepricingSpy.and.returnValue(of(undefined));
+      adapters[1].confirmClicked({ repriceDetails: repriceDetails });
+
+      adapters[1].cancelClicked();
+      expect(hideSpy).toHaveBeenCalledTimes(4);
+
+      let state = new CommandState(true);
+      expect(subject.queryRepriceEstimateItem(state, 2)).toBeTruthy();
+      expect(subject.executeRepriceEstimateItem(2)).toBeTruthy();
+
+      viewStateSpy.and.returnValue({ isSingleRowSelection: false, isRowSelection: true } as any);
+      state = new CommandState(true,undefined,true);
+      const viewInfo = new ViewInfo();
+      viewInfo.key = ViewInfoKeys.TotalsPage;
+      subject.viewState.setViewInfo(viewInfo);
+      expect(subject.queryRepriceEstimateItem(state, 2)).toBeFalsy();
+      expect(viewStateSpy).toHaveBeenCalled();
+      expect(state.isHidden).toBeTruthy();
+
+      row.dataItem = new EstimateItemGroupRow(new Estimate('1', 'est'), '2');
+      selectedRowsSpy.and.returnValue([row]);
+      expect(subject.queryRepriceEstimateItem(state, 2)).toBeFalsy();
+
+      viewStateSpy.and.returnValue({ isSingleRowSelection: true, isRowSelection: false } as any);
+      expect(subject.queryRepriceEstimateItem(state, 2)).toBeFalsy();
+
+      spyOn(subject,'queryRepriceEstimateItem').and.returnValue(false);
+      expect(subject.executeRepriceEstimateItem(2)).toBeFalsy();
+    });
+  });
+
+  describe('executeRepriceCostLibraryItem', () => {
+    it("should query and execute Reprice CL Item", () => {
+      let row = new ViewRow();
+      row.dataItem = new EstimateItem(new Estimate('1', 'est'), '2');
+      const selectedRowsSpy = spyOn(subject.viewState, 'getSelectedRows').and.returnValue([row]);
+      viewStateSpy = spyOn(subject.viewState, 'getSelection').and.returnValue({ isSingleRowSelection: true, isRowSelection: true } as any);
+      let recs = [];
+      const estimate = new Estimate('eid');
+      recs.push({ id: '1', name: 'hello5', quantity: 10, unitCost: 5 });
+      const vrm = new EstimateViewRecManager(viewState, '1', translation, undefined, undoRedoStack);
+      vrm.getViewRecs = () => recs;
+      vrm.estimateDataAccess = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
+      vrm.calculateTotalsPage = () => { };
+
+      subject.viewState.viewRecManager = vrm;
+      const repriceDetails = new RepriceDetails();
+      repriceDetails.fieldNames = ['test'];
+      repriceDetails.costTypesToAdd = { '1': [] };
+      repriceDetails.repricedItemIds = [];
+      repriceDetails.selectedItemIds = [];
+      repriceDetails.estimateItems = [];
+
+      expect(subject.executeRepriceCostLibraryItem('')).toBeTruthy();
+
+      let hideSpy = spyOn(adapters[1], 'hide');
+
+      let spy = spyOn(RepriceCostLibraryItem.prototype, 'repriceCostLibraryItem').and.callFake(()=>{
+        RepriceCostLibraryItem.prototype.getRepricedCLItemsSubject = new Subject<any>();
+        RepriceCostLibraryItem.prototype.getRepricedCLItemsSubject.next(repriceDetails);
+      });
+      //spyOnProperty(RepriceCostLibraryItem.prototype, 'getRepricedCLItemsObservable$').and.returnValue(of(repriceDetails));
+
+      adapters[1].confirmClicked({ repriceDetails: repriceDetails });
+      expect(spy).toHaveBeenCalled();
+      RepriceCostLibraryItem.prototype.getRepricedCLItemsObservable$ = of(repriceDetails);
+      expect(hideSpy).toHaveBeenCalled();
+
+      adapters[1].cancelClicked();
+      expect(hideSpy).toHaveBeenCalledTimes(2);
+
+      let state = new CommandState(true);
+      expect(subject.queryRepriceCostLibraryItem(state, 2)).toBeTruthy();
+      expect(subject.executeRepriceCostLibraryItem(2)).toBeTruthy();
+
+      viewStateSpy.and.returnValue({ isSingleRowSelection: false, isRowSelection: true } as any);
+      state = new CommandState(true,undefined,true);
+      const viewInfo = new ViewInfo();
+      viewInfo.key = ViewInfoKeys.TotalsPage;
+      subject.viewState.setViewInfo(viewInfo);
+      expect(subject.queryRepriceCostLibraryItem(state, 2)).toBeTruthy();
+      expect(viewStateSpy).toHaveBeenCalled();
+      expect(state.isHidden).toBeTruthy();
+
+      row.dataItem = new EstimateItemGroupRow(new Estimate('1', 'est'), '2');
+      selectedRowsSpy.and.returnValue([row]);
+      expect(subject.queryRepriceCostLibraryItem(state, 2)).toBeFalsy();
+
+      viewStateSpy.and.returnValue({ isSingleRowSelection: true, isRowSelection: false } as any);
+      expect(subject.queryRepriceCostLibraryItem(state, 2)).toBeFalsy();
+
+      spyOn(subject,'queryRepriceCostLibraryItem').and.returnValue(false);
+      expect(subject.executeRepriceCostLibraryItem(2)).toBeFalsy();
+    });
+  });
+
+  describe('queryUpdateEstimateItemsFromLinkedMeasurements', () => {
+    it('should return true when a single estimate item row is selected', () => {
+      let row = new ViewRow();
+      const estimateItem = new EstimateItem(new Estimate('1', 'est'), '2');
+      row.dataItem = estimateItem;
+      const selectedRowsSpy = spyOn(subject.viewState, 'getSelectedRows').and.returnValue([row]);
+      viewStateSpy = spyOn(subject.viewState, 'getSelection').and.returnValue({ isSingleRowSelection: true, isRowSelection: true } as any);
+      const state = new CommandState(undefined,undefined,true)
+
+      expect(subject.queryUpdateEstimateItemsFromLinkedMeasurements(state, '')).toBe(true);
+      expect(selectedRowsSpy).toHaveBeenCalled();
+      expect(viewStateSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('executeUpdateEstimateItemsFromLinkedMeasurements', () => {
+    it('should return false when no linked measurements exist', () => {
+      let row = new ViewRow();
+      const estimateItem = new EstimateItem(new Estimate('1', 'est'), '2');
+      row.dataItem = estimateItem;
+      const selectedRowsSpy = spyOn(subject.viewState, 'getSelectedRows').and.returnValue([row]);
+      viewStateSpy = spyOn(subject.viewState, 'getSelection').and.returnValue({ isSingleRowSelection: true, isRowSelection: true } as any);
+
+      // No linked measurements, so it will return early. It would fail otherwise since the full dependencies are not provided
+      expect(subject.executeUpdateEstimateItemsFromLinkedMeasurements({spinnerController: new EstimateCommandSpinnerController()})).toBe(false);
+      expect(selectedRowsSpy).toHaveBeenCalled();
+      expect(viewStateSpy).toHaveBeenCalled();
+    });
   });
 
   describe('getUserSettingsRepriceFields', () => {
@@ -403,7 +456,7 @@ describe('EstimateItemCommandExecuter', () => {
       let selectedFields: string[] = ['hello'];
       const spy = spyOn(userAppSettingManagerStub, 'getSettingByKeys').and.returnValue(
         of(selectedFields)
-    );
+      );
 
       subject.getUserSettingsRepriceFields().subscribe((fields) => {
         expect(spy).toHaveBeenCalled();
@@ -417,7 +470,7 @@ describe('EstimateItemCommandExecuter', () => {
       const spy = spyOn(userAppSettingManagerStub, 'getSettingByKeys').and.returnValue(
         of(selectedFields)
       );
-      
+
       subject.getUserSettingsRepriceFields().subscribe((fields) => {
         expect(spy).toHaveBeenCalled();
         expect(fields.length).toBe(0);
@@ -436,123 +489,118 @@ describe('EstimateItemCommandExecuter', () => {
     });
   });
 
-  it('should hide EstimateItemExplorer in totals view', () => {
-      const viewInfo = new ViewInfo();
-      viewInfo.key = ViewInfoKeys.TotalsPage;
-      const  state = new CommandState(undefined,undefined,true)
-      subject.viewState.setViewInfo(viewInfo);
-      expect(subject.queryEstimateItemExplorer(state, 2)).toBeFalsy();
-      expect(state.isHidden).toBeTruthy();
+  describe('executeChooseBox', () => {
+    it("should query and execute ChooseBox", () => {
+      const estimate = new Estimate('eid');
+      const adapter = adapters.find(a =>a.id == "chooseBox");
+      let wbsHierarchyVM = WbsHierarchyVM.createSimpleHierarchy("wbstest", 1);
+      let wbsHierarchy = new WbsHierarchy(estimate, wbsHierarchyVM.id, wbsHierarchyVM.name, wbsHierarchyVM.code);
+      let wbsType = new WbsType(estimate, wbsHierarchyVM.wbsTypes[0].id, wbsHierarchyVM.wbsTypes[0].name, wbsHierarchyVM.wbsTypes[0].code);
+      wbsType.wbsHierarchy = wbsHierarchy;
+      wbsHierarchy.wbsTypes = [wbsType];
+      let wbsItem = new WbsItem(estimate, "wbsitemId1", "code1", "name1", wbsType)
+      wbsType.wbsItems.add(wbsItem);
+
+      let row = new ViewRow();
+      let estimateItem = new EstimateItem(estimate, '2');
+      estimateItem.assignWbsItemByWbsTypeCode(wbsType.code, wbsItem);
+      let columnInfoChooseable = new ViewColumnInfo(EstimateItem.composeWbsItemFieldName(wbsType, "name"), "test Code", DataType.String);
+      let columnInfo = new ViewColumnInfo("description", "test Code", DataType.String);
+
+      estimate.wbsItems.add(wbsItem);
+      estimate.wbsTypes.add(wbsType);
+      estimate.estimateItems.add(estimateItem);
+
+      row.dataItem = estimateItem;
+      let rowAndCol = {row: row, columnInfo: columnInfo};
+      const spy = spyOn(subject.viewState, 'getFocusCellData').and.returnValue(rowAndCol);
+      viewStateSpy = spyOn(subject.viewState, 'getSelection').and.returnValue({ isSingleRowSelection: false, isSingleCell: true } as any);
+
+      let recs = [];
+      recs.push(estimateItem);
+
+      const vrm = new EstimateViewRecManager(viewState, '1', translation, undefined, undoRedoStack);
+      vrm.estimate = estimate;
+      vrm.getViewRecs = () => recs;
+      vrm.estimateDataAccess = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
+      spyOn(vrm, 'calculateTotalsPage').and.callThrough();
+
+      subject.viewState.viewRecManager = vrm;
+
+      let state = new CommandState(true);
+      expect(subject.queryChooseBox(state)).toBeFalsy();
+      rowAndCol.columnInfo = columnInfoChooseable;
+      expect(subject.queryChooseBox(state)).toBeTruthy();
+
+      expect(subject.executeChooseBox()).toBeTruthy();
+
+      let hideSpy = spyOn(adapter, 'hide');
+      adapter.confirmClicked();
+      expect(hideSpy).toHaveBeenCalled();
+      adapter.cancelClicked();
+      expect(hideSpy).toHaveBeenCalledTimes(2);
+
+    });
   });
 
-  it("should query and execute ChooseBox", () => {
-    const estimate = new Estimate('eid');
-    const adapter = adapters.find(a =>a.id == "chooseBox");
-    let wbsHierarchyVM = WbsHierarchyVM.createSimpleHierarchy("wbstest", 1);
-    let wbsHierarchy = new WbsHierarchy(estimate, wbsHierarchyVM.id, wbsHierarchyVM.name, wbsHierarchyVM.code);
-    let wbsType = new WbsType(estimate, wbsHierarchyVM.wbsTypes[0].id, wbsHierarchyVM.wbsTypes[0].name, wbsHierarchyVM.wbsTypes[0].code);
-    wbsType.wbsHierarchy = wbsHierarchy;
-    wbsHierarchy.wbsTypes = [wbsType];
-    let wbsItem = new WbsItem(estimate, "wbsitemId1", "code1", "name1", wbsType)
-    wbsType.wbsItems.add(wbsItem);
+  describe('executeChooseCrew', () => {
+    it("should query and execute ChooseCrew", () => {
+      const estimate = new Estimate('eid');
+      const adapter = adapters.find(a =>a.id == "chooseCrew");
+      let costType = new CostType(estimate, "costtypeId1", "Labor", "labor");
+      costType.costCategory = CostCategory.Labor;
+      estimate.costTypes.add(costType);
+      let row = new ViewRow();
+      let estimateItem = new EstimateItem(estimate, '2');
+      let costItem = estimateItem.createCostItem(costType);
+      let columnInfoChooseable = new ViewColumnInfo(EstimateItem.composeCostItemFieldName(costType, "nameFromCode"), "test Code", DataType.String);
+      let columnInfo = new ViewColumnInfo("description", "test Code", DataType.String);
 
-    let row = new ViewRow();
-    let estimateItem = new EstimateItem(estimate, '2');
-    estimateItem.assignWbsItemByWbsTypeCode(wbsType.code, wbsItem);
-    let columnInfoChooseable = new ViewColumnInfo(EstimateItem.composeWbsItemFieldName(wbsType, "name"), "test Code", DataType.String);
-    let columnInfo = new ViewColumnInfo("description", "test Code", DataType.String);
+      estimate.estimateItems.add(estimateItem);
 
-    estimate.wbsItems.add(wbsItem);
-    estimate.wbsTypes.add(wbsType);    
-    estimate.estimateItems.add(estimateItem);
+      row.dataItem = estimateItem;
+      let rowAndCol = {row: row, columnInfo: columnInfo};
+      const spy = spyOn(subject.viewState, 'getFocusCellData').and.returnValue(rowAndCol);
+      viewStateSpy = spyOn(subject.viewState, 'getSelection').and.returnValue({ isSingleRowSelection: false, isSingleCell: true } as any);
 
-    row.dataItem = estimateItem;
-    let rowAndCol = {row: row, columnInfo: columnInfo};
-    const spy = spyOn(subject.viewState, 'getFocusCellData').and.returnValue(rowAndCol);
-    viewStateSpy = spyOn(subject.viewState, 'getSelection').and.returnValue({ isSingleRowSelection: false, isSingleCell: true } as any);
+      let recs = [];
+      recs.push(estimateItem);
 
-    let recs = [];
-    recs.push(estimateItem);
+      const vrm = new EstimateViewRecManager(viewState, '1', translation, undefined, undoRedoStack);
+      vrm.estimate = estimate;
+      vrm.getViewRecs = () => recs;
+      vrm.estimateDataAccess = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
+      spyOn(vrm, 'calculateTotalsPage').and.callThrough();
 
-    const vrm = new EstimateViewRecManager(viewState, '1', translation, undefined, undoRedoStack);
-    vrm.estimate = estimate;
-    vrm.getViewRecs = () => recs;
-    vrm.estimateDataAccess = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
-    spyOn(vrm, 'calculateTotalsPage').and.callThrough();
+      subject.viewState.viewRecManager = vrm;
 
-    subject.viewState.viewRecManager = vrm;
+      let state = new CommandState(true);
+      expect(subject.queryChooseCrew(state)).toBeFalsy();
+      rowAndCol.columnInfo = columnInfoChooseable;
+      expect(subject.queryChooseCrew(state)).toBeTruthy();
 
-    let state = new CommandState(true);
-    expect(subject.queryChooseBox(state)).toBeFalsy();
-    rowAndCol.columnInfo = columnInfoChooseable;
-    expect(subject.queryChooseBox(state)).toBeTruthy();
+      expect(subject.executeChooseCrew()).toBeTruthy();
 
-    expect(subject.executeChooseBox()).toBeTruthy();
+      let hideSpy = spyOn(adapter, 'hide');
+      let result = {} as ChooseCrewResult;
+      adapter.confirmClicked(result);
+      expect(hideSpy).toHaveBeenCalled();
+      adapter.cancelClicked();
+      expect(hideSpy).toHaveBeenCalledTimes(2);
 
-    let hideSpy = spyOn(adapter, 'hide');
-    adapter.confirmClicked();
-    expect(hideSpy).toHaveBeenCalled();
-    adapter.cancelClicked();
-    expect(hideSpy).toHaveBeenCalledTimes(2);
-
-  });
-
-  it("should query and execute ChooseCrew", () => {
-    const estimate = new Estimate('eid');
-    const adapter = adapters.find(a =>a.id == "chooseCrew");
-    let costType = new CostType(estimate, "costtypeId1", "Labor", "labor");
-    costType.costCategory = CostCategory.Labor;
-    estimate.costTypes.add(costType);
-    let row = new ViewRow();
-    let estimateItem = new EstimateItem(estimate, '2');
-    let costItem = estimateItem.createCostItem(costType);
-    let columnInfoChooseable = new ViewColumnInfo(EstimateItem.composeCostItemFieldName(costType, "nameFromCode"), "test Code", DataType.String);
-    let columnInfo = new ViewColumnInfo("description", "test Code", DataType.String);
-
-    estimate.estimateItems.add(estimateItem);
-
-    row.dataItem = estimateItem;
-    let rowAndCol = {row: row, columnInfo: columnInfo};
-    const spy = spyOn(subject.viewState, 'getFocusCellData').and.returnValue(rowAndCol);
-    viewStateSpy = spyOn(subject.viewState, 'getSelection').and.returnValue({ isSingleRowSelection: false, isSingleCell: true } as any);
-
-    let recs = [];
-    recs.push(estimateItem);
-
-    const vrm = new EstimateViewRecManager(viewState, '1', translation, undefined, undoRedoStack);
-    vrm.estimate = estimate;
-    vrm.getViewRecs = () => recs;
-    vrm.estimateDataAccess = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
-    spyOn(vrm, 'calculateTotalsPage').and.callThrough();
-
-    subject.viewState.viewRecManager = vrm;
-
-    let state = new CommandState(true);
-    expect(subject.queryChooseCrew(state)).toBeFalsy();
-    rowAndCol.columnInfo = columnInfoChooseable;
-    expect(subject.queryChooseCrew(state)).toBeTruthy();
-
-    expect(subject.executeChooseCrew()).toBeTruthy();
-
-    let hideSpy = spyOn(adapter, 'hide');
-    let result = {} as ChooseCrewResult;
-    adapter.confirmClicked(result);
-    expect(hideSpy).toHaveBeenCalled();
-    adapter.cancelClicked();
-    expect(hideSpy).toHaveBeenCalledTimes(2);
-
+    });
   });
 
   describe('costLibraryItemsBatchUpdate', () => {
     let itemServiceSpy: jasmine.SpyObj<CostLibraryItemService>;
-    let snackbarServiceSpy: jasmine.SpyObj<SnackbarService>;    
+    let snackbarServiceSpy: jasmine.SpyObj<SnackbarService>;
     let translateSpy;
 
     beforeEach(() => {
       itemServiceSpy = jasmine.createSpyObj('CostLibraryItemService', ['patchItems']);
-      snackbarServiceSpy = jasmine.createSpyObj('SnackbarService', ['show']);      
+      snackbarServiceSpy = jasmine.createSpyObj('SnackbarService', ['show']);
       translateSpy = spyOn(translation, 'translate');
-      
+
       subject['_itemService'] = itemServiceSpy;
       subject['snackbarService'] = snackbarServiceSpy;
     });
@@ -563,7 +611,7 @@ describe('EstimateItemCommandExecuter', () => {
       const itemsToUpdate = { item1: new JsonPatch() };
       itemServiceSpy.patchItems.and.returnValues(
         of([{ chunkSize: 1, chunkIndex: 0, patches: itemsWithCostItemsToAdd, errorMessage: null }]), // First call for itemsWithCostItemsToAdd
-        of([{ chunkSize: 1, chunkIndex: 0, patches: itemsToUpdate, errorMessage: null }])  // Second call for itemsToUpdate
+        of([{ chunkSize: 1, chunkIndex: 0, patches: itemsToUpdate, errorMessage: null }]) // Second call for itemsToUpdate
       );
 
       // Act
@@ -573,7 +621,7 @@ describe('EstimateItemCommandExecuter', () => {
       expect(itemServiceSpy.patchItems).toHaveBeenCalledWith(itemsWithCostItemsToAdd);
       expect(itemServiceSpy.patchItems).toHaveBeenCalledWith(itemsToUpdate);
       expect(snackbarServiceSpy.show).toHaveBeenCalled();
-      expect(translateSpy).toHaveBeenCalledWith('estimates.snackbar.costLibraryItemsUpdated', 
+      expect(translateSpy).toHaveBeenCalledWith('estimates.snackbar.costLibraryItemsUpdated',
         jasmine.objectContaining({ changedCount: 5, selectedCount: 10 }));
     });
 
@@ -589,7 +637,7 @@ describe('EstimateItemCommandExecuter', () => {
       expect(itemServiceSpy.patchItems).toHaveBeenCalledWith(itemsWithCostItemsToAdd);
       expect(itemServiceSpy.patchItems).toHaveBeenCalledTimes(1);
       expect(snackbarServiceSpy.show).toHaveBeenCalled();
-      expect(translateSpy).toHaveBeenCalledWith('estimates.snackbar.costLibraryItemsUpdated', 
+      expect(translateSpy).toHaveBeenCalledWith('estimates.snackbar.costLibraryItemsUpdated',
         jasmine.objectContaining({ changedCount: 5, selectedCount: 10 }));
     });
 
@@ -605,7 +653,7 @@ describe('EstimateItemCommandExecuter', () => {
       expect(itemServiceSpy.patchItems).toHaveBeenCalledWith(itemsToUpdate);
       expect(itemServiceSpy.patchItems).toHaveBeenCalledTimes(1);
       expect(snackbarServiceSpy.show).toHaveBeenCalled();
-      expect(translateSpy).toHaveBeenCalledWith('estimates.snackbar.costLibraryItemsUpdated', 
+      expect(translateSpy).toHaveBeenCalledWith('estimates.snackbar.costLibraryItemsUpdated',
         jasmine.objectContaining({ changedCount: 5, selectedCount: 10 }));
     });
 
@@ -616,7 +664,7 @@ describe('EstimateItemCommandExecuter', () => {
       // Assert
       expect(itemServiceSpy.patchItems).not.toHaveBeenCalled();
       expect(snackbarServiceSpy.show).toHaveBeenCalled();
-      expect(translateSpy).toHaveBeenCalledWith('estimates.snackbar.costLibraryItemsUpdated', 
+      expect(translateSpy).toHaveBeenCalledWith('estimates.snackbar.costLibraryItemsUpdated',
         jasmine.objectContaining({ changedCount: 5, selectedCount: 10 }));
     });
 
@@ -630,10 +678,10 @@ describe('EstimateItemCommandExecuter', () => {
           { chunkSize: 1, chunkIndex: 1, patches: itemsWithCostItemsToAdd, errorMessage: null }
         ]),
       );
-      
+
       // Act & Assert
       subject.costLibraryItemsBatchUpdate(itemsWithCostItemsToAdd, itemsToUpdate, 5, 10, true);
-      
+
       expect(itemServiceSpy.patchItems).toHaveBeenCalledWith(itemsWithCostItemsToAdd);
       expect(itemServiceSpy.patchItems).toHaveBeenCalledTimes(1); // Should not call for itemsToUpdate
       expect(snackbarServiceSpy.show).toHaveBeenCalled();
@@ -644,13 +692,13 @@ describe('EstimateItemCommandExecuter', () => {
       // Arrange
       const itemsWithCostItemsToAdd = { item1: new JsonPatch() };
       const itemsToUpdate = { item1: new JsonPatch(), item2: new JsonPatch() };
-      
+
       itemServiceSpy.patchItems.and.returnValues(
         of([{ chunkSize: 1, chunkIndex: 0, patches: itemsWithCostItemsToAdd, errorMessage: null }]), // First call for itemsWithCostItemsToAdd
         of([
           { chunkSize: 1, chunkIndex: 0, patches: itemsToUpdate, errorMessage: null },
           { chunkSize: 1, chunkIndex: 1, patches: itemsToUpdate, errorMessage: 'Failed to update item2' }
-        ])  // Second call for itemsToUpdate with partial failure
+        ]) // Second call for itemsToUpdate with partial failure
       );
 
       // Act
@@ -666,12 +714,12 @@ describe('EstimateItemCommandExecuter', () => {
     it('should handle partial failures in itemsToUpdate patch with no cost types updated', () => {
       // Arrange
       const itemsToUpdate = { item1: new JsonPatch(), item2: new JsonPatch() };
-      
+
       itemServiceSpy.patchItems.and.returnValues(
         of([
           { chunkSize: 1, chunkIndex: 0, patches: itemsToUpdate, errorMessage: null },
           { chunkSize: 1, chunkIndex: 1, patches: itemsToUpdate, errorMessage: 'Failed to update item2' }
-        ])  // Second call for itemsToUpdate with partial failure
+        ]) // Second call for itemsToUpdate with partial failure
       );
 
       // Act
@@ -707,7 +755,7 @@ describe('EstimateItemCommandExecuter', () => {
       // Assert
       expect(itemServiceSpy.patchItems).toHaveBeenCalledTimes(1);
       expect(snackbarServiceSpy.show).toHaveBeenCalled();
-      expect(translateSpy).toHaveBeenCalledWith('estimates.snackbar.costLibraryItemsBatchUpdateCompleteFailure', jasmine.any(Object));   
+      expect(translateSpy).toHaveBeenCalledWith('estimates.snackbar.costLibraryItemsBatchUpdateCompleteFailure', jasmine.any(Object));
     });
 
     it('should handle observable error in itemsToUpdate patch with no costItems', () => {
@@ -721,7 +769,7 @@ describe('EstimateItemCommandExecuter', () => {
       // Assert
       expect(itemServiceSpy.patchItems).toHaveBeenCalledTimes(1);
       expect(snackbarServiceSpy.show).toHaveBeenCalled();
-      expect(translateSpy).toHaveBeenCalledWith('estimates.snackbar.costLibraryItemsBatchUpdateCompleteFailure', jasmine.any(Object));   
+      expect(translateSpy).toHaveBeenCalledWith('estimates.snackbar.costLibraryItemsBatchUpdateCompleteFailure', jasmine.any(Object));
     });
 
     it('should handle observable error in itemsToUpdate patch with successfull costItems update', () => {
@@ -730,7 +778,7 @@ describe('EstimateItemCommandExecuter', () => {
       const itemsToUpdate = { item1: new JsonPatch() };
       itemServiceSpy.patchItems.and.returnValues(
         of([{ chunkSize: 1, chunkIndex: 0, patches: itemsWithCostItemsToAdd, errorMessage: null }]),
-        throwError(() => new Error('Service error message'))        
+        throwError(() => new Error('Service error message'))
       );
 
       // Act
@@ -739,7 +787,7 @@ describe('EstimateItemCommandExecuter', () => {
       // Assert
       expect(itemServiceSpy.patchItems).toHaveBeenCalledTimes(2);
       expect(snackbarServiceSpy.show).toHaveBeenCalled();
-      expect(translateSpy).toHaveBeenCalledWith('estimates.snackbar.costLibraryItemsBatchUpdateFirstRequestPartialFailure', jasmine.any(Object));   
+      expect(translateSpy).toHaveBeenCalledWith('estimates.snackbar.costLibraryItemsBatchUpdateFirstRequestPartialFailure', jasmine.any(Object));
     });
   });
 });

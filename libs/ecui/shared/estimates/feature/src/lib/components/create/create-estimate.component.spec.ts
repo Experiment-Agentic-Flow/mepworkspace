@@ -40,10 +40,10 @@ describe('CreateEstimateComponent', () => {
         getUnits: () => {
           return of([]);
         },
-        getBaseLengthUnit: () => { 
+        getBaseLengthUnit: () => {
           return "ft";
         },
-        getBaseAreaUnit: () => { 
+        getBaseAreaUnit: () => {
           return "sqft";
         },
       };
@@ -63,7 +63,7 @@ describe('CreateEstimateComponent', () => {
         loadAll() {},
         clearCreatedEstimate() {},
         createEstimate() {},
-      };      
+      };
       const activatedRouteStub = <any>{
         get params() {
           return of({ projectId: undefined });
@@ -72,7 +72,7 @@ describe('CreateEstimateComponent', () => {
       const snackBarServiceStub = <any>{
         show() {},
         clearEntry() {},
-      };      
+      };
 
       await TestBed.configureTestingModule({
         imports: [
@@ -84,7 +84,7 @@ describe('CreateEstimateComponent', () => {
             langs: { en: {} },
             translocoConfig: {
               availableLangs: ['en'],
-               defaultLang: 'en',
+              defaultLang: 'en',
             }
           }),
           TranslocoLocaleModule,
@@ -178,7 +178,7 @@ describe('CreateEstimateComponent', () => {
     it('ngOninit', () => {
       spyOn(TestBed.inject(UnitRepository), 'getUnits').and.returnValue(of([unitFt, unitSqft, unitCuft]) as any);
       const estimatesFacade = TestBed.inject(EstimatesFacade);
-  
+
       component.ngOnInit();
       expect(component.name.value).toBe('');
 
@@ -204,7 +204,7 @@ describe('CreateEstimateComponent', () => {
 
     it('should check error with estimatesFacade and negative check for allUnitOfMeasureAndMetadata', () => { // COVERAGE_ONLY
       const estimatesFacade = TestBed.inject(EstimatesFacade);
-  
+
       const createError = new EstimateError('create', 'estimateAlreadyExists');
       const createErrorSpy = spyOnProperty(estimatesFacade, 'error$').and.returnValue(of(createError) as any);
       component.ngOnInit();
@@ -231,18 +231,18 @@ describe('CreateEstimateComponent', () => {
     it('should display project size and unit', () => {
       spyOnProperty(TestBed.inject(ActivatedRoute), 'params').and.returnValue(of({ projectId: '1' }) as any);
       const psSpy = spyOn(TestBed.inject(ProjectService), 'getById');
-  
+
       psSpy.and.returnValue(of({ id: '1', size: null, unit: null }) as any);
       component.ngOnInit();
       //expect(component.sizeLogic.hasValue).toBeFalsy();
       expect(component.unitLogic.value).toBe('sqft');
-  
+
       psSpy.and.returnValue(of({ id: '1', size: 10000, unit: 'm2' }) as any);
       component.ngOnInit();
       expect(psSpy).toHaveBeenCalled();
       expect(component.sizeLogic.value).toBe('10000');
       expect(component.unitLogic.value).toBe('m2');
-  
+
       // if the user entered their own unit, then don't use the one loaded by the project
       component.unitLogic.dirty = true;
       component.unitLogic.value = 'cuft';
@@ -258,29 +258,29 @@ describe('CreateEstimateComponent', () => {
   describe('ngOnInit', () => {
     it('should validate entered unit after units are loaded', () => {
       spyOn(TestBed.inject(UnitRepository), 'getUnits').and.returnValue(of([unitFt, unitSqft, unitCuft]) as any);
-      
+
       component.unitLogic.errorCode = '';
       component.unitLogic.setInitialValue('dd');
-      component.ngOnInit();      
+      component.ngOnInit();
       expect(component.unitLogic.errorCode).toBeTruthy();
 
       component.unitLogic.errorCode = '';
       component.unitLogic.setInitialValue('sqft');
-      component.ngOnInit();      
+      component.ngOnInit();
       expect(component.unitLogic.errorCode).toBeFalsy();
     });
   });
 
   describe('ngAfterViewChecked', () => {
-    it('ngAfterViewChecked', fakeAsync(() => {    
-      component.ngOnInit();      
+    it('ngAfterViewChecked', fakeAsync(() => {
+      component.ngOnInit();
       component.ngAfterViewChecked();
       tick();
       expect(document.activeElement.id).toBe('estimate-name');
     }));
   });
 
-  describe('onOk', () => {  
+  describe('onOk', () => {
     it('should not create estimate with onOk() ', () => {
       const estimateFacade = TestBed.inject(EstimatesFacade);
       const createDto = new CreateMEPEstimateDto('userName', 'name');
@@ -304,9 +304,9 @@ describe('CreateEstimateComponent', () => {
     });
 
     it('should showSnackbar', () => {
-      const snack = TestBed.inject(SnackbarService);  
+      const snack = TestBed.inject(SnackbarService);
       const spy = spyOn(snack, 'show');
-      component.unitsAreLoaded = false; 
+      component.unitsAreLoaded = false;
       component.unitLogic.dirty = true;
       component.onOk();
       expect(spy).toHaveBeenCalled();

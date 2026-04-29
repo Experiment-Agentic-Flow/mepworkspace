@@ -109,7 +109,7 @@ describe(EstimateTotalsService.name, () => {
       });
 
       expect(results).toBeDefined();
-     });
+    });
   });
 
   describe('deleteEstimateTotalsById', () => {
@@ -119,7 +119,7 @@ describe(EstimateTotalsService.name, () => {
       spyOn(localStorage, 'getItem').withArgs('languageId').and.returnValue('nl' as any)
 
       const results = [];
-      const  estimateId =  '2';
+      const estimateId = '2';
       service.deleteEstimateTotalsById(estimateId).subscribe(result => {
         results.push(result);
       })
@@ -142,15 +142,25 @@ describe(EstimateTotalsService.name, () => {
       });
 
       expect(results).toBeDefined();
-     });
+    });
   });
 });
 
 export class EstimateTotalsServiceStub extends CrudServiceStub {
-  static provide() { return { provide: EstimateTotalsService, useFactory: () => new EstimateTotalsServiceStub() } }
+  static provide() {
+    return { provide: EstimateTotalsService, useFactory: () => new EstimateTotalsServiceStub() }
+  }
 
-  getEstimateTotalsByEstimateId(estimateId: string) { return of([]) }
-  createEstimateTotals() { return of(undefined) }
-  deleteEstimateTotalsById(id: string) { return of(true) }
-  updateEstimateTotalsById(item: any) { return of(true) }
+  getEstimateTotalsByEstimateId(estimateId: string) {
+    return of([])
+  }
+  createEstimateTotals() {
+    return of(undefined)
+  }
+  deleteEstimateTotalsById(id: string) {
+    return of(true)
+  }
+  updateEstimateTotalsById(item: any) {
+    return of(true)
+  }
 }

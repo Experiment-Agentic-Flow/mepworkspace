@@ -15,12 +15,12 @@ describe(MoreMenuComponent.name, () => {
     await TestBed.configureTestingModule({
       imports: [
         MoreMenuComponent,
-        RouterTestingModule, FormsModule, HttpClientModule, 
+        RouterTestingModule, FormsModule, HttpClientModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
       ],
@@ -28,7 +28,7 @@ describe(MoreMenuComponent.name, () => {
         provideZoneChangeDetection()
       ]
     })
-    .compileComponents();
+      .compileComponents();
   });
 
   beforeEach(() => {

@@ -18,12 +18,12 @@ describe(SidePanelComponent.name, () => {
     await TestBed.configureTestingModule({
       imports: [
         SidePanelComponent, IconButtonComponent,
-        FormsModule, HttpClientModule, 
+        FormsModule, HttpClientModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         TranslocoLocaleModule

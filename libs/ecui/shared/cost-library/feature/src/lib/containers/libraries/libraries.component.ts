@@ -18,7 +18,7 @@ export class LibrariesComponent implements OnInit, OnDestroy {
   constructor(private cdr: ChangeDetectorRef,
     private titleBarService: TitleBarService,
     private translation: TranslocoService
-    ) {
+  ) {
     this.setupTitleBarItem();
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
   }

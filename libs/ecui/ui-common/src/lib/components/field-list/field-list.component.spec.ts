@@ -40,7 +40,7 @@ describe('FieldListComponent', () => {
     fi2.headerName = 'Unit';
 
     const cats = [
-      new DisplayCategory('', '', [new FieldChooserFieldInfo('code', 'Code')]), 
+      new DisplayCategory('', '', [new FieldChooserFieldInfo('code', 'Code')]),
       new DisplayCategory('item', '', [fi, fi2])
     ];
 

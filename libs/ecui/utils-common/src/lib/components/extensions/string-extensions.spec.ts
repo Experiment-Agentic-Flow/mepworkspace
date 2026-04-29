@@ -236,8 +236,8 @@ describe('String', () => {
     it('should replace all matching substrings when given string arguments', () => {
       const str0 = "quick";
       let result = str0.replaceAll("quick", "fast");
-      expect(result).toBe("fast");    
-      
+      expect(result).toBe("fast");
+
       const str1 = "the quick fox chased the quicksilver very quickly";
       result = str1.replaceAll("quick", "fast");
       expect(result).toBe("the fast fox chased the fastsilver very fastly");

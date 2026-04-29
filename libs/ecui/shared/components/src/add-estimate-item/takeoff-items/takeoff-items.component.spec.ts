@@ -24,7 +24,7 @@ describe('TakeoffItemsComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         TranslocoLocaleModule,
@@ -102,7 +102,7 @@ describe('TakeoffItemsComponent', () => {
     component.item.isRowSelected = true;
     component.onKeyupDeleteTakeoffItems(event, new AddEstimateTakeoffItem());
     expect(event.preventDefault).toHaveBeenCalled();
-    expect(event.stopPropagation).toHaveBeenCalled();   
+    expect(event.stopPropagation).toHaveBeenCalled();
   });
 
   it('should check onkeypress3 expand or collapse', () => {
@@ -119,7 +119,7 @@ describe('TakeoffItemsComponent', () => {
       'a1234567891234567a1234567891234567a1234567891234567a1234567891234567a1234567891234567a1234567891234567a1234567891234567a1234567891234567a1234567891234567a1234567891234567a1234567891234567a1234567891234567a1234567891234567a1234567891234567a1234567891234567a1234567891234567a1234567891234567a12345678912';
     component.item.descriptionLogic.value = description;
 
-    component.item = component.items[component.items.length-1];
+    component.item = component.items[component.items.length - 1];
     component.item.descriptionLogic.value = description;
     document.body.append('<div id="estimate-Takeoff-items-card" class="card scroll-box"><div id="Takeoff-item-row" class="row takeoff-item-row cursor-pointer"></div></div>');
     fixture.detectChanges();
@@ -127,11 +127,11 @@ describe('TakeoffItemsComponent', () => {
     component.validateItemKey();
     expect(component.item.descriptionLogic.errorCode).toBeTruthy();
     expect(component.item.descriptionLogic.errorCode).toBe('fieldMustBeFewerChars');
-    
+
     const item = new AddEstimateTakeoffItem();
     item.descriptionLogic = new TextInputLogic();
     item.descriptionLogic.errorCode = '';
-    component.items =[item, item, item];
+    component.items = [item, item, item];
     component.item = component.items[0];
 
     component.item.descriptionLogic.value = description;
@@ -152,9 +152,9 @@ describe('TakeoffItemsComponent', () => {
       nativeElement: {
         style: { width: '', minWidth: '' }
       }
-    } as ElementRef;   
+    } as ElementRef;
     document.body.append('<div id="estimate-Takeoff-items-card" class="card scroll-box"><div id="Takeoff-item-row" class="row takeoff-item-row cursor-pointer"></div></div>');
-    fixture.detectChanges(); 
+    fixture.detectChanges();
     component.onFocusDescription();
 
     const item = new AddEstimateTakeoffItem();
@@ -168,11 +168,11 @@ describe('TakeoffItemsComponent', () => {
     item1.descriptionLogic.errorCode = 'fieldMustBeFewerChars';
     item1.onEditDesc = true;
 
-    component.items =[item, item, item1];
+    component.items = [item, item, item1];
     component.item = component.items[component.items.length - 1];
     component.item.onEditDesc = true;
-    component.item.descriptionLogic.errorCode= 'fieldMustBeFewerChars';
-  
+    component.item.descriptionLogic.errorCode = 'fieldMustBeFewerChars';
+
     component.onFocusDescription();
     expect(component.descriptionInput).toBeDefined();
 
