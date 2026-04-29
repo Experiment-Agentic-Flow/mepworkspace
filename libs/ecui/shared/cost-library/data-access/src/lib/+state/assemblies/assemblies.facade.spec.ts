@@ -43,7 +43,7 @@ describe('AssembliesFacade', () => {
   ) => new AssemblyDto();
   /*{
       id,
-      name: name || `name-${id}`,
+      name: name || \`name-\${id}\`,
       code,
       libraryId,
       description,
@@ -56,30 +56,26 @@ describe('AssembliesFacade', () => {
       imageId
     } as AssemblyDto*/
 
-  beforeEach(() => {});
+  beforeEach(() => {
+    @NgModule({
+      imports: [StoreModule.forFeature(ASSEMBLIES_FEATURE_KEY, reducer), EffectsModule.forFeature([AssembliesEffects])],
+      providers: [AssembliesFacade],
+    })
+    class CustomFeatureModule {}
 
-  describe('used in NgModule', () => {
-    beforeEach(() => {
-      @NgModule({
-        imports: [
-          StoreModule.forFeature(ASSEMBLIES_FEATURE_KEY, reducer),
-          EffectsModule.forFeature([AssembliesEffects]),
-        ],
-        providers: [AssembliesFacade],
-      })
-      class CustomFeatureModule {}
+    @NgModule({
+      imports: [HttpClientModule, StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule],
+      providers: [{ provide: CostLibraryConfig, useFactory: () => config }],
+    })
+    class RootModule {}
 
-      @NgModule({
-        imports: [HttpClientModule, StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule],
-        providers: [{ provide: CostLibraryConfig, useFactory: () => config }],
-      })
-      class RootModule {}
-      TestBed.configureTestingModule({ imports: [RootModule, RouterTestingModule] });
+    TestBed.configureTestingModule({ imports: [RootModule, RouterTestingModule] });
 
-      store = TestBed.inject(Store);
-      facade = TestBed.inject(AssembliesFacade);
-    });
+    store = TestBed.inject(Store);
+    facade = TestBed.inject(AssembliesFacade);
+  });
 
+  describe('allAssemblies$', () => {
     /**
      * The initially generated facade::loadAll() returns empty array
      */
@@ -101,7 +97,7 @@ describe('AssembliesFacade', () => {
     });
 
     /**
-     * Use `loadAssembliesSuccess` to manually update list
+     * Use \`loadAssembliesSuccess\` to manually update list
      */
     it('allAssemblies$ should return the loaded list; and loaded flag == true', async () => {
       let list = await firstValueFrom(facade.allAssemblies$);
@@ -125,7 +121,9 @@ describe('AssembliesFacade', () => {
       expect(list.length).toBe(2);
       expect(isLoaded).toBe(true);
     });
+  });
 
+  describe('loadAllAssemblies', () => {
     it('loadAllAssemblies should dispatch appropriate action', () => {
       const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jest.fn();
@@ -133,9 +131,11 @@ describe('AssembliesFacade', () => {
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(AssembliesActions.loadAssemblies());
     });
+  });
 
+  describe('assembliesByLibraryId$', () => {
     /**
-     * Use `loadAssembliesByLibraryIdSuccess` to manually update list
+     * Use \`loadAssembliesByLibraryIdSuccess\` to manually update list
      */
     it('assembliesByLibraryId$ should return the loaded list; and loaded flag == true', async () => {
       let list = await firstValueFrom(facade.assembliesByLibraryId$);
@@ -159,15 +159,19 @@ describe('AssembliesFacade', () => {
       expect(list.length).toBe(2);
       expect(isLoaded).toBe(true);
     });
+  });
 
-    it('updateAssemblyError$ should return the undefined values', async () => {
+  describe('updateAssemblyError$', () => {
+    it('updateAssemblyError$ should return the undefined values', async () => { // COVERAGE_ONLY
       let updateAssembly = await firstValueFrom(facade.updateAssemblyError$);
       let deleteAssembly = await firstValueFrom(facade.deleteAssemblyError$);
 
       expect(updateAssembly).toBeUndefined();
       expect(deleteAssembly).toBeUndefined();
     });
+  });
 
+  describe('loadAssembliesByLibraryId', () => {
     it('loadAssembliesByLibraryId should dispatch appropriate action', () => {
       const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jest.fn();
@@ -175,7 +179,9 @@ describe('AssembliesFacade', () => {
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(AssembliesActions.loadAssembliesByLibraryId({ payload: '1' }));
     });
+  });
 
+  describe('addAssembly', () => {
     it('addAssembly should dispatch appropriate action', () => {
       const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jest.fn();
@@ -184,7 +190,9 @@ describe('AssembliesFacade', () => {
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(AssembliesActions.addAssembly({ payload: assembly }));
     });
+  });
 
+  describe('updateAssembly', () => {
     it('updateAssembly should dispatch appropriate action', () => {
       const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jest.fn();
@@ -196,7 +204,9 @@ describe('AssembliesFacade', () => {
         AssembliesActions.updateAssembly({ id: assembly.id, patch: patch })
       );
     });
+  });
 
+  describe('deleteAssembly', () => {
     it('deleteAssembly should dispatch appropriate action', () => {
       const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jest.fn();
@@ -205,7 +215,9 @@ describe('AssembliesFacade', () => {
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(AssembliesActions.deleteAssembly({ payload: assembly.id }));
     });
+  });
 
+  describe('clearAssembly', () => {
     it('clearAssembly should dispatch appropriate action', () => {
       const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jest.fn();
@@ -213,7 +225,9 @@ describe('AssembliesFacade', () => {
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(AssembliesActions.clearAssembly());
     });
+  });
 
+  describe('clearDeletedAssembly', () => {
     it('clearDeletedAssembly should dispatch appropriate action', () => {
       const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jest.fn();
@@ -221,23 +235,29 @@ describe('AssembliesFacade', () => {
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(AssembliesActions.clearDeletedAssembly());
     });
+  });
 
-    it('clearDeletedAssembly should dispatch appropriate action', () => {
+  describe('clearAssemblyError', () => {
+    it('clearAssemblyError should dispatch appropriate action', () => {
       const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jest.fn();
       facade.clearAssemblyError();
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(AssembliesActions.clearAssemblyError());
     });
+  });
 
-    it('clearAssembly should dispatch appropriate action', () => {
+  describe('uploadImage', () => {
+    it('uploadImage should dispatch appropriate action', () => {
       const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jest.fn();
       facade.uploadImage(new FormData());
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(AssembliesActions.uploadImage({ payload: new FormData() }));
     });
+  });
 
+  describe('downloadImage', () => {
     it('downloadImage should dispatch appropriate action', () => {
       const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jest.fn();
@@ -245,7 +265,9 @@ describe('AssembliesFacade', () => {
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(AssembliesActions.downloadImage({ payload: '' }));
     });
+  });
 
+  describe('deleteImage', () => {
     it('deleteImage should dispatch appropriate action', () => {
       const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jest.fn();

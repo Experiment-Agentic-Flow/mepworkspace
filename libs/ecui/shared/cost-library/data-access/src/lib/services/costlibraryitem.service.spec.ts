@@ -65,162 +65,180 @@ describe(CostLibraryItemService.name, () => {
 
   afterEach(() => {
     httpTestingController.verify(); // Verify that no unmatched requests are outstanding
-  })
-
-  it('should be created', () => {
-    expect(service).toBeTruthy();
   });
 
-  it('should check checkWbsIsInUse', () => {
-    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-
-    const costLibraryURI = `${config.costLibraryURI}/items/CheckWbsIsInUse`;
-
-    const results = [];
-    const data = <any>['1', '2'];
-    service.checkWbsIsInUse(data).subscribe(result => {
-      results.push(result);
+  describe('component creation', () => {
+    it('should be created', () => { // COVERAGE_ONLY
+      expect(service).toBeTruthy();
     });
-
-    const testRequest = httpTestingController.expectOne(costLibraryURI, data);
-    testRequest.flush({ inUse: false });
-
-    expect(results).toBeDefined();
-    expect(results.length).toBe(1);
-    expect(results[0].isUse).toBeFalsy();
-
-    expect(testRequest.request.method).toEqual('POST');
-    expect(testRequest.request.url).toEqual(costLibraryURI);
   });
 
-  xit('getFile', () => {
-    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+  describe('checkWbsIsInUse', () => {
+    it('should check checkWbsIsInUse', () => {
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
-    const costLibraryURI = `${config.costLibraryURI}/items/test`;
+      const costLibraryURI = `${config.costLibraryURI}/items/CheckWbsIsInUse`;
 
-    const results = [];
-    const data = '';
-    service.getFile(data).subscribe(result => {
-      results.push(result);
+      const results = [];
+      const data = <any>['1', '2'];
+      service.checkWbsIsInUse(data).subscribe(result => {
+        results.push(result);
+      });
+
+      const testRequest = httpTestingController.expectOne(costLibraryURI, data);
+      testRequest.flush({ inUse: false });
+
+      expect(results).toBeDefined();
+      expect(results.length).toBe(1);
+      expect(results[0].isUse).toBeFalsy();
+
+      expect(testRequest.request.method).toEqual('POST');
+      expect(testRequest.request.url).toEqual(costLibraryURI);
     });
-
-    const testRequest = httpTestingController.expectOne(costLibraryURI);
-    testRequest.flush({ url: new Blob() });
-
-    expect(results).toBeDefined();
-    expect(results.length).toBe(1);
   });
 
-  it('deleteImage', () => {
-    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+  describe('getFile', () => {
+    xit('getFile', () => {
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
-    const costLibraryURI = `${config.costLibraryURI}/items/DeleteImage`;
+      const costLibraryURI = `${config.costLibraryURI}/items/test`;
 
-    const results = [];
-    const data = new FormData();
-    service.deleteImage(data).subscribe(result => {
-      results.push(result);
+      const results = [];
+      const data = '';
+      service.getFile(data).subscribe(result => {
+        results.push(result);
+      });
+
+      const testRequest = httpTestingController.expectOne(costLibraryURI);
+      testRequest.flush({ url: new Blob() });
+
+      expect(results).toBeDefined();
+      expect(results.length).toBe(1);
     });
-
-    const testRequest = httpTestingController.expectOne(costLibraryURI);
-    testRequest.flush({ result: true });
-
-    expect(results).toBeDefined();
-    expect(results.length).toBe(1);
   });
 
-  it('duplicate image', () => {
-    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+  describe('deleteImage', () => {
+    it('should delete image when file details are provided', () => {
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
-    const costLibraryURI = `${config.costLibraryURI}/items/DuplicateImage`;
+      const costLibraryURI = `${config.costLibraryURI}/items/DeleteImage`;
 
-    const results = [];
-    const data = <any>['1', '2'];
-    service.duplicateImage(data).subscribe(result => {
-      results.push(result);
+      const results = [];
+      const data = new FormData();
+      service.deleteImage(data).subscribe(result => {
+        results.push(result);
+      });
+
+      const testRequest = httpTestingController.expectOne(costLibraryURI);
+      testRequest.flush({ result: true });
+
+      expect(results).toBeDefined();
+      expect(results.length).toBe(1);
     });
-
-    const testRequest = httpTestingController.expectOne(costLibraryURI, data);
-    testRequest.flush({ inUse: false });
-
-    expect(results).toBeDefined();
-    expect(results.length).toBe(1);
-
-    expect(testRequest.request.method).toEqual('POST');
-    expect(testRequest.request.url).toEqual(costLibraryURI);
   });
 
-  it('UploadImageAndUpdateDomain', () => {
-    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+  describe('duplicateImage', () => {
+    it('should duplicate image when items are provided', () => {
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
-    const costLibraryURI = `${config.costLibraryURI}/items/UploadImageAndUpdateDomain`;
+      const costLibraryURI = `${config.costLibraryURI}/items/DuplicateImage`;
 
-    const results = [];
-    const data = new FormData();
-    service.uploadImageAndUpdateDomain(data).subscribe(result => {
-      results.push(result);
+      const results = [];
+      const data = <any>['1', '2'];
+      service.duplicateImage(data).subscribe(result => {
+        results.push(result);
+      });
+
+      const testRequest = httpTestingController.expectOne(costLibraryURI, data);
+      testRequest.flush({ inUse: false });
+
+      expect(results).toBeDefined();
+      expect(results.length).toBe(1);
+
+      expect(testRequest.request.method).toEqual('POST');
+      expect(testRequest.request.url).toEqual(costLibraryURI);
     });
-
-    const testRequest = httpTestingController.expectOne(costLibraryURI);
-    testRequest.flush('');
-
-    expect(results).toBeDefined();
-    expect(results.length).toBe(1);
-    expect(testRequest.request.method).toEqual('POST');
   });
 
-  it('uploadImage', () => {
-    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+  describe('uploadImageAndUpdateDomain', () => {
+    it('should upload image and update domain when file details are provided', () => {
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
-    const costLibraryURI = `${config.costLibraryURI}/items/UploadImage`;
+      const costLibraryURI = `${config.costLibraryURI}/items/UploadImageAndUpdateDomain`;
 
-    const results = [];
-    const data = new FormData();
-    service.uploadImage(data).subscribe(result => {
-      results.push(result);
+      const results = [];
+      const data = new FormData();
+      service.uploadImageAndUpdateDomain(data).subscribe(result => {
+        results.push(result);
+      });
+
+      const testRequest = httpTestingController.expectOne(costLibraryURI);
+      testRequest.flush('');
+
+      expect(results).toBeDefined();
+      expect(results.length).toBe(1);
+      expect(testRequest.request.method).toEqual('POST');
     });
-
-    const testRequest = httpTestingController.expectOne(costLibraryURI);
-    testRequest.flush('');
-
-    expect(results).toBeDefined();
-    expect(results.length).toBe(1);
-    expect(testRequest.request.method).toEqual('POST');
   });
 
-  it('downloadImage', () => {
-    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+  describe('uploadImage', () => {
+    it('should upload image when file details are provided', () => {
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
-    const costLibraryURI = `${config.costLibraryURI}/items/DownloadImage/125`;
+      const costLibraryURI = `${config.costLibraryURI}/items/UploadImage`;
 
-    const results = [];
-    service.downloadImage('125').subscribe(result => {
-      results.push(result);
+      const results = [];
+      const data = new FormData();
+      service.uploadImage(data).subscribe(result => {
+        results.push(result);
+      });
+
+      const testRequest = httpTestingController.expectOne(costLibraryURI);
+      testRequest.flush('');
+
+      expect(results).toBeDefined();
+      expect(results.length).toBe(1);
+      expect(testRequest.request.method).toEqual('POST');
     });
-
-    const testRequest = httpTestingController.expectOne(costLibraryURI);
-    testRequest.flush([]);
-
-    expect(results).toBeDefined();
-    expect(results.length).toBe(1);
   });
 
-  it('getItemsByIds', () => {
-    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+  describe('downloadImage', () => {
+    it('should download image when image id is provided', () => {
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
-    const costLibraryURI = `${config.costLibraryURI}/items/ItemsByIds`;
+      const costLibraryURI = `${config.costLibraryURI}/items/DownloadImage/125`;
 
-    const results = [];
-    const data : string[] = ["Id1","Id2"];
-    service.getItemsByIds(data).subscribe(result => {
-      results.push(result);
+      const results = [];
+      service.downloadImage('125').subscribe(result => {
+        results.push(result);
+      });
+
+      const testRequest = httpTestingController.expectOne(costLibraryURI);
+      testRequest.flush([]);
+
+      expect(results).toBeDefined();
+      expect(results.length).toBe(1);
     });
+  });
 
-    const testRequest = httpTestingController.expectOne(costLibraryURI);
-    testRequest.flush('');
+  describe('getItemsByIds', () => {
+    it('should get items by ids when ids are provided', () => {
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
-    expect(results).toBeDefined();
-    expect(results.length).toBe(1);
+      const costLibraryURI = `${config.costLibraryURI}/items/ItemsByIds`;
+
+      const results = [];
+      const data: string[] = ['Id1', 'Id2'];
+      service.getItemsByIds(data).subscribe(result => {
+        results.push(result);
+      });
+
+      const testRequest = httpTestingController.expectOne(costLibraryURI);
+      testRequest.flush('');
+
+      expect(results).toBeDefined();
+      expect(results.length).toBe(1);
+    });
   });
 
   describe('patchItems', () => {
@@ -324,7 +342,6 @@ describe(CostLibraryItemService.name, () => {
       expect(results[0].patches).toEqual(updates);
       expect(results[0].errorMessage).toBe(mockErrorMessage);
     });
-
 
     it('should handle errors in a batch and continue processing other batches', () => {
       // Create 250 items to get multiple batches
@@ -717,4 +734,3 @@ describe(CostLibraryItemService.name, () => {
     });
   });
 });
-

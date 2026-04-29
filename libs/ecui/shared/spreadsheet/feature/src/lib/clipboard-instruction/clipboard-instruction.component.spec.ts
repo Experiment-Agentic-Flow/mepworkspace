@@ -3,7 +3,7 @@ import { provideZoneChangeDetection } from '@angular/core';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { ClipboardInstructionComponent } from './clipboard-instruction.component';
 
-describe(ClipboardInstructionComponent.name, () => {
+describe('ClipboardInstructionComponent', () => {
   let component: ClipboardInstructionComponent;
   let fixture: ComponentFixture<ClipboardInstructionComponent>;
 
@@ -31,7 +31,9 @@ describe(ClipboardInstructionComponent.name, () => {
     fixture.detectChanges();
   });
 
-  it('should work', () => {
-    expect(component).toBeDefined();
-  })
+  describe('component creation', () => {
+    it('should create the component', () => { // COVERAGE_ONLY
+      expect(component).toBeDefined();
+    });
+  });
 });

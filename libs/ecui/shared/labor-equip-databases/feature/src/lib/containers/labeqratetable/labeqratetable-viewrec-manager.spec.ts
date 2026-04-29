@@ -60,248 +60,268 @@ describe(LabEqRateTableViewRecManager.name, () => {
     labEqRateTableViewRecManager.viewRecParent = labEqRateTable;
   });
 
-  it("should be created", () => {
-    expect(labEqRateTableViewRecManager).toBeTruthy();
+  describe('component creation', () => {
+    it('should be created', () => { // COVERAGE_ONLY
+      expect(labEqRateTableViewRecManager).toBeTruthy();
+    });
   });
 
-  it("should createBlankItem", () => {
-    let blank = labEqRateTableViewRecManager.createBlankItem(LabEqTypeId.RateTableMemberRowTypeId);
-    expect(blank).toBeTruthy();
+  describe('createBlankItem', () => {
+    it('should createBlankItem', () => {
+      let blank = labEqRateTableViewRecManager.createBlankItem(LabEqTypeId.RateTableMemberRowTypeId);
+      expect(blank).toBeTruthy();
 
-    blank = labEqRateTableViewRecManager.createBlankItem("junk");
-    expect(blank).toBeFalsy();
+      blank = labEqRateTableViewRecManager.createBlankItem("junk");
+      expect(blank).toBeFalsy();
+    });
   });
 
-  it("should resolveToRecsAndField", () => {
-    const recs = labEqRateTableViewRecManager.getViewRecs() as LabEqRateTableMemberRow[];
-    const item = recs[0];
+  describe('resolveToRecsAndField', () => {
+    it('should resolveToRecsAndField', () => {
+      const recs = labEqRateTableViewRecManager.getViewRecs() as LabEqRateTableMemberRow[];
+      const item = recs[0];
 
-    let resolved = labEqRateTableViewRecManager.resolveToRecsAndField(item, "anything", LabEqTypeId.RateTableMemberRowTypeId);
-    expect(resolved.viewRecs.length).toBeGreaterThan(0);
+      let resolved = labEqRateTableViewRecManager.resolveToRecsAndField(item, "anything", LabEqTypeId.RateTableMemberRowTypeId);
+      expect(resolved.viewRecs.length).toBeGreaterThan(0);
 
-    resolved = labEqRateTableViewRecManager.resolveToRecsAndField(item, "anything", "some-other-typeId");
-    expect(resolved.viewRecs.length).toBe(0);
+      resolved = labEqRateTableViewRecManager.resolveToRecsAndField(item, "anything", "some-other-typeId");
+      expect(resolved.viewRecs.length).toBe(0);
+    });
+
+    it('should resolveToRecsAndField', () => {
+      const recs = labEqRateTableViewRecManager.getViewRecs() as LabEqRateTableMemberRow[];
+      const item = recs[0];
+
+      let resolved = labEqRateTableViewRecManager.resolveToRecsAndField(item, "anything", LabEqTypeId.RateTableMemberRowTypeId);
+      expect(resolved.viewRecs.length).toBeGreaterThan(0);
+
+      resolved = labEqRateTableViewRecManager.resolveToRecsAndField(item, "anything", "some-other-typeId");
+      expect(resolved.viewRecs.length).toBe(0);
+    });
   });
 
-  it("should recalcOnFieldChange for a member row", () => {
-    const recs = labEqRateTableViewRecManager.getViewRecs() as LabEqRateTableMemberRow[];
-    const item = recs[0];
-    item.labEqRateTable = new LabEqRateTable(new LabEqRateTableDto(), "", LabEqType.Labor);
-    const dbs = MockLabEqDbDto.getMockDbs();
-    const trades = MockLabEqTradeDto.getMockTrades();
-    const tbls = MockLabEqRateTableDto.getMockRateTables();
-    const mem = MockLabEqRateTableMemberDto.getMockRateTableMembers();
-    item.labEqRateTable.labEqRateTableDto = tbls[0]
-    item.memberDto = mem[0];
-    let members: LabEqRateTableMemberRow[] = [];
-    for (let i = 0; i < mem.length; i++) {
-      members.push(new LabEqRateTableMemberRow(mem[i], trades[i]));
-    }
-    item.labEqRateTable.memberRows = members;
-    let resolved = item.recalcOnFieldChange( "memberUserRates[0].amount", 10, 20);
-    expect(resolved).toBeTruthy();
-    expect(item.memberBaseRates[0].totalRate).toEqual(0);
-    expect(item.memberBaseRates[1].totalRate).toEqual(44);
-    expect(item.memberUserRates[0].amount).toEqual(3);
+  describe('recalcOnFieldChange', () => {
+    it('should recalcOnFieldChange for a member row', () => {
+      const recs = labEqRateTableViewRecManager.getViewRecs() as LabEqRateTableMemberRow[];
+      const item = recs[0];
+      item.labEqRateTable = new LabEqRateTable(new LabEqRateTableDto(), "", LabEqType.Labor);
+      const dbs = MockLabEqDbDto.getMockDbs();
+      const trades = MockLabEqTradeDto.getMockTrades();
+      const tbls = MockLabEqRateTableDto.getMockRateTables();
+      const mem = MockLabEqRateTableMemberDto.getMockRateTableMembers();
+      item.labEqRateTable.labEqRateTableDto = tbls[0]
+      item.memberDto = mem[0];
+      let members: LabEqRateTableMemberRow[] = [];
+      for (let i = 0; i < mem.length; i++) {
+        members.push(new LabEqRateTableMemberRow(mem[i], trades[i]));
+      }
+      item.labEqRateTable.memberRows = members;
+      let resolved = item.recalcOnFieldChange( "memberUserRates[0].amount", 10, 20);
+      expect(resolved).toBeTruthy();
+      expect(item.memberBaseRates[0].totalRate).toEqual(0);
+      expect(item.memberBaseRates[1].totalRate).toEqual(44);
+      expect(item.memberUserRates[0].amount).toEqual(3);
+    });
+
+    it('should recalcOnFieldChange for a member row by applying baserate value', () => {
+      const recs = labEqRateTableViewRecManager.getViewRecs() as LabEqRateTableMemberRow[];
+      const item = recs[0];
+      item.labEqRateTable = new LabEqRateTable(new LabEqRateTableDto(), "", LabEqType.Labor);
+      const dbs = MockLabEqDbDto.getMockDbs();
+      const trades = MockLabEqTradeDto.getMockTrades();
+      const tbls = MockLabEqRateTableDto.getMockRateTables();
+      const mem = MockLabEqRateTableMemberDto.getMockRateTableMembers();
+      item.labEqRateTable.labEqRateTableDto = tbls[0]
+      item.memberDto = mem[0];
+      let members: LabEqRateTableMemberRow[] = [];
+      for (let i = 0; i < mem.length; i++) {
+        members.push(new LabEqRateTableMemberRow(mem[i], trades[i]));
+      }
+      item.labEqRateTable.memberRows = members;
+
+      let resolved1 = item.recalcOnFieldChange( "memberBaseRates[0].baseRate", item.memberBaseRates[0].baseRate, 100);
+      expect(resolved1).toBeTruthy();
+      expect(item.memberBaseRates[0].totalRate).toEqual(20);
+      expect(item.memberBaseRates[1].totalRate).toEqual(44);
+      expect(item.memberUserRates[0].amount).toEqual(3);
+    });
+
+    it('should recalcOnFieldChange for all member rows based on amount', () => {
+      const recs = labEqRateTableViewRecManager.getViewRecs() as LabEqRateTableMemberRow[];
+      let item = recs[0];
+      item.labEqRateTable = new LabEqRateTable(new LabEqRateTableDto(), "", LabEqType.Labor);
+      const dbs = MockLabEqDbDto.getMockDbs();
+      const trades = MockLabEqTradeDto.getMockTrades();
+      const tbls = MockLabEqRateTableDto.getMockRateTables();
+      const mem = MockLabEqRateTableMemberDto.getMockRateTableMembers();
+      item.labEqRateTable.labEqRateTableDto = tbls[0]
+      item.labEqRateTable.baseRateColumns = tbls[0].baseRateColumns;
+      item.labEqRateTable.userRateColumns = tbls[0].userRateColumns;
+      item.memberDto = mem[0];
+      item.memberDto.memberBaseRates = mem[0].memberBaseRates;
+      item.memberDto.memberUserRates = mem[0].memberUserRates;
+      let members: LabEqRateTableMemberRow[] = [];
+      for (let i = 0; i < mem.length; i++) {
+        members.push(new LabEqRateTableMemberRow(mem[i], trades[i]));
+      }
+      item = members[0];
+      let resolved = item.recalcOnFieldChange( "memberUserRates[0].amount", item.memberUserRates[0].amount, 20, true);
+      expect(resolved).toBeTruthy();
+      expect(item.memberBaseRates[0].totalRate).toEqual(0);
+      expect(item.memberBaseRates[1].totalRate).toEqual(44);
+      expect(item.memberUserRates[0].amount).toEqual(3);
+      expect(item.memberUserRates[1].amount).toEqual(undefined);
+    });
+
+    it('should recalcOnFieldChange for all member rows based on %rate', () => {
+      const recs = labEqRateTableViewRecManager.getViewRecs() as LabEqRateTableMemberRow[];
+      let item = recs[0];
+      item.labEqRateTable = new LabEqRateTable(new LabEqRateTableDto(), "", LabEqType.Labor);
+      const trades = MockLabEqTradeDto.getMockTrades();
+      const tbls = MockLabEqRateTableDto.getMockRateTables();
+      const mem = MockLabEqRateTableMemberDto.getMockRateTableMembers();
+      item.labEqRateTable.labEqRateTableDto = tbls[0]
+      item.labEqRateTable.baseRateColumns = tbls[0].baseRateColumns;
+      item.labEqRateTable.userRateColumns = tbls[0].userRateColumns;
+      item.memberDto = mem[0];
+      item.memberDto.memberBaseRates = mem[0].memberBaseRates;
+      item.memberDto.memberUserRates = mem[0].memberUserRates;
+      let members: LabEqRateTableMemberRow[] = [];
+      for (let i = 0; i < mem.length; i++) {
+        members.push(new LabEqRateTableMemberRow(mem[i], trades[i]));
+      }
+      item = members[0];
+      let resolved1 = item.recalcOnFieldChange( "memberUserRates[1].value", item.memberUserRates[1].value, 20, true);
+      expect(resolved1).toBeTruthy();
+      expect(item.memberUserRates[0].value).toEqual(10);
+      expect(item.memberUserRates[1].value).toEqual(undefined);
+    });
+
+    it('should recalcOnFieldChange', () => { // COVERAGE_ONLY
+      const recs = labEqRateTableViewRecManager.getViewRecs() as LabEqRateTableMemberRow[];
+      const item = recs[0];
+
+      let resolved = item.recalcOnFieldChange( "name", "hello", "goodbye");
+      expect(resolved).toBeTruthy();
+    });
   });
 
-  it("should recalcOnFieldChange for a member row by applying baserate value", () => {
-    const recs = labEqRateTableViewRecManager.getViewRecs() as LabEqRateTableMemberRow[];
-    const item = recs[0];
-    item.labEqRateTable = new LabEqRateTable(new LabEqRateTableDto(), "", LabEqType.Labor);
-    const dbs = MockLabEqDbDto.getMockDbs();
-    const trades = MockLabEqTradeDto.getMockTrades();
-    const tbls = MockLabEqRateTableDto.getMockRateTables();
-    const mem = MockLabEqRateTableMemberDto.getMockRateTableMembers();
-    item.labEqRateTable.labEqRateTableDto = tbls[0]
-    item.memberDto = mem[0];
-    let members: LabEqRateTableMemberRow[] = [];
-    for (let i = 0; i < mem.length; i++) {
-      members.push(new LabEqRateTableMemberRow(mem[i], trades[i]));
-    }
-    item.labEqRateTable.memberRows = members;
+  describe('fieldValueSetter', () => {
+    it('should setFieldvalue', () => { // COVERAGE_ONLY
+      const recs = labEqRateTableViewRecManager.getViewRecs() as LabEqRateTableMemberRow[];
+      const item = recs[0];
 
-    let resolved1 = item.recalcOnFieldChange( "memberBaseRates[0].baseRate", item.memberBaseRates[0].baseRate, 100);
-    expect(resolved1).toBeTruthy();
-    expect(item.memberBaseRates[0].totalRate).toEqual(20);
-    expect(item.memberBaseRates[1].totalRate).toEqual(44);
-    expect(item.memberUserRates[0].amount).toEqual(3);
+      let resolved = labEqRateTableViewRecManager.fieldValueSetter(item, "name", "hello");
+      expect(resolved).toBeTruthy();
+    });
   });
 
-  it("should recalcOnFieldChange for all member rows based on amount", () => {
-    const recs = labEqRateTableViewRecManager.getViewRecs() as LabEqRateTableMemberRow[];
-    let item = recs[0];
-    item.labEqRateTable = new LabEqRateTable(new LabEqRateTableDto(), "", LabEqType.Labor);
-    const dbs = MockLabEqDbDto.getMockDbs();
-    const trades = MockLabEqTradeDto.getMockTrades();
-    const tbls = MockLabEqRateTableDto.getMockRateTables();
-    const mem = MockLabEqRateTableMemberDto.getMockRateTableMembers();
-    item.labEqRateTable.labEqRateTableDto = tbls[0]
-    item.labEqRateTable.baseRateColumns = tbls[0].baseRateColumns;
-    item.labEqRateTable.userRateColumns = tbls[0].userRateColumns;
-    item.memberDto = mem[0];
-    item.memberDto.memberBaseRates = mem[0].memberBaseRates;
-    item.memberDto.memberUserRates = mem[0].memberUserRates;
-    let members: LabEqRateTableMemberRow[] = [];
-    for (let i = 0; i < mem.length; i++) {
-      members.push(new LabEqRateTableMemberRow(mem[i], trades[i]));
-    }
-    item = members[0];
-    let resolved = item.recalcOnFieldChange( "memberUserRates[0].amount", item.memberUserRates[0].amount, 20, true);
-    expect(resolved).toBeTruthy();
-    expect(item.memberBaseRates[0].totalRate).toEqual(0);
-    expect(item.memberBaseRates[1].totalRate).toEqual(44);
-    expect(item.memberUserRates[0].amount).toEqual(3);
-    expect(item.memberUserRates[1].amount).toEqual(undefined);
+  describe('fieldValueCopier', () => {
+    it('should copyFieldValue', () => { // COVERAGE_ONLY
+      const recs = labEqRateTableViewRecManager.getViewRecs() as LabEqRateTableMemberRow[];
+      const itemFrom = recs[0];
+      const itemTo = recs[1];
+
+      let something = labEqRateTableViewRecManager.fieldValueCopier(itemFrom, itemTo, "name");
+      expect(something).toBeTruthy();
+    });
   });
 
-  it("should recalcOnFieldChange for all member rows based on %rate", () => {
-    const recs = labEqRateTableViewRecManager.getViewRecs() as LabEqRateTableMemberRow[];
-    let item = recs[0];
-    item.labEqRateTable = new LabEqRateTable(new LabEqRateTableDto(), "", LabEqType.Labor);
-    const trades = MockLabEqTradeDto.getMockTrades();
-    const tbls = MockLabEqRateTableDto.getMockRateTables();
-    const mem = MockLabEqRateTableMemberDto.getMockRateTableMembers();
-    item.labEqRateTable.labEqRateTableDto = tbls[0]
-    item.labEqRateTable.baseRateColumns = tbls[0].baseRateColumns;
-    item.labEqRateTable.userRateColumns = tbls[0].userRateColumns;
-    item.memberDto = mem[0];
-    item.memberDto.memberBaseRates = mem[0].memberBaseRates;
-    item.memberDto.memberUserRates = mem[0].memberUserRates;
-    let members: LabEqRateTableMemberRow[] = [];
-    for (let i = 0; i < mem.length; i++) {
-      members.push(new LabEqRateTableMemberRow(mem[i], trades[i]));
-    }
-    item = members[0];
-    let resolved1 = item.recalcOnFieldChange( "memberUserRates[1].value", item.memberUserRates[1].value, 20, true);
-    expect(resolved1).toBeTruthy();
-    expect(item.memberUserRates[0].value).toEqual(10);
-    expect(item.memberUserRates[1].value).toEqual(undefined);
+  describe('fieldWasChanged', () => {
+    it('should fieldWasChanged', () => { // COVERAGE_ONLY
+      const recs = labEqRateTableViewRecManager.getViewRecs() as LabEqRateTableMemberRow[];
+      let item = recs[0];
+      let resolved = labEqRateTableViewRecManager.fieldWasChanged(
+        item,
+        FieldPath.nameof<LabEqRateTableMemberRow>("name"),
+        "hello",
+        ChangeMethod.CellEdit
+      );
+      expect(resolved).toBeTruthy();
+    });
   });
 
-  it("should recalcOnFieldChange", () => {
-    const recs = labEqRateTableViewRecManager.getViewRecs() as LabEqRateTableMemberRow[];
-    const item = recs[0];
+  describe('fieldWasChangedTrackableChange', () => {
+    it('should fieldWasChangedTrackableChange', () => { // COVERAGE_ONLY
+      const recs = labEqRateTableViewRecManager.getViewRecs() as LabEqRateTableMemberRow[];
+      let item = recs[0];
+      const trackableChangeUpdate = new TrackableChangeUpdate(item.id, item.id, LabEqTypeId.RateTableMemberRowTypeId, "code", "CARP", "CARP2");
+      trackableChangeUpdate.changeMethod = ChangeMethod.CellEdit;
 
-    let resolved = item.recalcOnFieldChange( "name", "hello", "goodbye");
-    expect(resolved).toBeTruthy();
+      let change = labEqRateTableViewRecManager.fieldWasChangedTrackableChange(item, trackableChangeUpdate, undefined);
+      expect(change).toBeTruthy();
+    });
+
+    it('should return true when record has modified properties', () => { // COVERAGE_ONLY
+      const rec = new LabEqRateTableMemberRow(new LabEqRateTableMemberDto(), new LabEqTradeDto());
+      rec.hidden = ! rec.hidden;
+      rec.isDeleted = ! rec.isDeleted;
+      rec.tradeId = rec.tradeId + " ";
+      rec.rateTableId = rec.rateTableId + " ";
+
+      const trackableChangeUpdate = new TrackableChangeUpdate(rec.id, rec.id, LabEqTypeId.RateTableMemberRowTypeId, "code", "CARP", "CARP2");
+      trackableChangeUpdate.changeMethod = ChangeMethod.CellEdit;
+
+      let change = labEqRateTableViewRecManager.fieldWasChangedTrackableChange(rec, trackableChangeUpdate, undefined);
+      expect(change).toBeTruthy();
+    });
   });
 
-  it("should setFieldvalue", () => {
-    const recs = labEqRateTableViewRecManager.getViewRecs() as LabEqRateTableMemberRow[];
-    const item = recs[0];
+  describe('general', () => {
+    it('Coverage', () => { // COVERAGE_ONLY
+      const recs = labEqRateTable.memberRows;
+      const rec = recs.find(i => i.code == "CARP");
+      expect(
+        labEqRateTableViewRecManager.fieldValueFormatter(
+          rec,
+          "Name",
+          "name",
+          DataType.String,
+          undefined,
+          undefined
+        )
+      ).toBeDefined();
 
-    let resolved = labEqRateTableViewRecManager.fieldValueSetter(item, "name", "hello");
-    expect(resolved).toBeTruthy();
+      labEqRateTableViewRecManager.rowWasDeleted(rec, ChangeMethod.RowDelete)
+      labEqRateTableViewRecManager.batchChangeBegin(ChangeType.Update, ChangeMethod.Edit)
+      labEqRateTableViewRecManager.batchChangeEnd(ChangeType.Update, ChangeMethod.Edit);
+
+      labEqRateTableViewRecManager.fieldValueStyler(undefined, "", "", DataType.String);
+      labEqRateTableViewRecManager.doUndoRedoFieldChange({} as UndoableChangeField, false, undefined);
+      labEqRateTableViewRecManager.doUndoRedoAddChange({} as UndoableChangeAddRecord, false, undefined);
+      labEqRateTableViewRecManager.doUndoRedoDeleteChange({} as UndoableChangeDeleteRecord, false, undefined);
+    });
+
+    it('should set and get labEqRateTableDto model values',()=>{
+      let labEqRateTable = new LabEqRateTable(new LabEqRateTableDto(), "", LabEqType.Labor);
+      labEqRateTable.id = "rate table";
+      labEqRateTable.databaseId = "db1";
+      labEqRateTable.currency = "USD";
+      labEqRateTable.notes = "note";
+      labEqRateTable.multiplier = 1;
+
+      expect(labEqRateTable.labEqRateTableDto.id).toEqual("rate table");
+      expect(labEqRateTable.labEqRateTableDto.databaseId).toEqual("db1");
+      expect(labEqRateTable.labEqRateTableDto.currency).toEqual("USD");
+      expect(labEqRateTable.labEqRateTableDto.notes).toEqual("note");
+      expect(labEqRateTable.currency).toEqual("USD");
+      expect(labEqRateTable.multiplier).toEqual(1);
+
+    })
   });
 
-  it("should copyFieldValue", () => {
-    const recs = labEqRateTableViewRecManager.getViewRecs() as LabEqRateTableMemberRow[];
-    const itemFrom = recs[0];
-    const itemTo = recs[1];
-
-    let something = labEqRateTableViewRecManager.fieldValueCopier(itemFrom, itemTo, "name");
-    expect(something).toBeTruthy();
-  });
-
-  it("should fieldWasChanged", () => {
-    const recs = labEqRateTableViewRecManager.getViewRecs() as LabEqRateTableMemberRow[];
-    let item = recs[0];
-    let resolved = labEqRateTableViewRecManager.fieldWasChanged(
-      item,
-      FieldPath.nameof<LabEqRateTableMemberRow>("name"),
-      "hello",
-      ChangeMethod.CellEdit
-    );
-    expect(resolved).toBeTruthy();
-  });
-
-  it("should fieldWasChangedTrackableChange", () => {
-    const recs = labEqRateTableViewRecManager.getViewRecs() as LabEqRateTableMemberRow[];
-    let item = recs[0];
-    const trackableChangeUpdate = new TrackableChangeUpdate(item.id, item.id, LabEqTypeId.RateTableMemberRowTypeId, "code", "CARP", "CARP2");
-    trackableChangeUpdate.changeMethod = ChangeMethod.CellEdit;
-
-    let change = labEqRateTableViewRecManager.fieldWasChangedTrackableChange(item, trackableChangeUpdate, undefined);
-    expect(change).toBeTruthy();
-  });
-
-  it("should resolveToRecsAndField", () => {
-    const recs = labEqRateTableViewRecManager.getViewRecs() as LabEqRateTableMemberRow[];
-    const item = recs[0];
-
-    let resolved = labEqRateTableViewRecManager.resolveToRecsAndField(item, "anything", LabEqTypeId.RateTableMemberRowTypeId);
-    expect(resolved.viewRecs.length).toBeGreaterThan(0);
-
-    resolved = labEqRateTableViewRecManager.resolveToRecsAndField(item, "anything", "some-other-typeId");
-    expect(resolved.viewRecs.length).toBe(0);
-  });
-
-  it("Coverage", () => {
-    const recs = labEqRateTable.memberRows;
-    const rec = recs.find(i => i.code == "CARP");
-    expect(
-      labEqRateTableViewRecManager.fieldValueFormatter(
-        rec,
-        "Name",
-        "name",
-        DataType.String,
-        undefined,
-        undefined
-      )
-    ).toBeDefined();
-
-    labEqRateTableViewRecManager.rowWasDeleted(rec, ChangeMethod.RowDelete)
-    labEqRateTableViewRecManager.batchChangeBegin(ChangeType.Update, ChangeMethod.Edit)
-    labEqRateTableViewRecManager.batchChangeEnd(ChangeType.Update, ChangeMethod.Edit);
-
-    labEqRateTableViewRecManager.fieldValueStyler(undefined, "", "", DataType.String);
-    labEqRateTableViewRecManager.doUndoRedoFieldChange({} as UndoableChangeField, false, undefined);
-    labEqRateTableViewRecManager.doUndoRedoAddChange({} as UndoableChangeAddRecord, false, undefined);
-    labEqRateTableViewRecManager.doUndoRedoDeleteChange({} as UndoableChangeDeleteRecord, false, undefined);
-  });
-
-  it("should LabEqRateTableMemberRow ", () => {
-    const rec = new LabEqRateTableMemberRow(new LabEqRateTableMemberDto(), new LabEqTradeDto());
-    rec.hidden = ! rec.hidden;
-    rec.isDeleted = ! rec.isDeleted;
-    rec.tradeId = rec.tradeId + " ";
-    rec.rateTableId = rec.rateTableId + " ";
-
-    const trackableChangeUpdate = new TrackableChangeUpdate(rec.id, rec.id, LabEqTypeId.RateTableMemberRowTypeId, "code", "CARP", "CARP2");
-    trackableChangeUpdate.changeMethod = ChangeMethod.CellEdit;
-
-    let change = labEqRateTableViewRecManager.fieldWasChangedTrackableChange(rec, trackableChangeUpdate, undefined);
-    expect(change).toBeTruthy();
-  });
-
-  it("should set and get labEqRateTableDto model values",()=>{
-    let labEqRateTable = new LabEqRateTable(new LabEqRateTableDto(), "", LabEqType.Labor);
-    labEqRateTable.id = "rate table";
-    labEqRateTable.databaseId = "db1";
-    labEqRateTable.currency = "USD";
-    labEqRateTable.notes = "note";
-    labEqRateTable.multiplier = 1;
-
-    expect(labEqRateTable.labEqRateTableDto.id).toEqual("rate table");
-    expect(labEqRateTable.labEqRateTableDto.databaseId).toEqual("db1");
-    expect(labEqRateTable.labEqRateTableDto.currency).toEqual("USD");
-    expect(labEqRateTable.labEqRateTableDto.notes).toEqual("note");
-    expect(labEqRateTable.currency).toEqual("USD");
-    expect(labEqRateTable.multiplier).toEqual(1);
-
-  })
-
-  it("should doCalculationForRateTableMembers", () => {
-    const trade1: LabEqTradeDto = { id: "t123", code: "CARP", name: "Carpenter"} as LabEqTradeDto;
-    let memberRow = new LabEqRateTableMemberRow(labEqRateTable.memberRows[0].memberDto, trade1);
-    memberRow.labEqRateTable = labEqRateTable;
-    const recs = labEqRateTableViewRecManager.getViewRecs() as LabEqRateTableMemberRow[];
-    const item = recs[0];
-    item.doCalculationForRateTableMembers([memberRow]);
-    expect(item.memberDto.memberUserRates[0].amount).toBe(0)
-    expect(item.memberDto.memberUserRates[0].value).toBe(0)
-    expect(item.memberDto.memberUserRates[1].amount).toBe(20)
-    expect(item.memberDto.memberUserRates[1].value).toBe(100)
+  describe('doCalculationForRateTableMembers', () => {
+    it('should doCalculationForRateTableMembers', () => {
+      const trade1: LabEqTradeDto = { id: "t123", code: "CARP", name: "Carpenter"} as LabEqTradeDto;
+      let memberRow = new LabEqRateTableMemberRow(labEqRateTable.memberRows[0].memberDto, trade1);
+      memberRow.labEqRateTable = labEqRateTable;
+      const recs = labEqRateTableViewRecManager.getViewRecs() as LabEqRateTableMemberRow[];
+      const item = recs[0];
+      item.doCalculationForRateTableMembers([memberRow]);
+      expect(item.memberDto.memberUserRates[0].amount).toBe(0)
+      expect(item.memberDto.memberUserRates[0].value).toBe(0)
+      expect(item.memberDto.memberUserRates[1].amount).toBe(20)
+      expect(item.memberDto.memberUserRates[1].value).toBe(100)
+    });
   });
 });

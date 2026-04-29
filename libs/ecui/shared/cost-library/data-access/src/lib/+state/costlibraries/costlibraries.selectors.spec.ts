@@ -1,7 +1,7 @@
 import { CostLibrary, CostLibrariesPartialState, LibraryForSpreadsheet } from './costlibraries.reducer';
 import { costLibrariesQuery } from './costlibraries.selectors';
 
-describe('Costlibraries Selectors', () => {
+describe('costLibrariesQuery', () => {
   const ERROR_MSG = 'No Error Available';
   const getCostlibrariesId = (it) => it['id'];
 
@@ -10,7 +10,7 @@ describe('Costlibraries Selectors', () => {
   beforeEach(() => {
     const createCostlibraries = (id: string, name = '', isOnline: boolean): CostLibrary => ({
       id,
-      name: name || `name-${id}`,
+      name: name || 'name-' + id,
       isOnline: false,
     });
     storeState = {
@@ -30,7 +30,7 @@ describe('Costlibraries Selectors', () => {
     };
   });
 
-  describe('Costlibraries Selectors', () => {
+  describe('getAllCostlibraries', () => {
     it('getAllCostlibraries() should return the list of Costlibraries', () => {
       const results = costLibrariesQuery.getAllCostlibraries(storeState);
       const selId = getCostlibrariesId(results[1]);
@@ -38,31 +38,41 @@ describe('Costlibraries Selectors', () => {
       expect(results.length).toBe(3);
       expect(selId).toBe('PRODUCT-BBB');
     });
+  });
 
+  describe('getLoaded', () => {
     it("getLoaded() should return the current 'loaded' status", () => {
       const result = costLibrariesQuery.getLoaded(storeState);
 
       expect(result).toBe(true);
     });
+  });
 
+  describe('getError', () => {
     it("getError() should return the current 'error' storeState", () => {
       const result = costLibrariesQuery.getError(storeState);
 
       expect(result).toBe(ERROR_MSG);
     });
+  });
 
+  describe('getDeleteError', () => {
     it("getDeleteError() should return the current 'deleteError' storeState", () => {
       const result = costLibrariesQuery.getDeleteError(storeState);
 
       expect(result).toBe(ERROR_MSG);
     });
+  });
 
+  describe('getUpdateError', () => {
     it("getUpdateError() should return the current 'updateError' storeState", () => {
       const result = costLibrariesQuery.getUpdateError(storeState);
 
       expect(result).toBe(ERROR_MSG);
     });
+  });
 
+  describe('getSelectedSpreadsheet', () => {
     it("getSelectedSpreadsheet() should return the current 'spreadsheet' storeState", () => {
       let result = costLibrariesQuery.getSelectedSpreadsheet(storeState);
       expect(result).toBeUndefined();
@@ -77,7 +87,9 @@ describe('Costlibraries Selectors', () => {
       expect(result.id).toBe('1');
       expect(result.name).toBe('Sample SpreadSheet');
     });
+  });
 
+  describe('getCreatedId', () => {
     it("getCreatedId() should return the current 'createdId' storeState", () => {
       let result = costLibrariesQuery.getCreatedId(storeState);
       expect(result).toBeUndefined();
@@ -91,8 +103,10 @@ describe('Costlibraries Selectors', () => {
       result = costLibrariesQuery.getCreatedId(storeState);
       expect(result).toBe('2');
     });
+  });
 
-    it("getUpdated() should return the updated 'Library' storeState", () => {
+  describe('getUpdated', () => {
+    it("getUpdated() should return the updated 'Library' storeState", () => { // COVERAGE_ONLY
       let result = costLibrariesQuery.getUpdated(storeState);
       storeState = {
         costlibraries: {
@@ -103,7 +117,9 @@ describe('Costlibraries Selectors', () => {
       result = costLibrariesQuery.getUpdated(storeState);
       expect(result.updated).toBeUndefined();
     });
+  });
 
+  describe('getDeletedLibrary', () => {
     it("getDeletedLibrary() should return the current 'deletedLibraryId' storeState", () => {
       let result = costLibrariesQuery.getDeletedLibrary(storeState);
       expect(result).toBeUndefined();
