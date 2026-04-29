@@ -16,41 +16,40 @@
           [selectedRowKeys]="[selectedValue()?.docSelectKey]"
           (onSelectionChanged)="manufacturerChanged($event)"
         >
-          <dxo-paging [pageSize]="gridPageSize" />
+          <dxo-paging [pageSize]="gridPageSize"></dxo-paging>
+          <dxo-sorting mode="single"></dxo-sorting>
+          <dxo-header-filter [visible]="true" [allowSearch]="true" [allowSelectAll]="false" height="345"></dxo-header-filter>
           <dxo-scrolling mode="virtual"></dxo-scrolling>
           <dxo-selection mode="single"></dxo-selection>
+
           <dxi-column
             dataField="publicationType"
             caption="Publication Type"
             alignment="left"
+            minWidth="160"
+            [allowFiltering]="false"
             [allowSorting]="false"
           ></dxi-column>
-          <dxi-column dataField="formatName" caption="Format" alignment="left" [allowSorting]="false"></dxi-column>
-          <dxi-column dataField="fieldSetName" caption="Field Set" alignment="left" [allowSorting]="false"></dxi-column>
-          <dxi-column dataField="section" caption="Section" alignment="left" [allowSorting]="false"></dxi-column>
-          <dxi-column dataField="page" caption="Page" alignment="left" [allowSorting]="false"></dxi-column>
+          <dxi-column dataField="formatName" caption="Format" alignment="left" minWidth="140"></dxi-column>
+          <dxi-column dataField="fieldSetName" caption="Field Set" alignment="left" minWidth="145"></dxi-column>
+          <dxi-column dataField="section" caption="Section" alignment="left" minWidth="130"></dxi-column>
+          <dxi-column dataField="page" caption="Page" alignment="left" minWidth="120"></dxi-column>
           <dxi-column
             dataField="manufacturerName"
             caption="Manufacturer Name"
             alignment="left"
-            [allowSorting]="false"
+            minWidth="225"
           ></dxi-column>
-          <dxi-column dataField="subtitle" caption="Subtitle" alignment="left" [allowSorting]="false"></dxi-column>
-          <dxi-column
-            dataField="manufacturerUCC"
-            caption="UCC Number"
-            alignment="left"
-            [allowSorting]="false"
-          ></dxi-column>
-          <dxi-column dataField="tscZone" caption="TSC Zone" alignment="left" [allowSorting]="false"></dxi-column>
+          <dxi-column dataField="subtitle" caption="Subtitle" alignment="left" minWidth="170"></dxi-column>
+          <dxi-column dataField="manufacturerUCC" caption="UCC Number" alignment="left" minWidth="170"></dxi-column>
+          <dxi-column dataField="tscZone" caption="TSC Zone" alignment="left" minWidth="150"></dxi-column>
           <dxi-column
             dataField="manufacturerZone"
             caption="Manufacturer Zone"
             alignment="left"
-            minWidth="150"
-            [allowSorting]="false"
+            minWidth="220"
           ></dxi-column>
-          <dxi-column dataField="issueDate" caption="Issue Date" alignment="left" [allowSorting]="false"></dxi-column>
+          <dxi-column dataField="issueDate" caption="Issue Date" alignment="left" minWidth="150"></dxi-column>
         </dx-data-grid>
       </div>
     }
