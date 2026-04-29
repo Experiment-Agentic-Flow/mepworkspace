@@ -7,12 +7,12 @@ import { ParamMap } from '@angular/router'
  */
 @Injectable({ providedIn: "root" })
 export class EstimateSpreadsheetSharedData {
-    // DVR: I assume these two will be reformulated to meet TWINE's needs rather than ProjectSight's...
-    //public organizationId: string;
-    //public projectId: number;
-    public estimateId: string;
+  // DVR: I assume these two will be reformulated to meet TWINE's needs rather than ProjectSight's...
+  //public organizationId: string;
+  //public projectId: number;
+  public estimateId: string;
 
-    public populateFromParamMap(map: ParamMap): void {
-        this.estimateId = Object.throwIfUndefined(map.get("estimateId"));
-    }
+  public populateFromParamMap(map: ParamMap): void {
+    this.estimateId = Object.throwIfUndefined(map.get("estimateId"));
+  }
 }

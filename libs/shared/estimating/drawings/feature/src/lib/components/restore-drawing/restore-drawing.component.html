@@ -1,0 +1,33 @@
+@if (inProgress()) {
+  <div data-test-id="restoreDrawingsSpinner" [mepSpinner]="true" mepSpinnerSize="large"></div>
+} @else {
+  <dx-popup
+    #popup
+    *transloco="let t; read: 'drawingsFeature.restoreDrawing'"
+    [visible]="true"
+    [title]="t('title')"
+    [dragEnabled]="false"
+    [showCloseButton]="false"
+    height="auto"
+    width="auto"
+  >
+    <main>
+      <div class="version-transition">
+        <span class="version-chip">{{ currentDrawing()?.versionText || 'v' + currentDrawing()?.versionNumber }}</span>
+        <img src="/assets/estimation/images/arrow-next.svg" class="arrow-image"/>
+        <span class="version-chip">{{ previousDrawing()?.versionText || 'v' + previousDrawing()?.versionNumber }}</span>
+      </div>
+      <p>{{ t('restoreWarning') }}</p>
+      <p>{{ t('restoreContinueQuestion') }}</p>
+    </main>
+
+    <footer>
+      <button data-test-id="cancelRestoreDrawings" (click)="closeDialog()" class="theme-button-outline" type="button">
+        {{ t('cancel') }}
+      </button>
+      <button data-test-id="submitRestoreDrawing" (click)="restoreDrawing()" class="theme-button-primary btn-primary" type="button">
+        {{ t('submitButtonText') }}
+      </button>
+    </footer>
+  </dx-popup>
+}

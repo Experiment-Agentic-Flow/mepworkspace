@@ -41,8 +41,9 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
 
   @Input() id: string; // this is the HTML id of the containing twineworkspace-bs-component-modal
   @Input('estimateItem') set setEstimateItem(estimateItem: EstimateItem) {
-    if (estimateItem)
+    if (estimateItem) {
       this.init(estimateItem);
+    }
   }
 
   public init(estimateItem: EstimateItem) {
@@ -55,14 +56,14 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
       this.imageName = this.estimateItem.imageName;
       this.imageUploaded = true;
 
-      this.wbsHierarchies = estimateItem.estimate.wbsHierarchies.getAll();      
-      this.labEqCrews = estimateItem.estimate.labEqCrews.getAll() as LabEqCrewDto[];      
-      this.labEqFleets = estimateItem.estimate.labEqFleets.getAll() as LabEqCrewDto[];      
-      this.labEqDbs = estimateItem.estimate.labEqDatabases.getAll() as LabEqDbDto[];      
-      this.labEqLaborRateTables = estimateItem.estimate.labEqLaborRateTables.getAll() as LabEqRateTableDto[];      
-      this.labEqEquipmentRateTables = estimateItem.estimate.labEqEquipmentRateTables.getAll() as LabEqRateTableDto[];      
-      
-      this.keyQuantityTypes = estimateItem.estimate.keyQuantityTypes.getAll();      
+      this.wbsHierarchies = estimateItem.estimate.wbsHierarchies.getAll();
+      this.labEqCrews = estimateItem.estimate.labEqCrews.getAll() as LabEqCrewDto[];
+      this.labEqFleets = estimateItem.estimate.labEqFleets.getAll() as LabEqCrewDto[];
+      this.labEqDbs = estimateItem.estimate.labEqDatabases.getAll() as LabEqDbDto[];
+      this.labEqLaborRateTables = estimateItem.estimate.labEqLaborRateTables.getAll() as LabEqRateTableDto[];
+      this.labEqEquipmentRateTables = estimateItem.estimate.labEqEquipmentRateTables.getAll() as LabEqRateTableDto[];
+
+      this.keyQuantityTypes = estimateItem.estimate.keyQuantityTypes.getAll();
 
       // the item explorer uses the checkbox WBS list and to make that work, we have
       // to remove unassigned items for the set of WBSes.  Related to MEPTW-3584
@@ -78,13 +79,13 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
             this.imgSrc = 'data:image/png;base64,' + res;
           }
         },
-          (error) => {
-            // stop spinner on error 
-            this.imageUploaded = false;
-            if (error) {
-              this.showSnackbar(this.translation.translate('errorMessageForServiceFailures.downloadingImage'), SnackbarEntryActionType.None, SnackbarEntryMessageType.Error);
-            }
-          });
+        (error) => {
+          // stop spinner on error
+          this.imageUploaded = false;
+          if (error) {
+            this.showSnackbar(this.translation.translate('errorMessageForServiceFailures.downloadingImage'), SnackbarEntryActionType.None, SnackbarEntryMessageType.Error);
+          }
+        });
       } else {
         this.imageUploaded = false;
       }
@@ -150,7 +151,7 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
   itemHasChanged = false;
   wbsChipConfig = new FilterChipConfig();
   selectedChipWbsTypeIds: string[] = [];
-  
+
   constructor(
     private readonly translation: TranslocoService,
     private readonly unitRepository: UnitRepository,
@@ -165,12 +166,12 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
       wbsHierarchies: [],
       costCenters: [],
       systemCostTypes: [],
-      keyQuantityTypes: [], 
+      keyQuantityTypes: [],
       labEqDbs: [],
       labEqCrews: [],
       labEqFleets: [],
       labEqLaborRateTables: [],
-      labEqEquipmentRateTables: [],  
+      labEqEquipmentRateTables: [],
       formulas: []
     };
     this.itemRow = new ItemRow(this.estimateItem, this.collections, []);
@@ -187,13 +188,13 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
   selectedChipWbsType(chipItem: ChipItem) {
     const hiers = this.wbsHierarchies;
     const hier = hiers.find(h => h.id == chipItem.id);
-    
+
     if (chipItem.isSelected) {
       this.selectedChipWbsTypeIds.push(chipItem.id);
-      if (hier)
+      if (hier) {
         this.selectedWbsHierarchies.push(hier);
-    }
-    else {
+      }
+    } else {
       this.selectedChipWbsTypeIds.remove(chipItem.id);
       if (hier) {
         this.selectedWbsHierarchies.remove(hier);
@@ -202,7 +203,9 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
   }
 
   private getSourceFromReader(): string {
-    if (typeof this._reader.result === 'string') return Object.throwIfUndefined<string>(this._reader.result);
+    if (typeof this._reader.result === 'string') {
+      return Object.throwIfUndefined<string>(this._reader.result);
+    }
 
     return '';
   }
@@ -259,14 +262,16 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
   filterWbsTypes() {
     const wbsesToShow = this.wbsHierarchies.filter(wt => {
       //TODO: should we include offline type if the item is assigned to it?
-      if (wt.wbsTypeClient === WbsTypeClients.system && wt.isOnline)
+      if (wt.wbsTypeClient === WbsTypeClients.system && wt.isOnline) {
         return wt;
-      if (wt.wbsTypeClient === WbsTypeClients.estimate && wt.clientId === this.estimateItem.estimateId)
+      }
+      if (wt.wbsTypeClient === WbsTypeClients.estimate && wt.clientId === this.estimateItem.estimateId) {
         return wt;
+      }
     });
     this.wbsHierarchies = wbsesToShow;
   }
-  updateMemoOrNote(){
+  updateMemoOrNote() {
     if (this.memo !== this.estimateItem.memo) {
       this.memo = this.memo.trim();
       this.itemHasChanged = true;
@@ -315,9 +320,9 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
     this.imgSrc = '';
     this.imageId = '';
     this.imageName = '';
-    this.itemHasChanged? this.close.emit(estimateItem):this.close.emit(undefined) ;
+    this.itemHasChanged ? this.close.emit(estimateItem) : this.close.emit(undefined) ;
   }
-  
+
   onCancel() {
     this.onClose();
   }
@@ -331,11 +336,11 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
     });*/
   }
 
-  fieldChanged(event){
+  fieldChanged(event) {
     this.itemHasChanged = true;
   }
 
-  selectWbs(event){
+  selectWbs(event) {
     this.itemHasChanged = true;
   }
 
@@ -351,7 +356,7 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
       }
     }
   }
- 
+
   setupSelectedHierWbsTypes(firstTime: boolean) {
     const hiers = this.estimateItem.estimate.wbsHierarchies.getAll();
 
@@ -366,15 +371,15 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
           this.selectedWbsHierarchies.push(h);
         }
       });
-    }
-    else {
+    } else {
       // first, look for wbs types in the existing list that have gone offline or unassigned
       for (let ix = 0; ix < this.selectedWbsHierarchies.length; ix++) {
         const hier = this.selectedWbsHierarchies[ix];
         const wbsHierarchy = this.wbsHierarchies.find(d => d.id === hier.id);
         if (!wbsHierarchy || !wbsHierarchy.isOnline) {
-          if (!this.estimateItem.hasWbsHier(hier))
+          if (!this.estimateItem.hasWbsHier(hier)) {
             this.selectedChipWbsTypeIds.remove(hier.id);
+          }
         }
       }
 
@@ -471,7 +476,9 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
     }
 
     const file = files[0];
-    if (FileHelper.isImageFile(file.name)) this.file = file;
+    if (FileHelper.isImageFile(file.name)) {
+      this.file = file;
+    }
   }
 
   // File upload
@@ -511,15 +518,15 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
     this.itemHasChanged = true;
   }
 
-    // Snackbar stuff
-    public showSnackbar(
-      message: string,
-      actionType: SnackbarEntryActionType,
-      messageType : SnackbarEntryMessageType
-    ) {
-      this._snackbarService.show('Estimate Item', messageType, message, actionType);
-    }
-    
+  // Snackbar stuff
+  public showSnackbar(
+    message: string,
+    actionType: SnackbarEntryActionType,
+    messageType : SnackbarEntryMessageType
+  ) {
+    this._snackbarService.show('Estimate Item', messageType, message, actionType);
+  }
+
   retryUpload() {
     this.file = null;
     this.imgSrc = '';

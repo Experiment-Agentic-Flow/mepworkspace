@@ -17,7 +17,7 @@ describe('CostcenterDialogueBoxComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         SelectDialogComponent,
@@ -57,7 +57,7 @@ describe('CostcenterDialogueBoxComponent', () => {
     component.init(data);
 
     costLibrary.costCenter = [costCenter];
-    sourceInfo = { sourceId: '1', sourceName: "new", itemsSourceList: [{ dropdownName: 'costCenter', dropdownList: costLibrary.costCenter }], sourceItemCode: '1', sourceItemDescription: 'des'  };
+    sourceInfo = { sourceId: '1', sourceName: "new", itemsSourceList: [{ dropdownName: 'costCenter', dropdownList: costLibrary.costCenter }], sourceItemCode: '1', sourceItemDescription: 'des' };
     data = {
       sourceInfo: sourceInfo,
       translationKeyPath: 'translate',

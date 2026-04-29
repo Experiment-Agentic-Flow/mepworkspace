@@ -8,12 +8,15 @@ import { LengthTakeoffProcessor } from '../length-takeoff/length-takeoff.process
 import { AutoBranchingManager } from './auto-branching.manager';
 import { AutoBranchingProcessor } from './auto-branching.processor';
 import { SharedGraphicalTakeoffFacade } from '../../..';
+import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
+import { CanvasSettings, verticalLength } from '@hcworkspace/shared/estimating/user-company-settings/model';
 
 describe('AutoBranchingManager', () => {
   let annotationsApi: AnnotationsApi;
   let autoBranchingProcessor: AutoBranchingProcessor;
   let lengthTakeoffProcessor: LengthTakeoffProcessor;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
+  let sharedUserCompanySettingsApi: SharedUserCompanySettingsApi;
 
   beforeEach(() => {
     annotationsApi = MockService(AnnotationsApi, {
@@ -35,6 +38,10 @@ describe('AutoBranchingManager', () => {
       setAutoBranchingRoutesInfo: jest.fn(),
     });
 
+    sharedUserCompanySettingsApi = MockService(SharedUserCompanySettingsApi, {
+      canvasSettings: signal({ verticalLength: verticalLength.elevation } as CanvasSettings),
+    });
+
     TestBed.configureTestingModule({
       providers: [
         AutoBranchingManager,
@@ -42,6 +49,7 @@ describe('AutoBranchingManager', () => {
         { provide: AutoBranchingProcessor, useValue: autoBranchingProcessor },
         { provide: LengthTakeoffProcessor, useValue: lengthTakeoffProcessor },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
+        { provide: SharedUserCompanySettingsApi, useValue: sharedUserCompanySettingsApi },
       ],
     });
   });
@@ -414,33 +422,36 @@ describe('AutoBranchingManager', () => {
             ],
           ]
         );
-        expect(lengthTakeoffProcessor.createGroup).toHaveBeenCalledWith([
+        expect(lengthTakeoffProcessor.createGroup).toHaveBeenCalledWith(
           [
-            { x: -1288.640549318752, y: -283.4860546743887 },
-            { x: -993.6617602153678, y: -283.4860546743887 },
-            { x: -993.6617602153678, y: 283.2638689255192 },
-            { x: -642.0390421626296, y: 283.2638689255192 },
-            { x: -642.0390421626296, y: 134.1610041491411 },
-            { x: -99.0313391007885, y: 134.1610041491411 },
-            { x: -99.03133910078847, y: 553.5133636084427 },
-            { x: 369.46375408586607, y: 553.5133636084427 },
-            { x: 369.46375408586607, y: 80.11250072766245 },
-            { x: 1761.585208108646, y: 80.11250072766245 },
-            { x: 1761.585208108646, y: 614.2321643519974 },
+            [
+              { x: -1288.640549318752, y: -283.4860546743887 },
+              { x: -993.6617602153678, y: -283.4860546743887 },
+              { x: -993.6617602153678, y: 283.2638689255192 },
+              { x: -642.0390421626296, y: 283.2638689255192 },
+              { x: -642.0390421626296, y: 134.1610041491411 },
+              { x: -99.0313391007885, y: 134.1610041491411 },
+              { x: -99.03133910078847, y: 553.5133636084427 },
+              { x: 369.46375408586607, y: 553.5133636084427 },
+              { x: 369.46375408586607, y: 80.11250072766245 },
+              { x: 1761.585208108646, y: 80.11250072766245 },
+              { x: 1761.585208108646, y: 614.2321643519974 },
+            ],
+            [
+              { x: -1008.1489691164006, y: -192.32465004985585 },
+              { x: -1008.1489691164006, y: 283.2638689255192 },
+              { x: -642.0390421626296, y: 283.2638689255192 },
+              { x: -642.0390421626296, y: 134.1610041491411 },
+              { x: -99.0313391007885, y: 134.1610041491411 },
+              { x: -99.03133910078847, y: 553.5133636084427 },
+              { x: 369.46375408586607, y: 553.5133636084427 },
+              { x: 369.46375408586607, y: 80.11250072766245 },
+              { x: 1761.585208108646, y: 80.11250072766245 },
+              { x: 1761.585208108646, y: 614.2321643519974 },
+            ],
           ],
-          [
-            { x: -1008.1489691164006, y: -192.32465004985585 },
-            { x: -1008.1489691164006, y: 283.2638689255192 },
-            { x: -642.0390421626296, y: 283.2638689255192 },
-            { x: -642.0390421626296, y: 134.1610041491411 },
-            { x: -99.0313391007885, y: 134.1610041491411 },
-            { x: -99.03133910078847, y: 553.5133636084427 },
-            { x: 369.46375408586607, y: 553.5133636084427 },
-            { x: 369.46375408586607, y: 80.11250072766245 },
-            { x: 1761.585208108646, y: 80.11250072766245 },
-            { x: 1761.585208108646, y: 614.2321643519974 },
-          ],
-        ]);
+          { lastPointAdder: undefined }
+        );
       });
     });
 
@@ -496,7 +507,7 @@ describe('AutoBranchingManager', () => {
       await TestBed.inject(AutoBranchingManager).connectPointsToEndpoint(['start'], 'endpoint', { x: 0, y: 0 });
 
       expect(lengthTakeoffProcessor.createGroup).toHaveBeenCalledTimes(1);
-      expect(lengthTakeoffProcessor.createGroup).toHaveBeenCalledWith([pathwayPoints]);
+      expect(lengthTakeoffProcessor.createGroup).toHaveBeenCalledWith([pathwayPoints], { lastPointAdder: undefined });
     });
 
     it('should prefer orthogonal route when endpoint is closer to start than pathway', async () => {
@@ -551,7 +562,9 @@ describe('AutoBranchingManager', () => {
       await TestBed.inject(AutoBranchingManager).connectPointsToEndpoint(['start'], 'endpoint', { x: 0, y: 0 });
 
       expect(lengthTakeoffProcessor.createGroup).toHaveBeenCalledTimes(1);
-      expect(lengthTakeoffProcessor.createGroup).toHaveBeenCalledWith([orthogonalPoints]);
+      expect(lengthTakeoffProcessor.createGroup).toHaveBeenCalledWith([orthogonalPoints], {
+        lastPointAdder: undefined,
+      });
     });
 
     describe('when pointer is not provided', () => {
@@ -593,6 +606,230 @@ describe('AutoBranchingManager', () => {
 
         expect(lengthTakeoffProcessor.saveAnyPendingGroups).toHaveBeenCalled();
         expect(sharedGraphicalTakeoffFacade.setAutoBranchingRoutesInfo).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('lastPointAdder', () => {
+      it('should pass adder value from endpoint annotation when verticalLength is adder', async () => {
+        jest
+          .spyOn(sharedUserCompanySettingsApi, 'canvasSettings')
+          .mockImplementation(signal({ verticalLength: verticalLength.adder } as CanvasSettings));
+
+        const counts = [
+          {
+            annotations: [
+              {
+                groupType: AnnotationGroupType.manualCountTakeoff,
+                id: 'endpoint',
+                left: 100,
+                top: 100,
+                endPoint: { name: 'endPoint', adder: 25 },
+              },
+            ],
+          },
+          {
+            annotations: [{ groupType: AnnotationGroupType.manualCountTakeoff, id: 'start', left: 0, top: 0 }],
+          },
+        ] as AnnotationGroup[];
+
+        const points = [
+          { x: 0, y: 0 },
+          { x: 100, y: 100 },
+        ];
+        jest.spyOn(annotationsApi, 'annotationGroups').mockImplementation(signal(counts));
+        jest.spyOn(autoBranchingProcessor, 'generateRoutesPerStartPoints').mockResolvedValue({
+          allRoutes: [
+            [
+              {
+                startPointCoords: { x: 0, y: 0 },
+                length: 100,
+                pathwayId: undefined,
+                distanceToPathway: undefined,
+                points,
+              },
+            ],
+          ],
+          smallestDistanceRoutes: [
+            {
+              startPointCoords: { x: 0, y: 0 },
+              length: 100,
+              pathwayId: undefined,
+              distanceToPathway: undefined,
+              points,
+            },
+          ],
+        });
+
+        await TestBed.inject(AutoBranchingManager).connectPointsToEndpoint(['start'], 'endpoint');
+
+        expect(lengthTakeoffProcessor.createGroup).toHaveBeenCalledWith([points], { lastPointAdder: 25 });
+      });
+
+      it('should pass undefined adder when verticalLength is not adder', async () => {
+        jest
+          .spyOn(sharedUserCompanySettingsApi, 'canvasSettings')
+          .mockImplementation(signal({ verticalLength: verticalLength.elevation } as CanvasSettings));
+
+        const counts = [
+          {
+            annotations: [
+              {
+                groupType: AnnotationGroupType.manualCountTakeoff,
+                id: 'endpoint',
+                left: 100,
+                top: 100,
+                endPoint: { name: 'endPoint', adder: 25 },
+              },
+            ],
+          },
+          {
+            annotations: [{ groupType: AnnotationGroupType.manualCountTakeoff, id: 'start', left: 0, top: 0 }],
+          },
+        ] as AnnotationGroup[];
+
+        const points = [
+          { x: 0, y: 0 },
+          { x: 100, y: 100 },
+        ];
+        jest.spyOn(annotationsApi, 'annotationGroups').mockImplementation(signal(counts));
+        jest.spyOn(autoBranchingProcessor, 'generateRoutesPerStartPoints').mockResolvedValue({
+          allRoutes: [
+            [
+              {
+                startPointCoords: { x: 0, y: 0 },
+                length: 100,
+                pathwayId: undefined,
+                distanceToPathway: undefined,
+                points,
+              },
+            ],
+          ],
+          smallestDistanceRoutes: [
+            {
+              startPointCoords: { x: 0, y: 0 },
+              length: 100,
+              pathwayId: undefined,
+              distanceToPathway: undefined,
+              points,
+            },
+          ],
+        });
+
+        await TestBed.inject(AutoBranchingManager).connectPointsToEndpoint(['start'], 'endpoint');
+
+        expect(lengthTakeoffProcessor.createGroup).toHaveBeenCalledWith([points], { lastPointAdder: undefined });
+      });
+
+      it('should pass adder from autoCountTakeoff endpoint', async () => {
+        jest
+          .spyOn(sharedUserCompanySettingsApi, 'canvasSettings')
+          .mockImplementation(signal({ verticalLength: verticalLength.adder } as CanvasSettings));
+
+        const counts = [
+          {
+            annotations: [
+              {
+                groupType: AnnotationGroupType.autoCountTakeoff,
+                id: 'endpoint',
+                left: 100,
+                top: 100,
+                endPoint: { name: 'endPoint', adder: 10 },
+              },
+            ],
+          },
+          {
+            annotations: [{ groupType: AnnotationGroupType.autoCountTakeoff, id: 'start', left: 0, top: 0 }],
+          },
+        ] as AnnotationGroup[];
+
+        const points = [
+          { x: 0, y: 0 },
+          { x: 100, y: 100 },
+        ];
+        jest.spyOn(annotationsApi, 'annotationGroups').mockImplementation(signal(counts));
+        jest.spyOn(autoBranchingProcessor, 'generateRoutesPerStartPoints').mockResolvedValue({
+          allRoutes: [
+            [
+              {
+                startPointCoords: { x: 0, y: 0 },
+                length: 100,
+                pathwayId: undefined,
+                distanceToPathway: undefined,
+                points,
+              },
+            ],
+          ],
+          smallestDistanceRoutes: [
+            {
+              startPointCoords: { x: 0, y: 0 },
+              length: 100,
+              pathwayId: undefined,
+              distanceToPathway: undefined,
+              points,
+            },
+          ],
+        });
+
+        await TestBed.inject(AutoBranchingManager).connectPointsToEndpoint(['start'], 'endpoint');
+
+        expect(lengthTakeoffProcessor.createGroup).toHaveBeenCalledWith([points], { lastPointAdder: 10 });
+      });
+
+      it('should include lastPointAdder in setAutoBranchingRoutesInfo when pointer is provided', async () => {
+        jest
+          .spyOn(sharedUserCompanySettingsApi, 'canvasSettings')
+          .mockImplementation(signal({ verticalLength: verticalLength.adder } as CanvasSettings));
+
+        const counts = [
+          {
+            annotations: [
+              {
+                groupType: AnnotationGroupType.manualCountTakeoff,
+                id: 'endpoint',
+                left: 100,
+                top: 100,
+                endPoint: { name: 'endPoint', adder: 15 },
+              },
+            ],
+          },
+          {
+            annotations: [{ groupType: AnnotationGroupType.manualCountTakeoff, id: 'start', left: 0, top: 0 }],
+          },
+        ] as AnnotationGroup[];
+
+        const points = [
+          { x: 0, y: 0 },
+          { x: 100, y: 100 },
+        ];
+        jest.spyOn(annotationsApi, 'annotationGroups').mockImplementation(signal(counts));
+        jest.spyOn(autoBranchingProcessor, 'generateRoutesPerStartPoints').mockResolvedValue({
+          allRoutes: [
+            [
+              {
+                startPointCoords: { x: 0, y: 0 },
+                length: 100,
+                pathwayId: undefined,
+                distanceToPathway: undefined,
+                points,
+              },
+            ],
+          ],
+          smallestDistanceRoutes: [
+            {
+              startPointCoords: { x: 0, y: 0 },
+              length: 100,
+              pathwayId: undefined,
+              distanceToPathway: undefined,
+              points,
+            },
+          ],
+        });
+
+        await TestBed.inject(AutoBranchingManager).connectPointsToEndpoint(['start'], 'endpoint', { x: 50, y: 50 });
+
+        expect(sharedGraphicalTakeoffFacade.setAutoBranchingRoutesInfo).toHaveBeenCalledWith(
+          expect.objectContaining({ lastPointAdder: 15 })
+        );
       });
     });
   });

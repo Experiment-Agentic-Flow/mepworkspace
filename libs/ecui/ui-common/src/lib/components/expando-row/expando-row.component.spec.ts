@@ -26,43 +26,53 @@ describe(ExpandoRowComponent.name, () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  describe('component creation', () => {
+    it('should create', () => { // COVERAGE_ONLY
+      expect(component).toBeTruthy();
+    });
   });
 
-  it('set circle Color', () => {
-    component.disabled = true;
-    expect(component.highlightColor).toEqual('transparent');
+  describe('highlightColor', () => {
+    it('should set circle color based on state', () => {
+      component.disabled = true;
+      expect(component.highlightColor).toEqual('transparent');
 
-    component.disabled = false;
-    component.focusing = true;
-    expect(component.highlightColor).toEqual('#E2E2E7');
+      component.disabled = false;
+      component.focusing = true;
+      expect(component.highlightColor).toEqual('#E2E2E7');
+    });
   });
 
-  it('check Row Height Specified', () => {
-    expect(() => component.checkRowHeightSpecified(undefined)).toThrow("Attribute 'rowHeight' is required");
+  describe('checkRowHeightSpecified', () => {
+    it('should throw when rowHeight is undefined', () => {
+      expect(() => component.checkRowHeightSpecified(undefined)).toThrow("Attribute 'rowHeight' is required");
+    });
   });
 
-  it('on button Click, toggle row ', () => {
-    component.disabled = true;
-    component.buttonClicked();
+  describe('buttonClicked', () => {
+    it('on button Click, toggle row ', () => {
+      component.disabled = true;
+      component.buttonClicked();
 
-    component.isExpanded = true;
-    component.disabled = false;
-    component.buttonClicked();
-    expect(component.isExpanded).toBeFalsy();
+      component.isExpanded = true;
+      component.disabled = false;
+      component.buttonClicked();
+      expect(component.isExpanded).toBeFalsy();
+    });
   });
 
-  it('should Hide Expand and Collapse icon', () => {
-    jest.spyOn(component, 'getMaxScrollHeightOfChildren').mockReturnValue(90 as any);
+  describe('shouldHideExpandCollapse', () => {
+    it('should Hide Expand and Collapse icon', () => {
+      jest.spyOn(component, 'getMaxScrollHeightOfChildren').mockReturnValue(90 as any);
 
-    component.maxHeight = '50px';
-    component.shouldHideExpandCollapse();
+      component.maxHeight = '50px';
+      component.shouldHideExpandCollapse();
 
-    component.maxHeight = '100px';
-    component.shouldHideExpandCollapse();
+      component.maxHeight = '100px';
+      component.shouldHideExpandCollapse();
 
-    expect(component.maxHeight).toEqual('auto');
+      expect(component.maxHeight).toEqual('auto');
+    });
   });
 
   afterAll(() => {

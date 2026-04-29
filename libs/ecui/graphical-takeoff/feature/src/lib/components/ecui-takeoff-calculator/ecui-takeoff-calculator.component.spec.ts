@@ -125,7 +125,7 @@ describe('EcuiTakeoffCalculatorComponent', () => {
       },
       getFormulas() {
         return of([]);
-      },      
+      },
     };
 
     await TestBed.configureTestingModule({
@@ -201,8 +201,8 @@ describe('EcuiTakeoffCalculatorComponent', () => {
 
   describe('ngOnInit', () => {
     let mockAnnotationGroup = {
-        id: 'ag-123',
-        annotations: [{ groupType: undefined }],
+      id: 'ag-123',
+      annotations: [{ groupType: undefined }],
     } as AnnotationGroup;
 
     describe('selectedAnnotationGroup$', () => {
@@ -272,9 +272,9 @@ describe('EcuiTakeoffCalculatorComponent', () => {
       it('should show warning message when receiving showLinkedItemsMessage event', () => {
         component.ngOnInit();
 
-        messageSubject.next({ 
-          event: 'showLinkedItemsMessage', 
-          data: { messageKey: 'warning_message_key' } 
+        messageSubject.next({
+          event: 'showLinkedItemsMessage',
+          data: { messageKey: 'warning_message_key' }
         } as MultiWindowMessage);
 
         expect(snackbarService.show).toHaveBeenCalledWith(
@@ -484,7 +484,7 @@ describe('EcuiTakeoffCalculatorComponent', () => {
     const changeValue = { estimateItemId: estimateItemId, passesByNumber: { passNumber_1: { type: "add", passNumber: 1 }}};
     fixture.detectChanges();
 
-    const estimateItem = { estimateId: '1', id: estimateItemId } as EstimateItemModel; 
+    const estimateItem = { estimateId: '1', id: estimateItemId } as EstimateItemModel;
     component.setSelectedEstimateItem(estimateItem);
 
     changeValue.estimateItemId = component.selectedEstimateItem.id;
@@ -508,20 +508,20 @@ describe('EcuiTakeoffCalculatorComponent', () => {
     it('should send message to parent when annotation group is selected', () => {
       const multiWindowManager = TestBed.inject(MultiWindowManager);
       const mockAnnotationGroup = { id: 'test-annotation-id' } as AnnotationGroup;
-      
+
       component.selectedAnnotationGroup = mockAnnotationGroup;
-      
+
       component.showLinkedItems();
-      
+
       expect(multiWindowManager.sendMessageToParent).toHaveBeenCalledWith(
-        'showLinkedItems', 
+        'showLinkedItems',
         { annotationId: 'test-annotation-id' }
       );
     });
 
     it('should show warning when no annotation group is selected', () => {
       component.selectedAnnotationGroup = null;
-      
+
       // Spy on the TranslocoService to return a known value for the translation
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translate').and.callFake((key: any) => {
@@ -530,13 +530,13 @@ describe('EcuiTakeoffCalculatorComponent', () => {
         }
         return key;
       });
-      
+
       component.showLinkedItems();
-      
+
       expect(snackbarService.show).toHaveBeenCalledWith(
-        'ecui-takeoff-calculator', 
+        'ecui-takeoff-calculator',
         SnackbarEntryMessageType.Warning,
-        'canvasSidePanel.noAnnotationSelected', 
+        'canvasSidePanel.noAnnotationSelected',
         SnackbarEntryActionType.None
       );
     });

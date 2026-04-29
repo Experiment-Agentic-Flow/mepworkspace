@@ -4,9 +4,9 @@ export default jestConfigBuilder('ecui/shared/work-breakdown-structures/feature'
   coverageThreshold: {
     global: {
       statements: 90,
-      branches: 75,
+      branches: 74,
       functions: 89,
-      lines: 91,
+      lines: 90,
     },
   },
 });

@@ -4,17 +4,17 @@ import {
   SnackbarEntryActionType,
   SnackbarEntryMessageType,
   SnackbarService,
-    ViewState,
-    ViewTableRowsChangedReason,
-  } from '@hcworkspace/ecui/ui-common';
-  import {
-    TrackableChangeAddRecord,
-    UndoRedoStack
-  } from '@hcworkspace/ecui/utils-common';
-  import {
-    ChangeMethod,
-    ChangeType,
-  } from '@hcworkspace/ecui/utils-common-model';
+  ViewState,
+  ViewTableRowsChangedReason,
+} from '@hcworkspace/ecui/ui-common';
+import {
+  TrackableChangeAddRecord,
+  UndoRedoStack
+} from '@hcworkspace/ecui/utils-common';
+import {
+  ChangeMethod,
+  ChangeType,
+} from '@hcworkspace/ecui/utils-common-model';
 import { ViewRow } from '@hcworkspace/ecui/ui-common';
 import {
   EstimateItem,
@@ -24,7 +24,7 @@ import {
 import { EstimateViewRecManager } from '../../../data/EstimateViewRecManager';
 import { Estimate } from '../../../data/Estimate';
 import { EstimateDataSource } from '../../../data/EstimateDataSource';
-import { WbsHierarchy as WbsHierarchyForService,  WbsItemDto, WbsLoadSaveService, WbsTypeClients, WbsHierarchyDto } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { WbsHierarchy as WbsHierarchyForService, WbsItemDto, WbsLoadSaveService, WbsTypeClients, WbsHierarchyDto } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { WbsHierarchy, WbsItem } from '../../../data/wbs-hierarchy-type-item';
 import { Guid } from 'guid-typescript';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -33,17 +33,17 @@ import { TranslocoService } from '@jsverse/transloco';
 import { ModalAdapterIds } from '../modal-adapter-ids';
 
 // Here we begin extracting estimateItem clipboard code from EstimateItemsSpreadsheetRowCellCommandExecuter,
-// specifically for handling paste with the addition of pasting from a different estimate 
+// specifically for handling paste with the addition of pasting from a different estimate
 
 export class EstimateItemsClipboard {
   constructor (
-      private readonly wbsLoadSave: WbsLoadSaveService,
-      private readonly transition: Transition,
-      private readonly viewState: ViewState, 
-      private readonly undoRedoStack: UndoRedoStack,
-      private readonly translation: TranslocoService,
-      private readonly snackbarService: SnackbarService,
-      private readonly modalAdapters: ModalAdapter[]
+    private readonly wbsLoadSave: WbsLoadSaveService,
+    private readonly transition: Transition,
+    private readonly viewState: ViewState,
+    private readonly undoRedoStack: UndoRedoStack,
+    private readonly translation: TranslocoService,
+    private readonly snackbarService: SnackbarService,
+    private readonly modalAdapters: ModalAdapter[]
   ) {
   }
 
@@ -52,7 +52,7 @@ export class EstimateItemsClipboard {
     if (error.status) {
       message += ` ( ${error.status} ${error.statusText})`;
     }
-  
+
     this.showSnackbar(message, SnackbarEntryMessageType.Error);
   }
 
@@ -69,7 +69,7 @@ export class EstimateItemsClipboard {
 
       const createWbsHierarchyDtos = this.getDestWbsHierarchyDtosToCreate(copySourceWbsHierarchies, estimateDest, clipboardEstimateItems);
 
-      this.wbsLoadSave.batchAddWbsHierarchies(createWbsHierarchyDtos).subscribe({ 
+      this.wbsLoadSave.batchAddWbsHierarchies(createWbsHierarchyDtos).subscribe({
         next: (resultWbsHierarchyDtos) => {
           if (resultWbsHierarchyDtos.length) {
             const resultWbsHierarchies = resultWbsHierarchyDtos.map((wh) => WbsHierarchyForService.fromDto(wh));
@@ -86,7 +86,7 @@ export class EstimateItemsClipboard {
 
           const createWbsItems = this.getDestWbsItemsToCreate(copySourceWbsHierarchies, estimateDest);
           const wbsItemDtos = this.getWbsItemsAsDtos(createWbsItems);
-          this.wbsLoadSave.batchAddWbsItems(wbsItemDtos).subscribe({ 
+          this.wbsLoadSave.batchAddWbsItems(wbsItemDtos).subscribe({
             next: (resultWbsItemDtos) => {
               resultWbsItemDtos = resultWbsItemDtos.filter(wi => wi?.id);
               if (resultWbsItemDtos.length) {
@@ -97,7 +97,7 @@ export class EstimateItemsClipboard {
                     createWbsItem.wbsType.wbsItems.add(createWbsItem);
                   }
                 }
-                
+
                 this.connectUnassignedItemsToExistingDestEstItems(estimateDest, copySourceWbsHierarchies);
                 this.loadDestWbsItemConnections(copySourceWbsHierarchies);
               }
@@ -110,17 +110,17 @@ export class EstimateItemsClipboard {
                 const wbsHierachyNames = misaligned.map((c) => c.sourceWbsHierarchy.name);
                 this.showCantCopyAllWbsHierarchiesModifyModal(wbsHierachyNames);
               }
-            }, 
+            },
             error: (error: HttpErrorResponse) => {
               this.showSnackbarHttpError('spreadsheet.clipboardErrors.pasteFailedCreatingWbsItems', error);
             }
-          });            
+          });
 
-        }, 
+        },
         error: (error: HttpErrorResponse) => {
           this.showSnackbarHttpError('spreadsheet.clipboardErrors.pasteFailedCreatingWbsHierarchies', error);
         }
-      });          
+      });
     }
   }
 
@@ -194,8 +194,7 @@ export class EstimateItemsClipboard {
             member.assemblyHeaderId = entity.assemblyHeaderId;
             member.assemblyMemberId = entity.assemblyMemberId;
             member.parentItemId = pasteInsertParentItemId;
-          }
-          else {
+          } else {
             member.assemblyHeaderId = undefined;
             member.assemblyMemberId = undefined;
             member.parentItemId = undefined;
@@ -278,14 +277,14 @@ export class EstimateItemsClipboard {
               newFooter.description = footer.description;
               newFooter.assemblyHeaderId = assemblyHeaderId;
               newFooter.parentItemId = newHeader.id;
-              newFooter.afterIdsLoaded();              
+              newFooter.afterIdsLoaded();
               this.addItemToList(newFooter, estimateItems, estimateDest);
             }
           }
         } else {
           // this covers items that are not assembly headers and not assembly members
           const item = entity.clone();
-          this.attachCopiedWbsItems(item, entity, copyWbsHierarchies); 
+          this.attachCopiedWbsItems(item, entity, copyWbsHierarchies);
 
           if (!isRowCut) {
             item.createdOn = createdOn;
@@ -304,13 +303,13 @@ export class EstimateItemsClipboard {
   }
 
   private batchAddCompleted(count: number) {
-    const message = this.translation.translate<string>("estimates.snackbar.estimateItemAddedSuccess", { value: count });        
+    const message = this.translation.translate<string>("estimates.snackbar.estimateItemAddedSuccess", { value: count });
     this.showSnackbar(message);
   }
 
   private showCantCopyAllWbsHierarchiesModifyModal(wbsHierarchyNames: string[]) {
     const dashWbsHierachyNames = wbsHierarchyNames.map((name) => " - " + name);
-    const simpleOkModalAdapter = this.modalAdapters.find((ma) => ma.id === ModalAdapterIds.SimpleModal);           
+    const simpleOkModalAdapter = this.modalAdapters.find((ma) => ma.id === ModalAdapterIds.SimpleModal);
     const data = new BaseModalData();
 
     data.modalClass = 'modal-lg';
@@ -351,14 +350,14 @@ export class EstimateItemsClipboard {
         const wbsItem = ei.wbsItemsByCode[bottom.code];
         return wbsItem != undefined && !wbsItem.isUnassignedWbsItem;
       });
-      
+
       if (itemsUsingWbs.length) {
         let destWbsHierarchy = estDestWbsHierarchies.find((wh) => wh.name === sourceWbsHierarchy.name && wh.wbsTypeClient === WbsTypeClients.estimate && wh.clientId === estimateDest.id);
         const cpy = new CopySourceWbsHierarchy(sourceWbsHierarchy, destWbsHierarchy, itemsUsingWbs);
         copySourceWbsHierarchies.push(cpy);
       }
     });
-        
+
     return copySourceWbsHierarchies;
   }
 
@@ -376,7 +375,9 @@ export class EstimateItemsClipboard {
         destWh.wbsTypeClient = WbsTypeClients.estimate;
         destWh.isOnline = sourceWh.isOnline;
 
-        destWh.wbsTypes = sourceWh.wbsTypes.map((wt) => { return { id: Guid.create().toString(), name: wt.name, code: wt.code}});
+        destWh.wbsTypes = sourceWh.wbsTypes.map((wt) => {
+          return { id: Guid.create().toString(), name: wt.name, code: wt.code}
+        });
 
         createWbsHierarchyDtos.push(destWh);
       }
@@ -390,7 +391,7 @@ export class EstimateItemsClipboard {
       return wbsItemSrc.code === wbsItemDest.code;
     } else if (wbsItemSrc.name) {
       return !wbsItemDest.code && wbsItemSrc.name === wbsItemDest.name;
-    } 
+    }
 
     return false;
   }
@@ -412,7 +413,7 @@ export class EstimateItemsClipboard {
         do {
           const destWbsType = destWh.wbsTypes[index];
           const sourceWbsTypeCode = sourceWh.wbsTypes[index].code;
-          const wbsItemSrc = estimateItemConnection.estimateItem.wbsItemsByCode[sourceWbsTypeCode]; 
+          const wbsItemSrc = estimateItemConnection.estimateItem.wbsItemsByCode[sourceWbsTypeCode];
 
           let wbsItemDst = destWbsType.wbsItems.find((wi) => this.matchSourceAndDestWbsItems(wbsItemSrc, wi));
 
@@ -435,7 +436,7 @@ export class EstimateItemsClipboard {
           }
 
           parentWbsItem = wbsItemDst;
-          ++index; 
+          ++index;
         } while (index < sourceWh.wbsTypes.length);
       }
     }
@@ -456,7 +457,7 @@ export class EstimateItemsClipboard {
   }
 
   // we assume at this point that any required Dest WbsHierarchies have been created.
-  private  loadDestWbsItemConnections(copySourceWbsHierarchies: CopySourceWbsHierarchy[]) {
+  private loadDestWbsItemConnections(copySourceWbsHierarchies: CopySourceWbsHierarchy[]) {
     for (const copyWbsHierarchy of copySourceWbsHierarchies) {
       const sourceWh = copyWbsHierarchy.sourceWbsHierarchy;
       const destWh = copyWbsHierarchy.destWbsHierarchy;
@@ -470,14 +471,14 @@ export class EstimateItemsClipboard {
         do {
           const destWbsType = destWh.wbsTypes[index];
           const sourceWbsTypeCode = sourceWh.wbsTypes[index].code;
-          const wbsItemSrc = estimateItemConnection.estimateItem.wbsItemsByCode[sourceWbsTypeCode]; 
+          const wbsItemSrc = estimateItemConnection.estimateItem.wbsItemsByCode[sourceWbsTypeCode];
           const wbsItemDst = destWbsType.wbsItems.find((wi) => this.matchSourceAndDestWbsItems(wbsItemSrc, wi));
 
           if (wbsItemDst) {
             estimateItemConnection.connectWbsItems.push(wbsItemDst);
           }
 
-          ++index; 
+          ++index;
         } while (index < sourceWh.wbsTypes.length);
       }
     }
@@ -492,7 +493,7 @@ export class EstimateItemsClipboard {
       item.estimate = estimate;
       item.estimateId = estimate.id;
     }
-    
+
     item.order = estimate.getNextEstimateItemOrder();
     list.push(item);
   }
@@ -505,7 +506,7 @@ export class EstimateItemsClipboard {
           copyTo.wbsItemsByCode[wbsItem.wbsType.code] = wbsItem;
         }
       }
-    }      
+    }
   }
 
   private addPastedItemsToEstimate(estimateDest: Estimate, estimateItems: EstimateItem[], viewState: ViewState) {
@@ -531,8 +532,8 @@ export class EstimateItemsClipboard {
         } finally {
           this.undoRedoStack.endBlock();
           estimateViewRecManager.estimateDataAccess.batchAddEnd((count: number) => this.batchAddCompleted(count));
-          }          
         }
+      }
 
       estimateViewRecManager.calculateTotalsPage();
       viewState.gridDataHasChanged();
@@ -543,10 +544,10 @@ export class EstimateItemsClipboard {
         viewState.gridSelectedItemChangedHandler();
       });
     }
-  }    
+  }
 }
 
-class CopySourceWbsHierarchy { 
+class CopySourceWbsHierarchy {
   public estimateItemConnections: { estimateItem: EstimateItem, connectWbsItems: WbsItem[]}[];
   public sourceWbsHierarchy: WbsHierarchy;
   public destWbsHierarchy: WbsHierarchy;
@@ -561,7 +562,9 @@ class CopySourceWbsHierarchy {
     this.sourceWbsHierarchy = sourceWbsHierarchy;
     this.destWbsHierarchy = destWbsHierarchy;
     this.misalignedLevels = destWbsHierarchy && sourceWbsHierarchy.wbsTypes.length !== destWbsHierarchy.wbsTypes.length;
-    this.estimateItemConnections = estimateItems.map((ei) => { return { estimateItem: ei, connectWbsItems: []}});
+    this.estimateItemConnections = estimateItems.map((ei) => {
+      return { estimateItem: ei, connectWbsItems: []}
+    });
   }
 }
 

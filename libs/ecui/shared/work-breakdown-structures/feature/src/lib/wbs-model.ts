@@ -91,14 +91,11 @@ export class EditingWbsRow {
     setTimeout(() => {
       if (this.codeLogic.hasError && this.codeInput) {
         this.codeInput.input.nativeElement.focus();
-      }
-      else if (this.nameLogic.hasError && this.nameInput) {
+      } else if (this.nameLogic.hasError && this.nameInput) {
         this.nameInput.input.nativeElement.focus();
-      }
-      else if (this.unitLogic.hasError && this.unitAutoComplete) {
+      } else if (this.unitLogic.hasError && this.unitAutoComplete) {
         this.unitAutoComplete.searchTextInput.input.nativeElement.focus();
-      }
-      else if (this.keyQuantityTypeLogic.hasError && this.keyQuantityTypeAutoComplete) {
+      } else if (this.keyQuantityTypeLogic.hasError && this.keyQuantityTypeAutoComplete) {
         this.keyQuantityTypeAutoComplete.searchTextInput.input.nativeElement.focus();
       }
     });

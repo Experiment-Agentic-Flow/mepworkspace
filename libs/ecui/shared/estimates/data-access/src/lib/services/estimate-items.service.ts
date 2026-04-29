@@ -19,14 +19,14 @@ export class EstimateItemService {
 
   // This method "addEstimateItems" is terribly named.  It is used to submit trackablechanges
   // to the estimateItem service which will handle updating history for any type of record,
-  // but it also parseds the trackable changes for estimateItem records and actually does the work of adding, updating, and deleting them  
+  // but it also parseds the trackable changes for estimateItem records and actually does the work of adding, updating, and deleting them
   addEstimateItems(value: string[]): Observable<any> {
     return this.client.post<string[]>(`${this.apiUriItem}/History`, value, { headers: this.getHeaders });
   }
 
   private get getHeaders(): HttpHeaders {
     const languageId = localStorage.getItem('languageId');
-    this.headers = this.headers.set('Accept-Language', languageId? languageId:'en-US');
+    this.headers = this.headers.set('Accept-Language', languageId ? languageId : 'en-US');
     return this.headers;
   }
 

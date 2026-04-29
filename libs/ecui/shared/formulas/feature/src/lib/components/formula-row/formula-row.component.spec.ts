@@ -13,22 +13,34 @@ import { of } from 'rxjs';
 import { FormulaRowComponent } from './formula-row.component';
 
 export const formulaServiceStub = <any>{
-  getFormulas() { return of([]); },
-  add(item: any) { return of(item); },
-  delete(id: string) { return of(true); }
+  getFormulas() {
+    return of([]);
+  },
+  add(item: any) {
+    return of(item);
+  },
+  delete(id: string) {
+    return of(true);
+  }
 };
 export const formulaRepositoryStub = <any>{
-  getFormulas() { return of([]); },
-  add(item: any) { return of(item); },
-  delete(id: string) { return of(true); },
-  reset() {} 
+  getFormulas() {
+    return of([]);
+  },
+  add(item: any) {
+    return of(item);
+  },
+  delete(id: string) {
+    return of(true);
+  },
+  reset() {}
 };
 
 describe('FormulaRowComponent', () => {
   let component: FormulaRowComponent;
   let fixture: ComponentFixture<FormulaRowComponent>;
   const formulaMetaDataEmpty = new FormulaMetaData();
-    
+
   beforeEach(async() => {
 
     await TestBed.configureTestingModule({
@@ -41,7 +53,7 @@ describe('FormulaRowComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         TranslocoLocaleModule
@@ -63,7 +75,7 @@ describe('FormulaRowComponent', () => {
     component = fixture.componentInstance;
 
     component.allFormulas = [{ id: '1', name: 'Area', isDeleted: false, formulaMetaData: formulaMetaDataEmpty, formulaDefinition: 'Length * Width', unit: 'sqft', variables: [] },
-                             { id: '2', name: 'Volume', isDeleted: false, formulaMetaData: formulaMetaDataEmpty, formulaDefinition: 'Length * Width * Height', unit: 'cuyd', variables: [] }];
+      { id: '2', name: 'Volume', isDeleted: false, formulaMetaData: formulaMetaDataEmpty, formulaDefinition: 'Length * Width * Height', unit: 'cuyd', variables: [] }];
     component.formula = component.allFormulas[0];
 
     fixture.detectChanges();

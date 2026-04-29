@@ -19,7 +19,7 @@ class TestBannerLocationProvider extends BannerLocationProvider {
   private _location: TestLocation;
 
   getLocation(): Location {
-    return <Location>this._location;
+    return <Location> this._location;
   }
 }
 
@@ -37,15 +37,15 @@ describe('UiVersionBannerComponent', () => {
         provideZoneChangeDetection()
       ]
     })
-    .overrideProvider(BannerLocationProvider, { useValue: new TestBannerLocationProvider(locationMock)})
-    .compileComponents()
-    .then(() => {
+      .overrideProvider(BannerLocationProvider, { useValue: new TestBannerLocationProvider(locationMock)})
+      .compileComponents()
+      .then(() => {
 
-      httpMock = TestBed.inject(HttpTestingController);
-      fixture = TestBed.createComponent(UiVersionBannerComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-    });
+        httpMock = TestBed.inject(HttpTestingController);
+        fixture = TestBed.createComponent(UiVersionBannerComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+      });
   }
 
   beforeEach(() => {
@@ -62,86 +62,91 @@ describe('UiVersionBannerComponent', () => {
     httpMock.verify();
   });
 
-  it('displays version from json', async () => {
+  describe('ngOnInit', () => {
 
-    // Something other than "localhost" so that the HttpClient is used.
-    locationMock.hostname = "not_localhost";
-    await initTestBed();
+    it('should display version from json when not localhost', async () => {
 
-    const expectedEnvironment = "dev";
-    const expectedVersion = "12345";
+      // Something other than "localhost" so that the HttpClient is used.
+      locationMock.hostname = "not_localhost";
+      await initTestBed();
 
-    const req = httpMock.expectOne("testing/version.json");
-    expect(req.request.method).toBe("GET");
-    const value: Ping = { PingResponse: { Environment: expectedEnvironment, Version: expectedVersion } };
-    req.flush(value);
+      const expectedEnvironment = "dev";
+      const expectedVersion = "12345";
 
-    expect(component.client.Environment).toBe(expectedEnvironment);
-    expect(component.client.Version).toBe(expectedVersion);
+      const req = httpMock.expectOne("testing/version.json");
+      expect(req.request.method).toBe("GET");
+      const value: Ping = { PingResponse: { Environment: expectedEnvironment, Version: expectedVersion } };
+      req.flush(value);
 
-    // TODO
-    /*fixture.detectChanges();
+      expect(component.client.Environment).toBe(expectedEnvironment);
+      expect(component.client.Version).toBe(expectedVersion);
 
-    const env = fixture.debugElement.query(By.css('#ui-env'));
-    expect(env).not.toBeUndefined();
-    expect(env.nativeElement.innerHTML).toBe(expectedEnvironment);
+      // TODO
+      /*fixture.detectChanges();
 
-    const ver = fixture.debugElement.query(By.css('#ui-ver'));
-    expect(ver).not.toBeUndefined();
-    expect(ver.nativeElement.innerHTML).toBe(expectedVersion);   */
+      const env = fixture.debugElement.query(By.css('#ui-env'));
+      expect(env).not.toBeUndefined();
+      expect(env.nativeElement.innerHTML).toBe(expectedEnvironment);
+
+      const ver = fixture.debugElement.query(By.css('#ui-ver'));
+      expect(ver).not.toBeUndefined();
+      expect(ver.nativeElement.innerHTML).toBe(expectedVersion);   */
+    });
+
+    it('should display version from localhost without http call', async () => {
+
+      // Use "localhost" so that the HttpClient is NOT used.
+      locationMock.hostname = "localhost";
+      await initTestBed();
+
+      const expectedEnvironment = "local";
+      const expectedVersion = "none";
+
+      httpMock.expectNone("testing/version.json");
+
+      expect(component.client.Environment).toBe(expectedEnvironment);
+      expect(component.client.Version).toBe(expectedVersion);
+
+      // TODO
+      /*fixture.detectChanges();
+
+      const env = fixture.debugElement.query(By.css('#ui-env'));
+      expect(env.nativeElement.innerHTML).toBe(expectedEnvironment);
+
+      const ver = fixture.debugElement.query(By.css('#ui-ver'));
+      expect(ver.nativeElement.innerHTML).toBe(expectedVersion);
+
+      const banner = fixture.debugElement.query(By.css('#ui-version-banner'));
+      expect(banner).not.toBeUndefined();
+      expect(window.getComputedStyle(banner.nativeElement).display).not.toBe("none");*/
+    });
+
+    it('should hide when environment not in showInEnvironments', async () => {
+
+      // Something other than "localhost" so that the HttpClient is used.
+      locationMock.hostname = "not_localhost";
+      await initTestBed();
+
+      const expectedEnvironment = "prod";
+      const expectedVersion = "12345";
+
+      expect(component.showInEnvironments).not.toContain(expectedEnvironment);
+
+      const req = httpMock.expectOne("testing/version.json");
+      expect(req.request.method).toBe("GET");
+      const value: Ping = { PingResponse: { Environment: expectedEnvironment, Version: expectedVersion } };
+      req.flush(value);
+
+      expect(component.client.Environment).toBe(expectedEnvironment);
+      expect(component.client.Version).toBe(expectedVersion);
+      expect(component.hide).toBeTruthy();
+
+      fixture.detectChanges();
+
+      const banner = fixture.debugElement.query(By.css('#ui-version-banner'));
+      expect(banner).not.toBeUndefined();
+    });
+
   });
 
-  it('displays version from localhost', async () => {
-
-    // Use "localhost" so that the HttpClient is NOT used.
-    locationMock.hostname = "localhost";
-    await initTestBed();
-
-    const expectedEnvironment = "local";
-    const expectedVersion = "none";
-
-    httpMock.expectNone("testing/version.json");
-
-    expect(component.client.Environment).toBe(expectedEnvironment);
-    expect(component.client.Version).toBe(expectedVersion);
-
-    // TODO
-    /*fixture.detectChanges();
-
-    const env = fixture.debugElement.query(By.css('#ui-env'));
-    expect(env.nativeElement.innerHTML).toBe(expectedEnvironment);
-
-    const ver = fixture.debugElement.query(By.css('#ui-ver'));
-    expect(ver.nativeElement.innerHTML).toBe(expectedVersion);
-
-    const banner = fixture.debugElement.query(By.css('#ui-version-banner'));
-    expect(banner).not.toBeUndefined();
-    expect(window.getComputedStyle(banner.nativeElement).display).not.toBe("none");*/
-  });
-
-  it('hides from json when env no in showInEnvironments', async () => {
-
-    // Something other than "localhost" so that the HttpClient is used.
-    locationMock.hostname = "not_localhost";
-    await initTestBed();
-
-    const expectedEnvironment = "prod";
-    const expectedVersion = "12345";
-
-    expect(component.showInEnvironments).not.toContain(expectedEnvironment);
-
-    const req = httpMock.expectOne("testing/version.json");
-    expect(req.request.method).toBe("GET");
-    const value: Ping = { PingResponse: { Environment: expectedEnvironment, Version: expectedVersion } };
-    req.flush(value);
-
-    expect(component.client.Environment).toBe(expectedEnvironment);
-    expect(component.client.Version).toBe(expectedVersion);
-    expect(component.hide).toBeTruthy();
-
-    fixture.detectChanges();
-
-    const banner = fixture.debugElement.query(By.css('#ui-version-banner'));
-    expect(banner).not.toBeUndefined();
-  });
 });

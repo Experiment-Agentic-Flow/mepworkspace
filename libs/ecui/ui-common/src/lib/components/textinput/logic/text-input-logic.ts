@@ -37,8 +37,9 @@ export class TextInputLogic extends BaseInputLogic {
     this._floatingPointFormat = floatingPointFormat;
     this._valueOriginal = undefined;
 
-    if (numberFormatterParser) this._numberFormatterParser = numberFormatterParser;
-    else {
+    if (numberFormatterParser) {
+      this._numberFormatterParser = numberFormatterParser;
+    } else {
       this._numberFormatterParser = {
         formatNumber: (valueNumber: number, format: string) => FormatParse.getFormattedNumberText(valueNumber, format),
         parseNumber: (valueText: string, format: string) => FormatParse.parseFloatFromFormat(valueText, 'V12')
@@ -55,7 +56,7 @@ export class TextInputLogic extends BaseInputLogic {
   private _floatingPointFormat: string;
 
   public numberMinimumValue = -1_000_000_000_000_000; // this is the EsCon default max value, you can change after constructing the TextInputLogic
-  public numberMaximumValue = 1_000_000_000_000_000;  // this is the EsCon default min value, you can change after constructing the TextInputLogic
+  public numberMaximumValue = 1_000_000_000_000_000; // this is the EsCon default min value, you can change after constructing the TextInputLogic
 
   // if this is non zero, we will "complete" the edit for the user afte this delay in milliseconds.  If the user makes more
   // changes befor the millisecond deley, we resit the timer.  This allows the user to type out a multi character number and
@@ -96,14 +97,16 @@ export class TextInputLogic extends BaseInputLogic {
 
       // seems we need to do this too because some things are tested only in blur,
       // and the revert might because a blur caused an error originally
-      if (!this.hasError) 
+      if (!this.hasError) {
         this.validateBlur();
+      }
     }
   }
 
   commitChanges() {
-    if (!this.hasError || this.isWarning) 
+    if (!this.hasError || this.isWarning) {
       this._valueOriginal = this._value;
+    }
 
     this.userTypedSinceLastCommit = false;
   }
@@ -135,7 +138,7 @@ export class TextInputLogic extends BaseInputLogic {
 
   // this is the ngModel binding, which handles parseNumberValues differently from set/get value()
   get ngModelValue() {
-    return this.isPendingNumber ? "---" :  this._value;
+    return this.isPendingNumber ? "---" : this._value;
   }
   set ngModelValue(val: string) {
     if (val !== this._value) {
@@ -187,12 +190,13 @@ export class TextInputLogic extends BaseInputLogic {
 
   get hasValue(): boolean {
     const isText = this.logicMode === TextInputLogicMode.Text || this.logicMode === TextInputLogicMode.EmailAddress;
-    if (isText)
+    if (isText) {
       return this.value != undefined && this.value.trim().length > 0;
+    }
 
     const undefinedAllowed = this.logicMode === TextInputLogicMode.FloatingPointOrUndefined || this.logicMode === TextInputLogicMode.IntegerOrUndefined;
-      
-    return undefinedAllowed ? true :  this.value != undefined;
+
+    return undefinedAllowed ? true : this.value != undefined;
   }
 
   // get hasOptionFieldValue(): boolean {
@@ -202,11 +206,13 @@ export class TextInputLogic extends BaseInputLogic {
 
   validateKey(): boolean {
     let isValid = true;
-    if (this.validatorKey) 
+    if (this.validatorKey) {
       isValid = this.validatorKey();
-    
-    if (isValid)
+    }
+
+    if (isValid) {
       this.clearError();
+    }
 
     return isValid;
   }
@@ -217,45 +223,51 @@ export class TextInputLogic extends BaseInputLogic {
     if (this.logicMode === TextInputLogicMode.FloatingPoint) {
       const result = this._numberFormatterParser.parseNumber(this._value, this._floatingPointFormat);
       isValid = !isNaN(result);
-      if (isValid) 
+      if (isValid) {
         this._numberValue = result;
+      }
     } else if (this.logicMode === TextInputLogicMode.Integer) {
       const result = this._numberFormatterParser.parseNumber(this._value, 'N0');
       isValid = !isNaN(result);
-      if (isValid) 
+      if (isValid) {
         this._numberValue = result;
+      }
     } else if (this.logicMode === TextInputLogicMode.EmailAddress) {
       isValid = ! this._value || TextInputValidator.validateEmailAddress(this._value);
     }
-    
-    if (this.hasError) 
+
+    if (this.hasError) {
       return false;
+    }
 
     if (isValid) {
       this.clearError();
-      if (this.errorStateChanged) 
+      if (this.errorStateChanged) {
         this.errorStateChanged(false);
-    }
-    else {
+      }
+    } else {
       this.errorCode = this.logicMode === TextInputLogicMode.EmailAddress ? TextInputErrorCodes.FieldMustBeEmailAddress : TextInputErrorCodes.FieldMustBeNumeric;
-      if (this.errorStateChanged) 
+      if (this.errorStateChanged) {
         this.errorStateChanged(true);
+      }
     }
 
     const res = this.validatorBlur ? this.validatorBlur() : true;
-    
-    // DVR: I don't understand why we would clear the dirty flag here.  Especially for when 
-    // there is no blur validator.  It seems that the owner of the logic should be the one to clear the  
+
+    // DVR: I don't understand why we would clear the dirty flag here.  Especially for when
+    // there is no blur validator.  It seems that the owner of the logic should be the one to clear the
     // dirty flag if they want
-    if (res) 
+    if (res) {
       this.dirty = false;
+    }
 
     return res;
   }
 
   public get integerValue(): number {
-    if (typeof this._numberValue === 'number') 
+    if (typeof this._numberValue === 'number') {
       return Math.round(this._numberValue);
+    }
     //else if (this._numberValue == undefined && (this.logicMode == TextInputLogicMode.FloatingPointOrUndefined || this.logicMode == TextInputLogicMode.IntegerOrUndefined))
 
     return undefined;
@@ -266,10 +278,11 @@ export class TextInputLogic extends BaseInputLogic {
   }
 
   public localeChanged() {
-    if (this.logicMode === TextInputLogicMode.FloatingPoint)
+    if (this.logicMode === TextInputLogicMode.FloatingPoint) {
       this._value = this._numberFormatterParser.formatNumber(this._numberValue, this._floatingPointFormat);
-    else if (this.logicMode === TextInputLogicMode.Integer)
+    } else if (this.logicMode === TextInputLogicMode.Integer) {
       this._value = this._numberFormatterParser.formatNumber(this._numberValue, 'N0');
+    }
   }
 
   public checkNumberRangeError(numberValue: number, minimumValue: number | undefined, maximumValue: number | undefined): string {
@@ -278,14 +291,15 @@ export class TextInputLogic extends BaseInputLogic {
 
     let minMaxErrorCode = "";
 
-    if (hasMinimum && hasMaximum)
+    if (hasMinimum && hasMaximum) {
       minMaxErrorCode = numberValue < minimumValue || numberValue > maximumValue ? "fieldMustBeNumericInRange" : "";
-    else if (hasMinimum && ! hasMaximum)
+    } else if (hasMinimum && ! hasMaximum) {
       minMaxErrorCode = numberValue < minimumValue ? "fieldMustBeNumericGreaterThan" : "";
-    else if ( ! hasMinimum && hasMaximum)
+    } else if ( ! hasMinimum && hasMaximum) {
       minMaxErrorCode = numberValue > maximumValue ? "fieldMustBeNumericLessThan" : "";
+    }
 
-      return minMaxErrorCode;
+    return minMaxErrorCode;
   }
 
   // if we are handling a number, parse the text and store the number.  Show error if the text is not a number.
@@ -297,14 +311,15 @@ export class TextInputLogic extends BaseInputLogic {
     if (numberMode || numberOrUnassignedMode) {
       let result = numberOrUnassignedMode ? undefined : 0;
       let validNumber = true; // Valid for empty string
-      if (value) 
+      if (value) {
         value = value.trim();
+      }
 
       if (value) {
         result = this._numberFormatterParser.parseNumber(value, this._floatingPointFormat);
         validNumber = !isNaN(result);
       }
-  
+
       if (!validNumber && this.isFloatingPointThrowError && !dontSetErrorOnThisChange) {
         this.errorCode = TextInputErrorCodes.FieldMustBeNumeric;
       } else {
@@ -348,7 +363,7 @@ export interface NumberFormatterParser {
 // Suggested by Dan, key validation only concider accepted chars and max length, leaving others to blur one.
 export class TextInputValidator {
   static validateMinLength(logic: TextInputLogic, minLength: number) {
-    const isText = logic.logicMode === TextInputLogicMode.Text || logic.logicMode === TextInputLogicMode.EmailAddress;  
+    const isText = logic.logicMode === TextInputLogicMode.Text || logic.logicMode === TextInputLogicMode.EmailAddress;
     if (isText && logic.hasValue && logic.value.length > 0 && logic.value.length < minLength) {
       logic.errorCode = TextInputErrorCodes.FieldMustBeMoreChars;
       logic.errorArgs = { minLength: minLength };
@@ -359,7 +374,7 @@ export class TextInputValidator {
 
   // Ditto
   static validateMaxLength(logic: TextInputLogic, maxLength: number) {
-    const isText = logic.logicMode === TextInputLogicMode.Text || logic.logicMode === TextInputLogicMode.EmailAddress;  
+    const isText = logic.logicMode === TextInputLogicMode.Text || logic.logicMode === TextInputLogicMode.EmailAddress;
     if (isText && logic.hasValue && logic.value.length > maxLength) {
       logic.errorCode = TextInputErrorCodes.FieldMustBeFewerChars;
       logic.errorArgs = { maxLength: maxLength };
@@ -369,7 +384,7 @@ export class TextInputValidator {
   }
 
   static validateRequired(logic: TextInputLogic) {
-    const isText = logic.logicMode === TextInputLogicMode.Text || logic.logicMode === TextInputLogicMode.EmailAddress;  
+    const isText = logic.logicMode === TextInputLogicMode.Text || logic.logicMode === TextInputLogicMode.EmailAddress;
     if (isText && (!logic.hasValue || logic.value.trim() === '')) {
       logic.errorCode = TextInputErrorCodes.FieldIsRequired;
       return false;
@@ -382,7 +397,7 @@ export class TextInputValidator {
       logic.errorCode = TextInputErrorCodes.FieldMustBeCtrlCharFree;
       return false;
     }
-    
+
     return true;
   }
 
@@ -395,9 +410,9 @@ export class TextInputValidator {
     var input = document.createElement('input');
     input.type = "email";
     input.value = address;
-    
+
     const isValidEmailAddress = input.checkValidity();
     return isValidEmailAddress;
-  } 
+  }
 
 }

@@ -3,17 +3,17 @@ import { PaginatedRequestOptions } from './paginated-request-options';
 
 /**
  * Utility class for handling paginated API requests with concurrent page fetching.
- * 
+ *
  * This utility optimizes paginated requests by:
  * 1. Making an initial small request to check total items
  * 2. Calculating required pages based on larger page size
  * 3. Fetching multiple pages concurrently (up to concurrency limit)
  * 4. Flattening and returning all results
- * 
+ *
  * @example
  * ```typescript
  * const items$ = PaginatedRequestUtil.fetchAllPages({
- *   fetchPage: (pageNumber, pageSize) => 
+ *   fetchPage: (pageNumber, pageSize) =>
  *     this.client.get<PageResponse<Item>>(`/api/items?page=${pageNumber}&size=${pageSize}`),
  *   concurrencyLimit: 5
  * });
@@ -26,7 +26,7 @@ export class PaginatedRequestHandler {
 
   /**
    * Fetches all pages of data using concurrent requests
-   * 
+   *
    * @param config Configuration for the paginated request
    * @returns Observable that emits all items from all pages as a single array
    */
@@ -50,19 +50,19 @@ export class PaginatedRequestHandler {
         }
 
         const totalPages = Math.ceil(firstPage.totalElements / bulkPageSize);
-        
+
         // If all items fit in one page with bulk page size, fetch that single page
         if (totalPages <= 1) {
           return fetchPage(1, bulkPageSize).pipe(
             map(page => page.items || [])
           );
         }
-        
+
         // Create an array of page numbers (starting at 1)
         const pageNumbers = Array.from({ length: totalPages }, (_, i) => i + 1);
-        
+
         // Create observables for each page request
-        const pageRequestObservables = pageNumbers.map(pageNumber => 
+        const pageRequestObservables = pageNumbers.map(pageNumber =>
           fetchPage(pageNumber, bulkPageSize).pipe(
             map(page => page.items || []),
             catchError(error => {
@@ -71,7 +71,7 @@ export class PaginatedRequestHandler {
             })
           )
         );
-        
+
         // Process page requests with the specified concurrency limit
         return from(pageRequestObservables).pipe(
           mergeMap(pageObservable => pageObservable, concurrencyLimit),

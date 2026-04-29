@@ -8,30 +8,32 @@ import { BsSimpleModalComponent } from "./bs-simple-modal.component";
 
 describe(BsSimpleModalComponent.name, () => {
   let component: BsSimpleModalComponent;
-    let fixture: ComponentFixture<BsSimpleModalComponent>;
+  let fixture: ComponentFixture<BsSimpleModalComponent>;
 
-    beforeEach(async() => {
-      await TestBed.configureTestingModule({
-            imports: [RouterTestingModule, BsSimpleModalComponent, PrimaryButtonComponent],
-            providers: [
-              provideZoneChangeDetection()
-            ]
-        })
-        .compileComponents();
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [RouterTestingModule, BsSimpleModalComponent, PrimaryButtonComponent],
+      providers: [
+        provideZoneChangeDetection()
+      ]
+    }).compileComponents();
+  });
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(BsSimpleModalComponent);
+    component = fixture.componentInstance;
+    component.id = "bs-simple";
+    fixture.detectChanges();
+  });
+
+  describe('component creation', () => {
+    it('should create', () => { // COVERAGE_ONLY
+      expect(component).toBeTruthy();
     });
+  });
 
-    beforeEach(() => {
-        fixture = TestBed.createComponent(BsSimpleModalComponent);
-        component = fixture.componentInstance;
-        component.id = "bs-simple";
-        fixture.detectChanges();
-    });
-
-    it('should create', () => {
-        expect(component).toBeTruthy();
-    });
-
-    it('has required UI', () => {
+  describe('show', () => {
+    it('should have required UI when initialized', () => {
       const data = new BaseModalData();
       data.modalClass = "modal-lg";
       data.width = "560px";
@@ -50,14 +52,15 @@ describe(BsSimpleModalComponent.name, () => {
       expect(helper.mustHaveIds([component.id, `title-${component.id}`, `paragraphs-${component.id}`, `buttons-${component.id}`])).toEqual([]);
     });
 
-    it('show modal dialogue',()=>{
-        document.getElementById(`ok-${component.id}Button`).id = "id";
-        fixture.detectChanges();
-        component.show();
-        expect(document.getElementById(`ok-${component.id}Button`)).toBeNull();
+    it('should return null for the original ok button id when the button id changes before showing the modal', () => {
+      document.getElementById(`ok-${component.id}Button`).id = "id";
+      fixture.detectChanges();
+      component.show();
+      expect(document.getElementById(`ok-${component.id}Button`)).toBeNull();
     });
+  });
 
-    afterAll(() => {
-        TestBed.resetTestingModule();
-      });
+  afterAll(() => {
+    TestBed.resetTestingModule();
+  });
 });

@@ -18,8 +18,7 @@ export class CompanySetupEffects {
   startImportOnLoadLicenseSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LicenseActions.loadLicenseSuccess),
-      map(() =>
-      {
+      map(() => {
         return CompanySetupActions.importInProgress();
       }),
     )
@@ -37,27 +36,27 @@ export class CompanySetupEffects {
         }).pipe(
           map(({ costLibrary, units }) => {
             const actions = [];
-            
-            // If both imports are completed 
+
+            // If both imports are completed
             if (costLibrary === ImportStatus.COMPLETED && units === ImportStatus.COMPLETED) {
               actions.push(CompanySetupActions.importCompleted());
               return actions;
             }
 
-            // Check cost library status 
+            // Check cost library status
             if (costLibrary === ImportStatus.COMPLETED) {
               actions.push(CompanySetupActions.costLibraryImportCompleted());
             } else {
               actions.push(CompanySetupActions.pollCostLibraryStatus());
             }
-            
+
             // Check units status
             if (units === ImportStatus.COMPLETED) {
               actions.push(CompanySetupActions.unitsImportCompleted());
             } else {
               actions.push(CompanySetupActions.pollUnitsStatus());
             }
-            
+
             return actions;
           }),
           // Switch to handle multiple actions by emitting them in sequence
@@ -91,7 +90,7 @@ export class CompanySetupEffects {
           }),
           takeUntil(this.actions$.pipe(
             ofType(CompanySetupActions.costLibraryImportCompleted,
-                   CompanySetupActions.importCompleted
+              CompanySetupActions.importCompleted
             )
           )),
           catchError(_ => of(CompanySetupActions.costLibraryImportCompleted()))
@@ -116,7 +115,7 @@ export class CompanySetupEffects {
           }),
           takeUntil(this.actions$.pipe(
             ofType(CompanySetupActions.unitsImportCompleted,
-                   CompanySetupActions.importCompleted
+              CompanySetupActions.importCompleted
             )
           )),
           catchError(_ => of(CompanySetupActions.unitsImportCompleted()))
@@ -130,7 +129,7 @@ export class CompanySetupEffects {
   timeoutImport$ = createEffect(() =>
     this.actions$.pipe(
       ofType(
-        CompanySetupActions.pollCostLibraryStatus, 
+        CompanySetupActions.pollCostLibraryStatus,
         CompanySetupActions.pollUnitsStatus
       ),
       switchMap(() => {
