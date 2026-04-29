@@ -2,10 +2,9 @@
 Feature: Basic Draw Linked Length Annotation
 
 @LCStudio
-Scenario: Draw a 3 segment linked length, update style properties, add to run and lock via context menu
+Scenario: Linked Length Scenarios for LC Studio
   Given the estimator for LcSelenium has logged in
   And the tester creates a new job in LC Studio
-
   When the tester draws a linked three segment lenth annotation
   And the tester moves a point
   And the tester perform an add to run
