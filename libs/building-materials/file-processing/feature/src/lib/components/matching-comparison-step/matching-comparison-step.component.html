@@ -2,20 +2,20 @@
   <p class="comparison-summary-title">Comparison summary</p>
   <div class="matching-comparison-step-grid">
     <dx-data-grid
+      #dataGrid
       class="bm-grid file-processing-step-grid"
-      [dataSource]="gridRows()"
+      [dataSource]="dataSource"
       [height]="'calc(100vh - 240px)'"
       [repaintChangesOnly]="true"
       [showBorders]="false"
       [showColumnLines]="false"
       [showRowLines]="true"
       [columnAutoWidth]="true"
-      keyExpr="rowId"
-      [focusedRowEnabled]="true"
-      [focusedRowIndex]="selectedRowIndex() ?? -1"
+      [remoteOperations]="{ paging: true }"
       [scrolling]="{ useNative: false, showScrollbar: 'onHover' }"
       (onCellPrepared)="onCellPrepared($event)"
       (onRowClick)="onRowClick($event)"
+      (onRowPrepared)="onRowPrepared($event)"
     >
       <dxo-sorting mode="none" />
 
@@ -38,7 +38,7 @@
         }
       </div>
 
-      <dxo-paging [pageSize]="20" />
+      <dxo-paging [pageSize]="pageSize" />
       <dxo-pager [showNavigationButtons]="true" [visible]="true" />
     </dx-data-grid>
   </div>
@@ -64,7 +64,7 @@
           size="md"
           type="button"
           variant="outlined"
-          [disabled]="!canGoPrev()"
+          [disabled]="isPrevDisabled()"
           (buttonClick)="onPanelNavigate('prev')"
           ><modus-wc-icon name="arrow_back" size="xs"></modus-wc-icon>Prev</modus-wc-button
         >
@@ -74,7 +74,7 @@
           size="md"
           type="button"
           variant="outlined"
-          [disabled]="!canGoNext()"
+          [disabled]="isNextDisabled()"
           (buttonClick)="onPanelNavigate('next')"
           >Next <modus-wc-icon name="arrow_next" size="xs"></modus-wc-icon
         ></modus-wc-button>
@@ -111,8 +111,8 @@
                 ><span class="value-tag-text">{{ cell.value }}</span></span
               >
             </modus-wc-tooltip>
-            <modus-wc-icon name="arrow_next" size="xs"></modus-wc-icon>
           }
+          <modus-wc-icon name="arrow_next" size="xs" class="ml-auto"></modus-wc-icon>
         </div>
 
         <div *dxTemplate="let cell of 'afterCellTemplate'">

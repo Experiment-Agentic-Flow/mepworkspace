@@ -54,6 +54,20 @@
   ::ng-deep .dx-datagrid.dx-gridbase-container .dx-datagrid-content tr.dx-data-row {
     height: 48px;
   }
+
+  ::ng-deep .dx-datagrid .dx-datagrid-content tr.dx-data-row {
+    > td.cell-changed {
+      background-color: #ffedd5;
+    }
+
+    &.row-selected > td:not(.cell-changed) {
+      background-color: #e8f4fd;
+
+      .status-cell {
+        background-color: #e8f4fd;
+      }
+    }
+  }
 }
 
 .panel-header {
@@ -115,6 +129,7 @@ modus-wc-utility-panel {
       .modus-wc-utility-panel-body {
         padding: 0;
         margin-top: 16px;
+        height: 90%;
       }
     }
   }

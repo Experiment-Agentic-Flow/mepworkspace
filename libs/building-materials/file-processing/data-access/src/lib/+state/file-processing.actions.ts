@@ -155,7 +155,7 @@ export const confirmCalculationsFailure = createAction(
 
 export const getComparisonResults = createAction(
   '[FileProcessing Comparison Step Page] Get Comparison Results',
-  props<{ fileId: string }>()
+  props<{ fileId: string; pageNumber: number; pageSize: number; status?: string }>()
 );
 export const getComparisonResultsSuccess = createAction(
   '[FileProcessing Comparison Step Page] Get Comparison Results Success',
