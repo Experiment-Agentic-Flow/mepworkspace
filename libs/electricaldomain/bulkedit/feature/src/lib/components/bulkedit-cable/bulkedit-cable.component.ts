@@ -1648,7 +1648,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       euroClassificationDisplayName,
       earthFaultDisconnectionTimeDisplayName,
       cableNeutralSettingDisplayName,
-      groupedCablesSettingsDisplayName,
       cpcDisplayName,
       lastVerifiedDateTimeUtcDisplayName,
       isCableThermalInsulationAvailable,
