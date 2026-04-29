@@ -93,36 +93,39 @@ describe('SelectManufacturerComponent', () => {
     expect(emitSpy).toHaveBeenCalledWith(manufacturer);
   });
 
-  it('should update is filter applied state on content ready', () => {
-    const gridInstanceMock = {
-      getCombinedFilter: jest.fn().mockReturnValue(['filter']),
-    };
-    component.dataGrid = { instance: gridInstanceMock } as any;
+  it('should do nothing in resetFilters when dataGrid is not available', () => {
+    (component as any).dataGrid = undefined;
 
-    component.updateFilterAppliedState();
-
-    expect(component.isFilterApplied()).toBe(true);
+    expect(() => component.resetFilters()).not.toThrow();
+    expect((component as any).isFilterApplied()).toBe(false);
   });
 
-  it('should reset filters and update is filter applied state', () => {
-    const gridInstanceMock = {
-      clearFilter: jest.fn(),
-      getCombinedFilter: jest.fn().mockReturnValue(null),
-    };
-    component.dataGrid = { instance: gridInstanceMock } as any;
+  it('should clear filters and update state in resetFilters when dataGrid is available', () => {
+    const clearFilter = jest.fn();
+    const getCombinedFilter = jest.fn().mockReturnValue(null);
+    (component as any).dataGrid = { instance: { clearFilter, getCombinedFilter } };
 
     component.resetFilters();
 
-    expect(gridInstanceMock.clearFilter).toHaveBeenCalled();
-    expect(component.isFilterApplied()).toBe(false);
+    expect(clearFilter).toHaveBeenCalled();
+    expect((component as any).isFilterApplied()).toBe(false);
   });
 
-  it('should safely return when resetting filters without grid instance', () => {
-    component.isFilterApplied.set(true);
-    component.dataGrid = undefined as any;
+  it('should set isFilterApplied to true when a filter is active', () => {
+    const getCombinedFilter = jest.fn().mockReturnValue([['field', '=', 'value']]);
+    (component as any).dataGrid = { instance: { getCombinedFilter } };
 
-    component.resetFilters();
+    (component as any).updateFilterAppliedState();
 
-    expect(component.isFilterApplied()).toBe(true);
+    expect((component as any).isFilterApplied()).toBe(true);
+  });
+
+  it('should set isFilterApplied to false when no filter is active', () => {
+    const getCombinedFilter = jest.fn().mockReturnValue(null);
+    (component as any).dataGrid = { instance: { getCombinedFilter } };
+
+    (component as any).updateFilterAppliedState();
+
+    expect((component as any).isFilterApplied()).toBe(false);
   });
 });

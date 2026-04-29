@@ -23,7 +23,7 @@ import { DxDataGridComponent, DxDataGridModule, DxDataGridTypes } from 'devextre
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class SelectManufacturerComponent {
-  @ViewChild(DxDataGridComponent) dataGrid: DxDataGridComponent;
+  @ViewChild(DxDataGridComponent) private readonly dataGrid: DxDataGridComponent;
 
   private readonly fileGenerationFacade = inject(FileGenerationFacade);
 
@@ -37,7 +37,7 @@ export class SelectManufacturerComponent {
   readonly manufacturers = toSignal<Manufacturer[]>(this.fileGenerationFacade.manufacturers$, { initialValue: null });
   readonly loading = computed(() => !this.manufacturers());
 
-  isFilterApplied = signal<boolean>(false);
+  protected isFilterApplied = signal<boolean>(false);
 
   constructor() {
     effect(() => {
@@ -61,7 +61,7 @@ export class SelectManufacturerComponent {
     this.updateFilterAppliedState();
   }
 
-  updateFilterAppliedState(): void {
+  protected updateFilterAppliedState(): void {
     const hasFilter = Boolean(this.dataGrid?.instance?.getCombinedFilter());
     this.isFilterApplied.set(hasFilter);
   }
