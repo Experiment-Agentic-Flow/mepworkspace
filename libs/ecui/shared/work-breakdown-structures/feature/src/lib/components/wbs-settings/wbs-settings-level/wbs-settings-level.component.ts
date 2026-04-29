@@ -68,7 +68,7 @@ export class WbsSettingsLevelComponent {
         if (hl && !hl.nameLogic.hasError) {
           if (hls.filter(hl => hl.nameLogic.hasError).length < hls.length - 1) {
             hl.nameLogic.errorCode = 'wbsHierarchyLevelAlreadyExists';
-            this.hasError.emit(true);            
+            this.hasError.emit(true);
           }
         } else {
           if (hls.filter(hl => hl.nameLogic.hasError).length === hls.length) {
@@ -90,24 +90,24 @@ export class WbsSettingsLevelComponent {
   }
 
   hierarchyLevelNameChanged() {
-      if (!this.hierarchyLevel.nameLogic.hasValue) {
-        this.hierarchyLevel.nameLogic.setValueDirect(this.translation.translate<string>('wbs.settingLevel.settingLevelValue', { value: this.hierarchyLevel.levelNumber}));
-        this.validateHierarchyLevelBlur();
+    if (!this.hierarchyLevel.nameLogic.hasValue) {
+      this.hierarchyLevel.nameLogic.setValueDirect(this.translation.translate<string>('wbs.settingLevel.settingLevelValue', { value: this.hierarchyLevel.levelNumber}));
+      this.validateHierarchyLevelBlur();
 
-        if (this.hierarchyLevel.nameLogic.hasError) {
-          if (this.textInput && this.textInput.input) {
-            const element = this.textInput.input.nativeElement;
-            if (element) {
-              element.focus();
-            }
+      if (this.hierarchyLevel.nameLogic.hasError) {
+        if (this.textInput && this.textInput.input) {
+          const element = this.textInput.input.nativeElement;
+          if (element) {
+            element.focus();
           }
         }
       }
+    }
 
-      this.saveHierarchy.emit();
+    this.saveHierarchy.emit();
   }
 
-  onFocus(event: TextInputComponent){
-    this.hasError.emit(event.textInput.hasError? true: false);
+  onFocus(event: TextInputComponent) {
+    this.hasError.emit(event.textInput.hasError ? true : false);
   }
 }

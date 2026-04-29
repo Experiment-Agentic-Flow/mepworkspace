@@ -14,7 +14,7 @@ import { GridOptions, RowHeight } from '@hcworkspace/ecui/ui-common-model';
 })
 export class GridOptionsPopupComponent implements OnDestroy {
   private _gridOptions: GridOptions = new GridOptions();
-  @Input() 
+  @Input()
   set gridOptions(options: GridOptions) {
     this._gridOptions = {
       ...options
@@ -63,12 +63,13 @@ export class GridOptionsPopupComponent implements OnDestroy {
   }
 
   changeRowHeight(height: string) {
-    if (height === this.rowHeightThinEnum)
+    if (height === this.rowHeightThinEnum) {
       this.gridOptions.rowHeight = RowHeight.thin;
-    else if (height === this.rowHeightMediumEnum)
+    } else if (height === this.rowHeightMediumEnum) {
       this.gridOptions.rowHeight = RowHeight.medium;
-    else if (height === this.rowHeightTallEnum)
+    } else if (height === this.rowHeightTallEnum) {
       this.gridOptions.rowHeight = RowHeight.tall;
+    }
   }
 
   onOk() {

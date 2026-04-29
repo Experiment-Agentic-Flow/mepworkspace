@@ -22,6 +22,7 @@ describe('projectsQuery', () => {
         },
       },
     ],
+    latestProjectColor: '#2E7D32',
     selectedProject: {
       id: '2',
       name: 'Selected Project',
@@ -41,6 +42,10 @@ describe('projectsQuery', () => {
 
   it('should select projects list', () => {
     expect(projectsQuery.getProjects.projector(mockState)).toEqual(mockState.projects);
+  });
+
+  it('should select latest project color', () => {
+    expect(projectsQuery.getLatestProjectColor.projector(mockState)).toBe('#2E7D32');
   });
 
   it('should select total project count', () => {

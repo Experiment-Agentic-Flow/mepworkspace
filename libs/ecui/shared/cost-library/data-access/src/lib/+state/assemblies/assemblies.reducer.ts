@@ -177,7 +177,7 @@ const assembliesReducer = createReducer(
     return {
       ...state,
       downloadImageError: action.error
-      
+
     }
   }),
   on(AssembliesActions.clearAssemblyError, state => {

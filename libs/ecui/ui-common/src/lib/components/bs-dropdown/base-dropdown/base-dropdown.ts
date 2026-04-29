@@ -12,11 +12,12 @@ export class BsBaseItem {
   icon: string;
   isSvgIcon: boolean = false;
   childList: BsBaseItem[];
-  
+
   constructor(text: string, key?: string) {
     this.text = text;
-    if (key != undefined)
+    if (key != undefined) {
       this.key = key;
+    }
   }
 
   static sourceToItems(
@@ -96,7 +97,7 @@ export class HierarchicalItem extends BsBaseItem {
       if (!textPath || !keyPath) {
         throw 'textPath and keyPath are required';
       }
-      
+
       if (!FieldUtils.hasOwnPropertyOrGetter(first, textPath) || ! FieldUtils.hasOwnPropertyOrGetter(first, keyPath)) {
         throw `Properties or getters were not found for ${textPath} and ${keyPath}`;
       }
@@ -145,15 +146,15 @@ export class HierarchicalItem extends BsBaseItem {
     bbi.disabled = disabled;
     bbi.childList = hierarchy
       ? HierarchicalItem.sourceToHierachichalItems(
-          hierarchy,
-          (text: string) => new HierarchicalItem(text),
-          hierarchyTextPath,
-          hierarchyKeyPath,
-          hierarchySeparatorChar,
-          bbi.key
-        )
+        hierarchy,
+        (text: string) => new HierarchicalItem(text),
+        hierarchyTextPath,
+        hierarchyKeyPath,
+        hierarchySeparatorChar,
+        bbi.key
+      )
       : undefined;
-    
+
     return bbi;
   }
 }
@@ -235,11 +236,11 @@ export class BaseDropdown {
   }
 
   onInputKeyDown(event: KeyboardEvent) {
-    if(event.key === KeyboardEventKey.Escape) {
-        const dropdown = document.getElementById(this.id + "List");
-        if (dropdown && !dropdown.classList.contains('show')) {
-            event.stopPropagation();
-        }
+    if (event.key === KeyboardEventKey.Escape) {
+      const dropdown = document.getElementById(this.id + "List");
+      if (dropdown && !dropdown.classList.contains('show')) {
+        event.stopPropagation();
+      }
     }
   }
 

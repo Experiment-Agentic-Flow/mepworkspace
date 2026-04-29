@@ -336,7 +336,7 @@ export class ProjectsFilterPanelContentComponent {
       this.createDefinition({
         id: 'status',
         titleKey: 'projects.sidebar.status',
-        getSelectedValues: () => this.getSingleSelectedValues('status', filterState?.selectedStatus),
+        getSelectedValues: () => this.getMultiSelectedValues('status', filterState?.selectedStatus),
         getOptions: (projects) => this.buildStatusOptions(projects),
         collapseOnSelect: false,
       }),
@@ -443,7 +443,7 @@ export class ProjectsFilterPanelContentComponent {
 
   private getSectionMode(sectionId: string): 'single' | 'multi' {
     if (sectionId === 'status') {
-      return 'single';
+      return 'multi';
     }
 
     const picklist = PICKLIST_SECTION_CONFIG.find((section) => section.id === sectionId);

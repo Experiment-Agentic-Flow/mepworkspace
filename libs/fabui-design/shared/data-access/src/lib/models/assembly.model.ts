@@ -163,6 +163,7 @@ export interface IFabItem {
   isTagged?: true | false | 'some';
   tagHangers?: boolean;
   fabDataAssembly?: FabDataAssembly;
+  materials?: string[];
 
   // Work package-specific data
   workPackageColor?: string; // Display color for work package colorization
@@ -259,6 +260,12 @@ export interface WorkPackageCreateRequest {
   endDate?: Date;
   color?: string;
   description?: string;
+  status?: string;
+  tags?: string[];
+  workshopSlug?: string;
+  workAreaSlug?: string;
+  vdcDueDate?: Date | string;
+  fabricationStartDate?: Date | string;
 }
 
 /**
@@ -326,6 +333,9 @@ export const ASSEMBLY_COLORS: string[] = [
   '#D35400', // 29  Pumpkin          ← WP-002
   '#2C3E8C', // 30  Midnight Blue    ← WP-001
 ];
+
+/** Neutral secondary tone for loose (non-assembly) parts in WP Focus assembly coloring — Modus gray-6 */
+export const LOOSE_COMPONENTS_COLOR = '#90939F';
 
 /**
  * Status colors for visual workflow indication

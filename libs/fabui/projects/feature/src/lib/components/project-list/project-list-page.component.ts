@@ -21,6 +21,12 @@ import {
 } from '@hcworkspace/fabui/projects/model';
 import { ProjectsService } from '@hcworkspace/fabui/projects/data-access';
 
+import { WebStorageService } from '@hcworkspace/fabui/shared/web-storage/data-access';
+import {
+  PROJECT_LIST_FILTER_CONTEXT,
+  ProjectListFilterState,
+} from '@hcworkspace/fabui/projects/data-access';
+
 @Component({
   selector: 'fabui-project-list-page',
   standalone: true,
@@ -50,6 +56,8 @@ export class ProjectListPageComponent {
   private readonly projectsService = inject(ProjectsService);
   private readonly syncingFromUrl = signal(false);
   private readonly filterProjectsLoadId = signal(0);
+
+  private readonly webStorage = inject(WebStorageService);
 
   readonly viewMode = signal<'grid' | 'list' | 'table'>('grid');
   readonly searchTerm = signal('');
@@ -101,15 +109,17 @@ export class ProjectListPageComponent {
 
   constructor() {
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
+      const storedState = this.webStorage.get(PROJECT_LIST_FILTER_CONTEXT);
       this.syncingFromUrl.set(true);
 
       const viewMode = params.get('view');
-      const searchTerm = params.get('q') ?? '';
+      const rawSearchTerm = params.get('q');
+      const searchTerm = rawSearchTerm ?? storedState?.searchTerm ?? '';
       const searchFields = params.get('fields');
       const sortField = params.get('sort');
       const sortOrder = params.get('order');
 
-      const nextViewMode = this.isViewMode(viewMode) ? viewMode : 'grid';
+      const nextViewMode = this.isViewMode(viewMode) ? viewMode : (storedState?.viewMode ?? 'grid');
       if (this.viewMode() !== nextViewMode) {
         this.viewMode.set(nextViewMode);
       }
@@ -118,7 +128,8 @@ export class ProjectListPageComponent {
         this.searchTerm.set(searchTerm);
       }
 
-      const tags = this.parseSearchTags(params.get('tags'));
+      const rawTags = params.get('tags');
+      const tags = rawTags !== null ? this.parseSearchTags(rawTags) : (storedState?.searchTags ?? []);
       if (!this.arraysEqual(this.searchTags(), tags)) {
         this.searchTags.set(tags);
       }
@@ -130,17 +141,19 @@ export class ProjectListPageComponent {
         this.debouncedSearchTerm.set(searchTerm);
       }
 
-      const nextSearchFields = this.parseSearchFields(searchFields);
+      const nextSearchFields = searchFields !== null
+        ? this.parseSearchFields(searchFields)
+        : (storedState?.searchFields ?? [...this.defaultSearchFields]);
       if (!this.arraysEqual(this.searchFields(), nextSearchFields)) {
         this.searchFields.set(nextSearchFields);
       }
 
-      const nextSortField = this.isSortField(sortField) ? sortField : 'name';
+      const nextSortField = this.isSortField(sortField) ? sortField : (storedState?.sortField ?? 'name');
       if (this.sortField() !== nextSortField) {
         this.sortField.set(nextSortField);
       }
 
-      const nextSortOrder = this.isSortOrder(sortOrder) ? sortOrder : 'asc';
+      const nextSortOrder = this.isSortOrder(sortOrder) ? sortOrder : (storedState?.sortOrder ?? 'asc');
       if (this.sortOrder() !== nextSortOrder) {
         this.sortOrder.set(nextSortOrder);
       }
@@ -194,6 +207,21 @@ export class ProjectListPageComponent {
     const tags = this.normalizeSearchTags(this.debouncedSearchTags());
     const fields = this.searchFields();
     this.loadFilterPanelProjects(term, tags, fields);
+
+    effect(() => {
+      if (this.syncingFromUrl()) {
+        return;
+      }
+
+      this.webStorage.set(PROJECT_LIST_FILTER_CONTEXT, {
+        viewMode: this.viewMode(),
+        searchTerm: this.searchTerm(),
+        searchTags: this.searchTags(),
+        searchFields: this.searchFields(),
+        sortField: this.sortField(),
+        sortOrder: this.sortOrder(),
+      });
+    });
 
     effect(() => {
       if (this.syncingFromUrl()) {

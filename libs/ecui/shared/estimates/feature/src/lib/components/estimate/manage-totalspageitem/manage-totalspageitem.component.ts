@@ -73,14 +73,14 @@ export class TotalsPageEditItem {
     this.setupCostTypeDisplay(costTypes);
   }
 
-  public get name(): string { 
-    return this.totalsPageItem.name;  
+  public get name(): string {
+    return this.totalsPageItem.name;
   }
 
-  public set name(value: string) { 
-    this.totalsPageItem.name = value; 
+  public set name(value: string) {
+    this.totalsPageItem.name = value;
   }
-  
+
   public get order(): number {
     return this.totalsPageItem.order;
   }
@@ -192,7 +192,7 @@ export class ManageTotalsPageItemComponent implements AfterViewInit, OnDestroy, 
   deleteOrDeactivate: string;
   selectedIndex: number;
   focusHelper = new FocusHelper();
-  public activateColumnFieldName  = FieldPath.nameof<TotalsPageEditItem>('activeColumnDisplay');
+  public activateColumnFieldName = FieldPath.nameof<TotalsPageEditItem>('activeColumnDisplay');
 
   @ViewChild('totalsPageConfirmModal') totalsPageConfirmModal: BsConfirmModalComponent;
   @Input() filterValuesProvider = new ValuesProvider();
@@ -205,7 +205,9 @@ export class ManageTotalsPageItemComponent implements AfterViewInit, OnDestroy, 
   }
 
   @Input() set isVisible(visible: boolean) {
-    if (visible) this.setBreadcrumbs();
+    if (visible) {
+      this.setBreadcrumbs();
+    }
   }
 
   private _undoRedoStack: UndoRedoStack;
@@ -278,7 +280,7 @@ export class ManageTotalsPageItemComponent implements AfterViewInit, OnDestroy, 
 
   undoRedoToolbarHelper: UndoRedoToolbarHelper;
   protected ButtonTypes = ButtonTypes;
-  
+
   constructor(
     private translation: TranslocoService,
     private readonly _snackbarService: SnackbarService,
@@ -348,7 +350,7 @@ export class ManageTotalsPageItemComponent implements AfterViewInit, OnDestroy, 
     } else if (event === 'spacer') {
       type = TotalsPageItemType.Spacer;
     }
-    
+
     const totalsPageItem = this.createTotalsPageEditItem(type, order);
     this.addTotalsPageEditItem(totalsPageItem);
   }
@@ -362,7 +364,7 @@ export class ManageTotalsPageItemComponent implements AfterViewInit, OnDestroy, 
     const previousItem = this.totalsPageItemList[index - 1];
 
     if (currentItem && previousItem && currentItem.totalsPageItem.isGrandTotal) {
-      return previousItem.totalsPageItem.order + 1; 
+      return previousItem.totalsPageItem.order + 1;
     }
 
     const diff = currentItem && previousItem ? currentItem.totalsPageItem.order - previousItem.totalsPageItem.order : 0;
@@ -412,7 +414,9 @@ export class ManageTotalsPageItemComponent implements AfterViewInit, OnDestroy, 
     const info = { hideToggle: false, disableToggle: false, toggleIsOn: false };
     const tpi = item.totalsPageItem;
 
-    if (tpi.active) info.toggleIsOn = true;
+    if (tpi.active) {
+      info.toggleIsOn = true;
+    }
 
     if (tpi.isNetCosts) {
       info.hideToggle = true;
@@ -708,9 +712,12 @@ export class ManageTotalsPageItemComponent implements AfterViewInit, OnDestroy, 
     const totalsPageEditItem = this.totalsPageItemList.find((item) => item.totalsPageItem.id === event.id);
     if (totalsPageEditItem) {
       totalsPageEditItem.totalsPageItem[event.fieldName] = event.newValue;
-      if (event.fieldName === 'calcType')
+      if (event.fieldName === 'calcType') {
         totalsPageEditItem.typeDisplay = this.getTypeDisplay(totalsPageEditItem.totalsPageItem);
-      if (event.fieldName === 'restrictToCostTypes') totalsPageEditItem.setupCostTypeDisplay(this.costTypes);
+      }
+      if (event.fieldName === 'restrictToCostTypes') {
+        totalsPageEditItem.setupCostTypeDisplay(this.costTypes);
+      }
 
       this.totalsPageItem.totalsPageItem[event.fieldName] = event.newValue;
       this.fieldChanged.emit(event);
@@ -799,7 +806,9 @@ export class ManageTotalsPageItemComponent implements AfterViewInit, OnDestroy, 
 
   breadcrumbClicked(event: { action: BreadcrumbAction }) {
     if (event.action === BreadcrumbAction.ToEstimate) {
-      if (this.panelVisible) this.panelVisible.emit(false);
+      if (this.panelVisible) {
+        this.panelVisible.emit(false);
+      }
     }
     this.loadFromTotalsPageItems();
   }
@@ -807,22 +816,33 @@ export class ManageTotalsPageItemComponent implements AfterViewInit, OnDestroy, 
   public getTypeDisplay(totalsPageItem: TotalsPageItem): string {
     let text = '';
     const key = this.getTypeDisplayKey(totalsPageItem);
-    if (key) text = this.translate(key);
+    if (key) {
+      text = this.translate(key);
+    }
 
     return text;
   }
 
   public getTypeDisplayKey(totalsPageItem: TotalsPageItem): string {
     let text = '';
-    if (totalsPageItem.isNetCosts) text = 'typeLabels.netCosts';
-    else if (totalsPageItem.isGrandTotal) text = 'typeLabels.grandTotal';
-    else if (totalsPageItem.isSubtotal) text = 'typeLabels.subtotal';
-    else if (totalsPageItem.isSpacer) text = 'typeLabels.spacer';
-    else if (totalsPageItem.isMarkup) {
-      if (totalsPageItem.isPercentMarkup) text = 'typeLabels.percent';
-      else if (totalsPageItem.isPerHourMarkup) text = 'typeLabels.perHour';
-      else if (totalsPageItem.isMarginPercentMarkup) text = 'typeLabels.margin';
-      else if (totalsPageItem.isLumpSumMarkup) text = 'typeLabels.lumpSum';
+    if (totalsPageItem.isNetCosts) {
+      text = 'typeLabels.netCosts';
+    } else if (totalsPageItem.isGrandTotal) {
+      text = 'typeLabels.grandTotal';
+    } else if (totalsPageItem.isSubtotal) {
+      text = 'typeLabels.subtotal';
+    } else if (totalsPageItem.isSpacer) {
+      text = 'typeLabels.spacer';
+    } else if (totalsPageItem.isMarkup) {
+      if (totalsPageItem.isPercentMarkup) {
+        text = 'typeLabels.percent';
+      } else if (totalsPageItem.isPerHourMarkup) {
+        text = 'typeLabels.perHour';
+      } else if (totalsPageItem.isMarginPercentMarkup) {
+        text = 'typeLabels.margin';
+      } else if (totalsPageItem.isLumpSumMarkup) {
+        text = 'typeLabels.lumpSum';
+      }
     }
 
     return text;

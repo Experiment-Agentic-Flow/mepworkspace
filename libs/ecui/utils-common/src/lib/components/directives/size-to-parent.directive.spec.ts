@@ -7,50 +7,56 @@ export class MockElementRef extends ElementRef {
 
 // TODO: figure out why get error: Can't resolve all parameters for ElementRef
 describe(SizeToParentDirective.name, () => {
-  it('ngAfterViewInit and ngDoCheck', () => {
-    const str = {
-      nativeElement: {},
-      style: { width: '', minWidth: '' },
-      readOnly: false,
-      offsetLeft: '',
-      offsetHeight: '20',
-      offsetWidth: '10',
-      focus: false
-    };
-    const eleRef = new ElementRef(str);
-    const he = ({ offsetHeight: '20', offsetWidth: '10' } as unknown) as HTMLElement;
-    const renderer2 = ({ parentNode: () => he, setStyle: () => null } as unknown) as Renderer2;
-    let subject = new SizeToParentDirective(renderer2, eleRef);
-    subject.ngAfterViewInit();
 
-    subject.ngDoCheck();
+  describe('ngAfterViewInit', () => {
+    it('should set the initial size and update the tracked size when the parent changes', () => {
+      const str = {
+        nativeElement: {},
+        style: { width: '', minWidth: '' },
+        readOnly: false,
+        offsetLeft: '',
+        offsetHeight: '20',
+        offsetWidth: '10',
+        focus: false
+      };
+      const eleRef = new ElementRef(str);
+      const he: any = { offsetHeight: '20', offsetWidth: '10' };
+      const renderer2: any = { parentNode: () => he, setStyle: () => null };
+      let subject = new SizeToParentDirective(renderer2, eleRef);
+      subject.ngAfterViewInit();
 
-    expect(subject._lastHeight).toBe(he.offsetHeight);
-    expect(subject._lastWidth).toBe(he.offsetWidth);
+      subject.ngDoCheck();
 
-    const ele = ({ offsetHeight: '10', offsetWidth: '20' } as unknown) as HTMLElement;
-    const renderer = ({ parentNode: () => ele, setStyle: () => null } as unknown) as Renderer2;
-    subject = new SizeToParentDirective(renderer, eleRef);
-    subject.ngAfterViewInit();
+      expect(subject._lastHeight).toBe(he.offsetHeight);
+      expect(subject._lastWidth).toBe(he.offsetWidth);
 
-    subject._lastHeight = 15;
-    subject._lastWidth = 25;
+      const ele: any = { offsetHeight: '10', offsetWidth: '20' };
+      const renderer: any = { parentNode: () => ele, setStyle: () => null };
+      subject = new SizeToParentDirective(renderer, eleRef);
+      subject.ngAfterViewInit();
 
-    subject.ngDoCheck();
+      subject._lastHeight = 15;
+      subject._lastWidth = 25;
 
-    expect(subject._lastHeight).toBe(ele.offsetHeight);
-    expect(subject._lastWidth).toBe(ele.offsetWidth);
+      subject.ngDoCheck();
+
+      expect(subject._lastHeight).toBe(ele.offsetHeight);
+      expect(subject._lastWidth).toBe(ele.offsetWidth);
+    });
   });
 
-  it('Else part for ngDoCheck', () => {
-    const eleRef = new ElementRef(undefined);
-    const he = ({ offsetHeight: '20', offsetWidth: '10' } as unknown) as HTMLElement;
-    const renderer2 = ({ parentNode: () => he, setStyle: () => null } as unknown) as Renderer2;
-    const subject = new SizeToParentDirective(renderer2, eleRef);
+  describe('ngDoCheck', () => {
+    it('should return early when the parent is unavailable', () => {
+      const eleRef = new ElementRef(undefined);
+      const he: any = { offsetHeight: '20', offsetWidth: '10' };
+      const renderer2: any = { parentNode: () => he, setStyle: () => null };
+      const subject = new SizeToParentDirective(renderer2, eleRef);
 
-    subject.ngDoCheck();
+      subject.ngDoCheck();
 
-    expect(subject._lastHeight).toBeUndefined();
-    expect(subject._lastWidth).toBeUndefined();
+      expect(subject._lastHeight).toBeUndefined();
+      expect(subject._lastWidth).toBeUndefined();
+    });
   });
+
 });

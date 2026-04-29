@@ -16,6 +16,12 @@ export interface FocusNavigationContext {
   trimbleConnectProjectId: string;
   models: { modelId: string; modelName: string }[];
 
+  /**
+   * Snapshot of all models that were loaded on the viewer when opening Focus (including reference overlays).
+   * Used by the Focus page BOM panel for Westminster/Corsa schedule resolution; 3D load uses `models` only.
+   */
+  bomScheduleModels?: { modelId: string; modelName: string }[];
+
   // Assembly focus fields
   assemblyId?: string;
   assemblyName?: string;

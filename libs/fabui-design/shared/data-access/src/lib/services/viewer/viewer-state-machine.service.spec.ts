@@ -3,16 +3,21 @@ import { ViewerStateMachineService } from './viewer-state-machine.service';
 import { ViewerState, VIEWER_STATE_CONFIGS } from '../../models/viewer-state.model';
 import { IFabItem } from '../../models/assembly.model';
 
+const VIEWER_MODE_OVERRIDES_STORAGE_KEY = 'fabui-viewer-mode-overrides-v1';
+
 describe('ViewerStateMachineService', () => {
   let service: ViewerStateMachineService;
 
   beforeEach(() => {
+    localStorage.removeItem(VIEWER_MODE_OVERRIDES_STORAGE_KEY);
+    TestBed.resetTestingModule();
     TestBed.configureTestingModule({});
     service = TestBed.inject(ViewerStateMachineService);
   });
 
   afterEach(() => {
     service.reset();
+    localStorage.removeItem(VIEWER_MODE_OVERRIDES_STORAGE_KEY);
   });
 
   // ============================================

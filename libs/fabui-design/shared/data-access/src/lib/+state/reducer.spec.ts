@@ -171,7 +171,13 @@ describe('DataAccessReducer', () => {
         ...initialState,
         loading: true,
       };
-      const action = DataAccessActions.getProjectsSuccess({ projects: mockProjects });
+      const action = DataAccessActions.getProjectsSuccess({
+        response: {
+          data: mockProjects,
+          pagination: { pageIndex: 0, pageSize: 100, totalItems: mockProjects.length, totalPages: 1, hasPrevious: false, hasNext: false },
+          meta: { totalActiveProjects: 1, totalAvgCompletion: 50 },
+        },
+      });
       const result = dataAccessReducer(loadingState, action);
 
       expect(result.projects).toEqual(mockProjects);
@@ -403,7 +409,13 @@ describe('DataAccessReducer', () => {
 
   describe('state immutability', () => {
     it('should not mutate the previous state', () => {
-      const action = DataAccessActions.getProjectsSuccess({ projects: mockProjects });
+      const action = DataAccessActions.getProjectsSuccess({
+        response: {
+          data: mockProjects,
+          pagination: { pageIndex: 0, pageSize: 100, totalItems: mockProjects.length, totalPages: 1, hasPrevious: false, hasNext: false },
+          meta: { totalActiveProjects: 1, totalAvgCompletion: 50 },
+        },
+      });
       const result = dataAccessReducer(initialState, action);
 
       expect(result).not.toBe(initialState);

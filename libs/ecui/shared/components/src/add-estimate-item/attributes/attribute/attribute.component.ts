@@ -29,22 +29,24 @@ export class AttributeComponent implements OnInit, OnDestroy {
   @Output() collapseAttributeEvent = new EventEmitter();
 
   private _selectedTakeoffItem: AddEstimateTakeoffItem[] = [];
-  
+
   @Input() isTextFieldFocus : boolean = false;
   @Input("selectedTakeoffItems") set set_selectedTakeoffItems(items: AddEstimateTakeoffItem[]) {
     this.setSelectedTakeoffItems(items);
-  }  
+  }
 
   codeAndNameText(code: string, name: string): string {
-    if ( ! code)
+    if ( ! code) {
       return name;
+    }
 
-    if ( ! name)
+    if ( ! name) {
       return code;
+    }
 
     return code + " " + name;
   }
-    
+
   setSelectedTakeoffItems(items: AddEstimateTakeoffItem[]) {
     this._selectedTakeoffItem = [];
     if (items) {
@@ -88,9 +90,10 @@ export class AttributeComponent implements OnInit, OnDestroy {
                 breadcrumb.level = level;
                 breadcrumb.wbsItem = wbs;
                 breadcrumb.text = '';
-                if (breadcrumb.level) 
+                if (breadcrumb.level) {
                   breadcrumb.text += ' > ';
-                  
+                }
+
                 breadcrumb.text += this.codeAndNameText(wbs.code, wbs.name);
                 this.breadcrumbs[level] = breadcrumb;
               }
@@ -119,26 +122,28 @@ export class AttributeComponent implements OnInit, OnDestroy {
     this.wbsLoadSave.wbsHierarchyUpdated$.pipe(takeUntilDestroyed()).subscribe(update => {
       if (update) {
         const patchName = update.patch.getReplacePatchItemByFieldName(FieldPath.nameof<WbsHierarchy>("name"));
-        if (patchName)
+        if (patchName) {
           this.wbsTypeOrHierachyNamedChanged(update.wbsHierarchy.id, patchName.value);
-    }
-      });
+        }
+      }
+    });
 
     this.wbsLoadSave.wbsTypeUpdated$.pipe(takeUntilDestroyed()).subscribe(update => {
       if (update) {
         const patchName = update.patch.getReplacePatchItemByFieldName(FieldPath.nameof<WbsType>("name"));
-        if (patchName)
+        if (patchName) {
           this.wbsTypeOrHierachyNamedChanged(update.wbsType.id, patchName.value);
+        }
       }
-      });
+    });
 
     this.wbsLoadSave.wbsItemUpdated$.pipe(takeUntilDestroyed()).subscribe(update => {
       if (update) {
         this.wbsItemUpdated(update);
-    }
+      }
     });
   }
-  
+
   wbsItemUpdated(update: {wbsItem: WbsItem, patch: JsonPatch}) {
     if (this.attribute.wbsHierarchy.id === update.wbsItem.wbsType.wbsHierarchy.id) {
       const wbsItem = this.attribute.wbsItemsList.find(wi => wi.id === update.wbsItem.id);
@@ -148,33 +153,36 @@ export class AttributeComponent implements OnInit, OnDestroy {
 
         update.patch.items.forEach(patchItem => FieldUtils.applyJsonPatch(wbsItem, patchItem));
 
-        if (patchName || patchCode)
+        if (patchName || patchCode) {
           this.wbsItemNameOrCodeChanged(wbsItem);
         }
       }
-    }    
+    }
+  }
 
   wbsTypeOrHierachyNamedChanged(wbsTypeId: string, newWbsName: string) {
     let wbsTypeOrHierarchy: {id: string, name: string};
-    if (this.attribute.wbsHierarchy.id === wbsTypeId)
+    if (this.attribute.wbsHierarchy.id === wbsTypeId) {
       wbsTypeOrHierarchy = this.attribute.wbsHierarchy;
-    else
+    } else {
       wbsTypeOrHierarchy = this.attribute.wbsHierarchy.wbsTypes.find(wt => wt.id === wbsTypeId);
-
-    if (wbsTypeOrHierarchy) {
-          wbsTypeOrHierarchy.name = newWbsName;
-      }
     }
 
+    if (wbsTypeOrHierarchy) {
+      wbsTypeOrHierarchy.name = newWbsName;
+    }
+  }
+
   wbsItemNameOrCodeChanged(wbsItem: WbsItem) {
-              this.breadcrumbs.forEach(breadcrumb => {
-                  breadcrumb.text = '';
-                  if (breadcrumb.level) 
-                    breadcrumb.text += ' > ';
-                    
-                  breadcrumb.text += this.codeAndNameText(breadcrumb.wbsItem.code, breadcrumb.wbsItem.name);
-              });
-            }
+    this.breadcrumbs.forEach(breadcrumb => {
+      breadcrumb.text = '';
+      if (breadcrumb.level) {
+        breadcrumb.text += ' > ';
+      }
+
+      breadcrumb.text += this.codeAndNameText(breadcrumb.wbsItem.code, breadcrumb.wbsItem.name);
+    });
+  }
 
   ngOnInit() {
   }
@@ -188,8 +196,9 @@ export class AttributeComponent implements OnInit, OnDestroy {
     //display the assigned wbs
     if (!this.attribute.expanded && this.attribute.drilledWbsItems.length === this.attribute.wbsHierarchy.wbsTypes.length) {
       title += ': ';
-      if (this.attribute.wbsHierarchy.wbsTypes.length > 1) 
+      if (this.attribute.wbsHierarchy.wbsTypes.length > 1) {
         title += '> ';
+      }
 
       title += this.codeAndNameText(this.attribute.drilledWbsItems.last().code, this.attribute.drilledWbsItems.last().name);
     }
@@ -239,8 +248,9 @@ export class AttributeComponent implements OnInit, OnDestroy {
       if (this.attribute.expanded) {
         window.setTimeout(() => {
           const filterTextInput = document.getElementById(this.attribute.wbsHierarchy.name + 'FilterText');
-          if (filterTextInput && filterTextInput.focus) 
+          if (filterTextInput && filterTextInput.focus) {
             filterTextInput.focus();
+          }
         }, 5);
       }
     }
@@ -274,8 +284,9 @@ export class AttributeComponent implements OnInit, OnDestroy {
     const indexOfType = Math.min(this.attribute.drilledWbsItems.length, this.attribute.wbsHierarchy.wbsTypes.length - 1);
     const wbsType = this.attribute.wbsHierarchy.wbsTypes[indexOfType];
     let indexOfParent = this.attribute.drilledWbsItems.length ? this.attribute.drilledWbsItems.length - 1 : -1;
-    if (indexOfParent === this.attribute.wbsHierarchy.wbsTypes.length - 1)
+    if (indexOfParent === this.attribute.wbsHierarchy.wbsTypes.length - 1) {
       indexOfParent = this.attribute.wbsHierarchy.wbsTypes.length - 2;
+    }
     const parentWbs = indexOfParent >= 0 ? this.attribute.drilledWbsItems[indexOfParent] : null;
 
     this.attribute.wbsItemsList = this.allWbsItems
@@ -358,7 +369,9 @@ export class AttributeComponent implements OnInit, OnDestroy {
       if (index === 0) {
         window.setTimeout(() => {
           const filterTextInput = document.getElementById(this.attribute.wbsHierarchy.name + 'FilterText');
-          if (filterTextInput && filterTextInput.focus) filterTextInput.focus();
+          if (filterTextInput && filterTextInput.focus) {
+            filterTextInput.focus();
+          }
         }, 200);
       } else if (index > 0) {
         event.preventDefault();
@@ -396,8 +409,9 @@ export class AttributeComponent implements OnInit, OnDestroy {
 
   clickWbs(index: number) {
     const filterTextInput = document.getElementById(this.attribute.wbsHierarchy.name + 'FilterText');
-    if (filterTextInput && filterTextInput.focus) 
+    if (filterTextInput && filterTextInput.focus) {
       filterTextInput.focus();
+    }
 
     if (index === 0) {
       //unassign this attribute from the selected Takeoff item
@@ -429,7 +443,7 @@ export class AttributeComponent implements OnInit, OnDestroy {
         for (let i = 0; i < this._selectedTakeoffItem.length; i++) {
           this._selectedTakeoffItem[i].workBreakDownIds[this.attribute.wbsHierarchy.wbsTypes.last().code] = wbs.id;
 
-          if( this._selectedTakeoffItem[i].isAssembly) {
+          if ( this._selectedTakeoffItem[i].isAssembly) {
             this._selectedTakeoffItem[i].assemblyMembersResolved.forEach( member =>{
               member.workBreakDownIds[this.attribute.wbsHierarchy.wbsTypes.last().code] = wbs.id;
             })
@@ -459,7 +473,7 @@ export class AttributeComponent implements OnInit, OnDestroy {
           for (let i = 0; i < this._selectedTakeoffItem.length; i++) {
             this._selectedTakeoffItem[i].workBreakDownIds[this.attribute.wbsHierarchy.wbsTypes.last().code] = wbs.id;
             // MEPTW-3129 - Attribute wbs to the member
-            if( this._selectedTakeoffItem[i].isAssembly) {
+            if ( this._selectedTakeoffItem[i].isAssembly) {
               this._selectedTakeoffItem[i].assemblyMembersResolved.forEach( member =>{
                 member.workBreakDownIds[this.attribute.wbsHierarchy.wbsTypes.last().code] = wbs.id;
               })
@@ -474,9 +488,10 @@ export class AttributeComponent implements OnInit, OnDestroy {
         breadcrumb.level = this.breadcrumbs.length;
         breadcrumb.wbsItem = wbs;
         breadcrumb.text = '';
-        if (breadcrumb.level) 
+        if (breadcrumb.level) {
           breadcrumb.text += ' > ';
-        
+        }
+
         breadcrumb.text += this.codeAndNameText(wbs.code, wbs.name);
         this.breadcrumbs.push(breadcrumb);
 
@@ -518,8 +533,9 @@ export class AttributeComponent implements OnInit, OnDestroy {
       .filter(w => w.wbsType.id === wbsType.id && w.parentWbsItemId === wbs.id && this.wbsHasCompletePath(w))
       .sort(FieldUtils.compareCodeAndName);
 
-    if (wbses.length === 0) 
+    if (wbses.length === 0) {
       return false;
+    }
 
     for (let ix = 0; ix < wbses.length; ++ix) {
       const found = this.findFirstLower(wbses[ix], results);

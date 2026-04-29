@@ -19,16 +19,14 @@ describe('EstimateItems Reducer', () => {
     passesByNumber
   });
 
-  describe('unknown action', () => {
-    it('should return the previous state', () => {
+  describe('estimateItemsReducer', () => {
+    it('should return the previous state when the action is unknown', () => {
       const action = {} as any;
       const result = estimateItemsReducer(undefined, action);
       expect(result).toBe(initialEstimateItemsState);
     });
-  });
 
-  describe('Should check each actions', () => {
-    it('should check selected estimate items and error, check clear state', () => {
+    it('should update selected estimate items, error state, and cleared state when matching actions are dispatched', () => {
       const estimateItem = createEstimateItem('PRODUCT-AAA');
       const selectedEstimateItemAction = new EstimateItemsSelected(estimateItem);
       const selectedEstimateItemResult: EstimateItemsState = estimateItemsReducer(initialEstimateItemsState, selectedEstimateItemAction);
@@ -48,7 +46,8 @@ describe('EstimateItems Reducer', () => {
       expect(clearResult.error).toBeUndefined();
       expect(clearResult.item).toBeUndefined();
     });
-    it('should update the select estimate item state with the latest payload', () => {
+
+    it('should update the selected estimate item when a payload is provided', () => {
       const estimateItem = { id: '1', takeoffUnit: 'sqft' };
       const selectedEstimateItemAction = new SelectEstimateItem(<any>estimateItem);
       const selectedEstimateItemResult: EstimateItemsState = estimateItemsReducer(
@@ -58,5 +57,5 @@ describe('EstimateItems Reducer', () => {
 
       expect(selectedEstimateItemResult.selectedEstimateItem).toEqual(<any>estimateItem);
     });
-  })
+  });
 });

@@ -8,7 +8,9 @@ describe('SharedKeyQuantityTypesFeatureModule', () => {
     }).compileComponents();
   });
 
-  it('should create', () => {
-    expect(SharedKeyQuantityTypesFeatureModule).toBeDefined();
+  describe('module creation', () => {
+    it('should create', () => { // COVERAGE_ONLY
+      expect(SharedKeyQuantityTypesFeatureModule).toBeDefined();
+    });
   });
 });

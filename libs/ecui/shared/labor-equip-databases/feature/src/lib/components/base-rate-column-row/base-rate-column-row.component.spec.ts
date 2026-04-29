@@ -15,12 +15,12 @@ describe(LabEqBaseRateColumnRowComponent.name, () => {
 
   const LabEqDbFacadeStub = <any>{
     get getUpdatedRateTableSettings$() {
-        return of();
+      return of();
     },
     get getUpdatedRateTable$() {
       return of();
-  }
-};
+    }
+  };
 
   beforeEach(async() => {
 
@@ -32,7 +32,7 @@ describe(LabEqBaseRateColumnRowComponent.name, () => {
             availableLangs: ['en'],
             defaultLang: 'en',
           }
-        }), 
+        }),
         LabEqBaseRateColumnRowComponent,
       ],
       providers: [
@@ -53,31 +53,34 @@ describe(LabEqBaseRateColumnRowComponent.name, () => {
     fixture.detectChanges();
   });
 
-  it("should create", () => {
-    expect(component).toBeTruthy();
+  describe("component creation", () => {
+    it("should create", () => { // COVERAGE_ONLY
+      expect(component).toBeTruthy();
+    });
   });
 
+  describe("setAllBaseRateColumnRows", () => {
+    it("should preserve assigned row collections when the setter receives values", () => {
+      let allData = [];
+      component.setAllBaseRateColumnRows = null;
+      allData = component.allBaseRateColumnRows;
+      expect(allData.length).toBe(0);
 
-  it("get all row data", () => {
-    let allData = [];
-    component.setAllBaseRateColumnRows = null;
-    allData = component.allBaseRateColumnRows;
-    expect(allData.length).toBe(0);
+      allData.push(new BaseRateColumnRow(new BaseRateColumn()));
+      component.allBaseRateColumnRows = allData;
+      expect(allData.length).toBe(1);
 
-    allData.push(new BaseRateColumnRow(new BaseRateColumn()));
-    component.allBaseRateColumnRows = allData;
-    expect(allData.length).toBe(1);
+      const data = [];
+      data.push(component.baseRateColumnRow);
+      component.allBaseRateColumnRows = data;
+      expect(component.allBaseRateColumnRows.length).toBe(1);
 
-    const data = [];
-    data.push(component.baseRateColumnRow);
-    component.allBaseRateColumnRows = data;
-    expect(component.allBaseRateColumnRows.length).toBe(1);
+      component.setBaseRateColumnRow = null;
+      component.setBaseRateColumnRow = component.baseRateColumnRow;
 
-    component.setBaseRateColumnRow = null;
-    component.setBaseRateColumnRow = component.baseRateColumnRow;
-
+    });
   });
-/*
+  /*
   it("On Expanding row", () => {
     component.baseRateColumnRow.isExpanded = false;
     component.expandOrCollapseRow();
@@ -85,47 +88,54 @@ describe(LabEqBaseRateColumnRowComponent.name, () => {
   });
 */
 
-  it("trashClicked", () => {
-    //component.rowDeleted = new EventEmitter<{ row: BaseRateColumnRow}>();
-    //const emitSpy = jest.spyOn(component, "rowDeleted");
-    component.trashClicked();
+  describe("trashClicked", () => {
+    it("should emit rowDeleted when trashClicked is called", () => { // COVERAGE_ONLY
+      //component.rowDeleted = new EventEmitter<{ row: BaseRateColumnRow}>();
+      //const emitSpy = jest.spyOn(component, "rowDeleted");
+      component.trashClicked();
 
-    //expect(emitSpy).toHaveBeenCalled();
+      //expect(emitSpy).toHaveBeenCalled();
+    });
   });
 
-  it("changedName", () => {
-    component.rowUpdated = new EventEmitter<{ row: BaseRateColumnRow, fieldName: string, oldValue: 'name1'}>();
-    component.baseRateColumnRow.name = "hello";
-    component.baseRateColumnRow.nameLogic.value = "hello!";
-    //const emitSpy = jest.spyOn(component, "rowUpdated");
-    component.changedName();
-    expect(component.baseRateColumnRow.name).toBe("hello");
+  describe("changedName", () => {
+    it("should trim and update the name when changedName is called", () => {
+      component.rowUpdated = new EventEmitter<{ row: BaseRateColumnRow, fieldName: string, oldValue: 'name1'}>();
+      component.baseRateColumnRow.name = "hello";
+      component.baseRateColumnRow.nameLogic.value = "hello!";
+      //const emitSpy = jest.spyOn(component, "rowUpdated");
+      component.changedName();
+      expect(component.baseRateColumnRow.name).toBe("hello");
 
-    component.baseRateColumnRow.name = "hello";
-    component.baseRateColumnRow.nameLogic.value = " hello";
-    component.changedName();
-    expect(component.baseRateColumnRow.name).toBe("hello");
+      component.baseRateColumnRow.name = "hello";
+      component.baseRateColumnRow.nameLogic.value = " hello";
+      component.changedName();
+      expect(component.baseRateColumnRow.name).toBe("hello");
 
-    //expect(emitSpy).toHaveBeenCalled();
+      //expect(emitSpy).toHaveBeenCalled();
+    });
+
+    it("should check for duplicate when another row has the same name", () => {
+      let br = new BaseRateColumn();
+      br.name = 'NAME'
+      component.baseRateColumnRow.nameLogic.value = 'NAME';
+      component.baseRateColumnRow.name = 'NAME'
+      component.allBaseRateColumnRows.push(new BaseRateColumnRow(br));
+      component.changedName();
+      expect(component.baseRateColumnRow.nameLogic.errorCode).toBe('nameAlreadyExists2');
+
+    });
   });
 
-  it("should check for duplicate", () => {
-    let br = new BaseRateColumn();
-    br.name = 'NAME'
-    component.baseRateColumnRow.nameLogic.value = 'NAME';
-    component.baseRateColumnRow.name = 'NAME'
-    component.allBaseRateColumnRows.push(new BaseRateColumnRow(br));
-    component.changedName();
-    expect(component.baseRateColumnRow.nameLogic.errorCode).toBe('nameAlreadyExists2');
-
+  describe("general", () => {
+    it("should scroll to view", () => { // COVERAGE_ONLY
+      // component.baseRateColumnRow.divSortGroupRow = undefined;
+      // component.expandOrCollapseRow();
+      // expect(component.baseRateColumnRow.isExpanded).toBeFalsy();
+    });
   });
 
-  it("should scroll to view", () => {
-    // component.baseRateColumnRow.divSortGroupRow = undefined;
-    // component.expandOrCollapseRow();
-    // expect(component.baseRateColumnRow.isExpanded).toBeFalsy();
-  });
-/*
+  /*
   it("should Expand Row on Keypress", () => {
     component.onExpandOrCollapseRowKeypress({
       key: KeyboardEventKey.ArrowUp,

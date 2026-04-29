@@ -1,7 +1,7 @@
-import { Injectable, inject } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
+import { Tag, TagQueryParams, TagType } from '@hcworkspace/fabui/shared/tags/model';
 import { select, Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
-import { Tag, TagQueryParams } from '@hcworkspace/fabui/shared/tags/model';
 import * as TagsActions from './tags.actions';
 import { tagsQuery } from './tags.selectors';
 
@@ -19,8 +19,7 @@ export class TagsFacade {
     this.error$ = this.store.pipe(select(tagsQuery.getError));
   }
 
-  public getTags(params: TagQueryParams = {}): void {
+  public getTags(params: TagQueryParams = { tagType: TagType.Project }): void {
     this.store.dispatch(TagsActions.getTags(params));
   }
-
 }

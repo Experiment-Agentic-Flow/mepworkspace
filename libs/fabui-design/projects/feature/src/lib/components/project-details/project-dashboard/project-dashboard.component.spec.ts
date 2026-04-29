@@ -169,6 +169,44 @@ describe('ProjectDashboardComponent', () => {
     });
   });
 
+  describe('model section partitioning', () => {
+    const models: DashboardModel[] = [
+      { id: 'm-new', name: 'WCO 4th Floor - Coordination View.trb', fileType: 'trb', size: 1000 },
+      { id: 'm-corsa', name: 'Westminster Pipe Demo 2024.trb', fileType: 'trb', size: 2000 },
+      { id: 'm-ref', name: 'Architectural Model.trb', fileType: 'trb', size: 3000 },
+      { id: 'm-other', name: '4th Floor Electrical.trb', fileType: 'trb', size: 4000 },
+    ];
+
+    beforeEach(() => {
+      fixture.componentRef.setInput('models', models);
+      fixture.componentRef.setInput('tcProjectId', 'tc-project-123');
+      fixture.detectChanges();
+    });
+
+    it('routes filename-based classifications into the correct sections', () => {
+      expect(component.newSectionModels().map((m) => m.id)).toEqual(['m-new']);
+      expect(component.corsaSectionModels().map((m) => m.id)).toEqual(['m-corsa', 'm-ref']);
+      expect(component.otherSectionModels().map((m) => m.id)).toEqual(['m-other']);
+    });
+
+    it('reports hasAnyModels true when any section is populated', () => {
+      expect(component.hasAnyModels()).toBe(true);
+    });
+
+    it('reports hasAnyModels false when models list is empty', () => {
+      fixture.componentRef.setInput('models', []);
+      fixture.detectChanges();
+      expect(component.hasAnyModels()).toBe(false);
+    });
+
+    it('returns CORSA / REF / null badges from getClassificationBadge', () => {
+      expect(component.getClassificationBadge(models[1])).toBe('CORSA');
+      expect(component.getClassificationBadge(models[2])).toBe('REF');
+      expect(component.getClassificationBadge(models[3])).toBeNull();
+      expect(component.getClassificationBadge(models[0])).toBeNull();
+    });
+  });
+
   describe('output events', () => {
     it('should emit openViewer', () => {
       const spy = jest.fn();

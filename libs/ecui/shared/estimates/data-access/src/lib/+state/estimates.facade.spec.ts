@@ -44,6 +44,7 @@ interface TestSchema {
 const estimateURI = 'https://dev-estimateDataTest';
 const config: EstimatesConfig = <any>{ takeoffURI: estimateURI };
 
+
 describe('EstimatesFacade', () => {
   let facade: EstimatesFacade;
   let store: Store<TestSchema>;
@@ -133,16 +134,19 @@ describe('EstimatesFacade', () => {
     dispatchSpy = spyOn(store, 'dispatch');
   });
 
-  it('loadAll should dispatch appropriate action', async () => {
-    const list = await firstValueFrom(facade.allEstimates$);
-    const isLoaded = await firstValueFrom(facade.loaded$);
+  describe('loadAll', () => {
+    it('should dispatch appropriate action when loading all estimates', async () => {
+      const list = await firstValueFrom(facade.allEstimates$);
+      const isLoaded = await firstValueFrom(facade.loaded$);
 
-    expect(list.length).toBe(0);
-    expect(isLoaded).toBe(false);
+      expect(list.length).toBe(0);
+      expect(isLoaded).toBe(false);
 
-    facade.loadAll();
-    expect(dispatchSpy).toHaveBeenCalledWith(new LoadEstimates());
+      facade.loadAll();
+      expect(dispatchSpy).toHaveBeenCalledWith(new LoadEstimates());
+    });
   });
+
   describe('selectedEstimateId$', () => {
     it('should provide the selected estimate id from state', () => {
       spyOn(store, 'select').and.callFake((selector) => {
@@ -163,76 +167,92 @@ describe('EstimatesFacade', () => {
     });
   });
 
-  it('createEstimate should dispatch appropriate action', () => {
-    const estimate = new CreateMEPEstimateDto('user', 'test');
-    facade.createEstimate(estimate);
-    expect(dispatchSpy).toHaveBeenCalledWith(new CreateEstimate(estimate));
+  describe('createEstimate', () => {
+    it('should dispatch appropriate action when creating an estimate', () => {
+      const estimate = new CreateMEPEstimateDto('user', 'test');
+      facade.createEstimate(estimate);
+      expect(dispatchSpy).toHaveBeenCalledWith(new CreateEstimate(estimate));
+    });
   });
 
-  // FIX this:
-  // TypeError: Cannot read property 'length' of null
-  xit('updateEstimate should dispatch appropriate action', () => {
-    const estimate = createEstimate(
-      '1',
-      'test 1',
-      'XYZ',
-      new Date(),
-      new Date(),
-      'something',
-      false,
-      '2',
-      '1',
-      new Date(),
-      null,
-      null,
-      [],
-      false,
-      new Date(),
-      [],
-      null,
-      false,
-      null,
-      null,
-      null,
-      '',
-      false,
-      'projectName',
-      '',
-      1,
-      []
-    );
-    facade.updateEstimate(estimate);
-    expect(dispatchSpy).toHaveBeenCalledWith(new UpdateEstimate(estimate));
+  describe('updateEstimate', () => {
+    // FIX this:
+    // TypeError: Cannot read property 'length' of null
+    xit('should dispatch appropriate action when updating an estimate', () => {
+      const estimate = createEstimate(
+        '1',
+        'test 1',
+        'XYZ',
+        new Date(),
+        new Date(),
+        'something',
+        false,
+        '2',
+        '1',
+        new Date(),
+        null,
+        null,
+        [],
+        false,
+        new Date(),
+        [],
+        null,
+        false,
+        null,
+        null,
+        null,
+        '',
+        false,
+        'projectName',
+        '',
+        1,
+        []
+      );
+      facade.updateEstimate(estimate);
+      expect(dispatchSpy).toHaveBeenCalledWith(new UpdateEstimate(estimate));
+    });
   });
 
-  it('deleteEstimate should dispatch appropriate action', () => {
-    facade.deleteEstimate('1');
-    expect(dispatchSpy).toHaveBeenCalledWith(new DeleteEstimate('1'));
+  describe('deleteEstimate', () => {
+    it('should dispatch appropriate action when deleting an estimate', () => {
+      facade.deleteEstimate('1');
+      expect(dispatchSpy).toHaveBeenCalledWith(new DeleteEstimate('1'));
+    });
   });
 
-  it('selectEstimate should dispatch appropriate action', () => {
-    facade.selectEstimate('1');
-    expect(dispatchSpy).toHaveBeenCalledWith(new SelectEstimate('1'));
+  describe('selectEstimate', () => {
+    it('should dispatch appropriate action when selecting an estimate', () => {
+      facade.selectEstimate('1');
+      expect(dispatchSpy).toHaveBeenCalledWith(new SelectEstimate('1'));
+    });
   });
 
-  it('clearDeletedEstimate should dispatch appropriate action', () => {
-    facade.clearDeletedEstimate();
-    expect(dispatchSpy).toHaveBeenCalledWith(new ClearDeletedEstimate());
+  describe('clearDeletedEstimate', () => {
+    it('should dispatch appropriate action when clearing the deleted estimate', () => {
+      facade.clearDeletedEstimate();
+      expect(dispatchSpy).toHaveBeenCalledWith(new ClearDeletedEstimate());
+    });
   });
 
-  it('clearEstimatesState should dispatch appropriate action', () => {
-    facade.clearEstimatesState();
-    expect(dispatchSpy).toHaveBeenCalledWith(new ClearEstimatesState());
+  describe('clearEstimatesState', () => {
+    it('should dispatch appropriate action when clearing the estimates state', () => {
+      facade.clearEstimatesState();
+      expect(dispatchSpy).toHaveBeenCalledWith(new ClearEstimatesState());
+    });
   });
 
-  it('clearCreatedEstimate should dispatch appropriate action', () => {
-    facade.clearCreatedEstimate();
-    expect(dispatchSpy).toHaveBeenCalledWith(new ClearCreatedEstimate());
+  describe('clearCreatedEstimate', () => {
+    it('should dispatch appropriate action when clearing the created estimate', () => {
+      facade.clearCreatedEstimate();
+      expect(dispatchSpy).toHaveBeenCalledWith(new ClearCreatedEstimate());
+    });
   });
 
-  it('openingCanvasTab should dispatch OpeningCanvasTab action', () => {
-    facade.openingCanvasTab(true);
-    expect(dispatchSpy).toHaveBeenCalledWith(new OpeningCanvasTab(true));
+  describe('openingCanvasTab', () => {
+    it('should dispatch OpeningCanvasTab action when toggled on', () => {
+      facade.openingCanvasTab(true);
+      expect(dispatchSpy).toHaveBeenCalledWith(new OpeningCanvasTab(true));
+    });
   });
 });
 

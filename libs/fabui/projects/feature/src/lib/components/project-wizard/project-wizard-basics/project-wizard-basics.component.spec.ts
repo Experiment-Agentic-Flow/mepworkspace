@@ -5,7 +5,7 @@ import { TCProject } from '@hcworkspace/fabui/projects/model';
 import { PickListFacade } from '@hcworkspace/fabui/shared/picklist/data-access';
 import { PickListItem } from '@hcworkspace/fabui/shared/picklist/model';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, Subject } from 'rxjs';
 import { ProjectWizardBasicsComponent } from './project-wizard-basics.component';
 
 describe('ProjectWizardBasicsComponent', () => {
@@ -13,10 +13,22 @@ describe('ProjectWizardBasicsComponent', () => {
   let fixture: ComponentFixture<ProjectWizardBasicsComponent>;
   let picklist$: BehaviorSubject<any[]>;
   let tcProjects$: BehaviorSubject<TCProject[]>;
+  let latestProjectColor$: Subject<string | null>;
+  let projectsFacadeMock: {
+    tcProjects$: ReturnType<BehaviorSubject<TCProject[]>['asObservable']>;
+    latestProjectColor$: ReturnType<BehaviorSubject<string | null>['asObservable']>;
+    getLatestProjectColor: jest.Mock;
+  };
 
   beforeEach(async () => {
     picklist$ = new BehaviorSubject<any[]>([]);
     tcProjects$ = new BehaviorSubject<TCProject[]>([]);
+    latestProjectColor$ = new Subject<string | null>();
+    projectsFacadeMock = {
+      tcProjects$: tcProjects$.asObservable(),
+      latestProjectColor$: latestProjectColor$.asObservable(),
+      getLatestProjectColor: jest.fn(),
+    };
 
     await TestBed.configureTestingModule({
       imports: [
@@ -37,9 +49,7 @@ describe('ProjectWizardBasicsComponent', () => {
         },
         {
           provide: ProjectsFacade,
-          useValue: {
-            tcProjects$: tcProjects$.asObservable(),
-          },
+          useValue: projectsFacadeMock,
         },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -53,6 +63,24 @@ describe('ProjectWizardBasicsComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should request latest project color on init', () => {
+    expect(projectsFacadeMock.getLatestProjectColor).toHaveBeenCalledTimes(1);
+  });
+
+  it('should default to the next sequential palette color after latest color emission', () => {
+    latestProjectColor$.next('#E6194B');
+    fixture.detectChanges();
+
+    expect(component.form.controls.color.value).toBe('#2E7D32');
+  });
+
+  it('should wrap sequential color to first palette color when latest is final palette entry', () => {
+    latestProjectColor$.next('#707070');
+    fixture.detectChanges();
+
+    expect(component.form.controls.color.value).toBe('#E6194B');
   });
 
   it('should compose project number from prefix, sequence, and suffix', () => {

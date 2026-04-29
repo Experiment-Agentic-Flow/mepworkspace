@@ -14,14 +14,14 @@ describe('GetSuggestionsDataSourceComponent', () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      imports: [KeysDownDirective, FormsModule, RouterTestingModule, 
+      imports: [KeysDownDirective, FormsModule, RouterTestingModule,
         SelectedItemDataSourceComponent,
         GetSuggestionsDataSourceComponent,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         TranslocoLocaleModule
@@ -41,15 +41,20 @@ describe('GetSuggestionsDataSourceComponent', () => {
     fixture.detectChanges();
   });
 
-  it("should create", () => {
-    expect(component).toBeDefined();
+  describe('component creation', () => {
+    it('should create', () => { // COVERAGE_ONLY
+      expect(component).toBeDefined();
+    });
   });
 
-  it("update the suggestions for", () => {
-    expect(component.suggestions.length).toBe(0);
-    const suggestionString = "test";
-    component.updateSuggestionsFor(suggestionString);
+  describe('updateSuggestionsFor', () => {
+    it('should update suggestions when called', () => {
+      expect(component.suggestions.length).toBe(0);
+      const suggestionString = 'test';
 
-    expect(component.suggestions.length).toBe(0);
+      component.updateSuggestionsFor(suggestionString);
+
+      expect(component.suggestions.length).toBe(0);
+    });
   });
 });

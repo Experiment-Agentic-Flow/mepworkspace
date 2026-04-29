@@ -14,7 +14,7 @@ export abstract class StateService {
   abstract currentAnnotation$: Observable<AnnotationGroup>;
   abstract annotationGroups$: Observable<AnnotationGroup[]>;
   abstract annotationsSaved$: Observable<{ annotationGroupIds: string[]; drawingId: string; replacedAnnotationGroups: AnnotationGroup[]; correlationId: string; }>;
- 
+
   abstract getAnnotationGroupQuantities(annotationGroup: AnnotationGroup): { count: ValueAndUnit, length: ValueAndUnit, area: ValueAndUnit };
   abstract selectEstimateItem(selectEstimateItem: EstimateItemModel);
   abstract clearEstimateItem();

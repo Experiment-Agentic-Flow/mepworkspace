@@ -7,6 +7,9 @@ import {
   MappingOrigin,
   TargetField,
   UploadFileStatus,
+  FileJobStatus,
+  FileJobPriority,
+  Country,
 } from '@hcworkspace/building-materials/file-processing/model';
 import {
   FileProcessingState,
@@ -109,7 +112,11 @@ describe('FileProcessing Reducer', () => {
         manufacturers: [],
         fileProcessingJobs: null,
         fileProcessingJob: null,
-        mappingTargetFields: [],
+        targetFields: [],
+        requiredTargetFields: [],
+        fileMapping: null,
+        originalFileMapping: null,
+        calculations: null,
       };
       const action = FileProcessingActions.updateFileProcessingState({ restoredState });
 
@@ -197,7 +204,23 @@ describe('FileProcessing Reducer', () => {
         ...initialFileProcessingState,
         uploadFileStatus: UploadFileStatus.Uploading,
       };
-      const action = FileProcessingActions.uploadFileSuccess({ response: { fileId: 'abc-123', status: 'Done' } });
+      const action = FileProcessingActions.uploadFileSuccess({
+        response: {
+          fileId: 'abc-123',
+          status: FileJobStatus.InProgress,
+          fileNo: 1,
+          fileName: 'test.csv',
+          manufacturerName: 'Test',
+          steps: [],
+          priority: FileJobPriority.Medium,
+          updatedAt: '2026-01-01',
+          uploadedBy: 'testuser',
+          countries: [Country.US],
+          manufacturerUccNumber: '12345',
+          assignedTo: 'testuser',
+          uploadedAt: '2026-01-01',
+        },
+      });
 
       const result = fileProcessingReducer(previousState, action);
 
@@ -268,7 +291,21 @@ describe('FileProcessing Reducer', () => {
   });
 
   describe('saveFileMetadataSuccess', () => {
-    const response = { fileId: '99', fileName: 'report.xlsx', status: 'Done' } as any;
+    const response = {
+      fileId: '99',
+      fileName: 'report.xlsx',
+      status: FileJobStatus.InProgress,
+      fileNo: 1,
+      manufacturerName: 'Test',
+      steps: [],
+      priority: FileJobPriority.Medium,
+      updatedAt: '2026-01-01',
+      uploadedBy: 'testuser',
+      countries: [Country.US],
+      manufacturerUccNumber: '12345',
+      assignedTo: 'testuser',
+      uploadedAt: '2026-01-01',
+    };
 
     it('should reset uploadFileStatus to null', () => {
       const previousState: FileProcessingState = {
@@ -477,7 +514,7 @@ describe('FileProcessing Reducer', () => {
 
   describe('getFileMappingSuccess', () => {
     it('should set fileMapping in state', () => {
-      const fileMapping = { fieldId: 'f1', mappings: [] } as any;
+      const fileMapping = { fileId: 'f1', mappings: [] } as any;
       const action = FileProcessingActions.getFileMappingSuccess({ fileMapping });
 
       const result = fileProcessingReducer(initialFileProcessingState, action);
@@ -486,7 +523,7 @@ describe('FileProcessing Reducer', () => {
     });
 
     it('should also set originalFileMapping as an immutable snapshot', () => {
-      const fileMapping = { fieldId: 'f1', mappings: [] } as any;
+      const fileMapping = { fileId: 'f1', mappings: [] } as any;
       const action = FileProcessingActions.getFileMappingSuccess({ fileMapping });
 
       const result = fileProcessingReducer(initialFileProcessingState, action);
@@ -499,8 +536,8 @@ describe('FileProcessing Reducer', () => {
     it('should set error and reset fileMapping and originalFileMapping to null', () => {
       const previousState: FileProcessingState = {
         ...initialFileProcessingState,
-        fileMapping: { fieldId: 'f1', mappings: [] } as any,
-        originalFileMapping: { fieldId: 'f1', mappings: [] } as any,
+        fileMapping: { fileId: 'f1', mappings: [] } as any,
+        originalFileMapping: { fileId: 'f1', mappings: [] } as any,
       };
       const action = FileProcessingActions.getFileMappingFailure({ error: 'Mapping load failed' });
 
@@ -516,8 +553,8 @@ describe('FileProcessing Reducer', () => {
     it('should reset fileMapping and originalFileMapping to null', () => {
       const previousState: FileProcessingState = {
         ...initialFileProcessingState,
-        fileMapping: { fieldId: 'f1', mappings: [] } as any,
-        originalFileMapping: { fieldId: 'f1', mappings: [] } as any,
+        fileMapping: { fileId: 'f1', mappings: [] } as any,
+        originalFileMapping: { fileId: 'f1', mappings: [] } as any,
       };
       const action = FileProcessingActions.clearFileMapping();
 
@@ -542,7 +579,7 @@ describe('FileProcessing Reducer', () => {
     it('should update targetFields and origin for the row at the given index', () => {
       const previousState: FileProcessingState = {
         ...initialFileProcessingState,
-        fileMapping: { fieldId: 'f1', mappings: [makeRow(), makeRow()] },
+        fileMapping: { fileId: 'f1', mappings: [makeRow(), makeRow()] },
       };
       const changes = { targetFields: ['FieldA'], origin: MappingOrigin.Manual };
       const action = FileProcessingActions.updateMappingRow({ index: 0, changes });
@@ -558,7 +595,7 @@ describe('FileProcessing Reducer', () => {
       const row2 = makeRow({ sourceField: 'Row2', targetFields: ['Other'] });
       const previousState: FileProcessingState = {
         ...initialFileProcessingState,
-        fileMapping: { fieldId: 'f1', mappings: [row1, row2] },
+        fileMapping: { fileId: 'f1', mappings: [row1, row2] },
       };
       const action = FileProcessingActions.updateMappingRow({ index: 0, changes: { targetFields: ['Changed'] } });
 
@@ -568,7 +605,7 @@ describe('FileProcessing Reducer', () => {
     });
 
     it('should not mutate originalFileMapping', () => {
-      const originalMapping = { fieldId: 'f1', mappings: [makeRow()] };
+      const originalMapping = { fileId: 'f1', mappings: [makeRow()] };
       const previousState: FileProcessingState = {
         ...initialFileProcessingState,
         fileMapping: { ...originalMapping },
@@ -587,6 +624,498 @@ describe('FileProcessing Reducer', () => {
       const result = fileProcessingReducer(initialFileProcessingState, action);
 
       expect(result.fileMapping).toBeNull();
+    });
+  });
+
+  describe('getCalculations', () => {
+    it('should not change any state values', () => {
+      const action = FileProcessingActions.getCalculations({ fileId: 'test-123' });
+
+      const result = fileProcessingReducer(initialFileProcessingState, action);
+
+      expect(result).toEqual(initialFileProcessingState);
+    });
+  });
+
+  describe('getCalculationsSuccess', () => {
+    it('should set calculations in state', () => {
+      const calculations = [
+        {
+          targetField: 'UPC',
+          dataType: 'String',
+          formula: null,
+          sourceFields: [
+            {
+              name: 'UPC',
+              sampleValues: ['69029108774', '69029108763'],
+            },
+          ],
+        },
+      ];
+      const action = FileProcessingActions.getCalculationsSuccess({ calculations });
+
+      const result = fileProcessingReducer(initialFileProcessingState, action);
+
+      expect(result.calculations).toEqual(calculations);
+    });
+
+    it('should replace existing calculations with new ones', () => {
+      const oldCalculations = [
+        {
+          targetField: 'OldField',
+          dataType: 'String',
+          formula: null,
+          sourceFields: [],
+        },
+      ];
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        calculations: oldCalculations,
+      };
+      const newCalculations = [
+        {
+          targetField: 'Price',
+          dataType: 'Number',
+          formula: 'MULTIPLY(Quantity, UnitPrice)',
+          sourceFields: [
+            {
+              name: 'Quantity',
+              sampleValues: ['10', '20'],
+            },
+            {
+              name: 'UnitPrice',
+              sampleValues: ['5.99', '12.50'],
+            },
+          ],
+        },
+      ];
+      const action = FileProcessingActions.getCalculationsSuccess({ calculations: newCalculations });
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result.calculations).toEqual(newCalculations);
+      expect(result.calculations).toHaveLength(1);
+    });
+  });
+
+  describe('getCalculationsFailure', () => {
+    it('should set error and reset calculations to null', () => {
+      const previousCalculations = [
+        {
+          targetField: 'UPC',
+          dataType: 'String',
+          formula: null,
+          sourceFields: [
+            {
+              name: 'UPC',
+              sampleValues: ['123'],
+            },
+          ],
+        },
+      ];
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        calculations: previousCalculations,
+      };
+      const action = FileProcessingActions.getCalculationsFailure({ error: 'Failed to load calculations' });
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result.calculations).toBeNull();
+      expect(result.error).toBe('Failed to load calculations');
+    });
+
+    it('should set error when calculations is already null', () => {
+      const action = FileProcessingActions.getCalculationsFailure({ error: 'Network error' });
+
+      const result = fileProcessingReducer(initialFileProcessingState, action);
+
+      expect(result.calculations).toBeNull();
+      expect(result.error).toBe('Network error');
+    });
+  });
+
+  describe('confirmCalculations', () => {
+    it('should not change state when confirmCalculations is dispatched', () => {
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        calculations: [
+          {
+            targetField: 'UPC',
+            dataType: 'String',
+            formula: null,
+            sourceFields: [
+              {
+                name: 'UPC',
+                sampleValues: ['123'],
+              },
+            ],
+          },
+        ],
+      };
+      const action = FileProcessingActions.confirmCalculations({ fileId: 'test-file-123' });
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result).toEqual(previousState);
+    });
+  });
+
+  describe('confirmCalculationsSuccess', () => {
+    it('should not change state when confirmCalculationsSuccess is dispatched', () => {
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        calculations: [
+          {
+            targetField: 'UPC',
+            dataType: 'String',
+            formula: null,
+            sourceFields: [
+              {
+                name: 'UPC',
+                sampleValues: ['123'],
+              },
+            ],
+          },
+        ],
+      };
+      const action = FileProcessingActions.confirmCalculationsSuccess();
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result).toEqual(previousState);
+    });
+  });
+
+  describe('confirmCalculationsFailure', () => {
+    it('should set error when confirmCalculationsFailure is dispatched', () => {
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        calculations: [
+          {
+            targetField: 'UPC',
+            dataType: 'String',
+            formula: null,
+            sourceFields: [
+              {
+                name: 'UPC',
+                sampleValues: ['123'],
+              },
+            ],
+          },
+        ],
+      };
+      const action = FileProcessingActions.confirmCalculationsFailure({ error: 'Confirmation failed' });
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result.error).toBe('Confirmation failed');
+      expect(result.calculations).toEqual(previousState.calculations);
+    });
+  });
+
+  describe('getComparisonResultsSuccess', () => {
+    it('should set comparisonResults in state', () => {
+      const results = { fileId: 'file-123' } as any;
+      const action = FileProcessingActions.getComparisonResultsSuccess({ results });
+
+      const result = fileProcessingReducer(initialFileProcessingState, action);
+
+      expect(result.comparisonResults).toEqual(results);
+    });
+
+    it('should replace existing comparisonResults with new ones', () => {
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        comparisonResults: { fileId: 'old' } as any,
+      };
+      const results = { fileId: 'new' } as any;
+      const action = FileProcessingActions.getComparisonResultsSuccess({ results });
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result.comparisonResults).toEqual(results);
+    });
+  });
+
+  describe('getComparisonResultsFailure', () => {
+    it('should set error and reset comparisonResults to null', () => {
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        comparisonResults: { fileId: 'file-123' } as any,
+      };
+      const action = FileProcessingActions.getComparisonResultsFailure({ error: 'Failed to get comparison results' });
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result.comparisonResults).toBeNull();
+      expect(result.error).toBe('Failed to get comparison results');
+    });
+
+    it('should set error when comparisonResults is already null', () => {
+      const action = FileProcessingActions.getComparisonResultsFailure({ error: 'Network error' });
+
+      const result = fileProcessingReducer(initialFileProcessingState, action);
+
+      expect(result.comparisonResults).toBeNull();
+      expect(result.error).toBe('Network error');
+    });
+  });
+
+  describe('confirmTransformation', () => {
+    it('should not change state when confirmTransformation is dispatched', () => {
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        fileProcessingJob: {
+          id: 'test-file-123',
+          fileName: 'test.xlsx',
+          fileStatus: 'Processing',
+          steps: [],
+          activeStep: 'Mapping',
+          transformationSummary: null,
+        } as any,
+      };
+      const action = FileProcessingActions.confirmTransformation({ fileId: 'test-file-123' });
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result).toEqual(previousState);
+    });
+  });
+
+  describe('confirmTransformationSuccess', () => {
+    it('should not change state when confirmTransformationSuccess is dispatched', () => {
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        fileProcessingJob: {
+          id: 'test-file-123',
+          fileName: 'test.xlsx',
+          fileStatus: 'Processing',
+          steps: [],
+          activeStep: 'RawDataTransformation',
+          transformationSummary: null,
+        } as any,
+      };
+      const action = FileProcessingActions.confirmTransformationSuccess();
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result).toEqual(previousState);
+    });
+  });
+
+  describe('confirmTransformationFailure', () => {
+    it('should set error when confirmTransformationFailure is dispatched', () => {
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        fileProcessingJob: {
+          id: 'test-file-123',
+          fileName: 'test.xlsx',
+          fileStatus: 'Processing',
+          steps: [],
+          activeStep: 'RawDataTransformation',
+          transformationSummary: null,
+        } as any,
+      };
+      const action = FileProcessingActions.confirmTransformationFailure({
+        error: 'Transformation confirmation failed',
+      });
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result.error).toBe('Transformation confirmation failed');
+      expect(result.fileProcessingJob).toEqual(previousState.fileProcessingJob);
+    });
+  });
+
+  describe('downloadTransformationErrorReport', () => {
+    it('should not change state when downloadTransformationErrorReport is dispatched', () => {
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        fileProcessingJob: {
+          id: 'test-file-123',
+          fileName: 'test.xlsx',
+          fileStatus: 'Processing',
+          steps: [],
+          activeStep: 'RawDataTransformation',
+          transformationSummary: null,
+        } as any,
+      };
+      const action = FileProcessingActions.downloadTransformationErrorReport({ fileId: 'test-file-123' });
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result).toEqual(previousState);
+    });
+  });
+
+  describe('downloadTransformationErrorReportSuccess', () => {
+    it('should not change state when downloadTransformationErrorReportSuccess is dispatched', () => {
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        fileProcessingJob: {
+          id: 'test-file-123',
+          fileName: 'test.xlsx',
+          fileStatus: 'Processing',
+          steps: [],
+          activeStep: 'RawDataTransformation',
+          transformationSummary: null,
+        } as any,
+      };
+      const action = FileProcessingActions.downloadTransformationErrorReportSuccess();
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result).toEqual(previousState);
+    });
+  });
+
+  describe('downloadTransformationErrorReportFailure', () => {
+    it('should set error when downloadTransformationErrorReportFailure is dispatched', () => {
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        fileProcessingJob: {
+          id: 'test-file-123',
+          fileName: 'test.xlsx',
+          fileStatus: 'Processing',
+          steps: [],
+          activeStep: 'RawDataTransformation',
+          transformationSummary: null,
+        } as any,
+      };
+      const action = FileProcessingActions.downloadTransformationErrorReportFailure({ error: 'Download failed' });
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result.error).toBe('Download failed');
+      expect(result.fileProcessingJob).toEqual(previousState.fileProcessingJob);
+    });
+  });
+
+  describe('saveFileMappingSuccess', () => {
+    it('should update fileMapping and originalFileMapping with the saved mapping', () => {
+      const fileMapping = { fileId: 'f1', mappings: [] } as any;
+      const action = FileProcessingActions.saveFileMappingSuccess({ fileMapping });
+
+      const result = fileProcessingReducer(initialFileProcessingState, action);
+
+      expect(result.fileMapping).toEqual(fileMapping);
+      expect(result.originalFileMapping).toEqual(fileMapping);
+    });
+
+    it('should replace existing fileMapping and originalFileMapping', () => {
+      const existingMapping = { fileId: 'old', mappings: [] } as any;
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        fileMapping: existingMapping,
+        originalFileMapping: existingMapping,
+      };
+      const newMapping = { fileId: 'new', mappings: [] } as any;
+      const action = FileProcessingActions.saveFileMappingSuccess({ fileMapping: newMapping });
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result.fileMapping).toEqual(newMapping);
+      expect(result.originalFileMapping).toEqual(newMapping);
+    });
+  });
+
+  describe('saveFileMappingFailure', () => {
+    it('should set error in state', () => {
+      const action = FileProcessingActions.saveFileMappingFailure({ error: 'Save mapping failed' });
+
+      const result = fileProcessingReducer(initialFileProcessingState, action);
+
+      expect(result.error).toBe('Save mapping failed');
+    });
+
+    it('should not modify fileMapping on failure', () => {
+      const fileMapping = { fileId: 'f1', mappings: [] } as any;
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        fileMapping,
+      };
+      const action = FileProcessingActions.saveFileMappingFailure({ error: 'Save mapping failed' });
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result.fileMapping).toEqual(fileMapping);
+    });
+  });
+
+  describe('confirmComparison', () => {
+    it('should not change state when confirmComparison is dispatched', () => {
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        fileProcessingJob: {
+          id: 'test-file-123',
+          fileName: 'test.xlsx',
+          fileStatus: 'Processing',
+          steps: [],
+          activeStep: 'MatchingAndComparison',
+          transformationSummary: null,
+        } as any,
+      };
+      const action = FileProcessingActions.confirmComparison({ fileId: 'test-file-123' });
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result).toEqual(previousState);
+    });
+  });
+
+  describe('confirmComparisonSuccess', () => {
+    it('should not change state when confirmComparisonSuccess is dispatched', () => {
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        fileProcessingJob: {
+          id: 'test-file-123',
+          fileName: 'test.xlsx',
+          fileStatus: 'Processing',
+          steps: [],
+          activeStep: 'MatchingAndComparison',
+          transformationSummary: null,
+        } as any,
+      };
+      const action = FileProcessingActions.confirmComparisonSuccess();
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result).toEqual(previousState);
+    });
+  });
+
+  describe('confirmComparisonFailure', () => {
+    it('should set error when confirmComparisonFailure is dispatched', () => {
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        fileProcessingJob: {
+          id: 'test-file-123',
+          fileName: 'test.xlsx',
+          fileStatus: 'Processing',
+          steps: [],
+          activeStep: 'MatchingAndComparison',
+          transformationSummary: null,
+        } as any,
+      };
+      const action = FileProcessingActions.confirmComparisonFailure({ error: 'Comparison confirmation failed' });
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result.error).toBe('Comparison confirmation failed');
+      expect(result.fileProcessingJob).toEqual(previousState.fileProcessingJob);
+    });
+
+    it('should not modify other state properties when confirmComparisonFailure is dispatched', () => {
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        fileProcessingJobs: [{ id: 'test-file-123' } as any],
+      };
+      const action = FileProcessingActions.confirmComparisonFailure({ error: 'Comparison confirmation failed' });
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result.fileProcessingJobs).toEqual(previousState.fileProcessingJobs);
     });
   });
 });

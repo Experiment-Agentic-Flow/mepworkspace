@@ -1,14 +1,26 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { NotificationsManagerService } from '../services';
 import { FileGenerationComponent } from './file-generation.component';
 
 describe('FileGenerationComponent', () => {
   let component: FileGenerationComponent;
   let fixture: ComponentFixture<FileGenerationComponent>;
   let nativeElement: HTMLElement;
+  let notificationsManagerMock: {
+    toastConfig: ReturnType<typeof signal>;
+    dismissToast: jest.Mock;
+  };
 
   beforeEach(async () => {
+    notificationsManagerMock = {
+      toastConfig: signal(null).asReadonly() as ReturnType<typeof signal>,
+      dismissToast: jest.fn(),
+    };
+
     await TestBed.configureTestingModule({
       imports: [FileGenerationComponent],
+      providers: [{ provide: NotificationsManagerService, useValue: notificationsManagerMock }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(FileGenerationComponent);
@@ -38,5 +50,11 @@ describe('FileGenerationComponent', () => {
     const outlets = nativeElement.querySelectorAll('router-outlet');
 
     expect(outlets.length).toBe(1);
+  });
+
+  it('should dismiss toast when dismiss callback is invoked', () => {
+    (component as unknown as { dismissToast: () => void }).dismissToast();
+
+    expect(notificationsManagerMock.dismissToast).toHaveBeenCalledTimes(1);
   });
 });
