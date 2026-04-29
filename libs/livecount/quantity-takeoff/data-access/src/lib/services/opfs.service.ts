@@ -77,60 +77,92 @@ export class OPFSService {
 
   /**
    * Save connect file data to a JSON file using SyncAccessHandle for better performance
-   * Data is saved in a subdirectory structure: connect-files/{connectFileId}/{versionId}/data.json
+   * Data is saved in:
+   * - Flat structure (legacy): connect-files/{connectFileId}/data.json (when versionId is empty/null/undefined)
+   * - Versioned structure: connect-files/{connectFileId}/{versionId}/data.json (when versionId exists)
    * @param connectFileId The Trimble Connect file ID
-   * @param versionId The Trimble Connect version ID
+   * @param versionId The Trimble Connect version ID (optional for legacy models)
    * @param data The connect file data to save
    * @returns Promise<boolean> indicating whether the save operation was successful
    */
-  async saveConnectFileData(connectFileId: string, versionId: string, data: ConnectFileItem[]): Promise<boolean> {
+  async saveConnectFileData(connectFileId: string, versionId: string | null, data: ConnectFileItem[]): Promise<boolean> {
     try {
-      const versionDirHandle = await this.getConnectFileVersionDirectory(connectFileId, versionId, true);
+      let fileHandle: FileSystemFileHandle;
 
-      // Create or get the data file within the version's subfolder
-      const fileHandle = await versionDirHandle.getFileHandle(`data.json`, { create: true });
+      if (versionId) {
+        // New versioned structure: connect-files/{connectFileId}/{versionId}/data.json
+        const versionDirHandle = await this.getConnectFileVersionDirectory(connectFileId, versionId, true);
+        fileHandle = await versionDirHandle.getFileHandle(`data.json`, { create: true });
+      } else {
+        // Legacy flat structure: connect-files/{connectFileId}/data.json
+        const connectFilesDirHandle = await this.getConnectFilesDirectory();
+        const connectFileSubDirHandle = await connectFilesDirHandle.getDirectoryHandle(connectFileId, { create: true });
+        fileHandle = await connectFileSubDirHandle.getFileHandle(`data.json`, { create: true });
+      }
 
       // Use the common file writing helper
-      return this.writeJsonToFile(fileHandle, data, `connect file ${connectFileId}/${versionId}`);
+      const path = versionId ? `${connectFileId}/${versionId}` : connectFileId;
+      return this.writeJsonToFile(fileHandle, data, `connect file ${path}`);
     } catch (err) {
-      console.error(`Failed to save connect file data for ${connectFileId}/${versionId}:`, err);
+      const path = versionId ? `${connectFileId}/${versionId}` : connectFileId;
+      console.error(`Failed to save connect file data for ${path}:`, err);
       return false; // Operation failed
     }
   }
 
   /**
    * Load connect file data from a JSON file
-   * Reads from subdirectory structure: connect-files/{connectFileId}/{versionId}/data.json
+   * Reads from:
+   * - Flat structure (legacy): connect-files/{connectFileId}/data.json (when versionId is empty/null/undefined)
+   * - Versioned structure: connect-files/{connectFileId}/{versionId}/data.json (when versionId exists)
    * @param connectFileId The Trimble Connect file ID
-   * @param versionId The Trimble Connect version ID
+   * @param versionId The Trimble Connect version ID (optional for legacy models)
    */
-  async loadConnectFileData(connectFileId: string, versionId: string): Promise<ConnectFileItem[]> {
+  async loadConnectFileData(connectFileId: string, versionId: string | undefined): Promise<ConnectFileItem[]> {
     try {
-      const versionDirHandle = await this.getConnectFileVersionDirectory(connectFileId, versionId, false);
+      let fileHandle: FileSystemFileHandle;
 
-      // Get the data file handle
-      const fileHandle = await versionDirHandle.getFileHandle(`data.json`);
+      if (versionId) {
+        // New versioned structure: connect-files/{connectFileId}/{versionId}/data.json
+        const versionDirHandle = await this.getConnectFileVersionDirectory(connectFileId, versionId, false);
+        fileHandle = await versionDirHandle.getFileHandle(`data.json`);
+      } else {
+        // Legacy flat structure: connect-files/{connectFileId}/data.json
+        const connectFilesDirHandle = await this.getConnectFilesDirectory();
+        const connectFileSubDirHandle = await connectFilesDirHandle.getDirectoryHandle(connectFileId, { create: false });
+        fileHandle = await connectFileSubDirHandle.getFileHandle(`data.json`);
+      }
 
       // Use the common file reading helper
-      return await this.readJsonFromFile<ConnectFileItem[]>(fileHandle, `connect file ${connectFileId}/${versionId}`, []);
+      const path = versionId ? `${connectFileId}/${versionId}` : connectFileId;
+      return await this.readJsonFromFile<ConnectFileItem[]>(fileHandle, `connect file ${path}`, []);
     } catch (err) {
-      throw new Error(`Connect file ${connectFileId}/${versionId} not found or corrupted: ${err.message}`);
+      const path = versionId ? `${connectFileId}/${versionId}` : connectFileId;
+      throw new Error(`Connect file ${path} not found or corrupted: ${err.message}`);
     }
   }
 
   /**
    * Check if a connect file version exists
-   * Checks for subdirectory structure: connect-files/{connectFileId}/{versionId}/data.json
+   * Checks:
+   * - Flat structure (legacy): connect-files/{connectFileId}/data.json (when versionId is empty/null/undefined)
+   * - Versioned structure: connect-files/{connectFileId}/{versionId}/data.json (when versionId exists)
    * @param connectFileId The Trimble Connect file ID
-   * @param versionId The Trimble Connect version ID
+   * @param versionId The Trimble Connect version ID (optional for legacy models)
    * @returns true if both the directory and file exist, false otherwise
    */
-  async connectFileExists(connectFileId: string, versionId: string): Promise<boolean> {
+  async connectFileExists(connectFileId: string, versionId: string | null): Promise<boolean> {
     try {
-      const versionDirHandle = await this.getConnectFileVersionDirectory(connectFileId, versionId, false);
-
-      // Check if the data file exists
-      await versionDirHandle.getFileHandle(`data.json`);
+      if (versionId) {
+        // New versioned structure: connect-files/{connectFileId}/{versionId}/data.json
+        const versionDirHandle = await this.getConnectFileVersionDirectory(connectFileId, versionId, false);
+        await versionDirHandle.getFileHandle(`data.json`);
+      } else {
+        // Legacy flat structure: connect-files/{connectFileId}/data.json
+        const connectFilesDirHandle = await this.getConnectFilesDirectory();
+        const connectFileSubDirHandle = await connectFilesDirHandle.getDirectoryHandle(connectFileId, { create: false });
+        await connectFileSubDirHandle.getFileHandle(`data.json`);
+      }
       return true;
     } catch (err) {
       return false; // Directory or file does not exist
@@ -742,49 +774,73 @@ export class OPFSService {
 
   /**
    * Save PSet definition data for a connect file version
-   * Data is saved in a subdirectory structure: connect-files/{connectFileId}/{versionId}/pSetDef.json
+   * Data is saved in:
+   * - Flat structure (legacy): connect-files/{connectFileId}/pSetDef.json (when versionId is empty/null/undefined)
+   * - Versioned structure: connect-files/{connectFileId}/{versionId}/pSetDef.json (when versionId exists)
    * @param connectFileId The connect file ID
-   * @param versionId The Trimble Connect version ID
+   * @param versionId The Trimble Connect version ID (optional for legacy models)
    * @param pSetDefData The PSet definition data to save
    * @returns Promise<boolean> indicating whether the save operation was successful
    */
-  async savePSetDefinition(connectFileId: string, versionId: string, pSetDefData: PsetDefinition[]): Promise<boolean> {
+  async savePSetDefinition(connectFileId: string, versionId: string | null, pSetDefData: PsetDefinition[]): Promise<boolean> {
     try {
-      const versionDirHandle = await this.getConnectFileVersionDirectory(connectFileId, versionId, true);
+      let fileHandle: FileSystemFileHandle;
 
-      // Create or get the pSetDef file within the version's subfolder
-      const fileHandle = await versionDirHandle.getFileHandle('pSetDef.json', { create: true });
+      if (versionId) {
+        // New versioned structure: connect-files/{connectFileId}/{versionId}/pSetDef.json
+        const versionDirHandle = await this.getConnectFileVersionDirectory(connectFileId, versionId, true);
+        fileHandle = await versionDirHandle.getFileHandle('pSetDef.json', { create: true });
+      } else {
+        // Legacy flat structure: connect-files/{connectFileId}/pSetDef.json
+        const connectFilesDirHandle = await this.getConnectFilesDirectory();
+        const connectFileSubDirHandle = await connectFilesDirHandle.getDirectoryHandle(connectFileId, { create: true });
+        fileHandle = await connectFileSubDirHandle.getFileHandle('pSetDef.json', { create: true });
+      }
 
       // Use the common file writing helper
-      return this.writeJsonToFile(fileHandle, pSetDefData, `pSetDef for connect file ${connectFileId}/${versionId}`);
+      const path = versionId ? `${connectFileId}/${versionId}` : connectFileId;
+      return this.writeJsonToFile(fileHandle, pSetDefData, `pSetDef for connect file ${path}`);
     } catch (err) {
-      console.error(`Failed to save pSetDef data for ${connectFileId}/${versionId}:`, err);
+      const path = versionId ? `${connectFileId}/${versionId}` : connectFileId;
+      console.error(`Failed to save pSetDef data for ${path}:`, err);
       return false; // Operation failed
     }
   }
 
   /**
    * Load PSet definition data for a connect file version
-   * Reads from subdirectory structure: connect-files/{connectFileId}/{versionId}/pSetDef.json
+   * Reads from:
+   * - Flat structure (legacy): connect-files/{connectFileId}/pSetDef.json (when versionId is empty/null/undefined)
+   * - Versioned structure: connect-files/{connectFileId}/{versionId}/pSetDef.json (when versionId exists)
    * @param connectFileId The connect file ID
-   * @param versionId The Trimble Connect version ID
+   * @param versionId The Trimble Connect version ID (optional for legacy models)
    * @returns Promise resolving to the PSet definition data or null if not found
    */
-  async loadPSetDefinition(connectFileId: string, versionId: string): Promise<PsetDefinition[] | null> {
+  async loadPSetDefinition(connectFileId: string, versionId: string | undefined): Promise<PsetDefinition[] | null> {
     try {
-      const versionDirHandle = await this.getConnectFileVersionDirectory(connectFileId, versionId, false);
+      let fileHandle: FileSystemFileHandle;
 
-      // Get the pSetDef file handle
-      const fileHandle = await versionDirHandle.getFileHandle('pSetDef.json');
+      if (versionId) {
+        // New versioned structure: connect-files/{connectFileId}/{versionId}/pSetDef.json
+        const versionDirHandle = await this.getConnectFileVersionDirectory(connectFileId, versionId, false);
+        fileHandle = await versionDirHandle.getFileHandle('pSetDef.json');
+      } else {
+        // Legacy flat structure: connect-files/{connectFileId}/pSetDef.json
+        const connectFilesDirHandle = await this.getConnectFilesDirectory();
+        const connectFileSubDirHandle = await connectFilesDirHandle.getDirectoryHandle(connectFileId, { create: false });
+        fileHandle = await connectFileSubDirHandle.getFileHandle('pSetDef.json');
+      }
 
       // Use the common file reading helper
+      const path = versionId ? `${connectFileId}/${versionId}` : connectFileId;
       return await this.readJsonFromFile<PsetDefinition[]>(
         fileHandle,
-        `pSetDef for connect file ${connectFileId}/${versionId}`,
+        `pSetDef for connect file ${path}`,
         null
       );
     } catch (err) {
-      console.warn(`PSet definition for connect file ${connectFileId}/${versionId} not found or corrupted: ${err.message}`);
+      const path = versionId ? `${connectFileId}/${versionId}` : connectFileId;
+      console.warn(`PSet definition for connect file ${path} not found or corrupted: ${err.message}`);
       return null;
     }
   }
