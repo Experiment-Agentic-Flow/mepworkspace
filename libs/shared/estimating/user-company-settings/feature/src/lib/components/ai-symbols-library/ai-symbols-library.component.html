@@ -8,7 +8,7 @@
             #searchInput
             type="text"
             class="theme-input input-with-icon"
-            [placeholder]="translocoService.translate('settings.symbolsLibrary.searchPlaceholder')"
+            [placeholder]="t('searchPlaceholder')"
             [value]="searchText()"
             (input)="searchText.set(searchInput.value)"
             autocomplete="off"
@@ -29,7 +29,6 @@
           <span class="ai-symbols-left-panel-menu-button-icon ai-symbols-merge-button-icon"> </span>
         </div>
 
-        <div class="divider"></div>
         <div
           id="ai-symbols-left-panel-menu-move-button"
           class="ai-symbols-left-panel-menu-button"
@@ -41,6 +40,15 @@
         </div>
 
         <div class="divider"></div>
+
+        <div
+          id="ai-symbols-left-panel-menu-delete-button"
+          class="ai-symbols-left-panel-menu-button"
+          [class.is-disabled]="!canDeleteSelectedClasses()"
+          (click)="deleteSelectedClasses()"
+        >
+          <span class="ai-symbols-left-panel-menu-button-icon ai-symbols-delete-button-icon"> </span>
+        </div>
 
         @if (isMoveMenuOpen) {
           <div class="ai-symbols-move-dropdown" (click)="$event.stopPropagation()">
@@ -76,6 +84,16 @@
     >
       <span>{{
         canMoveSelectedClasses() ? t('moveToCategoryEnabledTooltip') : t('moveToCategoryDisabledTooltip')
+      }}</span>
+    </dx-tooltip>
+    <dx-tooltip
+      target="#ai-symbols-left-panel-menu-delete-button"
+      position="bottom"
+      showEvent="dxhoverstart"
+      hideEvent="dxhoverend"
+    >
+      <span>{{
+        canDeleteSelectedClasses() ? t('deleteClassesEnabledTooltip') : t('deleteClassesDisabledTooltip')
       }}</span>
     </dx-tooltip>
 
