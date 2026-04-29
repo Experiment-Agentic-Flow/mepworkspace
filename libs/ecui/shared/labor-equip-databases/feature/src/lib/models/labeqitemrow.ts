@@ -44,6 +44,7 @@ export class LabEqItemRow {
   ) {
     this.isNewItem = isNewItem;
     this.hasCodeField = hasCodeField;
+    labeqItem = { ...labeqItem };
 
     if (this.isNewItem && !labeqItem.id) labeqItem.id = FieldUtils.createGuidString(); // we allow multiple new items, so we don't rely on blank id to find the newly created item
 

@@ -386,6 +386,7 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
 
   updateLastModifiedDate() {    
     if (this.database) {
+      this.database = { ...this.database };
       this.database.lastModified = new Date();
       this.labEqDbsFacade.updateLabEqDb(this.database);
     }
