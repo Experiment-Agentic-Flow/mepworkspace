@@ -64,7 +64,7 @@ export class FileProcessingStepHeaderComponent implements OnInit {
     if (currentStep === ProcessingStep.RawDataTransformation && file) {
       const transformationStep = file.steps.find((step) => step.name === FileJobStepName.RawDataTransformation);
       return (
-        transformationStep?.status !== FileJobStepStatus.Completed &&
+        transformationStep?.status !== FileJobStepStatus.InProgress &&
         transformationStep?.status !== FileJobStepStatus.Warning
       );
     }
