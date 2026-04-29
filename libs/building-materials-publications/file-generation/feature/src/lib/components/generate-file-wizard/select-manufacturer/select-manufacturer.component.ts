@@ -1,9 +1,19 @@
-import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, effect, inject, input, output } from '@angular/core';
+import {
+  Component,
+  computed,
+  CUSTOM_ELEMENTS_SCHEMA,
+  effect,
+  inject,
+  input,
+  output,
+  signal,
+  ViewChild,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FileGenerationFacade } from '@hcworkspace/building-materials-publications/file-generation/data-access';
 import { Manufacturer, WIZARD_STEPS_TITLE } from '@hcworkspace/building-materials-publications/file-generation/model';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { DxDataGridModule, DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
+import { DxDataGridComponent, DxDataGridModule, DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
 
 @Component({
   selector: 'mep-select-manufacturer',
@@ -13,6 +23,8 @@ import { DxDataGridModule, DxDataGridTypes } from 'devextreme-angular/ui/data-gr
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class SelectManufacturerComponent {
+  @ViewChild(DxDataGridComponent) dataGrid: DxDataGridComponent;
+
   private readonly fileGenerationFacade = inject(FileGenerationFacade);
 
   protected readonly title = WIZARD_STEPS_TITLE.manufacturer;
@@ -25,6 +37,8 @@ export class SelectManufacturerComponent {
   readonly manufacturers = toSignal<Manufacturer[]>(this.fileGenerationFacade.manufacturers$, { initialValue: null });
   readonly loading = computed(() => !this.manufacturers());
 
+  isFilterApplied = signal<boolean>(false);
+
   constructor() {
     effect(() => {
       if (this.publicationKey()) {
@@ -35,5 +49,21 @@ export class SelectManufacturerComponent {
 
   manufacturerChanged(event: DxDataGridTypes.SelectionChangedEvent): void {
     this.manufacturerSelected.emit(event.selectedRowsData[0]);
+  }
+
+  resetFilters(): void {
+    const grid = this.dataGrid?.instance;
+    if (!grid) {
+      return;
+    }
+
+    grid.clearFilter();
+    grid.clearSorting();
+    this.updateFilterAppliedState();
+  }
+
+  updateFilterAppliedState(): void {
+    const hasFilter = Boolean(this.dataGrid?.instance?.getCombinedFilter());
+    this.isFilterApplied.set(hasFilter);
   }
 }
