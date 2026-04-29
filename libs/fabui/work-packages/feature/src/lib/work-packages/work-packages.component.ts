@@ -4,7 +4,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
   selector: 'fabui-work-packages',
   imports: [],
   templateUrl: './work-packages.component.html',
-  styleUrl: './work-packages.component.css',
+  styleUrls: ['./work-packages.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WorkPackagesComponent {}
