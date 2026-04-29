@@ -9,7 +9,7 @@ import { BulkEditFacade, BulkEditGridOptions } from '@hcworkspace/electricaldoma
 import { EditorPreparingEvent, RowUpdatingEvent } from 'devextreme/ui/data_grid';
 import { DeviceCombinationOptions, ProtectiveDevice } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { loader } from '../../transloco.scope';
-import { combineLatest } from 'rxjs';
+import { catchError, combineLatest, of } from 'rxjs';
 
 @Component({
   selector: 'ed-bulkedit-protectivedevice',
@@ -131,6 +131,18 @@ export class BulkEditProtectiveDeviceComponent implements OnInit {
     this.translocoService.setActiveLang(lang);
 
     const bulkEditScope = this.translationScopes.find((scope) => scope.scope === 'bulkedit');
+    const fallbackCaptions: [string, string, string, string, string] = [
+      this.defaultColumnCaptions.displayableOwnerName,
+      this.defaultColumnCaptions.protectedComponentName,
+      this.defaultColumnCaptions.ocpd,
+      this.defaultColumnCaptions.rcd,
+      this.defaultColumnCaptions.afdd,
+    ];
+
+    if (!bulkEditScope) {
+      console.error('Missing bulkedit Transloco scope for protective device captions.');
+      return;
+    }
 
     // Subscribe to translations for column captions and update the grid options when they change
     combineLatest([
@@ -140,7 +152,13 @@ export class BulkEditProtectiveDeviceComponent implements OnInit {
       this.translocoService.selectTranslate('protectiveDevice.columns.rcd', {}, bulkEditScope),
       this.translocoService.selectTranslate('protectiveDevice.columns.afdd', {}, bulkEditScope),
     ])
-      .pipe(takeUntilDestroyed())
+      .pipe(
+        takeUntilDestroyed(),
+        catchError((error) => {
+          console.error('Failed to load protective device translations.', error);
+          return of(fallbackCaptions);
+        })
+      )
       .subscribe(([ownerName, protectedComponentName, ocpd, rcd, afdd]) => {
         this.gridOptions = {
           ...this.gridOptions,
