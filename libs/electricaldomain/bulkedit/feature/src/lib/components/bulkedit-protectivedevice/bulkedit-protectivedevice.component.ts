@@ -1,4 +1,4 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, Inject, inject, OnInit, viewChild, signal } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, inject, OnInit, viewChild, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -28,6 +28,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit {
   private readonly bulkEditFacade = inject(BulkEditFacade);
   private readonly route = inject(ActivatedRoute);
   private readonly translocoService = inject(TranslocoService);
+  private readonly translationScopes = inject<ProviderScope[]>(TRANSLOCO_SCOPE);
 
   private readonly defaultColumnCaptions = {
     displayableOwnerName: 'Owner Name',
@@ -120,12 +121,11 @@ export class BulkEditProtectiveDeviceComponent implements OnInit {
     onSelectionChanged: (event) => this.onSelectionChanged(event),
   };
 
-  constructor(@Inject(TRANSLOCO_SCOPE) private readonly translationScopes: ProviderScope[]) {
+  constructor() {
     this.translocoService.setFallbackLangForMissingTranslation({ fallbackLang: 'en' });
     this.translocoService.setDefaultLang('en');
     let lang = this.route.snapshot?.queryParamMap?.get('lang') ?? this.translocoService.getActiveLang();
     if (!this.translocoService.isLang(lang)) {
-      console.log("Language does not exist:", lang);
       lang = 'en';
     }
     this.translocoService.setActiveLang(lang);
