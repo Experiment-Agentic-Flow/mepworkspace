@@ -1,12 +1,15 @@
-import { Component, inject, OnInit, CUSTOM_ELEMENTS_SCHEMA, viewChild, signal } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, Inject, inject, OnInit, viewChild, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
-import { TranslocoDirective } from '@jsverse/transloco';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ProviderScope, TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService, provideTranslocoScope } from '@jsverse/transloco';
 import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
 import { BulkEditGridComponent } from '../bulkedit-grid/bulkedit-grid.component';
 import { BulkEditFacade, BulkEditGridOptions } from '@hcworkspace/electricaldomain/bulkedit/data-access';
 import { EditorPreparingEvent, RowUpdatingEvent } from 'devextreme/ui/data_grid';
 import { DeviceCombinationOptions, ProtectiveDevice } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { loader } from '../../transloco.scope';
+import { combineLatest } from 'rxjs';
 
 @Component({
   selector: 'ed-bulkedit-protectivedevice',
@@ -14,10 +17,25 @@ import { DeviceCombinationOptions, ProtectiveDevice } from 'libs/electricaldomai
   templateUrl: './bulkedit-protectivedevice.component.html',
   styleUrls: ['./bulkedit-protectivedevice.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  providers: [
+    provideTranslocoScope({
+      scope: 'bulkedit',
+      loader,
+    }),
+  ]
 })
 export class BulkEditProtectiveDeviceComponent implements OnInit {
   private readonly bulkEditFacade = inject(BulkEditFacade);
   private readonly route = inject(ActivatedRoute);
+  private readonly translocoService = inject(TranslocoService);
+
+  private readonly defaultColumnCaptions = {
+    displayableOwnerName: 'Owner Name',
+    protectedComponentName: 'Protected Component Name',
+    ocpd: 'OCPD',
+    rcd: 'RCD',
+    afdd: 'AFDD',
+  } as const;
 
   bulkProtectiveDevicesSignal = this.bulkEditFacade.bulkProtectiveDevicesSignal;
   bulkProtectiveDevicesLoadedSignal = this.bulkEditFacade.bulkProtectiveDevicesLoadedSignal;
@@ -34,12 +52,12 @@ export class BulkEditProtectiveDeviceComponent implements OnInit {
 
   gridDataSource = this.bulkProtectiveDevicesSignal;
 
-  readonly gridOptions: BulkEditGridOptions = {
+  gridOptions: BulkEditGridOptions = {
     keyExpr: 'ownerId',
     columns: [
       {
         dataField: 'displayableOwnerName',
-        caption: 'Owner Name',
+        caption: this.defaultColumnCaptions.displayableOwnerName,
         allowEditing: false,
         allowFiltering: true,
         width: 150,
@@ -47,7 +65,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit {
       },
       {
         dataField: 'protectedComponentName',
-        caption: 'Protected Component Name',
+        caption: this.defaultColumnCaptions.protectedComponentName,
         allowEditing: false,
         allowFiltering: true,
         width: 200,
@@ -55,7 +73,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit {
       },
       {
         dataField: 'ocpd',
-        caption: 'OCPD',
+        caption: this.defaultColumnCaptions.ocpd,
         sortOrder: 'asc',
         sortIndex: 0,
         allowEditing: false,
@@ -66,7 +84,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit {
       },
       {
         dataField: 'rcd',
-        caption: 'RCD',
+        caption: this.defaultColumnCaptions.rcd,
         allowEditing: false,
         allowFiltering: true,
         width: 350,
@@ -75,7 +93,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit {
       },
       {
         dataField: 'afdd',
-        caption: 'AFDD',
+        caption: this.defaultColumnCaptions.afdd,
         allowEditing: false,
         allowFiltering: true,
         width: 350,
@@ -101,6 +119,50 @@ export class BulkEditProtectiveDeviceComponent implements OnInit {
     onEditorPreparing: (event) => this.onEditorPreparing(event),
     onSelectionChanged: (event) => this.onSelectionChanged(event),
   };
+
+  constructor(@Inject(TRANSLOCO_SCOPE) private readonly translationScopes: ProviderScope[]) {
+    this.translocoService.setFallbackLangForMissingTranslation({ fallbackLang: 'en' });
+    this.translocoService.setDefaultLang('en');
+    let lang = this.route.snapshot?.queryParamMap?.get('lang') ?? this.translocoService.getActiveLang();
+    if (!this.translocoService.isLang(lang)) {
+      console.log("Language does not exist:", lang);
+      lang = 'en';
+    }
+    this.translocoService.setActiveLang(lang);
+
+    const bulkEditScope = this.translationScopes.find((scope) => scope.scope === 'bulkedit');
+
+    // Subscribe to translations for column captions and update the grid options when they change
+    combineLatest([
+      this.translocoService.selectTranslate('protectiveDevice.columns.ownerName', {}, bulkEditScope),
+      this.translocoService.selectTranslate('protectiveDevice.columns.protectedComponentName', {}, bulkEditScope),
+      this.translocoService.selectTranslate('protectiveDevice.columns.ocpd', {}, bulkEditScope),
+      this.translocoService.selectTranslate('protectiveDevice.columns.rcd', {}, bulkEditScope),
+      this.translocoService.selectTranslate('protectiveDevice.columns.afdd', {}, bulkEditScope),
+    ])
+      .pipe(takeUntilDestroyed())
+      .subscribe(([ownerName, protectedComponentName, ocpd, rcd, afdd]) => {
+        this.gridOptions = {
+          ...this.gridOptions,
+          columns: this.gridOptions.columns.map((column) => {
+            switch (column.dataField) {
+              case 'displayableOwnerName':
+                return { ...column, caption: ownerName };
+              case 'protectedComponentName':
+                return { ...column, caption: protectedComponentName };
+              case 'ocpd':
+                return { ...column, caption: ocpd };
+              case 'rcd':
+                return { ...column, caption: rcd };
+              case 'afdd':
+                return { ...column, caption: afdd };
+              default:
+                return column;
+            }
+          }),
+        };
+      });
+  }
 
   ngOnInit(): void {
     const projectId = this.projectId;
