@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, Subject } from 'rxjs';
 import { FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
 import {
   FileJob,
@@ -17,6 +17,7 @@ describe('RawDataTransformationStepComponent', () => {
   let fixture: ComponentFixture<RawDataTransformationStepComponent>;
   let mockFacade: jest.Mocked<FileProcessingFacade>;
   let fileProcessingJobSubject: BehaviorSubject<FileJob | null>;
+  let downloadTransformationErrorReportFailureSubject: Subject<{ error: string }>;
 
   const mockTransformationSummary: TransformationSummary = {
     inputTotal: 100,
@@ -37,9 +38,12 @@ describe('RawDataTransformationStepComponent', () => {
 
   beforeEach(async () => {
     fileProcessingJobSubject = new BehaviorSubject<FileJob | null>(null);
+    downloadTransformationErrorReportFailureSubject = new Subject();
     const facadeStub = {
       fileProcessingJob$: fileProcessingJobSubject.asObservable(),
+      downloadTransformationErrorReportFailure$: downloadTransformationErrorReportFailureSubject.asObservable(),
       getFile: jest.fn(),
+      downloadTransformationErrorReport: jest.fn(),
     };
 
     await TestBed.configureTestingModule({
@@ -257,6 +261,31 @@ describe('RawDataTransformationStepComponent', () => {
       fileProcessingJobSubject.next(mockJob);
       
       expect(component.fileProcessingJob()).toEqual(mockJob);
+    });
+  });
+
+  describe('downloadErrorReport', () => {
+    it('should call facade.downloadTransformationErrorReport with fileId', () => {
+      fixture.detectChanges();
+
+      component.downloadErrorReport();
+
+      expect(mockFacade.downloadTransformationErrorReport).toHaveBeenCalledWith('test-file-123');
+    });
+  });
+
+  describe('download error subscriptions', () => {
+    it('should show error toast when download fails', () => {
+      const toastService = TestBed.inject(FileProcessingToastService);
+      const showToastSpy = jest.spyOn(toastService, 'show');
+      fixture.detectChanges();
+
+      downloadTransformationErrorReportFailureSubject.next({ error: 'Download failed' });
+
+      expect(showToastSpy).toHaveBeenCalledWith({
+        message: 'Download failed',
+        type: ToastNotificationType.Error,
+      });
     });
   });
 });

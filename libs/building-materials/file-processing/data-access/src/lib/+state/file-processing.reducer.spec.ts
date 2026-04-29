@@ -878,6 +878,70 @@ describe('FileProcessing Reducer', () => {
     });
   });
 
+  describe('downloadTransformationErrorReport', () => {
+    it('should not change state when downloadTransformationErrorReport is dispatched', () => {
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        fileProcessingJob: {
+          id: 'test-file-123',
+          fileName: 'test.xlsx',
+          fileStatus: 'Processing',
+          steps: [],
+          activeStep: 'RawDataTransformation',
+          transformationSummary: null,
+        } as any,
+      };
+      const action = FileProcessingActions.downloadTransformationErrorReport({ fileId: 'test-file-123' });
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result).toEqual(previousState);
+    });
+  });
+
+  describe('downloadTransformationErrorReportSuccess', () => {
+    it('should not change state when downloadTransformationErrorReportSuccess is dispatched', () => {
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        fileProcessingJob: {
+          id: 'test-file-123',
+          fileName: 'test.xlsx',
+          fileStatus: 'Processing',
+          steps: [],
+          activeStep: 'RawDataTransformation',
+          transformationSummary: null,
+        } as any,
+      };
+      const action = FileProcessingActions.downloadTransformationErrorReportSuccess();
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result).toEqual(previousState);
+    });
+  });
+
+  describe('downloadTransformationErrorReportFailure', () => {
+    it('should set error when downloadTransformationErrorReportFailure is dispatched', () => {
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        fileProcessingJob: {
+          id: 'test-file-123',
+          fileName: 'test.xlsx',
+          fileStatus: 'Processing',
+          steps: [],
+          activeStep: 'RawDataTransformation',
+          transformationSummary: null,
+        } as any,
+      };
+      const action = FileProcessingActions.downloadTransformationErrorReportFailure({ error: 'Download failed' });
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result.error).toBe('Download failed');
+      expect(result.fileProcessingJob).toEqual(previousState.fileProcessingJob);
+    });
+  });
+
   describe('saveFileMappingSuccess', () => {
     it('should update fileMapping and originalFileMapping with the saved mapping', () => {
       const fileMapping = { fileId: 'f1', mappings: [] } as any;

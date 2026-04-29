@@ -63,4 +63,52 @@ describe('TransformationService', () => {
       req.flush(errorMessage, { status: 400, statusText: 'Bad Request' });
     });
   });
+
+  describe('downloadTransformationErrorReport', () => {
+    it('should GET /TransformationErrors with fileId as query param', () => {
+      const fileId = 'test-file-123';
+      const mockBlob = new Blob(['test data'], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+
+      service.downloadTransformationErrorReport(fileId).subscribe((response) => {
+        expect(response.body).toEqual(mockBlob);
+        expect(response.status).toBe(200);
+      });
+
+      const req = httpMock.expectOne(`${baseUri}/TransformationErrors?fileId=${fileId}`);
+      expect(req.request.method).toBe('GET');
+      expect(req.request.responseType).toBe('blob');
+      expect(req.request.params.get('fileId')).toBe(fileId);
+
+      req.flush(mockBlob);
+    });
+
+    it('should return HttpResponse with headers', () => {
+      const fileId = 'test-file-456';
+      const mockBlob = new Blob(['test data'], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const headers = { 'content-disposition': 'attachment; filename="errors.xlsx"' };
+
+      service.downloadTransformationErrorReport(fileId).subscribe((response) => {
+        expect(response.headers.get('content-disposition')).toBe('attachment; filename="errors.xlsx"');
+      });
+
+      const req = httpMock.expectOne(`${baseUri}/TransformationErrors?fileId=${fileId}`);
+      req.flush(mockBlob, { headers });
+    });
+
+    it('should handle HTTP errors on download', () => {
+      const fileId = 'error-file';
+
+      service.downloadTransformationErrorReport(fileId).subscribe({
+        next: () => fail('should have failed with 404 error'),
+        error: (error) => {
+          expect(error.status).toBe(404);
+        }
+      });
+
+      const req = httpMock.expectOne(`${baseUri}/TransformationErrors?fileId=${fileId}`);
+      expect(req.request.method).toBe('GET');
+      
+      req.flush(new Blob(), { status: 404, statusText: 'Not Found' });
+    });
+  });
 });
