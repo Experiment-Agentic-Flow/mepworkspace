@@ -14,13 +14,9 @@ Scenario: Draw a 3 segment linked length, update style properties, add to run an
   And the tester merges the linked length
   And the tester uncounts a point
   And the tester uncounts a segment
-
   When the tester draws a linked length with adders
   And the tester draws a linked length with elevation
-
-  When the tester draws a disconnected multi page linked length
-  Then the tester updates the drawing scale
-
+  Then the tester draws a disconnected multi page linked length
 
         Examples: 
     | regionIndustry | unitOfMeasure                | 

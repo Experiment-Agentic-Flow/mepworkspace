@@ -1,5 +1,5 @@
 {
-  "ExecutionType": "local",
+  "ExecutionType": "remote",
   "ExecutionEnvironment": "DevEnv.json",
   "UseAzureAppConfig": true,
   "AzureAppConfigDomains": [ "Estimating" ],

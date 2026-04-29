@@ -38,9 +38,9 @@ namespace liveCount_e2e.Helper
       }
     }
 
-    public void ValidateConsoleAndClear(double area, double length, int pts, int segs, string uom)
+    public void ValidateConsoleAndClear(double area, double length, int pts, int segs, string uom, int measurementIndex = 0)
     {
-      _liveCountStudioPage.VerifySignalRUpdateTakeoffDataMessage(area, length, pts, segs, uom);
+      _liveCountStudioPage.VerifySignalRUpdateTakeoffDataMessage(area, length, pts, segs, uom, measurementIndex);
       _liveCountStudioPage.ClearBrowserConsole();
     }
   }
