@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, ElementRef, HostListener, ViewChild, computed, effect, inject, signal } from '@angular/core';
+import { Component, computed, effect, ElementRef, HostListener, inject, signal, ViewChild } from '@angular/core';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import {
   AISymbol,
@@ -8,9 +8,11 @@ import {
   AutocountAICategory,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { ScheduleCategory } from '@hcworkspace/shared/estimating/schedules/model';
+import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepEditableFieldComponent } from '@hcworkspace/shared/user-interface/mep-editable-field';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { DxTooltipModule } from 'devextreme-angular';
+import { featureScopeName } from '../../transloco.scope';
 import { AiSymbolsMergeClassesPopupComponent } from './ai-symbols-merge-classes-popup/ai-symbols-merge-classes-popup.component';
 import { HighlightPipe } from './highlight.pipe';
 
@@ -28,9 +30,12 @@ import { HighlightPipe } from './highlight.pipe';
   styleUrl: './ai-symbols-library.component.scss',
 })
 export class AISymbolsLibraryComponent {
-  readonly autocountApi = inject(AutocountApi);
-  readonly translocoService = inject(TranslocoService);
+  private readonly autocountApi = inject(AutocountApi);
+  private readonly translocoService = inject(TranslocoService);
+  private readonly dialogService: MepDialogService = inject(MepDialogService);
+
   @ViewChild('moveMenuContainer') moveMenuContainer?: ElementRef<HTMLElement>;
+
   readonly deletedAISymbolIds = signal(new Set<string>());
   readonly hasSymbolsChanges = computed(() => this.deletedAISymbolIds().size > 0);
   isMoveMenuOpen = false;
@@ -142,6 +147,10 @@ export class AISymbolsLibraryComponent {
     }
 
     return selectedClasses.length > 1;
+  });
+
+  readonly canDeleteSelectedClasses = computed(() => {
+    return this.getCheckedClasses().length > 0;
   });
 
   editingClass: AISymbolClass | null = null;
@@ -358,5 +367,41 @@ export class AISymbolsLibraryComponent {
 
       this.editingClass.name = trimmedName;
     }
+  }
+
+  deleteSelectedClasses() {
+    const selectedClasses = this.getCheckedClasses();
+    const selectedSymbolIds = selectedClasses.flatMap((symbolClass) => symbolClass.symbols.map((symbol) => symbol.id));
+
+    if (selectedSymbolIds.length === 0) {
+      return;
+    }
+
+    const dialogOptions = createDialogOptions({
+      title: this.translocoService.translate(`${featureScopeName}.symbolsLibrary.deleteClasses.title`),
+      message: this.translocoService.translate(`${featureScopeName}.symbolsLibrary.deleteClasses.description`),
+      primaryButtonText: this.translocoService.translate(`${featureScopeName}.symbolsLibrary.deleteClasses.delete`),
+      secondaryButtonText: this.translocoService.translate(`${featureScopeName}.symbolsLibrary.deleteClasses.cancel`),
+      dialogWidth: '448px',
+      useInnerHTML: true,
+      wrapperClass: 'ai-symbols-delete-items-dialog',
+    });
+    const deleteDialog = this.dialogService.deleteConfirmation(dialogOptions);
+
+    deleteDialog.afterClosed$.subscribe((dialogResult) => {
+      if (dialogResult) {
+        const editingClassIsBeingDeleted =
+          this.editingClass &&
+          selectedClasses.some((sc) => {
+            return sc.category === this.editingClass.category && sc.name === this.editingClass.name;
+          });
+
+        if (editingClassIsBeingDeleted) {
+          this.editingClass = null; // close editing if open
+        }
+
+        this.autocountApi.deleteAISymbols(selectedSymbolIds);
+      }
+    });
   }
 }
