@@ -1,26 +1,26 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { describe, expect, it, beforeEach } from '@jest/globals';
+import { BehaviorSubject } from 'rxjs';
 import { WorkPackagesByProjectComponent } from './work-packages-by-project.component';
 
 describe('WorkPackagesByProjectComponent', () => {
   let fixture: ComponentFixture<WorkPackagesByProjectComponent>;
   let component: WorkPackagesByProjectComponent;
-  let routeMock: { snapshot: { paramMap: ReturnType<typeof convertToParamMap> } };
+  let paramMapSubject: BehaviorSubject<ReturnType<typeof convertToParamMap>>;
 
   beforeEach(async () => {
-    routeMock = {
-      snapshot: {
-        paramMap: convertToParamMap({ projectId: 'project-123' }),
-      },
-    };
+    paramMapSubject = new BehaviorSubject(convertToParamMap({ projectId: 'project-123' }));
 
     await TestBed.configureTestingModule({
       imports: [WorkPackagesByProjectComponent],
       providers: [
         {
           provide: ActivatedRoute,
-          useValue: routeMock,
+          useValue: {
+            paramMap: paramMapSubject.asObservable(),
+            snapshot: { paramMap: convertToParamMap({ projectId: 'project-123' }) },
+          },
         },
       ],
     }).compileComponents();
@@ -34,8 +34,14 @@ describe('WorkPackagesByProjectComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should expose project id from route params', () => {
-    expect(component.projectId).toBe('project-123');
+  it('should expose project id from route params as reactive signal', () => {
+    expect(component.projectId()).toBe('project-123');
+  });
+
+  it('should update project id when route params change', () => {
+    expect(component.projectId()).toBe('project-123');
+    paramMapSubject.next(convertToParamMap({ projectId: 'project-456' }));
+    expect(component.projectId()).toBe('project-456');
   });
 
   it('should render project id in placeholder text', () => {
@@ -45,8 +51,7 @@ describe('WorkPackagesByProjectComponent', () => {
   });
 
   it('should return empty string when project id is missing', () => {
-    routeMock.snapshot.paramMap = convertToParamMap({});
-
-    expect(component.projectId).toBe('');
+    paramMapSubject.next(convertToParamMap({}));
+    expect(component.projectId()).toBe('');
   });
-});
+}

@@ -6,9 +6,10 @@ import { WORK_PACKAGES_FEATURE_KEY, workPackagesReducer } from './work-packages.
 
 export function provideWorkPackagesState(): EnvironmentProviders {
   return makeEnvironmentProviders([
+    // Bridge NgModule root store with route-level lazy feature registration.
     importProvidersFrom(
       StoreModule.forFeature(WORK_PACKAGES_FEATURE_KEY, workPackagesReducer),
-      EffectsModule.forFeature([WorkPackagesEffects])
+      EffectsModule.forFeature([WorkPackagesEffects]),
     ),
   ]);
 }
