@@ -98,6 +98,17 @@ describe('CableTemperatureUi', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should disable ambient temperature input when temperature option is unavailable', () => {
+    opts.temperature!.available = false;
+    fixture.detectChanges();
+
+    const ambientTemperatureInput = fixture.nativeElement.querySelector('#ambTemp') as HTMLInputElement;
+
+    expect(ambientTemperatureInput.hasAttribute('disabled')).toBe(true);
+
+    opts.temperature!.available = true;
+  });
+
   describe('onUpdateShouldOverrideCa', () => {
     
     it('should send Gainsight event and update facade when onUpdateShouldOverrideCa is called', () => {
