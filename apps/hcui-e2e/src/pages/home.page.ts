@@ -25,9 +25,10 @@ export class HomePage {
 
   // ── Actions ─────────────────────────────────────────────────────────────────
 
-  /** Navigate to the application root. */
+  /** Navigate to the application login page. */
   async goto(): Promise<void> {
-    await this.page.goto('https://dev-hcui.trimbleplatform.ninja/login?automation=true');
+    const query = process.env['AUTOMATION_LOGIN'] === 'true' ? '?automation=true' : '';
+    await this.page.goto(`/login${query}`);
   }
 
   /**

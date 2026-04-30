@@ -3,6 +3,9 @@
  */
 
 import { defineConfig, devices } from '@playwright/test';
+import { config } from 'dotenv';
+
+config(); // load .env from the project root (apps/hcui-e2e/.env)
 
 /**
  * Playwright configuration for hcui-e2e.
@@ -19,6 +22,7 @@ import { defineConfig, devices } from '@playwright/test';
 
 const baseURL = process.env['HCUI_BASE_URL'] ?? 'http://localhost:4200';
 const isCI = !!process.env['CI'];
+const isRemote = !!process.env['HCUI_BASE_URL'];
 
 export default defineConfig({
   testDir: './src/tests',
@@ -61,14 +65,18 @@ export default defineConfig({
   ],
 
   /**
-   * Automatically start the dev server before running tests when no
-   * HCUI_BASE_URL is provided. On CI, the server is expected to be
-   * running separately, so reuseExistingServer is true.
+   * Only start the local dev server when no HCUI_BASE_URL is provided.
+   * When targeting a deployed environment, skip the webServer entirely.
+   * On CI, the server is expected to be running separately.
    */
-  webServer: {
-    command: 'nx run hcui:serve',
-    url: baseURL,
-    reuseExistingServer: !isCI,
-    timeout: 240_000,
-  },
+  ...(isRemote
+    ? {}
+    : {
+        webServer: {
+          command: 'nx run hcui:serve',
+          url: baseURL,
+          reuseExistingServer: !isCI,
+          timeout: 240_000,
+        },
+      }),
 });
