@@ -133,7 +133,7 @@ export class BulkEditEffects {
     this.actions$.pipe(
       ofType(BulkEditActions.getBulkProtectiveDevices),
       switchMap((action) =>
-        this.bulkEditService.getBulkProtectiveDevices(action.projectId).pipe(
+        this.bulkEditService.getBulkProtectiveDevices(action.projectId, action.filter).pipe(
           map((devices) => BulkEditActions.getBulkProtectiveDevicesSuccess({ devices })),
           catchError((error) => of(BulkEditActions.getBulkProtectiveDevicesFailure({ error })))
         )

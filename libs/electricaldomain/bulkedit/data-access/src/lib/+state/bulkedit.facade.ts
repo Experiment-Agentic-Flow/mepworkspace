@@ -3,7 +3,7 @@ import { select, Store } from '@ngrx/store';
 
 import * as BulkEditActions from './bulkedit.actions';
 import * as BulkEditSelectors from './bulkedit.selectors';
-import { DisplayableDeviceCombination, DisplayableViewCable, ViewCablePatch } from './bulkedit.models';
+import { DeviceOwnershipFilter, DisplayableDeviceCombination, DisplayableViewCable, ViewCablePatch } from './bulkedit.models';
 import { ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
 
 @Injectable()
@@ -93,8 +93,8 @@ export class BulkEditFacade {
 
   //#region Bulk protective devices methods
 
-  getBulkProtectiveDevices(projectId: string) {
-    this.store.dispatch(BulkEditActions.getBulkProtectiveDevices({ projectId }));
+  getBulkProtectiveDevices(projectId: string, filter?: DeviceOwnershipFilter[] | undefined): void {
+    this.store.dispatch(BulkEditActions.getBulkProtectiveDevices({ projectId, filter }));
   }
 
   getRowOptionsForProtectiveDevice(ownerId: string) {

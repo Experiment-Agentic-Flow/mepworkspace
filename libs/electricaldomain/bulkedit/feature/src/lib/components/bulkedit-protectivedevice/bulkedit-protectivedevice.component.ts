@@ -4,9 +4,10 @@ import { ActivatedRoute } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
 import { BulkEditGridComponent } from '../bulkedit-grid/bulkedit-grid.component';
-import { BulkEditFacade, BulkEditGridOptions } from '@hcworkspace/electricaldomain/bulkedit/data-access';
+import { BulkEditFacade, BulkEditFilterProviderService, BulkEditGridOptions, DeviceOwnershipFilter } from '@hcworkspace/electricaldomain/bulkedit/data-access';
 import { EditorPreparingEvent, RowUpdatingEvent } from 'devextreme/ui/data_grid';
 import { DeviceCombinationOptions, ProtectiveDevice } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'ed-bulkedit-protectivedevice',
@@ -18,13 +19,17 @@ import { DeviceCombinationOptions, ProtectiveDevice } from 'libs/electricaldomai
 export class BulkEditProtectiveDeviceComponent implements OnInit {
   private readonly bulkEditFacade = inject(BulkEditFacade);
   private readonly route = inject(ActivatedRoute);
+  private readonly filterProvider = inject(BulkEditFilterProviderService);
 
   bulkProtectiveDevicesSignal = this.bulkEditFacade.bulkProtectiveDevicesSignal;
   bulkProtectiveDevicesLoadedSignal = this.bulkEditFacade.bulkProtectiveDevicesLoadedSignal;
+  isWaitingForFilterSignal = this.bulkEditFacade.isWaitingForFilterSignal;
 
   bulkEditGrid = viewChild(BulkEditGridComponent);
 
   selectedRowKeys = signal<string[]>([]);
+
+  bulkEditFilter: DeviceOwnershipFilter[] | undefined = undefined;
 
   private readonly multiEditColumns: readonly string[] = ['displayableOwnerName', 'protectedComponentName', 'ocpd', 'rcd', 'afdd'];
 
@@ -102,9 +107,20 @@ export class BulkEditProtectiveDeviceComponent implements OnInit {
     onSelectionChanged: (event) => this.onSelectionChanged(event),
   };
 
+  constructor() {
+    this.filterProvider.requestFilter("cable");
+    this.filterProvider.filter$.pipe(takeUntilDestroyed()).subscribe((filter) => {
+      this.bulkEditFilter = filter?.include as DeviceOwnershipFilter[] | undefined;
+      // Only when the filter is received we should call the API to get the protective devices.
+      if (this.projectId && this.filterProvider.shouldWaitForFilter && !this.isWaitingForFilterSignal()) {
+        this.bulkEditFacade.getBulkProtectiveDevices(this.projectId, this.bulkEditFilter);
+      }
+     })
+  }
+
   ngOnInit(): void {
     const projectId = this.projectId;
-    if (projectId) {
+    if (projectId && !this.isWaitingForFilterSignal()) {
       this.bulkEditFacade.getBulkProtectiveDevices(projectId);
     }
   }

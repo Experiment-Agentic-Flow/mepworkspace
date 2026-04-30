@@ -1,18 +1,22 @@
 <div *transloco="let t">
-  @defer (when bulkProtectiveDevicesLoadedSignal()) {
-    @if (bulkProtectiveDevicesSignal().length === 0) {
-    <p>No protective devices found for this project.</p>
-    } @else {
+  @if (isWaitingForFilterSignal()) {
+    <p>Waiting for filter...</p>
+  } @else {
+    @defer (when bulkProtectiveDevicesLoadedSignal()) {
+      @if (bulkProtectiveDevicesSignal().length === 0) {
+        <p>No protective devices found for this project.</p>
+      } @else {
       <bulkedit-grid
       [dataSource]="gridDataSource()"
       [gridOptions]="gridOptions">
       </bulkedit-grid>
+      }
+    } @loading {
+      <div>
+        <p>Loading protective devices...</p>
+      </div>
+    } @placeholder {
+      <p>Fetching data...</p>
     }
-  } @loading {
-    <div>
-      <p>Loading protective devices...</p>
-    </div>
-  } @placeholder {
-    <p>Fetching data...</p>
   }
 </div>
