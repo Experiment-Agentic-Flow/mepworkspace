@@ -64,6 +64,6 @@
     "title": "Pricing and Labor",
     "totalPrice": "Total Price",
     "hrs": "Hrs",
-    "totalLabor": "Total Labor"
+    "labor": "Labor"
   }
 }
