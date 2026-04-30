@@ -326,6 +326,42 @@ describe('Assembly Takeoff Selectors', () => {
     });
   });
 
+  describe('specialized stage item selectors', () => {
+    it('should return specialized items', () => {
+      const items = [
+        { id: 'acc-1', category: AssemblyCategory.SpecializedAccessories },
+        { id: 'wire-1', category: AssemblyCategory.SpecializedWiring },
+      ] as any;
+      featureState.specializedItems = items;
+
+      const result = AssemblyTakeoffSelectors.getSpecializedItems(storeState);
+
+      expect(result).toEqual(items);
+    });
+
+    it('should return only accessories items', () => {
+      featureState.specializedItems = [
+        { id: 'acc-1', category: AssemblyCategory.SpecializedAccessories },
+        { id: 'wire-1', category: AssemblyCategory.SpecializedWiring },
+      ] as any;
+
+      const result = AssemblyTakeoffSelectors.getSpecializedAccessoriesItems(storeState);
+
+      expect(result).toEqual([{ id: 'acc-1', category: AssemblyCategory.SpecializedAccessories }]);
+    });
+
+    it('should return only wiring items', () => {
+      featureState.specializedItems = [
+        { id: 'acc-1', category: AssemblyCategory.SpecializedAccessories },
+        { id: 'wire-1', category: AssemblyCategory.SpecializedWiring },
+      ] as any;
+
+      const result = AssemblyTakeoffSelectors.getSpecializedWiringItems(storeState);
+
+      expect(result).toEqual([{ id: 'wire-1', category: AssemblyCategory.SpecializedWiring }]);
+    });
+  });
+
   describe('getAssemblyKey', () => {
     it('should return the assembly key', () => {
       featureState.key = 'My assembly key';

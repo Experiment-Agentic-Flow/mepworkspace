@@ -47,6 +47,53 @@ describe('AssemblyTakeoffReducer ', () => {
 
         expect(result.contentCatalog).toEqual(contentCatalog);
       });
+
+      it('should reset specialized items when content is selected', () => {
+        const populatedState = {
+          ...state,
+          specializedItems: [{ id: 'stale-item' } as any],
+        };
+
+        const result = assemblyTakeoffReducer(
+          populatedState,
+          testCaseAction({
+            catalog: 'catalog',
+            itemId: '',
+            assemblyName: '',
+            assemblyCategory: AssemblyCategory.Assembly,
+          })
+        );
+
+        expect(result.specializedItems).toEqual([]);
+      });
+    });
+  });
+
+  describe('specializedStageItems', () => {
+    it('should set specialized items when specializedStageItemsLoaded is dispatched', () => {
+      const items = [
+        {
+          id: 'acc-1',
+          contentType: 'item',
+          description: 'Accessory 1',
+          category: AssemblyCategory.SpecializedAccessories,
+        },
+      ] as any;
+
+      const result = assemblyTakeoffReducer(state, AssemblyAction.specializedStageItemsLoaded({ items }));
+
+      expect(result.specializedItems).toEqual(items);
+    });
+
+    it('should clear specialized items when specializedStageItemsLoadFailure is dispatched', () => {
+      const populatedState = {
+        ...state,
+        specializedItems: [{ id: 'existing-item' } as any],
+      };
+
+      const result = assemblyTakeoffReducer(populatedState, AssemblyAction.specializedStageItemsLoadFailure());
+
+      expect(result.specializedItems).toEqual([]);
     });
   });
 

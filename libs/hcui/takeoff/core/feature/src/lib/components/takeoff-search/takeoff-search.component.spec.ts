@@ -99,6 +99,7 @@ describe('TakeoffSearchComponent', () => {
           events: {
             searchItemsAdded$: of({
               providerKey: 'provider-key',
+              filterId: 'filter-9',
               data: [
                 {
                   id: 'item-id',
@@ -114,7 +115,11 @@ describe('TakeoffSearchComponent', () => {
 
       fixture.componentInstance.onContentSearchReady(options as any);
 
-      expect(takeoffClickedSpy).toHaveBeenCalledWith({ providerKey: 'provider-key', item: { id: 'item-id' } });
+      expect(takeoffClickedSpy).toHaveBeenCalledWith({
+        providerKey: 'provider-key',
+        item: { id: 'item-id' },
+        filterId: 'filter-9',
+      });
     });
   });
 });

@@ -5,7 +5,11 @@ import {
   Catalog,
   ItemMeasureType,
 } from '@hcworkspace/data-models/estimate-models';
-import { AssemblyChangeTracking, AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
+import {
+  AssemblyChangeTracking,
+  AssemblyItem,
+  SpecializedStageItem,
+} from '@hcworkspace/hcui/takeoff/assemblies/model';
 import * as AssemblyCalc from '@hcworkspace/hcui/takeoff/assemblies/util';
 import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { createReducer, on } from '@ngrx/store';
@@ -27,6 +31,7 @@ export interface AssemblyTakeoffState {
   assemblyType: AssemblyType | undefined;
   assemblyCategory: AssemblyCategory | undefined;
   specializedAssemblyDescription: string | undefined;
+  specializedItems: SpecializedStageItem[];
   assemblyItems: AssemblyItem[] | undefined;
   previewItems: AssemblyItem[];
   previewTotalPrice: number;
@@ -47,6 +52,7 @@ export const initialState: AssemblyTakeoffState = {
   assemblyType: undefined,
   assemblyCategory: undefined,
   specializedAssemblyDescription: undefined,
+  specializedItems: [],
   assemblyItems: undefined,
   previewItems: [],
   previewTotalPrice: undefined,
@@ -72,9 +78,18 @@ export const assemblyTakeoffReducer = createReducer(
     ...state,
     contentCatalog: action.catalog,
     isExistingAssembly: false,
+    specializedItems: [],
     previewItems: [],
     previewTotalPrice: 0,
     previewTotalLabor: 0,
+  })),
+  on(AssemblyAction.specializedStageItemsLoaded, (state, action) => ({
+    ...state,
+    specializedItems: action.items,
+  })),
+  on(AssemblyAction.specializedStageItemsLoadFailure, (state) => ({
+    ...state,
+    specializedItems: [],
   })),
   on(SharedAssemblyTakeoffAction.assemblySelectedForEdit, (state, action) => {
     return {

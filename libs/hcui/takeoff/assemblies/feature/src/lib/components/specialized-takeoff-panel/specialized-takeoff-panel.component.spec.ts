@@ -16,10 +16,12 @@ import { ItemDescriptionComponent } from '@hcworkspace/shared/estimating/user-in
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { AngularSplitModule } from 'angular-split';
 import { DxAccordionModule, DxTemplateDirective } from 'devextreme-angular';
+import { SpecializedTakeoffStages } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { MockComponent, MockModule, MockService, ngMocks } from 'ng-mocks';
 import { ItemPreviewGridComponent } from '../item-preview-grid/item-preview-grid.component';
 import { BaseAssemblyComponent } from '../specialized-takeoff-stages/base-assembly/base-assembly.component';
-import { SpecializedTakeoffPanelComponent, TakeoffStage } from './specialized-takeoff-panel.component';
+import { StageItemsComponent } from '../specialized-takeoff-stages/stage-items/stage-items.component';
+import { SpecializedTakeoffPanelComponent } from './specialized-takeoff-panel.component';
 
 describe('SpecializedTakeoffPanelComponent', () => {
   let component: SpecializedTakeoffPanelComponent;
@@ -69,6 +71,7 @@ describe('SpecializedTakeoffPanelComponent', () => {
             AngularSplitModule,
             DxAccordionModule,
             BaseAssemblyComponent,
+            StageItemsComponent,
             ItemDescriptionComponent,
             ItemPreviewGridComponent,
             WbsSelectComponent,
@@ -80,6 +83,7 @@ describe('SpecializedTakeoffPanelComponent', () => {
             MockModule(AngularSplitModule),
             MockModule(DxAccordionModule),
             MockComponent(BaseAssemblyComponent),
+            MockComponent(StageItemsComponent),
             MockComponent(ItemDescriptionComponent),
             MockComponent(ItemPreviewGridComponent),
             MockComponent(WbsSelectComponent),
@@ -207,13 +211,14 @@ describe('SpecializedTakeoffPanelComponent', () => {
         expect(button.nativeElement.disabled).toBe(false);
       });
 
-      it('should add items to preview and expand accessories accordion when clicked', () => {
+      it('should add items to preview and expand accessories accordion when clicked, and collapse wbs accordion', () => {
         createComponent();
 
         component.onAddBaseAssemblyClicked();
 
         expect(assemblyFacadeMock.assemblyItemsAddedToPreview).toHaveBeenCalledTimes(1);
-        expect(component.selectedStageIndex).toEqual(TakeoffStage.Accessories);
+        expect(component.selectedStageIndex).toEqual(SpecializedTakeoffStages.Accessories);
+        expect(component.selectedWbsAccordionIndex).toEqual(-1);
       });
     });
   });

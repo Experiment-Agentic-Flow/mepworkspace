@@ -1,0 +1,9 @@
+{
+  "name": "shared-content-provider-assembly-library-assemblies-api",
+  "$schema": "../../../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/shared/content/provider/assembly-library/assemblies/api/src",
+  "prefix": "lib",
+  "tags": [],
+  "projectType": "library",
+  "targets": {}
+}

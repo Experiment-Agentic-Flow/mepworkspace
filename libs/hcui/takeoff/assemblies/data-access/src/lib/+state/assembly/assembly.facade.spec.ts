@@ -81,6 +81,24 @@ describe('AssemblyFacade', () => {
         })
       );
     });
+
+    it('should dispatch the assemblySelectedForTakeoff action with listId when provided', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch').mockImplementation();
+
+      const subject = TestBed.inject(AssemblyFacade);
+      subject.assemblySelectedForTakeoff('catalog', 'item-id', 'assembly-name', AssemblyCategory.Specialized, 'list-1');
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        AssemblyAction.assemblySelected({
+          catalog: 'catalog',
+          itemId: 'item-id',
+          assemblyName: 'assembly-name',
+          assemblyCategory: AssemblyCategory.Specialized,
+          listId: 'list-1',
+        })
+      );
+    });
   });
 
   describe('countChanged', () => {
@@ -225,6 +243,28 @@ describe('AssemblyFacade', () => {
       subject.assemblyKey$.subscribe((assemblyKey) => (actualAssemblyKey = assemblyKey));
 
       expect(actualAssemblyKey).toEqual(expectedAssemblyKey);
+    });
+  });
+
+  describe('specialized stage item signals', () => {
+    it('should provide specialized accessories items from state', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const accessories = [{ id: 'a-1' }] as any;
+      storeMock.overrideSelector(AssemblyTakeoffQuery.getSpecializedAccessoriesItems, accessories);
+
+      const subject = TestBed.inject(AssemblyFacade);
+
+      expect(subject.specializedAccessoriesItems()).toEqual(accessories);
+    });
+
+    it('should provide specialized wiring items from state', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const wiring = [{ id: 'w-1' }] as any;
+      storeMock.overrideSelector(AssemblyTakeoffQuery.getSpecializedWiringItems, wiring);
+
+      const subject = TestBed.inject(AssemblyFacade);
+
+      expect(subject.specializedWiringItems()).toEqual(wiring);
     });
   });
 });
