@@ -15,6 +15,7 @@ import {
   HostListener,
   effect,
   untracked,
+  isDevMode,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -37,6 +38,8 @@ import {
   ViewerIntegrationService,
   ViewerStateMachineService,
   ConnectedElementSelectionService,
+  ConnectedElementResolverService,
+  ConnectivityIndexService,
   IFabItem,
   getNextWorkPackageColor,
   ModelCacheService,
@@ -63,6 +66,7 @@ import {
 } from './viewer-3d.types';
 import { setViewerModelVisibility } from './viewer-3d-model-visibility.utils';
 import { BomDataService } from './components/bom-panel/bom-data.service';
+import { WESTMINSTER_PIPE_DEMO_MODEL_ID } from './components/bom-panel/bom-westminster.constants';
 import { ProjectsFacade, ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
 import { Store } from '@ngrx/store';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -97,6 +101,8 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   private destroyRef = inject(DestroyRef);
   private toastService = inject(MepToastService);
   private connectedElementSelection = inject(ConnectedElementSelectionService);
+  private connectedElementResolver = inject(ConnectedElementResolverService);
+  private connectivityIndex = inject(ConnectivityIndexService);
   private route = inject(ActivatedRoute);
   private wpCreationContext = inject(WpCreationContextService);
   private dashboardModelContext = inject(DashboardModelContextService);
@@ -190,6 +196,9 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   // This preserves the order in which elements were added via Tab/Shift+Tab keys
   private selectionChain: string[] = [];
   private growthStack: Array<{ direction: 'forward' | 'backward'; elements: string[] }> = [];
+
+  /** Avoid duplicate console dumps when `?debugGrow=1` and Westminster model loads more than once. */
+  private westminsterGrowDiagnosticsLogged = new Set<string>();
 
   // Stable reference to the last non-empty selection.
   private lastNonEmptySelection: string[] = [];
@@ -916,7 +925,33 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
         return;
       }
 
-      const nextElements = await this.viewerIntegration.getNextConnectedElements(this.selectionChain, direction);
+      // Dev-mode one-shot: dump raw properties of the tip element so we can see the
+      // exact Westminster property format (pset names, property names, values).
+      if (isDevMode()) {
+        const tipId = direction === 'forward'
+          ? this.selectionChain[this.selectionChain.length - 1]
+          : this.selectionChain[0];
+        const tipParsed = this.connectivityIndex.parseElementId(tipId ?? '');
+        if (tipParsed) {
+          const cachedProps = this.connectivityIndex.propertyCache.get(tipId ?? '');
+          if (cachedProps) {
+            // eslint-disable-next-line no-console -- intentional dev diagnostic: show raw Westminster psets
+            console.debug('[grow:props] tip entity cached psets:', JSON.parse(JSON.stringify(cachedProps)));
+          } else {
+            // eslint-disable-next-line no-console -- intentional dev diagnostic
+            console.debug('[grow:props] tip entity', tipParsed.entityId, 'NOT in propertyCache — index may be missing or model.getProperties returned null');
+          }
+          const graphEntry = this.connectivityIndex.connectionGraph.get(tipParsed.entityId);
+          // eslint-disable-next-line no-console -- intentional dev diagnostic
+          console.debug('[grow:graph] connectionGraph entry:', graphEntry, '| uniqueIdMap size:', this.connectivityIndex.uniqueIdToEntityId.size, '| indexBuilt:', this.connectivityIndex.indexBuilt);
+        }
+      }
+
+      const { elements: nextElements, tier } = await this.connectedElementResolver.getNextConnectedElements(
+        this.selectionChain,
+        direction,
+        this.selectionChain
+      );
 
       if (nextElements.length === 0) {
         this.setOverlayStatus(`End of run (${direction})`, 'info', 2000);
@@ -934,7 +969,13 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
       this.assemblyFacade.setSelectedElements([...this.selectionChain]);
       await this.viewerIntegration.selectElementsInViewer(this.selectionChain);
 
-      this.setOverlayStatus(`+${nextElements.length} element (${this.selectionChain.length} total)`, 'success', 2000);
+      const tierSuffix =
+        tier !== undefined && (isDevMode() || this.isDebugGrowUrlEnabled()) ? ` (tier ${tier})` : '';
+      this.setOverlayStatus(
+        `+${nextElements.length} element${tierSuffix} (${this.selectionChain.length} total)`,
+        'success',
+        2000
+      );
     } catch (error) {
       this.setOverlayStatus(this.getErrorMessage(error, 'Error growing selection'), 'error', 2000);
     }
@@ -1538,7 +1579,9 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
 
     this.modelLoading.setFabViewerIframe(this.fabViewerIframe);
     this.applyModelClassificationVisuals(modelId);
-    void this.modelLoading.requestSpoolIndexAndLoadAssemblies(modelId);
+    void this.modelLoading.requestSpoolIndexAndLoadAssemblies(modelId).then(() => {
+      void this.maybeRunWestminsterGrowDiagnostics(modelId);
+    });
   }
 
   /**
@@ -1730,6 +1773,106 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
       getErrorMessage: (error, fallback) => this.getErrorMessage(error, fallback),
       toastError: (message) => this.toastService.error(message),
       onDirectModeModelLoaded: (loadedModelId) => this.applyModelClassificationVisuals(loadedModelId, fileName),
+      onDirectModeIndexReady: (loadedModelId) => {
+        void this.maybeRunWestminsterGrowDiagnostics(loadedModelId, fileName);
+      },
     });
+  }
+
+  /** `?debugGrow=1` enables one-shot Westminster connectivity diagnostics in the browser console. */
+  private isDebugGrowUrlEnabled(): boolean {
+    if (typeof window === 'undefined') return false;
+    try {
+      return new URLSearchParams(window.location.search).get('debugGrow') === '1';
+    } catch {
+      return false;
+    }
+  }
+
+  private isWestminsterGrowDiagnosticsTarget(panelModelId: string, fileName?: string): boolean {
+    const blob = `${panelModelId}\n${fileName ?? ''}`.toLowerCase();
+    return (
+      blob.includes('westminster') ||
+      blob.includes(WESTMINSTER_PIPE_DEMO_MODEL_ID.toLowerCase()) ||
+      blob.includes('pipe demo')
+    );
+  }
+
+  /**
+   * Logs connectivity index stats and sample element properties when debugging Tab grow on Westminster.
+   * Gate: `?debugGrow=1` + Westminster-related model id/file name.
+   */
+  private async maybeRunWestminsterGrowDiagnostics(panelModelId: string, fileName?: string): Promise<void> {
+    if (!this.isDebugGrowUrlEnabled() || !this.isWestminsterGrowDiagnosticsTarget(panelModelId, fileName)) {
+      return;
+    }
+    const dedupeKey = `${panelModelId}|${fileName ?? ''}`;
+    if (this.westminsterGrowDiagnosticsLogged.has(dedupeKey)) return;
+    this.westminsterGrowDiagnosticsLogged.add(dedupeKey);
+
+    try {
+      await this.connectedElementSelection.buildIndexForCurrentModel();
+    } catch {
+      /* ignore — diagnostics only */
+    }
+
+    const idx = this.connectivityIndex;
+    const stats = idx.indexStats();
+    const entityIds = [...idx.validEntityIds].sort((a, b) => a - b);
+    const minId = entityIds[0];
+    const maxId = entityIds.length ? entityIds[entityIds.length - 1] : undefined;
+
+    // eslint-disable-next-line no-console -- intentional debugGrow diagnostics
+    console.groupCollapsed('[debugGrow] Westminster / Tab grow connectivity');
+    // eslint-disable-next-line no-console -- intentional debugGrow diagnostics
+    console.log('panelModelId', panelModelId, 'fileName', fileName);
+    // eslint-disable-next-line no-console -- intentional debugGrow diagnostics
+    console.log('indexModelId', idx.indexModelId, 'indexBuilt', idx.indexBuilt, 'indexStats', stats);
+    // eslint-disable-next-line no-console -- intentional debugGrow diagnostics
+    console.log('validEntityIds.size', idx.validEntityIds.size, 'entityId range', minId, maxId);
+    // eslint-disable-next-line no-console -- intentional debugGrow diagnostics
+    console.log('connectionGraph.size', idx.connectionGraph.size, 'uniqueIdToEntityId.size', idx.uniqueIdToEntityId.size);
+
+    const viewer = this.viewerIntegration.getViewerInstance();
+    const models = viewer?.getModels?.() || [];
+    const model = models.find((m): m is ViewerModelLike => {
+      const id = m.modelId || m.id;
+      return !!id && !String(id).includes('markup');
+    });
+
+    const sampleIds = entityIds.slice(0, 5);
+    for (const eid of sampleIds) {
+      if (!model?.getProperties) break;
+      try {
+        const props = await model.getProperties(eid);
+        const summary = this.summarizePropertiesForGrowDebug(props);
+        // eslint-disable-next-line no-console -- intentional debugGrow diagnostics
+        console.log(`entity ${eid}`, summary);
+      } catch {
+        // eslint-disable-next-line no-console -- intentional debugGrow diagnostics
+        console.log(`entity ${eid}`, '(getProperties failed)');
+      }
+    }
+    // eslint-disable-next-line no-console -- intentional debugGrow diagnostics
+    console.groupEnd();
+  }
+
+  private summarizePropertiesForGrowDebug(propertySets: unknown): { psetNames: string[]; connectionRelatedKeys: string[] } {
+    const psetNames: string[] = [];
+    const connectionRelatedKeys: string[] = [];
+    if (!Array.isArray(propertySets)) {
+      return { psetNames, connectionRelatedKeys };
+    }
+    for (const pset of propertySets as { name?: string; properties?: { name?: string }[] }[]) {
+      if (pset?.name) psetNames.push(pset.name);
+      if (!Array.isArray(pset?.properties)) continue;
+      for (const prop of pset.properties) {
+        const n = prop?.name;
+        if (typeof n === 'string' && /connection|connected|unique\s*id/i.test(n)) {
+          connectionRelatedKeys.push(`${pset.name ?? '?'}.${n}`);
+        }
+      }
+    }
+    return { psetNames, connectionRelatedKeys };
   }
 }
