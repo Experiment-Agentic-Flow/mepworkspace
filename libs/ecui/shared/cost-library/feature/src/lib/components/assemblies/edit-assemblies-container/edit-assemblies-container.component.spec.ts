@@ -140,764 +140,814 @@ describe(EditAssembliesContainerComponent.name, () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  describe('component creation', () => {
+    it('should create', () => { // COVERAGE_ONLY
+      expect(component).toBeTruthy();
+    });
   });
 
-  it('should disable rightpanel when formula definition textarea clicked', () => {
-    component.disableRightPanel();
-    expect(component.showEditVariablePanel).toBeFalsy();
-    expect(component.showEditMemberPanel).toBeFalsy();
-    expect(component.noAssemblyMembersSelected).toBeTruthy();
-    expect(component.selectedVariableRow).toBeUndefined();
-    expect(component.selectedMemberRow).toBeUndefined();
+  describe('disableRightPanel', () => {
+    it('should disable rightpanel when formula definition textarea clicked', () => {
+      component.disableRightPanel();
+      expect(component.showEditVariablePanel).toBeFalsy();
+      expect(component.showEditMemberPanel).toBeFalsy();
+      expect(component.noAssemblyMembersSelected).toBeTruthy();
+      expect(component.selectedVariableRow).toBeUndefined();
+      expect(component.selectedMemberRow).toBeUndefined();
+    });
   });
 
-  it('should add new assembly member', () => {
-    let member = new AssemblyMember();
-    member.id = '1';
-    member.description = 'desc';
-    component.assemblyMembers = [member];
-    const translocoService = TestBed.inject(TranslocoService);
-    const createTypeTextMapsSpy = spyOn(component, 'createTypeTextMaps');
-    component.tableComponent = new TableComponent(translocoService);
-    component.addNewAssemblyMember();
+  describe('selectedWbsHierarchies', () => {
+    it('should return selected hier wbs types', () => {
+      component.library.wbsHierarchies = [];
 
-    expect(component.assemblyMembers.length).toBeGreaterThan(0);
-    expect(component.assemblyMembers.last().memberType).toBe(AssemblyMemberType.Item);
-    expect(component.memberTypeTextMap.length).toBe(0);
-    expect(createTypeTextMapsSpy).toHaveBeenCalled();
+      const wbsHierarchy = WbsHierarchy.createSimpleHierarchy("Test 1", 2);
+      component.library.wbsHierarchies.push(wbsHierarchy);
 
-    let variable = new Variable();
-    variable.id = '1';
-    component.assemblyVariables = [variable];
-    component.addNewVariable();
-    expect(component.assemblyVariables.length).toBeGreaterThan(0);
+      expect(component.selectedWbsHierarchies.length).toBe(1);
+
+      expect(component.wbsHierarchies.length).toBeGreaterThan(0);
+      expect(component.showWbs).toBe(false);
+
+      // else part
+      component.library.wbsHierarchies = [];
+
+      expect(component.selectedWbsHierarchies.length).toBe(0);
+
+      component.library.wbsHierarchies = undefined;
+      expect(component.selectedWbsHierarchies.length).toBe(0);
+
+      component.assembly = undefined;
+      expect(component.showWbs).toBe(true);
+    });
   });
 
-  it('should return selected hier wbs types', () => {
-    component.library.wbsHierarchies = [];
+  describe('selectedFlatWbsTypes', () => {
+    it('should return selected flat wbs types', () => {
+      expect(component.selectedFlatWbsTypes.length).toBe(0);
+      component.library.wbsHierarchies = [];
 
-    const wbsHierarchy = WbsHierarchy.createSimpleHierarchy("Test 1", 2);
-    component.library.wbsHierarchies.push(wbsHierarchy);
+      let wbsHierarchy = WbsHierarchy.createSimpleHierarchy("Test 1", 1);
+      component.library.wbsHierarchies.push(wbsHierarchy);
 
-    expect(component.selectedWbsHierarchies.length).toBe(1);
+      expect(component.selectedFlatWbsTypes.length).toBe(1);
 
-    expect(component.wbsHierarchies.length).toBeGreaterThan(0);
-    expect(component.showWbs).toBe(false);
+      component.library.wbsHierarchies = [];
 
-    // else part
-    component.library.wbsHierarchies = [];
+      // else part
+      wbsHierarchy = WbsHierarchy.createSimpleHierarchy("Test 1", 2);
+      component.library.wbsHierarchies.push(wbsHierarchy);
 
-    expect(component.selectedWbsHierarchies.length).toBe(0);
+      expect(component.selectedFlatWbsTypes.length).toBe(0);
 
-    component.library.wbsHierarchies = undefined;
-    expect(component.selectedWbsHierarchies.length).toBe(0);
-
-    component.assembly = undefined;
-    expect(component.showWbs).toBe(true);
+      component.library.wbsHierarchies = undefined;
+      expect(component.selectedWbsHierarchies.length).toBe(0);
+    });
   });
 
-  it('should return selected flat wbs types', () => {
-    expect(component.selectedFlatWbsTypes.length).toBe(0);
-    component.library.wbsHierarchies = [];
-
-    let wbsHierarchy = WbsHierarchy.createSimpleHierarchy("Test 1", 1);
-    component.library.wbsHierarchies.push(wbsHierarchy);
-
-    expect(component.selectedFlatWbsTypes.length).toBe(1);
-
-    component.library.wbsHierarchies = [];
-
-    // else part
-    wbsHierarchy = WbsHierarchy.createSimpleHierarchy("Test 1", 2);
-    component.library.wbsHierarchies.push(wbsHierarchy);
-
-    expect(component.selectedFlatWbsTypes.length).toBe(0);
-
-    component.library.wbsHierarchies = undefined;
-    expect(component.selectedWbsHierarchies.length).toBe(0);
+  describe('collapseWbsLists', () => {
+    it('should collapse Wbs lists', () => {
+      const spy = spyOn(component.collapseChildWbsLists, 'next');
+      component.collapseWbsLists();
+      expect(spy).toHaveBeenCalled();
+    });
   });
 
-  it('should collapse Wbs lists', () => {
-    const spy = spyOn(component.collapseChildWbsLists, 'next');
-    component.collapseWbsLists();
-    expect(spy).toHaveBeenCalled();
+  describe('ngOnInit', () => {
+    it('should validate error when createAssemblyError emits', () => { // COVERAGE_ONLY
+      spyOnProperty(assembliesFacadeStub, 'createAssemblyError$').and.returnValue(of(undefined));
+      component.ngOnInit();
+      expect(component.showSnackbar).toBeTruthy();
+    });
   });
 
-  it('On Row click', () => {
-    component.onMemberRowClick({ row: new AssemblyMember()});
-    expect(component.showEditMemberPanel).toBeTruthy();
-    expect(component.noAssemblyMembersSelected).toBeFalsy();
-    expect(component.showEditVariablePanel).toBeFalsy();
-    expect(component.isVariableAddDisabled).toBeFalsy();
+  describe('deleteAssemblyMember', () => {
+    it('should delete the assembly member with details', () => {
+      component.assemblyMemberDeleteConfirmModal = new BsConfirmModalComponent();
+      const assembly = new Assembly();
+      assembly.id = '1';
+      assembly.code = '1';
+      const assemblyMember = new AssemblyMember();
+      assemblyMember.id = '2';
+      assemblyMember.description = 'desc';
+      assemblyMember.formulaDefinition = 'sqft * 2';
+      assemblyMember.memberType = AssemblyMemberType.Item;
+      //assemblyMember.memberTypeName = 'Item';
+      component.assemblyMembers.push(assemblyMember);
+      component.deleteAssemblyMember(assemblyMember);
+      expect(component.deleteDefinedMember).toBeDefined();
+      expect(component.assemblyMembers.length).toBe(1);
+    });
 
-    component.onVariableRowClick({row: new Variable()});
-    expect(component.showEditMemberPanel).toBeFalsy();
-    expect(component.noAssemblyMembersSelected).toBeFalsy();
-    expect(component.showEditVariablePanel).toBeTruthy();
+    it('should delete the assembly member without any details', () => {
+      const assembly = new Assembly();
+      assembly.id = '1';
+      assembly.code = '1';
+      const assemblyMember = new AssemblyMember();
+      assemblyMember.id = '2';
+      assemblyMember.memberType = AssemblyMemberType.Item;
+      component.assemblyMember = assemblyMember;
+      component.assemblyMembers.push(assemblyMember);
+      component.assembly.members = [assemblyMember];
+      component.deleteAssemblyMember(assemblyMember);
+      //expect(component.membersColumnHeadersLogic.rows.length).toBe(0);
 
-    const variable = new Variable();
-    //variable.isRowSelected = false;
-    component.assemblyVariables = [variable];
-    component.onMemberRowClick({row: new AssemblyMember()});
-    expect(component.assemblyVariables.length).toBe(1);
+      const assemblyMember1 = new AssemblyMember();
+      assemblyMember1.id = '3';
+      component.assemblyMember = assemblyMember;
+      component.deleteAssemblyMember(assemblyMember1);
+      //expect(component.membersColumnHeadersLogic.rows.length).toBe(0);
+
+      component.assemblyMember = assemblyMember1;
+      component.deleteAssemblyMember(assemblyMember1);
+      //expect(component.membersColumnHeadersLogic.rows.length).toBe(0);
+
+      const member = new AssemblyMember();
+      member.id = '4';
+      component.assemblyMember = member;
+      component.deleteAssemblyMember(new AssemblyMember());
+      //expect(component.membersColumnHeadersLogic.rows.length).toBe(0);
+
+      component.assembly = assembly;
+      expect(component.assemblyToEdit).toBe(assembly);
+
+      component.assembly = undefined;
+      expect(component.assemblyToEdit).toBe(undefined);
+    });
+
+    it('should handle deleteAssemblyMember when member has no id', () => {
+      const assemblyMember = new AssemblyMember();
+      assemblyMember.id = undefined;
+      assemblyMember.formulaDefinition = 'formula';
+      component.deleteAssemblyMember(assemblyMember);
+      expect(component.deleteDefinedMember).toBe(undefined);
+    });
   });
 
-  it('On suggestion selected', () => {
-    component.assembly.wbsItemsByCode = {};
-    component.assemblyMember = new AssemblyMember();
-    component.assemblyMember.id = '1';
-    component.assembly.formulaMetaData = new FormulaMetaData();
-    component.assembly.formulaMetaData.variablesUsed = ["old"];
-    component.assemblyMembers.push(component.assemblyMember);
+  describe('showAssemblyMemberDeleteConfirmModal', () => {
+    it('should skip modal when confirm modal is missing', () => {
+      component.assemblyMemberDeleteConfirmModal = undefined;
+      component.showAssemblyMemberDeleteConfirmModal();
+      expect(component.assemblyMemberDeleteConfirmModal).toBeUndefined();
 
-    component.onChangeMember({ fieldName: FieldPath.nameof<AssemblyMember>('unit'), value: 'sqft' });
-    expect(component.assemblyMember.unit).toBe('sqft');
-
-    component.assemblyVariable = new Variable();
-    component.onChangedVariable({ fieldName: FieldPath.nameof<Variable>('unit'), oldValue: 'old', newValue: 'bag' });
-
-    component.units = [new UnitWithCode('old',new UnitBase('unit','type','unit type',1,1)), new UnitWithCode('bag',new UnitBase('unit','type','unit type',1,1))]
-    component.onChangedVariable({ fieldName: FieldPath.nameof<Variable>('unit'), oldValue: 'old', newValue: 'bag' });
-    expect(component.assemblyVariable.unit).toEqual('bag');
+      component.assemblyMemberDeleteConfirmModal = new BsConfirmModalComponent();
+      component.showAssemblyMemberDeleteConfirmModal();
+      expect(component.assemblyMemberDeleteConfirmModal.validatorBlur({value: 'new'})).toBeTruthy();
+    });
   });
 
-  it('On variable name and note change', () => {
-    component.assembly.wbsItemsByCode = {};
-    component.assembly.formulaMetaData = new FormulaMetaData();
-    component.assemblyMember = new AssemblyMember();
-    component.assemblyMember.id = '1';
-    component.assemblyMembers = [component.assemblyMember];
+  describe('deleteAssemblyVariable', () => {
+    it('should delete variable with details attached', () => {
+      const member = new AssemblyMember();
+      member.id = '1';
+      member.description = 'name';
+      member.formulaMetaData = new FormulaMetaData();
 
-    component.onChangeMember({ fieldName: FieldPath.nameof<AssemblyMember>('description'), value: 'name' });
-    expect(component.assemblyMember.description).toBe('name');
+      const member1 = new AssemblyMember();
+      member1.id = '2';
+      member1.description = 'name1';
+      member1.formulaMetaData = new FormulaMetaData();
 
-    component.onChangeMember({ fieldName: FieldPath.nameof<AssemblyMember>('formulaDefinition'), value: 'formula' });
-    expect(component.assemblyMember.formulaDefinition).toBe('formula');
+      component.assembly.formulaMetaData = new FormulaMetaData();
 
-    component.onChangeMember({ fieldName: FieldPath.nameof<AssemblyMember>('description'), value: 'description' });
-    expect(component.assemblyMember.description).toBe('description');
+      component.assemblyMember = member;
+      component.assembly.members = [member, member1];
+      component.assemblyMembers = [member, member1];
 
-    component.assemblyVariable = new Variable();
-    component.assemblyVariable.minimum = 2;
-    component.assemblyVariable.maximum = 6;
-    component.assemblyVariable.initialValue = 2;
-    component.assemblyVariables = [component.assemblyVariable];
-    component.onChangedVariable({ fieldName: FieldPath.nameof<Variable>('name'), oldValue: '', newValue: 'variable' });
-    expect(component.assemblyVariable.name).toBe('variable');
+      const variable = new Variable();
+      variable.id = '1';
+      variable.name = 'name';
+      variable.note = 'note';
 
-    component.onChangedVariable({ fieldName: FieldPath.nameof<Variable>('note'), oldValue: '', newValue: 'note' });
-    expect(component.assemblyVariable.note).toBe('note');
+      const variable1 = new Variable();
+      variable1.id = '2';
+      variable1.name = 'name1';
+      variable1.note = 'note1';
 
-    component.onChangedVariable({ fieldName: FieldPath.nameof<Variable>('minimum'), oldValue: 2, newValue: 1 });
-    expect(component.assemblyVariable.minimum).toBe(1);
+      const variable2 = new Variable();
+      variable2.id = '3';
+      variable2.name = 'name2';
+      variable2.note = 'note2';
 
-    component.onChangedVariable({ fieldName: FieldPath.nameof<Variable>('maximum'), oldValue: 6, newValue: 5 });
-    expect(component.assemblyVariable.maximum).toBe(5);
+      component.assemblyVariables = [variable, variable1, variable2];
+      component.assemblyVariableDeleteConfirmModal = new BsConfirmModalComponent();
+      component.deleteAssemblyVariable(variable);
+      expect(component.deleteDefinedVariable).toEqual(variable);
+    });
 
-    component.onChangedVariable({ fieldName: FieldPath.nameof<Variable>("initialValue"), oldValue: 2, newValue: 1 });
-    expect(component.assemblyVariable.initialValue).toBe(1);
+    it('should delete variable without details attached', () => {
+      const variable = new Variable();
+      variable.id = '1';
+      variable.name = 'name';
 
-    component.onChangedVariable({ fieldName: FieldPath.nameof<Variable>('minimum'), oldValue: 1, newValue: undefined });
-    expect(component.assemblyVariable.minimum).toBe(undefined);
+      const variable1 = new Variable();
+      variable.id = '2';
+      variable.name = undefined;
+      component.assemblyVariable = variable;
+      component.assembly.variables = [variable1];
+      component.assembly.formulaMetaData = new FormulaMetaData();
 
-    component.onChangedVariable({ fieldName: FieldPath.nameof<Variable>('maximum'), oldValue: 5, newValue: undefined });
-    expect(component.assemblyVariable.maximum).toBe(undefined);
+      component.assemblyVariables = [variable1];
+      component.deleteAssemblyVariable(variable1);
+      expect(component.showEditVariablePanel).toBe(false);
+      //expect(component.variablesColumnHeadersLogic.rows.length).toBe(0);
 
-    component.onChangedVariable({ fieldName: FieldPath.nameof<Variable>("initialValue"), oldValue: 1, newValue: undefined });
-    expect(component.assemblyVariable.initialValue).toBe(undefined);
+      component.deleteAssemblyVariable(variable);
 
-    component.assemblyVariable.name = "variable";
-    component.assemblyVariables = [component.assemblyVariable];
-    component.assemblyMember.formulaMetaData = new FormulaMetaData();
-    component.assemblyMember.formulaMetaData.hasDefinitionError = true;
-    component.assemblyMember.formulaMetaData.variablesUsed = ["old"];
-    component.assemblyMember.formulaDefinition = 'old * 2';
+      component.assemblyVariables = [variable1];
+      component.assembly.variables = [variable];
+      component.assemblyVariable = variable;
+      component.deleteAssemblyVariable(variable1);
 
-    component.assemblyMembers = [component.assemblyMember];
-    component.assembly.formulaMetaData = new FormulaMetaData();
-    component.assembly.formulaMetaData.hasDefinitionError = true;
-    component.assembly.formulaMetaData.variablesUsed = ["old"];
-    component.onChangedVariable({ fieldName: FieldPath.nameof<Variable>('name'), oldValue: 'old', newValue: 'variable' });
-    expect(component.assemblyVariable.name).toBe('variable');
-
-    component.assemblyMembers = [component.assemblyMember];
-    component.assembly.formulaMetaData = new FormulaMetaData();
-    component.assembly.formulaMetaData.variablesUsed = ["old"];
-    component.onChangedVariable({ fieldName: FieldPath.nameof<Variable>('name'), oldValue: 'old', newValue: 'variable' });
-    expect(component.assemblyVariable.name).toBe('variable');
+      component.assemblyVariable = variable1;
+      component.assembly.variables = [variable];
+      component.deleteAssemblyVariable(variable1);
+      expect(component.showEditMemberPanel).toBeFalsy();
+    });
   });
 
-  it('on Item Add', () => {
-    const itemDto = new ItemDto();
-    itemDto.id = '1';
-    itemDto.code = 'code'; //takeoffCode = 'code';
-    itemDto.description = 'desc';
+  describe('assemblyVariableDeleteConfirmOk', () => {
+    it('should confirm delete in the model', () => {
+      component.assembly.formulaMetaData = new FormulaMetaData();
 
-    const assemblyMemberData = BrowserListItem.createFromItemDto(itemDto, "");
+      const variable = new Variable();
+      variable.id = '1';
+      variable.name = 'name';
+      component.deleteDefinedVariable = variable;
+      component.assemblyVariables = [variable];
+      component.assemblyVariableDeleteConfirmOk();
+      expect(component.assemblyVariable).toBeUndefined();
+      //expect(component.variablesColumnHeadersLogic.rows.length).toBe(0);
+      /*
+      const variable1 = new Variable();
+      variable1.id = '1';
+      variable1.name = 'name';
 
-    component.assembly.wbsItemsByCode = {};
+      const variable2 = new Variable();
+      variable2.id = '2';
+      variable2.name = 'name1';
 
-    component.assemblyMember = new AssemblyMember();
-    component.onSetMemberItem(new BrowserListItem());
-
-    component.onSetMemberItem(assemblyMemberData);
-    expect(component.assemblyMember.description).toBe('desc');
-    expect(component.assemblyMember.code).toBe('code');
-
-    const assembly = new AssemblyDto();
-    assembly.id = '123';
-    spyOnProperty(assembliesFacadeStub, 'updatedAssembly$').and.returnValue(of(assembly) as any);
-    component.onSetMemberItem(assemblyMemberData);
-    expect(component.assemblyMember.description).toBe('desc');
-    expect(component.assemblyMember.code).toBe('code');
+      component.assemblyVariable = variable1;
+      component.assembly.variables = [variable1, variable2];
+      component.assemblyVariables = [variable1, variable2];
+ */
+    });
   });
 
-  it('setAssembly data', () => {
-    component.setAssembly = undefined;
-    expect(component.assembly).toBeDefined();
+  describe('showAssemblyVariableDeleteConfirmModal', () => {
+    it('should skip modal when confirm modal is missing', () => {
+      component.assemblyVariableDeleteConfirmModal = undefined;
+      component.showAssemblyVariableDeleteConfirmModal(false);
+      expect(component.assemblyVariableDeleteConfirmModal).toBeUndefined();
 
-    let assembly = new Assembly();
-    assembly.id = '1';
-    assembly.code = '1';
-    const assemblyMember = new AssemblyMember();
-    const assemblyMembers = [];
-    assemblyMember.description = 'test';
-    assemblyMember.formulaDefinition = 'sqft * 2';
-    assemblyMember.memberType = AssemblyMemberType.Item;
-    //assemblyMember.memberTypeName = 'item';
-    assemblyMembers.push(assemblyMember);
-    const assemblyVariable = new Variable();
-    const assemblyVariables = [];
-    assemblyVariable.name = 'variable 1';
-    //assemblyVariable.variableType = AssemblyVariableType.Dimensional;
-    assemblyVariables.push(assemblyVariable);
-    assemblyVariables.push(assemblyVariable);
-    assembly.variables = assemblyVariables;
-    assembly.members = assemblyMembers;
-
-    let result = new CompiledFormulaResult();
-    result.id = '3';
-    result.isProcedure = false;
-    let error = new FormulaEngineErrorReturn();
-    error.code = '1';
-    error.message = 'Error';
-    error.lineNumber = 1;
-    error.columnNumber = 3;
-    error.context = 'context';
-    error.producer = 'producer';
-    let error1 = new FormulaEngineErrorReturn();
-    error1.code = '2';
-    error1.message = 'Error1';
-    error1.lineNumber = 2;
-    error1.columnNumber = 3;
-    error1.context = 'context';
-    error1.producer = 'producer';
-    result.errors = [error, error1];
-    result.itemPropertiesReferenced = [];
-    result.variablesReferenced = ['variable1', 'variable2', 'variable3'];
-    result.supportFormulasReferenced = [];
-    result.unitsReferenced = [];
-    result.itemPropertiesUpdated = {};
-
-    const spy = TestBed.inject(FormulaEngineManager);
-    spyOn(spy, 'validateFormula').and.returnValue(of(result) as any);
-
-    component.setAssembly = assembly;
-    expect(component.assembly).toBeDefined();
-
-    assembly = new Assembly();
-    assembly.id = '1';
-    assembly.code = '1';
-    assembly.formulaDefinition = '10 * 2';
-    assembly.formulaMetaData = new FormulaMetaData();
-    assembly.variables = undefined;
-
-    component.setAssembly = assembly;
-    expect(component.assembly).toBeDefined();
-
-    component.selectedVariableRow = assemblyVariable;
-    component.selectedMemberRow = assemblyMember;
-
-    component.assemblyToggleItem.assemblyMember = false;
-    component.assemblyToggleItem.variable = false;
-    expect(component.toggle.variable).toBeFalsy();
+      component.assemblyVariableDeleteConfirmModal = new BsConfirmModalComponent();
+      component.showAssemblyVariableDeleteConfirmModal(false);
+      expect(component.assemblyVariableDeleteConfirmModal.validatorBlur({value: 'new'})).toBeTruthy();
+    });
   });
 
-  //delete assembly member
-  it('delete the assembly member with details', () => {
-    component.assemblyMemberDeleteConfirmModal = new BsConfirmModalComponent();
-    const assembly = new Assembly();
-    assembly.id = '1';
-    assembly.code = '1';
-    const assemblyMember = new AssemblyMember();
-    assemblyMember.id = '2';
-    assemblyMember.description = 'desc';
-    assemblyMember.formulaDefinition = 'sqft * 2';
-    assemblyMember.memberType = AssemblyMemberType.Item;
-    //assemblyMember.memberTypeName = 'Item';
-    component.assemblyMembers.push(assemblyMember);
-    component.deleteAssemblyMember(assemblyMember);
-    expect(component.deleteDefinedMember).toBeDefined();
-    expect(component.assemblyMembers.length).toBe(1);
+  describe('onMembersRowOrderChange', () => {
+    it('should renumber members when row order changes', () => {
+      const member = new AssemblyMember();
+      member.id = '1';
+      member.description = 'name';
+
+      const member1 = new AssemblyMember();
+      member1.id = '2';
+      member1.description = 'name1';
+
+      component.assemblyMember = member;
+      component.assembly.members = [member, member1];
+      component.assemblyMembers = [member, member1];
+      component.onMembersRowOrderChange();
+
+      expect(component.assembly.members[0].order).toEqual(1);
+      expect(component.assembly.members[1].order).toEqual(2);
+    });
   });
 
-  it('delete the assembly member without any details', () => {
-    const assembly = new Assembly();
-    assembly.id = '1';
-    assembly.code = '1';
-    const assemblyMember = new AssemblyMember();
-    assemblyMember.id = '2';
-    assemblyMember.memberType = AssemblyMemberType.Item;
-    component.assemblyMember = assemblyMember;
-    component.assemblyMembers.push(assemblyMember);
-    component.assembly.members = [assemblyMember];
-    component.deleteAssemblyMember(assemblyMember);
-    //expect(component.membersColumnHeadersLogic.rows.length).toBe(0);
+  describe('onVariablesRowOrderChange', () => {
+    it('should renumber variables when row order changes', () => { // COVERAGE_ONLY
+      const variable = new Variable();
+      variable.id = '1';
+      variable.name = 'name';
 
-    const assemblyMember1 = new AssemblyMember();
-    assemblyMember1.id = '3';
-    component.assemblyMember = assemblyMember;
-    component.deleteAssemblyMember(assemblyMember1);
-    //expect(component.membersColumnHeadersLogic.rows.length).toBe(0);
+      const variable1 = new Variable();
+      variable1.id = '2';
+      variable1.name = 'name1';
 
-    component.assemblyMember = assemblyMember1;
-    component.deleteAssemblyMember(assemblyMember1);
-    //expect(component.membersColumnHeadersLogic.rows.length).toBe(0);
+      component.assemblyVariable = variable;
+      component.assembly.variables = [variable, variable1];
+      component.assemblyVariables = [variable, variable1];
+      component.onVariablesRowOrderChange();
 
-    const member = new AssemblyMember();
-    member.id = '4';
-    component.assemblyMember = member;
-    component.deleteAssemblyMember(new AssemblyMember());
-    //expect(component.membersColumnHeadersLogic.rows.length).toBe(0);
-
-    component.assembly = assembly;
-    expect(component.assemblyToEdit).toBe(assembly);
-
-    component.assembly = undefined;
-    expect(component.assemblyToEdit).toBe(undefined);
+      //TODO fix it
+      // expect(component.assemblyVariables[0].order).toEqual(1);
+      // expect(component.assemblyVariables[1].order).toEqual(2);
+    });
   });
 
-  it('else part with showAssemblyMemberDeleteConfirmModal', () => {
-    component.assemblyMemberDeleteConfirmModal = undefined;
-    component.showAssemblyMemberDeleteConfirmModal();
-    expect(component.assemblyMemberDeleteConfirmModal).toBeUndefined();
+  describe('moreMenuItemSelectedOnMember', () => {
+    it('should delete member when delete menu item is selected', () => {
+      component.assemblyMemberDeleteConfirmModal = new BsConfirmModalComponent();
+      let member = new AssemblyMember();
+      member.id = '1';
+      member.description = 'name';
+      member.formulaDefinition = 'formula';
+      member.unit = 'sqft';
+      member.formulaMetaData = new FormulaMetaData();
 
-    component.assemblyMemberDeleteConfirmModal = new BsConfirmModalComponent();
-    component.showAssemblyMemberDeleteConfirmModal();
-    expect(component.assemblyMemberDeleteConfirmModal.validatorBlur({value: 'new'})).toBeTruthy();
+      let member1 = new AssemblyMember();
+      member1.id = '2';
+      member1.description = 'name1';
+      member.unit = 'sqft';
+
+      component.assemblyMember = member;
+      component.assembly.members = [member, member1];
+      component.assemblyMembers = [member, member1];
+
+      component.moreMenuItemSelectedOnMember({ row: member1, menuItem: MoreKeys.Duplicate });
+
+      component.moreMenuItemSelectedOnMember({ row: member1, menuItem: MoreKeys.Delete });
+      expect(component.deleteDefinedMember).toBeDefined();
+    });
   });
 
-  it('else part with deleteAssemblyMember', () => {
-    const assemblyMember = new AssemblyMember();
-    assemblyMember.id = undefined;
-    assemblyMember.formulaDefinition = 'formula';
-    component.deleteAssemblyMember(assemblyMember);
-    expect(component.deleteDefinedMember).toBe(undefined);
+  describe('moreMenuItemSelectedOnVariable', () => {
+    it('should delete variable when delete menu item is selected', () => {
+      component.assemblyVariableDeleteConfirmModal = new BsConfirmModalComponent();
+      component.assembly.formulaMetaData = new FormulaMetaData();
+      component.assembly.formulaMetaData.variablesUsed = ["variable1", "variable2"];
+      let variable = new Variable();
+      variable.id = '1';
+      variable.name = 'variable1';
+      variable.order = 1;
+      variable.unit = 'bag';
+
+      let variable1 = new Variable();
+      variable1.id = '2';
+      variable1.name = 'variable2';
+      variable.order = 2;
+
+      component.assemblyVariable = variable;
+      component.assembly.variables = [variable, variable1];
+      component.assemblyVariables = [variable, variable1];
+
+      component.moreMenuItemSelectedOnVariable({ row: variable1, menuItem: MoreKeys.Duplicate });
+
+      component.moreMenuItemSelectedOnVariable({ row: variable1, menuItem: MoreKeys.Delete });
+      expect(component.deleteDefinedMember).toBe(undefined);
+    });
   });
 
-  //delete assembly variable
-  it('should delete variable with details attached', () => {
-    const member = new AssemblyMember();
-    member.id = '1';
-    member.description = 'name';
-    member.formulaMetaData = new FormulaMetaData();
+  describe('onFormulaDefinitionChanged', () => {
+    it('should update formula metadata and save when formula definition changes', () => {
+      const changes = new FormulaDefinitionChanges('2');
 
-    const member1 = new AssemblyMember();
-    member1.id = '2';
-    member1.description = 'name1';
-    member1.formulaMetaData = new FormulaMetaData();
+      component.assembly.formulaMetaData = new FormulaMetaData();
+      component.assembly.id = '2';
 
-    component.assembly.formulaMetaData = new FormulaMetaData();
+      component.onFormulaDefinitionChanged(changes, true);
+      expect(component.assembly).toBeDefined();
 
-    component.assemblyMember = member;
-    component.assembly.members = [member, member1];
-    component.assemblyMembers = [member, member1];
+      component.assembly.unit = 'acre';
+      component.assembly.formulaDefinition = '10 * 2';
+      //component.assembly.formulaMetaData = "";
 
-    const variable = new Variable();
-    variable.id = '1';
-    variable.name = 'name';
-    variable.note = 'note';
+      //changes.formulaMetaData = new FormulaMetaData();
+      component.onFormulaDefinitionChanged(changes, false);
 
-    const variable1 = new Variable();
-    variable1.id = '2';
-    variable1.name = 'name1';
-    variable1.note = 'note1';
+      //expect(component.assembly.formulaMetaData.indexOf("isProcedure")).toBeGreaterThanOrEqual(0); // should change
+      expect(component.assembly.formulaDefinition).toBe('10 * 2'); // should not change
+      expect(component.assembly.unit).toBe('acre'); // should not change
 
-    const variable2 = new Variable();
-    variable2.id = '3';
-    variable2.name = 'name2';
-    variable2.note = 'note2';
+      changes.formulaDefinition = '5 * 5';
+      component.onFormulaDefinitionChanged(changes);
 
-    component.assemblyVariables = [variable, variable1, variable2];
-    component.assemblyVariableDeleteConfirmModal = new BsConfirmModalComponent();
-    component.deleteAssemblyVariable(variable);
-    expect(component.deleteDefinedVariable).toEqual(variable);
+      expect(component.assembly.formulaDefinition).toBe('5 * 5'); // should change
+      expect(component.assembly.unit).toBe('acre'); // should not change
+
+      // diff id
+      changes.id = '100';
+      changes.unit = 'test';
+      component.onFormulaDefinitionChanged(changes);
+
+      expect(component.assembly.unit).toBe('acre'); // should not change
+
+      changes.id = '2';
+      changes.formulaDefinition = '2 + 2';
+      const spy = spyOn(component, 'saveAssembly');
+      component.onFormulaDefinitionChanged(changes);
+      // expect(spy).toHaveBeenCalled();
+
+      component.assembly = undefined;
+      component.onFormulaDefinitionChanged(changes, true);
+
+    });
   });
 
-  it('should delete variable without details attached', () => {
-    const variable = new Variable();
-    variable.id = '1';
-    variable.name = 'name';
+  describe('handleAssemblyMemberDelete', () => {
+    it('should select the next row when deleting a member', () => {
+      const assembly = new Assembly();
+      assembly.id = '1';
+      assembly.code = '1';
+      const assemblyMember = new AssemblyMember();
+      assemblyMember.id = '2';
+      assemblyMember.memberType = AssemblyMemberType.Item;
+      component.assemblyMember = assemblyMember;
+      component.assemblyMembers.push(assemblyMember);
 
-    const variable1 = new Variable();
-    variable.id = '2';
-    variable.name = undefined;
-    component.assemblyVariable = variable;
-    component.assembly.variables = [variable1];
-    component.assembly.formulaMetaData = new FormulaMetaData();
+      const assemblyMember1 = new AssemblyMember();
+      assemblyMember1.id = '2';
+      assemblyMember1.memberType = AssemblyMemberType.Item;
+      component.assemblyMembers.push(assemblyMember1);
+      component.handleAssemblyMemberDelete(0);
 
-    component.assemblyVariables = [variable1];
-    component.deleteAssemblyVariable(variable1);
-    expect(component.showEditVariablePanel).toBe(false);
-    //expect(component.variablesColumnHeadersLogic.rows.length).toBe(0);
+      expect(component.selectedMemberRow).toEqual(assemblyMember1);
+      expect(component.assemblyMember).toEqual(assemblyMember1);
 
-    component.deleteAssemblyVariable(variable);
+      component.handleAssemblyMemberDelete(0);
 
-    component.assemblyVariables = [variable1];
-    component.assembly.variables = [variable];
-    component.assemblyVariable = variable;
-    component.deleteAssemblyVariable(variable1);
+      expect(component.selectedMemberRow.id).toBe('2');
+      expect(component.assemblyMember).toBeDefined();
+    });
 
-    component.assemblyVariable = variable1;
-    component.assembly.variables = [variable];
-    component.deleteAssemblyVariable(variable1);
-    expect(component.showEditMemberPanel).toBeFalsy();
+    it('should keep a member selected when deleting from the end', () => {
+      let member = new AssemblyMember();
+      member.id = '2';
+      member.description = 'desc';
+      let member1 = new AssemblyMember();
+      member1.id = '3';
+      member1.description = 'desc1';
+      component.assemblyMembers = [member, member1];
+      component.handleAssemblyMemberDelete(1);
+      expect(component.assemblyMember).toBeDefined();
+
+      component.handleAssemblyMemberDelete(2);
+      expect(component.selectedMemberRow).toBeDefined();
+      expect(component.selectedMemberRow.id).toBe('3');
+      expect(component.assemblyMember).toBeDefined();
+    });
   });
 
-  it('should confirm delete in the model', () => {
-    component.assembly.formulaMetaData = new FormulaMetaData();
-
-    const variable = new Variable();
-    variable.id = '1';
-    variable.name = 'name';
-    component.deleteDefinedVariable = variable;
-    component.assemblyVariables = [variable];
-    component.assemblyVariableDeleteConfirmOk();
-    expect(component.assemblyVariable).toBeUndefined();
-    //expect(component.variablesColumnHeadersLogic.rows.length).toBe(0);
-    /*
-    const variable1 = new Variable();
-    variable1.id = '1';
-    variable1.name = 'name';
-
-    const variable2 = new Variable();
-    variable2.id = '2';
-    variable2.name = 'name1';
-
-    component.assemblyVariable = variable1;
-    component.assembly.variables = [variable1, variable2];
-    component.assemblyVariables = [variable1, variable2];
-*/
+  describe('toggle', () => {
+    it('should clear selection when toggles are disabled', () => { // COVERAGE_ONLY
+      component.assemblyToggleItem = new AssemblyToggleItem();
+      component.assemblyToggleItem.variable = false;
+      component.selectedMemberRow = undefined;
+      expect(component.toggle).toBeDefined();
+    });
   });
 
-  it('else part with showAssemblyVariablerDeleteConfirmModal', () => {
-    component.assemblyVariableDeleteConfirmModal = undefined;
-    component.showAssemblyVariableDeleteConfirmModal(false);
-    expect(component.assemblyVariableDeleteConfirmModal).toBeUndefined();
+  describe('handleVariableDelete', () => {
+    it('should update formulas after deleting a variable', () => {
+      component.assembly.formulaMetaData = new FormulaMetaData();
 
-    component.assemblyVariableDeleteConfirmModal = new BsConfirmModalComponent();
-    component.showAssemblyVariableDeleteConfirmModal(false);
-    expect(component.assemblyVariableDeleteConfirmModal.validatorBlur({value: 'new'})).toBeTruthy();
+      const member = new AssemblyMember();
+      member.id = '1';
+      member.description = 'name';
+      member.formulaDefinition = 'formula'
+      member.formulaMetaData = new FormulaMetaData();
+
+      component.assemblyMembers = [member];
+      component.formulaMemberIconInfo(member);
+      let variable = new Variable();
+      variable.id = '2';
+      variable.name = 'Variable1';
+      let variable1 = new Variable();
+      variable1.id = '3';
+      variable1.name = 'Variable2';
+      component.assemblyVariables = [variable, variable1];
+      component.handleVariableDelete(component.assemblyVariables[1]);
+      expect(component.selectedVariableRow).toBeDefined();
+    });
   });
 
-  it('on members Row order change', () => {
-    const member = new AssemblyMember();
-    member.id = '1';
-    member.description = 'name';
+  describe('removeWbsHierarchyIds', () => {
+    it('should remove deleted wbses', () => {
+      component.removeWbsHierarchyIds = undefined;
 
-    const member1 = new AssemblyMember();
-    member1.id = '2';
-    member1.description = 'name1';
+      let wbsItem = new WbsItem();
+      wbsItem.id = "001";
+      wbsItem.wbsType = new WbsType();
+      wbsItem.wbsType.code = 'testWbs';
+      wbsItem.wbsType.wbsHierarchyId = 'removewbs';
+      component.removeWbsHierarchyIds = ['removewbs'];
 
-    component.assemblyMember = member;
-    component.assembly.members = [member, member1];
-    component.assemblyMembers = [member, member1];
-    component.onMembersRowOrderChange();
+      component.assembly.wbsItemsByCode = { ['testWbs']: wbsItem };
+      component.removeWbsHierarchyIds = ['remove'];
 
-    expect(component.assembly.members[0].order).toEqual(1);
-    expect(component.assembly.members[1].order).toEqual(2);
+      component.removeWbsHierarchyIds = ['removewbs'];
+      expect(component.assembly.wbsItemsByCode[wbsItem.wbsType.code]).toBeUndefined();
+    });
   });
 
-  it('on variables Row order change', () => {
-    const variable = new Variable();
-    variable.id = '1';
-    variable.name = 'name';
-
-    const variable1 = new Variable();
-    variable1.id = '2';
-    variable1.name = 'name1';
-
-    component.assemblyVariable = variable;
-    component.assembly.variables = [variable, variable1];
-    component.assemblyVariables = [variable, variable1];
-    component.onVariablesRowOrderChange();
-
-    //TODO fix it
-    // expect(component.assemblyVariables[0].order).toEqual(1);
-    // expect(component.assemblyVariables[1].order).toEqual(2);
+  describe('toStringSafe', () => {
+    it('should return an empty string for non-string values', () => {
+      expect(component.toStringSafe(1)).toEqual("");
+      expect(component.toStringSafe('1')).toEqual("1");
+    });
   });
 
-  it('moreMenu Item Selected OnMember', () => {
-    component.assemblyMemberDeleteConfirmModal = new BsConfirmModalComponent();
-    let member = new AssemblyMember();
-    member.id = '1';
-    member.description = 'name';
-    member.formulaDefinition = 'formula';
-    member.unit = 'sqft';
-    member.formulaMetaData = new FormulaMetaData();
+  describe('assemblyMemberDeleteConfirmOk', () => {
+    it('should confirm assembly Member Delete',()=>{
+      let member = new AssemblyMember();
+      member.id = '1';
+      member.description = 'name';
+      member.formulaDefinition = 'formula';
+      member.unit = 'sqft';
+      member.formulaMetaData = new FormulaMetaData();
 
-    let member1 = new AssemblyMember();
-    member1.id = '2';
-    member1.description = 'name1';
-    member.unit = 'sqft';
+      let member1 = new AssemblyMember();
+      member1.id = undefined;
+      member1.description = 'name1';
+      member1.unit = 'sqft';
 
-    component.assemblyMember = member;
-    component.assembly.members = [member, member1];
-    component.assemblyMembers = [member, member1];
+      let member2 = new AssemblyMember();
+      member2.id = '2';
+      member2.description = 'name2';
+      member2.unit = 'sqft';
 
-    component.moreMenuItemSelectedOnMember({ row: member1, menuItem: MoreKeys.Duplicate });
+      component.assemblyMember = member;
+      component.assembly.members = [member, member1, member2];
+      component.assemblyMembers = [member, member1, member2];
+      component.deleteDefinedMember = member;
+      expect(component.assemblyMembers.length).toEqual(3);
 
-    component.moreMenuItemSelectedOnMember({ row: member1, menuItem: MoreKeys.Delete });
-    expect(component.deleteDefinedMember).toBeDefined();
+      component.assemblyMemberDeleteConfirmOk();
+      expect(component.assemblyMembers.length).toEqual(2);
+
+      component.assemblyMember = member1;
+      component.assembly.members = [member1, member2];
+      component.assemblyMembers = [member1, member2];
+      component.deleteDefinedMember = member1;
+      component.assemblyMemberDeleteConfirmOk();
+      expect(component.assemblyMembers.length).toEqual(1)
+    })
   });
 
-  it('moreMenu Item Selected OnVariable', () => {
-    component.assemblyVariableDeleteConfirmModal = new BsConfirmModalComponent();
-    component.assembly.formulaMetaData = new FormulaMetaData();
-    component.assembly.formulaMetaData.variablesUsed = ["variable1", "variable2"];
-    let variable = new Variable();
-    variable.id = '1';
-    variable.name = 'variable1';
-    variable.order = 1;
-    variable.unit = 'bag';
+  describe('initializeAssemblyMembers', () => {
+    it('should initialize Assembly Members', () => {
 
-    let variable1 = new Variable();
-    variable1.id = '2';
-    variable1.name = 'variable2';
-    variable.order = 2;
+      component.assemblyMembers = undefined;
+      component.doAssemblyValidate(new Assembly());
+      component.assembly = undefined;
+      component.initializeAssemblyMembers();
 
-    component.assemblyVariable = variable;
-    component.assembly.variables = [variable, variable1];
-    component.assemblyVariables = [variable, variable1];
+      component.assembly = new Assembly();
+      component.assembly.id = '1234';
+      component.assembly.formulaMetaData = new FormulaMetaData();
 
-    component.moreMenuItemSelectedOnVariable({ row: variable1, menuItem: MoreKeys.Duplicate });
+      let member1 = new AssemblyMember();
+      member1.id = undefined;
+      member1.description = 'name1';
+      member1.unit = 'sqft';
+      member1.order = 1;
 
-    component.moreMenuItemSelectedOnVariable({ row: variable1, menuItem: MoreKeys.Delete });
-    expect(component.deleteDefinedMember).toBe(undefined);
+      let member2 = new AssemblyMember();
+      member2.id = '2';
+      member2.description = 'name2';
+      member2.unit = 'sqft';
+      member2.order = 2;
+
+      member1.formulaMetaData = new FormulaMetaData();
+      component.assembly.members = [member1, member2];
+      component.assembly.variables = undefined;
+      component.assemblyMembers = [];
+      component.initializeAssemblyMembers();
+
+      expect(component.assemblyMembers.length).toEqual(2);
+    });
+  });
+  describe('general', () => {
+    it('should add new assembly member', () => {
+      let member = new AssemblyMember();
+      member.id = '1';
+      member.description = 'desc';
+      component.assemblyMembers = [member];
+      const translocoService = TestBed.inject(TranslocoService);
+      const createTypeTextMapsSpy = spyOn(component, 'createTypeTextMaps');
+      component.tableComponent = new TableComponent(translocoService);
+      component.addNewAssemblyMember();
+
+      expect(component.assemblyMembers.length).toBeGreaterThan(0);
+      expect(component.assemblyMembers.last().memberType).toBe(AssemblyMemberType.Item);
+      expect(component.memberTypeTextMap.length).toBe(0);
+      expect(createTypeTextMapsSpy).toHaveBeenCalled();
+
+      let variable = new Variable();
+      variable.id = '1';
+      component.assemblyVariables = [variable];
+      component.addNewVariable();
+      expect(component.assemblyVariables.length).toBeGreaterThan(0);
+    });
+
+    it('On Row click', () => {
+      component.onMemberRowClick({ row: new AssemblyMember()});
+      expect(component.showEditMemberPanel).toBeTruthy();
+      expect(component.noAssemblyMembersSelected).toBeFalsy();
+      expect(component.showEditVariablePanel).toBeFalsy();
+      expect(component.isVariableAddDisabled).toBeFalsy();
+
+      component.onVariableRowClick({row: new Variable()});
+      expect(component.showEditMemberPanel).toBeFalsy();
+      expect(component.noAssemblyMembersSelected).toBeFalsy();
+      expect(component.showEditVariablePanel).toBeTruthy();
+
+      const variable = new Variable();
+      //variable.isRowSelected = false;
+      component.assemblyVariables = [variable];
+      component.onMemberRowClick({row: new AssemblyMember()});
+      expect(component.assemblyVariables.length).toBe(1);
+    });
+
+    it('On suggestion selected', () => {
+      component.assembly.wbsItemsByCode = {};
+      component.assemblyMember = new AssemblyMember();
+      component.assemblyMember.id = '1';
+      component.assembly.formulaMetaData = new FormulaMetaData();
+      component.assembly.formulaMetaData.variablesUsed = ["old"];
+      component.assemblyMembers.push(component.assemblyMember);
+
+      component.onChangeMember({ fieldName: FieldPath.nameof<AssemblyMember>('unit'), value: 'sqft' });
+      expect(component.assemblyMember.unit).toBe('sqft');
+
+      component.assemblyVariable = new Variable();
+      component.onChangedVariable({ fieldName: FieldPath.nameof<Variable>('unit'), oldValue: 'old', newValue: 'bag' });
+
+      component.units = [new UnitWithCode('old',new UnitBase('unit','type','unit type',1,1)), new UnitWithCode('bag',new UnitBase('unit','type','unit type',1,1))]
+      component.onChangedVariable({ fieldName: FieldPath.nameof<Variable>('unit'), oldValue: 'old', newValue: 'bag' });
+      expect(component.assemblyVariable.unit).toEqual('bag');
+    });
+
+    it('On variable name and note change', () => {
+      component.assembly.wbsItemsByCode = {};
+      component.assembly.formulaMetaData = new FormulaMetaData();
+      component.assemblyMember = new AssemblyMember();
+      component.assemblyMember.id = '1';
+      component.assemblyMembers = [component.assemblyMember];
+
+      component.onChangeMember({ fieldName: FieldPath.nameof<AssemblyMember>('description'), value: 'name' });
+      expect(component.assemblyMember.description).toBe('name');
+
+      component.onChangeMember({ fieldName: FieldPath.nameof<AssemblyMember>('formulaDefinition'), value: 'formula' });
+      expect(component.assemblyMember.formulaDefinition).toBe('formula');
+
+      component.onChangeMember({ fieldName: FieldPath.nameof<AssemblyMember>('description'), value: 'description' });
+      expect(component.assemblyMember.description).toBe('description');
+
+      component.assemblyVariable = new Variable();
+      component.assemblyVariable.minimum = 2;
+      component.assemblyVariable.maximum = 6;
+      component.assemblyVariable.initialValue = 2;
+      component.assemblyVariables = [component.assemblyVariable];
+      component.onChangedVariable({ fieldName: FieldPath.nameof<Variable>('name'), oldValue: '', newValue: 'variable' });
+      expect(component.assemblyVariable.name).toBe('variable');
+
+      component.onChangedVariable({ fieldName: FieldPath.nameof<Variable>('note'), oldValue: '', newValue: 'note' });
+      expect(component.assemblyVariable.note).toBe('note');
+
+      component.onChangedVariable({ fieldName: FieldPath.nameof<Variable>('minimum'), oldValue: 2, newValue: 1 });
+      expect(component.assemblyVariable.minimum).toBe(1);
+
+      component.onChangedVariable({ fieldName: FieldPath.nameof<Variable>('maximum'), oldValue: 6, newValue: 5 });
+      expect(component.assemblyVariable.maximum).toBe(5);
+
+      component.onChangedVariable({ fieldName: FieldPath.nameof<Variable>("initialValue"), oldValue: 2, newValue: 1 });
+      expect(component.assemblyVariable.initialValue).toBe(1);
+
+      component.onChangedVariable({ fieldName: FieldPath.nameof<Variable>('minimum'), oldValue: 1, newValue: undefined });
+      expect(component.assemblyVariable.minimum).toBe(undefined);
+
+      component.onChangedVariable({ fieldName: FieldPath.nameof<Variable>('maximum'), oldValue: 5, newValue: undefined });
+      expect(component.assemblyVariable.maximum).toBe(undefined);
+
+      component.onChangedVariable({ fieldName: FieldPath.nameof<Variable>("initialValue"), oldValue: 1, newValue: undefined });
+      expect(component.assemblyVariable.initialValue).toBe(undefined);
+
+      component.assemblyVariable.name = "variable";
+      component.assemblyVariables = [component.assemblyVariable];
+      component.assemblyMember.formulaMetaData = new FormulaMetaData();
+      component.assemblyMember.formulaMetaData.hasDefinitionError = true;
+      component.assemblyMember.formulaMetaData.variablesUsed = ["old"];
+      component.assemblyMember.formulaDefinition = 'old * 2';
+
+      component.assemblyMembers = [component.assemblyMember];
+      component.assembly.formulaMetaData = new FormulaMetaData();
+      component.assembly.formulaMetaData.hasDefinitionError = true;
+      component.assembly.formulaMetaData.variablesUsed = ["old"];
+      component.onChangedVariable({ fieldName: FieldPath.nameof<Variable>('name'), oldValue: 'old', newValue: 'variable' });
+      expect(component.assemblyVariable.name).toBe('variable');
+
+      component.assemblyMembers = [component.assemblyMember];
+      component.assembly.formulaMetaData = new FormulaMetaData();
+      component.assembly.formulaMetaData.variablesUsed = ["old"];
+      component.onChangedVariable({ fieldName: FieldPath.nameof<Variable>('name'), oldValue: 'old', newValue: 'variable' });
+      expect(component.assemblyVariable.name).toBe('variable');
+    });
+
   });
 
-  it('onFormulaDefinitionChanged', () => {
-    const changes = new FormulaDefinitionChanges('2');
+  describe('setAssembly', () => {
+    it('setAssembly data', () => {
+      component.setAssembly = undefined;
+      expect(component.assembly).toBeDefined();
 
-    component.assembly.formulaMetaData = new FormulaMetaData();
-    component.assembly.id = '2';
+      let assembly = new Assembly();
+      assembly.id = '1';
+      assembly.code = '1';
+      const assemblyMember = new AssemblyMember();
+      const assemblyMembers = [];
+      assemblyMember.description = 'test';
+      assemblyMember.formulaDefinition = 'sqft * 2';
+      assemblyMember.memberType = AssemblyMemberType.Item;
+      //assemblyMember.memberTypeName = 'item';
+      assemblyMembers.push(assemblyMember);
+      const assemblyVariable = new Variable();
+      const assemblyVariables = [];
+      assemblyVariable.name = 'variable 1';
+      //assemblyVariable.variableType = AssemblyVariableType.Dimensional;
+      assemblyVariables.push(assemblyVariable);
+      assemblyVariables.push(assemblyVariable);
+      assembly.variables = assemblyVariables;
+      assembly.members = assemblyMembers;
 
-    component.onFormulaDefinitionChanged(changes, true);
-    expect(component.assembly).toBeDefined();
+      let result = new CompiledFormulaResult();
+      result.id = '3';
+      result.isProcedure = false;
+      let error = new FormulaEngineErrorReturn();
+      error.code = '1';
+      error.message = 'Error';
+      error.lineNumber = 1;
+      error.columnNumber = 3;
+      error.context = 'context';
+      error.producer = 'producer';
+      let error1 = new FormulaEngineErrorReturn();
+      error1.code = '2';
+      error1.message = 'Error1';
+      error1.lineNumber = 2;
+      error1.columnNumber = 3;
+      error1.context = 'context';
+      error1.producer = 'producer';
+      result.errors = [error, error1];
+      result.itemPropertiesReferenced = [];
+      result.variablesReferenced = ['variable1', 'variable2', 'variable3'];
+      result.supportFormulasReferenced = [];
+      result.unitsReferenced = [];
+      result.itemPropertiesUpdated = {};
 
-    component.assembly.unit = 'acre';
-    component.assembly.formulaDefinition = '10 * 2';
-    //component.assembly.formulaMetaData = "";
+      const spy = TestBed.inject(FormulaEngineManager);
+      spyOn(spy, 'validateFormula').and.returnValue(of(result) as any);
 
-    //changes.formulaMetaData = new FormulaMetaData();
-    component.onFormulaDefinitionChanged(changes, false);
+      component.setAssembly = assembly;
+      expect(component.assembly).toBeDefined();
 
-    //expect(component.assembly.formulaMetaData.indexOf("isProcedure")).toBeGreaterThanOrEqual(0); // should change
-    expect(component.assembly.formulaDefinition).toBe('10 * 2'); // should not change
-    expect(component.assembly.unit).toBe('acre'); // should not change
+      assembly = new Assembly();
+      assembly.id = '1';
+      assembly.code = '1';
+      assembly.formulaDefinition = '10 * 2';
+      assembly.formulaMetaData = new FormulaMetaData();
+      assembly.variables = undefined;
 
-    changes.formulaDefinition = '5 * 5';
-    component.onFormulaDefinitionChanged(changes);
+      component.setAssembly = assembly;
+      expect(component.assembly).toBeDefined();
 
-    expect(component.assembly.formulaDefinition).toBe('5 * 5'); // should change
-    expect(component.assembly.unit).toBe('acre'); // should not change
+      component.selectedVariableRow = assemblyVariable;
+      component.selectedMemberRow = assemblyMember;
 
-    // diff id
-    changes.id = '100';
-    changes.unit = 'test';
-    component.onFormulaDefinitionChanged(changes);
-
-    expect(component.assembly.unit).toBe('acre'); // should not change
-
-    changes.id = '2';
-    changes.formulaDefinition = '2 + 2';
-    const spy = spyOn(component, 'saveAssembly');
-    component.onFormulaDefinitionChanged(changes);
-    // expect(spy).toHaveBeenCalled();
-
-    component.assembly = undefined;
-    component.onFormulaDefinitionChanged(changes, true);
-
+      component.assemblyToggleItem.assemblyMember = false;
+      component.assemblyToggleItem.variable = false;
+      expect(component.toggle.variable).toBeFalsy();
+    });
   });
 
-  it('should select the next row on deleting a member', () => {
-    const assembly = new Assembly();
-    assembly.id = '1';
-    assembly.code = '1';
-    const assemblyMember = new AssemblyMember();
-    assemblyMember.id = '2';
-    assemblyMember.memberType = AssemblyMemberType.Item;
-    component.assemblyMember = assemblyMember;
-    component.assemblyMembers.push(assemblyMember);
+  describe('onSetMemberItem', () => {
+    it('on Item Add', () => {
+      const itemDto = new ItemDto();
+      itemDto.id = '1';
+      itemDto.code = 'code'; //takeoffCode = 'code';
+      itemDto.description = 'desc';
 
-    const assemblyMember1 = new AssemblyMember();
-    assemblyMember1.id = '2';
-    assemblyMember1.memberType = AssemblyMemberType.Item;
-    component.assemblyMembers.push(assemblyMember1);
-    component.handleAssemblyMemberDelete(0);
+      const assemblyMemberData = BrowserListItem.createFromItemDto(itemDto, "");
 
-    expect(component.selectedMemberRow).toEqual(assemblyMember1);
-    expect(component.assemblyMember).toEqual(assemblyMember1);
+      component.assembly.wbsItemsByCode = {};
 
-    component.handleAssemblyMemberDelete(0);
+      component.assemblyMember = new AssemblyMember();
+      component.onSetMemberItem(new BrowserListItem());
 
-    expect(component.selectedMemberRow.id).toBe('2');
-    expect(component.assemblyMember).toBeDefined();
+      component.onSetMemberItem(assemblyMemberData);
+      expect(component.assemblyMember.description).toBe('desc');
+      expect(component.assemblyMember.code).toBe('code');
+
+      const assembly = new AssemblyDto();
+      assembly.id = '123';
+      spyOnProperty(assembliesFacadeStub, 'updatedAssembly$').and.returnValue(of(assembly) as any);
+      component.onSetMemberItem(assemblyMemberData);
+      expect(component.assemblyMember.description).toBe('desc');
+      expect(component.assemblyMember.code).toBe('code');
+    });
   });
 
-  it('else part of handleAssemblyMemberDelete', () => {
-    let member = new AssemblyMember();
-    member.id = '2';
-    member.description = 'desc';
-    let member1 = new AssemblyMember();
-    member1.id = '3';
-    member1.description = 'desc1';
-    component.assemblyMembers = [member, member1];
-    component.handleAssemblyMemberDelete(1);
-    expect(component.assemblyMember).toBeDefined();
-
-    component.handleAssemblyMemberDelete(2);
-    expect(component.selectedMemberRow).toBeDefined();
-    expect(component.selectedMemberRow.id).toBe('3');
-    expect(component.assemblyMember).toBeDefined();
-  });
-
-  it('else part of toggle', () => {
-    component.assemblyToggleItem = new AssemblyToggleItem();
-    component.assemblyToggleItem.variable = false;
-    component.selectedMemberRow = undefined;
-    expect(component.toggle).toBeDefined();
-  });
-
-  //TODO: fix it
-  it('should validate error', () => {
-    spyOnProperty(assembliesFacadeStub, 'createAssemblyError$').and.returnValue(of(undefined));
-    component.ngOnInit();
-    expect(component.showSnackbar).toBeTruthy();
-  })
-
-  it('else part of handleVariableDelete', () => {
-    component.assembly.formulaMetaData = new FormulaMetaData();
-
-    const member = new AssemblyMember();
-    member.id = '1';
-    member.description = 'name';
-    member.formulaDefinition = 'formula'
-    member.formulaMetaData = new FormulaMetaData();
-
-    component.assemblyMembers = [member];
-    component.formulaMemberIconInfo(member);
-    let variable = new Variable();
-    variable.id = '2';
-    variable.name = 'Variable1';
-    let variable1 = new Variable();
-    variable1.id = '3';
-    variable1.name = 'Variable2';
-    component.assemblyVariables = [variable, variable1];
-    component.handleVariableDelete(component.assemblyVariables[1]);
-    expect(component.selectedVariableRow).toBeDefined();
-  });
-
-  it('should remove deleted wbses', () => {
-    component.removeWbsHierarchyIds = undefined;
-
-    let wbsItem = new WbsItem();
-    wbsItem.id = "001";
-    wbsItem.wbsType = new WbsType();
-    wbsItem.wbsType.code = 'testWbs';
-    wbsItem.wbsType.wbsHierarchyId = 'removewbs';
-    component.removeWbsHierarchyIds = ['removewbs'];
-
-    component.assembly.wbsItemsByCode = { ['testWbs']: wbsItem };
-    component.removeWbsHierarchyIds = ['remove'];
-
-    component.removeWbsHierarchyIds = ['removewbs'];
-    expect(component.assembly.wbsItemsByCode[wbsItem.wbsType.code]).toBeUndefined();
-  });
-
-  it("to String Safe",()=>{
-    expect(component.toStringSafe(1)).toEqual("");
-    expect(component.toStringSafe('1')).toEqual("1");
-  });
-
-  it('should confirm assembly Member Delete',()=>{
-    let member = new AssemblyMember();
-    member.id = '1';
-    member.description = 'name';
-    member.formulaDefinition = 'formula';
-    member.unit = 'sqft';
-    member.formulaMetaData = new FormulaMetaData();
-
-    let member1 = new AssemblyMember();
-    member1.id = undefined;
-    member1.description = 'name1';
-    member1.unit = 'sqft';
-
-    let member2 = new AssemblyMember();
-    member2.id = '2';
-    member2.description = 'name2';
-    member2.unit = 'sqft';
-
-    component.assemblyMember = member;
-    component.assembly.members = [member, member1, member2];
-    component.assemblyMembers = [member, member1, member2];
-    component.deleteDefinedMember = member;
-    expect(component.assemblyMembers.length).toEqual(3);
-
-    component.assemblyMemberDeleteConfirmOk();
-    expect(component.assemblyMembers.length).toEqual(2);
-
-    component.assemblyMember = member1;
-    component.assembly.members = [member1, member2];
-    component.assemblyMembers = [member1, member2];
-    component.deleteDefinedMember = member1;
-    component.assemblyMemberDeleteConfirmOk();
-    expect(component.assemblyMembers.length).toEqual(1)
-  })
-
-  it('should initialize Assembly Members', () => {
-
-    component.assemblyMembers = undefined;
-    component.doAssemblyValidate(new Assembly());
-    component.assembly = undefined;
-    component.initializeAssemblyMembers();
-
-    component.assembly = new Assembly();
-    component.assembly.id = '1234';
-    component.assembly.formulaMetaData = new FormulaMetaData();
-
-    let member1 = new AssemblyMember();
-    member1.id = undefined;
-    member1.description = 'name1';
-    member1.unit = 'sqft';
-    member1.order = 1;
-
-    let member2 = new AssemblyMember();
-    member2.id = '2';
-    member2.description = 'name2';
-    member2.unit = 'sqft';
-    member2.order = 2;
-
-    member1.formulaMetaData = new FormulaMetaData();
-    component.assembly.members = [member1, member2];
-    component.assembly.variables = undefined;
-    component.assemblyMembers = [];
-    component.initializeAssemblyMembers();
-
-    expect(component.assemblyMembers.length).toEqual(2);
-  });
 
   afterAll(() => {
     TestBed.resetTestingModule();

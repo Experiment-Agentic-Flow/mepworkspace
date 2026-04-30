@@ -47,7 +47,7 @@ describe('FilterPanelComponent', () => {
   });
 
   describe('component creation', () => {
-    it('should create the component', () => { // COVERAGE_ONLY
+    it('should create the component', () => {
       expect(component).toBeTruthy();
       expect(component.hasNewRow).toBeFalsy();
       expect(component.filters.length).toBe(0);

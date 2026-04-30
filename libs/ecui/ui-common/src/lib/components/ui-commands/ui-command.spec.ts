@@ -2,7 +2,7 @@ import { CommandRouter } from './services/command-router';
 import { UiCommand } from './ui-command';
 
 describe(UiCommand.name, () => {
-  describe('constructor', () => {
+  describe('general', () => {
     it('should be able to create command, execute and query', () => {
       const subject = new UiCommand('name', new CommandRouter());
       expect(subject).toBeDefined();

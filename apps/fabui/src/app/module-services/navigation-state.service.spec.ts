@@ -210,6 +210,18 @@ describe('NavigationStateService', () => {
       });
     });
 
+    it('should include work-packages menu item in menuTop with correct translation', (done) => {
+      service.menuOptions$.subscribe((menuOptions) => {
+        const workPackagesItem = menuOptions.menuTop.find((item: Menu) => item.id === 'workPackages');
+        expect(workPackagesItem).toBeDefined();
+        expect(workPackagesItem?.text).toBe('menu.workPackages');
+        expect(workPackagesItem?.link).toBe('/work-packages');
+        expect(workPackagesItem?.icon).toBe('package');
+        expect(workPackagesItem?.dataProductId).toBe('workPackages');
+        done();
+      });
+    });
+
     it('should translate menu items correctly from translation file', (done) => {
       service.menuOptions$.subscribe((menuOptions) => {
         // Verify all menu items have menu keys (fallback behavior when translations not loaded)
@@ -426,7 +438,7 @@ describe('NavigationStateService', () => {
     it('should call defaultMenu through menuOptions$ subscription', (done) => {
       // This test ensures defaultMenu is called
       service.menuOptions$.subscribe((menuOptions) => {
-        expect(menuOptions.menuTop.length).toBe(3);
+        expect(menuOptions.menuTop.length).toBe(4);
         expect(menuOptions.menuBottom.length).toBe(1);
         done();
       });

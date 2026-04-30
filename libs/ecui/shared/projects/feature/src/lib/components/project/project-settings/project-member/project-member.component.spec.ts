@@ -56,84 +56,90 @@ describe(ProjectMemberComponent.name, () => {
     component = fixture.componentInstance;
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-    expect(component.projectId).toBeUndefined();
-    expect(component.members.length).toBe(0);
-    expect(component.getRole(ConnectRoles.Admin)).toBeDefined();
-    expect(component.getRole(ConnectRoles.User)).toBeDefined();
-    expect(component.inviteDisabled).toBeTruthy();
+  describe('component creation', () => {
+    it('should create the component', () => { // COVERAGE_ONLY
+      expect(component).toBeTruthy();
+      expect(component.projectId).toBeUndefined();
+      expect(component.members.length).toBe(0);
+      expect(component.getRole(ConnectRoles.Admin)).toBeDefined();
+      expect(component.getRole(ConnectRoles.User)).toBeDefined();
+      expect(component.inviteDisabled).toBeTruthy();
+    });
   });
 
-  it('can manage members', () => {
-    const stub = TestBed.inject(ProjectService);
-    const spy = spyOn(stub, 'getMembers');
-    spy.and.returnValue(of({
-      members: [
-        {id: '1', email: 'someone@example.com', firstName: 'Jane', lastName: 'Doe', role: ConnectRoles.Admin},
-        {id: '2', email: 'another@example.com', firstName: 'John', lastName: 'Smith', role: ConnectRoles.User}
-      ]
-    }) as any);
-    const spy1 = spyOn(stub, 'changeRole').and.returnValue(of(component.members[1]) as any);
+  describe('projectId', () => {
+    it('should manage members when projectId is set', () => {
+      const stub = TestBed.inject(ProjectService);
+      const spy = spyOn(stub, 'getMembers');
+      spy.and.returnValue(of({
+        members: [
+          {id: '1', email: 'someone@example.com', firstName: 'Jane', lastName: 'Doe', role: ConnectRoles.Admin},
+          {id: '2', email: 'another@example.com', firstName: 'John', lastName: 'Smith', role: ConnectRoles.User}
+        ]
+      }) as any);
+      const spy1 = spyOn(stub, 'changeRole').and.returnValue(of(component.members[1]) as any);
 
-    component.projectId = '1';
-    expect(spy).toHaveBeenCalled();
-    expect(component.members.length).toBe(2);
-    expect(component.canRemove(component.members[0])).toBeFalsy();
+      component.projectId = '1';
+      expect(spy).toHaveBeenCalled();
+      expect(component.members.length).toBe(2);
+      expect(component.canRemove(component.members[0])).toBeFalsy();
 
-    component.connectRole = ConnectRoles.Admin;
-    fixture.detectChanges();
-    expect(component.canRemove(component.members[0])).toBeFalsy();
-    expect(component.canRemove(component.members[1])).toBeTruthy();
+      component.connectRole = ConnectRoles.Admin;
+      fixture.detectChanges();
+      expect(component.canRemove(component.members[0])).toBeFalsy();
+      expect(component.canRemove(component.members[1])).toBeTruthy();
 
-    const john = component.members[1];
-    component.onMoreMenuItem('change', john.id);
-    expect(spy1).toHaveBeenCalled();
-    expect(john.role).toBe(ConnectRoles.Admin);
+      const john = component.members[1];
+      component.onMoreMenuItem('change', john.id);
+      expect(spy1).toHaveBeenCalled();
+      expect(john.role).toBe(ConnectRoles.Admin);
 
-    component.changeRole(john.id);
-    expect(john.isAdmin).toBeFalsy();
+      component.changeRole(john.id);
+      expect(john.isAdmin).toBeFalsy();
 
-    component.onMoreMenuItem('remove', john.id);
-    component.confirmOk();
-    expect(component.members.length).toBe(1);
+      component.onMoreMenuItem('remove', john.id);
+      component.confirmOk();
+      expect(component.members.length).toBe(1);
 
-    component.inviteLogic.value = john.email;
-    component.invite();
-    expect(component.members.length).toBe(2);
+      component.inviteLogic.value = john.email;
+      component.invite();
+      expect(component.members.length).toBe(2);
+    });
   });
 
-  it('validateInviteBlur/Key', () => {
-    const stub = TestBed.inject(ProjectService);
-    const spy = spyOn(stub, 'getMembers');
-    spy.and.returnValue(of({
-      members: [
-        {id: '1', email: 'someone@example.com', firstName: 'Jane', lastName: 'Doe', role: ConnectRoles.Admin},
-        {id: '2', email: 'another@example.com', firstName: 'John', lastName: 'Smith', role: ConnectRoles.User}
-      ]
-    }) as any);
+  describe('validateInviteBlur', () => {
+    it('should validate invite blur and key inputs', () => {
+      const stub = TestBed.inject(ProjectService);
+      const spy = spyOn(stub, 'getMembers');
+      spy.and.returnValue(of({
+        members: [
+          {id: '1', email: 'someone@example.com', firstName: 'Jane', lastName: 'Doe', role: ConnectRoles.Admin},
+          {id: '2', email: 'another@example.com', firstName: 'John', lastName: 'Smith', role: ConnectRoles.User}
+        ]
+      }) as any);
 
-    component.projectId = '1';
-    expect(component.inviteLogic.validateBlur()).toBeTruthy();
-    expect(component.validateInviteKey()).toBeTruthy();
+      component.projectId = '1';
+      expect(component.inviteLogic.validateBlur()).toBeTruthy();
+      expect(component.validateInviteKey()).toBeTruthy();
 
-    component.inviteLogic.value = 'a'.repeat(10) + '@' + 'b'.repeat(250);
-    expect(component.validateInviteBlur()).toBeFalsy();
-    expect(component.inviteDisabled).toBeTruthy();
+      component.inviteLogic.value = 'a'.repeat(10) + '@' + 'b'.repeat(250);
+      expect(component.validateInviteBlur()).toBeFalsy();
+      expect(component.inviteDisabled).toBeTruthy();
 
-    component.inviteLogic.value = 'a@b';
-    expect(component.validateInviteBlur()).toBeFalsy();
+      component.inviteLogic.value = 'a@b';
+      expect(component.validateInviteBlur()).toBeFalsy();
 
-    component.inviteLogic.value = 'another@example.com';
-    expect(component.validateInviteBlur()).toBeFalsy();
+      component.inviteLogic.value = 'another@example.com';
+      expect(component.validateInviteBlur()).toBeFalsy();
 
-    component.inviteLogic.setInitialValue('');
-    expect(component.validateInviteKey()).toBeTruthy();
+      component.inviteLogic.setInitialValue('');
+      expect(component.validateInviteKey()).toBeTruthy();
 
-    component.inviteLogic.value = 'dev.b1@mxcloud.mxdev.pro';
-    expect(component.validateInviteBlur()).toBeTruthy();
+      component.inviteLogic.value = 'dev.b1@mxcloud.mxdev.pro';
+      expect(component.validateInviteBlur()).toBeTruthy();
 
-    component.onKeyDown({ key: KeyboardEventKey.Tab } as KeyboardEvent);
-    component.onKeyDown({ key: KeyboardEventKey.Enter } as KeyboardEvent);
+      component.onKeyDown({ key: KeyboardEventKey.Tab } as KeyboardEvent);
+      component.onKeyDown({ key: KeyboardEventKey.Enter } as KeyboardEvent);
+    });
   });
-})
+});

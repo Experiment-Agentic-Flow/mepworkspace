@@ -27,7 +27,7 @@
         "groundTemp": "Ground temperature",
         "ambTemp": "Ambient temperature",
         "designLength": "Design Length",
-        "cableLength": "Cable Length",
+        "cableLength": "Cable Length (m)",
         "designAllowance": "Design allowance",
         "resetDesignAllowance": "Reset design allowance",
         "setDesignAllowance": "Set design allowance",

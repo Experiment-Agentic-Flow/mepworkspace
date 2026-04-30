@@ -1,5 +1,6 @@
-import { SpreadsheetRowCellCommandExecuter } from './spreadsheetrowcell-command-executer';
 import { CommandState } from '@hcworkspace/ecui/ui-common';
+import { CommandExecuter } from '@hcworkspace/ecui/ui-common';
+import { SpreadsheetRowCellCommandExecuter } from './spreadsheetrowcell-command-executer';
 import { SpreadsheetRowCellCommandNames } from './spreadsheetrowcell-commandnames';
 import { SpreadsheetColumnCommandNames } from './spreadsheetcolumn-commandnames';
 
@@ -109,14 +110,16 @@ export class TestSpreadsheetCommandExecuter extends SpreadsheetRowCellCommandExe
   // executeRepriceCostLibraryItem(arg?: any): boolean {return false; }
 }
 
-describe(TestSpreadsheetCommandExecuter.name, () => {
+describe('TestSpreadsheetCommandExecuter', () => {
   let subject: TestSpreadsheetCommandExecuter;
 
-  it('should work', () => {
-    subject = new TestSpreadsheetCommandExecuter("testItems", undefined);
-    expect(subject).toBeDefined();
-    // Just for coverage
-    expect(SpreadsheetRowCellCommandNames.Refresh).toBeDefined();
-    expect(SpreadsheetColumnCommandNames.UnhideColumnRight).toBeDefined();
+  describe('component creation', () => {
+    it('should create the command executer', () => { // COVERAGE_ONLY
+      subject = new TestSpreadsheetCommandExecuter('testItems', undefined);
+      expect(subject).toBeDefined();
+      // Just for coverage
+      expect(SpreadsheetRowCellCommandNames.Refresh).toBeDefined();
+      expect(SpreadsheetColumnCommandNames.UnhideColumnRight).toBeDefined();
+    });
   });
-})
+});

@@ -73,8 +73,10 @@ describe(LabEqCrewFleetComponent.name, () => {
     fixture.detectChanges();
   });
 
-  it("should create the component", () => {
-    expect(component).toBeTruthy();
+  describe("component creation", () => {
+    it("should create the component", () => { // COVERAGE_ONLY
+      expect(component).toBeTruthy();
+    });
   });
 
   describe("onTextEditChanged", () => {
@@ -91,14 +93,14 @@ describe(LabEqCrewFleetComponent.name, () => {
   });
 
   describe("invokeCommandOnRow", () => {
-    it("should invokeCommandOnRow", () => {
+    it("should keep the row unchanged when the command is ignored", () => { // COVERAGE_ONLY
       const event = { row: undefined, menuItem: "nothing" };
       component.invokeCommandOnRow(event);
       expect(event.row).toBeUndefined();
     });
   });
 
-  describe("addTradeOrPiece", () => {
+  describe("onTradeOrPieceChecked", () => {
     it("should addTradeOrPiece and removeTradeOrPiece", () => {
       let tradePieceIsChecked = new TradePieceListCheckBoxChange(trades[0].id, true);
       let tradePieceIsNotChecked = new TradePieceListCheckBoxChange(trades[1].id, false);
@@ -138,7 +140,7 @@ describe(LabEqCrewFleetComponent.name, () => {
     });
   });
 
-  describe("Table", () => {
+  describe("languageChanged", () => {
     it("should call loadLabels", () => {
       const spy = jest.spyOn(component, "loadLabels");
       component.languageChanged();
@@ -146,80 +148,40 @@ describe(LabEqCrewFleetComponent.name, () => {
     });
   });
 
-  describe("row", () => {
-
-    it("should call code getter", () => {
-      let memberRow = new LabEqCrewMemberRow(member1, trades);
-      component.memberRows = [memberRow];
-      const item = component.memberRows[0];
-      item._code = "CLAB";
-      expect(item.code).toBe("CLAB");
+  describe("LabEqCrewMemberRow", () => {
+    describe("code", () => {
+      it("should return the trade code when the row has a matching trade", () => {
+        let memberRow = new LabEqCrewMemberRow(member1, trades);
+        component.memberRows = [memberRow];
+        const item = component.memberRows[0];
+        item._code = "CLAB";
+        expect(item.code).toBe("CLAB");
+      });
     });
 
-    it("should call quantity setter", () => {
-      let memberRow = new LabEqCrewMemberRow(member1, trades);
-      component.memberRows = [memberRow];
-      const item = component.memberRows[0];
-      item.quantity = 2;
-      expect(item.quantity).toBe(2);
+    describe("quantity", () => {
+      it("should return the assigned quantity when set", () => {
+        let memberRow = new LabEqCrewMemberRow(member1, trades);
+        component.memberRows = [memberRow];
+        const item = component.memberRows[0];
+        item.quantity = 2;
+        expect(item.quantity).toBe(2);
+      });
     });
   });
 
+  describe("validateFieldChange", () => {
+    it("should return no error when quantity is numeric and error when quantity is non-numeric", () => {
+      const member = new CrewMember();
+      let row = new LabEqCrewMemberRow(member, trades);
 
-  // describe("Trade", () => {
-  //     it("should assign next item as selectedId", () => {
-  //         const item = component.memberRows[1];
-  //         component.removeItemRow(item);
-  //         //expect(component.table.selectedId).toBe("item3");
-  //     });
+      let result = component.validateFieldChange(row, "quantity", "10");
+      expect(result.errorCode).toBeFalsy();
 
-  //     it("should assign previous item as selectedId", () => {
-  //       const item = component.memberRows[2];
-  //       const item2 = component.memberRows[3];
-  //       component.removeItemRow(item);
-  //         expect(component.selectedRow).toBe(item2);
-  //     });
-  // });
-
-  // describe("selectedRow", () => {
-  //     it("should set selectedRow on RowClick", () => {
-  //         const item = component.table.items[1];
-  //         const eventArg = <any>{ row: item, textInputFieldName: "name" };
-
-  //         component.onRowClick(eventArg);
-  //         expect(component.table.selectedRow).toBe(item);
-  //     });
-
-  //     it("should set selectedRow on onRowDoubleClick", () => {
-  //         const item = component.table.items[2];
-  //         const eventArg = <any>{ row: item };
-
-  //         component.onRowDoubleClick(eventArg);
-  //         expect(component.table.selectedRow).toBe(item);
-  //     });
-
-
-  //     it("should set selectedId as undefined on onNonRowClick", () => {
-  //         const item = component.table.items[2];
-  //         const eventArg = <any>{ row: item };
-
-  //         component.onNonRowClick();
-  //         expect(component.table.selectedId).toBeUndefined();
-  //     });
-  // });
-
-
-  it("should v", () => {
-    const member = new CrewMember();
-    let row = new LabEqCrewMemberRow(member, trades);
-
-    let result = component.validateFieldChange(row, "quantity", "10");
-    expect(result.errorCode).toBeFalsy();
-
-    result = component.validateFieldChange(row, "quantity", "A10");
-    expect(result.errorCode).toBeTruthy();
+      result = component.validateFieldChange(row, "quantity", "A10");
+      expect(result.errorCode).toBeTruthy();
+    });
   });
-
 
   describe("showSnackbar", () => {
     it("should call show of snackbar", () => {
@@ -239,17 +201,8 @@ describe(LabEqCrewFleetComponent.name, () => {
     });
   });
 
-  describe('initalize data',()=> {
-    it('init data', ()=> {
-      component.crewOrFleet = crews[0];
-      component.tradesOrPieces = trades;
-      component.ngOnInit();
-      expect(component.crewCodeLogic.value).toBe('CARP');
-      expect(component.crewNameLogic.value).toBe('Carpentry');
-      expect(component.memberRows.length).toBe(2);
-    });
-
-    it('load breadcrumb data', ()=> {
+  describe("setBreadcrumbItems", () => {
+    it("should load breadcrumb data when breadcrumb items are provided", () => {
       const breadcrumb1 = new BreadcrumbItem('test1');
       const breadcrumb2 = new BreadcrumbItem('test2');
       let breadcrumbs:BreadcrumbItem[] = [];
@@ -260,22 +213,28 @@ describe(LabEqCrewFleetComponent.name, () => {
       expect(component.breadCrumb).toBe(component.breadcrumbItems);
       expect(component.breadcrumbItems.length).toBe(2);
     });
+  });
 
-    it('on Crew Code Changed', ()=> {
+  describe("onCrewCodeChanged", () => {
+    it("should emit the updated code when validation passes", () => {
       component.crewCodeLogic.value = 'test';
       const spy = jest.spyOn(component.codeUpdated,'emit');
       component.onCrewCodeChanged();
       expect(spy).toHaveBeenCalledWith('test');
     });
+  });
 
-    it('on Crew Name Changed', ()=> {
+  describe("onCrewNameChanged", () => {
+    it("should emit the updated name when validation passes", () => {
       component.crewNameLogic.value = 'test';
       const spy = jest.spyOn(component.nameUpdated,'emit');
       component.onCrewNameChanged();
       expect(spy).toHaveBeenCalledWith('test');
     });
+  });
 
-    it('on RateTable value Entered', ()=> {
+  describe("onRateTableLogicEntered", () => {
+    it("should clear errors when the entered value is empty or matched", ()=> {
       component.rateTableLogic.value = '';
       component.onRateTableLogicEntered();
       expect(component.rateTableLogic.errorCode).toBe('');
@@ -293,8 +252,10 @@ describe(LabEqCrewFleetComponent.name, () => {
       expect(component.rateTableLogic.errorCode).toBe('noMatchesFound');
       expect(component.selectedBaseRate).toBe('');
     });
+  });
 
-    it('on Rate Table Selected', ()=> {
+  describe("onRateTableSelected", () => {
+    it("should emit the selected rate table and clear the base rate", ()=> {
       const rateTables = [{ id: "1", name: "new" }];
 
       const rt = new LabEqRateTableDto();
@@ -310,8 +271,10 @@ describe(LabEqCrewFleetComponent.name, () => {
       expect(spy).toHaveBeenCalled();
       expect(component.selectedBaseRate).toBe('');
     });
+  });
 
-    it('on baseRate column Selected', () => {
+  describe("onBaseRateColumnSelected", () => {
+    it("should update the selected base rate when a suggestion is chosen", () => {
       const baseRate = [{ id: "1", name: "base_1" }];
       let suggest = new SuggestionSelection();
       suggest.suggestion = new NameSearchType(baseRate[0]);
@@ -321,8 +284,10 @@ describe(LabEqCrewFleetComponent.name, () => {
       component.onBaseRateColumnSelected(suggest);
       expect(component.selectedBaseRate).toBe('1');
     });
+  });
 
-    it('validate Crew Name', () => {
+  describe("validateCrewName", () => {
+    it("should clear the error for valid names and flag names that exceed the limit", () => {
       component.crewNameLogic.value = undefined;
       component.validateCrewName();
       expect(component.crewNameLogic.errorCode).toBe('');
@@ -336,8 +301,10 @@ describe(LabEqCrewFleetComponent.name, () => {
       expect(component.crewNameLogic.errorCode).toBe('fieldMustBeFewerChars');
       expect(component.crewNameLogic.validatorBlur()).toBeFalsy();
     });
+  });
 
-    it('validate Crew Code', () => {
+  describe("validateCrewCodeKey", () => {
+    it("should clear the error for valid codes and flag codes that exceed the limit", () => {
       component.crewCodeLogic.value = undefined;
       component.validateCrewCodeKey();
       expect(component.crewCodeLogic.errorCode).toBe('');
@@ -351,8 +318,10 @@ describe(LabEqCrewFleetComponent.name, () => {
       expect(component.crewCodeLogic.errorCode).toBe('fieldMustBeFewerChars');
       expect(component.crewCodeLogic.validatorKey()).toBeFalsy();
     });
+  });
 
-    it('validate Crew Code on blur', () => {
+  describe("validateCrewCodeBlur", () => {
+    it("should validate required, duplicate, and length rules for crew codes", () => {
       component.crewCodeLogic.value = undefined;
       component.validateCrewCodeBlur();
       expect(component.crewCodeLogic.errorCode).toBe('fieldIsRequired');
@@ -383,8 +352,19 @@ describe(LabEqCrewFleetComponent.name, () => {
       expect(component.crewCodeLogic.errorCode).toBe('fieldMustBeFewerChars');
       expect(component.crewCodeLogic.validatorBlur()).toBeFalsy();
     });
+  });
 
-    it('determine the member rate and total the member rate.', ()=> {
+  describe("ngOnInit", () => {
+    it("should initialize crew data when trades and crew are available", ()=> {
+      component.crewOrFleet = crews[0];
+      component.tradesOrPieces = trades;
+      component.ngOnInit();
+      expect(component.crewCodeLogic.value).toBe('CARP');
+      expect(component.crewNameLogic.value).toBe('Carpentry');
+      expect(component.memberRows.length).toBe(2);
+    });
+
+    it("should determine the member rate and total members rate when rate table members are present", ()=> {
       let memberBaseRate = new MemberBaseRate();
       memberBaseRate.baseRateColumnId = 'baseRate_1';
       memberBaseRate.rates = [1];
@@ -424,8 +404,10 @@ describe(LabEqCrewFleetComponent.name, () => {
       expect(component.memberRows[0].memberRate).toBe(24);
       expect(component.memberRows[0].totalMembersRate).toBe(48);
     });
+  });
 
-    it('calculates the total number of crew members, the total crew rate, and the total composite rate', () => {
+  describe("statusbarEntryTextGetter", () => {
+    it("should format crew totals for the configured status bar columns", () => {
       let memberBaseRate = new MemberBaseRate();
       memberBaseRate.baseRateColumnId = 'baseRate_1';
       memberBaseRate.rates = [1];
@@ -465,6 +447,6 @@ describe(LabEqCrewFleetComponent.name, () => {
       expect(component.statusbarEntryTextGetter({ fieldName: component.prefixCrewRate + "." + FieldPath.nameof<LabEqCrewMemberRow>("totalCrewRate") } as ViewColumnInfo)).toBe('96');
       expect(component.statusbarEntryTextGetter({ fieldName: component.prefixCompositeRate + "." + FieldPath.nameof<LabEqCrewMemberRow>("totalCompositeRate") } as ViewColumnInfo)).toBe('24');
     });
-  })
+  });
 
 });

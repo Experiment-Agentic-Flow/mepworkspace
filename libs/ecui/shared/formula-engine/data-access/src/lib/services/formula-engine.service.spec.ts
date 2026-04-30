@@ -24,67 +24,74 @@ describe(FormulaEngineService.name, () => {
     httpTestingController = TestBed.inject(HttpTestingController);
   });
 
-  // TODO: Improve
-  it('evaluateFormula', () => {
-    // Coverage
-    const ef = new EvaluatableFormula();
-    ef.formula = new FormulaEngineFormula('1', 'name', 'm', '2 * var1', []);
-    ef.variables = [new FormulaEngineVariable('var1', 'm', 0, 100)];
-    ef.values = [new FormulaEngineVariableValue('val', 0, 'm')];
+  describe('evaluateFormula', () => {
+    it('should call evaluateFormula endpoint and return result', () => {
+      // Coverage
+      const ef = new EvaluatableFormula();
+      ef.formula = new FormulaEngineFormula('1', 'name', 'm', '2 * var1', []);
+      ef.variables = [new FormulaEngineVariable('var1', 'm', 0, 100)];
+      ef.values = [new FormulaEngineVariableValue('val', 0, 'm')];
 
-    const results = [];
-    service.evaluateFormula(ef).subscribe(result => {
-      results.push(result);
-    })
+      const results = [];
+      service.evaluateFormula(ef).subscribe(result => {
+        results.push(result);
+      })
 
-    const testRequest = httpTestingController.expectOne(`${config.formulaEngineURI}/FormulaEvaluate/evaluateformula`);
-    testRequest.flush([new EvaluatedFormulaResult()]);
+      const testRequest = httpTestingController.expectOne(`${config.formulaEngineURI}/FormulaEvaluate/evaluateformula`);
+      testRequest.flush([new EvaluatedFormulaResult()]);
 
-    expect(results).toBeDefined();
-    expect(testRequest.request.method).toEqual('POST');
-    expect(testRequest.request.url).toEqual(`${config.formulaEngineURI}/FormulaEvaluate/evaluateformula`);
+      expect(results).toBeDefined();
+      expect(testRequest.request.method).toEqual('POST');
+      expect(testRequest.request.url).toEqual(`${config.formulaEngineURI}/FormulaEvaluate/evaluateformula`);
+    });
   });
 
-  it('evaluateFormulas', () => {
-    localStorage.setItem('languageId', 'en-US'); // Coverage
-    const results = [];
-    service.evaluateFormulas(undefined).subscribe(result => {
-      results.push(result);
+  describe('evaluateFormulas', () => {
+    it('should call evaluateFormulas endpoint and return results', () => {
+      localStorage.setItem('languageId', 'en-US'); // Coverage
+      const results = [];
+      service.evaluateFormulas(undefined).subscribe(result => {
+        results.push(result);
+      })
+
+      const testRequest = httpTestingController.expectOne(`${config.formulaEngineURI}/FormulaEvaluate/evaluateformulas`);
+      testRequest.flush([new EvaluatedFormulaResult()]);
+
+      expect(results).toBeDefined();
+      expect(testRequest.request.method).toEqual('POST');
+      expect(testRequest.request.url).toEqual(`${config.formulaEngineURI}/FormulaEvaluate/evaluateformulas`);
     })
+  });
 
-    const testRequest = httpTestingController.expectOne(`${config.formulaEngineURI}/FormulaEvaluate/evaluateformulas`);
-    testRequest.flush([new EvaluatedFormulaResult()]);
+  describe('validateFormula', () => {
+    it('should call validateFormula endpoint and return result', () => {
+      const results = [];
+      service.validateFormula(undefined).subscribe(result => {
+        results.push(result);
+      })
 
-    expect(results).toBeDefined();
-    expect(testRequest.request.method).toEqual('POST');
-    expect(testRequest.request.url).toEqual(`${config.formulaEngineURI}/FormulaEvaluate/evaluateformulas`);
-  })
+      const testRequest = httpTestingController.expectOne(`${config.formulaEngineURI}/FormulaEvaluate/validateformula`);
+      testRequest.flush([new CompiledFormulaResult()]);
 
-  it('validateFormula', () => {
-    const results = [];
-    service.validateFormula(undefined).subscribe(result => {
-      results.push(result);
+      expect(results).toBeDefined();
+      expect(testRequest.request.method).toEqual('POST');
+      expect(testRequest.request.url).toEqual(`${config.formulaEngineURI}/FormulaEvaluate/validateformula`);
     })
+  });
 
-    const testRequest = httpTestingController.expectOne(`${config.formulaEngineURI}/FormulaEvaluate/validateformula`);
-    testRequest.flush([new CompiledFormulaResult()]);
+  describe('validateFormulas', () => {
+    it('should call validateFormulas endpoint and return results', () => {
+      const results = [];
+      service.validateFormulas(undefined).subscribe(result => {
+        results.push(result);
+      })
 
-    expect(results).toBeDefined();
-    expect(testRequest.request.method).toEqual('POST');
-    expect(testRequest.request.url).toEqual(`${config.formulaEngineURI}/FormulaEvaluate/validateformula`);
-  })
+      const testRequest = httpTestingController.expectOne(`${config.formulaEngineURI}/FormulaEvaluate/validateformulas`);
+      testRequest.flush([new CompiledFormulaResult()]);
 
-  it('validateFormulas', () => {
-    const results = [];
-    service.validateFormulas(undefined).subscribe(result => {
-      results.push(result);
+      expect(results).toBeDefined();
+      expect(testRequest.request.method).toEqual('POST');
+      expect(testRequest.request.url).toEqual(`${config.formulaEngineURI}/FormulaEvaluate/validateformulas`);
     })
-
-    const testRequest = httpTestingController.expectOne(`${config.formulaEngineURI}/FormulaEvaluate/validateformulas`);
-    testRequest.flush([new CompiledFormulaResult()]);
-
-    expect(results).toBeDefined();
-    expect(testRequest.request.method).toEqual('POST');
-    expect(testRequest.request.url).toEqual(`${config.formulaEngineURI}/FormulaEvaluate/validateformulas`);
-  })
+  });
 });

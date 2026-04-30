@@ -18,7 +18,7 @@ describe('EstimateItemHistoryService', () => {
     ]
   }));
 
-  describe('service creation', () => {
+  describe('component creation', () => {
     it('should be created', () => { // COVERAGE_ONLY
       const service = TestBed.inject(EstimateItemHistoryService);
       expect(service).toBeTruthy();

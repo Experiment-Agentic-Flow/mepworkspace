@@ -86,6 +86,29 @@ describe('RepriceComponent', () => {
     });
   });
 
+  describe('onApply', () => {
+    it('should apply repricing', () => {
+      let estimateItem = new EstimateItem(new Estimate('', ''), '1');
+      estimateItem.costLibraryItemId = 'CLItemId';
+      estimateItem.costLibraryId = 'LibraryID';
+      component.fieldNames = [];
+      component.fieldNames.push('costItemsByCode.Labor.rate');
+      component.costCenterId = 'CostcenterID';
+      component.libraryId = 'LibraryID';
+      const spyEmit = spyOn(component.close, 'emit');
+      component.onApply();
+      expect(spyEmit).toHaveBeenCalled();
+    });
+  });
+
+  describe('focusout', () => {
+    it('should focusout', () => { // COVERAGE_ONLY
+      component.init({repriceMode:RepriceMode[0],selectedFields:['a']})
+      component.focusout()
+      expect(component.searchTextLogic.errorCode).toBe('');
+    });
+  });
+
   describe('general', () => {
     it('should work reprice', () => {
       component.setReprice = undefined;
@@ -119,26 +142,4 @@ describe('RepriceComponent', () => {
     });
   });
 
-  describe('onApply', () => {
-    it('should apply repricing', () => {
-      let estimateItem = new EstimateItem(new Estimate('', ''), '1');
-      estimateItem.costLibraryItemId = 'CLItemId';
-      estimateItem.costLibraryId = 'LibraryID';
-      component.fieldNames = [];
-      component.fieldNames.push('costItemsByCode.Labor.rate');
-      component.costCenterId = 'CostcenterID';
-      component.libraryId = 'LibraryID';
-      const spyEmit = spyOn(component.close, 'emit');
-      component.onApply();
-      expect(spyEmit).toHaveBeenCalled();
-    });
-  });
-
-  describe('focusout', () => {
-    it('should focusout', () => { // COVERAGE_ONLY
-      component.init({repriceMode:RepriceMode[0],selectedFields:['a']})
-      component.focusout()
-      expect(component.searchTextLogic.errorCode).toBe('');
-    });
-  });
 });

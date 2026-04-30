@@ -1,14 +1,16 @@
 import { TestBed } from '@angular/core/testing';
 import { TwineSpreadsheetModule } from './twine-spreadsheet.module';
 
-describe(TwineSpreadsheetModule.name, () => {
+describe('TwineSpreadsheetModule', () => {
   beforeEach(async() => {
     await TestBed.configureTestingModule({
       imports: [TwineSpreadsheetModule]
     }).compileComponents();
   });
 
-  it('should create', () => {
-    expect(TwineSpreadsheetModule).toBeDefined();
+  describe('component creation', () => {
+    it('should create', () => { // COVERAGE_ONLY
+      expect(TwineSpreadsheetModule).toBeDefined();
+    });
   });
 });

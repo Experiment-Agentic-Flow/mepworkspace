@@ -1,5 +1,6 @@
 import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
+import { DecimalPipe } from '@angular/common';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { interval, filter, tap, takeUntil, Subject } from 'rxjs';
 import { FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
@@ -15,7 +16,7 @@ import { FileProcessingToastService } from '../../services/file-processing-toast
 
 @Component({
   selector: 'mep-raw-data-transformation-step',
-  imports: [SharedUserInterfaceMepSpinnerModule],
+  imports: [DecimalPipe, SharedUserInterfaceMepSpinnerModule],
   templateUrl: './raw-data-transformation-step.component.html',
   styleUrls: ['./raw-data-transformation-step.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -48,6 +49,7 @@ export class RawDataTransformationStepComponent implements OnInit {
   ngOnInit(): void {
     this.fileId = this.route.parent?.snapshot.paramMap.get('fileId');
     this.setupJobStatusSubscription();
+    this.setupDownloadErrorSubscriptions();
   }
 
   private setupJobStatusSubscription(): void {
@@ -59,6 +61,21 @@ export class RawDataTransformationStepComponent implements OnInit {
       .subscribe((job) => {
         this.updateJobStatus(job);
       });
+  }
+
+  private setupDownloadErrorSubscriptions(): void {
+    this.fileProcessingFacade.downloadTransformationErrorReportFailure$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(({ error }) => {
+        this.toastService.show({
+          message: error,
+          type: ToastNotificationType.Error,
+        });
+      });
+  }
+
+  downloadErrorReport(): void {
+    this.fileProcessingFacade.downloadTransformationErrorReport(this.fileId);
   }
 
   private updateJobStatus(job: FileJob): void {

@@ -58,6 +58,7 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
   @ViewChild(MEPGridComponent, { static: false }) mepGrid!: MEPGridComponent;
   @ViewChild('costAllocationHeaderText', { static: true }) costAllocationHeaderText!: TemplateRef<any>;
   selectedCostAllocations = input<CostAllocation[]>([]);
+  takeoffTagIds = input<string[]>([]);
   private readonly destroyRef = inject(DestroyRef);
   private readonly translocoService = inject(TranslocoService);
   private readonly hcuiEstimatesApi = inject(HcuiEstimatesApi);
@@ -502,13 +503,16 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
       allocatedPercentage = this.getSharedAllocatedPercentage(selectedAllocations, node.id);
     }
 
+    // Check if this tag ID is in the list of tags with takeoffs
+    const containsTakeoffs = this.takeoffTagIds().includes(node.id) ?? false;
+
     return {
       tagId: node.id,
       tagName: node.nodeName,
       categoryId: node.treeId,
       allocatedPercentage,
       allocatedCost,
-      containsTakeoffs: false,
+      containsTakeoffs,
     };
   }
 
@@ -558,13 +562,16 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
           allocatedPercentage = this.getSharedAllocatedPercentage(resolvedAllocations, wbs.tagId);
         }
 
+        // Check if this soft-deleted tag ID is in the list of tags with takeoffs
+        const containsTakeoffs = this.takeoffTagIds().includes(wbs.tagId) ?? false;
+
         softDeleteTagMap.set(wbs.tagId, {
           tagId: wbs.tagId,
           tagName: wbs.tagName,
           categoryId: wbs.categoryId,
           allocatedPercentage,
           allocatedCost,
-          containsTakeoffs: false,
+          containsTakeoffs,
         });
       }
     }

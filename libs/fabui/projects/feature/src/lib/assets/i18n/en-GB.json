@@ -184,6 +184,7 @@
     "title": "Project Details",
     "subtitle": "Configure project information and preferences",
     "edit": "Edit settings",
+    "workPackages": "Work Packages",
     "loading": "Loading project details...",
     "loadError": "Unable to load project details"
   },
