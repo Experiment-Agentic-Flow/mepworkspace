@@ -45,9 +45,13 @@ export class LabEqItemRow {
     this.isNewItem = isNewItem;
     this.hasCodeField = hasCodeField;
 
-    if (this.isNewItem && !labeqItem.id) labeqItem.id = FieldUtils.createGuidString(); // we allow multiple new items, so we don't rely on blank id to find the newly created item
+    if (this.isNewItem && !labeqItem.id) {
+      labeqItem.id = FieldUtils.createGuidString();
+    } // we allow multiple new items, so we don't rely on blank id to find the newly created item
 
-    if (labeqItem.name == undefined) labeqItem.name = '';
+    if (labeqItem.name == undefined) {
+      labeqItem.name = '';
+    }
 
     this.labEqItem = labeqItem;
 
@@ -126,11 +130,17 @@ export class LabEqItemRow {
 
   static createLabEqItemDto(tableType: TableType): LabEqItem {
     let item: LabEqItem;
-    if (tableType === TableType.trades) item = new LabEqTradeDto();
-    else if (tableType === TableType.crews) item = new LabEqCrewDto();
-    else if (tableType === TableType.rateTables) item = new LabEqRateTableDto();
-    else if (tableType === TableType.blends) item = new LabEqBlendedRateTableDto();
-    else if (tableType === TableType.databases) item = new LabEqDbDto();
+    if (tableType === TableType.trades) {
+      item = new LabEqTradeDto();
+    } else if (tableType === TableType.crews) {
+      item = new LabEqCrewDto();
+    } else if (tableType === TableType.rateTables) {
+      item = new LabEqRateTableDto();
+    } else if (tableType === TableType.blends) {
+      item = new LabEqBlendedRateTableDto();
+    } else if (tableType === TableType.databases) {
+      item = new LabEqDbDto();
+    }
 
     return item;
   }
@@ -219,9 +229,9 @@ export class LabEqItemRow {
         this.createColumnInfo(nameFieldName, nameLabel, 90, DataType.String, LabEqDbDto.constraints.name.maxLength + 1)
       );
     }
-      
-     // this is just an idea to present to the team
-     if (bShowStatsColumns) {
+
+    // this is just an idea to present to the team
+    if (bShowStatsColumns) {
       /*
       const numberOfTradesFieldName = FieldPath.nameof<LabEqItemRow>("numberOfTradesOrPieces");
       const numberOfCrewsFieldName = FieldPath.nameof<LabEqItemRow>("numberOfCrewsOrFleets");
@@ -234,7 +244,7 @@ export class LabEqItemRow {
       const crewQuantityLabel = "Crew Qty";
       const fleetQuantityLabel = "Fleet Qty";
       const numberOfRateTablesLabel = "Rate Tables";
-      const lastColumnInfo = labEqItemColumnInfos.last(); 
+      const lastColumnInfo = labEqItemColumnInfos.last();
 
       if (tableType == tableType.crews || tableType == tableType.fleets) {
         const label = tableType == tableType.crews ? crewQuantityLabel : fleetQuantityLabel;
@@ -251,7 +261,7 @@ export class LabEqItemRow {
         labEqItemColumnInfos.push(this.createColumnInfo(numberOfRateTablesFieldName, numberOfRateTablesLabel, 10, DataType.Number));
       }
 */
-     }
+    }
 
     labEqItemColumnInfos.push(this.createColumnInfo(lastModifiedFieldName, lastModifiedLabel, 30, DataType.Date));
     return labEqItemColumnInfos;

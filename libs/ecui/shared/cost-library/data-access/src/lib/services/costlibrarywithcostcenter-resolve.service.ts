@@ -9,7 +9,7 @@ import { CostLibrariesActionTypes } from '../+state/costlibraries/costlibraries.
 @Injectable({
   providedIn: 'root'
 })
-export class CostLibraryWithCostCenterResolverService   {
+export class CostLibraryWithCostCenterResolverService {
 
   constructor(private costLibrariesFacade: CostLibrariesFacade, private actions$: Actions) { }
 

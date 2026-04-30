@@ -65,6 +65,7 @@ describe('AutoBranchingRouteSelectorComponent', () => {
     endpointCoords: { x: 300, y: 400 },
     defaultRouteType: { pathwayId: 'pathway-1' },
     pointer: { x: 100, y: 200 },
+    lastPointAdder: undefined,
   };
 
   const mockDrawing = {
@@ -556,12 +557,15 @@ describe('AutoBranchingRouteSelectorComponent', () => {
       createComponent();
       component.drawPathwayRoute('pathway-1');
 
-      expect(lengthTakeoffProcessor.createGroup).toHaveBeenCalledWith([
+      expect(lengthTakeoffProcessor.createGroup).toHaveBeenCalledWith(
         [
-          { x: 100, y: 200 },
-          { x: 150, y: 200 },
+          [
+            { x: 100, y: 200 },
+            { x: 150, y: 200 },
+          ],
         ],
-      ]);
+        { lastPointAdder: undefined }
+      );
     });
 
     it('should update defaultRouteType to selected pathway', () => {
@@ -573,6 +577,26 @@ describe('AutoBranchingRouteSelectorComponent', () => {
         expect.objectContaining({ defaultRouteType: { pathwayId: 'pathway-1' } })
       );
     });
+
+    it('should pass lastPointAdder value to createGroup when defined', () => {
+      autoBranchingRoutesInfoSignal.set({
+        ...mockAutoBranchingRoutesInfo,
+        firstPointCoords: { x: 100, y: 200 },
+        lastPointAdder: 12,
+      });
+      createComponent();
+      component.drawPathwayRoute('pathway-1');
+
+      expect(lengthTakeoffProcessor.createGroup).toHaveBeenCalledWith(
+        [
+          [
+            { x: 100, y: 200 },
+            { x: 150, y: 200 },
+          ],
+        ],
+        { lastPointAdder: 12 }
+      );
+    });
   });
 
   describe('drawOrthogonalRoute', () => {
@@ -581,12 +605,15 @@ describe('AutoBranchingRouteSelectorComponent', () => {
       createComponent();
       component.drawOrthogonalRoute();
 
-      expect(lengthTakeoffProcessor.createGroup).toHaveBeenCalledWith([
+      expect(lengthTakeoffProcessor.createGroup).toHaveBeenCalledWith(
         [
-          { x: 100, y: 200 },
-          { x: 100, y: 245 },
+          [
+            { x: 100, y: 200 },
+            { x: 100, y: 245 },
+          ],
         ],
-      ]);
+        { lastPointAdder: undefined }
+      );
     });
 
     it('should update defaultRouteType to orthogonal', () => {
@@ -598,6 +625,26 @@ describe('AutoBranchingRouteSelectorComponent', () => {
         expect.objectContaining({ defaultRouteType: 'orthogonal' })
       );
     });
+
+    it('should pass lastPointAdder value to createGroup when defined', () => {
+      autoBranchingRoutesInfoSignal.set({
+        ...mockAutoBranchingRoutesInfo,
+        firstPointCoords: { x: 100, y: 200 },
+        lastPointAdder: 7.5,
+      });
+      createComponent();
+      component.drawOrthogonalRoute();
+
+      expect(lengthTakeoffProcessor.createGroup).toHaveBeenCalledWith(
+        [
+          [
+            { x: 100, y: 200 },
+            { x: 100, y: 245 },
+          ],
+        ],
+        { lastPointAdder: 7.5 }
+      );
+    });
   });
 
   describe('drawDirectRoute', () => {
@@ -606,12 +653,15 @@ describe('AutoBranchingRouteSelectorComponent', () => {
       createComponent();
       component.drawDirectRoute();
 
-      expect(lengthTakeoffProcessor.createGroup).toHaveBeenCalledWith([
+      expect(lengthTakeoffProcessor.createGroup).toHaveBeenCalledWith(
         [
-          { x: 100, y: 200 },
-          { x: 300, y: 400 },
+          [
+            { x: 100, y: 200 },
+            { x: 300, y: 400 },
+          ],
         ],
-      ]);
+        { lastPointAdder: undefined }
+      );
     });
 
     it('should update defaultRouteType to directRoute', () => {
@@ -621,6 +671,26 @@ describe('AutoBranchingRouteSelectorComponent', () => {
 
       expect(sharedGraphicalTakeoffFacade.setAutoBranchingRoutesInfo).toHaveBeenCalledWith(
         expect.objectContaining({ defaultRouteType: 'direct' })
+      );
+    });
+
+    it('should pass lastPointAdder value to createGroup when defined', () => {
+      autoBranchingRoutesInfoSignal.set({
+        ...mockAutoBranchingRoutesInfo,
+        firstPointCoords: { x: 100, y: 200 },
+        lastPointAdder: 25,
+      });
+      createComponent();
+      component.drawDirectRoute();
+
+      expect(lengthTakeoffProcessor.createGroup).toHaveBeenCalledWith(
+        [
+          [
+            { x: 100, y: 200 },
+            { x: 300, y: 400 },
+          ],
+        ],
+        { lastPointAdder: 25 }
       );
     });
   });

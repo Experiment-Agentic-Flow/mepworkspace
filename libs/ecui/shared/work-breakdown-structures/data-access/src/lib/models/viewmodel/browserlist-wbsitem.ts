@@ -17,15 +17,16 @@ export class BrowserListWbsItem extends WbsItem {
 
   constructor(init?: WbsItem) {
     super(init?.wbsItemDto);
-    if (init)
-      this.wbsType = init.wbsType ?? new WbsType(); 
+    if (init) {
+      this.wbsType = init.wbsType ?? new WbsType();
+    }
   }
 
-  get name(): string { 
+  get name(): string {
     return this.isUnassignedWbsItem ? this.unassignedName : this.wbsItemDto.name;
   }
 
   get title(): string {
     return WbsItem.getTitle(this.code, this.name, BrowserListWbsItem.defaultTitleSeparator);
-   }
+  }
 }

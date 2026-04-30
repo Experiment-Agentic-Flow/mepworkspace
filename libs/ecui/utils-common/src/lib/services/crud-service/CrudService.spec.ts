@@ -420,7 +420,7 @@ describe(MockCrudService.name, () => {
       stub.patch(undefined, undefined);
       stub.delete(undefined);
       stub.restore(undefined);
-      expect(stub.get()).toBeDefined();        
+      expect(stub.get()).toBeDefined();
     });
   });
 

@@ -8,6 +8,7 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { cold, hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import { Observable, of, throwError } from 'rxjs';
+import { signal } from '@angular/core';
 import {
   AllLaborPayloadModel,
   BreakdownsPayload,
@@ -26,7 +27,7 @@ import * as CloseoutActions from './closeout.actions';
 import { CloseoutEffects } from './closeout.effects';
 import { CloseoutFacade } from './closeout.facade';
 import { LaborSection } from './closeout.reducer';
-import { DeleteWbsCostAllocationRequest } from '@hcworkspace/hcui/closeout/model';
+import { DeleteWbsCostAllocationRequest, CostAllocationResponse } from '@hcworkspace/hcui/closeout/model';
 
 describe('CloseoutEffects', () => {
   let actions: Observable<any>;
@@ -82,6 +83,7 @@ describe('CloseoutEffects', () => {
       breakdown$: of(<any>{}),
       finalPricing$: of(<any>{}),
       labor$: of(<any>{}),
+      takeoffTagIds: signal<string[]>([]),
 
       get lineItemBreakdowns$() {
         return of({});
@@ -1763,13 +1765,50 @@ describe('CloseoutEffects', () => {
           wbsCostAllocations: [],
         },
       ];
-      jest.spyOn(closeoutService, 'getCostAllocation').mockReturnValue(of(costAllocations as any));
+      const takeoffTagIds = ['tag-1', 'tag-2', 'tag-3'];
+      const response: CostAllocationResponse = {
+        costAllocations,
+        takeoffTagIds,
+      };
+      jest.spyOn(closeoutService, 'getCostAllocation').mockReturnValue(of(response as any));
 
       actions = hot('-a-|', { a: CloseoutActions.loadCostAllocation({ estimateId: 'est-1' }) });
 
       expect(effects.loadCostAllocation$).toBeObservable(
         hot('-a-|', { a: CloseoutActions.costAllocationLoaded({ payload: costAllocations as any }) })
       );
+    });
+
+    it('should set takeoffTagIds on facade when cost allocation loads successfully', () => {
+      const costAllocations = [
+        {
+          id: 'ca-1',
+          estimateId: 'est-1',
+          description: 'Labor',
+          costGroupName: 'Labor',
+          costGroupId: 'cg-1',
+          costItemId: 'ci-1',
+          cost: 100,
+          wbsCostAllocations: [],
+        },
+      ];
+      const takeoffTagIds = ['tag-1', 'tag-2', 'tag-3'];
+      const response: CostAllocationResponse = {
+        costAllocations,
+        takeoffTagIds,
+      };
+      jest.spyOn(closeoutService, 'getCostAllocation').mockReturnValue(of(response as any));
+      const facadeSetSpy = jest.spyOn(closeoutFacade.takeoffTagIds, 'set');
+
+      actions = hot('-a-|', { a: CloseoutActions.loadCostAllocation({ estimateId: 'est-1' }) });
+
+      expect(effects.loadCostAllocation$).toBeObservable(
+        hot('-a-|', { a: CloseoutActions.costAllocationLoaded({ payload: costAllocations as any }) })
+      );
+      
+      setTimeout(() => {
+        expect(facadeSetSpy).toHaveBeenCalledWith(takeoffTagIds);
+      }, 0);
     });
 
     it('should dispatch costAllocationLoadError on service error', () => {
@@ -1781,6 +1820,22 @@ describe('CloseoutEffects', () => {
       expect(effects.loadCostAllocation$).toBeObservable(
         hot('-a-|', { a: CloseoutActions.costAllocationLoadError({ error }) })
       );
+    });
+
+    it('should reset takeoffTagIds to empty array when cost allocation load fails', () => {
+      const error = new Error('cost allocation error');
+      jest.spyOn(closeoutService, 'getCostAllocation').mockReturnValue(throwError(() => error));
+      const facadeSetSpy = jest.spyOn(closeoutFacade.takeoffTagIds, 'set');
+
+      actions = hot('-a-|', { a: CloseoutActions.loadCostAllocation({ estimateId: 'est-1' }) });
+
+      expect(effects.loadCostAllocation$).toBeObservable(
+        hot('-a-|', { a: CloseoutActions.costAllocationLoadError({ error }) })
+      );
+      
+      setTimeout(() => {
+        expect(facadeSetSpy).toHaveBeenCalledWith([]);
+      }, 0);
     });
   });
 

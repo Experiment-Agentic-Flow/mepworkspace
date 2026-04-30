@@ -1982,12 +1982,14 @@ describe('AssemblyLibrarySearchService', () => {
             description: 'seeded assembly 1',
             listId: 'listid',
             assemblyType: 'C',
+            key: 'seeded-key-1234',
           },
           {
             id: '5678',
             description: 'seeded assembly 2',
             listId: 'listid',
             assemblyType: 'LnC',
+            key: 'seeded-key-5678',
           },
         ],
         totalItems: 53,
@@ -2000,11 +2002,13 @@ describe('AssemblyLibrarySearchService', () => {
             assemblyId: '1234',
             name: 'seeded assembly 1',
             assemblyType: 'C',
+            key: 'seeded-key-1234',
           },
           {
             assemblyId: '5678',
             name: 'seeded assembly 2',
             assemblyType: 'LnC',
+            key: 'seeded-key-5678',
           },
         ],
       } as AssemblyLibrarySearchResponse;
@@ -2075,11 +2079,13 @@ describe('AssemblyLibrarySearchService', () => {
             id: 'id-1',
             description: 'seeded description-1',
             assemblyType: 'C',
+            key: 'seeded-key-id-1',
           },
           {
             id: 'id-2',
             description: 'seeded description-2',
             assemblyType: 'LnC',
+            key: 'seeded-key-id-2',
           },
         ],
       };
@@ -2099,11 +2105,13 @@ describe('AssemblyLibrarySearchService', () => {
             assemblyId: 'id-1',
             name: 'seeded description-1',
             assemblyType: 'C',
+            key: 'seeded-key-id-1',
           },
           {
             assemblyId: 'id-2',
             name: 'seeded description-2',
             assemblyType: 'LnC',
+            key: 'seeded-key-id-2',
           },
         ] as LengthCountAssemblyDetail[],
       });
@@ -2124,6 +2132,7 @@ describe('AssemblyLibrarySearchService', () => {
             id: 'id-2',
             description: 'seeded description-2',
             assemblyType: 'LnC',
+            key: 'seeded-key-id-2',
           },
         ],
       };
@@ -2143,6 +2152,7 @@ describe('AssemblyLibrarySearchService', () => {
             assemblyId: 'id-2',
             name: 'seeded description-2',
             assemblyType: 'LnC',
+            key: 'seeded-key-id-2',
           },
         ] as LengthCountAssemblyDetail[],
       });
@@ -2191,11 +2201,13 @@ describe('AssemblyLibrarySearchService', () => {
             id: 'id-1',
             description: 'seeded description-1',
             assemblyType: 'C',
+            key: 'seeded-key-id-1',
           },
           {
             id: 'id-2',
             description: 'seeded description-2',
             assemblyType: 'LnC',
+            key: 'seeded-key-id-2',
           },
         ],
       };
@@ -2215,11 +2227,13 @@ describe('AssemblyLibrarySearchService', () => {
             assemblyId: 'id-1',
             name: 'seeded description-1',
             assemblyType: 'C',
+            key: 'seeded-key-id-1',
           },
           {
             assemblyId: 'id-2',
             name: 'seeded description-2',
             assemblyType: 'LnC',
+            key: 'seeded-key-id-2',
           },
         ] as LengthCountAssemblyDetail[],
       });

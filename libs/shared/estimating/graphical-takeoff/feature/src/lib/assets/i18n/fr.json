@@ -204,9 +204,13 @@
     "removeAndClear": "Supprimer la zone de sélection et effacer les résultats associés"
   },
   "endPoint": {
-    "endPointName": "Nom du point de terminaison",
+    "dialogTitle": "Point de terminaison",
+    "endpointNameLabel": "Nom du point de terminaison",
     "namePlaceholder": "Entrez le nom du point de terminaison",
     "nameRequired": "Le nom du point de terminaison est requis",
+    "includeAdder": "Inclure l'addon",
+    "includeAdderTooltip": "Ajoute un addon par défaut à toutes les longueurs connectées à ce point de terminaison.",
+    "addAdder": "Ajouter un addon",
     "cancelButton": "Annuler",
     "confirmButton": "Confirmer"
   },

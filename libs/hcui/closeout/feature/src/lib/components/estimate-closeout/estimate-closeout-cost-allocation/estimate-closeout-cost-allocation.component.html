@@ -13,6 +13,7 @@
           @if (hasSelection()) {
             <mep-cost-allocation-wbs-tabs
               [selectedCostAllocations]="selectedCostAllocations()"
+              [takeoffTagIds]="takeoffTagIds()"
             ></mep-cost-allocation-wbs-tabs>
           } @else {
             <div class="nodatatext-content" *transloco="let t; read: 'closeoutFeature.wbsCostAllocation'">

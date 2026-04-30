@@ -45,9 +45,9 @@ describe('unitsQuery', () => {
       dimensionWeight,
       dimensionMoney,
       convertMultiply,
-      convertDivide, 
-      unitSystemIndex,    
-      aliasCodes, 
+      convertDivide,
+      unitSystemIndex,
+      aliasCodes,
       isDeleted,
       isBaseUnit
     });
@@ -55,9 +55,9 @@ describe('unitsQuery', () => {
     storeState = {
       units: {
         unitsList: [
-          createUnits('1', 'PRODUCT-AAA', 'PRODUCT-A', '1', '1', false, '', 'PRODUCT-AAA', 0,0,0,0, 1, 1, 0, "", false, false),
-          createUnits('2', 'PRODUCT-BBB', 'PRODUCT-B', '1', '1', false, '', 'PRODUCT-BBB', 0,0,0,0, 1, 1, 0, "", false, false),
-          createUnits('3', 'PRODUCT-CCC', 'PRODUCT-C', '1', '1', false, '', 'PRODUCT-CCC', 0,0,0,0, 1, 1, 0, "", false, false)
+          createUnits('1', 'PRODUCT-AAA', 'PRODUCT-A', '1', '1', false, '', 'PRODUCT-AAA', 0,0,0,0, 1, 1, 0, '', false, false),
+          createUnits('2', 'PRODUCT-BBB', 'PRODUCT-B', '1', '1', false, '', 'PRODUCT-BBB', 0,0,0,0, 1, 1, 0, '', false, false),
+          createUnits('3', 'PRODUCT-CCC', 'PRODUCT-C', '1', '1', false, '', 'PRODUCT-CCC', 0,0,0,0, 1, 1, 0, '', false, false)
         ],
         unitOfMeasureAndMetadataError: ERROR_MSG,
         unitsLoaded: true,

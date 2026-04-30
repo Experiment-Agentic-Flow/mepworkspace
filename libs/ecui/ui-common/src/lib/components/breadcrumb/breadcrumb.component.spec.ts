@@ -6,7 +6,7 @@ import { Router } from '@angular/router';
 import { EventEmitter, provideZoneChangeDetection } from '@angular/core';
 import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 
-describe(BreadcrumbComponent.name, () => {
+describe('BreadcrumbComponent', () => {
   let component: BreadcrumbComponent;
   let fixture: ComponentFixture<BreadcrumbComponent>;
 
@@ -50,7 +50,7 @@ describe(BreadcrumbComponent.name, () => {
       elem = helper.getById("bcrumb2");
       expect(elem.textContent).toBe("Item3");
 
-      expect(component.items.last().isItalic).toBe(false);    
+      expect(component.items.last().isItalic).toBe(false);
     });
   });
 
@@ -69,7 +69,7 @@ describe(BreadcrumbComponent.name, () => {
       item.clickEventArg = true;
       component.items.push(item);
       component.navigateTo(item);
-      
+
       expect(routerSpy).toHaveBeenCalledWith(['URL1']);
     });
   });

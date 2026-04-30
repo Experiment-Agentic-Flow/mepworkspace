@@ -86,35 +86,11 @@ describe('WbsItemsFacade', () => {
     facade = TestBed.inject(WbsItemsFacade);
   });
 
-  describe('loaded$', () => {
-    /**
-     * The initially generated facade::loadAll() returns empty array
-     */
-    xit('loadAll() should return empty list with loaded == true', async () => {
-      let list = await firstValueFrom(facade.allWbsItems$);
-      let isLoaded = await firstValueFrom(facade.loaded$);
-
-      if (list) {
-        expect(list.length).toBe(0);
-      }
-      expect(isLoaded).toBe(false);
-
-      facade.loadAll();
-
-      list = await firstValueFrom(facade.allWbsItems$);
-      isLoaded = await firstValueFrom(facade.loaded$);
-
-      if (list) {
-        expect(list.length).toBe(0);
-      }
-    });
-  });
-
   describe('allWbsItems$', () => {
     /**
      * Use `WbsItemsLoaded` to manually submit list for state management
      */
-    xit('allWbsItems$ should return the loaded list; and loaded flag == true', async () => {
+    it('allWbsItems$ should return the loaded list; and loaded flag == true', async () => {
       let list = await firstValueFrom(facade.allWbsItems$);
       let isLoaded = await firstValueFrom(facade.loaded$);
 
@@ -136,6 +112,28 @@ describe('WbsItemsFacade', () => {
   });
 
   describe('loadAll', () => {
+    /**
+     * The initially generated facade::loadAll() returns empty array
+     */
+    it('loadAll() should return empty list with loaded == true', async () => {
+      let list = await firstValueFrom(facade.allWbsItems$);
+      let isLoaded = await firstValueFrom(facade.loaded$);
+
+      if (list) {
+        expect(list.length).toBe(0);
+      }
+      expect(isLoaded).toBe(false);
+
+      facade.loadAll();
+
+      list = await firstValueFrom(facade.allWbsItems$);
+      isLoaded = await firstValueFrom(facade.loaded$);
+
+      if (list) {
+        expect(list.length).toBe(0);
+      }
+    });
+
     it('loadAll should dispatch appropriate action', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = jest.spyOn(storeStub, 'dispatch');

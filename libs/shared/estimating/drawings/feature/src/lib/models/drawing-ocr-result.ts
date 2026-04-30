@@ -3,7 +3,7 @@ export interface OcrTextElement {
   type: string;
   pageNumber: number;
   confidence: number;
-  boundingBox: number[];
+  boundingBox: [number, number, number, number];
 }
 
 export interface DrawingOcrResult {

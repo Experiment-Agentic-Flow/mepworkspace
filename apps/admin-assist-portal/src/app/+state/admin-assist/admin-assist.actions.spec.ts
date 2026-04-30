@@ -31,6 +31,26 @@ describe('Admin Assist Actions', () => {
     expect(action.type).toEqual('[Admin Assist] Load Distributor Summary Failure');
   });
 
+  it('should return extract report action', () => {
+    const action = new AdminAssistActions.ExtractReport(undefined);
+    expect(action.type).toEqual('[Admin Assist] Extract Report');
+  });
+
+  it('should return extract report success action', () => {
+    const action = new AdminAssistActions.ExtractReportSuccess(undefined);
+    expect(action.type).toEqual('[Admin Assist] Extract Report Success');
+  });
+
+  it('should return extract report failure action', () => {
+    const action = new AdminAssistActions.ExtractReportFailure(undefined);
+    expect(action.type).toEqual('[Admin Assist] Extract Report Failure');
+  });
+
+  it('should return filter integrated distributors action', () => {
+    const action = new AdminAssistActions.FilterIntegratedDistributors(undefined);
+    expect(action.type).toEqual('[Admin Assist] Filter Integrated Distributors');
+  });
+
   it('should return load company detail action', () => {
     const action = new AdminAssistActions.LoadCompanyDetail('fake-id');
     expect(action.type).toEqual('[Admin Assist] Load Company Detail');

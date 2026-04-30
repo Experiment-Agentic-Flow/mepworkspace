@@ -14,6 +14,14 @@ export * from './models/admin-assist-service/responses/user.model';
 export * from './models/admin-assist-service/responses/company-detail.model';
 export * from './models/admin-assist-service/responses/distributor-profile.model';
 export * from './models/admin-assist-service/enums/user-role-type.enum';
+export * from './models/admin-assist-service/enums/extract-field-type.enum';
+export * from './models/admin-assist-service/enums/extract-type.enum';
+export * from './models/admin-assist-service/requests/extract-report.model';
+export * from './models/admin-assist-service/responses/report-extract-field.model';
+export * from './models/admin-assist-service/responses/report-results-set.model';
+export * from './models/admin-assist-service/responses/report-results.model';
+export * from './models/admin-assist-service/responses/integrated-distributor.model';
+export * from './models/admin-assist-service/responses/integrated-distributors-filter.model';
 export * from './models/shared/toast-message-config.model'
 export * from './models/erp-registration-service/responses/distributor-erp-registration.model';
 export * from './models/erp-registration-service/enums/communication-method.enum';

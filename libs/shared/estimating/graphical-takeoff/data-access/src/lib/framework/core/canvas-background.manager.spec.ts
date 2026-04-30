@@ -36,7 +36,7 @@ describe('CanvasBackgroundManager', () => {
     jest.spyOn(ActiveCanvas, 'applyBackgroundImageOptions');
     jest.spyOn(ActiveCanvas, 'applyImageOptions').mockImplementation();
     jest.spyOn(ActiveCanvas, 'addImageToBackgroundCanvas');
-    jest.spyOn(ActiveCanvas, 'removeObjectsFromBackgroundCanvas');
+    jest.spyOn(ActiveCanvas, 'removeImageObjectsFromBackgroundCanvas');
     jest.spyOn(ActiveCanvas, 'requestRenderAll');
     jest.spyOn(ActiveCanvas, 'setBackgroundImageAsync').mockImplementation((imageOrUrl, options) => {
       if (typeof imageOrUrl === 'string') {
@@ -353,7 +353,7 @@ describe('CanvasBackgroundManager', () => {
             preferredRenderingMode$.next('default');
             jest.advanceTimersByTime(50);
 
-            expect(ActiveCanvas.removeObjectsFromBackgroundCanvas).toHaveBeenCalled();
+            expect(ActiveCanvas.removeImageObjectsFromBackgroundCanvas).toHaveBeenCalled();
           });
 
           it('should call removeObjectsFromCanvas when the preferred rendering mode is switched from pdf to pdf', async () => {
@@ -372,7 +372,7 @@ describe('CanvasBackgroundManager', () => {
             jest.advanceTimersByTime(50);
             await jest.runAllTimersAsync();
 
-            expect(ActiveCanvas.removeObjectsFromBackgroundCanvas).toHaveBeenCalled();
+            expect(ActiveCanvas.removeImageObjectsFromBackgroundCanvas).toHaveBeenCalled();
           });
         });
 
@@ -447,7 +447,7 @@ describe('CanvasBackgroundManager', () => {
               yOrientation: 'bottom-to-top',
             });
 
-            expect(ActiveCanvas.removeObjectsFromBackgroundCanvas).toHaveBeenCalled();
+            expect(ActiveCanvas.removeImageObjectsFromBackgroundCanvas).toHaveBeenCalled();
             expect(ActiveCanvas.addImageToBackgroundCanvas).toHaveBeenCalledWith(pdfImage);
             expect(pdfImage.setCoords).toHaveBeenCalled();
             expect(pdfImage.name).toEqual('test-pdf-path_150_undefined');
@@ -476,7 +476,7 @@ describe('CanvasBackgroundManager', () => {
             expect(ActiveCanvas.applyImageOptions).not.toHaveBeenCalled();
             expect(fabricPdfRenderer.renderPdfV1).not.toHaveBeenCalled();
             expect(fabricPdfRenderer.renderPdfV2).not.toHaveBeenCalled();
-            expect(ActiveCanvas.removeObjectsFromBackgroundCanvas).toHaveBeenCalled();
+            expect(ActiveCanvas.removeImageObjectsFromBackgroundCanvas).toHaveBeenCalled();
             expect(ActiveCanvas.addImageToBackgroundCanvas).toHaveBeenCalledWith(pdfImage);
             expect(pdfImage.setCoords).toHaveBeenCalled();
             expect(pdfImage.name).toEqual('test-pdf-path_150_undefined');

@@ -26,12 +26,12 @@ describe('GroupSortRowComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      imports: [GroupSortRowComponent, RouterTestingModule, UiCommonModule, StoreModule.forRoot({}), 
+      imports: [GroupSortRowComponent, RouterTestingModule, UiCommonModule, StoreModule.forRoot({}),
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
       ],

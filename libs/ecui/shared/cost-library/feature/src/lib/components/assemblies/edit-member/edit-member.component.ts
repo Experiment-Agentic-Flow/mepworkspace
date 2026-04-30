@@ -24,7 +24,7 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterView
   }
   @Input("variables") set set_variables(event: Variable[]) {
     this.variables = event;
-    this.formulaForCalculator = this.getFormulaForCalculator();    
+    this.formulaForCalculator = this.getFormulaForCalculator();
   }
   @Input() library: LibraryData;
   @Input("selectGeneralTab") set autoSelectGeneralTab(event: boolean) {
@@ -41,7 +41,7 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterView
   itemLogic: TextInputLogic = new TextInputLogic();
   itemDescriptionLogic: TextInputLogic = new TextInputLogic();
   formulaForCalculator: Formula;
-  
+
   showingChangeMemberBrowserPopup: boolean;
   attributeWbsTypeIds: string[] = [];
 
@@ -54,7 +54,7 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterView
   private _warningMessage: string;
 
   addItemFromDialog: boolean = false;
-  
+
   @Output() itemAdd = new EventEmitter<BrowserListItem>();
   @Output() fieldChanged = new EventEmitter<{ fieldName: string, value: string | number | boolean | object, isAddItem?: boolean }>();
   @Output() tabSelectionReset = new EventEmitter<boolean>();
@@ -65,7 +65,7 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterView
     private translation: TranslocoService,
     private formulaEngineManager: FormulaEngineManager,
     private readonly unitRepository: UnitRepository
-    ) {
+  ) {
 
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
     this.itemDescriptionLogic.validatorBlur = () => this.validateItemDescriptionBlur();
@@ -103,7 +103,7 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterView
     }
     return formulaForCalculator;
   }
- 
+
   initializeFromAssemblyMember(assemblyMember: AssemblyMember) {
     this.assemblyMember = assemblyMember;
     this.itemLogic.value = assemblyMember.title;
@@ -130,7 +130,7 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterView
       } else {
         this.attributeWbsTypeIds = [];
       }
-     
+
       this.changeMemberBrowserPopup.show();
     }
   }
@@ -211,19 +211,20 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterView
     formula.variables = this.variables;
 
     this.formulaEngineManager.validateFormula(formula).subscribe(result => {
-      let formulaMetaData = new FormulaMetaData(this.assemblyMember.formulaMetaData);     
+      let formulaMetaData = new FormulaMetaData(this.assemblyMember.formulaMetaData);
       formulaMetaData.isProcedure = result.isProcedure;
       formulaMetaData.variablesUsed = result.variablesReferenced;
       formulaMetaData.hasDefinitionError = result.errors?.length > 0;
       formulaMetaData.errors = result.errors?.map(e => FormulaEngineManager.errorMessagesToString(e, this.translation));
-      if (formulaMetaData.variablesUsed?.length === 0 && !formulaMetaData.hasDefinitionError)
+      if (formulaMetaData.variablesUsed?.length === 0 && !formulaMetaData.hasDefinitionError) {
         formulaMetaData = null;
+      }
 
       const oldMetaData = this.assemblyMember.formulaMetaData;
       const newMetaData = new FormulaMetaData(formulaMetaData);
       if (!newMetaData.isSame(oldMetaData)) {
         this.assemblyMember.formulaMetaData = newMetaData;
-        this.formulaForCalculator = this.getFormulaForCalculator();    
+        this.formulaForCalculator = this.getFormulaForCalculator();
         this.fieldChanged.emit({ fieldName: FieldPath.nameof<AssemblyMember>("formulaMetaData"), value: newMetaData });
       }
     });
@@ -263,5 +264,5 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterView
       return this._warningMessage;
     }
     return "";
- }
+  }
 }

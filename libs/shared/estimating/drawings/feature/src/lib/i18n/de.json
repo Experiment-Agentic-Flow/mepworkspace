@@ -111,6 +111,7 @@
   "newDrawingList": {
     "versionTextFormat": "V{{versionNumber}}",
     "download": "Herunterladen",
+    "restoreVersion": "Version wiederherstellen",
     "name": "Name",
     "numberText": "[Number]",
     "versionText": "Version",
@@ -293,5 +294,12 @@
     "TrapsAndDrains": "[Traps and Drains]",
     "Valves": "[Valves]",
     "Uncategorized": "[Uncategorized]"
+  },
+  "restoreDrawing": {
+    "title": "Restore version",
+    "restoreWarning": "Restoring a version moves annotations to the selected version and saves the current version as a separate drawing.",
+    "restoreContinueQuestion": "Are you sure you want to continue?",
+    "cancel": "Cancel",
+    "submitButtonText": "Restore version"
   }
 }

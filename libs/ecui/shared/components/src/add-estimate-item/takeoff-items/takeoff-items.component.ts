@@ -67,8 +67,9 @@ export class TakeoffItemsComponent implements OnInit {
   descriptionEditingComplete() {
     if (!this.item.descriptionLogic.hasError) {
       this.item.onEditDesc = false;
-      if (this.item.isAssembly || this.item.isItem)
+      if (this.item.isAssembly || this.item.isItem) {
         this.item.description = this.item.descriptionLogic.value;
+      }
     }
 
     setTimeout(() => {
@@ -117,10 +118,13 @@ export class TakeoffItemsComponent implements OnInit {
   }
 
   selectSingleItem(item: AddEstimateTakeoffItem) {
-    if (this.items)
+    if (this.items) {
       this.items.forEach(i => {
-        if (i.isRowSelected) i.isRowSelected = false;
+        if (i.isRowSelected) {
+          i.isRowSelected = false;
+        }
       });
+    }
     item.isRowSelected = true;
     this.TakeoffItemSelectedEvent.emit(item);
   }
@@ -150,9 +154,9 @@ export class TakeoffItemsComponent implements OnInit {
     this.item.onEditDesc = true;
     setTimeout(() => {
       if (this.descriptionInput && this.descriptionInput.input && this.descriptionInput.input.nativeElement) {
-         const len = this.descriptionInput.input.nativeElement.value.length;
-         this.descriptionInput.input.nativeElement.setSelectionRange(len, len);
-         this.descriptionInput.input.nativeElement.focus();
+        const len = this.descriptionInput.input.nativeElement.value.length;
+        this.descriptionInput.input.nativeElement.setSelectionRange(len, len);
+        this.descriptionInput.input.nativeElement.focus();
       }
     }, 0);
   }

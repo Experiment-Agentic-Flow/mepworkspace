@@ -17,9 +17,9 @@ describe(FieldListDropdownComponent.name, () => {
   beforeEach(async() => {
     await TestBed.configureTestingModule({
       imports: [
-        FieldListDropdownComponent, 
-        TextInputErrorComponent, 
-        TextInputComponent, 
+        FieldListDropdownComponent,
+        TextInputErrorComponent,
+        TextInputComponent,
         FieldListComponent,
         FormsModule
       ],
@@ -93,7 +93,7 @@ describe(FieldListDropdownComponent.name, () => {
       component.onKeyUp({ key: KeyboardEventKey.Tab } as KeyboardEvent);
       fixture.detectChanges();
       expect(component.focused).toBeTruthy();
-      
+
       component.focused = false;
       component.onKeyUp(({ key: KeyboardEventKey.ArrowDown }) as KeyboardEvent);
 

@@ -29,10 +29,10 @@ import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
 import { ContentListManagementApi } from '@hcworkspace/shared/content/list-management/api';
 import { AssemblyLibraryAssembliesApi } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/api';
 
-const isSpecializedCategory = (value: unknown): value is SpecializedCategory =>
+const isSpecializedCategory = (value: any): value is SpecializedCategory =>
   value === AssemblyCategory.SpecializedAccessories || value === AssemblyCategory.SpecializedWiring;
 
-const toSpecializedCategory = (value: unknown): SpecializedCategory =>
+const toSpecializedCategory = (value: any): SpecializedCategory =>
   isSpecializedCategory(value) ? value : AssemblyCategory.SpecializedAccessories;
 
 @Injectable()
@@ -90,7 +90,7 @@ export class AssemblyTakeoffEffects {
   loadSpecializedStageItems$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssemblyAction.assemblySelected),
-      filter((action) => action.assemblyCategory === AssemblyCategory.Specialized && !!action.listId),
+      filter((action) => action.assemblyCategory === AssemblyCategory.Specialized),
       switchMap((action) =>
         forkJoin({
           listItems: this.contentListManagementApi.loadListItems(action.listId),

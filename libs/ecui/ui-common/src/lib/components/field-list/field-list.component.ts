@@ -24,14 +24,18 @@ export class FieldListComponent implements OnChanges {
   @Input() selectAll: boolean;
   @Input() clearAll: boolean;
   @Input() selectedFields: string[];
-  @Input() isExpandAll: boolean;  
-  
+  @Input() isExpandAll: boolean;
+
   @Output() selectedIds = new EventEmitter();
   @Output() selectedItem = new EventEmitter();
   @Output() searchedCount = new EventEmitter<number>();
-  
-  @Input() set searchText(value: string) { this.search(value) }
-  get searchText() { return this._searchText }
+
+  @Input() set searchText(value: string) {
+    this.search(value)
+  }
+  get searchText() {
+    return this._searchText
+  }
   private _searchText = '';
 
   private data: FieldChooserFieldInfo[] = [];
@@ -51,28 +55,28 @@ export class FieldListComponent implements OnChanges {
       this.data = this.getFieldInfoFromDisplayCategories(this.displayCategories, this.disabledMembers);
       this.categoriseDataByHeader();
     }
-    if(this.selectAll && !this.clearAll) {
+    if (this.selectAll && !this.clearAll) {
       this.data.forEach((d) => (d.isChecked = this.selectAll));
       const selectedIds = this.data.filter(d => !d.isDisabled && d.isChecked).map(d => d.key);
       this.selectedIds.emit(selectedIds);
     }
-    if(this.clearAll && !this.selectAll) {
+    if (this.clearAll && !this.selectAll) {
       this.data.forEach((d) => (d.isChecked = !this.clearAll));
       const selectedIds = this.data.filter(d => !d.isDisabled && d.isChecked).map(d => d.key);
       this.selectedFields = [];
       this.selectedIds.emit(selectedIds);
     }
-    if(this.selectedFields && this.selectedFields.length > 0 ) {
+    if (this.selectedFields && this.selectedFields.length > 0 ) {
       this.selectedFields.forEach((field) => {
-        if(field) {
+        if (field) {
           let data = this.data.find(d => d.key === field);
-          if(data) {
+          if (data) {
             data.isChecked = true;
-          } else if(data && this.clearAll) {
+          } else if (data && this.clearAll) {
             data.isChecked = false;
           }
         }
-      });;    
+      });;
       const selectedIds = this.data.filter(d => !d.isDisabled && d.isChecked).map(d => d.key);
       this.selectedIds.emit(selectedIds);
     }
@@ -106,8 +110,7 @@ export class FieldListComponent implements OnChanges {
       if (event.key === KeyboardEventKey.ArrowLeft) {
         item.isExpanded = false;
         return;
-      }
-      else if (event.key === KeyboardEventKey.ArrowRight) {
+      } else if (event.key === KeyboardEventKey.ArrowRight) {
         item.isExpanded = true;
         return;
       }
@@ -126,8 +129,7 @@ export class FieldListComponent implements OnChanges {
         }
 
         $(elements[index]).focus();
-      }
-      else if (event.key === KeyboardEventKey.ArrowDown) {
+      } else if (event.key === KeyboardEventKey.ArrowDown) {
         index++;
         if (index >= elements.length) {
           index = 0;
@@ -137,7 +139,7 @@ export class FieldListComponent implements OnChanges {
     }
   }
 
-  onToggleHeaderSection(event){
+  onToggleHeaderSection(event) {
     event.preventDefault();
     event.stopPropagation();
   }
@@ -152,13 +154,13 @@ export class FieldListComponent implements OnChanges {
         let category = (d.headerName || '').trim();
         category = (category === '' ? 'unknown' : category);
 
-        this.categorisedData[category] = this.categorisedData[category] || 
+        this.categorisedData[category] = this.categorisedData[category] ||
           { data: [], header: new FieldInfoHeader(d.headerName, d.headerIcon), result: [] };
         this.categorisedData[category].data.push(d);
         // Copy to result as well
         this.categorisedData[category].result.push(d);
 
-        if(this.isExpandAll) {
+        if (this.isExpandAll) {
           this.categorisedData[category].header.isExpanded = true;
         }
       });
@@ -188,7 +190,7 @@ export class FieldListComponent implements OnChanges {
     this._searchText = value;
     let total = 0;
     const searchPipe = new SearchPipe();
-    
+
     // Use search pipe in code
     Object.keys(this.categorisedData).forEach(key => {
       const found = searchPipe.transform(this.categorisedData[key].data, this._searchText, this.searchTextMinLength, 'displayName');

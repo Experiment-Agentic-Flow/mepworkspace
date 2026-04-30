@@ -9,6 +9,7 @@ import {
   FileMapping,
   MappingField,
   FileCalculation,
+  GetComparisonResultsResponse,
 } from '@hcworkspace/building-materials/file-processing/model';
 
 export const updateFileProcessingState = createAction(
@@ -149,5 +150,55 @@ export const confirmCalculationsSuccess = createAction(
 );
 export const confirmCalculationsFailure = createAction(
   '[FileProcessing Calculations Step Page] Confirm Calculations Failure',
+  props<{ error: string }>()
+);
+
+export const getComparisonResults = createAction(
+  '[FileProcessing Comparison Step Page] Get Comparison Results',
+  props<{ fileId: string; pageNumber: number; pageSize: number; status?: string }>()
+);
+export const getComparisonResultsSuccess = createAction(
+  '[FileProcessing Comparison Step Page] Get Comparison Results Success',
+  props<{ results: GetComparisonResultsResponse }>()
+);
+export const getComparisonResultsFailure = createAction(
+  '[FileProcessing Comparison Step Page] Get Comparison Results Failure',
+  props<{ error: string }>()
+);
+
+export const confirmTransformation = createAction(
+  '[FileProcessing Transformation Step Page] Confirm Transformation',
+  props<{ fileId: string }>()
+);
+export const confirmTransformationSuccess = createAction(
+  '[FileProcessing Transformation Step Page] Confirm Transformation Success'
+);
+export const confirmTransformationFailure = createAction(
+  '[FileProcessing Transformation Step Page] Confirm Transformation Failure',
+  props<{ error: string }>()
+);
+
+export const confirmComparison = createAction(
+  '[FileProcessing Comparison Step Page] Confirm Comparison',
+  props<{ fileId: string }>()
+);
+export const confirmComparisonSuccess = createAction(
+  '[FileProcessing Comparison Step Page] Confirm Comparison Success'
+);
+export const confirmComparisonFailure = createAction(
+  '[FileProcessing Comparison Step Page] Confirm Comparison Failure',
+  props<{ error: string }>()
+);
+export const comparisonApproved = createAction('[FileProcessing Dashboard] Comparison Approved');
+
+export const downloadTransformationErrorReport = createAction(
+  '[FileProcessing Transformation Step Page] Download Transformation Error Report',
+  props<{ fileId: string }>()
+);
+export const downloadTransformationErrorReportSuccess = createAction(
+  '[FileProcessing Transformation Step Page] Download Transformation Error Report Success'
+);
+export const downloadTransformationErrorReportFailure = createAction(
+  '[FileProcessing Transformation Step Page] Download Transformation Error Report Failure',
   props<{ error: string }>()
 );

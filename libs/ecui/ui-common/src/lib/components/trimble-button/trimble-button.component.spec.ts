@@ -14,7 +14,7 @@ describe('TrimbleButtonComponent', () => {
         provideZoneChangeDetection()
       ]
     })
-    .compileComponents();
+      .compileComponents();
   });
 
   beforeEach(() => {
