@@ -84,6 +84,7 @@ describe('GroupSortPanelComponent', () => {
       expect(component.allEditingViewSortInfo.length).toBe(1);
     });
 
+
     it('should check add sort - mock editing sort row to check focus', () => {
       component.allEditingViewSortInfo = [];
       const sortInfo = new EditingViewSortInfo();

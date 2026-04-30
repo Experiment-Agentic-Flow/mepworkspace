@@ -786,39 +786,37 @@ describe('ItemFormItemRowComponent', () => {
     });
   });
 
-  describe('formula', () => {
-    beforeAll(() => {
-      const unit1 = UnitWithCode.createBasic("sqft", "sqft", "Area", "Length^2");
-      const unit2 = UnitWithCode.createBasic("metre", "metre", "Length", "Length");
-      const unit3 = UnitWithCode.createBasic("ft", "ft", "Length", "Length");
-      repositoryByKeyForUnits.add(unit1);
-      repositoryByKeyForUnits.add(unit2);
-      repositoryByKeyForUnits.add(unit3);
+  beforeAll(() => {
+    const unit1 = UnitWithCode.createBasic("sqft", "sqft", "Area", "Length^2");
+    const unit2 = UnitWithCode.createBasic("metre", "metre", "Length", "Length");
+    const unit3 = UnitWithCode.createBasic("ft", "ft", "Length", "Length");
+    repositoryByKeyForUnits.add(unit1);
+    repositoryByKeyForUnits.add(unit2);
+    repositoryByKeyForUnits.add(unit3);
+  });
+
+  describe('canConvertUnits', () => {
+    it("should canConvertUnits", () => {
+      expect(component.canConvertUnits("ft", "metre")).toBe(true);
+      expect(component.canConvertUnits("sqft", "metre")).toBe(false);
     });
+  });
 
-    describe('canConvertUnits', () => {
-      it("should canConvertUnits", () => {
-        expect(component.canConvertUnits("ft", "metre")).toBe(true);
-        expect(component.canConvertUnits("sqft", "metre")).toBe(false);
-      });
-    });
+  describe('getFormulasForSelect', () => {
+    it("should getFormulasForSelect", () => {
+      const formula1 = { id: "f1", name: "f1", unit: "ft"} as Formula;
+      const formula2 = { id: "f2", name: "f2", unit: "metre"} as Formula;
+      const formula3 = { id: "f3", name: "f3", unit: "sqft"} as Formula;
 
-    describe('getFormulasForSelect', () => {
-      it("should getFormulasForSelect", () => {
-        const formula1 = { id: "f1", name: "f1", unit: "ft"} as Formula;
-        const formula2 = { id: "f2", name: "f2", unit: "metre"} as Formula;
-        const formula3 = { id: "f3", name: "f3", unit: "sqft"} as Formula;
+      component.itemRow.item.takeoffUnit = "ft";
 
-        component.itemRow.item.takeoffUnit = "ft";
+      let result = component.getFormulasForSelect([formula1, formula2, formula3]);
+      expect(result.length).toBe(3); //2 + none
 
-        let result = component.getFormulasForSelect([formula1, formula2, formula3]);
-        expect(result.length).toBe(3); //2 + none
+      component.itemRow.item.takeoffUnit = "sqft";
 
-        component.itemRow.item.takeoffUnit = "sqft";
-
-        result = component.getFormulasForSelect([formula1, formula2, formula3]);
-        expect(result.length).toBe(2); // 1 + none
-      });
+      result = component.getFormulasForSelect([formula1, formula2, formula3]);
+      expect(result.length).toBe(2); // 1 + none
     });
   });
 

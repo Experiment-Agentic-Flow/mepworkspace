@@ -5,7 +5,7 @@ describe('DateTimeFormats', () => {
 
   beforeEach(() => {});
 
-  describe('getLocale', () => {
+  describe('general', () => {
     it('should handle US english', () => {
 
       jest.spyOn(dtf, "getLocale").mockReturnValue("en-US");

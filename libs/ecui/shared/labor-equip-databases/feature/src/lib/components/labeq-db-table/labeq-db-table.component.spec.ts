@@ -343,7 +343,7 @@ describe('LabEqDbTableComponent', () => {
   describe('languageChanged', () => {
     it('should call initializeTitles', () => {
       const spy = jest.spyOn(component.table, 'initializeTitles');
-      component.table.languageChanged();
+      component.languageChanged();
       expect(spy).toHaveBeenCalled();
       expect(component.untitled).toEqual('labeq.rateTables.untitled');
     });

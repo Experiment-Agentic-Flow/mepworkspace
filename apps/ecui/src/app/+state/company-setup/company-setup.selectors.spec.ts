@@ -6,7 +6,7 @@ interface TestState {
   [COMPANY_SETUP_FEATURE_KEY]: CompanySetupState;
 }
 
-describe('Company Setup Selectors', () => {
+describe('CompanySetupSelectors', () => {
   let state: TestState;
 
   beforeEach(() => {
@@ -19,6 +19,7 @@ describe('Company Setup Selectors', () => {
       }
     };
   });
+
 
   describe('selectShowSpinner', () => {
     it('should return showSpinner value', () => {
@@ -38,4 +39,5 @@ describe('Company Setup Selectors', () => {
       expect(result).toBe(true);
     });
   });
+
 });

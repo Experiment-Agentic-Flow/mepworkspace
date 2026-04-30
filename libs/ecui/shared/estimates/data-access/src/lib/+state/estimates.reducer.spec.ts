@@ -28,7 +28,7 @@ import {
 } from '@hcworkspace/shared/estimating/estimates/model';
 import { Currency } from '@hcworkspace/ecui/utils-common-model';
 
-describe('Estimates Reducer', () => {
+describe('EstimatesReducer', () => {
   const createEstimate = (
     id: string,
     name: string = '',
@@ -88,7 +88,7 @@ describe('Estimates Reducer', () => {
     subJobs,
   });
 
-  describe('estimatesReducer', () => {
+
     describe('unknown action', () => {
       it('should return the previous state', () => {
         const action = {} as any;
@@ -316,5 +316,4 @@ describe('Estimates Reducer', () => {
         expect(openingCanvasTabResult).toBeTruthy();
       });
     });
-  });
 });

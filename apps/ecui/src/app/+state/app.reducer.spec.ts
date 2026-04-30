@@ -28,18 +28,18 @@ describe('App Reducer', () => {
       const returnedMethod = clearState(reducer);
       returnedMethod(originalState, action);
     });
-  });
 
-  it('should not set the state to undefined if the actionType is not CLEAR_TOKEN', () => {
-    const reducer = (state, action) => {
-      expect(state).toEqual({ test: { id: 1234 } });
-    };
+    it('should not set the state to undefined if the actionType is not CLEAR_TOKEN', () => {
+      const reducer = (state, action) => {
+        expect(state).toEqual({ test: { id: 1234 } });
+      };
 
-    const originalState = { test: { id: 1234 } };
-    const action = new Logout();
+      const originalState = { test: { id: 1234 } };
+      const action = new Logout();
 
-    const returnedMethod = clearState(reducer);
-    returnedMethod(originalState, action);
+      const returnedMethod = clearState(reducer);
+      returnedMethod(originalState, action);
+    });
   });
 
   describe('localStorageSyncReducer', () => {
@@ -72,29 +72,29 @@ describe('App Reducer', () => {
         expect(rehydrateSpy).toHaveBeenCalled();
       })
     );
-  });
 
-  it('should call the reducer if actionType is RECOMPUTE', () => {
-    const reducer = (state, action) => {
-      expect(state).toEqual({ test: { id: 1234 } });
-    };
+    it('should call the reducer if actionType is RECOMPUTE', () => {
+      const reducer = (state, action) => {
+        expect(state).toEqual({ test: { id: 1234 } });
+      };
 
-    const originalState = { test: { id: 1234 } };
-    const action = new Recompute();
+      const originalState = { test: { id: 1234 } };
+      const action = new Recompute();
 
-    const returnedMethod = localStorageSyncReducer(reducer);
-    returnedMethod(originalState, action);
-  });
+      const returnedMethod = localStorageSyncReducer(reducer);
+      returnedMethod(originalState, action);
+    });
 
-  it('should call localStorageSync if actionType is not RECOMPUTE or Storage', () => {
-    const reducer = (state, action) => {
-      expect(action.type).toEqual('test');
-    };
+    it('should call localStorageSync if actionType is not RECOMPUTE or Storage', () => {
+      const reducer = (state, action) => {
+        expect(action.type).toEqual('test');
+      };
 
-    const originalState = { test: 1234 };
-    const action = new TestAction();
+      const originalState = { test: 1234 };
+      const action = new TestAction();
 
-    const returnedMethod = localStorageSyncReducer(reducer);
-    returnedMethod(originalState, action);
+      const returnedMethod = localStorageSyncReducer(reducer);
+      returnedMethod(originalState, action);
+    });
   });
 });
