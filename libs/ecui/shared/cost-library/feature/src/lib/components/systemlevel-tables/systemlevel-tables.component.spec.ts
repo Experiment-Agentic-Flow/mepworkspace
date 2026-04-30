@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { provideZoneChangeDetection } from '@angular/core';
+import { input, provideZoneChangeDetection, Signal } from '@angular/core';
 import { RouterTestingModule } from '@angular/router/testing';
 import { SystemlevelTablesComponent } from './systemlevel-tables.component';
 
@@ -15,6 +15,7 @@ import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { Store, StoreModule } from '@ngrx/store';
 import { of, throwError } from 'rxjs';
 import { CostTypeTableComponent } from '@hcworkspace/ecui/shared/cost-types/feature';
+import { Sign } from 'crypto';
 
 
 const costLibraryServiceStub = <any>{
@@ -32,7 +33,8 @@ const featureFlagsApiStub = {
   },
   get flagsLoaded$() {
     return of(true)
-  }
+  },
+  getFlagStatus (flagName: string) { const flag: Signal<boolean> = input(true); return flag; }
 };
 
 //TODO: Random build failure issue
