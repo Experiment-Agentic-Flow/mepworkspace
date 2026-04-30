@@ -17,13 +17,9 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { OcrSearchHighlight, SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { TranslocoModule } from '@jsverse/transloco';
 import { AngularSvgIconModule } from 'angular-svg-icon';
+import { DrawingSearchResult } from '../../models/drawing-search-result';
 import { SearchResultMatch } from '../../models/drawing-ocr-result';
 import { MOCK_DRAWING_OCR_RESULTS, MOCK_DRAWINGS_WITH_RESULTS_COUNT } from './mock-drawing-ocr-results';
-
-export interface DrawingSearchResult {
-  drawing: Drawing;
-  count: number;
-}
 
 @Component({
   selector: 'mep-search-text-popup',
