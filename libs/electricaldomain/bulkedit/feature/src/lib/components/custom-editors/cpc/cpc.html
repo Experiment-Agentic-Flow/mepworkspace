@@ -3,14 +3,13 @@
   <dx-popup
     class="titleRibbon"
     [(visible)]="showPopup"
-    [height]="280"
+    [height]="500"
     [width]="500"
-    style="padding: 0px;"
+    style="padding: 0px"
     (onHidden)="showPopup = false"
     [hideOnOutsideClick]="false"
-    [deferRendering]="false"
     [showCloseButton]="false"
-    [wrapperAttr]="{ class: 'dx-dropdowneditor-overlay custom-editor-popup' }"
+    [wrapperAttr]="{ class: 'dx-dropdowneditor-overlay custom-editor-popup modus-switch' }"
     [showTitle]="true"
     titleTemplate="titleTemplate"
     [resizeEnabled]="false"
@@ -24,142 +23,163 @@
       </div>
     </div>
 
-    @if(cpcIp == undefined){
+    @if(cpcOpts == undefined){
 
-      <div style="display: flex; justify-content: center; align-items: center; height: 100%;">
-        <p>Waiting for data...</p>
-      </div>
+    <div style="display: flex; justify-content: center; align-items: center; height: 100%">
+      <p>Waiting for data...</p>
+    </div>
 
     } @else {
 
-    <div class="common-window-container" style="padding: 16px; width: 100%; height: 100%; display: flex; flex-direction: column">
-      <bulkedit-cpc [cpc]="cpc" [cpcOpts]="cpcOpts"></bulkedit-cpc>
-      <!-- @if (!isLoaded()) {
-        <div style="display: flex; justify-content: center; align-items: center; height: 100%;">
-          <p>Loading editor...</p>
+    <div
+      class="common-window-container"
+      style="padding: 16px; width: 100%; height: 100%; display: flex; flex-direction: column"
+    >
+      @if ( cpc != null && cpc != undefined && cpcOpts != null && cpcOpts != undefined && cpc.separateConductor !=
+      undefined ) {
+      <div class="cpc-container" *transloco="let t">
+
+        <div class="cpc-sub-container" [ngClass]="{ error: areNoneCheckedError(cpc, cpcOpts) }">
+          <div class="cpc-sub-container" [ngClass]="{ error: isSepIntError(cpc, cpcOpts) }">
+            <!-- <bulkedit-separate-cpc
+              [separateCpc]="cpc.separateConductor"
+              [separateCpcOpts]="cpcOpts.separateConductor"
+            ></bulkedit-separate-cpc> -->
+            <!-- <bulkedit-integral-cpc
+              [integralCpc]="cpc().integralConductor"
+              [integralCpcOpts]="cpcOpts().integralConductor"
+            ></bulkedit-integral-cpc> -->
+
+            @if (cpc.separateConductor && cpcOpts.separateConductor && cpcOpts.separateConductor.isUsed.available) {
+    <div *transloco="let t">
+        <div class="cpc-switch">
+            <modus-switch [label]="'Separate Conductor'" #sepCpcIsUsed
+                [checked]="cpc.separateConductor.isUsed"
+                (switchClick)="onUpdateIsChecked(sepCpcIsUsed.checked)">
+            </modus-switch>
         </div>
-      } @else {
-         <div class="euro-class-dropdown-set-container">
-        @if(ec !== undefined && opts.euroClass && opts.euroClass.available) {
-        <div class="euro-class-dropdown-container" style="flex-direction: column">
-          <div class="euro-class-dropdown-header-container">
-             <label class="euro-class-dropdown-header-label-text">Euro Class</label>
-            
-          </div>
-          <div class="dropdown-container">
-            <div class="dropdown-input-container" [class.disabled]="!isInputEnabledSignal()">
-              <mat-select
-                id="euroClass"
-                class="dropdown-input-text dropdown-icon-16"
-                [(ngModel)]="ec.euroClass"
-                [ngStyle]="{'color': ec.euroClass === 0 ? '#B7B9C3' : '#464B52'}"
-                (selectionChange)="onUpdateEuroClass($event,ec, opts)"
-                [disabled]="!isInputEnabledSignal()"
-              >
-                @for (item of opts.euroClass.availableOptions; track item) {
-                <mat-option
-                  class="dropdown-input-text dropdown-option-notick"
-                  [ngStyle]="{'color': item.value === 0 ? '#B7B9C3' : '#464B52'}"
-                  [value]="item.value"
-                  >{{item.displayValue}}</mat-option
-                >
-                }
-              </mat-select>
+        @if (sepCpcIsUsed.checked) {
+          <div class="cable-dropdown-container" style="padding-bottom: 18px; padding-right: 8px;">
+            <div class="cable-dropdown-label-icon-container">
+                <label class="cable-label-text" style="width: 200px;">Separate Size</label>
+                <div class="common-override-button-container">
+                    <mep-electricaldomain-override-button [shouldOverride]="!cpc.separateConductor.isAuto" (updateOverride)="onUpdateIsAuto($event)">
+                    </mep-electricaldomain-override-button>
+                </div>
             </div>
-          </div>
-        </div>
-        } @if(ec.smokeProduction !== undefined && opts.smokeProduction &&
-        opts.smokeProduction.available) {
-        <div class="euro-class-dropdown-container" style="flex-direction: column">
-          <div class="euro-class-dropdown-header-container">
-            
-             <label class="euro-class-dropdown-header-label-text">Smoke Production</label>
-          </div>
-          <div class="dropdown-container">
-            <div class="dropdown-input-container" [class.disabled]="!isInputEnabledSignal()">
-              <mat-select
-                id="smokeProduction"
-                class="dropdown-input-text dropdown-icon-16"
-                [(ngModel)]="ec.smokeProduction"
-                [ngStyle]="{'color': ec.smokeProduction === 0 ? '#B7B9C3' : '#464B52'}"
-                [disabled]="!isInputEnabledSignal()"
-              >
-                @for (item of opts.smokeProduction.availableOptions; track item) {
-                <mat-option
-                  class="dropdown-input-text dropdown-option-notick"
-                  [ngStyle]="{'color': item.value === 0 ? '#B7B9C3' : '#464B52'}"
-                  [value]="item.value"
-                  >{{item.displayValue}}</mat-option
-                >
-                }
-              </mat-select>
+            <div class="dropdown-container" style="width: 224px;">
+                @let isDisable = cpc.separateConductor.isAuto;
+                <div class="dropdown-input-container" [ngClass]="{'disabled' : isDisable}"
+                    style="width: 224px;">
+                    <mat-select id="cpcsize" class="dropdown-input-text dropdown-icon-16"
+                        [ngModel]="getDisplayedSize()" 
+                        (valueChange)="onUpdateSizeId($event)"
+                        [ngClass]="{'disabled' : isDisable}" [disabled]="cpc.separateConductor.isAuto">
+                        @for (item of cpcOpts.separateConductor.sizeId.availableOptions; track item) {
+                        <mat-option class="dropdown-input-text dropdown-option-notick"
+                            [value]="item.value">
+                            {{item.displayValue | numberWithUnits}}
+                        </mat-option>
+}
+                    </mat-select>
+                </div>
             </div>
-          </div>
         </div>
-        } @if(ec.flamingDroplets !== undefined && opts.flamingDroplets &&
-        opts.flamingDroplets.available) {
-        <div class="euro-class-dropdown-container" style="flex-direction: column">
-          <div class="euro-class-dropdown-header-container">
-             <label class="euro-class-dropdown-header-label-text">Flaming Droplets</label>
-          </div>
-          <div class="dropdown-container">
-            <div class="dropdown-input-container" [class.disabled]="!isInputEnabledSignal()">
-              <mat-select
-                id="flamingDroplets"
-                class="dropdown-input-text dropdown-icon-16"
-                [(ngModel)]="ec.flamingDroplets"
-                [ngStyle]="{'color': ec.flamingDroplets === 0 ? '#B7B9C3' : '#464B52'}"
-                [disabled]="!isInputEnabledSignal()"
+}
+    </div>
+}
+
+            @if (cpc.integralConductor && cpc.integralConductor && cpcOpts.integralConductor.isUsed.available) {
+            <div *transloco="let t" class="cpc-switch" (click)="$event.stopPropagation()">
+              <modus-switch
+                id="integralCpcId"
+                #integralCpcVar
+                [label]="'Integral Conductor'"
+                [checked]="cpc.integralConductor.isUsed && cpcOpts.integralConductor.isInteractable"
+                (switchClick)="updateIntegralCpc(integralCpcVar.checked)"
               >
-                @for (item of opts.flamingDroplets.availableOptions; track item) {
-                <mat-option
-                  class="dropdown-input-text dropdown-option-notick"
-                  [ngStyle]="{'color': item.value === 0 ? '#B7B9C3' : '#464B52'}"
-                  [value]="item.value"
-                  >{{item.displayValue}}</mat-option
-                >
-                }
-              </mat-select>
+              </modus-switch>
             </div>
+            }
           </div>
-        </div>
-        } @if(ec.acidity !== undefined && opts.acidity && opts.acidity.available) {
-        <div class="euro-class-dropdown-container" style="flex-direction: column">
-          <div class="euro-class-dropdown-header-container">
-             <label class="euro-class-dropdown-header-label-text">Acidity</label>
-          </div>
-          <div class="dropdown-container">
-            <div class="dropdown-input-container" [class.disabled]="!isInputEnabledSignal()">
-              <mat-select
-                id="acidity"
-                class="modus-text-input dropdown-input-text dropdown-icon-16"
-                [(ngModel)]="ec.acidity"
-                [ngStyle]="{'color': ec.acidity === 0 ? '#B7B9C3' : '#464B52'}"
-                [disabled]="!isInputEnabledSignal()"
-              >
-                @for (item of opts.acidity.availableOptions; track item) {
-                <mat-option
-                  class="dropdown-input-text dropdown-option-notick"
-                  [ngStyle]="{'color': item.value === 0 ? '#B7B9C3' : '#464B52'}"
-                  [value]="item.value"
-                  >{{item.displayValue}}</mat-option
-                >
-                }
-              </mat-select>
-            </div>
-          </div>
-        </div>
-        }
-      </div>
-    } -->
-    
+          <!-- <bulkedit-sheathed-cpc [sheathedCpc]="cpc().sheathedConductor" [sheathedCpcOpts]="cpcOpts().sheathedConductor"></bulkedit-sheathed-cpc> -->
+           @if (cpc.sheathedConductor && cpcOpts.sheathedConductor && cpcOpts.sheathedConductor.isUsed.available) {
+    <div *transloco="let t" class="cpc-switch">
+        <modus-switch id="sheathedCpcId" #sheathedCpcVar
+            [label]="'Sheathed Conductor'"
+            [checked]="cpc.sheathedConductor.isUsed"
+            (switchClick)="updateSheathedCpc(sheathedCpcVar.checked)"
+            >
+        </modus-switch>
+    </div>
+}
+        <!-- <bulkedit-armoured-cpc [armouredCpc]="cpc().armouredConductor" [armouredCpcOpts]="cpcOpts().armouredConductor"></bulkedit-armoured-cpc> -->
+          @if (cpc.armouredConductor && cpcOpts.armouredConductor && cpcOpts.armouredConductor.isUsed.available) {
+    <div *transloco="let t" class="cpc-switch">
+      <modus-switch
+        id="bearmouredCpcId"
+        #armouredCpcVar
+        [label]="t('cable.cpc.armouredConductor')"
+        [checked]="cpc.armouredConductor.isUsed"
+        (switchClick)="updateArmouredCpc(armouredCpcVar.checked)" >
+      </modus-switch>
+    </div>
+  }
+        <!-- <bulkedit-earth-cpc [earthCpc]="cpc().earthConductor" [earthCpcOpts]="cpcOpts().earthConductor"></bulkedit-earth-cpc> -->
+          @if (cpc.earthConductor && cpcOpts.earthConductor && cpcOpts.earthConductor.isUsed.available) {
+    <div *transloco="let t" class="cpc-switch">
+      <modus-switch
+        id="earthCpcId"
+        #earthCpcVar
+        [label]="'Earth CPC'"
+        [checked]="cpc.earthConductor.isUsed"
+        (switchClick)="updateEarthCpc(earthCpcVar.checked)"
+      >
+      </modus-switch>
+    </div>
+  }
+        <!-- <bulkedit-metallic-trunking-cpc [metallicTrunkingCpc]="cpc().metallicTrunking" [metallicTrunkingCpcOpts]="cpcOpts().metallicTrunking"></bulkedit-metallic-trunking-cpc> -->
+          @if (cpc.metallicTrunking && cpcOpts.metallicTrunking && cpcOpts.metallicTrunking.isUsed.available) {
+    <div *transloco="let t" class="cpc-switch">
+      <modus-switch
+        id="bemetallicTrunkingCpcId"
+        #metallicTrunkingCpcVar
+        [label]="'Metallic Trunking Conductor'"
+        [checked]="cpc.metallicTrunking.isUsed"
+        (switchClick)="updateMetallicTrunkingCpc(metallicTrunkingCpcVar.checked)"
+      >
+      </modus-switch>
+    </div>
+  }
+        <!-- <bulkedit-metallic-conduit-cpc [metallicConduitCpc]="cpc().metallicConduit" [metallicConduitCpcOpts]="cpcOpts().metallicConduit"></bulkedit-metallic-conduit-cpc> -->
+         @if (cpc.metallicConduit && cpcOpts.metallicConduit && cpcOpts.metallicConduit.isUsed.available) {
+  <div *transloco="let t" class="cpc-switch">
+    <modus-switch
+      id="bemetallicConduitCpcId"
+      #metallicConduitCpcVar
+      [label]="'Metallic Conduit Conductor'"
+      [checked]="cpc.metallicConduit.isUsed"
+      (switchClick)="updateMetallicConduitCpc(metallicConduitCpcVar.checked)"
+    >
+    </modus-switch>
   </div>
 }
-      <div class="common-footer">
-        <div class="common-footer-button-container">
-          <dx-button class="common-footer-button" text="Save" (onClick)="onSave()" style="margin-right: 10px"></dx-button>
-          <dx-button class="common-footer-button" text="Cancel" (onClick)="onCancel()"></dx-button>
         </div>
+        @if (areNoneCheckedVar || isSepAndIntChecked) {
+        <!-- <label class="cpc-error-label">{{
+          isSepAndIntChecked ? t('cable.cpc.errors.intSepBothChecked') : t('cable.cpc.errors.atleastOneCpc')
+        }}</label> -->
+        <label class="cpc-error-label">{{ isSepAndIntChecked ? "Need both" : "Need at least one" }}</label>
+        }
       </div>
+      }
+    </div>
+    }
+    <div class="common-footer">
+      <div class="common-footer-button-container">
+        <dx-button class="common-footer-button" text="Save" (onClick)="onSave()" style="margin-right: 10px"></dx-button>
+        <dx-button class="common-footer-button" text="Cancel" (onClick)="onCancel()"></dx-button>
+      </div>
+    </div>
   </dx-popup>
 </div>

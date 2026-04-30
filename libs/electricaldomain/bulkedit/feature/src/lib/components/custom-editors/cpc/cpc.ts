@@ -1,15 +1,33 @@
-import { CommonModule } from "@angular/common";
-import { Component, OnInit, OnDestroy, input, inject } from "@angular/core";
-import { FormsModule } from "@angular/forms";
-import { MatIconModule } from "@angular/material/icon";
-import { MatSelectModule } from "@angular/material/select";
-import { MatToolbar } from "@angular/material/toolbar";
-import { MatTooltipModule } from "@angular/material/tooltip";
-import { Cpc, CpcOptions } from "@hcworkspace/electricaldomain/cable/data-access";
-import { TranslocoDirective } from "@jsverse/transloco";
-import { DxPopupModule, DxButtonModule } from "devextreme-angular";
-import { BulkEditFacade } from "libs/electricaldomain/bulkedit/data-access/src/lib/+state/bulkedit.facade";
-import { BulkEditCpcComponent } from "./components/bulkedit-cpc/bulkedit-cpc.component";
+import { CommonModule } from '@angular/common';
+import { Component, OnInit, OnDestroy, input, inject, CUSTOM_ELEMENTS_SCHEMA, effect } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { MatIconModule } from '@angular/material/icon';
+import { MatSelectChange, MatSelectModule } from '@angular/material/select';
+import { MatToolbar } from '@angular/material/toolbar';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import {
+  Cpc,
+  CpcOptions,
+  GenericCpcConductor,
+  SeparateCpcConductor,
+  SeparateCpcConductorOptions,
+} from '@hcworkspace/electricaldomain/cable/data-access';
+import { TranslocoDirective } from '@jsverse/transloco';
+import { DxPopupModule, DxButtonModule } from 'devextreme-angular';
+import { BulkEditFacade } from 'libs/electricaldomain/bulkedit/data-access/src/lib/+state/bulkedit.facade';
+import { BulkEditCpcComponent } from './components/bulkedit-cpc/bulkedit-cpc.component';
+import { BulkEditArmouredCpcComponent } from './components/bulkedit-armoured-cpc/bulkedit-armoured-cpc.component';
+import { BulkEditEarthCpcComponent } from './components/bulkedit-earth-cpc/bulkedit-earth-cpc.component';
+import { BulkEditIntegralCpcComponent } from './components/bulkedit-integral-cpc/bulkedit-integral-cpc.component';
+import { BulkEditMetallicConduitCpcComponent } from './components/bulkedit-metallic-conduit-cpc/bulkedit-metallic-conduit-cpc.component';
+import { BulkEditMetallicTrunkingCpcComponent } from './components/bulkedit-metallic-trunking-cpc/bulkedit-metallic-trunking-cpc.component';
+import { BulkEditSeparateCpcComponent } from './components/bulkedit-separate-cpc/bulkedit-separate-cpc.component';
+import { BulkEditSheathedCpcComponent } from './components/bulkedit-sheathed-cpc/bulkedit-sheathed-cpc.component';
+import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
+import { NumberWithUnitsPipe } from 'libs/electricaldomain/common/pipes/numberWithUnits.pipe';
+import { OverrideButtonsComponent } from '@hcworkspace/electricaldomain/common/components/override-buttons';
+
+defineCustomElements();
 
 @Component({
   selector: 'custom-cpc-editor',
@@ -24,62 +42,177 @@ import { BulkEditCpcComponent } from "./components/bulkedit-cpc/bulkedit-cpc.com
     MatIconModule,
     MatTooltipModule,
     MatSelectModule,
-    BulkEditCpcComponent
+    BulkEditCpcComponent,
+    BulkEditSheathedCpcComponent,
+    BulkEditArmouredCpcComponent,
+    BulkEditIntegralCpcComponent,
+    BulkEditSeparateCpcComponent,
+    BulkEditMetallicConduitCpcComponent,
+    BulkEditMetallicTrunkingCpcComponent,
+    BulkEditEarthCpcComponent,
+     OverrideButtonsComponent, MatSelectModule, NumberWithUnitsPipe
   ],
+
   templateUrl: './cpc.html',
   styleUrls: ['./cpc.scss'],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class CustomCpcEditorComponent implements OnInit, OnDestroy {
-
-   //Input properties from parent component
+  //Input properties from parent component
   cellInfoIp = input.required<any>();
   selectedCableId = input.required<string>();
   cpcIp = input.required<Cpc>();
   // cpcOptsIp = input.required<CpcOptions>();
 
-  cpc : Cpc | undefined | null;
-  cpcOpts : CpcOptions | null | undefined;
+  cpc: Cpc | undefined | null;
+  cpcOpts: CpcOptions | null | undefined;
 
   private bulkEditFacade = inject(BulkEditFacade);
 
   showPopup = false;
   value: string;
+  isSepAndIntChecked: boolean = false;
+  areNoneCheckedVar: boolean = false;
 
-  /**
-   *
-   */
-  constructor() {
-    
-    // const id = this.cellInfoIp().value?.data?.id;
-    // this.optsLocal = this.bulkEditFacade.rowOptionsSignal()[id ?? ''].options.cpc ?? null;
-  }
+  constructor() {}
 
   ngOnInit(): void {
     this.showPopup = true;
-    let cableId = this.selectedCableId();
     this.value = this.cpcIp ? JSON.stringify(this.cpcIp()) : '';
+    this.cpc = { ...this.cpcIp() };
 
+    // let cableId = this.selectedCableId();
+    // const options = this.bulkEditFacade.rowOptionsSignal()[cableId ?? ''];
+    // this.cpcOpts = options?.options.cpc;
+    // console.log('CPCOptions value', JSON.stringify(this.cpcOpts));
 
+  }
+
+  private readonly cpcOptsEffect = effect(() => {
+    let cableId = this.selectedCableId();
     const options = this.bulkEditFacade.rowOptionsSignal()[cableId ?? ''];
     this.cpcOpts = options?.options.cpc;
-    this.cpc = { ...this.cpcIp() } ;
+    //console.log('CPCOptions value', JSON.stringify(this.cpcOpts));
+  });
 
-    // console.log("Selected CableId", cableId);
-    // console.log("CPC Input value", JSON.stringify(this.cpcIp()));
-    // console.log("Cpc value", JSON.stringify(this.cpc));
-    console.log("CPCOptions value", JSON.stringify(this.cpcOpts));
-  }
-
-  ngOnDestroy(): void {
-    
-  }
+  ngOnDestroy(): void {}
 
   onSave(): void {
-      this.showPopup = false;
+    this.showPopup = false;
+  }
+
+  onCancel(): void {
+    this.showPopup = false;
+  }
+
+  getCpcOptions(): void {
+    let cableId = this.selectedCableId();
+    const options = this.bulkEditFacade.rowOptionsSignal()[cableId ?? ''];
+
+    if(options) {
+      this.cpcOpts = options.options.cpc;
+    } else {
+      this.bulkEditFacade.getRowOptionsForCable(cableId);
     }
+
+    this.cpcOpts = options?.options.cpc;
+    console.log('CPCOptions value', JSON.stringify(this.cpcOpts));
+  }
+
+    onPopupHiding(event: any): void {
+      event.cancel = true; // Cancel the default hiding behavior
+      this.showPopup = true; // Manually control the visibility of the popup
+      console.log('Popup hiding, event: ', event);
+
+    }
+
+  //#region Common
+  isSepIntError(cpc: Cpc, cpcOpts: CpcOptions): boolean {
+    return this.isSepAndIntChecked;
+  }
+
+  areNoneCheckedError(cpc: Cpc, cpcOpts: CpcOptions): boolean {
+    return this.areNoneCheckedVar;
+  }
+  //#endregion
+
+  //#region Separate CPC specific methods
+  onUpdateIsChecked(checked: boolean) {
+    this.cpc.separateConductor.isUsed = checked;
+  }
+
+  onUpdateIsAuto(isAuto: boolean) {
+    this.cpc.separateConductor.isAuto = !isAuto;
+  }
+
+  // onUpdateSizeId(event: MatSelectChange) {
+  //   this.cpc.separateConductor.sizeId = event.value;
+  // }
   
-    onCancel(): void {
-      this.showPopup = false;
+    onUpdateSizeId(event: any) {
+    console.log('Size change event: ', event);
+  }
+
+  getDisplayedSize(): number {
+    if (!this.cpc.separateConductor || !this.cpcOpts.separateConductor) {
+      return -1;
     }
+
+    if (this.cpc.separateConductor.isAuto && this.cpcOpts.separateConductor.cpcSizeCalculationResults != null) {
+      const sizeOption = this.cpcOpts.separateConductor.sizeId.availableOptions.find((opt) => {
+        return parseFloat(opt.displayValue) == this.cpcOpts.separateConductor.cpcSizeCalculationResults.actualSize;
+      });
+
+      if (sizeOption != null) {
+        return sizeOption.value;
+      }
+    }
+    return this.cpc.separateConductor.sizeId;
+  }
+  //#endregion
+
+  //#region Integral CPC specific methods
+  updateIntegralCpc(isChecked: boolean): void {
+    this.showPopup = true;
+    this.cpc.integralConductor = { isUsed: isChecked };
+  }
+  //#endregion
+
+  //#region Sheathed CPC specific methods
+  updateSheathedCpc(isChecked: boolean): void {
+    this.showPopup = true;
+    this.cpc.sheathedConductor = { isUsed: isChecked };
+  }
+  //#endregion
+
+  //#region Armoured CPC specific methods
+  updateArmouredCpc(isChecked: boolean): void {
+    this.showPopup = true;
+    this.cpc.armouredConductor = { isUsed: isChecked };
+  }
+  //#endregion
+
+  //#region Metallic Conduit CPC specific methods
+  updateMetallicConduitCpc(isChecked: boolean): void {
+    this.showPopup = true;
+    this.cpc.metallicConduit = { isUsed: isChecked };
+  }  
+  //#endregion
+
+  //#region Metallic Trunking CPC specific methods
+  updateMetallicTrunkingCpc(isChecked: boolean): void {
+    this.showPopup = true;
+    this.cpc.metallicTrunking = { isUsed: isChecked };
+  }
+  //#endregion
+
+  //#region Earth CPC specific methods
+  updateEarthCpc(isChecked: boolean): void {
+    this.showPopup = true;
+    this.cpc.earthConductor = { isUsed: isChecked };
+  }
+  //#endregion
+
+  
   
 }
