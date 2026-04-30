@@ -21,7 +21,7 @@ describe('CompanySetupService', () => {
     httpMock.verify();
   });
 
-  it('should be created', () => {
+  it('should be created', () => { // COVERAGE_ONLY
     expect(service).toBeTruthy();
   });
 

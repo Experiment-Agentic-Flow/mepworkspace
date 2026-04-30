@@ -60,6 +60,22 @@ describe(FilterModel.name, () => {
       vci.value2 = "b";
       FilterModel.fromInfo(vci);
     });
+
+    it('fromInfo - not cases', () => {
+      let vci = new ViewConditionInfo("typeId", 'code', 'Code', DataType.String, ConditionCriteria.Contains);
+      vci.not = true;
+      let fm = FilterModel.fromInfo(vci);
+      expect(fm.filterSource.conditionId).toEqual('NotContain');
+
+      vci.criteria = ConditionCriteria.Between;
+      fm = FilterModel.fromInfo(vci);
+      expect(fm.filterSource.conditionId).toEqual('NotBetween');
+
+      vci.criteria = ConditionCriteria.EqualTo;
+      fm = FilterModel.fromInfo(vci);
+      expect(fm.filterSource.conditionId).toEqual('NotEqual');
+    });
+
   });
 
   describe('updateCondition', () => {
@@ -132,19 +148,6 @@ describe(FilterModel.name, () => {
         expect(fm.condition.criteria).toBe(i === fcTypes.length - 1 ? 9 : criterias[i]);
       }
 
-      //To cover some more branches
-      let vci = new ViewConditionInfo("typeId", 'code', 'Code', DataType.String, ConditionCriteria.Contains);
-      vci.not = true;
-      fm = FilterModel.fromInfo(vci);
-      expect(fm.filterSource.conditionId).toEqual('NotContain');
-
-      vci.criteria = ConditionCriteria.Between;
-      fm = FilterModel.fromInfo(vci);
-      expect(fm.filterSource.conditionId).toEqual('NotBetween');
-
-      vci.criteria = ConditionCriteria.EqualTo;
-      fm = FilterModel.fromInfo(vci);
-      expect(fm.filterSource.conditionId).toEqual('NotEqual');
 
       // vci.criteria = ConditionCriteria.NotEqualTo;
       // fm = FilterModel.fromInfo(vci);

@@ -7,7 +7,7 @@ import { KeyboardEventKey } from '../../common/keyboard';
 import { CustomCheckBoxComponent } from '../../custom-checkbox/custom-checkbox.component';
 import { BsCheckBoxComboBoxComponent } from './bs-checkbox-combobox.component';
 
-describe(BsCheckBoxComboBoxComponent.name, () => {
+describe('BsCheckBoxComboBoxComponent', () => {
   let component: BsCheckBoxComboBoxComponent;
   let fixture: ComponentFixture<BsCheckBoxComboBoxComponent>;
 
