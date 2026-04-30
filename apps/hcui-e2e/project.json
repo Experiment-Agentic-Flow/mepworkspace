@@ -3,7 +3,7 @@
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "apps/hcui-e2e/src",
   "projectType": "application",
-  "tags": [],
+  "tags": ["scope:hcui", "type:e2e"],
   "targets": {
     "e2e": {
       "executor": "nx:run-commands",
