@@ -28,7 +28,7 @@ import {
 } from '@hcworkspace/fabui-design/work-packages/data-access';
 import { Project, Workshop } from '@hcworkspace/fabui-design/work-packages/data-access';
 import { NavigationOriginService, WpCreationContextService } from '@hcworkspace/fabui-design/shared/data-access';
-import { ModusWcButtonComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
+import { ModusWcButtonComponent, ModusWcIconComponent, ModusWcSkeletonComponent } from '@hcworkspace/fabui-design/ui-components';
 import { MOBILE_BREAKPOINT, ModalComponent } from '@hcworkspace/fabui-design/shared/feature';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { WorkPackagesFilterBarComponent } from './filter-bar/work-packages-filter-bar.component';
@@ -61,6 +61,7 @@ const TOOLBAR_WIDTH = 48;
     ModalComponent,
     ModusWcButtonComponent,
     ModusWcIconComponent,
+    ModusWcSkeletonComponent,
   ],
   templateUrl: './work-packages.component.html',
   styleUrls: ['./work-packages.component.scss'],

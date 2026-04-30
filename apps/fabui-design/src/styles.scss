@@ -91,6 +91,21 @@ body {
 }
 
 /* ========================================
+   🎨 MODUS WEB COMPONENT FOUC PREVENTION
+   ======================================== */
+
+// Hide Modus Web Components until they are fully registered by the browser.
+// Custom elements that haven't been defined yet render as empty unknown elements
+// and then "pop in" once the JS bundle registers them — causing a visible flash.
+// The :not(:defined) selector matches exactly that pre-registration window,
+// so we keep them invisible (but still in layout) until they are ready.
+modus-wc-button-group:not(:defined),
+modus-wc-button:not(:defined),
+modus-wc-icon:not(:defined) {
+  visibility: hidden;
+}
+
+/* ========================================
    🎨 MODUS COMPONENT GLOBAL OVERRIDES
    ======================================== */
 
