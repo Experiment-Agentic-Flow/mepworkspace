@@ -193,6 +193,25 @@
   (cancel)="onCancelRelease()"
 />
 
+<!-- Add Group Modal -->
+<fabui-modal
+  [visible]="showAddGroupModal()"
+  title="Add Group"
+  width="440px"
+  (closed)="onAddGroupCancel()"
+>
+  <modus-wc-text-input
+    label="Group name"
+    placeholder="Enter group name"
+    [value]="addGroupNameDraft()"
+    size="md"
+    (inputChange)="onAddGroupNameInput($event)"
+  ></modus-wc-text-input>
+
+  <modus-wc-button footer variant="outlined" (buttonClick)="onAddGroupCancel()">Cancel</modus-wc-button>
+  <modus-wc-button footer variant="fill" color="primary" [disabled]="!addGroupNameDraft().trim()" (buttonClick)="onAddGroupConfirm()">Add Group</modus-wc-button>
+</fabui-modal>
+
 <!-- Delete Confirmation Modal -->
 <fabui-modal
   [visible]="showDeleteModal()"

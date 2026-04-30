@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, computed, input, output, signal, viewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   ModusWcButtonComponent,
@@ -46,6 +46,9 @@ export class WorkPackageGroupListItemComponent {
   readonly deleteRequested = output<{ workPackageId: string; groupId: string }>();
 
   readonly looseComponentsColor = LOOSE_COMPONENTS_COLOR;
+
+  private readonly renameModalRef = viewChild<ElementRef<HTMLDialogElement>>('renameModal');
+  private readonly deleteModalRef = viewChild<ElementRef<HTMLDialogElement>>('deleteModal');
 
   readonly renameDraft = signal('');
 
@@ -96,7 +99,7 @@ export class WorkPackageGroupListItemComponent {
   openRenameModal(event: Event): void {
     event.stopPropagation();
     this.renameDraft.set(this.group().name);
-    (document.getElementById(this.renameModalId()) as HTMLDialogElement | null)?.showModal();
+    this.renameModalRef()?.nativeElement?.showModal();
   }
 
   onRenameInput(event: CustomEvent<string> | Event): void {
@@ -106,7 +109,7 @@ export class WorkPackageGroupListItemComponent {
   onRenameConfirm(): void {
     const name = this.renameDraft().trim();
     if (!name) return;
-    (document.getElementById(this.renameModalId()) as HTMLDialogElement | null)?.close();
+    this.renameModalRef()?.nativeElement?.close();
     this.renameRequested.emit({
       workPackageId: this.parentWorkPackage().id,
       groupId: this.group().id,
@@ -115,16 +118,16 @@ export class WorkPackageGroupListItemComponent {
   }
 
   onRenameCancel(): void {
-    (document.getElementById(this.renameModalId()) as HTMLDialogElement | null)?.close();
+    this.renameModalRef()?.nativeElement?.close();
   }
 
   openDeleteModal(event: Event): void {
     event.stopPropagation();
-    (document.getElementById(this.deleteModalId()) as HTMLDialogElement | null)?.showModal();
+    this.deleteModalRef()?.nativeElement?.showModal();
   }
 
   onDeleteConfirm(): void {
-    (document.getElementById(this.deleteModalId()) as HTMLDialogElement | null)?.close();
+    this.deleteModalRef()?.nativeElement?.close();
     this.deleteRequested.emit({
       workPackageId: this.parentWorkPackage().id,
       groupId: this.group().id,
@@ -132,6 +135,6 @@ export class WorkPackageGroupListItemComponent {
   }
 
   onDeleteCancel(): void {
-    (document.getElementById(this.deleteModalId()) as HTMLDialogElement | null)?.close();
+    this.deleteModalRef()?.nativeElement?.close();
   }
 }
