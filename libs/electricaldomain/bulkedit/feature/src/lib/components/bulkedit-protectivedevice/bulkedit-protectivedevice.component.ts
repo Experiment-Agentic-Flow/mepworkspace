@@ -108,7 +108,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit {
   };
 
   constructor() {
-    this.filterProvider.requestFilter("cable");
+    this.filterProvider.requestFilter('protectiveDevice');
     this.filterProvider.filter$.pipe(takeUntilDestroyed()).subscribe((filter) => {
       this.bulkEditFilter = filter?.include as DeviceOwnershipFilter[] | undefined;
       // Only when the filter is received we should call the API to get the protective devices.
