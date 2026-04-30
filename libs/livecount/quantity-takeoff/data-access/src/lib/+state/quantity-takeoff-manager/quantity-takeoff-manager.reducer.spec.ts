@@ -134,15 +134,6 @@ describe('QuantityTakeoffItemDetailReducer', () => {
     });
   });
 
-  describe('setGridEdited', () => {
-    it('should set grid edited', () => {
-      const edited = true;
-      const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.setGridEdited({ edited }));
-
-      expect(result.isGridEdited).toBe(edited);
-    });
-  });
-
   describe('set3DObjectsToHighlight', () => {
     it('should set 3D object identifiers', () => {
       const identifiers: Objects3DIdentifier[] = [

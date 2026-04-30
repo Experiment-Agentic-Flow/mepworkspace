@@ -57,6 +57,8 @@ export class ConnectedElementSelectionService {
   readonly indexStats = this.index.indexStats;
   readonly modelQuality = this.index.modelQuality;
   readonly isIndexReady = this.index.isIndexReady;
+  /** Revit unique ID → entity index entries; when positive, BOM rows can resolve for 3D select/highlight. */
+  readonly elementIdMappingCount = this.index.elementIdMappingCount;
 
   readonly chainLength = computed(() => this._selectionChain().length);
 
@@ -526,6 +528,14 @@ export class ConnectedElementSelectionService {
     return this.index.isIndexBuiltForModel(modelId);
   }
 
+  getIndexModelId(): string {
+    return this.index.indexModelId;
+  }
+
+  getValidEntityIds(): Set<number> {
+    return this.index.validEntityIds;
+  }
+
   getAdaptiveToleranceMultiplier(): number {
     return this.index.getAdaptiveToleranceMultiplier();
   }
@@ -540,6 +550,10 @@ export class ConnectedElementSelectionService {
 
   hasDetectedSpools(): boolean {
     return this.index.hasDetectedSpools();
+  }
+
+  entityHasGeometry(entityId: number): boolean {
+    return this.index.entityHasGeometry(entityId);
   }
 
   getSpoolIndexModelId(): string {

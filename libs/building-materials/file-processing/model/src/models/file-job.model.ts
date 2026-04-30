@@ -1,5 +1,6 @@
 import { Country, Currency, FileJobPriority, FileJobStatus, FileJobStepName } from '../enums';
 import { FileJobStep } from './file-job-step.model';
+import { TransformationSummary } from './transformation-summary.model';
 
 export interface FileJob {
   fileId: string;
@@ -19,4 +20,5 @@ export interface FileJob {
   manufacturerUccNumber: string;
   assignedTo: string;
   uploadedAt: string;
+  transformationSummary?: TransformationSummary;
 }

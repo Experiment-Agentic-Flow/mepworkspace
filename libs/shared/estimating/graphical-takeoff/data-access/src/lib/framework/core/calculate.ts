@@ -162,7 +162,8 @@ export default class Calculate {
     polygon.area = area;
 
     if (render && this.sharedGraphicalTakeoffFacade.loadedDrawingScale().scaleType !== ScaleType.NoScale) {
-      const areaFormatted = this.localizationUtilities.localizeNumber(area);
+      const uomAbbreviation = this.sharedGraphicalTakeoffFacade.loadedDrawingScale().drawingUoM.abbreviation + '²';
+      const areaFormatted = this.localizationUtilities.localizeNumber(area, uomAbbreviation);
       ActiveCanvas.polygonAreaText.set({
         left: polygonCenter.x + 25,
         top: polygonCenter.y + 25,
@@ -352,6 +353,41 @@ export default class Calculate {
     let y = height - patternY / vectorRasterDpiRatio;
     if (img.originY === 'center') {
       y -= height / 2;
+    }
+    y += img.top;
+
+    const rotatedPoint = Calculate.rotateCoordinatesAroundCenterImage(x, y, false);
+
+    return { x: rotatedPoint.x, y: rotatedPoint.y };
+  }
+
+  /**
+   * Converts OCR image coordinates (origin top-left, Y increasing downward) to absolute canvas coordinates.
+   * Unlike pattern coordinates, OCR coordinates do not use a flipped Y axis.
+   *
+   * NOTE: This assumes OCR results originate from an image-based source (e.g. Azure Document Intelligence)
+   * where Y increases downward from the top-left corner of the image.
+   * If OCR results are ever sourced from Pattern services, they will likely use the same coordinate system
+   * as pattern coords (origin bottom-left, Y axis flipped) — in that case use {@link getCanvasCoordsFromPatternCoords} instead.
+   *
+   * @param ocrX - Horizontal position in OCR DPI space (PNG_CONVERSION_DPI pixels per inch).
+   * @param ocrY - Vertical position in OCR DPI space, measured from the top of the image.
+   */
+  getCanvasCoordsFromOcrCoords(ocrX: number, ocrY: number) {
+    const img = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
+
+    const vectorRasterDpiRatio = PNG_CONVERSION_DPI / this.sharedGraphicalTakeoffFacade.dpi();
+
+    let x = ocrX / vectorRasterDpiRatio;
+    if (img.originX === 'center') {
+      x -= (img.width * img.scaleX) / 2;
+    }
+    x += img.left;
+
+    // OCR Y is measured from the top of the image (no flip needed)
+    let y = ocrY / vectorRasterDpiRatio;
+    if (img.originY === 'center') {
+      y -= (img.height * img.scaleY) / 2;
     }
     y += img.top;
 

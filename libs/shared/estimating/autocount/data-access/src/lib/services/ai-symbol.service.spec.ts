@@ -1,6 +1,11 @@
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { AISymbol, AutocountAICategory, CreateAISymbolsRequest } from '@hcworkspace/shared/estimating/autocount/model';
+import {
+  AISymbol,
+  AISymbolsPatch,
+  AutocountAICategory,
+  CreateAISymbolsRequest,
+} from '@hcworkspace/shared/estimating/autocount/model';
 import { PATTERN_BASE_URI } from '@hcworkspace/shared/estimating/autocount/tokens';
 import { AISymbolService } from '../services/ai-symbol.service';
 
@@ -96,6 +101,103 @@ describe('AISymbolService', () => {
       );
 
       const req = httpTestingController.expectOne(`${patternBaseUri}/symbolLibrary/list`);
+      expect(req.request.method).toBe('GET');
+      req.flush('Internal Server Error', { status: 500, statusText: 'Internal Server Error' });
+    });
+  });
+
+  describe('deleteAISymbols', () => {
+    it('should send a DELETE request to delete AI symbols', () => {
+      const symbolIdsToDelete = ['1', '2'];
+      aiSymbolService.deleteAISymbols(symbolIdsToDelete).subscribe((response) => {
+        expect(response).toBeTrue();
+      });
+
+      const req = httpTestingController.expectOne(`${patternBaseUri}/symbolLibrary`);
+      expect(req.request.method).toBe('DELETE');
+      expect(req.request.body).toEqual({ symbolIds: symbolIdsToDelete });
+      req.flush(true);
+    });
+
+    it('should handle errors when deleting AI symbols', () => {
+      const symbolIdsToDelete = ['1', '2'];
+      aiSymbolService.deleteAISymbols(symbolIdsToDelete).subscribe(
+        () => fail('Expected an error, but got a success response'),
+        (error) => expect(error.status).toBe(500)
+      );
+
+      const req = httpTestingController.expectOne(`${patternBaseUri}/symbolLibrary`);
+      expect(req.request.method).toBe('DELETE');
+      req.flush('Internal Server Error', { status: 500, statusText: 'Internal Server Error' });
+    });
+  });
+
+  describe('patchAISymbols', () => {
+    it('should send a PATCH request to patch AI symbols', () => {
+      const aiSymbolsPatch: AISymbolsPatch = {
+        symbolsIds: ['1', '2'],
+        category: AutocountAICategory.FireAlarm,
+      };
+      const mockResponse: AISymbol[] = [
+        {
+          id: '1',
+          name: 'Updated Symbol 1',
+          category: AutocountAICategory.FireAlarm,
+          iconUrl: 'http://example.com/icon1',
+        },
+      ];
+
+      aiSymbolService.patchAISymbols(aiSymbolsPatch).subscribe((response) => {
+        expect(response).toEqual(mockResponse);
+      });
+
+      const req = httpTestingController.expectOne(`${patternBaseUri}/symbolLibrary`);
+      expect(req.request.method).toBe('PATCH');
+      expect(req.request.body).toEqual(aiSymbolsPatch);
+      req.flush(mockResponse);
+    });
+
+    it('should handle errors when patching AI symbols', () => {
+      const aiSymbolsPatch: AISymbolsPatch = {
+        symbolsIds: ['1', '2'],
+        category: AutocountAICategory.FireAlarm,
+      };
+
+      aiSymbolService.patchAISymbols(aiSymbolsPatch).subscribe(
+        () => fail('Expected an error, but got a success response'),
+        (error) => expect(error.status).toBe(500)
+      );
+
+      const req = httpTestingController.expectOne(`${patternBaseUri}/symbolLibrary`);
+      expect(req.request.method).toBe('PATCH');
+      req.flush('Internal Server Error', { status: 500, statusText: 'Internal Server Error' });
+    });
+  });
+
+  describe('loadAISymbolCategories', () => {
+    it('should send a GET request to load AI symbol categories', () => {
+      const mockResponse: AutocountAICategory[] = [
+        AutocountAICategory.Communications,
+        AutocountAICategory.FireAlarm,
+        AutocountAICategory.LightingFixtures,
+      ];
+
+      aiSymbolService.loadAISymbolCategories().subscribe((response) => {
+        expect(response).toEqual(mockResponse);
+      });
+
+      const req = httpTestingController.expectOne(`${patternBaseUri}/symbolLibrary/categories`);
+      expect(req.request.method).toBe('GET');
+      req.flush(mockResponse);
+    });
+
+    it('should handle errors when loading AI symbol categories', () => {
+      aiSymbolService.loadAISymbolCategories().subscribe(
+        () => fail('Expected an error, but got a success response'),
+        (error) => expect(error.status).toBe(500)
+      );
+
+      const req = httpTestingController.expectOne(`${patternBaseUri}/symbolLibrary/categories`);
       expect(req.request.method).toBe('GET');
       req.flush('Internal Server Error', { status: 500, statusText: 'Internal Server Error' });
     });

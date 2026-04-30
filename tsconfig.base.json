@@ -35,6 +35,7 @@
       "@hcworkspace/building-materials-publications/file-generation/model": [
         "libs/building-materials-publications/file-generation/model/src/index.ts"
       ],
+      "@hcworkspace/building-materials-publications/file-generation/tokens": ["libs/building-materials-publications/file-generation/tokens.ts"],
       "@hcworkspace/construction-content-portal/content-enhancement-request/feature": [
         "libs/construction-content-portal/content-enhancement-request/feature/src/index.ts"
       ],
@@ -163,9 +164,7 @@
       "@hcworkspace/electricaldomain/common/components/selector-filter": [
         "libs/electricaldomain/common/components/selector-filter/src/index.ts"
       ],
-      "@hcworkspace/electricaldomain/common/data-access": [
-        "libs/electricaldomain/common/data-access/src/index.ts"
-      ],
+      "@hcworkspace/electricaldomain/common/data-access": ["libs/electricaldomain/common/data-access/src/index.ts"],
       "@hcworkspace/electricaldomain/controlpanel/data-access": [
         "libs/electricaldomain/controlpanel/data-access/src/index.ts"
       ],
@@ -215,14 +214,9 @@
       "@hcworkspace/fabui-design/shared/util": ["libs/fabui-design/shared/util/src/index.ts"],
       "@hcworkspace/fabui-design/ui-components": ["libs/fabui-design/ui-components/src/index.ts"],
       "@hcworkspace/fabui-design/viewer-3d/feature": ["libs/fabui-design/viewer-3d/feature/src/index.ts"],
-      "@hcworkspace/fabui-design/work-packages/data-access": [
-        "libs/fabui-design/work-packages/data-access/src/index.ts"
-      ],
+      "@hcworkspace/fabui-design/work-packages/data-access": ["libs/fabui-design/work-packages/data-access/src/index.ts"],
       "@hcworkspace/fabui-design/work-packages/feature": ["libs/fabui-design/work-packages/feature/src/index.ts"],
-      "@hcworkspace/fmsconnect/data-access": ["libs/fmsconnect/data-access/src/index.ts"],
-      "@hcworkspace/fmsconnect/feature": ["libs/fmsconnect/feature/src/index.ts"],
-      "@hcworkspace/fmsconnect/model": ["libs/fmsconnect/model/src/index.ts"],
-      "@hcworkspace/hangers/data-access": ["libs/hangers/data-access/src/index.ts"],
+
       "@hcworkspace/fabui/shared/data-access": ["libs/fabui/shared/data-access/src/index.ts"],
       "@hcworkspace/fabui/shared/feature": ["libs/fabui/shared/feature/src/index.ts"],
       "@hcworkspace/fabui/shared/common/model": ["libs/fabui/shared/common/model/src/index.ts"],
@@ -234,12 +228,29 @@
       "@hcworkspace/fabui/shared/api-messages/model": ["libs/fabui/shared/api-messages/model/src/index.ts"],
       "@hcworkspace/fabui/shared/picklist/data-access": ["libs/fabui/shared/picklist/data-access/src/index.ts"],
       "@hcworkspace/fabui/shared/picklist/model": ["libs/fabui/shared/picklist/model/src/index.ts"],
+      "@hcworkspace/fabui/shared/filter-panel": ["libs/fabui/shared/filter-panel/ui/src/index.ts"],
+      "@hcworkspace/fabui/shared/tags/data-access": ["libs/fabui/shared/tags/data-access/src/index.ts"],
+      "@hcworkspace/fabui/shared/tags/model": ["libs/fabui/shared/tags/model/src/index.ts"],
+      "@hcworkspace/fabui/shared/web-storage/data-access": ["libs/fabui/shared/web-storage/data-access/src/index.ts"],
+      "@hcworkspace/fabui/shared/web-storage/model": ["libs/fabui/shared/web-storage/model/src/index.ts"],
       "@hcworkspace/fabui/projects/data-access": ["libs/fabui/projects/data-access/src/index.ts"],
       "@hcworkspace/fabui/projects/feature": ["libs/fabui/projects/feature/src/index.ts"],
       "@hcworkspace/fabui/projects/model": ["libs/fabui/projects/model/src/index.ts"],
+      "@hcworkspace/fabui/work-packages/data-access": ["libs/fabui/work-packages/data-access/src/index.ts"],
+      "@hcworkspace/fabui/work-packages/model": ["libs/fabui/work-packages/model/src/index.ts"],
+      "@hcworkspace/fabui/work-packages/feature": ["libs/fabui/work-packages/feature/src/index.ts"],
       "@hcworkspace/fabui/viewer3D/data-access": ["libs/fabui/viewer-3d/data-access/src/index.ts"],
       "@hcworkspace/fabui/viewer3D/feature": ["libs/fabui/viewer-3d/feature/src/index.ts"],
       "@hcworkspace/fabui/viewer3D/model": ["libs/fabui/viewer-3d/model/src/index.ts"],
+      "@hcworkspace/fabui/shared/settings": ["libs/fabui/shared/settings/index.ts"],
+      "@hcworkspace/fabui/shared/settings/data-access": ["libs/fabui/shared/settings/data-access/src/index.ts"],
+      "@hcworkspace/fabui/settings/feature": ["libs/fabui/settings/feature/src/index.ts"],
+
+      "@hcworkspace/fmsconnect/data-access": ["libs/fmsconnect/data-access/src/index.ts"],
+      "@hcworkspace/fmsconnect/feature": ["libs/fmsconnect/feature/src/index.ts"],
+      "@hcworkspace/fmsconnect/model": ["libs/fmsconnect/model/src/index.ts"],
+      "@hcworkspace/hangers/data-access": ["libs/hangers/data-access/src/index.ts"],
+
       "@hcworkspace/hcui/application-settings/data-access": ["libs/hcui/application-settings/data-access/src/index.ts"],
       "@hcworkspace/hcui/closeout/api": ["libs/hcui/closeout/api/src/index.ts"],
       "@hcworkspace/hcui/closeout/data-access": ["libs/hcui/closeout/data-access/src/index.ts"],
@@ -262,7 +273,7 @@
       "@hcworkspace/hcui/mcaa/models": ["libs/hcui/mcaa/models/src/index.ts"],
       "@hcworkspace/hcui/mcaa/tokens": ["libs/hcui/mcaa/tokens.ts"],
       "@hcworkspace/hcui/projects/feature": ["libs/hcui/projects/feature/src/index.ts"],
-      "@hcworkspace/hcui/projects/model": ["libs/hcui/projects/model/src/index.ts"],      
+      "@hcworkspace/hcui/projects/model": ["libs/hcui/projects/model/src/index.ts"],
       "@hcworkspace/hcui/shared/reports/data-access": ["libs/hcui/shared/reports/data-access/src/index.ts"],
       "@hcworkspace/hcui/shared/reports/feature": ["libs/hcui/shared/reports/feature/src/index.ts"],
       "@hcworkspace/hcui/shared/reports/model": ["libs/hcui/shared/reports/model/src/index.ts"],
@@ -674,6 +685,12 @@
       "@hcworkspace/shared/estimating/graphical-takeoff/wasm": [
         "libs/shared/estimating/graphical-takeoff/wasm/pkg/sgto"
       ],
+      "@hcworkspace/shared/estimating/grid-views/api": ["libs/shared/estimating/grid-views/api/src/index.ts"],
+      "@hcworkspace/shared/estimating/grid-views/data-access": [
+        "libs/shared/estimating/grid-views/data-access/src/index.ts"
+      ],
+      "@hcworkspace/shared/estimating/grid-views/feature": ["libs/shared/estimating/grid-views/feature/src/index.ts"],
+      "@hcworkspace/shared/estimating/grid-views/model": ["libs/shared/estimating/grid-views/model/src/index.ts"],
       "@hcworkspace/shared/estimating/industries/api": ["libs/shared/estimating/industries/api/src/index.ts"],
       "@hcworkspace/shared/estimating/industries/data-access": [
         "libs/shared/estimating/industries/data-access/src/index.ts"
@@ -799,6 +816,9 @@
       "@hcworkspace/shared/user-interface/mep-dialog": ["libs/shared/user-interface/mep-dialog/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-dynamic-form": [
         "libs/shared/user-interface/mep-dynamic-form/src/index.ts"
+      ],
+      "@hcworkspace/shared/user-interface/mep-editable-field": [
+        "libs/shared/user-interface/mep-editable-field/src/index.ts"
       ],
       "@hcworkspace/shared/user-interface/mep-grid": ["libs/shared/user-interface/mep-grid/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-infographic": ["libs/shared/user-interface/mep-infographic/src/index.ts"],
@@ -933,6 +953,9 @@
       ],
       "@hcworkspace/admin-assist-portal/distributor-integrations/feature": [
         "libs/admin-assist-portal/distributor-integrations/feature/src/index.ts"
+      ],
+      "@hcworkspace/admin-assist-portal/integrated-distributors/feature": [
+        "libs/admin-assist-portal/integrated-distributors/feature/src/index.ts"
       ],
       "@hcworkspace/admin-assist-portal/branch-search/feature": [
         "libs/admin-assist-portal/branch-search/feature/src/index.ts"

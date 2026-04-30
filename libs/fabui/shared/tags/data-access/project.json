@@ -1,0 +1,23 @@
+{
+  "name": "fabui-shared-tags-data-access",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/fabui/shared/tags/data-access/src",
+  "prefix": "fabui",
+  "projectType": "library",
+  "tags": ["domain:fabui", "type:data-access", "scope:fabui-shared-tags"],
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["libs/fabui/shared/tags/data-access/**/*.ts", "libs/fabui/shared/tags/data-access/**/*.html"]
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "libs/fabui/shared/tags/data-access/jest.config.ts"
+      },
+      "outputs": ["{workspaceRoot}/testreports/fabui-shared-tags-data-access"]
+    }
+  }
+}

@@ -5,7 +5,7 @@ import { ProjectDetails } from '../models/dto/project-details';
 import { FolderItems } from '../models/dto/folder-items';
 import { ProjectTypeDto } from '../models/dto/project-type';
 
-describe('Projects Selectors', () => {
+describe('projectsQuery', () => {
   const ERROR_MSG = 'No Error Available';
   const getProjectsId = it => it['id'];
 
@@ -38,87 +38,109 @@ describe('Projects Selectors', () => {
     };
   });
 
-  describe('Projects Selectors', () => {
-    it('getAllProjects() should return the list of Projects', () => {
+  describe('getAllProjects', () => {
+    it('should return the list of Projects', () => {
       const results = projectsQuery.getAllProjects(storeState);
       const selId = getProjectsId(results[1]);
 
       expect(results.length).toBe(3);
       expect(selId).toBe('PRODUCT-BBB');
     });
+  });
 
-    it('getSelectedProjects() should return the selected Entity', () => {
+  describe('getSelectedProject', () => {
+    it('should return the selected Entity', () => {
       const result = projectsQuery.getSelectedProject(storeState);
       const selId = getProjectsId(result);
 
       expect(selId).toBe('PRODUCT-BBB');
     });
+  });
 
-    it("getLoaded() should return the current 'loaded' status", () => {
+  describe('getLoaded', () => {
+    it("should return the current 'loaded' status", () => {
       const result = projectsQuery.getLoaded(storeState);
 
       expect(result).toBe(true);
     });
+  });
 
-    it("getError() should return the current 'error' storeState", () => {
+  describe('getError', () => {
+    it("should return the current 'error' storeState", () => {
       const result = projectsQuery.getError(storeState);
 
       expect(result).toBe(ERROR_MSG);
     });
+  });
 
-    it('getProjectUpdated() should return the updated Project', () => {
+  describe('getProjectUpdated', () => {
+    it('should return the updated Project', () => {
       const results = projectsQuery.getProjectUpdated(storeState);
       const selId = results.id;
 
       expect(results).toBeDefined();
       expect(selId).toBe('PRODUCT-AAA');
     });
+  });
 
-    it('getProjectUpdateError() should return the list of Projects', () => {
+  describe('getProjectUpdateError', () => {
+    it('should return the list of Projects', () => {
       const results = projectsQuery.getProjectUpdateError(storeState);
       const selId = results;
 
       expect(results).toBeDefined();
       expect(selId).toBe('error');
     });
+  });
 
-    it('getCreatedProject() should return the list of Projects', () => {
+  describe('getCreatedProject', () => {
+    it('should return the list of Projects', () => {
       const results = projectsQuery.getCreatedProject(storeState);
       const selId = results.id;
 
       expect(results).toBeDefined();
       expect(selId).toBe('PRODUCT-DDD');
     });
+  });
 
-    it('getProjectDetails() should return the list of Projects', () => {
+  describe('getProjectDetails', () => {
+    it('should return the list of Projects', () => {
       const results = projectsQuery.getProjectDetails(storeState);
       const selId = results.project.id;
 
       expect(results).toBeDefined();
       expect(selId).toBe('PRODUCT-DDD');
     });
+  });
 
-    it('getAllProjectTypes() should return the list of Projects', () => {
+  describe('getAllProjectTypes', () => {
+    it('should return the list of Projects', () => {
       const results = projectsQuery.getAllProjectTypes(storeState);
       const selId = results[0].id;
 
       expect(results.length).toBe(1);
       expect(selId).toBe('1');
     });
+  });
 
-    it('getCreateProjectError() should return the error message', () => {
+  describe('getCreateProjectError', () => {
+    it('should return the error message', () => {
       const results = projectsQuery.getCreateProjectError(storeState);
 
       expect(results.message).toBe('error');
     });
+  });
 
-    it('getProjectDetailsError() should return the error message', () => {
+  describe('getProjectDetailsError', () => {
+    it('should return the error message', () => {
       const results = projectsQuery.getProjectDetailsError(storeState);
 
       expect(results.message).toBe('error');
     });
+  });
 
-    it('getConnectLicenses() should return the list of licenses', () => {
+  describe('getConnectLicenses', () => {
+    it('should return the list of licenses', () => { // COVERAGE_ONLY
       const results = projectsQuery.getConnectLicenses(storeState);
       expect(results).toBeDefined();
     });

@@ -78,7 +78,8 @@ describe('SplitWindowTakeoffComponent', () => {
       takeoffStarted$: EMPTY,
       takeoffFinished$: takeoffFinishedSubject.asObservable(),
       takeoffError$: takeoffErrorSubject.asObservable(),
-      panelCommitted$: EMPTY,
+      linkedMeasureCommitRequested$: EMPTY,
+      takeoffContext$: EMPTY,
     });
     spyOnAllFunctions(coreTakeoffFacade);
 
@@ -266,7 +267,6 @@ describe('SplitWindowTakeoffComponent', () => {
         expect(splitWindowDrawingFacade.setIsWindowDrawingDisabled).toHaveBeenCalledWith(
           testCase.expectedWindowDrawingStatus
         );
-        expect(coreTakeoffFacade.setGraphicalTakeoff).toHaveBeenCalledWith(true);
       });
     });
 
@@ -382,49 +382,70 @@ describe('SplitWindowTakeoffComponent', () => {
     });
   });
 
-  describe('panelCommitted$', () => {
-    const panelCommittedSubject = new Subject<void>();
+  describe('linkedMeasureCommitRequested$', () => {
+    const linkedMeasureCommitRequestedSubject = new Subject<void>();
     const activeTakeoffSubject = new Subject<ActiveTakeoff>();
 
     beforeEach(() => {
-      coreTakeoffFacade.panelCommitted$ = panelCommittedSubject.asObservable();
+      coreTakeoffFacade.linkedMeasureCommitRequested$ = linkedMeasureCommitRequestedSubject.asObservable();
       coreTakeoffFacade.activeTakeoff$ = activeTakeoffSubject.asObservable();
     });
 
-    it('should call commitGraphicalTakeoff when takeoff is linked and in Add mode', () => {
+    it('should call commitGraphicalTakeoff when in Add mode', () => {
       component.ngOnInit();
       activeTakeoffSubject.next({ isLinked: true, mode: TakeoffMode.Add } as ActiveTakeoff);
-      panelCommittedSubject.next();
+      linkedMeasureCommitRequestedSubject.next();
 
       expect(splitWindowDrawingFacade.commitGraphicalTakeoff).toHaveBeenCalled();
-      expect(coreTakeoffFacade.commitTakeoff).not.toHaveBeenCalled();
     });
 
-    it('should call commitTakeoff when takeoff is not linked and in Add mode', () => {
-      component.ngOnInit();
-      activeTakeoffSubject.next({ isLinked: false, mode: TakeoffMode.Add } as ActiveTakeoff);
-      panelCommittedSubject.next();
-
-      expect(splitWindowDrawingFacade.commitGraphicalTakeoff).not.toHaveBeenCalled();
-      expect(coreTakeoffFacade.commitTakeoff).toHaveBeenCalled();
-    });
-
-    it('should call commitTakeoff when takeoff is linked but in Edit mode', () => {
+    it('should NOT call commitGraphicalTakeoff when in Edit mode', () => {
       component.ngOnInit();
       activeTakeoffSubject.next({ isLinked: true, mode: TakeoffMode.Edit } as ActiveTakeoff);
-      panelCommittedSubject.next();
+      linkedMeasureCommitRequestedSubject.next();
 
       expect(splitWindowDrawingFacade.commitGraphicalTakeoff).not.toHaveBeenCalled();
-      expect(coreTakeoffFacade.commitTakeoff).toHaveBeenCalled();
+    });
+  });
+
+  describe('takeoffContext$ constructor subscription', () => {
+    it('should gray out canvas when isTwoStageCommit and isLinkedMeasureCommitted is true', () => {
+      const takeoffContextSubject = new Subject<{ isTwoStageCommit: boolean; isLinkedMeasureCommitted: boolean }>();
+      coreTakeoffFacade.takeoffContext$ = takeoffContextSubject.asObservable();
+
+      const localFixture = TestBed.createComponent(SplitWindowTakeoffComponent);
+      localFixture.detectChanges();
+
+      takeoffContextSubject.next({ isTwoStageCommit: true, isLinkedMeasureCommitted: true });
+
+      expect(splitWindowDrawingFacade.setIsWindowDrawingDisabled).toHaveBeenCalledWith(true);
     });
 
-    it('should call commitTakeoff when takeoff is not linked and in Edit mode', () => {
-      component.ngOnInit();
-      activeTakeoffSubject.next({ isLinked: false, mode: TakeoffMode.Edit } as ActiveTakeoff);
-      panelCommittedSubject.next();
+    it('should un-gray canvas when isTwoStageCommit and isLinkedMeasureCommitted is false', () => {
+      const takeoffContextSubject = new Subject<{ isTwoStageCommit: boolean; isLinkedMeasureCommitted: boolean }>();
+      coreTakeoffFacade.takeoffContext$ = takeoffContextSubject.asObservable();
 
-      expect(splitWindowDrawingFacade.commitGraphicalTakeoff).not.toHaveBeenCalled();
-      expect(coreTakeoffFacade.commitTakeoff).toHaveBeenCalled();
+      const localFixture = TestBed.createComponent(SplitWindowTakeoffComponent);
+      localFixture.detectChanges();
+
+      takeoffContextSubject.next({ isTwoStageCommit: true, isLinkedMeasureCommitted: false });
+
+      expect(splitWindowDrawingFacade.setIsWindowDrawingDisabled).toHaveBeenCalledWith(false);
+    });
+
+    it('should not call setIsWindowDrawingDisabled when isTwoStageCommit is false', () => {
+      const takeoffContextSubject = new Subject<{ isTwoStageCommit: boolean; isLinkedMeasureCommitted: boolean }>();
+      coreTakeoffFacade.takeoffContext$ = takeoffContextSubject.asObservable();
+
+      // Reset the spy call count
+      (splitWindowDrawingFacade.setIsWindowDrawingDisabled as jest.Mock).mockClear();
+
+      const localFixture = TestBed.createComponent(SplitWindowTakeoffComponent);
+      localFixture.detectChanges();
+
+      takeoffContextSubject.next({ isTwoStageCommit: false, isLinkedMeasureCommitted: true });
+
+      expect(splitWindowDrawingFacade.setIsWindowDrawingDisabled).not.toHaveBeenCalled();
     });
   });
 

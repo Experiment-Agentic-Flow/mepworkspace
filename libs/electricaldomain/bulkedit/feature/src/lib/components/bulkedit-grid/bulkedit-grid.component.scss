@@ -4,10 +4,13 @@
 	overflow-x: hidden;
 	overflow-y: visible;
 	max-width: 100%;
+  width: 100%;
+  align-self: flex-start;
+  border-radius: 5px;
+
 
 	::ng-deep .dx-datagrid {
 		$sort-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 18 18' fill='none'%3E%3Cpath d='M5.24995 12.75V2.25C5.24995 1.8375 4.91245 1.5 4.49995 1.5C4.08745 1.5 3.74995 1.8375 3.74995 2.25V12.75H2.27995C1.96495 12.75 1.79245 13.11 1.98745 13.3575L4.20745 16.1325C4.35745 16.32 4.64245 16.32 4.79245 16.1325L7.01245 13.3575C7.20745 13.11 7.03495 12.75 6.71995 12.75H5.24995ZM9.74995 9.75H12.7499C13.1624 9.75 13.4999 9.4125 13.4999 9C13.4999 8.5875 13.1624 8.25 12.7499 8.25H9.74995C9.33745 8.25 8.99995 8.5875 8.99995 9C8.99995 9.4125 9.33745 9.75 9.74995 9.75ZM8.99995 2.97C8.99995 3.3825 9.33745 3.72 9.74995 3.72H15.7499C16.1624 3.72 16.4999 3.3825 16.4999 2.97C16.4999 2.5575 16.1624 2.22 15.7499 2.22H9.74995C9.33745 2.22 8.99995 2.5575 8.99995 2.97ZM9.74995 6.75H14.2499C14.6624 6.75 14.9999 6.4125 14.9999 6C14.9999 5.5875 14.6624 5.25 14.2499 5.25H9.74995C9.33745 5.25 8.99995 5.5875 8.99995 6C8.99995 6.4125 9.33745 6.75 9.74995 6.75ZM9.74995 12.75H11.2499C11.6624 12.75 11.9999 12.4125 11.9999 12C11.9999 11.5875 11.6624 11.25 11.2499 11.25H9.74995C9.33745 11.25 8.99995 11.5875 8.99995 12C8.99995 12.4125 9.33745 12.75 9.74995 12.75Z' fill='%236A6E79'/%3E%3C/svg%3E");
-
 		.dx-datagrid-table,
 		.dx-datagrid-table .dx-row {
 			width: 100%;
@@ -41,38 +44,52 @@
 
 		.dx-header-row .dx-datagrid-action {
 			display: flex;
-			height: 32px;
-			padding: 0 16px;
+			height: 24px;
+			padding: 0 12px;
 			justify-content: space-between;
 			align-items: center;
 			flex-shrink: 0;
 			box-sizing: border-box;
 			width: 100%;
+			pointer-events: auto;
+      overflow: hidden;
+      min-width: 0;
 		}
 
 		.dx-header-row > td:not(.dx-command-select):not(.dx-datagrid-group-space) .dx-datagrid-action {
-			padding-right: 40px;
+			padding-right: 8px;
 		}
 
 		.dx-header-row .dx-datagrid-text-content {
-			display: flex;
-			align-items: center;
-			height: 100%;
-			margin: 0;
-			overflow: hidden;
-			text-overflow: ellipsis;
-			white-space: nowrap;
-		}
+      display: flex;
+      align-items: center;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: normal; // Allow header text to wrap to multiple lines if necessary
+      min-width: 0;
+      flex: 1;
+      padding-right: 20px;
+    }
 
 		.dx-header-row .dx-column-indicators {
 			display: inline-flex;
 			align-items: center;
 			margin: 0;
 			padding: 0;
+      flex-shrink: 0;
 		}
 
 		.dx-header-row > td:not(.dx-command-select):not(.dx-datagrid-group-space) .dx-column-indicators {
-			display: none !important;
+			display: inline-flex !important;
+			position: absolute;
+			right: 16px;
+			top: 50%;
+			transform: translateY(-50%);
+			gap: 8px;
+			pointer-events: auto;
+			z-index: 2;
 		}
 
 		.dx-header-row > td:not(.dx-command-select):not(.dx-datagrid-group-space)::after {
@@ -89,6 +106,14 @@
 			background-position: center;
 			background-size: contain;
 			background-image: $sort-icon;
+			pointer-events: none;
+		}
+
+		.dx-header-row .dx-column-indicators .dx-header-filter {
+			opacity: 0;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
 			pointer-events: none;
 		}
 
@@ -117,33 +142,19 @@
 		.dx-sort-up::after {
 			transform: none;
 		}
-
-		.dx-header-row .dx-datagrid-text-content {
-			display: flex;
-			align-items: center;
-			height: 100%;
-			margin: 0;
-		}
-
-		.dx-header-row .dx-column-indicators {
-			display: inline-flex;
-			align-items: center;
-			margin: 0;
-			padding: 0;
-		}
-
-		.dx-datagrid-content .dx-data-row > td {
-			color: var(--Neutral-Gray-8, #464B52);
-			font-family: 'Open Sans', sans-serif;
-			font-size: 14px;
-			font-style: normal;
-			font-weight: 400;
-			line-height: 21px;
-			letter-spacing: 0.021px;
-			overflow: hidden;
-			text-overflow: ellipsis;
-			white-space: nowrap;
-		}
+    
+    .dx-datagrid-content .dx-data-row > td {
+      color: var(--Neutral-Gray-8, #464B52);
+      font-family: 'Open Sans', sans-serif;
+      font-size: 14px;
+      font-style: normal;
+      font-weight: 400;
+      line-height: 21px;
+      letter-spacing: 0.021px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
 
 		.dx-header-row > td {
 			border: 1px solid #B7B9C3;
@@ -155,10 +166,59 @@
 
 		.dx-datagrid-filter-row > td {
 			border: 1px solid #B7B9C3;
+      position: relative;
+      font-size: 12px;
+      line-height: 18px;
 		}
 
 		.dx-datagrid-filter-row > td:nth-child(n + 3) {
 			background: #F1F5F9;
+		}
+
+    .dx-datagrid-filter-row .bulkedit-filter-header-btn {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      cursor: pointer;
+      z-index: 3;
+      color: #B7B9C3;
+      transition: color 0.2s ease;
+      font-size: 0;
+
+      &::before {
+        content: none !important;
+      }
+
+      &::after {
+        content: '';
+        display: inline-block;
+        width: 16px;
+        height: 16px;
+        background-color: currentColor;
+        //mask-image is used instead of background-image to allow colour changes with currentColor, enabling hover and active effect with only one file
+        -webkit-mask-image: url('../../assets/images/filter-list.svg');
+        mask-image: url('../../assets/images/filter-list.svg');
+        -webkit-mask-repeat: no-repeat;
+        mask-repeat: no-repeat;
+        -webkit-mask-position: center;
+        mask-position: center;
+        -webkit-mask-size: contain;
+        mask-size: contain;
+        vertical-align: middle;
+      }
+
+      &:hover {
+        color: #464B52;
+      }
+
+      &.filter-active {
+        color: #464B52;
+      }
+    }
+    
+		.dx-datagrid-filter-row .dx-editor-cell .dx-texteditor {
+			padding-right: 24px;
 		}
 
 		.dx-datagrid-content .dx-data-row > td {
@@ -190,5 +250,35 @@
 			border-top: 1px solid #B7B9C3;
 			border-bottom: 1px solid #B7B9C3;
 		}
+
+    // Shared utility class forcolumn groups
+    .group-column-header {
+      // Targets the pseudo-element used by the global grid styles to inject sort icons.
+      // We use &::after to specifically hide the SVG icon injected by the base grid rules.
+      &::after {
+        content: none !important;
+      }
+  
+      .dx-datagrid-text-content {
+        justify-content: center !important;
+      }
+      
+      padding: 12px 20px !important; 
+    }
+
+    .dx-header-row > td.narrow-column-header {
+      font-size: 0.67em;
+      font-weight: bold;
+      line-height: 1.2em; // overrides the parent's fixed line-height which would be too tall for the smaller font
+      vertical-align: middle; // vertical centering
+    }
+    
+    .dx-header-row > td.narrow-column-header .dx-datagrid-text-content {
+      white-space: normal; // allow wrapping
+      display: -webkit-box; // required for -webkit-line-clamp to work
+      -webkit-box-orient: vertical; // required for -webkit-line-clamp to work
+      -webkit-line-clamp: 2; // 2-line limit + ellipsis
+      max-height: 2.4em; // 2 lines at 1.2em line-height
+    }
 	}
 }

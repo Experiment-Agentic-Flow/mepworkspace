@@ -23,8 +23,8 @@ export class EstimateWbsItemRowComponent implements OnInit {
     }
   }
 
-  @Output() wbsItemClicked = new EventEmitter<BrowserListWbsItem>(); 
-  @Output() wbsItemDoubleClicked = new EventEmitter<BrowserListWbsItem>(); 
+  @Output() wbsItemClicked = new EventEmitter<BrowserListWbsItem>();
+  @Output() wbsItemDoubleClicked = new EventEmitter<BrowserListWbsItem>();
 
   constructor() { }
 
@@ -67,10 +67,9 @@ export class EstimateWbsItemRowComponent implements OnInit {
   }
 
   getRowBackroundColor() {
-    if(this.wbs && this.wbs.isSelected) {
+    if (this.wbs && this.wbs.isSelected) {
       return '#BCD5E7';
-    }
-    else if(this.focused || this.hovered) {
+    } else if (this.focused || this.hovered) {
       return '#CFE1EE';
     }
   }

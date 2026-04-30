@@ -104,6 +104,7 @@ import {
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { Store } from '@ngrx/store';
 import { MockComponent, MockDirective, MockModule, MockService } from 'ng-mocks';
@@ -118,6 +119,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   let annotationsFacade: AnnotationsFacade;
   let authenticateApi: AuthenticateApi;
   let autocountApi: AutocountApi;
+  let featureFlagsApi: FeatureFlagsApi;
   let canvasManager: CanvasManager;
   let drawingsApi: DrawingsApi;
   let estimatesApi: EstimatesApi;
@@ -134,6 +136,10 @@ describe('MainGraphicalTakeoffComponent', () => {
   let toastService: MepToastService;
 
   beforeEach(() => {
+    featureFlagsApi = MockService(FeatureFlagsApi, {
+      getFlagStatus: jest.fn().mockReturnValue(signal(true)),
+    });
+
     sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
       get takeoffEditingDisabled() {
         return signal(false);
@@ -392,6 +398,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       openStyleSelector: { description: 'openStyleSelector' } as KeyboardShortcutData,
       toggleAddersAndElevations: { description: 'toggleAddersAndElevations' } as KeyboardShortcutData,
       manualRenameDrawing: { description: 'manualRenameDrawing' } as KeyboardShortcutData,
+      toggleSearchText: { description: 'toggleSearchText' } as KeyboardShortcutData,
     });
     jest
       .spyOn(keyboardShortcutConfig, 'combineKeyboardShortcuts')
@@ -492,6 +499,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         { provide: Store, useValue: { select: () => EMPTY, dispatch: () => {}, pipe: () => {} } },
         { provide: StylesFacade, useValue: stylesFacade },
         { provide: SymbolPointsApi, useValue: symbolPointsApi },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         provideZoneChangeDetection(),
       ],
     }).compileComponents();
@@ -1501,101 +1509,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       createComponent().ngOnDestroy();
 
       expect(sharedGraphicalTakeoffApi.closeRightCanvasPanel).toHaveBeenCalledWith();
-    });
-
-    it('should disconnect searchTextResizeObserver when component is destroyed', () => {
-      createComponent();
-      const mockDisconnect = jest.fn();
-      (component as any).searchTextResizeObserver = { disconnect: mockDisconnect };
-
-      component.ngOnDestroy();
-
-      expect(mockDisconnect).toHaveBeenCalled();
-    });
-
-    it('should not throw when searchTextResizeObserver is null on destroy', () => {
-      createComponent();
-      (component as any).searchTextResizeObserver = null;
-
-      expect(() => component.ngOnDestroy()).not.toThrow();
-    });
-  });
-
-  describe('searchTextPopupLeft', () => {
-    it('should start with a value of 0', () => {
-      createComponent();
-
-      expect(component.searchTextPopupLeft()).toBe(0);
-    });
-  });
-
-  describe('ngAfterViewInit - ResizeObserver', () => {
-    let mockResizeObserver: { observe: jest.Mock; disconnect: jest.Mock; callback: ResizeObserverCallback };
-    let originalResizeObserver: typeof globalThis.ResizeObserver;
-
-    beforeEach(() => {
-      originalResizeObserver = globalThis.ResizeObserver;
-      mockResizeObserver = { observe: jest.fn(), disconnect: jest.fn(), callback: null };
-      globalThis.ResizeObserver = jest.fn().mockImplementation((cb: ResizeObserverCallback) => {
-        mockResizeObserver.callback = cb;
-        return mockResizeObserver;
-      }) as any;
-    });
-
-    afterEach(() => {
-      globalThis.ResizeObserver = originalResizeObserver;
-    });
-
-    it('should set up a ResizeObserver when the canvas layout element is found', () => {
-      const mockCanvasEl = document.createElement('div');
-
-      fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
-      component = fixture.componentInstance;
-      jest.spyOn(fixture.nativeElement, 'querySelector').mockReturnValue(mockCanvasEl);
-      fixture.detectChanges();
-
-      expect(globalThis.ResizeObserver).toHaveBeenCalled();
-      expect(mockResizeObserver.observe).toHaveBeenCalledWith(mockCanvasEl);
-    });
-
-    it('should not set up a ResizeObserver when canvas layout element is not found', () => {
-      fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
-      component = fixture.componentInstance;
-      jest.spyOn(fixture.nativeElement, 'querySelector').mockReturnValue(null);
-      fixture.detectChanges();
-
-      expect(mockResizeObserver.observe).not.toHaveBeenCalled();
-    });
-
-    it('should update searchTextPopupLeft based on toolbar button position minus canvas left offset', () => {
-      const mockCanvasEl = document.createElement('div');
-      jest.spyOn(mockCanvasEl, 'getBoundingClientRect').mockReturnValue({ left: 50 } as DOMRect);
-
-      fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
-      component = fixture.componentInstance;
-      jest.spyOn(fixture.nativeElement, 'querySelector').mockReturnValue(mockCanvasEl);
-      fixture.detectChanges();
-
-      jest.spyOn(component.mainToolbar, 'getSearchTextButtonRect').mockReturnValue({ left: 200 } as DOMRect);
-
-      mockResizeObserver.callback([], null);
-
-      expect(component.searchTextPopupLeft()).toBe(150); // 200 - 50
-    });
-
-    it('should not update searchTextPopupLeft when toolbar returns no button rect', () => {
-      const mockCanvasEl = document.createElement('div');
-
-      fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
-      component = fixture.componentInstance;
-      jest.spyOn(fixture.nativeElement, 'querySelector').mockReturnValue(mockCanvasEl);
-      fixture.detectChanges();
-
-      jest.spyOn(component.mainToolbar, 'getSearchTextButtonRect').mockReturnValue(null);
-
-      mockResizeObserver.callback([], null);
-
-      expect(component.searchTextPopupLeft()).toBe(0);
     });
   });
 

@@ -184,6 +184,10 @@
     "hidePointText": "Punttekst verbergen",
     "searchText": "Tekst zoeken",
     "close": "Sluiten",
+    "previousResult": "Vorige resultaat",
+    "nextResult": "Volgende resultaat",
+    "searchAllDrawings": "Zoek alle tekeningen",
+    "of": "van",
     "toast": {
       "warning": {
         "mustBeSameType": "Het samenvoegen kan niet worden voltooid. Selecteer hetzelfde annotatietype om het samenvoegen te voltooien.",
@@ -200,9 +204,13 @@
     "removeAndClear": "Verwijder het selectiegebied en verwijder de bijbehorende resultaten"
   },
   "endPoint": {
-    "endPointName": "Eindpuntnaam",
+    "dialogTitle": "Eindpunt",
+    "endpointNameLabel": "Eindpuntnaam",
     "namePlaceholder": "Eindpuntnaam invoeren",
     "nameRequired": "Eindpuntnaam is vereist",
+    "includeAdder": "Default absolute hoogte toevoegen",
+    "includeAdderTooltip": "Voegt een standaard absolute hoogte toe aan alle lengtes die met dit eindpunt zijn verbonden.",
+    "addAdder": "Absolute hoogte toevoegen",
     "cancelButton": "Annuleren",
     "confirmButton": "Bevestigen"
   },

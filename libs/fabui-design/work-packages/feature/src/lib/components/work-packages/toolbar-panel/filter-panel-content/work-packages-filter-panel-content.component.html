@@ -215,6 +215,26 @@
       </fabui-filter-date-section>
     }
 
+    <!-- VDC Due Date Range Section -->
+    <fabui-filter-date-section
+      title="VDC Due Date"
+      [dateFrom]="vdcDueDateFrom()"
+      [dateTo]="vdcDueDateTo()"
+      (dateChanged)="onVdcDueDateChanged($event)"
+      (clearDate)="onClearVdcDueDate()"
+    >
+    </fabui-filter-date-section>
+
+    <!-- Fabrication Start Date Range Section -->
+    <fabui-filter-date-section
+      title="Fabrication Start"
+      [dateFrom]="fabStartDateFrom()"
+      [dateTo]="fabStartDateTo()"
+      (dateChanged)="onFabStartDateChanged($event)"
+      (clearDate)="onClearFabStartDate()"
+    >
+    </fabui-filter-date-section>
+
     <!-- Materials Filter -->
     @if (materialSection(); as material) {
       <fabui-filter-section
@@ -241,6 +261,81 @@
         (selectionChanged)="onFilterChange({ sectionId: 'tags', value: $event.value, selected: $event.selected })"
         (selectAll)="onSelectAll({ sectionId: 'tags', selectAll: true })"
         (deselectAll)="onSelectAll({ sectionId: 'tags', selectAll: false })"
+      >
+      </fabui-filter-section>
+    }
+
+    <!-- Project Type Filter -->
+    @if (projectTypeSection(); as projectType) {
+      <fabui-filter-section
+        [title]="projectType.title"
+        [options]="projectType.options"
+        [selectedValues]="projectType.selectedValues"
+        [showSearch]="projectType.showSearch ?? projectType.options.length > 8"
+        [expanded]="projectType.expanded ?? false"
+        (selectionChanged)="onFilterChange({ sectionId: 'projectType', value: $event.value, selected: $event.selected })"
+        (selectAll)="onSelectAll({ sectionId: 'projectType', selectAll: true })"
+        (deselectAll)="onSelectAll({ sectionId: 'projectType', selectAll: false })"
+      >
+      </fabui-filter-section>
+    }
+
+    <!-- General Contractor Filter -->
+    @if (generalContractorSection(); as gc) {
+      <fabui-filter-section
+        [title]="gc.title"
+        [options]="gc.options"
+        [selectedValues]="gc.selectedValues"
+        [showSearch]="gc.showSearch ?? gc.options.length > 8"
+        [expanded]="gc.expanded ?? false"
+        (selectionChanged)="onFilterChange({ sectionId: 'generalContractor', value: $event.value, selected: $event.selected })"
+        (selectAll)="onSelectAll({ sectionId: 'generalContractor', selectAll: true })"
+        (deselectAll)="onSelectAll({ sectionId: 'generalContractor', selectAll: false })"
+      >
+      </fabui-filter-section>
+    }
+
+    <!-- Project Manager Filter -->
+    @if (projectManagerSection(); as pm) {
+      <fabui-filter-section
+        [title]="pm.title"
+        [options]="pm.options"
+        [selectedValues]="pm.selectedValues"
+        [showSearch]="pm.showSearch ?? pm.options.length > 8"
+        [expanded]="pm.expanded ?? false"
+        (selectionChanged)="onFilterChange({ sectionId: 'projectManager', value: $event.value, selected: $event.selected })"
+        (selectAll)="onSelectAll({ sectionId: 'projectManager', selectAll: true })"
+        (deselectAll)="onSelectAll({ sectionId: 'projectManager', selectAll: false })"
+      >
+      </fabui-filter-section>
+    }
+
+    <!-- Shop Foreman Filter -->
+    @if (foremanSection(); as foreman) {
+      <fabui-filter-section
+        [title]="foreman.title"
+        [options]="foreman.options"
+        [selectedValues]="foreman.selectedValues"
+        [showSearch]="foreman.showSearch ?? foreman.options.length > 8"
+        [expanded]="foreman.expanded ?? false"
+        (selectionChanged)="onFilterChange({ sectionId: 'foreman', value: $event.value, selected: $event.selected })"
+        (selectAll)="onSelectAll({ sectionId: 'foreman', selectAll: true })"
+        (deselectAll)="onSelectAll({ sectionId: 'foreman', selectAll: false })"
+      >
+      </fabui-filter-section>
+    }
+
+    <!-- Site Superintendent Filter -->
+    @if (superintendentSection(); as superintendent) {
+      <fabui-filter-section
+        [title]="superintendent.title"
+        [options]="superintendent.options"
+        [selectedValues]="superintendent.selectedValues"
+        [showSearch]="superintendent.showSearch ?? superintendent.options.length > 8"
+        [expanded]="superintendent.expanded ?? false"
+        (selectionChanged)="onFilterChange({ sectionId: 'superintendent', value: $event.value, selected: $event.selected })"
+        (selectAll)="onSelectAll({ sectionId: 'superintendent', selectAll: true })"
+        (deselectAll)="onSelectAll({ sectionId: 'superintendent', selectAll: false })"
       >
       </fabui-filter-section>
     }

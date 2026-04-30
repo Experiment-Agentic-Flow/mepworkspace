@@ -8,6 +8,9 @@ import {
   Manufacturer,
   UploadFileStatus,
   TargetField,
+  FileMapping,
+  FileCalculation,
+  GetComparisonResultsResponse,
 } from '@hcworkspace/building-materials/file-processing/model';
 
 export const FILE_PROCESSING_FEATURE_KEY = 'fileProcessing';
@@ -22,7 +25,12 @@ export interface FileProcessingState extends EntityState<FileProcessingEntity> {
   manufacturers: Manufacturer[];
   fileProcessingJobs: FileJob[] | null;
   fileProcessingJob: FileJob | null;
-  mappingTargetFields: TargetField[];
+  targetFields: TargetField[];
+  requiredTargetFields: TargetField[];
+  fileMapping: FileMapping | null;
+  originalFileMapping: FileMapping | null;
+  calculations: FileCalculation[] | null;
+  comparisonResults: GetComparisonResultsResponse | null;
 }
 
 export interface FileProcessingPartialState {
@@ -39,7 +47,12 @@ export const initialFileProcessingState: FileProcessingState = fileProcessingAda
   manufacturers: [],
   fileProcessingJobs: null,
   fileProcessingJob: null,
-  mappingTargetFields: [],
+  targetFields: [],
+  requiredTargetFields: [],
+  fileMapping: null,
+  originalFileMapping: null,
+  calculations: null,
+  comparisonResults: null,
 });
 
 const reducer = createReducer(
@@ -115,14 +128,107 @@ const reducer = createReducer(
     error,
   })),
 
-  on(FileProcessingActions.getMappingTargetFields, (state) => ({
+  on(FileProcessingActions.getTargetFieldsSuccess, (state, { targetFields }) => ({
+    ...state,
+    targetFields,
+    requiredTargetFields: targetFields.filter((f) => f.required),
+  })),
+  on(FileProcessingActions.getTargetFieldsFailure, (state, { error }) => ({
+    ...state,
+    error,
+  })),
+
+  on(FileProcessingActions.getFileMappingSuccess, (state, { fileMapping }) => ({
+    ...state,
+    fileMapping,
+    originalFileMapping: fileMapping,
+  })),
+  on(FileProcessingActions.getFileMappingFailure, (state, { error }) => ({
+    ...state,
+    fileMapping: null,
+    originalFileMapping: null,
+    error,
+  })),
+
+  on(FileProcessingActions.saveFileMappingSuccess, (state, { fileMapping }) => ({
+    ...state,
+    fileMapping,
+    originalFileMapping: fileMapping,
+  })),
+  on(FileProcessingActions.saveFileMappingFailure, (state, { error }) => ({ ...state, error })),
+
+  on(FileProcessingActions.clearFileMapping, (state) => ({
+    ...state,
+    fileMapping: null,
+    originalFileMapping: null,
+  })),
+  on(FileProcessingActions.updateMappingRow, (state, { index, changes }) => ({
+    ...state,
+    fileMapping: state.fileMapping
+      ? {
+          ...state.fileMapping,
+          mappings: state.fileMapping.mappings.map((row, i) => (i === index ? { ...row, ...changes } : row)),
+        }
+      : null,
+  })),
+  on(FileProcessingActions.getCalculations, (state) => ({
     ...state,
   })),
-  on(FileProcessingActions.getMappingTargetFieldsSuccess, (state, { targetFields }) => ({
+  on(FileProcessingActions.getCalculationsSuccess, (state, { calculations }) => ({
     ...state,
-    mappingTargetFields: targetFields,
+    calculations,
   })),
-  on(FileProcessingActions.getMappingTargetFieldsFailure, (state, { error }) => ({
+  on(FileProcessingActions.getCalculationsFailure, (state, { error }) => ({
+    ...state,
+    calculations: null,
+    error,
+  })),
+  on(FileProcessingActions.confirmCalculations, (state) => ({
+    ...state,
+  })),
+  on(FileProcessingActions.confirmCalculationsSuccess, (state) => ({
+    ...state,
+  })),
+  on(FileProcessingActions.confirmCalculationsFailure, (state, { error }) => ({
+    ...state,
+    error,
+  })),
+  on(FileProcessingActions.getComparisonResultsSuccess, (state, { results }) => ({
+    ...state,
+    comparisonResults: results,
+  })),
+  on(FileProcessingActions.getComparisonResultsFailure, (state, { error }) => ({
+    ...state,
+    comparisonResults: null,
+    error,
+  })),
+  on(FileProcessingActions.confirmTransformation, (state) => ({
+    ...state,
+  })),
+  on(FileProcessingActions.confirmTransformationSuccess, (state) => ({
+    ...state,
+  })),
+  on(FileProcessingActions.confirmTransformationFailure, (state, { error }) => ({
+    ...state,
+    error,
+  })),
+  on(FileProcessingActions.confirmComparison, (state) => ({
+    ...state,
+  })),
+  on(FileProcessingActions.confirmComparisonSuccess, (state) => ({
+    ...state,
+  })),
+  on(FileProcessingActions.confirmComparisonFailure, (state, { error }) => ({
+    ...state,
+    error,
+  })),
+  on(FileProcessingActions.downloadTransformationErrorReport, (state) => ({
+    ...state,
+  })),
+  on(FileProcessingActions.downloadTransformationErrorReportSuccess, (state) => ({
+    ...state,
+  })),
+  on(FileProcessingActions.downloadTransformationErrorReportFailure, (state, { error }) => ({
     ...state,
     error,
   }))

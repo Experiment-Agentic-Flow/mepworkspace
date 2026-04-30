@@ -32,6 +32,13 @@
   & .dx-row.dx-data-row:first-child {
     border-top: 0px;
   }
+  & tr[data-auto-linked='true'] > td,
+  & tr[data-auto-linked='true'] > td div.dx-template-wrapper {
+    background-color: #EDEAFF;
+  }
+  & tr[data-auto-linked='true'] > td {
+    border-bottom: 1px solid #7C3AED;
+  }
 }
 
 #version-drawings-linked-grid-container {

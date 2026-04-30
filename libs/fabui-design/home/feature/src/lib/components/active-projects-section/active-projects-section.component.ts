@@ -3,6 +3,7 @@ import { CommonModule, DatePipe } from '@angular/common';
 import { Router } from '@angular/router';
 import { ModusWcIcon, ModusWcBadge, ModusWcButton } from '@hcworkspace/fabui-design/ui-components';
 import { DashboardProject } from '@hcworkspace/fabui-design/home/data-access';
+import { getTextColor } from '@hcworkspace/fabui-design/shared/util';
 
 @Component({
   selector: 'fabui-active-projects-section',
@@ -15,6 +16,7 @@ import { DashboardProject } from '@hcworkspace/fabui-design/home/data-access';
 export class ActiveProjectsSectionComponent {
   projects = input.required<DashboardProject[]>();
   totalCount = input(0);
+  getTextColor = getTextColor;
 
   private router = inject(Router);
 
@@ -24,9 +26,5 @@ export class ActiveProjectsSectionComponent {
 
   navigateToProject(project: DashboardProject): void {
     this.router.navigate(['/projects', project.slug]);
-  }
-
-  navigateToCreateProject(): void {
-    this.router.navigate(['/projects/create']);
   }
 }

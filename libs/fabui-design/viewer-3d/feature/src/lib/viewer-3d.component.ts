@@ -10,23 +10,26 @@ import {
   OnInit,
   OnDestroy,
   inject,
-  Signal,
   DestroyRef,
   input,
   HostListener,
+  effect,
+  untracked,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { firstValueFrom } from 'rxjs';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ModelPanelComponent } from './components/model-panel/model-panel.component';
 import { ModusWcButtonComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
 import { FabViewerIframeComponent } from './components/fab-viewer-iframe/fab-viewer-iframe.component';
 import { ElementSuggestionOverlayComponent } from './components/element-suggestion-overlay/element-suggestion-overlay.component';
+import { ViewerShortcutsOverlayComponent } from './components/viewer-shortcuts-overlay/viewer-shortcuts-overlay.component';
+import { AssemblyTagsOverlayComponent } from './components/overlays/assembly-tags-overlay/assembly-tags-overlay.component';
+import { AssemblyBoundingBoxOverlayComponent } from './components/overlays/assembly-bounding-box-overlay/assembly-bounding-box-overlay.component';
 import { ColorByMode } from './components/model-panel/appearance-tab/appearance.models';
 import { PanelPosition, MOBILE_BREAKPOINT } from '@hcworkspace/fabui-design/shared/feature';
-import { FEATURE_FLAGS, STORAGE_KEYS } from '@hcworkspace/fabui-design/shared/util';
+import { STORAGE_KEYS } from '@hcworkspace/fabui-design/shared/util';
 import {
   FabUi3DViewerService,
   AssemblyFacade,
@@ -40,6 +43,9 @@ import {
   WpCreationContextService,
   WpCreationContext,
   DashboardModelContextService,
+  NavigationOriginService,
+  BomViewerBridgeService,
+  ModelClassificationService,
 } from '@hcworkspace/fabui-design/shared/data-access';
 import {
   ViewerThemeService,
@@ -47,6 +53,7 @@ import {
   ViewerModelLoadingService,
   ViewerFocusNavigationService,
 } from './services';
+import { AssemblyBboxSceneService } from './services/assembly-bbox-scene.service';
 import {
   ErrorLike,
   TcFabViewerElement,
@@ -55,6 +62,7 @@ import {
   ViewerModelLike,
 } from './viewer-3d.types';
 import { setViewerModelVisibility } from './viewer-3d-model-visibility.utils';
+import { BomDataService } from './components/bom-panel/bom-data.service';
 import { ProjectsFacade, ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
 import { Store } from '@ngrx/store';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -70,6 +78,9 @@ import { FSObject } from 'trimble-connect-sdk';
     ModusWcButtonComponent,
     ModusWcIconComponent,
     ElementSuggestionOverlayComponent,
+    ViewerShortcutsOverlayComponent,
+    AssemblyTagsOverlayComponent,
+    AssemblyBoundingBoxOverlayComponent,
   ],
   // CUSTOM_ELEMENTS_SCHEMA required: <tc-fab-viewer-3d> is a native web component with no Angular wrapper
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -78,7 +89,6 @@ import { FSObject } from 'trimble-connect-sdk';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
-  private featureFlagsApi = inject(FeatureFlagsApi);
   private fabUi3DViewerService = inject(FabUi3DViewerService);
   private modelCache = inject(ModelCacheService);
   private assemblyFacade = inject(AssemblyFacade);
@@ -90,6 +100,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   private route = inject(ActivatedRoute);
   private wpCreationContext = inject(WpCreationContextService);
   private dashboardModelContext = inject(DashboardModelContextService);
+  private navigationOrigin = inject(NavigationOriginService);
   private router = inject(Router);
   private projectsFacade = inject(ProjectsFacade);
   private ngrxStore = inject(Store);
@@ -98,12 +109,21 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   private viewerKeyboard = inject(ViewerKeyboardService);
   private modelLoading = inject(ViewerModelLoadingService);
   private focusNav = inject(ViewerFocusNavigationService);
+  // Instantiating this service here ensures its effect() runs while the viewer is alive
+  private _assemblyBboxScene = inject(AssemblyBboxSceneService);
+  private bomDataPrefetch = inject(BomDataService);
+  private bomViewerBridge = inject(BomViewerBridgeService);
+  private modelClassification = inject(ModelClassificationService);
 
   /** When true, renders only the 3D canvas without model panel, breadcrumb, or empty state chrome. */
   embedded = input<boolean>(false);
 
-  // Feature flag for 3D viewer
-  show3DViewer!: Signal<boolean>;
+  /**
+   * Set by {@link FocusComponent} when this viewer hosts the Assembly/WP Focus experience.
+   * Prefer this over URL query params so nested viewers do not miss `focusContext` on `ActivatedRoute`.
+   */
+  focusPage = input<boolean>(false);
+
   @ViewChild('viewer', { read: ElementRef }) viewerElement?: ElementRef;
   @ViewChild('viewerMainArea', { read: ElementRef }) viewerMainAreaRef?: ElementRef<HTMLElement>;
   @ViewChild(ModelPanelComponent) modelPanel?: ModelPanelComponent;
@@ -169,6 +189,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   // Track selection chain order for grow selection feature
   // This preserves the order in which elements were added via Tab/Shift+Tab keys
   private selectionChain: string[] = [];
+  private growthStack: Array<{ direction: 'forward' | 'backward'; elements: string[] }> = [];
 
   // Stable reference to the last non-empty selection.
   private lastNonEmptySelection: string[] = [];
@@ -176,6 +197,21 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   // "Create + Add 3D" deferred context — set on navigation, consumed after
   // assemblies are loaded through the normal model-load lifecycle.
   private pendingWpContext: WpCreationContext | null = null;
+
+  /**
+   * True only during {@link initFromDashboardModelContext} when context requests skipping post-load fit.
+   * Avoids relying on `ActivatedRoute.snapshot` (can lag behind the dashboard navigation URL).
+   */
+  private pendingDashboardSkipPostLoadFit = false;
+
+  /** Prefer `Router.url` over `ActivatedRoute.snapshot` so first paint matches the browser URL (tc-fab reads `fit-to-view` at connect). */
+  private currentUrlQueryParam(name: string): string | undefined {
+    try {
+      return this.router.parseUrl(this.router.url).queryParams[name];
+    } catch {
+      return undefined;
+    }
+  }
 
   // Width of the static toolbar (compact mode) — always visible on desktop
   private static readonly TOOLBAR_WIDTH = 48;
@@ -203,16 +239,63 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   // Whether the overlay should use compact/mobile positioning
   isOverlayCompact = computed(() => {
     if (this.isMobileViewport()) return true;
-    return this.viewerAreaWidth() < 750;
+    return this.viewerAreaWidth() < 500;
   });
 
   readonly currentTheme = this.viewerTheme.currentTheme;
 
-  constructor() {
-    this.show3DViewer = this.featureFlagsApi.getFlagStatus(FEATURE_FLAGS.corsaProjectDetails3DViewer);
+  /**
+   * Models that are both loaded in the viewer AND currently being "ingested"
+   * as Fab. The in-canvas overlay uses this to let the user hide them so they
+   * can load other models while ingestion finishes in the background.
+   *
+   * Computed off the model panel's view-child signals; safely empty until
+   * `ngAfterViewInit` wires up the content component.
+   */
+  /**
+   * Mirrors {@link ModelPanelContentComponent.modelIngestionInProgress}. Populated
+   * through an event emitter because Angular's `@ViewChild` is not a reactive
+   * dependency of `computed`, so we can't read the child signal directly from
+   * a computed here. Cleared whenever the ingestion set becomes empty.
+   */
+  readonly ingestingFileIds = signal<ReadonlySet<string>>(new Set());
 
+  readonly ingestingLoadedModels = computed<Array<{ modelId: string; fileName: string }>>(() => {
+    const ingesting = this.ingestingFileIds();
+    if (ingesting.size === 0) return [];
+    const panel = this.modelPanel;
+    if (!panel) return [];
+    const visibility = panel.modelVisibility();
+    const files = panel.tcFiles();
+    const result: Array<{ modelId: string; fileName: string }> = [];
+    for (const modelId of ingesting) {
+      if (visibility.get(modelId) !== true) continue;
+      const file = files.find((f) => f.id === modelId);
+      result.push({ modelId, fileName: file?.nm || 'Model' });
+    }
+    return result;
+  });
+
+  readonly ingestionOverlayDurationMs = computed<number>(() => {
+    return this.modelPanel?.ingestionSimulationMs ?? 20000;
+  });
+
+  onModelIngestionChanged(ids: ReadonlySet<string>): void {
+    this.ingestingFileIds.set(new Set(ids));
+  }
+
+  constructor() {
     this.viewerReadyPromise = new Promise<void>((resolve) => {
       this.resolveViewerReady = resolve;
+    });
+
+    // Warm Westminster BOM in memory while the user works in 3D so opening the BOM panel is instant.
+    effect(() => {
+      if (this.modelLoading.hasLoadedModel()) {
+        untracked(() => {
+          this.bomDataPrefetch.prefetchWestminsterBomIfNeeded(this.modelLoading.getLoadedModels());
+        });
+      }
     });
   }
 
@@ -230,14 +313,17 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.initMobileDetection();
+    // Reset model loading state from any previous viewer instance so this
+    // instance can load models cleanly (e.g. focus page → 3D viewer page).
+    this.modelLoading.resetForNewSession();
 
-    if (!this.show3DViewer()) return;
+    this.initMobileDetection();
 
     this.viewerKeyboard.setContext({
       selectedElements: () => this.selectedElements(),
       hasLoadedModel: () => this.modelLoading.hasLoadedModel(),
       pathSelectionMode: () => this.pathSelectionMode(),
+      isAutoSelectionAllowed: () => this.viewerStateMachine.isAutoSelectionAllowed(),
       getViewerInstance: () => this.viewerInstance,
       onGrowSelection: (dir) => this.growSelection(dir),
       onCancelPathSelectionMode: () => this.cancelPathSelectionMode(),
@@ -266,24 +352,26 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
       const previous = this.lastNonEmptySelection;
       this.lastNonEmptySelection = elements;
 
-      if (this.viewerKeyboard.shiftHeld() && previous.length > 0) {
-        const newElements = elements.filter((e) => !previous.includes(e));
-        if (newElements.length > 0) {
-          this.viewerKeyboard.shiftHeld.set(false);
-          this.selectPathBetween(previous[0], newElements[0]);
+      if (this.viewerStateMachine.isAutoSelectionAllowed()) {
+        if (this.viewerKeyboard.shiftHeld() && previous.length > 0) {
+          const newElements = elements.filter((e) => !previous.includes(e));
+          if (newElements.length > 0) {
+            this.viewerKeyboard.shiftHeld.set(false);
+            this.selectPathBetween(previous[0], newElements[0]);
+            return;
+          }
+        }
+
+        if (this.viewerKeyboard.ctrlCmdHeld() && previous.length > 0) {
+          const merged = this.applyAdditiveSelection(previous, elements);
+          if (merged.length !== elements.length || !merged.every((id, i) => id === elements[i])) {
+            this.selectedElements.set(merged);
+            this.lastNonEmptySelection = merged;
+            this.assemblyFacade.setSelectedElements(merged);
+            this.viewerIntegration.selectElementsInViewer(merged);
+          }
           return;
         }
-      }
-
-      if (this.viewerKeyboard.ctrlCmdHeld() && previous.length > 0) {
-        const merged = this.applyAdditiveSelection(previous, elements);
-        if (merged.length !== elements.length || !merged.every((id, i) => id === elements[i])) {
-          this.selectedElements.set(merged);
-          this.lastNonEmptySelection = merged;
-          this.assemblyFacade.setSelectedElements(merged);
-          this.viewerIntegration.selectElementsInViewer(merged);
-        }
-        return;
       }
 
       // Mobile: path mode button toggles mode, then next tap selects end element
@@ -294,9 +382,26 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
         }
       }
     });
+
+    this.modelClassification.visualRefreshRequested.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(({ modelId, fileName }) => {
+      const isLoaded = this.modelLoading.iframeLoadedModels.has(modelId) || this.modelLoading.loadedTCModels.has(modelId);
+      if (isLoaded) {
+        this.applyModelClassificationVisuals(modelId, fileName);
+      }
+    });
+
+    this.modelClassification.referenceOpacityChanged.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.reapplyAllReferenceModelVisuals();
+    });
+
+    this.viewerStateMachine.visualRulesApplied.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.reapplyAllReferenceModelVisuals();
+    });
   }
 
   ngOnDestroy(): void {
+    this.bomViewerBridge.deactivate();
+
     this.viewerKeyboard.unregisterListeners();
     this.viewerKeyboard.clearContext();
 
@@ -314,6 +419,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
 
     // Clean up viewer area resize observer
     this.viewerAreaResizeObserver?.disconnect();
+
   }
 
   /**
@@ -381,9 +487,9 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
    * Phase 2 of "Create + Add 3D": called at the end of
    * {@link requestSpoolIndexAndLoadAssemblies} when assemblies are ready.
    *
-   * At this point the model is loaded, the iframe bridge is active,
-   * and assembly data is in the store — the exact same state as when
-   * a user manually loads a model and then switches to the WP tab.
+   * Imports the new work package into the assembly store but leaves the panel
+   * on the Models tab so the user continues in the loaded model (edit WP from
+   * the Work Packages tab when ready).
    */
   private finishWpCreationFlow(): void {
     const ctx = this.pendingWpContext;
@@ -398,7 +504,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
       name: ctx.wpName,
       workPackageColor: ctx.color || getNextWorkPackageColor([]),
       description: ctx.description || '',
-      startDate: ctx.startDate ? new Date(ctx.startDate) : new Date(),
+      startDate: new Date(),
       deliveryDate: ctx.dueDate ? new Date(ctx.dueDate) : new Date(),
       fabDataWorkPackage: { status: ctx.status || 'Draft' },
       children: [],
@@ -406,10 +512,13 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
     };
     this.assemblyFacade.importExternalWorkPackage(wpItem);
 
-    // Switch to the WP tab and open the new WP in edit mode
-    this.modelPanel?.openWorkPackageEdit(wpId);
+    // Keep the user on the Models tab with the loaded model; they can open the Work Packages
+    // tab when they want to assign elements or edit metadata.
+    if (this.modelPanel) {
+      this.modelPanel.activeView.set('models');
+    }
 
-    this.toastService.success(`"${ctx.modelName}" loaded — "${ctx.wpName}" is open in edit mode`);
+    this.toastService.success(`"${ctx.modelName}" loaded. Work package "${ctx.wpName}" is available under Work Packages when you need it.`);
   }
 
   /**
@@ -432,17 +541,56 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
 
     await this.viewerReadyPromise;
 
-    this.onModelVisibilityChanged({
-      modelId: ctx.modelId,
-      visible: true,
-      fileName: ctx.modelName,
-    }).catch(() => {
-      this.toastService.error(`Failed to load model "${ctx.modelName}".`);
-    });
+    this.pendingDashboardSkipPostLoadFit = ctx.skipPostLoadFit === true;
+    try {
+      await this.onModelVisibilityChanged({
+        modelId: ctx.modelId,
+        visible: true,
+        fileName: ctx.modelName,
+      });
+    } finally {
+      this.pendingDashboardSkipPostLoadFit = false;
+    }
+  }
+
+  /**
+   * Restore models that were loaded before navigating to the focus page.
+   * Triggered by the `restoreFromFocus=true` query param on return navigation.
+   */
+  private async restoreModelsFromFocusReturn(): Promise<void> {
+    const models = this.focusNav.getAndClearReturnModels();
+    if (models.length === 0) return;
+
+    this.toastService.info('Restoring model...');
+
+    if (this.modelPanel) {
+      this.modelPanel.activeView.set('models');
+      this.modelPanel.open();
+    }
+
+    this.projectsFacade.loadCustomerProjects();
+
+    await this.viewerReadyPromise;
+
+    for (const model of models) {
+      await this.onModelVisibilityChanged({
+        modelId: model.modelId,
+        visible: true,
+        fileName: model.modelName,
+      }).catch(() => {
+        this.toastService.warning(`Failed to restore model "${model.modelName}".`);
+      });
+    }
   }
 
   async onOpenInFocusPage(item: IFabItem): Promise<void> {
     await this.focusNav.onOpenInFocusPage(item);
+  }
+
+  async onLooseComponentsInPanel(event: { workPackageId: string; elementIds: string[] }): Promise<void> {
+    if (event.elementIds.length === 0) return;
+    await this.viewerIntegration.selectAndZoomToElements(event.elementIds);
+    this.assemblyFacade.setSelectedElements(event.elementIds);
   }
 
   private initMobileDetection(): void {
@@ -464,11 +612,6 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngAfterViewInit(): void {
-    // Check feature flag before initializing viewer
-    if (!this.show3DViewer()) {
-      return;
-    }
-
     // Enable animations after initial render to prevent animation on page load
     requestAnimationFrame(() => {
       this.viewerAnimationsEnabled.set(true);
@@ -485,6 +628,9 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
       }
       if (params['dashboardModel'] === 'true') {
         this.initFromDashboardModelContext();
+      }
+      if (params['restoreFromFocus'] === 'true') {
+        this.restoreModelsFromFocusReturn();
       }
     });
 
@@ -506,9 +652,14 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
 
     // Listen for toolbar button clicks from the web component
     window.addEventListener('toolbar-button-click', (event: Event) => {
-      const buttonId = (event as CustomEvent<ToolbarButtonClickDetail>).detail?.buttonId;
-      if (buttonId === 'assembly') {
+      const buttonId = (event as CustomEvent<ToolbarButtonClickDetail>).detail?.buttonId ?? '';
+      const rootId = buttonId.includes('.') ? buttonId.slice(0, buttonId.indexOf('.')) : buttonId;
+      if (buttonId === 'assembly' || rootId === 'assembly') {
         this.onAssembliesButtonClick();
+      } else if (buttonId === 'properties' || rootId === 'properties') {
+        this.onPropertiesButtonClick();
+      } else if (rootId === 'fit-to-view' || rootId === 'fit' || rootId === 'zoom') {
+        void this.onToolbarFitOrZoomClicked();
       }
     });
 
@@ -606,6 +757,17 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
     this.modelPanel?.toggle();
   }
 
+  /**
+   * Hide an ingesting model from the 3D view so the user can load others
+   * while the simulated ingestion continues in the background. The ingestion
+   * timer on the side panel is unaffected; when it completes, the file is
+   * promoted to a Fab (corsa) model regardless of whether it's still loaded.
+   */
+  onHideIngestingModel(modelId: string, fileName: string): void {
+    if (!modelId) return;
+    void this.onModelVisibilityChanged({ modelId, visible: false, fileName });
+  }
+
   onModelPanelOpened(): void {
     this.modelPanelClosing.set(false);
     this.modelPanelOpen.set(true);
@@ -621,9 +783,19 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
     this.modelPanelOpen.set(false);
   }
 
+  /** BOM was opened in a separate window; keep viewer ↔ BOM sync via `BomViewerBridgeService`. */
+  onBomDetached(): void {
+    this.bomViewerBridge.activate();
+  }
+
   /**
    * Opens the Project Data panel from the empty state
    */
+  /** Returns to Projects or Work Packages (whichever opened this viewer). */
+  onNavigateBackToOrigin(): void {
+    this.navigationOrigin.navigateBack(this.router);
+  }
+
   openProjectDataPanel(): void {
     this.modelPanel?.open();
   }
@@ -669,7 +841,11 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   /**
-   * Grow the current selection by adding the next connected element
+   * Grow the current selection by adding the next connected element, with
+   * undo-before-reverse behaviour: when the user presses the opposite direction
+   * key, previously grown elements are removed one step at a time before the
+   * selection starts expanding in the new direction.
+   *
    * @param direction 'forward' expands from the end of the chain, 'backward' from the start
    */
   async growSelection(direction: 'forward' | 'backward'): Promise<void> {
@@ -678,19 +854,40 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
       return;
     }
 
-    // Initialize or sync the selection chain
-    // Reset if chain is empty, out of sync, or selection was changed externally
     const selectedSet = new Set(selected);
     const chainsMatch =
       this.selectionChain.length === selected.length && this.selectionChain.every((id) => selectedSet.has(id));
 
     if (!chainsMatch) {
-      // Reset chain - user made a new selection or selection changed externally
       this.selectionChain = [...selected];
+      this.growthStack = [];
     }
 
     try {
-      // Find the next connected element using the ordered chain
+      const lastGrowth = this.growthStack.at(-1);
+
+      if (lastGrowth && lastGrowth.direction !== direction) {
+        // Undo: remove the most recent growth step in the opposite direction
+        this.growthStack.pop();
+        const toRemove = new Set(lastGrowth.elements);
+
+        if (lastGrowth.direction === 'forward') {
+          this.selectionChain = this.selectionChain.filter(
+            (id, i) => !(toRemove.has(id) && i >= this.selectionChain.length - lastGrowth.elements.length)
+          );
+        } else {
+          this.selectionChain = this.selectionChain.filter(
+            (id, i) => !(toRemove.has(id) && i < lastGrowth.elements.length)
+          );
+        }
+
+        this.assemblyFacade.setSelectedElements([...this.selectionChain]);
+        await this.viewerIntegration.selectElementsInViewer(this.selectionChain);
+
+        this.setOverlayStatus(`-${lastGrowth.elements.length} element (${this.selectionChain.length} total)`, 'info', 2000);
+        return;
+      }
+
       const nextElements = await this.viewerIntegration.getNextConnectedElements(this.selectionChain, direction);
 
       if (nextElements.length === 0) {
@@ -698,14 +895,14 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
         return;
       }
 
-      // Add new elements to the appropriate end of the chain
       if (direction === 'forward') {
         this.selectionChain.push(...nextElements);
       } else {
         this.selectionChain.unshift(...nextElements);
       }
 
-      // Update facade and viewer with the new chain
+      this.growthStack.push({ direction, elements: [...nextElements] });
+
       this.assemblyFacade.setSelectedElements([...this.selectionChain]);
       await this.viewerIntegration.selectElementsInViewer(this.selectionChain);
 
@@ -995,8 +1192,33 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   onAssembliesButtonClick(): void {
-    // Open model panel and switch to assemblies tab
     this.modelPanel?.openAssembliesTab();
+  }
+
+  onPropertiesButtonClick(): void {
+    // The fab-3d-viewer handles showing the floating properties panel internally.
+    // No additional action needed on the Angular side for now.
+  }
+
+  /**
+   * The fab viewer's Fit / Zoom toolbar actions call `camera.fitToView()` with no models,
+   * which frames the whole scene — including geometry hidden by the Focus silent filter.
+   * After that runs, re-frame to the focused WP/assembly element set when appropriate.
+   */
+  private async onToolbarFitOrZoomClicked(): Promise<void> {
+    if (!this.viewerStateMachine.silentFilterActive() || !this.viewerStateMachine.autoZoom()) {
+      return;
+    }
+    try {
+      const assemblies = await firstValueFrom(this.assemblyFacade.allAssemblies$);
+      const workPackages = await firstValueFrom(this.assemblyFacade.allWorkPackages$);
+      const focusedIds = this.viewerStateMachine.getFocusedElementIds(assemblies, workPackages);
+      if (focusedIds && focusedIds.length > 0) {
+        await this.viewerIntegration.zoomToElements(focusedIds);
+      }
+    } catch {
+      /* best-effort */
+    }
   }
 
   /**
@@ -1216,29 +1438,31 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
     const intercepted = this.viewerStateMachine.interceptSelection(elements);
     const previousElements = this.selectedElements();
 
-    // Shift+click: select path between first selected element and shift-clicked element
-    if (this.shiftHeld() && previousElements.length > 0 && intercepted.length > 0) {
-      const newElements = intercepted.filter((e) => !previousElements.includes(e));
-      if (newElements.length > 0) {
-        this.shiftHeld.set(false);
-        this.selectPathBetween(previousElements[0], newElements[0]);
+    if (this.viewerStateMachine.isAutoSelectionAllowed()) {
+      // Shift+click: select path between first selected element and shift-clicked element
+      if (this.shiftHeld() && previousElements.length > 0 && intercepted.length > 0) {
+        const newElements = intercepted.filter((e) => !previousElements.includes(e));
+        if (newElements.length > 0) {
+          this.shiftHeld.set(false);
+          this.selectPathBetween(previousElements[0], newElements[0]);
+          this.refocusViewerArea();
+          return;
+        }
+      }
+
+      // Cmd/Ctrl+click: additive toggle multi-select
+      if (this.ctrlCmdHeld() && previousElements.length > 0 && intercepted.length > 0) {
+        const merged = this.applyAdditiveSelection(previousElements, intercepted);
+        this.selectedElements.set(merged);
+        this.assemblyFacade.setSelectedElements(merged);
+        if (merged.length === 0) {
+          this.fabViewerIframe?.clearSelection();
+        } else {
+          this.viewerIntegration.selectElementsInViewer(merged);
+        }
         this.refocusViewerArea();
         return;
       }
-    }
-
-    // Cmd/Ctrl+click: additive toggle multi-select
-    if (this.ctrlCmdHeld() && previousElements.length > 0 && intercepted.length > 0) {
-      const merged = this.applyAdditiveSelection(previousElements, intercepted);
-      this.selectedElements.set(merged);
-      this.assemblyFacade.setSelectedElements(merged);
-      if (merged.length === 0) {
-        this.fabViewerIframe?.clearSelection();
-      } else {
-        this.viewerIntegration.selectElementsInViewer(merged);
-      }
-      this.refocusViewerArea();
-      return;
     }
 
     // Mobile: path mode handles end-element tap
@@ -1269,6 +1493,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
 
   /** Handle a model-loaded event from the iframe. */
   onIframeModelLoaded(modelId: string): void {
+    this.modelLoading.finishModelLoad(modelId);
     this.modelLoading.addToIframeLoadedModels(modelId);
     this.modelLoading.hasLoadedModel.set(true);
     this.modelLoading.isModelLoading.set(false);
@@ -1284,11 +1509,79 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
     }
 
     this.modelLoading.setFabViewerIframe(this.fabViewerIframe);
-    this.modelLoading.requestSpoolIndexAndLoadAssemblies(modelId);
+    this.applyModelClassificationVisuals(modelId);
+    void this.modelLoading.requestSpoolIndexAndLoadAssemblies(modelId);
+  }
+
+  /**
+   * Reference models: reduced opacity + non-selectable; Corsa/Other: full opacity + selectable.
+   * Works in both iframe and direct (tarball) viewer modes.
+   *
+   * - Iframe: `fab3d:applyModelConfig` (model-level opacity + selectability).
+   * - Direct: `ViewerIntegrationService.applyModelOpacity` via `setCustomMaterial(null, { opacity })` (one call).
+   */
+  private applyModelClassificationVisuals(modelId: string, fileName?: string): void {
+    const projectId = this.modelPanel?.selectedProject?.()?.id ?? null;
+    const name = fileName ?? this.resolveTrimbleFileName(modelId);
+    const t = this.modelClassification.getViewerClassification(projectId, modelId, name);
+
+    const refOpacity = this.modelClassification.referenceOpacity();
+
+    if (this.useIframeMode()) {
+      if (!this.fabViewerIframe) return;
+      if (t === 'reference') {
+        this.fabViewerIframe.applyModelConfig(modelId, {
+          opacity: refOpacity,
+          selectable: false,
+        });
+        this.modelLoading.addNonSelectableModel(modelId, this.viewerIntegration);
+      } else {
+        this.fabViewerIframe.applyModelConfig(modelId, { opacity: 1, selectable: true });
+        this.modelLoading.removeNonSelectableModel(modelId, this.viewerIntegration);
+      }
+    } else {
+      if (t === 'reference') {
+        this.modelLoading.addNonSelectableModel(modelId, this.viewerIntegration);
+        void this.viewerIntegration.applyModelOpacity(modelId, refOpacity).catch(() => undefined);
+      } else {
+        this.modelLoading.removeNonSelectableModel(modelId, this.viewerIntegration);
+        void this.viewerIntegration.applyModelOpacity(modelId, 1).catch(() => undefined);
+      }
+    }
+  }
+
+  /**
+   * Re-apply reference visuals for all currently loaded models.
+   * Called when the user adjusts the reference opacity slider or after
+   * `applyVisualRules` resets colors.
+   *
+   * Only reference models are touched — Fab/other models keep whatever
+   * colorization was just applied (e.g. color-by-assemblies). Calling
+   * `applyModelClassificationVisuals` on non-reference models here would
+   * reset opacity / selection rules on the fab model and break Corsa tab rendering.
+   */
+  private reapplyAllReferenceModelVisuals(): void {
+    const projectId = this.modelPanel?.selectedProject?.()?.id ?? null;
+    const allModelIds = new Set([
+      ...this.modelLoading.iframeLoadedModels,
+      ...this.modelLoading.loadedTCModels.keys(),
+    ]);
+    for (const modelId of allModelIds) {
+      const name = this.resolveTrimbleFileName(modelId);
+      const classification = this.modelClassification.getViewerClassification(projectId, modelId, name);
+      if (classification !== 'reference') continue;
+      this.applyModelClassificationVisuals(modelId, name);
+    }
+  }
+
+  private resolveTrimbleFileName(modelId: string): string {
+    const files = this.modelPanel?.tcFiles?.() as FSObject[] | undefined;
+    return files?.find((f) => f.id === modelId)?.nm ?? '';
   }
 
   /** Handle a model-error event from the iframe. */
   onIframeModelError(event: { modelId: string; error: string }): void {
+    this.modelLoading.finishModelLoad(event.modelId);
     this.toastService.error(`Model "${event.modelId}" failed to load: ${event.error}`);
     this.modelLoading.isModelLoading.set(false);
     this.modelLoading.loadingModelName.set('');
@@ -1337,6 +1630,36 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   /**
+   * Skip framing the entire model after load when:
+   * - Focus page embed (`focusPage` / `focusContext`), or pending focus context, or
+   * - **Dashboard → viewer** with `skipPostLoadFit=true` (runtime evidence: default post-load fit
+   *   here fought assembly/Focus zoom when users open a model from the project dashboard then use Focus).
+   */
+  private shouldSkipPostLoadFullModelFit(visible: boolean): boolean {
+    if (!visible) return false;
+    if (this.focusPage()) return true;
+    if (this.focusNav.hasPendingFocusContext()) return true;
+    if (this.embedded() && this.currentUrlQueryParam('focusContext') === 'true') return true;
+    if (this.pendingDashboardSkipPostLoadFit) return true;
+    if (this.currentUrlQueryParam('skipPostLoadFit') === 'true') return true;
+    return false;
+  }
+
+  /**
+   * Native tc-fab-viewer-3d load-time fit. Returns `'true'` to opt in; **`null` omits the attribute**
+   * so the host does not treat a string `"false"` as a present / truthy flag (common custom-element gotcha).
+   */
+  nativeViewerFitToViewAttr(): 'true' | null {
+    const disableAutoFit =
+      this.focusPage() ||
+      this.currentUrlQueryParam('skipPostLoadFit') === 'true' ||
+      this.pendingDashboardSkipPostLoadFit ||
+      (this.embedded() && this.currentUrlQueryParam('focusContext') === 'true');
+
+    return disableAutoFit ? null : 'true';
+  }
+
+  /**
    * Toggle model loading/unloading in the 3D viewer
    * Based on UX prototype pattern: actually unload/reload models instead of just hiding them
    * @param modelId The model ID or filename to toggle
@@ -1349,6 +1672,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
       modelId,
       visible,
       fileName,
+      skipPostLoadFitToView: this.shouldSkipPostLoadFullModelFit(visible),
       fabViewerIframe: this.fabViewerIframe,
       viewerElement: this.viewerElement,
       viewerInstance: this.viewerInstance,
@@ -1377,6 +1701,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
       },
       getErrorMessage: (error, fallback) => this.getErrorMessage(error, fallback),
       toastError: (message) => this.toastService.error(message),
+      onDirectModeModelLoaded: (loadedModelId) => this.applyModelClassificationVisuals(loadedModelId, fileName),
     });
   }
 }

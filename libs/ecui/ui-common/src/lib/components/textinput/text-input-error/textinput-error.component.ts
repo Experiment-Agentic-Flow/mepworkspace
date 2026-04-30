@@ -44,8 +44,7 @@ export class TextInputErrorComponent {
 
     if (args) {
       return this.translation.translate(`errorMessages.${code}`, this.objectToJson(args));
-    }
-    else {
+    } else {
       return this.translation.translate(`errorMessages.${code}`);
     }
   }

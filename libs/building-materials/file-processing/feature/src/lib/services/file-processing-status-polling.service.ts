@@ -12,10 +12,22 @@ export class FileProcessingStatusPollingService {
   private readonly pollingSubscriptions = new Map<string, Subscription>();
   private readonly pollingBaselineStep = new Map<string, FileJobStepName>();
   private readonly pollingLastSignature = new Map<string, string>();
+  private readonly previousComparisonStatus = new Map<
+    string,
+    { comparisonStatus: FileJobStepStatus | undefined; hasShownLoadingMessage: boolean }
+  >();
 
-  sync(files: FileJob[] | null | undefined, refreshDashboard: () => void): void {
+  sync(
+    files: FileJob[] | null | undefined,
+    refreshDashboard: () => void,
+    onComparisonCompleted?: (file: FileJob) => void,
+  ): void {
     const currentFiles = Array.isArray(files) ? files : [];
     const eligibleFileIds = new Set<string>();
+
+    if (onComparisonCompleted) {
+      this.checkForComparisonCompletion(currentFiles, onComparisonCompleted);
+    }
 
     for (const file of currentFiles) {
       if (!this.isPollingCandidate(file)) {
@@ -42,6 +54,41 @@ export class FileProcessingStatusPollingService {
     this.pollingSubscriptions.clear();
     this.pollingBaselineStep.clear();
     this.pollingLastSignature.clear();
+    this.previousComparisonStatus.clear();
+  }
+
+  private checkForComparisonCompletion(files: FileJob[], onComparisonCompleted: (file: FileJob) => void): void {
+    for (const file of files) {
+      const comparisonStep = file.steps.find((step) => step.name === FileJobStepName.MatchingAndComparison);
+      const currentStatus = comparisonStep?.status;
+      const previousState = this.previousComparisonStatus.get(file.fileId);
+
+      if (!previousState) {
+        this.previousComparisonStatus.set(file.fileId, {
+          comparisonStatus: currentStatus,
+          hasShownLoadingMessage: false,
+        });
+        continue;
+      }
+
+      const hasStatusChanged = previousState.comparisonStatus !== currentStatus;
+
+      if (!hasStatusChanged) {
+        continue;
+      }
+
+      if (
+        currentStatus === FileJobStepStatus.Completed &&
+        previousState.comparisonStatus === FileJobStepStatus.Processing
+      ) {
+        onComparisonCompleted(file);
+      }
+
+      this.previousComparisonStatus.set(file.fileId, {
+        comparisonStatus: currentStatus,
+        hasShownLoadingMessage: false,
+      });
+    }
   }
 
   private isPollingCandidate(file: FileJob): file is FileJob & { activeStep: FileJobStepName } {
@@ -52,7 +99,9 @@ export class FileProcessingStatusPollingService {
     return (
       this.hasAnyProcessingStep(file) ||
       (file.activeStep === FileJobStepName.Ingestion &&
-        this.getStepStatus(file, file.activeStep) === FileJobStepStatus.InProgress)
+        this.getStepStatus(file, file.activeStep) === FileJobStepStatus.InProgress) ||
+      (file.activeStep === FileJobStepName.MatchingAndComparison &&
+        this.getStepStatus(file, file.activeStep) === FileJobStepStatus.Processing)
     );
   }
 
@@ -112,6 +161,10 @@ export class FileProcessingStatusPollingService {
 
     const stepStatus = this.getStepStatus(updatedFile, baselineStep);
     if (baselineStep === FileJobStepName.Ingestion && stepStatus === FileJobStepStatus.InProgress) {
+      return false;
+    }
+
+    if (baselineStep === FileJobStepName.MatchingAndComparison && stepStatus === FileJobStepStatus.Completed) {
       return false;
     }
 

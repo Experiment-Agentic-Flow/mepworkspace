@@ -1,5 +1,6 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { FILE_PROCESSING_FEATURE_KEY, FileProcessingState, fileProcessingAdapter } from './file-processing.reducer';
+import { IGNORE_TARGET_FIELD } from '@hcworkspace/building-materials/file-processing/model';
 
 export const selectFileProcessingState = createFeatureSelector<FileProcessingState>(FILE_PROCESSING_FEATURE_KEY);
 
@@ -57,7 +58,67 @@ export const selectUploadedFileId = createSelector(
   (state: FileProcessingState) => state.uploadedFileId
 );
 
-export const selectMappingTargetFields = createSelector(
+export const selectTargetFields = createSelector(
   selectFileProcessingState,
-  (state: FileProcessingState) => state.mappingTargetFields
+  (state: FileProcessingState) => state.targetFields
+);
+
+export const selectFileMapping = createSelector(
+  selectFileProcessingState,
+  (state: FileProcessingState) => state.fileMapping
+);
+
+export const selectOriginalFileMapping = createSelector(
+  selectFileProcessingState,
+  (state: FileProcessingState) => state.originalFileMapping
+);
+
+export const selectActiveMappings = createSelector(selectFileMapping, (fileMapping) => fileMapping?.mappings ?? []);
+
+export const selectMappingStatusCounts = createSelector(selectActiveMappings, (mappings) => {
+  const counts = { mapped: 0, unmapped: 0, ignored: 0 };
+  for (const mapping of mappings) {
+    if (mapping.ignored || mapping.targetFields?.includes(IGNORE_TARGET_FIELD.name)) {
+      counts.ignored++;
+    } else if (mapping.targetFields?.length > 0) {
+      counts.mapped++;
+    } else {
+      counts.unmapped++;
+    }
+  }
+  return counts;
+});
+
+export const selectRequiredTargetFields = createSelector(selectTargetFields, (targetFields) =>
+  targetFields.filter((f) => f.required)
+);
+
+export const selectUnmappedRequiredFields = createSelector(
+  selectRequiredTargetFields,
+  selectActiveMappings,
+  (requiredFields, mappings) =>
+    requiredFields.filter(
+      (f) => !mappings.some((mapping) => !mapping.ignored && mapping.targetFields?.includes(f.name))
+    )
+);
+
+export const selectHasMappingChanged = createSelector(
+  selectFileMapping,
+  selectOriginalFileMapping,
+  (fileMapping, originalFileMapping) => fileMapping !== originalFileMapping
+);
+
+export const selectFileProcessingJob = createSelector(
+  selectFileProcessingState,
+  (state: FileProcessingState) => state.fileProcessingJob
+);
+
+export const selectCalculations = createSelector(
+  selectFileProcessingState,
+  (state: FileProcessingState) => state.calculations ?? []
+);
+
+export const selectComparisonResults = createSelector(
+  selectFileProcessingState,
+  (state: FileProcessingState) => state.comparisonResults
 );

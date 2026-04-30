@@ -1,5 +1,11 @@
 @use 'trimbleThemes/theme.scss' as *;
 
+:host {
+  display: block;
+  height: 100%;
+  position: relative;
+}
+
 .bottom-panel-container {
   height: calc(100% - 48px);
   background-color: $col_neutral_white;

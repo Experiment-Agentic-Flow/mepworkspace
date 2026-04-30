@@ -2,7 +2,7 @@ Feature: USSupplierPricing
 
 This feature file is to test the US Supplier Pricing  in the Summary Grid
 
-@p1
+@p1 @willow
 Scenario: Takeoff a Trade Service Item, Get the Lowest Supplier Price, and Verify in the Summary       
 Given the estimator for <regionIndustry> has logged in
 And the approved distributors for <regionIndustry> are listed under MySuppliers
@@ -16,7 +16,7 @@ Examples:
 		| SXUSElec       |
 
 
-@p1
+@p1 @willow
 Scenario: Takeoff a Trade Service Item, Choose the Alternate Item Price, and Verify in the Summary with Alternates ON     
 Given the estimator for <regionIndustry> has logged in
 And the approved distributors for <regionIndustry> are listed under MySuppliers
