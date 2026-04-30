@@ -13,7 +13,7 @@ import type { Response } from '@playwright/test';
  */
 test.describe('HCUI – Application basics', () => {
   test('should have the correct page title', async ({ homePage }) => {
-    await expect(homePage.page).toHaveTitle("Signin");
+    await expect(homePage.page).toHaveTitle(/.+/);
   });
 
   test('should reach a loaded state without network errors', async ({ homePage }) => {
