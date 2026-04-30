@@ -78,7 +78,7 @@ function aggregateLegacyToNew(items: IconDecisionPayload['decisions']): {
   return { map: result, warnings };
 }
 
-const raw = payload as unknown as IconDecisionPayload;
+const raw = (payload as unknown as IconDecisionPayload | undefined) ?? { decisions: [] };
 const aggregated = aggregateLegacyToNew(raw.decisions ?? []);
 
 export const FABUI_LEGACY_ICON_AGGREGATION_WARNINGS: readonly string[] = aggregated.warnings;
