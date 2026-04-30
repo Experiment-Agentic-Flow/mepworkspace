@@ -522,7 +522,7 @@ describe('LabEqDbs Reducer', () => {
     });
   });
 
-  describe('unknown action', () => {
+  describe('general', () => {
     it('should return the initial state', () => {
       const action = {} as any;
       const result = reducer(undefined, action);

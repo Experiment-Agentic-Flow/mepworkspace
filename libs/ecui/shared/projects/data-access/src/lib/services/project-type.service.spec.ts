@@ -22,7 +22,7 @@ describe('ProjectTypeService', () => {
   });
 
   describe('getAllProjectTypes', () => {
-    it('getAllProjectTypes', () => {
+    it('should return project types', () => {
       const service: ProjectTypeService = TestBed.inject(ProjectTypeService);
       const projectTypes = [{ id: '1', name: 'commercial' } as ProjectTypeDto];
       jest.spyOn(service, 'get').mockReturnValue(of(projectTypes) as any);

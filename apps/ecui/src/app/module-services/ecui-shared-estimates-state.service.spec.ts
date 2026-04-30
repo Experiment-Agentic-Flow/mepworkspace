@@ -68,17 +68,21 @@ describe('EcuiSharedEstimatesStateService', () => {
     service = TestBed.inject(EcuiSharedEstimatesStateService);
   });
 
-  it('should be created', () => {
-    expect(service).toBeTruthy();
+  describe('constructor', () => {
+    it('should be created', () => { // COVERAGE_ONLY
+      expect(service).toBeTruthy();
+    });
   });
 
-  describe('AnnotationsFacade', () => {
+  describe('clearSelectedAnnotationGroup', () => {
     it('should call the clearSelectedAnnotationGroup on the AnnotationsFacade when clearSelectedAnnotationGroup is called', () => {
       service.clearSelectedAnnotationGroup();
 
       expect(annotationsFacade.clearSelectedAnnotations).toHaveBeenCalled();
     });
+  });
 
+  describe('unlinkTakeoffs', () => {
     it('should call the unlinkTakeoffs on the AnnotationsFacade when unlinkTakeoffs is called', () => {
       service.unlinkTakeoffs([{ takeoffId: '1' }]);
 
@@ -86,7 +90,7 @@ describe('EcuiSharedEstimatesStateService', () => {
     });
   });
 
-  describe('EstimatesFacade', () => {
+  describe('general', () => {
     it('should set up isMetricAnnotations', () => {
       let measurementSystem = MeasurementSystem.UsScale;
       const estimatesFacadeStub = TestBed.inject(EstimatesFacade);
