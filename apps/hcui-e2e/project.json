@@ -1,0 +1,41 @@
+{
+  "name": "hcui-e2e",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/hcui-e2e/src",
+  "projectType": "application",
+  "tags": [],
+  "targets": {
+    "e2e": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "npx playwright test",
+        "cwd": "{workspaceRoot}/apps/hcui-e2e"
+      },
+      "configurations": {
+        "ci": {
+          "command": "npx playwright test --reporter=list"
+        }
+      }
+    },
+    "e2e-ui": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "npx playwright test --ui",
+        "cwd": "{workspaceRoot}/apps/hcui-e2e"
+      }
+    },
+    "e2e-debug": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "npx playwright test --debug",
+        "cwd": "{workspaceRoot}/apps/hcui-e2e"
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint",
+      "options": {
+        "lintFilePatterns": ["apps/hcui-e2e/**/*.ts"]
+      }
+    }
+  }
+}
