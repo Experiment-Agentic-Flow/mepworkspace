@@ -12,7 +12,7 @@ export class AssemblyTotalPricingAndLaborGridColumnDefinition {
     allowSorting: false,
     allowReordering: false,
     caption: `${this.translocoService.translate(
-      'assembliesTakeoffFeature.assemblyTotalPricingAndLabor.totalLabor'
+      'assembliesTakeoffFeature.assemblyTotalPricingAndLabor.labor'
     )} (${this.translocoService.translate('assembliesTakeoffFeature.assemblyTotalPricingAndLabor.hrs')})`,
     cellTemplate: 'precisionThreeCell',
     dataField: 'laborTotal',
