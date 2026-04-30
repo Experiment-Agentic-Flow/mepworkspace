@@ -28,6 +28,7 @@ class SystemTable {
   route: string;
 };
 
+// This component displays a list of system-level tables.
 @Component({
   selector: 'twineworkspace-systemlevel-tables',
   templateUrl: './systemlevel-tables.component.html',
