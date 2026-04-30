@@ -1,12 +1,6 @@
-import { ProjectStatus } from '@hcworkspace/fabui/projects/model';
-import { ProjectsFilterState } from '../project-list-filter/project-list-filter.component';
+import { ProjectsFilterState, ProjectStatus } from '@hcworkspace/fabui/projects/model';
 
-export type FilterAccessorKey =
-  | 'status'
-  | 'priority'
-  | 'projectType'
-  | 'assignedShop'
-  | 'company';
+export type FilterAccessorKey = 'status' | 'priority' | 'projectType' | 'assignedShop' | 'company';
 
 export type PicklistKey = 'priorityPicklist' | 'projectTypePicklist';
 

@@ -12,6 +12,8 @@ import {
   FilterElement,
   FilterGroup,
   KeywordSearchField,
+  ProjectsFilterState,
+  ProjectsFilterValue,
   SearchCriteria,
   SearchProjectsRequest,
   SortField,
@@ -20,7 +22,6 @@ import {
   isKeywordSearchField,
   isSortFieldKey,
 } from '@hcworkspace/fabui/projects/model';
-import { ProjectsFilterState, ProjectsFilterValue } from '../project-list-filter/project-list-filter.component';
 import { filter, firstValueFrom, map, skipWhile, withLatestFrom } from 'rxjs';
 import {
   ModusWcIcon,

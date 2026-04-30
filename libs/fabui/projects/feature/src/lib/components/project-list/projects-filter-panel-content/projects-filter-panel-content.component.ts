@@ -1,11 +1,10 @@
 import { CommonModule } from '@angular/common';
 import { Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Project, ProjectStatus } from '@hcworkspace/fabui/projects/model';
+import { Project, ProjectsFilterState, ProjectStatus } from '@hcworkspace/fabui/projects/model';
 import { DataAccessFacade } from '@hcworkspace/fabui/shared/data-access';
 import {
   ActiveFilterChip,
-  applyFiltersExcept,
   buildCascadingCheckboxSections,
   CascadingSectionDefinition,
   countByAccessor,
@@ -21,22 +20,20 @@ import {
 import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { combineLatest } from 'rxjs';
 import { featureScopeFactory } from '../../../transloco.scope';
-import { ProjectsFilterState } from '../project-list-filter/project-list-filter.component';
 import {
   FilterAccessorKey,
-  PicklistKey,
   PICKLIST_SECTION_CONFIG,
+  PicklistKey,
   STATUS_OPTION_CONFIG,
   UNIQUE_SECTION_CONFIG,
 } from './projects-filter-panel-content.config';
-
-type ProjectFilterData = Project & {
-};
 import {
   buildDateRangeFromProjectsFilterState,
   buildProjectsFilterStateFromSelection,
   buildSelectionStateFromProjectsFilterState,
 } from './projects-filter-state.adapter';
+
+type ProjectFilterData = Project & {};
 
 @Component({
   selector: 'fabui-projects-filter-panel-content',
@@ -190,9 +187,7 @@ export class ProjectsFilterPanelContentComponent {
       return [];
     }
 
-    return Array.isArray(normalized)
-      ? normalized.filter((value) => value !== 'all')
-      : [normalized];
+    return Array.isArray(normalized) ? normalized.filter((value) => value !== 'all') : [normalized];
   }
 
   // Helper methods
@@ -213,12 +208,11 @@ export class ProjectsFilterPanelContentComponent {
 
   private buildStatusOptions(projects: ProjectFilterData[]): { value: string; label: string; count: number }[] {
     const counts = this.countByAccessor(projects, (project) => this.normalizeStatus(project.status));
-    return STATUS_OPTION_CONFIG
-      .map((status) => ({
-        value: status.value,
-        label: this.translocoService.translate(status.labelKey),
-        count: counts[status.value] || 0,
-      }));
+    return STATUS_OPTION_CONFIG.map((status) => ({
+      value: status.value,
+      label: this.translocoService.translate(status.labelKey),
+      count: counts[status.value] || 0,
+    }));
   }
 
   private normalizeText(value: string | null | undefined): string | null {
@@ -263,12 +257,11 @@ export class ProjectsFilterPanelContentComponent {
     labelPrefix: string
   ): { value: string; label: string; count: number }[] {
     const counts = this.countByAccessor(projects, accessor);
-    return picklist
-      .map((entry) => ({
-        value: entry.value,
-        label: this.translocoService.translate(`${labelPrefix}.${entry.value}`),
-        count: counts[entry.value] || 0,
-      }));
+    return picklist.map((entry) => ({
+      value: entry.value,
+      label: this.translocoService.translate(`${labelPrefix}.${entry.value}`),
+      count: counts[entry.value] || 0,
+    }));
   }
 
   private buildUniqueOptions(
@@ -285,7 +278,6 @@ export class ProjectsFilterPanelContentComponent {
       .filter((option) => (option.count || 0) > 0);
   }
 
-
   private buildDefinitions(filterState: ProjectsFilterState | undefined): CascadingSectionDefinition<Project>[] {
     const uniqueDefinitions = UNIQUE_SECTION_CONFIG.map((section) =>
       this.createDefinition({
@@ -293,14 +285,8 @@ export class ProjectsFilterPanelContentComponent {
         titleKey: section.titleKey,
         getSelectedValues: () =>
           section.mode === 'multi'
-            ? this.getMultiSelectedValues(
-                section.id,
-                this.normalizeSelectedValue(filterState?.[section.selectedKey])
-              )
-            : this.getSingleSelectedValues(
-                section.id,
-                this.normalizeSelectedValue(filterState?.[section.selectedKey])
-              ),
+            ? this.getMultiSelectedValues(section.id, this.normalizeSelectedValue(filterState?.[section.selectedKey]))
+            : this.getSingleSelectedValues(section.id, this.normalizeSelectedValue(filterState?.[section.selectedKey])),
         getOptions: (projects: ProjectFilterData[]) =>
           this.buildUniqueOptions(projects, this.getAccessor(section.accessorKey)),
         collapseOnSelect: false,
@@ -313,14 +299,8 @@ export class ProjectsFilterPanelContentComponent {
         titleKey: section.titleKey,
         getSelectedValues: () =>
           section.mode === 'multi'
-            ? this.getMultiSelectedValues(
-                section.id,
-                this.normalizeSelectedValue(filterState?.[section.selectedKey])
-              )
-            : this.getSingleSelectedValues(
-                section.id,
-                this.normalizeSelectedValue(filterState?.[section.selectedKey])
-              ),
+            ? this.getMultiSelectedValues(section.id, this.normalizeSelectedValue(filterState?.[section.selectedKey]))
+            : this.getSingleSelectedValues(section.id, this.normalizeSelectedValue(filterState?.[section.selectedKey])),
         getOptions: (projects: ProjectFilterData[]) =>
           this.buildPicklistOptions(
             projects,
@@ -383,9 +363,7 @@ export class ProjectsFilterPanelContentComponent {
     };
   }
 
-  private getAccessor(
-    key: FilterAccessorKey
-  ): (project: ProjectFilterData) => string | null | undefined {
+  private getAccessor(key: FilterAccessorKey): (project: ProjectFilterData) => string | null | undefined {
     return this.filterAccessors[key] as (project: ProjectFilterData) => string | null | undefined;
   }
 
