@@ -1,17 +1,12 @@
+import { ProjectsFilterState, ProjectsFilterValue } from '@hcworkspace/fabui/projects/model';
 import { FilterSelectionState } from '@hcworkspace/fabui/shared/filter-panel';
-import { ProjectsFilterState, ProjectsFilterValue } from '../project-list-filter/project-list-filter.component';
 
 export interface ProjectsFilterDateRange {
   dateFrom: string | null;
   dateTo: string | null;
 }
 
-type ProjectsFilterSectionId =
-  | 'status'
-  | 'priority'
-  | 'projectType'
-  | 'assignedShop'
-  | 'company';
+type ProjectsFilterSectionId = 'status' | 'priority' | 'projectType' | 'assignedShop' | 'company';
 
 type ProjectsFilterMappedStateKey =
   | 'selectedStatus'
