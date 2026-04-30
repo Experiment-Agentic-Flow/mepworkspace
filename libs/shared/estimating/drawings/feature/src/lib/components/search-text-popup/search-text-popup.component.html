@@ -29,14 +29,16 @@
       </div>
 
       <div class="search-text-section search-text-navigation-section">
-        @if (hasSearchBeenPerformed()) {
+        @if (isSearching()) {
+          <span class="search-result-spinner" aria-hidden="true"></span>
+        } @else if (hasSearchBeenPerformed()) {
           <span class="search-result-count">{{ currentResultIndex() }} {{ 'sharedGraphicalTakeoffFeature.canvas.of' | transloco }} {{ searchResultsTotal() }}</span>
         }
         <button
           type="button"
           class="search-text-nav-btn"
           [title]="'sharedGraphicalTakeoffFeature.canvas.previousResult' | transloco"
-          [disabled]="!hasSearchResults()"
+          [disabled]="!hasSearchResults() || isSearching()"
           (click)="navigatePrevious()"
         >
           <svg-icon
@@ -50,7 +52,7 @@
           type="button"
           class="search-text-nav-btn"
           [title]="'sharedGraphicalTakeoffFeature.canvas.nextResult' | transloco"
-          [disabled]="!hasSearchResults()"
+          [disabled]="!hasSearchResults() || isSearching()"
           (click)="navigateNext()"
         >
           <svg-icon
@@ -69,7 +71,7 @@
           class="search-text-nav-btn search-all-drawings-btn"
           [class.search-all-drawings-btn--active]="isAllDrawingsDropdownOpen()"
           [title]="'sharedGraphicalTakeoffFeature.canvas.searchAllDrawings' | transloco"
-          [disabled]="!hasSearchBeenPerformed()"
+          [disabled]="!hasSearchBeenPerformed() || isSearching()"
           (click)="handleSearchAllDrawingsClick(); $event.stopPropagation()"
         >
           @if (isSearchingAllDrawings()) {
