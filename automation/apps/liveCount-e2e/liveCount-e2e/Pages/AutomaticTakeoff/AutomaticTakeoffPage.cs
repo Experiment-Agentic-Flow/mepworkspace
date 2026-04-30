@@ -16,14 +16,14 @@ namespace liveCount_e2e.Pages.AutomatedTakeoff
     private By _byAutomatedTakeoffScanSchedulesIcon = By.CssSelector("#scan-schedules-icon");
     private By _byConfirmSelectionButton = By.CssSelector("#confirm-selection");
     private By _byDoneProcessSchedulesButton = By.CssSelector("#processSchedulesButton");
-    private By _byOutletsReceptaclesCheckboxes = By.CssSelector(".ai-receptacles-section > div:nth-of-type(2) .dx-checkbox-icon");
-    private By _bySwitchesSensorsCheckboxes = By.CssSelector(".ai-receptacles-section > div:nth-of-type(3) .dx-checkbox-icon");
-    private By _byEmergencyExitSignFixturesCheckboxes = By.CssSelector(".ai-receptacles-section > div:nth-of-type(4) .dx-checkbox-icon");
-    private By _byFireAlarmCheckboxes = By.CssSelector(".ai-receptacles-section > div:nth-of-type(5) .dx-checkbox-icon");
-    private By _byCommunicationsCheckboxes = By.CssSelector(".ai-receptacles-section > div:nth-of-type(6) .dx-checkbox-icon");
-    private By _byMotorsControlsCheckboxes = By.CssSelector(".ai-receptacles-section > div:nth-of-type(7) .dx-checkbox-icon");
-    private By _byMotorizedHvacEquipmentCheckboxes = By.CssSelector(".ai-receptacles-section > div:nth-of-type(8) .dx-checkbox-icon");
-    private By _byPowerDistributionEquipmentCheckboxes = By.CssSelector(".ai-receptacles-section > div:nth-of-type(9) .dx-checkbox-icon");
+    private By _byLightingFixturesCheckbox = By.CssSelector(".ai-receptacles-section > div:nth-of-type(2) .dx-checkbox-icon");
+    private By _byOutletsReceptaclesCheckbox = By.CssSelector(".ai-receptacles-section > div:nth-of-type(3) .dx-checkbox-icon");
+    private By _bySwitchesSensorsCheckbox = By.CssSelector(".ai-receptacles-section > div:nth-of-type(4) .dx-checkbox-icon");
+    private By _byMotorsControlsCheckbox = By.CssSelector(".ai-receptacles-section > div:nth-of-type(5) .dx-checkbox-icon");
+    private By _byMotorizedHvacEquipmentCheckbox = By.CssSelector(".ai-receptacles-section > div:nth-of-type(6) .dx-checkbox-icon");
+    private By _byFireAlarmCheckbox = By.CssSelector(".ai-receptacles-section > div:nth-of-type(7) .dx-checkbox-icon");
+    private By _byPowerDistributionEquipmentCheckbox = By.CssSelector(".ai-receptacles-section > div:nth-of-type(8) .dx-checkbox-icon");
+    private By _byCommunicationsCheckbox = By.CssSelector(".ai-receptacles-section > div:nth-of-type(9) .dx-checkbox-icon");
     private By _byListPreviewTitle = By.CssSelector(".schedule-name");
     private By _bySelectDrawingScanSchedules = By.CssSelector(".img-border");
     private By _byScanSchedulesZoomOutButton = By.CssSelector("#canvasLassoToolbar [data-test-id='canvasToolZoomOut']");
@@ -43,14 +43,14 @@ namespace liveCount_e2e.Pages.AutomatedTakeoff
     {
       var checkboxSelectors = new[]
       {
-        _byOutletsReceptaclesCheckboxes,
-        _bySwitchesSensorsCheckboxes,
-        _byEmergencyExitSignFixturesCheckboxes,
-        _byFireAlarmCheckboxes,
-        _byCommunicationsCheckboxes,
-        _byMotorsControlsCheckboxes,
-        _byMotorizedHvacEquipmentCheckboxes,
-        _byPowerDistributionEquipmentCheckboxes
+        _byLightingFixturesCheckbox,
+        _byOutletsReceptaclesCheckbox,
+        _bySwitchesSensorsCheckbox,
+        _byMotorsControlsCheckbox,
+        _byMotorizedHvacEquipmentCheckbox,
+        _byFireAlarmCheckbox,
+        _byPowerDistributionEquipmentCheckbox,
+        _byCommunicationsCheckbox,
       };
 
       foreach (var checkboxSelector in checkboxSelectors)
@@ -84,6 +84,20 @@ namespace liveCount_e2e.Pages.AutomatedTakeoff
     public void WaitForVisibilityOfListPreviewTitle() => WaitHelper.WaitUntilElementIsVisible(_byListPreviewTitle);
 
     public void WaitForVisibilityOfToasterMessageBox() => WaitHelper.WaitUntilElementIsVisible(_byToasterMessageBox);
+
+    public void WaitUntilDrawingScanScheduleIsClickable()
+    {
+      WaitHelper.WaitUntilElementIsVisible(_bySelectDrawingScanSchedules, 30000);
+      WaitHelper.WaitUntilElementIsClickable(_bySelectDrawingScanSchedules, 30000);
+    }
+
+    public void WaitUntilGenericSymbolRecognitionCheckboxesLoaded()
+    {
+      WaitHelper.WaitUntilElementIsVisible(_byLightingFixturesCheckbox, 30000);
+      WaitHelper.WaitUntilElementIsClickable(_byLightingFixturesCheckbox, 30000);
+    }
+
+    public void WaitUntilScanSchedulesZoomOutButtonIsClickable() => WaitHelper.WaitUntilElementIsClickable(_byScanSchedulesZoomOutButton);
 
     #endregion Methods
 

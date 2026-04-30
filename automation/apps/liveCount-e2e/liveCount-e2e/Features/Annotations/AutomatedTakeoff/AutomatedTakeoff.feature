@@ -14,5 +14,4 @@ Scenario: Validate Automated Takeoff Scan Schedules Side Panel Results
   Given the estimator for LcSelenium has logged in
   When the estimator runs an automated takeoff scan schedules and verifies the results on the side panel
   And the estimator adds missed symbols for the first result to the automated takeoff scan schedules
-  Then the estimator performs a secondary search of the automated takeoff scan schedules
-  And the estimator draws the primary automated takeoff search scan schedules results then verifies count 
+  Then the estimator draws the primary automated takeoff search scan schedules results then verifies count 

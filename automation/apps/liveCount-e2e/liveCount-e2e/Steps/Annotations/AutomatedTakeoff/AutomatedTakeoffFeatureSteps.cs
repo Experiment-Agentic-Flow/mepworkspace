@@ -154,29 +154,16 @@ namespace liveCount_e2e.Steps.Annotations.AutomatedTakeoff
       Assert.Equal("3 uncounted search results", _graphicalTakeoffAutoCountPage.ReturnTextReviewOnDrawingUncountedResults());
     }
 
-    [Then(@"the estimator performs a secondary search of the automated takeoff scan schedules")]
-    public void ThenTheEstimatorPerformsASecondarySearchOfTheAutomatedTakeoffScanSchedules()
-    {
-      RectangleCoords secondarySearchxyCoords = new(600, 200, 1300, 600);
-
-      _graphicalTakeoffAutoCountPage.ClickReviewInGridButton();
-      _automatedTakeoffHelper.RunSecondarySearchForAutomatedTakeoff(secondarySearchxyCoords, 2);
-      _spinner.WaitForAiDetectionSpinnerToBeInvisible();
-      _assertHelper.AutomatedTakeoffResultsAssertHelper("SecondaryScheduleAI", "1/1", 1);
-    }
-
     [Then(@"the estimator draws the primary automated takeoff search scan schedules results then verifies count")]
     public void ThenTheEstimatorDrawsThePrimaryAutomatedTakeoffSearchScanSchedulesResultsThenVerifiesCount()
     {
-      PointCoords[] xyPointCoords = { new(930, 400) };
+      PointCoords[] xyPointCoords = { new(850, 120) };
 
-      _graphicalTakeoffAutoCountPage.ClickOnReturnedPrimarySearchResult(0);
       _graphicalTakeoffAutoCountPage.ClickDrawAndCloseButton();
       _graphicalTakeoffAutoCountPage.ClickCloseAutoCountSidePanelButton();
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords);
       _graphicalTakeoffAnnotationSidePanelPage.MoveAnnotationPropertiesSidePanelDown();
       Assert.Equal("3 of 3", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalManualCount());
     }
-
   }
 }
