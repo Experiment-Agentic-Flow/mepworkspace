@@ -1979,6 +1979,12 @@
   pointer-events: none;
 }
 
+.tc-project-select-disabled {
+  opacity: 0.5;
+  pointer-events: none;
+  cursor: not-allowed;
+}
+
 // Dark mode support for DevExtreme DateBox — uses shared mixin from _dx-datebox-theme.scss
 // TODO(modus-upstream): DevExtreme DateBox requires ::ng-deep for dark theme until DX provides theme API
 :host-context([data-theme='modus-modern-dark']),
