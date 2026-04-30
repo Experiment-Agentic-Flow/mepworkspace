@@ -974,7 +974,7 @@ describe('ImportItemsComponent', () => {
     });
 
     it('should save column mapping when user selects a column to map', () => {
-      component.onMappingChanged('itemDescription', { value: 'Description' });
+      component.onMappingChanged({key: 'itemDescription', required: true}, { value: 'Description' });
       fixture.detectChanges();
       expect(component.columnMappings['itemDescription']).toEqual('Description');
     });
@@ -1052,6 +1052,8 @@ describe('ImportItemsComponent', () => {
     });
 
     it(`should emit start file import event when columns mapping is completed`, () => {
+      const file = new File(['Description,Supplier,Total price'], 'test.csv', { type: 'text/csv' });
+      component.pendingFile = file;
       component.onMappingChanged({key: 'itemDescription', required: true}, { value: 'Description' });
       component.onMappingChanged({key: 'takeoffBase', required: true}, { value: 'Total price' });
       fixture.detectChanges();
