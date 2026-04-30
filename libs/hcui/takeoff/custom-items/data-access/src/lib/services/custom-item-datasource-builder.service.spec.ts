@@ -8,15 +8,15 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MockService } from 'ng-mocks';
 import DataSource from 'devextreme/data/data_source';
 import { CustomItemDataSourceBuilderService } from './custom-item-datasource-builder.service';
+import { sign } from 'crypto';
 
 describe('CustomItemDataSourceBuilderService', () => {
-  let estimatesApiMock: EstimatesApi;
-  const baseUrlMock = 'http://estimatelineitem.service';
+  const baseUrlMock = 'http://mock-api.com';
   let httpController: HttpTestingController;
+  let estimatesApiMock: EstimatesApi;
 
   beforeEach(() => {
     jest.clearAllMocks();
-
     estimatesApiMock = MockService(EstimatesApi, { selectedEstimateId: signal('') });
 
     TestBed.configureTestingModule({
@@ -24,11 +24,10 @@ describe('CustomItemDataSourceBuilderService', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         CustomItemDataSourceBuilderService,
-        { provide: ESTIMATE_LINE_ITEM_BASE_URI, useFactory: () => baseUrlMock },
+        { provide: ESTIMATE_LINE_ITEM_BASE_URI, useValue: baseUrlMock },
         { provide: EstimatesApi, useValue: estimatesApiMock },
       ],
     });
-
     httpController = TestBed.inject(HttpTestingController);
   });
 
@@ -56,32 +55,32 @@ describe('CustomItemDataSourceBuilderService', () => {
 
   describe('load', () => {
     it('should GET components for the selected estimate with DX query params', () => {
-      estimatesApiMock.selectedEstimateId = signal('estimate-abc');
+      estimatesApiMock.selectedEstimateId = signal('estimate-123');
+
       const subject = TestBed.inject(CustomItemDataSourceBuilderService);
       subject.getDataSource();
 
       subject.dataSource.load();
 
-      const req = httpController.expectOne((r) => r.url === `${baseUrlMock}/v1/estimate-abc/components`);
+      const req = httpController.expectOne((r) => r.url === `${baseUrlMock}/v1/estimate-123/components`);
       expect(req.request.method).toBe('GET');
       req.flush({ data: [], totalCount: 0 });
     });
   });
 
   describe('update', () => {
-    let subject: CustomItemDataSourceBuilderService;
-
-    beforeEach(() => {
-      estimatesApiMock.selectedEstimateId = signal('estimate-123');
-      subject = TestBed.inject(CustomItemDataSourceBuilderService);
-      subject.getDataSource();
-    });
+    const setupSubject = (estimateId: string) => {
+      estimatesApiMock.selectedEstimateId = signal(estimateId);
+      const subject = TestBed.inject(CustomItemDataSourceBuilderService);
+      return subject;
+    };
 
     it.each([
       ['unitPrice', 10.5],
       ['priceQuantity', 5],
     ])('should PUT to the pricing endpoint when field is %s', (field, value) => {
-      const store = subject.dataSource.store() as any;
+      const subject = setupSubject('estimate-123');
+      const store = subject.getDataSource().store() as any;
       store.update({ itemId: 'item-1' }, { [field]: value });
 
       const req = httpController.expectOne(`${baseUrlMock}/v1/estimate-123/components/pricing`);
@@ -94,7 +93,8 @@ describe('CustomItemDataSourceBuilderService', () => {
       ['labor', 0.5],
       ['laborQuantity', 1],
     ])('should PUT to the labor endpoint when field is %s', (field, value) => {
-      const store = subject.dataSource.store() as any;
+      const subject = setupSubject('estimate-123');
+      const store = subject.getDataSource().store() as any;
       store.update({ itemId: 'item-1' }, { [field]: value });
 
       const req = httpController.expectOne(`${baseUrlMock}/v1/estimate-123/components/labor`);
@@ -104,7 +104,8 @@ describe('CustomItemDataSourceBuilderService', () => {
     });
 
     it('should PUT to the properties endpoint for any other field', () => {
-      const store = subject.dataSource.store() as any;
+      const subject = setupSubject('estimate-123');
+      const store = subject.getDataSource().store() as any;
       store.update({ itemId: 'item-1' }, { itemDescription: 'Updated' });
 
       const req = httpController.expectOne(`${baseUrlMock}/v1/estimate-123/components/properties`);

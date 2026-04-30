@@ -24,33 +24,79 @@ applyTo: "**/*.spec.ts"
 
 ## Mock Lifecycle
 
-- Declare mocks at `describe` scope as `const` via `MockService()`. The reference is reused across all tests; only properties are overwritten per test.
+- **Declare mocks at top-level `describe` scope as uninitialized `let` variables.** Initializing at declaration shares one instance across every test in the file; uninitialized `let` + `beforeEach` assignment guarantees a fresh instance per test.
+```typescript
+  let myServiceMock: MyService;
+```
 - `jest.clearAllMocks()` must be the **first statement** in `beforeEach`. This resets spy call counts and return values so no test leaks into the next.
-- Initialize mocks with **minimal defaults** in `beforeEach` — just enough to satisfy initialization-time dependencies (e.g., `signal('')`, `of('')`). These values exist to prevent runtime errors, not for assertions.
-- Each test sets its own mock values **before acting**. Never rely on `beforeEach` defaults for assertions.
-- A nested `describe` may set mock values in its own `beforeEach` when those values apply to **all tests** in that group.
+- **Initialize mocks e.g. via `MockService()` in `beforeEach` with minimal defaults i.e. prevent runtime errors; they are **not** for assertions, then configure TestBed in the same `beforeEach`** so the provider binding picks up the fresh instance:
+```typescript
+  beforeEach(() => {
+    jest.clearAllMocks();
+    myMock = MockService(MyService, { myProp: '' /* minimal defaults */ });
+    TestBed.configureTestingModule({
+      providers: [{ provide: MyService, useValue: myMock }],
+    });
+  });
+```
+- **Each test owns its scenario state.** Set assertion relevant mock values at the top of the specific test i.e. `it` block, not in `beforeEach`.
+ **Do not use nested `beforeEach` for scenario state.** It hides preconditions and breaks the ability to read a test in isolation. Top-level `beforeEach` is for environment setup (TestBed config, default mock construction) only.
+- **For shared scenario setup, extract a named helper inside the relevant `describe`** and call it explicitly at the start of each `it`. The helper returns what the test within the describe needs to run (e.g., the system under test, or a configured mock). This keeps setup DRY without obscuring test preconditions.
+```typescript
+  const setupWithEstimate = (estimateId: string) => {
+    estimatesApiMock.selectedEstimateId = signal(estimateId);
+    const subject = TestBed.inject(MyService);
+    subject.init();
+    return subject;
+  };
+```
 
 ## Signal & Observable Mocking
 
 - Assign directly to mock properties: `mock.prop = signal(value)`.
 - No wrappers needed - `MockService` creates a plain object with writable properties.
 
+### Observable defaults and per-test emissions
+
+- Use `EMPTY` as the minimal default for Observable properties that the component subscribes to but does not need an initial emission at construction time. This satisfies the dependency without influencing any assertion:
+```typescript
+  // beforeEach — minimal, not for assertions:
+  takeoffPricingFacade = MockService(TakeoffPricingFacade, { takeoffPricing$: EMPTY });
+```
+- When a test needs the Observable to emit specific values over the lifetime of the component, create a local `BehaviorSubject` inside the `it` block and assign it directly to the mock property before initializing the component.:
+```typescript
+  it('should update datasource when pricing changes', () => {
+    // Arrange
+    const pricingSubject = new BehaviorSubject<TakeoffPricing>({ priceTotal: 10 });
+    takeoffPricingFacade.takeoffPricing$ = pricingSubject.asObservable();
+    initComponent();
+
+    // Act
+    pricingSubject.next({ priceTotal: 20 });
+
+    // Assert
+    expect(component.gridOptions.dataSource).toEqual([expect.objectContaining({ priceTotal: 20 })]);
+  });
+```
+- **Do not share `BehaviorSubject` instances across tests** — declare them locally inside each `it` block. A shared subject accumulates emissions across tests and breaks isolation.
+
 ## Mock Strategy
 
 | Scenario | Preferred approach |
 |---|---|
-| Angular service dependency | `const mock = MockService(Dep)` declared at `describe` scope; minimal defaults in `beforeEach`; test-specific values set in each `it` block |
-| Methods asserted across many tests | `MockService(Dep, { method: jest.fn() })` declared at `describe` scope |
+| Angular service dependency | `let mock: Dep` at `describe` scope; initialized via `MockService(Dep)` in `beforeEach`; test-specific values set in each `it` block |
+| Shared scenario setup across multiple tests | Named setup helper function inside the `describe` block; called explicitly at the top of each `it` |
+| Methods asserted across many tests | `MockService(Dep, { method: jest.fn() })` in `beforeEach` |
 | All methods need spying | `spyOnAllFunctions(mock)` in `beforeEach` |
 | One-off spy for a single test | `jest.spyOn(mock, 'method')` inline in the `it` block |
 | NgRx store | `provideMockStore` with typed initial state |
 | HTTP calls | `HttpTestingController` (`provideHttpClientTesting`) |
 | Component children | `ng-mocks` `MockComponent` / `MockModule` / `MockDirective` |
+| Observable needing per-test emissions | `EMPTY` as minimal default in `beforeEach`; local `BehaviorSubject` + direct property assignment at the top of each `it` |
 
 ## Provider Registration
 
-- Use `useValue: mock` for `const` object mocks (preferred — simpler, reference never changes).
-- Use `useFactory: () => value` only for `InjectionToken` primitives (strings, numbers).
+- Use `useValue: mock` for `MockService` mocks (preferred — `TestBed.configureTestingModule` is called in `beforeEach` alongside initialization, so the fresh reference is always picked up).
 
 ## Coverage Requirement
 
@@ -83,6 +129,32 @@ The workspace enforces **100% branches, functions, lines, and statements** globa
 - `describe` blocks group by **behavior/feature** over by method name. Tests document what the code does, not its internal structure / implementation.
 - Private methods are tested indirectly through the public behavior they support.
 - Use `// Arrange`, `// Act`, `// Assert` comments in complex multi-step tests. Omit in simple single-assertion tests.
+
+## Review Verification Checklist
+
+After writing or reviewing a spec file, run through these checks in order:
+
+### Mock Lifecycle
+- [ ] All mocks declared as uninitialized `let` at describe scope — not `const`, not initialized at declaration.
+- [ ] `jest.clearAllMocks()` is the **first statement** in `beforeEach`.
+- [ ] All mocks are re-created via `MockService()` (or equivalent) inside `beforeEach`.
+- [ ] `useValue` is used for `MockService` mocks — not `useFactory`.
+
+### Minimal Defaults
+- [ ] Every value set in `beforeEach` is **the minimum needed to prevent a runtime error**, not a value that any `expect(...)` asserts against.
+- [ ] **Cross-reference check:** for every value assigned in `beforeEach`, search all `expect(...)` calls in the file — if any assertion expects that exact value, it must be moved into the `it` block that owns that scenario.
+- [ ] Observable properties default to `EMPTY` unless the component requires an emission at construction time.
+- [ ] `BehaviorSubject` instances that drive per-test scenarios are declared locally inside `it` blocks, not shared at describe scope.
+
+### Test Isolation
+- [ ] No `BehaviorSubject` or mutable state shared between tests at describe scope.
+- [ ] No nested `beforeEach` used for scenario state — only top-level `beforeEach` for environment setup.
+- [ ] Each `it` block is self-contained: the scenario is readable without needing to look at `beforeEach`.
+
+### Naming & Structure
+- [ ] All test names follow `should ... when ...` pattern.
+- [ ] `describe` blocks group by behavior, not method name.
+- [ ] AAA comments (`// Arrange`, `// Act`, `// Assert`) present in complex multi-step tests.
 
 ## Architecture & Security Rules
 
