@@ -29,7 +29,14 @@ export class MappingStepComponent implements OnInit, OnDestroy {
 
   private readonly originalFileMapping = toSignal(this.fileProcessingFacade.originalFileMapping$);
   private readonly fileMapping = toSignal(this.fileProcessingFacade.fileMapping$);
-  readonly mappingRows = computed(() => this.fileMapping()?.mappings ?? []);
+  readonly mappingRows = computed(() =>
+    (this.fileMapping()?.mappings ?? []).map((row) => ({
+      ...row,
+      targetFields: row.ignored
+        ? [IGNORE_TARGET_FIELD.name]
+        : row.targetFields,
+    }))
+  );
   readonly defaultTargetFields = toSignal(this.fileProcessingFacade.targetFields$, { initialValue: [] });
 
   readonly mappingOrigin = MappingOrigin;

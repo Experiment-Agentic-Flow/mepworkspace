@@ -73,6 +73,7 @@ describe('FileProcessingStepHeaderComponent', () => {
       dispatchComparisonApproved: jest.fn(),
       saveAndConfirmFileMapping: jest.fn(),
       saveFileMapping: jest.fn(),
+      comparisonResults$: of(null),
     };
 
     await TestBed.configureTestingModule({
@@ -288,7 +289,7 @@ describe('FileProcessingStepHeaderComponent', () => {
     expect(mockFacade.confirmCalculations).toHaveBeenCalledWith('file-123');
     expect(component.isSaving()).toBe(true);
     expect(router.navigate).not.toHaveBeenCalled();
-  })
+  });
 
   it('should call saveAndConfirmFileMapping when on Mapping step regardless of status', () => {
     fileProcessingJobSubject.next({
@@ -419,7 +420,7 @@ describe('FileProcessingStepHeaderComponent', () => {
     expect(mockFacade.confirmCalculations).toHaveBeenCalledWith('file-123');
     expect(component.isSaving()).toBe(true);
     expect(router.navigate).not.toHaveBeenCalled();
-  })
+  });
 
   it('should call confirmTransformation when on RawDataTransformation step with Completed status', () => {
     fileProcessingJobSubject.next({
@@ -444,7 +445,7 @@ describe('FileProcessingStepHeaderComponent', () => {
     expect(component.isSaving()).toBe(true);
     expect(router.navigate).not.toHaveBeenCalled();
     expect(mockFacade.saveAndConfirmFileMapping).not.toHaveBeenCalled();
-  })
+  });
 
   it('should navigate to next step when status is Completed on BusinessRules step', () => {
     fileProcessingJobSubject.next({

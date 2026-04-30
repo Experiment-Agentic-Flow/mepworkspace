@@ -7,8 +7,8 @@ import { ManufacturersService } from '../services/manufacturers/manufacturers.se
 import { TargetFieldsService } from '../services/target-fields/target-fields.service';
 import { MapingsService } from '../services/mappings/mapings.service';
 import { CalculationsService } from '../services/calculations/calculations.service';
+import { ComparisonResultsService } from '../services/comparison-results/comparison-results.service';
 import { TransformationService } from '../services/transformation/transformation.service';
-import { ComparisonService } from '../services/comparison/comparison.service';
 
 @Injectable()
 export class FileProcessingEffects {
@@ -18,8 +18,8 @@ export class FileProcessingEffects {
   private targetFieldsService = inject(TargetFieldsService);
   private mapingsService = inject(MapingsService);
   private calculationsService = inject(CalculationsService);
+  private comparisonResultsService = inject(ComparisonResultsService);
   private transformationService = inject(TransformationService);
-  private comparisonService = inject(ComparisonService);
 
   uploadFile$ = createEffect(() =>
     this.actions$.pipe(
@@ -248,6 +248,24 @@ export class FileProcessingEffects {
     )
   );
 
+  getComparisonResults$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileProcessingActions.getComparisonResults),
+      switchMap(({ fileId, pageNumber, pageSize, status }) =>
+        this.comparisonResultsService.getComparisonResults({ fileId, pageNumber, pageSize, status }).pipe(
+          map((results) => FileProcessingActions.getComparisonResultsSuccess({ results })),
+          catchError((error) =>
+            of(
+              FileProcessingActions.getComparisonResultsFailure({
+                error: error?.message ?? 'Failed to get comparison results',
+              })
+            )
+          )
+        )
+      )
+    )
+  );
+
   confirmTransformation$ = createEffect(() =>
     this.actions$.pipe(
       ofType(FileProcessingActions.confirmTransformation),
@@ -270,7 +288,7 @@ export class FileProcessingEffects {
     this.actions$.pipe(
       ofType(FileProcessingActions.confirmComparison),
       exhaustMap(({ fileId }) =>
-        this.comparisonService.confirmComparison(fileId).pipe(
+        this.comparisonResultsService.confirmComparison(fileId).pipe(
           map(() => FileProcessingActions.confirmComparisonSuccess()),
           catchError((error) =>
             error?.status === 504
