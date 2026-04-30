@@ -9,6 +9,7 @@ import {
   FileMapping,
   MappingField,
   FileCalculation,
+  GetComparisonResultsResponse,
 } from '@hcworkspace/building-materials/file-processing/model';
 
 export const updateFileProcessingState = createAction(
@@ -152,6 +153,19 @@ export const confirmCalculationsFailure = createAction(
   props<{ error: string }>()
 );
 
+export const getComparisonResults = createAction(
+  '[FileProcessing Comparison Step Page] Get Comparison Results',
+  props<{ fileId: string; pageNumber: number; pageSize: number; status?: string }>()
+);
+export const getComparisonResultsSuccess = createAction(
+  '[FileProcessing Comparison Step Page] Get Comparison Results Success',
+  props<{ results: GetComparisonResultsResponse }>()
+);
+export const getComparisonResultsFailure = createAction(
+  '[FileProcessing Comparison Step Page] Get Comparison Results Failure',
+  props<{ error: string }>()
+);
+
 export const confirmTransformation = createAction(
   '[FileProcessing Transformation Step Page] Confirm Transformation',
   props<{ fileId: string }>()
@@ -175,9 +189,7 @@ export const confirmComparisonFailure = createAction(
   '[FileProcessing Comparison Step Page] Confirm Comparison Failure',
   props<{ error: string }>()
 );
-export const comparisonApproved = createAction(
-  '[FileProcessing Dashboard] Comparison Approved'
-);
+export const comparisonApproved = createAction('[FileProcessing Dashboard] Comparison Approved');
 
 export const downloadTransformationErrorReport = createAction(
   '[FileProcessing Transformation Step Page] Download Transformation Error Report',

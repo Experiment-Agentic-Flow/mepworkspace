@@ -58,11 +58,12 @@ export class ToolbarButtonsComponent {
     this.dataSource()
       .filter((buttonData): buttonData is ToolbarButtonData => !('key' in buttonData) && !!buttonData.keyboardShortcut)
       .map((buttonData) => {
-        const { combo$, description } = buttonData.keyboardShortcut;
+        const { combo$, description, allowIn } = buttonData.keyboardShortcut;
         const keyboardShortcutData: KeyboardShortcutData = {
           callback: buttonData.onClick,
           combo$,
           description,
+          allowIn,
         };
 
         return keyboardShortcutData;

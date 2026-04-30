@@ -134,6 +134,7 @@ describe('FileProcessingFacade', () => {
             fileMapping: null,
             originalFileMapping: null,
             calculations: [],
+            comparisonResults: null,
           },
         })
       );
@@ -1062,6 +1063,156 @@ describe('FileProcessingFacade', () => {
 
       expect(result.type).toBe(FileProcessingActions.downloadTransformationErrorReportFailure.type);
       expect(result.error).toBe('Download failed');
+    });
+  });
+
+  describe('confirmCalculationsSuccess$', () => {
+    it('should emit when confirmCalculationsSuccess action is dispatched', async () => {
+      const emitPromise = firstValueFrom(facade.confirmCalculationsSuccess$);
+
+      store.dispatch(FileProcessingActions.confirmCalculationsSuccess());
+      const result = await emitPromise;
+
+      expect(result.type).toBe(FileProcessingActions.confirmCalculationsSuccess.type);
+    });
+  });
+
+  describe('confirmCalculationsFailure$', () => {
+    it('should emit when confirmCalculationsFailure action is dispatched', async () => {
+      const emitPromise = firstValueFrom(facade.confirmCalculationsFailure$);
+
+      store.dispatch(FileProcessingActions.confirmCalculationsFailure({ error: 'Confirm failed' }));
+      const result = await emitPromise;
+
+      expect(result.type).toBe(FileProcessingActions.confirmCalculationsFailure.type);
+      expect(result.error).toBe('Confirm failed');
+    });
+  });
+
+  describe('getComparisonResultsSuccess$', () => {
+    it('should emit when getComparisonResultsSuccess action is dispatched', async () => {
+      const emitPromise = firstValueFrom(facade.getComparisonResultsSuccess$);
+
+      store.dispatch(FileProcessingActions.getComparisonResultsSuccess({ results: { fileId: 'f1' } as any }));
+      const result = await emitPromise;
+
+      expect(result.type).toBe(FileProcessingActions.getComparisonResultsSuccess.type);
+    });
+  });
+
+  describe('getComparisonResultsFailure$', () => {
+    it('should emit when getComparisonResultsFailure action is dispatched', async () => {
+      const emitPromise = firstValueFrom(facade.getComparisonResultsFailure$);
+
+      store.dispatch(FileProcessingActions.getComparisonResultsFailure({ error: 'Load failed' }));
+      const result = await emitPromise;
+
+      expect(result.type).toBe(FileProcessingActions.getComparisonResultsFailure.type);
+      expect(result.error).toBe('Load failed');
+    });
+  });
+
+  describe('confirmTransformationSuccess$', () => {
+    it('should emit when confirmTransformationSuccess action is dispatched', async () => {
+      const emitPromise = firstValueFrom(facade.confirmTransformationSuccess$);
+
+      store.dispatch(FileProcessingActions.confirmTransformationSuccess());
+      const result = await emitPromise;
+
+      expect(result.type).toBe(FileProcessingActions.confirmTransformationSuccess.type);
+    });
+  });
+
+  describe('confirmTransformationFailure$', () => {
+    it('should emit when confirmTransformationFailure action is dispatched', async () => {
+      const emitPromise = firstValueFrom(facade.confirmTransformationFailure$);
+
+      store.dispatch(FileProcessingActions.confirmTransformationFailure({ error: 'Transformation failed' }));
+      const result = await emitPromise;
+
+      expect(result.type).toBe(FileProcessingActions.confirmTransformationFailure.type);
+      expect(result.error).toBe('Transformation failed');
+    });
+  });
+
+  describe('confirmComparisonSuccess$', () => {
+    it('should emit when confirmComparisonSuccess action is dispatched', async () => {
+      const emitPromise = firstValueFrom(facade.confirmComparisonSuccess$);
+
+      store.dispatch(FileProcessingActions.confirmComparisonSuccess());
+      const result = await emitPromise;
+
+      expect(result.type).toBe(FileProcessingActions.confirmComparisonSuccess.type);
+    });
+  });
+
+  describe('confirmComparisonFailure$', () => {
+    it('should emit when confirmComparisonFailure action is dispatched', async () => {
+      const emitPromise = firstValueFrom(facade.confirmComparisonFailure$);
+
+      store.dispatch(FileProcessingActions.confirmComparisonFailure({ error: 'Comparison failed' }));
+      const result = await emitPromise;
+
+      expect(result.type).toBe(FileProcessingActions.confirmComparisonFailure.type);
+      expect(result.error).toBe('Comparison failed');
+    });
+  });
+
+  describe('comparisonResults$', () => {
+    it('should emit null initially', async () => {
+      const results = await firstValueFrom(facade.comparisonResults$);
+
+      expect(results).toBeNull();
+    });
+
+    it('should emit comparison results after getComparisonResultsSuccess', async () => {
+      const mockResults = { fileId: 'file-123' } as any;
+      store.dispatch(FileProcessingActions.getComparisonResultsSuccess({ results: mockResults }));
+
+      const results = await firstValueFrom(facade.comparisonResults$);
+
+      expect(results).toEqual(mockResults);
+    });
+
+    it('should emit null after getComparisonResultsFailure', async () => {
+      store.dispatch(FileProcessingActions.getComparisonResultsSuccess({ results: { fileId: 'f1' } as any }));
+      store.dispatch(FileProcessingActions.getComparisonResultsFailure({ error: 'Load failed' }));
+
+      const results = await firstValueFrom(facade.comparisonResults$);
+
+      expect(results).toBeNull();
+    });
+  });
+
+  describe('loadComparisonResults()', () => {
+    it('should dispatch getComparisonResults action with provided params', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      facade.loadComparisonResults('file-123', 1, 20);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        FileProcessingActions.getComparisonResults({
+          fileId: 'file-123',
+          pageNumber: 1,
+          pageSize: 20,
+          status: undefined,
+        })
+      );
+    });
+
+    it('should dispatch getComparisonResults action with status when provided', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      facade.loadComparisonResults('file-123', 2, 10, 'Updated');
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        FileProcessingActions.getComparisonResults({
+          fileId: 'file-123',
+          pageNumber: 2,
+          pageSize: 10,
+          status: 'Updated',
+        })
+      );
     });
   });
 });
