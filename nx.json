@@ -3,7 +3,7 @@
     "cache": {
       "enabled": true,
       "environment": "local",
-      "path": ".angular"
+      "path": "/tmp/angular"
     }
   },
   "defaultProject": "hcui",
