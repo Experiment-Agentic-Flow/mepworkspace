@@ -33,9 +33,10 @@ export class HomePage {
 
   /**
    * Wait for the page to be fully loaded.
-   * Prefer waiting for a specific element over arbitrary timeouts.
+   * Uses the 'load' browser event rather than 'networkidle' to avoid false
+   * timeouts in SPAs with polling, WebSockets, or background requests.
    */
   async waitForLoad(): Promise<void> {
-    await this.page.waitForLoadState('networkidle');
+    await this.page.waitForLoadState('load');
   }
 }
