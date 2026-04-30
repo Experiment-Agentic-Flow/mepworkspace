@@ -16,6 +16,8 @@ export class HomePage {
 
   // ── Navigation ──────────────────────────────────────────────────────────────
   readonly pageTitle: Locator;
+  /** Present in the DOM only after Angular and mep-layout have fully bootstrapped. */
+  readonly mainContent: Locator;
 
   constructor(
     page: Page,
@@ -24,6 +26,7 @@ export class HomePage {
     this.page = page;
 
     this.pageTitle = page.getByRole('heading', { level: 1 });
+    this.mainContent = page.locator('#mainContent');
   }
 
   // ── Actions ─────────────────────────────────────────────────────────────────
@@ -35,11 +38,21 @@ export class HomePage {
   }
 
   /**
-   * Wait for the page to be fully loaded.
-   * Uses the 'load' browser event rather than 'networkidle' to avoid false
-   * timeouts in SPAs with polling, WebSockets, or background requests.
+   * Wait for the browser load event.
+   * Sufficient for smoke tests that observe network traffic (e.g. checking for
+   * 500 errors) regardless of authentication state or Angular bootstrapping.
    */
   async waitForLoad(): Promise<void> {
     await this.page.waitForLoadState('load');
+  }
+
+  /**
+   * Wait for Angular and the app shell to finish bootstrapping.
+   * Only call this after a successful automation-login redirect; #mainContent
+   * is rendered by mep-layout and is not present on the SSO sign-in page.
+   */
+  async waitForAppReady(): Promise<void> {
+    await this.page.waitForLoadState('load');
+    await this.mainContent.waitFor({ state: 'visible' });
   }
 }
