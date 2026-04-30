@@ -10,7 +10,7 @@ import {
   SavedEvent,
   SelectionChangedEvent,
 } from 'devextreme/ui/data_grid';
-import { ViewCable, CableOptions, ReducedNeutral, CableEuroClassification } from '@hcworkspace/electricaldomain/cable/data-access';
+import { ViewCable, CableOptions, ReducedNeutral, CableEuroClassification, Cpc } from '@hcworkspace/electricaldomain/cable/data-access';
 import { MaxDisconnectionTimeMode } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { DeviceCombination, DeviceCombinationOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
@@ -294,6 +294,7 @@ export interface ViewCablePatch {
   } | null;
   euroClassification?: CableEuroClassification | null;
   inGroundProperties?: { soilThermalResistivity?: number | null } | null;
+  cpc?: Cpc | null;
 }
 
 // Request body for PATCH batchupdate/{projectId}

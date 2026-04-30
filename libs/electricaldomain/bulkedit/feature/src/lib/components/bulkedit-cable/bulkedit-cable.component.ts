@@ -55,7 +55,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
   /**
    * Columns that support multi-edit propagation to other selected rows.
    */
-    private readonly multiEditColumns = ['name', 'description', 'cableTypeId', 'installationMethodId', 'euroClassification', 'connectionType',
+    private readonly multiEditColumns = ['name', 'description', 'cableTypeId', 'installationMethodId', 'euroClassification', 'cpc', 'connectionType',
     'cableNeutralSettingValue', 'length', 'temperature', 'distance', 'ciMode', 'ciOverride', 'sizeValue', 'earthFaultValue',
     'compliesTo5226201Or5226204', 'compliesTo5226202Or5226203', 'compliesTo5226204', 'soilThermalResistivityValue',
     'configurationValue', 'conduitTrunkingMaterialValue'] as const;
@@ -967,6 +967,10 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
     // Connection Type
     if ('connectionType' in newData) {
       patch.connectionType = newData.connectionType;
+    }
+
+    if ('cpc' in newData) {
+      patch.cpc = newData.cpc;
     }
 
     // Cable Length
