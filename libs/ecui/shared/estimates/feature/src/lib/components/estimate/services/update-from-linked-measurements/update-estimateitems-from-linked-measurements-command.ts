@@ -38,7 +38,7 @@ export class UpdateEstimateItemsFromLinkedMeasurementsCommand {
     private readonly undoRedoStack: UndoRedoStack,
     private readonly translation: TranslocoService,
     private readonly snackbarService: SnackbarService,
-    private readonly takeoffCalculatorService: TakeoffCalculatorService,    
+    private readonly takeoffCalculatorService: TakeoffCalculatorService,
     private readonly estimateDataAccess: EstimateDataAccess,
     private readonly uiContext: { components: { component: any; data: any }[]},
     private readonly estimateItemPassModifier: EstimateItemPassModifier,
@@ -101,8 +101,8 @@ export class UpdateEstimateItemsFromLinkedMeasurementsCommand {
   }
 
   private showConfirmLongRunningOperation(
-    selectedItems: Map<string, EstimateItem>, 
-    hasGroupedRowsWithChildren: boolean, 
+    selectedItems: Map<string, EstimateItem>,
+    hasGroupedRowsWithChildren: boolean,
     spinnerController: EstimateCommandSpinnerController | undefined
   ): void {
     const data = new ConfirmModalData();
@@ -130,7 +130,7 @@ export class UpdateEstimateItemsFromLinkedMeasurementsCommand {
   }
 
   private processUpdateOperation(
-    allItems: Map<string, EstimateItem>, 
+    allItems: Map<string, EstimateItem>,
     hasGroupedRowsWithChildren: boolean,
     spinnerController: EstimateCommandSpinnerController | undefined
   ): void {
@@ -144,7 +144,7 @@ export class UpdateEstimateItemsFromLinkedMeasurementsCommand {
 
       const linkedMeasurementsService = inject(LinkedMeasurementsService);
       const unitRepository = inject(UnitRepository);
-  
+
       linkedMeasurementsService.getUpdatedValuesFromOutOfSyncMeasurements(allItems).subscribe({
         next: (result) => {
           try {
@@ -182,7 +182,7 @@ export class UpdateEstimateItemsFromLinkedMeasurementsCommand {
                       successfullyUpdatedPasesCount++;
                       if (currentItem.estimateItem.id === selectedEstimateItemId) {
                         reportSelectedItemPassesUpdated = true;
-                      }                      
+                      }
                     }
                   } catch (e) {
                     console.error(`Failed to replace pass ${currentPass.originalPass.passNumber} for item ${currentItem.estimateItem.id}:`, e);
@@ -214,7 +214,7 @@ export class UpdateEstimateItemsFromLinkedMeasurementsCommand {
           }
 
           if (reportSelectedItemPassesUpdated) {
-            this.takeoffCalculatorService.store(TakeoffCalculatorMessageKey.PassesChanged, new PassesChange(selectedEstimateItem.id, selectedEstimateItem.passesByNumber));                      
+            this.takeoffCalculatorService.store(TakeoffCalculatorMessageKey.PassesChanged, new PassesChange(selectedEstimateItem.id, selectedEstimateItem.passesByNumber));
           }
         },
         error: (err) => {
@@ -231,7 +231,7 @@ export class UpdateEstimateItemsFromLinkedMeasurementsCommand {
     });
   }
 
-  private static getAllIndividualEstimateItems(selectedRows:  ViewRow[]) : { items: Map<string, EstimateItem>, hasGroupedRowsWithChildren: boolean } {
+  private static getAllIndividualEstimateItems(selectedRows: ViewRow[]) : { items: Map<string, EstimateItem>, hasGroupedRowsWithChildren: boolean } {
     let selectedEstimateItems: EstimateItem[] = [];
     let hasGroupedRowsWithChildren = false;
     for (let ix = 0; ix < selectedRows.length; ix++) {
@@ -249,7 +249,7 @@ export class UpdateEstimateItemsFromLinkedMeasurementsCommand {
         if (isEstimateItem) {
           selectedEstimateItems.push(currentDataItem as EstimateItem);
         }
-      }      
+      }
     }
 
     const allItems: Map<string, EstimateItem> = new Map();

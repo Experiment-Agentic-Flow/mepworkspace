@@ -24,18 +24,18 @@ const createViewState = (applyFn?: (ei: any, trackableChange: any, _?: any, __?:
 };
 
 const createEstimateItem = (overrides?: Partial<EstimateItem> & Record<string, any>) => {
-    const estimate = new Estimate('1', 'estimateName');
-    const estimateItem = new EstimateItem(estimate, 'id1');
+  const estimate = new Estimate('1', 'estimateName');
+  const estimateItem = new EstimateItem(estimate, 'id1');
 
-    estimateItem.passesByNumber = {};
-    estimateItem.takeoffUnit = 'm';
-    estimateItem.takeoffQuantity = 0;
+  estimateItem.passesByNumber = {};
+  estimateItem.takeoffUnit = 'm';
+  estimateItem.takeoffQuantity = 0;
 
-    if (overrides) {
-      Object.assign(estimateItem, overrides);
-    }
+  if (overrides) {
+    Object.assign(estimateItem, overrides);
+  }
 
-    return estimateItem;
+  return estimateItem;
 };
 
 const createPass = (passNumber = 1, unit = 'm', value = 2, annotationId?: string) => {
@@ -55,10 +55,10 @@ const createPass = (passNumber = 1, unit = 'm', value = 2, annotationId?: string
   return pass;
 };
 
-let defaultEstimateItem : EstimateItem;
-let defaultUnitRepository : UnitRepository;
-let defaultViewState : ViewState;
-let modifier : EstimateItemPassModifier;
+let defaultEstimateItem: EstimateItem;
+let defaultUnitRepository: UnitRepository;
+let defaultViewState: ViewState;
+let modifier: EstimateItemPassModifier;
 
 describe('EstimateItemPassModifier', () => {
   beforeEach(() => {
@@ -130,7 +130,7 @@ describe('EstimateItemPassModifier', () => {
 
     it('should replace an existing pass where the item doesnt have takeoff unit and quantity, update takeoffQuantity and passesByNumber on success', () => {
       const existingPassKey = 'passNumber_1';
-      const estimateItem = createEstimateItem({ passesByNumber: { [existingPassKey]: createPass(1, 'm', 2) }});
+      const estimateItem = createEstimateItem({ passesByNumber: { [existingPassKey]: createPass(1, 'm', 2) } });
       estimateItem.takeoffUnit = undefined;
       estimateItem.takeoffQuantity = undefined;
 
@@ -160,7 +160,7 @@ describe('EstimateItemPassModifier', () => {
         estimateItem,
         8,
         'm',
-        [{annotationId: 'a1-new'}] as PassValue[],
+        [{ annotationId: 'a1-new' }] as PassValue[],
         'replacement-remark',
         1,
         defaultUnitRepository,
@@ -179,7 +179,9 @@ describe('EstimateItemPassModifier', () => {
       const estimateItem = createEstimateItem({ passesByNumber: { ['passNumber_1']: createPass(1, 'm', 2) }, takeoffQuantity: 2 });
 
       let capturedTrackable: any = undefined;
-      const viewState = createViewState((ei: any, trackableChange: any) => { capturedTrackable = trackableChange; });
+      const viewState = createViewState((ei: any, trackableChange: any) => {
+        capturedTrackable = trackableChange;
+      });
 
       const result = modifier.replaceItemTakeoffQty(
         estimateItem,
@@ -223,7 +225,9 @@ describe('EstimateItemPassModifier', () => {
       const estimateItem = createEstimateItem({ passesByNumber: { ['passNumber_1']: createPass(1, 'm', 2) }, takeoffQuantity: 2 });
 
       let capturedTrackable: any = undefined;
-      const viewState = createViewState((ei: any, trackableChange: any) => { capturedTrackable = trackableChange; });
+      const viewState = createViewState((ei: any, trackableChange: any) => {
+        capturedTrackable = trackableChange;
+      });
 
       const result = modifier.replaceItemTakeoffQty(
         estimateItem,
@@ -302,8 +306,8 @@ describe('EstimateItemPassModifier', () => {
 
     it('should return CONVERSION_ERROR when unit conversion fails during removal', () => {
       const estimateItem = createEstimateItem(
-        { passesByNumber: { 
-          ['passNumber_1']: createPass(1, 'm', 2), 
+        { passesByNumber: {
+          ['passNumber_1']: createPass(1, 'm', 2),
           ['passNumber_2']: createPass(2, 'm', 3),
         }, takeoffUnit: 'ft', takeoffQuantity: 5 });
 
@@ -324,7 +328,9 @@ describe('EstimateItemPassModifier', () => {
       const estimateItem = createEstimateItem({ passesByNumber: { ['passNumber_1']: createPass(1, 'm', 2) }, takeoffQuantity: 2 });
 
       let capturedTrackable: any = undefined;
-      const viewState = createViewState((ei: any, trackableChange: any) => { capturedTrackable = trackableChange; });
+      const viewState = createViewState((ei: any, trackableChange: any) => {
+        capturedTrackable = trackableChange;
+      });
 
       const result = modifier.removeItemTakeoffQty(
         estimateItem,
@@ -501,7 +507,9 @@ describe('EstimateItemPassModifier', () => {
       const estimateItem = createEstimateItem({ passesByNumber: { ['passNumber_1']: createPass(1, 'm', 20) }, takeoffQuantity: 20 });
 
       let capturedTrackable: any = undefined;
-      const viewState = createViewState((ei: any, trackableChange: any) => { capturedTrackable = trackableChange; });
+      const viewState = createViewState((ei: any, trackableChange: any) => {
+        capturedTrackable = trackableChange;
+      });
 
       const result = modifier.updateItemTakeoffQty(
         estimateItem,
@@ -534,7 +542,7 @@ describe('EstimateItemPassModifier', () => {
       }));
     });
   });
-  
+
   describe('getLinkedAnnotationsFromPasses', () => {
     it('should return empty array when no passes or no annotations', () => {
       const estimateItem = createEstimateItem();

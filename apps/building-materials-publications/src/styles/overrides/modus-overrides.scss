@@ -213,6 +213,11 @@ modus-wc-dropdown-menu {
     .modus-wc-btn-borderless.modus-wc-btn-neutral:hover {
       background-color: transparent;
     }
+
+    .modus-wc-btn:disabled {
+      background-color: transparent;
+      opacity: 0.3;
+    }
   }
 
   .menu-wrapper {
@@ -241,6 +246,53 @@ modus-wc-dropdown-menu {
           modus-wc-icon {
             padding-right: 4px;
           }
+        }
+      }
+    }
+  }
+}
+
+modus-wc-toast {
+  modus-wc-alert {
+    .modus-wc-alert {
+      height: 56px;
+    }
+
+    .modus-wc-alert-success,
+    .modus-wc-alert-info {
+      modus-wc-icon {
+        .modus-wc-icon {
+          font-family: 'modus-icons-solid';
+        }
+      }
+    }
+
+    modus-wc-button {
+      .modus-wc-btn.modus-wc-btn-borderless.modus-wc-btn-neutral {
+        modus-wc-icon {
+          .modus-wc-icon {
+            font-size: $font-size-18;
+          }
+        }
+
+        &:hover {
+          background-color: transparent;
+        }
+      }
+    }
+  }
+
+  .notification-toast {
+    .notification-toast-alert {
+      .toast-message {
+        .title {
+          font-size: $font-size-16;
+          font-weight: $font-weight-semi-bold;
+        }
+
+        .message {
+          font-size: $font-size-16;
+          font-weight: $font-weight-regular;
         }
       }
     }

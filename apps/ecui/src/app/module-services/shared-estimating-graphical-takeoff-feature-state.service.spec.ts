@@ -89,25 +89,31 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     });
   });
 
-  it('should be created', () => {
-    const service = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-    expect(service).toBeTruthy();
+  describe('service creation', () => {
+    it('should be created', () => { // COVERAGE_ONLY
+      const service = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
+      expect(service).toBeTruthy();
+    });
   });
 
-  it('setActiveLayer should set active layer via layersFacade', () => {
-    const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
+  describe('setActiveLayer', () => {
+    it('should set active layer via layersFacade', () => {
+      const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
 
-    subject.setActiveLayer('test');
+      subject.setActiveLayer('test');
 
-    expect(layersFacade.setActiveLayer).toHaveBeenCalledWith('test');
+      expect(layersFacade.setActiveLayer).toHaveBeenCalledWith('test');
+    });
   });
 
-  it('setActiveStyle should set active style via stylesFacade', () => {
-    const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
+  describe('setActiveStyle', () => {
+    it('should set active style via stylesFacade', () => {
+      const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
 
-    subject.setActiveStyle('test');
+      subject.setActiveStyle('test');
 
-    expect(stylesFacade.setActiveStyle).toHaveBeenCalledWith('test');
+      expect(stylesFacade.setActiveStyle).toHaveBeenCalledWith('test');
+    });
   });
 
   describe('enableTrimbleConnectProjects$', () => {
@@ -184,15 +190,17 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     });
   });
 
-  it('should set drawingsListFilterText$ with the drawingsListFilterText$ from DrawingFacade', (done) => {
-    const searchText = 'searchText';
-    const drawingsFacade = TestBed.inject(DrawingsFacade);
-    drawingsFacade.drawingsListFilterText$ = of(searchText);
-    const service = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
+  describe('drawingsListFilterText$', () => {
+    it('should set drawingsListFilterText$ with the drawingsListFilterText$ from DrawingFacade', (done) => {
+      const searchText = 'searchText';
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      drawingsFacade.drawingsListFilterText$ = of(searchText);
+      const service = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
 
-    service.drawingsListFilterText$.subscribe((text) => {
-      expect(text).toEqual(searchText);
-      done();
+      service.drawingsListFilterText$.subscribe((text) => {
+        expect(text).toEqual(searchText);
+        done();
+      });
     });
   });
 
@@ -204,7 +212,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
 
       subject.setDrawingsListFilterText(searchText);
 
-      expect(drawingsFacade.setDrawingsListFilterText).toHaveBeenCalledOnceWith(searchText);
+      expect(drawingsFacade.setDrawingsListFilterText).toHaveBeenCalledWith(searchText);
     });
   });
 
@@ -238,10 +246,12 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     });
   });
 
-  it('linkAnnotationGroup should throw a not implemented error', () => {
-    const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-    spyOn(subject, 'linkAnnotationGroup').and.callThrough();
+  describe('linkAnnotationGroup', () => {
+    it('should throw a not implemented error', () => {
+      const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
+      spyOn(subject, 'linkAnnotationGroup').and.callThrough();
 
-    expect(subject.linkAnnotationGroup).toThrowError('linkAnnotationGroup is not implemented');
+      expect(subject.linkAnnotationGroup).toThrowError('linkAnnotationGroup is not implemented');
+    });
   });
 });

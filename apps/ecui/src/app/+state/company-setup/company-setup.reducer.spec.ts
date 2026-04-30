@@ -2,17 +2,18 @@ import { companySetupReducer, initialCompanySetupState, CompanySetupState } from
 import * as CompanySetupActions from './company-setup.actions';
 import { ImportStatus } from '../../models/import-status.enum';
 
-describe('Company Setup Reducer', () => {
+describe('CompanySetupReducer', () => {
+  // return default state when action is undefined
   describe('undefined action', () => {
     it('should return the default state', () => {
       const action = { type: 'default' } as any;
       const result = companySetupReducer(undefined, action);
-      
+
       expect(result).toEqual(initialCompanySetupState);
     });
   });
 
-  describe('importInProgress action', () => {
+  describe('importInProgress', () => {
     it('should set costLibraryImportStatus to In Progress and enable spinner', () => {
       const initialState: CompanySetupState = { ...initialCompanySetupState };
       const action = CompanySetupActions.importInProgress();
@@ -24,7 +25,7 @@ describe('Company Setup Reducer', () => {
     });
   });
 
-  describe('pollImportStatusCostLibrary action', () => {
+  describe('pollCostLibraryStatus', () => {
     it('should set costLibraryImportStatus to In Progress and enable spinner', () => {
       const initialState: CompanySetupState = { ...initialCompanySetupState };
       const action = CompanySetupActions.pollCostLibraryStatus();
@@ -36,7 +37,7 @@ describe('Company Setup Reducer', () => {
     });
   });
 
-  describe('pollImportStatusUnits action', () => {
+  describe('pollUnitsStatus', () => {
     it('should set unitsImportStatus to In Progress and enable spinner', () => {
       const initialState: CompanySetupState = { ...initialCompanySetupState };
       const action = CompanySetupActions.pollUnitsStatus();
@@ -48,7 +49,7 @@ describe('Company Setup Reducer', () => {
     });
   });
 
-  describe('costLibraryImportCompleted action', () => {
+  describe('costLibraryImportCompleted', () => {
     it('should set costLibraryImportStatus to Completed with spinner still active when units import is not completed', () => {
       const initialState: CompanySetupState = {
         ...initialCompanySetupState,
@@ -76,7 +77,7 @@ describe('Company Setup Reducer', () => {
     });
   });
 
-  describe('unitsImportCompleted action', () => {
+  describe('unitsImportCompleted', () => {
     it('should set unitsImportStatus to Completed with spinner still active when cost library import is not completed', () => {
       const initialState: CompanySetupState = {
         ...initialCompanySetupState,
@@ -104,7 +105,7 @@ describe('Company Setup Reducer', () => {
     });
   });
 
-  describe('importCompleted action', () => {
+  describe('importCompleted', () => {
     it('should mark both imports as completed and disable spinner', () => {
       const initialState: CompanySetupState = {
         ...initialCompanySetupState,

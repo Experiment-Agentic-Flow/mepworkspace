@@ -10,8 +10,10 @@ describe('UtilityService', () => {
     service = TestBed.inject(UtilityService);
   });
 
-  it('should be created', () => {
-    expect(service).toBeTruthy();
-    service.setSignOut(true);
+  describe('service creation', () => {
+    it('should be created', () => { // COVERAGE_ONLY
+      expect(service).toBeTruthy();
+      service.setSignOut(true);
+    });
   });
 });

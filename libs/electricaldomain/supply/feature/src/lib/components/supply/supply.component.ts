@@ -109,12 +109,12 @@ export class SupplyComponent {
           this.projectId = params['projectId'];
           this.supplyId = params['supplyId'];
           console.log('InitializeSupply Params:' + 'ProjectId:', this.projectId + ' SupplyId:' + this.supplyId);
+          this.store.dispatch(initializeSupply({ projectId: this.projectId, supplyId: this.supplyId }));
           return this.supplyFacade.fetchedSupply$;
         }
       ))
       .subscribe((supply) => {
         if (!supply) {
-          this.store.dispatch(initializeSupply({ projectId: this.projectId, supplyId: this.supplyId }));
           this.gainsightHelperService.prepareGainsightWhenAccessModeExternal();
         }
       });

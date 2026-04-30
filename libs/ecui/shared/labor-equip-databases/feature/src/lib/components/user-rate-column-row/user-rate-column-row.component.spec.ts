@@ -9,15 +9,15 @@ import { EventEmitter, provideZoneChangeDetection } from '@angular/core';
 import { BaseRateColumn } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { of } from "rxjs";
 
-describe(LabEqUserRateColumnRowComponent.name, () => {
+describe('LabEqUserRateColumnRowComponent', () => {
   let component: LabEqUserRateColumnRowComponent;
   let fixture: ComponentFixture<LabEqUserRateColumnRowComponent>;
 
   const LabEqDbFacadeStub = <any>{
-    get getUpdatedRateTableSettings$() {
-        return of();
-    },
     get getUpdatedRateTable$() {
+      return of();
+    },
+    get getUpdatedRateTableSettings$() {
       return of();
     }
   };
@@ -55,174 +55,188 @@ describe(LabEqUserRateColumnRowComponent.name, () => {
     component.allUserRateColumnRows = [userRateColumnRow];
     component.allColumns = [...component.allBaseRateColumnRows, ...component.allUserRateColumnRows];
     component.customRateColumnValueType = [
-      { id: LabEqUserRateColumnType.Amount, name: 'Amount' }, 
+      { id: LabEqUserRateColumnType.Amount, name: 'Amount' },
       { id: LabEqUserRateColumnType.Percent, name: 'Percent' }
     ];
     fixture.detectChanges();
   });
 
-  it("should create", () => {
-    expect(component).toBeTruthy();
+  describe('component creation', () => {
+    it('should create the component', () => { // COVERAGE_ONLY
+      expect(component).toBeTruthy();
+    });
   });
 
-  it("get all data", () => {
-    let allData = [];
-    component.setAllUserRateColumnRows = null;
-    allData = component.allUserRateColumnRows;
-    expect(allData.length).toBe(1);
+  describe('setAllUserRateColumnRows', () => {
+    it('should update row collections when inputs are set', () => {
+      let allData = [];
+      component.setAllUserRateColumnRows = null;
+      allData = component.allUserRateColumnRows;
+      expect(allData.length).toBe(1);
 
-    allData.push(new UserRateColumnRow(new UserRateColumn()));
-    component.allUserRateColumnRows = allData;
-    expect(allData.length).toBe(2);
+      allData.push(new UserRateColumnRow(new UserRateColumn()));
+      component.allUserRateColumnRows = allData;
+      expect(allData.length).toBe(2);
 
-    const data = [];
-    data.push(component.userRateColumnRow);
-    component.allUserRateColumnRows = data;
-    expect(component.allUserRateColumnRows.length).toBe(1);
+      const data = [];
+      data.push(component.userRateColumnRow);
+      component.allUserRateColumnRows = data;
+      expect(component.allUserRateColumnRows.length).toBe(1);
 
-    component.setUserRateColumnRow = null;
-    component.setUserRateColumnRow = component.userRateColumnRow;
+      component.setUserRateColumnRow = null;
+      component.setUserRateColumnRow = component.userRateColumnRow;
+    });
   });
 
+  describe('changedName', () => {
+    it('should trim and emit name changes when the value changes', () => {
+      component.rowUpdated = new EventEmitter<{ row: UserRateColumnRow, fieldName: string}>();
+      component.userRateColumnRow.name = "hello";
+      component.userRateColumnRow.nameLogic.value = "hello!";
+      component.changedName();
+      expect(component.userRateColumnRow.name).toBe("hello");
 
-  it("changedName", () => {
-    component.rowUpdated = new EventEmitter<{ row: UserRateColumnRow, fieldName: string}>();
-    component.userRateColumnRow.name = "hello";
-    component.userRateColumnRow.nameLogic.value = "hello!";
-    component.changedName();
-    expect(component.userRateColumnRow.name).toBe("hello");
+      component.userRateColumnRow.name = "hello";
+      component.userRateColumnRow.nameLogic.value = " hello";
+      component.changedName();
+      expect(component.userRateColumnRow.name).toBe("hello");
+    });
 
-    component.userRateColumnRow.name = "hello";
-    component.userRateColumnRow.nameLogic.value = " hello";
-    component.changedName();
-    expect(component.userRateColumnRow.name).toBe("hello");
+    it('should flag duplicate names when another row already uses the same value', () => {
+      let ur = new UserRateColumn();
+      ur.name = 'NAME'
+      component.userRateColumnRow.nameLogic.value = 'NAME';
+      component.userRateColumnRow.name = 'NAME'
+      component.allUserRateColumnRows.push(new UserRateColumnRow(ur));
+      component.changedName();
+      expect(component.userRateColumnRow.nameLogic.errorCode).toBe('nameAlreadyExists2');
+    });
   });
 
-  it("should Expand Row on Keypress", () => {
-    component.onExpandOrCollapseRowKeypress({
-      key: KeyboardEventKey.ArrowUp,
-      stopPropagation: () => {},
-      preventDefault: () => {}
-    } as KeyboardEvent);
-    expect(component.userRateColumnRow.isExpanded).toBeFalsy();
+  describe('onExpandOrCollapseRowKeypress', () => {
+    it('should ignore non-space keypresses and expand the row manually when toggled', () => {
+      component.onExpandOrCollapseRowKeypress({
+        key: KeyboardEventKey.ArrowUp,
+        stopPropagation: () => {},
+        preventDefault: () => {}
+      } as KeyboardEvent);
+      expect(component.userRateColumnRow.isExpanded).toBeFalsy();
 
-    component.onExpandOrCollapseRowKeypress({
-      key: KeyboardEventKey.Space,
-      stopPropagation: () => {},
-      preventDefault: () => {}
-    } as KeyboardEvent);
+      component.onExpandOrCollapseRowKeypress({
+        key: KeyboardEventKey.Space,
+        stopPropagation: () => {},
+        preventDefault: () => {}
+      } as KeyboardEvent);
 
-    expect(component.userRateColumnRow.isExpanded).toBeFalsy();
+      expect(component.userRateColumnRow.isExpanded).toBeFalsy();
 
-    component.expandOrCollapseRow();
-    expect(component.userRateColumnRow.isExpanded).toBe(true);
+      component.expandOrCollapseRow();
+      expect(component.userRateColumnRow.isExpanded).toBe(true);
+    });
   });
 
-  it('should check typeChanged', () => {
-    component.selectedType = undefined;
-    component.typeChanged(undefined);
-    expect(component.selectedType).toBe(undefined);
+  describe('typeChanged', () => {
+    it('should update the selected type and emit when the type changes', () => {
+      component.selectedType = undefined;
+      component.typeChanged(undefined);
+      expect(component.selectedType).toBe(undefined);
 
-    const updateSpy = jest.spyOn(component.rowUpdated, 'emit');
-    let urc = new UserRateColumnRow(new UserRateColumn());
-    urc.id = '1';
-    urc.name ='urc1';
-    urc.userRateColumn = new UserRateColumn();
-    component.userRateColumnRow = urc ;
-    component.typeChanged(LabEqUserRateColumnType.Percent);
-    expect(component.selectedType).toEqual(component.customRateColumnValueType[1]);
-    expect(updateSpy).toHaveBeenCalled();
+      const updateSpy = jest.spyOn(component.rowUpdated, 'emit');
+      let urc = new UserRateColumnRow(new UserRateColumn());
+      urc.id = '1';
+      urc.name = 'urc1';
+      urc.userRateColumn = new UserRateColumn();
+      component.userRateColumnRow = urc ;
+      component.typeChanged(LabEqUserRateColumnType.Percent);
+      expect(component.selectedType).toEqual(component.customRateColumnValueType[1]);
+      expect(updateSpy).toHaveBeenCalled();
 
-    component.expandOrCollapseRow();
-    expect(component.selectedType).toEqual(component.customRateColumnValueType[1]);
-
+      component.expandOrCollapseRow();
+      expect(component.selectedType).toEqual(component.customRateColumnValueType[1]);
+    });
   });
 
-  it('should call facade to update user rate column settings', () => {
-    let labEqRateTableDto = new LabEqRateTableDto();
-    labEqRateTableDto.id = '1';
-    labEqRateTableDto.name = 'Test 1';
+  describe('ngOnInit', () => {
+    it('should call the facade and update row data when table settings change', () => {
+      let labEqRateTableDto = new LabEqRateTableDto();
+      labEqRateTableDto.id = '1';
+      labEqRateTableDto.name = 'Test 1';
 
-    const userRateColumn = new UserRateColumn()
-    userRateColumn.id = '11';
-    userRateColumn.name = 'UR1';
-    userRateColumn.valueType = LabEqUserRateColumnType.Amount;
-    userRateColumn.sumTo = [];
-    userRateColumn.applyTo = '';
-    labEqRateTableDto.userRateColumns = [userRateColumn];
-    labEqRateTableDto.baseRateColumns = [];
+      const userRateColumn = new UserRateColumn()
+      userRateColumn.id = '11';
+      userRateColumn.name = 'UR1';
+      userRateColumn.valueType = LabEqUserRateColumnType.Amount;
+      userRateColumn.sumTo = [];
+      userRateColumn.applyTo = '';
+      labEqRateTableDto.userRateColumns = [userRateColumn];
+      labEqRateTableDto.baseRateColumns = [];
 
-    let labEqDbsFacade = TestBed.inject(LabEqDbsFacade);
-    const getUpdatedRateTableSpy = jest.spyOn(labEqDbsFacade, 'getUpdatedRateTable$', 'get').mockReturnValue(of(labEqRateTableDto));
-    jest.spyOn(labEqDbsFacade, 'getUpdatedRateTableSettings$', 'get').mockReturnValue(of(labEqRateTableDto));
+      let labEqDbsFacade = TestBed.inject(LabEqDbsFacade);
+      const getUpdatedRateTableSpy = jest.spyOn(labEqDbsFacade, 'getUpdatedRateTable$', 'get').mockReturnValue(of(labEqRateTableDto));
+      jest.spyOn(labEqDbsFacade, 'getUpdatedRateTableSettings$', 'get').mockReturnValue(of(labEqRateTableDto));
 
-    component.ngOnInit();
-    expect(getUpdatedRateTableSpy).toHaveBeenCalled();
-    expect(component.allUserRateColumnRows.length).toBe(1);
-    expect(component.allColumns.length).toBe(1);
+      component.ngOnInit();
+      expect(getUpdatedRateTableSpy).toHaveBeenCalled();
+      expect(component.allUserRateColumnRows.length).toBe(1);
+      expect(component.allColumns.length).toBe(1);
 
-    component.setAllUserRateColumnRows = [new UserRateColumnRow(userRateColumn)];
-    expect(component.allUserRateColumnRows.length).toBe(1);
-    expect(component.allColumns.length).toBe(1);
-  }); 
-
-  it('should check typeChanged', () => {
-    component.allColumns = [...component.allBaseRateColumnRows, ...component.allUserRateColumnRows];
-
-    component.selectedRateColumn = undefined;
-    component.applyToRateColumnChanged(undefined);
-    expect(component.selectedRateColumn).toBe(undefined);
-
-    const updateSpy = jest.spyOn(component.rowUpdated, 'emit');
-
-    component.applyToRateColumnChanged(component.allBaseRateColumnRows[0].id);
-    expect(component.selectedRateColumn).toEqual(component.allBaseRateColumnRows[0].baseRateColumn.name);
-    expect(updateSpy).toHaveBeenCalled();
+      component.setAllUserRateColumnRows = [new UserRateColumnRow(userRateColumn)];
+      expect(component.allUserRateColumnRows.length).toBe(1);
+      expect(component.allColumns.length).toBe(1);
+    });
   });
 
-  it('should work updateSumToColumnName()', () => {
-    let ur = new UserRateColumn();
-    ur.id = '123';
-    ur.name = 'name';
-    ur.sumTo = ['test id'];
-    ur.applyTo = 'ur1';
-    ur.valueType = 'Percent';
-    let userRateColumn = new UserRateColumnRow(ur);
-    component.checkedBaseRateColumnIds = [];
-    component.allColumns = [new UserRateColumnRow(ur)];
-    let br = new BaseRateColumn();
-    br.id = 'test id';
-    br.name= ' test name';
-    component.allBaseRateColumns = [br];
-    let urColumn = new UserRateColumnRow(ur);
-    component.allBaseRateColumns.push(urColumn);
+  describe('applyToRateColumnChanged', () => {
+    it('should update the selected rate column and emit when the value changes', () => {
+      component.allColumns = [...component.allBaseRateColumnRows, ...component.allUserRateColumnRows];
 
-    component.setUserRateColumnRow = userRateColumn ;
-    expect(component.userRateColumnRow).toEqual(userRateColumn);
-    expect(component.allBaseRateAndCustomRateColumns).not.toContain(userRateColumn);
-    
-    component.updateSumToColumnName(userRateColumn.userRateColumn.sumTo);
-    expect(component.checkedBaseRateColumnIds.length).toBe(1);
+      component.selectedRateColumn = undefined;
+      component.applyToRateColumnChanged(undefined);
+      expect(component.selectedRateColumn).toBe(undefined);
 
-    let baserateColumn = new BaseRateColumn();
-    baserateColumn.id = 'test id1';
-    baserateColumn.name = 'test name1'
-    component.allBaseRateColumns.push(baserateColumn);
-    const updateSpy = jest.spyOn(component.rowUpdated, 'emit');
-    component.allBaseRateColumnChanged({newValue: [br.id], allSelected: false});
-    expect(updateSpy).toHaveBeenCalled();
+      const updateSpy = jest.spyOn(component.rowUpdated, 'emit');
 
-    component.allBaseRateColumnChanged({newValue: [br.id, baserateColumn.id], allSelected: true});
-    expect(updateSpy).toHaveBeenCalled();
+      component.applyToRateColumnChanged(component.allBaseRateColumnRows[0].id);
+      expect(component.selectedRateColumn).toEqual(component.allBaseRateColumnRows[0].baseRateColumn.name);
+      expect(updateSpy).toHaveBeenCalled();
+    });
   });
 
-  it("should check for duplicate", () => {
-    let ur = new UserRateColumn();
-    ur.name = 'NAME'
-    component.userRateColumnRow.nameLogic.value = 'NAME';
-    component.userRateColumnRow.name = 'NAME'
-    component.allUserRateColumnRows.push(new UserRateColumnRow(ur));
-    component.changedName();
-    expect(component.userRateColumnRow.nameLogic.errorCode).toBe('nameAlreadyExists2');
+  describe('updateSumToColumnName', () => {
+    it('should track selected base rate columns and emit sum changes', () => {
+      let ur = new UserRateColumn();
+      ur.id = '123';
+      ur.name = 'name';
+      ur.sumTo = ['test id'];
+      ur.applyTo = 'ur1';
+      ur.valueType = 'Percent';
+      let userRateColumn = new UserRateColumnRow(ur);
+      component.checkedBaseRateColumnIds = [];
+      component.allColumns = [new UserRateColumnRow(ur)];
+      let br = new BaseRateColumn();
+      br.id = 'test id';
+      br.name = ' test name';
+      component.allBaseRateColumns = [br];
+      let urColumn = new UserRateColumnRow(ur);
+      component.allBaseRateColumns.push(urColumn);
+
+      component.setUserRateColumnRow = userRateColumn ;
+      expect(component.userRateColumnRow).toEqual(userRateColumn);
+      expect(component.allBaseRateAndCustomRateColumns).not.toContain(userRateColumn);
+
+      component.updateSumToColumnName(userRateColumn.userRateColumn.sumTo);
+      expect(component.checkedBaseRateColumnIds.length).toBe(1);
+
+      let baserateColumn = new BaseRateColumn();
+      baserateColumn.id = 'test id1';
+      baserateColumn.name = 'test name1'
+      component.allBaseRateColumns.push(baserateColumn);
+      const updateSpy = jest.spyOn(component.rowUpdated, 'emit');
+      component.allBaseRateColumnChanged({newValue: [br.id], allSelected: false});
+      expect(updateSpy).toHaveBeenCalled();
+
+      component.allBaseRateColumnChanged({newValue: [br.id, baserateColumn.id], allSelected: true});
+      expect(updateSpy).toHaveBeenCalled();
+    });
   });
 });

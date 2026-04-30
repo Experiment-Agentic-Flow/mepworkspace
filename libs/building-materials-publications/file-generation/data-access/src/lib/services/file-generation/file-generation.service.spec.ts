@@ -80,6 +80,26 @@ describe('FileGenerationService', () => {
     });
   });
 
+  describe('getFileStream', () => {
+    it('should call get file stream http endpoint', () => {
+      const exportId = 'export-123';
+      const expectedResponse = new Blob(['file-content'], { type: 'application/pdf' });
+      let result: Blob | undefined;
+
+      service.getFileStream(exportId).subscribe((response) => {
+        result = response;
+      });
+
+      const request = httpTestingController.expectOne(`${baseUri}/exports/${exportId}/download`);
+      expect(request.request.method).toBe('GET');
+      expect(request.request.responseType).toBe('blob');
+
+      request.flush(expectedResponse);
+
+      expect(result).toEqual(expectedResponse);
+    });
+  });
+
   describe('createExport', () => {
     it('should call create export http endpoint', () => {
       const requestBody = {

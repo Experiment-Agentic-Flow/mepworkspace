@@ -87,10 +87,11 @@ describe('Costtypes Selectors', () => {
             new Date(),
             '',
             '',
-            '',            
+            '',
             0,
             0,
             0,
+            '',
             '',
             '',
             '',
@@ -197,104 +198,122 @@ describe('Costtypes Selectors', () => {
     };
   });
 
-  it('getAllCostTypes() should return the list of Costtypes', () => {
-    const results = costtypesQuery.getAllCostTypes(storeState);
-    const selId = getCosttypesId(results[1]);
+  describe('getAllCostTypes', () => {
+    it('getAllCostTypes() should return the list of Costtypes', () => {
+      const results = costtypesQuery.getAllCostTypes(storeState);
+      const selId = getCosttypesId(results[1]);
 
-    expect(results.length).toBe(3);
-    expect(selId).toBe('PRODUCT-BBB');
+      expect(results.length).toBe(3);
+      expect(selId).toBe('PRODUCT-BBB');
+    });
   });
 
-  it("getLoaded() should return the current 'loaded' status", () => {
-    const result = costtypesQuery.getLoaded(storeState);
+  describe('getLoaded', () => {
+    it("getLoaded() should return the current 'loaded' status", () => {
+      const result = costtypesQuery.getLoaded(storeState);
 
-    expect(result).toBe(true);
+      expect(result).toBe(true);
+    });
   });
 
-  it("getError() should return the current 'error' storeState", () => {
-    const result = costtypesQuery.getError(storeState);
+  describe('getError', () => {
+    it("getError() should return the current 'error' storeState", () => {
+      const result = costtypesQuery.getError(storeState);
 
-    expect(result).toBe(ERROR_MSG);
+      expect(result).toBe(ERROR_MSG);
+    });
   });
 
-  it("getUpdatedError() should return the current 'updatederror' storeState", () => {
-    let result = costtypesQuery.getUpdatedError(storeState);
-    expect(result).toBeUndefined();
-    const costType = new CostTypeDto();
-    storeState = {
-      costtypes: {
-        ...storeState.costtypes,
-        updatedError: { costType: costType, error: 'error' }
-      }
-    };
+  describe('getUpdatedError', () => {
+    it("getUpdatedError() should return the current 'updatederror' storeState", () => {
+      let result = costtypesQuery.getUpdatedError(storeState);
+      expect(result).toBeUndefined();
+      const costType = new CostTypeDto();
+      storeState = {
+        costtypes: {
+          ...storeState.costtypes,
+          updatedError: { costType: costType, error: 'error' }
+        }
+      };
 
-    result = costtypesQuery.getUpdatedError(storeState);
-    expect(result.error).toBe('error');
-    expect(result.costType).toBe(costType);
+      result = costtypesQuery.getUpdatedError(storeState);
+      expect(result.error).toBe('error');
+      expect(result.costType).toBe(costType);
+    });
   });
 
-  it("getCreated() should return the current 'created' status", () => {
-    let result = costtypesQuery.getCreated(storeState);
-    expect(result).toBeUndefined();
-    storeState = {
-      costtypes: {
-        ...storeState.costtypes,
-        created: storeState.costtypes.list[0]
-      }
-    };
-    result = costtypesQuery.getCreated(storeState);
-    expect(result.id).toBe('PRODUCT-AAA');
+  describe('getCreated', () => {
+    it("getCreated() should return the current 'created' status", () => {
+      let result = costtypesQuery.getCreated(storeState);
+      expect(result).toBeUndefined();
+      storeState = {
+        costtypes: {
+          ...storeState.costtypes,
+          created: storeState.costtypes.list[0]
+        }
+      };
+      result = costtypesQuery.getCreated(storeState);
+      expect(result.id).toBe('PRODUCT-AAA');
+    });
   });
 
-  it('getDuplicateCostTypeID() should return the current duplicate status', () => {
-    let result = costtypesQuery.getDuplicatedCostTypeId(storeState);
-    expect(result).toBeUndefined();
-    storeState = {
-      costtypes: {
-        ...storeState.costtypes,
-        duplicatedId: storeState.costtypes.list[1].id
-      }
-    };
-    result = costtypesQuery.getDuplicatedCostTypeId(storeState);
-    expect(result).toBe('PRODUCT-BBB');
+  describe('getDuplicatedCostTypeId', () => {
+    it('getDuplicateCostTypeID() should return the current duplicate status', () => {
+      let result = costtypesQuery.getDuplicatedCostTypeId(storeState);
+      expect(result).toBeUndefined();
+      storeState = {
+        costtypes: {
+          ...storeState.costtypes,
+          duplicatedId: storeState.costtypes.list[1].id
+        }
+      };
+      result = costtypesQuery.getDuplicatedCostTypeId(storeState);
+      expect(result).toBe('PRODUCT-BBB');
+    });
   });
 
-  it("getCreatedId() should return the current 'createdId' storeState", () => {
-    let result = costtypesQuery.getCreatedId(storeState);
-    expect(result).toBeUndefined();
-    storeState = {
-      costtypes: {
-        ...storeState.costtypes,
-        createdId: storeState.costtypes.list[1].id
-      }
-    };
-    result = costtypesQuery.getCreatedId(storeState);
-    expect(result).toBe('PRODUCT-BBB');
+  describe('getCreatedId', () => {
+    it("getCreatedId() should return the current 'createdId' storeState", () => {
+      let result = costtypesQuery.getCreatedId(storeState);
+      expect(result).toBeUndefined();
+      storeState = {
+        costtypes: {
+          ...storeState.costtypes,
+          createdId: storeState.costtypes.list[1].id
+        }
+      };
+      result = costtypesQuery.getCreatedId(storeState);
+      expect(result).toBe('PRODUCT-BBB');
+    });
   });
 
-  it("getDeletedCosttype() should return the current 'deletedCosttypeId' storeState", () => {
-    let result = costtypesQuery.getDeletedCostType(storeState);
-    expect(result).toBeUndefined();
-    storeState = {
-      costtypes: {
-        ...storeState.costtypes,
-        deletedCostTypeId: storeState.costtypes.list[1].id
-      }
-    };
-    result = costtypesQuery.getDeletedCostType(storeState);
-    expect(result).toBe('PRODUCT-BBB');
+  describe('getDeletedCostType', () => {
+    it("getDeletedCosttype() should return the current 'deletedCosttypeId' storeState", () => {
+      let result = costtypesQuery.getDeletedCostType(storeState);
+      expect(result).toBeUndefined();
+      storeState = {
+        costtypes: {
+          ...storeState.costtypes,
+          deletedCostTypeId: storeState.costtypes.list[1].id
+        }
+      };
+      result = costtypesQuery.getDeletedCostType(storeState);
+      expect(result).toBe('PRODUCT-BBB');
+    });
   });
 
-  it("getRestoredCosttype() should return the current 'RestoredCosttypeId' storeState", () => {
-    let result = costtypesQuery.getRestoredCostTypeId(storeState);
-    expect(result).toBeUndefined();
-    storeState = {
-      costtypes: {
-        ...storeState.costtypes,
-        restoredCostTypeId: storeState.costtypes.list[1].id
-      }
-    };
-    result = costtypesQuery.getRestoredCostTypeId(storeState);
-    expect(result).toBe('PRODUCT-BBB');
+  describe('getRestoredCostTypeId', () => {
+    it("getRestoredCosttype() should return the current 'RestoredCosttypeId' storeState", () => {
+      let result = costtypesQuery.getRestoredCostTypeId(storeState);
+      expect(result).toBeUndefined();
+      storeState = {
+        costtypes: {
+          ...storeState.costtypes,
+          restoredCostTypeId: storeState.costtypes.list[1].id
+        }
+      };
+      result = costtypesQuery.getRestoredCostTypeId(storeState);
+      expect(result).toBe('PRODUCT-BBB');
+    });
   });
 });

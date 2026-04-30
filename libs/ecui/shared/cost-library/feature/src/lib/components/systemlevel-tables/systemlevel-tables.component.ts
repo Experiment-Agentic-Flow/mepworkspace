@@ -22,11 +22,11 @@ enum SystemTableType {
 
 class SystemTable {
   type: SystemTableType;
-  nameKey: string; 
+  nameKey: string;
   icon: string;
   isSvgIcon: boolean;
   route: string;
-}; 
+};
 
 @Component({
   selector: 'twineworkspace-systemlevel-tables',
@@ -37,7 +37,7 @@ class SystemTable {
 export class SystemlevelTablesComponent implements OnDestroy, AfterViewInit {
 
   systemTables: SystemTable[] = [];
-  
+
   allSystemTables: SystemTable[] = [
     {
       type: SystemTableType.laborRatesAndCrews,
@@ -113,7 +113,7 @@ export class SystemlevelTablesComponent implements OnDestroy, AfterViewInit {
   }
 
   ngOnInit() {
-  
+
   }
 
   scrollToSystemTables() {
@@ -153,6 +153,6 @@ export class SystemlevelTablesComponent implements OnDestroy, AfterViewInit {
       event.preventDefault();
       event.stopPropagation();
     }
-  }  
+  }
 }
 

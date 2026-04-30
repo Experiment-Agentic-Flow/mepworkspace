@@ -333,9 +333,45 @@ export abstract class SharedGraphicalTakeoffApi {
   abstract toggleSearchText(): void;
 
   /**
+   * The OCR search result highlights to render on the canvas.
+   * Each entry corresponds to one matching OCR element in the current drawing.
+   */
+  abstract readonly ocrSearchHighlights: Signal<OcrSearchHighlight[]>;
+
+  /**
+   * The zero-based index of the currently active (orange) highlight within `ocrSearchHighlights`.
+   * -1 means no active highlight.
+   */
+  abstract readonly activeOcrHighlightIndex: Signal<number>;
+
+  /**
+   * Applies OCR search result highlights on the canvas for the current drawing.
+   * All highlights are rendered in yellow; the one at `activeIndex` is rendered in orange.
+   *
+   * @param highlights - The bounding-box regions to highlight.
+   * @param activeIndex - Zero-based index of the active highlight (-1 for none).
+   */
+  abstract highlightOcrSearchResults(highlights: OcrSearchHighlight[], activeIndex: number): void;
+
+  /**
+   * Removes all OCR search highlights from the canvas.
+   */
+  abstract clearOcrSearchHighlights(): void;
+
+  /**
    * Removes the overlay image from the canvas, if it exists.
    */
   abstract removeOverlayImage(): void;
+}
+
+/**
+ * Represents the screen coordinates of a single OCR text match to be highlighted on the canvas.
+ */
+export interface OcrSearchHighlight {
+  /** [x1, y1, x2, y2] bounding box of the matched OCR element. */
+  boundingBox: [number, number, number, number];
+  /** Page number within the drawing on which the element appears. */
+  pageNumber: number;
 }
 
 /**

@@ -9,11 +9,13 @@ describe('SharedEstimatesFeatureModule', () => {
     }).compileComponents();
   });
 
-  it('should create', () => {
-    expect(new SharedEstimatesFeatureModule(new ModalUrlService())).toBeDefined();
+  describe('general', () => {
+    it('should create', () => { // COVERAGE_ONLY
+      expect(new SharedEstimatesFeatureModule(new ModalUrlService())).toBeDefined();
 
-    const handler = new TwineTranslocoMissingHandler();
-    expect(handler.handle('commands.tooltips.aaa')).toBeDefined();
-    expect(handler.handle('key')).toBeDefined();
+      const handler = new TwineTranslocoMissingHandler();
+      expect(handler.handle('commands.tooltips.aaa')).toBeDefined();
+      expect(handler.handle('key')).toBeDefined();
+    });
   });
 });

@@ -90,6 +90,18 @@
                   }
                 }
               }
+
+              &.dx-row-focused {
+                td {
+                  background-color: $col_blue_pale;
+                  border-bottom: 1px solid $dev_extreme_gray;
+                  border-top: none;
+
+                  .dx-template-wrapper {
+                    background-color: $col_blue_pale;
+                  }
+                }
+              }
             }
 
             &.dx-freespace-row {

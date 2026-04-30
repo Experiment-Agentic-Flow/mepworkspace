@@ -31,7 +31,7 @@ function createMockPagingResponse(
   };
 }
 
-describe('PaginatedRequestUtil', () => {
+describe('PaginatedRequestHandler', () => {
   describe('fetchAllPages', () => {
     it('should return empty array when first page has no items', (done) => {
       const emptyPage = createMockPagingResponse([], 0);
@@ -71,7 +71,7 @@ describe('PaginatedRequestUtil', () => {
     it('should fetch single bulk page when items exceed initial but fit in one bulk page', (done) => {
       const totalItems = 50;
       const items = generateMockItems(totalItems);
-      
+
       const firstPage = createMockPagingResponse(items.slice(0, 10), totalItems, 10);
       const bulkPage = createMockPagingResponse(items, totalItems, 500);
 
@@ -90,7 +90,7 @@ describe('PaginatedRequestUtil', () => {
 
     it('should handle empty items when fetching single bulk page (totalPages <= 1)', (done) => {
       const totalItems = 50;
-      
+
       const firstPage = createMockPagingResponse(generateMockItems(10), totalItems, 10);
       const emptyBulkPage = createMockPagingResponse([], totalItems, 500);
 
@@ -109,7 +109,7 @@ describe('PaginatedRequestUtil', () => {
 
     it('should handle undefined items when fetching single bulk page (totalPages <= 1)', (done) => {
       const totalItems = 50;
-      
+
       const firstPage = createMockPagingResponse(generateMockItems(10), totalItems, 10);
       const bulkPageWithUndefinedItems = createMockPagingResponse([], totalItems, 500);
       bulkPageWithUndefinedItems.items = undefined;
@@ -131,7 +131,7 @@ describe('PaginatedRequestUtil', () => {
       const totalItems = 1200;
       const pageSize = 500;
       const totalPages = 3; // 1200 / 500 = 3 (ceiling)
-      
+
       const firstPage = createMockPagingResponse(generateMockItems(10, 'initial-'), totalItems, 10);
 
       const fetchPage = jest.fn().mockImplementation(
@@ -139,8 +139,8 @@ describe('PaginatedRequestUtil', () => {
           if (pageNumber === 1 && pageSize === 10) {
             return of(firstPage);
           }
-          const itemsInPage = pageNumber === totalPages 
-            ? totalItems - (pageSize * (totalPages - 1)) 
+          const itemsInPage = pageNumber === totalPages
+            ? totalItems - (pageSize * (totalPages - 1))
             : pageSize;
           return of(createMockPagingResponse(
             generateMockItems(itemsInPage, `page${pageNumber}-`),
@@ -150,9 +150,9 @@ describe('PaginatedRequestUtil', () => {
         }
       );
 
-      PaginatedRequestHandler.fetchAllPages<TestItem>({ 
+      PaginatedRequestHandler.fetchAllPages<TestItem>({
         fetchPage,
-        concurrencyLimit: 3 
+        concurrencyLimit: 3
       }).subscribe(result => {
         expect(result.length).toBe(totalItems);
         // Should have called: 1 initial + 3 bulk pages
@@ -263,7 +263,7 @@ describe('PaginatedRequestUtil', () => {
       const firstPage = createMockPagingResponse(items.slice(0, 20), items.length, 20);
       const fetchPage = jest.fn().mockReturnValue(of(firstPage));
 
-      PaginatedRequestHandler.fetchAllPages<TestItem>({ 
+      PaginatedRequestHandler.fetchAllPages<TestItem>({
         fetchPage,
         initialPageSize: 20
       }).subscribe(result => {
@@ -275,7 +275,7 @@ describe('PaginatedRequestUtil', () => {
     it('should respect custom bulkPageSize', (done) => {
       const totalItems = 100;
       const items = generateMockItems(totalItems);
-      
+
       const firstPage = createMockPagingResponse(items.slice(0, 10), totalItems, 10);
       const bulkPage = createMockPagingResponse(items, totalItems, 100);
 
@@ -283,7 +283,7 @@ describe('PaginatedRequestUtil', () => {
         .mockReturnValueOnce(of(firstPage))
         .mockReturnValueOnce(of(bulkPage));
 
-      PaginatedRequestHandler.fetchAllPages<TestItem>({ 
+      PaginatedRequestHandler.fetchAllPages<TestItem>({
         fetchPage,
         bulkPageSize: 100
       }).subscribe(result => {
@@ -310,19 +310,19 @@ describe('PaginatedRequestUtil', () => {
             // Count how many page requests are currently in flight
             const currentConcurrent = pageCalls.filter(p => p !== 0).length;
             maxConcurrentPages = Math.max(maxConcurrentPages, currentConcurrent);
-            
+
             return of(createMockPagingResponse(
               generateMockItems(pageSize, `page${pageNumber}-`),
               totalItems,
               pageSize
             ));
           }
-          
+
           return of(firstPage);
         }
       );
 
-      PaginatedRequestHandler.fetchAllPages<TestItem>({ 
+      PaginatedRequestHandler.fetchAllPages<TestItem>({
         fetchPage,
         concurrencyLimit: 2
       }).subscribe(result => {

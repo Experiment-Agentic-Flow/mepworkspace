@@ -1,8 +1,6 @@
-import { inject, Injectable } from '@angular/core';
+import { effect, inject, Injectable } from '@angular/core';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService } from '@jsverse/transloco';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { filter, map } from 'rxjs';
 import ArrayStore from 'devextreme/data/array_store';
 import { featureScopeFactory, featureScopeName } from '../transloco.scope';
 
@@ -23,17 +21,13 @@ export class WbsColumnFilterService {
   private wbsTreeFilterStores = new Map<string, ArrayStore>();
 
   constructor() {
-    // Listen for WBS node creation events and update stores automatically
-    this.hcuiWbsApi.createNodeSuccess$
-      .pipe(
-        takeUntilDestroyed(),
-        map(() => this.hcuiWbsApi.lastCreatedNode()),
-        filter((node) => !!node)
-      )
-      .subscribe((node) => {
-        // Update the store for the affected tree
-        this.refreshWbsTreeStore(node.treeId);
+    // React to any WBS node list mutation and keep all cached stores in sync.
+    effect(() => {
+      this.hcuiWbsApi.wbsNodesList();
+      this.wbsTreeFilterStores.forEach((_, treeId) => {
+        this.refreshWbsTreeStore(treeId);
       });
+    });
   }
 
   getWbsNodeLookup(treeId: string): {
@@ -102,8 +96,11 @@ export class WbsColumnFilterService {
 
     const blankNode = {
       nodeKey: -1, // (Blank) value
-      nodeValue: this.translocoService.translate('filter.blank', {}, 
-        this.translationScopes.find(x => x.scope === featureScopeName).scope),
+      nodeValue: this.translocoService.translate(
+        'filter.blank',
+        {},
+        this.translationScopes.find((x) => x.scope === featureScopeName).scope
+      ),
     };
 
     return [

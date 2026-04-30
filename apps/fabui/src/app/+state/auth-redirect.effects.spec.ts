@@ -3,7 +3,6 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Observable, of } from 'rxjs';
-import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
 import {
   MepAuthenticateActionTypes,
   MepAuthenticateFacade,
@@ -128,18 +127,6 @@ describe('AuthRedirectEffects', () => {
         });
       }
     );
-  });
-
-  describe('loadFeatureFlags$', () => {
-    it('should map SetToken to loadInitialFeatureFlags with empty app-specific flags', (done: () => void) => {
-      const action = { type: MepAuthenticateActionTypes.SetToken };
-      actions$ = of(action);
-
-      effects.loadFeatureFlags$.subscribe((result) => {
-        expect(result).toEqual(FeatureFlagsActions.loadInitialFeatureFlags({ applicationSpecificFeatureFlags: [] }));
-        done();
-      });
-    });
   });
 
   describe('loginCallbackRedirectFallback$', () => {

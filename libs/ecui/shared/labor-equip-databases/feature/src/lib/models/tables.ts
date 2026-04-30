@@ -61,29 +61,31 @@ export class LabEqDbTableDefinition {
     this.items = [];
     this.initializeTitles();
     this.findState = new FindState(translation, snackbarService);
-    this.columnInfos = this.createTableColumnInfos();    
+    this.columnInfos = this.createTableColumnInfos();
 
     this.hasCodeField = this.columnInfos.some(ci => ci.fieldName == FieldPath.nameof<LabEqItemRow>("code"));
     this.initialSortFieldName = this.columnInfos[0].fieldName;
-    if (this.hasCodeField)
+    if (this.hasCodeField) {
       this.textInputFieldNames = [FieldPath.nameof<LabEqItemRow>("code"), FieldPath.nameof<LabEqItemRow>("name")];
-    else if(this.tableType !== TableType.rateTables)
+    } else if (this.tableType !== TableType.rateTables) {
       this.textInputFieldNames = [FieldPath.nameof<LabEqItemRow>("name")];
-    
+    }
+
     if (this.tableType === TableType.crews || this.tableType === TableType.databases) {
       this.textInputFieldNames = [];
     }
     this.initializeFindState(this.findState);
     this.initializeEmptyState();
 
-    this.loadMemberMoreMenuItems();      
+    this.loadMemberMoreMenuItems();
   }
 
   initializeEmptyState() {
     let prefix = "labeq." + this.tableType;
-    if (this.tableType == TableType.databases)
+    if (this.tableType == TableType.databases) {
       prefix += (this.isEquipment ? ".equipment" : ".labor");
-      
+    }
+
     this.emptyStateData = new EmptyStateData();
     this.emptyStateData.icon = "empty-variable-member.svg";
     this.emptyStateData.title = this.translation.translate(prefix + ".emptyStateNoRowsTitle");
@@ -92,8 +94,9 @@ export class LabEqDbTableDefinition {
 
   initializeTitles() {
     let prefix = "labeq." + this.tableType;
-    if (this.tableType == TableType.databases)
+    if (this.tableType == TableType.databases) {
       prefix += (this.isEquipment ? ".equipment" : ".labor");
+    }
     this.title = this.translation.translate(prefix + ".title");
     this.titleForCreate = this.translation.translate(prefix + ".titleForCreate");
     this.titleForEdit = this.translation.translate(prefix + ".titleForEdit");
@@ -134,15 +137,16 @@ export class LabEqDbTableDefinition {
       moreMenuItem.isSvgIcon = false;
       this.moreMenuItems.push(moreMenuItem);
     }
-  }       
+  }
 
   refreshMoreMenuItems() {
     const row = this.selectedRow;
     this.moreMenuItems.forEach(item => {
-      if (item.key === MoreKeys.Edit || item.key === MoreKeys.Duplicate)
+      if (item.key === MoreKeys.Edit || item.key === MoreKeys.Duplicate) {
         item.disabled = !row || row.isNewItem;
-      else if (item.key === MoreKeys.Delete)
+      } else if (item.key === MoreKeys.Delete) {
         item.disabled = !row;
+      }
     });
   }
 
@@ -157,8 +161,9 @@ export class LabEqDbTableDefinition {
     };
 
     findState.getFindStartAt = () => {
-      if (!this.selectedId)
+      if (!this.selectedId) {
         return undefined;
+      }
 
       const selectedItem = this.items.find(item => item.id === this.selectedId);
       const rowIndex = selectedItem ? this.items.indexOf(selectedItem) : 0;
@@ -178,10 +183,10 @@ export class LabEqDbTableDefinition {
     };
   }
 
-  createTableColumnInfos(): SimpleColumnInfo[]  {
+  createTableColumnInfos(): SimpleColumnInfo[] {
     const codeLabel = this.translation.translate("code");
     const nameLabel = this.translation.translate("name");
     const lastModifiedLabel = this.translation.translate("lastModified");
-    return LabEqItemRow.createTableColumnInfos(this.tableType, codeLabel, nameLabel, lastModifiedLabel);  
-  }  
+    return LabEqItemRow.createTableColumnInfos(this.tableType, codeLabel, nameLabel, lastModifiedLabel);
+  }
 }
