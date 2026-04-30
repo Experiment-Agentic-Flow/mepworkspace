@@ -9,6 +9,7 @@ import {
   computed,
   input,
   ViewChild,
+  afterNextRender,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { fromEvent, debounceTime } from 'rxjs';
@@ -30,7 +31,7 @@ export const COST_ALLOCATION_CONTAINERS_STORAGE_KEY = 'cost-allocation-container
   standalone: true,
   imports: [TranslocoModule, CostAllocationGridComponent, CostAllocationWbsTabsComponent, AngularSplitModule],
 })
-export class EstimateCloseoutCostAllocationComponent implements AfterViewInit {
+export class EstimateCloseoutCostAllocationComponent {
   private readonly localStorageService = inject(LocalStorageService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly closeoutFacade = inject(CloseoutFacade);
@@ -78,10 +79,8 @@ export class EstimateCloseoutCostAllocationComponent implements AfterViewInit {
         this.applyLatestSplitSize();
         this.refreshGrid();
       });
-  }
 
-  ngAfterViewInit(): void {
-    setTimeout(() => {
+    afterNextRender(() => {
       this.applyLatestSplitSize();
       this.cdr.detectChanges();
     });
