@@ -24,21 +24,21 @@ describe('EstimateItemsClipboard', () => {
   let modalAdapters: ModalAdapter[];
   let undoRedoStack: UndoRedoStack;
   let snackbarService: SnackbarService;
-  let userAppSettingManager: UserAppSettingManager
+  let userAppSettingManager: UserAppSettingManager;
 
-  const esSvc = <any> {
+  const esSvc = {
     update: (value) => of(value)
   };
-  const eiSvc = <any>{
+  const eiSvc = {
     add: (dto: any) => of(dto),
     addEstimateItems: (value: string[]) => of([])
   };
-  const totalSvc = <any>{
+  const totalSvc = {
   };
 
   const ecNotifier = new EstimateChangeNotifier();
 
-  const transition = <any>{
+  const transition = {
     loadNewWbsHierarchies(estimate: Estimate, wbsHierarchies: WbsHierarchyForService[], typeId: TypeId) {
       // do the basics so our test expectations can be checked
       const estimateDataSourceParts = new EstimateDataSourceParts();
@@ -58,7 +58,7 @@ describe('EstimateItemsClipboard', () => {
     },
   };
 
-  const wbsLoadSaveStub = <any>{
+  const wbsLoadSaveStub = {
     updateWbsEstimateIntersects(item: any) {
       return of(true);
     },
@@ -104,7 +104,7 @@ describe('EstimateItemsClipboard', () => {
     clearCreateWbsItemsFailed() {}
   };
 
-  const userAppSettingManagerStub = <any>{
+  const userAppSettingManagerStub = {
     getSettingByKeys(key1, key2) {
       return of(false);
     },

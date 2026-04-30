@@ -66,23 +66,6 @@ describe('GroupSortPanelComponent', () => {
       expect(component.allEditingViewSortInfo.length).toBe(1);
     });
 
-    it('should check add sort row 2', () => {
-      component.selectedViewId = "Takeoff View"
-      const sortInfo = new EditingViewSortInfo();
-      sortInfo.id = "2";
-      sortInfo.viewSortInfo = new ViewSortInfo("DummyTypeId", component.selectedViewId, "description", DataType.String, GroupMode.HeadTotals);
-      sortInfo.viewSortInfo.fieldDisplayName = "Code";
-      component.allEditingViewSortInfo = [sortInfo];
-      component.addNewSortRow();
-      expect(component.allEditingViewSortInfo.length).toBe(2);
-
-      component.loadSortGroupDetails(undefined);
-
-      sortInfo.viewSortInfo = new ViewSortInfo(undefined, component.selectedViewId, "description", DataType.String, GroupMode.HeadTotals);
-
-      component.loadSortGroupDetails([sortInfo.viewSortInfo]);
-      expect(component.allEditingViewSortInfo.length).toBe(1);
-    });
 
     it('should check add sort - mock editing sort row to check focus', () => {
       component.allEditingViewSortInfo = [];
@@ -105,6 +88,26 @@ describe('GroupSortPanelComponent', () => {
       const fromSortVM = jest.spyOn(EditingViewSortInfo, 'fromViewSortInfo');
       fromSortVM.mockReturnValue(newSort as any);
       component.addNewSortRow();
+      expect(component.allEditingViewSortInfo.length).toBe(1);
+    });
+  });
+
+  describe('loadSortGroupDetails', () => {
+    it('should check add sort row 2', () => {
+      component.selectedViewId = "Takeoff View"
+      const sortInfo = new EditingViewSortInfo();
+      sortInfo.id = "2";
+      sortInfo.viewSortInfo = new ViewSortInfo("DummyTypeId", component.selectedViewId, "description", DataType.String, GroupMode.HeadTotals);
+      sortInfo.viewSortInfo.fieldDisplayName = "Code";
+      component.allEditingViewSortInfo = [sortInfo];
+      component.addNewSortRow();
+      expect(component.allEditingViewSortInfo.length).toBe(2);
+
+      component.loadSortGroupDetails(undefined);
+
+      sortInfo.viewSortInfo = new ViewSortInfo(undefined, component.selectedViewId, "description", DataType.String, GroupMode.HeadTotals);
+
+      component.loadSortGroupDetails([sortInfo.viewSortInfo]);
       expect(component.allEditingViewSortInfo.length).toBe(1);
     });
   });

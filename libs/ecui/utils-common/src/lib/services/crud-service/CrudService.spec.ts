@@ -300,7 +300,7 @@ describe(MockCrudService.name, () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientModule, HttpClientTestingModule],
-      providers: [EntityService]
+      providers: [{ provide: EntityService, useClass: MockCrudService }]
     });
   });
 
