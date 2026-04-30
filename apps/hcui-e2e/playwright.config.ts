@@ -23,6 +23,16 @@ config(); // load .env from the project root (apps/hcui-e2e/.env)
 const baseURL = process.env['HCUI_BASE_URL'] ?? 'http://localhost:4200';
 const isCI = !!process.env['CI'];
 const isRemote = !!process.env['HCUI_BASE_URL'];
+const automationLogin = process.env['AUTOMATION_LOGIN'] === 'true';
+
+// Guard: AUTOMATION_LOGIN requires an explicit HCUI_BASE_URL so the bypass
+// flag can never fire against an unintended environment.
+if (automationLogin && !isRemote) {
+  throw new Error(
+    'AUTOMATION_LOGIN=true requires HCUI_BASE_URL to be set. ' +
+      'Set HCUI_BASE_URL to the target environment URL before enabling the automation bypass.',
+  );
+}
 
 export default defineConfig({
   testDir: './src/tests',
@@ -46,6 +56,7 @@ export default defineConfig({
 
   use: {
     baseURL,
+    automationLogin,
 
     /** Collect a trace on the first retry of a failed test for debugging. */
     trace: 'on-first-retry',

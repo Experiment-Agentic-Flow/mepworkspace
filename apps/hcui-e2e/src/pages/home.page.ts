@@ -17,7 +17,10 @@ export class HomePage {
   // ── Navigation ──────────────────────────────────────────────────────────────
   readonly pageTitle: Locator;
 
-  constructor(page: Page) {
+  constructor(
+    page: Page,
+    private readonly automationLogin = false,
+  ) {
     this.page = page;
 
     this.pageTitle = page.getByRole('heading', { level: 1 });
@@ -27,7 +30,7 @@ export class HomePage {
 
   /** Navigate to the application login page. */
   async goto(): Promise<void> {
-    const query = process.env['AUTOMATION_LOGIN'] === 'true' ? '?automation=true' : '';
+    const query = this.automationLogin ? '?automation=true' : '';
     await this.page.goto(`/login${query}`);
   }
 

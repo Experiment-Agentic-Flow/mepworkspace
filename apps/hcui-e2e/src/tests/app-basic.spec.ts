@@ -16,7 +16,7 @@ test.describe('HCUI – Application basics', () => {
     await expect(homePage.page).toHaveTitle(/.+/);
   });
 
-  test('should reach a loaded state without network errors', async ({ page }) => {
+  test('should reach a loaded state without network errors', async ({ page, automationLogin }) => {
     // Attach the listener before navigating so no responses are missed.
     // The homePage fixture auto-navigates before the test body runs, so we
     // construct the page object manually here to control navigation order.
@@ -28,7 +28,7 @@ test.describe('HCUI – Application basics', () => {
       }
     });
 
-    const homePage = new HomePage(page);
+    const homePage = new HomePage(page, automationLogin);
     await homePage.goto();
     await homePage.waitForLoad();
 
