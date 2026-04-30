@@ -7,6 +7,7 @@ import { SpecializedAssembliesSearchAdapter } from './specialized-assemblies-sea
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { SearchFilterCategory } from '@hcworkspace/shared/content/unified-search/data-access';
 import { TranslocoService } from '@jsverse/transloco';
+import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 
 describe('SpecializedAssembliesSearchAdapter', () => {
   beforeEach(() => {
@@ -74,7 +75,9 @@ describe('SpecializedAssembliesSearchAdapter', () => {
       const pageSize = 50;
       jest
         .spyOn(assemblySearchService, 'getSeededAssemblies')
-        .mockReturnValue(of({ items: [{ assemblyId: 'test-id', name: 'test-name' }] } as any));
+        .mockReturnValue(
+          of({ items: [{ assemblyId: 'test-id', name: 'test-name', assemblyCategory: AssemblyCategory.Specialized }] } as any)
+        );
 
       const emits = [];
       subject
@@ -92,7 +95,9 @@ describe('SpecializedAssembliesSearchAdapter', () => {
       const pageSize = 50;
       jest
         .spyOn(assemblySearchService, 'getSeededAssemblies')
-        .mockReturnValue(of({ items: [{ assemblyId: 'test-id', name: 'test-name' }] } as any));
+        .mockReturnValue(
+          of({ items: [{ assemblyId: 'test-id', name: 'test-name', assemblyCategory: AssemblyCategory.Specialized }] } as any)
+        );
 
       const emits = [];
       subject
@@ -110,7 +115,9 @@ describe('SpecializedAssembliesSearchAdapter', () => {
       const pageSize = 50;
       jest
         .spyOn(assemblySearchService, 'getSeededAssemblies')
-        .mockReturnValue(of({ items: [{ assemblyId: 'test-id', name: 'test-name' }] } as any));
+        .mockReturnValue(
+          of({ items: [{ assemblyId: 'test-id', name: 'test-name', assemblyCategory: AssemblyCategory.Specialized }] } as any)
+        );
 
       const emits = [];
       subject
@@ -128,7 +135,15 @@ describe('SpecializedAssembliesSearchAdapter', () => {
       const pageSize = 50;
       jest
         .spyOn(assemblySearchService, 'getSeededAssemblies')
-        .mockReturnValue(of({ totalItems: 30, items: [{ assemblyId: 'test-id', name: 'test-name' }] } as any));
+        .mockReturnValue(
+          of({
+            totalItems: 30,
+            items: [
+              { assemblyId: 'test-id', name: 'test-name', assemblyCategory: AssemblyCategory.Specialized },
+              { assemblyId: 'non-specialized-id', name: 'filtered-out', assemblyCategory: AssemblyCategory.Assembly },
+            ],
+          } as any)
+        );
 
       const emits = [];
       subject
@@ -136,9 +151,25 @@ describe('SpecializedAssembliesSearchAdapter', () => {
         .subscribe((searchResults) => emits.push(searchResults));
 
       expect(emits[0]).toEqual({
-        totalCount: 30,
-        data: [{ id: 'test-id', assemblyId: 'test-id', name: 'test-name', hasDetails: true }],
+        totalCount: 1,
+        data: [
+          {
+            id: 'test-id',
+            assemblyId: 'test-id',
+            name: 'test-name',
+            assemblyCategory: AssemblyCategory.Specialized,
+            hasDetails: true,
+          },
+        ],
       });
+
+      expect(subject.cachedLengthCountSearchResults).toEqual([
+        {
+          assemblyId: 'test-id',
+          name: 'test-name',
+          assemblyCategory: AssemblyCategory.Specialized,
+        },
+      ]);
     });
 
     it('should throw error and show the toast error message when an error occurs', () => {
@@ -281,7 +312,9 @@ describe('SpecializedAssembliesSearchAdapter with OrderBy', () => {
       const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchService);
       jest
         .spyOn(assemblyLibrarySearchService, 'getSeededAssemblies')
-        .mockReturnValue(of({ items: [{ assemblyId: 'test-id', name: 'test-name' }] } as any));
+        .mockReturnValue(
+          of({ items: [{ assemblyId: 'test-id', name: 'test-name', assemblyCategory: AssemblyCategory.Specialized }] } as any)
+        );
 
       const subject = TestBed.inject(SpecializedAssembliesSearchAdapter);
       const filters = [] as SearchFilterCategory[];
