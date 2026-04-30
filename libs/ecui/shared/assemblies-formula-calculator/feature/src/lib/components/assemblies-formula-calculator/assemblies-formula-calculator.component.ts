@@ -149,18 +149,18 @@ export class AssembliesFormulaCalculatorComponent {
   }
 
   private hasOtherFieldsError(): boolean {
-      const variables = this.assembliesFormulaCalculatorVariablesList;
-      for (const v of variables) {
-        const code = v.textInputLogic.errorCode;
-        if (
-          code !== '' &&
+    const variables = this.assembliesFormulaCalculatorVariablesList;
+    for (const v of variables) {
+      const code = v.textInputLogic.errorCode;
+      if (
+        code !== '' &&
           code !== AssembliesFormulaCalculatorVariable.valueBelowMinWarnCode &&
           code !== AssembliesFormulaCalculatorVariable.valueAboveMaxWarnCode
-        ) {
-          return true;
-        }
+      ) {
+        return true;
       }
-      return false;
+    }
+    return false;
   }
 
   private calculate(): void {
@@ -215,7 +215,7 @@ export class AssembliesFormulaCalculatorComponent {
 
           this.assembliesFormulaCalculatorState.setStatus(AssembliesFormulaCalculatorStatus.None);
           this.assembliesFormulaCalculatorState.setMessages(primaryErrorMessage, primaryWarningMessage);
-          if(result.resultVariableValue) {
+          if (result.resultVariableValue) {
             this.assembliesFormulaCalculatorState.setFormulaResultValue(result.resultVariableValue.value);
           }
         },

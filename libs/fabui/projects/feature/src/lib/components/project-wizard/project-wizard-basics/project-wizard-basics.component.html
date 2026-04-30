@@ -48,15 +48,12 @@
           <label class="wizard-step-form__field">
             <span class="wizard-step-form__label">Project Color</span>
             <input
+              id="projectColor"
               class="modus-wc-input modus-wc-text-input modus-wc-input-bordered modus-wc-input-md"
               type="text"
-              formControlName="color"
-              [colorPicker]="form.get('color')?.value ?? '#FFFFFF'"
+              disabled
               [style.background-color]="form.get('color')?.value"
               [style.color]="isLightColor(form.get('color')?.value ?? '#FFFFFF') ? '#000' : '#fff'"
-              cpOutputFormat="hex"
-              (colorPickerChange)="onColorChange($event)"
-              (input)="onColorInput($event)"
             />
           </label>
         </div>

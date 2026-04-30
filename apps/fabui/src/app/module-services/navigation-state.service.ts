@@ -85,6 +85,14 @@ export class NavigationStateService implements StateService {
           dataProductId: 'projects',
         },
         {
+          id: 'workPackages',
+          text: this.getMenuLabel(menuTranslations, 'workPackages'),
+          link: '/work-packages',
+          icon: 'package',
+          items: [],
+          dataProductId: 'workPackages',
+        },
+        {
           id: '3dViewer',
           text: this.getMenuLabel(menuTranslations, '3Dviewer'),
           link: '/3Dviewer',

@@ -24,21 +24,27 @@ describe('EstimateWbsItemContainerComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  describe('component creation', () => {
+    it('should create the component', () => { // COVERAGE_ONLY
+      expect(component).toBeTruthy();
+    });
   });
 
-  it('should wbsItemChildClicked', () => {
-    const spy = spyOn(component.wbsItemClicked, 'emit');
+  describe('wbsItemChildClicked', () => {
+    it('should emit wbsItemClicked when a child is clicked', () => {
+      const spy = spyOn(component.wbsItemClicked, 'emit');
 
-    component.wbsItemChildClicked(new BrowserListWbsItem());
-    expect(spy).toHaveBeenCalled();
+      component.wbsItemChildClicked(new BrowserListWbsItem());
+      expect(spy).toHaveBeenCalled();
+    });
   });
 
-  it('should wbsItemChildClicked', () => {
-    const spy = spyOn(component.wbsItemDoubleClicked, 'emit');
+  describe('wbsItemChildDoubleClicked', () => {
+    it('should emit wbsItemDoubleClicked when a child is double clicked', () => {
+      const spy = spyOn(component.wbsItemDoubleClicked, 'emit');
 
-    component.wbsItemChildDoubleClicked(new BrowserListWbsItem());
-    expect(spy).toHaveBeenCalled();
+      component.wbsItemChildDoubleClicked(new BrowserListWbsItem());
+      expect(spy).toHaveBeenCalled();
+    });
   });
 });

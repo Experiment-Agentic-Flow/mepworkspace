@@ -13,8 +13,8 @@ describe('FormulasCalculatorState', () => {
 
     return TestBed.inject(FormulasCalculatorState);
   };
-  
-  describe('computed messages', () => {
+
+  describe('warningMessage', () => {
     it('should return empty warning message when not set', () => {
       const state = createState();
 
@@ -23,20 +23,22 @@ describe('FormulasCalculatorState', () => {
       expect(state.warningMessage()).toBe('');
     });
 
-    it('should return error message when set', () => {
-      const state = createState();
-
-      state.setMessages('error', '');
-
-      expect(state.errorMessage()).toBe('error');
-    });
-
     it('should return trimmed warning message when set', () => {
       const state = createState();
 
       state.setMessages('', ' warning ');
 
       expect(state.warningMessage()).toBe('warning');
+    });
+  });
+
+  describe('errorMessage', () => {
+    it('should return error message when set', () => {
+      const state = createState();
+
+      state.setMessages('error', '');
+
+      expect(state.errorMessage()).toBe('error');
     });
 
     it('should return empty error message when set to undefined', () => {

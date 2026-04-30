@@ -95,12 +95,12 @@ describe('ProjectsEffects', () => {
   });
 
   describe('loadProjects$', () => {
-    it('should work', () => {
+    it('should load projects when the LoadProjects action is dispatched', () => {
       actions = hot('-a-|', { a: new LoadProjects() });
       expect(effects.loadProjects$).toBeObservable(hot('-a-|', { a: new ProjectsLoaded([]) }));
     });
 
-    it('should emit an appropriate action error', () => {
+    it('should emit an error action when loading projects fails', () => {
       const serviceStub = TestBed.inject(ProjectService);
       const response = cold('#', null, { error: 'Error' });
       jest.spyOn(serviceStub, 'getAllProjects').mockReturnValue(response as any);
@@ -111,12 +111,12 @@ describe('ProjectsEffects', () => {
   });
 
   describe('loadProjectTypes$', () => {
-    it('should work', () => {
+    it('should load project types when the LoadProjectTypes action is dispatched', () => {
       actions = hot('-a-|', { a: new LoadProjectTypes() });
       expect(effects.loadProjectTypes$).toBeObservable(hot('-a-|', { a: new ProjectTypesLoaded([]) }));
     });
 
-    it('should emit an appropriate action error', () => {
+    it('should emit an error action when loading project types fails', () => {
       const serviceStub = TestBed.inject(ProjectTypeService);
       const response = cold('#', null, { error: 'Error' });
       jest.spyOn(serviceStub, 'getAllProjectTypes').mockReturnValue(response as any);
@@ -129,19 +129,19 @@ describe('ProjectsEffects', () => {
   });
 
   describe('loadConnectLicenses$', () => {
-    it('should work', () => {
+    it('should load connect licenses when the LoadConnectLicenses action is dispatched', () => {
       actions = hot('-a-|', { a: new LoadConnectLicenses() });
       expect(effects.loadConnectLicenses$).toBeObservable(hot('-a-|', { a: new ConnectLicensesLoaded([]) }));
     });
   });
 
   describe('getProjectDetails$', () => {
-    it('should work', () => {
+    it('should load project details when the GetProjectDetails action is dispatched', () => {
       actions = hot('-a-|', { a: new GetProjectDetails('1') });
       expect(effects.getProjectDetails$).toBeObservable(hot('-a-|', { a: new GotProjectDetails([]) }));
     });
 
-    it('should emit an appropriate action error', () => {
+    it('should emit an error action when loading project details fails', () => {
       const serviceStub = TestBed.inject(ProjectService);
       const response = cold('#', null, { error: 'Error' });
       jest.spyOn(serviceStub, 'getDetails').mockReturnValue(response as any);
@@ -154,7 +154,7 @@ describe('ProjectsEffects', () => {
   });
 
   describe('createProject$', () => {
-    it('should work', () => {
+    it('should create a project when the CreateProject action is dispatched', () => {
       const payload = new FormData();
       payload.append('name', 'project1');
       payload.append('startDate', new Date().toString());
@@ -167,7 +167,7 @@ describe('ProjectsEffects', () => {
       expect(effects.createProject$).toBeObservable(hot('-a-|', { a: new ProjectCreated(new ProjectDto()) }));
     });
 
-    it('should emit an appropriate action error', () => {
+    it('should emit an error action when creating a project fails', () => {
       const serviceStub = TestBed.inject(ProjectService);
       const response = cold('#', null, { error: 'Error' });
       jest.spyOn(serviceStub, 'create').mockReturnValue(response as any);
@@ -178,7 +178,7 @@ describe('ProjectsEffects', () => {
   });
 
   describe('updateProject$', () => {
-    it('should work', () => {
+    it('should update a project when the UpdateProject action is dispatched', () => {
       actions = hot('-a-|', { a: new UpdateProject('1', new JsonPatch()) });
       const serviceStub = TestBed.inject(ProjectService);
       jest.spyOn(serviceStub, 'update').mockReturnValue(of(new ProjectDto()) as any);
@@ -186,7 +186,7 @@ describe('ProjectsEffects', () => {
       expect(effects.updateProject$).toBeObservable(hot('-a-|', { a: new ProjectUpdated(new ProjectDto()) }));
     });
 
-    it('should emit an appropriate action error', () => {
+    it('should emit an error action when updating a project fails', () => {
       const serviceStub = TestBed.inject(ProjectService);
       const response = cold('#', null, { error: 'Error' });
       jest.spyOn(serviceStub, 'update').mockReturnValue(response as any);

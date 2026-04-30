@@ -21,119 +21,132 @@ import { LabEqDatabaseTablesContainer } from '../db-tables-container/db-tables-c
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('LabEqDatabasesContainer', () => {
-    let component: LabEqDatabasesContainer;
-    let fixture: ComponentFixture<LabEqDatabasesContainer>;
+  let component: LabEqDatabasesContainer;
+  let fixture: ComponentFixture<LabEqDatabasesContainer>;
 
-    const LabEqDbFacadeStub = <any>{
-        get databases$() {
-            return of([]);
-        },
-        createLabEqDb: () => { },
-        updateLabEqDb: () => { },
-        deleteLabEqDb: () => { },
-        setSelectedDbId: () => { },
-    };
+  const LabEqDbFacadeStub = <any>{
+    get databases$() {
+      return of([]);
+    },
+    createLabEqDb: () => { },
+    updateLabEqDb: () => { },
+    deleteLabEqDb: () => { },
+    setSelectedDbId: () => { },
+  };
 
-    const snackBarServiceStub = <any>{
-        show() { },
-        clearEntry() { }
-    };
+  const snackBarServiceStub = <any>{
+    show() { },
+    clearEntry() { }
+  };
 
-    const featureFlagsApiStub = {
-        get featureFlagData$() { return of({ Twine_LaborRateTables: true }) },
-        get flagsLoaded$() { return of(true) }
-    };
+  const featureFlagsApiStub = {
+    get featureFlagData$() {
+      return of({ Twine_LaborRateTables: true })
+    },
+    get flagsLoaded$() {
+      return of(true)
+    }
+  };
 
-    beforeEach(async () => {
-      await TestBed.configureTestingModule({
-        imports: [
-            UtilsCommonModule,
-            UiCommonModule,
-            FormsModule,
-            HttpClientModule,
-            TranslocoTestingModule.forRoot({
-                langs: { en: {} },
-                translocoConfig: {
-                    availableLangs: ['en'],
-                    defaultLang: 'en',
-                }
-            }),
-            TranslocoLocaleModule,
-            RouterTestingModule.withRoutes([{ path: 'labor/fleets/f1', component: LabEqDatabaseTablesContainer }]),
-            StoreModule.forRoot({}),
-            LabEqDatabasesContainer,
-            MockComponent(LabEqDbTableComponent)
-        ],
-        providers: [
-            { provide: Store },
-            { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub },
-            { provide: LabEqDbsFacade, useFactory: () => LabEqDbFacadeStub },
-            { provide: LaborEquipDatabasesConfig, useValue: { costLibraryURI: 'http://localhost:49792/labeqdbs' } },
-            { provide: SnackbarService, useFactory: () => snackBarServiceStub },
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [
+        UtilsCommonModule,
+        UiCommonModule,
+        FormsModule,
+        HttpClientModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule,
+        RouterTestingModule.withRoutes([{ path: 'labor/fleets/f1', component: LabEqDatabaseTablesContainer }]),
+        StoreModule.forRoot({}),
+        LabEqDatabasesContainer,
+        MockComponent(LabEqDbTableComponent)
+      ],
+      providers: [
+        { provide: Store },
+        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub },
+        { provide: LabEqDbsFacade, useFactory: () => LabEqDbFacadeStub },
+        { provide: LaborEquipDatabasesConfig, useValue: { costLibraryURI: 'http://localhost:49792/labeqdbs' } },
+        { provide: SnackbarService, useFactory: () => snackBarServiceStub },
         provideZoneChangeDetection()
       ]
-        }).compileComponents();
-    });
+    }).compileComponents();
+  });
 
-    beforeEach(() => {
-        fixture = TestBed.createComponent(LabEqDatabasesContainer);
-        component = fixture.componentInstance;
-        fixture.detectChanges();
-    });
+  beforeEach(() => {
+    fixture = TestBed.createComponent(LabEqDatabasesContainer);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
 
-    it('should create the component', () => {
-        expect(component).toBeTruthy();
+  describe('component creation', () => {
+    it('should create the component', () => { // COVERAGE_ONLY
+      expect(component).toBeTruthy();
     });
+  });
 
+  describe('onCreateItem', () => {
     it('should call createLabEqDb when OnCreateItem', () => {
-        const facadeStub = TestBed.inject(LabEqDbsFacade);
-        const facadeStubSpy = jest.spyOn(facadeStub, 'createLabEqDb');
-        const item = <LabEqItem>{
-            id: 'test-1',
-            name: 'test-item-name',
-            code: 'item-code'
-        }
-        const spy = jest.spyOn(component, 'onEditItem');
-        component.onCreateItem(item);
-        expect(facadeStubSpy).toHaveBeenCalledWith(<LabEqDbDto>item);
-        expect(spy).toHaveBeenCalledWith(item);
+      const facadeStub = TestBed.inject(LabEqDbsFacade);
+      const facadeStubSpy = jest.spyOn(facadeStub, 'createLabEqDb');
+      const item = <LabEqItem>{
+        id: 'test-1',
+        name: 'test-item-name',
+        code: 'item-code'
+      }
+      const spy = jest.spyOn(component, 'onEditItem');
+      component.onCreateItem(item);
+      expect(facadeStubSpy).toHaveBeenCalledWith(<LabEqDbDto>item);
+      expect(spy).toHaveBeenCalledWith(item);
     });
+  });
 
-
+  describe('onUpdateItem', () => {
     it('should call updateLabEqDb when OnUpdateItem', () => {
-        const facadeStub = TestBed.inject(LabEqDbsFacade);
-        const facadeStubSpy = jest.spyOn(facadeStub, 'updateLabEqDb');
-        const item = <LabEqItem>{
-            id: 'test-1',
-            name: 'test-item-name',
-            code: 'item-code'
-        }
-        component.onUpdateItem(item);
-        expect(facadeStubSpy).toHaveBeenCalledWith(<LabEqDbDto>item);
+      const facadeStub = TestBed.inject(LabEqDbsFacade);
+      const facadeStubSpy = jest.spyOn(facadeStub, 'updateLabEqDb');
+      const item = <LabEqItem>{
+        id: 'test-1',
+        name: 'test-item-name',
+        code: 'item-code'
+      }
+      component.onUpdateItem(item);
+      expect(facadeStubSpy).toHaveBeenCalledWith(<LabEqDbDto>item);
     });
+  });
 
+  describe('onDeleteItem', () => {
     it('should call updateLabEqDb when OnDeleteItem', () => {
-        const facadeStub = TestBed.inject(LabEqDbsFacade);
-        const facadeStubSpy = jest.spyOn(facadeStub, 'deleteLabEqDb');
-        const item = <LabEqItem>{
-            id: 'test-1',
-            name: 'test-item-name',
-            code: 'item-code'
-        }
-        component.onDeleteItem(item.id);
-        expect(facadeStubSpy).toHaveBeenCalledWith(item.id);
+      const facadeStub = TestBed.inject(LabEqDbsFacade);
+      const facadeStubSpy = jest.spyOn(facadeStub, 'deleteLabEqDb');
+      const item = <LabEqItem>{
+        id: 'test-1',
+        name: 'test-item-name',
+        code: 'item-code'
+      }
+      component.onDeleteItem(item.id);
+      expect(facadeStubSpy).toHaveBeenCalledWith(item.id);
     });
+  });
 
+  describe('onEditItem', () => {
     it('should call setSelectedDbId when onEditItem', () => {
-        const facadeStub = TestBed.inject(LabEqDbsFacade);
-        const facadeStubSpy = jest.spyOn(facadeStub, 'setSelectedDbId');
-        const item = <LabEqItem>{
-            id: 'test-1',
-            name: 'test-item-name',
-            code: 'item-code'
-        }
-        component.onEditItem(item);
-        expect(facadeStubSpy).toHaveBeenCalledWith(item.id);
+      const facadeStub = TestBed.inject(LabEqDbsFacade);
+      const facadeStubSpy = jest.spyOn(facadeStub, 'setSelectedDbId');
+      const item = <LabEqItem>{
+        id: 'test-1',
+        name: 'test-item-name',
+        code: 'item-code'
+      }
+      component.onEditItem(item);
+      expect(facadeStubSpy).toHaveBeenCalledWith(item.id);
     });
+  });
 
 });

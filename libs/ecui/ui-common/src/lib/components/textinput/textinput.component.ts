@@ -27,7 +27,7 @@ import { TextInputErrorComponent } from './text-input-error/textinput-error.comp
   styleUrls: ['./textinput.component.css'],
   imports: [InputLabelComponent, NgClass, NgStyle, FormsModule, ClickOnEnterOrSpaceDirective, TextInputErrorComponent]
 })
-export class TextInputComponent implements OnInit, AfterViewInit, AfterViewChecked{
+export class TextInputComponent implements OnInit, AfterViewInit, AfterViewChecked {
   @ViewChild('input', /* TODO: add static flag */ { read: ElementRef, static: true }) input: ElementRef;
 
   @Input() id: string;
@@ -116,7 +116,7 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
   @Output() focus = new EventEmitter();
   @Output() focusout = new EventEmitter();
   @Output() editingComplete = new EventEmitter<boolean>();
-  @Output() inputTextChanged = new EventEmitter();  // this notcommiting a change - it simple reports that some change to the content of the text
+  @Output() inputTextChanged = new EventEmitter(); // this notcommiting a change - it simple reports that some change to the content of the text
   @Output() onKey = new EventEmitter<KeyboardEvent>();
   @Output() keyDown = new EventEmitter<KeyboardEvent>(); // in case you need to be more control
   @Output() keyUp = new EventEmitter<KeyboardEvent>(); // in case you need to be more control
@@ -131,10 +131,15 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
 
   get liveBorderBottom() {
     if (this.textInput) {
-      if (this.textInput.hasError) return '2px solid #E72B2D';
-      else if (this.textInput.focused && (!this.isReadOnly || this.isReadOnlyCell)) return '2px solid #009AD9';
-      else if (this.textInput.focused && this.isReadOnly && !this.isReadOnlyCell) return '2px solid #C0D9D9';
-      else if (!this.isCssNoBorder) return '1px solid #EAEAEF';
+      if (this.textInput.hasError) {
+        return '2px solid #E72B2D';
+      } else if (this.textInput.focused && (!this.isReadOnly || this.isReadOnlyCell)) {
+        return '2px solid #009AD9';
+      } else if (this.textInput.focused && this.isReadOnly && !this.isReadOnlyCell) {
+        return '2px solid #C0D9D9';
+      } else if (!this.isCssNoBorder) {
+        return '1px solid #EAEAEF';
+      }
     }
     return 'none';
   }
@@ -157,8 +162,9 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
   }
 
   get liveColor() {
-    if (this.disabled) 
+    if (this.disabled) {
       return '#9D9DA6';
+    }
 
     return '#363545';
   }
@@ -185,8 +191,9 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
   }
 
   clickRightIcon() {
-    if (!this.disabled && !this.staticText) 
+    if (!this.disabled && !this.staticText) {
       this.rightIconClick.emit(null);
+    }
   }
 
   editCompleted() {
@@ -197,8 +204,9 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
     // For ellipsis input to work on Edge
     // https://github.com/OfficeDev/office-ui-fabric-react/issues/831
     const input = document.getElementById(this.id) as HTMLInputElement;
-    if (input)
+    if (input) {
       input.readOnly = !newFocusState || this.isReadOnly;
+    }
   }
 
   autoFocus(initValue: boolean) {
@@ -238,7 +246,7 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
 
   onFocus() {
     this.setReadOnlyOnFocusIEFix(true);
-    if(!this.disabled && !this.staticText) {
+    if (!this.disabled && !this.staticText) {
       this.textInput.focused = true;
       this.input.nativeElement.select();
       this.focus.emit(this);
@@ -263,9 +271,11 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
           window.clearTimeout(this._fieldChangeTimer);
           this._fieldChangeTimer = undefined;
         }
-        if (!this.dontCompleteWhenLoseFocus) this.editCompleted();
+        if (!this.dontCompleteWhenLoseFocus) {
+          this.editCompleted();
+        }
         this.textInput.commitChanges();
-          //}
+        //}
         this.setReadOnlyOnFocusIEFix(false);
       }
 
@@ -276,8 +286,9 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
         // FF requires setTimeout for focus to work
         setTimeout(() => {
           const input = document.getElementById(this.id) as HTMLInputElement;
-            if (input) 
-              input.focus();
+          if (input) {
+            input.focus();
+          }
         }, 10);
       } else {
         this.setReadOnlyOnFocusIEFix(false);
@@ -287,7 +298,7 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
 
   onContextMenu(event: MouseEvent) {
     // TODO: some day implement our own context menu with cut/copy/paste/delete, but it must integrate with the TWINE clipboard
-   event. preventDefault();
+    event. preventDefault();
   }
 
 
@@ -379,9 +390,7 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
 
               if (element && this.textInput.value == '') {
                 element.focus();
-              }
-              else if(this.textInput.value != '')
-              {
+              } else if (this.textInput.value != '') {
                 this.textInput.focused = true;
                 this.onFocus();
               }
@@ -416,11 +425,10 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
       // Validate input, but let event bubble
       // moved the validation to the value setter
       //this.textInput.validateKey();
-      if (isTextChangeKey)
-        {
+      if (isTextChangeKey) {
         this.textInput.userTypedSinceLastCommit = true;
         if (this.textInput.completeEditAfterMillisecondDelay) {
-            this._fieldChangeTimer = window.setTimeout(() => this.fieldChangeTimerExpired(), this.textInput.completeEditAfterMillisecondDelay);
+          this._fieldChangeTimer = window.setTimeout(() => this.fieldChangeTimerExpired(), this.textInput.completeEditAfterMillisecondDelay);
         }
       }
     }
@@ -437,7 +445,9 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
 
   private simulateTabToNextInputControl(activeElement: HTMLInputElement): boolean {
     const next = this.getNextInputControl(activeElement);
-    if (next) next.focus();
+    if (next) {
+      next.focus();
+    }
 
     return next !== undefined;
   }
@@ -456,15 +466,20 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
 
       // copy the specific inputs we want to support tabbing to
       inputs.forEach(i => {
-        if (i.type === 'text') tabToInputs.push(i);
+        if (i.type === 'text') {
+          tabToInputs.push(i);
+        }
       });
 
       if (tabToInputs) {
         let index = -1;
         const activeIndex = tabToInputs.indexOf(activeElement);
         if (reverseDirection) {
-          if (activeIndex === 0) index = tabToInputs.length - 1;
-          else index = activeIndex - 1;
+          if (activeIndex === 0) {
+            index = tabToInputs.length - 1;
+          } else {
+            index = activeIndex - 1;
+          }
         } else {
           index = (activeIndex + 1) % tabToInputs.length;
         }
@@ -492,7 +507,9 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
   }
 
   setBackgroundColor(): void {
-    if (!this.backgroundColor || this.textInput.focused) this.backgroundColor = 'white';
+    if (!this.backgroundColor || this.textInput.focused) {
+      this.backgroundColor = 'white';
+    }
   }
 
   setBorderBottom(): void {
@@ -512,8 +529,11 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
   }
 
   get getBackgroundColor() {
-    if (this.backgroundColor && !this.textInput.focused) return this.backgroundColor;
-    else return 'white';
+    if (this.backgroundColor && !this.textInput.focused) {
+      return this.backgroundColor;
+    } else {
+      return 'white';
+    }
   }
 }
 

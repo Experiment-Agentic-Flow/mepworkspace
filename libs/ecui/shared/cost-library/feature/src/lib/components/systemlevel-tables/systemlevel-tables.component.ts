@@ -22,11 +22,11 @@ enum SystemTableType {
 
 class SystemTable {
   type: SystemTableType;
-  nameKey: string; 
+  nameKey: string;
   icon: string;
   isSvgIcon: boolean;
   route: string;
-}; 
+};
 
 @Component({
   selector: 'twineworkspace-systemlevel-tables',
@@ -37,7 +37,7 @@ class SystemTable {
 export class SystemlevelTablesComponent implements OnDestroy, AfterViewInit {
 
   systemTables: SystemTable[] = [];
-  
+
   allSystemTables: SystemTable[] = [
     {
       type: SystemTableType.laborRatesAndCrews,
@@ -99,26 +99,28 @@ export class SystemlevelTablesComponent implements OnDestroy, AfterViewInit {
   constructor(
     public router: Router,
     private costLibraryFacade: CostLibrariesFacade,
-    private featureFlagsApi: FeatureFlagsApi    
+    private featureFlagsApi: FeatureFlagsApi
   ) {
     this.systemTables = [...this.allSystemTables];
-  
+
     // do this first
-    this.featureFlagsApi.featureFlagData$.pipe(take(1)).subscribe(data => {          
+    this.featureFlagsApi.featureFlagData$.pipe(take(1)).subscribe(data => {
       if (data != undefined) {
         this.featureLaborRateTablesAndCrews = data.Twine_LaborRateTables ?? false;
-        if ( ! this.featureLaborRateTablesAndCrews)
+        if ( ! this.featureLaborRateTablesAndCrews) {
           this.systemTables = this.systemTables.filter(stt => stt.type !== SystemTableType.laborRatesAndCrews);
-        
+        }
+
         this.featureEquipmentRateTablesAndFleets = false;
-        if ( ! this.featureEquipmentRateTablesAndFleets)
+        if ( ! this.featureEquipmentRateTablesAndFleets) {
           this.systemTables = this.systemTables.filter(stt => stt.type !== SystemTableType.equipmentRatesAndFleets);
+        }
       }
     });
   }
 
   ngOnInit() {
-  
+
   }
 
   scrollToSystemTables() {
@@ -158,6 +160,6 @@ export class SystemlevelTablesComponent implements OnDestroy, AfterViewInit {
       event.preventDefault();
       event.stopPropagation();
     }
-  }  
+  }
 }
 

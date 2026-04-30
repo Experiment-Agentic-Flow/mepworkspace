@@ -18,7 +18,7 @@ export class SearchbarComponent implements OnInit, AfterViewChecked {
   @Input() recentTexts: string[] = [];
   @Input() alwaysShowSearch = false;
   @Input() maxNumberOfRecentSearchTexts = 20;
-  
+
   @Output() searchSettingsChanged = new EventEmitter<{ property: string, value: string | string[] | boolean }>();
   @Output() searchGoClicked = new EventEmitter<{ searchText: string, matchCase: boolean, matchWholeWord: boolean }>();
   @Output() searchClearClicked = new EventEmitter();
@@ -44,7 +44,7 @@ export class SearchbarComponent implements OnInit, AfterViewChecked {
     }
   }
 
-  public getRecentTextsFromSource(): string[] { 
+  public getRecentTextsFromSource(): string[] {
     return this.recentSearchSource.map(entry => entry.name);
   }
 
@@ -82,7 +82,7 @@ export class SearchbarComponent implements OnInit, AfterViewChecked {
     this.searchClearClicked.emit();
   }
 
-  public onToggleSearchClicked(): void { 
+  public onToggleSearchClicked(): void {
     this.showSearch = ! this.showSearch;
 
     if (this.showSearch) {
@@ -93,24 +93,24 @@ export class SearchbarComponent implements OnInit, AfterViewChecked {
     }
 
     this.searchSettingsChanged.emit({property: FieldPath.nameof<UserAppSettingsSearch>("showSearch"), value: this.showSearch });
-  } 
+  }
 
   public onSearchedTextChanged(event: string) {
     const changed = this.searchInputText !== event;
     this.searchInputText = event;
-    this.addToRecentText(this.searchInputText);    
+    this.addToRecentText(this.searchInputText);
     if (changed) {
       const recenTexts = this.getRecentTextsFromSource();
       this.searchSettingsChanged.emit({property: FieldPath.nameof<UserAppSettingsSearch>("recentTexts"), value: recenTexts });
     }
   }
 
-  public onMatchCaseClicked(): void { 
+  public onMatchCaseClicked(): void {
     this.matchCase = ! this.matchCase;
     this.searchSettingsChanged.emit({property: FieldPath.nameof<UserAppSettingsSearch>("matchCase"), value: this.matchCase });
   }
 
-  public onMatchWholeWordClicked(): void { 
+  public onMatchWholeWordClicked(): void {
     this.matchWholeWord = ! this.matchWholeWord;
     this.searchSettingsChanged.emit({property: FieldPath.nameof<UserAppSettingsSearch>("matchWholeWord"), value: this.matchWholeWord });
   }

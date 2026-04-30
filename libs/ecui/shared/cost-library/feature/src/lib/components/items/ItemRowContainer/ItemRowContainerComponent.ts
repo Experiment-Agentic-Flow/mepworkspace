@@ -67,8 +67,10 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
   @Output() imageTabClick = new EventEmitter<{ itemRow: ItemRow; isExpanded: boolean }>();
   @Output() itemsLoaded = new EventEmitter<{ showLoader: boolean; isImageUploaded: boolean }>();
   @Output() reloadItem = new EventEmitter<ItemRow>();
-  
-  get imageBusy(): boolean {return this.itemRow?.item?.imageId && this.tabsComp?.tabs[2]?.active && !this.imgSrc;}
+
+  get imageBusy(): boolean {
+    return this.itemRow?.item?.imageId && this.tabsComp?.tabs[2]?.active && !this.imgSrc;
+  }
   public focusHelper = new FocusHelper();
 
   collapseChildWbsLists: Subject<any> = new Subject();
@@ -92,8 +94,9 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
   get selectedWbsHierarchies(): WbsHierarchy[] {
     this._wbsHierarchies = [];
 
-    if (!this.selectedChipWbsHierarchies) 
-        return this._wbsHierarchies;
+    if (!this.selectedChipWbsHierarchies) {
+      return this._wbsHierarchies;
+    }
 
     this._wbsHierarchies = this.selectedChipWbsHierarchies.filter(wh => wh.wbsTypes.length > 1);
 
@@ -103,9 +106,10 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
   get selectedFlatWbsTypes(): WbsHierarchy[] {
     this._flatWbsTypes = [];
 
-    if (!this.selectedChipWbsHierarchies) 
-        return this._flatWbsTypes;
-    
+    if (!this.selectedChipWbsHierarchies) {
+      return this._flatWbsTypes;
+    }
+
     this._flatWbsTypes = this.selectedChipWbsHierarchies.filter(wh => wh.wbsTypes.length <= 1);
 
     return this._flatWbsTypes;
@@ -124,7 +128,9 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
   }
 
   private getSourceFromReader(): string {
-    if (typeof this._reader.result === 'string') return Object.throwIfUndefined<string>(this._reader.result);
+    if (typeof this._reader.result === 'string') {
+      return Object.throwIfUndefined<string>(this._reader.result);
+    }
 
     return '';
   }
@@ -142,21 +148,23 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
     //if (Object.keys(changes).some(key => key == this.nameof<ItemRowContainerComponent>("itemRow")))
     this.initFromInputs();
 
-    if (changes[nameof<ItemRowContainerComponent>('updated$')]) 
+    if (changes[nameof<ItemRowContainerComponent>('updated$')]) {
       this.initFromUpdated();
+    }
 
     if (changes['itemRow'] && changes['itemRow'].currentValue) {
       if (this.isExpanded) {
         setTimeout(() => {
           this.setTabsHeights();
-          if (this.tabsComp)
+          if (this.tabsComp) {
             this.tabsComp.selectTab(this.tabsComp.tabs[this.expanded.lastTabIndex]);
+          }
         }, 250);
       }
     }
     if (this.tabResize && this.isExpanded) {
-       this.onResize();
-   }
+      this.onResize();
+    }
   }
 
   ngOnDestroy() {
@@ -185,7 +193,9 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
   initFromUpdated() {
     this.unsubscribeUpdated();
 
-    if (!this.updated$) return;
+    if (!this.updated$) {
+      return;
+    }
 
     this._updatedSubscription = this.updated$.subscribe(
       (update) => {
@@ -228,14 +238,15 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
     const fileInput = document.querySelector('#file') as HTMLInputElement;
     if (this.file || this.imgSrc) {
       this.file = null;
-      
+
       // Remove file from input and state
-      if (fileInput) 
+      if (fileInput) {
         fileInput.value = '';
-      
+      }
+
       this.imgSrc = '';
     }
-   
+
     this.expanded.itemRow = null;
     // Remember active tab index
     if (this.tabsComp) {
@@ -251,7 +262,9 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
 
   onResize() {
     // TODO: Throttle resize events
-    if (this.isExpanded) setTimeout(() => this.setTabsHeights(), 250);
+    if (this.isExpanded) {
+      setTimeout(() => this.setTabsHeights(), 250);
+    }
   }
 
   get allCostsCentersAreUnselected(): boolean {
@@ -276,7 +289,9 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
     let id2 = `${this.id}-tab2content`;
     const id3 = `${this.id}-tab3content`;
 
-    if (!this.tabsComp) return;
+    if (!this.tabsComp) {
+      return;
+    }
 
     const client = window.innerHeight;
     let height = 0;
@@ -326,11 +341,17 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
     }
 
     //set both tab heights to the measured height
-    if (costdiv && div) costdiv.style.height = height + 'px';
+    if (costdiv && div) {
+      costdiv.style.height = height + 'px';
+    }
 
-    if (wbsdiv && div) wbsdiv.style.height = height + 'px';
+    if (wbsdiv && div) {
+      wbsdiv.style.height = height + 'px';
+    }
 
-    if (memodiv && div) memodiv.style.height = height + 'px';
+    if (memodiv && div) {
+      memodiv.style.height = height + 'px';
+    }
   }
 
   setCollapseExpandState(isExpanded: boolean) {
@@ -472,7 +493,9 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
     if (this.file || this.imgSrc) {
       this.file = null;
       // Remove file from input and state
-      if (fileInput) fileInput.value = '';
+      if (fileInput) {
+        fileInput.value = '';
+      }
       this.imgSrc = '';
     }
   }
@@ -504,8 +527,9 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
     }
 
     const file = files[0];
-    if (FileHelper.isImageFile(file.name)) 
+    if (FileHelper.isImageFile(file.name)) {
       this.file = file;
+    }
   }
 
   // File upload
@@ -575,7 +599,9 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
       event.stopImmediatePropagation();
       this.file = null;
       // Remove file from input and state
-      if (fileInput) fileInput.value = '';
+      if (fileInput) {
+        fileInput.value = '';
+      }
       this.imgSrc = '';
       const formData: FormData = new FormData();
       formData.append('fileId', this.item.imageId);
@@ -589,11 +615,11 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
           this.item.imageName = null;
         }
       },
-        (error) => {
-          if (error) {
-            this.showSnackbar(this.translation.translate('errorMessageForServiceFailures.deletingImage'), SnackbarEntryMessageType.Error, SnackbarEntryActionType.None);
-          }
-        });
+      (error) => {
+        if (error) {
+          this.showSnackbar(this.translation.translate('errorMessageForServiceFailures.deletingImage'), SnackbarEntryMessageType.Error, SnackbarEntryActionType.None);
+        }
+      });
     }
   }
 
@@ -619,7 +645,7 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
     }
   }
 
-  showCrewSelectionModal(which: {id: string, code: string}){
+  showCrewSelectionModal(which: {id: string, code: string}) {
 
     if (this.chooseCrewComponent) {
       this.chooseCrewComponent.isCostLibraryAssignment = true;
@@ -629,9 +655,9 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
       this.chooseCrewComponent.id = which.id;
       const laborDatabases = this.labEqData.databases.filter(db => db.type == LabEqType.Labor);
       const laborRateTables = this.labEqData.rateTables.filter(rt => laborDatabases.find(db => db.id === rt.databaseId));
-      
+
       const blankCrew = new LabEqCrewDto();
-      
+
       this.chooseCrewComponent.loadData(
         laborDatabases,
         this.labEqData.trades,
@@ -647,7 +673,7 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
     this.chooseCrewDialog.hide();
   }
 
-  assignChosenCrew(event: ChooseCrewResult){
+  assignChosenCrew(event: ChooseCrewResult) {
     this.chooseCrewResultSubject.next({id: this.chooseCrewComponent.id, result: event});
     this.chooseCrewDialog.hide();
   }

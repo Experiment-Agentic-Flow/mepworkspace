@@ -5,6 +5,36 @@ import { CostCategory } from './cost-category';
 import { AdjustmentMethod, CostTypeFlags } from '@hcworkspace/ecui/shared/cost-types/model';
 
 describe('CostTypeTemplates', () => {
+  describe('templates', () => {
+    it('should have unique IDs and iconNames', () => {
+      const ids = CostTypeTemplates.templates.map(t => t.id);
+      const iconNames = CostTypeTemplates.templates.map(t => t.iconName);
+
+      expect(new Set(ids).size).toBe(5);
+      expect(new Set(iconNames).size).toBe(5);
+    });
+
+    it('should have sequential orders', () => {
+      CostTypeTemplates.templates.forEach((template, index) => {
+        expect(template.order).toBe(index + 1);
+      });
+    });
+
+    it('should have valid cost categories', () => {
+      const validCategories = [
+        CostCategory.Labor,
+        CostCategory.Material,
+        CostCategory.Equipment,
+        CostCategory.Subcontractor,
+        CostCategory.Other,
+      ];
+
+      CostTypeTemplates.templates.forEach(template => {
+        expect(validCategories).toContain(template.costCategory);
+      });
+    });
+  });
+
   describe('getTemplates', () => {
     it('should return array of 5 cost type templates', () => {
       const templates = CostTypeTemplates.getTemplates();
@@ -148,36 +178,6 @@ describe('CostTypeTemplates', () => {
       expect(target['code']).toBe('test');
       expect(target['objectProp']).toBeUndefined();
       expect(target['arrayProp']).toBeUndefined();
-    });
-  });
-
-  describe('templates array', () => {
-    it('should have unique IDs and iconNames', () => {
-      const ids = CostTypeTemplates.templates.map(t => t.id);
-      const iconNames = CostTypeTemplates.templates.map(t => t.iconName);
-
-      expect(new Set(ids).size).toBe(5);
-      expect(new Set(iconNames).size).toBe(5);
-    });
-
-    it('should have sequential orders', () => {
-      CostTypeTemplates.templates.forEach((template, index) => {
-        expect(template.order).toBe(index + 1);
-      });
-    });
-
-    it('should have valid cost categories', () => {
-      const validCategories = [
-        CostCategory.Labor,
-        CostCategory.Material,
-        CostCategory.Equipment,
-        CostCategory.Subcontractor,
-        CostCategory.Other,
-      ];
-
-      CostTypeTemplates.templates.forEach(template => {
-        expect(validCategories).toContain(template.costCategory);
-      });
     });
   });
 });

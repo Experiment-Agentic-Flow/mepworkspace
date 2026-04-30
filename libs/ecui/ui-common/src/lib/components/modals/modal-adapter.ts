@@ -1,15 +1,15 @@
 // this class make it possible for a component to pass on the job of invoking
-// modal dialogs to a non-component.  Currently this is designed for bs-confirm-modals, but 
+// modal dialogs to a non-component.  Currently this is designed for bs-confirm-modals, but
 // this can be extended as needed.
 
 export class ModalAdapter {
   constructor (public id: string, public modal: {show: () => void; hide: () => void; init: (data: any) => void}, public contentComponent?: {init: (data: any) => void}, public state?: any) {
-    
+
     // initialize these with an empty function
     // The expectation is that the user of this adapter
     // will replace these callbacks with something that does what is needed
-    this.confirmClicked = () => this.doNothing();      
-    this.cancelClicked = () => this.doNothing(); 
+    this.confirmClicked = () => this.doNothing();
+    this.cancelClicked = () => this.doNothing();
   }
 
   show() {
@@ -21,14 +21,16 @@ export class ModalAdapter {
   }
 
   init(data: any) {
-    if (this.modal.init)
-        this.modal.init(data);
+    if (this.modal.init) {
+      this.modal.init(data);
+    }
 
-    if (this.contentComponent && this.contentComponent.init)
+    if (this.contentComponent && this.contentComponent.init) {
       this.contentComponent.init(data);
+    }
   }
 
-  doNothing() { 
+  doNothing() {
   }
 
   confirmClicked: (data?: any) => void;

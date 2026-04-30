@@ -8,7 +8,9 @@ describe('SharedProjectsDataAccessModule', () => {
     }).compileComponents();
   });
 
-  it('should create', () => {
-    expect(SharedProjectsDataAccessModule).toBeDefined();
+  describe('module creation', () => {
+    it('should create', () => { // COVERAGE_ONLY
+      expect(SharedProjectsDataAccessModule).toBeDefined();
+    });
   });
 });
