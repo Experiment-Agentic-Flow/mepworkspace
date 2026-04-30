@@ -1,22 +1,26 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
 import { signal } from '@angular/core';
+import { BehaviorSubject } from 'rxjs';
 import { SelectionChangedEvent, RowUpdatingEvent, EditorPreparingEvent } from 'devextreme/ui/data_grid';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { BulkEditProtectiveDeviceComponent } from './bulkedit-protectivedevice.component';
-import { BulkEditFacade, BulkEditProtectiveDeviceRowOptions } from '@hcworkspace/electricaldomain/bulkedit/data-access';
+import { BulkEditFacade, BulkEditFilterProviderService, BulkEditProtectiveDeviceRowOptions, DeviceOwnershipFilter } from '@hcworkspace/electricaldomain/bulkedit/data-access';
 import { DeviceCombinationOptions, ProtectiveDevice } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 type MockedBulkEditFacade = Pick<
   BulkEditFacade,
   | 'bulkProtectiveDevicesSignal'
   | 'bulkProtectiveDevicesLoadedSignal'
+  | 'isWaitingForFilterSignal'
   | 'protectiveDeviceRowOptionsSignal'
   | 'getBulkProtectiveDevices'
   | 'updateBulkProtectiveDeviceRow'
 >;
 
 type MockedActivatedRoute = Pick<ActivatedRoute, 'parent'>;
+
+type MockedBulkEditFilterProviderService = Pick<BulkEditFilterProviderService, 'requestFilter' | 'filter$' | 'shouldWaitForFilter'>;
 
 type GridColumnLike = {
   dataField?: string;
@@ -29,8 +33,10 @@ describe('BulkEditProtectiveDeviceComponent', () => {
   let component: BulkEditProtectiveDeviceComponent;
   let fixture: ComponentFixture<BulkEditProtectiveDeviceComponent>;
   let bulkEditFacadeMock: MockedBulkEditFacade;
+  let filterProviderMock: MockedBulkEditFilterProviderService;
   let activatedRouteMock: MockedActivatedRoute;
   let paramMapGetMock: jest.Mock<string | null, [string]>;
+  let filterSubject: BehaviorSubject<{ include?: DeviceOwnershipFilter[] } | undefined>;
 
   const mockProjectId = 'test-project-123';
 
@@ -89,13 +95,21 @@ describe('BulkEditProtectiveDeviceComponent', () => {
 
   beforeEach(async () => {
     paramMapGetMock = jest.fn().mockReturnValue(mockProjectId);
+    filterSubject = new BehaviorSubject<{ include?: DeviceOwnershipFilter[] } | undefined>(undefined);
 
     bulkEditFacadeMock = {
       bulkProtectiveDevicesSignal: signal([]),
       bulkProtectiveDevicesLoadedSignal: signal(false),
+      isWaitingForFilterSignal: signal(false),
       protectiveDeviceRowOptionsSignal: signal<Record<string, BulkEditProtectiveDeviceRowOptions>>({}),
       getBulkProtectiveDevices: jest.fn(),
       updateBulkProtectiveDeviceRow: jest.fn(),
+    };
+
+    filterProviderMock = {
+      requestFilter: jest.fn(),
+      filter$: filterSubject.asObservable(),
+      shouldWaitForFilter: false,
     };
 
     activatedRouteMock = {
@@ -115,6 +129,7 @@ describe('BulkEditProtectiveDeviceComponent', () => {
       ],
       providers: [
         { provide: BulkEditFacade, useValue: bulkEditFacadeMock },
+        { provide: BulkEditFilterProviderService, useValue: filterProviderMock },
         { provide: ActivatedRoute, useValue: activatedRouteMock },
       ],
     }).compileComponents();
@@ -134,7 +149,7 @@ describe('BulkEditProtectiveDeviceComponent', () => {
 
     it('should have grid options configured correctly', () => {
       expect(component.gridOptions.keyExpr).toBe('ownerId');
-      expect(component.gridOptions.columns).toHaveLength(6);
+      expect(component.gridOptions.columns).toHaveLength(5);
       expect(component.gridOptions.paging.enabled).toBe(false);
       expect(component.gridOptions.editing.mode).toBe('cell');
       expect(component.gridOptions.selection.mode).toBe('multiple');
@@ -147,38 +162,69 @@ describe('BulkEditProtectiveDeviceComponent', () => {
       expect(dataFields).toContain('rcd');
       expect(dataFields).toContain('afdd');
       expect(dataFields).toContain('displayableOwnerName');
-      expect(dataFields).toContain('locationId');
       expect(dataFields).toContain('protectedComponentName');
     });
   });
 
-  describe('ngOnInit', () => {
-    it('should load bulk protective devices when projectId is available', () => {
-      component.ngOnInit();
+  describe('initial data loading', () => {
+    it('should request the cable filter and load protective devices once on initialization', () => {
+      fixture.detectChanges();
+
+      expect(filterProviderMock.requestFilter).toHaveBeenCalledWith('protectiveDevice');
+      expect(bulkEditFacadeMock.getBulkProtectiveDevices).toHaveBeenCalledTimes(1);
       expect(bulkEditFacadeMock.getBulkProtectiveDevices).toHaveBeenCalledWith(mockProjectId);
     });
 
     it('should not call getBulkProtectiveDevices when projectId is empty', () => {
       paramMapGetMock.mockReturnValue('');
-      component.ngOnInit();
+      bulkEditFacadeMock.getBulkProtectiveDevices = jest.fn();
+
+      fixture = TestBed.createComponent(BulkEditProtectiveDeviceComponent);
+      component = fixture.componentInstance;
+
       expect(bulkEditFacadeMock.getBulkProtectiveDevices).not.toHaveBeenCalled();
     });
 
     it('should not call getBulkProtectiveDevices when projectId is null', () => {
       paramMapGetMock.mockReturnValue(null);
-      component.ngOnInit();
+      bulkEditFacadeMock.getBulkProtectiveDevices = jest.fn();
+
+      fixture = TestBed.createComponent(BulkEditProtectiveDeviceComponent);
+      component = fixture.componentInstance;
+
       expect(bulkEditFacadeMock.getBulkProtectiveDevices).not.toHaveBeenCalled();
+    });
+
+    it('should wait for the ownership filter before loading when filter wait is active', () => {
+      const ownershipFilter = [{ ownerId: 'owner-1' }] as DeviceOwnershipFilter[];
+
+      fixture.destroy();
+      filterProviderMock.shouldWaitForFilter = true;
+      bulkEditFacadeMock.getBulkProtectiveDevices = jest.fn();
+      bulkEditFacadeMock.isWaitingForFilterSignal = signal(true);
+
+      fixture = TestBed.createComponent(BulkEditProtectiveDeviceComponent);
+      component = fixture.componentInstance;
+
+      expect(bulkEditFacadeMock.getBulkProtectiveDevices).not.toHaveBeenCalled();
+
+      component.isWaitingForFilterSignal = signal(false);
+      filterSubject.next({ include: ownershipFilter });
+
+      expect(bulkEditFacadeMock.getBulkProtectiveDevices).toHaveBeenCalledTimes(1);
+      expect(bulkEditFacadeMock.getBulkProtectiveDevices).toHaveBeenCalledWith(mockProjectId, ownershipFilter);
     });
   });
 
   describe('onRowUpdating', () => {
     it('should update single row when multi-editable column is changed', () => {
       const ownerId = 'owner-123';
-      const event = createRowUpdatingEvent(ownerId, { locationId: 'new-location' });
+      const updatedOcpd = createMockProtectiveDevice({ id: 'updated-device' });
+      const event = createRowUpdatingEvent(ownerId, { ocpd: updatedOcpd });
 
       component['onRowUpdating'](event);
 
-      expect(bulkEditFacadeMock.updateBulkProtectiveDeviceRow).toHaveBeenCalledWith([ownerId], { locationId: 'new-location' });
+      expect(bulkEditFacadeMock.updateBulkProtectiveDeviceRow).toHaveBeenCalledWith([ownerId], { ocpd: updatedOcpd });
     });
 
     it('should update multiple rows when multi-edit conditions are met', () => {
@@ -191,11 +237,12 @@ describe('BulkEditProtectiveDeviceComponent', () => {
 
       component.selectedRowKeys.set(['owner-1', 'owner-2']);
 
-      const event = createRowUpdatingEvent('owner-1', { locationId: 'new-location' });
+      const updatedOcpd = createMockProtectiveDevice({ id: 'updated-device' });
+      const event = createRowUpdatingEvent('owner-1', { ocpd: updatedOcpd });
 
       component['onRowUpdating'](event);
 
-      expect(bulkEditFacadeMock.updateBulkProtectiveDeviceRow).toHaveBeenCalledWith(['owner-1', 'owner-2'], { locationId: 'new-location' });
+      expect(bulkEditFacadeMock.updateBulkProtectiveDeviceRow).toHaveBeenCalledWith(['owner-1', 'owner-2'], { ocpd: updatedOcpd });
       expect(bulkEditFacadeMock.updateBulkProtectiveDeviceRow).toHaveBeenCalledTimes(1);
     });
 
@@ -206,7 +253,8 @@ describe('BulkEditProtectiveDeviceComponent', () => {
 
       component.selectedRowKeys.set(['owner-1']);
 
-      const event = createRowUpdatingEvent('owner-1', { locationId: 'new-location' });
+      const updatedOcpd = createMockProtectiveDevice({ id: 'updated-device' });
+      const event = createRowUpdatingEvent('owner-1', { ocpd: updatedOcpd });
 
       component['onRowUpdating'](event);
 
@@ -250,11 +298,12 @@ describe('BulkEditProtectiveDeviceComponent', () => {
 
       component.selectedRowKeys.set(['owner-1', 'owner-2-nonexistent']);
 
-      const event = createRowUpdatingEvent('owner-1', { locationId: 'new-location' });
+      const updatedOcpd = createMockProtectiveDevice({ id: 'updated-device' });
+      const event = createRowUpdatingEvent('owner-1', { ocpd: updatedOcpd });
 
       component['onRowUpdating'](event);
 
-      expect(bulkEditFacadeMock.updateBulkProtectiveDeviceRow).toHaveBeenCalledWith(['owner-1'], { locationId: 'new-location' });
+      expect(bulkEditFacadeMock.updateBulkProtectiveDeviceRow).toHaveBeenCalledWith(['owner-1'], { ocpd: updatedOcpd });
       expect(bulkEditFacadeMock.updateBulkProtectiveDeviceRow).toHaveBeenCalledTimes(1);
     });
   });
