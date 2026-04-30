@@ -34,9 +34,9 @@ describe('AccessGuard', () => {
       logout: () => {},
     };
 
-    const routerStub = {
+    const routerStub: Router = {
       parseUrl: () => of(),
-    };
+    } as any;
 
     TestBed.configureTestingModule({
       providers: [
@@ -64,7 +64,7 @@ describe('AccessGuard', () => {
 
       const accessGuard = TestBed.inject(AccessGuard);
       const emits = [];
-      (accessGuard.canActivate()).subscribe((result) => emits.push(result));
+      (accessGuard.canActivate()  as Observable<boolean>).subscribe((result) => emits.push(result));
 
       expect(emits.length).toEqual(1);
       expect(emits[0]).toEqual(true);
@@ -88,7 +88,7 @@ describe('AccessGuard', () => {
       spyOn(router, 'parseUrl').and.returnValue(urlTree);
 
       const emits = [];
-      (accessGuard.canActivate()).subscribe((result) => emits.push(result));
+      (accessGuard.canActivate() as Observable<boolean>).subscribe((result) => emits.push(result));
 
       expect(emits.length).toEqual(1);
       expect(emits[0]).toBe(urlTree);
@@ -113,7 +113,7 @@ describe('AccessGuard', () => {
       const accessGuard = TestBed.inject(AccessGuard);
 
       const emits = [];
-      (accessGuard.canActivate()).subscribe((result) => emits.push(result));
+      (accessGuard.canActivate()  as Observable<boolean>).subscribe((result) => emits.push(result));
 
       expect(emits.length).toEqual(1);
       expect(emits[0]).toBe(urlTree);
@@ -142,7 +142,7 @@ describe('AccessGuard', () => {
         const accessGuard = TestBed.inject(AccessGuard);
 
         const emits = [];
-        (accessGuard.canActivate()).subscribe((result) => emits.push(result));
+        (accessGuard.canActivate() as Observable<boolean>).subscribe((result) => emits.push(result));
 
         expect(emits.length).toEqual(1);
         expect(emits[0]).toBe(urlTree);
@@ -166,7 +166,7 @@ describe('AccessGuard', () => {
       const spylogout = spyOn(authfacade, 'logout');
 
       const emits = [];
-      (accessGuard.canActivate()).subscribe((result) => emits.push(result));
+      (accessGuard.canActivate() as Observable<boolean>).subscribe((result) => emits.push(result));
 
       expect(emits.length).toEqual(1);
       expect(emits[0]).toBeFalsy();

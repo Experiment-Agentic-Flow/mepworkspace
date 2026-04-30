@@ -220,7 +220,7 @@ describe('CostLibraryService', () => {
 
       expect(results).toBeDefined();
       expect(results.length).toBe(1);
-      expect(results[0].isUse).toBeFalsy();
+      expect(results[0].inUse).toBeFalsy();
 
       expect(testRequest.request.method).toEqual('POST');
       expect(testRequest.request.url).toEqual(`${config.costLibraryURI}/libraries/CheckWbsIsInUse`);
