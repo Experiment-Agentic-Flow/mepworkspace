@@ -251,39 +251,53 @@ describe('SharedGraphicalTakeoffApiService', () => {
           expect(api.takeoffInProgressQty()).toBeUndefined();
         });
 
-        it('should return quantities from pending annotation groups if current group is null and multi-page run is in progress', () => {
+        it('should use the last matching pending group when multiple pages share the same multiPageId', () => {
           jest
             .spyOn(sharedGraphicalTakeoffFacade, 'takeoffInProgress')
             .mockImplementation(signal({ isLinkToEstimatingStep: false } as TakeoffInProgress));
           jest.spyOn(sharedGraphicalTakeoffFacade, 'isMultiPageRunInProgress').mockImplementation(signal(true));
           jest
             .spyOn(sharedGraphicalTakeoffFacade, 'multiPageRunInfo')
-            .mockImplementation(signal({ multiPageId: 'multi-page-id-2' } as any));
+            .mockImplementation(signal({ multiPageId: 'multi-page-id' } as any));
           jest.spyOn(annotationsApi, 'currentAnnotation$', 'get').mockReturnValue(of(undefined));
           jest.spyOn(annotationsApi, 'selectedAnnotationGroups').mockImplementation(signal([]));
 
-          const group1 = { id: 'group-1', multiPageId: 'other-id', annotations: [{ id: 'p1' }] } as AnnotationGroup;
-          const group2 = {
-            id: 'group-2',
-            multiPageId: 'multi-page-id-2',
+          const page1Group = {
+            id: 'page-1-group',
+            multiPageId: 'multi-page-id',
+            annotations: [{ id: 'p1' }],
+          } as AnnotationGroup;
+          const page2Group = {
+            id: 'page-2-group',
+            multiPageId: 'multi-page-id',
             annotations: [{ id: 'p2' }],
+          } as AnnotationGroup;
+          const page3Group = {
+            id: 'page-3-group',
+            multiPageId: 'multi-page-id',
+            annotations: [{ id: 'p3' }],
           } as AnnotationGroup;
           jest.spyOn(annotationsApi, 'pendingAnnotationGroups').mockImplementation(
             signal({
-              'group-1': group1,
-              'group-2': group2,
+              'page-1-group': page1Group,
+              'page-2-group': page2Group,
+              'page-3-group': page3Group,
             })
           );
 
           jest.spyOn(annotationQuantityProcessor, 'getMeasurementQuantities').mockImplementation((group) => {
-            if (group === group2) {
-              return { countedCount: 10 } as Quantities;
+            if (group === page3Group) {
+              return { countedLength: 30 } as Quantities;
+            }
+            if (group === page1Group) {
+              return { countedLength: 10 } as Quantities;
             }
             return undefined;
           });
 
           const api = TestBed.inject(SharedGraphicalTakeoffApiService);
-          expect(api.takeoffInProgressQty()).toEqual({ countedCount: 10 } as Quantities);
+          expect(api.takeoffInProgressQty()).toEqual({ countedLength: 30 } as Quantities);
+          expect(annotationQuantityProcessor.getMeasurementQuantities).toHaveBeenCalledWith(page3Group);
         });
 
         it('should return undefined if multi-page run is in progress but no matching multiPageId found', () => {
