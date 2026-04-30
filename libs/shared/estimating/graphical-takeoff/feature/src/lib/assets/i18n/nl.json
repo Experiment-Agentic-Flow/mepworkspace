@@ -189,6 +189,7 @@
     "searchAllDrawings": "Zoek alle tekeningen",
     "resultsOnAllDrawings": "Resultaten in alle tekeningen",
     "filterDrawings": "Tekeningen filteren",
+    "noDrawingsFound": "Geen resultaten gevonden. Probeer uw filtercriteria aan te passen.",
     "of": "van",
     "toast": {
       "warning": {
