@@ -1,5 +1,6 @@
 import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
+import { DecimalPipe } from '@angular/common';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { interval, filter, tap, takeUntil, Subject } from 'rxjs';
 import { FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
@@ -15,7 +16,7 @@ import { FileProcessingToastService } from '../../services/file-processing-toast
 
 @Component({
   selector: 'mep-raw-data-transformation-step',
-  imports: [SharedUserInterfaceMepSpinnerModule],
+  imports: [DecimalPipe, SharedUserInterfaceMepSpinnerModule],
   templateUrl: './raw-data-transformation-step.component.html',
   styleUrls: ['./raw-data-transformation-step.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],

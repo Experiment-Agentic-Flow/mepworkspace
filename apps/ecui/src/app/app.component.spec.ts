@@ -288,9 +288,11 @@ describe('AppComponent', () => {
     spinnerStateSubject.next(false);
   });
 
-  it('should create the app', () => {
-    const subject = fixture.debugElement.componentInstance;
-    expect(subject).toBeTruthy();
+  describe('component creation', () => {
+    it('should create the app', () => { // COVERAGE_ONLY
+      const subject = fixture.debugElement.componentInstance;
+      expect(subject).toBeTruthy();
+    });
   });
 
   describe('clickMenuExpandCollapse', () => {
@@ -318,206 +320,192 @@ describe('AppComponent', () => {
     });
   });
 
-  it('menu onKey press using enter key', () => {
-    let menuId = 'left-nav-menu-item-estimate';
-    let menuLink = 'estimates';
-    fixture.detectChanges();
-    const router = TestBed.inject(Router);
-    const routerSpy = spyOn(router, 'navigate');
+  describe('onKeyMenu', () => {
+    it('menu onKey press using enter key', () => {
+      let menuId = 'left-nav-menu-item-estimate';
+      let menuLink = 'estimates';
+      fixture.detectChanges();
+      const router = TestBed.inject(Router);
+      const routerSpy = spyOn(router, 'navigate');
 
-    component.onKeyMenu({ key: KeyboardEventKey.Enter } as KeyboardEvent, menuId, menuLink);
-    component.clickMenu(menuId, menuLink);
+      component.onKeyMenu({ key: KeyboardEventKey.Enter } as KeyboardEvent, menuId, menuLink);
+      component.clickMenu(menuId, menuLink);
 
-    expect(routerSpy).toHaveBeenCalledWith([menuLink], {});
+      expect(routerSpy).toHaveBeenCalledWith([menuLink], {});
+    });
   });
 
-  it('should not navigate to menu if menu link is undefined', () => {
-    const router = TestBed.inject(Router);
-    const routerSpy = spyOn(router, 'navigate');
+  describe('clickMenu', () => {
+    it('should not navigate to menu if menu link is undefined', () => {
+      const router = TestBed.inject(Router);
+      const routerSpy = spyOn(router, 'navigate');
 
-    component.clickMenu('left-nav-menu-item-cost-library', undefined);
-    expect(routerSpy).not.toHaveBeenCalled();
+      component.clickMenu('left-nav-menu-item-cost-library', undefined);
+      expect(routerSpy).not.toHaveBeenCalled();
+    });
+
+    it('should click menu items', () => {
+      const spy = spyOn(component, 'navigateTo');
+      let menuId = 'left-nav-menu-item-estimate';
+      let link = 'estimates';
+      component.showRightNavMenu = true;
+      component.featureMenuItems = featureMenuItems;
+      component.clickMenu(menuId, link);
+      fixture.detectChanges();
+      expect(spy).toHaveBeenCalled();
+    });
   });
 
-  it('menu onKeyExpandCollapse press using enter key', () => {
-    component.isMenuExpanded.set(true);
-    component.onKeyExpandCollapse({ key: KeyboardEventKey.Enter } as KeyboardEvent);
+  describe('onKeyExpandCollapse', () => {
+    it('menu onKeyExpandCollapse press using enter key', () => { // COVERAGE_ONLY
+      component.isMenuExpanded.set(true);
+      component.onKeyExpandCollapse({ key: KeyboardEventKey.Enter } as KeyboardEvent);
 
-    expect(component.isMenuExpanded()).toBe(true);
+      expect(component.isMenuExpanded()).toBe(true);
+    });
+
+    it('menu onKeyExpandCollapse press using space key', () => { // COVERAGE_ONLY
+      component.isMenuExpanded.set(true);
+      component.onKeyExpandCollapse({ key: KeyboardEventKey.Space } as KeyboardEvent);
+
+      expect(component.isMenuExpanded()).toBe(true);
+    });
   });
 
-  it('menu onKeyExpandCollapse press using space key', () => {
-    component.isMenuExpanded.set(true);
-    component.onKeyExpandCollapse({ key: KeyboardEventKey.Space } as KeyboardEvent);
+  describe('setLanguage', () => {
+    it('set active language', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      const translationSpy = spyOn(translocoService, 'setActiveLang');
 
-    expect(component.isMenuExpanded()).toBe(true);
-  });
+      let lang = 'en-US';
+      component.setLanguage(lang);
 
-  it('set active language', () => {
-    const translocoService = TestBed.inject(TranslocoService);
-    const translationSpy = spyOn(translocoService, 'setActiveLang');
-
-    let lang = 'en-US';
-    component.setLanguage(lang);
-
-    expect(translationSpy).toHaveBeenCalledTimes(1);
-  });
-
-  it('should not click menu with invalid key()', () => {
-    let menuId = 'left-nav-menu-item-estimate';
-    let menuLink = 'estimates';
-    const clickMenuNavSpy = spyOn(component, 'clickMenu');
-    const clickMenuExpandCollapseSpy = spyOn(component, 'clickMenuExpandCollapse');
-
-    component.loadMenuItems();
-    component.onKeyMenu({ key: KeyboardEventKey.ArrowUp } as KeyboardEvent, menuId, menuLink);
-    component.onKeyExpandCollapse({ key: KeyboardEventKey.ArrowDown } as KeyboardEvent);
-
-    expect(clickMenuNavSpy).not.toHaveBeenCalled();
-    expect(clickMenuExpandCollapseSpy).not.toHaveBeenCalled();
-  });
-
-  it('should click menu items', () => {
-    const spy = spyOn(component, 'navigateTo');
-    let menuId = 'left-nav-menu-item-estimate';
-    let link = 'estimates';
-    component.showRightNavMenu = true;
-    component.featureMenuItems = featureMenuItems;
-    component.clickMenu(menuId, link);
-    fixture.detectChanges();
-    expect(spy).toHaveBeenCalled();
+      expect(translationSpy).toHaveBeenCalledTimes(1);
+    });
   });
 
 
-  it('should disable gainsight tracking when logging is disabled', () => {
-    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-    mepAuthenticateFacade.isLogRocketEnabled$ = of(false);
+  describe('switchTitleBarItem', () => {
+    it('should switchTitleBarItem', () => { // COVERAGE_ONLY
+      component.titleBarItem.set(new Estimate('abc'));
+      component.switchTitleBarItem('');
+      component.setTitleBarMode(TitleBarMode.Estimate);
+      component.switchTitleBarItem('123');
+      component.returnToParent();
 
-    const aptrinsicService = TestBed.inject(AptrinsicService) as AptrinsicService;
-    const aptrinsicSpyOn = spyOn(aptrinsicService, 'initializeGainsight');
+      component.titleBarItem.set(new LabEqRateTableDto());
+      component.setTitleBarMode(TitleBarMode.LabEqRateTable);
+      component.switchTitleBarItem('123');
+      component.returnToParent();
 
-    const fixture = TestBed.createComponent(AppComponent);
-    fixture.detectChanges();
+      component.setTitleBarMode(TitleBarMode.LabEqDatabase);
+      component.switchTitleBarItem('123');
+      component.returnToParent();
 
-    expect(aptrinsicSpyOn).not.toHaveBeenCalled();
+      expect(component.dropPanelLabelNavigateBack).toBeFalsy();
+    });
   });
 
-  it('should check constructor calls', async () => {
-    const mockEstimate = { id: '1', name: 'Estimate 1' };
-    const mockUrl = '/drawings?estimateId=1';
-    const router: Router = TestBed.inject(Router);
+  describe('titleBarItemChanged', () => {
+    it('should titleBarItemChanged', () => {
+      let titleBarItem = new Estimate('abc');
+      component.titleBarItemChanged(undefined);
+      component.setTitleBarMode(TitleBarMode.Estimate);
+      component.titleBarItemChanged(titleBarItem);
+      component.titleBarItemNameChange(undefined);
+      component.titleBarItemNameChange(titleBarItem);
 
-    component.allEstimates = [mockEstimate] as MEPEstimateDto[];
-
-    spyOn(router.events, 'pipe').and.returnValue(of(new NavigationEnd(1, mockUrl, mockUrl)));
-
-    expect(component.showVerticalMenu).toBe(false);
-    expect(component.showRightNavMenu).toBe(true);
-
-    await fixture.ngZone.run(() => router.navigate(['drawings'], { queryParams: { estimateId: mockEstimate.id } }));
-    fixture.detectChanges();
-
-    expect(component.showRightNavMenu).toBe(false);
-
-    component.graphicalTakeoffMenuItems = [
-      {
-        text: '',
-        translocoKey: 'drawings.title',
-        link: '/settings',
-        icon: 'icon-settings.svg',
-        selected: false,
-        isSvgIcon: true,
-        featureName: component.featureName2DTO,
-        id: 'left-nav-menu-item-settings',
-      },
-    ];
-    component.featureMenuItems = [
-      {
-        text: '',
-        translocoKey: 'estimates.title',
-        link: '/estimates',
-        icon: 'folder_project',
-        isSvgIcon: true,
-        selected: false,
-        featureName: component.featureNameEstimates,
-        id: 'left-nav-menu-item-estimate',
-      },
-    ];
-
-    component.estimateOpenedURL = '/estimates';
-    await fixture.ngZone.run(() => router.navigate(['estimates']));
-    fixture.detectChanges();
-    expect(locationSpy).toHaveBeenCalled();
-
-    window.dispatchEvent(new Event('unload'));
-    fixture.detectChanges();
+      component.allTitleBarItems = [titleBarItem];
+      component.titleBarItemNameChange(titleBarItem);
+      component.setTitleBarMode(TitleBarMode.LabEqDatabase);
+      component.titleBarItemChanged(titleBarItem);
+      component.setTitleBarMode(TitleBarMode.LabEqRateTable);
+      component.titleBarItemChanged(titleBarItem);
+      expect(component.titleBarItem()).toBe(undefined);
+    });
   });
+  describe('constructor', () => {
+    it('should check constructor calls', async () => {
+      const mockEstimate = { id: '1', name: 'Estimate 1' };
+      const mockUrl = '/drawings?estimateId=1';
+      const router = TestBed.inject(Router);
 
-  it('should check constructor calls for graphical-takeoff', async () => {
-    const mockEstimate = { id: '1', name: 'Estimate 1' };
-    const mockUrl = '/graphical-takeoff';
-    const router: Router = TestBed.inject(Router);
+      component.allEstimates = [mockEstimate] as MEPEstimateDto[];
 
-    component.allEstimates = [mockEstimate] as MEPEstimateDto[];
+      spyOn(router.events, 'pipe').and.returnValue(of(new NavigationEnd(1, mockUrl, mockUrl)));
 
-    spyOn(router.events, 'pipe').and.returnValue(of(new NavigationEnd(1, mockUrl, mockUrl)));
+      expect(component.showVerticalMenu).toBe(false);
+      expect(component.showRightNavMenu).toBe(true);
 
-    expect(component.showVerticalMenu).toBe(false);
-    expect(component.showRightNavMenu).toBe(true);
+      await fixture.ngZone.run(() => router.navigate(['drawings'], { queryParams: { estimateId: mockEstimate.id } }));
+      fixture.detectChanges();
 
-    await fixture.ngZone.run(() => router.navigate(['graphical-takeoff']));
-    fixture.detectChanges();
+      expect(component.showRightNavMenu).toBe(false);
 
-    expect(component.showRightNavMenu).toBe(false);
-    expect(component.estimateId).toBe(mockEstimate.id);
+      component.graphicalTakeoffMenuItems = [
+        {
+          text: '',
+          translocoKey: 'drawings.title',
+          link: '/settings',
+          icon: 'icon-settings.svg',
+          selected: false,
+          isSvgIcon: true,
+          featureName: component.featureName2DTO,
+          id: 'left-nav-menu-item-settings',
+        },
+      ];
+      component.featureMenuItems = [
+        {
+          text: '',
+          translocoKey: 'estimates.title',
+          link: '/estimates',
+          icon: 'folder_project',
+          isSvgIcon: true,
+          selected: false,
+          featureName: component.featureNameEstimates,
+          id: 'left-nav-menu-item-estimate',
+        },
+      ];
 
-    window.dispatchEvent(new Event('unload'));
-    fixture.detectChanges();
-  });
+      component.estimateOpenedURL = '/estimates';
+      await fixture.ngZone.run(() => router.navigate(['estimates']));
+      fixture.detectChanges();
+      expect(locationSpy).toHaveBeenCalled();
 
-  it('should hide signout button for graphical takeoff page', async () => {
-    expect(component.showRightNavMenu).toBe(true);
+      window.dispatchEvent(new Event('unload'));
+      fixture.detectChanges();
+    });
 
-    const router: Router = TestBed.inject(Router);
-    await fixture.ngZone.run(() => router.navigate(['graphical-takeoff']));
+    it('should check constructor calls for graphical-takeoff', async () => {
+      const mockEstimate = { id: '1', name: 'Estimate 1' };
+      const mockUrl = '/graphical-takeoff';
+      const router = TestBed.inject(Router);
 
-    expect(component.showRightNavMenu).toBe(false);
-  });
+      component.allEstimates = [mockEstimate] as MEPEstimateDto[];
 
-  it('should switchTitleBarItem', () => {
-    component.titleBarItem.set(new Estimate('abc'));
-    component.switchTitleBarItem('');
-    component.setTitleBarMode(TitleBarMode.Estimate);
-    component.switchTitleBarItem('123');
-    component.returnToParent();
+      spyOn(router.events, 'pipe').and.returnValue(of(new NavigationEnd(1, mockUrl, mockUrl)));
 
-    component.titleBarItem.set(new LabEqRateTableDto());
-    component.setTitleBarMode(TitleBarMode.LabEqRateTable);
-    component.switchTitleBarItem('123');
-    component.returnToParent();
+      expect(component.showVerticalMenu).toBe(false);
+      expect(component.showRightNavMenu).toBe(true);
 
-    component.setTitleBarMode(TitleBarMode.LabEqDatabase);
-    component.switchTitleBarItem('123');
-    component.returnToParent();
+      await fixture.ngZone.run(() => router.navigate(['graphical-takeoff']));
+      fixture.detectChanges();
 
-    expect(component.dropPanelLabelNavigateBack).toBeFalsy();
-  });
+      expect(component.showRightNavMenu).toBe(false);
+      expect(component.estimateId).toBe(mockEstimate.id);
 
-  it('should titleBarItemChanged', () => {
-    let titleBarItem = new Estimate('abc');
-    component.titleBarItemChanged(undefined);
-    component.setTitleBarMode(TitleBarMode.Estimate);
-    component.titleBarItemChanged(titleBarItem);
-    component.titleBarItemNameChange(undefined);
-    component.titleBarItemNameChange(titleBarItem);
+      window.dispatchEvent(new Event('unload'));
+      fixture.detectChanges();
+    });
 
-    component.allTitleBarItems = [titleBarItem];
-    component.titleBarItemNameChange(titleBarItem);
-    component.setTitleBarMode(TitleBarMode.LabEqDatabase);
-    component.titleBarItemChanged(titleBarItem);
-    component.setTitleBarMode(TitleBarMode.LabEqRateTable);
-    component.titleBarItemChanged(titleBarItem);
-    expect(component.titleBarItem()).toBe(undefined);
+    it('should hide signout button for graphical takeoff page', async () => {
+      expect(component.showRightNavMenu).toBe(true);
+
+      const router = TestBed.inject(Router);
+      await fixture.ngZone.run(() => router.navigate(['graphical-takeoff']));
+
+      expect(component.showRightNavMenu).toBe(false);
+    });
   });
 
   describe('ngOnInit', () => {
@@ -623,6 +611,20 @@ describe('AppComponent', () => {
       expect(initLogRocketSpy).toHaveBeenCalled();
     });
 
+
+    it('should disable gainsight tracking when logging is disabled', () => {
+      const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+      mepAuthenticateFacade.isLogRocketEnabled$ = of(false);
+
+      const aptrinsicService = TestBed.inject(AptrinsicService) as AptrinsicService;
+      const aptrinsicSpyOn = spyOn(aptrinsicService, 'initializeGainsight');
+
+      const fixture = TestBed.createComponent(AppComponent);
+      fixture.detectChanges();
+
+      expect(aptrinsicSpyOn).not.toHaveBeenCalled();
+    });
+
     it('should enable gainsight tracking when logging is enabled', () => {
       const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
       mepAuthenticateFacade.isLogRocketEnabled$ = of(true);
@@ -668,66 +670,64 @@ describe('AppComponent', () => {
   });
 
   describe('ngOnInit', () => {
-    describe('multiWindowRelationStatusChanged$', () => {
-      it('should handle multiWindowRelationStatusChanged when connection status changes', () => {
-        const estimatesFacade = TestBed.inject(EstimatesFacade);
-        const openingCanvasTabSpy = spyOn(estimatesFacade, 'openingCanvasTab');
-        component.estimateId = '123';
+    it('should handle multiWindowRelationStatusChanged when connection status changes', () => {
+      const estimatesFacade = TestBed.inject(EstimatesFacade);
+      const openingCanvasTabSpy = spyOn(estimatesFacade, 'openingCanvasTab');
+      component.estimateId = '123';
 
-        // Find the drawings menu item in featureMenuItems
-        component.featureMenuItems = [
-          {
-            text: '',
-            translocoKey: 'drawings.title',
-            link: '/drawings',
-            icon: 'icon-drawings.svg',
-            isSvgIcon: true,
-            selected: false,
-            featureName: component.featureName2DTO,
-            id: 'left-nav-menu-item-drawings',
-          },
-        ];
+      // Find the drawings menu item in featureMenuItems
+      component.featureMenuItems = [
+        {
+          text: '',
+          translocoKey: 'drawings.title',
+          link: '/drawings',
+          icon: 'icon-drawings.svg',
+          isSvgIcon: true,
+          selected: false,
+          featureName: component.featureName2DTO,
+          id: 'left-nav-menu-item-drawings',
+        },
+      ];
 
-        // Simulate a connection established message
-        multiWindowManagerStub.multiWindowRelationStatusChanged$.next({
-          estimateId: '123',
-          connectionStatus: ConnectionStatus.Connected,
-          selfWasParent: true,
-          selfWasChild: false
-        });
-        fixture.detectChanges();
-
-        // The drawings menu should be selected and openingCanvasTab should be called
-        expect(component.featureMenuItems[0].selected).toBe(true);
-        expect(openingCanvasTabSpy).toHaveBeenCalledWith(false);
-
-        // Simulate a connection lost message
-        multiWindowManagerStub.multiWindowRelationStatusChanged$.next({
-          estimateId: '123',
-          connectionStatus: ConnectionStatus.Disconnected,
-          selfWasParent: true,
-          selfWasChild: false
-        });
-        fixture.detectChanges();
-
-        // The drawings menu should be deselected and openingCanvasTab should be called again
-        expect(component.featureMenuItems[0].selected).toBe(false);
-        expect(openingCanvasTabSpy).toHaveBeenCalledWith(false);
-
-        // Simulate a connection pending message
-        multiWindowManagerStub.multiWindowRelationStatusChanged$.next({
-          estimateId: '123',
-          connectionStatus: ConnectionStatus.Pending,
-          selfWasParent: true,
-          selfWasChild: false
-        });
-        fixture.detectChanges();
-
-        // The drawings menu should be selected and openingCanvasTab should be called with false
-        // (Pending status is treated similarly to Connected - menu is selected but openingCanvasTab(false) is called)
-        expect(component.featureMenuItems[0].selected).toBe(true);
-        expect(openingCanvasTabSpy).toHaveBeenCalledWith(false);
+      // Simulate a connection established message
+      multiWindowManagerStub.multiWindowRelationStatusChanged$.next({
+        estimateId: '123',
+        connectionStatus: ConnectionStatus.Connected,
+        selfWasParent: true,
+        selfWasChild: false
       });
+      fixture.detectChanges();
+
+      // The drawings menu should be selected and openingCanvasTab should be called
+      expect(component.featureMenuItems[0].selected).toBe(true);
+      expect(openingCanvasTabSpy).toHaveBeenCalledWith(false);
+
+      // Simulate a connection lost message
+      multiWindowManagerStub.multiWindowRelationStatusChanged$.next({
+        estimateId: '123',
+        connectionStatus: ConnectionStatus.Disconnected,
+        selfWasParent: true,
+        selfWasChild: false
+      });
+      fixture.detectChanges();
+
+      // The drawings menu should be deselected and openingCanvasTab should be called again
+      expect(component.featureMenuItems[0].selected).toBe(false);
+      expect(openingCanvasTabSpy).toHaveBeenCalledWith(false);
+
+      // Simulate a connection pending message
+      multiWindowManagerStub.multiWindowRelationStatusChanged$.next({
+        estimateId: '123',
+        connectionStatus: ConnectionStatus.Pending,
+        selfWasParent: true,
+        selfWasChild: false
+      });
+      fixture.detectChanges();
+
+      // The drawings menu should be selected and openingCanvasTab should be called with false
+      // (Pending status is treated similarly to Connected - menu is selected but openingCanvasTab(false) is called)
+      expect(component.featureMenuItems[0].selected).toBe(true);
+      expect(openingCanvasTabSpy).toHaveBeenCalledWith(false);
     });
 
     it('should disable the application, if the parent window is disconnected', () => {
@@ -806,10 +806,6 @@ describe('AppComponent', () => {
       });
       expect(serializeUrlSpy).toHaveBeenCalledWith(expectedUrlTree);
     });
-  });
-
-  it('should return the drawingCompareSettings', () => {
-    expect(environment.drawingCompareSettings).toBeDefined();
   });
 
   describe('isSharedPage', () => {
@@ -983,4 +979,29 @@ describe('AppComponent', () => {
       expect(component.isCustomersPage).toBe(false);
     });
   });
+
+  describe('general', () => {
+    it('should not click menu with invalid key()', () => {
+      let menuId = 'left-nav-menu-item-estimate';
+      let menuLink = 'estimates';
+      const clickMenuNavSpy = spyOn(component, 'clickMenu');
+      const clickMenuExpandCollapseSpy = spyOn(component, 'clickMenuExpandCollapse');
+
+      component.loadMenuItems();
+      component.onKeyMenu({ key: KeyboardEventKey.ArrowUp } as KeyboardEvent, menuId, menuLink);
+      component.onKeyExpandCollapse({ key: KeyboardEventKey.ArrowDown } as KeyboardEvent);
+
+      expect(clickMenuNavSpy).not.toHaveBeenCalled();
+      expect(clickMenuExpandCollapseSpy).not.toHaveBeenCalled();
+    });
+
+    it('should return the drawingCompareSettings', () => { // COVERAGE_ONLY
+      expect(environment.drawingCompareSettings).toBeDefined();
+    });
+
+    it('should return the drawingCompareSettings', () => { // COVERAGE_ONLY
+      expect(environment.drawingCompareSettings).toBeDefined();
+    });
+  });
+
 });

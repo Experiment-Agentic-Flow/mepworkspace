@@ -8,8 +8,10 @@ describe('SharedFormulaEngineDataAccessModule', () => {
     }).compileComponents();
   });
 
-  it('should create', () => {
-    expect(SharedFormulaEngineDataAccessModule).toBeDefined();
-    SharedFormulaEngineDataAccessModule.forRoot(undefined);
+  describe('forRoot', () => {
+    it('should create', () => { // COVERAGE_ONLY
+      expect(SharedFormulaEngineDataAccessModule).toBeDefined();
+      SharedFormulaEngineDataAccessModule.forRoot(undefined);
+    });
   });
 });

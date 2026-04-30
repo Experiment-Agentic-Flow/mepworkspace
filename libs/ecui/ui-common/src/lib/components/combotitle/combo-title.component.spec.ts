@@ -21,7 +21,7 @@ describe(ComboTitleComponent.name, () => {
     fixture.detectChanges();
   });
 
-  describe('component creation', () => {
+  describe('general', () => {
     it('should create', () => {
       expect(component).toBeTruthy();
       expect(component.canSearch).toBeTruthy();

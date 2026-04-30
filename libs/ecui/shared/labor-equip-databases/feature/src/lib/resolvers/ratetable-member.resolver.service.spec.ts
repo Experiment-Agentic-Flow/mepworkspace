@@ -9,7 +9,7 @@ import { hot } from 'jasmine-marbles';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { MockService } from 'ng-mocks';
 
-describe('RatetableMemberResolverService', () => {
+describe('RateTableMemberResolverService', () => {
   let subject: RateTableMemberResolverService;
   let actions$: Observable<any> = <any>{};
   let mepToastService: MepToastService;
@@ -23,7 +23,6 @@ describe('RatetableMemberResolverService', () => {
       get rateTableMembersLoaded$() {
         return;
       },
-
       get rateTableMemberError$() {
         return;
       },
@@ -46,50 +45,54 @@ describe('RatetableMemberResolverService', () => {
     subject = TestBed.inject(RateTableMemberResolverService);
   });
 
-  it('should be created', () => {
-    expect(subject).toBeTruthy();
+  describe('component creation', () => {
+    it('should be created', () => { // COVERAGE_ONLY
+      expect(subject).toBeTruthy();
+    });
   });
 
-  it('should call loadAllRateTableMembers on resolve', fakeAsync(() => {
-    const facadeStub = TestBed.inject(LabEqDbsFacade);
-    const loadAllSpy = jest.spyOn(facadeStub, 'loadAllRateTableMembers');
-    const router = TestBed.inject(Router);
-    jest.spyOn(router, 'getCurrentNavigation').mockReturnValue(<any>{});
-    jest.spyOn(facadeStub, 'selectedRateTableId$', 'get').mockReturnValue(of('123'));
-    jest.spyOn(facadeStub, 'selectedDbId$', 'get').mockReturnValue(of('345'));
+  describe('resolve', () => {
+    it('should call loadAllRateTableMembers when the selected rate table id matches the route params', fakeAsync(() => {
+      const facadeStub = TestBed.inject(LabEqDbsFacade);
+      const loadAllSpy = jest.spyOn(facadeStub, 'loadAllRateTableMembers');
+      const router = TestBed.inject(Router);
+      jest.spyOn(router, 'getCurrentNavigation').mockReturnValue(<any>{});
+      jest.spyOn(facadeStub, 'selectedRateTableId$', 'get').mockReturnValue(of('123'));
+      jest.spyOn(facadeStub, 'selectedDbId$', 'get').mockReturnValue(of('345'));
 
-    const route: ActivatedRouteSnapshot = <any>{};
-    flush();
-    subject.resolve(route, <any>{});
-    expect(loadAllSpy).toHaveBeenCalled();
-  }));
+      const route: ActivatedRouteSnapshot = <any>{};
+      flush();
+      subject.resolve(route, <any>{});
+      expect(loadAllSpy).toHaveBeenCalled();
+    }));
 
-  it('should call loadAllRateTableMembers on resolve', fakeAsync(() => {
-    const facadeStub = TestBed.inject(LabEqDbsFacade);
-    const loadAllSpy = jest.spyOn(facadeStub, 'loadAllRateTableMembers');
-    const router = TestBed.inject(Router);
-    jest.spyOn(router, 'getCurrentNavigation').mockReturnValue(<any>{});
-    jest.spyOn(facadeStub, 'selectedRateTableId$', 'get').mockReturnValue(of(undefined));
-    jest.spyOn(facadeStub, 'selectedDbId$', 'get').mockReturnValue(of('345'));
+    it('should call loadAllRateTableMembers when no rate table id is provided', fakeAsync(() => {
+      const facadeStub = TestBed.inject(LabEqDbsFacade);
+      const loadAllSpy = jest.spyOn(facadeStub, 'loadAllRateTableMembers');
+      const router = TestBed.inject(Router);
+      jest.spyOn(router, 'getCurrentNavigation').mockReturnValue(<any>{});
+      jest.spyOn(facadeStub, 'selectedRateTableId$', 'get').mockReturnValue(of(undefined));
+      jest.spyOn(facadeStub, 'selectedDbId$', 'get').mockReturnValue(of('345'));
 
-    const route: ActivatedRouteSnapshot = <any>{};
-    flush();
-    subject.resolve(route, <any>{});
-    expect(loadAllSpy).toHaveBeenCalled();
-  }));
+      const route: ActivatedRouteSnapshot = <any>{};
+      flush();
+      subject.resolve(route, <any>{});
+      expect(loadAllSpy).toHaveBeenCalled();
+    }));
 
-  it('should NOT perform any redirects when there is an error loading rateTableMembers ', () => {
-    const loadError = RateTableMembersLoadError({ error: Error('error') });
-    actions$ = hot('a', { a: loadError });
+    it('should NOT perform any redirects when there is an error loading rateTableMembers ', () => {
+      const loadError = RateTableMembersLoadError({ error: Error('error') });
+      actions$ = hot('a', { a: loadError });
 
-    const facadeStub = TestBed.inject(LabEqDbsFacade);
-    jest.spyOn(facadeStub, 'loadAllRateTableMembers');
-    jest.spyOn(facadeStub, 'rateTableMemberError$', 'get').mockReturnValue(hot('a', { a: 'error' }));
-    jest.spyOn(facadeStub, 'selectedRateTableId$', 'get').mockReturnValue(of(''));
-    jest.spyOn(facadeStub, 'selectedDbId$', 'get').mockReturnValue(of('345'));
+      const facadeStub = TestBed.inject(LabEqDbsFacade);
+      jest.spyOn(facadeStub, 'loadAllRateTableMembers');
+      jest.spyOn(facadeStub, 'rateTableMemberError$', 'get').mockReturnValue(hot('a', { a: 'error' }));
+      jest.spyOn(facadeStub, 'selectedRateTableId$', 'get').mockReturnValue(of(''));
+      jest.spyOn(facadeStub, 'selectedDbId$', 'get').mockReturnValue(of('345'));
 
-    const route: ActivatedRouteSnapshot = <any>{};
-    const expected$ = hot('#', null, loadError);
-    expect(subject.resolve(route, <any>{})).toBeObservable(expected$);
+      const route: ActivatedRouteSnapshot = <any>{};
+      const expected$ = hot('#', null, loadError);
+      expect(subject.resolve(route, <any>{})).toBeObservable(expected$);
+    });
   });
 });

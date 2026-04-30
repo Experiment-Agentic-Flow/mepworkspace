@@ -72,9 +72,11 @@ describe('OrchestrationEffects', () => {
     });
   });
 
-  it('should be created', () => {
-    const effects = TestBed.inject(OrchestrationEffects);
-    expect(effects).toBeTruthy();
+  describe('component creation', () => {
+    it('should be created', () => { // COVERAGE_ONLY
+      const effects = TestBed.inject(OrchestrationEffects);
+      expect(effects).toBeTruthy();
+    });
   });
 
   describe('navigateToLandingPage$', () => {

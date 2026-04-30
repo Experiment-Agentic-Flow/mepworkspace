@@ -8,7 +8,9 @@ describe('SharedLabEqDbDataAccessModule', () => {
     }).compileComponents();
   });
 
-  it('should create', () => {
-    expect(SharedLabEqDbDataAccessModule).toBeDefined();
+  describe('component creation', () => {
+    it('should create', () => { // COVERAGE_ONLY
+      expect(SharedLabEqDbDataAccessModule).toBeDefined();
+    });
   });
 });

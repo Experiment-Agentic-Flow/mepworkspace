@@ -1,6 +1,6 @@
 import { TextInputLogic, TextInputValidator } from './text-input-logic';
 
-describe(TextInputValidator.name, () => {
+describe(TextInputValidator, () => {
   it('validateMinLength', () => {
     const logic = new TextInputLogic();
     expect(TextInputValidator.validateMinLength(logic, undefined)).toBeTruthy();

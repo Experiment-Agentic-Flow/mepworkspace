@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
-import { FileJob } from '@hcworkspace/building-materials/file-processing/model';
+import { FileJob, ToastNotificationType } from '@hcworkspace/building-materials/file-processing/model';
 import { FileProcessingDashboardComponent } from './file-processing-dashboard.component';
 import { FileProcessingStatusPollingService } from '../../services/file-processing-status-polling.service';
 import { FileProcessingToastService } from '../../services/file-processing-toast.service';
@@ -13,6 +13,8 @@ describe('FileProcessingDashboardComponent', () => {
     getFiles: jest.Mock;
     getManufacturers: jest.Mock;
     fileProcessingJobs$: BehaviorSubject<FileJob[]>;
+    comparisonApproved$: BehaviorSubject<boolean>;
+    clearComparisonApproved: jest.Mock;
   };
   let statusPollingService: { sync: jest.Mock; stopAll: jest.Mock };
 
@@ -23,6 +25,8 @@ describe('FileProcessingDashboardComponent', () => {
       uploadFileError$: new BehaviorSubject<string | null>(null),
       manufacturers$: new BehaviorSubject([]),
       fileProcessingJobs$: new BehaviorSubject<FileJob[]>([]),
+      comparisonApproved$: new BehaviorSubject<boolean>(false),
+      clearComparisonApproved: jest.fn(),
       uploadFile: jest.fn(),
       deleteFile: jest.fn(),
       getManufacturers: jest.fn(),
@@ -102,6 +106,43 @@ describe('FileProcessingDashboardComponent', () => {
       fixture.detectChanges();
 
       expect(statusPollingService.sync.mock.calls.length).toBeGreaterThan(syncCallsBefore);
+    });
+
+    it('should pass onComparisonCompleted callback to sync that shows a success toast', () => {
+      const toastService = TestBed.inject(FileProcessingToastService);
+      const onComparisonCompleted = statusPollingService.sync.mock.calls.at(-1)?.[2] as
+        | ((file: FileJob) => void)
+        | undefined;
+
+      expect(onComparisonCompleted).toBeDefined();
+
+      onComparisonCompleted?.({ fileName: 'report.csv' } as FileJob);
+
+      expect(toastService.toast()?.message).toBe('Job report.csv was completed.');
+      expect(toastService.toast()?.type).toBe(ToastNotificationType.Success);
+    });
+  });
+
+  describe('comparisonApproved$ subscription', () => {
+    it('should show EDMS info toast and clear approval when comparisonApproved emits true', () => {
+      const toastService = TestBed.inject(FileProcessingToastService);
+
+      facade.comparisonApproved$.next(true);
+      fixture.detectChanges();
+
+      expect(facade.clearComparisonApproved).toHaveBeenCalled();
+      expect(toastService.toast()?.message).toBe('Please wait. Loading data to EDMS.');
+      expect(toastService.toast()?.type).toBe(ToastNotificationType.Info);
+    });
+
+    it('should not show toast or clear when comparisonApproved emits false', () => {
+      const toastService = TestBed.inject(FileProcessingToastService);
+
+      facade.comparisonApproved$.next(false);
+      fixture.detectChanges();
+
+      expect(facade.clearComparisonApproved).not.toHaveBeenCalled();
+      expect(toastService.toast()).toBeNull();
     });
   });
 
