@@ -444,6 +444,9 @@ export class WorkPackageFormComponent implements OnInit {
         .map((ch) => ch + ch)
         .join('');
     }
+    if (!/^[0-9A-F]{6}$/.test(x)) {
+      return '#000000';
+    }
     return `#${x}`;
   }
 

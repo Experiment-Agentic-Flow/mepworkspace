@@ -1,4 +1,5 @@
 import { HttpClient } from '@angular/common/http';
+import { firstValueFrom } from 'rxjs';
 import { Project } from '@hcworkspace/shared/platform/projects/model';
 import { FSObject } from 'trimble-connect-sdk';
 import { DEFAULT_FILTER_STATE, ModelFilterState } from '../filters-tab/filter.models';
@@ -77,20 +78,20 @@ export async function loadThumbnailUrl(
   fileId: string
 ): Promise<string | null> {
   try {
-    const response = await httpClient
-      .get<{
+    const response = await firstValueFrom(
+      httpClient.get<{
         id: string;
         versionId: string;
         thumbnailUrl: string[];
       }>(`${connectUri}/files/${fileId}?tokenThumburl=true`)
-      .toPromise();
+    );
 
     const signedUrl = response?.thumbnailUrl?.[0];
     if (!signedUrl) return null;
 
-    const blob = await httpClient
-      .get(signedUrl, { responseType: 'blob' })
-      .toPromise();
+    const blob = await firstValueFrom(
+      httpClient.get(signedUrl, { responseType: 'blob' })
+    );
 
     if (!blob) return null;
     return URL.createObjectURL(blob);
