@@ -13,7 +13,8 @@
       },
       "configurations": {
         "ci": {
-          "command": "npx playwright test --reporter=list"
+          "command": "npx playwright test --reporter=list",
+          "cwd": "{workspaceRoot}/apps/hcui-e2e"
         }
       }
     },
