@@ -1,6 +1,8 @@
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { Component, computed, inject, input, signal, Signal } from '@angular/core';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { FeatureFlags } from '../../../../../drawings-flags';
 
 @Component({
   selector: 'mep-previous-drawings',
@@ -27,6 +29,9 @@ export class PreviousDrawingsComponent {
 
   readonly drawingToDownload = signal<Drawing>(undefined);
   readonly drawingToRestore = signal<Drawing>(undefined);
+  readonly restoreDrawingVersionEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_LC_2DCanvas_RestoreVersion);
+
+  constructor(private featureFlagsApi: FeatureFlagsApi ) {}
 
   setDrawingNumberText(drawing: Drawing, newDrawingNumberText: string) {
     this.drawingsFacade.editDrawingNameAndNumber(
