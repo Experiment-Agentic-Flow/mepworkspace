@@ -66,18 +66,13 @@ const ICON_STYLESHEET_HREFS = [
   '/assets/modus-icons-css/modus-icons-duotone.min.css',
 ] as const;
 
-/** Cache of resolved `--modus-icon-{slug}` URL values from :root. Misses are NOT cached. */
-const maskUrlCache = new Map<string, string>();
-/** One-time per-slug warnings to avoid log spam during repeated `afterEveryRender` passes. */
-const warnedSlugs = new Set<string>();
-
-function resolveMaskUrl(doc: Document, slug: string): string | null {
-  const cached = maskUrlCache.get(slug);
+function resolveMaskUrl(doc: Document, slug: string, cache: Map<string, string>): string | null {
+  const cached = cache.get(slug);
   if (cached) return cached;
   if (!doc?.documentElement) return null;
   const raw = getComputedStyle(doc.documentElement).getPropertyValue(`--modus-icon-${slug}`).trim();
   if (!raw) return null;
-  maskUrlCache.set(slug, raw);
+  cache.set(slug, raw);
   return raw;
 }
 
@@ -155,6 +150,10 @@ export class IconModeService implements OnDestroy {
   private readonly doc: Document;
   private readonly injector = inject(Injector);
   private observer: MutationObserver | null = null;
+  /** Per-instance cache of resolved `--modus-icon-{slug}` CSS custom property URLs. */
+  private readonly maskUrlCache = new Map<string, string>();
+  /** Per-instance set of slugs for which a dev warning has already been emitted. */
+  private readonly warnedSlugs = new Set<string>();
   /**
    * Dirty flag set by `setMode()` so that the `afterEveryRender` write phase only performs
    * a full document-wide sweep when the icon mode actually changes, rather than on every
@@ -216,8 +215,8 @@ export class IconModeService implements OnDestroy {
       link.setAttribute(STYLESHEET_MARKER_ATTR, href);
       link.href = href;
       link.addEventListener('load', () => {
-        maskUrlCache.clear();
-        warnedSlugs.clear();
+        this.maskUrlCache.clear();
+        this.warnedSlugs.clear();
         this.syncAllHosts();
         this.syncAllNavbars();
       });
@@ -255,7 +254,7 @@ export class IconModeService implements OnDestroy {
   }
 
   syncHost(host: HTMLElement): void {
-    IconModeService.applyHost(host, this.modeSubject.value, FABUI_LEGACY_ICON_MAP, this.doc);
+    this.applyHost(host, this.modeSubject.value, FABUI_LEGACY_ICON_MAP);
   }
 
   ngOnDestroy(): void {
@@ -280,7 +279,7 @@ export class IconModeService implements OnDestroy {
   private syncAllHosts(): void {
     if (!this.doc.body) return;
     this.doc.querySelectorAll('modus-wc-icon').forEach((node) => {
-      IconModeService.applyHost(node as HTMLElement, this.modeSubject.value, FABUI_LEGACY_ICON_MAP, this.doc);
+      this.applyHost(node as HTMLElement, this.modeSubject.value, FABUI_LEGACY_ICON_MAP);
     });
   }
 
@@ -288,7 +287,7 @@ export class IconModeService implements OnDestroy {
     const mode = this.modeSubject.value;
     if (!this.doc.body) return;
     this.doc.querySelectorAll<HTMLElement>('modus-wc-navbar').forEach((nav) => {
-      IconModeService.applyNavbarOverlay(nav, mode, this.doc);
+      this.applyNavbarOverlay(nav, mode);
     });
   }
 
@@ -348,12 +347,12 @@ export class IconModeService implements OnDestroy {
     root.querySelectorAll('modus-wc-icon').forEach((el) => visit(el as HTMLElement));
   }
 
-  static applyHost(
+  private applyHost(
     host: HTMLElement,
     mode: IconSetMode,
     map: ReadonlyMap<string, string>,
-    doc: Document,
   ): void {
+    const doc = this.doc;
     /**
      * Walk up to the nearest `[data-cy]` ancestor — the 3D viewer toolbar tags every button
      * with `data-cy={id}` (e.g. `orbit`, `pan`). Lets us override generic legacy names
@@ -407,10 +406,10 @@ export class IconModeService implements OnDestroy {
       return;
     }
 
-    const url = resolveMaskUrl(doc, newSlug);
+    const url = resolveMaskUrl(doc, newSlug, this.maskUrlCache);
     if (!url) {
-      if (isDevMode() && !warnedSlugs.has(newSlug)) {
-        warnedSlugs.add(newSlug);
+      if (isDevMode() && !this.warnedSlugs.has(newSlug)) {
+        this.warnedSlugs.add(newSlug);
         // eslint-disable-next-line no-console -- diagnostic when modus-icons-css isn't loaded for this slug
         console.warn(
           `[fabui-design icon mode] Could not resolve --modus-icon-${newSlug}; check that @trimble-oss/modus-icons-css is loaded.`,
@@ -438,7 +437,8 @@ export class IconModeService implements OnDestroy {
     host.querySelector<HTMLElement>(`:scope > [${ICON_CHILD_ATTR}]`)?.remove();
   }
 
-  static applyNavbarOverlay(navbar: HTMLElement, mode: IconSetMode, doc: Document): void {
+  private applyNavbarOverlay(navbar: HTMLElement, mode: IconSetMode): void {
+    const doc = this.doc;
     const buttons = collectNavbarAriaButtons(navbar);
 
     for (const btn of buttons) {
@@ -455,7 +455,7 @@ export class IconModeService implements OnDestroy {
         continue;
       }
 
-      const url = resolveMaskUrl(doc, slug);
+      const url = resolveMaskUrl(doc, slug, this.maskUrlCache);
       if (!url) {
         restoreOriginal();
         continue;

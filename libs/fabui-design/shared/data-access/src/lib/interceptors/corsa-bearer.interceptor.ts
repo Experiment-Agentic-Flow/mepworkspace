@@ -48,7 +48,7 @@ export class CorsaBearerInterceptor implements HttpInterceptor {
     return this.mepAuthenticateFacade.token$.pipe(
       take(1),
       switchMap((token) => {
-        if (!token) {
+        if (!token?.trim()) {
           return next.handle(request);
         }
         const currentLang = this.translocoService.getActiveLang();
