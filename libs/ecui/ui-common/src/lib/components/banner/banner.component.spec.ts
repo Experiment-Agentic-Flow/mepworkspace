@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
 import { TestHelper } from '../../test-helper';
 import { BannerComponent } from './banner.component';
-describe(BannerComponent.name, () => {
+describe('BannerComponent', () => {
   let component: BannerComponent;
   let fixture: ComponentFixture<BannerComponent>;
 

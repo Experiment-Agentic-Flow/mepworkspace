@@ -140,6 +140,50 @@ describe('MappingStepComponent', () => {
 
       expect(component.mappingRows()).toEqual(mappings);
     });
+
+    it('should set targetFields to [IGNORE_TARGET_FIELD.name] when row.ignored is true', () => {
+      fileMapping$.next({
+        fileId: 'f1',
+        mappings: [makeRow({ ignored: true, targetFields: [] })],
+      });
+      fixture.detectChanges();
+
+      expect(component.mappingRows()[0].targetFields).toEqual([IGNORE_TARGET_FIELD.name]);
+    });
+
+    it('should preserve original targetFields when row.ignored is false', () => {
+      fileMapping$.next({
+        fileId: 'f1',
+        mappings: [makeRow({ ignored: false, targetFields: ['FieldA', 'FieldB'] })],
+      });
+      fixture.detectChanges();
+
+      expect(component.mappingRows()[0].targetFields).toEqual(['FieldA', 'FieldB']);
+    });
+
+    it('should override targetFields with [IGNORE_TARGET_FIELD.name] even when targetFields already contains it and ignored is true', () => {
+      fileMapping$.next({
+        fileId: 'f1',
+        mappings: [makeRow({ ignored: true, targetFields: [IGNORE_TARGET_FIELD.name] })],
+      });
+      fixture.detectChanges();
+
+      expect(component.mappingRows()[0].targetFields).toEqual([IGNORE_TARGET_FIELD.name]);
+    });
+
+    it('should handle mixed rows correctly — ignored row gets sentinel, non-ignored row keeps its fields', () => {
+      fileMapping$.next({
+        fileId: 'f1',
+        mappings: [
+          makeRow({ ignored: true, targetFields: ['SomeField'] }),
+          makeRow({ ignored: false, targetFields: ['OtherField'] }),
+        ],
+      });
+      fixture.detectChanges();
+
+      expect(component.mappingRows()[0].targetFields).toEqual([IGNORE_TARGET_FIELD.name]);
+      expect(component.mappingRows()[1].targetFields).toEqual(['OtherField']);
+    });
   });
 
   describe('rowDropdownItems', () => {

@@ -9,15 +9,15 @@ import { MockService } from 'ng-mocks';
 import { SharedAnnotationsDataAccessStateService } from './shared-annotations-data-access-state.service';
 
 describe('SharedAnnotationsDataAccessStateService', () => {
-  let sharedAnnotationsDataAccessStateService: SharedAnnotationsDataAccessStateService;
-  let notifyDetachedWindowService: NotifyDetachedWindowService;
+  let sharedAnnotationsDataAccessStateService;
+  let notifyDetachedWindowService;
 
   const mepAuthStub = {
     userId$: of('a1'),
     userName$: of('b2'),
   };
 
-  const licenseFacadeStub = <any>{
+  const licenseFacadeStub = {
     featureFlagData$: of(),
   };
 
@@ -33,31 +33,39 @@ describe('SharedAnnotationsDataAccessStateService', () => {
     });
   });
 
-  it('should be created', () => {
-    sharedAnnotationsDataAccessStateService = TestBed.inject(SharedAnnotationsDataAccessStateService);
-    expect(sharedAnnotationsDataAccessStateService).toBeTruthy();
+  describe('component creation', () => {
+    it('should be created', () => { // COVERAGE_ONLY
+      sharedAnnotationsDataAccessStateService = TestBed.inject(SharedAnnotationsDataAccessStateService);
+      expect(sharedAnnotationsDataAccessStateService).toBeTruthy();
+    });
   });
 
-  it('should set value for userId$', () => {
-    sharedAnnotationsDataAccessStateService = TestBed.inject(SharedAnnotationsDataAccessStateService);
-    let result;
-    sharedAnnotationsDataAccessStateService.userId$.subscribe((value) => (result = value));
+  describe('userId$', () => {
+    it('should set value for userId$', () => {
+      sharedAnnotationsDataAccessStateService = TestBed.inject(SharedAnnotationsDataAccessStateService);
+      let result;
+      sharedAnnotationsDataAccessStateService.userId$.subscribe((value) => (result = value));
 
-    expect(result).toEqual('a1');
+      expect(result).toEqual('a1');
+    });
   });
 
-  it('should set value for userName$', () => {
-    sharedAnnotationsDataAccessStateService = TestBed.inject(SharedAnnotationsDataAccessStateService);
-    let result;
-    sharedAnnotationsDataAccessStateService.userName$.subscribe((value) => (result = value));
+  describe('userName$', () => {
+    it('should set value for userName$', () => {
+      sharedAnnotationsDataAccessStateService = TestBed.inject(SharedAnnotationsDataAccessStateService);
+      let result;
+      sharedAnnotationsDataAccessStateService.userName$.subscribe((value) => (result = value));
 
-    expect(result).toEqual('b2');
+      expect(result).toEqual('b2');
+    });
   });
 
-  it('should call notifyDetachedWindowService.notifyActiveAnnotationsUpdated() to notify detached window', () => {
-    sharedAnnotationsDataAccessStateService = TestBed.inject(SharedAnnotationsDataAccessStateService);
-    sharedAnnotationsDataAccessStateService.notifyActiveAnnotationsUpdated();
+  describe('notifyActiveAnnotationsUpdated', () => {
+    it('should call notifyDetachedWindowService.notifyActiveAnnotationsUpdated() to notify detached window', () => {
+      sharedAnnotationsDataAccessStateService = TestBed.inject(SharedAnnotationsDataAccessStateService);
+      sharedAnnotationsDataAccessStateService.notifyActiveAnnotationsUpdated();
 
-    expect(notifyDetachedWindowService.notifyActiveAnnotationsUpdated).toHaveBeenCalled();
+      expect(notifyDetachedWindowService.notifyActiveAnnotationsUpdated).toHaveBeenCalled();
+    });
   });
 });

@@ -20,6 +20,7 @@ import {
   ProjectListPageComponent,
   ProjectWizardPageComponent,
 } from '@hcworkspace/fabui/projects/feature';
+import { provideWorkPackagesState } from '@hcworkspace/fabui/work-packages/data-access';
 import {
   DetachedBOMPanelComponent,
   //Viewer3DPageComponent,
@@ -141,6 +142,42 @@ export const appRoutes: Route[] = [
     path: 'projects',
     loadComponent: () => ProjectListPageComponent,
     canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: false,
+        isApplicationIconInteractive: true,
+        isGainsightHidden: true,
+        isUserSettingsHidden: false,
+      },
+      isSidebarShown: true,
+      menuType: menuType.home,
+    },
+  },
+  {
+    path: 'work-packages',
+    loadComponent: () =>
+      import('@hcworkspace/fabui/work-packages/feature').then((m) => m.WorkPackagesComponent),
+    canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
+    title: 'Work Packages',
+    providers: [provideWorkPackagesState()],
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: false,
+        isApplicationIconInteractive: true,
+        isGainsightHidden: true,
+        isUserSettingsHidden: false,
+      },
+      isSidebarShown: true,
+      menuType: menuType.home,
+    },
+  },
+  {
+    path: 'projects/:projectId/work-packages',
+    loadComponent: () =>
+      import('@hcworkspace/fabui/work-packages/feature').then((m) => m.WorkPackagesByProjectComponent),
+    canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
+    title: 'Work Packages',
+    providers: [provideWorkPackagesState()],
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,

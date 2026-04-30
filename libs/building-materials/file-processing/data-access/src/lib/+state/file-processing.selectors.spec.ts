@@ -593,4 +593,27 @@ describe('FileProcessing Selectors', () => {
       expect(result).toBe(true);
     });
   });
+
+  describe('FileProcessing Selectors (comparisonResults)', () => {
+    it('selectComparisonResults() should return null initially', () => {
+      const stateWithNull: FileProcessingPartialState = {
+        fileProcessing: { ...state.fileProcessing, comparisonResults: null },
+      };
+
+      const result = FileProcessingSelectors.selectComparisonResults(stateWithNull);
+
+      expect(result).toBeNull();
+    });
+
+    it('selectComparisonResults() should return the comparison results when set', () => {
+      const comparisonResults = { fileId: 'file-123', summary: {}, columns: [], products: {} } as any;
+      const stateWithResults: FileProcessingPartialState = {
+        fileProcessing: { ...state.fileProcessing, comparisonResults },
+      };
+
+      const result = FileProcessingSelectors.selectComparisonResults(stateWithResults);
+
+      expect(result).toEqual(comparisonResults);
+    });
+  });
 });

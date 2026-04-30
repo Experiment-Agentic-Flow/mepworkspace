@@ -3,7 +3,7 @@ import { InvitePersonsLogic } from "./InvitePersonsLogic"
 //common/dto/XXX
 import { RoleDto } from "./Role"
 
-describe(InvitePersonsLogic.name, () => {
+describe("InvitePersonsLogic", () => {
   let subject: InvitePersonsLogic;
 
   beforeEach(() => {
@@ -12,43 +12,51 @@ describe(InvitePersonsLogic.name, () => {
     subject.init({email: "owner@example.com", name: "Someone"});
   });
 
-  it("should create", () => {
-    expect(subject).toBeDefined();
+  describe("component creation", () => {
+    it("should create", () => { // COVERAGE_ONLY
+      expect(subject).toBeDefined();
+    });
   });
 
-  it("should init w/ owner", () => {
-    expect(subject.listedPersons.length).toBe(1);
-    expect(subject.listedPersons[0].isOwner).toBe(true);
-    expect(subject.listedPersons[0].fullname).toBeDefined();
-    expect(subject.listedPersons[0].matches('owner@example.com')).toBeTruthy();
-    expect(subject.listedPersons[0].matches('user1@example.com')).toBeFalsy();
+  describe("init", () => {
+    it("should init w/ owner", () => {
+      expect(subject.listedPersons.length).toBe(1);
+      expect(subject.listedPersons[0].isOwner).toBe(true);
+      expect(subject.listedPersons[0].fullname).toBeDefined();
+      expect(subject.listedPersons[0].matches('owner@example.com')).toBeTruthy();
+      expect(subject.listedPersons[0].matches('user1@example.com')).toBeFalsy();
+    });
   });
 
-  it("can add person", () => {
-    subject.addPerson("user1@example.com", true);
-    expect(subject.listedPersons.length).toBe(2);
-    expect(subject.listedPersons[1].isOwner).toBe(false);
+  describe("addPerson", () => {
+    it("can add person", () => {
+      subject.addPerson("user1@example.com", true);
+      expect(subject.listedPersons.length).toBe(2);
+      expect(subject.listedPersons[1].isOwner).toBe(false);
 
-    // Add it again should work
-    subject.addPerson("user1@example.com", true);
-    expect(subject.listedPersons.length).toBe(2);
-    expect(subject.listedPersons[1].isOwner).toBe(false);
+      // Add it again should work
+      subject.addPerson("user1@example.com", true);
+      expect(subject.listedPersons.length).toBe(2);
+      expect(subject.listedPersons[1].isOwner).toBe(false);
 
-    expect(subject.listedPersons[1].fullname).toBeDefined();
-    expect(subject.listedPersons[1].matches('user1@example.com')).toBeTruthy();
+      expect(subject.listedPersons[1].fullname).toBeDefined();
+      expect(subject.listedPersons[1].matches('user1@example.com')).toBeTruthy();
+    });
   });
 
-  it("can merge persons", () => {
-    subject.init({email: "user1@example.com"});
+  describe("mergePersons", () => {
+    it("can merge persons", () => {
+      subject.init({email: "user1@example.com"});
 
-    let invites = subject.mergePersons();
-    expect(invites).toBe("");
+      let invites = subject.mergePersons();
+      expect(invites).toBe("");
 
-    subject.addPerson({ email: "user2@example.com" }, false);
+      subject.addPerson({ email: "user2@example.com" }, false);
 
-    invites = subject.mergePersons();
-    expect(invites).toBeDefined();
-    expect(invites.length > 0);
+      invites = subject.mergePersons();
+      expect(invites).toBeDefined();
+      expect(invites.length > 0);
+    });
   });
 });
 

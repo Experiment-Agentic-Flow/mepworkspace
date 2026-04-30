@@ -91,6 +91,11 @@ export class SearchTextPopupComponent {
     effect(() => {
       if (this.isSearchTextVisible()) {
         afterNextRender(() => this.focusInput(), { injector: this.injector });
+      } else {
+        this.searchText.set('');
+        this.searchResultsTotal.set(null);
+        this.currentResultIndex.set(1);
+        this.searchResultMatches.set([]);
       }
     });
 
@@ -111,7 +116,6 @@ export class SearchTextPopupComponent {
   closeSearchTextContainer(): void {
     if (this.isSearchTextVisible()) {
       this.sharedGraphicalTakeoffApi.toggleSearchText();
-      this.clearSearch();
     }
   }
 

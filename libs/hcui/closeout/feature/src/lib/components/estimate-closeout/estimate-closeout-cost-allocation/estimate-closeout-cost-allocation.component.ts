@@ -25,6 +25,7 @@ export class EstimateCloseoutCostAllocationComponent implements AfterViewInit {
   private readonly closeoutFacade = inject(CloseoutFacade);
   private readonly cdr = inject(ChangeDetectorRef);
   costAllocations = this.closeoutFacade.costAllocations;
+  takeoffTagIds = this.closeoutFacade.takeoffTagIds;
 
   private readonly DEFAULT_BOTTOM_PANEL_RATIO = 0.5;
   private readonly MIN_GRID_AREA_SIZE = 200;

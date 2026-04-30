@@ -14,6 +14,7 @@ import { ActivatedRoute, Router, RouterOutlet } from '@angular/router';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import {
   FileJob,
+  FileJobStatus,
   FileJobStepName,
   FileJobStepStatus,
   ProcessingStep,
@@ -57,6 +58,10 @@ export class FileProcessingStepHeaderComponent implements OnInit {
       return true;
     }
 
+    if (file?.status === FileJobStatus.Completed && currentStep === ProcessingStep.MatchingComparison) {
+      return true;
+    }
+
     if (currentStep === ProcessingStep.Mapping) {
       return this.mappingStatusCounts().unmapped > 0 || this.unmappedRequiredCount() > 0;
     }
@@ -64,8 +69,9 @@ export class FileProcessingStepHeaderComponent implements OnInit {
     if (currentStep === ProcessingStep.RawDataTransformation && file) {
       const transformationStep = file.steps.find((step) => step.name === FileJobStepName.RawDataTransformation);
       return (
-        transformationStep?.status !== FileJobStepStatus.Completed &&
-        transformationStep?.status !== FileJobStepStatus.Warning
+        transformationStep?.status !== FileJobStepStatus.InProgress &&
+        transformationStep?.status !== FileJobStepStatus.Warning &&
+        transformationStep?.status !== FileJobStepStatus.Completed
       );
     }
 
@@ -79,8 +85,18 @@ export class FileProcessingStepHeaderComponent implements OnInit {
   readonly isRequiredFieldsPopupOpen = signal(false);
   readonly hasMappingChanged = toSignal(this.fileProcessingFacade.hasMappingChanged$, { initialValue: false });
   private readonly discardDropdown = viewChild<ElementRef>('discardDropdown');
+  private readonly approveDropdown = viewChild<ElementRef>('approveDropdown');
   readonly showBackButton = computed(() => this.currentStep() !== ProcessingStep.Mapping);
   readonly showStatusButtons = computed(() => this.currentStep() === ProcessingStep.Mapping);
+  readonly showComparisonSummary = computed(() => this.currentStep() === ProcessingStep.MatchingComparison);
+  readonly comparisonSummary = toSignal(this.fileProcessingFacade.comparisonResults$);
+  readonly continueButtonText = computed(() =>
+    this.currentStep() === ProcessingStep.MatchingComparison ? 'Approve' : 'Continue'
+  );
+  readonly continueButtonIcon = computed(() =>
+    this.currentStep() === ProcessingStep.MatchingComparison ? 'check_circle_outlined' : 'arrow_next'
+  );
+  readonly isApproveButton = computed(() => this.currentStep() === ProcessingStep.MatchingComparison);
   readonly processingStepLabels = PROCESSING_STEP_LABELS;
   readonly fileJobStepStatusIcon = FILE_JOB_STEP_STATUS_ICON;
   readonly currentStepStatus = computed(() => {
@@ -169,6 +185,17 @@ export class FileProcessingStepHeaderComponent implements OnInit {
     this.fileProcessingFacade.confirmTransformationFailure$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
       this.isSaving.set(false);
     });
+
+    this.fileProcessingFacade.confirmComparisonSuccess$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.isSaving.set(false);
+      this.fileProcessingFacade.dispatchComparisonApproved();
+      this.router.navigate(['/file-processing/dashboard']);
+    });
+
+    this.fileProcessingFacade.confirmComparisonFailure$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.isSaving.set(false);
+      this.showToast('Something went wrong.', ToastNotificationType.Error);
+    });
   }
 
   selectStep(step: ProcessingStep): void {
@@ -186,12 +213,13 @@ export class FileProcessingStepHeaderComponent implements OnInit {
 
   onContinue(): void {
     const currentIndex = this.workflowSteps.indexOf(this.currentStep());
-    if (currentIndex < 0 || currentIndex >= this.workflowSteps.length - 1) {
-      return;
-    }
+
     const fileIdParam = this.fileId()?.fileId;
 
-    if (this.currentStepStatus() === FileJobStepStatus.InProgress) {
+    if (
+      this.currentStepStatus() === FileJobStepStatus.InProgress ||
+      this.currentStepStatus() === FileJobStepStatus.Warning
+    ) {
       switch (this.currentStep()) {
         case ProcessingStep.Mapping:
           this.isSaving.set(true);
@@ -208,6 +236,13 @@ export class FileProcessingStepHeaderComponent implements OnInit {
           if (fileIdParam) {
             this.isSaving.set(true);
             this.fileProcessingFacade.confirmTransformation(fileIdParam);
+          }
+          break;
+        }
+        case ProcessingStep.MatchingComparison: {
+          if (fileIdParam) {
+            this.isSaving.set(true);
+            this.fileProcessingFacade.confirmComparison(fileIdParam);
           }
           break;
         }
@@ -234,8 +269,24 @@ export class FileProcessingStepHeaderComponent implements OnInit {
     this.router.navigate(['/file-processing/dashboard']);
   }
 
+  onCancelApproval(): void {
+    this.closeApproveDropdown();
+  }
+
+  onConfirmApproval(): void {
+    this.closeApproveDropdown();
+    this.onContinue();
+  }
+
   private closeDiscardDropdown(): void {
     const element = this.discardDropdown()?.nativeElement;
+    if (element) {
+      element.menuVisible = false;
+    }
+  }
+
+  private closeApproveDropdown(): void {
+    const element = this.approveDropdown()?.nativeElement;
     if (element) {
       element.menuVisible = false;
     }

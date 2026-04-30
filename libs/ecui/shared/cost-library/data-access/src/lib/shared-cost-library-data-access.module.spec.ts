@@ -8,8 +8,10 @@ describe('SharedCostLibraryDataAccessModule', () => {
     }).compileComponents();
   });
 
-  it('should create', () => {
-    expect(SharedCostLibraryDataAccessModule).toBeDefined();
-    expect(SharedCostLibraryDataAccessModule.forRoot({costLibraryURI:"http://localhost:49792/costlibraries"})).toBeDefined();
+  describe('forRoot', () => {
+    it('should create', () => { // COVERAGE_ONLY
+      expect(SharedCostLibraryDataAccessModule).toBeDefined();
+      expect(SharedCostLibraryDataAccessModule.forRoot({costLibraryURI:"http://localhost:49792/costlibraries"})).toBeDefined();
+    });
   });
 });

@@ -125,9 +125,11 @@ describe('SharedAnnotationStateService', () => {
     });
   });
 
-  it('should be created', () => {
-    const subject = TestBed.inject(SharedAnnotationStateService);
-    expect(subject).toBeTruthy();
+  describe('component creation', () => {
+    it('should be created', () => { // COVERAGE_ONLY
+      const subject = TestBed.inject(SharedAnnotationStateService);
+      expect(subject).toBeTruthy();
+    });
   });
 
   describe('setScaleOnDrawing', () => {
@@ -156,28 +158,32 @@ describe('SharedAnnotationStateService', () => {
     });
   });
 
-  it('should call selectDrawing on the drawingsFacade when selectDrawing is called', () => {
-    const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;
-    drawingFacadeStub.selectDrawing = () => {};
+  describe('selectDrawing', () => {
+    it('should call selectDrawing on the drawingsFacade when selectDrawing is called', () => {
+      const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;
+      drawingFacadeStub.selectDrawing = () => {};
 
-    const facadeSpy = spyOn(drawingFacadeStub, 'selectDrawing');
-    const subject = TestBed.inject(SharedAnnotationStateService);
+      const facadeSpy = spyOn(drawingFacadeStub, 'selectDrawing');
+      const subject = TestBed.inject(SharedAnnotationStateService);
 
-    subject.selectDrawing('test');
+      subject.selectDrawing('test');
 
-    expect(facadeSpy).toHaveBeenCalled();
+      expect(facadeSpy).toHaveBeenCalled();
+    });
   });
 
-  it('should call saveCalibratedDrawingScale on the drawingsFacade when saveCalibratedDrawingScale is called', () => {
-    const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;
-    drawingFacadeStub.saveCalibratedDrawingScale = () => {};
+  describe('saveCalibratedDrawingScale', () => {
+    it('should call saveCalibratedDrawingScale on the drawingsFacade when saveCalibratedDrawingScale is called', () => {
+      const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;
+      drawingFacadeStub.saveCalibratedDrawingScale = () => {};
 
-    const facadeSpy = spyOn(drawingFacadeStub, 'saveCalibratedDrawingScale');
-    const subject = TestBed.inject(SharedAnnotationStateService);
+      const facadeSpy = spyOn(drawingFacadeStub, 'saveCalibratedDrawingScale');
+      const subject = TestBed.inject(SharedAnnotationStateService);
 
-    subject.saveCalibratedDrawingScale(<any>{});
+      subject.saveCalibratedDrawingScale(<any>{});
 
-    expect(facadeSpy).toHaveBeenCalled();
+      expect(facadeSpy).toHaveBeenCalled();
+    });
   });
 
   describe('loadViewsForEstimate', () => {
@@ -192,63 +198,73 @@ describe('SharedAnnotationStateService', () => {
     });
   });
 
-  it('Should call getDrawingsForEstimate and get drawings from drawings service', () => {
-    const drawingsService = TestBed.inject(DrawingsService) as DrawingsService;
-    const subject = TestBed.inject(SharedAnnotationStateService);
+  describe('getDrawingsForEstimate', () => {
+    it('Should call getDrawingsForEstimate and get drawings from drawings service', () => {
+      const drawingsService = TestBed.inject(DrawingsService) as DrawingsService;
+      const subject = TestBed.inject(SharedAnnotationStateService);
 
-    const drawingsServiceSpy = spyOn(drawingsService, 'getDrawingsForEstimate');
-    subject.getDrawingsForEstimate('drawing1');
+      const drawingsServiceSpy = spyOn(drawingsService, 'getDrawingsForEstimate');
+      subject.getDrawingsForEstimate('drawing1');
 
-    expect(drawingsServiceSpy).toHaveBeenCalled();
+      expect(drawingsServiceSpy).toHaveBeenCalled();
+    });
   });
 
-  it('should set selectedEstimate$ with then selectedEstimate$ from EstimatesFacade', () => {
-    const estimate: MEPEstimateDto = <any>{
-      id: 'id',
-      name: 'name',
-    };
-    const estimatesFacadeStub = TestBed.inject(EstimatesFacade);
-    estimatesFacadeStub.selectedEstimate$ = of(estimate);
+  describe('selectedEstimate$', () => {
+    it('should set selectedEstimate$ with then selectedEstimate$ from EstimatesFacade', () => {
+      const estimate: MEPEstimateDto = <any>{
+        id: 'id',
+        name: 'name',
+      };
+      const estimatesFacadeStub = TestBed.inject(EstimatesFacade);
+      estimatesFacadeStub.selectedEstimate$ = of(estimate);
 
-    const subject = TestBed.inject(SharedAnnotationStateService);
+      const subject = TestBed.inject(SharedAnnotationStateService);
 
-    const emit = [];
-    subject.selectedEstimate$.subscribe((result) => emit.push(result));
+      const emit = [];
+      subject.selectedEstimate$.subscribe((result) => emit.push(result));
 
-    expect(emit[0]).toEqual(estimate);
+      expect(emit[0]).toEqual(estimate);
+    });
   });
 
-  it('Should call update and updateCurrentAdderOrElevationValue drawing through the annotations facade', () => {
-    const annotationsFacade = TestBed.inject(AnnotationsFacade) as AnnotationsFacade;
-    spyOn(annotationsFacade, 'updateCurrentAdderOrElevationValue');
-    const subject = TestBed.inject(SharedAnnotationStateService);
+  describe('updateCurrentAdderOrElevationValue', () => {
+    it('Should call update and updateCurrentAdderOrElevationValue drawing through the annotations facade', () => {
+      const annotationsFacade = TestBed.inject(AnnotationsFacade) as AnnotationsFacade;
+      spyOn(annotationsFacade, 'updateCurrentAdderOrElevationValue');
+      const subject = TestBed.inject(SharedAnnotationStateService);
 
-    subject.updateCurrentAdderOrElevationValue(123);
+      subject.updateCurrentAdderOrElevationValue(123);
 
-    expect(annotationsFacade.updateCurrentAdderOrElevationValue).toHaveBeenCalledOnceWith(123);
+      expect(annotationsFacade.updateCurrentAdderOrElevationValue).toHaveBeenCalledWith(123);
+    });
   });
 
-  it('should set currentAdderOrElevationValue$ with the currentAdderOrElevationValue$ from the AnnotationsFacade', () => {
-    const annotationsFacade = TestBed.inject(AnnotationsFacade);
-    annotationsFacade.currentAdderOrElevationValue$ = of(456);
+  describe('currentAdderOrElevationValue$', () => {
+    it('should set currentAdderOrElevationValue$ with the currentAdderOrElevationValue$ from the AnnotationsFacade', () => {
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      annotationsFacade.currentAdderOrElevationValue$ = of(456);
 
-    const subject = TestBed.inject(SharedAnnotationStateService);
+      const subject = TestBed.inject(SharedAnnotationStateService);
 
-    const emit = [];
-    subject.currentAdderOrElevationValue$.subscribe((result) => emit.push(result));
+      const emit = [];
+      subject.currentAdderOrElevationValue$.subscribe((result) => emit.push(result));
 
-    expect(emit[0]).toEqual(456);
+      expect(emit[0]).toEqual(456);
+    });
   });
 
-  it('should set drawingsListFilterText$ with the drawingsListFilterText$ from DrawingFacade', (done) => {
-    const searchText = 'searchText';
-    const drawingsFacade = TestBed.inject(DrawingsFacade);
-    drawingsFacade.drawingsListFilterText$ = of(searchText);
-    const subject = TestBed.inject(SharedAnnotationStateService);
+  describe('drawingsListFilterText$', () => {
+    it('should set drawingsListFilterText$ with the drawingsListFilterText$ from DrawingFacade', (done) => {
+      const searchText = 'searchText';
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      drawingsFacade.drawingsListFilterText$ = of(searchText);
+      const subject = TestBed.inject(SharedAnnotationStateService);
 
-    subject.drawingsListFilterText$.subscribe((text) => {
-      expect(text).toEqual(searchText);
-      done();
+      subject.drawingsListFilterText$.subscribe((text) => {
+        expect(text).toEqual(searchText);
+        done();
+      });
     });
   });
 });

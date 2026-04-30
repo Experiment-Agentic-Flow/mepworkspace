@@ -5,6 +5,7 @@ import {
   ProcessingStep,
   FileJobStepName,
   FileJob,
+  FileJobStatus,
   STEP_ROUTE_MAP,
   WORKFLOW_STEPS_SEQUENCE,
   WORKFLOW_STEPS_METADATA,
@@ -28,6 +29,8 @@ describe('FileProcessingStepHeaderComponent', () => {
   let confirmCalculationsFailureSubject: Subject<{ error: string }>;
   let confirmTransformationSuccessSubject: Subject<void>;
   let confirmTransformationFailureSubject: Subject<{ error: string }>;
+  let confirmComparisonSuccessSubject: Subject<void>;
+  let confirmComparisonFailureSubject: Subject<{ error: string }>;
   let hasMappingChangedSubject: BehaviorSubject<boolean>;
 
   beforeEach(async () => {
@@ -43,6 +46,8 @@ describe('FileProcessingStepHeaderComponent', () => {
     confirmCalculationsFailureSubject = new Subject();
     confirmTransformationSuccessSubject = new Subject();
     confirmTransformationFailureSubject = new Subject();
+    confirmComparisonSuccessSubject = new Subject();
+    confirmComparisonFailureSubject = new Subject();
     hasMappingChangedSubject = new BehaviorSubject(false);
 
     const routerStub = { navigate: jest.fn() };
@@ -59,11 +64,16 @@ describe('FileProcessingStepHeaderComponent', () => {
       confirmCalculationsFailure$: confirmCalculationsFailureSubject.asObservable(),
       confirmTransformationSuccess$: confirmTransformationSuccessSubject.asObservable(),
       confirmTransformationFailure$: confirmTransformationFailureSubject.asObservable(),
+      confirmComparisonSuccess$: confirmComparisonSuccessSubject.asObservable(),
+      confirmComparisonFailure$: confirmComparisonFailureSubject.asObservable(),
       getFile: jest.fn(),
       confirmCalculations: jest.fn(),
       confirmTransformation: jest.fn(),
+      confirmComparison: jest.fn(),
+      dispatchComparisonApproved: jest.fn(),
       saveAndConfirmFileMapping: jest.fn(),
       saveFileMapping: jest.fn(),
+      comparisonResults$: of(null),
     };
 
     await TestBed.configureTestingModule({
@@ -279,7 +289,7 @@ describe('FileProcessingStepHeaderComponent', () => {
     expect(mockFacade.confirmCalculations).toHaveBeenCalledWith('file-123');
     expect(component.isSaving()).toBe(true);
     expect(router.navigate).not.toHaveBeenCalled();
-  })
+  });
 
   it('should call saveAndConfirmFileMapping when on Mapping step regardless of status', () => {
     fileProcessingJobSubject.next({
@@ -410,7 +420,7 @@ describe('FileProcessingStepHeaderComponent', () => {
     expect(mockFacade.confirmCalculations).toHaveBeenCalledWith('file-123');
     expect(component.isSaving()).toBe(true);
     expect(router.navigate).not.toHaveBeenCalled();
-  })
+  });
 
   it('should call confirmTransformation when on RawDataTransformation step with Completed status', () => {
     fileProcessingJobSubject.next({
@@ -435,7 +445,7 @@ describe('FileProcessingStepHeaderComponent', () => {
     expect(component.isSaving()).toBe(true);
     expect(router.navigate).not.toHaveBeenCalled();
     expect(mockFacade.saveAndConfirmFileMapping).not.toHaveBeenCalled();
-  })
+  });
 
   it('should navigate to next step when status is Completed on BusinessRules step', () => {
     fileProcessingJobSubject.next({
@@ -508,23 +518,10 @@ describe('FileProcessingStepHeaderComponent', () => {
       expect(component.isContinueDisabled()).toBe(false);
     });
 
-    it('should be true when on RawDataTransformation step and status is InProgress', () => {
+    it('should be false when on RawDataTransformation step and status is inprogress', () => {
       fileProcessingJobSubject.next({
         activeStep: FileJobStepName.RawDataTransformation,
         steps: [{ name: FileJobStepName.RawDataTransformation, status: FileJobStepStatus.InProgress }],
-      } as FileJob);
-
-      fixture = TestBed.createComponent(FileProcessingStepHeaderComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      expect(component.isContinueDisabled()).toBe(true);
-    });
-
-    it('should be false when on RawDataTransformation step and status is Completed', () => {
-      fileProcessingJobSubject.next({
-        activeStep: FileJobStepName.RawDataTransformation,
-        steps: [{ name: FileJobStepName.RawDataTransformation, status: FileJobStepStatus.Completed }],
       } as FileJob);
 
       fixture = TestBed.createComponent(FileProcessingStepHeaderComponent);
@@ -632,6 +629,40 @@ describe('FileProcessingStepHeaderComponent', () => {
       component.isSaving.set(true);
 
       expect(component.isContinueDisabled()).toBe(true);
+    });
+
+    it('should be true when file status is Completed and currentStep is MatchingComparison', () => {
+      fileProcessingJobSubject.next({
+        status: FileJobStatus.Completed,
+        activeStep: FileJobStepName.MatchingAndComparison,
+        steps: [{ name: FileJobStepName.MatchingAndComparison, status: FileJobStepStatus.Completed }],
+      } as FileJob);
+      component.currentStep.set(ProcessingStep.MatchingComparison);
+
+      expect(component.isContinueDisabled()).toBe(true);
+    });
+
+    it('should not be true from Completed+MatchingComparison condition when step is Mapping', () => {
+      fileProcessingJobSubject.next({
+        status: FileJobStatus.Completed,
+        activeStep: FileJobStepName.Mapping,
+        steps: [{ name: FileJobStepName.Mapping, status: FileJobStepStatus.Completed }],
+      } as FileJob);
+      component.currentStep.set(ProcessingStep.Mapping);
+
+      // Mapping step with no unmapped fields — Completed job on a different step should not block
+      expect(component.isContinueDisabled()).toBe(false);
+    });
+
+    it('should not be true from Completed+MatchingComparison condition when file status is InProgress', () => {
+      fileProcessingJobSubject.next({
+        status: FileJobStatus.InProgress,
+        activeStep: FileJobStepName.MatchingAndComparison,
+        steps: [{ name: FileJobStepName.MatchingAndComparison, status: FileJobStepStatus.InProgress }],
+      } as FileJob);
+      component.currentStep.set(ProcessingStep.MatchingComparison);
+
+      expect(component.isContinueDisabled()).toBe(false);
     });
   });
 
@@ -890,6 +921,121 @@ describe('FileProcessingStepHeaderComponent', () => {
       fixture.detectChanges();
 
       expect(component.isSaving()).toBe(false);
+    });
+  });
+
+  describe('confirmComparisonSuccess$ subscription', () => {
+    it('should set isSaving to false, dispatch comparisonApproved, and navigate to dashboard', () => {
+      component.isSaving.set(true);
+      router.navigate.mockClear();
+
+      confirmComparisonSuccessSubject.next();
+      fixture.detectChanges();
+
+      expect(component.isSaving()).toBe(false);
+      expect(mockFacade.dispatchComparisonApproved).toHaveBeenCalled();
+      expect(router.navigate).toHaveBeenCalledWith(['/file-processing/dashboard']);
+    });
+  });
+
+  describe('confirmComparisonFailure$ subscription', () => {
+    it('should set isSaving to false and show error toast', () => {
+      const toastService = TestBed.inject(FileProcessingToastService);
+      component.isSaving.set(true);
+
+      confirmComparisonFailureSubject.next({ error: 'Something went wrong.' });
+      fixture.detectChanges();
+
+      expect(component.isSaving()).toBe(false);
+      expect(toastService.toast()?.message).toBe('Something went wrong.');
+    });
+  });
+
+  describe('onContinue() — MatchingComparison step', () => {
+    it('should call confirmComparison with fileId when status is InProgress', () => {
+      fileProcessingJobSubject.next({
+        activeStep: FileJobStepName.MatchingAndComparison,
+        steps: [{ name: FileJobStepName.MatchingAndComparison, status: FileJobStepStatus.InProgress }],
+      } as FileJob);
+      component.currentStep.set(ProcessingStep.MatchingComparison);
+      fixture.detectChanges();
+
+      component.onContinue();
+
+      expect(mockFacade.confirmComparison).toHaveBeenCalledWith('file-123');
+      expect(component.isSaving()).toBe(true);
+    });
+
+    it('should call confirmComparison with fileId when status is Warning', () => {
+      fileProcessingJobSubject.next({
+        activeStep: FileJobStepName.MatchingAndComparison,
+        steps: [{ name: FileJobStepName.MatchingAndComparison, status: FileJobStepStatus.Warning }],
+      } as FileJob);
+      component.currentStep.set(ProcessingStep.MatchingComparison);
+      fixture.detectChanges();
+
+      component.onContinue();
+
+      expect(mockFacade.confirmComparison).toHaveBeenCalledWith('file-123');
+      expect(component.isSaving()).toBe(true);
+    });
+
+    it('should not call confirmComparison when status is not InProgress or Warning', () => {
+      fileProcessingJobSubject.next({
+        activeStep: FileJobStepName.MatchingAndComparison,
+        steps: [{ name: FileJobStepName.MatchingAndComparison, status: FileJobStepStatus.Completed }],
+      } as FileJob);
+      component.currentStep.set(ProcessingStep.MatchingComparison);
+      fixture.detectChanges();
+
+      component.onContinue();
+
+      expect(mockFacade.confirmComparison).not.toHaveBeenCalled();
+    });
+
+    it('should not call confirmComparison and not set isSaving when fileId does not exist', () => {
+      const routeStub = TestBed.inject(ActivatedRoute);
+      (routeStub as any).params = of({});
+      fileProcessingJobSubject.next({
+        activeStep: FileJobStepName.MatchingAndComparison,
+        steps: [{ name: FileJobStepName.MatchingAndComparison, status: FileJobStepStatus.InProgress }],
+      } as FileJob);
+
+      fixture = TestBed.createComponent(FileProcessingStepHeaderComponent);
+      component = fixture.componentInstance;
+      mockFacade = TestBed.inject(FileProcessingFacade) as jest.Mocked<FileProcessingFacade>;
+      component.currentStep.set(ProcessingStep.MatchingComparison);
+      fixture.detectChanges();
+
+      component.onContinue();
+
+      expect(mockFacade.confirmComparison).not.toHaveBeenCalled();
+      expect(component.isSaving()).toBe(false);
+    });
+  });
+
+  describe('onConfirmApproval()', () => {
+    it('should close approve dropdown and call onContinue', () => {
+      fileProcessingJobSubject.next({
+        activeStep: FileJobStepName.MatchingAndComparison,
+        steps: [{ name: FileJobStepName.MatchingAndComparison, status: FileJobStepStatus.InProgress }],
+      } as FileJob);
+      component.currentStep.set(ProcessingStep.MatchingComparison);
+      fixture.detectChanges();
+
+      component.onConfirmApproval();
+
+      expect(mockFacade.confirmComparison).toHaveBeenCalledWith('file-123');
+    });
+
+    it('should not throw when approve dropdown element is absent', () => {
+      expect(() => component.onConfirmApproval()).not.toThrow();
+    });
+  });
+
+  describe('onCancelApproval()', () => {
+    it('should not throw when approve dropdown element is absent', () => {
+      expect(() => component.onCancelApproval()).not.toThrow();
     });
   });
 });

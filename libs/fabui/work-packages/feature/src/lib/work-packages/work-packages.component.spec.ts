@@ -20,8 +20,8 @@ describe('WorkPackagesComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should render placeholder text', () => {
+  it('should render work packages title', () => {
     const content = fixture.nativeElement.textContent;
-    expect(content).toContain('WorkPackagesFeature works!');
+    expect(content).toContain('Work Packages');
   });
 });

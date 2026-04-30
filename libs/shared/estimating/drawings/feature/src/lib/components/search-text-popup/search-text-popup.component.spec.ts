@@ -179,13 +179,30 @@ describe('SearchTextPopupComponent', () => {
       expect(sharedGraphicalTakeoffApi.toggleSearchText).toHaveBeenCalledTimes(1);
     });
 
-    it('should clear search state when closing', () => {
+    it('should clear search state when closing via closeSearchTextContainer', () => {
       showPopup();
       TestBed.inject(ApplicationRef).tick();
       component.searchText.set('panel');
       component.performSearch();
 
       component.closeSearchTextContainer();
+      isSearchTextVisibleSignal.set(false); // simulate what toggleSearchText does
+      fixture.detectChanges();
+
+      expect(component.searchText()).toBe('');
+      expect(component.searchResultsTotal()).toBeNull();
+      expect(component.currentResultIndex()).toBe(1);
+      expect(component.searchResultMatches().length).toBe(0);
+    });
+
+    it('should clear search state when closed externally', () => {
+      showPopup();
+      TestBed.inject(ApplicationRef).tick();
+      component.searchText.set('panel');
+      component.performSearch();
+
+      isSearchTextVisibleSignal.set(false);
+      fixture.detectChanges();
 
       expect(component.searchText()).toBe('');
       expect(component.searchResultsTotal()).toBeNull();
@@ -201,16 +218,19 @@ describe('SearchTextPopupComponent', () => {
       expect(sharedGraphicalTakeoffApi.toggleSearchText).not.toHaveBeenCalled();
     });
 
-    it('should not clear search state when hidden', () => {
+    it('should clear search state when closed externally (e.g. keyboard shortcut toggling the signal)', () => {
+      showPopup();
+      TestBed.inject(ApplicationRef).tick();
       component.searchText.set('panel');
       component.performSearch();
-      const matchesBefore = component.searchResultMatches().length;
+
       isSearchTextVisibleSignal.set(false);
+      fixture.detectChanges();
 
-      component.closeSearchTextContainer();
-
-      expect(component.searchText()).toBe('panel');
-      expect(component.searchResultMatches().length).toBe(matchesBefore);
+      expect(component.searchText()).toBe('');
+      expect(component.searchResultsTotal()).toBeNull();
+      expect(component.currentResultIndex()).toBe(1);
+      expect(component.searchResultMatches().length).toBe(0);
     });
   });
 
