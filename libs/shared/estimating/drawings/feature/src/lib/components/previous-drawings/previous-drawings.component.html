@@ -34,9 +34,11 @@
       </section>
 
       <section>
-        <button class="theme-button-outline restore" (click)="restoreDrawing(drawing)" [title]="t('restoreVersion')">
-          <img src="/assets/estimation/images/restore.svg" [attr.alt]="t('restoreVersion')" aria-hidden="true"/>
-        </button>
+        @if (restoreDrawingVersionEnabled()) {
+          <button class="theme-button-outline restore" (click)="restoreDrawing(drawing)" [title]="t('restoreVersion')">
+            <img src="/assets/estimation/images/restore.svg" [attr.alt]="t('restoreVersion')" aria-hidden="true"/>
+          </button>
+        }
         <button class="btn download" (click)="drawingToDownload.set(drawing)">
           <i class="ticons ticons-file_download"></i> {{ t('download') }}
         </button>
