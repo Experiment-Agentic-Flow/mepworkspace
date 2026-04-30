@@ -43,7 +43,7 @@
             @if (cpc.separateConductor && cpcOpts.separateConductor && cpcOpts.separateConductor.isUsed.available) {
             <div *transloco="let t">
               <!-- Separate -->
-              <div class="cpc-switch">
+              <div class="cpc-switch" (click)="$event.stopPropagation()">
                 <modus-switch
                   [label]="'Separate Conductor'"
                   #sepCpcIsUsed
@@ -102,7 +102,7 @@
           </div>
          <!--Sheathed-->
           @if (cpc.sheathedConductor && cpcOpts.sheathedConductor && cpcOpts.sheathedConductor.isUsed.available) {
-          <div *transloco="let t" class="cpc-switch">
+          <div *transloco="let t" class="cpc-switch" (click)="$event.stopPropagation()">
             <modus-switch
               id="besheathedCpcId"
               #sheathedCpcVar
@@ -115,7 +115,7 @@
           }
           <!-- Armoured -->
           @if (cpc.armouredConductor && cpcOpts.armouredConductor && cpcOpts.armouredConductor.isUsed.available) {
-          <div *transloco="let t" class="cpc-switch">
+          <div *transloco="let t" class="cpc-switch" (click)="$event.stopPropagation()">
             <modus-switch
               id="bearmouredCpcId"
               #armouredCpcVar
@@ -128,7 +128,7 @@
           }
           <!-- Earth CPC -->
           @if (cpc.earthConductor && cpcOpts.earthConductor && cpcOpts.earthConductor.isUsed.available) {
-          <div *transloco="let t" class="cpc-switch">
+          <div *transloco="let t" class="cpc-switch" (click)="$event.stopPropagation()">
             <modus-switch
               id="bearthCpcId"
               #earthCpcVar
@@ -141,7 +141,7 @@
           }
           <!-- Metallic Trunking -->
           @if (cpc.metallicTrunking && cpcOpts.metallicTrunking && cpcOpts.metallicTrunking.isUsed.available) {
-          <div *transloco="let t" class="cpc-switch">
+          <div *transloco="let t" class="cpc-switch" (click)="$event.stopPropagation()">
             <modus-switch
               id="bemetallicTrunkingCpcId"
               #metallicTrunkingCpcVar
@@ -154,7 +154,7 @@
           }
           <!-- Metallic Conduit -->
           @if (cpc.metallicConduit && cpcOpts.metallicConduit && cpcOpts.metallicConduit.isUsed.available) {
-          <div *transloco="let t" class="cpc-switch">
+          <div *transloco="let t" class="cpc-switch" (click)="$event.stopPropagation()">
             <modus-switch
               id="bemetallicConduitCpcId"
               #metallicConduitCpcVar
