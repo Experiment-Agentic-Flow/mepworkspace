@@ -3,7 +3,7 @@
  */
 
 import { test, expect } from '../fixtures';
-import type { Response } from '@playwright/test';
+import { HomePage } from '../pages/home.page';
 
 /**
  * Basic smoke tests for the HCUI application.
@@ -16,17 +16,19 @@ test.describe('HCUI – Application basics', () => {
     await expect(homePage.page).toHaveTitle(/.+/);
   });
 
-  test('should reach a loaded state without network errors', async ({ homePage }) => {
-    // Verify no 5xx responses occurred during page load.
-    // Attach a one-time response listener before navigating to capture failures.
+  test('should reach a loaded state without network errors', async ({ page }) => {
+    // Attach the listener before navigating so no responses are missed.
+    // The homePage fixture auto-navigates before the test body runs, so we
+    // construct the page object manually here to control navigation order.
     const failedResponses: string[] = [];
 
-    homePage.page.on('response', (response: Response) => {
+    page.on('response', (response) => {
       if (response.status() >= 500) {
         failedResponses.push(`${response.status()} ${response.url()}`);
       }
     });
 
+    const homePage = new HomePage(page);
     await homePage.goto();
     await homePage.waitForLoad();
 
