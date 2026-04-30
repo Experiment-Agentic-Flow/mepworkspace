@@ -74,23 +74,27 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
   ) {
 
     this.validateInputField = new TableValidateInputField();
-    this.validateInputField.testChangedValue = (item: LabEqItemRow, fieldName: string, newValue: any) => { return this.validateFieldChange(item, fieldName, newValue); };
+    this.validateInputField.testChangedValue = (item: LabEqItemRow, fieldName: string, newValue: any) => {
+      return this.validateFieldChange(item, fieldName, newValue);
+    };
 
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
   }
 
   languageChanged() {
-    if (this.table)
+    if (this.table) {
       this.table.languageChanged();
+    }
 
     this.untitled = this.translation.translate('labeq.rateTables.untitled');
-    this.crewLabel = this.translation.translate('labeq.crews.crewCode');  
+    this.crewLabel = this.translation.translate('labeq.crews.crewCode');
     this.laborDbLabel = this.translation.translate('labeqdbs.laborDatabase');
   }
 
   initData() {
-    if (this.table)
+    if (this.table) {
       this.loadUserSettings();
+    }
 
     if (this.items && this.table) {
       const items = this.items;
@@ -112,7 +116,7 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
         } else {
           cmp = FieldUtils.compareStrings(a.name, b.name);
         }
-        
+
         return cmp;
       });
 
@@ -145,8 +149,9 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
 
     if (keyFieldName) {
       if (!value) {
-        if (!row.isNewItem)
+        if (!row.isNewItem) {
           error.errorCode = "fieldIsRequired";
+        }
         this.disableCreateButton = true;
       } else {
         const dupValue = table.items.find(item => item != row && FieldUtils.sameLocaleLowerCase(item[fieldName], value));
@@ -214,8 +219,9 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
     this.selectedTable.emit(this.table);
     this.table.selectedRow = event.row;
     if (event.row.tableType === TableType.rateTables) {
-      if (event.row.nameLogic.hasValue && event.row.lastModified)       
+      if (event.row.nameLogic.hasValue && event.row.lastModified) {
         this.labeqService.createRateTableSelected(false);
+      }
     }
     this.editLabEqItemRow(event.row);
   }
@@ -255,12 +261,14 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
 
   createLabEqItemRow(tableTitle?: string, duplicateFromRow?: LabEqItemRow): LabEqItemRow {
     const isNewItem = this.table.items.find(i => i.isNewItem)
-    if (!duplicateFromRow && isNewItem) return;
+    if (!duplicateFromRow && isNewItem) {
+      return;
+    }
 
     this.selectedTable.emit(this.table);
     const tableType = this.table.tableType;
     // if (tableType !== tableType.databases && this.isNewLabEqDb && this.showHeaderCard) {
-    //   const message = this.translation.translate("labeqdbs.nameRequiredMessage");  
+    //   const message = this.translation.translate("labeqdbs.nameRequiredMessage");
     //   this.focusHelper.requestFocusOnId("databaseName");
     //   this.showSnackbar(message, SnackbarEntryMessageType.Error);
     //   return undefined;
@@ -271,9 +279,9 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
 
     let newLabEqItemRow = new LabEqItemRow(tableType, dto, true, this.table.hasCodeField);
 
-    if (duplicateFromRow)
+    if (duplicateFromRow) {
       this.copyFromItemRow(newLabEqItemRow, duplicateFromRow);
-    else if (tableTitle === this.rateTablesName) {
+    } else if (tableTitle === this.rateTablesName) {
       this.onTextEditChanged({ row: newLabEqItemRow, fieldName: "name", newValue: this.generateDefaultValue(this.untitled, 'name') });
     } else if (tableTitle === this.crewTablesName) {
       this.onTextEditChanged({ row: newLabEqItemRow, fieldName: "code", newValue: this.generateDefaultValue(this.crewLabel, 'code') });
@@ -296,8 +304,9 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
 
     this.focusHelper.requestFocusOnId(codeElementId);
 
-    if (duplicateFromRow && this.duplicateItem)
+    if (duplicateFromRow && this.duplicateItem) {
       this.duplicateItem.emit(newLabEqItemRow.labEqItem);
+    }
 
     if (!duplicateFromRow) {
       this.disableCreateButton = true;
@@ -367,8 +376,9 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
 
         if (this.userSettings.page?.tableHeights) {
           let height = this.userSettings.page.tableHeights[this.table.tableType];
-          if (height)
+          if (height) {
             this.table.containerDivHeight = height;
+          }
         }
       }
     });
@@ -376,19 +386,22 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
 
   saveUserSettings() {
     let anyNonDefaults = (!this.table.isVisible || (this.table.isResizable && this.table.containerDivHeight !== LabEqDbTableDefinition.resizableDivHeightDefault));
-    if (anyNonDefaults)
+    if (anyNonDefaults) {
       this.saveUserSettingsNonDefaults()
+    }
   }
 
   saveUserSettingsNonDefaults() {
-    if (!this.userSettings.page)
+    if (!this.userSettings.page) {
       this.userSettings.page = { tableHeights: {}, closedTables: {} };
-    else {
-      if (!this.userSettings.page.tableHeights)
+    } else {
+      if (!this.userSettings.page.tableHeights) {
         this.userSettings.page.tableHeights = {};
+      }
 
-      if (!this.userSettings.page.closedTables)
+      if (!this.userSettings.page.closedTables) {
         this.userSettings.page.closedTables = {};
+      }
     }
 
     if (this.table.isResizable) {
@@ -401,8 +414,9 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
 
 
   invokeCommandOnRow(event: { row: LabEqItemRow, menuItem: string }) {
-    if (!event)
+    if (!event) {
       return;
+    }
 
     if (event.menuItem === MoreKeys.Delete) {
       this.deleteLabEqItemRow(event.row);
@@ -414,10 +428,11 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
     } else if (event.menuItem === MoreKeys.Up || event.menuItem === MoreKeys.Down) {
       const table = this.table;
       let index = table.items.indexOf(event.row);
-      if (event.menuItem === MoreKeys.Up && index > 0)
+      if (event.menuItem === MoreKeys.Up && index > 0) {
         table.selectedRow = table.items[index - 1];
-      else if (event.menuItem === MoreKeys.Down && index + 1 < table.items.length)
+      } else if (event.menuItem === MoreKeys.Down && index + 1 < table.items.length) {
         table.selectedRow = table.items[index + 1];
+      }
     }
   }
 
@@ -448,18 +463,21 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
     const table = this.table;
     let index = table.items.indexOf(item);
     if (index >= 0) {
-      if (item.isNewItem)
+      if (item.isNewItem) {
         table.items.remove(item);
-      else
+      } else {
         item.isDeleted = true;
+      }
 
       table.items = table.items.filter(elem => !elem.isDeleted);
-      if (index >= table.items.length)
+      if (index >= table.items.length) {
         index = table.items.length - 1;
+      }
 
       table.selectedRow = undefined;
-      if (index >= 0)
+      if (index >= 0) {
         table.selectedRow = table.items[index];
+      }
     }
 
     this.table.refreshMoreMenuItems();
@@ -494,18 +512,21 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
     if (oldValue != newValue) {
       if (!row.isNewItem) {
         row.labEqItem.lastModified = new Date();
-        if (this.updateItem)
+        if (this.updateItem) {
           this.updateItem.emit(row.labEqItem)
+        }
       } else if (newValue) {
         row.isNewItem = false;
         row.labEqItem.lastModified = new Date();
         this.table.refreshMoreMenuItems();
 
-        if (!row.id)
+        if (!row.id) {
           row.id = FieldUtils.createGuidString();
+        }
 
-        if (this.createItem)
+        if (this.createItem) {
           this.createItem.emit(row.labEqItem);
+        }
       }
     }
     let isNewItem = table.items.find(i => i.isNewItem)

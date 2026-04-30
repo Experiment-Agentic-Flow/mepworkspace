@@ -41,7 +41,7 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, OnDestro
   private readonly MANUAL_ALIGN_PANEL_OFFSET = 208; // Panel width (192px) + left margin (16px) 
 
   
-  estimateId = null;
+  estimateId = '';
   isInManualAlignMode = false;
   drawingCompareMode: DrawingCompareMode = null;
   canCopyAllAnnotations = false;
@@ -80,6 +80,7 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, OnDestro
 
     this.estimatesApi.selectedEstimateId$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedEstimateId: string) => {
       this.estimateId = selectedEstimateId;
+      this.versionDrawingsApi.createVersionDrawingHub(this.estimateId);
     });
   }
 
@@ -478,6 +479,7 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, OnDestro
   }
 
   ngOnDestroy() {
+    this.versionDrawingsApi.disconnectVersionDrawingHub(this.estimateId);
     this.unsubscribe$.next();
   }
 }

@@ -26,90 +26,99 @@ describe(TabsComponent.name, () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(comp).toBeDefined();
-    expect(comp.tabs.length).toBe(0);
+  describe('component creation', () => {
+    it('should create', () => { // COVERAGE_ONLY
+      expect(comp).toBeDefined();
+      expect(comp.tabs.length).toBe(0);
+    });
   });
 
-  it('should create tabs', () => {
-    const tab1 = new TabComponent(comp);
-    tab1.tabTitle = 'Tab1';
-    tab1.id = 'tab1';
 
-    fixture.detectChanges();
-    expect(tab1.active).toBeTruthy();
-    expect(tab1.disabled).toBeFalsy();
+  describe('selectTab', () => {
+    xit('can tab to 2nd tab', () => {
+      const tab1 = new TabComponent(comp);
+      tab1.tabTitle = 'Tab1';
+      tab1.id = 'tab1';
 
-    const tab2 = new TabComponent(comp);
-    tab2.tabTitle = 'Tab2';
-    tab2.disabled = true;
-    tab2.id = 'tab2';
-    comp.selectTab(tab2);
+      const tab2 = new TabComponent(comp);
+      tab2.tabTitle = 'Tab2';
+      tab2.id = 'tab2';
 
-    fixture.detectChanges();
-    expect(tab1.active).toBeTruthy();
+      comp.selectTab(tab1);
+      fixture.detectChanges();
 
-    const tab3 = new TabComponent(comp);
-    tab3.tabTitle = 'Tab3';
-    tab3.id = 'tab3';
-    comp.selectTab(tab3);
+      document.getElementById('tab2').focus();
+      fixture.detectChanges();
 
-    fixture.detectChanges();
-    expect(tab3.active).toBeTruthy();
-    expect(tab1.active).toBeFalsy();
-    expect(tab1.disabled).toBeFalsy();
-
-    const helper = new TestHelper(fixture.debugElement);
-    // Must have these
-    expect(helper.mustHaveIds(['tab1', 'tab2', 'tab3'])).toEqual([]);
-
-    comp.reselectTab = false;
-    expect(tab3.active).toBeTruthy();
-
-    comp.reselectTab = true;
-    expect(tab1.active).toBeTruthy();
-
-    comp.forceTabActive = 5;
-    expect(tab1.active).toBeTruthy();
-
-    comp.forceTabActive = 1;
-    expect(tab2.active).toBeFalsy();
-
-    let kbe = { key: KeyboardEventKey.ArrowRight} as KeyboardEvent;
-    comp.onKeyDownTab(kbe);
-    comp.onKeyDownTab(kbe);
-
-    kbe = { key: KeyboardEventKey.ArrowLeft} as KeyboardEvent;
-    comp.onKeyDownTab(kbe);
-    comp.onKeyDownTab(kbe);
+      expect(tab2.active).toBeTruthy();
+    });
   });
 
-  xit('can tab to 2nd tab', () => {
-    const tab1 = new TabComponent(comp);
-    tab1.tabTitle = 'Tab1';
-    tab1.id = 'tab1';
+  describe('width', () => {
+    it('get tab width', () => {
+      comp.tabWidth = undefined;
+      expect(comp.width).toEqual('calc(100%/0)');
 
-    const tab2 = new TabComponent(comp);
-    tab2.tabTitle = 'Tab2';
-    tab2.id = 'tab2';
-
-    comp.selectTab(tab1);
-    fixture.detectChanges();
-
-    document.getElementById('tab2').focus();
-    fixture.detectChanges();
-
-    expect(tab2.active).toBeTruthy();
+      comp.tabWidth = '10px';
+      expect(comp.width).toEqual('10px');
+    });
   });
 
-  it('get tab width', () => {
-    comp.tabWidth = undefined;
-    expect(comp.width).toEqual('calc(100%/0)');
+  describe('general', () => {
+    it('should create tabs', () => {
+      const tab1 = new TabComponent(comp);
+      tab1.tabTitle = 'Tab1';
+      tab1.id = 'tab1';
 
-    comp.tabWidth = '10px';
-    expect(comp.width).toEqual('10px');
+      fixture.detectChanges();
+      expect(tab1.active).toBeTruthy();
+      expect(tab1.disabled).toBeFalsy();
+
+      const tab2 = new TabComponent(comp);
+      tab2.tabTitle = 'Tab2';
+      tab2.disabled = true;
+      tab2.id = 'tab2';
+      comp.selectTab(tab2);
+
+      fixture.detectChanges();
+      expect(tab1.active).toBeTruthy();
+
+      const tab3 = new TabComponent(comp);
+      tab3.tabTitle = 'Tab3';
+      tab3.id = 'tab3';
+      comp.selectTab(tab3);
+
+      fixture.detectChanges();
+      expect(tab3.active).toBeTruthy();
+      expect(tab1.active).toBeFalsy();
+      expect(tab1.disabled).toBeFalsy();
+
+      const helper = new TestHelper(fixture.debugElement);
+      // Must have these
+      expect(helper.mustHaveIds(['tab1', 'tab2', 'tab3'])).toEqual([]);
+
+      comp.reselectTab = false;
+      expect(tab3.active).toBeTruthy();
+
+      comp.reselectTab = true;
+      expect(tab1.active).toBeTruthy();
+
+      comp.forceTabActive = 5;
+      expect(tab1.active).toBeTruthy();
+
+      comp.forceTabActive = 1;
+      expect(tab2.active).toBeFalsy();
+
+      let kbe = { key: KeyboardEventKey.ArrowRight} as KeyboardEvent;
+      comp.onKeyDownTab(kbe);
+      comp.onKeyDownTab(kbe);
+
+      kbe = { key: KeyboardEventKey.ArrowLeft} as KeyboardEvent;
+      comp.onKeyDownTab(kbe);
+      comp.onKeyDownTab(kbe);
+    });
   });
-  
+
   afterAll(() => {
     TestBed.resetTestingModule();
   });
@@ -147,15 +156,17 @@ describe(TestTabsComponent.name, () => {
     fixture.detectChanges();
   });
 
-  it('should work', () => {
-    let kbe = { key: KeyboardEventKey.Tab, preventDefault: ()=>{}, shiftKey: false} as KeyboardEvent;
-    comp.tabsComp.onKeyDownTab(kbe);
-    fixture.detectChanges();
-    expect(document.activeElement.id).toBe('input1');
+  describe('onKeyDownTab', () => {
+    it('should work', () => {
+      let kbe = { key: KeyboardEventKey.Tab, preventDefault: ()=>{}, shiftKey: false} as KeyboardEvent;
+      comp.tabsComp.onKeyDownTab(kbe);
+      fixture.detectChanges();
+      expect(document.activeElement.id).toBe('input1');
 
-    kbe = { key: KeyboardEventKey.Tab, preventDefault: ()=>{}, shiftKey: true} as KeyboardEvent;
-    comp.tabsComp.onKeyDownTab(kbe);
-    fixture.detectChanges();
-    expect(document.activeElement.id).toBe('input2');
+      kbe = { key: KeyboardEventKey.Tab, preventDefault: ()=>{}, shiftKey: true} as KeyboardEvent;
+      comp.tabsComp.onKeyDownTab(kbe);
+      fixture.detectChanges();
+      expect(document.activeElement.id).toBe('input2');
+    });
   });
 });

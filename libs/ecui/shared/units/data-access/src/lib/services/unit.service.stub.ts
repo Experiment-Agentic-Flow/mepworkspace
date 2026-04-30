@@ -5,7 +5,9 @@ import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { UnitDto } from '../models/dto/unit-dto';
 
 export class UnitServiceStub {
-  static provide() { return { provide: UnitService, useFactory: () => new UnitServiceStub() }; }
+  static provide() {
+    return { provide: UnitService, useFactory: () => new UnitServiceStub() };
+  }
 
   add<UnitDto>(value: UnitDto): Observable<UnitDto> {
     return of(value);

@@ -13,7 +13,7 @@ export class TrimbleInputFieldComponent implements OnInit {
   @Input() disabled = false; // default value if none is passed
   @Input() type = "text";
   @Input() errorText = undefined;
-  @Input() size="20"
+  @Input() size = "20"
   @Input() labelText = undefined;
   @Input() placeholder = '';
 
@@ -22,7 +22,7 @@ export class TrimbleInputFieldComponent implements OnInit {
   }
 
   ngOnInit() {
-    if(this.errorText != undefined || this.errorText === ''){
+    if (this.errorText != undefined || this.errorText === '') {
       this.className = this.className.concat("--errors ");
     }
   }

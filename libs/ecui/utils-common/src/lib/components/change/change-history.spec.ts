@@ -5,187 +5,196 @@ import { ChangeHelper, ChangeModel, HistoryFieldChange } from "./change-history"
 import { ChangeType, ChangeHistoryGroup, ChangeHistoryRow, DataType, ValueToText } from "@hcworkspace/ecui/utils-common-model";
 
 export class MyChangeHelper extends ChangeHelper {
-    constructor(translation: TranslocoService) {
-        super(translation);
-    }
-    protected createGroups() {
-        this.groups.push(new ChangeHistoryGroup('gid', MyChangeHelper.typeId));
-        this.groups[0].canFilterByItem = true;
-    }
-    static typeId = 'typeId';
+  constructor(translation: TranslocoService) {
+    super(translation);
+  }
+  protected createGroups() {
+    this.groups.push(new ChangeHistoryGroup('gid', MyChangeHelper.typeId));
+    this.groups[0].canFilterByItem = true;
+  }
+  static typeId = 'typeId';
 
-    static createChangeModel(type: ChangeType) {
-      const cm = new ChangeModel();
-      cm.dateOfChange = new Date();
-      cm.userId = 'userId';
-      cm.userName = 'userName';
-      cm.changeType = type;
-      cm.objectTypeId = MyChangeHelper.typeId;
-      cm.objectId = '1';
-      return cm;
-    }
+  static createChangeModel(type: ChangeType) {
+    const cm = new ChangeModel();
+    cm.dateOfChange = new Date();
+    cm.userId = 'userId';
+    cm.userName = 'userName';
+    cm.changeType = type;
+    cm.objectTypeId = MyChangeHelper.typeId;
+    cm.objectId = '1';
+    return cm;
+  }
 
-    static createStringChange(name: string, display: string, v1: string, v2: string) {
-      return new HistoryFieldChange({
-        fieldName: name,
-        fieldDisplayName: display,
-        dataType: DataType.String,
-        valueToTextMap: [],
-        format: ''
-      }, v1, v2);
-    }
+  static createStringChange(name: string, display: string, v1: string, v2: string) {
+    return new HistoryFieldChange({
+      fieldName: name,
+      fieldDisplayName: display,
+      dataType: DataType.String,
+      valueToTextMap: [],
+      format: ''
+    }, v1, v2);
+  }
 }
 
-describe(ChangeHelper.name, () => {
-    const translocoServiceStub: TranslocoService = <any>{
-        translate() {},
-        getActiveLang() { return {
-            availableLangs: ['ro-ro'],
-            defaultLang: 'ro-ro',
-            reRenderOnLangChange: false
+describe('ChangeHelper', () => {
+  const translocoServiceStub: TranslocoService = <any>{
+    translate() {},
+    getActiveLang() {
+      return {
+        availableLangs: ['ro-ro'],
+        defaultLang: 'ro-ro',
+        reRenderOnLangChange: false
+      }
+    },
+    langChanges$: of(),
+    events$: of()
+  };
+
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
           }
-        },
-        langChanges$: of(),
-        events$: of()
-    };
+        }),
 
-    beforeEach(async() => {
-      await TestBed.configureTestingModule({
-            imports: [
-              TranslocoTestingModule.forRoot({
-                langs: { en: {} },
-                translocoConfig: {
-                  availableLangs: ['en'],
-                   defaultLang: 'en',
-                }
-              }),
-            
-            ],
-            providers: [
-                    { provide: TranslocoService, useFactory: () => translocoServiceStub }
-            ]
-          }).compileComponents();
+      ],
+      providers: [
+        { provide: TranslocoService, useFactory: () => translocoServiceStub }
+      ]
+    }).compileComponents();
+  });
+
+  // Tests for receiveChanges and related filtering logic
+  describe('receiveChanges', () => {
+    it('should receive multiple changes and update groups', () => {
+      const subject = new MyChangeHelper(TestBed.inject(TranslocoService));
+      expect(subject.groups.length).toBe(1);
+
+      const changes: ChangeModel[] = [];
+      let cm1 = MyChangeHelper.createChangeModel(ChangeType.Add);
+      cm1.baseFieldName = 'code';
+      cm1.values.push(MyChangeHelper.createStringChange('code', 'Code', undefined, 'ABC'));
+      changes.push(cm1);
+
+      let cm2 = MyChangeHelper.createChangeModel(ChangeType.Update);
+      cm2.objectId = '2';
+      cm2.values.push(MyChangeHelper.createStringChange('code', 'Code', 'XYZ', '123'));
+      changes.push(cm2);
+
+      // Receive all changes at once
+      subject.receiveChanges(changes);
+
+      // Verify changes were added
+      expect(subject['changes'].length).toBe(2);
+
+      // Select items and verify groups are updated
+      subject.selectItems([{id: '1', label: "test"}], MyChangeHelper.typeId);
+      expect(subject.groups[0].changeHistoryRows.length).toBe(1);
     });
 
-    describe('receiveChanges', () => {
-      it('should receive multiple changes and update groups', () => {
-        const subject = new MyChangeHelper(TestBed.inject(TranslocoService));
-        expect(subject.groups.length).toBe(1);
+    it('should always add to groups with canFilterByItem=false', () => {
+      const subject = new MyChangeHelper(TestBed.inject(TranslocoService));
+      expect(subject.groups.length).toBe(1);
 
-        const changes: ChangeModel[] = [];        
-        let cm1 = MyChangeHelper.createChangeModel(ChangeType.Add);
-        cm1.baseFieldName = 'code';
-        cm1.values.push(MyChangeHelper.createStringChange('code', 'Code', undefined, 'ABC'));
-        changes.push(cm1);
+      const nonFilterByItemGroup = new ChangeHistoryGroup('somegroupid', 'otherTypeId');
+      nonFilterByItemGroup.canFilterByItem = false;
 
-        let cm2 = MyChangeHelper.createChangeModel(ChangeType.Update);
-        cm2.objectId = '2';
-        cm2.values.push(MyChangeHelper.createStringChange('code', 'Code', 'XYZ', '123'));
-        changes.push(cm2);
+      subject.groups.push(nonFilterByItemGroup);
 
-        // Receive all changes at once
-        subject.receiveChanges(changes);
+      const changes: ChangeModel[] = [];
+      let cm1 = MyChangeHelper.createChangeModel(ChangeType.Add);
+      cm1.baseFieldName = 'code';
+      cm1.values.push(MyChangeHelper.createStringChange('code', 'Code', undefined, 'ABC'));
+      changes.push(cm1);
 
-        // Verify changes were added
-        expect(subject['changes'].length).toBe(2);
-        
-        // Select items and verify groups are updated
-        subject.selectItems([{id: '1', label: "test"}], MyChangeHelper.typeId);
-        expect(subject.groups[0].changeHistoryRows.length).toBe(1);
-      });
+      let cm2 = MyChangeHelper.createChangeModel(ChangeType.Update);
+      cm2.objectTypeId = 'otherTypeId';
+      cm2.values.push(MyChangeHelper.createStringChange('code', 'Code', 'XYZ', '123'));
+      changes.push(cm2);
 
-      it('should always add to groups with canFilterByItem=false', () => {
-        const subject = new MyChangeHelper(TestBed.inject(TranslocoService));
-        expect(subject.groups.length).toBe(1);
-        
-        const nonFilterByItemGroup = new ChangeHistoryGroup('somegroupid', 'otherTypeId');
-        nonFilterByItemGroup.canFilterByItem = false;
+      subject.selectItems([], MyChangeHelper.typeId);
 
-        subject.groups.push(nonFilterByItemGroup);
+      // Receive all changes at once
+      subject.receiveChanges(changes);
 
-        const changes: ChangeModel[] = [];        
-        let cm1 = MyChangeHelper.createChangeModel(ChangeType.Add);
-        cm1.baseFieldName = 'code';
-        cm1.values.push(MyChangeHelper.createStringChange('code', 'Code', undefined, 'ABC'));
-        changes.push(cm1);
+      // Verify changes were added
+      expect(subject.groups[0].changeHistoryRows.length).toBe(0);
+      expect(subject.groups[1].changeHistoryRows.length).toBeGreaterThan(0);
+    });
+  });
 
-        let cm2 = MyChangeHelper.createChangeModel(ChangeType.Update);
-        cm2.objectTypeId = 'otherTypeId';
-        cm2.values.push(MyChangeHelper.createStringChange('code', 'Code', 'XYZ', '123'));
-        changes.push(cm2);
+  // Tests for load behavior
+  describe('load', () => {
+    it('should copy id from ChangeModel to ChangeHistoryRow', () => {
+      const subject = new MyChangeHelper(TestBed.inject(TranslocoService));
+      const cm = MyChangeHelper.createChangeModel(ChangeType.Add);
+      cm.id = 'test-id-123';
+      cm.baseFieldName = 'code';
+      cm.values.push(MyChangeHelper.createStringChange('code', 'Code', undefined, 'ABC'));
 
-        subject.selectItems([], MyChangeHelper.typeId);
+      const changeHistoryRow = new ChangeHistoryRow();
+      subject['load'](changeHistoryRow, cm);
 
-        // Receive all changes at once
-        subject.receiveChanges(changes);
-
-        // Verify changes were added
-        expect(subject.groups[0].changeHistoryRows.length).toBe(0);
-        expect(subject.groups[1].changeHistoryRows.length).toBeGreaterThan(0);
-      });      
+      expect(changeHistoryRow.id).toBe('test-id-123');
     });
 
-    describe('load', () => {
-      it('should copy id from ChangeModel to ChangeHistoryRow', () => {
-        const subject = new MyChangeHelper(TestBed.inject(TranslocoService));
-        const cm = MyChangeHelper.createChangeModel(ChangeType.Add);
-        cm.id = 'test-id-123';
-        cm.baseFieldName = 'code';
-        cm.values.push(MyChangeHelper.createStringChange('code', 'Code', undefined, 'ABC'));
+    it('should generate id when ChangeModel id is not provided', () => {
+      const subject = new MyChangeHelper(TestBed.inject(TranslocoService));
+      const cm = MyChangeHelper.createChangeModel(ChangeType.Add);
+      cm.baseFieldName = 'code';
+      cm.values.push(MyChangeHelper.createStringChange('code', 'Code', undefined, 'ABC'));
 
-        const changeHistoryRow = new ChangeHistoryRow();
-        subject['load'](changeHistoryRow, cm);
+      const changeHistoryRow = new ChangeHistoryRow();
+      subject['load'](changeHistoryRow, cm);
 
-        expect(changeHistoryRow.id).toBe('test-id-123');
-      });
-
-      it('should generate id when ChangeModel id is not provided', () => {
-        const subject = new MyChangeHelper(TestBed.inject(TranslocoService));
-        const cm = MyChangeHelper.createChangeModel(ChangeType.Add);
-        cm.baseFieldName = 'code';
-        cm.values.push(MyChangeHelper.createStringChange('code', 'Code', undefined, 'ABC'));
-
-        const changeHistoryRow = new ChangeHistoryRow();
-        subject['load'](changeHistoryRow, cm);
-
-        expect(changeHistoryRow.id).toBeDefined();
-        expect(changeHistoryRow.id.length).toBeGreaterThan(0);
-      });
+      expect(changeHistoryRow.id).toBeDefined();
+      expect(changeHistoryRow.id.length).toBeGreaterThan(0);
     });
+  });
 
+  // Tests that exercise multiple behaviors; left under 'general'
+  describe('general', () => {
     it('should work', () => {
-        const subject = new MyChangeHelper(TestBed.inject(TranslocoService));
-        expect(subject.groups.length).toBe(1);
-        subject.languageChanged();
+      const subject = new MyChangeHelper(TestBed.inject(TranslocoService));
+      expect(subject.groups.length).toBe(1);
+      subject.languageChanged();
 
-        subject.isLoading = true;
-        subject.isLoading = false;
-        expect(subject.isLoading).toBeFalsy();
+      subject.isLoading = true;
+      subject.isLoading = false;
+      expect(subject.isLoading).toBeFalsy();
 
-        let cm = MyChangeHelper.createChangeModel(ChangeType.Add);
-        cm.baseFieldName = 'code';
-        cm.values.push(MyChangeHelper.createStringChange('code', 'Code', undefined, 'ABC'));
-        cm.values.push(MyChangeHelper.createStringChange('description', 'Description', undefined, 'Desc'));
-        subject.receiveChange(cm);
+      let cm = MyChangeHelper.createChangeModel(ChangeType.Add);
+      cm.baseFieldName = 'code';
+      cm.values.push(MyChangeHelper.createStringChange('code', 'Code', undefined, 'ABC'));
+      cm.values.push(MyChangeHelper.createStringChange('description', 'Description', undefined, 'Desc'));
+      subject.receiveChange(cm);
 
-        cm = MyChangeHelper.createChangeModel(ChangeType.Update);
-        cm.values.push(MyChangeHelper.createStringChange('code', 'Code', 'ABC', '123'));
-        cm.values.push(MyChangeHelper.createStringChange('description', 'Description', 'Desc', 'Description'));
-        subject.receiveChange(cm);
+      cm = MyChangeHelper.createChangeModel(ChangeType.Update);
+      cm.values.push(MyChangeHelper.createStringChange('code', 'Code', 'ABC', '123'));
+      cm.values.push(MyChangeHelper.createStringChange('description', 'Description', 'Desc', 'Description'));
+      subject.receiveChange(cm);
 
-        cm = MyChangeHelper.createChangeModel(ChangeType.Delete);
-        cm.values.push(MyChangeHelper.createStringChange('code', 'Code', '123', undefined));
-        subject.receiveChange(cm);
+      cm = MyChangeHelper.createChangeModel(ChangeType.Delete);
+      cm.values.push(MyChangeHelper.createStringChange('code', 'Code', '123', undefined));
+      subject.receiveChange(cm);
 
-        subject.selectItems([{id: cm.objectId, label: "test"}], MyChangeHelper.typeId);
-        subject.refreshChanges('gid');
+      subject.selectItems([{id: cm.objectId, label: "test"}], MyChangeHelper.typeId);
+      subject.refreshChanges('gid');
 
-        subject.groups[0].selectedFilter = 'code';
-        subject.selectItems([{id: cm.objectId, label: "test"}, {id: cm.objectId, label: "test1"}], MyChangeHelper.typeId);
-        subject.refreshChanges('gid');
+      subject.groups[0].selectedFilter = 'code';
+      subject.selectItems([{id: cm.objectId, label: "test"}, {id: cm.objectId, label: "test1"}], MyChangeHelper.typeId);
+      subject.refreshChanges('gid');
     });
+  });
 
-    it('should format value', () => {
+});
+describe('HistoryFieldChange', () => {
+  describe('formatValue', () => {
+    it('should format value', () => { // COVERAGE_ONLY
       const oc = new HistoryFieldChange({
         fieldName: 'name',
         fieldDisplayName: 'display',
@@ -246,4 +255,5 @@ describe(ChangeHelper.name, () => {
       dc.objectHandler = (fc: HistoryFieldChange, value: any, first?: boolean) => 'obj';
       expect(dc.formatValue('')).toBeDefined();
     });
+  });
 });

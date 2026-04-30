@@ -8,6 +8,7 @@ import { TestHelper } from '../../test-helper';
 import { KeyboardEventKey } from '../common/keyboard';
 import { ComboHelper } from "./base-combo.component";
 import { UtilsCommonModule } from "@hcworkspace/ecui/utils-common";
+
 describe(ComboBoxComponent.name, () => {
   let component: ComboBoxComponent;
   let fixture: ComponentFixture<ComboBoxComponent>;
@@ -29,375 +30,399 @@ describe(ComboBoxComponent.name, () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    component.userOption = true;
-    expect(component).toBeTruthy();
-  });
-
-  it('validateSelectedValue', () => {
-    component.OnValidateSelectedValue = undefined;
-    component.validateSelectedValue();
-    expect( component.OnValidateSelectedValue).toBeUndefined();
-    component.OnValidateSelectedValue = new EventEmitter();
-    const spy = jest.spyOn(component.OnValidateSelectedValue, 'emit');
-    component.validateSelectedValue();
-    expect(spy).toHaveBeenCalled();
-  });
-
-  it('onFocusMethod', () => {
-    component.source = undefined;
-    component.selectedValue = "5"
-    component.loadSelectedText();
-    expect(component.source).toBeUndefined();
-
-    component.OnFocusEvent = undefined;
-    component.onFocusMethod(event)
-    expect(component.OnFocusEvent).toBeUndefined();
-    component.OnFocusEvent = new EventEmitter();
-    const spy = jest.spyOn(component.OnFocusEvent, 'emit')
-    component.onFocusMethod(event)
-    expect(spy).toHaveBeenCalled();
-  });
-
-  it('should work with loadSelectedText, showMagicLabel & onCick', () => {
-    component.onScroll(event);
-    component.selectedValue = "1"
-    component.source = [{ name: "name", id: "1", key: "1", text: "name" }, { name: "name1", id: "2", key: "2", text: "name1" }, { name: "name3", id: "4", key: "4", text: "name3" }];
-    component.loadSelectedText();
-    expect(component.selectedText).toBe(component.source[0].name);
-
-    component.alwaysShowLabel = true;
-    let showMagicLabel = component.showMagicLabel;
-    component.label = "name"
-    component.magicLabelHack = "test";
-    document.createElement('magicLabelHack');
-    component.onSelect(undefined);
-    expect(component.source).toBeDefined();
-
-    component.alwaysShowLabel = false;
-    showMagicLabel = component.showMagicLabel;
-    expect(component.showMagicLabel).toBeTruthy();
-
-    component.alwaysShowLabel = true;
-    showMagicLabel = component.showMagicLabel;
-    expect(component.showMagicLabel).toBeTruthy();
-
-    component.disabled = true;
-    component.visible = true;
-    component.onClick();
-    expect(component.focused).toBeTruthy();
-
-    component.visible = false;
-    component.disabled = false;
-    component.onClick();
-    expect(component.visible).toBeTruthy();
-
-    component.visible = true;
-    component.disabled = false;
-    component.onClick();
-  });
-
-  it('onFocusOut', () => {
-    const event = { preventDefault: () => { }, stopPropagation: () => { } } as FocusEvent;
-
-    component.OnFocusOutEvent = new EventEmitter();
-    component.onFocusOut(event);
-    expect(component.OnFocusOutEvent).toBeDefined();
-    expect(component.hasError).toBeFalsy();
-
-    component.OnFocusOutEvent = undefined;
-    component.onFocusOut(event);
-    expect(component.OnFocusOutEvent).toBeUndefined();
-
-    component.hoverRow = "white";
-    component.onFocusOut(event);
-    expect(component.hoverRow).toBeDefined();
-
-    component.id = "1";
-    component.isError = false;
-    const hasError = component.hasError;
-    const helper = new TestHelper(fixture.debugElement);
-    component.divCombo = helper.getById(`${component.id}`) as HTMLElement;
-    component.OnFocusOutEvent = new EventEmitter();
-    component.onFocusOut(event);
-    expect(component.hasError).toBeFalsy();
-    expect(component.OnFocusOutEvent).toBeDefined();
-
-    component.disabled = true;
-    component.visible = false;
-    component.onClick();
-    // expect(component.tabDown).toBeTruthy();
-  });
-
-  it('else part with onFocusOut', () => {
-    const event = { preventDefault: () => { }, stopPropagation: () => { } } as FocusEvent;
-    component.isError = true;
-    const hasError = component.hasError;
-    component.divCombo = undefined;
-    component.onFocusOut(event);
-    expect(component.hasError).toBeTruthy();
-  });
-
-  it('verify onFocusOut with defined divCombo and haserror', () => {
-    const event = { preventDefault: () => { }, stopPropagation: () => { } } as FocusEvent;
-    component.id = "1";
-    component.isError = true;
-    const hasError = component.hasError;
-    const helper = new TestHelper(fixture.debugElement);
-    component.divCombo = helper.getById(`${component.id}`) as HTMLElement;
-    component.onFocusOut(event);
-    expect(component.hasError).toBeTruthy();
-    expect(component.divCombo).toBeDefined();
-  });
-
-  it('onKeyUp', () => {
-    component.onKeyUp({ key: KeyboardEventKey.Delete } as KeyboardEvent);
-    component.id = "1";
-    const helper = new TestHelper(fixture.debugElement);
-    component.divCombo = helper.getById(`${component.id}`) as HTMLElement;
-    component.onKeyUp({ key: KeyboardEventKey.Tab } as KeyboardEvent)
-    expect(component.divCombo).toBeDefined();
-
-    component.id = undefined;
-    component.divCombo = undefined
-    component.onKeyUp({ key: KeyboardEventKey.Tab } as KeyboardEvent)
-    expect(component.divCombo).toBeUndefined();
-    expect(component.focused).toBe(true);
-  });
-
-  it('should work with onItemKeyDown using Down key', () => {
-    const event = { key: KeyboardEventKey.ArrowDown, preventDefault: () => { } } as KeyboardEvent;
-    component.source = [{ name: "name", id: "1", key: "1", text: "name" }, { name: "name1", id: "2", key: "2", text: "name1" }, { name: "name3", id: "4", key: "4", text: "name3" }, { name: undefined, id: "5", key: "5", text: "name4" }];
-    component.onSelect(component.source[3]);
-    expect(component.source).toBeDefined();
-    expect(component.selectedItem).toBe(component.source[3]);
-
-    component.keyIndex = 1;
-    component.topIndex = 1;
-    component.scrollHeight = 1;
-    component.onItemKeyDown(event);
-    component.keyIndex = undefined;
-    component.onItemKeyDown(event);
-    component.keyIndex = 2;
-    component.topIndex = 1;
-    component.onItemKeyDown(event);
-    expect(component.source).toBeDefined()
-  });
-
-  it('should work with onItemKeyDown using Up key with defined keyIndex', () => {
-    component.source = [{ name: "name", id: "1", key: "1", text: "name" }, { name: "name1", id: "2", key: "2", text: "name1" }, { name: "name3", id: "4", key: "4", text: "name3" }];
-    component.keyIndex = 1;
-    component.topIndex = 1;
-    const event = { key: KeyboardEventKey.ArrowUp, preventDefault: () => { } } as KeyboardEvent;
-    component.onItemKeyDown(event);
-    component.keyIndex = 2;
-    component.topIndex = 1;
-    component.onItemKeyDown(event);
-    component.onClickIcon();
-    expect(component.source).toBeDefined();
-  });
-
-  it('should work with onItemKeyDown using Up key with undefined keyIndex value', () => {
-    component.source = [];
-    component.keyIndex = undefined;
-    component.divComboItems = document.getElementById("navigation");
-    const event = { key: KeyboardEventKey.ArrowUp, preventDefault: () => { } } as KeyboardEvent;
-    component.onItemKeyDown(event);
-    expect(component.source).toEqual([]);
-  });
-
-  it('should work with onItemKeyDown using Enter key with positive keyindex value', () => {
-    component.source = [{ name: "name", id: "1", key: "1", text: "name" }, { name: "name1", id: "2", key: "2", text: "name1" }, { name: "name3", id: "4", key: "4", text: "name3" }];
-    component.keyIndex = 2;
-    component.onItemKeyDown({ key: KeyboardEventKey.Enter } as KeyboardEvent);
-    expect(component.source).toBeDefined();
-    expect(component.selectedItem).toBe(component.source[2]);
-  });
-
-  it('should work with onItemKeyDown using Enter key with negative key index value', () => {
-    component.keyIndex = -1;
-    component.onItemKeyDown({ key: KeyboardEventKey.Enter } as KeyboardEvent);
-    expect(component.keyIndex).toBe(-1);
-  })
-  it('should work with onItemKeyDown using Space key', () => {
-    component.source = [{ name: "name", id: "1", key: "1", text: "name" }, { name: "name1", id: "2", key: "2", text: "name1" }, { name: "name3", id: "4", key: "4", text: "name3" }];
-    component.keyIndex = 1;
-    const event = { key: KeyboardEventKey.Space, preventDefault: () => { } } as KeyboardEvent;
-    component.onItemKeyDown(event);
-    expect(component.source).toBeDefined();
-    expect(component.selectedItem).toBe(component.source[1]);
-  })
-  it('should work with onItemKeyDown using Up key', () => {
-    component.keyIndex = -1;
-    const event = { key: KeyboardEventKey.Space, preventDefault: () => { } } as KeyboardEvent;
-    component.onItemKeyDown(event);
-    expect(component.visible && component.tabDown).toBeFalsy()
-  })
-
-  it('should work with onItemKeyDown using Escape key', () => {
-    component.source = [{ name: "name", id: "1", key: "1", text: "name" }, { name: "name1", id: "2", key: "2", text: "name1" }, { name: "name3", id: "4", key: "4", text: "name3" }];
-    component.keyIndex = 1;
-    component.onItemKeyDown({ key: KeyboardEventKey.Escape } as KeyboardEvent)
-    expect(component.keyIndex).toBe(1)
-  })
-
-  it('should work with onItemKeyDown using Up key with OnFocusOutEvent ', () => {
-    component.source = [{ name: "name", id: "1", key: "1", text: "name" }, { name: "name1", id: "2", key: "2", text: "name1" }, { name: "name3", id: "4", key: "4", text: "name3" }];
-    component.OnFocusOutEvent = new EventEmitter();
-    const event = { key: KeyboardEventKey.Tab, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
-    component.onItemKeyDown(event);
-    expect(component.source).toBeDefined()
-  })
-
-  it('should work with onItemKeyDown using Tab key when OnFocusOutEvent isundefined', () => {
-    component.source = [{ name: "name", id: "1", key: "1", text: "name" }, { name: "name1", id: "2", key: "2", text: "name1" }, { name: "name3", id: "4", key: "4", text: "name3" }];
-    component.OnFocusOutEvent = undefined;
-    const event = { key: KeyboardEventKey.Tab, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
-    component.onItemKeyDown(event);
-    expect(component.source).toBeDefined()
-  })
-
-  it('should work with onItemKeyDown using Tab key with iserror to be true', () => {
-    component.source = [{ name: "name", id: "1", key: "1", text: "name" }, { name: "name1", id: "2", key: "2", text: "name1" }, { name: "name3", id: "4", key: "4", text: "name3" }];
-    component.isError = true;
-    const hasError = component.hasError;
-    const event = { key: KeyboardEventKey.Tab, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
-    component.onItemKeyDown(event);
-    expect(component.source).toBeDefined();
-    expect(component.hasError).toBeTruthy();
-    expect(component.focused).toBeTruthy();
-    expect(component.visible).toBeFalsy();
-    expect(component.tabDown).toBeFalsy();
-  })
-
-  //onWheel
-  it('onWheel', () => {
-    component.isIconItemList = true;
-    component.itemListWidth = "732px"
-    component.onWheel(event as WheelEvent);
-    expect(component.isIconItemList).toBeTruthy();
-    expect(component.divComboItems.style.width).toBe('732px')
-  })
-
-  it('onWelse part with onWheelheel', () => {
-    component.userOption = true;
-    component.isIconItemList = false;
-    component.onWheel(event as WheelEvent);
-    expect(component.userOption).toBeTruthy();
-    expect(component.divComboItems.style.width).toBe('230px')
-  })
-
-  it('onKeyDown', () => {
-    component.source = [{ name: "name", id: "1", key: "1", text: "name" }, { name: "name1", id: "2", key: "2", text: "name1" }, { name: "name3", id: "4", key: "4", text: "name3" }];
-    const event = { key: KeyboardEventKey.Enter, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
-    component.keySuggestion = "1";
-    component.isError = true;
-    const hasError = component.hasError;
-    component.onKeyDown(event);
-    expect(component.keySuggestion).toBeDefined();
-  });
-
-  it('verify onKeyDown when hasError to be true', () => {
-    const event = { key: KeyboardEventKey.Enter, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
-    component.keySuggestion = undefined;
-    component.isError = true;
-    const hasError = component.hasError;
-    component.keyIndex = -1;
-    component.onKeyDown(event);
-    expect(component.keySuggestion).toBeUndefined();
-  });
-
-  it('should work with onKeyDown with defined haserror ', () => {
-    const event = { key: KeyboardEventKey.Delete, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
-    component.isError = true;
-    const hasError = component.hasError;
-    component.onKeyDown(event);
-    expect(component.hasError).toBe(true);
-  })
-
-  it('verify onKeyDown with defined haserror, tabdown and visible property', () => {
-    const event = { key: KeyboardEventKey.ArrowDown, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
-    component.isError = false;
-    const hasError = component.hasError;
-    component.tabDown = false;
-    component.visible = false;
-    component.onKeyDown(event);
-    expect(component.hasError).toBeFalsy();
-    expect(component.tabDown).toBeTruthy();
-  })
-
-  it('should work with onKeyDown, onRowEnter & bgColor', () => {
-    const event = { key: KeyboardEventKey.Delete, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
-    component.tabDown = true;
-    component.visible = true;
-    component.onKeyDown(event);
-    expect(component.tabDown).toBeTruthy();
-
-    component.hoverRow = "1"
-    component.onRowEnter('1');
-    expect(component.keySuggestion).toBe('1');
-
-    component.hoverRow = undefined;
-    component.onRowEnter(undefined);
-    expect(component.keySuggestion).toBe('1');
-
-    component.onRowLeave('1');
-    expect(component.keySuggestion).toBe('');
-
-    component.keySuggestion = "grey";
-    component.bgColor("grey");
-    expect(component.keySuggestion).toBe('grey');
-  });
-
-  it('should get correct background color', () => {
-    component.hoverRow = "grey";
-    component.bgColor("grey");
-    expect(component.keySuggestion).toBe('white');
-  })
-
-  it('ngOnChanges', () => {
-    const available = [{ name: "name", id: "1", key: "1", text: "name" }, { name: "name1", id: "2", key: "2", text: "name1" }, { name: "name3", id: "4", key: "4", text: "name3" }];
-    component.source = available;
-    fixture.detectChanges();
-    component.ngOnChanges(
-      {
-        selectedValue: new SimpleChange(null, available[0].id, false),
+  describe('component creation', () => {
+    it('should create', () => { // COVERAGE_ONLY
+      component.userOption = true;
+      expect(component).toBeTruthy();
     });
-    expect(component.source.length).toBe(3);
+  });
 
-    component.ngOnChanges(
-      {
-        selectedValue: new SimpleChange(null, "3", false),
+  describe('validateSelectedValue', () => {
+    it('should emit when OnValidateSelectedValue is set', () => {
+      component.OnValidateSelectedValue = undefined;
+      component.validateSelectedValue();
+      expect( component.OnValidateSelectedValue).toBeUndefined();
+      component.OnValidateSelectedValue = new EventEmitter();
+      const spy = jest.spyOn(component.OnValidateSelectedValue, 'emit');
+      component.validateSelectedValue();
+      expect(spy).toHaveBeenCalled();
     });
-    expect(component.source[0].id).not.toEqual("3");
+  });
 
-    component.ngOnChanges({
+  describe('onFocusMethod', () => {
+    it('should emit OnFocusEvent when defined', () => {
+      component.source = undefined;
+      component.selectedValue = "5"
+      component.loadSelectedText();
+      expect(component.source).toBeUndefined();
+
+      component.OnFocusEvent = undefined;
+      component.onFocusMethod(event)
+      expect(component.OnFocusEvent).toBeUndefined();
+      component.OnFocusEvent = new EventEmitter();
+      const spy = jest.spyOn(component.OnFocusEvent, 'emit')
+      component.onFocusMethod(event)
+      expect(spy).toHaveBeenCalled();
+    });
+  });
+
+  describe('general', () => {
+    it('should work with loadSelectedText, showMagicLabel & onClick', () => {
+      component.onScroll(event);
+      component.selectedValue = "1"
+      component.source = [{ name: "name", id: "1", key: "1", text: "name" }, { name: "name1", id: "2", key: "2", text: "name1" }, { name: "name3", id: "4", key: "4", text: "name3" }];
+      component.loadSelectedText();
+      expect(component.selectedText).toBe(component.source[0].name);
+
+      component.alwaysShowLabel = true;
+      let showMagicLabel = component.showMagicLabel;
+      component.label = "name"
+      component.magicLabelHack = "test";
+      document.createElement('magicLabelHack');
+      component.onSelect(undefined);
+      expect(component.source).toBeDefined();
+
+      component.alwaysShowLabel = false;
+      showMagicLabel = component.showMagicLabel;
+      expect(component.showMagicLabel).toBeTruthy();
+
+      component.alwaysShowLabel = true;
+      showMagicLabel = component.showMagicLabel;
+      expect(component.showMagicLabel).toBeTruthy();
+
+      component.disabled = true;
+      component.visible = true;
+      component.onClick();
+      expect(component.focused).toBeTruthy();
+
+      component.visible = false;
+      component.disabled = false;
+      component.onClick();
+      expect(component.visible).toBeTruthy();
+
+      component.visible = true;
+      component.disabled = false;
+      component.onClick();
+    });
+  });
+
+  describe('onFocusOut', () => {
+    it('should emit OnFocusOutEvent when defined and manage focus state', () => {
+      const event = { preventDefault: () => { }, stopPropagation: () => { } } as FocusEvent;
+
+      component.OnFocusOutEvent = new EventEmitter();
+      component.onFocusOut(event);
+      expect(component.OnFocusOutEvent).toBeDefined();
+      expect(component.hasError).toBeFalsy();
+
+      component.OnFocusOutEvent = undefined;
+      component.onFocusOut(event);
+      expect(component.OnFocusOutEvent).toBeUndefined();
+
+      component.hoverRow = "white";
+      component.onFocusOut(event);
+      expect(component.hoverRow).toBeDefined();
+
+      component.id = "1";
+      component.isError = false;
+      const hasError = component.hasError;
+      const helper = new TestHelper(fixture.debugElement);
+      component.divCombo = helper.getById(`${component.id}`) as HTMLElement;
+      component.OnFocusOutEvent = new EventEmitter();
+      component.onFocusOut(event);
+      expect(component.hasError).toBeFalsy();
+      expect(component.OnFocusOutEvent).toBeDefined();
+
+      component.disabled = true;
+      component.visible = false;
+      component.onClick();
+      // expect(component.tabDown).toBeTruthy();
+    });
+
+    it('should keep hasError true when divCombo is undefined', () => {
+      const event = { preventDefault: () => { }, stopPropagation: () => { } } as FocusEvent;
+      component.isError = true;
+      const hasError = component.hasError;
+      component.divCombo = undefined;
+      component.onFocusOut(event);
+      expect(component.hasError).toBeTruthy();
+    });
+
+    it('should keep hasError true when divCombo is defined', () => {
+      const event = { preventDefault: () => { }, stopPropagation: () => { } } as FocusEvent;
+      component.id = "1";
+      component.isError = true;
+      const hasError = component.hasError;
+      const helper = new TestHelper(fixture.debugElement);
+      component.divCombo = helper.getById(`${component.id}`) as HTMLElement;
+      component.onFocusOut(event);
+      expect(component.hasError).toBeTruthy();
+      expect(component.divCombo).toBeDefined();
+    });
+  });
+
+  describe('onKeyUp', () => {
+    it('should focus divCombo on Tab and set focused true', () => {
+      component.onKeyUp({ key: KeyboardEventKey.Delete } as KeyboardEvent);
+      component.id = "1";
+      const helper = new TestHelper(fixture.debugElement);
+      component.divCombo = helper.getById(`${component.id}`) as HTMLElement;
+      component.onKeyUp({ key: KeyboardEventKey.Tab } as KeyboardEvent)
+      expect(component.divCombo).toBeDefined();
+
+      component.id = undefined;
+      component.divCombo = undefined
+      component.onKeyUp({ key: KeyboardEventKey.Tab } as KeyboardEvent)
+      expect(component.divCombo).toBeUndefined();
+      expect(component.focused).toBe(true);
+    });
+  });
+
+  describe('onItemKeyDown', () => {
+    it('should handle ArrowDown navigation and selection', () => {
+      const event = { key: KeyboardEventKey.ArrowDown, preventDefault: () => { } } as KeyboardEvent;
+      component.source = [{ name: "name", id: "1", key: "1", text: "name" }, { name: "name1", id: "2", key: "2", text: "name1" }, { name: "name3", id: "4", key: "4", text: "name3" }, { name: undefined, id: "5", key: "5", text: "name4" }];
+      component.onSelect(component.source[3]);
+      expect(component.source).toBeDefined();
+      expect(component.selectedItem).toBe(component.source[3]);
+
+      component.keyIndex = 1;
+      component.topIndex = 1;
+      component.scrollHeight = 1;
+      component.onItemKeyDown(event);
+      component.keyIndex = undefined;
+      component.onItemKeyDown(event);
+      component.keyIndex = 2;
+      component.topIndex = 1;
+      component.onItemKeyDown(event);
+      expect(component.source).toBeDefined()
+    });
+
+    it('should handle ArrowUp navigation and icon click', () => { // COVERAGE_ONLY
+      component.source = [{ name: "name", id: "1", key: "1", text: "name" }, { name: "name1", id: "2", key: "2", text: "name1" }, { name: "name3", id: "4", key: "4", text: "name3" }];
+      component.keyIndex = 1;
+      component.topIndex = 1;
+      const event = { key: KeyboardEventKey.ArrowUp, preventDefault: () => { } } as KeyboardEvent;
+      component.onItemKeyDown(event);
+      component.keyIndex = 2;
+      component.topIndex = 1;
+      component.onItemKeyDown(event);
+      component.onClickIcon();
+      expect(component.source).toBeDefined();
+    });
+
+    it('should handle ArrowUp with empty source', () => { // COVERAGE_ONLY
+      component.source = [];
+      component.keyIndex = undefined;
+      component.divComboItems = document.getElementById("navigation");
+      const event = { key: KeyboardEventKey.ArrowUp, preventDefault: () => { } } as KeyboardEvent;
+      component.onItemKeyDown(event);
+      expect(component.source).toEqual([]);
+    });
+
+    it('should select item on Enter when keyIndex positive', () => {
+      component.source = [{ name: "name", id: "1", key: "1", text: "name" }, { name: "name1", id: "2", key: "2", text: "name1" }, { name: "name3", id: "4", key: "4", text: "name3" }];
+      component.keyIndex = 2;
+      component.onItemKeyDown({ key: KeyboardEventKey.Enter } as KeyboardEvent);
+      expect(component.source).toBeDefined();
+      expect(component.selectedItem).toBe(component.source[2]);
+    });
+
+    it('should leave keyIndex unchanged on Enter when negative', () => { // COVERAGE_ONLY
+      component.keyIndex = -1;
+      component.onItemKeyDown({ key: KeyboardEventKey.Enter } as KeyboardEvent);
+      expect(component.keyIndex).toBe(-1);
+    })
+
+    it('should select item on Space when keyIndex positive', () => {
+      component.source = [{ name: "name", id: "1", key: "1", text: "name" }, { name: "name1", id: "2", key: "2", text: "name1" }, { name: "name3", id: "4", key: "4", text: "name3" }];
+      component.keyIndex = 1;
+      const event = { key: KeyboardEventKey.Space, preventDefault: () => { } } as KeyboardEvent;
+      component.onItemKeyDown(event);
+      expect(component.source).toBeDefined();
+      expect(component.selectedItem).toBe(component.source[1]);
+    })
+
+    it('should keep visible/tabDown false when keyIndex -1 and Space', () => {
+      component.keyIndex = -1;
+      const event = { key: KeyboardEventKey.Space, preventDefault: () => { } } as KeyboardEvent;
+      component.onItemKeyDown(event);
+      expect(component.visible && component.tabDown).toBeFalsy()
+    })
+
+    it('should handle Escape key', () => { // COVERAGE_ONLY
+      component.source = [{ name: "name", id: "1", key: "1", text: "name" }, { name: "name1", id: "2", key: "2", text: "name1" }, { name: "name3", id: "4", key: "4", text: "name3" }];
+      component.keyIndex = 1;
+      component.onItemKeyDown({ key: KeyboardEventKey.Escape } as KeyboardEvent)
+      expect(component.keyIndex).toBe(1)
+    })
+
+    it('should handle Tab key with OnFocusOutEvent defined', () => { // COVERAGE_ONLY
+      component.source = [{ name: "name", id: "1", key: "1", text: "name" }, { name: "name1", id: "2", key: "2", text: "name1" }, { name: "name3", id: "4", key: "4", text: "name3" }];
+      component.OnFocusOutEvent = new EventEmitter();
+      const event = { key: KeyboardEventKey.Tab, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+      component.onItemKeyDown(event);
+      expect(component.source).toBeDefined()
+    })
+
+    it('should handle Tab key with OnFocusOutEvent undefined', () => { // COVERAGE_ONLY
+      component.source = [{ name: "name", id: "1", key: "1", text: "name" }, { name: "name1", id: "2", key: "2", text: "name1" }, { name: "name3", id: "4", key: "4", text: "name3" }];
+      component.OnFocusOutEvent = undefined;
+      const event = { key: KeyboardEventKey.Tab, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+      component.onItemKeyDown(event);
+      expect(component.source).toBeDefined()
+    })
+
+    it('should handle Tab key when isError true', () => {
+      component.source = [{ name: "name", id: "1", key: "1", text: "name" }, { name: "name1", id: "2", key: "2", text: "name1" }, { name: "name3", id: "4", key: "4", text: "name3" }];
+      component.isError = true;
+      const hasError = component.hasError;
+      const event = { key: KeyboardEventKey.Tab, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+      component.onItemKeyDown(event);
+      expect(component.source).toBeDefined();
+      expect(component.hasError).toBeTruthy();
+      expect(component.focused).toBeTruthy();
+      expect(component.visible).toBeFalsy();
+      expect(component.tabDown).toBeFalsy();
+    })
+  });
+
+  describe('onWheel', () => {
+    it('should set width to itemListWidth when icon list', () => {
+      component.isIconItemList = true;
+      component.itemListWidth = "732px"
+      component.onWheel(event as WheelEvent);
+      expect(component.isIconItemList).toBeTruthy();
+      expect(component.divComboItems.style.width).toBe('732px')
+    })
+
+    it('should set width to 230px when userOption and not icon list', () => {
+      component.userOption = true;
+      component.isIconItemList = false;
+      component.onWheel(event as WheelEvent);
+      expect(component.userOption).toBeTruthy();
+      expect(component.divComboItems.style.width).toBe('230px')
+    })
+  });
+
+  describe('bgColor', () => {
+    it('should get correct background color', () => {
+      component.hoverRow = "grey";
+      component.bgColor("grey");
+      expect(component.keySuggestion).toBe('white');
+    })
+  });
+  describe('onKeyDown', () => {
+    it('should keep keySuggestion when Enter pressed and keySuggestion defined', () => { // COVERAGE_ONLY
+      component.source = [{ name: "name", id: "1", key: "1", text: "name" }, { name: "name1", id: "2", key: "2", text: "name1" }, { name: "name3", id: "4", key: "4", text: "name3" }];
+      const event = { key: KeyboardEventKey.Enter, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+      component.keySuggestion = "1";
+      component.isError = true;
+      const hasError = component.hasError;
+      component.onKeyDown(event);
+      expect(component.keySuggestion).toBeDefined();
+    });
+
+    it('verify onKeyDown when hasError to be true', () => { // COVERAGE_ONLY
+      const event = { key: KeyboardEventKey.Enter, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+      component.keySuggestion = undefined;
+      component.isError = true;
+      const hasError = component.hasError;
+      component.keyIndex = -1;
+      component.onKeyDown(event);
+      expect(component.keySuggestion).toBeUndefined();
+    });
+
+    it('should keep hasError true for Delete when hasError set', () => { // COVERAGE_ONLY
+      const event = { key: KeyboardEventKey.Delete, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+      component.isError = true;
+      const hasError = component.hasError;
+      component.onKeyDown(event);
+      expect(component.hasError).toBe(true);
+    })
+
+    it('should open on ArrowDown when closed', () => {
+      const event = { key: KeyboardEventKey.ArrowDown, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+      component.isError = false;
+      const hasError = component.hasError;
+      component.tabDown = false;
+      component.visible = false;
+      component.onKeyDown(event);
+      expect(component.hasError).toBeFalsy();
+      expect(component.tabDown).toBeTruthy();
+    })
+
+    it('should work with onKeyDown, onRowEnter & bgColor', () => {
+      const event = { key: KeyboardEventKey.Delete, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+      component.tabDown = true;
+      component.visible = true;
+      component.onKeyDown(event);
+      expect(component.tabDown).toBeTruthy();
+
+      component.hoverRow = "1"
+      component.onRowEnter('1');
+      expect(component.keySuggestion).toBe('1');
+
+      component.hoverRow = undefined;
+      component.onRowEnter(undefined);
+      expect(component.keySuggestion).toBe('1');
+
+      component.onRowLeave('1');
+      expect(component.keySuggestion).toBe('');
+
+      component.keySuggestion = "grey";
+      component.bgColor("grey");
+      expect(component.keySuggestion).toBe('grey');
+    });
+
+  });
+
+  describe('ngOnChanges', () => {
+    it('should update selection based on selectedValue change', () => {
+      const available = [{ name: "name", id: "1", key: "1", text: "name" }, { name: "name1", id: "2", key: "2", text: "name1" }, { name: "name3", id: "4", key: "4", text: "name3" }];
+      component.source = available;
+      fixture.detectChanges();
+      component.ngOnChanges(
+        {
+          selectedValue: new SimpleChange(null, available[0].id, false),
+        });
+      expect(component.source.length).toBe(3);
+
+      component.ngOnChanges(
+        {
+          selectedValue: new SimpleChange(null, "3", false),
+        });
+      expect(component.source[0].id).not.toEqual("3");
+
+      component.ngOnChanges({
         selectedValue: new SimpleChange(undefined, undefined, false),
-    });
-    expect(component.source.length).toBe(3);
+      });
+      expect(component.source.length).toBe(3);
 
-    component.source = undefined;
-    component.ngOnChanges(
-      {
-        selectedValue: new SimpleChange(null, available[0].id, false),
+      component.source = undefined;
+      component.ngOnChanges(
+        {
+          selectedValue: new SimpleChange(null, available[0].id, false),
+        });
+      expect(component.source).toBeUndefined();
     });
-    expect(component.source).toBeUndefined();
   });
 
-  //onDocClick
-  it('onDocClick', () => {
-    const debugEl: HTMLElement = fixture.debugElement.nativeElement;
-    const div: HTMLElement = debugEl.querySelector('div');
-    div.click();
-    component.visible = true;
-    div.click();
-    fixture.detectChanges();
-    expect(div.click).toBeDefined();
-  })
+  describe('onDocClick', () => {
+    it('should handle document clicks', () => { // COVERAGE_ONLY
+      const debugEl: HTMLElement = fixture.debugElement.nativeElement;
+      const div: HTMLElement = debugEl.querySelector('div');
+      div.click();
+      component.visible = true;
+      div.click();
+      fixture.detectChanges();
+      expect(div.click).toBeDefined();
+    })
+  });
 
   //ComboHelper
-  describe(ComboHelper.name, () => {
-    it("scrollIfNeeded", () => {
+  describe('scrollIfNeeded', () => {
+    it('should cover scrollIfNeeded branches', () => { // COVERAGE_ONLY
       component.keyIndex = 1;
       let element = {
         offsetHeight: 3,

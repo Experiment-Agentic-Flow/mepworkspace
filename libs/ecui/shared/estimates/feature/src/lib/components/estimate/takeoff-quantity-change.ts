@@ -37,15 +37,15 @@ import { Measurement } from '@hcworkspace/shared/estimating/measurements/model';
 const SNACKBAR_CALLER = 'UpdateEstimateItemsFromLinkedMeasurementsCommand';
 
 interface LinkUnlinkStateService {
-  linkAnnotationGroup: (groupId: string, takeoffId: string) => void; 
-  unlinkTakeoffs: (unlinkTakeoffIds: UnlinkTakeoffId[]) => void;  
+  linkAnnotationGroup: (groupId: string, takeoffId: string) => void;
+  unlinkTakeoffs: (unlinkTakeoffIds: UnlinkTakeoffId[]) => void;
 }
 
 export class TakeoffQuantityChange {
   // set this whenever user changes the focus row
   public takeoffCalculatorEstimateItem: EstimateItem;
   public readonly estimateItemPassModifier: EstimateItemPassModifier = new EstimateItemPassModifier();
-  
+
   constructor(
     public viewState: ViewState,
     public translation: TranslocoService,
@@ -53,7 +53,7 @@ export class TakeoffQuantityChange {
     public linkedMeasurementsService: LinkedMeasurementsService,
     public takeoffCalculatorService: TakeoffCalculatorService,
     public unitRepository: UnitRepository,
-    public snackbarService: SnackbarService,   
+    public snackbarService: SnackbarService,
     public estimateDataAccess: EstimateDataAccess,
     public undoRedoStack: UndoRedoStack,
     public uiContext: { components: { component: any; data: any }[]}) {
@@ -65,19 +65,19 @@ export class TakeoffQuantityChange {
 
   public applyAnnotationsChangesToService(changes: AnnotationsChange[]) {
     GraphicalTakeoffUtils.annotationsChanged(this.linkUnlinkStateService, changes);
-  }  
+  }
 
   // tell the takeoff calcultor service about these changes
   public annotationsChanged(takeoffId: string, annotationsBefore: string[], annotationsAfter: string[]) {
     if (annotationsBefore.length !== 0 || annotationsAfter.length !== 0) {
       const changes = [new AnnotationsChange(takeoffId, annotationsBefore, annotationsAfter)];
-    
+
       // send to graphical takeoff window so it can update
       this.takeoffCalculatorService.store(TakeoffCalculatorMessageKey.AnnotationsChanged, changes);
 
       this.applyAnnotationsChangesToService(changes);
     }
-  } 
+  }
 
   public replaceItemTakeoffQty(
     estimateItem: EstimateItem,
@@ -164,8 +164,8 @@ export class TakeoffQuantityChange {
     } finally {
       this.undoRedoStack.endBlock();
       this.estimateDataAccess.batchUpdateEnd(() => {});
-      
-      this.takeoffCalculatorService.store(TakeoffCalculatorMessageKey.PassesChanged, new PassesChange(estimateItem.id, estimateItem.passesByNumber));              
+
+      this.takeoffCalculatorService.store(TakeoffCalculatorMessageKey.PassesChanged, new PassesChange(estimateItem.id, estimateItem.passesByNumber));
     }
   }
 
@@ -196,14 +196,14 @@ export class TakeoffQuantityChange {
     if (!takeoffCalculatorResult || !takeoffCalculatorResult.formulaResults || takeoffCalculatorResult.formulaResults.length < 1) {
       return;
     }
-    
+
     const formulaResult: FormulaResult = takeoffCalculatorResult.formulaResults[0];
     const doUndo = (changeMethod != ChangeMethod.AnnotationUpdate);
 
     try {
       this.estimateDataAccess.batchUpdateBegin();
 
-      if (doUndo) {      
+      if (doUndo) {
         this.undoRedoStack.startBlock(
           this.uiContext,
           ChangeType.Update,
@@ -214,7 +214,7 @@ export class TakeoffQuantityChange {
       let value = formulaResult.value;
       let unit = formulaResult.unit;
       let formulaId = estimateItem.isAssemblyHeader || estimateItem.isAssemblyMember ? "" : takeoffCalculatorResult.formulaId;
-      
+
       this.updateItemTakeoffQty(estimateItem, value, unit, takeoffCalculatorResult.values, takeoffCalculatorResult.passRemark, formulaId, takeoffCalculatorResult.passNumber, changeMethod);
 
       if (estimateItem.isAssemblyHeader) {
@@ -229,7 +229,7 @@ export class TakeoffQuantityChange {
     } catch (error) {
       TwineException.logException(error);
     } finally {
-      if (doUndo) {      
+      if (doUndo) {
         this.undoRedoStack.endBlock();
       }
 
@@ -285,44 +285,46 @@ export class TakeoffQuantityChange {
 
   processTakeoffCalculatorServiceChanges(key: string, value: any) {
     if (value) {
-      if (key === TakeoffCalculatorMessageKey.Add || 
+      if (key === TakeoffCalculatorMessageKey.Add ||
           key === TakeoffCalculatorMessageKey.Subtract ||
           key === TakeoffCalculatorMessageKey.Update ||
-          key === TakeoffCalculatorMessageKey.ReplacePass || 
+          key === TakeoffCalculatorMessageKey.ReplacePass ||
           key === TakeoffCalculatorMessageKey.RemovePass) {
-        
-        let result: TakeoffCalculatorResult;
-        if (typeof value === "string")
-            result = JSON.parse(value) as TakeoffCalculatorResult;
-        else
-            result = value;
 
-        if (key === TakeoffCalculatorMessageKey.Add)
-            this.onAddToQuantity(result);  
-        else if (key === TakeoffCalculatorMessageKey.Subtract)
-            this.onSubtractFromQuantity(result);  
-        else if (key === TakeoffCalculatorMessageKey.Update)
-          this.onUpdateQuantity(result);            
-        else if (key === TakeoffCalculatorMessageKey.ReplacePass)
-            this.onReplacePass(result);  
-        else if (key === TakeoffCalculatorMessageKey.RemovePass)              
-            this.onRemovePass(result);  
-      } 
+        let result: TakeoffCalculatorResult;
+        if (typeof value === "string") {
+          result = JSON.parse(value) as TakeoffCalculatorResult;
+        } else {
+          result = value;
+        }
+
+        if (key === TakeoffCalculatorMessageKey.Add) {
+          this.onAddToQuantity(result);
+        } else if (key === TakeoffCalculatorMessageKey.Subtract) {
+          this.onSubtractFromQuantity(result);
+        } else if (key === TakeoffCalculatorMessageKey.Update) {
+          this.onUpdateQuantity(result);
+        } else if (key === TakeoffCalculatorMessageKey.ReplacePass) {
+          this.onReplacePass(result);
+        } else if (key === TakeoffCalculatorMessageKey.RemovePass) {
+          this.onRemovePass(result);
+        }
+      }
     }
   }
 
   updateEstimateItemsFromAnnotationChange(
     estimateItems: EstimateItem[],
     annotationId: string,
-    countValueAndUnit: ValueAndUnit, 
-    lengthValueAndUnit: ValueAndUnit, 
+    countValueAndUnit: ValueAndUnit,
+    lengthValueAndUnit: ValueAndUnit,
     areaValueAndUnit: ValueAndUnit,
     rebuildGridOnUpdate: boolean,
     spinnerController: EstimateCommandSpinnerController) {
 
     const selectedEstimateItem = this.viewState.getActiveViewRec() as EstimateItem;
     const selectedEstimateItemId = selectedEstimateItem?.typeId === EstimateItem.typeId ? selectedEstimateItem?.id : '';
-      
+
     const estimateItemsMapById = new Map<string, EstimateItem>();
     estimateItems.forEach((estimateItem) => {
       estimateItemsMapById.set(estimateItem.id, estimateItem);
@@ -379,7 +381,7 @@ export class TakeoffQuantityChange {
                     successfullyUpdatedPassesCount++;
                     if (currentItem.estimateItem.id === selectedEstimateItemId) {
                       reportSelectedItemPassesUpdated = true;
-                    }                        
+                    }
                   }
                 } catch (e) {
                   console.error(`Failed to replace pass ${currentPass.originalPass.passNumber} for item ${currentItem.estimateItem.id}:`, e);
@@ -403,8 +405,8 @@ export class TakeoffQuantityChange {
         }
 
         if (reportSelectedItemPassesUpdated) {
-          this.takeoffCalculatorService.store(TakeoffCalculatorMessageKey.PassesChanged, new PassesChange(selectedEstimateItem.id, selectedEstimateItem.passesByNumber));                      
-        }        
+          this.takeoffCalculatorService.store(TakeoffCalculatorMessageKey.PassesChanged, new PassesChange(selectedEstimateItem.id, selectedEstimateItem.passesByNumber));
+        }
       },
       error: (err) => {
         this.snackbarService.show(

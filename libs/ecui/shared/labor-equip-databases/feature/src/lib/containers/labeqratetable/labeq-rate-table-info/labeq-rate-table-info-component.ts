@@ -15,82 +15,82 @@ import { FormsModule } from "@angular/forms";
 
 export class LabEqRateTableInfoComponent implements OnInit {
 
-    rateTableNameLogic = new TextInputLogic();
-    multiplierLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint);
-    currencyLogic = new TextInputLogic();
-    readonly maxLengthRateTableName = LabEqRateTableDto.constraints.name.maxLength;
-    readonly notesMaxLength = LabEqRateTableDto.constraints?.notes.maxLength;
-    currencyList = [{ id: "1", name: "USD" }];
-    public currencySearchProvider = new NameSearchProvider<any>();
-    readonly rateTableNameInputId = "rate-table-name";
+  rateTableNameLogic = new TextInputLogic();
+  multiplierLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint);
+  currencyLogic = new TextInputLogic();
+  readonly maxLengthRateTableName = LabEqRateTableDto.constraints.name.maxLength;
+  readonly notesMaxLength = LabEqRateTableDto.constraints?.notes.maxLength;
+  currencyList = [{ id: "1", name: "USD" }];
+  public currencySearchProvider = new NameSearchProvider<any>();
+  readonly rateTableNameInputId = "rate-table-name";
 
-    private focusHelper = new FocusHelper();
+  private focusHelper = new FocusHelper();
 
-    @Input() id: string;
-    @Input() labEqRateTable: LabEqRateTable = new LabEqRateTable(new LabEqRateTableDto(), "", LabEqType.Labor);
-    @Input() allLabEqRateTableData: LabEqRateTableDto[] = [];
+  @Input() id: string;
+  @Input() labEqRateTable: LabEqRateTable = new LabEqRateTable(new LabEqRateTableDto(), "", LabEqType.Labor);
+  @Input() allLabEqRateTableData: LabEqRateTableDto[] = [];
 
-    @Output() updateEmitter: EventEmitter<LabEqRateTable> = new EventEmitter<LabEqRateTable>();
+  @Output() updateEmitter: EventEmitter<LabEqRateTable> = new EventEmitter<LabEqRateTable>();
 
-    constructor(
-        public readonly titleBarService: TitleBarService,
-        public translation: TranslocoService,
-    ) {
-        this.rateTableNameLogic.validatorKey = () => TextInputValidator.validateMaxLength(this.rateTableNameLogic, this.maxLengthRateTableName );
-        this.rateTableNameLogic.validatorBlur = () => TextInputValidator.validateRequired(this.rateTableNameLogic);
-        this.currencySearchProvider.setItems(this.currencyList);
-        this.currencySearchProvider.suggestions = this.currencyList;
-        this.currencyLogic.value = this.currencyList[0].name;
+  constructor(
+    public readonly titleBarService: TitleBarService,
+    public translation: TranslocoService,
+  ) {
+    this.rateTableNameLogic.validatorKey = () => TextInputValidator.validateMaxLength(this.rateTableNameLogic, this.maxLengthRateTableName );
+    this.rateTableNameLogic.validatorBlur = () => TextInputValidator.validateRequired(this.rateTableNameLogic);
+    this.currencySearchProvider.setItems(this.currencyList);
+    this.currencySearchProvider.suggestions = this.currencyList;
+    this.currencyLogic.value = this.currencyList[0].name;
+  }
+
+  ngOnInit() {
+    if (this.labEqRateTable) {
+      this.rateTableNameLogic.setInitialValue(this.labEqRateTable.name);
+      this.labEqRateTable.currency = this.currencyLogic.value;
+      if (this.labEqRateTable.multiplier) {
+        this.multiplierLogic.setInitialValue(this.labEqRateTable.multiplier);
+      }
+      this.labEqRateTable.notes = this.labEqRateTable.notes ?? "";
+    }
+  }
+
+  changeRateTableName() {
+    const existsErrorCode = "nameAlreadyExists2";
+    const newName = this.rateTableNameLogic.value.trim();
+
+    const duplicateName = this.allLabEqRateTableData.some((rt) => rt.name == newName && rt.id != this.labEqRateTable.id);
+    if (duplicateName) {
+      this.rateTableNameLogic.errorCode = existsErrorCode;
+    } else if (this.rateTableNameLogic.errorCode == existsErrorCode) {
+      this.rateTableNameLogic.errorCode = "";
     }
 
-    ngOnInit() {
-        if (this.labEqRateTable) {
-            this.rateTableNameLogic.setInitialValue(this.labEqRateTable.name);
-            this.labEqRateTable.currency = this.currencyLogic.value;
-            if (this.labEqRateTable.multiplier) {
-                this.multiplierLogic.setInitialValue(this.labEqRateTable.multiplier);
-            }
-            this.labEqRateTable.notes = this.labEqRateTable.notes ?? "";
-        }
+    if (this.rateTableNameLogic.hasValue && !this.rateTableNameLogic.errorCode) {
+      this.labEqRateTable.name = newName;
+      this.titleBarService.updateTitleBarItemName(this.labEqRateTable.labEqRateTableDto.id, this.labEqRateTable.labEqRateTableDto.name);
+      this.labEqRateTable.labEqRateTableDto.lastModified = new Date();
+      this.updateRateTableModel();
     }
+  }
 
-    changeRateTableName() {
-        const existsErrorCode = "nameAlreadyExists2";
-        const newName = this.rateTableNameLogic.value.trim();
-
-        const duplicateName = this.allLabEqRateTableData.some((rt) => rt.name == newName && rt.id != this.labEqRateTable.id);
-        if (duplicateName) {
-            this.rateTableNameLogic.errorCode = existsErrorCode;
-        } else if (this.rateTableNameLogic.errorCode == existsErrorCode) {
-            this.rateTableNameLogic.errorCode = "";
-        }
-
-        if (this.rateTableNameLogic.hasValue && !this.rateTableNameLogic.errorCode) {
-            this.labEqRateTable.name = newName;
-            this.titleBarService.updateTitleBarItemName(this.labEqRateTable.labEqRateTableDto.id, this.labEqRateTable.labEqRateTableDto.name);
-            this.labEqRateTable.labEqRateTableDto.lastModified = new Date();
-           this.updateRateTableModel();
-        }
+  onRateTableMultiplierChange() {
+    const multiplier = +this.multiplierLogic.value.trim();
+    if (this.multiplierLogic.hasValue && !this.multiplierLogic.errorCode) {
+      this.labEqRateTable.multiplier = multiplier;
+      this.updateRateTableModel();
     }
-
-    onRateTableMultiplierChange() {
-        const multiplier = +this.multiplierLogic.value.trim();
-        if (this.multiplierLogic.hasValue && !this.multiplierLogic.errorCode) {
-            this.labEqRateTable.multiplier = multiplier;
-            this.updateRateTableModel();
-        }
-    }
+  }
 
 
-    beginEditRateTableName() {
-        this.focusHelper.requestFocusAndSelectOnId(this.rateTableNameInputId);
-        this.focusHelper.setFocusOnPendingId();
-    }
+  beginEditRateTableName() {
+    this.focusHelper.requestFocusAndSelectOnId(this.rateTableNameInputId);
+    this.focusHelper.setFocusOnPendingId();
+  }
 
-    onCurrencySelected() { }
-    onCurrencyEntered() { }
+  onCurrencySelected() { }
+  onCurrencyEntered() { }
 
-    updateRateTableModel(){
-        this.updateEmitter.emit(this.labEqRateTable);
-    }
+  updateRateTableModel() {
+    this.updateEmitter.emit(this.labEqRateTable);
+  }
 }

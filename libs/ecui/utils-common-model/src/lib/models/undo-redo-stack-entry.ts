@@ -7,5 +7,5 @@ export class UndoRedoStackEntry {
   constructor(change: UndoableChange, uiContext?: any) {
     this.change = change;
     this.uiContext = uiContext;
-  }  
+  }
 }

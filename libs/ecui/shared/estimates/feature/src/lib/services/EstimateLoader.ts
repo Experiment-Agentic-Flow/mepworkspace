@@ -3,16 +3,15 @@ import { EstimateDataSource, EstimateDataSourceParts } from '../data/EstimateDat
 import { Estimate } from '../data/Estimate';
 
 export enum EstimateLoaderLoadMode {
-    Spreadsheet = 0,
-    EditCostLibraryItems = 1,
+  Spreadsheet = 0,
+  EditCostLibraryItems = 1,
 }
 
 // NOTE: This is just a quick wrapper around EstimateDataSource to provide
 // an injectable that can be shared in the app.  EstimateDataSource and
 // this class should probably just be one EstimateService or something like that.
 @Injectable({ providedIn: "root" })
-export class EstimateLoader
-{
+export class EstimateLoader {
   public loadMongo(estimate: Estimate, parts: EstimateDataSourceParts) {
     try {
       EstimateDataSource.connectEstimatePartsMongo(estimate, parts);

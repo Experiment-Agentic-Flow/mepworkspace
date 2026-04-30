@@ -174,6 +174,35 @@ describe('KeyboardShortcutsComponent', () => {
     expect(toolHotkeyService.addOrReplaceHotkey).not.toHaveBeenCalled();
   });
 
+  it('should pass allowIn to the Hotkey when provided', () => {
+    const data: KeyboardShortcutData = {
+      callback: jest.fn(),
+      combo$: of('ctrl+f'),
+      description: 'search text',
+      allowIn: ['INPUT'],
+    };
+    createComponent([data]);
+
+    const hotkey: Hotkey = (toolHotkeyService.addOrReplaceHotkey as jest.Mock).mock.calls[
+      (toolHotkeyService.addOrReplaceHotkey as jest.Mock).mock.calls.length - 1
+    ][0];
+    expect(hotkey.allowIn).toEqual(['INPUT']);
+  });
+
+  it('should set allowIn with [] on the Hotkey when not provided', () => {
+    const data: KeyboardShortcutData = {
+      callback: jest.fn(),
+      combo$: of('ctrl+c'),
+      description: 'copy',
+    };
+    createComponent([data]);
+
+    const hotkey: Hotkey = (toolHotkeyService.addOrReplaceHotkey as jest.Mock).mock.calls[
+      (toolHotkeyService.addOrReplaceHotkey as jest.Mock).mock.calls.length - 1
+    ][0];
+    expect(hotkey.allowIn).toStrictEqual([]);
+  });
+
   it('should not prevent bubbling if the keybindings are Ctrl + V', () => {
     const ctrlVData: KeyboardShortcutData = {
       callback: () => {},

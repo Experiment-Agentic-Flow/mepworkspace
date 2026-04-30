@@ -1,23 +1,61 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { FileGenerationFacade } from '@hcworkspace/building-materials-publications/file-generation/data-access';
+import {
+  Export,
+  ExportFileActions,
+  ExportFileStatus,
+} from '@hcworkspace/building-materials-publications/file-generation/model';
+import { NotificationsManagerService } from '../../services';
 
 import { FilesGridComponent } from './files-grid.component';
 
 describe('FilesGridComponent', () => {
   let component: FilesGridComponent;
   let fixture: ComponentFixture<FilesGridComponent>;
+  let fileGenerationFacadeMock: { downloadFile: jest.Mock };
+  let notificationsManagerMock: { showInfo: jest.Mock };
 
-  const mockFiles = [
+  const mockFiles: Export[] = [
     {
+      id: 'export-1',
       fileName: 'Easton Bussman.pdf',
-      status: 'Ready',
-      changes: 12,
+      status: ExportFileStatus.Ready,
+      changes: true,
       publicationType: 'ES',
+      section: '100',
+      page: '1',
+      manufacturerName: 'Easton Bussman',
+      manufacturerUCC: '000001',
+      tscZone: '0',
+      cancelDate: '04/22/2026',
+      createdAt: '04/22/2026',
+      createdByName: 'Test User',
+      formatName: 'Test Format',
+      fieldSetName: 'Test Field Set',
     },
   ];
 
   beforeEach(async () => {
+    fileGenerationFacadeMock = {
+      downloadFile: jest.fn(),
+    };
+
+    notificationsManagerMock = {
+      showInfo: jest.fn(),
+    };
+
     await TestBed.configureTestingModule({
       imports: [FilesGridComponent],
+      providers: [
+        {
+          provide: FileGenerationFacade,
+          useValue: fileGenerationFacadeMock,
+        },
+        {
+          provide: NotificationsManagerService,
+          useValue: notificationsManagerMock,
+        },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(FilesGridComponent);
@@ -37,7 +75,13 @@ describe('FilesGridComponent', () => {
     expect(component.files()?.[0].status).toBe('Ready');
   });
 
-  it('should execute executeFileAction without errors', () => {
-    expect(() => component.executeFileAction('Merge' as any, mockFiles[0] as any)).not.toThrow();
+  it('should call downloadFile when action is Export', () => {
+    component.executeFileAction(ExportFileActions.Export, mockFiles[0]);
+
+    expect(fileGenerationFacadeMock.downloadFile).toHaveBeenCalledWith('export-1', 'Easton Bussman.pdf');
+    expect(notificationsManagerMock.showInfo).toHaveBeenCalledWith(
+      'Easton Bussman.pdf',
+      'download has started. Please wait'
+    );
   });
 });

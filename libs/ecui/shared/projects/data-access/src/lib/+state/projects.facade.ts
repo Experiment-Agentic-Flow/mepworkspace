@@ -12,7 +12,7 @@ import {
   ClearProject,
   SelectProject,
   GetProjectDetails,
-  UpdateProject  
+  UpdateProject
 } from './projects.actions';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 
@@ -51,15 +51,15 @@ export class ProjectsFacade {
     this.store.dispatch(new ClearProject());
   }
 
-  updateProject(id: string, patch: JsonPatch){
+  updateProject(id: string, patch: JsonPatch) {
     this.store.dispatch(new UpdateProject(id, patch));
   }
 
-  selectProject(id: string){
+  selectProject(id: string) {
     this.store.dispatch(new SelectProject(id));
   }
 
-  projectDetails(id: string){
+  projectDetails(id: string) {
     this.store.dispatch(new GetProjectDetails(id));
   }
 }

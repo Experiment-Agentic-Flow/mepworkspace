@@ -5,6 +5,7 @@
   menu-placement="bottom-start"
   button-color="tertiary"
   button-aria-label="File actions menu"
+  [disabled]="actions().length === 0"
 >
   <div slot="button">
     <modus-wc-icon decorative name="more_vertical" size="sm"></modus-wc-icon>

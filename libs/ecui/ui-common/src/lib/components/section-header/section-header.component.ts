@@ -13,11 +13,11 @@ import { Component } from "@angular/core";
  * Action buttons: .section-actions
  */
 @Component({
-    selector: "section-header",
-    templateUrl: "./section-header.component.html",
-    styleUrls: [
-        "./section-header.component.css"
-    ]
+  selector: "section-header",
+  templateUrl: "./section-header.component.html",
+  styleUrls: [
+    "./section-header.component.css"
+  ]
 })
 export class SectionHeaderComponent {
 }
