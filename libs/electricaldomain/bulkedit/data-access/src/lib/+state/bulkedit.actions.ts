@@ -1,5 +1,5 @@
 import { createAction, props } from '@ngrx/store';
-import { BulkEditEntity, DisplayableViewCable, ViewCablePatch, BatchUpdateCablesResponse, ApplyResponseForMultipleCables, DisplayableDeviceCombination } from './bulkedit.models';
+import { BulkEditEntity, DisplayableViewCable, ViewCablePatch, BatchUpdateCablesResponse, ApplyResponseForMultipleCables, DisplayableDeviceCombination, DeviceOwnershipFilter } from './bulkedit.models';
 import { ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
 
 export const initBulkEdit = createAction('[BulkEdit Page] Init');
@@ -69,7 +69,7 @@ export const batchApplyCablesFailure = createAction(
 
 //#region Bulk protective devices actions
 
-export const getBulkProtectiveDevices = createAction('[BulkEdit] Get Bulk Protective Devices', props<{ projectId: string }>());
+export const getBulkProtectiveDevices = createAction('[BulkEdit] Get Bulk Protective Devices', props<{ projectId: string, filter?: DeviceOwnershipFilter[] | undefined }>());
 export const getBulkProtectiveDevicesSuccess = createAction('[BulkEdit] Get Bulk Protective Devices Success', props<{ devices: DisplayableDeviceCombination[] }>());
 export const getBulkProtectiveDevicesFailure = createAction('[BulkEdit] Get Bulk Protective Devices Failure', props<{ error: any }>());
 export const updateBulkProtectiveDeviceRow = createAction(

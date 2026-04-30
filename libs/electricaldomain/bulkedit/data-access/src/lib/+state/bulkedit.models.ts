@@ -374,4 +374,9 @@ export interface BulkEditProtectiveDeviceRowOptions {
   error?: string | null;
 }
 
+export interface DeviceOwnershipFilter {
+  ownerId: string;
+  locationId?: string;
+}
+
 //#endregion
