@@ -155,11 +155,18 @@ export class IconModeService implements OnDestroy {
   private readonly doc: Document;
   private readonly injector = inject(Injector);
   private observer: MutationObserver | null = null;
+  /**
+   * Dirty flag set by `setMode()` so that the `afterEveryRender` write phase only performs
+   * a full document-wide sweep when the icon mode actually changes, rather than on every
+   * Angular change-detection cycle. The MutationObserver handles incremental per-host
+   * updates; `afterEveryRender` is only needed to react to mode changes.
+   */
+  private needsFullSync = false;
   private readonly afterRenderCleanup = afterEveryRender(
     {
       write: () => {
-        // Always run host sync so `data-cy` name rewrites (e.g. viewer pan → hand) apply in
-        // both icon modes; navbar overlays remain Modus-CSS-only and stay gated on `new` mode.
+        if (!this.needsFullSync) return;
+        this.needsFullSync = false;
         this.syncAllHosts();
         if (this.modeSubject.value === 'new') {
           this.syncAllNavbars();
@@ -244,6 +251,7 @@ export class IconModeService implements OnDestroy {
       /* private mode */
     }
     this.applyHtmlDataAttribute(mode);
+    this.needsFullSync = true;
   }
 
   syncHost(host: HTMLElement): void {

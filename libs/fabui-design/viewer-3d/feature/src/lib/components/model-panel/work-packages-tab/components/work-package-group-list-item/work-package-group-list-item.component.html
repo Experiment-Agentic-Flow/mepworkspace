@@ -81,7 +81,7 @@
   </div>
 </modus-wc-collapse>
 
-<modus-wc-modal [attr.modal-id]="renameModalId()" (close)="onRenameCancel()">
+<modus-wc-modal #renameModal [attr.modal-id]="renameModalId()" (close)="onRenameCancel()">
   <span slot="header">Rename group</span>
   <div slot="content">
     <modus-wc-text-input
@@ -101,7 +101,7 @@
   </div>
 </modus-wc-modal>
 
-<modus-wc-modal [attr.modal-id]="deleteModalId()" (close)="onDeleteCancel()">
+<modus-wc-modal #deleteModal [attr.modal-id]="deleteModalId()" (close)="onDeleteCancel()">
   <span slot="header">Delete group</span>
   <div slot="content">
     <p>
